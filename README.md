@@ -19,14 +19,14 @@ skills live on here and in `~/Projects/fleet`).
 | `docs/decisions/` | ADRs: why each expensive choice was made |
 | `docs/runbooks/` | Setup, restore drill, lint-rule proof |
 
-## Working with Claude here
+## Where I write what
 
 | I want to… | I write it… | Handled by |
 |---|---|---|
 | ask for something, give an opinion, choose | the chat; it goes at once, in my words, into `docs/spec/changes/inbox.md` (W-nn) or the open change's `proposal.md` | the SessionStart hook shows open items; `/change` |
 | answer a question only I can settle | under its Q-nn in the inbox | the next session |
 | let Claude go on alone | `ap` (or «procedi senza di me») | it decides inside the approved spec, writes «decided by Claude», parks the rest as Q-nn |
-| fix a rule I keep repeating | nothing: Claude logs it in `RULES_LOG.md` | `/retro` → `/tune-rules` |
+| fix a rule that keeps failing | nothing: Claude logs it in `RULES_LOG.md` (I can add a line too) | `/tune-rules` proposes the change, applies it after my yes |
 
 Claude keeps this table current in the same run whenever a file, rule or skill here changes.
 
