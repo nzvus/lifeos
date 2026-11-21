@@ -13,6 +13,8 @@ instruments and their channels: `visual.md` §13; one grammar, three spots, no �
 Where a line below disagrees with them, they win (the lines below are 14–20 Nov history).
 
 ## How we design (his «yc», 14 Nov; undo: delete this section)
+0. **Priority decides place (VIS-110, his 16 and 21 Nov):** check every design for what comes
+   first, how big, how far apart; **no action ever at the end of a list** — at its head, or on the thing.
 1. **No separate drawings.** A proposal is the real app changed on a branch, built from
    `packages/kit`, shown as photos of the real screen at 390/360/320, dark, with his data
    (`verify` skill; memory local-signed-in-screenshots). No artifact with its own CSS or rows.

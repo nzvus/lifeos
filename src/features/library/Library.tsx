@@ -317,7 +317,7 @@ function List({
     openName && r.name.toLowerCase() === openName.toLowerCase()
       ? { startOpen: true }
       : {};
-  // «+» at the end of the cibi or the pasti (PAT-100, his §231): made, its own box opens
+  // «+» at the head of the cibi or the pasti (VIS-110, his §233): made, its own box opens
   const made = (name: string) => {
     setOpenName(name);
     setQuery(name);
@@ -373,14 +373,29 @@ function List({
           + Nuovo esercizio
         </a>
       )}
-      <input
-        className="k-text"
-        type="search"
-        placeholder={"Cerca in " + TABS[tab].label.toLowerCase()}
-        aria-label="Cerca"
-        value={query}
-        onChange={(x) => setQuery(x.target.value)}
-      />
+      {server.make && (tab === "foods" || tab === "meals") ? (
+        // the list's actions at its head, with its search (VIS-110, his §233)
+        <MakeInPlace
+          key={"make-" + tab}
+          kind={tab === "foods" ? "cibo" : "pasto"}
+          make={server.make}
+          {...(server.brand ? { lookup: server.brand.lookup } : {})}
+          query={query}
+          onQuery={setQuery}
+          search={"Cerca in " + TABS[tab].label.toLowerCase()}
+          cibi={cibi}
+          onMade={made}
+        />
+      ) : (
+        <input
+          className="k-text"
+          type="search"
+          placeholder={"Cerca in " + TABS[tab].label.toLowerCase()}
+          aria-label="Cerca"
+          value={query}
+          onChange={(x) => setQuery(x.target.value)}
+        />
+      )}
       <Field
         key={tab}
         name="sort"
@@ -498,17 +513,6 @@ function List({
             ),
           )}
         </KitList>
-      )}
-      {server.make && (tab === "foods" || tab === "meals") && (
-        <MakeInPlace
-          key={"make-" + tab}
-          kind={tab === "foods" ? "cibo" : "pasto"}
-          make={server.make}
-          {...(server.brand ? { lookup: server.brand.lookup } : {})}
-          empty={lists[tab].length === 0}
-          cibi={cibi}
-          onMade={made}
-        />
       )}
       {verbs.sheet}
       {verbs.toast}

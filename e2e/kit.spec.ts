@@ -19,7 +19,7 @@ const SECTIONS = [
   "azioni-box",
   // the barcode band (his §226): asking, found, nothing found
   "codice",
-  // adding at the end of a list (his §231, PAT-100): the «+» tile
+  // a list's head (VIS-110, his §233): its search, «+», a camera
   "nuovo",
   // kinship rows (PAT-103)
   "kin",

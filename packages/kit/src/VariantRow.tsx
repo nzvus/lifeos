@@ -7,7 +7,7 @@
  * itself: Enter (or leaving it) makes the new one, Esc puts the «+» back; a refusal is written
  * under the row. The kit knows no type (PAT-81): words and callbacks come from the caller.
  */
-import { useNaming } from "./AddRow";
+import { useNaming } from "./ListHead";
 import { Glyph } from "./Glyph";
 
 export type VariantTile = { key: string; label: string; meta?: string };

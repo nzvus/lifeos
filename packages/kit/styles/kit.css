@@ -6965,6 +6965,26 @@ html {
 .k-box.bands .k-trail .k-sky.mini {
   opacity: 0.45;
 }
+/* shut, no tile under the voto: its skyline is the tile itself, edge to edge, no padding (his
+   §234: «la tile della preview del voto non ci sia… prende la tile intera, senza padding») */
+.k-box.bands:not(.is-open) .k-top > .k-line > .k-trail:has(> .k-sky.mini) {
+  padding: 0;
+  background: transparent;
+  overflow: hidden;
+}
+.k-box.bands:not(.is-open) .k-trail > .k-sky.mini {
+  width: 60px;
+  height: auto;
+  align-self: stretch;
+  border-radius: var(--r-control);
+  gap: 1px;
+}
+@media (max-width: 360px) {
+  .k-box.bands:not(.is-open) .k-trail > .k-sky.mini {
+    width: 48px;
+    height: auto;
+  }
+}
 .k-box.bands .k-trail .k-sky.mini + .k-vn {
   position: absolute;
   inset: 0;
@@ -7494,43 +7514,39 @@ a.k-head.k-namego {
 .k-box.bands.is-open .k-art.a2 {
   opacity: 0.1;
 }
-/* AddRow (his §231, PAT-100): adding at the end of a list — a row of the box's tiles: the dashed
-   «+» square, then the name field in the row itself, the caller's tiles beside it */
-.k-addrow {
+/* ListHead (VIS-110, his §233): a list's actions at its head — one row of tiles: the search, the
+   dashed «+» square, the caller's tiles; 36 px cells, one 4 px gap */
+.k-listhead {
   --gap: 4px;
   --cell-h: 36px;
   /* outside a box: the tiles' line neutral, the field's the same */
   --kin: var(--hairline);
 }
-.k-addrow .k-kinadd {
-  color: var(--muted);
-}
-.k-addrow > .k-hrow {
+.k-listhead > .k-hrow {
   display: flex;
   gap: var(--gap);
 }
-.k-addrow > .k-hrow > * {
+.k-listhead > .k-hrow > * {
   flex: 0 0 auto;
   min-height: var(--cell-h);
   margin: 0;
   border-radius: var(--r-control);
 }
-.k-addrow .k-kinadd {
-  width: var(--cell-h);
-  padding: 0;
-  justify-content: center;
-}
-.k-addrow .k-kinadd.wide {
-  width: auto;
-  gap: 6px;
-  padding-inline: 10px;
-}
-.k-addrow > .k-hrow > .k-kinnew {
+.k-listhead > .k-hrow > .k-kinnew {
   flex: 1 1 auto;
   min-width: 0;
 }
-.k-addrow > .k-hrow > .k-bartile {
+.k-listhead > .k-hrow > :is(.k-kinadd, .k-bartile) {
   width: var(--cell-h);
   padding: 0;
   justify-content: center;
+  color: var(--muted);
+}
+.k-listhead .k-kinadd.on {
+  border-style: solid;
+  color: var(--ink);
+}
+.k-listhead .k-kinadd > .k-bspin {
+  position: static;
+  margin: 0;
 }

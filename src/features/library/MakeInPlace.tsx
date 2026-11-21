@@ -1,15 +1,15 @@
 "use client";
 /**
- * A cibo or a pasto added at the end of its list in the Elenco (his §226–§231, K2; kit `AddRow`,
- * PAT-100): the dashed «+» tile; a tap opens the name field in the row with focus, Enter makes it
- * and the list opens its own box, where every value is changed in place (PAT-13). A cibo: a
- * likely duplicate is said once; digits typed, or the camera tile, ask the barcode band under the
- * row, whose Open Food Facts hit «Crea da qui» makes the cibo from its label. A pasto: its name,
- * then its first cibo in the search under the row (as «+ genitore»), made with 100 g — never an
- * empty pasto, which no list shows. Undo: its box's «Elimina».
+ * The head of the cibi or the pasti in the Elenco (VIS-110, his §226–§233, K2; kit `ListHead`):
+ * the search, then «+», which makes what the search holds — never at the list's end. Made, the
+ * list opens its own box, where every value is changed in place (PAT-13). A cibo: a likely
+ * duplicate is said once; digits, or the camera tile, ask the barcode under the row, whose Open
+ * Food Facts hit «Crea da qui» makes the cibo from its label. A pasto: its name, then its first
+ * cibo in the search window under the row (as «+ genitore»), made with 100 g — never an empty
+ * pasto, which no list shows. Undo: its box's «Elimina».
  */
 import { useState } from "react";
-import { AddRow, Find, Glyph, type FindItem } from "@lifeos/kit";
+import { Find, Glyph, ListHead, type FindItem } from "@lifeos/kit";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food } from "@/i18n/food";
 import { CodeBand } from "./code-band";
@@ -21,15 +21,20 @@ export function MakeInPlace({
   kind,
   make,
   lookup,
-  empty,
+  query,
+  onQuery,
+  search,
   cibi,
   onMade,
 }: {
   kind: "cibo" | "pasto";
   make: NonNullable<VerbServer["make"]>;
   lookup?: NonNullable<VerbServer["brand"]>["lookup"];
-  /** The list is empty: the «+» says its word. */
-  empty: boolean;
+  /** The list's search, held by the list (it filters the rows). */
+  query: string;
+  onQuery: (q: string) => void;
+  /** The search's placeholder. */
+  search: string;
   /** What a pasto's first cibo is picked from: the cibi, most used first. */
   cibi: readonly FindItem[];
   /** Made: the list shows its own box, open. */
@@ -43,9 +48,10 @@ export function MakeInPlace({
   const [pickError, setPickError] = useState<string | null>(null);
   if (kind === "pasto")
     return (
-      <AddRow
-        wide={empty}
-        words={{ add: W.pasto, name: W.pastoName }}
+      <ListHead
+        query={query}
+        onQuery={onQuery}
+        words={{ search, add: W.pasto, name: W.pastoName }}
         // its name kept, then its first cibo in the search's window under the row (as «+ genitore»)
         onMake={async (name) => {
           setPastoName(name);
@@ -80,9 +86,10 @@ export function MakeInPlace({
       />
     );
   return (
-    <AddRow
-      wide={empty}
-      words={{ add: W.cibo, name: W.ciboName }}
+    <ListHead
+      query={query}
+      onQuery={onQuery}
+      words={{ search, add: W.cibo, name: W.ciboName }}
       onMake={async (name) => {
         if (lookup && DIGITS.test(name)) {
           setScan({ camera: false, code: name });

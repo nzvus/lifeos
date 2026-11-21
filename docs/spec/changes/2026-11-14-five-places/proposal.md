@@ -2247,6 +2247,29 @@
     the first pick makes it with 100 g (an empty pasto is hidden by every list, so never made).
     `NewBox` deleted. Tried: «Zuppa K2b 390», 8076809513753 → «È «Pesto alla genovese»»,
     «Colazione K2b 390/360/320» from Fiocchi d'avena. Shown to him; waiting for his word.
+233. **21 Nov, his word on §232 (verbatim):** «aggiungi ovviamente non dovrebbe stare alla fine della
+    lista. nessuan azione dovrebbe mai stare alla fine di nessuna lista. mettila come regola. una
+    regola sullo studio di priorità». With his 16 Nov «senza studio delle priorità e degli spazi e
+    delle dimensioni e del padding… dovrebbe essere un controllo obligatorio ogni volta che si
+    disegna qualcosa» (§ line 623) it becomes **VIS-110** (delta), and PAT-100 loses «at the end of
+    a list». Claude's placement for K2 (shown, his to judge): the «+» joins the list's search, one
+    row of tiles at its head — search first (a name already there is found before it is made
+    twice), then «+», then the camera for cibi; «+» makes what the search holds.
+234. **21 Nov, his word (verbatim):** «comunque da tutti i cibi e pasti. puoi fare in modo che quando
+    sono minimizzati, la tile della preview del voto non ci sia e ci sia direttamente la preview?
+    perché è molto piccola altrimenti. quindi magari che prende la tile intera, senza padding».
+    Taken as: in the Elenco's cibi and pasti (shut rows), the mini voto has no tile of its own —
+    its preview fills the whole cell, edge to edge.
+235. **21 Nov, built on §233–§234** (`review/2026-11-21/k2c/`; his data, local, 390/360/320):
+    the «+» left the list's end — the cibi's and the pasti's head is one row of tiles (kit
+    `ListHead`, in place of the bare search): «Cerca in cibi» · «+» · the camera tile; «+» makes
+    what the search holds (with nothing typed the field asks for the name, Enter makes it); a
+    pasto then asks its first cibo under the row. `AddRow` became `ListHead` (`useNaming` shared
+    with `VariantRow`). Priority study (VIS-110): the search first (the most used; a name already
+    there is found before it is made twice), «+» second, the camera last; none at the end. Shut, a
+    cibo's or a pasto's voto has no tile: its skyline is the cell, 60 × 36 (48 at ≤ 360), edge to
+    edge, the number over it. Open: the esercizi's list keeps its bare search and its «+ Nuovo
+    esercizio» at the top (moves with E).
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
