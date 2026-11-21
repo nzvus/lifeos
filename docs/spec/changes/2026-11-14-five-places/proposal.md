@@ -2219,6 +2219,18 @@
     marca «Barilla» (zuccheri 3 g, saturi 8 g, sale 3 g, NOVA 4, 130 g), then the same code «È
     «Pesto alla genovese»». Camera tile opens a taller band with the picture (tap to focus, as
     before); not tried on a phone here.
+230. **21 Nov, built K2 (his §228 «A box in place»)** (`review/2026-11-21/k2/sheet.png`; checked on
+    his data, local): «+ Nuovo cibo» and «+ Nuovo pasto» in the Elenco put an open box at the top
+    of the list (kit `NewBox`, feature `MakeInPlace.tsx`), its name a field with focus; Enter
+    makes it, Esc or «×» shuts it. A cibo: its name only (every value then typed in its box), a
+    likely duplicate said once under the name and Enter again makes it; or its barcode band under
+    the name, where an Open Food Facts hit says «Crea da qui» and makes the cibo from the label
+    (values, micros; its marca with the pack and the code). A pasto: Enter keeps its name and opens
+    the cibi search; the first pick makes it with 100 g, never an empty pasto. Made: the list finds
+    it and opens its box. Tried: «Prova K2 cibo»; 3017620422003 → «Nutella» (marca Ferrero);
+    «Prova K2 pasto2» from Fiocchi d'avena. *Decided by Claude*: the name takes focus, not the
+    code (the name is the box's title, as K2 says); the old pages `/cibo/cibo/nuovo` and
+    `/cibo/pasto/nuovo` stay for the composer's «Crea il cibo» and ⊕ (undo: revert the commit).
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

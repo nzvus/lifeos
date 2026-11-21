@@ -5,8 +5,8 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **42** · screen components outside the kit: **79** · kit pieces: **63**
-- components that take input (a form, a field): **38**
+- routes: **42** · screen components outside the kit: **81** · kit pieces: **64**
+- components that take input (a form, a field): **39**
 - components where a quantity, a time or a date is typed: **17**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **20**
 - components with an inline `style`: **8**
@@ -78,13 +78,14 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 |---|---|---|---|---|
 | `features/gallery/Pieces.tsx` | 535 | Banner, Capture, Composer, Confirm, ContextLine, Elenco, EmptyState, EntryHeader, FasciaBar, Find, InPlace, Judge, MergeSheet, ObjectActions, ObjectForm, SortChips, Timer, Unknown, Why | — | 1 |
 
-### features/library (7)
+### features/library (8)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
 | `features/library/BarcodeBox.tsx` | 200 | Glyph | 2 input | 6 |
 | `features/library/ExerciseForm.tsx` | 90 | Field, PageHeader | 1 form | 6 |
 | `features/library/FoodForm.tsx` | 209 | Field, Glyph, PageHeader | 3 input, 1 form | 6 |
-| `features/library/Library.tsx` | 508 | Box, Field, MealBox | 2 input | 2 |
+| `features/library/Library.tsx` | 536 | Box, Field, MealBox | 2 input | 2 |
+| `features/library/MakeInPlace.tsx` | 116 | Find, NewBox | — | 2 |
 | `features/library/MealIngredients.tsx` | 102 | Find, IngredientTable | — | 2 |
 | `features/library/PantryActions.tsx` | 56 | ObjectForm, Sheet | — | 2 |
 | `features/library/RouteForm.tsx` | 112 | Field, PageHeader | 1 form | 1 |
@@ -138,9 +139,9 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `features/day/EntrySheet.tsx` | 2 | 0 | 0 | 1 | 1 | 0 |
 | `features/library/BarcodeBox.tsx` | 2 | 0 | 0 | 0 | 5 | 2 |
 | `app/(app)/oggi/day-page.tsx` | 0 | 0 | 0 | 2 | 2 | 0 |
+| `features/library/Library.tsx` | 2 | 0 | 0 | 0 | 2 | 0 |
 | `features/progress/WeightsForm.tsx` | 1 | 0 | 0 | 1 | 2 | 1 |
 | `features/food/MealWhen.tsx` | 2 | 0 | 0 | 0 | 1 | 0 |
-| `features/library/Library.tsx` | 2 | 0 | 0 | 0 | 1 | 0 |
 | `features/training/ActivitySheet.tsx` | 1 | 0 | 0 | 1 | 1 | 0 |
 | `features/training/NextList.tsx` | 1 | 0 | 0 | 0 | 7 | 0 |
 | `features/account/FromV1.tsx` | 1 | 0 | 0 | 0 | 1 | 0 |
@@ -178,18 +179,18 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `List` | 11 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (11) |
 | `Glyph` | 10 | app/(app)/oggi/day-page.tsx, features/day/DayView.tsx, features/day/QuickIntakes.tsx … (10) |
 | `AreaFilter` | 7 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (7) |
+| `Find` | 6 | features/food/FoodSearch.tsx, features/gallery/Pieces.tsx, features/library/MakeInPlace.tsx … (6) |
 | `Nutrients` | 6 | app/(app)/[area]/[type]/[id]/food-extra.tsx, app/(app)/oggi/day-page.tsx, features/food/Composer.tsx … (6) |
-| `Find` | 5 | features/food/FoodSearch.tsx, features/gallery/Pieces.tsx, features/library/MealIngredients.tsx … (5) |
 | `Banner` | 4 | features/gallery/Pieces.tsx, features/plan/BlockComposer.tsx, features/plan/CycleComposer.tsx … (4) |
 | `Composer` | 4 | features/gallery/Pieces.tsx, features/plan/BlockComposer.tsx, features/plan/CycleComposer.tsx … (4) |
 | `MealBox` | 4 | app/(app)/[area]/[type]/[id]/recipe-extra.tsx, features/day/EntryRow.tsx, features/library/Library.tsx … (4) |
+| `BarcodeBand` | 3 | app/(app)/kit/barcode-sample.tsx, app/(app)/kit/newbox-sample.tsx, features/library/code-band.tsx |
 | `Elenco` | 3 | app/(app)/[area]/piano/piano-list.tsx, features/gallery/Pieces.tsx, app/(app)/oggi/elenco/page.tsx |
 | `IngredientTable` | 3 | features/day/EntryRow.tsx, features/library/MealIngredients.tsx, features/library/boxes.tsx |
 | `ObjectActions` | 3 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx, features/objects/ObjectView.tsx |
 | `ObjectForm` | 3 | features/gallery/Pieces.tsx, features/library/PantryActions.tsx, features/objects/NewObjectForm.tsx |
 | `PlanBox` | 3 | app/(app)/[area]/elenco/shelves.tsx, features/library/boxes.tsx, app/(app)/kit/page.tsx |
 | `ActionRow` | 2 | app/(app)/kit/action-sample.tsx, features/day/EntryRow.tsx |
-| `BarcodeBand` | 2 | app/(app)/kit/barcode-sample.tsx, features/library/code-band.tsx |
 | `Capture` | 2 | features/add/CaptureSheet.tsx, features/gallery/Pieces.tsx |
 | `Chart` | 2 | app/(app)/[area]/andamento/[tracker]/page.tsx, app/(app)/kit/page.tsx |
 | `DayPart` | 2 | features/day/Timeline.tsx, app/(app)/kit/page.tsx |
@@ -198,6 +199,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `InPlace` | 2 | features/gallery/Pieces.tsx, features/objects/ObjectView.tsx |
 | `KinRows` | 2 | app/(app)/kit/kin-sample.tsx, features/library/MealKin.tsx |
 | `MergeSheet` | 2 | features/gallery/Pieces.tsx, features/objects/use-object-verbs.tsx |
+| `NewBox` | 2 | app/(app)/kit/newbox-sample.tsx, features/library/MakeInPlace.tsx |
 | `ObjectPage` | 2 | features/gallery/ObjectDemo.tsx, features/objects/ObjectView.tsx |
 | `PartsBand` | 2 | app/(app)/oggi/day-page.tsx, app/(app)/kit/page.tsx |
 | `RangeNav` | 2 | app/(app)/[area]/andamento/[tracker]/page.tsx, app/(app)/oggi/andamento/page.tsx |
@@ -249,7 +251,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `/[area]/andamento/[tracker]` | 1 | 0 |
 | `/[area]/andamento/legami` | 0 | 0 |
 | `/[area]/ciclo/[id]` | 0 | 0 |
-| `/[area]/elenco` | 27 | 15 |
+| `/[area]/elenco` | 28 | 16 |
 | `/[area]/elenco/doppioni` | 0 | 0 |
 | `/[area]/piano` | 1 | 0 |
 | `/[area]/sessione/[id]` | 7 | 5 |
@@ -263,7 +265,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `/aggiungi/spesa` | 1 | 1 |
 | `/aggiungi/tragitto` | 0 | 0 |
 | `/andamento/[tracker]` | 0 | 0 |
-| `/kit` | 4 | 1 |
+| `/kit` | 5 | 1 |
 | `/kit/oggetto` | 1 | 0 |
 | `/oggi/[[...day]]` | 10 | 2 |
 | `/oggi/[type]/[id]` | 33 | 16 |
@@ -273,7 +275,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `/oggi/andamento/obiettivi` | 0 | 0 |
 | `/oggi/andamento/obiettivi/nuovo` | 1 | 1 |
 | `/oggi/andamento/qualita` | 0 | 0 |
-| `/oggi/elenco` | 25 | 15 |
+| `/oggi/elenco` | 26 | 16 |
 | `/oggi/piano` | 1 | 0 |
 | `/palestra` | 0 | 0 |
 | `/profilo` | 4 | 3 |

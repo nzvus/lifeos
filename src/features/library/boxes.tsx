@@ -309,7 +309,10 @@ export function FoodPlanBox({
               <CodeBand
                 foodId={r.foodId}
                 lookup={onCode.lookup}
-                fromCode={onCode.fromCode}
+                make={{
+                  label: foodWords.brands.code.add,
+                  run: (c) => onCode.fromCode(r.foodId!, c),
+                }}
               />
             ),
           }

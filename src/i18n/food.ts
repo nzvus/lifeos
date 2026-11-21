@@ -19,6 +19,25 @@ export const food = {
     meta: (unit: string) => `100 ${unit}: macro, tipi, vitamine e minerali`,
     micros: (unit: string) => `stime · in 100 ${unit}, su quanto serve al giorno`,
   },
+  /** A cibo or a pasto made in place in the Elenco (his §226–§228, K2). */
+  make: {
+    cibo: "+ Nuovo cibo",
+    pasto: "+ Nuovo pasto",
+    ciboName: "Nome del cibo",
+    pastoName: "Nome del pasto",
+    close: "Chiudi",
+    busy: "Sto creando",
+    first: "Il primo cibo",
+    nameFirst: "Prima il nome del pasto, poi il suo primo cibo.",
+    fromCode: "Crea da qui",
+    twin: (name: string) =>
+      "Esiste già «" +
+      name +
+      "»: se è una sua marca, aggiungila nel suo box. Se è un’altra cosa, premi di nuovo Invio.",
+    taken: "Hai già un cibo con questo nome.",
+    noName: "Open Food Facts non dà un nome: scrivilo tu.",
+    foodGone: "Questo cibo non c’è più: scegline un altro.",
+  },
   brands: {
     title: "Marche",
     none: "Nessuna marca: si registra il cibo.",

@@ -2,7 +2,7 @@
 /**
  * The barcode band in a cibo's box (his §226–§228; kit `BarcodeBand`): a code typed, read by the
  * camera or from a photo is asked — one of his cibi opens in the Elenco; one Open Food Facts
- * knows can become a marca of this cibo; nothing found turns the field red. Undo of a marca
+ * knows can become a marca of this cibo, or the new cibo itself (K2); nothing found turns the field red. Undo of a marca
  * added: its own box («Elimina»).
  */
 import { useState } from "react";
@@ -22,12 +22,14 @@ export type BarcodeAnswer =
 export function CodeBand({
   foodId,
   lookup,
-  fromCode,
+  make,
   autoFocus = false,
 }: {
-  foodId: string;
+  /** The cibo whose box holds the band; none in a new one (K2). */
+  foodId?: string;
   lookup: (code: string) => Promise<BarcodeAnswer>;
-  fromCode: (foodId: string, code: string) => Promise<{ ok: boolean; say: string }>;
+  /** What a product Open Food Facts found becomes: a marca of this cibo, or the new cibo. */
+  make: { label: string; run: (code: string) => Promise<{ ok: boolean; say: string }> };
   autoFocus?: boolean;
 }) {
   const [state, setState] = useState<BarcodeState>("idle");
@@ -75,9 +77,9 @@ export function CodeBand({
         }
       : a?.status === "found" && answer
         ? {
-            label: W.add,
+            label: make.label,
             onClick: () =>
-              void fromCode(foodId, answer.code).then((r) => {
+              void make.run(answer.code).then((r) => {
                 setNote(r.say);
                 if (r.ok) setAnswer(null);
               }),

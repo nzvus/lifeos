@@ -45,6 +45,20 @@ export type VerbServer = {
     food: (pastoId: string, key: string, quantity: number | null) => Promise<boolean>;
   };
   /** A cibo's marche from its box (his §197): «+» makes one from the most used (`fromId`). */
+  /** A cibo or a pasto made in place in the Elenco (his §226–§228, K2): its name, or why not. */
+  make?: {
+    cibo: (
+      name: string,
+      twinOk: boolean,
+    ) => Promise<{ made: string } | { refused: string; twin?: true }>;
+    ciboFromCode: (
+      code: string,
+    ) => Promise<{ made: string } | { refused: string; twin?: true }>;
+    pasto: (
+      name: string,
+      firstKey: string,
+    ) => Promise<{ made: string } | { refused: string }>;
+  };
   brand?: {
     add: (foodId: string, name: string, fromId: string | null) => Promise<string | null>;
     /** A marca's packs in its box (his §221): one added, or one's size changed. */

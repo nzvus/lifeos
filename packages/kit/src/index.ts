@@ -25,6 +25,7 @@ export { ChipRow, type ChipItem } from "./ChipRow";
 export { VariantRow, type VariantTile } from "./VariantRow";
 export { FactRow, type Fact } from "./FactRow";
 export { BarcodeBand, type BarcodeState } from "./BarcodeBand";
+export { NewBox } from "./NewBox";
 export { KinRows, type KinChip, type KinWords } from "./KinRows";
 export { IngredientTable, shareBackground, type IngredientRow } from "./IngredientTable";
 export { Verdict } from "./Verdict";

@@ -168,8 +168,8 @@ his «3 sì»). Next: «Unisci» as a band; the voto bar following the view (A1)
 - [x] K1 His §226–§228: the barcode band — digits with focus (type, Enter), a camera tile
   opening a taller band (tap to focus, torch), a spinner while it asks, red «non trovato» /
   green found; in the cibo's box and on «+».
-- [ ] K2 Creating in place: «+» makes an open box at the top, its name a field with focus; a cibo
-  from the barcode band or empty, a pasto from its ingredients band.
+- [x] K2 Creating in place: «+» makes an open box at the top, its name a field with focus; a cibo
+  from the barcode band or empty, a pasto from its ingredients band (§230).
 - [ ] K3 Odd combinations saved and marked «da controllare» with the reason (§227 (2)).
 - [ ] K4 The assunzioni on the same anatomy (with D3).
 - [ ] G4 The esercizio box on the tiles (with D/E): the «Panca piana» sample is the §132 layout.

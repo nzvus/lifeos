@@ -17,6 +17,7 @@ import { food } from "@/i18n/food";
 import { ExercisePlanBox, FoodPlanBox } from "./boxes";
 import { MealKin } from "./MealKin";
 import { MealIngredients } from "./MealIngredients";
+import { MakeInPlace } from "./MakeInPlace";
 import { mealSlots } from "@/features/box/meal";
 import { listRows, sortValue, SORTS, type LibraryRow, type SortKey } from "./library";
 
@@ -310,9 +311,19 @@ function List({
   const verbs = useObjectVerbs(server);
   const [tab, setTab] = useState<Tab>(first);
   const [query, setQuery] = useState(find ?? "");
-  // the row he came for, open at once (his §210)
+  // the row he came for, open at once (his §210); the one just made in place too (K2)
+  const [openName, setOpenName] = useState(find);
   const opened = (r: LibraryRow) =>
-    find && r.name.toLowerCase() === find.toLowerCase() ? { startOpen: true } : {};
+    openName && r.name.toLowerCase() === openName.toLowerCase()
+      ? { startOpen: true }
+      : {};
+  // «+» on a list of cibi or pasti: an open box at its top (his §226–§228, K2)
+  const [making, setMaking] = useState(false);
+  const made = (name: string) => {
+    setMaking(false);
+    setOpenName(name);
+    setQuery(name);
+  };
   const [sort, setSort] = useState<SortKey>("uses");
   const rows = listRows(lists[tab], query, sort);
   // what «+ Aggiungi un ingrediente» searches (§169): the cibi and their marche, most used first
@@ -359,16 +370,33 @@ function List({
           ))}
         </div>
       )}
-      {tab === "foods" && (
-        <a className="k-btn secondary" href="/cibo/cibo/nuovo">
-          + Nuovo cibo
-        </a>
-      )}
-      {tab === "meals" && (
-        <a className="k-btn secondary" href="/cibo/pasto/nuovo">
-          + Nuovo pasto
-        </a>
-      )}
+      {(tab === "foods" || tab === "meals") &&
+        (server.make && making ? (
+          <MakeInPlace
+            key={"make-" + tab}
+            kind={tab === "foods" ? "cibo" : "pasto"}
+            make={server.make}
+            {...(server.brand ? { lookup: server.brand.lookup } : {})}
+            cibi={cibi}
+            onMade={made}
+            onClose={() => setMaking(false)}
+          />
+        ) : server.make ? (
+          <button
+            type="button"
+            className="k-btn secondary"
+            onClick={() => setMaking(true)}
+          >
+            {tab === "foods" ? food.make.cibo : food.make.pasto}
+          </button>
+        ) : (
+          <a
+            className="k-btn secondary"
+            href={tab === "foods" ? "/cibo/cibo/nuovo" : "/cibo/pasto/nuovo"}
+          >
+            {tab === "foods" ? food.make.cibo : food.make.pasto}
+          </a>
+        ))}
       {tab === "exercises" && (
         <a className="k-btn secondary" href="/corpo/esercizio/nuovo">
           + Nuovo esercizio
