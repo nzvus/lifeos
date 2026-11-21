@@ -276,4 +276,18 @@
   a list or of a card's parts» (was «at the end»). «Mostra altri» (PAT-40) is not an action (his
   §236). **Every informational line is a tile** (his §236): a hint, a refusal, a found or not
   found, a count — never bare text between tiles.
+- **PAT-40** changes (his §239, «il sostituto di "mostra altri" come anche la versione vecchia,
+  fanno schifo… scorrere ad oltranza cliccando una tile che dice +10»): every `List` shows its first
+  10 rows, then a **«+10»** tile at its end (fewer when fewer are left: «+4»); each tap adds the
+  next ten to the page, until the list is whole. «Mostra altri (n)», «Mostra meno», the inner
+  scrolling box and the list's «e altri n: A · B · …» line go. The rows are already on the page (a
+  list reads them in its one request), so a tap asks the server nothing; no cap. Inside a piece
+  the condensed line stays (a voto's «Pieni» and «Non contano», micros «A posto»: `Condensed`).
+  **VIS-110**'s one exception: the list's next rows sit at its end (they continue it, they do not
+  act on it; his pick, 21 Nov).
+- **PAT-42** adds (his §239, «"ordina per" e la tendina dovrebbero essere tiles sulla stessa
+  fascia»; §240 «puoi togliere "ordina per"»): the keys are one band of tiles, no label tile,
+  one row that scrolls sideways, never wraps; the Elenco's drop-down goes.
+- **FD-64** adds (his §240, «togliere… le calorie dalle assunzioni»): an assunzione's row in the
+  Elenco shows no kcal.
 

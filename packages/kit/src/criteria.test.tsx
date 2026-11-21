@@ -65,24 +65,22 @@ describe("the opened voto: one bar of 100 points, the macros' grammar (VIS-43)",
   });
 });
 
-describe("a long list: one line naming the rest, opening in place (PAT-40, his pick of 19 Nov)", () => {
-  const names = Array.from({ length: 12 }, (_, i) => "cibo " + (i + 1));
+describe("a long list: «+10» at its end, ten more each tap (PAT-40, his §239)", () => {
+  const names = Array.from({ length: 24 }, (_, i) => "cibo " + (i + 1));
   const rows = names.map((n) => <span key={n}>{n}</span>);
-  it("past 8 rows the rest stand on one line that names every one", () => {
-    const h = renderToStaticMarkup(
-      <List label="Cibi" names={names}>
-        {rows}
-      </List>,
-    );
-    expect(h).toContain("e altri 4:");
-    expect(h).toContain("cibo 9 ·");
-    expect(h).toContain("cibo 12");
-    expect(h).toContain('aria-expanded="false"');
-    expect(h).not.toContain("Mostra altri");
-  });
-  it("without names, «Mostra altri» as before", () => {
+  it("shows the first ten, then a «+10» tile naming what is left", () => {
     const h = renderToStaticMarkup(<List label="Cibi">{rows}</List>);
-    expect(h).toContain("Mostra altri (4)");
+    expect(h).toContain("cibo 10<");
+    expect(h).not.toContain("cibo 11<");
+    expect(h).toContain(">+10</button>");
+    expect(h).toContain('aria-label="Mostra altri 10 (ne restano 14)"');
+    expect(h).not.toContain("e altri");
+    expect(h).not.toContain("Mostra meno");
+  });
+  it("a short list has no tile", () => {
+    const h = renderToStaticMarkup(<List label="Cibi">{rows.slice(0, 11)}</List>);
+    expect(h).toContain("cibo 11<");
+    expect(h).not.toContain("k-listnext");
   });
 });
 

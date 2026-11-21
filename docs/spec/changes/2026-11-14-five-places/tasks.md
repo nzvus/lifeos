@@ -171,6 +171,7 @@ his «3 sì»). Next: «Unisci» as a band; the voto bar following the view (A1)
 - [x] K2 Creating in place: «+» makes an open box at the top, its name a field with focus; a cibo
   from the barcode band or empty, a pasto from its ingredients band (§230); redrawn as a «+»
   tile at the list's head beside its search (VIS-110, §233–§235), waiting for his word.
+- [x] K2e «Ordina per» one band of tiles (PAT-42) and «+10» at the end of every `List` (PAT-40, his §239).
 - [ ] K3 Odd combinations saved and marked «da controllare» with the reason (§227 (2)).
 - [ ] K4 The assunzioni on the same anatomy (with D3).
 - [ ] G4 The esercizio box on the tiles (with D/E): the «Panca piana» sample is the §132 layout.

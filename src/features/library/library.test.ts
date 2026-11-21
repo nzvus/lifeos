@@ -36,6 +36,15 @@ const foods = [
 ];
 
 describe("Libreria's lists", () => {
+  it("marks an assunzione, so its row shows no kcal (his §240)", () => {
+    const coffee = {
+      ...food("cafe", "Caffè", { kcal: "2" }),
+      intake: { dose: "30", doseName: "tazzina", chosen: true },
+    };
+    const [c, o] = foodRows([coffee, foods[0]!]);
+    expect(c).toMatchObject({ key: "cafe", intake: true });
+    expect(o).not.toHaveProperty("intake");
+  });
   it("sorts by a nutrient, per 100 kcal, use or name; no value last", () => {
     const rows = foodRows(foods);
     expect(listRows(rows, "", "kcal").map((r) => r.key)).toEqual([

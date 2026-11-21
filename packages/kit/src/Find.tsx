@@ -1,7 +1,7 @@
 "use client";
 /**
  * Find (PAT-41): every search in the app. One field, one matcher (`find.ts`), filters as chips;
- * the results are rows (8, then «Mostra altri»), the whole row the target. With nothing typed it
+ * the results are rows (10, then «+10», PAT-40), the whole row the target. With nothing typed it
  * shows what he usually takes at this hour.
  */
 import { useState } from "react";

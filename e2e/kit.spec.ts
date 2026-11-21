@@ -21,6 +21,8 @@ const SECTIONS = [
   "codice",
   // a list's head (VIS-110, his §233): its search, «+», a camera
   "nuovo",
+  // a long list (PAT-40, his §239): ten rows, then «+4»
+  "lista",
   // kinship rows (PAT-103)
   "kin",
   "banda",

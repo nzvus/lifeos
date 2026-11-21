@@ -1,84 +1,47 @@
 "use client";
 /**
- * One list for every page (P6, ledger UI-41, UI-100): the first 8 rows,
- * then «Mostra altri (n)»; opened, the rest scroll inside a box of their
- * own (the developer, 3 Nov: «liste non cappate da barre a scorrimento»),
- * so the page below stays where it was, and «Mostra meno» closes it.
- * Rows come from the server as children; the list only windows them.
+ * One list for every page (PAT-40, his §239): the first 10 rows, then a «+10» tile at the end
+ * that shows the next ten, again and again, until the list is whole (VIS-110's one exception:
+ * the list's next rows). The page grows; no box of its own, no «Mostra meno».
+ * Rows come from the server as children; the list only windows them, so a tap asks nothing.
+ * A new search or sort remounts it (the caller's `key`) and starts from the first ten.
  */
 import { Children, useState, type ReactNode } from "react";
-import { Condensed } from "./Condensed";
-import { LIST_WINDOW, listWindow } from "./list";
+import { LIST_STEP, LIST_WINDOW, listWindow } from "./list";
+import { WORDS } from "./words";
 
 export function List({
   children,
   label,
   window = LIST_WINDOW,
+  step = LIST_STEP,
   gap = 2,
-  names,
-  remember,
 }: {
   children: ReactNode;
   /** What the list holds, for screen readers («Le pesate»). */
   label: string;
   window?: number;
+  step?: number;
   gap?: 1 | 2 | 3;
-  /**
-   * Each row's short name (his pick of 19 Nov, PAT-40): past the window the rest stand on one
-   * line naming every one («e altri 14: …») that opens in place; without names, «Mostra altri».
-   */
-  names?: ReactNode[];
-  /** The key the open state is kept under (VIS-70); the label when not given. */
-  remember?: string;
 }) {
   const rows = Children.toArray(children);
-  const [open, setOpen] = useState(false);
-  const { rest } = listWindow(rows.length, false, window);
-  const head = rest > 0 ? rows.slice(0, window) : rows;
-  const restRows = rows.slice(window).map((r, i) => (
-    <div key={i} role="listitem">
-      {r}
-    </div>
-  ));
-  if (rest > 0 && names && names.length === rows.length)
-    return (
-      <div className={"k-stack g" + gap} role="list" aria-label={label}>
-        {head.map((r, i) => (
-          <div key={i} role="listitem">
-            {r}
-          </div>
-        ))}
-        <Condensed
-          label={"e altri " + rest}
-          names={names.slice(window)}
-          remember={"list." + (remember ?? label)}
-        >
-          <div className={"k-stack g" + gap + " k-listmore"} tabIndex={0}>
-            {restRows}
-          </div>
-        </Condensed>
-      </div>
-    );
+  const [taps, setTaps] = useState(0);
+  const { shown, rest, next } = listWindow(rows.length, taps, window, step);
   return (
     <div className={"k-stack g" + gap} role="list" aria-label={label}>
-      {head.map((r, i) => (
+      {rows.slice(0, shown).map((r, i) => (
         <div key={i} role="listitem">
           {r}
         </div>
       ))}
-      {rest > 0 && open && (
-        <div className={"k-stack g" + gap + " k-listmore"} tabIndex={0}>
-          {restRows}
-        </div>
-      )}
       {rest > 0 && (
         <button
           type="button"
-          className="k-btn link k-listbtn"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
+          className="k-chip k-hchip k-listnext"
+          aria-label={WORDS.showNext(next, rest)}
+          onClick={() => setTaps(taps + 1)}
         >
-          {open ? "Mostra meno" : "Mostra altri (" + rest + ")"}
+          +{next}
         </button>
       )}
     </div>

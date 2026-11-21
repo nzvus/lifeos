@@ -30,6 +30,7 @@ import {
   F,
   Field,
   Glyph,
+  List,
   MealBox,
   PartsBand,
   PlanBox,
@@ -304,7 +305,7 @@ export default async function KitPage({
             Annulla
           </button>
           <button type="button" className="k-btn link">
-            Mostra altri
+            Dettagli
           </button>
           <button type="button" className="k-icon-btn" aria-label="Altro">
             <Glyph of={{ ui: "more" }} size="m" />
@@ -640,6 +641,17 @@ export default async function KitPage({
       <section className="k-section g2" id="nuovo" aria-label="La testa di un elenco">
         <h2>La testa di un elenco</h2>
         <ListHeadSample />
+      </section>
+
+      <section className="k-section g2" id="lista" aria-label="Un elenco lungo">
+        <h2>Un elenco lungo (PAT-40)</h2>
+        <List label="Pesate">
+          {Array.from({ length: 14 }, (_, i) => (
+            <p key={i} className="k-infotile">
+              {"Pesata " + (i + 1)}
+            </p>
+          ))}
+        </List>
       </section>
 
       <section className="k-section g2" id="kin" aria-label="Genitori e figli">

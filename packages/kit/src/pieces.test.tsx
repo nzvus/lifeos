@@ -381,6 +381,10 @@ describe("Find (PAT-41) and SortChips (PAT-42)", () => {
     );
     expect(s).not.toContain("<select");
     expect(s).toMatch(/aria-pressed="true"[^>]*>Nome</);
+    // one band of tiles scrolling sideways (his §239), no «Ordina per» tile (his §240)
+    expect(s).toMatch(
+      /^<div class="k-hrow k-sortband" role="group" aria-label="Ordina per"><button/,
+    );
   });
 });
 
