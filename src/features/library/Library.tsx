@@ -317,10 +317,8 @@ function List({
     openName && r.name.toLowerCase() === openName.toLowerCase()
       ? { startOpen: true }
       : {};
-  // «+» on a list of cibi or pasti: an open box at its top (his §226–§228, K2)
-  const [making, setMaking] = useState(false);
+  // «+» at the end of the cibi or the pasti (PAT-100, his §231): made, its own box opens
   const made = (name: string) => {
-    setMaking(false);
     setOpenName(name);
     setQuery(name);
   };
@@ -370,33 +368,6 @@ function List({
           ))}
         </div>
       )}
-      {(tab === "foods" || tab === "meals") &&
-        (server.make && making ? (
-          <MakeInPlace
-            key={"make-" + tab}
-            kind={tab === "foods" ? "cibo" : "pasto"}
-            make={server.make}
-            {...(server.brand ? { lookup: server.brand.lookup } : {})}
-            cibi={cibi}
-            onMade={made}
-            onClose={() => setMaking(false)}
-          />
-        ) : server.make ? (
-          <button
-            type="button"
-            className="k-btn secondary"
-            onClick={() => setMaking(true)}
-          >
-            {tab === "foods" ? food.make.cibo : food.make.pasto}
-          </button>
-        ) : (
-          <a
-            className="k-btn secondary"
-            href={tab === "foods" ? "/cibo/cibo/nuovo" : "/cibo/pasto/nuovo"}
-          >
-            {tab === "foods" ? food.make.cibo : food.make.pasto}
-          </a>
-        ))}
       {tab === "exercises" && (
         <a className="k-btn secondary" href="/corpo/esercizio/nuovo">
           + Nuovo esercizio
@@ -527,6 +498,17 @@ function List({
             ),
           )}
         </KitList>
+      )}
+      {server.make && (tab === "foods" || tab === "meals") && (
+        <MakeInPlace
+          key={"make-" + tab}
+          kind={tab === "foods" ? "cibo" : "pasto"}
+          make={server.make}
+          {...(server.brand ? { lookup: server.brand.lookup } : {})}
+          empty={lists[tab].length === 0}
+          cibi={cibi}
+          onMade={made}
+        />
       )}
       {verbs.sheet}
       {verbs.toast}

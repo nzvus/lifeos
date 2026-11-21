@@ -19,7 +19,7 @@ const SECTIONS = [
   "azioni-box",
   // the barcode band (his §226): asking, found, nothing found
   "codice",
-  // a thing made in place (his §226–§228, K2): the open box, its name a field
+  // adding at the end of a list (his §231, PAT-100): the «+» tile
   "nuovo",
   // kinship rows (PAT-103)
   "kin",

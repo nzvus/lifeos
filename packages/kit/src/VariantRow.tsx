@@ -7,7 +7,7 @@
  * itself: Enter (or leaving it) makes the new one, Esc puts the «+» back; a refusal is written
  * under the row. The kit knows no type (PAT-81): words and callbacks come from the caller.
  */
-import { useState } from "react";
+import { useNaming } from "./AddRow";
 import { Glyph } from "./Glyph";
 
 export type VariantTile = { key: string; label: string; meta?: string };
@@ -27,21 +27,7 @@ export function VariantRow({
   /** The row's name, its «+», the name field's placeholder. */
   words: { row: string; add: string; name: string };
 }) {
-  const [naming, setNaming] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const save = async (name: string) => {
-    if (busy) return;
-    if (!name.trim() || !onAdd) {
-      setNaming(false);
-      return;
-    }
-    setBusy(true);
-    const refused = await onAdd(name.trim());
-    setBusy(false);
-    setError(refused);
-    if (!refused) setNaming(false);
-  };
+  const { naming, setNaming, busy, error, setError, make: save } = useNaming(onAdd);
   return (
     <div className="k-stack g1 k-kinrows">
       <div className="k-hrow k-kinrow variants" role="group" aria-label={words.row}>

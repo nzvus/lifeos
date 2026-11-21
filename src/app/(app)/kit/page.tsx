@@ -43,7 +43,7 @@ import {
 import { mealSlots } from "@/features/box/meal";
 import { ActionSample } from "./action-sample";
 import { BarcodeSample } from "./barcode-sample";
-import { NewBoxSample } from "./newbox-sample";
+import { AddRowSample } from "./addrow-sample";
 import { KinSample } from "./kin-sample";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
@@ -637,9 +637,13 @@ export default async function KitPage({
         <BarcodeSample />
       </section>
 
-      <section className="k-section g2" id="nuovo" aria-label="Uno nuovo, nel suo box">
-        <h2>Uno nuovo, nel suo box</h2>
-        <NewBoxSample />
+      <section
+        className="k-section g2"
+        id="nuovo"
+        aria-label="Aggiungere in fondo a un elenco"
+      >
+        <h2>Aggiungere in fondo a un elenco</h2>
+        <AddRowSample />
       </section>
 
       <section className="k-section g2" id="kin" aria-label="Genitori e figli">

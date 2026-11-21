@@ -7084,6 +7084,10 @@ html {
     animation-duration: 2.4s;
   }
 }
+.k-barmsg > .k-bspin {
+  position: static;
+  margin: 0;
+}
 .k-barmsg .k-btn {
   flex: 0 0 auto;
   white-space: nowrap;
@@ -7490,36 +7494,43 @@ a.k-head.k-namego {
 .k-box.bands.is-open .k-art.a2 {
   opacity: 0.1;
 }
-/* NewBox (his §226–§228, K2): a thing made in place — the open box, its name a field with focus */
-.k-newhead {
-  align-items: center;
-  gap: 8px;
-  min-height: var(--ctl-h);
+/* AddRow (his §231, PAT-100): adding at the end of a list — a row of the box's tiles: the dashed
+   «+» square, then the name field in the row itself, the caller's tiles beside it */
+.k-addrow {
+  --gap: 4px;
+  --cell-h: 36px;
+  /* outside a box: the tiles' line neutral, the field's the same */
+  --kin: var(--hairline);
 }
-.k-newhead > .k-bspin {
-  position: static;
-  margin: 0 14px;
+.k-addrow .k-kinadd {
+  color: var(--muted);
+}
+.k-addrow > .k-hrow {
+  display: flex;
+  gap: var(--gap);
+}
+.k-addrow > .k-hrow > * {
   flex: 0 0 auto;
+  min-height: var(--cell-h);
+  margin: 0;
+  border-radius: var(--r-control);
 }
-.k-newname {
+.k-addrow .k-kinadd {
+  width: var(--cell-h);
+  padding: 0;
+  justify-content: center;
+}
+.k-addrow .k-kinadd.wide {
+  width: auto;
+  gap: 6px;
+  padding-inline: 10px;
+}
+.k-addrow > .k-hrow > .k-kinnew {
   flex: 1 1 auto;
   min-width: 0;
-  min-height: var(--ctl-h);
-  padding: 0 10px;
-  border: 1px solid color-mix(in srgb, var(--fam) 55%, transparent);
-  border-radius: var(--r-control);
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  font-weight: 600;
 }
-.k-newname:focus-visible {
-  outline: var(--ring) solid var(--fam);
-  outline-offset: 0;
-}
-.k-newname[aria-invalid="true"] {
-  border-color: var(--tomato);
-}
-.k-newbands {
-  margin-top: 10px;
+.k-addrow > .k-hrow > .k-bartile {
+  width: var(--cell-h);
+  padding: 0;
+  justify-content: center;
 }

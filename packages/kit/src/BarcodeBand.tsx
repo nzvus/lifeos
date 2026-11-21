@@ -20,6 +20,7 @@ export function BarcodeBand({
   camera,
   onPhoto,
   autoFocus = false,
+  field = true,
   words,
 }: {
   state: BarcodeState;
@@ -32,59 +33,68 @@ export function BarcodeBand({
   camera?: { open: boolean; onToggle: () => void; view: ReactNode };
   onPhoto?: (file: File) => void;
   autoFocus?: boolean;
+  /** Its own digits field and tiles; off where a row above already has them (the «+» row). */
+  field?: boolean;
   words: { field: string; camera: string; photo: string };
 }) {
   const [digits, setDigits] = useState("");
   return (
     <div className={"k-barband " + state} role="group" aria-label={words.field}>
-      <div className="k-hrow k-kinrow k-barrow">
-        <span className="k-bfield">
-          <input
-            className="k-bcode"
-            value={digits}
-            inputMode="numeric"
-            enterKeyHint="search"
-            autoComplete="off"
-            placeholder={words.field}
-            aria-label={words.field}
-            aria-busy={state === "asking"}
-            aria-invalid={state === "missing" || state === "error"}
-            // only where the caller says (a «+»): opening any box must not raise the keyboard
-            autoFocus={autoFocus}
-            onChange={(e) => setDigits(e.target.value.replace(/\D/g, ""))}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && digits) onSubmit(digits);
-            }}
-          />
-          {state === "asking" && <span className="k-bspin" aria-hidden="true" />}
-        </span>
-        {camera && (
-          <button
-            type="button"
-            className="k-chip k-hchip k-bartile"
-            aria-label={words.camera}
-            aria-pressed={camera.open}
-            onClick={camera.onToggle}
-          >
-            <Glyph of={{ ui: "scan" }} decorative />
-          </button>
-        )}
-        {onPhoto && (
-          <label className="k-chip k-hchip k-bartile" aria-label={words.photo}>
-            <Glyph of={{ ui: "photo" }} decorative />
+      {field && (
+        <div className="k-hrow k-kinrow k-barrow">
+          <span className="k-bfield">
             <input
-              type="file"
-              accept="image/*"
-              hidden
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) onPhoto(f);
+              className="k-bcode"
+              value={digits}
+              inputMode="numeric"
+              enterKeyHint="search"
+              autoComplete="off"
+              placeholder={words.field}
+              aria-label={words.field}
+              aria-busy={state === "asking"}
+              aria-invalid={state === "missing" || state === "error"}
+              // only where the caller says (a «+»): opening any box must not raise the keyboard
+              autoFocus={autoFocus}
+              onChange={(e) => setDigits(e.target.value.replace(/\D/g, ""))}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && digits) onSubmit(digits);
               }}
             />
-          </label>
-        )}
-      </div>
+            {state === "asking" && <span className="k-bspin" aria-hidden="true" />}
+          </span>
+          {camera && (
+            <button
+              type="button"
+              className="k-chip k-hchip k-bartile"
+              aria-label={words.camera}
+              aria-pressed={camera.open}
+              onClick={camera.onToggle}
+            >
+              <Glyph of={{ ui: "scan" }} decorative />
+            </button>
+          )}
+          {onPhoto && (
+            <label className="k-chip k-hchip k-bartile" aria-label={words.photo}>
+              <Glyph of={{ ui: "photo" }} decorative />
+              <input
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) onPhoto(f);
+                }}
+              />
+            </label>
+          )}
+        </div>
+      )}
       {camera?.open && <div className="k-barcam">{camera.view}</div>}
+      {!field && state === "asking" && (
+        <div className="k-barmsg" role="status">
+          <span className="k-bspin" aria-hidden="true" />
+        </div>
+      )}
       {(message || action) && (
         <div
           className="k-barmsg"

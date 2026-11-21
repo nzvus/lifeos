@@ -21,14 +21,12 @@ export const food = {
   },
   /** A cibo or a pasto made in place in the Elenco (his §226–§228, K2). */
   make: {
-    cibo: "+ Nuovo cibo",
-    pasto: "+ Nuovo pasto",
-    ciboName: "Nome del cibo",
+    cibo: "Nuovo cibo",
+    pasto: "Nuovo pasto",
+    ciboName: "Nome, o codice a barre",
     pastoName: "Nome del pasto",
-    close: "Chiudi",
-    busy: "Sto creando",
-    first: "Il primo cibo",
-    nameFirst: "Prima il nome del pasto, poi il suo primo cibo.",
+    first: "Il suo primo cibo",
+    scan: "Dal codice a barre",
     fromCode: "Crea da qui",
     twin: (name: string) =>
       "Esiste già «" +

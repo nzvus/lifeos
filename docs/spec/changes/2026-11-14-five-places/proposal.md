@@ -2231,6 +2231,22 @@
     «Prova K2 pasto2» from Fiocchi d'avena. *Decided by Claude*: the name takes focus, not the
     code (the name is the box's title, as K2 says); the old pages `/cibo/cibo/nuovo` and
     `/cibo/pasto/nuovo` stay for the composer's «Crea il cibo» and ⊕ (undo: revert the commit).
+231. **21 Nov, his word on §230 (verbatim):** «orribile, tutto quello che abbiamo detto sulle tile non
+    l'hai usato, sulla griglia, il dimensionamento, eccetera. leggi prima riguardo a tutte queste
+    cose. e poi non serve avere una cosa cosi grossa. e non ha senso avere quella cosa in alto.
+    tutto orribile.» Taken as: K2's look is rejected (the big framed box, its own name field and
+    «×», a separate box above the list); redrawn from the tiles, grid and sizing already decided.
+232. **21 Nov, built on §231** (`review/2026-11-21/k2b/sheet-{390,360,320}.png`; his data, local):
+    no box and no button at the top — adding is **at the end of the list** (PAT-100), as the box's
+    tiles (PAT-105: 36 px cells, one 4 px gap, 8 px radius): the dashed «+» square (kit `AddRow`,
+    the same naming as the marche's «+», `useNaming`); a tap opens the name field in the row with
+    focus. A cibo: Enter makes it and the list opens its own box; a likely duplicate is said once;
+    digits typed, or the camera tile beside the field, ask the barcode under the row (no second
+    field: `BarcodeBand field={false}`), «Crea da qui» on an Open Food Facts hit. A pasto: Enter
+    keeps its name and opens the cibi search in its small window under the row (as «+ genitore»);
+    the first pick makes it with 100 g (an empty pasto is hidden by every list, so never made).
+    `NewBox` deleted. Tried: «Zuppa K2b 390», 8076809513753 → «È «Pesto alla genovese»»,
+    «Colazione K2b 390/360/320» from Fiocchi d'avena. Shown to him; waiting for his word.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

@@ -5,7 +5,7 @@
  * knows can become a marca of this cibo, or the new cibo itself (K2); nothing found turns the field red. Undo of a marca
  * added: its own box («Elimina»).
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BarcodeBand, type BarcodeState } from "@lifeos/kit";
 import { food } from "@/i18n/food";
 import { readPhoto, useBarcodeCamera } from "./barcode-camera";
@@ -24,6 +24,9 @@ export function CodeBand({
   lookup,
   make,
   autoFocus = false,
+  startCamera = false,
+  code,
+  field = true,
 }: {
   /** The cibo whose box holds the band; none in a new one (K2). */
   foodId?: string;
@@ -31,11 +34,17 @@ export function CodeBand({
   /** What a product Open Food Facts found becomes: a marca of this cibo, or the new cibo. */
   make: { label: string; run: (code: string) => Promise<{ ok: boolean; say: string }> };
   autoFocus?: boolean;
+  /** Opens with the camera on (the «+» row's camera tile, K2). */
+  startCamera?: boolean;
+  /** A code typed elsewhere (the «+» row's name field), asked at once. */
+  code?: string;
+  /** Its own digits field and tiles; off under the «+» row, which has them. */
+  field?: boolean;
 }) {
   const [state, setState] = useState<BarcodeState>("idle");
   const [answer, setAnswer] = useState<{ code: string; a: BarcodeAnswer } | null>(null);
   const [note, setNote] = useState<string | null>(null);
-  const [camera, setCamera] = useState(false);
+  const [camera, setCamera] = useState(startCamera);
   const ask = async (code: string) => {
     setCamera(false);
     setNote(null);
@@ -51,6 +60,11 @@ export function CodeBand({
     );
   };
   const cam = useBarcodeCamera(camera, (c) => void ask(c));
+  // a code typed in the «+» row is asked once, as if typed here
+  useEffect(() => {
+    if (code) void ask(code);
+    // only when the code changes
+  }, [code]);
   const a = answer?.a;
   const message =
     note ??
@@ -92,6 +106,7 @@ export function CodeBand({
       action={action}
       onSubmit={(d) => void ask(d)}
       autoFocus={autoFocus}
+      field={field}
       camera={{
         open: camera,
         onToggle: () => setCamera((c) => !c),
