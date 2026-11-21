@@ -70,6 +70,8 @@ export type LibraryRow = {
   };
   /** An esercizio: its best e1RM per session, oldest first, and its facts in words (§130 next). */
   exercise?: { trend: { d: string; v: number }[]; facts: string[] };
+  /** An «assunzione» (FD-64): no kcal shown on its row (his §240). */
+  intake?: true;
   /** A cibo's marche, most used first: listed in its open box (his 20 Nov, §129). */
   products?: Product[];
   /** A cibo: what its box holds when it opens in place (PAT-30 level 1), 100 g of it. */
@@ -182,6 +184,7 @@ export function foodRows(foods: readonly FoodChoice[]): LibraryRow[] {
               : own.length + " prodotti",
         uses: f.uses + own.reduce((n, p) => n + p.uses, 0),
         values: nums(f.per100),
+        ...(f.intake ? { intake: true as const } : {}),
         ...(own.length
           ? {
               // In the order they were made (his «la prima inserita»); the box picks the first shown.

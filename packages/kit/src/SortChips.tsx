@@ -1,7 +1,7 @@
 "use client";
 /**
- * SortChips (PAT-42): a list's declared sort keys as one band of tiles, «Ordina per» first and the
- * keys beside it, never a drop-down; many keys scroll sideways, never wrap (his §239).
+ * SortChips (PAT-42): a list's declared sort keys as one band of tiles, never a drop-down; many
+ * keys scroll sideways, never wrap (his §239). No «Ordina per» tile: the band says it (his §240).
  */
 import { WORDS } from "./words";
 
@@ -16,9 +16,6 @@ export function SortChips({
 }) {
   return (
     <div className="k-hrow k-sortband" role="group" aria-label={WORDS.sortBy}>
-      <span className="k-chip k-hchip static" aria-hidden="true">
-        {WORDS.sortBy}
-      </span>
       {keys.map((k) => (
         <button
           key={k.key}

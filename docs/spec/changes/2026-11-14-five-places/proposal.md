@@ -2313,7 +2313,13 @@
     shows the next ten, again and again; (3) every list of the Elenco. Answered: the Elenco reads
     every row in one request when it opens, so «+10» asks the server nothing; the old trouble was
     Neon's transfer, not this. Asked: (a) every `List` in the app or only the Elenco; (b) the tile
-    at the list's end against VIS-110.
+    at the list's end against VIS-110. His picks: (a) every `List`; (b) at the end, VIS-110's one
+    exception. Built in #376.
+240. **21 Nov, his words (verbatim):** «a questo punto puoi togliere "ordina per" e anche le calorie
+    dalle assunzioni. in ogni caso andiamo avanti col piano del framework, cosa dobbiamo fare?»
+    Taken as: (1) the sort band has no «Ordina per» tile, only the keys; (2) an assunzione's row
+    in the Elenco shows no kcal (FD-64: its energy is not its point); (3) next step of the plan.
+    Built in #376. Not done, asked with the assunzioni (§236): its voto and its energy strip.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

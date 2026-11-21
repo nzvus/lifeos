@@ -121,13 +121,13 @@ export function Library({
  * A row's entry: a row that opens in place keeps its page for the icon beside its doors. `sub`
  * false when its open box lists what the line only counts (a cibo's marche, §129).
  */
-function row(tab: Tab, r: LibraryRow, value: string, sub = true) {
+function row(tab: Tab, r: LibraryRow, value: string | null, sub = true) {
   return {
     ...SHELF_OF[tab],
     of: tab === "meals" ? { kind: "meal" } : (r.of ?? {}),
     title: r.name,
     ...(sub && r.sub ? { meta: r.sub } : {}),
-    value,
+    ...(value === null ? {} : { value }),
     ...(r.href ? { href: r.href } : {}),
     ...(r.score ? { score: r.score } : {}),
   };
@@ -337,9 +337,11 @@ function List({
     m.meal ? [{ id: m.meal.id, name: m.name, uses: m.uses }] : [],
   );
   const per = tab === "foods" ? "/100" : "";
-  const value = (r: LibraryRow) => {
+  const value = (r: LibraryRow): string | null => {
     const s =
       sort === "uses" || sort === "name" ? (tab === "exercises" ? "e1rm" : "kcal") : sort;
+    // an assunzione's energy is not its point: no kcal on its row (his §240, FD-64)
+    if (r.intake && s === "kcal") return null;
     const v = sortValue(r, s);
     return v === null
       ? "—"

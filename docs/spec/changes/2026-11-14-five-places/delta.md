@@ -286,6 +286,8 @@
   **VIS-110**'s one exception: the list's next rows sit at its end (they continue it, they do not
   act on it; his pick, 21 Nov).
 - **PAT-42** adds (his §239, «"ordina per" e la tendina dovrebbero essere tiles sulla stessa
-  fascia»): «Ordina per» is the band's first tile, the keys beside it, one row that scrolls
-  sideways, never wraps; the Elenco's drop-down goes.
+  fascia»; §240 «puoi togliere "ordina per"»): the keys are one band of tiles, no label tile,
+  one row that scrolls sideways, never wraps; the Elenco's drop-down goes.
+- **FD-64** adds (his §240, «togliere… le calorie dalle assunzioni»): an assunzione's row in the
+  Elenco shows no kcal.
 

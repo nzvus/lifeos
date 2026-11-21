@@ -237,7 +237,7 @@ export function FoodPlanBox({
   r: LibraryRow & { food: Shown };
   entry: BoxEntry;
   /** The head's number for a set of values per 100 (the list's sort). */
-  value: (values: Record<string, number>) => string;
+  value: (values: Record<string, number>) => string | null;
 }) {
   const ps = r.products ?? [];
   const unit = r.unit === "ml" ? "ml" : "g";
@@ -251,7 +251,7 @@ export function FoodPlanBox({
       label: p.name,
       ...(p.perKg !== null ? { meta: F.num(p.perKg, "€") + "/kg" } : {}),
       head: {
-        value: value(p.values),
+        ...(value(p.values) === null ? {} : { value: value(p.values)! }),
         strip: energyStrip(shown.data),
         ...(shown.score ? { score: shown.score } : {}),
       },
@@ -293,7 +293,11 @@ export function FoodPlanBox({
       lead={false}
       {...(startOpen ? { startOpen } : {})}
       // shut, the pasto's strip per 100 g: the macros split by kind (his §236)
-      entry={{ ...entry, value: value(r.values), strip: energyStrip(r.food.data) }}
+      entry={{
+        ...entry,
+        ...(value(r.values) === null ? {} : { value: value(r.values)! }),
+        strip: energyStrip(r.food.data),
+      }}
       actions={actions}
       slots={foodSlots()}
       misure={misure(r.food, saver("food", r.foodId))}
