@@ -13,6 +13,7 @@ import {
   Box,
   EntryDetails,
   F,
+  IngredientTable,
   MealBox,
   type BoxAct,
   type BoxEntry,
@@ -20,6 +21,8 @@ import {
   type PlanAction,
 } from "@lifeos/kit";
 import { mealSlots } from "@/features/box/meal";
+import { CRITERION_SOURCES } from "@/features/food/lines-score";
+import { food } from "@/i18n/food";
 import type { Details } from "./details";
 import type { Status } from "./filter";
 import { stepServings } from "./servings";
@@ -210,6 +213,32 @@ export function EntryRow({
             {...(onRail ? { onRail } : {})}
             acts={acts}
             actions={actions}
+            // the same box as the Elenco's (his §199): the misure linked to the voto, its
+            // ingredients as the second half — read only here until a voce's lines change in
+            // place (ADR-0007)
+            sources={CRITERION_SOURCES}
+            {...(entry.details?.lines.length
+              ? {
+                  words: food.meal.views,
+                  ingredients: (
+                    <IngredientTable
+                      rows={entry.details.lines.map((l, i) => ({
+                        key: l.label + ":" + i,
+                        name: l.label,
+                        // only the amount: its kcal and price are in the misure and the cost
+                        amount: l.value.split(" · ")[0] ?? l.value,
+                        value: 0,
+                        unit: "",
+                        shares: [],
+                        editable: false,
+                      }))}
+                      words={{ add: "", edit: (n) => n, remove: "" }}
+                      onSet={() => {}}
+                      onRemove={() => {}}
+                    />
+                  ),
+                }
+              : {})}
           />
         ) : (
           <Box

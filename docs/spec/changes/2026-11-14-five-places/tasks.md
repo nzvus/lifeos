@@ -142,7 +142,7 @@ his «3 sì»). Next: «Unisci» as a band; the voto bar following the view (A1)
 - [x] F13 Short names for every type's criteria (§196).
 - [x] F14 His §195: a picked tile's «Come valutiamo» row (§196).
 **H. One anatomy for every type (§199–§200, Claude's proposal; asked)**
-- [ ] H1 The timeline's pasto with everything the Elenco's has (misure tiles, filter, halves).
+- [x] H1 The timeline's pasto with everything the Elenco's has (§202); its lines edited in place: with H2.
 - [ ] H2 The anatomy into `PlanBox` (misure · voto + sources · relations · actions · halves), each
   type only data; `MealBox` becomes a pasto's data.
 - [ ] H3 sonno, pesata, acqua · H4 sessione, esercizio (with E, A5) · H5 the rest.

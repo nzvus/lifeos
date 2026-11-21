@@ -50,7 +50,8 @@ export function IngredientTable({
   rows: IngredientRow[];
   onSet: (key: string, value: number) => void;
   onRemove: (key: string) => void;
-  onAdd: () => void;
+  /** No add tile without it: a read-only table (a voce on the timeline, his §199). */
+  onAdd?: () => void;
   /**
    * The search the add tile opens, under it, in a small window that scrolls inside — the same as
    * «+ genitore»'s (his §180); a tap on the tile again shuts it.
@@ -63,15 +64,17 @@ export function IngredientTable({
   const light = usePartLight();
   return (
     <div className="k-itable" role="table">
-      <button
-        type="button"
-        className="k-irow k-iadd"
-        aria-expanded={!!finding}
-        onClick={onAdd}
-      >
-        <Glyph of={{ ui: "add" }} decorative />
-        <span>{words.add}</span>
-      </button>
+      {onAdd && (
+        <button
+          type="button"
+          className="k-irow k-iadd"
+          aria-expanded={!!finding}
+          onClick={onAdd}
+        >
+          <Glyph of={{ ui: "add" }} decorative />
+          <span>{words.add}</span>
+        </button>
+      )}
       {finding && <div className="k-findwin">{finding}</div>}
       {rows.map((r) => (
         <Row

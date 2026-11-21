@@ -7122,3 +7122,19 @@ button.k-mrow:active {
 .k-frac > span + span {
   border-top: 1px solid currentColor;
 }
+/* a box's subtitle (the timeline's dish under its role) on its own line under the title (§199) */
+.k-box.bands > .k-top {
+  flex-wrap: wrap;
+}
+.k-box.bands > .k-top > .k-line {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.k-box.bands > .k-top > .k-sub {
+  flex: 1 0 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+}

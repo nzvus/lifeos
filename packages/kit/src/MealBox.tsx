@@ -85,15 +85,13 @@ export function MealBox({
             inline
             by={view}
             lit={part}
-            {...(ingredients
-              ? {
-                  picked,
-                  onPick: (k: string) => {
-                    setCrit(null);
-                    setPicked((p) => (p === k ? null : k));
-                  },
-                }
-              : {})}
+            // every place picks its misure, with or without its ingredients (his §199: on the
+            // timeline the kcal and Micro tiles had vanished)
+            picked={picked}
+            onPick={(k: string) => {
+              setCrit(null);
+              setPicked((p) => (p === k ? null : k));
+            }}
             {...(sources && crit
               ? {
                   cells: {

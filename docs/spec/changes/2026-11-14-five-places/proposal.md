@@ -2043,6 +2043,13 @@
     90 g (its voto waits for A5) · passi, integratore, come stai, ciclo, blocco, obiettivo: misure and
     actions only for now. Order (rec): 1 the timeline's pasto whole; 2 the anatomy into `PlanBox`
     and the cibo (G); 3 sonno, pesata, acqua; 4 sessione and esercizio (E); 5 the rest.
+201. **21 Nov, his word on §200 (verbatim):** «yc». The anatomy and the order approved; H1 first.
+202. **21 Nov, built H1** (`review/2026-11-21/h1/`): the timeline's pasto is the Elenco's box — the
+    misure always pickable (the kcal and Micro tiles no longer wait for the ingredients), linked
+    to the voto (`CRITERION_SOURCES`), the two halves with its ingredients as a read-only table
+    (only the amount; a voce's lines changed in place needs a voce verb, ADR-0007 — next with H2);
+    the dish under the role on its own line (it spilled out of the head). Seen: the 9 Nov local
+    pasto has no voto (its day has no targets locally), not a fault of the box.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
