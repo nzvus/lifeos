@@ -14,6 +14,7 @@ export function ActionSample() {
           label: "Porzioni",
           step: {
             value: F.input(n, 2),
+            prefix: "×",
             minus: "Meno porzioni",
             plus: "Più porzioni",
           },

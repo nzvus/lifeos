@@ -19,11 +19,70 @@ export const food = {
     meta: (unit: string) => `100 ${unit}: macro, tipi, vitamine e minerali`,
     micros: (unit: string) => `stime · in 100 ${unit}, su quanto serve al giorno`,
   },
+  /** A cibo or a pasto made in place in the Elenco (his §226–§228, K2). */
+  make: {
+    cibo: "Nuovo cibo",
+    pasto: "Nuovo pasto",
+    ciboName: "Nome, o codice a barre",
+    pastoName: "Nome del pasto",
+    first: "Il suo primo cibo",
+    scan: "Dal codice a barre",
+    fromCode: "Crea da qui",
+    twin: (name: string) =>
+      "Esiste già «" +
+      name +
+      "»: se è una sua marca, aggiungila nel suo box. Se è un’altra cosa, premi di nuovo Invio.",
+    taken: "Hai già un cibo con questo nome.",
+    noName: "Open Food Facts non dà un nome: scrivilo tu.",
+    foodGone: "Questo cibo non c’è più: scegline un altro.",
+  },
   brands: {
     title: "Marche",
     none: "Nessuna marca: si registra il cibo.",
     list: "Le marche",
     add: "+ Marca",
+    /** «+» on the box's marche row (§197): its field, and why it was refused. */
+    newName: "Nome della marca",
+    /** A cibo's or marca's other values as tiles in its box (his §218), and its halves. */
+    facts: {
+      row: "Valori",
+      sugars: "Zuccheri",
+      sat: "Saturi",
+      salt: "Sale",
+      nova: "NOVA",
+      price: "€/kg",
+      packs: "Confezioni",
+      pack: "Confezione",
+      newPack: "+ Confezione",
+      group: "Gruppo",
+    },
+    halves: {
+      made: "Nutrienti",
+      parts: "Usato in",
+      none: "Non è in nessun pasto salvato.",
+    },
+    taken: "Questo cibo ha già questa marca.",
+    gone: "Questo cibo non c’è più.",
+    packBad: "Scrivi quanti grammi ha la confezione.",
+    estimateBad: "Scrivi un numero, 0 o più.",
+    codeGone: "Open Food Facts non lo dà più: riprova tra poco.",
+    /** The barcode band (his §226). */
+    code: {
+      field: "Codice a barre",
+      camera: "Fotocamera",
+      photo: "Da una foto",
+      mine: (name: string) => "È «" + name + "»",
+      open: "Apri",
+      found: (name: string) => "Su Open Food Facts: «" + name + "»",
+      add: "Aggiungi come marca",
+      missing: "Non trovato",
+      error: "Open Food Facts non risponde: riprova",
+      bad: "Il codice non torna: controlla le cifre (8, 12 o 13)",
+      photoNone: "Nella foto non leggo un codice",
+      added: "Marca aggiunta",
+      onBrand: (brand: string) => "Codice aggiunto a «" + brand + "»",
+      aim: "Inquadra il codice; tocca per mettere a fuoco",
+    },
     uses: (n: number) => F.plural(n, "volta", "volte") + " in 90 giorni",
     mean: (count: number, spread: string) =>
       `Media di ${count} marche, pesata su quanto mangi ciascuna${spread}.`,
@@ -96,3 +155,17 @@ export const food = {
       "Cambiando questo pasto cambiano anche le varianti, tranne quello che ognuna cambia; i pasti già registrati restano come erano.",
   },
 } as const;
+
+/** Where a cibo's number comes from, in his words (his §224): the source it was stored with. */
+const ORIGIN: Record<string, string> = {
+  typed: "tuo",
+  off: "etichetta",
+  label: "etichetta",
+  ciqual: "CIQUAL",
+  usda: "USDA",
+  crea: "CREA",
+  v1: "v1",
+};
+export const originWord = (source: string): string =>
+  ORIGIN[source.toLowerCase()] ??
+  (source.toLowerCase().includes("usda") ? "USDA" : "stima");

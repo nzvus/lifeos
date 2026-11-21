@@ -145,18 +145,34 @@ his «3 sì»). Next: «Unisci» as a band; the voto bar following the view (A1)
 - [x] H1 The timeline's pasto with everything the Elenco's has (§202); its lines edited in place: with H2.
 - [x] H1b His §203–§205: a day's meal = the Elenco's box + a moment band with a tick; no groups;
   servings a bare number; less padding round every box (§206).
-- [ ] H2 The anatomy into `PlanBox` (misure · voto + sources · relations · actions · halves), each
-  type only data; `MealBox` becomes a pasto's data.
+- [x] H2 The anatomy into `PlanBox` (misure · voto + sources · relations · actions · halves), each
+  type only data; `MealBox` becomes a pasto's data (§209). A voce's lines in place: with G.
 - [ ] H3 sonno, pesata, acqua · H4 sessione, esercizio (with E, A5) · H5 the rest.
 
 **G. The cibo's box, his §197** (after H2; photos, then stop)
-- [ ] G1 Marche as rows of tiles in place of the kin rows (a cibo has no parents): «+» first, a
+- [x] G1 Marche as rows of tiles in place of the kin rows (a cibo has no parents): «+» first, a
   tile per marca (name, €/kg), the one on in its colour; a tap redraws the box with it (the
   variant mechanics of `PlanBox`); the «Quaker · 5,90 €/kg ▾» chip goes.
-- [ ] G2 «+» makes a new marca from the most used one (ADR-0060; `createProduct` with its values),
+- [x] G2 «+» makes a new marca from the most used one (ADR-0060; `createProduct` with its values),
   named in place; each marca has its macros, micros, NOVA, price, pack size.
-- [ ] G3 The misure edited in place on a cibo (and a marca): tap a number, type, leave saves
+- [x] G3 The misure edited in place on a cibo (and a marca): tap a number, type, leave saves
   (PAT-13), as the ingredients' amounts; the voto follows (A2).
+- [x] G5 His §210: open on the day, a name goes to it in the Elenco (`?cerca=`, it open); his §211:
+  no press jump or flash on touch (§213).
+- [x] G6 His §212: shut boxes — the contour 5 px on every side, the strip as the tiles (§214).
+- [x] G7 His §215: the drawing shut stays lower left; the servings tile «× n», drawn better (§216).
+- [x] G8 His §217–§219: no «Parti da» on a cibo; all its data shown (facts, Micro, halves
+  «Nutrienti» | «Usato in»), a marca's own and edited in place; no name in a picked misura (§220).
+- [x] G9 His §221: price a plain field in place; packs one tile each, changed and added (§223).
+- [x] G10 His §222/§224: every micro and kind on a cibo with its origin, changed in place, a marca's own (§225).
+- [x] K1 His §226–§228: the barcode band — digits with focus (type, Enter), a camera tile
+  opening a taller band (tap to focus, torch), a spinner while it asks, red «non trovato» /
+  green found; in the cibo's box and on «+».
+- [x] K2 Creating in place: «+» makes an open box at the top, its name a field with focus; a cibo
+  from the barcode band or empty, a pasto from its ingredients band (§230); redrawn as a «+»
+  tile at the list's head beside its search (VIS-110, §233–§235), waiting for his word.
+- [ ] K3 Odd combinations saved and marked «da controllare» with the reason (§227 (2)).
+- [ ] K4 The assunzioni on the same anatomy (with D3).
 - [ ] G4 The esercizio box on the tiles (with D/E): the «Panca piana» sample is the §132 layout.
 - [ ] F8 Found 21 Nov: a shut row at 320 px crushes icon, title and value (kit `cosa-box-320`,
   the cibo; there before §178). Less in the Elenco now its rows have no icon; fix with D.

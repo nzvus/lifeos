@@ -266,4 +266,14 @@
   into − n + (as a parent's multiplier, §163).
 - **VIS-42** adds (his §207): in a box of tiles the drawing lies over them, see-through, in the
   lower right corner, with the same rest, turn-in and growth on open.
+- **VIS-110** (visual.md) **Priority decides place** (his 16 Nov «studio delle priorità… un controllo
+  obbligatorio ogni volta che si disegna qualcosa», his 21 Nov §233): every design is checked, piece
+  by piece, for what comes first, how big, how far apart; the more often used and the more
+  important sit first and larger. **No action ever sits at the end of a list** (it would move with
+  the list's length and fall out of reach): an action on a list sits at its head, in the list's
+  own row of controls; an action on a thing sits on the thing (PAT-101). The `verify` skill asks it
+  on every photo. **PAT-100** changes: «where it will show — at a time on the rail, at the head of
+  a list or of a card's parts» (was «at the end»). «Mostra altri» (PAT-40) is not an action (his
+  §236). **Every informational line is a tile** (his §236): a hint, a refusal, a found or not
+  found, a count — never bare text between tiles.
 

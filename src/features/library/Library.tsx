@@ -17,6 +17,7 @@ import { food } from "@/i18n/food";
 import { ExercisePlanBox, FoodPlanBox } from "./boxes";
 import { MealKin } from "./MealKin";
 import { MealIngredients } from "./MealIngredients";
+import { MakeInPlace } from "./MakeInPlace";
 import { mealSlots } from "@/features/box/meal";
 import { listRows, sortValue, SORTS, type LibraryRow, type SortKey } from "./library";
 
@@ -65,9 +66,12 @@ export function Library({
   pantry,
   only,
   server,
+  find,
 }: {
   /** The verbs' server side (server actions from the page), for each box's actions row. */
   server: VerbServer;
+  /** The search to start with; the row named exactly so starts open (his §210). */
+  find?: string;
   /** An area's Elenco: just this list, no switch of its own. */
   only?: boolean;
   /** The kinds one can enter, and how many are the person's own («Tipi di tracker»). */
@@ -95,7 +99,15 @@ export function Library({
         pantry={pantry}
       />
     );
-  return <List lists={lists} first={view} alone={only ?? false} server={server} />;
+  return (
+    <List
+      lists={lists}
+      first={view}
+      alone={only ?? false}
+      server={server}
+      {...(find ? { find } : {})}
+    />
+  );
 }
 
 /**
@@ -288,15 +300,28 @@ function List({
   first,
   alone,
   server,
+  find,
 }: {
   lists: Record<Tab, LibraryRow[]>;
   first: Tab;
   alone: boolean;
   server: VerbServer;
+  find?: string;
 }) {
   const verbs = useObjectVerbs(server);
   const [tab, setTab] = useState<Tab>(first);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(find ?? "");
+  // the row he came for, open at once (his §210); the one just made in place too (K2)
+  const [openName, setOpenName] = useState(find);
+  const opened = (r: LibraryRow) =>
+    openName && r.name.toLowerCase() === openName.toLowerCase()
+      ? { startOpen: true }
+      : {};
+  // «+» at the head of the cibi or the pasti (VIS-110, his §233): made, its own box opens
+  const made = (name: string) => {
+    setOpenName(name);
+    setQuery(name);
+  };
   const [sort, setSort] = useState<SortKey>("uses");
   const rows = listRows(lists[tab], query, sort);
   // what «+ Aggiungi un ingrediente» searches (§169): the cibi and their marche, most used first
@@ -343,29 +368,34 @@ function List({
           ))}
         </div>
       )}
-      {tab === "foods" && (
-        <a className="k-btn secondary" href="/cibo/cibo/nuovo">
-          + Nuovo cibo
-        </a>
-      )}
-      {tab === "meals" && (
-        <a className="k-btn secondary" href="/cibo/pasto/nuovo">
-          + Nuovo pasto
-        </a>
-      )}
       {tab === "exercises" && (
         <a className="k-btn secondary" href="/corpo/esercizio/nuovo">
           + Nuovo esercizio
         </a>
       )}
-      <input
-        className="k-text"
-        type="search"
-        placeholder={"Cerca in " + TABS[tab].label.toLowerCase()}
-        aria-label="Cerca"
-        value={query}
-        onChange={(x) => setQuery(x.target.value)}
-      />
+      {server.make && (tab === "foods" || tab === "meals") ? (
+        // the list's actions at its head, with its search (VIS-110, his §233)
+        <MakeInPlace
+          key={"make-" + tab}
+          kind={tab === "foods" ? "cibo" : "pasto"}
+          make={server.make}
+          {...(server.brand ? { lookup: server.brand.lookup } : {})}
+          query={query}
+          onQuery={setQuery}
+          search={"Cerca in " + TABS[tab].label.toLowerCase()}
+          cibi={cibi}
+          onMade={made}
+        />
+      ) : (
+        <input
+          className="k-text"
+          type="search"
+          placeholder={"Cerca in " + TABS[tab].label.toLowerCase()}
+          aria-label="Cerca"
+          value={query}
+          onChange={(x) => setQuery(x.target.value)}
+        />
+      )}
       <Field
         key={tab}
         name="sort"
@@ -377,7 +407,7 @@ function List({
         options={TABS[tab].sorts.map((value) => ({ value, label: SORTS[value] }))}
       />
       {rows.length === 0 ? (
-        <p className="k-help">
+        <p className="k-infotile">
           {query ? "Nessun risultato con queste parole." : "Ancora niente qui."}
         </p>
       ) : (
@@ -394,6 +424,7 @@ function List({
               // A pasto opens in place (PAT-43): the one meal box; its page from the doors' row.
               <MealBox
                 key={r.key}
+                {...opened(r)}
                 density="row"
                 // a list of one type: no icon in the head (his §178, VIS-30)
                 lead={false}
@@ -461,10 +492,21 @@ function List({
               // A cibo opens in place too (PAT-30 level 1, Deliver ③); its marche redraw it (§130).
               <FoodPlanBox
                 key={r.key}
+                {...opened(r)}
                 r={{ ...r, food: r.food }}
                 entry={row(tab, r, value(r), !r.products)}
                 value={(values) => value({ ...r, values })}
                 actions={acts(r)}
+                sources={CRITERION_SOURCES}
+                {...(server.brand
+                  ? {
+                      onAddBrand: server.brand.add,
+                      onPack: server.brand,
+                      onCode: server.brand,
+                    }
+                  : {})}
+                {...(verbs.editValue ? { onEdit: verbs.editValue } : {})}
+                {...(verbs.editEstimate ? { onEstimate: verbs.editEstimate } : {})}
               />
             ) : (
               <Box key={r.key} density="row" rail={false} entry={row(tab, r, value(r))} />

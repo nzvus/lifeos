@@ -160,7 +160,7 @@ A screen is only a composition of these pieces (PRD-18).
   Kit: ✗.
 - **PAT-100** **One grammar, three spots** (his §112–§113; `round-1.md` D3): on the thing's card —
   change, skip, start from, merge, archive, drill, compare, why; where it will show — at a time on
-  the rail, at the end of a list or of a card's parts; two named shortcuts — the dock (PAT-99) and
+  the rail, at the head of a list or of a card's parts (never at the end, VIS-110); two named shortcuts — the dock (PAT-99) and
   Palestra (PAT-63). No ⊕, no page for an action; `orca/actions` lists each action's spot and
   `check.py` refuses ⊕ there. Kit: ✗.
 - **PAT-61** **ObjectForm**: generated from the type's fields (labels, units, help, ranges);

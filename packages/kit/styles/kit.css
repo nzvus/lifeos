@@ -1271,6 +1271,27 @@ textarea {
   padding-inline: 2px;
   font-size: var(--ctl-fs);
 }
+/* a stepped value in a box's tile (his §215): «× 1,5», the number in the display face and bold,
+   the sign quieter, baseline together; open, − and + quieter at its sides */
+.k-actrow :is(.k-stepnum, .k-step .k-num) {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 3px;
+}
+.k-stepv {
+  font-family: var(--font-display);
+  font-size: var(--fs-d3);
+  font-weight: 700;
+  color: var(--ink);
+}
+.k-steppre {
+  font-size: var(--fs-b1);
+  color: var(--muted);
+}
+.k-actrow .k-step .k-btn.act {
+  color: var(--muted);
+}
 .k-step.big {
   height: 52px;
   grid-template-columns: 52px minmax(0, 1fr) 52px;
@@ -1967,16 +1988,22 @@ textarea {
   width: var(--touch);
   padding: 0;
 }
-/* states: pressed · focus · disabled · busy (the .is-* classes only draw a state on a board) */
-:is(.k-btn, .k-primary, .k-secondary, .k-act, .k-icon-btn, .k-chip):is(
-  :active,
-  .is-pressed
-) {
-  transform: translateY(1px);
+/* states: pressed · focus · disabled · busy (the .is-* classes only draw a state on a board).
+   Pressed never moves anything, and on touch draws nothing: a finger that lands to scroll is
+   :active at once, and the tiles jumped and flashed under it (his §211). */
+:is(.k-btn, .k-primary, .k-secondary, .k-act, .k-icon-btn, .k-chip).is-pressed {
   background-image: linear-gradient(
     color-mix(in srgb, var(--ink) 10%, transparent),
     color-mix(in srgb, var(--ink) 10%, transparent)
   );
+}
+@media (hover: hover) {
+  :is(.k-btn, .k-primary, .k-secondary, .k-act, .k-icon-btn, .k-chip):active {
+    background-image: linear-gradient(
+      color-mix(in srgb, var(--ink) 10%, transparent),
+      color-mix(in srgb, var(--ink) 10%, transparent)
+    );
+  }
 }
 :is(
   .k-btn,
@@ -5002,8 +5029,10 @@ button.k-link {
   border-radius: 999px;
   color: var(--muted);
 }
-.k-go:active {
-  background: color-mix(in oklab, var(--ink) 10%, transparent);
+@media (hover: hover) {
+  .k-go:active {
+    background: color-mix(in oklab, var(--ink) 10%, transparent);
+  }
 }
 .k-go:focus-visible {
   outline: var(--ring) solid var(--focus);
@@ -5095,14 +5124,17 @@ html {
 .k-box:not(.is-open):has(button.k-head) {
   cursor: pointer;
 }
-.k-box:not(.is-open):has(button.k-head):active:not(
-    :has(:is(a, button:not(.k-head), input, select, label):active)
-  ),
-.k-box:has(a.k-head:active),
-button.k-part.toggle:active,
-button.k-mrow:active {
-  /* the whole piece lightens evenly, numbers on their own patch too (a tint left them dark) */
-  filter: brightness(1.15);
+@media (hover: hover) {
+  .k-box:not(.is-open):has(button.k-head):active:not(
+      :has(:is(a, button:not(.k-head), input, select, label):active)
+    ),
+  .k-box:has(a.k-head:active),
+  button.k-part.toggle:active,
+  button.k-mrow:active {
+    /* the whole piece lightens evenly, numbers on their own patch too (a tint left them dark);
+       a mouse only: on touch a scroll lit every box it crossed (his §211) */
+    filter: brightness(1.15);
+  }
 }
 /* One gap between a box's lines (his 19 Nov «spaziature, padding, simmetrie»): every line under
    the head sits --sp-2 below the one above, and an empty block takes no room (Passi had 23). */
@@ -5920,6 +5952,92 @@ button.k-mrow:active {
 }
 .k-kinrow.children {
   --kin: var(--kin-child);
+}
+/* a cibo's marche (his §197): the box's own hue; the one on filled with it, the rest outlined */
+.k-kinrow.variants {
+  --kin: var(--fam, var(--ink));
+}
+.k-variant.k-hchip {
+  gap: 6px;
+  padding-inline: 10px;
+  border-color: color-mix(in oklab, var(--kin) 40%, transparent);
+  background: transparent;
+}
+.k-variant.k-hchip.on {
+  border-color: var(--kin);
+  background: color-mix(in oklab, var(--kin) 22%, transparent);
+  box-shadow: none;
+}
+.k-variant .k-kinname {
+  min-height: 0;
+  padding: 0;
+}
+.k-kinmeta {
+  color: var(--muted);
+  font-size: var(--fs-b3);
+}
+.k-kinnew {
+  flex: 1 0 8em;
+  min-height: var(--ctl-dense);
+  padding: 0 10px;
+  border: 1px solid var(--kin);
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+/* a misura's number edited where it is (his §197, PAT-13): the picked cell's number a button,
+   then a field as wide as the number; its glyph puts the cell back */
+:is(.k-misnum, .k-mcellback) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.k-misnum {
+  border-bottom: 1px dashed currentColor;
+}
+/* each touched at 44 around it (PRD-12) */
+:is(.k-misnum, .k-mcellback)::after {
+  content: "";
+  position: absolute;
+  inset: -12px -6px;
+}
+.k-misin {
+  width: 5.5ch;
+  min-height: 28px;
+  padding: 0 4px;
+  border: 1px solid var(--ink);
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--ctl-fs);
+}
+.k-misin[aria-invalid="true"] {
+  border-color: var(--tomato);
+}
+/* Every informational line is a tile (his §236): a hint, a refusal, what a search found — never
+   bare text between tiles. The neutral ground of a tile, 8 px radius, a cell high. */
+.k-infotile,
+.k-kinerr {
+  display: flex;
+  align-items: center;
+  min-height: var(--cell-h, 36px);
+  margin: 0;
+  padding: 6px var(--cell-x, 10px);
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--muted);
+  font-size: var(--fs-b3);
+}
+.k-kinerr {
+  color: var(--tomato);
 }
 .k-kin.k-hchip.static {
   gap: 4px;
@@ -6858,6 +6976,26 @@ button.k-mrow:active {
 .k-box.bands .k-trail .k-sky.mini {
   opacity: 0.45;
 }
+/* shut, no tile under the voto: its skyline is the tile itself, edge to edge, no padding (his
+   §234: «la tile della preview del voto non ci sia… prende la tile intera, senza padding») */
+.k-box.bands:not(.is-open) .k-top > .k-line > .k-trail:has(> .k-sky.mini) {
+  padding: 0;
+  background: transparent;
+  overflow: hidden;
+}
+.k-box.bands:not(.is-open) .k-trail > .k-sky.mini {
+  width: 60px;
+  height: auto;
+  align-self: stretch;
+  border-radius: var(--r-control);
+  gap: 1px;
+}
+@media (max-width: 360px) {
+  .k-box.bands:not(.is-open) .k-trail > .k-sky.mini {
+    width: 48px;
+    height: auto;
+  }
+}
 .k-box.bands .k-trail .k-sky.mini + .k-vn {
   position: absolute;
   inset: 0;
@@ -6876,6 +7014,142 @@ button.k-mrow:active {
 }
 .k-box.bands .k-kinrow.parents > .k-kin.t2 {
   background: var(--kin-t2);
+}
+/* a thing's other values as tiles (his §218): the name small above, the value in the display
+   face; one he can change is edited where it is (the dashed number) */
+.k-box.bands .k-kinrow.k-facts > .k-fact {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--cell-h);
+  padding: 2px var(--cell-x);
+  border-radius: 8px;
+  background: var(--vtile);
+}
+/* the barcode band (his §226): the digits field the row's width with its spinner inside, the
+   camera and photo tiles beside it; found green, nothing found red */
+.k-barrow {
+  align-items: stretch;
+}
+.k-kinrow.k-barrow > .k-bfield {
+  width: auto;
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+}
+.k-bcode {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--cell-h, 36px);
+  padding: 0 var(--cell-x, 10px);
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--ctl-fs);
+  letter-spacing: 0.04em;
+}
+/* room for the spinner only while it asks: 13 digits fit at 320 px */
+.k-bcode[aria-busy="true"] {
+  padding-right: 32px;
+}
+.k-bcode:focus-visible {
+  outline: var(--ring) solid var(--focus);
+}
+.k-barband.found .k-bcode {
+  border-color: var(--herb);
+}
+.k-barband:is(.missing, .error) .k-bcode {
+  border-color: var(--tomato);
+  color: var(--tomato);
+}
+.k-bspin {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 50%;
+  border: var(--ring) solid var(--ink);
+  border-right-color: transparent;
+  animation: k-spin 0.8s linear infinite;
+}
+.k-kinrow.k-barrow > .k-bartile {
+  flex: 0 0 var(--ctl-dense);
+  min-width: var(--touch);
+}
+/* the camera open: a taller band with the picture, a tap on it focuses there */
+.k-barcam {
+  margin-top: var(--gap, 4px);
+  overflow: hidden;
+  border-radius: 8px;
+}
+.k-barcam video {
+  display: block;
+  width: 100%;
+  max-height: 46vh;
+  object-fit: cover;
+}
+.k-barmsg {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap, 4px);
+  min-height: var(--cell-h, 36px);
+  margin-top: var(--gap, 4px);
+  padding: 4px 4px 4px var(--cell-x, 10px);
+  border-radius: var(--r-control);
+  /* a tile, as every informational line (his §236) */
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  font-size: var(--fs-b2);
+}
+.k-barband.found .k-barmsg {
+  color: var(--herb);
+}
+.k-barband:is(.missing, .error) .k-barmsg {
+  color: var(--tomato);
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-bspin {
+    animation-duration: 2.4s;
+  }
+}
+.k-barmsg > .k-bspin {
+  position: static;
+  margin: 0;
+}
+.k-barmsg .k-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+/* where a cibo's number comes from, small after its name (his §224) */
+.k-korigin {
+  font-size: var(--fs-b3);
+  color: var(--muted);
+}
+.k-factlabel {
+  font-size: var(--fs-b3);
+  line-height: 1.1;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.k-factv {
+  font-family: var(--font-display);
+  font-size: var(--ctl-fs);
+  white-space: nowrap;
+}
+/* the marca on in the box's hue, as its head (his §197); the others the plain tile */
+.k-box.bands .k-kinrow.variants > .k-variant.on {
+  background: color-mix(in oklab, var(--kin) 45%, var(--sheet));
+  color: var(--ink);
+}
+.k-box.bands .k-kinrow.variants > .k-variant.on .k-kinmeta {
+  color: var(--ink);
 }
 
 /* ---------- §184, his W2 (§187), §191: a wide misura takes a whole row, first, as low as the
@@ -7178,6 +7452,18 @@ button.k-mrow:active {
   border-radius: 8px;
   background: color-mix(in srgb, var(--fam) 26%, transparent);
 }
+/* the moment's tiles shut the box when its name is a link (his §210) */
+button.k-mtile {
+  border: 0;
+  color: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+/* open on the day, the name goes to it in the Elenco (his §160, §210): the head's look, no line */
+a.k-head.k-namego {
+  color: inherit;
+  text-decoration: none;
+}
 .k-mtile.icon {
   width: 32px;
 }
@@ -7227,6 +7513,55 @@ button.k-mrow:active {
   opacity: 0.1;
   animation: k-art-in var(--t-box) var(--ease) backwards;
 }
+/* shut, the drawing goes to the lower left: the mini voto holds the right (his §212) */
+.k-row .k-box.bands:not(.is-open) .k-art,
+.k-box.bands:not(.is-open) .k-art {
+  right: auto;
+  left: -14px;
+}
+/* shut, the strip sits as the tiles do: one gap from the contour on every side (his §212) */
+.k-box.bands:not(.is-open) > .k-lvstrip {
+  margin: 0;
+}
+.k-box.bands:not(.is-open):not(:has(> .k-lvstrip)) > .k-top {
+  padding-bottom: 0;
+}
 .k-box.bands.is-open .k-art.a2 {
   opacity: 0.1;
+}
+/* ListHead (VIS-110, his §233): a list's actions at its head — one row of tiles: the search, the
+   dashed «+» square, the caller's tiles; 36 px cells, one 4 px gap */
+.k-listhead {
+  --gap: 4px;
+  --cell-h: 36px;
+  /* outside a box: the tiles' line neutral, the field's the same */
+  --kin: var(--hairline);
+}
+.k-listhead > .k-hrow {
+  display: flex;
+  gap: var(--gap);
+}
+.k-listhead > .k-hrow > * {
+  flex: 0 0 auto;
+  min-height: var(--cell-h);
+  margin: 0;
+  border-radius: var(--r-control);
+}
+.k-listhead > .k-hrow > .k-kinnew {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.k-listhead > .k-hrow > :is(.k-kinadd, .k-bartile) {
+  width: var(--cell-h);
+  padding: 0;
+  justify-content: center;
+  color: var(--muted);
+}
+.k-listhead .k-kinadd.on {
+  border-style: solid;
+  color: var(--ink);
+}
+.k-listhead .k-kinadd > .k-bspin {
+  position: static;
+  margin: 0;
 }

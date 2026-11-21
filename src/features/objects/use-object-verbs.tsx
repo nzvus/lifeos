@@ -1,4 +1,5 @@
 "use client";
+import type { BarcodeAnswer } from "@/features/library/code-band";
 /**
  * A catalog object's verbs (PAT-16…24, MOD-20), shared by its page and by its box in the Elenco
  * (PAT-101): «Parti da» and «Variante» open the type's form from it, «Unisci» its sheet, the rest
@@ -28,6 +29,13 @@ export type VerbServer = {
   revert: (u: Undo) => Promise<Answer>;
   mergePreview: (type: string, keep: string, gone: string) => Promise<string[]>;
   merge: (type: string, keep: string, gone: string) => Promise<Answer>;
+  /** One value saved in place (PAT-13), with its undo. */
+  edit?: (
+    type: string,
+    id: string,
+    key: string,
+    value: string | number | boolean | null,
+  ) => Promise<Answer>;
   /** Kinship between pasti (MOD-23, PAT-103): where the Elenco draws it. */
   kin?: {
     step: (childId: string, parentId: string, k: number) => Promise<boolean>;
@@ -35,6 +43,50 @@ export type VerbServer = {
     addChild: (parentId: string) => Promise<string | null>;
     /** A food's grams set, added, or taken out (null) in the pasto's box (§169). */
     food: (pastoId: string, key: string, quantity: number | null) => Promise<boolean>;
+  };
+  /** A cibo's marche from its box (his §197): «+» makes one from the most used (`fromId`). */
+  /** A cibo or a pasto made in place in the Elenco (his §226–§228, K2): its name, or why not. */
+  make?: {
+    cibo: (
+      name: string,
+      twinOk: boolean,
+    ) => Promise<{ made: string } | { refused: string; twin?: true }>;
+    ciboFromCode: (
+      code: string,
+    ) => Promise<{ made: string } | { refused: string; twin?: true }>;
+    pasto: (
+      name: string,
+      firstKey: string,
+    ) => Promise<{ made: string } | { refused: string }>;
+  };
+  brand?: {
+    add: (foodId: string, name: string, fromId: string | null) => Promise<string | null>;
+    /** A marca's packs in its box (his §221): one added, or one's size changed. */
+    addPack: (
+      productId: string,
+      size: number,
+      unit: "g" | "ml",
+    ) => Promise<string | null>;
+    setPack: (formatId: string, size: number, unit: "g" | "ml") => Promise<string | null>;
+    /** A barcode asked in the band, and the marca Open Food Facts gives for it (his §226). */
+    lookup: (code: string) => Promise<BarcodeAnswer>;
+    fromCode: (foodId: string, code: string) => Promise<{ ok: boolean; say: string }>;
+    /** A kind or micro per 100 typed in place (his §224); `before` puts it back. */
+    estimate: (
+      itemId: string,
+      field: string,
+      value: number | null,
+      before?: { num: string | null; source: string | null; confidence: string | null },
+    ) => Promise<
+      | {
+          before: {
+            num: string | null;
+            source: string | null;
+            confidence: string | null;
+          };
+        }
+      | { refused: string }
+    >;
   };
 };
 
@@ -148,5 +200,39 @@ export function useObjectVerbs(server: VerbServer) {
     />
   );
 
-  return { act, actions, sheet, toast, say };
+  /** One value saved in place (PAT-13): «Salvato · Annulla»; a refusal in his words, or null. */
+  const editValue = server.edit
+    ? async (
+        type: string,
+        id: string,
+        key: string,
+        value: number,
+      ): Promise<string | null> => {
+        const r = await server.edit!(type, id, key, value);
+        if (!r.ok) return refusal(r.refused);
+        const u = r.undo;
+        say(
+          common.states.saved,
+          u ? () => server.revert(u).then(() => router.refresh()) : undefined,
+        );
+        router.refresh();
+        return null;
+      }
+    : undefined;
+
+  /** A kind or micro saved in place (his §224): «Salvato · Annulla»; a refusal, or null. */
+  const editEstimate = server.brand
+    ? async (itemId: string, field: string, value: number): Promise<string | null> => {
+        const b = server.brand!;
+        const r = await b.estimate(itemId, field, value);
+        if ("refused" in r) return r.refused;
+        say(common.states.saved, () =>
+          b.estimate(itemId, field, null, r.before).then(() => router.refresh()),
+        );
+        router.refresh();
+        return null;
+      }
+    : undefined;
+
+  return { act, actions, sheet, toast, say, editValue, editEstimate };
 }

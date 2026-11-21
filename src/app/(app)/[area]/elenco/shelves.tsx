@@ -45,9 +45,12 @@ const LIST = { cibi: "foods", pasti: "meals", esercizi: "exercises" } as const;
 export async function AreaShelves({
   area,
   vista,
+  find,
 }: {
   area: ShelfArea;
   vista: string | undefined;
+  /** The search to start with, its exact match open (`?cerca=`, his §210). */
+  find?: string;
 }) {
   const shelves = SHELVES[area];
   const shelf: Shelf = shelves.find(([k]) => k === vista)?.[0] ?? shelves[0][0];
@@ -103,6 +106,7 @@ export async function AreaShelves({
         view={LIST[shelf]}
         server={VERB_SERVER}
         only
+        {...(find ? { find } : {})}
         shelfLines={lib.shelfLines}
         trackers={{ all: 0, own: 0 }}
         routes={{ count: 0, line: "" }}

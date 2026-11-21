@@ -11,6 +11,11 @@ import { catalogItems, catalogValues } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { LABEL_FIELDS } from "../kinds/catalog";
 import { SNAPSHOT_FIELDS } from "./choices";
+import { KIND_FIELDS } from "./kinds";
+import { MICRO_FIELDS } from "./micros";
+
+/** The fields a cibo or a marca carries as estimates per 100: kinds and micros (his §224). */
+const ESTIMATE_FIELDS = new Set<string>([...KIND_FIELDS, ...MICRO_FIELDS]);
 import { recipeName, type RecipeNameError } from "./recipes";
 
 export type FoodField = (typeof SNAPSHOT_FIELDS)[number];
@@ -151,6 +156,153 @@ export async function createProduct(
         );
     return { id };
   });
+}
+
+/**
+ * «+» on a cibo's marche (his §197): a new product named `brand`, its label's values copied from
+ * `fromId` — the most used marca, picked by the caller — when that is a live product of this food;
+ * else only the food's. Its price and its formats stay its own (bought, scanned).
+ */
+export async function createProductFrom(
+  db: Db,
+  owner: Owner,
+  foodId: string,
+  brand: string,
+  fromId: string | null,
+): Promise<{ id: string } | "taken" | "gone"> {
+  const values: Partial<Record<FoodField, string>> = {};
+  if (fromId) {
+    const rows = await db
+      .select({ field: catalogValues.field, num: catalogValues.num })
+      .from(catalogValues)
+      .innerJoin(catalogItems, eq(catalogItems.id, catalogValues.itemId))
+      .where(
+        and(
+          ownedBy(catalogItems, owner),
+          eq(catalogItems.id, fromId),
+          eq(catalogItems.parentId, foodId),
+          eq(catalogItems.catalog, "product"),
+          isNull(catalogItems.deletedAt),
+        ),
+      );
+    const fields = new Set<string>(SNAPSHOT_FIELDS);
+    for (const r of rows)
+      if (r.num !== null && fields.has(r.field))
+        values[r.field as FoodField] = String(r.num);
+  }
+  return createProduct(db, owner, foodId, brand, values);
+}
+
+/** A kind's or micro's value before it was changed, to put it back (his §224: «Annulla»). */
+export type EstimateBefore = {
+  num: string | null;
+  source: string | null;
+  confidence: string | null;
+};
+
+/**
+ * One kind or micro per 100 of a live cibo or marca, typed in place (his §224): stored as yours
+ * (source «typed», confidence 1); null removes it. On a marca it stays on that marca. Answers
+ * what was there before, or "gone" / "field" when the item or the field is not one of these.
+ */
+export async function setEstimate(
+  db: Db,
+  owner: Owner,
+  itemId: string,
+  field: string,
+  num: string | null,
+  as: { source: string; confidence: string } = { source: "typed", confidence: "1" },
+): Promise<EstimateBefore | "gone" | "field"> {
+  if (!ESTIMATE_FIELDS.has(field)) return "field";
+  return db.transaction(async (tx) => {
+    const [item] = await tx
+      .select({ id: catalogItems.id })
+      .from(catalogItems)
+      .where(
+        and(
+          ownedBy(catalogItems, owner),
+          eq(catalogItems.id, itemId),
+          inArray(catalogItems.catalog, ["food", "product"]),
+          isNull(catalogItems.deletedAt),
+        ),
+      );
+    if (!item) return "gone";
+    const [old] = await tx
+      .select({
+        num: catalogValues.num,
+        source: catalogValues.source,
+        confidence: catalogValues.confidence,
+      })
+      .from(catalogValues)
+      .where(and(eq(catalogValues.itemId, itemId), eq(catalogValues.field, field)));
+    await tx
+      .delete(catalogValues)
+      .where(and(eq(catalogValues.itemId, itemId), eq(catalogValues.field, field)));
+    if (num !== null)
+      await tx
+        .insert(catalogValues)
+        .values({ userId: owner.id, itemId, field, num, ...as });
+    return {
+      num: old?.num ?? null,
+      source: old?.source ?? null,
+      confidence: old?.confidence ?? null,
+    };
+  });
+}
+
+/**
+ * A pack's size changed in place (his §221): its size and its name («750 g») together; false
+ * when the format is not a live one of the owner.
+ */
+export async function setPackSize(
+  db: Db,
+  owner: Owner,
+  formatId: string,
+  size: string,
+  name: string,
+): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    const [f] = await tx
+      .update(catalogItems)
+      .set({ name })
+      .where(
+        and(
+          ownedBy(catalogItems, owner),
+          eq(catalogItems.id, formatId),
+          eq(catalogItems.catalog, "format"),
+          isNull(catalogItems.deletedAt),
+        ),
+      )
+      .returning({ id: catalogItems.id });
+    if (!f) return false;
+    await tx
+      .delete(catalogValues)
+      .where(and(eq(catalogValues.itemId, formatId), eq(catalogValues.field, "size")));
+    await tx
+      .insert(catalogValues)
+      .values({ userId: owner.id, itemId: formatId, field: "size", num: size });
+    return true;
+  });
+}
+
+/** A live cibo's name, or null (the barcode band says whose a code is, his §226). */
+export async function readFoodName(
+  db: Db,
+  owner: Owner,
+  id: string,
+): Promise<string | null> {
+  const [row] = await db
+    .select({ name: catalogItems.name })
+    .from(catalogItems)
+    .where(
+      and(
+        ownedBy(catalogItems, owner),
+        eq(catalogItems.id, id),
+        eq(catalogItems.catalog, "food"),
+        isNull(catalogItems.deletedAt),
+      ),
+    );
+  return row?.name ?? null;
 }
 
 /**

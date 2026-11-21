@@ -38,6 +38,11 @@ export type BoxEntry = {
   members?: (GlyphOf & { title?: string })[];
   href?: string;
   hrefLabel?: string;
+  /**
+   * Open, its name goes to that thing in the Elenco (his §160, §210); the box then shuts from its
+   * band's moment tiles. Without a band the name keeps shutting it.
+   */
+  nameHref?: string;
   /** Its score (E7): the skyline behind it, the parts when it opens; missing parts named. */
   score?: CriteriaData;
 };
@@ -184,6 +189,18 @@ export function Box({
   const shown = members.slice(0, members.length > 8 ? 7 : 8);
   // Icons in dark (UI-81): bare in a row; a filled tile only where the row is a button.
   const badge = dense && members.length === 0;
+  // the head's title and its value: the same inside a button, a link or a plain line
+  const headInner = (
+    <>
+      <span className={"k-hlead" + (badge ? " badged" : "")}>
+        <span className="k-label k-title">{e.title}</span>
+      </span>
+      <span className="k-hright">
+        {chip}
+        <HeadValue v={e.value} />
+      </span>
+    </>
+  );
   // One short action fits the head; more, or a long one («Ancora +500?»), get their
   // own line under the box: the head never pushes past the edge (the water row did).
   const inline = acts.length === 1 && acts[0]!.label.length <= 6;
@@ -331,10 +348,35 @@ export function Box({
           {expanded && boxBand && (
             // three tiles (his §207): the moment's icon, its word, the tick
             <div className="k-moment">
-              <span className="k-mtile icon">
-                <Glyph of={of} size="s" />
-              </span>
-              <span className="k-mtile k-label">{boxBand.label}</span>
+              {/* with the name a link, these shut the box (his §210) */}
+              {e.nameHref && onToggle ? (
+                <>
+                  <button
+                    type="button"
+                    className="k-mtile icon"
+                    aria-label={e.title + ". Tocca per chiudere"}
+                    aria-expanded
+                    onClick={onToggle}
+                  >
+                    <Glyph of={of} size="s" />
+                  </button>
+                  <button
+                    type="button"
+                    className="k-mtile k-label"
+                    aria-expanded
+                    onClick={onToggle}
+                  >
+                    {boxBand.label}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <span className="k-mtile icon">
+                    <Glyph of={of} size="s" />
+                  </span>
+                  <span className="k-mtile k-label">{boxBand.label}</span>
+                </>
+              )}
               <button
                 type="button"
                 className={"k-mtile k-tick" + (boxBand.done ? " on" : "")}
@@ -363,7 +405,12 @@ export function Box({
               </span>
             )}
             <div className="k-line g1">
-              {onToggle ? (
+              {expanded && boxBand && e.nameHref ? (
+                // open on the day, its name goes to it in the Elenco (his §160, §210)
+                <a className="k-head k-namego" href={e.nameHref}>
+                  {headInner}
+                </a>
+              ) : onToggle ? (
                 <button
                   type="button"
                   className="k-head"
@@ -375,13 +422,7 @@ export function Box({
                     (expanded ? ". Tocca per chiudere" : ". Tocca per aprire")
                   }
                 >
-                  <span className={"k-hlead" + (badge ? " badged" : "")}>
-                    <span className="k-label k-title">{e.title}</span>
-                  </span>
-                  <span className="k-hright">
-                    {chip}
-                    <HeadValue v={e.value} />
-                  </span>
+                  {headInner}
                 </button>
               ) : cover ? (
                 // A box that only leads somewhere is one link over its whole surface (P3,
@@ -391,24 +432,10 @@ export function Box({
                   href={e.href}
                   aria-label={e.hrefLabel ?? e.title}
                 >
-                  <span className={"k-hlead" + (badge ? " badged" : "")}>
-                    <span className="k-label k-title">{e.title}</span>
-                  </span>
-                  <span className="k-hright">
-                    {chip}
-                    <HeadValue v={e.value} />
-                  </span>
+                  {headInner}
                 </a>
               ) : (
-                <span className="k-head">
-                  <span className={"k-hlead" + (badge ? " badged" : "")}>
-                    <span className="k-label k-title">{e.title}</span>
-                  </span>
-                  <span className="k-hright">
-                    {chip}
-                    <HeadValue v={e.value} />
-                  </span>
-                </span>
+                <span className="k-head">{headInner}</span>
               )}
               {(headActs.length > 0 || (dense && e.score && !expanded)) && (
                 <span className="k-trail">

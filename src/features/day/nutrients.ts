@@ -546,6 +546,8 @@ const MICRO_UNIT: Record<Micro, string> = {
 export function microsOf(
   eaten: Partial<Record<Micro, number>>,
   targets: readonly MicroTarget[] | null,
+  /** Field → where its number comes from (a cibo's box, his §224): each row then says it. */
+  origins?: Record<string, string>,
 ): NonNullable<NutrientsData["micros"]> {
   const by = new Map((targets ?? []).map((t) => [t.micro, t]));
   let met = 0;
@@ -556,14 +558,25 @@ export function microsOf(
       const v = eaten[m];
       if (v === undefined) return [];
       const t = by.get(m);
-      if (!t) return [{ name: label, v, t: null, unit: MICRO_UNIT[m] }];
+      const own = origins
+        ? { key: m, ...(origins[m] ? { origin: origins[m] } : {}) }
+        : {};
+      if (!t) return [{ ...own, name: label, v, t: null, unit: MICRO_UNIT[m] }];
       const s = microState(v, t);
       judged++;
       if (s === "met") met++;
       const state: State =
         s === "met" ? "good" : s === "over" ? "bad" : v >= t.value / 2 ? "warn" : "bad";
       return [
-        { name: label, v, t: t.value, unit: t.unit, state, zones: microRange(t).zones },
+        {
+          ...own,
+          name: label,
+          v,
+          t: t.value,
+          unit: t.unit,
+          state,
+          zones: microRange(t).zones,
+        },
       ];
     }),
   })).filter((g) => g.items.length > 0);

@@ -7,7 +7,20 @@ import { revalidatePath } from "next/cache";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { addChild, addParent, readRecipeName, setKin } from "@/core/food/kin";
-import { setRecipeFood } from "@/core/food/recipes";
+import {
+  createRecipe,
+  recipeName,
+  recipeNameTaken,
+  setRecipeFood,
+} from "@/core/food/recipes";
+import { readFoodChoices } from "@/core/food/catalog";
+import { ownerClock } from "@/app/_server/clock";
+import { logicalDay } from "@/core/engines/time";
+import { RECIPE_WORDS } from "@/features/food/composer";
+import { food } from "@/i18n/food";
+
+/** A pasto made in place starts with this much of its first cibo (as a pick in its band). */
+const FIRST_GRAMS = 100;
 
 export async function kinStep(
   childId: string,
@@ -44,4 +57,27 @@ export async function pastoFood(
   const ok = await setRecipeFood(await getDb(), await requireOwner(), id, key, quantity);
   if (ok) revalidatePath("/", "layout");
   return ok;
+}
+
+/**
+ * «+ Nuovo pasto» in the Elenco (his §226–§228, K2): its name, then its first cibo picked in the
+ * search makes it with 100 g; the rest is changed in its box. Its name, or why not.
+ */
+export async function newPasto(
+  name: string,
+  firstKey: string,
+): Promise<{ made: string } | { refused: string }> {
+  const n = recipeName(name);
+  if (!n.ok) return { refused: RECIPE_WORDS[n.error] };
+  const db = await getDb();
+  const owner = await requireOwner();
+  if (await recipeNameTaken(db, owner, n.name)) return { refused: RECIPE_WORDS.taken };
+  // the cibo picked is checked before the pasto is made: never an empty one left behind
+  const { clock } = await ownerClock();
+  const foods = await readFoodChoices(db, owner, logicalDay(new Date(), clock));
+  if (!foods.some((f) => f.key === firstKey)) return { refused: food.make.foodGone };
+  const id = await createRecipe(db, owner, n.name, []);
+  await setRecipeFood(db, owner, id, firstKey, FIRST_GRAMS);
+  revalidatePath("/", "layout");
+  return { made: n.name };
 }

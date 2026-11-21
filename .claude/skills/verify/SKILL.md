@@ -18,6 +18,9 @@ description: Check a lifeos v2 UI change on the phone before the PR - photos of 
 3. Photos, dark, at 390, 360 and 320 px: the changed screens and an element crop of each changed
    box (memory «photograph every piece»: crops found defects full pages hid). Save them in the
    scratchpad and LOOK at each one: overflow inside a box, cut text, targets, contrast.
+   **Priority study (VIS-110, his 16 and 21 Nov, mandatory):** for each photo say what comes
+   first, what is largest, what is far apart, and why; no action at the end of a list (at its
+   head, or on the thing); write the answer in the PR.
 4. `node scripts/ui-check.mjs --crawl --width 390` and again with `--width 320`; `--list` names
    targets under 44 px. A new failure is fixed, not added to `scripts/ui-baseline.json`.
 5. In the PR: what was photographed, what to look at first, and the photos' path if he asked.

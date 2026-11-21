@@ -2096,6 +2096,206 @@
     colour when done. The box drawing (VIS-42) is back in a box of tiles: over them, see-through
     (10 %), in the lower right corner; shut it turns in once on load and rests, open it grows and
     turns into its richer cousin, on the one timing (a list row used to hide it: `display: none`).
+209. **21 Nov, built: H2** (no change on screen; kit photos match at 390 and 320): the one anatomy
+    lives in `PlanBox` — its `misure` (drawn by the type with the box's link: the misura picked, a
+    criterion's misure lit and wide, the part touched), `sources` (each criterion's misure) and
+    `halves` (what it is made of | its parts, the first misura); the state that links them, and the
+    part lit (A4), are the box's. `MealBox` is a pasto's data only: its `Nutrients` as misure,
+    «Nutrienti» | «Ingredienti» as halves. Sonno, pesata, acqua (H3) give the same three props.
+210. **21 Nov, his word while G was built (verbatim):** «comunque ti avevo detto che quando tocchi un
+    nome di qualcosa quando quella cosa è estesa, si apre in elenco. e poi ti ho detto che non mi
+    piace quel multiplier nella timeline» (his §160: a name tapped goes to that thing; §203: «perché
+    quel multiplier è formattato cosi?»).
+211. **21 Nov, his word (verbatim):** «non si riesce ad andare su e giu bene col touch perché tutte le
+    tile, quasi, si possono toccare e quando lo faccio è come se si muovessero un po su e giu. e
+    fanno strano». Cause found: every button and chip moved 1 px down while `:active`, and boxes
+    lightened, and a finger that lands to scroll is `:active` at once.
+212. **21 Nov, his word (verbatim):** «e probabilmente quando sono minimizzate le cose, il disegno in
+    trasparenza dovrebbe essere altrove perché a destra c'è il voto. e poi quando sono minimizzate
+    il padding del contorno non è equidistante dalle tile. e nei pasti la barra dei macro anche ha
+    un padding pessimo»
+213. **21 Nov, built: G1–G3 and his §210–§211** (`review/2026-11-21/g/`, his data, 390 · 360 · 320):
+    a cibo's marche are a row of tiles in its box (kit `VariantRow`: «+» first, each marca its name
+    and €/kg, the one on in the head's colour; the «Quaker · 5,90 €/kg ▾» chip gone); «+» opens a
+    name field in the row, Enter makes the marca with the most used one's label values
+    (`createProductFrom`; its price and formats stay its own — decided by Claude), a name taken is
+    refused under the row. The cibo's misure are picked like a pasto's (kcal, P, C, G, F, Micro,
+    linked to its voto) and the picked one's number is edited in place (`MisuraNumber`; PAT-13,
+    «Salvato · Annulla»), on the cibo or on the marca on. Checked on his data: «Prova G2» made with
+    Lidl's values (local only), a second «Prova G2» refused; Proteine 14 → 20 g saved, «Annulla»
+    back to 14. His §210: open on the day, the dish's name is a link to it in the Elenco (Pasti
+    salvati, the search filled, its box open; `?cerca=`), and the moment's tiles shut the box.
+    His §211: a pressed tile no longer moves (it went 1 px down), and on touch nothing lights while
+    a finger scrolls; a mouse keeps the shade.
+214. **21 Nov, built on his §212** (`review/2026-11-21/shut/`, `sheet-ba-390.png` before/after,
+    measured): shut, every box of tiles is 5 px from its contour on all four sides — the strip
+    took 10 px at the sides and 9 · 8 above and below, a cibo's row 9 px under its tiles; now the
+    strip sits 4 px under the tiles (the tiles' own gap) and 5 px from the contour. Shut, the
+    drawing rests in the lower left, away from the mini voto (Claude's pick; open it still grows
+    on the right). **Asked:** the drawing's place shut; the multiplier on the day (his §210).
+215. **21 Nov, his answers to §214 (verbatim):** the multiplier: «no, semplicemente fai la tile
+    meglio. e rimettici il "x"» (the «×» back, after his §163 and §154 removed it); the drawing
+    shut: «Lower left (Recommended)» (as built).
+216. **21 Nov, built on his §215** (`review/2026-11-21/g/step-sheet.png`, 390 and 320): the day's
+    servings tile reads «× 1,5» again — the number in the display face, bold, the «×» quieter
+    before it (`step.prefix`); open, − and + quieter at its sides. The shut drawing stays lower
+    left. Undo: drop `prefix` in `EntryRow`.
+217. **21 Nov, his word (verbatim):** «parti da non serve, dato che quella funzione puo essere
+    assorbita dalla marca, immagino. e senti ma le altre info, dati, dei cibi? micro, grammi
+    costo....bla bla bla. nutrienti e ingredienti anche...dovrebbero esserci no?. ah e spero che tu
+    abbia effettivamente implementato l'aggiunta delle marche o quel che sono.»
+218. **21 Nov, his word (verbatim):** «si ma intendo, che quando selezioni una nuova marca, poi devi
+    poter modificare i suoi dati, e per farlo devi mostrarli. che poi in ogni caso vanno mostrati»
+219. **21 Nov, his word (verbatim):** «elimina la scritta "proteine", cosi come dagli altri macro o
+    misure. spero non ci sia nemmeno nei pasti» (the name a picked misura wrote in its wide cell,
+    §184; in pasti too).
+220. **21 Nov, built on his §217–§219** (`review/2026-11-21/g/all-sheet-{390,320}.png`, his data):
+    a cibo has no «Parti da» any more (registry: its verbs; ACT-28 now «+» on its marche). Its box
+    shows all a pasto's does, per 100 g (`linesData`, shared with the pasto): kcal, the macros,
+    Micro, the voto; under the marche its values as tiles (kit `FactRow`: Zuccheri, Saturi, Sale,
+    NOVA changed in place; €/kg, Confezioni, Gruppo shown); halves «Nutrienti» | «Usato in» (the
+    pasti with it and their grams). A marca picked shows its own values and saves to itself. A
+    picked misura no longer writes its name (no «Proteine», pasti too). **Asked:** how a price
+    and a pack are changed in place (a price is a purchase, a pack a format: not label values).
+221. **21 Nov, his answer to §220:** «Plain price field» — €/kg is the marca's own value, typed in
+    place, no purchase history; packs as recommended (a pack size typed adds that pack or changes
+    the one shown; one tile each).
+222. **21 Nov, his word (verbatim):** «si ma tutti i micronutrienti? come vengono mostrati nei pasti?
+    perché vorrei fare lo stesso qui ma qui si devono poter cambiare . lo stesso vale per i
+    nutrienti e le origni o sbaglio? o come potrebbe funzionare?»
+223. **21 Nov, built on his §221** (checked on his data, local: «Prova G2» €/kg 2,90 € with
+    «Salvato · Annulla», a pack 500 g added then changed to 750 g): €/kg is a declared field of
+    cibo and marca (`cents` per 100, registry), typed in place, and a typed price wins over
+    purchases (`readFoodChoices`); a marca's packs are one tile each (`readPacks`), a size typed
+    changes it and its name (`setPackSize`), «+ Confezione» adds one; the cibo shows all its
+    marche's packs.
+224. **21 Nov, Claude's answer to §222 and his pick:** on a pasto the Micro cell opens every vitamin
+    and mineral against the day's need (and the limits), a macro its kinds with «da dove» (which
+    ingredient). A cibo has no ingredients: the origin of its number is its source (etichetta,
+    CREA, stima, tuo). His pick: «On the marca (Recommended)» — the full view on a cibo, each
+    number changed in place, its origin beside it; a value typed with a marca on stays on that
+    marca, the others keep the cibo's.
+225. **21 Nov, built on his §224** (`review/2026-11-21/g/micro-sheet.png`; checked on his data,
+    local): a cibo's «Nutrienti» with Micro or a macro picked shows every vitamin and mineral, or
+    every kind, as on a pasto, each with its origin after its name («USDA», «CREA», «etichetta»,
+    «stima», «tuo»; `readEstimateSources`, `originWord`), each number dashed and changed in place
+    (`setEstimate`: source «typed», with «Salvato · Annulla»). A marca's own kinds and micros lie
+    over its cibo's everywhere they are read (`estimatesOf`, `readFoodChoices`), so a value typed
+    with a marca on stays on that marca: vitamin C on «Prova G2» 0 → 9 mg, Lidl still 0;
+    «Annulla» after 12 put back 9.
+226. **21 Nov, his word (verbatim):** «ok ma quando se ne crea uno? anche di pasto? tutto vuoto? e come
+    si gestiscono i valori, o le loro combinazioni strane? quali sarebbero? e le assunzioni?,
+    dovremmo continuare con quelle secondo me. ah, e manca il barcode, una fascia dedicata, un
+    tasto per la fotocamera che fa aprire una fascia piu grande che la apre. mi raccomando con il
+    focus, dove tocco deve entrare in focus. oppure posso semplicemente digitare e premere invio.
+    magari qualche piccola animazione standard di caricmento di ricerca per l'attesa, se c'è, e poi
+    il cosice diventa rosso o qualche altra cosa standard se non trova nulla.»
+227. **21 Nov, Claude's reading of §226 and proposal** (asked). Today: «+ Nuovo cibo» and «+ Nuovo
+    pasto» open their own pages (`/cibo/cibo/nuovo`, the old `FoodForm`; `/cibo/pasto/nuovo`, the
+    composer), not the box; a value is only checked against its own maximum (`checkFood`); the
+    barcode (`BarcodeBox`: camera, photo, digits, Open Food Facts, tap to focus, torch) lives only
+    on the new-cibo page. Proposal: (1) **creating in place** — «+» on the list makes a box at the
+    top, open, its title a field with focus; a cibo starts from the barcode band (found: filled
+    from Open Food Facts) or empty, a pasto from its ingredients band (empty, the search open);
+    every value then changed in place as now. (2) **combinations that cannot be** — a value is
+    never refused for them, the tile turns «da controllare» with the reason under it: zuccheri >
+    carboidrati, saturi > grassi, proteine + carboidrati + grassi + fibre + sale > 100 g per 100 g,
+    kcal more than 15 % off 4·P + 4·C + 9·G + 2·F, a macro's kinds more than its total, a
+    vitamin or mineral above 10× its upper level; NOVA and the maxima stay hard limits.
+    (3) **the barcode band** — its own band in the cibo's box and on «+»: the digits field takes
+    focus at once (type and Enter), a camera tile opens a taller band with the picture (a tap
+    focuses there, the torch), a spinner on the field while it asks, the field red with
+    «non trovato» when nothing is found, green and filled when found. (4) **assunzioni** next
+    (D3 and the intake's box on the same anatomy).
+228. **21 Nov, his picks on §227:** create «A box in place (Recommended)»; combinations «Save, mark
+    it (Recommended)»; order «Barcode, then create (Recommended)», then the assunzioni.
+229. **21 Nov, built K1 (his §226–§228)** (`review/2026-11-21/g/code-found-390.png`; checked on his
+    data, local): the barcode band in a cibo's box, under its values (kit `BarcodeBand`, feature
+    `code-band.tsx`; the camera moved into `barcode-camera.ts`, shared with `BarcodeBox`): opening a
+    box raises no keyboard, a tap on the field focuses it, Enter asks; a spinner in the field while
+    it asks; «123» red «Il codice non torna…»; one of his cibi «È «…»» with «Apri»; Open Food Facts
+    green with «Aggiungi come marca» (its label's values, its pack and the code on it; a marca of
+    that name already there gets the code only). Tried: 8076809513753 on «Pesto alla genovese» →
+    marca «Barilla» (zuccheri 3 g, saturi 8 g, sale 3 g, NOVA 4, 130 g), then the same code «È
+    «Pesto alla genovese»». Camera tile opens a taller band with the picture (tap to focus, as
+    before); not tried on a phone here.
+230. **21 Nov, built K2 (his §228 «A box in place»)** (`review/2026-11-21/k2/sheet.png`; checked on
+    his data, local): «+ Nuovo cibo» and «+ Nuovo pasto» in the Elenco put an open box at the top
+    of the list (kit `NewBox`, feature `MakeInPlace.tsx`), its name a field with focus; Enter
+    makes it, Esc or «×» shuts it. A cibo: its name only (every value then typed in its box), a
+    likely duplicate said once under the name and Enter again makes it; or its barcode band under
+    the name, where an Open Food Facts hit says «Crea da qui» and makes the cibo from the label
+    (values, micros; its marca with the pack and the code). A pasto: Enter keeps its name and opens
+    the cibi search; the first pick makes it with 100 g, never an empty pasto. Made: the list finds
+    it and opens its box. Tried: «Prova K2 cibo»; 3017620422003 → «Nutella» (marca Ferrero);
+    «Prova K2 pasto2» from Fiocchi d'avena. *Decided by Claude*: the name takes focus, not the
+    code (the name is the box's title, as K2 says); the old pages `/cibo/cibo/nuovo` and
+    `/cibo/pasto/nuovo` stay for the composer's «Crea il cibo» and ⊕ (undo: revert the commit).
+231. **21 Nov, his word on §230 (verbatim):** «orribile, tutto quello che abbiamo detto sulle tile non
+    l'hai usato, sulla griglia, il dimensionamento, eccetera. leggi prima riguardo a tutte queste
+    cose. e poi non serve avere una cosa cosi grossa. e non ha senso avere quella cosa in alto.
+    tutto orribile.» Taken as: K2's look is rejected (the big framed box, its own name field and
+    «×», a separate box above the list); redrawn from the tiles, grid and sizing already decided.
+232. **21 Nov, built on §231** (`review/2026-11-21/k2b/sheet-{390,360,320}.png`; his data, local):
+    no box and no button at the top — adding is **at the end of the list** (PAT-100), as the box's
+    tiles (PAT-105: 36 px cells, one 4 px gap, 8 px radius): the dashed «+» square (kit `AddRow`,
+    the same naming as the marche's «+», `useNaming`); a tap opens the name field in the row with
+    focus. A cibo: Enter makes it and the list opens its own box; a likely duplicate is said once;
+    digits typed, or the camera tile beside the field, ask the barcode under the row (no second
+    field: `BarcodeBand field={false}`), «Crea da qui» on an Open Food Facts hit. A pasto: Enter
+    keeps its name and opens the cibi search in its small window under the row (as «+ genitore»);
+    the first pick makes it with 100 g (an empty pasto is hidden by every list, so never made).
+    `NewBox` deleted. Tried: «Zuppa K2b 390», 8076809513753 → «È «Pesto alla genovese»»,
+    «Colazione K2b 390/360/320» from Fiocchi d'avena. Shown to him; waiting for his word.
+233. **21 Nov, his word on §232 (verbatim):** «aggiungi ovviamente non dovrebbe stare alla fine della
+    lista. nessuan azione dovrebbe mai stare alla fine di nessuna lista. mettila come regola. una
+    regola sullo studio di priorità». With his 16 Nov «senza studio delle priorità e degli spazi e
+    delle dimensioni e del padding… dovrebbe essere un controllo obligatorio ogni volta che si
+    disegna qualcosa» (§ line 623) it becomes **VIS-110** (delta), and PAT-100 loses «at the end of
+    a list». Claude's placement for K2 (shown, his to judge): the «+» joins the list's search, one
+    row of tiles at its head — search first (a name already there is found before it is made
+    twice), then «+», then the camera for cibi; «+» makes what the search holds.
+234. **21 Nov, his word (verbatim):** «comunque da tutti i cibi e pasti. puoi fare in modo che quando
+    sono minimizzati, la tile della preview del voto non ci sia e ci sia direttamente la preview?
+    perché è molto piccola altrimenti. quindi magari che prende la tile intera, senza padding».
+    Taken as: in the Elenco's cibi and pasti (shut rows), the mini voto has no tile of its own —
+    its preview fills the whole cell, edge to edge.
+235. **21 Nov, built on §233–§234** (`review/2026-11-21/k2c/`; his data, local, 390/360/320):
+    the «+» left the list's end — the cibi's and the pasti's head is one row of tiles (kit
+    `ListHead`, in place of the bare search): «Cerca in cibi» · «+» · the camera tile; «+» makes
+    what the search holds (with nothing typed the field asks for the name, Enter makes it); a
+    pasto then asks its first cibo under the row. `AddRow` became `ListHead` (`useNaming` shared
+    with `VariantRow`). Priority study (VIS-110): the search first (the most used; a name already
+    there is found before it is made twice), «+» second, the camera last; none at the end. Shut, a
+    cibo's or a pasto's voto has no tile: its skyline is the cell, 60 × 36 (48 at ≤ 360), edge to
+    edge, the number over it. Open: the esercizi's list keeps its bare search and its «+ Nuovo
+    esercizio» at the top (moves with E).
+236. **21 Nov, his word on §235 (verbatim):** «pero anche i cibi come pasti, dovrebbero mostrare la
+    barra con i macro e il sale sotto. magari porzionate con la qualità o quei valori di default
+    che sono anche per i pasti, ovviamente per 100 g, è sottinteso. comunque vorrei che le scritte
+    informazionali, di qualsiasi genere, fossero in una tile. per ora cambia quelle relative a
+    queste cose. mostra altri ovviamente non conta. per gli esercizi... si, ma poi vediamo. con cosa
+    andiamo avanti? le assunzioni? cibi con tot calorie sotto diventano automaticamente
+    assunzioni? forse nei micro dovremmo aggiungere altre cose? tipo caffeina, taurina, creatina?
+    tutte le altre cose che magari sono nelle bibite energetiche? creare valutazioni apposite per
+    queste cose? magari dovremmo fare delle ricerce pero. solo che le assunzioni cosa non hanno e
+    cosa hanno in piu rispetto ai cibi? prima parliamone e pensiamoci bene, riprendi tutte le
+    discussioni a riguardo e le necessità magari anche legate alla timeline, eccetera. o forse
+    dopo che apriamo un'altra chat? dimmi tu se conviene, forse no. ah ecco un altro punto, forse
+    prima di andare avanti con le assunzioni e fare queste ricerche nel cotesto dobbiamo aprire una
+    nuova chat, ma capita spesso che l'handoff non faccia prendere il giusto contesto, tipo adesso,
+    coerentemente col nuovo framework, e obiettivi che ci siamo posti, cosa si dovrebbe fare?»
+    Taken as: (1) a shut cibo shows the pasto's strip per 100 g (macros split by kind, salt
+    under); (2) every informational line is a tile — now those of the Elenco's cibi and pasti;
+    (3) «Mostra altri» is not an action (VIS-110 closed on it); (4) the esercizi's head later, with
+    E; (5) the assunzioni: talk first, no code.
+237. **21 Nov, built (1)–(2) of §236** (`review/2026-11-21/k2d/`; his data, local, 390/360/320): a
+    shut cibo (and a marca picked) shows the pasto's strip per 100 g — the energy by macro, each
+    split by its kinds (`energyStrip`; kinds from its estimates, else the defaults the pasti use);
+    every informational line of the Elenco's cibi and pasti is a tile (`.k-infotile`, and the
+    refusal `.k-kinerr` and the barcode's answer `.k-barmsg` drawn as tiles): «Nessun risultato…»,
+    «Ancora niente qui», «Non è in nessun pasto salvato», «Esiste già…», «È «…»» + «Apri». Not done:
+    «e il sale sotto» — the pasto's strip has no salt either (salt has no energy); asked.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

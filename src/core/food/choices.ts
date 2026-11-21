@@ -96,6 +96,7 @@ export function foodChoices(
   const drawing = new Map<string, Record<string, string>>();
   const stored = new Map<string, Record<string, string | boolean>>();
   const compounds = new Map<string, Record<string, string>>();
+  const typed = new Map<string, string>();
   for (const v of values) {
     if (v.field === "unit" && v.text) unit.set(v.itemId, v.text);
     if (DRAWING.has(v.field) && v.text)
@@ -106,6 +107,8 @@ export function foodChoices(
       kinds.set(v.itemId, { ...kinds.get(v.itemId), [v.field]: v.text });
     if (FIELDS.has(v.field) && v.num !== null)
       per.set(v.itemId, { ...per.get(v.itemId), [v.field]: v.num });
+    // its own price, typed (his §221): over what purchases say
+    if (v.field === PRICE_FIELD && v.num !== null) typed.set(v.itemId, v.num);
     if (v.field === "intake" && typeof v.bool === "boolean")
       stored.set(v.itemId, { ...stored.get(v.itemId), intake: v.bool });
     if (v.field === "dose" && v.num !== null)
@@ -122,7 +125,7 @@ export function foodChoices(
   const products = items.filter((i) => i.catalog === "product");
   const out: FoodChoice[] = [];
   for (const f of foods) {
-    const fp = prices.get(f.id);
+    const fp = typed.get(f.id) ?? prices.get(f.id);
     const base = { ...per.get(f.id), ...(fp ? { [PRICE_FIELD]: fp } : {}) };
     const u = used.get(f.id + ":");
     const at = out.length;
@@ -158,11 +161,14 @@ export function foodChoices(
         per100: {
           ...base,
           ...per.get(p.id),
-          ...(prices.has(f.id + ":" + p.id)
-            ? { [PRICE_FIELD]: prices.get(f.id + ":" + p.id)! }
+          ...(typed.has(p.id) || prices.has(f.id + ":" + p.id)
+            ? { [PRICE_FIELD]: typed.get(p.id) ?? prices.get(f.id + ":" + p.id)! }
             : {}),
         },
-        ...(kinds.has(f.id) ? { estimates: kinds.get(f.id)! } : {}),
+        // its own kinds over its cibo's (his §224: a value typed on a marca stays on it)
+        ...(kinds.has(f.id) || kinds.has(p.id)
+          ? { estimates: { ...kinds.get(f.id), ...kinds.get(p.id) } }
+          : {}),
         ...(drawing.has(f.id) ? { drawing: drawing.get(f.id)! } : {}),
         uses: pu?.uses ?? 0,
         lastQty: pu?.lastQty ?? null,

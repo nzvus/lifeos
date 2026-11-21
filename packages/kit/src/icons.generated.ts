@@ -394,6 +394,7 @@ export const ICONS: IconRegistry = {
     star: ["Preferito", "star"],
     parents: ["Genitori", "corner-left-up"],
     children: ["Figli", "corner-right-down"],
+    brands: ["Marche", "package"],
     why: ["Come valutiamo", "question-mark"],
     log: ["Registra", "calendar-plus"],
     merge: ["Unisci", "arrow-merge"],

@@ -57,6 +57,8 @@ export type NutrientsData = {
     zones?: HeatZone[];
     /** Kind → its zones, for the kinds a guideline speaks of (free sugars, trans, omega-3…). */
     partZones?: Record<string, HeatZone[]>;
+    /** Kind → where its number comes from («CREA», «tuo»): a cibo's, his §224. */
+    origins?: Record<string, string>;
   }[];
   /** `name` replaces the key's (free sugars when the kinds tell them apart). */
   limits?: {
@@ -76,12 +78,16 @@ export type NutrientsData = {
     groups: {
       name: string;
       items: {
+        /** Its field («vitD»), for changing it in place (his §224). */
+        key?: string;
         name: string;
         v: number;
         t: number | null;
         unit: string;
         state?: State;
         zones?: HeatZone[];
+        /** Where its number comes from («CREA», «tuo»). */
+        origin?: string;
       }[];
     }[];
   };
@@ -472,8 +478,10 @@ export function nutrientsL1(
       kinds: kinds.map(([k, name, tone]) => {
         const v = m.parts![k]!;
         const zones = m.partZones?.[k];
+        const own0 = { key: k, raw: v, origin: m.origins?.[k] };
         if (!zones?.length)
           return {
+            ...own0,
             from: from(k),
             name,
             v: g(v),
@@ -491,6 +499,7 @@ export function nutrientsL1(
         const h = heat(v, zones, own);
         // The swatch keeps the kind's shade (it names its part of the macro's bar); the fill its zone.
         return {
+          ...own0,
           from: from(k),
           name,
           v: g(v),
@@ -596,6 +605,10 @@ export function nutrientsL1(
                   : i.t;
             const h = scale === null ? heat(0, undefined, 1) : heat(i.v, i.zones, scale);
             return {
+              key: i.key,
+              raw: i.v,
+              unit: i.unit,
+              origin: i.origin,
               name: i.name,
               v:
                 i.t === null

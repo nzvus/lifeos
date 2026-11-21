@@ -158,8 +158,9 @@ export function EntryRow({
             key: "servings",
             label: "Porzioni",
             step: {
-              // a bare number, as a parent's (his §163, §203: no «×»)
+              // «× 1,5»: the sign back, the tile drawn better (his §215; was bare, §163)
               value: F.input(Number(served), 2),
+              prefix: "×",
               minus: "Meno porzioni di " + entry.title,
               plus: "Più porzioni di " + entry.title,
             },
@@ -273,13 +274,14 @@ export function EntryRow({
 }
 
 /** A day's meal as the Elenco's box (his §205): its dish the title, the moment goes to the band. */
-function asMeal<T extends { title: string; meta?: string; value?: string }>(
-  e: T,
-  kcal?: number,
-): T {
+function asMeal<
+  T extends { title: string; meta?: string; value?: string; nameHref?: string },
+>(e: T, kcal?: number): T {
   const dish = e.meta?.split(" · ")[0];
   const value = kcal !== undefined ? { value: F.num(Math.round(kcal), "kcal") } : {};
   if (!dish) return { ...e, ...value };
   const { meta: _meta, ...rest } = e;
-  return { ...rest, title: dish, ...value } as T;
+  // open, its name goes to that pasto in the Elenco (his §160, §210)
+  const nameHref = "/cibo/elenco?vista=pasti&cerca=" + encodeURIComponent(dish);
+  return { ...rest, title: dish, nameHref, ...value } as T;
 }

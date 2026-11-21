@@ -45,7 +45,7 @@ describe("PlanBox (PAT-30, VIS-102, PAT-102: a slot is drawn by its instrument, 
     expect(html).toContain("NOVA");
   });
 
-  it("variants: the picked one draws the head and the doors; the others are chips", () => {
+  it("variants: the picked one draws the head and the doors; each is a tile (§197)", () => {
     const html = renderToStaticMarkup(
       <PlanBox
         entry={entry}
@@ -71,11 +71,10 @@ describe("PlanBox (PAT-30, VIS-102, PAT-102: a slot is drawn by its instrument, 
     );
     expect(html).toContain("380 kcal/100");
     expect(html).not.toContain("360 kcal/100");
-    // The choice is one chip in the actions row (his §152, PAT-102): the picked marca, closed;
-    // the others only once it is tapped.
-    expect(html).toContain('aria-label="Marche: Quaker"');
-    expect(html).toContain("Quaker · 5,90 €/kg ▾");
-    expect(html).not.toContain("Coop");
+    // The choice is a row of tiles in the box (his §197; was one ▾ chip, §152): all in view.
+    expect(html).toContain('aria-pressed="true"><span class="k-kinname">Quaker');
+    expect(html).toContain("Coop");
+    expect(html).not.toContain("▾");
   });
 });
 
@@ -134,5 +133,194 @@ describe("ActionRow's icons (PAT-101, his §167)", () => {
     expect(at('aria-label="Registra"')).toBeLessThan(at('aria-label="Come valutiamo"'));
     expect(at('aria-label="Come valutiamo"')).toBeLessThan(at('aria-label="Elimina"'));
     expect(at('aria-label="Elimina"')).toBeLessThan(at('aria-label="Apri"'));
+  });
+});
+
+describe("PlanBox's one anatomy (PAT-30, PAT-105; §200: every type gives only data)", () => {
+  const sonno = { fam: "sleep", title: "Notte", value: "7 h 10" };
+  const draw = (halves = true) =>
+    renderToStaticMarkup(
+      <PlanBox
+        entry={sonno}
+        startOpen
+        misure={(l) => (
+          <span data-misure={l.picked ?? "none"} data-part={l.part ?? "none"} />
+        )}
+        sources={{ durata: ["ore"] }}
+        {...(halves
+          ? {
+              halves: {
+                made: "La notte",
+                parts: "La settimana",
+                first: "ore",
+                panel: (p: string | null) => <i>{p}</i>,
+              },
+            }
+          : {})}
+      />,
+    );
+
+  it("draws a type's misure with the box's link, nothing picked at first", () => {
+    const html = draw();
+    expect(html).toContain('data-misure="none"');
+    expect(html).toContain('data-part="none"');
+  });
+
+  it("the two halves are the type's words, the parts' half on and its band shut", () => {
+    const html = draw();
+    expect(html).toContain("La notte");
+    expect(html).toContain('class="k-xorhalf now"');
+    expect(html).not.toContain("k-xorpanel");
+  });
+
+  it("no halves given: no halves drawn", () => {
+    expect(draw(false)).not.toContain("k-xor");
+  });
+});
+
+describe("PlanBox's marche row (PAT-103, ADR-0055; his §197: tiles, no ▾ chip)", () => {
+  const brand = (key: string, label: string, meta?: string) => ({
+    key,
+    label,
+    ...(meta ? { meta } : {}),
+    slots: [],
+  });
+  const draw = (add: boolean) =>
+    renderToStaticMarkup(
+      <PlanBox
+        entry={entry}
+        startOpen
+        variants={[brand("q", "Quaker", "5,90 €/kg"), brand("e", "Esselunga")]}
+        picked="e"
+        variantsLabel="Marche"
+        variantWords={{ add: "+ Marca", name: "Nome della marca" }}
+        {...(add ? { onAddVariant: async () => null } : {})}
+      />,
+    );
+
+  it("a tile per marca, the one on pressed, its €/kg beside its name; no chip with ▾", () => {
+    const html = draw(false);
+    expect(html.match(/k-variant/g)).toHaveLength(2);
+    expect(html).toContain('aria-pressed="true"><span class="k-kinname">Esselunga');
+    expect(html).toContain("5,90 €/kg");
+    expect(html).not.toContain("▾");
+  });
+
+  it("«+» first only when he can make one", () => {
+    expect(draw(false)).not.toContain('aria-label="+ Marca"');
+    const html = draw(true);
+    expect(html.indexOf('aria-label="+ Marca"')).toBeLessThan(html.indexOf("k-variant"));
+  });
+});
+
+describe("A day's box: open, its name goes to it in the Elenco (PAT-30; his §160, §210)", () => {
+  const band = { label: "Cena", done: false, tick: "Fatto", onTick: () => {} };
+  const day = { fam: "food", title: "Gnocchi al ragù", nameHref: "/cibo/elenco?cerca=x" };
+  it("open with a band: the name is a link, the moment's tiles shut it", () => {
+    const html = renderToStaticMarkup(<PlanBox entry={day} band={band} startOpen />);
+    expect(html).toContain('<a class="k-head k-namego" href="/cibo/elenco?cerca=x"');
+    expect(html).toMatch(/<button type="button" class="k-mtile k-label"[^>]*>Cena</);
+  });
+  it("shut, or with no band (the Elenco), the name shuts and opens it as before", () => {
+    expect(renderToStaticMarkup(<PlanBox entry={day} band={band} />)).not.toContain(
+      "k-namego",
+    );
+    expect(renderToStaticMarkup(<PlanBox entry={day} startOpen />)).not.toContain(
+      "k-namego",
+    );
+  });
+});
+
+describe("A stepped value's tile (PAT-101; his §215: «× n», the tile drawn better)", () => {
+  it("the sign quieter before the number, in its own spans", () => {
+    const html = renderToStaticMarkup(
+      <ActionRow
+        actions={[
+          {
+            key: "servings",
+            label: "Porzioni",
+            step: { value: "1,5", minus: "Meno", plus: "Più", prefix: "×" },
+            onMinus: () => {},
+            onPlus: () => {},
+          },
+        ]}
+      />,
+    );
+    expect(html).toContain('<span class="k-steppre" aria-hidden="true">×</span>');
+    expect(html).toContain('<span class="k-stepv">1,5</span>');
+  });
+});
+
+describe("FactRow (PAT-30, PAT-13; his §218: a marca's values shown, and changed where they are)", () => {
+  const save = async () => null;
+  it("each value a tile, its name small above; the ones he changes are a dashed number", async () => {
+    const { FactRow } = await import("./FactRow");
+    const html = renderToStaticMarkup(
+      <FactRow
+        label="Valori"
+        facts={[
+          { key: "salt", label: "Sale", shown: "0,1 g", edit: { value: 0.1, save } },
+          { key: "price", label: "€/kg", shown: "2,90 €" },
+        ]}
+      />,
+    );
+    expect(html.match(/class="k-fact"/g)).toHaveLength(2);
+    expect(html).toContain('aria-label="Sale: Modifica"');
+    expect(html).not.toContain('aria-label="€/kg: Modifica"');
+  });
+  it("a marca on shows its own values, not the cibo's", () => {
+    const html = renderToStaticMarkup(
+      <PlanBox
+        entry={entry}
+        startOpen
+        facts={[{ key: "salt", label: "Sale", shown: "1 g" }]}
+        variants={[
+          {
+            key: "q",
+            label: "Quaker",
+            slots: [],
+            facts: [{ key: "salt", label: "Sale", shown: "0,1 g" }],
+          },
+        ]}
+      />,
+    );
+    expect(html).toContain("0,1 g");
+    expect(html).not.toContain(">1 g<");
+  });
+});
+
+describe("BarcodeBand (PAT-30, PAT-13; his §226–§228)", () => {
+  const words = { field: "Codice a barre", camera: "Fotocamera", photo: "Da una foto" };
+  it("digits field, camera and photo tiles; the camera open shows the caller's picture", async () => {
+    const { BarcodeBand } = await import("./BarcodeBand");
+    const html = renderToStaticMarkup(
+      <BarcodeBand
+        state="idle"
+        onSubmit={() => {}}
+        camera={{ open: true, onToggle: () => {}, view: <video /> }}
+        onPhoto={() => {}}
+        words={words}
+      />,
+    );
+    expect(html).toContain('inputMode="numeric"');
+    expect(html).toContain('aria-label="Fotocamera" aria-pressed="true"');
+    expect(html).toContain('<div class="k-barcam"><video></video></div>');
+  });
+  it("asking says so; nothing found is red, with its line as an alert", async () => {
+    const { BarcodeBand } = await import("./BarcodeBand");
+    const asking = renderToStaticMarkup(
+      <BarcodeBand state="asking" onSubmit={() => {}} words={words} />,
+    );
+    expect(asking).toContain('aria-busy="true"');
+    const none = renderToStaticMarkup(
+      <BarcodeBand
+        state="missing"
+        message="Non trovato"
+        onSubmit={() => {}}
+        words={words}
+      />,
+    );
+    expect(none).toContain('class="k-barband missing"');
+    expect(none).toContain('role="alert"><span>Non trovato</span>');
   });
 });

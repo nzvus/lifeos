@@ -29,7 +29,7 @@ import {
 } from "./choices";
 import { COMPOUND_FIELDS } from "./compounds";
 import { INTAKE_FIELDS } from "./intake";
-import { choicePrices, formatPrices } from "./cost";
+import { choicePrices, formatPrices, PRICE_FIELD } from "./cost";
 import { FIBRE_TYPES, KIND_FIELDS } from "./kinds";
 import { ESTIMATE_FIELDS } from "./meal";
 import { basesOf, expandParts, resolveParts } from "../catalog/family";
@@ -85,6 +85,8 @@ export async function readFoodChoices(
             ...KIND_FIELDS,
             FIBRE_TYPES,
             "unit",
+            // its own price, typed in place (his §221)
+            PRICE_FIELD,
             ...FOOD_DRAWING_FIELDS,
           ]),
         ),
@@ -250,6 +252,54 @@ export async function readFoodFormats(
   }));
 }
 
+export type Pack = { id: string; name: string; size: number | null };
+
+/**
+ * Every live format by its product (ADR-0060), in one read for the Elenco's boxes: a marca's
+ * packs («500 g», «1 kg»; his §217 «grammi», §221), each with its size when known.
+ */
+export async function readPacks(db: Db, owner: Owner): Promise<Map<string, Pack[]>> {
+  const rows = await db
+    .select({
+      id: catalogItems.id,
+      productId: catalogItems.parentId,
+      name: catalogItems.name,
+    })
+    .from(catalogItems)
+    .where(
+      and(
+        ownedBy(catalogItems, owner),
+        eq(catalogItems.catalog, "format"),
+        isNull(catalogItems.deletedAt),
+      ),
+    );
+  if (rows.length === 0) return new Map();
+  const sizes = await db
+    .select({ itemId: catalogValues.itemId, num: catalogValues.num })
+    .from(catalogValues)
+    .where(
+      and(
+        ownedBy(catalogValues, owner),
+        inArray(
+          catalogValues.itemId,
+          rows.map((r) => r.id),
+        ),
+        eq(catalogValues.field, "size"),
+      ),
+    );
+  const size = new Map(
+    sizes.map((x) => [x.itemId, x.num === null ? null : Number(x.num)]),
+  );
+  const by = new Map<string, Pack[]>();
+  for (const r of rows)
+    if (r.productId)
+      by.set(r.productId, [
+        ...(by.get(r.productId) ?? []),
+        { id: r.id, name: r.name, size: size.get(r.id) ?? null },
+      ]);
+  return by;
+}
+
 /** The owner's live recipes as choices over `foods`, with how often each was logged in 90 days. */
 export async function readRecipeChoices(
   db: Db,
@@ -374,6 +424,32 @@ export function savedEstimates(
   return out;
 }
 
+/** The estimate rows of some items, the fields asked (kinds, micros…), with their source. */
+async function estimateRows(
+  db: Db,
+  owner: Owner,
+  itemIds: readonly string[],
+  fields: readonly string[],
+) {
+  if (itemIds.length === 0) return [];
+  return db
+    .select({
+      itemId: catalogValues.itemId,
+      field: catalogValues.field,
+      num: catalogValues.num,
+      text: catalogValues.text,
+      source: catalogValues.source,
+    })
+    .from(catalogValues)
+    .where(
+      and(
+        ownedBy(catalogValues, owner),
+        inArray(catalogValues.itemId, [...new Set(itemIds)]),
+        inArray(catalogValues.field, [...fields]),
+      ),
+    );
+}
+
 /** The estimates of these foods (core/food/kinds and micros) and their compounds, by food: for the lines of a day. */
 export async function readFoodEstimates(
   db: Db,
@@ -381,33 +457,33 @@ export async function readFoodEstimates(
   itemIds: readonly string[],
 ): Promise<Map<string, Record<string, string>>> {
   const out = new Map<string, Record<string, string>>();
-  if (itemIds.length === 0) return out;
-  const rows = await db
-    .select({
-      itemId: catalogValues.itemId,
-      field: catalogValues.field,
-      num: catalogValues.num,
-      text: catalogValues.text,
-    })
-    .from(catalogValues)
-    .where(
-      and(
-        ownedBy(catalogValues, owner),
-        inArray(catalogValues.itemId, [...new Set(itemIds)]),
-        inArray(catalogValues.field, [
-          ...KIND_FIELDS,
-          FIBRE_TYPES,
-          ...MICRO_FIELDS,
-          ...COMPOUND_FIELDS,
-          // The food's group, for a meal's variety (E7 FOOD v2).
-          "group",
-        ]),
-      ),
-    );
+  const rows = await estimateRows(db, owner, itemIds, [
+    ...KIND_FIELDS,
+    FIBRE_TYPES,
+    ...MICRO_FIELDS,
+    ...COMPOUND_FIELDS,
+    // The food's group, for a meal's variety (E7 FOOD v2).
+    "group",
+  ]);
   for (const r of rows) {
     const v = r.field === FIBRE_TYPES || r.field === "group" ? r.text : r.num;
     if (v) out.set(r.itemId, { ...out.get(r.itemId), [r.field]: v });
   }
+  return out;
+}
+
+/**
+ * Where each kind's and micro's number comes from, by item and field (his §224): the source the
+ * value was stored with («typed», «off», «ciqual»…), for the cibo's box to say beside it.
+ */
+export async function readEstimateSources(
+  db: Db,
+  owner: Owner,
+  itemIds: readonly string[],
+): Promise<Map<string, Record<string, string>>> {
+  const out = new Map<string, Record<string, string>>();
+  const rows = await estimateRows(db, owner, itemIds, [...KIND_FIELDS, ...MICRO_FIELDS]);
+  for (const r of rows) out.set(r.itemId, { ...out.get(r.itemId), [r.field]: r.source });
   return out;
 }
 

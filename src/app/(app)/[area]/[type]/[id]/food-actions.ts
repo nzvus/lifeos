@@ -17,16 +17,25 @@ import {
   createFood,
   createFormat,
   createProduct,
+  createProductFrom,
   productByBrand,
+  readFoodByBarcode,
+  readFoodName,
+  setEstimate,
+  setPackSize,
+  type EstimateBefore,
   type FoodValueError,
 } from "@/core/food/edit";
 import { isValidGtin } from "@/core/food/barcode";
+import { fetchOff } from "@/app/_server/openfoodfacts";
+import type { BarcodeAnswer } from "@/features/library/code-band";
 import { OFF_EXTRAS } from "@/core/food/off";
 import { ownerClock } from "@/app/_server/clock";
 import { logicalDay } from "@/core/engines/time";
 import { readFoodChoices } from "@/core/food/catalog";
 import { likelyFoods } from "@/features/library/library";
 import { RECIPE_WORDS } from "@/features/food/composer";
+import { food as foodWords } from "@/i18n/food";
 import type { FoodFormState } from "@/features/library/FoodForm";
 
 const WORDS: Record<FoodValueError, string> = {
@@ -34,6 +43,20 @@ const WORDS: Record<FoodValueError, string> = {
   too_much: "È troppo per 100 g: controlla il numero.",
   nova: "NOVA va da 1 a 4.",
 };
+
+/** The name of a live cibo this one likely repeats (ADR-0060 slice f), or null. */
+async function nearFood(
+  db: Awaited<ReturnType<typeof getDb>>,
+  owner: Awaited<ReturnType<typeof requireOwner>>,
+  name: string,
+): Promise<string | null> {
+  const { clock } = await ownerClock();
+  const near = likelyFoods(
+    name,
+    await readFoodChoices(db, owner, logicalDay(new Date(), clock)),
+  );
+  return near[0]?.name ?? null;
+}
 
 /** «Nuovo cibo»: creates it, then its page (or back to the composer). */
 export async function saveFood(
@@ -62,25 +85,19 @@ export async function saveFood(
     return again(errors);
   }
   const db = await getDb();
-  if (form["twinOk"] !== "yes") {
-    // A likely duplicate is said once (ADR-0060 slice f); saving again goes on.
-    const { clock } = await ownerClock();
-    const near = likelyFoods(
-      checked.name,
-      await readFoodChoices(db, owner, logicalDay(new Date(), clock)),
-    );
-    if (near.length > 0)
-      return {
-        errors: {
-          name:
-            "Esiste già «" +
-            near[0]!.name +
-            "»: se è una sua marca, aggiungila dalla sua pagina («+ Marca»). Se è un’altra cosa, premi di nuovo Salva.",
-        },
-        values: { ...form, twinOk: "yes" },
-        n: prev.n + 1,
-      };
-  }
+  // A likely duplicate is said once (ADR-0060 slice f); saving again goes on.
+  const near = form["twinOk"] !== "yes" ? await nearFood(db, owner, checked.name) : null;
+  if (near)
+    return {
+      errors: {
+        name:
+          "Esiste già «" +
+          near +
+          "»: se è una sua marca, aggiungila dalla sua pagina («+ Marca»). Se è un’altra cosa, premi di nuovo Salva.",
+      },
+      values: { ...form, twinOk: "yes" },
+      n: prev.n + 1,
+    };
   // What the barcode filled beyond the label (FOOD-48): micros, caffeine, the package.
   const extra: Record<string, string> = {};
   const bad: Record<string, string> = {};
@@ -192,6 +209,144 @@ async function addBrandFormat(
   });
 }
 
+/**
+ * «+» on a cibo's marche in its box (his §197): a new marca from the most used one (`fromId`);
+ * null when made, else why not, in his words.
+ */
+export async function addBrand(
+  foodId: string,
+  name: string,
+  fromId: string | null,
+): Promise<string | null> {
+  const made = await createProductFrom(
+    await getDb(),
+    await requireOwner(),
+    foodId,
+    name,
+    fromId,
+  );
+  if (made === "taken") return foodWords.brands.taken;
+  if (made === "gone") return foodWords.brands.gone;
+  revalidatePath("/", "layout");
+  return null;
+}
+
+/**
+ * A marca's packs in its box (his §221): a size typed adds a pack (`productId`) or changes one
+ * (`formatId`), its name the size itself («750 g»). Null when done, else why not.
+ */
+export async function addPack(
+  productId: string,
+  size: number,
+  unit: "g" | "ml",
+): Promise<string | null> {
+  if (!(size > 0)) return foodWords.brands.packBad;
+  const made = await createFormat(await getDb(), await requireOwner(), productId, {
+    name: F.num(size, unit),
+    unit,
+    size: String(size),
+    barcode: null,
+  });
+  if (!made) return foodWords.brands.gone;
+  revalidatePath("/", "layout");
+  return null;
+}
+
+export async function setPack(
+  formatId: string,
+  size: number,
+  unit: "g" | "ml",
+): Promise<string | null> {
+  if (!(size > 0)) return foodWords.brands.packBad;
+  const ok = await setPackSize(
+    await getDb(),
+    await requireOwner(),
+    formatId,
+    String(size),
+    F.num(size, unit),
+  );
+  if (!ok) return foodWords.brands.gone;
+  revalidatePath("/", "layout");
+  return null;
+}
+
+/**
+ * A kind or micro per 100 of a cibo or marca typed in place (his §224): what was there before
+ * (for «Annulla»), or why not in his words. `before` given: it is put back as it was.
+ */
+export async function estimateSet(
+  itemId: string,
+  field: string,
+  value: number | null,
+  before?: EstimateBefore,
+): Promise<{ before: EstimateBefore } | { refused: string }> {
+  if (value !== null && !(value >= 0)) return { refused: foodWords.brands.estimateBad };
+  const back = before?.num !== undefined && before.source !== null;
+  const r = await setEstimate(
+    await getDb(),
+    await requireOwner(),
+    itemId,
+    field,
+    before ? before.num : value === null ? null : String(value),
+    back ? { source: before!.source!, confidence: before!.confidence ?? "1" } : undefined,
+  );
+  if (r === "gone") return { refused: foodWords.brands.gone };
+  if (r === "field") return { refused: foodWords.brands.estimateBad };
+  revalidatePath("/", "layout");
+  return { before: r };
+}
+
+/**
+ * A barcode asked in the band (his §226): one of his cibi first, else Open Food Facts (FD-90);
+ * «bad» when the digits do not pass the check digit.
+ */
+export async function barcodeLookup(code: string): Promise<BarcodeAnswer> {
+  if (!isValidGtin(code)) return { status: "bad" };
+  const db = await getDb();
+  const owner = await requireOwner();
+  const mine = await readFoodByBarcode(db, owner, code);
+  if (mine) {
+    const name = await readFoodName(db, owner, mine);
+    if (name) return { status: "mine", foodId: mine, name };
+  }
+  const off = await fetchOff(code);
+  if (off.status !== "found") return { status: off.status };
+  return { status: "found", name: off.prefill.name, brand: off.prefill.description };
+}
+
+/**
+ * «Aggiungi come marca» (his §226): the product Open Food Facts gives for `code` becomes a marca
+ * of this cibo — its label's values, its pack and the code on it (ADR-0060). Null when done.
+ */
+export async function addBrandFromCode(
+  foodId: string,
+  code: string,
+): Promise<{ ok: boolean; say: string }> {
+  const W = foodWords.brands;
+  const off = await fetchOff(code);
+  if (off.status !== "found") return { ok: false, say: W.codeGone };
+  const db = await getDb();
+  const owner = await requireOwner();
+  const brand = (off.prefill.description || off.prefill.name).slice(0, 80);
+  const values = Object.fromEntries(
+    SNAPSHOT_FIELDS.flatMap((f) => (off.prefill[f] ? [[f, off.prefill[f]]] : [])),
+  );
+  const made = await createProduct(db, owner, foodId, brand, values);
+  if (made === "gone") return { ok: false, say: W.gone };
+  // a marca of that name already there: the code goes on it, its values stay as they are
+  await addBrandFormat(
+    db,
+    owner,
+    foodId,
+    off.prefill.unit,
+    brand,
+    off.prefill.packageSize || null,
+    code,
+  );
+  revalidatePath("/", "layout");
+  return { ok: true, say: made === "taken" ? W.code.onBrand(brand) : W.code.added };
+}
+
 /** «In casa»: back to the food's page; a wrong value comes back as `?dispensa=<field>`. */
 const back = (foodId: string, error?: string) =>
   "/cibo/cibo/" + foodId + (error ? "?dispensa=" + error : "") + "#dispensa";
@@ -243,4 +398,70 @@ export async function counted(foodId: string, data: FormData): Promise<void> {
   });
   revalidatePath("/", "layout");
   redirect(back(foodId));
+}
+
+/** What a cibo made in place answers (his §228, K2): its name, or why not in his words. */
+export type MadeInPlace = { made: string } | { refused: string; twin?: true };
+
+/**
+ * «+ Nuovo cibo» in the Elenco (his §226–§228, K2): a cibo of only its name, every value then
+ * typed in its box. A likely duplicate is said once (`twinOk` false); Enter again makes it.
+ */
+export async function newCibo(name: string, twinOk: boolean): Promise<MadeInPlace> {
+  const checked = checkFood(name, {});
+  if (!checked.ok)
+    return {
+      refused: RECIPE_WORDS[checked.name ?? "empty"].replace("pasto", "cibo"),
+    };
+  const db = await getDb();
+  const owner = await requireOwner();
+  const near = twinOk ? null : await nearFood(db, owner, checked.name);
+  if (near) return { refused: foodWords.make.twin(near), twin: true };
+  const made = await createFood(db, owner, checked.name, "g", {});
+  if (made === "taken") return { refused: foodWords.make.taken };
+  revalidatePath("/", "layout");
+  return { made: checked.name };
+}
+
+/**
+ * The barcode band of a new cibo (his §228, K2): what Open Food Facts gives for `code` becomes the
+ * cibo — its name, its label's values and micros — and its marca carries the pack and the code
+ * (ADR-0060), as the old «Nuovo cibo» page did.
+ */
+export async function newCiboFromCode(code: string): Promise<MadeInPlace> {
+  const off = await fetchOff(code);
+  if (off.status !== "found") return { refused: foodWords.brands.codeGone };
+  const p = off.prefill;
+  const checked = checkFood(
+    p.name,
+    Object.fromEntries(SNAPSHOT_FIELDS.map((f) => [f, p[f] ?? ""])),
+  );
+  // a value past its maximum is left out, never the whole cibo (K3 will mark it)
+  const values = checked.ok
+    ? checked.values
+    : Object.fromEntries(
+        SNAPSHOT_FIELDS.flatMap((f) =>
+          p[f] && !checked.at[f] ? [[f, p[f].replace(",", ".")]] : [],
+        ),
+      );
+  const name = checked.ok ? checked.name : p.name.trim().slice(0, 40);
+  if (!name) return { refused: foodWords.make.noName };
+  const db = await getDb();
+  const owner = await requireOwner();
+  const extras = Object.fromEntries(
+    Object.entries(p.extras).filter(([, v]) => v && /^\d{1,6}(\.\d{1,3})?$/.test(v)),
+  ) as Record<string, string>;
+  const made = await createFood(db, owner, name, p.unit, values, null, extras);
+  if (made === "taken") return { refused: foodWords.make.taken };
+  await addBrandFormat(
+    db,
+    owner,
+    made.id,
+    p.unit,
+    (p.description || "").slice(0, 80),
+    p.packageSize || null,
+    code,
+  );
+  revalidatePath("/", "layout");
+  return { made: name };
 }

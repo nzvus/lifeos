@@ -17,6 +17,10 @@ const SECTIONS = [
   "stati-nuovi",
   "ogni-quanto",
   "azioni-box",
+  // the barcode band (his §226): asking, found, nothing found
+  "codice",
+  // a list's head (VIS-110, his §233): its search, «+», a camera
+  "nuovo",
   // kinship rows (PAT-103)
   "kin",
   "banda",

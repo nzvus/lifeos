@@ -9,6 +9,7 @@
  */
 import { NumUnit } from "./NumUnit";
 import { useState, type CSSProperties } from "react";
+import { MisuraCell, MisuraNumber } from "./MisuraNumber";
 import { Glyph } from "./Glyph";
 import { Verdict } from "./Verdict";
 import { FitLine } from "./FitLine";
@@ -39,6 +40,7 @@ export function Nutrients({
   focus,
   picked,
   onPick,
+  edit,
   cells,
   openFirst,
 }: {
@@ -67,6 +69,11 @@ export function Nutrients({
   cells?: { lit: string[] | null; wide: string[] };
   /** A row open from the start («micro»: the box's «Micro» band shows them at once, §174). */
   openFirst?: string;
+  /**
+   * Inline, the misure he edits (a cibo's, a marca's per 100; his §197): the picked cell's number
+   * becomes a field, leaving it saves (PAT-13). Keyed as the cells («kcal», a macro's key).
+   */
+  edit?: { save: (key: string, value: number) => Promise<string | null> };
 }) {
   const main = part !== "rest";
   const rest = part !== "main";
@@ -78,6 +85,11 @@ export function Nutrients({
     by,
   );
   const means = limits.some((l) => l.strip?.mean);
+  // the picked cell's number, edited where it is (his §197), when the caller lets him
+  const editor = (k: string, v: number | undefined, name: string) =>
+    edit && picked === k && v !== undefined
+      ? { value: v, label: name, save: (n: number) => edit.save(k, n) }
+      : null;
   const energy = inline || focus === KCAL ? energyL1(data, by, lit ?? null) : null;
   // The wide cells (his §191): each on its own row, first, in order; the rest share one row,
   // the kcal a little wider so its number never wraps (§187). The picked one is in its colour,
@@ -157,10 +169,12 @@ export function Nutrients({
       {focus !== undefined &&
         (() => {
           if (focus === MICRO)
-            return micros ? <MicroColumns micros={micros} limits={limits} /> : null;
+            return micros ? (
+              <MicroColumns micros={micros} limits={limits} save={edit?.save} />
+            ) : null;
           if (focus === KCAL) return energy ? <EnergyColumns e={energy} /> : null;
           const m = macros.find((x) => x.key === focus);
-          return m ? <MacroColumns m={m} /> : null;
+          return m ? <MacroColumns m={m} save={edit?.save} /> : null;
         })()}
       {main && inline && (
         <div
@@ -169,23 +183,18 @@ export function Nutrients({
         >
           {/* the kcal first, a cell like the macros' (his §178): picked, where they come from */}
           {onPick && energy && (
-            <button
-              type="button"
+            <MisuraCell
               className={"k-mcell kcal" + state(KCAL)}
               style={place(KCAL)}
-              aria-pressed={picked === KCAL}
-              aria-label={energy.aria}
+              pressed={picked === KCAL}
+              aria={energy.aria}
               onClick={() => onPick(KCAL)}
+              editor={editor(KCAL, data.kcal?.v, WORDS.energy)}
+              glyph={<Glyph of={{ nutrient: "kcal" }} size="s" />}
+              num={<NumUnit v={energy.short} className="b3" />}
+              verdict={<Verdict level={energy.level} />}
             >
-              <FitLine className="k-line g1">
-                <Glyph of={{ nutrient: "kcal" }} size="s" />
-                <NumUnit v={energy.short} className="b3" />
-                <Verdict level={energy.level} />
-              </FitLine>
-              <More
-                name={WORDS.energy}
-                word={energy.level ? HEAT_WORDS[energy.level] : null}
-              />
+              <More word={energy.level ? HEAT_WORDS[energy.level] : null} />
               <span className="k-track" aria-hidden="true">
                 {energy.segs.map((x, i) => (
                   <span
@@ -195,33 +204,34 @@ export function Nutrients({
                   />
                 ))}
               </span>
-            </button>
+            </MisuraCell>
           )}
           {macros.map((m) => (
-            <button
+            <MisuraCell
               key={m.key}
-              type="button"
               className={"k-mcell" + state(m.key)}
               style={{ "--mc": m.color, ...place(m.key) } as CSSProperties}
               {...(onPick
-                ? { onClick: () => onPick(m.key), "aria-pressed": picked === m.key }
+                ? { onClick: () => onPick(m.key), pressed: picked === m.key }
                 : onTap
                   ? { onClick: onTap }
                   : {})}
-              aria-label={m.aria}
+              aria={m.aria}
+              editor={editor(
+                m.key,
+                data.macros.find((x) => x.key === m.key)?.v,
+                NAME[m.key],
+              )}
+              glyph={<Glyph of={{ nutrient: m.key }} size="s" />}
+              num={<NumUnit v={m.short} className="b3" />}
+              verdict={<Verdict level={m.level} />}
             >
-              <FitLine className="k-line g1">
-                <Glyph of={{ nutrient: m.key }} size="s" />
-                <NumUnit v={m.short} className="b3" />
-                <Verdict level={m.level} />
-              </FitLine>
               <More
-                name={NAME[m.key]}
                 word={m.level ? HEAT_WORDS[m.level] : null}
                 share={energy?.byMacro.find((x) => x.key === m.key)?.w}
               />
               <MacroTrack m={m} full />
-            </button>
+            </MisuraCell>
           ))}
           {/* the fifth cell: vitamins and minerals, picked like a macro (his §173–§174) */}
           {onPick && micros && (
@@ -239,7 +249,7 @@ export function Nutrients({
                 {/* a meal's micros are not judged (FD-35): the dash, as every cell has its mark */}
                 <Verdict level={null} />
               </FitLine>
-              <More name={WORDS.microAll} word={null} />
+
               <span className="k-track" aria-hidden="true">
                 <span
                   className="k-seg micro"
@@ -548,7 +558,17 @@ type ColumnRow = {
   dim?: boolean;
   /** Its need's tick on the bar (a micro's target), when it has one. */
   mark?: string | null;
+  /** Where its number comes from, small after its name (his §224). */
+  origin?: string | undefined;
+  /** Its number changed where it is (a cibo's, his §224). */
+  edit?: {
+    value: number;
+    label: string;
+    save: (n: number) => Promise<string | null>;
+  } | null;
 };
+/** The focus views' save, keyed «kind:<macro>:<kind>» or «micro:<field>» (the caller maps). */
+type Save = ((key: string, value: number) => Promise<string | null>) | undefined;
 
 /**
  * One section of a band in three vertical tiles (his §174, §176): its label turned on its side,
@@ -564,7 +584,10 @@ function SideColumns({ side, rows }: { side: string; rows: ColumnRow[] }) {
       <div className="k-kcells">
         {rows.map((r) => (
           <div key={r.key} className={"k-kcell" + (r.dim ? " dim" : "")}>
-            <span className="k-kname k-clip">{r.name}</span>
+            <span className="k-kname k-clip">
+              {r.name}
+              {r.origin && <span className="k-korigin"> · {r.origin}</span>}
+            </span>
             <span className="k-bar">
               <i style={{ width: r.w, background: r.c }} />
               {r.mark && <span className="k-mark" style={{ left: r.mark }} />}
@@ -573,18 +596,30 @@ function SideColumns({ side, rows }: { side: string; rows: ColumnRow[] }) {
         ))}
       </div>
       <div className="k-knums">
-        {rows.map((r) => (
-          <span key={r.key} className="k-num b3">
-            {r.v}
-          </span>
-        ))}
+        {rows.map((r) =>
+          r.edit ? (
+            <span key={r.key} className="k-num b3">
+              <MisuraNumber {...r.edit} shown={r.v} />
+            </span>
+          ) : (
+            <span key={r.key} className="k-num b3">
+              {r.v}
+            </span>
+          ),
+        )}
       </div>
     </div>
   );
 }
 
 /** A macro's kinds and where it came from (his §174): two sections of side columns. */
-function MacroColumns({ m }: { m: ReturnType<typeof nutrientsL1>["macros"][number] }) {
+function MacroColumns({
+  m,
+  save,
+}: {
+  m: ReturnType<typeof nutrientsL1>["macros"][number];
+  save?: Save;
+}) {
   return (
     <div className="k-stack k-kcolumns">
       <SideColumns
@@ -595,6 +630,15 @@ function MacroColumns({ m }: { m: ReturnType<typeof nutrientsL1>["macros"][numbe
           w: k.w,
           c: k.fill,
           v: k.v,
+          origin: k.origin,
+          edit:
+            save && k.key !== "none"
+              ? {
+                  value: k.raw,
+                  label: k.name,
+                  save: (n: number) => save("kind:" + m.key + ":" + k.key, n),
+                }
+              : null,
         }))}
       />
       <SideColumns
@@ -619,7 +663,9 @@ function MacroColumns({ m }: { m: ReturnType<typeof nutrientsL1>["macros"][numbe
 function MicroColumns({
   micros,
   limits = [],
+  save,
 }: {
+  save?: Save;
   micros: NonNullable<ReturnType<typeof nutrientsL1>["micros"]>;
   /** The limits first, as their own section (his §183: «i limiti? sono nei micro?»). */
   limits?: ReturnType<typeof nutrientsL1>["limits"];
@@ -647,6 +693,15 @@ function MicroColumns({
             c: i.color,
             v: i.v,
             mark: i.mark,
+            origin: i.origin,
+            edit:
+              save && i.key
+                ? {
+                    value: i.raw,
+                    label: i.name,
+                    save: (n: number) => save("micro:" + i.key, n),
+                  }
+                : null,
           }))}
         />
       ))}
@@ -668,23 +723,15 @@ function EnergyColumns({ e }: { e: NonNullable<ReturnType<typeof energyL1>> }) {
  * What a picked cell adds once it takes the whole row (his §184): its name, its verdict's word,
  * its share of the kcal. Hidden in a cell that is not picked (CSS).
  */
-function More({
-  name,
-  word,
-  share,
-}: {
-  name: string;
-  word: string | null;
-  share?: string | undefined;
-}) {
+function More({ word, share }: { word: string | null; share?: string | undefined }) {
+  // no name: the icon says it (his §219: «elimina la scritta "proteine"… dagli altri macro o misure»)
+  if (!share && !word) return null;
   return (
-    // the name last: the icon already says it, so it is what gives way when the row is short
     <span className="k-mmore">
       {share && (
         <span className="k-meta">{WORDS.ofKcal(Math.round(parseFloat(share)))}</span>
       )}
       {word && <span className="k-meta">{word}</span>}
-      <span className="k-mname">{name}</span>
     </span>
   );
 }
