@@ -65,9 +65,12 @@ export function Library({
   pantry,
   only,
   server,
+  find,
 }: {
   /** The verbs' server side (server actions from the page), for each box's actions row. */
   server: VerbServer;
+  /** The search to start with; the row named exactly so starts open (his §210). */
+  find?: string;
   /** An area's Elenco: just this list, no switch of its own. */
   only?: boolean;
   /** The kinds one can enter, and how many are the person's own («Tipi di tracker»). */
@@ -95,7 +98,15 @@ export function Library({
         pantry={pantry}
       />
     );
-  return <List lists={lists} first={view} alone={only ?? false} server={server} />;
+  return (
+    <List
+      lists={lists}
+      first={view}
+      alone={only ?? false}
+      server={server}
+      {...(find ? { find } : {})}
+    />
+  );
 }
 
 /**
@@ -288,15 +299,20 @@ function List({
   first,
   alone,
   server,
+  find,
 }: {
   lists: Record<Tab, LibraryRow[]>;
   first: Tab;
   alone: boolean;
   server: VerbServer;
+  find?: string;
 }) {
   const verbs = useObjectVerbs(server);
   const [tab, setTab] = useState<Tab>(first);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(find ?? "");
+  // the row he came for, open at once (his §210)
+  const opened = (r: LibraryRow) =>
+    find && r.name.toLowerCase() === find.toLowerCase() ? { startOpen: true } : {};
   const [sort, setSort] = useState<SortKey>("uses");
   const rows = listRows(lists[tab], query, sort);
   // what «+ Aggiungi un ingrediente» searches (§169): the cibi and their marche, most used first
@@ -394,6 +410,7 @@ function List({
               // A pasto opens in place (PAT-43): the one meal box; its page from the doors' row.
               <MealBox
                 key={r.key}
+                {...opened(r)}
                 density="row"
                 // a list of one type: no icon in the head (his §178, VIS-30)
                 lead={false}
@@ -461,10 +478,14 @@ function List({
               // A cibo opens in place too (PAT-30 level 1, Deliver ③); its marche redraw it (§130).
               <FoodPlanBox
                 key={r.key}
+                {...opened(r)}
                 r={{ ...r, food: r.food }}
                 entry={row(tab, r, value(r), !r.products)}
                 value={(values) => value({ ...r, values })}
                 actions={acts(r)}
+                sources={CRITERION_SOURCES}
+                {...(server.brand ? { onAddBrand: server.brand.add } : {})}
+                {...(verbs.editValue ? { onEdit: verbs.editValue } : {})}
               />
             ) : (
               <Box key={r.key} density="row" rail={false} entry={row(tab, r, value(r))} />

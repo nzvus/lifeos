@@ -7,6 +7,7 @@ import {
   checkFood,
   createFood,
   createProduct,
+  createProductFrom,
   readFoodByBarcode,
 } from "./edit";
 import { readFoodChoices } from "./catalog";
@@ -74,6 +75,19 @@ describe("a food's editor", () => {
       foodId: oats,
       per100: { kcal: "372.0000", protein: "14.0000" },
     });
+  });
+
+  it("«+» on the marche starts from the most used one's label (his §197)", async () => {
+    const from = await createProduct(db, a, oats, "Quaker", { protein: "13" });
+    if (typeof from !== "object") throw new Error("not made");
+    expect(await createProductFrom(db, a, oats, "Esselunga", from.id)).not.toBe("taken");
+    expect(await createProductFrom(db, a, oats, "esselunga", from.id)).toBe("taken");
+    // another owner's product is never copied
+    expect(await createProductFrom(db, b, oats, "Conad", from.id)).toBe("gone");
+    const p = (await readFoodChoices(db, a, "2026-10-17")).find(
+      (c) => c.brand === "Esselunga",
+    );
+    expect(p).toMatchObject({ foodId: oats, per100: { protein: "13.0000" } });
   });
 
   it("keeps the barcode a food came from, and finds it again (the owner's only)", async () => {

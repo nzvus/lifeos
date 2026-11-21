@@ -22,6 +22,7 @@ import { Box, type BoxDoor, type BoxEntry } from "./Box";
 import { List } from "./List";
 import { Glyph } from "./Glyph";
 import { PartLightContext } from "./part-light";
+import { VariantRow } from "./VariantRow";
 import { WORDS } from "./words";
 import type { ReactNode } from "react";
 
@@ -197,6 +198,8 @@ export type PlanVariant = {
   slots: PlanSlot[];
   /** Its own bars (PAT-102 zone 2), in place of the box's when it is the one on. */
   before?: ReactNode;
+  /** Its own misure, linked like the box's (§197: a marca's, edited in place); wins over both. */
+  misure?: (link: MisureLink) => ReactNode;
 };
 
 /** A slot drawn as a door, or null when it is a row of names (drawn above the doors). */
@@ -274,6 +277,8 @@ export function PlanBox({
   variants,
   picked,
   variantsLabel = "",
+  onAddVariant,
+  variantWords,
   children,
   actions = [],
   before,
@@ -289,8 +294,12 @@ export function PlanBox({
   variants?: PlanVariant[];
   /** The variant on at first; the first when missing. */
   picked?: string;
-  /** The variants' row's name, for a screen reader only (ChipRow). */
+  /** The variants' row's name, for a screen reader only. */
   variantsLabel?: string;
+  /** «+» on the variants' row: makes one with that name; a refusal to show, or null (§197). */
+  onAddVariant?: (name: string) => Promise<string | null>;
+  /** The variants' «+» and its name field's words, from the caller (PAT-81). */
+  variantWords?: { add: string; name: string };
   /** Open, before the variants and the names (a meal's four thin bars, a place's own line). */
   children?: ReactNode;
   /** Open, first: what can be done to it here (PAT-101), from its rows in `orca/actions.md`. */
@@ -353,9 +362,7 @@ export function PlanBox({
   const vs = variants ?? [];
   const [key, setKey] = useState(() => picked ?? vs[0]?.key);
   const v = vs.find((x) => x.key === key);
-  // The choice is one chip in the actions row that opens its list in place (PAT-102 zone 4; his
-  // 20–21 Nov: «la marca che crea tutto quello spazio»); a pick closes it.
-  const [choosing, setChoosing] = useState(false);
+  // The choice is a row of tiles in the box (his §197), the chip «Quaker · 5,90 €/kg ▾» gone.
   const shown = v ? v.slots : slots;
   const doors = shown.flatMap((s) => {
     const d = slotDoor(s);
@@ -367,26 +374,6 @@ export function PlanBox({
   const { href, hrefLabel, ...rest } = { ...entry, ...(v?.head ?? {}) };
   const headEntry = rest;
   const all: PlanAction[] = [
-    ...(v
-      ? [
-          vs.length > 1
-            ? {
-                key: "choice",
-                label: v.label + (v.meta ? " · " + v.meta : "") + " ▾",
-                aria: variantsLabel + ": " + v.label,
-                pressed: choosing,
-                onClick: () => setChoosing((c) => !c),
-              }
-            : // One alone is named, nothing to choose: a plain chip (its marca, §152).
-              {
-                key: "choice",
-                label: v.label + (v.meta ? " · " + v.meta : ""),
-                aria: variantsLabel + ": " + v.label,
-                pressed: false,
-                onClick: () => {},
-              },
-        ]
-      : []),
     ...actions,
     // «Come valutiamo» as «?» in the actions row (his §167), not a link under the voto
     ...(headEntry.score?.how
@@ -409,7 +396,7 @@ export function PlanBox({
         <div className="k-zones">
           {/* zones 2 and 3 in one band: the type's bar and the voto in full (his §161, §172) */}
           <div className="k-stack g2 k-bars">
-            {v?.before ?? (misure ? misure(link) : before)}
+            {v?.misure ? v.misure(link) : (v?.before ?? (misure ? misure(link) : before))}
             {headEntry.score && headEntry.score.value !== null && (
               // the voto as tiles, the misure's grammar (his V-A, §189)
               <CriteriaTiles
@@ -419,7 +406,24 @@ export function PlanBox({
               />
             )}
           </div>
-          {/* a thing's own rows above the actions (its kin, PAT-103; his §161) */}
+          {/* a thing's own rows above the actions: its marche (§197), its kin (PAT-103) */}
+          {(vs.length > 0 || onAddVariant) && (
+            <VariantRow
+              items={vs.map((x) => ({
+                key: x.key,
+                label: x.label,
+                ...(x.meta ? { meta: x.meta } : {}),
+              }))}
+              on={key}
+              onPick={setKey}
+              {...(onAddVariant ? { onAdd: onAddVariant } : {})}
+              words={{
+                row: variantsLabel,
+                add: variantWords?.add ?? "+",
+                name: variantWords?.name ?? "",
+              }}
+            />
+          )}
           {between}
           <ActionRow actions={all} />
           {halves && (
@@ -445,21 +449,6 @@ export function PlanBox({
           )}
           {halves && open && <div className="k-xorpanel">{halves.panel(pickedM)}</div>}
           {children}
-          {choosing && (
-            <ChipRow
-              label={variantsLabel}
-              {...(key ? { selected: key } : {})}
-              onPick={(k) => {
-                setKey(k);
-                setChoosing(false);
-              }}
-              items={vs.map((x) => ({
-                key: x.key,
-                label: x.label,
-                ...(x.meta ? { value: x.meta } : {}),
-              }))}
-            />
-          )}
           {rows.map((s) => (
             <ChipRow
               key={s.key}

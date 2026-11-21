@@ -17,6 +17,7 @@ import {
   createFood,
   createFormat,
   createProduct,
+  createProductFrom,
   productByBrand,
   type FoodValueError,
 } from "@/core/food/edit";
@@ -27,6 +28,7 @@ import { logicalDay } from "@/core/engines/time";
 import { readFoodChoices } from "@/core/food/catalog";
 import { likelyFoods } from "@/features/library/library";
 import { RECIPE_WORDS } from "@/features/food/composer";
+import { food as foodWords } from "@/i18n/food";
 import type { FoodFormState } from "@/features/library/FoodForm";
 
 const WORDS: Record<FoodValueError, string> = {
@@ -190,6 +192,28 @@ async function addBrandFormat(
     size,
     barcode,
   });
+}
+
+/**
+ * «+» on a cibo's marche in its box (his §197): a new marca from the most used one (`fromId`);
+ * null when made, else why not, in his words.
+ */
+export async function addBrand(
+  foodId: string,
+  name: string,
+  fromId: string | null,
+): Promise<string | null> {
+  const made = await createProductFrom(
+    await getDb(),
+    await requireOwner(),
+    foodId,
+    name,
+    fromId,
+  );
+  if (made === "taken") return foodWords.brands.taken;
+  if (made === "gone") return foodWords.brands.gone;
+  revalidatePath("/", "layout");
+  return null;
 }
 
 /** «In casa»: back to the food's page; a wrong value comes back as `?dispensa=<field>`. */

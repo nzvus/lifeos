@@ -45,7 +45,7 @@ describe("PlanBox (PAT-30, VIS-102, PAT-102: a slot is drawn by its instrument, 
     expect(html).toContain("NOVA");
   });
 
-  it("variants: the picked one draws the head and the doors; the others are chips", () => {
+  it("variants: the picked one draws the head and the doors; each is a tile (§197)", () => {
     const html = renderToStaticMarkup(
       <PlanBox
         entry={entry}
@@ -71,11 +71,10 @@ describe("PlanBox (PAT-30, VIS-102, PAT-102: a slot is drawn by its instrument, 
     );
     expect(html).toContain("380 kcal/100");
     expect(html).not.toContain("360 kcal/100");
-    // The choice is one chip in the actions row (his §152, PAT-102): the picked marca, closed;
-    // the others only once it is tapped.
-    expect(html).toContain('aria-label="Marche: Quaker"');
-    expect(html).toContain("Quaker · 5,90 €/kg ▾");
-    expect(html).not.toContain("Coop");
+    // The choice is a row of tiles in the box (his §197; was one ▾ chip, §152): all in view.
+    expect(html).toContain('aria-pressed="true"><span class="k-kinname">Quaker');
+    expect(html).toContain("Coop");
+    expect(html).not.toContain("▾");
   });
 });
 
@@ -176,5 +175,58 @@ describe("PlanBox's one anatomy (PAT-30, PAT-105; §200: every type gives only d
 
   it("no halves given: no halves drawn", () => {
     expect(draw(false)).not.toContain("k-xor");
+  });
+});
+
+describe("PlanBox's marche row (PAT-103, ADR-0055; his §197: tiles, no ▾ chip)", () => {
+  const brand = (key: string, label: string, meta?: string) => ({
+    key,
+    label,
+    ...(meta ? { meta } : {}),
+    slots: [],
+  });
+  const draw = (add: boolean) =>
+    renderToStaticMarkup(
+      <PlanBox
+        entry={entry}
+        startOpen
+        variants={[brand("q", "Quaker", "5,90 €/kg"), brand("e", "Esselunga")]}
+        picked="e"
+        variantsLabel="Marche"
+        variantWords={{ add: "+ Marca", name: "Nome della marca" }}
+        {...(add ? { onAddVariant: async () => null } : {})}
+      />,
+    );
+
+  it("a tile per marca, the one on pressed, its €/kg beside its name; no chip with ▾", () => {
+    const html = draw(false);
+    expect(html.match(/k-variant/g)).toHaveLength(2);
+    expect(html).toContain('aria-pressed="true"><span class="k-kinname">Esselunga');
+    expect(html).toContain("5,90 €/kg");
+    expect(html).not.toContain("▾");
+  });
+
+  it("«+» first only when he can make one", () => {
+    expect(draw(false)).not.toContain('aria-label="+ Marca"');
+    const html = draw(true);
+    expect(html.indexOf('aria-label="+ Marca"')).toBeLessThan(html.indexOf("k-variant"));
+  });
+});
+
+describe("A day's box: open, its name goes to it in the Elenco (PAT-30; his §160, §210)", () => {
+  const band = { label: "Cena", done: false, tick: "Fatto", onTick: () => {} };
+  const day = { fam: "food", title: "Gnocchi al ragù", nameHref: "/cibo/elenco?cerca=x" };
+  it("open with a band: the name is a link, the moment's tiles shut it", () => {
+    const html = renderToStaticMarkup(<PlanBox entry={day} band={band} startOpen />);
+    expect(html).toContain('<a class="k-head k-namego" href="/cibo/elenco?cerca=x"');
+    expect(html).toMatch(/<button type="button" class="k-mtile k-label"[^>]*>Cena</);
+  });
+  it("shut, or with no band (the Elenco), the name shuts and opens it as before", () => {
+    expect(renderToStaticMarkup(<PlanBox entry={day} band={band} />)).not.toContain(
+      "k-namego",
+    );
+    expect(renderToStaticMarkup(<PlanBox entry={day} startOpen />)).not.toContain(
+      "k-namego",
+    );
   });
 });

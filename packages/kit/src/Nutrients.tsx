@@ -8,7 +8,8 @@
  * Pass plain data (server pages may render it).
  */
 import { NumUnit } from "./NumUnit";
-import { useState, type CSSProperties } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
+import { MisuraNumber } from "./MisuraNumber";
 import { Glyph } from "./Glyph";
 import { Verdict } from "./Verdict";
 import { FitLine } from "./FitLine";
@@ -39,6 +40,7 @@ export function Nutrients({
   focus,
   picked,
   onPick,
+  edit,
   cells,
   openFirst,
 }: {
@@ -67,6 +69,11 @@ export function Nutrients({
   cells?: { lit: string[] | null; wide: string[] };
   /** A row open from the start («micro»: the box's «Micro» band shows them at once, §174). */
   openFirst?: string;
+  /**
+   * Inline, the misure he edits (a cibo's, a marca's per 100; his §197): the picked cell's number
+   * becomes a field, leaving it saves (PAT-13). Keyed as the cells («kcal», a macro's key).
+   */
+  edit?: { save: (key: string, value: number) => Promise<string | null> };
 }) {
   const main = part !== "rest";
   const rest = part !== "main";
@@ -78,6 +85,11 @@ export function Nutrients({
     by,
   );
   const means = limits.some((l) => l.strip?.mean);
+  // the picked cell's number, edited where it is (his §197), when the caller lets him
+  const editor = (k: string, v: number | undefined, name: string) =>
+    edit && picked === k && v !== undefined
+      ? { value: v, label: name, save: (n: number) => edit.save(k, n) }
+      : null;
   const energy = inline || focus === KCAL ? energyL1(data, by, lit ?? null) : null;
   // The wide cells (his §191): each on its own row, first, in order; the rest share one row,
   // the kcal a little wider so its number never wraps (§187). The picked one is in its colour,
@@ -169,19 +181,17 @@ export function Nutrients({
         >
           {/* the kcal first, a cell like the macros' (his §178): picked, where they come from */}
           {onPick && energy && (
-            <button
-              type="button"
+            <Cell
               className={"k-mcell kcal" + state(KCAL)}
               style={place(KCAL)}
-              aria-pressed={picked === KCAL}
-              aria-label={energy.aria}
+              pressed={picked === KCAL}
+              aria={energy.aria}
               onClick={() => onPick(KCAL)}
+              editor={editor(KCAL, data.kcal?.v, WORDS.energy)}
+              glyph={<Glyph of={{ nutrient: "kcal" }} size="s" />}
+              num={<NumUnit v={energy.short} className="b3" />}
+              verdict={<Verdict level={energy.level} />}
             >
-              <FitLine className="k-line g1">
-                <Glyph of={{ nutrient: "kcal" }} size="s" />
-                <NumUnit v={energy.short} className="b3" />
-                <Verdict level={energy.level} />
-              </FitLine>
               <More
                 name={WORDS.energy}
                 word={energy.level ? HEAT_WORDS[energy.level] : null}
@@ -195,33 +205,35 @@ export function Nutrients({
                   />
                 ))}
               </span>
-            </button>
+            </Cell>
           )}
           {macros.map((m) => (
-            <button
+            <Cell
               key={m.key}
-              type="button"
               className={"k-mcell" + state(m.key)}
               style={{ "--mc": m.color, ...place(m.key) } as CSSProperties}
               {...(onPick
-                ? { onClick: () => onPick(m.key), "aria-pressed": picked === m.key }
+                ? { onClick: () => onPick(m.key), pressed: picked === m.key }
                 : onTap
                   ? { onClick: onTap }
                   : {})}
-              aria-label={m.aria}
+              aria={m.aria}
+              editor={editor(
+                m.key,
+                data.macros.find((x) => x.key === m.key)?.v,
+                NAME[m.key],
+              )}
+              glyph={<Glyph of={{ nutrient: m.key }} size="s" />}
+              num={<NumUnit v={m.short} className="b3" />}
+              verdict={<Verdict level={m.level} />}
             >
-              <FitLine className="k-line g1">
-                <Glyph of={{ nutrient: m.key }} size="s" />
-                <NumUnit v={m.short} className="b3" />
-                <Verdict level={m.level} />
-              </FitLine>
               <More
                 name={NAME[m.key]}
                 word={m.level ? HEAT_WORDS[m.level] : null}
                 share={energy?.byMacro.find((x) => x.key === m.key)?.w}
               />
               <MacroTrack m={m} full />
-            </button>
+            </Cell>
           ))}
           {/* the fifth cell: vitamins and minerals, picked like a macro (his §173–§174) */}
           {onPick && micros && (
@@ -686,5 +698,74 @@ function More({
       {word && <span className="k-meta">{word}</span>}
       <span className="k-mname">{name}</span>
     </span>
+  );
+}
+
+/**
+ * A misura's cell (his §172, §197): a button that picks it; picked and editable, a group whose
+ * glyph puts it back and whose number is edited where it is (a field cannot sit in a button).
+ */
+function Cell({
+  className,
+  style,
+  aria,
+  pressed,
+  onClick,
+  editor,
+  glyph,
+  num,
+  verdict,
+  children,
+}: {
+  className: string;
+  style?: CSSProperties | undefined;
+  aria: string;
+  pressed?: boolean;
+  onClick?: () => void;
+  editor: {
+    value: number;
+    label: string;
+    save: (n: number) => Promise<string | null>;
+  } | null;
+  glyph: ReactNode;
+  num: ReactNode;
+  verdict: ReactNode;
+  children: ReactNode;
+}) {
+  if (!editor)
+    return (
+      <button
+        type="button"
+        className={className}
+        style={style}
+        aria-label={aria}
+        {...(onClick ? { onClick } : {})}
+        {...(pressed !== undefined ? { "aria-pressed": pressed } : {})}
+      >
+        <FitLine className="k-line g1">
+          {glyph}
+          {num}
+          {verdict}
+        </FitLine>
+        {children}
+      </button>
+    );
+  return (
+    <div className={className + " editable"} style={style} role="group" aria-label={aria}>
+      <FitLine className="k-line g1">
+        <button
+          type="button"
+          className="k-mcellback"
+          aria-label={aria}
+          aria-pressed
+          {...(onClick ? { onClick } : {})}
+        >
+          {glyph}
+        </button>
+        <MisuraNumber {...editor} shown={num} />
+        {verdict}
+      </FitLine>
+      {children}
+    </div>
   );
 }

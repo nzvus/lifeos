@@ -15,6 +15,8 @@ import type { MealKin } from "./kin";
 /** A marca of a cibo as its open box shows it; `box` from the page, when the list is judged. */
 export type Product = {
   key: string;
+  /** Its id in the catalog, for «+» from it (§197). */
+  id?: string;
   name: string;
   uses: number;
   perKg: number | null;
@@ -44,6 +46,8 @@ export type LibraryRow = {
   key: string;
   /** Its page, when it has one. */
   href?: string;
+  /** A food's id in the catalog, for «+» on its marche (§197). */
+  foodId?: string;
   name: string;
   /** A food's products, or a saved meal's foods. */
   sub: string;
@@ -158,7 +162,7 @@ export function foodRows(foods: readonly FoodChoice[]): LibraryRow[] {
       const own = products.filter((p) => p.foodId === f.foodId);
       return {
         key: f.key,
-        ...(f.foodId ? { href: "/cibo/cibo/" + f.foodId } : {}),
+        ...(f.foodId ? { href: "/cibo/cibo/" + f.foodId, foodId: f.foodId } : {}),
         name: f.name,
         sub:
           own.length === 0
@@ -177,6 +181,7 @@ export function foodRows(foods: readonly FoodChoice[]): LibraryRow[] {
                 const c = Number(p.per100["cents"]);
                 return {
                   key: p.key,
+                  ...(p.productId ? { id: p.productId } : {}),
                   name: p.brand ?? p.name,
                   uses: p.uses,
                   // cents per 100 g → € per kg

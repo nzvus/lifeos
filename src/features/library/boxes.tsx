@@ -8,6 +8,7 @@ import {
   Nutrients,
   PlanBox,
   type BoxEntry,
+  type MisureLink,
   type NutrientsData,
   type PlanAction,
 } from "@lifeos/kit";
@@ -20,8 +21,34 @@ type Shown = { data: NutrientsData; nova?: number };
 // Its nutrients are its bars now (PAT-102 zone 2, §152): no «Nutrienti» door, never twice.
 const foodSlots = (x: Shown) =>
   planSlots("food", { ...(x.nova ? { nova: { word: String(x.nova) } } : {}) });
-/** Its four macros per 100 g on one row, full bars by kind, like a meal's (§146, §152). */
-const bars = (x: Shown) => <Nutrients data={x.data} part="main" chips={false} inline />;
+/** A misura's cell key → its field in the catalog (MOD-01; the kit says «fiber»). */
+const FIELD: Record<string, string> = {
+  kcal: "kcal",
+  protein: "protein",
+  carbs: "carbs",
+  fat: "fat",
+  fiber: "fibre",
+};
+type Save = (key: string, value: number) => Promise<string | null>;
+/**
+ * Its misure per 100 — kcal, the four macros, Micro — picked like a pasto's and linked to its voto
+ * (§200); with `save`, the picked one's number edited in place (his §197, PAT-13).
+ */
+const misure = (x: Shown, save?: Save) =>
+  function Misure(l: MisureLink) {
+    return (
+      <Nutrients
+        data={x.data}
+        part="main"
+        chips={false}
+        inline
+        picked={l.picked}
+        onPick={l.onPick}
+        {...(l.cells ? { cells: l.cells } : {})}
+        {...(save ? { edit: { save } } : {})}
+      />
+    );
+  };
 
 /**
  * A cibo: its nutrients and NOVA; with marche, each a variant with its own number, voto and slots,
@@ -32,8 +59,29 @@ export function FoodPlanBox({
   entry,
   value,
   actions,
+  onAddBrand,
+  onEdit,
+  sources,
+  startOpen,
 }: {
   actions: PlanAction[];
+  /** Open from the start (`?cerca=` named it, his §210). */
+  startOpen?: boolean;
+  /** One value per 100 saved in place, by type and id; a refusal, or null (PAT-13). */
+  onEdit?: (
+    type: string,
+    id: string,
+    key: string,
+    value: number,
+  ) => Promise<string | null>;
+  /** Each criterion's misure (its voto is a pasto's, §198). */
+  sources?: Record<string, string[]>;
+  /** «+» on its marche (§197): a new one named so, from the most used; a refusal, or null. */
+  onAddBrand?: (
+    foodId: string,
+    name: string,
+    fromId: string | null,
+  ) => Promise<string | null>;
   r: LibraryRow & { food: Shown };
   entry: BoxEntry;
   /** The head's number for a set of values per 100 (the list's sort). */
@@ -51,22 +99,39 @@ export function FoodPlanBox({
         ...(shown.score ? { score: shown.score } : {}),
       },
       slots: foodSlots(shown),
-      before: bars(shown),
+      misure: misure(shown, saver("product", p.id)),
     };
   };
   const picked = pickProduct(ps)?.key;
+  // a misura's field saved on this cibo or on this marca (his §197: each has its own values)
+  function saver(type: string, id: string | undefined): Save | undefined {
+    if (!onEdit || !id) return undefined;
+    return (key, n) => {
+      const f = FIELD[key];
+      return f ? onEdit(type, id, f, n) : Promise.resolve(null);
+    };
+  }
   return (
     <PlanBox
       density="row"
       lead={false}
+      {...(startOpen ? { startOpen } : {})}
       entry={{ ...entry, value: value(r.values) }}
       actions={actions}
       slots={foodSlots(r.food)}
-      before={bars(r.food)}
+      misure={misure(r.food, saver("food", r.foodId))}
+      {...(sources ? { sources } : {})}
+      variantsLabel={foodWords.brands.title}
+      variantWords={{ add: foodWords.brands.add, name: foodWords.brands.newName }}
+      {...(onAddBrand && r.foodId
+        ? {
+            onAddVariant: (name: string) =>
+              onAddBrand(r.foodId!, name, pickProduct(ps)?.id ?? null),
+          }
+        : {})}
       {...(ps.length > 0
         ? {
             variants: ps.map(variant),
-            variantsLabel: foodWords.brands.title,
             ...(picked ? { picked } : {}),
           }
         : {})}

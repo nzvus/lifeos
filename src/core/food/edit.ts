@@ -154,6 +154,41 @@ export async function createProduct(
 }
 
 /**
+ * «+» on a cibo's marche (his §197): a new product named `brand`, its label's values copied from
+ * `fromId` — the most used marca, picked by the caller — when that is a live product of this food;
+ * else only the food's. Its price and its formats stay its own (bought, scanned).
+ */
+export async function createProductFrom(
+  db: Db,
+  owner: Owner,
+  foodId: string,
+  brand: string,
+  fromId: string | null,
+): Promise<{ id: string } | "taken" | "gone"> {
+  const values: Partial<Record<FoodField, string>> = {};
+  if (fromId) {
+    const rows = await db
+      .select({ field: catalogValues.field, num: catalogValues.num })
+      .from(catalogValues)
+      .innerJoin(catalogItems, eq(catalogItems.id, catalogValues.itemId))
+      .where(
+        and(
+          ownedBy(catalogItems, owner),
+          eq(catalogItems.id, fromId),
+          eq(catalogItems.parentId, foodId),
+          eq(catalogItems.catalog, "product"),
+          isNull(catalogItems.deletedAt),
+        ),
+      );
+    const fields = new Set<string>(SNAPSHOT_FIELDS);
+    for (const r of rows)
+      if (r.num !== null && fields.has(r.field))
+        values[r.field as FoodField] = String(r.num);
+  }
+  return createProduct(db, owner, foodId, brand, values);
+}
+
+/**
  * The live food a barcode belongs to; null when none. A barcode is a format's
  * (GS1: one code per size, ADR-0060): format › product › food. Barcodes saved
  * on a food before that still find it.

@@ -24,6 +24,10 @@ export const food = {
     none: "Nessuna marca: si registra il cibo.",
     list: "Le marche",
     add: "+ Marca",
+    /** «+» on the box's marche row (§197): its field, and why it was refused. */
+    newName: "Nome della marca",
+    taken: "Questo cibo ha già questa marca.",
+    gone: "Questo cibo non c’è più.",
     uses: (n: number) => F.plural(n, "volta", "volte") + " in 90 giorni",
     mean: (count: number, spread: string) =>
       `Media di ${count} marche, pesata su quanto mangi ciascuna${spread}.`,

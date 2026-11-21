@@ -2102,6 +2102,31 @@
     `halves` (what it is made of | its parts, the first misura); the state that links them, and the
     part lit (A4), are the box's. `MealBox` is a pasto's data only: its `Nutrients` as misure,
     «Nutrienti» | «Ingredienti» as halves. Sonno, pesata, acqua (H3) give the same three props.
+210. **21 Nov, his word while G was built (verbatim):** «comunque ti avevo detto che quando tocchi un
+    nome di qualcosa quando quella cosa è estesa, si apre in elenco. e poi ti ho detto che non mi
+    piace quel multiplier nella timeline» (his §160: a name tapped goes to that thing; §203: «perché
+    quel multiplier è formattato cosi?»).
+211. **21 Nov, his word (verbatim):** «non si riesce ad andare su e giu bene col touch perché tutte le
+    tile, quasi, si possono toccare e quando lo faccio è come se si muovessero un po su e giu. e
+    fanno strano». Cause found: every button and chip moved 1 px down while `:active`, and boxes
+    lightened, and a finger that lands to scroll is `:active` at once.
+212. **21 Nov, his word (verbatim):** «e probabilmente quando sono minimizzate le cose, il disegno in
+    trasparenza dovrebbe essere altrove perché a destra c'è il voto. e poi quando sono minimizzate
+    il padding del contorno non è equidistante dalle tile. e nei pasti la barra dei macro anche ha
+    un padding pessimo»
+213. **21 Nov, built: G1–G3 and his §210–§211** (`review/2026-11-21/g/`, his data, 390 · 360 · 320):
+    a cibo's marche are a row of tiles in its box (kit `VariantRow`: «+» first, each marca its name
+    and €/kg, the one on in the head's colour; the «Quaker · 5,90 €/kg ▾» chip gone); «+» opens a
+    name field in the row, Enter makes the marca with the most used one's label values
+    (`createProductFrom`; its price and formats stay its own — decided by Claude), a name taken is
+    refused under the row. The cibo's misure are picked like a pasto's (kcal, P, C, G, F, Micro,
+    linked to its voto) and the picked one's number is edited in place (`MisuraNumber`; PAT-13,
+    «Salvato · Annulla»), on the cibo or on the marca on. Checked on his data: «Prova G2» made with
+    Lidl's values (local only), a second «Prova G2» refused; Proteine 14 → 20 g saved, «Annulla»
+    back to 14. His §210: open on the day, the dish's name is a link to it in the Elenco (Pasti
+    salvati, the search filled, its box open; `?cerca=`), and the moment's tiles shut the box.
+    His §211: a pressed tile no longer moves (it went 1 px down), and on touch nothing lights while
+    a finger scrolls; a mouse keeps the shade.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

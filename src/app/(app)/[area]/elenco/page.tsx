@@ -4,13 +4,18 @@ import { AreaShelves, hasShelves } from "./shelves";
 
 export default async function Page(props: {
   params: Promise<{ area: string }>;
-  searchParams: Promise<{ vista?: string | string[] }>;
+  searchParams: Promise<{ vista?: string | string[]; cerca?: string | string[] }>;
 }) {
   const { area } = await props.params;
   if (hasShelves(area)) {
-    const { vista } = await props.searchParams;
+    const { vista, cerca } = await props.searchParams;
     return (
-      <AreaShelves area={area} vista={typeof vista === "string" ? vista : undefined} />
+      <AreaShelves
+        area={area}
+        vista={typeof vista === "string" ? vista : undefined}
+        // a name tapped in an open box elsewhere (his §160, §210): its search, it open
+        {...(typeof cerca === "string" ? { find: cerca } : {})}
+      />
     );
   }
   return <AreaIndex params={props.params} tab="elenco" />;

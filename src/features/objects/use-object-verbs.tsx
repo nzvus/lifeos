@@ -28,6 +28,13 @@ export type VerbServer = {
   revert: (u: Undo) => Promise<Answer>;
   mergePreview: (type: string, keep: string, gone: string) => Promise<string[]>;
   merge: (type: string, keep: string, gone: string) => Promise<Answer>;
+  /** One value saved in place (PAT-13), with its undo. */
+  edit?: (
+    type: string,
+    id: string,
+    key: string,
+    value: string | number | boolean | null,
+  ) => Promise<Answer>;
   /** Kinship between pasti (MOD-23, PAT-103): where the Elenco draws it. */
   kin?: {
     step: (childId: string, parentId: string, k: number) => Promise<boolean>;
@@ -35,6 +42,10 @@ export type VerbServer = {
     addChild: (parentId: string) => Promise<string | null>;
     /** A food's grams set, added, or taken out (null) in the pasto's box (§169). */
     food: (pastoId: string, key: string, quantity: number | null) => Promise<boolean>;
+  };
+  /** A cibo's marche from its box (his §197): «+» makes one from the most used (`fromId`). */
+  brand?: {
+    add: (foodId: string, name: string, fromId: string | null) => Promise<string | null>;
   };
 };
 
@@ -148,5 +159,25 @@ export function useObjectVerbs(server: VerbServer) {
     />
   );
 
-  return { act, actions, sheet, toast, say };
+  /** One value saved in place (PAT-13): «Salvato · Annulla»; a refusal in his words, or null. */
+  const editValue = server.edit
+    ? async (
+        type: string,
+        id: string,
+        key: string,
+        value: number,
+      ): Promise<string | null> => {
+        const r = await server.edit!(type, id, key, value);
+        if (!r.ok) return refusal(r.refused);
+        const u = r.undo;
+        say(
+          common.states.saved,
+          u ? () => server.revert(u).then(() => router.refresh()) : undefined,
+        );
+        router.refresh();
+        return null;
+      }
+    : undefined;
+
+  return { act, actions, sheet, toast, say, editValue };
 }

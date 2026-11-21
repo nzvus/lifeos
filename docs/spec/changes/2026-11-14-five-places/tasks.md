@@ -150,13 +150,17 @@ his «3 sì»). Next: «Unisci» as a band; the voto bar following the view (A1)
 - [ ] H3 sonno, pesata, acqua · H4 sessione, esercizio (with E, A5) · H5 the rest.
 
 **G. The cibo's box, his §197** (after H2; photos, then stop)
-- [ ] G1 Marche as rows of tiles in place of the kin rows (a cibo has no parents): «+» first, a
+- [x] G1 Marche as rows of tiles in place of the kin rows (a cibo has no parents): «+» first, a
   tile per marca (name, €/kg), the one on in its colour; a tap redraws the box with it (the
   variant mechanics of `PlanBox`); the «Quaker · 5,90 €/kg ▾» chip goes.
-- [ ] G2 «+» makes a new marca from the most used one (ADR-0060; `createProduct` with its values),
+- [x] G2 «+» makes a new marca from the most used one (ADR-0060; `createProduct` with its values),
   named in place; each marca has its macros, micros, NOVA, price, pack size.
-- [ ] G3 The misure edited in place on a cibo (and a marca): tap a number, type, leave saves
+- [x] G3 The misure edited in place on a cibo (and a marca): tap a number, type, leave saves
   (PAT-13), as the ingredients' amounts; the voto follows (A2).
+- [x] G5 His §210: open on the day, a name goes to it in the Elenco (`?cerca=`, it open); his §211:
+  no press jump or flash on touch (§213).
+- [ ] G6 His §210: the multiplier on the day (asked, §213). His §212: shut boxes — the drawing
+  away from the voto, the contour equidistant from the tiles; the pasti's macro strip padding.
 - [ ] G4 The esercizio box on the tiles (with D/E): the «Panca piana» sample is the §132 layout.
 - [ ] F8 Found 21 Nov: a shut row at 320 px crushes icon, title and value (kit `cosa-box-320`,
   the cibo; there before §178). Less in the Elenco now its rows have no icon; fix with D.

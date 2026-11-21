@@ -1967,16 +1967,22 @@ textarea {
   width: var(--touch);
   padding: 0;
 }
-/* states: pressed · focus · disabled · busy (the .is-* classes only draw a state on a board) */
-:is(.k-btn, .k-primary, .k-secondary, .k-act, .k-icon-btn, .k-chip):is(
-  :active,
-  .is-pressed
-) {
-  transform: translateY(1px);
+/* states: pressed · focus · disabled · busy (the .is-* classes only draw a state on a board).
+   Pressed never moves anything, and on touch draws nothing: a finger that lands to scroll is
+   :active at once, and the tiles jumped and flashed under it (his §211). */
+:is(.k-btn, .k-primary, .k-secondary, .k-act, .k-icon-btn, .k-chip).is-pressed {
   background-image: linear-gradient(
     color-mix(in srgb, var(--ink) 10%, transparent),
     color-mix(in srgb, var(--ink) 10%, transparent)
   );
+}
+@media (hover: hover) {
+  :is(.k-btn, .k-primary, .k-secondary, .k-act, .k-icon-btn, .k-chip):active {
+    background-image: linear-gradient(
+      color-mix(in srgb, var(--ink) 10%, transparent),
+      color-mix(in srgb, var(--ink) 10%, transparent)
+    );
+  }
 }
 :is(
   .k-btn,
@@ -5002,8 +5008,10 @@ button.k-link {
   border-radius: 999px;
   color: var(--muted);
 }
-.k-go:active {
-  background: color-mix(in oklab, var(--ink) 10%, transparent);
+@media (hover: hover) {
+  .k-go:active {
+    background: color-mix(in oklab, var(--ink) 10%, transparent);
+  }
 }
 .k-go:focus-visible {
   outline: var(--ring) solid var(--focus);
@@ -5095,14 +5103,17 @@ html {
 .k-box:not(.is-open):has(button.k-head) {
   cursor: pointer;
 }
-.k-box:not(.is-open):has(button.k-head):active:not(
-    :has(:is(a, button:not(.k-head), input, select, label):active)
-  ),
-.k-box:has(a.k-head:active),
-button.k-part.toggle:active,
-button.k-mrow:active {
-  /* the whole piece lightens evenly, numbers on their own patch too (a tint left them dark) */
-  filter: brightness(1.15);
+@media (hover: hover) {
+  .k-box:not(.is-open):has(button.k-head):active:not(
+      :has(:is(a, button:not(.k-head), input, select, label):active)
+    ),
+  .k-box:has(a.k-head:active),
+  button.k-part.toggle:active,
+  button.k-mrow:active {
+    /* the whole piece lightens evenly, numbers on their own patch too (a tint left them dark);
+       a mouse only: on touch a scroll lit every box it crossed (his §211) */
+    filter: brightness(1.15);
+  }
 }
 /* One gap between a box's lines (his 19 Nov «spaziature, padding, simmetrie»): every line under
    the head sits --sp-2 below the one above, and an empty block takes no room (Passi had 23). */
@@ -5920,6 +5931,81 @@ button.k-mrow:active {
 }
 .k-kinrow.children {
   --kin: var(--kin-child);
+}
+/* a cibo's marche (his §197): the box's own hue; the one on filled with it, the rest outlined */
+.k-kinrow.variants {
+  --kin: var(--fam, var(--ink));
+}
+.k-variant.k-hchip {
+  gap: 6px;
+  padding-inline: 10px;
+  border-color: color-mix(in oklab, var(--kin) 40%, transparent);
+  background: transparent;
+}
+.k-variant.k-hchip.on {
+  border-color: var(--kin);
+  background: color-mix(in oklab, var(--kin) 22%, transparent);
+  box-shadow: none;
+}
+.k-variant .k-kinname {
+  min-height: 0;
+  padding: 0;
+}
+.k-kinmeta {
+  color: var(--muted);
+  font-size: var(--fs-b3);
+}
+.k-kinnew {
+  flex: 1 0 8em;
+  min-height: var(--ctl-dense);
+  padding: 0 10px;
+  border: 1px solid var(--kin);
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+/* a misura's number edited where it is (his §197, PAT-13): the picked cell's number a button,
+   then a field as wide as the number; its glyph puts the cell back */
+:is(.k-misnum, .k-mcellback) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.k-misnum {
+  border-bottom: 1px dashed currentColor;
+}
+/* each touched at 44 around it (PRD-12) */
+:is(.k-misnum, .k-mcellback)::after {
+  content: "";
+  position: absolute;
+  inset: -12px -6px;
+}
+.k-misin {
+  width: 5.5ch;
+  min-height: 28px;
+  padding: 0 4px;
+  border: 1px solid var(--ink);
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--ctl-fs);
+}
+.k-misin[aria-invalid="true"] {
+  border-color: var(--tomato);
+}
+.k-kinerr {
+  margin: 0;
+  padding: 0 var(--cell-x);
+  color: var(--tomato);
+  font-size: var(--fs-b3);
 }
 .k-kin.k-hchip.static {
   gap: 4px;
@@ -6877,6 +6963,14 @@ button.k-mrow:active {
 .k-box.bands .k-kinrow.parents > .k-kin.t2 {
   background: var(--kin-t2);
 }
+/* the marca on in the box's hue, as its head (his §197); the others the plain tile */
+.k-box.bands .k-kinrow.variants > .k-variant.on {
+  background: color-mix(in oklab, var(--kin) 45%, var(--sheet));
+  color: var(--ink);
+}
+.k-box.bands .k-kinrow.variants > .k-variant.on .k-kinmeta {
+  color: var(--ink);
+}
 
 /* ---------- §184, his W2 (§187), §191: a wide misura takes a whole row, first, as low as the
    others — icon, number, arrows, its share, word and name side by side, its bar filling the rest;
@@ -7177,6 +7271,18 @@ button.k-mrow:active {
   min-height: 32px;
   border-radius: 8px;
   background: color-mix(in srgb, var(--fam) 26%, transparent);
+}
+/* the moment's tiles shut the box when its name is a link (his §210) */
+button.k-mtile {
+  border: 0;
+  color: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+/* open on the day, the name goes to it in the Elenco (his §160, §210): the head's look, no line */
+a.k-head.k-namego {
+  color: inherit;
+  text-decoration: none;
 }
 .k-mtile.icon {
   width: 32px;
