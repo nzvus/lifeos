@@ -471,6 +471,7 @@ export const MEAL_SCORE = {
   parts: [
     {
       name: "densità di nutrienti",
+      short: "densità",
       score: 0.71,
       weight: 0.39,
       split: { a: 0.45, b: 0.3, c: 0.25 },
@@ -478,6 +479,7 @@ export const MEAL_SCORE = {
     { name: "limiti", score: 1, weight: 0.24, split: { a: 0.6, b: 0.35, c: 0.05 } },
     {
       name: "qualità dei carboidrati",
+      short: "q. carbo",
       score: 0.62,
       weight: 0.14,
       split: { a: 0.65, b: 0.22, c: 0.13 },

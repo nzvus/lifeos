@@ -20,6 +20,34 @@ export const PART_WORDS: Record<string, string> = {
   variety: "varietà",
   timing: "momento",
 };
+/** Each criterion's short name, for its tile (his §189, V-A). */
+export const PART_SHORT: Record<string, string> = {
+  density: "densità",
+  limits: "limiti",
+  value: "valore",
+  fit: "piano",
+  carbsQuality: "q. carbo",
+  fatQuality: "q. grassi",
+  satiety: "sazietà",
+  variety: "varietà",
+  timing: "momento",
+};
+/**
+ * The misure each criterion is made from, the most important first (FD-51; his §181, §189,
+ * §191): a criterion picked widens its first two misure and lights the rest; a misura picked
+ * lights the criteria it feeds and widens the two that weigh most. The kcal feed every criterion
+ * «per 100 kcal»; here only those they decide. Micro holds the limits' salt (§190).
+ */
+export const CRITERION_SOURCES: Record<string, string[]> = {
+  density: ["protein", "micro", "fiber", "fat"],
+  limits: ["micro", "fat", "carbs"],
+  fit: ["kcal", "protein"],
+  carbsQuality: ["carbs", "fiber"],
+  fatQuality: ["fat"],
+  satiety: ["protein", "fiber"],
+  variety: ["kcal"],
+  timing: ["protein", "kcal"],
+};
 /** Why a criterion does not count for this meal (his 19 Nov: «che significa "senza: …"?»). */
 const MISSING_WHY: Record<string, string> = {
   value: "manca il prezzo",
@@ -76,6 +104,8 @@ export function linesScore(
     value: s.value,
     parts: s.parts.map((p) => ({
       name: (PART_WORDS[p.key] ?? p.key) + (p.key === "limits" ? over : ""),
+      key: p.key,
+      short: PART_SHORT[p.key] ?? p.key,
       score: p.score,
       weight: p.weight,
       ...split(p.key),

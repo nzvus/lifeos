@@ -13,7 +13,7 @@ export function ActionSample() {
           key: "servings",
           label: "Porzioni",
           step: {
-            value: "× " + F.input(n, 2),
+            value: F.input(n, 2),
             minus: "Meno porzioni",
             plus: "Più porzioni",
           },

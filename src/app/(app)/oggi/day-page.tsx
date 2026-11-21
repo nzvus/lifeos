@@ -47,8 +47,6 @@ import { WeatherCard } from "@/features/day/WeatherCard";
 import { QuickIntakes } from "@/features/day/QuickIntakes";
 import { doseWords } from "@/features/day/intake-words";
 import { startGym } from "../palestra/actions";
-import { mealGroups } from "@/features/day/meal-groups";
-import { MEAL_ROLE_WORDS } from "@/features/day/words";
 import {
   readGoals,
   readNumbers,
@@ -468,30 +466,9 @@ export async function DayPage({
   const timedRows = day.timed
     .filter(notWater)
     .map((i) => ({ ...row(i), minute: i.minute! }));
-  // Meals of one role together (Cena ×5 → one «Cena» that opens on its entries).
-  const groups = mealGroups(
-    day.timed.filter(notWater),
-    (i) => timedRows.find((r) => r.id === i.id)?.title ?? "",
-  );
-  const grouped = new Set(groups.flatMap((g) => g.items.map((i) => i.id)));
-  const groupRows = groups.map((g) => {
-    const kids = timedRows.filter((r) => g.items.some((i) => i.id === r.id));
-    const { href: _href, hrefLabel: _label, ...whole } = row(g.merged);
-    const what = kids
-      .map((k) => (k.meta ?? "").split(" · ")[0])
-      .filter(Boolean)
-      .join(", ");
-    return {
-      ...whole,
-      id: g.merged.id,
-      title: MEAL_ROLE_WORDS[g.role] ?? whole.title,
-      meta: kids.length + " voci" + (what ? " · " + what : ""),
-      minute: g.merged.minute!,
-      group: kids,
-      addHref: `/aggiungi/pasto?giorno=${date}&ruolo=${g.role}`,
-    };
-  });
-  const rows = [...timedRows.filter((r) => !grouped.has(r.id)), ...groupRows];
+  // Each meal its own box, a role's meals one after the other (his §205: «se ci sono altri pasti
+  // sempre a cena questa cosa semplicemente si ripete»); no group box any more.
+  const rows = timedRows;
   const untimed = day.untimed.filter(notWater).map(row);
   const drinks = items.filter((i) => i.kind.key === "water" && i.status === "done");
   const lastDrink = Math.max(-1, ...drinks.map((i) => i.minute ?? -1));

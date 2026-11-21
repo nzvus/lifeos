@@ -13,6 +13,7 @@ import {
   Box,
   EntryDetails,
   F,
+  IngredientTable,
   MealBox,
   type BoxAct,
   type BoxEntry,
@@ -20,8 +21,10 @@ import {
   type PlanAction,
 } from "@lifeos/kit";
 import { mealSlots } from "@/features/box/meal";
+import { CRITERION_SOURCES } from "@/features/food/lines-score";
+import { food } from "@/i18n/food";
 import type { Details } from "./details";
-import type { Status } from "./filter";
+import { STATUS_LABEL, type Status } from "./filter";
 import { stepServings } from "./servings";
 
 export type RowIntent = "done" | "skipped" | "planned" | "remove";
@@ -155,7 +158,8 @@ export function EntryRow({
             key: "servings",
             label: "Porzioni",
             step: {
-              value: "×\u00a0" + F.input(Number(served), 2),
+              // a bare number, as a parent's (his §163, §203: no «×»)
+              value: F.input(Number(served), 2),
               minus: "Meno porzioni di " + entry.title,
               plus: "Più porzioni di " + entry.title,
             },
@@ -201,15 +205,50 @@ export function EntryRow({
         {entry.l0 ? (
           // A meal: the one box of every place (PAT-30); the day adds its porzioni and «Elimina».
           <MealBox
-            entry={shown}
+            // the Elenco's box (his §205): its dish is the title, its moment and a tick in a
+            // band over it when open, its moment's icon first when shut
+            entry={asMeal(shown, entry.l0.kcal?.v)}
+            band={{
+              label: shown.title,
+              done: status === "done",
+              tick: status === "done" ? STATUS_LABEL.planned : STATUS_LABEL.done,
+              onTick: () => onIntent(status === "done" ? "planned" : "done"),
+            }}
             data={entry.l0}
             slots={mealSlots({ details: entry.details ?? null, stepper: true })}
-            density={density}
+            // shut, the Elenco's row: its mini voto with the number over it, the kcal with its unit
+            density="row"
             rail={rail}
             mode={mode}
             {...(onRail ? { onRail } : {})}
             acts={acts}
             actions={actions}
+            // the same box as the Elenco's (his §199): the misure linked to the voto, its
+            // ingredients as the second half — read only here until a voce's lines change in
+            // place (ADR-0007)
+            sources={CRITERION_SOURCES}
+            {...(entry.details?.lines.length
+              ? {
+                  words: food.meal.views,
+                  ingredients: (
+                    <IngredientTable
+                      rows={entry.details.lines.map((l, i) => ({
+                        key: l.label + ":" + i,
+                        name: l.label,
+                        // only the amount: its kcal and price are in the misure and the cost
+                        amount: l.value.split(" · ")[0] ?? l.value,
+                        value: 0,
+                        unit: "",
+                        shares: [],
+                        editable: false,
+                      }))}
+                      words={{ add: "", edit: (n) => n, remove: "" }}
+                      onSet={() => {}}
+                      onRemove={() => {}}
+                    />
+                  ),
+                }
+              : {})}
           />
         ) : (
           <Box
@@ -231,4 +270,16 @@ export function EntryRow({
       </div>
     </div>
   );
+}
+
+/** A day's meal as the Elenco's box (his §205): its dish the title, the moment goes to the band. */
+function asMeal<T extends { title: string; meta?: string; value?: string }>(
+  e: T,
+  kcal?: number,
+): T {
+  const dish = e.meta?.split(" · ")[0];
+  const value = kcal !== undefined ? { value: F.num(Math.round(kcal), "kcal") } : {};
+  if (!dish) return { ...e, ...value };
+  const { meta: _meta, ...rest } = e;
+  return { ...rest, title: dish, ...value } as T;
 }

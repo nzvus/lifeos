@@ -348,6 +348,8 @@ export function sessionBox(
             value: s.value,
             parts: s.parts.map((p) => ({
               name: PART_WORDS[p.key] ?? p.key,
+              key: p.key,
+              short: PART_WORDS[p.key] ?? p.key,
               score: p.score,
               weight: p.weight,
             })),

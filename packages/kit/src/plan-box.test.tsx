@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { PlanBox, slotDoor, type PlanSlot } from "./PlanBox";
+import { ActionRow, PlanBox, slotDoor, type PlanSlot } from "./PlanBox";
 
 const entry = {
   fam: "food",
@@ -92,7 +92,7 @@ describe("ActionRow (PAT-101: the box's actions, one sideways row, danger last a
           {
             key: "servings",
             label: "Porzioni",
-            step: { value: "× 0,5", minus: "Meno", plus: "Più" },
+            step: { value: "0,5", minus: "Meno", plus: "Più" },
             onMinus: noop,
             onPlus: noop,
           },
@@ -101,8 +101,10 @@ describe("ActionRow (PAT-101: the box's actions, one sideways row, danger last a
     );
     const row = html.slice(html.indexOf('aria-label="Azioni"'));
     expect(html.indexOf('aria-label="Azioni"')).toBeLessThan(html.indexOf("k-doors"));
-    expect(row.indexOf("× 0,5")).toBeLessThan(row.indexOf('aria-label="Elimina"'));
-    expect(html.match(/× 0,5/g)).toHaveLength(1);
+    expect(row.indexOf(">0,5<")).toBeLessThan(row.indexOf('aria-label="Elimina"'));
+    // a bare number, as a parent's (his §163, §203); its − + only once opened
+    expect(html.match(/>0,5</g)).toHaveLength(1);
+    expect(html).not.toContain('aria-label="Meno"');
     expect(html).not.toContain(">Elimina<");
   });
 
@@ -111,5 +113,26 @@ describe("ActionRow (PAT-101: the box's actions, one sideways row, danger last a
       <PlanBox entry={entry} actions={[{ key: "x", label: "Registra", href: "/x" }]} />,
     );
     expect(html).not.toContain("Azioni");
+  });
+});
+
+describe("ActionRow's icons (PAT-101, his §167)", () => {
+  it("words first, then the icons in their order («Registra», «?»), the trash, the page last", () => {
+    const html = renderToStaticMarkup(
+      <ActionRow
+        actions={[
+          { key: "page", label: "Apri", href: "/p", icon: "link" },
+          { key: "del", label: "Elimina", danger: "delete", onClick: () => {} },
+          { key: "log", label: "Registra", href: "/l", icon: "log" },
+          { key: "merge", label: "Unisci", onClick: () => {} },
+          { key: "why", label: "Come valutiamo", href: "/w", icon: "why" },
+        ]}
+      />,
+    );
+    const at = (s: string) => html.indexOf(s);
+    expect(at("Unisci")).toBeLessThan(at('aria-label="Registra"'));
+    expect(at('aria-label="Registra"')).toBeLessThan(at('aria-label="Come valutiamo"'));
+    expect(at('aria-label="Come valutiamo"')).toBeLessThan(at('aria-label="Elimina"'));
+    expect(at('aria-label="Elimina"')).toBeLessThan(at('aria-label="Apri"'));
   });
 });

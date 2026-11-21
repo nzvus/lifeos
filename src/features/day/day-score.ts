@@ -29,6 +29,11 @@ const WORDS: Record<string, string> = {
   habits: "abitudini",
   proteinSpread: "proteine distribuite",
 };
+/** Each criterion's short name, for its tile (F13). */
+const SHORT: Record<string, string> = {
+  dayTargets: "obiettivi",
+  proteinSpread: "proteine",
+};
 
 const mean = (xs: readonly number[]) =>
   xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
@@ -134,6 +139,8 @@ export function dayScore(p: {
     value: s.value,
     parts: s.parts.map((q) => ({
       name: WORDS[q.key] ?? q.key,
+      key: q.key,
+      short: SHORT[q.key] ?? WORDS[q.key] ?? q.key,
       score: q.score,
       weight: q.weight,
     })),
