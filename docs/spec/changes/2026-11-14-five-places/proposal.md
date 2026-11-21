@@ -2000,6 +2000,27 @@
     its colour; a picked misura gets a row under it, in its colour, «Conta nel voto per: …» with
     the criteria it feeds that count here. Decided by Claude: a misura has no text of its own in
     «Come valutiamo», so its row names the criteria (undo: `note` in `MealBox`).
+197. **21 Nov, his word on §196 (verbatim):** «ok magari evitiamo di creare le tile informative per le
+    misure e lasciamole solo per i voti. e comunque fai piu sottili anche le fasce dei parenti, e
+    quelle delle griglie di nutrienti e ingredienti. andiamo alle box: per gli ingredienti, puoi
+    fare la tile delle calorie molto piu piccola, anche nei pasti, e magari nel caso degli
+    ingredienti kcal/100 fallo a frazione piccola, coerentemente a quando ti dissi di fare piu
+    piccolo kcal per i pasti. e poi perché sta scritto "ti sono mancati 1h10. e poi al posto delle
+    fasce dei parenti, negli ingredienti dovremmo mettere quelle per la gestione delle marche e o
+    prodotti o quel che è, che ovviamente hanno i loro macro e micro e nova e prezzo e taglia della
+    confezione, e quando se ne crea una nuova si parte dalla base di quella piu utlizzata. e ti
+    ricordo anche qui va attuata la modifica in place dei macro, e non vedo la sua....ineffetti non
+    so cosa sto vedendo, anche sotto quella roba con la panca, mmi sebra che mi hai messo cose a
+    caso, carine da vedere ma ache scopo? aaaaa short names...hm vabe ok»
+198. **21 Nov, built on §197** (`review/2026-11-21/f197/`): the misura's «Come valutiamo» row gone
+    (only the voto's stays); the kin rows, the ingredients' rows and the Nutrienti columns 30 px
+    high (`--row-h`); the head's value a small tile, its number a size down, «kcal/100» a small
+    fraction (`NumUnit`: the unit is one word; only «x/100» is a fraction, «kg/sett.» is not). Claude's
+    answers: «ti sono mancati 1 h 10» was the kit gallery's sample — a sleep voto given to a cibo;
+    the cibo now carries a meal's voto. «Panca piana» with «Spinta orizzontale · Bilanciere · Petto ·
+    e1RM» is the gallery's sample of an esercizio box in the §132 layout (its facts as names and its
+    e1RM trend as a door), not yet moved to the tiles: it moves with D and the gym (E). Next, his
+    §197: the cibo's box — **marche** in place of the kin rows (tasks G).
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

@@ -141,5 +141,14 @@ his «3 sì»). Next: «Unisci» as a band; the voto bar following the view (A1)
 - [x] F12 His §191: voto tiles' shade, whole bars, wide rows across both strumenti, scroll past six (§192).
 - [x] F13 Short names for every type's criteria (§196).
 - [x] F14 His §195: a picked tile's «Come valutiamo» row (§196).
+**G. The cibo's box, his §197** (next chat; photos, then stop)
+- [ ] G1 Marche as rows of tiles in place of the kin rows (a cibo has no parents): «+» first, a
+  tile per marca (name, €/kg), the one on in its colour; a tap redraws the box with it (the
+  variant mechanics of `PlanBox`); the «Quaker · 5,90 €/kg ▾» chip goes.
+- [ ] G2 «+» makes a new marca from the most used one (ADR-0060; `createProduct` with its values),
+  named in place; each marca has its macros, micros, NOVA, price, pack size.
+- [ ] G3 The misure edited in place on a cibo (and a marca): tap a number, type, leave saves
+  (PAT-13), as the ingredients' amounts; the voto follows (A2).
+- [ ] G4 The esercizio box on the tiles (with D/E): the «Panca piana» sample is the §132 layout.
 - [ ] F8 Found 21 Nov: a shut row at 320 px crushes icon, title and value (kit `cosa-box-320`,
   the cibo; there before §178). Less in the Elenco now its rows have no icon; fix with D.

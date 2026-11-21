@@ -12,7 +12,6 @@ import { KCAL, MICRO, Nutrients } from "./Nutrients";
 import { energyStrip, type NutrientsData } from "./nutrient-rows";
 import { PlanBox, type PlanAction, type PlanSlot } from "./PlanBox";
 import { PartLightContext } from "./part-light";
-import { WORDS } from "./words";
 import type { ThingBoxPlace } from "./ThingBox";
 
 export function MealBox({
@@ -86,15 +85,6 @@ export function MealBox({
             inline
             by={view}
             lit={part}
-            note={
-              picked && fed.length > 0
-                ? WORDS.countsIn(
-                    (entry.score?.parts ?? [])
-                      .filter((q) => q.key && fed.includes(q.key))
-                      .map((q) => q.name),
-                  )
-                : null
-            }
             {...(ingredients
               ? {
                   picked,

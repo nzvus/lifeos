@@ -7075,8 +7075,7 @@ button.k-mrow:active {
   cursor: pointer;
 }
 /* what «Come valutiamo» says of the picked tile (his §195): a row under it, in its colour */
-.k-cwhy,
-.k-box.bands .k-ninline.rows > .k-mnote {
+.k-cwhy {
   grid-column: 1 / -1;
   margin: 0;
   padding: 7px var(--cell-x, 10px);
@@ -7089,6 +7088,37 @@ button.k-mrow:active {
 .k-cwhy {
   background: color-mix(in srgb, var(--id) 14%, transparent);
 }
-.k-box.bands .k-ninline.rows > .k-mnote {
-  background: color-mix(in srgb, var(--mc, var(--ink)) 14%, transparent);
+
+/* ---------- §197: thinner rows in the kin, the ingredients and the Nutrienti columns; the head's
+   value a small tile, its unit a size smaller («kcal/100» a small fraction) ---------- */
+.k-box.bands {
+  --row-h: 30px;
+}
+.k-box.bands .k-kinrow > *,
+.k-box.bands .k-irow,
+.k-box.bands .k-iadd {
+  min-height: var(--row-h);
+}
+.k-box.bands .k-kcell,
+.k-box.bands .k-knums > * {
+  height: var(--row-h);
+}
+.k-box.bands .k-head > .k-hright {
+  padding: 0 8px;
+}
+.k-box.bands .k-head > .k-hright .k-num.d4 {
+  font-size: var(--fs-b1);
+}
+.k-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  margin-left: 3px;
+  font-size: 9px;
+  line-height: 1;
+  color: var(--muted);
+  vertical-align: middle;
+}
+.k-frac > span + span {
+  border-top: 1px solid currentColor;
 }

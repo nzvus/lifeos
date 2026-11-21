@@ -691,7 +691,9 @@ export default async function KitPage({
                 of: { kind: "ingredient", group: "cereals" },
                 title: "Fiocchi d’avena integrali",
                 value: F.num(372, "kcal") + "/100",
-                score: SCORE,
+                // a cibo's own voto, never a sleep's (his §197: «perché sta scritto "ti sono
+                // mancati 1h10"»)
+                score: { ...MEAL_SCORE, how: "#cosa-box" },
                 href: "#cosa-box",
               }}
               variantsLabel="Marche"

@@ -3,13 +3,23 @@
  * proporzione»; §187): «1.633 kcal» → 1.633 + a smaller «kcal». The head's value and a misura's.
  */
 export function NumUnit({ v, className }: { v: string; className: string }) {
-  const m = /^(.*\d)\s+([^\d\s][^\d]*)$/u.exec(v);
+  // the unit is the last word, starting with a letter («kcal», «kcal/100»); «5 h 50» has none
+  const m = /^(.*\d)\s+([^\d\s]\S*)$/u.exec(v);
+  const frac = m ? /^([^/]+)\/(\d+)$/u.exec(m[2]!) : null;
   return (
     <span className={"k-num k-nowrap " + className}>
       {m ? (
         <>
           {m[1]}
-          <span className="k-unit">{"\u00a0" + m[2]}</span>
+          {frac ? (
+            // «kcal/100» as a small fraction (his §197)
+            <span className="k-frac" aria-label={m[2]}>
+              <span>{frac[1]}</span>
+              <span>{frac[2]}</span>
+            </span>
+          ) : (
+            <span className="k-unit">{"\u00a0" + m[2]}</span>
+          )}
         </>
       ) : (
         v
