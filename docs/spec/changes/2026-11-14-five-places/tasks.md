@@ -141,7 +141,13 @@ his «3 sì»). Next: «Unisci» as a band; the voto bar following the view (A1)
 - [x] F12 His §191: voto tiles' shade, whole bars, wide rows across both strumenti, scroll past six (§192).
 - [x] F13 Short names for every type's criteria (§196).
 - [x] F14 His §195: a picked tile's «Come valutiamo» row (§196).
-**G. The cibo's box, his §197** (next chat; photos, then stop)
+**H. One anatomy for every type (§199–§200, Claude's proposal; asked)**
+- [ ] H1 The timeline's pasto with everything the Elenco's has (misure tiles, filter, halves).
+- [ ] H2 The anatomy into `PlanBox` (misure · voto + sources · relations · actions · halves), each
+  type only data; `MealBox` becomes a pasto's data.
+- [ ] H3 sonno, pesata, acqua · H4 sessione, esercizio (with E, A5) · H5 the rest.
+
+**G. The cibo's box, his §197** (after H2; photos, then stop)
 - [ ] G1 Marche as rows of tiles in place of the kin rows (a cibo has no parents): «+» first, a
   tile per marca (name, €/kg), the one on in its colour; a tap redraws the box with it (the
   variant mechanics of `PlanBox`); the «Quaker · 5,90 €/kg ▾» chip goes.

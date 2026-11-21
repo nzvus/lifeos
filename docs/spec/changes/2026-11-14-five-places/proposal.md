@@ -2021,6 +2021,28 @@
     e1RM» is the gallery's sample of an esercizio box in the §132 layout (its facts as names and its
     e1RM trend as a door), not yet moved to the tiles: it moves with D and the gym (E). Next, his
     §197: the cibo's box — **marche** in place of the kin rows (tasks G).
+199. **21 Nov, his word on §198 (verbatim):** «si pero adesso che abbiamo sistemato pasti, per lo
+    meno in elenco, perché in timeline alcune cose soariscono, dobbiamo applicarlo agli altri tipi,
+    per gli ingredienti è piu facile. non mi va di spiegarti cosa fare, deducilo tu, e proponimi
+    quello che pensi»
+200. **21 Nov, Claude's proposal for §199** (asked; «yc» takes the recs): **one anatomy, every
+    type gives only data** — the pasto's box becomes `PlanBox`'s, not `MealBox`'s: (1) head =
+    title (value + mini voto shut); (2) **misure** — the type's measures as tiles, a tap widens one
+    and fills the lower band; (3) **voto** — total + criteria tiles, linked to the misure by the
+    model's own `CRITERION_SOURCES`; (4) **relations** — rows of tiles (pasto: parents · children;
+    cibo: marche; sessione: its scheda; esercizio: its variants); (5) actions; (6) **two halves**
+    — what it is made of | its parts in place. Why things vanish on the timeline: its `MealBox` gets
+    no `ingredients` and no `sources`, and the kcal and Micro tiles exist only with them. Per type
+    (misure → criteria): **cibo** kcal · P · C · G · F · Micro per 100, the food model per 100 kcal,
+    marche, facts as tiles (NOVA, gruppo, €/kg, confezione), halves Nutrienti | Usato in · **sonno**
+    ore → durata, orario → regolarità, risvegli → continuità, come stai → come stai; halves la notte
+    | la settimana · **pesata** kg, trend → ritmo, condizioni → affidabile, pesate in 7 g →
+    costanza · **acqua** ml, attesa ora → a quest’ora, dopo allenamento, distribuzione ·
+    **sessione** durata, serie allenanti → volume, RIR → sforzo, recuperi → recuperi, e1RM →
+    progressione; halves esercizi | serie · **esercizio** e1RM, ultimo carico, serie/sett., volte in
+    90 g (its voto waits for A5) · passi, integratore, come stai, ciclo, blocco, obiettivo: misure and
+    actions only for now. Order (rec): 1 the timeline's pasto whole; 2 the anatomy into `PlanBox`
+    and the cibo (G); 3 sonno, pesata, acqua; 4 sessione and esercizio (E); 5 the rest.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
