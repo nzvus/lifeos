@@ -7138,3 +7138,70 @@ button.k-mrow:active {
   white-space: nowrap;
   text-align: center;
 }
+
+/* ---------- §205: less room around every box — the rims thin and close to the contour, the
+   tiles 5 px in (they started 16 px in: a list row's 12 px padding plus the band's 4) ---------- */
+.k-row .k-box.bands,
+.k-box.bands {
+  padding: 5px;
+}
+.k-box.bands.food {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fam) 30%, transparent);
+}
+.k-box.bands.food.dinner {
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--fam) 30%, transparent),
+    inset 0 0 0 2.5px var(--sheet),
+    inset 0 0 0 3.5px color-mix(in srgb, var(--fam) 18%, transparent);
+}
+.k-box.bands > .k-top {
+  padding: 0 0 var(--gap);
+}
+.k-box.bands .k-zones {
+  padding: 0;
+}
+.k-box.bands .k-doorbar {
+  padding: var(--gap) 0 0;
+}
+/* the band over a day's meal (his §205): its moment in the head's colours, a tick at its end; the
+   head's icon then lives only here */
+.k-box.bands > .k-moment {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  margin-bottom: var(--gap);
+  padding: 0 4px 0 var(--cell-x);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--fam) 26%, transparent);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.k-box.bands > .k-moment > .k-label {
+  flex: 1 1 auto;
+}
+.k-tick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--muted);
+  border-radius: 8px;
+  background: transparent;
+  color: transparent;
+  cursor: pointer;
+}
+.k-tick.on {
+  border-color: var(--herb);
+  background: var(--herb);
+  color: var(--paper);
+}
+.k-box.bands:has(> .k-moment) > .k-top > .k-lead {
+  display: none;
+}
+.k-tick .k-glyph {
+  color: inherit;
+}

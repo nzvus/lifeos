@@ -92,7 +92,7 @@ describe("ActionRow (PAT-101: the box's actions, one sideways row, danger last a
           {
             key: "servings",
             label: "Porzioni",
-            step: { value: "× 0,5", minus: "Meno", plus: "Più" },
+            step: { value: "0,5", minus: "Meno", plus: "Più" },
             onMinus: noop,
             onPlus: noop,
           },
@@ -101,8 +101,10 @@ describe("ActionRow (PAT-101: the box's actions, one sideways row, danger last a
     );
     const row = html.slice(html.indexOf('aria-label="Azioni"'));
     expect(html.indexOf('aria-label="Azioni"')).toBeLessThan(html.indexOf("k-doors"));
-    expect(row.indexOf("× 0,5")).toBeLessThan(row.indexOf('aria-label="Elimina"'));
-    expect(html.match(/× 0,5/g)).toHaveLength(1);
+    expect(row.indexOf(">0,5<")).toBeLessThan(row.indexOf('aria-label="Elimina"'));
+    // a bare number, as a parent's (his §163, §203); its − + only once opened
+    expect(html.match(/>0,5</g)).toHaveLength(1);
+    expect(html).not.toContain('aria-label="Meno"');
     expect(html).not.toContain(">Elimina<");
   });
 

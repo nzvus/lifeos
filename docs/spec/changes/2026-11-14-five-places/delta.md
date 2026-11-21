@@ -259,4 +259,9 @@
   «Come valutiamo» says of it (a criterion: its «why»; a misura: the criteria it counts in). A
   touched or edited ingredient lights its pieces in every bar of the box, the rest dims (VIS-104
   highlight; kit `part-light`).
+- **VIS-61** changes (his §205): a role's meals are never grouped — each its own box, one after
+  the other. **VIS-40** adds: a day's meal is the Elenco's box with a band over the head when open
+  (its moment's icon and word, a tick fatto ⇄ previsto), shut the Elenco's row with the moment's
+  icon first. **PAT-101** changes: a stepped value (porzioni) is a bare number that opens in place
+  into − n + (as a parent's multiplier, §163).
 

@@ -78,32 +78,7 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
     <div className="k-hrow k-actrow" role="group" aria-label={WORDS.actions}>
       {ordered.map((a) =>
         "step" in a ? (
-          <span
-            key={a.key}
-            className="k-line g1 k-step"
-            role="group"
-            aria-label={a.label}
-          >
-            <button
-              type="button"
-              className="k-btn act"
-              aria-label={a.step.minus}
-              onClick={a.onMinus}
-            >
-              −
-            </button>
-            <span className="k-num" aria-live="polite">
-              {a.step.value}
-            </span>
-            <button
-              type="button"
-              className="k-btn act"
-              aria-label={a.step.plus}
-              onClick={a.onPlus}
-            >
-              +
-            </button>
-          </span>
+          <StepTile key={a.key} a={a} />
         ) : "href" in a && a.icon ? (
           <a
             key={a.key}
@@ -153,6 +128,61 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
         ),
       )}
     </div>
+  );
+}
+
+/**
+ * A value he steps (porzioni), drawn as a parent's multiplier (his §163, §203): a bare number
+ * that opens in place into − n + (PAT-13), and shuts again on a tap of the number.
+ */
+function StepTile({
+  a,
+}: {
+  a: { key: string; label: string } & {
+    step: { value: string; minus: string; plus: string };
+    onMinus: () => void;
+    onPlus: () => void;
+  };
+}) {
+  const [open, setOpen] = useState(false);
+  return open ? (
+    <span className="k-line g1 k-step" role="group" aria-label={a.label}>
+      <button
+        type="button"
+        className="k-btn act"
+        aria-label={a.step.minus}
+        onClick={a.onMinus}
+      >
+        −
+      </button>
+      <button
+        type="button"
+        className="k-num"
+        aria-live="polite"
+        aria-expanded
+        onClick={() => setOpen(false)}
+      >
+        {a.step.value}
+      </button>
+      <button
+        type="button"
+        className="k-btn act"
+        aria-label={a.step.plus}
+        onClick={a.onPlus}
+      >
+        +
+      </button>
+    </span>
+  ) : (
+    <button
+      type="button"
+      className="k-btn act k-stepnum"
+      aria-label={a.label + " " + a.step.value}
+      aria-expanded={false}
+      onClick={() => setOpen(true)}
+    >
+      {a.step.value}
+    </button>
   );
 }
 

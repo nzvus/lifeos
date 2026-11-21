@@ -13,12 +13,9 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Box,
-  energyStrip,
   F,
   Glyph,
   ICONS,
-  Nutrients,
-  NutrientsL0,
   type BoxEntry,
   type GlyphOf,
   type NutrientsData,
@@ -37,7 +34,6 @@ import {
   type Status,
 } from "./filter";
 import { Timeline, type Part } from "./Timeline";
-import { common } from "@/i18n/common";
 import { mealRoleAt, type RoleBounds } from "@/core/kinds/registry";
 import { MEAL_ROLE_WORDS } from "./words";
 import { WaterRow, type Water } from "./WaterRow";
@@ -53,7 +49,6 @@ type Row = BoxEntry & {
   /** A meal or intake: its multiplier ("1" when none), set by −/+ when open. */
   servings?: string | null;
   /** Meals of one role together: the entries inside, and where to add one more. */
-  group?: (Row & { minute: number })[];
   addHref?: string;
 };
 
@@ -210,7 +205,7 @@ export function DayView({
     }
   };
   // Every planned row of the day, filtered or not: the action says how many.
-  const plannedIds = [...rows.flatMap((r) => r.group ?? [r]), ...untimed]
+  const plannedIds = [...rows, ...untimed]
     .filter((r) => r.status === "planned")
     .map((r) => r.id);
   const clearPlanned = async () => {
@@ -375,15 +370,6 @@ export function DayView({
                   <div id="acqua" className="k-anchor">
                     <WaterRow water={water} mode={mode} onRail={onRail} />
                   </div>
-                ) : r.group ? (
-                  <GroupRow
-                    row={r}
-                    kids={r.group.filter((k) => !gone.has(k.id))}
-                    mode={mode}
-                    onRail={onRail}
-                    onIntent={(k, i) => act(k, i)}
-                    onServings={(k, v) => serve(k, v)}
-                  />
                 ) : ghostIds.has(r.id) ? (
                   <Box entry={r} mode={mode} onRail={onRail} />
                 ) : (
@@ -472,7 +458,7 @@ export function DayView({
 
 /** A closed part of the day («Oggi a livelli» step 4): how many voci, their kcal, their icons. */
 function partSum(rows: Row[]) {
-  const n = rows.reduce((a, r) => a + (r.group?.length ?? 1), 0);
+  const n = rows.length;
   const kcal = rows.reduce((a, r) => a + (r.l0?.kcal?.v ?? 0), 0);
   return {
     text:
@@ -494,76 +480,3 @@ function partSum(rows: Row[]) {
  * as the day's), then each entry as a row of its own — open it, change it,
  * delete it —, then «+ Aggiungi a cena».
  */
-function GroupRow({
-  row,
-  kids,
-  mode,
-  onRail,
-  onIntent,
-  onServings,
-}: {
-  row: Row & { minute: number };
-  kids: (Row & { minute: number })[];
-  mode: "compact" | "times";
-  onRail: () => void;
-  onIntent: (k: Row, i: RowIntent) => void;
-  onServings: (k: Row, servings: string) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const [door, setDoor] = useState<string | null>(null);
-  return (
-    <div className="k-mgroup">
-      <Box
-        entry={{
-          ...row,
-          meta: kids.length + " voci" + (row.meta?.replace(/^\d+ voci/, "") ?? ""),
-          ...(row.l0 ? { strip: energyStrip(row.l0) } : {}),
-        }}
-        mode={mode}
-        onRail={onRail}
-        expanded={open}
-        onToggle={() => setOpen(!open)}
-        // Levels as a single meal's («Oggi a livelli»): every nutrient behind its door.
-        doors={
-          row.l0
-            ? [
-                {
-                  key: "nutrients",
-                  label: common.doors.nutrients,
-                  panel: <Nutrients data={row.l0} />,
-                },
-              ]
-            : []
-        }
-        door={door}
-        onDoor={(k) => setDoor((d) => (d === k ? null : k))}
-      >
-        {open && row.l0 && (
-          <div className="k-slot-l0">
-            <NutrientsL0 data={row.l0} />
-          </div>
-        )}
-        {open && (
-          <div className="k-stack g2 k-mkids">
-            {kids.map((k) => (
-              <EntryRow
-                key={k.id}
-                entry={k}
-                status={k.status}
-                density="row"
-                rail={false}
-                onIntent={(i) => onIntent(k, i)}
-                onServings={(v) => onServings(k, v)}
-              />
-            ))}
-            {row.addHref && (
-              <a className="k-link" href={row.addHref}>
-                + Aggiungi a {row.title.toLowerCase()}
-              </a>
-            )}
-          </div>
-        )}
-      </Box>
-    </div>
-  );
-}

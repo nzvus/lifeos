@@ -2069,6 +2069,24 @@
     the Ingredienti half lists every ingredient with its ground shared by voce tone; a tap on a
     voce lights its pieces (A4), a second opens that voce's own box under the row (its porzioni,
     elimina). A voce of loose ingredients is a voce like any other. Asked: «yc».
+205. **21 Nov, his word on §204 (verbatim):** «ma il punto è che potresti semplicemente usare
+    esattamente la renderizzazione dell'elenco solo che ci metti sopra una fascai in piu, anchessa
+    con la palette dell'intestazione (senza toglierla al vero nome) e ci metti l'icona e il tipo
+    come adesso nel caso di cena, e magari una spunta, per spuntarlo ovviamente. e sotto identico,
+    non piu piccolo. poi se ci sono altri pasti sempre a cena questa cosa semplicemente si ripete.
+    da minimizzati invece, rimane identico all'elenco solo che aggiungi prima l'icona del momento,
+    cena pranzo o quel che è. e comunque, fai troppo padding per tutto il contorno esterno e togli
+    spazio alle cose. e lo dico anche per i pasti in elenco che avremmo finito»
+206. **21 Nov, built on §205** (`review/2026-11-21/h1/new-day-*`, 7 Nov at 390 and 320): a day's
+    meal is the Elenco's box, the same size — its dish the title, open a band over it in the head's
+    colours with its moment's icon and word and a tick (fatto ⇄ previsto; kit `Box band`, class
+    `k-moment`: `k-band` was taken by the sticky band); shut the Elenco's row with the moment's
+    icon first, the kcal with its unit, the mini voto with its number. **No group box any more**: a
+    role's meals one after the other (`mealGroups` and `GroupRow` deleted, in git; VIS-61's «a
+    role's meals grouped only if adjacent» changes). Servings as a parent's multiplier: a bare
+    number that opens into − n + (`StepTile`). Less room round every box: the tiles 5 px from the
+    contour (they were 16: a list row's 12 px padding plus 4), the rims thin and close to it, in
+    the Elenco too.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

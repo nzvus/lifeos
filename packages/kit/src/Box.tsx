@@ -42,6 +42,9 @@ export type BoxEntry = {
   score?: CriteriaData;
 };
 
+/** A box's band (his §205): its moment's word and a tick, over the head when open. */
+export type BoxBand = { label: string; done: boolean; tick: string; onTick: () => void };
+
 /** A door of an open Box: a chip that shows one panel, one open at a time («Oggi a livelli»). */
 export type BoxDoor = {
   key: string;
@@ -75,6 +78,7 @@ export function Box({
   votoElsewhere = false,
   bands = false,
   lead = true,
+  band: boxBand,
 }: {
   entry: BoxEntry;
   density?: "card" | "row";
@@ -105,6 +109,11 @@ export function Box({
    * list of one type it says nothing and goes (his §178, VIS-30).
    */
   lead?: boolean;
+  /**
+   * Open, a band over the head in its colours (his §205: a day's meal is the Elenco's box with
+   * one band on top): the icon, its moment's word, a tick to mark it done or not.
+   */
+  band?: BoxBand;
 }) {
   const levels = doors !== undefined;
   const shut = levels && !expanded;
@@ -319,6 +328,21 @@ export function Box({
           </span>
           {/* The head's parts on one centre line (his 15 Nov «i numeri rispetto alle
               intestazioni e i bottoni sono sfalsati»): title, number, score and action. */}
+          {expanded && boxBand && (
+            <div className="k-moment">
+              <Glyph of={of} size="s" />
+              <span className="k-label">{boxBand.label}</span>
+              <button
+                type="button"
+                className={"k-tick" + (boxBand.done ? " on" : "")}
+                aria-pressed={boxBand.done}
+                aria-label={boxBand.tick}
+                onClick={boxBand.onTick}
+              >
+                <Glyph of={{ ui: "done" }} decorative />
+              </button>
+            </div>
+          )}
           <div className={"k-top" + (badge ? " badged" : "")}>
             {/* The icon sits on the first line, shut and open: it never moves when the box
                 opens (his 19 Nov, replacing his 16 Nov centring; VIS-40). The head reaches

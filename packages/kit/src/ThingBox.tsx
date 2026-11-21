@@ -7,7 +7,7 @@
  * `MealBox` is this with a meal's doors.
  */
 import { useState, type ReactNode } from "react";
-import { Box, type BoxAct, type BoxDoor, type BoxEntry } from "./Box";
+import { Box, type BoxAct, type BoxBand, type BoxDoor, type BoxEntry } from "./Box";
 
 /** How and where the Box sits: the same for every thing (a place passes these through). */
 export type ThingBoxPlace = {
@@ -22,6 +22,8 @@ export type ThingBoxPlace = {
   verbs?: ReactNode;
   /** false: no icon in the head — a list of one type (his §178, VIS-30). */
   lead?: boolean;
+  /** Open, a band over the head: its moment and a tick (a day's meal, his §205). */
+  band?: BoxBand;
 };
 
 export function ThingBox({
@@ -38,6 +40,7 @@ export function ThingBox({
   votoElsewhere = false,
   bands = false,
   lead = true,
+  band,
 }: ThingBoxPlace & {
   /** Drawn in bands (his §169). */
   bands?: boolean;
@@ -69,6 +72,7 @@ export function ThingBox({
       votoElsewhere={votoElsewhere}
       bands={bands}
       lead={lead}
+      {...(band ? { band } : {})}
     >
       {children}
     </Box>
