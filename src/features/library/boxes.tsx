@@ -101,16 +101,47 @@ function facts(
 }
 
 /** «Nutrienti» (the misura picked, in depth) | «Usato in» (the pasti with it), his §217. */
-function halves(x: Shown, used: Used | undefined, unit: string): PlanHalves {
+/** The focus views' keys → the catalog's fields: «micro:vitD», «kind:fiber:pectin» (his §224). */
+const estimateField = (key: string): string | null => {
+  const [kind, a, b] = key.split(":");
+  if (kind === "micro" && a) return a;
+  if (kind === "kind" && a && b) return (FIELD[a] ?? a) + "_" + b;
+  return null;
+};
+
+function halves(
+  x: Shown,
+  used: Used | undefined,
+  unit: string,
+  /** Each kind and micro changed in place on this cibo or marca (his §224). */
+  saveEstimate?: (field: string, value: number) => Promise<string | null>,
+): PlanHalves {
+  const edit = saveEstimate
+    ? {
+        edit: {
+          save: (key: string, n: number) => {
+            const f = estimateField(key);
+            return f ? saveEstimate(f, n) : Promise.resolve(null);
+          },
+        },
+      }
+    : {};
   return {
     made: W.halves.made,
     parts: W.halves.parts,
     first: KCAL,
     panel: (picked) =>
       picked === MICRO || picked === KCAL ? (
-        <Nutrients key={picked} data={x.data} chips={false} focus={picked} />
+        <Nutrients key={picked} data={x.data} chips={false} focus={picked} {...edit} />
       ) : picked ? (
-        <Nutrients key={picked} data={x.data} part="main" chips={false} focus={picked} />
+        <Nutrients
+          key={picked}
+          data={x.data}
+          part="main"
+          chips={false}
+          focus={picked}
+          {...edit}
+        />
       ) : used?.length ? (
         <IngredientTable
           rows={used.map((u) => ({
@@ -172,9 +203,12 @@ export function FoodPlanBox({
   onAddBrand,
   onEdit,
   onPack,
+  onEstimate,
   sources,
   startOpen,
 }: {
+  /** A kind or micro per 100 typed in place, on the cibo or the marca (his §224). */
+  onEstimate?: (itemId: string, field: string, value: number) => Promise<string | null>;
   /** A marca's packs in place (his §221). */
   onPack?: Pick<NonNullable<VerbServer["brand"]>, "addPack" | "setPack">;
   actions: PlanAction[];
@@ -230,7 +264,12 @@ export function FoodPlanBox({
             }
           : undefined,
       ),
-      halves: halves(shown, r.food.usedIn, unit),
+      halves: halves(
+        shown,
+        r.food.usedIn,
+        unit,
+        onEstimate && p.id ? (f, n) => onEstimate(p.id!, f, n) : undefined,
+      ),
     };
   };
   const picked = pickProduct(ps)?.key;
@@ -259,7 +298,12 @@ export function FoodPlanBox({
         groupWord,
       )}
       factsLabel={W.facts.row}
-      halves={halves(r.food, r.food.usedIn, unit)}
+      halves={halves(
+        r.food,
+        r.food.usedIn,
+        unit,
+        onEstimate && r.foodId ? (f, n) => onEstimate(r.foodId!, f, n) : undefined,
+      )}
       {...(sources ? { sources } : {})}
       variantsLabel={foodWords.brands.title}
       variantWords={{ add: foodWords.brands.add, name: foodWords.brands.newName }}

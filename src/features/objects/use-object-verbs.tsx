@@ -53,6 +53,22 @@ export type VerbServer = {
       unit: "g" | "ml",
     ) => Promise<string | null>;
     setPack: (formatId: string, size: number, unit: "g" | "ml") => Promise<string | null>;
+    /** A kind or micro per 100 typed in place (his §224); `before` puts it back. */
+    estimate: (
+      itemId: string,
+      field: string,
+      value: number | null,
+      before?: { num: string | null; source: string | null; confidence: string | null },
+    ) => Promise<
+      | {
+          before: {
+            num: string | null;
+            source: string | null;
+            confidence: string | null;
+          };
+        }
+      | { refused: string }
+    >;
   };
 };
 
@@ -186,5 +202,19 @@ export function useObjectVerbs(server: VerbServer) {
       }
     : undefined;
 
-  return { act, actions, sheet, toast, say, editValue };
+  /** A kind or micro saved in place (his §224): «Salvato · Annulla»; a refusal, or null. */
+  const editEstimate = server.brand
+    ? async (itemId: string, field: string, value: number): Promise<string | null> => {
+        const b = server.brand!;
+        const r = await b.estimate(itemId, field, value);
+        if ("refused" in r) return r.refused;
+        say(common.states.saved, () =>
+          b.estimate(itemId, field, null, r.before).then(() => router.refresh()),
+        );
+        router.refresh();
+        return null;
+      }
+    : undefined;
+
+  return { act, actions, sheet, toast, say, editValue, editEstimate };
 }

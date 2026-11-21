@@ -140,3 +140,43 @@ describe("A touched ingredient lights its pieces (VIS-104 highlight, A4)", () =>
     expect(segs[1]!.bg).toContain("12%");
   });
 });
+
+describe("A cibo's micros and kinds in depth (PAT-13, his §224): each origin, each number in place", () => {
+  const cibo = {
+    ...data,
+    micros: {
+      summary: "1 su 1 coperti",
+      groups: [
+        {
+          name: "Vitamine",
+          items: [
+            {
+              key: "vitD",
+              name: "Vitamina D",
+              v: 1.5,
+              t: 15,
+              unit: "µg",
+              origin: "CREA",
+            },
+          ],
+        },
+      ],
+    },
+  };
+  it("a micro row says its origin; with a save, its number is changed where it is", () => {
+    const shown = renderToStaticMarkup(
+      <Nutrients data={cibo} chips={false} focus="micro" />,
+    );
+    expect(shown).toContain('<span class="k-korigin"> · CREA</span>');
+    expect(shown).not.toContain("k-misnum");
+    const editable = renderToStaticMarkup(
+      <Nutrients
+        data={cibo}
+        chips={false}
+        focus="micro"
+        edit={{ save: async () => null }}
+      />,
+    );
+    expect(editable).toContain('aria-label="Vitamina D: Modifica"');
+  });
+});

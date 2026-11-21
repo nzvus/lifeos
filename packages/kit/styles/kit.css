@@ -6996,6 +6996,11 @@ html {
   border-radius: 8px;
   background: var(--vtile);
 }
+/* where a cibo's number comes from, small after its name (his §224) */
+.k-korigin {
+  font-size: var(--fs-b3);
+  color: var(--muted);
+}
 .k-factlabel {
   font-size: var(--fs-b3);
   line-height: 1.1;

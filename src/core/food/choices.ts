@@ -165,7 +165,10 @@ export function foodChoices(
             ? { [PRICE_FIELD]: typed.get(p.id) ?? prices.get(f.id + ":" + p.id)! }
             : {}),
         },
-        ...(kinds.has(f.id) ? { estimates: kinds.get(f.id)! } : {}),
+        // its own kinds over its cibo's (his §224: a value typed on a marca stays on it)
+        ...(kinds.has(f.id) || kinds.has(p.id)
+          ? { estimates: { ...kinds.get(f.id), ...kinds.get(p.id) } }
+          : {}),
         ...(drawing.has(f.id) ? { drawing: drawing.get(f.id)! } : {}),
         uses: pu?.uses ?? 0,
         lastQty: pu?.lastQty ?? null,

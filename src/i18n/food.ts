@@ -47,6 +47,7 @@ export const food = {
     taken: "Questo cibo ha già questa marca.",
     gone: "Questo cibo non c’è più.",
     packBad: "Scrivi quanti grammi ha la confezione.",
+    estimateBad: "Scrivi un numero, 0 o più.",
     uses: (n: number) => F.plural(n, "volta", "volte") + " in 90 giorni",
     mean: (count: number, spread: string) =>
       `Media di ${count} marche, pesata su quanto mangi ciascuna${spread}.`,
@@ -119,3 +120,17 @@ export const food = {
       "Cambiando questo pasto cambiano anche le varianti, tranne quello che ognuna cambia; i pasti già registrati restano come erano.",
   },
 } as const;
+
+/** Where a cibo's number comes from, in his words (his §224): the source it was stored with. */
+const ORIGIN: Record<string, string> = {
+  typed: "tuo",
+  off: "etichetta",
+  label: "etichetta",
+  ciqual: "CIQUAL",
+  usda: "USDA",
+  crea: "CREA",
+  v1: "v1",
+};
+export const originWord = (source: string): string =>
+  ORIGIN[source.toLowerCase()] ??
+  (source.toLowerCase().includes("usda") ? "USDA" : "stima");

@@ -59,7 +59,7 @@ export function mealBox(
           key: u.line.key,
           quantity: u.line.quantity,
           values: u.food.per100,
-          estimates: u.food.foodId ? refs.estimates.get(u.food.foodId) : undefined,
+          estimates: estimatesOf(u.food, refs),
         })),
         null,
         refs.targets,
@@ -110,10 +110,25 @@ export function mealBox(
  * the limits and the vitamins and minerals against the day's (his §174, §183). A cibo is one line
  * of 100 g (his §217–§218: its box shows all a pasto's does).
  */
+/** A food's estimates per 100, a marca's own over its cibo's (his §224); none when unknown. */
+export function estimatesOf(
+  f: FoodChoice,
+  refs: MealRefs,
+): Record<string, string> | undefined {
+  const own = f.productId ? refs.estimates.get(f.productId) : undefined;
+  const base = f.foodId ? refs.estimates.get(f.foodId) : undefined;
+  return own || base ? { ...base, ...own } : undefined;
+}
+
+/** The kit's macro keys → the catalog's («fiber» is «fibre» there). */
+const CATALOG_MACRO: Record<string, string> = { fiber: "fibre" };
+
 export function linesData(
   lines: RecipeChoice["parts"],
   by: ReadonlyMap<string, FoodChoice>,
   refs: MealRefs,
+  /** Field → where its number comes from, in his words (a cibo's, his §224). */
+  origins?: Record<string, string>,
 ): NutrientsData {
   const used = lines.flatMap((l) => {
     const f = by.get(l.key);
@@ -121,8 +136,22 @@ export function linesData(
   });
   const totals = mealTotals(lines, by);
   const kinds = mealKinds(lines, by);
+  const base = mealNutrients(totals, kinds, mealFoods(lines, by));
   return {
-    ...mealNutrients(totals, kinds, mealFoods(lines, by)),
+    ...base,
+    ...(origins
+      ? {
+          macros: base.macros.map((m) => {
+            const field = CATALOG_MACRO[m.key] ?? m.key;
+            const own = Object.fromEntries(
+              Object.entries(origins).flatMap(([f, o]) =>
+                f.startsWith(field + "_") ? [[f.slice(field.length + 1), o]] : [],
+              ),
+            );
+            return Object.keys(own).length ? { ...m, origins: own } : m;
+          }),
+        }
+      : {}),
     // its limits against the day's, for the «limiti» side of «Micro» (his §183, FD-33)
     ...(() => {
       const known = used.some((u) => u.food.estimates);
@@ -141,13 +170,14 @@ export function linesData(
           lines: used.map((u) => ({
             quantity: u.line.quantity,
             values: u.food.per100,
-            ...(u.food.foodId && refs.estimates.get(u.food.foodId)
-              ? { estimates: refs.estimates.get(u.food.foodId)! }
+            ...(estimatesOf(u.food, refs)
+              ? { estimates: estimatesOf(u.food, refs)! }
               : {}),
           })),
         },
       ]),
       refs.micros,
+      origins,
     ),
   };
 }

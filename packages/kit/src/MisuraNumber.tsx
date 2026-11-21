@@ -5,7 +5,8 @@
  * a refusal (kept in the field, marked) or null; Esc puts it back. The caller says «Salvato ·
  * Annulla» (PAT-21). Like the ingredients' amounts in `IngredientTable`.
  */
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
+import { FitLine } from "./FitLine";
 import { F } from "./format";
 import { WORDS } from "./words";
 
@@ -74,5 +75,74 @@ export function MisuraNumber({
       }}
       onBlur={(e) => void commit(e.currentTarget.value)}
     />
+  );
+}
+
+/**
+ * A misura's cell (his §172, §197): a button that picks it; picked and editable, a group whose
+ * glyph puts it back and whose number is edited where it is (a field cannot sit in a button).
+ */
+export function MisuraCell({
+  className,
+  style,
+  aria,
+  pressed,
+  onClick,
+  editor,
+  glyph,
+  num,
+  verdict,
+  children,
+}: {
+  className: string;
+  style?: CSSProperties | undefined;
+  aria: string;
+  pressed?: boolean;
+  onClick?: () => void;
+  editor: {
+    value: number;
+    label: string;
+    save: (n: number) => Promise<string | null>;
+  } | null;
+  glyph: ReactNode;
+  num: ReactNode;
+  verdict: ReactNode;
+  children: ReactNode;
+}) {
+  if (!editor)
+    return (
+      <button
+        type="button"
+        className={className}
+        style={style}
+        aria-label={aria}
+        {...(onClick ? { onClick } : {})}
+        {...(pressed !== undefined ? { "aria-pressed": pressed } : {})}
+      >
+        <FitLine className="k-line g1">
+          {glyph}
+          {num}
+          {verdict}
+        </FitLine>
+        {children}
+      </button>
+    );
+  return (
+    <div className={className + " editable"} style={style} role="group" aria-label={aria}>
+      <FitLine className="k-line g1">
+        <button
+          type="button"
+          className="k-mcellback"
+          aria-label={aria}
+          aria-pressed
+          {...(onClick ? { onClick } : {})}
+        >
+          {glyph}
+        </button>
+        <MisuraNumber {...editor} shown={num} />
+        {verdict}
+      </FitLine>
+      {children}
+    </div>
   );
 }

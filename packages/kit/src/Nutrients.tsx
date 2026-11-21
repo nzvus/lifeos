@@ -8,8 +8,8 @@
  * Pass plain data (server pages may render it).
  */
 import { NumUnit } from "./NumUnit";
-import { useState, type CSSProperties, type ReactNode } from "react";
-import { MisuraNumber } from "./MisuraNumber";
+import { useState, type CSSProperties } from "react";
+import { MisuraCell, MisuraNumber } from "./MisuraNumber";
 import { Glyph } from "./Glyph";
 import { Verdict } from "./Verdict";
 import { FitLine } from "./FitLine";
@@ -169,10 +169,12 @@ export function Nutrients({
       {focus !== undefined &&
         (() => {
           if (focus === MICRO)
-            return micros ? <MicroColumns micros={micros} limits={limits} /> : null;
+            return micros ? (
+              <MicroColumns micros={micros} limits={limits} save={edit?.save} />
+            ) : null;
           if (focus === KCAL) return energy ? <EnergyColumns e={energy} /> : null;
           const m = macros.find((x) => x.key === focus);
-          return m ? <MacroColumns m={m} /> : null;
+          return m ? <MacroColumns m={m} save={edit?.save} /> : null;
         })()}
       {main && inline && (
         <div
@@ -181,7 +183,7 @@ export function Nutrients({
         >
           {/* the kcal first, a cell like the macros' (his §178): picked, where they come from */}
           {onPick && energy && (
-            <Cell
+            <MisuraCell
               className={"k-mcell kcal" + state(KCAL)}
               style={place(KCAL)}
               pressed={picked === KCAL}
@@ -202,10 +204,10 @@ export function Nutrients({
                   />
                 ))}
               </span>
-            </Cell>
+            </MisuraCell>
           )}
           {macros.map((m) => (
-            <Cell
+            <MisuraCell
               key={m.key}
               className={"k-mcell" + state(m.key)}
               style={{ "--mc": m.color, ...place(m.key) } as CSSProperties}
@@ -229,7 +231,7 @@ export function Nutrients({
                 share={energy?.byMacro.find((x) => x.key === m.key)?.w}
               />
               <MacroTrack m={m} full />
-            </Cell>
+            </MisuraCell>
           ))}
           {/* the fifth cell: vitamins and minerals, picked like a macro (his §173–§174) */}
           {onPick && micros && (
@@ -556,7 +558,17 @@ type ColumnRow = {
   dim?: boolean;
   /** Its need's tick on the bar (a micro's target), when it has one. */
   mark?: string | null;
+  /** Where its number comes from, small after its name (his §224). */
+  origin?: string | undefined;
+  /** Its number changed where it is (a cibo's, his §224). */
+  edit?: {
+    value: number;
+    label: string;
+    save: (n: number) => Promise<string | null>;
+  } | null;
 };
+/** The focus views' save, keyed «kind:<macro>:<kind>» or «micro:<field>» (the caller maps). */
+type Save = ((key: string, value: number) => Promise<string | null>) | undefined;
 
 /**
  * One section of a band in three vertical tiles (his §174, §176): its label turned on its side,
@@ -572,7 +584,10 @@ function SideColumns({ side, rows }: { side: string; rows: ColumnRow[] }) {
       <div className="k-kcells">
         {rows.map((r) => (
           <div key={r.key} className={"k-kcell" + (r.dim ? " dim" : "")}>
-            <span className="k-kname k-clip">{r.name}</span>
+            <span className="k-kname k-clip">
+              {r.name}
+              {r.origin && <span className="k-korigin"> · {r.origin}</span>}
+            </span>
             <span className="k-bar">
               <i style={{ width: r.w, background: r.c }} />
               {r.mark && <span className="k-mark" style={{ left: r.mark }} />}
@@ -581,18 +596,30 @@ function SideColumns({ side, rows }: { side: string; rows: ColumnRow[] }) {
         ))}
       </div>
       <div className="k-knums">
-        {rows.map((r) => (
-          <span key={r.key} className="k-num b3">
-            {r.v}
-          </span>
-        ))}
+        {rows.map((r) =>
+          r.edit ? (
+            <span key={r.key} className="k-num b3">
+              <MisuraNumber {...r.edit} shown={r.v} />
+            </span>
+          ) : (
+            <span key={r.key} className="k-num b3">
+              {r.v}
+            </span>
+          ),
+        )}
       </div>
     </div>
   );
 }
 
 /** A macro's kinds and where it came from (his §174): two sections of side columns. */
-function MacroColumns({ m }: { m: ReturnType<typeof nutrientsL1>["macros"][number] }) {
+function MacroColumns({
+  m,
+  save,
+}: {
+  m: ReturnType<typeof nutrientsL1>["macros"][number];
+  save?: Save;
+}) {
   return (
     <div className="k-stack k-kcolumns">
       <SideColumns
@@ -603,6 +630,15 @@ function MacroColumns({ m }: { m: ReturnType<typeof nutrientsL1>["macros"][numbe
           w: k.w,
           c: k.fill,
           v: k.v,
+          origin: k.origin,
+          edit:
+            save && k.key !== "none"
+              ? {
+                  value: k.raw,
+                  label: k.name,
+                  save: (n: number) => save("kind:" + m.key + ":" + k.key, n),
+                }
+              : null,
         }))}
       />
       <SideColumns
@@ -627,7 +663,9 @@ function MacroColumns({ m }: { m: ReturnType<typeof nutrientsL1>["macros"][numbe
 function MicroColumns({
   micros,
   limits = [],
+  save,
 }: {
+  save?: Save;
   micros: NonNullable<ReturnType<typeof nutrientsL1>["micros"]>;
   /** The limits first, as their own section (his §183: «i limiti? sono nei micro?»). */
   limits?: ReturnType<typeof nutrientsL1>["limits"];
@@ -655,6 +693,15 @@ function MicroColumns({
             c: i.color,
             v: i.v,
             mark: i.mark,
+            origin: i.origin,
+            edit:
+              save && i.key
+                ? {
+                    value: i.raw,
+                    label: i.name,
+                    save: (n: number) => save("micro:" + i.key, n),
+                  }
+                : null,
           }))}
         />
       ))}
@@ -686,74 +733,5 @@ function More({ word, share }: { word: string | null; share?: string | undefined
       )}
       {word && <span className="k-meta">{word}</span>}
     </span>
-  );
-}
-
-/**
- * A misura's cell (his §172, §197): a button that picks it; picked and editable, a group whose
- * glyph puts it back and whose number is edited where it is (a field cannot sit in a button).
- */
-function Cell({
-  className,
-  style,
-  aria,
-  pressed,
-  onClick,
-  editor,
-  glyph,
-  num,
-  verdict,
-  children,
-}: {
-  className: string;
-  style?: CSSProperties | undefined;
-  aria: string;
-  pressed?: boolean;
-  onClick?: () => void;
-  editor: {
-    value: number;
-    label: string;
-    save: (n: number) => Promise<string | null>;
-  } | null;
-  glyph: ReactNode;
-  num: ReactNode;
-  verdict: ReactNode;
-  children: ReactNode;
-}) {
-  if (!editor)
-    return (
-      <button
-        type="button"
-        className={className}
-        style={style}
-        aria-label={aria}
-        {...(onClick ? { onClick } : {})}
-        {...(pressed !== undefined ? { "aria-pressed": pressed } : {})}
-      >
-        <FitLine className="k-line g1">
-          {glyph}
-          {num}
-          {verdict}
-        </FitLine>
-        {children}
-      </button>
-    );
-  return (
-    <div className={className + " editable"} style={style} role="group" aria-label={aria}>
-      <FitLine className="k-line g1">
-        <button
-          type="button"
-          className="k-mcellback"
-          aria-label={aria}
-          aria-pressed
-          {...(onClick ? { onClick } : {})}
-        >
-          {glyph}
-        </button>
-        <MisuraNumber {...editor} shown={num} />
-        {verdict}
-      </FitLine>
-      {children}
-    </div>
   );
 }

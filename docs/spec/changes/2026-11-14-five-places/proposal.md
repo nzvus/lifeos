@@ -2169,6 +2169,20 @@
     purchases (`readFoodChoices`); a marca's packs are one tile each (`readPacks`), a size typed
     changes it and its name (`setPackSize`), «+ Confezione» adds one; the cibo shows all its
     marche's packs.
+224. **21 Nov, Claude's answer to §222 and his pick:** on a pasto the Micro cell opens every vitamin
+    and mineral against the day's need (and the limits), a macro its kinds with «da dove» (which
+    ingredient). A cibo has no ingredients: the origin of its number is its source (etichetta,
+    CREA, stima, tuo). His pick: «On the marca (Recommended)» — the full view on a cibo, each
+    number changed in place, its origin beside it; a value typed with a marca on stays on that
+    marca, the others keep the cibo's.
+225. **21 Nov, built on his §224** (`review/2026-11-21/g/micro-sheet.png`; checked on his data,
+    local): a cibo's «Nutrienti» with Micro or a macro picked shows every vitamin and mineral, or
+    every kind, as on a pasto, each with its origin after its name («USDA», «CREA», «etichetta»,
+    «stima», «tuo»; `readEstimateSources`, `originWord`), each number dashed and changed in place
+    (`setEstimate`: source «typed», with «Salvato · Annulla»). A marca's own kinds and micros lie
+    over its cibo's everywhere they are read (`estimatesOf`, `readFoodChoices`), so a value typed
+    with a marca on stays on that marca: vitamin C on «Prova G2» 0 → 9 mg, Lidl still 0;
+    «Annulla» after 12 put back 9.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

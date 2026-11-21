@@ -8,9 +8,10 @@ import {
   createFood,
   createProduct,
   createProductFrom,
+  setEstimate,
   readFoodByBarcode,
 } from "./edit";
-import { readFoodChoices } from "./catalog";
+import { readEstimateSources, readFoodChoices, readFoodEstimates } from "./catalog";
 
 describe("a food's editor", () => {
   it("checks the name and the values per 100", () => {
@@ -88,6 +89,21 @@ describe("a food's editor", () => {
       (c) => c.brand === "Esselunga",
     );
     expect(p).toMatchObject({ foodId: oats, per100: { protein: "13.0000" } });
+  });
+
+  it("a micro typed on a marca stays on it, as yours; «Annulla» puts it back (his §224)", async () => {
+    const m = await createProduct(db, a, oats, "Conad", {});
+    if (typeof m !== "object") throw new Error("not made");
+    const before = await setEstimate(db, a, m.id, "vitD", "1.5");
+    expect(before).toEqual({ num: null, source: null, confidence: null });
+    expect((await readFoodEstimates(db, a, [m.id])).get(m.id)?.["vitD"]).toBe("1.5000");
+    expect((await readEstimateSources(db, a, [m.id])).get(m.id)?.["vitD"]).toBe("typed");
+    // the cibo keeps its own
+    expect((await readFoodEstimates(db, a, [oats])).get(oats)?.["vitD"]).toBeUndefined();
+    expect(await setEstimate(db, a, m.id, "kcal", "1")).toBe("field");
+    expect(await setEstimate(db, b, m.id, "vitD", "1")).toBe("gone");
+    await setEstimate(db, a, m.id, "vitD", null);
+    expect((await readFoodEstimates(db, a, [m.id])).get(m.id)?.["vitD"]).toBeUndefined();
   });
 
   it("keeps the barcode a food came from, and finds it again (the owner's only)", async () => {

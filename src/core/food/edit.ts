@@ -11,6 +11,11 @@ import { catalogItems, catalogValues } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { LABEL_FIELDS } from "../kinds/catalog";
 import { SNAPSHOT_FIELDS } from "./choices";
+import { KIND_FIELDS } from "./kinds";
+import { MICRO_FIELDS } from "./micros";
+
+/** The fields a cibo or a marca carries as estimates per 100: kinds and micros (his §224). */
+const ESTIMATE_FIELDS = new Set<string>([...KIND_FIELDS, ...MICRO_FIELDS]);
 import { recipeName, type RecipeNameError } from "./recipes";
 
 export type FoodField = (typeof SNAPSHOT_FIELDS)[number];
@@ -186,6 +191,63 @@ export async function createProductFrom(
         values[r.field as FoodField] = String(r.num);
   }
   return createProduct(db, owner, foodId, brand, values);
+}
+
+/** A kind's or micro's value before it was changed, to put it back (his §224: «Annulla»). */
+export type EstimateBefore = {
+  num: string | null;
+  source: string | null;
+  confidence: string | null;
+};
+
+/**
+ * One kind or micro per 100 of a live cibo or marca, typed in place (his §224): stored as yours
+ * (source «typed», confidence 1); null removes it. On a marca it stays on that marca. Answers
+ * what was there before, or "gone" / "field" when the item or the field is not one of these.
+ */
+export async function setEstimate(
+  db: Db,
+  owner: Owner,
+  itemId: string,
+  field: string,
+  num: string | null,
+  as: { source: string; confidence: string } = { source: "typed", confidence: "1" },
+): Promise<EstimateBefore | "gone" | "field"> {
+  if (!ESTIMATE_FIELDS.has(field)) return "field";
+  return db.transaction(async (tx) => {
+    const [item] = await tx
+      .select({ id: catalogItems.id })
+      .from(catalogItems)
+      .where(
+        and(
+          ownedBy(catalogItems, owner),
+          eq(catalogItems.id, itemId),
+          inArray(catalogItems.catalog, ["food", "product"]),
+          isNull(catalogItems.deletedAt),
+        ),
+      );
+    if (!item) return "gone";
+    const [old] = await tx
+      .select({
+        num: catalogValues.num,
+        source: catalogValues.source,
+        confidence: catalogValues.confidence,
+      })
+      .from(catalogValues)
+      .where(and(eq(catalogValues.itemId, itemId), eq(catalogValues.field, field)));
+    await tx
+      .delete(catalogValues)
+      .where(and(eq(catalogValues.itemId, itemId), eq(catalogValues.field, field)));
+    if (num !== null)
+      await tx
+        .insert(catalogValues)
+        .values({ userId: owner.id, itemId, field, num, ...as });
+    return {
+      num: old?.num ?? null,
+      source: old?.source ?? null,
+      confidence: old?.confidence ?? null,
+    };
+  });
 }
 
 /**

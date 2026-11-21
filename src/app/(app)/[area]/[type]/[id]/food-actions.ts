@@ -19,7 +19,9 @@ import {
   createProduct,
   createProductFrom,
   productByBrand,
+  setEstimate,
   setPackSize,
+  type EstimateBefore,
   type FoodValueError,
 } from "@/core/food/edit";
 import { isValidGtin } from "@/core/food/barcode";
@@ -254,6 +256,32 @@ export async function setPack(
   if (!ok) return foodWords.brands.gone;
   revalidatePath("/", "layout");
   return null;
+}
+
+/**
+ * A kind or micro per 100 of a cibo or marca typed in place (his §224): what was there before
+ * (for «Annulla»), or why not in his words. `before` given: it is put back as it was.
+ */
+export async function estimateSet(
+  itemId: string,
+  field: string,
+  value: number | null,
+  before?: EstimateBefore,
+): Promise<{ before: EstimateBefore } | { refused: string }> {
+  if (value !== null && !(value >= 0)) return { refused: foodWords.brands.estimateBad };
+  const back = before?.num !== undefined && before.source !== null;
+  const r = await setEstimate(
+    await getDb(),
+    await requireOwner(),
+    itemId,
+    field,
+    before ? before.num : value === null ? null : String(value),
+    back ? { source: before!.source!, confidence: before!.confidence ?? "1" } : undefined,
+  );
+  if (r === "gone") return { refused: foodWords.brands.gone };
+  if (r === "field") return { refused: foodWords.brands.estimateBad };
+  revalidatePath("/", "layout");
+  return { before: r };
 }
 
 /** «In casa»: back to the food's page; a wrong value comes back as `?dispensa=<field>`. */

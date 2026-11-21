@@ -488,6 +488,7 @@ function List({
                   ? { onAddBrand: server.brand.add, onPack: server.brand }
                   : {})}
                 {...(verbs.editValue ? { onEdit: verbs.editValue } : {})}
+                {...(verbs.editEstimate ? { onEstimate: verbs.editEstimate } : {})}
               />
             ) : (
               <Box key={r.key} density="row" rail={false} entry={row(tab, r, value(r))} />
