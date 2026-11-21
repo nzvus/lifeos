@@ -2127,6 +2127,12 @@
     salvati, the search filled, its box open; `?cerca=`), and the moment's tiles shut the box.
     His §211: a pressed tile no longer moves (it went 1 px down), and on touch nothing lights while
     a finger scrolls; a mouse keeps the shade.
+214. **21 Nov, built on his §212** (`review/2026-11-21/shut/`, `sheet-ba-390.png` before/after,
+    measured): shut, every box of tiles is 5 px from its contour on all four sides — the strip
+    took 10 px at the sides and 9 · 8 above and below, a cibo's row 9 px under its tiles; now the
+    strip sits 4 px under the tiles (the tiles' own gap) and 5 px from the contour. Shut, the
+    drawing rests in the lower left, away from the mini voto (Claude's pick; open it still grows
+    on the right). **Asked:** the drawing's place shut; the multiplier on the day (his §210).
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

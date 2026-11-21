@@ -7333,6 +7333,19 @@ a.k-head.k-namego {
   opacity: 0.1;
   animation: k-art-in var(--t-box) var(--ease) backwards;
 }
+/* shut, the drawing goes to the lower left: the mini voto holds the right (his §212) */
+.k-row .k-box.bands:not(.is-open) .k-art,
+.k-box.bands:not(.is-open) .k-art {
+  right: auto;
+  left: -14px;
+}
+/* shut, the strip sits as the tiles do: one gap from the contour on every side (his §212) */
+.k-box.bands:not(.is-open) > .k-lvstrip {
+  margin: 0;
+}
+.k-box.bands:not(.is-open):not(:has(> .k-lvstrip)) > .k-top {
+  padding-bottom: 0;
+}
 .k-box.bands.is-open .k-art.a2 {
   opacity: 0.1;
 }

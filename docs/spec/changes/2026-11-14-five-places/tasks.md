@@ -159,8 +159,8 @@ his «3 sì»). Next: «Unisci» as a band; the voto bar following the view (A1)
   (PAT-13), as the ingredients' amounts; the voto follows (A2).
 - [x] G5 His §210: open on the day, a name goes to it in the Elenco (`?cerca=`, it open); his §211:
   no press jump or flash on touch (§213).
-- [ ] G6 His §210: the multiplier on the day (asked, §213). His §212: shut boxes — the drawing
-  away from the voto, the contour equidistant from the tiles; the pasti's macro strip padding.
+- [x] G6 His §212: shut boxes — the contour 5 px on every side, the strip as the tiles (§214).
+- [ ] G7 Asked (§214): the drawing's place shut (left, built); the multiplier on the day (§210).
 - [ ] G4 The esercizio box on the tiles (with D/E): the «Panca piana» sample is the §132 layout.
 - [ ] F8 Found 21 Nov: a shut row at 320 px crushes icon, title and value (kit `cosa-box-320`,
   the cibo; there before §178). Less in the Elenco now its rows have no icon; fix with D.
