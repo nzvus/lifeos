@@ -12,6 +12,7 @@ export function NewBoxSample() {
       onMake={async () => "Hai già un cibo con questo nome."}
       onClose={() => {}}
       words={WORDS}
+      focus={false}
     >
       <BarcodeBand
         state="idle"

@@ -17,6 +17,7 @@ export function NewBox({
   onClose,
   children,
   words,
+  focus = true,
 }: {
   /** The type's family, for its colour (VIS-04). */
   fam: string;
@@ -28,6 +29,8 @@ export function NewBox({
   /** Its bands under the name, open at once (a barcode, the first search). */
   children?: ReactNode;
   words: { name: string; close: string; busy: string };
+  /** The name takes focus at once (off only in the gallery, whose page must not scroll). */
+  focus?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -51,7 +54,7 @@ export function NewBox({
             enterKeyHint="done"
             autoComplete="off"
             // the box was asked for: its name takes focus at once (his §226)
-            autoFocus
+            autoFocus={focus}
             disabled={busy}
             onChange={() => setError(null)}
             onKeyDown={(e) => {
