@@ -106,8 +106,8 @@ describe("MealBox shut (VIS-43, his §185): the voto's number over its own mini 
   });
 });
 
-describe("Nutrients' misure (PAT-105, his §184): a picked one says its name and share", () => {
-  it("each misura carries its name, word and share of the kcal, shown when picked", () => {
+describe("Nutrients' misure (PAT-105, his §184, §219): a picked one says its share, no name", () => {
+  it("each misura carries its word and share of the kcal, never its name (the icon says it)", () => {
     const html = renderToStaticMarkup(
       <Nutrients
         data={data}
@@ -119,7 +119,8 @@ describe("Nutrients' misure (PAT-105, his §184): a picked one says its name and
       />,
     );
     expect(html).toContain('class="k-mcell picked wide"');
-    expect(html).toContain('<span class="k-mname">Proteine</span>');
+    expect(html).not.toContain("k-mname");
+    expect(html).not.toContain(">Proteine<");
     expect(html).toMatch(/\d+ % kcal/);
   });
 });

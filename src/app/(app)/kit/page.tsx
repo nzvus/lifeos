@@ -40,7 +40,6 @@ import {
   Nutrients,
   type BoxEntry,
 } from "@lifeos/kit";
-import { common } from "@/i18n/common";
 import { mealSlots } from "@/features/box/meal";
 import { ActionSample } from "./action-sample";
 import { KinSample } from "./kin-sample";
@@ -707,23 +706,21 @@ export default async function KitPage({
                 label: String(label),
                 ...(perKg ? { meta: F.num(Number(perKg), "€") + "/kg" } : {}),
                 head: { value: F.num(Number(kcal), "kcal") + "/100" },
-                slots: [
+                // its values as tiles (his §218): the limits and NOVA changed in place
+                slots: [],
+                facts: [
+                  { key: "sugars", label: "Zuccheri", shown: F.num(1.2, "g") },
+                  { key: "salt", label: "Sale", shown: F.num(0.02, "g") },
+                  { key: "nova", label: "NOVA", shown: String(nova) },
                   {
-                    key: "nutrients",
-                    label: common.doors.nutrients,
-                    value: F.num(100, "g"),
-                    nutrients: {
-                      macros: [
-                        { key: "protein", v: 13 },
-                        { key: "carbs", v: 59 },
-                        { key: "fat", v: 7 },
-                        { key: "fiber", v: 10 },
-                      ],
-                    },
+                    key: "price",
+                    label: "€/kg",
+                    shown: perKg ? F.num(Number(perKg), "€") : "—",
                   },
-                  { key: "nova", label: "NOVA", word: String(nova) },
+                  { key: "packs", label: "Confezioni", shown: "500 g · 1 kg" },
                 ],
               }))}
+              factsLabel="Valori"
             />
             <PlanBox
               density="row"

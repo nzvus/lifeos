@@ -11,11 +11,12 @@ import {
   readFoodChoices,
   readFoodEstimates,
   readRecipeChoices,
+  readFormatNames,
 } from "@/core/food/catalog";
 import { readMicroTargets } from "@/core/day";
 import { readTargetsFor } from "@/core/energy";
 import { foodScore } from "@/features/day/score";
-import { mealBox } from "./meal-box";
+import { linesData, mealBox } from "./meal-box";
 import { ingredientGroups, pastoKin, type KinLink } from "@/features/library/kin";
 import type { FoodChoice, RecipeChoice } from "@/core/food/choices";
 import type { MealFood } from "@/features/library/library";
@@ -48,10 +49,13 @@ export async function readLibrary(
   openMeals = false,
 ) {
   const foods = await readFoodChoices(db, owner, today);
-  const [recipes, exercises, log] = await Promise.all([
+  const [recipes, exercises, log, packs] = await Promise.all([
     readRecipeChoices(db, owner, today, foods),
     readExercises(db, owner),
     readExerciseLog(db, owner),
+    scoreFoods
+      ? readFormatNames(db, owner)
+      : Promise.resolve(new Map<string, string[]>()),
   ]);
   // Read once for whichever list is judged: the foods per 100 kcal, the pasti per porzione.
   const refs =
@@ -90,23 +94,40 @@ export async function readLibrary(
         : undefined;
     return {
       ...(sc ? { score: sc } : {}),
-      data: mealNutrients(values, mealKinds([{ key, quantity: "100" }], by)),
+      // all a pasto's box shows, per 100 g: micros and limits too (his §217–§218)
+      data: refs
+        ? linesData([{ key, quantity: "100" }], by, refs)
+        : mealNutrients(values, mealKinds([{ key, quantity: "100" }], by)),
       ...(values["nova"] ? { nova: values["nova"] } : {}),
     };
   };
+  // «Usato in» (his §217, §200): each pasto with this cibo or one of its marche, and how much
+  const usedIn = (foodKey: string) =>
+    recipes.flatMap((rc) => {
+      const q = rc.parts
+        .filter((p) => p.key === foodKey || p.key.startsWith(foodKey + ":"))
+        .reduce((n, p) => n + Number(p.quantity), 0);
+      return q > 0 ? [{ key: rc.key, name: rc.name, quantity: q }] : [];
+    });
   const food = foodRows(foods).map((r) => {
     const id = r.href?.split("/").at(-1);
     if (!scoreFoods) return r;
     const own = judge(r.key, r.values, id, r.of?.["group"]);
+    const used = usedIn(r.key);
     // A cibo opens in place (PAT-30 level 1, Deliver ③); each marca redraws it when picked (§130).
     return {
       ...r,
       ...(own.score ? { score: own.score } : {}),
-      food: { data: own.data, ...(own.nova ? { nova: own.nova } : {}) },
+      food: {
+        data: own.data,
+        ...(own.nova ? { nova: own.nova } : {}),
+        ...(used.length ? { usedIn: used } : {}),
+      },
       ...(r.products
         ? {
             products: r.products.map((p) => ({
               ...p,
+              ...(p.id && packs.get(p.id) ? { packs: packs.get(p.id)! } : {}),
               box: judge(p.key, p.values, id, r.of?.["group"]),
             })),
           }

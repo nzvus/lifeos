@@ -5,12 +5,18 @@
  */
 import {
   F,
+  ICONS,
+  IngredientTable,
+  KCAL,
+  MICRO,
   Nutrients,
   PlanBox,
   type BoxEntry,
+  type Fact,
   type MisureLink,
   type NutrientsData,
   type PlanAction,
+  type PlanHalves,
 } from "@lifeos/kit";
 import { planSlots } from "@/features/box/slots";
 import { food as foodWords } from "@/i18n/food";
@@ -18,9 +24,76 @@ import { training } from "@/i18n/training";
 import { pickProduct, type LibraryRow, type Product } from "./library";
 
 type Shown = { data: NutrientsData; nova?: number };
-// Its nutrients are its bars now (PAT-102 zone 2, §152): no «Nutrienti» door, never twice.
-const foodSlots = (x: Shown) =>
-  planSlots("food", { ...(x.nova ? { nova: { word: String(x.nova) } } : {}) });
+type Used = NonNullable<NonNullable<LibraryRow["food"]>["usedIn"]>;
+// Its nutrients are its bars, its NOVA a fact tile (§152, §218): no doors, never twice.
+const foodSlots = () => planSlots("food", {});
+const W = foodWords.brands;
+
+/**
+ * Its other values as tiles (his §217–§218: all shown, each label value edited in place): the
+ * limits, NOVA, its price, its packs, its group.
+ */
+function facts(
+  v: Record<string, number>,
+  perKg: number | null,
+  save: Save | undefined,
+  packs?: string[],
+  group?: string,
+): Fact[] {
+  const label = (k: string, name: string, unit: string): Fact => ({
+    key: k,
+    label: name,
+    shown: v[k] !== undefined ? F.num(v[k], unit) : "—",
+    ...(save ? { edit: { value: v[k] ?? 0, save: (n: number) => save(k, n) } } : {}),
+  });
+  return [
+    label("sugars", W.facts.sugars, "g"),
+    label("saturatedFat", W.facts.sat, "g"),
+    label("salt", W.facts.salt, "g"),
+    label("nova", W.facts.nova, ""),
+    {
+      key: "price",
+      label: W.facts.price,
+      shown: perKg !== null ? F.num(perKg, "€") : "—",
+    },
+    ...(packs?.length
+      ? [{ key: "packs", label: W.facts.packs, shown: packs.join(" · ") }]
+      : []),
+    ...(group ? [{ key: "group", label: W.facts.group, shown: group }] : []),
+  ];
+}
+
+/** «Nutrienti» (the misura picked, in depth) | «Usato in» (the pasti with it), his §217. */
+function halves(x: Shown, used: Used | undefined, unit: string): PlanHalves {
+  return {
+    made: W.halves.made,
+    parts: W.halves.parts,
+    first: KCAL,
+    panel: (picked) =>
+      picked === MICRO || picked === KCAL ? (
+        <Nutrients key={picked} data={x.data} chips={false} focus={picked} />
+      ) : picked ? (
+        <Nutrients key={picked} data={x.data} part="main" chips={false} focus={picked} />
+      ) : used?.length ? (
+        <IngredientTable
+          rows={used.map((u) => ({
+            key: u.key,
+            name: u.name,
+            amount: F.num(u.quantity, unit),
+            value: u.quantity,
+            unit,
+            shares: [],
+            editable: false,
+          }))}
+          onSet={() => {}}
+          onRemove={() => {}}
+          words={{ add: "", edit: (n) => n, remove: "" }}
+        />
+      ) : (
+        <p className="k-meta">{W.halves.none}</p>
+      ),
+  };
+}
 /** A misura's cell key → its field in the catalog (MOD-01; the kit says «fiber»). */
 const FIELD: Record<string, string> = {
   kcal: "kcal",
@@ -88,6 +161,10 @@ export function FoodPlanBox({
   value: (values: Record<string, number>) => string;
 }) {
   const ps = r.products ?? [];
+  const unit = r.unit ?? "g";
+  const group = r.of?.["group"];
+  const groupWord = group ? ICONS.foodGroups[group]?.[0] : undefined;
+  const cents = r.values["cents"];
   const variant = (p: Product) => {
     const shown = p.box ?? { ...r.food, ...(r.score ? { score: r.score } : {}) };
     return {
@@ -98,8 +175,10 @@ export function FoodPlanBox({
         value: value(p.values),
         ...(shown.score ? { score: shown.score } : {}),
       },
-      slots: foodSlots(shown),
+      slots: foodSlots(),
       misure: misure(shown, saver("product", p.id)),
+      facts: facts(p.values, p.perKg, saver("product", p.id), p.packs),
+      halves: halves(shown, r.food.usedIn, unit),
     };
   };
   const picked = pickProduct(ps)?.key;
@@ -107,8 +186,8 @@ export function FoodPlanBox({
   function saver(type: string, id: string | undefined): Save | undefined {
     if (!onEdit || !id) return undefined;
     return (key, n) => {
-      const f = FIELD[key];
-      return f ? onEdit(type, id, f, n) : Promise.resolve(null);
+      // a misura's cell key, or a fact's field as it is
+      return onEdit(type, id, FIELD[key] ?? key, n);
     };
   }
   return (
@@ -118,8 +197,17 @@ export function FoodPlanBox({
       {...(startOpen ? { startOpen } : {})}
       entry={{ ...entry, value: value(r.values) }}
       actions={actions}
-      slots={foodSlots(r.food)}
+      slots={foodSlots()}
       misure={misure(r.food, saver("food", r.foodId))}
+      facts={facts(
+        r.values,
+        cents !== undefined ? cents / 10 : null,
+        saver("food", r.foodId),
+        ps.flatMap((p) => p.packs ?? []),
+        groupWord,
+      )}
+      factsLabel={W.facts.row}
+      halves={halves(r.food, r.food.usedIn, unit)}
       {...(sources ? { sources } : {})}
       variantsLabel={foodWords.brands.title}
       variantWords={{ add: foodWords.brands.add, name: foodWords.brands.newName }}

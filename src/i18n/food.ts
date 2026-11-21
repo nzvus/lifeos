@@ -26,6 +26,22 @@ export const food = {
     add: "+ Marca",
     /** «+» on the box's marche row (§197): its field, and why it was refused. */
     newName: "Nome della marca",
+    /** A cibo's or marca's other values as tiles in its box (his §218), and its halves. */
+    facts: {
+      row: "Valori",
+      sugars: "Zuccheri",
+      sat: "Saturi",
+      salt: "Sale",
+      nova: "NOVA",
+      price: "€/kg",
+      packs: "Confezioni",
+      group: "Gruppo",
+    },
+    halves: {
+      made: "Nutrienti",
+      parts: "Usato in",
+      none: "Non è in nessun pasto salvato.",
+    },
     taken: "Questo cibo ha già questa marca.",
     gone: "Questo cibo non c’è più.",
     uses: (n: number) => F.plural(n, "volta", "volte") + " in 90 giorni",

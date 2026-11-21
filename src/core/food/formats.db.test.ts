@@ -4,7 +4,7 @@ import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
-import { readFoodChoices, readFoodFormats } from "./catalog";
+import { readFoodChoices, readFoodFormats, readFormatNames } from "./catalog";
 import { createFormat, readFoodByBarcode } from "./edit";
 
 // objects.md §8 test 4: his Gnocchi Nonna Mia, two formats, two prices per kg.
@@ -74,6 +74,20 @@ describe("a food's formats and their price per kg (ADR-0055, ADR-0060)", () => {
     const generic = choices.find((c) => c.key === food)!;
     expect(Number(generic.per100["cents"]) / 10).toBe(1.3);
     expect(generic.per100["kcal"]).toBe("150.0000");
+  });
+
+  it("every marca's packs in one read, by its product (his §217)", async () => {
+    const formats = await readFoodFormats(db, a, food, "2026-11-03");
+    const names = await readFormatNames(db, a);
+    expect(names.get(formats[0]!.productId)).toEqual(
+      expect.arrayContaining(["gnocchi", "gnocchetti"]),
+    );
+    // another owner's packs are never read
+    expect([
+      ...(
+        await readFormatNames(db, { id: "00000000-0000-0000-0000-000000000000" } as never)
+      ).keys(),
+    ]).toEqual([]);
   });
 
   it("a barcode lives on its format and a scan finds the food through it (objects.md §8 test 6)", async () => {

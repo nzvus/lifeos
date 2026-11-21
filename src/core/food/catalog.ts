@@ -250,6 +250,30 @@ export async function readFoodFormats(
   }));
 }
 
+/**
+ * Every live format's name by its product (ADR-0060), in one read for the Elenco's boxes: a
+ * marca's packs («500 g», «1 kg»; his §217 «grammi»).
+ */
+export async function readFormatNames(
+  db: Db,
+  owner: Owner,
+): Promise<Map<string, string[]>> {
+  const rows = await db
+    .select({ productId: catalogItems.parentId, name: catalogItems.name })
+    .from(catalogItems)
+    .where(
+      and(
+        ownedBy(catalogItems, owner),
+        eq(catalogItems.catalog, "format"),
+        isNull(catalogItems.deletedAt),
+      ),
+    );
+  const by = new Map<string, string[]>();
+  for (const r of rows)
+    if (r.productId) by.set(r.productId, [...(by.get(r.productId) ?? []), r.name]);
+  return by;
+}
+
 /** The owner's live recipes as choices over `foods`, with how often each was logged in 90 days. */
 export async function readRecipeChoices(
   db: Db,

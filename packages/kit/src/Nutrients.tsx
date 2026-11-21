@@ -192,10 +192,7 @@ export function Nutrients({
               num={<NumUnit v={energy.short} className="b3" />}
               verdict={<Verdict level={energy.level} />}
             >
-              <More
-                name={WORDS.energy}
-                word={energy.level ? HEAT_WORDS[energy.level] : null}
-              />
+              <More word={energy.level ? HEAT_WORDS[energy.level] : null} />
               <span className="k-track" aria-hidden="true">
                 {energy.segs.map((x, i) => (
                   <span
@@ -228,7 +225,6 @@ export function Nutrients({
               verdict={<Verdict level={m.level} />}
             >
               <More
-                name={NAME[m.key]}
                 word={m.level ? HEAT_WORDS[m.level] : null}
                 share={energy?.byMacro.find((x) => x.key === m.key)?.w}
               />
@@ -251,7 +247,7 @@ export function Nutrients({
                 {/* a meal's micros are not judged (FD-35): the dash, as every cell has its mark */}
                 <Verdict level={null} />
               </FitLine>
-              <More name={WORDS.microAll} word={null} />
+
               <span className="k-track" aria-hidden="true">
                 <span
                   className="k-seg micro"
@@ -680,23 +676,15 @@ function EnergyColumns({ e }: { e: NonNullable<ReturnType<typeof energyL1>> }) {
  * What a picked cell adds once it takes the whole row (his §184): its name, its verdict's word,
  * its share of the kcal. Hidden in a cell that is not picked (CSS).
  */
-function More({
-  name,
-  word,
-  share,
-}: {
-  name: string;
-  word: string | null;
-  share?: string | undefined;
-}) {
+function More({ word, share }: { word: string | null; share?: string | undefined }) {
+  // no name: the icon says it (his §219: «elimina la scritta "proteine"… dagli altri macro o misure»)
+  if (!share && !word) return null;
   return (
-    // the name last: the icon already says it, so it is what gives way when the row is short
     <span className="k-mmore">
       {share && (
         <span className="k-meta">{WORDS.ofKcal(Math.round(parseFloat(share)))}</span>
       )}
       {word && <span className="k-meta">{word}</span>}
-      <span className="k-mname">{name}</span>
     </span>
   );
 }

@@ -17,6 +17,8 @@ export type Product = {
   key: string;
   /** Its id in the catalog, for «+» from it (§197). */
   id?: string;
+  /** Its packs («500 g»; his §217). */
+  packs?: string[];
   name: string;
   uses: number;
   perKg: number | null;
@@ -48,6 +50,8 @@ export type LibraryRow = {
   href?: string;
   /** A food's id in the catalog, for «+» on its marche (§197). */
   foodId?: string;
+  /** A food's unit, g or ml. */
+  unit?: string;
   name: string;
   /** A food's products, or a saved meal's foods. */
   sub: string;
@@ -69,7 +73,12 @@ export type LibraryRow = {
   /** A cibo's marche, most used first: listed in its open box (his 20 Nov, §129). */
   products?: Product[];
   /** A cibo: what its box holds when it opens in place (PAT-30 level 1), 100 g of it. */
-  food?: { data: NutrientsData; nova?: number };
+  food?: {
+    data: NutrientsData;
+    nova?: number;
+    /** The pasti with it (or one of its marche), and how much in each (his §217). */
+    usedIn?: { key: string; name: string; quantity: number }[];
+  };
   /** Its object, for the verbs of its box's actions row (PAT-101, MOD-20). */
   obj?: { type: string; id: string; verbs: string[]; newHref: string; typeName: string };
   /** A saved pasto: what its box holds when it opens in place (PAT-43), from the page. */
@@ -163,6 +172,7 @@ export function foodRows(foods: readonly FoodChoice[]): LibraryRow[] {
       return {
         key: f.key,
         ...(f.foodId ? { href: "/cibo/cibo/" + f.foodId, foodId: f.foodId } : {}),
+        unit: f.unit,
         name: f.name,
         sub:
           own.length === 0

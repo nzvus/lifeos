@@ -131,7 +131,8 @@ const DECLARED: CatalogTypeInput[] = [
     family: { rule: "levels", parent: null },
     fields: [...LABEL_FIELDS],
     capture: "form",
-    verbs: ALL,
+    // «Parti da» is absorbed by «+» on its marche (his §217): a new marca from the most used
+    verbs: ALL.filter((v) => v !== "startFrom"),
     list: NAME,
     specialisation: "core/food",
   },

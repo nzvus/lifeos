@@ -23,6 +23,7 @@ export {
 } from "./PlanBox";
 export { ChipRow, type ChipItem } from "./ChipRow";
 export { VariantRow, type VariantTile } from "./VariantRow";
+export { FactRow, type Fact } from "./FactRow";
 export { KinRows, type KinChip, type KinWords } from "./KinRows";
 export { IngredientTable, shareBackground, type IngredientRow } from "./IngredientTable";
 export { Verdict } from "./Verdict";
@@ -41,7 +42,7 @@ export { List } from "./List";
 export { listWindow, LIST_WINDOW } from "./list";
 export { Chart, chartGeometry, type ChartData } from "./Chart";
 export { Field, type FieldOption, type FieldProps } from "./Field";
-export { Nutrients, NutrientsL0 } from "./Nutrients";
+export { KCAL, MICRO, Nutrients, NutrientsL0 } from "./Nutrients";
 export {
   Criteria,
   CriteriaTiles,

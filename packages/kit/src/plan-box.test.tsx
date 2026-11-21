@@ -250,3 +250,41 @@ describe("A stepped value's tile (PAT-101; his §215: «× n», the tile drawn b
     expect(html).toContain('<span class="k-stepv">1,5</span>');
   });
 });
+
+describe("FactRow (PAT-30, PAT-13; his §218: a marca's values shown, and changed where they are)", () => {
+  const save = async () => null;
+  it("each value a tile, its name small above; the ones he changes are a dashed number", async () => {
+    const { FactRow } = await import("./FactRow");
+    const html = renderToStaticMarkup(
+      <FactRow
+        label="Valori"
+        facts={[
+          { key: "salt", label: "Sale", shown: "0,1 g", edit: { value: 0.1, save } },
+          { key: "price", label: "€/kg", shown: "2,90 €" },
+        ]}
+      />,
+    );
+    expect(html.match(/class="k-fact"/g)).toHaveLength(2);
+    expect(html).toContain('aria-label="Sale: Modifica"');
+    expect(html).not.toContain('aria-label="€/kg: Modifica"');
+  });
+  it("a marca on shows its own values, not the cibo's", () => {
+    const html = renderToStaticMarkup(
+      <PlanBox
+        entry={entry}
+        startOpen
+        facts={[{ key: "salt", label: "Sale", shown: "1 g" }]}
+        variants={[
+          {
+            key: "q",
+            label: "Quaker",
+            slots: [],
+            facts: [{ key: "salt", label: "Sale", shown: "0,1 g" }],
+          },
+        ]}
+      />,
+    );
+    expect(html).toContain("0,1 g");
+    expect(html).not.toContain(">1 g<");
+  });
+});

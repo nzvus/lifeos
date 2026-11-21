@@ -45,44 +45,13 @@ export function mealBox(
     const f = by.get(l.key);
     return f ? [{ line: l, food: f }] : [];
   });
-  const lines = recipe.parts;
-  const totals = mealTotals(lines, by);
-  const kinds = mealKinds(lines, by);
   const data = recipe.estimate
     ? mealNutrients(
         Object.fromEntries(
           Object.entries(recipe.estimate).map(([f, v]) => [f, Number(v)]),
         ),
       )
-    : {
-        ...mealNutrients(totals, kinds, mealFoods(lines, by)),
-        // its limits against the day's, for the «limiti» side of «Micro» (his §183, FD-33)
-        ...(() => {
-          const known = used.some((u) => u.food.estimates);
-          const limits = mealLimits(
-            (f) => totals[f] ?? 0,
-            known ? (kinds.carbs["free"] ?? 0) : null,
-            refs.targets,
-          );
-          return limits.length ? { limits } : {};
-        })(),
-        // its vitamins and minerals, for the «Micro» cell (his §174), against the day's need
-        micros: microsOf(
-          dayMicros([
-            {
-              servings: null,
-              lines: used.map((u) => ({
-                quantity: u.line.quantity,
-                values: u.food.per100,
-                ...(u.food.foodId && refs.estimates.get(u.food.foodId)
-                  ? { estimates: refs.estimates.get(u.food.foodId)! }
-                  : {}),
-              })),
-            },
-          ]),
-          refs.micros,
-        ),
-      };
+    : linesData(recipe.parts, by, refs);
   const scored = recipe.estimate
     ? undefined
     : linesScore(
@@ -133,5 +102,52 @@ export function mealBox(
       foot: "",
     },
     parts,
+  };
+}
+
+/**
+ * What some lines of food give, as the meal box draws it: the nutrients with each food a part,
+ * the limits and the vitamins and minerals against the day's (his §174, §183). A cibo is one line
+ * of 100 g (his §217–§218: its box shows all a pasto's does).
+ */
+export function linesData(
+  lines: RecipeChoice["parts"],
+  by: ReadonlyMap<string, FoodChoice>,
+  refs: MealRefs,
+): NutrientsData {
+  const used = lines.flatMap((l) => {
+    const f = by.get(l.key);
+    return f ? [{ line: l, food: f }] : [];
+  });
+  const totals = mealTotals(lines, by);
+  const kinds = mealKinds(lines, by);
+  return {
+    ...mealNutrients(totals, kinds, mealFoods(lines, by)),
+    // its limits against the day's, for the «limiti» side of «Micro» (his §183, FD-33)
+    ...(() => {
+      const known = used.some((u) => u.food.estimates);
+      const limits = mealLimits(
+        (f) => totals[f] ?? 0,
+        known ? (kinds.carbs["free"] ?? 0) : null,
+        refs.targets,
+      );
+      return limits.length ? { limits } : {};
+    })(),
+    // its vitamins and minerals, for the «Micro» cell (his §174), against the day's need
+    micros: microsOf(
+      dayMicros([
+        {
+          servings: null,
+          lines: used.map((u) => ({
+            quantity: u.line.quantity,
+            values: u.food.per100,
+            ...(u.food.foodId && refs.estimates.get(u.food.foodId)
+              ? { estimates: refs.estimates.get(u.food.foodId)! }
+              : {}),
+          })),
+        },
+      ]),
+      refs.micros,
+    ),
   };
 }

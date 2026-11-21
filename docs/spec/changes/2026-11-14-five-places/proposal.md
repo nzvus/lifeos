@@ -2140,6 +2140,23 @@
     servings tile reads «× 1,5» again — the number in the display face, bold, the «×» quieter
     before it (`step.prefix`); open, − and + quieter at its sides. The shut drawing stays lower
     left. Undo: drop `prefix` in `EntryRow`.
+217. **21 Nov, his word (verbatim):** «parti da non serve, dato che quella funzione puo essere
+    assorbita dalla marca, immagino. e senti ma le altre info, dati, dei cibi? micro, grammi
+    costo....bla bla bla. nutrienti e ingredienti anche...dovrebbero esserci no?. ah e spero che tu
+    abbia effettivamente implementato l'aggiunta delle marche o quel che sono.»
+218. **21 Nov, his word (verbatim):** «si ma intendo, che quando selezioni una nuova marca, poi devi
+    poter modificare i suoi dati, e per farlo devi mostrarli. che poi in ogni caso vanno mostrati»
+219. **21 Nov, his word (verbatim):** «elimina la scritta "proteine", cosi come dagli altri macro o
+    misure. spero non ci sia nemmeno nei pasti» (the name a picked misura wrote in its wide cell,
+    §184; in pasti too).
+220. **21 Nov, built on his §217–§219** (`review/2026-11-21/g/all-sheet-{390,320}.png`, his data):
+    a cibo has no «Parti da» any more (registry: its verbs; ACT-28 now «+» on its marche). Its box
+    shows all a pasto's does, per 100 g (`linesData`, shared with the pasto): kcal, the macros,
+    Micro, the voto; under the marche its values as tiles (kit `FactRow`: Zuccheri, Saturi, Sale,
+    NOVA changed in place; €/kg, Confezioni, Gruppo shown); halves «Nutrienti» | «Usato in» (the
+    pasti with it and their grams). A marca picked shows its own values and saves to itself. A
+    picked misura no longer writes its name (no «Proteine», pasti too). **Asked:** how a price
+    and a pack are changed in place (a price is a purchase, a pack a format: not label values).
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

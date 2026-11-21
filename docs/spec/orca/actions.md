@@ -29,7 +29,7 @@
 | ACT-25 | OBJ-22 | change | its card in Elenco: a value tapped becomes a field | PAT-13, PAT-30 |
 | ACT-26 | OBJ-22 | merge | Elenco: «Possibili doppioni», one pair per card | PAT-43 |
 | ACT-27 | OBJ-22 | archive | its card in Elenco: «Altro» | MOD-20 |
-| ACT-28 | OBJ-22 | start from | its card in Elenco: «Altro» → parti da | MOD-20, his «No Duplica» |
+| ACT-28 | OBJ-22 | start from | its card in Elenco: «+» on its marche, a new marca from the most used (no «Parti da» on a cibo) | MOD-20, his «No Duplica», his §217 |
 | ACT-29 | OBJ-22 | drill | its card: «Usato in» → il tempo filtered to it | reframe §3 |
 | ACT-30 | OBJ-23 | log | inside its cibo's card, at the end of «Marche» | target.md §2 (nested) |
 | ACT-31 | OBJ-24 | log | inside its prodotto's row, at the end of its formati | target.md §2 (nested) |

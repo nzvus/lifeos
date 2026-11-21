@@ -23,6 +23,7 @@ import { List } from "./List";
 import { Glyph } from "./Glyph";
 import { PartLightContext } from "./part-light";
 import { VariantRow } from "./VariantRow";
+import { FactRow, type Fact } from "./FactRow";
 import { WORDS } from "./words";
 import type { ReactNode } from "react";
 
@@ -212,6 +213,9 @@ export type PlanVariant = {
   before?: ReactNode;
   /** Its own misure, linked like the box's (§197: a marca's, edited in place); wins over both. */
   misure?: (link: MisureLink) => ReactNode;
+  /** Its own facts and halves, in place of the box's when it is the one on (his §218). */
+  facts?: Fact[];
+  halves?: PlanHalves;
 };
 
 /** A slot drawn as a door, or null when it is a row of names (drawn above the doors). */
@@ -297,7 +301,9 @@ export function PlanBox({
   between,
   misure,
   sources,
-  halves,
+  halves: boxHalves,
+  facts: boxFacts,
+  factsLabel = "",
   ...place
 }: ThingBoxPlace & {
   entry: BoxEntry;
@@ -328,6 +334,10 @@ export function PlanBox({
   sources?: Record<string, string[]>;
   /** The last band, two halves of which one is on; none: no halves. */
   halves?: PlanHalves;
+  /** Its other values as tiles, under its variants (his §218: shown, and edited in place). */
+  facts?: Fact[];
+  /** The facts' row's name, for a screen reader. */
+  factsLabel?: string;
   /** Open, after the voto and above the actions: a thing's own rows (its kin, PAT-103). */
   between?: ReactNode;
 }) {
@@ -375,6 +385,8 @@ export function PlanBox({
   const [key, setKey] = useState(() => picked ?? vs[0]?.key);
   const v = vs.find((x) => x.key === key);
   // The choice is a row of tiles in the box (his §197), the chip «Quaker · 5,90 €/kg ▾» gone.
+  const halves = v?.halves ?? boxHalves;
+  const facts = v?.facts ?? boxFacts;
   const shown = v ? v.slots : slots;
   const doors = shown.flatMap((s) => {
     const d = slotDoor(s);
@@ -436,6 +448,7 @@ export function PlanBox({
               }}
             />
           )}
+          {facts && <FactRow facts={facts} label={factsLabel} />}
           {between}
           <ActionRow actions={all} />
           {halves && (

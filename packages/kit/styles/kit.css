@@ -6984,6 +6984,29 @@ html {
 .k-box.bands .k-kinrow.parents > .k-kin.t2 {
   background: var(--kin-t2);
 }
+/* a thing's other values as tiles (his §218): the name small above, the value in the display
+   face; one he can change is edited where it is (the dashed number) */
+.k-box.bands .k-kinrow.k-facts > .k-fact {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--cell-h);
+  padding: 2px var(--cell-x);
+  border-radius: 8px;
+  background: var(--vtile);
+}
+.k-factlabel {
+  font-size: var(--fs-b3);
+  line-height: 1.1;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.k-factv {
+  font-family: var(--font-display);
+  font-size: var(--ctl-fs);
+  white-space: nowrap;
+}
 /* the marca on in the box's hue, as its head (his §197); the others the plain tile */
 .k-box.bands .k-kinrow.variants > .k-variant.on {
   background: color-mix(in oklab, var(--kin) 45%, var(--sheet));
