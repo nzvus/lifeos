@@ -230,3 +230,23 @@ describe("A day's box: open, its name goes to it in the Elenco (PAT-30; his §16
     );
   });
 });
+
+describe("A stepped value's tile (PAT-101; his §215: «× n», the tile drawn better)", () => {
+  it("the sign quieter before the number, in its own spans", () => {
+    const html = renderToStaticMarkup(
+      <ActionRow
+        actions={[
+          {
+            key: "servings",
+            label: "Porzioni",
+            step: { value: "1,5", minus: "Meno", plus: "Più", prefix: "×" },
+            onMinus: () => {},
+            onPlus: () => {},
+          },
+        ]}
+      />,
+    );
+    expect(html).toContain('<span class="k-steppre" aria-hidden="true">×</span>');
+    expect(html).toContain('<span class="k-stepv">1,5</span>');
+  });
+});

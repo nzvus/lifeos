@@ -2133,6 +2133,13 @@
     strip sits 4 px under the tiles (the tiles' own gap) and 5 px from the contour. Shut, the
     drawing rests in the lower left, away from the mini voto (Claude's pick; open it still grows
     on the right). **Asked:** the drawing's place shut; the multiplier on the day (his §210).
+215. **21 Nov, his answers to §214 (verbatim):** the multiplier: «no, semplicemente fai la tile
+    meglio. e rimettici il "x"» (the «×» back, after his §163 and §154 removed it); the drawing
+    shut: «Lower left (Recommended)» (as built).
+216. **21 Nov, built on his §215** (`review/2026-11-21/g/step-sheet.png`, 390 and 320): the day's
+    servings tile reads «× 1,5» again — the number in the display face, bold, the «×» quieter
+    before it (`step.prefix`); open, − and + quieter at its sides. The shut drawing stays lower
+    left. Undo: drop `prefix` in `EntryRow`.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

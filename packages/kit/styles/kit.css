@@ -1271,6 +1271,27 @@ textarea {
   padding-inline: 2px;
   font-size: var(--ctl-fs);
 }
+/* a stepped value in a box's tile (his §215): «× 1,5», the number in the display face and bold,
+   the sign quieter, baseline together; open, − and + quieter at its sides */
+.k-actrow :is(.k-stepnum, .k-step .k-num) {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 3px;
+}
+.k-stepv {
+  font-family: var(--font-display);
+  font-size: var(--fs-d3);
+  font-weight: 700;
+  color: var(--ink);
+}
+.k-steppre {
+  font-size: var(--fs-b1);
+  color: var(--muted);
+}
+.k-actrow .k-step .k-btn.act {
+  color: var(--muted);
+}
 .k-step.big {
   height: 52px;
   grid-template-columns: 52px minmax(0, 1fr) 52px;

@@ -158,8 +158,9 @@ export function EntryRow({
             key: "servings",
             label: "Porzioni",
             step: {
-              // a bare number, as a parent's (his §163, §203: no «×»)
+              // «× 1,5»: the sign back, the tile drawn better (his §215; was bare, §163)
               value: F.input(Number(served), 2),
+              prefix: "×",
               minus: "Meno porzioni di " + entry.title,
               plus: "Più porzioni di " + entry.title,
             },

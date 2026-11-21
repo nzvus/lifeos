@@ -57,7 +57,8 @@ export type PlanAction = { key: string; label: string } & (
       icon?: "link" | "why" | "log";
     }
   | {
-      step: { value: string; minus: string; plus: string };
+      /** `prefix`: a sign before the number, drawn quieter («×», his §215). */
+      step: { value: string; minus: string; plus: string; prefix?: string };
       onMinus: () => void;
       onPlus: () => void;
     }
@@ -141,12 +142,23 @@ function StepTile({
   a,
 }: {
   a: { key: string; label: string } & {
-    step: { value: string; minus: string; plus: string };
+    step: { value: string; minus: string; plus: string; prefix?: string };
     onMinus: () => void;
     onPlus: () => void;
   };
 }) {
   const [open, setOpen] = useState(false);
+  // the number in the display face, its sign quieter before it (his §215: «fai la tile meglio»)
+  const num = (
+    <>
+      {a.step.prefix && (
+        <span className="k-steppre" aria-hidden="true">
+          {a.step.prefix}
+        </span>
+      )}
+      <span className="k-stepv">{a.step.value}</span>
+    </>
+  );
   return open ? (
     <span className="k-line g1 k-step" role="group" aria-label={a.label}>
       <button
@@ -164,7 +176,7 @@ function StepTile({
         aria-expanded
         onClick={() => setOpen(false)}
       >
-        {a.step.value}
+        {num}
       </button>
       <button
         type="button"
@@ -183,7 +195,7 @@ function StepTile({
       aria-expanded={false}
       onClick={() => setOpen(true)}
     >
-      {a.step.value}
+      {num}
     </button>
   );
 }
