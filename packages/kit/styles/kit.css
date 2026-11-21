@@ -4519,16 +4519,14 @@ button.k-link {
   justify-content: center;
   padding-inline: 0;
 }
-/* List (P6, UI-41, UI-100): the rest past 8 rows scroll in their own box, the page stays put. */
-.k-listmore {
-  max-height: min(60vh, 32rem);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding-right: 4px;
-}
-.k-listbtn {
+/* List (PAT-40, his §239): «+10» at the end, a tile like the head's, left-aligned, a full
+   44 px target (PRD-12): the only control a list ends with. */
+.k-listnext {
   align-self: flex-start;
-  min-height: var(--touch);
+  height: var(--touch);
+  min-width: var(--touch);
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
 }
 .k-btn.link.danger {
   color: var(--tomato);

@@ -55,8 +55,6 @@ export const common = {
     pending: "da inviare",
     unknown: "non so",
     why: "Perché?",
-    showMore: (n: number) => `Mostra altri (${n})`,
-    showLess: "Mostra meno",
     archivedFilter: "Archiviati",
   },
 } as const;

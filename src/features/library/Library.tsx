@@ -11,7 +11,14 @@
  */
 import { CRITERION_SOURCES } from "@/features/food/lines-score";
 import { useState } from "react";
-import { Box, F, Field, List as KitList, MealBox, type PlanAction } from "@lifeos/kit";
+import {
+  Box,
+  F,
+  List as KitList,
+  MealBox,
+  SortChips,
+  type PlanAction,
+} from "@lifeos/kit";
 import { useObjectVerbs, type VerbServer } from "@/features/objects/use-object-verbs";
 import { food } from "@/i18n/food";
 import { ExercisePlanBox, FoodPlanBox } from "./boxes";
@@ -396,29 +403,19 @@ function List({
           onChange={(x) => setQuery(x.target.value)}
         />
       )}
-      <Field
-        key={tab}
-        name="sort"
-        label="Ordina per"
-        type="choice"
-        required
-        defaultValue={sort}
+      {/* «Ordina per» and its keys, one band of tiles (PAT-42, his §239) */}
+      <SortChips
+        keys={TABS[tab].sorts.map((key) => ({ key, label: SORTS[key] }))}
+        value={sort}
         onChange={(s) => setSort(s as SortKey)}
-        options={TABS[tab].sorts.map((value) => ({ value, label: SORTS[value] }))}
       />
       {rows.length === 0 ? (
         <p className="k-infotile">
           {query ? "Nessun risultato con queste parole." : "Ancora niente qui."}
         </p>
       ) : (
-        // 8 rows, then «Mostra altri (n)» (UI-41, UI-100); a new search or sort starts closed.
-        // Past 8 rows the rest stand on one line naming each, opening in place (PAT-40, his 19 Nov).
-        <KitList
-          key={tab + sort + query}
-          label={TABS[tab].label}
-          names={rows.map((r) => r.name)}
-          remember={"elenco." + tab}
-        >
+        // 10 rows, then «+10» at the end (PAT-40, his §239); a new search or sort starts again.
+        <KitList key={tab + sort + query} label={TABS[tab].label}>
           {rows.map((r) =>
             r.meal ? (
               // A pasto opens in place (PAT-43): the one meal box; its page from the doors' row.

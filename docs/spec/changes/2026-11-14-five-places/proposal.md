@@ -2302,6 +2302,18 @@
     ORCA rows, files, grep terms) and that a new session quote back what it uses; the SessionStart
     hook (`scripts/hooks/spec_reminder.py`) prints that list, or a warning when it is missing;
     RULES_LOG «Applied». Undo: revert the commit.
+239. **21 Nov, his words (verbatim):** «"ordina per" in elennco e la tendina dovrebbero essere tiles
+    sulla stessa fascia. inoltre il sostituto di "mostra altri" come anche la versione vecchia,
+    fanno schifo. mi piacerebbe semplicemente se si potesse scorrere ad oltranza cliccando una tile
+    che dice +10 o qualcosa di standard del genere. o sarebbe meglio cappare le quantità mostrate
+    per evitare eccessi di richieste? in pssato abbiamo avuto questi problemi. ovviamente vale per
+    tutto l'elenco. poi possiamo pensare alle assunzioni». Taken as: (1) the sort is one band of
+    tiles, «Ordina per» and its keys side by side (PAT-42 already says so; the Elenco's drop-down
+    broke it); (2) PAT-40's «e altri n: …» line and «Mostra altri (n)» both go: a «+10» tile
+    shows the next ten, again and again; (3) every list of the Elenco. Answered: the Elenco reads
+    every row in one request when it opens, so «+10» asks the server nothing; the old trouble was
+    Neon's transfer, not this. Asked: (a) every `List` in the app or only the Elenco; (b) the tile
+    at the list's end against VIS-110.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
