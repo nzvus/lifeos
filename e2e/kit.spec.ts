@@ -17,6 +17,8 @@ const SECTIONS = [
   "stati-nuovi",
   "ogni-quanto",
   "azioni-box",
+  // the barcode band (his §226): asking, found, nothing found
+  "codice",
   // kinship rows (PAT-103)
   "kin",
   "banda",

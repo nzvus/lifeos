@@ -9,7 +9,14 @@ import {
   objectUndo,
   objectVerb,
 } from "./actions";
-import { addBrand, addPack, estimateSet, setPack } from "./food-actions";
+import {
+  addBrand,
+  addBrandFromCode,
+  addPack,
+  barcodeLookup,
+  estimateSet,
+  setPack,
+} from "./food-actions";
 import { kinAddChild, kinAddParent, kinStep, pastoFood } from "./kin-actions";
 
 export const VERB_SERVER = {
@@ -19,5 +26,12 @@ export const VERB_SERVER = {
   merge: objectMerge,
   edit: objectEdit,
   kin: { step: kinStep, addParent: kinAddParent, addChild: kinAddChild, food: pastoFood },
-  brand: { add: addBrand, addPack, setPack, estimate: estimateSet },
+  brand: {
+    add: addBrand,
+    addPack,
+    setPack,
+    estimate: estimateSet,
+    lookup: barcodeLookup,
+    fromCode: addBrandFromCode,
+  },
 };

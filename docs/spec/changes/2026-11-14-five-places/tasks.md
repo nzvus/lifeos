@@ -165,6 +165,13 @@ his «3 sì»). Next: «Unisci» as a band; the voto bar following the view (A1)
   «Nutrienti» | «Usato in»), a marca's own and edited in place; no name in a picked misura (§220).
 - [x] G9 His §221: price a plain field in place; packs one tile each, changed and added (§223).
 - [x] G10 His §222/§224: every micro and kind on a cibo with its origin, changed in place, a marca's own (§225).
+- [x] K1 His §226–§228: the barcode band — digits with focus (type, Enter), a camera tile
+  opening a taller band (tap to focus, torch), a spinner while it asks, red «non trovato» /
+  green found; in the cibo's box and on «+».
+- [ ] K2 Creating in place: «+» makes an open box at the top, its name a field with focus; a cibo
+  from the barcode band or empty, a pasto from its ingredients band.
+- [ ] K3 Odd combinations saved and marked «da controllare» with the reason (§227 (2)).
+- [ ] K4 The assunzioni on the same anatomy (with D3).
 - [ ] G4 The esercizio box on the tiles (with D/E): the «Panca piana» sample is the §132 layout.
 - [ ] F8 Found 21 Nov: a shut row at 320 px crushes icon, title and value (kit `cosa-box-320`,
   the cibo; there before §178). Less in the Elenco now its rows have no icon; fix with D.

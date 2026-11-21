@@ -1,4 +1,5 @@
 "use client";
+import type { BarcodeAnswer } from "@/features/library/code-band";
 /**
  * A catalog object's verbs (PAT-16…24, MOD-20), shared by its page and by its box in the Elenco
  * (PAT-101): «Parti da» and «Variante» open the type's form from it, «Unisci» its sheet, the rest
@@ -53,6 +54,9 @@ export type VerbServer = {
       unit: "g" | "ml",
     ) => Promise<string | null>;
     setPack: (formatId: string, size: number, unit: "g" | "ml") => Promise<string | null>;
+    /** A barcode asked in the band, and the marca Open Food Facts gives for it (his §226). */
+    lookup: (code: string) => Promise<BarcodeAnswer>;
+    fromCode: (foodId: string, code: string) => Promise<{ ok: boolean; say: string }>;
     /** A kind or micro per 100 typed in place (his §224); `before` puts it back. */
     estimate: (
       itemId: string,

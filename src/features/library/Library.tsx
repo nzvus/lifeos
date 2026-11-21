@@ -485,7 +485,11 @@ function List({
                 actions={acts(r)}
                 sources={CRITERION_SOURCES}
                 {...(server.brand
-                  ? { onAddBrand: server.brand.add, onPack: server.brand }
+                  ? {
+                      onAddBrand: server.brand.add,
+                      onPack: server.brand,
+                      onCode: server.brand,
+                    }
                   : {})}
                 {...(verbs.editValue ? { onEdit: verbs.editValue } : {})}
                 {...(verbs.editEstimate ? { onEstimate: verbs.editEstimate } : {})}

@@ -13,53 +13,11 @@
  * is asked for continuous focus where it has it, a tap on the picture
  * focuses there, a slight zoom where the lens allows, and the torch.
  */
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Glyph } from "@lifeos/kit";
-import { confirmReads, isValidGtin } from "@/core/food/barcode";
-
-type Detector = {
-  detect: (src: HTMLVideoElement | ImageBitmap) => Promise<{ rawValue: string }[]>;
-};
-type DetectorCtor = {
-  new (o: { formats: string[] }): Detector;
-  getSupportedFormats?: () => Promise<string[]>;
-};
-/** What the camera may offer beyond the standard (Chrome on Android has these). */
-type Caps = MediaTrackCapabilities & {
-  focusMode?: string[];
-  torch?: boolean;
-  zoom?: { min: number; max: number };
-  pointsOfInterest?: unknown;
-};
-type Extra = MediaTrackConstraintSet & {
-  focusMode?: string;
-  torch?: boolean;
-  zoom?: number;
-  pointsOfInterest?: { x: number; y: number }[];
-};
-const FORMATS = ["ean_13", "ean_8", "upc_a", "upc_e"];
-const NO_CAMERA = "La fotocamera non è disponibile: scrivi le cifre o usa una foto.";
-
-async function makeDetector(): Promise<Detector> {
-  const native = (window as unknown as { BarcodeDetector?: DetectorCtor })
-    .BarcodeDetector;
-  if (native) {
-    const supported = await native.getSupportedFormats?.().catch((): string[] => []);
-    if (supported?.includes("ean_13")) return new native({ formats: FORMATS });
-  }
-  const { BarcodeDetector } = await import("barcode-detector/ponyfill");
-  return new BarcodeDetector({ formats: FORMATS as never }) as unknown as Detector;
-}
-
-/** Asks the camera for one advanced setting; a camera without it simply ignores the ask. */
-async function ask(track: MediaStreamTrack | null, c: Extra): Promise<void> {
-  try {
-    await track?.applyConstraints({ advanced: [c] });
-  } catch {
-    /* not supported here */
-  }
-}
+import { isValidGtin } from "@/core/food/barcode";
+import { NO_CAMERA, readPhoto, useBarcodeCamera } from "./barcode-camera";
 
 export function BarcodeBox({
   code,
@@ -79,9 +37,6 @@ export function BarcodeBox({
   const [scanning, setScanning] = useState(false);
   const [reading, setReading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [torch, setTorch] = useState<boolean | null>(null);
-  const video = useRef<HTMLVideoElement>(null);
-  const track = useRef<MediaStreamTrack | null>(null);
 
   const go = (c: string) => {
     const q = new URLSearchParams(params.toString());
@@ -98,9 +53,7 @@ export function BarcodeBox({
     setError(null);
     setReading(true);
     try {
-      const detector = await makeDetector();
-      const hits = await detector.detect(await createImageBitmap(file));
-      const c = hits.map((h) => h.rawValue).find(isValidGtin);
+      const c = await readPhoto(file);
       if (c) go(c);
       else setError("Nella foto non leggo un codice: avvicinalo e che sia a fuoco.");
     } catch {
@@ -109,67 +62,9 @@ export function BarcodeBox({
       setReading(false);
     }
   };
-  // A tap on the picture focuses there (where the camera lets the page choose).
-  const focusAt = (e: PointerEvent<HTMLVideoElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width;
-    const y = (e.clientY - r.top) / r.height;
-    void ask(track.current, {
-      pointsOfInterest: [{ x, y }],
-      focusMode: "single-shot",
-    }).then(() => ask(track.current, { focusMode: "continuous" }));
-  };
-
-  useEffect(() => {
-    if (!scanning) return;
-    let stream: MediaStream | null = null;
-    let stop = false;
-    const confirm = confirmReads();
-    (async () => {
-      try {
-        const detector = await makeDetector();
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: "environment",
-            width: { ideal: 1920 },
-            height: { ideal: 1080 },
-          },
-        });
-        const t = stream.getVideoTracks()[0] ?? null;
-        track.current = t;
-        const caps = (t?.getCapabilities?.() ?? {}) as Caps;
-        if (caps.focusMode?.includes("continuous"))
-          await ask(t, { focusMode: "continuous" });
-        // A little zoom keeps the phone far enough for the lens to focus.
-        if (caps.zoom && caps.zoom.max >= 1.5)
-          await ask(t, { zoom: Math.min(2, caps.zoom.max) });
-        setTorch(caps.torch ? false : null);
-        if (!video.current) return;
-        video.current.srcObject = stream;
-        await video.current.play();
-        while (!stop) {
-          const hits = await detector.detect(video.current);
-          const c = hits.map((h) => confirm(h.rawValue)).find(Boolean);
-          if (c) {
-            stop = true;
-            go(c);
-            break;
-          }
-          await new Promise((r) => setTimeout(r, 150));
-        }
-      } catch {
-        setError(NO_CAMERA);
-        setScanning(false);
-      }
-    })();
-    return () => {
-      stop = true;
-      track.current = null;
-      setTorch(null);
-      stream?.getTracks().forEach((t) => t.stop());
-    };
-    // `go` is stable enough for the life of one scan: the effect runs per scan.
-  }, [scanning]);
+  const cam = useBarcodeCamera(scanning, go);
+  const { video, focusAt, torch } = cam;
+  const shown = error ?? cam.error;
 
   return (
     <section className="k-section g2" aria-label="Codice a barre">
@@ -214,9 +109,9 @@ export function BarcodeBox({
           </button>
         </p>
       )}
-      {error && (
+      {shown && (
         <p className="k-help" role="alert">
-          {error}
+          {shown}
         </p>
       )}
       {scanning ? (
@@ -238,10 +133,7 @@ export function BarcodeBox({
                 type="button"
                 className="k-btn secondary"
                 aria-pressed={torch}
-                onClick={() => {
-                  void ask(track.current, { torch: !torch });
-                  setTorch(!torch);
-                }}
+                onClick={cam.toggleTorch}
               >
                 {torch ? "Spegni la luce" : "Accendi la luce"}
               </button>

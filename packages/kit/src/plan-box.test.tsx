@@ -288,3 +288,39 @@ describe("FactRow (PAT-30, PAT-13; his §218: a marca's values shown, and change
     expect(html).not.toContain(">1 g<");
   });
 });
+
+describe("BarcodeBand (PAT-30, PAT-13; his §226–§228)", () => {
+  const words = { field: "Codice a barre", camera: "Fotocamera", photo: "Da una foto" };
+  it("digits field, camera and photo tiles; the camera open shows the caller's picture", async () => {
+    const { BarcodeBand } = await import("./BarcodeBand");
+    const html = renderToStaticMarkup(
+      <BarcodeBand
+        state="idle"
+        onSubmit={() => {}}
+        camera={{ open: true, onToggle: () => {}, view: <video /> }}
+        onPhoto={() => {}}
+        words={words}
+      />,
+    );
+    expect(html).toContain('inputMode="numeric"');
+    expect(html).toContain('aria-label="Fotocamera" aria-pressed="true"');
+    expect(html).toContain('<div class="k-barcam"><video></video></div>');
+  });
+  it("asking says so; nothing found is red, with its line as an alert", async () => {
+    const { BarcodeBand } = await import("./BarcodeBand");
+    const asking = renderToStaticMarkup(
+      <BarcodeBand state="asking" onSubmit={() => {}} words={words} />,
+    );
+    expect(asking).toContain('aria-busy="true"');
+    const none = renderToStaticMarkup(
+      <BarcodeBand
+        state="missing"
+        message="Non trovato"
+        onSubmit={() => {}}
+        words={words}
+      />,
+    );
+    expect(none).toContain('class="k-barband missing"');
+    expect(none).toContain('role="alert"><span>Non trovato</span>');
+  });
+});

@@ -42,6 +42,7 @@ import {
 } from "@lifeos/kit";
 import { mealSlots } from "@/features/box/meal";
 import { ActionSample } from "./action-sample";
+import { BarcodeSample } from "./barcode-sample";
 import { KinSample } from "./kin-sample";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
@@ -628,6 +629,11 @@ export default async function KitPage({
       <section className="k-section g2" id="azioni-box" aria-label="Le azioni di un box">
         <h2>Le azioni di un box</h2>
         <ActionSample />
+      </section>
+
+      <section className="k-section g2" id="codice" aria-label="Il codice a barre">
+        <h2>Il codice a barre</h2>
+        <BarcodeSample />
       </section>
 
       <section className="k-section g2" id="kin" aria-label="Genitori e figli">

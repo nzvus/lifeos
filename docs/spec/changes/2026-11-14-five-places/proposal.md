@@ -2183,6 +2183,42 @@
     over its cibo's everywhere they are read (`estimatesOf`, `readFoodChoices`), so a value typed
     with a marca on stays on that marca: vitamin C on «Prova G2» 0 → 9 mg, Lidl still 0;
     «Annulla» after 12 put back 9.
+226. **21 Nov, his word (verbatim):** «ok ma quando se ne crea uno? anche di pasto? tutto vuoto? e come
+    si gestiscono i valori, o le loro combinazioni strane? quali sarebbero? e le assunzioni?,
+    dovremmo continuare con quelle secondo me. ah, e manca il barcode, una fascia dedicata, un
+    tasto per la fotocamera che fa aprire una fascia piu grande che la apre. mi raccomando con il
+    focus, dove tocco deve entrare in focus. oppure posso semplicemente digitare e premere invio.
+    magari qualche piccola animazione standard di caricmento di ricerca per l'attesa, se c'è, e poi
+    il cosice diventa rosso o qualche altra cosa standard se non trova nulla.»
+227. **21 Nov, Claude's reading of §226 and proposal** (asked). Today: «+ Nuovo cibo» and «+ Nuovo
+    pasto» open their own pages (`/cibo/cibo/nuovo`, the old `FoodForm`; `/cibo/pasto/nuovo`, the
+    composer), not the box; a value is only checked against its own maximum (`checkFood`); the
+    barcode (`BarcodeBox`: camera, photo, digits, Open Food Facts, tap to focus, torch) lives only
+    on the new-cibo page. Proposal: (1) **creating in place** — «+» on the list makes a box at the
+    top, open, its title a field with focus; a cibo starts from the barcode band (found: filled
+    from Open Food Facts) or empty, a pasto from its ingredients band (empty, the search open);
+    every value then changed in place as now. (2) **combinations that cannot be** — a value is
+    never refused for them, the tile turns «da controllare» with the reason under it: zuccheri >
+    carboidrati, saturi > grassi, proteine + carboidrati + grassi + fibre + sale > 100 g per 100 g,
+    kcal more than 15 % off 4·P + 4·C + 9·G + 2·F, a macro's kinds more than its total, a
+    vitamin or mineral above 10× its upper level; NOVA and the maxima stay hard limits.
+    (3) **the barcode band** — its own band in the cibo's box and on «+»: the digits field takes
+    focus at once (type and Enter), a camera tile opens a taller band with the picture (a tap
+    focuses there, the torch), a spinner on the field while it asks, the field red with
+    «non trovato» when nothing is found, green and filled when found. (4) **assunzioni** next
+    (D3 and the intake's box on the same anatomy).
+228. **21 Nov, his picks on §227:** create «A box in place (Recommended)»; combinations «Save, mark
+    it (Recommended)»; order «Barcode, then create (Recommended)», then the assunzioni.
+229. **21 Nov, built K1 (his §226–§228)** (`review/2026-11-21/g/code-found-390.png`; checked on his
+    data, local): the barcode band in a cibo's box, under its values (kit `BarcodeBand`, feature
+    `code-band.tsx`; the camera moved into `barcode-camera.ts`, shared with `BarcodeBox`): opening a
+    box raises no keyboard, a tap on the field focuses it, Enter asks; a spinner in the field while
+    it asks; «123» red «Il codice non torna…»; one of his cibi «È «…»» with «Apri»; Open Food Facts
+    green with «Aggiungi come marca» (its label's values, its pack and the code on it; a marca of
+    that name already there gets the code only). Tried: 8076809513753 on «Pesto alla genovese» →
+    marca «Barilla» (zuccheri 3 g, saturi 8 g, sale 3 g, NOVA 4, 130 g), then the same code «È
+    «Pesto alla genovese»». Camera tile opens a taller band with the picture (tap to focus, as
+    before); not tried on a phone here.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

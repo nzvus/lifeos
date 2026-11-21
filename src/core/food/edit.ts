@@ -285,6 +285,26 @@ export async function setPackSize(
   });
 }
 
+/** A live cibo's name, or null (the barcode band says whose a code is, his §226). */
+export async function readFoodName(
+  db: Db,
+  owner: Owner,
+  id: string,
+): Promise<string | null> {
+  const [row] = await db
+    .select({ name: catalogItems.name })
+    .from(catalogItems)
+    .where(
+      and(
+        ownedBy(catalogItems, owner),
+        eq(catalogItems.id, id),
+        eq(catalogItems.catalog, "food"),
+        isNull(catalogItems.deletedAt),
+      ),
+    );
+  return row?.name ?? null;
+}
+
 /**
  * The live food a barcode belongs to; null when none. A barcode is a format's
  * (GS1: one code per size, ADR-0060): format › product › food. Barcodes saved

@@ -19,12 +19,16 @@ import {
   createProduct,
   createProductFrom,
   productByBrand,
+  readFoodByBarcode,
+  readFoodName,
   setEstimate,
   setPackSize,
   type EstimateBefore,
   type FoodValueError,
 } from "@/core/food/edit";
 import { isValidGtin } from "@/core/food/barcode";
+import { fetchOff } from "@/app/_server/openfoodfacts";
+import type { BarcodeAnswer } from "@/features/library/code-band";
 import { OFF_EXTRAS } from "@/core/food/off";
 import { ownerClock } from "@/app/_server/clock";
 import { logicalDay } from "@/core/engines/time";
@@ -282,6 +286,57 @@ export async function estimateSet(
   if (r === "field") return { refused: foodWords.brands.estimateBad };
   revalidatePath("/", "layout");
   return { before: r };
+}
+
+/**
+ * A barcode asked in the band (his §226): one of his cibi first, else Open Food Facts (FD-90);
+ * «bad» when the digits do not pass the check digit.
+ */
+export async function barcodeLookup(code: string): Promise<BarcodeAnswer> {
+  if (!isValidGtin(code)) return { status: "bad" };
+  const db = await getDb();
+  const owner = await requireOwner();
+  const mine = await readFoodByBarcode(db, owner, code);
+  if (mine) {
+    const name = await readFoodName(db, owner, mine);
+    if (name) return { status: "mine", foodId: mine, name };
+  }
+  const off = await fetchOff(code);
+  if (off.status !== "found") return { status: off.status };
+  return { status: "found", name: off.prefill.name, brand: off.prefill.description };
+}
+
+/**
+ * «Aggiungi come marca» (his §226): the product Open Food Facts gives for `code` becomes a marca
+ * of this cibo — its label's values, its pack and the code on it (ADR-0060). Null when done.
+ */
+export async function addBrandFromCode(
+  foodId: string,
+  code: string,
+): Promise<{ ok: boolean; say: string }> {
+  const W = foodWords.brands;
+  const off = await fetchOff(code);
+  if (off.status !== "found") return { ok: false, say: W.codeGone };
+  const db = await getDb();
+  const owner = await requireOwner();
+  const brand = (off.prefill.description || off.prefill.name).slice(0, 80);
+  const values = Object.fromEntries(
+    SNAPSHOT_FIELDS.flatMap((f) => (off.prefill[f] ? [[f, off.prefill[f]]] : [])),
+  );
+  const made = await createProduct(db, owner, foodId, brand, values);
+  if (made === "gone") return { ok: false, say: W.gone };
+  // a marca of that name already there: the code goes on it, its values stay as they are
+  await addBrandFormat(
+    db,
+    owner,
+    foodId,
+    off.prefill.unit,
+    brand,
+    off.prefill.packageSize || null,
+    code,
+  );
+  revalidatePath("/", "layout");
+  return { ok: true, say: made === "taken" ? W.code.onBrand(brand) : W.code.added };
 }
 
 /** «In casa»: back to the food's page; a wrong value comes back as `?dispensa=<field>`. */

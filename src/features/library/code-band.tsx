@@ -1,0 +1,114 @@
+"use client";
+/**
+ * The barcode band in a cibo's box (his §226–§228; kit `BarcodeBand`): a code typed, read by the
+ * camera or from a photo is asked — one of his cibi opens in the Elenco; one Open Food Facts
+ * knows can become a marca of this cibo; nothing found turns the field red. Undo of a marca
+ * added: its own box («Elimina»).
+ */
+import { useState } from "react";
+import { BarcodeBand, type BarcodeState } from "@lifeos/kit";
+import { food } from "@/i18n/food";
+import { readPhoto, useBarcodeCamera } from "./barcode-camera";
+
+const W = food.brands.code;
+
+export type BarcodeAnswer =
+  | { status: "mine"; foodId: string; name: string }
+  | { status: "found"; name: string; brand: string }
+  | { status: "missing" }
+  | { status: "error" }
+  | { status: "bad" };
+
+export function CodeBand({
+  foodId,
+  lookup,
+  fromCode,
+  autoFocus = false,
+}: {
+  foodId: string;
+  lookup: (code: string) => Promise<BarcodeAnswer>;
+  fromCode: (foodId: string, code: string) => Promise<{ ok: boolean; say: string }>;
+  autoFocus?: boolean;
+}) {
+  const [state, setState] = useState<BarcodeState>("idle");
+  const [answer, setAnswer] = useState<{ code: string; a: BarcodeAnswer } | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [camera, setCamera] = useState(false);
+  const ask = async (code: string) => {
+    setCamera(false);
+    setNote(null);
+    setState("asking");
+    const a = await lookup(code);
+    setAnswer({ code, a });
+    setState(
+      a.status === "mine" || a.status === "found"
+        ? "found"
+        : a.status === "error"
+          ? "error"
+          : "missing",
+    );
+  };
+  const cam = useBarcodeCamera(camera, (c) => void ask(c));
+  const a = answer?.a;
+  const message =
+    note ??
+    cam.error ??
+    (!a
+      ? null
+      : a.status === "mine"
+        ? W.mine(a.name)
+        : a.status === "found"
+          ? W.found(a.brand ? a.name + " · " + a.brand : a.name)
+          : a.status === "bad"
+            ? W.bad
+            : a.status === "error"
+              ? W.error
+              : W.missing);
+  const action =
+    a?.status === "mine" && a.foodId !== foodId
+      ? {
+          label: W.open,
+          onClick: () =>
+            window.location.assign(
+              "/cibo/elenco?vista=cibi&cerca=" + encodeURIComponent(a.name),
+            ),
+        }
+      : a?.status === "found" && answer
+        ? {
+            label: W.add,
+            onClick: () =>
+              void fromCode(foodId, answer.code).then((r) => {
+                setNote(r.say);
+                if (r.ok) setAnswer(null);
+              }),
+          }
+        : null;
+  return (
+    <BarcodeBand
+      state={state}
+      message={message}
+      action={action}
+      onSubmit={(d) => void ask(d)}
+      autoFocus={autoFocus}
+      camera={{
+        open: camera,
+        onToggle: () => setCamera((c) => !c),
+        view: (
+          <video
+            ref={cam.video}
+            muted
+            playsInline
+            onPointerDown={cam.focusAt}
+            aria-label={W.aim}
+          />
+        ),
+      }}
+      onPhoto={(f) =>
+        void readPhoto(f)
+          .then((c) => (c ? ask(c) : (setState("missing"), setNote(W.photoNone))))
+          .catch(() => (setState("missing"), setNote(W.photoNone)))
+      }
+      words={{ field: W.field, camera: W.camera, photo: W.photo }}
+    />
+  );
+}

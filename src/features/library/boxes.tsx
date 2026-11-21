@@ -19,6 +19,7 @@ import {
   type PlanHalves,
 } from "@lifeos/kit";
 import { planSlots } from "@/features/box/slots";
+import { CodeBand } from "./code-band";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food as foodWords } from "@/i18n/food";
 import { training } from "@/i18n/training";
@@ -204,9 +205,12 @@ export function FoodPlanBox({
   onEdit,
   onPack,
   onEstimate,
+  onCode,
   sources,
   startOpen,
 }: {
+  /** The barcode band's lookup and «Aggiungi come marca» (his §226). */
+  onCode?: Pick<NonNullable<VerbServer["brand"]>, "lookup" | "fromCode">;
   /** A kind or micro per 100 typed in place, on the cibo or the marca (his §224). */
   onEstimate?: (itemId: string, field: string, value: number) => Promise<string | null>;
   /** A marca's packs in place (his §221). */
@@ -298,6 +302,18 @@ export function FoodPlanBox({
         groupWord,
       )}
       factsLabel={W.facts.row}
+      // its barcode band, under its values (his §226)
+      {...(onCode && r.foodId
+        ? {
+            between: (
+              <CodeBand
+                foodId={r.foodId}
+                lookup={onCode.lookup}
+                fromCode={onCode.fromCode}
+              />
+            ),
+          }
+        : {})}
       halves={halves(
         r.food,
         r.food.usedIn,

@@ -6996,6 +6996,93 @@ html {
   border-radius: 8px;
   background: var(--vtile);
 }
+/* the barcode band (his §226): the digits field the row's width with its spinner inside, the
+   camera and photo tiles beside it; found green, nothing found red */
+.k-barrow {
+  align-items: stretch;
+}
+.k-box.bands .k-kinrow > .k-bfield {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+}
+.k-bcode {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--cell-h, 36px);
+  padding: 0 32px 0 var(--cell-x, 10px);
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--ctl-fs);
+  letter-spacing: 0.04em;
+}
+.k-bcode:focus-visible {
+  outline: var(--ring) solid var(--focus);
+}
+.k-barband.found .k-bcode {
+  border-color: var(--herb);
+}
+.k-barband:is(.missing, .error) .k-bcode {
+  border-color: var(--tomato);
+  color: var(--tomato);
+}
+.k-bspin {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 50%;
+  border: var(--ring) solid var(--ink);
+  border-right-color: transparent;
+  animation: k-spin 0.8s linear infinite;
+}
+.k-box.bands .k-kinrow > .k-bartile {
+  flex: 0 0 var(--ctl-dense);
+  min-width: var(--touch);
+}
+/* the camera open: a taller band with the picture, a tap on it focuses there */
+.k-barcam {
+  margin-top: var(--gap, 4px);
+  overflow: hidden;
+  border-radius: 8px;
+}
+.k-barcam video {
+  display: block;
+  width: 100%;
+  max-height: 46vh;
+  object-fit: cover;
+}
+.k-barmsg {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap, 4px);
+  margin-top: var(--gap, 4px);
+  padding: 0 var(--cell-x, 10px);
+  font-size: var(--fs-b2);
+}
+.k-barband.found .k-barmsg {
+  color: var(--herb);
+}
+.k-barband:is(.missing, .error) .k-barmsg {
+  color: var(--tomato);
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-bspin {
+    animation-duration: 2.4s;
+  }
+}
+.k-barmsg .k-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
 /* where a cibo's number comes from, small after its name (his §224) */
 .k-korigin {
   font-size: var(--fs-b3);
