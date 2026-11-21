@@ -1949,6 +1949,35 @@
     «limiti» first in «Micro»'s band (the Elenco's pasto now carries its limits, `mealLimits`, one
     rule with the day's meal). Short names «q. carbo», «q. grassi» so a tile never wraps at 320.
     Not yet: F2 (a misura's piece of each criterion), an ingredient lighting its pieces (A4).
+191. **21 Nov, his word on §190 (verbatim):** «ok, yc, ma amgari spazia meglio verticalmente, e poi
+    forse dovrevvo usare una agradazione leggermente diversa per le tile del voto. il quadratino del
+    colore è inutile daco che c'è gia nella barretta. inoltre non capisco su che base sono quelle
+    lunghezze, perché alcune non ptrendono tutta la minibarra, per le porzioni nel totale? ma per
+    quello ci sarebbe gia quella generale (che viene spaziata male su e potrebbe essere piu stretta
+    penso. inoltre si potrebbe replicare quel comportamento, che se ne premi una si allarga subito
+    sotto quella generale. e magari a questo punto, dovremmo poter permettere a piu tile di
+    allungarsi su righe consecutive, proprio nel caso in cui clicchi una deal voto e si allungano
+    sia lei che tutte quelle nelle macro che la riguardano, per lo meno si allargano le due piu
+    importanti sul voto. allo stesso modo quando tocchi una misura e si allargano al massimo 2 tile
+    di voto che la riguardano. le altre tile venono solo evidenziate. e comunque le tile dei voti
+    nulle dovrebbero essere gestite in modo diverso, ma come? inoltre poi se son tante le tile di
+    voto forse dovrebbero essere gestite diversamente? se son piu di 6 si deve poter scorrere
+    orizzontalmente per vederle tutte? magari è cosi che getstiamo quelle nulle. e magari le
+    estensioni delle tile, quando hanno potere gerarchico sulla selezione prendono la palette del
+    loro colore, mentre tutte le altre che si estendono per lei rimangono di un evidenziamento
+    neutro.»
+192. **21 Nov, built on §191** (`review/2026-11-21/f191/`): the voto's tiles a shade apart (a neutral
+    ground, the misure keep the box's colour); no colour square; every bar whole, filled to its
+    score (the weights are seen in the total's bar, thinner now); more room up and down in every
+    tile. **Wide rows** (one rule for both strumenti): a criterion picked takes a row under the
+    total, in its colour, and its first two misure take a row each at the top, in a neutral light,
+    the others that feed it lit, the rest dimmed; a misura picked takes its row in its colour, the
+    two criteria it feeds that weigh most take a row each under the total, neutral, the others it
+    feeds lit. Each criterion's misure, most important first: `CRITERION_SOURCES`
+    (`features/food/lines-score.ts`, decided by Claude from FD-51; undo: reorder it). The other
+    criteria in two rows of three that scroll sideways past six, what does not count last (his
+    «magari è così che gestiamo quelle nulle»). Found: other types' criteria have no short names
+    («durata vs bisogno» wraps in the kit's sleep voto) — with D.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

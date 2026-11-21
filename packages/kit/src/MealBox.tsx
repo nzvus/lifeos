@@ -22,7 +22,7 @@ export function MealBox({
   between,
   ingredients,
   words = { foods: "Ingredienti", kinds: "Nutrienti" },
-  feeds,
+  sources,
   ...place
 }: ThingBoxPlace & {
   entry: BoxEntry;
@@ -41,10 +41,11 @@ export function MealBox({
   /** The two halves' words, from the caller (PAT-81). */
   words?: { foods: string; kinds: string };
   /**
-   * Which criteria each misura feeds, from the caller's model (PAT-81; his §181, §189): a misura
-   * picked lights its criteria, a criterion picked lights its misure.
+   * Each criterion's misure, the most important first, from the caller's model (PAT-81; his
+   * §181, §189, §191): a misura picked lights the criteria it feeds and widens the two that weigh
+   * most; a criterion picked widens its first two misure and lights the rest.
    */
-  feeds?: Record<string, string[]>;
+  sources?: Record<string, string[]>;
 }) {
   // One state for the bars and the last band (his §170, §172): a macro picked in the bars shows
   // its kinds — in the bars and in «Nutrienti»; none picked, the bars show the ingredients. A tap
@@ -52,6 +53,16 @@ export function MealBox({
   const [picked, setPicked] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [crit, setCrit] = useState<string | null>(null);
+  // A misura picked: the criteria it feeds, and the two of them that weigh most (his §191)
+  const fed =
+    picked && sources
+      ? Object.keys(sources).filter((c) => sources[c]!.includes(picked))
+      : [];
+  const fedWide = (entry.score?.parts ?? [])
+    .filter((q) => q.key && fed.includes(q.key))
+    .sort((a, b) => b.weight - a.weight)
+    .slice(0, 2)
+    .map((q) => q.key!);
   // «Micro» or the kcal picked keep the bars by ingredient; a macro picked shows its kinds (§174)
   const view = picked && picked !== MICRO && picked !== KCAL ? "kinds" : "foods";
   // «Nutrienti» opened with nothing picked starts from the first cell, the kcal (§178)
@@ -78,17 +89,21 @@ export function MealBox({
                 },
               }
             : {})}
-          litCells={
-            feeds && crit
-              ? Object.keys(feeds).filter((k) => feeds[k]!.includes(crit))
-              : null
-          }
+          {...(sources && crit
+            ? {
+                cells: {
+                  lit: sources[crit] ?? [],
+                  wide: (sources[crit] ?? []).slice(0, 2),
+                },
+              }
+            : {})}
         />
       }
-      {...(feeds
+      {...(sources
         ? {
             voto: {
-              lit: picked ? (feeds[picked] ?? []) : null,
+              lit: picked ? fed : null,
+              wide: crit ? [crit] : fedWide,
               picked: crit,
               onPick: (k: string) => {
                 setPicked(null);

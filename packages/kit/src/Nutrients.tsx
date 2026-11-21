@@ -39,7 +39,7 @@ export function Nutrients({
   focus,
   picked,
   onPick,
-  litCells = null,
+  cells,
   openFirst,
 }: {
   data: NutrientsData;
@@ -59,8 +59,12 @@ export function Nutrients({
   /** Inline: the macro cell picked (its kinds shown below), and a tap on a cell picks it. */
   picked?: string | null;
   onPick?: (key: string) => void;
-  /** Inline: only these cells lit, the rest dimmed (a criterion picked, his §189 F3). */
-  litCells?: string[] | null;
+  /**
+   * Inline, beside the voto (his §189, §191): the cells lit (the rest dimmed; null: all) and the
+   * cells that take a whole row each, in order, under one another. Without it the picked cell is
+   * the one wide.
+   */
+  cells?: { lit: string[] | null; wide: string[] };
   /** A row open from the start («micro»: the box's «Micro» band shows them at once, §174). */
   openFirst?: string;
 }) {
@@ -75,6 +79,25 @@ export function Nutrients({
   );
   const means = limits.some((l) => l.strip?.mean);
   const energy = inline || focus === KCAL ? energyL1(data, by) : null;
+  // The wide cells (his §191): each on its own row, first, in order; the rest share one row,
+  // the kcal a little wider so its number never wraps (§187). The picked one is in its colour,
+  // the others wide because of a picked criterion in a neutral light.
+  const wide = cells?.wide ?? (picked ? [picked] : []);
+  const keys = [
+    ...(onPick && energy ? [KCAL] : []),
+    ...macros.map((m) => m.key as string),
+    ...(onPick && micros ? [MICRO] : []),
+  ];
+  const restCols = keys
+    .filter((k) => !wide.includes(k))
+    .map((k) => (k === KCAL ? "minmax(0, 1.3fr)" : "minmax(0, 1fr)"))
+    .join(" ");
+  const state = (k: string) =>
+    (picked === k ? " picked" : "") +
+    (wide.includes(k) ? " wide" : "") +
+    (cells?.lit && !cells.lit.includes(k) && picked !== k ? " dim" : "");
+  const place = (k: string): CSSProperties =>
+    wide.includes(k) ? { order: wide.indexOf(k) - 10 } : {};
   return (
     <div className="k-stack g3">
       {main && kcal && !inline && focus === undefined && (
@@ -140,16 +163,16 @@ export function Nutrients({
           return m ? <MacroColumns m={m} /> : null;
         })()}
       {main && inline && (
-        <div className={"k-ninline" + (onPick ? " rows" : "")}>
+        <div
+          className={"k-ninline" + (onPick ? " rows" : "")}
+          {...(wide.length > 0 ? { style: { gridTemplateColumns: restCols } } : {})}
+        >
           {/* the kcal first, a cell like the macros' (his §178): picked, where they come from */}
           {onPick && energy && (
             <button
               type="button"
-              className={
-                "k-mcell kcal" +
-                (picked === KCAL ? " picked" : "") +
-                (litCells && !litCells.includes(KCAL) ? " dim" : "")
-              }
+              className={"k-mcell kcal" + state(KCAL)}
+              style={place(KCAL)}
               aria-pressed={picked === KCAL}
               aria-label={energy.aria}
               onClick={() => onPick(KCAL)}
@@ -178,12 +201,8 @@ export function Nutrients({
             <button
               key={m.key}
               type="button"
-              className={
-                "k-mcell" +
-                (picked === m.key ? " picked" : "") +
-                (litCells && !litCells.includes(m.key) ? " dim" : "")
-              }
-              style={{ "--mc": m.color } as CSSProperties}
+              className={"k-mcell" + state(m.key)}
+              style={{ "--mc": m.color, ...place(m.key) } as CSSProperties}
               {...(onPick
                 ? { onClick: () => onPick(m.key), "aria-pressed": picked === m.key }
                 : onTap
@@ -208,11 +227,8 @@ export function Nutrients({
           {onPick && micros && (
             <button
               type="button"
-              className={
-                "k-mcell micro" +
-                (picked === MICRO ? " picked" : "") +
-                (litCells && !litCells.includes(MICRO) ? " dim" : "")
-              }
+              className={"k-mcell micro" + state(MICRO)}
+              style={place(MICRO)}
               aria-pressed={picked === MICRO}
               aria-label={WORDS.micro + ": " + micros.summary}
               onClick={() => onPick(MICRO)}

@@ -195,16 +195,48 @@ describe("CriteriaTiles — the voto as tiles, the misure's grammar (VIS-43, his
     const html = renderToStaticMarkup(
       <CriteriaTiles
         data={data}
-        filter={{ lit: ["satiety"], picked: null, onPick: () => {} }}
+        filter={{ lit: ["satiety"], wide: [], picked: null, onPick: () => {} }}
       />,
     );
     expect(html).toContain("k-ctile dim");
     const picked = renderToStaticMarkup(
       <CriteriaTiles
         data={data}
-        filter={{ lit: null, picked: "density", onPick: () => {} }}
+        filter={{ lit: null, wide: ["density"], picked: "density", onPick: () => {} }}
       />,
     );
     expect(picked).toContain('aria-pressed="true"');
+  });
+});
+
+describe("CriteriaTiles wide and scrolling (VIS-43, his §191)", () => {
+  const parts = Array.from({ length: 8 }, (_, i) => ({
+    name: "criterio " + i,
+    key: "c" + i,
+    score: 0.5,
+    weight: 0.1,
+  }));
+  it("a wide criterion leaves the strip and comes first, under the total, with its full name", () => {
+    const html = renderToStaticMarkup(
+      <CriteriaTiles
+        data={{ value: 50, parts, missing: [] }}
+        filter={{ lit: null, wide: ["c3"], picked: "c3", onPick: () => {} }}
+      />,
+    );
+    expect(
+      html.indexOf("k-ctile wide picked") >= 0 ||
+        html.indexOf("k-ctile picked wide") >= 0,
+    ).toBe(true);
+    expect(html.indexOf(">criterio 3<")).toBeLessThan(html.indexOf('class="k-ctiles'));
+  });
+  it("past six tiles the strip scrolls sideways; what does not count comes last", () => {
+    const html = renderToStaticMarkup(
+      <CriteriaTiles
+        data={{ value: 50, parts, missing: ["valore (manca il prezzo)"] }}
+      />,
+    );
+    expect(html).toContain('class="k-ctiles scroll"');
+    expect(html.indexOf("k-ctile none")).toBeGreaterThan(html.indexOf(">criterio 7<"));
+    expect(html).not.toContain("k-cid");
   });
 });

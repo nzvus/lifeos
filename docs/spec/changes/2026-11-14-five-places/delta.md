@@ -243,7 +243,11 @@
   tile per criterion, three a row: its colour, a short name, the points lost («−29», «✓»), its
   arrows (≥ 70 ⇈, ≥ 40 ↑, under ↓); under them its points as a track as long as its weight (the
   heaviest the whole tile), filled to its score, split by ingredient (MOD-61). A criterion that
-  does not count is a dim tile, «–», its reason on hover. Kit `CriteriaTiles`. Shut: unchanged,
+  does not count is a dim tile, «–», its reason on hover. Kit `CriteriaTiles`. Changed by his
+  §191: no colour square; bars always whole (weights live in the total's bar); a neutral ground
+  apart from the misure's; past six tiles two rows scroll sideways, what does not count last; a
+  picked tile takes a row in its colour and widens its two most related tiles of the other
+  strumento in a neutral light (`CRITERION_SOURCES`). Shut: unchanged,
   the number over its mini skyline (§185). Undo: `Criteria` in `PlanBox`.
 - **PAT-105** adds **the filter between misure and voto** (his §181, F1 + F3): a misura picked
   lights the criteria it feeds (FD-51; `MISURA_FEEDS` in `features/food/lines-score.ts`) and dims

@@ -169,11 +169,13 @@ export function Criteria({
   );
 }
 
-/** How the criteria read beside the misure (his §181, §189): lit by a misura, one picked. */
+/** How the criteria read beside the misure (his §181, §189, §191). */
 export type CriteriaFilter = {
-  /** The criteria a picked misura feeds; null: none picked, all lit. */
+  /** The criteria lit (the rest dimmed); null: all. */
   lit: string[] | null;
-  /** The criterion picked (F3): its misure light up. */
+  /** The criteria that take a whole row each, in order, under the total (§191). */
+  wide: string[];
+  /** The criterion picked (F3): in its own colour; the misure that feed it widen too. */
   picked: string | null;
   onPick: (key: string) => void;
 };
@@ -181,14 +183,17 @@ export type CriteriaFilter = {
 const TONES = [1, 0.75, 0.55, 0.38, 0.22];
 /** The voto's band as the misure's arrows (§146): ≥ 70 two up, ≥ 40 one up, under it one down. */
 const level = (v: number): HeatLevel => (v >= MET ? "good" : v >= PART ? "fair" : "bad");
+/** More than this many tiles and the strip scrolls sideways (his §191). */
+const SHOWN = 6;
 
 /**
- * The voto as tiles (his pick V-A, §183, §189), the misure's grammar: first its total — the number
- * in its band's colour and the 100-point bar of its criteria — then each criterion a tile, three
- * a row: its colour, its short name, the points it lost («−29», «✓»), its arrows; under them its
- * points as a track — as long as its weight (the heaviest the whole tile), filled as far as it
- * scored, the fill split by ingredient (MOD-61 `split`, the criterion's colour in shades). What
- * does not count is a dim tile with its name and «–», its reason on hover and for a screen reader.
+ * The voto as tiles (his V-A, §189; §191), the misure's grammar: first its total — the number in
+ * its band's colour and the 100-point bar, where the criteria's weights are seen — then the wide
+ * criteria, each on its own row like a picked misura (name, points lost, arrows, its bar beside),
+ * then the others as tiles in two rows of three: its short name, the points lost («−29», «✓»), its
+ * arrows, under them its bar — always whole, filled as far as it scored, split by ingredient
+ * (MOD-61 `split`) in the criterion's colour. Past six they scroll sideways; what does not count
+ * comes last, dim tiles with «–», its reason on hover and for a screen reader.
  */
 export function CriteriaTiles({
   data,
@@ -199,7 +204,6 @@ export function CriteriaTiles({
   planned?: boolean;
   filter?: CriteriaFilter;
 }) {
-  const top = Math.max(...data.parts.map((q) => q.weight), 0.0001);
   const parts = data.parts.map((q, i) => ({
     ...q,
     k: q.key ?? q.name,
@@ -208,12 +212,55 @@ export function CriteriaTiles({
     max: q.weight * 100,
     got: q.weight * q.score * 100,
   }));
+  const wide = filter?.wide ?? [];
   const state = (k: string) =>
-    filter?.picked === k
-      ? " picked"
-      : filter?.lit && !filter.lit.includes(k)
-        ? " dim"
-        : "";
+    (filter?.picked === k ? " picked" : "") +
+    (wide.includes(k) ? " wide" : "") +
+    (filter?.lit && !filter.lit.includes(k) && filter.picked !== k ? " dim" : "");
+  const tile = (q: (typeof parts)[number]) => {
+    const lost = q.max - q.got;
+    const pieces = q.split
+      ? Object.entries(q.split)
+          .filter(([, x]) => x > 0)
+          .sort((a, b) => b[1] - a[1])
+      : [];
+    const sum = pieces.reduce((a, [, x]) => a + x, 0) || 1;
+    return (
+      <button
+        key={q.k}
+        type="button"
+        className={"k-ctile" + (lost < 0.5 ? " full" : "") + state(q.k)}
+        style={id(q.i)}
+        aria-pressed={filter?.picked === q.k}
+        aria-label={`${q.name}: ${F.n(q.got, 0)} su ${F.n(q.max, 0)}`}
+        {...(filter ? { onClick: () => filter.onPick(q.k) } : {})}
+      >
+        <FitLine className="k-line g1">
+          <span className="nm">{wide.includes(q.k) ? q.name : (q.short ?? q.name)}</span>
+          <b className="k-num b3">{lost >= 0.5 ? "−" + F.n(lost, 0) : "✓"}</b>
+          <Verdict level={level(q.v)} />
+        </FitLine>
+        <span className="k-track" aria-hidden="true">
+          {pieces.length > 1 ? (
+            pieces.map(([key, x], n) => (
+              <span
+                key={key}
+                className="k-seg"
+                style={{
+                  width: ((x / sum) * q.v).toFixed(1) + "%",
+                  opacity: TONES[Math.min(TONES.length - 1, n)],
+                }}
+              />
+            ))
+          ) : (
+            <span className="k-seg" style={{ width: q.v + "%" }} />
+          )}
+        </span>
+      </button>
+    );
+  };
+  const rest = parts.filter((q) => !wide.includes(q.k));
+  const count = rest.length + data.missing.length;
   return (
     <div className={"k-critview k-ctiles-all" + (planned ? " planned" : "")}>
       <div className="k-ctotal">
@@ -247,54 +294,12 @@ export function CriteriaTiles({
           ))}
         </div>
       </div>
-      <div className="k-ctiles">
-        {parts.map((q) => {
-          const lost = q.max - q.got;
-          const pieces = q.split
-            ? Object.entries(q.split)
-                .filter(([, x]) => x > 0)
-                .sort((a, b) => b[1] - a[1])
-            : [];
-          const sum = pieces.reduce((a, [, x]) => a + x, 0) || 1;
-          return (
-            <button
-              key={q.k}
-              type="button"
-              className={"k-ctile" + (lost < 0.5 ? " full" : "") + state(q.k)}
-              style={id(q.i)}
-              aria-pressed={filter?.picked === q.k}
-              aria-label={`${q.name}: ${F.n(q.got, 0)} su ${F.n(q.max, 0)}`}
-              {...(filter ? { onClick: () => filter.onPick(q.k) } : {})}
-            >
-              <FitLine className="k-line g1">
-                <span className="k-cid" aria-hidden="true" />
-                <span className="nm">{q.short ?? q.name}</span>
-                <b className="k-num b3">{lost >= 0.5 ? "−" + F.n(lost, 0) : "✓"}</b>
-                <Verdict level={level(q.v)} />
-              </FitLine>
-              <span
-                className="k-track"
-                aria-hidden="true"
-                style={{ width: ((q.weight / top) * 100).toFixed(1) + "%" }}
-              >
-                {pieces.length > 1 ? (
-                  pieces.map(([key, x], n) => (
-                    <span
-                      key={key}
-                      className="k-seg"
-                      style={{
-                        width: ((x / sum) * q.v).toFixed(1) + "%",
-                        opacity: TONES[Math.min(TONES.length - 1, n)],
-                      }}
-                    />
-                  ))
-                ) : (
-                  <span className="k-seg" style={{ width: q.v + "%" }} />
-                )}
-              </span>
-            </button>
-          );
-        })}
+      {wide.flatMap((k) => {
+        const q = parts.find((x) => x.k === k);
+        return q ? [tile(q)] : [];
+      })}
+      <div className={"k-ctiles" + (count > SHOWN ? " scroll" : "")}>
+        {rest.map(tile)}
         {data.missing.map((m) => {
           const [name, reason] = why(m);
           return (

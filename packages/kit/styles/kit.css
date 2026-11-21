@@ -6878,32 +6878,24 @@ button.k-mrow:active {
   background: var(--kin-t2);
 }
 
-/* ---------- §184, his W2 (§187): a misura picked takes the whole row, first, as low as the
-   others — icon, number, arrows, its name, word and share side by side, then its bar filling the
-   rest; the other five in one row under it ---------- */
+/* ---------- §184, his W2 (§187), §191: a wide misura takes a whole row, first, as low as the
+   others — icon, number, arrows, its share, word and name side by side, its bar filling the rest;
+   several can be wide, one under the other; the rest share one row (columns set by the piece) */
 .k-mmore {
   display: none;
 }
-.k-box.bands .k-ninline.rows:has(> .picked) {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-/* the kcal among the five: as wide as its number needs, so it never wraps (his §187) */
-.k-box.bands .k-ninline.rows:has(> .picked:not(.kcal)) {
-  grid-template-columns: minmax(0, 1.3fr) repeat(4, minmax(0, 1fr));
-}
-.k-box.bands .k-ninline.rows > .picked {
+.k-box.bands .k-ninline.rows > .wide {
   grid-column: 1 / -1;
-  order: -1;
   flex-direction: row;
   align-items: center;
   gap: 8px;
   padding: 0 var(--cell-x);
   min-height: var(--cell-h);
 }
-.k-box.bands .k-ninline.rows > .picked > .k-line {
+.k-box.bands .k-ninline.rows > .wide > .k-line {
   flex: 0 0 auto;
 }
-.k-box.bands .k-ninline.rows > .picked > .k-mmore {
+.k-box.bands .k-ninline.rows > .wide > .k-mmore {
   display: flex;
   flex: 0 1 auto;
   align-items: baseline;
@@ -6914,7 +6906,7 @@ button.k-mrow:active {
   text-overflow: ellipsis;
   font-size: var(--fs-b3);
 }
-.k-box.bands .k-ninline.rows > .picked > .k-track {
+.k-box.bands .k-ninline.rows > .wide > .k-track {
   flex: 1 1 40px;
   min-width: 40px;
   margin-top: 0;
@@ -6924,9 +6916,9 @@ button.k-mrow:active {
   font-size: var(--fs-b4);
   color: var(--muted);
 }
-/* a narrow phone: the five small tiles keep icon, number and bar; their arrows show when picked */
+/* a narrow phone: the small tiles beside a wide one keep icon, number and bar; arrows when wide */
 @media (max-width: 360px) {
-  .k-box.bands .k-ninline.rows:has(> .picked) > :not(.picked) .k-verdict {
+  .k-box.bands .k-ninline.rows:has(> .wide) > :not(.wide) .k-verdict {
     display: none;
   }
 }
@@ -6971,35 +6963,64 @@ button.k-mrow:active {
 .k-ctotal > .k-cpts {
   flex: 1 1 auto;
 }
-/* the criteria: three a row */
+/* ---------- §191: the voto's tiles a shade apart from the misure's; bars always whole; the wide
+   ones on their own rows under the total; the rest in two rows of three, sideways past six; the
+   picked tile in its colour, the ones wide because of it in a neutral light; more room up and
+   down ---------- */
+.k-box.bands {
+  --vtile: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.k-box.bands .k-mcell {
+  padding: 8px 6px 7px;
+}
+.k-box.bands .k-mcell.wide:not(.picked) {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.k-ctotal {
+  min-height: 32px;
+  padding: 6px var(--cell-x, 10px);
+  background: var(--vtile);
+}
+.k-ctotal .k-cpts .bar {
+  height: 6px;
+}
 .k-ctiles {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--gap, 4px);
+}
+.k-ctiles.scroll {
+  grid-template-columns: none;
+  grid-template-rows: repeat(2, auto);
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 2 * var(--gap, 4px)) / 3.3);
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.k-ctiles.scroll::-webkit-scrollbar {
+  display: none;
 }
 .k-ctile {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 5px;
   min-width: 0;
-  padding: 6px 6px 5px;
+  padding: 8px 6px 7px;
   border: 0;
   border-radius: 8px;
-  background: var(--tile);
+  background: var(--vtile);
   color: var(--ink);
   font: inherit;
   cursor: pointer;
-}
-.k-ctile .k-cid {
-  background: var(--id);
 }
 .k-ctile .nm {
   font-size: var(--fs-b3);
 }
 .k-ctile > .k-track {
-  align-self: flex-start;
+  align-self: stretch;
   display: flex;
   height: 8px;
   border-radius: 4px;
@@ -7010,15 +7031,31 @@ button.k-mrow:active {
   height: 100%;
   background: var(--id);
 }
+.k-ctile.wide {
+  flex-direction: row;
+  gap: 8px;
+  min-height: var(--cell-h, 36px);
+  padding: 0 var(--cell-x, 10px);
+}
+.k-ctile.wide > .k-line {
+  flex: 0 0 auto;
+}
+.k-ctile.wide > .k-track {
+  align-self: center;
+  flex: 1 1 40px;
+  min-width: 40px;
+}
+.k-ctile.wide:not(.picked) {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
 .k-ctile.picked {
-  background: color-mix(in srgb, var(--id) 24%, transparent);
+  background: color-mix(in srgb, var(--id) 26%, transparent);
 }
 .k-ctile.none {
   opacity: 0.5;
   cursor: default;
 }
 .k-ctile.none > .k-track {
-  width: 100%;
   background: repeating-linear-gradient(
     135deg,
     color-mix(in srgb, var(--muted) 40%, transparent) 0 2px,

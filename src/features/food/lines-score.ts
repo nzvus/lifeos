@@ -33,17 +33,20 @@ export const PART_SHORT: Record<string, string> = {
   timing: "momento",
 };
 /**
- * Which criteria each misura feeds (FD-51; his §181, §189 «filtro»): a misura picked lights
- * these, a criterion picked lights the misure that feed it. The kcal feed every criterion «per
- * 100 kcal»; here only those they decide.
+ * The misure each criterion is made from, the most important first (FD-51; his §181, §189,
+ * §191): a criterion picked widens its first two misure and lights the rest; a misura picked
+ * lights the criteria it feeds and widens the two that weigh most. The kcal feed every criterion
+ * «per 100 kcal»; here only those they decide. Micro holds the limits' salt (§190).
  */
-export const MISURA_FEEDS: Record<string, string[]> = {
-  kcal: ["fit", "variety", "timing"],
-  protein: ["density", "satiety", "fit", "timing"],
-  carbs: ["carbsQuality", "limits"],
-  fat: ["fatQuality", "limits", "density"],
-  fiber: ["density", "satiety", "carbsQuality"],
-  micro: ["density", "limits"],
+export const CRITERION_SOURCES: Record<string, string[]> = {
+  density: ["protein", "micro", "fiber", "fat"],
+  limits: ["micro", "fat", "carbs"],
+  fit: ["kcal", "protein"],
+  carbsQuality: ["carbs", "fiber"],
+  fatQuality: ["fat"],
+  satiety: ["protein", "fiber"],
+  variety: ["kcal"],
+  timing: ["protein", "kcal"],
 };
 /** Why a criterion does not count for this meal (his 19 Nov: «che significa "senza: …"?»). */
 const MISSING_WHY: Record<string, string> = {
