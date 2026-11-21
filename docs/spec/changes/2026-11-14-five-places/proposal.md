@@ -2050,6 +2050,25 @@
     (only the amount; a voce's lines changed in place needs a voce verb, ADR-0007 — next with H2);
     the dish under the role on its own line (it spilled out of the head). Seen: the 9 Nov local
     pasto has no voto (its day has no targets locally), not a fault of the box.
+203. **21 Nov, his word on §202 (verbatim):** «i pasti nella timeline: perché il titolo cosi piccolo,
+    perché quel multiplier è formattato cosi? e il voto? dove lo metti? inoltre ti ricordo che la
+    "cena" per esempio puo essere composta da piu pasti o pasti con ingredienti. cosa manca? e poi
+    vorrei vederlo per bene nella timeline come viene renderizzato. rileggi quello che c'è da sapere
+    su queste cose prima di farle»
+204. **21 Nov, Claude's reading of §203 and proposal** (photos `review/2026-11-21/h1/now-day-*`,
+    7 Nov): (1) the title is the role at the row's size — one step up and bold everywhere (his B);
+    (2) the multiplier is still PAT-101's porzioni stepper in the actions row («− × 0,5 +») —
+    instead the dish becomes a tile under the role, its number before its name as the kin's
+    («0,5 Gnocchi al ragù», no «×», §163), a tap on the number opens − 0,5 + in place (PAT-13);
+    (3) the voto is in the box as tiles when the meal has one — 9 Nov has none locally (no targets
+    for those days), 7 Nov has it; shut, the mini voto; (4) what is missing: a role's group (VIS-61,
+    `mealGroups`: «Cena» · 2 voci) is still the old Box (old criteria list, «Come valutiamo ›», the
+    old bars, a «Nutrienti» door) wrapping the new boxes. Proposal: the group is **one pasto box of
+    the whole cena** (misure and voto of the merged meal); its **voci a row of tiles like a
+    pasto's parents** («0,5 MERLUZZO…», «1 Gnocchi…», each in its tone; «+» = «Aggiungi a cena»);
+    the Ingredienti half lists every ingredient with its ground shared by voce tone; a tap on a
+    voce lights its pieces (A4), a second opens that voce's own box under the row (its porzioni,
+    elimina). A voce of loose ingredients is a voce like any other. Asked: «yc».
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
