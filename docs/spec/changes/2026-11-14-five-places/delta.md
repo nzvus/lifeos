@@ -264,4 +264,6 @@
   (its moment's icon and word, a tick fatto ⇄ previsto), shut the Elenco's row with the moment's
   icon first. **PAT-101** changes: a stepped value (porzioni) is a bare number that opens in place
   into − n + (as a parent's multiplier, §163).
+- **VIS-42** adds (his §207): in a box of tiles the drawing lies over them, see-through, in the
+  lower right corner, with the same rest, turn-in and growth on open.
 

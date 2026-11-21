@@ -7163,40 +7163,39 @@ button.k-mrow:active {
 .k-box.bands .k-doorbar {
   padding: var(--gap) 0 0;
 }
-/* the band over a day's meal (his §205): its moment in the head's colours, a tick at its end; the
-   head's icon then lives only here */
+/* the band over a day's meal (his §205, §207): three tiles in the head's colours — the moment's
+   icon, its word, the tick (filled in the moment's colour when done) */
 .k-box.bands > .k-moment {
-  position: relative;
-  z-index: 2;
+  display: flex;
+  gap: var(--gap);
+  margin-bottom: var(--gap);
+}
+.k-mtile {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
   min-height: 32px;
-  margin-bottom: var(--gap);
-  padding: 0 4px 0 var(--cell-x);
   border-radius: 8px;
   background: color-mix(in srgb, var(--fam) 26%, transparent);
+}
+.k-mtile.icon {
+  width: 32px;
+}
+.k-mtile.k-label {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+  padding: 0 var(--cell-x);
   font-family: var(--font-display);
   font-weight: 700;
 }
-.k-box.bands > .k-moment > .k-label {
-  flex: 1 1 auto;
-}
-.k-tick {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border: 1.5px solid var(--muted);
-  border-radius: 8px;
-  background: transparent;
+.k-mtile.k-tick {
+  width: 32px;
+  border: 0;
   color: transparent;
   cursor: pointer;
 }
-.k-tick.on {
-  border-color: var(--herb);
-  background: var(--herb);
+.k-mtile.k-tick.on {
+  background: var(--fam);
   color: var(--paper);
 }
 .k-box.bands:has(> .k-moment) > .k-top > .k-lead {
@@ -7204,4 +7203,30 @@ button.k-mrow:active {
 }
 .k-tick .k-glyph {
   color: inherit;
+}
+
+/* the box drawing in a box of tiles (his §207: «i disegni in trasparenza e le animazioni di
+   apertura»): over the tiles, see-through, in the lower right corner; shut it rests tilted, on
+   open it grows and turns into its richer cousin, the one timing (VIS-42, VIS-90) */
+.k-box.bands > .k-artclip {
+  z-index: 3;
+}
+.k-row .k-box.bands .k-art,
+.k-box.bands .k-art {
+  display: block;
+  left: auto;
+  right: -14px;
+  top: auto;
+  bottom: -16px;
+  width: 76px;
+  height: 76px;
+  margin-top: 0;
+}
+.k-row .k-box.bands:not(.is-open) .k-art.a1,
+.k-box.bands:not(.is-open) .k-art.a1 {
+  opacity: 0.1;
+  animation: k-art-in var(--t-box) var(--ease) backwards;
+}
+.k-box.bands.is-open .k-art.a2 {
+  opacity: 0.1;
 }

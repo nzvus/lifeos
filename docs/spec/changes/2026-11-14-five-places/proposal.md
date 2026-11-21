@@ -2087,6 +2087,15 @@
     number that opens into − n + (`StepTile`). Less room round every box: the tiles 5 px from the
     contour (they were 16: a list row's 12 px padding plus 4), the rims thin and close to it, in
     the Elenco too.
+207. **21 Nov, his word on §206 (verbatim):** «anche la spunta deve avere la stessa palette. e
+    comunque ti ricordi i disegni in trasparenza e le animazioni di apertura? come li replicheresti
+    qui? e comunque l'icona della cena da aperta rimane una tile separaa rispetto a "cena" e anche
+    la spunt adeve essere una tile separata. comunque andiamo avanti e dimmi poi se cambiare chat»
+208. **21 Nov, built on §207** (`review/2026-11-21/h1/v2-*`, `band-box.png`): the moment band is three
+    tiles — the icon, the word, the tick — in the head's colours; the tick filled in the moment's
+    colour when done. The box drawing (VIS-42) is back in a box of tiles: over them, see-through
+    (10 %), in the lower right corner; shut it turns in once on load and rests, open it grows and
+    turns into its richer cousin, on the one timing (a list row used to hide it: `display: none`).
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

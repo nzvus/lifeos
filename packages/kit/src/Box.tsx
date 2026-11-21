@@ -329,12 +329,15 @@ export function Box({
           {/* The head's parts on one centre line (his 15 Nov «i numeri rispetto alle
               intestazioni e i bottoni sono sfalsati»): title, number, score and action. */}
           {expanded && boxBand && (
+            // three tiles (his §207): the moment's icon, its word, the tick
             <div className="k-moment">
-              <Glyph of={of} size="s" />
-              <span className="k-label">{boxBand.label}</span>
+              <span className="k-mtile icon">
+                <Glyph of={of} size="s" />
+              </span>
+              <span className="k-mtile k-label">{boxBand.label}</span>
               <button
                 type="button"
-                className={"k-tick" + (boxBand.done ? " on" : "")}
+                className={"k-mtile k-tick" + (boxBand.done ? " on" : "")}
                 aria-pressed={boxBand.done}
                 aria-label={boxBand.tick}
                 onClick={boxBand.onTick}
