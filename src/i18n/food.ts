@@ -35,6 +35,8 @@ export const food = {
       nova: "NOVA",
       price: "€/kg",
       packs: "Confezioni",
+      pack: "Confezione",
+      newPack: "+ Confezione",
       group: "Gruppo",
     },
     halves: {
@@ -44,6 +46,7 @@ export const food = {
     },
     taken: "Questo cibo ha già questa marca.",
     gone: "Questo cibo non c’è più.",
+    packBad: "Scrivi quanti grammi ha la confezione.",
     uses: (n: number) => F.plural(n, "volta", "volte") + " in 90 giorni",
     mean: (count: number, spread: string) =>
       `Media di ${count} marche, pesata su quanto mangi ciascuna${spread}.`,

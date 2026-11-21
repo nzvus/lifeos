@@ -17,8 +17,8 @@ export type Product = {
   key: string;
   /** Its id in the catalog, for «+» from it (§197). */
   id?: string;
-  /** Its packs («500 g»; his §217). */
-  packs?: string[];
+  /** Its packs («500 g»; his §217), each with its size when known (§221). */
+  packs?: { id: string; name: string; size: number | null }[];
   name: string;
   uses: number;
   perKg: number | null;

@@ -19,6 +19,7 @@ import {
   type PlanHalves,
 } from "@lifeos/kit";
 import { planSlots } from "@/features/box/slots";
+import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food as foodWords } from "@/i18n/food";
 import { training } from "@/i18n/training";
 import { pickProduct, type LibraryRow, type Product } from "./library";
@@ -33,12 +34,19 @@ const W = foodWords.brands;
  * Its other values as tiles (his §217–§218: all shown, each label value edited in place): the
  * limits, NOVA, its price, its packs, its group.
  */
+type Packs = NonNullable<Product["packs"]>;
+/** A marca's packs changed in place (his §221): one added, or one's size. */
+type PackSave = {
+  add: (size: number) => Promise<string | null>;
+  set: (formatId: string, size: number) => Promise<string | null>;
+};
 function facts(
   v: Record<string, number>,
   perKg: number | null,
   save: Save | undefined,
-  packs?: string[],
+  packs?: Packs,
   group?: string,
+  pack?: PackSave,
 ): Fact[] {
   const label = (k: string, name: string, unit: string): Fact => ({
     key: k,
@@ -55,10 +63,39 @@ function facts(
       key: "price",
       label: W.facts.price,
       shown: perKg !== null ? F.num(perKg, "€") : "—",
+      // his §221: a plain field, €/kg typed, kept as cents per 100
+      ...(save
+        ? { edit: { value: perKg ?? 0, save: (n: number) => save("cents", n * 10) } }
+        : {}),
     },
-    ...(packs?.length
-      ? [{ key: "packs", label: W.facts.packs, shown: packs.join(" · ") }]
-      : []),
+    // a marca: each pack its tile, its size changed in place, «+» adds one (his §221);
+    // the cibo itself: all its marche's packs, shown
+    ...(pack
+      ? [
+          ...(packs ?? []).map((p): Fact => ({
+            key: "pack:" + p.id,
+            label: W.facts.pack,
+            shown: p.name,
+            ...(p.size !== null
+              ? { edit: { value: p.size, save: (n: number) => pack.set(p.id, n) } }
+              : {}),
+          })),
+          {
+            key: "pack:new",
+            label: W.facts.packs,
+            shown: W.facts.newPack,
+            edit: { value: 0, save: (n: number) => pack.add(n) },
+          },
+        ]
+      : packs?.length
+        ? [
+            {
+              key: "packs",
+              label: W.facts.packs,
+              shown: packs.map((p) => p.name).join(" · "),
+            },
+          ]
+        : []),
     ...(group ? [{ key: "group", label: W.facts.group, shown: group }] : []),
   ];
 }
@@ -134,9 +171,12 @@ export function FoodPlanBox({
   actions,
   onAddBrand,
   onEdit,
+  onPack,
   sources,
   startOpen,
 }: {
+  /** A marca's packs in place (his §221). */
+  onPack?: Pick<NonNullable<VerbServer["brand"]>, "addPack" | "setPack">;
   actions: PlanAction[];
   /** Open from the start (`?cerca=` named it, his §210). */
   startOpen?: boolean;
@@ -161,7 +201,7 @@ export function FoodPlanBox({
   value: (values: Record<string, number>) => string;
 }) {
   const ps = r.products ?? [];
-  const unit = r.unit ?? "g";
+  const unit = r.unit === "ml" ? "ml" : "g";
   const group = r.of?.["group"];
   const groupWord = group ? ICONS.foodGroups[group]?.[0] : undefined;
   const cents = r.values["cents"];
@@ -177,7 +217,19 @@ export function FoodPlanBox({
       },
       slots: foodSlots(),
       misure: misure(shown, saver("product", p.id)),
-      facts: facts(p.values, p.perKg, saver("product", p.id), p.packs),
+      facts: facts(
+        p.values,
+        p.perKg,
+        saver("product", p.id),
+        p.packs,
+        undefined,
+        onPack && p.id
+          ? {
+              add: (n) => onPack.addPack(p.id!, n, unit),
+              set: (id, n) => onPack.setPack(id, n, unit),
+            }
+          : undefined,
+      ),
       halves: halves(shown, r.food.usedIn, unit),
     };
   };

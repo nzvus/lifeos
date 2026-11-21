@@ -121,6 +121,15 @@ export const LABEL_FIELDS = [
   { key: "nova", type: "integer", min: 1, max: 4, question: "name" },
 ] as const satisfies CatalogTypeInput["fields"];
 
+/** Its own price, in cents per 100 g or ml, typed in place (his §221: no purchase history). */
+const PRICE = {
+  key: "cents",
+  type: "number",
+  unit: "cent",
+  min: 0,
+  max: 100000,
+} as const;
+
 const DECLARED: CatalogTypeInput[] = [
   {
     key: "food",
@@ -129,7 +138,7 @@ const DECLARED: CatalogTypeInput[] = [
     hue: "food",
     storage: { table: "catalog_items", catalog: "food" },
     family: { rule: "levels", parent: null },
-    fields: [...LABEL_FIELDS],
+    fields: [...LABEL_FIELDS, PRICE],
     capture: "form",
     // «Parti da» is absorbed by «+» on its marche (his §217): a new marca from the most used
     verbs: ALL.filter((v) => v !== "startFrom"),
@@ -143,7 +152,7 @@ const DECLARED: CatalogTypeInput[] = [
     hue: "food",
     storage: { table: "catalog_items", catalog: "product" },
     family: { rule: "levels", parent: "food" },
-    fields: [...LABEL_FIELDS],
+    fields: [...LABEL_FIELDS, PRICE],
     capture: "form",
     verbs: ALL,
     list: { sort: ["use", "name"], search: ["name", "brand", "barcode"] },

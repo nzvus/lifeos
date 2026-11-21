@@ -29,7 +29,7 @@ import {
 } from "./choices";
 import { COMPOUND_FIELDS } from "./compounds";
 import { INTAKE_FIELDS } from "./intake";
-import { choicePrices, formatPrices } from "./cost";
+import { choicePrices, formatPrices, PRICE_FIELD } from "./cost";
 import { FIBRE_TYPES, KIND_FIELDS } from "./kinds";
 import { ESTIMATE_FIELDS } from "./meal";
 import { basesOf, expandParts, resolveParts } from "../catalog/family";
@@ -85,6 +85,8 @@ export async function readFoodChoices(
             ...KIND_FIELDS,
             FIBRE_TYPES,
             "unit",
+            // its own price, typed in place (his §221)
+            PRICE_FIELD,
             ...FOOD_DRAWING_FIELDS,
           ]),
         ),
@@ -250,16 +252,19 @@ export async function readFoodFormats(
   }));
 }
 
+export type Pack = { id: string; name: string; size: number | null };
+
 /**
- * Every live format's name by its product (ADR-0060), in one read for the Elenco's boxes: a
- * marca's packs («500 g», «1 kg»; his §217 «grammi»).
+ * Every live format by its product (ADR-0060), in one read for the Elenco's boxes: a marca's
+ * packs («500 g», «1 kg»; his §217 «grammi», §221), each with its size when known.
  */
-export async function readFormatNames(
-  db: Db,
-  owner: Owner,
-): Promise<Map<string, string[]>> {
+export async function readPacks(db: Db, owner: Owner): Promise<Map<string, Pack[]>> {
   const rows = await db
-    .select({ productId: catalogItems.parentId, name: catalogItems.name })
+    .select({
+      id: catalogItems.id,
+      productId: catalogItems.parentId,
+      name: catalogItems.name,
+    })
     .from(catalogItems)
     .where(
       and(
@@ -268,9 +273,30 @@ export async function readFormatNames(
         isNull(catalogItems.deletedAt),
       ),
     );
-  const by = new Map<string, string[]>();
+  if (rows.length === 0) return new Map();
+  const sizes = await db
+    .select({ itemId: catalogValues.itemId, num: catalogValues.num })
+    .from(catalogValues)
+    .where(
+      and(
+        ownedBy(catalogValues, owner),
+        inArray(
+          catalogValues.itemId,
+          rows.map((r) => r.id),
+        ),
+        eq(catalogValues.field, "size"),
+      ),
+    );
+  const size = new Map(
+    sizes.map((x) => [x.itemId, x.num === null ? null : Number(x.num)]),
+  );
+  const by = new Map<string, Pack[]>();
   for (const r of rows)
-    if (r.productId) by.set(r.productId, [...(by.get(r.productId) ?? []), r.name]);
+    if (r.productId)
+      by.set(r.productId, [
+        ...(by.get(r.productId) ?? []),
+        { id: r.id, name: r.name, size: size.get(r.id) ?? null },
+      ]);
   return by;
 }
 

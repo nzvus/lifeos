@@ -484,7 +484,9 @@ function List({
                 value={(values) => value({ ...r, values })}
                 actions={acts(r)}
                 sources={CRITERION_SOURCES}
-                {...(server.brand ? { onAddBrand: server.brand.add } : {})}
+                {...(server.brand
+                  ? { onAddBrand: server.brand.add, onPack: server.brand }
+                  : {})}
                 {...(verbs.editValue ? { onEdit: verbs.editValue } : {})}
               />
             ) : (

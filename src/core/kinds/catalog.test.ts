@@ -97,8 +97,10 @@ describe("catalog types in the registry (MOD-01, MOD-02)", () => {
 
   it("MOD-02 the label fields are the values a food line snapshots (core/food)", () => {
     expect(LABEL_FIELDS.map((f) => f.key)).toEqual([...SNAPSHOT_FIELDS]);
+    // and its own price per 100, typed in place (his §221), which a line snapshots as `cents`
     expect(catalogType("product")!.fields.map((f) => f.key)).toEqual([
       ...SNAPSHOT_FIELDS,
+      "cents",
     ]);
   });
 

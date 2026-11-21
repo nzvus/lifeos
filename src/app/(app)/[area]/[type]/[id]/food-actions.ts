@@ -19,6 +19,7 @@ import {
   createProduct,
   createProductFrom,
   productByBrand,
+  setPackSize,
   type FoodValueError,
 } from "@/core/food/edit";
 import { isValidGtin } from "@/core/food/barcode";
@@ -212,6 +213,45 @@ export async function addBrand(
   );
   if (made === "taken") return foodWords.brands.taken;
   if (made === "gone") return foodWords.brands.gone;
+  revalidatePath("/", "layout");
+  return null;
+}
+
+/**
+ * A marca's packs in its box (his §221): a size typed adds a pack (`productId`) or changes one
+ * (`formatId`), its name the size itself («750 g»). Null when done, else why not.
+ */
+export async function addPack(
+  productId: string,
+  size: number,
+  unit: "g" | "ml",
+): Promise<string | null> {
+  if (!(size > 0)) return foodWords.brands.packBad;
+  const made = await createFormat(await getDb(), await requireOwner(), productId, {
+    name: F.num(size, unit),
+    unit,
+    size: String(size),
+    barcode: null,
+  });
+  if (!made) return foodWords.brands.gone;
+  revalidatePath("/", "layout");
+  return null;
+}
+
+export async function setPack(
+  formatId: string,
+  size: number,
+  unit: "g" | "ml",
+): Promise<string | null> {
+  if (!(size > 0)) return foodWords.brands.packBad;
+  const ok = await setPackSize(
+    await getDb(),
+    await requireOwner(),
+    formatId,
+    String(size),
+    F.num(size, unit),
+  );
+  if (!ok) return foodWords.brands.gone;
   revalidatePath("/", "layout");
   return null;
 }

@@ -46,6 +46,13 @@ export type VerbServer = {
   /** A cibo's marche from its box (his §197): «+» makes one from the most used (`fromId`). */
   brand?: {
     add: (foodId: string, name: string, fromId: string | null) => Promise<string | null>;
+    /** A marca's packs in its box (his §221): one added, or one's size changed. */
+    addPack: (
+      productId: string,
+      size: number,
+      unit: "g" | "ml",
+    ) => Promise<string | null>;
+    setPack: (formatId: string, size: number, unit: "g" | "ml") => Promise<string | null>;
   };
 };
 

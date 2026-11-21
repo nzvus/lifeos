@@ -4,8 +4,8 @@ import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
-import { readFoodChoices, readFoodFormats, readFormatNames } from "./catalog";
-import { createFormat, readFoodByBarcode } from "./edit";
+import { readFoodChoices, readFoodFormats, readPacks } from "./catalog";
+import { createFormat, readFoodByBarcode, setPackSize } from "./edit";
 
 // objects.md §8 test 4: his Gnocchi Nonna Mia, two formats, two prices per kg.
 describe("a food's formats and their price per kg (ADR-0055, ADR-0060)", () => {
@@ -78,16 +78,48 @@ describe("a food's formats and their price per kg (ADR-0055, ADR-0060)", () => {
 
   it("every marca's packs in one read, by its product (his §217)", async () => {
     const formats = await readFoodFormats(db, a, food, "2026-11-03");
-    const names = await readFormatNames(db, a);
-    expect(names.get(formats[0]!.productId)).toEqual(
-      expect.arrayContaining(["gnocchi", "gnocchetti"]),
+    const packs = await readPacks(db, a);
+    expect(packs.get(formats[0]!.productId)?.map((p) => [p.name, p.size])).toEqual(
+      expect.arrayContaining([
+        ["gnocchi", 1000],
+        ["gnocchetti", 500],
+      ]),
     );
     // another owner's packs are never read
     expect([
       ...(
-        await readFormatNames(db, { id: "00000000-0000-0000-0000-000000000000" } as never)
+        await readPacks(db, { id: "00000000-0000-0000-0000-000000000000" } as never)
       ).keys(),
     ]).toEqual([]);
+  });
+
+  it("a price typed on the marca wins over its purchases (his §221: a plain field)", async () => {
+    const before = (await readFoodChoices(db, a, "2026-11-03")).find(
+      (c) => c.brand === "Nonna Mia",
+    )!;
+    await db.insert(s.catalogValues).values({
+      userId: a.id,
+      itemId: before.productId!,
+      field: "cents",
+      num: "25",
+    });
+    const after = (await readFoodChoices(db, a, "2026-11-03")).find(
+      (c) => c.brand === "Nonna Mia",
+    )!;
+    expect(Number(after.per100["cents"]) / 10).toBe(2.5);
+    await db.delete(s.catalogValues).where(eq(s.catalogValues.field, "cents"));
+  });
+
+  it("a pack's size changed in place renames it (his §221); another owner's never", async () => {
+    const [first] = (await readPacks(db, a)).values().next().value!;
+    expect(await setPackSize(db, a, first!.id, "750", "750 g")).toBe(true);
+    const again = [...(await readPacks(db, a)).values()]
+      .flat()
+      .find((p) => p.id === first!.id)!;
+    expect([again.name, again.size]).toEqual(["750 g", 750]);
+    const other = { id: "00000000-0000-0000-0000-000000000000" } as never;
+    expect(await setPackSize(db, other, first!.id, "1", "1 g")).toBe(false);
+    await setPackSize(db, a, first!.id, String(first!.size), first!.name);
   });
 
   it("a barcode lives on its format and a scan finds the food through it (objects.md §8 test 6)", async () => {

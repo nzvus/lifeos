@@ -163,7 +163,8 @@ his «3 sì»). Next: «Unisci» as a band; the voto bar following the view (A1)
 - [x] G7 His §215: the drawing shut stays lower left; the servings tile «× n», drawn better (§216).
 - [x] G8 His §217–§219: no «Parti da» on a cibo; all its data shown (facts, Micro, halves
   «Nutrienti» | «Usato in»), a marca's own and edited in place; no name in a picked misura (§220).
-- [ ] G9 Asked (§220): changing a price and a pack in place.
+- [x] G9 His §221: price a plain field in place; packs one tile each, changed and added (§223).
+- [ ] G10 His §222: every micro, kind and source on a cibo, as on a pasto, changed in place (asked).
 - [ ] G4 The esercizio box on the tiles (with D/E): the «Panca piana» sample is the §132 layout.
 - [ ] F8 Found 21 Nov: a shut row at 320 px crushes icon, title and value (kit `cosa-box-320`,
   the cibo; there before §178). Less in the Elenco now its rows have no icon; fix with D.

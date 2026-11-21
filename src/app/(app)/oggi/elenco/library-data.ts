@@ -11,7 +11,8 @@ import {
   readFoodChoices,
   readFoodEstimates,
   readRecipeChoices,
-  readFormatNames,
+  readPacks,
+  type Pack,
 } from "@/core/food/catalog";
 import { readMicroTargets } from "@/core/day";
 import { readTargetsFor } from "@/core/energy";
@@ -53,9 +54,7 @@ export async function readLibrary(
     readRecipeChoices(db, owner, today, foods),
     readExercises(db, owner),
     readExerciseLog(db, owner),
-    scoreFoods
-      ? readFormatNames(db, owner)
-      : Promise.resolve(new Map<string, string[]>()),
+    scoreFoods ? readPacks(db, owner) : Promise.resolve(new Map<string, Pack[]>()),
   ]);
   // Read once for whichever list is judged: the foods per 100 kcal, the pasti per porzione.
   const refs =

@@ -2157,6 +2157,18 @@
     pasti with it and their grams). A marca picked shows its own values and saves to itself. A
     picked misura no longer writes its name (no «Proteine», pasti too). **Asked:** how a price
     and a pack are changed in place (a price is a purchase, a pack a format: not label values).
+221. **21 Nov, his answer to §220:** «Plain price field» — €/kg is the marca's own value, typed in
+    place, no purchase history; packs as recommended (a pack size typed adds that pack or changes
+    the one shown; one tile each).
+222. **21 Nov, his word (verbatim):** «si ma tutti i micronutrienti? come vengono mostrati nei pasti?
+    perché vorrei fare lo stesso qui ma qui si devono poter cambiare . lo stesso vale per i
+    nutrienti e le origni o sbaglio? o come potrebbe funzionare?»
+223. **21 Nov, built on his §221** (checked on his data, local: «Prova G2» €/kg 2,90 € with
+    «Salvato · Annulla», a pack 500 g added then changed to 750 g): €/kg is a declared field of
+    cibo and marca (`cents` per 100, registry), typed in place, and a typed price wins over
+    purchases (`readFoodChoices`); a marca's packs are one tile each (`readPacks`), a size typed
+    changes it and its name (`setPackSize`), «+ Confezione» adds one; the cibo shows all its
+    marche's packs.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

@@ -16,6 +16,7 @@ const LABEL = {
   fibre: "Fibre",
   salt: "Sale",
   nova: "NOVA",
+  cents: "Prezzo per 100 (centesimi)",
 };
 
 export const objects = {

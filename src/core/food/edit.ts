@@ -189,6 +189,41 @@ export async function createProductFrom(
 }
 
 /**
+ * A pack's size changed in place (his §221): its size and its name («750 g») together; false
+ * when the format is not a live one of the owner.
+ */
+export async function setPackSize(
+  db: Db,
+  owner: Owner,
+  formatId: string,
+  size: string,
+  name: string,
+): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    const [f] = await tx
+      .update(catalogItems)
+      .set({ name })
+      .where(
+        and(
+          ownedBy(catalogItems, owner),
+          eq(catalogItems.id, formatId),
+          eq(catalogItems.catalog, "format"),
+          isNull(catalogItems.deletedAt),
+        ),
+      )
+      .returning({ id: catalogItems.id });
+    if (!f) return false;
+    await tx
+      .delete(catalogValues)
+      .where(and(eq(catalogValues.itemId, formatId), eq(catalogValues.field, "size")));
+    await tx
+      .insert(catalogValues)
+      .values({ userId: owner.id, itemId: formatId, field: "size", num: size });
+    return true;
+  });
+}
+
+/**
  * The live food a barcode belongs to; null when none. A barcode is a format's
  * (GS1: one code per size, ADR-0060): format › product › food. Barcodes saved
  * on a food before that still find it.
