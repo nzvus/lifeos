@@ -2296,6 +2296,12 @@
     refusal `.k-kinerr` and the barcode's answer `.k-barmsg` drawn as tiles): «Nessun risultato…»,
     «Ancora niente qui», «Non è in nessun pasto salvato», «Esiste già…», «È «…»» + «Apri». Not done:
     «e il sale sotto» — the pasto's strip has no salt either (salt has no energy); asked.
+238. **21 Nov, his word (verbatim):** «si pero spero tu abbia scritto delle regole per assicurarci che
+    questo valga anche per i prossimi handoff, di dire cosa andarsi a rileggere ogni volta o
+    cercare». Done: CLAUDE.md's handoff rule asks a `## READ FIRST` list (his words by §, rule IDs,
+    ORCA rows, files, grep terms) and that a new session quote back what it uses; the SessionStart
+    hook (`scripts/hooks/spec_reminder.py`) prints that list, or a warning when it is missing;
+    RULES_LOG «Applied». Undo: revert the commit.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

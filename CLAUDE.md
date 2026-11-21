@@ -74,11 +74,11 @@ for code quality, then for speed. Never for speed first.
   object model, a new word or anything expensive to reverse (rule 1): never
   decide it alone — write it as an open question, move to work that needs no
   pick, and ask at the end.
-- **Docs and handoff always current.** After every PR or significant step,
-  update the docs touched and `~/.claude/plans/handoff-lifeos.md`: **at most
-  60 lines of current state, rewritten, never appended** (decisions live in
-  the ledger/spec, history in git). It says where we are, what is open, the
-  next step, and his latest words not yet in the ledger.
+- **Docs and handoff always current.** After every PR or big step, the docs touched and
+  `~/.claude/plans/handoff-lifeos.md` (≤ 60 lines, rewritten, never appended): where we are,
+  what is open, the next step, and **`## READ FIRST`: for the next topic, his words by §, the rule
+  IDs, ORCA rows, files and grep terms to reread** (his 21 Nov; the SessionStart hook prints it).
+  A new session reads them and quotes back the lines it uses before proposing anything.
 - **Write down what you learn when you learn it.** A mistake, a tool's quirk,
   a preference, a useful finding: into memory or the docs right away, not at
   the end.
