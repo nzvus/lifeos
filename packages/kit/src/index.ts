@@ -15,7 +15,9 @@ export {
   ActionRow,
   PlanBox,
   slotDoor,
+  type MisureLink,
   type PlanAction,
+  type PlanHalves,
   type PlanSlot,
   type PlanVariant,
 } from "./PlanBox";

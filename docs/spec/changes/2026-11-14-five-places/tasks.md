@@ -145,8 +145,8 @@ his «3 sì»). Next: «Unisci» as a band; the voto bar following the view (A1)
 - [x] H1 The timeline's pasto with everything the Elenco's has (§202); its lines edited in place: with H2.
 - [x] H1b His §203–§205: a day's meal = the Elenco's box + a moment band with a tick; no groups;
   servings a bare number; less padding round every box (§206).
-- [ ] H2 The anatomy into `PlanBox` (misure · voto + sources · relations · actions · halves), each
-  type only data; `MealBox` becomes a pasto's data.
+- [x] H2 The anatomy into `PlanBox` (misure · voto + sources · relations · actions · halves), each
+  type only data; `MealBox` becomes a pasto's data (§209). A voce's lines in place: with G.
 - [ ] H3 sonno, pesata, acqua · H4 sessione, esercizio (with E, A5) · H5 the rest.
 
 **G. The cibo's box, his §197** (after H2; photos, then stop)

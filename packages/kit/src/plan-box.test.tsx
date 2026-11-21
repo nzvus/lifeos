@@ -136,3 +136,45 @@ describe("ActionRow's icons (PAT-101, his §167)", () => {
     expect(at('aria-label="Elimina"')).toBeLessThan(at('aria-label="Apri"'));
   });
 });
+
+describe("PlanBox's one anatomy (PAT-30, PAT-105; §200: every type gives only data)", () => {
+  const sonno = { fam: "sleep", title: "Notte", value: "7 h 10" };
+  const draw = (halves = true) =>
+    renderToStaticMarkup(
+      <PlanBox
+        entry={sonno}
+        startOpen
+        misure={(l) => (
+          <span data-misure={l.picked ?? "none"} data-part={l.part ?? "none"} />
+        )}
+        sources={{ durata: ["ore"] }}
+        {...(halves
+          ? {
+              halves: {
+                made: "La notte",
+                parts: "La settimana",
+                first: "ore",
+                panel: (p: string | null) => <i>{p}</i>,
+              },
+            }
+          : {})}
+      />,
+    );
+
+  it("draws a type's misure with the box's link, nothing picked at first", () => {
+    const html = draw();
+    expect(html).toContain('data-misure="none"');
+    expect(html).toContain('data-part="none"');
+  });
+
+  it("the two halves are the type's words, the parts' half on and its band shut", () => {
+    const html = draw();
+    expect(html).toContain("La notte");
+    expect(html).toContain('class="k-xorhalf now"');
+    expect(html).not.toContain("k-xorpanel");
+  });
+
+  it("no halves given: no halves drawn", () => {
+    expect(draw(false)).not.toContain("k-xor");
+  });
+});

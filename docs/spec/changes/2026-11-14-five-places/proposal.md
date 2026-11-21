@@ -2096,6 +2096,12 @@
     colour when done. The box drawing (VIS-42) is back in a box of tiles: over them, see-through
     (10 %), in the lower right corner; shut it turns in once on load and rests, open it grows and
     turns into its richer cousin, on the one timing (a list row used to hide it: `display: none`).
+209. **21 Nov, built: H2** (no change on screen; kit photos match at 390 and 320): the one anatomy
+    lives in `PlanBox` — its `misure` (drawn by the type with the box's link: the misura picked, a
+    criterion's misure lit and wide, the part touched), `sources` (each criterion's misure) and
+    `halves` (what it is made of | its parts, the first misura); the state that links them, and the
+    part lit (A4), are the box's. `MealBox` is a pasto's data only: its `Nutrients` as misure,
+    «Nutrienti» | «Ingredienti» as halves. Sonno, pesata, acqua (H3) give the same three props.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

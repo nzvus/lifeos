@@ -14,13 +14,14 @@
 import { useState } from "react";
 import { Chart, type ChartData } from "./Chart";
 import { ChipRow } from "./ChipRow";
-import { CriteriaTiles, type CriteriaFilter } from "./Criteria";
+import { CriteriaTiles } from "./Criteria";
 import { Nutrients } from "./Nutrients";
 import type { NutrientsData } from "./nutrient-rows";
 import { ThingBox, type ThingBoxPlace } from "./ThingBox";
 import { Box, type BoxDoor, type BoxEntry } from "./Box";
 import { List } from "./List";
 import { Glyph } from "./Glyph";
+import { PartLightContext } from "./part-light";
 import { WORDS } from "./words";
 import type { ReactNode } from "react";
 
@@ -240,6 +241,33 @@ export function slotDoor(s: PlanSlot): BoxDoor | null {
   };
 }
 
+/**
+ * What the box hands its misure (§200 (2)–(3)): the one picked, a criterion's misure lit and
+ * widened, the part touched; the type draws them with it, the box keeps the state (PAT-81).
+ */
+export type MisureLink = {
+  picked: string | null;
+  onPick: (key: string) => void;
+  /** A criterion picked: the misure that feed it lit, its first two wide (his §191). */
+  cells?: { lit: string[]; wide: string[] };
+  /** The part touched or edited (an ingredient): its pieces lit in every bar (A4). */
+  part: string | null;
+};
+
+/**
+ * The two halves (§200 (6); his §169–§170): what it is made of — the misura picked in depth —
+ * and its parts in place. A tap on a half shows it and opens its band; on the open one shuts it.
+ */
+export type PlanHalves = {
+  /** The half of the misure in depth («Nutrienti») and of the parts («Ingredienti»). */
+  made: string;
+  parts: string;
+  /** The misura «made» starts from when nothing is picked (the kcal, §178). */
+  first: string;
+  /** The band's content for the misura picked; null: the parts. */
+  panel: (picked: string | null) => ReactNode;
+};
+
 export function PlanBox({
   entry,
   slots = [],
@@ -250,12 +278,11 @@ export function PlanBox({
   actions = [],
   before,
   between,
-  xor,
-  voto,
+  misure,
+  sources,
+  halves,
   ...place
 }: ThingBoxPlace & {
-  /** The voto's criteria lit and picked with the misure (his §181, §189: the filter). */
-  voto?: CriteriaFilter;
   entry: BoxEntry;
   /** In the plan's order; a slot with no data is left out by the caller (PRD-22). */
   slots?: PlanSlot[];
@@ -268,23 +295,61 @@ export function PlanBox({
   children?: ReactNode;
   /** Open, first: what can be done to it here (PAT-101), from its rows in `orca/actions.md`. */
   actions?: PlanAction[];
-  /** Open, above the actions: the type's bars (PAT-102 zones 2 and 3). */
+  /** Open, above the actions: the type's bars (PAT-102 zones 2 and 3), when not linked. */
   before?: ReactNode;
+  /** The type's misure, drawn with the box's link to the voto (§200 (2)); wins over `before`. */
+  misure?: (link: MisureLink) => ReactNode;
+  /**
+   * Each criterion's misure, the most important first, from the caller's model (PAT-81; his
+   * §181, §189, §191): a misura picked lights the criteria it feeds and widens the two that weigh
+   * most; a criterion picked widens its first two misure and lights the rest.
+   */
+  sources?: Record<string, string[]>;
+  /** The last band, two halves of which one is on; none: no halves. */
+  halves?: PlanHalves;
   /** Open, after the voto and above the actions: a thing's own rows (its kin, PAT-103). */
   between?: ReactNode;
-  /**
-   * The last band, two halves of which one is on (his §169–§170): the view the bars show now is
-   * hatched while it is shut; a tap on a half shows that view and opens its band under it (a fixed
-   * height that scrolls inside), filled; a tap on the open one shuts it.
-   */
-  xor?: {
-    items: { key: string; label: string }[];
-    current: string;
-    open: boolean;
-    onPick: (key: string) => void;
-    panel: ReactNode;
-  };
 }) {
+  // One state for the misure, the voto and the halves (his §170, §172, §191): a misura picked
+  // lights the criteria it feeds; a criterion picked lights its misure; the part touched lights
+  // its pieces everywhere. A tap on the picked one puts it back.
+  const [pickedM, setPickedM] = useState<string | null>(null);
+  const [crit, setCrit] = useState<string | null>(null);
+  const [part, setPart] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const fed =
+    pickedM && sources
+      ? Object.keys(sources).filter((c) => sources[c]!.includes(pickedM))
+      : [];
+  const fedWide = (entry.score?.parts ?? [])
+    .filter((q) => q.key && fed.includes(q.key))
+    .sort((a, b) => b.weight - a.weight)
+    .slice(0, 2)
+    .map((q) => q.key!);
+  const link: MisureLink = {
+    picked: pickedM,
+    onPick: (k) => {
+      setCrit(null);
+      setPickedM((p) => (p === k ? null : k));
+    },
+    part,
+    ...(sources && crit
+      ? { cells: { lit: sources[crit] ?? [], wide: (sources[crit] ?? []).slice(0, 2) } }
+      : {}),
+  };
+  const votoFilter = sources
+    ? {
+        lit: pickedM ? fed : null,
+        wide: crit ? [crit] : fedWide,
+        picked: crit,
+        part,
+        onPick: (k: string) => {
+          setPickedM(null);
+          setCrit((c) => (c === k ? null : k));
+        },
+      }
+    : null;
+  const half = pickedM ? "made" : "parts";
   const vs = variants ?? [];
   const [key, setKey] = useState(() => picked ?? vs[0]?.key);
   const v = vs.find((x) => x.key === key);
@@ -337,67 +402,73 @@ export function PlanBox({
   ];
   const rows = shown.flatMap((s) => ("words" in s && s.words.length > 0 ? [s] : []));
   return (
-    <ThingBox {...place} entry={headEntry} doors={doors} votoElsewhere bands>
-      {/* The zones in one column, one gap between any two (PAT-102; his §148: bars always had
+    <PartLightContext.Provider value={{ lit: part, set: setPart }}>
+      <ThingBox {...place} entry={headEntry} doors={doors} votoElsewhere bands>
+        {/* The zones in one column, one gap between any two (PAT-102; his §148: bars always had
           nothing between them and what came under). */}
-      <div className="k-zones">
-        {/* zones 2 and 3 in one band: the type's bar and the voto in full (his §161, §172) */}
-        <div className="k-stack g2 k-bars">
-          {v?.before ?? before}
-          {headEntry.score && headEntry.score.value !== null && (
-            // the voto as tiles, the misure's grammar (his V-A, §189)
-            <CriteriaTiles
-              data={headEntry.score}
-              planned={!!headEntry.planned}
-              {...(voto ? { filter: voto } : {})}
+        <div className="k-zones">
+          {/* zones 2 and 3 in one band: the type's bar and the voto in full (his §161, §172) */}
+          <div className="k-stack g2 k-bars">
+            {v?.before ?? (misure ? misure(link) : before)}
+            {headEntry.score && headEntry.score.value !== null && (
+              // the voto as tiles, the misure's grammar (his V-A, §189)
+              <CriteriaTiles
+                data={headEntry.score}
+                planned={!!headEntry.planned}
+                {...(votoFilter ? { filter: votoFilter } : {})}
+              />
+            )}
+          </div>
+          {/* a thing's own rows above the actions (its kin, PAT-103; his §161) */}
+          {between}
+          <ActionRow actions={all} />
+          {halves && (
+            <div className="k-xor" role="group">
+              {(["made", "parts"] as const).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  className={"k-xorhalf" + (k === half ? (open ? " on" : " now") : "")}
+                  aria-pressed={open && k === half}
+                  onClick={() => {
+                    if (k === half) setOpen((o) => !o);
+                    else {
+                      setPickedM(k === "made" ? halves.first : null);
+                      setOpen(true);
+                    }
+                  }}
+                >
+                  {halves[k]}
+                </button>
+              ))}
+            </div>
+          )}
+          {halves && open && <div className="k-xorpanel">{halves.panel(pickedM)}</div>}
+          {children}
+          {choosing && (
+            <ChipRow
+              label={variantsLabel}
+              {...(key ? { selected: key } : {})}
+              onPick={(k) => {
+                setKey(k);
+                setChoosing(false);
+              }}
+              items={vs.map((x) => ({
+                key: x.key,
+                label: x.label,
+                ...(x.meta ? { value: x.meta } : {}),
+              }))}
             />
           )}
+          {rows.map((s) => (
+            <ChipRow
+              key={s.key}
+              label={s.label}
+              items={s.words.map((w, i) => ({ key: i + ":" + w, label: w }))}
+            />
+          ))}
         </div>
-        {/* a thing's own rows above the actions (its kin, PAT-103; his §161) */}
-        {between}
-        <ActionRow actions={all} />
-        {xor && (
-          <div className="k-xor" role="group">
-            {xor.items.map((i) => (
-              <button
-                key={i.key}
-                type="button"
-                className={
-                  "k-xorhalf" + (i.key === xor.current ? (xor.open ? " on" : " now") : "")
-                }
-                aria-pressed={xor.open && i.key === xor.current}
-                onClick={() => xor.onPick(i.key)}
-              >
-                {i.label}
-              </button>
-            ))}
-          </div>
-        )}
-        {xor?.open && <div className="k-xorpanel">{xor.panel}</div>}
-        {children}
-        {choosing && (
-          <ChipRow
-            label={variantsLabel}
-            {...(key ? { selected: key } : {})}
-            onPick={(k) => {
-              setKey(k);
-              setChoosing(false);
-            }}
-            items={vs.map((x) => ({
-              key: x.key,
-              label: x.label,
-              ...(x.meta ? { value: x.meta } : {}),
-            }))}
-          />
-        )}
-        {rows.map((s) => (
-          <ChipRow
-            key={s.key}
-            label={s.label}
-            items={s.words.map((w, i) => ({ key: i + ":" + w, label: w }))}
-          />
-        ))}
-      </div>
-    </ThingBox>
+      </ThingBox>
+    </PartLightContext.Provider>
   );
 }
