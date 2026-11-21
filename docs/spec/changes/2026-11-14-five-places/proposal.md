@@ -2270,6 +2270,32 @@
     cibo's or a pasto's voto has no tile: its skyline is the cell, 60 × 36 (48 at ≤ 360), edge to
     edge, the number over it. Open: the esercizi's list keeps its bare search and its «+ Nuovo
     esercizio» at the top (moves with E).
+236. **21 Nov, his word on §235 (verbatim):** «pero anche i cibi come pasti, dovrebbero mostrare la
+    barra con i macro e il sale sotto. magari porzionate con la qualità o quei valori di default
+    che sono anche per i pasti, ovviamente per 100 g, è sottinteso. comunque vorrei che le scritte
+    informazionali, di qualsiasi genere, fossero in una tile. per ora cambia quelle relative a
+    queste cose. mostra altri ovviamente non conta. per gli esercizi... si, ma poi vediamo. con cosa
+    andiamo avanti? le assunzioni? cibi con tot calorie sotto diventano automaticamente
+    assunzioni? forse nei micro dovremmo aggiungere altre cose? tipo caffeina, taurina, creatina?
+    tutte le altre cose che magari sono nelle bibite energetiche? creare valutazioni apposite per
+    queste cose? magari dovremmo fare delle ricerce pero. solo che le assunzioni cosa non hanno e
+    cosa hanno in piu rispetto ai cibi? prima parliamone e pensiamoci bene, riprendi tutte le
+    discussioni a riguardo e le necessità magari anche legate alla timeline, eccetera. o forse
+    dopo che apriamo un'altra chat? dimmi tu se conviene, forse no. ah ecco un altro punto, forse
+    prima di andare avanti con le assunzioni e fare queste ricerche nel cotesto dobbiamo aprire una
+    nuova chat, ma capita spesso che l'handoff non faccia prendere il giusto contesto, tipo adesso,
+    coerentemente col nuovo framework, e obiettivi che ci siamo posti, cosa si dovrebbe fare?»
+    Taken as: (1) a shut cibo shows the pasto's strip per 100 g (macros split by kind, salt
+    under); (2) every informational line is a tile — now those of the Elenco's cibi and pasti;
+    (3) «Mostra altri» is not an action (VIS-110 closed on it); (4) the esercizi's head later, with
+    E; (5) the assunzioni: talk first, no code.
+237. **21 Nov, built (1)–(2) of §236** (`review/2026-11-21/k2d/`; his data, local, 390/360/320): a
+    shut cibo (and a marca picked) shows the pasto's strip per 100 g — the energy by macro, each
+    split by its kinds (`energyStrip`; kinds from its estimates, else the defaults the pasti use);
+    every informational line of the Elenco's cibi and pasti is a tile (`.k-infotile`, and the
+    refusal `.k-kinerr` and the barcode's answer `.k-barmsg` drawn as tiles): «Nessun risultato…»,
+    «Ancora niente qui», «Non è in nessun pasto salvato», «Esiste già…», «È «…»» + «Apri». Not done:
+    «e il sale sotto» — the pasto's strip has no salt either (salt has no energy); asked.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

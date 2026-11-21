@@ -407,7 +407,7 @@ function List({
         options={TABS[tab].sorts.map((value) => ({ value, label: SORTS[value] }))}
       />
       {rows.length === 0 ? (
-        <p className="k-help">
+        <p className="k-infotile">
           {query ? "Nessun risultato con queste parole." : "Ancora niente qui."}
         </p>
       ) : (

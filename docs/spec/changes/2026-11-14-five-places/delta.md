@@ -273,6 +273,7 @@
   the list's length and fall out of reach): an action on a list sits at its head, in the list's
   own row of controls; an action on a thing sits on the thing (PAT-101). The `verify` skill asks it
   on every photo. **PAT-100** changes: «where it will show — at a time on the rail, at the head of
-  a list or of a card's parts» (was «at the end»). Open, his: whether «Mostra altri» (PAT-40) counts
-  as an action.
+  a list or of a card's parts» (was «at the end»). «Mostra altri» (PAT-40) is not an action (his
+  §236). **Every informational line is a tile** (his §236): a hint, a refusal, a found or not
+  found, a count — never bare text between tiles.
 

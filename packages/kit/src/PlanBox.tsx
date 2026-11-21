@@ -207,7 +207,7 @@ export type PlanVariant = {
   label: string;
   meta?: string;
   /** What it changes in the head (its number, its voto). */
-  head?: Partial<Pick<BoxEntry, "value" | "score" | "meta">>;
+  head?: Partial<Pick<BoxEntry, "value" | "score" | "meta" | "strip">>;
   slots: PlanSlot[];
   /** Its own bars (PAT-102 zone 2), in place of the box's when it is the one on. */
   before?: ReactNode;

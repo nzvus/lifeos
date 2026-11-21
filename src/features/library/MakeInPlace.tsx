@@ -88,7 +88,11 @@ export function MakeInPlace({
   return (
     <ListHead
       query={query}
-      onQuery={onQuery}
+      onQuery={(q) => {
+        // a new search: a code's answer from before goes (the camera stays if open)
+        setScan((x) => (x?.camera ? { camera: true } : null));
+        onQuery(q);
+      }}
       words={{ search, add: W.cibo, name: W.ciboName }}
       onMake={async (name) => {
         if (lookup && DIGITS.test(name)) {

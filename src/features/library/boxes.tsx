@@ -17,6 +17,7 @@ import {
   type NutrientsData,
   type PlanAction,
   type PlanHalves,
+  energyStrip,
 } from "@lifeos/kit";
 import { planSlots } from "@/features/box/slots";
 import { CodeBand } from "./code-band";
@@ -159,7 +160,7 @@ function halves(
           words={{ add: "", edit: (n) => n, remove: "" }}
         />
       ) : (
-        <p className="k-meta">{W.halves.none}</p>
+        <p className="k-infotile">{W.halves.none}</p>
       ),
   };
 }
@@ -251,6 +252,7 @@ export function FoodPlanBox({
       ...(p.perKg !== null ? { meta: F.num(p.perKg, "€") + "/kg" } : {}),
       head: {
         value: value(p.values),
+        strip: energyStrip(shown.data),
         ...(shown.score ? { score: shown.score } : {}),
       },
       slots: foodSlots(),
@@ -290,7 +292,8 @@ export function FoodPlanBox({
       density="row"
       lead={false}
       {...(startOpen ? { startOpen } : {})}
-      entry={{ ...entry, value: value(r.values) }}
+      // shut, the pasto's strip per 100 g: the macros split by kind (his §236)
+      entry={{ ...entry, value: value(r.values), strip: energyStrip(r.food.data) }}
       actions={actions}
       slots={foodSlots()}
       misure={misure(r.food, saver("food", r.foodId))}
