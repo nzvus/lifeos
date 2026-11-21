@@ -6970,16 +6970,21 @@ button.k-mrow:active {
 .k-box.bands {
   --vtile: color-mix(in srgb, var(--ink) 7%, transparent);
 }
-.k-box.bands .k-mcell {
-  padding: 8px 6px 7px;
+/* the bars' band: the one gap between the misure and the voto (an older rule set it to 0, §193) */
+.k-box.bands .k-zones > .k-bars {
+  gap: var(--gap);
 }
 .k-box.bands .k-mcell.wide:not(.picked) {
   background: color-mix(in srgb, var(--ink) 12%, transparent);
 }
 .k-ctotal {
-  min-height: 32px;
-  padding: 6px var(--cell-x, 10px);
+  min-height: 0;
+  padding: 4px var(--cell-x, 10px);
   background: var(--vtile);
+}
+.k-ctotal > .k-num {
+  font-size: var(--fs-b1);
+  line-height: 1.2;
 }
 .k-ctotal .k-cpts .bar {
   height: 6px;
@@ -7006,9 +7011,9 @@ button.k-mrow:active {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 4px;
   min-width: 0;
-  padding: 8px 6px 7px;
+  padding: 6px 6px 5px;
   border: 0;
   border-radius: 8px;
   background: var(--vtile);

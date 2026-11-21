@@ -1978,6 +1978,11 @@
     criteria in two rows of three that scroll sideways past six, what does not count last (his
     «magari è così che gestiamo quelle nulle»). Found: other types' criteria have no short names
     («durata vs bisogno» wraps in the kit's sleep voto) — with D.
+193. **21 Nov, his word on §192 (verbatim):** «ti ho detto di spaziare meglio sopra la barra del voto
+    generale, non vedi che è attaccata? e poidevono essere piu sottili». Claude's fault: an older
+    rule (`.k-zones > .k-bars { gap: 0 }`) left no gap between the misure and the total, and §192
+    made the tiles taller instead of spacing them. Fixed: the one gap between them, every tile back
+    to its low padding, the total thinner (smaller number, less padding).
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
