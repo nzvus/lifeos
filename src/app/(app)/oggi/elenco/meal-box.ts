@@ -18,6 +18,7 @@ import {
   mealTotals,
 } from "@/features/food/composer";
 import { linesScore } from "@/features/food/lines-score";
+import { MODEL_WORDS } from "@/features/progress/models";
 import { mealLimits, microsOf } from "@/features/day/nutrients";
 import { dayMicros } from "@/core/food/micros";
 import type { LibraryRow } from "@/features/library/library";
@@ -82,7 +83,7 @@ export function mealBox(
           refs.micros,
         ),
       };
-  const score = recipe.estimate
+  const scored = recipe.estimate
     ? undefined
     : linesScore(
         used.map((u) => ({
@@ -98,6 +99,14 @@ export function mealBox(
         null,
         refs.weights?.["food"],
       );
+  // each criterion with what «Come valutiamo» says of it, for its tile when picked (his §195)
+  const score = scored && {
+    ...scored,
+    parts: scored.parts.map((q) => {
+      const why = q.key ? MODEL_WORDS["food"]?.parts[q.key]?.why : undefined;
+      return why ? { ...q, why } : q;
+    }),
+  };
   const cost = costWords(
     entryCost(
       used.map((u) => ({

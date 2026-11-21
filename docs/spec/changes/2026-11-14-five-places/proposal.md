@@ -1983,6 +1983,23 @@
     rule (`.k-zones > .k-bars { gap: 0 }`) left no gap between the misure and the total, and §192
     made the tiles taller instead of spacing them. Fixed: the one gap between them, every tile back
     to its low padding, the total thinner (smaller number, less padding).
+194. **21 Nov, his word on §193 (verbatim):** «bene yc». §189–§193 approved; next by «yc», the
+    approved queue: F13 (short names for every type's criteria), then A4 (a touched ingredient
+    lights its pieces in the misure and the voto), then F2.
+195. **21 Nov, his word while A4 was built (verbatim):** «aspetta e se facessimo che quando qualcosa
+    viene selezionato, esce anche una tile orizzontale che riprende quello che sta scritto in "come
+    valutiamo" rispetto a quella selezione? e riprendendo ovviamente la palette della stessa
+    eccetera»
+196. **21 Nov, built on §194–§195** (`review/2026-11-21/{a4,f195}/`): **F13** every type's criteria
+    carry a key and a short name (sleep «durata», «continuità», «come stai»; water «a quest’ora»;
+    weighing «affidabile», «ritmo», «costanza»; day «obiettivi», «proteine»; session as is).
+    **A4** a touched ingredient (its name's tile) or one being edited lights its pieces in every
+    bar of the box — the misure (kcal by ingredient too) and each criterion's split — the rest
+    dims, its row ringed; a tap again clears it (kit `part-light`, held by `MealBox`). **§195** a
+    picked criterion gets a row under it with what «Come valutiamo» says of it (`MODEL_WORDS`), in
+    its colour; a picked misura gets a row under it, in its colour, «Conta nel voto per: …» with
+    the criteria it feeds that count here. Decided by Claude: a misura has no text of its own in
+    «Come valutiamo», so its row names the criteria (undo: `note` in `MealBox`).
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

@@ -29,6 +29,8 @@ export type CriteriaData = {
     weight: number;
     /** Each part's share of this criterion's input, by the part's key (MOD-61, VIS-107). */
     split?: Record<string, number>;
+    /** What «Come valutiamo» says of it, shown under it when picked (his §195). */
+    why?: string;
   }[];
   /** Criteria that do not count here, each with why: «valore (manca il prezzo)». */
   missing: string[];
@@ -177,6 +179,8 @@ export type CriteriaFilter = {
   wide: string[];
   /** The criterion picked (F3): in its own colour; the misure that feed it widen too. */
   picked: string | null;
+  /** The part lit (an ingredient touched, A4): its pieces stay, the others dim. */
+  part?: string | null;
   onPick: (key: string) => void;
 };
 
@@ -248,7 +252,10 @@ export function CriteriaTiles({
                 className="k-seg"
                 style={{
                   width: ((x / sum) * q.v).toFixed(1) + "%",
-                  opacity: TONES[Math.min(TONES.length - 1, n)],
+                  opacity:
+                    filter?.part && filter.part !== key
+                      ? 0.18
+                      : TONES[Math.min(TONES.length - 1, n)],
                 }}
               />
             ))
@@ -296,7 +303,16 @@ export function CriteriaTiles({
       </div>
       {wide.flatMap((k) => {
         const q = parts.find((x) => x.k === k);
-        return q ? [tile(q)] : [];
+        if (!q) return [];
+        // the picked one says what «Come valutiamo» says of it, in its colour (his §195)
+        return filter?.picked === k && q.why
+          ? [
+              tile(q),
+              <p key={k + ":why"} className="k-cwhy" style={id(q.i)}>
+                {q.why}
+              </p>,
+            ]
+          : [tile(q)];
       })}
       <div className={"k-ctiles" + (count > SHOWN ? " scroll" : "")}>
         {rest.map(tile)}

@@ -240,3 +240,54 @@ describe("CriteriaTiles wide and scrolling (VIS-43, his §191)", () => {
     expect(html).not.toContain("k-cid");
   });
 });
+
+describe("CriteriaTiles with a part lit (A4)", () => {
+  it("the lit ingredient's piece stays, the others dim", () => {
+    const html = renderToStaticMarkup(
+      <CriteriaTiles
+        data={{
+          value: 50,
+          parts: [
+            {
+              name: "densità",
+              key: "density",
+              score: 0.5,
+              weight: 0.3,
+              split: { a: 2, b: 1 },
+            },
+          ],
+          missing: [],
+        }}
+        filter={{ lit: null, wide: [], picked: null, part: "b", onPick: () => {} }}
+      />,
+    );
+    expect(html).toContain("opacity:0.18");
+  });
+});
+
+describe("CriteriaTiles' «Come valutiamo» row (VIS-43, PAT-51, his §195)", () => {
+  it("the picked criterion's why comes under it, only when picked", () => {
+    const data = {
+      value: 50,
+      parts: [
+        {
+          name: "sazietà",
+          key: "satiety",
+          score: 0.5,
+          weight: 0.1,
+          why: "Proteine e fibra.",
+        },
+      ],
+      missing: [],
+    };
+    const on = renderToStaticMarkup(
+      <CriteriaTiles
+        data={data}
+        filter={{ lit: null, wide: ["satiety"], picked: "satiety", onPick: () => {} }}
+      />,
+    );
+    expect(on).toContain('class="k-cwhy"');
+    expect(on).toContain("Proteine e fibra.");
+    expect(renderToStaticMarkup(<CriteriaTiles data={data} />)).not.toContain("k-cwhy");
+  });
+});

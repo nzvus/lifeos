@@ -8,6 +8,7 @@
  */
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Glyph } from "./Glyph";
+import { usePartLight } from "./part-light";
 
 export type IngredientRow = {
   key: string;
@@ -58,6 +59,8 @@ export function IngredientTable({
   words: { add: string; edit: (name: string) => string; remove: string };
 }) {
   const [editing, setEditing] = useState<string | null>(null);
+  // a touched or edited ingredient lights its pieces in the box's bars (A4)
+  const light = usePartLight();
   return (
     <div className="k-itable" role="table">
       <button
@@ -75,7 +78,12 @@ export function IngredientTable({
           key={r.key}
           r={r}
           editing={editing === r.key}
-          onEdit={(on) => setEditing(on ? r.key : null)}
+          lit={light?.lit === r.key}
+          onLight={() => light?.set(light.lit === r.key ? null : r.key)}
+          onEdit={(on) => {
+            setEditing(on ? r.key : null);
+            if (on) light?.set(r.key);
+          }}
           onSet={(v) => onSet(r.key, v)}
           onRemove={() => onRemove(r.key)}
           words={words}
@@ -88,6 +96,8 @@ export function IngredientTable({
 function Row({
   r,
   editing,
+  lit,
+  onLight,
   onEdit,
   onSet,
   onRemove,
@@ -95,6 +105,9 @@ function Row({
 }: {
   r: IngredientRow;
   editing: boolean;
+  /** Its pieces lit in the box's bars (A4). */
+  lit: boolean;
+  onLight: () => void;
   onEdit: (on: boolean) => void;
   onSet: (v: number) => void;
   onRemove: () => void;
@@ -110,7 +123,7 @@ function Row({
   const bg = shareBackground(r.shares);
   const style: CSSProperties = dx ? { transform: `translateX(${dx}px)` } : {};
   return (
-    <div className="k-iswipe" role="row">
+    <div className={"k-iswipe" + (lit ? " lit" : "")} role="row">
       {r.editable && (
         <span className="k-iunder" aria-hidden="true">
           {words.remove}
@@ -138,6 +151,8 @@ function Row({
         <span
           className="k-iname"
           role="cell"
+          aria-pressed={lit}
+          onClick={onLight}
           {...(bg ? { style: { background: bg } } : {})}
         >
           <span className="k-clip">{r.name}</span>

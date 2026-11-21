@@ -66,7 +66,7 @@ Design first, in the real app on a branch (no separate drawings); nothing merged
   71» lives in the «Perché?» (PAT-51), not on the bar.
 - [ ] A3 Each ingredient carries its own voto (a cibo's voto per 100 kcal; §142 (4): a pasto's
   ingredients show none yet).
-- [ ] A4 A touched or edited ingredient lights its pieces in both bars at once, the rest dims.
+- [x] A4 A touched or edited ingredient lights its pieces in both bars at once, the rest dims (§196).
 - [ ] A5 The same pattern up the scale (§141): an esercizio gets its own voto, a sessione is their
   aggregate; a day ← its voci; a period ← its days (Andamento). Open (§144): the day's voto by voce.
 - [x] Open, the voto always in full, no «Voto» door; the mini voto only shut (§161–§162).
@@ -139,6 +139,7 @@ his «3 sì»). Next: «Unisci» as a band; the voto bar following the view (A1)
 - [x] F11 His §184/§187: a picked misura on the whole row, his W2 (§188).
 - [x] F10 His §181/§189: names, V-A, F1 + F3, «limiti» in Micro (§190). F2 waits for MOD-61 by nutrient.
 - [x] F12 His §191: voto tiles' shade, whole bars, wide rows across both strumenti, scroll past six (§192).
-- [ ] F13 Short names for every type's criteria (sleep, water, weighing, session) — with D.
+- [x] F13 Short names for every type's criteria (§196).
+- [x] F14 His §195: a picked tile's «Come valutiamo» row (§196).
 - [ ] F8 Found 21 Nov: a shut row at 320 px crushes icon, title and value (kit `cosa-box-320`,
   the cibo; there before §178). Less in the Elenco now its rows have no icon; fix with D.

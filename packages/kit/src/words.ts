@@ -12,6 +12,8 @@ export const WORDS = {
   byMacro: "macro",
   /** «Micro»'s band: the limits' side label (his §183). */
   limits: "limiti",
+  /** A picked misura's row: the criteria of the voto it counts in (his §195). */
+  countsIn: (names: string[]) => "Conta nel voto per: " + names.join(" · ") + ".",
   /** A picked cell's name (his §184). */
   energy: "Energia",
   microAll: "Vitamine e minerali",

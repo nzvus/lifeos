@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MealBox } from "./MealBox";
+import { energyL1 } from "./nutrient-rows";
 import { Nutrients } from "./Nutrients";
 
 const part = (key: string, name: string, p: number, c: number) => ({
@@ -120,5 +121,21 @@ describe("Nutrients' misure (PAT-105, his §184): a picked one says its name and
     expect(html).toContain('class="k-mcell picked wide"');
     expect(html).toContain('<span class="k-mname">Proteine</span>');
     expect(html).toMatch(/\d+ % kcal/);
+  });
+});
+
+describe("A touched ingredient lights its pieces (VIS-104 highlight, A4)", () => {
+  it("energyL1 dims the other foods' pieces when one is lit", () => {
+    const d = {
+      kcal: { v: 300 },
+      macros: [{ key: "protein" as const, v: 10 }],
+      foods: [
+        { key: "a", name: "A", amount: "1", kcal: 200, macros: {} },
+        { key: "b", name: "B", amount: "1", kcal: 100, macros: {} },
+      ],
+    };
+    const segs = energyL1(d, "foods", "a")!.segs;
+    expect(segs[0]!.bg).not.toContain("12%");
+    expect(segs[1]!.bg).toContain("12%");
   });
 });

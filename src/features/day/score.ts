@@ -162,6 +162,19 @@ const WATER_WORDS: Record<string, string> = {
   afterTraining: "dopo l’allenamento",
   spread: "distribuita nel giorno",
 };
+/** Each criterion's short name, for its tile (his §189–§192, F13): one or two words. */
+const SHORT: Record<string, string> = {
+  reliable: "affidabile",
+  pace: "ritmo",
+  consistency: "costanza",
+  duration: "durata",
+  regularity: "regolarità",
+  continuity: "continuità",
+  feel: "come stai",
+  expected: "a quest’ora",
+  afterTraining: "allenamento",
+  spread: "distribuzione",
+};
 
 function boxScore(
   model: ScoringModel,
@@ -175,6 +188,8 @@ function boxScore(
     value: s.value,
     parts: s.parts.map((p) => ({
       name: words[p.key] ?? p.key,
+      key: p.key,
+      short: SHORT[p.key] ?? words[p.key] ?? p.key,
       score: p.score,
       weight: p.weight,
     })),

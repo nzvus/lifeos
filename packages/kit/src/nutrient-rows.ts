@@ -702,7 +702,12 @@ export function energyStrip(d: NutrientsData): { w: number; c: string }[] {
  * their colours, or by ingredient in shades of the kcal's colour), and, picked, the two
  * sections of its band — by macro and by ingredient, each in kcal.
  */
-export function energyL1(d: NutrientsData, by: "foods" | "kinds" = "foods") {
+export function energyL1(
+  d: NutrientsData,
+  by: "foods" | "kinds" = "foods",
+  /** A food lit (A4): the others' pieces dimmed. */
+  sel: string | null = null,
+) {
   const macro = d.macros
     .map((m) => ({ key: m.key, name: NAME[m.key], kcal: m.v * KCAL_PER_G[m.key] }))
     .filter((m) => m.kcal > 0);
@@ -735,7 +740,13 @@ export function energyL1(d: NutrientsData, by: "foods" | "kinds" = "foods") {
   const segs =
     by === "kinds" || byFood.length === 0
       ? byMacro.map((m) => ({ w: m.w, bg: m.c }))
-      : food.map((f, n) => ({ w: pct(f.kcal, fSum), bg: tone(n) }));
+      : food.map((f, n) => ({
+          w: pct(f.kcal, fSum),
+          bg:
+            sel !== null && sel !== f.key
+              ? "color-mix(in srgb, var(--kcal) 12%, transparent)"
+              : tone(n),
+        }));
   return {
     short: F.num(Math.round(total), "kcal"),
     /** Its verdict where it has zones (a day); a meal's kcal is not judged (FD-35): the dash. */

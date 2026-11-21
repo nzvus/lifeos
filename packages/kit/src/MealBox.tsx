@@ -11,6 +11,8 @@ import type { BoxEntry } from "./Box";
 import { KCAL, MICRO, Nutrients } from "./Nutrients";
 import { energyStrip, type NutrientsData } from "./nutrient-rows";
 import { PlanBox, type PlanAction, type PlanSlot } from "./PlanBox";
+import { PartLightContext } from "./part-light";
+import { WORDS } from "./words";
 import type { ThingBoxPlace } from "./ThingBox";
 
 export function MealBox({
@@ -53,6 +55,8 @@ export function MealBox({
   const [picked, setPicked] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [crit, setCrit] = useState<string | null>(null);
+  // the ingredient touched or edited: its pieces lit in every bar, the rest dimmed (A4)
+  const [part, setPart] = useState<string | null>(null);
   // A misura picked: the criteria it feeds, and the two of them that weigh most (his §191)
   const fed =
     picked && sources
@@ -68,86 +72,99 @@ export function MealBox({
   // «Nutrienti» opened with nothing picked starts from the first cell, the kcal (§178)
   const first = KCAL;
   return (
-    <PlanBox
-      {...place}
-      entry={{ ...entry, strip: energyStrip(data) }}
-      slots={slots}
-      actions={actions}
-      before={
-        <Nutrients
-          data={data}
-          part="main"
-          chips={false}
-          inline
-          by={view}
-          {...(ingredients
-            ? {
-                picked,
-                onPick: (k: string) => {
-                  setCrit(null);
-                  setPicked((p) => (p === k ? null : k));
-                },
-              }
-            : {})}
-          {...(sources && crit
-            ? {
-                cells: {
-                  lit: sources[crit] ?? [],
-                  wide: (sources[crit] ?? []).slice(0, 2),
-                },
-              }
-            : {})}
-        />
-      }
-      {...(sources
-        ? {
-            voto: {
-              lit: picked ? fed : null,
-              wide: crit ? [crit] : fedWide,
-              picked: crit,
-              onPick: (k: string) => {
-                setPicked(null);
-                setCrit((c) => (c === k ? null : k));
-              },
-            },
-          }
-        : {})}
-      between={between}
-      {...(ingredients
-        ? {
-            xor: {
-              items: [
-                { key: "kinds", label: words.kinds },
-                { key: "foods", label: words.foods },
-              ],
-              current: picked ? "kinds" : "foods",
-              open,
-              onPick: (k: string) => {
-                if (k === (picked ? "kinds" : "foods")) setOpen((o) => !o);
-                else {
-                  setPicked(k === "kinds" ? first : null);
-                  setOpen(true);
+    <PartLightContext.Provider value={{ lit: part, set: setPart }}>
+      <PlanBox
+        {...place}
+        entry={{ ...entry, strip: energyStrip(data) }}
+        slots={slots}
+        actions={actions}
+        before={
+          <Nutrients
+            data={data}
+            part="main"
+            chips={false}
+            inline
+            by={view}
+            lit={part}
+            note={
+              picked && fed.length > 0
+                ? WORDS.countsIn(
+                    (entry.score?.parts ?? [])
+                      .filter((q) => q.key && fed.includes(q.key))
+                      .map((q) => q.name),
+                  )
+                : null
+            }
+            {...(ingredients
+              ? {
+                  picked,
+                  onPick: (k: string) => {
+                    setCrit(null);
+                    setPicked((p) => (p === k ? null : k));
+                  },
                 }
+              : {})}
+            {...(sources && crit
+              ? {
+                  cells: {
+                    lit: sources[crit] ?? [],
+                    wide: (sources[crit] ?? []).slice(0, 2),
+                  },
+                }
+              : {})}
+          />
+        }
+        {...(sources
+          ? {
+              voto: {
+                lit: picked ? fed : null,
+                wide: crit ? [crit] : fedWide,
+                picked: crit,
+                part,
+                onPick: (k: string) => {
+                  setPicked(null);
+                  setCrit((c) => (c === k ? null : k));
+                },
               },
-              panel:
-                picked === MICRO || picked === KCAL ? (
-                  <Nutrients key={picked} data={data} chips={false} focus={picked} />
-                ) : picked ? (
-                  <Nutrients
-                    key={picked}
-                    data={data}
-                    part="main"
-                    chips={false}
-                    focus={picked}
-                  />
-                ) : (
-                  ingredients
-                ),
-            },
-          }
-        : {})}
-    >
-      {children}
-    </PlanBox>
+            }
+          : {})}
+        between={between}
+        {...(ingredients
+          ? {
+              xor: {
+                items: [
+                  { key: "kinds", label: words.kinds },
+                  { key: "foods", label: words.foods },
+                ],
+                current: picked ? "kinds" : "foods",
+                open,
+                onPick: (k: string) => {
+                  if (k === (picked ? "kinds" : "foods")) setOpen((o) => !o);
+                  else {
+                    setPicked(k === "kinds" ? first : null);
+                    setOpen(true);
+                  }
+                },
+                panel:
+                  picked === MICRO || picked === KCAL ? (
+                    <Nutrients key={picked} data={data} chips={false} focus={picked} />
+                  ) : picked ? (
+                    <Nutrients
+                      key={picked}
+                      data={data}
+                      part="main"
+                      chips={false}
+                      focus={picked}
+                    />
+                  ) : (
+                    ingredients
+                  ),
+              },
+            }
+          : {})}
+      >
+        {children}
+      </PlanBox>
+    </PartLightContext.Provider>
   );
 }

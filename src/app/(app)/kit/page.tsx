@@ -106,7 +106,7 @@ const ICONS: [string, string][] = [
 const SCORE = {
   value: 64,
   parts: [
-    { name: "durata vs bisogno", score: 0.48, weight: 0.35 },
+    { name: "durata vs bisogno", short: "durata", score: 0.48, weight: 0.35 },
     { name: "continuità", score: 0.8, weight: 0.35 },
     { name: "orario", score: 0.9, weight: 0.1 },
     { name: "regolarità", score: 0.55, weight: 0.2 },

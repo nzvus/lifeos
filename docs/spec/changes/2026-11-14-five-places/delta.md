@@ -255,4 +255,8 @@
   each criterion (F2) waits for MOD-61 by nutrient. A picked misura's tile in its own colour.
   «Micro»'s band starts with a «limiti» section (zuccheri liberi, grassi saturi, sale against the
   day's, FD-33; `mealLimits`).
+- **PAT-105** adds (his §195, A4): a picked tile brings a row under it, in its colour, with what
+  «Come valutiamo» says of it (a criterion: its «why»; a misura: the criteria it counts in). A
+  touched or edited ingredient lights its pieces in every bar of the box, the rest dims (VIS-104
+  highlight; kit `part-light`).
 

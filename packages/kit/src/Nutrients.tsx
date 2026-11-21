@@ -40,6 +40,7 @@ export function Nutrients({
   picked,
   onPick,
   cells,
+  note = null,
   openFirst,
 }: {
   data: NutrientsData;
@@ -65,6 +66,8 @@ export function Nutrients({
    * the one wide.
    */
   cells?: { lit: string[] | null; wide: string[] };
+  /** Inline: what the picked cell counts for in the voto, a row under the wide ones (§195). */
+  note?: string | null;
   /** A row open from the start («micro»: the box's «Micro» band shows them at once, §174). */
   openFirst?: string;
 }) {
@@ -78,7 +81,7 @@ export function Nutrients({
     by,
   );
   const means = limits.some((l) => l.strip?.mean);
-  const energy = inline || focus === KCAL ? energyL1(data, by) : null;
+  const energy = inline || focus === KCAL ? energyL1(data, by, lit ?? null) : null;
   // The wide cells (his §191): each on its own row, first, in order; the rest share one row,
   // the kcal a little wider so its number never wraps (§187). The picked one is in its colour,
   // the others wide because of a picked criterion in a neutral light.
@@ -223,6 +226,24 @@ export function Nutrients({
               <MacroTrack m={m} full />
             </button>
           ))}
+          {note && picked && (
+            <p
+              className="k-mnote"
+              style={
+                {
+                  order: -1,
+                  "--mc":
+                    picked === KCAL
+                      ? "var(--kcal)"
+                      : picked === MICRO
+                        ? "var(--muted)"
+                        : macros.find((m) => m.key === picked)?.color,
+                } as CSSProperties
+              }
+            >
+              {note}
+            </p>
+          )}
           {/* the fifth cell: vitamins and minerals, picked like a macro (his §173–§174) */}
           {onPick && micros && (
             <button
