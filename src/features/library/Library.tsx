@@ -374,7 +374,7 @@ function List({
           {...(server.brand ? { lookup: server.brand.lookup } : {})}
           query={query}
           onQuery={setQuery}
-          search={"Cerca: " + TABS[tab].label.toLowerCase()}
+          search="Cerca"
           cibi={cibi}
           onMade={made}
         />
