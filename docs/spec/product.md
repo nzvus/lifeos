@@ -54,8 +54,8 @@ ledger ID, a phase 1 answer (`n06`, `c11`, `x03`: `audit-2026-11/needs.md`) or a
 |---|---|---|---|
 | a thing logged in time | **voce** | «una cosa fatta, a un'ora» | record, log |
 | state of a voce | **previsto · fatto · saltato** | — | pianificato, completato |
-| a thing you reuse | the type's own name: **cibo, marca, formato, pasto salvato, esercizio, scheda, percorso, tracker** | «una cosa che riusi» | oggetto, item |
-| a brand of a cibo | **marca** | «la marca che compri» | prodotto (his «yc» q3, 20 Nov) |
+| a thing you reuse | the type's own name: **ingrediente, marca, formato, pasto salvato, esercizio, scheda, percorso, tracker** | «una cosa che riusi» | oggetto, item |
+| a brand of an ingrediente | **marca** | «la marca che compri» (his «yc» q3, 20 Nov) | prodotto |
 | a trip, and the route it repeats | **tragitto** (the voce) · **percorso** (the object) | «il percorso di casa-lavoro» | — (his «yc» q4) |
 | money out, money in | **uscita** · **entrata**, by the sign | — | movimento (the body's, reframe §12; his «yc» q5) |
 | a gym session model | **scheda** | «gli esercizi di una sessione» | routine, modello, workout |
@@ -69,6 +69,7 @@ ledger ID, a phase 1 answer (`n06`, `c11`, `x03`: `audit-2026-11/needs.md`) or a
 | a 0–100 judgement | **voto** | — | punteggio, score |
 | a range with a source | **fascia**: da evitare · pessimo · ok · ottimo (FD-30) | «dove sta il numero» | range, soglia |
 | a number the app computed | **stima** (pill) | «calcolato da …» | — |
+| a food you buy and combine (the type) | **ingrediente** | «l'ingrediente di un pasto» (his 23 Nov, proposal §241) | cibo (as the type: «Cibo» is only the area) |
 | the areas (a filter, never a page) | **Cibo · Corpo · Mente · Soldi** | — | Libreria |
 | the two spaces | **il tempo** · **le cose** | — | — |
 | the five places | **Elenco · Piano · Oggi · Andamento · Obiettivi** | — | — |

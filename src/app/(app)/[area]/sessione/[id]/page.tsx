@@ -316,7 +316,7 @@ export default async function GymPage({
     <Gym
       session={{
         id,
-        title: (session.item?.name ?? "Allenamento") + (started ? " · " + started : ""),
+        title: (session.item?.name ?? "Sessione") + (started ? " · " + started : ""),
         context:
           (session.day === today ? "" : F.Day(session.day) + " · ") +
           (done

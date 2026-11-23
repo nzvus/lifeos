@@ -37,8 +37,8 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
   `EntrySheet` for 13; the 10 catalog types of §3 are declared in `core/kinds/catalog.ts`
   (`CatalogType`: area, hue, storage, family rule, fields, lines, capture, verbs, list,
   «Salva come» source; the assunzione is `intake_item`, a food with the `intake` flag) and
-  `core/verbs` reads them; cibo and prodotto declare their label values per 100 as fields
-  (`LABEL_FIELDS`, edited in place), and the cibo and pasto screens read the registry (change
+  `core/verbs` reads them; ingrediente and marca declare their label values per 100 as fields
+  (`LABEL_FIELDS`, edited in place), and the ingrediente and pasto screens read the registry (change
   2026-11-07-food-meal); the other screens move onto it in phase 4. The lint rule of PAT-90 fails a
   new type-key comparison; the 148 of 6 Nov are in `lint-baseline.json`.
 - **MOD-57** Every type and tracker has a **class** — intake · activity · state · measurement ·
@@ -77,11 +77,11 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
   (`core/entries/timing.ts`, `core/account/timing.ts`, `readDays`); the forms' state controls still
   shown until Deliver ④.
 - **MOD-14** Any voce can become a catalog object («Salva come …»): a pasto → pasto salvato, a
-  sessione → scheda, a tragitto → percorso, an estimate → cibo (stima). [n01, FOOD-16, FOOD-32]
+  sessione → scheda, a tragitto → percorso, an estimate → ingrediente (stima). [n01, FOOD-16, FOOD-32]
 
 ## 3. Catalog objects
 Every object, with its form, class, registry key and status, is a row of `orca/objects` (OBJ-22…37;
-ADR-0064): cibo › marca › formato (levels, ADR-0055/0060), pasto salvato and esercizio and scheda
+ADR-0064): ingrediente › marca › formato (levels, ADR-0055/0060), pasto salvato and esercizio and scheda
 (variants), percorso, tracker, categoria di spesa, ritmo (`block`, MOD-36), ciclo (`cycle`). An
 assunzione is a pasto salvato logged with its dose (FD-64; the `intake_item` flag goes).
 - **MOD-20** Every catalog object has the same life: crea · parti da (based_on) · variante di

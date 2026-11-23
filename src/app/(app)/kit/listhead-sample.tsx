@@ -4,8 +4,8 @@ import { useState } from "react";
 import { Glyph, ListHead } from "@lifeos/kit";
 
 const WORDS = {
-  search: "Cerca in cibi",
-  add: "Nuovo cibo",
+  search: "Cerca",
+  add: "Nuovo ingrediente",
   name: "Nome, o codice a barre",
 };
 

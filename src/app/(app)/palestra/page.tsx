@@ -25,8 +25,8 @@ export default async function GymStartPage() {
         back={{ label: "Aggiungi", href: "/aggiungi?giorno=" + today }}
         of={{ fam: "train", kind: "session" }}
       />
-      <section className="k-section g2" aria-label="Scegli il modello">
-        <h2>Da un modello</h2>
+      <section className="k-section g2" aria-label="Scegli la scheda">
+        <h2>Da una scheda</h2>
         {routines.map((r) => (
           <form key={r.id} action={startGym.bind(null, r.id)}>
             <button type="submit" className="k-pick">
@@ -45,12 +45,12 @@ export default async function GymStartPage() {
             </button>
           </form>
         ))}
-        {routines.length === 0 && <p className="k-help">Nessun modello: inizia senza.</p>}
+        {routines.length === 0 && <p className="k-help">Nessuna scheda: inizia senza.</p>}
       </section>
-      <section className="k-section g2" aria-label="Senza modello">
+      <section className="k-section g2" aria-label="Senza scheda">
         <form action={startGym.bind(null, "")}>
           <button type="submit" className="k-btn secondary k-grow">
-            Inizia senza modello
+            Inizia senza scheda
           </button>
         </form>
       </section>

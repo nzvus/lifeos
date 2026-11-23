@@ -53,7 +53,9 @@ export async function MoneyPage({
     <main className="k-page has-bd">
       <PageHeader
         title={placeHead("andamento").title}
-        context={F.month(first) + " " + first.slice(0, 4) + " · i movimenti, il mese"}
+        context={
+          F.month(first) + " " + first.slice(0, 4) + " · uscite ed entrate, il mese"
+        }
         action={{ label: "+ Spesa", href: "/aggiungi/spesa?area=soldi" }}
         of={placeHead("andamento").of}
       />
@@ -124,13 +126,15 @@ export async function MoneyPage({
           </List>
         </section>
       )}
-      <section className="k-section g2" aria-label="Movimenti">
-        <h2>Movimenti</h2>
+      <section className="k-section g2" aria-label="Uscite ed entrate">
+        <h2>Uscite ed entrate</h2>
         {m.days.length === 0 && (
-          <p className="k-help">Nessun movimento nel mese: si aggiungono da ⊕ → Spesa.</p>
+          <p className="k-help">
+            Niente uscite né entrate nel mese: si aggiungono da ⊕ → Spesa.
+          </p>
         )}
         {/* Days, not rows, are windowed: a day's movements stay together (UI-41). */}
-        <List label="Movimenti per giorno" gap={3}>
+        <List label="Uscite ed entrate per giorno" gap={3}>
           {m.days.map((d) => (
             <div key={d.day} className="k-stack g2">
               <div className="k-line between">
@@ -148,7 +152,7 @@ export async function MoneyPage({
                       x.note ||
                       x.shop ||
                       (x.categoryId ? nameOf.get(x.categoryId) : "") ||
-                      "Movimento",
+                      (x.cents < 0 ? "Uscita" : "Entrata"),
                     value: (x.cents < 0 ? "−" : "+") + eur(x.cents),
                     meta: [
                       x.categoryId ? nameOf.get(x.categoryId) : "",
@@ -158,7 +162,7 @@ export async function MoneyPage({
                       .filter(Boolean)
                       .join(" · "),
                     href: "/voce/" + x.id,
-                    hrefLabel: "Modifica il movimento",
+                    hrefLabel: x.cents < 0 ? "Modifica l’uscita" : "Modifica l’entrata",
                   }}
                 />
               ))}

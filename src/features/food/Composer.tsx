@@ -446,7 +446,7 @@ function Draft({
                 .filter(Boolean)
                 .join(" · ")}
               back={{ label: backLabel, href: backHref }}
-              action={{ label: "Cibi", href: "/cibo/elenco" }}
+              action={{ label: "Ingredienti", href: "/cibo/elenco" }}
               of={{ fam: "food", kind: "meal" }}
             />
             {repeatHref && (
@@ -510,7 +510,7 @@ function Draft({
           </>
         }
         title={{
-          label: "I cibi del pasto",
+          label: "Gli ingredienti del pasto",
           node: (
             <>
               {estimate
@@ -542,7 +542,7 @@ function Draft({
             )}
             {!estimate && tab === "foods" && lines.length === 0 && (
               <p className="k-help">
-                Cerca qui sotto e tocca un cibo; un pasto salvato è in «Pasti».
+                Cerca qui sotto e tocca un ingrediente; un pasto salvato è in «Pasti».
               </p>
             )}
             {!estimate && tab === "meals" && recipes.length === 0 && (

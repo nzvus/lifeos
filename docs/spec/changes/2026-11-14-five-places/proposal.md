@@ -2394,6 +2394,20 @@
       that name already there keeps its values and gets the code; the code is not shown anywhere —
       a gap, goes with (g)); whether a kit exists for the area tiles (VIS-80 backdrop yes, a
       themed area tile no).
+    - **His «yc», 23 Nov** (both recommendations): (e) = **a long press** edits a title or a value
+      tile, the outline closing as the hold's progress; built later as its own slice with photos
+      (design.md rule 3). Words = **all fixed**, built in #378: on screen and in the spec, the type
+      «cibo» → «ingrediente» (the area «Cibo» stays; code ids `food`, `/cibo/` stay); «prodotto» →
+      «marca» (now in the «Not» column without a note, so the glossary test enforces it);
+      «modello» → «scheda» for the gym; the voce «Allenamento» → «Sessione», «Sveglia» →
+      «Sonno», «Peso» → «Pesata» (`features/day/words.ts`); money's «movimento» → «uscita ·
+      entrata» by the sign; the icon «Ricorrenza» → «Ritmo» (in `boards-tools/icons.json`).
+      Kept on purpose: «allenamento» as the activity («dopo l'allenamento»), «Movimento» as an
+      exercise's pattern and the body's movement, «record» (MOD-50), «modello» of the voti
+      («Come valutiamo»), «dal cibo» meaning food in general, and his words in «…» quotes.
+      *Decided by Claude*: the Elenco's search says only «Cerca» (the tab above names the list;
+      «Cerca in ingredienti» was wrong Italian and cut off at 320 px). Undo of all: revert #378's
+      words commit.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

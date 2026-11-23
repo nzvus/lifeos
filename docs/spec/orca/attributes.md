@@ -13,7 +13,7 @@
 | ATT-09 | OBJ-01 | stima | meal.estimated | presence | name | word | 0 | — | ✓ | VIS-23; 27 true |
 | ATT-10 | OBJ-01 | contesto | — | category | name | word | 1 | — | ✓ | MOD-53, PAT-33 |
 | ATT-11 | OBJ-01 | costo | — | amount | source | rows | 2 | — | ◐ | FD-80…84 (prices on 65 formati) |
-| ATT-12 | OBJ-01 | da dove (cibi per macro) | — | composition | source | rows | 2 | — | ✓ | bars-study §22.1 |
+| ATT-12 | OBJ-01 | da dove (ingredienti per macro) | — | composition | source | rows | 2 | — | ✓ | bars-study §22.1 |
 | ATT-13 | OBJ-02 | dose | — | amount | reach | bar | 0 | fascia | ✓ | FD-60, FD-62 (caffeine ≤ 200 per dose) |
 | ATT-14 | OBJ-02 | presa | — | done | yes/no | cells | 0 | goal | ◐ | bars-study §22.5 (not wired to his logs) |
 | ATT-15 | OBJ-03 | ml | water.ml | amount | reach | bar | 0 | target | ✓ | FD-70…73; 74 |

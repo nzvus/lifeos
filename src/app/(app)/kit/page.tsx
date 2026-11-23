@@ -187,7 +187,7 @@ const BOXES: [string, string, BoxEntry, "card" | "row"][] = [
   [
     "box-voto",
     "Box · col voto (chiuso)",
-    { fam: "sleep", sub: "wake", title: "Sveglia", value: "5 h 50", score: SCORE },
+    { fam: "sleep", sub: "wake", title: "Sonno", value: "5 h 50", score: SCORE },
     "card",
   ],
   [
@@ -616,7 +616,7 @@ export default async function KitPage({
                 },
                 {
                   key: "foods",
-                  label: "Cibi",
+                  label: "Ingredienti",
                   value: "5",
                   panel: <p className="k-meta">…</p>,
                 },

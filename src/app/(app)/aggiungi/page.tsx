@@ -109,7 +109,7 @@ export default async function AddPage({
     },
     {
       key: "k:session",
-      title: "Allenamento",
+      title: "Sessione",
       sub: "tipo",
       fam: "train",
       of: { kind: "session" },
@@ -302,7 +302,7 @@ export default async function AddPage({
     {
       key: "session",
       href: "/palestra",
-      entry: { fam: "train", of: { kind: "session" }, title: "Allenamento" },
+      entry: { fam: "train", of: { kind: "session" }, title: "Sessione" },
     },
     {
       key: "activity",
@@ -407,7 +407,7 @@ export default async function AddPage({
               rail={false}
               entry={{
                 fam: "food",
-                title: "Nuovo cibo",
+                title: "Nuovo ingrediente",
                 meta: "a mano, dall’etichetta",
               }}
             />

@@ -23,11 +23,11 @@
 | OBJ-19 | uscita · entrata | money out or in, named by its sign | voce | exchange | movement | ◐ | DT-50, his «yc» q5 20 Nov; 2 |
 | OBJ-20 | spesa | what a shopping trip brought in | voce | exchange | purchase | ◐ | MOD-22, product.md §4; 0 |
 | OBJ-21 | scorta | a count of what is at home | voce | exchange | stock_count | ◐ | product.md §4; 0 |
-| OBJ-22 | cibo | a food, its nutrients per 100 | object | intake | food | ✓ | FD-01…07; 144 |
-| OBJ-23 | marca | a brand of a cibo | object | intake | product | ✓ | FD-01, FD-02, his «yc» q3 20 Nov; 72 |
-| OBJ-24 | formato | a package of a prodotto: size, barcode, price | object | intake | format | ✓ | FD-03; 74 |
+| OBJ-22 | ingrediente | a food, its nutrients per 100 | object | intake | food | ✓ | FD-01…07; 144 |
+| OBJ-23 | marca | a brand of an ingrediente | object | intake | product | ✓ | FD-01, FD-02, his «yc» q3 20 Nov; 72 |
+| OBJ-24 | formato | a package of a marca: size, barcode, price | object | intake | format | ✓ | FD-03; 74 |
 | OBJ-25 | pasto salvato | a meal kept to log again, with variants | object | intake | recipe | ✓ | MOD-20, FD-53; 24 |
-| OBJ-26 | assunzione salvata | a cibo flagged as taken: goes, an assunzione refers to a pasto salvato | object | intake | intake_item | ✗ | FD-64, his «yc» q2 20 Nov; 0 flagged |
+| OBJ-26 | assunzione salvata | an ingrediente flagged as taken: goes, an assunzione refers to a pasto salvato | object | intake | intake_item | ✗ | FD-64, his «yc» q2 20 Nov; 0 flagged |
 | OBJ-27 | esercizio | a gym movement, with its facts and variants | object | activity | exercise | ✓ | TR-01…37, proposal §62; 70 |
 | OBJ-28 | scheda | the esercizi of a sessione, a model | object | activity | routine | ✓ | product.md §3; 9 |
 | OBJ-29 | percorso | a named route to repeat a tragitto | object | activity | route | ✓ | BD-43, his «yc» q4 20 Nov; 5 |
@@ -38,9 +38,9 @@
 | OBJ-34 | categoria di spesa | a money category, nested | object | exchange | money_category | ✓ | DT-50; 51 |
 | OBJ-35 | libro | what a lettura reads | object | activity | book | ○ | builtins.ts (ref only); 0 |
 | OBJ-36 | progetto | what an attività is for | object | activity | project | ○ | builtins.ts (ref only); 0 |
-| OBJ-37 | etichetta | a tag on a cibo: shop, frozen, lactose-free | object | — | — | ◐ | FD-94; 6, on 51 cibi |
+| OBJ-37 | etichetta | a tag on an ingrediente: shop, frozen, lactose-free | object | — | — | ◐ | FD-94; 6, on 51 ingredienti |
 | OBJ-38 | prezzo | a price seen: formato, shop, day, cents | part | exchange | — | ✓ | MOD-22, FD-81; 65 |
-| OBJ-39 | riga | a cibo with a quantity, inside a pasto, assunzione, pasto salvato or giornata tipo | part | intake | — | ✓ | MOD-11, FD-07; 1938 |
+| OBJ-39 | riga | an ingrediente with a quantity, inside a pasto, assunzione, pasto salvato or giornata tipo | part | intake | — | ✓ | MOD-11, FD-07; 1938 |
 | OBJ-40 | nutriente | kcal, a macro and its kinds, a limit, a micro | part | intake | — | ✓ | FD-04, FD-05, FD-40 |
 | OBJ-41 | voto | a 0–100 judgement from its criteri | signal | — | — | ✓ | MOD-43, PAT-52, VIS-43 |
 | OBJ-42 | criterio | one part of a voto: a measure, its fascia, a weight | part | — | — | ✓ | MOD-43, FD-51, TR-50 |

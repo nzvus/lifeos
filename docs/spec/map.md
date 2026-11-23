@@ -81,9 +81,9 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ### features/library (8)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/library/BarcodeBox.tsx` | 200 | Glyph | 2 input | 6 |
+| `features/library/BarcodeBox.tsx` | 202 | Glyph | 2 input | 6 |
 | `features/library/ExerciseForm.tsx` | 90 | Field, PageHeader | 1 form | 6 |
-| `features/library/FoodForm.tsx` | 209 | Field, Glyph, PageHeader | 3 input, 1 form | 6 |
+| `features/library/FoodForm.tsx` | 211 | Field, Glyph, PageHeader | 3 input, 1 form | 6 |
 | `features/library/Library.tsx` | 521 | Box, MealBox, SortChips | 2 input | 2 |
 | `features/library/MakeInPlace.tsx` | 150 | Find, Glyph, ListHead | — | 2 |
 | `features/library/MealIngredients.tsx` | 102 | Find, IngredientTable | — | 2 |

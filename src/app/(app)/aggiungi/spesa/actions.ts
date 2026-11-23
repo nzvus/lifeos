@@ -88,7 +88,7 @@ export async function changeMovement(
   const { day: _day, ...rest } = r.m;
   if (!UUID.test(id) || !(await updateMovement(db, owner, id, rest)))
     return {
-      errors: { form: "Questo movimento non c’è più." },
+      errors: { form: "Questa spesa non c’è più." },
       values: form,
       n: prev.n + 1,
     };

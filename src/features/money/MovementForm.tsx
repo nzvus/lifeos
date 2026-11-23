@@ -42,7 +42,7 @@ export function MovementForm({
     <form key={state.n} action={submit} className="k-page">
       <PageHeader
         title="Spesa"
-        context="un movimento di soldi"
+        context="un’uscita o un’entrata"
         back={{ label: backLabel, href: backHref }}
         of={{ fam: "money" }}
       />

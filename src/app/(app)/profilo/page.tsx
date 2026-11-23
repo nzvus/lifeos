@@ -135,11 +135,11 @@ export default async function SettingsPage({
           rail={false}
           entry={{
             fam: "catalog",
-            title: "Cibi",
+            title: "Ingredienti",
             value: F.n(counts.foods, 0),
-            meta: "ingredienti e prodotti",
+            meta: "con le loro marche",
             href: "/cibo/elenco",
-            hrefLabel: "Apri i cibi in Libreria",
+            hrefLabel: "Apri gli ingredienti nell’Elenco",
           }}
         />
         <Box

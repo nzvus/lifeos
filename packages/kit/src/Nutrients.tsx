@@ -149,7 +149,10 @@ export function Nutrients({
         </div>
       )}
       {main && chips && foods.length > 1 && (
-        <div className="k-chips" aria-label="Cibi: tocca per evidenziarne il contributo">
+        <div
+          className="k-chips"
+          aria-label="Ingredienti: tocca per evidenziarne il contributo"
+        >
           {foods.map((f, n) => (
             <button
               // The same food can come twice (a role's meals together): the key keeps its place.

@@ -38,7 +38,7 @@ const UNITS: Partial<Record<SortKey, string>> = {
 };
 const TABS = {
   foods: {
-    label: "Cibi",
+    label: "Ingredienti",
     sorts: ["uses", "name", "score", "kcal", "protein", "proteinPerKcal", "fibre"],
   },
   meals: {
@@ -160,7 +160,7 @@ function Index({
           className="k-text"
           type="search"
           placeholder={"cerca tra " + F.plural(all, "cosa", "cose")}
-          aria-label="Cerca in tutta la libreria"
+          aria-label="Cerca in tutto l’Elenco"
           value={query}
           onChange={(x) => setQuery(x.target.value)}
         />
@@ -182,7 +182,7 @@ function Index({
               className="k-link"
               href={"/cibo/cibo/nuovo?nome=" + encodeURIComponent(query.trim())}
             >
-              Crea il cibo «{query.trim()}»
+              Crea l’ingrediente «{query.trim()}»
             </a>
           </p>
         )}
@@ -271,16 +271,16 @@ const ADDS = [
   {
     fam: "food",
     of: { kind: "ingredient" },
-    title: "Un cibo",
+    title: "Un ingrediente",
     meta: "dal codice a barre (Open Food Facts) o a mano, dall’etichetta",
     href: "/cibo/cibo/nuovo",
-    hrefLabel: "Aggiungi un cibo",
+    hrefLabel: "Aggiungi un ingrediente",
   },
   {
     fam: "food",
     of: { kind: "recipe" },
     title: "Un pasto",
-    meta: "i suoi cibi, o una stima: si salva senza registrarlo",
+    meta: "i suoi ingredienti, o una stima: si salva senza registrarlo",
     href: "/cibo/pasto/nuovo",
     hrefLabel: "Nuovo pasto",
   },
@@ -391,7 +391,7 @@ function List({
           {...(server.brand ? { lookup: server.brand.lookup } : {})}
           query={query}
           onQuery={setQuery}
-          search={"Cerca in " + TABS[tab].label.toLowerCase()}
+          search={"Cerca: " + TABS[tab].label.toLowerCase()}
           cibi={cibi}
           onMade={made}
         />
@@ -399,7 +399,7 @@ function List({
         <input
           className="k-text"
           type="search"
-          placeholder={"Cerca in " + TABS[tab].label.toLowerCase()}
+          placeholder="Cerca"
           aria-label="Cerca"
           value={query}
           onChange={(x) => setQuery(x.target.value)}

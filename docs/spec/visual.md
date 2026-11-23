@@ -86,10 +86,10 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   side arrow — a box that opens and has a page shows, only open, an icon at the right end of its
   doors' row that goes to the page (his 20 Nov «rimuovere "apri"… in basso a destra sulla stessa
   riga delle altre voci», proposal §127; the tap on the box is for its levels). Open, its doors and its
-  verbs («Registra», «Cambia i cibi», the day's acts) share **one row that scrolls sideways**, never
+  verbs («Registra», «Cambia gli ingredienti», the day's acts) share **one row that scrolls sideways**, never
   wrapping: doors, a hairline, verbs; the › stays put at the end; the chips slide in from the right
   on open and the edge with more fades (his 20 Nov «invece di andare a capo… scorrere
-  orizzontalmente… con una animazione carina», §128). Its members (a cibo's marche, with their own
+  orizzontalmente… con una animazione carina», §128). Its members (an ingrediente's marche, with their own
   €/kg) are a small sideways row (`ChipRow`), no written label, never a count like «1 prodotto»; a
   marca is a choice: one is always on (most used, else best voto, else first made) and the box —
   value, voto, doors — is that marca's (his 20 Nov, §130); the words under the
@@ -100,7 +100,7 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   the one above, an empty block takes no room; the head stays one line while the title keeps six
   letters; numbers end at the box's edge, on its surface, no patch; no «›» as a value. Levels (his
   «ap yc», 14 Nov): closed = the head and one thin strip; open = what it says and a row of doors
-  («Voto», «Nutrienti», «Cibi n», «Costo»), one panel open at a time. The same Box is every voce,
+  («Voto», «Nutrienti», «Ingredienti n», «Costo»), one panel open at a time. The same Box is every voce,
   object and obiettivo, at frame day in il tempo and frame own in le cose; a part is a row inside it
   (reframe §10, `round-1.md` D1). Inside by family: Nutrients L0 (food), muscle strip
   (training), need bar (water). [UI-26, UI-29, UI-30, UI-33, UI-84 «il tasto di aggiunta dell'acqua ha

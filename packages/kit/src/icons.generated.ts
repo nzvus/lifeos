@@ -22,7 +22,7 @@ export const ICONS: IconRegistry = {
       kinds: {
         meal: ["Pasto", "tools-kitchen-2"],
         ingredient: ["Ingrediente", "apple"],
-        product: ["Prodotto", "barcode"],
+        product: ["Marca", "barcode"],
         recipe: ["Ricetta", "chef-hat"],
         breakfast: ["Colazione", "meal-breakfast"],
         lunch: ["Pranzo", "meal-lunch"],
@@ -292,7 +292,7 @@ export const ICONS: IconRegistry = {
     composed: ["Composto", "stack-2"],
     cycle: ["Ciclo", "refresh"],
     bound: ["Legato a", "link"],
-    recur: ["Ricorrenza", "calendar-repeat"],
+    recur: ["Ritmo", "calendar-repeat"],
     inherited: ["Dalla base", "arrow-down-to-arc"],
     local: ["Solo qui", "pencil-plus"],
     source: ["Fonte", "database"],

@@ -141,7 +141,7 @@ export function shelfLines(
     .map((m) => m.name.toLowerCase());
   const trained = exercises.filter((e) => e.uses > 0).length;
   return {
-    foods: "ciò che mangi · " + (products === 1 ? "1 prodotto" : products + " prodotti"),
+    foods: "ciò che mangi · " + (products === 1 ? "1 marca" : products + " marche"),
     meals: top.length
       ? "più usati: " + top.join(", ")
       : "i pasti che salvi dal compositore",
@@ -177,11 +177,7 @@ export function foodRows(foods: readonly FoodChoice[]): LibraryRow[] {
         unit: f.unit,
         name: f.name,
         sub:
-          own.length === 0
-            ? ""
-            : own.length === 1
-              ? "1 prodotto"
-              : own.length + " prodotti",
+          own.length === 0 ? "" : own.length === 1 ? "1 marca" : own.length + " marche",
         uses: f.uses + own.reduce((n, p) => n + p.uses, 0),
         values: nums(f.per100),
         ...(f.intake ? { intake: true as const } : {}),
@@ -422,7 +418,7 @@ export function mealPage(
       if (!b) return null;
       const name = (k: string) => {
         const f = by.get(k) ?? by.get(k.split(":")[0]!);
-        return { name: f?.name ?? "un cibo", unit: f?.unit ?? "g" };
+        return { name: f?.name ?? "un ingrediente", unit: f?.unit ?? "g" };
       };
       return {
         id: b.recipeId,

@@ -79,7 +79,7 @@ describe("Libreria's lists", () => {
       { ...foods[1]!, key: "skyr:p", productId: "p", brand: "Lidl", uses: 4 },
     ]);
     expect(withProduct.find((r) => r.key === "skyr")).toMatchObject({
-      sub: "1 prodotto",
+      sub: "1 marca",
       uses: 6,
     });
     expect(withProduct).toHaveLength(3);
@@ -151,7 +151,7 @@ describe("Libreria's lists", () => {
 });
 
 describe("the index's shelves", () => {
-  it("say the products, the two saved meals used most, the exercises trained", async () => {
+  it("say the marche, the two saved meals used most, the exercises trained", async () => {
     const { shelfLines } = await import("./library");
     const food = (productId: string | null) =>
       ({
@@ -179,7 +179,7 @@ describe("the index's shelves", () => {
         [row("Panca", 4), row("Trazioni", 0)],
       ),
     ).toEqual({
-      foods: "ciò che mangi · 2 prodotti",
+      foods: "ciò che mangi · 2 marche",
       meals: "più usati: pizza, porridge",
       exercises: "1 con sessioni · record ed e1RM",
     });

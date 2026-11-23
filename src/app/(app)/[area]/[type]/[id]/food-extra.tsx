@@ -206,7 +206,7 @@ export const foodExtra: Build = async (db, owner, id, query) => {
                 ))}
               </List>
             )}
-            <a className="k-link" href={`/cibo/prodotto/nuovo?di=${id}`}>
+            <a className="k-link" href={"/cibo/prodotto/nuovo?di=" + id}>
               {w.brands.add}
             </a>
           </>

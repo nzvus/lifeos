@@ -17,7 +17,7 @@ const reg = kindRegistry();
 describe("the entry sheet from a kind", () => {
   it("makes each field a kit Field, with the day's words", () => {
     const f = entryForm(reg.get("weigh_in"));
-    expect(f.title).toBe("Peso");
+    expect(f.title).toBe("Pesata");
     expect(f.times).toEqual({ start: "Ora", end: null });
     expect(f.fields[0]).toEqual({
       name: "v.weightKg",
