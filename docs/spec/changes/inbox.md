@@ -18,6 +18,10 @@ ROADMAP «Now», Q-21 → CLAUDE.md «Working agreements», Q-22 → CLAUDE.md r
   process) and a refactor by Fable (`LIFEOS/review/fable-refactor-prompt.md`). The design part is
   change `2026-11-14-five-places` (with W-04 and W-05, moved there 14 Nov); open here: the code,
   speed («slow») and process review.
+- **W-06** The user, 14 Nov, «ap yc» on fleet P-017 (one shape per shared feature): the inbox
+  keeps the fleet shape, `## Open` then `## Done`; a moved or answered item goes under Done with
+  the date and where it went, instead of being deleted (PRD-43 changes). Backlog and yc/ap stay
+  lifeos's own (`.claude/fleet.toml`). Goes into the next change, with the README row.
 - **W-02** The user, 12 Nov: «lets skip q20». Q-20 (a) (a week of use only) is dropped; the next
   change is money/pantry as ROADMAP «Now» had it (Q-20 (b)). Goes into that change's proposal.
 - **Q-25** Drop the old Piano tables (`templates`, `template_blocks`, `week_layouts`,

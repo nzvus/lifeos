@@ -1,0 +1,11 @@
+# This repo's values for fleet's feature contracts (~/Projects/fleet/features, P-017).
+# The inbox stays where lifeos's spec process keeps it (PRD-43; the user's yc of 2026-11-14, P-017 answer 2 (a)).
+inbox = "docs/spec/changes/inbox.md"
+
+# The user's yc of 2026-11-14, P-017 lifeos question (a).
+[skip]
+backlog = "the queue is ROADMAP «Now» plus one change folder at a time (PRD-41); questions are Q-nn in the inbox"
+yc-ap = "lifeos's ap never stops inside the approved spec (CLAUDE.md «Working agreements», PROD-39); «decided by Claude» goes where it belongs (proposal, PR)"
+
+[own]
+"skills/triage" = "lifeos triages with /change: its words become W-nn/Q-nn, then a change folder (PRD-41, PRD-43)"
