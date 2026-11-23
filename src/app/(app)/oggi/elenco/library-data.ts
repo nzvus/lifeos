@@ -30,6 +30,7 @@ import { EQUIPMENT_WORDS, PATTERN_WORDS } from "@/i18n/training";
 import { mealKinds, mealNutrients } from "@/features/food/composer";
 import { readExerciseLog, readExercises } from "@/core/training";
 import {
+  ELENCO_USE_DAYS,
   exerciseRows,
   foodRows,
   recipeRows,
@@ -51,9 +52,9 @@ export async function readLibrary(
   /** «Pasti salvati» shown: each row carries its box, to open in place (PAT-43). */
   openMeals = false,
 ) {
-  const foods = await readFoodChoices(db, owner, today);
+  const foods = await readFoodChoices(db, owner, today, ELENCO_USE_DAYS);
   const [recipes, exercises, log, packs] = await Promise.all([
-    readRecipeChoices(db, owner, today, foods),
+    readRecipeChoices(db, owner, today, foods, ELENCO_USE_DAYS),
     readExercises(db, owner),
     readExerciseLog(db, owner),
     scoreFoods ? readPacks(db, owner) : Promise.resolve(new Map<string, Pack[]>()),

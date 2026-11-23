@@ -41,6 +41,8 @@ export async function readFoodChoices(
   db: Db,
   owner: Owner,
   today: IsoDate,
+  /** The days its uses count; the Elenco asks 30 (his §241 (k)). */
+  days = USE_DAYS,
 ): Promise<FoodChoice[]> {
   const items = await db
     .select({
@@ -112,7 +114,7 @@ export async function readFoodChoices(
           inArray(entries.kind, ["meal", "intake"]),
           eq(entries.status, "done"),
           isNull(entries.deletedAt),
-          gte(entries.day, addDays(today, -USE_DAYS)),
+          gte(entries.day, addDays(today, -days)),
         ),
       )
       .groupBy(entryLines.itemId, entryLines.productId)
@@ -306,6 +308,7 @@ export async function readRecipeChoices(
   owner: Owner,
   today: IsoDate,
   foods: readonly FoodChoice[],
+  days = USE_DAYS,
 ): Promise<RecipeChoice[]> {
   // Archived ones too: an archived base still gives its variants their parts (ADR-0060).
   const all = await db
@@ -347,7 +350,7 @@ export async function readRecipeChoices(
           eq(entries.status, "done"),
           isNull(entries.deletedAt),
           inArray(entries.itemId, ids),
-          gte(entries.day, addDays(today, -USE_DAYS)),
+          gte(entries.day, addDays(today, -days)),
         ),
       )
       .groupBy(entries.itemId),

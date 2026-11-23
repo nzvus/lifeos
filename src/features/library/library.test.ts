@@ -8,6 +8,7 @@ import {
   variantChanges,
   foodRows,
   foodTwins,
+  headValue,
   listRows,
   recipeRows,
   sortValue,
@@ -356,5 +357,26 @@ describe("«È una marca di un tuo cibo?» (ADR-0060, objects.md §8 test 6)", (
       likelyFoods("Gnocchi di patate freschi", [f("g", "Gnocchi di patate")]),
     ).toHaveLength(1);
     expect(likelyFoods("Coca-Cola", foods)).toEqual([]);
+  });
+});
+
+describe("a row's tile number for the sort (PAT-42, his §241 (c) (k))", () => {
+  const r = {
+    key: "pane",
+    name: "Pane",
+    sub: "",
+    uses: 12,
+    values: { kcal: 265, protein: 9 },
+    score: { value: 61 },
+  } as unknown as Parameters<typeof headValue>[0];
+  it("by voto shows the kcal, never the voto the chip already has", () => {
+    expect(headValue(r, "score", "foods")).toBe("265\u00a0kcal/100");
+  });
+  it("«Più usati» shows the count, on cibi and pasti", () => {
+    expect(headValue(r, "uses", "foods")).toBe("12 volte");
+    expect(headValue({ ...r, uses: 1 }, "uses", "meals")).toBe("1 volta");
+  });
+  it("a pasto's kcal is not per 100", () => {
+    expect(headValue(r, "kcal", "meals")).toBe("265\u00a0kcal");
   });
 });

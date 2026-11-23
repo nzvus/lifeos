@@ -247,6 +247,40 @@ export function sortValue(r: LibraryRow, s: SortKey): number | null {
   return r.values[s] ?? null;
 }
 
+const UNITS: Partial<Record<SortKey, string>> = {
+  kcal: "kcal",
+  protein: "g",
+  proteinPerKcal: "g",
+  fibre: "g",
+  e1rm: "kg",
+};
+
+/** The days «Più usati» counts in the Elenco (his §241 (k): «il conto negli ultimi 30 giorni»). */
+export const ELENCO_USE_DAYS = 30;
+
+/** The number in a row's tile for the sort (PAT-42): the sort's own number, never one the row
+ *  shows elsewhere — by voto it is the kcal, the chip has the voto (his §241 (c)); «Più usati»
+ *  shows the count of the last 30 days on cibi and pasti (§241 (k)); an assunzione no kcal (§240). */
+export function headValue(
+  r: LibraryRow,
+  sort: SortKey,
+  tab: "foods" | "meals" | "exercises",
+): string | null {
+  if (sort === "uses" && tab !== "exercises") return F.plural(r.uses, "volta", "volte");
+  const s =
+    sort === "uses" || sort === "name" || sort === "score"
+      ? tab === "exercises"
+        ? "e1rm"
+        : "kcal"
+      : sort;
+  if (r.intake && s === "kcal") return null;
+  const v = sortValue(r, s);
+  return v === null
+    ? "—"
+    : F.num(v, UNITS[s] ?? "") +
+        (s === "proteinPerKcal" || tab !== "foods" ? "" : "/100");
+}
+
 /** Rows holding every word typed, in the sort's order (highest first; no value last). */
 export function listRows(
   rows: readonly LibraryRow[],

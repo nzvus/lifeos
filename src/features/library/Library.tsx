@@ -26,16 +26,9 @@ import { MealKin } from "./MealKin";
 import { MealIngredients } from "./MealIngredients";
 import { MakeInPlace } from "./MakeInPlace";
 import { mealSlots } from "@/features/box/meal";
-import { listRows, sortValue, SORTS, type LibraryRow, type SortKey } from "./library";
+import { headValue, listRows, SORTS, type LibraryRow, type SortKey } from "./library";
 
 const w = food.meal;
-const UNITS: Partial<Record<SortKey, string>> = {
-  kcal: "kcal",
-  protein: "g",
-  proteinPerKcal: "g",
-  fibre: "g",
-  e1rm: "kg",
-};
 const TABS = {
   foods: {
     label: "Ingredienti",
@@ -336,17 +329,7 @@ function List({
   const pasti = lists.meals.flatMap((m) =>
     m.meal ? [{ id: m.meal.id, name: m.name, uses: m.uses }] : [],
   );
-  const per = tab === "foods" ? "/100" : "";
-  const value = (r: LibraryRow): string | null => {
-    const s =
-      sort === "uses" || sort === "name" ? (tab === "exercises" ? "e1rm" : "kcal") : sort;
-    // an assunzione's energy is not its point: no kcal on its row (his §240, FD-64)
-    if (r.intake && s === "kcal") return null;
-    const v = sortValue(r, s);
-    return v === null
-      ? "—"
-      : F.num(v, UNITS[s] ?? "") + (s === "proteinPerKcal" ? "" : per);
-  };
+  const value = (r: LibraryRow): string | null => headValue(r, sort, tab);
   // Each box's actions row (PAT-101): its object's verbs (MOD-20), «Altro» gone.
   const acts = (r: LibraryRow): PlanAction[] => {
     const o = r.obj;
