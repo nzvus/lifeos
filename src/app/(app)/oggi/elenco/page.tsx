@@ -75,7 +75,7 @@ export default async function LibreriaPage({
     <main className="k-page has-bd">
       <PageHeader
         {...placeHead("elenco")}
-        context="le cose che riusi: cibi, pasti, esercizi, dispensa, tragitti"
+        context="le cose che riusi: ingredienti, pasti, esercizi, dispensa, tragitti"
       />
       <AreaFilter area="oggi" hrefs={areaHrefs("elenco")} />
       <Library

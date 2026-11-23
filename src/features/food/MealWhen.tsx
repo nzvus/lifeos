@@ -105,7 +105,7 @@ export function MealWhen({
               help={
                 estimate
                   ? "Lo ritrovi in «Pasti salvati» con questi totali: la prossima volta basta toccarlo."
-                  : "Lo ritrovi in «Pasti salvati», con questi cibi e queste quantità."
+                  : "Lo ritrovi in «Pasti salvati», con questi ingredienti e queste quantità."
               }
             />
           )}

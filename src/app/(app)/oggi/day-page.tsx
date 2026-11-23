@@ -602,7 +602,7 @@ export async function DayPage({
             </form>
           ))}
           <a className="k-link" href="/palestra">
-            Altri modelli ›
+            Altre schede ›
           </a>
         </section>
       )}

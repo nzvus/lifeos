@@ -316,11 +316,11 @@ export const RECIPE_WORDS: Record<RecipeNameError, string> = {
 };
 
 export const LINE_WORDS: Record<LineError | LinesError, string> = {
-  unknown: "Questo cibo non è più nel catalogo.",
+  unknown: "Questo ingrediente non è più nel catalogo.",
   quantity: "Scrivi una quantità, per esempio 60 o 60,5.",
   too_much: "È più di 5 kg: controlla la quantità.",
-  empty: "Aggiungi almeno un cibo.",
-  too_many: "Al massimo 40 cibi in un pasto.",
+  empty: "Aggiungi almeno un ingrediente.",
+  too_many: "Al massimo 40 ingredienti in un pasto.",
 };
 
 export const ESTIMATE_WORDS: Record<EstimateError, string> = {

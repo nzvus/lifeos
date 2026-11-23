@@ -109,6 +109,20 @@ describe("what came before a session", () => {
     expect(c.creatineDays).toBe(2);
   });
 
+  it("a meal with no time counts at noon of its day (TR-26, his §241 (a); the same noon as the doses)", () => {
+    const pasta = item({
+      key: "meal",
+      lines: [line("Pasta", "100", { kcal: "360", carbs: "72" })],
+    });
+    const d = { ...day("2026-10-14", []), untimed: [pasta] } as Day;
+    // a session at 18:00 UTC: the noon meal is 6 h before it, inside the 24 h, outside the 3 h
+    const evening = sessionContext([d], at("2026-10-14T18:00:00Z"), "2026-10-14", null);
+    expect([evening.kcal24h, evening.carbs3h]).toEqual([360, null]);
+    // a session at 09:00: noon is after it, not counted
+    const morning = sessionContext([d], at("2026-10-14T09:00:00Z"), "2026-10-14", null);
+    expect(morning.kcal24h).toBeNull();
+  });
+
   it("nothing logged: nothing claimed", () => {
     expect(sessionContext([day("2026-10-14", [])], start, "2026-10-14", null)).toEqual({
       sleptMin: null,

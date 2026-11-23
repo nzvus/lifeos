@@ -21,24 +21,24 @@ export const food = {
   },
   /** A cibo or a pasto made in place in the Elenco (his §226–§228, K2). */
   make: {
-    cibo: "Nuovo cibo",
+    cibo: "Nuovo ingrediente",
     pasto: "Nuovo pasto",
     ciboName: "Nome, o codice a barre",
     pastoName: "Nome del pasto",
-    first: "Il suo primo cibo",
+    first: "Il suo primo ingrediente",
     scan: "Dal codice a barre",
     fromCode: "Crea da qui",
     twin: (name: string) =>
       "Esiste già «" +
       name +
       "»: se è una sua marca, aggiungila nel suo box. Se è un’altra cosa, premi di nuovo Invio.",
-    taken: "Hai già un cibo con questo nome.",
+    taken: "Hai già un ingrediente con questo nome.",
     noName: "Open Food Facts non dà un nome: scrivilo tu.",
-    foodGone: "Questo cibo non c’è più: scegline un altro.",
+    foodGone: "Questo ingrediente non c’è più: scegline un altro.",
   },
   brands: {
     title: "Marche",
-    none: "Nessuna marca: si registra il cibo.",
+    none: "Nessuna marca: si registra l’ingrediente.",
     list: "Le marche",
     add: "+ Marca",
     /** «+» on the box's marche row (§197): its field, and why it was refused. */
@@ -61,8 +61,8 @@ export const food = {
       parts: "Usato in",
       none: "Non è in nessun pasto salvato.",
     },
-    taken: "Questo cibo ha già questa marca.",
-    gone: "Questo cibo non c’è più.",
+    taken: "Questo ingrediente ha già questa marca.",
+    gone: "Questo ingrediente non c’è più.",
     packBad: "Scrivi quanti grammi ha la confezione.",
     estimateBad: "Scrivi un numero, 0 o più.",
     codeGone: "Open Food Facts non lo dà più: riprova tra poco.",
@@ -111,7 +111,7 @@ export const food = {
     } as Record<string, string>,
   },
   usedIn: {
-    list: "I pasti salvati con questo cibo",
+    list: "I pasti salvati con questo ingrediente",
     none: "In nessun pasto salvato.",
   },
   meal: {
@@ -119,7 +119,7 @@ export const food = {
     views: { foods: "Ingredienti", kinds: "Nutrienti" },
     ingredients: {
       add: "Aggiungi un ingrediente",
-      find: "Cerca un cibo",
+      find: "Cerca un ingrediente",
       less: (name: string) => "Meno " + name,
       more: (name: string) => "Più " + name,
       remove: (name: string) => "Togli " + name,
@@ -137,12 +137,12 @@ export const food = {
     },
     eaten: (n: number) => "mangiato " + F.plural(n, "volta", "volte"),
     log: "Registra",
-    compose: "Cambia i cibi",
+    compose: "Cambia gli ingredienti",
     composeEstimate: "Cambia la stima",
     serving: "Una porzione",
     whole: "Il pasto",
     estimate: "Una stima a mano: registrandolo conta come stima, con questi totali.",
-    foods: "Cibi",
+    foods: "Ingredienti",
     openFood: (name: string) => "Apri " + name,
     open: "Apri",
     family: "Famiglia",

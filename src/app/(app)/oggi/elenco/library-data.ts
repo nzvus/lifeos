@@ -18,7 +18,7 @@ import {
 import { readMicroTargets } from "@/core/day";
 import { readTargetsFor } from "@/core/energy";
 import { foodScore } from "@/features/day/score";
-import { estimatesOf, linesData, mealBox } from "./meal-box";
+import { estimatesOf, linesData, mealBox, withWhy } from "./meal-box";
 import { originWord } from "@/i18n/food";
 import { ingredientGroups, pastoKin, type KinLink } from "@/features/library/kin";
 import type { FoodChoice, RecipeChoice } from "@/core/food/choices";
@@ -30,6 +30,7 @@ import { EQUIPMENT_WORDS, PATTERN_WORDS } from "@/i18n/training";
 import { mealKinds, mealNutrients } from "@/features/food/composer";
 import { readExerciseLog, readExercises } from "@/core/training";
 import {
+  ELENCO_USE_DAYS,
   exerciseRows,
   foodRows,
   recipeRows,
@@ -51,9 +52,9 @@ export async function readLibrary(
   /** «Pasti salvati» shown: each row carries its box, to open in place (PAT-43). */
   openMeals = false,
 ) {
-  const foods = await readFoodChoices(db, owner, today);
+  const foods = await readFoodChoices(db, owner, today, ELENCO_USE_DAYS);
   const [recipes, exercises, log, packs] = await Promise.all([
-    readRecipeChoices(db, owner, today, foods),
+    readRecipeChoices(db, owner, today, foods, ELENCO_USE_DAYS),
     readExercises(db, owner),
     readExerciseLog(db, owner),
     scoreFoods ? readPacks(db, owner) : Promise.resolve(new Map<string, Pack[]>()),
@@ -111,7 +112,7 @@ export async function readLibrary(
           )
         : undefined;
     return {
-      ...(sc ? { score: sc } : {}),
+      ...(sc ? { score: withWhy(sc) } : {}),
       // all a pasto's box shows, per 100 g: micros and limits too (his §217–§218)
       data: refs
         ? linesData(

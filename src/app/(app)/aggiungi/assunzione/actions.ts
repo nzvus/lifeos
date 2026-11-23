@@ -66,7 +66,7 @@ export async function newIntake(
   );
   if (made === "taken")
     return {
-      errors: { name: "Hai già un cibo con questo nome." },
+      errors: { name: "Hai già un ingrediente con questo nome." },
       values: form,
       n: prev.n + 1,
     };

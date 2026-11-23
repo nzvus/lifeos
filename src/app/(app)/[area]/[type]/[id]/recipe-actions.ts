@@ -26,7 +26,7 @@ import { parseLines, RECIPE_WORDS } from "@/features/food/composer";
 import { formLines } from "../../../aggiungi/pasto/meal-input";
 import { readRecipeName } from "@/core/food/kin";
 
-const NO_FOOD = "Aggiungi almeno un cibo, o scrivi una stima.";
+const NO_FOOD = "Aggiungi almeno un ingrediente, o scrivi una stima.";
 
 /** `id`: the pasto being changed, whose longer old name may stay (the name cap, §158). */
 async function read(prev: MealState, data: FormData, id?: string) {
@@ -100,7 +100,7 @@ export async function createVariantSaved(
   const r = await read(prev, data);
   if (!r.checked.ok || !r.name.ok || Object.keys(r.errors).length > 0) return r.again();
   if (r.checked.estimate)
-    return r.again({ form: "Una variante è fatta di cibi: togli la stima." });
+    return r.again({ form: "Una variante è fatta di ingredienti: togli la stima." });
   const made = await createVariant(r.db, r.owner, baseId, r.name.name, r.checked.lines);
   if (made === "taken") return r.again({ recipeName: RECIPE_WORDS.taken });
   if (made === "gone") return r.again({ form: "Il pasto di base non c’è più." });

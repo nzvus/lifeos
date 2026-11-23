@@ -26,7 +26,7 @@ const SOURCE_WORDS: Record<string, string> = {
   timer: "dal timer",
   device: "da un dispositivo",
   import: "importato",
-  template: "da un modello",
+  template: "da una scheda",
   derived: "calcolato",
 };
 /** Shown elsewhere in the box (its title or its lines), not again as a tile. */

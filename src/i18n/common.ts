@@ -27,7 +27,7 @@ export const common = {
   /** The doors of an open voce («Oggi a livelli», VIS-40): one panel at a time. */
   doors: {
     nutrients: "Nutrienti",
-    foods: "Cibi",
+    foods: "Ingredienti",
     cost: "Costo",
     details: "Dettagli",
     limits: "Limiti e micro",
@@ -42,7 +42,7 @@ export const common = {
     e1rm: "e1RM",
     facts: "Fatti",
     exercises: "Esercizi",
-    lines: "Cibi",
+    lines: "Ingredienti",
     limits: "Nutrienti",
     context: "Contesto",
     servings: "Porzioni",

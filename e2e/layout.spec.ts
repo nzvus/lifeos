@@ -47,3 +47,22 @@ test("a Box's lines one gap apart, its head on one line while it fits (VIS-40)",
       .toEqual([]);
   }
 });
+
+test("a row that scrolls sideways never scrolls or stretches up and down (his §241 (b))", async ({
+  page,
+}) => {
+  for (const url of [...PLACES, "/kit"]) {
+    await page.goto(url);
+    const bad = await page.evaluate(() =>
+      [...document.querySelectorAll("body *")].flatMap((el) => {
+        const c = getComputedStyle(el);
+        if (!["auto", "scroll"].includes(c.overflowX) || c.overflowY !== "auto")
+          return [];
+        // a box that scrolls both ways on purpose (a window, a sheet) says so: overflow: auto
+        if (c.overscrollBehaviorY !== "auto") return [];
+        return [el.className.toString().slice(0, 60)];
+      }),
+    );
+    expect.soft(bad, url + ": sideways rows that also scroll up and down").toEqual([]);
+  }
+});

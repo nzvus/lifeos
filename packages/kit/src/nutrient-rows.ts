@@ -509,9 +509,10 @@ export function nutrientsL1(
           ...h,
         };
       }),
-      // One food alone has nothing to compare: its window shows no «da dove».
+      // One food alone has nothing to compare: its window shows no «da dove» — nor a cibo's own
+      // box, whose one source is itself (his §241 (h)).
       sources:
-        has.length === 1
+        has.length === 1 || sources.length < 2
           ? []
           : [
               ...sources.slice(0, SOURCES_SHOWN).map(([name, v, key]) => ({

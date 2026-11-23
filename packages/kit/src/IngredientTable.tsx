@@ -9,6 +9,7 @@
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Glyph } from "./Glyph";
 import { usePartLight } from "./part-light";
+import { dragShift, type Drag } from "./swipe-axis";
 
 export type IngredientRow = {
   key: string;
@@ -117,7 +118,8 @@ function Row({
   words: { edit: (name: string) => string; remove: string };
 }) {
   const [dx, setDx] = useState(0);
-  const start = useRef<number | null>(null);
+  // where the finger landed, and the axis once it is clear: a scroll never moves the row (his §241 (b))
+  const start = useRef<Drag | null>(null);
   const commit = (raw: string) => {
     onEdit(false);
     const v = Number(raw.replace(",", ".").trim());
@@ -136,13 +138,15 @@ function Row({
         className="k-irow"
         style={style}
         onPointerDown={(e) => {
-          if (r.editable && !editing) start.current = e.clientX;
+          if (r.editable && !editing)
+            start.current = { x: e.clientX, y: e.clientY, axis: null };
         }}
         onPointerMove={(e) => {
-          if (start.current !== null) setDx(Math.min(0, e.clientX - start.current));
+          const x = dragShift(start.current, e);
+          if (x !== null) setDx(x);
         }}
         onPointerUp={() => {
-          if (start.current !== null && dx < -72) onRemove();
+          if (start.current?.axis === "h" && dx < -72) onRemove();
           start.current = null;
           setDx(0);
         }}

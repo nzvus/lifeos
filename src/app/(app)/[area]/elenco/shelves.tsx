@@ -28,7 +28,7 @@ import { readLibrary } from "../../oggi/elenco/library-data";
 type Shelf = "cibi" | "pasti" | "dispensa" | "esercizi" | "schede" | "tragitti";
 export const SHELVES = {
   cibo: [
-    ["cibi", "Cibi"],
+    ["cibi", "Ingredienti"],
     ["pasti", "Pasti salvati"],
     ["dispensa", "Dispensa"],
   ],
@@ -169,7 +169,7 @@ function Pantry({ foods }: { foods: PantryFood[] }) {
       <section className="k-section g2" aria-label="Dispensa vuota">
         <p className="k-help">
           Segna cosa compri e la dispensa si tiene da sola: quello che mangi lo toglie
-          lei. Apri un cibo in Cibi e premi «Comprato».
+          lei. Apri un ingrediente in Ingredienti e premi «Comprato».
         </p>
       </section>
     );

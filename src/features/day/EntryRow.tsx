@@ -14,6 +14,8 @@ import {
   EntryDetails,
   F,
   IngredientTable,
+  dragShift,
+  type Drag,
   MealBox,
   type BoxAct,
   type BoxEntry,
@@ -30,7 +32,6 @@ import { stepServings } from "./servings";
 export type RowIntent = "done" | "skipped" | "planned" | "remove";
 
 const REMOVE_AT = 0.35;
-const LOCK_PX = 10;
 
 export function EntryRow({
   entry,
@@ -76,7 +77,7 @@ export function EntryRow({
     onServings(next);
   };
   const [dx, setDx] = useState(0);
-  const drag = useRef<{ x: number; y: number; axis: "h" | "v" | null } | null>(null);
+  const drag = useRef<Drag | null>(null);
   const width = useRef(1);
 
   const down = (e: PointerEvent<HTMLDivElement>) => {
@@ -84,17 +85,8 @@ export function EntryRow({
     width.current = e.currentTarget.offsetWidth || 1;
   };
   const move = (e: PointerEvent<HTMLDivElement>) => {
-    const d = drag.current;
-    if (!d) return;
-    const mx = e.clientX - d.x;
-    const my = e.clientY - d.y;
-    if (d.axis === null) {
-      if (Math.abs(mx) > LOCK_PX && Math.abs(mx) > Math.abs(my)) {
-        d.axis = "h";
-        e.currentTarget.setPointerCapture(e.pointerId);
-      } else if (Math.abs(my) > LOCK_PX) d.axis = "v";
-    }
-    if (d.axis === "h") setDx(Math.min(0, mx));
+    const x = dragShift(drag.current, e);
+    if (x !== null) setDx(x);
   };
   const up = () => {
     const removing = drag.current?.axis === "h" && dx < -width.current * REMOVE_AT;

@@ -3,7 +3,8 @@
  * §4–§6), from the days the timeline holds; shown beside the session, never
  * folded into its numbers:
  *   sleep       the night that ended in the 18 h before the start
- *   intake      kcal eaten in the 24 h before, carbs in the 3 h before
+ *   intake      kcal eaten in the 24 h before, carbs in the 3 h before; a meal
+ *               with no time counts at noon of its day (FD-60's rule; his §241 (a))
  *   caffeine    coffees in the 3 h before (lines named coffee, espresso…;
  *               ~3–6 mg/kg ~60 min before helps a little, Grgic 2018)
  *   creatine    days of the last 28 with ≥ 3 g (stores fill in ~4 weeks at
@@ -104,9 +105,19 @@ export function sessionContext(
         i.end.getTime() > t - 18 * H,
     )
     .sort((a, b) => b.end!.getTime() - a.end!.getTime())[0];
-  const before = (m: DayItem, hours: number) =>
-    m.start !== null && m.start.getTime() < t && m.start.getTime() >= t - hours * H;
-  const all = meals(days);
+  // a meal «Senza orario» was still eaten: at noon of its day, as FD-60 counts a dose
+  const at = new Map(
+    days.flatMap((d) =>
+      meals([d]).map(
+        (m) => [m, (m.start ?? new Date(d.day + "T12:00:00Z")).getTime()] as const,
+      ),
+    ),
+  );
+  const before = (m: DayItem, hours: number) => {
+    const s = at.get(m)!;
+    return s < t && s >= t - hours * H;
+  };
+  const all = [...at.keys()];
   const sum = (ms: readonly DayItem[], field: string) =>
     ms.length
       ? ms.reduce((a, m) => a + Number(lineTotals(m.lines, servingsOf(m))[field] ?? 0), 0)

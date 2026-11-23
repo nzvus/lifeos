@@ -9,6 +9,7 @@ A request Claude would do another way stays here with **«proposed differently: 
 reason, never silently changed. Every «decided by Claude» note says how to undo it.
 
 ## Open
+
 (Q-19…Q-24 answered 12 Nov by «ap yc», every recommendation taken: Q-19 → DT-34, Q-20 →
 ROADMAP «Now», Q-21 → CLAUDE.md «Working agreements», Q-22 → CLAUDE.md rules 1 and 3 and done, Q-23/Q-24 →
 `changes/2026-11-07-piano/proposal.md`.)

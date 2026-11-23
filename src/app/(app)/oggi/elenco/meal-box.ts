@@ -68,14 +68,7 @@ export function mealBox(
         null,
         refs.weights?.["food"],
       );
-  // each criterion with what «Come valutiamo» says of it, for its tile when picked (his §195)
-  const score = scored && {
-    ...scored,
-    parts: scored.parts.map((q) => {
-      const why = q.key ? MODEL_WORDS["food"]?.parts[q.key]?.why : undefined;
-      return why ? { ...q, why } : q;
-    }),
-  };
+  const score = scored && withWhy(scored);
   const cost = costWords(
     entryCost(
       used.map((u) => ({
@@ -179,5 +172,19 @@ export function linesData(
       refs.micros,
       origins,
     ),
+  };
+}
+
+/** Each criterion of a food voto with what «Come valutiamo» says of it, for its tile when picked
+ *  (his §195) — a pasto's and a cibo's alike (his §241 (h)). */
+export function withWhy<S extends { parts: { key?: string; why?: string }[] }>(
+  score: S,
+): S {
+  return {
+    ...score,
+    parts: score.parts.map((q) => {
+      const why = q.key ? MODEL_WORDS["food"]?.parts[q.key]?.why : undefined;
+      return why ? { ...q, why } : q;
+    }),
   };
 }

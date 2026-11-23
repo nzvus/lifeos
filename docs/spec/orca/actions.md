@@ -7,7 +7,7 @@
 | ACT-03 | OBJ-01 | change | its card, level 1: porzioni as the stepper in its actions row (PAT-101), grams on the number, + ingrediente at the end of its righe, the time on itself | reframe §15, PAT-13 |
 | ACT-04 | OBJ-01 | skip | its card: one short action on a previsto | MOD-13, reframe §11 |
 | ACT-05 | OBJ-01 | start from | its card: «Salva come pasto salvato» | MOD-14 |
-| ACT-06 | OBJ-01 | drill | its card: tap → level 1 → a macro → its cibi | VIS-70, bars-study §22.1 |
+| ACT-06 | OBJ-01 | drill | its card: tap → level 1 → a macro → its ingredienti | VIS-70, bars-study §22.1 |
 | ACT-07 | OBJ-01 | why | its voto chip, opened all the way | PAT-51 |
 | ACT-08 | OBJ-02 | log | «Al volo» chip, one tap | proposal §113 («Al volo» stays) |
 | ACT-09 | OBJ-02 | log | on the rail at its hour, as a pasto | reframe §15 |
@@ -29,10 +29,10 @@
 | ACT-25 | OBJ-22 | change | its card in Elenco: a value tapped becomes a field | PAT-13, PAT-30 |
 | ACT-26 | OBJ-22 | merge | Elenco: «Possibili doppioni», one pair per card | PAT-43 |
 | ACT-27 | OBJ-22 | archive | its card in Elenco: «Altro» | MOD-20 |
-| ACT-28 | OBJ-22 | start from | its card in Elenco: «+» on its marche, a new marca from the most used (no «Parti da» on a cibo) | MOD-20, his «No Duplica», his §217 |
+| ACT-28 | OBJ-22 | start from | its card in Elenco: «+» on its marche, a new marca from the most used (no «Parti da» on an ingrediente) | MOD-20, his «No Duplica», his §217 |
 | ACT-29 | OBJ-22 | drill | its card: «Usato in» → il tempo filtered to it | reframe §3 |
-| ACT-30 | OBJ-23 | log | inside its cibo's card, at the end of «Marche» | target.md §2 (nested) |
-| ACT-31 | OBJ-24 | log | inside its prodotto's row, at the end of its formati | target.md §2 (nested) |
+| ACT-30 | OBJ-23 | log | inside its ingrediente's card, at the end of «Marche» | target.md §2 (nested) |
+| ACT-31 | OBJ-24 | log | inside its marca's row, at the end of its formati | target.md §2 (nested) |
 | ACT-32 | OBJ-25 | change | its card in Elenco: righe as in a pasto | PAT-62, reframe §15 |
 | ACT-33 | OBJ-25 | start from | its card: «variante» | MOD-20 |
 | ACT-34 | OBJ-27 | change | its card in Elenco: its facts as fields | proposal §62 |
@@ -47,7 +47,7 @@
 | ACT-43 | OBJ-41 | why | any voto chip: its criteri, weights, sources (Come valutiamo) | PAT-51 |
 | ACT-44 | OBJ-66 | change | «Fine giornata»: «Chiudi la giornata» · «Riapri» | MOD-44 |
 | ACT-45 | OBJ-66 | filter | the kind chips and «Orari» on the rail | VIS-60 |
-| ACT-46 | OBJ-66 | drill | «Il giorno»: energia → macros → kinds → cibi → the voce | bars-study §22.1 |
+| ACT-46 | OBJ-66 | drill | «Il giorno»: energia → macros → kinds → ingredienti → the voce | bars-study §22.1 |
 | ACT-47 | OBJ-66 | compare | the window widened: day → week → month | reframe §3, §4 |
 | ACT-48 | OBJ-73 | filter | the area chips: Tutto · Cibo · Corpo · Mente · Soldi | PAT-95 |
 | ACT-49 | OBJ-01 | delete | its card's actions row: the trash icon at the end; or a swipe left (any voce) | PAT-101, FOOD-47 |

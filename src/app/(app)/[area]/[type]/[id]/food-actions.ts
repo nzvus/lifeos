@@ -121,7 +121,7 @@ export async function saveFood(
     null,
     values,
   );
-  if (made === "taken") return again({ name: "Hai già un cibo con questo nome." });
+  if (made === "taken") return again({ name: "Hai già un ingrediente con questo nome." });
   // The brand is the food's first product (its values are the food's); the package and
   // the barcode are its format (ADR-0060: a barcode is one size of one product).
   await addBrandFormat(db, owner, made.id, unit, brand, packageSize ?? null, barcode);
@@ -160,9 +160,9 @@ export async function saveProduct(
   const known = barcode ? await productByBrand(db, owner, foodId, checked.name) : null;
   if (!known) {
     const made = await createProduct(db, owner, foodId, checked.name, checked.values);
-    if (made === "gone") return again({ form: "Questo cibo non c’è più." });
+    if (made === "gone") return again({ form: "Questo ingrediente non c’è più." });
     if (made === "taken")
-      return again({ name: "Questo cibo ha già un prodotto con questa marca." });
+      return again({ name: "Questo ingrediente ha già questa marca." });
   }
   if (barcode || /^\d+(\.\d+)?$/.test(size))
     await addBrandFormat(

@@ -205,7 +205,10 @@ describe("a recipe's name", () => {
     expect(recipeName("x".repeat(40))).toMatchObject({ ok: true });
     expect(recipeName("x".repeat(41))).toEqual({ ok: false, error: "too_long" });
     expect(recipeName("x".repeat(48), "x".repeat(48))).toMatchObject({ ok: true });
-    expect(recipeName("y".repeat(48), "x".repeat(48))).toEqual({ ok: false, error: "too_long" });
+    expect(recipeName("y".repeat(48), "x".repeat(48))).toEqual({
+      ok: false,
+      error: "too_long",
+    });
   });
 });
 
@@ -283,7 +286,9 @@ describe("a meal from the catalog", () => {
     ]);
     const again = await readFoodChoices(db, a, "2026-10-17");
     expect(again[0]).toMatchObject({ uses: 1, per100: { kcal: "400.0000" } });
-    expect(Number(again[0]!.lastQty)).toBe(80);
+    expect(Number(again[0]!.lastQty)).toBe(80); // the Elenco counts 30 days (his §241 (k)); a month on, the 90-day count still has it
+    expect((await readFoodChoices(db, a, "2026-11-20", 30))[0]!.uses).toBe(0);
+    expect((await readFoodChoices(db, a, "2026-11-20"))[0]!.uses).toBe(1);
   });
 
   it("never offers or logs another person's foods", async () => {

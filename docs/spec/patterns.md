@@ -42,7 +42,7 @@ A screen is only a composition of these pieces (PRD-18).
   `/{area}/{type}/{id}/componi` is its Composer (PAT-62), from the same map (`COMPOSERS`).
   Kit: route ✓ (`src/app/(app)/[area]/[type]/[id]`, mounted again as `oggi/[type]/[id]`
   because the `oggi` folder wins over `[area]`). Moved: the tracker (`/oggi/tracker/<id>`,
-  change 2026-11-06-tracker; `/profilo/tipi` gone); cibo, prodotto and pasto (change
+  change 2026-11-06-tracker; `/profilo/tipi` gone); ingrediente, marca and pasto (change
   2026-11-07-food-meal; the `cibo/` and `pasto/` folders gone); esercizio and scheda (change
   2026-11-07-exercise-scheda; the `esercizio/` folder gone, the scheda's `/componi`); blocco and ciclo (change
   2026-11-07-piano: `/oggi/blocco/<id>`, `/oggi/ciclo/<id>`; `[area]/ciclo/[id]` redirects there,
@@ -77,15 +77,15 @@ A screen is only a composition of these pieces (PRD-18).
 ## 3. Object page and voce
 - **PAT-30** One piece per type at three levels (his «ap yc», 15 Nov; his «riusare le schede che si
   usano in oggi»): 0 the row = the `Box` closed (icon · name · one value · score chip), in every
-  list, search, «Usato in», a pasto's cibi, Marche, Dispensa; 1 the same Box open in place, its
+  list, search, «Usato in», a pasto's ingredienti, Marche, Dispensa; 1 the same Box open in place, its
   doors one at a time, a value edited by a tap (PAT-13); 2 the page = the same open Box alone, plus
   «Altro» (PAT-23). A pasto salvato in Elenco and a pasto on the day are one Box: the day adds
   quanto, quando and the state (PAT-31, VIS-22). A type has one renderer and one editor; a second
-  fails the guard (PAT-90). A cibo's label values sit behind the door «Etichetta», closed at first.
+  fails the guard (PAT-90). An ingrediente's label values sit behind the door «Etichetta», closed at first.
   A `ref` field is a row, a choice of his live objects of its catalog (`readRefs`); a field marked
   `internal` is stored, never a row. Kit: `ObjectPage` ✓; the shared Box from the registry ◐
   (Deliver ③): the plan `core/engines/view/box.ts` ✓, `ThingBox` ✓ (`MealBox` is it with a
-  meal's doors), a cibo in Elenco ✓; Oggi, esercizi, schede, obiettivi not yet.
+  meal's doors), an ingrediente in Elenco ✓; Oggi, esercizi, schede, obiettivi not yet.
 - **PAT-31** **Voce header**, the same for every type: quanto (× servings / quantity) · quando
   (time, previsto/fatto/saltato) · ↺ only when its catalog object changed after it · «⋯».
   The body below edits in place. Kit ✓ `EntryHeader`. [n02, FOOD-38, FOOD-47]
@@ -112,14 +112,14 @@ A screen is only a composition of these pieces (PRD-18).
 - **PAT-43** Elenco of an area = its types as `List` sections + «Archiviati» + «Possibili
   doppioni» hint WHEN a detector finds some: the one name detector (`core/catalog/twins.ts`:
   the same words without accents, case, punctuation, small words or order) for every type, and
-  for cibo and pasto also their proposals — «X è una marca di Y» (a brand in the name) and
-  «variante» (two pasti with mostly the same cibi; ADR-0060) — never a pair he said are
+  for ingrediente and pasto also their proposals — «X è una marca di Y» (a brand in the name) and
+  «variante» (two pasti with mostly the same ingredienti; ADR-0060) — never a pair he said are
   different (his «scegli tu» on Q-11, 7 Nov). The hint opens «Possibili doppioni», one pair per
   box with the proposal as its first button (Uniscili · È una marca di · Variante di · Sono
   diversi); «Unisci» on an object's page is the `MergeSheet` (PAT-18). Kit ✓ `Elenco`, detector
-  `core/catalog/twins.ts`, read by `features/library/twins.ts` for cibi and esercizi. WHEN he taps
+  `core/catalog/twins.ts`, read by `features/library/twins.ts` for ingredienti and esercizi. WHEN he taps
   a row THEN it opens in place (PAT-30 level 1) and «Apri» goes to its page; children are nested
-  under their parent (MOD-21): a cibo's marche, each with its formati; a pasto salvato's varianti;
+  under their parent (MOD-21): an ingrediente's marche, each with its formati; a pasto salvato's varianti;
   marche and formati have no shelf of their own. The Dispensa is a filter of Elenco (the formati in
   casa; product.md §4).
 

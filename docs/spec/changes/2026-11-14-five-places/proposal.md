@@ -2320,6 +2320,120 @@
     Taken as: (1) the sort band has no «Ordina per» tile, only the keys; (2) an assunzione's row
     in the Elenco shows no kcal (FD-64: its energy is not its point); (3) next step of the plan.
     Built in #376. Not done, asked with the assunzioni (§236): its voto and its energy strip.
+241. **23 Nov, his notes from the phone (verbatim, in time order; moved from the inbox):**
+    - (07:56) «Se metti i pasti fuori orario, la palestra non conta quelle calorie passate»
+    - (07:59) «C'è ancora quel problema dello scorrimento touch che fa muovere e deformare le tile
+      verticalmente quando non dovrebbero»
+    - (08:02) «Dovremmo usare il design delle tile in modo pervasivo in tutta l'app, non solo per le
+      schede dei tipi. E comunque devi marcare tutte le pagine o versioni di pagine che dobbiamo
+      rifinire, perché ad esempio molte sono parzialmente rifinite altre quasi completamente vecchie»
+    - (08:08) «Ah nella timeline devi avere modo di modificare l orario di un pasto o cibo o altro»
+    - (08:36) «Comunque tagli troppo lo schermo del telefono. Per esempio sul mio la barra di sopra
+      delle notifiche le ha in trasparenza, non è una barra fissa,»
+    - (13:36) «Alcuni ingredienti non hanno voto perché? Probabilmente quelli che ho inserito
+      manualmente o con la precompilazione del barcode non hanno messo tutto in modo sufficiente per
+      avere voti. Dopo che aggiungiamo anche gli altri micronutrienti, o quel che è, puoi controllare
+      ogni ingrediente e riaggiustarli manualmente tutti cercando su internet le medie di ogni valore?»
+    - (13:44) «Inoltre quando in un pasto clicco ingredienti, dobbiamo aggiungere una sezione
+      verticale di tile con una icona magari dell'elenco, o insomma che se cliccata manda a
+      quell'ingrediente. Lo stesso per "usato in" per i cibi. Inoltre nei cibi non ha senso mettere
+      "da dove". Inoltre nei cibi non compare la tile del "come valutiamo" come nei pasti.»
+    - (13:48) «Che succede se inserisco il barcode in ingrediente che non è stato costruito con
+      quello? Sovrascrive? Lo salva? Come si fa a vedere se è salvato per quella marca? Inoltre se
+      toccare i titoli dei pasti e cibi minimizza o estende, come faccio a modificare i titoli? Tengo
+      premuto e il contorno della tile fa una animazione di chiusura?»
+    - (13:50) «Lo stesso vale per le altre tile dei macro nei cibi? Perché anche lì il tocco da solo
+      fa selezione» · «Nei pasti non serve modificare i valori, sono automatici»
+    - (13:55) «Magari anche dando un'occhiata ai voti sia dei cibi che dei pasti per vedere se abbia
+      senso che siano di quel valore o siano troppo severi o troppo generosi, o tarati male, intendo
+      rispetto al senso comune: ad esempio "pane alla nutella" deve essere peggio di una "insalata"
+      per dire.»
+    - (13:57) «Comunque nell'elenco non ha senso che quando ordini per voto, rimetti nella tile quel
+      valore. Per il resto è carino che i filtri di ordinamento modifichino quella tile e a sto punto
+      direi di personalizzare le tile di selezione e quelle che compaiono nwi singoli oggetti, con i
+      temi che abbiamo creato per quelle tile di misure»
+    - (13:58) «E a sto punto "piu usati" deve mostrare il conto negli ultimi 30 giorni»
+    - (14:00) «A questo punto anche le tile delle selezioni superiori: come cibo, corpo mente... e le
+      loro relative. Devono usare i temi e le icone e i disegni in sfondo. Non so se hai creato dei
+      kit per ognuna di queste cose...»
+    - (14:01) «Comunque dobbiamo cambiare "Cibi" in "ingredienti". Cibo lo usiamo per la
+      macrocategoria» · «Quali altri termini usiamo impropriamente come in questo caso?»
+
+    Triage (zoom · ORCA cell · kind):
+    - **Bugs** (no pick, next to build): (a) a meal «Senza orario» is not counted by the gym's
+      energy (Z5, `core/energy`, FD/TR; to reproduce first); (b) a scrolling finger still moves and
+      stretches tiles (Z3 VIS-90; the §211 rule «no :active motion on touch» missed some tile);
+      (c) sorted by voto, the tile repeats the voto the chip already shows (Z3 PAT-42).
+    - **Words** (Z1 `product.md` §3; his pick, made): the type «cibo» becomes **ingrediente**;
+      **Cibo** stays only the area. UI and spec words change; code ids (`food`) stay. His question
+      on other misused words: answered in the reply of 23 Nov, the list goes to stop A of this item.
+    - **Patterns** (Z3, his call, rule 1): (d) the tile everywhere, not only in the type boxes —
+      with §236 (2) it becomes the rule for every informational line and every chooser: the sort
+      tiles, the object's own tiles, the area tiles (Cibo, Corpo, Mente… and their sub-places) take
+      the measure tiles' themes, icons and backdrop drawings (VIS-04, VIS-30, VIS-80);
+      (e) tap = open, so how to **edit a title, or a value tile** in place (PAT-13 InPlace against
+      VIS-70): his idea, a long press with the tile's outline closing as the hold's progress; to
+      ask with options; (f) the screen edges: the app leaves room the phone does not need — the
+      status bar is transparent on his phone (Z3 VIS-05/VIS-06; `viewport-fit=cover`, safe areas).
+    - **Objects** (Z4): (g) a pasto's ingredienti and a cibo's «Usato in» as a vertical band of
+      tiles, each opening that object (REL pasto ↔ ingrediente, ACT open); (h) a cibo loses «da
+      dove» (it is a pasto's attribute) and gains the «Come valutiamo» tile the pasti have;
+      (i) a pasto's nutrient values are derived, never edited (ATTR, `editable: false`);
+      (j) the voce's time edited from the timeline (ACT on OBJ voce, ATTR `at`; PAT-13);
+      (k) «Più usati» shows the count of the last 30 days (ATTR shown with the sort, PAT-42).
+    - **Data** (Z5, after the micros of §236): (l) why some ingredienti have no voto — listed
+      with what each lacks; (m) every ingrediente checked and filled from public sources, each
+      value with its source as a «stima» (PRD-22, never invented); the agent cannot write
+      production, so it is a file he loads; (n) the voti of cibi and pasti checked against common
+      sense («pane alla nutella» below «insalata»), each wrong one a change to the FD weights.
+    - **Process**: (o) every page and its versions marked by state — rifinita · in parte ·
+      vecchia — in `map.md` (decided by Claude; undo: drop the column). Base: `current-pages`
+      (20 Nov: only Oggi, Come valutiamo, Elenco current).
+    - **Answered in the reply** (23 Nov): the barcode on an existing ingrediente (it never
+      overwrites: a new marca with Open Food Facts' values and the code on its formato; a marca of
+      that name already there keeps its values and gets the code; the code is not shown anywhere —
+      a gap, goes with (g)); whether a kit exists for the area tiles (VIS-80 backdrop yes, a
+      themed area tile no).
+    - **His «yc», 23 Nov** (both recommendations): (e) = **a long press** edits a title or a value
+      tile, the outline closing as the hold's progress; built later as its own slice with photos
+      (design.md rule 3). Words = **all fixed**, built in #378: on screen and in the spec, the type
+      «cibo» → «ingrediente» (the area «Cibo» stays; code ids `food`, `/cibo/` stay); «prodotto» →
+      «marca» (now in the «Not» column without a note, so the glossary test enforces it);
+      «modello» → «scheda» for the gym; the voce «Allenamento» → «Sessione», «Sveglia» →
+      «Sonno», «Peso» → «Pesata» (`features/day/words.ts`); money's «movimento» → «uscita ·
+      entrata» by the sign; the icon «Ricorrenza» → «Ritmo» (in `boards-tools/icons.json`).
+      Kept on purpose: «allenamento» as the activity («dopo l'allenamento»), «Movimento» as an
+      exercise's pattern and the body's movement, «record» (MOD-50), «modello» of the voti
+      («Come valutiamo»), «dal cibo» meaning food in general, and his words in «…» quotes.
+      *Decided by Claude*: the Elenco's search says only «Cerca» (the tab above names the list;
+      «Cerca in ingredienti» was wrong Italian and cut off at 320 px). Undo of all: revert #378's
+      words commit.
+    - **His «ap yc», 23 Nov — built in #378** (photos `review/2026-11-23/sort/`):
+      (a) TR-26: a meal «Senza orario» counts at noon of its day in the session's 24 h and 3 h
+      (the noon FD-60 already uses; *decided by Claude*, undo: drop the `at` map in
+      `core/training/context.ts`); (b) a row's swipe locks its axis first (`dragShift` in the kit,
+      shared by the day's rows and the ingredient rows): the ingredient rows moved with any
+      finger. The vertical stretch he saw was not found in the code: **asked** — which page,
+      which tiles; (c) sorted by voto, the tile shows the kcal; (k) «Più usati» shows «n volte»
+      counted over 30 days in the Elenco (`ELENCO_USE_DAYS`; elsewhere 90 stays: the gym's
+      start says «in 90 giorni»); (h) no «da dove» with one source (a cibo's own box, a pasto of
+      one ingredient), in the kit's rule for every place. (i) is true already: the Elenco's pasto
+      box edits no value. **Asked** on (h): the cibo's open box already has «?» (Come valutiamo)
+      in its actions row, as the pasto's (`open-cibo.png`, `open-pasto.png`): which tile is
+      missing?
+    - **His answers, 23 Nov (verbatim):** (b) «it seems to be in every page, every row of tiles,
+      they have like an "elastic effect". idk if it is because you used some prefab»; (h) «intendo
+      che quando premi le selezioni, ti ricordi? nei pasti esce la tile informativa col testo in
+      "come valutiamo" intendo quello, non il punto interrogativo». Built in #378: (b) a row that
+      scrolls sideways was also a vertical scroller (`overflow-x: auto` makes `overflow-y` auto),
+      so Android's stretch overscroll pulled it up and down: one kit rule gives every sideways
+      row `overflow-y: hidden; overscroll-behavior: none`, and `e2e/layout.spec.ts` fails any
+      new row without it (it caught 8 rows on main). (h) a cibo's criteria carry the «Come
+      valutiamo» words as a pasto's (`withWhy`, one helper for both; `why-cibo-*.png`).
+    - **His words, 23 Nov:** «puoi mettere nella barra del pc nell'icona delle inbox anche
+      l'accesso al backlog di lifeos? come per le altre cose?». Done: `.claude/fleet.toml`
+      `backlog = "ROADMAP.md"` (the queue he chose on 14 Nov; its BACKLOG shape stays skipped);
+      the bar (dotfiles) names the file instead of «nothing open». Undo: drop the line.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

@@ -5,6 +5,7 @@
  */
 export { F, MET, PART, type Level, type State } from "./format";
 export { addDays, monthOf, weekOf } from "./calendar";
+export { dragShift, lockAxis, type Drag } from "./swipe-axis";
 export { resolveGlyph, type GlyphOf, type IconRegistry } from "./glyph";
 export { ICONS } from "./icons.generated";
 export { Glyph, type GlyphSize } from "./Glyph";

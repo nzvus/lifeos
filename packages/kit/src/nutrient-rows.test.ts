@@ -75,6 +75,13 @@ describe("Nutrients L1", () => {
     expect(m!.aria).toBe("Carboidrati 100 g su 200 g, 20 g previsti");
   });
 
+  it("a cibo's own box: its one source is itself, so no «da dove» (his §241 (h))", () => {
+    const [m] = nutrientsL1({
+      macros: [{ key: "protein", v: 8, t: 40, sources: [["Latte scremato", 8]] }],
+    }).macros;
+    expect(m!.sources).toEqual([]);
+  });
+
   it("shades by kind in the fixed order, and lists five sources then the rest", () => {
     const [m] = nutrientsL1({
       macros: [

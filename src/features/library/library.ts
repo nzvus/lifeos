@@ -141,7 +141,7 @@ export function shelfLines(
     .map((m) => m.name.toLowerCase());
   const trained = exercises.filter((e) => e.uses > 0).length;
   return {
-    foods: "ciò che mangi · " + (products === 1 ? "1 prodotto" : products + " prodotti"),
+    foods: "ciò che mangi · " + (products === 1 ? "1 marca" : products + " marche"),
     meals: top.length
       ? "più usati: " + top.join(", ")
       : "i pasti che salvi dal compositore",
@@ -177,11 +177,7 @@ export function foodRows(foods: readonly FoodChoice[]): LibraryRow[] {
         unit: f.unit,
         name: f.name,
         sub:
-          own.length === 0
-            ? ""
-            : own.length === 1
-              ? "1 prodotto"
-              : own.length + " prodotti",
+          own.length === 0 ? "" : own.length === 1 ? "1 marca" : own.length + " marche",
         uses: f.uses + own.reduce((n, p) => n + p.uses, 0),
         values: nums(f.per100),
         ...(f.intake ? { intake: true as const } : {}),
@@ -249,6 +245,40 @@ export function sortValue(r: LibraryRow, s: SortKey): number | null {
   if (s === "uses" || s === "name") return null;
   if (s === "score") return r.score?.value ?? null;
   return r.values[s] ?? null;
+}
+
+const UNITS: Partial<Record<SortKey, string>> = {
+  kcal: "kcal",
+  protein: "g",
+  proteinPerKcal: "g",
+  fibre: "g",
+  e1rm: "kg",
+};
+
+/** The days «Più usati» counts in the Elenco (his §241 (k): «il conto negli ultimi 30 giorni»). */
+export const ELENCO_USE_DAYS = 30;
+
+/** The number in a row's tile for the sort (PAT-42): the sort's own number, never one the row
+ *  shows elsewhere — by voto it is the kcal, the chip has the voto (his §241 (c)); «Più usati»
+ *  shows the count of the last 30 days on cibi and pasti (§241 (k)); an assunzione no kcal (§240). */
+export function headValue(
+  r: LibraryRow,
+  sort: SortKey,
+  tab: "foods" | "meals" | "exercises",
+): string | null {
+  if (sort === "uses" && tab !== "exercises") return F.plural(r.uses, "volta", "volte");
+  const s =
+    sort === "uses" || sort === "name" || sort === "score"
+      ? tab === "exercises"
+        ? "e1rm"
+        : "kcal"
+      : sort;
+  if (r.intake && s === "kcal") return null;
+  const v = sortValue(r, s);
+  return v === null
+    ? "—"
+    : F.num(v, UNITS[s] ?? "") +
+        (s === "proteinPerKcal" || tab !== "foods" ? "" : "/100");
 }
 
 /** Rows holding every word typed, in the sort's order (highest first; no value last). */
@@ -422,7 +452,7 @@ export function mealPage(
       if (!b) return null;
       const name = (k: string) => {
         const f = by.get(k) ?? by.get(k.split(":")[0]!);
-        return { name: f?.name ?? "un cibo", unit: f?.unit ?? "g" };
+        return { name: f?.name ?? "un ingrediente", unit: f?.unit ?? "g" };
       };
       return {
         id: b.recipeId,

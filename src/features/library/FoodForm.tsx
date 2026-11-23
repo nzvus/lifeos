@@ -57,12 +57,14 @@ export function FoodForm({
   return (
     <form key={state.n} action={submit} className="k-page">
       <PageHeader
-        title={productOf ? "Nuovo prodotto" : isNew ? "Nuovo cibo" : "Modifica cibo"}
+        title={
+          productOf ? "Nuova marca" : isNew ? "Nuovo ingrediente" : "Modifica ingrediente"
+        }
         context={productOf ?? initial["name"] ?? ""}
         back={{
           label:
             !isNew || productOf
-              ? "Cibo"
+              ? "Ingrediente"
               : backHref.startsWith("/aggiungi")
                 ? "Pasto"
                 : "Libreria",
@@ -112,7 +114,7 @@ export function FoodForm({
                 label="Marca"
                 type="text"
                 placeholder="facoltativa, per esempio: Lidl"
-                help="Diventa un prodotto di questo cibo: altre marche si aggiungono dalla sua pagina."
+                help="Diventa una marca di questo ingrediente: altre marche si aggiungono dalla sua pagina."
                 defaultValue={v["brand"] ?? ""}
                 error={e["brand"]}
               />
@@ -139,7 +141,7 @@ export function FoodForm({
         </h2>
         <p className="k-help">
           {productOf
-            ? "Dall’etichetta, solo quelli diversi: i vuoti restano quelli del cibo."
+            ? "Dall’etichetta, solo quelli diversi: i vuoti restano quelli dell’ingrediente."
             : isNew
               ? "Dall’etichetta; quello che non sai lascialo vuoto."
               : "I pasti già registrati tengono i valori di allora; un valore cambiato qui diventa «modificato»."}

@@ -8,8 +8,8 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
 + spot checks in `src`).
 
 ## 1. Composition and value resolution
-- **FD-01** Levels cibo › prodotto › formato (MOD-21 «levels»). Values resolve formato › prodotto › cibo,
-  field by field, each with its provenance; meals, goals and voti use only the cibo. [FOOD-17, HOME-02,
+- **FD-01** Levels ingrediente › marca › formato (MOD-21 «levels»). Values resolve formato › marca › ingrediente,
+  field by field, each with its provenance; meals, goals and voti use only the ingrediente. [FOOD-17, HOME-02,
   ADR-0055, ADR-0060] — Today: built.
 - **FD-02** A line with no product reads the food's preferred product (last used), else the food's own
   values. No mean across brands (x06, c08; supersedes objects.md §9.1(a), FOOD-45, ADR-0060 «generic mean»);
@@ -159,12 +159,12 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   in calo da 3 giorni»), and on a session. Supersedes «days ≥ 3 g of 28» (FOOD-02, FOOD-18, ranges §5).
   [FOOD-40, compounds §5; Hultman 1996 doi:10.1152/jappl.1996.81.1.232; Kreider 2017
   doi:10.1186/s12970-017-0173-z] — Today: built; water note on early weigh-ins not built.
-- **FD-64** An assunzione refers to a **pasto salvato** (one cibo or a few, with its dose: 1 capsula, 3 g),
+- **FD-64** An assunzione refers to a **pasto salvato** (one ingrediente or a few, with its dose: 1 capsula, 3 g),
   proposed as one at ≤ 4 kcal/100 (EU «energy-free», Reg. (EC) 1924/2006 Annex) or carrying
   caffeine/creatine, always editable; one tap logs dose × 1 (capture «quick», MOD-01) with no role and no
   voto, counted in nutrients, compounds and fluids; taken inside a pasto it stays a riga; logged alone with
-  > 20 kcal/100 it asks once «ha calorie: lo segno come pasto?». The `intake` flag on a cibo
-  (`intake_item`) goes: WHEN a flagged cibo exists THEN it becomes a pasto salvato of that cibo. [FOOD-03,
+  > 20 kcal/100 it asks once «ha calorie: lo segno come pasto?». The `intake` flag on an ingrediente
+  (`intake_item`) goes: WHEN a flagged ingrediente exists THEN it becomes a pasto salvato of that ingrediente. [FOOD-03,
   FOOD-05, FOOD-44, objects §4 §5 §9.4; his «yc» q2, 20 Nov: his 52 assunzioni already point to pasti
   salvati] — Today: built on the flag (`core/food/intake.ts`); the move to pasti salvati in Deliver ④, with
   the dock and the search row that offer them (proposal §124).
@@ -188,7 +188,7 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   movements, exact), value at home (not now, x03). The voto and the cost sit side by side, never merged (Rao
   2013 doi:10.1136/bmjopen-2013-004277). [HOME-14, costs §1 §3] — Today: built for the costo.
 - **FD-81** Price per kg: a formato's = cents ÷ package size of its latest observation per shop up to the
-  day (cheapest shop); a prodotto's = median of its formati; a cibo line with no product = FD-02's product.
+  day (cheapest shop); a marca's = median of its formati; an ingrediente line with no product = FD-02's product.
   Observations come from «Aggiorna prezzo» and purchases (the pantry survives only as this, x03); a price
   older than 180 days counts, said «prezzo di <mese>». [ADR-0055, MOD-22, costs §5 §9.4] — Today: partial
   (food = median of all its formats, same while ≤ 1 product; writing observations, 180-day words not built).
@@ -207,23 +207,23 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
 
 ## 10. Capture specifics (PAT-60…64)
 - **FD-90** Barcode: his formati → Open Food Facts → new. A known code opens its food; an unknown one asks
-  «È una marca di un tuo cibo?» → prodotto or formato under it, else a new cibo › prodotto › formato. OFF
+  «È una marca di un tuo ingrediente?» → marca or formato under it, else a new ingrediente › marca › formato. OFF
   fills every value it has (label, micros, caffeine, package size) and the brand, editable; «non trovato su
   OFF» ≠ «OFF non risponde». [FOOD-43, FOOD-48, HOME-03, objects §6] — Today: built.
 - **FD-91** A label without a barcode is typed field by field (confidence 0.9, MOD-12); no photo or receipt
   reading (PRD-27, c10, x01). [HOME-06, FOOD-39] — Today: built.
 - **FD-92** Stima: a meal's totals with every label field (kcal, protein, carbs, sugars, fat, saturated,
   fibre, salt) and servings, confidence 0.6, one 100 g line, optional «Quanto hai pagato?»; an unknown thing
-  becomes a cibo «stima» at once (PAT-60, MOD-14). [FOOD-22, FOOD-32, FOOD-41, n01] — Today: partial (fields
+  becomes an ingrediente «stima» at once (PAT-60, MOD-14). [FOOD-22, FOOD-32, FOOD-41, n01] — Today: partial (fields
   built; saved to the catalog by hand, not at once).
 - **FD-93** «× porzioni» multiplies every line (PAT-31); editing a logged meal's lines is a local copy
   marked as changed (MOD-11); composer search most eaten first with the last quantity (MOD-51); saved meals
-  point at cibi with an optional preferred product; a voce keeps the product and formato used. [FOOD-20,
+  point at ingredienti with an optional preferred product; a voce keeps the product and formato used. [FOOD-20,
   FOOD-27, FOOD-31, FOOD-47, ADR-0055] — Today: built.
 
 - **FD-94** v1's meal ratings, free tags and food origin are kept as data (imported:
-  `rating:<factor>` on pasti, `tags` on voci, `origin` on cibi), never deleted; they come back in
-  phase 4 as generic fields of the pasto and cibo types (a voto 1–5, an etichetta, a choice), no
+  `rating:<factor>` on pasti, `tags` on voci, `origin` on ingredienti), never deleted; they come back in
+  phase 4 as generic fields of the pasto and ingrediente types (a voto 1–5, an etichetta, a choice), no
   screen of their own. Fibre tolerance that grows with habit: not now. [FOOD-11, FOOD-14, FOOD-24;
   his pick 6 Nov] — Today: data imported, no UI.
 
