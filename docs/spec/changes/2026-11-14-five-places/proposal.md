@@ -2408,6 +2408,19 @@
       *Decided by Claude*: the Elenco's search says only «Cerca» (the tab above names the list;
       «Cerca in ingredienti» was wrong Italian and cut off at 320 px). Undo of all: revert #378's
       words commit.
+    - **His «ap yc», 23 Nov — built in #378** (photos `review/2026-11-23/sort/`):
+      (a) TR-26: a meal «Senza orario» counts at noon of its day in the session's 24 h and 3 h
+      (the noon FD-60 already uses; *decided by Claude*, undo: drop the `at` map in
+      `core/training/context.ts`); (b) a row's swipe locks its axis first (`dragShift` in the kit,
+      shared by the day's rows and the ingredient rows): the ingredient rows moved with any
+      finger. The vertical stretch he saw was not found in the code: **asked** — which page,
+      which tiles; (c) sorted by voto, the tile shows the kcal; (k) «Più usati» shows «n volte»
+      counted over 30 days in the Elenco (`ELENCO_USE_DAYS`; elsewhere 90 stays: the gym's
+      start says «in 90 giorni»); (h) no «da dove» with one source (a cibo's own box, a pasto of
+      one ingredient), in the kit's rule for every place. (i) is true already: the Elenco's pasto
+      box edits no value. **Asked** on (h): the cibo's open box already has «?» (Come valutiamo)
+      in its actions row, as the pasto's (`open-cibo.png`, `open-pasto.png`): which tile is
+      missing?
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
