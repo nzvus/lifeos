@@ -18,7 +18,7 @@ import {
 import { readMicroTargets } from "@/core/day";
 import { readTargetsFor } from "@/core/energy";
 import { foodScore } from "@/features/day/score";
-import { estimatesOf, linesData, mealBox } from "./meal-box";
+import { estimatesOf, linesData, mealBox, withWhy } from "./meal-box";
 import { originWord } from "@/i18n/food";
 import { ingredientGroups, pastoKin, type KinLink } from "@/features/library/kin";
 import type { FoodChoice, RecipeChoice } from "@/core/food/choices";
@@ -112,7 +112,7 @@ export async function readLibrary(
           )
         : undefined;
     return {
-      ...(sc ? { score: sc } : {}),
+      ...(sc ? { score: withWhy(sc) } : {}),
       // all a pasto's box shows, per 100 g: micros and limits too (his §217–§218)
       data: refs
         ? linesData(

@@ -7563,3 +7563,20 @@ a.k-head.k-namego {
   position: static;
   margin: 0;
 }
+
+/* A row that scrolls sideways never scrolls or stretches up and down: overflow-x: auto makes
+   overflow-y auto too, and Android's stretch overscroll then pulled every row of tiles like
+   elastic while the page scrolled (his §241 (b), 23 Nov). One rule for every sideways row. */
+:is(
+  .k-tabs,
+  .k-findbar,
+  .k-dockrow,
+  .k-doors,
+  .k-hrow,
+  .k-ctiles.scroll,
+  .k-box.bands .k-zones > :is(.k-actrow, .k-xor),
+  .k-box.bands .k-kinrow
+) {
+  overflow-y: hidden;
+  overscroll-behavior: none;
+}

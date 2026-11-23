@@ -2421,6 +2421,19 @@
       box edits no value. **Asked** on (h): the cibo's open box already has «?» (Come valutiamo)
       in its actions row, as the pasto's (`open-cibo.png`, `open-pasto.png`): which tile is
       missing?
+    - **His answers, 23 Nov (verbatim):** (b) «it seems to be in every page, every row of tiles,
+      they have like an "elastic effect". idk if it is because you used some prefab»; (h) «intendo
+      che quando premi le selezioni, ti ricordi? nei pasti esce la tile informativa col testo in
+      "come valutiamo" intendo quello, non il punto interrogativo». Built in #378: (b) a row that
+      scrolls sideways was also a vertical scroller (`overflow-x: auto` makes `overflow-y` auto),
+      so Android's stretch overscroll pulled it up and down: one kit rule gives every sideways
+      row `overflow-y: hidden; overscroll-behavior: none`, and `e2e/layout.spec.ts` fails any
+      new row without it (it caught 8 rows on main). (h) a cibo's criteria carry the «Come
+      valutiamo» words as a pasto's (`withWhy`, one helper for both; `why-cibo-*.png`).
+    - **His words, 23 Nov:** «puoi mettere nella barra del pc nell'icona delle inbox anche
+      l'accesso al backlog di lifeos? come per le altre cose?». Done: `.claude/fleet.toml`
+      `backlog = "ROADMAP.md"` (the queue he chose on 14 Nov; its BACKLOG shape stays skipped);
+      the bar (dotfiles) names the file instead of «nothing open». Undo: drop the line.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
