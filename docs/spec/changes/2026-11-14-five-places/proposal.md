@@ -2698,6 +2698,14 @@
     and precise to use machine learning and data mining feeded with all my context and history for
     predicting anything?). using more the design kit we have uniforming to those styles or creating
     new ones that adapt better idk. surprise me. make researches if necessary.»
+260. **24 Nov, built for §259** on `andamento-tiles` (no PR): `Andamento` with levels — each level
+    the same measure cut another way (OLAP: period, by week, by weekday, by source), from six
+    primitives (ground, tank, glasses, threads; bars, strip, facts as tiles). Six statistics from
+    his history (29 Sep – 10 Nov): Peso, Energia (learned expenditure ≈ 2.220 kcal from intake and
+    the weight trend, as MacroFactor publishes it), Creatina, Acqua, Proteine (g/kg in the
+    fascia), Sonno. Findings in his data: +100 kcal a day over the expenditure (why the weight is
+    flat); 72,3 by 20 Dec needs ≈ 1.230 kcal a day; Sundays log ≈ 1.323 kcal (likely unlogged
+    meals); bedtime varies ±1 h 20, waking ±40 min. ML answer in the photos page (`andamento/`).
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

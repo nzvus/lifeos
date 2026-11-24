@@ -7978,7 +7978,7 @@ body > .k-page {
 /* facts: the derived aggregates, each a tile of a number and its word */
 .k-at-facts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
   gap: 4px;
 }
 .k-at-facts .f {
