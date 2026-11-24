@@ -1,6 +1,6 @@
 ---
 name: change
-description: Change the lifeos spec through one folder, run as rounds of the method (ADR-0064) - triage (zoom, ORCA cells), propose (proposal, delta, tasks), apply (build the slices with tests citing IDs), archive (merge the delta into the spec). Use when a request of the user changes a pattern, type, word or rule, when he says "change" or "proposta", or when the inbox has an item to turn into work.
+description: Change the lifeos spec through one folder, run as rounds of the method (ADR-0064) - triage (zoom, ORCA cells), propose (proposal, delta, tasks), apply (build the slices with tests citing IDs), archive (merge the delta into the spec). Use when a request of the user changes a pattern, type, word or rule, when he says "change" or "proposta", or when the backlog has an item to turn into work.
 ---
 
 # Change (PRD-41, PAT-92, ADR-0064)
@@ -13,7 +13,7 @@ One change open at a time; the spec (`docs/spec/` outside `changes/`) is edited 
 is open (the `pre-edit` hook blocks it otherwise).
 
 ## 0. Triage (every request of his, before anything else)
-1. His words go in at once: the open change's `proposal.md`, else `changes/inbox.md` (PRD-43).
+1. His words go in at once: the open change's `proposal.md`, else `changes/BACKLOG.md` (PRD-43).
 2. Name the **zoom** — the highest level it changes: Z1 purpose `product.md` · Z2 system
    `product.md` map + `model.md` layers · Z3 patterns `patterns.md` + `visual.md` · Z4 objects
    `docs/spec/orca/` · Z5 details `domains/`. A detail that contradicts a level above goes up.
@@ -25,7 +25,7 @@ is open (the `pre-edit` hook blocks it otherwise).
 
 ## 1. Propose (Discover → Define → stop A)
 1. Read `docs/spec/product.md`, `model.md`, `patterns.md`, the `orca/` tables and the `domains/`
-   file touched. Discover: his words (inbox, proposals, `docs/archive/`), the app as it is
+   file touched. Discover: his words (backlog, proposals, `docs/archive/`), the app as it is
    (`map.md`, the photos), his data (his export) — a raw list, nothing decided.
 2. Create `docs/spec/changes/YYYY-MM-DD-name/`:
    - `proposal.md`: **Zoom:** and **ORCA cells:** (the triage; `check.py` fails without them),
@@ -36,7 +36,7 @@ is open (the `pre-edit` hook blocks it otherwise).
      whole, not as a diff; each row cites the ORCA cell (`OBJ-03`) or the zoom (`Z3`) it changes.
    - the ORCA rows themselves, in `orca/` (schema: `orca/README.md`), each with its Source.
    - `tasks.md`: numbered slices, each «tests citing IDs, docs touched».
-3. Remove the item from `changes/inbox.md` if it came from there. Decide per pattern, never per
+3. Move the item under «Done» in `changes/BACKLOG.md` (date, where it went) if it came from there. Decide per pattern, never per
    screen (PRD-50): a new pattern, type or word is his call (PRD-51), ask before building.
 4. Name every conflict between his older and newer words. `python3 scripts/check.py`; **stop A**:
    his OK on the rows, the conflicts and a new proposal.

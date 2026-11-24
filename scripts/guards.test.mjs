@@ -30,7 +30,7 @@ describe("Claude Code hooks (PAT-91)", () => {
     expect(spec.stderr).toContain("PRD-41");
     const inbox = hook(
       "pre-edit",
-      { tool_input: { file_path: `${root}/docs/spec/changes/inbox.md` } },
+      { tool_input: { file_path: `${root}/docs/spec/changes/BACKLOG.md` } },
       env,
     );
     expect(inbox.status).toBe(0);

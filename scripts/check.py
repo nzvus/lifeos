@@ -209,7 +209,7 @@ def check_todos(root, files):
 # «molte scelte… ogni volta te le dimentichi». It must cite every ADR and dossier, each line needs
 # an ID, a status and a source, and the user's raw notes must be folded in when they change.
 SPEC = "docs/spec"
-INBOX = "docs/spec/changes/inbox.md"
+INBOX = "docs/spec/changes/BACKLOG.md"
 REQ_DEF = re.compile(r"^(?:- \*\*|\| )((?:PRD|MOD|PAT|VIS|FD|TR|BD|PL|DT|OBJ|REL|ACT|ATT)-\d+)(?:\*\*| \|)")
 NOTES_DIR = Path.home() / "Syncthing/Documents/Projects-artifacts/LIFEOS"
 FIRST_SPEC_ADR = 61  # ADR-0061 made the spec the source of truth; later ADRs must be cited in it
@@ -254,7 +254,7 @@ def check_spec(root, files):
         if f"{note.name} {digest}" not in inbox:
             yield (WARN, INBOX, None,
                    f"{note.name} changed since it was folded in (sha {digest}): add its new points "
-                   f"to the inbox, then update its line in «Notes folded»")
+                   f"to the backlog, then update its line in «Notes folded»")
 
 
 # The method (ADR-0064): the ORCA tables in docs/spec/orca/ have a fixed schema; a change says its

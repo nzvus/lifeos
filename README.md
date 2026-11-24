@@ -23,9 +23,11 @@ skills live on here and in `~/Projects/fleet`).
 
 | I want to… | I write it… | Handled by |
 |---|---|---|
-| ask for something, give an opinion, choose | the chat; it goes at once, in my words, into `docs/spec/changes/inbox.md` (W-nn) or the open change's `proposal.md` | the SessionStart hook shows open items; `/change` |
-| answer a question only I can settle | under its Q-nn in the inbox | the next session |
-| let Claude go on alone | `ap` (or «procedi senza di me») | it decides inside the approved spec, writes «decided by Claude», parks the rest as Q-nn |
+| note an idea, a wish, an annoyance, any time | `~/Syncthing/Inbox/lifeos.md` under "Open" | shown at every Claude session start here; `/triage` moves it into `docs/spec/changes/BACKLOG.md` |
+| ask for something, give an opinion, choose | the chat; it goes at once, in my words, into `docs/spec/changes/BACKLOG.md` (W-nn) or the open change's `proposal.md` | the SessionStart hook shows open items; `/change` |
+| answer a question Claude asked, or reorder its queue | under the item in `docs/spec/changes/BACKLOG.md` ("Needs your answer", Q-nn) | the next session |
+| let Claude decide | `yc` (all its recommendations) or `yc 2` | logged under "Decided by Claude" in `docs/spec/changes/BACKLOG.md` |
+| let Claude go on alone | `ap` (or «procedi senza di me») | `/autopilot`: works ROADMAP «Now» and the open change, 5 jobs at most; the rest under "Waiting for you" |
 | fix a rule that keeps failing | nothing: Claude logs it in `RULES_LOG.md` (I can add a line too) | `/tune-rules` proposes the change, applies it after my yes |
 
 Claude keeps this table current in the same run whenever a file, rule or skill here changes.

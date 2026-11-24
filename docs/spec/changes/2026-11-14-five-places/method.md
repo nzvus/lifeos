@@ -54,7 +54,7 @@ send the work back to step 1 or 2 at another zoom (his «poi di nuovo indietro d
 necessario»).
 
 ## 5. Every future request, through the same door
-1. His words → `inbox.md`, or the open change's `proposal.md` (as today, PRD-43).
+1. His words → `BACKLOG.md`, or the open change's `proposal.md` (PRD-43; loose notes via the Syncthing inbox and `/triage`).
 2. **Triage**: which zoom it touches and which ORCA cells. A detail (Z5) → steps 2 and 4; a new
    attribute or action (Z4) → steps 2–4; a new kind of thing → a full round at Z4; a new pattern or
    a change of grammar → a round at Z3 or Z2, then down.
@@ -102,7 +102,7 @@ tables), two headers in `proposal.md`, a triage step, and the checks of §6.
 | `orca/` (new) | Z4: objects, relationships, actions, attributes | the four tables |
 | ADRs (`docs/decisions/`) | any decision expensive to reverse, at any zoom | ADR-0064 records the method |
 | `changes/` + the `change` skill | **a change = one or more rounds**: proposal's «Why» = Discover; delta = Define (ORCA rows and IDs); «options» = Develop; tasks + apply = Deliver; its «Stop» = stops A and B | proposal gains **Zoom** and **ORCA cells**; the skill gains the triage |
-| `inbox.md` (INBOX) | the one door for his words | + triage (zoom, cells) when an item becomes a change |
+| `BACKLOG.md` (+ the Syncthing inbox) | the one door for his words | + triage (zoom, cells) when an item becomes a change |
 | `ROADMAP.md` «Now» | which round or change is next | none |
 | `map.md` (generated: routes, components, kit pieces) | Discover's **interface inventory** of the app as it is | none |
 | `check.py`, lint (PAT-90), kit photos (PAT-94), `e2e/layout`, `untested.txt` | the guards | + §6's ORCA checks in `check.py` |

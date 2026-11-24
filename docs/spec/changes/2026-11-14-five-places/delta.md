@@ -108,6 +108,11 @@
   keeps a slider per criterio (his «va bene», 20 Nov). «A pantry that plans» stays; the Dispensa
   is a filter of Elenco (the formati in casa), with no planning. [his «yc» q7–q8, 20 Nov]
 
+- **PRD-43** (product.md §5) His words still become a line at once: in the open change's
+  `proposal.md`, or in `changes/BACKLOG.md` (fleet's six sections, W-nn and Q-nn kept; a moved or
+  answered item goes under «Done» with the date). His loose notes go first in
+  `~/Syncthing/Inbox/lifeos.md` (Open · Done), moved by `/triage` | his «yc» on Q-28, 24 Nov
+  (W-06)
 - **VIS-60** adds (his §244, 24 Nov: «modificabile tramite tocco dell'ora mostrata lateralmente
   nella timeline… sia in versione timeline compressa che estesa»): a tap on a voce's rail opens
   its clock under it (VIS-86), compact and «Orari» alike; the rail no longer switches the mode,
