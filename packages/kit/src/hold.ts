@@ -1,7 +1,8 @@
 /**
  * A long press (his §241 (e), «yc» 23 Nov: «tengo premuto e il contorno della tile fa una
  * animazione di chiusura»): a tap keeps its job (open, pick), a hold edits. While the finger
- * stays, `holding` is on and the tile's outline closes round (`.k-hold.holding`, kit.css); at
+ * stays, `holding` is on and the tile fills like a bar in its family's tone (his §251, was an
+ * outline closing round; `.k-hold.holding`, kit.css); at
  * HOLD_MS `onHold` runs and the click that follows is swallowed. A finger that moves (a scroll)
  * cancels it. `contextmenu` runs it too: a right click, the keyboard's menu key, and Android's
  * own long press, whose menu it stops.
