@@ -22,6 +22,7 @@ import {
   PlanBox,
   Andamento,
   type AndamentoData,
+  type Fact,
   type BoxAct,
   type BoxEntry,
   type NutrientsData,
@@ -71,6 +72,8 @@ export function EntryRow({
      * under the head; the head's tile is its `gauge` shut. The pasto's box (Q-33, §8.4).
      */
     grown?: AndamentoData | null;
+    /** Its members as tiles under the voto (a session's exercises, §283). */
+    grownFacts?: Fact[];
   };
   status: Status;
   density?: "card" | "row";
@@ -338,13 +341,17 @@ export function EntryRow({
               acts={acts}
               before={<Andamento d={entry.grown} wide className="k-dose" />}
               // its other values (a weigh-in's conditions, its waist) as one sideways row of tiles
-              {...(entry.details?.stats.length
+              {...((entry.details?.stats.length ?? 0) + (entry.grownFacts?.length ?? 0) >
+              0
                 ? {
-                    facts: entry.details.stats.map((x) => ({
-                      key: x.label,
-                      label: x.label,
-                      shown: x.value,
-                    })),
+                    facts: [
+                      ...(entry.details?.stats ?? []).map((x) => ({
+                        key: x.label,
+                        label: x.label,
+                        shown: x.value,
+                      })),
+                      ...(entry.grownFacts ?? []),
+                    ],
                     factsLabel: entry.title,
                   }
                 : {})}

@@ -147,7 +147,8 @@ his «3 sì»). Next: «Unisci» as a band; the voto bar following the view (A1)
   servings a bare number; less padding round every box (§206).
 - [x] H2 The anatomy into `PlanBox` (misure · voto + sources · relations · actions · halves), each
   type only data; `MealBox` becomes a pasto's data (§209). A voce's lines in place: with G.
-- [ ] H3 sonno, pesata, acqua · H4 sessione, esercizio (with E, A5) · H5 the rest.
+- [x] H3 sonno, pesata, acqua (§274–§282: each the dose's grammar, his «yc ap» each).
+- [ ] H4 sessione, esercizio (with E, A5) · H5 the rest.
 
 **G. The cibo's box, his §197** (after H2; photos, then stop)
 - [x] G1 Marche as rows of tiles in place of the kin rows (a cibo has no parents): «+» first, a

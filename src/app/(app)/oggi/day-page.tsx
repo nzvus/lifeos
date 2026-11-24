@@ -20,8 +20,6 @@ import {
   Box,
   DateNav,
   F,
-  Glyph,
-  energyStrip,
   Criteria,
   DayHero,
   DayHeroLead,
@@ -33,11 +31,9 @@ import {
   weekOf,
   AreaFilter,
   type Area,
-  type DayBars,
 } from "@lifeos/kit";
 import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
-import { common } from "@/i18n/common";
 import { getDb } from "@/app/_server/runtime";
 import {
   dayMinute,
@@ -64,14 +60,7 @@ import {
   weightProgress,
 } from "@/core/goals";
 import { ensureWeekTargets, mondayOf, plannedSessionCost } from "@/core/energy";
-import {
-  burnText,
-  dayBurnLine,
-  dayPieces,
-  dayTotalText,
-  rowBurns,
-  tuneOf,
-} from "@/features/day/burn";
+import { burnText, rowBurns, tuneOf } from "@/features/day/burn";
 import { planTag, cycleWords, readDayPlans, writeDayPlan } from "@/core/plans";
 import { DayPlanBar } from "@/features/day/DayPlanBar";
 import { planRows } from "./plan-rows";
@@ -102,6 +91,7 @@ import {
 import { DayEnergy } from "@/features/day/DayEnergy";
 import { readPricedDay } from "@/features/day/priced";
 import { weekRhythm } from "@/features/day/rhythm";
+import { sessionGrown, type Grown } from "@/features/day/session-grown";
 import {
   caffeineDoses,
   compoundsOf,
@@ -138,7 +128,6 @@ import { goalLine } from "@/features/day/goal-line";
 import { AREA_HREF, areaOf, areaOfFam, areaHrefs } from "@/features/places";
 import { costWords, entryCost, sumCosts } from "@/core/food/cost";
 import { areaBars } from "@/features/day/area-bars";
-import { creatineWords } from "@/core/food/creatine";
 import { readCreatine } from "@/core/food/creatine-read";
 import { usualBedMinute } from "@/core/food/compounds";
 import { isEaten } from "@/core/kinds";
@@ -380,16 +369,22 @@ export async function DayPage({
             : { t: plan.day.onlyThisDay };
     // An assunzione's dose (§273) or a weigh-in (§277) is its instrument: its words live in it,
     // not as pills or meta; only a previsto's ritmo tag stays.
-    const dose = intakeDose(i, ctx) ?? weighGrown(i, sctx) ?? sleepGrown(i, items, sctx);
+    const dose: Grown | null =
+      intakeDose(i, ctx) ??
+      weighGrown(i, sctx) ??
+      sleepGrown(i, items, sctx) ??
+      sessionGrown(i);
     const pills = [
       ...(dose ? [] : (shown.pills ?? [])),
       ...(burn && !dose ? [{ t: burn }] : []),
       ...(from ? [from] : []),
     ];
-    const { meta, pills: _p, ...bare } = shown;
+    const { meta, pills: _p, members, ...bare } = shown;
     return {
       ...bare,
       ...(meta && !dose ? { meta } : {}),
+      // a session's drawings of its exercises: its tiles name them when grown (§283)
+      ...(members && !dose?.facts ? { members } : {}),
       ...(dose ? { gauge: dose.gauge } : {}),
       ...(pills.length > 0 ? { pills } : {}),
       ...withScore(
@@ -413,6 +408,7 @@ export async function DayPage({
       details: hasDetails(d) ? d : null,
       servings: servingsOf(i),
       grown: dose?.at ?? null,
+      grownFacts: dose?.facts ?? [],
       id: i.id,
       status: i.status,
       running: isRunning(i),

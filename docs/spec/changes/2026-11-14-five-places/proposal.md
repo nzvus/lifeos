@@ -2966,6 +2966,21 @@
     (sonno 5 Nov: four in one row; pasto 9 Nov: nine in two rows).
     *Decided by Claude* (undo: `TWO_ROWS` in `Criteria.tsx`, `.k-ctiles` in kit.css): a tile is a
     third of the width less a peek (3,3 per screen), as the old scrolling grid had.
+283. **24 Nov night, same «ap» («per il resto yc»: sonno approved): sessione built the same way on
+    `andamento-tiles`** (target §8.4 (5), H4's sessione part). Shut, one line: drawing · Push ·
+    «67 min» whose tile is filled to the exercises done of those it holds, the mini voto. Open: the
+    same line; the fill grown below as one column per exercise, its volume (kg × reps of the working
+    sets), under «Serie 24 · 8 esercizi su 9»; the voto's tiles in one sideways row (§282); its
+    exercises one sideways row of tiles, each its sets in words («9 × 60 kg · 9, 8 × 55 kg», a
+    skipped one «saltato») — were long lines of two or three rows each; the drawings of its
+    exercises under the actions gone (the tiles name them); tick · «?» · trash. A session with no
+    set yet keeps its box and «Inizia». Photos at 320, his 8 Nov, before and after:
+    `LIFEOS/review/2026-11-24/sessione/sessione-sheet.png`.
+    *Decided by Claude* (undo: `features/day/session-grown.ts`, `grownFacts` in `EntryRow`): the
+    columns without names (their order is the tiles' order); the esercizio's own box and voto (H4's
+    second half, A5) not done — A5 is a model change, still open. Also: eight unused imports left
+    in `day-page.tsx` by the rejected card removed (the file was at 801 lines, over check.py's 800).
+    **Waits for his word** before passi and come stai, the last types.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

@@ -9270,3 +9270,8 @@ body > .k-page {
   bottom: 4px;
   height: 78px;
 }
+/* a session grown (§283): its columns on the tile itself, never a frame in the tile (VIS-04) */
+.k-at.k-dose .k-at-bars {
+  padding: 0;
+  background: none;
+}
