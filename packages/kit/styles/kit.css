@@ -9229,3 +9229,11 @@ body > .k-page {
 .k-hright.k-gauge .k-gwave {
   fill: color-mix(in srgb, var(--g) 52%, transparent);
 }
+/* the water grown (§276): words on top, the week's glasses in their own strip under them */
+.k-box.bands .k-bars > .k-at.k-dose.g-glasses {
+  min-height: 0;
+  padding-bottom: 56px;
+}
+.k-at.k-dose.g-glasses .glasses {
+  bottom: 18px;
+}

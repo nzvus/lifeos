@@ -8,7 +8,7 @@
  * A weigh-in's reliability here leaves out yesterday's carbs and salt
  * against the usual: reading 15 days of food for one clue is not worth it.
  */
-import { F, type BoxEntry } from "@lifeos/kit";
+import { F, type AndamentoData, type BoxEntry } from "@lifeos/kit";
 import { dayMinute, type DayItem, type FoodTargets } from "@/core/day";
 import {
   readWeighIn,
@@ -382,7 +382,13 @@ export function waterBox(items: readonly DayItem[], ctx: ScoreContext): BoxEntry
 export function waterOf(
   items: readonly DayItem[],
   ctx: ScoreContext,
-): { drunk: number; need: number | null; box: BoxEntry } {
+): {
+  drunk: number;
+  need: number | null;
+  box: BoxEntry;
+  /** Litres added for training today, and its minutes (0 without). */
+  extra?: { litres: number; minutes: number };
+} {
   const drinks = items
     .filter((i) => i.kind.key === "water" && done(i) && i.minute !== null)
     .map((i) => ({ minute: i.minute!, litres: (num(i.values["ml"]) ?? 0) / 1000 }));
@@ -468,5 +474,57 @@ export function waterOf(
       : {}),
     ...(s ? { score: s } : {}),
   };
-  return { drunk, need: need.drinks, box };
+  return { drunk, need: need.drinks, box, extra: { litres: extra, minutes } };
+}
+
+/** The week's initials, Monday first (the glasses' labels). */
+const WEEK_INITIALS = ["L", "M", "M", "G", "V", "S", "D"];
+
+/**
+ * The day's water as its instrument (his §272–§275; target §8.4 (2), ATT-15, VIS-111): shut, the
+ * value's tile filled to drunk ÷ need; open, the fill grown below as the week's glasses, each day
+ * filled to its own need, and what is left today. The strip and the training pill go into it
+ * (each fact once). Null without the need (no sex): the box stays as it was.
+ */
+export function waterGrown(
+  week: readonly { day: IsoDate; items: readonly DayItem[] }[],
+  ctx: ScoreContext,
+): { gauge: NonNullable<BoxEntry["gauge"]>; at: AndamentoData } | null {
+  const today = week.find((d) => d.day === ctx.date);
+  const w = waterOf(today?.items ?? [], ctx);
+  if (w.need === null) return null;
+  const share = w.drunk / Math.max(w.need, 0.1);
+  const left = Math.max(0, w.need - w.drunk);
+  const monday = addDays(
+    ctx.date,
+    -((new Date(ctx.date + "T12:00:00Z").getUTCDay() + 6) % 7),
+  );
+  const days = WEEK_INITIALS.map((d, k) => {
+    const day = addDays(monday, k);
+    if (day > ctx.date) return { d, share: 0 };
+    const x =
+      day === ctx.date
+        ? w
+        : waterOf(week.find((y) => y.day === day)?.items ?? [], {
+            ...ctx,
+            date: day,
+            now: null,
+          });
+    return { d, share: x.need ? x.drunk / x.need : 0 };
+  });
+  const extra = w.extra && w.extra.litres > 0 ? w.extra : null;
+  return {
+    gauge: { share, label: "bevuti " + F.of(w.drunk, w.need, "l") },
+    at: {
+      fam: "fam-drink",
+      // what is left, or how far past the need: never the litres the head already says
+      name: left > 0 ? "Ne mancano" : "Oltre il bisogno",
+      value: left > 0 ? F.num(left) : F.signed(w.drunk - w.need),
+      unit: "l",
+      say: extra
+        ? F.signed(extra.litres, "l") + " per " + F.hm(extra.minutes) + " di allenamento"
+        : "",
+      levels: [{ name: "la settimana", panels: [{ p: "glasses", days }] }],
+    },
+  };
 }

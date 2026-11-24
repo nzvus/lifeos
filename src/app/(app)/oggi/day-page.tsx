@@ -92,6 +92,7 @@ import {
   nightWordsOf,
   sleepScore,
   waterBox,
+  waterGrown,
   weighScore,
   type ScoreContext,
   mealWhen,
@@ -527,10 +528,27 @@ export async function DayPage({
   const quick = dockRow(pins, guesses, new Set(intakes.map((c) => c.foodId))).map((id) =>
     intakes.find((c) => c.foodId === id)!,
   );
+  // the water's value is its instrument, grown into the week's glasses when open (§276)
+  const waterAt =
+    date <= today && food
+      ? waterGrown(
+          days.map((d) => ({
+            day: d.day,
+            items: d.day === date ? items : [...d.timed, ...d.untimed],
+          })),
+          sctx,
+        )
+      : null;
+  const waterEntry = waterBox(items, sctx);
   const water =
     date <= today && food
       ? {
-          entry: waterBox(items, sctx),
+          entry: waterAt
+            ? (({ strip: _s, pills: _p, ...e }) => ({ ...e, gauge: waterAt.gauge }))(
+                waterEntry,
+              )
+            : waterEntry,
+          grown: waterAt?.at ?? null,
           minute: lastDrink >= 0 ? lastDrink : (nowMinute ?? 12 * 60),
           drinks: drinks.map((i) => ({
             id: i.id,

@@ -2897,6 +2897,24 @@
     from the band into the actions row (`icon: "done"`); the box only on the day — the same box
     in the Elenco, ⊕ rows and its page (target §8.3) comes after his word on this one.
     **Waits for his word** (design.md rules 2–3) before acqua, the next type.
+275. **24 Nov night, his «ap yc» on the §274 report**: approves the dose as shown (memory
+    ap-yc-approves-what-was-shown) and its recommendation: the next type, acqua (target §8.4 (2)).
+    The «same box in Elenco, ⊕, page» of §274 is §8.4's last step (⊕ rows and object pages after
+    every type); in the Elenco an assunzione is its cibo, already the one box.
+276. **24 Nov night, same «ap yc»: acqua (target §8.4 (2)) built the dose's way on `andamento-tiles`.**
+    Shut, one line: drawing · Acqua · «3 / 2,9 l» whose tile is filled to drunk ÷ need, the mini
+    voto; the strip and the training pill gone (the fill says the first, the open box the second).
+    Open: the same line; the fill grown below as the week's glasses (each day to its own need,
+    Monday first, the days to come empty) under «Ne mancano 1 l» or «Oltre il bisogno +0,1 l» and
+    the training's «+0,9 l per 54 min di allenamento»; the voto's criteria; each drink a tile in
+    one sideways row («10:04 500 ml», a tap opens − ml +; were six tall stepper rows); then +250 ·
+    +500 · «?» in the actions row. Photos at 320, his 9 Nov:
+    `LIFEOS/review/2026-11-24/acqua/acqua-sheet.png` (script `acqua.mjs`).
+    *Decided by Claude* (undo: `waterGrown` in `features/day/score.ts`, the `grown` branch in
+    `WaterRow.tsx`): the drinks as stepper tiles, their page link dropped from the box (a drink is
+    still removed with Annulla or from the day); +250 · +500 only in the open box's actions row
+    and the dock (shut, the dock is the one tap); without his sex (no need) the box stays as it was.
+    **Waits for his word** before pesata, the next type.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

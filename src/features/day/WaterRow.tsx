@@ -8,10 +8,22 @@
  * poter modificare le quantità messe successivamente»; MOD-11).
  */
 import { useEffect, useRef, useState, useTransition } from "react";
-import { Box, Stepper, useToast, type BoxEntry } from "@lifeos/kit";
+import {
+  ActionRow,
+  Andamento,
+  Box,
+  F,
+  PlanBox,
+  Stepper,
+  useToast,
+  type AndamentoData,
+  type BoxEntry,
+} from "@lifeos/kit";
 
 export type Water = {
   entry: BoxEntry;
+  /** Its value's tile grown when open: the week's glasses (§276); null: the box as before. */
+  grown?: AndamentoData | null;
   minute: number;
   drinks: { id: string; time: string; ml: number }[];
   /** The server action, bound to the day: the new drink's id, for «Annulla». */
@@ -85,6 +97,51 @@ function Drink({ d, setMl }: { d: Water["drinks"][number]; setMl: Water["setMl"]
   );
 }
 
+/**
+ * Each drink as a tile in one sideways row (his §272: no tall rows; PAT-101's stepper tile): its
+ * time quieter before its ml; a tap opens − ml + in place, a change saved after a short pause.
+ */
+function DrinkTiles({
+  drinks,
+  setMl,
+}: {
+  drinks: Water["drinks"];
+  setMl: Water["setMl"];
+}) {
+  const [ml, setMlState] = useState(() => new Map(drinks.map((d) => [d.id, d.ml])));
+  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  useEffect(() => {
+    const t = timers.current;
+    return () => t.forEach(clearTimeout);
+  }, []);
+  const step = (id: string, by: number) => {
+    const n = Math.max(50, (ml.get(id) ?? 0) + by);
+    setMlState((m) => new Map(m).set(id, n));
+    const t = timers.current;
+    if (t.has(id)) clearTimeout(t.get(id));
+    t.set(
+      id,
+      setTimeout(() => void setMl(id, n), 700),
+    );
+  };
+  return (
+    <ActionRow
+      actions={drinks.map((d) => ({
+        key: d.id,
+        label: "Acqua delle " + d.time,
+        step: {
+          value: F.num(ml.get(d.id) ?? d.ml, "ml"),
+          prefix: d.time,
+          minus: "Meno acqua delle " + d.time,
+          plus: "Più acqua delle " + d.time,
+        },
+        onMinus: () => step(d.id, -50),
+        onPlus: () => step(d.id, 50),
+      }))}
+    />
+  );
+}
+
 export function WaterRow({
   water,
   mode = "compact",
@@ -100,6 +157,46 @@ export function WaterRow({
   const [open, setOpen] = useState(false);
   const { say, toast } = useToast();
   const { busy, steps } = useWaterSteps(water.add, water.remove, say);
+  const tiles =
+    water.drinks.length > 0 ? (
+      <DrinkTiles drinks={water.drinks} setMl={water.setMl} />
+    ) : null;
+  const drinks =
+    water.drinks.length > 0 ? (
+      <div className="k-stack g1" aria-label="Bevute">
+        {water.drinks.map((d) => (
+          <Drink key={d.id} d={d} setMl={water.setMl} />
+        ))}
+      </div>
+    ) : null;
+  if (water.grown)
+    // The pasto's box (his §272–§276; target §8.4 (2)): one line shut, its value's tile filled to
+    // the day's need; open, the same line, the week's glasses grown under it, the voto, each
+    // drink, and +250 · +500 in the one actions row (the dock keeps them one tap away shut).
+    return (
+      <>
+        <PlanBox
+          entry={water.entry}
+          density="row"
+          rail={rail}
+          mode={mode}
+          {...(onRail ? { onRail } : {})}
+          before={<Andamento d={water.grown} wide className="k-dose" />}
+          between={tiles}
+          actions={
+            busy
+              ? []
+              : steps.map((a) => ({
+                  key: a.label,
+                  label: a.label,
+                  aria: a.aria,
+                  onClick: a.onClick,
+                }))
+          }
+        />
+        {toast}
+      </>
+    );
   return (
     <>
       <Box
@@ -111,13 +208,7 @@ export function WaterRow({
         expanded={open}
         onToggle={() => setOpen(!open)}
       >
-        {open && water.drinks.length > 0 && (
-          <div className="k-stack g1" aria-label="Bevute">
-            {water.drinks.map((d) => (
-              <Drink key={d.id} d={d} setMl={water.setMl} />
-            ))}
-          </div>
-        )}
+        {open && drinks}
       </Box>
       {toast}
     </>

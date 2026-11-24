@@ -11,6 +11,7 @@ import {
   sleepOfDay,
   sleepScore,
   waterBox,
+  waterGrown,
   weighScore,
   type ScoreContext,
 } from "./score";
@@ -363,5 +364,33 @@ describe("the day's water", () => {
     const b = waterBox([drink(9 * 60, "250")], { ...ctx, sex: null });
     expect(b.value).toBe(F.num(0.25, "l"));
     expect(b.score).toBeUndefined();
+  });
+
+  it("is its instrument: the tile filled to the need, grown to the week's glasses (§276, ATT-15)", () => {
+    // 23 Oct 2026 is a Friday: Monday–Thursday drawn from their own days, Saturday and Sunday empty
+    const day = (d: string, ml: string) => ({
+      day: d,
+      items: [{ ...drink(9 * 60, ml) }],
+    });
+    const week = [
+      day("2026-10-19", "2500"),
+      day("2026-10-20", "1250"),
+      { day: "2026-10-23", items: [drink(9 * 60, "1000")] },
+    ];
+    const g = waterGrown(week, ctx)!;
+    // 2,5 l in all − 0,5 l from food = 2 l to drink: 1 l drunk is half, 1 l left
+    expect(g.gauge.share).toBeCloseTo(0.5);
+    expect([g.at.name, g.at.value, g.at.unit, g.at.say]).toEqual([
+      "Ne mancano",
+      F.num(1),
+      "l",
+      "",
+    ]);
+    const glasses = g.at.levels[0]!.panels[0]!;
+    if (glasses.p !== "glasses") throw new Error("no glasses");
+    expect(glasses.days.map((x) => Math.round(x.share * 100))).toEqual([
+      125, 63, 0, 0, 50, 0, 0,
+    ]);
+    expect(waterGrown(week, { ...ctx, sex: null })).toBeNull();
   });
 });
