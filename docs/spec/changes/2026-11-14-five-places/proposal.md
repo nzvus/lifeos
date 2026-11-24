@@ -2504,6 +2504,51 @@
     - The repair tests of PL-72, PL-61, PL-03 keep running on a database migrated up to 0010
       (`createTestDb({ before: "0011" })`, the old tables in `schema/legacy-plans.ts`, not
       exported): the repairs that ran on his data stay proven.
+246. **24 Nov, «ap yc»: the assunzioni, the talk his §236 asked for (no code).** Read first, as the
+    handoff says: his §236 questions; §11 (the dock «Al volo»), §38 and §46 (2a: any assunzione may
+    have a daily goal, water first), §96 («la creatina: un valore costante che o prendo una volta o
+    no al giorno. la caffeina è diverso»), §120 (2) (an assunzione refers to a pasto salvato, the
+    flag goes), §240 (no kcal on its row; «its voto and its energy strip» asked); FD-60…64;
+    OBJ-02, OBJ-26, REL-02, REL-16, ACT-08, ACT-09, ATT-13, ATT-14; `core/food/intake.ts` (the
+    flag is still what the code reads: the move to pasti salvati, FD-64's «Deliver ④», is not
+    built). His five questions, each with Claude's recommendation first — **his pick, Q-30**:
+    1. *«cibi con tot calorie sotto diventano automaticamente assunzioni?»* FD-64 already says
+       **proposed, never forced**: ≤ 4 kcal/100 (EU «energy-free», Reg. 1924/2006) or carrying a
+       compound → offered as an assunzione (in the dock, «Al volo»), he can say no; logged alone
+       above 20 kcal/100 → «ha calorie: lo segno come pasto?». (a) keep it, the new compounds of
+       2. join the trigger (recommended); (b) automatic, no question; (c) only what he marks.
+    2. *«nei micro dovremmo aggiungere… caffeina, taurina, creatina? … le bibite energetiche?»* What
+       an energy drink carries: caffeine (often 32 mg/100 ml; EU labels «elevato tenore di
+       caffeina» over 150 mg/l, Reg. 1169/2011 Annex III 4.1), taurine (≈ 400 mg/100 ml),
+       glucuronolactone, sugars or sweeteners, B vitamins. Sugars and the B vitamins are in the
+       micros already. A new group **«Composti»** beside Vitamine e Minerali, each per 100 with
+       its source, shown only where present: (a) caffeine, creatine (they exist, FD-60) + taurine
+       now; others (beta-alanine, L-carnitine, glucuronolactone) only when one of his foods
+       carries them — PRD-02, no structure without data (recommended); (b) all six now; (c) only
+       caffeine and creatine, as today.
+    3. *«creare valutazioni apposite?»* An assunzione itself has **no voto** (FD-64), and §240's
+       energy strip stays off; **each compound is judged like a limit** (FD-33), with its source:
+       caffeine as FD-62 (day ≤ 400 mg, one dose ≤ 200 mg, bedtime); creatine as FD-63 (stores,
+       no ceiling: 3–5 g/day, Kreider 2017); taurine ≤ 3 g/day (observed safe level, Shao &
+       Hathcock 2008, Regul. Toxicol. Pharmacol. 50(3):376–399; EFSA 2009 found the energy-drink levels of no
+       concern, doi:10.2903/j.efsa.2009.935); beta-alanine one dose ≤ 800 mg, tingling above
+       (Trexler 2015, JISSN 12:30). The word shows only when one is off (as FD-62's pill).
+       (a) that (recommended); (b) a voto per assunzione as for pasti; (c) no judgement.
+    4. *«cosa non hanno e cosa hanno in più rispetto ai cibi?»* Lacks: a role (colazione…), a voto,
+       the energy strip and kcal on its row (§240), a composer. Has more: a **dose** with its name
+       («1 capsula», «3 g»), **one tap** logs it, the compound's own line on the day (caffeine
+       left, creatine stores), «**presa · non presa**» per day (ATT-14, his §96: creatine is
+       yes/no), a **daily goal** when he wants one (2a). It is a pasto salvato underneath (§120):
+       nothing is lost if he logs it as a meal. (a) this list as OBJ-02's ORCA rows
+       (recommended); (b) an ingrediente with a flag, as the code still does.
+    5. *«e la timeline?»* ACT-09 says «on the rail at its hour, as a pasto». (a) A one-line Box at
+       its hour (its glyph, the dose, the compound's line «caffeina 95 mg · a letto ≈ 40 mg»),
+       no silhouette; two within 30 min fold into one line; a dose with no time counts at noon
+       (FD-60) and shows under «Senza orario» (recommended; shown as photos before it is built,
+       design.md rule 1–3); (b) only in the dock «Al volo», not on the rail; (c) as chips under
+       each part of the day.
+    Then, once picked: Deliver ④ (the flag → pasti salvati, his 52 already point there), the
+    «Composti» group, the rail Box — one change slice each, photos first.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

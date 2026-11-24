@@ -10,6 +10,14 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+- **Q-30** The assunzioni (his §236 «prima parliamone»): five picks, written out with sources in
+  proposal §246. Recommended, all (a): (1) proposed, never forced (FD-64), the new compounds join
+  the trigger; (2) a «Composti» group: caffeine, creatine + taurine now, the others only when a
+  food of his carries them; (3) no voto for an assunzione, each compound judged like a limit with
+  its source; (4) an assunzione = a pasto salvato with a dose, one tap, «presa · non presa», an
+  optional daily goal, no role, no voto, no kcal on its row; (5) on the rail as a one-line Box at
+  its hour (photos first). `yc` takes all five.
+
 ## Ready, in order
 
 - **W-04** His note of 15 Nov, written by him in `RULES_LOG.md` («aggiunto da me»; moved out of
