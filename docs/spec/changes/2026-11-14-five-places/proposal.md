@@ -2657,6 +2657,12 @@
     VIS-111 asked nothing (his rule), its order is with H3.
 253. **24 Nov, his word on the hold fill (verbatim):** «ma non vedi che è orribile? deve seguire la
     forma della tile, non essere un rettangolo».
+    Built: the fill moved from the head's button into the title's tile (`.k-hlead`), clipped
+    to its rounded shape, its moving edge rounded too (`clip-path: inset(… round)`); photos
+    `q33/hold-steps.png` at 0,12 · 0,25 · 0,42 s.
+254. **24 Nov, his word on Q-35 (verbatim):** «Q-35 non sono daccordo, both: anche pesata e
+    sonno». So: voto = cibo, pasto; andamento = assunzione, acqua, passi; both = sessione,
+    esercizio, pesata, sonno. The way it is drawn ((a)–(c)) is still his.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

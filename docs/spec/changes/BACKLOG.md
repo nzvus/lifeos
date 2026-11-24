@@ -12,9 +12,10 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 - **Q-35** What a type is judged by, his §251 («invece di mostrare un voto, mostriamo delle tile di
   andamento… i cibi… hanno quella del voto… le attività… hanno entrambi»). The registry says
-  per type its **verdict**: *voto* (judged now against a fascia: cibo, pasto, pesata, sonno),
-  *andamento* (followed over time, no voto: assunzione, acqua, passi), *both* (sessione,
-  esercizio: the voto of this one + its andamento). The voto spot of the head shows the voto
+  per type its **verdict**: *voto* (judged now against a fascia: cibo, pasto), *andamento*
+  (followed over time, no voto: assunzione, acqua, passi), *both* (sessione, esercizio, pesata,
+  sonno: the voto of this one + its andamento). **His word, 24 Nov:** «Q-35 non sono daccordo,
+  both: anche pesata e sonno» — the split is settled so; (a)/(b)/(c) below still his. The voto spot of the head shows the voto
   chip or an andamento tile; open, the criteria tiles or the andamento tiles.
   (a) the assunzione's andamento tile = the last 14 days as cells, «presa · non presa» (ATT-14,
   already yes/no → cells, VIS-102), with its state as a word («scorte 61 %, in aumento»), so the
