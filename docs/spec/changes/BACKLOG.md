@@ -23,6 +23,12 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   voto only when open.
 ## Ready, in order
 
+- **R-267** His §267, nine items (a)–(i), one per line in the proposal. Order proposed by Claude
+  (his to change): (b)+(c) DayHero levels and sticky · (e) day-to-day swipe · (f) weather in the
+  hero's sky · (d) the rest of Oggi in the same language · (h) Aggiungi in place · (i) the quick
+  bar with anything · (g) the summary tiles after the types are complete. Each a design → photos
+  at 320 first (design.md rules 1–3); (b)–(f) on `andamento-tiles` with DayHero.
+
 - **W-04** His note of 15 Nov, written by him in `RULES_LOG.md` («aggiunto da me»; moved out of
   that file on 16 Nov at his word, verbatim below): the Elenco and its object pages are old and not built from the kit («si potrebbero
   semplicemente riusare le schede che si usano in oggi»); every place that changes a quantity is

@@ -2703,6 +2703,48 @@
     once) and the pill «stima» on a number the app computed (VIS-23) → **Q-39**.
 262. **24 Nov, his words (verbatim):** «comunque migliora il design dei grafici e dei vari livelli.
     devono essere molto piu belli, stupiscimi»
+266. **24 Nov, «ap yc», built on #382 (his §261, «come nell'elenco»):** on the day, a voce's open
+    box adds a cibo (`Find` over his cibi, 100 g, its values of today as the snapshot) and takes a
+    line out by a swipe, each with «Annulla» that puts back exactly what was there
+    (`addEntryLine`, `removeEntryLine`, DB-tested). Fixed on the way: a row's swipe inside a
+    voce's swipe reached the voce too (kit `IngredientTable` keeps its gesture).
+267. **24 Nov night, his words on the §265–§266 report (verbatim):** «ok, ma puoi modificare anche i
+    valori dei grrammi?. inoltre non puoi fare piu livelli della scheda? ti ricordi che quando
+    scorre deve rimanere in alto? e le altre cose della pagina? tutti i suoi tasti? il calendario
+    e i suoi livelli? tra l'altro non sono mai riuscito a scorrere facilmente da un giorno
+    all'altro. il meteo non puoi accorparlo nelle animazioni dello sfondo della scheda? e nel caso
+    mettere una tile per estendere le sue info e i suoi grafici e disegni? lo stesso per altre
+    cose come voti, andamenti o quel che sono, nutrienti, attività insomma tutte le tile
+    complessive che generalizzano e riassumono i comportamenti e le visualizzazioni di ogni tipo,
+    anche se forse mi rendo conto che prima di fatti dovremmo completarli. ah inoltre odio la
+    pagina aggiungi, sempre odiata. vorrei qualcosa anche qui, in place magari, senza caricamenti.
+    stupiscimi ancora una volta. oh anche la barra sotto per le cose veloci, non deve essere
+    personalizzabile solo con le assunzioni, ma anche con altro. comunque dici che prima devo
+    cambiare chat? assicurati di fare un buon handoff come dicevamo»
+    Taken as, one item each (the plan, his to reorder; none built in this chat):
+    (a) the grams: an ingredient's are typed already on the day (§261, #382); if he meant the
+        day card's macros, they go with (b).
+    (b) **DayHero with levels** (VIS-70): 0 the hero · 1 the macros with their zones and limits,
+        the criteria · 2 every nutrient, energy, cost — what «Nutrienti e dettagli» holds today
+        moves into the hero's levels, and that box goes (§265 is on `andamento-tiles`).
+    (c) **It stays on top when scrolling**: the hero shrinks to a band stuck at the top, as
+        `PartsBand` does today (his §146, §150) — one sticky piece, not two.
+    (d) **Every other thing of the page in the same language**: its buttons (dock, «Orari»,
+        filters, «Chiudi la giornata»), the week strip / calendar and its levels (VIS-63).
+    (e) **Moving from one day to the next is hard**: a swipe across the whole page (PAT-54,
+        `Swipe`), the week strip following; measured at his phone's width.
+    (f) **The weather inside the hero's sky**: clouds, rain, sun from the forecast animate the
+        hero's background (VIS-75's drawings), and one tile in the hero opens its levels
+        (hours, air, sun arc).
+    (g) **The summary tiles of every kind** (voti, andamenti, nutrienti, attività): one family of
+        tiles that generalize each type's behaviour and drawing — after the types are complete
+        (his «prima… dovremmo completarli»; Q-33 order, `target.md` §8, `andamento.md`).
+    (h) **Aggiungi in place**: no page, no loading — adding happens where the thing will show
+        (PAT-100; PAT-10 «Capture to remove»): a search row opening in place on the rail,
+        ranked for the hour, one tap logs.
+    (i) **The quick bar («Al volo», PAT-99) customizable with anything**, not only assunzioni:
+        water, a habit, a weighing, a saved pasto, a scheda.
+    He asked whether to change chat: yes — this one is very long; the handoff carries it.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
@@ -2718,8 +2760,3 @@
 - After the drawings in depth: no code before his OK on each place.
 - Open, his to settle (asked on the pages, not blocking the drawings): G4 «sides» in place of «per
   manubrio» (a model word); G6 what he dislikes in the «Prossimo · niente riscaldamento» note.
-266. **24 Nov, «ap yc», built on #382 (his §261, «come nell'elenco»):** on the day, a voce's open
-    box adds a cibo (`Find` over his cibi, 100 g, its values of today as the snapshot) and takes a
-    line out by a swipe, each with «Annulla» that puts back exactly what was there
-    (`addEntryLine`, `removeEntryLine`, DB-tested). Fixed on the way: a row's swipe inside a
-    voce's swipe reached the voce too (kit `IngredientTable` keeps its gesture).
