@@ -52,6 +52,7 @@ import { dockRow, readDock } from "@/core/account/dock";
 import { readPlace } from "@/core/account/place";
 import { weatherChips } from "@/app/_server/weather";
 import { WeatherCard } from "@/features/day/WeatherCard";
+import { skyOf } from "@/core/engines/environment";
 import { QuickIntakes } from "@/features/day/QuickIntakes";
 import { doseWords } from "@/features/day/intake-words";
 import { startGym } from "../palestra/actions";
@@ -586,8 +587,11 @@ export async function DayPage({
               />
             ),
           }}
+          // the weather lives in the day's card (his §267 (f)); an area keeps its filter
           under={
             area === "oggi" ? (
+              // a day without the card (no food yet) keeps the weather here: nothing is lost
+              !(food && whole) &&
               weather && (
                 <WeatherCard w={weather.w} place={weather.p.name} hour={wxHour} />
               )
@@ -635,6 +639,16 @@ export async function DayPage({
           <DayHero
             d={{
               ...hero,
+              ...(weather && {
+                weather: {
+                  sky: skyOf(weather.w.code).icon,
+                  temp: weather.w.nowC === null ? "–" : Math.round(weather.w.nowC) + "°",
+                  word: skyOf(weather.w.code).word || weather.p.name,
+                  panel: (
+                    <WeatherCard w={weather.w} place={weather.p.name} hour={wxHour} />
+                  ),
+                },
+              }),
               macros: <NutrientsL0 data={whole.nutrients} />,
               levelKey: "oggi.giorno.hero",
               levels: [

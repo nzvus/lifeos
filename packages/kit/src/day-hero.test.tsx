@@ -61,4 +61,28 @@ describe("DayHero: the day's card as its instrument (VIS-61, MOD-56 frame day; �
     expect(band).toContain("k-band sky");
     expect(band).toContain("k-band-lead");
   });
+  it("wears the forecast in its sky (VIS-75, §267 (f)): rain falls, the sun dims; a tile opens the weather", () => {
+    const h = renderToStaticMarkup(
+      <DayHero
+        d={{
+          ...d,
+          now: 13 * 60,
+          weather: { sky: "rain", temp: "10°", word: "Pioggia", panel: <p>meteo</p> },
+        }}
+      />,
+    );
+    expect(h).toContain('class="k-dh-wx rain"');
+    expect(h).toContain('class="rain"');
+    expect(h).toContain("sun dim");
+    expect(h).toMatch(/class="f wx"[^>]*>.*10°.*Pioggia/);
+    // the weather's levels open in place, only on a tap
+    expect(h).not.toContain("<p>meteo</p>");
+    // a clear sky draws nothing over the card
+    const clear = renderToStaticMarkup(
+      <DayHero
+        d={{ ...d, now: 13 * 60, weather: { sky: "sun", temp: "18°", word: "Sereno" } }}
+      />,
+    );
+    expect(clear).not.toContain("k-dh-wx");
+  });
 });

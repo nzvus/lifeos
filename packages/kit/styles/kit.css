@@ -8950,3 +8950,187 @@ body > .k-page {
   min-height: 88px;
   transform: translateZ(0);
 }
+
+/* ---------- the weather in the day's sky (his §267 (f), VIS-75): the forecast drawn behind the
+   whole card — clouds drift, rain and snow fall, fog lies, a storm flashes; the sun dims behind
+   clouds; one tile opens the weather's own levels in place ---------- */
+.k-dh-wx {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.k-dh-wx i {
+  position: absolute;
+  display: block;
+}
+.k-dh-wx .c1,
+.k-dh-wx .c2,
+.k-dh-wx .c3 {
+  height: 34px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+  filter: blur(7px);
+  animation: k-wx-drift 38s linear infinite alternate;
+}
+.k-dh-wx .c1 {
+  top: 6px;
+  right: 8%;
+  width: 46%;
+}
+.k-dh-wx .c2 {
+  top: 26px;
+  right: 34%;
+  width: 34%;
+  height: 26px;
+  opacity: 0.8;
+  animation-duration: 52s;
+  animation-direction: alternate-reverse;
+}
+.k-dh-wx .c3 {
+  top: 0;
+  right: -6%;
+  width: 30%;
+  height: 28px;
+  opacity: 0.7;
+  animation-duration: 30s;
+}
+.k-dh-wx.rain .c1,
+.k-dh-wx.rain .c2,
+.k-dh-wx.rain .c3,
+.k-dh-wx.storm .c1,
+.k-dh-wx.storm .c2,
+.k-dh-wx.storm .c3 {
+  background: color-mix(in srgb, var(--moment-dinner) 22%, transparent);
+}
+.k-dh-wx .rain,
+.k-dh-wx .snow {
+  inset: 0 0 40% 0;
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent);
+  mask-image: linear-gradient(180deg, #000, transparent);
+}
+.k-dh-wx .rain {
+  background: repeating-linear-gradient(
+    105deg,
+    transparent 0 9px,
+    color-mix(in srgb, var(--moment-dinner) 45%, transparent) 9px 10px
+  );
+  background-size: 40px 120px;
+  animation: k-wx-rain 0.9s linear infinite;
+  opacity: 0.55;
+}
+.k-dh-wx .snow {
+  background-image:
+    radial-gradient(
+      circle,
+      color-mix(in srgb, var(--ink) 70%, transparent) 1.2px,
+      transparent 1.6px
+    ),
+    radial-gradient(
+      circle,
+      color-mix(in srgb, var(--ink) 50%, transparent) 1px,
+      transparent 1.4px
+    );
+  background-size:
+    34px 34px,
+    22px 22px;
+  background-position:
+    0 0,
+    11px 7px;
+  animation: k-wx-snow 7s linear infinite;
+  opacity: 0.7;
+}
+.k-dh-wx .f1,
+.k-dh-wx .f2,
+.k-dh-wx .f3 {
+  left: -20%;
+  width: 140%;
+  height: 18px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  filter: blur(8px);
+  animation: k-wx-drift 26s ease-in-out infinite alternate;
+}
+.k-dh-wx .f1 {
+  top: 18%;
+}
+.k-dh-wx .f2 {
+  top: 42%;
+  animation-direction: alternate-reverse;
+}
+.k-dh-wx .f3 {
+  top: 66%;
+  animation-duration: 34s;
+}
+.k-dh-wx .bolt {
+  inset: 0;
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
+  opacity: 0;
+  animation: k-wx-flash 9s steps(1, end) infinite;
+}
+.k-dh-sky .sun.dim {
+  opacity: 0.45;
+  box-shadow: 0 0 10px 2px color-mix(in srgb, var(--macro-carbs) 30%, transparent);
+}
+@keyframes k-wx-drift {
+  to {
+    transform: translateX(-18%);
+  }
+}
+@keyframes k-wx-rain {
+  to {
+    background-position: -12px 120px;
+  }
+}
+@keyframes k-wx-snow {
+  to {
+    background-position:
+      -10px 34px,
+      4px 29px;
+  }
+}
+@keyframes k-wx-flash {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  91% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 0;
+  }
+  93.5% {
+    opacity: 0.7;
+  }
+  94.5% {
+    opacity: 0;
+  }
+}
+/* the weather opened in the card is the card's own level, never a card in a card (VIS-04) */
+.k-dh-level > .k-wx {
+  padding: 0;
+  background: none;
+}
+.k-dh-facts .f.wx {
+  all: unset;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 8px 8px 12px;
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, var(--sky-b) 14%, transparent);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--sky-a) 80%, transparent);
+  cursor: pointer;
+}
+.k-dh-facts .f.wx.on {
+  background: color-mix(in srgb, var(--sky-b) 26%, transparent);
+}
+.k-dh-facts .f.wx:focus-visible {
+  outline: 2px solid var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-dh-wx i {
+    animation: none;
+  }
+}

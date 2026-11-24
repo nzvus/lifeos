@@ -2839,6 +2839,17 @@
     short drag → stays; no console error. In the gallery as «Scorri al giorno dopo».
     *Decided by Claude*: 72 px to go (undo: `PAGE_SWIPE_PX`); touch only, a mouse keeps arrows
     and ← →; it reloads the page as every day link does (no animation between days yet).
+271. **24 Nov night, same run, R-267 (f) built on `andamento-tiles`:** the weather lives in the
+    day's card (VIS-75): the forecast at the hour drawn behind the whole card — clouds drift, rain
+    and snow fall, fog lies, a storm flashes now and then — the sun dimmed behind clouds; a tile
+    «10° Coperto» first among the hero's tiles opens the weather's own levels in place (one line ·
+    the card · hours, air, sun arc), without a frame of its own (VIS-04). The weather card under
+    the title is gone from Oggi, kept there only on a day without the card (no food yet), so
+    nothing is lost. Photos at 320 on his 10 Nov (overcast), the other skies by swapping the class:
+    `LIFEOS/review/2026-11-24/hero-levels/wx-sheet.png`.
+    *Decided by Claude*: the tile first among the tiles, the panel opened under them and kept
+    (undo: `weather` in `day-page.tsx`, the `under` prop back to `WeatherCard`); a clear sky draws
+    nothing more than the sun.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

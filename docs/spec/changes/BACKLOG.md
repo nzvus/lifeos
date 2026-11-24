@@ -24,8 +24,8 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 ## Ready, in order
 
 - **R-267** His §267, nine items (a)–(i), one per line in the proposal. Order proposed by Claude
-  (his to change): ~~(b)+(c) DayHero levels and sticky~~ (built, §269, his eyes) · ~~(e) day-to-day swipe~~ (built, §270) · (f) weather in the
-  hero's sky · (d) the rest of Oggi in the same language · (h) Aggiungi in place · (i) the quick
+  (his to change): (b)+(c) DayHero levels and sticky, (e) day-to-day swipe, (f) weather in the
+  hero's sky — built on `andamento-tiles`, §269–§271, for his eyes · (d) the rest of Oggi in the same language · (h) Aggiungi in place · (i) the quick
   bar with anything · (g) the summary tiles after the types are complete. Each a design → photos
   at 320 first (design.md rules 1–3); (b)–(f) on `andamento-tiles` with DayHero.
 
@@ -80,7 +80,8 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 ## Decided by Claude
 
 - **Run of 24 Nov night, «ap yc»**: #383 green; his inbox note → proposal §268 + Q-40; R-267
-  (b)+(c), the day's card with levels and the band on top, on `andamento-tiles` (§269, undo there); (e) the swipe from day to day anywhere on the page (§270).
+  (b)+(c), the day's card with levels and the band on top, on `andamento-tiles` (§269, undo there); (e) the swipe from day to day anywhere on the page (§270); (f) the weather in the card's sky
+  and its tile (§271).
 - **Run of 24 Nov evening, «ap yc»**: (1) the day's card redrawn as `DayHero` on
   `andamento-tiles` (no PR, his eyes first; proposal §265: the day drawn 6:00–24:00, the target's
   pace even — undo there); (2) add a cibo / take a line out on the timeline, #383 (§266). Not

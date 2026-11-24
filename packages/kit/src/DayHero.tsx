@@ -13,6 +13,9 @@
  * the next level, after the last back to 0, three dots say where, the level kept per piece:
  * 0 the hero · 1 + `levels[0]` (the macros with their zones, the criteria) · 2 + `levels[1]`
  * (every nutrient, the energy, the cost). Each level adds; nothing the day had is lost (PRD-19).
+ * The weather lives in its sky (his §267 (f), VIS-75): the forecast's clouds drift, rain or snow
+ * falls, fog lies, a storm flashes behind the whole card, the sun dimmed behind clouds; one tile
+ * among the andamenti says the temperature and opens the weather's own levels in place.
  * Scrolled past, it lives on as the band at the top (`PartsBand` with `DayHeroLead`, his §267 (c)).
  * Drawn by tokens; the motion stops under reduced motion (VIS-90).
  */
@@ -43,6 +46,14 @@ export type DayHeroData = {
   /** What each level after 0 adds, in order (at most two), and the key that keeps the level. */
   levels?: ReactNode[];
   levelKey?: string;
+  /** The forecast at the hour: its sky drawn behind the card, its tile opening `panel`. */
+  weather?: {
+    sky: "sun" | "partly" | "cloud" | "fog" | "rain" | "snow" | "storm";
+    temp: string;
+    word: string;
+    /** The weather's own card with its levels (hours, air, sun arc). */
+    panel?: ReactNode;
+  };
 };
 
 /** The hero shrunk to the head of the band at the top: the voto glowing and the kcal. */
@@ -64,11 +75,26 @@ export function DayHeroLead({
 
 const pct = (n: number) => Math.round(n * 1000) / 10 + "%";
 
+/** What each sky draws behind the card: clouds, rain, snow, fog, a flash (VIS-75's drawings). */
+const WX_LAYERS: Record<
+  "partly" | "cloud" | "fog" | "rain" | "snow" | "storm",
+  string[]
+> = {
+  partly: ["c1", "c2"],
+  cloud: ["c1", "c2", "c3"],
+  fog: ["f1", "f2", "f3"],
+  rain: ["c1", "c2", "c3", "rain"],
+  snow: ["c1", "c2", "snow"],
+  storm: ["c1", "c2", "c3", "rain", "bolt"],
+};
+
 const LEVEL_WORDS = ["il giorno", "macro e criteri", "tutti i nutrienti e l'energia"];
 
 export function DayHero({ d }: { d: DayHeroData }) {
   const max = Math.min(d.levels?.length ?? 0, 2);
   const [level, next] = useLevel(d.levelKey ?? "dayhero", max, 0);
+  const [wxOpen, wxToggle] = useLevel((d.levelKey ?? "dayhero") + ".meteo", 1, 0);
+  const wx = d.weather;
   const top =
     Math.max(
       d.targetKcal ?? 0,
@@ -116,7 +142,7 @@ export function DayHero({ d }: { d: DayHeroData }) {
     <>
       <span className="k-dh-sky" aria-hidden="true">
         <span
-          className={sky.sun ? "sun" : "moon"}
+          className={(sky.sun ? "sun" : "moon") + (wx && wx.sky !== "sun" ? " dim" : "")}
           style={{ left: pct(bx / 100), top: by + "px" }}
         />
       </span>
@@ -167,6 +193,13 @@ export function DayHero({ d }: { d: DayHeroData }) {
   );
   return (
     <div className={"k-dh lv" + level} style={skyStyle(d.now)}>
+      {wx && wx.sky !== "sun" && (
+        <span className={"k-dh-wx " + wx.sky} aria-hidden="true">
+          {WX_LAYERS[wx.sky].map((c) => (
+            <i key={c} className={c} />
+          ))}
+        </span>
+      )}
       {max > 0 ? (
         <button
           type="button"
@@ -185,9 +218,26 @@ export function DayHero({ d }: { d: DayHeroData }) {
         head
       )}
       {d.macros && <div className="k-dh-macros">{d.macros}</div>}
-      {d.facts && d.facts.length > 0 && (
+      {((d.facts && d.facts.length > 0) || wx) && (
         <div className="k-dh-facts">
-          {d.facts.map((f) =>
+          {wx &&
+            (wx.panel ? (
+              <button
+                type="button"
+                className={"f wx" + (wxOpen ? " on" : "")}
+                aria-expanded={wxOpen === 1}
+                onClick={wxToggle}
+              >
+                <b>{wx.temp}</b>
+                <span>{wx.word}</span>
+              </button>
+            ) : (
+              <span className="f wx">
+                <b>{wx.temp}</b>
+                <span>{wx.word}</span>
+              </span>
+            ))}
+          {d.facts?.map((f) =>
             f.href ? (
               <a key={f.w} className={"f" + (f.tone ? " " + f.tone : "")} href={f.href}>
                 <b>{f.v}</b>
@@ -202,6 +252,7 @@ export function DayHero({ d }: { d: DayHeroData }) {
           )}
         </div>
       )}
+      {wx?.panel && wxOpen === 1 && <div className="k-dh-level">{wx.panel}</div>}
       {d.levels?.slice(0, max).map(
         (node, i) =>
           level > i && (
