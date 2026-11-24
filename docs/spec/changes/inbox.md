@@ -10,6 +10,16 @@ reason, never silently changed. Every «decided by Claude» note says how to und
 
 ## Open
 
+- **Run of 24 Nov («ap yc»), done** on branch `ap-24-nov` (one PR): §241 (o) page states,
+  (f) screen edges, (g) the open tiles, (j) a voce's time on the timeline, (e) the long press —
+  all five built, photographed at 390/360/320. What each did and its undo: proposal §242.
+- **Q-26** (f) edge to edge: on his phone, is the room at the top now right? The emulator gives
+  no insets, so it was checked with forced ones (32 px top, 24 px bottom) only. Options: (a) keep
+  it (recommended); (b) also draw the header's sky and backdrop under the status bar.
+- **Q-27** (e) on Oggi a meal voce's title: rename it by a hold too? A voce's name today is its
+  role («Cena») and its foods, not a free name. Options: (a) no — on the timeline what he asked
+  to change is the time, §241 (j) (recommended); (b) a free name for a voce.
+
 (Q-19…Q-24 answered 12 Nov by «ap yc», every recommendation taken: Q-19 → DT-34, Q-20 →
 ROADMAP «Now», Q-21 → CLAUDE.md «Working agreements», Q-22 → CLAUDE.md rules 1 and 3 and done, Q-23/Q-24 →
 `changes/2026-11-07-piano/proposal.md`.)
