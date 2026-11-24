@@ -2735,6 +2735,12 @@
     changes). Before/after on his 10 Nov: `LIFEOS/review/2026-11-24/glow/`. Honest limit: a
     finish, not a redesign — Oggi's top cards and the macro bars keep their shapes; redrawing them
     is the day's card (his inbox note of 24 Nov) and the next step.
+264. **24 Nov, his words (verbatim):** «ok, yc, comunque le tile dei voti sembrano avere altezze
+    diverse senza motivo, inotlre le iconcine in "pomeriggio" o "sera" delle cose minimizzate
+    insoma, dovrebbero andare in trasparenza sopra il disegno o sbaglio? comunque vorrei mi
+    stipussi ancora di piu, con altre animazioni, disegni, cose smart, eccetera. pensaci, cerca,
+    fai tutto il necessario. uniforma, rendi coerente, facile, intelligente. insomma vai».
+    «yc» takes: the day's card redrawn next (§263), Q-39 (a).
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

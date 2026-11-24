@@ -10,12 +10,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-- **Q-39** «le stime» (his §261): which one? (a) FD-92, a meal you only know as totals (a
-  restaurant): today the composer's «Stima» tab, typed by hand, not saved as a thing to reuse —
-  proposal: one tap «stima» from the day's add, the app proposes kcal and macros from similar
-  meals of yours and the dish's name, you correct, it is saved at once (recommended); (b) the
-  pill «stima» on numbers the app computes (energy, stores): how they show their uncertainty;
-  (c) both.
 - **Q-37** A «both» type (sessione, esercizio, pesata, sonno; his §254) has a voto and an
   andamento, but the shut row has one spot (VIS-43). (a) shut: the voto chip; open: the
   andamento cells as a tile beside the criteria (the shut row stays one line at 320, F8)
@@ -91,6 +85,12 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Done
 
+- 2026-11-24 → his «yc»: (a) (proposal §264); to build after the day's card. **Q-39** «le stime» (his §261): which one? (a) FD-92, a meal you only know as totals (a
+  restaurant): today the composer's «Stima» tab, typed by hand, not saved as a thing to reuse —
+  proposal: one tap «stima» from the day's add, the app proposes kcal and macros from similar
+  meals of yours and the dish's name, you correct, it is saved at once (recommended); (b) the
+  pill «stima» on numbers the app computes (energy, stores): how they show their uncertainty;
+  (c) both.
 - 2026-11-24 → his «yc»: (a), the study is `andamento.md` in the change folder (proposal §257). **Q-38** A study of andamento and monitoraggio first (his §256: «tile piu intelligenti… uno
   studio generale… dove dovrebbero essere usate… e poi uniformare»). Q-37 waits on it.
   (a) a study in the change folder, no code: what each type is followed by (his §254: voto,
