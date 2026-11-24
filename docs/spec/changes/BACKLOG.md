@@ -10,15 +10,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-- **Q-42…Q-45** His §284 (sessions rethought, activities abstracted like the pasto, the effects over
-  time): the study `changes/2026-11-14-five-places/activity-study.md` §6. Q-42 the model (a) one
-  attività family like the pasto (recommended) · (b) separate types · (c) windows only. Q-43 the
-  session's instrument (a) one tile with pivot chips over the cube (recommended) · (b) levels · (c)
-  one tile per cut. Q-44 the effects (a) one context engine, lanes on the day + «al momento» tiles
-  in a voce (recommended) · (b) lanes only · (c) in the voce only. Q-45 the order (a) spec, then
-  the session, then percorsi and passi, then the lanes (recommended) · (b) lanes first · (c) all
-  designed first. Passi and come stai wait for Q-42.
-
 ## Ready, in order
 
 - **R-267** His §267, nine items (a)–(i), one per line in the proposal. Order proposed by Claude
@@ -110,6 +101,14 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Done
 
+- 2026-11-24 → his «ap yc» takes (a) on each; delta MOD-62, MOD-63, PAT-106 (proposal §285). **Q-42…Q-45** His §284 (sessions rethought, activities abstracted like the pasto, the effects over
+  time): the study `changes/2026-11-14-five-places/activity-study.md` §6. Q-42 the model (a) one
+  attività family like the pasto (recommended) · (b) separate types · (c) windows only. Q-43 the
+  session's instrument (a) one tile with pivot chips over the cube (recommended) · (b) levels · (c)
+  one tile per cut. Q-44 the effects (a) one context engine, lanes on the day + «al momento» tiles
+  in a voce (recommended) · (b) lanes only · (c) in the voce only. Q-45 the order (a) spec, then
+  the session, then percorsi and passi, then the lanes (recommended) · (b) lanes first · (c) all
+  designed first. Passi and come stai wait for Q-42.
 - 2026-11-24 → his «yc» on Q-41 takes every recommendation: (a), the pages after the types: Andamento, Obiettivi, then Piano. **Q-40** The pages after Oggi and Elenco (his inbox of 24 Nov, proposal §268: «piano bisognerà
   valutare se rinominarlo e o sostituirlo… andamento fa rifatto… obiettivi lo stesso»). Which
   order? (a) after the types are complete (R-267 (g)): Andamento first, since the day's card

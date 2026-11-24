@@ -2998,6 +2998,10 @@
     Answer: `activity-study.md` (his words §108, §110/reframe §14, §251, §272; the data; the
     pasto → attività table; the session as a cube; the effects as one context engine; percorsi as
     activities with tratti) and **Q-42…Q-45**. Nothing built; passi and come stai wait for Q-42.
+285. **24 Nov night, his «ap yc» on Q-42…Q-45**: (a) on each — one activity family built like the
+    pasto (MOD-62), the session's cube with pivot chips (PAT-106), one context engine drawn as
+    lanes on the day and «al momento» tiles in a voce (MOD-63), spec first then the session then
+    percorsi and passi then the lanes. Written in `delta.md` ADDED (MOD-62, MOD-63, PAT-106).
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
