@@ -17,6 +17,8 @@ import {
   restoreEntry,
   setEntryServings,
   setEntryLineQuantity,
+  addEntryLine,
+  removeEntryLine,
   setEntryNum,
   setEntryStatus,
   setEntryTime,
@@ -499,5 +501,42 @@ describe("writing an entry", () => {
     expect(await q()).toBe(120);
     const water = await planned(a);
     expect(await setEntryLineQuantity(db, a, water, line.id, 50)).toBeUndefined();
+  });
+
+  it("adds and removes a line on the day, that voce only; Annulla puts back its own snapshot (his §261)", async () => {
+    const meal = checkEntry(
+      reg.get("meal"),
+      input({ startMin: 13 * 60, values: { role: "lunch" } }),
+      rome,
+    );
+    if (!meal.ok) throw new Error("expected a valid meal");
+    const id = await createEntry(db, a, meal.entry);
+    const riso = {
+      itemId: null,
+      productId: null,
+      name: "Riso",
+      quantity: "80",
+      unit: "g",
+      per100: { kcal: "350", protein: "7" },
+    };
+    const first = await addEntryLine(db, a, id, riso);
+    const second = await addEntryLine(db, a, id, {
+      ...riso,
+      name: "Olio",
+      quantity: "10",
+      per100: { kcal: "884" },
+    });
+    expect(first && second).toBeTruthy();
+    const lines = async () => (await readEntry(db, a, id))?.lines ?? [];
+    expect((await lines()).map((l) => l.name)).toEqual(["Riso", "Olio"]);
+    const gone = await removeEntryLine(db, a, id, first!);
+    expect(gone).toEqual(riso);
+    expect((await lines()).map((l) => l.name)).toEqual(["Olio"]);
+    expect(await addEntryLine(db, a, id, gone!)).toBeTruthy();
+    const back = (await lines()).find((l) => l.name === "Riso");
+    expect(Number(back?.values["kcal"])).toBe(350);
+    expect(await removeEntryLine(db, b, id, second!)).toBeUndefined();
+    expect(await addEntryLine(db, b, id, riso)).toBeUndefined();
+    expect(await addEntryLine(db, a, id, { ...riso, quantity: "0" })).toBeUndefined();
   });
 });

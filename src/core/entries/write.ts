@@ -6,7 +6,7 @@
  * Removing moves to the 30-day trash (`deleted_at`, schema.md); restoring
  * brings it back as it was.
  */
-import { and, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { entries, entryLines, entryLineValues, entryValues } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
@@ -423,15 +423,17 @@ async function writeLines(
   owner: Owner,
   id: string,
   lines: readonly CheckedLine[],
-) {
+  /** Where the first goes: 0 for a whole set, after the last for one more (his §261). */
+  from = 0,
+): Promise<string[]> {
   if (lines.length > 0) {
     const made = await tx
       .insert(entryLines)
       .values(
-        lines.map((l, position) => ({
+        lines.map((l, i) => ({
           userId: owner.id,
           entryId: id,
-          position,
+          position: from + i,
           itemId: l.itemId,
           productId: l.productId,
           name: l.name,
@@ -441,7 +443,7 @@ async function writeLines(
       )
       .returning({ id: entryLines.id, position: entryLines.position });
     const snapshot = made.flatMap((m) =>
-      Object.entries(lines[m.position]!.per100).map(([field, num]) => ({
+      Object.entries(lines[m.position - from]!.per100).map(([field, num]) => ({
         userId: owner.id,
         lineId: m.id,
         field,
@@ -449,7 +451,71 @@ async function writeLines(
       })),
     );
     if (snapshot.length > 0) await tx.insert(entryLineValues).values(snapshot);
+    return made.map((m) => m.id);
   }
+  return [];
+}
+
+/**
+ * One more line on a live eaten voce, where it shows (his §261: «come nell'elenco»), with the
+ * values its food has now (a new line's snapshot, ADR-0007); only this voce changes. Answers the
+ * new line's id; undefined when not his or not eaten.
+ */
+export async function addEntryLine(
+  db: Db,
+  owner: Owner,
+  id: string,
+  line: CheckedLine,
+): Promise<string | undefined> {
+  if (!(Number(line.quantity) > 0) || Number(line.quantity) > LINE_MAX) return undefined;
+  return db.transaction(async (tx) => {
+    const kind = await lockedKind(tx, owner, id);
+    if (!kind || !isEaten(kind)) return undefined;
+    const [last] = await tx
+      .select({ p: entryLines.position })
+      .from(entryLines)
+      .where(and(ownedBy(entryLines, owner), eq(entryLines.entryId, id)))
+      .orderBy(desc(entryLines.position))
+      .limit(1);
+    const [made] = await writeLines(tx, owner, id, [line], (last?.p ?? -1) + 1);
+    return made;
+  });
+}
+
+/**
+ * A line taken out of a live eaten voce (his §261). Answers the line as it was, its own snapshot
+ * included, so «Annulla» puts back exactly that (`addEntryLine`); undefined when nothing changed.
+ */
+export async function removeEntryLine(
+  db: Db,
+  owner: Owner,
+  id: string,
+  lineId: string,
+): Promise<CheckedLine | undefined> {
+  return db.transaction(async (tx) => {
+    const where = await lockedLine(tx, owner, id, lineId);
+    if (!where) return undefined;
+    const [l] = await tx.select().from(entryLines).where(where);
+    if (!l) return undefined;
+    const values = await tx
+      .select({ field: entryLineValues.field, num: entryLineValues.num })
+      .from(entryLineValues)
+      .where(and(ownedBy(entryLineValues, owner), eq(entryLineValues.lineId, lineId)));
+    await tx
+      .delete(entryLineValues)
+      .where(and(ownedBy(entryLineValues, owner), eq(entryLineValues.lineId, lineId)));
+    await tx.delete(entryLines).where(where);
+    return {
+      itemId: l.itemId,
+      productId: l.productId,
+      name: l.name,
+      quantity: String(Number(l.quantity)),
+      unit: l.unit,
+      per100: Object.fromEntries(
+        values.flatMap((v) => (v.num === null ? [] : [[v.field, String(Number(v.num))]])),
+      ),
+    };
+  });
 }
 
 /** The kinds whose servings multiply their lines (builtins: meal, intake). */
@@ -498,13 +564,8 @@ export async function setEntryLineQuantity(
 ): Promise<string | undefined> {
   if (!(quantity > 0) || quantity > LINE_MAX) return undefined;
   return db.transaction(async (tx) => {
-    const kind = await lockedKind(tx, owner, id);
-    if (!kind || !isEaten(kind)) return undefined;
-    const where = and(
-      ownedBy(entryLines, owner),
-      eq(entryLines.entryId, id),
-      eq(entryLines.id, lineId),
-    );
+    const where = await lockedLine(tx, owner, id, lineId);
+    if (!where) return undefined;
     const [was] = await tx
       .select({ q: entryLines.quantity })
       .from(entryLines)
@@ -518,6 +579,17 @@ export async function setEntryLineQuantity(
   });
 }
 const LINE_MAX = 5000;
+
+/** One line of a live eaten voce, its voce locked: the line's filter, or undefined. */
+async function lockedLine(tx: Tx, owner: Owner, id: string, lineId: string) {
+  const kind = await lockedKind(tx, owner, id);
+  if (!kind || !isEaten(kind)) return undefined;
+  return and(
+    ownedBy(entryLines, owner),
+    eq(entryLines.entryId, id),
+    eq(entryLines.id, lineId),
+  );
+}
 
 /** A live voce's type, its row locked for the change that follows; undefined when not his. */
 async function lockedKind(tx: Tx, owner: Owner, id: string): Promise<string | undefined> {

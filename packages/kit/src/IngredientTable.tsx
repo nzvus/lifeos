@@ -152,14 +152,19 @@ function Row({
         className={"k-irow" + (r.href ? " go" : "")}
         style={style}
         onPointerDown={(e) => {
-          if (r.editable && !editing)
+          if (r.editable && !editing) {
             start.current = { x: e.clientX, y: e.clientY, axis: null };
+            // a row's swipe is its own: never the voce's around it (on the day, his §261)
+            e.stopPropagation();
+          }
         }}
         onPointerMove={(e) => {
+          if (start.current) e.stopPropagation();
           const x = dragShift(start.current, e);
           if (x !== null) setDx(x);
         }}
-        onPointerUp={() => {
+        onPointerUp={(e) => {
+          if (start.current) e.stopPropagation();
           if (start.current?.axis === "h" && dx < -72) onRemove();
           start.current = null;
           setDx(0);
