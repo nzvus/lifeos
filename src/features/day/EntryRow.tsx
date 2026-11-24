@@ -19,11 +19,13 @@ import {
   dragShift,
   type Drag,
   MealBox,
+  PlanBox,
   type BoxAct,
   type BoxEntry,
   type NutrientsData,
   type PlanAction,
   type FindItem,
+  type PlanSlot,
 } from "@lifeos/kit";
 import { mealSlots } from "@/features/box/meal";
 import { CRITERION_SOURCES } from "@/features/food/lines-score";
@@ -63,6 +65,8 @@ export function EntryRow({
     session?: boolean;
     /** A meal or intake: its multiplier ("1" when none); −/+ when open. */
     servings?: string | null;
+    /** Its plan's level-1 slots: it is drawn as the pasto's box without voto (Q-33, §8.4). */
+    slots?: PlanSlot[];
   };
   status: Status;
   density?: "card" | "row";
@@ -318,6 +322,23 @@ export function EntryRow({
                     ),
                   }
                 : {})}
+            />
+          ) : entry.slots?.length ? (
+            // Every other voce as the pasto's box (Q-33 (a), target.md §8): its band and tick,
+            // its misure as slots, the same actions row; no voto, no halves.
+            <PlanBox
+              entry={shown}
+              band={{
+                label: shown.title,
+                done: status === "done",
+                tick: status === "done" ? STATUS_LABEL.planned : STATUS_LABEL.done,
+                onTick: () => onIntent(status === "done" ? "planned" : "done"),
+              }}
+              slots={entry.slots}
+              density="row"
+              {...railing}
+              acts={acts}
+              actions={actions}
             />
           ) : (
             <Box

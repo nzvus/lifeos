@@ -27,6 +27,9 @@ import { creatineWords, type CreatineState } from "@/core/food/creatine";
 import { caffeineBedRange, levelAt, LEVEL_WORDS } from "@/core/engines/targets";
 import { lineTotals } from "@/core/food/totals";
 import { isEaten } from "@/core/kinds";
+import type { PlanSlot } from "@lifeos/kit";
+import { planSlots } from "@/features/box/slots";
+import { COMPOUNDS_GROUP, compoundItems } from "./nutrients";
 
 export type CompoundContext = {
   compounds: ReadonlyMap<string, Record<string, string>>;
@@ -152,4 +155,24 @@ function caffeineNotes(
   else if (mg > DOSE_MAX_MG)
     pills.push({ t: "oltre 200 mg in una volta", state: "warn" });
   return { pills, meta: meta.join(" · ") };
+}
+
+/**
+ * An assunzione's box (Q-33 (a), target.md §8.4 (1); OBJ-02, ATT-64): the pasto's box without
+ * voto and halves, its misure the «Composti» it brings, each against the day's limit (FD-65).
+ * Only for a voce with no energy (a meal's compounds stay its pills); none: no compounds.
+ */
+export function intakeSlots(i: DayItem, ctx: CompoundContext): PlanSlot[] {
+  const c = compoundsOf(i, ctx.compounds);
+  const kcal = Number(lineTotals(i.lines, servingsOf(i))["kcal"] ?? 0);
+  const items = compoundItems(c);
+  if (kcal > 0 || items.length === 0) return [];
+  return planSlots("intake", {
+    compound: {
+      nutrients: {
+        macros: [],
+        micros: { summary: "", groups: [{ name: COMPOUNDS_GROUP, items }] },
+      },
+    },
+  });
 }
