@@ -2608,7 +2608,15 @@
     registry has not (`doseName`); fixed. Step 1 written: `target.md` §8, every type × the
     pasto's anatomy (A head … G page) × every place, from `BOX_PLAN` and the code. Step 2 begun
     with the assunzione (§8.4 (1)) on branch `q33-one-box`, photos at 320 before any PR
-    (design.md rule 1–3).
+    (design.md rule 1–3): `intakeSlots` (`features/day/compounds.ts`, tested) gives an assunzione
+    with no energy its «Composti» slot (ATT-64), and `EntryRow` draws any voce with slots by
+    `PlanBox` with the pasto's band, tick and actions row; `compoundItems` is shared with the
+    day's «Composti». Photos: `LIFEOS/review/2026-11-24/q33/index.html`. The door opens on the
+    micros' «Vitamine e minerali» with the compound folded → **Q-34**.
+    Found: the pasto's own closed row at 320 cuts its title in a filled pill («Gnocchi al r…»),
+    so the «Preworkout Savoiardi» box (READ FIRST of §248) is that row, not a box of its own:
+    task F8. *Decided by Claude*: only a voce with no energy is drawn so (a coffee with milk stays
+    a pasto with a pill); undo: the `kcal > 0` test in `intakeSlots`.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

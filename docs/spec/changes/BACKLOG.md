@@ -10,6 +10,14 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+- **Q-34** The assunzione as the pasto's box (Q-33 (a) step 2 (1), branch `q33-one-box`, no PR;
+  photos `LIFEOS/review/2026-11-24/q33/index.html`). Closed and open it is the pasto's: band
+  with tick, «× 1», trash, a «Composti» door; no voto, no halves. The door opens `Nutrients`'
+  micros: titled «Vitamine e minerali», a compound within its limit folded under «A posto», so
+  its bar needs one more tap. (a) the door opens straight onto the «Composti» bars, open, under
+  their own title: one kit change to `Nutrients` (a group alone is drawn open, without the micros'
+  title), then acqua next (recommended); (b) no door: the compound's bar sits in the open box
+  as the pasto's macro bars do; (c) as shown.
 ## Ready, in order
 
 - **W-04** His note of 15 Nov, written by him in `RULES_LOG.md` («aggiunto da me»; moved out of
