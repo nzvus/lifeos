@@ -2682,6 +2682,13 @@
     its data; levels L0–L2; the same tile in every place), where it lives. Found: ATT-65 (added
     on `q33-one-box`) duplicates ATT-48 «scorte». His corrections on its §9, then step 2: three
     tiles per question in the kit gallery, photos at 320.
+258. **24 Nov, his word on `andamento.md` (verbatim):** «idk i am pretty confused about all of this.
+    what do you think would be the best choice? do you want to make some resarch to understand
+    better the context and design some plan that suit the most my interests?»
+    Claude's answer: a «bullet + sparkline» tile (Few, Tufte), shown only when notable (Apple Health
+    trends), built for peso, creatina, acqua first. **His reply (verbatim):** «i want you to surprise
+    me with awsome designs and innovative ideas, i mean. give me some proposals design or idk: how
+    do they procede in these sectors?»
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
