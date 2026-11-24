@@ -101,7 +101,7 @@ import {
 } from "@/features/day/compounds";
 import { details, hasDetails } from "@/features/day/details";
 import { isRunning, present, servingsOf } from "@/features/day/present";
-import { readSessionScores } from "@/features/training/session-score";
+import { readSessionViews } from "@/features/training/session-score";
 import { DayView } from "@/features/day/DayView";
 import {
   addWater,
@@ -194,7 +194,7 @@ export async function DayPage({
   const kinds = await readFoodEstimates(db, owner, days.flatMap(foodIds));
   const items = [...day.timed, ...day.untimed];
   // The finished sessions' scores, as the gym gives them (TRAIN-36).
-  const sessionScores = await readSessionScores(
+  const sessionViews = await readSessionViews(
     db,
     owner,
     items.filter((i) => i.kind.key === "session").map((i) => ({ ...i, day: date })),
@@ -373,7 +373,7 @@ export async function DayPage({
       intakeDose(i, ctx) ??
       weighGrown(i, sctx) ??
       sleepGrown(i, items, sctx) ??
-      sessionGrown(i);
+      sessionGrown(i, sessionViews.get(i.id)?.cube);
     const pills = [
       ...(dose ? [] : (shown.pills ?? [])),
       ...(burn && !dose ? [{ t: burn }] : []),
@@ -384,7 +384,7 @@ export async function DayPage({
       ...bare,
       ...(meta && !dose ? { meta } : {}),
       // a session's drawings of its exercises: its tiles name them when grown (§283)
-      ...(members && !dose?.facts ? { members } : {}),
+      ...(members && !dose?.facts && !dose?.cube ? { members } : {}),
       ...(dose ? { gauge: dose.gauge } : {}),
       ...(pills.length > 0 ? { pills } : {}),
       ...withScore(
@@ -402,12 +402,14 @@ export async function DayPage({
         ) ??
           weighScore(i, items, sctx) ??
           sleepScore(i, items, sctx) ??
-          sessionScores.get(i.id),
+          sessionViews.get(i.id)?.score ??
+          undefined,
       ),
       l0,
       details: hasDetails(d) ? d : null,
       servings: servingsOf(i),
       grown: dose?.at ?? null,
+      cube: dose?.cube ?? null,
       grownFacts: dose?.facts ?? [],
       id: i.id,
       status: i.status,

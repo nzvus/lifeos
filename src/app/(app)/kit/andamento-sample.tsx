@@ -3,7 +3,7 @@
  * data of 29 Sep – 10 Nov (40 logged days, 30 weigh-ins, 14 nights; local copy of his export), the
  * creatine stores modelled. A sample shaped on him, not his live data.
  */
-import { Andamento, DayHero, NutrientsL0, PlanBox } from "@lifeos/kit";
+import { Andamento, Cube, DayHero, NutrientsL0, PlanBox } from "@lifeos/kit";
 
 const SMOOTH = [
   75.86, 76.04, 75.97, 75.78, 75.71, 75.68, 75.59, 75.69, 76.02, 76.01, 75.86, 76.22,
@@ -507,6 +507,59 @@ export function AndamentoSample() {
           />
         }
       />
+      <h3 className="k-label">Un'attività: il suo cubo (PAT-106, §286)</h3>
+      {/* the family sets its hue, as a voce's box does */}
+      <div className="fam-train">
+        <Cube
+          d={{
+            parts: [
+              {
+                key: "panca",
+                name: "Panca piana",
+                groups: ["petto", "tricipiti"],
+                sets: [
+                  { work: 200, label: "10 × 20 kg", warmup: true },
+                  { work: 500, label: "8 × 62,5 kg", record: true, restS: 150 },
+                  { work: 480, label: "8 × 60 kg", restS: 140 },
+                ],
+                last: [
+                  { work: 200, label: "10 × 20 kg" },
+                  { work: 480, label: "8 × 60 kg" },
+                ],
+                over: [74, 75, 77, 76, 79],
+                best: { value: "record", record: true },
+              },
+              {
+                key: "rematore",
+                name: "Rematore",
+                groups: ["schiena"],
+                sets: [
+                  { work: 500, label: "10 × 50 kg" },
+                  { work: 450, label: "9 × 50 kg", restS: 120 },
+                  { work: 0, label: "—", planned: true },
+                ],
+                last: [{ work: 500, label: "10 × 50 kg" }],
+                over: [64, 65, 66],
+                best: { value: "pari", record: false },
+              },
+            ],
+            groups: [
+              { name: "petto", sets: 8, band: [10, 20] },
+              { name: "schiena", sets: 14, band: [10, 20] },
+            ],
+            words: {
+              sets: "Le serie",
+              parts: "Per esercizio",
+              groups: "Per muscolo",
+              time: "Nel tempo",
+              compare: "Confronta",
+              timeCap: "e1RM, 12 settimane",
+              compareCap: "volume rispetto all'ultima volta",
+              weekCap: "serie in 7 giorni, 10–20",
+            },
+          }}
+        />
+      </div>
     </section>
   );
 }

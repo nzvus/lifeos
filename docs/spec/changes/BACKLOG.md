@@ -75,7 +75,8 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   approved it (§277); pesata built (§278, undo there), photos `…/pesata/pesata-sheet.png`. His «yc ap»
   approved it (§279); sonno built (§280, undo there). His §281 (sonno ok; every voto's tiles one
   sideways row, two from 6) built in the kit (§282, undo there), photos `…/voto-rows/rows-sheet.png`.
-  Sessione built (§283, undo there), photos `…/sessione/sessione-sheet.png`; waits for his word.
+  Sessione built (§283), rejected (§284); study + Q-42…Q-45, his «ap yc» (a) on each (§285:
+  MOD-62, MOD-63, PAT-106); the session's cube built (§286, undo there), photos `…/cube/cube-sheet.png`.
 - **Run of 24 Nov night, «ap yc»**: #383 green; his inbox note → proposal §268 + Q-40; R-267
   (b)+(c), the day's card with levels and the band on top, on `andamento-tiles` (§269, undo there); (e) the swipe from day to day anywhere on the page (§270); (f) the weather in the card's sky
   and its tile (§271).

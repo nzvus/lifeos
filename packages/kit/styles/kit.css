@@ -9275,3 +9275,262 @@ body > .k-page {
   padding: 0;
   background: none;
 }
+
+/* ---------- Cube (PAT-106; his §284 «olap»): an activity's tile cut by pivot chips; a tap lights
+   a part or a group in every cut; the family's hue, the box's tile language, no frame inside ---------- */
+.k-cube {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 12px;
+  background:
+    radial-gradient(
+      130% 90% at 100% 0%,
+      color-mix(in srgb, var(--fam) 18%, transparent),
+      transparent 62%
+    ),
+    color-mix(in srgb, var(--fam) 8%, var(--sheet));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fam) 16%, transparent);
+}
+.k-cubecuts {
+  gap: 4px;
+}
+.k-cubecuts .k-chip {
+  flex: none;
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: var(--fs-b3);
+}
+.k-cubesets {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  height: 96px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.k-cubesets::-webkit-scrollbar {
+  display: none;
+}
+.k-cubepart {
+  display: flex;
+  align-items: flex-end;
+  flex: none;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 2px solid color-mix(in srgb, var(--fam) 40%, transparent);
+  background: none;
+  cursor: pointer;
+  transition: opacity var(--t-box, 0.5s);
+}
+.k-cubepart .col {
+  position: relative;
+  width: 8px;
+  height: 100%;
+  margin-left: var(--gap, 2px);
+}
+.k-cubepart .col:first-child {
+  margin-left: 0;
+}
+.k-cubepart .ghost,
+.k-cubepart .bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border-radius: 3px 3px 0 0;
+}
+.k-cubepart .ghost {
+  left: -2px;
+  right: -2px;
+  border: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+  border-bottom: 0;
+}
+.k-cubepart .bar {
+  background: var(--fam);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--fam) 50%, transparent);
+  animation: k-cube-grow var(--t-box, 0.5s) ease both;
+}
+.k-cubepart .bar.warm {
+  background: color-mix(in srgb, var(--fam) 35%, var(--sheet));
+  box-shadow: none;
+}
+.k-cubepart .bar.planned {
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--fam) 50%, transparent) 0 2px,
+    transparent 2px 5px
+  );
+  box-shadow: none;
+}
+.k-cubepart .bar.record::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 999px;
+  background: var(--herb);
+}
+@keyframes k-cube-grow {
+  from {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+.k-cuberows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.k-cuberow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "nm v" "viz viz";
+  align-items: center;
+  gap: 2px 8px;
+  min-height: 32px;
+  padding: 4px 8px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--fam) 10%, var(--sheet));
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: opacity var(--t-box, 0.5s);
+}
+.k-cuberow .nm {
+  grid-area: nm;
+  overflow: hidden;
+  font-size: var(--fs-b3);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.k-cuberow .v {
+  grid-area: v;
+  font-family: var(--font-display);
+  font-size: var(--fs-b3);
+  text-align: right;
+}
+.k-cuberow .v.record,
+.k-cuberow .v.up {
+  color: var(--herb);
+}
+.k-cuberow .v.down {
+  color: var(--warn);
+}
+.k-cuberow :is(.mini, .track, .spark) {
+  grid-area: viz;
+}
+.k-cuberow .mini {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 22px;
+}
+.k-cuberow .mini i {
+  flex: 1;
+  border-radius: 2px 2px 0 0;
+  background: var(--fam);
+}
+.k-cuberow .track {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.k-cuberow .track .band {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--herb) 22%, transparent);
+}
+.k-cuberow .track .fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 999px;
+  background: var(--fam);
+}
+.k-cuberow .track .fill.low,
+.k-cuberow .track .fill.down {
+  background: var(--warn);
+}
+.k-cuberow .track .fill.up {
+  background: var(--herb);
+}
+.k-cuberow .track.mid::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: 50%;
+  width: 1px;
+  background: color-mix(in srgb, var(--ink) 40%, transparent);
+}
+.k-cuberow .track.mid .fill {
+  left: auto;
+}
+.k-cuberow .track.mid .fill.up {
+  left: 50%;
+}
+.k-cuberow .spark {
+  width: 100%;
+  height: 24px;
+}
+.k-cuberow .spark path {
+  fill: none;
+  stroke: var(--fam);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+:is(.k-cubepart, .k-cuberow).dim {
+  opacity: 0.3;
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-cubepart .bar {
+    animation: none;
+  }
+}
+/* the part tapped in «Le serie»: its sets as small tiles, the rest before each under it */
+.k-cubepick {
+  gap: 4px;
+  align-items: stretch;
+}
+.k-cubepick > .nm {
+  align-self: center;
+  flex: none;
+  padding-right: 4px;
+  font-size: var(--fs-b4);
+  color: var(--muted);
+}
+.k-cubeset {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--fam) 12%, var(--sheet));
+}
+.k-cubeset b {
+  font-family: var(--font-display);
+  font-size: var(--fs-b3);
+  white-space: nowrap;
+}
+.k-cubeset span {
+  font-size: var(--fs-b4);
+  color: var(--muted);
+}
+.k-cubeset.warm b {
+  color: var(--muted);
+}
+.k-cubeset.record {
+  box-shadow: inset 0 0 0 1px var(--herb);
+}

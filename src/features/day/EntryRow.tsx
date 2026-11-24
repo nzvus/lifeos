@@ -22,6 +22,8 @@ import {
   PlanBox,
   Andamento,
   type AndamentoData,
+  Cube,
+  type CubeData,
   type Fact,
   type BoxAct,
   type BoxEntry,
@@ -74,6 +76,8 @@ export function EntryRow({
     grown?: AndamentoData | null;
     /** Its members as tiles under the voto (a session's exercises, §283). */
     grownFacts?: Fact[];
+    /** An activity's cube in place of the Andamento (PAT-106, §285). */
+    cube?: CubeData | null;
   };
   status: Status;
   density?: "card" | "row";
@@ -330,7 +334,7 @@ export function EntryRow({
                   }
                 : {})}
             />
-          ) : entry.grown ? (
+          ) : entry.grown || entry.cube ? (
             // An assunzione (his §272–§273; Q-33 (a), target.md §8.4): one line shut, its dose's
             // tile the instrument; open, the same line, the tile grown under it, one actions row
             // with the tick — no band repeating its name, no «Composti» door.
@@ -339,7 +343,13 @@ export function EntryRow({
               density="row"
               {...railing}
               acts={acts}
-              before={<Andamento d={entry.grown} wide className="k-dose" />}
+              before={
+                entry.cube ? (
+                  <Cube d={entry.cube} />
+                ) : entry.grown ? (
+                  <Andamento d={entry.grown} wide className="k-dose" />
+                ) : null
+              }
               // its other values (a weigh-in's conditions, its waist) as one sideways row of tiles
               {...((entry.details?.stats.length ?? 0) + (entry.grownFacts?.length ?? 0) >
               0

@@ -3002,6 +3002,24 @@
     pasto (MOD-62), the session's cube with pivot chips (PAT-106), one context engine drawn as
     lanes on the day and «al momento» tiles in a voce (MOD-63), spec first then the session then
     percorsi and passi then the lanes. Written in `delta.md` ADDED (MOD-62, MOD-63, PAT-106).
+286. **24 Nov night, same «ap yc»: the session's cube (PAT-106) built on `andamento-tiles`.** Kit
+    `Cube` (types none: parts, groups, words from the caller) + `features/training/session-cube.ts`
+    (pure) fed by the voto's own read (`readSessionViews`: one history read gives both). Shut, the
+    session's line as §283 (the minutes' tile filled to the exercises done). Open, the cube in place
+    of §283's columns, five chips: **Le serie** (each set a column, load × reps, the last time a
+    dashed ghost, the rest the gap, warm-up shaded, a record dotted; a tap on an exercise lights it
+    and opens its sets as tiles, each with the rest before it) · **Per esercizio** (each its sets as
+    small bars and today's best e1RM against the best before: «record», «pari», «−8,7 kg») · **Per
+    muscolo** (each muscle of the session, its sets in 7 days against the 10–20 band, TR-25) ·
+    **Nel tempo** (each exercise's e1RM over 12 weeks as a line, its change in %) · **Confronta**
+    (each exercise's volume against the last time, around zero). It opens on the cut that says most
+    today (a record → Per esercizio). The exercises' tiles and drawings of §283 gone (the cube holds
+    them). Photos at 320, his 8 Nov «Push»: `LIFEOS/review/2026-11-24/cube/cube-sheet.png`.
+    *Decided by Claude* (undo: `session-cube.ts`, kit `Cube.tsx`, `readSessionViews`): a muscle
+    counts the week's sets of the exercises whose **main** muscle it is; e1RM by Epley 1–12 reps
+    (TR-21), the best of a session its value; «pari» within 0,05 kg; the 12 weeks are 84 days.
+    Not yet (the cube's next cuts, his to judge first): a body map, the session on its own clock
+    (sets placed by their start time), RIR, the «al momento» row (MOD-63).
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

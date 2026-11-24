@@ -1,0 +1,121 @@
+import { describe, expect, it } from "vitest";
+import type { DayItem } from "@/core/day";
+import { kindRegistry } from "@/core/kinds";
+import type { TrainingHistory } from "@/core/training/history";
+import { sessionCube, WEEK_BAND } from "./session-cube";
+
+const reg = kindRegistry();
+const item = (more: Partial<DayItem>): DayItem => ({
+  id: "x",
+  kind: reg.get("session"),
+  family: reg.get("session").family,
+  subcategory: null,
+  status: "done",
+  start: null,
+  end: null,
+  minute: null,
+  item: null,
+  blockId: null,
+  values: {},
+  lines: [],
+  children: [],
+  sets: [],
+  money: null,
+  fulfils: null,
+  tags: [],
+  source: "typed",
+  confidence: "1",
+  note: "",
+  ...more,
+});
+const set = (reps: number, kg: string, more: Record<string, unknown> = {}) =>
+  ({
+    reps,
+    loadKg: kg,
+    warmup: false,
+    durationS: null,
+    rir: null,
+    side: null,
+    startedAt: null,
+    endedAt: null,
+    done: true,
+    ...more,
+  }) as unknown as DayItem["sets"][number];
+const hist = (sets: { reps: number; loadKg: string }[], day: string) => ({
+  day,
+  sessionId: "s",
+  before: 0,
+  place: 0,
+  sets: sets.map((x) => ({
+    ...x,
+    rir: null,
+    warmup: false,
+    side: null,
+    durationS: null,
+    startedAt: null,
+    endedAt: null,
+  })),
+});
+
+describe("a session as its cube (PAT-106; MOD-62, TR-21, TR-25)", () => {
+  const bench = item({
+    id: "b",
+    item: { id: "bench", name: "Panca" } as DayItem["item"],
+    sets: [
+      set(10, "20", { warmup: true }),
+      set(8, "62.5", { endedAt: new Date("2026-11-08T10:00:00Z") }),
+      set(8, "60", { startedAt: new Date("2026-11-08T10:02:00Z") }),
+    ],
+  });
+  const row = item({
+    id: "r",
+    item: { id: "row", name: "Rematore" } as DayItem["item"],
+    sets: [set(10, "50")],
+  });
+  const history: TrainingHistory = {
+    byExercise: new Map([
+      ["bench", [hist([{ reps: 8, loadKg: "60" }], "2026-11-01")]],
+      ["row", [hist([{ reps: 10, loadKg: "50" }], "2026-11-01")]],
+    ]),
+    sessions: [],
+  };
+  const muscles = new Map([
+    ["bench", ["chest", "triceps"]],
+    ["row", ["upper_back"]],
+  ]);
+  const cube = sessionCube(
+    item({ children: [bench, row] }),
+    history,
+    muscles,
+    [
+      { exerciseId: "bench", sets: 6 },
+      { exerciseId: "row", sets: 12 },
+    ],
+    "2026-11-08",
+  );
+
+  it("each set's work is load × reps, the last time its ghost, the rest before it measured", () => {
+    const p = cube.parts[0]!;
+    expect(p.sets.map((s) => [s.work, !!s.warmup])).toEqual([
+      [200, true],
+      [500, false],
+      [480, false],
+    ]);
+    expect(p.last.map((s) => s.work)).toEqual([480]);
+    expect(p.sets[2]!.restS).toBe(120);
+  });
+
+  it("a new best e1RM is a record, and an equal one says «pari»", () => {
+    expect(cube.parts[0]!.best).toEqual({ value: "record", record: true });
+    expect(cube.parts[0]!.sets[1]!.record).toBe(true);
+    expect(cube.parts[1]!.best).toEqual({ value: "pari", record: false });
+  });
+
+  it("each muscle of the session: its week's sets by the main muscle, against 10–20", () => {
+    expect(cube.groups.map((g) => [g.name, g.sets])).toEqual([
+      ["petto", 6],
+      ["parte alta della schiena", 12],
+    ]);
+    expect(cube.groups[0]!.band).toEqual(WEEK_BAND);
+  });
+});
