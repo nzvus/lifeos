@@ -5,6 +5,7 @@
  * warn. Same geometry as the board (358 × 170, axis labels as HTML over the
  * SVG so they keep the body font). No state: a server component.
  */
+import { curve } from "./curve";
 import { F } from "./format";
 
 export type ChartData = {
@@ -85,9 +86,8 @@ export function chartGeometry(type: "trend" | "bars", d: ChartData) {
           " H" +
           L +
           " Z",
-    line: trend
-      ? trend.map((v, i) => (i ? "L" : "M") + fx(xOf(i)) + " " + fx(yOf(v))).join(" ")
-      : null,
+    // smooth, as every line of the kit (curve.ts; his §263)
+    line: trend ? curve(trend.map((v, i) => [xOf(i), yOf(v)] as [number, number])) : null,
     pts: type === "trend" ? d.y.map((v, i) => ({ x: fx(xOf(i)), y: fx(clampY(v)) })) : [],
     bars:
       type === "bars"

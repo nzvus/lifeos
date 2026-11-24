@@ -8452,3 +8452,137 @@ body > .k-page {
     animation: none;
   }
 }
+
+/* ---------- §263: the Andamento language for every piece (his «migliorare allo stesso modo tutti i
+   design»): light from the corner in the thing's hue, a fine hairline of it, a sheen on every bar,
+   bars that sweep or grow in once, glowing lines. Per primitive, so every place changes at once;
+   tokens only; all motion off under reduced motion (VIS-90). ---------- */
+.k-box {
+  background:
+    radial-gradient(
+      120% 80% at 100% 0%,
+      color-mix(in srgb, var(--fam, var(--ink)) 18%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--ink) 3%, transparent),
+      transparent 35%
+    ),
+    var(--sheet);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--fam, var(--ink)) 13%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--ink) 7%, transparent);
+}
+/* an open box rises: a halo of its hue under it */
+.k-box.is-open {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--fam, var(--ink)) 32%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent),
+    0 10px 28px -14px color-mix(in srgb, var(--fam, var(--ink)) 60%, transparent);
+}
+/* every tile of a banded box: lit from above, a fine highlight on its top edge */
+.k-box.bands > .k-top > .k-lead,
+.k-box.bands .k-head > .k-hlead,
+.k-box.bands .k-head > .k-hright,
+.k-box.bands .k-top > .k-line > .k-trail,
+.k-box.bands .k-ctile,
+.k-box.bands .k-mcell,
+.k-box.bands .k-btn.act,
+.k-box.bands .k-chip {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ink) 7%, transparent),
+    transparent 55%
+  );
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent);
+}
+/* the voto's number glows in its own colour */
+.k-vn,
+.k-vh .n b {
+  text-shadow: 0 0 12px currentColor;
+}
+/* every bar: a soft track, its segments lit from above, sweeping in once */
+.k-track {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 5%, transparent);
+  animation: k-sweep 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.k-track .k-seg {
+  position: relative;
+}
+.k-track .k-seg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ink) 26%, transparent),
+    transparent 70%
+  );
+  opacity: 0.5;
+  pointer-events: none;
+}
+/* ends clipping nothing: a target tick or a ruler that stands out of the bar stays whole */
+@keyframes k-sweep {
+  from {
+    clip-path: inset(-24px 100% -24px -24px);
+  }
+  to {
+    clip-path: inset(-24px -24px -24px -24px);
+  }
+}
+/* every skyline (the voto): rounded lit columns growing from the floor */
+.k-sky .fill,
+.k-vsky .fill {
+  border-radius: 2px 2px 0 0;
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ink) 22%, transparent),
+    transparent 65%
+  );
+  transform-origin: bottom;
+  animation: k-at-grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.k-sky .col:nth-child(2n) .fill,
+.k-vsky .col:nth-child(2n) .fill {
+  animation-delay: 60ms;
+}
+.k-sky .col:nth-child(3n) .fill,
+.k-vsky .col:nth-child(3n) .fill {
+  animation-delay: 120ms;
+}
+/* the criteria tiles and the macro cells: the same light as their box */
+.k-ctile,
+.k-mcell {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ink) 4%, transparent),
+    transparent 50%
+  );
+}
+/* every chart line: smooth (curve.ts) and glowing; its points soft */
+.k-chart .line {
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--herb) 60%, transparent));
+  stroke-dasharray: 2000;
+  stroke-dashoffset: 0;
+  animation: k-draw 1.2s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+.k-chart .pt {
+  opacity: 0.55;
+}
+.k-chart .band {
+  opacity: 0.2;
+}
+@keyframes k-draw {
+  from {
+    stroke-dashoffset: 2000;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-track,
+  .k-sky .fill,
+  .k-vsky .fill,
+  .k-chart .line {
+    animation: none;
+  }
+}

@@ -2727,6 +2727,14 @@
     che abbiamo fatto fino ad adesso?» Taken as: the same language (light, glow, smooth curves,
     motion that grows in, rounded lit bars) applied per pattern in the kit, so every place changes
     at once (PROD-35); shown as photos of the real screens before any PR (design.md rule 1).
+    Built on `andamento-tiles` (kit only, one layer at the end of `kit.css` + `curve.ts`): every
+    Box lit from its corner in its hue with a fine hairline; an open box rises on a halo; every
+    tile of a banded box lit from above; the voto's number glows in its colour; every bar's
+    segments carry a sheen and the bar sweeps in once; every skyline grows from the floor; the
+    Peso chart's line is smooth (curve.ts), glowing and drawn in. 52 kit photos re-taken (all real
+    changes). Before/after on his 10 Nov: `LIFEOS/review/2026-11-24/glow/`. Honest limit: a
+    finish, not a redesign — Oggi's top cards and the macro bars keep their shapes; redrawing them
+    is the day's card (his inbox note of 24 Nov) and the next step.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
