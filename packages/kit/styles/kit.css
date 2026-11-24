@@ -7665,37 +7665,40 @@ body > .k-page {
   color: var(--muted);
 }
 
-/* §241 (e), his §251: a long press edits. While the finger holds, the title's tile fills like a
-   bar from its start in its family's tone, behind the words, in HOLD_MS (hold.ts) — never a
-   white outline; no text selection nor the phone's callout on a tile that holds */
+/* §241 (e), his §251 and §253: a long press edits. While the finger holds, the title's own tile
+   (`.k-hlead`) fills like a bar from its start in its family's tone, behind the words, in
+   HOLD_MS (hold.ts): clipped to the tile's rounded shape, its moving edge rounded the same way —
+   never a rectangle over the head, never a white outline. No text selection nor the phone's
+   callout on a tile that holds. */
 .k-hold {
-  position: relative;
-  isolation: isolate;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
 }
-.k-hold.holding::after {
+.k-hold.holding > .k-hlead {
+  position: relative;
+  isolation: isolate;
+}
+.k-hold.holding > .k-hlead::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: color-mix(in oklab, var(--fam, var(--ink)) 32%, transparent);
-  transform-origin: left center;
-  transform: scaleX(0);
+  background: color-mix(in oklab, var(--fam, var(--ink)) 34%, transparent);
+  clip-path: inset(0 100% 0 0 round var(--r-control));
   pointer-events: none;
   animation: k-hold 0.5s cubic-bezier(0.4, 0, 0.6, 1) forwards;
 }
 @keyframes k-hold {
   to {
-    transform: scaleX(1);
+    clip-path: inset(0 0 0 0 round var(--r-control));
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .k-hold.holding::after {
+  .k-hold.holding > .k-hlead::after {
     animation: none;
-    transform: scaleX(1);
+    clip-path: inset(0 0 0 0 round var(--r-control));
   }
 }
 /* §241 (e): a box's title held is a field where the title was, in the title's face */

@@ -2655,6 +2655,8 @@
     no Box on the timeline shows the day frame yet. → **Q-36**.
     Proposals: **Q-35** voto · andamento · both per type; **Q-36** the day frame on the timeline;
     VIS-111 asked nothing (his rule), its order is with H3.
+253. **24 Nov, his word on the hold fill (verbatim):** «ma non vedi che è orribile? deve seguire la
+    forma della tile, non essere un rettangolo».
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
