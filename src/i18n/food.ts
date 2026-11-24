@@ -56,6 +56,23 @@ export const food = {
       newPack: "+ Confezione",
       group: "Gruppo",
     },
+    /** Values that cannot sit together (FD-08, his §227 (2)): saved, marked, said why. */
+    doubt: {
+      title: "Da controllare",
+      sugars: "più zuccheri che carboidrati",
+      saturated: "più grassi saturi che grassi",
+      over100: (total: string) => `${total} in 100 g`,
+      kcal: (expected: string) => `le kcal non tornano con i macro (≈ ${expected})`,
+      kinds: (macro: string, sum: string) =>
+        `i tipi di ${macro} fanno ${sum}, più del totale`,
+      micro: (name: string, times: number) => `${name} ${times} volte il limite massimo`,
+      macros: {
+        protein: "proteine",
+        carbs: "carboidrati",
+        fat: "grassi",
+        fibre: "fibre",
+      } as Record<string, string>,
+    },
     halves: {
       made: "Nutrienti",
       parts: "Usato in",

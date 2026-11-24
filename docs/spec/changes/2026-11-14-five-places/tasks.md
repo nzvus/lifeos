@@ -172,7 +172,7 @@ his «3 sì»). Next: «Unisci» as a band; the voto bar following the view (A1)
   from the barcode band or empty, a pasto from its ingredients band (§230); redrawn as a «+»
   tile at the list's head beside its search (VIS-110, §233–§235), waiting for his word.
 - [x] K2e «Ordina per» one band of tiles (PAT-42) and «+10» at the end of every `List` (PAT-40, his §239).
-- [ ] K3 Odd combinations saved and marked «da controllare» with the reason (§227 (2)).
+- [x] K3 Odd combinations saved and marked «da controllare» with the reason (§227 (2); FD-08, §247).
 - [ ] K4 The assunzioni on the same anatomy (with D3).
 - [ ] G4 The esercizio box on the tiles (with D/E): the «Panca piana» sample is the §132 layout.
 - [ ] F8 Found 21 Nov: a shut row at 320 px crushes icon, title and value (kit `cosa-box-320`,

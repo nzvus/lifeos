@@ -4,6 +4,7 @@
  * a row searched by its words and sorted by use, name, or a nutrient alone
  * or per 100 kcal (v1's metrics). Pure, so the list sorts as you tap.
  */
+import type { Doubt } from "@/core/food/plausible";
 import { F, type BoxDetails, type NutrientsData } from "@lifeos/kit";
 import { fold, type FoodChoice, type RecipeChoice } from "@/core/food/choices";
 import { lineTotals } from "@/core/food/totals";
@@ -80,6 +81,8 @@ export type LibraryRow = {
     nova?: number;
     /** The pasti with it (or one of its marche), and how much in each (his §217). */
     usedIn?: { key: string; name: string; quantity: number; href: string }[];
+    /** Values that cannot sit together, marked «da controllare» (FD-08). */
+    doubts?: Doubt[];
   };
   /** Its object, for the verbs of its box's actions row (PAT-101, MOD-20). */
   obj?: { type: string; id: string; verbs: string[]; newHref: string; typeName: string };

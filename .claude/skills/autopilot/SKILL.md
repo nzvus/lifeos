@@ -29,7 +29,8 @@ What is open:
    the PR's state in its own call before every push.
 5. **Keep the backlog current as you go** (his 24 Nov: «remember to always update the inbox»): the
    run's line under «Decided by Claude», each question as a Q-nn at once, finished items under
-   «Done» with the date and where they went.
+   «Done» with the date and where they went. «Waiting for you» holds only what `ap` could not or
+   must not do alone (a test on his phone, a login): never «merge PR #n» (his 24 Nov).
 6. **End**: photos he should see opened in his browser (`verify` step 6, few photos: memory
    fewer-photos); the handoff rewritten; one report: what was built, the PR, his next step.
 

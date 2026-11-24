@@ -19,7 +19,6 @@ import {
   entryLines,
   entryValues,
   priceObservations,
-  templateBlocks,
 } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 
@@ -39,7 +38,7 @@ export async function mergePreview(
 ): Promise<{ entries: number; lines: number; plans: number }> {
   const count = async (q: Promise<{ n: number }[]>) => Number((await q)[0]?.n ?? 0);
   const n = sql<number>`count(*)`;
-  const [e, l, c, t] = await Promise.all([
+  const [e, l, c] = await Promise.all([
     count(
       db
         .select({ n })
@@ -64,14 +63,8 @@ export async function mergePreview(
         .from(cycleStepItems)
         .where(and(ownedBy(cycleStepItems, owner), eq(cycleStepItems.itemId, goneId))),
     ),
-    count(
-      db
-        .select({ n })
-        .from(templateBlocks)
-        .where(and(ownedBy(templateBlocks, owner), eq(templateBlocks.itemId, goneId))),
-    ),
   ]);
-  return { entries: e, lines: l, plans: c + t };
+  return { entries: e, lines: l, plans: c };
 }
 
 export async function mergeItems(
@@ -180,11 +173,6 @@ export async function mergeItems(
       .set({ itemId: keepId })
       .where(and(eq(cycleStepItems.userId, user), eq(cycleStepItems.itemId, goneId)))
       .returning({ id: cycleStepItems.stepId });
-    const blocks = await tx
-      .update(templateBlocks)
-      .set({ itemId: keepId })
-      .where(and(eq(templateBlocks.userId, user), eq(templateBlocks.itemId, goneId)))
-      .returning({ id: templateBlocks.id });
     // Other items using it (a recipe's ingredient, a reference value, a variant, «Parti da»).
     await tx
       .update(catalogParts)
@@ -253,7 +241,7 @@ export async function mergeItems(
       moved: {
         entries: moved.length,
         lines: lines.length,
-        plans: steps.length + blocks.length,
+        plans: steps.length,
       },
     };
   });

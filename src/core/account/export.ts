@@ -25,12 +25,8 @@ const TABLES = {
   money_movements: s.moneyMovements,
   money_lines: s.moneyLines,
   receipt_aliases: s.receiptAliases,
-  templates: s.templates,
-  template_blocks: s.templateBlocks,
   cycle_steps: s.cycleSteps,
   cycle_step_items: s.cycleStepItems,
-  cycles_state: s.cyclesState,
-  week_layouts: s.weekLayouts,
   goals: s.goals,
   decisions: s.decisions,
 } as const;

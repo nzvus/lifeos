@@ -44,7 +44,7 @@ export function convert(v1: V1Export, now: Date = new Date()): V2File {
     "v1 programs become cycles; no day model's training block is bound to one yet",
   );
   // Its cicli are catalog «cycle» rows too (MOD-36), as repair 0006 makes them.
-  const tables = withCycleItems(out.tables, now.toISOString());
+  const tables = withCycleItems(out.tables, out.legacy, now.toISOString());
   const counts = Object.fromEntries(
     Object.entries(tables).map(([k, v]) => [k, v.length]),
   ) as Record<V2TableKey, number>;

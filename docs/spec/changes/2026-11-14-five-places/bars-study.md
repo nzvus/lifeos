@@ -5,7 +5,7 @@
 His words, 19 Nov: «ripensiamo a tutti i tipi di visualizzatori a barre dei nutrienti, limiti, voti
 e tutto quello che potrebbe poi richiederlo? facciamo uno studio per unificare tutto e inserire
 tutte le funzionalità e visualizzazioni che vengono richieste in un elemento base comune».
-Draft by Claude, 19 Nov; his pick decides. Photos: `LIFEOS/review/2026-11-19/bars-study/`
+Draft by Claude, 19 Nov; his pick decides. Photos: `~/Documents/lifeos-review/2026-11-19/bars-study/`
 (`contact.png`, one crop per kind; `inventory.json`, the crawl).
 
 ## 1. What exists (every case checked)
@@ -277,7 +277,7 @@ Pieno · calmo · denso were one structure (bullet + tier) in three skins, and a
 rejected; so round 2 changes the **main channel**, not the skin. Same blocks for all three: the
 day's energy by macro, a day still going (eaten + planned, an example, PRD-22), vitamins, minerals,
 a meal's voto by criterion. Kit `MeasureForm`, gallery `/kit#stili`, photos
-`LIFEOS/review/2026-11-20/stili2/` (390 · 360 · 320, no overflow).
+`~/Documents/lifeos-review/2026-11-20/stili2/` (390 · 360 · 320, no overflow).
 
 | Form | A block is | Total | Parts | Target | Judgement |
 |---|---|---|---|---|---|
@@ -330,7 +330,7 @@ What it changes in §9 (Claude's reading of his words, for his OK):
 
 ## 12. The best of the real tools, combined (20 Nov, proposal §82)
 
-Pictures: `LIFEOS/review/2026-11-20/tool-reali/`. What each tool does best, and what we take:
+Pictures: `~/Documents/lifeos-review/2026-11-20/tool-reali/`. What each tool does best, and what we take:
 
 | Tool | Best at | We take |
 |---|---|---|
@@ -368,7 +368,7 @@ Three proposals, all on these numbers, all following rules 1–5 (gallery `#dril
   momento», the chart turning like a cube face between them.
 
 Built 20 Nov (kit `Drill.tsx`: `DrillCard`, `DrillChart`, `DrillPath`, `DrillLegend`,
-`DrillFace`; photos `LIFEOS/review/2026-11-20/drill/`). Decided by Claude, cheap to change: when
+`DrillFace`; photos `~/Documents/lifeos-review/2026-11-20/drill/`). Decided by Claude, cheap to change: when
 two edge numbers would touch, the axis keeps the target's; B's level 0 puts every row on «% of its
 target» so one axis serves kcal and grams (the grams are written beside the bar). Round 2
 (`MeasureForms`) removed. Note: the gallery's fat edges (35 · 82 · 100 g) come from the older sample
@@ -524,7 +524,7 @@ Then: one family at a time, drawn in the real app on his data (the ridge, §15, 
 
 ### 16.6 Built first (20 Nov, his «yc, then draw», proposal §89)
 Oggi on his 9 Nov, in the real app (branch `visual-system`), photos
-`LIFEOS/review/2026-11-20/crinale-oggi/`: **«Il giorno» open** shows the ridge (energy, macros,
+`~/Documents/lifeos-review/2026-11-20/crinale-oggi/`: **«Il giorno» open** shows the ridge (energy, macros,
 limits) above his original bars, unchanged (VIS-50/52 kept); **a meal open** on the timeline shows
 the day's ridge with this meal's share first in its colour and the rest of the day grey after it
 (the context rule, §16.4); the meal's own four bars stay behind its «Nutrienti» door. Kit
@@ -1072,7 +1072,7 @@ How: ten screens of the running app with his 10 Nov export (Oggi 9 Nov, Andament
 Come valutiamo, Piano, Cibo · Elenco, Peso, Palestra, Aggiungi, Profilo), 390 px, dark, every
 element closed as the page opens; the browser's computed values of 3.266 elements; colours
 converted to OKLCH (L = lightness, C = chroma, i.e. saturation). Data, scripts, photos and the full
-counts: `LIFEOS/review/2026-11-20/foundations/` (`measured.json`, `measure.mjs`, `analyse.py`,
+counts: `~/Documents/lifeos-review/2026-11-20/foundations/` (`measured.json`, `measure.mjs`, `analyse.py`,
 `foundations.md`). Levels opened, sheets and the gallery are not in this pass.
 
 ### 23.1 What is consistent already

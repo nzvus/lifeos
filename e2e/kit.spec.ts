@@ -23,6 +23,8 @@ const SECTIONS = [
   "rinomina",
   // the 24-hour clock (his §244): a time field, the clock open
   "orologio",
+  // the values, one «da controllare» (FD-08)
+  "da-controllare",
   // the barcode band (his §226): asking, found, nothing found
   "codice",
   // a list's head (VIS-110, his §233): its search, «+», a camera

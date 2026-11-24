@@ -71,57 +71,14 @@ export function convertPlans(v1: V1Export, out: Out, _maps: CatalogMaps): void {
     );
   }
 
-  // Day types → day models; the default one lays out every weekday.
-  const programs = new Map(rows(v1, "day_programs").map((p) => [S(p["profileId"]), p]));
-  const slots = new Map<string, V1Row[]>();
-  for (const s of rows(v1, "day_program_slots"))
-    slots.set(S(s["profileId"]), [...(slots.get(S(s["profileId"])) ?? []), s]);
-  for (const p of rows(v1, "day_profiles")) {
-    const id = S(p["id"]);
-    const program = programs.get(id);
-    out.push("templates", {
-      id,
-      scope: "day",
-      name: S(p["name"]),
-      targets: {
-        mode: p["mode"],
-        ...numbers(p),
-        deficitKcal: p["deficitKcal"] ?? null,
-        proteinGPerKg: p["proteinGPerKg"] ?? null,
-        fatGPerKg: p["fatGPerKg"] ?? null,
-        ...(program ? { shiftKcal: program["shiftKcal"] ?? null } : {}),
-      },
-      deletedAt: iso(p["deletedAt"]),
-      ...(iso(p["createdAt"]) ? { createdAt: iso(p["createdAt"])! } : {}),
-    });
-    let position = 0;
-    for (const s of (slots.get(id) ?? []).sort(
-      (a, b) => Number(a["position"]) - Number(b["position"]),
-    ))
-      out.push("template_blocks", {
-        id: idFor("day_program_slots", id, S(s["position"])),
-        templateId: id,
-        position: position++,
-        kind: "meal",
-        when: s["at"] === null || s["at"] === undefined ? "unset" : "absolute",
-        atMin: intOf(s["at"]),
-        kcalShare: dec(s["kcalShare"]),
-        proteinShare: dec(s["proteinShare"]),
-        defaults: { role: s["kind"] },
-      });
-    if (program && program["trainingAt"] !== null && program["trainingAt"] !== undefined)
-      out.push("template_blocks", {
-        id: idFor("day_programs", id),
-        templateId: id,
-        position: position++,
-        kind: "session",
-        when: "absolute",
-        atMin: intOf(program["trainingAt"]),
-      });
-    if (p["isDefault"] === true && !p["deletedAt"])
-      for (let weekday = 1; weekday <= 7; weekday++)
-        out.push("week_layouts", { weekday, templateId: id });
-  }
+  // v1's day types and their slots were old Piano day models, gone since migration 0011 (Q-25).
+  out.drop(
+    "day_profiles, day_program_slots, day_programs",
+    rows(v1, "day_profiles").length +
+      rows(v1, "day_program_slots").length +
+      rows(v1, "day_programs").length,
+    "the old Piano day models are gone (migration 0011, Q-25)",
+  );
 
   // A day's targets: a fixed copy is a decision; a dynamic one is computed again (live).
   let dynamic = 0;
@@ -263,7 +220,8 @@ export function convertPlans(v1: V1Export, out: Out, _maps: CatalogMaps): void {
     add(S(x["slotId"]), 1000, x["exerciseId"]);
   for (const p of rows(v1, "programs")) {
     const id = S(p["id"]);
-    out.push("templates", {
+    // a legacy ciclo: withCycleItems makes its catalog «cycle» (MOD-36), it is never loaded
+    out.legacy.templates.push({
       id,
       scope: "cycle",
       name: S(p["name"]),
@@ -273,7 +231,7 @@ export function convertPlans(v1: V1Export, out: Out, _maps: CatalogMaps): void {
       deletedAt: iso(p["deletedAt"]),
       ...(iso(p["createdAt"]) ? { createdAt: iso(p["createdAt"])! } : {}),
     });
-    out.push("cycles_state", { cycleId: id, advance: "occurrence", onSkip: "lose" });
+    out.legacy.cycles_state.push({ cycleId: id, advance: "occurrence", onSkip: "lose" });
   }
   for (const s of rows(v1, "program_slots")) {
     const id = S(s["id"]);
@@ -281,7 +239,6 @@ export function convertPlans(v1: V1Export, out: Out, _maps: CatalogMaps): void {
       id,
       cycleId: S(s["programId"]),
       position: Number(s["position"] ?? 0),
-      stepTemplateId: null,
       label: S(s["label"] ?? ""),
     });
     // v1's single routine of a slot (before ADR-0035) comes first.
@@ -312,27 +269,14 @@ export function convertPlans(v1: V1Export, out: Out, _maps: CatalogMaps): void {
       payload: { position: o["slotPosition"] ?? null },
     });
 
-  // Reminders → chores: a block model with its recurrence; a done one also an entry.
+  // Reminders → chores: a done one is an entry; their block models went with 0011 (Q-25).
+  out.drop(
+    "reminders",
+    rows(v1, "reminders").filter((r) => !iso(r["doneAt"])).length,
+    "the old Piano models are gone (migration 0011, Q-25)",
+  );
   for (const r of rows(v1, "reminders")) {
     const id = S(r["id"]);
-    const every = intOf(r["repeatDays"]);
-    const start = str(r["dueDay"]) ?? S(r["createdAt"] ?? v1.exportedAt).slice(0, 10);
-    out.push("templates", {
-      id,
-      scope: "block",
-      name: S(r["text"]),
-      recurrence: every
-        ? { type: "everyN", n: every, start }
-        : { type: "onDates", dates: [start] },
-      deletedAt: iso(r["deletedAt"]),
-    });
-    out.push("template_blocks", {
-      id: idFor("reminders", id),
-      templateId: id,
-      position: 0,
-      kind: "chore",
-      when: "unset",
-    });
     const done = iso(r["doneAt"]);
     if (done)
       out.push("entries", {

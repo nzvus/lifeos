@@ -8,7 +8,7 @@
   and confusing, and messy, and slow». The design part of that is this change; the code and process
   review stays W-03 in the inbox.
 - **13 Nov, 23 comments on the target design (was W-04;** verbatim, with IDs C1…C7, G1…G6, O1…O10,
-  F1…F2, in `LIFEOS/review/2026-11-13/comments-2026-11-13.md`). The line that sets the task: «tu
+  F1…F2, in `~/Documents/lifeos-review/2026-11-13/comments-2026-11-13.md`). The line that sets the task: «tu
   adesso hai tutto il contesto necessario per provare a ricostruire tutto, sempre partendo da questa
   base, ma essendo che molte funzionalità sono implementate male a livello ui e non solo, devi capire
   come farle». On the four tabs (O4): «sono ridondanti per ogni pagina no? lo avevo chiesto io per
@@ -305,7 +305,7 @@
     or bar (F1 of 13 Nov again; the words stay for screen readers); the kcal bar is coloured by
     its zones like the macros.
 
-25. **Built under his «ap yc» of 15 Nov, PR #355** (photos `LIFEOS/review/2026-11-15/nowords/`):
+25. **Built under his «ap yc» of 15 Nov, PR #355** (photos `~/Documents/lifeos-review/2026-11-15/nowords/`):
     no «è costata di più» and no judgement word beside any number or bar (0 left on his 9 Nov at
     390 and 320); the targets' sentence moved from «Il giorno» to Obiettivi («Oggi: dispendio ≈
     …»); the kcal bar has its zones ruler and coloured tip (VIS-43, VIS-52, FD-31 in `delta.md`).
@@ -316,14 +316,14 @@
 26. **Q4 of §23, under his «ap yc»:** «Qualità dei dati» is the last section of «Come valutiamo»
     («Con quali dati»; the old address redirects there); «Legami ›» shows on Andamento only with
     21 days of check-ins (PRD-02, product.md §4 «correlations: not now»); Cestino was already a
-    row of Profilo: unchanged. Photos `LIFEOS/review/2026-11-15/pages/`. Undo: the door and the
+    row of Profilo: unchanged. Photos `~/Documents/lifeos-review/2026-11-15/pages/`. Undo: the door and the
     redirect in `oggi/andamento/`. His 15 Nov rule «when you wait… do it in background» is in
     CLAUDE.md (Tests and deploys).
 
 27. **Q2 of §23, first half, PR #356:** at confirming. «Fatto» on a previsto of today takes the
     tick's time as before (PL, «ora della spunta»); the toast now says it («segnato fatto alle
     02:44») and offers «tieni le 23:00», which puts the planned time back and stays fatto;
-    «Annulla» then swaps again. Tried in the app (photos `LIFEOS/review/2026-11-15/times/`).
+    «Annulla» then swaps again. Tried in the app (photos `~/Documents/lifeos-review/2026-11-15/times/`).
     Still to build, the second half: at planning, «Ora: fissa · quando capita» per previsto
     (the `timeMode = fixed` the tick already respects has no field to set it).
 
@@ -350,7 +350,7 @@
     blocco first, or it would stop planning it; a step named by what it held keeps its name.
     Tried on his 10 Nov export reloaded locally: today saved as «Legs» → Monday 16 plans «Legs»
     and «Cena · Legs» at 21:00. Not on a rest step (it would stop being a rest); not on a past
-    day (the Piano has no step for it). Photos `LIFEOS/review/2026-11-15/giornata/`.
+    day (the Piano has no step for it). Photos `~/Documents/lifeos-review/2026-11-15/giornata/`.
     Next: slice 4 (Elenco: «Giornate tipo» and «Cicli», the word «blocco» off the screens) and
     the time mode (§27).
 
@@ -363,11 +363,11 @@
     longer be created from Elenco. Still a blocco underneath (the storage of a riga: no
     migration). product.md §3: «giornata tipo» and «riga» get their row (they were in «Not»).
     Left: «Ripeti nel Piano» on a voce still makes a loose blocco — next, it should add the voce as
-    a riga of a giornata tipo. Photos `LIFEOS/review/2026-11-15/giornata/elenco-390.png`.
+    a riga of a giornata tipo. Photos `~/Documents/lifeos-review/2026-11-15/giornata/elenco-390.png`.
 
 31. **15 Nov, his answer on §30 (verbatim):** «si ma non mi piace per nulla che ci sia sopra e
     sotto, e poi sono confusionari e ripetitivi anche da soli, fatti male». Built in PR #357, one
-    place per idea (photos `LIFEOS/review/2026-11-15/ciclo/`):
+    place per idea (photos `~/Documents/lifeos-review/2026-11-15/ciclo/`):
     - Piano: the strip and the open day only. «La settimana» (the same seven days under the strip)
       and the list at the bottom are gone (Q3); the day's plan line links «PPLCR ›». The week
       rows' code (`features/plan/week-rows.ts`) is deleted, its lint suppression pruned.
@@ -408,7 +408,7 @@
     `SaveDayType` deleted; `saveDayToStep` stays in core for the ritmo's «più cose insieme»; lint
     baseline −13 lines). A planned line's «dal ciclo» is now its ritmo as a tag, «PPLCR · Legs ›»,
     on the line even when its box is closed, opening the ciclo; a blocco's tag is its rule. The
-    day's closing stays in Oggi only. Photos `LIFEOS/review/2026-11-15/ritmo/`.
+    day's closing stays in Oggi only. Photos `~/Documents/lifeos-review/2026-11-15/ritmo/`.
     Lost until slice 2, said plainly: «Cambia» the step of one day, «Salta», «Sposta
     l'allenamento», «Copia i pasti di ieri», «Salva come giornata». Slice 2: the tag opens a sheet
     (this time: salta · sposta · cambia passo; always: the rule, the name, the other things in it)
@@ -450,7 +450,7 @@
       the `at` key.
     - A ciclo's lines are never written as previsti (`inCycle` is never «planned on» a day), so
       moving the computed line covers today too; a previsto written by hand keeps its own time.
-    Photos `LIFEOS/review/2026-11-15/sposta/`.
+    Photos `~/Documents/lifeos-review/2026-11-15/sposta/`.
 37. **15 Nov, his words on §36's photos (verbatim):** «non mi piacciono per nulla, sono
     disordinati, non centrati e belli da vedere, e poi non tengono conto del fatto che se aggiungo
     tante cose graficmente diventa orribile. tempo fa esisteva una regola che ti imponeva di usare
@@ -520,7 +520,7 @@
     an area's Piano, nothing drawn new. `DayPage` loses its `piano` frame. PAT-97 rewritten in the
     delta. Decided by Claude: the strip opens on the week of tomorrow (on a Sunday the next week,
     not one already over); «Nuovo ciclo» only at the end of «Cicli», not in the header too.
-    Undo: `git revert` of the branch. Photos `LIFEOS/review/2026-11-15/oggi-piano/`.
+    Undo: `git revert` of the branch. Photos `~/Documents/lifeos-review/2026-11-15/oggi-piano/`.
 43. **15 Nov, his words on §42 (verbatim):** «ma che stai facendo, in piano a questo punto è
     inutile avere le giornate o cose simili,». Done: Oggi · Piano has no week strip and no week in
     its header; it is only what repeats (the ritmi as the kit `Elenco`), the same page as an
@@ -540,7 +540,7 @@
 45. **15 Nov, his second «ap yc»:** (1) 2a taken as **(a)**: a goal «al giorno» on a food, set from
     its chip and shown in Obiettivi; water keeps its computed target, shown the same way and
     overridable. A decision only: no code until the target tables place it (§44). Undo: his word.
-    (2) Step 2 of §44 done as a list, nothing deleted (`LIFEOS/review/2026-11-15/dead/DEAD.md`):
+    (2) Step 2 of §44 done as a list, nothing deleted (`~/Documents/lifeos-review/2026-11-15/dead/DEAD.md`):
     `npx knip` named 5 code files, of which 3 are candidates (`core/catalog/archive.ts`,
     `core/engines/metrics/index.ts`, `scripts/load-v2-export.ts` — the last one asked of him) and 2
     are kept (run by CI and by `verify`); `jscpd` kept (`scripts/cpd.mjs` runs it); 94 exports and
@@ -560,7 +560,7 @@
     their cibo; the label behind «Etichetta»; the order B1 → B2 → B4 → B3 → B5 → B6 → B7, then the
     same table for exercises and schede. Written as PAT-30 and PAT-43 in `delta.md`. Each B is
     built in the real app and shown as photos before it merges (design.md rule 1).
-48. **B1 built under his «ap yc», 15 Nov** (photos `LIFEOS/review/2026-11-15/b1/`): a saved
+48. **B1 built under his «ap yc», 15 Nov** (photos `~/Documents/lifeos-review/2026-11-15/b1/`): a saved
     pasto's page opens on the box the day draws for a meal — voto with its criteria, the four
     bars, the doors Nutrienti · Cibi · Costo — in place of its plain rows of totals and cibi.
     The doors live in one module (`features/day/meal-doors.tsx`) used by both. Decided by Claude:
@@ -575,7 +575,7 @@
     (a time to wake, a weigh-in due, a count to reach) and where it is shown — drafted for his
     pick before any Piano work. His «procede» of 16 Nov on B1's photos: B1 stays as shown (the
     cibi as rows); B2 next.
-50. **B2 built, 16 Nov, «Pasti salvati» first** (photos `LIFEOS/review/2026-11-16/b2/`): a row of
+50. **B2 built, 16 Nov, «Pasti salvati» first** (photos `~/Documents/lifeos-review/2026-11-16/b2/`): a row of
     the Elenco opens in place with the meal's box — voto, the four bars, «Registra · Cambia i
     cibi · Apri», the doors Voto · Nutrienti · Cibi · Costo; «Apri» goes to the page (PAT-43).
     The box is now one kit piece, `MealBox` (its third place: day, page, Elenco — PRD-53), in
@@ -599,7 +599,7 @@
     in the kit and show as photos before it merges. The four planning questions of §52: not
     answered yet.
 54. **16 Nov, «ap»: the icons centred, built in the kit** (branch `target-b3`; photos
-    `LIFEOS/review/2026-11-16/icons/index.html`). The Box head's icon left the title's span: it
+    `~/Documents/lifeos-review/2026-11-16/icons/index.html`). The Box head's icon left the title's span: it
     is one `k-lead` beside the head and its meta line (`k-top`), centred on both while the box is
     shut — also when the head wraps at 320 — and on the first line when open. Nothing else moves:
     the widths at which a head wraps, the indent of the meta, the tap area (the head reaches
@@ -672,7 +672,7 @@
 61. **17 Nov, his words:** «do not wait for ci, i repeted this to you many times. btw i said "ap
     yc" so you should not stop. in fact now i have to go so continue». Logged in `RULES_LOG.md`.
 62. **17 Nov, «ap»: an esercizio's facts are registry fields** (§7.4 q1–q4; same branch; photos
-    `LIFEOS/review/2026-11-17/exercise/index.html`). Its page now shows and edits in place:
+    `~/Documents/lifeos-review/2026-11-17/exercise/index.html`). Its page now shows and edits in place:
     Movimento, Attrezzo, Lati (insieme · un lato alla volta · insieme, carico per lato), Muscoli,
     Salto di carico, Recupero, Posizionamento, Riscaldamento, Guida. The gym reads them: the
     load step is his own, else from the equipment (manubri by pairs, macchina 5 kg, cavi 2,5 kg,
@@ -710,7 +710,7 @@
     - «la barra delle calorie puo cambiare colore in base ai range, e puo anche essere piu
       graduale la sua palette» (17 Nov) → VIS-50/VIS-52 for kcal: the fill takes its zone's
       colour, a graded ramp instead of a macro colour. Pick: build in the kit gallery, show. **Built 19 Nov**
-      (VIS-50; photos `LIFEOS/review/2026-11-19/kcal/`): the fill is a ramp through the zones'
+      (VIS-50; photos `~/Documents/lifeos-review/2026-11-19/kcal/`): the fill is a ramp through the zones'
       colours laid over the whole ruler; without zones it stays ink. Decided by Claude: each
       zone's colour at its middle (not hard edges); the planned part keeps its hatch. Undo:
       `git revert`.
@@ -721,7 +721,7 @@
       essere invece tolta. Inoltre l'effetto "tocco" fa lampeggiare male quelle sezioni»
       (19 Nov) → a pattern for every piece (VIS-40, VIS-90): the whole Box is the target, the
       side arrow goes, one pressed state without the flash. Pick: one kit change, so every
-      screen gets it; first in this change's queue, before the exercise box (§59 builds on it). **Built 19 Nov** (VIS-40; photos `LIFEOS/review/2026-11-19/taps/`): no «›» on any Box; a
+      screen gets it; first in this change's queue, before the exercise box (§59 builds on it). **Built 19 Nov** (VIS-40; photos `~/Documents/lifeos-review/2026-11-19/taps/`): no «›» on any Box; a
       closed box that opens opens from any spot; open, «Apri» leads to its page; no browser
       flash, a press lightens the box. Not changed: a link-only box is a link over its title
       line only (the line under it is not yet; `.k-top` is positioned to sit above the drawing).
@@ -737,7 +737,7 @@
       PAT-51): each criterion named in his words («densità proteica»), the limits shown as
       criteria, «senza: …» rewritten as «non contano ancora: …» with why, one line per
       criterion, and a «Come valutiamo ›» link. The two lines: to check on his photo. **Built 19 Nov**
-      (VIS-43; photos `LIFEOS/review/2026-11-19/voto/`, gallery `box-livello-2` now photographed):
+      (VIS-43; photos `~/Documents/lifeos-review/2026-11-19/voto/`, gallery `box-livello-2` now photographed):
       every voto (meal, water, sleep, weigh-in, session, day) opens one line per criterion —
       mark, name, ruler, number with «pesa n %» under it; «Non contano: valore (manca il
       prezzo) · momento (conta vicino all'allenamento o al sonno)…» after them; «Come valutiamo ›»
@@ -747,7 +747,7 @@
       and «mancano i dati» where the engine gives no reason. Undo: `git revert`.
     - «E poi i filtri sono spaziati male rispetto a sopra» (19 Nov) → the filter chips' gap to
       the piece above: a spacing rule in `e2e/layout.ts`, never a one-screen fix. **Built 19 Nov**
-      (photos `LIFEOS/review/2026-11-19/filters/`): the day's filters and «Orari» are one
+      (photos `~/Documents/lifeos-review/2026-11-19/filters/`): the day's filters and «Orari» are one
       line when they fit, else «Orari» under them at the end; a band of the day has no margin
       of its own, so filters → «Orari» → band → band are all 12 (they were 12 · 20 · 20).
       Tried and dropped: a section inset of 16 like a box (the five chips no longer fit one
@@ -764,7 +764,7 @@
     quella molte altre». The taps are approved. His 16 Nov «centrare le icone… invece di
     metterle in alto» is replaced: a Box's icon does not move when it opens (VIS-40). The
     spacing is a pattern, never a fix per box: measured on every Box (`e2e/layout.ts`). **Built 19 Nov**
-    (VIS-40; `LIFEOS/review/2026-11-19/spacing/`, before/after of 7 pages in `cmp/`): the icon on
+    (VIS-40; `~/Documents/lifeos-review/2026-11-19/spacing/`, before/after of 7 pages in `cmp/`): the icon on
     the first line always; one `--sp-2` between a box's lines (they were 8 · 11 · 0 · 23); the
     water head on one line (the title kept 8 em, now 6); the head number with no patch and no
     4 px inset; «›» gone as a Box value (Aggiungi, Palestra, gym start). Seen, not changed: the
@@ -775,7 +775,7 @@
     each photographed; then on with §64's order (the meal's voto next). **Built 19 Nov:** the four
     bars (`NutrientsL0` in `.k-slot-l0`, the only short one) use the box's width, grams on its
     edge, in all four places that draw them: a meal open on Oggi, a pasto in Elenco, a pasto's
-    page, the gallery (photos `LIFEOS/review/2026-11-19/bars/`); the other nutrient bars («Il
+    page, the gallery (photos `~/Documents/lifeos-review/2026-11-19/bars/`); the other nutrient bars («Il
     giorno», the composer) were already full width. The corner drawing (9 % opacity) stays
     below them. `measureBoxLines` now counts every line of a box, open too.
 67. **19 Nov night, his words on the voto photos:** «i voti non mi piacciono per nulla, prendono
@@ -785,7 +785,7 @@
     realtà si potrebbe ripensare completamente. dammi un po di proposte che si presterebbero
     bene, pensando a tutte le feature che dovrebbe avere, non trascurando quelle attuali». The
     one-line criteria of §64 (VIS-43) are rejected; proposals in the `/kit` gallery, his pick. **Proposals built 19 Nov** (`packages/kit/src/Criteria.tsx`, gallery `#voto-proposte`,
-    photos `LIFEOS/review/2026-11-19/voto-proposte/index.html`, his numbers): A «nella barra»
+    photos `~/Documents/lifeos-review/2026-11-19/voto-proposte/index.html`, his numbers): A «nella barra»
     (his idea: one full-length bar per criterion, the words on it), B «colonne» (the skyline
     grown big, a legend), C «punti» (one bar of 100 points, what each criterion lost, the
     costliest first). Claude recommends **A**, with C's «−29» beside the number as an option.
@@ -803,7 +803,7 @@
     (VIS-50/52: an identity colour and fill per part, the zones, the planned hatch); (2) the
     micros the same; (3) a rule for any list past a few items: condensed, yet all of it
     reachable (PAT-40 today: 8 rows, then «Mostra altri»). **(1) built 19 Nov** (VIS-43, `Criteria.tsx`,
-    gallery `#voto`, photos `LIFEOS/review/2026-11-19/voto-c/`): the Porridge's panel from ≈ 420
+    gallery `#voto`, photos `~/Documents/lifeos-review/2026-11-19/voto-c/`): the Porridge's panel from ≈ 420
     px to 166. Decided by Claude: the six identity colours are the muscles' palette (checked for
     contrast); a criterion's row only when it lost ≥ 0,5 points. A and B removed. **His picks,
     19 Nov:** (2) micros: a colour per group (vitamins, minerals, …), each micro a shade of it,
@@ -814,7 +814,7 @@
     pattern for every list (PAT-40 changes), the voto's «Pieni» line its first use. His
     words on it, 19 Nov: «si ma anche i "Non contano" andrebbero condensati» — the names on one
     line, the reasons on open. **(2) and (3) built 19 Nov** (PAT-40, VIS-50; kit `Condensed`, photos
-    `LIFEOS/review/2026-11-19/condensed/`): micros in their group's shades, the fine ones on
+    `~/Documents/lifeos-review/2026-11-19/condensed/`): micros in their group's shades, the fine ones on
     «A posto»; the voto's «Pieni» and «Non contano» condensed; `List` past 8 rows names the rest
     on one line (Elenco: «e altri 111: …»). Decided by Claude: the word «A posto» (fine: ok or
     ottimo); two lines at most closed; micros have no planned part yet (no data). Not yet: the
@@ -827,7 +827,7 @@
     macro riguardo colori, range eccetera». M1 and M2 dropped: a micro is drawn by the macros' own
     row (VIS-50/52: its bar, the target tick, the zones ruler with its amounts, the tip, the word),
     in its group's colour — the same piece, not a lookalike. **Built 19 Nov** (photos
-    `LIFEOS/review/2026-11-19/micro-macro/`, a macro row above the micros).
+    `~/Documents/lifeos-review/2026-11-19/micro-macro/`, a macro row above the micros).
 71. **19 Nov night, his words on the micros as macro rows:** «no non va bene, in effetti era meglio
     prima. senti e se a questo punto, coerentemente con il sistema delle occorrenze, ripensiamo a
     tutti i tipi di visualizzatori a barre dei nutrienti, limiti, voti e tutto quello che potrebbe
@@ -880,7 +880,7 @@
     1–7), started in a fresh session (his question on the context's size).
 79. **20 Nov, his words:** «leggi l'handoff e riparti dai campioni di stile delle barre». Round 2
     built (bars-study §10): colonne · quadretti · rosa, each a different main channel on the same
-    blocks, photos `LIFEOS/review/2026-11-20/stili2/`. Open: his pick.
+    blocks, photos `~/Documents/lifeos-review/2026-11-20/stili2/`. Open: his pick.
 80. **20 Nov, his words on round 2:** «they all suck badly. non si capisce nulla ed e sono brutti. la
     comprensibilità è importante, non solo come leggere la visualizzazione, ma anche far capire la
     scala e eventuali range o comunque tutte le dimensioni che vuoi. e poi ti ho detto che non
@@ -895,7 +895,7 @@
     (review page), and an answer on 3D (rotation as OLAP's pivot, faces kept flat).
 82. **20 Nov, his words on the real tools page:** «yeah combine the best things of them. make a study
     and some proposals». Study: bars-study §12; proposals in the gallery (`/kit#drill`), photos
-    `LIFEOS/review/2026-11-20/drill/`.
+    `~/Documents/lifeos-review/2026-11-20/drill/`.
 83. **20 Nov, his words on A · B · C:** «tutti brutti e fatti male, oltre che certe dimensioni
     mostrate in modo ridondante da piu vettori, i range per esempio, non mi serve che scrivi "ok" o
     "pessimo" se lo vedo gia dai colori, oltre che ti ho detto che vorrei evitare il testo. lasciamo
@@ -921,10 +921,10 @@
     families table (bars-study §14) stays a draft; the next step is asked before any drawing.
 86. **20 Nov, his pick:** «Look at real apps first» (of: improve the original · real apps · his
     reference). 10–15 screens from apps known for data views on one page; he marks what he likes;
-    the bars are built only from that. Page: `LIFEOS/review/2026-11-20/app-reali/`.
+    the bars are built only from that. Page: `~/Documents/lifeos-review/2026-11-20/app-reali/`.
 87. **20 Nov, his words on the real apps page:** «non vedo nulla di straordinario, tu puoi fare di
     meglio». Claude's own idea, built: the bar takes the shape of its ranges (bars-study §15,
-    `Ridge`), photos `LIFEOS/review/2026-11-20/crinale/`.
+    `Ridge`), photos `~/Documents/lifeos-review/2026-11-20/crinale/`.
 88. **20 Nov, his notes in the inbox (08:53–10:22), moved here:**
     «Per esempio anche le barre della palestra, per ogni esercizio che sto facendo potresti
     mostrare valutazioni dinamiche dei progressi dell'esercizio singolo e poi anche voti cumulativi
@@ -1070,7 +1070,7 @@
     colours whose lightness and saturation vary inside a family. Proposed scales in §23.3; stop
     for his word.
 104. **20 Nov, his «tc» (read as «yc») on §23.3.** Applied on PR #371 and measured again on the
-    same screens, before · after (`LIFEOS/review/2026-11-20/foundations/index.html`); bars-study
+    same screens, before · after (`~/Documents/lifeos-review/2026-11-20/foundations/index.html`); bars-study
     §23.4 says what changed, two corrections to §23.2–23.3, and what is left. Undo: revert the
     commit (tokens.css, kit.css, .prettierignore, the kit photos). Open, his: the gym's 52 px
     stepper; the surfaces' ladder, shown before it is changed.
@@ -1136,7 +1136,7 @@
     kinds of thing, voci and **signals** (levels over time: movement, caffeine left, creatine
     stores, daylight, weather), each signal a lane beside the rail. For his word.
 111. **20 Nov, his «yc» on §14; reframe §11 built** (PR #371; photos
-    `LIFEOS/review/2026-11-20/timing/`). The time decides the state: after now + the slack previsto,
+    `~/Documents/lifeos-review/2026-11-20/timing/`). The time decides the state: after now + the slack previsto,
     at now or before fatto (`core/entries/timing.ts`, used by every write); the slack (20 min) and a
     past previsto's fate (saltato · da confermare · confermato) as settings in Profilo
     (`settings.prefs.timing`, no migration); ⊕ without «Adesso · Previsto · Prima»; the composer
@@ -1267,7 +1267,7 @@
     row that opens matches the pasti (undo: `tile={!!e.href}` in `Box`); (b) «1 prodotto» shows
     only open, as `Box` levels already do for every meta (undo: none needed, the rule exists).
     Seen, not new: at 320 px «53 kcal/100» drops under the name (it did before). Photos
-    `LIFEOS/review/2026-11-20/box/index.html`. **Stop B for this screen: his word.**
+    `~/Documents/lifeos-review/2026-11-20/box/index.html`. **Stop B for this screen: his word.**
 127. **20 Nov, his word on §126 (Elenco · Cibi):** «puoi rimuovere "apri" da tutti per guadagnare
     spazio? e non so aggiungere magari un qualcosa in basso a destra sulla stessa riga delle altre
     voci, di modo da guadagnare spazio. che se cliccata lo apre. appare pero solo quando estesa. a
@@ -1320,7 +1320,7 @@
     order, i18n labels by slot key, throws on a shape that is not the slot's instrument; `words`
     may also list a composition's members, so a scheda's esercizi are names). Cibi, Esercizi and
     Schede now go through it; `FoodBox`, `ExerciseBox`, `box-doors.ts` are gone. Photos before and
-    after are pixel-identical (`LIFEOS/review/2026-11-20/planbox/`). **Open, his (blocks (c)):**
+    after are pixel-identical (`~/Documents/lifeos-review/2026-11-20/planbox/`). **Open, his (blocks (c)):**
     the meal's Box shows Nutrienti · Cibi · Costo open, but its plan (`orca/attributes.md`, ATT-06…
     ATT-10) says lines · limits · servings · context at level 1 and cost at level 2. Which is
     true? (a) the plan, recommended: the meal box redraws by it (Cibi = lines, limits as bars,
@@ -1328,7 +1328,7 @@
     changes to match today's doors. The obiettivo's plan (pace → bar, reachedOn → fan) needs two
     more shapes; Obiettivi is history (§105), so it waits for (c)'s answer.
 134. **20 Nov, his «yc» on §133 = (a), the plan wins.** Built on the branch, shown as photos, **waits
-    for his word** (design rule 3; `LIFEOS/review/2026-11-20/planbox/meal-*.png`). The meal's box
+    for his word** (design rule 3; `~/Documents/lifeos-review/2026-11-20/planbox/meal-*.png`). The meal's box
     is `MealBox` on `PlanBox`, its slots from `features/box/meal.ts`. Decided by Claude, each with
     its undo: (1) open doors in the plan's order: Voto · Cibi (ATT-06) · Nutrienti — the limits
     slot (ATT-07) keeps today's panel and his word «Nutrienti» (undo: label «Limiti e micro»);
@@ -1358,7 +1358,7 @@
     ACT-49). Built: kit `ActionRow` in `PlanBox` (`actions`), first when open; the day's meal and
     every other day box draw porzioni once (the stepper, drawn 32, touched 44; the «× n» pill
     dropped where it steps) and the trash at the end (undo: `serveRow` in git). Photos:
-    `LIFEOS/review/2026-11-20/planbox/meal-actions*.png`; **waits for his word** on the meal box.
+    `~/Documents/lifeos-review/2026-11-20/planbox/meal-actions*.png`; **waits for his word** on the meal box.
     Next: the Elenco objects' actions row (MOD-20 verbs, `ObjectActions`' «Altro» into it), the
     voce's righe in place (ACT-03), then Stop B. ④ keeps only where adding happens.
 137. **20 Nov, his word on §136:** «sì preferisco "drawn small", dappertutto, e secondo me può anche
@@ -1425,7 +1425,7 @@
     `lineShares` (exact shares per criterion) and `split` on every meal voto; kit `PartsBar`
     (macro bar · voto bar); the meal box on the anatomy — head, macro bar, voto bar, one row (mode
     «Ingredienti» · «Nutrienti», then the actions), the mode's panel (ingredient chips each with
-    «voto n», or every nutrient's rows). Photos `LIFEOS/review/2026-11-21/anatomy/`; **waits for
+    «voto n», or every nutrient's rows). Photos `~/Documents/lifeos-review/2026-11-21/anatomy/`; **waits for
     his word**. Decided by Claude, each with its undo: (1) a macro column is full when the macro is
     in proportion to the meal's energy against the day's targets (the day's whole target left every
     meal's column almost empty; undo: scale = the day's target); (2) the mode decides the panel, no
@@ -1459,7 +1459,7 @@
     the name (a box on the rail at 320). Open: the voto's two levels (the day's voto by voce needs
     MOD-61 for the day); which ingredient is which at the meal level (lit when editing it, with
     the in-place edits); the box's «›» column narrows its bars. Photos
-    `LIFEOS/review/2026-11-21/levels/`; **waits for his word**.
+    `~/Documents/lifeos-review/2026-11-21/levels/`; **waits for his word**.
 145. **21 Nov, his word on §144:** «non ha senso mettere la cavolo di freccia, toglie spazio. e poi
     volevo tutti i macro su un'unica riga». Taken as patterns (PROD-35: never one screen): (a) no
     Box keeps a column for its «›»: the page is the last, small icon of its actions row (PAT-101),
@@ -1489,7 +1489,7 @@
     undo: drop `share` in `features/day/nutrients.ts`); (2) five arrows, not seven: the zones have
     four levels, so a third arrow up or down would have nothing to say yet (his «valutiamo»: open);
     (3) a saved pasto has no day's targets in the Elenco, so its arrows are «–» (PRD-22). Photos
-    `LIFEOS/review/2026-11-21/arrows/`; **waits for his word**. Next (his §146): «Il giorno» —
+    `~/Documents/lifeos-review/2026-11-21/arrows/`; **waits for his word**. Next (his §146): «Il giorno» —
     expanded, today's four rows plus the arrows; scrolling down, it shrinks at the top into one
     row of four full bars like the meal's, each meal a part, the meal in view lit.
 148. **21 Nov, his word on §147:** «no, non frecce, ma più questi >> ma capovolti. e comunque ti ho
@@ -1500,7 +1500,7 @@
     added by hand to `icons.generated.ts` — `icons_build.py` and `icons.json` are not in this
     checkout, said in the file); a Box's zones sit in one column, `.k-zones`, one 12 px gap between
     any two and the same above the first and before the doors — measured at 390 on his dinner and a
-    pasto: 12 · 12 · 12 · 12 (before: 8 · **0** · 8). `LIFEOS/review/2026-11-21/arrows/gaps.mjs`
+    pasto: 12 · 12 · 12 · 12 (before: 8 · **0** · 8). `~/Documents/lifeos-review/2026-11-21/arrows/gaps.mjs`
     measures it; **waits for his word**.
 149. **21 Nov, his word on §148:** «a 320 dovresti diminuire la dimensione dei caratteri, le frecce
     sono mal spaziate e posizionate». Done: each chevron right after its own number; the row of
@@ -1518,7 +1518,7 @@
     the meal box's row of four full bars, each eaten voce with lines a part (a coffee, a creatine
     too), the meal box nearest the top under the band lit, a tap back to the card. It takes no room
     (a sticky line of no height; the page's «lift over the backdrop» rule needed an exception).
-    Photos `LIFEOS/review/2026-11-21/band/`; **waits for his word**.
+    Photos `~/Documents/lifeos-review/2026-11-21/band/`; **waits for his word**.
 152. **21 Nov, his rule and «yc»:** «facciamo così: ogni volta che in una taglia, come spesso accade
     in 320, determinate cose che dovrebbero entrare su una sola riga non lo fanno, diminuisci le
     dimensioni di tutte le sue componenti, ovviamente entro una soglia, per farle rientrare. in ogni
@@ -1532,7 +1532,7 @@
     the macros twice); the choice is **one chip** in the actions row — several marche: «Quaker ·
     5,90 €/kg ▾» opens the list in place, a pick closes it; one: a plain chip («Lidl»). Esercizio
     and scheda already follow the zones (actions, then names). **Stop B**: every type's Box shut
-    and open at 390/360/320 on his data, no overflow in any (`LIFEOS/review/2026-11-21/stop-b/`).
+    and open at 390/360/320 on his data, no overflow in any (`~/Documents/lifeos-review/2026-11-21/stop-b/`).
     Decided by Claude: the cibo's kinds and micros in the Elenco are on its page only now (undo:
     the «Nutrienti» slot in `features/library/boxes.tsx`).
 154. **21 Nov, his word on Stop B:** «ok, anche perché meglio cambiare chat. comunque non ho capito
@@ -1554,7 +1554,7 @@
     icon stays as it is at 18 px, looked at again when the previsto gets its box shape (undo: a
     dashed ring in `Box.tsx`). **Stop B complete**: all 16 types of `BOX_PLAN` plus the tragitto,
     shut and open at 390/360/320 on his data, none overflowing, with the table of each zone
-    (`LIFEOS/review/2026-11-21/stop-b/all/index.html`, script `all.mjs`). Found: (a) four builders —
+    (`~/Documents/lifeos-review/2026-11-21/stop-b/all/index.html`, script `all.mjs`). Found: (a) four builders —
     `PlanBox` (pasto, cibo, pasto salvato, esercizio, scheda), the old `Box` (seven voci), water's
     own `WaterRow`, and ciclo · blocco · obiettivo not Boxes at all (they do not open); (b) the head
     is already one (icon · name · value · voto); (c) zone 2 (the bar) only for macros and water;
@@ -1617,7 +1617,7 @@
     teal (`--kin-parent`, `--kin-child`, the same L and C), «× k» before the name, the name cut at
     14 characters' width, «+» with the row's icon, dashed; the search opens under the rows (no
     pop-up). In the Elenco: the pasto's box draws them, the foods-as-a-sentence line gone. Photos
-    `LIFEOS/review/2026-11-21/kin/`. Decided by Claude (each cheap): k steps by ¼; a kin chip opens
+    `~/Documents/lifeos-review/2026-11-21/kin/`. Decided by Claude (each cheap): k steps by ¼; a kin chip opens
     the pasto's page (scrolling the Elenco to it: not yet); after «+ figlio» the list's search
     shows the copy; a copy is «name (n)», the importer's rule. His pasti show found links only
     (×1, no stepper) until the one-time data job (ADR-0065) stores them. Not yet: the name cap of
@@ -1643,7 +1643,7 @@
     changed):** open, its criteria are always in the box — no «Voto» door — and the head's mini voto
     shows only shut; in `PlanBox` it is zone 3, then the kin, then the actions (his «le azioni sotto
     i parenti»). A head's unit is a size smaller than its number, 12 px more before the mini voto.
-    Photos `LIFEOS/review/2026-11-21/kin/` (flow-sheet-390/320). Decided by Claude: the voto's look
+    Photos `~/Documents/lifeos-review/2026-11-21/kin/` (flow-sheet-390/320). Decided by Claude: the voto's look
     open is today's criteria bar until VIS-107 makes it one bar split by part (step 4).
 163. **21 Nov, his word on §162 (verbatim):** «va bene, ok, il design che riguarda il voto è
     momentaneao, ci lavoriamo dopo, in ogni caso l'icona nei + potevi lasciarla. mentre per la barra
@@ -1660,7 +1660,7 @@
     not only when both are empty — the same rule, never a special case); «+ genitore»'s search is a
     small window (220 px) under the rows, its results scrolling inside, field stuck at its top; the
     multiplier a bare number («1,5»). Found on the way: open, the «+»'s enlarged touch area covered
-    the narrow number — the number now wins its own taps. Photos `review/2026-11-21/kin/`.
+    the narrow number — the number now wins its own taps. Photos `~/Documents/lifeos-review/2026-11-21/kin/`.
 165. **21 Nov, the name cap (his §157, «yc» §158):** one rule in `core/catalog/family.ts` —
     `NAME_MAX` 40, `nameTooLong(name, current)` — used by every gate: `recipeName` (pasti, cibi,
     esercizi, assunzioni; was 80), the catalog verbs' create (was 120) and edit (had none); a name
@@ -1737,7 +1737,7 @@
     then the pasto's own foods, name | grams — a tap on the grams opens − grams + and the trash in
     the row (as a kin's multiplier, §160), so names keep their room at 320 (`setRecipeFood`, steps
     of 10, MOD-23: the children follow). The kin search is a whole band too. Photos
-    `review/2026-11-21/bands/`. Not yet: the voto bar following the view (A1), typing the grams,
+    `~/Documents/lifeos-review/2026-11-21/bands/`. Not yet: the voto bar following the view (A1), typing the grams,
     «Unisci» as a band.
 172. **21 Nov, his word on the bands (verbatim):** «non ci siamo, allora le fasce son troppo larghe,
     inoltre devono essere dello stesso stile del contorno e arrivare a toccarlo, al massimo giusto un
@@ -1779,7 +1779,7 @@
     total − what its parents bring, never below); a row swiped left takes its own part out; the
     first row adds. **Asked:** the micronutrients — Claude's pick: a fifth cell «Micro» in the
     macros' row, picked like a macro, the «Nutrienti» band then shows vitamins and minerals (one
-    selection for everything, no third bar). Photos `review/2026-11-21/bands/grid-sheet-*.png`.
+    selection for everything, no third bar). Photos `~/Documents/lifeos-review/2026-11-21/bands/grid-sheet-*.png`.
 174. **21 Nov, his word on the grid (verbatim):** «non mi piacciono cosi squadrate, e comunque devi
     centrare anche le scritte quando sono in una fascia. e penso possano essere piu strette. inoltre
     devi spaziare meglio, mi sembra tu abbia copiato e incollato i nutrienti anche col loro offset,
@@ -1802,7 +1802,7 @@
     arrivare perché conivolge altre cose. anche per quanto riguarda lo stile della griglia, della
     divisione delle fasce, ecco magari proponimene qualcuno, sempre coerente con il contorno deve
     essere.»
-175. **21 Nov, built on §174 — options to compare, on his pasto** (`review/2026-11-21/grid2/`):
+175. **21 Nov, built on §174 — options to compare, on his pasto** (`~/Documents/lifeos-review/2026-11-21/grid2/`):
     centred everything in its cell (names and amounts too), cells 40 high, table rows 36; the macros
     and **«Micro»** as five cells across the bars' band, each one's parts filling the whole cell
     (the view still switching ingredients · kinds): **over** — icon, number and chevrons over the
@@ -1835,7 +1835,7 @@
     — no header line (the «Micro» cell says «1/11»): a side tile per group («vitamine»,
     «minerali»), each row its name and bar with the need's tick, its «amount / need» on the right,
     on one line. The side labels centred both ways (turned inside their tile). Photos
-    `review/2026-11-21/tiles/`.
+    `~/Documents/lifeos-review/2026-11-21/tiles/`.
 178. **21 Nov, his word on the tiles (verbatim):** «ok, perché i bottoni nutrienti e ingredienti sono
     cosi squadrati? e perché loro e le azioni non hanno quuelle celle? e perché c'è ancora la
     freccia?. e poi ti avevo detto che le cose a comparsa, tipo le esensioni nutrienti e ingredienti
@@ -1853,7 +1853,7 @@
     tiles' rule, a fault of the §177 slice; the «›» is the page's link, kept by PAT-101 though his
     §130 said it goes once everything is in the box; the Ingredienti search is not capped (the kin
     search is, 220 px; the open band 320 px). Next chat, from his words: tasks.md «F».
-179. **21 Nov, built on §178** (`review/2026-11-21/f178/`, «yc» of the next chat): the two halves
+179. **21 Nov, built on §178** (`~/Documents/lifeos-review/2026-11-21/f178/`, «yc» of the next chat): the two halves
     and the actions are tiles (the old «lines» rule that beat them is deleted: F1); no «›» in the
     box (F2); the Ingredienti search capped like the kin's, 220 px, the field on top, the results
     scroll inside, and both searches drawn as tiles (F3, F7); the **kcal a sixth tile**, first,
@@ -1885,7 +1885,7 @@
     alla selezione di uno di quelli, dato che li influenzano immagino. e in generale creare qualcosa
     che sia piu coerente al livello visico con quello che abbiamo costruito fino ad adesso. fammi
     delle proposte»
-182. **21 Nov, built on §180** (`review/2026-11-21/f180/`): «Aggiungi un ingrediente» opens like «+
+182. **21 Nov, built on §180** (`~/Documents/lifeos-review/2026-11-21/f180/`): «Aggiungi un ingrediente» opens like «+
     genitore» — its tile stays (a tap again shuts it), the search in its window under it (220 px,
     `IngredientTable finding`, `.k-findwin`), the table still below; «Chiudi la ricerca» gone. The
     gap between action tiles and between the halves was 0 (an older rule): now the one gap. The
@@ -1918,7 +1918,7 @@
     tutto dovesse andare sulla barra delle misure». Claude misread §180: the shut voto goes back to
     its tile in the head; its number is laid over its own mini skyline, see-through, and the tile's
     padding is smaller. The strip keeps its kinds' split, thin again.
-186. **21 Nov, built on §184–§185** (`review/2026-11-21/f184/`): a misura picked takes the whole row,
+186. **21 Nov, built on §184–§185** (`~/Documents/lifeos-review/2026-11-21/f184/`): a misura picked takes the whole row,
     first; the other five in one row under it; the picked one adds its name, its verdict's word and
     its share of the kcal (W1, built; undo the §184 CSS block). Options shown on the real box by
     injected CSS, nothing else built: **W2** flat — icon, number and arrows left of a long bar, one
@@ -1931,7 +1931,7 @@
     cose affiancate. ah adesso capisco, prende il colore della misura, va bene ci sta. quindi w2.
     comunque vedo un problema di rendering con le calorie. prendono troppo spazio e va a capo. che
     ti avevo detto a riguardo? per quello che invece mi chiedi, riproponimelo, me lo son perso»
-188. **21 Nov, built on §187 (his W2)** (`review/2026-11-21/f187/`): the picked misura on the whole
+188. **21 Nov, built on §187 (his W2)** (`~/Documents/lifeos-review/2026-11-21/f187/`): the picked misura on the whole
     row, as low as the others: icon, number, arrows, then its share («33 % kcal»), its word and its
     name side by side, its bar filling the rest; the name last, the first to give way. The other
     five in one row under it, the kcal a little wider (1.3 shares) so it never wraps; at ≤ 360 px
@@ -1942,7 +1942,7 @@
     misura». His «yc» takes: the names (misure · strumento · canale · comando · filtro), V-A, F1 +
     F3 now (F2 later), a «limiti» section in the Micro band; V-B and V-C shown too. «la palette
     della pile» read as the picked tile's ground in its misura's colour.
-190. **21 Nov, built on §189** (`review/2026-11-21/f189/`): the names into `delta.md` (product.md
+190. **21 Nov, built on §189** (`~/Documents/lifeos-review/2026-11-21/f189/`): the names into `delta.md` (product.md
     §3); **V-A** built in every `PlanBox` (`CriteriaTiles`); V-B (tiles only for lost points) and
     V-C (the voto as a third half, «Voto») shown by CSS on the real box, not built; **F1 + F3**
     built for the pasto (Elenco), the feeds from FD-51; the picked misura's tile in its colour;
@@ -1966,7 +1966,7 @@
     estensioni delle tile, quando hanno potere gerarchico sulla selezione prendono la palette del
     loro colore, mentre tutte le altre che si estendono per lei rimangono di un evidenziamento
     neutro.»
-192. **21 Nov, built on §191** (`review/2026-11-21/f191/`): the voto's tiles a shade apart (a neutral
+192. **21 Nov, built on §191** (`~/Documents/lifeos-review/2026-11-21/f191/`): the voto's tiles a shade apart (a neutral
     ground, the misure keep the box's colour); no colour square; every bar whole, filled to its
     score (the weights are seen in the total's bar, thinner now); more room up and down in every
     tile. **Wide rows** (one rule for both strumenti): a criterion picked takes a row under the
@@ -1990,7 +1990,7 @@
     viene selezionato, esce anche una tile orizzontale che riprende quello che sta scritto in "come
     valutiamo" rispetto a quella selezione? e riprendendo ovviamente la palette della stessa
     eccetera»
-196. **21 Nov, built on §194–§195** (`review/2026-11-21/{a4,f195}/`): **F13** every type's criteria
+196. **21 Nov, built on §194–§195** (`~/Documents/lifeos-review/2026-11-21/{a4,f195}/`): **F13** every type's criteria
     carry a key and a short name (sleep «durata», «continuità», «come stai»; water «a quest’ora»;
     weighing «affidabile», «ritmo», «costanza»; day «obiettivi», «proteine»; session as is).
     **A4** a touched ingredient (its name's tile) or one being edited lights its pieces in every
@@ -2012,7 +2012,7 @@
     ricordo anche qui va attuata la modifica in place dei macro, e non vedo la sua....ineffetti non
     so cosa sto vedendo, anche sotto quella roba con la panca, mmi sebra che mi hai messo cose a
     caso, carine da vedere ma ache scopo? aaaaa short names...hm vabe ok»
-198. **21 Nov, built on §197** (`review/2026-11-21/f197/`): the misura's «Come valutiamo» row gone
+198. **21 Nov, built on §197** (`~/Documents/lifeos-review/2026-11-21/f197/`): the misura's «Come valutiamo» row gone
     (only the voto's stays); the kin rows, the ingredients' rows and the Nutrienti columns 30 px
     high (`--row-h`); the head's value a small tile, its number a size down, «kcal/100» a small
     fraction (`NumUnit`: the unit is one word; only «x/100» is a fraction, «kg/sett.» is not). Claude's
@@ -2044,7 +2044,7 @@
     actions only for now. Order (rec): 1 the timeline's pasto whole; 2 the anatomy into `PlanBox`
     and the cibo (G); 3 sonno, pesata, acqua; 4 sessione and esercizio (E); 5 the rest.
 201. **21 Nov, his word on §200 (verbatim):** «yc». The anatomy and the order approved; H1 first.
-202. **21 Nov, built H1** (`review/2026-11-21/h1/`): the timeline's pasto is the Elenco's box — the
+202. **21 Nov, built H1** (`~/Documents/lifeos-review/2026-11-21/h1/`): the timeline's pasto is the Elenco's box — the
     misure always pickable (the kcal and Micro tiles no longer wait for the ingredients), linked
     to the voto (`CRITERION_SOURCES`), the two halves with its ingredients as a read-only table
     (only the amount; a voce's lines changed in place needs a voce verb, ADR-0007 — next with H2);
@@ -2055,7 +2055,7 @@
     "cena" per esempio puo essere composta da piu pasti o pasti con ingredienti. cosa manca? e poi
     vorrei vederlo per bene nella timeline come viene renderizzato. rileggi quello che c'è da sapere
     su queste cose prima di farle»
-204. **21 Nov, Claude's reading of §203 and proposal** (photos `review/2026-11-21/h1/now-day-*`,
+204. **21 Nov, Claude's reading of §203 and proposal** (photos `~/Documents/lifeos-review/2026-11-21/h1/now-day-*`,
     7 Nov): (1) the title is the role at the row's size — one step up and bold everywhere (his B);
     (2) the multiplier is still PAT-101's porzioni stepper in the actions row («− × 0,5 +») —
     instead the dish becomes a tile under the role, its number before its name as the kin's
@@ -2077,7 +2077,7 @@
     da minimizzati invece, rimane identico all'elenco solo che aggiungi prima l'icona del momento,
     cena pranzo o quel che è. e comunque, fai troppo padding per tutto il contorno esterno e togli
     spazio alle cose. e lo dico anche per i pasti in elenco che avremmo finito»
-206. **21 Nov, built on §205** (`review/2026-11-21/h1/new-day-*`, 7 Nov at 390 and 320): a day's
+206. **21 Nov, built on §205** (`~/Documents/lifeos-review/2026-11-21/h1/new-day-*`, 7 Nov at 390 and 320): a day's
     meal is the Elenco's box, the same size — its dish the title, open a band over it in the head's
     colours with its moment's icon and word and a tick (fatto ⇄ previsto; kit `Box band`, class
     `k-moment`: `k-band` was taken by the sticky band); shut the Elenco's row with the moment's
@@ -2091,7 +2091,7 @@
     comunque ti ricordi i disegni in trasparenza e le animazioni di apertura? come li replicheresti
     qui? e comunque l'icona della cena da aperta rimane una tile separaa rispetto a "cena" e anche
     la spunt adeve essere una tile separata. comunque andiamo avanti e dimmi poi se cambiare chat»
-208. **21 Nov, built on §207** (`review/2026-11-21/h1/v2-*`, `band-box.png`): the moment band is three
+208. **21 Nov, built on §207** (`~/Documents/lifeos-review/2026-11-21/h1/v2-*`, `band-box.png`): the moment band is three
     tiles — the icon, the word, the tick — in the head's colours; the tick filled in the moment's
     colour when done. The box drawing (VIS-42) is back in a box of tiles: over them, see-through
     (10 %), in the lower right corner; shut it turns in once on load and rests, open it grows and
@@ -2114,7 +2114,7 @@
     trasparenza dovrebbe essere altrove perché a destra c'è il voto. e poi quando sono minimizzate
     il padding del contorno non è equidistante dalle tile. e nei pasti la barra dei macro anche ha
     un padding pessimo»
-213. **21 Nov, built: G1–G3 and his §210–§211** (`review/2026-11-21/g/`, his data, 390 · 360 · 320):
+213. **21 Nov, built: G1–G3 and his §210–§211** (`~/Documents/lifeos-review/2026-11-21/g/`, his data, 390 · 360 · 320):
     a cibo's marche are a row of tiles in its box (kit `VariantRow`: «+» first, each marca its name
     and €/kg, the one on in the head's colour; the «Quaker · 5,90 €/kg ▾» chip gone); «+» opens a
     name field in the row, Enter makes the marca with the most used one's label values
@@ -2127,7 +2127,7 @@
     salvati, the search filled, its box open; `?cerca=`), and the moment's tiles shut the box.
     His §211: a pressed tile no longer moves (it went 1 px down), and on touch nothing lights while
     a finger scrolls; a mouse keeps the shade.
-214. **21 Nov, built on his §212** (`review/2026-11-21/shut/`, `sheet-ba-390.png` before/after,
+214. **21 Nov, built on his §212** (`~/Documents/lifeos-review/2026-11-21/shut/`, `sheet-ba-390.png` before/after,
     measured): shut, every box of tiles is 5 px from its contour on all four sides — the strip
     took 10 px at the sides and 9 · 8 above and below, a cibo's row 9 px under its tiles; now the
     strip sits 4 px under the tiles (the tiles' own gap) and 5 px from the contour. Shut, the
@@ -2136,7 +2136,7 @@
 215. **21 Nov, his answers to §214 (verbatim):** the multiplier: «no, semplicemente fai la tile
     meglio. e rimettici il "x"» (the «×» back, after his §163 and §154 removed it); the drawing
     shut: «Lower left (Recommended)» (as built).
-216. **21 Nov, built on his §215** (`review/2026-11-21/g/step-sheet.png`, 390 and 320): the day's
+216. **21 Nov, built on his §215** (`~/Documents/lifeos-review/2026-11-21/g/step-sheet.png`, 390 and 320): the day's
     servings tile reads «× 1,5» again — the number in the display face, bold, the «×» quieter
     before it (`step.prefix`); open, − and + quieter at its sides. The shut drawing stays lower
     left. Undo: drop `prefix` in `EntryRow`.
@@ -2149,7 +2149,7 @@
 219. **21 Nov, his word (verbatim):** «elimina la scritta "proteine", cosi come dagli altri macro o
     misure. spero non ci sia nemmeno nei pasti» (the name a picked misura wrote in its wide cell,
     §184; in pasti too).
-220. **21 Nov, built on his §217–§219** (`review/2026-11-21/g/all-sheet-{390,320}.png`, his data):
+220. **21 Nov, built on his §217–§219** (`~/Documents/lifeos-review/2026-11-21/g/all-sheet-{390,320}.png`, his data):
     a cibo has no «Parti da» any more (registry: its verbs; ACT-28 now «+» on its marche). Its box
     shows all a pasto's does, per 100 g (`linesData`, shared with the pasto): kcal, the macros,
     Micro, the voto; under the marche its values as tiles (kit `FactRow`: Zuccheri, Saturi, Sale,
@@ -2175,7 +2175,7 @@
     CREA, stima, tuo). His pick: «On the marca (Recommended)» — the full view on a cibo, each
     number changed in place, its origin beside it; a value typed with a marca on stays on that
     marca, the others keep the cibo's.
-225. **21 Nov, built on his §224** (`review/2026-11-21/g/micro-sheet.png`; checked on his data,
+225. **21 Nov, built on his §224** (`~/Documents/lifeos-review/2026-11-21/g/micro-sheet.png`; checked on his data,
     local): a cibo's «Nutrienti» with Micro or a macro picked shows every vitamin and mineral, or
     every kind, as on a pasto, each with its origin after its name («USDA», «CREA», «etichetta»,
     «stima», «tuo»; `readEstimateSources`, `originWord`), each number dashed and changed in place
@@ -2209,7 +2209,7 @@
     (D3 and the intake's box on the same anatomy).
 228. **21 Nov, his picks on §227:** create «A box in place (Recommended)»; combinations «Save, mark
     it (Recommended)»; order «Barcode, then create (Recommended)», then the assunzioni.
-229. **21 Nov, built K1 (his §226–§228)** (`review/2026-11-21/g/code-found-390.png`; checked on his
+229. **21 Nov, built K1 (his §226–§228)** (`~/Documents/lifeos-review/2026-11-21/g/code-found-390.png`; checked on his
     data, local): the barcode band in a cibo's box, under its values (kit `BarcodeBand`, feature
     `code-band.tsx`; the camera moved into `barcode-camera.ts`, shared with `BarcodeBox`): opening a
     box raises no keyboard, a tap on the field focuses it, Enter asks; a spinner in the field while
@@ -2219,7 +2219,7 @@
     marca «Barilla» (zuccheri 3 g, saturi 8 g, sale 3 g, NOVA 4, 130 g), then the same code «È
     «Pesto alla genovese»». Camera tile opens a taller band with the picture (tap to focus, as
     before); not tried on a phone here.
-230. **21 Nov, built K2 (his §228 «A box in place»)** (`review/2026-11-21/k2/sheet.png`; checked on
+230. **21 Nov, built K2 (his §228 «A box in place»)** (`~/Documents/lifeos-review/2026-11-21/k2/sheet.png`; checked on
     his data, local): «+ Nuovo cibo» and «+ Nuovo pasto» in the Elenco put an open box at the top
     of the list (kit `NewBox`, feature `MakeInPlace.tsx`), its name a field with focus; Enter
     makes it, Esc or «×» shuts it. A cibo: its name only (every value then typed in its box), a
@@ -2236,7 +2236,7 @@
     cose. e poi non serve avere una cosa cosi grossa. e non ha senso avere quella cosa in alto.
     tutto orribile.» Taken as: K2's look is rejected (the big framed box, its own name field and
     «×», a separate box above the list); redrawn from the tiles, grid and sizing already decided.
-232. **21 Nov, built on §231** (`review/2026-11-21/k2b/sheet-{390,360,320}.png`; his data, local):
+232. **21 Nov, built on §231** (`~/Documents/lifeos-review/2026-11-21/k2b/sheet-{390,360,320}.png`; his data, local):
     no box and no button at the top — adding is **at the end of the list** (PAT-100), as the box's
     tiles (PAT-105: 36 px cells, one 4 px gap, 8 px radius): the dashed «+» square (kit `AddRow`,
     the same naming as the marche's «+», `useNaming`); a tap opens the name field in the row with
@@ -2260,7 +2260,7 @@
     perché è molto piccola altrimenti. quindi magari che prende la tile intera, senza padding».
     Taken as: in the Elenco's cibi and pasti (shut rows), the mini voto has no tile of its own —
     its preview fills the whole cell, edge to edge.
-235. **21 Nov, built on §233–§234** (`review/2026-11-21/k2c/`; his data, local, 390/360/320):
+235. **21 Nov, built on §233–§234** (`~/Documents/lifeos-review/2026-11-21/k2c/`; his data, local, 390/360/320):
     the «+» left the list's end — the cibi's and the pasti's head is one row of tiles (kit
     `ListHead`, in place of the bare search): «Cerca in cibi» · «+» · the camera tile; «+» makes
     what the search holds (with nothing typed the field asks for the name, Enter makes it); a
@@ -2289,7 +2289,7 @@
     under); (2) every informational line is a tile — now those of the Elenco's cibi and pasti;
     (3) «Mostra altri» is not an action (VIS-110 closed on it); (4) the esercizi's head later, with
     E; (5) the assunzioni: talk first, no code.
-237. **21 Nov, built (1)–(2) of §236** (`review/2026-11-21/k2d/`; his data, local, 390/360/320): a
+237. **21 Nov, built (1)–(2) of §236** (`~/Documents/lifeos-review/2026-11-21/k2d/`; his data, local, 390/360/320): a
     shut cibo (and a marca picked) shows the pasto's strip per 100 g — the energy by macro, each
     split by its kinds (`energyStrip`; kinds from its estimates, else the defaults the pasti use);
     every informational line of the Elenco's cibi and pasti is a tile (`.k-infotile`, and the
@@ -2487,6 +2487,81 @@
     estesa». Claude agrees: the time tile leaves the actions row; a tap on the rail's time opens
     the clock under the voce, compact and «Orari» alike. **VIS-60 changes**: the rail's tap no
     longer switches compact ↔ «Orari», only the «Orari» chip does (delta of this change).
+245. **24 Nov, his words:** «il vecchio inbox, ora backlog, è diverso dagli altri, ha un pezzo con
+    tutto il mio testo ad un certo punto, inoltre non mettermi in waiting for you le info di
+    mergiare eccetera» (done on #381: six sections only, his W-04 note quoted under W-04; memory
+    `no-merge-in-waiting`). Then: «the one marked "need your answer" is yc. per il resto, ap yc».
+    **Q-25 (a), built on #381** (*decided by Claude* inside his answer, each undo with it):
+    - Migration 0011: `cycle_steps.step_template_id` and its key go, then `week_layouts`,
+      `cycles_state`, `template_blocks`, `templates`. drizzle-kit's order (DROP … CASCADE first)
+      would have failed on the key it had already taken: written by hand in a safe order.
+      Dry run on his 10 Nov export (main loads it, the branch migrates): 7 cicli, 34 steps and
+      21 step items unchanged, the four tables gone.
+    - The export and an old file's loading lose the four tables; an old file's cicli rows still
+      make their catalog «cycle» (`withCycleItems` reads them as `Legacy` JSON, never loads them).
+      v1's conversion: programs → catalog cicli directly; its day models, week layout and open
+      reminders are counted as dropped in the report. Undo: revert the PR before «migrate v2».
+    - The repair tests of PL-72, PL-61, PL-03 keep running on a database migrated up to 0010
+      (`createTestDb({ before: "0011" })`, the old tables in `schema/legacy-plans.ts`, not
+      exported): the repairs that ran on his data stay proven.
+246. **24 Nov, «ap yc»: the assunzioni, the talk his §236 asked for (no code).** Read first, as the
+    handoff says: his §236 questions; §11 (the dock «Al volo»), §38 and §46 (2a: any assunzione may
+    have a daily goal, water first), §96 («la creatina: un valore costante che o prendo una volta o
+    no al giorno. la caffeina è diverso»), §120 (2) (an assunzione refers to a pasto salvato, the
+    flag goes), §240 (no kcal on its row; «its voto and its energy strip» asked); FD-60…64;
+    OBJ-02, OBJ-26, REL-02, REL-16, ACT-08, ACT-09, ATT-13, ATT-14; `core/food/intake.ts` (the
+    flag is still what the code reads: the move to pasti salvati, FD-64's «Deliver ④», is not
+    built). His five questions, each with Claude's recommendation first — **his pick, Q-30**:
+    1. *«cibi con tot calorie sotto diventano automaticamente assunzioni?»* FD-64 already says
+       **proposed, never forced**: ≤ 4 kcal/100 (EU «energy-free», Reg. 1924/2006) or carrying a
+       compound → offered as an assunzione (in the dock, «Al volo»), he can say no; logged alone
+       above 20 kcal/100 → «ha calorie: lo segno come pasto?». (a) keep it, the new compounds of
+       2. join the trigger (recommended); (b) automatic, no question; (c) only what he marks.
+    2. *«nei micro dovremmo aggiungere… caffeina, taurina, creatina? … le bibite energetiche?»* What
+       an energy drink carries: caffeine (often 32 mg/100 ml; EU labels «elevato tenore di
+       caffeina» over 150 mg/l, Reg. 1169/2011 Annex III 4.1), taurine (≈ 400 mg/100 ml),
+       glucuronolactone, sugars or sweeteners, B vitamins. Sugars and the B vitamins are in the
+       micros already. A new group **«Composti»** beside Vitamine e Minerali, each per 100 with
+       its source, shown only where present: (a) caffeine, creatine (they exist, FD-60) + taurine
+       now; others (beta-alanine, L-carnitine, glucuronolactone) only when one of his foods
+       carries them — PRD-02, no structure without data (recommended); (b) all six now; (c) only
+       caffeine and creatine, as today.
+    3. *«creare valutazioni apposite?»* An assunzione itself has **no voto** (FD-64), and §240's
+       energy strip stays off; **each compound is judged like a limit** (FD-33), with its source:
+       caffeine as FD-62 (day ≤ 400 mg, one dose ≤ 200 mg, bedtime); creatine as FD-63 (stores,
+       no ceiling: 3–5 g/day, Kreider 2017); taurine ≤ 3 g/day (observed safe level, Shao &
+       Hathcock 2008, Regul. Toxicol. Pharmacol. 50(3):376–399; EFSA 2009 found the energy-drink levels of no
+       concern, doi:10.2903/j.efsa.2009.935); beta-alanine one dose ≤ 800 mg, tingling above
+       (Trexler 2015, JISSN 12:30). The word shows only when one is off (as FD-62's pill).
+       (a) that (recommended); (b) a voto per assunzione as for pasti; (c) no judgement.
+    4. *«cosa non hanno e cosa hanno in più rispetto ai cibi?»* Lacks: a role (colazione…), a voto,
+       the energy strip and kcal on its row (§240), a composer. Has more: a **dose** with its name
+       («1 capsula», «3 g»), **one tap** logs it, the compound's own line on the day (caffeine
+       left, creatine stores), «**presa · non presa**» per day (ATT-14, his §96: creatine is
+       yes/no), a **daily goal** when he wants one (2a). It is a pasto salvato underneath (§120):
+       nothing is lost if he logs it as a meal. (a) this list as OBJ-02's ORCA rows
+       (recommended); (b) an ingrediente with a flag, as the code still does.
+    5. *«e la timeline?»* ACT-09 says «on the rail at its hour, as a pasto». (a) A one-line Box at
+       its hour (its glyph, the dose, the compound's line «caffeina 95 mg · a letto ≈ 40 mg»),
+       no silhouette; two within 30 min fold into one line; a dose with no time counts at noon
+       (FD-60) and shows under «Senza orario» (recommended; shown as photos before it is built,
+       design.md rule 1–3); (b) only in the dock «Al volo», not on the rail; (c) as chips under
+       each part of the day.
+    Then, once picked: Deliver ④ (the flag → pasti salvati, his 52 already point there), the
+    «Composti» group, the rail Box — one change slice each, photos first.
+247. **24 Nov, «ap yc», built K3 (his §227 (2), his pick §228 «Save, mark it»)** on #381: FD-08 in
+    the delta; `core/food/plausible.ts` (pure, tested): zuccheri > carboidrati, saturi > grassi,
+    more than 100 g in 100 g, kcal off 4·P + 4·C + 9·G + 2·F, a macro's kinds past its total, a
+    micro above 10× its UL. The cibo's box: one info tile «Da controllare: …» above the barcode
+    band, and the fact tiles of a pair outlined (`--warn`), on the cibo and on its marche.
+    *Decided by Claude*: the kcal check also needs 15 kcal of gap — on his data basil, lemon
+    juice, capers and raspberries were 6–10 kcal off (rounding, acids), not doubts; a sum over
+    100 g names its values in the tile only (outlining a 0 g «Sale» said nothing). Undo: the
+    constants in `plausible.ts`. On his data (local, 124 ingredienti): 6 marked — pistacchi and
+    cipolla disidratata over 100 g (carbs that likely include fibre), carciofi surgelati and cacao
+    whose carb kinds pass the total, aceto balsamico and peperoncino secco whose kcal do not fit
+    their macros. Not done: the macro cells at the top carry no mark yet (the tile names them).
+    Photo: `LIFEOS/review/2026-11-24/ap/doubt-320.png`.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

@@ -254,7 +254,7 @@ def check_spec(root, files):
         if f"{note.name} {digest}" not in inbox:
             yield (WARN, INBOX, None,
                    f"{note.name} changed since it was folded in (sha {digest}): add its new points "
-                   f"to the backlog, then update its line in «Notes folded»")
+                   f"to the backlog, then update its line under «Done»")
 
 
 # The method (ADR-0064): the ORCA tables in docs/spec/orca/ have a fixed schema; a change says its

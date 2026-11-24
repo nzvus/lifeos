@@ -3,6 +3,7 @@
  * for an area's Elenco (its shelves only, map D): foods scored per 100 kcal
  * against today's targets only when their list is shown. Server only.
  */
+import { doubts } from "@/core/food/plausible";
 import { F } from "@lifeos/kit";
 import type { requireOwner } from "@/app/_server/owner";
 import type { getDb } from "@/app/_server/runtime";
@@ -132,7 +133,14 @@ export async function readLibrary(
         .filter((p) => p.key === foodKey || p.key.startsWith(foodKey + ":"))
         .reduce((n, p) => n + Number(p.quantity), 0);
       return q > 0
-        ? [{ key: rc.key, name: rc.name, quantity: q, href: "/cibo/pasto/" + rc.recipeId }]
+        ? [
+            {
+              key: rc.key,
+              name: rc.name,
+              quantity: q,
+              href: "/cibo/pasto/" + rc.recipeId,
+            },
+          ]
         : [];
     });
   const food = foodRows(foods).map((r) => {
@@ -140,6 +148,15 @@ export async function readLibrary(
     if (!scoreFoods) return r;
     const own = judge(r.key, r.values, id, r.of?.["group"]);
     const used = usedIn(r.key);
+    // its values that cannot sit together, label and estimates (FD-08, his §227 (2))
+    const choice = foods.find((f) => f.key === r.key);
+    const odd = doubts(
+      Object.fromEntries(
+        Object.entries({ ...choice?.per100, ...choice?.estimates })
+          .map(([k, x]) => [k, Number(x)] as const)
+          .filter(([, x]) => Number.isFinite(x)),
+      ),
+    );
     // A cibo opens in place (PAT-30 level 1, Deliver ③); each marca redraws it when picked (§130).
     return {
       ...r,
@@ -148,6 +165,7 @@ export async function readLibrary(
         data: own.data,
         ...(own.nova ? { nova: own.nova } : {}),
         ...(used.length ? { usedIn: used } : {}),
+        ...(odd.length ? { doubts: odd } : {}),
       },
       ...(r.products
         ? {

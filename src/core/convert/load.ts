@@ -15,13 +15,11 @@
 import { and, eq, getTableColumns, getTableName, sql, type Column } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT, PgTable } from "drizzle-orm/pg-core";
 import type { V2File, V2TableKey } from "./file";
-import { V2_TABLES, withCycleItems } from "./file";
+import { V2_TABLES, withCycleItems, type Legacy } from "./file";
 
 const SELF: Partial<Record<V2TableKey, string[]>> = {
   catalog_items: ["parentId"],
   entries: ["parentId"],
-  template_blocks: ["anchorBlockId", "baseBlockId"],
-  templates: ["extendsId"],
 };
 /** References that order nothing: written after the table's rows, emptied before they go. */
 const LATER: Partial<Record<V2TableKey, string[]>> = {
@@ -105,7 +103,12 @@ export async function replaceFile(
 }
 
 async function insertAll(tx: Tx, file: V2File, userId: string): Promise<void> {
-  const tables = withCycleItems(file.tables, file.exportedAt || new Date().toISOString());
+  // an old file's Piano tables (gone since 0011) only make its cicli; they are not loaded
+  const tables = withCycleItems(
+    file.tables,
+    file.tables as unknown as Legacy,
+    file.exportedAt || new Date().toISOString(),
+  );
   {
     for (const key of Object.keys(V2_TABLES) as V2TableKey[]) {
       const table = V2_TABLES[key];

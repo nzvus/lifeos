@@ -26,6 +26,15 @@ const NOT_READ: Record<string, string> = {
   "user_settings.assistantModel": "the assistant is parked",
   "user_settings.energyCorrection": "learnt by E4 (counted in the report)",
   "energy_corrections.*": "learnt by E4 (counted in the report)",
+  "day_profiles.*": "old Piano day models, gone with 0011 (Q-25; counted in the report)",
+  "day_program_slots.*":
+    "old Piano day models, gone with 0011 (Q-25; counted in the report)",
+  "day_programs.*": "old Piano day models, gone with 0011 (Q-25; counted in the report)",
+  "reminders.text":
+    "an open reminder's model went with 0011 (Q-25); a done one is an entry",
+  "reminders.repeatDays":
+    "its recurrence was the old Piano model's, gone with 0011 (Q-25)",
+  "reminders.createdAt": "its start was the old Piano model's, gone with 0011 (Q-25)",
   "assistant_conversations.*": "parked (counted in the report)",
   "assistant_messages.*": "parked (counted in the report)",
   "log_entry_items.fiberTypes": "kept on the food: a snapshot holds numbers",

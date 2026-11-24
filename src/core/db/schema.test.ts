@@ -48,8 +48,8 @@ describe("the migrations", () => {
     const rows = await db.execute<{ n: number }>(
       sql`select count(*)::int as n from information_schema.tables where table_schema = 'public'`,
     );
-    // 6 auth + settings + 5 definitions + 10 facts + 8 plans
-    expect(rows.rows[0]!.n).toBe(30);
+    // 6 auth + settings + 5 definitions + 10 facts + 4 plans (30 until 0011 dropped the old Piano's four, Q-25)
+    expect(rows.rows[0]!.n).toBe(26);
   });
 });
 
@@ -163,31 +163,6 @@ describe("exact numbers and shapes", () => {
       .where(eq(s.catalogItems.id, pasta));
     await food(a, "Pasta");
   });
-  it("a block of its own needs a kind and a when; only a difference can remove", async () => {
-    const [t] = await db
-      .insert(s.templates)
-      .values({ userId: a, scope: "day", name: "Lavoro" })
-      .returning({ id: s.templates.id });
-    await expect(
-      db.insert(s.templateBlocks).values({ userId: a, templateId: t!.id, position: 0 }),
-    ).rejects.toThrow();
-    await expect(
-      db.insert(s.templateBlocks).values({
-        userId: a,
-        templateId: t!.id,
-        position: 0,
-        kind: "meal",
-        when: "absolute",
-        removed: true,
-      }),
-    ).rejects.toThrow();
-    await expect(
-      db
-        .insert(s.templates)
-        .values({ userId: a, scope: "week", name: "X", extendsId: t!.id })
-        .returning(),
-    ).resolves.toHaveLength(1);
-  });
   it("a food in a recipe cannot be hard-deleted (the purge removes parts first)", async () => {
     const egg = await food(a, "Uovo");
     const recipe = await food(a, "Frittata", undefined, "recipe");
@@ -232,33 +207,15 @@ describe("deleting a user", () => {
     await db
       .insert(s.trainingSets)
       .values({ userId: c, entryId: ex, position: 0, reps: 8, loadKg: "60" });
-    const [t] = await db
-      .insert(s.templates)
-      .values({ userId: c, scope: "day", name: "Base" })
-      .returning({ id: s.templates.id });
-    const [t2] = await db
-      .insert(s.templates)
-      .values({ userId: c, scope: "day", name: "Derived", extendsId: t!.id })
-      .returning({ id: s.templates.id });
-    const [blk] = await db
-      .insert(s.templateBlocks)
-      .values({
-        userId: c,
-        templateId: t!.id,
-        position: 0,
-        kind: "meal",
-        when: "absolute",
-        atMin: 480,
-        itemId: recipe,
-      })
-      .returning({ id: s.templateBlocks.id });
-    await db.insert(s.templateBlocks).values({
-      userId: c,
-      templateId: t2!.id,
-      position: 0,
-      baseBlockId: blk!.id,
-      removed: true,
-    });
+    // a ciclo with a step and its item (the old Piano tables went with 0011, Q-25)
+    const cycle = await food(c, "PPL", undefined, "cycle");
+    const [step] = await db
+      .insert(s.cycleSteps)
+      .values({ userId: c, cycleId: cycle, position: 0, label: "Push" })
+      .returning({ id: s.cycleSteps.id });
+    await db
+      .insert(s.cycleStepItems)
+      .values({ userId: c, stepId: step!.id, position: 0, itemId: recipe });
     await db
       .insert(s.decisions)
       .values({ userId: c, kind: "day_closed", day: "2026-10-17" });
@@ -267,7 +224,7 @@ describe("deleting a user", () => {
     for (const table of [
       s.catalogItems,
       s.entries,
-      s.templates,
+      s.cycleSteps,
       s.trainingSets,
       s.decisions,
       s.priceObservations,

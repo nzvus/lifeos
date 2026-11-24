@@ -5,6 +5,9 @@
  * zero, so every `npm test` proves they apply. Migrated once per process,
  * then copied.
  */
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle, type PgliteDatabase } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
@@ -12,23 +15,43 @@ import * as schema from "./schema";
 
 export type TestDb = PgliteDatabase<typeof schema>;
 
-let template: Promise<File | Blob> | null = null;
+const templates = new Map<string, Promise<File | Blob>>();
 
-async function migrated(): Promise<File | Blob> {
+/** The migrations folder as it was before `before` ("0011"): a copy whose journal stops there. */
+function folderBefore(before: string): string {
+  const dir = mkdtempSync(join(tmpdir(), "lifeos-migrations-"));
+  cpSync("drizzle", dir, { recursive: true });
+  const path = join(dir, "meta/_journal.json");
+  const journal = JSON.parse(readFileSync(path, "utf8")) as {
+    entries: { tag: string }[];
+  };
+  journal.entries = journal.entries.filter((e) => e.tag < before);
+  writeFileSync(path, JSON.stringify(journal));
+  return dir;
+}
+
+async function migrated(before?: string): Promise<File | Blob> {
   const client = new PGlite();
-  await migrate(drizzle(client, { schema }), { migrationsFolder: "drizzle" });
+  await migrate(drizzle(client, { schema }), {
+    migrationsFolder: before ? folderBefore(before) : "drizzle",
+  });
   const dump = await client.dumpDataDir("none");
   await client.close();
   return dump;
 }
 
-export async function createTestDb(): Promise<{
+/**
+ * `before`: the database as the migrations left it before that one ("0011"), for a repair test
+ * on tables a later migration dropped (their definitions: schema/legacy-plans.ts).
+ */
+export async function createTestDb({ before }: { before?: string } = {}): Promise<{
   db: TestDb;
   client: PGlite;
   close: () => Promise<void>;
 }> {
-  template ??= migrated();
-  const client = new PGlite({ loadDataDir: await template });
+  const key = before ?? "";
+  if (!templates.has(key)) templates.set(key, migrated(before));
+  const client = new PGlite({ loadDataDir: await templates.get(key)! });
   return { db: drizzle(client, { schema }), client, close: () => client.close() };
 }
 
