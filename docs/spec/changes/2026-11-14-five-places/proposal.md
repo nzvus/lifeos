@@ -2675,6 +2675,13 @@
     and say nothing read alone; the stores tiles are rejected with them. Nothing more is built on
     andamento until a study of it is agreed → **Q-38**. Kept on `q33-one-box` until his word on
     the rest: «Composti» open (Q-34), the coffee's day frame (Q-36), no rule over a door's panel.
+257. **24 Nov, his «yc» on Q-38:** (a). Step 1 written, no code: `andamento.md` — voto ·
+    andamento · monitoraggio kept apart, the questions and their instruments (VIS-102), every type
+    with his data and what it is followed by, six rules for a «smart» tile (inside a tile and
+    readable alone; one question, its reference a channel; it picks the notable; «non so» under
+    its data; levels L0–L2; the same tile in every place), where it lives. Found: ATT-65 (added
+    on `q33-one-box`) duplicates ATT-48 «scorte». His corrections on its §9, then step 2: three
+    tiles per question in the kit gallery, photos at 320.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
