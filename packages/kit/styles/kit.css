@@ -7874,15 +7874,33 @@ body > .k-page {
   gap: 4px;
 }
 .k-at {
-  --at-tile: color-mix(in srgb, var(--fam) 9%, var(--sheet));
+  --at-tile: color-mix(in srgb, var(--fam) 8%, var(--sheet));
   position: relative;
   isolation: isolate;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   min-height: 132px;
-  border-radius: var(--r-control);
-  background: var(--at-tile);
+  border-radius: 12px;
+  background:
+    radial-gradient(
+      130% 90% at 100% 0%,
+      color-mix(in srgb, var(--fam) 20%, transparent),
+      transparent 62%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--ink) 3%, transparent),
+      transparent 40%
+    ),
+    var(--at-tile);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--fam) 16%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.k-at-under,
+.k-at-ground {
+  animation: k-lv-in var(--t-box, 0.5s) ease both;
 }
 .k-at.wide {
   grid-column: 1 / -1;
@@ -7927,7 +7945,8 @@ body > .k-page {
 }
 .k-at .v b {
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: 32px;
+  letter-spacing: -0.01em;
   font-weight: 700;
   line-height: 1;
   color: var(--ink);
@@ -7984,9 +8003,19 @@ body > .k-page {
 .k-at-facts .f {
   display: flex;
   flex-direction: column;
-  padding: 6px 8px;
+  padding: 6px 8px 6px 10px;
   border-radius: var(--r-control);
   background: color-mix(in srgb, var(--fam) 10%, var(--sheet));
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--fam) 60%, transparent);
+}
+.k-at-facts .f.good {
+  box-shadow: inset 2px 0 0 var(--herb);
+}
+.k-at-facts .f.warn {
+  box-shadow: inset 2px 0 0 var(--warn);
+}
+.k-at-facts .f.bad {
+  box-shadow: inset 2px 0 0 var(--tomato);
 }
 .k-at-facts .f b {
   font-family: var(--font-display);
@@ -8021,14 +8050,32 @@ body > .k-page {
   position: absolute;
   left: 0;
   right: 0;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--fam) 70%, transparent);
+  border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--fam) 35%, transparent),
+    color-mix(in srgb, var(--fam) 85%, transparent)
+  );
+  transform-origin: bottom;
+  animation: k-at-grow 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 35ms);
+}
+@keyframes k-at-grow {
+  from {
+    transform: scaleY(0);
+    opacity: 0;
+  }
 }
 .k-at-bars .bar.out {
-  background: color-mix(in srgb, var(--warn) 75%, transparent);
+  background: linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--warn) 30%, transparent),
+    color-mix(in srgb, var(--warn) 85%, transparent)
+  );
 }
 .k-at-bars .bar.last {
   background: var(--fam);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--fam) 55%, transparent);
 }
 .k-at-bars .bar.out.last {
   background: var(--warn);
@@ -8085,8 +8132,19 @@ body > .k-page {
 }
 .k-at-strip .cells i {
   aspect-ratio: 1;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  animation: k-at-pop 0.4s cubic-bezier(0.2, 0.8, 0.2, 1.4) both;
+  animation-delay: calc(var(--i, 0) * 18ms);
+}
+.k-at-strip .cells i.good {
+  box-shadow: 0 0 6px color-mix(in srgb, var(--herb) 50%, transparent);
+}
+@keyframes k-at-pop {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
 }
 .k-at-strip .cells i.good {
   background: var(--herb);
@@ -8119,20 +8177,38 @@ body > .k-page {
 .k-at.g-ground:has(.k-at-under) {
   padding-top: 84px;
 }
-.k-at .area {
-  fill: color-mix(in srgb, var(--fam) 22%, transparent);
+.k-at .s0 {
+  stop-color: var(--fam);
+  stop-opacity: 0.42;
+}
+.k-at .s1 {
+  stop-color: var(--fam);
+  stop-opacity: 0;
+}
+.k-at .f0 {
+  stop-color: var(--fam);
+  stop-opacity: 0.3;
+}
+.k-at .f1 {
+  stop-color: var(--fam);
+  stop-opacity: 0.04;
 }
 .k-at .line {
   fill: none;
   stroke: var(--fam);
-  stroke-width: 2;
+  stroke-width: 2.25;
+  stroke-linecap: round;
   vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--fam) 70%, transparent));
 }
 .k-at .goal {
   fill: color-mix(in srgb, var(--herb) 24%, transparent);
 }
-.k-at .fan {
-  fill: color-mix(in srgb, var(--fam) 16%, transparent);
+.k-at .goal {
+  stroke: color-mix(in srgb, var(--herb) 55%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  vector-effect: non-scaling-stroke;
 }
 .k-at .ahead {
   stroke: var(--fam);
@@ -8148,6 +8224,12 @@ body > .k-page {
   border-radius: 999px;
   background: var(--fam);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--fam) 30%, transparent);
+  animation: k-at-pulse 2.4s ease-in-out infinite;
+}
+@keyframes k-at-pulse {
+  50% {
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--fam) 0%, transparent);
+  }
 }
 .k-at .goallb {
   position: absolute;
@@ -8172,7 +8254,46 @@ body > .k-page {
   fill: color-mix(in srgb, var(--fam) 30%, var(--sheet));
   animation: k-at-wave 6s linear infinite;
 }
-.k-at.g-tank .memory polyline {
+.k-at.g-tank .wave.back {
+  bottom: calc(100% + 2px);
+  opacity: 0.45;
+  animation-duration: 9s;
+  animation-direction: reverse;
+}
+.k-at .bubbles i {
+  position: absolute;
+  bottom: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 30%, transparent);
+  animation: k-at-rise 5s ease-in infinite;
+}
+.k-at .bubbles i:nth-child(1) {
+  left: 22%;
+}
+.k-at .bubbles i:nth-child(2) {
+  left: 58%;
+  animation-delay: 1.7s;
+}
+.k-at .bubbles i:nth-child(3) {
+  left: 81%;
+  animation-delay: 3.1s;
+}
+@keyframes k-at-rise {
+  from {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-60px);
+    opacity: 0;
+  }
+}
+.k-at.g-tank .memory path {
   fill: none;
   stroke: var(--ink);
   stroke-opacity: 0.25;
@@ -8222,7 +8343,13 @@ body > .k-page {
   position: absolute;
   inset: auto 0 0 0;
   border-radius: 0 0 3px 3px;
-  background: color-mix(in srgb, var(--fam) 55%, transparent);
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ink) 18%, transparent) 0 18%,
+      transparent 18%
+    ),
+    color-mix(in srgb, var(--fam) 55%, transparent);
   animation: k-at-fill 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 .k-at .glass.today {
@@ -8282,13 +8409,25 @@ body > .k-page {
 }
 .k-at .t {
   position: relative;
-  height: 2px;
+  height: 3px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--fam) 70%, transparent);
+  background: linear-gradient(90deg, var(--moment-dinner), var(--moment-breakfast));
+  opacity: 0.7;
+  transform-origin: left;
+  animation: k-at-draw 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.k-at .t:nth-child(n) {
+  animation-delay: calc(var(--i, 0) * 30ms);
 }
 .k-at .t.last {
-  height: 4px;
-  background: var(--fam);
+  height: 5px;
+  opacity: 1;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--moment-breakfast) 50%, transparent);
+}
+@keyframes k-at-draw {
+  from {
+    transform: scaleX(0);
+  }
 }
 .k-at .axis {
   position: absolute;
@@ -8302,7 +8441,14 @@ body > .k-page {
 @media (prefers-reduced-motion: reduce) {
   .k-at .liquid,
   .k-at .wave,
-  .k-at .glass .in {
+  .k-at .glass .in,
+  .k-at .now,
+  .k-at .bubbles i,
+  .k-at-bars .bar,
+  .k-at-strip .cells i,
+  .k-at .t,
+  .k-at-under,
+  .k-at-ground {
     animation: none;
   }
 }

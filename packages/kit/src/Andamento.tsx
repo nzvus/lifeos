@@ -67,6 +67,23 @@ export type AndamentoData = {
 };
 
 const pct = (n: number) => Math.round(n * 1000) / 10 + "%";
+const r2 = (n: number) => Math.round(n * 100) / 100;
+
+/** A smooth path through the points (Catmull-Rom as cubic Béziers): a line that breathes. Pure. */
+export function curve(p: [number, number][]): string {
+  if (p.length < 2) return "";
+  let d = `M${r2(p[0]![0])},${r2(p[0]![1])}`;
+  for (let i = 0; i < p.length - 1; i++) {
+    const a = p[i - 1] ?? p[i]!;
+    const b = p[i]!;
+    const c = p[i + 1]!;
+    const e = p[i + 2] ?? c;
+    d +=
+      ` C${r2(b[0] + (c[0] - a[0]) / 6)},${r2(b[1] + (c[1] - a[1]) / 6)}` +
+      ` ${r2(c[0] - (e[0] - b[0]) / 6)},${r2(c[1] - (e[1] - b[1]) / 6)} ${r2(c[0])},${r2(c[1])}`;
+  }
+  return d;
+}
 const GROUNDS = new Set(["ground", "tank", "glasses", "threads"]);
 
 export function Andamento({ d, wide = false }: { d: AndamentoData; wide?: boolean }) {
@@ -100,7 +117,7 @@ export function Andamento({ d, wide = false }: { d: AndamentoData; wide?: boolea
           (max > 0 ? ": tocca per " + d.levels[(level + 1) % (max + 1)]!.name : "")
         }
       />
-      {ground && <Ground g={ground} />}
+      {ground && <Ground key={"g" + level} g={ground} />}
       <span className="k-at-words" aria-hidden="true">
         <span className="k-at-top">
           <span className="nm">{d.name}</span>
@@ -120,7 +137,7 @@ export function Andamento({ d, wide = false }: { d: AndamentoData; wide?: boolea
         {level > 0 && <span className="lvname">{lv.name}</span>}
       </span>
       {under.length > 0 && (
-        <span className="k-at-under" aria-hidden="true">
+        <span className="k-at-under" key={"u" + level} aria-hidden="true">
           {under.map((x, i) => (
             <Panel key={x.p + i} x={x} />
           ))}
@@ -148,7 +165,7 @@ function Panel({ x }: { x: AndamentoPanel }) {
         <span className="k-cap">{x.cap}</span>
         <span className="cells">
           {x.cells.map((c, i) => (
-            <i key={"c" + i} className={c} />
+            <i key={"c" + i} className={c} style={{ "--i": i } as CSSProperties} />
           ))}
         </span>
         {x.legend && <span className="lg">{x.legend}</span>}
@@ -185,7 +202,11 @@ function Panel({ x }: { x: AndamentoPanel }) {
                     (i === x.values.length - 1 ? " last" : "")
                   }
                   style={
-                    { bottom: pct(a), height: pct(Math.max(h, 0.02)) } as CSSProperties
+                    {
+                      bottom: pct(a),
+                      height: pct(Math.max(h, 0.02)),
+                      "--i": i,
+                    } as CSSProperties
                   }
                 />
                 {x.labels && <span className="lb">{x.labels[i]}</span>}
@@ -211,21 +232,34 @@ function Ground({ g }: { g: AndamentoPanel }) {
     const all = n - 1 + (g.fan?.steps ?? 0);
     const x = (i: number) => (i / all) * 100;
     const y = (v: number) => 100 - ((v - g.lo) / (g.hi - g.lo)) * 100;
-    const pts = g.smooth.map((v, i) => `${x(i)},${y(v)}`);
+    const pts = g.smooth.map((v, i) => [x(i), y(v)] as [number, number]);
+    const path = curve(pts);
     const lx = x(n - 1);
     const ly = y(g.smooth[n - 1]!);
+    const id = "at-" + g.lo + "-" + g.hi + "-" + n;
     return (
       <span className="k-at-ground" aria-hidden="true">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+              <stop className="s0" offset="0" />
+              <stop className="s1" offset="1" />
+            </linearGradient>
+            <linearGradient id={id + "f"} x1="0" y1="0" x2="1" y2="0">
+              <stop className="f0" offset="0" />
+              <stop className="f1" offset="1" />
+            </linearGradient>
+          </defs>
           {g.goal !== undefined && (
             <rect className="goal" x="0" width="100" y={y(g.goal) - 3} height="6" />
           )}
-          <polygon className="area" points={`0,100 ${pts.join(" ")} ${lx},100`} />
-          <polyline className="line" points={pts.join(" ")} />
+          <path className="area" d={`${path} L${lx},100 L0,100 Z`} fill={`url(#${id})`} />
+          <path className="line" d={path} />
           {g.fan && (
             <>
               <polygon
                 className="fan"
+                fill={`url(#${id}f)`}
                 points={`${lx},${ly} 100,${y(g.fan.to - g.fan.spread)} 100,${y(g.fan.to + g.fan.spread)}`}
               />
               <line className="ahead" x1={lx} y1={ly} x2="100" y2={y(g.fan.to)} />
@@ -243,18 +277,23 @@ function Ground({ g }: { g: AndamentoPanel }) {
   }
   if (g.p === "tank") {
     const h = g.history;
-    const line = h
-      .map((v, i) => `${(i / (h.length - 1)) * 100},${100 - v * 100}`)
-      .join(" ");
+    const line = curve(h.map((v, i) => [(i / (h.length - 1)) * 100, 100 - v * 100]));
     return (
       <span className="k-at-ground" aria-hidden="true">
         <span className="liquid" style={{ height: pct(g.level) }}>
-          <svg className="wave" viewBox="0 0 200 10" preserveAspectRatio="none">
-            <path d="M0 5 Q 12.5 0 25 5 T 50 5 T 75 5 T 100 5 T 125 5 T 150 5 T 175 5 T 200 5 V10 H0 Z" />
-          </svg>
+          {["wave back", "wave"].map((c) => (
+            <svg key={c} className={c} viewBox="0 0 200 10" preserveAspectRatio="none">
+              <path d="M0 5 Q 12.5 0 25 5 T 50 5 T 75 5 T 100 5 T 125 5 T 150 5 T 175 5 T 200 5 V10 H0 Z" />
+            </svg>
+          ))}
+          <span className="bubbles">
+            <i />
+            <i />
+            <i />
+          </span>
         </span>
         <svg className="memory" viewBox="0 0 100 100" preserveAspectRatio="none">
-          <polyline points={line} />
+          <path d={line} />
         </svg>
         <span className="full">{g.fullLabel}</span>
       </span>
@@ -294,7 +333,9 @@ function Ground({ g }: { g: AndamentoPanel }) {
             <span
               key={"t" + i}
               className={"t" + (i === g.nights.length - 1 ? " last" : "")}
-              style={{ left: X(n.bed), width: X(n.wake - n.bed) }}
+              style={
+                { left: X(n.bed), width: X(n.wake - n.bed), "--i": i } as CSSProperties
+              }
             />
           ))}
         </span>
