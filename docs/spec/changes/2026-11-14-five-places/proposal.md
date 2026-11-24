@@ -2818,6 +2818,18 @@
     comportamenti con selezione intelligente e visualizzazione eccetera.»
     Where it went: the day's card is §265 + R-267 (b)(c)(f); the pages (Piano renamed or replaced,
     Andamento and Obiettivi redone) are W-05's study, after the types (R-267 (g)) — **Q-40**.
+269. **24 Nov night, his «ap yc», R-267 (b)+(c) built on `andamento-tiles`** (no PR: design.md
+    rule 3, his eyes first): the day's card has levels (VIS-70) — a tap on its sky goes to the
+    next, three dots by the title, kept per piece: 0 the hero · 1 the macros with their zones,
+    «Ricalcola la settimana», the criteria · 2 limits and vitamins, energy, goal, cost, creatine.
+    «Nutrienti e dettagli» is gone into the levels (PRD-19). Scrolled past, the band at the top
+    (PAT-102) wears the hero's sky and starts with its voto and kcal: one piece on top, not two.
+    Measured at 320 and 390 on his 10 Nov: no overflow, no console error; photos in
+    `LIFEOS/review/2026-11-24/hero-levels/`.
+    *Decided by Claude*: each level adds to the one before (the weather's way, VIS-75), not
+    replaces it (undo: render only `levels[level-1]` in `DayHero.tsx`); the tap is the sky and the
+    numbers, not the macros or tiles (they keep their own taps); the band's head is the voto over
+    the kcal, a tap goes back to the card (undo: drop `lead` in `day-page.tsx`).
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
