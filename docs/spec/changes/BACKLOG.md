@@ -10,17 +10,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-- **Q-29** The review photos (his 24 Nov: «ci sono troppe foto dell'app. non si possono
-  eliminare?… non so convenga a livello di token»). Counted 24 Nov: `LIFEOS/review/` holds 2 141
-  png, 182 MB, synced to his phone; the folders older than a week hold 1 545 (95 MB), of which
-  1 331 are cited by the spec, the proposal or the memory. A photo costs tokens only when Claude
-  opens one: that habit changes now (memory `fewer-photos`: numbers first, 320 px first).
-  Options: (a) in the folders older than a week, delete each 390/360 photo that has a 320 twin
-  (771, 28 MB) and the photos nothing cites (214, 8 MB); the scripts and index pages stay, so any
-  photo can be taken again; the list of what went is written in each folder (recommended; a
-  delete, so your answer); (b) move the old folders off Syncthing (off the phone, nothing
-  deleted; the cited paths then point elsewhere); (c) keep everything.
-
 - **Q-25** Drop the old Piano tables (`templates`, `template_blocks`, `week_layouts`,
   `cycles_state`; Q-23 (a)'s second half). Since 12 Nov nothing in the app reads them; only the
   export, loading old files and merge still touch them, to keep their rows. Migration 0010 ran
@@ -67,6 +56,21 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Done
 
+- 2026-11-24 → done at his word «can you do a and b? and update the spec with substitution?»:
+  880 photos deleted (771 wide copies with a 320 twin, 109 cited nowhere; a list in each folder,
+  `deleted-2026-11-24.txt`), then the folders of 13–21 Nov moved off Syncthing to
+  `~/Documents/lifeos-review/` (this machine only); 79 links in the proposal, `bars-study.md`,
+  `RULES_LOG.md` and the memory point there now (archives left as history). Syncthing's review
+  folder: 182 → 76 MB. **Q-29** The review photos (his 24 Nov: «ci sono troppe foto dell'app. non si possono
+  eliminare?… non so convenga a livello di token»). Counted 24 Nov: `LIFEOS/review/` holds 2 141
+  png, 182 MB, synced to his phone; the folders older than a week hold 1 545 (95 MB), of which
+  1 331 are cited by the spec, the proposal or the memory. A photo costs tokens only when Claude
+  opens one: that habit changes now (memory `fewer-photos`: numbers first, 320 px first).
+  Options: (a) in the folders older than a week, delete each 390/360 photo that has a 320 twin
+  (771, 28 MB) and the photos nothing cites (214, 8 MB); the scripts and index pages stay, so any
+  photo can be taken again; the list of what went is written in each folder (recommended; a
+  delete, so your answer); (b) move the old folders off Syncthing (off the phone, nothing
+  deleted; the cited paths then point elsewhere); (c) keep everything.
 - 2026-11-24 → this file's shape, `/triage`, `/autopilot`, the Syncthing inbox (his «yc» on Q-28
   (a), proposal §244): **Q-28** one shape for the inbox, backlog and skills across repos, and
   **W-06** The user, 14 Nov, «ap yc» on fleet P-017 (one shape per shared feature): the inbox
