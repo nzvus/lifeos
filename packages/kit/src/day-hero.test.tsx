@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { DayHero } from "./DayHero";
+import { DayHero, DayHeroLead } from "./DayHero";
+import { PartsBand } from "./PartsBand";
 
 describe("DayHero: the day's card as its instrument (VIS-61, MOD-56 frame day; §264)", () => {
   const d = {
@@ -29,5 +30,35 @@ describe("DayHero: the day's card as its instrument (VIS-61, MOD-56 frame day; �
     ].map((m) => Number(m[1]));
     expect(xs.length).toBeGreaterThan(2);
     expect(xs.every((x, i) => i === 0 || x >= xs[i - 1]!)).toBe(true);
+  });
+  it("has levels (VIS-70, §267 (b)): the sky is the tap, three dots, a level's content only once reached", () => {
+    const h = renderToStaticMarkup(
+      <DayHero
+        d={{ ...d, levels: [<p key="a">macro e criteri</p>, <p key="b">tutto</p>] }}
+      />,
+    );
+    expect(h).toContain('class="k-dh-tap"');
+    expect(h.match(/<i class="(on)?"><\/i>/g)).toHaveLength(3);
+    expect(h).toContain("tocca per macro e criteri");
+    // the server draws level 0: nothing of the levels yet
+    expect(h).not.toContain("macro e criteri</p>");
+    // without levels: no button, no dots
+    expect(renderToStaticMarkup(<DayHero d={d} />)).not.toContain("k-dh-tap");
+  });
+  it("lives on in the band at the top (§267 (c)): its sky, its voto and kcal before the bars", () => {
+    expect(renderToStaticMarkup(<DayHeroLead d={d} />)).toMatch(
+      /86.*1\.300.*2\.100 kcal/,
+    );
+    const band = renderToStaticMarkup(
+      <PartsBand
+        data={{ foods: [], macros: [{ key: "protein" as const, v: 80, t: 160 }] }}
+        anchor="x"
+        label="Il giorno"
+        lead={<DayHeroLead d={d} />}
+        sky={{ ["--sky-a" as string]: "red" }}
+      />,
+    );
+    expect(band).toContain("k-band sky");
+    expect(band).toContain("k-band-lead");
   });
 });

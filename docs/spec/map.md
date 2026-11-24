@@ -5,12 +5,12 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **42** · screen components outside the kit: **86** · kit pieces: **68**
+- routes: **42** · screen components outside the kit: **87** · kit pieces: **69**
 - components that take input (a form, a field): **41**
 - components where a quantity, a time or a date is typed: **18**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **20**
 - components with an inline `style`: **8**
-- kit pieces no screen uses: **14** · components no route reaches: **0**
+- kit pieces no screen uses: **13** · components no route reaches: **0**
 
 ## 1. Where a quantity, a time or a date is typed
 One row per component. The target is one way to type each of them (VIS-86, PAT-13, PAT-61).
@@ -43,7 +43,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
 | `app/(app)/kit/clock-sample.tsx` | 21 | ClockPicker, Field | — | 1 |
-| `app/(app)/oggi/day-page.tsx` | 804 | AreaFilter, Box, DateNav, DayHero, Glyph, Nutrients, NutrientsL0, PartsBand | 2 form | 2 |
+| `app/(app)/oggi/day-page.tsx` | 743 | AreaFilter, Box, Criteria, DateNav, DayHero, DayHeroLead, Nutrients, NutrientsL0, PartsBand | 2 form | 2 |
 
 ### features/account (5)
 | component | lines | kit pieces | by hand | routes |
@@ -178,10 +178,10 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ## 4. The kit's pieces and who uses them
 | piece | used by (files) | where |
 |---|---|---|
-| `Box` | 32 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (32) |
+| `Box` | 33 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (33) |
 | `PageHeader` | 29 | app/(app)/[area]/[type]/[id]/new-forms.tsx, app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx … (29) |
 | `Field` | 21 | app/(app)/kit/clock-sample.tsx, features/account/SettingsForm.tsx, features/account/ThemePicker.tsx … (21) |
-| `Glyph` | 12 | app/(app)/kit/listhead-sample.tsx, app/(app)/oggi/day-page.tsx, features/day/DayView.tsx … (12) |
+| `Glyph` | 12 | app/(app)/kit/listhead-sample.tsx, features/day/DayEnergy.tsx, features/day/DayView.tsx … (12) |
 | `List` | 12 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (12) |
 | `AreaFilter` | 7 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (7) |
 | `Find` | 7 | features/day/EntryRow.tsx, features/food/FoodSearch.tsx, features/gallery/Pieces.tsx … (7) |
@@ -218,7 +218,9 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Andamento` | 1 | app/(app)/kit/andamento-sample.tsx |
 | `Confirm` | 1 | features/gallery/Pieces.tsx |
 | `ContextLine` | 1 | features/gallery/Pieces.tsx |
+| `Criteria` | 1 | app/(app)/oggi/day-page.tsx |
 | `DateNav` | 1 | app/(app)/oggi/day-page.tsx |
+| `DayHeroLead` | 1 | app/(app)/oggi/day-page.tsx |
 | `EntryDetails` | 1 | features/day/EntryRow.tsx |
 | `EntryHeader` | 1 | features/gallery/Pieces.tsx |
 | `FactRow` | 1 | app/(app)/kit/edit-sections.tsx |
@@ -233,7 +235,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `ThingBox` | 1 | app/(app)/kit/rename-sample.tsx |
 | `Why` | 1 | features/gallery/Pieces.tsx |
 | `ChipRow` | 0 | **no screen** (inside the kit only, or unused) |
-| `Criteria` | 0 | **no screen** (inside the kit only, or unused) |
 | `CriteriaTiles` | 0 | **no screen** (inside the kit only, or unused) |
 | `DoneCells` | 0 | **no screen** (inside the kit only, or unused) |
 | `DoneDay` | 0 | **no screen** (inside the kit only, or unused) |

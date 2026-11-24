@@ -22,7 +22,10 @@ import {
   F,
   Glyph,
   energyStrip,
+  Criteria,
   DayHero,
+  DayHeroLead,
+  skyStyle,
   Nutrients,
   NutrientsL0,
   PartsBand,
@@ -91,7 +94,7 @@ import {
   type ScoreContext,
   mealWhen,
 } from "@/features/day/score";
-import { OpenBox } from "@/features/day/OpenBox";
+import { DayEnergy } from "@/features/day/DayEnergy";
 import { readPricedDay } from "@/features/day/priced";
 import { weekRhythm } from "@/features/day/rhythm";
 import {
@@ -451,6 +454,18 @@ export async function DayPage({
   // With something still planned, the day's end too: «previsto» alone read as a total
   // lower than what was already spent (his screenshot, 3 Nov).
   const wholeCost = food && plannedCost ? costOf("done", "planned") : null;
+  const hero = dayHero({
+    items,
+    date,
+    clock,
+    score,
+    targets,
+    nowMinute,
+    priced,
+    tune,
+    night,
+    creatine,
+  });
   // An entry ticked done from ⊕: its toast on arrival, with «Annulla».
   const { fatto, previsto } = await searchParams;
   const ticked =
@@ -613,121 +628,43 @@ export async function DayPage({
       )}
       {food && whole && (
         <section className="k-block g3" aria-label="Il giorno" id="oggi-giorno">
-          {/* Levels (VIS-40, «Oggi a livelli» step 3): closed = the verdict and where the energy
-              comes from; open = kcal and the four macros; the limits and vitamins, then the
-              energy, the goal, the cost and creatine, each behind a door. */}
-          {/* the day's card as its own instrument (his §264, inbox 24 Nov): its sky by the
-              hour, its energy building up against the target's pace, the voto, the andamenti;
-              the levels and doors below it keep everything it had */}
+          {/* the day's card as its own instrument (his §264, inbox 24 Nov), with levels (his §267
+              (b), VIS-70): 0 the hero · 1 the macros with their zones, the criteria · 2 every
+              nutrient, the energy, the cost; the old «Nutrienti e dettagli» box is gone into them */}
           <DayHero
             d={{
-              ...dayHero({
-                items,
-                date,
-                clock,
-                score,
-                targets,
-                nowMinute,
-                priced,
-                tune,
-                night,
-                creatine,
-              }),
+              ...hero,
               macros: <NutrientsL0 data={whole.nutrients} />,
+              levelKey: "oggi.giorno.hero",
+              levels: [
+                <>
+                  <Nutrients data={whole.nutrients} part="main" />
+                  {thisWeek && targets?.basis?.expenditureKcal !== undefined && (
+                    <form action={recomputeTargets} className="k-line end">
+                      <button type="submit" className="k-btn link">
+                        Ricalcola la settimana
+                      </button>
+                    </form>
+                  )}
+                  {score && <Criteria data={score} />}
+                </>,
+                <>
+                  <Nutrients data={whole.nutrients} part="rest" />
+                  <DayEnergy
+                    line={line}
+                    priced={priced}
+                    nowMinute={nowMinute}
+                    plannedBurn={plannedBurn}
+                    tune={tune}
+                    eatenCost={eatenCost}
+                    plannedCost={plannedCost}
+                    wholeCost={wholeCost}
+                    creatine={tookCreatine ? null : creatine}
+                  />
+                </>,
+              ],
             }}
           />
-          <OpenBox
-            entry={{
-              ...whole.entry,
-              title: "Nutrienti e dettagli",
-              // its criteria stay one tap away (PRD-19: nothing he had is lost)
-              ...withScore(score),
-              strip: energyStrip(whole.nutrients),
-            }}
-            levelKey="oggi.giorno.livelli"
-            doors={[
-              {
-                key: "rest",
-                label: common.doors.limits,
-                panel: <Nutrients data={whole.nutrients} part="rest" />,
-              },
-              ...(priced ||
-              line ||
-              eatenCost ||
-              plannedCost ||
-              (creatine && !tookCreatine)
-                ? [
-                    {
-                      key: "energy",
-                      label: common.doors.energy,
-                      ...(priced
-                        ? { value: dayTotalText(priced, tune).replace(/\s*±.*/, "") }
-                        : {}),
-                      panel: (
-                        <div className="k-stack g3">
-                          {line && (
-                            <a
-                              className="k-line k-plain"
-                              href="/oggi/andamento/obiettivi"
-                            >
-                              <Glyph of={{ fam: "goal" }} size="m" />
-                              <span className="k-body">{line}</span>
-                            </a>
-                          )}
-                          {priced && (
-                            <div className="k-stack g2" aria-label="Energia del giorno">
-                              <p className="k-body">
-                                {dayBurnLine(
-                                  priced,
-                                  nowMinute === null ? null : nowMinute / 1440,
-                                  plannedBurn,
-                                  tune,
-                                )}
-                              </p>
-                              {dayPieces(priced, tune).map((e) => (
-                                <Box key={e.title} density="row" rail={false} entry={e} />
-                              ))}
-                              <a className="k-btn link" href="/oggi/andamento">
-                                La settimana in Andamento ›
-                              </a>
-                            </div>
-                          )}
-                          {(eatenCost || plannedCost) && (
-                            <p className="k-line g1 k-meta" aria-label="Costo del giorno">
-                              <Glyph of={{ fam: "money" }} size="s" />
-                              <span>
-                                {[
-                                  "Costo " + (eatenCost ?? "—"),
-                                  plannedCost ? "ancora da mangiare " + plannedCost : "",
-                                  wholeCost ? "a fine giornata " + wholeCost : "",
-                                ]
-                                  .filter(Boolean)
-                                  .join(" · ")}
-                              </span>
-                            </p>
-                          )}
-                          {creatine && !tookCreatine && (
-                            <p className="k-line g1 k-meta" aria-label="Creatina">
-                              <Glyph of={{ fam: "drink", kind: "supplement" }} size="s" />
-                              <span>Creatina · {creatineWords(creatine)}</span>
-                            </p>
-                          )}
-                        </div>
-                      ),
-                    },
-                  ]
-                : []),
-            ]}
-          >
-            <Nutrients data={whole.nutrients} part="main" />
-            {thisWeek && targets?.basis?.expenditureKcal !== undefined && (
-              <form action={recomputeTargets} className="k-line end">
-                <button type="submit" className="k-btn link">
-                  Ricalcola la settimana
-                </button>
-              </form>
-            )}
-          </OpenBox>
         </section>
       )}
       {food && whole && (
@@ -737,6 +674,8 @@ export async function DayPage({
           data={dayByMeal(whole.nutrients, items, kinds, (i) => present(i).title)}
           anchor="oggi-giorno"
           label="Il giorno"
+          lead={<DayHeroLead d={hero} />}
+          sky={skyStyle(nowMinute)}
         />
       )}
       <section className="k-section g3" aria-label="La giornata">

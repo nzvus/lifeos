@@ -1,3 +1,4 @@
+"use client";
 /**
  * DayHero — the day's card redrawn as its own instrument (his §264 and his inbox note of 24 Nov:
  * «la scheda generale del giorno… voti che andamenti… grafici diversi… bello da vedere»; MOD-56
@@ -8,17 +9,16 @@
  *   from waking to bed), so ahead or behind reads at a glance; now pulses on the curve;
  * - its words: the voto, glowing, with its word; the kcal against the target; the four macros;
  *   under them the day's andamenti as tiles, each opening where it is followed (Andamento).
+ * Levels (VIS-70, his §267 «non puoi fare più livelli della scheda?»): a tap on its sky goes to
+ * the next level, after the last back to 0, three dots say where, the level kept per piece:
+ * 0 the hero · 1 + `levels[0]` (the macros with their zones, the criteria) · 2 + `levels[1]`
+ * (every nutrient, the energy, the cost). Each level adds; nothing the day had is lost (PRD-19).
+ * Scrolled past, it lives on as the band at the top (`PartsBand` with `DayHeroLead`, his §267 (c)).
  * Drawn by tokens; the motion stops under reduced motion (VIS-90).
  */
-import type { CSSProperties, ReactNode } from "react";
-
-/** The sky's two colours and the body by the hour (DayPart's table, VIS-61). */
-function skyAt(h: number): { a: string; b: string; sun: boolean } {
-  if (h >= 6 && h < 12) return { a: "--macro-carbs", b: "--moment-breakfast", sun: true };
-  if (h >= 12 && h < 18) return { a: "--macro-fat", b: "--warn", sun: true };
-  if (h >= 18 && h < 21) return { a: "--warn", b: "--moment-dinner", sun: true };
-  return { a: "--moment-dinner", b: "--moment-dinner", sun: false };
-}
+import type { ReactNode } from "react";
+import { nextLevel, useLevel } from "./levels";
+import { skyAt, skyStyle } from "./sky";
 
 /** The day drawn from 6:00 to 24:00 (minutes of the logical day). */
 const FROM = 6 * 60;
@@ -40,11 +40,35 @@ export type DayHeroData = {
   /** The four macros (the caller's `NutrientsL0`), and the day's andamenti as tiles. */
   macros?: ReactNode;
   facts?: { v: string; w: string; tone?: "good" | "warn" | "bad"; href?: string }[];
+  /** What each level after 0 adds, in order (at most two), and the key that keeps the level. */
+  levels?: ReactNode[];
+  levelKey?: string;
 };
+
+/** The hero shrunk to the head of the band at the top: the voto glowing and the kcal. */
+export function DayHeroLead({
+  d,
+}: {
+  d: Pick<DayHeroData, "score" | "eaten" | "target">;
+}) {
+  return (
+    <span className="k-dh-lead">
+      {d.score && <b style={{ color: d.score.tone }}>{d.score.value}</b>}
+      <span>
+        <b>{d.eaten}</b>
+        {d.target && " / " + d.target} kcal
+      </span>
+    </span>
+  );
+}
 
 const pct = (n: number) => Math.round(n * 1000) / 10 + "%";
 
+const LEVEL_WORDS = ["il giorno", "macro e criteri", "tutti i nutrienti e l'energia"];
+
 export function DayHero({ d }: { d: DayHeroData }) {
+  const max = Math.min(d.levels?.length ?? 0, 2);
+  const [level, next] = useLevel(d.levelKey ?? "dayhero", max, 0);
   const top =
     Math.max(
       d.targetKcal ?? 0,
@@ -87,20 +111,27 @@ export function DayHero({ d }: { d: DayHeroData }) {
     d.now === null ? 0.5 : Math.min(1, Math.max(0, (d.now - FROM) / (TO - FROM)));
   const bx = 8 + arc * 84;
   const by = 30 - Math.sin(arc * Math.PI) * 22;
-  return (
-    <div
-      className="k-dh"
-      style={{ "--sky-a": `var(${sky.a})`, "--sky-b": `var(${sky.b})` } as CSSProperties}
-    >
+  // spans, not divs: the head sits inside the level's button
+  const head = (
+    <>
       <span className="k-dh-sky" aria-hidden="true">
         <span
           className={sky.sun ? "sun" : "moon"}
           style={{ left: pct(bx / 100), top: by + "px" }}
         />
       </span>
-      <div className="k-dh-words">
+      <span className="k-dh-words">
         <span className="k-dh-top">
-          <span className="nm">{d.title}</span>
+          <span className="nm">
+            {d.title}
+            {max > 0 && (
+              <span className="k-lv" aria-hidden="true">
+                {Array.from({ length: max + 1 }, (_, i) => (
+                  <i key={i} className={i <= level ? "on" : ""} />
+                ))}
+              </span>
+            )}
+          </span>
           <span className="kcal">
             <b>{d.eaten}</b>
             {d.target && <span> / {d.target} kcal</span>}
@@ -112,8 +143,8 @@ export function DayHero({ d }: { d: DayHeroData }) {
             <span>{d.score.word}</span>
           </span>
         )}
-      </div>
-      <div className="k-dh-plot" aria-hidden="true">
+      </span>
+      <span className="k-dh-plot" aria-hidden="true">
         <svg className="k-dh-ground" viewBox="0 0 100 100" preserveAspectRatio="none">
           {d.targetKcal !== null && (
             <line className="pace" x1="0" y1="100" x2="100" y2={Y(d.targetKcal)} />
@@ -131,7 +162,28 @@ export function DayHero({ d }: { d: DayHeroData }) {
             style={{ left: pct(nowX / 100), top: pct(lastDone[1] / 100) }}
           />
         )}
-      </div>
+      </span>
+    </>
+  );
+  return (
+    <div className={"k-dh lv" + level} style={skyStyle(d.now)}>
+      {max > 0 ? (
+        <button
+          type="button"
+          className="k-dh-tap"
+          onClick={next}
+          aria-label={
+            "Il giorno, " +
+            LEVEL_WORDS[level] +
+            ": tocca per " +
+            LEVEL_WORDS[nextLevel(level, max)]
+          }
+        >
+          {head}
+        </button>
+      ) : (
+        head
+      )}
       {d.macros && <div className="k-dh-macros">{d.macros}</div>}
       {d.facts && d.facts.length > 0 && (
         <div className="k-dh-facts">
@@ -149,6 +201,14 @@ export function DayHero({ d }: { d: DayHeroData }) {
             ),
           )}
         </div>
+      )}
+      {d.levels?.slice(0, max).map(
+        (node, i) =>
+          level > i && (
+            <div key={i} className="k-dh-level">
+              {node}
+            </div>
+          ),
       )}
     </div>
   );
