@@ -326,3 +326,8 @@
   («integratore · scorte ≈ 61 % · in aumento»), pills and help paragraphs become tiles, type by
   type with H3–H5. WHEN a text node sits in a Box outside a tile THEN `e2e/layout.spec.ts` fails
   (the check to build, its baseline only shrinks). [his §251]
+- **PAT-105** adds (his §251, «quelle righe orizzontali»): a door's panel opens under its door with
+  space only, no rule over it (VIS-04).
+- **VIS-43** adds (his Q-35 (a), 24 Nov): a type followed in time (andamento: assunzione, acqua,
+  passi; and the «both» types, his §254) shows its last 14 days as mini cells in the voto's spot
+  of the shut row, the size of the mini skyline (yes/no → cells, VIS-102).

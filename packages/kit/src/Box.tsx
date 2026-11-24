@@ -11,6 +11,7 @@
  * client component (never from a server page: a function cannot cross);
  * the same for `acts`, the row's actions (tick, skip) in its trail.
  */
+import type { DoneState } from "./Done";
 import { NumUnit } from "./NumUnit";
 import type { CSSProperties, ReactNode } from "react";
 import { Glyph } from "./Glyph";
@@ -46,6 +47,11 @@ export type BoxEntry = {
   nameHref?: string;
   /** Its score (E7): the skyline behind it, the parts when it opens; missing parts named. */
   score?: CriteriaData;
+  /**
+   * What has no voto but is followed in time (his Q-35 (a), 24 Nov: «tile di andamento»): its last
+   * days, oldest first, in the voto's spot of the shut row as mini cells (VIS-102: yes/no → cells).
+   */
+  trend?: { cells: DoneState[]; aria: string };
 };
 
 /** A box's band (his §205): its moment's word and a tick, over the head when open. */
@@ -284,6 +290,13 @@ export function Box({
           <span className="line" />
         </span>
       )}
+      {dense && !expanded && !e.score && e.trend && (
+        <span className="k-dtrend" role="img" aria-label={e.trend.aria}>
+          {e.trend.cells.map((c, i) => (
+            <span key={i} className={"c " + c} />
+          ))}
+        </span>
+      )}
       {dense && !expanded && e.score && e.score.value !== null && (
         // The number beside it, in its band's colour: kept when the drawing is
         // too small to read (≤ 360 px), never a row with no score at all (UI-102).
@@ -469,7 +482,7 @@ export function Box({
               ) : (
                 <span className="k-head">{headInner}</span>
               )}
-              {(headActs.length > 0 || (dense && e.score && !expanded)) && (
+              {(headActs.length > 0 || (dense && (e.score || e.trend) && !expanded)) && (
                 <span className="k-trail">
                   {miniVoto}
                   {headActs.map((a) => (

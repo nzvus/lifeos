@@ -18,6 +18,7 @@
 | ATT-14 | OBJ-02 | presa | — | done | yes/no | cells | 0 | goal | ◐ | bars-study §22.5 (not wired to his logs) |
 | ATT-63 | OBJ-02 | nome della dose («1 capsula», «misurino») | — | category | name | word | 0 | — | ✓ | FD-64; his Q-30 (4)(a) |
 | ATT-64 | OBJ-02 | composto (caffeina · creatina · taurina) | — | amount | reach | bar | 1 | fascia | ✓ | FD-65; his Q-30 (2)(3) |
+| ATT-65 | OBJ-02 | scorte e andamento («scorte ≈ 61 % · in aumento») | — | amount | name | word | 1 | — | ✓ | FD-40; his Q-35 (a), 24 Nov |
 | ATT-15 | OBJ-03 | ml | water.ml | amount | reach | bar | 0 | target | ✓ | FD-70…73; 74 |
 | ATT-16 | OBJ-03 | ora | — | time | rhythm | rail | 0 | — | ✓ | bars-study §22.6 |
 | ATT-17 | OBJ-05 | durata | session.durationMin | time | rhythm | rail | 0 | — | ✓ | TR-01; 45 |

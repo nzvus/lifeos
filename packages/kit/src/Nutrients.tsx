@@ -110,6 +110,13 @@ export function Nutrients({
     (cells?.lit && !cells.lit.includes(k) && picked !== k ? " dim" : "");
   const place = (k: string): CSSProperties =>
     wide.includes(k) ? { order: wide.indexOf(k) - 10 } : {};
+  // Only micros (an assunzione's «Composti», Q-34 (a)): its groups open, no macro rows, no rules.
+  if (micros && macros.length === 0 && !kcal)
+    return (
+      <div className="k-stack g3">
+        <MicroGroups groups={micros.groups} open />
+      </div>
+    );
   return (
     <div className="k-stack g3">
       {main && kcal && !inline && focus === undefined && (
@@ -358,67 +365,73 @@ export function Nutrients({
           </button>
           <div className={"k-reveal" + (open === "micro" ? " on" : "")}>
             <div>
-              <div className="k-kinds g3 flat">
-                {micros.groups.map((g) => {
-                  // A micro is a macro's row (VIS-50/52, his 19 Nov «gli stessi criteri delle
-                  // macro»): its name and amount / target, the full-width bar in its colour, the
-                  // target's tick, the zones ruler with its amounts, the tip in its zone's colour.
-                  const row = (i: (typeof g.items)[number]) => (
-                    <div
-                      key={i.name}
-                      className="k-mrow k-mmicro"
-                      role="img"
-                      aria-label={i.aria}
-                    >
-                      <span className="k-line between">
-                        <span className="k-label">{i.name}</span>
-                        <span className="k-num b2">
-                          {i.amount}
-                          {i.target && <span className="k-meta"> / {i.target}</span>}
-                        </span>
-                      </span>
-                      <span className={"k-track" + (i.strip ? " zoned" : "")}>
-                        <span
-                          className="k-seg"
-                          style={{ width: i.w, background: i.color }}
-                        />
-                        {i.mark && <span className="k-mark" style={{ left: i.mark }} />}
-                        {i.strip && <Fascia strip={i.strip} />}
-                      </span>
-                    </div>
-                  );
-                  const fine = g.items.filter((i) => i.ok);
-                  return (
-                    <div key={g.name} className="k-stack">
-                      <span className="k-cap">{g.name}</span>
-                      {/* rows for what is not fine; the fine ones on one line (PAT-40, his 19 Nov) */}
-                      {g.items.filter((i) => !i.ok).map(row)}
-                      {fine.length > 0 && (
-                        <Condensed
-                          label={WORDS.fine}
-                          remember={"micro.ok." + g.name}
-                          names={fine.map((i) => (
-                            <>
-                              <span
-                                className="k-cid"
-                                style={{ background: i.color }}
-                                aria-hidden="true"
-                              />{" "}
-                              {i.name}
-                            </>
-                          ))}
-                        >
-                          <div className="k-stack">{fine.map(row)}</div>
-                        </Condensed>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+              <MicroGroups groups={micros.groups} />
             </div>
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+type MicroGroup = NonNullable<ReturnType<typeof nutrientsL1>["micros"]>["groups"][number];
+
+/**
+ * The micros' groups (VIS-50/52): each its title and its rows. `open`: every row drawn, none
+ * folded under «A posto» — a box whose misure are only one group (an assunzione's «Composti»,
+ * his Q-34 (a), 24 Nov).
+ */
+function MicroGroups({ groups, open = false }: { groups: MicroGroup[]; open?: boolean }) {
+  return (
+    <div className="k-kinds g3 flat">
+      {groups.map((g) => {
+        // A micro is a macro's row (VIS-50/52, his 19 Nov «gli stessi criteri delle
+        // macro»): its name and amount / target, the full-width bar in its colour, the
+        // target's tick, the zones ruler with its amounts, the tip in its zone's colour.
+        const row = (i: (typeof g.items)[number]) => (
+          <div key={i.name} className="k-mrow k-mmicro" role="img" aria-label={i.aria}>
+            <span className="k-line between">
+              <span className="k-label">{i.name}</span>
+              <span className="k-num b2">
+                {i.amount}
+                {i.target && <span className="k-meta"> / {i.target}</span>}
+              </span>
+            </span>
+            <span className={"k-track" + (i.strip ? " zoned" : "")}>
+              <span className="k-seg" style={{ width: i.w, background: i.color }} />
+              {i.mark && <span className="k-mark" style={{ left: i.mark }} />}
+              {i.strip && <Fascia strip={i.strip} />}
+            </span>
+          </div>
+        );
+        const fine = open ? [] : g.items.filter((i) => i.ok);
+        return (
+          <div key={g.name} className="k-stack">
+            {/* one group alone behind its door: the door already names it (Q-34 (a)) */}
+            {!(open && groups.length === 1) && <span className="k-cap">{g.name}</span>}
+            {/* rows for what is not fine; the fine ones on one line (PAT-40, his 19 Nov) */}
+            {g.items.filter((i) => open || !i.ok).map(row)}
+            {fine.length > 0 && (
+              <Condensed
+                label={WORDS.fine}
+                remember={"micro.ok." + g.name}
+                names={fine.map((i) => (
+                  <>
+                    <span
+                      className="k-cid"
+                      style={{ background: i.color }}
+                      aria-hidden="true"
+                    />{" "}
+                    {i.name}
+                  </>
+                ))}
+              >
+                <div className="k-stack">{fine.map(row)}</div>
+              </Condensed>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

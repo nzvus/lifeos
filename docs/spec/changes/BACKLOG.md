@@ -62,6 +62,9 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Decided by Claude
 
+- **24 Nov, his «yc ap» on Q-34/35/36** (`q33-one-box`, no PR until he sees the photos): the
+  assunzione's andamento cells, stores tiles, «Composti» open, the coffee's day frame; the rule
+  over every door's panel gone (proposal §255, its undo there).
 - **24 Nov, his §251** (#382): the day's criteria tile says «Come valutiamo» as the Elenco's;
   the hold to rename fills the title's tile (no white outline), the field in the tile's tone;
   VIS-111 written (proposal §252).

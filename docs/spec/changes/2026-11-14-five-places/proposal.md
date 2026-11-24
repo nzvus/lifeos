@@ -2665,6 +2665,25 @@
     esercizio, pesata, sonno. The way it is drawn ((a)–(c)) is still his.
 255. **24 Nov, his «yc ap»** on Q-34, Q-35, Q-36: (a) on all three. Built on `q33-one-box`, one
     type at a time, photos at 320 before any PR (design.md rules 1–3).
+    Built (the assunzione first; photos `LIFEOS/review/2026-11-24/q33/ap.html`, his 9 Nov):
+    - Q-34 (a): `Nutrients` with only micros draws its groups open, every row its bar, none folded
+      under «A posto», no «Vitamine e minerali» row (kit `MicroGroups`, test
+      `nutrients-lone.test.tsx`).
+    - Q-35 (a): the shut row shows the last 14 days of its compound as mini cells in the voto's
+      spot (kit `BoxEntry.trend`, `.k-dtrend`; `core/food/compound-days.ts`, one query shared with
+      the creatine stores, DB-tested); open, the stores are two tiles («scorte ≈ 61 %», «in
+      aumento», ATT-65), the line under the head is gone (VIS-111).
+    - Q-36 (a), the coffee: its «Composti» bar is the day's caffeine once it is drunk, against
+      400 mg (MOD-56 frame day); creatine and taurine keep their dose.
+    - His «righe orizzontali» (§251): the rule over every door's panel is gone (kit
+      `.k-doorpanel`), so for every box at once, not only here.
+    *Decided by Claude* (each undo in one place): the cells follow the compound the voce carries,
+    creatine first (`MAIN` in `features/day/compounds.ts`); a day counts when any done voce had
+    that compound (not only this same assunzione); the stores are a word tile (ATT-65 «word»), the
+    tank instrument later; a lone group behind its door has no second title (`MicroGroups`); a
+    coffee's day frame counts the timed doses up to it, a planned one its own dose. Not done:
+    the head's cells for sessione, esercizio, pesata, sonno (both, his §254), the day frame for
+    the pasto and the sessione — next, one type at a time.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

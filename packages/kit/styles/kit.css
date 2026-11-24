@@ -683,6 +683,31 @@ textarea {
   border-radius: var(--r-mark);
   gap: 2px;
 }
+/* his Q-35 (a): a type followed in time shows its last days in the voto's spot — mini cells
+   the size of the mini skyline, taken in its family's colour, missed faint, planned hatched */
+.k-dtrend {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  width: 52px;
+  height: 24px;
+}
+.k-dtrend .c {
+  flex: 1;
+  min-width: 2px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--fam) 14%, var(--sheet));
+}
+.k-dtrend .c.done {
+  background: var(--fam);
+}
+.k-dtrend .c.planned {
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--fam) 50%, transparent) 0 2px,
+    transparent 2px 4px
+  );
+}
 .k-sky.mini .col {
   min-width: 3px;
 }
@@ -4473,6 +4498,11 @@ button.k-link {
     width: 36px;
     height: 20px;
   }
+  .k-trail .k-dtrend {
+    width: 36px;
+    height: 20px;
+    gap: 1px;
+  }
   .k-vsky .col,
   .k-trail .k-sky.mini .col {
     min-width: 3px;
@@ -5008,11 +5038,11 @@ button.k-link {
 .k-door .k-meta {
   font-variant-numeric: tabular-nums;
 }
+/* a door's panel: space only, no rule over it (his §251 «quelle righe orizzontali, le hai lasciate
+   dalla vecchia versione»; VIS-04: colour and space separate, never a line) */
 .k-doorpanel {
   position: relative;
   margin-top: var(--sp-2);
-  padding-top: 12px;
-  border-top: 1px solid var(--hairline);
 }
 /* behind a door the panel's own line is the only one (two lines and two paddings, 19 Nov) */
 .k-doorpanel > .k-parts {

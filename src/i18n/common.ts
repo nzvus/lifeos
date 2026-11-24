@@ -47,6 +47,7 @@ export const common = {
     context: "Contesto",
     servings: "Porzioni",
     compound: "Composti",
+    stores: "Scorte",
   } as Record<string, string>,
   states: {
     saved: "Salvato",

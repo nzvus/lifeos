@@ -3,13 +3,11 @@
  * (dossiers/compounds.md §4): the done eaten entries' lines whose food has a
  * `creatine` compound, one narrow query. By the compound, never by the name.
  */
-import { and, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
 import type { Db } from "../db/db";
-import { catalogValues, entries, entryLines, entryValues } from "../db/schema";
 import { addDays, type IsoDate } from "../engines/time";
-import { ownedBy, type Owner } from "../identity/owner";
-import { EATEN_KINDS } from "../kinds";
+import type { Owner } from "../identity/owner";
 import { readNumbers } from "../goals/read";
+import { readCompoundLines } from "./compound-days";
 import { CREATINE_WINDOW, creatineOn, dosesByDay, type CreatineState } from "./creatine";
 
 export async function readCreatineDoses(
@@ -17,41 +15,13 @@ export async function readCreatineDoses(
   owner: Owner,
   day: IsoDate,
 ): Promise<Map<IsoDate, number>> {
-  const rows = await db
-    .select({
-      day: entries.day,
-      quantity: entryLines.quantity,
-      per100: catalogValues.num,
-      servings: sql<string | null>`(
-        select ${entryValues.num}::text from ${entryValues}
-        where ${entryValues.entryId} = ${entries.id} and ${entryValues.field} = 'servings'
-      )`,
-    })
-    .from(entryLines)
-    .innerJoin(
-      entries,
-      and(eq(entries.id, entryLines.entryId), eq(entries.userId, entryLines.userId)),
-    )
-    .innerJoin(
-      catalogValues,
-      and(
-        eq(catalogValues.itemId, entryLines.itemId),
-        eq(catalogValues.userId, entryLines.userId),
-        eq(catalogValues.field, "creatine"),
-      ),
-    )
-    .where(
-      and(
-        ownedBy(entries, owner),
-        inArray(entries.kind, [...EATEN_KINDS]),
-        eq(entries.status, "done"),
-        isNull(entries.deletedAt),
-        gte(entries.day, addDays(day, -CREATINE_WINDOW)),
-        lte(entries.day, day),
-      ),
-    );
+  const rows = await readCompoundLines(db, owner, addDays(day, -CREATINE_WINDOW), day, [
+    "creatine",
+  ]);
   return dosesByDay(
-    rows.flatMap((r) => (r.per100 === null ? [] : [{ ...r, per100: r.per100 }])),
+    rows.flatMap((r) =>
+      r.per100 === null ? [] : [{ ...r, day: r.day as IsoDate, per100: r.per100 }],
+    ),
   );
 }
 

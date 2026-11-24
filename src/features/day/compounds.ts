@@ -27,6 +27,9 @@ import { creatineWords, type CreatineState } from "@/core/food/creatine";
 import { caffeineBedRange, levelAt, LEVEL_WORDS } from "@/core/engines/targets";
 import { lineTotals } from "@/core/food/totals";
 import { isEaten } from "@/core/kinds";
+import { takenCells, type CompoundDays } from "@/core/food/compound-days";
+import type { Compound } from "@/core/food/compounds";
+import type { IsoDate } from "@/core/engines/time";
 import type { PlanSlot } from "@lifeos/kit";
 import { planSlots } from "@/features/box/slots";
 import { COMPOUNDS_GROUP, compoundItems } from "./nutrients";
@@ -92,7 +95,7 @@ export function withCompounds(
       of: { fam: "drink", kind: "supplement" },
       title: "Creatina",
       value: F.num(c.creatine, "g"),
-      meta: "integratore" + (ctx.creatine ? " · " + creatineWords(ctx.creatine) : ""),
+      // its stores are a tile of the open box now (ATT-65, VIS-111), not a line under the head
     };
   return {
     ...entry,
@@ -158,15 +161,22 @@ function caffeineNotes(
 }
 
 /**
- * An assunzione's box (Q-33 (a), target.md §8.4 (1); OBJ-02, ATT-64): the pasto's box without
- * voto and halves, its misure the «Composti» it brings, each against the day's limit (FD-65).
- * Only for a voce with no energy (a meal's compounds stay its pills); none: no compounds.
+ * An assunzione's box (Q-33 (a), target.md §8.4 (1); OBJ-02): the pasto's box without voto and
+ * halves. Its misure are the «Composti» it brings (ATT-64, FD-65), in the day's frame (his Q-36
+ * (a), MOD-56): a coffee's bar is the day's caffeine once it is drunk, against 400 mg; the others
+ * their dose. Its state is a tile, not a line (ATT-65, VIS-111): the creatine stores. Only for a
+ * voce with no energy (a meal's compounds stay its pills); none: no compounds.
  */
 export function intakeSlots(i: DayItem, ctx: CompoundContext): PlanSlot[] {
   const c = compoundsOf(i, ctx.compounds);
   const kcal = Number(lineTotals(i.lines, servingsOf(i))["kcal"] ?? 0);
-  const items = compoundItems(c);
-  if (kcal > 0 || items.length === 0) return [];
+  if (kcal > 0 || compoundItems(c).length === 0) return [];
+  const upTo = i.start?.getTime();
+  const dayCaffeine =
+    c.caffeine > 0 && upTo !== undefined
+      ? ctx.doses.filter((d) => d.at.getTime() <= upTo).reduce((a, d) => a + d.mg, 0)
+      : c.caffeine;
+  const items = compoundItems({ ...c, caffeine: Math.max(dayCaffeine, c.caffeine) });
   return planSlots("intake", {
     compound: {
       nutrients: {
@@ -174,5 +184,38 @@ export function intakeSlots(i: DayItem, ctx: CompoundContext): PlanSlot[] {
         micros: { summary: "", groups: [{ name: COMPOUNDS_GROUP, items }] },
       },
     },
+    ...(c.creatine > 0 && ctx.creatine
+      ? { stores: { words: creatineWords(ctx.creatine).split(" · ") } }
+      : {}),
   });
+}
+
+/** The compound an assunzione is followed by: the one it carries, creatine first. */
+const MAIN: Compound[] = ["creatine", "caffeine", "taurine"];
+const COMPOUND_NAME: Record<Compound, string> = {
+  creatine: "Creatina",
+  caffeine: "Caffeina",
+  taurine: "Taurina",
+};
+
+/**
+ * Its andamento (his Q-35 (a)): the last days, taken or not, in the voto's spot of the shut row
+ * (ATT-14, yes/no → cells, VIS-102). None for a voce with energy or no compound.
+ */
+export function intakeTrend(
+  i: DayItem,
+  ctx: CompoundContext,
+  days: CompoundDays,
+  day: IsoDate,
+): BoxEntry["trend"] | undefined {
+  const c = compoundsOf(i, ctx.compounds);
+  const kcal = Number(lineTotals(i.lines, servingsOf(i))["kcal"] ?? 0);
+  const k = MAIN.find((x) => c[x] > 0);
+  if (kcal > 0 || !k) return undefined;
+  const cells = takenCells(days.get(k), day);
+  const taken = cells.filter((x) => x === "done").length;
+  return {
+    cells,
+    aria: COMPOUND_NAME[k] + ": presa " + taken + " giorni su " + cells.length,
+  };
 }

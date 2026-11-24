@@ -3,7 +3,12 @@ import type { DayItem } from "@/core/day";
 import { kindRegistry } from "@/core/kinds";
 import { caffeineLeft } from "@/core/food/compounds";
 import { details } from "./details";
-import { caffeineDoses, withCompounds, type CompoundContext } from "./compounds";
+import {
+  caffeineDoses,
+  intakeSlots,
+  withCompounds,
+  type CompoundContext,
+} from "./compounds";
 import { present } from "./present";
 
 const reg = kindRegistry();
@@ -181,10 +186,13 @@ describe("caffeine and creatine as the boards draw them", () => {
   it("creatine alone is a supplement with its days; inside a meal, a pill", () => {
     const alone = item("meal", { lines: [line("Creatina", "creatine", "3.4", "0")] });
     const e = withCompounds(present(alone), alone, ctx);
-    expect(plain([e.title, e.value, e.meta])).toEqual([
-      "Creatina",
-      "3,4 g",
-      "integratore · scorte ≈ 76 % · in aumento",
+    expect(plain([e.title, e.value])).toEqual(["Creatina", "3,4 g"]);
+    // its stores: a tile of the open box, no line under the head (ATT-65, VIS-111; his Q-35 (a))
+    expect(e.meta ?? "").not.toContain("scorte");
+    const stores = intakeSlots(alone, ctx).find((x) => x.key === "stores");
+    expect(stores && "words" in stores ? plain(stores.words) : null).toEqual([
+      "scorte ≈ 76 %",
+      "in aumento",
     ]);
     const meal = item("meal", {
       lines: [

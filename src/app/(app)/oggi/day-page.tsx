@@ -95,6 +95,7 @@ import {
   caffeineDoses,
   compoundsOf,
   intakeSlots,
+  intakeTrend,
   withCompounds,
   type CompoundContext,
 } from "@/features/day/compounds";
@@ -124,6 +125,7 @@ import { AREA_HREF, areaOf, areaOfFam, areaHrefs } from "@/features/places";
 import { costWords, entryCost, sumCosts } from "@/core/food/cost";
 import { creatineWords } from "@/core/food/creatine";
 import { readCreatine } from "@/core/food/creatine-read";
+import { readCompoundDays } from "@/core/food/compound-days";
 import { usualBedMinute } from "@/core/food/compounds";
 import { isEaten } from "@/core/kinds";
 
@@ -289,6 +291,8 @@ export async function DayPage({
   };
   // The creatine stores every day once taken in the window (FOOD-40): one narrow read.
   const creatine = await readCreatine(db, owner, date);
+  // the days each compound was taken: an assunzione's andamento (his Q-35 (a))
+  const compoundDays = await readCompoundDays(db, owner, date);
   // A day with a dose says it on the dose's row; the others in «Il giorno».
   const tookCreatine = items.some(
     (i) => i.status === "done" && compoundsOf(i, kinds).creatine > 0,
@@ -407,6 +411,10 @@ export async function DayPage({
       details: hasDetails(d) ? d : null,
       servings: servingsOf(i),
       slots: intakeSlots(i, ctx),
+      ...(() => {
+        const trend = intakeTrend(i, ctx, compoundDays, date);
+        return trend ? { trend } : {};
+      })(),
       id: i.id,
       status: i.status,
       running: isRunning(i),

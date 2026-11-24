@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { DayItem } from "@/core/day";
 import { kindRegistry } from "@/core/kinds";
-import { intakeSlots, type CompoundContext } from "./compounds";
+import { intakeSlots, intakeTrend, type CompoundContext } from "./compounds";
 
 const reg = kindRegistry();
 const item = (kind: string, lines: DayItem["lines"]): DayItem => ({
@@ -63,5 +63,36 @@ describe("an assunzione is the pasto's box without voto (Q-33; OBJ-02, ATT-64, F
       [],
     );
     expect(intakeSlots(item("intake", [line("acqua", "200")]), c)).toEqual([]);
+  });
+
+  it("a coffee in the day's frame: the day's caffeine once drunk (his Q-36 (a), MOD-56)", () => {
+    const at = new Date("2026-11-09T13:00:00Z");
+    const c = {
+      ...ctx({ espresso: { caffeine: "212" } }),
+      doses: [
+        { at: new Date("2026-11-09T07:00:00Z"), mg: 100 },
+        { at, mg: 85 },
+        { at: new Date("2026-11-09T18:00:00Z"), mg: 85 },
+      ],
+    };
+    const s = intakeSlots(
+      { ...item("intake", [line("espresso", "40")]), start: at },
+      c,
+    )[0]!;
+    if (!("nutrients" in s)) throw new Error("not a nutrients slot");
+    expect(Math.round(s.nutrients.micros!.groups[0]!.items[0]!.v)).toBe(185);
+  });
+
+  it("its andamento: the last 14 days of its compound, today last (his Q-35 (a); ATT-14)", () => {
+    const c = ctx({ mono: { creatine: "100" } });
+    const t = intakeTrend(
+      item("intake", [line("mono", "3.4")]),
+      c,
+      new Map([["creatine", new Set(["2026-11-09", "2026-11-07"])]]),
+      "2026-11-09",
+    );
+    expect(t?.cells).toHaveLength(14);
+    expect(t?.cells.slice(-3)).toEqual(["done", "missed", "done"]);
+    expect(t?.aria).toBe("Creatina: presa 2 giorni su 14");
   });
 });

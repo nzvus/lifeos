@@ -66,6 +66,7 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
     ["ATT-14", "taken", 0, "yes/no"],
     ["ATT-63", "doseName", 0, "name"],
     ["ATT-64", "compound", 1, "reach"],
+    ["ATT-65", "stores", 1, "name"],
   ]),
   water: s([
     ["ATT-15", "ml", 0, "reach", "water.ml"],
