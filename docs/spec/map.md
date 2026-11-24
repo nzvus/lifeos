@@ -5,12 +5,12 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **42** · screen components outside the kit: **83** · kit pieces: **64**
+- routes: **42** · screen components outside the kit: **83** · kit pieces: **65**
 - components that take input (a form, a field): **39**
 - components where a quantity, a time or a date is typed: **17**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **20**
 - components with an inline `style`: **8**
-- kit pieces no screen uses: **15** · components no route reaches: **0**
+- kit pieces no screen uses: **16** · components no route reaches: **0**
 
 ## 1. Where a quantity, a time or a date is typed
 One row per component. The target is one way to type each of them (VIS-86, PAT-13, PAT-61).
@@ -236,6 +236,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Recurrence` | 0 | **no screen** (inside the kit only, or unused) |
 | `SheetInline` | 0 | **no screen** (inside the kit only, or unused) |
 | `Swipe` | 0 | **no screen** (inside the kit only, or unused) |
+| `TimeInput` | 0 | **no screen** (inside the kit only, or unused) |
 | `Toast` | 0 | **no screen** (inside the kit only, or unused) |
 | `VariantRow` | 0 | **no screen** (inside the kit only, or unused) |
 | `Verdict` | 0 | **no screen** (inside the kit only, or unused) |

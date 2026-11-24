@@ -115,3 +115,4 @@ export { inPlaceCommit, type InPlaceCommit } from "./inplace";
 export { whySections, isUnknown, unknownWords, type WhyDeclaration } from "./why";
 export { Why } from "./Why";
 export { Unknown } from "./Unknown";
+export { TimeInput, typedTime, clockTime, TIME_PATTERN } from "./TimeInput";
