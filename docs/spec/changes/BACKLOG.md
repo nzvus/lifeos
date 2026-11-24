@@ -10,6 +10,12 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+- **Q-41** After his «no non ci siamo» on the day's card (proposal §272): (a) stop the card now
+  and complete the types first (Q-33 step 2 on `q33-one-box`: each type's box, levels and
+  andamento), then redo the card from scratch as pieces that grow in place, no repeats
+  (recommended: his own «forse avevo ragione»); (b) redo the card now on those rules, types
+  after; (c) both: the types first, but keep the day-to-day swipe (§270) as the one piece to
+  ship now.
 - **Q-37** A «both» type (sessione, esercizio, pesata, sonno; his §254) has a voto and an
   andamento, but the shut row has one spot (VIS-43). (a) shut: the voto chip; open: the
   andamento cells as a tile beside the criteria (the shut row stays one line at 320, F8)
@@ -25,7 +31,7 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 - **R-267** His §267, nine items (a)–(i), one per line in the proposal. Order proposed by Claude
   (his to change): (b)+(c) DayHero levels and sticky, (e) day-to-day swipe, (f) weather in the
-  hero's sky — built on `andamento-tiles`, §269–§271, for his eyes · (d) the rest of Oggi in the same language · (h) Aggiungi in place · (i) the quick
+  hero's sky — built on `andamento-tiles` §269–§271, **rejected 24 Nov (§272), waits on Q-41** · (d) the rest of Oggi in the same language · (h) Aggiungi in place · (i) the quick
   bar with anything · (g) the summary tiles after the types are complete. Each a design → photos
   at 320 first (design.md rules 1–3); (b)–(f) on `andamento-tiles` with DayHero.
 

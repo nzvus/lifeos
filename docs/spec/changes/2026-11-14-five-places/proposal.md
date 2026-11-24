@@ -2850,6 +2850,21 @@
     *Decided by Claude*: the tile first among the tiles, the panel opened under them and kept
     (undo: `weather` in `day-page.tsx`, the `under` prop back to `WeatherCard`); a clear sky draws
     nothing more than the sun.
+272. **24 Nov night, his words on §269–§271 (verbatim):** «no non ci siamo, non devi essere
+    ripetitivo con le informazioni, inoltre non mi piacciono tutte quelle infomrazioni libere e
+    padding e spaziature e dimensioni eccessive. bisogna rifare un po tutto. cioe piuttosto vorrei
+    che si espandessere gli elementi che gia ci sono. inoltre quando diventa una barra sopra è
+    orribile, lo hai fatto malissimo, non si capisce molto, troppo piccole. e poi mi sembra tu
+    abbia solo copiato e incollato la vecchia versione sulla nuova, non mi hai stupito per nulla,
+    niente innovazioni eccetera. forse avevo ragione, vanno prima completati i tipi. e poi il meto
+    non si da distinguere molto in quelle versioni.»
+    Taken as: §269–§271 rejected as built. (1) No information twice: level 1 repeated the kcal and
+    the macros the hero already showed. (2) A level grows the pieces already there (the thin
+    macro bars become the ruled bars in place), never adds a second copy under them. (3) No loose
+    text, less padding and space, smaller sizes (VIS-111 tileification). (4) The band on top
+    must be redesigned, legible, bigger. (5) Something new, not the old boxes pasted in. (6) The
+    weather must be clearly recognisable. (7) His «vanno prima completati i tipi» → **Q-41**.
+    Kept on the branch, not merged; the swipe (§270) was not named.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
