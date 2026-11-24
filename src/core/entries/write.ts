@@ -11,7 +11,7 @@ import type { Db } from "../db/db";
 import { entries, entryLines, entryLineValues, entryValues } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { instantAt, localParts, type DayClock, type IsoDate } from "../engines/time";
-import { kindRegistry } from "../kinds";
+import { isEaten, kindRegistry } from "../kinds";
 import type { CheckedEntry, CheckedLine } from "./check";
 import { readTiming } from "../account/timing";
 import { stateAt, TIMING_DEFAULTS } from "./timing";
@@ -376,7 +376,8 @@ export async function setEntryTime(
     if (!row) return undefined;
     const day = row.day as IsoDate;
     // a wall time before the day's boundary is the night after (a DayMin past 1440)
-    const dayMin = minute === null ? null : minute < clock.boundaryMin ? minute + 1440 : minute;
+    const dayMin =
+      minute === null ? null : minute < clock.boundaryMin ? minute + 1440 : minute;
     const startAt = dayMin === null ? null : instantAt(day, dayMin, clock);
     const endAt =
       startAt && row.startAt && row.endAt
@@ -483,6 +484,52 @@ export async function setEntryServings(
 }
 
 /**
+ * One line's quantity of a live eaten voce changed where it shows (his §261: «modificare le
+ * quantità degli ingredienti anche nella timeline… come nell'elenco»): only this voce, its
+ * snapshot kept (ADR-0007, FD-93) — the pasto it came from does not change. 0 < quantity ≤ 5000.
+ * Answers the quantity it had, for «Annulla»; undefined when nothing changed.
+ */
+export async function setEntryLineQuantity(
+  db: Db,
+  owner: Owner,
+  id: string,
+  lineId: string,
+  quantity: number,
+): Promise<string | undefined> {
+  if (!(quantity > 0) || quantity > LINE_MAX) return undefined;
+  return db.transaction(async (tx) => {
+    const kind = await lockedKind(tx, owner, id);
+    if (!kind || !isEaten(kind)) return undefined;
+    const where = and(
+      ownedBy(entryLines, owner),
+      eq(entryLines.entryId, id),
+      eq(entryLines.id, lineId),
+    );
+    const [was] = await tx
+      .select({ q: entryLines.quantity })
+      .from(entryLines)
+      .where(where);
+    if (!was) return undefined;
+    await tx
+      .update(entryLines)
+      .set({ quantity: String(+quantity.toFixed(2)) })
+      .where(where);
+    return String(Number(was.q));
+  });
+}
+const LINE_MAX = 5000;
+
+/** A live voce's type, its row locked for the change that follows; undefined when not his. */
+async function lockedKind(tx: Tx, owner: Owner, id: string): Promise<string | undefined> {
+  const [row] = await tx
+    .select({ kind: entries.kind })
+    .from(entries)
+    .where(and(ownedBy(entries, owner), eq(entries.id, id), isNull(entries.deletedAt)))
+    .for("update");
+  return row?.kind;
+}
+
+/**
  * One number of a live voce replaced (null: removed) when its type `fits`, under a row lock.
  * Answers the value it had (null: none), for «Annulla»; undefined when nothing changed.
  */
@@ -495,12 +542,8 @@ async function replaceNum(
   num: number | null,
 ): Promise<string | null | undefined> {
   return db.transaction(async (tx) => {
-    const [row] = await tx
-      .select({ kind: entries.kind })
-      .from(entries)
-      .where(and(ownedBy(entries, owner), eq(entries.id, id), isNull(entries.deletedAt)))
-      .for("update");
-    if (!row || !fits(row.kind)) return undefined;
+    const kind = await lockedKind(tx, owner, id);
+    if (!kind || !fits(kind)) return undefined;
     const where = and(
       ownedBy(entryValues, owner),
       eq(entryValues.entryId, id),

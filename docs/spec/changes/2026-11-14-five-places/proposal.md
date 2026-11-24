@@ -2706,6 +2706,27 @@
     fascia), Sonno. Findings in his data: +100 kcal a day over the expenditure (why the weight is
     flat); 72,3 by 20 Dec needs ≈ 1.230 kcal a day; Sundays log ≈ 1.323 kcal (likely unlogged
     meals); bedtime varies ±1 h 20, waking ±40 min. ML answer in the photos page (`andamento/`).
+261. **24 Nov, his words (verbatim):** «comunque devo poter essere in grado di modificare le quantità
+    degli ingredienti anche nella timeline, non solo tramite i multiplier. insomma come
+    nell'elenco. si per pasti, che per ingredienti messi singolarmente o gruppi di ingredienti.
+    senti ma invece non abbiamo trattato le stime o come si chiamano»
+    Built on #382: an ingredient's amount typed in the day's open box, as in the Elenco —
+    `setEntryLineQuantity` (`core/entries/write.ts`, DB-tested) changes one line of that voce only
+    (FD-93, ADR-0007; the pasto it came from does not change), the toast says it with «Annulla».
+    Checked on his 10 Nov: «Merluzzo» 200 → 250 g saved, kept after a reload, put back. Not yet:
+    adding or removing an ingredient on the day (the Elenco's «+» and swipe) — next slice.
+    «Le stime»: two things share the word — FD-92, a meal typed as its totals when the ingredients
+    are unknown (the composer's «Stima» tab, confidence 0,6; partial: not saved to the catalog at
+    once) and the pill «stima» on a number the app computed (VIS-23) → **Q-39**.
+262. **24 Nov, his words (verbatim):** «comunque migliora il design dei grafici e dei vari livelli.
+    devono essere molto piu belli, stupiscimi»
+    Built on `andamento-tiles`: smooth curves, the tile's corner lit in its hue, the line glowing
+    and «today» pulsing, bars that grow in one after another, round calendar dots, night threads
+    from dusk to dawn, two waves in the tank; a video in `LIFEOS/review/2026-11-24/andamento/`.
+263. **24 Nov, his words (verbatim):** «mi piace, puoi migliorare allo stesso modo tutti i design
+    che abbiamo fatto fino ad adesso?» Taken as: the same language (light, glow, smooth curves,
+    motion that grows in, rounded lit bars) applied per pattern in the kit, so every place changes
+    at once (PROD-35); shown as photos of the real screens before any PR (design.md rule 1).
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

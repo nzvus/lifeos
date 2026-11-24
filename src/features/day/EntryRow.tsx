@@ -44,6 +44,7 @@ export function EntryRow({
   onIntent,
   onServings,
   onTime,
+  onLine,
 }: {
   /** `l0`: a meal's thin macro bars (the boards' L0); `details`: what the open box shows. */
   entry: BoxEntry & {
@@ -71,6 +72,11 @@ export function EntryRow({
    * voce; «HH:MM», or null for none; saved by the day.
    */
   onTime?: (time: string | null) => void;
+  /**
+   * An ingredient's amount typed in the open box (his §261, as in the Elenco): its line, its name,
+   * the line's new quantity (the typed amount ÷ porzioni) and the amount as shown; saved by the day.
+   */
+  onLine?: (lineId: string, name: string, quantity: number, shown: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   // the clock under the voce, opened from the rail's time (his §244)
@@ -247,18 +253,28 @@ export function EntryRow({
                     ingredients: (
                       <IngredientTable
                         rows={entry.details.lines.map((l, i) => ({
-                          key: l.label + ":" + i,
+                          key: l.edit?.id ?? l.label + ":" + i,
                           name: l.label,
                           // only the amount: its kcal and price are in the misure and the cost
                           amount: l.value.split(" · ")[0] ?? l.value,
-                          value: 0,
-                          unit: "",
+                          value: l.edit?.amount ?? 0,
+                          unit: l.edit?.unit ?? "",
                           shares: [],
-                          editable: false,
+                          // typed in place, as in the Elenco (his §261): only this voce changes
+                          editable: !!(l.edit && onLine),
                           ...(l.href ? { href: l.href } : {}),
                         }))}
-                        words={{ add: "", edit: (n) => n, remove: "" }}
-                        onSet={() => {}}
+                        words={{ add: "", edit: food.meal.ingredients.edit, remove: "" }}
+                        onSet={(key, total) => {
+                          const l = entry.details?.lines.find((x) => x.edit?.id === key);
+                          if (!l?.edit || !onLine || !(total > 0)) return;
+                          onLine(
+                            l.edit.id,
+                            l.label,
+                            +(total / l.edit.servings).toFixed(2),
+                            F.num(total, l.edit.unit),
+                          );
+                        }}
                         onRemove={() => {}}
                       />
                     ),
