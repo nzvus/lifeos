@@ -17,6 +17,9 @@ import {
   restoreEntry,
   setEntryNum,
   setEntryLineQuantity,
+  addEntryLine,
+  removeEntryLine,
+  type CheckedLine,
   setEntryServings,
   setEntryStatus,
   setEntryTime,
@@ -97,6 +100,72 @@ export async function setLineQuantity(
   if (was === undefined) return null;
   revalidatePath("/", "layout");
   return Number(was);
+}
+
+/**
+ * A cibo added to a voce on the timeline (his §261, as in the Elenco): its values of today as the
+ * line's snapshot (ADR-0007), 100 g unless said. Answers the new line's id, null if not saved.
+ */
+export async function addLine(
+  id: string,
+  key: string,
+  quantity = 100,
+): Promise<string | null> {
+  if (!UUID.test(id) || typeof key !== "string" || !(quantity > 0)) return null;
+  const { clock } = await ownerClock();
+  const db = await getDb();
+  const owner = await requireOwner();
+  const c = (await readFoodChoices(db, owner, logicalDay(new Date(), clock))).find(
+    (x) => x.key === key,
+  );
+  if (!c) return null;
+  const made = await addEntryLine(db, owner, id, {
+    itemId: c.foodId,
+    productId: c.productId,
+    name: c.name,
+    quantity: String(quantity),
+    unit: c.unit,
+    per100: c.per100,
+  });
+  if (!made) return null;
+  revalidatePath("/", "layout");
+  return made;
+}
+
+/** A line taken out of a voce on the timeline (his §261): answers it as it was, for «Annulla». */
+export async function removeLine(
+  id: string,
+  lineId: string,
+): Promise<CheckedLine | null> {
+  if (!UUID.test(id) || !UUID.test(lineId)) return null;
+  const gone = await removeEntryLine(await getDb(), await requireOwner(), id, lineId);
+  if (!gone) return null;
+  revalidatePath("/", "layout");
+  return gone;
+}
+
+const NUM = /^-?\d{1,7}(\.\d{1,6})?$/;
+/** «Annulla» of a removed line: the line it answered, checked field by field before it goes back. */
+export async function restoreLine(id: string, l: CheckedLine): Promise<boolean> {
+  const ok =
+    UUID.test(id) &&
+    l !== null &&
+    typeof l === "object" &&
+    (l.itemId === null || UUID.test(l.itemId)) &&
+    (l.productId === null || UUID.test(l.productId)) &&
+    typeof l.name === "string" &&
+    l.name.length <= 200 &&
+    NUM.test(l.quantity) &&
+    typeof l.unit === "string" &&
+    l.unit.length <= 12 &&
+    typeof l.per100 === "object" &&
+    Object.entries(l.per100).every(
+      ([k, v]) => /^[A-Za-z0-9_]{1,40}$/.test(k) && NUM.test(v),
+    );
+  if (!ok) return false;
+  const made = await addEntryLine(await getDb(), await requireOwner(), id, l);
+  if (made) revalidatePath("/", "layout");
+  return !!made;
 }
 
 /**

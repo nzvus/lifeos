@@ -10,6 +10,8 @@
  * «Annulla» (content.md §4). A removed row leaves at once and comes back if
  * the server says no.
  */
+import type { FindItem } from "@lifeos/kit";
+import type { CheckedLine } from "@/core/entries";
 import { useEffect, useRef, useState } from "react";
 import {
   Box,
@@ -66,6 +68,10 @@ export type DayActions = {
   /** A voce's time from the timeline (his §241 (j)): answers the minute it had, for «Annulla». */
   setTime?: (id: string, minute: number | null) => Promise<number | null | undefined>;
   /** One ingredient's quantity typed in its open box (his §261): answers the one it had. */
+  /** A cibo added to a voce, a line taken out and put back (his §261). */
+  addLine?: (id: string, key: string, quantity?: number) => Promise<string | null>;
+  removeLine?: (id: string, lineId: string) => Promise<CheckedLine | null>;
+  restoreLine?: (id: string, line: CheckedLine) => Promise<boolean>;
   setLineQuantity?: (
     id: string,
     lineId: string,
@@ -97,7 +103,10 @@ export function DayView({
   fromPlan = [],
   arrived = null,
   clock,
+  cibi = [],
 }: {
+  /** The cibi to add to a voce from its open box (his §261). */
+  cibi?: readonly FindItem[];
   rows: (Row & { minute: number })[];
   untimed: Row[];
   now: { minute: number; label: string } | null;
@@ -227,6 +236,33 @@ export function DayView({
       say({
         text: "«" + name + "» " + shown,
         undo: () => actions.setLineQuantity!(r.id, lineId, before),
+      });
+    } catch {
+      failed();
+    }
+  };
+  // A cibo added to a voce, a line taken out (his §261): saved, «Annulla» undoes it.
+  const addTo = async (r: Row, key: string, name: string) => {
+    if (!actions.addLine || !actions.removeLine) return;
+    try {
+      const made = await actions.addLine(r.id, key);
+      if (made === null) return failed();
+      say({
+        text: "«" + name + "» aggiunto a «" + r.title + "»",
+        undo: () => actions.removeLine!(r.id, made),
+      });
+    } catch {
+      failed();
+    }
+  };
+  const takeOut = async (r: Row, lineId: string, name: string) => {
+    if (!actions.removeLine || !actions.restoreLine) return;
+    try {
+      const gone = await actions.removeLine(r.id, lineId);
+      if (gone === null) return failed();
+      say({
+        text: "«" + name + "» tolto da «" + r.title + "»",
+        undo: () => actions.restoreLine!(r.id, gone),
       });
     } catch {
       failed();
@@ -424,6 +460,13 @@ export function DayView({
                     onRail={onRail}
                     onIntent={(i) => act(r, i)}
                     onServings={(v) => serve(r, v)}
+                    cibi={cibi}
+                    {...(actions.addLine && actions.removeLine
+                      ? {
+                          onAddLine: (k: string, n: string) => addTo(r, k, n),
+                          onRemoveLine: (l: string, n: string) => takeOut(r, l, n),
+                        }
+                      : {})}
                     {...(actions.setLineQuantity
                       ? {
                           onLine: (l: string, n: string, q: number, t: string) =>
@@ -451,6 +494,13 @@ export function DayView({
                   rail={false}
                   onIntent={(i) => act(e, i)}
                   onServings={(v) => serve(e, v)}
+                  cibi={cibi}
+                  {...(actions.addLine && actions.removeLine
+                    ? {
+                        onAddLine: (k: string, n: string) => addTo(e, k, n),
+                        onRemoveLine: (l: string, n: string) => takeOut(e, l, n),
+                      }
+                    : {})}
                   {...(actions.setLineQuantity
                     ? {
                         onLine: (l: string, n: string, q: number, t: string) =>

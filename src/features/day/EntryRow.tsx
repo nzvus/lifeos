@@ -12,6 +12,7 @@ import {
   ActionRow,
   Box,
   EntryDetails,
+  Find,
   F,
   ClockPicker,
   IngredientTable,
@@ -22,6 +23,7 @@ import {
   type BoxEntry,
   type NutrientsData,
   type PlanAction,
+  type FindItem,
 } from "@lifeos/kit";
 import { mealSlots } from "@/features/box/meal";
 import { CRITERION_SOURCES } from "@/features/food/lines-score";
@@ -45,6 +47,9 @@ export function EntryRow({
   onServings,
   onTime,
   onLine,
+  onAddLine,
+  onRemoveLine,
+  cibi = [],
 }: {
   /** `l0`: a meal's thin macro bars (the boards' L0); `details`: what the open box shows. */
   entry: BoxEntry & {
@@ -77,8 +82,15 @@ export function EntryRow({
    * the line's new quantity (the typed amount ÷ porzioni) and the amount as shown; saved by the day.
    */
   onLine?: (lineId: string, name: string, quantity: number, shown: string) => void;
+  /** A cibo added from the open box's search, a line taken out by a swipe (his §261). */
+  onAddLine?: (key: string, name: string) => void;
+  onRemoveLine?: (lineId: string, name: string) => void;
+  /** The cibi to search when adding one. */
+  cibi?: readonly FindItem[];
 }) {
   const [open, setOpen] = useState(false);
+  // the search that adds a cibo to this voce, opened from the table's first row (his §261)
+  const [adding, setAdding] = useState(false);
   // the clock under the voce, opened from the rail's time (his §244)
   const [timing, setTiming] = useState(false);
   // the rail, the same on both boxes: its mode, and a tap on its time opens the clock (VIS-60)
@@ -264,7 +276,30 @@ export function EntryRow({
                           editable: !!(l.edit && onLine),
                           ...(l.href ? { href: l.href } : {}),
                         }))}
-                        words={{ add: "", edit: food.meal.ingredients.edit, remove: "" }}
+                        words={{
+                          add: food.meal.ingredients.add,
+                          edit: food.meal.ingredients.edit,
+                          remove: food.meal.ingredients.swipe,
+                        }}
+                        {...(onAddLine && cibi.length > 0
+                          ? { onAdd: () => setAdding((a) => !a) }
+                          : {})}
+                        finding={
+                          adding &&
+                          onAddLine && (
+                            <Find
+                              items={cibi}
+                              label={food.meal.ingredients.find}
+                              hour={new Date().getHours()}
+                              all
+                              autoFocus
+                              onPick={(x) => {
+                                setAdding(false);
+                                onAddLine(x.id, x.name);
+                              }}
+                            />
+                          )
+                        }
                         onSet={(key, total) => {
                           const l = entry.details?.lines.find((x) => x.edit?.id === key);
                           if (!l?.edit || !onLine || !(total > 0)) return;
@@ -275,7 +310,10 @@ export function EntryRow({
                             F.num(total, l.edit.unit),
                           );
                         }}
-                        onRemove={() => {}}
+                        onRemove={(key) => {
+                          const l = entry.details?.lines.find((x) => x.edit?.id === key);
+                          if (l?.edit && onRemoveLine) onRemoveLine(l.edit.id, l.label);
+                        }}
                       />
                     ),
                   }
