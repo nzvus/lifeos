@@ -14,6 +14,13 @@ reason, never silently changed. Every «decided by Claude» note says how to und
   (f) screen edges, (g) the open tiles, (j) a voce's time on the timeline, (e) the long press —
   all five built, photographed at 390/360/320. What each did and its undo: proposal §242.
 - (Q-26, Q-27 answered 24 Nov by his «yc», both (a): proposal §243.)
+- **Q-28** One shape for the inbox, backlog and skills across repos (his 24 Nov, proposal §243;
+  W-06 already took the fleet shape for this file). Options, recommended first: (a) his raw lines
+  move to `~/Syncthing/Inbox/lifeos.md` (Open · Done, writable from the phone and the bar); this
+  file becomes lifeos's `BACKLOG` with fleet's six sections, keeping the Q-nn/W-nn ids; a thin
+  `/triage` hands each line to `/change`; `ap` becomes an `/autopilot` skill like the vault's; the
+  spec process (PRD-41 change folders, PRD-43) stays, PRD-43 says where each kind of line goes;
+  (b) only the Done section (W-06) and the Syncthing inbox; (c) nothing, lifeos stays apart.
 
 (Q-19…Q-24 answered 12 Nov by «ap yc», every recommendation taken: Q-19 → DT-34, Q-20 →
 ROADMAP «Now», Q-21 → CLAUDE.md «Working agreements», Q-22 → CLAUDE.md rules 1 and 3 and done, Q-23/Q-24 →
