@@ -44,6 +44,7 @@ export { Swipe } from "./Swipe";
 export { List } from "./List";
 export { listWindow, LIST_WINDOW } from "./list";
 export { Chart, chartGeometry, type ChartData } from "./Chart";
+export { Andamento, type AndamentoData } from "./Andamento";
 export { Field, type FieldOption, type FieldProps } from "./Field";
 export { KCAL, MICRO, Nutrients, NutrientsL0 } from "./Nutrients";
 export {

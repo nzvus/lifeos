@@ -43,6 +43,7 @@ import {
 } from "@lifeos/kit";
 import { mealSlots } from "@/features/box/meal";
 import { ActionSample } from "./action-sample";
+import { AndamentoSample } from "./andamento-sample";
 import { EditSections } from "./edit-sections";
 import { BarcodeSample } from "./barcode-sample";
 import { ListHeadSample } from "./listhead-sample";
@@ -634,6 +635,7 @@ export default async function KitPage({
         <ActionSample />
       </section>
 
+      <AndamentoSample />
       <EditSections />
 
       <section className="k-section g2" id="codice" aria-label="Il codice a barre">

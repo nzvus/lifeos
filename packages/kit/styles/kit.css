@@ -7864,3 +7864,269 @@ body > .k-page {
   font-family: var(--font-display);
   font-weight: 600;
 }
+
+/* ---------- Andamento (proposals of 24 Nov, §258): the tile is the instrument ---------- */
+.k-atgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap, 4px);
+}
+.k-at {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 128px;
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, var(--fam) 9%, var(--sheet));
+}
+.k-at.wide {
+  grid-column: 1 / -1;
+}
+.k-at.trend {
+  display: flex;
+  align-items: flex-end;
+  min-height: 150px;
+}
+.k-at.trend .k-at-ground {
+  bottom: 62px;
+  top: 10px;
+}
+.k-at.trend .goallb {
+  position: absolute;
+  right: 6px;
+  font-size: 10px;
+  color: var(--herb);
+  transform: translateY(-120%);
+}
+.k-at-ground {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.k-at-ground > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.k-at-words {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--sp-2) 10px;
+  max-width: 78%;
+}
+.k-at .nm {
+  font-size: var(--fs-b3, 12px);
+  color: var(--muted);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.k-at .v b {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.k-at .v .u {
+  margin-left: 3px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.k-at .say {
+  font-size: 12px;
+  line-height: 1.25;
+  color: var(--ink);
+  opacity: 0.85;
+}
+.k-at .say.good {
+  color: var(--herb);
+  opacity: 1;
+}
+.k-at .say.warn {
+  color: var(--warn);
+  opacity: 1;
+}
+.k-at .say.bad {
+  color: var(--tomato);
+  opacity: 1;
+}
+/* trend: the lit ground, the goal band, the fan ahead, today a dot */
+.k-at.trend svg .line {
+  fill: none;
+  stroke: var(--fam);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.k-at.trend svg .goal {
+  fill: color-mix(in srgb, var(--herb) 22%, transparent);
+}
+.k-at.trend svg .fan {
+  fill: color-mix(in srgb, var(--fam) 16%, transparent);
+}
+.k-at.trend svg .ahead {
+  stroke: var(--fam);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+.k-at .now {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 999px;
+  background: var(--fam);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fam) 30%, transparent);
+}
+/* tank: the tile filled to the stores, its surface a slow wave, the days' stores a faint line */
+.k-at.tank .liquid {
+  position: absolute;
+  inset: auto 0 0 0;
+  background: color-mix(in srgb, var(--fam) 34%, var(--sheet));
+  animation: k-at-fill 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.k-at.tank .wave {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: 200%;
+  height: 8px;
+  fill: color-mix(in srgb, var(--fam) 34%, var(--sheet));
+  animation: k-at-wave 6s linear infinite;
+}
+.k-at.tank .memory {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.k-at.tank .memory polyline {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.35;
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+.k-at.tank .full {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  padding: 2px 8px 0 0;
+  border-top: 1px dashed color-mix(in srgb, var(--ink) 40%, transparent);
+  font-size: 10px;
+  text-align: right;
+  color: var(--muted);
+}
+@keyframes k-at-fill {
+  from {
+    height: 0;
+  }
+}
+@keyframes k-at-wave {
+  to {
+    transform: translateX(-50%);
+  }
+}
+/* gauge: seven glasses on the tile's floor, filled to each day's need */
+.k-at.gauge {
+  min-height: 150px;
+}
+.k-at.gauge .glasses {
+  position: absolute;
+  inset: auto 10px 16px 10px;
+  height: 34px;
+  display: flex;
+  gap: 5px;
+  align-items: stretch;
+}
+.k-at.gauge .glass {
+  position: relative;
+  flex: 1;
+  border: 1px solid color-mix(in srgb, var(--fam) 45%, transparent);
+  border-top: 0;
+  border-radius: 0 0 4px 4px;
+}
+.k-at.gauge .glass .in {
+  position: absolute;
+  inset: auto 0 0 0;
+  border-radius: 0 0 3px 3px;
+  background: color-mix(in srgb, var(--fam) 55%, transparent);
+  animation: k-at-fill 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.k-at.gauge .glass.today {
+  border-color: var(--fam);
+}
+.k-at.gauge .glass.today .in {
+  background: var(--fam);
+}
+.k-at.gauge .glass .over {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 999px;
+  background: var(--fam);
+}
+.k-at.gauge .glass .lb {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  padding-top: 2px;
+  font-size: 9px;
+  text-align: center;
+  color: var(--muted);
+}
+/* nights: a thread per night from bed to wake, the usual bed and wake a soft band */
+.k-at.nights {
+  min-height: 176px;
+}
+.k-at.nights .usual {
+  position: absolute;
+  top: 88px;
+  bottom: 16px;
+  background: color-mix(in srgb, var(--fam) 14%, transparent);
+  border-radius: 4px;
+}
+.k-at.nights .threads {
+  position: absolute;
+  inset: 92px 0 20px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.k-at.nights .t {
+  position: relative;
+  height: 2px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fam) 70%, transparent);
+}
+.k-at.nights .t.last {
+  height: 4px;
+  background: var(--fam);
+}
+.k-at.nights .axis {
+  position: absolute;
+  inset: auto 0 2px 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 4px;
+  font-size: 9px;
+  color: var(--muted);
+}
+.k-at.nights .k-at-words {
+  max-width: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-at .liquid,
+  .k-at .wave,
+  .k-at .glass .in {
+    animation: none;
+  }
+}
