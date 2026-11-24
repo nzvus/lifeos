@@ -12,7 +12,6 @@
  * and slots; one is on at first (the caller's rule), a tap on another redraws the Box with it.
  */
 import { useState } from "react";
-import { clockTime, TimeInput } from "./TimeInput";
 import { Chart, type ChartData } from "./Chart";
 import { ChipRow } from "./ChipRow";
 import { CriteriaTiles } from "./Criteria";
@@ -64,15 +63,6 @@ export type PlanAction = { key: string; label: string } & (
       onMinus: () => void;
       onPlus: () => void;
     }
-  | {
-      /**
-       * A voce's time, changed in place (his §241 (j), PAT-13): «08:05» on the tile, a tap opens
-       * the phone's time picker on it, leaving saves; null = no time («Senza orario»).
-       */
-      time: string | null;
-      onTime: (time: string | null) => void;
-      aria?: string;
-    }
 );
 
 /** The actions row (PAT-101): sideways, never wrapping; the danger verbs last, as icons. */
@@ -93,8 +83,6 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
       {ordered.map((a) =>
         "step" in a ? (
           <StepTile key={a.key} a={a} />
-        ) : "time" in a ? (
-          <TimeTile key={a.key} a={a} />
         ) : "href" in a && a.icon ? (
           <a
             key={a.key}
@@ -144,53 +132,6 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
         ),
       )}
     </div>
-  );
-}
-
-/** A voce's time: the tile, then the native picker in its place; leaving it saves (PAT-13). */
-function TimeTile({
-  a,
-}: {
-  a: { key: string; label: string; aria?: string } & {
-    time: string | null;
-    onTime: (time: string | null) => void;
-  };
-}) {
-  const [open, setOpen] = useState(false);
-  const [typed, setTyped] = useState(a.time ?? "");
-  const commit = (raw: string) => {
-    setOpen(false);
-    // empty = no time; a time not of the day keeps the old one
-    const next = raw.trim() === "" ? null : (clockTime(raw) ?? a.time);
-    if (next !== a.time) a.onTime(next);
-  };
-  return open ? (
-    <TimeInput
-      className="k-btn act k-timein"
-      aria-label={a.aria ?? a.label}
-      value={typed}
-      onValue={setTyped}
-      autoFocus
-      onFocus={(e) => e.currentTarget.select()}
-      onBlur={(e) => commit(e.currentTarget.value)}
-      onKeyDown={(e) => {
-        if (e.key === "Enter") commit(e.currentTarget.value);
-        if (e.key === "Escape") setOpen(false);
-      }}
-    />
-  ) : (
-    <button
-      type="button"
-      className="k-btn act k-timetile"
-      aria-label={(a.aria ?? a.label) + (a.time ? " " + a.time : "")}
-      onClick={() => {
-        setTyped(a.time ?? "");
-        setOpen(true);
-      }}
-    >
-      <Glyph of={{ ui: "time" }} decorative />
-      <span>{a.time ?? a.label}</span>
-    </button>
   );
 }
 

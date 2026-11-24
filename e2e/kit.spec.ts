@@ -21,6 +21,8 @@ const SECTIONS = [
   "ingredienti",
   // a box's title renamed on a long press (his §241 (e))
   "rinomina",
+  // the 24-hour clock (his §244): a time field, the clock open
+  "orologio",
   // the barcode band (his §226): asking, found, nothing found
   "codice",
   // a list's head (VIS-110, his §233): its search, «+», a camera

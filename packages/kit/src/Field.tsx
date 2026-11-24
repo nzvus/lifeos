@@ -8,7 +8,7 @@
  * list he extends (`grows`: steps, groups, categories), never a row of chips (VIS-85).
  * Tapping a chosen scale or choice again clears it, unless it is required.
  */
-import { TimeInput } from "./TimeInput";
+import { TimeField } from "./TimeInput";
 import { useState } from "react";
 import { Recurrence } from "./Recurrence";
 import { Stepper } from "./Stepper";
@@ -145,14 +145,14 @@ export function Field(p: FieldProps) {
           </div>
         ))}
       {p.type === "time" && (
-        // 24 hours on every phone (his 24 Nov), never the browser's own picker
-        <TimeInput
+        // 24 hours on every phone (his 24 Nov), the clock under it (§244)
+        <TimeField
           id={id}
           name={p.name}
-          className="k-text"
           value={v}
           onValue={setV}
-          aria-invalid={p.error ? true : undefined}
+          placeholder={p.placeholder}
+          invalid={p.error ? true : undefined}
         />
       )}
       {(p.type === "text" || p.type === "date") && (
