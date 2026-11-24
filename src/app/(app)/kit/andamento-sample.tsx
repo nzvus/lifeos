@@ -1,7 +1,7 @@
 /**
- * The Andamento tiles (proposals of 24 Nov, §258): shaped on his data of October–November (his
- * weight smoothed, his nights, his week of water); the creatine stores modelled. A sample, not his
- * live data.
+ * The Andamento tiles with levels (proposals of 24 Nov, §258–§259): every number derived from his
+ * data of 29 Sep – 10 Nov (40 logged days, 30 weigh-ins, 14 nights; local copy of his export), the
+ * creatine stores modelled. A sample shaped on him, not his live data.
  */
 import { Andamento } from "@lifeos/kit";
 
@@ -14,91 +14,421 @@ const STORES = [
   0.51, 0.5, 0.53, 0.55, 0.54, 0.53, 0.56, 0.58, 0.57, 0.59, 0.6, 0.59, 0.61,
 ];
 const NIGHTS = [
-  { bed: 6.53, wake: 13.25 },
-  { bed: 6.2, wake: 11.28 },
-  { bed: 4.83, wake: 12.17 },
-  { bed: 5, wake: 12.25 },
-  { bed: 6.5, wake: 14 },
-  { bed: 7.22, wake: 13.33 },
-  { bed: 5.4, wake: 13.15 },
-  { bed: 5.18, wake: 12.38 },
-  { bed: 6.67, wake: 12.62 },
-  { bed: 5.5, wake: 13.03 },
-  { bed: 6.62, wake: 13.2 },
-  { bed: 10.07, wake: 14.27 },
-  { bed: 5.08, wake: 13.5 },
-  { bed: 5.57, wake: 13.2 },
-];
+  [6.53, 13.25],
+  [6.2, 11.28],
+  [4.83, 12.17],
+  [5, 12.25],
+  [6.5, 14],
+  [7.22, 13.33],
+  [5.4, 13.15],
+  [5.18, 12.38],
+  [6.67, 12.62],
+  [5.5, 13.03],
+  [6.62, 13.2],
+  [10.07, 14.27],
+  [5.08, 13.5],
+  [5.57, 13.2],
+].map(([bed, wake]) => ({ bed: bed!, wake: wake! }));
+const WEEK = ["L", "M", "M", "G", "V", "S", "D"];
+const D14 = ["25", "26", "27", "28", "29", "30", "3", "4", "5", "6", "7", "8", "9", "10"];
+type S = "good" | "warn" | "bad" | "none";
 
 export function AndamentoSample() {
   return (
     <section className="k-section g2" id="andamento" aria-label="Andamento, le proposte">
-      <h2>Andamento · la tile è lo strumento</h2>
+      <h2>Andamento · la tile è lo strumento, a livelli</h2>
+      <p className="k-help">Tocca una tile: lo stesso dato tagliato in un altro modo.</p>
       <div className="k-atgrid">
         <Andamento
           wide
           d={{
-            kind: "trend",
             fam: "fam-body",
             name: "Peso",
             value: "76,3",
             unit: "kg",
-            say: "fermo da 4 settimane · per 72,3 il 20 dic servono −0,9 kg/sett.",
+            say: "fermo da 6 settimane: al 20 dic sarai a 76,4, non a 72,3",
             tone: "warn",
-            smooth: SMOOTH,
-            lo: 71.6,
-            hi: 77.2,
-            goal: 72.3,
-            goalLabel: "obiettivo 72,3 · 20 dic",
-            fan: { steps: 10, to: 76.4, spread: 0.9 },
-          }}
-        />
-        <Andamento
-          d={{
-            kind: "tank",
-            fam: "fam-habit",
-            name: "Creatina",
-            value: "61",
-            unit: "%",
-            say: "piene tra 6 giorni",
-            tone: "good",
-            level: 0.61,
-            history: STORES,
-            fullLabel: "piene",
-          }}
-        />
-        <Andamento
-          d={{
-            kind: "gauge",
-            fam: "fam-drink",
-            name: "Acqua",
-            value: "3",
-            unit: "/ 2,9 l",
-            say: "1 giorno su 7 al bisogno",
-            tone: "warn",
-            days: [
-              { d: "M", share: 0.6 },
-              { d: "M", share: 0.6 },
-              { d: "G", share: 0.6 },
-              { d: "V", share: 0.34 },
-              { d: "S", share: 0.34 },
-              { d: "D", share: 0 },
-              { d: "L", share: 1.03 },
+            levels: [
+              {
+                name: "6 settimane",
+                panels: [
+                  {
+                    p: "ground",
+                    smooth: SMOOTH,
+                    lo: 71.6,
+                    hi: 77.2,
+                    goal: 72.3,
+                    goalLabel: "obiettivo 72,3 · 20 dic",
+                    fan: { steps: 10, to: 76.4, spread: 0.9 },
+                  },
+                ],
+              },
+              {
+                name: "per settimana",
+                panels: [
+                  {
+                    p: "ground",
+                    smooth: SMOOTH,
+                    lo: 71.6,
+                    hi: 77.2,
+                    goal: 72.3,
+                    fan: { steps: 10, to: 76.4, spread: 0.9 },
+                  },
+                  {
+                    p: "bars",
+                    cap: "kg per settimana, dalla tendenza (servono −0,9)",
+                    values: [0.25, -0.35, 0.61, -0.1, -0.42, 0.57],
+                    labels: ["29/9", "6/10", "13", "20", "27", "3/11"],
+                    diverge: true,
+                    lo: -1,
+                    hi: 1,
+                    line: { v: -0.9, label: "−0,9 servono" },
+                  },
+                  {
+                    p: "facts",
+                    facts: [
+                      { v: "+0,5", w: "kg in 6 settimane" },
+                      { v: "±0,5", w: "kg di rumore al giorno" },
+                      { v: "+100", w: "kcal al giorno sopra il consumo", tone: "warn" },
+                    ],
+                  },
+                ],
+              },
+              {
+                name: "per giorno della settimana",
+                panels: [
+                  {
+                    p: "bars",
+                    cap: "quanto pesi sopra la tendenza, per giorno (kg)",
+                    values: [0.33, -0.21, -0.18, 0.17, 0, 0.36, -0.04],
+                    labels: WEEK,
+                    diverge: true,
+                    lo: -0.5,
+                    hi: 0.5,
+                  },
+                  {
+                    p: "facts",
+                    facts: [
+                      { v: "lun · sab", w: "+0,3 kg: il giorno dopo i pasti grandi" },
+                      { v: "mar", w: "il giorno più fedele per pesarti" },
+                      {
+                        v: "74,5",
+                        w: "kg il 20 dic a −0,5/sett., il passo possibile",
+                        tone: "good",
+                      },
+                    ],
+                  },
+                ],
+              },
             ],
           }}
         />
         <Andamento
           wide
           d={{
-            kind: "nights",
+            fam: "fam-food",
+            name: "Energia",
+            value: "2.319",
+            unit: "kcal al giorno",
+            say: "consumi ≈ 2.220: mangi 100 kcal in più di quel che bruci",
+            tone: "warn",
+            levels: [
+              {
+                name: "14 giorni",
+                panels: [
+                  {
+                    p: "bars",
+                    cap: "mangiato per giorno · la linea è il consumo appreso",
+                    values: [
+                      1628, 2383, 1894, 4037, 2956, 1535, 2210, 2688, 2767, 3479, 2507,
+                      1005, 3478, 2924,
+                    ],
+                    labels: D14,
+                    hi: 4100,
+                    line: { v: 2220, label: "consumo 2.220" },
+                  },
+                ],
+              },
+              {
+                name: "per settimana",
+                panels: [
+                  {
+                    p: "bars",
+                    cap: "media per settimana",
+                    values: [1982, 2435, 2212, 2068, 2561, 2443, 3201],
+                    labels: ["29/9", "6/10", "13", "20", "27", "3/11", "10"],
+                    hi: 3300,
+                    line: { v: 2220, label: "consumo 2.220" },
+                  },
+                  {
+                    p: "facts",
+                    facts: [
+                      { v: "2.220 ± 250", w: "kcal: consumo appreso dal peso" },
+                      { v: "+0,4", w: "kg al mese a questo passo", tone: "warn" },
+                      { v: "1.230", w: "kcal al giorno per 72,3 il 20 dic", tone: "bad" },
+                    ],
+                  },
+                ],
+              },
+              {
+                name: "per giorno della settimana",
+                panels: [
+                  {
+                    p: "bars",
+                    cap: "media per giorno della settimana",
+                    values: [2386, 2403, 2971, 2428, 2339, 2194, 1323],
+                    labels: WEEK,
+                    hi: 3100,
+                    line: { v: 2220, label: "consumo" },
+                  },
+                  {
+                    p: "facts",
+                    facts: [
+                      { v: "mer", w: "+600 kcal: il giorno più pieno" },
+                      { v: "dom", w: "1.323: forse pasti non registrati", tone: "warn" },
+                    ],
+                  },
+                ],
+              },
+            ],
+          }}
+        />
+        <Andamento
+          d={{
+            fam: "fam-habit",
+            name: "Creatina",
+            value: "61",
+            unit: "%",
+            say: "piene tra 6 giorni se la prendi",
+            tone: "good",
+            levels: [
+              {
+                name: "scorte",
+                panels: [{ p: "tank", level: 0.61, history: STORES, fullLabel: "piene" }],
+              },
+              {
+                name: "prese",
+                panels: [
+                  {
+                    p: "strip",
+                    cap: "ultimi 14 giorni",
+                    cells: [
+                      "good",
+                      "good",
+                      "good",
+                      "none",
+                      "none",
+                      "none",
+                      "none",
+                      "good",
+                      "good",
+                      "good",
+                      "none",
+                      "none",
+                      "none",
+                      "good",
+                    ],
+                    legend: "7 su 14 · al massimo 3 di fila",
+                  },
+                  {
+                    p: "facts",
+                    facts: [
+                      { v: "−3 %", w: "al giorno senza" },
+                      { v: "3 g", w: "per 6 giorni: piene", tone: "good" },
+                    ],
+                  },
+                ],
+              },
+            ],
+          }}
+        />
+        <Andamento
+          d={{
+            fam: "fam-drink",
+            name: "Acqua",
+            value: "1,4",
+            unit: "l di media",
+            say: "1 giorno su 7 al bisogno di 2,9 l",
+            tone: "warn",
+            levels: [
+              {
+                name: "settimana",
+                panels: [
+                  {
+                    p: "glasses",
+                    days: [
+                      { d: "M", share: 0.6 },
+                      { d: "M", share: 0.6 },
+                      { d: "G", share: 0.6 },
+                      { d: "V", share: 0.34 },
+                      { d: "S", share: 0.34 },
+                      { d: "D", share: 0 },
+                      { d: "L", share: 1.03 },
+                    ],
+                  },
+                ],
+              },
+              {
+                name: "giorni",
+                panels: [
+                  {
+                    p: "strip",
+                    cap: "ultimi 14 giorni",
+                    cells: [
+                      "warn",
+                      "bad",
+                      "warn",
+                      "warn",
+                      "bad",
+                      "none",
+                      "none",
+                      "none",
+                      "warn",
+                      "warn",
+                      "warn",
+                      "bad",
+                      "bad",
+                      "good",
+                    ],
+                    legend: "3 giorni senza nulla segnato",
+                  },
+                  {
+                    p: "facts",
+                    facts: [
+                      { v: "+0,9 l", w: "nei giorni di palestra" },
+                      { v: "1,5 l", w: "mancano di solito", tone: "warn" },
+                    ],
+                  },
+                ],
+              },
+            ],
+          }}
+        />
+        <Andamento
+          wide
+          d={{
+            fam: "fam-food",
+            name: "Proteine",
+            value: "1,78",
+            unit: "g/kg di media",
+            say: "28 giorni su 40 nell'ottimo (1,6–2,2)",
+            tone: "good",
+            levels: [
+              {
+                name: "28 giorni",
+                panels: [
+                  {
+                    p: "strip",
+                    cap: "ogni giorno, nell'ottimo · poco · troppo",
+                    cells: [
+                      "good",
+                      "good",
+                      "good",
+                      "warn",
+                      "good",
+                      "warn",
+                      "warn",
+                      "bad",
+                      "warn",
+                      "good",
+                      "good",
+                      "good",
+                      "good",
+                      "good",
+                      "warn",
+                      "good",
+                      "good",
+                      "warn",
+                      "warn",
+                      "warn",
+                      "good",
+                      "good",
+                      "good",
+                      "good",
+                      "good",
+                      "bad",
+                      "warn",
+                      "warn",
+                    ] as S[],
+                    legend: "i due rossi: 4 ott e 8 nov, un solo pasto segnato",
+                  },
+                ],
+              },
+              {
+                name: "14 giorni",
+                panels: [
+                  {
+                    p: "bars",
+                    cap: "g/kg per giorno, la fascia è l'ottimo",
+                    values: [
+                      1.39, 2.04, 1.66, 2.53, 2.46, 1.39, 1.83, 1.72, 1.88, 2.01, 1.95,
+                      0.82, 2.37, 2.43,
+                    ],
+                    labels: D14,
+                    band: [1.6, 2.2],
+                    hi: 2.7,
+                  },
+                  {
+                    p: "facts",
+                    facts: [
+                      { v: "135", w: "g al giorno di media" },
+                      { v: "2,55", w: "g/kg il massimo, 1 ott" },
+                    ],
+                  },
+                ],
+              },
+            ],
+          }}
+        />
+        <Andamento
+          wide
+          d={{
             fam: "fam-sleep",
             name: "Sonno",
             value: "6 h 48",
+            unit: "di media",
             say: "a letto verso le 00:10 ± 1 h 20 · una notte alle 04:04",
             tone: "warn",
-            nights: NIGHTS,
-            usual: { bed: 6.17, wake: 12.97, spread: 0.6 },
-            axis: ["18", "21", "00", "03", "06", "09", "12"],
+            levels: [
+              {
+                name: "14 notti",
+                panels: [
+                  {
+                    p: "threads",
+                    nights: NIGHTS,
+                    usual: { bed: 6.17, wake: 12.97, spread: 0.6 },
+                    axis: ["18", "21", "00", "03", "06", "09", "12"],
+                  },
+                ],
+              },
+              {
+                name: "ore",
+                panels: [
+                  {
+                    p: "bars",
+                    cap: "ore per notte, la fascia è 7–9",
+                    values: [
+                      6.72, 5.08, 7.34, 7.25, 7.5, 6.11, 7.75, 7.2, 5.95, 7.53, 6.58, 4.2,
+                      8.42, 7.63,
+                    ],
+                    band: [7, 9],
+                    hi: 9.5,
+                  },
+                  {
+                    p: "facts",
+                    facts: [
+                      { v: "8 su 14", w: "notti sopra le 7 h" },
+                      { v: "06:58", w: "sveglia di solito, ±40 min", tone: "good" },
+                      {
+                        v: "±1 h 20",
+                        w: "l'ora del letto: è lei che varia",
+                        tone: "warn",
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
           }}
         />
       </div>
