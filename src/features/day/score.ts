@@ -528,3 +528,89 @@ export function waterGrown(
     },
   };
 }
+
+/**
+ * A weigh-in as its instrument (his §272–§277; target §8.4 (3), ATT-28/29, VIS-111): shut, the
+ * kg's tile filled to the way from the goal's start to its target, the trend's arrow good when it
+ * goes towards it; open, the fill grown below as the 28 days' line (each point the mean of the
+ * week before it), the goal a band, a week ahead a fan, under «Trend» and its pace. Null without
+ * a goal or its start (the box stays as it was).
+ */
+export function weighGrown(
+  w: DayItem,
+  ctx: ScoreContext,
+): { gauge: NonNullable<BoxEntry["gauge"]>; at: AndamentoData } | null {
+  // a weigh-in is the voce that carries a weight (its misura, ATT-28): no type-key compare
+  if (num(w.values["weightKg"]) === null || !done(w) || !ctx.weighings || !ctx.weightGoal)
+    return null;
+  const p = weightProgress(ctx.weighings, ctx.weightGoal, ctx.date);
+  if (!p || p.done === null) return null;
+  const series = ctx.weighings.filter(
+    (x) => x.day > addDays(ctx.date, -28) && x.day <= ctx.date,
+  );
+  const smooth = series.map((x) => {
+    const wk = series.filter((y) => y.day > addDays(x.day, -7) && y.day <= x.day);
+    return wk.reduce((a, y) => a + y.kg, 0) / wk.length;
+  });
+  const towards =
+    p.pace !== null && Math.abs(p.pace) >= 0.05
+      ? Math.sign(p.pace) === Math.sign(p.target - p.now)
+      : null;
+  const ahead = p.now + (p.pace ?? 0);
+  const all = [...smooth, p.target, ahead];
+  return {
+    gauge: {
+      share: p.done,
+      label:
+        "verso " + F.num(p.target, "kg") + ": " + F.num(Math.round(p.done * 100), "%"),
+      ...(p.pace !== null && Math.abs(p.pace) >= 0.05
+        ? { trend: p.pace < 0 ? ("down" as const) : ("up" as const) }
+        : {}),
+      ...(towards !== null
+        ? { trendTone: towards ? ("good" as const) : ("warn" as const) }
+        : {}),
+    },
+    at: {
+      fam: "fam-body",
+      name: "Trend",
+      value: F.num(p.now),
+      unit: "kg",
+      // the unit once: «vai a +0,13 · ne servono −0,61 kg/sett.»
+      say: [
+        p.pace !== null ? "vai a " + F.signed(p.pace) : null,
+        p.needed !== null ? "ne servono " + F.signed(p.needed) : null,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+        .concat(p.pace !== null || p.needed !== null ? " kg/sett." : ""),
+      ...(p.onTrack === false ? { tone: "warn" as const } : {}),
+      levels: [
+        {
+          name: "28 giorni",
+          panels:
+            smooth.length > 1
+              ? [
+                  {
+                    p: "ground",
+                    smooth,
+                    lo: Math.min(...all) - 0.4,
+                    hi: Math.max(...all) + 0.4,
+                    goal: p.target,
+                    goalLabel: F.num(p.target, "kg"),
+                    ...(p.pace !== null
+                      ? {
+                          fan: {
+                            steps: Math.max(1, Math.round(smooth.length / 4)),
+                            to: ahead,
+                            spread: 0.4,
+                          },
+                        }
+                      : {}),
+                  },
+                ]
+              : [],
+        },
+      ],
+    },
+  };
+}

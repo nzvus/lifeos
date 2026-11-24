@@ -93,6 +93,7 @@ import {
   sleepScore,
   waterBox,
   waterGrown,
+  weighGrown,
   weighScore,
   type ScoreContext,
   mealWhen,
@@ -376,9 +377,9 @@ export async function DayPage({
           : i.blockId
             ? { t: plan.day.fromPlan, href: "/oggi/blocco/" + i.blockId }
             : { t: plan.day.onlyThisDay };
-    // An assunzione's dose is its instrument (§273): its words live in it, not as pills or meta;
-    // only a previsto's ritmo tag stays.
-    const dose = intakeDose(i, ctx);
+    // An assunzione's dose (§273) or a weigh-in (§277) is its instrument: its words live in it,
+    // not as pills or meta; only a previsto's ritmo tag stays.
+    const dose = intakeDose(i, ctx) ?? weighGrown(i, sctx);
     const pills = [
       ...(dose ? [] : (shown.pills ?? [])),
       ...(burn && !dose ? [{ t: burn }] : []),
@@ -410,7 +411,7 @@ export async function DayPage({
       l0,
       details: hasDetails(d) ? d : null,
       servings: servingsOf(i),
-      dose: dose?.at ?? null,
+      grown: dose?.at ?? null,
       id: i.id,
       status: i.status,
       running: isRunning(i),

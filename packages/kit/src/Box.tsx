@@ -51,7 +51,14 @@ export type BoxEntry = {
    * what matters today, a wave on top, its tone and trend; open, the fill leaves the tile — the
    * caller draws it grown below, so nothing is said twice. `label` is what the fill means.
    */
-  gauge?: { share: number; label: string; tone?: State; trend?: "up" | "down" };
+  gauge?: {
+    share: number;
+    label: string;
+    tone?: State;
+    trend?: "up" | "down";
+    /** The arrow's colour when its direction is not good or bad by itself (a weight to a goal). */
+    trendTone?: "good" | "warn";
+  };
 };
 
 /** A box's band (his §205): its moment's word and a tick, over the head when open. */
@@ -648,7 +655,10 @@ function Gauge({ g }: { g: NonNullable<BoxEntry["gauge"]> }) {
         </svg>
       </span>
       {g.trend && (
-        <span className={"k-gtrend " + g.trend} aria-hidden="true">
+        <span
+          className={"k-gtrend " + g.trend + (g.trendTone ? " " + g.trendTone : "")}
+          aria-hidden="true"
+        >
           {g.trend === "up" ? "↑" : "↓"}
         </span>
       )}

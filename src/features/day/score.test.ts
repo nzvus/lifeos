@@ -12,6 +12,7 @@ import {
   sleepScore,
   waterBox,
   waterGrown,
+  weighGrown,
   weighScore,
   type ScoreContext,
 } from "./score";
@@ -392,5 +393,26 @@ describe("the day's water", () => {
       125, 63, 0, 0, 50, 0, 0,
     ]);
     expect(waterGrown(week, { ...ctx, sex: null })).toBeNull();
+  });
+});
+
+describe("a weigh-in is its instrument (§277; ATT-28/29, VIS-111)", () => {
+  it("the kg's tile filled to the way to the goal, its arrow judged by where it goes", () => {
+    const g = weighGrown(weighIn({ fasted: true }), ctx)!;
+    // the week from 12 Oct ≈ 75,5 kg, the last week ≈ 76,2: gained, so nothing of the way done
+    expect(g.gauge.share).toBe(0);
+    expect([g.gauge.trend, g.gauge.trendTone]).toEqual(["up", "warn"]);
+    expect([g.at.name, g.at.unit]).toEqual(["Trend", "kg"]);
+    expect(g.at.say.endsWith(" kg/sett.")).toBe(true);
+    const ground = g.at.levels[0]!.panels[0]!;
+    if (ground.p !== "ground") throw new Error("no ground");
+    expect(ground.goal).toBe(72.3);
+    // nine weigh-ins in the 28 days, each the mean of its week
+    expect(ground.smooth).toHaveLength(9);
+    expect(ground.smooth[0]).toBe(75.5);
+  });
+
+  it("without a goal it stays the box it was", () => {
+    expect(weighGrown(weighIn({}), { ...ctx, weightGoal: null })).toBeNull();
   });
 });

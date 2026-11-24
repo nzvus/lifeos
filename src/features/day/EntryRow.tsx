@@ -67,10 +67,10 @@ export function EntryRow({
     /** A meal or intake: its multiplier ("1" when none); −/+ when open. */
     servings?: string | null;
     /**
-     * An assunzione's dose grown (§273): open, its Andamento under the head; the head's tile is
-     * its `gauge` shut. It is drawn as the pasto's box without voto (Q-33, §8.4).
+     * Its value's tile grown (an assunzione's dose §273, a weigh-in §277): open, its Andamento
+     * under the head; the head's tile is its `gauge` shut. The pasto's box (Q-33, §8.4).
      */
-    dose?: AndamentoData | null;
+    grown?: AndamentoData | null;
   };
   status: Status;
   density?: "card" | "row";
@@ -327,7 +327,7 @@ export function EntryRow({
                   }
                 : {})}
             />
-          ) : entry.dose ? (
+          ) : entry.grown ? (
             // An assunzione (his §272–§273; Q-33 (a), target.md §8.4): one line shut, its dose's
             // tile the instrument; open, the same line, the tile grown under it, one actions row
             // with the tick — no band repeating its name, no «Composti» door.
@@ -336,7 +336,18 @@ export function EntryRow({
               density="row"
               {...railing}
               acts={acts}
-              before={<Andamento d={entry.dose} wide className="k-dose" />}
+              before={<Andamento d={entry.grown} wide className="k-dose" />}
+              // its other values (a weigh-in's conditions, its waist) as one sideways row of tiles
+              {...(entry.details?.stats.length
+                ? {
+                    facts: entry.details.stats.map((x) => ({
+                      key: x.label,
+                      label: x.label,
+                      shown: x.value,
+                    })),
+                    factsLabel: entry.title,
+                  }
+                : {})}
               actions={[
                 ...actions,
                 {

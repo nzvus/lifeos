@@ -9237,3 +9237,18 @@ body > .k-page {
 .k-at.k-dose.g-glasses .glasses {
   bottom: 18px;
 }
+/* an arrow judged by where it goes (a weight towards its goal, §277) */
+.k-gtrend.good {
+  color: var(--herb);
+}
+.k-gtrend.warn {
+  color: var(--warn);
+}
+/* a grown line with nothing under it (a weigh-in, §277): the strip still under the words */
+.k-box.bands .k-bars > .k-at.k-dose.g-ground:not(:has(.k-at-under)) {
+  padding-bottom: 60px;
+}
+.k-box.bands .k-bars > .k-at.k-dose.g-ground:not(:has(.k-at-under)) .k-at-ground {
+  top: auto;
+  bottom: 6px;
+}

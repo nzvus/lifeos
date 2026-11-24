@@ -71,7 +71,8 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 - **Run of 24 Nov, late night, «ap yc»**: #383 merged; his §273 built on `andamento-tiles`
   (proposal §274, undo there): the assunzione's dose tile is its instrument, grown in place when
   open. Photos `LIFEOS/review/2026-11-24/dose/dose-sheet.png`. His «ap yc» approved it (§275);
-  acqua built the same way (§276, undo there), photos `…/acqua/acqua-sheet.png`; waits for his word.
+  acqua built the same way (§276, undo there), photos `…/acqua/acqua-sheet.png`. His «yc ap»
+  approved it (§277); pesata built (§278, undo there), photos `…/pesata/pesata-sheet.png`; waits for his word.
 - **Run of 24 Nov night, «ap yc»**: #383 green; his inbox note → proposal §268 + Q-40; R-267
   (b)+(c), the day's card with levels and the band on top, on `andamento-tiles` (§269, undo there); (e) the swipe from day to day anywhere on the page (§270); (f) the weather in the card's sky
   and its tile (§271).

@@ -2915,6 +2915,23 @@
     still removed with Annulla or from the day); +250 · +500 only in the open box's actions row
     and the dock (shut, the dock is the one tap); without his sex (no need) the box stays as it was.
     **Waits for his word** before pesata, the next type.
+277. **24 Nov night, his «yc ap» on the §276 report**: approves acqua as shown; next, pesata
+    (target §8.4 (3)).
+278. **24 Nov night, same «ap»: pesata built the same way on `andamento-tiles`.** Shut, one line:
+    drawing · Pesata · «77,2 kg» whose tile is filled to the way from the goal's start to its
+    target (§8.2: ATT-28), the trend's arrow beside the kg — herb towards the goal, warn away
+    (`gauge.trendTone`) — and the mini voto. Open: the same line; the fill grown below as the 28
+    days' line, each point the mean of its week, the goal a band with its kg, a week ahead a fan,
+    under «Trend 75,9 kg · vai a +0,1 · ne servono −0,6 kg/sett.»; the voto's criteria as tiles
+    (the old bar with words and the loose «Come valutiamo ›» gone: it is the «?» in the actions
+    row); its conditions as one sideways row of tiles (Vita · A digiuno · Dopo il bagno · Dopo
+    l'allenamento; were four tall tiles with cut words); the «a digiuno» pill gone (said by its
+    tile); then the tick · «?» · trash. Photos at 320, his 9 Nov, before and after:
+    `LIFEOS/review/2026-11-24/pesata/pesata-sheet.png` (script `pesata.mjs now|new`).
+    *Decided by Claude* (undo: `weighGrown` in `features/day/score.ts`; the `grown` branch of
+    `EntryRow` now takes any voce's `details.stats` as facts): without a goal or its first week
+    the box stays as it was; the fill counts from the goal's first week's mean (`weightProgress`).
+    **Waits for his word** before sonno, the next type.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
