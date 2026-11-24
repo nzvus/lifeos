@@ -10,6 +10,14 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+- **Q-31** The migration gate (CI «check») re-runs too early (24 Nov, #381): «migrate v2»'s last
+  step re-runs it while its own run is still in progress, and the gate counts only *finished*
+  successful runs — so it stays red after a good migration until someone re-runs it by hand.
+  (a) the gate also counts a run still in progress whose `migrate` job succeeded (a change to
+  `.github/workflows/ci.yml`; a safety check, so your word; recommended); (b) «migrate v2» re-runs
+  the gate from a second job after the first finishes (same race, smaller); (c) leave it, re-run
+  by hand after each migration.
+
 - **Q-30** The assunzioni (his §236 «prima parliamone»): five picks, written out with sources in
   proposal §246. Recommended, all (a): (1) proposed, never forced (FD-64), the new compounds join
   the trigger; (2) a «Composti» group: caffeine, creatine + taurine now, the others only when a
@@ -68,10 +76,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Waiting for you
 
-- 24 Nov, Q-25: before «migrate v2» applies 0011, take one export of your data (Profilo ·
-  Esporta) and keep it in `LIFEOS/exports/v2/`: it is the last file with the old Piano rows
-  (14 models, 5 of their blocks, 7 cicli rules, 7 week rows on 10 Nov). Then «migrate v2».
-
 ## Decided by Claude
 
 - **Run of 24 Nov, second «ap yc»** (#381): Q-25 built as migration 0011 (§245); the assunzioni
@@ -84,6 +88,9 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Done
 
+- 2026-11-24 → «migrate v2» run 45339518349 (his): 0011 applied to production, its hash matches
+  the committed file; backup `pre-migration-backup-v2-45339518349` (617 538 bytes) taken before;
+  the gate passed once re-run by hand (Q-31).
 - 2026-11-24 → built in PR #381 (his «yc», written under it and in the chat: «the one marked
   "need your answer" is yc»), proposal §245: **Q-25** Drop the old Piano tables (`templates`, `template_blocks`, `week_layouts`,
   `cycles_state`; Q-23 (a)'s second half). Since 12 Nov nothing in the app reads them; only the
