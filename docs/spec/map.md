@@ -5,7 +5,7 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **42** · screen components outside the kit: **87** · kit pieces: **69**
+- routes: **42** · screen components outside the kit: **88** · kit pieces: **70**
 - components that take input (a form, a field): **41**
 - components where a quantity, a time or a date is typed: **18**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **20**
@@ -43,7 +43,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
 | `app/(app)/kit/clock-sample.tsx` | 21 | ClockPicker, Field | — | 1 |
-| `app/(app)/oggi/day-page.tsx` | 743 | AreaFilter, Box, Criteria, DateNav, DayHero, DayHeroLead, Nutrients, NutrientsL0, PartsBand | 2 form | 2 |
+| `app/(app)/oggi/day-page.tsx` | 752 | AreaFilter, Box, Criteria, DateNav, DayHero, DayHeroLead, Nutrients, NutrientsL0, PageSwipe, PartsBand | 2 form | 2 |
 
 ### features/account (5)
 | component | lines | kit pieces | by hand | routes |
@@ -209,6 +209,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `MergeSheet` | 2 | features/gallery/Pieces.tsx, features/objects/use-object-verbs.tsx |
 | `NutrientsL0` | 2 | app/(app)/kit/andamento-sample.tsx, app/(app)/oggi/day-page.tsx |
 | `ObjectPage` | 2 | features/gallery/ObjectDemo.tsx, features/objects/ObjectView.tsx |
+| `PageSwipe` | 2 | app/(app)/kit/swipe-sample.tsx, app/(app)/oggi/day-page.tsx |
 | `PartsBand` | 2 | app/(app)/oggi/day-page.tsx, app/(app)/kit/page.tsx |
 | `RangeNav` | 2 | app/(app)/[area]/andamento/[tracker]/page.tsx, app/(app)/oggi/andamento/page.tsx |
 | `Sheet` | 2 | features/day/QuickIntakes.tsx, features/library/PantryActions.tsx |
@@ -277,7 +278,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/aggiungi/spesa` | vecchia | — | 1 | 1 |
 | `/aggiungi/tragitto` | vecchia | — | 0 | 0 |
 | `/andamento/[tracker]` | — | redirect | 0 | 0 |
-| `/kit` | — | the gallery (PAT-94) | 10 | 2 |
+| `/kit` | — | the gallery (PAT-94) | 11 | 2 |
 | `/kit/oggetto` | — | the gallery | 1 | 0 |
 | `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 10 | 3 |
 | `/oggi/[type]/[id]` | in parte | as /[area]/[type]/[id] | 33 | 16 |

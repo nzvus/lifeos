@@ -48,6 +48,7 @@ import { EditSections } from "./edit-sections";
 import { BarcodeSample } from "./barcode-sample";
 import { ListHeadSample } from "./listhead-sample";
 import { KinSample } from "./kin-sample";
+import { SwipeSample } from "./swipe-sample";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { ownerClock } from "@/app/_server/clock";
@@ -676,6 +677,8 @@ export default async function KitPage({
           />
         </div>
       </section>
+
+      <SwipeSample />
 
       <section className="k-section g2" id="pasto-box" aria-label="Il box di un pasto">
         <h2>Il box di un pasto</h2>

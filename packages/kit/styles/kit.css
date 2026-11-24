@@ -8901,3 +8901,52 @@ body > .k-page {
     animation: none;
   }
 }
+
+/* ---------- PageSwipe (PAT-54, his §267 (e)): the day it leads to slides in from the side while
+   the finger moves, lit once letting go would go there; nothing at rest ---------- */
+.k-pgswipe {
+  position: fixed;
+  top: 45%;
+  left: 0;
+  right: 0;
+  height: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+.k-pgswipe .pill {
+  position: absolute;
+  top: -22px;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--sheet);
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: var(--fs-b2);
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow:
+    0 0 0 1px var(--hairline),
+    0 8px 24px color-mix(in srgb, var(--paper) 70%, transparent);
+  opacity: calc(0.3 + var(--reach) * 0.7);
+  transition:
+    background var(--t-box) var(--ease),
+    color var(--t-box) var(--ease);
+}
+.k-pgswipe.prev .pill {
+  left: calc(-120px + var(--reach) * 132px);
+}
+.k-pgswipe.next .pill {
+  right: calc(-120px + var(--reach) * 132px);
+}
+.k-pgswipe.go .pill {
+  background: var(--ink);
+  color: var(--paper);
+}
+/* the gallery's frame for the page swipe: its fixed pill stays inside (a transform holds it) */
+.k-pgframe {
+  min-height: 88px;
+  transform: translateZ(0);
+}

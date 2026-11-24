@@ -33,6 +33,7 @@ export { Verdict } from "./Verdict";
 export { FitLine } from "./FitLine";
 export { fitScale, FIT_FLOOR } from "./fit";
 export { PartsBand } from "./PartsBand";
+export { PageSwipe, pageSwipeTo, PAGE_SWIPE_PX } from "./PageSwipe";
 export { EntryDetails, type BoxDetails } from "./meal-doors";
 export { PageHeader } from "./PageHeader";
 export { NavBar, AreaFilter, AREAS, PLACES, type Area, type Place } from "./NavBar";

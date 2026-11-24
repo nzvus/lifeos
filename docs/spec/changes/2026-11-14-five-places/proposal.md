@@ -2830,6 +2830,15 @@
     replaces it (undo: render only `levels[level-1]` in `DayHero.tsx`); the tap is the sky and the
     numbers, not the macros or tiles (they keep their own taps); the band's head is the voto over
     the kcal, a tap goes back to the card (undo: drop `lead` in `day-page.tsx`).
+270. **24 Nov night, same run, R-267 (e) built on `andamento-tiles`:** kit `PageSwipe` (PAT-54) —
+    a sideways swipe anywhere on Oggi goes to the day before or after, not only on the week
+    strip; what has its own sideways move keeps it (a voce's and a line's swipe, the week, the
+    month, the band, a row that scrolls sideways, a field). While the finger moves, the day it
+    leads to («mer 11 ›») slides in from the side and lights once letting go would go there.
+    Checked on his 10 Nov at 320 with simulated touches: left → 11, right → 9, on a voce or a
+    short drag → stays; no console error. In the gallery as «Scorri al giorno dopo».
+    *Decided by Claude*: 72 px to go (undo: `PAGE_SWIPE_PX`); touch only, a mouse keeps arrows
+    and ← →; it reloads the page as every day link does (no animation between days yet).
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

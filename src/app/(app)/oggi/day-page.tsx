@@ -28,6 +28,7 @@ import {
   skyStyle,
   Nutrients,
   NutrientsL0,
+  PageSwipe,
   PartsBand,
   weekOf,
   AreaFilter,
@@ -737,6 +738,14 @@ export async function DayPage({
           }
         />
       )}
+      {/* a sideways swipe anywhere goes to the day before or after (his §267 (e), PAT-54);
+          last, so it never sits between two cards (VIS-04) */}
+      <PageSwipe
+        prev={AREA_HREF[area] + "/" + addDays(date, -1)}
+        next={AREA_HREF[area] + "/" + addDays(date, 1)}
+        prevLabel={F.dayShort(addDays(date, -1))}
+        nextLabel={F.dayShort(addDays(date, 1))}
+      />
     </main>
   );
 }
