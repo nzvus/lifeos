@@ -102,7 +102,7 @@ import { weekRhythm } from "@/features/day/rhythm";
 import {
   caffeineDoses,
   compoundsOf,
-  intakeSlots,
+  intakeDose,
   withCompounds,
   type CompoundContext,
 } from "@/features/day/compounds";
@@ -375,13 +375,19 @@ export async function DayPage({
           : i.blockId
             ? { t: plan.day.fromPlan, href: "/oggi/blocco/" + i.blockId }
             : { t: plan.day.onlyThisDay };
+    // An assunzione's dose is its instrument (§273): its words live in it, not as pills or meta;
+    // only a previsto's ritmo tag stays.
+    const dose = intakeDose(i, ctx);
     const pills = [
-      ...(shown.pills ?? []),
-      ...(burn ? [{ t: burn }] : []),
+      ...(dose ? [] : (shown.pills ?? [])),
+      ...(burn && !dose ? [{ t: burn }] : []),
       ...(from ? [from] : []),
     ];
+    const { meta, pills: _p, ...bare } = shown;
     return {
-      ...shown,
+      ...bare,
+      ...(meta && !dose ? { meta } : {}),
+      ...(dose ? { gauge: dose.gauge } : {}),
       ...(pills.length > 0 ? { pills } : {}),
       ...withScore(
         // the criteria carry «Come valutiamo»'s words, as in the Elenco (his §251; PAT-105)
@@ -403,7 +409,7 @@ export async function DayPage({
       l0,
       details: hasDetails(d) ? d : null,
       servings: servingsOf(i),
-      slots: intakeSlots(i, ctx),
+      dose: dose?.at ?? null,
       id: i.id,
       status: i.status,
       running: isRunning(i),

@@ -23,7 +23,12 @@ export type CreatineState = {
   trend: "up" | "down" | "full" | "empty";
   /** Days since the last dose (0 = taken today); null when never taken in the window. */
   sinceDose: number | null;
+  /** The stores of the last `CREATINE_HISTORY` days, oldest first, the day last (its tank, §273). */
+  history: number[];
 };
+
+/** Days of stores the dose's instrument remembers (his §273: «the tank with its 14 days»). */
+export const CREATINE_HISTORY = 14;
 
 /** The stores on `day` from the grams taken each day of the window before it. */
 export function creatineOn(
@@ -36,17 +41,19 @@ export function creatineOn(
   let s = 0;
   let before = 0;
   let last: IsoDate | null = null;
+  const history: number[] = [];
   for (let i = CREATINE_WINDOW; i >= 0; i--) {
     const d = addDays(day, -i);
     const g = doses.get(d) ?? 0;
     if (g > 0) last = d;
     before = s;
     s = Math.min(1, s * (1 - CREATINE_K) + (CREATINE_R * g) / max);
+    if (i < CREATINE_HISTORY) history.push(s);
   }
   if (last === null) return null;
   const since = Math.round((Date.parse(day) - Date.parse(last)) / 86_400_000);
   const trend = s >= 0.995 ? "full" : s < 0.05 ? "empty" : s >= before ? "up" : "down";
-  return { stores: s, trend, sinceDose: since };
+  return { stores: s, trend, sinceDose: since, history };
 }
 
 /** «scorte ≈ 76 % · in aumento», «… · in calo da 3 giorni», «… piene». */

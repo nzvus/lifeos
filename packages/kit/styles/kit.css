@@ -9134,3 +9134,98 @@ body > .k-page {
     animation: none;
   }
 }
+/* ---------- the dose's instrument (his §272–§273; VIS-111): the value's tile filled to what
+   matters today — creatine's stores, the day's caffeine against 400 mg — a slow wave on top, the
+   trend an arrow; open, the fill leaves the tile and grows below as its Andamento ---------- */
+.k-hright.k-gauge {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.k-gfill {
+  --g: var(--fam);
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--g) 34%, var(--sheet));
+  animation: k-at-fill 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.k-gfill.warn {
+  --g: var(--warn);
+}
+.k-gfill.bad,
+.k-gfill.danger {
+  --g: var(--tomato);
+}
+.k-gwave {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: 200%;
+  height: 5px;
+  fill: color-mix(in srgb, var(--g) 34%, var(--sheet));
+  animation: k-at-wave 6s linear infinite;
+}
+.k-gtrend {
+  margin-right: 2px;
+  font-size: var(--fs-b4);
+  font-weight: 700;
+  color: var(--herb);
+}
+.k-gtrend.down {
+  color: var(--warn);
+}
+/* open, the instrument grown in place under the head: one tile across, shorter than a grid's */
+.k-zones > .k-bars > .k-at.k-dose {
+  min-height: 96px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-gfill,
+  .k-gwave {
+    animation: none;
+  }
+}
+/* the tick in the actions row (§273): quiet when previsto, the family's fill when fatto */
+.k-btn.act.icon.done {
+  color: var(--muted);
+}
+.k-btn.act.icon.done.on {
+  background: var(--fam);
+  border-color: var(--fam);
+  color: var(--paper);
+}
+/* the dose grown (§273): words on top, the curve in its own strip under them, the facts last —
+   nothing drawn under a word; the fill strong enough to read on the phone */
+.k-at.k-dose.g-ground {
+  justify-content: flex-start;
+  min-height: 0;
+  padding-top: 0;
+}
+.k-at.k-dose.g-ground .k-at-ground {
+  top: 74px;
+  bottom: auto;
+  height: 52px;
+}
+.k-at.k-dose.g-ground .k-at-under {
+  margin-top: 58px;
+}
+.k-at.k-dose .k-at-facts .f {
+  padding: 4px 8px 4px 10px;
+}
+.k-at.k-dose.g-tank .liquid,
+.k-at.k-dose.g-tank .wave {
+  background: color-mix(in srgb, var(--fam) 46%, var(--sheet));
+  fill: color-mix(in srgb, var(--fam) 46%, var(--sheet));
+}
+.k-at.k-dose.g-tank .wave {
+  background: none;
+}
+.k-at.k-dose.g-tank .memory path {
+  stroke-opacity: 0.55;
+}
+.k-hright.k-gauge .k-gfill {
+  background: color-mix(in srgb, var(--g) 52%, transparent);
+}
+.k-hright.k-gauge .k-gwave {
+  fill: color-mix(in srgb, var(--g) 52%, transparent);
+}

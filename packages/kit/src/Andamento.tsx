@@ -70,7 +70,16 @@ export type AndamentoData = {
 const pct = (n: number) => Math.round(n * 1000) / 10 + "%";
 const GROUNDS = new Set(["ground", "tank", "glasses", "threads"]);
 
-export function Andamento({ d, wide = false }: { d: AndamentoData; wide?: boolean }) {
+export function Andamento({
+  d,
+  wide = false,
+  className = "",
+}: {
+  d: AndamentoData;
+  wide?: boolean;
+  /** Where it sits (`k-dose`: a dose's tile grown in its box, §273). */
+  className?: string;
+}) {
   const max = d.levels.length - 1;
   const [level, next] = useLevel("andamento." + d.name, max, 0);
   const lv = d.levels[Math.min(level, max)]!;
@@ -82,7 +91,8 @@ export function Andamento({ d, wide = false }: { d: AndamentoData; wide?: boolea
         "k-at " +
         d.fam +
         (ground ? " g-" + ground.p : " bare") +
-        (wide || level > 0 ? " wide" : "")
+        (wide || level > 0 ? " wide" : "") +
+        (className ? " " + className : "")
       }
     >
       <button

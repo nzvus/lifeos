@@ -3,7 +3,7 @@
  * data of 29 Sep – 10 Nov (40 logged days, 30 weigh-ins, 14 nights; local copy of his export), the
  * creatine stores modelled. A sample shaped on him, not his live data.
  */
-import { Andamento, DayHero, NutrientsL0 } from "@lifeos/kit";
+import { Andamento, DayHero, NutrientsL0, PlanBox } from "@lifeos/kit";
 
 const SMOOTH = [
   75.86, 76.04, 75.97, 75.78, 75.71, 75.68, 75.59, 75.69, 76.02, 76.01, 75.86, 76.22,
@@ -469,6 +469,44 @@ export function AndamentoSample() {
           }}
         />
       </div>
+      <h3 className="k-label">Una dose: la tile è lo strumento (§273)</h3>
+      {/* shut: the dose's tile filled to the stores; open: the fill grown below, nothing twice */}
+      <PlanBox
+        entry={{
+          fam: "habit",
+          of: { fam: "drink", kind: "supplement" },
+          title: "Creatina",
+          value: "3,4\u00a0g",
+          gauge: { share: 0.61, label: "scorte ≈ 61 % · in aumento", trend: "up" },
+        }}
+        density="row"
+        before={
+          <Andamento
+            wide
+            className="k-dose"
+            d={{
+              fam: "fam-habit",
+              name: "Scorte",
+              value: "61",
+              unit: "%",
+              say: "in aumento",
+              levels: [
+                {
+                  name: "14 giorni",
+                  panels: [
+                    {
+                      p: "tank",
+                      level: 0.61,
+                      history: STORES.slice(-14),
+                      fullLabel: "piene",
+                    },
+                  ],
+                },
+              ],
+            }}
+          />
+        }
+      />
     </section>
   );
 }

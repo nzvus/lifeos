@@ -117,7 +117,7 @@ describe("caffeine and creatine as the boards draw them", () => {
     compounds,
     doses: caffeineDoses([coffee], compounds),
     bed: { at: new Date("2026-10-15T21:30:00Z"), known: false },
-    creatine: { stores: 0.76, trend: "up", sinceDose: 0 },
+    creatine: { stores: 0.76, trend: "up", sinceDose: 0, history: [0.7, 0.76] },
   };
 
   // His clock: Rome, UTC+2 on 15 Oct.

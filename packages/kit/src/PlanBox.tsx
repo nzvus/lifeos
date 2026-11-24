@@ -46,8 +46,11 @@ export type PlanAction = { key: string; label: string } & (
       danger?: "delete";
       /** A mode he switches (the bar's «Ingredienti» · «Nutrienti»): a chip, on or off. */
       pressed?: boolean;
-      /** A verb drawn as its icon in its own colour, with the row's other icons (§172: «Unisci»). */
-      icon?: "merge";
+      /**
+       * A verb drawn as its icon in its own colour, with the row's other icons (§172: «Unisci»);
+       * «done» the tick that marks it fatto, on when `pressed` (an assunzione's, §273).
+       */
+      icon?: "merge" | "done";
     }
   | {
       href: string;
@@ -100,8 +103,9 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
           <button
             key={a.key}
             type="button"
-            className={"k-btn act icon " + a.icon}
+            className={"k-btn act icon " + a.icon + (a.pressed ? " on" : "")}
             aria-label={a.aria ?? a.label}
+            {...(a.pressed === undefined ? {} : { "aria-pressed": a.pressed })}
             title={a.label}
             onClick={a.onClick}
           >

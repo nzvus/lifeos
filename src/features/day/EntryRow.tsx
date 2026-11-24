@@ -20,12 +20,13 @@ import {
   type Drag,
   MealBox,
   PlanBox,
+  Andamento,
+  type AndamentoData,
   type BoxAct,
   type BoxEntry,
   type NutrientsData,
   type PlanAction,
   type FindItem,
-  type PlanSlot,
 } from "@lifeos/kit";
 import { mealSlots } from "@/features/box/meal";
 import { CRITERION_SOURCES } from "@/features/food/lines-score";
@@ -65,8 +66,11 @@ export function EntryRow({
     session?: boolean;
     /** A meal or intake: its multiplier ("1" when none); −/+ when open. */
     servings?: string | null;
-    /** Its plan's level-1 slots: it is drawn as the pasto's box without voto (Q-33, §8.4). */
-    slots?: PlanSlot[];
+    /**
+     * An assunzione's dose grown (§273): open, its Andamento under the head; the head's tile is
+     * its `gauge` shut. It is drawn as the pasto's box without voto (Q-33, §8.4).
+     */
+    dose?: AndamentoData | null;
   };
   status: Status;
   density?: "card" | "row";
@@ -323,22 +327,26 @@ export function EntryRow({
                   }
                 : {})}
             />
-          ) : entry.slots?.length ? (
-            // Every other voce as the pasto's box (Q-33 (a), target.md §8): its band and tick,
-            // its misure as slots, the same actions row; no voto, no halves.
+          ) : entry.dose ? (
+            // An assunzione (his §272–§273; Q-33 (a), target.md §8.4): one line shut, its dose's
+            // tile the instrument; open, the same line, the tile grown under it, one actions row
+            // with the tick — no band repeating its name, no «Composti» door.
             <PlanBox
               entry={shown}
-              band={{
-                label: shown.title,
-                done: status === "done",
-                tick: status === "done" ? STATUS_LABEL.planned : STATUS_LABEL.done,
-                onTick: () => onIntent(status === "done" ? "planned" : "done"),
-              }}
-              slots={entry.slots}
               density="row"
               {...railing}
               acts={acts}
-              actions={actions}
+              before={<Andamento d={entry.dose} wide className="k-dose" />}
+              actions={[
+                ...actions,
+                {
+                  key: "tick",
+                  label: status === "done" ? STATUS_LABEL.planned : STATUS_LABEL.done,
+                  icon: "done" as const,
+                  pressed: status === "done",
+                  onClick: () => onIntent(status === "done" ? "planned" : "done"),
+                },
+              ]}
             />
           ) : (
             <Box

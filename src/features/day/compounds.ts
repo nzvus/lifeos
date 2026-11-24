@@ -27,9 +27,7 @@ import { creatineWords, type CreatineState } from "@/core/food/creatine";
 import { caffeineBedRange, levelAt, LEVEL_WORDS } from "@/core/engines/targets";
 import { lineTotals } from "@/core/food/totals";
 import { isEaten } from "@/core/kinds";
-import type { PlanSlot } from "@lifeos/kit";
-import { planSlots } from "@/features/box/slots";
-import { COMPOUNDS_GROUP, compoundItems } from "./nutrients";
+import type { AndamentoData } from "@lifeos/kit";
 
 export type CompoundContext = {
   compounds: ReadonlyMap<string, Record<string, string>>;
@@ -158,21 +156,136 @@ function caffeineNotes(
 }
 
 /**
- * An assunzione's box (Q-33 (a), target.md §8.4 (1); OBJ-02, ATT-64): the pasto's box without
- * voto and halves, its misure the «Composti» it brings, each against the day's limit (FD-65).
- * Only for a voce with no energy (a meal's compounds stay its pills); none: no compounds.
+ * An assunzione's dose as its instrument (his §272–§273; Q-33 (a), target.md §8.4 (1); ATT-64,
+ * FD-65, FOOD-40): shut, the dose's tile filled to what matters today — creatine's stores, the
+ * day's caffeine against 400 mg; open, that fill grown below as its Andamento — the stores' tank
+ * with their 14 days, the caffeine in the body through the day to bedtime. The box then says
+ * nothing else: no meta line, no pills, no «Composti» (each fact once, §272 (1)).
+ * Only for a voce with no energy (a meal's compounds stay its pills).
  */
-export function intakeSlots(i: DayItem, ctx: CompoundContext): PlanSlot[] {
+export type IntakeDose = { gauge: NonNullable<BoxEntry["gauge"]>; at: AndamentoData };
+
+export function intakeDose(i: DayItem, ctx: CompoundContext): IntakeDose | null {
   const c = compoundsOf(i, ctx.compounds);
   const kcal = Number(lineTotals(i.lines, servingsOf(i))["kcal"] ?? 0);
-  const items = compoundItems(c);
-  if (kcal > 0 || items.length === 0) return [];
-  return planSlots("intake", {
-    compound: {
-      nutrients: {
-        macros: [],
-        micros: { summary: "", groups: [{ name: COMPOUNDS_GROUP, items }] },
-      },
+  if (kcal > 0) return null;
+  if (c.caffeine > 0) return caffeineDose(c.caffeine, ctx);
+  if (c.creatine > 0 && ctx.creatine) return creatineDose(ctx.creatine);
+  return null;
+}
+
+function creatineDose(st: CreatineState): IntakeDose {
+  const words = creatineWords(st);
+  // the stores' number is the tank's; its say is only the trend (each fact once)
+  const say = words
+    .split(" · ")
+    .filter((w) => !w.startsWith("scorte ≈"))
+    .join(" · ");
+  const trend = st.trend === "up" || st.trend === "down" ? st.trend : null;
+  return {
+    gauge: {
+      share: st.stores,
+      label: words,
+      ...(trend ? { trend } : {}),
+      ...(st.trend === "empty" ? { tone: "warn" as const } : {}),
     },
-  });
+    at: {
+      fam: "fam-habit",
+      name: "Scorte",
+      value: String(Math.round(st.stores * 100)),
+      unit: "%",
+      say,
+      ...(st.trend === "empty" ? { tone: "warn" as const } : {}),
+      levels: [
+        {
+          name: "14 giorni",
+          panels: [
+            { p: "tank", level: st.stores, history: st.history, fullLabel: "piene" },
+          ],
+        },
+      ],
+    },
+  };
+}
+
+const TONE = { good: "good", fair: "warn", bad: "bad", danger: "bad" } as const;
+
+function caffeineDose(mg: number, ctx: CompoundContext): IntakeDose {
+  const day = ctx.doses.reduce((a, d) => a + d.mg, 0);
+  const over = day > DAY_MAX_MG;
+  const dayTone = over ? ("bad" as const) : mg > DOSE_MAX_MG ? ("warn" as const) : null;
+  const gauge = {
+    share: Math.min(1, day / DAY_MAX_MG),
+    label: "oggi " + F.approx(day, "mg") + " su " + DAY_MAX_MG,
+    ...(dayTone ? { tone: dayTone } : {}),
+  };
+  // the day's share of 400 mg, never the dose's milligrams again (the head says them, §272 (1))
+  const dayFact = {
+    v: F.num(Math.round((day / DAY_MAX_MG) * 100), "%"),
+    w: "dei " + DAY_MAX_MG + " mg",
+    ...(dayTone ? { tone: dayTone } : {}),
+  };
+  if (!ctx.bed || ctx.doses.length === 0)
+    return {
+      gauge,
+      at: {
+        fam: "fam-drink",
+        name: "Oggi",
+        value: String(Math.round(day)),
+        unit: "mg",
+        say: "su " + DAY_MAX_MG,
+        levels: [{ name: "oggi", panels: [] }],
+      },
+    };
+  const clock =
+    ctx.timeOf ??
+    ((d: Date) =>
+      d.toLocaleTimeString("it-IT", {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "Europe/Rome",
+      }));
+  const bed = ctx.bed.at.getTime();
+  // the caffeine in the body from an hour before the first coffee to bedtime, every half hour
+  const from = Math.min(...ctx.doses.map((d) => d.at.getTime())) - 3_600_000;
+  const steps = Math.max(2, Math.round((bed - from) / 1_800_000));
+  const smooth = Array.from({ length: steps + 1 }, (_, k) =>
+    caffeineLeft(ctx.doses, new Date(from + ((bed - from) * k) / steps)),
+  );
+  const left = smooth[smooth.length - 1]!;
+  const level = levelAt(left, caffeineBedRange());
+  const peak = Math.max(...smooth);
+  return {
+    gauge,
+    at: {
+      fam: "fam-drink",
+      name: "In corpo",
+      value: F.approx(Math.round(left)),
+      unit: "mg",
+      say: bedWords(ctx.bed, clock) + ": " + LEVEL_WORDS[level],
+      tone: TONE[level],
+      levels: [
+        {
+          name: "oggi",
+          panels: [
+            {
+              p: "ground",
+              smooth,
+              lo: 0,
+              hi: Math.max(peak * 1.1, 110),
+              goal: 50,
+              goalLabel: "a letto < 50",
+            },
+            {
+              p: "facts",
+              facts: [
+                dayFact,
+                { v: "≤ " + clock(lastDoseAt(ctx.bed.at, mg)), w: "ultimo caffè" },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  };
 }
