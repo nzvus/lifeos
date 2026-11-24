@@ -10,15 +10,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-- **Q-25** Drop the old Piano tables (`templates`, `template_blocks`, `week_layouts`,
-  `cycles_state`; Q-23 (a)'s second half). Since 12 Nov nothing in the app reads them; only the
-  export, loading old files and merge still touch them, to keep their rows. Migration 0010 ran
-  and the backup restores (drill of 12 Nov). (a) a migration that drops them after your next
-  export, the export and loading code losing those tables too — recommended (it is a delete:
-  outside «yc», so your answer); (b) keep them as history; (c) decide after the week of use.
-  
-
-  yc
 ## Ready, in order
 
 - **W-04** His note of 15 Nov, written by him in `RULES_LOG.md` («aggiunto da me»; moved out of
@@ -69,6 +60,10 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Waiting for you
 
+- 24 Nov, Q-25: before «migrate v2» applies 0011, take one export of your data (Profilo ·
+  Esporta) and keep it in `LIFEOS/exports/v2/`: it is the last file with the old Piano rows
+  (14 models, 5 of their blocks, 7 cicli rules, 7 week rows on 10 Nov). Then «migrate v2».
+
 ## Decided by Claude
 
 - **Run of 24 Nov («ap yc»)**: §241 (e)(f)(g)(j)(o) built, merged in #379; each decision and its
@@ -78,6 +73,13 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Done
 
+- 2026-11-24 → built in PR #381 (his «yc», written under it and in the chat: «the one marked
+  "need your answer" is yc»), proposal §245: **Q-25** Drop the old Piano tables (`templates`, `template_blocks`, `week_layouts`,
+  `cycles_state`; Q-23 (a)'s second half). Since 12 Nov nothing in the app reads them; only the
+  export, loading old files and merge still touch them, to keep their rows. Migration 0010 ran
+  and the backup restores (drill of 12 Nov). (a) a migration that drops them after your next
+  export, the export and loading code losing those tables too — recommended (it is a delete:
+  outside «yc», so your answer); (b) keep them as history; (c) decide after the week of use.
 - 2026-10-30 → folded into the spec, his raw notes outside the repo (`check.py` warns when one
   changes): considerations.txt 80c476d19294 — folded 30 Oct (file of 15 Oct); considerations2 0fed8b127b3f — folded 30 Oct (file of 22 Oct).
 - 2026-11-24 → done at his word «can you do a and b? and update the spec with substitution?»:

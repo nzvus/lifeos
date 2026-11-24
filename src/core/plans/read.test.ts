@@ -16,24 +16,12 @@ describe("reading what each day is supposed to be", () => {
     close = t.close;
     a = ownerFromVerifiedSession(await createTestUser(t.db, "a@example.test"));
     b = ownerFromVerifiedSession(await createTestUser(t.db, "b@example.test"));
-    const tpl = async (owner: Owner, scope: "cycle", name: string, start?: string) =>
-      (
-        await db
-          .insert(s.templates)
-          .values({
-            userId: owner.id,
-            scope,
-            name,
-            ...(start ? { startDay: start } : {}),
-          })
-          .returning({ id: s.templates.id })
-      )[0]!.id;
-    const cycle = await tpl(a, "cycle", "PLPRR", "2026-10-20");
-    await db.insert(s.cyclesState).values({ userId: a.id, cycleId: cycle });
-    // Its catalog «cycle», the same id (MOD-36): cycle_steps points there.
-    await db
+    // a ciclo is a catalog «cycle» (MOD-36); its old Piano rows went with 0011 (Q-25)
+    const [c] = await db
       .insert(s.catalogItems)
-      .values({ id: cycle, userId: a.id, catalog: "cycle", name: "PLPRR" });
+      .values({ userId: a.id, catalog: "cycle", name: "PLPRR" })
+      .returning({ id: s.catalogItems.id });
+    const cycle = c!.id;
     await db
       .insert(s.catalogValues)
       .values({ userId: a.id, itemId: cycle, field: "start", text: "2026-10-20" });

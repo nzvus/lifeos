@@ -2487,6 +2487,23 @@
     estesa». Claude agrees: the time tile leaves the actions row; a tap on the rail's time opens
     the clock under the voce, compact and «Orari» alike. **VIS-60 changes**: the rail's tap no
     longer switches compact ↔ «Orari», only the «Orari» chip does (delta of this change).
+245. **24 Nov, his words:** «il vecchio inbox, ora backlog, è diverso dagli altri, ha un pezzo con
+    tutto il mio testo ad un certo punto, inoltre non mettermi in waiting for you le info di
+    mergiare eccetera» (done on #381: six sections only, his W-04 note quoted under W-04; memory
+    `no-merge-in-waiting`). Then: «the one marked "need your answer" is yc. per il resto, ap yc».
+    **Q-25 (a), built on #381** (*decided by Claude* inside his answer, each undo with it):
+    - Migration 0011: `cycle_steps.step_template_id` and its key go, then `week_layouts`,
+      `cycles_state`, `template_blocks`, `templates`. drizzle-kit's order (DROP … CASCADE first)
+      would have failed on the key it had already taken: written by hand in a safe order.
+      Dry run on his 10 Nov export (main loads it, the branch migrates): 7 cicli, 34 steps and
+      21 step items unchanged, the four tables gone.
+    - The export and an old file's loading lose the four tables; an old file's cicli rows still
+      make their catalog «cycle» (`withCycleItems` reads them as `Legacy` JSON, never loads them).
+      v1's conversion: programs → catalog cicli directly; its day models, week layout and open
+      reminders are counted as dropped in the report. Undo: revert the PR before «migrate v2».
+    - The repair tests of PL-72, PL-61, PL-03 keep running on a database migrated up to 0010
+      (`createTestDb({ before: "0011" })`, the old tables in `schema/legacy-plans.ts`, not
+      exported): the repairs that ran on his data stay proven.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

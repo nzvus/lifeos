@@ -3,7 +3,7 @@
  * layers) and the place it writes into (the v2 tables and the report).
  */
 import Big from "big.js";
-import type { Dropped, RowOf, V2TableKey, V2Tables } from "./file";
+import type { Dropped, Legacy, RowOf, V2TableKey, V2Tables } from "./file";
 import { emptyTables } from "./file";
 import { idFor } from "./ids";
 
@@ -120,6 +120,8 @@ type Meta = { source?: string; confidence?: string };
 export class Out {
   readonly tables: V2Tables = emptyTables();
   readonly dropped: Dropped[] = [];
+  /** v1's programs as the old Piano rows: they only make catalog cicli (`withCycleItems`). */
+  readonly legacy: Required<Legacy> = { templates: [], cycles_state: [] };
   estimates = 0;
   readonly notes: string[] = [];
   /** Keys already written, so a value is never written twice (the first source wins). */

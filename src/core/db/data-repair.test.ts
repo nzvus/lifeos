@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ownerFromVerifiedSession } from "../identity/owner";
 import { readBlocks } from "../plans/blocks";
 import * as s from "./schema";
+import * as L from "./schema/legacy-plans";
 import { createTestDb, createTestUser } from "./test-db";
 
 // A repair's SQL, as migrate applies it: statements split on drizzle's breakpoint.
@@ -224,7 +225,7 @@ describe("data repair PL-72: cicli into the catalog (MOD-36, ADR-0062)", () => {
   let t: Awaited<ReturnType<typeof createTestDb>>;
   let user: string;
   beforeAll(async () => {
-    t = await createTestDb();
+    t = await createTestDb({ before: "0011" });
     user = await createTestUser(t.db, "d@example.test");
   });
   afterAll(() => t.close());
@@ -232,12 +233,12 @@ describe("data repair PL-72: cicli into the catalog (MOD-36, ADR-0062)", () => {
   const run = async () => {
     for (const q of CYCLES) await t.client.exec(q);
   };
-  const template = async (v: Partial<typeof s.templates.$inferInsert>) =>
+  const template = async (v: Partial<typeof L.templates.$inferInsert>) =>
     (
       await t.db
-        .insert(s.templates)
+        .insert(L.templates)
         .values({ userId: user, scope: "cycle", name: "?", ...v })
-        .returning({ id: s.templates.id })
+        .returning({ id: L.templates.id })
     )[0]!.id;
   const catalog = async () =>
     Object.fromEntries(
@@ -260,7 +261,7 @@ describe("data repair PL-72: cicli into the catalog (MOD-36, ADR-0062)", () => {
     // paused; RPPL deleted with no rules row.
     const pplcr = await template({ name: "PPLCR", startDay: "2026-10-08" });
     await t.db
-      .insert(s.cyclesState)
+      .insert(L.cyclesState)
       .values({ userId: user, cycleId: pplcr, advance: "occurrence", onSkip: "lose" });
     const empty = await template({
       name: "Nuovo ciclo",
@@ -268,7 +269,7 @@ describe("data repair PL-72: cicli into the catalog (MOD-36, ADR-0062)", () => {
       active: false,
     });
     await t.db
-      .insert(s.cyclesState)
+      .insert(L.cyclesState)
       .values({ userId: user, cycleId: empty, advance: "date", onSkip: "shift" });
     const gone = new Date("2026-10-01T22:56:49Z");
     const rppl = await template({ name: "RPPL", active: false, deletedAt: gone });
@@ -303,19 +304,19 @@ describe("data repair PL-72: cicli into the catalog (MOD-36, ADR-0062)", () => {
     const habit = await template({ scope: "block", name: "Acqua" });
     await expect(run()).rejects.toThrow(/live habit/);
     await t.db
-      .update(s.templates)
+      .update(L.templates)
       .set({ deletedAt: new Date() })
-      .where(eq(s.templates.id, habit));
+      .where(eq(L.templates.id, habit));
     await run();
 
     const base = await template({ scope: "day", name: "Base" });
     const rec = await template({ scope: "day", name: "Rec", extendsId: base });
     await t.db
-      .insert(s.weekLayouts)
+      .insert(L.weekLayouts)
       .values({ userId: user, weekday: 1, templateId: rec });
     await run(); // models with no block carry nothing
     const [block] = await t.db
-      .insert(s.templateBlocks)
+      .insert(L.templateBlocks)
       .values({
         userId: user,
         templateId: base,
@@ -323,9 +324,9 @@ describe("data repair PL-72: cicli into the catalog (MOD-36, ADR-0062)", () => {
         kind: "meal",
         when: "unset",
       })
-      .returning({ id: s.templateBlocks.id });
+      .returning({ id: L.templateBlocks.id });
     await expect(run()).rejects.toThrow(/block\(s\) of a day model/);
-    await t.db.delete(s.templateBlocks).where(eq(s.templateBlocks.id, block!.id));
+    await t.db.delete(L.templateBlocks).where(eq(L.templateBlocks.id, block!.id));
     await run();
   });
 });
@@ -336,7 +337,7 @@ describe("data repair PL-61, PL-72: «Rec» into Obiettivi, habits into blocchi 
   let t: Awaited<ReturnType<typeof createTestDb>>;
   let user: string;
   beforeAll(async () => {
-    t = await createTestDb();
+    t = await createTestDb({ before: "0011" });
     user = await createTestUser(t.db, "e@example.test");
   });
   afterAll(() => t.close());
@@ -344,12 +345,12 @@ describe("data repair PL-61, PL-72: «Rec» into Obiettivi, habits into blocchi 
   const run = async () => {
     for (const q of FOOD) await t.client.exec(q);
   };
-  const template = async (v: Partial<typeof s.templates.$inferInsert>) =>
+  const template = async (v: Partial<typeof L.templates.$inferInsert>) =>
     (
       await t.db
-        .insert(s.templates)
+        .insert(L.templates)
         .values({ userId: user, scope: "day", name: "?", ...v })
-        .returning({ id: s.templates.id })
+        .returning({ id: L.templates.id })
     )[0]!.id;
 
   it("PL-61: «Rec»'s deficit, protein and fat become goals from its first day; «Rec» archived; twice = once", async () => {
@@ -366,7 +367,7 @@ describe("data repair PL-61, PL-72: «Rec» into Obiettivi, habits into blocchi 
       createdAt: new Date("2026-10-01T16:32:30Z"),
     });
     await template({ name: "Come martedì 3", active: false });
-    await t.db.insert(s.weekLayouts).values(
+    await t.db.insert(L.weekLayouts).values(
       [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({
         userId: user,
         weekday,
@@ -401,22 +402,22 @@ describe("data repair PL-61, PL-72: «Rec» into Obiettivi, habits into blocchi 
     ]);
     const models = await t.db
       .select()
-      .from(s.templates)
-      .where(eq(s.templates.scope, "day"));
+      .from(L.templates)
+      .where(eq(L.templates.scope, "day"));
     expect(models.every((m) => !m.active)).toBe(true);
   });
 
   it("PL-03: a habit becomes a blocco of its type with its time, duration and category", async () => {
     const [h] = await t.db
-      .insert(s.templates)
+      .insert(L.templates)
       .values({
         userId: user,
         scope: "block",
         name: "Studio",
         recurrence: { type: "weekdays", days: [1, 3, 5] },
       })
-      .returning({ id: s.templates.id });
-    await t.db.insert(s.templateBlocks).values({
+      .returning({ id: L.templates.id });
+    await t.db.insert(L.templateBlocks).values({
       userId: user,
       templateId: h!.id,
       position: 0,
@@ -450,9 +451,9 @@ describe("data repair PL-61, PL-72: «Rec» into Obiettivi, habits into blocchi 
       targets: { mode: "fixed", kcal: "2000" },
     });
     await t.db
-      .update(s.weekLayouts)
+      .update(L.weekLayouts)
       .set({ templateId: fixed })
-      .where(eq(s.weekLayouts.weekday, 1));
+      .where(eq(L.weekLayouts.weekday, 1));
     await expect(run()).rejects.toThrow(/fixed day model/);
   });
 });

@@ -27,12 +27,8 @@ export const V2_TABLES = {
   money_movements: s.moneyMovements,
   money_lines: s.moneyLines,
   receipt_aliases: s.receiptAliases,
-  templates: s.templates,
-  template_blocks: s.templateBlocks,
   cycle_steps: s.cycleSteps,
   cycle_step_items: s.cycleStepItems,
-  cycles_state: s.cyclesState,
-  week_layouts: s.weekLayouts,
   goals: s.goals,
   decisions: s.decisions,
 } as const;
@@ -71,16 +67,41 @@ export type V2File = {
 };
 
 /**
- * Each ciclo (a `templates` row of scope cycle) with no catalog «cycle» of the same id gets one,
- * as repair 0006 makes them (MOD-36, PL-72): paused = archived, its rules and start as values.
+ * The old Piano tables a file may still carry (an export before 0011, v1's conversion): read
+ * only to make their cicli, never loaded (migration 0011, his «yc» on Q-25 (a)).
  */
-export function withCycleItems(t: V2Tables, at: string): V2Tables {
+export const LEGACY_TABLES = [
+  "templates",
+  "template_blocks",
+  "cycles_state",
+  "week_layouts",
+];
+export type Legacy = {
+  templates?: {
+    id?: string;
+    scope?: string;
+    name: string;
+    startDay?: string | null;
+    active?: boolean;
+    deletedAt?: string | null;
+    createdAt?: string;
+    /** v1 kept a program's notes here; no catalog value takes them (as repair 0006). */
+    targets?: unknown;
+  }[];
+  cycles_state?: { cycleId: string; advance?: string; onSkip?: string }[];
+};
+
+/**
+ * Each ciclo (a legacy `templates` row of scope cycle) with no catalog «cycle» of the same id gets
+ * one, as repair 0006 made them (MOD-36, PL-72): paused = archived, its rules and start as values.
+ */
+export function withCycleItems(t: V2Tables, legacy: Legacy, at: string): V2Tables {
   const have = new Set(t.catalog_items.map((r) => r.id));
-  const missing = t.templates.filter(
+  const missing = (legacy.templates ?? []).filter(
     (r) => r.scope === "cycle" && r.id && !have.has(r.id),
   );
   if (missing.length === 0) return t;
-  const rules = new Map(t.cycles_state.map((r) => [r.cycleId, r]));
+  const rules = new Map((legacy.cycles_state ?? []).map((r) => [r.cycleId, r]));
   const values: RowOf<"catalog_values">[] = missing.flatMap((c) => {
     const r = rules.get(c.id!);
     return (
