@@ -10,33 +10,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-- **Q-35** What a type is judged by, his §251 («invece di mostrare un voto, mostriamo delle tile di
-  andamento… i cibi… hanno quella del voto… le attività… hanno entrambi»). The registry says
-  per type its **verdict**: *voto* (judged now against a fascia: cibo, pasto), *andamento*
-  (followed over time, no voto: assunzione, acqua, passi), *both* (sessione, esercizio, pesata,
-  sonno: the voto of this one + its andamento). **His word, 24 Nov:** «Q-35 non sono daccordo,
-  both: anche pesata e sonno» — the split is settled so; (a)/(b)/(c) below still his. The voto spot of the head shows the voto
-  chip or an andamento tile; open, the criteria tiles or the andamento tiles.
-  (a) the assunzione's andamento tile = the last 14 days as cells, «presa · non presa» (ATT-14,
-  already yes/no → cells, VIS-102), with its state as a word («scorte 61 %, in aumento»), so the
-  meta line becomes tiles (VIS-111); the sessione and esercizio get both, the voto first
-  (recommended); (b) andamento only when open, the head keeps nothing there; (c) a «voto nel
-  tempo» for everything (e.g. % of days taken), one chip for all types.
-- **Q-36** The day frame on the timeline (his §88 and §251; bars-study §16.4, MOD-56): a voce
-  on the day shows first what it does to today, its own values one tap away.
-  (a) at level 1 the box opens on the day frame — a pasto: its share lit in the day's bars and
-  the day's voto after it; a coffee: what is left at bedtime against the day's 400 mg; a
-  sessione: its burn and the day's load; its own values stay behind «Nutrienti» or its own door
-  (recommended; one type at a time, photos first); (b) a third level on the day, after the
-  open box; (c) not now, after H3.
-- **Q-34** The assunzione as the pasto's box (Q-33 (a) step 2 (1), branch `q33-one-box`, no PR;
-  photos `LIFEOS/review/2026-11-24/q33/index.html`). Closed and open it is the pasto's: band
-  with tick, «× 1», trash, a «Composti» door; no voto, no halves. The door opens `Nutrients`'
-  micros: titled «Vitamine e minerali», a compound within its limit folded under «A posto», so
-  its bar needs one more tap. (a) the door opens straight onto the «Composti» bars, open, under
-  their own title: one kit change to `Nutrients` (a group alone is drawn open, without the micros'
-  title), then acqua next (recommended); (b) no door: the compound's bar sits in the open box
-  as the pasto's macro bars do; (c) as shown.
 ## Ready, in order
 
 - **W-04** His note of 15 Nov, written by him in `RULES_LOG.md` («aggiunto da me»; moved out of
@@ -107,6 +80,33 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Done
 
+- 2026-11-24 → his «yc ap»: (a), built on `q33-one-box` (proposal §255). **Q-34** The assunzione as the pasto's box (Q-33 (a) step 2 (1), branch `q33-one-box`, no PR;
+  photos `LIFEOS/review/2026-11-24/q33/index.html`). Closed and open it is the pasto's: band
+  with tick, «× 1», trash, a «Composti» door; no voto, no halves. The door opens `Nutrients`'
+  micros: titled «Vitamine e minerali», a compound within its limit folded under «A posto», so
+  its bar needs one more tap. (a) the door opens straight onto the «Composti» bars, open, under
+  their own title: one kit change to `Nutrients` (a group alone is drawn open, without the micros'
+  title), then acqua next (recommended); (b) no door: the compound's bar sits in the open box
+  as the pasto's macro bars do; (c) as shown.
+- 2026-11-24 → his «yc ap»: (a), built on `q33-one-box` (proposal §255). **Q-35** What a type is judged by, his §251 («invece di mostrare un voto, mostriamo delle tile di
+  andamento… i cibi… hanno quella del voto… le attività… hanno entrambi»). The registry says
+  per type its **verdict**: *voto* (judged now against a fascia: cibo, pasto), *andamento*
+  (followed over time, no voto: assunzione, acqua, passi), *both* (sessione, esercizio, pesata,
+  sonno: the voto of this one + its andamento). **His word, 24 Nov:** «Q-35 non sono daccordo,
+  both: anche pesata e sonno» — the split is settled so; (a)/(b)/(c) below still his. The voto spot of the head shows the voto
+  chip or an andamento tile; open, the criteria tiles or the andamento tiles.
+  (a) the assunzione's andamento tile = the last 14 days as cells, «presa · non presa» (ATT-14,
+  already yes/no → cells, VIS-102), with its state as a word («scorte 61 %, in aumento»), so the
+  meta line becomes tiles (VIS-111); the sessione and esercizio get both, the voto first
+  (recommended); (b) andamento only when open, the head keeps nothing there; (c) a «voto nel
+  tempo» for everything (e.g. % of days taken), one chip for all types.
+- 2026-11-24 → his «yc ap»: (a), built on `q33-one-box` (proposal §255). **Q-36** The day frame on the timeline (his §88 and §251; bars-study §16.4, MOD-56): a voce
+  on the day shows first what it does to today, its own values one tap away.
+  (a) at level 1 the box opens on the day frame — a pasto: its share lit in the day's bars and
+  the day's voto after it; a coffee: what is left at bedtime against the day's 400 mg; a
+  sessione: its burn and the day's load; its own values stay behind «Nutrienti» or its own door
+  (recommended; one type at a time, photos first); (b) a third level on the day, after the
+  open box; (c) not now, after H3.
 - 2026-11-24 → his «ap yc» took (a): `target.md` §8, proposal §250. **Q-33** One tile and one page for every type, from the pasto and the cibo (his §249, 24 Nov:
   «uniformare il design e comportamento delle tile a tutti i tipi e anche alle pagine… astrarre»).
   (a) the plan of proposal §249: the model table first (types × anatomy × places), then every

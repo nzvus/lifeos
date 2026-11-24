@@ -2663,6 +2663,8 @@
 254. **24 Nov, his word on Q-35 (verbatim):** «Q-35 non sono daccordo, both: anche pesata e
     sonno». So: voto = cibo, pasto; andamento = assunzione, acqua, passi; both = sessione,
     esercizio, pesata, sonno. The way it is drawn ((a)–(c)) is still his.
+255. **24 Nov, his «yc ap»** on Q-34, Q-35, Q-36: (a) on all three. Built on `q33-one-box`, one
+    type at a time, photos at 320 before any PR (design.md rules 1–3).
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
