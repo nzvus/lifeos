@@ -2865,6 +2865,21 @@
     must be redesigned, legible, bigger. (5) Something new, not the old boxes pasted in. (6) The
     weather must be clearly recognisable. (7) His «vanno prima completati i tipi» → **Q-41**.
     Kept on the branch, not merged; the swipe (§270) was not named.
+273. **24 Nov night, his «yc» on Q-41 (also Q-37 (a), Q-40 (a)): the types first.** The assunzione's
+    box (Q-33 step 2 (1), `12c776a0` from `q33-one-box`, without the rejected cells of §256)
+    brought onto `andamento-tiles`, where the Andamento tiles he liked (§263) are. Photos of it as
+    it is (`LIFEOS/review/2026-11-24/types/now-sheet.png`) show every fault of §272: open, it says
+    «Caffè» twice and the dose twice, loose text («integratore · scorte ≈ 61 % · in aumento»),
+    tall tiles, a «Composti» door. The plan for it, under §272's rules (Claude's, to build and
+    show, design.md rule 3):
+    - shut, one line: drawing · name · the dose tile, and the dose tile *is* the instrument: it
+      fills to what matters today — creatine's stores (61 %, a tank with its wave and ↑), coffee's
+      caffeine against 400 mg for the day (the day frame, Q-36 (a)); no other text;
+    - open: nothing repeated — the same row stays, the dose tile grows in place into its Andamento
+      (the tank with its 14 days for creatine; the day's caffeine curve and its limit for coffee),
+      the «Composti» door gone into it; one tight actions row (− × 1 + · trash);
+    - the same box in every place (Elenco, ⊕ rows, page: target §8.3).
+    Then acqua (the glasses), pesata, sonno, sessione, passi — one at a time, photos at 320.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
