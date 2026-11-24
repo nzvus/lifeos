@@ -8,6 +8,7 @@
  * list he extends (`grows`: steps, groups, categories), never a row of chips (VIS-85).
  * Tapping a chosen scale or choice again clears it, unless it is required.
  */
+import { TimeField } from "./TimeInput";
 import { useState } from "react";
 import { Recurrence } from "./Recurrence";
 import { Stepper } from "./Stepper";
@@ -51,7 +52,8 @@ export function Field(p: FieldProps) {
   const [v, setValue] = useState(p.defaultValue ?? "");
   const setV = (x: string) => {
     setValue(x);
-    p.onChange?.(x);
+    // a time is said only whole («13:05») or empty, as the native picker did
+    if (p.type !== "time" || x === "" || /^\d{2}:\d{2}$/.test(x)) p.onChange?.(x);
   };
   const opts = p.options ?? [];
   const pick = (o: string) => setV(v === o && !p.required ? "" : o);
@@ -142,12 +144,23 @@ export function Field(p: FieldProps) {
             ))}
           </div>
         ))}
-      {(p.type === "text" || p.type === "time" || p.type === "date") && (
+      {p.type === "time" && (
+        // 24 hours on every phone (his 24 Nov), the clock under it (§244)
+        <TimeField
+          id={id}
+          name={p.name}
+          value={v}
+          onValue={setV}
+          placeholder={p.placeholder}
+          invalid={p.error ? true : undefined}
+        />
+      )}
+      {(p.type === "text" || p.type === "date") && (
         <input
           id={id}
           name={p.name}
           className="k-text"
-          type={p.type === "text" ? "text" : p.type}
+          type={p.type}
           value={v}
           placeholder={p.placeholder}
           onChange={(e) => setV(e.target.value)}

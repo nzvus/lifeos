@@ -45,6 +45,14 @@ export const WORDS = {
   missed: "niente",
   doneOf: (n: number, of: number) => `fatto ${n} su ${of}`,
   streak: (n: number) => `${n} di fila`,
+  /** The 24-hour clock (his §244). */
+  clock: {
+    hours: "Ora",
+    minutes: "Minuti",
+    save: "Salva",
+    clear: "Senza orario",
+    cancel: "Annulla",
+  },
   verbs: {
     startFrom: "Parti da…",
     variant: "Variante",

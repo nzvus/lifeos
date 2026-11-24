@@ -13,6 +13,7 @@ import {
   Box,
   EntryDetails,
   F,
+  ClockPicker,
   IngredientTable,
   dragShift,
   type Drag,
@@ -65,10 +66,22 @@ export function EntryRow({
   onIntent: (intent: RowIntent) => void;
   /** −/+ on the servings: the new value, saved by the day. */
   onServings?: (servings: string) => void;
-  /** Its time changed in place (his §241 (j)): «HH:MM», or null for none; saved by the day. */
+  /**
+   * Its time changed from the rail (his §244): a tap on the rail's time opens the clock under the
+   * voce; «HH:MM», or null for none; saved by the day.
+   */
   onTime?: (time: string | null) => void;
 }) {
   const [open, setOpen] = useState(false);
+  // the clock under the voce, opened from the rail's time (his §244)
+  const [timing, setTiming] = useState(false);
+  // the rail, the same on both boxes: its mode, and a tap on its time opens the clock (VIS-60)
+  const railing = {
+    rail,
+    mode,
+    ...(onRail ? { onRail } : {}),
+    ...(onTime && rail ? { onTime: () => setTiming((t) => !t) } : {}),
+  };
   // Shown at once, the server's value when it comes back (optimistic, UI-59).
   const [served, setServed] = useState(entry.servings ?? null);
   useEffect(() => setServed(entry.servings ?? null), [entry.servings]);
@@ -147,17 +160,6 @@ export function EntryRow({
   // and the trash at its end; deleting is also a swipe to the left (FOOD-47).
   const stepping = served !== null && !!onServings;
   const actions: PlanAction[] = [
-    ...(onTime
-      ? [
-          {
-            key: "time",
-            label: "Ora",
-            aria: "Ora di " + entry.title,
-            time: entry.time ?? null,
-            onTime,
-          },
-        ]
-      : []),
     ...(stepping
       ? [
           {
@@ -190,93 +192,113 @@ export function EntryRow({
       : entry;
 
   return (
-    <div
-      className={"k-swipe" + (dx !== 0 ? " moving" : "")}
-      {...(entry.l0 && entry.id ? { "data-part": entry.id } : {})}
-      tabIndex={0}
-      aria-label={entry.title + ": Canc per eliminare"}
-      aria-keyshortcuts="Delete"
-      onKeyDown={(e) => {
-        if (e.target === e.currentTarget && (e.key === "Delete" || e.key === "Backspace"))
-          onIntent("remove");
-      }}
-      onPointerDown={down}
-      onPointerMove={move}
-      onPointerUp={up}
-      onPointerCancel={up}
-    >
-      <span className="under" aria-hidden="true">
-        Elimina
-      </span>
-      <div className="over" style={{ transform: dx ? `translateX(${dx}px)` : undefined }}>
-        {entry.l0 ? (
-          // A meal: the one box of every place (PAT-30); the day adds its porzioni and «Elimina».
-          <MealBox
-            // the Elenco's box (his §205): its dish is the title, its moment and a tick in a
-            // band over it when open, its moment's icon first when shut
-            entry={asMeal(shown, entry.l0.kcal?.v)}
-            band={{
-              label: shown.title,
-              done: status === "done",
-              tick: status === "done" ? STATUS_LABEL.planned : STATUS_LABEL.done,
-              onTick: () => onIntent(status === "done" ? "planned" : "done"),
-            }}
-            data={entry.l0}
-            slots={mealSlots({ details: entry.details ?? null, stepper: true })}
-            // shut, the Elenco's row: its mini voto with the number over it, the kcal with its unit
-            density="row"
-            rail={rail}
-            mode={mode}
-            {...(onRail ? { onRail } : {})}
-            acts={acts}
-            actions={actions}
-            // the same box as the Elenco's (his §199): the misure linked to the voto, its
-            // ingredients as the second half — read only here until a voce's lines change in
-            // place (ADR-0007)
-            sources={CRITERION_SOURCES}
-            {...(entry.details?.lines.length
-              ? {
-                  words: food.meal.views,
-                  ingredients: (
-                    <IngredientTable
-                      rows={entry.details.lines.map((l, i) => ({
-                        key: l.label + ":" + i,
-                        name: l.label,
-                        // only the amount: its kcal and price are in the misure and the cost
-                        amount: l.value.split(" · ")[0] ?? l.value,
-                        value: 0,
-                        unit: "",
-                        shares: [],
-                        editable: false,
-                        ...(l.href ? { href: l.href } : {}),
-                      }))}
-                      words={{ add: "", edit: (n) => n, remove: "" }}
-                      onSet={() => {}}
-                      onRemove={() => {}}
-                    />
-                  ),
-                }
-              : {})}
-          />
-        ) : (
-          <Box
-            entry={shown}
-            density={density}
-            rail={rail}
-            mode={mode}
-            {...(onRail ? { onRail } : {})}
-            acts={acts}
-            // Every box opens (the boards: «si apre come ogni riquadro») on its details.
-            {...(entry.details
-              ? { expanded: open, onToggle: () => setOpen((o) => !o), doors: [] }
-              : {})}
-          >
-            {open && <ActionRow actions={actions} />}
-            {open && entry.details && <EntryDetails d={entry.details} />}
-          </Box>
-        )}
+    <>
+      <div
+        className={"k-swipe" + (dx !== 0 ? " moving" : "")}
+        {...(entry.l0 && entry.id ? { "data-part": entry.id } : {})}
+        tabIndex={0}
+        aria-label={entry.title + ": Canc per eliminare"}
+        aria-keyshortcuts="Delete"
+        onKeyDown={(e) => {
+          if (
+            e.target === e.currentTarget &&
+            (e.key === "Delete" || e.key === "Backspace")
+          )
+            onIntent("remove");
+        }}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={up}
+      >
+        <span className="under" aria-hidden="true">
+          Elimina
+        </span>
+        <div
+          className="over"
+          style={{ transform: dx ? `translateX(${dx}px)` : undefined }}
+        >
+          {entry.l0 ? (
+            // A meal: the one box of every place (PAT-30); the day adds its porzioni and «Elimina».
+            <MealBox
+              // the Elenco's box (his §205): its dish is the title, its moment and a tick in a
+              // band over it when open, its moment's icon first when shut
+              entry={asMeal(shown, entry.l0.kcal?.v)}
+              band={{
+                label: shown.title,
+                done: status === "done",
+                tick: status === "done" ? STATUS_LABEL.planned : STATUS_LABEL.done,
+                onTick: () => onIntent(status === "done" ? "planned" : "done"),
+              }}
+              data={entry.l0}
+              slots={mealSlots({ details: entry.details ?? null, stepper: true })}
+              // shut, the Elenco's row: its mini voto with the number over it, the kcal with its unit
+              density="row"
+              {...railing}
+              acts={acts}
+              actions={actions}
+              // the same box as the Elenco's (his §199): the misure linked to the voto, its
+              // ingredients as the second half — read only here until a voce's lines change in
+              // place (ADR-0007)
+              sources={CRITERION_SOURCES}
+              {...(entry.details?.lines.length
+                ? {
+                    words: food.meal.views,
+                    ingredients: (
+                      <IngredientTable
+                        rows={entry.details.lines.map((l, i) => ({
+                          key: l.label + ":" + i,
+                          name: l.label,
+                          // only the amount: its kcal and price are in the misure and the cost
+                          amount: l.value.split(" · ")[0] ?? l.value,
+                          value: 0,
+                          unit: "",
+                          shares: [],
+                          editable: false,
+                          ...(l.href ? { href: l.href } : {}),
+                        }))}
+                        words={{ add: "", edit: (n) => n, remove: "" }}
+                        onSet={() => {}}
+                        onRemove={() => {}}
+                      />
+                    ),
+                  }
+                : {})}
+            />
+          ) : (
+            <Box
+              entry={shown}
+              density={density}
+              {...railing}
+              acts={acts}
+              // Every box opens (the boards: «si apre come ogni riquadro») on its details.
+              {...(entry.details
+                ? { expanded: open, onToggle: () => setOpen((o) => !o), doors: [] }
+                : {})}
+            >
+              {open && <ActionRow actions={actions} />}
+              {open && entry.details && <EntryDetails d={entry.details} />}
+            </Box>
+          )}
+        </div>
       </div>
-    </div>
+      {timing && onTime && (
+        <div className={"k-railed" + (mode === "times" ? " wide" : "")}>
+          <ClockPicker
+            value={entry.time ?? null}
+            onSave={(t) => {
+              setTiming(false);
+              if (t !== entry.time) onTime(t);
+            }}
+            onClear={() => {
+              setTiming(false);
+              if (entry.time) onTime(null);
+            }}
+            onCancel={() => setTiming(false)}
+          />
+        </div>
+      )}
+    </>
   );
 }
 

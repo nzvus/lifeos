@@ -1,50 +1,35 @@
-# Inbox — his words and open questions not yet in a change (PRD-43)
+# Backlog — Claude's queue and the questions around it (PRD-43, fleet's shape)
 
-Every request, opinion or choice of the user goes here at once, in his words, with date and
-source, unless a change is open (then into its `proposal.md`). Items: **W-nn** = his words to
-turn into a change; **Q-nn** = a question only he can settle (never pick silently). When an item
-moves into a change or is answered, delete it here (git keeps the history). The SessionStart
-hook prints the open items.
-A request Claude would do another way stays here with **«proposed differently: …»** and the
-reason, never silently changed. Every «decided by Claude» note says how to undo it.
+Same sections as every repo (`~/Projects/fleet/GLOSSARY.md`; his «yc» on Q-28, 24 Nov). His loose
+notes go first in the inbox, `~/Syncthing/Inbox/lifeos.md` (phone, ThinkPad, the bar); `/triage`
+moves each line here, or into the open change's `proposal.md` when it belongs to it, quoted word
+for word. Big work is a change folder (PRD-41); the plan by phases stays in `ROADMAP.md`. Ids stay:
+**Q-nn** a question only he settles, **W-nn** his words waiting for a change. An answered or
+moved item goes under **Done** with the date and where it went (W-06). Write under any item: an
+answer, a change of mind, «do this first». The SessionStart hook prints the open ones.
 
-## Open
+## Needs your answer
 
-- **Run of 24 Nov («ap yc»), done** on branch `ap-24-nov` (one PR): §241 (o) page states,
-  (f) screen edges, (g) the open tiles, (j) a voce's time on the timeline, (e) the long press —
-  all five built, photographed at 390/360/320. What each did and its undo: proposal §242.
-- **Q-26** (f) edge to edge: on his phone, is the room at the top now right? The emulator gives
-  no insets, so it was checked with forced ones (32 px top, 24 px bottom) only. Options: (a) keep
-  it (recommended); (b) also draw the header's sky and backdrop under the status bar.
-- **Q-27** (e) on Oggi a meal voce's title: rename it by a hold too? A voce's name today is its
-  role («Cena») and its foods, not a free name. Options: (a) no — on the timeline what he asked
-  to change is the time, §241 (j) (recommended); (b) a free name for a voce.
+- **Q-29** The review photos (his 24 Nov: «ci sono troppe foto dell'app. non si possono
+  eliminare?… non so convenga a livello di token»). Counted 24 Nov: `LIFEOS/review/` holds 2 141
+  png, 182 MB, synced to his phone; the folders older than a week hold 1 545 (95 MB), of which
+  1 331 are cited by the spec, the proposal or the memory. A photo costs tokens only when Claude
+  opens one: that habit changes now (memory `fewer-photos`: numbers first, 320 px first).
+  Options: (a) in the folders older than a week, delete each 390/360 photo that has a 320 twin
+  (771, 28 MB) and the photos nothing cites (214, 8 MB); the scripts and index pages stay, so any
+  photo can be taken again; the list of what went is written in each folder (recommended; a
+  delete, so your answer); (b) move the old folders off Syncthing (off the phone, nothing
+  deleted; the cited paths then point elsewhere); (c) keep everything.
 
-(Q-19…Q-24 answered 12 Nov by «ap yc», every recommendation taken: Q-19 → DT-34, Q-20 →
-ROADMAP «Now», Q-21 → CLAUDE.md «Working agreements», Q-22 → CLAUDE.md rules 1 and 3 and done, Q-23/Q-24 →
-`changes/2026-11-07-piano/proposal.md`.)
-
-- **W-03** The user, 12 Nov: «you did not follow what was my original purposes, also, it is still
-  redundunt and confusing, and messy, and slow». He wants a full, deep review (design, code, UI,
-  process) and a refactor by Fable (`LIFEOS/review/fable-refactor-prompt.md`). The design part is
-  change `2026-11-14-five-places` (with W-04 and W-05, moved there 14 Nov); open here: the code,
-  speed («slow») and process review.
-- **W-06** The user, 14 Nov, «ap yc» on fleet P-017 (one shape per shared feature): the inbox
-  keeps the fleet shape, `## Open` then `## Done`; a moved or answered item goes under Done with
-  the date and where it went, instead of being deleted (PRD-43 changes). Backlog and yc/ap stay
-  lifeos's own (`.claude/fleet.toml`). Goes into the next change, with the README row.
-- **W-02** The user, 12 Nov: «lets skip q20». Q-20 (a) (a week of use only) is dropped; the next
-  change is money/pantry as ROADMAP «Now» had it (Q-20 (b)). Goes into that change's proposal.
 - **Q-25** Drop the old Piano tables (`templates`, `template_blocks`, `week_layouts`,
   `cycles_state`; Q-23 (a)'s second half). Since 12 Nov nothing in the app reads them; only the
   export, loading old files and merge still touch them, to keep their rows. Migration 0010 ran
   and the backup restores (drill of 12 Nov). (a) a migration that drops them after your next
   export, the export and loading code losing those tables too — recommended (it is a delete:
   outside «yc», so your answer); (b) keep them as history; (c) decide after the week of use.
-- **W-01** One name per idea in every repo (12 Nov, his words: «I do not like that the same thing is
-  called differently elsewhere»; the list is `~/Projects/fleet/GLOSSARY.md`). Done outside the spec on
-  branch fleet/2026-11-12. Left for the next change, since one is open (PRD-41): «decided by Claude»
-  in `domains/plan.md` (3 places; was the agent's wording) and «Claude» in `patterns.md` PAT-91 (was the same).
+
+## Ready, in order
+
 - **W-04** His note of 15 Nov, written by him in `RULES_LOG.md` («aggiunto da me»; moved out of
   that file on 16 Nov at his word, verbatim at the end of this inbox): the Elenco and its object pages are old and not built from the kit («si potrebbero
   semplicemente riusare le schede che si usano in oggi»); every place that changes a quantity is
@@ -56,6 +41,43 @@ ROADMAP «Now», Q-21 → CLAUDE.md «Working agreements», Q-22 → CLAUDE.md r
   he believes useless or forgotten. His questions: «che ne pensi? come si potrebbe attuare… come
   si fa di solito? che tool puoi usare?» — answered in the reply of 15 Nov with options; the pick
   is his (CLAUDE.md rule 1).
+- **W-03** The user, 12 Nov: «you did not follow what was my original purposes, also, it is still
+  redundunt and confusing, and messy, and slow». He wants a full, deep review (design, code, UI,
+  process) and a refactor by Fable (`LIFEOS/review/fable-refactor-prompt.md`). The design part is
+  change `2026-11-14-five-places` (with W-04 and W-05, moved there 14 Nov); open here: the code,
+  speed («slow») and process review.
+- **W-02** The user, 12 Nov: «lets skip q20». Q-20 (a) (a week of use only) is dropped; the next
+  change is money/pantry as ROADMAP «Now» had it (Q-20 (b)). Goes into that change's proposal.
+- **W-01** One name per idea in every repo (12 Nov, his words: «I do not like that the same thing is
+  called differently elsewhere»; the list is `~/Projects/fleet/GLOSSARY.md`). Done outside the spec on
+  branch fleet/2026-11-12. Left for the next change, since one is open (PRD-41): «decided by Claude»
+  in `domains/plan.md` (3 places; was the agent's wording) and «Claude» in `patterns.md` PAT-91 (was the same).
+
+## Waiting for you
+
+- 24 Nov: merge PR #380 (the 24-hour clock, a voce's time from the rail, this backlog's new shape)
+  when CI is green.
+
+## Decided by Claude
+
+- **Run of 24 Nov («ap yc»)**: §241 (e)(f)(g)(j)(o) built, merged in #379; each decision and its
+  undo in proposal §242.
+
+## Proposed differently
+
+## Done
+
+- 2026-11-24 → this file's shape, `/triage`, `/autopilot`, the Syncthing inbox (his «yc» on Q-28
+  (a), proposal §244): **Q-28** one shape for the inbox, backlog and skills across repos, and
+  **W-06** The user, 14 Nov, «ap yc» on fleet P-017 (one shape per shared feature): the inbox
+  keeps the fleet shape, `## Open` then `## Done`; a moved or answered item goes under Done with
+  the date and where it went, instead of being deleted (PRD-43 changes). Backlog and yc/ap stay
+  lifeos's own (`.claude/fleet.toml`). Goes into the next change, with the README row.
+- 2026-11-24 → proposal §243 (his «yc», both (a)): **Q-26** edge to edge kept; **Q-27** no rename
+  of a voce on Oggi.
+- 2026-11-12 → (Q-19…Q-24 answered by «ap yc», every recommendation taken: Q-19 → DT-34, Q-20 →
+  ROADMAP «Now», Q-21 → CLAUDE.md «Working agreements», Q-22 → CLAUDE.md rules 1 and 3, Q-23/Q-24
+  → `changes/2026-11-07-piano/proposal.md`.)
 
 ## Notes folded (his raw notes outside the repo; `check.py` warns when one changes)
 - considerations.txt 80c476d19294 — folded 30 Oct (file of 15 Oct)

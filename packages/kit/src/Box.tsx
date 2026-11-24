@@ -87,6 +87,7 @@ export function Box({
   band: boxBand,
   onRename,
   renameLabel = "Nome",
+  onTime,
 }: {
   entry: BoxEntry;
   density?: "card" | "row";
@@ -125,6 +126,11 @@ export function Box({
   /** A long press on the head renames it in place (his §241 (e)); a refusal or null. */
   onRename?: (name: string) => Promise<string | null>;
   renameLabel?: string;
+  /**
+   * A tap on the rail's time changes it (his §244: «modificabile tramite tocco dell'ora mostrata
+   * lateralmente nella timeline»): the caller opens its clock; wins over `onRail` (VIS-60).
+   */
+  onTime?: () => void;
 }) {
   const levels = doors !== undefined;
   const shut = levels && !expanded;
@@ -303,14 +309,18 @@ export function Box({
         <button
           type="button"
           className="k-rail"
-          onClick={onRail}
+          onClick={onTime ?? onRail}
           aria-label={
             (e.time ?? "") +
             " " +
             e.title +
             (e.planned ? ", previsto" : "") +
             ": tocca per " +
-            (mode === "times" ? "compattare" : "mostrare gli orari")
+            (onTime
+              ? "cambiare l'ora"
+              : mode === "times"
+                ? "compattare"
+                : "mostrare gli orari")
           }
         >
           <span className="bar" />

@@ -1,15 +1,9 @@
 # This repo's values for fleet's feature contracts (~/Projects/fleet/features, P-017).
-# The inbox stays where lifeos's spec process keeps it (PRD-43; the user's yc of 2026-11-14, P-017 answer 2 (a)).
-inbox = "docs/spec/changes/inbox.md"
-# The queue is ROADMAP «Now» plus one change folder at a time (PRD-41): the bar's backlog row opens
-# it (the user, 23 Nov: «nell'icona delle inbox anche l'accesso al backlog di lifeos»). Its shape
-# stays skipped below: only the path is used.
-backlog = "ROADMAP.md"
-
-# The user's yc of 2026-11-14, P-017 lifeos question (a).
-[skip]
-backlog = "the queue is ROADMAP «Now» plus one change folder at a time (PRD-41); questions are Q-nn in the inbox"
-yc-ap = "lifeos's ap never stops inside the approved spec (CLAUDE.md «Working agreements», PROD-39); «decided by Claude» goes where it belongs (proposal, PR)"
+# His «yc» on Q-28, 24 Nov: fleet's shape — the inbox on Syncthing (P-019), the backlog with the six
+# sections (kept in docs/spec/changes/, beside the change folders, PRD-43), /triage, /autopilot.
+inbox = "~/Syncthing/Inbox/lifeos.md"
+backlog = "docs/spec/changes/BACKLOG.md"
+queue = "ROADMAP «Now» and the open change (`/autopilot`)"
 
 [own]
-"skills/triage" = "lifeos triages with /change: its words become W-nn/Q-nn, then a change folder (PRD-41, PRD-43)"
+"skills/triage" = "lifeos triages into the open change's proposal or the backlog's W-nn/Q-nn; big work becomes a change folder through /change (PRD-41, PRD-43)"

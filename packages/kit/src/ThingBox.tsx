@@ -27,6 +27,8 @@ export type ThingBoxPlace = {
   /** A long press on the title renames it (his §241 (e)): a refusal, or null. */
   onRename?: (name: string) => Promise<string | null>;
   renameLabel?: string;
+  /** A tap on the rail's time opens its clock (his §244, VIS-60). */
+  onTime?: () => void;
 };
 
 export function ThingBox({
@@ -46,6 +48,7 @@ export function ThingBox({
   band,
   onRename,
   renameLabel,
+  onTime,
 }: ThingBoxPlace & {
   /** Drawn in bands (his §169). */
   bands?: boolean;
@@ -80,6 +83,7 @@ export function ThingBox({
       {...(band ? { band } : {})}
       {...(onRename ? { onRename } : {})}
       {...(renameLabel ? { renameLabel } : {})}
+      {...(onTime ? { onTime } : {})}
     >
       {children}
     </Box>

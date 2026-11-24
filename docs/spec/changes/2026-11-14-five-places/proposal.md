@@ -2468,6 +2468,25 @@
     - Photos (390/360/320, dark, local data): `LIFEOS/review/2026-11-24/ap/` (`shots.mjs`,
       `hold.mjs`). Not done: the voce's title on Oggi does not rename yet (a voce's name is its
       foods; asked as Q-27).
+243. **24 Nov, his words on #379:** «j) scusa, cambia in formato 24 ore tutta l'app e basta, è piu
+    chiaro. q26 yc q27 yc. btw look at the inboxes fortmats of other repos like fleet, dots, and
+    cse-vault, they are different. also they have skills like triage, rollout, and have a backlog.
+    what do you think we can uniform? considering not enetring in conflict with our framework».
+    Q-26 (a): edge to edge stays as built. Q-27 (a): a voce on Oggi is not renamed by a hold; the
+    hold there is for nothing new, its time has its own tile (§241 (j)). The inboxes: answered in
+    the reply of 24 Nov, his pick asked.
+244. **24 Nov, his words on #380:** «yc, comunque mi piaceva il time picker con orologio in 24 ore.
+    non puoi farlo tu? al tocco sotto si estende una tile con 2 cerchi concetrici con numeri da 0
+    a 24 e poi quando selezioni da 0 a 60, con una riga sotto di 3 tile a icone, per salvare,
+    cancellare, o annullare. pero nello stile dell'app ovviamente». Q-28 (a): the inbox, backlog
+    and skills take fleet's shape (built on #380). The clock: a kit piece `ClockPicker` under the
+    time field (his design; photos before the PR).
+    Then, mid-work: «anzi, magari togliamo la tile dell'orario da ogni tipo e facciamo che è
+    modificabile tramite tocco dell'ora mostrata lateralmente nella timeline. ovviamente si
+    estende sempre la tile orologio pero, che ne dici? sia in versione timeline compressa che
+    estesa». Claude agrees: the time tile leaves the actions row; a tap on the rail's time opens
+    the clock under the voce, compact and «Orari» alike. **VIS-60 changes**: the rail's tap no
+    longer switches compact ↔ «Orari», only the «Orari» chip does (delta of this change).
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

@@ -63,15 +63,6 @@ export type PlanAction = { key: string; label: string } & (
       onMinus: () => void;
       onPlus: () => void;
     }
-  | {
-      /**
-       * A voce's time, changed in place (his §241 (j), PAT-13): «08:05» on the tile, a tap opens
-       * the phone's time picker on it, leaving saves; null = no time («Senza orario»).
-       */
-      time: string | null;
-      onTime: (time: string | null) => void;
-      aria?: string;
-    }
 );
 
 /** The actions row (PAT-101): sideways, never wrapping; the danger verbs last, as icons. */
@@ -92,8 +83,6 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
       {ordered.map((a) =>
         "step" in a ? (
           <StepTile key={a.key} a={a} />
-        ) : "time" in a ? (
-          <TimeTile key={a.key} a={a} />
         ) : "href" in a && a.icon ? (
           <a
             key={a.key}
@@ -143,47 +132,6 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
         ),
       )}
     </div>
-  );
-}
-
-/** A voce's time: the tile, then the native picker in its place; leaving it saves (PAT-13). */
-function TimeTile({
-  a,
-}: {
-  a: { key: string; label: string; aria?: string } & {
-    time: string | null;
-    onTime: (time: string | null) => void;
-  };
-}) {
-  const [open, setOpen] = useState(false);
-  const commit = (raw: string) => {
-    setOpen(false);
-    const next = /^\d{2}:\d{2}$/.test(raw) ? raw : null;
-    if (next !== a.time) a.onTime(next);
-  };
-  return open ? (
-    <input
-      className="k-btn act k-timein"
-      type="time"
-      aria-label={a.aria ?? a.label}
-      defaultValue={a.time ?? ""}
-      autoFocus
-      onBlur={(e) => commit(e.currentTarget.value)}
-      onKeyDown={(e) => {
-        if (e.key === "Enter") commit(e.currentTarget.value);
-        if (e.key === "Escape") setOpen(false);
-      }}
-    />
-  ) : (
-    <button
-      type="button"
-      className="k-btn act k-timetile"
-      aria-label={(a.aria ?? a.label) + (a.time ? " " + a.time : "")}
-      onClick={() => setOpen(true)}
-    >
-      <Glyph of={{ ui: "time" }} decorative />
-      <span>{a.time ?? a.label}</span>
-    </button>
   );
 }
 

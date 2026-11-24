@@ -10,7 +10,8 @@ paths:
 - Outside `changes/` the spec is edited only while a change is open (`change` skill; the hook
   blocks it otherwise). One change open at a time.
 - His words go in at once, quoted with the date: in the open change's `proposal.md`, else in
-  `changes/inbox.md` (W-nn words, Q-nn questions only he settles).
+  `changes/BACKLOG.md` (W-nn words, Q-nn questions only he settles; answered or moved = «Done»
+  with the date). His loose notes: `~/Syncthing/Inbox/lifeos.md`, moved by `/triage`.
 - «Built» = a test cites the ID (PRD-42); an ID in `docs/spec/untested.txt` is a debt that may
   only shrink. «Today:» lines say what the code does now, with paths.
 - `python3 scripts/check.py` after every edit: duplicate IDs, uncited ADRs, incomplete changes.

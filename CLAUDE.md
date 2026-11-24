@@ -21,10 +21,11 @@
 and the `domains/` or `visual.md` file you touch. Each rule has one home and an ID
 (PRD- MOD- PAT- VIS- FD- TR- BD- PL- DT-); cite the IDs you follow in every PR («Spec: PAT-13»).
 His words become a line at once: in the open change's `proposal.md`, or in
-`docs/spec/changes/inbox.md`. A spec change = `docs/spec/changes/YYYY-MM-DD-name/` (proposal,
+`docs/spec/changes/BACKLOG.md` (fleet's six sections; his loose notes: `~/Syncthing/Inbox/lifeos.md`,
+`/triage`). A spec change = `docs/spec/changes/YYYY-MM-DD-name/` (proposal,
 delta, tasks), merged into the spec when built, then archived (PRD-41). `check.py` (local + CI)
 fails on a duplicate ID, an uncited new ADR, an incomplete change; the SessionStart hook prints
-the open change and the inbox. The old ledger is in `docs/archive/` (sources only).
+the open change, the inbox and the backlog. The old ledger is in `docs/archive/` (sources only).
 
 ## Role
 
@@ -68,12 +69,9 @@ for code quality, then for speed. Never for speed first.
   plan, or one `changes/<id>` once phase 2 exists). While its PR is open, add
   the next slices of the same change to it (check its state in its own call
   first). Split only a data migration that must merge after the code it needs.
-- **`ap` (autopilot; also when the user says «procedi senza di me» or «devo andare») = never stop, inside the approved
-  spec and plan** (PROD-39, 6 Nov). Details the spec already implies: decide,
-  write «decided by Claude» where it belongs, go on. A new pattern, a new
-  object model, a new word or anything expensive to reverse (rule 1): never
-  decide it alone — write it as an open question, move to work that needs no
-  pick, and ask at the end.
+- **`ap` (also «procedi senza di me», «devo andare») = the `/autopilot` skill**: never stop,
+  inside the approved spec and plan (PROD-39); a new pattern, model, word or costly choice is a
+  Q-nn, never decided alone (rule 1).
 - **Docs and handoff always current.** After every PR or big step, the docs touched and
   `~/.claude/plans/handoff-lifeos.md` (≤ 60 lines, rewritten, never appended): where we are,
   what is open, the next step, and **`## READ FIRST`: for the next topic, his words by §, the rule

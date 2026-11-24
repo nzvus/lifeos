@@ -65,7 +65,7 @@ def pre_edit(data: dict) -> int:
             print(
                 f"Blocked: {path} is the spec. It changes only through an open change "
                 "(PRD-41): create docs/spec/changes/YYYY-MM-DD-name/ with proposal.md, "
-                "delta.md, tasks.md first, or put his words in docs/spec/changes/inbox.md.",
+                "delta.md, tasks.md first, or put his words in docs/spec/changes/BACKLOG.md.",
                 file=sys.stderr,
             )
             return 2
