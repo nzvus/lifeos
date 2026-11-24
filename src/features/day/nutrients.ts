@@ -22,6 +22,7 @@ import {
   omega6Range,
   transRange,
   caffeineDayRange,
+  taurineDayRange,
   carbsRange,
   fatRange,
   fibreRange,
@@ -217,23 +218,28 @@ function kindZones(f: "protein" | "carbs" | "fat" | "fibre", b: DayBasis) {
   return {};
 }
 
+/** The group of the compounds beside Vitamine e Minerali (FD-65; his Q-30 (2)(a), 24 Nov). */
+export const COMPOUNDS_GROUP = "Composti";
+
 /**
- * «Altro» under the micros (dossiers/ranges.md §6): the day's caffeine
- * against 400 mg with its zones (EFSA 2015), creatine against 3 g (ISSN:
- * 3–5 g a day; what counts is days taken, said on its box).
+ * «Composti» under the micros (dossiers/ranges.md §6, FD-65), each only when
+ * present and judged like a limit: the day's caffeine against 400 mg (EFSA
+ * 2015), creatine against 3 g (ISSN: 3–5 g a day; what counts is days taken,
+ * said on its box), taurine against 3 g (Shao & Hathcock 2008).
  */
 function withOthers(
   m: NonNullable<NutrientsData["micros"]>,
   meals: readonly DayItem[],
   estimates: ReadonlyMap<string, Record<string, string>>,
 ): NonNullable<NutrientsData["micros"]> {
-  const sum = { caffeine: 0, creatine: 0 };
+  const sum = { caffeine: 0, creatine: 0, taurine: 0 };
   for (const i of meals.filter((x) => x.status === "done")) {
     const servings =
       typeof i.values["servings"] === "string" ? i.values["servings"] : null;
     const c = mealCompounds(i.lines, servings, estimates);
     sum.caffeine += c.caffeine;
     sum.creatine += c.creatine;
+    sum.taurine += c.taurine;
   }
   const items: MicroItem[] = [
     ...(sum.caffeine > 0
@@ -258,8 +264,21 @@ function withOthers(
           },
         ]
       : []),
+    ...(sum.taurine > 0
+      ? [
+          {
+            name: "Taurina",
+            v: sum.taurine,
+            t: 3000,
+            unit: "mg",
+            zones: taurineDayRange().zones,
+          },
+        ]
+      : []),
   ];
-  return items.length ? { ...m, groups: [...m.groups, { name: "Altro", items }] } : m;
+  return items.length
+    ? { ...m, groups: [...m.groups, { name: COMPOUNDS_GROUP, items }] }
+    : m;
 }
 
 /**

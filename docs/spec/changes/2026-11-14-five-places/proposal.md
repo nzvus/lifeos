@@ -2562,6 +2562,20 @@
     whose carb kinds pass the total, aceto balsamico and peperoncino secco whose kcal do not fit
     their macros. Not done: the macro cells at the top carry no mark yet (the tile names them).
     Photo: `LIFEOS/review/2026-11-24/ap/doubt-320.png`.
+248. **24 Nov, third «ap yc»: his picks on Q-30 (all (a)) and Q-31 (a).** «`yc` takes all five»
+    (Q-30), so §246's recommendations hold:
+    (1)(2)(3) built: **FD-65** «Composti» (was «Altro» under the micros): caffeine, creatine and now
+    taurine, each judged like a limit, taurine ≤ 3 g a day; the barcode reads `taurine_100g`; any
+    compound proposes an assunzione; a voce shows «taurina n mg» as a pill. (4) written as OBJ-02's
+    rows (ATT-63 the dose's name, ATT-64 the compound) and FD-64's delta line. (5) the rail Box: a
+    design, so photos first (design.md rules 1–3), not built in this run.
+    Q-31 (a): the migration gate also counts a «migrate v2» run still in progress whose step
+    «2. Apply committed migrations» succeeded (`ci.yml`); proven on run 45339518349, whose commit it
+    finds.
+    *Decided by Claude*: taurine is stored in mg per 100 (an energy drink says ≈ 400 mg/100 ml), so
+    its ruler reads «3.000 mg»; undo: the factor in `off.ts` and `t` in `nutrients.ts`. The kit
+    sample's group is renamed too. Not done: Deliver ④ (the flag → pasti salvati) needs a data
+    migration, a slice of its own.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

@@ -23,6 +23,16 @@ describe("what is an «assunzione» (FOOD-44)", () => {
       }),
     ).toEqual({ dose: "3", doseName: "misurino", chosen: true });
   });
+  it("FD-65: a compound proposes it whatever its kcal (an energy drink: taurine)", () => {
+    expect(
+      intakeOf({
+        per100: { kcal: "45" },
+        compounds: { taurine: "400" },
+        stored: {},
+        lastQty: "250",
+      }),
+    ).toEqual({ dose: "250", doseName: null, chosen: false });
+  });
   it("Bevanda ACE (12 kcal/100) is not proposed; he can still say no to a coffee", () => {
     expect(intakeOf({ per100: { kcal: "12" }, stored: {}, lastQty: "200" })).toBeNull();
     expect(

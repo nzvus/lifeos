@@ -133,8 +133,18 @@ jobs:
           new=$(comm -13 <(sqls "origin/$BASE_REF") <(sqls HEAD))
           if [ -z "$new" ]; then echo "No new migration."; exit 0; fi
           echo "New migration(s): $new"
-          for sha in $(gh run list --repo "$GITHUB_REPOSITORY" --workflow migrate-v2.yml \
-              --status success --limit 50 --json headSha -q '.[].headSha'); do
+          # Finished successful runs, and (Q-31 (a), 24 Nov) a run still in progress whose
+          # migrate step already succeeded: migrate-v2.yml re-runs this gate from inside
+          # that run, before the run itself is finished.
+          running=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow migrate-v2.yml \
+              --status in_progress --limit 5 --json databaseId -q '.[].databaseId' |
+            while read -r id; do
+              gh run view "$id" --repo "$GITHUB_REPOSITORY" --json headSha,jobs \
+                -q 'select(any(.jobs[].steps[]; (.name | startswith("2. Apply committed migrations")) and .conclusion == "success")) | .headSha'
+            done)
+          done_ok=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow migrate-v2.yml \
+              --status success --limit 50 --json headSha -q '.[].headSha')
+          for sha in $running $done_ok; do
             git cat-file -e "$sha^{commit}" 2>/dev/null || git fetch --quiet origin "$sha" 2>/dev/null || continue
             have=$(sqls "$sha")
             if [ -z "$(comm -23 <(echo "$new") <(echo "$have"))" ]; then

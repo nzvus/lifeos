@@ -178,7 +178,7 @@ export const MICROS_9NOV: NutrientsData = {
         ],
       },
       {
-        name: "Altro",
+        name: "Composti",
         items: [
           {
             name: "Caffeina",

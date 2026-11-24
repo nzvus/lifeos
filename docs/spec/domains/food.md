@@ -168,6 +168,13 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   FOOD-05, FOOD-44, objects §4 §5 §9.4; his «yc» q2, 20 Nov: his 52 assunzioni already point to pasti
   salvati] — Today: built on the flag (`core/food/intake.ts`); the move to pasti salvati in Deliver ④, with
   the dock and the search row that offer them (proposal §124).
+- **FD-65** **Composti**, a group beside Vitamine e Minerali, per 100 with its source, shown only where
+  present: caffeine (mg), creatine (g), taurine (mg); another (beta-alanine, L-carnitine,
+  glucuronolactone) joins only when a food of his carries it (PRD-02). Each is judged like a limit
+  (FD-33): caffeine FD-62, creatine FD-63, taurine ≤ 3 g a day (the observed safe level, Shao &
+  Hathcock 2008, Regul. Toxicol. Pharmacol. 50(3):376–399; EFSA 2009 doi:10.2903/j.efsa.2009.935).
+  Any compound proposes an assunzione (FD-64). [his «yc» on Q-30 (1)–(3), 24 Nov; proposal §246]
+  — Today: built (`core/food/compounds.ts`, `features/day/nutrients.ts`); the barcode fills taurine.
 
 ## 8. Water
 - **FD-70** Need = EFSA AI of total water (2.5 l men, 2.0 women; ≈ 20 % from food) + sweat per session 0.5 /

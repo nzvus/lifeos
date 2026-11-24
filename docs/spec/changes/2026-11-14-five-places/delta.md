@@ -311,4 +311,11 @@
   one row that scrolls sideways, never wraps; the Elenco's drop-down goes.
 - **FD-64** adds (his §240, «togliere… le calorie dalle assunzioni»): an assunzione's row in the
   Elenco shows no kcal.
+- **FD-64** adds (his «yc» on Q-30 (1)(4), 24 Nov): proposed, never forced; any compound of FD-65
+  joins the trigger. An assunzione lacks a role, a voto, the energy strip, kcal on its row and a
+  composer; it has a dose with its name, one tap, its compound's line on the day, «presa · non
+  presa» per day and an optional daily goal (OBJ-02's rows ATT-13, ATT-14, ATT-63, ATT-64).
+- **FD-65** (domains/food.md §7, new; his «yc» on Q-30 (2)(3), 24 Nov): «Composti» beside
+  Vitamine e Minerali — caffeine, creatine, taurine now, the others only when a food of his
+  carries them; each judged like a limit, taurine ≤ 3 g a day (Shao & Hathcock 2008).
 

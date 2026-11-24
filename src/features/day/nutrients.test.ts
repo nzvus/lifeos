@@ -286,13 +286,14 @@ describe("a meal's thin bars (L0)", () => {
     expect(m.macros[1]!.zones).toEqual(day.map((z) => ({ ...z, from: z.from * k })));
   });
 
-  it("«Altro»: the day's caffeine against 400 mg with its zones, creatine against 3 g", () => {
+  it("FD-65 «Composti»: caffeine against 400 mg, creatine against 3 g, taurine against 3 g", () => {
     const d = presentDay(
       day([
         item("meal", {
           lines: [
             { ...line("Capsula", "7.2", { kcal: "0" }), itemId: "coffee" },
             { ...line("Creatina", "3.4", { kcal: "0" }), itemId: "creatine" },
+            { ...line("Energy drink", "250", { kcal: "45" }), itemId: "energy" },
           ],
         }),
       ]),
@@ -300,12 +301,18 @@ describe("a meal's thin bars (L0)", () => {
       new Map([
         ["coffee", { caffeine: "1389" }],
         ["creatine", { creatine: "100" }],
+        ["energy", { caffeine: "32", taurine: "400" }],
       ]),
     )!;
-    const altro = d.nutrients.micros!.groups.find((g) => g.name === "Altro")!;
+    const altro = d.nutrients.micros!.groups.find((g) => g.name === "Composti")!;
     expect(altro.items.map((i) => [i.name, Math.round(i.v), i.t])).toEqual([
-      ["Caffeina", 100, 400],
+      ["Caffeina", 180, 400],
       ["Creatina", 3, 3],
+      ["Taurina", 1000, 3000],
+    ]);
+    expect(altro.items[2]!.zones!.map((z) => [z.from, z.level])).toEqual([
+      [0, "good"],
+      [3000, "bad"],
     ]);
     expect(altro.items[0]!.zones!.map((z) => z.level)).toEqual(["good", "bad", "danger"]);
   });

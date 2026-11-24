@@ -20,7 +20,7 @@ import { rangeScore, type MicroTarget } from "@/core/engines/targets";
 import { addDays, type IsoDate } from "@/core/engines/time";
 import { lineTotals } from "@/core/food/totals";
 import type { WeightBook } from "@/core/account/weights";
-import { presentDay } from "./nutrients";
+import { COMPOUNDS_GROUP, presentDay } from "./nutrients";
 import { nightOf, sleepScore, type ScoreContext } from "./score";
 
 const WORDS: Record<string, string> = {
@@ -45,12 +45,12 @@ export function targetsPart(n: NutrientsData | null, ongoing: boolean): number |
   const groups = n.micros?.groups ?? [];
   const micros = mean(
     groups
-      .filter((g) => g.name !== "Altro")
+      .filter((g) => g.name !== COMPOUNDS_GROUP)
       .flatMap((g) => g.items.flatMap((i) => judge(i.v, i.zones))),
   );
-  // «Altro» (caffeine) counts on its own, not as a micro.
+  // «Composti» (caffeine, taurine) count on their own, not as micros.
   const others = groups
-    .filter((g) => g.name === "Altro")
+    .filter((g) => g.name === COMPOUNDS_GROUP)
     .flatMap((g) => g.items.flatMap((i) => judge(i.v, i.zones)));
   return mean([
     ...others,
