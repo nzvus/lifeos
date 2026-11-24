@@ -20,6 +20,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  // Edge to edge (his §241 (f), VIS-05): the page runs under the phone's transparent status
+  // and gesture bars; the kit pads by env(safe-area-inset-*) where it meets them.
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f4f6f3" },
     { media: "(prefers-color-scheme: dark)", color: "#111714" },

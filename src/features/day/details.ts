@@ -15,7 +15,8 @@ import { isEaten } from "@/core/kinds";
 
 export type Details = {
   stats: { label: string; value: string }[];
-  lines: { label: string; value: string }[];
+  /** `href`: a food's own page (his §241 (g)). */
+  lines: { label: string; value: string; href?: string }[];
   /** Provenance and the note, in words. */
   foot: string;
 };
@@ -121,6 +122,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
             : costWords(lineCost, true)
               ? " · " + costWords(lineCost, true)
               : ""),
+        ...(l.itemId ? { href: "/cibo/cibo/" + l.itemId } : {}),
       });
     }
     const paid = num(i.values["priceCents"]);

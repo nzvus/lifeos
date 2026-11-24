@@ -131,7 +131,9 @@ export async function readLibrary(
       const q = rc.parts
         .filter((p) => p.key === foodKey || p.key.startsWith(foodKey + ":"))
         .reduce((n, p) => n + Number(p.quantity), 0);
-      return q > 0 ? [{ key: rc.key, name: rc.name, quantity: q }] : [];
+      return q > 0
+        ? [{ key: rc.key, name: rc.name, quantity: q, href: "/cibo/pasto/" + rc.recipeId }]
+        : [];
     });
   const food = foodRows(foods).map((r) => {
     const id = r.href?.split("/").at(-1);
@@ -232,7 +234,16 @@ function ingredientsOf(
   const food = (x: { key: string; quantity: number }): MealFood[] => {
     const f = by.get(x.key);
     return f
-      ? [{ key: x.key, name: f.name, brand: f.brand, quantity: x.quantity, unit: f.unit }]
+      ? [
+          {
+            key: x.key,
+            name: f.name,
+            brand: f.brand,
+            quantity: x.quantity,
+            unit: f.unit,
+            ...(f.foodId ? { href: "/cibo/cibo/" + f.foodId } : {}),
+          },
+        ]
       : [];
   };
   return {

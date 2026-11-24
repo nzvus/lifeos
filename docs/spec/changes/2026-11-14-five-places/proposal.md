@@ -2434,6 +2434,40 @@
       l'accesso al backlog di lifeos? come per le altre cose?». Done: `.claude/fleet.toml`
       `backlog = "ROADMAP.md"` (the queue he chose on 14 Nov; its BACKLOG shape stays skipped);
       the bar (dotfiles) names the file instead of «nothing open». Undo: drop the line.
+242. **24 Nov, his «ap yc»** (start of the run) and, mid-run, **«remember to always update the
+    inbox»**: every run writes its questions and what it built into `changes/inbox.md` as it
+    goes (memory `always-update-inbox`). The run works §241's open items on branch `ap-24-nov`,
+    one PR: (o) page states, (f) screen edges, (g) the open tiles, (j) a voce's time on the
+    timeline, (e) the long press. Built so far (*decided by Claude*, each undo with it):
+    - (o) `docs/spec/page-states.json` (route → rifinita · in parte · vecchia, a note), read by
+      `scripts/map.mjs` into `map.md` §5; a route without a state prints «?». Today: 5 rifinite ·
+      2 in parte · 25 vecchie. Undo: delete the file and the column.
+    - (f) `viewportFit: "cover"` (`app/layout.tsx`): the page runs under the phone's transparent
+      bars; the kit pads with `env(safe-area-inset-*)`: room at the page's head that scrolls
+      away, and the NavBar, the sticky foots and the toast lifted by the bottom inset (one block
+      at the end of `kit.css`). Undo: drop the line and the block.
+    - (g) `IngredientTable` rows take an `href`: the row ends in a tile with the Elenco's icon
+      that opens that object, one column of them — a pasto's ingredienti (Elenco and the meal
+      voce on the timeline) and an ingrediente's «Usato in». The name's tap still lights it
+      (A4). Undo: drop `href` from the rows.
+    - (j) an open voce's actions row starts with a time tile (clock + «13:05», or «Ora» with
+      none): a tap puts the phone's time picker in its place, leaving saves, the toast «… alle
+      13:30 · Annulla» (PAT-13). `setEntryTime` (core/entries): its own day kept, the end moved
+      with it, a time before the day's boundary is the night after, the time decides the state
+      (MOD-15), an empty picker = «Senza orario». Undo: drop the `time` action.
+    - (e) his «yc» of 23 Nov, built: `useHold` (kit `hold.ts`) — 500 ms, a finger that moves
+      8 px is a scroll and cancels; while held the tile's outline closes round (a conic ring,
+      `.k-hold.holding`; full at once under reduced motion); the click after a hold is swallowed;
+      `contextmenu` runs it too (right click, the menu key, Android's own long press). Used by:
+      every editable misura (a cibo's head cells — now any cell, not only the picked one — its
+      kinds, micros and facts: a tap picks, a hold edits; the keyboard's Enter still edits a
+      number) and an Elenco box's title (`HoldHead`: a tap opens, a hold makes the title a field,
+      saved by the «edit» verb's rename, «Salvato · Annulla»). One field logic for both
+      (`useFieldSave`). Gallery: «Rinominare tenendo premuto», «Gli ingredienti» (new photos).
+      Undo: drop `onRename` and put `onClick` back on `MisuraNumber`.
+    - Photos (390/360/320, dark, local data): `LIFEOS/review/2026-11-24/ap/` (`shots.mjs`,
+      `hold.mjs`). Not done: the voce's title on Oggi does not rename yet (a voce's name is its
+      foods; asked as Q-27).
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

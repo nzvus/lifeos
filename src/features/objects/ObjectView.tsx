@@ -8,10 +8,9 @@ import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { InPlace, ObjectActions, ObjectPage, type ObjectVerb } from "@lifeos/kit";
 import type { Undo } from "@/core/verbs";
-import { common } from "@/i18n/common";
 import { objects } from "@/i18n/objects";
 import type { ObjectField } from "./present";
-import { refusal, useObjectVerbs, type Answer } from "./use-object-verbs";
+import { useObjectVerbs, type Answer } from "./use-object-verbs";
 
 export function ObjectView({
   back,
@@ -73,20 +72,13 @@ export function ObjectView({
   newHref: string;
 }) {
   const router = useRouter();
-  const { act, sheet, toast, say } = useObjectVerbs({ run, revert, mergePreview, merge });
+  const { act, sheet, toast, saved } = useObjectVerbs({
+    run,
+    revert,
+    mergePreview,
+    merge,
+  });
   const target = { type, id, title, newHref, others, typeName };
-  /** PAT-13: a value saved in place — its refusal in words, or «Salvato · Annulla». */
-  const saved = async (answer: Promise<Answer>): Promise<string | null> => {
-    const r = await answer;
-    if (!r.ok) return refusal(r.refused);
-    const u = r.undo;
-    say(
-      common.states.saved,
-      u ? () => revert(u).then(() => router.refresh()) : undefined,
-    );
-    router.refresh();
-    return null;
-  };
   const onVerb = async (v: ObjectVerb) => {
     const done = await act(target, v);
     if (done === "delete" || done === "trash") router.push(back.href);

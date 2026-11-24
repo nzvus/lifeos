@@ -63,6 +63,8 @@ export type DayActions = {
   bringBackAll: (ids: string[]) => Promise<boolean>;
   /** «tieni le 20:00»: the planned time back on a voce ticked done; answers its time. */
   swapTime?: (id: string) => Promise<string | null>;
+  /** A voce's time from the timeline (his §241 (j)): answers the minute it had, for «Annulla». */
+  setTime?: (id: string, minute: number | null) => Promise<number | null | undefined>;
 };
 type Toast = {
   text: string;
@@ -199,6 +201,22 @@ export function DayView({
       say({
         text: "«" + r.title + "» × " + F.input(Number(servings), 2),
         undo: () => actions.setServings(r.id, before),
+      });
+    } catch {
+      failed();
+    }
+  };
+  // A voce's time from its open box (his §241 (j)): saved, then «Annulla» puts the old one back.
+  const retime = async (r: Row, time: string | null) => {
+    if (!actions.setTime) return;
+    const minute = (t: string | null) =>
+      t === null ? null : Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+    try {
+      const before = await actions.setTime(r.id, minute(time));
+      if (before === undefined) return failed();
+      say({
+        text: "«" + r.title + "» " + (time ? "alle " + time : "senza orario"),
+        undo: () => actions.setTime!(r.id, before),
       });
     } catch {
       failed();
@@ -380,6 +398,7 @@ export function DayView({
                     onRail={onRail}
                     onIntent={(i) => act(r, i)}
                     onServings={(v) => serve(r, v)}
+                    {...(actions.setTime ? { onTime: (t: string | null) => retime(r, t) } : {})}
                   />
                 )
               }
@@ -398,6 +417,7 @@ export function DayView({
                   rail={false}
                   onIntent={(i) => act(e, i)}
                   onServings={(v) => serve(e, v)}
+                  {...(actions.setTime ? { onTime: (t: string | null) => retime(e, t) } : {})}
                 />
               ))}
             </section>

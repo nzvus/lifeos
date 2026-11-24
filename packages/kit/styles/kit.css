@@ -5984,9 +5984,9 @@ html {
   color: var(--ink);
   font: inherit;
 }
-/* a misura's number edited where it is (his §197, PAT-13): the picked cell's number a button,
-   then a field as wide as the number; its glyph puts the cell back */
-:is(.k-misnum, .k-mcellback) {
+/* a misura's number edited where it is (his §197, PAT-13): a long press (§241 (e)) makes the
+   number a field as wide as it */
+.k-misnum {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -6001,7 +6001,7 @@ html {
   border-bottom: 1px dashed currentColor;
 }
 /* each touched at 44 around it (PRD-12) */
-:is(.k-misnum, .k-mcellback)::after {
+.k-misnum::after {
   content: "";
   position: absolute;
   inset: -12px -6px;
@@ -7579,4 +7579,138 @@ a.k-head.k-namego {
 ) {
   overflow-y: hidden;
   overscroll-behavior: none;
+}
+
+/* Edge to edge (his §241 (f), 23 Nov: «tagli troppo lo schermo… la barra di sopra delle notifiche
+   le ha in trasparenza»; VIS-05). With viewport-fit=cover the page runs under the phone's bars:
+   the top inset is room at the page's head that scrolls away, the bottom inset pads what is
+   stuck at the foot. Both are 0 on a desktop and in a browser tab. */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+.k-shell,
+body > .k-page {
+  box-sizing: border-box;
+  padding-top: var(--safe-top);
+}
+.k-navbar {
+  padding-bottom: calc(12px + var(--safe-bottom));
+}
+.k-foot,
+.k-sheet .foot,
+.k-page > .k-pagefoot {
+  padding-bottom: calc(16px + var(--safe-bottom));
+}
+.k-formfoot {
+  padding-bottom: calc(var(--sp-3) + var(--safe-bottom));
+}
+.k-toastbar {
+  margin-bottom: var(--safe-bottom);
+}
+/* above the NavBar the bar already holds the inset (and --nav-h measures it) */
+.k-shell:has(> .k-nav) .k-pagefoot {
+  padding-bottom: 16px;
+}
+.k-shell:has(> .k-nav) .k-formfoot {
+  padding-bottom: var(--sp-3);
+}
+.k-shell:has(> .k-nav) .k-toastbar {
+  margin-bottom: 0;
+}
+
+/* §241 (g): a row with its own page ends in a tile that opens it, the Elenco's icon, one column
+   of them down the table (a pasto's ingredienti, an ingrediente's «Usato in») */
+.k-irow.go {
+  grid-template-columns: minmax(0, 1fr) 84px 40px;
+}
+.k-igo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-left: 1.2px solid var(--line, var(--hairline));
+  color: var(--muted);
+}
+.k-box.bands .k-igo {
+  border: 0;
+  border-radius: 8px;
+  background-color: var(--tile);
+}
+@media (hover: hover) {
+  .k-igo:hover {
+    color: var(--ink);
+  }
+}
+
+/* §241 (j): a voce's time in its actions row — the clock and «08:05» on a tile, the native
+   picker in the same place while typing (PAT-13) */
+.k-timetile {
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.k-timein {
+  width: 7.5em;
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+/* §241 (e): a long press edits. While the finger holds, the tile's outline closes round in
+   HOLD_MS (hold.ts); no text selection nor the phone's callout on a tile that holds */
+@property --k-hold-a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.k-hold {
+  position: relative;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.k-hold.holding::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(var(--ink) var(--k-hold-a), transparent 0);
+  -webkit-mask:
+    linear-gradient(black 0 0) content-box,
+    linear-gradient(black 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(black 0 0) content-box exclude,
+    linear-gradient(black 0 0);
+  pointer-events: none;
+  animation: k-hold 0.5s linear forwards;
+}
+@keyframes k-hold {
+  to {
+    --k-hold-a: 360deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-hold.holding::after {
+    animation: none;
+    --k-hold-a: 360deg;
+  }
+}
+/* §241 (e): a box's title held is a field where the title was, in the title's face */
+.k-head.k-rename {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--row-h, 30px);
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: inherit;
+}
+.k-head.k-rename[aria-invalid="true"] {
+  border-bottom-color: var(--tomato);
 }

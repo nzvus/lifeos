@@ -85,9 +85,9 @@ export function Nutrients({
     by,
   );
   const means = limits.some((l) => l.strip?.mean);
-  // the picked cell's number, edited where it is (his §197), when the caller lets him
+  // each cell's number, edited where it is on a long press (his §197, §241 (e)), when the caller lets him
   const editor = (k: string, v: number | undefined, name: string) =>
-    edit && picked === k && v !== undefined
+    edit && v !== undefined
       ? { value: v, label: name, save: (n: number) => edit.save(k, n) }
       : null;
   const energy = inline || focus === KCAL ? energyL1(data, by, lit ?? null) : null;

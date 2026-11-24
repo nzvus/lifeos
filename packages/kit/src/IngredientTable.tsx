@@ -23,9 +23,23 @@ export type IngredientRow = {
   shares: { tone: number; w: number }[];
   /** Whether its amount can be changed here (a part that is not all its parents'). */
   editable: boolean;
+  /**
+   * Its own page: the row ends in a tile with the Elenco's icon that opens it (his §241 (g):
+   * «una sezione verticale di tile… che se cliccata manda a quell'ingrediente»). The name's tap
+   * still lights it in the bars (A4).
+   */
+  href?: string;
 };
 
 const TONES = 3;
+
+type Words = {
+  add: string;
+  edit: (name: string) => string;
+  remove: string;
+  /** The open tile's label for a reader («Apri Fiocchi d'avena»); «Apri …» without it. */
+  open?: (name: string) => string;
+};
 
 /** The name cell's background: each parent's share in its tone, side by side, the rest plain. */
 export function shareBackground(shares: IngredientRow["shares"]): string | undefined {
@@ -58,7 +72,7 @@ export function IngredientTable({
    * «+ genitore»'s (his §180); a tap on the tile again shuts it.
    */
   finding?: ReactNode;
-  words: { add: string; edit: (name: string) => string; remove: string };
+  words: Words;
 }) {
   const [editing, setEditing] = useState<string | null>(null);
   // a touched or edited ingredient lights its pieces in the box's bars (A4)
@@ -115,7 +129,7 @@ function Row({
   onEdit: (on: boolean) => void;
   onSet: (v: number) => void;
   onRemove: () => void;
-  words: { edit: (name: string) => string; remove: string };
+  words: Words;
 }) {
   const [dx, setDx] = useState(0);
   // where the finger landed, and the axis once it is clear: a scroll never moves the row (his §241 (b))
@@ -135,7 +149,7 @@ function Row({
         </span>
       )}
       <div
-        className="k-irow"
+        className={"k-irow" + (r.href ? " go" : "")}
         style={style}
         onPointerDown={(e) => {
           if (r.editable && !editing)
@@ -198,6 +212,16 @@ function Row({
             <span className="k-iamount fixed">{r.amount}</span>
           )}
         </span>
+        {r.href && (
+          <a
+            className="k-igo"
+            role="cell"
+            href={r.href}
+            aria-label={words.open ? words.open(r.name) : "Apri " + r.name}
+          >
+            <Glyph of={{ place: "libreria" }} decorative />
+          </a>
+        )}
       </div>
     </div>
   );

@@ -1,12 +1,15 @@
 "use client";
 /**
  * A misura's number edited where it is (PAT-13; his §197: «la modifica in place dei macro»): a
- * tap turns it into a field with its value; Enter or leaving saves through `save`, which answers
+ * long press (his §241 (e), `useHold`; the keyboard: Enter or the menu key) turns it into a field
+ * with its value — a tap is the tile's own (it picks); Enter or leaving saves through `save`, which answers
  * a refusal (kept in the field, marked) or null; Esc puts it back. The caller says «Salvato ·
  * Annulla» (PAT-21). Like the ingredients' amounts in `IngredientTable`.
  */
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { FitLine } from "./FitLine";
+import { useFieldSave } from "./field-save";
+import { useHold } from "./hold";
 import { F } from "./format";
 import { WORDS } from "./words";
 
@@ -15,6 +18,8 @@ export function MisuraNumber({
   shown,
   label,
   save,
+  open = false,
+  onDone,
 }: {
   value: number;
   /** The number as the cell shows it (`NumUnit`). */
@@ -22,65 +27,55 @@ export function MisuraNumber({
   /** Its name for a screen reader («Proteine»). */
   label: string;
   save: (value: number) => Promise<string | null>;
+  /** Already a field (its cell was held, `MisuraCell`); `onDone` when it shuts. */
+  open?: boolean;
+  onDone?: () => void;
 }) {
-  const [editing, setEditing] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [editing, setEditingRaw] = useState(open);
+  const setEditing = (on: boolean) => {
+    setEditingRaw(on);
+    if (!on) onDone?.();
+  };
+  const { holding, handlers } = useHold(() => setEditing(true));
+  const field = useFieldSave({
+    value,
+    parse: (raw) => {
+      const n = Number(raw.trim().replace(",", "."));
+      return raw.trim() === "" || !Number.isFinite(n) || n < 0
+        ? { refused: WORDS.form.number }
+        : { ok: n };
+    },
+    save,
+    close: () => setEditing(false),
+  });
   const aria = label + ": " + WORDS.verbs.edit;
   if (!editing)
     return (
       <button
         type="button"
-        className="k-misnum"
+        className={"k-misnum k-hold" + (holding ? " holding" : "")}
         aria-label={aria}
-        onClick={() => setEditing(true)}
+        {...handlers}
+        // a finger's tap is not an edit (it would be a pick); the keyboard's Enter is (detail 0)
+        onClick={(e) => e.detail === 0 && setEditing(true)}
       >
         {shown}
       </button>
     );
-  const commit = async (raw: string) => {
-    if (busy) return;
-    const n = Number(raw.trim().replace(",", "."));
-    if (raw.trim() === "" || !Number.isFinite(n) || n < 0) {
-      setError(WORDS.form.number);
-      return;
-    }
-    if (n === value) {
-      setEditing(false);
-      setError(null);
-      return;
-    }
-    setBusy(true);
-    const refused = await save(n);
-    setBusy(false);
-    setError(refused);
-    if (!refused) setEditing(false);
-  };
   return (
     <input
       className="k-misin"
       inputMode="decimal"
       defaultValue={F.input(value, 1)}
-      autoFocus
       aria-label={aria}
-      aria-invalid={!!error}
-      {...(error ? { title: error } : {})}
-      disabled={busy}
-      onKeyDown={(e) => {
-        if (e.key === "Enter") void commit(e.currentTarget.value);
-        if (e.key === "Escape") {
-          setEditing(false);
-          setError(null);
-        }
-      }}
-      onBlur={(e) => void commit(e.currentTarget.value)}
+      {...field}
     />
   );
 }
 
 /**
- * A misura's cell (his §172, §197): a button that picks it; picked and editable, a group whose
- * glyph puts it back and whose number is edited where it is (a field cannot sit in a button).
+ * A misura's cell (his §172, §197): a button that picks it; editable, a long press makes its
+ * number a field where it is (his §241 (e)), the cell then a group (a field cannot sit in a button).
  */
 export function MisuraCell({
   className,
@@ -109,13 +104,16 @@ export function MisuraCell({
   verdict: ReactNode;
   children: ReactNode;
 }) {
-  if (!editor)
+  const [editing, setEditing] = useState(false);
+  const { holding, handlers } = useHold(editor ? () => setEditing(true) : undefined);
+  if (!editor || !editing)
     return (
       <button
         type="button"
-        className={className}
+        className={className + (editor ? " k-hold" + (holding ? " holding" : "") : "")}
         style={style}
         aria-label={aria}
+        {...handlers}
         {...(onClick ? { onClick } : {})}
         {...(pressed !== undefined ? { "aria-pressed": pressed } : {})}
       >
@@ -130,16 +128,8 @@ export function MisuraCell({
   return (
     <div className={className + " editable"} style={style} role="group" aria-label={aria}>
       <FitLine className="k-line g1">
-        <button
-          type="button"
-          className="k-mcellback"
-          aria-label={aria}
-          aria-pressed
-          {...(onClick ? { onClick } : {})}
-        >
-          {glyph}
-        </button>
-        <MisuraNumber {...editor} shown={num} />
+        {glyph}
+        <MisuraNumber {...editor} shown={num} open onDone={() => setEditing(false)} />
         {verdict}
       </FitLine>
       {children}

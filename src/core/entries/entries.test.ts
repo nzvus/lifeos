@@ -17,6 +17,7 @@ import {
   setEntryServings,
   setEntryNum,
   setEntryStatus,
+  setEntryTime,
   statusAt,
   swapPlannedStart,
   linkEntryItem,
@@ -360,6 +361,28 @@ describe("writing an entry", () => {
     expect(await moveEntry(db, b, id, at, null)).toBe(false);
     await setEntryStatus(db, a, id, "done");
     expect(await moveEntry(db, a, id, at, null)).toBe(false);
+  });
+
+  it("sets a voce's time on its own day, or none, answering the old one (his §241 (j), MOD-15)", async () => {
+    const id = await planned(a);
+    const day = async () => {
+      const d = await loadDay(db, a, "2099-10-16");
+      return {
+        minute: d.timed.find((i) => i.id === id)?.minute,
+        untimed: d.untimed.some((i) => i.id === id),
+      };
+    };
+    expect(await setEntryTime(db, a, id, 13 * 60 + 30, rome)).toBe(600);
+    expect(await day()).toEqual({ minute: 810, untimed: false });
+    // before the 04:00 boundary: the night after, still this day
+    expect(await setEntryTime(db, a, id, 90, rome)).toBe(810);
+    expect(await day()).toEqual({ minute: 1440 + 90, untimed: false });
+    expect(await setEntryTime(db, a, id, null, rome)).toBe(90);
+    expect(await day()).toEqual({ minute: undefined, untimed: true });
+    expect(await setEntryTime(db, a, id, 600, rome)).toBeNull();
+    expect(await statusOn(a, id)).toBe("planned");
+    expect(await setEntryTime(db, b, id, 700, rome)).toBeUndefined();
+    expect(await setEntryTime(db, a, id, 1440, rome)).toBeUndefined();
   });
 
   it("never changes another person's entry", async () => {

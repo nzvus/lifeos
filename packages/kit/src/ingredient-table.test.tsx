@@ -81,3 +81,32 @@ describe("IngredientTable's search (PAT-103, his §180): under its add tile, lik
     expect(html.indexOf("k-findwin")).toBeLessThan(html.indexOf("Latte"));
   });
 });
+
+describe("IngredientTable's open tiles (PAT-30, his §241 (g)): a column of tiles, each opening its row", () => {
+  const row = {
+    key: "a",
+    name: "Fiocchi d'avena",
+    amount: "60 g",
+    value: 60,
+    unit: "g",
+    shares: [],
+    editable: false,
+  };
+  it("a row with a page ends in a link to it, labelled; one without has none", () => {
+    const html = renderToStaticMarkup(
+      <IngredientTable
+        words={{ ...words, open: (n) => "Apri " + n }}
+        onSet={noop}
+        onRemove={noop}
+        rows={[
+          { ...row, href: "/cibo/cibo/1" },
+          { ...row, key: "b", name: "Sale" },
+        ]}
+      />,
+    );
+    expect(html).toContain('href="/cibo/cibo/1"');
+    expect(html).toContain('aria-label="Apri Fiocchi d&#x27;avena"');
+    expect(html.match(/k-igo/g)).toHaveLength(1);
+    expect(html.match(/k-irow go/g)).toHaveLength(1);
+  });
+});

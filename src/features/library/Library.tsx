@@ -313,10 +313,15 @@ function List({
   const [query, setQuery] = useState(find ?? "");
   // the row he came for, open at once (his §210); the one just made in place too (K2)
   const [openName, setOpenName] = useState(find);
-  const opened = (r: LibraryRow) =>
-    openName && r.name.toLowerCase() === openName.toLowerCase()
+  const opened = (r: LibraryRow) => ({
+    ...(openName && r.name.toLowerCase() === openName.toLowerCase()
       ? { startOpen: true }
-      : {};
+      : {}),
+    // a long press on its title renames it (his §241 (e))
+    ...(r.obj && verbs.rename
+      ? { onRename: (name: string) => verbs.rename!(r.obj!.type, r.obj!.id, name) }
+      : {}),
+  });
   // «+» at the head of the cibi or the pasti (VIS-110, his §233): made, its own box opens
   const made = (name: string) => {
     setOpenName(name);

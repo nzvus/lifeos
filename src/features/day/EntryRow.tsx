@@ -42,6 +42,7 @@ export function EntryRow({
   onRail,
   onIntent,
   onServings,
+  onTime,
 }: {
   /** `l0`: a meal's thin macro bars (the boards' L0); `details`: what the open box shows. */
   entry: BoxEntry & {
@@ -64,6 +65,8 @@ export function EntryRow({
   onIntent: (intent: RowIntent) => void;
   /** −/+ on the servings: the new value, saved by the day. */
   onServings?: (servings: string) => void;
+  /** Its time changed in place (his §241 (j)): «HH:MM», or null for none; saved by the day. */
+  onTime?: (time: string | null) => void;
 }) {
   const [open, setOpen] = useState(false);
   // Shown at once, the server's value when it comes back (optimistic, UI-59).
@@ -144,6 +147,17 @@ export function EntryRow({
   // and the trash at its end; deleting is also a swipe to the left (FOOD-47).
   const stepping = served !== null && !!onServings;
   const actions: PlanAction[] = [
+    ...(onTime
+      ? [
+          {
+            key: "time",
+            label: "Ora",
+            aria: "Ora di " + entry.title,
+            time: entry.time ?? null,
+            onTime,
+          },
+        ]
+      : []),
     ...(stepping
       ? [
           {
@@ -234,6 +248,7 @@ export function EntryRow({
                         unit: "",
                         shares: [],
                         editable: false,
+                        ...(l.href ? { href: l.href } : {}),
                       }))}
                       words={{ add: "", edit: (n) => n, remove: "" }}
                       onSet={() => {}}

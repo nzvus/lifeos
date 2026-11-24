@@ -24,6 +24,9 @@ export type ThingBoxPlace = {
   lead?: boolean;
   /** Open, a band over the head: its moment and a tick (a day's meal, his §205). */
   band?: BoxBand;
+  /** A long press on the title renames it (his §241 (e)): a refusal, or null. */
+  onRename?: (name: string) => Promise<string | null>;
+  renameLabel?: string;
 };
 
 export function ThingBox({
@@ -41,6 +44,8 @@ export function ThingBox({
   bands = false,
   lead = true,
   band,
+  onRename,
+  renameLabel,
 }: ThingBoxPlace & {
   /** Drawn in bands (his §169). */
   bands?: boolean;
@@ -73,6 +78,8 @@ export function ThingBox({
       bands={bands}
       lead={lead}
       {...(band ? { band } : {})}
+      {...(onRename ? { onRename } : {})}
+      {...(renameLabel ? { renameLabel } : {})}
     >
       {children}
     </Box>

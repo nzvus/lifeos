@@ -10,7 +10,7 @@ import { and, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { entries, entryLines, entryLineValues, entryValues } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
-import type { IsoDate } from "../engines/time";
+import { instantAt, localParts, type DayClock, type IsoDate } from "../engines/time";
 import { kindRegistry } from "../kinds";
 import type { CheckedEntry, CheckedLine } from "./check";
 import { readTiming } from "../account/timing";
@@ -343,6 +343,51 @@ export async function moveEntry(
     )
     .returning({ id: entries.id });
   return rows.length > 0;
+}
+
+/**
+ * A live voce at another minute of its own day (his §241 (j): «nella timeline devi avere modo di
+ * modificare l'orario»; ACT on OBJ voce, PAT-13), `minute` its wall clock 0…1439, or with no
+ * time (null: «Senza orario»). Its
+ * end moves with it, its day stays; the time decides the state again (MOD-15), saltato kept.
+ * Answers the minute it had (null: none), for «Annulla»; undefined when there is no such voce.
+ */
+export async function setEntryTime(
+  db: Db,
+  owner: Owner,
+  id: string,
+  minute: number | null,
+  clock: DayClock,
+  now: Date = new Date(),
+): Promise<number | null | undefined> {
+  if (minute !== null && !(Number.isInteger(minute) && minute >= 0 && minute < 1440))
+    return undefined;
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .select({
+        day: entries.day,
+        startAt: entries.startAt,
+        endAt: entries.endAt,
+        status: entries.status,
+      })
+      .from(entries)
+      .where(and(ownedBy(entries, owner), eq(entries.id, id), isNull(entries.deletedAt)))
+      .for("update");
+    if (!row) return undefined;
+    const day = row.day as IsoDate;
+    // a wall time before the day's boundary is the night after (a DayMin past 1440)
+    const dayMin = minute === null ? null : minute < clock.boundaryMin ? minute + 1440 : minute;
+    const startAt = dayMin === null ? null : instantAt(day, dayMin, clock);
+    const endAt =
+      startAt && row.startAt && row.endAt
+        ? new Date(row.endAt.getTime() + startAt.getTime() - row.startAt.getTime())
+        : null;
+    await tx
+      .update(entries)
+      .set({ startAt, endAt, status: statusAt(row.status, startAt, now) })
+      .where(and(ownedBy(entries, owner), eq(entries.id, id)));
+    return row.startAt ? localParts(row.startAt, clock.timeZone).minute : null;
+  });
 }
 
 /** Brings an entry back from the trash, with the children trashed with it; false if it was not there. */

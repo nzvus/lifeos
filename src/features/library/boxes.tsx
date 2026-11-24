@@ -154,6 +154,7 @@ function halves(
             unit,
             shares: [],
             editable: false,
+            href: u.href,
           }))}
           onSet={() => {}}
           onRemove={() => {}}
@@ -209,7 +210,10 @@ export function FoodPlanBox({
   onCode,
   sources,
   startOpen,
+  onRename,
 }: {
+  /** A long press on the title renames it (his §241 (e)): a refusal, or null. */
+  onRename?: (name: string) => Promise<string | null>;
   /** The barcode band's lookup and «Aggiungi come marca» (his §226). */
   onCode?: Pick<NonNullable<VerbServer["brand"]>, "lookup" | "fromCode">;
   /** A kind or micro per 100 typed in place, on the cibo or the marca (his §224). */
@@ -292,6 +296,7 @@ export function FoodPlanBox({
       density="row"
       lead={false}
       {...(startOpen ? { startOpen } : {})}
+      {...(onRename ? { onRename } : {})}
       // shut, the pasto's strip per 100 g: the macros split by kind (his §236)
       entry={{
         ...entry,

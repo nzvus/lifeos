@@ -125,6 +125,7 @@ export const food = {
       remove: (name: string) => "Togli " + name,
       edit: (name: string) => "Quanto " + name,
       swipe: "Togli",
+      open: (name: string) => "Apri " + name,
     },
     // Kinship rows (PAT-103, his §157).
     kin: {

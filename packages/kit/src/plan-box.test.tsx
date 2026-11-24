@@ -324,3 +324,36 @@ describe("BarcodeBand (PAT-30, PAT-13; his §226–§228)", () => {
     expect(none).toContain('role="alert"><span>Non trovato</span>');
   });
 });
+
+describe("ActionRow's time tile (PAT-13, his §241 (j): a voce's time changed in place)", () => {
+  const noop = () => {};
+  it("shows the clock and the time, labelled with it; with none, its word", () => {
+    const at = renderToStaticMarkup(
+      <ActionRow
+        actions={[
+          { key: "time", label: "Ora", aria: "Ora di Pranzo", time: "13:05", onTime: noop },
+        ]}
+      />,
+    );
+    expect(at).toContain(">13:05<");
+    expect(at).toContain('aria-label="Ora di Pranzo 13:05"');
+    expect(at).not.toContain('type="time"');
+    const none = renderToStaticMarkup(
+      <ActionRow actions={[{ key: "time", label: "Ora", time: null, onTime: noop }]} />,
+    );
+    expect(none).toContain(">Ora<");
+  });
+});
+
+describe("A box's title held (PAT-13, his §241 (e)): a tap opens, a long press renames", () => {
+  it("with onRename the head holds and says so; without, a plain head", () => {
+    const held = renderToStaticMarkup(
+      <PlanBox entry={entry} onRename={async () => null} />,
+    );
+    expect(held).toMatch(/<button[^>]*class="k-head k-hold"/);
+    expect(held).toContain("tieni premuto per rinominare");
+    expect(held).not.toContain("k-rename");
+    const plain = renderToStaticMarkup(<PlanBox entry={entry} />);
+    expect(plain).not.toContain("k-hold");
+  });
+});

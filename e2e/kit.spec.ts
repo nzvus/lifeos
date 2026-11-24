@@ -17,6 +17,10 @@ const SECTIONS = [
   "stati-nuovi",
   "ogni-quanto",
   "azioni-box",
+  // the ingredients table (PAT-103), each row's open tile (his §241 (g))
+  "ingredienti",
+  // a box's title renamed on a long press (his §241 (e))
+  "rinomina",
   // the barcode band (his §226): asking, found, nothing found
   "codice",
   // a list's head (VIS-110, his §233): its search, «+», a camera
