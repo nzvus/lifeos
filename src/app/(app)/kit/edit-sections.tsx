@@ -32,19 +32,22 @@ export function EditSections() {
       >
         <h2>I valori, uno da controllare</h2>
         {/* as in a cibo's box: the facts are tiles only in a box drawn in bands */}
-        <div className="k-box food bands k-stack g2">
-          <FactRow
-            label="Valori"
-            facts={[
-              { key: "sugars", label: "Zuccheri", shown: "70 g", doubt: true },
-              { key: "sat", label: "Saturi", shown: "1,2 g" },
-              { key: "salt", label: "Sale", shown: "0 g" },
-              { key: "nova", label: "NOVA", shown: "1" },
-            ]}
-          />
-          <p className="k-infotile doubt" role="note">
-            <b>Da controllare</b>: più zuccheri che carboidrati
-          </p>
+        {/* the bands' own 4 px between rows, as the real cibo box (PAT-105; it had 8, §264) */}
+        <div className="k-box food bands">
+          <div className="k-stack g1">
+            <FactRow
+              label="Valori"
+              facts={[
+                { key: "sugars", label: "Zuccheri", shown: "70 g", doubt: true },
+                { key: "sat", label: "Saturi", shown: "1,2 g" },
+                { key: "salt", label: "Sale", shown: "0 g" },
+                { key: "nova", label: "NOVA", shown: "1" },
+              ]}
+            />
+            <p className="k-infotile doubt" role="note">
+              <b>Da controllare</b>: più zuccheri che carboidrati
+            </p>
+          </div>
         </div>
       </section>
 

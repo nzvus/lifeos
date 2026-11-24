@@ -2741,6 +2741,17 @@
     stipussi ancora di piu, con altre animazioni, disegni, cose smart, eccetera. pensaci, cerca,
     fai tutto il necessario. uniforma, rendi coerente, facile, intelligente. insomma vai».
     «yc» takes: the day's card redrawn next (§263), Q-39 (a).
+    Built on `andamento-tiles`, then his «controlla e aggiusta anche eventuali difetti di
+    simmetrie, allineamenti, padding, stili, colori, eccetera», measured by scripts on six screens
+    at 320 and 390 (`LIFEOS/review/2026-11-24/glow/audit.mjs`, `scale.mjs`), fixed per pattern:
+    criterion tiles one height (rows were sized by a wrapped name: equal rows, names on one line);
+    a folded part's icons over its drawing in transparency; a sideways row that is a section's
+    width bleeds to both edges alike (12 px left, 4 right before); the day's counters on one row
+    (4 + 1); Come valutiamo's types a sideways row (5 + 1); tile paddings symmetric (6 above, 5
+    below before); labels at 9–10 px raised to the scale's 11 (the zone ruler's gram ticks kept
+    at 10 on purpose, dense); the Andamento tiles on VIS-105's scales. The layout check «a Box's
+    lines» was flaky because it measured too early: it now waits, knows banded boxes (PAT-105),
+    and found one gallery box built with an 8 px stack, fixed.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

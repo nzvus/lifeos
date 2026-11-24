@@ -42,6 +42,10 @@ test("a Box's lines one gap apart, its head on one line while it fits (VIS-40)",
 }) => {
   for (const url of [...PLACES, "/kit"]) {
     await page.goto(url);
+    // measured once the page is still: its fonts in, one motion time past (it failed 2 runs in 5
+    // when it measured boxes still moving in, 24 Nov; memory flaky-box-lines-check)
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(700);
     expect
       .soft(await page.evaluate(measureBoxLines), url + ": a Box's lines")
       .toEqual([]);
