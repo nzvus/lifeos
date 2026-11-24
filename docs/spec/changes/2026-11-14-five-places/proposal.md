@@ -2880,6 +2880,23 @@
       the «Composti» door gone into it; one tight actions row (− × 1 + · trash);
     - the same box in every place (Elenco, ⊕ rows, page: target §8.3).
     Then acqua (the glasses), pesata, sonno, sessione, passi — one at a time, photos at 320.
+274. **24 Nov night, his «ap yc»: §273's assunzione built on `andamento-tiles`** (`7898dd95`).
+    Shut, one line: drawing · name · the dose's tile, filled to what matters today — creatine to
+    its stores (61 %, a wave on top, ↑ or ↓), coffee to the day's caffeine against 400 mg (warn
+    over 200 in one dose, bad over 400); no meta, no pills. Open: the same line, the fill leaves
+    the tile and grows below as its Andamento (`k-dose`) — creatine «Scorte 61 % · in aumento»,
+    the tank with its last 14 days (`CreatineState.history`); coffee «In corpo ≈ 10 mg · a letto
+    (di solito 23:34): ottimo», the body's caffeine from an hour before the first coffee to bed,
+    the 50 mg edge as a band, two facts «25 % dei 400 mg» and «≤ 14:34 ultimo caffè» — then one
+    actions row: × 1 · the tick · the trash. No band over the head (it repeated the name), no
+    «Composti» door. Facts per state, none twice: shut name, dose, fill; open name, dose, the
+    grown measure and its words. Photos at 320, his 9 Nov:
+    `LIFEOS/review/2026-11-24/dose/dose-sheet.png` (script `dose.mjs`).
+    *Decided by Claude* (undo: `intakeDose` in `features/day/compounds.ts`, `gauge` in kit `Box`):
+    the coffee's day share as «%» not mg (the head already says the dose's mg); the tick moved
+    from the band into the actions row (`icon: "done"`); the box only on the day — the same box
+    in the Elenco, ⊕ rows and its page (target §8.3) comes after his word on this one.
+    **Waits for his word** (design.md rules 2–3) before acqua, the next type.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
