@@ -2665,6 +2665,16 @@
     esercizio, pesata, sonno. The way it is drawn ((a)–(c)) is still his.
 255. **24 Nov, his «yc ap»** on Q-34, Q-35, Q-36: (a) on all three. Built on `q33-one-box`, one
     type at a time, photos at 320 before any PR (design.md rules 1–3).
+    (What was built: §255 on branch `q33-one-box`.)
+256. **24 Nov, his word on the §255 photos (verbatim):** «non mi piacciono queste tile, a parte che
+    non anno senso quelle barre, oltre tutto son fuori le tile, letteralmente quindi quello che ti
+    ho detto non lo hai sentito. e poi monitoraggio e andamento dovrebbero essere con tile piu
+    intelligenti. forse dovremmo fare prima uno studio generale su quelle pensando anche a dove
+    dovrebbero essere usate eccetera e poi uniformare. non so». Taken as: the 14 cells in the
+    shut row are rejected — they sit outside any tile (VIS-111 broken by the run that wrote it)
+    and say nothing read alone; the stores tiles are rejected with them. Nothing more is built on
+    andamento until a study of it is agreed → **Q-38**. Kept on `q33-one-box` until his word on
+    the rest: «Composti» open (Q-34), the coffee's day frame (Q-36), no rule over a door's panel.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

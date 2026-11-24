@@ -10,6 +10,15 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+- **Q-38** A study of andamento and monitoraggio first (his §256: «tile piu intelligenti… uno
+  studio generale… dove dovrebbero essere usate… e poi uniformare»). Q-37 waits on it.
+  (a) a study in the change folder, no code: what each type is followed by (his §254: voto,
+  andamento, both), the questions an andamento answers (trend, rhythm, streak, stock, pace to a
+  goal, against the past self — MOD-58, VIS-102), the places it lives (the Box shut and open, the
+  day's card, Andamento, Obiettivi, his inbox of 24 Nov) and the levels in each; then each
+  answer drawn **as a tile** of the kit gallery, a few options, photos at 320 for his pick;
+  then one rule for every type (recommended); (b) the study and the day's card together, since
+  the card holds voti and andamenti (his inbox note); (c) start from real apps' tracking tiles.
 - **Q-37** A «both» type (sessione, esercizio, pesata, sonno; his §254) has a voto and an
   andamento, but the shut row has one spot (VIS-43). (a) shut: the voto chip; open: the
   andamento cells as a tile beside the criteria (the shut row stays one line at 320, F8)
