@@ -2689,6 +2689,15 @@
     trends), built for peso, creatina, acqua first. **His reply (verbatim):** «i want you to surprise
     me with awsome designs and innovative ideas, i mean. give me some proposals design or idk: how
     do they procede in these sectors?»
+259. **24 Nov, built for §258** on branch `andamento-tiles` (no PR): kit `Andamento`, «the tile is
+    the instrument» — peso (the ground, goal band, fan), creatina (the tank), acqua (seven glasses),
+    sonno (night threads); photos `LIFEOS/review/2026-11-24/andamento/`. **His word (verbatim):**
+    «ok, a good start point,a little bit ugly, can you research more designs, apply this to more
+    statistics i would need, on more levels of view each (olap), with satisfying density of
+    information excetera. maybe inferring more aggregates from the data excetera. (would be cool
+    and precise to use machine learning and data mining feeded with all my context and history for
+    predicting anything?). using more the design kit we have uniforming to those styles or creating
+    new ones that adapt better idk. surprise me. make researches if necessary.»
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
