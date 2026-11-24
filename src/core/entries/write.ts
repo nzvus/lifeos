@@ -498,12 +498,8 @@ export async function setEntryLineQuantity(
 ): Promise<string | undefined> {
   if (!(quantity > 0) || quantity > LINE_MAX) return undefined;
   return db.transaction(async (tx) => {
-    const [row] = await tx
-      .select({ kind: entries.kind })
-      .from(entries)
-      .where(and(ownedBy(entries, owner), eq(entries.id, id), isNull(entries.deletedAt)))
-      .for("update");
-    if (!row || !isEaten(row.kind)) return undefined;
+    const kind = await lockedKind(tx, owner, id);
+    if (!kind || !isEaten(kind)) return undefined;
     const where = and(
       ownedBy(entryLines, owner),
       eq(entryLines.entryId, id),
@@ -523,6 +519,16 @@ export async function setEntryLineQuantity(
 }
 const LINE_MAX = 5000;
 
+/** A live voce's type, its row locked for the change that follows; undefined when not his. */
+async function lockedKind(tx: Tx, owner: Owner, id: string): Promise<string | undefined> {
+  const [row] = await tx
+    .select({ kind: entries.kind })
+    .from(entries)
+    .where(and(ownedBy(entries, owner), eq(entries.id, id), isNull(entries.deletedAt)))
+    .for("update");
+  return row?.kind;
+}
+
 /**
  * One number of a live voce replaced (null: removed) when its type `fits`, under a row lock.
  * Answers the value it had (null: none), for «Annulla»; undefined when nothing changed.
@@ -536,12 +542,8 @@ async function replaceNum(
   num: number | null,
 ): Promise<string | null | undefined> {
   return db.transaction(async (tx) => {
-    const [row] = await tx
-      .select({ kind: entries.kind })
-      .from(entries)
-      .where(and(ownedBy(entries, owner), eq(entries.id, id), isNull(entries.deletedAt)))
-      .for("update");
-    if (!row || !fits(row.kind)) return undefined;
+    const kind = await lockedKind(tx, owner, id);
+    if (!kind || !fits(kind)) return undefined;
     const where = and(
       ownedBy(entryValues, owner),
       eq(entryValues.entryId, id),
