@@ -73,6 +73,10 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Decided by Claude
 
+- **Run of 24 Nov evening, «ap yc»**: (1) the day's card redrawn as `DayHero` on
+  `andamento-tiles` (no PR, his eyes first; proposal §265: the day drawn 6:00–24:00, the target's
+  pace even — undo there); (2) add a cibo / take a line out on the timeline, #383 (§266). Not
+  reached: Q-39 (a), the estimate in one tap — next.
 - **24 Nov, his §251** (#382): the day's criteria tile says «Come valutiamo» as the Elenco's;
   the hold to rename fills the title's tile (no white outline), the field in the tile's tone;
   VIS-111 written (proposal §252).
