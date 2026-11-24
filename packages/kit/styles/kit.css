@@ -1425,7 +1425,7 @@ textarea {
 }
 .k-chart .ax {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-b4);
   fill: var(--muted);
 }
 .k-chart .grid {
@@ -3203,6 +3203,8 @@ button.k-link {
   height: 6px;
   background: var(--muted);
 }
+/* 10 px, below the type scale on purpose (VIS-105 exception, §264): a zone ruler's gram ticks are
+   dense and 11 px collides at 320 */
 .k-zrule > .tk > span {
   position: absolute;
   top: 6px;
@@ -3566,7 +3568,7 @@ button.k-link {
 }
 .k-wxcurve text {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--fs-b4);
   fill: var(--muted);
 }
 .k-wxgrid {
@@ -5059,13 +5061,21 @@ button.k-part.toggle {
 .k-part.toggle .t {
   flex-shrink: 0;
 }
+/* a folded part's icons ride on its drawing, in transparency over the arc (his §264), centred
+   under the sun or the moon: the line keeps its room for the words */
 .k-part .ics {
+  position: absolute;
+  right: 8px;
+  bottom: 5px;
+  z-index: 1;
   display: inline-flex;
-  flex: 0 1 auto;
-  min-width: 0;
+  justify-content: center;
+  width: 120px;
   overflow: hidden;
-  gap: 2px;
+  gap: 3px;
   align-items: center;
+  opacity: 0.78;
+  filter: drop-shadow(0 0 3px var(--paper));
 }
 .k-part .ics .k-glyph {
   position: static;
@@ -5411,7 +5421,7 @@ html {
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  padding: 6px 8px 5px;
+  padding: 6px 8px 6px;
   border-radius: var(--r-mark);
   background: color-mix(in srgb, var(--id) 12%, var(--sheet));
   font-size: var(--fs-b3);
@@ -5577,7 +5587,7 @@ html {
   gap: 2px;
   overflow: hidden;
   white-space: nowrap;
-  font-size: 10px;
+  font-size: var(--fs-b4);
   line-height: 12px;
   color: var(--muted);
 }
@@ -5667,7 +5677,7 @@ html {
   background: repeating-linear-gradient(135deg, currentColor 0 2px, transparent 2px 4px);
 }
 .k-tdays .lb {
-  font-size: 10px;
+  font-size: var(--fs-b4);
   line-height: 12px;
   color: var(--muted);
 }
@@ -5757,7 +5767,7 @@ html {
   min-width: 0;
 }
 .k-done .lb {
-  font-size: 10px;
+  font-size: var(--fs-b4);
   line-height: 12px;
   color: var(--muted);
 }
@@ -6797,7 +6807,7 @@ html {
 }
 .k-box.bands .k-mcell {
   min-height: 0;
-  padding: 6px 6px 5px;
+  padding: 6px 6px 6px;
   border-radius: 8px;
   background: var(--tile);
 }
@@ -7265,14 +7275,17 @@ html {
 .k-ctotal .k-cpts .bar {
   height: 6px;
 }
+/* every criterion tile the same height (his §264: «altezze diverse senza motivo»): equal rows,
+   each name on one line */
 .k-ctiles {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
   gap: var(--gap, 4px);
 }
 .k-ctiles.scroll {
   grid-template-columns: none;
-  grid-template-rows: repeat(2, auto);
+  grid-template-rows: repeat(2, 1fr);
   grid-auto-flow: column;
   grid-auto-columns: calc((100% - 2 * var(--gap, 4px)) / 3.3);
   overflow-x: auto;
@@ -7289,7 +7302,7 @@ html {
   justify-content: center;
   gap: 4px;
   min-width: 0;
-  padding: 6px 6px 5px;
+  padding: 6px 6px 6px;
   border: 0;
   border-radius: 8px;
   background: var(--vtile);
@@ -7298,7 +7311,11 @@ html {
   cursor: pointer;
 }
 .k-ctile .nm {
+  max-width: 100%;
+  overflow: hidden;
   font-size: var(--fs-b3);
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .k-ctile > .k-track {
   align-self: stretch;
@@ -7390,7 +7407,7 @@ html {
   flex-direction: column;
   align-items: center;
   margin-left: 3px;
-  font-size: 9px;
+  font-size: var(--fs-b4);
   line-height: 1;
   color: var(--muted);
   vertical-align: middle;
@@ -7898,9 +7915,15 @@ body > .k-page {
     inset 0 0 0 1px color-mix(in srgb, var(--fam) 16%, transparent),
     inset 0 1px 0 color-mix(in srgb, var(--ink) 8%, transparent);
 }
+/* a level's content fades in where it will stay: no slide, so nothing moves under a measure */
 .k-at-under,
 .k-at-ground {
-  animation: k-lv-in var(--t-box, 0.5s) ease both;
+  animation: k-at-in var(--t-box, 0.5s) ease both;
+}
+@keyframes k-at-in {
+  from {
+    opacity: 0;
+  }
 }
 .k-at.wide {
   grid-column: 1 / -1;
@@ -7908,6 +7931,7 @@ body > .k-page {
 .k-at-hit {
   position: absolute;
   inset: 0;
+  padding: 0;
   z-index: 2;
   border: 0;
   background: transparent;
@@ -7929,7 +7953,7 @@ body > .k-page {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 8px 10px;
+  padding: 8px 12px;
 }
 .k-at-top {
   display: flex;
@@ -7938,14 +7962,14 @@ body > .k-page {
   gap: 8px;
 }
 .k-at .nm {
-  font-size: 12px;
+  font-size: var(--fs-b3);
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--muted);
 }
 .k-at .v b {
   font-family: var(--font-display);
-  font-size: 32px;
+  font-size: var(--fs-d1);
   letter-spacing: -0.01em;
   font-weight: 700;
   line-height: 1;
@@ -7954,12 +7978,12 @@ body > .k-page {
 }
 .k-at .v .u {
   margin-left: 3px;
-  font-size: 13px;
+  font-size: var(--fs-b3);
   color: var(--muted);
 }
 .k-at .say {
   max-width: 34ch;
-  font-size: 12px;
+  font-size: var(--fs-b3);
   line-height: 1.25;
   color: var(--ink);
 }
@@ -7976,7 +8000,7 @@ body > .k-page {
   color: var(--tomato);
 }
 .k-at .lvname {
-  font-size: 10px;
+  font-size: var(--fs-b4);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -7991,7 +8015,7 @@ body > .k-page {
 .k-at .k-cap {
   display: block;
   padding: 0 4px 2px;
-  font-size: 10px;
+  font-size: var(--fs-b4);
   color: var(--muted);
 }
 /* facts: the derived aggregates, each a tile of a number and its word */
@@ -8003,7 +8027,7 @@ body > .k-page {
 .k-at-facts .f {
   display: flex;
   flex-direction: column;
-  padding: 6px 8px 6px 10px;
+  padding: 8px 8px 8px 12px;
   border-radius: var(--r-control);
   background: color-mix(in srgb, var(--fam) 10%, var(--sheet));
   box-shadow: inset 2px 0 0 color-mix(in srgb, var(--fam) 60%, transparent);
@@ -8019,19 +8043,19 @@ body > .k-page {
 }
 .k-at-facts .f b {
   font-family: var(--font-display);
-  font-size: 17px;
+  font-size: var(--fs-d4);
   line-height: 1.1;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 .k-at-facts .f span {
-  font-size: 11px;
+  font-size: var(--fs-b4);
   line-height: 1.2;
   color: var(--muted);
 }
 /* bars: columns against a band or a line, or around zero */
 .k-at-bars {
-  padding: 6px 4px 4px;
+  padding: 8px 4px 4px;
   border-radius: var(--r-control);
   background: color-mix(in srgb, var(--fam) 6%, var(--sheet));
 }
@@ -8104,7 +8128,7 @@ body > .k-page {
   bottom: 1px;
   padding: 0 3px;
   border-radius: 2px;
-  font-size: 10px;
+  font-size: var(--fs-b4);
   color: var(--ink);
   background: var(--sheet);
 }
@@ -8114,13 +8138,13 @@ body > .k-page {
   left: -2px;
   right: -2px;
   padding-top: 2px;
-  font-size: 9px;
+  font-size: var(--fs-b4);
   text-align: center;
   color: var(--muted);
 }
 /* strip: a calendar of days, each cell its state */
 .k-at-strip {
-  padding: 6px 4px 6px;
+  padding: 8px 4px;
   border-radius: var(--r-control);
   background: color-mix(in srgb, var(--fam) 6%, var(--sheet));
 }
@@ -8158,7 +8182,7 @@ body > .k-page {
 .k-at-strip .lg {
   display: block;
   padding: 3px 4px 0;
-  font-size: 10px;
+  font-size: var(--fs-b4);
   color: var(--muted);
 }
 /* ground: the smoothed line lights the tile, the goal a band, the future a fan */
@@ -8234,7 +8258,7 @@ body > .k-page {
 .k-at .goallb {
   position: absolute;
   right: 6px;
-  font-size: 10px;
+  font-size: var(--fs-b4);
   color: var(--herb);
   transform: translateY(-120%);
 }
@@ -8307,7 +8331,7 @@ body > .k-page {
   right: 0;
   padding: 2px 8px 0 0;
   border-top: 1px dashed color-mix(in srgb, var(--ink) 40%, transparent);
-  font-size: 10px;
+  font-size: var(--fs-b4);
   text-align: right;
   color: var(--muted);
 }
@@ -8374,7 +8398,7 @@ body > .k-page {
   left: 0;
   right: 0;
   padding-top: 2px;
-  font-size: 9px;
+  font-size: var(--fs-b4);
   text-align: center;
   color: var(--muted);
 }
@@ -8435,7 +8459,7 @@ body > .k-page {
   display: flex;
   justify-content: space-between;
   padding: 0 4px;
-  font-size: 9px;
+  font-size: var(--fs-b4);
   color: var(--muted);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -8585,4 +8609,21 @@ body > .k-page {
   .k-chart .line {
     animation: none;
   }
+}
+
+/* §264 «simmetrie, allineamenti, padding», measured (glow/audit.mjs): a sideways row that is a
+   section's whole width bleeds to both of its edges alike (it bled 12 px on the left, 4 on the
+   right); the day's counters are one row of equal tiles (they wrapped 4 + 1) */
+.k-section > .k-hrow {
+  margin-inline: calc(-1 * var(--sp-3));
+  padding-inline: var(--sp-3);
+  scroll-padding-inline: var(--sp-3);
+}
+.k-tlhead > .k-chips {
+  flex-wrap: nowrap;
+}
+.k-tlhead > .k-chips > * {
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: center;
 }

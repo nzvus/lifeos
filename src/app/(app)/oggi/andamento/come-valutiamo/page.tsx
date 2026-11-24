@@ -61,7 +61,8 @@ export default async function ScoresPage({
         of={{ place: "andamento" }}
       />
       <section className="k-section g3" aria-label="Il modello">
-        <nav className="k-line wrap g2" aria-label="Modelli di voto">
+        {/* one sideways row, never wrapping (everything-in-place; his §264) */}
+        <nav className="k-hrow" aria-label="Modelli di voto">
           {MODELS.map((m) => {
             const p = modelPage(m);
             return (
