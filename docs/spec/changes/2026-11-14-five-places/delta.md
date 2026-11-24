@@ -319,3 +319,10 @@
   Vitamine e Minerali — caffeine, creatine, taurine now, the others only when a food of his
   carries them; each judged like a limit, taurine ≤ 3 g a day (Shao & Hathcock 2008).
 
+- **VIS-111** (visual.md) **Tileification** (his §251, 24 Nov: «niente piu testo libero, la parola
+  chiave è TILEIFICATION. tutto nelle tile, ognuna personalizzata dal suo kit in base al
+  contesto»): a Box holds no loose line of text — every fact is a tile of the kit (a value, a
+  word, a trend, a verdict), its look set by the place (VIS-102, MOD-56). The meta lines
+  («integratore · scorte ≈ 61 % · in aumento»), pills and help paragraphs become tiles, type by
+  type with H3–H5. WHEN a text node sits in a Box outside a tile THEN `e2e/layout.spec.ts` fails
+  (the check to build, its baseline only shrinks). [his §251]

@@ -12,6 +12,7 @@
  * dossiers/ranges.md). The week is read once, up to today: each day's
  * score is computed from it, never stored.
  */
+import { withWhy } from "./elenco/meal-box";
 import { notFound } from "next/navigation";
 import { plan } from "@/i18n/plan";
 import {
@@ -142,6 +143,9 @@ const areaBars = (bars: Record<string, DayBars>, area: Area) =>
   );
 
 /** A meal's score on its box, when it has one (exactOptionalPropertyTypes: no `score: undefined`). */
+const mealWhy = <S extends { parts: { key?: string; why?: string }[] }>(
+  s: S | null | undefined,
+) => (s ? withWhy(s) : undefined);
 const withScore = <T,>(s: T | undefined) => (s === undefined ? {} : { score: s });
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -382,14 +386,17 @@ export async function DayPage({
       ...shown,
       ...(pills.length > 0 ? { pills } : {}),
       ...withScore(
-        mealScore(
-          i,
-          targets,
-          kinds,
-          micros,
-          null,
-          mealWhen(i, items, weightOn(series, date)),
-          known.weights,
+        // the criteria carry «Come valutiamo»'s words, as in the Elenco (his §251; PAT-105)
+        mealWhy(
+          mealScore(
+            i,
+            targets,
+            kinds,
+            micros,
+            null,
+            mealWhen(i, items, weightOn(series, date)),
+            known.weights,
+          ),
         ) ??
           weighScore(i, items, sctx) ??
           sleepScore(i, items, sctx) ??

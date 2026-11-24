@@ -2617,6 +2617,44 @@
     so the «Preworkout Savoiardi» box (READ FIRST of §248) is that row, not a box of its own:
     task F8. *Decided by Claude*: only a voce with no energy is drawn so (a coffee with milk stays
     a pasto with a pill); undo: the `kcal > 0` test in `intakeSlots`.
+251. **24 Nov, his words on the §250 photos (verbatim):** «leggo un "integratore scorte in
+    aumento"... ecco, per esempio, magari invece di mostrare un voto, mostriamo delle tile di
+    andamento, che non so se si configurano come "voto nel tempo" o cosa, non saprei, o magari solo
+    di "monitoraggio". i cibi credo che non abbiano questa necessità, ma al contrario hanno quella
+    del voto (e tra l'altro, la tile che spiega le misure di voto che compare in elenco per
+    ingredienti e pasti, dovrebbe esserci anche nella timeline, perché non hai unificato questo
+    comportamento? sono sostanzialmente uguali le tile, cambia pochissimo nella timeline). invece mi
+    verrebbe da pensare che altre cose come le attività (comprese di esercizi e sessioni) hanno
+    entrambi, o un misto di entrambi. e poi sbaglio o avevamo parlato di valori dinamici nella
+    timeline? ti ricordi? un livello diverso di visualizzazione per cose del genere e attività.
+    cerca di trovare tutto a riguardo e di formulare delle proposte. inoltre ti ho detto che come
+    regola voglio questo: niente piu testo libero, la parola chiave è TILEIFICATION. tutto nelle
+    tile, ognuna personalizzata dal suo kit in base al contesto, immagino. e poi quelle righe
+    orizzontali, le hai lasciate dalla vecchia versione credo. comunque nell'elenco la modifica dei
+    nomi è renderizzata in modo orribile, facciamo semplicemente una animazione di "riempimento a
+    barra" della tile del titolo mentre si tiene premuto. però carine e con uno stile coerente, non
+    un flash bianco come hai fatto adesso.»
+252. **24 Nov, on §251 («cerca di trovare tutto a riguardo e di formulare delle proposte»).**
+    Built on #382 (his clear asks, photos `LIFEOS/review/2026-11-24/q33/s251.html`):
+    - The criteria tile's «Come valutiamo» words on the day too: the day's meal voto now goes
+      through the Elenco's `withWhy` (`day-page.tsx`); it was skipped there, so a picked criterion
+      on the timeline said nothing. On his 10 Nov, Merluzzo, «densità di nutrienti» says its words.
+    - The hold to rename: the title's tile fills like a bar from its start in its family's tone
+      (`--fam`), behind the words, 0,5 s; the white outline is gone. The field it opens keeps the
+      tile's shape and tone, with the selection in the same tone (`kit.css` `.k-hold`, `.k-rename`).
+    Found: the horizontal lines of the §250 photos are not in the pasto's box (none measured on
+    the day's open meal); they are `Nutrients` drawn with no macros inside the assunzione's
+    «Composti» door on `q33-one-box` — they go with Q-34.
+    Found, his «ti ho detto»: «tileification» is not written anywhere (docs, memory, inbox, review
+    folders searched); written now as **VIS-111** in the delta, with a layout check to build.
+    Found, «valori dinamici nella timeline»: his §88 (20 Nov, «nella timeline giornaliera, ha più
+    senso mostrare quei valori che sono dinamici rispetto a oggi… se richiesti mostrati… e questo
+    si applica non solo al cibo») → bars-study §16.4 (the place picks the frame: dynamic first,
+    constant one tap away, the dynamic drawn over the constant) → **MOD-56** (own · day · session
+    · period, chosen by the place). Built only in the composer («La giornata con questo pasto»);
+    no Box on the timeline shows the day frame yet. → **Q-36**.
+    Proposals: **Q-35** voto · andamento · both per type; **Q-36** the day frame on the timeline;
+    VIS-111 asked nothing (his rule), its order is with H3.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
