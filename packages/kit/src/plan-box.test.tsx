@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ActionRow, PlanBox, slotDoor, type PlanSlot } from "./PlanBox";
+import { FactRow } from "./FactRow";
 
 const entry = {
   fam: "food",
@@ -335,5 +336,21 @@ describe("A box's title held (PAT-13, his §241 (e)): a tap opens, a long press 
     expect(held).not.toContain("k-rename");
     const plain = renderToStaticMarkup(<PlanBox entry={entry} />);
     expect(plain).not.toContain("k-hold");
+  });
+});
+
+describe("FactRow «da controllare» (FD-08, his §227 (2)): saved, outlined, never refused", () => {
+  it("a fact in doubt is outlined; the others are not", () => {
+    const html = renderToStaticMarkup(
+      <FactRow
+        label="Valori"
+        facts={[
+          { key: "sugars", label: "Zuccheri", shown: "70 g", doubt: true },
+          { key: "salt", label: "Sale", shown: "0 g" },
+        ]}
+      />,
+    );
+    expect(html.match(/k-fact doubt/g)).toHaveLength(1);
+    expect(html).toContain(">70 g<");
   });
 });

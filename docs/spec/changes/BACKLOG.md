@@ -74,6 +74,9 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Decided by Claude
 
+- **Run of 24 Nov, second «ap yc»** (#381): Q-25 built as migration 0011 (§245); the assunzioni
+  talk written with sources (§246, his picks Q-30); K3 «da controllare» built (FD-08, §247: two
+  thresholds decided on his data, their undo there).
 - **Run of 24 Nov («ap yc»)**: §241 (e)(f)(g)(j)(o) built, merged in #379; each decision and its
   undo in proposal §242.
 

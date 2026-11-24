@@ -122,6 +122,14 @@
   then minutes 0–59, under it three icon tiles save · no time · cancel; never the browser's
   picker. A voce's time has no tile in its actions row.
 ## ADDED
+- **FD-08** (domains/food.md §1) A value of an ingrediente or a marca is never refused for how it
+  sits with the others; a combination that cannot be is saved and marked **«da controllare»** with
+  its reason, on the values it involves: zuccheri > carboidrati; saturi > grassi; proteine +
+  carboidrati + grassi + fibre + sale > 100 g per 100 g; kcal more than 15 % and 15 kcal off 4·P + 4·C + 9·G +
+  2·F (when that is ≥ 20 kcal; his data, 24 Nov: basil, lemon juice, capers were 6–10 kcal off); a macro's kinds summing past its total; a vitamin or mineral above
+  10× its upper level (FD-40's UL) per 100 g. 0,5 g of label rounding is allowed on each sum.
+  NOVA and each value's own maximum stay hard limits (`checkFood`). | his §227 (2), his pick
+  §228 «Save, mark it», 21 Nov; Atwater factors (FAO 2003, fibre 2 kcal/g, Reg. 1169/2011 Annex XIV)
 - **VIS-108** (visual.md) **A row that must be one line shrinks to fit** (his 21 Nov, §152): where a
   row is meant to be one line (a macro's name and numbers, a macro cell, a box's head) and its
   width cannot hold it (often at 320), every part of it — type, icons, gaps — shrinks together,

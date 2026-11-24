@@ -1,8 +1,9 @@
 /**
  * The gallery's pieces for changing things in place (his §241, §244): the clock, a title renamed
- * by a long press, the ingredients table with its open tiles. Each section is photographed in CI
+ * by a long press, the values with one «da controllare» (FD-08), the ingredients table. Each section is photographed in CI
  * (e2e/kit.spec.ts, PAT-94).
  */
+import { FactRow } from "@lifeos/kit";
 import { ClockSample } from "./clock-sample";
 import { IngredientSample } from "./ingredient-sample";
 import { RenameSample } from "./rename-sample";
@@ -22,6 +23,29 @@ export function EditSections() {
       >
         <h2>Rinominare tenendo premuto</h2>
         <RenameSample />
+      </section>
+
+      <section
+        className="k-section g2"
+        id="da-controllare"
+        aria-label="I valori, uno da controllare"
+      >
+        <h2>I valori, uno da controllare</h2>
+        {/* as in a cibo's box: the facts are tiles only in a box drawn in bands */}
+        <div className="k-box food bands k-stack g2">
+          <FactRow
+            label="Valori"
+            facts={[
+              { key: "sugars", label: "Zuccheri", shown: "70 g", doubt: true },
+              { key: "sat", label: "Saturi", shown: "1,2 g" },
+              { key: "salt", label: "Sale", shown: "0 g" },
+              { key: "nova", label: "NOVA", shown: "1" },
+            ]}
+          />
+          <p className="k-infotile doubt" role="note">
+            <b>Da controllare</b>: più zuccheri che carboidrati
+          </p>
+        </div>
       </section>
 
       <section className="k-section g2" id="ingredienti" aria-label="Gli ingredienti">

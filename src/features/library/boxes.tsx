@@ -3,6 +3,8 @@
  * slot key; `planSlots` orders and shapes it, the kit draws it (PAT-30, VIS-102). Replaces the
  * per-type `FoodBox` and `ExerciseBox` (undo: them, in git before §132).
  */
+import type { Doubt } from "@/core/food/plausible";
+import { OFF_EXTRAS, type OffExtra } from "@/core/food/off";
 import {
   F,
   ICONS,
@@ -165,6 +167,42 @@ function halves(
       ),
   };
 }
+/** The facts a doubt involves, outlined «da controllare» (FD-08). */
+const marked = (fs: Fact[], ds: readonly Doubt[] | undefined): Fact[] => {
+  // a pair that cannot be marks both; a sum (over 100 g) names its values in the tile only
+  const odd = new Set(
+    (ds ?? []).filter((d) => d.why !== "over100").flatMap((d) => d.fields as string[]),
+  );
+  return odd.size ? fs.map((f) => (odd.has(f.key) ? { ...f, doubt: true } : f)) : fs;
+};
+
+/** Each doubt in his words, after «Da controllare» (FD-08, his §227 (2)). */
+export function doubtWords(d: Doubt): string {
+  const w = W.doubt;
+  switch (d.why) {
+    case "sugars":
+      return w.sugars;
+    case "saturated":
+      return w.saturated;
+    case "over100":
+      return w.over100(F.num(d.total, "g"));
+    case "kcal":
+      return w.kcal(F.num(d.expected, "kcal"));
+    case "kinds":
+      return w.kinds(w.macros[d.macro] ?? d.macro, F.num(d.sum, "g"));
+    case "micro":
+      return w.micro(OFF_EXTRAS[d.micro as OffExtra]?.[3] ?? d.micro, d.times);
+  }
+}
+
+function DoubtTile({ doubts }: { doubts: readonly Doubt[] }) {
+  return (
+    <p className="k-infotile doubt" role="note">
+      <b>{W.doubt.title}</b>: {doubts.map(doubtWords).join(" · ")}
+    </p>
+  );
+}
+
 /** A misura's cell key → its field in the catalog (MOD-01; the kit says «fiber»). */
 const FIELD: Record<string, string> = {
   kcal: "kcal",
@@ -261,18 +299,21 @@ export function FoodPlanBox({
       },
       slots: foodSlots(),
       misure: misure(shown, saver("product", p.id)),
-      facts: facts(
-        p.values,
-        p.perKg,
-        saver("product", p.id),
-        p.packs,
-        undefined,
-        onPack && p.id
-          ? {
-              add: (n) => onPack.addPack(p.id!, n, unit),
-              set: (id, n) => onPack.setPack(id, n, unit),
-            }
-          : undefined,
+      facts: marked(
+        facts(
+          p.values,
+          p.perKg,
+          saver("product", p.id),
+          p.packs,
+          undefined,
+          onPack && p.id
+            ? {
+                add: (n) => onPack.addPack(p.id!, n, unit),
+                set: (id, n) => onPack.setPack(id, n, unit),
+              }
+            : undefined,
+        ),
+        r.food.doubts,
       ),
       halves: halves(
         shown,
@@ -306,26 +347,34 @@ export function FoodPlanBox({
       actions={actions}
       slots={foodSlots()}
       misure={misure(r.food, saver("food", r.foodId))}
-      facts={facts(
-        r.values,
-        cents !== undefined ? cents / 10 : null,
-        saver("food", r.foodId),
-        ps.flatMap((p) => p.packs ?? []),
-        groupWord,
+      facts={marked(
+        facts(
+          r.values,
+          cents !== undefined ? cents / 10 : null,
+          saver("food", r.foodId),
+          ps.flatMap((p) => p.packs ?? []),
+          groupWord,
+        ),
+        r.food.doubts,
       )}
       factsLabel={W.facts.row}
-      // its barcode band, under its values (his §226)
-      {...(onCode && r.foodId
+      // what does not sit together (FD-08), then its barcode band, under its values (his §226)
+      {...(r.food.doubts?.length || (onCode && r.foodId)
         ? {
             between: (
-              <CodeBand
-                foodId={r.foodId}
-                lookup={onCode.lookup}
-                make={{
-                  label: foodWords.brands.code.add,
-                  run: (c) => onCode.fromCode(r.foodId!, c),
-                }}
-              />
+              <>
+                {r.food.doubts?.length ? <DoubtTile doubts={r.food.doubts} /> : null}
+                {onCode && r.foodId && (
+                  <CodeBand
+                    foodId={r.foodId}
+                    lookup={onCode.lookup}
+                    make={{
+                      label: foodWords.brands.code.add,
+                      run: (c) => onCode.fromCode(r.foodId!, c),
+                    }}
+                  />
+                )}
+              </>
             ),
           }
         : {})}

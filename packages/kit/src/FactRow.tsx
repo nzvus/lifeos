@@ -14,6 +14,8 @@ export type Fact = {
   shown: string;
   /** Changed in place: its number and its save (a refusal, or null). */
   edit?: { value: number; save: (value: number) => Promise<string | null> };
+  /** It does not sit with the others: outlined «da controllare» (FD-08); the reason is the caller's tile. */
+  doubt?: boolean;
 };
 
 export function FactRow({ facts, label }: { facts: readonly Fact[]; label: string }) {
@@ -21,7 +23,7 @@ export function FactRow({ facts, label }: { facts: readonly Fact[]; label: strin
   return (
     <div className="k-hrow k-kinrow k-facts" role="group" aria-label={label}>
       {facts.map((f) => (
-        <span key={f.key} className="k-fact">
+        <span key={f.key} className={"k-fact" + (f.doubt ? " doubt" : "")}>
           <span className="k-factlabel">{f.label}</span>
           {f.edit ? (
             <MisuraNumber

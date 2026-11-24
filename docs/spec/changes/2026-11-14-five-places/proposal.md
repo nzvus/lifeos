@@ -2549,6 +2549,19 @@
        each part of the day.
     Then, once picked: Deliver ④ (the flag → pasti salvati, his 52 already point there), the
     «Composti» group, the rail Box — one change slice each, photos first.
+247. **24 Nov, «ap yc», built K3 (his §227 (2), his pick §228 «Save, mark it»)** on #381: FD-08 in
+    the delta; `core/food/plausible.ts` (pure, tested): zuccheri > carboidrati, saturi > grassi,
+    more than 100 g in 100 g, kcal off 4·P + 4·C + 9·G + 2·F, a macro's kinds past its total, a
+    micro above 10× its UL. The cibo's box: one info tile «Da controllare: …» above the barcode
+    band, and the fact tiles of a pair outlined (`--warn`), on the cibo and on its marche.
+    *Decided by Claude*: the kcal check also needs 15 kcal of gap — on his data basil, lemon
+    juice, capers and raspberries were 6–10 kcal off (rounding, acids), not doubts; a sum over
+    100 g names its values in the tile only (outlining a 0 g «Sale» said nothing). Undo: the
+    constants in `plausible.ts`. On his data (local, 124 ingredienti): 6 marked — pistacchi and
+    cipolla disidratata over 100 g (carbs that likely include fibre), carciofi surgelati and cacao
+    whose carb kinds pass the total, aceto balsamico and peperoncino secco whose kcal do not fit
+    their macros. Not done: the macro cells at the top carry no mark yet (the tile names them).
+    Photo: `LIFEOS/review/2026-11-24/ap/doubt-320.png`.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
