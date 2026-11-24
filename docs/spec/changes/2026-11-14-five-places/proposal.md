@@ -2981,6 +2981,23 @@
     second half, A5) not done — A5 is a model change, still open. Also: eight unused imports left
     in `day-page.tsx` by the rejected card removed (the file was at 801 lines, over check.py's 800).
     **Waits for his word** before passi and come stai, the last types.
+284. **24 Nov night, his words on the §282–§283 report (verbatim):** «ok ma le sessioni le rivedrei
+    completamente, vorrei piu dati, piu grafici, le singole serie e ripetizioni si ma mostrate non
+    così semplicemente. piu bello, e vario, con selezioni intelligenti, un po di olap, e poi ti
+    ricordo che come per i pasti probabilmente dobremmo astrarre per le attività. e poi ci sono i
+    consumi nel tempo, come influiscono sulla giornata, (come caffeina e altri composti),
+    collegato anche all'alimentazione, al recupero, alle proteine, alla creatina, al sonno,
+    all'andamento passato e futuro. insomma va pensato tutto per bene. po ti ricordi che avevamo
+    pensato che dovevamo cambiare molto proprio le attività e i percorsi in generale, considerando
+    tutto»
+    Taken as: §282 approved («ok»); §283 (sessione) rejected as too simple — to be rethought, not
+    patched. A study first (memory build-then-rethink): activities abstracted as the pasto was
+    (one model for sessione, esercizio, percorso, passi…); sets and reps drawn richly with OLAP
+    cuts; the effects over time (caffeine and other compounds, food, protein, creatine, sleep,
+    recovery) on the day, past and future; and the earlier plan to change activities and percorsi.
+    Answer: `activity-study.md` (his words §108, §110/reframe §14, §251, §272; the data; the
+    pasto → attività table; the session as a cube; the effects as one context engine; percorsi as
+    activities with tratti) and **Q-42…Q-45**. Nothing built; passi and come stai wait for Q-42.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
