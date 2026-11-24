@@ -93,6 +93,7 @@ import { weekRhythm } from "@/features/day/rhythm";
 import {
   caffeineDoses,
   compoundsOf,
+  intakeSlots,
   withCompounds,
   type CompoundContext,
 } from "@/features/day/compounds";
@@ -398,6 +399,7 @@ export async function DayPage({
       l0,
       details: hasDetails(d) ? d : null,
       servings: servingsOf(i),
+      slots: intakeSlots(i, ctx),
       id: i.id,
       status: i.status,
       running: isRunning(i),
