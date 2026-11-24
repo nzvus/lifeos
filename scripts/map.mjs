@@ -294,14 +294,28 @@ for (const [k, v] of [...kitUse].sort(
   );
 out();
 out("## 5. Routes and what each reaches");
-out("| route | screen files reached | of which take input |");
-out("|---|---|---|");
+out(
+  "State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in parte · vecchia · — not a page; «?» = not marked yet.",
+);
+out();
+const STATES = JSON.parse(
+  fs.readFileSync(path.join(ROOT, "docs/spec/page-states.json"), "utf8"),
+);
+const count = { rifinita: 0, "in parte": 0, vecchia: 0 };
+out("| route | state | note | screen files reached | of which take input |");
+out("|---|---|---|---|---|");
 for (const p of [...pages].sort((a, b) => a.route.localeCompare(b.route))) {
   const comp = [...p.reach].filter((f) => components.includes(f));
+  const [state, note] = STATES[p.route] ?? ["?", ""];
+  if (state in count) count[state]++;
   out(
-    `| \`${p.route}\` | ${comp.length} | ${comp.filter((f) => editing.includes(f)).length} |`,
+    `| \`${p.route}\` | ${state} | ${note || "—"} | ${comp.length} | ${comp.filter((f) => editing.includes(f)).length} |`,
   );
 }
+out();
+out(
+  `Pages: **${count.rifinita}** rifinite · **${count["in parte"]}** in parte · **${count.vecchia}** vecchie.`,
+);
 out();
 out("## 6. Components no route reaches");
 out(
