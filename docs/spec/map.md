@@ -5,12 +5,12 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **42** · screen components outside the kit: **86** · kit pieces: **67**
+- routes: **42** · screen components outside the kit: **86** · kit pieces: **68**
 - components that take input (a form, a field): **40**
 - components where a quantity, a time or a date is typed: **18**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **20**
 - components with an inline `style`: **8**
-- kit pieces no screen uses: **15** · components no route reaches: **0**
+- kit pieces no screen uses: **14** · components no route reaches: **0**
 
 ## 1. Where a quantity, a time or a date is typed
 One row per component. The target is one way to type each of them (VIS-86, PAT-13, PAT-61).
@@ -43,7 +43,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
 | `app/(app)/kit/clock-sample.tsx` | 21 | ClockPicker, Field | — | 1 |
-| `app/(app)/oggi/day-page.tsx` | 784 | AreaFilter, Box, DateNav, Glyph, Nutrients, PartsBand | 2 form | 2 |
+| `app/(app)/oggi/day-page.tsx` | 792 | AreaFilter, Box, DateNav, DayHero, Glyph, Nutrients, NutrientsL0, PartsBand | 2 form | 2 |
 
 ### features/account (5)
 | component | lines | kit pieces | by hand | routes |
@@ -198,6 +198,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Capture` | 2 | features/add/CaptureSheet.tsx, features/gallery/Pieces.tsx |
 | `Chart` | 2 | app/(app)/[area]/andamento/[tracker]/page.tsx, app/(app)/kit/page.tsx |
 | `ClockPicker` | 2 | app/(app)/kit/clock-sample.tsx, features/day/EntryRow.tsx |
+| `DayHero` | 2 | app/(app)/kit/andamento-sample.tsx, app/(app)/oggi/day-page.tsx |
 | `DayPart` | 2 | features/day/Timeline.tsx, app/(app)/kit/page.tsx |
 | `EmptyState` | 2 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx |
 | `EmptyTime` | 2 | features/day/Timeline.tsx, app/(app)/kit/page.tsx |
@@ -205,6 +206,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `KinRows` | 2 | app/(app)/kit/kin-sample.tsx, features/library/MealKin.tsx |
 | `ListHead` | 2 | app/(app)/kit/listhead-sample.tsx, features/library/MakeInPlace.tsx |
 | `MergeSheet` | 2 | features/gallery/Pieces.tsx, features/objects/use-object-verbs.tsx |
+| `NutrientsL0` | 2 | app/(app)/kit/andamento-sample.tsx, app/(app)/oggi/day-page.tsx |
 | `ObjectPage` | 2 | features/gallery/ObjectDemo.tsx, features/objects/ObjectView.tsx |
 | `PartsBand` | 2 | app/(app)/oggi/day-page.tsx, app/(app)/kit/page.tsx |
 | `RangeNav` | 2 | app/(app)/[area]/andamento/[tracker]/page.tsx, app/(app)/oggi/andamento/page.tsx |
@@ -236,7 +238,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `DoneDay` | 0 | **no screen** (inside the kit only, or unused) |
 | `Fascia` | 0 | **no screen** (inside the kit only, or unused) |
 | `FitLine` | 0 | **no screen** (inside the kit only, or unused) |
-| `NutrientsL0` | 0 | **no screen** (inside the kit only, or unused) |
 | `Recurrence` | 0 | **no screen** (inside the kit only, or unused) |
 | `SheetInline` | 0 | **no screen** (inside the kit only, or unused) |
 | `Swipe` | 0 | **no screen** (inside the kit only, or unused) |

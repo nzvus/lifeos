@@ -39,6 +39,7 @@ export { NavBar, AreaFilter, AREAS, PLACES, type Area, type Place } from "./NavB
 export { DateNav, type DayBars, type Rhythm } from "./DateNav";
 export { useLevel, nextLevel, readLevel } from "./levels";
 export { DayPart, EmptyTime, type DayPartName } from "./DayPart";
+export { DayHero, type DayHeroData } from "./DayHero";
 export { RangeNav, type RangePreset } from "./RangeNav";
 export { Swipe } from "./Swipe";
 export { List } from "./List";

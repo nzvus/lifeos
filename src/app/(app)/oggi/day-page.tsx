@@ -12,6 +12,7 @@
  * dossiers/ranges.md). The week is read once, up to today: each day's
  * score is computed from it, never stored.
  */
+import { dayHero } from "@/features/day/day-hero";
 import { withWhy } from "./elenco/meal-box";
 import { notFound } from "next/navigation";
 import { plan } from "@/i18n/plan";
@@ -21,7 +22,9 @@ import {
   F,
   Glyph,
   energyStrip,
+  DayHero,
   Nutrients,
+  NutrientsL0,
   PartsBand,
   weekOf,
   AreaFilter,
@@ -122,26 +125,11 @@ import { DayClose } from "@/features/day/DayClose";
 import { goalLine } from "@/features/day/goal-line";
 import { AREA_HREF, areaOf, areaOfFam, areaHrefs } from "@/features/places";
 import { costWords, entryCost, sumCosts } from "@/core/food/cost";
+import { areaBars } from "@/features/day/area-bars";
 import { creatineWords } from "@/core/food/creatine";
 import { readCreatine } from "@/core/food/creatine-read";
 import { usualBedMinute } from "@/core/food/compounds";
 import { isEaten } from "@/core/kinds";
-
-/** The week strip's bars of an area only (Corpo: training; Cibo: food and limits; Mente: habits). */
-const AREA_BARS: Record<Area, (keyof DayBars)[]> = {
-  oggi: ["food", "limits", "train", "habits"],
-  corpo: ["train"],
-  cibo: ["food", "limits"],
-  mente: ["habits"],
-  soldi: [],
-};
-const areaBars = (bars: Record<string, DayBars>, area: Area) =>
-  Object.fromEntries(
-    Object.entries(bars).map(([d, b]) => [
-      d,
-      Object.fromEntries(AREA_BARS[area].map((k) => [k, b[k]])) as DayBars,
-    ]),
-  );
 
 /** A meal's score on its box, when it has one (exactOptionalPropertyTypes: no `score: undefined`). */
 const mealWhy = <S extends { parts: { key?: string; why?: string }[] }>(
@@ -620,12 +608,32 @@ export async function DayPage({
           {/* Levels (VIS-40, «Oggi a livelli» step 3): closed = the verdict and where the energy
               comes from; open = kcal and the four macros; the limits and vitamins, then the
               energy, the goal, the cost and creatine, each behind a door. */}
+          {/* the day's card as its own instrument (his §264, inbox 24 Nov): its sky by the
+              hour, its energy building up against the target's pace, the voto, the andamenti;
+              the levels and doors below it keep everything it had */}
+          <DayHero
+            d={{
+              ...dayHero({
+                items,
+                date,
+                clock,
+                score,
+                targets,
+                nowMinute,
+                priced,
+                tune,
+                night,
+                creatine,
+              }),
+              macros: <NutrientsL0 data={whole.nutrients} />,
+            }}
+          />
           <OpenBox
             entry={{
               ...whole.entry,
+              title: "Nutrienti e dettagli",
+              // its criteria stay one tap away (PRD-19: nothing he had is lost)
               ...withScore(score),
-              // Closed, the head says the kcal eaten, as a meal's does.
-              ...(whole.nutrients.kcal ? { value: F.n(whole.nutrients.kcal.v, 0) } : {}),
               strip: energyStrip(whole.nutrients),
             }}
             levelKey="oggi.giorno.livelli"

@@ -2752,6 +2752,17 @@
     at 10 on purpose, dense); the Andamento tiles on VIS-105's scales. The layout check «a Box's
     lines» was flaky because it measured too early: it now waits, knows banded boxes (PAT-105),
     and found one gallery box built with an 8 px stack, fixed.
+265. **24 Nov, his «ap yc»: the day's card redrawn** (his §264 «stupiscimi» + inbox 24 Nov «la
+    scheda generale del giorno… voti che andamenti… grafici diversi… bello da vedere»), on
+    `andamento-tiles`, no PR (design.md rules 1–3): kit `DayHero` — its sky follows the hour (the
+    sun or the moon on its arc, VIS-61's colours), its ground is the energy building up meal by
+    meal with the planned dashed after it and the target's even pace as a line (MOD-56 frame day,
+    Q-36 (a)), «now» pulsing on it; the voto glowing with its word; the four macros; the day's
+    andamenti as tiles that open where they are followed (burn, last night, creatine stores).
+    The levels and doors under it keep everything the card had (PRD-19). `features/day/day-curve.ts`
+    and `day-hero.ts` tested; photos and a video in `LIFEOS/review/2026-11-24/giorno/`.
+    *Decided by Claude*: the day drawn from 6:00 to 24:00 and the target's pace even across it
+    (undo: `FROM`, `TO` in `DayHero.tsx`); the box under it titled «Nutrienti e dettagli».
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
