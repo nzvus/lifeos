@@ -2689,6 +2689,20 @@
     trends), built for peso, creatina, acqua first. **His reply (verbatim):** «i want you to surprise
     me with awsome designs and innovative ideas, i mean. give me some proposals design or idk: how
     do they procede in these sectors?»
+261. **24 Nov, his words (verbatim):** «comunque devo poter essere in grado di modificare le quantità
+    degli ingredienti anche nella timeline, non solo tramite i multiplier. insomma come
+    nell'elenco. si per pasti, che per ingredienti messi singolarmente o gruppi di ingredienti.
+    senti ma invece non abbiamo trattato le stime o come si chiamano»
+    Built on #382: an ingredient's amount typed in the day's open box, as in the Elenco —
+    `setEntryLineQuantity` (`core/entries/write.ts`, DB-tested) changes one line of that voce only
+    (FD-93, ADR-0007; the pasto it came from does not change), the toast says it with «Annulla».
+    Checked on his 10 Nov: «Merluzzo» 200 → 250 g saved, kept after a reload, put back. Not yet:
+    adding or removing an ingredient on the day (the Elenco's «+» and swipe) — next slice.
+    «Le stime»: two things share the word — FD-92, a meal typed as its totals when the ingredients
+    are unknown (the composer's «Stima» tab, confidence 0,6; partial: not saved to the catalog at
+    once) and the pill «stima» on a number the app computed (VIS-23) → **Q-39**.
+262. **24 Nov, his words (verbatim):** «comunque migliora il design dei grafici e dei vari livelli.
+    devono essere molto piu belli, stupiscimi»
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

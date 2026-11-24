@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
@@ -15,6 +16,7 @@ import {
   readTrash,
   restoreEntry,
   setEntryServings,
+  setEntryLineQuantity,
   setEntryNum,
   setEntryStatus,
   setEntryTime,
@@ -463,5 +465,39 @@ describe("writing an entry", () => {
     expect(await setEntryServings(db, b, id, "2")).toBeUndefined();
     const water = await planned(a);
     expect(await setEntryServings(db, a, water, "2")).toBeUndefined();
+  });
+
+  it("changes one line's quantity of a meal on the day, only that voce, old one back for Undo (his §261; FD-93)", async () => {
+    const meal = checkEntry(
+      reg.get("meal"),
+      input({ startMin: 13 * 60, values: { role: "lunch" } }),
+      rome,
+    );
+    if (!meal.ok) throw new Error("expected a valid meal");
+    const id = await createEntry(db, a, meal.entry);
+    const [line] = (await db
+      .insert(s.entryLines)
+      .values({
+        userId: a.id,
+        entryId: id,
+        position: 0,
+        name: "Riso",
+        quantity: "80",
+        unit: "g",
+      })
+      .returning({ id: s.entryLines.id })) as [{ id: string }];
+    const q = async () =>
+      Number(
+        (await db.select().from(s.entryLines).where(eq(s.entryLines.id, line.id)))[0]!
+          .quantity,
+      );
+    expect(await setEntryLineQuantity(db, a, id, line.id, 120)).toBe("80");
+    expect(await q()).toBe(120);
+    expect(await setEntryLineQuantity(db, a, id, line.id, 0)).toBeUndefined();
+    expect(await setEntryLineQuantity(db, a, id, line.id, 6000)).toBeUndefined();
+    expect(await setEntryLineQuantity(db, b, id, line.id, 50)).toBeUndefined();
+    expect(await q()).toBe(120);
+    const water = await planned(a);
+    expect(await setEntryLineQuantity(db, a, water, line.id, 50)).toBeUndefined();
   });
 });

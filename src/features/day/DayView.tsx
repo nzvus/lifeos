@@ -65,6 +65,12 @@ export type DayActions = {
   swapTime?: (id: string) => Promise<string | null>;
   /** A voce's time from the timeline (his §241 (j)): answers the minute it had, for «Annulla». */
   setTime?: (id: string, minute: number | null) => Promise<number | null | undefined>;
+  /** One ingredient's quantity typed in its open box (his §261): answers the one it had. */
+  setLineQuantity?: (
+    id: string,
+    lineId: string,
+    quantity: number,
+  ) => Promise<number | null>;
 };
 type Toast = {
   text: string;
@@ -201,6 +207,26 @@ export function DayView({
       say({
         text: "«" + r.title + "» × " + F.input(Number(servings), 2),
         undo: () => actions.setServings(r.id, before),
+      });
+    } catch {
+      failed();
+    }
+  };
+  // An ingredient's amount typed in its open box (his §261): saved, «Annulla» puts it back.
+  const reline = async (
+    r: Row,
+    lineId: string,
+    name: string,
+    quantity: number,
+    shown: string,
+  ) => {
+    if (!actions.setLineQuantity) return;
+    try {
+      const before = await actions.setLineQuantity(r.id, lineId, quantity);
+      if (before === null) return failed();
+      say({
+        text: "«" + name + "» " + shown,
+        undo: () => actions.setLineQuantity!(r.id, lineId, before),
       });
     } catch {
       failed();
@@ -398,7 +424,15 @@ export function DayView({
                     onRail={onRail}
                     onIntent={(i) => act(r, i)}
                     onServings={(v) => serve(r, v)}
-                    {...(actions.setTime ? { onTime: (t: string | null) => retime(r, t) } : {})}
+                    {...(actions.setLineQuantity
+                      ? {
+                          onLine: (l: string, n: string, q: number, t: string) =>
+                            reline(r, l, n, q, t),
+                        }
+                      : {})}
+                    {...(actions.setTime
+                      ? { onTime: (t: string | null) => retime(r, t) }
+                      : {})}
                   />
                 )
               }
@@ -417,7 +451,15 @@ export function DayView({
                   rail={false}
                   onIntent={(i) => act(e, i)}
                   onServings={(v) => serve(e, v)}
-                  {...(actions.setTime ? { onTime: (t: string | null) => retime(e, t) } : {})}
+                  {...(actions.setLineQuantity
+                    ? {
+                        onLine: (l: string, n: string, q: number, t: string) =>
+                          reline(e, l, n, q, t),
+                      }
+                    : {})}
+                  {...(actions.setTime
+                    ? { onTime: (t: string | null) => retime(e, t) }
+                    : {})}
                 />
               ))}
             </section>
