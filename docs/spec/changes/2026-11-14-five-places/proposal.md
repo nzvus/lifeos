@@ -2948,6 +2948,24 @@
     `.g-threads` k-dose rules at the end of kit.css): the usual times are the mean of the 7 nights
     before (none under 3 nights: no band); a nap keeps the plain box.
     **Waits for his word** before sessione, the next type (with H4).
+281. **24 Nov night, his words on the §280 report (verbatim):** «ok, cedo che "notte senza risvegli
+    crea troppi buchi, mettilo a fianco degli altri 3  e fai in modo che tutto scorra
+    orizzontalmente. anzi facciamo cosi: si creano 2 righe solo se ci sono piu di 6 misure di
+    voto, 6 compreso, altrimenti scorrono su una riga. se ce ne sono di piu scorrono tutte e due
+    le righe contemporaneamente. deve valere per tutt i voti dappertutto, e dove pensi abbia senso
+    applicarlo. per il resto yc»
+    Taken as: sonno approved; a rule for every voto's criteria tiles (VIS-43, his §189): under 6
+    criteria one row that scrolls sideways; 6 or more, two rows that scroll together as one; the
+    same wherever tiles wrap into a grid with holes (Claude to say where it applied it).
+282. **24 Nov night, §281 built on `andamento-tiles`** (kit `CriteriaTiles`, so every voto in every
+    place: the day's boxes, the Elenco, the object pages): under 6 tiles one row scrolling sideways
+    (up to 3 fill the width, more take a third each with the next peeking); from 6, two rows in one
+    scroller. Also applied to the Andamento's fact tiles (`k-at-facts`, were a wrapped grid). Not
+    applied: the pasto's misure (6 tiles, a full 3 × 2, no holes) and the FactRow (already one
+    sideways row). VIS-43 says it. Photos at 320: `LIFEOS/review/2026-11-24/voto-rows/rows-sheet.png`
+    (sonno 5 Nov: four in one row; pasto 9 Nov: nine in two rows).
+    *Decided by Claude* (undo: `TWO_ROWS` in `Criteria.tsx`, `.k-ctiles` in kit.css): a tile is a
+    third of the width less a peek (3,3 per screen), as the old scrolling grid had.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

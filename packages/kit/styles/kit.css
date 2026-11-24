@@ -7277,22 +7277,23 @@ html {
 }
 /* every criterion tile the same height (his §264: «altezze diverse senza motivo»): equal rows,
    each name on one line */
+/* his §281: never a grid with holes — one row that scrolls sideways, the tiles filling the width
+   when they fit (up to 3) and a third of it with the next peeking when not; from 6 tiles two rows
+   that scroll together as one */
 .k-ctiles {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
-  gap: var(--gap, 4px);
-}
-.k-ctiles.scroll {
-  grid-template-columns: none;
-  grid-template-rows: repeat(2, 1fr);
+  grid-template-rows: 1fr;
   grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 2 * var(--gap, 4px)) / 3.3);
+  grid-auto-columns: minmax(calc((100% - 2 * var(--gap, 4px)) / 3.3), 1fr);
+  gap: var(--gap, 4px);
   overflow-x: auto;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
 }
-.k-ctiles.scroll::-webkit-scrollbar {
+.k-ctiles.two {
+  grid-template-rows: repeat(2, 1fr);
+}
+.k-ctiles::-webkit-scrollbar {
   display: none;
 }
 .k-ctile {
@@ -7594,7 +7595,7 @@ a.k-head.k-namego {
   .k-dockrow,
   .k-doors,
   .k-hrow,
-  .k-ctiles.scroll,
+  .k-ctiles,
   .k-box.bands .k-zones > :is(.k-actrow, .k-xor),
   .k-box.bands .k-kinrow
 ) {
@@ -8019,10 +8020,17 @@ body > .k-page {
   color: var(--muted);
 }
 /* facts: the derived aggregates, each a tile of a number and its word */
+/* his §281 here too: one row that scrolls sideways, never a wrapped grid with holes */
 .k-at-facts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(72px, 1fr);
   gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.k-at-facts::-webkit-scrollbar {
+  display: none;
 }
 .k-at-facts .f {
   display: flex;

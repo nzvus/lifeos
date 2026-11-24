@@ -124,7 +124,9 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   model's order), filled to its score, the rest hatched; its zones under it, the tip in its zone's
   colour; planned hatched (VIS-22); a row only for what lost points («10 su 39 −29», costliest
   first), the full ones on one «Pieni» line; then the hint, «Non contano: criterion (why)»,
-  «Come valutiamo ›». — Today: built in `Box`;
+  «Come valutiamo ›». Open in the one box, the criteria as tiles (his §189): **one row that
+  scrolls sideways; from 6 tiles (the missing ones counted) two rows that scroll together**, never
+  a wrapped grid with holes (his §281, 24 Nov; also the Andamento's fact tiles). — Today: built in `Box`;
   skyline in `features/day/score.ts`, not the kit (partial).
 
 ## 6. Nutrient bar and zones ruler
