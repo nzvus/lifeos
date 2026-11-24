@@ -79,7 +79,7 @@ export type LibraryRow = {
     data: NutrientsData;
     nova?: number;
     /** The pasti with it (or one of its marche), and how much in each (his §217). */
-    usedIn?: { key: string; name: string; quantity: number }[];
+    usedIn?: { key: string; name: string; quantity: number; href: string }[];
   };
   /** Its object, for the verbs of its box's actions row (PAT-101, MOD-20). */
   obj?: { type: string; id: string; verbs: string[]; newHref: string; typeName: string };
@@ -107,6 +107,8 @@ export type MealFood = {
   brand: string | null;
   quantity: number;
   unit: string;
+  /** Its ingrediente's page, when it has one (§241 (g)). */
+  href?: string;
 };
 
 /** One cibo of a pasto, as its row says it. */

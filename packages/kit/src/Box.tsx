@@ -14,6 +14,7 @@
 import { NumUnit } from "./NumUnit";
 import type { CSSProperties, ReactNode } from "react";
 import { Glyph } from "./Glyph";
+import { HoldHead } from "./HoldHead";
 import type { GlyphOf } from "./glyph";
 import { Criteria, type CriteriaData } from "./Criteria";
 import { F, MET, PART, type State } from "./format";
@@ -84,6 +85,8 @@ export function Box({
   bands = false,
   lead = true,
   band: boxBand,
+  onRename,
+  renameLabel = "Nome",
 }: {
   entry: BoxEntry;
   density?: "card" | "row";
@@ -119,6 +122,9 @@ export function Box({
    * one band on top): the icon, its moment's word, a tick to mark it done or not.
    */
   band?: BoxBand;
+  /** A long press on the head renames it in place (his §241 (e)); a refusal or null. */
+  onRename?: (name: string) => Promise<string | null>;
+  renameLabel?: string;
 }) {
   const levels = doors !== undefined;
   const shut = levels && !expanded;
@@ -410,6 +416,22 @@ export function Box({
                 <a className="k-head k-namego" href={e.nameHref}>
                   {headInner}
                 </a>
+              ) : onToggle && onRename ? (
+                <HoldHead
+                  title={e.title}
+                  expanded={!!expanded}
+                  aria={
+                    e.title +
+                    (e.value ? " " + e.value : "") +
+                    (expanded ? ". Tocca per chiudere" : ". Tocca per aprire") +
+                    ", tieni premuto per rinominare"
+                  }
+                  onToggle={onToggle}
+                  onRename={onRename}
+                  renameLabel={renameLabel}
+                >
+                  {headInner}
+                </HoldHead>
               ) : onToggle ? (
                 <button
                   type="button"

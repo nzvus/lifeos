@@ -18,6 +18,7 @@ import {
   setEntryNum,
   setEntryServings,
   setEntryStatus,
+  setEntryTime,
   swapPlannedStart,
   trashEntry,
   trashPlanned,
@@ -73,6 +74,21 @@ export async function setServings(id: string, servings: string): Promise<string 
   if (before === undefined) return null;
   revalidatePath("/", "layout");
   return before ?? "1";
+}
+
+/**
+ * A voce's time changed on the timeline (his §241 (j)): its wall-clock minute (0…1439) on its own
+ * day, or none. Answers the minute it had (null: none) for «Annulla»; undefined if not saved.
+ */
+export async function setTime(
+  id: string,
+  minute: number | null,
+): Promise<number | null | undefined> {
+  if (!UUID.test(id)) return undefined;
+  const { clock } = await ownerClock();
+  const was = await setEntryTime(await getDb(), await requireOwner(), id, minute, clock);
+  if (was !== undefined) revalidatePath("/", "layout");
+  return was;
 }
 
 export async function removeEntry(id: string): Promise<boolean> {

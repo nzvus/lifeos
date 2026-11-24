@@ -70,7 +70,12 @@ describe("what an open box shows", () => {
         note: "al ristorante",
       }),
     );
-    expect(plain(d.lines[0])).toEqual({ label: "Gnocchi", value: "300 g · 450 kcal" });
+    expect(plain(d.lines[0])).toEqual({
+      label: "Gnocchi",
+      // its own page, opened from its tile (his §241 (g))
+      href: "/cibo/cibo/g",
+      value: "300 g · 450 kcal",
+    });
     expect(plain(d.foot)).toBe("stima (affidabilità 60 %) · al ristorante");
   });
 

@@ -6,6 +6,7 @@ import {
   objectEdit,
   objectMerge,
   objectMergePreview,
+  objectRename,
   objectUndo,
   objectVerb,
 } from "./actions";
@@ -27,6 +28,7 @@ export const VERB_SERVER = {
   mergePreview: objectMergePreview,
   merge: objectMerge,
   edit: objectEdit,
+  rename: objectRename,
   kin: { step: kinStep, addParent: kinAddParent, addChild: kinAddChild, food: pastoFood },
   make: { cibo: newCibo, ciboFromCode: newCiboFromCode, pasto: newPasto },
   brand: {

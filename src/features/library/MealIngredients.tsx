@@ -62,13 +62,14 @@ export function MealIngredients({
         w: total > 0 ? (p.q / total) * 100 : 0,
       })),
       editable: true,
+      ...(l.f.href ? { href: l.f.href } : {}),
     };
   });
   const byKey = new Map(lines.map((l) => [l.f.key, l]));
   return (
     <IngredientTable
       rows={rows}
-      words={{ add: w.add, edit: w.edit, remove: w.swipe }}
+      words={{ add: w.add, edit: w.edit, remove: w.swipe, open: w.open }}
       onAdd={() => setAdding((a) => !a)}
       finding={
         adding && (

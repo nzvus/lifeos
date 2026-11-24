@@ -43,6 +43,8 @@ import {
 } from "@lifeos/kit";
 import { mealSlots } from "@/features/box/meal";
 import { ActionSample } from "./action-sample";
+import { IngredientSample } from "./ingredient-sample";
+import { RenameSample } from "./rename-sample";
 import { BarcodeSample } from "./barcode-sample";
 import { ListHeadSample } from "./listhead-sample";
 import { KinSample } from "./kin-sample";
@@ -631,6 +633,16 @@ export default async function KitPage({
       <section className="k-section g2" id="azioni-box" aria-label="Le azioni di un box">
         <h2>Le azioni di un box</h2>
         <ActionSample />
+      </section>
+
+      <section className="k-section g2" id="rinomina" aria-label="Rinominare tenendo premuto">
+        <h2>Rinominare tenendo premuto</h2>
+        <RenameSample />
+      </section>
+
+      <section className="k-section g2" id="ingredienti" aria-label="Gli ingredienti">
+        <h2>Gli ingredienti</h2>
+        <IngredientSample />
       </section>
 
       <section className="k-section g2" id="codice" aria-label="Il codice a barre">

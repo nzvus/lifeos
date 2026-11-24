@@ -178,5 +178,26 @@ describe("A cibo's micros and kinds in depth (PAT-13, his §224): each origin, e
       />,
     );
     expect(editable).toContain('aria-label="Vitamina D: Modifica"');
+    // a long press edits it (his §241 (e)): a button that holds, no field until then
+    expect(editable).toMatch(/class="k-misnum k-hold"/);
+    expect(editable).not.toContain("k-misin");
+  });
+
+  it("every misura cell of a cibo holds to edit, picked or not; a tap still picks (his §241 (e))", () => {
+    const head = (edit: boolean) =>
+      renderToStaticMarkup(
+        <Nutrients
+          data={cibo}
+          part="main"
+          chips={false}
+          inline
+          picked={null}
+          onPick={() => {}}
+          {...(edit ? { edit: { save: async () => null } } : {})}
+        />,
+      );
+    expect(head(true)).toMatch(/<button[^>]*class="[^"]*k-hold/);
+    expect(head(true)).not.toContain("k-misin");
+    expect(head(false)).not.toContain("k-hold");
   });
 });

@@ -36,6 +36,8 @@ export type VerbServer = {
     key: string,
     value: string | number | boolean | null,
   ) => Promise<Answer>;
+  /** Its name changed in place: a box's title held (his §241 (e)), with its undo. */
+  rename?: (type: string, id: string, name: string) => Promise<Answer>;
   /** Kinship between pasti (MOD-23, PAT-103): where the Elenco draws it. */
   kin?: {
     step: (childId: string, parentId: string, k: number) => Promise<boolean>;
@@ -200,24 +202,26 @@ export function useObjectVerbs(server: VerbServer) {
     />
   );
 
-  /** One value saved in place (PAT-13): «Salvato · Annulla»; a refusal in his words, or null. */
+  /** A change made in place (PAT-13): «Salvato · Annulla»; a refusal in his words, or null. */
+  const saved = async (answer: Promise<Answer>): Promise<string | null> => {
+    const r = await answer;
+    if (!r.ok) return refusal(r.refused);
+    const u = r.undo;
+    say(
+      common.states.saved,
+      u ? () => server.revert(u).then(() => router.refresh()) : undefined,
+    );
+    router.refresh();
+    return null;
+  };
+  /** One value saved in place. */
   const editValue = server.edit
-    ? async (
-        type: string,
-        id: string,
-        key: string,
-        value: number,
-      ): Promise<string | null> => {
-        const r = await server.edit!(type, id, key, value);
-        if (!r.ok) return refusal(r.refused);
-        const u = r.undo;
-        say(
-          common.states.saved,
-          u ? () => server.revert(u).then(() => router.refresh()) : undefined,
-        );
-        router.refresh();
-        return null;
-      }
+    ? (type: string, id: string, key: string, value: number) =>
+        saved(server.edit!(type, id, key, value))
+    : undefined;
+  /** A box's title renamed in place (his §241 (e)). */
+  const rename = server.rename
+    ? (type: string, id: string, name: string) => saved(server.rename!(type, id, name))
     : undefined;
 
   /** A kind or micro saved in place (his §224): «Salvato · Annulla»; a refusal, or null. */
@@ -234,5 +238,5 @@ export function useObjectVerbs(server: VerbServer) {
       }
     : undefined;
 
-  return { act, actions, sheet, toast, say, editValue, editEstimate };
+  return { act, actions, sheet, toast, say, saved, editValue, editEstimate, rename };
 }
