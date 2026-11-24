@@ -12,6 +12,7 @@
  * and slots; one is on at first (the caller's rule), a tap on another redraws the Box with it.
  */
 import { useState } from "react";
+import { clockTime, TimeInput } from "./TimeInput";
 import { Chart, type ChartData } from "./Chart";
 import { ChipRow } from "./ChipRow";
 import { CriteriaTiles } from "./Criteria";
@@ -156,18 +157,21 @@ function TimeTile({
   };
 }) {
   const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState(a.time ?? "");
   const commit = (raw: string) => {
     setOpen(false);
-    const next = /^\d{2}:\d{2}$/.test(raw) ? raw : null;
+    // empty = no time; a time not of the day keeps the old one
+    const next = raw.trim() === "" ? null : (clockTime(raw) ?? a.time);
     if (next !== a.time) a.onTime(next);
   };
   return open ? (
-    <input
+    <TimeInput
       className="k-btn act k-timein"
-      type="time"
       aria-label={a.aria ?? a.label}
-      defaultValue={a.time ?? ""}
+      value={typed}
+      onValue={setTyped}
       autoFocus
+      onFocus={(e) => e.currentTarget.select()}
       onBlur={(e) => commit(e.currentTarget.value)}
       onKeyDown={(e) => {
         if (e.key === "Enter") commit(e.currentTarget.value);
@@ -179,7 +183,10 @@ function TimeTile({
       type="button"
       className="k-btn act k-timetile"
       aria-label={(a.aria ?? a.label) + (a.time ? " " + a.time : "")}
-      onClick={() => setOpen(true)}
+      onClick={() => {
+        setTyped(a.time ?? "");
+        setOpen(true);
+      }}
     >
       <Glyph of={{ ui: "time" }} decorative />
       <span>{a.time ?? a.label}</span>
