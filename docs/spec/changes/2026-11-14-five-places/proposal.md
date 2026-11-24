@@ -2576,6 +2576,10 @@
     its ruler reads «3.000 mg»; undo: the factor in `off.ts` and `t` in `nutrients.ts`. The kit
     sample's group is renamed too. Not done: Deliver ④ (the flag → pasti salvati) needs a data
     migration, a slice of its own.
+    (5) tried on branch `q30-rail-fold` (no PR; `core/food/fold.ts`, tested): each way to fold
+    breaks a rule at 320 (a cut name, or the coffee's mg off the closed line, FD-62) → **Q-32**.
+    Found on his 9 Nov: the «Preworkout Savoiardi» box shows its title inside a cut dark pill
+    with the coffee drawing over it (photo `rail/before-2026-11-09-320.png`); not touched.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

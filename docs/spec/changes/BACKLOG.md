@@ -10,6 +10,14 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+- **Q-32** The assunzioni on the rail (Q-30 (5)(a), his «yc»; proposal §248). Today each is its own
+  one-line Box at its hour (his 9 Nov at 06:54: «Creatina 3,4 g», then «Caffè ≈ 100 mg»). Folding
+  two within 30 min into one line, built on branch `q30-rail-fold` (no PR) and photographed at
+  320: with names and doses, «Creatina · …» is cut on his phone; with the names only, the coffee's
+  mg leaves the closed line, which FD-62 forbids («the coffee's mg always»). (a) keep one Box
+  each, as today (nothing to build; recommended); (b) fold with names only, the doses on open
+  (FD-62 changes); (c) fold with names and doses, the first name cut at 320. Photos:
+  `LIFEOS/review/2026-11-24/rail/index.html`.
 
 ## Ready, in order
 
