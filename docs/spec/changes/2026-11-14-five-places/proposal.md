@@ -2580,6 +2580,29 @@
     breaks a rule at 320 (a cut name, or the coffee's mg off the closed line, FD-62) → **Q-32**.
     Found on his 9 Nov: the «Preworkout Savoiardi» box shows its title inside a cut dark pill
     with the coffee drawing over it (photo `rail/before-2026-11-09-320.png`); not touched.
+249. **24 Nov, his answer to the third «ap yc» report (on Q-32):** «non hai capito. vorrei
+    uniformare il design e comportamento delle tile a tutti i tipi e anche alle pagine in
+    generale, astrarre. quindi partire da quello che abbiamo costruito per i pasti e ingredienti
+    per generalizzare per tutto il resto». Taken as: Q-32 is the wrong question; the assunzione
+    gets no fold of its own, it is the pasto's tile (FD-64: a pasto salvato underneath) without
+    role and voto — and so every type, in every place (Oggi, Elenco, object page, ⊕, composer).
+    What the code holds (24 Nov): the pasto and the cibo are drawn by `PlanBox` (`mealSlots`,
+    `planSlots`) in Oggi (`EntryRow` → `MealBox`), the Elenco and the pasto's page; every other
+    type on the day (assunzione, acqua, sonno, pesata, sessione, passi) is a hand-built `Box`
+    (`day-page.tsx` `row()`, `withCompounds`, `waterBox`); `BOX_PLAN` (`core/engines/view/box.ts`)
+    already lists each type's slots by level, from ORCA, but only meal, food, recipe, routine and
+    exercise are drawn through it. This is tasks H3–H5, done as one abstraction, not type by type
+    (memory method-not-one-thing). Claude's plan, **his OK asked (Q-33)**:
+    1. *The model, no code*: one table — every type × the pasto's anatomy (head: drawing, title,
+       moment band and tick, value, voto chip; open: misure tied to the voto with sources, the
+       second half with its members, the actions row, varianti) × every place, from `BOX_PLAN`
+       and ORCA; each empty cell says why (no data, PRD-22, or not decided).
+    2. *The code*: each type only a slots function beside `mealSlots`; `EntryRow` draws every
+       voce with the one box, the object page is that box at level 2; the hand-built rows and
+       `withCompounds`' special titles go (their mg and scorte become slots). Assunzione first
+       (the pasto's box without role and voto), then acqua, sonno, pesata, sessione, passi.
+    3. *One photo sheet* of every type at 320, closed and open, with his data; his word, then
+       the pages.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

@@ -10,14 +10,11 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-- **Q-32** The assunzioni on the rail (Q-30 (5)(a), his «yc»; proposal §248). Today each is its own
-  one-line Box at its hour (his 9 Nov at 06:54: «Creatina 3,4 g», then «Caffè ≈ 100 mg»). Folding
-  two within 30 min into one line, built on branch `q30-rail-fold` (no PR) and photographed at
-  320: with names and doses, «Creatina · …» is cut on his phone; with the names only, the coffee's
-  mg leaves the closed line, which FD-62 forbids («the coffee's mg always»). (a) keep one Box
-  each, as today (nothing to build; recommended); (b) fold with names only, the doses on open
-  (FD-62 changes); (c) fold with names and doses, the first name cut at 320. Photos:
-  `LIFEOS/review/2026-11-24/rail/index.html`.
+- **Q-33** One tile and one page for every type, from the pasto and the cibo (his §249, 24 Nov:
+  «uniformare il design e comportamento delle tile a tutti i tipi e anche alle pagine… astrarre»).
+  (a) the plan of proposal §249: the model table first (types × anatomy × places), then every
+  type through the one box in one PR, then one photo sheet at 320 (recommended); (b) straight to
+  code, a type at a time, photos after each; (c) the table only, the code after his read.
 
 ## Ready, in order
 
@@ -83,6 +80,15 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Done
 
+- 2026-11-24 → answered by his §249 («non hai capito…»): no fold of its own; Q-33 asks the
+  plan. Branch `q30-rail-fold` is to delete (his word). **Q-32** The assunzioni on the rail (Q-30 (5)(a), his «yc»; proposal §248). Today each is its own
+  one-line Box at its hour (his 9 Nov at 06:54: «Creatina 3,4 g», then «Caffè ≈ 100 mg»). Folding
+  two within 30 min into one line, built on branch `q30-rail-fold` (no PR) and photographed at
+  320: with names and doses, «Creatina · …» is cut on his phone; with the names only, the coffee's
+  mg leaves the closed line, which FD-62 forbids («the coffee's mg always»). (a) keep one Box
+  each, as today (nothing to build; recommended); (b) fold with names only, the doses on open
+  (FD-62 changes); (c) fold with names and doses, the first name cut at 320. Photos:
+  `LIFEOS/review/2026-11-24/rail/index.html`.
 - 2026-11-24 → his «ap yc»: Q-31 (a) built in #382 (`ci.yml`, proposal §248). **Q-31** The migration gate (CI «check») re-runs too early (24 Nov, #381): «migrate v2»'s last
   step re-runs it while its own run is still in progress, and the gate counts only *finished*
   successful runs — so it stays red after a good migration until someone re-runs it by hand.
