@@ -2718,3 +2718,8 @@
 - After the drawings in depth: no code before his OK on each place.
 - Open, his to settle (asked on the pages, not blocking the drawings): G4 «sides» in place of «per
   manubrio» (a model word); G6 what he dislikes in the «Prossimo · niente riscaldamento» note.
+266. **24 Nov, «ap yc», built on #382 (his §261, «come nell'elenco»):** on the day, a voce's open
+    box adds a cibo (`Find` over his cibi, 100 g, its values of today as the snapshot) and takes a
+    line out by a swipe, each with «Annulla» that puts back exactly what was there
+    (`addEntryLine`, `removeEntryLine`, DB-tested). Fixed on the way: a row's swipe inside a
+    voce's swipe reached the voce too (kit `IngredientTable` keeps its gesture).
