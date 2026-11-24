@@ -15,7 +15,19 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   andamento cells as a tile beside the criteria (the shut row stays one line at 320, F8)
   (recommended); (b) shut: both, the cells thinner under the voto chip; (c) shut: the cells, the
   voto only when open.
+- **Q-40** The pages after Oggi and Elenco (his inbox of 24 Nov, proposal §268: «piano bisognerà
+  valutare se rinominarlo e o sostituirlo… andamento fa rifatto… obiettivi lo stesso»). Which
+  order? (a) after the types are complete (R-267 (g)): Andamento first, since the day's card
+  opens into it, then Obiettivi, then Piano — renamed or folded into Oggi's future days (§32)
+  (recommended); (b) Piano first, since its fate decides the bar; (c) one study of all three
+  together before any is built (W-04's «specifica prima»).
 ## Ready, in order
+
+- **R-267** His §267, nine items (a)–(i), one per line in the proposal. Order proposed by Claude
+  (his to change): (b)+(c) DayHero levels and sticky · (e) day-to-day swipe · (f) weather in the
+  hero's sky · (d) the rest of Oggi in the same language · (h) Aggiungi in place · (i) the quick
+  bar with anything · (g) the summary tiles after the types are complete. Each a design → photos
+  at 320 first (design.md rules 1–3); (b)–(f) on `andamento-tiles` with DayHero.
 
 - **W-04** His note of 15 Nov, written by him in `RULES_LOG.md` («aggiunto da me»; moved out of
   that file on 16 Nov at his word, verbatim below): the Elenco and its object pages are old and not built from the kit («si potrebbero
@@ -67,6 +79,10 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Decided by Claude
 
+- **Run of 24 Nov evening, «ap yc»**: (1) the day's card redrawn as `DayHero` on
+  `andamento-tiles` (no PR, his eyes first; proposal §265: the day drawn 6:00–24:00, the target's
+  pace even — undo there); (2) add a cibo / take a line out on the timeline, #383 (§266). Not
+  reached: Q-39 (a), the estimate in one tap — next.
 - **24 Nov, his §251** (#382): the day's criteria tile says «Come valutiamo» as the Elenco's;
   the hold to rename fills the title's tile (no white outline), the field in the tile's tone;
   VIS-111 written (proposal §252).

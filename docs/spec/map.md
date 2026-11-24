@@ -6,7 +6,7 @@ file counts it. A row here is a fact about the code, not a decision; the target 
 
 ## 0. Totals
 - routes: **42** · screen components outside the kit: **86** · kit pieces: **68**
-- components that take input (a form, a field): **40**
+- components that take input (a form, a field): **41**
 - components where a quantity, a time or a date is typed: **18**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **20**
 - components with an inline `style`: **8**
@@ -43,7 +43,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
 | `app/(app)/kit/clock-sample.tsx` | 21 | ClockPicker, Field | — | 1 |
-| `app/(app)/oggi/day-page.tsx` | 792 | AreaFilter, Box, DateNav, DayHero, Glyph, Nutrients, NutrientsL0, PartsBand | 2 form | 2 |
+| `app/(app)/oggi/day-page.tsx` | 804 | AreaFilter, Box, DateNav, DayHero, Glyph, Nutrients, NutrientsL0, PartsBand | 2 form | 2 |
 
 ### features/account (5)
 | component | lines | kit pieces | by hand | routes |
@@ -59,9 +59,10 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 |---|---|---|---|---|
 | `features/add/CaptureSheet.tsx` | 46 | Capture | — | 1 |
 
-### features/day (2)
+### features/day (3)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
+| `features/day/EntryRow.tsx` | 371 | ActionRow, Box, ClockPicker, EntryDetails, Find, IngredientTable, MealBox | — | 2 |
 | `features/day/EntrySheet.tsx` | 170 | Field | 2 input, 1 form | 2 |
 | `features/day/WaterRow.tsx` | 126 | Box, Stepper | — | 2 |
 
@@ -183,7 +184,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Glyph` | 12 | app/(app)/kit/listhead-sample.tsx, app/(app)/oggi/day-page.tsx, features/day/DayView.tsx … (12) |
 | `List` | 12 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (12) |
 | `AreaFilter` | 7 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (7) |
-| `Find` | 6 | features/food/FoodSearch.tsx, features/gallery/Pieces.tsx, features/library/MakeInPlace.tsx … (6) |
+| `Find` | 7 | features/day/EntryRow.tsx, features/food/FoodSearch.tsx, features/gallery/Pieces.tsx … (7) |
 | `Nutrients` | 6 | app/(app)/[area]/[type]/[id]/food-extra.tsx, app/(app)/oggi/day-page.tsx, features/food/Composer.tsx … (6) |
 | `Banner` | 4 | features/gallery/Pieces.tsx, features/plan/BlockComposer.tsx, features/plan/CycleComposer.tsx … (4) |
 | `Composer` | 4 | features/gallery/Pieces.tsx, features/plan/BlockComposer.tsx, features/plan/CycleComposer.tsx … (4) |
@@ -254,7 +255,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/` | — | redirect | 0 | 0 |
 | `/(.)aggiungi` | — | slot of ⊕'s sheet | 0 | 0 |
 | `/[...rest]` | — | slot | 0 | 0 |
-| `/[area]/[[...day]]` | rifinita | Oggi of an area; his «vanno bene» 20 Nov; H3 sonno · pesata · acqua still to do | 10 | 2 |
+| `/[area]/[[...day]]` | rifinita | Oggi of an area; his «vanno bene» 20 Nov; H3 sonno · pesata · acqua still to do | 10 | 3 |
 | `/[area]/[type]/[id]` | in parte | the ingrediente's and pasto's box redone (#374, #378); other types old | 33 | 16 |
 | `/[area]/[type]/[id]/componi` | vecchia | the composer of 12 Nov | 20 | 13 |
 | `/[area]/andamento` | vecchia | — | 2 | 0 |
@@ -277,7 +278,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/andamento/[tracker]` | — | redirect | 0 | 0 |
 | `/kit` | — | the gallery (PAT-94) | 10 | 2 |
 | `/kit/oggetto` | — | the gallery | 1 | 0 |
-| `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 10 | 2 |
+| `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 10 | 3 |
 | `/oggi/[type]/[id]` | in parte | as /[area]/[type]/[id] | 33 | 16 |
 | `/oggi/[type]/[id]/componi` | vecchia | the composer | 20 | 13 |
 | `/oggi/andamento` | vecchia | — | 1 | 0 |

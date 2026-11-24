@@ -115,6 +115,9 @@ import {
   recomputeTargets,
   removeEntry,
   setLineQuantity,
+  addLine,
+  removeLine,
+  restoreLine,
   setServings,
   setTime,
   logIntake,
@@ -475,9 +478,14 @@ export async function DayPage({
   // «Al volo» (PAT-99): his pins first, then the «assunzioni» taken most in 28 days. With
   // neither there is no row (and no «Modifica»): the foods are not read for nothing.
   const pins = taken ? await readDock(db, owner) : [];
+  // the cibi, read once: «Al volo» and the search that adds one to a voce (his §261)
+  const choices = food ? await readFoodChoices(db, owner, today) : [];
+  const cibi = choices.flatMap((c) =>
+    c.foodId && !c.productId ? [{ id: c.key, name: c.name, uses: c.uses }] : [],
+  );
   const intakes =
     taken && (taken.size > 0 || pins.length > 0)
-      ? (await readFoodChoices(db, owner, today))
+      ? choices
           .filter((c) => c.intake && c.foodId)
           .map((c) => ({
             foodId: c.foodId!,
@@ -741,6 +749,9 @@ export async function DayPage({
               swapTime,
               removeEntry,
               setLineQuantity,
+              addLine,
+              removeLine,
+              restoreLine,
               setServings,
               setTime,
               bringBack,
@@ -748,6 +759,7 @@ export async function DayPage({
               bringBackAll,
             }}
             water={water}
+            cibi={cibi}
             fromPlan={planned}
             arrived={arrived}
             rows={rows}
