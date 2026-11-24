@@ -11,6 +11,7 @@
  */
 import { brandMean } from "./brands";
 import { intakeOf, type IntakeOf } from "./intake";
+import { COMPOUND_FIELDS } from "./compounds";
 import { PRICE_FIELD } from "./cost";
 import { FIBRE_TYPES, KIND_FIELDS } from "./kinds";
 
@@ -115,7 +116,7 @@ export function foodChoices(
       stored.set(v.itemId, { ...stored.get(v.itemId), dose: v.num });
     if (v.field === "doseName" && v.text)
       stored.set(v.itemId, { ...stored.get(v.itemId), doseName: v.text });
-    if ((v.field === "caffeine" || v.field === "creatine") && v.num !== null)
+    if ((COMPOUND_FIELDS as readonly string[]).includes(v.field) && v.num !== null)
       compounds.set(v.itemId, { ...compounds.get(v.itemId), [v.field]: v.num });
   }
   const used = new Map(uses.map((u) => [u.itemId + ":" + (u.productId ?? ""), u]));

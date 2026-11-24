@@ -244,3 +244,60 @@ the one before (another context, TR-26) does not lower the next plan.
 
 6. **TR-30/31 fix** as just written. (a) yes, with a test per row of the table above
    *(recommended: it is a formula, cheap to undo, and the table proves it)* · (b) another rule.
+
+## 8. Every type × the pasto's anatomy × every place (Q-33 step 1; his §249, 24 Nov)
+
+His §249: «uniformare il design e comportamento delle tile a tutti i tipi e anche alle pagine…
+partire da quello che abbiamo costruito per i pasti e ingredienti». Read from the code on 24 Nov
+(`BOX_PLAN` in `core/engines/view/box.ts`, `EntryRow.tsx`, `day-page.tsx` `row()`, `shelves.tsx`,
+`features/library/boxes.tsx`, `aggiungi/page.tsx`) and from `orca/`. A draft by Claude: the rows
+are fact, the «target» cells are the plan his «ap yc» on Q-33 (a) took; a cell he changes wins.
+
+### 8.1 The anatomy, once (from the pasto: `MealBox` → `PlanBox`, PAT-30, PAT-101, VIS-40)
+| part | what it is | the pasto's |
+|---|---|---|
+| A head | drawing (`Glyph`, VIS-42) · title · value · voto chip (VIS-43) | dish · kcal · skyline |
+| B band (a voce only) | its moment over the head, a tick for fatto · previsto (his §205) | «Pranzo ✓» |
+| C misure | the level-0/1 slots as their instruments (VIS-102), linked to the voto's criteria with their sources (§200) | `Nutrients` |
+| D halves | what it is made of · its members (§169–§170) | Nutrienti · Ingredienti |
+| E actions | one sideways row: verbs, a stepper, the trash, the page last (PAT-101) | − × + · trash |
+| F varianti | its children he picks (§132 (b)) | its varianti |
+| G page | the box at level 2, open at first (`startOpen`) + «Altro» | `recipe-extra.tsx` |
+
+### 8.2 Every type that has his data (PRD-02), against the anatomy
+`—` = the type has no such part (no data or no meaning, PRD-22); `○` = decided, not built.
+| type (key) | A value · voto | B | C misure (level, ATT) | D halves | F | drawn on Oggi today |
+|---|---|---|---|---|---|---|
+| pasto (`meal`) | kcal · ✓ | ✓ | macros 0, limits 1 (ATT-03/04/07) | Nutrienti · Ingredienti | — (the pasto salvato's) | `MealBox` ✓ |
+| assunzione (`intake`) | the dose («1 capsula», ATT-63) · — (no voto, OBJ-02) | ✓ | composto 1 (ATT-64: caffeina · creatina · taurina, each a bar to its limit, FD-65) | — (one food) | — | `Box` + `withCompounds` titles |
+| acqua (`water`) | ml · the day's | ✓ | ml 0 (ATT-15) | — | — | `waterBox`, one per day |
+| sessione (`session`) | durata · ✓ | ✓ | readiness 1 (ATT-20) | esercizi (ATT-19) | — | `Box` + «Inizia» |
+| passi (`steps`) | passi · — | — (a day's) | on feet 1 (ATT-26) | — | — | `Box`, «Senza orario» |
+| pesata (`weigh_in`) | kg · ✓ | ✓ | conditions 1, waist 1 (ATT-28/29) | — | — | `Box` + `EntryDetails` |
+| sonno (`sleep`) | night · ✓ | ✓ | hours 0, regularity 1, quality 1 (ATT-31…33) | — | — | `Box`, the night's words |
+| come stai (`checkin`) | mood · — | ✓ | — | — | — | `Box` |
+
+| catalog type | A value · voto | C misure | D halves | F varianti | Elenco today | page today |
+|---|---|---|---|---|---|---|
+| cibo (`food`) | kcal/100 · ✓ | nutrients 1 (ATT-35) | — | marche ✓ | `PlanBox` ✓ | `PlanBox` ✓ |
+| pasto salvato (`recipe`) | kcal · ✓ | as the pasto | Nutrienti · Ingredienti | varianti ✓ | `MealBox` ✓ | `MealBox` ✓ |
+| esercizio (`exercise`) | e1RM · ○ (A5) | e1rm 1, facts 1 (ATT-43/44) | — | varianti ○ | `PlanBox` ✓ | `ObjectPage` |
+| scheda (`routine`) | n esercizi · — | — | esercizi (ATT-45) | — | `PlanBox` ✓ | `ObjectPage` |
+| ritmo · ciclo (`block`, `cycle`) | every · — | cells 0 (ATT-46/47) | — | — | `Elenco` | own page |
+| percorso (`route`) | km · — | — | — | — | `Box` | `ObjectPage` |
+
+### 8.3 Places: what each adds to the one box, and nothing else
+| place | adds | today, not yet the one box |
+|---|---|---|
+| Oggi | B band, the rail and its time (VIS-60), status acts (fatto · salta), E porzioni + trash | every voce but the pasto |
+| Elenco | `density="row"`, its sort's value | percorso; ritmo · ciclo |
+| object page | G: `startOpen` + «Altro» | esercizio, scheda, percorso |
+| ⊕ (`aggiungi`) | one tap logs (PAT-60) | every row (`Box density="row"`) |
+| composer | a line's amount as the value | the line card (`Composer.tsx`) |
+
+### 8.4 Order (Q-33 (a) step 2), one type at a time on the branch, photos at 320, his word
+1. **assunzione** — the pasto's box without voto and halves: band + tick, value the dose, C the
+   composto bars, E porzioni + trash; `withCompounds`' «Caffè» / «Creatina» titles become its
+   name and slots (FD-64: a pasto salvato underneath).
+2. acqua · 3. pesata · 4. sonno · 5. sessione (with H4) · 6. passi, come stai.
+Then ⊕ rows and the object pages of esercizio, scheda, percorso (G).

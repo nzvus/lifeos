@@ -6,21 +6,22 @@
  * every 5 h, an average (2–10 h between people; EFSA 2015) said as an
  * estimate.
  */
-export const COMPOUND_FIELDS = ["caffeine", "creatine"] as const;
+/** «Composti» (FD-65; his Q-30 (2)(a), 24 Nov): caffeine mg, creatine g, taurine mg per 100. */
+export const COMPOUND_FIELDS = ["caffeine", "creatine", "taurine"] as const;
 export type Compound = (typeof COMPOUND_FIELDS)[number];
 
 export const CAFFEINE_HALF_LIFE_H = 5;
 
 type Line = { itemId: string | null; quantity: string };
 
-/** A meal's caffeine (mg) and creatine (g), from its foods' compounds; 0 when none. */
+/** A meal's caffeine (mg), creatine (g) and taurine (mg), from its foods' compounds; 0 when none. */
 export function mealCompounds(
   lines: readonly Line[],
   servings: string | null,
   compounds: ReadonlyMap<string, Record<string, string>>,
 ): Record<Compound, number> {
   const times = Number(servings ?? "1");
-  const out: Record<Compound, number> = { caffeine: 0, creatine: 0 };
+  const out: Record<Compound, number> = { caffeine: 0, creatine: 0, taurine: 0 };
   for (const l of lines) {
     const c = l.itemId ? compounds.get(l.itemId) : undefined;
     if (!c) continue;
@@ -49,6 +50,8 @@ export const STRONG_MG = 150;
 /** EFSA 2015: a day and one dose for healthy adults. */
 export const DAY_MAX_MG = 400;
 export const DOSE_MAX_MG = 200;
+/** Taurine a day: the observed safe level (Shao & Hathcock 2008; EFSA 2009, FD-65). */
+export const TAURINE_DAY_MAX_MG = 3000;
 /** Fewer nights than this and the usual bedtime is not known. */
 const USUAL_NIGHTS = 3;
 

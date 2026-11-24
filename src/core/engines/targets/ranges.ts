@@ -237,6 +237,13 @@ export const caffeineBedRange = (): Range =>
     ["bad", 100],
   ]);
 
+/** Taurine a day (FD-65): fine up to 3 g, the observed safe level. */
+export const taurineDayRange = (): Range =>
+  zones("mg", "Shao & Hathcock 2008: fino a 3 g", [
+    ["good", 0],
+    ["bad", 3000],
+  ]);
+
 export const inulinRange = (): Range =>
   zones("g", "Bonnema 2010", [
     ["good", 0],

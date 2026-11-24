@@ -10,14 +10,17 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-- **Q-30** The assunzioni (his §236 «prima parliamone»): five picks, written out with sources in
-  proposal §246. Recommended, all (a): (1) proposed, never forced (FD-64), the new compounds join
-  the trigger; (2) a «Composti» group: caffeine, creatine + taurine now, the others only when a
-  food of his carries them; (3) no voto for an assunzione, each compound judged like a limit with
-  its source; (4) an assunzione = a pasto salvato with a dose, one tap, «presa · non presa», an
-  optional daily goal, no role, no voto, no kcal on its row; (5) on the rail as a one-line Box at
-  its hour (photos first). `yc` takes all five.
-
+- **Q-39** «le stime» (his §261): which one? (a) FD-92, a meal you only know as totals (a
+  restaurant): today the composer's «Stima» tab, typed by hand, not saved as a thing to reuse —
+  proposal: one tap «stima» from the day's add, the app proposes kcal and macros from similar
+  meals of yours and the dish's name, you correct, it is saved at once (recommended); (b) the
+  pill «stima» on numbers the app computes (energy, stores): how they show their uncertainty;
+  (c) both.
+- **Q-37** A «both» type (sessione, esercizio, pesata, sonno; his §254) has a voto and an
+  andamento, but the shut row has one spot (VIS-43). (a) shut: the voto chip; open: the
+  andamento cells as a tile beside the criteria (the shut row stays one line at 320, F8)
+  (recommended); (b) shut: both, the cells thinner under the voto chip; (c) shut: the cells, the
+  voto only when open.
 ## Ready, in order
 
 - **W-04** His note of 15 Nov, written by him in `RULES_LOG.md` («aggiunto da me»; moved out of
@@ -68,12 +71,16 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Waiting for you
 
-- 24 Nov, Q-25: before «migrate v2» applies 0011, take one export of your data (Profilo ·
-  Esporta) and keep it in `LIFEOS/exports/v2/`: it is the last file with the old Piano rows
-  (14 models, 5 of their blocks, 7 cicli rules, 7 week rows on 10 Nov). Then «migrate v2».
-
 ## Decided by Claude
 
+- **24 Nov, his §251** (#382): the day's criteria tile says «Come valutiamo» as the Elenco's;
+  the hold to rename fills the title's tile (no white outline), the field in the tile's tone;
+  VIS-111 written (proposal §252).
+- **Run of 24 Nov, fourth «ap yc»** (#382): the red `test` on #382 fixed (ATT-63/64 in the
+  intake's plan); Q-33 (a) taken: step 1, the table, is `target.md` §8; step 2 begun with the
+  assunzione on branch `q33-one-box` (proposal §250).
+- **Run of 24 Nov, third «ap yc»** (#382): Q-30 (1)–(4) and Q-31 (a) built, proposal §248;
+  taurine in mg per 100 (its undo there).
 - **Run of 24 Nov, second «ap yc»** (#381): Q-25 built as migration 0011 (§245); the assunzioni
   talk written with sources (§246, his picks Q-30); K3 «da controllare» built (FD-08, §247: two
   thresholds decided on his data, their undo there).
@@ -84,6 +91,74 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Done
 
+- 2026-11-24 → his «yc»: (a), the study is `andamento.md` in the change folder (proposal §257). **Q-38** A study of andamento and monitoraggio first (his §256: «tile piu intelligenti… uno
+  studio generale… dove dovrebbero essere usate… e poi uniformare»). Q-37 waits on it.
+  (a) a study in the change folder, no code: what each type is followed by (his §254: voto,
+  andamento, both), the questions an andamento answers (trend, rhythm, streak, stock, pace to a
+  goal, against the past self — MOD-58, VIS-102), the places it lives (the Box shut and open, the
+  day's card, Andamento, Obiettivi, his inbox of 24 Nov) and the levels in each; then each
+  answer drawn **as a tile** of the kit gallery, a few options, photos at 320 for his pick;
+  then one rule for every type (recommended); (b) the study and the day's card together, since
+  the card holds voti and andamenti (his inbox note); (c) start from real apps' tracking tiles.
+- 2026-11-24 → his «yc ap»: (a), built on `q33-one-box` (proposal §255). **Q-34** The assunzione as the pasto's box (Q-33 (a) step 2 (1), branch `q33-one-box`, no PR;
+  photos `LIFEOS/review/2026-11-24/q33/index.html`). Closed and open it is the pasto's: band
+  with tick, «× 1», trash, a «Composti» door; no voto, no halves. The door opens `Nutrients`'
+  micros: titled «Vitamine e minerali», a compound within its limit folded under «A posto», so
+  its bar needs one more tap. (a) the door opens straight onto the «Composti» bars, open, under
+  their own title: one kit change to `Nutrients` (a group alone is drawn open, without the micros'
+  title), then acqua next (recommended); (b) no door: the compound's bar sits in the open box
+  as the pasto's macro bars do; (c) as shown.
+- 2026-11-24 → his «yc ap»: (a), built on `q33-one-box` (proposal §255). **Q-35** What a type is judged by, his §251 («invece di mostrare un voto, mostriamo delle tile di
+  andamento… i cibi… hanno quella del voto… le attività… hanno entrambi»). The registry says
+  per type its **verdict**: *voto* (judged now against a fascia: cibo, pasto), *andamento*
+  (followed over time, no voto: assunzione, acqua, passi), *both* (sessione, esercizio, pesata,
+  sonno: the voto of this one + its andamento). **His word, 24 Nov:** «Q-35 non sono daccordo,
+  both: anche pesata e sonno» — the split is settled so; (a)/(b)/(c) below still his. The voto spot of the head shows the voto
+  chip or an andamento tile; open, the criteria tiles or the andamento tiles.
+  (a) the assunzione's andamento tile = the last 14 days as cells, «presa · non presa» (ATT-14,
+  already yes/no → cells, VIS-102), with its state as a word («scorte 61 %, in aumento»), so the
+  meta line becomes tiles (VIS-111); the sessione and esercizio get both, the voto first
+  (recommended); (b) andamento only when open, the head keeps nothing there; (c) a «voto nel
+  tempo» for everything (e.g. % of days taken), one chip for all types.
+- 2026-11-24 → his «yc ap»: (a), built on `q33-one-box` (proposal §255). **Q-36** The day frame on the timeline (his §88 and §251; bars-study §16.4, MOD-56): a voce
+  on the day shows first what it does to today, its own values one tap away.
+  (a) at level 1 the box opens on the day frame — a pasto: its share lit in the day's bars and
+  the day's voto after it; a coffee: what is left at bedtime against the day's 400 mg; a
+  sessione: its burn and the day's load; its own values stay behind «Nutrienti» or its own door
+  (recommended; one type at a time, photos first); (b) a third level on the day, after the
+  open box; (c) not now, after H3.
+- 2026-11-24 → his «ap yc» took (a): `target.md` §8, proposal §250. **Q-33** One tile and one page for every type, from the pasto and the cibo (his §249, 24 Nov:
+  «uniformare il design e comportamento delle tile a tutti i tipi e anche alle pagine… astrarre»).
+  (a) the plan of proposal §249: the model table first (types × anatomy × places), then every
+  type through the one box in one PR, then one photo sheet at 320 (recommended); (b) straight to
+  code, a type at a time, photos after each; (c) the table only, the code after his read.
+- 2026-11-24 → answered by his §249 («non hai capito…»): no fold of its own; Q-33 asks the
+  plan. Branch `q30-rail-fold` is to delete (his word). **Q-32** The assunzioni on the rail (Q-30 (5)(a), his «yc»; proposal §248). Today each is its own
+  one-line Box at its hour (his 9 Nov at 06:54: «Creatina 3,4 g», then «Caffè ≈ 100 mg»). Folding
+  two within 30 min into one line, built on branch `q30-rail-fold` (no PR) and photographed at
+  320: with names and doses, «Creatina · …» is cut on his phone; with the names only, the coffee's
+  mg leaves the closed line, which FD-62 forbids («the coffee's mg always»). (a) keep one Box
+  each, as today (nothing to build; recommended); (b) fold with names only, the doses on open
+  (FD-62 changes); (c) fold with names and doses, the first name cut at 320. Photos:
+  `LIFEOS/review/2026-11-24/rail/index.html`.
+- 2026-11-24 → his «ap yc»: Q-31 (a) built in #382 (`ci.yml`, proposal §248). **Q-31** The migration gate (CI «check») re-runs too early (24 Nov, #381): «migrate v2»'s last
+  step re-runs it while its own run is still in progress, and the gate counts only *finished*
+  successful runs — so it stays red after a good migration until someone re-runs it by hand.
+  (a) the gate also counts a run still in progress whose `migrate` job succeeded (a change to
+  `.github/workflows/ci.yml`; a safety check, so your word; recommended); (b) «migrate v2» re-runs
+  the gate from a second job after the first finishes (same race, smaller); (c) leave it, re-run
+  by hand after each migration.
+- 2026-11-24 → his «ap yc»: Q-30 all (a); (1)–(4) built in #382 (FD-65, proposal §248), (5)
+  the rail Box waits for its photos. **Q-30** The assunzioni (his §236 «prima parliamone»): five picks, written out with sources in
+  proposal §246. Recommended, all (a): (1) proposed, never forced (FD-64), the new compounds join
+  the trigger; (2) a «Composti» group: caffeine, creatine + taurine now, the others only when a
+  food of his carries them; (3) no voto for an assunzione, each compound judged like a limit with
+  its source; (4) an assunzione = a pasto salvato with a dose, one tap, «presa · non presa», an
+  optional daily goal, no role, no voto, no kcal on its row; (5) on the rail as a one-line Box at
+  its hour (photos first). `yc` takes all five.
+- 2026-11-24 → «migrate v2» run 45339518349 (his): 0011 applied to production, its hash matches
+  the committed file; backup `pre-migration-backup-v2-45339518349` (617 538 bytes) taken before;
+  the gate passed once re-run by hand (Q-31).
 - 2026-11-24 → built in PR #381 (his «yc», written under it and in the chat: «the one marked
   "need your answer" is yc»), proposal §245: **Q-25** Drop the old Piano tables (`templates`, `template_blocks`, `week_layouts`,
   `cycles_state`; Q-23 (a)'s second half). Since 12 Nov nothing in the app reads them; only the

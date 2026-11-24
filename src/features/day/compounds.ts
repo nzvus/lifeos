@@ -46,7 +46,7 @@ const servingsOf = (i: DayItem) =>
 export function compoundsOf(i: DayItem, compounds: CompoundContext["compounds"]) {
   return isEaten(i.kind.key)
     ? mealCompounds(i.lines, servingsOf(i), compounds)
-    : { caffeine: 0, creatine: 0 };
+    : { caffeine: 0, creatine: 0, taurine: 0 };
 }
 
 /** The day's caffeine doses: each timed meal carrying caffeine. */
@@ -66,7 +66,7 @@ export function withCompounds(
   ctx: CompoundContext,
 ): BoxEntry {
   const c = compoundsOf(i, ctx.compounds);
-  if (c.caffeine === 0 && c.creatine === 0) return entry;
+  if (c.caffeine === 0 && c.creatine === 0 && c.taurine === 0) return entry;
   const kcal = Number(lineTotals(i.lines, servingsOf(i))["kcal"] ?? 0);
   const alone = kcal === 0;
   if (alone && c.caffeine > 0) {
@@ -99,6 +99,7 @@ export function withCompounds(
         ? [{ t: F.approx(c.caffeine, "mg"), of: { fam: "drink", kind: "coffee" } }]
         : []),
       ...(c.creatine > 0 ? [{ t: "creatina " + F.num(c.creatine, "g") }] : []),
+      ...(c.taurine > 0 ? [{ t: "taurina " + F.approx(c.taurine, "mg") }] : []),
     ],
   };
 }

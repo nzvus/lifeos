@@ -43,6 +43,7 @@ export const OFF_EXTRAS = {
   i: ["iodine_100g", 1e6, "µg", "Iodio"],
   se: ["selenium_100g", 1e6, "µg", "Selenio"],
   caffeine: ["caffeine_100g", 1e3, "mg", "Caffeina"],
+  taurine: ["taurine_100g", 1e3, "mg", "Taurina"],
 } as const;
 export type OffExtra = keyof typeof OFF_EXTRAS;
 

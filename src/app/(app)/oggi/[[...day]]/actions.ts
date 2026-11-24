@@ -16,6 +16,7 @@ import {
   createEntry,
   restoreEntry,
   setEntryNum,
+  setEntryLineQuantity,
   setEntryServings,
   setEntryStatus,
   setEntryTime,
@@ -74,6 +75,28 @@ export async function setServings(id: string, servings: string): Promise<string 
   if (before === undefined) return null;
   revalidatePath("/", "layout");
   return before ?? "1";
+}
+
+/**
+ * One ingredient's amount typed on the timeline (his §261): the quantity of one line of this voce
+ * only (FD-93, ADR-0007). Answers the quantity it had for «Annulla», null if not saved.
+ */
+export async function setLineQuantity(
+  id: string,
+  lineId: string,
+  quantity: number,
+): Promise<number | null> {
+  if (!UUID.test(id) || !UUID.test(lineId) || typeof quantity !== "number") return null;
+  const was = await setEntryLineQuantity(
+    await getDb(),
+    await requireOwner(),
+    id,
+    lineId,
+    quantity,
+  );
+  if (was === undefined) return null;
+  revalidatePath("/", "layout");
+  return Number(was);
 }
 
 /**

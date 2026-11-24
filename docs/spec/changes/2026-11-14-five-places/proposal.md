@@ -2562,6 +2562,147 @@
     whose carb kinds pass the total, aceto balsamico and peperoncino secco whose kcal do not fit
     their macros. Not done: the macro cells at the top carry no mark yet (the tile names them).
     Photo: `LIFEOS/review/2026-11-24/ap/doubt-320.png`.
+248. **24 Nov, third «ap yc»: his picks on Q-30 (all (a)) and Q-31 (a).** «`yc` takes all five»
+    (Q-30), so §246's recommendations hold:
+    (1)(2)(3) built: **FD-65** «Composti» (was «Altro» under the micros): caffeine, creatine and now
+    taurine, each judged like a limit, taurine ≤ 3 g a day; the barcode reads `taurine_100g`; any
+    compound proposes an assunzione; a voce shows «taurina n mg» as a pill. (4) written as OBJ-02's
+    rows (ATT-63 the dose's name, ATT-64 the compound) and FD-64's delta line. (5) the rail Box: a
+    design, so photos first (design.md rules 1–3), not built in this run.
+    Q-31 (a): the migration gate also counts a «migrate v2» run still in progress whose step
+    «2. Apply committed migrations» succeeded (`ci.yml`); proven on run 45339518349, whose commit it
+    finds.
+    *Decided by Claude*: taurine is stored in mg per 100 (an energy drink says ≈ 400 mg/100 ml), so
+    its ruler reads «3.000 mg»; undo: the factor in `off.ts` and `t` in `nutrients.ts`. The kit
+    sample's group is renamed too. Not done: Deliver ④ (the flag → pasti salvati) needs a data
+    migration, a slice of its own.
+    (5) tried on branch `q30-rail-fold` (no PR; `core/food/fold.ts`, tested): each way to fold
+    breaks a rule at 320 (a cut name, or the coffee's mg off the closed line, FD-62) → **Q-32**.
+    Found on his 9 Nov: the «Preworkout Savoiardi» box shows its title inside a cut dark pill
+    with the coffee drawing over it (photo `rail/before-2026-11-09-320.png`); not touched.
+249. **24 Nov, his answer to the third «ap yc» report (on Q-32):** «non hai capito. vorrei
+    uniformare il design e comportamento delle tile a tutti i tipi e anche alle pagine in
+    generale, astrarre. quindi partire da quello che abbiamo costruito per i pasti e ingredienti
+    per generalizzare per tutto il resto». Taken as: Q-32 is the wrong question; the assunzione
+    gets no fold of its own, it is the pasto's tile (FD-64: a pasto salvato underneath) without
+    role and voto — and so every type, in every place (Oggi, Elenco, object page, ⊕, composer).
+    What the code holds (24 Nov): the pasto and the cibo are drawn by `PlanBox` (`mealSlots`,
+    `planSlots`) in Oggi (`EntryRow` → `MealBox`), the Elenco and the pasto's page; every other
+    type on the day (assunzione, acqua, sonno, pesata, sessione, passi) is a hand-built `Box`
+    (`day-page.tsx` `row()`, `withCompounds`, `waterBox`); `BOX_PLAN` (`core/engines/view/box.ts`)
+    already lists each type's slots by level, from ORCA, but only meal, food, recipe, routine and
+    exercise are drawn through it. This is tasks H3–H5, done as one abstraction, not type by type
+    (memory method-not-one-thing). Claude's plan, **his OK asked (Q-33)**:
+    1. *The model, no code*: one table — every type × the pasto's anatomy (head: drawing, title,
+       moment band and tick, value, voto chip; open: misure tied to the voto with sources, the
+       second half with its members, the actions row, varianti) × every place, from `BOX_PLAN`
+       and ORCA; each empty cell says why (no data, PRD-22, or not decided).
+    2. *The code*: each type only a slots function beside `mealSlots`; `EntryRow` draws every
+       voce with the one box, the object page is that box at level 2; the hand-built rows and
+       `withCompounds`' special titles go (their mg and scorte become slots). Assunzione first
+       (the pasto's box without role and voto), then acqua, sonno, pesata, sessione, passi.
+    3. *One photo sheet* of every type at 320, closed and open, with his data; his word, then
+       the pages.
+250. **24 Nov, fourth «ap yc» (his answer to the report that asked Q-33):** (a) taken. First the red
+    `test` on #382: the intake's ATT-63/64 were rows with no slot, and ATT-63 named a field the
+    registry has not (`doseName`); fixed. Step 1 written: `target.md` §8, every type × the
+    pasto's anatomy (A head … G page) × every place, from `BOX_PLAN` and the code. Step 2 begun
+    with the assunzione (§8.4 (1)) on branch `q33-one-box`, photos at 320 before any PR
+    (design.md rule 1–3): `intakeSlots` (`features/day/compounds.ts`, tested) gives an assunzione
+    with no energy its «Composti» slot (ATT-64), and `EntryRow` draws any voce with slots by
+    `PlanBox` with the pasto's band, tick and actions row; `compoundItems` is shared with the
+    day's «Composti». Photos: `LIFEOS/review/2026-11-24/q33/index.html`. The door opens on the
+    micros' «Vitamine e minerali» with the compound folded → **Q-34**.
+    Found: the pasto's own closed row at 320 cuts its title in a filled pill («Gnocchi al r…»),
+    so the «Preworkout Savoiardi» box (READ FIRST of §248) is that row, not a box of its own:
+    task F8. *Decided by Claude*: only a voce with no energy is drawn so (a coffee with milk stays
+    a pasto with a pill); undo: the `kcal > 0` test in `intakeSlots`.
+251. **24 Nov, his words on the §250 photos (verbatim):** «leggo un "integratore scorte in
+    aumento"... ecco, per esempio, magari invece di mostrare un voto, mostriamo delle tile di
+    andamento, che non so se si configurano come "voto nel tempo" o cosa, non saprei, o magari solo
+    di "monitoraggio". i cibi credo che non abbiano questa necessità, ma al contrario hanno quella
+    del voto (e tra l'altro, la tile che spiega le misure di voto che compare in elenco per
+    ingredienti e pasti, dovrebbe esserci anche nella timeline, perché non hai unificato questo
+    comportamento? sono sostanzialmente uguali le tile, cambia pochissimo nella timeline). invece mi
+    verrebbe da pensare che altre cose come le attività (comprese di esercizi e sessioni) hanno
+    entrambi, o un misto di entrambi. e poi sbaglio o avevamo parlato di valori dinamici nella
+    timeline? ti ricordi? un livello diverso di visualizzazione per cose del genere e attività.
+    cerca di trovare tutto a riguardo e di formulare delle proposte. inoltre ti ho detto che come
+    regola voglio questo: niente piu testo libero, la parola chiave è TILEIFICATION. tutto nelle
+    tile, ognuna personalizzata dal suo kit in base al contesto, immagino. e poi quelle righe
+    orizzontali, le hai lasciate dalla vecchia versione credo. comunque nell'elenco la modifica dei
+    nomi è renderizzata in modo orribile, facciamo semplicemente una animazione di "riempimento a
+    barra" della tile del titolo mentre si tiene premuto. però carine e con uno stile coerente, non
+    un flash bianco come hai fatto adesso.»
+252. **24 Nov, on §251 («cerca di trovare tutto a riguardo e di formulare delle proposte»).**
+    Built on #382 (his clear asks, photos `LIFEOS/review/2026-11-24/q33/s251.html`):
+    - The criteria tile's «Come valutiamo» words on the day too: the day's meal voto now goes
+      through the Elenco's `withWhy` (`day-page.tsx`); it was skipped there, so a picked criterion
+      on the timeline said nothing. On his 10 Nov, Merluzzo, «densità di nutrienti» says its words.
+    - The hold to rename: the title's tile fills like a bar from its start in its family's tone
+      (`--fam`), behind the words, 0,5 s; the white outline is gone. The field it opens keeps the
+      tile's shape and tone, with the selection in the same tone (`kit.css` `.k-hold`, `.k-rename`).
+    Found: the horizontal lines of the §250 photos are not in the pasto's box (none measured on
+    the day's open meal); they are `Nutrients` drawn with no macros inside the assunzione's
+    «Composti» door on `q33-one-box` — they go with Q-34.
+    Found, his «ti ho detto»: «tileification» is not written anywhere (docs, memory, inbox, review
+    folders searched); written now as **VIS-111** in the delta, with a layout check to build.
+    Found, «valori dinamici nella timeline»: his §88 (20 Nov, «nella timeline giornaliera, ha più
+    senso mostrare quei valori che sono dinamici rispetto a oggi… se richiesti mostrati… e questo
+    si applica non solo al cibo») → bars-study §16.4 (the place picks the frame: dynamic first,
+    constant one tap away, the dynamic drawn over the constant) → **MOD-56** (own · day · session
+    · period, chosen by the place). Built only in the composer («La giornata con questo pasto»);
+    no Box on the timeline shows the day frame yet. → **Q-36**.
+    Proposals: **Q-35** voto · andamento · both per type; **Q-36** the day frame on the timeline;
+    VIS-111 asked nothing (his rule), its order is with H3.
+253. **24 Nov, his word on the hold fill (verbatim):** «ma non vedi che è orribile? deve seguire la
+    forma della tile, non essere un rettangolo».
+    Built: the fill moved from the head's button into the title's tile (`.k-hlead`), clipped
+    to its rounded shape, its moving edge rounded too (`clip-path: inset(… round)`); photos
+    `q33/hold-steps.png` at 0,12 · 0,25 · 0,42 s.
+254. **24 Nov, his word on Q-35 (verbatim):** «Q-35 non sono daccordo, both: anche pesata e
+    sonno». So: voto = cibo, pasto; andamento = assunzione, acqua, passi; both = sessione,
+    esercizio, pesata, sonno. The way it is drawn ((a)–(c)) is still his.
+255. **24 Nov, his «yc ap»** on Q-34, Q-35, Q-36: (a) on all three. Built on `q33-one-box`, one
+    type at a time, photos at 320 before any PR (design.md rules 1–3).
+    (What was built: §255 on branch `q33-one-box`.)
+256. **24 Nov, his word on the §255 photos (verbatim):** «non mi piacciono queste tile, a parte che
+    non anno senso quelle barre, oltre tutto son fuori le tile, letteralmente quindi quello che ti
+    ho detto non lo hai sentito. e poi monitoraggio e andamento dovrebbero essere con tile piu
+    intelligenti. forse dovremmo fare prima uno studio generale su quelle pensando anche a dove
+    dovrebbero essere usate eccetera e poi uniformare. non so». Taken as: the 14 cells in the
+    shut row are rejected — they sit outside any tile (VIS-111 broken by the run that wrote it)
+    and say nothing read alone; the stores tiles are rejected with them. Nothing more is built on
+    andamento until a study of it is agreed → **Q-38**. Kept on `q33-one-box` until his word on
+    the rest: «Composti» open (Q-34), the coffee's day frame (Q-36), no rule over a door's panel.
+257. **24 Nov, his «yc» on Q-38:** (a). Step 1 written, no code: `andamento.md` — voto ·
+    andamento · monitoraggio kept apart, the questions and their instruments (VIS-102), every type
+    with his data and what it is followed by, six rules for a «smart» tile (inside a tile and
+    readable alone; one question, its reference a channel; it picks the notable; «non so» under
+    its data; levels L0–L2; the same tile in every place), where it lives. Found: ATT-65 (added
+    on `q33-one-box`) duplicates ATT-48 «scorte». His corrections on its §9, then step 2: three
+    tiles per question in the kit gallery, photos at 320.
+258. **24 Nov, his word on `andamento.md` (verbatim):** «idk i am pretty confused about all of this.
+    what do you think would be the best choice? do you want to make some resarch to understand
+    better the context and design some plan that suit the most my interests?»
+    Claude's answer: a «bullet + sparkline» tile (Few, Tufte), shown only when notable (Apple Health
+    trends), built for peso, creatina, acqua first. **His reply (verbatim):** «i want you to surprise
+    me with awsome designs and innovative ideas, i mean. give me some proposals design or idk: how
+    do they procede in these sectors?»
+261. **24 Nov, his words (verbatim):** «comunque devo poter essere in grado di modificare le quantità
+    degli ingredienti anche nella timeline, non solo tramite i multiplier. insomma come
+    nell'elenco. si per pasti, che per ingredienti messi singolarmente o gruppi di ingredienti.
+    senti ma invece non abbiamo trattato le stime o come si chiamano»
+    Built on #382: an ingredient's amount typed in the day's open box, as in the Elenco —
+    `setEntryLineQuantity` (`core/entries/write.ts`, DB-tested) changes one line of that voce only
+    (FD-93, ADR-0007; the pasto it came from does not change), the toast says it with «Annulla».
+    Checked on his 10 Nov: «Merluzzo» 200 → 250 g saved, kept after a reload, put back. Not yet:
+    adding or removing an ingredient on the day (the Elenco's «+» and swipe) — next slice.
+    «Le stime»: two things share the word — FD-92, a meal typed as its totals when the ingredients
+    are unknown (the composer's «Stima» tab, confidence 0,6; partial: not saved to the catalog at
+    once) and the pill «stima» on a number the app computed (VIS-23) → **Q-39**.
+262. **24 Nov, his words (verbatim):** «comunque migliora il design dei grafici e dei vari livelli.
+    devono essere molto piu belli, stupiscimi»
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

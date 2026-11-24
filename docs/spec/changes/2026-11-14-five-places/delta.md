@@ -311,4 +311,18 @@
   one row that scrolls sideways, never wraps; the Elenco's drop-down goes.
 - **FD-64** adds (his §240, «togliere… le calorie dalle assunzioni»): an assunzione's row in the
   Elenco shows no kcal.
+- **FD-64** adds (his «yc» on Q-30 (1)(4), 24 Nov): proposed, never forced; any compound of FD-65
+  joins the trigger. An assunzione lacks a role, a voto, the energy strip, kcal on its row and a
+  composer; it has a dose with its name, one tap, its compound's line on the day, «presa · non
+  presa» per day and an optional daily goal (OBJ-02's rows ATT-13, ATT-14, ATT-63, ATT-64).
+- **FD-65** (domains/food.md §7, new; his «yc» on Q-30 (2)(3), 24 Nov): «Composti» beside
+  Vitamine e Minerali — caffeine, creatine, taurine now, the others only when a food of his
+  carries them; each judged like a limit, taurine ≤ 3 g a day (Shao & Hathcock 2008).
 
+- **VIS-111** (visual.md) **Tileification** (his §251, 24 Nov: «niente piu testo libero, la parola
+  chiave è TILEIFICATION. tutto nelle tile, ognuna personalizzata dal suo kit in base al
+  contesto»): a Box holds no loose line of text — every fact is a tile of the kit (a value, a
+  word, a trend, a verdict), its look set by the place (VIS-102, MOD-56). The meta lines
+  («integratore · scorte ≈ 61 % · in aumento»), pills and help paragraphs become tiles, type by
+  type with H3–H5. WHEN a text node sits in a Box outside a tile THEN `e2e/layout.spec.ts` fails
+  (the check to build, its baseline only shrinks). [his §251]

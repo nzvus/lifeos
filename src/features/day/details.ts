@@ -16,7 +16,13 @@ import { isEaten } from "@/core/kinds";
 export type Details = {
   stats: { label: string; value: string }[];
   /** `href`: a food's own page (his §241 (g)). */
-  lines: { label: string; value: string; href?: string }[];
+  lines: {
+    label: string;
+    value: string;
+    href?: string;
+    /** An eaten voce's line: its id, its amount as shown (× porzioni) and unit — typed in place. */
+    edit?: { id: string; amount: number; unit: string; servings: number };
+  }[];
   /** Provenance and the note, in words. */
   foot: string;
 };
@@ -123,6 +129,12 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
               ? " · " + costWords(lineCost, true)
               : ""),
         ...(l.itemId ? { href: "/cibo/cibo/" + l.itemId } : {}),
+        edit: {
+          id: l.id,
+          amount: +(Number(l.quantity) * Number(servings ?? "1")).toFixed(1),
+          unit: l.unit,
+          servings: Number(servings ?? "1"),
+        },
       });
     }
     const paid = num(i.values["priceCents"]);

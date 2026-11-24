@@ -7665,46 +7665,40 @@ body > .k-page {
   color: var(--muted);
 }
 
-/* §241 (e): a long press edits. While the finger holds, the tile's outline closes round in
-   HOLD_MS (hold.ts); no text selection nor the phone's callout on a tile that holds */
-@property --k-hold-a {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
+/* §241 (e), his §251 and §253: a long press edits. While the finger holds, the title's own tile
+   (`.k-hlead`) fills like a bar from its start in its family's tone, behind the words, in
+   HOLD_MS (hold.ts): clipped to the tile's rounded shape, its moving edge rounded the same way —
+   never a rectangle over the head, never a white outline. No text selection nor the phone's
+   callout on a tile that holds. */
 .k-hold {
-  position: relative;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
 }
-.k-hold.holding::after {
+.k-hold.holding > .k-hlead {
+  position: relative;
+  isolation: isolate;
+}
+.k-hold.holding > .k-hlead::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 1;
-  padding: 2px;
+  z-index: -1;
   border-radius: inherit;
-  background: conic-gradient(var(--ink) var(--k-hold-a), transparent 0);
-  -webkit-mask:
-    linear-gradient(black 0 0) content-box,
-    linear-gradient(black 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(black 0 0) content-box exclude,
-    linear-gradient(black 0 0);
+  background: color-mix(in oklab, var(--fam, var(--ink)) 34%, transparent);
+  clip-path: inset(0 100% 0 0 round var(--r-control));
   pointer-events: none;
-  animation: k-hold 0.5s linear forwards;
+  animation: k-hold 0.5s cubic-bezier(0.4, 0, 0.6, 1) forwards;
 }
 @keyframes k-hold {
   to {
-    --k-hold-a: 360deg;
+    clip-path: inset(0 0 0 0 round var(--r-control));
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .k-hold.holding::after {
+  .k-hold.holding > .k-hlead::after {
     animation: none;
-    --k-hold-a: 360deg;
+    clip-path: inset(0 0 0 0 round var(--r-control));
   }
 }
 /* §241 (e): a box's title held is a field where the title was, in the title's face */
@@ -7712,18 +7706,24 @@ body > .k-page {
   flex: 1;
   min-width: 0;
   min-height: var(--row-h, 30px);
-  padding: 0 4px;
+  padding: 0 var(--sp-2);
   border: 0;
-  border-bottom: 1px solid var(--ink);
-  border-radius: 0;
-  background: transparent;
+  border-radius: var(--r-control);
+  /* the filled tile it was held into, his §251: the same tone, a quiet ring for the caret */
+  background: color-mix(in oklab, var(--fam, var(--ink)) 32%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fam, var(--ink)) 60%, transparent);
+  outline: none;
   color: var(--ink);
   font-family: var(--font-display);
   font-weight: 600;
   font-size: inherit;
 }
+.k-head.k-rename::selection {
+  background: color-mix(in oklab, var(--fam, var(--ink)) 65%, transparent);
+  color: var(--ink);
+}
 .k-head.k-rename[aria-invalid="true"] {
-  border-bottom-color: var(--tomato);
+  box-shadow: inset 0 0 0 1px var(--tomato);
 }
 
 /* §244: the 24-hour clock, a tile that opens under the time it changes — the time on top, the
