@@ -10,12 +10,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-- **Q-33** One tile and one page for every type, from the pasto and the cibo (his §249, 24 Nov:
-  «uniformare il design e comportamento delle tile a tutti i tipi e anche alle pagine… astrarre»).
-  (a) the plan of proposal §249: the model table first (types × anatomy × places), then every
-  type through the one box in one PR, then one photo sheet at 320 (recommended); (b) straight to
-  code, a type at a time, photos after each; (c) the table only, the code after his read.
-
 ## Ready, in order
 
 - **W-04** His note of 15 Nov, written by him in `RULES_LOG.md` («aggiunto da me»; moved out of
@@ -68,6 +62,9 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Decided by Claude
 
+- **Run of 24 Nov, fourth «ap yc»** (#382): the red `test` on #382 fixed (ATT-63/64 in the
+  intake's plan); Q-33 (a) taken: step 1, the table, is `target.md` §8; step 2 begun with the
+  assunzione on branch `q33-one-box` (proposal §250).
 - **Run of 24 Nov, third «ap yc»** (#382): Q-30 (1)–(4) and Q-31 (a) built, proposal §248;
   taurine in mg per 100 (its undo there).
 - **Run of 24 Nov, second «ap yc»** (#381): Q-25 built as migration 0011 (§245); the assunzioni
@@ -80,6 +77,11 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Done
 
+- 2026-11-24 → his «ap yc» took (a): `target.md` §8, proposal §250. **Q-33** One tile and one page for every type, from the pasto and the cibo (his §249, 24 Nov:
+  «uniformare il design e comportamento delle tile a tutti i tipi e anche alle pagine… astrarre»).
+  (a) the plan of proposal §249: the model table first (types × anatomy × places), then every
+  type through the one box in one PR, then one photo sheet at 320 (recommended); (b) straight to
+  code, a type at a time, photos after each; (c) the table only, the code after his read.
 - 2026-11-24 → answered by his §249 («non hai capito…»): no fold of its own; Q-33 asks the
   plan. Branch `q30-rail-fold` is to delete (his word). **Q-32** The assunzioni on the rail (Q-30 (5)(a), his «yc»; proposal §248). Today each is its own
   one-line Box at its hour (his 9 Nov at 06:54: «Creatina 3,4 g», then «Caffè ≈ 100 mg»). Folding

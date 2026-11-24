@@ -2603,6 +2603,12 @@
        (the pasto's box without role and voto), then acqua, sonno, pesata, sessione, passi.
     3. *One photo sheet* of every type at 320, closed and open, with his data; his word, then
        the pages.
+250. **24 Nov, fourth «ap yc» (his answer to the report that asked Q-33):** (a) taken. First the red
+    `test` on #382: the intake's ATT-63/64 were rows with no slot, and ATT-63 named a field the
+    registry has not (`doseName`); fixed. Step 1 written: `target.md` §8, every type × the
+    pasto's anatomy (A head … G page) × every place, from `BOX_PLAN` and the code. Step 2 begun
+    with the assunzione (§8.4 (1)) on branch `q33-one-box`, photos at 320 before any PR
+    (design.md rule 1–3).
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
