@@ -10,6 +10,11 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+- **Q-37** A «both» type (sessione, esercizio, pesata, sonno; his §254) has a voto and an
+  andamento, but the shut row has one spot (VIS-43). (a) shut: the voto chip; open: the
+  andamento cells as a tile beside the criteria (the shut row stays one line at 320, F8)
+  (recommended); (b) shut: both, the cells thinner under the voto chip; (c) shut: the cells, the
+  voto only when open.
 ## Ready, in order
 
 - **W-04** His note of 15 Nov, written by him in `RULES_LOG.md` («aggiunto da me»; moved out of
