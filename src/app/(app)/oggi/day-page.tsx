@@ -94,6 +94,7 @@ import {
   waterBox,
   waterGrown,
   weighGrown,
+  sleepGrown,
   weighScore,
   type ScoreContext,
   mealWhen,
@@ -379,7 +380,7 @@ export async function DayPage({
             : { t: plan.day.onlyThisDay };
     // An assunzione's dose (§273) or a weigh-in (§277) is its instrument: its words live in it,
     // not as pills or meta; only a previsto's ritmo tag stays.
-    const dose = intakeDose(i, ctx) ?? weighGrown(i, sctx);
+    const dose = intakeDose(i, ctx) ?? weighGrown(i, sctx) ?? sleepGrown(i, items, sctx);
     const pills = [
       ...(dose ? [] : (shown.pills ?? [])),
       ...(burn && !dose ? [{ t: burn }] : []),

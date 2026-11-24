@@ -308,17 +308,27 @@ export function weighScore(
   );
 }
 
+/**
+ * The day's night when `s` is its own piece (the last one logged, nightOf): the score and the
+ * instrument sit there; a nap or another piece is described, not scored. Null otherwise.
+ */
+function ownNight(s: DayItem, items: readonly DayItem[], ctx: ScoreContext) {
+  if (!isSleep(s)) return null;
+  const pieces = piecesOf(items, ctx);
+  const day = sleepOn(pieces, ctx.date, ctx.clock.timeZone);
+  const n = day.night;
+  if (!n || nightOf(items, ctx) !== s) return null;
+  return { pieces, day, n };
+}
+
 export function sleepScore(
   s: DayItem,
   items: readonly DayItem[],
   ctx: ScoreContext,
 ): BoxEntry["score"] | undefined {
-  if (!isSleep(s)) return;
-  const pieces = piecesOf(items, ctx);
-  const day = sleepOn(pieces, ctx.date, ctx.clock.timeZone);
-  const n = day.night;
-  // The night's score sits on one piece, its last one here (nightOf); a nap is described, not scored.
-  if (!n || nightOf(items, ctx) !== s) return;
+  const own = ownNight(s, items, ctx);
+  if (!own) return;
+  const { pieces, day, n } = own;
   const minute = (at: Date, d: IsoDate) => dayMinute(at, d, ctx.clock);
   const before = Array.from({ length: 7 }, (_, i) => addDays(ctx.date, i - 7)).flatMap(
     (d) => {
@@ -609,6 +619,80 @@ export function weighGrown(
                   },
                 ]
               : [],
+        },
+      ],
+    },
+  };
+}
+
+/**
+ * A night as its instrument (his §272–§279; target §8.4 (4), ATT-31…33, VIS-111): shut, the hours'
+ * tile filled to the need's low edge (7 h); open, the fill grown below as the threads of this
+ * night and the 7 before it, bed to wake, the usual times a band. The window is 18 hours, moved
+ * to hold every night shown. Null on any piece but the night's own (a nap stays a plain box).
+ */
+export function sleepGrown(
+  s: DayItem,
+  items: readonly DayItem[],
+  ctx: ScoreContext,
+): { gauge: NonNullable<BoxEntry["gauge"]>; at: AndamentoData } | null {
+  const own = ownNight(s, items, ctx);
+  if (!own) return null;
+  const { pieces, day, n } = own;
+  // hours since 18:00 of the evening before the day
+  const h = (at: Date, d: IsoDate) => (dayMinute(at, d, ctx.clock) + 360) / 60;
+  const before = Array.from({ length: 7 }, (_, k) => addDays(ctx.date, k - 7)).flatMap(
+    (d) => {
+      const b = sleepOn(pieces, d, ctx.clock.timeZone).night;
+      return b ? [{ bed: h(b.bed, d), wake: h(b.wake, d) }] : [];
+    },
+  );
+  const nights = [...before, { bed: h(n.bed, ctx.date), wake: h(n.wake, ctx.date) }];
+  const mean = (xs: number[]) => xs.reduce((a, x) => a + x, 0) / xs.length;
+  const usual =
+    before.length >= 3
+      ? { bed: mean(before.map((x) => x.bed)), wake: mean(before.map((x) => x.wake)) }
+      : null;
+  // an 18-hour window that holds every night: from an hour before the earliest bed
+  const from = Math.max(
+    Math.min(Math.floor(Math.min(...nights.map((x) => x.bed))) - 1, 0),
+    Math.ceil(Math.max(...nights.map((x) => x.wake))) - 18,
+  );
+  const clock = (hrs: number) =>
+    F.time(Math.round((((hrs * 60 + 1080) % 1440) + 1440) % 1440));
+  const at = (d: Date) => F.time(localParts(d, ctx.clock.timeZone).minute);
+  const awake = n.pieces > 1 ? F.hm(n.awakeMin) + " sveglio" : null;
+  return {
+    gauge: {
+      share: day.totalMin / (NEED_H.low * 60),
+      label: "dormito " + F.hm(day.totalMin) + " di " + F.num(NEED_H.low, "h"),
+      ...(day.totalMin < (NEED_H.low - 1) * 60 ? { tone: "warn" as const } : {}),
+    },
+    at: {
+      fam: "fam-sleep",
+      name: "Notte",
+      value: at(n.bed) + "–" + at(n.wake),
+      say: [
+        usual ? "di solito " + clock(usual.bed) + "–" + clock(usual.wake) : null,
+        awake,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+      levels: [
+        {
+          name: "8 notti",
+          panels: [
+            {
+              p: "threads",
+              nights: nights.map((x) => ({ bed: x.bed - from, wake: x.wake - from })),
+              usual: {
+                bed: (usual ?? nights.at(-1)!).bed - from,
+                wake: (usual ?? nights.at(-1)!).wake - from,
+                spread: usual ? 0.5 : 0,
+              },
+              axis: [0, 3, 6, 9, 12, 15, 18].map((k) => clock(from + k).slice(0, 2)),
+            },
+          ],
         },
       ],
     },

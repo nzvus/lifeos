@@ -9252,3 +9252,13 @@ body > .k-page {
   top: auto;
   bottom: 6px;
 }
+/* a night grown (§280): the words, then the nights' threads and their hours in a strip under them */
+.k-box.bands .k-bars > .k-at.k-dose.g-threads {
+  min-height: 0;
+  padding-bottom: 84px;
+}
+.k-box.bands .k-bars > .k-at.k-dose.g-threads .k-at-ground {
+  top: auto;
+  bottom: 4px;
+  height: 78px;
+}

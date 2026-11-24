@@ -13,6 +13,7 @@ import {
   waterBox,
   waterGrown,
   weighGrown,
+  sleepGrown,
   weighScore,
   type ScoreContext,
 } from "./score";
@@ -414,5 +415,26 @@ describe("a weigh-in is its instrument (§277; ATT-28/29, VIS-111)", () => {
 
   it("without a goal it stays the box it was", () => {
     expect(weighGrown(weighIn({}), { ...ctx, weightGoal: null })).toBeNull();
+  });
+});
+
+describe("a night is its instrument (§280; ATT-31…33, VIS-111)", () => {
+  it("the hours' tile filled to 7 h, grown to this night's thread and the ones before it", () => {
+    const g = sleepGrown(night, [night], ctx)!;
+    // 00:30–08:00 in Rome: 7 h 30 of the 7 h need
+    expect(g.gauge.share).toBeCloseTo(450 / 420);
+    expect([g.at.name, g.at.value]).toEqual(["Notte", "00:30–08:00"]);
+    expect(g.at.say.startsWith("di solito ")).toBe(true);
+    const t = g.at.levels[0]!.panels[0]!;
+    if (t.p !== "threads") throw new Error("no threads");
+    // the three nights of the fixture before it, then this one; all inside the 18-hour window
+    expect(t.nights).toHaveLength(4);
+    expect(t.nights.every((x) => x.bed >= 0 && x.wake <= 18)).toBe(true);
+    expect(t.usual.spread).toBe(0.5);
+  });
+
+  it("a piece that is not the night's own stays a plain box", () => {
+    const other = item("weigh_in", { minute: 9 * 60, values: { weightKg: "76" } });
+    expect(sleepGrown(other, [night, other], ctx)).toBeNull();
   });
 });

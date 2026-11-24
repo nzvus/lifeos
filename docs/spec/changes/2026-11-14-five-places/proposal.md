@@ -2932,6 +2932,22 @@
     `EntryRow` now takes any voce's `details.stats` as facts): without a goal or its first week
     the box stays as it was; the fill counts from the goal's first week's mean (`weightProgress`).
     **Waits for his word** before sonno, the next type.
+279. **24 Nov night, his «yc ap» on the §278 report**: approves pesata as shown; next, sonno
+    (target §8.4 (4)).
+280. **24 Nov night, same «ap»: sonno built the same way on `andamento-tiles`.** Shut, one line:
+    drawing · Sonno · «7 h 38» whose tile is filled to the need's low edge (7 h; warn under 6 h),
+    the mini voto. Open: the same line; the fill grown below as the threads of this night and the
+    7 before it, bed to wake, the usual times a band, the hours under them (an 18-hour window moved
+    to hold every night), under «Notte 23:34–07:12 · di solito 01:15–07:39» (and «… sveglio» for a
+    night in pieces); the voto as tiles; «Qualità» a fact tile; tick · «?» · trash. Photos at 320,
+    his 5 Nov (9 Nov has no night), before and after: `LIFEOS/review/2026-11-24/sonno/sonno-sheet.png`
+    (script `sonno.mjs now|new <day>`). Found: the old box said «Orario 07:12–14:50» for that
+    night, its details' times off by the zone (the threads say 23:34–07:12); the grown box no
+    longer shows that line — the bug stays in `details` for the other places, to fix there.
+    *Decided by Claude* (undo: `sleepGrown` and `ownNight` in `features/day/score.ts`, the
+    `.g-threads` k-dose rules at the end of kit.css): the usual times are the mean of the 7 nights
+    before (none under 3 nights: no band); a nap keeps the plain box.
+    **Waits for his word** before sessione, the next type (with H4).
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
