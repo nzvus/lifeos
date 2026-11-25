@@ -10,14 +10,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-- **Q-47** From his Hints (proposal §292; Boris Cherny: «try to keep it as short as you can»):
-  (a) **recommended** — `.claude/rules/design.md` gets `paths:` (UI files only: `src/app/**`,
-  `src/features/**`, `packages/kit/**`), so the 260 lines load only when a screen is touched; the
-  project CLAUDE.md cut to its commands and links (its rules cited by ID, never repeated); (b)
-  **recommended with (a)** — before showing him a design, a «critic» pass written in the report:
-  the 5 biggest weaknesses of what is shown, checked on the photos (his slide «The Ruthless
-  Critic»); (c) leave the rules as they are. Through `/tune-rules`, applied only after his word.
-
 - **R-291** His gym notes of 25 Nov (proposal §291), bugs to find with his data before any design:
   (a) «Quanto interrompi la sessione gym per poi riprendere, la tile è ancora della vecchia
   versione» — *built 25 Nov on #387 (§293)*; (b) «i volumi e durate e
@@ -140,6 +132,18 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 ## Proposed differently
 
 ## Done
+
+- 2026-11-25 → his «yc» (proposal §292): (a)(b) on #388 (design.md `paths:`, the critic pass);
+  the rest of (a) on the cleanup PR — the project CLAUDE.md 128 → 84 lines, 1 495 → 1 183 words:
+  only repeats removed (what `.claude/rules/spec.md`, the SessionStart hook, the global
+  CLAUDE.md and `/autopilot` already say) and wording tightened; every distinct rule kept once
+  (they have no other home, so «commands and links only» would have dropped them). **Q-47** From his Hints (proposal §292; Boris Cherny: «try to keep it as short as you can»):
+  (a) **recommended** — `.claude/rules/design.md` gets `paths:` (UI files only: `src/app/**`,
+  `src/features/**`, `packages/kit/**`), so the 260 lines load only when a screen is touched; the
+  project CLAUDE.md cut to its commands and links (its rules cited by ID, never repeated); (b)
+  **recommended with (a)** — before showing him a design, a «critic» pass written in the report:
+  the 5 biggest weaknesses of what is shown, checked on the photos (his slide «The Ruthless
+  Critic»); (c) leave the rules as they are. Through `/tune-rules`, applied only after his word.
 
 - 2026-11-25 → his «per il resto yc» (proposal §297): (a), the worse of a combination, rests and sleep first; with his §298 (every voto selectable with its criterion's description, like the pasti) the slices are `voti-study.md` §8 → R-298. **Q-49** The voti study (`voti-study.md`, Q-46 (a) done): 27 criteria in 6 voti, each judged
   against a fixed range, a constant of his, his history or the moment's context — 11 already use
