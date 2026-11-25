@@ -3319,6 +3319,11 @@
     still a cut; (3) the band and «by now» need R-298 (3)'s data, none shown without it; (4) the
     «✓» of a full criterion sits over the bar like a number — fine; (5) the pasto's tiles (its
     own filter) get D too, not photographed in this pass.
+306. **25 Nov, §305 (1) and (5) («vai avanti e yc»).** The arrows over the bar sit on a small dark
+    backing, so they read on a bar of their own hue. A pasto photographed with D (his 8 Nov): its
+    bars are split by ingredient, so the 40 and 70 ran through the splits — now they are notches
+    above the bar, as the range bracket is. Photos `LIFEOS/review/2026-11-25/voti-pick/`
+    `320-pasto`, `320-pasto-picked`, `390-pasto*`.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

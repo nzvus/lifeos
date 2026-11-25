@@ -7473,21 +7473,26 @@ html {
   color: var(--ink);
   text-shadow: 0 0 3px var(--paper);
 }
+/* the arrows on a small dark backing: they read on a bar of their own hue too (§305 (1)) */
 .k-ctile.look-mix > .k-track > .k-verdict {
   position: absolute;
-  right: 6px;
+  right: 3px;
   top: 50%;
   transform: translateY(-50%);
-  filter: drop-shadow(0 0 2px var(--paper));
+  padding: 1px 2px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
 }
+/* the 40 and 70 as notches above the bar, never through it: a pasto's bar is already split by
+   ingredient (§305) */
 .k-ctile.look-mix .k-rtick {
   position: absolute;
-  top: -3px;
-  bottom: -3px;
+  top: -5px;
+  height: 4px;
   width: 2px;
   margin-left: -1px;
   background: var(--ink);
-  opacity: 0.55;
+  opacity: 0.7;
 }
 /* his usual range as a bracket over the bar, not a box: its two ends and a thin line between */
 .k-ctile.look-mix .k-rband {
