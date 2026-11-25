@@ -11,6 +11,7 @@ import type { DayItem } from "@/core/day";
 import { score, SESSION, type Score } from "@/core/engines/judgements";
 import { learnTiming, sessionParts, type ScoredExercise } from "@/core/engines/training";
 import type { Owner } from "@/core/identity/owner";
+import type { ProposedSet } from "@/core/training/plan";
 import type { WeightBook } from "@/core/account/weights";
 import {
   adviseExercise,
@@ -106,6 +107,7 @@ export async function readSessionViews(
     const readiness = Number(s.values["readiness"] ?? 0) || null;
     const tired = readiness !== null && readiness <= 2;
     // Every exercise, as the gym counts them (a skipped one lowers the volume).
+    const proposed: ProposedSet[][] = [];
     const scored = s.children.map((c) => {
       const e = c.item ? byId.get(c.item.id) : undefined;
       const a = adviseExercise({
@@ -116,6 +118,7 @@ export async function readSessionViews(
         timing,
         settings: { restS: e?.restS ?? undefined, setupS: e?.setupS ?? undefined },
       });
+      proposed.push(a.proposed);
       return scoredExercise(c, a, tired).scored;
     });
     const sc: Score = score(SESSION, sessionParts(scored), weights["session"]);
@@ -123,7 +126,7 @@ export async function readSessionViews(
     if (!weeks.has(s.day)) weeks.set(s.day, await readWeekWork(db, owner, s.day));
     out.set(s.id, {
       score: box ?? null,
-      cube: sessionCube(s, history, muscles, weeks.get(s.day)!, s.day),
+      cube: sessionCube(s, history, muscles, weeks.get(s.day)!, s.day, proposed),
     });
   }
   return out;

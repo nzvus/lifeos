@@ -68,6 +68,16 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Decided by Claude
 
+- **Run of 25 Nov, «ap yc»**: #384 opened and merged (kit-shots red on it, so on main); his
+  §287 built on `cube-287` (#385, proposal §288, undo there): the cube's cuts draw fatto ·
+  previsto · l'ultima volta, the muscle as colour, fixed heights; the stale `pasto-box` and
+  `cosa-box` photos retaken in the same PR. Photos `LIFEOS/review/2026-11-25/cube/index.html`.
+  «Ricostruire tutta la gym mode» and «lo stesso per gli altri grafici» wait for his word on
+  this cube (design.md rule 2: one screen at a time).
+  Then his §289 on the photos, built on #385 (undo in §289): the cube in three cuts with one
+  pick that zooms, chevrons for the change, sessions stacked by muscle (volume = loaded work
+  only); every `Verdict` centred on its number; the voto's free sentence gone from the kit (the
+  sonno's «ti sono mancati…»). Photos `LIFEOS/review/2026-11-25/cube2/index.html`.
 - **Run of 24 Nov, late night, «ap yc»**: #383 merged; his §273 built on `andamento-tiles`
   (proposal §274, undo there): the assunzione's dose tile is its instrument, grown in place when
   open. Photos `LIFEOS/review/2026-11-24/dose/dose-sheet.png`. His «ap yc» approved it (§275);

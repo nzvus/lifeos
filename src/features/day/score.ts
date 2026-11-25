@@ -362,20 +362,9 @@ export function sleepScore(
     SLEEP_WORDS,
     ctx.weights,
   );
-  // What to do (UI-75): when the length cost the most, the minutes that were missing.
-  const costliest = box
-    ? [...box.parts].sort(
-        (a, b) => b.weight * (1 - b.score) - a.weight * (1 - a.score),
-      )[0]
-    : undefined;
-  const short = NEED_H.low * 60 - day.totalMin;
-  return box && costliest?.name === SLEEP_WORDS["duration"] && short > 0
-    ? {
-        ...box,
-        action:
-          "ti sono mancati " + F.hm(short) + " per arrivare a " + F.num(NEED_H.low, "h"),
-      }
-    : box;
+  // No sentence under the voto (his 25 Nov: «non voglio che mi dia info così stupide»; VIS-111):
+  // the hours' tile already shows how far the night came to the need.
+  return box;
 }
 
 const WAKE = 7 * 60;

@@ -36,8 +36,6 @@ export type CriteriaData = {
   missing: string[];
   /** Its «Come valutiamo» page, the model's criteria and their sources. */
   how?: string;
-  /** What would raise it, in the day's words, when the app knows (UI-75). */
-  action?: string;
 };
 
 /** Six identity colours, in the model's order (the muscles' palette, checked for contrast on
@@ -140,7 +138,6 @@ export function Criteria({
           <ul className="k-clegend">{full.map(row)}</ul>
         </Condensed>
       )}
-      {data.action && <p className="k-help">{data.action}</p>}
       {/* What does not count: the names on one line, the reasons on open (his 19 Nov «anche i
           "Non contano" andrebbero condensati»). */}
       {data.missing.length > 0 && (
@@ -336,7 +333,6 @@ export function CriteriaTiles({
           );
         })}
       </div>
-      {data.action && <p className="k-help">{data.action}</p>}
     </div>
   );
 }
