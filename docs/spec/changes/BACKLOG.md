@@ -32,11 +32,14 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 - **R-291** His gym notes of 25 Nov (proposal §291), bugs to find with his data before any design:
   (a) «Quanto interrompi la sessione gym per poi riprendere, la tile è ancora della vecchia
-  versione» — the resumed session's box is not the new one (§283–§290); (b) «i volumi e durate e
+  versione» — *built 25 Nov on #387 (§293)*; (b) «i volumi e durate e
   reps consigliate a ogni sessione [non] seguono il giusto andamento… anche i riscaldamenti, le
   configurazioni dello storico non sembrano aggiornarsi… sembra fatto un po a caso» — check
   `adviseExercise`, `proposeSets`, the warm-up and the history's settings on his last sessions
   (TR-02, TR-21, TR-30), with a test for each case found.
+  For (b): the local copy of his data ends 10 Nov; the sessions he means are newer — a fresh
+  export into the local account first (`docs/runbooks/setup.md`), then the proposals replayed
+  session by session against what he did.
 
 - **R-267** His §267, nine items (a)–(i), one per line in the proposal. Order proposed by Claude
   (his to change): (b)+(c) DayHero levels and sticky, (e) day-to-day swipe, (f) weather in the
