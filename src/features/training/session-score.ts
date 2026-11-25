@@ -122,7 +122,11 @@ export async function readSessionViews(
       const a = adviseExercise({
         pattern: e?.pattern ?? null,
         unilateral: e?.unilateral ?? false,
-        step: stepOf(c.item?.name ?? "", e),
+        step: stepOf(
+          c.item?.name ?? "",
+          e,
+          c.item ? (history.byExercise.get(c.item.id) ?? []) : [],
+        ),
         history: c.item ? (history.byExercise.get(c.item.id) ?? []) : [],
         timing,
         settings: { restS: e?.restS ?? undefined, setupS: e?.setupS ?? undefined },

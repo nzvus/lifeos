@@ -3162,6 +3162,92 @@
     the minutes' tile, the voto 79, the cube and «Riprendi» (`LIFEOS/review/2026-11-25/riprendi/`).
     Noted, not changed: an in-progress session is drawn hatched as a «previsto» (VIS-22), from its
     status; whether «in corso» needs its own look is his to say.
+294. **25 Nov, R-291 (b) first part, «ap yc» (decided by Claude, undo: revert the commit).** His
+    export of 25 Nov replayed: `adviseExercise` for every exercise of every done session, from
+    the sessions before it, against what he did (script kept out of the repo). Three causes found,
+    each with a test:
+    (1) He taps RIR on the last set and takes it to 0 on purpose; TR-32 read every RIR 0 as «too
+    hard», so two sessions in a row stepped the load down and kept it there: chest press
+    proposed 6 · 4 · 2 at 57,5 kg on 16, 20 and 25 Nov while he did 11 · 10 · 7, 11 · 10 · 8,
+    12 · 10 · 7 at 60; shoulder press 6 · 5 · 4 at 27,5 against his 10 · 10 · 10 and
+    12 · 12 · 9 at 30; lat pulldown and incline press the same. Now RIR 0 gates only a set that
+    also fell under the range (TR-32 changed). Replayed after: chest press 10 · 8 · 6 at 60, then
+    62,5 once both sessions topped the range.
+    (2) After a step down the reps came out under the range (6 · 4 · 2): the last set is now
+    lifted to the bottom after a step down too, as after a step up (TR-30). Not on a hold: there
+    lifting asked 14 · 13 · 12 of lateral raises he does 12 · 10 · 9, so it stays off.
+    (3) Bodyweight sets had no learnt drop (it needed a load): leg raises 12 · 10 · 9 were
+    proposed 13 · 13 · 13; now 13 · 12 · 11 (TR-31).
+    Seen and not changed (→ Q-48): the rest's +30 s (TR-11) fires on his usual drop of 2–3 reps
+    over three sets in almost every session, and since he rests what the timer says, the learnt
+    median climbs with it: chest press 79 s (19 Oct) → 124 s (25 Nov), shoulder press 109 → 143 s,
+    lateral raise 60 → 103 s (from the replay). And the shoulder press is proposed 32,5 kg for
+    three sessions while he stays at 30: one step may not exist on that machine (its «passo
+    carico» field is empty). Warm-ups: his learnt ramp is his own exactly (8 · 5 · 3 at 50 · 67 ·
+    83 %: 8 × 30, 5 × 40, 3 × 50 before 60 kg, as he did on 20 and 25 Nov); they follow the
+    proposed load, so (1) was what moved them («i riscaldamenti… non sembrano aggiornarsi»).
+295. **25 Nov, Q-46 (a) written («procedi yc»):** `voti-study.md`. The six voti's 27 criteria,
+    each by what it is judged against (fixed · personal · history · context, or a combination),
+    and three shapes for the model; his pick is Q-49. No code.
+296. **16 Nov, his WhatsApp notes in `LIFEOS/considerations.txt` (the file rewritten that day;
+    its lines not found quoted in the spec; found 25 Nov by `check.py`; verbatim):** «[09:50] Non c'e bisogno comunque
+    che nelle schedine tutto sia così disallineato, come vedi nello screen, non ha senso, oltre
+    che brutto» · «[09:53] Inoltre nell espansione dei pasti e nella selezione di "cibi",
+    preferivo le varie righe nell'altro formato che mi avevi proposto, che oltretutto si
+    presterebbe a questo punto per una modifica ib place delle quantità. E proprio parlando di
+    questo, hai la brutta abitudine di fare i bottoni e questo genere di tasti troppo grossi e
+    sproporzionati rispetto a dove sono. E questo vale in tutta l'app, anche non necessariamente
+    per cose interagibili, ma per i riquadri in riquadri in generale» · «[09:54] Anche
+    nell'aspansione degli esercizi o sessioni inserite nella timeline, non mi piace il testo
+    libero» · «[09:54] In generale in realtà non mi piace il testo libero incollato da nessuna
+    parte, soprattuto se da informazioni ridondanti e non è molto corto, perché poi rompe il
+    design» · «[09:57] Inoltre ti spiegavo quella roba delle assunzioni e dell acqua che
+    dovrebbe essere gestita e uniformata alle altre assunzioni, al massimo rendi
+    personalizzabili le loro visualizzazioni o obiettivi o tracker, non ne ho idea, va pensato
+    per bene, te ne avevo gia parlato. Anche per caffe, creatina e altre eventuali assunzioni» ·
+    «[10:10] Ecco per esempio anche la gestione dei passi e dei tragitti va ripensata, oltre che
+    attualmente i tragitti son fatti malissimo. Probabilmente vanno unificati, come le pesate e
+    le misurazioni» · «[10:13] O magari salvi nell'elenco dei tragitti, che puoi selezionare
+    come a senso unico o entrambi, durata media, e le altre cose che ci sono adesso, solo che
+    come per i pasti (e esercizi anche) ti mostra le valutazioni, dovrebbe farlo anche qui
+    magari fscendo stime in base al tuo contesto e ai mezzi usati oivviamente (nelle percentuali
+    stimate da me), e ovviamente durata. E se si potessero usare i link di maps dei percorsi in
+    modo piu intelligente, per preckmpilare molte cose, anche piu di qjelle cje ho detto,
+    sarebbe meglio» · «[10:13] Così poi da poterli aggiungere anche alle pianificazioni» ·
+    «[10:13] E di modo da avere valutazioni migliori delle attività giornaliere» · «[10:14] E in
+    generale poter aggiungere passi a incrementi nella timeline, di modo da stimare meglio il
+    movimento durante la giornata, come momenti sedentari e momenti pii attivi eccetera, con
+    tutte le valutazioni del caso» · «[10:16] Ah ecco mi è venuto in mente un comportamento
+    comune dell'elenco, ovvero di mostrare e rendere modificabile le configurazioni standard per
+    certi elementi, ovvero quantità, pesi, tempi, standart presi dagli storici recenti per
+    pasti, esercizi, misure, tragitti, che si adattano al contesto»
+    Taken as (Claude, 25 Nov): already covered since — free text out of the tiles (VIS-111,
+    memory tileification), controls sized to their place (VIS-85, memory box-first-short-labels),
+    the water as one of the assunzioni (§290, ATT-15). New, not in the spec: the tragitti saved in
+    the Elenco (one way or both, duration, means, a voto, filled from a Maps link) and plannable;
+    steps added in increments on the timeline (sedentary and active moments); the Elenco showing
+    each thing's standard amounts, loads, times learnt from recent history and adapted to the
+    context — the same idea as Q-49's history reference. → R-296.
+297. **25 Nov, his answer on Q-48 (b) and «yc» on the rest (verbatim):** «"does the shoulder press
+    machine go up in 5 kg steps?" yes, as many other types of exercises. quindi deve essere un
+    tipo di configurazione settabile, immagino nell'elenco, per ogni esercizio. insieme a tante
+    altri tipi di configurazioni. per il resto yc». Taken as: Q-48 (a1) (the +30 s only for a
+    drop larger than his usual), Q-49 (a) with the worse of a combination's references, sessione
+    rests and sonno duration moved to his history first. Found: the setting exists — each
+    esercizio has «Salto di carico» and «Attrezzo» (machine = 5 kg) in its form (`catalog.ts`),
+    but 21 of his 23 exercises used since 1 Oct have neither (the two with «manubri» are the
+    others); so, decided by Claude (undo: revert): with no value set, the step is learnt from his
+    own working loads (TR-02), the set value still wins. «Tante altre configurazioni» → R-296 (c).
+298. **25 Nov, his words (verbatim):** «ah, inoltre ti ricordo che per i voti, di ogni tipo, deve
+    sempre essere possibile avere feature di selezione con annessa descrizione del criterio, come
+    per i pasti. e se ti viene in mente altro meglio». Found: the pasto passes a selection to its
+    criteria tiles (`CriteriaTiles` `filter`, through `MealBox`/`PlanBox`), so a tapped criterion
+    lights and opens its misure; every other voto's `Box` draws the same tiles with no selection
+    and no description (`Box.tsx`, «parts»). Taken as a rule for Q-49 (a) (`voti-study.md` §7):
+    every voto, open, lets one criterion be picked, and the pick shows what it measures, its
+    reference (fixed · his · his history · the moment, named as in «Perché?») and the value against
+    it. Claude's «altro», proposed in the same section: the reference drawn on the tile itself
+    (a mean tick for history, a «by now» mark for context), and the criterion's weight in its tile.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

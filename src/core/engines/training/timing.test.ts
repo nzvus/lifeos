@@ -87,6 +87,15 @@ describe("rests from the person's habit", () => {
       change: 0,
     });
   });
+  it("Q-48 (a1): his usual drop of 3 does not add rest; a worse session does (TR-11)", () => {
+    const usual = 3;
+    expect(
+      adaptRest({ role: "compound", seconds: 94, drops: [3, 4, 3], lastRir: 0, usual }),
+    ).toEqual({ seconds: 94, change: 0 });
+    expect(
+      adaptRest({ role: "compound", seconds: 94, drops: [5, 6, 3], lastRir: 0, usual }),
+    ).toEqual({ seconds: 124, change: 30 });
+  });
 
   it("unilateral: the other side's 35 s count as rest (dossier test 6)", () => {
     expect(unilateralRests({ setRestS: 80, otherSideS: 35 })).toEqual({

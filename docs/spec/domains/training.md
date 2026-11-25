@@ -18,7 +18,9 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   stored load is always the total, with the text as typed and a «circa» flag. Load step:
   2,5 kg from 20 kg, else 1 kg. Dumbbells step by the rack's next pair: 1 kg a dumbbell under
   10 kg, 2 kg from 10 kg (the total moves by twice that). An exercise's own «Salto di carico»
-  wins; else by its equipment: manubri as above, macchina 5 kg, cavi 2,5 kg, anything else the
+  wins; else dumbbells as above; else the step his own working loads show (the smallest gap
+  between three or more distinct loads, 0,5–10 kg; his 25 Nov «yes, as many other types of
+  exercises», `learnStep`); else by its equipment: manubri as above, macchina 5 kg, cavi 2,5 kg, anything else the
   default (`target.md` §7.4, his «ap yc» of 17 Nov). Its «Lati»: insieme · un lato alla volta
   (TR-13) · insieme with the load typed per side. [TRAIN-19, TRAIN-27, TRAIN-31, E6]
   — Today: built (`schema/facts.ts` `loadEntry`, `equipment.ts` `stepFor`, `sidesOf`); «carico
@@ -53,8 +55,10 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   90 s, isolation and core 60 s. Shown with its source («tua media 78 s»). [TRAIN-03,
   TRAIN-14, TRAIN-05, tr §5.4, E6; ACSM 2009, Schoenfeld 2016, Singer 2024] — Today: built
   (`rests.ts` `learntRest`).
-- **TR-11** **Adaptive:** +30 s (up to the cap) when reps fall ≥ 2 across sets at the top load
-  in 2 of the last 3 sessions; −15 s (not below 60 s) when they never fell in the last 3 and
+- **TR-11** **Adaptive:** +30 s (up to the cap) when reps fall across sets at the top load by
+  ≥ 2 **and** ≥ his usual fall + 2 (the median of his sessions) in 2 of the last 3 sessions — a
+  session worse than usual, never his normal 10 · 9 · 8 (Q-48 (a1), 25 Nov: it fired every
+  session and his learnt rest climbed 79 → 124 s); −15 s (not below 60 s) when they never fell in the last 3 and
   the last set's RIR was ≥ 2. Proposed, shown with the change. [TRAIN-03, TRAIN-11, tr §5.4]
   — Today: built (`adaptRest`).
 - **TR-12** After a warm-up set: his median rest after warm-ups (≥ 5), else 45 s, within
@@ -123,19 +127,23 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   better (one bad day never lowers the plan). Up one step when, in **both** of the last two
   sessions at that load, the first set reached the top of the range and no set fell under it;
   then back to the bottom: the **last** set aims at the bottom (TR-31's drop puts the first
-  higher, never over the top). Else the first set aims at the reference + 1 rep, within the
+  higher, never over the top); the same after a step down (TR-32), so no set is proposed under
+  the range (R-291 (b): 6 · 4 · 2 came out). Else the first set aims at the reference + 1 rep, within the
   range; under the range → hold at the bottom. A tempo and cardio +10 %. No pattern: last sets;
   nothing: 3 × 10. [TRAIN-25, TRAIN-29, E6; ACSM 2009; his 16 Nov note, `target.md` §7.5 —
   the old rule put the weakest set + 1 on the first set and took the drop off again: 10 · 9 · 8
   → 9 · 8 · 7 for ever] — Today: built (`progression.ts` `nextTarget`, `advice.ts`;
   `advice.test.ts` «his note of 16 Nov»).
 - **TR-31** The proposal applies to the **first** set; set i loses his learnt drop × i (median
-  over the last 6 sessions of reps lost per set at one load, ≥ 0), so the drop is counted once.
+  over the last 6 sessions of reps lost per set at one load, ≥ 0; bodyweight is one load), so
+  the drop is counted once.
   Number of sets = the more of the last two sessions. [TRAIN-05, tr §5.5] — Today: built
   (`advice.ts`).
 - **TR-32** **RIR** is one optional tap on the **last** set (0–4+), never a driver of progress.
-  When given, it only gates the proposal: RIR 0 on a working set at the top load (except the
-  last set of an isolation exercise) → same load; twice in a row → one step down. Effort band
+  When given, it only gates the proposal: RIR 0 on a working set at the top load **that fell
+  under the range** (except the last set of an isolation exercise) → same load; twice in a row
+  → one step down. A failure inside the range is the plan working (R-291 (b), 25 Nov: his last
+  set at RIR 0 with 11 · 10 · 7 at 60 kg stepped the chest press down to 57,5 for good). Effort band
   for a goal of size: compound 1–3, isolation and core 0–2. [TRAIN-03, TRAIN-21, n06; Robinson
   2024, Refalo 2023] — Today: built.
 - **TR-33** A **readiness 1–2** typed at the start (or a night < 6 h): same load, one set fewer,

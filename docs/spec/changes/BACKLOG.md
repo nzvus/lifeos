@@ -18,25 +18,15 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   the 5 biggest weaknesses of what is shown, checked on the photos (his slide «The Ruthless
   Critic»); (c) leave the rules as they are. Through `/tune-rules`, applied only after his word.
 
-- **Q-46** (*his «procedi yc», 25 Nov: (a), the study first; to Done when the study is written*) His 25 Nov (proposal §291): «per quanto riguarda i voti quando ci sono anche andamenti e
-  monitoraggi… devono essere strutturati in modo diverso, tenendo ben conto questi dati che sono
-  funzione del contesto piuttosto che costanti… ogni cosa può avere sia voti di dati costanti o
-  voti dati da medie e monitoraggi… Anche loro combinazioni… dovremmo rivedere il tutto». A model
-  change (MOD-43 voto, MOD-41 fascia, FD-30…36, ATT): (a) **recommended** — a study first, like
-  `andamento.md`: every voto today, which criteria are fixed ranges (FD-31) and which are against
-  his own history or context (TR-21 e1RM, the water by the hour, sleep regularity), then two or
-  three shapes for the model, his pick, then one engine; (b) change one voto at a time as it is
-  touched; (c) leave the voti as they are until the instruments are done.
-
-## Ready, in order
-
 - **R-291** His gym notes of 25 Nov (proposal §291), bugs to find with his data before any design:
   (a) «Quanto interrompi la sessione gym per poi riprendere, la tile è ancora della vecchia
   versione» — *built 25 Nov on #387 (§293)*; (b) «i volumi e durate e
   reps consigliate a ogni sessione [non] seguono il giusto andamento… anche i riscaldamenti, le
   configurazioni dello storico non sembrano aggiornarsi… sembra fatto un po a caso» — check
   `adviseExercise`, `proposeSets`, the warm-up and the history's settings on his last sessions
-  (TR-02, TR-21, TR-30), with a test for each case found.
+  (TR-02, TR-21, TR-30), with a test for each case found. *First part built 25 Nov on #389
+  (§294): the RIR gate, reps under the range, the bodyweight drop; the warm-up ramp checked (his own, it
+  followed the wrong load); left: Q-48.*
   For (b): the local copy of his data ends 10 Nov; the sessions he means are newer — a fresh
   export into the local account first (`docs/runbooks/setup.md`), then the proposals replayed
   session by session against what he did.
@@ -97,6 +87,11 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Decided by Claude
 
+- **Run of 25 Nov (2), «ap yc»**: R-291 (b) first part on #389 (proposal §294, undo: revert the
+  commit): RIR 0 gates only a set under the range (TR-32 changed), the last set lifted to the
+  bottom after a step down (TR-30), bodyweight has a learnt drop (TR-31). Q-48 asked. #388's red
+  kit-shots was main's photos, fixed by #387 (merged); branch updated.
+
 - **Run of 25 Nov, «ap yc»**: #384 opened and merged (kit-shots red on it, so on main); his
   §287 built on `cube-287` (#385, proposal §288, undo there): the cube's cuts draw fatto ·
   previsto · l'ultima volta, the muscle as colour, fixed heights; the stale `pasto-box` and
@@ -145,6 +140,51 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 ## Proposed differently
 
 ## Done
+
+- 2026-11-25 → his «per il resto yc» (proposal §297): (a), the worse of a combination, rests and sleep first; with his §298 (every voto selectable with its criterion's description, like the pasti) the slices are `voti-study.md` §8 → R-298. **Q-49** The voti study (`voti-study.md`, Q-46 (a) done): 27 criteria in 6 voti, each judged
+  against a fixed range, a constant of his, his history or the moment's context — 11 already use
+  history or context alone, 3 combine, but nothing says which and the ruler draws all of them
+  as fixed. (a) **recommended** — every criterion declares its reference(s), the fascia's edges
+  come from it, one engine draws the reference as a channel and «Perché?» names it; (b) two
+  numbers per criterion (absolute and relative); (c) voti only fixed, history and context to the
+  andamento. With (a): a combination takes the worse of its references (recommended). Which
+  criteria move to his history first (recommended: sessione rests, sonno duration)?
+
+- 2026-11-25 → his «yes… deve essere un tipo di configurazione settabile… per il resto yc» (proposal §297): (a1) built on #389 (TR-11); (b) the step learnt from his loads when «Salto di carico» is empty (TR-02), the field stays in the esercizio's form; «tante altre configurazioni» → R-296 (c). **Q-48** The gym's rests and steps, seen replaying his export (proposal §294). (a) The +30 s
+  (TR-11) fires when reps fall ≥ 2 from the first to the last set, which is his usual 10 · 9 · 8;
+  he rests what the timer says, so the learnt rest climbs (chest press 79 → 124 s in five weeks).
+  Options: **(a1) recommended**: +30 s only when the drop is larger than his own usual drop (the
+  learnt one, TR-31) — the rest moves when a session goes worse than usual, never for his normal
+  pattern; (a2) count ≥ 2 reps lost per set, not in total; (a3) keep it. (b) The shoulder press
+  is proposed 32,5 kg three times while he stays at 30: does that machine go up by 5 kg? If
+  so, its «passo carico» set to 5 fixes it (one field on the exercise; Claude cannot write
+  production).
+
+- 2026-11-25 → `changes/2026-11-14-five-places/voti-study.md` (proposal §295); his pick on its §5 is Q-49. **Q-46** (*his «procedi yc», 25 Nov: (a), the study first*) His 25 Nov (proposal §291): «per quanto riguarda i voti quando ci sono anche andamenti e
+  monitoraggi… devono essere strutturati in modo diverso, tenendo ben conto questi dati che sono
+  funzione del contesto piuttosto che costanti… ogni cosa può avere sia voti di dati costanti o
+  voti dati da medie e monitoraggi… Anche loro combinazioni… dovremmo rivedere il tutto». A model
+  change (MOD-43 voto, MOD-41 fascia, FD-30…36, ATT): (a) **recommended** — a study first, like
+  `andamento.md`: every voto today, which criteria are fixed ranges (FD-31) and which are against
+  his own history or context (TR-21 e1RM, the water by the hour, sleep regularity), then two or
+  three shapes for the model, his pick, then one engine; (b) change one voto at a time as it is
+  touched; (c) leave the voti as they are until the instruments are done.
+
+## Ready, in order
+
+- **R-298** The voti change (Q-49 (a), his §297–§298; `voti-study.md` §7–§8): (1) MOD-43 `ref`
+  per criterion and «Perché?» naming it; (2) every voto's criteria selectable with their
+  description, as the pasto's (one kit change in `Box`); (3) sessione rests and sonno duration
+  against his history. Photos of each before the next.
+
+- **R-296** His 16 Nov notes (proposal §296, verbatim there), the parts not yet in the spec: (a)
+  the tragitti as saved objects in the Elenco (one way or both, duration, means with his shares,
+  a voto like pasti and esercizi, filled from a Maps link) that the Piano can hold; (b) steps
+  added in increments on the timeline, to tell sedentary from active moments, with their voti;
+  (c) the Elenco showing and letting him edit each thing's standard amounts, loads and times,
+  learnt from recent history and adapted to the context (pasti, esercizi, misure, tragitti).
+  (c) follows Q-49's pick (the history reference); (a)–(b) are a design each, after the
+  attività model (Q-42 (a)).
 
 - 2026-11-24 → his «ap yc» takes (a) on each; delta MOD-62, MOD-63, PAT-106 (proposal §285). **Q-42…Q-45** His §284 (sessions rethought, activities abstracted like the pasto, the effects over
   time): the study `changes/2026-11-14-five-places/activity-study.md` §6. Q-42 the model (a) one
@@ -253,7 +293,7 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   export, the export and loading code losing those tables too — recommended (it is a delete:
   outside «yc», so your answer); (b) keep them as history; (c) decide after the week of use.
 - 2026-10-30 → folded into the spec, his raw notes outside the repo (`check.py` warns when one
-  changes): considerations.txt 80c476d19294 — folded 30 Oct (file of 15 Oct); considerations2 0fed8b127b3f — folded 30 Oct (file of 22 Oct).
+  changes): considerations.txt 3e04d80f865a — folded 25 Nov (file of 16 Nov, proposal §296; the 15 Oct file 80c476d19294 folded 30 Oct); considerations2 0fed8b127b3f — folded 30 Oct (file of 22 Oct).
 - 2026-11-24 → done at his word «can you do a and b? and update the spec with substitution?»:
   880 photos deleted (771 wide copies with a 320 twin, 109 cited nowhere; a list in each folder,
   `deleted-2026-11-24.txt`), then the folders of 13–21 Nov moved off Syncthing to

@@ -41,10 +41,11 @@ export function learntDrop(
 ): number {
   const drops: number[] = [];
   for (const sets of sessions) {
-    const loaded = sets.filter((s) => s.kg !== null && s.reps !== null);
+    // Bodyweight counts as one load (his leg raises: 12 · 10 · 9 were proposed 13 · 13 · 13).
+    const loaded = sets.filter((s) => s.reps !== null);
     if (loaded.length < 2) continue;
-    const top = Math.max(...loaded.map((s) => s.kg!));
-    const at = loaded.filter((s) => s.kg === top);
+    const top = Math.max(...loaded.map((s) => s.kg ?? 0));
+    const at = loaded.filter((s) => (s.kg ?? 0) === top);
     if (at.length < 2) continue;
     drops.push((at[0]!.reps! - at.at(-1)!.reps!) / (at.length - 1));
   }

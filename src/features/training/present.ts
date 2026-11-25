@@ -4,7 +4,7 @@
  * suggested rest of an exercise (E6 `restAfter` on its guide's role), and
  * the step of its load stepper. Numbers through `F` (content.md).
  */
-import { stepFor, type Equipment } from "@/core/engines/training";
+import { learnStep, stepFor, type Equipment } from "@/core/engines/training";
 import { F, type BoxEntry, type State } from "@lifeos/kit";
 import {
   dumbbellStep,
@@ -87,15 +87,27 @@ export function timed(pattern: string | null): boolean {
 }
 
 /**
- * One tap of load for an exercise (TR-02, target.md §7.4): his own step, else its equipment —
- * with no equipment set, dumbbells are still read from its name («Curl manubri»).
+ * One tap of load for an exercise (TR-02, target.md §7.4): his own step, else the step his past
+ * working loads show (`history`), else its equipment — with no equipment set, dumbbells are
+ * still read from its name («Curl manubri»).
  */
 export function stepOf(
   name: string,
   e: { equipment: Equipment | null; loadStepKg: number | null } | undefined,
+  history?: readonly { sets: readonly { warmup: boolean; loadKg: string | null }[] }[],
 ): (kg: number) => number {
   const equipment = e?.equipment ?? (usesDumbbells(name, null) ? "dumbbell" : null);
-  return (kg) => stepFor({ equipment, loadStepKg: e?.loadStepKg ?? null }, kg);
+  const learntStepKg = history
+    ? learnStep(
+        history.flatMap((h) =>
+          h.sets
+            .filter((s) => !s.warmup && s.loadKg !== null)
+            .map((s) => Number(s.loadKg)),
+        ),
+      )
+    : null;
+  return (kg) =>
+    stepFor({ equipment, loadStepKg: e?.loadStepKg ?? null, learntStepKg }, kg);
 }
 
 /** Whether an exercise is done with dumbbells, from its equipment or its name. */

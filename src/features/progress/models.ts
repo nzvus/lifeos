@@ -7,7 +7,20 @@
  * the scores. Pure.
  */
 import { F } from "@lifeos/kit";
-import { REGISTRY, type ScoringModel } from "@/core/engines/judgements";
+import { REGISTRY, type Reference, type ScoringModel } from "@/core/engines/judgements";
+
+/**
+ * What a criterion is judged against, in his words (MOD-43, his Q-49 (a) and §298: every voto's
+ * criterion shows it with its description). `short` for a tile, `line` for «Perché?».
+ */
+export const REFERENCE_WORDS: Record<Reference, { short: string; line: string }> = {
+  fixed: { short: "regola", line: "una regola fissa, uguale per tutti" },
+  personal: { short: "tuo dato", line: "un tuo dato: peso, bisogno, obiettivo" },
+  history: { short: "tua media", line: "la tua media e le ultime volte" },
+  context: { short: "momento", line: "il momento: il piano, l'ora, l'allenamento" },
+  self: { short: "tu", line: "come dici di stare" },
+  voto: { short: "voto", line: "un altro voto" },
+};
 
 type Words = {
   name: string;
@@ -197,6 +210,8 @@ export type ModelPage = {
     why: string;
     /** The default weight as a share of the total, "40 %". */
     share: string;
+    /** What it is judged against (MOD-43): one, or a combination where the worse counts. */
+    against: { short: string; line: string }[];
     /** Its weight's own number and the range it may move in. */
     weight: number;
     min: number;
@@ -220,6 +235,8 @@ export function modelPage(model: ScoringModel): ModelPage {
       key: p.key,
       name: w.parts[p.key]?.name ?? p.key,
       why: w.parts[p.key]?.why ?? p.why,
+      // Against what (the worse counts when more than one), for «Perché?» and the tile.
+      against: p.ref.map((r) => REFERENCE_WORDS[r]),
       share: F.num((p.weight.default / total) * 100, "%"),
       weight: p.weight.default,
       min: p.weight.min,

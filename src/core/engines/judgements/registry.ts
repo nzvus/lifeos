@@ -19,35 +19,56 @@ export const FOOD: ScoringModel = {
   parts: [
     {
       key: "density",
+      ref: ["fixed"] as const,
       weight: w(30, 20, 50),
       why: "Nutrients per 100 kcal: protein × DIAAS, fibre, K, Ca, Fe, Mg, vitamins A/C/D, folate, omega-3.",
     },
     {
       key: "limits",
+      ref: ["fixed"] as const,
       weight: w(20, 15, 100),
       locked: true,
       why: "Free sugars, sodium, saturated and trans fat per 100 kcal: health limits.",
     },
-    { key: "value", weight: w(10, 0, 30), why: "Useful nutrients per euro." },
+    {
+      key: "value",
+      ref: ["fixed"] as const,
+      weight: w(10, 0, 30),
+      why: "Useful nutrients per euro.",
+    },
     {
       key: "fit",
+      ref: ["context"] as const,
       weight: w(10, 0, 30),
       why: "kcal and protein against the block's shares.",
     },
     {
       key: "carbsQuality",
+      ref: ["fixed"] as const,
       weight: w(8, 0, 20),
       why: "Carbs from whole or intrinsic sources; carbs per gram of fibre (10:1 or better).",
     },
     {
       key: "fatQuality",
+      ref: ["fixed"] as const,
       weight: w(7, 0, 20),
       why: "Unsaturated fat against saturated (2:1 or better).",
     },
-    { key: "satiety", weight: w(7, 0, 20), why: "Protein and fibre per 100 kcal." },
-    { key: "variety", weight: w(4, 0, 15), why: "Food groups in the meal." },
+    {
+      key: "satiety",
+      ref: ["fixed"] as const,
+      weight: w(7, 0, 20),
+      why: "Protein and fibre per 100 kcal.",
+    },
+    {
+      key: "variety",
+      ref: ["fixed"] as const,
+      weight: w(4, 0, 15),
+      why: "Food groups in the meal.",
+    },
     {
       key: "timing",
+      ref: ["context"] as const,
       weight: w(4, 0, 15),
       why: "Protein after training; a light meal near bedtime.",
     },
@@ -72,21 +93,29 @@ export const SLEEP: ScoringModel = {
   parts: [
     {
       key: "duration",
+      ref: ["personal"] as const,
       weight: w(35, 25, 50),
       why: "Hours slept in the day, naps included, against the person's need.",
     },
     {
       key: "regularity",
+      ref: ["history"] as const,
       weight: w(35, 30, 100),
       locked: true,
       why: "Bed and wake times against the 7-day mean: regularity predicts mortality better than duration.",
     },
     {
       key: "continuity",
+      ref: ["fixed"] as const,
       weight: w(10, 0, 20),
       why: "Minutes awake inside the night: a broken night rests less than a whole one.",
     },
-    { key: "feel", weight: w(20, 0, 30), why: "The morning check-in." },
+    {
+      key: "feel",
+      ref: ["self"] as const,
+      weight: w(20, 0, 30),
+      why: "The morning check-in.",
+    },
   ],
   sources: ["Windred 2024", "Hirshkowitz 2015", "Ohayon 2017"],
 };
@@ -99,16 +128,28 @@ export const SESSION: ScoringModel = {
   parts: [
     {
       key: "progression",
+      ref: ["history"] as const,
       weight: w(40, 25, 50),
       why: "e1RM, or reps at the same load, against the last sessions.",
     },
-    { key: "volume", weight: w(30, 20, 40), why: "Hard sets against the block's plan." },
+    {
+      key: "volume",
+      ref: ["context"] as const,
+      weight: w(30, 20, 40),
+      why: "Hard sets against the block's plan.",
+    },
     {
       key: "effort",
+      ref: ["context"] as const,
       weight: w(20, 10, 30),
       why: "Reps in reserve within the planned band.",
     },
-    { key: "rests", weight: w(10, 0, 20), why: "Rests within the exercise's range." },
+    {
+      key: "rests",
+      ref: ["fixed"] as const,
+      weight: w(10, 0, 20),
+      why: "Rests within the exercise's range.",
+    },
   ],
   sources: ["Schoenfeld 2017", "Helms 2016 (RIR)", "Grgic 2017"],
 };
@@ -121,17 +162,20 @@ export const WEIGHING: ScoringModel = {
   parts: [
     {
       key: "reliable",
+      ref: ["context"] as const,
       weight: w(30, 20, 100),
       locked: true,
       why: "Morning, fasted, after the toilet, same scale; lowered by the day before. It also weighs the weigh-in in the trend (E4).",
     },
     {
       key: "pace",
+      ref: ["personal", "history"] as const,
       weight: w(40, 25, 55),
       why: "The 7-day trend's slope against the goal's, within 0.25–1 % a week.",
     },
     {
       key: "consistency",
+      ref: ["history"] as const,
       weight: w(30, 10, 40),
       why: "Valid weigh-ins in the last 7 days. The number itself is never judged.",
     },
@@ -147,16 +191,19 @@ export const WATER: ScoringModel = {
   parts: [
     {
       key: "expected",
+      ref: ["context"] as const,
       weight: w(50, 30, 70),
       why: "The day's need (E10) spread over the waking hours, against what was drunk by now.",
     },
     {
       key: "afterTraining",
+      ref: ["context"] as const,
       weight: w(30, 10, 40),
       why: "1.25–1.5 × the estimated sweat within 2 h.",
     },
     {
       key: "spread",
+      ref: ["fixed", "context"] as const,
       weight: w(20, 0, 30),
       why: "Small doses, and little in the 2 h before bed.",
     },
@@ -179,21 +226,25 @@ export const DAY: ScoringModel = {
   parts: [
     {
       key: "dayTargets",
+      ref: ["fixed", "personal", "history", "context"] as const,
       weight: w(40, 30, 60),
       why: "Each macro, limit and the micros as one, by its zone (E5 ranges).",
     },
     {
       key: "recovery",
+      ref: ["voto"] as const,
       weight: w(30, 20, 50),
       why: "The night's score: duration, regularity, how you feel.",
     },
     {
       key: "habits",
+      ref: ["context"] as const,
       weight: w(15, 0, 30),
       why: "What was planned for the day and got done.",
     },
     {
       key: "proteinSpread",
+      ref: ["personal"] as const,
       weight: w(15, 0, 25),
       why: "Meals with at least 0.3 g/kg of protein: three or more full (Areta 2013).",
     },
