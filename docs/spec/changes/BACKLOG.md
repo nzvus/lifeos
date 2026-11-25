@@ -10,6 +10,15 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+- **Q-49** The voti study (`voti-study.md`, Q-46 (a) done): 27 criteria in 6 voti, each judged
+  against a fixed range, a constant of his, his history or the moment's context — 11 already use
+  history or context alone, 3 combine, but nothing says which and the ruler draws all of them
+  as fixed. (a) **recommended** — every criterion declares its reference(s), the fascia's edges
+  come from it, one engine draws the reference as a channel and «Perché?» names it; (b) two
+  numbers per criterion (absolute and relative); (c) voti only fixed, history and context to the
+  andamento. With (a): a combination takes the worse of its references (recommended). Which
+  criteria move to his history first (recommended: sessione rests, sonno duration)?
+
 - **Q-48** The gym's rests and steps, seen replaying his export (proposal §294). (a) The +30 s
   (TR-11) fires when reps fall ≥ 2 from the first to the last set, which is his usual 10 · 9 · 8;
   he rests what the timer says, so the learnt rest climbs (chest press 79 → 124 s in five weeks).
@@ -27,18 +36,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   **recommended with (a)** — before showing him a design, a «critic» pass written in the report:
   the 5 biggest weaknesses of what is shown, checked on the photos (his slide «The Ruthless
   Critic»); (c) leave the rules as they are. Through `/tune-rules`, applied only after his word.
-
-- **Q-46** (*his «procedi yc», 25 Nov: (a), the study first; to Done when the study is written*) His 25 Nov (proposal §291): «per quanto riguarda i voti quando ci sono anche andamenti e
-  monitoraggi… devono essere strutturati in modo diverso, tenendo ben conto questi dati che sono
-  funzione del contesto piuttosto che costanti… ogni cosa può avere sia voti di dati costanti o
-  voti dati da medie e monitoraggi… Anche loro combinazioni… dovremmo rivedere il tutto». A model
-  change (MOD-43 voto, MOD-41 fascia, FD-30…36, ATT): (a) **recommended** — a study first, like
-  `andamento.md`: every voto today, which criteria are fixed ranges (FD-31) and which are against
-  his own history or context (TR-21 e1RM, the water by the hour, sleep regularity), then two or
-  three shapes for the model, his pick, then one engine; (b) change one voto at a time as it is
-  touched; (c) leave the voti as they are until the instruments are done.
-
-## Ready, in order
 
 - **R-291** His gym notes of 25 Nov (proposal §291), bugs to find with his data before any design:
   (a) «Quanto interrompi la sessione gym per poi riprendere, la tile è ancora della vecchia
@@ -162,6 +159,18 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 ## Proposed differently
 
 ## Done
+
+- 2026-11-25 → `changes/2026-11-14-five-places/voti-study.md` (proposal §295); his pick on its §5 is Q-49. **Q-46** (*his «procedi yc», 25 Nov: (a), the study first*) His 25 Nov (proposal §291): «per quanto riguarda i voti quando ci sono anche andamenti e
+  monitoraggi… devono essere strutturati in modo diverso, tenendo ben conto questi dati che sono
+  funzione del contesto piuttosto che costanti… ogni cosa può avere sia voti di dati costanti o
+  voti dati da medie e monitoraggi… Anche loro combinazioni… dovremmo rivedere il tutto». A model
+  change (MOD-43 voto, MOD-41 fascia, FD-30…36, ATT): (a) **recommended** — a study first, like
+  `andamento.md`: every voto today, which criteria are fixed ranges (FD-31) and which are against
+  his own history or context (TR-21 e1RM, the water by the hour, sleep regularity), then two or
+  three shapes for the model, his pick, then one engine; (b) change one voto at a time as it is
+  touched; (c) leave the voti as they are until the instruments are done.
+
+## Ready, in order
 
 - 2026-11-24 → his «ap yc» takes (a) on each; delta MOD-62, MOD-63, PAT-106 (proposal §285). **Q-42…Q-45** His §284 (sessions rethought, activities abstracted like the pasto, the effects over
   time): the study `changes/2026-11-14-five-places/activity-study.md` §6. Q-42 the model (a) one

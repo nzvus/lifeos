@@ -3186,6 +3186,9 @@
     carico» field is empty). Warm-ups: his learnt ramp is his own exactly (8 · 5 · 3 at 50 · 67 ·
     83 %: 8 × 30, 5 × 40, 3 × 50 before 60 kg, as he did on 20 and 25 Nov); they follow the
     proposed load, so (1) was what moved them («i riscaldamenti… non sembrano aggiornarsi»).
+295. **25 Nov, Q-46 (a) written («procedi yc»):** `voti-study.md`. The six voti's 27 criteria,
+    each by what it is judged against (fixed · personal · history · context, or a combination),
+    and three shapes for the model; his pick is Q-49. No code.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
