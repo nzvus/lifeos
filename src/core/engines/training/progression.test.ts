@@ -131,19 +131,31 @@ describe("nextTarget: gated by reps left (v1 ADR-0049)", () => {
       loadKg: "52.5",
     });
   });
-  it("the top of the range at failure holds the load", () => {
-    expect(nextTarget(pull, [at(12, 1), at(12, 0), at(12, 0)])).toMatchObject({
+  it("at failure under the range holds the load (TR-32)", () => {
+    expect(nextTarget(pull, [at(9, 1), at(7, 0)])).toMatchObject({
       reason: "hold_effort",
       loadKg: "50",
-      reps: [12, 12],
+      reps: [8, 12],
     });
   });
-  it("at failure twice in a row: one step lighter", () => {
-    expect(nextTarget(pull, [at(9, 0), at(8, 0)], [at(10, 0), at(8, 0)])).toMatchObject({
+  it("at failure under the range twice in a row: one step lighter", () => {
+    expect(nextTarget(pull, [at(9, 0), at(7, 0)], [at(10, 0), at(7, 0)])).toMatchObject({
       reason: "reduce",
       loadKg: "47.5",
       reps: [8, 12],
     });
+  });
+  it("his R-291 (b): the last set to failure inside the range is the plan working", () => {
+    // Chest press, 16 Nov: 11 · 10 · 7 at 60 kg, RIR 0 on the last; 11 Nov 10 · 9 · 7, RIR 0.
+    // The old gate stepped down to 57,5 kg; both sessions topped the range: one step up.
+    const kg = (reps: number, rir: number | null = null) => set(reps, "60", { rir });
+    expect(
+      nextTarget(
+        GUIDES.horizontal_press,
+        [kg(11), kg(10), kg(7, 0)],
+        [kg(10), kg(9), kg(7, 0)],
+      ),
+    ).toMatchObject({ reason: "add_load", loadKg: "62.5" });
   });
   it("an isolation exercise's last set may go to failure", () => {
     const s = [

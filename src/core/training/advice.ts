@@ -113,13 +113,18 @@ export function adviseExercise(p: {
   const dropped = base.map((s, i) =>
     s.reps === null ? s : { ...s, reps: Math.max(1, s.reps - Math.round(drop * i)) },
   );
-  // After a step up, «back to the bottom» (TR-30) is the LAST set at the bottom of the range:
-  // the first starts higher by his drop, never over the top (decided by Claude, 17 Nov).
+  // «Back to the bottom» (TR-30) is the LAST set at the bottom of the range: the first starts
+  // higher by his drop, never over the top (decided by Claude, 17 Nov). The same after a step
+  // down (R-291 (b): 6 · 4 · 2 came out); never on a hold, where he is under the range by his
+  // own sets (lateral raises 12 · 10 · 9 would be asked 14 · 13 · 12).
   const range = guideOf(p.pattern)?.reps;
   const lastReps = dropped.at(-1)?.reps ?? null;
   const firstReps = dropped[0]?.reps ?? null;
   const lift =
-    plan.reason === "add_load" && range && lastReps !== null && firstReps !== null
+    (plan.reason === "add_load" || plan.reason === "reduce") &&
+    range &&
+    lastReps !== null &&
+    firstReps !== null
       ? Math.max(0, Math.min(range[0] - lastReps, range[1] - firstReps))
       : 0;
   const proposed = dropped.map((s) =>

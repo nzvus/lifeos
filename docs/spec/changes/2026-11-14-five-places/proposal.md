@@ -3162,6 +3162,29 @@
     the minutes' tile, the voto 79, the cube and «Riprendi» (`LIFEOS/review/2026-11-25/riprendi/`).
     Noted, not changed: an in-progress session is drawn hatched as a «previsto» (VIS-22), from its
     status; whether «in corso» needs its own look is his to say.
+294. **25 Nov, R-291 (b) first part, «ap yc» (decided by Claude, undo: revert the commit).** His
+    export of 25 Nov replayed: `adviseExercise` for every exercise of every done session, from
+    the sessions before it, against what he did (script kept out of the repo). Three causes found,
+    each with a test:
+    (1) He taps RIR on the last set and takes it to 0 on purpose; TR-32 read every RIR 0 as «too
+    hard», so two sessions in a row stepped the load down and kept it there: chest press
+    proposed 6 · 4 · 2 at 57,5 kg on 16, 20 and 25 Nov while he did 11 · 10 · 7, 11 · 10 · 8,
+    12 · 10 · 7 at 60; shoulder press 6 · 5 · 4 at 27,5 against his 10 · 10 · 10 and
+    12 · 12 · 9 at 30; lat pulldown and incline press the same. Now RIR 0 gates only a set that
+    also fell under the range (TR-32 changed). Replayed after: chest press 10 · 8 · 6 at 60, then
+    62,5 once both sessions topped the range.
+    (2) After a step down the reps came out under the range (6 · 4 · 2): the last set is now
+    lifted to the bottom after a step down too, as after a step up (TR-30). Not on a hold: there
+    lifting asked 14 · 13 · 12 of lateral raises he does 12 · 10 · 9, so it stays off.
+    (3) Bodyweight sets had no learnt drop (it needed a load): leg raises 12 · 10 · 9 were
+    proposed 13 · 13 · 13; now 13 · 12 · 11 (TR-31).
+    Seen and not changed (→ Q-48): the rest's +30 s (TR-11) fires on his usual drop of 2–3 reps
+    over three sets in almost every session, and since he rests what the timer says, the learnt
+    median climbs with it: chest press 79 s (19 Oct) → 124 s (25 Nov), shoulder press 109 → 143 s,
+    lateral raise 60 → 103 s (from the replay). And the shoulder press is proposed 32,5 kg for
+    three sessions while he stays at 30: one step may not exist on that machine (its «passo
+    carico» field is empty). Warm-ups follow the proposed load, so (1) moved them too; their ramp
+    is checked next.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

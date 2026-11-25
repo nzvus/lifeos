@@ -132,6 +132,36 @@ describe("what gym mode proposes for an exercise", () => {
     expect(curl(six)).toEqual([11, 10, 9]);
   });
 
+  it("his R-291 (b): after a step down, no proposed set under the range (TR-30, TR-32)", () => {
+    // At failure under the range twice with a drop of 2 a set: 8 · 6 · 4 came out at the lighter
+    // load; the last set is lifted to the bottom (8) and the first never over the top.
+    const fail = (reps: number[]) =>
+      sets("50", reps).map((x, i, a) => (i === a.length - 1 ? { ...x, rir: 0 } : x));
+    const a = adviseExercise({
+      pattern: "vertical_pull",
+      unilateral: false,
+      history: [
+        session("2026-11-01", fail([8, 6, 4])),
+        session("2026-11-05", fail([8, 6, 4])),
+      ],
+      timing,
+    });
+    expect(a.proposed[0]?.loadKg).toBe("47.5");
+    expect(a.proposed.map((s) => s.reps)).toEqual([12, 10, 8]);
+  });
+
+  it("his R-291 (b): a bodyweight exercise loses his usual reps a set (TR-31)", () => {
+    // Leg raises 12 · 10 · 9 again and again were proposed 13 · 13 · 13.
+    const bw = (reps: number[]) => sets("0", reps).map((x) => ({ ...x, loadKg: null }));
+    const a = adviseExercise({
+      pattern: "leg_raise",
+      unilateral: false,
+      history: ["01", "03", "05"].map((d) => session("2026-11-" + d, bw([12, 10, 9]))),
+      timing,
+    });
+    expect(a.proposed.map((s) => s.reps)).toEqual([13, 11, 10]);
+  });
+
   it("a session cut short does not lower the next: as many sets as the more of the last two", () => {
     const cut = [...history.slice(0, 2), session("2026-10-01", sets("60", [10]))];
     const a = adviseExercise({
