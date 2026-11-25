@@ -7408,6 +7408,97 @@ html {
 .k-cwhy {
   background: color-mix(in srgb, var(--id) 14%, transparent);
 }
+/* a tile's reference marks before its name (MOD-43, §299 (d)): small, muted, never alone —
+   the words come with the pick */
+.k-crefs {
+  display: inline-flex;
+  flex: none;
+  gap: 1px;
+  color: var(--muted);
+}
+/* §300, proposals for his pick: a reference read from the tile before any word. Texture and
+   shape, never colour (colour is the criterion's, VIS-20). */
+/* «edge»: the mark in a corner tab, the tile's edge by the reference */
+.k-ctile.look-edge {
+  position: relative;
+  padding-top: 12px;
+}
+.k-ctile.look-edge .k-crefs {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 2px 5px 2px 4px;
+  border-radius: 8px 0 8px 0;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  color: var(--ink);
+}
+.k-ctile.look-edge.ref-fixed {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent);
+}
+.k-ctile.look-edge.ref-personal {
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--ink) 45%, transparent);
+}
+.k-ctile.look-edge.ref-history {
+  outline: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
+  outline-offset: -1px;
+}
+.k-ctile.look-edge.ref-context {
+  outline: 2px dotted color-mix(in srgb, var(--ink) 45%, transparent);
+  outline-offset: -2px;
+}
+.k-ctile.look-edge.ref-self {
+  border-radius: 18px;
+}
+.k-ctile.look-edge.ref-voto {
+  outline: 3px double color-mix(in srgb, var(--ink) 40%, transparent);
+  outline-offset: -3px;
+}
+/* «bar»: the bar draws its reference — ruler ticks at 40 and 70, his usual band, what the moment
+   still allows hatched, a pin at the end for his own target, dots for his own word */
+.k-ctile.look-bar > .k-track {
+  position: relative;
+  overflow: visible;
+}
+.k-ctile.look-bar .k-rtick {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+  opacity: 0.55;
+}
+.k-ctile.look-bar .k-rband {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  border: 1px solid color-mix(in srgb, var(--ink) 60%, transparent);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.k-ctile.look-bar .k-rnow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--id) 70%, transparent) 0 2px,
+    transparent 2px 5px
+  );
+}
+.k-ctile.look-bar .k-rpin {
+  position: absolute;
+  right: -2px;
+  top: -5px;
+  bottom: -5px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+.k-ctile.look-bar.ref-self > .k-track {
+  background: radial-gradient(circle, color-mix(in srgb, var(--id) 45%, transparent) 1.5px, transparent 2px)
+    0 50% / 6px 100% repeat-x;
+}
 /* its reference under it, a size smaller (MOD-43, his §298) */
 .k-cref {
   display: block;

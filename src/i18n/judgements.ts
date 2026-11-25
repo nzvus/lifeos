@@ -203,12 +203,14 @@ export const MODEL_WORDS: Record<string, ModelWords> = {
 export function criterionNote(
   model: string,
   key: string,
-): { why?: string; against?: string } {
+): { why?: string; against?: string; refs?: readonly string[] } {
   const why = MODEL_WORDS[model]?.parts[key]?.why;
   const ref = refOf(model, key);
   return {
     ...(why ? { why } : {}),
-    ...(ref ? { against: ref.map((r) => REFERENCE_WORDS[r].line).join(" · ") } : {}),
+    ...(ref
+      ? { against: ref.map((r) => REFERENCE_WORDS[r].line).join(" · "), refs: ref }
+      : {}),
   };
 }
 

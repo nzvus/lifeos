@@ -350,3 +350,32 @@ describe("every voto: a criterion picked says what it measures and against what 
     expect(h).not.toContain("k-cwhy");
   });
 });
+
+// §299 (d), his «yc»: what a criterion is judged against, as a small mark on its tile (MOD-43).
+describe("a tile's reference mark (MOD-43, PAT-51)", () => {
+  it("a mark per reference before the name, its words in the tile's label", () => {
+    const h = renderToStaticMarkup(
+      <CriteriaTiles
+        data={{
+          value: 60,
+          parts: [
+            {
+              name: "Ritmo",
+              key: "pace",
+              score: 0.6,
+              weight: 1,
+              refs: ["personal", "history"],
+              against: "rispetto a un tuo dato · rispetto alla tua media",
+            },
+          ],
+          missing: [],
+        }}
+      />,
+    );
+    expect(h.match(/class="k-crefs"/g)).toHaveLength(1);
+    expect(
+      h.split('class="k-crefs"')[1]!.split('class="nm"')[0]!.match(/<svg/g),
+    ).toHaveLength(2);
+    expect(h).toContain("rispetto alla tua media");
+  });
+});

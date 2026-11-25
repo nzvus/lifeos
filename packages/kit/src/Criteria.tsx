@@ -12,6 +12,7 @@
 import type { CSSProperties } from "react";
 import { Condensed } from "./Condensed";
 import { FitLine } from "./FitLine";
+import { Glyph } from "./Glyph";
 import { Verdict } from "./Verdict";
 import type { HeatLevel } from "./nutrient-rows";
 import { F, MET, PART } from "./format";
@@ -33,6 +34,12 @@ export type CriteriaData = {
     why?: string;
     /** What it is judged against, in words («rispetto alla tua media…»; MOD-43, his §298). */
     against?: string;
+    /** The same as kinds (MOD-43 `Reference`): drawn as a small mark on the tile (§299 (d)). */
+    refs?: readonly string[];
+    /** His usual range on this criterion, 0–1 (a history reference's band, §300 «bar»). */
+    refBand?: readonly [number, number];
+    /** What the moment still allows by now, 0–1 (a context reference's «by now», §300). */
+    refNow?: number;
   }[];
   /** Criteria that do not count here, each with why: «valore (manca il prezzo)». */
   missing: string[];
@@ -183,6 +190,51 @@ export type CriteriaFilter = {
   onPick: (key: string) => void;
 };
 
+/** A reference's mark (MOD-43; his «yc» on §299 (d)): a rule, his data, his average, the
+ *  moment, his word, another voto. Its words come with the pick and in the tile's label. */
+const REF_ICON: Record<string, string> = {
+  fixed: "ruler-measure",
+  personal: "user",
+  history: "trending-up",
+  context: "clock",
+  self: "mood-smile",
+  voto: "star",
+};
+/** The bar's reference drawn on it («bar» look, §300): each mark only where its data is. */
+function RefMarks({
+  refs,
+  v,
+  band,
+  now,
+}: {
+  refs: readonly string[];
+  v: number;
+  band?: readonly [number, number] | undefined;
+  now?: number | undefined;
+}) {
+  const at = (x: number) => ({ left: x + "%" });
+  return (
+    <>
+      {refs.includes("fixed") && (
+        <>
+          <i className="k-rtick" style={at(PART)} />
+          <i className="k-rtick" style={at(MET)} />
+        </>
+      )}
+      {refs.includes("history") && band && (
+        <i
+          className="k-rband"
+          style={{ left: pct(band[0]) + "%", width: pct(band[1] - band[0]) + "%" }}
+        />
+      )}
+      {refs.includes("context") && now !== undefined && pct(now) > v && (
+        <i className="k-rnow" style={{ left: v + "%", width: pct(now) - v + "%" }} />
+      )}
+      {refs.includes("personal") && <i className="k-rpin" />}
+    </>
+  );
+}
+
 const TONES = [1, 0.75, 0.55, 0.38, 0.22];
 /** The voto's band as the misure's arrows (§146): ≥ 70 two up, ≥ 40 one up, under it one down. */
 const level = (v: number): HeatLevel => (v >= MET ? "good" : v >= PART ? "fair" : "bad");
@@ -199,14 +251,23 @@ const TWO_ROWS = 6;
  * (MOD-61 `split`) in the criterion's colour. Past six they scroll sideways; what does not count
  * comes last, dim tiles with «–», its reason on hover and for a screen reader.
  */
+/**
+ * How a tile shows its reference (his §300, proposals for his pick): «mark» a small icon before
+ * the name; «edge» the icon in a corner tab and the tile's edge textured by the reference; «bar»
+ * the bar itself draws what it is measured against (ruler ticks, his band, «by now», a pin).
+ */
+export type RefLook = "mark" | "edge" | "bar";
+
 export function CriteriaTiles({
   data,
   planned = false,
   filter,
+  refLook = "mark",
 }: {
   data: CriteriaData;
   planned?: boolean;
   filter?: CriteriaFilter;
+  refLook?: RefLook;
 }) {
   const parts = data.parts.map((q, i) => ({
     ...q,
@@ -233,13 +294,30 @@ export function CriteriaTiles({
       <button
         key={q.k}
         type="button"
-        className={"k-ctile" + (lost < 0.5 ? " full" : "") + state(q.k)}
+        className={
+          "k-ctile" +
+          (lost < 0.5 ? " full" : "") +
+          state(q.k) +
+          (q.refs?.length ? " look-" + refLook + " ref-" + q.refs.join(" ref-") : "")
+        }
         style={id(q.i)}
         aria-pressed={filter?.picked === q.k}
-        aria-label={`${q.name}: ${F.n(q.got, 0)} su ${F.n(q.max, 0)}`}
+        aria-label={
+          `${q.name}: ${F.n(q.got, 0)} su ${F.n(q.max, 0)}` +
+          (q.against ? ", " + q.against : "")
+        }
         {...(filter ? { onClick: () => filter.onPick(q.k) } : {})}
       >
         <FitLine className="k-line g1">
+          {q.refs && q.refs.length > 0 && (
+            <span className="k-crefs" aria-hidden="true">
+              {q.refs.map((r) =>
+                REF_ICON[r] ? (
+                  <Glyph key={r} of={{ icon: REF_ICON[r] }} size="xs" />
+                ) : null,
+              )}
+            </span>
+          )}
           <span className="nm">{wide.includes(q.k) ? q.name : (q.short ?? q.name)}</span>
           <b className="k-num b3">{lost >= 0.5 ? "−" + F.n(lost, 0) : "✓"}</b>
           <Verdict level={level(q.v)} />
@@ -261,6 +339,9 @@ export function CriteriaTiles({
             ))
           ) : (
             <span className="k-seg" style={{ width: q.v + "%" }} />
+          )}
+          {refLook === "bar" && (
+            <RefMarks refs={q.refs ?? []} v={q.v} band={q.refBand} now={q.refNow} />
           )}
         </span>
       </button>
@@ -316,7 +397,12 @@ export function CriteriaTiles({
           : [tile(q)];
       })}
       {/* his §281: one row that scrolls sideways; two rows, scrolling as one, from 6 tiles on */}
-      <div className={"k-ctiles" + (count >= TWO_ROWS ? " two" : "")}>
+      {/* keyed by the pick: a tile picked near the edge scrolled the row, and the row kept it
+          after that tile left it (the first tile showed cut, §299 (c)); a new row starts at 0 */}
+      <div
+        key={"row:" + (filter?.picked ?? "")}
+        className={"k-ctiles" + (count >= TWO_ROWS ? " two" : "")}
+      >
         {rest.map(tile)}
         {data.missing.map((m) => {
           const [name, reason] = why(m);

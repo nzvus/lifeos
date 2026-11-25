@@ -3261,6 +3261,27 @@
     words, not yet on the ruler (Claude's «altro» of §298) — next, if he wants it; (e) the
     reference is per kind, not per criterion («rispetto al momento» does not say «al piano di
     oggi») — a sentence per criterion would fix it, more words to keep.
+300. **25 Nov, his words on §299 (d), with «yc» (verbatim):** «" what a criterion is judged against"
+    se le cateegorie sono fisse potremmo valutare di mettere delle icone apposite, fare un kit
+    apposito, identificabile persino dalla tile, in stile, colore, e eventualmente icona. o
+    cos'altro? stupiscimi». Taken as: the six references (MOD-43) get their own look as a kit
+    family, read from the tile before any word; options built as real kit pieces in the gallery,
+    photos, his pick (design.md rules 1–3).
+301. **25 Nov, §299 (c) fixed and §300 built as three looks («yc»).** (c) the tile row is keyed by
+    the pick, so it starts at 0 (no cut first tile). §300: each reference has a mark (rule
+    `ruler-measure`, his data `user`, his average `trending-up`, the moment `clock`, his word
+    `mood-smile`, another voto `star`), and three looks for his pick, in `/kit` «Riferimenti»
+    (photos `LIFEOS/review/2026-11-25/voti-pick/320-refs.png`, `390-refs.png`): **A** the mark
+    before the name; **B** the mark in a corner tab and the tile's edge by the reference (solid ·
+    underline · dashed · dotted · round · double); **C, recommended** — the bar draws what it is
+    measured against: the 40 and 70 ticks for a rule, his usual band for his average, what the
+    moment still allows hatched to «by now», a pin at the end for his own target, dots for his
+    word (dense instruments, his 20 Nov). Texture and shape only: colour stays the criterion's
+    (VIS-20). Critic pass: (1) C's band reads as a box, thinner would read as a range; (2) the
+    band and «by now» are samples until R-298 (3) gives them from his data — never shown
+    without data (PRD-22); (3) B's six edges are many to learn; (4) A alone says little at
+    320; (5) a combination (ritmo: his data + his average) draws two marks, fine in A and C,
+    crowded in B's tab.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
