@@ -3358,6 +3358,32 @@
     is Q-50. Found: every learnt value is computed in its own place, none is shown on the
     object's page, and the food prefills the **last** quantity, not the usual one.
 
+310. **25 Nov, his «yc» on Q-50.** Taken as (a): one «Di solito» Box on every object page
+    (PAT-107), MOD-51 reading the standard (set > the median of the last 8 in its context > in
+    any context > the last > «stima»). Decided by Claude (undo: revert): his own value is one
+    number for every context (for a food, the stored «dose» the assunzioni already use), the
+    context only cuts the learnt one; food first (the role of the meal, `mealRoleAt`).
+    Built on #392 (decided by Claude, undo: revert): the tiles go in the cibo's and each marca's
+    own value row, not a new Box (memory: never a new frame); a meal's tile only where it differs
+    from the usual. Checked on his 25 Nov export (local): 33 ingredienti used in 30 days have a
+    usual; for 6 it differs from the last (latte proteico last 430 ml, usual 180; grana last 30 g,
+    usual 10); the first median rounded his 7,2 g capsule to 7 — fixed (2 decimals). Saving the
+    tile: «Salvato · Annulla», «Di solito · tuo 180 g» after a reload. Photos:
+    `LIFEOS/review/2026-11-25/di-solito/`.
+
+311. **25 Nov, his words while slice 2 of Q-50 was being built (verbatim):** «devo poter essere in
+    grado di modificare i valori degli oggetti nell'elenco,magari facciamo come per i titoli?. si
+    deve poter cambiare qualsiasi tile che apporta un dato». Taken as (Claude, «yc» standing):
+    PAT-13 reaches every tile — a tile that shows a stored value of the object becomes editable
+    where it is, on a tap, as the name does; leaving saves, toast «Salvato · Annulla». A learnt or
+    computed tile (a median, a voto, a total) edits the value it comes from when there is one
+    (the «Di solito» tile sets his own quantity), else it is not a door to edit. First the
+    «Di solito» tiles (#392), then every tile of the Elenco's object pages (R-311).
+    His next message, at once (verbatim): «cioè intendo che nei pasti non devi poter modificare i
+    macro, ma ingredienti quantità, nome, nome marca, dettagli marca..ecc». Taken as: the same
+    rule — a pasto's macros are computed (totals = parts), never edited; its ingredienti, their
+    quantità, its name, a marca's name and details are stored, each edited on its tile.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

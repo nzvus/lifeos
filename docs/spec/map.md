@@ -69,7 +69,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ### features/food (6)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/food/Composer.tsx` | 751 | Box, Field, Nutrients, PageHeader | 6 input | 8 |
+| `features/food/Composer.tsx` | 753 | Box, Field, Nutrients, PageHeader | 6 input | 8 |
 | `features/food/EstimateFields.tsx` | 81 | Field | — | 8 |
 | `features/food/FoodSearch.tsx` | 137 | Find, Glyph | — | 8 |
 | `features/food/IntakeForm.tsx` | 124 | Field, PageHeader | 1 form | 1 |

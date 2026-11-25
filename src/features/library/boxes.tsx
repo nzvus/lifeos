@@ -104,6 +104,34 @@ function facts(
   ];
 }
 
+/**
+ * «Di solito» (PAT-107, his §311): his usual quantity first, then each meal's when they differ;
+ * any of them typed sets his own, which then wins in every meal (MOD-51).
+ */
+function usualFacts(
+  usual: LibraryRow["usual"],
+  unit: string,
+  save: Save | undefined,
+): Fact[] {
+  if (!usual) return [];
+  const edit = (value: number) =>
+    save ? { edit: { value, save: (n: number) => save("dose", n) } } : {};
+  return [
+    {
+      key: "usual",
+      label: usual.set ? W.facts.mine : W.facts.usual,
+      shown: F.num(usual.value, unit),
+      ...edit(usual.value),
+    },
+    ...usual.roles.map((r) => ({
+      key: "usual:" + r.role,
+      label: W.facts.roles[r.role],
+      shown: F.num(r.value, unit),
+      ...edit(r.value),
+    })),
+  ];
+}
+
 /** «Nutrienti» (the misura picked, in depth) | «Usato in» (the pasti with it), his §217. */
 /** The focus views' keys → the catalog's fields: «micro:vitD», «kind:fiber:pectin» (his §224). */
 const estimateField = (key: string): string | null => {
@@ -299,22 +327,26 @@ export function FoodPlanBox({
       },
       slots: foodSlots(),
       misure: misure(shown, saver("product", p.id)),
-      facts: marked(
-        facts(
-          p.values,
-          p.perKg,
-          saver("product", p.id),
-          p.packs,
-          undefined,
-          onPack && p.id
-            ? {
-                add: (n) => onPack.addPack(p.id!, n, unit),
-                set: (id, n) => onPack.setPack(id, n, unit),
-              }
-            : undefined,
+      // its own usual first; typed, it sets his own on the cibo (PAT-107)
+      facts: [
+        ...usualFacts(p.usual, unit, saver("food", r.foodId)),
+        ...marked(
+          facts(
+            p.values,
+            p.perKg,
+            saver("product", p.id),
+            p.packs,
+            undefined,
+            onPack && p.id
+              ? {
+                  add: (n) => onPack.addPack(p.id!, n, unit),
+                  set: (id, n) => onPack.setPack(id, n, unit),
+                }
+              : undefined,
+          ),
+          r.food.doubts,
         ),
-        r.food.doubts,
-      ),
+      ],
       halves: halves(
         shown,
         r.food.usedIn,
@@ -347,16 +379,19 @@ export function FoodPlanBox({
       actions={actions}
       slots={foodSlots()}
       misure={misure(r.food, saver("food", r.foodId))}
-      facts={marked(
-        facts(
-          r.values,
-          cents !== undefined ? cents / 10 : null,
-          saver("food", r.foodId),
-          ps.flatMap((p) => p.packs ?? []),
-          groupWord,
+      facts={[
+        ...usualFacts(r.usual, unit, saver("food", r.foodId)),
+        ...marked(
+          facts(
+            r.values,
+            cents !== undefined ? cents / 10 : null,
+            saver("food", r.foodId),
+            ps.flatMap((p) => p.packs ?? []),
+            groupWord,
+          ),
+          r.food.doubts,
         ),
-        r.food.doubts,
-      )}
+      ]}
       factsLabel={W.facts.row}
       // what does not sit together (FD-08), then its barcode band, under its values (his §226)
       {...(r.food.doubts?.length || (onCode && r.foodId)

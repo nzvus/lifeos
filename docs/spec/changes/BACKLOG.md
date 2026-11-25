@@ -10,13 +10,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-- **Q-50** R-296 (c), the standards in the Elenco (proposal §309, study
-  `changes/2026-11-14-five-places/standards-study.md`): what he usually uses (quantity, load,
-  reps, rest, time), set by him > learnt in its context (the median of the last 8, the meal's
-  slot, the scheda) > «stima». How does he see and edit it? (a) one «Di solito» Box on every
-  object page, a tile per number, edited in place (recommended) · (b) the learnt value as the
-  form fields' placeholder · (c) only the engine behind the prefills, nothing shown.
-
 - **R-291** His gym notes of 25 Nov (proposal §291), bugs to find with his data before any design:
   (a) «Quanto interrompi la sessione gym per poi riprendere, la tile è ancora della vecchia
   versione» — *built 25 Nov on #387 (§293)*; (b) «i volumi e durate e
@@ -143,6 +136,13 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Done
 
+- 2026-11-25 → his «yc» (proposal §310): (a), the «Di solito» Box (PAT-107) and MOD-51 reading the standard; built in slices on #392. **Q-50** R-296 (c), the standards in the Elenco (proposal §309, study
+  `changes/2026-11-14-five-places/standards-study.md`): what he usually uses (quantity, load,
+  reps, rest, time), set by him > learnt in its context (the median of the last 8, the meal's
+  slot, the scheda) > «stima». How does he see and edit it? (a) one «Di solito» Box on every
+  object page, a tile per number, edited in place (recommended) · (b) the learnt value as the
+  form fields' placeholder · (c) only the engine behind the prefills, nothing shown.
+
 - 2026-11-25 → his «yc» (proposal §292): (a)(b) on #388 (design.md `paths:`, the critic pass);
   the rest of (a) on the cleanup PR — the project CLAUDE.md 128 → 84 lines, 1 495 → 1 183 words:
   only repeats removed (what `.claude/rules/spec.md`, the SessionStart hook, the global
@@ -185,6 +185,14 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   touched; (c) leave the voti as they are until the instruments are done.
 
 ## Ready, in order
+
+- **R-311** His 25 Nov (proposal §311, verbatim there): «si deve poter cambiare qualsiasi tile
+  che apporta un dato», «come per i titoli» — every tile of an Elenco object page that shows a
+  stored value is edited in place on a tap (PAT-13, delta); learnt tiles set the value they come
+  from; his next words: «nei pasti non devi poter modificare i macro, ma ingredienti quantità,
+  nome, nome marca, dettagli marca..ecc» (computed = not editable). First: the «Di solito» tiles
+  on #392; then a sweep of the object pages (the pasto first: its ingredienti and quantità on
+  their tiles), each tile listed with its field, photos at 320.
 
 - **R-298** The voti change (Q-49 (a), his §297–§298; `voti-study.md` §7–§8): (1) MOD-43 `ref`
   per criterion and «Perché?» naming it; (2) every voto's criteria selectable with their

@@ -22,8 +22,9 @@ import { foodIds, presentDay } from "@/features/day/nutrients";
 import { Composer } from "@/features/food/Composer";
 import { readEntry } from "@/core/entries";
 import { typedEstimate } from "@/core/food/meal";
-import { quantityOf, repeatLines } from "@/features/food/composer";
+import { repeatLines } from "@/features/food/composer";
 import { addContext } from "../kinds";
+import { usualQty } from "@/core/food/choices";
 import { saveMeal } from "./actions";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -106,9 +107,8 @@ export default async function MealPage({
                 initialLines: [
                   {
                     key: one.key,
-                    quantity: quantityOf(one.lastQty ?? "")
-                      ? F.input(Number(quantityOf(one.lastQty ?? "")), 2)
-                      : "100",
+                    // his usual (MOD-51): his own, else the median of his last 8
+                    quantity: usualQty(one) ? F.input(usualQty(one)!.value, 2) : "100",
                   },
                 ],
               }

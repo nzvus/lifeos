@@ -35,7 +35,7 @@ import {
   type ComposerLine,
   type NutrientsData,
 } from "@lifeos/kit";
-import type { FoodChoice, RecipeChoice } from "@/core/food/choices";
+import { usualQty, type FoodChoice, type RecipeChoice } from "@/core/food/choices";
 import type { FoodTargets } from "@/core/day";
 import type { WeightBook } from "@/core/account/weights";
 import type { MicroTarget } from "@/core/engines/targets";
@@ -46,6 +46,7 @@ import { BrandSelect } from "./LinePicks";
 import { FoodSearch } from "./FoodSearch";
 import { ESTIMATE_FIELDS, type EstimateField } from "@/core/food/meal";
 import { mealRoleAt, type RoleBounds } from "@/core/kinds/registry";
+import type { MealRole } from "@/core/kinds/builtins";
 import { plannedAt } from "@/core/entries/timing";
 import {
   clockMinute,
@@ -352,10 +353,11 @@ function Draft({
     setQuery("");
   };
   const add = (c: FoodChoice) => {
-    const last = c.lastQty === null ? null : quantityOf(c.lastQty);
+    // His usual at this meal (MOD-51, Q-50 (a)): his own, else the median of his last 8 here.
+    const usual = usualQty(c, (role || auto || null) as MealRole | null);
     setLines([
       ...lines,
-      { key: c.key, quantity: last ? F.input(Number(last), 2) : DEFAULT_QTY },
+      { key: c.key, quantity: usual ? F.input(usual.value, 2) : DEFAULT_QTY },
     ]);
     setQuery("");
   };
