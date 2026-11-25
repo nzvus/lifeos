@@ -722,15 +722,6 @@ textarea {
   border-top-color: var(--ink);
 }
 
-/* ---------- criteria list (an open box) ---------- */
-.k-parts {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 12px;
-  padding-top: 8px;
-  border-top: 1px solid var(--hairline);
-}
 .k-part {
   display: grid;
   grid-template-columns: 12px minmax(0, 1fr) 88px 28px;
@@ -4164,12 +4155,6 @@ button.k-link {
 .k-row:not(.times) .k-box:has(.k-glyph-lead) > .k-say {
   padding-left: 24px;
 }
-.k-parts {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 8px;
-}
 /* ---------- the parts of the day (UI-77, 30 Oct): a band of the part's sky, empty time dashed ---------- */
 .k-part {
   position: relative;
@@ -5016,12 +5001,6 @@ button.k-link {
   padding-top: 12px;
   border-top: 1px solid var(--hairline);
 }
-/* behind a door the panel's own line is the only one (two lines and two paddings, 19 Nov) */
-.k-doorpanel > .k-parts {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: 0;
-}
 /* its page, from an open box: an icon at the end of the doors' row (his 20 Nov, VIS-40) */
 .k-go {
   display: inline-grid;
@@ -5241,36 +5220,6 @@ html {
   background: var(--band);
   box-shadow: 0 0 0 1px var(--sheet);
 }
-.k-clegend {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--fs-b3);
-  line-height: var(--lh-b3);
-}
-.k-clegend > li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-.k-clegend .nm {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.k-clegend .k-help {
-  white-space: nowrap;
-}
-.k-clegend .k-num {
-  min-width: 2.5em;
-  text-align: right;
-}
 /* a criterion's colour, as a macro's swatch */
 .k-cid {
   display: inline-block;
@@ -5332,15 +5281,6 @@ html {
 }
 .k-cline > .k-cmore {
   margin-left: auto;
-}
-/* why a criterion does not count: its name whole, the reason wraps beside it */
-.k-clegend.why .nm {
-  flex: 0 0 auto;
-}
-.k-clegend.why .k-help {
-  flex: 1 1 auto;
-  white-space: normal;
-  text-align: right;
 }
 /* micros are macro rows (his 19 Nov): no indent of their own */
 .k-kinds.flat {
