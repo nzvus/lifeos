@@ -3046,6 +3046,30 @@
     running gym, a new screen); «lo stesso per gli altri grafici» beyond the cube (the day's
     other instruments: one at a time, after his word on this one).
     Found: a server list on Oggi without a unique key (console warning, not from this change).
+289. **25 Nov, his words on the §288 photos (verbatim):** «ok maybe zoom a little bit 1. per 2
+    sostituisci le scritte con le freccette come nei voti. 3 e 4 non puoi unirli? cumulando le
+    barre per gruppo muscolare e magari cambiando la selezione degli esercizi che credo non
+    funzioni lì con quello. oh magari se seleziono una cosa il grafico si zoomma su quel dettaglio
+    e si vedono anche piu numeri magari sul grafico, non so. anzi, potresti unire anche 1 e 2 nella
+    selezione no? nel senso che con la selezione si trasforma in quello. poi pero magari vorrei
+    qualcosa come il 2 lo stesso. se riesci rendili piu belli e migliori, piu densi ma comunque non
+    brutti o complessi. stupiscimi» — and: «ah le preccie e alcune altre cose come i trattini sono
+    un po disallineati».
+    Read by Claude: (1) the photos larger (2×); (2) «Per esercizio»: the words «record», «pari»,
+    «+0,4 kg» become the voto's chevrons (`Verdict`); (3+4) «Per muscolo» and «Nel tempo» one cut:
+    each session a column stacked by muscle family, a tapped exercise or muscle lights its share;
+    (1+2) a tapped exercise zooms «Le serie» onto it — its sets wide with their numbers, its e1RM
+    over time beside them — while «Per esercizio» stays as the overview; the chevrons and the
+    dashes aligned to their number everywhere (`Verdict`, one fix for every place).
+    And (same morning, verbatim): «comunque ho notato che nella tile di sonno escono cose stupide
+    tipo "ti sono mancate 1h per arrivare a 7h" oltretutto senza tile. devi stare a tempo al testo
+    fuori le tile. e poi non voglio che mi dia info cosi stupide».
+    Built: (a) `Verdict` centred on its number in every place (it was `inline-flex` only in the
+    macro cells; elsewhere its icon sat on the baseline, up to 2,7 px high), the chevrons brought
+    1 px to the dash's line; measured on the digits' ink at 3×, all within 0,3 px
+    (`LIFEOS/review/2026-11-25/align/`). (b) The voto's free sentence (`Criteria` `action`, UI-75)
+    is gone from the kit, so no voto can write a line outside its tiles again (VIS-111); its only
+    writer was the sonno's «ti sono mancati…», dropped: the hours' tile already shows it.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

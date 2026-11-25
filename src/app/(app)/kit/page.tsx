@@ -119,7 +119,6 @@ const SCORE = {
   // one criterion that does not count, with why, and its page (his 19 Nov)
   missing: ["come ti senti (mancano i dati)"],
   how: "/oggi/andamento/come-valutiamo?modello=sleep",
-  action: "ti sono mancati " + F.hm(70) + " per arrivare a " + F.num(7, "h"),
 };
 
 /** Example values, declared so: a board never passes them for the owner's (memory v2-boards-kit). */
