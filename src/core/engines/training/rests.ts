@@ -187,10 +187,17 @@ export function adaptRest(p: {
   seconds: number;
   drops: readonly number[];
   lastRir: number | null;
+  /**
+   * His usual drop (the median of `drops`): the +30 s is for a session worse than usual, never
+   * for his normal 10 · 9 · 8 (Q-48 (a1), 25 Nov: it fired every session and, as he rests what
+   * the timer says, the learnt rest climbed 79 → 124 s). Absent = 0, the old rule.
+   */
+  usual?: number | undefined;
 }): { seconds: number; change: number } {
   const recent = p.drops.slice(0, 3);
   const cap = REST_CAP[p.role];
-  if (recent.filter((d) => d >= 2).length >= 2 && p.seconds < cap) {
+  const over = Math.max(2, (p.usual ?? 0) + 2);
+  if (recent.filter((d) => d >= over).length >= 2 && p.seconds < cap) {
     const s = Math.min(cap, p.seconds + 30);
     return { seconds: s, change: s - p.seconds };
   }

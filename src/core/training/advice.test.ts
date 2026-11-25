@@ -100,9 +100,9 @@ describe("what gym mode proposes for an exercise", () => {
       timing,
     });
     expect(a.restSource).toBe("learnt");
-    // Drops 1, 2, 2 (newest first): two of the last three ≥ 2 → +30 s.
-    expect(a.restS).toBe(110);
-    expect(a.restChange).toBe(30);
+    // Drops 1, 2, 2 (newest first): his usual is 2, so no +30 s (Q-48 (a1), TR-11).
+    expect(a.restS).toBe(80);
+    expect(a.restChange).toBe(0);
     // 40 s for 10 reps: 4 s a rep, its own; the first proposed set is 8 reps.
     expect(a.secPerRep).toBe(4);
     expect(a.setS).toBe(32);

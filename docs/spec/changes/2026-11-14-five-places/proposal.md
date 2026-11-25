@@ -3228,6 +3228,16 @@
     steps added in increments on the timeline (sedentary and active moments); the Elenco showing
     each thing's standard amounts, loads, times learnt from recent history and adapted to the
     context — the same idea as Q-49's history reference. → R-296.
+297. **25 Nov, his answer on Q-48 (b) and «yc» on the rest (verbatim):** «"does the shoulder press
+    machine go up in 5 kg steps?" yes, as many other types of exercises. quindi deve essere un
+    tipo di configurazione settabile, immagino nell'elenco, per ogni esercizio. insieme a tante
+    altri tipi di configurazioni. per il resto yc». Taken as: Q-48 (a1) (the +30 s only for a
+    drop larger than his usual), Q-49 (a) with the worse of a combination's references, sessione
+    rests and sonno duration moved to his history first. Found: the setting exists — each
+    esercizio has «Salto di carico» and «Attrezzo» (machine = 5 kg) in its form (`catalog.ts`),
+    but 21 of his 23 exercises used since 1 Oct have neither (the two with «manubri» are the
+    others); so, decided by Claude (undo: revert): with no value set, the step is learnt from his
+    own working loads (TR-02), the set value still wins. «Tante altre configurazioni» → R-296 (c).
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

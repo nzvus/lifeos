@@ -161,6 +161,7 @@ export function adviseExercise(p: {
     role,
     seconds: learnt.seconds,
     drops,
+    usual: drops.length >= 3 ? median(drops) : 0,
     lastRir: lastWork.at(-1)?.rir ?? null,
   });
   const restS = p.settings?.restS ?? adapted.seconds;

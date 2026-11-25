@@ -18,7 +18,9 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   stored load is always the total, with the text as typed and a «circa» flag. Load step:
   2,5 kg from 20 kg, else 1 kg. Dumbbells step by the rack's next pair: 1 kg a dumbbell under
   10 kg, 2 kg from 10 kg (the total moves by twice that). An exercise's own «Salto di carico»
-  wins; else by its equipment: manubri as above, macchina 5 kg, cavi 2,5 kg, anything else the
+  wins; else dumbbells as above; else the step his own working loads show (the smallest gap
+  between three or more distinct loads, 0,5–10 kg; his 25 Nov «yes, as many other types of
+  exercises», `learnStep`); else by its equipment: manubri as above, macchina 5 kg, cavi 2,5 kg, anything else the
   default (`target.md` §7.4, his «ap yc» of 17 Nov). Its «Lati»: insieme · un lato alla volta
   (TR-13) · insieme with the load typed per side. [TRAIN-19, TRAIN-27, TRAIN-31, E6]
   — Today: built (`schema/facts.ts` `loadEntry`, `equipment.ts` `stepFor`, `sidesOf`); «carico
@@ -53,8 +55,10 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   90 s, isolation and core 60 s. Shown with its source («tua media 78 s»). [TRAIN-03,
   TRAIN-14, TRAIN-05, tr §5.4, E6; ACSM 2009, Schoenfeld 2016, Singer 2024] — Today: built
   (`rests.ts` `learntRest`).
-- **TR-11** **Adaptive:** +30 s (up to the cap) when reps fall ≥ 2 across sets at the top load
-  in 2 of the last 3 sessions; −15 s (not below 60 s) when they never fell in the last 3 and
+- **TR-11** **Adaptive:** +30 s (up to the cap) when reps fall across sets at the top load by
+  ≥ 2 **and** ≥ his usual fall + 2 (the median of his sessions) in 2 of the last 3 sessions — a
+  session worse than usual, never his normal 10 · 9 · 8 (Q-48 (a1), 25 Nov: it fired every
+  session and his learnt rest climbed 79 → 124 s); −15 s (not below 60 s) when they never fell in the last 3 and
   the last set's RIR was ≥ 2. Proposed, shown with the change. [TRAIN-03, TRAIN-11, tr §5.4]
   — Today: built (`adaptRest`).
 - **TR-12** After a warm-up set: his median rest after warm-ups (≥ 5), else 45 s, within

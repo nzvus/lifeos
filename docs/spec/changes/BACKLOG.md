@@ -19,16 +19,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   andamento. With (a): a combination takes the worse of its references (recommended). Which
   criteria move to his history first (recommended: sessione rests, sonno duration)?
 
-- **Q-48** The gym's rests and steps, seen replaying his export (proposal §294). (a) The +30 s
-  (TR-11) fires when reps fall ≥ 2 from the first to the last set, which is his usual 10 · 9 · 8;
-  he rests what the timer says, so the learnt rest climbs (chest press 79 → 124 s in five weeks).
-  Options: **(a1) recommended**: +30 s only when the drop is larger than his own usual drop (the
-  learnt one, TR-31) — the rest moves when a session goes worse than usual, never for his normal
-  pattern; (a2) count ≥ 2 reps lost per set, not in total; (a3) keep it. (b) The shoulder press
-  is proposed 32,5 kg three times while he stays at 30: does that machine go up by 5 kg? If
-  so, its «passo carico» set to 5 fixes it (one field on the exercise; Claude cannot write
-  production).
-
 - **Q-47** From his Hints (proposal §292; Boris Cherny: «try to keep it as short as you can»):
   (a) **recommended** — `.claude/rules/design.md` gets `paths:` (UI files only: `src/app/**`,
   `src/features/**`, `packages/kit/**`), so the 260 lines load only when a screen is touched; the
@@ -159,6 +149,16 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 ## Proposed differently
 
 ## Done
+
+- 2026-11-25 → his «yes… deve essere un tipo di configurazione settabile… per il resto yc» (proposal §297): (a1) built on #389 (TR-11); (b) the step learnt from his loads when «Salto di carico» is empty (TR-02), the field stays in the esercizio's form; «tante altre configurazioni» → R-296 (c). **Q-48** The gym's rests and steps, seen replaying his export (proposal §294). (a) The +30 s
+  (TR-11) fires when reps fall ≥ 2 from the first to the last set, which is his usual 10 · 9 · 8;
+  he rests what the timer says, so the learnt rest climbs (chest press 79 → 124 s in five weeks).
+  Options: **(a1) recommended**: +30 s only when the drop is larger than his own usual drop (the
+  learnt one, TR-31) — the rest moves when a session goes worse than usual, never for his normal
+  pattern; (a2) count ≥ 2 reps lost per set, not in total; (a3) keep it. (b) The shoulder press
+  is proposed 32,5 kg three times while he stays at 30: does that machine go up by 5 kg? If
+  so, its «passo carico» set to 5 fixes it (one field on the exercise; Claude cannot write
+  production).
 
 - 2026-11-25 → `changes/2026-11-14-five-places/voti-study.md` (proposal §295); his pick on its §5 is Q-49. **Q-46** (*his «procedi yc», 25 Nov: (a), the study first*) His 25 Nov (proposal §291): «per quanto riguarda i voti quando ci sono anche andamenti e
   monitoraggi… devono essere strutturati in modo diverso, tenendo ben conto questi dati che sono
