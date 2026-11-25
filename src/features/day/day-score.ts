@@ -13,9 +13,10 @@
  * Built from the day box's data (`presentDay`), so the bars and the score
  * read the same numbers.
  */
+import { criterionNote } from "@/i18n/judgements";
 import type { BoxEntry, HeatZone, NutrientsData } from "@lifeos/kit";
 import type { Day, DayItem, FoodTargets } from "@/core/day";
-import { DAY, score } from "@/core/engines/judgements";
+import { DAY, refOf, score } from "@/core/engines/judgements";
 import { rangeScore, type MicroTarget } from "@/core/engines/targets";
 import { addDays, type IsoDate } from "@/core/engines/time";
 import { lineTotals } from "@/core/food/totals";
@@ -141,6 +142,7 @@ export function dayScore(p: {
       name: WORDS[q.key] ?? q.key,
       key: q.key,
       short: SHORT[q.key] ?? WORDS[q.key] ?? q.key,
+      ...criterionNote(s.model, q.key, refOf(s.model, q.key)),
       score: q.score,
       weight: q.weight,
     })),
