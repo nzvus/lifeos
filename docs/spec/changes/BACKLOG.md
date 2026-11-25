@@ -80,8 +80,9 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   sonno's «ti sono mancati…»). Photos `LIFEOS/review/2026-11-25/cube2/index.html`.
   #385 merged. His §290 («yc ap» on §289): the runs as tiles in one sideways row, and his «testo
   fuori le tile» as a pattern — every voto in the app as tiles (Box, «Il giorno»), on #386
-  (undo in §290). Next, not started: the three layers and the zoom-on-pick on acqua, pesata,
-  sonno, dose (four screens: one at a time, photos, his word).
+  (undo in §290). #386 merged with kit-shots red (photos re-tinted by the shorter voto boxes).
+  His «ap yc» (25 Nov afternoon): the water's three layers on #387 with the retaken photos (undo
+  in §290). Next: pesata, sonno, dose the same way, one screen at a time, each shown first.
 - **Run of 24 Nov, late night, «ap yc»**: #383 merged; his §273 built on `andamento-tiles`
   (proposal §274, undo there): the assunzione's dose tile is its instrument, grown in place when
   open. Photos `LIFEOS/review/2026-11-24/dose/dose-sheet.png`. His «ap yc» approved it (§275);
