@@ -11,15 +11,15 @@ import { refOf, type Reference } from "@/core/engines/judgements";
  * criterion shows it with its description). `short` for a tile, `line` for «Perché?».
  */
 export const REFERENCE_WORDS: Record<Reference, { short: string; line: string }> = {
-  fixed: { short: "regola", line: "rispetto a una regola fissa, uguale per tutti" },
+  fixed: { short: "regola", line: "rispetto a una regola fissa" },
   personal: {
     short: "tuo dato",
-    line: "rispetto a un tuo dato: peso, bisogno, obiettivo",
+    line: "rispetto a un tuo dato",
   },
-  history: { short: "tua media", line: "rispetto alla tua media e alle ultime volte" },
+  history: { short: "tua media", line: "rispetto alla tua media" },
   context: {
     short: "momento",
-    line: "rispetto al momento: il piano, l'ora, l'allenamento",
+    line: "rispetto al momento",
   },
   self: { short: "tu", line: "rispetto a come dici di stare" },
   voto: { short: "voto", line: "rispetto a un altro voto" },

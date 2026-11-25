@@ -372,18 +372,17 @@ export function PlanBox({
       ? { cells: { lit: sources[crit] ?? [], wide: (sources[crit] ?? []).slice(0, 2) } }
       : {}),
   };
-  const votoFilter = sources
-    ? {
-        lit: pickedM ? fed : null,
-        wide: crit ? [crit] : fedWide,
-        picked: crit,
-        part,
-        onPick: (k: string) => {
-          setPickedM(null);
-          setCrit((c) => (c === k ? null : k));
-        },
-      }
-    : null;
+  // Every voto's criterion can be picked, with or without misure to light (his §298).
+  const votoFilter = {
+    lit: sources && pickedM ? fed : null,
+    wide: crit ? [crit] : sources ? fedWide : [],
+    picked: crit,
+    part,
+    onPick: (k: string) => {
+      setPickedM(null);
+      setCrit((c) => (c === k ? null : k));
+    },
+  };
   const half = pickedM ? "made" : "parts";
   const vs = variants ?? [];
   const [key, setKey] = useState(() => picked ?? vs[0]?.key);
@@ -430,7 +429,7 @@ export function PlanBox({
               <CriteriaTiles
                 data={headEntry.score}
                 planned={!!headEntry.planned}
-                {...(votoFilter ? { filter: votoFilter } : {})}
+                filter={votoFilter}
               />
             )}
           </div>
