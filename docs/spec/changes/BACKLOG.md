@@ -78,6 +78,10 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   pick that zooms, chevrons for the change, sessions stacked by muscle (volume = loaded work
   only); every `Verdict` centred on its number; the voto's free sentence gone from the kit (the
   sonno's «ti sono mancati…»). Photos `LIFEOS/review/2026-11-25/cube2/index.html`.
+  #385 merged. His §290 («yc ap» on §289): the runs as tiles in one sideways row, and his «testo
+  fuori le tile» as a pattern — every voto in the app as tiles (Box, «Il giorno»), on #386
+  (undo in §290). Next, not started: the three layers and the zoom-on-pick on acqua, pesata,
+  sonno, dose (four screens: one at a time, photos, his word).
 - **Run of 24 Nov, late night, «ap yc»**: #383 merged; his §273 built on `andamento-tiles`
   (proposal §274, undo there): the assunzione's dose tile is its instrument, grown in place when
   open. Photos `LIFEOS/review/2026-11-24/dose/dose-sheet.png`. His «ap yc» approved it (§275);
