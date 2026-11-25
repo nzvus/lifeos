@@ -47,8 +47,8 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   configurazioni dello storico non sembrano aggiornarsi… sembra fatto un po a caso» — check
   `adviseExercise`, `proposeSets`, the warm-up and the history's settings on his last sessions
   (TR-02, TR-21, TR-30), with a test for each case found. *First part built 25 Nov on #389
-  (§294): the RIR gate, reps under the range, the bodyweight drop; left: the warm-up ramp, and
-  Q-48.*
+  (§294): the RIR gate, reps under the range, the bodyweight drop; the warm-up ramp checked (his own, it
+  followed the wrong load); left: Q-48.*
   For (b): the local copy of his data ends 10 Nov; the sessions he means are newer — a fresh
   export into the local account first (`docs/runbooks/setup.md`), then the proposals replayed
   session by session against what he did.

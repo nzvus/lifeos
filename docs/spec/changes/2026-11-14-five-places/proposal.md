@@ -3183,8 +3183,9 @@
     median climbs with it: chest press 79 s (19 Oct) → 124 s (25 Nov), shoulder press 109 → 143 s,
     lateral raise 60 → 103 s (from the replay). And the shoulder press is proposed 32,5 kg for
     three sessions while he stays at 30: one step may not exist on that machine (its «passo
-    carico» field is empty). Warm-ups follow the proposed load, so (1) moved them too; their ramp
-    is checked next.
+    carico» field is empty). Warm-ups: his learnt ramp is his own exactly (8 · 5 · 3 at 50 · 67 ·
+    83 %: 8 × 30, 5 × 40, 3 × 50 before 60 kg, as he did on 20 and 25 Nov); they follow the
+    proposed load, so (1) was what moved them («i riscaldamenti… non sembrano aggiornarsi»).
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
