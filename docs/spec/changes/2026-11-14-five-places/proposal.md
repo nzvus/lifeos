@@ -3300,6 +3300,25 @@
     «tuo dato» sits on the tile's right edge and nearly touches it; (4) the band and «by now» are
     samples until R-298 (3); (5) a tile without a reference (none today) would lose the tab
     column's width for nothing — it keeps the old layout.
+304. **25 Nov, his words on D (verbatim):** «il numero mettilo in trasparenza sulla barra a sinistra.
+    con le freccette sempre in trasparenza sulla barra ma a destra. cosi guadagnamo spazio. per il
+    resto vai avanti e yc». Taken as: D adopted for every voto; the points over the bar at its left
+    and the arrows over it at its right (the tile two rows: tab · name, then the bar); «yc» on the
+    rest: B's six edges dropped (the tab says it), A · B · C and the gallery's proposals removed,
+    short names where a name is cut at 320 («progressione» → «progressi»).
+305. **25 Nov, §304 built.** Look D is the only one: every criterion with a reference (all 27) draws
+    the name on the first row, then the reference's tab flush in the corner and the bar, the
+    points over the bar at its left and the arrows at its right; picked, one row. A · B · C and the
+    gallery's proposals removed, B's six edges dropped. A row of such tiles never under 76 px a
+    tile (the number and the arrows need the room; the row scrolls sideways as before, nothing
+    taller). «progressione» → «progressi» on its tile. Photos with his 8 Nov Push and the sonno
+    sample: `LIFEOS/review/2026-11-25/voti-pick/` (`320-marks`, `320-picked`, `390-*`,
+    `320-sonno`). Critic pass: (1) the arrows on a bar of the same hue (green arrows on volume's
+    green) read weakly — a dark halo is there, an ink arrow on a full bar would be clearer; (2) at
+    320 two and a half tiles show, the third cut by the scroll — the sideways row's usual hint,
+    still a cut; (3) the band and «by now» need R-298 (3)'s data, none shown without it; (4) the
+    «✓» of a full criterion sits over the bar like a number — fine; (5) the pasto's tiles (its
+    own filter) get D too, not photographed in this pass.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

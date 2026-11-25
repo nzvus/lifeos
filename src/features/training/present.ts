@@ -268,6 +268,8 @@ const PART_WORDS: Record<string, string> = {
   effort: "sforzo",
   rests: "recuperi",
 };
+/** A tile's name where the whole one is cut at 320 px (his §304 «yc»: «progressione» → «progressi»). */
+const PART_SHORT: Record<string, string> = { progression: "progressi" };
 
 /**
  * The muscle groups of the catalog (v1's `muscleGroups`) in the six
@@ -364,7 +366,7 @@ export function sessionBox(
                 s.model,
                 p,
                 PART_WORDS[p.key] ?? p.key,
-                PART_WORDS[p.key] ?? p.key,
+                PART_SHORT[p.key] ?? PART_WORDS[p.key] ?? p.key,
               ),
             ),
             missing: s.missing.map((k) =>

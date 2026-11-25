@@ -546,28 +546,3 @@ export const SLEEP_PICKED = {
   missing: [] as string[],
 };
 
-/**
- * His §300 («un kit apposito… stupiscimi»): one criterion per reference, from the real models, for
- * the three looks. The band and «by now» are samples until the engine gives them (R-298 (3)).
- */
-const ref = (model: string, key: string, name: string, score: number, extra = {}) => ({
-  name,
-  key,
-  short: name,
-  score,
-  weight: 1 / 6,
-  ...criterionNote(model, key),
-  ...extra,
-});
-export const REF_SAMPLE = {
-  value: 68,
-  parts: [
-    ref("food", "density", "densità", 0.62),
-    ref("day", "proteinSpread", "proteine", 0.8),
-    ref("session", "progression", "progressione", 0.55, { refBand: [0.5, 0.8] as const }),
-    ref("water", "expected", "acqua", 0.45, { refNow: 0.7 }),
-    ref("sleep", "feel", "come stai", 0.75),
-    ref("weighing", "pace", "ritmo", 0.4, { refBand: [0.3, 0.6] as const }),
-  ],
-  missing: [] as string[],
-};

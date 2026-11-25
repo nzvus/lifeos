@@ -49,7 +49,6 @@ import { BarcodeSample } from "./barcode-sample";
 import { ListHeadSample } from "./listhead-sample";
 import { KinSample } from "./kin-sample";
 import { PickSample } from "./pick-sample";
-import { RefLooks } from "./ref-looks";
 import { SwipeSample } from "./swipe-sample";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
@@ -790,8 +789,6 @@ export default async function KitPage({
           </div>
         ))}
       </section>
-      {/* his §300, after every photographed section (it would re-tint them): three looks */}
-      <RefLooks />
     </main>
   );
 }

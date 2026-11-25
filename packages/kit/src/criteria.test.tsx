@@ -378,4 +378,20 @@ describe("a tile's reference mark (MOD-43, PAT-51)", () => {
     ).toHaveLength(2);
     expect(h).toContain("rispetto alla tua media");
   });
+  it("his §304: the points over the bar at its left, the arrows at its right", () => {
+    const h = renderToStaticMarkup(
+      <CriteriaTiles
+        data={{
+          value: 60,
+          parts: [
+            { name: "Ritmo", key: "pace", score: 0.6, weight: 1, refs: ["history"] },
+          ],
+          missing: [],
+        }}
+      />,
+    );
+    const track = h.split('class="k-track"')[1]!;
+    expect(track).toMatch(/^[^]*k-num[^]*k-verdict/);
+    expect(h).toContain("look-mix ref-history");
+  });
 });

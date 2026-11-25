@@ -251,25 +251,14 @@ const TWO_ROWS = 6;
  * (MOD-61 `split`) in the criterion's colour. Past six they scroll sideways; what does not count
  * comes last, dim tiles with «–», its reason on hover and for a screen reader.
  */
-/**
- * How a tile shows its reference (his §300, proposals for his pick): «mark» a small icon before
- * the name; «edge» the icon in a corner tab and the tile's edge textured by the reference; «bar»
- * the bar itself draws what it is measured against (ruler ticks, his band, «by now», a pin);
- * «mix» (his §302: «una combinazione tra b e c… allineare e casellare») B's tab and edge, C's bar,
- * and the tile's contents on one grid.
- */
-export type RefLook = "mark" | "edge" | "bar" | "mix";
-
 export function CriteriaTiles({
   data,
   planned = false,
   filter,
-  refLook = "mark",
 }: {
   data: CriteriaData;
   planned?: boolean;
   filter?: CriteriaFilter;
-  refLook?: RefLook;
 }) {
   const parts = data.parts.map((q, i) => ({
     ...q,
@@ -301,6 +290,10 @@ export function CriteriaTiles({
         </span>
       ) : null;
     const name = wide.includes(q.k) ? q.name : (q.short ?? q.name);
+    // A tile with a reference (MOD-43): his look D (§302–§304) — the reference's tab, the name,
+    // and the bar drawing what it is measured against, the points over it at its left and the
+    // arrows at its right. Without one, the old line over the bar.
+    const withRef = !!q.refs?.length;
     const points = <b className="k-num b3">{lost >= 0.5 ? "−" + F.n(lost, 0) : "✓"}</b>;
     const track = (
       <span className="k-track" aria-hidden="true">
@@ -321,8 +314,12 @@ export function CriteriaTiles({
         ) : (
           <span className="k-seg" style={{ width: q.v + "%" }} />
         )}
-        {(refLook === "bar" || refLook === "mix") && (
-          <RefMarks refs={q.refs ?? []} v={q.v} band={q.refBand} now={q.refNow} />
+        {withRef && (
+          <>
+            <RefMarks refs={q.refs ?? []} v={q.v} band={q.refBand} now={q.refNow} />
+            {points}
+            <Verdict level={level(q.v)} />
+          </>
         )}
       </span>
     );
@@ -334,7 +331,7 @@ export function CriteriaTiles({
           "k-ctile" +
           (lost < 0.5 ? " full" : "") +
           state(q.k) +
-          (q.refs?.length ? " look-" + refLook + " ref-" + q.refs.join(" ref-") : "")
+          (withRef ? " look-mix ref-" + q.refs!.join(" ref-") : "")
         }
         style={id(q.i)}
         aria-pressed={filter?.picked === q.k}
@@ -344,23 +341,17 @@ export function CriteriaTiles({
         }
         {...(filter ? { onClick: () => filter.onPick(q.k) } : {})}
       >
-        {refLook === "mix" ? (
-          // his §302: one grid for every tile — the tab flush in the corner and the name on the
-          // first row; the points, the bar and the arrows in fixed columns under it, so a row of
-          // tiles lines up; no taller than the old two rows
+        {withRef ? (
           <>
             <span className="k-cname">
               {marks}
               <span className="nm">{name}</span>
             </span>
-            {points}
             {track}
-            <Verdict level={level(q.v)} />
           </>
         ) : (
           <>
             <FitLine className="k-line g1">
-              {marks}
               <span className="nm">{name}</span>
               {points}
               <Verdict level={level(q.v)} />
