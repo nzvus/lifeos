@@ -3085,6 +3085,25 @@
     the pick are left out; a number on every column up to 12, beyond that today, the highest
     and the lowest (`says` in `Cube.tsx`); the rings of «Per muscolo» are gone, their band is
     the chip's thin bar.
+290. **25 Nov, his words on the §289 photos (verbatim):** «fatto l'ultima volta  eprevisto mettilo
+    in tile scorrevoli informative su una riga. per il resto yc ap» — his «yc ap» approves §289
+    as shown.
+    Built (branch `cube-290`): the runs' legend is one sideways row of tiles under the strip —
+    each its line's stroke over its word, its total in t, and what it says: «fatto 8,8 t · 24
+    serie», «previsto 9,2 t · −5 %», «l'ultima volta 7,9 t · +11 %», and «record n» when there is
+    one. The «−5 %» over the strip is gone (it is the plan's tile now).
+    `ap` job 2, his «testo fuori le tile» as a pattern (VIS-111, §281 «tutti i voti dappertutto»):
+    the voto's old list view (`Criteria`: «17 su 35» rows, «Non contano: …» as a sentence) was
+    still drawn in two places — a kit `Box` opened without `votoElsewhere` (the obsolete tracker
+    pages' rows, the gallery) and «Il giorno»'s level 1 on Oggi — both now `CriteriaTiles`, so
+    every voto in the app is tiles, «non contano» as dim «–» tiles. Made to hold outside a banded
+    box: the tile shade (`--vtile`) and the column with one gap belong to the voto view; the day
+    card's title rule no longer reaches a tile's name; in the day card a line longer than its tile
+    shortens its name. The gallery's samples got the app's short names (`PART_SHORT`). Photo of
+    «Il giorno»: `LIFEOS/review/2026-11-25/giorno/320-giorno.png`.
+    *Decided by Claude*: the list view `Criteria` stays exported, unused, its tests cite VIS-43,
+    VIS-52, VIS-22 — its removal (and moving those tests onto the tiles) is a step of its own
+    (undo of the switch: `Criteria` back in `Box.tsx` and `day-page.tsx`).
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

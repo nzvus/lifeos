@@ -5170,6 +5170,8 @@ html {
 }
 /* ---------- the voto opened: one bar of 100 points, the macros' grammar (VIS-43, his 19 Nov) ---------- */
 .k-critview {
+  /* its tiles' shade wherever the voto is drawn, not only in a banded box (§281 everywhere) */
+  --vtile: color-mix(in srgb, var(--ink) 7%, transparent);
   gap: var(--sp-2);
 }
 .k-cpts {
@@ -7232,6 +7234,16 @@ html {
 .k-box.bands :is(.k-mcell, .k-ctile, .k-cpts > .seg).dim {
   opacity: 0.32;
 }
+/* the voto as tiles: its total and its tiles one gap apart, in any box (VIS-40, §281) */
+.k-ctiles-all {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap, 8px);
+}
+/* in a plain box it is a line of its own, one gap under the line above (VIS-40) */
+.k-voto > .k-ctiles-all {
+  margin-top: var(--sp-2);
+}
 .k-box.bands .k-bars > .k-ctiles-all {
   display: flex;
   flex-direction: column;
@@ -7325,6 +7337,12 @@ html {
   font-size: var(--fs-b3);
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+/* in the day's card (its tiles narrower, 28 px margins): a line longer than its tile shortens its
+   name («obi… −25 ⌃»), never spills out both sides */
+.k-dh .k-ctile > .k-line {
+  max-width: 100%;
+  gap: 3px;
 }
 .k-ctile > .k-track {
   align-self: stretch;
@@ -8712,7 +8730,8 @@ body > .k-page {
   gap: 8px;
   padding-right: 64px;
 }
-.k-dh .nm {
+/* the card's own title only: a name inside its levels (a criterion tile) keeps its own size */
+.k-dh-top > .nm {
   font-family: var(--font-display);
   font-size: var(--fs-d3);
   font-weight: 700;
@@ -8853,7 +8872,7 @@ body > .k-page {
 .k-dh-plot {
   display: block;
 }
-.k-dh .nm {
+.k-dh-top > .nm {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -9452,25 +9471,14 @@ body > .k-page {
   }
 }
 /* the running work: three lines in one strip, their legend, the change against the plan */
-/* the change against the plan sits on the strip's top right, so the legend has the whole width */
 .k-cuberun {
-  position: relative;
   display: grid;
-  grid-template-rows: 30px auto;
-  gap: 2px;
-  align-items: center;
-}
-.k-cuberun > .v {
-  position: absolute;
-  top: 0;
-  left: 0;
-  font-family: var(--font-display);
-  font-size: var(--fs-b3);
-  line-height: 1;
+  grid-template-rows: 26px auto;
+  gap: 4px;
 }
 .k-cuberun svg {
   width: 100%;
-  height: 30px;
+  height: 26px;
 }
 .k-cuberun path {
   fill: none;
@@ -9490,27 +9498,6 @@ body > .k-page {
   stroke: color-mix(in srgb, var(--ink) 35%, transparent);
   stroke-dasharray: 1 3;
   stroke-linecap: round;
-}
-.k-cubelines {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 4px;
-  font-size: var(--fs-b4);
-  color: var(--muted);
-  white-space: nowrap;
-}
-.k-cubelines i {
-  width: 14px;
-  height: 0;
-  margin-left: 4px;
-  border-top: 2px solid var(--fam);
-}
-.k-cubelines i.plan {
-  border-top: 1.5px dashed color-mix(in srgb, var(--ink) 60%, transparent);
-}
-.k-cubelines i.last {
-  border-top: 2px dotted color-mix(in srgb, var(--ink) 35%, transparent);
 }
 :is(.k-cuberun, .k-cubetile, .k-cubetime) .v {
   font-family: var(--font-display);
@@ -9933,14 +9920,6 @@ body > .k-page {
   color: var(--herb);
   text-shadow: 0 0 8px color-mix(in srgb, var(--herb) 60%, transparent);
 }
-.k-cubelines b {
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-variant-numeric: tabular-nums;
-}
-.k-cubelines .u {
-  margin-left: 2px;
-}
 /* each muscle a chip: its week's sets and a thin band — 10–20 marked, the fill to its sets */
 .k-cubemus {
   gap: 4px;
@@ -10002,4 +9981,76 @@ body > .k-page {
 }
 .k-cube.zoom .k-cubekey[aria-pressed="false"] {
   opacity: 0.55;
+}
+
+/* §290: the runs as tiles, one sideways row — the line's stroke over the word, the total, a line
+   that says what today did against it */
+.k-cuberuns {
+  gap: 4px;
+}
+.k-cuberuntile {
+  display: grid;
+  flex: none;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  gap: 0 4px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--fam) 10%, var(--sheet));
+}
+.k-cuberuntile .w {
+  display: inline-flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-b4);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.k-cuberuntile .w i {
+  width: 14px;
+  height: 0;
+  border-top: 2px solid var(--fam);
+}
+.k-cuberuntile.plan .w i {
+  border-top: 1.5px dashed color-mix(in srgb, var(--ink) 60%, transparent);
+}
+.k-cuberuntile.last .w i {
+  border-top: 2px dotted color-mix(in srgb, var(--ink) 40%, transparent);
+}
+.k-cuberuntile > b {
+  font-family: var(--font-display);
+  font-size: var(--fs-b2);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.k-cuberuntile > b small {
+  font-size: var(--fs-b4);
+  color: var(--muted);
+}
+.k-cuberuntile .s {
+  font-family: var(--font-display);
+  font-size: var(--fs-b4);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.k-cuberuntile .s.up {
+  color: var(--heat-good);
+}
+.k-cuberuntile .s.down {
+  color: var(--heat-bad);
+}
+.k-cuberuntile.done {
+  box-shadow: inset 2px 0 0 var(--fam);
+}
+.k-cuberuntile.record {
+  align-content: center;
+  min-width: 56px;
+  background: color-mix(in srgb, var(--herb) 14%, var(--sheet));
+}
+.k-cuberuntile.record > b {
+  color: var(--herb);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--herb) 60%, transparent);
 }
