@@ -4,7 +4,7 @@
  * Read by «Come valutiamo» and by every voto's open tiles (his §298: «selezione con annessa
  * descrizione del criterio»). The numbers are the registry's (`core/engines/judgements`).
  */
-import type { Reference } from "@/core/engines/judgements";
+import { refOf, type Reference } from "@/core/engines/judgements";
 
 /**
  * What a criterion is judged against, in his words (MOD-43, his Q-49 (a) and §298: every voto's
@@ -203,13 +203,28 @@ export const MODEL_WORDS: Record<string, ModelWords> = {
 export function criterionNote(
   model: string,
   key: string,
-  ref: readonly Reference[] | undefined,
 ): { why?: string; against?: string } {
   const why = MODEL_WORDS[model]?.parts[key]?.why;
+  const ref = refOf(model, key);
   return {
     ...(why ? { why } : {}),
-    ...(ref?.length
-      ? { against: ref.map((r) => REFERENCE_WORDS[r].line).join(" · ") }
-      : {}),
+    ...(ref ? { against: ref.map((r) => REFERENCE_WORDS[r].line).join(" · ") } : {}),
+  };
+}
+
+/** One criterion of a voto as its tile reads it: names, score, weight, description, reference. */
+export function criterionPart(
+  model: string,
+  p: { key: string; score: number; weight: number },
+  name: string,
+  short: string,
+) {
+  return {
+    name,
+    key: p.key,
+    short,
+    score: p.score,
+    weight: p.weight,
+    ...criterionNote(model, p.key),
   };
 }

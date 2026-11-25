@@ -8,7 +8,7 @@
  * A weigh-in's reliability here leaves out yesterday's carbs and salt
  * against the usual: reading 15 days of food for one clue is not worth it.
  */
-import { criterionNote } from "@/i18n/judgements";
+import { criterionPart } from "@/i18n/judgements";
 import { F, type AndamentoData, type BoxEntry } from "@lifeos/kit";
 import { dayMinute, type DayItem, type FoodTargets } from "@/core/day";
 import {
@@ -29,7 +29,6 @@ import {
   SLEEP,
   WATER,
   WEIGHING,
-  refOf,
   score,
   type ScoringModel,
 } from "@/core/engines/judgements";
@@ -189,14 +188,14 @@ function boxScore(
   if (s.value === null) return undefined;
   return {
     value: s.value,
-    parts: s.parts.map((p) => ({
-      name: words[p.key] ?? p.key,
-      key: p.key,
-      short: SHORT[p.key] ?? words[p.key] ?? p.key,
-      ...criterionNote(s.model, p.key, refOf(s.model, p.key)),
-      score: p.score,
-      weight: p.weight,
-    })),
+    parts: s.parts.map((p) =>
+      criterionPart(
+        s.model,
+        p,
+        words[p.key] ?? p.key,
+        SHORT[p.key] ?? words[p.key] ?? p.key,
+      ),
+    ),
     // a tile's name is short, the missing one's too (his §289: the tiles in one row)
     missing: s.missing.map((k) => (SHORT[k] ?? words[k] ?? k) + " (mancano i dati)"),
     how: "/oggi/andamento/come-valutiamo?modello=" + model.id,

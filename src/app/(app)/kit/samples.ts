@@ -2,7 +2,6 @@
  * The gallery's samples on his own numbers (kept apart so the page stays under 800 lines):
  * the voto of the Porridge of 9 Nov and his water, his micros of 9 Nov, the same as form items.
  */
-import { refOf } from "@/core/engines/judgements";
 import { criterionNote } from "@/i18n/judgements";
 import {
   type BoxEntry,
@@ -517,7 +516,7 @@ export const SLEEP_PICKED = {
       short: "durata",
       score: 0.8,
       weight: 0.35,
-      ...criterionNote("sleep", "duration", refOf("sleep", "duration")),
+      ...criterionNote("sleep", "duration"),
     },
     {
       name: "Regolarità",
@@ -525,7 +524,7 @@ export const SLEEP_PICKED = {
       short: "regolarità",
       score: 0.45,
       weight: 0.35,
-      ...criterionNote("sleep", "regularity", refOf("sleep", "regularity")),
+      ...criterionNote("sleep", "regularity"),
     },
     {
       name: "Notte senza risvegli",
@@ -533,7 +532,7 @@ export const SLEEP_PICKED = {
       short: "risvegli",
       score: 1,
       weight: 0.1,
-      ...criterionNote("sleep", "continuity", refOf("sleep", "continuity")),
+      ...criterionNote("sleep", "continuity"),
     },
     {
       name: "Come ti senti",
@@ -541,7 +540,7 @@ export const SLEEP_PICKED = {
       short: "come stai",
       score: 0.75,
       weight: 0.2,
-      ...criterionNote("sleep", "feel", refOf("sleep", "feel")),
+      ...criterionNote("sleep", "feel"),
     },
   ],
   missing: [] as string[],
