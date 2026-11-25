@@ -10,15 +10,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-- **Q-49** The voti study (`voti-study.md`, Q-46 (a) done): 27 criteria in 6 voti, each judged
-  against a fixed range, a constant of his, his history or the moment's context — 11 already use
-  history or context alone, 3 combine, but nothing says which and the ruler draws all of them
-  as fixed. (a) **recommended** — every criterion declares its reference(s), the fascia's edges
-  come from it, one engine draws the reference as a channel and «Perché?» names it; (b) two
-  numbers per criterion (absolute and relative); (c) voti only fixed, history and context to the
-  andamento. With (a): a combination takes the worse of its references (recommended). Which
-  criteria move to his history first (recommended: sessione rests, sonno duration)?
-
 - **Q-47** From his Hints (proposal §292; Boris Cherny: «try to keep it as short as you can»):
   (a) **recommended** — `.claude/rules/design.md` gets `paths:` (UI files only: `src/app/**`,
   `src/features/**`, `packages/kit/**`), so the 260 lines load only when a screen is touched; the
@@ -150,6 +141,15 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Done
 
+- 2026-11-25 → his «per il resto yc» (proposal §297): (a), the worse of a combination, rests and sleep first; with his §298 (every voto selectable with its criterion's description, like the pasti) the slices are `voti-study.md` §8 → R-298. **Q-49** The voti study (`voti-study.md`, Q-46 (a) done): 27 criteria in 6 voti, each judged
+  against a fixed range, a constant of his, his history or the moment's context — 11 already use
+  history or context alone, 3 combine, but nothing says which and the ruler draws all of them
+  as fixed. (a) **recommended** — every criterion declares its reference(s), the fascia's edges
+  come from it, one engine draws the reference as a channel and «Perché?» names it; (b) two
+  numbers per criterion (absolute and relative); (c) voti only fixed, history and context to the
+  andamento. With (a): a combination takes the worse of its references (recommended). Which
+  criteria move to his history first (recommended: sessione rests, sonno duration)?
+
 - 2026-11-25 → his «yes… deve essere un tipo di configurazione settabile… per il resto yc» (proposal §297): (a1) built on #389 (TR-11); (b) the step learnt from his loads when «Salto di carico» is empty (TR-02), the field stays in the esercizio's form; «tante altre configurazioni» → R-296 (c). **Q-48** The gym's rests and steps, seen replaying his export (proposal §294). (a) The +30 s
   (TR-11) fires when reps fall ≥ 2 from the first to the last set, which is his usual 10 · 9 · 8;
   he rests what the timer says, so the learnt rest climbs (chest press 79 → 124 s in five weeks).
@@ -171,6 +171,11 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   touched; (c) leave the voti as they are until the instruments are done.
 
 ## Ready, in order
+
+- **R-298** The voti change (Q-49 (a), his §297–§298; `voti-study.md` §7–§8): (1) MOD-43 `ref`
+  per criterion and «Perché?» naming it; (2) every voto's criteria selectable with their
+  description, as the pasto's (one kit change in `Box`); (3) sessione rests and sonno duration
+  against his history. Photos of each before the next.
 
 - **R-296** His 16 Nov notes (proposal §296, verbatim there), the parts not yet in the spec: (a)
   the tragitti as saved objects in the Elenco (one way or both, duration, means with his shares,

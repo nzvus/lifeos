@@ -97,3 +97,25 @@ everything H or C becomes an andamento tile beside it (`andamento.md`).
 ## 6. Not here
 The andamento and monitoraggio tiles (`andamento.md`); the weights and «Come valutiamo»'s sliders
 (product.md §4 «not now», design.md «Open against ADR-0063»); the gym's proposals (R-291 (b), #389).
+
+## 7. His pick (25 Nov, proposal §297–§298) and what it asks
+- Q-49: «per il resto yc» → **(a)**; a combination takes the **worse** of its references; sessione
+  rests and sonno duration move to his history first.
+- His §298: «per i voti, di ogni tipo, deve sempre essere possibile avere feature di selezione con
+  annessa descrizione del criterio, come per i pasti». So, for every voto (pasto, sessione,
+  pesata, sonno, acqua, giorno), open: each criterion a tile that can be picked; the pick shows
+  (1) what it measures (the registry's `why`), (2) its reference, named as in «Perché?»
+  («rispetto alla tua media di 7 giorni», «entro le 15 dovresti essere a 1,2 l»), (3) the value
+  against it on the one ruler (VIS-43). Today only the pasto can be picked (`CriteriaTiles`
+  `filter`); the generic `Box` cannot.
+- Claude's «altro» (his «se ti viene in mente altro meglio»), to show with the photos: the
+  reference drawn on the tile itself (a mean tick for H, a «by now» mark for C, nothing for F),
+  so a tile says without words whether it is judged against the rule or against him.
+
+## 8. Slices (each shown as photos of the real screens before the next)
+1. MOD-43 gets `ref` per part (F · P · H · C, a list for a combination); the registry fills it
+   for the 27 criteria as in §3; «Perché?» names it. Engine only, tests.
+2. The generic `Box` passes a selection to `CriteriaTiles` like the pasto, the pick showing the
+   three lines above — one kit change for every voto (PAT-51, VIS-43). Photos 320 first.
+3. Sessione rests → his learnt rest (TR-10) as the fascia's centre; sonno duration → his learnt
+   need. Each with a test from his export.

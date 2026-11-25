@@ -3238,6 +3238,16 @@
     but 21 of his 23 exercises used since 1 Oct have neither (the two with «manubri» are the
     others); so, decided by Claude (undo: revert): with no value set, the step is learnt from his
     own working loads (TR-02), the set value still wins. «Tante altre configurazioni» → R-296 (c).
+298. **25 Nov, his words (verbatim):** «ah, inoltre ti ricordo che per i voti, di ogni tipo, deve
+    sempre essere possibile avere feature di selezione con annessa descrizione del criterio, come
+    per i pasti. e se ti viene in mente altro meglio». Found: the pasto passes a selection to its
+    criteria tiles (`CriteriaTiles` `filter`, through `MealBox`/`PlanBox`), so a tapped criterion
+    lights and opens its misure; every other voto's `Box` draws the same tiles with no selection
+    and no description (`Box.tsx`, «parts»). Taken as a rule for Q-49 (a) (`voti-study.md` §7):
+    every voto, open, lets one criterion be picked, and the pick shows what it measures, its
+    reference (fixed · his · his history · the moment, named as in «Perché?») and the value against
+    it. Claude's «altro», proposed in the same section: the reference drawn on the tile itself
+    (a mean tick for history, a «by now» mark for context), and the criterion's weight in its tile.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
