@@ -7597,7 +7597,9 @@ a.k-head.k-namego {
   .k-hrow,
   .k-ctiles,
   .k-box.bands .k-zones > :is(.k-actrow, .k-xor),
-  .k-box.bands .k-kinrow
+  .k-box.bands .k-kinrow,
+  .k-cubetiles,
+  .k-cubesets
 ) {
   overflow-y: hidden;
   overscroll-behavior: none;
