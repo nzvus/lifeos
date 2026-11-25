@@ -179,8 +179,9 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   #390: every voto pickable (`CriteriaPick`, `PlanBox`, «Il giorno»), photos and critic
   pass in proposal §299; (c) fixed, (d) built as look D everywhere (§300–§306); (3) §307: rests
   against his learnt rest (label fixed), his usual range on the sonno's regularity, the learnt
-  sleep need not built (his ratings cannot tell). Left: (e) a reference sentence per criterion;
-  the band of progressione; the water's «by now» on its tile.*
+  sleep need not built (his ratings cannot tell). §308: the band of progressione built; the
+  water's «by now» and (e) dropped (each would repeat what is shown). R-298 done, his word on
+  #390 left.*
 
 - **R-296** His 16 Nov notes (proposal §296, verbatim there), the parts not yet in the spec: (a)
   the tragitti as saved objects in the Elenco (one way or both, duration, means with his shares,

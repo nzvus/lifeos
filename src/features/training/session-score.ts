@@ -8,10 +8,11 @@
  */
 import type { Db } from "@/core/db/db";
 import type { DayItem } from "@/core/day";
-import { score, SESSION, type Score } from "@/core/engines/judgements";
+import { score, SESSION, usualBand, type Score } from "@/core/engines/judgements";
 import { learnTiming, sessionParts, type ScoredExercise } from "@/core/engines/training";
 import type { Owner } from "@/core/identity/owner";
 import type { ProposedSet } from "@/core/training/plan";
+import type { HistorySession } from "@/core/training/history";
 import type { WeightBook } from "@/core/account/weights";
 import {
   adviseExercise,
@@ -57,6 +58,53 @@ export function scoredExercise(
       rests,
     },
   };
+}
+
+/** Past sessions read for his usual progressione (R-298 (3)). */
+const USUAL_SESSIONS = 6;
+
+/**
+ * His progressione in each of his last sessions (R-298 (3), MOD-43 history reference): every
+ * exercise of a past session against what would have been proposed from the sessions before it,
+ * scored as today's is. Oldest first; null where nothing could be compared. Pure.
+ */
+export function pastProgressions(
+  byExercise: ReadonlyMap<string, readonly HistorySession[]>,
+  adviseFor: (exerciseId: string, before: readonly HistorySession[]) => Advice,
+): (number | null)[] {
+  const sessions = new Map<string, { day: string; exercises: string[] }>();
+  for (const [ex, list] of byExercise)
+    for (const h of list) {
+      const s = sessions.get(h.sessionId) ?? { day: h.day, exercises: [] };
+      s.exercises.push(ex);
+      sessions.set(h.sessionId, s);
+    }
+  return [...sessions]
+    .sort((a, b) => a[1].day.localeCompare(b[1].day))
+    .slice(-USUAL_SESSIONS)
+    .map(([id, s]) => {
+      const scored: ScoredExercise[] = s.exercises.map((ex) => {
+        const all = byExercise.get(ex)!;
+        const a = adviseFor(
+          ex,
+          all.filter((h) => h.day < s.day),
+        );
+        const sets = all.find((h) => h.sessionId === id)!.sets;
+        return {
+          role: a.role,
+          proposed: a.proposed,
+          done: sets.map((t) => ({
+            reps: t.reps,
+            loadKg: t.loadKg,
+            warmup: t.warmup,
+            rir: t.rir,
+          })),
+          restS: a.restS,
+          rests: [],
+        };
+      });
+      return sessionParts(scored).progression;
+    });
 }
 
 /**
@@ -117,25 +165,38 @@ export async function readSessionViews(
     const tired = readiness !== null && readiness <= 2;
     // Every exercise, as the gym counts them (a skipped one lowers the volume).
     const proposed: ProposedSet[][] = [];
-    const scored = s.children.map((c) => {
-      const e = c.item ? byId.get(c.item.id) : undefined;
-      const a = adviseExercise({
+    const advise = (id: string | undefined, h: readonly HistorySession[]) => {
+      const e = id ? byId.get(id) : undefined;
+      return adviseExercise({
         pattern: e?.pattern ?? null,
         unilateral: e?.unilateral ?? false,
-        step: stepOf(
-          c.item?.name ?? "",
-          e,
-          c.item ? (history.byExercise.get(c.item.id) ?? []) : [],
-        ),
-        history: c.item ? (history.byExercise.get(c.item.id) ?? []) : [],
+        step: stepOf(e?.name ?? "", e, h),
+        history: h,
         timing,
         settings: { restS: e?.restS ?? undefined, setupS: e?.setupS ?? undefined },
       });
+    };
+    const scored = s.children.map((c) => {
+      const a = advise(
+        c.item?.id,
+        c.item ? (history.byExercise.get(c.item.id) ?? []) : [],
+      );
       proposed.push(a.proposed);
       return scoredExercise(c, a, tired).scored;
     });
     const sc: Score = score(SESSION, sessionParts(scored), weights["session"]);
-    const box = sessionBox(sc, null, [], true).score;
+    const plain = sessionBox(sc, null, [], true).score;
+    // His usual progressione as the bracket over its bar, from four past sessions up (PRD-22).
+    const band = usualBand(pastProgressions(history.byExercise, advise));
+    const box =
+      plain && band
+        ? {
+            ...plain,
+            parts: plain.parts.map((p) =>
+              p.key === "progression" ? { ...p, refBand: band } : p,
+            ),
+          }
+        : plain;
     if (!weeks.has(s.day)) weeks.set(s.day, await readWeekWork(db, owner, s.day));
     out.set(s.id, {
       score: box ?? null,

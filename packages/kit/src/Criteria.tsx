@@ -36,10 +36,8 @@ export type CriteriaData = {
     against?: string;
     /** The same as kinds (MOD-43 `Reference`): drawn as a small mark on the tile (§299 (d)). */
     refs?: readonly string[];
-    /** His usual range on this criterion, 0–1 (a history reference's band, §300 «bar»). */
+    /** His usual range on this criterion, 0–1 (a history reference's bracket, MOD-43). */
     refBand?: readonly [number, number];
-    /** What the moment still allows by now, 0–1 (a context reference's «by now», §300). */
-    refNow?: number;
   }[];
   /** Criteria that do not count here, each with why: «valore (manca il prezzo)». */
   missing: string[];
@@ -200,17 +198,16 @@ const REF_ICON: Record<string, string> = {
   self: "mood-smile",
   voto: "star",
 };
-/** The bar's reference drawn on it («bar» look, §300): each mark only where its data is. */
+/**
+ * The bar's reference drawn on it (look D, §302–§308), each mark only where its data is. The
+ * moment has none on the bar: its score is already «by now» (§308).
+ */
 function RefMarks({
   refs,
-  v,
   band,
-  now,
 }: {
   refs: readonly string[];
-  v: number;
   band?: readonly [number, number] | undefined;
-  now?: number | undefined;
 }) {
   const at = (x: number) => ({ left: x + "%" });
   return (
@@ -226,9 +223,6 @@ function RefMarks({
           className="k-rband"
           style={{ left: pct(band[0]) + "%", width: pct(band[1] - band[0]) + "%" }}
         />
-      )}
-      {refs.includes("context") && now !== undefined && pct(now) > v && (
-        <i className="k-rnow" style={{ left: v + "%", width: pct(now) - v + "%" }} />
       )}
       {refs.includes("personal") && <i className="k-rpin" />}
     </>
@@ -316,7 +310,7 @@ export function CriteriaTiles({
         )}
         {withRef && (
           <>
-            <RefMarks refs={q.refs ?? []} v={q.v} band={q.refBand} now={q.refNow} />
+            <RefMarks refs={q.refs ?? []} band={q.refBand} />
             {points}
             <Verdict level={level(q.v)} />
           </>

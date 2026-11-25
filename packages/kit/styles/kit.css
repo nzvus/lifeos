@@ -7415,8 +7415,7 @@ html {
 }
 /* A criterion's tile with its reference (MOD-43; his look D, §302–§304): the name the whole
    first row; under it the reference's tab flush in the corner and the bar, drawing what it is measured against —
-   the 40 and 70 ticks for a rule, a bracket for his usual range, hatched to «by now» for the
-   moment, a pin at the end for his own target, dots for his word — with the points over it at
+   the 40 and 70 ticks for a rule, a bracket for his usual range, a pin at the end for his own target, dots for his word — with the points over it at
    its left and the arrows at its right. Shape and texture only: colour is the criterion's
    (VIS-20). Two rows; every tile the same columns, so a row of tiles lines up. */
 .k-ctile.look-mix {
@@ -7502,16 +7501,6 @@ html {
   border: 2px solid color-mix(in srgb, var(--ink) 75%, transparent);
   border-bottom: 0;
   border-radius: 1px 1px 0 0;
-}
-.k-ctile.look-mix .k-rnow {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  background: repeating-linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--id) 70%, transparent) 0 2px,
-    transparent 2px 5px
-  );
 }
 .k-ctile.look-mix .k-rpin {
   position: absolute;

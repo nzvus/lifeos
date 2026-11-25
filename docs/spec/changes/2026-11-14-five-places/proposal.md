@@ -3337,6 +3337,18 @@
     31 Oct–3 Nov, three nights). Photo with his 28 Oct night: `voti-pick/320-sonno-picked.png`.
     Left for the same engine: the band of progressione (his past sessions' shares) and the water's
     «by now» on its tile — each where the data is.
+308. **25 Nov, the rest of R-298 («yc»).** (a) **Built**: his usual progressione as the bracket over
+    its bar — each of his last 6 sessions with these exercises scored as today's is, against what
+    would have been proposed from the sessions before it (`pastProgressions`), the middle half of
+    those shares (`usualBand`); none from fewer than four. Photo with his 8 Nov Push:
+    `voti-pick/320-prog-picked.png` (his usual about a third to nearly full; that day inside).
+    (b) **Dropped, decided by Claude** (undo: the change's §300 text): the water's «by now» mark —
+    the water's score already is «drunk against what is due by now», a mark would draw it twice
+    (memory grow-in-place-no-repeats); its code (`refNow`, `.k-rnow`) removed. (c) **Dropped,
+    decided by Claude**: a reference sentence per criterion (§299 (e)) — each criterion's
+    description already names its own reference («contro quelle che il piano chiede», «contro le
+    ultime sessioni»), a second sentence would repeat it; the kind phrase («rispetto alla tua
+    media») stays.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
