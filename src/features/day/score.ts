@@ -18,6 +18,7 @@ import {
 } from "@/core/engines/body";
 import {
   dailyNeed,
+  dueByNow,
   sweatL,
   waterParts,
   type Session,
@@ -193,7 +194,8 @@ function boxScore(
       score: p.score,
       weight: p.weight,
     })),
-    missing: s.missing.map((k) => (words[k] ?? k) + " (mancano i dati)"),
+    // a tile's name is short, the missing one's too (his §289: the tiles in one row)
+    missing: s.missing.map((k) => (SHORT[k] ?? words[k] ?? k) + " (mancano i dati)"),
     how: "/oggi/andamento/come-valutiamo?modello=" + model.id,
   };
 }
@@ -387,6 +389,8 @@ export function waterOf(
   box: BoxEntry;
   /** Litres added for training today, and its minutes (0 without). */
   extra?: { litres: number; minutes: number };
+  /** Litres due by now: the need over the waking hours gone (the «previsto», §290). */
+  due?: number;
 } {
   const drinks = items
     .filter((i) => i.kind.key === "water" && done(i) && i.minute !== null)
@@ -473,7 +477,8 @@ export function waterOf(
       : {}),
     ...(s ? { score: s } : {}),
   };
-  return { drunk, need: need.drinks, box, extra: { litres: extra, minutes } };
+  const due = dueByNow({ needL: need.drinks, wake, bed, now: ctx.now ?? bed });
+  return { drunk, need: need.drinks, box, extra: { litres: extra, minutes }, due };
 }
 
 /** The week's initials, Monday first (the glasses' labels). */
@@ -509,8 +514,21 @@ export function waterGrown(
             date: day,
             now: null,
           });
-    return { d, share: x.need ? x.drunk / x.need : 0 };
+    return {
+      d,
+      share: x.need ? x.drunk / x.need : 0,
+      ...(day === ctx.date ? { today: true } : {}),
+      // today, what is due by now (dashed): the «previsto» beside the «fatto» (his §290)
+      ...(day === ctx.date && x.need && x.due !== undefined && x.due < x.need
+        ? { plan: x.due / x.need }
+        : {}),
+    };
   });
+  // the usual: the mean of the week's days before today that hold a drink (a faint line)
+  const before = days.filter((x, k) => addDays(monday, k) < ctx.date && x.share > 0);
+  const usual = before.length
+    ? before.reduce((a, x) => a + x.share, 0) / before.length
+    : null;
   const extra = w.extra && w.extra.litres > 0 ? w.extra : null;
   return {
     gauge: { share, label: "bevuti " + F.of(w.drunk, w.need, "l") },
@@ -523,7 +541,18 @@ export function waterGrown(
       say: extra
         ? F.signed(extra.litres, "l") + " per " + F.hm(extra.minutes) + " di allenamento"
         : "",
-      levels: [{ name: "la settimana", panels: [{ p: "glasses", days }] }],
+      levels: [
+        {
+          name: "la settimana",
+          panels: [
+            {
+              p: "glasses",
+              days,
+              ...(usual !== null ? { usual, usualWord: "media" } : {}),
+            },
+          ],
+        },
+      ],
     },
   };
 }

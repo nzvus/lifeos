@@ -308,8 +308,11 @@ export function AndamentoSample() {
                       { d: "V", share: 0.34 },
                       { d: "S", share: 0.34 },
                       { d: "D", share: 0 },
-                      { d: "L", share: 1.03 },
+                      // today: what is due by now dashed, the week's mean dotted (§290)
+                      { d: "L", share: 0.42, today: true, plan: 0.75 },
                     ],
+                    usual: 0.5,
+                    usualWord: "media",
                   },
                 ],
               },

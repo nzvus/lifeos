@@ -30,7 +30,15 @@ export type AndamentoPanel =
       fan?: { steps: number; to: number; spread: number };
     }
   | { p: "tank"; level: number; history: number[]; fullLabel: string }
-  | { p: "glasses"; days: { d: string; share: number }[] }
+  | {
+      p: "glasses";
+      /** Each day filled to its share of the need; today marked, with what is due by now
+       * (`plan`, dashed: the «previsto», his §290). */
+      days: { d: string; share: number; today?: boolean; plan?: number }[];
+      /** The usual share (the mean of the days before), a faint line across, with its word. */
+      usual?: number;
+      usualWord?: string;
+    }
   | {
       p: "threads";
       nights: { bed: number; wake: number }[];
@@ -300,13 +308,27 @@ function Ground({ g }: { g: AndamentoPanel }) {
           {g.days.map((x, i) => (
             <span
               key={"g" + i}
-              className={"glass" + (i === g.days.length - 1 ? " today" : "")}
+              // today by its day; without one marked, the last (as before §290)
+              className={
+                "glass" +
+                ((g.days.some((y) => y.today) ? x.today : i === g.days.length - 1)
+                  ? " today"
+                  : "")
+              }
             >
               <span className="in" style={{ height: pct(Math.min(x.share, 1)) }} />
+              {x.plan !== undefined && (
+                <span className="plan" style={{ bottom: pct(Math.min(x.plan, 1)) }} />
+              )}
               {x.share > 1 && <span className="over" />}
               <span className="lb">{x.d}</span>
             </span>
           ))}
+          {g.usual !== undefined && (
+            <span className="mean" style={{ bottom: pct(Math.min(g.usual, 1)) }}>
+              {g.usualWord && <span>{g.usualWord}</span>}
+            </span>
+          )}
         </span>
       </span>
     );
