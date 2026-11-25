@@ -3117,6 +3117,26 @@
     glass beside it already, and the mean says more without one more read.
     #386 was red on kit-shots: the voto boxes got shorter, the gallery's page gradient re-tinted
     every section below; the photos were retaken (15), not noise.
+291. **25 Nov morning, his notes from the gym (WhatsApp to himself, pasted 25 Nov, verbatim):**
+    «[07:29] Quanto interrompi la sessione gym per poi riprrndere, la tile è ancora della vecchia
+    versione» · «[07:44] Non mi sembra che i volumi e durate e reps consigliate a ogni sessione
+    seguano il giusto andamento» · «[07:53] In generale le cose consigliate, anche i riscaldamenti,
+    le configurazioni dello storico non sembrano aggiornarsi» · «[07:53] E come dicevo prima, sembra
+    fatto un po a caso» · «[08:17] Poi per quanto riguarda i voti quando ci sono anche andamenti e
+    monitotaggi o quel che sono, devono essere strutturati in modo diverso, tenendo ben conto questi
+    dati che sono funzione del contesto piuttosto che costanti» · «[08:18] E ogni cosa, tipo, puo
+    avere sia voti di dati costanti o voti dati da medie e monitoraggi precisioni sullo storico e
+    contesto. Anche loro combinazioni» · «[08:18] Quindi probabilmente dovremmo rivedere ik tutto».
+    And, with them: «e comunque nella cartella /home/nzvus/Syncthing/Hints/ ci sono un po di screen
+    di un post sui degli approcci per pront buoni. e anche un commento con il link ad un video
+    interessante a proposito, magari se mi trovi la trascrizione. insomma spunti ottimi per capire
+    come impostare il tutto. in ogni caso capisco che molto spesso ti interrompa mentre tu fai un
+    lavoro e magari rompa il flusso. spero che non ci dimentichiamo delle cose che vanno fatte ma è
+    che mi vengono in mente tante cose...»
+    Taken as: two gym bugs (R-291 (a) the resumed session's tile, (b) the proposals and the
+    history's settings not following the progression), a model question (Q-46, the voti of
+    constant ranges against those of history and context), and a reading (the Hints post and the
+    video) for how to set the work up.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

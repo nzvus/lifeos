@@ -10,7 +10,25 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+- **Q-46** His 25 Nov (proposal §291): «per quanto riguarda i voti quando ci sono anche andamenti e
+  monitoraggi… devono essere strutturati in modo diverso, tenendo ben conto questi dati che sono
+  funzione del contesto piuttosto che costanti… ogni cosa può avere sia voti di dati costanti o
+  voti dati da medie e monitoraggi… Anche loro combinazioni… dovremmo rivedere il tutto». A model
+  change (MOD-43 voto, MOD-41 fascia, FD-30…36, ATT): (a) **recommended** — a study first, like
+  `andamento.md`: every voto today, which criteria are fixed ranges (FD-31) and which are against
+  his own history or context (TR-21 e1RM, the water by the hour, sleep regularity), then two or
+  three shapes for the model, his pick, then one engine; (b) change one voto at a time as it is
+  touched; (c) leave the voti as they are until the instruments are done.
+
 ## Ready, in order
+
+- **R-291** His gym notes of 25 Nov (proposal §291), bugs to find with his data before any design:
+  (a) «Quanto interrompi la sessione gym per poi riprendere, la tile è ancora della vecchia
+  versione» — the resumed session's box is not the new one (§283–§290); (b) «i volumi e durate e
+  reps consigliate a ogni sessione [non] seguono il giusto andamento… anche i riscaldamenti, le
+  configurazioni dello storico non sembrano aggiornarsi… sembra fatto un po a caso» — check
+  `adviseExercise`, `proposeSets`, the warm-up and the history's settings on his last sessions
+  (TR-02, TR-21, TR-30), with a test for each case found.
 
 - **R-267** His §267, nine items (a)–(i), one per line in the proposal. Order proposed by Claude
   (his to change): (b)+(c) DayHero levels and sticky, (e) day-to-day swipe, (f) weather in the
