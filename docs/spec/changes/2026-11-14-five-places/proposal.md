@@ -3154,6 +3154,14 @@
     weaknesses before agreeing) and «The Thinking Partner» (what is really being solved; the 3
     questions that matter) → Q-47 (b). His «procedi yc»: Q-46 takes (a), the study first; R-291
     starts.
+293. **25 Nov, R-291 (a) built («procedi yc»).** Cause: a session left halfway stays «planned» with a
+    start and no end («in corso · Riprendi», `core/training/write.ts`), and `readSessionViews` drew
+    the voto and the cube only for a «done» one — so the resumed session fell back to the old box.
+    Now `drawnAsCube` (`features/training/session-score.ts`) takes both, with a test. Seen on Oggi
+    with his 8 Nov Push moved to today as «in corso» in the local database and moved back after:
+    the minutes' tile, the voto 79, the cube and «Riprendi» (`LIFEOS/review/2026-11-25/riprendi/`).
+    Noted, not changed: an in-progress session is drawn hatched as a «previsto» (VIS-22), from its
+    status; whether «in corso» needs its own look is his to say.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

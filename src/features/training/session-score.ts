@@ -79,6 +79,20 @@ export async function readSessionScores(
 type BoxScore = NonNullable<ReturnType<typeof sessionBox>["score"]>;
 
 /**
+ * Which sessions get their voto and cube: a finished one, and one in progress (begun, not ended —
+ * «in corso · Riprendi», write.ts) — his 25 Nov: «quando interrompi la sessione gym per poi
+ * riprendere, la tile è ancora della vecchia versione» (R-291 (a)). Either holds a working set.
+ */
+export function drawnAsCube(s: DayItem): boolean {
+  const going = s.status === "planned" && s.start !== null && s.end === null;
+  return (
+    s.kind.key === "session" &&
+    (s.status === "done" || going) &&
+    s.children.some((c) => c.sets.some((t) => !t.warmup))
+  );
+}
+
+/**
  * A day's finished sessions as their boxes draw them, from one read of their history: the voto
  * and the cube (PAT-106; his §284) — session id → both.
  */
@@ -89,12 +103,7 @@ export async function readSessionViews(
   weights: WeightBook,
 ): Promise<Map<string, { score: BoxScore | null; cube: CubeData }>> {
   const out = new Map<string, { score: BoxScore | null; cube: CubeData }>();
-  const done = sessions.filter(
-    (s) =>
-      s.kind.key === "session" &&
-      s.status === "done" &&
-      s.children.some((c) => c.sets.some((t) => !t.warmup)),
-  );
+  const done = sessions.filter(drawnAsCube);
   if (done.length === 0) return out;
   const catalog = await readExercises(db, owner);
   const byId = new Map(catalog.map((e) => [e.id, e]));
