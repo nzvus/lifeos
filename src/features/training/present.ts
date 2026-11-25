@@ -4,7 +4,7 @@
  * suggested rest of an exercise (E6 `restAfter` on its guide's role), and
  * the step of its load stepper. Numbers through `F` (content.md).
  */
-import { criterionNote } from "@/i18n/judgements";
+import { criterionPart } from "@/i18n/judgements";
 import { learnStep, stepFor, type Equipment } from "@/core/engines/training";
 import { F, type BoxEntry, type State } from "@lifeos/kit";
 import {
@@ -19,7 +19,7 @@ import {
   type Role,
   type Trend,
 } from "@/core/engines/training";
-import { refOf, type Score } from "@/core/engines/judgements";
+import type { Score } from "@/core/engines/judgements";
 import type { SessionContext } from "@/core/training/context";
 import { guideOf } from "@/core/training/plan";
 
@@ -359,14 +359,14 @@ export function sessionBox(
       ? {
           score: {
             value: s.value,
-            parts: s.parts.map((p) => ({
-              name: PART_WORDS[p.key] ?? p.key,
-              key: p.key,
-              short: PART_WORDS[p.key] ?? p.key,
-              ...criterionNote(s.model, p.key, refOf(s.model, p.key)),
-              score: p.score,
-              weight: p.weight,
-            })),
+            parts: s.parts.map((p) =>
+              criterionPart(
+                s.model,
+                p,
+                PART_WORDS[p.key] ?? p.key,
+                PART_WORDS[p.key] ?? p.key,
+              ),
+            ),
             missing: s.missing.map((k) =>
               k === "effort"
                 ? "sforzo (nessun RIR)"
