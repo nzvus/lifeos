@@ -46,7 +46,7 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   reps consigliate a ogni sessione [non] seguono il giusto andamento… anche i riscaldamenti, le
   configurazioni dello storico non sembrano aggiornarsi… sembra fatto un po a caso» — check
   `adviseExercise`, `proposeSets`, the warm-up and the history's settings on his last sessions
-  (TR-02, TR-21, TR-30), with a test for each case found. *First part built 25 Nov on #387
+  (TR-02, TR-21, TR-30), with a test for each case found. *First part built 25 Nov on #389
   (§294): the RIR gate, reps under the range, the bodyweight drop; left: the warm-up ramp, and
   Q-48.*
   For (b): the local copy of his data ends 10 Nov; the sessions he means are newer — a fresh
@@ -109,10 +109,10 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Decided by Claude
 
-- **Run of 25 Nov (2), «ap yc»**: R-291 (b) first part on #387 (proposal §294, undo: revert the
+- **Run of 25 Nov (2), «ap yc»**: R-291 (b) first part on #389 (proposal §294, undo: revert the
   commit): RIR 0 gates only a set under the range (TR-32 changed), the last set lifted to the
   bottom after a step down (TR-30), bodyweight has a learnt drop (TR-31). Q-48 asked. #388's red
-  kit-shots is main's photos, fixed by #387.
+  kit-shots was main's photos, fixed by #387 (merged); branch updated.
 
 - **Run of 25 Nov, «ap yc»**: #384 opened and merged (kit-shots red on it, so on main); his
   §287 built on `cube-287` (#385, proposal §288, undo there): the cube's cuts draw fatto ·
