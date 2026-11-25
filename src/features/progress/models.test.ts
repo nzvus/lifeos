@@ -19,6 +19,26 @@ describe("«Come valutiamo»", () => {
     ]);
   });
 
+  it("names what each criterion is judged against (MOD-43, his Q-49 (a) and §298)", () => {
+    for (const m of REGISTRY)
+      for (const p of modelPage(m).parts)
+        expect(p.against.length, p.key).toBeGreaterThan(0);
+    const sleep = modelPage(REGISTRY.find((m) => m.id === "sleep")!);
+    expect(sleep.parts.map((p) => p.against.map((a) => a.short).join(" + "))).toEqual([
+      "tuo dato",
+      "tua media",
+      "regola",
+      "tu",
+    ]);
+    const day = modelPage(REGISTRY.find((m) => m.id === "day")!);
+    expect(day.parts[0]!.against.map((a) => a.short)).toEqual([
+      "regola",
+      "tuo dato",
+      "tua media",
+      "momento",
+    ]);
+  });
+
   it("gives each part its share, its range and its lock", () => {
     const p = modelPage(REGISTRY.find((m) => m.id === "sleep")!);
     expect(p.parts.map((x) => [x.name, x.share, x.min, x.max, x.locked])).toEqual([

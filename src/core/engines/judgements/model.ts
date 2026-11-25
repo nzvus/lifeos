@@ -12,8 +12,19 @@
 
 export type WeightRange = { default: number; min: number; max: number };
 
+/**
+ * What a criterion is judged against (MOD-43, his Q-49 (a), `voti-study.md` §2): a range from
+ * evidence, the same for everyone (fixed); a constant of his — weight, need, goal (personal);
+ * his own past — a mean, a trend, the last sessions (history); the moment — the plan, the hour,
+ * the training of the day (context); his own word (self); another voto (voto). A criterion with
+ * two or more is a combination, and takes the worse of them.
+ */
+export type Reference = "fixed" | "personal" | "history" | "context" | "self" | "voto";
+
 export type PartDef = {
   key: string;
+  /** Its reference(s), at least one; more = a combination (the worse counts). */
+  ref: readonly [Reference, ...Reference[]];
   weight: WeightRange;
   /** A health limit: shown as locked; its minimum is above zero. */
   locked?: boolean | undefined;

@@ -350,3 +350,12 @@
   in every cut (A4); the chip opens on the cut that says most today (a record → Per esercizio; a
   muscle under its band → Per muscolo). Replaces §283's columns. Order (Q-45 (a)): the session on
   the branch with photos, then percorsi and passi, then the lanes.
+- **MOD-43** adds (his «yc» on Q-49 (a), 25 Nov, proposal §297–§298; `voti-study.md`): each part
+  declares what it is judged against — fixed (evidence, the same for everyone) · personal (his
+  weight, need, goal) · history (his mean, trend, last times) · context (the plan, the hour, the
+  training) · self (his word) · voto (another voto); two or more = a combination, the worse
+  counts. «Perché?» and the open voto name it (`REFERENCE_WORDS`). Every voto, open, lets one
+  criterion be picked, showing what it measures, its reference and the value against it, as the
+  pasto does. Built: the field and the words (`core/engines/judgements/model.ts` `Reference`,
+  `features/progress/models.ts`); the pick in every `Box`: R-298 (2).
+
