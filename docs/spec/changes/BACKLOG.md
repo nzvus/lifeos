@@ -10,7 +10,15 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-- **Q-46** His 25 Nov (proposal §291): «per quanto riguarda i voti quando ci sono anche andamenti e
+- **Q-47** From his Hints (proposal §292; Boris Cherny: «try to keep it as short as you can»):
+  (a) **recommended** — `.claude/rules/design.md` gets `paths:` (UI files only: `src/app/**`,
+  `src/features/**`, `packages/kit/**`), so the 260 lines load only when a screen is touched; the
+  project CLAUDE.md cut to its commands and links (its rules cited by ID, never repeated); (b)
+  **recommended with (a)** — before showing him a design, a «critic» pass written in the report:
+  the 5 biggest weaknesses of what is shown, checked on the photos (his slide «The Ruthless
+  Critic»); (c) leave the rules as they are. Through `/tune-rules`, applied only after his word.
+
+- **Q-46** (*his «procedi yc», 25 Nov: (a), the study first; to Done when the study is written*) His 25 Nov (proposal §291): «per quanto riguarda i voti quando ci sono anche andamenti e
   monitoraggi… devono essere strutturati in modo diverso, tenendo ben conto questi dati che sono
   funzione del contesto piuttosto che costanti… ogni cosa può avere sia voti di dati costanti o
   voti dati da medie e monitoraggi… Anche loro combinazioni… dovremmo rivedere il tutto». A model
