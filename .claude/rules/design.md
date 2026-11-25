@@ -1,6 +1,16 @@
+---
+paths:
+  - "src/app/**"
+  - "src/features/**"
+  - "packages/kit/**"
+  - "e2e/**"
+---
+
 # What v2 already decided — read before any design, drawing or UI change
 
-No `paths`: this file loads in every session. It cites, it never decides: the truth is the ID's
+Loads when a screen, a kit piece or a photo check is touched (his «yc» on Q-47 (a), 25 Nov:
+«keep it as short as you can», Boris Cherny); a design talk with no file open yet reads it first
+by hand. It cites, it never decides: the truth is the ID's
 home (`docs/spec/visual.md` VIS, `patterns.md` PAT, `product.md` PRD, `model.md` MOD). Draft by
 Claude, 14 Nov 2026; the user corrects it. A line he changes is changed in the spec too.
 Why it exists (his words, 14 Nov): «ogni volta succede che ignori tutte le discussioni precedenti…
@@ -27,6 +37,10 @@ Where a line below disagrees with them, they win (the lines below are 14–20 No
 4. **Say what a change keeps.** Every proposal lists the IDs below it follows and the ones it
    asks to change. An ID it would break is named, never silently dropped.
 5. A handoff or a pasted summary is not context: this file and the spec file touched are.
+6. **A critic pass before showing** (his «yc» on Q-47 (b), 25 Nov; his slide «The Ruthless
+   Critic»): every design report lists the 5 biggest weaknesses of what it shows, each checked
+   on the photos at 320 (text cut or spilling, free text outside a tile, repeated info, a mark
+   without its word, what breaks an ID above), fixed or named before he sees it.
 
 ## What lifeos is
 - One person's app to log and understand the day; everything is a voce in time, judged against
