@@ -7408,6 +7408,13 @@ html {
 .k-cwhy {
   background: color-mix(in srgb, var(--id) 14%, transparent);
 }
+/* its reference under it, a size smaller (MOD-43, his §298) */
+.k-cref {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-b4);
+  color: var(--muted);
+}
 
 /* ---------- §197: thinner rows in the kin, the ingredients and the Nutrienti columns; the head's
    value a small tile, its unit a size smaller («kcal/100» a small fraction) ---------- */

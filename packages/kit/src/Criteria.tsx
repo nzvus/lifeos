@@ -31,6 +31,8 @@ export type CriteriaData = {
     split?: Record<string, number>;
     /** What «Come valutiamo» says of it, shown under it when picked (his §195). */
     why?: string;
+    /** What it is judged against, in words («rispetto alla tua media…»; MOD-43, his §298). */
+    against?: string;
   }[];
   /** Criteria that do not count here, each with why: «valore (manca il prezzo)». */
   missing: string[];
@@ -303,11 +305,12 @@ export function CriteriaTiles({
         const q = parts.find((x) => x.k === k);
         if (!q) return [];
         // the picked one says what «Come valutiamo» says of it, in its colour (his §195)
-        return filter?.picked === k && q.why
+        return filter?.picked === k && (q.why || q.against)
           ? [
               tile(q),
               <p key={k + ":why"} className="k-cwhy" style={id(q.i)}>
                 {q.why}
+                {q.against && <span className="k-cref">{q.against}</span>}
               </p>,
             ]
           : [tile(q)];

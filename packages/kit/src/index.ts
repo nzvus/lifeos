@@ -64,6 +64,7 @@ export {
   type CriteriaData,
   type CriteriaFilter,
 } from "./Criteria";
+export { CriteriaPick } from "./CriteriaPick";
 export { Forms, type FormItem, type FormLook } from "./Forms";
 export { MeasureTree, MeasureDays, type MNode } from "./MeasureTree";
 export { MeasureView, measureLabel, type MeasureViewSpec } from "./MeasureView";

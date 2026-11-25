@@ -3,9 +3,10 @@
  * pure, no database, so the composer scores the meal as it is built and Oggi
  * scores the logged one the same way (dossiers/meal-score.md §8).
  */
+import { criterionNote } from "@/i18n/judgements";
 import type { BoxEntry } from "@lifeos/kit";
 import type { FoodTargets } from "@/core/day";
-import { FOOD, score, type Weights } from "@/core/engines/judgements";
+import { FOOD, refOf, score, type Weights } from "@/core/engines/judgements";
 import type { MicroTarget } from "@/core/engines/targets";
 import { foodParts, lineShares, partsOf, type MealWhen } from "@/core/food/score";
 
@@ -106,6 +107,7 @@ export function linesScore(
       name: (PART_WORDS[p.key] ?? p.key) + (p.key === "limits" ? over : ""),
       key: p.key,
       short: PART_SHORT[p.key] ?? p.key,
+      ...criterionNote(s.model, p.key, refOf(s.model, p.key)),
       score: p.score,
       weight: p.weight,
       ...split(p.key),

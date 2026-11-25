@@ -16,7 +16,8 @@ import type { CSSProperties, ReactNode } from "react";
 import { Glyph } from "./Glyph";
 import { HoldHead } from "./HoldHead";
 import type { GlyphOf } from "./glyph";
-import { CriteriaTiles, type CriteriaData } from "./Criteria";
+import { type CriteriaData } from "./Criteria";
+import { CriteriaPick } from "./CriteriaPick";
 import { F, MET, PART, type State } from "./format";
 
 export type BoxEntry = {
@@ -194,7 +195,8 @@ export function Box({
   // Open: the voto's criteria as one bar of 100 points (his pick of 19 Nov, VIS-43).
   const parts =
     e.score && e.score.value !== null ? (
-      <CriteriaTiles data={e.score} planned={!!e.planned} />
+      // every voto's criterion can be picked, with what it measures and against what (his §298)
+      <CriteriaPick data={e.score} planned={!!e.planned} />
     ) : null;
   const allDoors: BoxDoor[] = levels
     ? [

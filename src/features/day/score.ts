@@ -8,6 +8,7 @@
  * A weigh-in's reliability here leaves out yesterday's carbs and salt
  * against the usual: reading 15 days of food for one clue is not worth it.
  */
+import { criterionNote } from "@/i18n/judgements";
 import { F, type AndamentoData, type BoxEntry } from "@lifeos/kit";
 import { dayMinute, type DayItem, type FoodTargets } from "@/core/day";
 import {
@@ -28,6 +29,7 @@ import {
   SLEEP,
   WATER,
   WEIGHING,
+  refOf,
   score,
   type ScoringModel,
 } from "@/core/engines/judgements";
@@ -191,6 +193,7 @@ function boxScore(
       name: words[p.key] ?? p.key,
       key: p.key,
       short: SHORT[p.key] ?? words[p.key] ?? p.key,
+      ...criterionNote(s.model, p.key, refOf(s.model, p.key)),
       score: p.score,
       weight: p.weight,
     })),
