@@ -12,6 +12,7 @@ const words: CubeData["words"] = {
   record: "record",
   ton: "t",
   e1rm: "e1RM",
+  count: "serie",
   timeCap: "volume",
   weekCap: "serie in 7 giorni",
 };
@@ -74,6 +75,10 @@ describe("Cube (PAT-106)", () => {
       "ultima volta",
     ])
       expect(html).toContain(w);
+    // the runs as tiles in one sideways row (his §290): done with its sets, the plan against it
+    expect(html).toContain("k-cuberuntile done");
+    expect(html).toContain("k-cuberuntile plan");
+    expect(html).toContain("1 serie");
     expect(html).toContain('class="plan"');
     expect(html).toContain('class="last"');
     expect(html).toContain("mu-chest");

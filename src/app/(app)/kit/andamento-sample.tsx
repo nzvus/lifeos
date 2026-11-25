@@ -635,6 +635,7 @@ const CUBE: CubeData = {
     record: "record",
     ton: "t",
     e1rm: "e1RM",
+    count: "serie",
     timeCap: "volume",
     weekCap: "serie in 7 giorni, 10–20",
   },

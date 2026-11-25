@@ -85,6 +85,8 @@ export type CubeData = {
     /** The volume's unit in thousands («t»), the e1RM's name. */
     ton: string;
     e1rm: string;
+    /** A count of sets («serie»). */
+    count: string;
     weekCap: string;
     timeCap: string;
   };
@@ -252,35 +254,83 @@ function Run({ d, parts }: { d: CubeData; parts: readonly CubePart[] }) {
   const plan = work(plans.flat());
   const last = work(lasts.flat());
   const max = Math.max(done, plan, last, 1);
-  const vsPlan = plan > 0 ? (done - plan) / plan : null;
+  const n = sets.flat().filter((x) => !x.warmup && !x.planned).length;
+  const records = sets.flat().filter((x) => x.record).length;
+  const vs = (than: number) => (than > 0 ? (done - than) / than : null);
   return (
     <div className="k-cuberun">
-      {vsPlan !== null && (
-        <b className={"v" + tone(vsPlan)}>{F.signed(Math.round(vsPlan * 100), "%")}</b>
-      )}
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <path className="last" d={line(lasts)} />
         <path className="plan" d={line(plans)} />
         <path className="done" d={line(sets)} />
       </svg>
-      <span className="k-cubelines">
-        <i className="done" />
-        {d.words.done} <b>{k(done)}</b>
+      {/* the three runs as tiles in one sideways row (his §290: «fatto, l'ultima volta e
+          previsto in tile scorrevoli informative su una riga»): each its line's stroke, its
+          total, and what it says — the sets done, today against it */}
+      <div className="k-hrow k-cuberuns" role="group">
+        <RunTile kind="done" word={d.words.done} total={done} unit={d.words.ton}>
+          {n + " " + d.words.count}
+        </RunTile>
         {plan > 0 && (
-          <>
-            <i className="plan" />
-            {d.words.plan} <b>{k(plan)}</b>
-          </>
+          <RunTile
+            kind="plan"
+            word={d.words.plan}
+            total={plan}
+            unit={d.words.ton}
+            vs={vs(plan)}
+          />
         )}
         {last > 0 && (
-          <>
-            <i className="last" />
-            {d.words.last} <b>{k(last)}</b>
-          </>
+          <RunTile
+            kind="last"
+            word={d.words.last}
+            total={last}
+            unit={d.words.ton}
+            vs={vs(last)}
+          />
         )}
-        <span className="u">{d.words.ton}</span>
-      </span>
+        {records > 0 && (
+          <span className="k-cuberuntile record">
+            <span className="w">{d.words.record}</span>
+            <b>{records}</b>
+          </span>
+        )}
+      </div>
     </div>
+  );
+}
+
+/** One run as a tile: its stroke, its word, its total, today against it (or what it holds). */
+function RunTile({
+  kind,
+  word,
+  total,
+  unit,
+  vs,
+  children,
+}: {
+  kind: "done" | "plan" | "last";
+  word: string;
+  total: number;
+  unit: string;
+  vs?: number | null;
+  children?: string;
+}) {
+  return (
+    <span className={"k-cuberuntile " + kind}>
+      <span className="w">
+        <i aria-hidden="true" />
+        {word}
+      </span>
+      <b>
+        {k(total)} <small>{unit}</small>
+      </b>
+      {vs != null ? (
+        <span className={"s" + tone(vs)}>{F.signed(Math.round(vs * 100), "%")}</span>
+      ) : (
+        children && <span className="s">{children}</span>
+      )}
+    </span>
   );
 }
 

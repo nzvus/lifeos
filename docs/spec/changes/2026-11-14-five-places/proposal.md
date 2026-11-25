@@ -3085,6 +3085,13 @@
     the pick are left out; a number on every column up to 12, beyond that today, the highest
     and the lowest (`says` in `Cube.tsx`); the rings of «Per muscolo» are gone, their band is
     the chip's thin bar.
+290. **25 Nov, his words on the §289 photos (verbatim):** «fatto l'ultima volta  eprevisto mettilo
+    in tile scorrevoli informative su una riga. per il resto yc ap» — his «yc ap» approves §289
+    as shown.
+    Built (branch `cube-290`): the runs' legend is one sideways row of tiles under the strip —
+    each its line's stroke over its word, its total in t, and what it says: «fatto 8,8 t · 24
+    serie», «previsto 9,2 t · −5 %», «l'ultima volta 7,9 t · +11 %», and «record n» when there is
+    one. The «−5 %» over the strip is gone (it is the plan's tile now).
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
