@@ -10,6 +10,16 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+- **Q-48** The gym's rests and steps, seen replaying his export (proposal §294). (a) The +30 s
+  (TR-11) fires when reps fall ≥ 2 from the first to the last set, which is his usual 10 · 9 · 8;
+  he rests what the timer says, so the learnt rest climbs (chest press 79 → 124 s in five weeks).
+  Options: **(a1) recommended**: +30 s only when the drop is larger than his own usual drop (the
+  learnt one, TR-31) — the rest moves when a session goes worse than usual, never for his normal
+  pattern; (a2) count ≥ 2 reps lost per set, not in total; (a3) keep it. (b) The shoulder press
+  is proposed 32,5 kg three times while he stays at 30: does that machine go up by 5 kg? If
+  so, its «passo carico» set to 5 fixes it (one field on the exercise; Claude cannot write
+  production).
+
 - **Q-47** From his Hints (proposal §292; Boris Cherny: «try to keep it as short as you can»):
   (a) **recommended** — `.claude/rules/design.md` gets `paths:` (UI files only: `src/app/**`,
   `src/features/**`, `packages/kit/**`), so the 260 lines load only when a screen is touched; the
@@ -36,7 +46,9 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   reps consigliate a ogni sessione [non] seguono il giusto andamento… anche i riscaldamenti, le
   configurazioni dello storico non sembrano aggiornarsi… sembra fatto un po a caso» — check
   `adviseExercise`, `proposeSets`, the warm-up and the history's settings on his last sessions
-  (TR-02, TR-21, TR-30), with a test for each case found.
+  (TR-02, TR-21, TR-30), with a test for each case found. *First part built 25 Nov on #387
+  (§294): the RIR gate, reps under the range, the bodyweight drop; left: the warm-up ramp, and
+  Q-48.*
   For (b): the local copy of his data ends 10 Nov; the sessions he means are newer — a fresh
   export into the local account first (`docs/runbooks/setup.md`), then the proposals replayed
   session by session against what he did.
@@ -96,6 +108,11 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 ## Waiting for you
 
 ## Decided by Claude
+
+- **Run of 25 Nov (2), «ap yc»**: R-291 (b) first part on #387 (proposal §294, undo: revert the
+  commit): RIR 0 gates only a set under the range (TR-32 changed), the last set lifted to the
+  bottom after a step down (TR-30), bodyweight has a learnt drop (TR-31). Q-48 asked. #388's red
+  kit-shots is main's photos, fixed by #387.
 
 - **Run of 25 Nov, «ap yc»**: #384 opened and merged (kit-shots red on it, so on main); his
   §287 built on `cube-287` (#385, proposal §288, undo there): the cube's cuts draw fatto ·

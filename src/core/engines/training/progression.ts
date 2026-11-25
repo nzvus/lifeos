@@ -120,9 +120,17 @@ export type Target =
       seconds?: number;
     };
 
+/**
+ * RIR 0 is "too hard" only when that set also fell under the range (TR-32, his R-291 (b)):
+ * he taps RIR on the last set and takes it to failure on purpose; a failure inside the range
+ * is the plan working, never a reason to step down (10 · 10 · 7 at RIR 0 lowered 60 → 57,5 kg).
+ */
 function tooHard(guide: Guide, work: readonly LastSet[]): boolean {
   return work.some(
-    (s, i) => s.rir === 0 && !(guide.role === "isolation" && i === work.length - 1),
+    (s, i) =>
+      s.rir === 0 &&
+      (s.reps ?? 0) < guide.reps[0] &&
+      !(guide.role === "isolation" && i === work.length - 1),
   );
 }
 

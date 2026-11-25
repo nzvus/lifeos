@@ -123,19 +123,23 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   better (one bad day never lowers the plan). Up one step when, in **both** of the last two
   sessions at that load, the first set reached the top of the range and no set fell under it;
   then back to the bottom: the **last** set aims at the bottom (TR-31's drop puts the first
-  higher, never over the top). Else the first set aims at the reference + 1 rep, within the
+  higher, never over the top); the same after a step down (TR-32), so no set is proposed under
+  the range (R-291 (b): 6 · 4 · 2 came out). Else the first set aims at the reference + 1 rep, within the
   range; under the range → hold at the bottom. A tempo and cardio +10 %. No pattern: last sets;
   nothing: 3 × 10. [TRAIN-25, TRAIN-29, E6; ACSM 2009; his 16 Nov note, `target.md` §7.5 —
   the old rule put the weakest set + 1 on the first set and took the drop off again: 10 · 9 · 8
   → 9 · 8 · 7 for ever] — Today: built (`progression.ts` `nextTarget`, `advice.ts`;
   `advice.test.ts` «his note of 16 Nov»).
 - **TR-31** The proposal applies to the **first** set; set i loses his learnt drop × i (median
-  over the last 6 sessions of reps lost per set at one load, ≥ 0), so the drop is counted once.
+  over the last 6 sessions of reps lost per set at one load, ≥ 0; bodyweight is one load), so
+  the drop is counted once.
   Number of sets = the more of the last two sessions. [TRAIN-05, tr §5.5] — Today: built
   (`advice.ts`).
 - **TR-32** **RIR** is one optional tap on the **last** set (0–4+), never a driver of progress.
-  When given, it only gates the proposal: RIR 0 on a working set at the top load (except the
-  last set of an isolation exercise) → same load; twice in a row → one step down. Effort band
+  When given, it only gates the proposal: RIR 0 on a working set at the top load **that fell
+  under the range** (except the last set of an isolation exercise) → same load; twice in a row
+  → one step down. A failure inside the range is the plan working (R-291 (b), 25 Nov: his last
+  set at RIR 0 with 11 · 10 · 7 at 60 kg stepped the chest press down to 57,5 for good). Effort band
   for a goal of size: compound 1–3, isolation and core 0–2. [TRAIN-03, TRAIN-21, n06; Robinson
   2024, Refalo 2023] — Today: built.
 - **TR-33** A **readiness 1–2** typed at the start (or a night < 6 h): same load, one set fewer,
