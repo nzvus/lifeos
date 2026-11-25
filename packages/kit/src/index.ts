@@ -59,7 +59,6 @@ export {
 export { Field, type FieldOption, type FieldProps } from "./Field";
 export { KCAL, MICRO, Nutrients, NutrientsL0 } from "./Nutrients";
 export {
-  Criteria,
   CriteriaTiles,
   type CriteriaData,
   type CriteriaFilter,
