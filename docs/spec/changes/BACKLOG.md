@@ -10,6 +10,13 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+- **Q-50** R-296 (c), the standards in the Elenco (proposal §309, study
+  `changes/2026-11-14-five-places/standards-study.md`): what he usually uses (quantity, load,
+  reps, rest, time), set by him > learnt in its context (the median of the last 8, the meal's
+  slot, the scheda) > «stima». How does he see and edit it? (a) one «Di solito» Box on every
+  object page, a tile per number, edited in place (recommended) · (b) the learnt value as the
+  form fields' placeholder · (c) only the engine behind the prefills, nothing shown.
+
 - **R-291** His gym notes of 25 Nov (proposal §291), bugs to find with his data before any design:
   (a) «Quanto interrompi la sessione gym per poi riprendere, la tile è ancora della vecchia
   versione» — *built 25 Nov on #387 (§293)*; (b) «i volumi e durate e
@@ -79,6 +86,9 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Decided by Claude
 
+- **25 Nov, his «yc» on the next work** (proposal §309; undo: pick another, nothing built):
+  R-296 (c) first — the only candidate with no wait; R-296 (a)(b) after the sessione (Q-45 (a)),
+  R-267 after the types (Q-41 (a)). Its study is written; Q-50 asked.
 - **Run of 25 Nov (2), «ap yc»**: R-291 (b) first part on #389 (proposal §294, undo: revert the
   commit): RIR 0 gates only a set under the range (TR-32 changed), the last set lifted to the
   bottom after a step down (TR-30), bodyweight has a learnt drop (TR-31). Q-48 asked. #388's red

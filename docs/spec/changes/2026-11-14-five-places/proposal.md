@@ -3349,6 +3349,15 @@
     description already names its own reference («contro quelle che il piano chiede», «contro le
     ultime sessioni»), a second sentence would repeat it; the kind phrase («rispetto alla tua
     media») stays.
+309. **25 Nov, his «yc» after /clear (the open pick of the handoff: the next work, R-296 or
+    R-267).** Taken as: **R-296 (c) next**, decided by Claude (undo: pick another; nothing built).
+    Why: it is the only candidate with no wait — the learnt values exist (`usualBand`, the
+    replay, `learntStepKg`, `lastQty`); R-296 (a)(b) come after the sessione in Q-45 (a)'s order;
+    R-267 (d)(h)(i) are Oggi designs and (g) waits for the types (Q-41 (a)). Its first step is a
+    study, since it adds a pattern and changes MOD-51 (rule 1): `standards-study.md`, his pick
+    is Q-50. Found: every learnt value is computed in its own place, none is shown on the
+    object's page, and the food prefills the **last** quantity, not the usual one.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
