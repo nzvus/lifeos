@@ -23,7 +23,8 @@ describe("Chart", () => {
     expect(g.pts[5]!.x).toBe("352.0");
     // A goal off the scale sits on its bottom edge.
     expect(g.goal?.y).toBe("150.0");
-    expect(g.line?.startsWith("M32.0 79.0 L96.0 ")).toBe(true);
+    // smooth: a curve from the first point (curve.ts)
+    expect(g.line?.startsWith("M32,79 C")).toBe(true);
     expect(g.band?.endsWith(" Z")).toBe(true);
     expect(g.aria).toContain("trend da 76 a 75,6");
   });

@@ -12,6 +12,7 @@
  * dossiers/ranges.md). The week is read once, up to today: each day's
  * score is computed from it, never stored.
  */
+import { dayHero } from "@/features/day/day-hero";
 import { withWhy } from "./elenco/meal-box";
 import { notFound } from "next/navigation";
 import { plan } from "@/i18n/plan";
@@ -19,18 +20,20 @@ import {
   Box,
   DateNav,
   F,
-  Glyph,
-  energyStrip,
+  Criteria,
+  DayHero,
+  DayHeroLead,
+  skyStyle,
   Nutrients,
+  NutrientsL0,
+  PageSwipe,
   PartsBand,
   weekOf,
   AreaFilter,
   type Area,
-  type DayBars,
 } from "@lifeos/kit";
 import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
-import { common } from "@/i18n/common";
 import { getDb } from "@/app/_server/runtime";
 import {
   dayMinute,
@@ -45,6 +48,7 @@ import { dockRow, readDock } from "@/core/account/dock";
 import { readPlace } from "@/core/account/place";
 import { weatherChips } from "@/app/_server/weather";
 import { WeatherCard } from "@/features/day/WeatherCard";
+import { skyOf } from "@/core/engines/environment";
 import { QuickIntakes } from "@/features/day/QuickIntakes";
 import { doseWords } from "@/features/day/intake-words";
 import { startGym } from "../palestra/actions";
@@ -56,14 +60,7 @@ import {
   weightProgress,
 } from "@/core/goals";
 import { ensureWeekTargets, mondayOf, plannedSessionCost } from "@/core/energy";
-import {
-  burnText,
-  dayBurnLine,
-  dayPieces,
-  dayTotalText,
-  rowBurns,
-  tuneOf,
-} from "@/features/day/burn";
+import { burnText, rowBurns, tuneOf } from "@/features/day/burn";
 import { planTag, cycleWords, readDayPlans, writeDayPlan } from "@/core/plans";
 import { DayPlanBar } from "@/features/day/DayPlanBar";
 import { planRows } from "./plan-rows";
@@ -84,22 +81,27 @@ import {
   nightWordsOf,
   sleepScore,
   waterBox,
+  waterGrown,
+  weighGrown,
+  sleepGrown,
   weighScore,
   type ScoreContext,
   mealWhen,
 } from "@/features/day/score";
-import { OpenBox } from "@/features/day/OpenBox";
+import { DayEnergy } from "@/features/day/DayEnergy";
 import { readPricedDay } from "@/features/day/priced";
 import { weekRhythm } from "@/features/day/rhythm";
+import { sessionGrown, type Grown } from "@/features/day/session-grown";
 import {
   caffeineDoses,
   compoundsOf,
+  intakeDose,
   withCompounds,
   type CompoundContext,
 } from "@/features/day/compounds";
 import { details, hasDetails } from "@/features/day/details";
 import { isRunning, present, servingsOf } from "@/features/day/present";
-import { readSessionScores } from "@/features/training/session-score";
+import { readSessionViews } from "@/features/training/session-score";
 import { DayView } from "@/features/day/DayView";
 import {
   addWater,
@@ -125,26 +127,10 @@ import { DayClose } from "@/features/day/DayClose";
 import { goalLine } from "@/features/day/goal-line";
 import { AREA_HREF, areaOf, areaOfFam, areaHrefs } from "@/features/places";
 import { costWords, entryCost, sumCosts } from "@/core/food/cost";
-import { creatineWords } from "@/core/food/creatine";
+import { areaBars } from "@/features/day/area-bars";
 import { readCreatine } from "@/core/food/creatine-read";
 import { usualBedMinute } from "@/core/food/compounds";
 import { isEaten } from "@/core/kinds";
-
-/** The week strip's bars of an area only (Corpo: training; Cibo: food and limits; Mente: habits). */
-const AREA_BARS: Record<Area, (keyof DayBars)[]> = {
-  oggi: ["food", "limits", "train", "habits"],
-  corpo: ["train"],
-  cibo: ["food", "limits"],
-  mente: ["habits"],
-  soldi: [],
-};
-const areaBars = (bars: Record<string, DayBars>, area: Area) =>
-  Object.fromEntries(
-    Object.entries(bars).map(([d, b]) => [
-      d,
-      Object.fromEntries(AREA_BARS[area].map((k) => [k, b[k]])) as DayBars,
-    ]),
-  );
 
 /** A meal's score on its box, when it has one (exactOptionalPropertyTypes: no `score: undefined`). */
 const mealWhy = <S extends { parts: { key?: string; why?: string }[] }>(
@@ -208,7 +194,7 @@ export async function DayPage({
   const kinds = await readFoodEstimates(db, owner, days.flatMap(foodIds));
   const items = [...day.timed, ...day.untimed];
   // The finished sessions' scores, as the gym gives them (TRAIN-36).
-  const sessionScores = await readSessionScores(
+  const sessionViews = await readSessionViews(
     db,
     owner,
     items.filter((i) => i.kind.key === "session").map((i) => ({ ...i, day: date })),
@@ -381,13 +367,25 @@ export async function DayPage({
           : i.blockId
             ? { t: plan.day.fromPlan, href: "/oggi/blocco/" + i.blockId }
             : { t: plan.day.onlyThisDay };
+    // An assunzione's dose (§273) or a weigh-in (§277) is its instrument: its words live in it,
+    // not as pills or meta; only a previsto's ritmo tag stays.
+    const dose: Grown | null =
+      intakeDose(i, ctx) ??
+      weighGrown(i, sctx) ??
+      sleepGrown(i, items, sctx) ??
+      sessionGrown(i, sessionViews.get(i.id)?.cube);
     const pills = [
-      ...(shown.pills ?? []),
-      ...(burn ? [{ t: burn }] : []),
+      ...(dose ? [] : (shown.pills ?? [])),
+      ...(burn && !dose ? [{ t: burn }] : []),
       ...(from ? [from] : []),
     ];
+    const { meta, pills: _p, members, ...bare } = shown;
     return {
-      ...shown,
+      ...bare,
+      ...(meta && !dose ? { meta } : {}),
+      // a session's drawings of its exercises: its tiles name them when grown (§283)
+      ...(members && !dose?.facts && !dose?.cube ? { members } : {}),
+      ...(dose ? { gauge: dose.gauge } : {}),
       ...(pills.length > 0 ? { pills } : {}),
       ...withScore(
         // the criteria carry «Come valutiamo»'s words, as in the Elenco (his §251; PAT-105)
@@ -404,11 +402,15 @@ export async function DayPage({
         ) ??
           weighScore(i, items, sctx) ??
           sleepScore(i, items, sctx) ??
-          sessionScores.get(i.id),
+          sessionViews.get(i.id)?.score ??
+          undefined,
       ),
       l0,
       details: hasDetails(d) ? d : null,
       servings: servingsOf(i),
+      grown: dose?.at ?? null,
+      cube: dose?.cube ?? null,
+      grownFacts: dose?.facts ?? [],
       id: i.id,
       status: i.status,
       running: isRunning(i),
@@ -463,6 +465,18 @@ export async function DayPage({
   // With something still planned, the day's end too: «previsto» alone read as a total
   // lower than what was already spent (his screenshot, 3 Nov).
   const wholeCost = food && plannedCost ? costOf("done", "planned") : null;
+  const hero = dayHero({
+    items,
+    date,
+    clock,
+    score,
+    targets,
+    nowMinute,
+    priced,
+    tune,
+    night,
+    creatine,
+  });
   // An entry ticked done from ⊕: its toast on arrival, with «Annulla».
   const { fatto, previsto } = await searchParams;
   const ticked =
@@ -514,10 +528,27 @@ export async function DayPage({
   const quick = dockRow(pins, guesses, new Set(intakes.map((c) => c.foodId))).map((id) =>
     intakes.find((c) => c.foodId === id)!,
   );
+  // the water's value is its instrument, grown into the week's glasses when open (§276)
+  const waterAt =
+    date <= today && food
+      ? waterGrown(
+          days.map((d) => ({
+            day: d.day,
+            items: d.day === date ? items : [...d.timed, ...d.untimed],
+          })),
+          sctx,
+        )
+      : null;
+  const waterEntry = waterBox(items, sctx);
   const water =
     date <= today && food
       ? {
-          entry: waterBox(items, sctx),
+          entry: waterAt
+            ? (({ strip: _s, pills: _p, ...e }) => ({ ...e, gauge: waterAt.gauge }))(
+                waterEntry,
+              )
+            : waterEntry,
+          grown: waterAt?.at ?? null,
           minute: lastDrink >= 0 ? lastDrink : (nowMinute ?? 12 * 60),
           drinks: drinks.map((i) => ({
             id: i.id,
@@ -582,8 +613,11 @@ export async function DayPage({
               />
             ),
           }}
+          // the weather lives in the day's card (his §267 (f)); an area keeps its filter
           under={
             area === "oggi" ? (
+              // a day without the card (no food yet) keeps the weather here: nothing is lost
+              !(food && whole) &&
               weather && (
                 <WeatherCard w={weather.w} place={weather.p.name} hour={wxHour} />
               )
@@ -625,101 +659,53 @@ export async function DayPage({
       )}
       {food && whole && (
         <section className="k-block g3" aria-label="Il giorno" id="oggi-giorno">
-          {/* Levels (VIS-40, «Oggi a livelli» step 3): closed = the verdict and where the energy
-              comes from; open = kcal and the four macros; the limits and vitamins, then the
-              energy, the goal, the cost and creatine, each behind a door. */}
-          <OpenBox
-            entry={{
-              ...whole.entry,
-              ...withScore(score),
-              // Closed, the head says the kcal eaten, as a meal's does.
-              ...(whole.nutrients.kcal ? { value: F.n(whole.nutrients.kcal.v, 0) } : {}),
-              strip: energyStrip(whole.nutrients),
+          {/* the day's card as its own instrument (his §264, inbox 24 Nov), with levels (his §267
+              (b), VIS-70): 0 the hero · 1 the macros with their zones, the criteria · 2 every
+              nutrient, the energy, the cost; the old «Nutrienti e dettagli» box is gone into them */}
+          <DayHero
+            d={{
+              ...hero,
+              ...(weather && {
+                weather: {
+                  sky: skyOf(weather.w.code).icon,
+                  temp: weather.w.nowC === null ? "–" : Math.round(weather.w.nowC) + "°",
+                  word: skyOf(weather.w.code).word || weather.p.name,
+                  panel: (
+                    <WeatherCard w={weather.w} place={weather.p.name} hour={wxHour} />
+                  ),
+                },
+              }),
+              macros: <NutrientsL0 data={whole.nutrients} />,
+              levelKey: "oggi.giorno.hero",
+              levels: [
+                <>
+                  <Nutrients data={whole.nutrients} part="main" />
+                  {thisWeek && targets?.basis?.expenditureKcal !== undefined && (
+                    <form action={recomputeTargets} className="k-line end">
+                      <button type="submit" className="k-btn link">
+                        Ricalcola la settimana
+                      </button>
+                    </form>
+                  )}
+                  {score && <Criteria data={score} />}
+                </>,
+                <>
+                  <Nutrients data={whole.nutrients} part="rest" />
+                  <DayEnergy
+                    line={line}
+                    priced={priced}
+                    nowMinute={nowMinute}
+                    plannedBurn={plannedBurn}
+                    tune={tune}
+                    eatenCost={eatenCost}
+                    plannedCost={plannedCost}
+                    wholeCost={wholeCost}
+                    creatine={tookCreatine ? null : creatine}
+                  />
+                </>,
+              ],
             }}
-            levelKey="oggi.giorno.livelli"
-            doors={[
-              {
-                key: "rest",
-                label: common.doors.limits,
-                panel: <Nutrients data={whole.nutrients} part="rest" />,
-              },
-              ...(priced ||
-              line ||
-              eatenCost ||
-              plannedCost ||
-              (creatine && !tookCreatine)
-                ? [
-                    {
-                      key: "energy",
-                      label: common.doors.energy,
-                      ...(priced
-                        ? { value: dayTotalText(priced, tune).replace(/\s*±.*/, "") }
-                        : {}),
-                      panel: (
-                        <div className="k-stack g3">
-                          {line && (
-                            <a
-                              className="k-line k-plain"
-                              href="/oggi/andamento/obiettivi"
-                            >
-                              <Glyph of={{ fam: "goal" }} size="m" />
-                              <span className="k-body">{line}</span>
-                            </a>
-                          )}
-                          {priced && (
-                            <div className="k-stack g2" aria-label="Energia del giorno">
-                              <p className="k-body">
-                                {dayBurnLine(
-                                  priced,
-                                  nowMinute === null ? null : nowMinute / 1440,
-                                  plannedBurn,
-                                  tune,
-                                )}
-                              </p>
-                              {dayPieces(priced, tune).map((e) => (
-                                <Box key={e.title} density="row" rail={false} entry={e} />
-                              ))}
-                              <a className="k-btn link" href="/oggi/andamento">
-                                La settimana in Andamento ›
-                              </a>
-                            </div>
-                          )}
-                          {(eatenCost || plannedCost) && (
-                            <p className="k-line g1 k-meta" aria-label="Costo del giorno">
-                              <Glyph of={{ fam: "money" }} size="s" />
-                              <span>
-                                {[
-                                  "Costo " + (eatenCost ?? "—"),
-                                  plannedCost ? "ancora da mangiare " + plannedCost : "",
-                                  wholeCost ? "a fine giornata " + wholeCost : "",
-                                ]
-                                  .filter(Boolean)
-                                  .join(" · ")}
-                              </span>
-                            </p>
-                          )}
-                          {creatine && !tookCreatine && (
-                            <p className="k-line g1 k-meta" aria-label="Creatina">
-                              <Glyph of={{ fam: "drink", kind: "supplement" }} size="s" />
-                              <span>Creatina · {creatineWords(creatine)}</span>
-                            </p>
-                          )}
-                        </div>
-                      ),
-                    },
-                  ]
-                : []),
-            ]}
-          >
-            <Nutrients data={whole.nutrients} part="main" />
-            {thisWeek && targets?.basis?.expenditureKcal !== undefined && (
-              <form action={recomputeTargets} className="k-line end">
-                <button type="submit" className="k-btn link">
-                  Ricalcola la settimana
-                </button>
-              </form>
-            )}
-          </OpenBox>
+          />
         </section>
       )}
       {food && whole && (
@@ -729,6 +715,8 @@ export async function DayPage({
           data={dayByMeal(whole.nutrients, items, kinds, (i) => present(i).title)}
           anchor="oggi-giorno"
           label="Il giorno"
+          lead={<DayHeroLead d={hero} />}
+          sky={skyStyle(nowMinute)}
         />
       )}
       <section className="k-section g3" aria-label="La giornata">
@@ -790,6 +778,14 @@ export async function DayPage({
           }
         />
       )}
+      {/* a sideways swipe anywhere goes to the day before or after (his §267 (e), PAT-54);
+          last, so it never sits between two cards (VIS-04) */}
+      <PageSwipe
+        prev={AREA_HREF[area] + "/" + addDays(date, -1)}
+        next={AREA_HREF[area] + "/" + addDays(date, 1)}
+        prevLabel={F.dayShort(addDays(date, -1))}
+        nextLabel={F.dayShort(addDays(date, 1))}
+      />
     </main>
   );
 }

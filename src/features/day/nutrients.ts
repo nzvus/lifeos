@@ -241,7 +241,22 @@ function withOthers(
     sum.creatine += c.creatine;
     sum.taurine += c.taurine;
   }
-  const items: MicroItem[] = [
+  const items = compoundItems(sum);
+  return items.length
+    ? { ...m, groups: [...m.groups, { name: COMPOUNDS_GROUP, items }] }
+    : m;
+}
+
+/**
+ * The «Composti» rows of an amount of each (FD-65): the day's, or one assunzione's (its box's
+ * misure, ATT-64; Q-33), each judged against the day's limit.
+ */
+export function compoundItems(sum: {
+  caffeine: number;
+  creatine: number;
+  taurine: number;
+}): MicroItem[] {
+  return [
     ...(sum.caffeine > 0
       ? [
           {
@@ -276,9 +291,6 @@ function withOthers(
         ]
       : []),
   ];
-  return items.length
-    ? { ...m, groups: [...m.groups, { name: COMPOUNDS_GROUP, items }] }
-    : m;
 }
 
 /**

@@ -34,6 +34,8 @@ const SECTIONS = [
   // kinship rows (PAT-103)
   "kin",
   "banda",
+  // the page swipe (PAT-54, his §267 (e)): dragged to the next day
+  "scorri",
   "pasto-box",
   "cosa-box",
   // the voto open behind its door (VIS-43): the bar of points, what lost, what does not count

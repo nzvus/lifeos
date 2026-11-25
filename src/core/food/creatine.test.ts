@@ -32,6 +32,14 @@ describe("creatine stores day by day (FOOD-40)", () => {
     expect(creatineOn(load, "2026-11-04", 72)!.trend).toBe("full");
     expect(creatineOn(new Map(), "2026-11-04", 72)).toBeNull();
   });
+
+  it("remember their last 14 days, the day last (its tank, §273)", () => {
+    const c = creatineOn(october, "2026-11-03", 72)!;
+    expect(c.history).toHaveLength(14);
+    expect(c.history.at(-1)).toBe(c.stores);
+    // in calo da 10 giorni: each of the last ten under the one before
+    expect(c.history.slice(-10).every((v, k, a) => k === 0 || v < a[k - 1]!)).toBe(true);
+  });
 });
 
 describe("his usual bedtime (compounds.md §4)", () => {

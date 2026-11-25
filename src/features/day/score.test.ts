@@ -11,6 +11,9 @@ import {
   sleepOfDay,
   sleepScore,
   waterBox,
+  waterGrown,
+  weighGrown,
+  sleepGrown,
   weighScore,
   type ScoreContext,
 } from "./score";
@@ -363,5 +366,75 @@ describe("the day's water", () => {
     const b = waterBox([drink(9 * 60, "250")], { ...ctx, sex: null });
     expect(b.value).toBe(F.num(0.25, "l"));
     expect(b.score).toBeUndefined();
+  });
+
+  it("is its instrument: the tile filled to the need, grown to the week's glasses (§276, ATT-15)", () => {
+    // 23 Oct 2026 is a Friday: Monday–Thursday drawn from their own days, Saturday and Sunday empty
+    const day = (d: string, ml: string) => ({
+      day: d,
+      items: [{ ...drink(9 * 60, ml) }],
+    });
+    const week = [
+      day("2026-10-19", "2500"),
+      day("2026-10-20", "1250"),
+      { day: "2026-10-23", items: [drink(9 * 60, "1000")] },
+    ];
+    const g = waterGrown(week, ctx)!;
+    // 2,5 l in all − 0,5 l from food = 2 l to drink: 1 l drunk is half, 1 l left
+    expect(g.gauge.share).toBeCloseTo(0.5);
+    expect([g.at.name, g.at.value, g.at.unit, g.at.say]).toEqual([
+      "Ne mancano",
+      F.num(1),
+      "l",
+      "",
+    ]);
+    const glasses = g.at.levels[0]!.panels[0]!;
+    if (glasses.p !== "glasses") throw new Error("no glasses");
+    expect(glasses.days.map((x) => Math.round(x.share * 100))).toEqual([
+      125, 63, 0, 0, 50, 0, 0,
+    ]);
+    expect(waterGrown(week, { ...ctx, sex: null })).toBeNull();
+  });
+});
+
+describe("a weigh-in is its instrument (§277; ATT-28/29, VIS-111)", () => {
+  it("the kg's tile filled to the way to the goal, its arrow judged by where it goes", () => {
+    const g = weighGrown(weighIn({ fasted: true }), ctx)!;
+    // the week from 12 Oct ≈ 75,5 kg, the last week ≈ 76,2: gained, so nothing of the way done
+    expect(g.gauge.share).toBe(0);
+    expect([g.gauge.trend, g.gauge.trendTone]).toEqual(["up", "warn"]);
+    expect([g.at.name, g.at.unit]).toEqual(["Trend", "kg"]);
+    expect(g.at.say.endsWith(" kg/sett.")).toBe(true);
+    const ground = g.at.levels[0]!.panels[0]!;
+    if (ground.p !== "ground") throw new Error("no ground");
+    expect(ground.goal).toBe(72.3);
+    // nine weigh-ins in the 28 days, each the mean of its week
+    expect(ground.smooth).toHaveLength(9);
+    expect(ground.smooth[0]).toBe(75.5);
+  });
+
+  it("without a goal it stays the box it was", () => {
+    expect(weighGrown(weighIn({}), { ...ctx, weightGoal: null })).toBeNull();
+  });
+});
+
+describe("a night is its instrument (§280; ATT-31…33, VIS-111)", () => {
+  it("the hours' tile filled to 7 h, grown to this night's thread and the ones before it", () => {
+    const g = sleepGrown(night, [night], ctx)!;
+    // 00:30–08:00 in Rome: 7 h 30 of the 7 h need
+    expect(g.gauge.share).toBeCloseTo(450 / 420);
+    expect([g.at.name, g.at.value]).toEqual(["Notte", "00:30–08:00"]);
+    expect(g.at.say.startsWith("di solito ")).toBe(true);
+    const t = g.at.levels[0]!.panels[0]!;
+    if (t.p !== "threads") throw new Error("no threads");
+    // the three nights of the fixture before it, then this one; all inside the 18-hour window
+    expect(t.nights).toHaveLength(4);
+    expect(t.nights.every((x) => x.bed >= 0 && x.wake <= 18)).toBe(true);
+    expect(t.usual.spread).toBe(0.5);
+  });
+
+  it("a piece that is not the night's own stays a plain box", () => {
+    const other = item("weigh_in", { minute: 9 * 60, values: { weightKg: "76" } });
+    expect(sleepGrown(other, [night, other], ctx)).toBeNull();
   });
 });

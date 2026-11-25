@@ -326,3 +326,27 @@
   («integratore · scorte ≈ 61 % · in aumento»), pills and help paragraphs become tiles, type by
   type with H3–H5. WHEN a text node sits in a Box outside a tile THEN `e2e/layout.spec.ts` fails
   (the check to build, its baseline only shrinks). [his §251]
+- **MOD-62** (model.md §1) **An activity is built like the pasto** (his §284, «ap yc» Q-42 (a),
+  `activity-study.md` §2): every activity type (sessione, percorso, passi, a run, a walk, chores)
+  has **lines** (esercizi with their sets; tratti with distance and time; none for passi), a
+  registry rule for **what the lines add up to** (lavoro: volume, sets per muscle, e1RM, time under
+  effort, distance, energy — as ingredients add up to nutrienti), a **voto** by criteria, a saved
+  one with varianti (scheda, percorso; «Parti da»), and its place in time as a **movement window**
+  it details (reframe §12, BODY-31). The box, the instruments and the cuts are the same for every
+  activity (MOD-02, PAT-30). WHEN an activity type lacks its lines' rule THEN a test fails.
+- **MOD-63** (model.md §6) **Contesto drawn twice** (his §284, Q-44 (a); extends MOD-53, reframe
+  §14): one engine gives, for any time, the **signals** at it — caffeine in the body, protein in
+  the hours before and after, creatine stores, last night's sleep, each muscle's recovery since
+  its last load, movement — measured in the past, projected from the previsti in the future. Drawn
+  on the day as **lanes** beside the rail (one look for every signal), and in a voce's open box as
+  one row of tiles **«al momento»**, each signal's value at the voce's time, judged by its fascia.
+- **PAT-106** (patterns.md §2) **An activity's cube** (his §284 «olap», Q-43 (a)): one tile whose
+  surface is the instrument, cut by pivot chips over its measures (volume · reps · load · e1RM ·
+  RIR · rest · time) × dimensions (set · esercizio · muscolo · time in the activity · activities
+  over time): **Le serie** (each set a bar on the activity's clock — length = load × reps, the last
+  time a ghost, the record a notch, the rest the gap, warm-up shaded, planned hatched), **Per
+  esercizio**, **Per muscolo** (against 10–20 sets a week, TR-25), **Nel tempo** (4 · 12 weeks),
+  **Confronta** (this ↔ the last of its scheda). A tap on a set, an esercizio or a muscle lights it
+  in every cut (A4); the chip opens on the cut that says most today (a record → Per esercizio; a
+  muscle under its band → Per muscolo). Replaces §283's columns. Order (Q-45 (a)): the session on
+  the branch with photos, then percorsi and passi, then the lanes.

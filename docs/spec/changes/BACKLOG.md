@@ -10,22 +10,11 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-- **Q-39** «le stime» (his §261): which one? (a) FD-92, a meal you only know as totals (a
-  restaurant): today the composer's «Stima» tab, typed by hand, not saved as a thing to reuse —
-  proposal: one tap «stima» from the day's add, the app proposes kcal and macros from similar
-  meals of yours and the dish's name, you correct, it is saved at once (recommended); (b) the
-  pill «stima» on numbers the app computes (energy, stores): how they show their uncertainty;
-  (c) both.
-- **Q-37** A «both» type (sessione, esercizio, pesata, sonno; his §254) has a voto and an
-  andamento, but the shut row has one spot (VIS-43). (a) shut: the voto chip; open: the
-  andamento cells as a tile beside the criteria (the shut row stays one line at 320, F8)
-  (recommended); (b) shut: both, the cells thinner under the voto chip; (c) shut: the cells, the
-  voto only when open.
 ## Ready, in order
 
 - **R-267** His §267, nine items (a)–(i), one per line in the proposal. Order proposed by Claude
-  (his to change): (b)+(c) DayHero levels and sticky · (e) day-to-day swipe · (f) weather in the
-  hero's sky · (d) the rest of Oggi in the same language · (h) Aggiungi in place · (i) the quick
+  (his to change): (b)+(c) DayHero levels and sticky, (e) day-to-day swipe, (f) weather in the
+  hero's sky — built on `andamento-tiles` §269–§271, **rejected 24 Nov (§272); the card is redone after the types (Q-41 (a))** · (d) the rest of Oggi in the same language · (h) Aggiungi in place · (i) the quick
   bar with anything · (g) the summary tiles after the types are complete. Each a design → photos
   at 320 first (design.md rules 1–3); (b)–(f) on `andamento-tiles` with DayHero.
 
@@ -79,6 +68,18 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Decided by Claude
 
+- **Run of 24 Nov, late night, «ap yc»**: #383 merged; his §273 built on `andamento-tiles`
+  (proposal §274, undo there): the assunzione's dose tile is its instrument, grown in place when
+  open. Photos `LIFEOS/review/2026-11-24/dose/dose-sheet.png`. His «ap yc» approved it (§275);
+  acqua built the same way (§276, undo there), photos `…/acqua/acqua-sheet.png`. His «yc ap»
+  approved it (§277); pesata built (§278, undo there), photos `…/pesata/pesata-sheet.png`. His «yc ap»
+  approved it (§279); sonno built (§280, undo there). His §281 (sonno ok; every voto's tiles one
+  sideways row, two from 6) built in the kit (§282, undo there), photos `…/voto-rows/rows-sheet.png`.
+  Sessione built (§283), rejected (§284); study + Q-42…Q-45, his «ap yc» (a) on each (§285:
+  MOD-62, MOD-63, PAT-106); the session's cube built (§286, undo there), photos `…/cube/cube-sheet.png`.
+- **Run of 24 Nov night, «ap yc»**: #383 green; his inbox note → proposal §268 + Q-40; R-267
+  (b)+(c), the day's card with levels and the band on top, on `andamento-tiles` (§269, undo there); (e) the swipe from day to day anywhere on the page (§270); (f) the weather in the card's sky
+  and its tile (§271).
 - **Run of 24 Nov evening, «ap yc»**: (1) the day's card redrawn as `DayHero` on
   `andamento-tiles` (no PR, his eyes first; proposal §265: the day drawn 6:00–24:00, the target's
   pace even — undo there); (2) add a cibo / take a line out on the timeline, #383 (§266). Not
@@ -101,6 +102,37 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Done
 
+- 2026-11-24 → his «ap yc» takes (a) on each; delta MOD-62, MOD-63, PAT-106 (proposal §285). **Q-42…Q-45** His §284 (sessions rethought, activities abstracted like the pasto, the effects over
+  time): the study `changes/2026-11-14-five-places/activity-study.md` §6. Q-42 the model (a) one
+  attività family like the pasto (recommended) · (b) separate types · (c) windows only. Q-43 the
+  session's instrument (a) one tile with pivot chips over the cube (recommended) · (b) levels · (c)
+  one tile per cut. Q-44 the effects (a) one context engine, lanes on the day + «al momento» tiles
+  in a voce (recommended) · (b) lanes only · (c) in the voce only. Q-45 the order (a) spec, then
+  the session, then percorsi and passi, then the lanes (recommended) · (b) lanes first · (c) all
+  designed first. Passi and come stai wait for Q-42.
+- 2026-11-24 → his «yc» on Q-41 takes every recommendation: (a), the pages after the types: Andamento, Obiettivi, then Piano. **Q-40** The pages after Oggi and Elenco (his inbox of 24 Nov, proposal §268: «piano bisognerà
+  valutare se rinominarlo e o sostituirlo… andamento fa rifatto… obiettivi lo stesso»). Which
+  order? (a) after the types are complete (R-267 (g)): Andamento first, since the day's card
+  opens into it, then Obiettivi, then Piano — renamed or folded into Oggi's future days (§32)
+  (recommended); (b) Piano first, since its fate decides the bar; (c) one study of all three
+  together before any is built (W-04's «specifica prima»).
+- 2026-11-24 → his «yc» on Q-41 takes every recommendation: (a), shut the voto chip, open the andamento as a tile beside the criteria. **Q-37** A «both» type (sessione, esercizio, pesata, sonno; his §254) has a voto and an
+  andamento, but the shut row has one spot (VIS-43). (a) shut: the voto chip; open: the
+  andamento cells as a tile beside the criteria (the shut row stays one line at 320, F8)
+  (recommended); (b) shut: both, the cells thinner under the voto chip; (c) shut: the cells, the
+  voto only when open.
+- 2026-11-24 → his «yc»: (a), the types first (Q-33 step 2 on `q33-one-box`), the card after. **Q-41** After his «no non ci siamo» on the day's card (proposal §272): (a) stop the card now
+  and complete the types first (Q-33 step 2 on `q33-one-box`: each type's box, levels and
+  andamento), then redo the card from scratch as pieces that grow in place, no repeats
+  (recommended: his own «forse avevo ragione»); (b) redo the card now on those rules, types
+  after; (c) both: the types first, but keep the day-to-day swipe (§270) as the one piece to
+  ship now.
+- 2026-11-24 → his «yc»: (a) (proposal §264); to build after the day's card. **Q-39** «le stime» (his §261): which one? (a) FD-92, a meal you only know as totals (a
+  restaurant): today the composer's «Stima» tab, typed by hand, not saved as a thing to reuse —
+  proposal: one tap «stima» from the day's add, the app proposes kcal and macros from similar
+  meals of yours and the dish's name, you correct, it is saved at once (recommended); (b) the
+  pill «stima» on numbers the app computes (energy, stores): how they show their uncertainty;
+  (c) both.
 - 2026-11-24 → his «yc»: (a), the study is `andamento.md` in the change folder (proposal §257). **Q-38** A study of andamento and monitoraggio first (his §256: «tile piu intelligenti… uno
   studio generale… dove dovrebbero essere usate… e poi uniformare»). Q-37 waits on it.
   (a) a study in the change folder, no code: what each type is followed by (his §254: voto,

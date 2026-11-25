@@ -8,7 +8,7 @@
  * A weigh-in's reliability here leaves out yesterday's carbs and salt
  * against the usual: reading 15 days of food for one clue is not worth it.
  */
-import { F, type BoxEntry } from "@lifeos/kit";
+import { F, type AndamentoData, type BoxEntry } from "@lifeos/kit";
 import { dayMinute, type DayItem, type FoodTargets } from "@/core/day";
 import {
   readWeighIn,
@@ -308,17 +308,27 @@ export function weighScore(
   );
 }
 
+/**
+ * The day's night when `s` is its own piece (the last one logged, nightOf): the score and the
+ * instrument sit there; a nap or another piece is described, not scored. Null otherwise.
+ */
+function ownNight(s: DayItem, items: readonly DayItem[], ctx: ScoreContext) {
+  if (!isSleep(s)) return null;
+  const pieces = piecesOf(items, ctx);
+  const day = sleepOn(pieces, ctx.date, ctx.clock.timeZone);
+  const n = day.night;
+  if (!n || nightOf(items, ctx) !== s) return null;
+  return { pieces, day, n };
+}
+
 export function sleepScore(
   s: DayItem,
   items: readonly DayItem[],
   ctx: ScoreContext,
 ): BoxEntry["score"] | undefined {
-  if (!isSleep(s)) return;
-  const pieces = piecesOf(items, ctx);
-  const day = sleepOn(pieces, ctx.date, ctx.clock.timeZone);
-  const n = day.night;
-  // The night's score sits on one piece, its last one here (nightOf); a nap is described, not scored.
-  if (!n || nightOf(items, ctx) !== s) return;
+  const own = ownNight(s, items, ctx);
+  if (!own) return;
+  const { pieces, day, n } = own;
   const minute = (at: Date, d: IsoDate) => dayMinute(at, d, ctx.clock);
   const before = Array.from({ length: 7 }, (_, i) => addDays(ctx.date, i - 7)).flatMap(
     (d) => {
@@ -382,7 +392,13 @@ export function waterBox(items: readonly DayItem[], ctx: ScoreContext): BoxEntry
 export function waterOf(
   items: readonly DayItem[],
   ctx: ScoreContext,
-): { drunk: number; need: number | null; box: BoxEntry } {
+): {
+  drunk: number;
+  need: number | null;
+  box: BoxEntry;
+  /** Litres added for training today, and its minutes (0 without). */
+  extra?: { litres: number; minutes: number };
+} {
   const drinks = items
     .filter((i) => i.kind.key === "water" && done(i) && i.minute !== null)
     .map((i) => ({ minute: i.minute!, litres: (num(i.values["ml"]) ?? 0) / 1000 }));
@@ -468,5 +484,217 @@ export function waterOf(
       : {}),
     ...(s ? { score: s } : {}),
   };
-  return { drunk, need: need.drinks, box };
+  return { drunk, need: need.drinks, box, extra: { litres: extra, minutes } };
+}
+
+/** The week's initials, Monday first (the glasses' labels). */
+const WEEK_INITIALS = ["L", "M", "M", "G", "V", "S", "D"];
+
+/**
+ * The day's water as its instrument (his §272–§275; target §8.4 (2), ATT-15, VIS-111): shut, the
+ * value's tile filled to drunk ÷ need; open, the fill grown below as the week's glasses, each day
+ * filled to its own need, and what is left today. The strip and the training pill go into it
+ * (each fact once). Null without the need (no sex): the box stays as it was.
+ */
+export function waterGrown(
+  week: readonly { day: IsoDate; items: readonly DayItem[] }[],
+  ctx: ScoreContext,
+): { gauge: NonNullable<BoxEntry["gauge"]>; at: AndamentoData } | null {
+  const today = week.find((d) => d.day === ctx.date);
+  const w = waterOf(today?.items ?? [], ctx);
+  if (w.need === null) return null;
+  const share = w.drunk / Math.max(w.need, 0.1);
+  const left = Math.max(0, w.need - w.drunk);
+  const monday = addDays(
+    ctx.date,
+    -((new Date(ctx.date + "T12:00:00Z").getUTCDay() + 6) % 7),
+  );
+  const days = WEEK_INITIALS.map((d, k) => {
+    const day = addDays(monday, k);
+    if (day > ctx.date) return { d, share: 0 };
+    const x =
+      day === ctx.date
+        ? w
+        : waterOf(week.find((y) => y.day === day)?.items ?? [], {
+            ...ctx,
+            date: day,
+            now: null,
+          });
+    return { d, share: x.need ? x.drunk / x.need : 0 };
+  });
+  const extra = w.extra && w.extra.litres > 0 ? w.extra : null;
+  return {
+    gauge: { share, label: "bevuti " + F.of(w.drunk, w.need, "l") },
+    at: {
+      fam: "fam-drink",
+      // what is left, or how far past the need: never the litres the head already says
+      name: left > 0 ? "Ne mancano" : "Oltre il bisogno",
+      value: left > 0 ? F.num(left) : F.signed(w.drunk - w.need),
+      unit: "l",
+      say: extra
+        ? F.signed(extra.litres, "l") + " per " + F.hm(extra.minutes) + " di allenamento"
+        : "",
+      levels: [{ name: "la settimana", panels: [{ p: "glasses", days }] }],
+    },
+  };
+}
+
+/**
+ * A weigh-in as its instrument (his §272–§277; target §8.4 (3), ATT-28/29, VIS-111): shut, the
+ * kg's tile filled to the way from the goal's start to its target, the trend's arrow good when it
+ * goes towards it; open, the fill grown below as the 28 days' line (each point the mean of the
+ * week before it), the goal a band, a week ahead a fan, under «Trend» and its pace. Null without
+ * a goal or its start (the box stays as it was).
+ */
+export function weighGrown(
+  w: DayItem,
+  ctx: ScoreContext,
+): { gauge: NonNullable<BoxEntry["gauge"]>; at: AndamentoData } | null {
+  // a weigh-in is the voce that carries a weight (its misura, ATT-28): no type-key compare
+  if (num(w.values["weightKg"]) === null || !done(w) || !ctx.weighings || !ctx.weightGoal)
+    return null;
+  const p = weightProgress(ctx.weighings, ctx.weightGoal, ctx.date);
+  if (!p || p.done === null) return null;
+  const series = ctx.weighings.filter(
+    (x) => x.day > addDays(ctx.date, -28) && x.day <= ctx.date,
+  );
+  const smooth = series.map((x) => {
+    const wk = series.filter((y) => y.day > addDays(x.day, -7) && y.day <= x.day);
+    return wk.reduce((a, y) => a + y.kg, 0) / wk.length;
+  });
+  const towards =
+    p.pace !== null && Math.abs(p.pace) >= 0.05
+      ? Math.sign(p.pace) === Math.sign(p.target - p.now)
+      : null;
+  const ahead = p.now + (p.pace ?? 0);
+  const all = [...smooth, p.target, ahead];
+  return {
+    gauge: {
+      share: p.done,
+      label:
+        "verso " + F.num(p.target, "kg") + ": " + F.num(Math.round(p.done * 100), "%"),
+      ...(p.pace !== null && Math.abs(p.pace) >= 0.05
+        ? { trend: p.pace < 0 ? ("down" as const) : ("up" as const) }
+        : {}),
+      ...(towards !== null
+        ? { trendTone: towards ? ("good" as const) : ("warn" as const) }
+        : {}),
+    },
+    at: {
+      fam: "fam-body",
+      name: "Trend",
+      value: F.num(p.now),
+      unit: "kg",
+      // the unit once: «vai a +0,13 · ne servono −0,61 kg/sett.»
+      say: [
+        p.pace !== null ? "vai a " + F.signed(p.pace) : null,
+        p.needed !== null ? "ne servono " + F.signed(p.needed) : null,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+        .concat(p.pace !== null || p.needed !== null ? " kg/sett." : ""),
+      ...(p.onTrack === false ? { tone: "warn" as const } : {}),
+      levels: [
+        {
+          name: "28 giorni",
+          panels:
+            smooth.length > 1
+              ? [
+                  {
+                    p: "ground",
+                    smooth,
+                    lo: Math.min(...all) - 0.4,
+                    hi: Math.max(...all) + 0.4,
+                    goal: p.target,
+                    goalLabel: F.num(p.target, "kg"),
+                    ...(p.pace !== null
+                      ? {
+                          fan: {
+                            steps: Math.max(1, Math.round(smooth.length / 4)),
+                            to: ahead,
+                            spread: 0.4,
+                          },
+                        }
+                      : {}),
+                  },
+                ]
+              : [],
+        },
+      ],
+    },
+  };
+}
+
+/**
+ * A night as its instrument (his §272–§279; target §8.4 (4), ATT-31…33, VIS-111): shut, the hours'
+ * tile filled to the need's low edge (7 h); open, the fill grown below as the threads of this
+ * night and the 7 before it, bed to wake, the usual times a band. The window is 18 hours, moved
+ * to hold every night shown. Null on any piece but the night's own (a nap stays a plain box).
+ */
+export function sleepGrown(
+  s: DayItem,
+  items: readonly DayItem[],
+  ctx: ScoreContext,
+): { gauge: NonNullable<BoxEntry["gauge"]>; at: AndamentoData } | null {
+  const own = ownNight(s, items, ctx);
+  if (!own) return null;
+  const { pieces, day, n } = own;
+  // hours since 18:00 of the evening before the day
+  const h = (at: Date, d: IsoDate) => (dayMinute(at, d, ctx.clock) + 360) / 60;
+  const before = Array.from({ length: 7 }, (_, k) => addDays(ctx.date, k - 7)).flatMap(
+    (d) => {
+      const b = sleepOn(pieces, d, ctx.clock.timeZone).night;
+      return b ? [{ bed: h(b.bed, d), wake: h(b.wake, d) }] : [];
+    },
+  );
+  const nights = [...before, { bed: h(n.bed, ctx.date), wake: h(n.wake, ctx.date) }];
+  const mean = (xs: number[]) => xs.reduce((a, x) => a + x, 0) / xs.length;
+  const usual =
+    before.length >= 3
+      ? { bed: mean(before.map((x) => x.bed)), wake: mean(before.map((x) => x.wake)) }
+      : null;
+  // an 18-hour window that holds every night: from an hour before the earliest bed
+  const from = Math.max(
+    Math.min(Math.floor(Math.min(...nights.map((x) => x.bed))) - 1, 0),
+    Math.ceil(Math.max(...nights.map((x) => x.wake))) - 18,
+  );
+  const clock = (hrs: number) =>
+    F.time(Math.round((((hrs * 60 + 1080) % 1440) + 1440) % 1440));
+  const at = (d: Date) => F.time(localParts(d, ctx.clock.timeZone).minute);
+  const awake = n.pieces > 1 ? F.hm(n.awakeMin) + " sveglio" : null;
+  return {
+    gauge: {
+      share: day.totalMin / (NEED_H.low * 60),
+      label: "dormito " + F.hm(day.totalMin) + " di " + F.num(NEED_H.low, "h"),
+      ...(day.totalMin < (NEED_H.low - 1) * 60 ? { tone: "warn" as const } : {}),
+    },
+    at: {
+      fam: "fam-sleep",
+      name: "Notte",
+      value: at(n.bed) + "–" + at(n.wake),
+      say: [
+        usual ? "di solito " + clock(usual.bed) + "–" + clock(usual.wake) : null,
+        awake,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+      levels: [
+        {
+          name: "8 notti",
+          panels: [
+            {
+              p: "threads",
+              nights: nights.map((x) => ({ bed: x.bed - from, wake: x.wake - from })),
+              usual: {
+                bed: (usual ?? nights.at(-1)!).bed - from,
+                wake: (usual ?? nights.at(-1)!).wake - from,
+                spread: usual ? 0.5 : 0,
+              },
+              axis: [0, 3, 6, 9, 12, 15, 18].map((k) => clock(from + k).slice(0, 2)),
+            },
+          ],
+        },
+      ],
+    },
+  };
 }

@@ -227,13 +227,25 @@ describe("CriteriaTiles wide and scrolling (VIS-43, his §191)", () => {
     ).toBe(true);
     expect(html.indexOf(">criterio 3<")).toBeLessThan(html.indexOf('class="k-ctiles'));
   });
-  it("past six tiles the strip scrolls sideways; what does not count comes last", () => {
+  it("from six tiles two rows, under six one row; both scroll sideways (his §281); what does not count comes last", () => {
     const html = renderToStaticMarkup(
       <CriteriaTiles
         data={{ value: 50, parts, missing: ["valore (manca il prezzo)"] }}
       />,
     );
-    expect(html).toContain('class="k-ctiles scroll"');
+    expect(html).toContain('class="k-ctiles two"');
+    const four = renderToStaticMarkup(
+      <CriteriaTiles
+        data={{ value: 50, parts: parts.slice(0, 3), missing: ["notte"] }}
+      />,
+    );
+    expect(four).toContain('class="k-ctiles"');
+    const six = renderToStaticMarkup(
+      <CriteriaTiles
+        data={{ value: 50, parts: parts.slice(0, 5), missing: ["notte"] }}
+      />,
+    );
+    expect(six).toContain('class="k-ctiles two"');
     expect(html.indexOf("k-ctile none")).toBeGreaterThan(html.indexOf(">criterio 7<"));
     expect(html).not.toContain("k-cid");
   });

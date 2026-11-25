@@ -46,6 +46,19 @@ export type BoxEntry = {
   nameHref?: string;
   /** Its score (E7): the skyline behind it, the parts when it opens; missing parts named. */
   score?: CriteriaData;
+  /**
+   * Its value's tile is an instrument (his §272–§273; VIS-111): shut, filled to `share` (0–1) of
+   * what matters today, a wave on top, its tone and trend; open, the fill leaves the tile — the
+   * caller draws it grown below, so nothing is said twice. `label` is what the fill means.
+   */
+  gauge?: {
+    share: number;
+    label: string;
+    tone?: State;
+    trend?: "up" | "down";
+    /** The arrow's colour when its direction is not good or bad by itself (a weight to a goal). */
+    trendTone?: "good" | "warn";
+  };
 };
 
 /** A box's band (his §205): its moment's word and a tick, over the head when open. */
@@ -207,7 +220,8 @@ export function Box({
       <span className={"k-hlead" + (badge ? " badged" : "")}>
         <span className="k-label k-title">{e.title}</span>
       </span>
-      <span className="k-hright">
+      <span className={"k-hright" + (e.gauge && !expanded ? " k-gauge" : "")}>
+        {e.gauge && !expanded && <Gauge g={e.gauge} />}
         {chip}
         <HeadValue v={e.value} />
       </span>
@@ -625,6 +639,33 @@ export const band = (v: number) =>
   v >= MET ? "var(--heat-good)" : v >= PART ? "var(--heat-fair)" : "var(--heat-bad)";
 
 /** A head's value: its number, its unit a size smaller (his §161). */
+/** The value's tile filled to its share (his §273): the liquid, a wave, the trend's arrow. */
+function Gauge({ g }: { g: NonNullable<BoxEntry["gauge"]> }) {
+  const h = Math.round(Math.max(0, Math.min(1, g.share)) * 100) + "%";
+  return (
+    <>
+      <span
+        className={"k-gfill" + (g.tone ? " " + g.tone : "")}
+        role="img"
+        aria-label={g.label}
+        style={{ height: h }}
+      >
+        <svg className="k-gwave" viewBox="0 0 200 10" preserveAspectRatio="none">
+          <path d="M0 5 Q 12.5 0 25 5 T 50 5 T 75 5 T 100 5 T 125 5 T 150 5 T 175 5 T 200 5 V10 H0 Z" />
+        </svg>
+      </span>
+      {g.trend && (
+        <span
+          className={"k-gtrend " + g.trend + (g.trendTone ? " " + g.trendTone : "")}
+          aria-hidden="true"
+        >
+          {g.trend === "up" ? "↑" : "↓"}
+        </span>
+      )}
+    </>
+  );
+}
+
 function HeadValue({ v }: { v: string | undefined }) {
   return v ? <NumUnit v={v} className="d4" /> : null;
 }

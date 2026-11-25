@@ -5,8 +5,11 @@
  * part a piece of each bar — and lights the part whose box is nearest the top under it (the
  * boxes say their key with `data-part`). A tap goes back to the card. It takes no room in the
  * page: a sticky line of no height holds it (the backdrop's way). The kit knows no type (PAT-81).
+ * With `lead` and `sky` it is the whole's own card shrunk (his §267 (c), «quando scorre deve
+ * rimanere in alto»): the card's sky behind it and its head (the voto, the kcal) before the bars —
+ * one piece that stays on top, not a second one.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Nutrients } from "./Nutrients";
 import type { NutrientsData } from "./nutrient-rows";
 
@@ -18,6 +21,8 @@ export function PartsBand({
   anchor,
   label,
   startShown = false,
+  lead,
+  sky,
 }: {
   data: NutrientsData;
   /** The id of the whole's own card: the band shows once it is above the screen. */
@@ -26,6 +31,10 @@ export function PartsBand({
   label: string;
   /** Shown from the start (the gallery's photo), before any scroll. */
   startShown?: boolean;
+  /** The card's head, shrunk (`DayHeroLead`), before the bars. */
+  lead?: ReactNode;
+  /** The card's sky (`skyStyle`), so the band reads as the same piece. */
+  sky?: CSSProperties;
 }) {
   const [shown, setShown] = useState(startShown);
   const [lit, setLit] = useState<string | null>(null);
@@ -60,13 +69,37 @@ export function PartsBand({
   return (
     <div className="k-bandline">
       <div
-        className={"k-band" + (shown ? " on" : "")}
+        className={"k-band" + (shown ? " on" : "") + (sky ? " sky" : "")}
+        style={sky}
         role="region"
         aria-label={label}
         aria-hidden={!shown}
         {...(shown ? {} : { inert: true })}
       >
-        <Nutrients data={data} part="main" chips={false} inline lit={lit} onTap={back} />
+        {lead ? (
+          <div className="k-band-row">
+            <button type="button" className="k-band-lead" onClick={back}>
+              {lead}
+            </button>
+            <Nutrients
+              data={data}
+              part="main"
+              chips={false}
+              inline
+              lit={lit}
+              onTap={back}
+            />
+          </div>
+        ) : (
+          <Nutrients
+            data={data}
+            part="main"
+            chips={false}
+            inline
+            lit={lit}
+            onTap={back}
+          />
+        )}
       </div>
     </div>
   );

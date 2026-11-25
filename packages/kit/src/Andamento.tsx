@@ -1,0 +1,345 @@
+"use client";
+/**
+ * Andamento (proposals of 24 Nov, his §258–§259; Q-38; VIS-70, VIS-102, VIS-111): a thing followed
+ * in time as ONE tile whose surface is the instrument, with levels like an OLAP cube — each level
+ * the same measure cut another way (the period, by week, by weekday, by source). A tap goes to the
+ * next level, the dots say where, the level is remembered per piece (`useLevel`).
+ *
+ * A level is a list of panels, each one primitive drawn by tokens:
+ * - grounds, filling the tile behind its words: `ground` (a smoothed line, the goal a band, the
+ *   future a fan), `tank` (filled to a level, a wave on top, the days' levels inside), `glasses`
+ *   (a week of glasses filled to each day's need), `threads` (each night from bed to wake);
+ * - under the words: `bars` (columns against a band or a line, or around zero), `strip` (a
+ *   calendar of days, each cell its state), `facts` (tiles of a number and its word — derived
+ *   aggregates, never prose).
+ * The words are the caller's: its number and the one line its rule picked as notable.
+ */
+import type { CSSProperties } from "react";
+import { curve } from "./curve";
+import { useLevel } from "./levels";
+
+type Tone = "good" | "warn" | "bad";
+export type AndamentoPanel =
+  | {
+      p: "ground";
+      smooth: number[];
+      lo: number;
+      hi: number;
+      goal?: number;
+      goalLabel?: string;
+      fan?: { steps: number; to: number; spread: number };
+    }
+  | { p: "tank"; level: number; history: number[]; fullLabel: string }
+  | { p: "glasses"; days: { d: string; share: number }[] }
+  | {
+      p: "threads";
+      nights: { bed: number; wake: number }[];
+      usual: { bed: number; wake: number; spread: number };
+      axis: string[];
+    }
+  | {
+      p: "bars";
+      cap: string;
+      values: number[];
+      labels?: string[];
+      /** The band of enough (in range = the family's colour, outside = warn). */
+      band?: [number, number];
+      /** A level drawn as a line across (an expenditure, a target). */
+      line?: { v: number; label: string };
+      /** Around zero (a weekday's effect): up and down from the middle. */
+      diverge?: boolean;
+      lo?: number;
+      hi?: number;
+    }
+  | { p: "strip"; cap: string; cells: (Tone | "none")[]; legend?: string }
+  | { p: "facts"; facts: { v: string; w: string; tone?: Tone }[] };
+
+export type AndamentoData = {
+  /** Its family's class sets the hue (`fam-body`, `fam-drink`…). */
+  fam: string;
+  name: string;
+  value: string;
+  unit?: string;
+  /** The one notable line (its rule's pick). */
+  say: string;
+  tone?: Tone;
+  /** Level 0 first; each a cut of the same measure. */
+  levels: { name: string; panels: AndamentoPanel[] }[];
+};
+
+const pct = (n: number) => Math.round(n * 1000) / 10 + "%";
+const GROUNDS = new Set(["ground", "tank", "glasses", "threads"]);
+
+export function Andamento({
+  d,
+  wide = false,
+  className = "",
+}: {
+  d: AndamentoData;
+  wide?: boolean;
+  /** Where it sits (`k-dose`: a dose's tile grown in its box, §273). */
+  className?: string;
+}) {
+  const max = d.levels.length - 1;
+  const [level, next] = useLevel("andamento." + d.name, max, 0);
+  const lv = d.levels[Math.min(level, max)]!;
+  const ground = lv.panels.find((x) => GROUNDS.has(x.p));
+  const under = lv.panels.filter((x) => !GROUNDS.has(x.p));
+  return (
+    <div
+      className={
+        "k-at " +
+        d.fam +
+        (ground ? " g-" + ground.p : " bare") +
+        (wide || level > 0 ? " wide" : "") +
+        (className ? " " + className : "")
+      }
+    >
+      <button
+        type="button"
+        className="k-at-hit"
+        onClick={next}
+        aria-label={
+          d.name +
+          ": " +
+          d.value +
+          (d.unit ? " " + d.unit : "") +
+          ", " +
+          d.say +
+          ". " +
+          lv.name +
+          (max > 0 ? ": tocca per " + d.levels[(level + 1) % (max + 1)]!.name : "")
+        }
+      />
+      {ground && <Ground key={"g" + level} g={ground} />}
+      <span className="k-at-words" aria-hidden="true">
+        <span className="k-at-top">
+          <span className="nm">{d.name}</span>
+          {max > 0 && (
+            <span className="k-lv">
+              {d.levels.map((_, i) => (
+                <i key={"lv" + i} className={i <= level ? "on" : ""} />
+              ))}
+            </span>
+          )}
+        </span>
+        <span className="v">
+          <b>{d.value}</b>
+          {d.unit && <span className="u">{d.unit}</span>}
+        </span>
+        <span className={"say" + (d.tone ? " " + d.tone : "")}>{d.say}</span>
+        {level > 0 && <span className="lvname">{lv.name}</span>}
+      </span>
+      {under.length > 0 && (
+        <span className="k-at-under" key={"u" + level} aria-hidden="true">
+          {under.map((x, i) => (
+            <Panel key={x.p + i} x={x} />
+          ))}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function Panel({ x }: { x: AndamentoPanel }) {
+  if (x.p === "facts")
+    return (
+      <span className="k-at-facts">
+        {x.facts.map((f) => (
+          <span key={f.w} className={"f" + (f.tone ? " " + f.tone : "")}>
+            <b>{f.v}</b>
+            <span>{f.w}</span>
+          </span>
+        ))}
+      </span>
+    );
+  if (x.p === "strip")
+    return (
+      <span className="k-at-strip">
+        <span className="k-cap">{x.cap}</span>
+        <span className="cells">
+          {x.cells.map((c, i) => (
+            <i key={"c" + i} className={c} style={{ "--i": i } as CSSProperties} />
+          ))}
+        </span>
+        {x.legend && <span className="lg">{x.legend}</span>}
+      </span>
+    );
+  if (x.p === "bars") {
+    const lo = x.lo ?? (x.diverge ? -Math.max(...x.values.map(Math.abs)) : 0);
+    const hi = x.hi ?? Math.max(...x.values, x.band?.[1] ?? 0, x.line?.v ?? 0);
+    const y = (v: number) => (v - lo) / (hi - lo);
+    const zero = x.diverge ? y(0) : 0;
+    return (
+      <span className="k-at-bars">
+        <span className="k-cap">{x.cap}</span>
+        <span className="plot">
+          {x.band && (
+            <span
+              className="band"
+              style={{
+                bottom: pct(y(x.band[0])),
+                height: pct(y(x.band[1]) - y(x.band[0])),
+              }}
+            />
+          )}
+          {x.values.map((v, i) => {
+            const out = x.band ? v < x.band[0] || v > x.band[1] : false;
+            const a = Math.min(y(v), zero);
+            const h = Math.abs(y(v) - zero);
+            return (
+              <span key={"b" + i} className="col">
+                <span
+                  className={
+                    "bar" +
+                    (out ? " out" : "") +
+                    (i === x.values.length - 1 ? " last" : "")
+                  }
+                  style={
+                    {
+                      bottom: pct(a),
+                      height: pct(Math.max(h, 0.02)),
+                      "--i": i,
+                    } as CSSProperties
+                  }
+                />
+                {x.labels && <span className="lb">{x.labels[i]}</span>}
+              </span>
+            );
+          })}
+          {x.line && (
+            <span className="line" style={{ bottom: pct(y(x.line.v)) }}>
+              <span>{x.line.label}</span>
+            </span>
+          )}
+          {x.diverge && <span className="zero" style={{ bottom: pct(zero) }} />}
+        </span>
+      </span>
+    );
+  }
+  return null;
+}
+
+function Ground({ g }: { g: AndamentoPanel }) {
+  if (g.p === "ground") {
+    const n = g.smooth.length;
+    const all = n - 1 + (g.fan?.steps ?? 0);
+    const x = (i: number) => (i / all) * 100;
+    const y = (v: number) => 100 - ((v - g.lo) / (g.hi - g.lo)) * 100;
+    const pts = g.smooth.map((v, i) => [x(i), y(v)] as [number, number]);
+    const path = curve(pts);
+    const lx = x(n - 1);
+    const ly = y(g.smooth[n - 1]!);
+    const id = "at-" + g.lo + "-" + g.hi + "-" + n;
+    return (
+      <span className="k-at-ground" aria-hidden="true">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+              <stop className="s0" offset="0" />
+              <stop className="s1" offset="1" />
+            </linearGradient>
+            <linearGradient id={id + "f"} x1="0" y1="0" x2="1" y2="0">
+              <stop className="f0" offset="0" />
+              <stop className="f1" offset="1" />
+            </linearGradient>
+          </defs>
+          {g.goal !== undefined && (
+            <rect className="goal" x="0" width="100" y={y(g.goal) - 3} height="6" />
+          )}
+          <path className="area" d={`${path} L${lx},100 L0,100 Z`} fill={`url(#${id})`} />
+          <path className="line" d={path} />
+          {g.fan && (
+            <>
+              <polygon
+                className="fan"
+                fill={`url(#${id}f)`}
+                points={`${lx},${ly} 100,${y(g.fan.to - g.fan.spread)} 100,${y(g.fan.to + g.fan.spread)}`}
+              />
+              <line className="ahead" x1={lx} y1={ly} x2="100" y2={y(g.fan.to)} />
+            </>
+          )}
+        </svg>
+        <span className="now" style={{ left: pct(lx / 100), top: pct(ly / 100) }} />
+        {g.goal !== undefined && g.goalLabel && (
+          <span className="goallb" style={{ top: pct(y(g.goal) / 100) }}>
+            {g.goalLabel}
+          </span>
+        )}
+      </span>
+    );
+  }
+  if (g.p === "tank") {
+    const h = g.history;
+    const line = curve(h.map((v, i) => [(i / (h.length - 1)) * 100, 100 - v * 100]));
+    return (
+      <span className="k-at-ground" aria-hidden="true">
+        <span className="liquid" style={{ height: pct(g.level) }}>
+          {["wave back", "wave"].map((c) => (
+            <svg key={c} className={c} viewBox="0 0 200 10" preserveAspectRatio="none">
+              <path d="M0 5 Q 12.5 0 25 5 T 50 5 T 75 5 T 100 5 T 125 5 T 150 5 T 175 5 T 200 5 V10 H0 Z" />
+            </svg>
+          ))}
+          <span className="bubbles">
+            <i />
+            <i />
+            <i />
+          </span>
+        </span>
+        <svg className="memory" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <path d={line} />
+        </svg>
+        <span className="full">{g.fullLabel}</span>
+      </span>
+    );
+  }
+  if (g.p === "glasses")
+    return (
+      <span className="k-at-ground" aria-hidden="true">
+        <span className="glasses">
+          {g.days.map((x, i) => (
+            <span
+              key={"g" + i}
+              className={"glass" + (i === g.days.length - 1 ? " today" : "")}
+            >
+              <span className="in" style={{ height: pct(Math.min(x.share, 1)) }} />
+              {x.share > 1 && <span className="over" />}
+              <span className="lb">{x.d}</span>
+            </span>
+          ))}
+        </span>
+      </span>
+    );
+  if (g.p === "threads") {
+    const X = (h: number) => pct(h / 18);
+    return (
+      <span className="k-at-ground" aria-hidden="true">
+        <span
+          className="usual"
+          style={{ left: X(g.usual.bed - g.usual.spread), width: X(2 * g.usual.spread) }}
+        />
+        <span
+          className="usual"
+          style={{ left: X(g.usual.wake - g.usual.spread), width: X(2 * g.usual.spread) }}
+        />
+        <span className="threads">
+          {g.nights.map((n, i) => (
+            <span
+              key={"t" + i}
+              className={"t" + (i === g.nights.length - 1 ? " last" : "")}
+              style={
+                { left: X(n.bed), width: X(n.wake - n.bed), "--i": i } as CSSProperties
+              }
+            />
+          ))}
+        </span>
+        <span className="axis">
+          {g.axis.map((a) => (
+            <span key={"a" + a}>{a}</span>
+          ))}
+        </span>
+      </span>
+    );
+  }
+  return null;
+}

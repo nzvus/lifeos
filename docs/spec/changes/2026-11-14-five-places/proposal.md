@@ -2689,6 +2689,23 @@
     trends), built for peso, creatina, acqua first. **His reply (verbatim):** «i want you to surprise
     me with awsome designs and innovative ideas, i mean. give me some proposals design or idk: how
     do they procede in these sectors?»
+259. **24 Nov, built for §258** on branch `andamento-tiles` (no PR): kit `Andamento`, «the tile is
+    the instrument» — peso (the ground, goal band, fan), creatina (the tank), acqua (seven glasses),
+    sonno (night threads); photos `LIFEOS/review/2026-11-24/andamento/`. **His word (verbatim):**
+    «ok, a good start point,a little bit ugly, can you research more designs, apply this to more
+    statistics i would need, on more levels of view each (olap), with satisfying density of
+    information excetera. maybe inferring more aggregates from the data excetera. (would be cool
+    and precise to use machine learning and data mining feeded with all my context and history for
+    predicting anything?). using more the design kit we have uniforming to those styles or creating
+    new ones that adapt better idk. surprise me. make researches if necessary.»
+260. **24 Nov, built for §259** on `andamento-tiles` (no PR): `Andamento` with levels — each level
+    the same measure cut another way (OLAP: period, by week, by weekday, by source), from six
+    primitives (ground, tank, glasses, threads; bars, strip, facts as tiles). Six statistics from
+    his history (29 Sep – 10 Nov): Peso, Energia (learned expenditure ≈ 2.220 kcal from intake and
+    the weight trend, as MacroFactor publishes it), Creatina, Acqua, Proteine (g/kg in the
+    fascia), Sonno. Findings in his data: +100 kcal a day over the expenditure (why the weight is
+    flat); 72,3 by 20 Dec needs ≈ 1.230 kcal a day; Sundays log ≈ 1.323 kcal (likely unlogged
+    meals); bedtime varies ±1 h 20, waking ±40 min. ML answer in the photos page (`andamento/`).
 261. **24 Nov, his words (verbatim):** «comunque devo poter essere in grado di modificare le quantità
     degli ingredienti anche nella timeline, non solo tramite i multiplier. insomma come
     nell'elenco. si per pasti, che per ingredienti messi singolarmente o gruppi di ingredienti.
@@ -2703,6 +2720,49 @@
     once) and the pill «stima» on a number the app computed (VIS-23) → **Q-39**.
 262. **24 Nov, his words (verbatim):** «comunque migliora il design dei grafici e dei vari livelli.
     devono essere molto piu belli, stupiscimi»
+    Built on `andamento-tiles`: smooth curves, the tile's corner lit in its hue, the line glowing
+    and «today» pulsing, bars that grow in one after another, round calendar dots, night threads
+    from dusk to dawn, two waves in the tank; a video in `LIFEOS/review/2026-11-24/andamento/`.
+263. **24 Nov, his words (verbatim):** «mi piace, puoi migliorare allo stesso modo tutti i design
+    che abbiamo fatto fino ad adesso?» Taken as: the same language (light, glow, smooth curves,
+    motion that grows in, rounded lit bars) applied per pattern in the kit, so every place changes
+    at once (PROD-35); shown as photos of the real screens before any PR (design.md rule 1).
+    Built on `andamento-tiles` (kit only, one layer at the end of `kit.css` + `curve.ts`): every
+    Box lit from its corner in its hue with a fine hairline; an open box rises on a halo; every
+    tile of a banded box lit from above; the voto's number glows in its colour; every bar's
+    segments carry a sheen and the bar sweeps in once; every skyline grows from the floor; the
+    Peso chart's line is smooth (curve.ts), glowing and drawn in. 52 kit photos re-taken (all real
+    changes). Before/after on his 10 Nov: `LIFEOS/review/2026-11-24/glow/`. Honest limit: a
+    finish, not a redesign — Oggi's top cards and the macro bars keep their shapes; redrawing them
+    is the day's card (his inbox note of 24 Nov) and the next step.
+264. **24 Nov, his words (verbatim):** «ok, yc, comunque le tile dei voti sembrano avere altezze
+    diverse senza motivo, inotlre le iconcine in "pomeriggio" o "sera" delle cose minimizzate
+    insoma, dovrebbero andare in trasparenza sopra il disegno o sbaglio? comunque vorrei mi
+    stipussi ancora di piu, con altre animazioni, disegni, cose smart, eccetera. pensaci, cerca,
+    fai tutto il necessario. uniforma, rendi coerente, facile, intelligente. insomma vai».
+    «yc» takes: the day's card redrawn next (§263), Q-39 (a).
+    Built on `andamento-tiles`, then his «controlla e aggiusta anche eventuali difetti di
+    simmetrie, allineamenti, padding, stili, colori, eccetera», measured by scripts on six screens
+    at 320 and 390 (`LIFEOS/review/2026-11-24/glow/audit.mjs`, `scale.mjs`), fixed per pattern:
+    criterion tiles one height (rows were sized by a wrapped name: equal rows, names on one line);
+    a folded part's icons over its drawing in transparency; a sideways row that is a section's
+    width bleeds to both edges alike (12 px left, 4 right before); the day's counters on one row
+    (4 + 1); Come valutiamo's types a sideways row (5 + 1); tile paddings symmetric (6 above, 5
+    below before); labels at 9–10 px raised to the scale's 11 (the zone ruler's gram ticks kept
+    at 10 on purpose, dense); the Andamento tiles on VIS-105's scales. The layout check «a Box's
+    lines» was flaky because it measured too early: it now waits, knows banded boxes (PAT-105),
+    and found one gallery box built with an 8 px stack, fixed.
+265. **24 Nov, his «ap yc»: the day's card redrawn** (his §264 «stupiscimi» + inbox 24 Nov «la
+    scheda generale del giorno… voti che andamenti… grafici diversi… bello da vedere»), on
+    `andamento-tiles`, no PR (design.md rules 1–3): kit `DayHero` — its sky follows the hour (the
+    sun or the moon on its arc, VIS-61's colours), its ground is the energy building up meal by
+    meal with the planned dashed after it and the target's even pace as a line (MOD-56 frame day,
+    Q-36 (a)), «now» pulsing on it; the voto glowing with its word; the four macros; the day's
+    andamenti as tiles that open where they are followed (burn, last night, creatine stores).
+    The levels and doors under it keep everything the card had (PRD-19). `features/day/day-curve.ts`
+    and `day-hero.ts` tested; photos and a video in `LIFEOS/review/2026-11-24/giorno/`.
+    *Decided by Claude*: the day drawn from 6:00 to 24:00 and the target's pace even across it
+    (undo: `FROM`, `TO` in `DayHero.tsx`); the box under it titled «Nutrienti e dettagli».
 266. **24 Nov, «ap yc», built on #382 (his §261, «come nell'elenco»):** on the day, a voce's open
     box adds a cibo (`Find` over his cibi, 100 g, its values of today as the snapshot) and takes a
     line out by a swipe, each with «Annulla» that puts back exactly what was there
@@ -2745,6 +2805,221 @@
     (i) **The quick bar («Al volo», PAT-99) customizable with anything**, not only assunzioni:
         water, a habit, a weighing, a saved pasto, a scheda.
     He asked whether to change chat: yes — this one is very long; the handoff carries it.
+268. **24 Nov, his words from the session (inbox, verbatim, moved by `/triage` the same night):** «poi ti
+    ricordo che vanno fatti tanti cambiamenti, nella tileification oltre che di tutti i tipi, anche
+    delle pagine, collegato ad un ristudio per uniformare e conformare. ne sono un esempio oggi e
+    elenco. piano bisognerà valutare se rinominarlo e o sostituirlo con altro. andamento fa rifatto
+    anche completamente, obiettivi lo stesso. di fatti sono sicuro solo di oggi e elenco a livello
+    di feature, delle altre no. e in ogni caso per esempio on oggi dobbiamo ancora rifare la scheda
+    generale del giorno e le sue varie funzionalità. quella per esempio deve contare sia voti che
+    andamenti per lo meno un andamento minimo che magari si espande altrove, non so. e in generale
+    fatti in modo piu completo e con grafici diversi rispetto alle semplici tile delle altre
+    schede. qualcosa anche di bello da vedere. sempre con vari livelli di estensione e
+    comportamenti con selezione intelligente e visualizzazione eccetera.»
+    Where it went: the day's card is §265 + R-267 (b)(c)(f); the pages (Piano renamed or replaced,
+    Andamento and Obiettivi redone) are W-05's study, after the types (R-267 (g)) — **Q-40**.
+269. **24 Nov night, his «ap yc», R-267 (b)+(c) built on `andamento-tiles`** (no PR: design.md
+    rule 3, his eyes first): the day's card has levels (VIS-70) — a tap on its sky goes to the
+    next, three dots by the title, kept per piece: 0 the hero · 1 the macros with their zones,
+    «Ricalcola la settimana», the criteria · 2 limits and vitamins, energy, goal, cost, creatine.
+    «Nutrienti e dettagli» is gone into the levels (PRD-19). Scrolled past, the band at the top
+    (PAT-102) wears the hero's sky and starts with its voto and kcal: one piece on top, not two.
+    Measured at 320 and 390 on his 10 Nov: no overflow, no console error; photos in
+    `LIFEOS/review/2026-11-24/hero-levels/`.
+    *Decided by Claude*: each level adds to the one before (the weather's way, VIS-75), not
+    replaces it (undo: render only `levels[level-1]` in `DayHero.tsx`); the tap is the sky and the
+    numbers, not the macros or tiles (they keep their own taps); the band's head is the voto over
+    the kcal, a tap goes back to the card (undo: drop `lead` in `day-page.tsx`).
+270. **24 Nov night, same run, R-267 (e) built on `andamento-tiles`:** kit `PageSwipe` (PAT-54) —
+    a sideways swipe anywhere on Oggi goes to the day before or after, not only on the week
+    strip; what has its own sideways move keeps it (a voce's and a line's swipe, the week, the
+    month, the band, a row that scrolls sideways, a field). While the finger moves, the day it
+    leads to («mer 11 ›») slides in from the side and lights once letting go would go there.
+    Checked on his 10 Nov at 320 with simulated touches: left → 11, right → 9, on a voce or a
+    short drag → stays; no console error. In the gallery as «Scorri al giorno dopo».
+    *Decided by Claude*: 72 px to go (undo: `PAGE_SWIPE_PX`); touch only, a mouse keeps arrows
+    and ← →; it reloads the page as every day link does (no animation between days yet).
+271. **24 Nov night, same run, R-267 (f) built on `andamento-tiles`:** the weather lives in the
+    day's card (VIS-75): the forecast at the hour drawn behind the whole card — clouds drift, rain
+    and snow fall, fog lies, a storm flashes now and then — the sun dimmed behind clouds; a tile
+    «10° Coperto» first among the hero's tiles opens the weather's own levels in place (one line ·
+    the card · hours, air, sun arc), without a frame of its own (VIS-04). The weather card under
+    the title is gone from Oggi, kept there only on a day without the card (no food yet), so
+    nothing is lost. Photos at 320 on his 10 Nov (overcast), the other skies by swapping the class:
+    `LIFEOS/review/2026-11-24/hero-levels/wx-sheet.png`.
+    *Decided by Claude*: the tile first among the tiles, the panel opened under them and kept
+    (undo: `weather` in `day-page.tsx`, the `under` prop back to `WeatherCard`); a clear sky draws
+    nothing more than the sun.
+272. **24 Nov night, his words on §269–§271 (verbatim):** «no non ci siamo, non devi essere
+    ripetitivo con le informazioni, inoltre non mi piacciono tutte quelle infomrazioni libere e
+    padding e spaziature e dimensioni eccessive. bisogna rifare un po tutto. cioe piuttosto vorrei
+    che si espandessere gli elementi che gia ci sono. inoltre quando diventa una barra sopra è
+    orribile, lo hai fatto malissimo, non si capisce molto, troppo piccole. e poi mi sembra tu
+    abbia solo copiato e incollato la vecchia versione sulla nuova, non mi hai stupito per nulla,
+    niente innovazioni eccetera. forse avevo ragione, vanno prima completati i tipi. e poi il meto
+    non si da distinguere molto in quelle versioni.»
+    Taken as: §269–§271 rejected as built. (1) No information twice: level 1 repeated the kcal and
+    the macros the hero already showed. (2) A level grows the pieces already there (the thin
+    macro bars become the ruled bars in place), never adds a second copy under them. (3) No loose
+    text, less padding and space, smaller sizes (VIS-111 tileification). (4) The band on top
+    must be redesigned, legible, bigger. (5) Something new, not the old boxes pasted in. (6) The
+    weather must be clearly recognisable. (7) His «vanno prima completati i tipi» → **Q-41**.
+    Kept on the branch, not merged; the swipe (§270) was not named.
+273. **24 Nov night, his «yc» on Q-41 (also Q-37 (a), Q-40 (a)): the types first.** The assunzione's
+    box (Q-33 step 2 (1), `12c776a0` from `q33-one-box`, without the rejected cells of §256)
+    brought onto `andamento-tiles`, where the Andamento tiles he liked (§263) are. Photos of it as
+    it is (`LIFEOS/review/2026-11-24/types/now-sheet.png`) show every fault of §272: open, it says
+    «Caffè» twice and the dose twice, loose text («integratore · scorte ≈ 61 % · in aumento»),
+    tall tiles, a «Composti» door. The plan for it, under §272's rules (Claude's, to build and
+    show, design.md rule 3):
+    - shut, one line: drawing · name · the dose tile, and the dose tile *is* the instrument: it
+      fills to what matters today — creatine's stores (61 %, a tank with its wave and ↑), coffee's
+      caffeine against 400 mg for the day (the day frame, Q-36 (a)); no other text;
+    - open: nothing repeated — the same row stays, the dose tile grows in place into its Andamento
+      (the tank with its 14 days for creatine; the day's caffeine curve and its limit for coffee),
+      the «Composti» door gone into it; one tight actions row (− × 1 + · trash);
+    - the same box in every place (Elenco, ⊕ rows, page: target §8.3).
+    Then acqua (the glasses), pesata, sonno, sessione, passi — one at a time, photos at 320.
+274. **24 Nov night, his «ap yc»: §273's assunzione built on `andamento-tiles`** (`7898dd95`).
+    Shut, one line: drawing · name · the dose's tile, filled to what matters today — creatine to
+    its stores (61 %, a wave on top, ↑ or ↓), coffee to the day's caffeine against 400 mg (warn
+    over 200 in one dose, bad over 400); no meta, no pills. Open: the same line, the fill leaves
+    the tile and grows below as its Andamento (`k-dose`) — creatine «Scorte 61 % · in aumento»,
+    the tank with its last 14 days (`CreatineState.history`); coffee «In corpo ≈ 10 mg · a letto
+    (di solito 23:34): ottimo», the body's caffeine from an hour before the first coffee to bed,
+    the 50 mg edge as a band, two facts «25 % dei 400 mg» and «≤ 14:34 ultimo caffè» — then one
+    actions row: × 1 · the tick · the trash. No band over the head (it repeated the name), no
+    «Composti» door. Facts per state, none twice: shut name, dose, fill; open name, dose, the
+    grown measure and its words. Photos at 320, his 9 Nov:
+    `LIFEOS/review/2026-11-24/dose/dose-sheet.png` (script `dose.mjs`).
+    *Decided by Claude* (undo: `intakeDose` in `features/day/compounds.ts`, `gauge` in kit `Box`):
+    the coffee's day share as «%» not mg (the head already says the dose's mg); the tick moved
+    from the band into the actions row (`icon: "done"`); the box only on the day — the same box
+    in the Elenco, ⊕ rows and its page (target §8.3) comes after his word on this one.
+    **Waits for his word** (design.md rules 2–3) before acqua, the next type.
+275. **24 Nov night, his «ap yc» on the §274 report**: approves the dose as shown (memory
+    ap-yc-approves-what-was-shown) and its recommendation: the next type, acqua (target §8.4 (2)).
+    The «same box in Elenco, ⊕, page» of §274 is §8.4's last step (⊕ rows and object pages after
+    every type); in the Elenco an assunzione is its cibo, already the one box.
+276. **24 Nov night, same «ap yc»: acqua (target §8.4 (2)) built the dose's way on `andamento-tiles`.**
+    Shut, one line: drawing · Acqua · «3 / 2,9 l» whose tile is filled to drunk ÷ need, the mini
+    voto; the strip and the training pill gone (the fill says the first, the open box the second).
+    Open: the same line; the fill grown below as the week's glasses (each day to its own need,
+    Monday first, the days to come empty) under «Ne mancano 1 l» or «Oltre il bisogno +0,1 l» and
+    the training's «+0,9 l per 54 min di allenamento»; the voto's criteria; each drink a tile in
+    one sideways row («10:04 500 ml», a tap opens − ml +; were six tall stepper rows); then +250 ·
+    +500 · «?» in the actions row. Photos at 320, his 9 Nov:
+    `LIFEOS/review/2026-11-24/acqua/acqua-sheet.png` (script `acqua.mjs`).
+    *Decided by Claude* (undo: `waterGrown` in `features/day/score.ts`, the `grown` branch in
+    `WaterRow.tsx`): the drinks as stepper tiles, their page link dropped from the box (a drink is
+    still removed with Annulla or from the day); +250 · +500 only in the open box's actions row
+    and the dock (shut, the dock is the one tap); without his sex (no need) the box stays as it was.
+    **Waits for his word** before pesata, the next type.
+277. **24 Nov night, his «yc ap» on the §276 report**: approves acqua as shown; next, pesata
+    (target §8.4 (3)).
+278. **24 Nov night, same «ap»: pesata built the same way on `andamento-tiles`.** Shut, one line:
+    drawing · Pesata · «77,2 kg» whose tile is filled to the way from the goal's start to its
+    target (§8.2: ATT-28), the trend's arrow beside the kg — herb towards the goal, warn away
+    (`gauge.trendTone`) — and the mini voto. Open: the same line; the fill grown below as the 28
+    days' line, each point the mean of its week, the goal a band with its kg, a week ahead a fan,
+    under «Trend 75,9 kg · vai a +0,1 · ne servono −0,6 kg/sett.»; the voto's criteria as tiles
+    (the old bar with words and the loose «Come valutiamo ›» gone: it is the «?» in the actions
+    row); its conditions as one sideways row of tiles (Vita · A digiuno · Dopo il bagno · Dopo
+    l'allenamento; were four tall tiles with cut words); the «a digiuno» pill gone (said by its
+    tile); then the tick · «?» · trash. Photos at 320, his 9 Nov, before and after:
+    `LIFEOS/review/2026-11-24/pesata/pesata-sheet.png` (script `pesata.mjs now|new`).
+    *Decided by Claude* (undo: `weighGrown` in `features/day/score.ts`; the `grown` branch of
+    `EntryRow` now takes any voce's `details.stats` as facts): without a goal or its first week
+    the box stays as it was; the fill counts from the goal's first week's mean (`weightProgress`).
+    **Waits for his word** before sonno, the next type.
+279. **24 Nov night, his «yc ap» on the §278 report**: approves pesata as shown; next, sonno
+    (target §8.4 (4)).
+280. **24 Nov night, same «ap»: sonno built the same way on `andamento-tiles`.** Shut, one line:
+    drawing · Sonno · «7 h 38» whose tile is filled to the need's low edge (7 h; warn under 6 h),
+    the mini voto. Open: the same line; the fill grown below as the threads of this night and the
+    7 before it, bed to wake, the usual times a band, the hours under them (an 18-hour window moved
+    to hold every night), under «Notte 23:34–07:12 · di solito 01:15–07:39» (and «… sveglio» for a
+    night in pieces); the voto as tiles; «Qualità» a fact tile; tick · «?» · trash. Photos at 320,
+    his 5 Nov (9 Nov has no night), before and after: `LIFEOS/review/2026-11-24/sonno/sonno-sheet.png`
+    (script `sonno.mjs now|new <day>`). Found: the old box said «Orario 07:12–14:50» for that
+    night, its details' times off by the zone (the threads say 23:34–07:12); the grown box no
+    longer shows that line — the bug stays in `details` for the other places, to fix there.
+    *Decided by Claude* (undo: `sleepGrown` and `ownNight` in `features/day/score.ts`, the
+    `.g-threads` k-dose rules at the end of kit.css): the usual times are the mean of the 7 nights
+    before (none under 3 nights: no band); a nap keeps the plain box.
+    **Waits for his word** before sessione, the next type (with H4).
+281. **24 Nov night, his words on the §280 report (verbatim):** «ok, cedo che "notte senza risvegli
+    crea troppi buchi, mettilo a fianco degli altri 3  e fai in modo che tutto scorra
+    orizzontalmente. anzi facciamo cosi: si creano 2 righe solo se ci sono piu di 6 misure di
+    voto, 6 compreso, altrimenti scorrono su una riga. se ce ne sono di piu scorrono tutte e due
+    le righe contemporaneamente. deve valere per tutt i voti dappertutto, e dove pensi abbia senso
+    applicarlo. per il resto yc»
+    Taken as: sonno approved; a rule for every voto's criteria tiles (VIS-43, his §189): under 6
+    criteria one row that scrolls sideways; 6 or more, two rows that scroll together as one; the
+    same wherever tiles wrap into a grid with holes (Claude to say where it applied it).
+282. **24 Nov night, §281 built on `andamento-tiles`** (kit `CriteriaTiles`, so every voto in every
+    place: the day's boxes, the Elenco, the object pages): under 6 tiles one row scrolling sideways
+    (up to 3 fill the width, more take a third each with the next peeking); from 6, two rows in one
+    scroller. Also applied to the Andamento's fact tiles (`k-at-facts`, were a wrapped grid). Not
+    applied: the pasto's misure (6 tiles, a full 3 × 2, no holes) and the FactRow (already one
+    sideways row). VIS-43 says it. Photos at 320: `LIFEOS/review/2026-11-24/voto-rows/rows-sheet.png`
+    (sonno 5 Nov: four in one row; pasto 9 Nov: nine in two rows).
+    *Decided by Claude* (undo: `TWO_ROWS` in `Criteria.tsx`, `.k-ctiles` in kit.css): a tile is a
+    third of the width less a peek (3,3 per screen), as the old scrolling grid had.
+283. **24 Nov night, same «ap» («per il resto yc»: sonno approved): sessione built the same way on
+    `andamento-tiles`** (target §8.4 (5), H4's sessione part). Shut, one line: drawing · Push ·
+    «67 min» whose tile is filled to the exercises done of those it holds, the mini voto. Open: the
+    same line; the fill grown below as one column per exercise, its volume (kg × reps of the working
+    sets), under «Serie 24 · 8 esercizi su 9»; the voto's tiles in one sideways row (§282); its
+    exercises one sideways row of tiles, each its sets in words («9 × 60 kg · 9, 8 × 55 kg», a
+    skipped one «saltato») — were long lines of two or three rows each; the drawings of its
+    exercises under the actions gone (the tiles name them); tick · «?» · trash. A session with no
+    set yet keeps its box and «Inizia». Photos at 320, his 8 Nov, before and after:
+    `LIFEOS/review/2026-11-24/sessione/sessione-sheet.png`.
+    *Decided by Claude* (undo: `features/day/session-grown.ts`, `grownFacts` in `EntryRow`): the
+    columns without names (their order is the tiles' order); the esercizio's own box and voto (H4's
+    second half, A5) not done — A5 is a model change, still open. Also: eight unused imports left
+    in `day-page.tsx` by the rejected card removed (the file was at 801 lines, over check.py's 800).
+    **Waits for his word** before passi and come stai, the last types.
+284. **24 Nov night, his words on the §282–§283 report (verbatim):** «ok ma le sessioni le rivedrei
+    completamente, vorrei piu dati, piu grafici, le singole serie e ripetizioni si ma mostrate non
+    così semplicemente. piu bello, e vario, con selezioni intelligenti, un po di olap, e poi ti
+    ricordo che come per i pasti probabilmente dobremmo astrarre per le attività. e poi ci sono i
+    consumi nel tempo, come influiscono sulla giornata, (come caffeina e altri composti),
+    collegato anche all'alimentazione, al recupero, alle proteine, alla creatina, al sonno,
+    all'andamento passato e futuro. insomma va pensato tutto per bene. po ti ricordi che avevamo
+    pensato che dovevamo cambiare molto proprio le attività e i percorsi in generale, considerando
+    tutto»
+    Taken as: §282 approved («ok»); §283 (sessione) rejected as too simple — to be rethought, not
+    patched. A study first (memory build-then-rethink): activities abstracted as the pasto was
+    (one model for sessione, esercizio, percorso, passi…); sets and reps drawn richly with OLAP
+    cuts; the effects over time (caffeine and other compounds, food, protein, creatine, sleep,
+    recovery) on the day, past and future; and the earlier plan to change activities and percorsi.
+    Answer: `activity-study.md` (his words §108, §110/reframe §14, §251, §272; the data; the
+    pasto → attività table; the session as a cube; the effects as one context engine; percorsi as
+    activities with tratti) and **Q-42…Q-45**. Nothing built; passi and come stai wait for Q-42.
+285. **24 Nov night, his «ap yc» on Q-42…Q-45**: (a) on each — one activity family built like the
+    pasto (MOD-62), the session's cube with pivot chips (PAT-106), one context engine drawn as
+    lanes on the day and «al momento» tiles in a voce (MOD-63), spec first then the session then
+    percorsi and passi then the lanes. Written in `delta.md` ADDED (MOD-62, MOD-63, PAT-106).
+286. **24 Nov night, same «ap yc»: the session's cube (PAT-106) built on `andamento-tiles`.** Kit
+    `Cube` (types none: parts, groups, words from the caller) + `features/training/session-cube.ts`
+    (pure) fed by the voto's own read (`readSessionViews`: one history read gives both). Shut, the
+    session's line as §283 (the minutes' tile filled to the exercises done). Open, the cube in place
+    of §283's columns, five chips: **Le serie** (each set a column, load × reps, the last time a
+    dashed ghost, the rest the gap, warm-up shaded, a record dotted; a tap on an exercise lights it
+    and opens its sets as tiles, each with the rest before it) · **Per esercizio** (each its sets as
+    small bars and today's best e1RM against the best before: «record», «pari», «−8,7 kg») · **Per
+    muscolo** (each muscle of the session, its sets in 7 days against the 10–20 band, TR-25) ·
+    **Nel tempo** (each exercise's e1RM over 12 weeks as a line, its change in %) · **Confronta**
+    (each exercise's volume against the last time, around zero). It opens on the cut that says most
+    today (a record → Per esercizio). The exercises' tiles and drawings of §283 gone (the cube holds
+    them). Photos at 320, his 8 Nov «Push»: `LIFEOS/review/2026-11-24/cube/cube-sheet.png`.
+    *Decided by Claude* (undo: `session-cube.ts`, kit `Cube.tsx`, `readSessionViews`): a muscle
+    counts the week's sets of the exercises whose **main** muscle it is; e1RM by Epley 1–12 reps
+    (TR-21), the best of a session its value; «pari» within 0,05 kg; the 12 weeks are 84 days.
+    Not yet (the cube's next cuts, his to judge first): a body map, the session on its own clock
+    (sets placed by their start time), RIR, the «al momento» row (MOD-63).
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

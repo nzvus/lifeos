@@ -12,7 +12,14 @@ import { score, SESSION, type Score } from "@/core/engines/judgements";
 import { learnTiming, sessionParts, type ScoredExercise } from "@/core/engines/training";
 import type { Owner } from "@/core/identity/owner";
 import type { WeightBook } from "@/core/account/weights";
-import { adviseExercise, readExercises, readTrainingHistory } from "@/core/training";
+import {
+  adviseExercise,
+  readExercises,
+  readTrainingHistory,
+  readWeekWork,
+} from "@/core/training";
+import type { CubeData } from "@lifeos/kit";
+import { sessionCube } from "./session-cube";
 import { sessionBox, stepOf } from "./present";
 
 type Advice = ReturnType<typeof adviseExercise>;
@@ -62,7 +69,25 @@ export async function readSessionScores(
   sessions: readonly (DayItem & { day: string })[],
   weights: WeightBook,
 ): Promise<Map<string, NonNullable<ReturnType<typeof sessionBox>["score"]>>> {
-  const out = new Map<string, NonNullable<ReturnType<typeof sessionBox>["score"]>>();
+  const views = await readSessionViews(db, owner, sessions, weights);
+  return new Map(
+    [...views].flatMap(([id, v]) => (v.score ? [[id, v.score] as const] : [])),
+  );
+}
+
+type BoxScore = NonNullable<ReturnType<typeof sessionBox>["score"]>;
+
+/**
+ * A day's finished sessions as their boxes draw them, from one read of their history: the voto
+ * and the cube (PAT-106; his §284) — session id → both.
+ */
+export async function readSessionViews(
+  db: Db,
+  owner: Owner,
+  sessions: readonly (DayItem & { day: string })[],
+  weights: WeightBook,
+): Promise<Map<string, { score: BoxScore | null; cube: CubeData }>> {
+  const out = new Map<string, { score: BoxScore | null; cube: CubeData }>();
   const done = sessions.filter(
     (s) =>
       s.kind.key === "session" &&
@@ -72,6 +97,8 @@ export async function readSessionScores(
   if (done.length === 0) return out;
   const catalog = await readExercises(db, owner);
   const byId = new Map(catalog.map((e) => [e.id, e]));
+  const muscles = new Map(catalog.map((e) => [e.id, e.muscles]));
+  const weeks = new Map<string, Awaited<ReturnType<typeof readWeekWork>>>();
   for (const s of done) {
     const ids = s.children.flatMap((c) => (c.item ? [c.item.id] : []));
     const history = await readTrainingHistory(db, owner, ids, s.id, s.day);
@@ -93,7 +120,11 @@ export async function readSessionScores(
     });
     const sc: Score = score(SESSION, sessionParts(scored), weights["session"]);
     const box = sessionBox(sc, null, [], true).score;
-    if (box) out.set(s.id, box);
+    if (!weeks.has(s.day)) weeks.set(s.day, await readWeekWork(db, owner, s.day));
+    out.set(s.id, {
+      score: box ?? null,
+      cube: sessionCube(s, history, muscles, weeks.get(s.day)!, s.day),
+    });
   }
   return out;
 }

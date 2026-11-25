@@ -61,7 +61,7 @@ const clock = (d: Date | null, i: DayItem) =>
     : null;
 
 /** «9, 9, 5 × 60 kg · 7 × 55 kg»: the working sets in order, the reps of a run at one load together. */
-function setsText(sets: DayItem["sets"]): string {
+export function setsText(sets: DayItem["sets"]): string {
   const runs: { load: string | null; reps: string[] }[] = [];
   for (const s of sets.filter((x) => !x.warmup)) {
     const reps =

@@ -188,7 +188,8 @@ const TONES = [1, 0.75, 0.55, 0.38, 0.22];
 /** The voto's band as the misure's arrows (§146): ≥ 70 two up, ≥ 40 one up, under it one down. */
 const level = (v: number): HeatLevel => (v >= MET ? "good" : v >= PART ? "fair" : "bad");
 /** More than this many tiles and the strip scrolls sideways (his §191). */
-const SHOWN = 6;
+/** From this many criterion tiles (the missing ones counted), two rows (his §281). */
+const TWO_ROWS = 6;
 
 /**
  * The voto as tiles (his V-A, §189; §191), the misure's grammar: first its total — the number in
@@ -314,7 +315,8 @@ export function CriteriaTiles({
             ]
           : [tile(q)];
       })}
-      <div className={"k-ctiles" + (count > SHOWN ? " scroll" : "")}>
+      {/* his §281: one row that scrolls sideways; two rows, scrolling as one, from 6 tiles on */}
+      <div className={"k-ctiles" + (count >= TWO_ROWS ? " two" : "")}>
         {rest.map(tile)}
         {data.missing.map((m) => {
           const [name, reason] = why(m);

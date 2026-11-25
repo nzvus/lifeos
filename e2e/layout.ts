@@ -226,8 +226,9 @@ export function measureBoxLines() {
     for (const r of lines) {
       if (bottom !== null && r.top >= bottom - 0.5) {
         const g = Math.round((r.top - bottom) * 10) / 10;
-        if (Math.abs(g - want) > 1)
-          off.push(`«${title}»: lines ${g} px apart (want ${want})`);
+        // a banded box is a grid of tiles (PAT-105): its bands touch, the gap is inside each band
+        const w = box.matches(".bands") ? 0 : want;
+        if (Math.abs(g - w) > 1) off.push(`«${title}»: lines ${g} px apart (want ${w})`);
       }
       bottom = bottom === null ? r.bottom : Math.max(bottom, r.bottom);
     }
