@@ -37,6 +37,14 @@ const e1Of = (s: AnySet) =>
   s.reps !== null && s.loadKg !== null && Number(s.loadKg) > 0
     ? e1rm(s.reps, Number(s.loadKg))
     : null;
+/** The volume in the sessions' columns: loaded work only (kg × reps); seconds and bodyweight
+ * reps are not tonnes (decided by Claude, 25 Nov; undo: use `work`). */
+const volume = (s: AnySet) =>
+  s.reps !== null && s.loadKg !== null && Number(s.loadKg) > 0
+    ? s.reps * Number(s.loadKg)
+    : 0;
+const loadOf = (s: AnySet) =>
+  s.loadKg !== null && Number(s.loadKg) > 0 ? { load: F.n(Number(s.loadKg), 1) } : {};
 const familyOf = (m: string | undefined) => (m ? MUSCLE_FAMILY[m]?.[0] : undefined);
 const best = (sets: readonly AnySet[]) =>
   Math.max(
@@ -94,6 +102,7 @@ export function sessionCube(
       return {
         work: work(x),
         label: label(x),
+        ...loadOf(x),
         pct: pct(x),
         reps: x.reps,
         rir: x.rir,
@@ -126,15 +135,11 @@ export function sessionCube(
       over: today > 0 ? [...over, today] : over,
       ...(today > 0
         ? {
+            // today's e1RM, its change drawn as the voto's chevrons (his §289)
             best: {
-              value: record
-                ? "record"
-                : before > 0
-                  ? Math.abs(today - before) < 0.05
-                    ? "pari"
-                    : F.signed(Math.round((today - before) * 10) / 10, "kg")
-                  : F.num(Math.round(today), "kg"),
+              value: F.num(Math.round(today), "kg"),
               record,
+              delta: before > 0 ? Math.round((today - before) * 10) / 10 : null,
             },
           }
         : {}),
@@ -163,25 +168,31 @@ export function sessionCube(
     .sort((a, b) => a.sets - b.sets);
   // the same exercises' work per earlier day in the 12 weeks, then today's (decided by Claude,
   // 25 Nov: a scheda's sessions are the days its exercises were done; undo: read by scheda)
-  const perDay = new Map<string, number>();
-  for (const c of s.children)
+  // each day's work by part, so the columns stack by muscle and a pick keeps its share (§289)
+  const perDay = new Map<string, Record<string, number>>();
+  s.children.forEach((c, k) => {
+    const key = parts[k]!.key;
     for (const h of history.byExercise.get(c.item?.id ?? "") ?? [])
-      if (since(h.day) && h.day < day)
-        perDay.set(
-          h.day,
-          (perDay.get(h.day) ?? 0) +
-            h.sets.filter((x) => !x.warmup).reduce((a, x) => a + work(x), 0),
-        );
-  const done = parts.reduce(
-    (a, p) =>
-      a + p.sets.filter((x) => !x.warmup && !x.planned).reduce((b, x) => b + x.work, 0),
-    0,
+      if (since(h.day) && h.day < day) {
+        const row = perDay.get(h.day) ?? {};
+        row[key] =
+          (row[key] ?? 0) +
+          h.sets.filter((x) => !x.warmup).reduce((a, x) => a + volume(x), 0);
+        perDay.set(h.day, row);
+      }
+  });
+  const sum = (r: Record<string, number>) => Object.values(r).reduce((a, w) => a + w, 0);
+  const now = Object.fromEntries(
+    s.children.map((c, k) => [
+      parts[k]!.key,
+      c.sets.filter((x) => !x.warmup && x.done).reduce((b, x) => b + volume(x), 0),
+    ]),
   );
   const sessions = [
     ...[...perDay.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
-      .map(([, w]) => ({ work: w })),
-    { work: done, today: true },
+      .map(([, r]) => ({ work: sum(r), parts: r })),
+    { work: sum(now), today: true, parts: now },
   ];
   return {
     parts,
@@ -190,13 +201,14 @@ export function sessionCube(
     words: {
       sets: "Le serie",
       parts: "Per esercizio",
-      groups: "Per muscolo",
       time: "Nel tempo",
       done: "fatto",
       plan: "previsto",
       last: "l'ultima volta",
       record: "record",
-      timeCap: "volume, 12 settimane",
+      ton: "t",
+      e1rm: "e1RM",
+      timeCap: "volume",
       weekCap: "serie in 7 giorni, 10–20",
     },
   };

@@ -533,6 +533,7 @@ const ws = (
 ): CubeSet => ({
   work: kg * reps,
   label: reps + " × " + String(kg).replace(".", ",") + " kg",
+  load: String(kg).replace(".", ","),
   pct,
   reps,
   ...more,
@@ -563,7 +564,7 @@ const CUBE: CubeData = {
         ws(57.5, 8, 0.94),
       ],
       over: [74, 75, 77, 76, 79, 81],
-      best: { value: "record", record: true },
+      best: { value: "81 kg", record: true, delta: 2.1 },
     },
     {
       key: "rematore",
@@ -574,7 +575,7 @@ const CUBE: CubeData = {
       plan: [ws(50, 10, 0.92), ws(50, 10, 0.92), ws(50, 9, 0.88)],
       last: [ws(50, 10, 0.92), ws(50, 9, 0.88), ws(47.5, 10, 0.88)],
       over: [64, 65, 66, 66],
-      best: { value: "pari", record: false },
+      best: { value: "66 kg", record: false, delta: 0 },
     },
     {
       key: "lento",
@@ -589,7 +590,7 @@ const CUBE: CubeData = {
       plan: [ws(32.5, 8, 0.85), ws(32.5, 8, 0.85), ws(30, 9, 0.77)],
       last: [ws(30, 10, 0.8), ws(30, 10, 0.8), ws(30, 9, 0.77)],
       over: [38, 39, 40, 39],
-      best: { value: "−0,8 kg", record: false },
+      best: { value: "39 kg", record: false, delta: -0.8 },
     },
     {
       key: "curl",
@@ -600,7 +601,7 @@ const CUBE: CubeData = {
       plan: [ws(12, 12, 0.9), ws(12, 12, 0.9)],
       last: [ws(12, 12, 0.9), ws(10, 12, 0.8)],
       over: [15, 16, 16, 17],
-      best: { value: "+0,4 kg", record: false },
+      best: { value: "17 kg", record: false, delta: 0.4 },
     },
   ],
   groups: [
@@ -609,20 +610,32 @@ const CUBE: CubeData = {
     { name: "schiena", sets: 14, band: [10, 20], hue: "back" },
     { name: "bicipiti", sets: 22, band: [10, 20], hue: "arms" },
   ],
+  // each session's work split by exercise (the columns stack by muscle, §289)
   sessions: [3900, 4200, 4050, 4400, 4600, 4380, 4800, 5000].map((work, i, a) => ({
     work,
+    parts: {
+      panca: Math.round(work * 0.42),
+      rematore: Math.round(work * 0.27),
+      lento: Math.round(work * 0.19),
+      curl:
+        work -
+        Math.round(work * 0.42) -
+        Math.round(work * 0.27) -
+        Math.round(work * 0.19),
+    },
     ...(i === a.length - 1 ? { today: true } : {}),
   })),
   words: {
     sets: "Le serie",
     parts: "Per esercizio",
-    groups: "Per muscolo",
     time: "Nel tempo",
     done: "fatto",
     plan: "previsto",
     last: "l'ultima volta",
     record: "record",
-    timeCap: "volume, 12 settimane",
+    ton: "t",
+    e1rm: "e1RM",
+    timeCap: "volume",
     weekCap: "serie in 7 giorni, 10–20",
   },
 };

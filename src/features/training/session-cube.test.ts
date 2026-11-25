@@ -111,10 +111,12 @@ describe("a session as its cube (PAT-106; MOD-62, TR-21, TR-25)", () => {
     expect(p.sets[2]!.restS).toBe(120);
   });
 
-  it("a new best e1RM is a record, and an equal one says «pari»", () => {
-    expect(cube.parts[0]!.best).toEqual({ value: "record", record: true });
+  it("a new best e1RM is a record; its change against the best before is a number, drawn as chevrons (§289)", () => {
+    expect(cube.parts[0]!.best).toMatchObject({ record: true });
+    expect(cube.parts[0]!.best!.delta).toBeGreaterThan(0);
     expect(cube.parts[0]!.sets[1]!.record).toBe(true);
-    expect(cube.parts[1]!.best).toEqual({ value: "pari", record: false });
+    expect(cube.parts[1]!.best).toMatchObject({ record: false, delta: 0 });
+    expect(cube.parts[0]!.sets[1]!.load).toBe("62,5");
   });
 
   it("each muscle of the session: its week's sets by the main muscle, against 10–20", () => {
@@ -140,7 +142,11 @@ describe("a session as its cube (PAT-106; MOD-62, TR-21, TR-25)", () => {
     expect(cube.groups.map((g) => g.hue)).toEqual(["chest", "back"]);
   });
 
-  it("the sessions over time: each earlier day's work of these exercises, today last", () => {
-    expect(cube.sessions).toEqual([{ work: 980 }, { work: 1480, today: true }]);
+  it("the sessions over time: each earlier day's work of these exercises split by exercise, today last", () => {
+    const [b, r] = cube.parts.map((p) => p.key);
+    expect(cube.sessions).toEqual([
+      { work: 980, parts: { [b!]: 480, [r!]: 500 } },
+      { work: 1480, today: true, parts: { [b!]: 980, [r!]: 500 } },
+    ]);
   });
 });

@@ -1,16 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Cube, firstCut, type CubeData } from "./Cube";
+import { Cube, firstCut, levelOf, type CubeData } from "./Cube";
 
 const words: CubeData["words"] = {
   sets: "Le serie",
   parts: "Per esercizio",
-  groups: "Per muscolo",
   time: "Nel tempo",
   done: "fatto",
   plan: "previsto",
   last: "l'ultima volta",
   record: "record",
+  ton: "t",
+  e1rm: "e1RM",
   timeCap: "volume",
   weekCap: "serie in 7 giorni",
 };
@@ -32,7 +33,7 @@ const part = (key: string, record = false) => ({
     { work: 480, label: "8 × 60 kg", pct: 0.98 },
   ],
   over: [70, 75, 79],
-  best: { value: record ? "record" : "pari", record },
+  best: { value: "79 kg", record, delta: record ? 2 : 0 },
 });
 
 describe("Cube (PAT-106)", () => {
@@ -47,20 +48,27 @@ describe("Cube (PAT-106)", () => {
         sessions: [],
         words,
       }),
-    ).toBe("groups");
+    ).toBe("time");
     expect(firstCut({ parts: [part("a")], groups: [], sessions: [], words })).toBe(
       "sets",
     );
   });
 
-  it("draws its four cuts as chips; each set with its plan dashed and the last time faint, in its muscle's colour (§287)", () => {
+  it("an exercise's change is the voto's chevrons, never words (his §289)", () => {
+    expect(levelOf({ value: "81 kg", record: true, delta: 2 })).toBe("good");
+    expect(levelOf({ value: "81 kg", record: false, delta: 0.4 })).toBe("fair");
+    expect(levelOf({ value: "81 kg", record: false, delta: 0 })).toBeNull();
+    expect(levelOf({ value: "81 kg", record: false, delta: -0.8 })).toBe("bad");
+    expect(levelOf({ value: "81 kg", record: false, delta: null })).toBeNull();
+  });
+
+  it("draws its three cuts as chips; each set with its plan dashed and the last time faint, in its muscle's colour (§287)", () => {
     const html = renderToStaticMarkup(
       <Cube d={{ parts: [part("a")], groups: [], sessions: [], words }} />,
     );
     for (const w of [
       "Le serie",
       "Per esercizio",
-      "Per muscolo",
       "Nel tempo",
       "previsto",
       "ultima volta",

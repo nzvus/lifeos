@@ -1,22 +1,28 @@
 "use client";
 /**
- * Cube (PAT-106; his §284 «olap», §287 «stupiscimi… più densità… stili di linee diverse o
- * opacità»): an activity's tile whose surface is the instrument, cut by four chips. Every cut
- * draws what was done, what was planned and the last time together — solid, dashed, faint — and
- * the muscle as the colour; a tap on a part (an esercizio) lights it in every cut (A4). Each cut
- * has a fixed height: nothing grows into a list (his §178, §287: «cappare le liste»); many tiles
- * scroll sideways in one row, two from six (his §281).
+ * Cube (PAT-106; his §284 «olap», §287 «stupiscimi… stili di linee diverse o opacità», §289
+ * «se seleziono una cosa il grafico si zoomma su quel dettaglio»): an activity's tile whose
+ * surface is the instrument, cut by three chips. Every cut draws what was done, what was planned
+ * and the last time together — solid, dashed, faint — and the muscle as the colour. One pick (an
+ * esercizio, or a muscle in «Nel tempo») zooms the cut on show onto it, with its numbers: «Le
+ * serie» turns into that exercise's sets and its e1RM over time (§289: 1 and 2 joined by the
+ * pick); «Nel tempo» keeps only its share of each session, scaled to it. Each cut has a fixed
+ * height: nothing grows into a list (his §178, §287); many tiles scroll sideways (his §281).
  * The kit knows no type (PAT-81): parts, groups, words and numbers come from the caller.
  */
 import { useState, type CSSProperties } from "react";
 import { curve } from "./curve";
 import { F } from "./format";
+import type { HeatLevel } from "./nutrient-rows";
+import { Verdict } from "./Verdict";
 
 export type CubeSet = {
   /** Load × reps (or seconds, or metres). */
   work: number;
   /** As written («8 × 60 kg»). */
   label: string;
+  /** The load alone («62,5»), written over its bar when zoomed. */
+  load?: string;
   /** Its e1RM against the part's best before today (1 = the record); null: no load. */
   pct?: number | null;
   reps?: number | null;
@@ -42,7 +48,9 @@ export type CubePart = {
   plan: CubeSet[];
   /** Its best e1RM per session over time, oldest first, today last when done. */
   over: number[];
-  best?: { value: string; record: boolean };
+  /** Today's best e1RM as written («79 kg»), a record, and its change against the best before
+   * (kg; null without one): drawn as the voto's chevrons, never as words (his §289). */
+  best?: { value: string; record: boolean; delta?: number | null };
 };
 
 export type CubeGroup = {
@@ -53,7 +61,12 @@ export type CubeGroup = {
 };
 
 /** The activity's sessions of the same kind over time (a scheda's), today last. */
-export type CubeSession = { work: number; today?: boolean };
+export type CubeSession = {
+  work: number;
+  today?: boolean;
+  /** Each part's work in it, by the part's key: the column is stacked by their muscle. */
+  parts?: Record<string, number>;
+};
 
 export type CubeData = {
   parts: CubePart[];
@@ -62,7 +75,6 @@ export type CubeData = {
   words: {
     sets: string;
     parts: string;
-    groups: string;
     time: string;
     /** The lines' legend: done · planned · last time. */
     done: string;
@@ -70,26 +82,41 @@ export type CubeData = {
     last: string;
     /** «record», «serie in 7 giorni», «volume, 12 settimane». */
     record: string;
+    /** The volume's unit in thousands («t»), the e1RM's name. */
+    ton: string;
+    e1rm: string;
     weekCap: string;
     timeCap: string;
   };
 };
 
-type Cut = "sets" | "parts" | "groups" | "time";
-const CUTS: Cut[] = ["sets", "parts", "groups", "time"];
+type Cut = "sets" | "parts" | "time";
+const CUTS: Cut[] = ["sets", "parts", "time"];
 const TOP = 1.25;
 const work = (s: readonly CubeSet[]) =>
   s.filter((x) => !x.warmup && !x.planned).reduce((a, x) => a + x.work, 0);
+const count = (s: readonly CubeSet[][]) => s.reduce((a, x) => a + x.length, 0);
 const pctOf = (v: number) => Math.round(v * 1000) / 10 + "%";
 const hue = (h?: string) => (h ? " mu-" + h : "");
 const yOf = (v: number | null | undefined) =>
   pctOf(Math.min(Math.max(v ?? 0, 0), TOP) / TOP);
+/** Work in thousands, one decimal («4,8»): the unit is the caption's (VIS-11). */
+const k = (w: number) => F.n(w / 1000, 1);
 
-/** The cut that says most today: a record → the parts; a group under its band → the groups. */
+/** The cut that says most today: a record → the exercises; a muscle under its band → time. */
 export function firstCut(d: CubeData): Cut {
   if (d.parts.some((p) => p.best?.record)) return "parts";
-  if (d.groups.some((g) => g.sets < g.band[0])) return "groups";
+  if (d.groups.some((g) => g.sets < g.band[0])) return "time";
   return "sets";
+}
+
+/** An exercise's change as the voto's chevrons (his §289): a record two up, more one up, the
+ * same a dash, less one down. */
+export function levelOf(b: CubePart["best"]): HeatLevel | null {
+  if (!b) return null;
+  if (b.record) return "good";
+  if (b.delta == null || Math.abs(b.delta) < 0.05) return null;
+  return b.delta > 0 ? "fair" : "bad";
 }
 
 const change = (xs: readonly number[]) =>
@@ -132,11 +159,19 @@ function fit(ys: readonly number[]): [number, number] {
 export function Cube({ d }: { d: CubeData }) {
   const [cut, setCut] = useState<Cut>(() => firstCut(d));
   const [lit, setLit] = useState<string | null>(null);
-  const pick = (k: string) => setLit((x) => (x === k ? null : k));
+  const [grp, setGrp] = useState<string | null>(null);
+  const pick = (k: string) => {
+    setGrp(null);
+    setLit((x) => (x === k ? null : k));
+  };
+  const pickGroup = (g: string) => {
+    setLit(null);
+    setGrp((x) => (x === g ? null : g));
+  };
   const on = (p: CubePart) => lit === null || lit === p.key;
   const picked = d.parts.find((p) => p.key === lit);
   return (
-    <div className="k-cube">
+    <div className={"k-cube" + (picked || grp ? " zoom" : "")}>
       <div className="k-hrow k-cubecuts" role="group">
         {CUTS.map((c) => (
           <button
@@ -150,13 +185,14 @@ export function Cube({ d }: { d: CubeData }) {
           </button>
         ))}
       </div>
-      <div className="k-cubeview" key={cut}>
-        {cut === "sets" && <Sets d={d} on={on} pick={pick} />}
+      {/* the view is keyed by what it shows: a pick zooms it in again */}
+      <div className="k-cubeview" key={cut + ":" + (lit ?? grp ?? "")}>
+        {cut === "sets" &&
+          (picked ? <Focus d={d} p={picked} /> : <Sets d={d} on={on} pick={pick} />)}
         {cut === "parts" && <Parts d={d} on={on} pick={pick} />}
-        {cut === "groups" && <Groups d={d} lit={picked} />}
-        {cut === "time" && <Time d={d} />}
+        {cut === "time" && <Time d={d} lit={picked} grp={grp} pickGroup={pickGroup} />}
       </div>
-      {/* the legend is the parts themselves, in their colours: a tap lights one everywhere */}
+      {/* the legend is the parts themselves, in their colours: a tap zooms onto one */}
       <div className="k-hrow k-cubelegend" role="group">
         {d.parts.map((p) => (
           <button
@@ -171,57 +207,89 @@ export function Cube({ d }: { d: CubeData }) {
           </button>
         ))}
       </div>
-      {picked && <Picked p={picked} />}
     </div>
   );
 }
 
-/** The part tapped: its sets as tiles — the RIR, the rest before, what was planned for it. */
-function Picked({ p }: { p: CubePart }) {
+/** A set's bar: warm-up shaded, planned hatched, a record lit. */
+const bar = (s: CubeSet) =>
+  "bar" +
+  (s.warmup ? " warm" : "") +
+  (s.planned ? " planned" : "") +
+  (s.record ? " record" : "");
+
+/** What stands behind a set on its column: the planned one dashed, the last time a faint tick. */
+function Behind({
+  s,
+  plan,
+  last,
+}: {
+  s: CubeSet;
+  plan: CubeSet | undefined;
+  last: CubeSet | undefined;
+}) {
   return (
-    <div className="k-hrow k-cubepick" role="group" aria-label={p.name}>
-      {p.sets.map((s, i) => (
-        <span
-          key={i}
-          className={
-            "k-cubeset" +
-            hue(p.hue) +
-            (s.warmup ? " warm" : "") +
-            (s.record ? " record" : "") +
-            (s.planned ? " planned" : "")
-          }
-        >
-          <b>{s.label}</b>
-          <span>
-            {[
-              s.rir != null ? "RIR " + s.rir : null,
-              s.restS != null && s.restS > 0 ? F.clock(Math.round(s.restS)) : null,
-              p.plan[i] && !s.warmup ? "→ " + p.plan[i]!.label : null,
-            ]
-              .filter(Boolean)
-              .join(" · ") || " "}
-          </span>
-        </span>
-      ))}
-    </div>
+    <>
+      {plan && !s.warmup && plan.work > 0 && (
+        <span className="plan" style={{ height: yOf(plan.pct) }} />
+      )}
+      {last && <span className="last" style={{ bottom: yOf(last.pct) }} />}
+    </>
   );
 }
 
 type CutProps = { d: CubeData; on: (p: CubePart) => boolean; pick: (k: string) => void };
 
+/** The three runs of work — done solid, planned dashed, the last time faint — with their totals
+ * and the change against the plan. */
+function Run({ d, parts }: { d: CubeData; parts: readonly CubePart[] }) {
+  const sets = parts.map((p) => p.sets);
+  const plans = parts.map((p) => p.plan);
+  const lasts = parts.map((p) => p.last);
+  // each run across the whole width: today's sets against the plan's and the last time's, in order
+  const line = (x: CubeSet[][]) => curve(running(x, Math.max(count(x), 1), max));
+  const done = work(sets.flat());
+  const plan = work(plans.flat());
+  const last = work(lasts.flat());
+  const max = Math.max(done, plan, last, 1);
+  const vsPlan = plan > 0 ? (done - plan) / plan : null;
+  return (
+    <div className="k-cuberun">
+      {vsPlan !== null && (
+        <b className={"v" + tone(vsPlan)}>{F.signed(Math.round(vsPlan * 100), "%")}</b>
+      )}
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path className="last" d={line(lasts)} />
+        <path className="plan" d={line(plans)} />
+        <path className="done" d={line(sets)} />
+      </svg>
+      <span className="k-cubelines">
+        <i className="done" />
+        {d.words.done} <b>{k(done)}</b>
+        {plan > 0 && (
+          <>
+            <i className="plan" />
+            {d.words.plan} <b>{k(plan)}</b>
+          </>
+        )}
+        {last > 0 && (
+          <>
+            <i className="last" />
+            {d.words.last} <b>{k(last)}</b>
+          </>
+        )}
+        <span className="u">{d.words.ton}</span>
+      </span>
+    </div>
+  );
+}
+
 /**
  * The sets: each a bar as high as its e1RM against the record (the dashed line), as wide as its
  * reps, as opaque as its effort (RIR), in its muscle's colour; the planned set a dashed frame
- * behind it, the last time a faint tick; under them the running work — done solid, planned
- * dashed, the last time dotted — and the change against the plan.
+ * on the same column, the last time a faint tick.
  */
 function Sets({ d, on, pick }: CutProps) {
-  const n = d.parts.reduce((a, p) => a + p.sets.length, 0) || 1;
-  const done = work(d.parts.flatMap((p) => p.sets));
-  const plan = work(d.parts.flatMap((p) => p.plan));
-  const last = work(d.parts.flatMap((p) => p.last));
-  const max = Math.max(done, plan, last, 1);
-  const vsPlan = plan > 0 ? (done - plan) / plan : null;
   return (
     <>
       <div className="k-cubesets" role="img" aria-label={d.words.sets}>
@@ -248,19 +316,9 @@ function Sets({ d, on, pick }: CutProps) {
                   } as CSSProperties
                 }
               >
-                {p.plan[i] && !s.warmup && (
-                  <span className="plan" style={{ height: yOf(p.plan[i]!.pct) }} />
-                )}
-                {p.last[i] && (
-                  <span className="last" style={{ bottom: yOf(p.last[i]!.pct) }} />
-                )}
+                <Behind s={s} plan={p.plan[i]} last={p.last[i]} />
                 <span
-                  className={
-                    "bar" +
-                    (s.warmup ? " warm" : "") +
-                    (s.planned ? " planned" : "") +
-                    (s.record ? " record" : "")
-                  }
+                  className={bar(s)}
                   style={{ height: yOf(Math.max(s.pct ?? 0, 0.04)) }}
                 />
               </span>
@@ -268,188 +326,259 @@ function Sets({ d, on, pick }: CutProps) {
           </button>
         ))}
       </div>
-      <div className="k-cuberun">
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <path
-            className="last"
-            d={curve(
-              running(
-                d.parts.map((p) => p.last),
-                n,
-                max,
-              ),
-            )}
-          />
-          <path
-            className="plan"
-            d={curve(
-              running(
-                d.parts.map((p) => p.plan),
-                n,
-                max,
-              ),
-            )}
-          />
-          <path
-            className="done"
-            d={curve(
-              running(
-                d.parts.map((p) => p.sets),
-                n,
-                max,
-              ),
-            )}
-          />
+      <Run d={d} parts={d.parts} />
+    </>
+  );
+}
+
+/** One exercise's e1RM over time: its line, the fitted trend dashed, today a dot. */
+function Over({ p }: { p: CubePart }) {
+  const o = p.over;
+  const lo = Math.min(...o);
+  const hi = Math.max(...o);
+  const yv = (v: number) => 88 - ((v - lo) / Math.max(hi - lo, 1e-9)) * 76;
+  const x = (i: number) => (o.length > 1 ? (i / (o.length - 1)) * 100 : 50);
+  const [a, b] = o.length > 1 ? fit(o) : [0, 0];
+  return (
+    <span className="plot">
+      {o.length > 1 && (
+        <svg className="spark" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <line className="trend" x1="0" y1={yv(a)} x2="100" y2={yv(b)} />
+          <path d={curve(o.map((v, i) => [x(i), yv(v)] as [number, number]))} />
         </svg>
-        <span className="k-cubelines">
-          <i className="done" />
-          {d.words.done}
-          <i className="plan" />
-          {d.words.plan}
-          <i className="last" />
-          {d.words.last}
+      )}
+      {o.length > 0 && (
+        <span
+          className={"dot" + (p.best?.record ? " record" : "")}
+          style={{ left: pctOf(x(o.length - 1) / 100), top: pctOf(yv(o.at(-1)!) / 100) }}
+        />
+      )}
+    </span>
+  );
+}
+
+/** An exercise's best today and its change, as the voto writes them: number and chevrons. */
+function Best({ p }: { p: CubePart }) {
+  return (
+    <span className={"v" + (p.best?.record ? " record" : "")}>
+      <b>{p.best?.value ?? "—"}</b>
+      <Verdict level={levelOf(p.best)} />
+    </span>
+  );
+}
+
+/**
+ * «Le serie» zoomed onto one exercise (his §289: «il grafico si zoomma su quel dettaglio e si
+ * vedono anche più numeri»): its sets wide, the load over each bar and the reps in it, the RIR
+ * as dots; the planned set a dashed frame on the same column; beside them its e1RM over time —
+ * the «Per esercizio» tile grown in place. Under them its own three runs.
+ */
+function Focus({ d, p }: { d: CubeData; p: CubePart }) {
+  const extra = p.plan.slice(p.sets.length).filter((x) => !x.warmup && x.work > 0);
+  return (
+    <>
+      <div className={"k-cubefocus" + hue(p.hue)}>
+        <div className="k-cubesets wide" role="img" aria-label={p.name}>
+          <span className="rec" style={{ bottom: yOf(1) }}>
+            <span>{d.words.record}</span>
+          </span>
+          {p.sets.map((s, i) => {
+            const pl = p.plan[i];
+            const la = p.last[i];
+            return (
+              <span
+                key={i}
+                className={"col" + (s.warmup ? " warm" : "")}
+                style={
+                  {
+                    "--o": s.rir == null ? 0.9 : Math.max(0.5, 1 - s.rir * 0.12),
+                  } as CSSProperties
+                }
+              >
+                <Behind s={s} plan={pl} last={la} />
+                <span
+                  className={bar(s)}
+                  style={{ height: yOf(Math.max(s.pct ?? 0, 0.06)) }}
+                >
+                  <b className="ld">{s.load ?? s.label}</b>
+                  {s.reps != null && <span className="rp">{s.reps}</span>}
+                  {s.rir != null && s.rir > 0 && (
+                    <span className="rir" aria-label={"RIR " + s.rir}>
+                      {Array.from({ length: Math.min(s.rir, 4) }, (_, j) => (
+                        <i key={j} />
+                      ))}
+                    </span>
+                  )}
+                </span>
+              </span>
+            );
+          })}
+          {extra.map((x, i) => (
+            <span key={"x" + i} className="col">
+              <span className="plan only" style={{ height: yOf(x.pct) }}>
+                <b className="ld">{x.load ?? x.label}</b>
+              </span>
+            </span>
+          ))}
+        </div>
+        <span className="k-cubeover">
+          <span className="nm">{d.words.e1rm}</span>
+          <Best p={p} />
+          <Over p={p} />
         </span>
-        {vsPlan !== null && (
-          <b className={"v" + tone(vsPlan)}>{F.signed(Math.round(vsPlan * 100), "%")}</b>
-        )}
       </div>
+      <Run d={d} parts={[p]} />
     </>
   );
 }
 
 /**
- * Each part a small tile, sideways (two rows from six, §281): its e1RM over time — the line in
- * its colour, the fitted trend dashed, today a dot that glows at a record — and today's sets as
- * micro bars against the planned ones (dashed).
+ * Each exercise a small tile, sideways (two rows from six, §281): its best today and its change
+ * as the voto's chevrons, its e1RM over time, today's sets as micro bars against the planned
+ * ones (dashed).
  */
 function Parts({ d, on, pick }: CutProps) {
   return (
     <div className={"k-cubetiles" + (d.parts.length >= 6 ? " two" : "")}>
-      {d.parts.map((p) => {
-        const o = p.over;
-        const lo = Math.min(...o);
-        const hi = Math.max(...o);
-        const yv = (v: number) => 88 - ((v - lo) / Math.max(hi - lo, 1e-9)) * 76;
-        const x = (i: number) => (o.length > 1 ? (i / (o.length - 1)) * 100 : 50);
-        const [a, b] = o.length > 1 ? fit(o) : [0, 0];
-        return (
-          <button
-            key={p.key}
-            type="button"
-            className={"k-cubetile" + hue(p.hue) + (on(p) ? "" : " dim")}
-            onClick={() => pick(p.key)}
-          >
-            <span className="nm">{p.name}</span>
-            <b className={"v" + (p.best?.record ? " up" : tone(change(o)))}>
-              {p.best?.value ?? "—"}
-            </b>
-            <span className="plot">
-              {o.length > 1 && (
-                <svg className="spark" viewBox="0 0 100 100" preserveAspectRatio="none">
-                  <line className="trend" x1="0" y1={yv(a)} x2="100" y2={yv(b)} />
-                  <path d={curve(o.map((v, i) => [x(i), yv(v)] as [number, number]))} />
-                </svg>
-              )}
-              {o.length > 0 && (
-                <span
-                  className={"dot" + (p.best?.record ? " record" : "")}
-                  style={{
-                    left: pctOf(x(o.length - 1) / 100),
-                    top: pctOf(yv(o.at(-1)!) / 100),
-                  }}
-                />
-              )}
-            </span>
-            <span className="mini">
-              {p.sets
-                .filter((s) => !s.warmup)
-                .map((s, i) => (
-                  <span key={i} className="m">
-                    {p.plan[i] && (
-                      <span className="plan" style={{ height: yOf(p.plan[i]!.pct) }} />
-                    )}
-                    <i style={{ height: yOf(Math.max(s.pct ?? 0, 0.06)) }} />
-                  </span>
-                ))}
-            </span>
-          </button>
-        );
-      })}
+      {d.parts.map((p) => (
+        <button
+          key={p.key}
+          type="button"
+          className={"k-cubetile" + hue(p.hue) + (on(p) ? "" : " dim")}
+          onClick={() => pick(p.key)}
+        >
+          <span className="nm">{p.name}</span>
+          <Best p={p} />
+          <Over p={p} />
+          <span className="mini">
+            {p.sets
+              .filter((s) => !s.warmup)
+              .map((s, i) => (
+                <span key={i} className="m">
+                  {p.plan[i] && (
+                    <span className="plan" style={{ height: yOf(p.plan[i]!.pct) }} />
+                  )}
+                  <i style={{ height: yOf(Math.max(s.pct ?? 0, 0.06)) }} />
+                </span>
+              ))}
+          </span>
+        </button>
+      ))}
     </div>
   );
 }
 
-/** Each muscle of the activity a ring: its sets in 7 days against its band, in its colour. */
-function Groups({ d, lit }: { d: CubeData; lit: CubePart | undefined }) {
-  const R = 15;
-  const C = 2 * Math.PI * R;
-  return (
-    <>
-      <span className="k-cap">{d.words.weekCap}</span>
-      <div className={"k-cubetiles rings" + (d.groups.length >= 6 ? " two" : "")}>
-        {d.groups.map((g) => {
-          const top = g.band[1] * 1.25;
-          const arc = (v: number) => (Math.min(v, top) / top) * C;
-          const state =
-            g.sets < g.band[0] ? " low" : g.sets > g.band[1] ? " high" : " ok";
-          const dim = lit && !lit.groups.includes(g.name) ? " dim" : "";
-          return (
-            <span key={g.name} className={"k-cubering" + hue(g.hue) + state + dim}>
-              <svg viewBox="0 0 40 40" aria-hidden="true">
-                <circle className="track" cx="20" cy="20" r={R} />
-                <circle
-                  className="band"
-                  cx="20"
-                  cy="20"
-                  r={R}
-                  strokeDasharray={`${arc(g.band[1]) - arc(g.band[0])} ${C}`}
-                  strokeDashoffset={-arc(g.band[0])}
-                />
-                <circle
-                  className="fill"
-                  cx="20"
-                  cy="20"
-                  r={R}
-                  strokeDasharray={`${arc(g.sets)} ${C}`}
-                />
-              </svg>
-              <b>{g.sets}</b>
-              <span className="nm">{g.name}</span>
-            </span>
-          );
-        })}
-      </div>
-    </>
-  );
-}
-
-/** The activity's sessions over time: each its work as a column, today lit, the trend dashed. */
-function Time({ d }: { d: CubeData }) {
-  const s = d.sessions;
-  const max = Math.max(...s.map((x) => x.work), 1);
-  const [a, b] = s.length > 1 ? fit(s.map((x) => x.work)) : [0, 0];
+/**
+ * The activity's sessions over time (his §289: «3 e 4… unirli, cumulando le barre per gruppo
+ * muscolare»): each a column stacked by the muscle of its exercises, today lit, the trend dashed;
+ * under them each muscle a chip — its sets in 7 days against its band. A picked exercise or
+ * muscle keeps only its share of each column, scaled to it, its number on every column.
+ */
+function Time({
+  d,
+  lit,
+  grp,
+  pickGroup,
+}: {
+  d: CubeData;
+  lit: CubePart | undefined;
+  grp: string | null;
+  pickGroup: (g: string) => void;
+}) {
+  const fams = [...new Set(d.parts.map((p) => p.hue ?? ""))];
+  const share = (x: CubeSession, keep: (p: CubePart) => boolean) =>
+    d.parts.filter(keep).reduce((a, p) => a + (x.parts?.[p.key] ?? 0), 0);
+  const focus: ((p: CubePart) => boolean) | null = lit
+    ? (p) => p.key === lit.key
+    : grp
+      ? (p) => p.groups[0] === grp
+      : null;
+  const fHue = lit?.hue ?? d.groups.find((g) => g.name === grp)?.hue;
+  const val = (x: CubeSession) => (focus ? share(x, focus) : x.work);
+  // zoomed: only the sessions that hold the pick, so its columns get the room (§289)
+  const s = focus ? d.sessions.filter((x) => x.today || val(x) > 0) : d.sessions;
+  const vals = s.map(val);
+  const max = Math.max(...vals, 1);
+  const lo = Math.min(...vals);
+  // a number where it fits: every column up to 12, else today, the highest and the lowest
+  const iMax = vals.indexOf(max);
+  const iLo = vals.indexOf(lo);
+  const says = (x: CubeSession, v: number, i: number) =>
+    v >= 50 && (x.today || (focus && (s.length <= 12 || i === iMax || i === iLo)));
+  const [a, b] = vals.length > 1 ? fit(vals) : [0, 0];
   const yv = (v: number) => 100 - (v / max) * 100;
-  const ch = change(s.map((x) => x.work));
+  const ch = change(vals);
   return (
     <div className="k-cubetime">
       <span className="k-line between">
-        <span className="k-cap">{d.words.timeCap}</span>
+        <span className="k-cap">
+          {(lit?.name ?? grp ?? d.words.timeCap) + " · " + d.words.ton}
+        </span>
         <b className={"v" + tone(ch)}>{F.signed(Math.round(ch * 100), "%")}</b>
       </span>
-      <span className="cols">
+      <span className={"cols" + (focus ? " zoom" : "")}>
         {s.map((x, i) => (
-          <i
+          <span
             key={i}
-            className={x.today ? "today" : ""}
-            style={{ height: pctOf(x.work / max), "--i": i } as CSSProperties}
-          />
+            className={"col" + (x.today ? " today" : "")}
+            style={{ "--i": i, "--h": pctOf(val(x) / max) } as CSSProperties}
+          >
+            {focus || !x.parts ? (
+              <i
+                className={"seg" + hue(focus ? fHue : undefined)}
+                style={{ height: pctOf(val(x) / max) }}
+              />
+            ) : (
+              fams.map((f) => {
+                const w = share(x, (p) => (p.hue ?? "") === f);
+                return w > 0 ? (
+                  <i
+                    key={f}
+                    className={"seg" + hue(f)}
+                    style={{ height: pctOf(w / max) }}
+                  />
+                ) : null;
+              })
+            )}
+            {says(x, val(x), i) && <b className="n">{k(val(x))}</b>}
+          </span>
         ))}
-        {s.length > 1 && (
+        {vals.length > 1 && (
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <line x1="0" y1={yv(a)} x2="100" y2={yv(b)} />
           </svg>
         )}
       </span>
+      <div className="k-hrow k-cubemus" role="group" aria-label={d.words.weekCap}>
+        {d.groups.map((g) => {
+          const top = g.band[1] * 1.25;
+          const state =
+            g.sets < g.band[0] ? " low" : g.sets > g.band[1] ? " high" : " ok";
+          return (
+            <button
+              key={g.name}
+              type="button"
+              className={"k-cubemu" + hue(g.hue) + state}
+              aria-pressed={grp === g.name}
+              onClick={() => pickGroup(g.name)}
+            >
+              <span className="nm">{g.name}</span>
+              <b>{g.sets}</b>
+              <span
+                className="band"
+                aria-hidden="true"
+                style={
+                  {
+                    "--lo": pctOf(g.band[0] / top),
+                    "--hi": pctOf(g.band[1] / top),
+                    "--v": pctOf(Math.min(g.sets, top) / top),
+                  } as CSSProperties
+                }
+              />
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

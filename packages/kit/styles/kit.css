@@ -9331,7 +9331,7 @@ body > .k-page {
 .k-cubecuts .k-chip {
   flex: 1 0 auto;
   min-height: 32px;
-  padding: 0 10px;
+  padding: 0 8px;
   font-size: var(--fs-b3);
 }
 .k-cubeview {
@@ -9433,8 +9433,8 @@ body > .k-page {
 }
 .k-cubepart .plan {
   bottom: 0;
-  left: -2px;
-  right: -2px;
+  left: 0;
+  right: 0;
   border: 1px dashed color-mix(in srgb, var(--ink) 55%, transparent);
   border-bottom: 0;
   border-radius: 3px 3px 0 0;
@@ -9452,15 +9452,23 @@ body > .k-page {
   }
 }
 /* the running work: three lines in one strip, their legend, the change against the plan */
+/* the change against the plan sits on the strip's top right, so the legend has the whole width */
 .k-cuberun {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: 30px auto;
-  gap: 2px 8px;
+  gap: 2px;
   align-items: center;
 }
+.k-cuberun > .v {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-b3);
+  line-height: 1;
+}
 .k-cuberun svg {
-  grid-column: 1 / -1;
   width: 100%;
   height: 30px;
 }
@@ -9485,8 +9493,9 @@ body > .k-page {
 }
 .k-cubelines {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  gap: 0 4px;
   font-size: var(--fs-b4);
   color: var(--muted);
   white-space: nowrap;
@@ -9529,14 +9538,12 @@ body > .k-page {
 .k-cubetiles.two {
   grid-template-rows: repeat(2, 1fr);
 }
-.k-cubetiles.rings {
-  grid-auto-columns: minmax(64px, 1fr);
-}
+/* the name on its own line, the best and its chevrons under it: a whole name at 320 (§289) */
 .k-cubetile {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto minmax(0, 1fr) 12px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) 10px;
   gap: 2px 4px;
   min-width: 0;
   padding: 4px 6px;
@@ -9557,36 +9564,36 @@ body > .k-page {
   transition: opacity var(--t-box, 0.5s);
 }
 .k-cubetile .nm,
-.k-cubering .nm {
+.k-cubemu .nm {
   overflow: hidden;
   font-size: var(--fs-b4);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.k-cubetile .plot {
+.k-cube .plot {
   position: relative;
   grid-column: 1 / -1;
   min-height: 0;
 }
-.k-cubetile .spark {
+.k-cube .spark {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-.k-cubetile .spark path {
+.k-cube .spark path {
   fill: none;
   stroke: var(--mu);
   stroke-width: 2;
   vector-effect: non-scaling-stroke;
 }
-.k-cubetile .spark .trend {
+.k-cube .spark .trend {
   stroke: color-mix(in srgb, var(--ink) 45%, transparent);
   stroke-width: 1;
   stroke-dasharray: 3 3;
   vector-effect: non-scaling-stroke;
 }
-.k-cubetile .dot {
+.k-cube .dot {
   position: absolute;
   width: 6px;
   height: 6px;
@@ -9594,7 +9601,7 @@ body > .k-page {
   border-radius: 999px;
   background: var(--mu);
 }
-.k-cubetile .dot.record {
+.k-cube .dot.record {
   background: var(--herb);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--herb) 35%, transparent);
   animation: k-at-pulse 2.4s ease-in-out infinite;
@@ -9626,51 +9633,24 @@ body > .k-page {
   border-bottom: 0;
 }
 /* a muscle's ring: the band of enough a soft arc, its sets the bright one */
-.k-cubering {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  min-width: 0;
-  padding: 4px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--fam) 6%, var(--sheet));
-  transition: opacity var(--t-box, 0.5s);
-}
 .k-cubering svg {
   width: 52px;
   height: 52px;
   transform: rotate(-90deg);
 }
-.k-cubering circle {
-  fill: none;
-  stroke-width: 4;
-}
 .k-cubering .track {
   stroke: color-mix(in srgb, var(--ink) 8%, transparent);
-}
-.k-cubering .band {
-  stroke: color-mix(in srgb, var(--herb) 30%, transparent);
-  stroke-width: 7;
 }
 .k-cubering .fill {
   stroke: var(--mu);
   stroke-linecap: round;
   filter: drop-shadow(0 0 3px color-mix(in srgb, var(--mu) 60%, transparent));
 }
-.k-cubering.low .fill {
-  stroke-dasharray: inherit;
-  opacity: 0.7;
-}
 .k-cubering > b {
   position: absolute;
   top: 22px;
   font-family: var(--font-display);
   font-size: var(--fs-b2);
-}
-.k-cubering.low > b {
-  color: var(--warn);
 }
 .k-cubering.high > b {
   color: var(--warn);
@@ -9684,26 +9664,59 @@ body > .k-page {
 }
 .k-cubetime .cols {
   position: relative;
+  padding-top: 12px;
   display: flex;
   align-items: flex-end;
   gap: 3px;
   flex: 1;
 }
-.k-cubetime .cols i {
+/* each session a column stacked by muscle (his §289), grown in one after the other; the past
+   ones quieter than today; a pick keeps one share, scaled to it, its number on top */
+.k-cubetime .col {
+  position: relative;
+  display: flex;
   flex: 1;
-  border-radius: 3px 3px 0 0;
-  background: color-mix(in srgb, var(--fam) 40%, transparent);
+  flex-direction: column-reverse;
+  gap: 1px;
+  height: 100%;
+  opacity: 0.62;
   transform-origin: bottom;
   animation: k-cube-grow 0.6s ease both;
-  animation-delay: calc(var(--i, 0) * 30ms);
+  animation-delay: calc(var(--i, 0) * 15ms);
 }
-.k-cubetime .cols i.today {
-  background: var(--fam);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--fam) 60%, transparent);
+.k-cubetime .col.today {
+  opacity: 1;
+}
+.k-cubetime .seg {
+  flex: none;
+  min-height: 1px;
+  border-radius: 2px;
+  background: var(--mu);
+}
+.k-cubetime .col.today .seg {
+  box-shadow: 0 0 8px color-mix(in srgb, var(--mu) 55%, transparent);
+}
+.k-cubetime .col .n {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--h, 0%) + 2px);
+  translate: -50% 0;
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.k-cubetime .cols.zoom .col {
+  opacity: 0.85;
+}
+.k-cubetime .cols.zoom .col.today {
+  opacity: 1;
 }
 .k-cubetime svg {
   position: absolute;
-  inset: 0;
+  inset: 12px 0 0;
   width: 100%;
   height: 100%;
 }
@@ -9778,7 +9791,215 @@ body > .k-page {
 @media (prefers-reduced-motion: reduce) {
   .k-cubepart .bar,
   .k-cubetime .cols i,
-  .k-cubetile .dot.record {
+  .k-cube .dot.record {
     animation: none;
   }
+}
+
+/* §289: «Le serie» zoomed onto one exercise — its sets wide with their numbers, its e1RM beside */
+.k-cubefocus {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 34%;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+}
+.k-cubesets.wide {
+  gap: 4px;
+  padding-top: 14px;
+}
+.k-cubesets.wide .col {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 18px;
+  height: 100%;
+}
+.k-cubesets.wide :is(.bar, .plan, .last) {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.k-cubesets.wide .bar {
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  padding-bottom: 3px;
+  border-radius: 4px 4px 1px 1px;
+  background: linear-gradient(
+    180deg,
+    var(--mu),
+    color-mix(in srgb, var(--mu) 50%, transparent)
+  );
+  opacity: var(--o, 0.9);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--mu) 40%, transparent);
+  transform-origin: bottom;
+  animation: k-cube-grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.k-cubesets.wide .col.warm .bar {
+  background: color-mix(in srgb, var(--mu) 30%, var(--sheet));
+  box-shadow: none;
+}
+.k-cubesets.wide .bar.record {
+  opacity: 1;
+  box-shadow:
+    0 0 12px var(--herb),
+    inset 0 2px 0 var(--herb);
+}
+.k-cubesets.wide .plan {
+  bottom: 0;
+  border: 1px dashed color-mix(in srgb, var(--ink) 55%, transparent);
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+}
+.k-cubesets.wide .plan.only {
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--mu) 35%, transparent) 0 2px,
+    transparent 2px 6px
+  );
+}
+.k-cubesets.wide .last {
+  height: 2px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+/* the load over its bar, the reps in it, the RIR as dots: the numbers a pick brings (§289) */
+.k-cubesets.wide .ld {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 2px);
+  translate: -50% 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-b4);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.k-cubesets.wide .rp {
+  font-family: var(--font-display);
+  font-size: var(--fs-b3);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--paper);
+}
+.k-cubesets.wide .col.warm .rp {
+  color: var(--ink);
+}
+.k-cubesets.wide .rir {
+  display: flex;
+  gap: 2px;
+}
+.k-cubesets.wide .rir i {
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--paper);
+  opacity: 0.8;
+}
+.k-cubeover {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 2px;
+  min-width: 0;
+  padding: 6px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--mu) 12%, var(--sheet));
+}
+.k-cubeover .nm {
+  font-size: var(--fs-b4);
+  color: var(--muted);
+}
+.k-cubeover .plot {
+  position: relative;
+  min-height: 0;
+}
+/* a best as the voto writes it: the number and its chevrons, on one line (§289) */
+.k-cube .v:has(> .k-verdict) {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--font-display);
+  font-size: var(--fs-b3);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.k-cube .v.record > b {
+  color: var(--herb);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--herb) 60%, transparent);
+}
+.k-cubelines b {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.k-cubelines .u {
+  margin-left: 2px;
+}
+/* each muscle a chip: its week's sets and a thin band — 10–20 marked, the fill to its sets */
+.k-cubemus {
+  gap: 4px;
+}
+.k-cubemu {
+  display: grid;
+  flex: none;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  gap: 0 6px;
+  min-width: 64px;
+  min-height: 36px;
+  padding: 4px 8px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--mu) 12%, var(--sheet));
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.k-cubemu > b {
+  justify-self: end;
+  font-family: var(--font-display);
+  font-size: var(--fs-b3);
+  line-height: 1;
+}
+.k-cubemu.low > b {
+  color: var(--heat-bad);
+}
+.k-cubemu.high > b {
+  color: var(--heat-fair);
+}
+.k-cubemu .band {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 4px;
+  margin-top: 4px;
+  border-radius: 2px;
+  background:
+    linear-gradient(
+      90deg,
+      transparent var(--lo),
+      color-mix(in srgb, var(--ink) 22%, transparent) var(--lo) var(--hi),
+      transparent var(--hi)
+    ),
+    color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.k-cubemu .band::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--v);
+  border-radius: 2px;
+  background: var(--mu);
+}
+.k-cubemu[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1.5px var(--mu);
+}
+.k-cube.zoom .k-cubekey[aria-pressed="false"] {
+  opacity: 0.55;
 }

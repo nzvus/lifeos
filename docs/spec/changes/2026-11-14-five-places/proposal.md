@@ -3070,6 +3070,21 @@
     (`LIFEOS/review/2026-11-25/align/`). (b) The voto's free sentence (`Criteria` `action`, UI-75)
     is gone from the kit, so no voto can write a line outside its tiles again (VIS-111); its only
     writer was the sonno's «ti sono mancati…», dropped: the hours' tile already shows it.
+    (c) The cube, three cuts (Le serie · Per esercizio · Nel tempo) and one pick that zooms the
+    cut on show: «Le serie» with an exercise picked becomes its sets wide — the load over each
+    bar, the reps in it, the RIR as dots, the plan's frame on the same column — and its e1RM over
+    12 weeks beside them (1 and 2 joined by the pick); «Per esercizio» stays the overview, each
+    tile its name, its best today and the voto's chevrons (record two up, more one up, same a
+    dash, less one down), never the words «record», «pari»; «Nel tempo» (3 and 4 joined): each
+    session a column stacked by muscle family, today lit, the trend dashed, the muscles as chips
+    with their week's sets against 10–20; a picked exercise or muscle keeps only its share,
+    scaled to it, with its numbers. The run's legend carries its totals («fatto 8,8 · previsto
+    9,2 · l'ultima volta 7,9 t»). Photos 2× at 320 and 390: `LIFEOS/review/2026-11-25/cube2/`.
+    *Decided by Claude* (undo in brackets): the columns count loaded work only, kg × reps — a
+    plank's seconds are not tonnes (`volume` in `session-cube.ts`); zoomed, the sessions without
+    the pick are left out; a number on every column up to 12, beyond that today, the highest
+    and the lowest (`says` in `Cube.tsx`); the rings of «Per muscolo» are gone, their band is
+    the chip's thin bar.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
