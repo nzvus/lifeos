@@ -172,6 +172,15 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Ready, in order
 
+- **R-296** His 16 Nov notes (proposal §296, verbatim there), the parts not yet in the spec: (a)
+  the tragitti as saved objects in the Elenco (one way or both, duration, means with his shares,
+  a voto like pasti and esercizi, filled from a Maps link) that the Piano can hold; (b) steps
+  added in increments on the timeline, to tell sedentary from active moments, with their voti;
+  (c) the Elenco showing and letting him edit each thing's standard amounts, loads and times,
+  learnt from recent history and adapted to the context (pasti, esercizi, misure, tragitti).
+  (c) follows Q-49's pick (the history reference); (a)–(b) are a design each, after the
+  attività model (Q-42 (a)).
+
 - 2026-11-24 → his «ap yc» takes (a) on each; delta MOD-62, MOD-63, PAT-106 (proposal §285). **Q-42…Q-45** His §284 (sessions rethought, activities abstracted like the pasto, the effects over
   time): the study `changes/2026-11-14-five-places/activity-study.md` §6. Q-42 the model (a) one
   attività family like the pasto (recommended) · (b) separate types · (c) windows only. Q-43 the
@@ -279,7 +288,7 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   export, the export and loading code losing those tables too — recommended (it is a delete:
   outside «yc», so your answer); (b) keep them as history; (c) decide after the week of use.
 - 2026-10-30 → folded into the spec, his raw notes outside the repo (`check.py` warns when one
-  changes): considerations.txt 80c476d19294 — folded 30 Oct (file of 15 Oct); considerations2 0fed8b127b3f — folded 30 Oct (file of 22 Oct).
+  changes): considerations.txt 3e04d80f865a — folded 25 Nov (file of 16 Nov, proposal §296; the 15 Oct file 80c476d19294 folded 30 Oct); considerations2 0fed8b127b3f — folded 30 Oct (file of 22 Oct).
 - 2026-11-24 → done at his word «can you do a and b? and update the spec with substitution?»:
   880 photos deleted (771 wide copies with a 320 twin, 109 cited nowhere; a list in each folder,
   `deleted-2026-11-24.txt`), then the folders of 13–21 Nov moved off Syncthing to

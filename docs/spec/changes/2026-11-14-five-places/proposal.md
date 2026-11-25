@@ -3189,6 +3189,45 @@
 295. **25 Nov, Q-46 (a) written («procedi yc»):** `voti-study.md`. The six voti's 27 criteria,
     each by what it is judged against (fixed · personal · history · context, or a combination),
     and three shapes for the model; his pick is Q-49. No code.
+296. **16 Nov, his WhatsApp notes in `LIFEOS/considerations.txt` (the file rewritten that day;
+    its lines not found quoted in the spec; found 25 Nov by `check.py`; verbatim):** «[09:50] Non c'e bisogno comunque
+    che nelle schedine tutto sia così disallineato, come vedi nello screen, non ha senso, oltre
+    che brutto» · «[09:53] Inoltre nell espansione dei pasti e nella selezione di "cibi",
+    preferivo le varie righe nell'altro formato che mi avevi proposto, che oltretutto si
+    presterebbe a questo punto per una modifica ib place delle quantità. E proprio parlando di
+    questo, hai la brutta abitudine di fare i bottoni e questo genere di tasti troppo grossi e
+    sproporzionati rispetto a dove sono. E questo vale in tutta l'app, anche non necessariamente
+    per cose interagibili, ma per i riquadri in riquadri in generale» · «[09:54] Anche
+    nell'aspansione degli esercizi o sessioni inserite nella timeline, non mi piace il testo
+    libero» · «[09:54] In generale in realtà non mi piace il testo libero incollato da nessuna
+    parte, soprattuto se da informazioni ridondanti e non è molto corto, perché poi rompe il
+    design» · «[09:57] Inoltre ti spiegavo quella roba delle assunzioni e dell acqua che
+    dovrebbe essere gestita e uniformata alle altre assunzioni, al massimo rendi
+    personalizzabili le loro visualizzazioni o obiettivi o tracker, non ne ho idea, va pensato
+    per bene, te ne avevo gia parlato. Anche per caffe, creatina e altre eventuali assunzioni» ·
+    «[10:10] Ecco per esempio anche la gestione dei passi e dei tragitti va ripensata, oltre che
+    attualmente i tragitti son fatti malissimo. Probabilmente vanno unificati, come le pesate e
+    le misurazioni» · «[10:13] O magari salvi nell'elenco dei tragitti, che puoi selezionare
+    come a senso unico o entrambi, durata media, e le altre cose che ci sono adesso, solo che
+    come per i pasti (e esercizi anche) ti mostra le valutazioni, dovrebbe farlo anche qui
+    magari fscendo stime in base al tuo contesto e ai mezzi usati oivviamente (nelle percentuali
+    stimate da me), e ovviamente durata. E se si potessero usare i link di maps dei percorsi in
+    modo piu intelligente, per preckmpilare molte cose, anche piu di qjelle cje ho detto,
+    sarebbe meglio» · «[10:13] Così poi da poterli aggiungere anche alle pianificazioni» ·
+    «[10:13] E di modo da avere valutazioni migliori delle attività giornaliere» · «[10:14] E in
+    generale poter aggiungere passi a incrementi nella timeline, di modo da stimare meglio il
+    movimento durante la giornata, come momenti sedentari e momenti pii attivi eccetera, con
+    tutte le valutazioni del caso» · «[10:16] Ah ecco mi è venuto in mente un comportamento
+    comune dell'elenco, ovvero di mostrare e rendere modificabile le configurazioni standard per
+    certi elementi, ovvero quantità, pesi, tempi, standart presi dagli storici recenti per
+    pasti, esercizi, misure, tragitti, che si adattano al contesto»
+    Taken as (Claude, 25 Nov): already covered since — free text out of the tiles (VIS-111,
+    memory tileification), controls sized to their place (VIS-85, memory box-first-short-labels),
+    the water as one of the assunzioni (§290, ATT-15). New, not in the spec: the tragitti saved in
+    the Elenco (one way or both, duration, means, a voto, filled from a Maps link) and plannable;
+    steps added in increments on the timeline (sedentary and active moments); the Elenco showing
+    each thing's standard amounts, loads, times learnt from recent history and adapted to the
+    context — the same idea as Q-49's history reference. → R-296.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
