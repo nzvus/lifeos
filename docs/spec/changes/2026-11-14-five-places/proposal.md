@@ -3248,6 +3248,19 @@
     reference (fixed · his · his history · the moment, named as in «Perché?») and the value against
     it. Claude's «altro», proposed in the same section: the reference drawn on the tile itself
     (a mean tick for history, a «by now» mark for context), and the criterion's weight in its tile.
+299. **25 Nov, R-298 (1)–(2) built (his «yc»).** (1) on #389 (merged): every criterion declares
+    its reference (MOD-43 `ref`, `REFERENCE_WORDS`). (2) on #390: every voto's criterion can be
+    picked — `CriteriaPick` in `Box`, `PlanBox` without misure (the sessione) and «Il giorno»;
+    the picked tile widens and says what it measures and «rispetto a …». Photos with his 8 Nov
+    Push: `LIFEOS/review/2026-11-25/voti-pick/` (320 · 360 · 390). Critic pass on the 320 photo
+    (design.md rule 6): (a) the reference listed what did not apply («il piano, l'ora,
+    l'allenamento» for volume) and repeated the description — **fixed**, now «rispetto al
+    momento»; (b) the description is free text in the box (VIS-111) — as the pasto's since §195,
+    named; (c) at 390, after a pick, the row of tiles keeps its sideways scroll and the first tile
+    shows cut («rogressione») — named, to fix with his word on the look; (d) the reference only in
+    words, not yet on the ruler (Claude's «altro» of §298) — next, if he wants it; (e) the
+    reference is per kind, not per criterion («rispetto al momento» does not say «al piano di
+    oggi») — a sentence per criterion would fix it, more words to keep.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
