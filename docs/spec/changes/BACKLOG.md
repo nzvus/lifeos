@@ -10,7 +10,36 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+- **Q-47** From his Hints (proposal §292; Boris Cherny: «try to keep it as short as you can»):
+  (a) **recommended** — `.claude/rules/design.md` gets `paths:` (UI files only: `src/app/**`,
+  `src/features/**`, `packages/kit/**`), so the 260 lines load only when a screen is touched; the
+  project CLAUDE.md cut to its commands and links (its rules cited by ID, never repeated); (b)
+  **recommended with (a)** — before showing him a design, a «critic» pass written in the report:
+  the 5 biggest weaknesses of what is shown, checked on the photos (his slide «The Ruthless
+  Critic»); (c) leave the rules as they are. Through `/tune-rules`, applied only after his word.
+
+- **Q-46** (*his «procedi yc», 25 Nov: (a), the study first; to Done when the study is written*) His 25 Nov (proposal §291): «per quanto riguarda i voti quando ci sono anche andamenti e
+  monitoraggi… devono essere strutturati in modo diverso, tenendo ben conto questi dati che sono
+  funzione del contesto piuttosto che costanti… ogni cosa può avere sia voti di dati costanti o
+  voti dati da medie e monitoraggi… Anche loro combinazioni… dovremmo rivedere il tutto». A model
+  change (MOD-43 voto, MOD-41 fascia, FD-30…36, ATT): (a) **recommended** — a study first, like
+  `andamento.md`: every voto today, which criteria are fixed ranges (FD-31) and which are against
+  his own history or context (TR-21 e1RM, the water by the hour, sleep regularity), then two or
+  three shapes for the model, his pick, then one engine; (b) change one voto at a time as it is
+  touched; (c) leave the voti as they are until the instruments are done.
+
 ## Ready, in order
+
+- **R-291** His gym notes of 25 Nov (proposal §291), bugs to find with his data before any design:
+  (a) «Quanto interrompi la sessione gym per poi riprendere, la tile è ancora della vecchia
+  versione» — *built 25 Nov on #387 (§293)*; (b) «i volumi e durate e
+  reps consigliate a ogni sessione [non] seguono il giusto andamento… anche i riscaldamenti, le
+  configurazioni dello storico non sembrano aggiornarsi… sembra fatto un po a caso» — check
+  `adviseExercise`, `proposeSets`, the warm-up and the history's settings on his last sessions
+  (TR-02, TR-21, TR-30), with a test for each case found.
+  For (b): the local copy of his data ends 10 Nov; the sessions he means are newer — a fresh
+  export into the local account first (`docs/runbooks/setup.md`), then the proposals replayed
+  session by session against what he did.
 
 - **R-267** His §267, nine items (a)–(i), one per line in the proposal. Order proposed by Claude
   (his to change): (b)+(c) DayHero levels and sticky, (e) day-to-day swipe, (f) weather in the
@@ -80,8 +109,9 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   sonno's «ti sono mancati…»). Photos `LIFEOS/review/2026-11-25/cube2/index.html`.
   #385 merged. His §290 («yc ap» on §289): the runs as tiles in one sideways row, and his «testo
   fuori le tile» as a pattern — every voto in the app as tiles (Box, «Il giorno»), on #386
-  (undo in §290). Next, not started: the three layers and the zoom-on-pick on acqua, pesata,
-  sonno, dose (four screens: one at a time, photos, his word).
+  (undo in §290). #386 merged with kit-shots red (photos re-tinted by the shorter voto boxes).
+  His «ap yc» (25 Nov afternoon): the water's three layers on #387 with the retaken photos (undo
+  in §290). Next: pesata, sonno, dose the same way, one screen at a time, each shown first.
 - **Run of 24 Nov, late night, «ap yc»**: #383 merged; his §273 built on `andamento-tiles`
   (proposal §274, undo there): the assunzione's dose tile is its instrument, grown in place when
   open. Photos `LIFEOS/review/2026-11-24/dose/dose-sheet.png`. His «ap yc» approved it (§275);

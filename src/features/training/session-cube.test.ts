@@ -3,6 +3,7 @@ import type { DayItem } from "@/core/day";
 import { kindRegistry } from "@/core/kinds";
 import type { TrainingHistory } from "@/core/training/history";
 import { sessionCube, WEEK_BAND } from "./session-cube";
+import { drawnAsCube } from "./session-score";
 
 const reg = kindRegistry();
 const item = (more: Partial<DayItem>): DayItem => ({
@@ -148,5 +149,26 @@ describe("a session as its cube (PAT-106; MOD-62, TR-21, TR-25)", () => {
       { work: 980, parts: { [b!]: 480, [r!]: 500 } },
       { work: 1480, today: true, parts: { [b!]: 980, [r!]: 500 } },
     ]);
+  });
+});
+
+describe("which sessions are drawn as their box with a cube (R-291 (a), his 25 Nov)", () => {
+  const ex = item({
+    id: "e",
+    item: { id: "bench", name: "Panca" } as DayItem["item"],
+    sets: [set(8, "60")],
+  });
+  const at = new Date("2026-11-25T07:00:00Z");
+  it("a finished one, and one left halfway to resume — never the old box", () => {
+    expect(drawnAsCube(item({ status: "done", children: [ex] }))).toBe(true);
+    // «in corso · Riprendi»: begun, not ended, still planned (core/training/write.ts)
+    expect(
+      drawnAsCube(item({ status: "planned", start: at, end: null, children: [ex] })),
+    ).toBe(true);
+  });
+  it("not one only planned, nor one without a working set", () => {
+    expect(drawnAsCube(item({ status: "planned", children: [ex] }))).toBe(false);
+    const warm = item({ ...ex, sets: [set(10, "20", { warmup: true })] });
+    expect(drawnAsCube(item({ status: "done", children: [warm] }))).toBe(false);
   });
 });
