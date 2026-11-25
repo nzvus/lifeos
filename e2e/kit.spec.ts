@@ -54,8 +54,10 @@ test("each piece of the gallery (PAT-94)", async ({ page }) => {
     content:
       ".k-shell > .k-nav { visibility: hidden; } .k-formfoot { position: static; }",
   });
+  // soft: one run shows every piece that changed, not only the first (CI's images are then
+  // taken from its artifact in one round, 25 Nov)
   for (const id of SECTIONS)
-    await expect(page.locator("#" + id), id).toHaveScreenshot(`${id}.png`);
+    await expect.soft(page.locator("#" + id), id).toHaveScreenshot(`${id}.png`);
 });
 
 test("each sheet and the toast open (PAT-23, PAT-73, PAT-51, PAT-74, PAT-18, PAT-60)", async ({
