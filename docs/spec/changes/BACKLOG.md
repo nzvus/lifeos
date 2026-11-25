@@ -175,7 +175,8 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 - **R-298** The voti change (Q-49 (a), his §297–§298; `voti-study.md` §7–§8): (1) MOD-43 `ref`
   per criterion and «Perché?» naming it; (2) every voto's criteria selectable with their
   description, as the pasto's (one kit change in `Box`); (3) sessione rests and sonno duration
-  against his history. Photos of each before the next.
+  against his history. Photos of each before the next. *(1) built 25 Nov (#389, merged); (2) on
+  #390: `CriteriaPick` in every `Box`, the description and «rispetto a…» under the picked tile.*
 
 - **R-296** His 16 Nov notes (proposal §296, verbatim there), the parts not yet in the spec: (a)
   the tragitti as saved objects in the Elenco (one way or both, duration, means with his shares,
