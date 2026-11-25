@@ -8,6 +8,7 @@
  * A weigh-in's reliability here leaves out yesterday's carbs and salt
  * against the usual: reading 15 days of food for one clue is not worth it.
  */
+import { criterionPart } from "@/i18n/judgements";
 import { F, type AndamentoData, type BoxEntry } from "@lifeos/kit";
 import { dayMinute, type DayItem, type FoodTargets } from "@/core/day";
 import {
@@ -29,6 +30,7 @@ import {
   WATER,
   WEIGHING,
   score,
+  usualBand,
   type ScoringModel,
 } from "@/core/engines/judgements";
 import {
@@ -182,18 +184,25 @@ function boxScore(
   parts: Readonly<Record<string, number | null>>,
   words: Record<string, string>,
   weights?: WeightBook,
+  /** Per criterion, his usual range of its score (a history reference's bracket, MOD-43). */
+  bands?: Readonly<Record<string, [number, number] | null>>,
 ): BoxEntry["score"] | undefined {
   const s = score(model, parts, weights?.[model.id]);
   if (s.value === null) return undefined;
   return {
     value: s.value,
-    parts: s.parts.map((p) => ({
-      name: words[p.key] ?? p.key,
-      key: p.key,
-      short: SHORT[p.key] ?? words[p.key] ?? p.key,
-      score: p.score,
-      weight: p.weight,
-    })),
+    parts: s.parts.map((p) => {
+      const band = bands?.[p.key];
+      return {
+        ...criterionPart(
+          s.model,
+          p,
+          words[p.key] ?? p.key,
+          SHORT[p.key] ?? words[p.key] ?? p.key,
+        ),
+        ...(band ? { refBand: band } : {}),
+      };
+    }),
     // a tile's name is short, the missing one's too (his §289: the tiles in one row)
     missing: s.missing.map((k) => (SHORT[k] ?? words[k] ?? k) + " (mancano i dati)"),
     how: "/oggi/andamento/come-valutiamo?modello=" + model.id,
@@ -353,6 +362,22 @@ export function sleepScore(
     quality: quality.length ? quality.reduce((a, q) => a + q, 0) / quality.length : null,
     energy: checkin ? num(checkin.values["energy"]) : null,
   });
+  // His usual regularity: the same part on each of the 7 nights before, each against its own week
+  // (R-298 (3)); drawn as a bracket over the bar only from four nights up (PRD-22).
+  const past = Array.from({ length: 7 }, (_, i) => addDays(ctx.date, i - 7)).map((d) => {
+    const on = sleepOn(pieces, d, ctx.clock.timeZone);
+    if (!on.night) return null;
+    const prior = Array.from({ length: 7 }, (_, k) => addDays(d, k - 7)).flatMap((e) => {
+      const b = sleepOn(pieces, e, ctx.clock.timeZone).night;
+      return b ? [{ bed: minute(b.bed, e), wake: minute(b.wake, e) }] : [];
+    });
+    return sleepParts({
+      night: { bed: minute(on.night.bed, d), wake: minute(on.night.wake, d) },
+      before: prior,
+      quality: null,
+      energy: null,
+    }).regularity;
+  });
   const box = boxScore(
     SLEEP,
     {
@@ -363,6 +388,7 @@ export function sleepScore(
     },
     SLEEP_WORDS,
     ctx.weights,
+    { regularity: usualBand(past) },
   );
   // No sentence under the voto (his 25 Nov: «non voglio che mi dia info così stupide»; VIS-111):
   // the hours' tile already shows how far the night came to the need.

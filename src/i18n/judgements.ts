@@ -1,0 +1,232 @@
+/**
+ * i18n/judgements.ts — the voti's words (MOD-43, «Come valutiamo»): each model's name and
+ * intro, each criterion's name and what it measures, and what a criterion is judged against.
+ * Read by «Come valutiamo» and by every voto's open tiles (his §298: «selezione con annessa
+ * descrizione del criterio»). The numbers are the registry's (`core/engines/judgements`).
+ */
+import { refOf, type Reference } from "@/core/engines/judgements";
+
+/**
+ * What a criterion is judged against, in his words (MOD-43, his Q-49 (a) and §298: every voto's
+ * criterion shows it with its description). `short` for a tile, `line` for «Perché?».
+ */
+export const REFERENCE_WORDS: Record<Reference, { short: string; line: string }> = {
+  fixed: { short: "regola", line: "rispetto a una regola fissa" },
+  personal: {
+    short: "tuo dato",
+    line: "rispetto a un tuo dato",
+  },
+  history: { short: "tua media", line: "rispetto alla tua media" },
+  context: {
+    short: "momento",
+    line: "rispetto al momento",
+  },
+  self: { short: "tu", line: "rispetto a come dici di stare" },
+  voto: { short: "voto", line: "rispetto a un altro voto" },
+};
+
+export type ModelWords = {
+  name: string;
+  fam: string;
+  sub: string;
+  intro: string;
+  parts: Record<string, { name: string; why: string }>;
+};
+
+/** In the order of the tabs; the registry's ids. */
+export const MODEL_WORDS: Record<string, ModelWords> = {
+  food: {
+    name: "Pasto",
+    fam: "food",
+    sub: "dinner",
+    intro:
+      "Ogni 100 kcal: quanto nutre, quanto rispetta i limiti, quanto costa, quanto serve al suo momento. NOVA (quanto è trasformato) resta visibile accanto al pasto, ma non conta: il voto misura già ciò che contiene.",
+    parts: {
+      density: {
+        name: "Densità di nutrienti",
+        why: "Proteine pesate per qualità (DIAAS), fibra, potassio, calcio, ferro, magnesio, vitamine A, C, D, folati e omega-3, ogni 100 kcal, contro il fabbisogno di riferimento.",
+      },
+      limits: {
+        name: "Limiti rispettati",
+        why: "Zuccheri liberi, sodio, grassi saturi e trans ogni 100 kcal: meno è meglio, con le soglie dell’OMS.",
+      },
+      value: {
+        name: "Valore per euro",
+        why: "Quanti nutrienti utili compri con un euro, dai prezzi dei tuoi acquisti.",
+      },
+      fit: {
+        name: "Adatto al piano",
+        why: "Quanto copre la parte del giorno che il piano gli dà (kcal e proteine).",
+      },
+      carbsQuality: {
+        name: "Qualità dei carboidrati",
+        why: "Quanti carboidrati vengono da cibi integrali o interi, e quanti grammi di carboidrati per grammo di fibra: 10 a 1 o meglio.",
+      },
+      fatQuality: {
+        name: "Qualità dei grassi",
+        why: "Grassi insaturi (olio d’oliva, frutta secca, pesce) contro saturi: almeno il doppio.",
+      },
+      satiety: {
+        name: "Sazietà",
+        why: "Proteine e fibra ogni 100 kcal: quanto il pasto tiene lontana la fame.",
+      },
+      variety: {
+        name: "Varietà",
+        why: "Quanti gruppi di cibi diversi ci sono nel pasto.",
+      },
+      timing: {
+        name: "Momento",
+        why: "Dopo l’allenamento: almeno 0,3 g di proteine per kg. Vicino al sonno: un pasto leggero.",
+      },
+    },
+  },
+  weighing: {
+    name: "Peso",
+    fam: "body",
+    sub: "weight",
+    intro:
+      "Non giudica il numero: giudica quanto la pesata è affidabile e se il ritmo segue l’obiettivo.",
+    parts: {
+      reliable: {
+        name: "Pesata affidabile",
+        why: "Al mattino, a digiuno, dopo il bagno, stessa bilancia: ogni condizione mancante abbassa il voto e il peso della pesata nel trend.",
+      },
+      pace: {
+        name: "Ritmo vs obiettivo",
+        why: "La pendenza del trend contro quella che serve per arrivare in tempo, dentro il ritmo sicuro (0,25–1 % del peso a settimana).",
+      },
+      consistency: {
+        name: "Costanza delle pesate",
+        why: "Quanti giorni su 7 hai una pesata valida: più punti, trend più stabile.",
+      },
+    },
+  },
+  sleep: {
+    name: "Sonno",
+    fam: "sleep",
+    sub: "wake",
+    intro:
+      "Quanto hai dormito nel giorno contro quanto ti serve, quanto sono regolari gli orari (per la salute conta quanto la durata) e quanto sei stato sveglio nella notte.",
+    parts: {
+      duration: {
+        name: "Durata vs bisogno",
+        why: "Le ore dormite nel giorno, pisolini compresi, contro il tuo bisogno (7–9 h per un adulto).",
+      },
+      regularity: {
+        name: "Regolarità",
+        why: "Quanto orari di letto e sveglia restano vicini alla media dei 7 giorni: predice la salute almeno quanto la durata.",
+      },
+      continuity: {
+        name: "Notte senza risvegli",
+        why: "Il tempo sveglio tra un pezzo e l’altro della notte: fino a 20 minuti va bene, da un’ora conta zero. Solo per le notti in più pezzi.",
+      },
+      feel: {
+        name: "Come ti senti",
+        why: "L’energia del mattino che segni al risveglio.",
+      },
+    },
+  },
+  water: {
+    name: "Acqua",
+    fam: "drink",
+    sub: "water",
+    intro:
+      "Quanto hai bevuto contro quanto serve a quest’ora, contando l’allenamento e l’acqua dei cibi.",
+    parts: {
+      expected: {
+        name: "Bevuta vs attesa a quest’ora",
+        why: "Il bisogno del giorno distribuito sulle ore da sveglio, contro quanto hai bevuto finora.",
+      },
+      afterTraining: {
+        name: "Dopo l’allenamento",
+        why: "1,25–1,5 volte il sudore stimato, entro 2 ore dalla fine.",
+      },
+      spread: {
+        name: "Distribuita nel giorno",
+        why: "Poco alla volta, e poco nelle 2 ore prima di dormire.",
+      },
+    },
+  },
+  session: {
+    name: "Sessione",
+    fam: "train",
+    sub: "",
+    intro:
+      "Se stai progredendo, se il volume è quello del piano, se lo sforzo è nella zona utile e i riposi bastano.",
+    parts: {
+      progression: {
+        name: "Progressione",
+        why: "Forza stimata (e1RM) o ripetizioni allo stesso carico contro le ultime sessioni.",
+      },
+      volume: {
+        name: "Volume",
+        why: "Serie allenanti contro quelle che il piano chiede.",
+      },
+      effort: {
+        name: "Sforzo",
+        why: "Ripetizioni di riserva (RIR) nella zona prevista.",
+      },
+      rests: {
+        name: "Riposi",
+        why: "Riposi vicini a quelli previsti: troppo corti tolgono ripetizioni alle serie dopo.",
+      },
+    },
+  },
+  day: {
+    name: "Giorno",
+    fam: "day",
+    sub: "",
+    intro:
+      "Un riassunto dei domini, mai i loro numeri mescolati: i voti degli altri modelli, pesati.",
+    parts: {
+      dayTargets: {
+        name: "Obiettivi del giorno",
+        why: "Ogni macro, ogni limite e i micronutrienti insieme, ciascuno per la sua zona.",
+      },
+      recovery: {
+        name: "Recupero",
+        why: "Il voto della notte: durata, regolarità, come ti senti.",
+      },
+      habits: {
+        name: "Abitudini",
+        why: "Quanto di ciò che era previsto per il giorno è stato fatto.",
+      },
+      proteinSpread: {
+        name: "Proteine distribuite",
+        why: "Quanti pasti hanno almeno 0,3 g di proteine per kg: tre o più è il massimo.",
+      },
+    },
+  },
+};
+
+/** A criterion's description and its reference, for its tile when picked (his §298). */
+export function criterionNote(
+  model: string,
+  key: string,
+): { why?: string; against?: string; refs?: readonly string[] } {
+  const why = MODEL_WORDS[model]?.parts[key]?.why;
+  const ref = refOf(model, key);
+  return {
+    ...(why ? { why } : {}),
+    ...(ref
+      ? { against: ref.map((r) => REFERENCE_WORDS[r].line).join(" · "), refs: ref }
+      : {}),
+  };
+}
+
+/** One criterion of a voto as its tile reads it: names, score, weight, description, reference. */
+export function criterionPart(
+  model: string,
+  p: { key: string; score: number; weight: number },
+  name: string,
+  short: string,
+) {
+  return {
+    name,
+    key: p.key,
+    short,
+    score: p.score,
+    weight: p.weight,
+    ...criterionNote(model, p.key),
+  };
+}

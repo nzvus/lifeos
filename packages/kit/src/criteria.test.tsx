@@ -301,3 +301,97 @@ describe("CriteriaTiles' «Come valutiamo» row (VIS-43, PAT-51, his §195)", ()
     expect(renderToStaticMarkup(<CriteriaTiles data={data} />)).not.toContain("k-cwhy");
   });
 });
+
+// His §298: «per i voti, di ogni tipo, deve sempre essere possibile avere feature di selezione con
+// annessa descrizione del criterio, come per i pasti» (PAT-51, VIS-43, MOD-43).
+describe("every voto: a criterion picked says what it measures and against what (PAT-51)", () => {
+  const data = {
+    value: 64,
+    parts: [
+      {
+        name: "Regolarità",
+        key: "regularity",
+        score: 0.5,
+        weight: 0.35,
+        why: "Orari di sonno e sveglia rispetto alla media di 7 giorni.",
+        against: "rispetto alla tua media e alle ultime volte",
+      },
+      { name: "Durata", key: "duration", score: 0.8, weight: 0.65 },
+    ],
+    missing: [],
+  };
+  it("picked: widened, its description and its reference under it", () => {
+    const h = renderToStaticMarkup(
+      <CriteriaTiles
+        data={data}
+        filter={{
+          lit: null,
+          wide: ["regularity"],
+          picked: "regularity",
+          onPick: () => {},
+        }}
+      />,
+    );
+    expect(h).toContain("media di 7 giorni.");
+    expect(h).toContain(
+      '<span class="k-cref">rispetto alla tua media e alle ultime volte</span>',
+    );
+    expect(h).toContain('aria-pressed="true"');
+  });
+  it("a Box's voto starts with nothing picked, its tiles ready to be picked", () => {
+    const h = renderToStaticMarkup(
+      <Box
+        entry={{ fam: "sleep", title: "Sonno", score: data }}
+        expanded
+        onToggle={() => {}}
+      />,
+    );
+    expect(h).toContain("k-ctile");
+    expect(h).not.toContain("k-cwhy");
+  });
+});
+
+// §299 (d), his «yc»: what a criterion is judged against, as a small mark on its tile (MOD-43).
+describe("a tile's reference mark (MOD-43, PAT-51)", () => {
+  it("a mark per reference before the name, its words in the tile's label", () => {
+    const h = renderToStaticMarkup(
+      <CriteriaTiles
+        data={{
+          value: 60,
+          parts: [
+            {
+              name: "Ritmo",
+              key: "pace",
+              score: 0.6,
+              weight: 1,
+              refs: ["personal", "history"],
+              against: "rispetto a un tuo dato · rispetto alla tua media",
+            },
+          ],
+          missing: [],
+        }}
+      />,
+    );
+    expect(h.match(/class="k-crefs"/g)).toHaveLength(1);
+    expect(
+      h.split('class="k-crefs"')[1]!.split('class="nm"')[0]!.match(/<svg/g),
+    ).toHaveLength(2);
+    expect(h).toContain("rispetto alla tua media");
+  });
+  it("his §304: the points over the bar at its left, the arrows at its right", () => {
+    const h = renderToStaticMarkup(
+      <CriteriaTiles
+        data={{
+          value: 60,
+          parts: [
+            { name: "Ritmo", key: "pace", score: 0.6, weight: 1, refs: ["history"] },
+          ],
+          missing: [],
+        }}
+      />,
+    );
+    const track = h.split('class="k-track"')[1]!;
+    expect(track).toMatch(/^[^]*k-num[^]*k-verdict/);
+    expect(h).toContain("look-mix ref-history");
+  });
+});

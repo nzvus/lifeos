@@ -48,6 +48,7 @@ import { EditSections } from "./edit-sections";
 import { BarcodeSample } from "./barcode-sample";
 import { ListHeadSample } from "./listhead-sample";
 import { KinSample } from "./kin-sample";
+import { PickSample } from "./pick-sample";
 import { SwipeSample } from "./swipe-sample";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
@@ -529,6 +530,7 @@ export default async function KitPage({
             />
           </div>
         ))}
+        <PickSample />
       </section>
 
       {/* The micros as macro rows in their group's colours (his 19 Nov «gli stessi criteri delle

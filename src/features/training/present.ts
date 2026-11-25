@@ -4,6 +4,7 @@
  * suggested rest of an exercise (E6 `restAfter` on its guide's role), and
  * the step of its load stepper. Numbers through `F` (content.md).
  */
+import { criterionPart } from "@/i18n/judgements";
 import { learnStep, stepFor, type Equipment } from "@/core/engines/training";
 import { F, type BoxEntry, type State } from "@lifeos/kit";
 import {
@@ -267,6 +268,8 @@ const PART_WORDS: Record<string, string> = {
   effort: "sforzo",
   rests: "recuperi",
 };
+/** A tile's name where the whole one is cut at 320 px (his §304 «yc»: «progressione» → «progressi»). */
+const PART_SHORT: Record<string, string> = { progression: "progressi" };
 
 /**
  * The muscle groups of the catalog (v1's `muscleGroups`) in the six
@@ -358,13 +361,14 @@ export function sessionBox(
       ? {
           score: {
             value: s.value,
-            parts: s.parts.map((p) => ({
-              name: PART_WORDS[p.key] ?? p.key,
-              key: p.key,
-              short: PART_WORDS[p.key] ?? p.key,
-              score: p.score,
-              weight: p.weight,
-            })),
+            parts: s.parts.map((p) =>
+              criterionPart(
+                s.model,
+                p,
+                PART_WORDS[p.key] ?? p.key,
+                PART_SHORT[p.key] ?? PART_WORDS[p.key] ?? p.key,
+              ),
+            ),
             missing: s.missing.map((k) =>
               k === "effort"
                 ? "sforzo (nessun RIR)"

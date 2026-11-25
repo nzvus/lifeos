@@ -12,6 +12,7 @@
 import type { CSSProperties } from "react";
 import { Condensed } from "./Condensed";
 import { FitLine } from "./FitLine";
+import { Glyph } from "./Glyph";
 import { Verdict } from "./Verdict";
 import type { HeatLevel } from "./nutrient-rows";
 import { F, MET, PART } from "./format";
@@ -31,6 +32,12 @@ export type CriteriaData = {
     split?: Record<string, number>;
     /** What «Come valutiamo» says of it, shown under it when picked (his §195). */
     why?: string;
+    /** What it is judged against, in words («rispetto alla tua media…»; MOD-43, his §298). */
+    against?: string;
+    /** The same as kinds (MOD-43 `Reference`): drawn as a small mark on the tile (§299 (d)). */
+    refs?: readonly string[];
+    /** His usual range on this criterion, 0–1 (a history reference's bracket, MOD-43). */
+    refBand?: readonly [number, number];
   }[];
   /** Criteria that do not count here, each with why: «valore (manca il prezzo)». */
   missing: string[];
@@ -181,6 +188,47 @@ export type CriteriaFilter = {
   onPick: (key: string) => void;
 };
 
+/** A reference's mark (MOD-43; his «yc» on §299 (d)): a rule, his data, his average, the
+ *  moment, his word, another voto. Its words come with the pick and in the tile's label. */
+const REF_ICON: Record<string, string> = {
+  fixed: "ruler-measure",
+  personal: "user",
+  history: "trending-up",
+  context: "clock",
+  self: "mood-smile",
+  voto: "star",
+};
+/**
+ * The bar's reference drawn on it (look D, §302–§308), each mark only where its data is. The
+ * moment has none on the bar: its score is already «by now» (§308).
+ */
+function RefMarks({
+  refs,
+  band,
+}: {
+  refs: readonly string[];
+  band?: readonly [number, number] | undefined;
+}) {
+  const at = (x: number) => ({ left: x + "%" });
+  return (
+    <>
+      {refs.includes("fixed") && (
+        <>
+          <i className="k-rtick" style={at(PART)} />
+          <i className="k-rtick" style={at(MET)} />
+        </>
+      )}
+      {refs.includes("history") && band && (
+        <i
+          className="k-rband"
+          style={{ left: pct(band[0]) + "%", width: pct(band[1] - band[0]) + "%" }}
+        />
+      )}
+      {refs.includes("personal") && <i className="k-rpin" />}
+    </>
+  );
+}
+
 const TONES = [1, 0.75, 0.55, 0.38, 0.22];
 /** The voto's band as the misure's arrows (§146): ≥ 70 two up, ≥ 40 one up, under it one down. */
 const level = (v: number): HeatLevel => (v >= MET ? "good" : v >= PART ? "fair" : "bad");
@@ -227,40 +275,84 @@ export function CriteriaTiles({
           .sort((a, b) => b[1] - a[1])
       : [];
     const sum = pieces.reduce((a, [, x]) => a + x, 0) || 1;
+    const marks =
+      q.refs && q.refs.length > 0 ? (
+        <span className="k-crefs" aria-hidden="true">
+          {q.refs.map((r) =>
+            REF_ICON[r] ? <Glyph key={r} of={{ icon: REF_ICON[r] }} size="xs" /> : null,
+          )}
+        </span>
+      ) : null;
+    const name = wide.includes(q.k) ? q.name : (q.short ?? q.name);
+    // A tile with a reference (MOD-43): his look D (§302–§304) — the reference's tab, the name,
+    // and the bar drawing what it is measured against, the points over it at its left and the
+    // arrows at its right. Without one, the old line over the bar.
+    const withRef = !!q.refs?.length;
+    const points = <b className="k-num b3">{lost >= 0.5 ? "−" + F.n(lost, 0) : "✓"}</b>;
+    const track = (
+      <span className="k-track" aria-hidden="true">
+        {pieces.length > 1 ? (
+          pieces.map(([key, x], n) => (
+            <span
+              key={key}
+              className="k-seg"
+              style={{
+                width: ((x / sum) * q.v).toFixed(1) + "%",
+                opacity:
+                  filter?.part && filter.part !== key
+                    ? 0.18
+                    : TONES[Math.min(TONES.length - 1, n)],
+              }}
+            />
+          ))
+        ) : (
+          <span className="k-seg" style={{ width: q.v + "%" }} />
+        )}
+        {withRef && (
+          <>
+            <RefMarks refs={q.refs ?? []} band={q.refBand} />
+            {points}
+            <Verdict level={level(q.v)} />
+          </>
+        )}
+      </span>
+    );
     return (
       <button
         key={q.k}
         type="button"
-        className={"k-ctile" + (lost < 0.5 ? " full" : "") + state(q.k)}
+        className={
+          "k-ctile" +
+          (lost < 0.5 ? " full" : "") +
+          state(q.k) +
+          (withRef ? " look-mix ref-" + q.refs!.join(" ref-") : "")
+        }
         style={id(q.i)}
         aria-pressed={filter?.picked === q.k}
-        aria-label={`${q.name}: ${F.n(q.got, 0)} su ${F.n(q.max, 0)}`}
+        aria-label={
+          `${q.name}: ${F.n(q.got, 0)} su ${F.n(q.max, 0)}` +
+          (q.against ? ", " + q.against : "")
+        }
         {...(filter ? { onClick: () => filter.onPick(q.k) } : {})}
       >
-        <FitLine className="k-line g1">
-          <span className="nm">{wide.includes(q.k) ? q.name : (q.short ?? q.name)}</span>
-          <b className="k-num b3">{lost >= 0.5 ? "−" + F.n(lost, 0) : "✓"}</b>
-          <Verdict level={level(q.v)} />
-        </FitLine>
-        <span className="k-track" aria-hidden="true">
-          {pieces.length > 1 ? (
-            pieces.map(([key, x], n) => (
-              <span
-                key={key}
-                className="k-seg"
-                style={{
-                  width: ((x / sum) * q.v).toFixed(1) + "%",
-                  opacity:
-                    filter?.part && filter.part !== key
-                      ? 0.18
-                      : TONES[Math.min(TONES.length - 1, n)],
-                }}
-              />
-            ))
-          ) : (
-            <span className="k-seg" style={{ width: q.v + "%" }} />
-          )}
-        </span>
+        {withRef ? (
+          <>
+            <span className="k-cname">
+              {marks}
+              <span className="nm">{name}</span>
+            </span>
+            {track}
+          </>
+        ) : (
+          <>
+            <FitLine className="k-line g1">
+              <span className="nm">{name}</span>
+              {points}
+              <Verdict level={level(q.v)} />
+            </FitLine>
+            {track}
+          </>
+        )}
       </button>
     );
   };
@@ -303,17 +395,23 @@ export function CriteriaTiles({
         const q = parts.find((x) => x.k === k);
         if (!q) return [];
         // the picked one says what «Come valutiamo» says of it, in its colour (his §195)
-        return filter?.picked === k && q.why
+        return filter?.picked === k && (q.why || q.against)
           ? [
               tile(q),
               <p key={k + ":why"} className="k-cwhy" style={id(q.i)}>
                 {q.why}
+                {q.against && <span className="k-cref">{q.against}</span>}
               </p>,
             ]
           : [tile(q)];
       })}
       {/* his §281: one row that scrolls sideways; two rows, scrolling as one, from 6 tiles on */}
-      <div className={"k-ctiles" + (count >= TWO_ROWS ? " two" : "")}>
+      {/* keyed by the pick: a tile picked near the edge scrolled the row, and the row kept it
+          after that tile left it (the first tile showed cut, §299 (c)); a new row starts at 0 */}
+      <div
+        key={"row:" + (filter?.picked ?? "")}
+        className={"k-ctiles" + (count >= TWO_ROWS ? " two" : "")}
+      >
         {rest.map(tile)}
         {data.missing.map((m) => {
           const [name, reason] = why(m);

@@ -5,7 +5,7 @@
  * weights are chosen from their evidence (never a shared pattern by default).
  * NOVA is shown, not scored.
  */
-import type { ScoringModel } from "./model";
+import type { PartDef, ScoringModel } from "./model";
 
 const DATE = "2026-10-17";
 const w = (d: number, min: number, max: number) => ({ default: d, min, max });
@@ -146,7 +146,8 @@ export const SESSION: ScoringModel = {
     },
     {
       key: "rests",
-      ref: ["fixed"] as const,
+      // his learnt rest (TR-10), the floors only a clamp (R-298 (3))
+      ref: ["history"] as const,
       weight: w(10, 0, 20),
       why: "Rests within the exercise's range.",
     },
@@ -263,3 +264,8 @@ export const REGISTRY: readonly ScoringModel[] = [
 
 /** Declared in the spec with parts but no weights yet: listed so the score's page can say so. */
 export const PENDING = ["distribution", "recoveryFull"] as const;
+
+/** What a model's criterion is judged against (MOD-43), by the model's id; undefined if unknown. */
+export function refOf(model: string, key: string): PartDef["ref"] | undefined {
+  return REGISTRY.find((m) => m.id === model)?.parts.find((p) => p.key === key)?.ref;
+}

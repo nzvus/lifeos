@@ -13,6 +13,7 @@
  * Built from the day box's data (`presentDay`), so the bars and the score
  * read the same numbers.
  */
+import { criterionPart } from "@/i18n/judgements";
 import type { BoxEntry, HeatZone, NutrientsData } from "@lifeos/kit";
 import type { Day, DayItem, FoodTargets } from "@/core/day";
 import { DAY, score } from "@/core/engines/judgements";
@@ -137,13 +138,14 @@ export function dayScore(p: {
   if (s.value === null) return undefined;
   return {
     value: s.value,
-    parts: s.parts.map((q) => ({
-      name: WORDS[q.key] ?? q.key,
-      key: q.key,
-      short: SHORT[q.key] ?? WORDS[q.key] ?? q.key,
-      score: q.score,
-      weight: q.weight,
-    })),
+    parts: s.parts.map((q) =>
+      criterionPart(
+        s.model,
+        q,
+        WORDS[q.key] ?? q.key,
+        SHORT[q.key] ?? WORDS[q.key] ?? q.key,
+      ),
+    ),
     missing: s.missing.map((k) => (WORDS[k] ?? k) + " (mancano i dati)"),
     how: "/oggi/andamento/come-valutiamo?modello=day",
   };

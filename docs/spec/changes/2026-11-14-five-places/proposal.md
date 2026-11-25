@@ -3248,6 +3248,107 @@
     reference (fixed · his · his history · the moment, named as in «Perché?») and the value against
     it. Claude's «altro», proposed in the same section: the reference drawn on the tile itself
     (a mean tick for history, a «by now» mark for context), and the criterion's weight in its tile.
+299. **25 Nov, R-298 (1)–(2) built (his «yc»).** (1) on #389 (merged): every criterion declares
+    its reference (MOD-43 `ref`, `REFERENCE_WORDS`). (2) on #390: every voto's criterion can be
+    picked — `CriteriaPick` in `Box`, `PlanBox` without misure (the sessione) and «Il giorno»;
+    the picked tile widens and says what it measures and «rispetto a …». Photos with his 8 Nov
+    Push: `LIFEOS/review/2026-11-25/voti-pick/` (320 · 360 · 390). Critic pass on the 320 photo
+    (design.md rule 6): (a) the reference listed what did not apply («il piano, l'ora,
+    l'allenamento» for volume) and repeated the description — **fixed**, now «rispetto al
+    momento»; (b) the description is free text in the box (VIS-111) — as the pasto's since §195,
+    named; (c) at 390, after a pick, the row of tiles keeps its sideways scroll and the first tile
+    shows cut («rogressione») — named, to fix with his word on the look; (d) the reference only in
+    words, not yet on the ruler (Claude's «altro» of §298) — next, if he wants it; (e) the
+    reference is per kind, not per criterion («rispetto al momento» does not say «al piano di
+    oggi») — a sentence per criterion would fix it, more words to keep.
+300. **25 Nov, his words on §299 (d), with «yc» (verbatim):** «" what a criterion is judged against"
+    se le cateegorie sono fisse potremmo valutare di mettere delle icone apposite, fare un kit
+    apposito, identificabile persino dalla tile, in stile, colore, e eventualmente icona. o
+    cos'altro? stupiscimi». Taken as: the six references (MOD-43) get their own look as a kit
+    family, read from the tile before any word; options built as real kit pieces in the gallery,
+    photos, his pick (design.md rules 1–3).
+301. **25 Nov, §299 (c) fixed and §300 built as three looks («yc»).** (c) the tile row is keyed by
+    the pick, so it starts at 0 (no cut first tile). §300: each reference has a mark (rule
+    `ruler-measure`, his data `user`, his average `trending-up`, the moment `clock`, his word
+    `mood-smile`, another voto `star`), and three looks for his pick, in `/kit` «Riferimenti»
+    (photos `LIFEOS/review/2026-11-25/voti-pick/320-refs.png`, `390-refs.png`): **A** the mark
+    before the name; **B** the mark in a corner tab and the tile's edge by the reference (solid ·
+    underline · dashed · dotted · round · double); **C, recommended** — the bar draws what it is
+    measured against: the 40 and 70 ticks for a rule, his usual band for his average, what the
+    moment still allows hatched to «by now», a pin at the end for his own target, dots for his
+    word (dense instruments, his 20 Nov). Texture and shape only: colour stays the criterion's
+    (VIS-20). Critic pass: (1) C's band reads as a box, thinner would read as a range; (2) the
+    band and «by now» are samples until R-298 (3) gives them from his data — never shown
+    without data (PRD-22); (3) B's six edges are many to learn; (4) A alone says little at
+    320; (5) a combination (ritmo: his data + his average) draws two marks, fine in A and C,
+    crowded in B's tab.
+302. **25 Nov, his words on the three looks (verbatim):** «una combinazione tra b e c? e magari ne
+    approfittiamo per allinere e casellare meglio i nomi, le scritte e i numeri, senza umentare di
+    dimensioni. stupiscimi». Taken as: look D = B's tab and edge with C's bar, and the tile's
+    contents on one grid (mark · name · points · arrows on one line, the bar under them, every
+    tile the same columns), no taller than today.
+303. **25 Nov, look D built (his §302).** In `/kit` «Riferimenti», first: B's tab and edge with C's
+    bar on one grid — the tab a column at the left with its marks stacked (two for a
+    combination), beside it the name and under it the points with the arrows, the bar the whole
+    width at the foot (no text · bar · text, his 20 Nov), so a row of tiles lines up column by
+    column; picked, one row (tab · name · points · bar · arrows). His usual range drawn as a
+    bracket over the bar, not a box. No taller than the tiles that wrap today. Photos
+    `LIFEOS/review/2026-11-25/voti-pick/` `320-mix`, `390-mix`, `390-mixpick`, `320-refs`.
+    Critic pass: (1) at 320 «progressione» is cut («progres…»): a short name per criterion
+    (`short`, his words to pick) fixes it, the grid does not; (2) the six edges of B are kept —
+    many to learn, the tab's mark says the same; dropping them is one CSS block; (3) the pin of
+    «tuo dato» sits on the tile's right edge and nearly touches it; (4) the band and «by now» are
+    samples until R-298 (3); (5) a tile without a reference (none today) would lose the tab
+    column's width for nothing — it keeps the old layout.
+304. **25 Nov, his words on D (verbatim):** «il numero mettilo in trasparenza sulla barra a sinistra.
+    con le freccette sempre in trasparenza sulla barra ma a destra. cosi guadagnamo spazio. per il
+    resto vai avanti e yc». Taken as: D adopted for every voto; the points over the bar at its left
+    and the arrows over it at its right (the tile two rows: tab · name, then the bar); «yc» on the
+    rest: B's six edges dropped (the tab says it), A · B · C and the gallery's proposals removed,
+    short names where a name is cut at 320 («progressione» → «progressi»).
+305. **25 Nov, §304 built.** Look D is the only one: every criterion with a reference (all 27) draws
+    the name on the first row, then the reference's tab flush in the corner and the bar, the
+    points over the bar at its left and the arrows at its right; picked, one row. A · B · C and the
+    gallery's proposals removed, B's six edges dropped. A row of such tiles never under 76 px a
+    tile (the number and the arrows need the room; the row scrolls sideways as before, nothing
+    taller). «progressione» → «progressi» on its tile. Photos with his 8 Nov Push and the sonno
+    sample: `LIFEOS/review/2026-11-25/voti-pick/` (`320-marks`, `320-picked`, `390-*`,
+    `320-sonno`). Critic pass: (1) the arrows on a bar of the same hue (green arrows on volume's
+    green) read weakly — a dark halo is there, an ink arrow on a full bar would be clearer; (2) at
+    320 two and a half tiles show, the third cut by the scroll — the sideways row's usual hint,
+    still a cut; (3) the band and «by now» need R-298 (3)'s data, none shown without it; (4) the
+    «✓» of a full criterion sits over the bar like a number — fine; (5) the pasto's tiles (its
+    own filter) get D too, not photographed in this pass.
+306. **25 Nov, §305 (1) and (5) («vai avanti e yc»).** The arrows over the bar sit on a small dark
+    backing, so they read on a bar of their own hue. A pasto photographed with D (his 8 Nov): its
+    bars are split by ingredient, so the 40 and 70 ran through the splits — now they are notches
+    above the bar, as the range bracket is. Photos `LIFEOS/review/2026-11-25/voti-pick/`
+    `320-pasto`, `320-pasto-picked`, `390-pasto*`.
+307. **25 Nov, R-298 (3) («yc»).** (a) Sessione rests: already judged against his learnt rest
+    (TR-10, the median of his own rests; the floors only clamp it) — only the label was wrong:
+    the reference is now «tua media», not «regola fissa». (b) Sonno duration against a learnt
+    need: **not built, decided by Claude** (undo: build it from `voti-study.md` §5): in his
+    export he rates almost every night 4, 5,7 h and 6 h included, so «the nights he feels well»
+    are all his nights and the need would be his usual sleep, which the evidence floor (7–9 h,
+    Hirshkowitz 2015) clips back at once; the need stays 7–9 h. (c) What his data can say
+    honestly is his usual range: `usualBand` (the middle half of his own scores, from four up)
+    on the sonno's regularity, each of the 7 nights before judged against its own week, drawn as
+    the bracket over the bar. With fewer than four such nights nothing is drawn (5 Nov: a gap
+    31 Oct–3 Nov, three nights). Photo with his 28 Oct night: `voti-pick/320-sonno-picked.png`.
+    Left for the same engine: the band of progressione (his past sessions' shares) and the water's
+    «by now» on its tile — each where the data is.
+308. **25 Nov, the rest of R-298 («yc»).** (a) **Built**: his usual progressione as the bracket over
+    its bar — each of his last 6 sessions with these exercises scored as today's is, against what
+    would have been proposed from the sessions before it (`pastProgressions`), the middle half of
+    those shares (`usualBand`); none from fewer than four. Photo with his 8 Nov Push:
+    `voti-pick/320-prog-picked.png` (his usual about a third to nearly full; that day inside).
+    (b) **Dropped, decided by Claude** (undo: the change's §300 text): the water's «by now» mark —
+    the water's score already is «drunk against what is due by now», a mark would draw it twice
+    (memory grow-in-place-no-repeats); its code (`refNow`, `.k-rnow`) removed. (c) **Dropped,
+    decided by Claude**: a reference sentence per criterion (§299 (e)) — each criterion's
+    description already names its own reference («contro quelle che il piano chiede», «contro le
+    ultime sessioni»), a second sentence would repeat it; the kind phrase («rispetto alla tua
+    media») stays.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

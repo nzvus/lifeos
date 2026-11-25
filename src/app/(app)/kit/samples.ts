@@ -2,6 +2,7 @@
  * The gallery's samples on his own numbers (kept apart so the page stays under 800 lines):
  * the voto of the Porridge of 9 Nov and his water, his micros of 9 Nov, the same as form items.
  */
+import { criterionNote } from "@/i18n/judgements";
 import {
   type BoxEntry,
   type FormItem,
@@ -504,3 +505,44 @@ export const MEAL_SCORE = {
   ],
   missing: [],
 };
+
+/** A night as the sonno's voto reads it, its regularity picked (his §298; MOD-43). */
+export const SLEEP_PICKED = {
+  value: 66,
+  parts: [
+    {
+      name: "Durata vs bisogno",
+      key: "duration",
+      short: "durata",
+      score: 0.8,
+      weight: 0.35,
+      ...criterionNote("sleep", "duration"),
+    },
+    {
+      name: "Regolarità",
+      key: "regularity",
+      short: "regolarità",
+      score: 0.45,
+      weight: 0.35,
+      ...criterionNote("sleep", "regularity"),
+    },
+    {
+      name: "Notte senza risvegli",
+      key: "continuity",
+      short: "risvegli",
+      score: 1,
+      weight: 0.1,
+      ...criterionNote("sleep", "continuity"),
+    },
+    {
+      name: "Come ti senti",
+      key: "feel",
+      short: "come stai",
+      score: 0.75,
+      weight: 0.2,
+      ...criterionNote("sleep", "feel"),
+    },
+  ],
+  missing: [] as string[],
+};
+
