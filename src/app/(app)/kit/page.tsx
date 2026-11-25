@@ -18,14 +18,12 @@ import {
   TREE_PROTEIN,
   TREE_VOTO,
   VOTO_SAMPLES,
-  SLEEP_PICKED,
   MEAL_SAMPLE,
   MEAL_SCORE,
 } from "./samples";
 import { ENGINE_SAMPLES } from "./engine-samples";
 import {
   Box,
-  CriteriaPick,
   Chart,
   DayPart,
   EmptyTime,
@@ -50,6 +48,7 @@ import { EditSections } from "./edit-sections";
 import { BarcodeSample } from "./barcode-sample";
 import { ListHeadSample } from "./listhead-sample";
 import { KinSample } from "./kin-sample";
+import { PickSample } from "./pick-sample";
 import { SwipeSample } from "./swipe-sample";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
@@ -531,16 +530,7 @@ export default async function KitPage({
             />
           </div>
         ))}
-        {/* His §298: every voto's criterion picked, with what it measures and against what */}
-        <div
-          id="voto-scelto"
-          role="group"
-          aria-label="Un criterio scelto"
-          className="k-stack g1"
-        >
-          <span className="k-label">Un criterio scelto · sonno</span>
-          <CriteriaPick data={SLEEP_PICKED} initial="regularity" />
-        </div>
+        <PickSample />
       </section>
 
       {/* The micros as macro rows in their group's colours (his 19 Nov «gli stessi criteri delle
