@@ -92,6 +92,12 @@ describe("a session as its cube (PAT-106; MOD-62, TR-21, TR-25)", () => {
       { exerciseId: "row", sets: 12 },
     ],
     "2026-11-08",
+    [
+      [
+        { reps: 8, loadKg: "62.5", durationS: null },
+        { reps: 8, loadKg: "62.5", durationS: null },
+      ],
+    ],
   );
 
   it("each set's work is load × reps, the last time its ghost, the rest before it measured", () => {
@@ -117,5 +123,24 @@ describe("a session as its cube (PAT-106; MOD-62, TR-21, TR-25)", () => {
       ["parte alta della schiena", 12],
     ]);
     expect(cube.groups[0]!.band).toEqual(WEEK_BAND);
+  });
+
+  it("each set stands against the record before today, beside what was proposed; the muscle is its colour (§287)", () => {
+    const p = cube.parts[0]!;
+    // before: 8 × 60 → e1RM 76; 8 × 62,5 over it
+    expect(p.sets[1]!.pct).toBeGreaterThan(1);
+    expect(p.sets[2]!.pct).toBeCloseTo(1, 5);
+    // the proposal is drawn as written, beside the set done in its place
+    expect(p.plan.map((x) => [x.warmup ?? false, x.label])).toEqual([
+      [true, ""],
+      [false, p.sets[1]!.label],
+      [false, p.sets[1]!.label],
+    ]);
+    expect(p.hue).toBe("chest");
+    expect(cube.groups.map((g) => g.hue)).toEqual(["chest", "back"]);
+  });
+
+  it("the sessions over time: each earlier day's work of these exercises, today last", () => {
+    expect(cube.sessions).toEqual([{ work: 980 }, { work: 1480, today: true }]);
   });
 });

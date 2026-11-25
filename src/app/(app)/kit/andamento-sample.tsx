@@ -3,7 +3,15 @@
  * data of 29 Sep – 10 Nov (40 logged days, 30 weigh-ins, 14 nights; local copy of his export), the
  * creatine stores modelled. A sample shaped on him, not his live data.
  */
-import { Andamento, Cube, DayHero, NutrientsL0, PlanBox } from "@lifeos/kit";
+import {
+  Andamento,
+  Cube,
+  DayHero,
+  NutrientsL0,
+  PlanBox,
+  type CubeData,
+  type CubeSet,
+} from "@lifeos/kit";
 
 const SMOOTH = [
   75.86, 76.04, 75.97, 75.78, 75.71, 75.68, 75.59, 75.69, 76.02, 76.01, 75.86, 76.22,
@@ -510,56 +518,111 @@ export function AndamentoSample() {
       <h3 className="k-label">Un'attività: il suo cubo (PAT-106, §286)</h3>
       {/* the family sets its hue, as a voce's box does */}
       <div className="fam-train">
-        <Cube
-          d={{
-            parts: [
-              {
-                key: "panca",
-                name: "Panca piana",
-                groups: ["petto", "tricipiti"],
-                sets: [
-                  { work: 200, label: "10 × 20 kg", warmup: true },
-                  { work: 500, label: "8 × 62,5 kg", record: true, restS: 150 },
-                  { work: 480, label: "8 × 60 kg", restS: 140 },
-                ],
-                last: [
-                  { work: 200, label: "10 × 20 kg" },
-                  { work: 480, label: "8 × 60 kg" },
-                ],
-                over: [74, 75, 77, 76, 79],
-                best: { value: "record", record: true },
-              },
-              {
-                key: "rematore",
-                name: "Rematore",
-                groups: ["schiena"],
-                sets: [
-                  { work: 500, label: "10 × 50 kg" },
-                  { work: 450, label: "9 × 50 kg", restS: 120 },
-                  { work: 0, label: "—", planned: true },
-                ],
-                last: [{ work: 500, label: "10 × 50 kg" }],
-                over: [64, 65, 66],
-                best: { value: "pari", record: false },
-              },
-            ],
-            groups: [
-              { name: "petto", sets: 8, band: [10, 20] },
-              { name: "schiena", sets: 14, band: [10, 20] },
-            ],
-            words: {
-              sets: "Le serie",
-              parts: "Per esercizio",
-              groups: "Per muscolo",
-              time: "Nel tempo",
-              compare: "Confronta",
-              timeCap: "e1RM, 12 settimane",
-              compareCap: "volume rispetto all'ultima volta",
-              weekCap: "serie in 7 giorni, 10–20",
-            },
-          }}
-        />
+        <Cube d={CUBE} />
       </div>
     </section>
   );
 }
+
+/** The cube's sample: four exercises with plan, last time, RIR and rests (his §287). */
+const ws = (
+  kg: number,
+  reps: number,
+  pct: number,
+  more: Partial<CubeSet> = {},
+): CubeSet => ({
+  work: kg * reps,
+  label: reps + " × " + String(kg).replace(".", ",") + " kg",
+  pct,
+  reps,
+  ...more,
+});
+const CUBE: CubeData = {
+  parts: [
+    {
+      key: "panca",
+      name: "Panca piana",
+      groups: ["petto", "tricipiti"],
+      hue: "chest",
+      sets: [
+        ws(20, 10, 0.3, { warmup: true }),
+        ws(62.5, 8, 1.04, { record: true, rir: 1, restS: 150 }),
+        ws(60, 8, 0.98, { rir: 1, restS: 140 }),
+        ws(60, 7, 0.95, { rir: 0, restS: 160 }),
+      ],
+      plan: [
+        { work: 0, label: "", warmup: true },
+        ws(62.5, 8, 1.04),
+        ws(62.5, 7, 1.0),
+        ws(60, 8, 0.98),
+      ],
+      last: [
+        ws(20, 10, 0.3, { warmup: true }),
+        ws(60, 8, 0.98),
+        ws(60, 8, 0.98),
+        ws(57.5, 8, 0.94),
+      ],
+      over: [74, 75, 77, 76, 79, 81],
+      best: { value: "record", record: true },
+    },
+    {
+      key: "rematore",
+      name: "Rematore",
+      groups: ["schiena"],
+      hue: "back",
+      sets: [ws(50, 10, 0.92, { rir: 2 }), ws(50, 9, 0.88, { rir: 1, restS: 120 })],
+      plan: [ws(50, 10, 0.92), ws(50, 10, 0.92), ws(50, 9, 0.88)],
+      last: [ws(50, 10, 0.92), ws(50, 9, 0.88), ws(47.5, 10, 0.88)],
+      over: [64, 65, 66, 66],
+      best: { value: "pari", record: false },
+    },
+    {
+      key: "lento",
+      name: "Lento avanti",
+      groups: ["spalle"],
+      hue: "shoulders",
+      sets: [
+        ws(30, 10, 0.8, { rir: 3 }),
+        ws(30, 9, 0.77, { rir: 2, restS: 100 }),
+        ws(27.5, 10, 0.75, { rir: 2, restS: 110 }),
+      ],
+      plan: [ws(32.5, 8, 0.85), ws(32.5, 8, 0.85), ws(30, 9, 0.77)],
+      last: [ws(30, 10, 0.8), ws(30, 10, 0.8), ws(30, 9, 0.77)],
+      over: [38, 39, 40, 39],
+      best: { value: "−0,8 kg", record: false },
+    },
+    {
+      key: "curl",
+      name: "Curl",
+      groups: ["bicipiti"],
+      hue: "arms",
+      sets: [ws(12, 12, 0.9, { rir: 1 }), ws(12, 11, 0.87, { rir: 0, restS: 75 })],
+      plan: [ws(12, 12, 0.9), ws(12, 12, 0.9)],
+      last: [ws(12, 12, 0.9), ws(10, 12, 0.8)],
+      over: [15, 16, 16, 17],
+      best: { value: "+0,4 kg", record: false },
+    },
+  ],
+  groups: [
+    { name: "petto", sets: 8, band: [10, 20], hue: "chest" },
+    { name: "spalle", sets: 11, band: [10, 20], hue: "shoulders" },
+    { name: "schiena", sets: 14, band: [10, 20], hue: "back" },
+    { name: "bicipiti", sets: 22, band: [10, 20], hue: "arms" },
+  ],
+  sessions: [3900, 4200, 4050, 4400, 4600, 4380, 4800, 5000].map((work, i, a) => ({
+    work,
+    ...(i === a.length - 1 ? { today: true } : {}),
+  })),
+  words: {
+    sets: "Le serie",
+    parts: "Per esercizio",
+    groups: "Per muscolo",
+    time: "Nel tempo",
+    done: "fatto",
+    plan: "previsto",
+    last: "l'ultima volta",
+    record: "record",
+    timeCap: "volume, 12 settimane",
+    weekCap: "serie in 7 giorni, 10–20",
+  },
+};

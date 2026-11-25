@@ -260,7 +260,7 @@ const PART_WORDS: Record<string, string> = {
  * The muscle groups of the catalog (v1's `muscleGroups`) in the six
  * families the boards colour (tokens `--muscle-*`).
  */
-const MUSCLE_FAMILY: Record<string, [string, string]> = {
+export const MUSCLE_FAMILY: Record<string, [string, string]> = {
   chest: ["chest", "petto"],
   lats: ["back", "schiena"],
   upper_back: ["back", "schiena"],

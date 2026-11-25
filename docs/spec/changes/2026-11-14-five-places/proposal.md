@@ -3020,6 +3020,32 @@
     (TR-21), the best of a session its value; «pari» within 0,05 kg; the 12 weeks are 84 days.
     Not yet (the cube's next cuts, his to judge first): a body map, the session on its own clock
     (sets placed by their start time), RIR, the «al momento» row (MOD-63).
+287. **24 Nov night, his words on the §286 report (verbatim):** «si ma magari anche l'andamento
+    rispetto a quello che era previsto e altro, nella stessa tile ma con stili di linee diverse o
+    opacità diverse. lo stesso per gli altri grafici eccetera. poi comunque dovremo ricostruire
+    tutta la gym mode partendo da queste cose. e comunque vorrei che mi stupissi di piu. piu
+    densità , magari se potessi condensare piu grafici e non essere ripetitivo. uso piu dinamico dei
+    colori e degli stili e delle altre misure. insomma. mi devi stupire. e poi ti avevo detto di
+    cappare le liste verticali in tile a riquadro o qel che è.»
+288. **25 Nov, §287 built («ap yc»; branch `cube-287`).** The cube's four cuts (Le serie · Per
+    esercizio · Per muscolo · Nel tempo; «Confronta» folded into every cut) each draw three
+    layers in one tile: **fatto** solid, **previsto** dashed (the gym's own proposal for today,
+    `adviseExercise`), **l'ultima volta** faint. Le serie: each set a bar as high as its e1RM
+    against the record before today (a dashed «record» line), as wide as its reps, as opaque as
+    its RIR, spaced by its rest; under it the running work of the three, and the change against
+    the plan («−5 %»). Per esercizio: each a small tile, e1RM over 12 weeks with its fitted trend
+    and today's sets against the planned ones. Per muscolo: a ring per muscle, its 7 days' sets
+    against 10–20. Nel tempo: the sessions' volume, today lit, the trend. The muscle family is
+    the colour everywhere (`--muscle-*`); the parts are the legend, a tap lights one in every cut
+    and shows its sets as tiles (RIR, rest, «→ previsto»). Each cut has a fixed height, nothing
+    grows into a vertical list (his «cappare le liste»). Photos: `LIFEOS/review/2026-11-25/cube/`.
+    *Decided by Claude*: «Nel tempo» counts the days these exercises were done in 12 weeks as the
+    scheda's sessions (undo: read by scheda in `session-cube.ts`); at 320 px the columns shrink
+    so every exercise fits before the row scrolls (undo: `.k-cubepart` `flex: none`).
+    Not done, his to judge first: «ricostruire tutta la gym mode partendo da queste cose» (the
+    running gym, a new screen); «lo stesso per gli altri grafici» beyond the cube (the day's
+    other instruments: one at a time, after his word on this one).
+    Found: a server list on Oggi without a unique key (console warning, not from this change).
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
