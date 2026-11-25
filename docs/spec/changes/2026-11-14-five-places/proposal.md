@@ -3104,6 +3104,19 @@
     *Decided by Claude*: the list view `Criteria` stays exported, unused, its tests cite VIS-43,
     VIS-52, VIS-22 — its removal (and moving those tests onto the tiles) is a step of its own
     (undo of the switch: `Criteria` back in `Box.tsx` and `day-page.tsx`).
+    `ap` job 3 (his «ap yc», 25 Nov afternoon), the three layers on the day's water (handoff
+    next (a), one screen): the week's glasses keep the fill (fatto); today's glass gets what is
+    due by now as a dashed mark (previsto: the need over the waking hours gone, `dueByNow` in
+    the hydration engine, the same number as the «a quest'ora» criterion); one dotted line across
+    the week at the mean of the days before (media), with its word. Fixed on the way: the glass
+    marked «today» was always the week's last (Sunday), now the day itself; a criterion that does
+    not count now shows its short name in its tile («distribuzione», «ritmo», «continuità»).
+    Photos `LIFEOS/review/2026-11-25/acqua/` (his 8 Nov: a past day, so no previsto; the gallery
+    shows all three). *Decided by Claude* (undo: `waterGrown` in `features/day/score.ts`): water's
+    third layer is the week's mean, not «l'ultima volta» — for a daily habit yesterday is the
+    glass beside it already, and the mean says more without one more read.
+    #386 was red on kit-shots: the voto boxes got shorter, the gallery's page gradient re-tinted
+    every section below; the photos were retaken (15), not noise.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

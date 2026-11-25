@@ -8418,6 +8418,34 @@ body > .k-page {
 .k-at .glass.today .in {
   background: var(--fam);
 }
+/* §290: what is due by now, dashed across today's glass (the «previsto»); the usual, one faint
+   dotted line across the week with its word at the end */
+.k-at .glass .plan {
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  height: 0;
+  border-top: 1.5px dashed color-mix(in srgb, var(--ink) 70%, transparent);
+}
+.k-at .glasses .mean {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1.5px dotted color-mix(in srgb, var(--ink) 40%, transparent);
+  pointer-events: none;
+}
+.k-at .glasses .mean > span {
+  position: absolute;
+  right: 0;
+  bottom: 3px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--sheet) 85%, transparent);
+  font-size: var(--fs-b4);
+  line-height: 1.1;
+  color: var(--muted);
+}
 .k-at .glass .over {
   position: absolute;
   top: -4px;

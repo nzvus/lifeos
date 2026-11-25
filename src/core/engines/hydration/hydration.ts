@@ -100,6 +100,18 @@ export function afterTraining(
 
 export type Drink = { minute: number; litres: number };
 
+/** Litres due by `now`: the drinks need spread evenly over the waking hours (the «previsto»
+ * of the day's water, his §287–§290). */
+export function dueByNow(p: {
+  needL: number;
+  wake: number;
+  bed: number;
+  now: number;
+}): number {
+  const awake = p.bed - p.wake;
+  return awake > 0 ? p.needL * Math.min(1, Math.max(0, (p.now - p.wake) / awake)) : 0;
+}
+
 /**
  * The water score's parts, 0–1:
  *   expected       drunk by now against the drinks need spread evenly over the waking hours
@@ -114,12 +126,10 @@ export function waterParts(p: {
   now: number;
   session?: { endMinute: number; sweatL: number } | undefined;
 }): { expected: number | null; afterTraining: number | null; spread: number | null } {
-  const awake = p.bed - p.wake;
   const sofar = p.drinks
     .filter((d) => d.minute <= p.now)
     .reduce((a, d) => a + d.litres, 0);
-  const due =
-    awake > 0 ? p.needL * Math.min(1, Math.max(0, (p.now - p.wake) / awake)) : 0;
+  const due = dueByNow(p);
   const expected = due > 0 ? Math.min(1, sofar / due) : null;
   let after: number | null = null;
   if (p.session && p.session.sweatL > 0) {

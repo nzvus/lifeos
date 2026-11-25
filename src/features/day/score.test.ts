@@ -273,7 +273,7 @@ describe("a weigh-in's score", () => {
     const w = weighIn({ fasted: false });
     const s = weighScore(w, [breakfast, w], { ...ctx, weightGoal: null })!;
     expect(s.parts.find((p) => p.name === "pesata affidabile")!.score).toBeCloseTo(0.38);
-    expect(s.missing).toEqual(["ritmo vs obiettivo (mancano i dati)"]);
+    expect(s.missing).toEqual(["ritmo (mancano i dati)"]);
   });
 
   it("none for a planned weigh-in", () => {
@@ -297,7 +297,7 @@ describe("a night's score", () => {
     const s = sleepScore(night, [night], { ...ctx, nights: ctx.nights!.slice(1) })!;
     expect(s.missing).toEqual([
       "regolarità (mancano i dati)",
-      "notte senza risvegli (mancano i dati)",
+      "continuità (mancano i dati)",
     ]);
   });
 
@@ -394,6 +394,23 @@ describe("the day's water", () => {
       125, 63, 0, 0, 50, 0, 0,
     ]);
     expect(waterGrown(week, { ...ctx, sex: null })).toBeNull();
+    // §290: today is the Friday (not the week's last glass); the usual is the mean of the days
+    // before it that hold a drink: (125 % + 63 %) / 2
+    expect(glasses.days.map((x) => !!x.today)).toEqual([
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+    ]);
+    expect(glasses.usual).toBeCloseTo((1.25 + 0.625) / 2);
+    expect(glasses.usualWord).toBe("media");
+    // at 14:00 part of the need is due: dashed in today's glass, between empty and full
+    const plan = glasses.days[4]!.plan!;
+    expect(plan).toBeGreaterThan(0);
+    expect(plan).toBeLessThan(1);
   });
 });
 

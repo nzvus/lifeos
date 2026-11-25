@@ -6,7 +6,7 @@ import {
   readHourly,
   weatherUrl,
 } from "../environment/open-meteo";
-import { afterTraining, dailyNeed, sweatL, waterParts } from "./hydration";
+import { afterTraining, dailyNeed, dueByNow, sweatL, waterParts } from "./hydration";
 
 describe("E11: Open-Meteo", () => {
   const rome = { latitude: 41.9028, longitude: 12.4964, timeZone: "Europe/Rome" };
@@ -123,6 +123,11 @@ describe("E10: the water score's parts", () => {
       waterParts({ drinks, needL: 2, wake, bed, now: 15 * 60 }).expected,
     ).toBeCloseTo(0.7, 6);
     expect(waterParts({ drinks, needL: 2, wake, bed, now: wake }).expected).toBeNull();
+  });
+  it("what is due by now: the need over the waking hours gone, never past it (§290)", () => {
+    expect(dueByNow({ needL: 2, wake, bed, now: 15 * 60 })).toBeCloseTo(1, 6);
+    expect(dueByNow({ needL: 2, wake, bed, now: 6 * 60 })).toBe(0);
+    expect(dueByNow({ needL: 2, wake, bed, now: 23 * 60 + 30 })).toBe(2);
   });
   it("after training, and the spread: small doses, little before bed", () => {
     const drinks = [
