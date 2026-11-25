@@ -3324,6 +3324,19 @@
     bars are split by ingredient, so the 40 and 70 ran through the splits — now they are notches
     above the bar, as the range bracket is. Photos `LIFEOS/review/2026-11-25/voti-pick/`
     `320-pasto`, `320-pasto-picked`, `390-pasto*`.
+307. **25 Nov, R-298 (3) («yc»).** (a) Sessione rests: already judged against his learnt rest
+    (TR-10, the median of his own rests; the floors only clamp it) — only the label was wrong:
+    the reference is now «tua media», not «regola fissa». (b) Sonno duration against a learnt
+    need: **not built, decided by Claude** (undo: build it from `voti-study.md` §5): in his
+    export he rates almost every night 4, 5,7 h and 6 h included, so «the nights he feels well»
+    are all his nights and the need would be his usual sleep, which the evidence floor (7–9 h,
+    Hirshkowitz 2015) clips back at once; the need stays 7–9 h. (c) What his data can say
+    honestly is his usual range: `usualBand` (the middle half of his own scores, from four up)
+    on the sonno's regularity, each of the 7 nights before judged against its own week, drawn as
+    the bracket over the bar. With fewer than four such nights nothing is drawn (5 Nov: a gap
+    31 Oct–3 Nov, three nights). Photo with his 28 Oct night: `voti-pick/320-sonno-picked.png`.
+    Left for the same engine: the band of progressione (his past sessions' shares) and the water's
+    «by now» on its tile — each where the data is.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

@@ -166,3 +166,18 @@ export function checkModel(m: ScoringModel): string[] {
     errors.push(`${m.id}: duplicated part`);
   return errors;
 }
+
+/**
+ * His usual range on a criterion (MOD-43 history reference, his §300–§304): the middle half of his
+ * own recent scores, 0–1, from four of them up; null with fewer (nothing drawn, PRD-22).
+ */
+export function usualBand(scores: readonly (number | null)[]): [number, number] | null {
+  const xs = scores.filter((x): x is number => x !== null).sort((a, b) => a - b);
+  if (xs.length < 4) return null;
+  const at = (q: number) => {
+    const i = (xs.length - 1) * q;
+    const lo = Math.floor(i);
+    return xs[lo]! + (xs[Math.min(lo + 1, xs.length - 1)]! - xs[lo]!) * (i - lo);
+  };
+  return [Math.round(at(0.25) * 100) / 100, Math.round(at(0.75) * 100) / 100];
+}

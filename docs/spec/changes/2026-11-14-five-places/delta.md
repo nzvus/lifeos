@@ -358,4 +358,8 @@
   criterion be picked, showing what it measures, its reference and the value against it, as the
   pasto does. Built: the field and the words (`core/engines/judgements/model.ts` `Reference`,
   `features/progress/models.ts`); the pick in every `Box`: R-298 (2).
+- **MOD-43** adds (R-298 (3), proposal §307): a history reference may carry his usual range of
+  the criterion's score — the middle half of his own recent scores, from four up — drawn as a
+  bracket over the bar; none without the data (PRD-22). Built for the sonno's regularity
+  (`usualBand`, `features/day/score.ts`).
 

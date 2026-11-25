@@ -293,6 +293,23 @@ describe("a night's score", () => {
     expect(part("come ti senti")).toBeCloseTo(0.625);
   });
 
+  it("R-298 (3): his usual regularity as a bracket, only from four scored nights (MOD-43, PRD-22)", () => {
+    const reg = (s: ReturnType<typeof sleepScore>) =>
+      s!.parts.find((p) => p.name === "regolarità") as { refBand?: readonly [number, number] };
+    expect(reg(sleepScore(night, [night], ctx)).refBand).toBeUndefined();
+    // Twelve nights before, bed drifting by 20 minutes: each judged against its own week.
+    const nights = Array.from({ length: 12 }, (_, i) => {
+      const d = new Date(Date.UTC(2026, 9, 10 + i));
+      const day = d.toISOString().slice(0, 10);
+      const bed = new Date(d.getTime() - (2 + (i % 3) / 3) * 3600_000);
+      return { day, start: bed, end: new Date(d.getTime() + 4 * 3600_000) };
+    });
+    const band = reg(sleepScore(night, [night], { ...ctx, nights })).refBand!;
+    expect(band[0]).toBeLessThanOrEqual(band[1]);
+    expect(band[0]).toBeGreaterThanOrEqual(0);
+    expect(band[1]).toBeLessThanOrEqual(1);
+  });
+
   it("regularity named missing with fewer than three nights before", () => {
     const s = sleepScore(night, [night], { ...ctx, nights: ctx.nights!.slice(1) })!;
     expect(s.missing).toEqual([

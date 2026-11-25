@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bandScore, checkModel, editWeights, score } from "./model";
+import { bandScore, checkModel, editWeights, score, usualBand } from "./model";
 import { FOOD, REGISTRY, SLEEP } from "./registry";
 
 describe("the registry", () => {
@@ -68,5 +68,12 @@ describe("bandScore", () => {
     expect(bandScore(4, { low: 7, high: 9 }, 2)).toBe(0);
     expect(bandScore(12, { low: 7 }, 2)).toBe(1); // at least
     expect(bandScore(6, { high: 5 }, 4)).toBe(0.75); // at most
+  });
+});
+
+describe("usualBand: his usual range on a criterion (MOD-43, his §300)", () => {
+  it("the middle half of his own scores, from four up", () => {
+    expect(usualBand([0.2, 0.4, 0.6, 0.8, 1])).toEqual([0.4, 0.8]);
+    expect(usualBand([0.5, null, 0.7, 0.9])).toBeNull();
   });
 });

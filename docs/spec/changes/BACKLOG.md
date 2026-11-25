@@ -177,8 +177,10 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   description, as the pasto's (one kit change in `Box`); (3) sessione rests and sonno duration
   against his history. Photos of each before the next. *(1) built 25 Nov (#389, merged); (2) on
   #390: every voto pickable (`CriteriaPick`, `PlanBox`, «Il giorno»), photos and critic
-  pass in proposal §299; left: (c) the cut first tile after a pick, (d) the reference on the
-  ruler, (e) a reference sentence per criterion — each his word on the photos.*
+  pass in proposal §299; (c) fixed, (d) built as look D everywhere (§300–§306); (3) §307: rests
+  against his learnt rest (label fixed), his usual range on the sonno's regularity, the learnt
+  sleep need not built (his ratings cannot tell). Left: (e) a reference sentence per criterion;
+  the band of progressione; the water's «by now» on its tile.*
 
 - **R-296** His 16 Nov notes (proposal §296, verbatim there), the parts not yet in the spec: (a)
   the tragitti as saved objects in the Elenco (one way or both, duration, means with his shares,

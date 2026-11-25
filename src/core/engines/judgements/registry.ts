@@ -146,7 +146,8 @@ export const SESSION: ScoringModel = {
     },
     {
       key: "rests",
-      ref: ["fixed"] as const,
+      // his learnt rest (TR-10), the floors only a clamp (R-298 (3))
+      ref: ["history"] as const,
       weight: w(10, 0, 20),
       why: "Rests within the exercise's range.",
     },
