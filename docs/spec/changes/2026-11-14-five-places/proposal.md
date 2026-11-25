@@ -3104,6 +3104,64 @@
     *Decided by Claude*: the list view `Criteria` stays exported, unused, its tests cite VIS-43,
     VIS-52, VIS-22 — its removal (and moving those tests onto the tiles) is a step of its own
     (undo of the switch: `Criteria` back in `Box.tsx` and `day-page.tsx`).
+    `ap` job 3 (his «ap yc», 25 Nov afternoon), the three layers on the day's water (handoff
+    next (a), one screen): the week's glasses keep the fill (fatto); today's glass gets what is
+    due by now as a dashed mark (previsto: the need over the waking hours gone, `dueByNow` in
+    the hydration engine, the same number as the «a quest'ora» criterion); one dotted line across
+    the week at the mean of the days before (media), with its word. Fixed on the way: the glass
+    marked «today» was always the week's last (Sunday), now the day itself; a criterion that does
+    not count now shows its short name in its tile («distribuzione», «ritmo», «continuità»).
+    Photos `LIFEOS/review/2026-11-25/acqua/` (his 8 Nov: a past day, so no previsto; the gallery
+    shows all three). *Decided by Claude* (undo: `waterGrown` in `features/day/score.ts`): water's
+    third layer is the week's mean, not «l'ultima volta» — for a daily habit yesterday is the
+    glass beside it already, and the mean says more without one more read.
+    #386 was red on kit-shots: the voto boxes got shorter, the gallery's page gradient re-tinted
+    every section below; the photos were retaken (15), not noise.
+291. **25 Nov morning, his notes from the gym (WhatsApp to himself, pasted 25 Nov, verbatim):**
+    «[07:29] Quanto interrompi la sessione gym per poi riprrndere, la tile è ancora della vecchia
+    versione» · «[07:44] Non mi sembra che i volumi e durate e reps consigliate a ogni sessione
+    seguano il giusto andamento» · «[07:53] In generale le cose consigliate, anche i riscaldamenti,
+    le configurazioni dello storico non sembrano aggiornarsi» · «[07:53] E come dicevo prima, sembra
+    fatto un po a caso» · «[08:17] Poi per quanto riguarda i voti quando ci sono anche andamenti e
+    monitotaggi o quel che sono, devono essere strutturati in modo diverso, tenendo ben conto questi
+    dati che sono funzione del contesto piuttosto che costanti» · «[08:18] E ogni cosa, tipo, puo
+    avere sia voti di dati costanti o voti dati da medie e monitoraggi precisioni sullo storico e
+    contesto. Anche loro combinazioni» · «[08:18] Quindi probabilmente dovremmo rivedere ik tutto».
+    And, with them: «e comunque nella cartella /home/nzvus/Syncthing/Hints/ ci sono un po di screen
+    di un post sui degli approcci per pront buoni. e anche un commento con il link ad un video
+    interessante a proposito, magari se mi trovi la trascrizione. insomma spunti ottimi per capire
+    come impostare il tutto. in ogni caso capisco che molto spesso ti interrompa mentre tu fai un
+    lavoro e magari rompa il flusso. spero che non ci dimentichiamo delle cose che vanno fatte ma è
+    che mi vengono in mente tante cose...»
+    Taken as: two gym bugs (R-291 (a) the resumed session's tile, (b) the proposals and the
+    history's settings not following the progression), a model question (Q-46, the voti of
+    constant ranges against those of history and context), and a reading (the Hints post and the
+    video) for how to set the work up.
+292. **25 Nov, his words (verbatim):** «ho messo la trascrizione nel folder. ho aggiunto anche i primi 2
+    e l'ultimo credo sia inutile. comunque prendi da loro il massimo dell'utilità. per il resto,
+    procedi yc». Read by Claude: the 12 slides (getintoai, «10 prompts») and the transcript of
+    «Mastering Claude Code in 30 minutes» (Boris Cherny), `~/Syncthing/Hints/`. What applies here:
+    (1) «keep [CLAUDE.md] pretty short… if it gets too long, it's just going to use up a bunch of
+    context and it's usually not that useful»; nested files «pulled in on demand» — every session
+    loads `.claude/rules/design.md` (260 lines, «No paths»), CLAUDE.md (128), the global one (44) and
+    the memory index (83): about 515 lines before any work → Q-47. (2) «give it some sort of tool
+    that it can use for feedback to check its work and then… it will iterate» — done (photos,
+    layout, kit-shots); missing: rendering as CI does (this machine has no container; #387 took
+    three rounds). (3) «before you write code, make a plan» — the change folders do it. (4) Esc is
+    safe at any time, «it's not going to corrupt the session»; his messages mid-turn are read at
+    the next step. (5) parallel sessions on git worktrees for independent work. (6) dictation for
+    long prompts; `#` to remember. From the slides: «The Ruthless Critic» (find the 5 biggest
+    weaknesses before agreeing) and «The Thinking Partner» (what is really being solved; the 3
+    questions that matter) → Q-47 (b). His «procedi yc»: Q-46 takes (a), the study first; R-291
+    starts.
+293. **25 Nov, R-291 (a) built («procedi yc»).** Cause: a session left halfway stays «planned» with a
+    start and no end («in corso · Riprendi», `core/training/write.ts`), and `readSessionViews` drew
+    the voto and the cube only for a «done» one — so the resumed session fell back to the old box.
+    Now `drawnAsCube` (`features/training/session-score.ts`) takes both, with a test. Seen on Oggi
+    with his 8 Nov Push moved to today as «in corso» in the local database and moved back after:
+    the minutes' tile, the voto 79, the cube and «Riprendi» (`LIFEOS/review/2026-11-25/riprendi/`).
+    Noted, not changed: an in-progress session is drawn hatched as a «previsto» (VIS-22), from its
+    status; whether «in corso» needs its own look is his to say.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

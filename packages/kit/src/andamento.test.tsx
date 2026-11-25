@@ -28,4 +28,39 @@ describe("Andamento: the tile is the instrument, with levels (VIS-70, VIS-102, V
     expect(h).toContain("height:61%");
     expect(h).not.toContain("k-at-facts");
   });
+
+  it("the week's glasses: today marked by its day, what is due by now dashed, the usual a dotted line with its word (§290)", () => {
+    const h = renderToStaticMarkup(
+      <Andamento
+        d={{
+          fam: "fam-drink",
+          name: "Ne mancano",
+          value: "1",
+          unit: "l",
+          say: "",
+          levels: [
+            {
+              name: "la settimana",
+              panels: [
+                {
+                  p: "glasses" as const,
+                  days: [
+                    { d: "L", share: 1.2 },
+                    { d: "M", share: 0.5, today: true, plan: 0.6 },
+                    { d: "M", share: 0 },
+                  ],
+                  usual: 0.9,
+                  usualWord: "media",
+                },
+              ],
+            },
+          ],
+        }}
+      />,
+    );
+    expect(h.match(/class="glass today"/g)).toHaveLength(1);
+    expect(h).toContain('class="plan" style="bottom:60%"');
+    expect(h).toContain('class="mean" style="bottom:90%"');
+    expect(h).toContain(">media<");
+  });
 });
