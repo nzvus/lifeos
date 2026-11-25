@@ -22,10 +22,10 @@ export const VOTO_SAMPLES: [string, string, BoxEntry][] = [
       score: {
         value: 71,
         parts: [
-          { name: "densità di nutrienti", score: 0.26, weight: 0.39 },
+          { name: "densità di nutrienti", short: "densità", score: 0.26, weight: 0.39 },
           { name: "limiti", score: 1, weight: 0.26 },
-          { name: "qualità dei carboidrati", score: 1, weight: 0.11 },
-          { name: "qualità dei grassi", score: 1, weight: 0.09 },
+          { name: "qualità dei carboidrati", short: "q. carbo", score: 1, weight: 0.11 },
+          { name: "qualità dei grassi", short: "q. grassi", score: 1, weight: 0.09 },
           { name: "sazietà", score: 0.99, weight: 0.09 },
           { name: "varietà", score: 1, weight: 0.06 },
         ],
@@ -49,9 +49,19 @@ export const VOTO_SAMPLES: [string, string, BoxEntry][] = [
       score: {
         value: 80,
         parts: [
-          { name: "bevuta vs attesa a quest’ora", score: 1, weight: 0.5 },
-          { name: "dopo l’allenamento", score: 1, weight: 0.3 },
-          { name: "distribuita nel giorno", score: 0, weight: 0.2 },
+          {
+            name: "bevuta vs attesa a quest’ora",
+            short: "a quest’ora",
+            score: 1,
+            weight: 0.5,
+          },
+          { name: "dopo l’allenamento", short: "allenamento", score: 1, weight: 0.3 },
+          {
+            name: "distribuita nel giorno",
+            short: "distribuzione",
+            score: 0,
+            weight: 0.2,
+          },
         ],
         missing: [],
         how: "/oggi/andamento/come-valutiamo?modello=water",
@@ -70,10 +80,15 @@ export const VOTO_SAMPLES: [string, string, BoxEntry][] = [
       score: {
         value: 58,
         parts: [
-          { name: "densità di nutrienti", score: 0.45, weight: 0.39 },
+          { name: "densità di nutrienti", short: "densità", score: 0.45, weight: 0.39 },
           { name: "limiti", score: 0.6, weight: 0.26 },
-          { name: "qualità dei carboidrati", score: 0.8, weight: 0.11 },
-          { name: "qualità dei grassi", score: 0.7, weight: 0.09 },
+          {
+            name: "qualità dei carboidrati",
+            short: "q. carbo",
+            score: 0.8,
+            weight: 0.11,
+          },
+          { name: "qualità dei grassi", short: "q. grassi", score: 0.7, weight: 0.09 },
           { name: "sazietà", score: 0.9, weight: 0.09 },
           { name: "varietà", score: 1, weight: 0.06 },
         ],

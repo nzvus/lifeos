@@ -5170,6 +5170,8 @@ html {
 }
 /* ---------- the voto opened: one bar of 100 points, the macros' grammar (VIS-43, his 19 Nov) ---------- */
 .k-critview {
+  /* its tiles' shade wherever the voto is drawn, not only in a banded box (§281 everywhere) */
+  --vtile: color-mix(in srgb, var(--ink) 7%, transparent);
   gap: var(--sp-2);
 }
 .k-cpts {
@@ -7232,6 +7234,16 @@ html {
 .k-box.bands :is(.k-mcell, .k-ctile, .k-cpts > .seg).dim {
   opacity: 0.32;
 }
+/* the voto as tiles: its total and its tiles one gap apart, in any box (VIS-40, §281) */
+.k-ctiles-all {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap, 8px);
+}
+/* in a plain box it is a line of its own, one gap under the line above (VIS-40) */
+.k-voto > .k-ctiles-all {
+  margin-top: var(--sp-2);
+}
 .k-box.bands .k-bars > .k-ctiles-all {
   display: flex;
   flex-direction: column;
@@ -7325,6 +7337,12 @@ html {
   font-size: var(--fs-b3);
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+/* in the day's card (its tiles narrower, 28 px margins): a line longer than its tile shortens its
+   name («obi… −25 ⌃»), never spills out both sides */
+.k-dh .k-ctile > .k-line {
+  max-width: 100%;
+  gap: 3px;
 }
 .k-ctile > .k-track {
   align-self: stretch;
@@ -8712,7 +8730,8 @@ body > .k-page {
   gap: 8px;
   padding-right: 64px;
 }
-.k-dh .nm {
+/* the card's own title only: a name inside its levels (a criterion tile) keeps its own size */
+.k-dh-top > .nm {
   font-family: var(--font-display);
   font-size: var(--fs-d3);
   font-weight: 700;
@@ -8853,7 +8872,7 @@ body > .k-page {
 .k-dh-plot {
   display: block;
 }
-.k-dh .nm {
+.k-dh-top > .nm {
   display: inline-flex;
   align-items: center;
   gap: 8px;
