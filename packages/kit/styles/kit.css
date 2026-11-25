@@ -7432,34 +7432,34 @@ html {
   background: color-mix(in srgb, var(--ink) 14%, transparent);
   color: var(--ink);
 }
-.k-ctile.look-edge.ref-fixed {
+.k-ctile:is(.look-edge, .look-mix).ref-fixed {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent);
 }
-.k-ctile.look-edge.ref-personal {
+.k-ctile:is(.look-edge, .look-mix).ref-personal {
   box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--ink) 45%, transparent);
 }
-.k-ctile.look-edge.ref-history {
+.k-ctile:is(.look-edge, .look-mix).ref-history {
   outline: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
   outline-offset: -1px;
 }
-.k-ctile.look-edge.ref-context {
+.k-ctile:is(.look-edge, .look-mix).ref-context {
   outline: 2px dotted color-mix(in srgb, var(--ink) 45%, transparent);
   outline-offset: -2px;
 }
-.k-ctile.look-edge.ref-self {
+.k-ctile:is(.look-edge, .look-mix).ref-self {
   border-radius: 18px;
 }
-.k-ctile.look-edge.ref-voto {
+.k-ctile:is(.look-edge, .look-mix).ref-voto {
   outline: 3px double color-mix(in srgb, var(--ink) 40%, transparent);
   outline-offset: -3px;
 }
 /* «bar»: the bar draws its reference — ruler ticks at 40 and 70, his usual band, what the moment
    still allows hatched, a pin at the end for his own target, dots for his own word */
-.k-ctile.look-bar > .k-track {
+.k-ctile:is(.look-bar, .look-mix) > .k-track {
   position: relative;
   overflow: visible;
 }
-.k-ctile.look-bar .k-rtick {
+.k-ctile:is(.look-bar, .look-mix) .k-rtick {
   position: absolute;
   top: -3px;
   bottom: -3px;
@@ -7468,15 +7468,16 @@ html {
   background: var(--ink);
   opacity: 0.55;
 }
-.k-ctile.look-bar .k-rband {
+/* his usual range as a bracket over the bar, not a box: its two ends and a thin line between */
+.k-ctile:is(.look-bar, .look-mix) .k-rband {
   position: absolute;
-  top: -3px;
-  bottom: -3px;
-  border: 1px solid color-mix(in srgb, var(--ink) 60%, transparent);
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  top: -4px;
+  height: 3px;
+  border: 2px solid color-mix(in srgb, var(--ink) 75%, transparent);
+  border-bottom: 0;
+  border-radius: 1px 1px 0 0;
 }
-.k-ctile.look-bar .k-rnow {
+.k-ctile:is(.look-bar, .look-mix) .k-rnow {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -7486,7 +7487,7 @@ html {
     transparent 2px 5px
   );
 }
-.k-ctile.look-bar .k-rpin {
+.k-ctile:is(.look-bar, .look-mix) .k-rpin {
   position: absolute;
   right: -2px;
   top: -5px;
@@ -7495,9 +7496,75 @@ html {
   border-radius: 2px;
   background: var(--ink);
 }
-.k-ctile.look-bar.ref-self > .k-track {
+.k-ctile:is(.look-bar, .look-mix).ref-self > .k-track {
   background: radial-gradient(circle, color-mix(in srgb, var(--id) 45%, transparent) 1.5px, transparent 2px)
     0 50% / 6px 100% repeat-x;
+}
+/* «mix» (his §302): B's tab and edge, C's bar, one grid — the tab a column at the left (its marks
+   stacked), beside it the name and under it the points and the arrows, the bar the whole width
+   at the foot; every tile the same columns, so a row of tiles lines up (no text · bar · text) */
+.k-ctile.look-mix {
+  position: relative;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "tab nm nm"
+    "tab num arr"
+    "bar bar bar";
+  align-items: center;
+  column-gap: 6px;
+  row-gap: 3px;
+  padding: 0 7px 7px 0;
+  text-align: left;
+}
+.k-ctile.look-mix > .k-cname {
+  display: contents;
+}
+.k-ctile.look-mix .k-crefs {
+  grid-area: tab;
+  align-self: start;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 0 5px;
+  border-radius: 8px 0 8px 0;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  color: var(--ink);
+}
+.k-ctile.look-mix .k-cname > .nm {
+  grid-area: nm;
+  min-width: 0;
+  padding-top: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-ctile.look-mix > .k-num {
+  grid-area: num;
+  font-variant-numeric: tabular-nums;
+}
+.k-ctile.look-mix > .k-verdict {
+  grid-area: arr;
+}
+.k-ctile.look-mix > .k-track {
+  grid-area: bar;
+  margin-left: 7px;
+}
+/* picked or wide: one row — tab, name, points, bar, arrows */
+.k-ctile.look-mix.wide {
+  grid-template-columns: 18px auto auto minmax(40px, 1fr) auto;
+  grid-template-areas: "tab nm num bar arr";
+  padding: 0 var(--cell-x, 10px) 0 0;
+}
+.k-ctile.look-mix.wide .k-crefs {
+  align-self: stretch;
+  justify-content: center;
+}
+.k-ctile.look-mix.wide .k-cname > .nm {
+  padding-top: 0;
+}
+.k-ctile.look-mix.wide > .k-track {
+  margin-left: 0;
 }
 /* its reference under it, a size smaller (MOD-43, his §298) */
 .k-cref {

@@ -254,9 +254,11 @@ const TWO_ROWS = 6;
 /**
  * How a tile shows its reference (his §300, proposals for his pick): «mark» a small icon before
  * the name; «edge» the icon in a corner tab and the tile's edge textured by the reference; «bar»
- * the bar itself draws what it is measured against (ruler ticks, his band, «by now», a pin).
+ * the bar itself draws what it is measured against (ruler ticks, his band, «by now», a pin);
+ * «mix» (his §302: «una combinazione tra b e c… allineare e casellare») B's tab and edge, C's bar,
+ * and the tile's contents on one grid.
  */
-export type RefLook = "mark" | "edge" | "bar";
+export type RefLook = "mark" | "edge" | "bar" | "mix";
 
 export function CriteriaTiles({
   data,
@@ -290,6 +292,40 @@ export function CriteriaTiles({
           .sort((a, b) => b[1] - a[1])
       : [];
     const sum = pieces.reduce((a, [, x]) => a + x, 0) || 1;
+    const marks =
+      q.refs && q.refs.length > 0 ? (
+        <span className="k-crefs" aria-hidden="true">
+          {q.refs.map((r) =>
+            REF_ICON[r] ? <Glyph key={r} of={{ icon: REF_ICON[r] }} size="xs" /> : null,
+          )}
+        </span>
+      ) : null;
+    const name = wide.includes(q.k) ? q.name : (q.short ?? q.name);
+    const points = <b className="k-num b3">{lost >= 0.5 ? "−" + F.n(lost, 0) : "✓"}</b>;
+    const track = (
+      <span className="k-track" aria-hidden="true">
+        {pieces.length > 1 ? (
+          pieces.map(([key, x], n) => (
+            <span
+              key={key}
+              className="k-seg"
+              style={{
+                width: ((x / sum) * q.v).toFixed(1) + "%",
+                opacity:
+                  filter?.part && filter.part !== key
+                    ? 0.18
+                    : TONES[Math.min(TONES.length - 1, n)],
+              }}
+            />
+          ))
+        ) : (
+          <span className="k-seg" style={{ width: q.v + "%" }} />
+        )}
+        {(refLook === "bar" || refLook === "mix") && (
+          <RefMarks refs={q.refs ?? []} v={q.v} band={q.refBand} now={q.refNow} />
+        )}
+      </span>
+    );
     return (
       <button
         key={q.k}
@@ -308,42 +344,30 @@ export function CriteriaTiles({
         }
         {...(filter ? { onClick: () => filter.onPick(q.k) } : {})}
       >
-        <FitLine className="k-line g1">
-          {q.refs && q.refs.length > 0 && (
-            <span className="k-crefs" aria-hidden="true">
-              {q.refs.map((r) =>
-                REF_ICON[r] ? (
-                  <Glyph key={r} of={{ icon: REF_ICON[r] }} size="xs" />
-                ) : null,
-              )}
+        {refLook === "mix" ? (
+          // his §302: one grid for every tile — the tab flush in the corner and the name on the
+          // first row; the points, the bar and the arrows in fixed columns under it, so a row of
+          // tiles lines up; no taller than the old two rows
+          <>
+            <span className="k-cname">
+              {marks}
+              <span className="nm">{name}</span>
             </span>
-          )}
-          <span className="nm">{wide.includes(q.k) ? q.name : (q.short ?? q.name)}</span>
-          <b className="k-num b3">{lost >= 0.5 ? "−" + F.n(lost, 0) : "✓"}</b>
-          <Verdict level={level(q.v)} />
-        </FitLine>
-        <span className="k-track" aria-hidden="true">
-          {pieces.length > 1 ? (
-            pieces.map(([key, x], n) => (
-              <span
-                key={key}
-                className="k-seg"
-                style={{
-                  width: ((x / sum) * q.v).toFixed(1) + "%",
-                  opacity:
-                    filter?.part && filter.part !== key
-                      ? 0.18
-                      : TONES[Math.min(TONES.length - 1, n)],
-                }}
-              />
-            ))
-          ) : (
-            <span className="k-seg" style={{ width: q.v + "%" }} />
-          )}
-          {refLook === "bar" && (
-            <RefMarks refs={q.refs ?? []} v={q.v} band={q.refBand} now={q.refNow} />
-          )}
-        </span>
+            {points}
+            {track}
+            <Verdict level={level(q.v)} />
+          </>
+        ) : (
+          <>
+            <FitLine className="k-line g1">
+              {marks}
+              <span className="nm">{name}</span>
+              {points}
+              <Verdict level={level(q.v)} />
+            </FitLine>
+            {track}
+          </>
+        )}
       </button>
     );
   };

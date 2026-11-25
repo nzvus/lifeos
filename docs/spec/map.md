@@ -193,6 +193,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `MealBox` | 4 | app/(app)/[area]/[type]/[id]/recipe-extra.tsx, features/day/EntryRow.tsx, features/library/Library.tsx … (4) |
 | `ActionRow` | 3 | app/(app)/kit/action-sample.tsx, features/day/EntryRow.tsx, features/day/WaterRow.tsx |
 | `Andamento` | 3 | app/(app)/kit/andamento-sample.tsx, features/day/EntryRow.tsx, features/day/WaterRow.tsx |
+| `CriteriaPick` | 3 | app/(app)/kit/pick-sample.tsx, app/(app)/kit/ref-looks.tsx, app/(app)/oggi/day-page.tsx |
 | `Elenco` | 3 | app/(app)/[area]/piano/piano-list.tsx, features/gallery/Pieces.tsx, app/(app)/oggi/elenco/page.tsx |
 | `ObjectActions` | 3 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx, features/objects/ObjectView.tsx |
 | `ObjectForm` | 3 | features/gallery/Pieces.tsx, features/library/PantryActions.tsx, features/objects/NewObjectForm.tsx |
@@ -200,7 +201,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Capture` | 2 | features/add/CaptureSheet.tsx, features/gallery/Pieces.tsx |
 | `Chart` | 2 | app/(app)/[area]/andamento/[tracker]/page.tsx, app/(app)/kit/page.tsx |
 | `ClockPicker` | 2 | app/(app)/kit/clock-sample.tsx, features/day/EntryRow.tsx |
-| `CriteriaPick` | 2 | app/(app)/kit/pick-sample.tsx, app/(app)/oggi/day-page.tsx |
 | `Cube` | 2 | app/(app)/kit/andamento-sample.tsx, features/day/EntryRow.tsx |
 | `DayHero` | 2 | app/(app)/kit/andamento-sample.tsx, app/(app)/oggi/day-page.tsx |
 | `DayPart` | 2 | features/day/Timeline.tsx, app/(app)/kit/page.tsx |

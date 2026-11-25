@@ -3282,6 +3282,24 @@
     without data (PRD-22); (3) B's six edges are many to learn; (4) A alone says little at
     320; (5) a combination (ritmo: his data + his average) draws two marks, fine in A and C,
     crowded in B's tab.
+302. **25 Nov, his words on the three looks (verbatim):** «una combinazione tra b e c? e magari ne
+    approfittiamo per allinere e casellare meglio i nomi, le scritte e i numeri, senza umentare di
+    dimensioni. stupiscimi». Taken as: look D = B's tab and edge with C's bar, and the tile's
+    contents on one grid (mark · name · points · arrows on one line, the bar under them, every
+    tile the same columns), no taller than today.
+303. **25 Nov, look D built (his §302).** In `/kit` «Riferimenti», first: B's tab and edge with C's
+    bar on one grid — the tab a column at the left with its marks stacked (two for a
+    combination), beside it the name and under it the points with the arrows, the bar the whole
+    width at the foot (no text · bar · text, his 20 Nov), so a row of tiles lines up column by
+    column; picked, one row (tab · name · points · bar · arrows). His usual range drawn as a
+    bracket over the bar, not a box. No taller than the tiles that wrap today. Photos
+    `LIFEOS/review/2026-11-25/voti-pick/` `320-mix`, `390-mix`, `390-mixpick`, `320-refs`.
+    Critic pass: (1) at 320 «progressione» is cut («progres…»): a short name per criterion
+    (`short`, his words to pick) fixes it, the grid does not; (2) the six edges of B are kept —
+    many to learn, the tab's mark says the same; dropping them is one CSS block; (3) the pin of
+    «tuo dato» sits on the tile's right edge and nearly touches it; (4) the band and «by now» are
+    samples until R-298 (3); (5) a tile without a reference (none today) would lose the tab
+    column's width for nothing — it keeps the old layout.
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

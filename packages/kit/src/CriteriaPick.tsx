@@ -6,23 +6,27 @@
  * misure; every other voto uses this.
  */
 import { useState } from "react";
-import { CriteriaTiles, type CriteriaData } from "./Criteria";
+import { CriteriaTiles, type CriteriaData, type RefLook } from "./Criteria";
 
 export function CriteriaPick({
   data,
   planned = false,
   initial = null,
+  refLook,
 }: {
   data: CriteriaData;
   planned?: boolean;
   /** The criterion picked at first (the gallery's photo); null: none. */
   initial?: string | null;
+  /** How a tile shows its reference (§300–§302); the kit's default when absent. */
+  refLook?: RefLook;
 }) {
   const [picked, setPicked] = useState<string | null>(initial);
   return (
     <CriteriaTiles
       data={data}
       planned={planned}
+      {...(refLook ? { refLook } : {})}
       filter={{
         lit: null,
         wide: picked ? [picked] : [],

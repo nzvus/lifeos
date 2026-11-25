@@ -1,8 +1,9 @@
 /** His §300: three looks for what a criterion is judged against, side by side for his pick. */
-import { CriteriaTiles } from "@lifeos/kit";
+import { CriteriaPick, CriteriaTiles } from "@lifeos/kit";
 import { REF_SAMPLE } from "./samples";
 
 const LOOKS = [
+  ["mix", "D · B + C su una griglia (consigliata)"],
   ["mark", "A · un segno prima del nome"],
   ["edge", "B · linguetta e bordo per riferimento"],
   ["bar", "C · la barra disegna il riferimento"],
@@ -24,6 +25,15 @@ export function RefLooks() {
           <CriteriaTiles data={REF_SAMPLE} refLook={look} />
         </div>
       ))}
+      <div
+        id="rif-mix-scelto"
+        role="group"
+        aria-label="D, un criterio scelto"
+        className="k-stack g1"
+      >
+        <span className="k-label">D · un criterio scelto</span>
+        <CriteriaPick data={REF_SAMPLE} refLook="mix" initial="expected" />
+      </div>
     </section>
   );
 }
