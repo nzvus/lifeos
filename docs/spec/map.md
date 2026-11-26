@@ -5,7 +5,7 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **42** · screen components outside the kit: **89** · kit pieces: **71**
+- routes: **42** · screen components outside the kit: **90** · kit pieces: **71**
 - components that take input (a form, a field): **41**
 - components where a quantity, a time or a date is typed: **18**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **20**
@@ -87,7 +87,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `features/library/BarcodeBox.tsx` | 202 | Glyph | 2 input | 6 |
 | `features/library/ExerciseForm.tsx` | 90 | Field, PageHeader | 1 form | 6 |
 | `features/library/FoodForm.tsx` | 211 | Field, Glyph, PageHeader | 3 input, 1 form | 6 |
-| `features/library/Library.tsx` | 521 | Box, MealBox, SortChips | 2 input | 2 |
+| `features/library/Library.tsx` | 533 | Box, MealBox, SortChips | 2 input | 2 |
 | `features/library/MakeInPlace.tsx` | 150 | Find, Glyph, ListHead | — | 2 |
 | `features/library/MealIngredients.tsx` | 103 | Find, IngredientTable | — | 2 |
 | `features/library/PantryActions.tsx` | 56 | ObjectForm, Sheet | — | 2 |
@@ -206,6 +206,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `DayPart` | 2 | features/day/Timeline.tsx, app/(app)/kit/page.tsx |
 | `EmptyState` | 2 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx |
 | `EmptyTime` | 2 | features/day/Timeline.tsx, app/(app)/kit/page.tsx |
+| `FactRow` | 2 | app/(app)/kit/choice-sample.tsx, app/(app)/kit/edit-sections.tsx |
 | `InPlace` | 2 | features/gallery/Pieces.tsx, features/objects/ObjectView.tsx |
 | `KinRows` | 2 | app/(app)/kit/kin-sample.tsx, features/library/MealKin.tsx |
 | `ListHead` | 2 | app/(app)/kit/listhead-sample.tsx, features/library/MakeInPlace.tsx |
@@ -225,7 +226,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `DayHeroLead` | 1 | app/(app)/oggi/day-page.tsx |
 | `EntryDetails` | 1 | features/day/EntryRow.tsx |
 | `EntryHeader` | 1 | features/gallery/Pieces.tsx |
-| `FactRow` | 1 | app/(app)/kit/edit-sections.tsx |
 | `FasciaBar` | 1 | features/gallery/Pieces.tsx |
 | `Forms` | 1 | app/(app)/kit/page.tsx |
 | `Judge` | 1 | features/gallery/Pieces.tsx |
@@ -279,7 +279,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/aggiungi/spesa` | vecchia | — | 1 | 1 |
 | `/aggiungi/tragitto` | vecchia | — | 0 | 0 |
 | `/andamento/[tracker]` | — | redirect | 0 | 0 |
-| `/kit` | — | the gallery (PAT-94) | 12 | 2 |
+| `/kit` | — | the gallery (PAT-94) | 13 | 2 |
 | `/kit/oggetto` | — | the gallery | 1 | 0 |
 | `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 10 | 3 |
 | `/oggi/[type]/[id]` | in parte | as /[area]/[type]/[id] | 33 | 16 |

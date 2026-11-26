@@ -10,14 +10,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-- **Q-51** R-311 (proposal §312): three tiles hold a choice, not a number or a name — a cibo's
-  group, an esercizio's pattern · equipment · sides, an ingrediente's marca inside a pasto. Held,
-  what should they become? **(a) recommended**: the tile becomes the kit's drop-down `Field` in
-  place (his 15 Nov: a growing choice is always a drop-down), the pick saves with «Salvato ·
-  Annulla» — one new kit piece, `ChoiceFact`, in `/kit` first; (b) a row of tiles of the choices
-  opens under it, the one on in its tone; (c) leave them shown only. Built as photos first
-  (design.md rule 3).
-
 - **R-291** His gym notes of 25 Nov (proposal §291), bugs to find with his data before any design:
   (a) «Quanto interrompi la sessione gym per poi riprendere, la tile è ancora della vecchia
   versione» — *built 25 Nov on #387 (§293)*; (b) «i volumi e durate e
@@ -85,9 +77,9 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Waiting for you
 
-- **R-312, on your account** (only you hold the production URL): run
-  `DATABASE_URL='<direct URL>' npm run fill:foods -- scripts/data/foods-fill-2026-11-26.json --email <your email>`,
-  read the «+» lines, then the same with `--write`.
+- **R-312, check after your write** (he wrote «written yc», 26 Nov evening): one export from the
+  app (Profilo → I tuoi dati → Esporta) into `LIFEOS/exports/`; Claude then counts vitamin A on
+  the cibi and finds the three «Cotte/Cotti» marche before calling R-312 done.
 
 ## Decided by Claude
 
@@ -152,6 +144,14 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 ## Proposed differently
 
 ## Done
+
+- 2026-11-26 → his «yc» (proposal §314): (a). **Q-51** R-311 (proposal §312): three tiles hold a choice, not a number or a name — a cibo's
+  group, an esercizio's pattern · equipment · sides, an ingrediente's marca inside a pasto. Held,
+  what should they become? **(a) recommended**: the tile becomes the kit's drop-down `Field` in
+  place (his 15 Nov: a growing choice is always a drop-down), the pick saves with «Salvato ·
+  Annulla» — one new kit piece, `ChoiceFact`, in `/kit` first; (b) a row of tiles of the choices
+  opens under it, the one on in its tone; (c) leave them shown only. Built as photos first
+  (design.md rule 3).
 
 - 2026-11-25 → his «yc» (proposal §310): (a), the «Di solito» Box (PAT-107) and MOD-51 reading the standard; built in slices on #392. **Q-50** R-296 (c), the standards in the Elenco (proposal §309, study
   `changes/2026-11-14-five-places/standards-study.md`): what he usually uses (quantity, load,

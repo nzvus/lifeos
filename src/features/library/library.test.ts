@@ -284,6 +284,21 @@ describe("an esercizio's box (PAT-30 level 1, ATT-43, ATT-44; Deliver ③)", () 
     ]);
     expect(row!.exercise!.facts).toEqual(["horizontal_press", "barbell"]);
   });
+
+  it("carries its own values for the tiles held to change them, null when not set (PAT-13, his §311)", () => {
+    const [row] = exerciseRows(
+      [{ id: "p", name: "Panca", pattern: "horizontal_press", loadStepKg: 2.5 }],
+      new Map(),
+      (d) => d,
+    );
+    expect(row!.exercise!.set).toEqual({
+      pattern: "horizontal_press",
+      equipment: null,
+      sides: null,
+      loadStepKg: 2.5,
+      restS: null,
+    });
+  });
 });
 
 describe("foodTwins («Unisci»)", () => {

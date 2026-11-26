@@ -1,6 +1,9 @@
 """R-312: the data file for scripts/fill-foods.ts, from his export, USDA SR Legacy (2018-04)
 and USDA Table of Nutrient Retention Factors, Release 6 (2007). Every number names its record.
-usage: python3 -I make.py <export.json> <sr_dir> <retn06.txt> <out.json>"""
+usage: python3 -I make-foods-fill.py <export.json> <sr_dir> <retn06.txt> <out.json>
+Sources (public, US government): SR Legacy CSV
+https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip ;
+retention factors https://www.ars.usda.gov/ARSUserFiles/80400525/Data/retn/retn06.txt"""
 import csv, json, sys, collections
 from decimal import Decimal as D
 

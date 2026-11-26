@@ -5,6 +5,9 @@
  * of tiles in its box — its name small above, its value — each one he can change edited where it
  * is (`MisuraNumber`). The kit knows no type (PAT-81): labels, values and saves from the caller.
  */
+import { useEffect, useRef, useState } from "react";
+import type { FieldOption } from "./Field";
+import { useHold } from "./hold";
 import { MisuraNumber } from "./MisuraNumber";
 
 export type Fact = {
@@ -14,6 +17,17 @@ export type Fact = {
   shown: string;
   /** Changed in place: its number and its save (a refusal, or null). */
   edit?: { value: number; save: (value: number) => Promise<string | null> };
+  /**
+   * A choice changed in place (his Q-51 (a), §311): held, the tile's value is the drop-down
+   * (`.k-select`, VIS-85: a list he extends is a drop-down) where it was; a pick saves.
+   */
+  choose?: {
+    value: string;
+    options: readonly FieldOption[];
+    save: (value: string) => Promise<string | null>;
+    /** Already the drop-down (the gallery's held state). */
+    open?: boolean;
+  };
   /** It does not sit with the others: outlined «da controllare» (FD-08); the reason is the caller's tile. */
   doubt?: boolean;
 };
@@ -25,7 +39,9 @@ export function FactRow({ facts, label }: { facts: readonly Fact[]; label: strin
       {facts.map((f) => (
         <span key={f.key} className={"k-fact" + (f.doubt ? " doubt" : "")}>
           <span className="k-factlabel">{f.label}</span>
-          {f.edit ? (
+          {f.choose ? (
+            <ChoiceFact label={f.label} shown={f.shown} choose={f.choose} />
+          ) : f.edit ? (
             <MisuraNumber
               value={f.edit.value}
               shown={<span className="k-factv">{f.shown}</span>}
@@ -38,5 +54,78 @@ export function FactRow({ facts, label }: { facts: readonly Fact[]; label: strin
         </span>
       ))}
     </div>
+  );
+}
+
+/** A choice tile's value (Q-51 (a)): a hold, the drop-down in its place; a pick saves, leaving shuts. */
+function ChoiceFact({
+  label,
+  shown,
+  choose,
+}: {
+  label: string;
+  shown: string;
+  choose: NonNullable<Fact["choose"]>;
+}) {
+  const [editing, setEditing] = useState(!!choose.open);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  // opened by his hold (not drawn open, the gallery's): then focused and brought into view
+  const held = useRef(false);
+  const { holding, handlers } = useHold(() => {
+    held.current = true;
+    setEditing(true);
+  });
+  const sel = useRef<HTMLSelectElement>(null);
+  // a tile at the end of a sideways row: the drop-down comes whole into view
+  useEffect(() => {
+    if (!editing || !held.current) return;
+    sel.current?.focus();
+    sel.current?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, [editing]);
+  if (!editing)
+    return (
+      <button
+        type="button"
+        className={"k-misnum k-hold" + (holding ? " holding" : "")}
+        aria-label={label + ": " + shown}
+        {...handlers}
+        // the keyboard's Enter is an edit too (detail 0), a finger's tap is not
+        onClick={(e) => {
+          if (e.detail !== 0) return;
+          held.current = true;
+          setEditing(true);
+        }}
+      >
+        <span className="k-factv">{shown}</span>
+      </button>
+    );
+  return (
+    <select
+      ref={sel}
+      className="k-select k-factsel"
+      aria-label={label}
+      aria-invalid={!!error}
+      {...(error ? { title: error } : {})}
+      disabled={busy}
+      defaultValue={choose.value}
+      onChange={async (e) => {
+        const v = e.currentTarget.value;
+        if (v === choose.value) return setEditing(false);
+        setBusy(true);
+        const refused = await choose.save(v);
+        setBusy(false);
+        setError(refused);
+        if (!refused) setEditing(false);
+      }}
+      onBlur={() => !busy && setEditing(false)}
+      onKeyDown={(e) => e.key === "Escape" && setEditing(false)}
+    >
+      {choose.options.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
+    </select>
   );
 }

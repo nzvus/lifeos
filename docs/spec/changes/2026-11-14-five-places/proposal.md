@@ -3430,6 +3430,26 @@
     his kept, a second run writes nothing; Carote › «Cotte» picked in the Elenco: the voto goes
     65 → 63 (densità ✓ → −2), the label values the same.
 
+314. **26 Nov, his «yc» after the run's report: Q-51 (a).** Built on #392 (decided by Claude,
+    undo: revert the commit): `FactRow`'s `choose` — a held choice tile is the kit's `.k-select`
+    drop-down where its word was, scrolled whole into view; a pick saves («Salvato · Annulla»).
+    In `/kit` «Una scelta tenendo premuto». First user: a cibo's group, now declared on the cibo
+    (internal, MOD-01) and shown in its marche's rows too (it was missing whenever a marca was
+    on, so on most of his cibi). Checked on his local data: Carote «Verdura» → «Frutta», kept
+    after a reload, put back. Photo: `LIFEOS/review/2026-11-26/group-held-320.png`. Left: the
+    esercizio's pattern · equipment · sides (today a row of words, not tiles: they become fact
+    tiles first, a design to show) and an ingrediente's marca inside a pasto.
+
+315. **26 Nov, his second «yc»: the esercizio's facts as tiles (the next step of §314).** Built on
+    #393, decided by Claude (undo: revert the commit): its row of words (movimento, attrezzo)
+    becomes `FactRow` tiles — Movimento, Attrezzo, Lati held are drop-downs (the words' head on
+    the tile, the whole words in the list), Salto di carico and Recupero held are numbers; «—»
+    when not set (then learnt or from the attrezzo, TR-02). Checked on his local data at 320: five
+    tiles, none cut; «Attrezzo» «—» → «Manubri» saved and kept after a reload, then cleared.
+    Not covered: putting a choice back to «not set» (the drop-down has no empty choice). Photos:
+    `LIFEOS/review/2026-11-26/ex-open-320.png`, `ex-held-320.png` — his eyes first (design.md
+    rule 3). Left: an ingrediente's marca inside a pasto.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

@@ -373,3 +373,29 @@ describe("FactRow «da controllare» (FD-08, his §227 (2)): saved, outlined, ne
     expect(html).toContain(">70 g<");
   });
 });
+
+describe("FactRow: a choice held is a drop-down in place (PAT-13, VIS-85; his Q-51 (a))", () => {
+  const groups = [
+    { value: "veg", label: "Verdura" },
+    { value: "nuts", label: "Frutta secca" },
+  ];
+  const fact = (open: boolean) => ({
+    key: "group",
+    label: "Gruppo",
+    shown: "Verdura",
+    choose: { value: "veg", options: groups, save: async () => null, open },
+  });
+  it("shut: its word in a tile that holds, no drop-down", () => {
+    const html = renderToStaticMarkup(<FactRow label="Valori" facts={[fact(false)]} />);
+    expect(html).toContain("k-misnum k-hold");
+    expect(html).toContain("Verdura");
+    expect(html).not.toContain("<select");
+  });
+  it("held: the drop-down where the word was, his value picked", () => {
+    const html = renderToStaticMarkup(<FactRow label="Valori" facts={[fact(true)]} />);
+    expect(html).toMatch(
+      /<select[^>]*class="k-select k-factsel"[^>]*aria-label="Gruppo"/,
+    );
+    expect(html).toContain('<option value="veg" selected="">Verdura</option>');
+  });
+});
