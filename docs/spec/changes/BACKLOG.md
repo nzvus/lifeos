@@ -10,6 +10,19 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+- **Q-52** His §317: «come funzionano le confezioni? alcune confezioni hanno prezzi diversi».
+  Today: a confezione is a size under a marca; its price comes only from purchases (shop, day,
+  cents), and a marca's €/kg is the median of its packs' purchases, unless typed on the marca.
+  The Elenco has no place to type a pack's price. **(a) recommended**: each pack's tile shows
+  its size and its price; held, a price typed is stored as a purchase of that pack today; the
+  marca's €/kg = from its packs, per kg; a marca without packs keeps its typed price. (b) one
+  price per marca, packs only sizes (as now). Photos first (design.md rule 3).
+- **Q-53** His §317: «nei pasti devo poter selezionare la marca usata dell'ingrediente così come
+  la sua confezione». The marca is built (#394). **(a) recommended**: the same drop-down lists
+  «marca · confezione» (Lidl · 500 g, Lidl · 1 kg, Cotti), the pack stored on the line, and the
+  pasto's cost uses that pack's price (needs Q-52 (a)); (b) the marca only, the cost from the
+  marca's €/kg.
+
 - **R-291** His gym notes of 25 Nov (proposal §291), bugs to find with his data before any design:
   (a) «Quanto interrompi la sessione gym per poi riprendere, la tile è ancora della vecchia
   versione» — *built 25 Nov on #387 (§293)*; (b) «i volumi e durate e
