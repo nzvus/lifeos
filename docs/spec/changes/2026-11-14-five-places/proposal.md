@@ -3514,6 +3514,19 @@
 323. **26 Nov, his words (verbatim):** «ovviamente ogni marca e anzi confezione, immagino abbia
     voti diversi».
 
+324. **26 Nov, his words while Q-55 was being built (verbatim):** «e comunque riempi tu tutti i
+    valori, anche gruppo se puoi, e quelli che non hanno costo, metti i costi medi della lidl».
+
+325. **26 Nov, Q-55 (a) built** (#395, decided by Claude, undo: revert): «Valore per euro» is
+    computed — each density nutrient's share of the day's need the food brings (≤ 1 each),
+    summed, per euro; full at the 80th percentile of his own priced cibi (`valueRef`, read once
+    per Elenco); left out without ≥ 80 % of the energy priced, without density, or with fewer
+    than 5 priced cibi. A marca's voto uses its cheapest priced pack; each priced pack has a
+    «Valore 250 g · n su 100» tile. Tests in `score.test.ts` (half the price, twice the value).
+    On his local data: Savoiardi «valore −12», voto 34 → 31; Fiocchi d'avena and Carote «valore
+    ✓» (Carote 65 → 70); Sondey 250 g «13 su 100». Not yet: the day's voci (Oggi) do not read
+    `valueRef` — their «valore» stays empty there, the Elenco only.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

@@ -30,6 +30,8 @@ export type MealRefs = {
   estimates: ReadonlyMap<string, Record<string, string>>;
   /** Each pack's price in cents per 100 (his Q-53 (a)): a line naming its pack costs that. */
   packCents?: ReadonlyMap<string, string>;
+  /** «Valore per euro»'s full value: the 80th percentile of his priced cibi (his Q-55 (a)). */
+  valueRef?: number | undefined;
   weights?: WeightBook;
 };
 
@@ -57,18 +59,23 @@ export function mealBox(
   const scored = recipe.estimate
     ? undefined
     : linesScore(
-        used.map((u) => ({
-          key: u.line.key,
-          quantity: u.line.quantity,
-          values: u.food.per100,
-          estimates: estimatesOf(u.food, refs),
-        })),
+        used.map((u) => {
+          // a line naming its pack is priced by it, for «valore» as for the cost (Q-53, Q-55)
+          const pack = u.line.format ? refs.packCents?.get(u.line.format) : undefined;
+          return {
+            key: u.line.key,
+            quantity: u.line.quantity,
+            values: pack ? { ...u.food.per100, cents: pack } : u.food.per100,
+            estimates: estimatesOf(u.food, refs),
+          };
+        }),
         null,
         refs.targets,
         refs.micros,
         null,
         null,
         refs.weights?.["food"],
+        refs.valueRef,
       );
   const score = scored && withWhy(scored);
   const cost = costWords(

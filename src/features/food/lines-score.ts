@@ -65,6 +65,22 @@ const LIMIT_WORDS: Record<string, string> = {
 /** «Come valutiamo», one model at a time (`?modello=`). */
 const HOW = "/oggi/andamento/come-valutiamo?modello=";
 
+/** The day's references the food parts read (E5), from the targets. */
+export function dailyRefs(
+  targets: FoodTargets,
+  microTargets: readonly MicroTarget[] | null,
+  valueRef?: number,
+) {
+  return {
+    kcal: targets.kcal,
+    // A day without a protein or fibre target: that nutrient is left out of density.
+    protein: targets.protein ?? 0,
+    fibre: targets.fibre ?? 0,
+    micros: Object.fromEntries((microTargets ?? []).map((t) => [t.micro, t.value])),
+    ...(valueRef ? { valueRef } : {}),
+  };
+}
+
 export function linesScore(
   lines: Parameters<typeof foodParts>[0],
   servings: string | null,
@@ -75,15 +91,11 @@ export function linesScore(
   when: MealWhen | null = null,
   /** The person's weights for FOOD (V-16); missing: the defaults. */
   weights?: Weights,
+  /** «Valore per euro»'s full value (his Q-55 (a)); none: left out. */
+  valueRef?: number,
 ): BoxEntry["score"] | undefined {
   if (targets === null) return undefined;
-  const refs = {
-    kcal: targets.kcal,
-    // A day without a protein or fibre target: that nutrient is left out of density.
-    protein: targets.protein ?? 0,
-    fibre: targets.fibre ?? 0,
-    micros: Object.fromEntries((microTargets ?? []).map((t) => [t.micro, t.value])),
-  };
+  const refs = dailyRefs(targets, microTargets, valueRef);
   const parts = foodParts(lines, servings, refs, when);
   // Without density (too few nutrients known) only the limits would speak: «no excess» is
   // not «good food» (a cake scored 100 on them alone). No score then.

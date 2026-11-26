@@ -21,7 +21,14 @@ export type Product = {
   /** Its id in the catalog, for «+» from it (§197). */
   id?: string;
   /** Its packs («500 g»; his §217), each with its size (§221) and price in cents (Q-52 (a)). */
-  packs?: { id: string; name: string; size: number | null; cents?: number | null }[];
+  packs?: {
+    id: string;
+    name: string;
+    size: number | null;
+    cents?: number | null;
+    /** Its «Valore per euro», 0–100, from its own price (his Q-55 (a)). */
+    value?: number;
+  }[];
   name: string;
   uses: number;
   perKg: number | null;

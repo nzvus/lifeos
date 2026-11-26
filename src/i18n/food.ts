@@ -57,6 +57,9 @@ export const food = {
       pack: "Confezione",
       /** A pack's price tile (his Q-52 (a)): «Prezzo 500 g». */
       packPrice: (pack: string) => "Prezzo " + pack,
+      /** A pack's «Valore per euro» (his Q-55 (a)): «Valore 250 g», «72 su 100». */
+      packValue: (pack: string) => "Valore " + pack,
+      outOf100: (n: number) => n + " su 100",
       newPack: "+ Confezione",
       group: "Gruppo",
       /** «Di solito» (PAT-107): his usual quantity; the tile's small label says its source. */

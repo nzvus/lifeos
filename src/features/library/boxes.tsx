@@ -108,6 +108,16 @@ function facts(
                   },
                 ]
               : []),
+            // its «Valore per euro» from that price (his Q-55 (a)): computed, never typed
+            ...(p.value !== undefined
+              ? [
+                  {
+                    key: "packvalue:" + p.id,
+                    label: W.facts.packValue(p.name),
+                    shown: W.facts.outOf100(p.value),
+                  },
+                ]
+              : []),
           ]),
           {
             key: "pack:new",

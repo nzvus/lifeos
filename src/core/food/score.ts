@@ -14,7 +14,11 @@
  *            than 10 % of the day's limit — per 100 kcal alone, spinach's own
  *            sodium would fail it. 1 at or under its allowance, 0 at twice
  *            it; the part is the worst limit known.
- *   value    nutrients per €: left out (meal lines carry no price yet).
+ *   value    nutrients per € (his Q-55 (a), 26 Nov): each density nutrient's share of the
+ *            day's need (capped at 1) that the meal brings, summed, per euro it costs (its
+ *            lines' `cents` per 100); full at `valueRef`, the 80th percentile of his own priced
+ *            cibi (the caller's). Left out when lines with a price make < 80 % of the energy,
+ *            when density is not known, or without a reference.
  *   fit      against its block (`blockFit`): the meals of that role on the
  *            day against the block's kcal and protein (day model's shares ×
  *            the day's targets); left out on a day without a model's block.
@@ -44,12 +48,14 @@ export type DailyRefs = {
   protein: number;
   fibre: number;
   micros: Partial<Record<Micro, number>>;
+  /** «Valore per euro»: the units per € that count as full value (his Q-55 (a)); none: left out. */
+  valueRef?: number;
 };
 
 export type FoodParts = {
   density: number | null;
   limits: number | null;
-  value: null;
+  value: number | null;
   fit: number | null;
   /** E7 FOOD v2 (the developer's ticks, 2026-10-25); null where not known. */
   carbsQuality: number | null;
@@ -58,7 +64,12 @@ export type FoodParts = {
   variety: number | null;
   timing: number | null;
   /** What made each part: nutrient → share of its reference (density), limit → ratio to its allowance. */
-  detail: { density: Record<string, number>; limits: Record<string, number> };
+  detail: {
+    density: Record<string, number>;
+    limits: Record<string, number>;
+    /** The density nutrients' shares of the day per euro, before the reference (Q-55 (a)). */
+    perEuro?: number;
+  };
 };
 
 const QUALITY: Record<string, number> = { high: 1, medium: 0.8, low: 0.6, none: 0.7 };
@@ -74,6 +85,8 @@ const SODIUM_PER_SALT = 0.4;
 const COVER = 0.8;
 const MIN_DENSITY_NUTRIENTS = 6;
 const MIN_KCAL = 5;
+/** A line's price per 100 (core/food/cost `PRICE_FIELD`), in cents. */
+const PRICE = "cents";
 
 /**
  * How well a block's meals fit it (E7 «fit to its block»; the 15 % and the
@@ -173,6 +186,23 @@ export function foodParts(
   if (covered((l) => l.estimates?.["fat_n3"] !== undefined || amount(l, "fat") === 0))
     density["omega3"] = share(kinds.fat["n3"] ?? 0, OMEGA3_REF_G);
   const ds = Object.values(density);
+  // «Valore per euro» (his Q-55 (a)): what the meal brings of each density nutrient, as a share of
+  // the day's need (≤ 1 each), per euro of its priced lines
+  const brought: Record<string, number> = {
+    protein: protein / refs.protein,
+    fibre: total("fibre") / refs.fibre,
+    omega3: (kinds.fat["n3"] ?? 0) / OMEGA3_REF_G,
+    ...Object.fromEntries(
+      DENSITY_MICROS.map((m) => [m, (micros[m] ?? 0) / (refs.micros[m] ?? Infinity)]),
+    ),
+  };
+  const euros = total(PRICE) / 100;
+  const perEuro =
+    ds.length >= MIN_DENSITY_NUTRIENTS &&
+    euros > 0 &&
+    covered((l) => l.values[PRICE] !== undefined)
+      ? Object.keys(density).reduce((a, k) => a + Math.min(1, brought[k] ?? 0), 0) / euros
+      : undefined;
 
   const allowance = Math.max(MIN_LIMIT_SHARE, kcal / day);
   const daily = {
@@ -276,9 +306,12 @@ export function foodParts(
         ? Math.min(1, ds.reduce((a, b) => a + b, 0) / ds.length / fullDensity)
         : null,
     limits: ls.length ? Math.min(...ls) : null,
-    value: null,
+    value:
+      perEuro !== undefined && refs.valueRef
+        ? Math.min(1, perEuro / refs.valueRef)
+        : null,
     fit: null,
-    detail: { density, limits },
+    detail: { density, limits, ...(perEuro !== undefined ? { perEuro } : {}) },
   };
 }
 
