@@ -65,6 +65,7 @@ export async function pastoFoodBrand(
   id: string,
   key: string,
   product: string | null,
+  format: string | null = null,
 ): Promise<boolean> {
   const ok = await setRecipeFoodBrand(
     await getDb(),
@@ -72,6 +73,7 @@ export async function pastoFoodBrand(
     id,
     key,
     product,
+    format,
   );
   if (ok) revalidatePath("/", "layout");
   return ok;

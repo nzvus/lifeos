@@ -3477,6 +3477,14 @@
     → €/kg 5,16 (129 ÷ 250 × 1000), kept after a reload. Photo `packprice-320.png`. Also fixed
     there (§317): a marca's own price was hidden when equal to its cibo's; a duplicate pack crashed.
 
+319. **26 Nov, Q-53 (a) built** (#395, decided by Claude, undo: revert): a pasto's own line holds
+    «marca» or «marca · confezione» (Lidl, Lidl · 500 g, Cotti); the pack is stored on the part
+    (`preferredFormat`, only a pack of that marca), the line reads «Lidl · 500 g», and the pasto's
+    cost uses that pack's price per 100 (`packCents`) — test: 200 g at 20 c/100 g = 0,40 €, on a
+    1 kg pack at 40 c/100 g = 0,80 €. The pasto box shows no cost (ATT-11: its page does), so the
+    cost was checked by test, the line on his local data (Porridge › Lamponi → «Lidl · 500 g»,
+    then put back). Not yet: a logged voce's line naming its pack (the composer), when he asks.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

@@ -119,6 +119,8 @@ export type MealFood = {
   key: string;
   name: string;
   brand: string | null;
+  /** The pack named on the line, its id and name (his Q-53 (a)). */
+  pack?: { id: string; name: string };
   quantity: number;
   unit: string;
   /** Its ingrediente's page, when it has one (§241 (g)). */

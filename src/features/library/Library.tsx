@@ -339,7 +339,17 @@ function List({
         ? [
             [
               f.foodId,
-              f.products.flatMap((p) => (p.id ? [{ id: p.id, name: p.name }] : [])),
+              f.products.flatMap((p) =>
+                p.id
+                  ? [
+                      {
+                        id: p.id,
+                        name: p.name,
+                        packs: (p.packs ?? []).map((k) => ({ id: k.id, name: k.name })),
+                      },
+                    ]
+                  : [],
+              ),
             ] as const,
           ]
         : [],

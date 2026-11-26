@@ -28,6 +28,8 @@ export type MealRefs = {
   micros: Awaited<ReturnType<typeof readMicroTargets>>;
   /** Every estimate of each food, by food id (`readFoodEstimates`). */
   estimates: ReadonlyMap<string, Record<string, string>>;
+  /** Each pack's price in cents per 100 (his Q-53 (a)): a line naming its pack costs that. */
+  packCents?: ReadonlyMap<string, string>;
   weights?: WeightBook;
 };
 
@@ -71,11 +73,14 @@ export function mealBox(
   const score = scored && withWhy(scored);
   const cost = costWords(
     entryCost(
-      used.map((u) => ({
-        quantity: u.line.quantity,
-        values: u.food.per100,
-        name: u.food.name,
-      })),
+      used.map((u) => {
+        const pack = u.line.format ? refs.packCents?.get(u.line.format) : undefined;
+        return {
+          quantity: u.line.quantity,
+          values: pack ? { ...u.food.per100, cents: pack } : u.food.per100,
+          name: u.food.name,
+        };
+      }),
     ),
   );
   const parts = used.map((u) => ({

@@ -39,7 +39,7 @@ export function pastoKin(recipes: readonly RecipeChoice[]): Map<string, MealKin>
   );
 }
 
-export type IngredientLine = { key: string; quantity: number };
+export type IngredientLine = { key: string; quantity: number; format?: string };
 export type IngredientGroups = {
   /** Each parent (stored or found) with the foods that come from it, × its multiplier. */
   parents: {
@@ -76,7 +76,15 @@ export function ingredientGroups(
   });
   const own = recipe.parts.flatMap((p) => {
     const q = left.get(p.key) ?? 0;
-    return q > Number(p.quantity) * 0.02 ? [{ key: p.key, quantity: +q.toFixed(1) }] : [];
+    return q > Number(p.quantity) * 0.02
+      ? [
+          {
+            key: p.key,
+            quantity: +q.toFixed(1),
+            ...(p.format ? { format: p.format } : {}),
+          },
+        ]
+      : [];
   });
   return { parents: groups, own };
 }

@@ -292,7 +292,8 @@ export type RecipeChoice = {
   key: string;
   recipeId: string;
   name: string;
-  parts: { key: string; quantity: string }[];
+  /** Each food, its quantity, and the pack named on it (his Q-53 (a)). */
+  parts: { key: string; quantity: string; format?: string }[];
   uses: number;
   /** A saved estimate's typed totals (it has no parts); absent for a recipe of foods. */
   estimate?: Record<string, string>;
@@ -342,7 +343,18 @@ export function recipeChoices(
               : known.has(p.partItemId)
                 ? p.partItemId
                 : null;
-          return key ? [{ key, quantity: p.quantity! }] : [];
+          const pack = p.defaults["preferredFormat"];
+          return key
+            ? [
+                {
+                  key,
+                  quantity: p.quantity!,
+                  ...(typeof pack === "string" && key === withProduct
+                    ? { format: pack }
+                    : {}),
+                },
+              ]
+            : [];
         }),
       uses: uses.get(r.id) ?? 0,
       ...(estimates.has(r.id) ? { estimate: estimates.get(r.id)! } : {}),

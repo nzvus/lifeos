@@ -488,6 +488,29 @@ export async function setRecipeFood(
   return true;
 }
 
+/** One of his live items of this catalog under this parent (a marca of a cibo, a pack of a marca). */
+async function liveChild(
+  db: Db,
+  owner: Owner,
+  id: string,
+  parentId: string,
+  catalog: string,
+) {
+  const [ok] = await db
+    .select({ id: catalogItems.id })
+    .from(catalogItems)
+    .where(
+      and(
+        ownedBy(catalogItems, owner),
+        eq(catalogItems.id, id),
+        eq(catalogItems.parentId, parentId),
+        eq(catalogItems.catalog, catalog),
+        isNull(catalogItems.deletedAt),
+      ),
+    );
+  return !!ok;
+}
+
 /**
  * A pasto's food changed to another of its marche, or to none (his §311: «nome marca» edited on
  * its tile; Q-51 (a)): its own line `key` (`food` or `food:product`) now names `product` (null:
@@ -501,40 +524,44 @@ export async function setRecipeFoodBrand(
   id: string,
   key: string,
   product: string | null,
+  /** Its pack of that marca too (his Q-53 (a)); null: none named. */
+  format: string | null = null,
 ): Promise<boolean> {
   const fam = await readRecipeFamily(db, owner);
   const { family, partsOf } = fam;
   const mine = partsOf(id);
   const [food, from] = key.split(":") as [string, string | undefined];
-  if (!mine || family.has(food) || (from ?? null) === product) return false;
+  if (!mine || family.has(food) || (format !== null && product === null)) return false;
   const brandOf = (p: Part) =>
     (p.defaults["preferredProduct"] as string | undefined) ?? null;
+  const packOf = (p: Part) =>
+    (p.defaults["preferredFormat"] as string | undefined) ?? null;
   const at = mine.findIndex(
     (p) => p.partItemId === food && brandOf(p) === (from ?? null),
   );
   if (at < 0) return false;
-  if (product !== null) {
-    // the marca must be one of this cibo's, live, of his
-    const [ok] = await db
-      .select({ id: catalogItems.id })
-      .from(catalogItems)
-      .where(
-        and(
-          ownedBy(catalogItems, owner),
-          eq(catalogItems.id, product),
-          eq(catalogItems.parentId, food),
-          eq(catalogItems.catalog, "product"),
-          isNull(catalogItems.deletedAt),
-        ),
-      );
-    if (!ok) return false;
-  }
+  // the same marca and pack: nothing to change
+  if ((from ?? null) === product && packOf(mine[at]!) === format) return false;
+  if (format !== null && !(await liveChild(db, owner, format, product!, "format")))
+    return false;
+  // the marca must be one of this cibo's, live, of his
+  if (product !== null && !(await liveChild(db, owner, product, food, "product")))
+    return false;
   const moved = mine[at]!;
-  const { preferredProduct: _gone, ...rest } = moved.defaults;
+  const { preferredProduct: _gone, preferredFormat: _pack, ...rest } = moved.defaults;
   void _gone;
-  const defaults = product ? { ...rest, preferredProduct: product } : rest;
+  void _pack;
+  const defaults = {
+    ...rest,
+    ...(product ? { preferredProduct: product } : {}),
+    ...(format ? { preferredFormat: format } : {}),
+  };
   const twin = mine.findIndex(
-    (p, i) => i !== at && p.partItemId === food && brandOf(p) === product,
+    (p, i) =>
+      i !== at &&
+      p.partItemId === food &&
+      brandOf(p) === product &&
+      product !== (from ?? null),
   );
   const next: Part[] =
     twin < 0

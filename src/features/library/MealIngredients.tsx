@@ -48,7 +48,14 @@ export function MealIngredients({
   ingredients: Groups;
   cibi: readonly FindItem[];
   /** Each cibo's marche by its id, for a line's marca held (his §311, Q-51 (a)). */
-  brandsOf?: ReadonlyMap<string, readonly { id: string; name: string }[]>;
+  brandsOf?: ReadonlyMap<
+    string,
+    readonly {
+      id: string;
+      name: string;
+      packs?: readonly { id: string; name: string }[];
+    }[]
+  >;
   server: NonNullable<VerbServer["kin"]>;
 }) {
   const [adding, setAdding] = useState(false);
@@ -84,19 +91,29 @@ export function MealIngredients({
     const ms = brandsOf?.get(cibo) ?? [];
     const brand = server.brand;
     if (!brand || ms.length === 0 || l.parents.length > 0) return {};
+    // «marca» or «marca · confezione» (his Q-53 (a)), as «product|format»
+    const pick = (p: string | null, f: string | null) => (p ?? "") + "|" + (f ?? "");
+    const was = l.f.pack?.id ?? null;
     return {
-      meta: l.f.brand ?? w.noBrand,
+      meta: l.f.brand ? l.f.brand + (l.f.pack ? " · " + l.f.pack.name : "") : w.noBrand,
       metaChoose: {
         label: w.brand(l.f.name),
-        value: product ?? "",
+        value: pick(product ?? null, was),
         options: [
-          { value: "", label: w.noBrand },
-          ...ms.map((m) => ({ value: m.id, label: m.name })),
+          { value: pick(null, null), label: w.noBrand },
+          ...ms.flatMap((m) => [
+            { value: pick(m.id, null), label: m.name },
+            ...(m.packs ?? []).map((k) => ({
+              value: pick(m.id, k.id),
+              label: m.name + " · " + k.name,
+            })),
+          ]),
         ],
         save: async (v) => {
-          if (!(await brand(id, l.f.key, v || null))) return food.brands.gone;
-          // «Annulla»: the line, now under the new marca, goes back to the old one
-          said?.(() => void brand(id, v ? cibo + ":" + v : cibo, product ?? null));
+          const [p, f] = v.split("|");
+          if (!(await brand(id, l.f.key, p || null, f || null))) return food.brands.gone;
+          // «Annulla»: the line, now under the new marca and pack, goes back to the old ones
+          said?.(() => void brand(id, p ? cibo + ":" + p : cibo, product ?? null, was));
           return null;
         },
       },
