@@ -166,3 +166,48 @@ it("a pasto's food changed in place: set, added, taken out; never a parent's foo
   // the child follows its parent (MOD-23)
   expect(of(big)).toEqual({ [ham]: 40, [cheese]: 20 });
 });
+
+it("a pasto's food takes another of its marche, its quantity kept; a twin line takes both (his §311, Q-51 (a))", async () => {
+  const { setRecipeFoodBrand } = await import("./recipes");
+  const oats = await item("food", "Avena");
+  const quaker = (
+    (await db
+      .insert(s.catalogItems)
+      .values({ userId: a.id, catalog: "product", name: "Quaker", parentId: oats })
+      .returning({ id: s.catalogItems.id })) as [{ id: string }]
+  )[0].id;
+  const other = await item("food", "Farro");
+  const porridge = await item("recipe", "Porridge di prova");
+  await part(porridge, 0, oats, "50");
+  const big = await item("recipe", "Porridge di prova grande");
+  await part(big, 0, porridge, "1");
+
+  expect(await setRecipeFoodBrand(db, a, porridge, oats, quaker)).toBe(true);
+  expect(await setRecipeFoodBrand(db, a, porridge, oats + ":" + quaker, quaker)).toBe(
+    false,
+  ); // the same
+  expect(await setRecipeFoodBrand(db, a, porridge, oats, quaker)).toBe(false); // no line without marca now
+  expect(await setRecipeFoodBrand(db, a, porridge, oats + ":" + quaker, other)).toBe(
+    false,
+  ); // not its marca
+  expect(await setRecipeFoodBrand(db, a, big, porridge, null)).toBe(false); // a parent, not a food
+
+  const of = async (id: string) => {
+    const foods = await readFoodChoices(db, a, "2026-11-21");
+    const recipes = await readRecipeChoices(db, a, "2026-11-21", foods);
+    return Object.fromEntries(
+      recipes
+        .find((r) => r.recipeId === id)!
+        .parts.map((p) => [p.key, Number(p.quantity)]),
+    );
+  };
+  expect(await of(porridge)).toEqual({ [oats + ":" + quaker]: 50 });
+  // a line without marca added, then moved onto Quaker: one line, both quantities
+  await part(porridge, 1, oats, "30");
+  expect(await of(porridge)).toEqual({ [oats + ":" + quaker]: 50, [oats]: 30 });
+  expect(await setRecipeFoodBrand(db, a, porridge, oats, quaker)).toBe(true);
+  expect(await of(porridge)).toEqual({ [oats + ":" + quaker]: 80 });
+  // and back to «marca non indicata»
+  expect(await setRecipeFoodBrand(db, a, porridge, oats + ":" + quaker, null)).toBe(true);
+  expect(await of(porridge)).toEqual({ [oats]: 80 });
+});

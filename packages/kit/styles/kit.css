@@ -7353,6 +7353,21 @@ html {
 .k-box.bands .k-iname {
   cursor: pointer;
 }
+/* his §311: a line's marca that holds (a drop-down) stays the name's small grey tail — it shrinks
+   and clips, the name keeps its room */
+.k-iname > .k-misnum {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 45%;
+  overflow: hidden;
+}
+.k-iname > .k-misnum > .k-meta {
+  min-width: 0;
+}
+.k-iname > .k-factsel {
+  flex: 1 1 auto;
+  min-width: 0;
+}
 /* what «Come valutiamo» says of the picked tile (his §195): a row under it, in its colour */
 .k-cwhy {
   grid-column: 1 / -1;

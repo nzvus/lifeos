@@ -7,6 +7,7 @@
  * out. The first row adds one. The kit knows no type (PAT-81): rows, words and callbacks.
  */
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { ChoiceHold } from "./FactRow";
 import { Glyph } from "./Glyph";
 import { usePartLight } from "./part-light";
 import { dragShift, type Drag } from "./swipe-axis";
@@ -15,6 +16,13 @@ export type IngredientRow = {
   key: string;
   name: string;
   meta?: string;
+  /** Its marca changed by a hold on it (his §311, Q-51 (a)): the drop-down of its cibo's marche. */
+  metaChoose?: {
+    value: string;
+    options: readonly { value: string; label: string }[];
+    save: (value: string) => Promise<string | null>;
+    label: string;
+  };
   /** Its amount as shown («120 g»), its number and unit for the field. */
   amount: string;
   value: number;
@@ -182,7 +190,17 @@ function Row({
           {...(bg ? { style: { background: bg } } : {})}
         >
           <span className="k-clip">{r.name}</span>
-          {r.meta && <span className="k-meta k-clip">{r.meta}</span>}
+          {r.meta &&
+            (r.metaChoose ? (
+              <ChoiceHold
+                label={r.metaChoose.label}
+                shown={r.meta}
+                choose={r.metaChoose}
+                face="k-meta k-clip"
+              />
+            ) : (
+              <span className="k-meta k-clip">{r.meta}</span>
+            ))}
         </span>
         <span className="k-iqty" role="cell">
           {editing ? (

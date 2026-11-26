@@ -3450,6 +3450,18 @@
     `LIFEOS/review/2026-11-26/ex-open-320.png`, `ex-held-320.png` — his eyes first (design.md
     rule 3). Left: an ingrediente's marca inside a pasto.
 
+316. **26 Nov, the same «yc»: an ingrediente's marca inside a pasto (the last of Q-51 (a)).**
+    Built on #393, decided by Claude (undo: revert the commit): a pasto's own line, when its
+    cibo has marche, holds its marca — the drop-down «Nessuna marca» + its cibo's marche; a pick
+    moves the line, its quantity kept; a line already on that marca takes both quantities
+    (`setRecipeFoodBrand`, a DB test); «Salvato · Annulla», Annulla puts the old marca back.
+    A line from a parent pasto does not hold (it changes in the parent, MOD-23). «Nessuna marca»
+    is a new word, since «marca non indicata» is the name of real imported marche. Checked on
+    his local data: Porridge proteico › Lamponi surgelati «Lidl» → «Cotti», Annulla → «Lidl»
+    after a reload. Found in the critic pass and fixed: the held marca pushed the cibo's name
+    out of its tile. Not fixed, named: a pasto's quantity typed in place still says no «Salvato
+    · Annulla» (older than this change). Photos: `meal-shut-320.png`, `meal-held-320.png`.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

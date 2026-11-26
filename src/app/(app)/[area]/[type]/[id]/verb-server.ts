@@ -20,7 +20,14 @@ import {
   estimateSet,
   setPack,
 } from "./food-actions";
-import { kinAddChild, kinAddParent, kinStep, newPasto, pastoFood } from "./kin-actions";
+import {
+  kinAddChild,
+  kinAddParent,
+  kinStep,
+  newPasto,
+  pastoFood,
+  pastoFoodBrand,
+} from "./kin-actions";
 
 export const VERB_SERVER = {
   run: objectVerb,
@@ -29,7 +36,13 @@ export const VERB_SERVER = {
   merge: objectMerge,
   edit: objectEdit,
   rename: objectRename,
-  kin: { step: kinStep, addParent: kinAddParent, addChild: kinAddChild, food: pastoFood },
+  kin: {
+    step: kinStep,
+    addParent: kinAddParent,
+    addChild: kinAddChild,
+    food: pastoFood,
+    brand: pastoFoodBrand,
+  },
   make: { cibo: newCibo, ciboFromCode: newCiboFromCode, pasto: newPasto },
   brand: {
     add: addBrand,

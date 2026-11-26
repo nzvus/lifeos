@@ -428,6 +428,21 @@ export async function makeVariantOf(
   return true;
 }
 
+/** A pasto's foods written; a variant keeps storing only its differences from its base (ADR-0060). */
+async function writeOwnParts(
+  db: Db,
+  owner: Owner,
+  id: string,
+  { family, partsOf }: Awaited<ReturnType<typeof readRecipeFamily>>,
+  next: Part[],
+): Promise<void> {
+  const baseId = family.get(id)?.parentId;
+  const base = baseId && family.has(baseId) ? partsOf(baseId) : null;
+  await db.transaction((tx) =>
+    rewriteParts(tx as unknown as Db, owner, id, base ? partsDiff(base, next) : next),
+  );
+}
+
 /**
  * A pasto's food changed in place (his §169: «le quantità devono poter essere modificate… in
  * place»): `key` is the choice's key (`food` or `food:product`); a quantity sets it (adding the food
@@ -443,7 +458,8 @@ export async function setRecipeFood(
   key: string,
   quantity: number | null,
 ): Promise<boolean> {
-  const { family, partsOf } = await readRecipeFamily(db, owner);
+  const fam = await readRecipeFamily(db, owner);
+  const { family, partsOf } = fam;
   const mine = partsOf(id);
   const [food, product] = key.split(":") as [string, string | undefined];
   if (!mine || family.has(food)) return false;
@@ -468,10 +484,75 @@ export async function setRecipeFood(
         defaults: product ? { preferredProduct: product } : {},
       },
     ];
-  const baseId = family.get(id)?.parentId;
-  const base = baseId && family.has(baseId) ? partsOf(baseId) : null;
-  await db.transaction((tx) =>
-    rewriteParts(tx as unknown as Db, owner, id, base ? partsDiff(base, next) : next),
+  await writeOwnParts(db, owner, id, fam, next);
+  return true;
+}
+
+/**
+ * A pasto's food changed to another of its marche, or to none (his §311: «nome marca» edited on
+ * its tile; Q-51 (a)): its own line `key` (`food` or `food:product`) now names `product` (null:
+ * «marca non indicata»), its quantity kept; a line already there with that marca takes both
+ * quantities. Only its own line: a parent's food changes in the parent (MOD-23). False when the
+ * pasto is not his live one, it has no such own line, or the marca is the same.
+ */
+export async function setRecipeFoodBrand(
+  db: Db,
+  owner: Owner,
+  id: string,
+  key: string,
+  product: string | null,
+): Promise<boolean> {
+  const fam = await readRecipeFamily(db, owner);
+  const { family, partsOf } = fam;
+  const mine = partsOf(id);
+  const [food, from] = key.split(":") as [string, string | undefined];
+  if (!mine || family.has(food) || (from ?? null) === product) return false;
+  const brandOf = (p: Part) =>
+    (p.defaults["preferredProduct"] as string | undefined) ?? null;
+  const at = mine.findIndex(
+    (p) => p.partItemId === food && brandOf(p) === (from ?? null),
   );
+  if (at < 0) return false;
+  if (product !== null) {
+    // the marca must be one of this cibo's, live, of his
+    const [ok] = await db
+      .select({ id: catalogItems.id })
+      .from(catalogItems)
+      .where(
+        and(
+          ownedBy(catalogItems, owner),
+          eq(catalogItems.id, product),
+          eq(catalogItems.parentId, food),
+          eq(catalogItems.catalog, "product"),
+          isNull(catalogItems.deletedAt),
+        ),
+      );
+    if (!ok) return false;
+  }
+  const moved = mine[at]!;
+  const { preferredProduct: _gone, ...rest } = moved.defaults;
+  void _gone;
+  const defaults = product ? { ...rest, preferredProduct: product } : rest;
+  const twin = mine.findIndex(
+    (p, i) => i !== at && p.partItemId === food && brandOf(p) === product,
+  );
+  const next: Part[] =
+    twin < 0
+      ? mine.map((p, i) => (i === at ? { ...p, defaults } : p))
+      : mine.flatMap((p, i) =>
+          i === at
+            ? []
+            : i === twin
+              ? [
+                  {
+                    ...p,
+                    quantity: String(
+                      +(Number(p.quantity) + Number(moved.quantity)).toFixed(2),
+                    ),
+                  },
+                ]
+              : [p],
+        );
+  await writeOwnParts(db, owner, id, fam, next);
   return true;
 }
