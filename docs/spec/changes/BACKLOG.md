@@ -85,8 +85,17 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Waiting for you
 
+- **R-312, on your account** (only you hold the production URL): run
+  `DATABASE_URL='<direct URL>' npm run fill:foods -- scripts/data/foods-fill-2026-11-26.json --email <your email>`,
+  read the «+» lines, then the same with `--write`.
+
 ## Decided by Claude
 
+- **Run of 26 Nov, «ap yc»** (#392; each undo in proposal §312–§313): R-311 begun — the tiles
+  listed, a marca's name and an esercizio's title renamed by a hold; Q-51 asked for the choice
+  tiles. His R-312: a line reads its marca's kinds and micros first; `npm run fill:foods` with a
+  USDA-sourced data file; three cooked marche, not new cibi (they exist). Not reached: Q-50's
+  esercizio slice.
 - **25 Nov, his «yc» on the next work** (proposal §309; undo: pick another, nothing built):
   R-296 (c) first — the only candidate with no wait; R-296 (a)(b) after the sessione (Q-45 (a)),
   R-267 after the types (Q-41 (a)). Its study is written; Q-50 asked.
@@ -203,7 +212,9 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   broccoli, each with a «cotte/cotti» marca carrying the cooked values (fewer vitamins). Claude
   cannot write his production account (memory plan-entries-not-catalog), so: a script, dry run
   by default, that he runs with `--write` (as `scripts/import-sessions.ts`), fed by a data file
-  whose every number cites its source.
+  whose every number cites its source. *Built 26 Nov (proposal §313, #392): the marca-first
+  read, `npm run fill:foods`, the data file; left: the 38 cibi with no generic record (a label
+  photo or OFF each), iodine and the protein / carb / fibre kinds (no table has them).*
 
 - **R-311** His 25 Nov (proposal §311, verbatim there): «si deve poter cambiare qualsiasi tile
   che apporta un dato», «come per i titoli» — every tile of an Elenco object page that shows a

@@ -19,6 +19,7 @@
     "db:generate": "drizzle-kit generate",
     "load:export": "tsx --env-file-if-exists=.env.local scripts/load-export.ts",
     "import:sessions": "tsx --env-file-if-exists=.env.local scripts/import-sessions.ts",
+    "fill:foods": "tsx --env-file-if-exists=.env.local scripts/fill-foods.ts",
     "shots": "playwright test",
     "map": "node scripts/map.mjs",
     "shots:update": "playwright test --update-snapshots"

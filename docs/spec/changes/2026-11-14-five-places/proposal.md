@@ -3406,6 +3406,30 @@
     His words in the same run (verbatim in `BACKLOG.md` R-312): fill every field of every cibo,
     new carote, lamponi, broccoli with a cooked marca, the omega-3 of the noci.
 
+313. **26 Nov, «ap yc» run: R-312 (his words of the same day, `BACKLOG.md`).** Found on his 26 Nov
+    export (all 125 cibi checked, not sampled): Carote, Broccoli surgelati and Lamponi surgelati
+    **already exist**; Noci **already has** omega-3 (9,6 g per 100); vitamin A is empty on every
+    cibo; 20 cibi have no micros at all; the old estimates name no table («stima dell'agente»).
+    And a bug: a day read the kinds and micros of a line's cibo only, never of its marca — a
+    cooked marca would have changed nothing. Decided by Claude, each with its undo:
+    (a) a line reads its marca's own estimate per field, else its cibo's (PAT-17), as the
+    composer already did — `lineEstimates` in `core/food/kinds.ts` (undo: revert the commit).
+    (b) No new cibi (they would be doubles): a marca «Cotte» / «Cotti» under each of the three
+    (undo: archive the marca). Its micros = its cibo's own value × the USDA retention factor of
+    the way it is cooked (Release 6: carote 3455 roots boiled and drained, broccoli 3789 cooked
+    from frozen, lamponi 0155 fruit stewed): vit C 65 / 80 / 70 %, folate 65 / 70 / 50 %, vit A
+    90 / 90 / 75 %; its label values are the cibo's (only the vitamins differ, «così che considero
+    meno vitamine»). If he cooks them another way, the factor changes (one line in the file).
+    (c) The fill: each empty field from one named USDA SR Legacy record matched by hand for 87
+    generic cibi; never over a value he has. Vit A, C, D, B12, folate, Ca, Fe, Mg, K, Se; the fat
+    kinds scaled to his label fat (they are shares), his label saturates kept as `fat_sfa`.
+    Not in USDA, left empty: iodine, protein quality, carb and fibre kinds. 38 cibi have no
+    generic match (branded composites, supplements, drinks; listed by the generator) and stay.
+    (d) Claude cannot write his account: `npm run fill:foods` (dry run first, `--write`), as
+    `import-sessions`. Checked on the local copy of his 25 Nov data: 191 values written, 998 of
+    his kept, a second run writes nothing; Carote › «Cotte» picked in the Elenco: the voto goes
+    65 → 63 (densità ✓ → −2), the label values the same.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
