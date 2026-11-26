@@ -77,9 +77,9 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Waiting for you
 
-- **R-312, on your account** (only you hold the production URL): run
-  `DATABASE_URL='<direct URL>' npm run fill:foods -- scripts/data/foods-fill-2026-11-26.json --email <your email>`,
-  read the «+» lines, then the same with `--write`.
+- **R-312, check after your write** (he wrote «written yc», 26 Nov evening): one export from the
+  app (Profilo → I tuoi dati → Esporta) into `LIFEOS/exports/`; Claude then counts vitamin A on
+  the cibi and finds the three «Cotte/Cotti» marche before calling R-312 done.
 
 ## Decided by Claude
 
