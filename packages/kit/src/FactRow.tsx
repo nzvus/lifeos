@@ -40,7 +40,7 @@ export function FactRow({ facts, label }: { facts: readonly Fact[]; label: strin
         <span key={f.key} className={"k-fact" + (f.doubt ? " doubt" : "")}>
           <span className="k-factlabel">{f.label}</span>
           {f.choose ? (
-            <ChoiceFact label={f.label} shown={f.shown} choose={f.choose} />
+            <ChoiceHold label={f.label} shown={f.shown} choose={f.choose} />
           ) : f.edit ? (
             <MisuraNumber
               value={f.edit.value}
@@ -57,15 +57,20 @@ export function FactRow({ facts, label }: { facts: readonly Fact[]; label: strin
   );
 }
 
-/** A choice tile's value (Q-51 (a)): a hold, the drop-down in its place; a pick saves, leaving shuts. */
-function ChoiceFact({
+/**
+ * A choice shown as words (Q-51 (a)): a hold, the drop-down in its place; a pick saves, leaving
+ * shuts. A fact's value, or an ingredient's marca (`face` its words' class).
+ */
+export function ChoiceHold({
   label,
   shown,
   choose,
+  face = "k-factv",
 }: {
   label: string;
   shown: string;
   choose: NonNullable<Fact["choose"]>;
+  face?: string;
 }) {
   const [editing, setEditing] = useState(!!choose.open);
   const [busy, setBusy] = useState(false);
@@ -97,7 +102,7 @@ function ChoiceFact({
           setEditing(true);
         }}
       >
-        <span className="k-factv">{shown}</span>
+        <span className={face}>{shown}</span>
       </button>
     );
   return (

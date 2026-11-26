@@ -20,6 +20,7 @@ import {
   type PlanAction,
 } from "@lifeos/kit";
 import { useObjectVerbs, type VerbServer } from "@/features/objects/use-object-verbs";
+import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
 import { ExercisePlanBox, FoodPlanBox } from "./boxes";
 import { MealKin } from "./MealKin";
@@ -331,6 +332,19 @@ function List({
   const rows = listRows(lists[tab], query, sort);
   // what «+ Aggiungi un ingrediente» searches (§169): the cibi and their marche, most used first
   const cibi = lists.foods.map((f) => ({ id: f.key, name: f.name, uses: f.uses }));
+  // each cibo's marche, for a pasto line's marca held (his §311, Q-51 (a))
+  const brandsOf = new Map(
+    lists.foods.flatMap((f) =>
+      f.foodId && f.products?.length
+        ? [
+            [
+              f.foodId,
+              f.products.flatMap((p) => (p.id ? [{ id: p.id, name: p.name }] : [])),
+            ] as const,
+          ]
+        : [],
+    ),
+  );
   const pasti = lists.meals.flatMap((m) =>
     m.meal ? [{ id: m.meal.id, name: m.name, uses: m.uses }] : [],
   );
@@ -442,6 +456,8 @@ function List({
                           ingredients={r.meal.ingredients}
                           cibi={cibi}
                           server={server.kin}
+                          brandsOf={brandsOf}
+                          said={(undo) => verbs.say(common.states.saved, undo)}
                         />
                       ),
                     }
