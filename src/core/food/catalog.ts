@@ -300,13 +300,24 @@ export async function readFoodFormats(
   }));
 }
 
-export type Pack = { id: string; name: string; size: number | null };
+export type Pack = {
+  id: string;
+  name: string;
+  size: number | null;
+  /** The whole pack's price in cents on `day` (his Q-52 (a)): its latest per shop, the median. */
+  cents?: number | null;
+};
 
 /**
  * Every live format by its product (ADR-0060), in one read for the Elenco's boxes: a marca's
  * packs («500 g», «1 kg»; his §217 «grammi», §221), each with its size when known.
  */
-export async function readPacks(db: Db, owner: Owner): Promise<Map<string, Pack[]>> {
+export async function readPacks(
+  db: Db,
+  owner: Owner,
+  /** With a day, each pack's price on it too. */
+  day?: IsoDate,
+): Promise<Map<string, Pack[]>> {
   const rows = await db
     .select({
       id: catalogItems.id,
@@ -338,13 +349,46 @@ export async function readPacks(db: Db, owner: Owner): Promise<Map<string, Pack[
   const size = new Map(
     sizes.map((x) => [x.itemId, x.num === null ? null : Number(x.num)]),
   );
+  const per100 = day
+    ? formatPrices(
+        await db
+          .select({
+            formatId: priceObservations.formatId,
+            shop: priceObservations.shop,
+            day: priceObservations.day,
+            cents: priceObservations.cents,
+            packageQty: priceObservations.packageQty,
+          })
+          .from(priceObservations)
+          .where(
+            and(
+              ownedBy(priceObservations, owner),
+              inArray(
+                priceObservations.formatId,
+                rows.map((r) => r.id),
+              ),
+            ),
+          ),
+        day,
+      )
+    : null;
   const by = new Map<string, Pack[]>();
   for (const r of rows)
-    if (r.productId)
+    if (r.productId) {
+      const n = size.get(r.id) ?? null;
+      const p = per100?.get(r.id);
       by.set(r.productId, [
         ...(by.get(r.productId) ?? []),
-        { id: r.id, name: r.name, size: size.get(r.id) ?? null },
+        {
+          id: r.id,
+          name: r.name,
+          size: n,
+          ...(per100
+            ? { cents: p && n ? Math.round(p.times(n).div(100).toNumber()) : null }
+            : {}),
+        },
       ]);
+    }
   return by;
 }
 

@@ -7,7 +7,7 @@
  */
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Db } from "../db/db";
-import { catalogItems, catalogValues } from "../db/schema";
+import { catalogItems, catalogValues, priceObservations } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { LABEL_FIELDS } from "../kinds/catalog";
 import { SNAPSHOT_FIELDS } from "./choices";
@@ -247,6 +247,71 @@ export async function setEstimate(
       source: old?.source ?? null,
       confidence: old?.confidence ?? null,
     };
+  });
+}
+
+/**
+ * A pack's price typed in place (his Q-52 (a), §317: «alcune confezioni hanno prezzi diversi»):
+ * stored as a purchase of that pack today, shop unnamed, source «manual» — so it is its latest
+ * price beside any shop's (core/food/cost). Typed twice the same day, the second replaces the
+ * first. Answers the price it replaced that day (for «Annulla»; null: none), or "gone" when the
+ * pack is not a live one of the owner, or has no size.
+ */
+export async function setPackPrice(
+  db: Db,
+  owner: Owner,
+  formatId: string,
+  cents: number,
+  day: string,
+): Promise<{ before: number | null } | "gone"> {
+  return db.transaction(async (tx) => {
+    const [f] = await tx
+      .select({ id: catalogItems.id })
+      .from(catalogItems)
+      .where(
+        and(
+          ownedBy(catalogItems, owner),
+          eq(catalogItems.id, formatId),
+          eq(catalogItems.catalog, "format"),
+          isNull(catalogItems.deletedAt),
+        ),
+      );
+    if (!f) return "gone";
+    const vals = await tx
+      .select({
+        field: catalogValues.field,
+        num: catalogValues.num,
+        text: catalogValues.text,
+      })
+      .from(catalogValues)
+      .where(and(ownedBy(catalogValues, owner), eq(catalogValues.itemId, formatId)));
+    const size = vals.find((v) => v.field === "size")?.num;
+    if (!size) return "gone";
+    const unit = vals.find((v) => v.field === "unit")?.text ?? "g";
+    const same = and(
+      ownedBy(priceObservations, owner),
+      eq(priceObservations.formatId, formatId),
+      eq(priceObservations.day, day),
+      eq(priceObservations.shop, ""),
+      eq(priceObservations.source, "manual"),
+    );
+    const [was] = await tx
+      .select({ cents: priceObservations.cents })
+      .from(priceObservations)
+      .where(same);
+    await tx.delete(priceObservations).where(same);
+    if (cents > 0)
+      await tx.insert(priceObservations).values({
+        userId: owner.id,
+        formatId,
+        shop: "",
+        day,
+        cents: Math.round(cents),
+        packageQty: size,
+        unit,
+        source: "manual",
+      });
+    return { before: was?.cents ?? null };
   });
 }
 

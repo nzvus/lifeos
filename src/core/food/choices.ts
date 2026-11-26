@@ -194,7 +194,8 @@ export function foodChoices(
           ...base,
           ...per.get(p.id),
           ...(typed.has(p.id) || prices.has(f.id + ":" + p.id)
-            ? { [PRICE_FIELD]: typed.get(p.id) ?? prices.get(f.id + ":" + p.id)! }
+            ? // his Q-52 (a): its packs' prices first, its typed one when no pack has a price
+              { [PRICE_FIELD]: prices.get(f.id + ":" + p.id) ?? typed.get(p.id)! }
             : {}),
         },
         // its own kinds over its cibo's (his §224: a value typed on a marca stays on it)

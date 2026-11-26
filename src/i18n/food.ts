@@ -55,6 +55,8 @@ export const food = {
       price: "€/kg",
       packs: "Confezioni",
       pack: "Confezione",
+      /** A pack's price tile (his Q-52 (a)): «Prezzo 500 g». */
+      packPrice: (pack: string) => "Prezzo " + pack,
       newPack: "+ Confezione",
       group: "Gruppo",
       /** «Di solito» (PAT-107): his usual quantity; the tile's small label says its source. */
@@ -94,6 +96,8 @@ export const food = {
     packBad: "Scrivi quanti grammi ha la confezione.",
     /** A size this marca already has (his §317). */
     packTaken: "Questa confezione c'è già.",
+    /** A pack's price that is not one (his Q-52 (a)). */
+    priceBad: "Scrivi il prezzo in euro, per esempio 1,29.",
     estimateBad: "Scrivi un numero, 0 o più.",
     codeGone: "Open Food Facts non lo dà più: riprova tra poco.",
     /** The barcode band (his §226). */

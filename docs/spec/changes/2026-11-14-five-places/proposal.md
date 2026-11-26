@@ -3468,6 +3468,15 @@
     ecc. e poi come funzionano0 le confezioni? alcune confezioni hanno prezzi diversi. e poi nei
     pasti devo poter selezionare la marca usata dell'ingrediente xosi come la sua confezione.»
 
+318. **26 Nov, his «yc» on Q-52 and Q-53: (a) each.** Q-52 built on #395 (decided by Claude,
+    undo: revert): each pack has a price tile beside its size («Prezzo 250 g»), held to type
+    euros — stored as a purchase of that pack today (shop unnamed, «manual»; the same day again
+    replaces it); a marca's €/kg now comes from its packs' purchases first, its typed price only
+    when no pack has one (§221's «typed wins» reversed by this pick), and its €/kg tile is not
+    typed while a pack has a price. Checked on his local data: Savoiardi › Sondey 250 g = 1,29 €
+    → €/kg 5,16 (129 ÷ 250 × 1000), kept after a reload. Photo `packprice-320.png`. Also fixed
+    there (§317): a marca's own price was hidden when equal to its cibo's; a duplicate pack crashed.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

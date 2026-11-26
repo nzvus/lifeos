@@ -58,7 +58,7 @@ export async function readLibrary(
     readRecipeChoices(db, owner, today, foods, ELENCO_USE_DAYS),
     readExercises(db, owner),
     readExerciseLog(db, owner),
-    scoreFoods ? readPacks(db, owner) : Promise.resolve(new Map<string, Pack[]>()),
+    scoreFoods ? readPacks(db, owner, today) : Promise.resolve(new Map<string, Pack[]>()),
   ]);
   // Read once for whichever list is judged: the foods per 100 kcal, the pasti per porzione.
   const refs =

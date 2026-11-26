@@ -72,6 +72,11 @@ export type VerbServer = {
       unit: "g" | "ml",
     ) => Promise<string | null>;
     setPack: (formatId: string, size: number, unit: "g" | "ml") => Promise<string | null>;
+    /** A pack's price in € typed in its box (his Q-52 (a)): a purchase today; `before` for undo. */
+    packPrice?: (
+      formatId: string,
+      euros: number,
+    ) => Promise<{ refused: string } | { before: number | null }>;
     /** A barcode asked in the band, and the marca Open Food Facts gives for it (his §226). */
     lookup: (code: string) => Promise<BarcodeAnswer>;
     fromCode: (foodId: string, code: string) => Promise<{ ok: boolean; say: string }>;

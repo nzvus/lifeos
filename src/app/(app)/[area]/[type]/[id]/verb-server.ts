@@ -19,6 +19,7 @@ import {
   newCiboFromCode,
   estimateSet,
   setPack,
+  packPrice,
 } from "./food-actions";
 import {
   kinAddChild,
@@ -48,6 +49,7 @@ export const VERB_SERVER = {
     add: addBrand,
     addPack,
     setPack,
+    packPrice,
     estimate: estimateSet,
     lookup: barcodeLookup,
     fromCode: addBrandFromCode,
