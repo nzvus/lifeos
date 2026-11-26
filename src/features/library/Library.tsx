@@ -477,6 +477,12 @@ function List({
                         verbs.rename!(r.obj!.type, r.obj!.id, name),
                     }
                   : {})}
+                {...(r.obj && verbs.editValue
+                  ? {
+                      onEdit: (key: string, v: string | number) =>
+                        verbs.editValue!(r.obj!.type, r.obj!.id, key, v),
+                    }
+                  : {})}
                 r={{ ...r, exercise: r.exercise }}
                 entry={row(tab, r, value(r))}
                 actions={acts(r)}

@@ -74,7 +74,12 @@ export type LibraryRow = {
     missing: string[];
   };
   /** An esercizio: its best e1RM per session, oldest first, and its facts in words (§130 next). */
-  exercise?: { trend: { d: string; v: number }[]; facts: string[] };
+  exercise?: {
+    trend: { d: string; v: number }[];
+    facts: string[];
+    /** Its own values, each a tile changed in place (his §311, Q-51 (a)); null = not set. */
+    set?: ExerciseSet;
+  };
   /** An «assunzione» (FD-64): no kcal shown on its row (his §240). */
   intake?: true;
   /** A cibo's usual quantity (MOD-51, PAT-107): his own, else learnt; each meal with 3 of its own. */
@@ -497,12 +502,24 @@ export function mealPage(
 }
 
 /** The exercises, each with its sessions (uses), its last day and the latest e1RM it has. */
+/** An esercizio's own values the Elenco shows as tiles (MOD-01 fields; TR-02, TR-13). */
+export type ExerciseSet = {
+  pattern: string | null;
+  equipment: string | null;
+  sides: string | null;
+  loadStepKg: number | null;
+  restS: number | null;
+};
+
 export function exerciseRows(
   exercises: readonly {
     id: string;
     name: string;
     pattern?: string | null;
     equipment?: string | null;
+    sides?: string | null;
+    loadStepKg?: number | null;
+    restS?: number | null;
     aliases?: readonly string[];
   }[],
   log: ReadonlyMap<string, readonly ExerciseSession[]>,
@@ -530,7 +547,17 @@ export function exerciseRows(
       ...(x.aliases?.length ? { also: x.aliases.join(" ") } : {}),
       uses: sessions.length,
       values: latest ? { e1rm: latest } : {},
-      exercise: { trend, facts: factWords(x) },
+      exercise: {
+        trend,
+        facts: factWords(x),
+        set: {
+          pattern: x.pattern ?? null,
+          equipment: x.equipment ?? null,
+          sides: x.sides ?? null,
+          loadStepKg: x.loadStepKg ?? null,
+          restS: x.restS ?? null,
+        },
+      },
       of: {
         ...(x.pattern ? { pattern: x.pattern } : {}),
         ...(x.equipment ? { equipment: x.equipment } : {}),
