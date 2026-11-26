@@ -3384,6 +3384,28 @@
     rule — a pasto's macros are computed (totals = parts), never edited; its ingredienti, their
     quantità, its name, a marca's name and details are stored, each edited on its tile.
 
+312. **26 Nov, «ap yc» run: R-311 begun — every data tile of the Elenco, listed from the code.**
+    Each tile, its field, and whether a long press («come per i titoli», his §241 (e)) edits it:
+    | Box | Tile | Field | Held edits it |
+    |---|---|---|---|
+    | pasto | title | name | yes (before) |
+    | pasto | ingredienti, quantità | its lines | yes, typed in place; «+» adds, a swipe takes out (before) |
+    | pasto | the misure, kcal and macros | computed (totals = parts) | never, his §311 |
+    | pasto | an ingrediente's marca | the line's product | **no — Q-51** |
+    | cibo | title · values per 100 · kinds and micro · price · packs · Di solito · NOVA | stored | yes (before) |
+    | cibo | a marca's tile (its name) | product name | **yes, built now** |
+    | cibo | a marca's values | the marca's own | yes (before) |
+    | cibo | group | `group` choice | **no — Q-51** |
+    | esercizio | title | name | **yes, built now** (the cibo's and pasto's had it, his never) |
+    | esercizio | pattern · equipment · sides | choices | **no — Q-51** |
+    | esercizio | e1RM trend | learnt | never (no value it comes from) |
+    Built on #392, decided by Claude (undo: revert the commit): `VariantRow` tiles hold to rename
+    (PAT-13), the field filled in its tone (his §251), the «+» kept in view; checked on the local
+    copy of his data: «Lidl» held → «Lidl X» saved, «Salvato · Annulla», kept after a reload, put
+    back. Left for his pick (Q-51): a choice held in place — the kit has no such tile yet.
+    His words in the same run (verbatim in `BACKLOG.md` R-312): fill every field of every cibo,
+    new carote, lamponi, broccoli with a cooked marca, the omega-3 of the noci.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

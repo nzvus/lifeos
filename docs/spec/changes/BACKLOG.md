@@ -10,6 +10,14 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+- **Q-51** R-311 (proposal §312): three tiles hold a choice, not a number or a name — a cibo's
+  group, an esercizio's pattern · equipment · sides, an ingrediente's marca inside a pasto. Held,
+  what should they become? **(a) recommended**: the tile becomes the kit's drop-down `Field` in
+  place (his 15 Nov: a growing choice is always a drop-down), the pick saves with «Salvato ·
+  Annulla» — one new kit piece, `ChoiceFact`, in `/kit` first; (b) a row of tiles of the choices
+  opens under it, the one on in its tone; (c) leave them shown only. Built as photos first
+  (design.md rule 3).
+
 - **R-291** His gym notes of 25 Nov (proposal §291), bugs to find with his data before any design:
   (a) «Quanto interrompi la sessione gym per poi riprendere, la tile è ancora della vecchia
   versione» — *built 25 Nov on #387 (§293)*; (b) «i volumi e durate e
@@ -185,6 +193,17 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   touched; (c) leave the voti as they are until the instruments are done.
 
 ## Ready, in order
+
+- **R-312** His 26 Nov, during the «ap yc» run (verbatim): «comunque appena puoi voglio che mi
+  aggiusti gli ingredienti completando tutti i campi di ognuno. e mi crei anche un ingrediente
+  carote, magari "marca" come versione per quelle da cuocere, cosi che considero meno vitamine. lo
+  stesso per lamponi e broccoli. inoltre tipo nelle noci l'omega 3 e altre cose varie, insomma
+  tutto». Taken as (Claude): every cibo and marca of his gets each empty label field, kind and
+  micro filled from a named source table (never invented, PRD-22); new cibi carote, lamponi,
+  broccoli, each with a «cotte/cotti» marca carrying the cooked values (fewer vitamins). Claude
+  cannot write his production account (memory plan-entries-not-catalog), so: a script, dry run
+  by default, that he runs with `--write` (as `scripts/import-sessions.ts`), fed by a data file
+  whose every number cites its source.
 
 - **R-311** His 25 Nov (proposal §311, verbatim there): «si deve poter cambiare qualsiasi tile
   che apporta un dato», «come per i titoli» — every tile of an Elenco object page that shows a

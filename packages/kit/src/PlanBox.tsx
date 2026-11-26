@@ -210,6 +210,8 @@ export type PlanVariant = {
   /** Its chip: its name, and a short value beside it (a price). */
   label: string;
   meta?: string;
+  /** A long press on its chip renames it (his §311, PAT-13): a refusal, or null. */
+  onRename?: (name: string) => Promise<string | null>;
   /** What it changes in the head (its number, its voto). */
   head?: Partial<Pick<BoxEntry, "value" | "score" | "meta" | "strip">>;
   slots: PlanSlot[];
@@ -321,7 +323,7 @@ export function PlanBox({
   /** «+» on the variants' row: makes one with that name; a refusal to show, or null (§197). */
   onAddVariant?: (name: string) => Promise<string | null>;
   /** The variants' «+» and its name field's words, from the caller (PAT-81). */
-  variantWords?: { add: string; name: string };
+  variantWords?: { add: string; name: string; rename?: string };
   /** Open, before the variants and the names (a meal's four thin bars, a place's own line). */
   children?: ReactNode;
   /** Open, first: what can be done to it here (PAT-101), from its rows in `orca/actions.md`. */
@@ -440,6 +442,7 @@ export function PlanBox({
                 key: x.key,
                 label: x.label,
                 ...(x.meta ? { meta: x.meta } : {}),
+                ...(x.onRename ? { onRename: x.onRename } : {}),
               }))}
               on={key}
               onPick={setKey}
@@ -448,6 +451,7 @@ export function PlanBox({
                 row: variantsLabel,
                 add: variantWords?.add ?? "+",
                 name: variantWords?.name ?? "",
+                ...(variantWords?.rename ? { rename: variantWords.rename } : {}),
               }}
             />
           )}
