@@ -10,6 +10,18 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+- **Q-54** His §320: «molte cose create con i codici a barre non hanno voto». Found (all 20
+  barcode cibi of his 26 Nov export): a food's voto needs 6 known density nutrients (protein,
+  fibre, K, Ca, Fe, Mg, vit A, C, D, folate, omega-3; `MIN_DENSITY_NUTRIENTS`); Open Food Facts
+  gives the label (macros, sugar, salt), almost never micros, so 17 of 20 know 1–2 and get «non
+  so» (PRD-23). 5 of them get micros from his `fill:foods` write (Oats instant, Formaggio
+  grattugiato, mozzarella Brimi, Macinato di suino, Doppio concentrato). **(a) recommended**: a
+  barcode food (and any cibo without micros) takes its micros and fat kinds from the nearest
+  generic USDA record, picked by Claude from its name and OFF category, written by
+  `fill:foods`, its tiles marked «stima» (VIS-23); then the voto shows; new barcode foods
+  the same way, with a dry run he reads. (b) lower the minimum when the label is complete
+  (the cake problem returns); (c) leave «non so».
+
 - **R-291** His gym notes of 25 Nov (proposal §291), bugs to find with his data before any design:
   (a) «Quanto interrompi la sessione gym per poi riprendere, la tile è ancora della vecchia
   versione» — *built 25 Nov on #387 (§293)*; (b) «i volumi e durate e

@@ -3485,6 +3485,9 @@
     cost was checked by test, the line on his local data (Porridge › Lamponi → «Lidl · 500 g»,
     then put back). Not yet: a logged voce's line naming its pack (the composer), when he asks.
 
+320. **26 Nov, his words (verbatim):** «noto che molte cose create con i codici a barre non hanno
+    voto».
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
