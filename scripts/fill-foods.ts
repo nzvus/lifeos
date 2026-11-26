@@ -15,6 +15,7 @@ import { createDb, createLocalDb } from "../src/core/db/client";
 import { catalogItems, catalogValues } from "../src/core/db/schema";
 import { SNAPSHOT_FIELDS } from "../src/core/food/choices";
 import { createProduct, setEstimate } from "../src/core/food/edit";
+import { act } from "../src/core/verbs";
 import { ownerByEmailForLocalScript } from "../src/core/identity/local-admin";
 import { ownedBy } from "../src/core/identity/owner";
 
@@ -108,6 +109,15 @@ for (const f of data.fill) {
   steps.push({
     what: `${f.cibo} · ${f.field} = ${f.num}  [${f.source}]`,
     run: async (tx) => {
+      // a label value (fibre) through the edit verb, its source kept; a kind or micro as an estimate
+      if ((SNAPSHOT_FIELDS as readonly string[]).includes(f.field)) {
+        const r = await act(tx, owner, "edit", "food", c.id, {
+          values: { [f.field]: Number(f.num) },
+          sources: { [f.field]: as(f.source) },
+        });
+        if (!r.ok) throw new Error(`${f.cibo} ${f.field}: ${r.refused}`);
+        return;
+      }
       const r = await setEstimate(tx, owner, c.id, f.field, f.num, as(f.source));
       if (r === "gone" || r === "field") throw new Error(`${f.cibo} ${f.field}: ${r}`);
     },

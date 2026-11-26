@@ -1,0 +1,875 @@
+{
+  "fill": [
+    {
+      "cibo": "Amido di riso",
+      "field": "vitA",
+      "num": "0",
+      "source": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "vitC",
+      "num": "0",
+      "source": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "vitD",
+      "num": "0",
+      "source": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "b12",
+      "num": "0",
+      "source": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "folate",
+      "num": "4",
+      "source": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "ca",
+      "num": "10",
+      "source": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "fe",
+      "num": "0.35",
+      "source": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "mg",
+      "num": "35",
+      "source": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "k",
+      "num": "76",
+      "source": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "se",
+      "num": "15.1",
+      "source": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "fibre",
+      "num": "2.4",
+      "source": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "fat_mufa",
+      "num": "0.22",
+      "source": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched» · scaled to his fat ×0.493"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "fat_pufa6",
+      "num": "0.15",
+      "source": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched» · scaled to his fat ×0.493"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "fat_sfa",
+      "num": "0.1",
+      "source": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched» · label saturates"
+    },
+    {
+      "cibo": "Amido di riso",
+      "field": "fat_n3",
+      "num": "0.03",
+      "source": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched» · scaled to his fat ×0.493"
+    },
+    {
+      "cibo": "Crostatine cacaomb · Mulino Bianco",
+      "field": "vitC",
+      "num": "0",
+      "source": "estimate: nearest generic, USDA SR Legacy 167521 «Pie Crust, Cookie-type, Chocolate, Ready Crust»"
+    },
+    {
+      "cibo": "Crostatine cacaomb · Mulino Bianco",
+      "field": "b12",
+      "num": "0",
+      "source": "estimate: nearest generic, USDA SR Legacy 167521 «Pie Crust, Cookie-type, Chocolate, Ready Crust»"
+    },
+    {
+      "cibo": "Crostatine cacaomb · Mulino Bianco",
+      "field": "mg",
+      "num": "40",
+      "source": "estimate: nearest generic, USDA SR Legacy 167521 «Pie Crust, Cookie-type, Chocolate, Ready Crust»"
+    },
+    {
+      "cibo": "Crostatine cacaomb · Mulino Bianco",
+      "field": "k",
+      "num": "187",
+      "source": "estimate: nearest generic, USDA SR Legacy 167521 «Pie Crust, Cookie-type, Chocolate, Ready Crust»"
+    },
+    {
+      "cibo": "Crostatine cacaomb · Mulino Bianco",
+      "field": "se",
+      "num": "2.5",
+      "source": "estimate: nearest generic, USDA SR Legacy 167521 «Pie Crust, Cookie-type, Chocolate, Ready Crust»"
+    },
+    {
+      "cibo": "Crostatine cacaomb · Mulino Bianco",
+      "field": "fat_mufa",
+      "num": "14.21",
+      "source": "estimate: nearest generic, USDA SR Legacy 167521 «Pie Crust, Cookie-type, Chocolate, Ready Crust» · scaled to his fat ×0.981"
+    },
+    {
+      "cibo": "Crostatine cacaomb · Mulino Bianco",
+      "field": "fat_pufa6",
+      "num": "1.94",
+      "source": "estimate: nearest generic, USDA SR Legacy 167521 «Pie Crust, Cookie-type, Chocolate, Ready Crust» · scaled to his fat ×0.981"
+    },
+    {
+      "cibo": "Crostatine cacaomb · Mulino Bianco",
+      "field": "fat_sfa",
+      "num": "6.7",
+      "source": "estimate: nearest generic, USDA SR Legacy 167521 «Pie Crust, Cookie-type, Chocolate, Ready Crust» · label saturates"
+    },
+    {
+      "cibo": "Crostatine cacaomb · Mulino Bianco",
+      "field": "fat_trans",
+      "num": "0",
+      "source": "estimate: nearest generic, USDA SR Legacy 167521 «Pie Crust, Cookie-type, Chocolate, Ready Crust» · scaled to his fat ×0.981"
+    },
+    {
+      "cibo": "Crostatine cacaomb · Mulino Bianco",
+      "field": "fat_n3",
+      "num": "0.06",
+      "source": "estimate: nearest generic, USDA SR Legacy 167521 «Pie Crust, Cookie-type, Chocolate, Ready Crust» · scaled to his fat ×0.981"
+    },
+    {
+      "cibo": "Macinato misto di suino e bovino",
+      "field": "vitA",
+      "num": "3",
+      "source": "estimate: nearest generic, mean of USDA SR Legacy 167902 «Pork, fresh, ground, raw» + USDA SR Legacy 174036 «Beef, ground, 80% lean meat / 20% fat, raw»"
+    },
+    {
+      "cibo": "Macinato misto di suino e bovino",
+      "field": "vitC",
+      "num": "0.35",
+      "source": "estimate: nearest generic, mean of USDA SR Legacy 167902 «Pork, fresh, ground, raw» + USDA SR Legacy 174036 «Beef, ground, 80% lean meat / 20% fat, raw»"
+    },
+    {
+      "cibo": "Macinato misto di suino e bovino",
+      "field": "b12",
+      "num": "1.42",
+      "source": "estimate: nearest generic, mean of USDA SR Legacy 167902 «Pork, fresh, ground, raw» + USDA SR Legacy 174036 «Beef, ground, 80% lean meat / 20% fat, raw»"
+    },
+    {
+      "cibo": "Macinato misto di suino e bovino",
+      "field": "folate",
+      "num": "6",
+      "source": "estimate: nearest generic, mean of USDA SR Legacy 167902 «Pork, fresh, ground, raw» + USDA SR Legacy 174036 «Beef, ground, 80% lean meat / 20% fat, raw»"
+    },
+    {
+      "cibo": "Macinato misto di suino e bovino",
+      "field": "ca",
+      "num": "16",
+      "source": "estimate: nearest generic, mean of USDA SR Legacy 167902 «Pork, fresh, ground, raw» + USDA SR Legacy 174036 «Beef, ground, 80% lean meat / 20% fat, raw»"
+    },
+    {
+      "cibo": "Macinato misto di suino e bovino",
+      "field": "fe",
+      "num": "1.41",
+      "source": "estimate: nearest generic, mean of USDA SR Legacy 167902 «Pork, fresh, ground, raw» + USDA SR Legacy 174036 «Beef, ground, 80% lean meat / 20% fat, raw»"
+    },
+    {
+      "cibo": "Macinato misto di suino e bovino",
+      "field": "mg",
+      "num": "18",
+      "source": "estimate: nearest generic, mean of USDA SR Legacy 167902 «Pork, fresh, ground, raw» + USDA SR Legacy 174036 «Beef, ground, 80% lean meat / 20% fat, raw»"
+    },
+    {
+      "cibo": "Macinato misto di suino e bovino",
+      "field": "k",
+      "num": "278.5",
+      "source": "estimate: nearest generic, mean of USDA SR Legacy 167902 «Pork, fresh, ground, raw» + USDA SR Legacy 174036 «Beef, ground, 80% lean meat / 20% fat, raw»"
+    },
+    {
+      "cibo": "Macinato misto di suino e bovino",
+      "field": "se",
+      "num": "19.8",
+      "source": "estimate: nearest generic, mean of USDA SR Legacy 167902 «Pork, fresh, ground, raw» + USDA SR Legacy 174036 «Beef, ground, 80% lean meat / 20% fat, raw»"
+    },
+    {
+      "cibo": "Macinato misto di suino e bovino",
+      "field": "fibre",
+      "num": "0",
+      "source": "estimate: nearest generic, mean of USDA SR Legacy 167902 «Pork, fresh, ground, raw» + USDA SR Legacy 174036 «Beef, ground, 80% lean meat / 20% fat, raw»"
+    },
+    {
+      "cibo": "Macinato misto di suino e bovino",
+      "field": "fat_mufa",
+      "num": "7.99",
+      "source": "estimate: nearest generic, mean of USDA SR Legacy 167902 «Pork, fresh, ground, raw» + USDA SR Legacy 174036 «Beef, ground, 80% lean meat / 20% fat, raw» · scaled to his fat ×0.874"
+    },
+    {
+      "cibo": "Macinato misto di suino e bovino",
+      "field": "fat_pufa6",
+      "num": "0.91",
+      "source": "estimate: nearest generic, mean of USDA SR Legacy 167902 «Pork, fresh, ground, raw» + USDA SR Legacy 174036 «Beef, ground, 80% lean meat / 20% fat, raw» · scaled to his fat ×0.874"
+    },
+    {
+      "cibo": "Macinato misto di suino e bovino",
+      "field": "fat_sfa",
+      "num": "6.6",
+      "source": "estimate: nearest generic, mean of USDA SR Legacy 167902 «Pork, fresh, ground, raw» + USDA SR Legacy 174036 «Beef, ground, 80% lean meat / 20% fat, raw» · label saturates"
+    },
+    {
+      "cibo": "Macinato misto di suino e bovino",
+      "field": "fat_n3",
+      "num": "0.05",
+      "source": "estimate: nearest generic, mean of USDA SR Legacy 167902 «Pork, fresh, ground, raw» + USDA SR Legacy 174036 «Beef, ground, 80% lean meat / 20% fat, raw» · scaled to his fat ×0.874"
+    },
+    {
+      "cibo": "Midly Spice Chicken Wings · Culinea",
+      "field": "vitA",
+      "num": "12",
+      "source": "estimate: nearest generic, USDA SR Legacy 173630 «Chicken, broilers or fryers, wing, meat and skin, cooked, roasted»"
+    },
+    {
+      "cibo": "Midly Spice Chicken Wings · Culinea",
+      "field": "vitC",
+      "num": "0",
+      "source": "estimate: nearest generic, USDA SR Legacy 173630 «Chicken, broilers or fryers, wing, meat and skin, cooked, roasted»"
+    },
+    {
+      "cibo": "Midly Spice Chicken Wings · Culinea",
+      "field": "vitD",
+      "num": "0.2",
+      "source": "estimate: nearest generic, USDA SR Legacy 173630 «Chicken, broilers or fryers, wing, meat and skin, cooked, roasted»"
+    },
+    {
+      "cibo": "Midly Spice Chicken Wings · Culinea",
+      "field": "b12",
+      "num": "0.35",
+      "source": "estimate: nearest generic, USDA SR Legacy 173630 «Chicken, broilers or fryers, wing, meat and skin, cooked, roasted»"
+    },
+    {
+      "cibo": "Midly Spice Chicken Wings · Culinea",
+      "field": "folate",
+      "num": "9",
+      "source": "estimate: nearest generic, USDA SR Legacy 173630 «Chicken, broilers or fryers, wing, meat and skin, cooked, roasted»"
+    },
+    {
+      "cibo": "Midly Spice Chicken Wings · Culinea",
+      "field": "ca",
+      "num": "18",
+      "source": "estimate: nearest generic, USDA SR Legacy 173630 «Chicken, broilers or fryers, wing, meat and skin, cooked, roasted»"
+    },
+    {
+      "cibo": "Midly Spice Chicken Wings · Culinea",
+      "field": "fe",
+      "num": "0.84",
+      "source": "estimate: nearest generic, USDA SR Legacy 173630 «Chicken, broilers or fryers, wing, meat and skin, cooked, roasted»"
+    },
+    {
+      "cibo": "Midly Spice Chicken Wings · Culinea",
+      "field": "mg",
+      "num": "19",
+      "source": "estimate: nearest generic, USDA SR Legacy 173630 «Chicken, broilers or fryers, wing, meat and skin, cooked, roasted»"
+    },
+    {
+      "cibo": "Midly Spice Chicken Wings · Culinea",
+      "field": "k",
+      "num": "212",
+      "source": "estimate: nearest generic, USDA SR Legacy 173630 «Chicken, broilers or fryers, wing, meat and skin, cooked, roasted»"
+    },
+    {
+      "cibo": "Midly Spice Chicken Wings · Culinea",
+      "field": "se",
+      "num": "25.5",
+      "source": "estimate: nearest generic, USDA SR Legacy 173630 «Chicken, broilers or fryers, wing, meat and skin, cooked, roasted»"
+    },
+    {
+      "cibo": "Midly Spice Chicken Wings · Culinea",
+      "field": "fibre",
+      "num": "0",
+      "source": "estimate: nearest generic, USDA SR Legacy 173630 «Chicken, broilers or fryers, wing, meat and skin, cooked, roasted»"
+    },
+    {
+      "cibo": "Midly Spice Chicken Wings · Culinea",
+      "field": "fat_mufa",
+      "num": "5.16",
+      "source": "estimate: nearest generic, USDA SR Legacy 173630 «Chicken, broilers or fryers, wing, meat and skin, cooked, roasted» · scaled to his fat ×0.67"
+    },
+    {
+      "cibo": "Midly Spice Chicken Wings · Culinea",
+      "field": "fat_pufa6",
+      "num": "2.13",
+      "source": "estimate: nearest generic, USDA SR Legacy 173630 «Chicken, broilers or fryers, wing, meat and skin, cooked, roasted» · scaled to his fat ×0.67"
+    },
+    {
+      "cibo": "Midly Spice Chicken Wings · Culinea",
+      "field": "fat_sfa",
+      "num": "3.5",
+      "source": "estimate: nearest generic, USDA SR Legacy 173630 «Chicken, broilers or fryers, wing, meat and skin, cooked, roasted» · label saturates"
+    },
+    {
+      "cibo": "Midly Spice Chicken Wings · Culinea",
+      "field": "fat_trans",
+      "num": "0.06",
+      "source": "estimate: nearest generic, USDA SR Legacy 173630 «Chicken, broilers or fryers, wing, meat and skin, cooked, roasted» · scaled to his fat ×0.67"
+    },
+    {
+      "cibo": "Midly Spice Chicken Wings · Culinea",
+      "field": "fat_n3",
+      "num": "0.12",
+      "source": "estimate: nearest generic, USDA SR Legacy 173630 «Chicken, broilers or fryers, wing, meat and skin, cooked, roasted» · scaled to his fat ×0.67"
+    },
+    {
+      "cibo": "Muffins",
+      "field": "vitC",
+      "num": "0.9",
+      "source": "estimate: nearest generic, USDA SR Legacy 172765 «Muffins, blueberry, commercially prepared (Includes mini-muffins)»"
+    },
+    {
+      "cibo": "Muffins",
+      "field": "b12",
+      "num": "0.16",
+      "source": "estimate: nearest generic, USDA SR Legacy 172765 «Muffins, blueberry, commercially prepared (Includes mini-muffins)»"
+    },
+    {
+      "cibo": "Muffins",
+      "field": "mg",
+      "num": "10",
+      "source": "estimate: nearest generic, USDA SR Legacy 172765 «Muffins, blueberry, commercially prepared (Includes mini-muffins)»"
+    },
+    {
+      "cibo": "Muffins",
+      "field": "k",
+      "num": "121",
+      "source": "estimate: nearest generic, USDA SR Legacy 172765 «Muffins, blueberry, commercially prepared (Includes mini-muffins)»"
+    },
+    {
+      "cibo": "Muffins",
+      "field": "se",
+      "num": "8.2",
+      "source": "estimate: nearest generic, USDA SR Legacy 172765 «Muffins, blueberry, commercially prepared (Includes mini-muffins)»"
+    },
+    {
+      "cibo": "Muffins",
+      "field": "fibre",
+      "num": "1.1",
+      "source": "estimate: nearest generic, USDA SR Legacy 172765 «Muffins, blueberry, commercially prepared (Includes mini-muffins)»"
+    },
+    {
+      "cibo": "Muffins",
+      "field": "fat_mufa",
+      "num": "7.59",
+      "source": "estimate: nearest generic, USDA SR Legacy 172765 «Muffins, blueberry, commercially prepared (Includes mini-muffins)» · scaled to his fat ×1.574"
+    },
+    {
+      "cibo": "Muffins",
+      "field": "fat_pufa6",
+      "num": "10.88",
+      "source": "estimate: nearest generic, USDA SR Legacy 172765 «Muffins, blueberry, commercially prepared (Includes mini-muffins)» · scaled to his fat ×1.574"
+    },
+    {
+      "cibo": "Muffins",
+      "field": "fat_sfa",
+      "num": "8.1",
+      "source": "estimate: nearest generic, USDA SR Legacy 172765 «Muffins, blueberry, commercially prepared (Includes mini-muffins)» · label saturates"
+    },
+    {
+      "cibo": "Muffins",
+      "field": "fat_trans",
+      "num": "0.31",
+      "source": "estimate: nearest generic, USDA SR Legacy 172765 «Muffins, blueberry, commercially prepared (Includes mini-muffins)» · scaled to his fat ×1.574"
+    },
+    {
+      "cibo": "Muffins",
+      "field": "fat_n3",
+      "num": "1.62",
+      "source": "estimate: nearest generic, USDA SR Legacy 172765 «Muffins, blueberry, commercially prepared (Includes mini-muffins)» · scaled to his fat ×1.574"
+    },
+    {
+      "cibo": "Panettone with cream and chocolate",
+      "field": "vitC",
+      "num": "0",
+      "source": "estimate: nearest generic, USDA SR Legacy 172704 «Cake, pound, commercially prepared, butter (includes fresh and frozen)»"
+    },
+    {
+      "cibo": "Panettone with cream and chocolate",
+      "field": "b12",
+      "num": "0.36",
+      "source": "estimate: nearest generic, USDA SR Legacy 172704 «Cake, pound, commercially prepared, butter (includes fresh and frozen)»"
+    },
+    {
+      "cibo": "Panettone with cream and chocolate",
+      "field": "mg",
+      "num": "8",
+      "source": "estimate: nearest generic, USDA SR Legacy 172704 «Cake, pound, commercially prepared, butter (includes fresh and frozen)»"
+    },
+    {
+      "cibo": "Panettone with cream and chocolate",
+      "field": "k",
+      "num": "149",
+      "source": "estimate: nearest generic, USDA SR Legacy 172704 «Cake, pound, commercially prepared, butter (includes fresh and frozen)»"
+    },
+    {
+      "cibo": "Panettone with cream and chocolate",
+      "field": "se",
+      "num": "5",
+      "source": "estimate: nearest generic, USDA SR Legacy 172704 «Cake, pound, commercially prepared, butter (includes fresh and frozen)»"
+    },
+    {
+      "cibo": "Panettone with cream and chocolate",
+      "field": "fat_mufa",
+      "num": "4",
+      "source": "estimate: nearest generic, USDA SR Legacy 172704 «Cake, pound, commercially prepared, butter (includes fresh and frozen)» · scaled to his fat ×1.325"
+    },
+    {
+      "cibo": "Panettone with cream and chocolate",
+      "field": "fat_pufa6",
+      "num": "3.84",
+      "source": "estimate: nearest generic, USDA SR Legacy 172704 «Cake, pound, commercially prepared, butter (includes fresh and frozen)» · scaled to his fat ×1.325"
+    },
+    {
+      "cibo": "Panettone with cream and chocolate",
+      "field": "fat_sfa",
+      "num": "11.6",
+      "source": "estimate: nearest generic, USDA SR Legacy 172704 «Cake, pound, commercially prepared, butter (includes fresh and frozen)» · label saturates"
+    },
+    {
+      "cibo": "Panettone with cream and chocolate",
+      "field": "fat_trans",
+      "num": "0.25",
+      "source": "estimate: nearest generic, USDA SR Legacy 172704 «Cake, pound, commercially prepared, butter (includes fresh and frozen)» · scaled to his fat ×1.325"
+    },
+    {
+      "cibo": "Panettone with cream and chocolate",
+      "field": "fat_n3",
+      "num": "0.51",
+      "source": "estimate: nearest generic, USDA SR Legacy 172704 «Cake, pound, commercially prepared, butter (includes fresh and frozen)» · scaled to his fat ×1.325"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "vitC",
+      "num": "0",
+      "source": "estimate: nearest generic, USDA SR Legacy 172821 «Cookies, ladyfingers, without lemon juice and rind»"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "b12",
+      "num": "0.75",
+      "source": "estimate: nearest generic, USDA SR Legacy 172821 «Cookies, ladyfingers, without lemon juice and rind»"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "mg",
+      "num": "12",
+      "source": "estimate: nearest generic, USDA SR Legacy 172821 «Cookies, ladyfingers, without lemon juice and rind»"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "k",
+      "num": "113",
+      "source": "estimate: nearest generic, USDA SR Legacy 172821 «Cookies, ladyfingers, without lemon juice and rind»"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "fibre",
+      "num": "1",
+      "source": "estimate: nearest generic, USDA SR Legacy 172821 «Cookies, ladyfingers, without lemon juice and rind»"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "fat_mufa",
+      "num": "1.56",
+      "source": "estimate: nearest generic, USDA SR Legacy 172821 «Cookies, ladyfingers, without lemon juice and rind» · scaled to his fat ×0.418"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "fat_pufa6",
+      "num": "0.5",
+      "source": "estimate: nearest generic, USDA SR Legacy 172821 «Cookies, ladyfingers, without lemon juice and rind» · scaled to his fat ×0.418"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "fat_sfa",
+      "num": "1.1",
+      "source": "estimate: nearest generic, USDA SR Legacy 172821 «Cookies, ladyfingers, without lemon juice and rind» · label saturates"
+    },
+    {
+      "cibo": "Savoiardi",
+      "field": "fat_n3",
+      "num": "0.03",
+      "source": "estimate: nearest generic, USDA SR Legacy 172821 «Cookies, ladyfingers, without lemon juice and rind» · scaled to his fat ×0.418"
+    },
+    {
+      "cibo": "Sformato di patate con funghi porcini · Deluxe",
+      "field": "vitA",
+      "num": "64",
+      "source": "estimate: nearest generic, USDA SR Legacy 170442 «Potatoes, au gratin, home-prepared from recipe using butter»"
+    },
+    {
+      "cibo": "Sformato di patate con funghi porcini · Deluxe",
+      "field": "vitC",
+      "num": "9.9",
+      "source": "estimate: nearest generic, USDA SR Legacy 170442 «Potatoes, au gratin, home-prepared from recipe using butter»"
+    },
+    {
+      "cibo": "Sformato di patate con funghi porcini · Deluxe",
+      "field": "vitD",
+      "num": "0",
+      "source": "estimate: nearest generic, USDA SR Legacy 170442 «Potatoes, au gratin, home-prepared from recipe using butter»"
+    },
+    {
+      "cibo": "Sformato di patate con funghi porcini · Deluxe",
+      "field": "b12",
+      "num": "0",
+      "source": "estimate: nearest generic, USDA SR Legacy 170442 «Potatoes, au gratin, home-prepared from recipe using butter»"
+    },
+    {
+      "cibo": "Sformato di patate con funghi porcini · Deluxe",
+      "field": "folate",
+      "num": "13",
+      "source": "estimate: nearest generic, USDA SR Legacy 170442 «Potatoes, au gratin, home-prepared from recipe using butter»"
+    },
+    {
+      "cibo": "Sformato di patate con funghi porcini · Deluxe",
+      "field": "ca",
+      "num": "119",
+      "source": "estimate: nearest generic, USDA SR Legacy 170442 «Potatoes, au gratin, home-prepared from recipe using butter»"
+    },
+    {
+      "cibo": "Sformato di patate con funghi porcini · Deluxe",
+      "field": "fe",
+      "num": "0.64",
+      "source": "estimate: nearest generic, USDA SR Legacy 170442 «Potatoes, au gratin, home-prepared from recipe using butter»"
+    },
+    {
+      "cibo": "Sformato di patate con funghi porcini · Deluxe",
+      "field": "mg",
+      "num": "20",
+      "source": "estimate: nearest generic, USDA SR Legacy 170442 «Potatoes, au gratin, home-prepared from recipe using butter»"
+    },
+    {
+      "cibo": "Sformato di patate con funghi porcini · Deluxe",
+      "field": "k",
+      "num": "396",
+      "source": "estimate: nearest generic, USDA SR Legacy 170442 «Potatoes, au gratin, home-prepared from recipe using butter»"
+    },
+    {
+      "cibo": "Sformato di patate con funghi porcini · Deluxe",
+      "field": "se",
+      "num": "2.7",
+      "source": "estimate: nearest generic, USDA SR Legacy 170442 «Potatoes, au gratin, home-prepared from recipe using butter»"
+    },
+    {
+      "cibo": "Sformato di patate con funghi porcini · Deluxe",
+      "field": "fibre",
+      "num": "1.8",
+      "source": "estimate: nearest generic, USDA SR Legacy 170442 «Potatoes, au gratin, home-prepared from recipe using butter»"
+    },
+    {
+      "cibo": "Sformato di patate con funghi porcini · Deluxe",
+      "field": "fat_mufa",
+      "num": "3.11",
+      "source": "estimate: nearest generic, USDA SR Legacy 170442 «Potatoes, au gratin, home-prepared from recipe using butter» · scaled to his fat ×1.449"
+    },
+    {
+      "cibo": "Sformato di patate con funghi porcini · Deluxe",
+      "field": "fat_pufa6",
+      "num": "0.25",
+      "source": "estimate: nearest generic, USDA SR Legacy 170442 «Potatoes, au gratin, home-prepared from recipe using butter» · scaled to his fat ×1.449"
+    },
+    {
+      "cibo": "Sformato di patate con funghi porcini · Deluxe",
+      "field": "fat_sfa",
+      "num": "8.1",
+      "source": "estimate: nearest generic, USDA SR Legacy 170442 «Potatoes, au gratin, home-prepared from recipe using butter» · label saturates"
+    },
+    {
+      "cibo": "Sformato di patate con funghi porcini · Deluxe",
+      "field": "fat_n3",
+      "num": "0.15",
+      "source": "estimate: nearest generic, USDA SR Legacy 170442 «Potatoes, au gratin, home-prepared from recipe using butter» · scaled to his fat ×1.449"
+    },
+    {
+      "cibo": "Teriyaki omáčka se sezamem",
+      "field": "vitA",
+      "num": "0",
+      "source": "estimate: nearest generic, USDA SR Legacy 171167 «Sauce, teriyaki, ready-to-serve»"
+    },
+    {
+      "cibo": "Teriyaki omáčka se sezamem",
+      "field": "vitC",
+      "num": "0",
+      "source": "estimate: nearest generic, USDA SR Legacy 171167 «Sauce, teriyaki, ready-to-serve»"
+    },
+    {
+      "cibo": "Teriyaki omáčka se sezamem",
+      "field": "vitD",
+      "num": "0",
+      "source": "estimate: nearest generic, USDA SR Legacy 171167 «Sauce, teriyaki, ready-to-serve»"
+    },
+    {
+      "cibo": "Teriyaki omáčka se sezamem",
+      "field": "b12",
+      "num": "0",
+      "source": "estimate: nearest generic, USDA SR Legacy 171167 «Sauce, teriyaki, ready-to-serve»"
+    },
+    {
+      "cibo": "Teriyaki omáčka se sezamem",
+      "field": "folate",
+      "num": "8",
+      "source": "estimate: nearest generic, USDA SR Legacy 171167 «Sauce, teriyaki, ready-to-serve»"
+    },
+    {
+      "cibo": "Teriyaki omáčka se sezamem",
+      "field": "ca",
+      "num": "25",
+      "source": "estimate: nearest generic, USDA SR Legacy 171167 «Sauce, teriyaki, ready-to-serve»"
+    },
+    {
+      "cibo": "Teriyaki omáčka se sezamem",
+      "field": "fe",
+      "num": "1.7",
+      "source": "estimate: nearest generic, USDA SR Legacy 171167 «Sauce, teriyaki, ready-to-serve»"
+    },
+    {
+      "cibo": "Teriyaki omáčka se sezamem",
+      "field": "mg",
+      "num": "61",
+      "source": "estimate: nearest generic, USDA SR Legacy 171167 «Sauce, teriyaki, ready-to-serve»"
+    },
+    {
+      "cibo": "Teriyaki omáčka se sezamem",
+      "field": "k",
+      "num": "225",
+      "source": "estimate: nearest generic, USDA SR Legacy 171167 «Sauce, teriyaki, ready-to-serve»"
+    },
+    {
+      "cibo": "Teriyaki omáčka se sezamem",
+      "field": "se",
+      "num": "1.1",
+      "source": "estimate: nearest generic, USDA SR Legacy 171167 «Sauce, teriyaki, ready-to-serve»"
+    },
+    {
+      "cibo": "Teriyaki omáčka se sezamem",
+      "field": "fat_mufa",
+      "num": "0",
+      "source": "estimate: nearest generic, USDA SR Legacy 171167 «Sauce, teriyaki, ready-to-serve» · scaled to his fat ×120"
+    },
+    {
+      "cibo": "Teriyaki omáčka se sezamem",
+      "field": "fat_pufa6",
+      "num": "0",
+      "source": "estimate: nearest generic, USDA SR Legacy 171167 «Sauce, teriyaki, ready-to-serve» · scaled to his fat ×120"
+    },
+    {
+      "cibo": "Teriyaki omáčka se sezamem",
+      "field": "fat_sfa",
+      "num": "0.4",
+      "source": "estimate: nearest generic, USDA SR Legacy 171167 «Sauce, teriyaki, ready-to-serve» · label saturates"
+    },
+    {
+      "cibo": "Teriyaki omáčka se sezamem",
+      "field": "fat_trans",
+      "num": "0",
+      "source": "estimate: nearest generic, USDA SR Legacy 171167 «Sauce, teriyaki, ready-to-serve» · scaled to his fat ×120"
+    },
+    {
+      "cibo": "Teriyaki omáčka se sezamem",
+      "field": "fat_n3",
+      "num": "0",
+      "source": "estimate: nearest generic, USDA SR Legacy 171167 «Sauce, teriyaki, ready-to-serve» · scaled to his fat ×120"
+    },
+    {
+      "cibo": "Torta sbrisolona",
+      "field": "vitC",
+      "num": "0",
+      "source": "estimate: nearest generic, USDA SR Legacy 174967 «Cookies, shortbread, commercially prepared, plain»"
+    },
+    {
+      "cibo": "Torta sbrisolona",
+      "field": "b12",
+      "num": "0",
+      "source": "estimate: nearest generic, USDA SR Legacy 174967 «Cookies, shortbread, commercially prepared, plain»"
+    },
+    {
+      "cibo": "Torta sbrisolona",
+      "field": "mg",
+      "num": "14",
+      "source": "estimate: nearest generic, USDA SR Legacy 174967 «Cookies, shortbread, commercially prepared, plain»"
+    },
+    {
+      "cibo": "Torta sbrisolona",
+      "field": "k",
+      "num": "88",
+      "source": "estimate: nearest generic, USDA SR Legacy 174967 «Cookies, shortbread, commercially prepared, plain»"
+    },
+    {
+      "cibo": "Torta sbrisolona",
+      "field": "se",
+      "num": "6.2",
+      "source": "estimate: nearest generic, USDA SR Legacy 174967 «Cookies, shortbread, commercially prepared, plain»"
+    },
+    {
+      "cibo": "Torta sbrisolona",
+      "field": "fat_mufa",
+      "num": "5.88",
+      "source": "estimate: nearest generic, USDA SR Legacy 174967 «Cookies, shortbread, commercially prepared, plain» · scaled to his fat ×0.877"
+    },
+    {
+      "cibo": "Torta sbrisolona",
+      "field": "fat_pufa6",
+      "num": "6.36",
+      "source": "estimate: nearest generic, USDA SR Legacy 174967 «Cookies, shortbread, commercially prepared, plain» · scaled to his fat ×0.877"
+    },
+    {
+      "cibo": "Torta sbrisolona",
+      "field": "fat_sfa",
+      "num": "8.5",
+      "source": "estimate: nearest generic, USDA SR Legacy 174967 «Cookies, shortbread, commercially prepared, plain» · label saturates"
+    },
+    {
+      "cibo": "Torta sbrisolona",
+      "field": "fat_trans",
+      "num": "0.63",
+      "source": "estimate: nearest generic, USDA SR Legacy 174967 «Cookies, shortbread, commercially prepared, plain» · scaled to his fat ×0.877"
+    },
+    {
+      "cibo": "Torta sbrisolona",
+      "field": "fat_n3",
+      "num": "0.78",
+      "source": "estimate: nearest generic, USDA SR Legacy 174967 «Cookies, shortbread, commercially prepared, plain» · scaled to his fat ×0.877"
+    },
+    {
+      "cibo": "Waffle con cioccolato al latte",
+      "field": "vitC",
+      "num": "0",
+      "source": "estimate: nearest generic, USDA SR Legacy 167524 «Waffles, chocolate chip, frozen, ready-to-heat»"
+    },
+    {
+      "cibo": "Waffle con cioccolato al latte",
+      "field": "b12",
+      "num": "1.7",
+      "source": "estimate: nearest generic, USDA SR Legacy 167524 «Waffles, chocolate chip, frozen, ready-to-heat»"
+    },
+    {
+      "cibo": "Waffle con cioccolato al latte",
+      "field": "mg",
+      "num": "16",
+      "source": "estimate: nearest generic, USDA SR Legacy 167524 «Waffles, chocolate chip, frozen, ready-to-heat»"
+    },
+    {
+      "cibo": "Waffle con cioccolato al latte",
+      "field": "k",
+      "num": "74",
+      "source": "estimate: nearest generic, USDA SR Legacy 167524 «Waffles, chocolate chip, frozen, ready-to-heat»"
+    },
+    {
+      "cibo": "Waffle con cioccolato al latte",
+      "field": "se",
+      "num": "13.1",
+      "source": "estimate: nearest generic, USDA SR Legacy 167524 «Waffles, chocolate chip, frozen, ready-to-heat»"
+    },
+    {
+      "cibo": "Waffle con cioccolato al latte",
+      "field": "fibre",
+      "num": "1.5",
+      "source": "estimate: nearest generic, USDA SR Legacy 167524 «Waffles, chocolate chip, frozen, ready-to-heat»"
+    },
+    {
+      "cibo": "Waffle con cioccolato al latte",
+      "field": "fat_mufa",
+      "num": "7.16",
+      "source": "estimate: nearest generic, USDA SR Legacy 167524 «Waffles, chocolate chip, frozen, ready-to-heat» · scaled to his fat ×2.792"
+    },
+    {
+      "cibo": "Waffle con cioccolato al latte",
+      "field": "fat_pufa6",
+      "num": "8.14",
+      "source": "estimate: nearest generic, USDA SR Legacy 167524 «Waffles, chocolate chip, frozen, ready-to-heat» · scaled to his fat ×2.792"
+    },
+    {
+      "cibo": "Waffle con cioccolato al latte",
+      "field": "fat_sfa",
+      "num": "13.9",
+      "source": "estimate: nearest generic, USDA SR Legacy 167524 «Waffles, chocolate chip, frozen, ready-to-heat» · label saturates"
+    },
+    {
+      "cibo": "Waffle con cioccolato al latte",
+      "field": "fat_trans",
+      "num": "0.56",
+      "source": "estimate: nearest generic, USDA SR Legacy 167524 «Waffles, chocolate chip, frozen, ready-to-heat» · scaled to his fat ×2.792"
+    },
+    {
+      "cibo": "Waffle con cioccolato al latte",
+      "field": "fat_n3",
+      "num": "0.97",
+      "source": "estimate: nearest generic, USDA SR Legacy 167524 «Waffles, chocolate chip, frozen, ready-to-heat» · scaled to his fat ×2.792"
+    },
+    {
+      "cibo": "farro alla mediterranea",
+      "field": "vitA",
+      "num": "0",
+      "source": "estimate: nearest generic, USDA SR Legacy 169746 «Spelt, cooked»"
+    },
+    {
+      "cibo": "farro alla mediterranea",
+      "field": "vitC",
+      "num": "0",
+      "source": "estimate: nearest generic, USDA SR Legacy 169746 «Spelt, cooked»"
+    },
+    {
+      "cibo": "farro alla mediterranea",
+      "field": "b12",
+      "num": "0",
+      "source": "estimate: nearest generic, USDA SR Legacy 169746 «Spelt, cooked»"
+    },
+    {
+      "cibo": "farro alla mediterranea",
+      "field": "folate",
+      "num": "13",
+      "source": "estimate: nearest generic, USDA SR Legacy 169746 «Spelt, cooked»"
+    },
+    {
+      "cibo": "farro alla mediterranea",
+      "field": "ca",
+      "num": "10",
+      "source": "estimate: nearest generic, USDA SR Legacy 169746 «Spelt, cooked»"
+    },
+    {
+      "cibo": "farro alla mediterranea",
+      "field": "fe",
+      "num": "1.67",
+      "source": "estimate: nearest generic, USDA SR Legacy 169746 «Spelt, cooked»"
+    },
+    {
+      "cibo": "farro alla mediterranea",
+      "field": "mg",
+      "num": "49",
+      "source": "estimate: nearest generic, USDA SR Legacy 169746 «Spelt, cooked»"
+    },
+    {
+      "cibo": "farro alla mediterranea",
+      "field": "k",
+      "num": "143",
+      "source": "estimate: nearest generic, USDA SR Legacy 169746 «Spelt, cooked»"
+    },
+    {
+      "cibo": "farro alla mediterranea",
+      "field": "se",
+      "num": "4",
+      "source": "estimate: nearest generic, USDA SR Legacy 169746 «Spelt, cooked»"
+    }
+  ],
+  "brands": []
+}

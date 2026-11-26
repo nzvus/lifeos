@@ -3495,6 +3495,22 @@
     one food, no `byFood`), test in `nutrient-rows.test.ts`; Carote's «Nutrienti» checked at 320
     (none), a pasto's keeps it. His «yc» = Q-54 (a).
 
+322. **26 Nov, Q-54 (a) built** (#395, decided by Claude, undo: archive nothing — the values are
+    estimates he can type over; revert the commit for the code). The 12 cibi still short of 6
+    density nutrients (after the first fill) each get the nearest generic USDA record(s)
+    (`make-foods-fill.py … near`; the mince the mean of pork and beef), every value an
+    «estimate: nearest generic, …», shown «stima» (`originWord` now reads any «estimate»
+    source as «stima» — the old agent estimates had shown «USDA»). Found and fixed before
+    showing: US flour is fortified, Italian is not — a record with added folic acid (> 5 µg)
+    gives none of iron, folate, vit A, D, calcium (the waffles' 357 mg calcium); their label's
+    missing fibre is filled too, through the edit verb. Not fixed, named: the first fill took
+    «Bread, Italian» and «Gallette» from US enriched records — their iron and folate on his
+    account are fortified values (a correction file when he wants). Checked on his local data:
+    145 values written, none of his touched; all 12 now have a voto (Teriyaki 11, Sformato 23,
+    Panettone 29, Savoiardi 34, Amido 34, Waffle 37, farro 40, Macinato misto 42, Sbrisolona 42,
+    Crostatine 45, Muffins 50, Chicken wings 51). Capsula caffè (0 kcal) and Gran Brodo (2
+    kcal) have none by rule (under 5 kcal).
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

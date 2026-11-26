@@ -204,6 +204,9 @@ const ORIGIN: Record<string, string> = {
   crea: "CREA",
   v1: "v1",
 };
-export const originWord = (source: string): string =>
-  ORIGIN[source.toLowerCase()] ??
-  (source.toLowerCase().includes("usda") ? "USDA" : "stima");
+export const originWord = (source: string): string => {
+  const s = source.toLowerCase();
+  // an estimate names its tables but is a guess or a nearest match: «stima» (VIS-23, his Q-54)
+  if (s.startsWith("estimate")) return "stima";
+  return ORIGIN[s] ?? (s.includes("usda") ? "USDA" : "stima");
+};
