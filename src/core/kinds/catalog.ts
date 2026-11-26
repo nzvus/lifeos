@@ -124,6 +124,8 @@ export const LABEL_FIELDS = [
 /** Its own price, in cents per 100 g or ml, typed in place (his §221: no purchase history). */
 /** His own quantity of a cibo (g or ml, its unit): the «dose» an assunzione already stores. */
 const DOSE = { key: "dose", type: "number", min: 0, max: 5000 } as const;
+/** Its food group («veg», «nuts»; the icons' list), held to change in its tile (Q-51 (a)). */
+const GROUP = { key: "group", type: "text", internal: true } as const;
 
 const PRICE = {
   key: "cents",
@@ -142,7 +144,7 @@ const DECLARED: CatalogTypeInput[] = [
     storage: { table: "catalog_items", catalog: "food" },
     family: { rule: "levels", parent: null },
     // DOSE: his own quantity, over the learnt one in every meal (MOD-51, Q-50 (a), PAT-107)
-    fields: [...LABEL_FIELDS, PRICE, DOSE],
+    fields: [...LABEL_FIELDS, PRICE, DOSE, GROUP],
     capture: "form",
     // «Parti da» is absorbed by «+» on its marche (his §217): a new marca from the most used
     verbs: ALL.filter((v) => v !== "startFrom"),

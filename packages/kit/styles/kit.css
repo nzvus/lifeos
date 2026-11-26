@@ -5984,6 +5984,20 @@ html {
 .k-misin[aria-invalid="true"] {
   border-color: var(--tomato);
 }
+/* Q-51 (a): a choice tile held is the drop-down where its value was, as low as a number's field */
+.k-select.k-factsel {
+  width: auto;
+  min-width: 7em;
+  height: 28px;
+  padding: 0 24px 0 6px;
+  border-color: var(--ink);
+  background-position: right 4px center;
+  font-family: var(--font-display);
+  font-size: var(--ctl-fs);
+}
+.k-select.k-factsel[aria-invalid="true"] {
+  border-color: var(--tomato);
+}
 /* Every informational line is a tile (his §236): a hint, a refusal, what a search found — never
    bare text between tiles. The neutral ground of a tile, 8 px radius, a cell high. */
 .k-infotile,

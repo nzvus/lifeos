@@ -505,6 +505,12 @@ function List({
                         verbs.rename!("product", id, name),
                     }
                   : {})}
+                {...(verbs.editValue
+                  ? {
+                      onGroup: (id: string, g: string) =>
+                        verbs.editValue!("food", id, "group", g),
+                    }
+                  : {})}
                 {...(verbs.editEstimate ? { onEstimate: verbs.editEstimate } : {})}
               />
             ) : (
