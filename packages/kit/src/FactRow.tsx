@@ -70,11 +70,18 @@ function ChoiceFact({
   const [editing, setEditing] = useState(!!choose.open);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { holding, handlers } = useHold(() => setEditing(true));
+  // opened by his hold (not drawn open, the gallery's): then focused and brought into view
+  const held = useRef(false);
+  const { holding, handlers } = useHold(() => {
+    held.current = true;
+    setEditing(true);
+  });
   const sel = useRef<HTMLSelectElement>(null);
   // a tile at the end of a sideways row: the drop-down comes whole into view
   useEffect(() => {
-    if (editing) sel.current?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    if (!editing || !held.current) return;
+    sel.current?.focus();
+    sel.current?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }, [editing]);
   if (!editing)
     return (
@@ -84,7 +91,11 @@ function ChoiceFact({
         aria-label={label + ": " + shown}
         {...handlers}
         // the keyboard's Enter is an edit too (detail 0), a finger's tap is not
-        onClick={(e) => e.detail === 0 && setEditing(true)}
+        onClick={(e) => {
+          if (e.detail !== 0) return;
+          held.current = true;
+          setEditing(true);
+        }}
       >
         <span className="k-factv">{shown}</span>
       </button>
@@ -96,7 +107,6 @@ function ChoiceFact({
       aria-label={label}
       aria-invalid={!!error}
       {...(error ? { title: error } : {})}
-      autoFocus
       disabled={busy}
       defaultValue={choose.value}
       onChange={async (e) => {
