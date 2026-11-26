@@ -5,6 +5,7 @@
  */
 import { FactRow } from "@lifeos/kit";
 import { ClockSample } from "./clock-sample";
+import { ChoiceSample } from "./choice-sample";
 import { IngredientSample } from "./ingredient-sample";
 import { RenameSample } from "./rename-sample";
 
@@ -49,6 +50,15 @@ export function EditSections() {
             </p>
           </div>
         </div>
+      </section>
+
+      <section
+        className="k-section g2"
+        id="scelta"
+        aria-label="Una scelta tenendo premuto"
+      >
+        <h2>Una scelta tenendo premuto</h2>
+        <ChoiceSample />
       </section>
 
       <section className="k-section g2" id="ingredienti" aria-label="Gli ingredienti">

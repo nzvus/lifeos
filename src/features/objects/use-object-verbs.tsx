@@ -216,7 +216,7 @@ export function useObjectVerbs(server: VerbServer) {
   };
   /** One value saved in place. */
   const editValue = server.edit
-    ? (type: string, id: string, key: string, value: number) =>
+    ? (type: string, id: string, key: string, value: number | string) =>
         saved(server.edit!(type, id, key, value))
     : undefined;
   /** A box's title renamed in place (his §241 (e)). */

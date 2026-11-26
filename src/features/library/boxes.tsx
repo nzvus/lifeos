@@ -49,7 +49,7 @@ function facts(
   perKg: number | null,
   save: Save | undefined,
   packs?: Packs,
-  group?: string,
+  group?: Group,
   pack?: PackSave,
 ): Fact[] {
   const label = (k: string, name: string, unit: string): Fact => ({
@@ -100,9 +100,39 @@ function facts(
             },
           ]
         : []),
-    ...(group ? [{ key: "group", label: W.facts.group, shown: group }] : []),
+    // held, the group is the drop-down of the icons' groups (Q-51 (a), his §311)
+    ...(group
+      ? [
+          {
+            key: "group",
+            label: W.facts.group,
+            shown: group.word,
+            ...(group.save
+              ? {
+                  choose: {
+                    value: group.key,
+                    options: GROUPS,
+                    save: group.save,
+                  },
+                }
+              : {}),
+          },
+        ]
+      : []),
   ];
 }
+
+/** A cibo's group: its key, its word, its save (Q-51 (a)). */
+type Group = {
+  key: string;
+  word: string;
+  save?: (key: string) => Promise<string | null>;
+};
+/** The groups he picks from: the icons' list, in its order (VIS-30). */
+const GROUPS = Object.entries(ICONS.foodGroups).map(([value, [label]]) => ({
+  value,
+  label,
+}));
 
 /**
  * «Di solito» (PAT-107, his §311): his usual quantity first, then each meal's when they differ;
@@ -278,7 +308,10 @@ export function FoodPlanBox({
   startOpen,
   onRename,
   onRenameBrand,
+  onGroup,
 }: {
+  /** Its group picked in place (Q-51 (a)): by the cibo's id; a refusal, or null. */
+  onGroup?: (foodId: string, group: string) => Promise<string | null>;
   /** A long press on the title renames it (his §241 (e)): a refusal, or null. */
   onRename?: (name: string) => Promise<string | null>;
   /** A long press on a marca's tile renames it (his §311): by its id; a refusal, or null. */
@@ -317,6 +350,14 @@ export function FoodPlanBox({
   const group = r.of?.["group"];
   const groupWord = group ? ICONS.foodGroups[group]?.[0] : undefined;
   const cents = r.values["cents"];
+  const groupFact: Group | undefined =
+    groupWord !== undefined || (onGroup && r.foodId)
+      ? {
+          key: group ?? "",
+          word: groupWord ?? "—",
+          ...(onGroup && r.foodId ? { save: (g: string) => onGroup(r.foodId!, g) } : {}),
+        }
+      : undefined;
   const variant = (p: Product) => {
     const shown = p.box ?? { ...r.food, ...(r.score ? { score: r.score } : {}) };
     return {
@@ -342,7 +383,8 @@ export function FoodPlanBox({
             p.perKg,
             saver("product", p.id),
             p.packs,
-            undefined,
+            // the cibo's group in each marca's row too: saved on the cibo (Q-51 (a))
+            groupFact,
             onPack && p.id
               ? {
                   add: (n) => onPack.addPack(p.id!, n, unit),
@@ -393,7 +435,7 @@ export function FoodPlanBox({
             cents !== undefined ? cents / 10 : null,
             saver("food", r.foodId),
             ps.flatMap((p) => p.packs ?? []),
-            groupWord,
+            groupFact,
           ),
           r.food.doubts,
         ),

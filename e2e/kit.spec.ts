@@ -25,6 +25,7 @@ const SECTIONS = [
   "orologio",
   // the values, one «da controllare» (FD-08)
   "da-controllare",
+  "scelta",
   // the barcode band (his §226): asking, found, nothing found
   "codice",
   // a list's head (VIS-110, his §233): its search, «+», a camera
