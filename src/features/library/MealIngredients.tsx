@@ -73,6 +73,11 @@ export function MealIngredients({
     };
   });
   const byKey = new Map(lines.map((l) => [l.f.key, l]));
+  // a line's own amount set or taken out, then «Salvato · Annulla»: the old amount back (PAT-21)
+  async function change(key: string, to: number | null, was: number) {
+    if (!(await server.food(id, key, to))) return;
+    said?.(() => void server.food(id, key, was > 0.05 ? +was.toFixed(1) : null));
+  }
   // its own line on another of its cibo's marche, or none; a parent's line changes in the parent
   function brandChoice(l: Line): Partial<IngredientRow> {
     const [cibo, product] = l.f.key.split(":") as [string, string | undefined];
@@ -123,10 +128,11 @@ export function MealIngredients({
         // the pasto's own part is the rest; never below what its parents bring
         const own = total - from(l);
         if (own < -0.05) return;
-        void server.food(id, key, own > 0.05 ? +own.toFixed(1) : null);
+        void change(key, own > 0.05 ? +own.toFixed(1) : null, l.own);
       }}
       onRemove={(key) => {
-        if ((byKey.get(key)?.own ?? 0) > 0) void server.food(id, key, null);
+        const own = byKey.get(key)?.own ?? 0;
+        if (own > 0) void change(key, null, own);
       }}
     />
   );

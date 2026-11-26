@@ -3459,8 +3459,9 @@
     is a new word, since «marca non indicata» is the name of real imported marche. Checked on
     his local data: Porridge proteico › Lamponi surgelati «Lidl» → «Cotti», Annulla → «Lidl»
     after a reload. Found in the critic pass and fixed: the held marca pushed the cibo's name
-    out of its tile. Not fixed, named: a pasto's quantity typed in place still says no «Salvato
-    · Annulla» (older than this change). Photos: `meal-shut-320.png`, `meal-held-320.png`.
+    out of its tile. Then the same run fixed the older gap: a pasto's quantity typed in place,
+    or a line swiped out, says «Salvato · Annulla» and Annulla puts the old amount back
+    (Lamponi 50 → 60 g → Annulla → 50 g after a reload). Photos: `meal-shut-320.png`, `meal-held-320.png`.
 
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
