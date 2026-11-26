@@ -110,3 +110,40 @@ describe("IngredientTable's open tiles (PAT-30, his §241 (g)): a column of tile
     expect(html.match(/k-irow go/g)).toHaveLength(1);
   });
 });
+
+describe("IngredientTable: a line's marca held is a drop-down (PAT-13, his §311, Q-51 (a))", () => {
+  const row = (choose: boolean) => ({
+    key: "oats",
+    name: "Avena",
+    meta: "Quaker",
+    amount: "50 g",
+    value: 50,
+    unit: "g",
+    shares: [],
+    editable: true,
+    ...(choose
+      ? {
+          metaChoose: {
+            label: "Marca di Avena",
+            value: "q",
+            options: [
+              { value: "", label: "Nessuna marca" },
+              { value: "q", label: "Quaker" },
+            ],
+            save: async () => null,
+          },
+        }
+      : {}),
+  });
+  it("with its marche the marca holds; without, plain words", () => {
+    const draw = (c: boolean) =>
+      renderToStaticMarkup(
+        <IngredientTable words={words} onSet={noop} onRemove={noop} rows={[row(c)]} />,
+      );
+    expect(draw(true)).toMatch(
+      /k-misnum k-hold"[^>]*><span class="k-meta k-clip">Quaker/,
+    );
+    expect(draw(false)).not.toContain("k-hold");
+    expect(draw(false)).toContain('<span class="k-meta k-clip">Quaker</span>');
+  });
+});

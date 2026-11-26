@@ -39,10 +39,16 @@ export function MealIngredients({
   ingredients,
   cibi,
   server,
+  brandsOf,
+  said,
 }: {
+  /** «Salvato · Annulla» after a change, its undo given (PAT-13, PAT-21). */
+  said?: (undo: () => void) => void;
   id: string;
   ingredients: Groups;
   cibi: readonly FindItem[];
+  /** Each cibo's marche by its id, for a line's marca held (his §311, Q-51 (a)). */
+  brandsOf?: ReadonlyMap<string, readonly { id: string; name: string }[]>;
   server: NonNullable<VerbServer["kin"]>;
 }) {
   const [adding, setAdding] = useState(false);
@@ -54,6 +60,7 @@ export function MealIngredients({
       key: l.f.key,
       name: l.f.name,
       ...(l.f.brand ? { meta: l.f.brand } : {}),
+      ...brandChoice(l),
       amount: F.num(total, l.f.unit),
       value: +total.toFixed(1),
       unit: l.f.unit,
@@ -66,6 +73,30 @@ export function MealIngredients({
     };
   });
   const byKey = new Map(lines.map((l) => [l.f.key, l]));
+  // its own line on another of its cibo's marche, or none; a parent's line changes in the parent
+  function brandChoice(l: Line): Partial<IngredientRow> {
+    const [cibo, product] = l.f.key.split(":") as [string, string | undefined];
+    const ms = brandsOf?.get(cibo) ?? [];
+    const brand = server.brand;
+    if (!brand || ms.length === 0 || l.parents.length > 0) return {};
+    return {
+      meta: l.f.brand ?? w.noBrand,
+      metaChoose: {
+        label: w.brand(l.f.name),
+        value: product ?? "",
+        options: [
+          { value: "", label: w.noBrand },
+          ...ms.map((m) => ({ value: m.id, label: m.name })),
+        ],
+        save: async (v) => {
+          if (!(await brand(id, l.f.key, v || null))) return food.brands.gone;
+          // «Annulla»: the line, now under the new marca, goes back to the old one
+          said?.(() => void brand(id, v ? cibo + ":" + v : cibo, product ?? null));
+          return null;
+        },
+      },
+    };
+  }
   return (
     <IngredientTable
       rows={rows}

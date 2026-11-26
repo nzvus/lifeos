@@ -12,6 +12,7 @@ import {
   recipeName,
   recipeNameTaken,
   setRecipeFood,
+  setRecipeFoodBrand,
 } from "@/core/food/recipes";
 import { readFoodChoices } from "@/core/food/catalog";
 import { ownerClock } from "@/app/_server/clock";
@@ -55,6 +56,23 @@ export async function pastoFood(
   quantity: number | null,
 ): Promise<boolean> {
   const ok = await setRecipeFood(await getDb(), await requireOwner(), id, key, quantity);
+  if (ok) revalidatePath("/", "layout");
+  return ok;
+}
+
+/** A pasto's food on another of its marche, or none (his §311, Q-51 (a)); false when not. */
+export async function pastoFoodBrand(
+  id: string,
+  key: string,
+  product: string | null,
+): Promise<boolean> {
+  const ok = await setRecipeFoodBrand(
+    await getDb(),
+    await requireOwner(),
+    id,
+    key,
+    product,
+  );
   if (ok) revalidatePath("/", "layout");
   return ok;
 }

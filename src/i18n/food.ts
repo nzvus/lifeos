@@ -154,6 +154,9 @@ export const food = {
       edit: (name: string) => "Quanto " + name,
       swipe: "Togli",
       open: (name: string) => "Apri " + name,
+      /** A line's marca held (his §311, Q-51 (a)): its field's name, and «none». */
+      brand: (name: string) => "Marca di " + name,
+      noBrand: "Nessuna marca",
     },
     // Kinship rows (PAT-103, his §157).
     kin: {
