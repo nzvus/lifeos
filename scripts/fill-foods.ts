@@ -12,9 +12,15 @@
 import { readFileSync } from "node:fs";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { createDb, createLocalDb } from "../src/core/db/client";
-import { catalogItems, catalogValues } from "../src/core/db/schema";
+import { catalogItems, catalogValues, priceObservations } from "../src/core/db/schema";
 import { SNAPSHOT_FIELDS } from "../src/core/food/choices";
-import { createProduct, setEstimate } from "../src/core/food/edit";
+import { ICONS } from "../packages/kit/src/icons.generated";
+import {
+  createFormat,
+  createProduct,
+  setEstimate,
+  setPackPrice,
+} from "../src/core/food/edit";
 import { act } from "../src/core/verbs";
 import { ownerByEmailForLocalScript } from "../src/core/identity/local-admin";
 import { ownedBy } from "../src/core/identity/owner";
@@ -25,6 +31,22 @@ type Data = {
   fill: { cibo: string; field: string; num: string; source: string }[];
   /** A marca under a cibo, made when missing, with its own estimates. */
   brands: { cibo: string; name: string; estimates: Record<string, Value> }[];
+  /** A cibo's group (the icons' list), set only where it has none or «?» (his §324). */
+  groups?: { cibo: string; group: string; source: string }[];
+  /**
+   * A shop's price of a pack (his §324: «metti i costi medi della lidl»): the marca and the pack
+   * made when missing, the price a «manual» purchase on the day the source shows it (Q-52 (a));
+   * a pack with any price of his is kept.
+   */
+  prices?: {
+    cibo: string;
+    marca: string;
+    size: number;
+    unit: "g" | "ml";
+    cents: number;
+    day: string;
+    source: string;
+  }[];
 };
 
 const args = process.argv.slice(2);
@@ -67,7 +89,7 @@ const items = await db
   .where(
     and(
       ownedBy(catalogItems, owner),
-      inArray(catalogItems.catalog, ["food", "product"]),
+      inArray(catalogItems.catalog, ["food", "product", "format"]),
       isNull(catalogItems.deletedAt),
       isNull(catalogItems.archivedAt),
     ),
@@ -81,12 +103,23 @@ for (const v of await db
     itemId: catalogValues.itemId,
     field: catalogValues.field,
     num: catalogValues.num,
+    text: catalogValues.text,
   })
   .from(catalogValues)
   .where(ownedBy(catalogValues, owner))) {
   if (!has.has(v.itemId)) has.set(v.itemId, new Map());
-  has.get(v.itemId)!.set(v.field, v.num);
+  // a number, or a text such as the group
+  has.get(v.itemId)!.set(v.field, v.num ?? v.text);
 }
+
+/** A cibo's label values, so a new marca only differs by its own (PAT-17). */
+const labelOf = (cId: string) =>
+  Object.fromEntries(
+    SNAPSHOT_FIELDS.flatMap((k) => {
+      const n = has.get(cId)?.get(k);
+      return n === undefined || n === null ? [] : [[k, n]];
+    }),
+  );
 
 type Tx = NonNullable<typeof db>;
 type Step = { what: string; run: (tx: Tx) => Promise<void> };
@@ -151,14 +184,7 @@ for (const b of data.brands) {
     run: async (tx) => {
       let id = twin?.id;
       if (!id) {
-        // its cibo's label values, so the marca only differs by its estimates (PAT-17)
-        const label = Object.fromEntries(
-          SNAPSHOT_FIELDS.flatMap((k) => {
-            const n = has.get(c.id)?.get(k);
-            return n === undefined || n === null ? [] : [[k, n]];
-          }),
-        );
-        const made = await createProduct(tx, owner, c.id, b.name, label);
+        const made = await createProduct(tx, owner, c.id, b.name, labelOf(c.id));
         if (typeof made === "string") throw new Error(`${b.cibo} › ${b.name}: ${made}`);
         id = made.id;
       }
@@ -166,6 +192,97 @@ for (const b of data.brands) {
         const r = await setEstimate(tx, owner, id, field, v.num, as(v.source));
         if (r === "gone" || r === "field") throw new Error(`${b.name} ${field}: ${r}`);
       }
+    },
+  });
+}
+
+for (const g of data.groups ?? []) {
+  const c = cibi.get(g.cibo.toLowerCase());
+  if (!c) {
+    missing.add(g.cibo);
+    continue;
+  }
+  if (!(g.group in ICONS.foodGroups)) throw new Error(`${g.cibo}: no group «${g.group}»`);
+  const mine = has.get(c.id)?.get("group");
+  if (mine !== undefined && mine !== null && mine !== "?") {
+    kept.push(`${g.cibo} · group = ${mine} (kept)`);
+    continue;
+  }
+  steps.push({
+    what: `${g.cibo} · group = ${g.group}  [${g.source}]`,
+    run: async (tx) => {
+      const r = await act(tx, owner, "edit", "food", c.id, {
+        values: { group: g.group },
+      });
+      if (!r.ok) throw new Error(`${g.cibo} group: ${r.refused}`);
+    },
+  });
+}
+
+const pricedPacks = new Set(
+  (
+    await db
+      .select({ formatId: priceObservations.formatId })
+      .from(priceObservations)
+      .where(ownedBy(priceObservations, owner))
+  ).map((p) => p.formatId),
+);
+const packName = (size: number, unit: string) =>
+  unit === "ml" && size >= 1000
+    ? `${String(size / 1000).replace(".", ",")} l`
+    : unit === "g" && size >= 1000
+      ? `${String(size / 1000).replace(".", ",")} kg`
+      : `${size} ${unit}`;
+for (const p of data.prices ?? []) {
+  const c = cibi.get(p.cibo.toLowerCase());
+  if (!c) {
+    missing.add(p.cibo);
+    continue;
+  }
+  const brand = items.find(
+    (i) =>
+      i.catalog === "product" &&
+      i.parentId === c.id &&
+      i.name.toLowerCase() === p.marca.toLowerCase(),
+  );
+  const name = packName(p.size, p.unit);
+  const pack = brand
+    ? items.find(
+        (i) =>
+          i.catalog === "format" &&
+          i.parentId === brand.id &&
+          i.name.toLowerCase() === name.toLowerCase(),
+      )
+    : undefined;
+  if (pack && pricedPacks.has(pack.id)) {
+    kept.push(`${p.cibo} › ${p.marca} ${name}: has a price (kept)`);
+    continue;
+  }
+  steps.push({
+    what:
+      `${p.cibo} › ${p.marca}${brand ? "" : " (new marca)"} ${name}${pack ? "" : " (new pack)"}` +
+      ` = ${(p.cents / 100).toFixed(2)} € on ${p.day}  [${p.source}]`,
+    run: async (tx) => {
+      let brandId = brand?.id;
+      if (!brandId) {
+        const made = await createProduct(tx, owner, c.id, p.marca, labelOf(c.id));
+        if (typeof made === "string") throw new Error(`${p.cibo} › ${p.marca}: ${made}`);
+        brandId = made.id;
+      }
+      let packId = pack?.id;
+      if (!packId) {
+        const made = await createFormat(tx, owner, brandId, {
+          name,
+          unit: p.unit,
+          size: String(p.size),
+          barcode: null,
+        });
+        if (made === null || made === "taken")
+          throw new Error(`${p.cibo} ${name}: ${made}`);
+        packId = made;
+      }
+      const r = await setPackPrice(tx, owner, packId, p.cents, p.day);
+      if (r === "gone") throw new Error(`${p.cibo} ${name}: gone`);
     },
   });
 }

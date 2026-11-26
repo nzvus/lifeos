@@ -10,6 +10,17 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+- **Q-56** His §324 asked Lidl's average prices for the cibi without one. Found (26 Nov, lidl.it,
+  Open Prices, flyers): only 4 of 63 have a Lidl Italia price Claude could check (olive nere,
+  yogurt greco 0%, macinato di suino, sbrisolona); lidl.it lists few foods, flyer sites serve
+  images. 3 more were seen but could not be checked (balsamico: page 404; cannella, paprika: the
+  flyer host does not answer) and the maple syrup is sold in ml while his cibo is in g.
+  **(a) recommended**: the same search in Open Prices for any Italian shop (Esselunga, Coop,
+  Conad…), each price with its shop, date and link, marca «Lidl» only where it is Lidl; a cibo
+  with none stays without (PRD-22). (b) Lidl only: the 59 stay empty until you type them on the
+  pack tile (Q-52 (a)). (c) Claude's own estimate per kg, marked «stima» (breaks PRD-22's «every
+  value names its record»).
+
 - **R-291** His gym notes of 25 Nov (proposal §291), bugs to find with his data before any design:
   (a) «Quanto interrompi la sessione gym per poi riprendere, la tile è ancora della vecchia
   versione» — *built 25 Nov on #387 (§293)*; (b) «i volumi e durate e
@@ -77,16 +88,16 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Waiting for you
 
-- **Q-54, on your account:** the same command as the first fill, with the second file:
-  `DATABASE_URL='<direct URL>' npm run fill:foods -- scripts/data/foods-fill-2026-11-26-q54.json --email <your app email>`,
-  read the «+» lines, then again with `--write`.
-
-- **R-312, check after your write** (he wrote «written yc», 26 Nov evening): one export from the
-  app (Profilo → I tuoi dati → Esporta) into `LIFEOS/exports/`; Claude then counts vitamin A on
-  the cibi and finds the three «Cotte/Cotti» marche before calling R-312 done.
+- **R-324, on your account:** the third file, as the first two:
+  `DATABASE_URL='<direct URL>' npm run fill:foods -- scripts/data/foods-fill-2026-11-26-r324.json --email <your app email>`,
+  read the «+» lines (25: 21 groups, 4 label values, 4 prices), then again with `--write`.
 
 ## Decided by Claude
 
+- **Run of 26 Nov night, «ap yc»** (#396; each undo in proposal §326): R-324 — a group for the
+  21 cibi with none (from the name), the 4 empty label values from USDA, 4 Lidl prices on a new
+  «Lidl» marca and pack; `fill:foods` reads «groups» and «prices» rows. The rest of the prices:
+  Q-56. R-312's check done on his 21:16 export.
 - **Run of 26 Nov, «ap yc»** (#392; each undo in proposal §312–§313): R-311 begun — the tiles
   listed, a marca's name and an esercizio's title renamed by a hold; Q-51 asked for the choice
   tiles. His R-312: a line reads its marca's kinds and micros first; `npm run fill:foods` with a
@@ -149,6 +160,10 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Done
 
+- 2026-11-26 → proposal §326: **R-312's check** on his export of 26 Nov 21:16: both fills are on
+  his account (a dry run of each writes 0), vitamin A on 91 cibi, the three marche Carote ›
+  Cotte, Broccoli surgelati › Cotti, Lamponi surgelati › Cotti with 19 values each; Carote has a
+  voto on his data (70 with «valore», #396; the phone showed none before the fills).
 - 2026-11-26 → his «yc» (proposal §325): (a). **Q-55** His §323: «ogni marca e anzi confezione, immagino abbia voti diversi». Today each   marca has its own voto (its own values: Carote 65, «Cotte» 63); a pack has its marca's   nutrients, so the same voto — only price can differ, and the voto's «Valore per euro» (weight   10 %, `registry.ts`) is declared but never computed (the empty «valore –» tile in every voto).   **(a) recommended**: compute «Valore per euro» = the density nutrients bought with 1 € (his   purchases' price), judged against a reference set by Claude from his own cibi's spread; a   marca's from its €/kg, each pack's from its own price — the voto of the marca picked shows   its cheapest pack's, and each pack's price tile carries its own «valore» mark; a cibo   without a price keeps «valore –». (b) leave it out (the 10 % stays unused).
 - 2026-11-26 → his «yc» (proposal §322): (a). **Q-54** His §320: «molte cose create con i codici a barre non hanno voto». Found (all 20   barcode cibi of his 26 Nov export): a food's voto needs 6 known density nutrients (protein,   fibre, K, Ca, Fe, Mg, vit A, C, D, folate, omega-3; `MIN_DENSITY_NUTRIENTS`); Open Food Facts   gives the label (macros, sugar, salt), almost never micros, so 17 of 20 know 1–2 and get «non   so» (PRD-23). 5 of them get micros from his `fill:foods` write (Oats instant, Formaggio   grattugiato, mozzarella Brimi, Macinato di suino, Doppio concentrato). **(a) recommended**: a   barcode food (and any cibo without micros) takes its micros and fat kinds from the nearest   generic USDA record, picked by Claude from its name and OFF category, written by   `fill:foods`, its tiles marked «stima» (VIS-23); then the voto shows; new barcode foods   the same way, with a dry run he reads. (b) lower the minimum when the label is complete   (the cake problem returns); (c) leave «non so».
 - 2026-11-26 → his «yc» (proposal §318): (a). **Q-53** His §317: «nei pasti devo poter selezionare la marca usata dell'ingrediente così come
@@ -227,7 +242,8 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   fill file he reads in the dry run; (2) prices — Lidl Italia's shelf prices, searched per cibo
   (lidl.it and price trackers), each with its source and date, as a «manual» purchase of a pack
   (Q-52 (a)); a cibo Lidl does not sell gets none (PRD-22); (3) the rest of «tutti i valori»:
-  the label values still empty. A research job: a fresh session, one slice.
+  the label values still empty. A research job: a fresh session, one slice. *Built 26 Nov
+  (proposal §326, #396): (1) and (3) whole, (2) 4 prices; the rest is Q-56.*
 
 - **R-312** His 26 Nov, during the «ap yc» run (verbatim): «comunque appena puoi voglio che mi
   aggiusti gli ingredienti completando tutti i campi di ognuno. e mi crei anche un ingrediente

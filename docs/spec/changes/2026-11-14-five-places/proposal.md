@@ -3527,6 +3527,24 @@
     ✓» (Carote 65 → 70); Sondey 250 g «13 su 100». Not yet: the day's voci (Oggi) do not read
     `valueRef` — their «valore» stays empty there, the Elenco only.
 
+326. **26 Nov night, «ap yc»: R-324 (his §324) built as a third fill file** (#396, decided by
+    Claude; undo: do not run it, or type over a value). `scripts/data/foods-fill-2026-11-26-r324.json`:
+    (1) a group for each of the 21 cibi with none or «?» (from the name, the icons' list; e.g.
+    Doppio concentrato → Verdura, Gran Brodo → Salse e condimenti, farro alla mediterranea →
+    Cereali integrali); (3) the 4 label values still empty, each a USDA record (mozzarella and
+    macinato di suino fibre 0, macinato misto sugars 0, doppio concentrato fibre 4,1 g);
+    (2) prices: 4 of 63 have a Lidl Italia price Claude could check (olive nere 160 g 1,09 €,
+    yogurt greco 0% 500 g 2,29 €, macinato di suino 800 g 4,99 €, sbrisolona 300 g 3,79 € — the
+    Deluxe one with cacao, the nearest), each as a «manual» purchase of a pack under a marca
+    «Lidl» (his own word for his Lidl buys, as Basilico › Lidl), on the date its source shows.
+    Not used: balsamico (page 404 when checked), cannella and paprika (the flyer could not be
+    opened), maple syrup (ml vs his g), barbecue (no size). The rest: Q-56. `fill:foods` now
+    reads «groups» and «prices» rows and a text value (the group) as present. Checked on his
+    21:16 export loaded locally: 25 written, a second run writes 0; Yogurt greco 4,58 €/kg,
+    Macinato di suino 6,24 €/kg on their page; voti Yogurt 52, Olive 48, Sbrisolona 40,
+    Macinato 36. Also: both earlier fills are on his account, vitamin A on 91 cibi, the three
+    cooked marche there (R-312's check, done).
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

@@ -1,0 +1,174 @@
+{
+  "fill": [
+    {
+      "cibo": "mozzarella Brimi",
+      "field": "fibre",
+      "num": "0",
+      "source": "USDA SR Legacy 01026 Cheese, mozzarella, whole milk: fiber 0 g"
+    },
+    {
+      "cibo": "Macinato misto di suino e bovino",
+      "field": "sugars",
+      "num": "0",
+      "source": "USDA SR Legacy 10219 Pork, fresh, ground, raw and 23572 Beef, ground, raw: sugars 0 g"
+    },
+    {
+      "cibo": "Macinato di suino",
+      "field": "fibre",
+      "num": "0",
+      "source": "USDA SR Legacy 10219 Pork, fresh, ground, raw: fiber 0 g"
+    },
+    {
+      "cibo": "Doppio concentrato",
+      "field": "fibre",
+      "num": "4.1",
+      "source": "USDA SR Legacy 11546 Tomato products, canned, paste, without salt added: fiber 4.1 g"
+    }
+  ],
+  "brands": [],
+  "groups": [
+    {
+      "cibo": "Capsula Caffè Lavazza Miscela Nera",
+      "group": "drinks",
+      "source": "Claude, from its name (icons.md §3: the icons' groups)"
+    },
+    {
+      "cibo": "Filone rustico (Certossa)",
+      "group": "grains_refined",
+      "source": "Claude, from its name (icons.md §3: the icons' groups)"
+    },
+    {
+      "cibo": "mozzarella Brimi",
+      "group": "dairy",
+      "source": "Claude, from its name (icons.md §3: the icons' groups)"
+    },
+    {
+      "cibo": "Midly Spice Chicken Wings · Culinea",
+      "group": "meat",
+      "source": "Claude, from its name (icons.md §3: the icons' groups)"
+    },
+    {
+      "cibo": "Crostatine cacaomb · Mulino Bianco",
+      "group": "sweets",
+      "source": "Claude, from its name (icons.md §3: the icons' groups)"
+    },
+    {
+      "cibo": "Sformato di patate con funghi porcini · Deluxe",
+      "group": "tubers",
+      "source": "Claude, from its name (icons.md §3: the icons' groups)"
+    },
+    {
+      "cibo": "Muffins",
+      "group": "sweets",
+      "source": "Claude, from its name (icons.md §3: the icons' groups)"
+    },
+    {
+      "cibo": "Formaggio Grattugiato Italiano",
+      "group": "dairy",
+      "source": "Claude, from its name (icons.md §3: the icons' groups)"
+    },
+    {
+      "cibo": "Macinato misto di suino e bovino",
+      "group": "meat",
+      "source": "Claude, from its name (icons.md §3: the icons' groups)"
+    },
+    {
+      "cibo": "Savoiardi",
+      "group": "sweets",
+      "source": "Claude, from its name (icons.md §3: the icons' groups)"
+    },
+    {
+      "cibo": "Amido di riso",
+      "group": "grains_refined",
+      "source": "Claude, from its name (icons.md §3: the icons' groups)"
+    },
+    {
+      "cibo": "Oats instant",
+      "group": "grains_whole",
+      "source": "Claude, from its name (icons.md §3: the icons' groups)"
+    },
+    {
+      "cibo": "Waffle con cioccolato al latte",
+      "group": "sweets",
+      "source": "Claude, from its name (icons.md §3: the icons' groups)"
+    },
+    {
+      "cibo": "Teriyaki omáčka se sezamem",
+      "group": "sauces",
+      "source": "Claude, from its name (icons.md §3: the icons' groups)"
+    },
+    {
+      "cibo": "Panettone with cream and chocolate",
+      "group": "sweets",
+      "source": "Claude, from its name (icons.md §3: the icons' groups)"
+    },
+    {
+      "cibo": "Gran Brodo Manzo Star",
+      "group": "sauces",
+      "source": "Claude, from its name (icons.md §3: the icons' groups)"
+    },
+    {
+      "cibo": "farro alla mediterranea",
+      "group": "grains_whole",
+      "source": "Claude, from its name (icons.md §3: the icons' groups)"
+    },
+    {
+      "cibo": "Macinato di suino",
+      "group": "meat",
+      "source": "Claude, from its name (icons.md §3: the icons' groups)"
+    },
+    {
+      "cibo": "Doppio concentrato",
+      "group": "veg",
+      "source": "Claude, from its name (icons.md §3: the icons' groups)"
+    },
+    {
+      "cibo": "Biscotti ai cereali con cioccolato",
+      "group": "sweets",
+      "source": "Claude, from its name (icons.md §3: the icons' groups)"
+    },
+    {
+      "cibo": "Torta sbrisolona",
+      "group": "sweets",
+      "source": "Claude, from its name (icons.md §3: the icons' groups)"
+    }
+  ],
+  "prices": [
+    {
+      "cibo": "Olive nere",
+      "marca": "Lidl",
+      "size": 160,
+      "unit": "g",
+      "cents": 109,
+      "day": "2024-07-24",
+      "source": "Open Prices, Lidl Italia, Baresa olive nere 160 g 1,09 € on 24 Jul 2024: https://prices.openfoodfacts.org/products/20319229"
+    },
+    {
+      "cibo": "Yogurt greco 0%",
+      "marca": "Lidl",
+      "size": 500,
+      "unit": "g",
+      "cents": 229,
+      "day": "2026-09-28",
+      "source": "Open Prices, Lidl Italia, Milbona yogurt greco 0% 500 g 2,29 € on 28 Sep 2026: https://prices.openfoodfacts.org/products/4056489905790"
+    },
+    {
+      "cibo": "Macinato di suino",
+      "marca": "Lidl",
+      "size": 800,
+      "unit": "g",
+      "cents": 499,
+      "day": "2026-11-26",
+      "source": "Lidl Italia, Macinato di suino XXL 800 g 4,99 €: https://www.lidl.it/p/macinato-di-suino-xxl/p11006929 (read 26 Nov 2026)"
+    },
+    {
+      "cibo": "Torta sbrisolona",
+      "marca": "Lidl",
+      "size": 300,
+      "unit": "g",
+      "cents": 379,
+      "day": "2026-11-26",
+      "source": "Lidl Italia, Deluxe Sbrisolona con cacao e nocciole 300 g 3,79 € (the nearest Lidl sbrisolona): https://www.lidl.it/p/deluxe-sbrisolona-con-cacao-e-nocciole/p11673468 (read 26 Nov 2026)"
+    }
+  ]
+}
