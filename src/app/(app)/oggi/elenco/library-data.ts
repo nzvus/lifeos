@@ -18,7 +18,7 @@ import {
 } from "@/core/food/catalog";
 import { readMicroTargets } from "@/core/day";
 import { readTargetsFor } from "@/core/energy";
-import { foodScore } from "@/features/day/score";
+import { foodPerEuro, foodScore } from "@/features/day/score";
 import { estimatesOf, linesData, mealBox, withWhy } from "./meal-box";
 import { originWord } from "@/i18n/food";
 import { ingredientGroups, pastoKin, type KinLink } from "@/features/library/kin";
@@ -83,6 +83,8 @@ export async function readLibrary(
             micros,
             estimates,
             sources: sources as Map<string, Record<string, string>>,
+            // set below, once the cibi are read (his Q-55 (a))
+            valueRef: undefined as number | undefined,
             packCents: new Map(
               [...packById.values()].flatMap((p) =>
                 p.cents && p.size
@@ -95,6 +97,40 @@ export async function readLibrary(
         })()
       : null;
   const by = new Map(foods.map((f) => [f.key, f]));
+  // «Valore per euro» full at the 80th percentile of his own priced cibi (his Q-55 (a))
+  if (refs) {
+    const xs = foods
+      .filter((f) => f.per100["cents"] !== undefined)
+      .flatMap((f) => {
+        const x = foodPerEuro(f.per100, estimatesOf(f, refs), refs.targets, refs.micros);
+        return x !== undefined && x > 0 ? [x] : [];
+      })
+      .sort((a, b) => a - b);
+    if (xs.length >= 5) refs.valueRef = xs[Math.floor(0.8 * (xs.length - 1))]!;
+  }
+  // each pack's «Valore per euro», 0–100, from its own price (his Q-55 (a))
+  const valued = (key: string, ps: readonly Pack[]) => {
+    const f = by.get(key);
+    return ps.map((k) => {
+      if (!f || !refs?.valueRef || !k.cents || !k.size) return k;
+      const x = foodPerEuro(
+        { ...f.per100, cents: ((k.cents * 100) / k.size).toFixed(2) },
+        estimatesOf(f, refs),
+        refs.targets,
+        refs.micros,
+      );
+      return x === undefined
+        ? k
+        : { ...k, value: Math.round(100 * Math.min(1, x / refs.valueRef)) };
+    });
+  };
+  // a marca's price per 100 from its cheapest priced pack, else its own (his Q-55 (a))
+  const cheapest = (values: Record<string, number>, productId?: string) => {
+    const per100 = (packs.get(productId ?? "") ?? []).flatMap((k) =>
+      k.cents && k.size ? [(k.cents * 100) / k.size] : [],
+    );
+    return per100.length ? { ...values, cents: Math.min(...per100) } : values;
+  };
   // One thing judged and drawn per 100 g: a cibo, or one of its marche (PAT-30, §130).
   // a number's origin in his words: a marca's own over its cibo's (his §224)
   const originsOf = (foodId: string | undefined, productId?: string) => {
@@ -121,6 +157,7 @@ export async function readLibrary(
             refs.micros,
             group,
             weights,
+            refs.valueRef,
           )
         : undefined;
     return {
@@ -191,8 +228,11 @@ export async function readLibrary(
         ? {
             products: r.products.map((p) => ({
               ...p,
-              ...(p.id && packs.get(p.id) ? { packs: packs.get(p.id)! } : {}),
-              box: judge(p.key, p.values, id, r.of?.["group"]),
+              ...(p.id && packs.get(p.id)
+                ? { packs: valued(p.key, packs.get(p.id)!) }
+                : {}),
+              // its voto's «valore» from its cheapest priced pack (his Q-55 (a))
+              box: judge(p.key, cheapest(p.values, p.id), id, r.of?.["group"]),
             })),
           }
         : {}),

@@ -10,16 +10,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-- **Q-55** His §323: «ogni marca e anzi confezione, immagino abbia voti diversi». Today each
-  marca has its own voto (its own values: Carote 65, «Cotte» 63); a pack has its marca's
-  nutrients, so the same voto — only price can differ, and the voto's «Valore per euro» (weight
-  10 %, `registry.ts`) is declared but never computed (the empty «valore –» tile in every voto).
-  **(a) recommended**: compute «Valore per euro» = the density nutrients bought with 1 € (his
-  purchases' price), judged against a reference set by Claude from his own cibi's spread; a
-  marca's from its €/kg, each pack's from its own price — the voto of the marca picked shows
-  its cheapest pack's, and each pack's price tile carries its own «valore» mark; a cibo
-  without a price keeps «valore –». (b) leave it out (the 10 % stays unused).
-
 - **R-291** His gym notes of 25 Nov (proposal §291), bugs to find with his data before any design:
   (a) «Quanto interrompi la sessione gym per poi riprendere, la tile è ancora della vecchia
   versione» — *built 25 Nov on #387 (§293)*; (b) «i volumi e durate e
@@ -159,6 +149,7 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Done
 
+- 2026-11-26 → his «yc» (proposal §325): (a). **Q-55** His §323: «ogni marca e anzi confezione, immagino abbia voti diversi». Today each   marca has its own voto (its own values: Carote 65, «Cotte» 63); a pack has its marca's   nutrients, so the same voto — only price can differ, and the voto's «Valore per euro» (weight   10 %, `registry.ts`) is declared but never computed (the empty «valore –» tile in every voto).   **(a) recommended**: compute «Valore per euro» = the density nutrients bought with 1 € (his   purchases' price), judged against a reference set by Claude from his own cibi's spread; a   marca's from its €/kg, each pack's from its own price — the voto of the marca picked shows   its cheapest pack's, and each pack's price tile carries its own «valore» mark; a cibo   without a price keeps «valore –». (b) leave it out (the 10 % stays unused).
 - 2026-11-26 → his «yc» (proposal §322): (a). **Q-54** His §320: «molte cose create con i codici a barre non hanno voto». Found (all 20   barcode cibi of his 26 Nov export): a food's voto needs 6 known density nutrients (protein,   fibre, K, Ca, Fe, Mg, vit A, C, D, folate, omega-3; `MIN_DENSITY_NUTRIENTS`); Open Food Facts   gives the label (macros, sugar, salt), almost never micros, so 17 of 20 know 1–2 and get «non   so» (PRD-23). 5 of them get micros from his `fill:foods` write (Oats instant, Formaggio   grattugiato, mozzarella Brimi, Macinato di suino, Doppio concentrato). **(a) recommended**: a   barcode food (and any cibo without micros) takes its micros and fat kinds from the nearest   generic USDA record, picked by Claude from its name and OFF category, written by   `fill:foods`, its tiles marked «stima» (VIS-23); then the voto shows; new barcode foods   the same way, with a dry run he reads. (b) lower the minimum when the label is complete   (the cake problem returns); (c) leave «non so».
 - 2026-11-26 → his «yc» (proposal §318): (a). **Q-53** His §317: «nei pasti devo poter selezionare la marca usata dell'ingrediente così come
   la sua confezione». The marca is built (#394). **(a) recommended**: the same drop-down lists
@@ -229,6 +220,14 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   touched; (c) leave the voti as they are until the instruments are done.
 
 ## Ready, in order
+
+- **R-324** His 26 Nov (proposal §324, verbatim there): «riempi tu tutti i valori, anche gruppo se
+  puoi, e quelli che non hanno costo, metti i costi medi della lidl». Plan (Claude): (1) group —
+  every cibo with none gets one of the icons' groups, picked by Claude from its name, in a third
+  fill file he reads in the dry run; (2) prices — Lidl Italia's shelf prices, searched per cibo
+  (lidl.it and price trackers), each with its source and date, as a «manual» purchase of a pack
+  (Q-52 (a)); a cibo Lidl does not sell gets none (PRD-22); (3) the rest of «tutti i valori»:
+  the label values still empty. A research job: a fresh session, one slice.
 
 - **R-312** His 26 Nov, during the «ap yc» run (verbatim): «comunque appena puoi voglio che mi
   aggiusti gli ingredienti completando tutti i campi di ognuno. e mi crei anche un ingrediente

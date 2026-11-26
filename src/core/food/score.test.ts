@@ -181,3 +181,48 @@ describe("FOOD v2's new parts (2026-10-25)", () => {
     expect(foodParts(lines, null, refs2)!.timing).toBeNull();
   });
 });
+
+describe("«Valore per euro» (his Q-55 (a)): the density nutrients bought per euro", () => {
+  const oats = (cents?: string): ScoreLine => ({
+    quantity: "100",
+    values: {
+      kcal: "372",
+      protein: "13",
+      fibre: "10",
+      fat: "7",
+      carbs: "59",
+      saturatedFat: "1.2",
+      salt: "0",
+      ...(cents ? { cents } : {}),
+    },
+    estimates: micros({
+      k: 360,
+      ca: 50,
+      fe: 4,
+      mg: 130,
+      vitA: 0,
+      vitC: 0,
+      vitD: 0,
+      folate: 30,
+      fat_n3: 0.1,
+    }),
+  });
+  it("a cheaper pack of the same food buys more; full at the reference, capped at 1", () => {
+    const at = (cents: string) => foodParts([oats(cents)], null, refs)!.detail.perEuro!;
+    expect(at("10")).toBeCloseTo(2 * at("20"), 6);
+    const ref = at("20");
+    expect(foodParts([oats("20")], null, { ...refs, valueRef: ref })!.value).toBeCloseTo(
+      1,
+      6,
+    );
+    expect(foodParts([oats("40")], null, { ...refs, valueRef: ref })!.value).toBeCloseTo(
+      0.5,
+      6,
+    );
+    expect(foodParts([oats("10")], null, { ...refs, valueRef: ref })!.value).toBe(1);
+  });
+  it("no price, or no reference: left out", () => {
+    expect(foodParts([oats()], null, { ...refs, valueRef: 1 })!.value).toBeNull();
+    expect(foodParts([oats("20")], null, refs)!.value).toBeNull();
+  });
+});
