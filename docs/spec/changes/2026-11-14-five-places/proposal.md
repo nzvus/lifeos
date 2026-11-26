@@ -3511,6 +3511,9 @@
     Crostatine 45, Muffins 50, Chicken wings 51). Capsula caffè (0 kcal) and Gran Brodo (2
     kcal) have none by rule (under 5 kcal).
 
+323. **26 Nov, his words (verbatim):** «ovviamente ogni marca e anzi confezione, immagino abbia
+    voti diversi».
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

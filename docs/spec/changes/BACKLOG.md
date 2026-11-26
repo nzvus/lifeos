@@ -10,6 +10,16 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+- **Q-55** His §323: «ogni marca e anzi confezione, immagino abbia voti diversi». Today each
+  marca has its own voto (its own values: Carote 65, «Cotte» 63); a pack has its marca's
+  nutrients, so the same voto — only price can differ, and the voto's «Valore per euro» (weight
+  10 %, `registry.ts`) is declared but never computed (the empty «valore –» tile in every voto).
+  **(a) recommended**: compute «Valore per euro» = the density nutrients bought with 1 € (his
+  purchases' price), judged against a reference set by Claude from his own cibi's spread; a
+  marca's from its €/kg, each pack's from its own price — the voto of the marca picked shows
+  its cheapest pack's, and each pack's price tile carries its own «valore» mark; a cibo
+  without a price keeps «valore –». (b) leave it out (the 10 % stays unused).
+
 - **R-291** His gym notes of 25 Nov (proposal §291), bugs to find with his data before any design:
   (a) «Quanto interrompi la sessione gym per poi riprendere, la tile è ancora della vecchia
   versione» — *built 25 Nov on #387 (§293)*; (b) «i volumi e durate e
