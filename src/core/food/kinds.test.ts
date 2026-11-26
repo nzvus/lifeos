@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { KIND_FIELDS, macroKinds } from "./kinds";
+import { KIND_FIELDS, lineEstimates, macroKinds } from "./kinds";
 
 describe("a macro split into its kinds", () => {
   it("takes the shares from the estimates and the grams from the snapshot", () => {
@@ -50,5 +50,24 @@ describe("a macro split into its kinds", () => {
     expect(KIND_FIELDS).toContain("fibre_insoluble");
     expect(KIND_FIELDS).toContain("carbs_intrinsic");
     expect(KIND_FIELDS).toHaveLength(18);
+  });
+});
+
+describe("a line's estimates: its marca's own first, else its cibo's (PAT-17, R-312)", () => {
+  const est = new Map([
+    ["carote", { vitC: "5.9", group: "veg", fibre_pectin: "1.1" }],
+    ["cotte", { vitC: "3.6" }],
+  ]);
+  it("a cooked marca lowers the vitamin it has, keeps its cibo's other fields", () => {
+    expect(lineEstimates({ itemId: "carote", productId: "cotte" }, est)).toEqual({
+      vitC: "3.6",
+      group: "veg",
+      fibre_pectin: "1.1",
+    });
+  });
+  it("no marca, or a marca without estimates: the cibo's", () => {
+    expect(lineEstimates({ itemId: "carote", productId: null }, est)?.vitC).toBe("5.9");
+    expect(lineEstimates({ itemId: "carote", productId: "lidl" }, est)?.vitC).toBe("5.9");
+    expect(lineEstimates({ itemId: null }, est)).toBeUndefined();
   });
 });

@@ -15,7 +15,7 @@ import { brandMean } from "./brands";
 import { intakeOf, type IntakeOf } from "./intake";
 import { COMPOUND_FIELDS } from "./compounds";
 import { PRICE_FIELD } from "./cost";
-import { FIBRE_TYPES, KIND_FIELDS } from "./kinds";
+import { FIBRE_TYPES, KIND_FIELDS, lineEstimates } from "./kinds";
 
 /** The values a meal line keeps: the nutrients parity compares, and NOVA. */
 export const SNAPSHOT_FIELDS = [
@@ -275,7 +275,7 @@ export function lineChoices(
     brand: null,
     unit: l.unit,
     per100: l.values,
-    ...(l.itemId && kinds.has(l.itemId) ? { estimates: kinds.get(l.itemId)! } : {}),
+    ...(lineEstimates(l, kinds) ? { estimates: lineEstimates(l, kinds)! } : {}),
     uses: 0,
     lastQty: null,
   }));

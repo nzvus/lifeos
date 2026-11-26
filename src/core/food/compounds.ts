@@ -7,12 +7,14 @@
  * estimate.
  */
 /** «Composti» (FD-65; his Q-30 (2)(a), 24 Nov): caffeine mg, creatine g, taurine mg per 100. */
+import { lineEstimates } from "./kinds";
+
 export const COMPOUND_FIELDS = ["caffeine", "creatine", "taurine"] as const;
 export type Compound = (typeof COMPOUND_FIELDS)[number];
 
 export const CAFFEINE_HALF_LIFE_H = 5;
 
-type Line = { itemId: string | null; quantity: string };
+type Line = { itemId: string | null; productId?: string | null; quantity: string };
 
 /** A meal's caffeine (mg), creatine (g) and taurine (mg), from its foods' compounds; 0 when none. */
 export function mealCompounds(
@@ -23,7 +25,7 @@ export function mealCompounds(
   const times = Number(servings ?? "1");
   const out: Record<Compound, number> = { caffeine: 0, creatine: 0, taurine: 0 };
   for (const l of lines) {
-    const c = l.itemId ? compounds.get(l.itemId) : undefined;
+    const c = lineEstimates(l, compounds);
     if (!c) continue;
     for (const k of COMPOUND_FIELDS)
       if (c[k] !== undefined) out[k] += (Number(c[k]) * Number(l.quantity) * times) / 100;

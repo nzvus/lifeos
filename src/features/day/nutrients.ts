@@ -39,7 +39,7 @@ import {
   type Range,
 } from "@/core/engines/targets";
 import { dayFood, type FoodEntry } from "@/core/food/day";
-import { macroKinds } from "@/core/food/kinds";
+import { lineEstimates, macroKinds } from "@/core/food/kinds";
 import { dayMicros } from "@/core/food/micros";
 import { lineTotals } from "@/core/food/totals";
 import { mealCompounds } from "@/core/food/compounds";
@@ -62,7 +62,7 @@ const food = (
   leftOut: i.values["leftOut"] === true,
   servings: typeof i.values["servings"] === "string" ? i.values["servings"] : null,
   lines: i.lines.map((l) => {
-    const k = l.itemId ? estimates.get(l.itemId) : undefined;
+    const k = lineEstimates(l, estimates);
     return k ? { ...l, estimates: k } : l;
   }),
 });
@@ -415,7 +415,7 @@ function mealFoods(
 ): NonNullable<NutrientsData["foods"]> {
   const servings = servingsOf(meal);
   return meal.lines.map((l) => {
-    const est = l.itemId ? estimates.get(l.itemId) : undefined;
+    const est = lineEstimates(l, estimates);
     const k = macroKinds([{ ...l, ...(est ? { estimates: est } : {}) }], servings);
     const whole = (m: Record<string, number>) =>
       estimates.size > 0 ? m : { all: Object.values(m).reduce((a, v) => a + v, 0) };
@@ -481,7 +481,7 @@ export function mealL0(
   // The meal's own kinds, eaten or planned (dayFood's are only what was eaten).
   const kinds = macroKinds(
     meal.lines.map((l) => {
-      const est = l.itemId ? estimates.get(l.itemId) : undefined;
+      const est = lineEstimates(l, estimates);
       return est ? { ...l, estimates: est } : l;
     }),
     servingsOf(meal),
@@ -522,9 +522,14 @@ const servingsOf = (i: DayItem) =>
 
 /** The foods a day's meals were made of, for their kind estimates. */
 export function foodIds(day: Day): string[] {
-  return [...day.timed, ...day.untimed]
-    .filter((i) => isEaten(i.kind.key))
-    .flatMap((i) => i.lines.flatMap((l) => (l.itemId ? [l.itemId] : [])));
+  return (
+    [...day.timed, ...day.untimed]
+      .filter((i) => isEaten(i.kind.key))
+      // a marca's own estimates too (PAT-17, R-312)
+      .flatMap((i) =>
+        i.lines.flatMap((l) => [l.itemId, l.productId].filter((x): x is string => !!x)),
+      )
+  );
 }
 
 type MicroItem = NonNullable<NutrientsData["micros"]>["groups"][number]["items"][number];
@@ -642,7 +647,7 @@ export function dayByMeal(
         const servings = servingsOf(i);
         const k = macroKinds(
           i.lines.map((l) => {
-            const est = l.itemId ? estimates.get(l.itemId) : undefined;
+            const est = lineEstimates(l, estimates);
             return est ? { ...l, estimates: est } : l;
           }),
           servings,

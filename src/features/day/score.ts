@@ -11,6 +11,7 @@
 import { criterionPart } from "@/i18n/judgements";
 import { F, type AndamentoData, type BoxEntry } from "@lifeos/kit";
 import { dayMinute, type DayItem, type FoodTargets } from "@/core/day";
+import { lineEstimates } from "@/core/food/kinds";
 import {
   readWeighIn,
   implausibleWeighIns,
@@ -92,7 +93,7 @@ export function mealScore(
       key: l.id,
       quantity: l.quantity,
       values: l.values,
-      estimates: l.itemId ? estimates.get(l.itemId) : undefined,
+      estimates: lineEstimates(l, estimates),
     })),
     typeof meal.values["servings"] === "string" ? meal.values["servings"] : null,
     targets,
