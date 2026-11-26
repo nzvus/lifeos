@@ -22,6 +22,7 @@ import {
   readFoodByBarcode,
   readFoodName,
   setEstimate,
+  setPackPrice,
   setPackSize,
   type EstimateBefore,
   type FoodValueError,
@@ -247,9 +248,33 @@ export async function addPack(
     size: String(size),
     barcode: null,
   });
+  if (made === "taken") return foodWords.brands.packTaken;
   if (!made) return foodWords.brands.gone;
   revalidatePath("/", "layout");
   return null;
+}
+
+/**
+ * A pack's price typed in its box, in € (his Q-52 (a)): a purchase of it today; null when done,
+ * else why not; `undo` puts back what that day had (none: taken out).
+ */
+export async function packPrice(
+  formatId: string,
+  euros: number,
+): Promise<{ refused: string } | { before: number | null }> {
+  if (!(euros >= 0) || euros > 1000) return { refused: foodWords.brands.priceBad };
+  const owner = await requireOwner();
+  const { clock } = await ownerClock();
+  const r = await setPackPrice(
+    await getDb(),
+    owner,
+    formatId,
+    Math.round(euros * 100),
+    logicalDay(new Date(), clock),
+  );
+  if (r === "gone") return { refused: foodWords.brands.gone };
+  revalidatePath("/", "layout");
+  return r;
 }
 
 export async function setPack(

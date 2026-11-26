@@ -3463,6 +3463,57 @@
     or a line swiped out, says «Salvato · Annulla» and Annulla puts the old amount back
     (Lamponi 50 → 60 g → Annulla → 50 g after a reload). Photos: `meal-shut-320.png`, `meal-held-320.png`.
 
+317. **26 Nov, his words after #394 (verbatim):** «piu che altro certi cibi come carote e
+    savoiardi non hanno voto, perché? e poi non riesco a salvare e modificare prezzo, confezioni
+    ecc. e poi come funzionano0 le confezioni? alcune confezioni hanno prezzi diversi. e poi nei
+    pasti devo poter selezionare la marca usata dell'ingrediente xosi come la sua confezione.»
+
+318. **26 Nov, his «yc» on Q-52 and Q-53: (a) each.** Q-52 built on #395 (decided by Claude,
+    undo: revert): each pack has a price tile beside its size («Prezzo 250 g»), held to type
+    euros — stored as a purchase of that pack today (shop unnamed, «manual»; the same day again
+    replaces it); a marca's €/kg now comes from its packs' purchases first, its typed price only
+    when no pack has one (§221's «typed wins» reversed by this pick), and its €/kg tile is not
+    typed while a pack has a price. Checked on his local data: Savoiardi › Sondey 250 g = 1,29 €
+    → €/kg 5,16 (129 ÷ 250 × 1000), kept after a reload. Photo `packprice-320.png`. Also fixed
+    there (§317): a marca's own price was hidden when equal to its cibo's; a duplicate pack crashed.
+
+319. **26 Nov, Q-53 (a) built** (#395, decided by Claude, undo: revert): a pasto's own line holds
+    «marca» or «marca · confezione» (Lidl, Lidl · 500 g, Cotti); the pack is stored on the part
+    (`preferredFormat`, only a pack of that marca), the line reads «Lidl · 500 g», and the pasto's
+    cost uses that pack's price per 100 (`packCents`) — test: 200 g at 20 c/100 g = 0,40 €, on a
+    1 kg pack at 40 c/100 g = 0,80 €. The pasto box shows no cost (ATT-11: its page does), so the
+    cost was checked by test, the line on his local data (Porridge › Lamponi → «Lidl · 500 g»,
+    then put back). Not yet: a logged voce's line naming its pack (the composer), when he asks.
+
+320. **26 Nov, his words (verbatim):** «noto che molte cose create con i codici a barre non hanno
+    voto».
+
+321. **26 Nov, his words (verbatim):** «yc, e comunque ti avevo detto che non aveva senso mettere
+    il da dove in nutrienti per gli ingredienti» (his 23 Nov §241 (h): «nei cibi non ha senso
+    mettere "da dove"»). Found: §241 (h)'s rule («no "da dove" with one source») covered each
+    macro's list, not the kcal view that «Nutrienti» opens on. Fixed in the kit (`energyL1`:
+    one food, no `byFood`), test in `nutrient-rows.test.ts`; Carote's «Nutrienti» checked at 320
+    (none), a pasto's keeps it. His «yc» = Q-54 (a).
+
+322. **26 Nov, Q-54 (a) built** (#395, decided by Claude, undo: archive nothing — the values are
+    estimates he can type over; revert the commit for the code). The 12 cibi still short of 6
+    density nutrients (after the first fill) each get the nearest generic USDA record(s)
+    (`make-foods-fill.py … near`; the mince the mean of pork and beef), every value an
+    «estimate: nearest generic, …», shown «stima» (`originWord` now reads any «estimate»
+    source as «stima» — the old agent estimates had shown «USDA»). Found and fixed before
+    showing: US flour is fortified, Italian is not — a record with added folic acid (> 5 µg)
+    gives none of iron, folate, vit A, D, calcium (the waffles' 357 mg calcium); their label's
+    missing fibre is filled too, through the edit verb. Not fixed, named: the first fill took
+    «Bread, Italian» and «Gallette» from US enriched records — their iron and folate on his
+    account are fortified values (a correction file when he wants). Checked on his local data:
+    145 values written, none of his touched; all 12 now have a voto (Teriyaki 11, Sformato 23,
+    Panettone 29, Savoiardi 34, Amido 34, Waffle 37, farro 40, Macinato misto 42, Sbrisolona 42,
+    Crostatine 45, Muffins 50, Chicken wings 51). Capsula caffè (0 kcal) and Gran Brodo (2
+    kcal) have none by rule (under 5 kcal).
+
+323. **26 Nov, his words (verbatim):** «ovviamente ogni marca e anzi confezione, immagino abbia
+    voti diversi».
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

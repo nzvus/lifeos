@@ -10,6 +10,16 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+- **Q-55** His §323: «ogni marca e anzi confezione, immagino abbia voti diversi». Today each
+  marca has its own voto (its own values: Carote 65, «Cotte» 63); a pack has its marca's
+  nutrients, so the same voto — only price can differ, and the voto's «Valore per euro» (weight
+  10 %, `registry.ts`) is declared but never computed (the empty «valore –» tile in every voto).
+  **(a) recommended**: compute «Valore per euro» = the density nutrients bought with 1 € (his
+  purchases' price), judged against a reference set by Claude from his own cibi's spread; a
+  marca's from its €/kg, each pack's from its own price — the voto of the marca picked shows
+  its cheapest pack's, and each pack's price tile carries its own «valore» mark; a cibo
+  without a price keeps «valore –». (b) leave it out (the 10 % stays unused).
+
 - **R-291** His gym notes of 25 Nov (proposal §291), bugs to find with his data before any design:
   (a) «Quanto interrompi la sessione gym per poi riprendere, la tile è ancora della vecchia
   versione» — *built 25 Nov on #387 (§293)*; (b) «i volumi e durate e
@@ -76,6 +86,10 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   in `domains/plan.md` (3 places; was the agent's wording) and «Claude» in `patterns.md` PAT-91 (was the same).
 
 ## Waiting for you
+
+- **Q-54, on your account:** the same command as the first fill, with the second file:
+  `DATABASE_URL='<direct URL>' npm run fill:foods -- scripts/data/foods-fill-2026-11-26-q54.json --email <your app email>`,
+  read the «+» lines, then again with `--write`.
 
 - **R-312, check after your write** (he wrote «written yc», 26 Nov evening): one export from the
   app (Profilo → I tuoi dati → Esporta) into `LIFEOS/exports/`; Claude then counts vitamin A on
@@ -145,6 +159,19 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Done
 
+- 2026-11-26 → his «yc» (proposal §322): (a). **Q-54** His §320: «molte cose create con i codici a barre non hanno voto». Found (all 20   barcode cibi of his 26 Nov export): a food's voto needs 6 known density nutrients (protein,   fibre, K, Ca, Fe, Mg, vit A, C, D, folate, omega-3; `MIN_DENSITY_NUTRIENTS`); Open Food Facts   gives the label (macros, sugar, salt), almost never micros, so 17 of 20 know 1–2 and get «non   so» (PRD-23). 5 of them get micros from his `fill:foods` write (Oats instant, Formaggio   grattugiato, mozzarella Brimi, Macinato di suino, Doppio concentrato). **(a) recommended**: a   barcode food (and any cibo without micros) takes its micros and fat kinds from the nearest   generic USDA record, picked by Claude from its name and OFF category, written by   `fill:foods`, its tiles marked «stima» (VIS-23); then the voto shows; new barcode foods   the same way, with a dry run he reads. (b) lower the minimum when the label is complete   (the cake problem returns); (c) leave «non so».
+- 2026-11-26 → his «yc» (proposal §318): (a). **Q-53** His §317: «nei pasti devo poter selezionare la marca usata dell'ingrediente così come
+  la sua confezione». The marca is built (#394). **(a) recommended**: the same drop-down lists
+  «marca · confezione» (Lidl · 500 g, Lidl · 1 kg, Cotti), the pack stored on the line, and the
+  pasto's cost uses that pack's price (needs Q-52 (a)); (b) the marca only, the cost from the
+  marca's €/kg.
+- 2026-11-26 → his «yc» (proposal §318): (a). **Q-52** His §317: «come funzionano le confezioni? alcune confezioni hanno prezzi diversi».
+  Today: a confezione is a size under a marca; its price comes only from purchases (shop, day,
+  cents), and a marca's €/kg is the median of its packs' purchases, unless typed on the marca.
+  The Elenco has no place to type a pack's price. **(a) recommended**: each pack's tile shows
+  its size and its price; held, a price typed is stored as a purchase of that pack today; the
+  marca's €/kg = from its packs, per kg; a marca without packs keeps its typed price. (b) one
+  price per marca, packs only sizes (as now). Photos first (design.md rule 3).
 - 2026-11-26 → his «yc» (proposal §314): (a). **Q-51** R-311 (proposal §312): three tiles hold a choice, not a number or a name — a cibo's
   group, an esercizio's pattern · equipment · sides, an ingrediente's marca inside a pasto. Held,
   what should they become? **(a) recommended**: the tile becomes the kit's drop-down `Field` in

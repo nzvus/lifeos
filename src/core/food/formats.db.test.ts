@@ -93,7 +93,7 @@ describe("a food's formats and their price per kg (ADR-0055, ADR-0060)", () => {
     ]).toEqual([]);
   });
 
-  it("a price typed on the marca wins over its purchases (his §221: a plain field)", async () => {
+  it("a marca's price comes from its packs' purchases; typed on it, it counts only with none (his Q-52 (a), was §221)", async () => {
     const before = (await readFoodChoices(db, a, "2026-11-03")).find(
       (c) => c.brand === "Nonna Mia",
     )!;
@@ -106,8 +106,30 @@ describe("a food's formats and their price per kg (ADR-0055, ADR-0060)", () => {
     const after = (await readFoodChoices(db, a, "2026-11-03")).find(
       (c) => c.brand === "Nonna Mia",
     )!;
-    expect(Number(after.per100["cents"]) / 10).toBe(2.5);
+    // its packs have purchases: they win over the typed 25
+    expect(after.per100["cents"]).toBe(before.per100["cents"]);
+    expect(after.ownPrice).toBe(true);
     await db.delete(s.catalogValues).where(eq(s.catalogValues.field, "cents"));
+  });
+
+  it("a pack's price typed in place is a purchase today; again the same day replaces it (his Q-52 (a))", async () => {
+    const { setPackPrice } = await import("./edit");
+    const [packs] = [...(await readPacks(db, a, "2026-11-26")).values()];
+    const pack = packs!.find((p) => p.size)!;
+    expect(await setPackPrice(db, a, pack.id, 300, "2026-11-26")).toEqual({
+      before: null,
+    });
+    expect(await setPackPrice(db, a, pack.id, 350, "2026-11-26")).toEqual({
+      before: 300,
+    });
+    const now = [...(await readPacks(db, a, "2026-11-26")).values()]
+      .flat()
+      .find((p) => p.id === pack.id)!;
+    expect(now.cents).toBe(350);
+    const other = { id: "00000000-0000-0000-0000-000000000000" } as never;
+    expect(await setPackPrice(db, other, pack.id, 1, "2026-11-26")).toBe("gone");
+    // 0 takes the typed one out
+    expect(await setPackPrice(db, a, pack.id, 0, "2026-11-26")).toEqual({ before: 350 });
   });
 
   it("a pack's size changed in place renames it (his §221); another owner's never", async () => {
@@ -134,6 +156,15 @@ describe("a food's formats and their price per kg (ADR-0055, ADR-0060)", () => {
       barcode: "8001234567890",
     });
     expect(fmt).not.toBeNull();
+    // the same size again on this marca: refused in words, never a crash (his §317)
+    expect(
+      await createFormat(db, a, brand!.id, {
+        name: "500 g",
+        unit: "g",
+        size: "500",
+        barcode: null,
+      }),
+    ).toBe("taken");
     expect(await readFoodByBarcode(db, a, "8001234567890")).toBe(food);
     expect(await readFoodByBarcode(db, a, "0000000000000")).toBeNull();
     expect(

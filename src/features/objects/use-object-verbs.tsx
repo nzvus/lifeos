@@ -46,7 +46,12 @@ export type VerbServer = {
     /** A food's grams set, added, or taken out (null) in the pasto's box (§169). */
     food: (pastoId: string, key: string, quantity: number | null) => Promise<boolean>;
     /** A food's marca changed in the pasto's box, null = none (his §311, Q-51 (a)). */
-    brand?: (pastoId: string, key: string, product: string | null) => Promise<boolean>;
+    brand?: (
+      pastoId: string,
+      key: string,
+      product: string | null,
+      format?: string | null,
+    ) => Promise<boolean>;
   };
   /** A cibo's marche from its box (his §197): «+» makes one from the most used (`fromId`). */
   /** A cibo or a pasto made in place in the Elenco (his §226–§228, K2): its name, or why not. */
@@ -72,6 +77,11 @@ export type VerbServer = {
       unit: "g" | "ml",
     ) => Promise<string | null>;
     setPack: (formatId: string, size: number, unit: "g" | "ml") => Promise<string | null>;
+    /** A pack's price in € typed in its box (his Q-52 (a)): a purchase today; `before` for undo. */
+    packPrice?: (
+      formatId: string,
+      euros: number,
+    ) => Promise<{ refused: string } | { before: number | null }>;
     /** A barcode asked in the band, and the marca Open Food Facts gives for it (his §226). */
     lookup: (code: string) => Promise<BarcodeAnswer>;
     fromCode: (foodId: string, code: string) => Promise<{ ok: boolean; say: string }>;

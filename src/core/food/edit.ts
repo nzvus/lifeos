@@ -7,7 +7,7 @@
  */
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Db } from "../db/db";
-import { catalogItems, catalogValues } from "../db/schema";
+import { catalogItems, catalogValues, priceObservations } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { LABEL_FIELDS } from "../kinds/catalog";
 import { SNAPSHOT_FIELDS } from "./choices";
@@ -116,17 +116,7 @@ export async function createProduct(
   values: Partial<Record<FoodField, string>>,
 ): Promise<{ id: string } | "taken" | "gone"> {
   return db.transaction(async (tx) => {
-    const [food] = await tx
-      .select({ id: catalogItems.id })
-      .from(catalogItems)
-      .where(
-        and(
-          ownedBy(catalogItems, owner),
-          eq(catalogItems.id, foodId),
-          eq(catalogItems.catalog, "food"),
-          isNull(catalogItems.deletedAt),
-        ),
-      );
+    const food = await liveItem(tx as unknown as Db, owner, foodId, "food");
     if (!food) return "gone";
     const [twin] = await tx
       .select({ id: catalogItems.id })
@@ -250,6 +240,77 @@ export async function setEstimate(
   });
 }
 
+/** One of his live items of this catalog, by id, or undefined. */
+async function liveItem(db: Db, owner: Owner, id: string, catalog: string) {
+  const [row] = await db
+    .select({ id: catalogItems.id })
+    .from(catalogItems)
+    .where(
+      and(
+        ownedBy(catalogItems, owner),
+        eq(catalogItems.id, id),
+        eq(catalogItems.catalog, catalog),
+        isNull(catalogItems.deletedAt),
+      ),
+    );
+  return row;
+}
+
+/**
+ * A pack's price typed in place (his Q-52 (a), §317: «alcune confezioni hanno prezzi diversi»):
+ * stored as a purchase of that pack today, shop unnamed, source «manual» — so it is its latest
+ * price beside any shop's (core/food/cost). Typed twice the same day, the second replaces the
+ * first. Answers the price it replaced that day (for «Annulla»; null: none), or "gone" when the
+ * pack is not a live one of the owner, or has no size.
+ */
+export async function setPackPrice(
+  db: Db,
+  owner: Owner,
+  formatId: string,
+  cents: number,
+  day: string,
+): Promise<{ before: number | null } | "gone"> {
+  return db.transaction(async (tx) => {
+    const f = await liveItem(tx as unknown as Db, owner, formatId, "format");
+    if (!f) return "gone";
+    const vals = await tx
+      .select({
+        field: catalogValues.field,
+        num: catalogValues.num,
+        text: catalogValues.text,
+      })
+      .from(catalogValues)
+      .where(and(ownedBy(catalogValues, owner), eq(catalogValues.itemId, formatId)));
+    const size = vals.find((v) => v.field === "size")?.num;
+    if (!size) return "gone";
+    const unit = vals.find((v) => v.field === "unit")?.text ?? "g";
+    const same = and(
+      ownedBy(priceObservations, owner),
+      eq(priceObservations.formatId, formatId),
+      eq(priceObservations.day, day),
+      eq(priceObservations.shop, ""),
+      eq(priceObservations.source, "manual"),
+    );
+    const [was] = await tx
+      .select({ cents: priceObservations.cents })
+      .from(priceObservations)
+      .where(same);
+    await tx.delete(priceObservations).where(same);
+    if (cents > 0)
+      await tx.insert(priceObservations).values({
+        userId: owner.id,
+        formatId,
+        shop: "",
+        day,
+        cents: Math.round(cents),
+        packageQty: size,
+        unit,
+        source: "manual",
+      });
+    return { before: was?.cents ?? null };
+  });
+}
+
 /**
  * A pack's size changed in place (his §221): its size and its name («750 g») together; false
  * when the format is not a live one of the owner.
@@ -361,20 +422,24 @@ export async function createFormat(
   owner: Owner,
   productId: string,
   f: { name: string; unit: "g" | "ml"; size: string | null; barcode: string | null },
-): Promise<string | null> {
+): Promise<string | null | "taken"> {
   return db.transaction(async (tx) => {
-    const [product] = await tx
+    const product = await liveItem(tx as unknown as Db, owner, productId, "product");
+    if (!product) return null;
+    // one pack per size and marca (his §317: a second «250 g» crashed the save)
+    const [twin] = await tx
       .select({ id: catalogItems.id })
       .from(catalogItems)
       .where(
         and(
           ownedBy(catalogItems, owner),
-          eq(catalogItems.id, productId),
-          eq(catalogItems.catalog, "product"),
+          eq(catalogItems.catalog, "format"),
+          eq(catalogItems.parentId, productId),
           isNull(catalogItems.deletedAt),
+          sql`lower(${catalogItems.name}) = lower(${f.name})`,
         ),
       );
-    if (!product) return null;
+    if (twin) return "taken";
     const [row] = await tx
       .insert(catalogItems)
       .values({ userId: owner.id, catalog: "format", name: f.name, parentId: productId })
@@ -427,17 +492,7 @@ export async function setIntake(
   i: { intake: boolean; dose: string | null; doseName: string | null },
 ): Promise<boolean> {
   return db.transaction(async (tx) => {
-    const [food] = await tx
-      .select({ id: catalogItems.id })
-      .from(catalogItems)
-      .where(
-        and(
-          ownedBy(catalogItems, owner),
-          eq(catalogItems.id, foodId),
-          eq(catalogItems.catalog, "food"),
-          isNull(catalogItems.deletedAt),
-        ),
-      );
+    const food = await liveItem(tx as unknown as Db, owner, foodId, "food");
     if (!food) return false;
     await tx
       .delete(catalogValues)

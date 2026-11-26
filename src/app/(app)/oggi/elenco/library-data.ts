@@ -58,8 +58,12 @@ export async function readLibrary(
     readRecipeChoices(db, owner, today, foods, ELENCO_USE_DAYS),
     readExercises(db, owner),
     readExerciseLog(db, owner),
-    scoreFoods ? readPacks(db, owner) : Promise.resolve(new Map<string, Pack[]>()),
+    scoreFoods || openMeals
+      ? readPacks(db, owner, today)
+      : Promise.resolve(new Map<string, Pack[]>()),
   ]);
+  // each pack by its id: its name for a pasto's line, its price per 100 for its cost (Q-53 (a))
+  const packById = new Map([...packs.values()].flat().map((p) => [p.id, p]));
   // Read once for whichever list is judged: the foods per 100 kcal, the pasti per porzione.
   const refs =
     scoreFoods || openMeals
@@ -79,6 +83,13 @@ export async function readLibrary(
             micros,
             estimates,
             sources: sources as Map<string, Record<string, string>>,
+            packCents: new Map(
+              [...packById.values()].flatMap((p) =>
+                p.cents && p.size
+                  ? [[p.id, ((p.cents * 100) / p.size).toFixed(2)] as const]
+                  : [],
+              ),
+            ),
             ...(weights ? { weights } : {}),
           };
         })()
@@ -145,7 +156,16 @@ export async function readLibrary(
     });
   const food = foodRows(foods).map((r) => {
     const id = r.href?.split("/").at(-1);
-    if (!scoreFoods) return r;
+    // not judged here (the pasti's shelf): its marche still carry their packs (Q-53 (a))
+    if (!scoreFoods)
+      return r.products
+        ? {
+            ...r,
+            products: r.products.map((p) =>
+              p.id && packs.get(p.id) ? { ...p, packs: packs.get(p.id)! } : p,
+            ),
+          }
+        : r;
     const own = judge(r.key, r.values, id, r.of?.["group"]);
     const used = usedIn(r.key);
     // its values that cannot sit together, label and estimates (FD-08, his §227 (2))
@@ -195,7 +215,9 @@ export async function readLibrary(
         parts: box.parts,
         ...(k ? { kin: k } : {}),
         ...(recipe.estimate === undefined
-          ? { ingredients: ingredientsOf(recipe, recipes, k?.parents ?? [], by) }
+          ? {
+              ingredients: ingredientsOf(recipe, recipes, k?.parents ?? [], by, packById),
+            }
           : {}),
       },
     };
@@ -247,16 +269,19 @@ function ingredientsOf(
   recipes: readonly RecipeChoice[],
   parents: readonly KinLink[],
   by: ReadonlyMap<string, FoodChoice>,
+  packById: ReadonlyMap<string, Pack> = new Map(),
 ) {
   const g = ingredientGroups(recipe, recipes, parents);
-  const food = (x: { key: string; quantity: number }): MealFood[] => {
+  const food = (x: { key: string; quantity: number; format?: string }): MealFood[] => {
     const f = by.get(x.key);
+    const pack = x.format ? packById.get(x.format) : undefined;
     return f
       ? [
           {
             key: x.key,
             name: f.name,
             brand: f.brand,
+            ...(pack ? { pack: { id: pack.id, name: pack.name } } : {}),
             quantity: x.quantity,
             unit: f.unit,
             ...(f.foodId ? { href: "/cibo/cibo/" + f.foodId } : {}),

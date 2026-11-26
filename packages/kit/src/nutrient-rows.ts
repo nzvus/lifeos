@@ -744,13 +744,17 @@ export function energyL1(
     v: F.num(Math.round(m.kcal), "kcal"),
   }));
   const fTop = food[0]?.kcal ?? 1;
-  const byFood = food.map((f, n) => ({
-    key: f.key + ":" + n,
-    name: f.name,
-    w: pct(f.kcal, fTop),
-    c: tone(n),
-    v: F.num(Math.round(f.kcal), "kcal"),
-  }));
+  // one food alone (a cibo's own «Nutrienti»): no «da dove», as the macros' (his §241 (h), §321)
+  const byFood =
+    food.length < 2
+      ? []
+      : food.map((f, n) => ({
+          key: f.key + ":" + n,
+          name: f.name,
+          w: pct(f.kcal, fTop),
+          c: tone(n),
+          v: F.num(Math.round(f.kcal), "kcal"),
+        }));
   const segs =
     by === "kinds" || byFood.length === 0
       ? byMacro.map((m) => ({ w: m.w, bg: m.c }))

@@ -36,6 +36,8 @@ export type FoodChoice = {
   /** Null only for an already logged line whose food was never known. */
   foodId: string | null;
   productId: string | null;
+  /** A marca whose price is its own (typed on it, or from its packs' purchases), not its cibo's. */
+  ownPrice?: true;
   name: string;
   /** The product's name (its brand), when the choice is a product. */
   brand: string | null;
@@ -185,11 +187,15 @@ export function foodChoices(
         name: f.name,
         brand: p.name,
         unit: unit.get(p.id) ?? unit.get(f.id) ?? "g",
+        ...(typed.has(p.id) || prices.has(f.id + ":" + p.id)
+          ? { ownPrice: true as const }
+          : {}),
         per100: {
           ...base,
           ...per.get(p.id),
           ...(typed.has(p.id) || prices.has(f.id + ":" + p.id)
-            ? { [PRICE_FIELD]: typed.get(p.id) ?? prices.get(f.id + ":" + p.id)! }
+            ? // his Q-52 (a): its packs' prices first, its typed one when no pack has a price
+              { [PRICE_FIELD]: prices.get(f.id + ":" + p.id) ?? typed.get(p.id)! }
             : {}),
         },
         // its own kinds over its cibo's (his §224: a value typed on a marca stays on it)
@@ -286,7 +292,8 @@ export type RecipeChoice = {
   key: string;
   recipeId: string;
   name: string;
-  parts: { key: string; quantity: string }[];
+  /** Each food, its quantity, and the pack named on it (his Q-53 (a)). */
+  parts: { key: string; quantity: string; format?: string }[];
   uses: number;
   /** A saved estimate's typed totals (it has no parts); absent for a recipe of foods. */
   estimate?: Record<string, string>;
@@ -336,7 +343,18 @@ export function recipeChoices(
               : known.has(p.partItemId)
                 ? p.partItemId
                 : null;
-          return key ? [{ key, quantity: p.quantity! }] : [];
+          const pack = p.defaults["preferredFormat"];
+          return key
+            ? [
+                {
+                  key,
+                  quantity: p.quantity!,
+                  ...(typeof pack === "string" && key === withProduct
+                    ? { format: pack }
+                    : {}),
+                },
+              ]
+            : [];
         }),
       uses: uses.get(r.id) ?? 0,
       ...(estimates.has(r.id) ? { estimate: estimates.get(r.id)! } : {}),

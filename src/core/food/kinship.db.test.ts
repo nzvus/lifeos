@@ -211,3 +211,38 @@ it("a pasto's food takes another of its marche, its quantity kept; a twin line t
   expect(await setRecipeFoodBrand(db, a, porridge, oats + ":" + quaker, null)).toBe(true);
   expect(await of(porridge)).toEqual({ [oats]: 80 });
 });
+
+it("a pasto's line names a pack of its marca; another marca's pack never (his Q-53 (a))", async () => {
+  const { setRecipeFoodBrand } = await import("./recipes");
+  const child = async (catalog: string, name: string, parentId: string) =>
+    (
+      (await db
+        .insert(s.catalogItems)
+        .values({ userId: a.id, catalog, name, parentId })
+        .returning({ id: s.catalogItems.id })) as [{ id: string }]
+    )[0].id;
+  const rice = await item("food", "Riso basmati");
+  const lidl = await child("product", "Lidl", rice);
+  const coop = await child("product", "Coop", rice);
+  const big = await child("format", "1 kg", lidl);
+  const other = await child("format", "500 g", coop);
+  const bowl = await item("recipe", "Ciotola di riso");
+  await part(bowl, 0, rice, "80");
+
+  expect(await setRecipeFoodBrand(db, a, bowl, rice, lidl, other)).toBe(false); // Coop's pack
+  expect(await setRecipeFoodBrand(db, a, bowl, rice, null, big)).toBe(false); // a pack needs its marca
+  expect(await setRecipeFoodBrand(db, a, bowl, rice, lidl, big)).toBe(true);
+  expect(await setRecipeFoodBrand(db, a, bowl, rice + ":" + lidl, lidl, big)).toBe(false); // the same
+  const parts = async () => {
+    const foods = await readFoodChoices(db, a, "2026-11-21");
+    return (await readRecipeChoices(db, a, "2026-11-21", foods)).find(
+      (r) => r.recipeId === bowl,
+    )!.parts;
+  };
+  expect(await parts()).toEqual([
+    { key: rice + ":" + lidl, quantity: "80.00", format: big },
+  ]);
+  // the marca alone again: the pack goes
+  expect(await setRecipeFoodBrand(db, a, bowl, rice + ":" + lidl, lidl, null)).toBe(true);
+  expect(await parts()).toEqual([{ key: rice + ":" + lidl, quantity: "80.00" }]);
+});

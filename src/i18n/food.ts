@@ -55,6 +55,8 @@ export const food = {
       price: "€/kg",
       packs: "Confezioni",
       pack: "Confezione",
+      /** A pack's price tile (his Q-52 (a)): «Prezzo 500 g». */
+      packPrice: (pack: string) => "Prezzo " + pack,
       newPack: "+ Confezione",
       group: "Gruppo",
       /** «Di solito» (PAT-107): his usual quantity; the tile's small label says its source. */
@@ -92,6 +94,10 @@ export const food = {
     taken: "Questo ingrediente ha già questa marca.",
     gone: "Questo ingrediente non c’è più.",
     packBad: "Scrivi quanti grammi ha la confezione.",
+    /** A size this marca already has (his §317). */
+    packTaken: "Questa confezione c'è già.",
+    /** A pack's price that is not one (his Q-52 (a)). */
+    priceBad: "Scrivi il prezzo in euro, per esempio 1,29.",
     estimateBad: "Scrivi un numero, 0 o più.",
     codeGone: "Open Food Facts non lo dà più: riprova tra poco.",
     /** The barcode band (his §226). */
@@ -198,6 +204,9 @@ const ORIGIN: Record<string, string> = {
   crea: "CREA",
   v1: "v1",
 };
-export const originWord = (source: string): string =>
-  ORIGIN[source.toLowerCase()] ??
-  (source.toLowerCase().includes("usda") ? "USDA" : "stima");
+export const originWord = (source: string): string => {
+  const s = source.toLowerCase();
+  // an estimate names its tables but is a guess or a nearest match: «stima» (VIS-23, his Q-54)
+  if (s.startsWith("estimate")) return "stima";
+  return ORIGIN[s] ?? (s.includes("usda") ? "USDA" : "stima");
+};

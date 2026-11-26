@@ -49,6 +49,8 @@ type Packs = NonNullable<Product["packs"]>;
 type PackSave = {
   add: (size: number) => Promise<string | null>;
   set: (formatId: string, size: number) => Promise<string | null>;
+  /** A pack's price in € (his Q-52 (a)). */
+  price?: (formatId: string, euros: number) => Promise<string | null>;
 };
 function facts(
   v: Record<string, number>,
@@ -73,8 +75,9 @@ function facts(
       key: "price",
       label: W.facts.price,
       shown: perKg !== null ? F.num(perKg, "€") : "—",
-      // his §221: a plain field, €/kg typed, kept as cents per 100
-      ...(save
+      // his §221: a plain field, €/kg typed, kept as cents per 100 — while no pack has a price;
+      // then it comes from them (his Q-52 (a)) and is not typed here
+      ...(save && !(packs ?? []).some((p) => p.cents)
         ? { edit: { value: perKg ?? 0, save: (n: number) => save("cents", n * 10) } }
         : {}),
     },
@@ -82,14 +85,30 @@ function facts(
     // the cibo itself: all its marche's packs, shown
     ...(pack
       ? [
-          ...(packs ?? []).map((p): Fact => ({
-            key: "pack:" + p.id,
-            label: W.facts.pack,
-            shown: p.name,
-            ...(p.size !== null
-              ? { edit: { value: p.size, save: (n: number) => pack.set(p.id, n) } }
-              : {}),
-          })),
+          ...(packs ?? []).flatMap((p): Fact[] => [
+            {
+              key: "pack:" + p.id,
+              label: W.facts.pack,
+              shown: p.name,
+              ...(p.size !== null
+                ? { edit: { value: p.size, save: (n: number) => pack.set(p.id, n) } }
+                : {}),
+            },
+            // its price beside it, held to type it (his Q-52 (a)); a pack needs its size first
+            ...(p.size !== null && pack.price
+              ? [
+                  {
+                    key: "packprice:" + p.id,
+                    label: W.facts.packPrice(p.name),
+                    shown: p.cents ? F.num(p.cents / 100, "€") : "—",
+                    edit: {
+                      value: p.cents ? p.cents / 100 : 0,
+                      save: (n: number) => pack.price!(p.id, n),
+                    },
+                  },
+                ]
+              : []),
+          ]),
           {
             key: "pack:new",
             label: W.facts.packs,
@@ -308,6 +327,7 @@ export function FoodPlanBox({
   onAddBrand,
   onEdit,
   onPack,
+  onPackPrice,
   onEstimate,
   onCode,
   sources,
@@ -328,6 +348,8 @@ export function FoodPlanBox({
   onEstimate?: (itemId: string, field: string, value: number) => Promise<string | null>;
   /** A marca's packs in place (his §221). */
   onPack?: Pick<NonNullable<VerbServer["brand"]>, "addPack" | "setPack">;
+  /** A pack's price in € typed in place, «Salvato · Annulla» said (his Q-52 (a)). */
+  onPackPrice?: (formatId: string, euros: number) => Promise<string | null>;
   actions: PlanAction[];
   /** Open from the start (`?cerca=` named it, his §210). */
   startOpen?: boolean;
@@ -395,6 +417,7 @@ export function FoodPlanBox({
               ? {
                   add: (n) => onPack.addPack(p.id!, n, unit),
                   set: (id, n) => onPack.setPack(id, n, unit),
+                  ...(onPackPrice ? { price: onPackPrice } : {}),
                 }
               : undefined,
           ),

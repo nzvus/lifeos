@@ -1,6 +1,6 @@
 """R-312: the data file for scripts/fill-foods.ts, from his export, USDA SR Legacy (2018-04)
 and USDA Table of Nutrient Retention Factors, Release 6 (2007). Every number names its record.
-usage: python3 -I make-foods-fill.py <export.json> <sr_dir> <retn06.txt> <out.json>
+usage: python3 -I make-foods-fill.py <export.json> <sr_dir> <retn06.txt> <out.json> [near]
 Sources (public, US government): SR Legacy CSV
 https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip ;
 retention factors https://www.ars.usda.gov/ARSUserFiles/80400525/Data/retn/retn06.txt"""
@@ -8,6 +8,19 @@ import csv, json, sys, collections
 from decimal import Decimal as D
 
 exp, SR, RETN, OUT = sys.argv[1:5]
+# «near» (his Q-54 (a)): the cibi with no generic record, each from its nearest one(s) — a mean
+# when two — every value an «estimate:» (shown «stima», VIS-23); no cooked marche
+NEAR_MODE = len(sys.argv) > 5 and sys.argv[5] == "near"
+FORTIFIED = {"vitA", "vitD", "folate", "ca", "fe"}
+NEAR = {
+    "Amido di riso": [169714], "Crostatine cacaomb · Mulino Bianco": [167521],
+    "Macinato misto di suino e bovino": [167902, 174036],
+    "Midly Spice Chicken Wings · Culinea": [173630], "Muffins": [172765],
+    "Panettone with cream and chocolate": [172704], "Savoiardi": [172821],
+    "Sformato di patate con funghi porcini · Deluxe": [170442],
+    "Teriyaki omáčka se sezamem": [171167], "Torta sbrisolona": [174967],
+    "Waffle con cioccolato al latte": [167524], "farro alla mediterranea": [169746],
+}
 
 # cibo (his name) -> SR Legacy fdc_id; generic matches only, checked one by one
 MAP = {
@@ -62,18 +75,26 @@ cibi = {i["name"]: i["id"] for i in items.values() if i["catalog"] == "food"}
 desc = {}
 for r in csv.DictReader(open(SR + "/food.csv")):
     desc[int(r["fdc_id"])] = r["description"]
-need = set(MAP.values())
+if NEAR_MODE:
+    MAP = NEAR
+else:
+    MAP = {k: [v] for k, v in MAP.items()}
+need = {f for fs in MAP.values() for f in fs}
 nut = collections.defaultdict(dict)
 for r in csv.DictReader(open(SR + "/food_nutrient.csv")):
     f = int(r["fdc_id"])
     if f in need and r["amount"] != "":
         nut[f][int(r["nutrient_id"])] = D(r["amount"])
 
-def first(f, ids):
-    for i in ids:
-        if i in nut[f]:
-            return nut[f][i]
-    return None
+def first(fs, ids):
+    """The value of the first nutrient id present, as the mean over the records; None if any lacks it."""
+    xs = []
+    for f in fs:
+        x = next((nut[f][i] for i in ids if i in nut[f]), None)
+        if x is None:
+            return None
+        xs.append(x)
+    return sum(xs, D(0)) / len(xs)
 
 def q(x, places="0.01"):
     return format(x.quantize(D(places)).normalize(), "f") if x != 0 else "0"
@@ -83,14 +104,23 @@ for name, f in MAP.items():
     if name not in cibi:
         missing_map.append(name)
         continue
-    src = f"USDA SR Legacy {f} «{desc[f]}»"
+    src = " + ".join(f"USDA SR Legacy {x} «{desc[x]}»" for x in f)
+    if NEAR_MODE:
+        src = "estimate: nearest generic, " + ("mean of " if len(f) > 1 else "") + src
     mine = vals[cibi[name]]
-    for field, ids in MICRO.items():
+    # US flour is fortified (folic acid added), Italian is not: from such a record, never the
+    # nutrients fortification adds (his Q-54 (a), found by Claude on the waffles' 357 mg calcium)
+    fortified = NEAR_MODE and any(nut[x].get(1186, D(0)) > 5 for x in f)
+    # «near»: its label's missing fibre too (his «completando tutti i campi»)
+    extra = {"fibre": [1079]} if NEAR_MODE and "fibre" not in mine else {}
+    for field, ids in {**MICRO, **extra}.items():
+        if fortified and field in FORTIFIED:
+            continue
         x = first(f, ids)
         if x is not None:
             fill.append({"cibo": name, "field": field, "num": q(x), "source": src})
     # fat kinds: shares of his label fat (the kinds are shares within the macro)
-    fat_sr = nut[f].get(1004)
+    fat_sr = first(f, [1004])
     his_fat = mine.get("fat")
     if fat_sr and fat_sr > 0 and his_fat is not None and his_fat > 0:
         k = his_fat / fat_sr
@@ -115,7 +145,7 @@ for line in open(RETN, encoding="latin-1"):
 NBR = {"vitA": ["320", "392"], "vitC": ["401"], "vitD": ["328", "324"], "b12": ["418"],
        "folate": ["435", "417"], "ca": ["301"], "fe": ["303"], "mg": ["304"], "k": ["306"],
        "se": ["317"]}
-COOKED = [("Carote", "Cotte", "3455"), ("Broccoli surgelati", "Cotti", "3789"),
+COOKED = [] if NEAR_MODE else [("Carote", "Cotte", "3455"), ("Broccoli surgelati", "Cotti", "3789"),
           ("Lamponi surgelati", "Cotti", "0155")]
 brands = []
 for cibo, marca, code in COOKED:

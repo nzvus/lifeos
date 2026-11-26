@@ -339,7 +339,17 @@ function List({
         ? [
             [
               f.foodId,
-              f.products.flatMap((p) => (p.id ? [{ id: p.id, name: p.name }] : [])),
+              f.products.flatMap((p) =>
+                p.id
+                  ? [
+                      {
+                        id: p.id,
+                        name: p.name,
+                        packs: (p.packs ?? []).map((k) => ({ id: k.id, name: k.name })),
+                      },
+                    ]
+                  : [],
+              ),
             ] as const,
           ]
         : [],
@@ -525,6 +535,24 @@ function List({
                   ? {
                       onRenameBrand: (id: string, name: string) =>
                         verbs.rename!("product", id, name),
+                    }
+                  : {})}
+                {...(server.brand?.packPrice
+                  ? {
+                      onPackPrice: async (formatId: string, euros: number) => {
+                        const r = await server.brand!.packPrice!(formatId, euros);
+                        if ("refused" in r) return r.refused;
+                        // «Annulla»: what that day had, or none
+                        verbs.say(
+                          common.states.saved,
+                          () =>
+                            void server.brand!.packPrice!(
+                              formatId,
+                              (r.before ?? 0) / 100,
+                            ),
+                        );
+                        return null;
+                      },
                     }
                   : {})}
                 {...(verbs.editValue
