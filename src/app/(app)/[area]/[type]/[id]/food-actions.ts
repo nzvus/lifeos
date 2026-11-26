@@ -247,6 +247,7 @@ export async function addPack(
     size: String(size),
     barcode: null,
   });
+  if (made === "taken") return foodWords.brands.packTaken;
   if (!made) return foodWords.brands.gone;
   revalidatePath("/", "layout");
   return null;

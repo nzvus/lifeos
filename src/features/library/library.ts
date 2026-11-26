@@ -219,8 +219,9 @@ export function foodRows(foods: readonly FoodChoice[]): LibraryRow[] {
           ? {
               // In the order they were made (his «la prima inserita»); the box picks the first shown.
               products: own.map((p) => {
-                // Its own price only: one equal to the cibo's is inherited, not seen (PRD-22).
-                const mine = p.per100["cents"] !== f.per100["cents"];
+                // Its own price only (PRD-22): typed on it or from its packs, never its cibo's. It
+                // was «differs from the cibo's», so a cibo priced by its one marca hid it (§317).
+                const mine = p.ownPrice === true;
                 const c = Number(p.per100["cents"]);
                 return {
                   key: p.key,

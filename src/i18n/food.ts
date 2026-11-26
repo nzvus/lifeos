@@ -92,6 +92,8 @@ export const food = {
     taken: "Questo ingrediente ha già questa marca.",
     gone: "Questo ingrediente non c’è più.",
     packBad: "Scrivi quanti grammi ha la confezione.",
+    /** A size this marca already has (his §317). */
+    packTaken: "Questa confezione c'è già.",
     estimateBad: "Scrivi un numero, 0 o più.",
     codeGone: "Open Food Facts non lo dà più: riprova tra poco.",
     /** The barcode band (his §226). */

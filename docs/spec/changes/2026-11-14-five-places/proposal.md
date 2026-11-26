@@ -3463,6 +3463,11 @@
     or a line swiped out, says «Salvato · Annulla» and Annulla puts the old amount back
     (Lamponi 50 → 60 g → Annulla → 50 g after a reload). Photos: `meal-shut-320.png`, `meal-held-320.png`.
 
+317. **26 Nov, his words after #394 (verbatim):** «piu che altro certi cibi come carote e
+    savoiardi non hanno voto, perché? e poi non riesco a salvare e modificare prezzo, confezioni
+    ecc. e poi come funzionano0 le confezioni? alcune confezioni hanno prezzi diversi. e poi nei
+    pasti devo poter selezionare la marca usata dell'ingrediente xosi come la sua confezione.»
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

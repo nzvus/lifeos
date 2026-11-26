@@ -134,6 +134,15 @@ describe("a food's formats and their price per kg (ADR-0055, ADR-0060)", () => {
       barcode: "8001234567890",
     });
     expect(fmt).not.toBeNull();
+    // the same size again on this marca: refused in words, never a crash (his §317)
+    expect(
+      await createFormat(db, a, brand!.id, {
+        name: "500 g",
+        unit: "g",
+        size: "500",
+        barcode: null,
+      }),
+    ).toBe("taken");
     expect(await readFoodByBarcode(db, a, "8001234567890")).toBe(food);
     expect(await readFoodByBarcode(db, a, "0000000000000")).toBeNull();
     expect(
