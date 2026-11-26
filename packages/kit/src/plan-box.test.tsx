@@ -207,6 +207,25 @@ describe("PlanBox's marche row (PAT-103, ADR-0055; his §197: tiles, no ▾ chip
     expect(html).not.toContain("▾");
   });
 
+  it("a marca with onRename holds to be renamed, a tap still picks (PAT-13, his §311)", () => {
+    const html = renderToStaticMarkup(
+      <PlanBox
+        entry={entry}
+        startOpen
+        variants={[
+          { ...brand("q", "Quaker"), onRename: async () => null },
+          brand("e", "Esselunga"),
+        ]}
+        picked="e"
+        variantsLabel="Marche"
+      />,
+    );
+    expect(html).toMatch(/k-variant k-hold"[^>]*><span class="k-kinname">Quaker/);
+    expect(html).toMatch(
+      /k-variant on" aria-pressed="true"><span class="k-kinname">Esselunga/,
+    );
+  });
+
   it("«+» first only when he can make one", () => {
     expect(draw(false)).not.toContain('aria-label="+ Marca"');
     const html = draw(true);

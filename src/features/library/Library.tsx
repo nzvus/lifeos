@@ -471,6 +471,12 @@ function List({
               // An esercizio opens in place (PAT-30 level 1, Deliver ③): facts, e1RM trend.
               <ExercisePlanBox
                 key={r.key}
+                {...(r.obj && verbs.rename
+                  ? {
+                      onRename: (name: string) =>
+                        verbs.rename!(r.obj!.type, r.obj!.id, name),
+                    }
+                  : {})}
                 r={{ ...r, exercise: r.exercise }}
                 entry={row(tab, r, value(r))}
                 actions={acts(r)}
@@ -493,6 +499,12 @@ function List({
                     }
                   : {})}
                 {...(verbs.editValue ? { onEdit: verbs.editValue } : {})}
+                {...(verbs.rename
+                  ? {
+                      onRenameBrand: (id: string, name: string) =>
+                        verbs.rename!("product", id, name),
+                    }
+                  : {})}
                 {...(verbs.editEstimate ? { onEstimate: verbs.editEstimate } : {})}
               />
             ) : (

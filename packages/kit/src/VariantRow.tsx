@@ -5,12 +5,75 @@
  * as small as a chip; then a tile per variant, its name and a short value (€/kg), the one on in
  * its colour; a tap on another redraws the box with it. «+» opens a name field in the row
  * itself: Enter (or leaving it) makes the new one, Esc puts the «+» back; a refusal is written
- * under the row. The kit knows no type (PAT-81): words and callbacks come from the caller.
+ * under the row. A tile held (his §311: «si deve poter cambiare qualsiasi tile che apporta un
+ * dato», «come per i titoli», PAT-13) is a field with its name where it was: Enter or leaving
+ * renames it through `onRename`, Esc puts it back; a tap still picks. The kit knows no type
+ * (PAT-81): words and callbacks come from the caller.
  */
+import { useState } from "react";
+import { useFieldSave } from "./field-save";
+import { useHold } from "./hold";
 import { useNaming } from "./ListHead";
 import { Glyph } from "./Glyph";
 
-export type VariantTile = { key: string; label: string; meta?: string };
+export type VariantTile = {
+  key: string;
+  label: string;
+  meta?: string;
+  /** A long press renames it: a refusal to show, or null (his §311). */
+  onRename?: (name: string) => Promise<string | null>;
+};
+
+/** One variant's tile: a tap picks it, a hold renames it (`HoldHead`'s way, his §241 (e)). */
+function VariantChip({
+  v,
+  on,
+  onPick,
+  renameLabel,
+}: {
+  v: VariantTile;
+  on: boolean;
+  onPick: () => void;
+  renameLabel: string;
+}) {
+  const [editing, setEditing] = useState(false);
+  const { holding, handlers } = useHold(v.onRename ? () => setEditing(true) : undefined);
+  const field = useFieldSave({
+    value: v.label,
+    // an empty name puts the old one back
+    parse: (raw) => ({ ok: raw.trim() || v.label }),
+    save: v.onRename ?? (() => Promise.resolve(null)),
+    close: () => setEditing(false),
+  });
+  if (editing)
+    return (
+      <input
+        className="k-kinnew k-variantname"
+        type="text"
+        defaultValue={v.label}
+        aria-label={renameLabel}
+        onFocus={(e) => e.currentTarget.select()}
+        {...field}
+      />
+    );
+  return (
+    <button
+      type="button"
+      className={
+        "k-chip k-hchip k-kin k-variant" +
+        (on ? " on" : "") +
+        (v.onRename ? " k-hold" : "") +
+        (holding ? " holding" : "")
+      }
+      aria-pressed={on}
+      onClick={onPick}
+      {...handlers}
+    >
+      <span className="k-kinname">{v.label}</span>
+      {v.meta && <span className="k-kinmeta">{v.meta}</span>}
+    </button>
+  );
+}
 
 export function VariantRow({
   items,
@@ -24,8 +87,8 @@ export function VariantRow({
   onPick: (key: string) => void;
   /** Makes one with that name; answers a refusal to show, or null. */
   onAdd?: (name: string) => Promise<string | null>;
-  /** The row's name, its «+», the name field's placeholder. */
-  words: { row: string; add: string; name: string };
+  /** The row's name, its «+», the name field's placeholder; `rename` names a held tile's field. */
+  words: { row: string; add: string; name: string; rename?: string };
 }) {
   const { naming, setNaming, busy, error, setError, make: save } = useNaming(onAdd);
   return (
@@ -61,16 +124,13 @@ export function VariantRow({
             </button>
           ))}
         {items.map((v) => (
-          <button
-            key={v.key}
-            type="button"
-            className={"k-chip k-hchip k-kin k-variant" + (v.key === on ? " on" : "")}
-            aria-pressed={v.key === on}
-            onClick={() => onPick(v.key)}
-          >
-            <span className="k-kinname">{v.label}</span>
-            {v.meta && <span className="k-kinmeta">{v.meta}</span>}
-          </button>
+          <VariantChip
+            key={"v:" + v.key}
+            v={v}
+            on={v.key === on}
+            onPick={() => onPick(v.key)}
+            renameLabel={words.rename ?? words.name}
+          />
         ))}
       </div>
       {error && (

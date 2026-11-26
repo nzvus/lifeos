@@ -9,11 +9,13 @@
  * a product's or else its food's) rides in `per100` as `cents`, so a logged
  * line keeps it in its snapshot (dossiers/costs.md §4). `catalog.ts` reads them.
  */
+import { standardOf, type Standard, type Use } from "../engines/standard";
+import type { MealRole } from "../kinds";
 import { brandMean } from "./brands";
 import { intakeOf, type IntakeOf } from "./intake";
 import { COMPOUND_FIELDS } from "./compounds";
 import { PRICE_FIELD } from "./cost";
-import { FIBRE_TYPES, KIND_FIELDS } from "./kinds";
+import { FIBRE_TYPES, KIND_FIELDS, lineEstimates } from "./kinds";
 
 /** The values a meal line keeps: the nutrients parity compares, and NOVA. */
 export const SNAPSHOT_FIELDS = [
@@ -43,6 +45,10 @@ export type FoodChoice = {
   estimates?: Record<string, string>;
   uses: number;
   lastQty: string | null;
+  /** His newest uses (≤ 24) with their meal's role, for the standard (MOD-51, PAT-107). */
+  recent?: Use<MealRole>[];
+  /** His own quantity, set on the food («dose»): it wins in every meal (Q-50 (a)). */
+  set?: number;
   /** What picks its drawing (icons.md §2: food group, dish, fine group); a product has its food's. */
   drawing?: Record<string, string>;
   /** An «assunzione» (FOOD-44): what one tap logs; only on the food's own choice. */
@@ -54,6 +60,17 @@ export type FoodChoice = {
     uncertain: string[];
   };
 };
+
+/**
+ * The quantity a new line of it starts from (MOD-51, Q-50 (a)): his own, else the median of his
+ * last 8 at this meal (`role`), else of his last 8, else the last; null with no use.
+ */
+export const usualQty = (c: FoodChoice, role?: MealRole | null): Standard | null =>
+  standardOf({
+    set: c.set,
+    uses: c.recent ?? (c.lastQty ? [{ value: Number(c.lastQty), ctx: null }] : []),
+    ctx: role ?? null,
+  });
 
 /** The catalog fields Glyph reads to draw a food (icons.md §2). */
 export const FOOD_DRAWING_FIELDS = ["group", "dish", "fine"] as const;
@@ -77,6 +94,7 @@ export type UseRow = {
   productId: string | null;
   uses: number;
   lastQty: string | null;
+  recent?: Use<MealRole>[];
 };
 
 export const USE_DAYS = 90;
@@ -119,6 +137,10 @@ export function foodChoices(
     if ((COMPOUND_FIELDS as readonly string[]).includes(v.field) && v.num !== null)
       compounds.set(v.itemId, { ...compounds.get(v.itemId), [v.field]: v.num });
   }
+  const dose = (id: string) => {
+    const d = Number(stored.get(id)?.["dose"]);
+    return d > 0 ? d : null;
+  };
   const used = new Map(uses.map((u) => [u.itemId + ":" + (u.productId ?? ""), u]));
   const foods = items
     .filter((i) => i.catalog === "food")
@@ -142,12 +164,16 @@ export function foodChoices(
       ...(drawing.has(f.id) ? { drawing: drawing.get(f.id)! } : {}),
       uses: u?.uses ?? 0,
       lastQty: u?.lastQty ?? null,
+      ...(u?.recent ? { recent: u.recent } : {}),
+      ...(dose(f.id) ? { set: dose(f.id)! } : {}),
     });
+    // An assunzione's dose: his own, else his usual (MOD-51), no longer the last one alone.
+    const usual = out[at] ? usualQty(out[at]) : null;
     const intake = intakeOf({
       per100: base,
       ...(compounds.has(f.id) ? { compounds: compounds.get(f.id)! } : {}),
       stored: stored.get(f.id) ?? {},
-      lastQty: u?.lastQty ?? null,
+      lastQty: usual ? String(usual.value) : null,
     });
     if (intake) out[at] = { ...out[at]!, intake };
     for (const p of products.filter((p) => p.parentId === f.id)) {
@@ -173,6 +199,8 @@ export function foodChoices(
         ...(drawing.has(f.id) ? { drawing: drawing.get(f.id)! } : {}),
         uses: pu?.uses ?? 0,
         lastQty: pu?.lastQty ?? null,
+        ...(pu?.recent ? { recent: pu.recent } : {}),
+        ...(dose(f.id) ? { set: dose(f.id)! } : {}),
       });
     }
     // No brand chosen: the mean of its brands weighted by his use (ADR-0060, brands.ts);
@@ -247,7 +275,7 @@ export function lineChoices(
     brand: null,
     unit: l.unit,
     per100: l.values,
-    ...(l.itemId && kinds.has(l.itemId) ? { estimates: kinds.get(l.itemId)! } : {}),
+    ...(lineEstimates(l, kinds) ? { estimates: lineEstimates(l, kinds)! } : {}),
     uses: 0,
     lastQty: null,
   }));

@@ -43,6 +43,8 @@ export const food = {
     add: "+ Marca",
     /** «+» on the box's marche row (§197): its field, and why it was refused. */
     newName: "Nome della marca",
+    /** A marca's tile held (his §311): its field's name. */
+    rename: "Nuovo nome della marca",
     /** A cibo's or marca's other values as tiles in its box (his §218), and its halves. */
     facts: {
       row: "Valori",
@@ -55,6 +57,15 @@ export const food = {
       pack: "Confezione",
       newPack: "+ Confezione",
       group: "Gruppo",
+      /** «Di solito» (PAT-107): his usual quantity; the tile's small label says its source. */
+      usual: "Di solito",
+      mine: "Di solito · tuo",
+      roles: {
+        breakfast: "Colazione",
+        lunch: "Pranzo",
+        snack: "Spuntino",
+        dinner: "Cena",
+      },
     },
     /** Values that cannot sit together (FD-08, his §227 (2)): saved, marked, said why. */
     doubt: {

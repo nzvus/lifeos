@@ -60,7 +60,7 @@ export const objects = {
       defaults: "Valori di partenza",
     },
     cycle: { advance: "Avanza", onSkip: "Se salti", start: "Dal giorno" },
-    food: LABEL,
+    food: { ...LABEL, dose: "Di solito (tuo)" },
     product: LABEL,
     route: {
       mode: "Mezzo",

@@ -1,0 +1,142 @@
+"""R-312: the data file for scripts/fill-foods.ts, from his export, USDA SR Legacy (2018-04)
+and USDA Table of Nutrient Retention Factors, Release 6 (2007). Every number names its record.
+usage: python3 -I make.py <export.json> <sr_dir> <retn06.txt> <out.json>"""
+import csv, json, sys, collections
+from decimal import Decimal as D
+
+exp, SR, RETN, OUT = sys.argv[1:5]
+
+# cibo (his name) -> SR Legacy fdc_id; generic matches only, checked one by one
+MAP = {
+    "Fiocchi di latte proteici": 173417, "Latte fresco intero": 172217,
+    "Latte scremato proteico senza lattosio": 173432, "Mozzarella proteica": 170847,
+    "Panna fresca": 170859, "Parmigiano Reggiano grattugiato": 171247, "Skyr bianco": 170894,
+    "Yogurt greco 0%": 170894, "Tuorlo d'uovo": 172184, "Mazzancolle (code)": 175179,
+    "Merluzzo, filetti surgelati": 171955, "Tonno al naturale, sgocciolato": 173709,
+    "Lamponi surgelati": 168209, "Melone cantalupo": 169092, "Mirtilli surgelati": 173950,
+    "Prugne Fresche": 169949, "Succo di limone": 167747, "Gallette di mais": 168857,
+    "Pane rustico": 174913, "Filone rustico (Certossa)": 174913, "Fiocchi d'avena": 173904,
+    "Oats instant": 173904, "Basilico fresco": 172232, "Cannella": 171320, "Cumino": 170923,
+    "Curcuma": 172231, "Curry in polvere": 170924, "Erba cipollina": 169994,
+    "Menta fresca": 173474, "Noce moscata": 171326, "Origano secco": 171328,
+    "Paprika dolce": 171329, "Pepe nero macinato": 170931, "Prezzemolo fresco": 170416,
+    "Rosmarino fresco": 173473, "Sale": 173468, "Salvia secca": 170935, "Ceci lessati": 173757,
+    "Hummus": 174289, "Petto di pollo, crudo": 171077, "Burro d'arachidi in polvere": 174267,
+    "Burro di arachidi 100%": 172470, "Cocco rapè": 170170, "Crema 100% nocciole": 170583,
+    "Crema 100% pistacchi": 170184, "Granella di nocciole": 170581, "Latte di cocco": 170173,
+    "Mandorle a lamelle": 170567, "Noci": 170187, "Semi di chia": 170554,
+    "Semi di girasole": 170562, "Semi di lino": 169414, "Semi di zucca": 170556,
+    "Tahina": 170189, "Olio extravergine d'oliva": 171413, "Aceto balsamico di Modena": 172241,
+    "Aceto di vino": 172240, "Capperi sotto aceto": 172238, "Ketchup": 168556,
+    "Maionese": 171009, "Olive nere": 169094, "Passata di pomodoro": 170460,
+    "Pesto alla genovese": 171579, "Salsa barbecue": 174523, "Salsa di soia": 174277,
+    "Senape": 172234, "Proteine del siero (whey)": 173177, "Cacao amaro in polvere": 169593,
+    "Cioccolato fondente 50%": 170271, "Cioccolato fondente 70%": 170273,
+    "Confettura extra di ciliegie": 169641, "Confettura extra di fragole": 169641,
+    "Marmellata di arance": 168819, "Miele": 169640, "Sciroppo d'acero": 169661,
+    "Patate della Sila IGP": 170026, "Aglio": 169230, "Broccoli surgelati": 169968,
+    "Carote": 170393, "Cipolla": 170000, "Cipolla disidratata in fiocchi": 170002,
+    "Cuori di carciofo surgelati": 168387, "Zucchine fresche": 169291,
+    "Doppio concentrato": 170459, "Formaggio Grattugiato Italiano": 171247,
+    "Macinato di suino": 167902, "mozzarella Brimi": 170845,
+}
+# app field -> SR nutrient ids (first present wins)
+MICRO = {"vitA": [1106], "vitC": [1162], "vitD": [1114], "b12": [1178], "folate": [1190],
+         "ca": [1087], "fe": [1089], "mg": [1090], "k": [1092], "se": [1103]}
+FAT = {"fat_mufa": [1292], "fat_pufa6": [1316, 1269], "fat_sfa": [1258], "fat_trans": [1257]}
+N3 = [[1404, 1270], [1278], [1272], [1280]]  # ALA (or 18:3), EPA, DHA, DPA
+
+d = json.load(open(exp))["tables"]
+items = {i["id"]: i for i in d["catalog_items"] if not i["deletedAt"] and not i["archivedAt"]}
+vals = collections.defaultdict(dict)
+srcs = collections.defaultdict(dict)
+for v in d["catalog_values"]:
+    if v["itemId"] in items and v["num"] is not None:
+        vals[v["itemId"]][v["field"]] = D(v["num"])
+        srcs[v["itemId"]][v["field"]] = (v["source"] or "")[:40]
+cibi = {i["name"]: i["id"] for i in items.values() if i["catalog"] == "food"}
+
+desc = {}
+for r in csv.DictReader(open(SR + "/food.csv")):
+    desc[int(r["fdc_id"])] = r["description"]
+need = set(MAP.values())
+nut = collections.defaultdict(dict)
+for r in csv.DictReader(open(SR + "/food_nutrient.csv")):
+    f = int(r["fdc_id"])
+    if f in need and r["amount"] != "":
+        nut[f][int(r["nutrient_id"])] = D(r["amount"])
+
+def first(f, ids):
+    for i in ids:
+        if i in nut[f]:
+            return nut[f][i]
+    return None
+
+def q(x, places="0.01"):
+    return format(x.quantize(D(places)).normalize(), "f") if x != 0 else "0"
+
+fill, missing_map = [], []
+for name, f in MAP.items():
+    if name not in cibi:
+        missing_map.append(name)
+        continue
+    src = f"USDA SR Legacy {f} «{desc[f]}»"
+    mine = vals[cibi[name]]
+    for field, ids in MICRO.items():
+        x = first(f, ids)
+        if x is not None:
+            fill.append({"cibo": name, "field": field, "num": q(x), "source": src})
+    # fat kinds: shares of his label fat (the kinds are shares within the macro)
+    fat_sr = nut[f].get(1004)
+    his_fat = mine.get("fat")
+    if fat_sr and fat_sr > 0 and his_fat is not None and his_fat > 0:
+        k = his_fat / fat_sr
+        kinds = {fld: first(f, ids) for fld, ids in FAT.items()}
+        n3 = [first(f, ids) for ids in N3]
+        if any(x is not None for x in n3):
+            kinds["fat_n3"] = sum((x for x in n3 if x is not None), D(0))
+        for fld, x in kinds.items():
+            if x is None:
+                continue
+            # his own label saturates win over the scaled record
+            val = mine["saturatedFat"] if fld == "fat_sfa" and "saturatedFat" in mine else x * k
+            fill.append({"cibo": name, "field": fld, "num": q(val),
+                         "source": src + (" · label saturates" if fld == "fat_sfa" and "saturatedFat" in mine else f" · scaled to his fat ×{q(k, '0.001')}")})
+
+# Retention factors, Release 6: code -> SR nutrient number -> %
+ret = collections.defaultdict(dict)
+for line in open(RETN, encoding="latin-1"):
+    p = [x.strip("~") for x in line.strip().split("^")]
+    if len(p) > 5 and p[5]:
+        ret[p[0]][p[3]] = (p[2], D(p[5]))
+NBR = {"vitA": ["320", "392"], "vitC": ["401"], "vitD": ["328", "324"], "b12": ["418"],
+       "folate": ["435", "417"], "ca": ["301"], "fe": ["303"], "mg": ["304"], "k": ["306"],
+       "se": ["317"]}
+COOKED = [("Carote", "Cotte", "3455"), ("Broccoli surgelati", "Cotti", "3789"),
+          ("Lamponi surgelati", "Cotti", "0155")]
+brands = []
+for cibo, marca, code in COOKED:
+    # the cibo's value as it will stand: his where he has one, else the one filled now
+    base = {x["field"]: x for x in fill if x["cibo"] == cibo}
+    for field, n in vals[cibi[cibo]].items():
+        if field in NBR:
+            base[field] = {"num": str(n), "source": f"its cibo's own value ({srcs[cibi[cibo]][field]})"}
+    est = {}
+    for field, nbrs in NBR.items():
+        b = base.get(field)
+        if b is None:
+            continue
+        r = next((ret[code][n] for n in nbrs if n in ret[code]), None)
+        pct = r[1] if r else D(100)
+        label = r[0] if r else ret[code][next(iter(ret[code]))][0]
+        est[field] = {"num": q(D(b["num"]) * pct / 100),
+                      "source": f"{b['source']} × USDA retention factors R6 {code} «{label}» {pct}%"}
+    brands.append({"cibo": cibo, "name": marca, "estimates": est})
+
+json.dump({"fill": fill, "brands": brands}, open(OUT, "w"), ensure_ascii=False, indent=1)
+print(len(fill), "values for", len({x["cibo"] for x in fill}), "cibi;", len(brands), "marche")
+print("not in his catalog:", missing_map)
+unmatched = sorted(n for n in cibi if n not in MAP)
+print("no USDA match (left as they are):", len(unmatched), unmatched)
+for b in brands:
+    print(b["cibo"], "›", b["name"], {k: v["num"] for k, v in b["estimates"].items()})

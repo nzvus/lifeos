@@ -16,7 +16,10 @@ import {
   entryLines,
   priceObservations,
 } from "../db/schema";
-import { addDays, type IsoDate } from "../engines/time";
+import { addDays, localParts, type DayClock, type IsoDate } from "../engines/time";
+import type { Use } from "../engines/standard";
+import { readClock } from "../day/read";
+import { mealRoleAt, type MealRole, type RoleBounds } from "../kinds";
 import { ownedBy, type Owner } from "../identity/owner";
 import {
   FOOD_DRAWING_FIELDS,
@@ -35,6 +38,30 @@ import { ESTIMATE_FIELDS } from "./meal";
 import { basesOf, expandParts, resolveParts } from "../catalog/family";
 import { MICRO_FIELDS } from "./micros";
 import { ESTIMATE_MARK } from "./recipes";
+
+const RECENT = 24;
+
+/** Each use's quantity with its meal's role from its local time (`mealRoleAt`), newest first. */
+function recentUses(
+  qty: readonly (string | null)[] | null,
+  at: readonly (string | number | null)[] | null,
+  clock: DayClock,
+  bounds: RoleBounds,
+): Use<MealRole>[] {
+  return (qty ?? []).flatMap((q, i) => {
+    const value = Number(q);
+    if (q === null || !(value > 0)) return [];
+    const t = at?.[i];
+    const ctx =
+      t === null || t === undefined
+        ? null
+        : mealRoleAt(
+            localParts(new Date(Number(t) * 1000), clock.timeZone).minute,
+            bounds,
+          );
+    return [{ value, ctx }];
+  });
+}
 
 /** The owner's live foods and products as choices, with their use up to `today`. */
 export async function readFoodChoices(
@@ -101,6 +128,14 @@ export async function readFoodChoices(
         lastQty: sql<
           string | null
         >`(array_agg(${entryLines.quantity}::text order by ${entries.day} desc, ${entries.startAt} desc nulls last))[1]`,
+        // The newest uses with their time, for the standard (MOD-51, Q-50 (a)): 24 rows cover
+        // the last 8 of a role for anything eaten at more than one meal.
+        recentQty: sql<
+          (string | null)[]
+        >`(array_agg(${entryLines.quantity}::text order by ${entries.day} desc, ${entries.startAt} desc nulls last))[1:${RECENT}]`,
+        recentAt: sql<
+          (string | number | null)[]
+        >`(array_agg(extract(epoch from ${entries.startAt})::bigint order by ${entries.day} desc, ${entries.startAt} desc nulls last))[1:${RECENT}]`,
       })
       .from(entryLines)
       .innerJoin(
@@ -121,10 +156,21 @@ export async function readFoodChoices(
       .orderBy(desc(sql`count(*)`)),
     readChoicePrices(db, owner, today, items),
   ]);
+  const { clock, roleBounds } = await readClock(db, owner);
   return foodChoices(
     items,
     values,
-    uses.flatMap((u) => (u.itemId === null ? [] : [{ ...u, itemId: u.itemId }])),
+    uses.flatMap(({ recentQty, recentAt, ...u }) =>
+      u.itemId === null
+        ? []
+        : [
+            {
+              ...u,
+              itemId: u.itemId,
+              recent: recentUses(recentQty, recentAt, clock, roleBounds),
+            },
+          ],
+    ),
     prices,
   );
 }

@@ -110,6 +110,12 @@ Follow [restore-drill.md](restore-drill.md) with an artifact `db-backup-v2-…` 
   dati da v1»: shows what would come in, then «Aggiungi»; never changes what is there.
 - **v1 gym sessions only:** `npm run import:sessions -- <export.json> --email <email>
   --since <day>` (dry run; `--write` to load).
+- **His cibi's empty kinds and micros, and marche with their own (R-312):**
+  `DATABASE_URL='<direct URL>' npm run fill:foods -- scripts/data/foods-fill-2026-11-26.json
+  --email <email>` (dry run: «+» to write, «=» kept as his; `--write` writes, one transaction;
+  a second run writes nothing). The file is made by `scripts/data/make-foods-fill.py` from his
+  export, USDA SR Legacy (2018-04) and the USDA retention factors (Release 6); every number
+  names its record.
 
 ## 11. v1 retired (6 Nov 2026, DT-42)
 

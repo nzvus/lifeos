@@ -3349,6 +3349,87 @@
     description already names its own reference («contro quelle che il piano chiede», «contro le
     ultime sessioni»), a second sentence would repeat it; the kind phrase («rispetto alla tua
     media») stays.
+309. **25 Nov, his «yc» after /clear (the open pick of the handoff: the next work, R-296 or
+    R-267).** Taken as: **R-296 (c) next**, decided by Claude (undo: pick another; nothing built).
+    Why: it is the only candidate with no wait — the learnt values exist (`usualBand`, the
+    replay, `learntStepKg`, `lastQty`); R-296 (a)(b) come after the sessione in Q-45 (a)'s order;
+    R-267 (d)(h)(i) are Oggi designs and (g) waits for the types (Q-41 (a)). Its first step is a
+    study, since it adds a pattern and changes MOD-51 (rule 1): `standards-study.md`, his pick
+    is Q-50. Found: every learnt value is computed in its own place, none is shown on the
+    object's page, and the food prefills the **last** quantity, not the usual one.
+
+310. **25 Nov, his «yc» on Q-50.** Taken as (a): one «Di solito» Box on every object page
+    (PAT-107), MOD-51 reading the standard (set > the median of the last 8 in its context > in
+    any context > the last > «stima»). Decided by Claude (undo: revert): his own value is one
+    number for every context (for a food, the stored «dose» the assunzioni already use), the
+    context only cuts the learnt one; food first (the role of the meal, `mealRoleAt`).
+    Built on #392 (decided by Claude, undo: revert): the tiles go in the cibo's and each marca's
+    own value row, not a new Box (memory: never a new frame); a meal's tile only where it differs
+    from the usual. Checked on his 25 Nov export (local): 33 ingredienti used in 30 days have a
+    usual; for 6 it differs from the last (latte proteico last 430 ml, usual 180; grana last 30 g,
+    usual 10); the first median rounded his 7,2 g capsule to 7 — fixed (2 decimals). Saving the
+    tile: «Salvato · Annulla», «Di solito · tuo 180 g» after a reload. Photos:
+    `LIFEOS/review/2026-11-25/di-solito/`.
+
+311. **25 Nov, his words while slice 2 of Q-50 was being built (verbatim):** «devo poter essere in
+    grado di modificare i valori degli oggetti nell'elenco,magari facciamo come per i titoli?. si
+    deve poter cambiare qualsiasi tile che apporta un dato». Taken as (Claude, «yc» standing):
+    PAT-13 reaches every tile — a tile that shows a stored value of the object becomes editable
+    where it is, on a tap, as the name does; leaving saves, toast «Salvato · Annulla». A learnt or
+    computed tile (a median, a voto, a total) edits the value it comes from when there is one
+    (the «Di solito» tile sets his own quantity), else it is not a door to edit. First the
+    «Di solito» tiles (#392), then every tile of the Elenco's object pages (R-311).
+    His next message, at once (verbatim): «cioè intendo che nei pasti non devi poter modificare i
+    macro, ma ingredienti quantità, nome, nome marca, dettagli marca..ecc». Taken as: the same
+    rule — a pasto's macros are computed (totals = parts), never edited; its ingredienti, their
+    quantità, its name, a marca's name and details are stored, each edited on its tile.
+
+312. **26 Nov, «ap yc» run: R-311 begun — every data tile of the Elenco, listed from the code.**
+    Each tile, its field, and whether a long press («come per i titoli», his §241 (e)) edits it:
+    | Box | Tile | Field | Held edits it |
+    |---|---|---|---|
+    | pasto | title | name | yes (before) |
+    | pasto | ingredienti, quantità | its lines | yes, typed in place; «+» adds, a swipe takes out (before) |
+    | pasto | the misure, kcal and macros | computed (totals = parts) | never, his §311 |
+    | pasto | an ingrediente's marca | the line's product | **no — Q-51** |
+    | cibo | title · values per 100 · kinds and micro · price · packs · Di solito · NOVA | stored | yes (before) |
+    | cibo | a marca's tile (its name) | product name | **yes, built now** |
+    | cibo | a marca's values | the marca's own | yes (before) |
+    | cibo | group | `group` choice | **no — Q-51** |
+    | esercizio | title | name | **yes, built now** (the cibo's and pasto's had it, his never) |
+    | esercizio | pattern · equipment · sides | choices | **no — Q-51** |
+    | esercizio | e1RM trend | learnt | never (no value it comes from) |
+    Built on #392, decided by Claude (undo: revert the commit): `VariantRow` tiles hold to rename
+    (PAT-13), the field filled in its tone (his §251), the «+» kept in view; checked on the local
+    copy of his data: «Lidl» held → «Lidl X» saved, «Salvato · Annulla», kept after a reload, put
+    back. Left for his pick (Q-51): a choice held in place — the kit has no such tile yet.
+    His words in the same run (verbatim in `BACKLOG.md` R-312): fill every field of every cibo,
+    new carote, lamponi, broccoli with a cooked marca, the omega-3 of the noci.
+
+313. **26 Nov, «ap yc» run: R-312 (his words of the same day, `BACKLOG.md`).** Found on his 26 Nov
+    export (all 125 cibi checked, not sampled): Carote, Broccoli surgelati and Lamponi surgelati
+    **already exist**; Noci **already has** omega-3 (9,6 g per 100); vitamin A is empty on every
+    cibo; 20 cibi have no micros at all; the old estimates name no table («stima dell'agente»).
+    And a bug: a day read the kinds and micros of a line's cibo only, never of its marca — a
+    cooked marca would have changed nothing. Decided by Claude, each with its undo:
+    (a) a line reads its marca's own estimate per field, else its cibo's (PAT-17), as the
+    composer already did — `lineEstimates` in `core/food/kinds.ts` (undo: revert the commit).
+    (b) No new cibi (they would be doubles): a marca «Cotte» / «Cotti» under each of the three
+    (undo: archive the marca). Its micros = its cibo's own value × the USDA retention factor of
+    the way it is cooked (Release 6: carote 3455 roots boiled and drained, broccoli 3789 cooked
+    from frozen, lamponi 0155 fruit stewed): vit C 65 / 80 / 70 %, folate 65 / 70 / 50 %, vit A
+    90 / 90 / 75 %; its label values are the cibo's (only the vitamins differ, «così che considero
+    meno vitamine»). If he cooks them another way, the factor changes (one line in the file).
+    (c) The fill: each empty field from one named USDA SR Legacy record matched by hand for 87
+    generic cibi; never over a value he has. Vit A, C, D, B12, folate, Ca, Fe, Mg, K, Se; the fat
+    kinds scaled to his label fat (they are shares), his label saturates kept as `fat_sfa`.
+    Not in USDA, left empty: iodine, protein quality, carb and fibre kinds. 38 cibi have no
+    generic match (branded composites, supplements, drinks; listed by the generator) and stay.
+    (d) Claude cannot write his account: `npm run fill:foods` (dry run first, `--write`), as
+    `import-sessions`. Checked on the local copy of his 25 Nov data: 191 values written, 998 of
+    his kept, a second run writes nothing; Carote › «Cotte» picked in the Elenco: the voto goes
+    65 → 63 (densità ✓ → −2), the label values the same.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

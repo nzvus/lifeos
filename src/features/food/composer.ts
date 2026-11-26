@@ -8,7 +8,7 @@
  */
 import type { MacroKey, NutrientsData } from "@lifeos/kit";
 import { F } from "@lifeos/kit";
-import type { FoodChoice, RecipeChoice } from "@/core/food/choices";
+import { usualQty, type FoodChoice, type RecipeChoice } from "@/core/food/choices";
 import { blockFit } from "@/core/food/score";
 import type { FoodTargets } from "@/core/day";
 import type { MicroTarget } from "@/core/engines/targets";
@@ -224,7 +224,7 @@ export function closeTheGap(
     .sort((a, b) => b.uses - a.uses)
     .slice(0, 6)
     .map((c) => {
-      const usual = Number(c.lastQty ?? 100);
+      const usual = usualQty(c)?.value ?? 100;
       const q = Math.min(step(gap / per(c, "protein")), step(usual * 2));
       return {
         key: c.key,

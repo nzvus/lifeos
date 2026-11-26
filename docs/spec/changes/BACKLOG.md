@@ -10,6 +10,14 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+- **Q-51** R-311 (proposal §312): three tiles hold a choice, not a number or a name — a cibo's
+  group, an esercizio's pattern · equipment · sides, an ingrediente's marca inside a pasto. Held,
+  what should they become? **(a) recommended**: the tile becomes the kit's drop-down `Field` in
+  place (his 15 Nov: a growing choice is always a drop-down), the pick saves with «Salvato ·
+  Annulla» — one new kit piece, `ChoiceFact`, in `/kit` first; (b) a row of tiles of the choices
+  opens under it, the one on in its tone; (c) leave them shown only. Built as photos first
+  (design.md rule 3).
+
 - **R-291** His gym notes of 25 Nov (proposal §291), bugs to find with his data before any design:
   (a) «Quanto interrompi la sessione gym per poi riprendere, la tile è ancora della vecchia
   versione» — *built 25 Nov on #387 (§293)*; (b) «i volumi e durate e
@@ -77,8 +85,20 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Waiting for you
 
+- **R-312, on your account** (only you hold the production URL): run
+  `DATABASE_URL='<direct URL>' npm run fill:foods -- scripts/data/foods-fill-2026-11-26.json --email <your email>`,
+  read the «+» lines, then the same with `--write`.
+
 ## Decided by Claude
 
+- **Run of 26 Nov, «ap yc»** (#392; each undo in proposal §312–§313): R-311 begun — the tiles
+  listed, a marca's name and an esercizio's title renamed by a hold; Q-51 asked for the choice
+  tiles. His R-312: a line reads its marca's kinds and micros first; `npm run fill:foods` with a
+  USDA-sourced data file; three cooked marche, not new cibi (they exist). Not reached: Q-50's
+  esercizio slice.
+- **25 Nov, his «yc» on the next work** (proposal §309; undo: pick another, nothing built):
+  R-296 (c) first — the only candidate with no wait; R-296 (a)(b) after the sessione (Q-45 (a)),
+  R-267 after the types (Q-41 (a)). Its study is written; Q-50 asked.
 - **Run of 25 Nov (2), «ap yc»**: R-291 (b) first part on #389 (proposal §294, undo: revert the
   commit): RIR 0 gates only a set under the range (TR-32 changed), the last set lifted to the
   bottom after a step down (TR-30), bodyweight has a learnt drop (TR-31). Q-48 asked. #388's red
@@ -133,6 +153,13 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Done
 
+- 2026-11-25 → his «yc» (proposal §310): (a), the «Di solito» Box (PAT-107) and MOD-51 reading the standard; built in slices on #392. **Q-50** R-296 (c), the standards in the Elenco (proposal §309, study
+  `changes/2026-11-14-five-places/standards-study.md`): what he usually uses (quantity, load,
+  reps, rest, time), set by him > learnt in its context (the median of the last 8, the meal's
+  slot, the scheda) > «stima». How does he see and edit it? (a) one «Di solito» Box on every
+  object page, a tile per number, edited in place (recommended) · (b) the learnt value as the
+  form fields' placeholder · (c) only the engine behind the prefills, nothing shown.
+
 - 2026-11-25 → his «yc» (proposal §292): (a)(b) on #388 (design.md `paths:`, the critic pass);
   the rest of (a) on the cleanup PR — the project CLAUDE.md 128 → 84 lines, 1 495 → 1 183 words:
   only repeats removed (what `.claude/rules/spec.md`, the SessionStart hook, the global
@@ -175,6 +202,27 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   touched; (c) leave the voti as they are until the instruments are done.
 
 ## Ready, in order
+
+- **R-312** His 26 Nov, during the «ap yc» run (verbatim): «comunque appena puoi voglio che mi
+  aggiusti gli ingredienti completando tutti i campi di ognuno. e mi crei anche un ingrediente
+  carote, magari "marca" come versione per quelle da cuocere, cosi che considero meno vitamine. lo
+  stesso per lamponi e broccoli. inoltre tipo nelle noci l'omega 3 e altre cose varie, insomma
+  tutto». Taken as (Claude): every cibo and marca of his gets each empty label field, kind and
+  micro filled from a named source table (never invented, PRD-22); new cibi carote, lamponi,
+  broccoli, each with a «cotte/cotti» marca carrying the cooked values (fewer vitamins). Claude
+  cannot write his production account (memory plan-entries-not-catalog), so: a script, dry run
+  by default, that he runs with `--write` (as `scripts/import-sessions.ts`), fed by a data file
+  whose every number cites its source. *Built 26 Nov (proposal §313, #392): the marca-first
+  read, `npm run fill:foods`, the data file; left: the 38 cibi with no generic record (a label
+  photo or OFF each), iodine and the protein / carb / fibre kinds (no table has them).*
+
+- **R-311** His 25 Nov (proposal §311, verbatim there): «si deve poter cambiare qualsiasi tile
+  che apporta un dato», «come per i titoli» — every tile of an Elenco object page that shows a
+  stored value is edited in place on a tap (PAT-13, delta); learnt tiles set the value they come
+  from; his next words: «nei pasti non devi poter modificare i macro, ma ingredienti quantità,
+  nome, nome marca, dettagli marca..ecc» (computed = not editable). First: the «Di solito» tiles
+  on #392; then a sweep of the object pages (the pasto first: its ingredienti and quantità on
+  their tiles), each tile listed with its field, photos at 320.
 
 - **R-298** The voti change (Q-49 (a), his §297–§298; `voti-study.md` §7–§8): (1) MOD-43 `ref`
   per criterion and «Perché?» naming it; (2) every voto's criteria selectable with their

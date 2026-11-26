@@ -363,3 +363,22 @@
   bracket over the bar; none without the data (PRD-22). Built for the sonno's regularity
   (`usualBand`, `features/day/score.ts`).
 
+- **MOD-51** changes (his «yc» on Q-50 (a), 25 Nov, proposal §310; `standards-study.md`): a
+  voce's numbers (quantity, load, reps, rest, time, duration) start from the object's
+  **standard** — his own value when he set one; else the median of his last 8 uses in the same
+  context (a food by the meal's role, an esercizio by scheda and position), from 3 up; else the
+  median of his last 8 in any context, from 3 up; else his last one; else the type's default,
+  shown as «stima» (PRD-22). Never the last single value when 3 or more exist. One engine
+  (`core/engines/standard`); every prefill reads it.
+- **PAT-107** (patterns.md §3) **«Di solito»** (Q-50 (a)): an object that has standards shows
+  them as the first tiles of its own value row (FactRow), no new frame: «Di solito» (or
+  «Di solito · tuo» when he set it), then a tile per context only where it differs from it
+  (Colazione 10 g · Cena 30 g); held, a tile becomes a field (PAT-13, his §241 (e)) and sets his
+  own value, which wins in every context. No tile without a use or a set value. Today: built for
+  ingredienti and marche in the Elenco's boxes (`features/library/boxes.tsx` `usualFacts`,
+  `library.ts` `usualOf`; his own = the cibo's `dose`); esercizi, misure, tragitti not yet.
+- **PAT-13** changes (his §311, 25 Nov: «si deve poter cambiare qualsiasi tile che apporta un
+  dato», «come per i titoli»): every tile that shows a stored value of the object is edited
+  where it is, on a tap, as the name — the tile becomes the kit `Field`, leaving saves, toast
+  «Salvato · Annulla». A learnt or computed tile edits the value it comes from (a «Di solito»
+  tile sets his own quantity, PAT-107), else it is no door to edit.

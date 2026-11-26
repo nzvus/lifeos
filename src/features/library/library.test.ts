@@ -46,6 +46,36 @@ describe("Libreria's lists", () => {
     expect(c).toMatchObject({ key: "cafe", intake: true });
     expect(o).not.toHaveProperty("intake");
   });
+  it("«Di solito» (PAT-107): the usual, a meal's tile only where it differs; his own hides them", () => {
+    const u = (value: number, ctx: "breakfast" | "dinner") => ({ value, ctx });
+    const cheese = {
+      ...food("parm", "Grana", {}, 6),
+      lastQty: "30",
+      recent: [
+        u(30, "dinner"),
+        u(10, "breakfast"),
+        u(10, "breakfast"),
+        u(10, "breakfast"),
+      ],
+    };
+    expect(foodRows([cheese])[0]!.usual).toEqual({ value: 10, set: false, roles: [] });
+    const both = {
+      ...cheese,
+      recent: [...cheese.recent, u(30, "dinner"), u(30, "dinner"), u(10, "breakfast")],
+    };
+    // 10 ×4 and 30 ×3: the usual 10; breakfast says it again (no tile), dinner differs
+    expect(foodRows([both])[0]!.usual).toEqual({
+      value: 10,
+      set: false,
+      roles: [{ role: "dinner", value: 30 }],
+    });
+    expect(foodRows([{ ...both, set: 15 }])[0]!.usual).toEqual({
+      value: 15,
+      set: true,
+      roles: [],
+    });
+    expect(foodRows([food("salt", "Sale", {})])[0]).not.toHaveProperty("usual");
+  });
   it("sorts by a nutrient, per 100 kcal, use or name; no value last", () => {
     const rows = foodRows(foods);
     expect(listRows(rows, "", "kcal").map((r) => r.key)).toEqual([

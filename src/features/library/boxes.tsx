@@ -104,6 +104,34 @@ function facts(
   ];
 }
 
+/**
+ * «Di solito» (PAT-107, his §311): his usual quantity first, then each meal's when they differ;
+ * any of them typed sets his own, which then wins in every meal (MOD-51).
+ */
+function usualFacts(
+  usual: LibraryRow["usual"],
+  unit: string,
+  save: Save | undefined,
+): Fact[] {
+  if (!usual) return [];
+  const edit = (value: number) =>
+    save ? { edit: { value, save: (n: number) => save("dose", n) } } : {};
+  return [
+    {
+      key: "usual",
+      label: usual.set ? W.facts.mine : W.facts.usual,
+      shown: F.num(usual.value, unit),
+      ...edit(usual.value),
+    },
+    ...usual.roles.map((r) => ({
+      key: "usual:" + r.role,
+      label: W.facts.roles[r.role],
+      shown: F.num(r.value, unit),
+      ...edit(r.value),
+    })),
+  ];
+}
+
 /** «Nutrienti» (the misura picked, in depth) | «Usato in» (the pasti with it), his §217. */
 /** The focus views' keys → the catalog's fields: «micro:vitD», «kind:fiber:pectin» (his §224). */
 const estimateField = (key: string): string | null => {
@@ -249,9 +277,12 @@ export function FoodPlanBox({
   sources,
   startOpen,
   onRename,
+  onRenameBrand,
 }: {
   /** A long press on the title renames it (his §241 (e)): a refusal, or null. */
   onRename?: (name: string) => Promise<string | null>;
+  /** A long press on a marca's tile renames it (his §311): by its id; a refusal, or null. */
+  onRenameBrand?: (id: string, name: string) => Promise<string | null>;
   /** The barcode band's lookup and «Aggiungi come marca» (his §226). */
   onCode?: Pick<NonNullable<VerbServer["brand"]>, "lookup" | "fromCode">;
   /** A kind or micro per 100 typed in place, on the cibo or the marca (his §224). */
@@ -292,6 +323,9 @@ export function FoodPlanBox({
       key: p.key,
       label: p.name,
       ...(p.perKg !== null ? { meta: F.num(p.perKg, "€") + "/kg" } : {}),
+      ...(onRenameBrand && p.id
+        ? { onRename: (name: string) => onRenameBrand(p.id!, name) }
+        : {}),
       head: {
         ...(value(p.values) === null ? {} : { value: value(p.values)! }),
         strip: energyStrip(shown.data),
@@ -299,22 +333,26 @@ export function FoodPlanBox({
       },
       slots: foodSlots(),
       misure: misure(shown, saver("product", p.id)),
-      facts: marked(
-        facts(
-          p.values,
-          p.perKg,
-          saver("product", p.id),
-          p.packs,
-          undefined,
-          onPack && p.id
-            ? {
-                add: (n) => onPack.addPack(p.id!, n, unit),
-                set: (id, n) => onPack.setPack(id, n, unit),
-              }
-            : undefined,
+      // its own usual first; typed, it sets his own on the cibo (PAT-107)
+      facts: [
+        ...usualFacts(p.usual, unit, saver("food", r.foodId)),
+        ...marked(
+          facts(
+            p.values,
+            p.perKg,
+            saver("product", p.id),
+            p.packs,
+            undefined,
+            onPack && p.id
+              ? {
+                  add: (n) => onPack.addPack(p.id!, n, unit),
+                  set: (id, n) => onPack.setPack(id, n, unit),
+                }
+              : undefined,
+          ),
+          r.food.doubts,
         ),
-        r.food.doubts,
-      ),
+      ],
       halves: halves(
         shown,
         r.food.usedIn,
@@ -347,16 +385,19 @@ export function FoodPlanBox({
       actions={actions}
       slots={foodSlots()}
       misure={misure(r.food, saver("food", r.foodId))}
-      facts={marked(
-        facts(
-          r.values,
-          cents !== undefined ? cents / 10 : null,
-          saver("food", r.foodId),
-          ps.flatMap((p) => p.packs ?? []),
-          groupWord,
+      facts={[
+        ...usualFacts(r.usual, unit, saver("food", r.foodId)),
+        ...marked(
+          facts(
+            r.values,
+            cents !== undefined ? cents / 10 : null,
+            saver("food", r.foodId),
+            ps.flatMap((p) => p.packs ?? []),
+            groupWord,
+          ),
+          r.food.doubts,
         ),
-        r.food.doubts,
-      )}
+      ]}
       factsLabel={W.facts.row}
       // what does not sit together (FD-08), then its barcode band, under its values (his §226)
       {...(r.food.doubts?.length || (onCode && r.foodId)
@@ -386,7 +427,11 @@ export function FoodPlanBox({
       )}
       {...(sources ? { sources } : {})}
       variantsLabel={foodWords.brands.title}
-      variantWords={{ add: foodWords.brands.add, name: foodWords.brands.newName }}
+      variantWords={{
+        add: foodWords.brands.add,
+        name: foodWords.brands.newName,
+        rename: foodWords.brands.rename,
+      }}
       {...(onAddBrand && r.foodId
         ? {
             onAddVariant: (name: string) =>
@@ -408,7 +453,10 @@ export function ExercisePlanBox({
   r,
   entry,
   actions,
+  onRename,
 }: {
+  /** A long press on the title renames it (his §241 (e), §311): a refusal, or null. */
+  onRename?: (name: string) => Promise<string | null>;
   r: LibraryRow & { exercise: NonNullable<LibraryRow["exercise"]> };
   entry: BoxEntry;
   actions: PlanAction[];
@@ -420,6 +468,7 @@ export function ExercisePlanBox({
     <PlanBox
       density="row"
       lead={false}
+      {...(onRename ? { onRename } : {})}
       entry={entry}
       actions={actions}
       slots={planSlots("exercise", {

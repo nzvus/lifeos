@@ -6,7 +6,9 @@
  */
 import type { Doubt } from "@/core/food/plausible";
 import { F, type BoxDetails, type NutrientsData } from "@lifeos/kit";
-import { fold, type FoodChoice, type RecipeChoice } from "@/core/food/choices";
+import { fold, usualQty, type FoodChoice, type RecipeChoice } from "@/core/food/choices";
+import { standardsByContext } from "@/core/engines/standard";
+import { MEAL_ROLES, type MealRole } from "@/core/kinds/builtins";
 import { lineTotals } from "@/core/food/totals";
 import type { ExerciseSession } from "@/core/training";
 import { LABEL_FIELDS } from "@/core/kinds/catalog";
@@ -26,6 +28,8 @@ export type Product = {
   /** Its label per 100: a cibo's values with its own on top. */
   values: Record<string, number>;
   box?: { score?: LibraryRow["score"]; data: NutrientsData; nova?: number };
+  /** Its own usual quantity (PAT-107); his own value is the cibo's. */
+  usual?: LibraryRow["usual"];
 };
 
 /**
@@ -73,6 +77,8 @@ export type LibraryRow = {
   exercise?: { trend: { d: string; v: number }[]; facts: string[] };
   /** An «assunzione» (FD-64): no kcal shown on its row (his §240). */
   intake?: true;
+  /** A cibo's usual quantity (MOD-51, PAT-107): his own, else learnt; each meal with 3 of its own. */
+  usual?: { value: number; set: boolean; roles: { role: MealRole; value: number }[] };
   /** A cibo's marche, most used first: listed in its open box (his 20 Nov, §129). */
   products?: Product[];
   /** A cibo: what its box holds when it opens in place (PAT-30 level 1), 100 g of it. */
@@ -169,6 +175,23 @@ export type SortKey = keyof typeof SORTS;
 const nums = (v: Record<string, string>) =>
   Object.fromEntries(Object.entries(v).map(([f, x]) => [f, Number(x)]));
 
+/** A cibo's «Di solito» (PAT-107): his own value hides the learnt meals (it wins in every one). */
+function usualOf(f: FoodChoice): Pick<LibraryRow, "usual"> {
+  const u = usualQty(f);
+  if (!u || u.source === "default") return {};
+  const set = u.source === "set";
+  const roles = set
+    ? []
+    : standardsByContext(f.recent ?? [], MEAL_ROLES).map((r) => ({
+        role: r.ctx,
+        value: r.standard.value,
+      }));
+  // a meal's tile only where it differs from the usual: never the same number twice (his 24 Nov,
+  // grow in place, no repeats; on his 25 Nov export every meal tile repeated it otherwise)
+  const differ = roles.filter((r) => r.value !== u.value);
+  return { usual: { value: u.value, set, roles: differ } };
+}
+
 /** The foods, each once: its products (ADR-0055) are counted under it, their uses added. */
 export function foodRows(foods: readonly FoodChoice[]): LibraryRow[] {
   const products = foods.filter((f) => f.productId !== null);
@@ -186,6 +209,7 @@ export function foodRows(foods: readonly FoodChoice[]): LibraryRow[] {
         uses: f.uses + own.reduce((n, p) => n + p.uses, 0),
         values: nums(f.per100),
         ...(f.intake ? { intake: true as const } : {}),
+        ...usualOf(f),
         ...(own.length
           ? {
               // In the order they were made (his «la prima inserita»); the box picks the first shown.
@@ -201,6 +225,7 @@ export function foodRows(foods: readonly FoodChoice[]): LibraryRow[] {
                   // cents per 100 g → € per kg
                   perKg: mine && Number.isFinite(c) && c > 0 ? c / 10 : null,
                   values: nums(p.per100),
+                  ...usualOf(p),
                 };
               }),
             }

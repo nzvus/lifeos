@@ -7809,13 +7809,47 @@ body > .k-page {
   pointer-events: none;
   animation: k-hold 0.5s cubic-bezier(0.4, 0, 0.6, 1) forwards;
 }
+/* his §311: a marca's tile held fills the same way, then is a field with its name */
+.k-variant.k-hold.holding {
+  position: relative;
+  isolation: isolate;
+}
+.k-variant.k-hold.holding::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: color-mix(in oklab, var(--fam, var(--ink)) 34%, transparent);
+  clip-path: inset(0 100% 0 0 round var(--r-control));
+  pointer-events: none;
+  animation: k-hold 0.5s cubic-bezier(0.4, 0, 0.6, 1) forwards;
+}
+/* the held tile's field: as wide as its name, filled in its tone like a held title (his §251:
+   never a white outline) */
+.k-kinnew.k-variantname {
+  flex: 0 0 auto;
+  field-sizing: content;
+  min-width: 5em;
+  max-width: 14em;
+  border: 0;
+  background: color-mix(in oklab, var(--fam, var(--ink)) 32%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fam, var(--ink)) 60%, transparent);
+  outline: none;
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+.k-kinnew.k-variantname[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 1px var(--tomato);
+}
 @keyframes k-hold {
   to {
     clip-path: inset(0 0 0 0 round var(--r-control));
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .k-hold.holding > .k-hlead::after {
+  .k-hold.holding > .k-hlead::after,
+  .k-variant.k-hold.holding::after {
     animation: none;
     clip-path: inset(0 0 0 0 round var(--r-control));
   }
