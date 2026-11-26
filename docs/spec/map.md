@@ -89,7 +89,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `features/library/FoodForm.tsx` | 211 | Field, Glyph, PageHeader | 3 input, 1 form | 6 |
 | `features/library/Library.tsx` | 549 | Box, MealBox, SortChips | 2 input | 2 |
 | `features/library/MakeInPlace.tsx` | 150 | Find, Glyph, ListHead | — | 2 |
-| `features/library/MealIngredients.tsx` | 134 | Find, IngredientTable | — | 2 |
+| `features/library/MealIngredients.tsx` | 140 | Find, IngredientTable | — | 2 |
 | `features/library/PantryActions.tsx` | 56 | ObjectForm, Sheet | — | 2 |
 | `features/library/RouteForm.tsx` | 112 | Field, PageHeader | 1 form | 1 |
 

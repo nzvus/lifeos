@@ -36,6 +36,8 @@ export type FoodChoice = {
   /** Null only for an already logged line whose food was never known. */
   foodId: string | null;
   productId: string | null;
+  /** A marca whose price is its own (typed on it, or from its packs' purchases), not its cibo's. */
+  ownPrice?: true;
   name: string;
   /** The product's name (its brand), when the choice is a product. */
   brand: string | null;
@@ -185,6 +187,9 @@ export function foodChoices(
         name: f.name,
         brand: p.name,
         unit: unit.get(p.id) ?? unit.get(f.id) ?? "g",
+        ...(typed.has(p.id) || prices.has(f.id + ":" + p.id)
+          ? { ownPrice: true as const }
+          : {}),
         per100: {
           ...base,
           ...per.get(p.id),

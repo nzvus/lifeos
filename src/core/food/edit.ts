@@ -361,7 +361,7 @@ export async function createFormat(
   owner: Owner,
   productId: string,
   f: { name: string; unit: "g" | "ml"; size: string | null; barcode: string | null },
-): Promise<string | null> {
+): Promise<string | null | "taken"> {
   return db.transaction(async (tx) => {
     const [product] = await tx
       .select({ id: catalogItems.id })
@@ -375,6 +375,20 @@ export async function createFormat(
         ),
       );
     if (!product) return null;
+    // one pack per size and marca (his §317: a second «250 g» crashed the save)
+    const [twin] = await tx
+      .select({ id: catalogItems.id })
+      .from(catalogItems)
+      .where(
+        and(
+          ownedBy(catalogItems, owner),
+          eq(catalogItems.catalog, "format"),
+          eq(catalogItems.parentId, productId),
+          isNull(catalogItems.deletedAt),
+          sql`lower(${catalogItems.name}) = lower(${f.name})`,
+        ),
+      );
+    if (twin) return "taken";
     const [row] = await tx
       .insert(catalogItems)
       .values({ userId: owner.id, catalog: "format", name: f.name, parentId: productId })
