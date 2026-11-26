@@ -277,18 +277,7 @@ export async function readFoodFormats(
           eq(catalogValues.field, "size"),
         ),
       ),
-    db
-      .select({
-        formatId: priceObservations.formatId,
-        shop: priceObservations.shop,
-        day: priceObservations.day,
-        cents: priceObservations.cents,
-        packageQty: priceObservations.packageQty,
-      })
-      .from(priceObservations)
-      .where(
-        and(ownedBy(priceObservations, owner), inArray(priceObservations.formatId, ids)),
-      ),
+    purchasesOf(db, owner, ids),
   ]);
   const prices = formatPrices(obs, today);
   const size = new Map(sizes.map((x) => [x.itemId, x.num]));
@@ -299,6 +288,24 @@ export async function readFoodFormats(
     centsPer100: prices.get(f.id)?.toFixed(2) ?? null,
   }));
 }
+
+/** These packs' purchases, as `formatPrices` reads them (core/food/cost). */
+const purchasesOf = (db: Db, owner: Owner, ids: readonly string[]) =>
+  db
+    .select({
+      formatId: priceObservations.formatId,
+      shop: priceObservations.shop,
+      day: priceObservations.day,
+      cents: priceObservations.cents,
+      packageQty: priceObservations.packageQty,
+    })
+    .from(priceObservations)
+    .where(
+      and(
+        ownedBy(priceObservations, owner),
+        inArray(priceObservations.formatId, [...ids]),
+      ),
+    );
 
 export type Pack = {
   id: string;
@@ -351,24 +358,11 @@ export async function readPacks(
   );
   const per100 = day
     ? formatPrices(
-        await db
-          .select({
-            formatId: priceObservations.formatId,
-            shop: priceObservations.shop,
-            day: priceObservations.day,
-            cents: priceObservations.cents,
-            packageQty: priceObservations.packageQty,
-          })
-          .from(priceObservations)
-          .where(
-            and(
-              ownedBy(priceObservations, owner),
-              inArray(
-                priceObservations.formatId,
-                rows.map((r) => r.id),
-              ),
-            ),
-          ),
+        await purchasesOf(
+          db,
+          owner,
+          rows.map((r) => r.id),
+        ),
         day,
       )
     : null;

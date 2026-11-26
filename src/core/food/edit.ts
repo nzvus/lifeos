@@ -116,17 +116,7 @@ export async function createProduct(
   values: Partial<Record<FoodField, string>>,
 ): Promise<{ id: string } | "taken" | "gone"> {
   return db.transaction(async (tx) => {
-    const [food] = await tx
-      .select({ id: catalogItems.id })
-      .from(catalogItems)
-      .where(
-        and(
-          ownedBy(catalogItems, owner),
-          eq(catalogItems.id, foodId),
-          eq(catalogItems.catalog, "food"),
-          isNull(catalogItems.deletedAt),
-        ),
-      );
+    const food = await liveItem(tx as unknown as Db, owner, foodId, "food");
     if (!food) return "gone";
     const [twin] = await tx
       .select({ id: catalogItems.id })
@@ -250,6 +240,22 @@ export async function setEstimate(
   });
 }
 
+/** One of his live items of this catalog, by id, or undefined. */
+async function liveItem(db: Db, owner: Owner, id: string, catalog: string) {
+  const [row] = await db
+    .select({ id: catalogItems.id })
+    .from(catalogItems)
+    .where(
+      and(
+        ownedBy(catalogItems, owner),
+        eq(catalogItems.id, id),
+        eq(catalogItems.catalog, catalog),
+        isNull(catalogItems.deletedAt),
+      ),
+    );
+  return row;
+}
+
 /**
  * A pack's price typed in place (his Q-52 (a), §317: «alcune confezioni hanno prezzi diversi»):
  * stored as a purchase of that pack today, shop unnamed, source «manual» — so it is its latest
@@ -265,17 +271,7 @@ export async function setPackPrice(
   day: string,
 ): Promise<{ before: number | null } | "gone"> {
   return db.transaction(async (tx) => {
-    const [f] = await tx
-      .select({ id: catalogItems.id })
-      .from(catalogItems)
-      .where(
-        and(
-          ownedBy(catalogItems, owner),
-          eq(catalogItems.id, formatId),
-          eq(catalogItems.catalog, "format"),
-          isNull(catalogItems.deletedAt),
-        ),
-      );
+    const f = await liveItem(tx as unknown as Db, owner, formatId, "format");
     if (!f) return "gone";
     const vals = await tx
       .select({
@@ -428,17 +424,7 @@ export async function createFormat(
   f: { name: string; unit: "g" | "ml"; size: string | null; barcode: string | null },
 ): Promise<string | null | "taken"> {
   return db.transaction(async (tx) => {
-    const [product] = await tx
-      .select({ id: catalogItems.id })
-      .from(catalogItems)
-      .where(
-        and(
-          ownedBy(catalogItems, owner),
-          eq(catalogItems.id, productId),
-          eq(catalogItems.catalog, "product"),
-          isNull(catalogItems.deletedAt),
-        ),
-      );
+    const product = await liveItem(tx as unknown as Db, owner, productId, "product");
     if (!product) return null;
     // one pack per size and marca (his §317: a second «250 g» crashed the save)
     const [twin] = await tx
@@ -506,17 +492,7 @@ export async function setIntake(
   i: { intake: boolean; dose: string | null; doseName: string | null },
 ): Promise<boolean> {
   return db.transaction(async (tx) => {
-    const [food] = await tx
-      .select({ id: catalogItems.id })
-      .from(catalogItems)
-      .where(
-        and(
-          ownedBy(catalogItems, owner),
-          eq(catalogItems.id, foodId),
-          eq(catalogItems.catalog, "food"),
-          isNull(catalogItems.deletedAt),
-        ),
-      );
+    const food = await liveItem(tx as unknown as Db, owner, foodId, "food");
     if (!food) return false;
     await tx
       .delete(catalogValues)
