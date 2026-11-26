@@ -3488,6 +3488,13 @@
 320. **26 Nov, his words (verbatim):** «noto che molte cose create con i codici a barre non hanno
     voto».
 
+321. **26 Nov, his words (verbatim):** «yc, e comunque ti avevo detto che non aveva senso mettere
+    il da dove in nutrienti per gli ingredienti» (his 23 Nov §241 (h): «nei cibi non ha senso
+    mettere "da dove"»). Found: §241 (h)'s rule («no "da dove" with one source») covered each
+    macro's list, not the kcal view that «Nutrienti» opens on. Fixed in the kit (`energyL1`:
+    one food, no `byFood`), test in `nutrient-rows.test.ts`; Carote's «Nutrienti» checked at 320
+    (none), a pasto's keeps it. His «yc» = Q-54 (a).
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

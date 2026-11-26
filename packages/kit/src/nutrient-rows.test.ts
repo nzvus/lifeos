@@ -457,6 +457,15 @@ describe("energyL1 — the kcal as a cell among the macros (PAT-105, his §178)"
     expect(e.byFood.map((f) => f.name)).toEqual(["B", "A"]);
     expect(e.segs).toHaveLength(2);
   });
+  it("one food alone (a cibo's own «Nutrienti»): no «da dove» (his §241 (h), §321)", () => {
+    const e = energyL1({
+      kcal: { v: 100 },
+      macros: [{ key: "carbs", v: 25 }],
+      foods: [{ key: "a", name: "Carote", amount: "100 g", kcal: 100, macros: {} }],
+    })!;
+    expect(e.byFood).toEqual([]);
+    expect(e.byMacro).toHaveLength(1);
+  });
   it("nothing with energy: no cell", () => {
     expect(energyL1({ macros: [] })).toBeNull();
   });
