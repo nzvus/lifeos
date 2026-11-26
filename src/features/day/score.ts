@@ -43,9 +43,9 @@ import {
 } from "@/core/engines/sleep";
 import type { MicroTarget } from "@/core/engines/targets";
 import { addDays, localParts, type DayClock, type IsoDate } from "@/core/engines/time";
-import type { MealWhen } from "@/core/food/score";
+import { foodParts, type MealWhen } from "@/core/food/score";
 import type { WeightBook } from "@/core/account/weights";
-import { linesScore } from "@/features/food/lines-score";
+import { dailyRefs, linesScore } from "@/features/food/lines-score";
 import { lineTotals } from "@/core/food/totals";
 import { weightProgress } from "@/core/goals";
 
@@ -120,6 +120,8 @@ export function foodScore(
   microTargets: readonly MicroTarget[] | null,
   group?: string,
   weights?: WeightBook,
+  /** «Valore per euro»'s full value (his Q-55 (a)). */
+  valueRef?: number,
 ): BoxEntry["score"] | undefined {
   const kcal = Number(per100["kcal"] ?? 0);
   if (!(kcal >= 5) || (group && UNSCORED_GROUPS.has(group))) return undefined;
@@ -131,7 +133,33 @@ export function foodScore(
     null,
     null,
     weights?.["food"],
+    valueRef,
   );
+}
+
+/**
+ * A cibo's density nutrients per euro, raw (his Q-55 (a)): what its 100 kcal bring of the day's
+ * needs, per euro they cost — for the reference, the 80th percentile of his priced cibi.
+ */
+export function foodPerEuro(
+  per100: Record<string, string>,
+  estimates: Record<string, string> | undefined,
+  targets: FoodTargets | null,
+  microTargets: readonly MicroTarget[] | null,
+): number | undefined {
+  const kcal = Number(per100["kcal"] ?? 0);
+  if (!(kcal >= 5) || targets === null) return undefined;
+  return foodParts(
+    [
+      {
+        quantity: String(10_000 / kcal),
+        values: per100,
+        ...(estimates ? { estimates } : {}),
+      },
+    ],
+    null,
+    dailyRefs(targets, microTargets),
+  )?.detail.perEuro;
 }
 
 /** What the weigh-in, sleep and water scores read beyond the day: null when not read. */
