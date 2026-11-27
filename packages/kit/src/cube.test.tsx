@@ -47,6 +47,9 @@ describe("Cube (PAT-106)", () => {
     };
     const html = renderToStaticMarkup(<Cube d={d} start="a" />);
     expect(html).toContain("k-cube zoom");
+    // one part: no «Per esercizio» chip, no legend (the box's title names it)
+    expect(html).not.toContain("Per esercizio");
+    expect(html).not.toContain("k-cubelegend");
     expect(renderToStaticMarkup(<Cube d={d} />)).not.toContain("k-cube zoom");
   });
   it("opens on the cut that says most today: a record, else a muscle under its band, else the sets", () => {
@@ -76,7 +79,7 @@ describe("Cube (PAT-106)", () => {
 
   it("draws its three cuts as chips; each set with its plan dashed and the last time faint, in its muscle's colour (§287)", () => {
     const html = renderToStaticMarkup(
-      <Cube d={{ parts: [part("a")], groups: [], sessions: [], words }} />,
+      <Cube d={{ parts: [part("a"), part("b")], groups: [], sessions: [], words }} />,
     );
     for (const w of [
       "Le serie",
@@ -89,7 +92,7 @@ describe("Cube (PAT-106)", () => {
     // the runs as tiles in one sideways row (his §290): done with its sets, the plan against it
     expect(html).toContain("k-cuberuntile done");
     expect(html).toContain("k-cuberuntile plan");
-    expect(html).toContain("1 serie");
+    expect(html).toContain("2 serie");
     expect(html).toContain('class="plan"');
     expect(html).toContain('class="last"');
     expect(html).toContain("mu-chest");

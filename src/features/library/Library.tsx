@@ -439,7 +439,7 @@ function List({
                 {...opened(r)}
                 density="row"
                 // a list of one type: no icon in the head (his §178, VIS-30)
-                lead={false}
+                lead="shut"
                 // the filter between the misure and the voto (his §181, §189)
                 sources={CRITERION_SOURCES}
                 // No foods as a sentence under its name: the bar shows them (his §157, VIS-106).
@@ -512,11 +512,12 @@ function List({
                   : {})}
                 {...(server.exercise && r.obj
                   ? {
-                      onOpen: () => server.exercise!.view(r.obj!.id),
+                      onOpen: (sessionId?: string) =>
+                        server.exercise!.view(r.obj!.id, sessionId),
                     }
                   : {})}
                 r={{ ...r, exercise: r.exercise }}
-                // «ultima …» is its «L'ultima volta» tile now (VIS-111, his §329): never twice
+                // «ultima …» is its picked session now (VIS-111, his §329): never twice
                 entry={row(tab, r, value(r), false)}
                 actions={acts(r)}
               />

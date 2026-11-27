@@ -447,7 +447,7 @@ export function FoodPlanBox({
   return (
     <PlanBox
       density="row"
-      lead={false}
+      lead="shut"
       {...(startOpen ? { startOpen } : {})}
       {...(onRename ? { onRename } : {})}
       // shut, the pasto's strip per 100 g: the macros split by kind (his §236)

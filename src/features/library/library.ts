@@ -5,7 +5,7 @@
  * or per 100 kcal (v1's metrics). Pure, so the list sorts as you tap.
  */
 import type { Doubt } from "@/core/food/plausible";
-import { F, type BoxDetails, type NutrientsData } from "@lifeos/kit";
+import { F, type BoxDetails, type BoxEntry, type NutrientsData } from "@lifeos/kit";
 import { fold, usualQty, type FoodChoice, type RecipeChoice } from "@/core/food/choices";
 import { standardsByContext } from "@/core/engines/standard";
 import { MEAL_ROLES, type MealRole } from "@/core/kinds/builtins";
@@ -87,8 +87,6 @@ export type LibraryRow = {
     facts: string[];
     /** Its own values, each a tile changed in place (his §311, Q-51 (a)); null = not set. */
     set?: ExerciseSet;
-    /** L'ultima volta (OBJ-62): its day and its work sets in words. */
-    last?: { day: string; sets: string };
     /** Its andamento (TR-24, OBJ-45): the e1RM's state, and its change a month when known. */
     progress?: {
       state: "few" | "stable" | "rising" | "falling";
@@ -115,9 +113,14 @@ export type LibraryRow = {
       sets: string;
       best: number | null;
       href: string | null;
+      /** The sessione's id: what its tile picks (his 27 Nov). */
+      id: string | null;
     }[];
     /** How to do it, his words (the catalog's guide). */
     guide?: string;
+    /** Its own voto in each session, newest first (A5; his 27 Nov): the session's criteria
+     * counted on it alone (`exerciseVoti`). */
+    voti?: { key: string; day: string; score: NonNullable<BoxEntry["score"]> }[];
   };
   /** An «assunzione» (FD-64): no kcal shown on its row (his §240). */
   intake?: true;

@@ -392,7 +392,6 @@ describe("an esercizio's box as tiles (his §329; OBJ-62, OBJ-63, PAT-107, REL-2
       ],
     );
     const x = row!.exercise!;
-    expect(x.last).toEqual({ day: "2026-11-20", sets: "1 × 8 · 60\u00a0kg" });
     expect(x.routines).toEqual([{ key: "push", name: "Push", uses: 9 }]);
     expect(x.sessions).toEqual([
       {
@@ -402,6 +401,7 @@ describe("an esercizio's box as tiles (his §329; OBJ-62, OBJ-63, PAT-107, REL-2
         sets: "1 × 8 · 60\u00a0kg",
         best: 76,
         href: "/corpo/sessione/s1",
+        id: "s1",
       },
     ]);
     expect(x.records).toBeNull();

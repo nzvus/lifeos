@@ -98,6 +98,8 @@ export async function AreaShelves({
       weights,
       shelf === "cibi",
       shelf === "pasti",
+      // each esercizio's voto by session, only when its list is shown (his 27 Nov; W-10)
+      shelf === "esercizi",
     );
     context = lib.shelfLines[LIST[shelf]];
     body = (

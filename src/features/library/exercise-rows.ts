@@ -137,7 +137,6 @@ export function exerciseRows(
           warmup: x.warmup ?? true,
           setupS: x.setupS ?? null,
         },
-        ...(last ? { last: { day: last.day, sets: setsWords(last.sets) } } : {}),
         records: recordsOf(sessions),
         ...((t) =>
           t.state === "few"
@@ -161,6 +160,7 @@ export function exerciseRows(
           sets: setsWords(s.sets),
           best: s.best,
           href: s.sessionId ? "/corpo/sessione/" + s.sessionId : null,
+          id: s.sessionId ?? null,
         })),
         ...(x.guide ? { guide: x.guide } : {}),
       },

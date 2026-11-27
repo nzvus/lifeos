@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_TIMING } from "@/core/engines/training";
 import { adviseExercise } from "@/core/training";
 import type { HistorySession, HistorySet } from "@/core/training/history";
-import { pastProgressions } from "./session-score";
+import { exerciseVoti, pastProgressions } from "./session-score";
 
 const set = (reps: number, kg: string): HistorySet => ({
   reps,
@@ -41,5 +41,34 @@ describe("pastProgressions (MOD-43, TR-30)", () => {
   });
   it("nothing to compare, no share", () => {
     expect(pastProgressions(new Map(), advise)).toEqual([]);
+  });
+});
+
+// A5, his §141 and 27 Nov: an esercizio's own voto in each session, the session's criteria on it
+describe("exerciseVoti (A5; Q-57 (a))", () => {
+  const advise = (_: string, h: readonly HistorySession[]) =>
+    adviseExercise({
+      pattern: "horizontal_press",
+      unilateral: false,
+      history: h,
+      timing: { ...DEFAULT_TIMING, learnt: {} } as never,
+    });
+  it("one voto per session with work sets, newest first, each 0–100", () => {
+    const h = ["01", "04", "08"].map((d) => session("2026-11-" + d, [10, 9, 8]));
+    const out = exerciseVoti(new Map([["press", h]]), advise, {} as never).get("press")!;
+    expect(out.map((x) => x.day)).toEqual(["2026-11-08", "2026-11-04", "2026-11-01"]);
+    for (const x of out) {
+      expect(x.score.value).toBeGreaterThanOrEqual(0);
+      expect(x.score.value).toBeLessThanOrEqual(100);
+    }
+  });
+  it("a session of warm-ups only has none", () => {
+    const warm = {
+      ...session("2026-11-02", [10]),
+      sets: [{ ...set(10, "20"), warmup: true }],
+    };
+    expect(
+      exerciseVoti(new Map([["press", [warm]]]), advise, {} as never).get("press"),
+    ).toEqual([]);
   });
 });

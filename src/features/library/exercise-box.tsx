@@ -10,6 +10,7 @@ import {
   Cube,
   F,
   FactRow,
+  VariantRow,
   PlanBox,
   type BoxEntry,
   type Fact,
@@ -39,10 +40,10 @@ const options = (w: Record<string, string>) =>
 const head = (w: string) => w.split(" (")[0]!;
 
 /**
- * Its misure (computed, never edited, §311): andamento, the records, l'ultima volta, sessioni.
- * The e1RM itself is the trend door's (ATT-43), never twice (his §272).
+ * Its misure across its sessions (computed, never edited, §311): andamento and the records.
+ * The last time is the picked session (its cube), the count its row: never twice (his §272).
  */
-export function exerciseMisure(x: Exercise, uses: number): Fact[] {
+export function exerciseMisure(x: Exercise): Fact[] {
   const w = training.exercise;
   const p = x.progress;
   const r = x.records;
@@ -90,16 +91,6 @@ export function exerciseMisure(x: Exercise, uses: number): Fact[] {
           },
         ]
       : []),
-    ...(x.last
-      ? [
-          {
-            key: "last",
-            label: B.last + " · " + F.dayShort(x.last.day),
-            shown: x.last.sets,
-          },
-        ]
-      : []),
-    { key: "uses", label: B.sessions, shown: String(uses) },
   ];
 }
 
@@ -189,7 +180,13 @@ export function exerciseFacts(x: NonNullable<Exercise["set"]>, save?: Save): Fac
 const routineFacts = (rs: Exercise["routines"]): Fact[] =>
   (rs ?? []).map((r) => ({ key: r.key, label: B.routineUses(r.uses), shown: r.name }));
 
-/** An esercizio: its misure, values, schede and sessions as tiles (his §329). */
+/**
+ * An esercizio (his §329–§332): shut, its movement's icon, the list's value and its voto (its
+ * last session's), as a cibo; open, only its title on top, then its misure, the row of its
+ * sessions — one picked, its last at first, like a cibo's marche — that session's cube zoomed on
+ * it and its voto in that session, its own values (held to change them), the actions, and the
+ * halves «Guida | Usato in». Nothing twice (his §272): the picked session is the last time.
+ */
 export function ExercisePlanBox({
   r,
   entry,
@@ -198,8 +195,8 @@ export function ExercisePlanBox({
   onEdit,
   onOpen,
 }: {
-  /** Its last session's cube and its voto, read when it opens (never for the whole list). */
-  onOpen?: () => Promise<ExerciseView | null>;
+  /** A session's cube cut to it, read when it opens or a session is picked (never per list). */
+  onOpen?: (sessionId?: string) => Promise<ExerciseView | null>;
   /** One of its values saved in place (PAT-13): by key; a refusal, or null. */
   onEdit?: Save;
   /** A long press on the title renames it (his §241 (e), §311): a refusal, or null. */
@@ -210,28 +207,57 @@ export function ExercisePlanBox({
 }) {
   const x = r.exercise;
   const { facts, set } = x;
-  // its last session as the gym draws it, read once it opens (his 27 Nov; PAT-106, A5)
+  // one tile per sessione (an esercizio done twice in one is one pick)
+  const sessions = (x.sessions ?? []).filter(
+    (s, i, all) => s.id && all.findIndex((o) => o.id === s.id) === i,
+  );
+  const [open, setOpen] = useState(false);
+  const [picked, setPicked] = useState<string | null>(sessions[0]?.id ?? null);
   const [view, setView] = useState<ExerciseView | null>(null);
+  const voto = x.voti?.find((v) => v.key === picked)?.score;
   const routines = routineFacts(x.routines);
-  const sessions = x.sessions ?? [];
+  // shut: icon, value and voto (his 27 Nov); open: the title alone, the voto in full below
+  const { value, score, ...head } = entry;
+  const shown: BoxEntry = open
+    ? { ...head, ...(voto ? { score: voto } : {}) }
+    : { ...head, ...(value ? { value } : {}), ...(score ? { score } : {}) };
   return (
     <PlanBox
       density="row"
-      lead={false}
+      lead="shut"
       {...(onRename ? { onRename } : {})}
-      entry={view?.score ? { ...entry, score: view.score } : entry}
+      entry={shown}
       actions={actions}
-      // no e1RM door: the cube draws it over 12 weeks (his 27 Nov; §330 (b))
+      // no e1RM door: the cube draws it over 12 weeks (§331)
       slots={planSlots("exercise", {
         // with its own values, tiles in place of the words (his §311)
         ...(set ? {} : { facts: { words: facts } }),
       })}
       before={
         <>
-          <FactRow facts={exerciseMisure(x, r.uses)} label={B.misure} />
-          {onOpen && <OnOpen load={onOpen} done={setView} />}
+          <Opened on={setOpen} />
+          <FactRow facts={exerciseMisure(x)} label={B.misure} />
+          {sessions.length > 0 && (
+            <VariantRow
+              items={sessions.map((s) => ({
+                key: s.id!,
+                label: F.DayShort(s.day),
+                ...(s.routine ? { meta: s.routine } : {}),
+              }))}
+              on={picked ?? undefined}
+              onPick={setPicked}
+              words={{ row: B.halves.sessions, add: "", name: "" }}
+            />
+          )}
+          {onOpen && picked && (
+            <Load key={"load:" + picked} load={() => onOpen(picked)} done={setView} />
+          )}
           {view?.cube && (
-            <Cube d={view.cube} {...(view.start ? { start: view.start } : {})} />
+            <Cube
+              key={"cube:" + (picked ?? "")}
+              d={view.cube}
+              {...(view.start ? { start: view.start } : {})}
+            />
           )}
         </>
       }
@@ -241,36 +267,34 @@ export function ExercisePlanBox({
             factsLabel: foodWords.brands.facts.row,
           }
         : {})}
-      {...(routines.length
-        ? { between: <FactRow facts={routines} label={B.routines} /> }
-        : {})}
       halves={{
         made: B.halves.guide,
-        parts: B.halves.sessions,
+        parts: B.halves.usedIn,
         first: "guide",
-        panel: (picked) =>
-          picked ? (
+        panel: (p) =>
+          p ? (
             <p className="k-infotile">{x.guide ?? B.noGuide}</p>
-          ) : sessions.length ? (
-            // one sideways row of tiles, newest first (his §290: «tile scorrevoli… su una riga»)
-            <FactRow
-              facts={sessions.map((x) => ({
-                key: x.key,
-                label: F.DayShort(x.day) + (x.routine ? " · " + x.routine : ""),
-                shown: x.sets,
-              }))}
-              label={B.halves.sessions}
-            />
+          ) : routines.length ? (
+            <FactRow facts={routines} label={B.routines} />
           ) : (
-            <p className="k-infotile">{training.exercise.never}</p>
+            <p className="k-infotile">{training.exercise.notInRoutine}</p>
           ),
       }}
     />
   );
 }
 
-/** Mounted only when the box is open (a closed Box draws no children): reads its view once. */
-function OnOpen({
+/** Mounted only while the box is open (a shut Box draws no children): says so. */
+function Opened({ on }: { on: (open: boolean) => void }) {
+  useEffect(() => {
+    on(true);
+    return () => on(false);
+  }, [on]);
+  return null;
+}
+
+/** Reads a session's view once per pick (keyed by it). */
+function Load({
   load,
   done,
 }: {
@@ -283,7 +307,7 @@ function OnOpen({
     return () => {
       live = false;
     };
-    // once per opening: `load` and `done` are the box's own
+    // once per pick: the parent keys it by the session
   }, []);
   return null;
 }

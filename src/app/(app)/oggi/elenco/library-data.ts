@@ -30,6 +30,7 @@ import { pageVerbs } from "@/features/objects/present";
 import { NEW_FORMS } from "../../[area]/[type]/[id]/new-forms";
 import { EQUIPMENT_WORDS, PATTERN_WORDS } from "@/i18n/training";
 import { MUSCLE_WORDS } from "@/features/training/present";
+import { readExerciseVoti } from "@/features/training/session-score";
 import { mealKinds, mealNutrients } from "@/features/food/composer";
 import { readExerciseLog, readExercises, readRoutines } from "@/core/training";
 import {
@@ -54,6 +55,8 @@ export async function readLibrary(
   scoreFoods: boolean,
   /** «Pasti salvati» shown: each row carries its box, to open in place (PAT-43). */
   openMeals = false,
+  /** «Esercizi» shown: each row carries its voto by session (A5; his 27 Nov). */
+  scoreExercises = false,
 ) {
   const foods = await readFoodChoices(db, owner, today, ELENCO_USE_DAYS);
   const [recipes, exercises, log, packs] = await Promise.all([
@@ -267,11 +270,31 @@ export async function readLibrary(
     // the schede each esercizio is in (REL-22), for its box
     await readRoutines(db, owner, today, exercises),
   );
+  // its voto shut = its last session's; open, each session's (his 27 Nov; one truth for both)
+  const voti =
+    scoreExercises && weights
+      ? await readExerciseVoti(db, owner, exercises, today, weights)
+      : null;
+  const judged = voti
+    ? exercise.map((r) => {
+        const v = voti.get(r.key) ?? [];
+        return v.length && r.exercise
+          ? {
+              ...r,
+              score: v[0]!.score,
+              exercise: {
+                ...r.exercise,
+                voti: v.map((x) => ({ key: x.sessionId, day: x.day, score: x.score })),
+              },
+            }
+          : r;
+      })
+    : exercise;
   return {
     lists: {
       foods: withObjects(food),
       meals: withObjects(meal),
-      exercises: withObjects(exercise),
+      exercises: withObjects(judged),
     } satisfies Record<LibraryView, unknown>,
     shelfLines: shelfLines(foods, meal, exercise),
   };

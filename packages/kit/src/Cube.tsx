@@ -182,7 +182,8 @@ export function Cube({
   return (
     <div className={"k-cube" + (picked || grp ? " zoom" : "")}>
       <div className="k-hrow k-cubecuts" role="group">
-        {CUTS.map((c) => (
+        {/* one part (an esercizio's box): «Per esercizio» would say nothing new */}
+        {CUTS.filter((c) => c !== "parts" || d.parts.length > 1).map((c) => (
           <button
             key={c}
             type="button"
@@ -201,21 +202,24 @@ export function Cube({
         {cut === "parts" && <Parts d={d} on={on} pick={pick} />}
         {cut === "time" && <Time d={d} lit={picked} grp={grp} pickGroup={pickGroup} />}
       </div>
-      {/* the legend is the parts themselves, in their colours: a tap zooms onto one */}
-      <div className="k-hrow k-cubelegend" role="group">
-        {d.parts.map((p) => (
-          <button
-            key={p.key}
-            type="button"
-            className={"k-cubekey" + hue(p.hue)}
-            aria-pressed={lit === p.key}
-            onClick={() => pick(p.key)}
-          >
-            <i aria-hidden="true" />
-            {p.name}
-          </button>
-        ))}
-      </div>
+      {/* the legend is the parts themselves, in their colours: a tap zooms onto one; with one
+          part (an esercizio's box) it is the box's own title, so none */}
+      {d.parts.length > 1 && (
+        <div className="k-hrow k-cubelegend" role="group">
+          {d.parts.map((p) => (
+            <button
+              key={p.key}
+              type="button"
+              className={"k-cubekey" + hue(p.hue)}
+              aria-pressed={lit === p.key}
+              onClick={() => pick(p.key)}
+            >
+              <i aria-hidden="true" />
+              {p.name}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
