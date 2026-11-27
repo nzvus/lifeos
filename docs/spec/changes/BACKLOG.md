@@ -190,10 +190,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Waiting for you
 
-- **Run once on production (R-333, Q-60 (a))**: `npm run variants:kin -- --email <his account
-  email>` (dry run: read the nine lines, each must end «✓ same foods»), then the same with
-  `--write`. After it, Claude removes the core's variant reading in one slice.
-
 
 ## Decided by Claude
 
@@ -274,6 +270,9 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Done
 
+- 2026-11-27 → his run of `npm run variants:kin --write` on production («ok done, yc», proposal
+  §335), checked on his 09:00 export: 0 varianti left, the 9 are figli or pasti of their own.
+  The core's variant reading went in the next slice; an older export loads them as figli.
 - 2026-11-27 → his «per il resto yc» (proposal §334): (a). **Q-60** The 8 old «varianti» among his pasti (R-333, proposal §333; `deprecated-study.md` §2.1):
   his «devi eliminarle, adesso esistono genitori e figli». (a) **recommended**: each becomes a
   **figlio** of its base — the base as a parent line × 1, its own differences kept, nothing he

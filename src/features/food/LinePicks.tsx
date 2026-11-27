@@ -66,44 +66,11 @@ export function collapseBrands(
   return found.filter((c) => c.productId === null || named(c) || !shown.has(c.foodId));
 }
 
-/** Saved meals with each base's variants right after it, and how many it has. */
-export function withVariants(
-  found: readonly RecipeChoice[],
-): { r: RecipeChoice; variants: number; under: string | null }[] {
-  const byId = new Map(found.map((r) => [r.recipeId, r]));
-  const out: { r: RecipeChoice; variants: number; under: string | null }[] = [];
-  const placed = new Set<string>();
-  const kids = (id: string) => found.filter((x) => x.baseId === id);
-  for (const r of found) {
-    if (placed.has(r.recipeId) || (r.baseId && byId.has(r.baseId))) continue;
-    out.push({ r, variants: kids(r.recipeId).length, under: null });
-    placed.add(r.recipeId);
-    for (const k of kids(r.recipeId)) {
-      out.push({ r: k, variants: 0, under: r.name });
-      placed.add(k.recipeId);
-    }
-  }
-  for (const r of found)
-    if (!placed.has(r.recipeId)) out.push({ r, variants: 0, under: null });
-  return out;
-}
-
-/** A saved meal as a search row says: its family, then its foods and kcal (or «stima»). */
-export function recipeMeta(
-  r: RecipeChoice,
-  variants: number,
-  under: string | null,
-  by: ReadonlyMap<string, FoodChoice>,
-): string {
-  return (
-    (under
-      ? "variante di " + under + " · "
-      : variants > 0
-        ? F.plural(variants, "variante", "varianti") + " · "
-        : "") +
-    (r.estimate
-      ? "stima · " + F.num(Number(r.estimate["kcal"] ?? 0), "kcal")
-      : F.plural(r.parts.length, "cibo", "cibi") +
+/** A saved meal as a search row says: its foods and kcal (or «stima»). */
+export function recipeMeta(r: RecipeChoice, by: ReadonlyMap<string, FoodChoice>): string {
+  return r.estimate
+    ? "stima · " + F.num(Number(r.estimate["kcal"] ?? 0), "kcal")
+    : F.plural(r.parts.length, "cibo", "cibi") +
         " · " +
         F.num(
           mealTotals(
@@ -111,6 +78,5 @@ export function recipeMeta(
             by,
           )["kcal"] ?? 0,
           "kcal",
-        ))
-  );
+        );
 }

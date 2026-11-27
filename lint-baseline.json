@@ -4,10 +4,7 @@
       "count": 1
     },
     "lifeos/no-raw-form": {
-      "count": 8
-    },
-    "lifeos/no-type-key-compare": {
-      "count": 1
+      "count": 5
     }
   },
   "src/app/(app)/[area]/sessione/[id]/page.tsx": {

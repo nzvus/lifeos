@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   basesOf,
-  canBeVariant,
   expandParts,
-  partsDiff,
   resolveParts,
   variantAsKin,
   variantParts,
+  variantsToKin,
   type FamilyItem,
   type Part,
 } from "./family";
@@ -34,16 +33,6 @@ describe("variants (ADR-0060)", () => {
     ).toEqual([p("whey", "31")]);
   });
 
-  it("stores only the differences, and they give back what was wanted", () => {
-    const wanted = [p("milk", "400"), p("whey", "20"), p("melon", "400")];
-    const stored = partsDiff(base, wanted);
-    expect(stored).toEqual([p("whey", "20"), p("melon", "400")]);
-    expect(variantParts(base, stored)).toEqual(wanted);
-    expect(partsDiff(base, [p("milk", "400.00"), p("whey", "15")])).toEqual([]);
-    const without = partsDiff(base, [p("milk", "400")]);
-    expect(variantParts(base, without)).toEqual([p("milk", "400")]);
-  });
-
   it("a change to the base reaches the variant that does not override it", () => {
     const items = map([
       { id: "base", catalog: "recipe", parentId: null },
@@ -60,7 +49,7 @@ describe("variants (ADR-0060)", () => {
     ]);
   });
 
-  it("a level is not a variant; loops and depth are refused", () => {
+  it("a level is not a variant; a loop stops the bases", () => {
     const items = map([
       { id: "food", catalog: "food", parentId: null },
       { id: "brand", catalog: "product", parentId: "food" },
@@ -71,9 +60,6 @@ describe("variants (ADR-0060)", () => {
     ]);
     expect(basesOf("brand", items)).toEqual([]);
     expect(basesOf("b", items)).toEqual(["a", "c"]);
-    expect(canBeVariant(items.get("x")!, items.get("food")!, items)).toBe(false);
-    expect(canBeVariant(items.get("a")!, items.get("b")!, items)).toBe(false);
-    expect(canBeVariant(items.get("x")!, items.get("x")!, items)).toBe(false);
   });
 });
 
@@ -124,5 +110,37 @@ describe("variantAsKin (R-333; MOD-23, ADR-0065)", () => {
         variantParts(base, [p("whey", "15", { preferredProduct: "x" })]),
       ).figlio,
     ).toBe(false);
+  });
+});
+
+describe("variantsToKin (R-333): a chain reads its old bases", () => {
+  it("a variant of a variant: each a figlio of its own base, the foods unchanged", () => {
+    const items = map([
+      { id: "gelato", catalog: "recipe", parentId: null },
+      { id: "pist", catalog: "recipe", parentId: "gelato" },
+      { id: "pistCocoa", catalog: "recipe", parentId: "pist" },
+    ]);
+    const own: Record<string, Part[]> = {
+      gelato: base,
+      pist: [p("pistachio", "40")],
+      pistCocoa: [p("cocoa", "6")],
+    };
+    const plans = variantsToKin(items, (id) => own[id] ?? []);
+    expect(plans.map((x) => [x.id, x.baseId, x.figlio])).toEqual([
+      ["pist", "gelato", true],
+      ["pistCocoa", "pist", true],
+    ]);
+    const after = new Map<string, readonly Part[]>([
+      ["gelato", base],
+      ...plans.map((x) => [x.id, x.lines] as const),
+    ]);
+    const foods = (id: string) =>
+      Object.fromEntries(
+        expandParts(id, (x) => after.get(x) ?? null).map((x) => [
+          x.partItemId,
+          Number(x.quantity),
+        ]),
+      );
+    expect(foods("pistCocoa")).toEqual({ milk: 400, whey: 15, pistachio: 40, cocoa: 6 });
   });
 });

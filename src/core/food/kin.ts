@@ -8,7 +8,13 @@ import { and, eq, isNull, max } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { catalogItems, catalogParts } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
-import { expandParts, kinship, lineKey, MAX_KIN_DEPTH, NAME_MAX } from "../catalog/family";
+import {
+  expandParts,
+  kinship,
+  lineKey,
+  MAX_KIN_DEPTH,
+  NAME_MAX,
+} from "../catalog/family";
 import { readRecipeFamily, recipeNameTaken, rewriteParts } from "./recipes";
 
 async function livePasti(db: Db, owner: Owner): Promise<Map<string, string>> {
@@ -146,8 +152,7 @@ export async function readRecipeName(
 /**
  * «× k» set on a kin link (MOD-23): a stored line takes k; a found one is first stored — the
  * child rewritten as the parent × k plus what is left of its own foods (the same foods at the found
- * k), leaving any ADR-0060 base — then takes k. False when they are not kin, k is not > 0, or the
- * child has variants of its own (their differences are kept against its old parts).
+ * k) — then takes k. False when they are not kin or k is not > 0.
  */
 export async function setKin(
   db: Db,
@@ -161,7 +166,6 @@ export async function setKin(
   const f = await readRecipeFamily(db, owner);
   if (childId === parentId || !f.family.has(childId) || !f.family.has(parentId))
     return false;
-  if ([...f.family.values()].some((x) => x.parentId === childId)) return false;
   const foods = expandParts(childId, f.partsOf);
   const base = expandParts(parentId, f.partsOf);
   const found = kinship([
@@ -179,16 +183,11 @@ export async function setKin(
       ? [{ ...c, quantity: String(+left.toFixed(3)) }]
       : [];
   });
-  await db.transaction(async (tx) => {
-    await rewriteParts(tx as unknown as Db, owner, childId, [
+  await db.transaction((tx) =>
+    rewriteParts(tx as unknown as Db, owner, childId, [
       { partItemId: parentId, quantity: String(k), unit: null, defaults: {} },
       ...rest,
-    ]);
-    if (f.family.get(childId)?.parentId && f.family.has(f.family.get(childId)!.parentId!))
-      await tx
-        .update(catalogItems)
-        .set({ parentId: null })
-        .where(and(ownedBy(catalogItems, owner), eq(catalogItems.id, childId)));
-  });
+    ]),
+  );
   return true;
 }

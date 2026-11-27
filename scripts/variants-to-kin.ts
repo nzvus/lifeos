@@ -17,7 +17,7 @@ import {
   expandParts,
   lineKey,
   resolveParts,
-  variantAsKin,
+  variantsToKin,
   type FamilyItem,
   type Part,
 } from "../src/core/catalog/family";
@@ -112,15 +112,10 @@ const before = (id: string) =>
 const totals = (ps: readonly Part[]) =>
   Object.fromEntries(ps.map((p) => [lineKey(p), Number(p.quantity ?? 0)]));
 
-const variants = pasti.filter((p) => p.parentId && items.has(p.parentId));
 // Every conversion from the state before any write, so a chain reads its old bases.
-const plans = variants.map((v) => ({
-  v,
-  ...variantAsKin(
-    v.parentId!,
-    resolveParts(v.parentId!, items, partsOf),
-    resolveParts(v.id, items, partsOf),
-  ),
+const plans = variantsToKin(items, partsOf).map((x) => ({
+  ...x,
+  v: pasti.find((p) => p.id === x.id)!,
 }));
 // After: no parent links, each converted pasto its new lines.
 const after = new Map(own);

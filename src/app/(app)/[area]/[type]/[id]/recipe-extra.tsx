@@ -4,10 +4,10 @@
  * change five-places, target.md B1): voto with its criteria, where its energy comes from, and
  * behind its doors every nutrient, its cibi (each a row that opens its cibo) and what it costs —
  * open at first, alone on its page. Under it «Registra» (the one primary) and «Cambia i cibi»
- * (its Composer, PAT-62); then its Famiglia (variants, MOD-21, ADR-0060). «Parti da», «Variante»
- * and Archivia are the page's verbs (PAT-16, PAT-17, PAT-19).
+ * (its Composer, PAT-62). «Parti da» and Archivia are the page's verbs (PAT-16, PAT-19); no
+ * «Famiglia» since the varianti became figli (his 27 Nov §333, R-333).
  */
-import { Box, F, List, MealBox } from "@lifeos/kit";
+import { F, MealBox } from "@lifeos/kit";
 import { ownerClock } from "@/app/_server/clock";
 import { readMicroTargets } from "@/core/day";
 import { readTargetsFor } from "@/core/energy";
@@ -82,52 +82,6 @@ export const recipeExtra: Build = async (db, owner, id) => {
         </div>
       </div>
     ),
-    parts: [
-      ...(page.base || page.variants.length > 0
-        ? [
-            {
-              title: w.family,
-              node: (
-                <div className="k-stack g2">
-                  {page.base && (
-                    <Box
-                      density="row"
-                      rail={false}
-                      entry={{
-                        fam: "food",
-                        of: { kind: "meal" },
-                        title: w.variantOf(page.base.name),
-                        meta: page.base.changes.join(" · ") || w.sameAsBase,
-                        href: "/cibo/pasto/" + page.base.id,
-                      }}
-                    />
-                  )}
-                  {page.variants.length > 0 && (
-                    <>
-                      <List label={w.variants}>
-                        {page.variants.map((v) => (
-                          <Box
-                            key={v.id}
-                            density="row"
-                            rail={false}
-                            entry={{
-                              fam: "food",
-                              of: { kind: "meal" },
-                              title: v.name,
-                              meta: w.variant(v.uses),
-                              href: "/cibo/pasto/" + v.id,
-                            }}
-                          />
-                        ))}
-                      </List>
-                      <p className="k-help">{w.familyHelp}</p>
-                    </>
-                  )}
-                </div>
-              ),
-            },
-          ]
-        : []),
-    ],
+    parts: [],
   };
 };

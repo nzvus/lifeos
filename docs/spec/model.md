@@ -17,7 +17,7 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
                   type ∈ number|integer|duration|boolean|choice|scale|text|ref(type)|time
                   reading, question (MOD-57, MOD-58)
     lines?        ref(catalog type) + quantity              (meal → foods, session → exercises)
-    family rules  levels (food › product › format) | variants (base + differences)   (catalog)
+    family rules  levels (food › product › format) | none   (catalog; a pasto's parent is a line, MOD-23)
     capture       quick (one tap) | form | composer | timer
     verbs         which of patterns.md §2 apply (default: all that make sense for the family)
     list          row: title, meta, value, sort keys, search keys
@@ -81,18 +81,18 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
 
 ## 3. Catalog objects
 Every object, with its form, class, registry key and status, is a row of `orca/objects` (OBJ-22…37;
-ADR-0064): ingrediente › marca › formato (levels, ADR-0055/0060), pasto salvato and esercizio and scheda
-(variants), percorso, tracker, categoria di spesa, ritmo (`block`, MOD-36), ciclo (`cycle`). An
+ADR-0064): ingrediente › marca › formato (levels, ADR-0055/0060), pasto salvato (genitori e figli, MOD-23),
+esercizio and scheda, percorso, tracker, categoria di spesa, ritmo (`block`, MOD-36), ciclo (`cycle`). An
 assunzione is a pasto salvato logged with its dose (FD-64; the `intake_item` flag goes).
 - **MOD-20** Every catalog object has the same life: crea · parti da (based_on) · genitori e
-  figli where its type has a family (MOD-23; «variante di» is gone, his 27 Nov §333, R-333:
-  esercizio and scheda now, pasto with Q-60) · modifica in place · unisci · archivia ·
+  figli where its type has a family (MOD-23; «variante di» is gone, his 27 Nov §333, R-333; his
+  9 old variant pasti are figli since his run of 27 Nov, an older export loads them as figli) · modifica in place · unisci · archivia ·
   ripristina · elimina (only if unused, else archive). Archived = out of pickers, kept in history. [n03, PLAN-33, P1] — Today: 11 archive
   paths, 6 «parti da» mechanisms, restore for 3 types.
   Pasti: a parent is a line × a multiplier, kinship found, never deleted (ADR-0065; MOD-23 in the
   open change five-places).
-- **MOD-21** `parentId` means one thing per type, declared in its family rules (levels or
-  variants), never inferred from the parent's catalog. [needs n03]
+- **MOD-21** `parentId` means one thing per type, declared in its family rules (levels; no type
+  has variants since R-333), never inferred from the parent's catalog. [needs n03]
 - **MOD-22** Prices are observations (formato, shop, day, cents); price per kg is derived.
   Formats inside meals and the mean across brands wait for a real case. [x06, c08]
 

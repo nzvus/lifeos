@@ -1,10 +1,11 @@
 /**
  * core/catalog/family.ts — the family model of every catalog object
- * (ADR-0060, dossiers/objects.md §4–§5). An item's `parentId` is a *level*
- * when the parent is in the catalog above (food › product › format) and a
- * *variant* when the parent is in the same catalog: a variant keeps only
- * its differences and reads the rest from its base, at any depth, never in
- * a loop. `basedOnId` is provenance only («Parti da…»). Pure.
+ * (dossiers/objects.md §4–§5). An item's `parentId` is a *level*: its parent is in the catalog
+ * above (food › product › format). A pasto's parents are its lines (genitori e figli: MOD-23,
+ * ADR-0065), `basedOnId` is provenance only («Parti da…»). The old *variant* — a parent in the
+ * same catalog, storing only its differences (ADR-0060) — is no longer made or read by the app
+ * (his 27 Nov §333, R-333): `basesOf`, `variantParts` and `resolveParts` stay only so that
+ * `variantsToKin` can turn an old one into a figlio (the script, an old export loaded). Pure.
  */
 
 export type FamilyItem = { id: string; catalog: string; parentId: string | null };
@@ -28,17 +29,6 @@ export function basesOf(id: string, items: ReadonlyMap<string, FamilyItem>): str
     at = up;
   }
   return out;
-}
-
-/** Whether `child` may become a variant of `base`: same catalog, no loop, not too deep. */
-export function canBeVariant(
-  child: FamilyItem,
-  base: FamilyItem,
-  items: ReadonlyMap<string, FamilyItem>,
-): boolean {
-  if (child.id === base.id || child.catalog !== base.catalog) return false;
-  const above = basesOf(base.id, items);
-  return !above.includes(child.id) && above.length + 1 <= MAX_VARIANT_DEPTH;
 }
 
 /** A recipe's part as stored: a food, its quantity and unit, the defaults (preferred product, removed). */
@@ -77,33 +67,6 @@ export function resolveParts(
   let parts = partsOf(chain[0]!).map((p) => ({ ...p }));
   for (const b of chain.slice(1)) parts = variantParts(parts, partsOf(b));
   return variantParts(parts, partsOf(id));
-}
-
-/**
- * What a variant must store so that `variantParts(base, stored)` gives
- * `wanted`: the foods added or changed (quantity, unit or product), and a
- * `removed` row for each base food left out. Equal to the base → [].
- */
-export function partsDiff(base: readonly Part[], wanted: readonly Part[]): Part[] {
-  const product = (p: Part) => p.defaults["preferredProduct"] ?? null;
-  const same = (a: Part, b: Part) =>
-    Number(a.quantity) === Number(b.quantity) &&
-    (a.unit ?? "g") === (b.unit ?? "g") &&
-    product(a) === product(b);
-  const out: Part[] = [];
-  for (const w of wanted) {
-    const b = base.find((x) => x.partItemId === w.partItemId);
-    if (!b || !same(b, w)) out.push({ ...w });
-  }
-  for (const b of base)
-    if (!wanted.some((w) => w.partItemId === b.partItemId))
-      out.push({
-        partItemId: b.partItemId,
-        quantity: null,
-        unit: null,
-        defaults: { removed: true },
-      });
-  return out;
 }
 
 /** How deep parent lines expand (ADR-0065, the same bound as variants). */
@@ -255,4 +218,30 @@ export function variantAsKin(
     lines: [{ partItemId: baseId, quantity: "1", unit: null, defaults: {} }, ...more],
     figlio: true,
   };
+}
+
+/** An old variant converted: its new lines, whether it is a figlio, the base it was a variant of. */
+export type KinPlan = { id: string; baseId: string; lines: Part[]; figlio: boolean };
+
+/**
+ * Every old variant among these pasti as kin (R-333): for each pasto whose parent is a pasto, the
+ * lines `variantAsKin` gives, all from the state before any change, so a chain reads its old bases.
+ * The caller writes each plan's lines, clears its parent and keeps the base as `basedOnId`. `items`
+ * are the pasti only. Pure.
+ */
+export function variantsToKin(
+  items: ReadonlyMap<string, FamilyItem>,
+  partsOf: (id: string) => readonly Part[],
+): KinPlan[] {
+  return [...items.values()]
+    .filter((v) => v.parentId !== null && items.get(v.parentId)?.catalog === v.catalog)
+    .map((v) => ({
+      id: v.id,
+      baseId: v.parentId!,
+      ...variantAsKin(
+        v.parentId!,
+        resolveParts(v.parentId!, items, partsOf),
+        resolveParts(v.id, items, partsOf),
+      ),
+    }));
 }

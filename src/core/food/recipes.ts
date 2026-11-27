@@ -15,14 +15,7 @@ import { catalogItems, catalogParts, catalogValues } from "../db/schema";
 import type { CheckedLine } from "../entries";
 import { ownedBy, type Owner } from "../identity/owner";
 import { ESTIMATE_CONFIDENCE, ESTIMATE_FIELDS, type EstimateField } from "./meal";
-import {
-  nameTooLong,
-  canBeVariant,
-  partsDiff,
-  resolveParts,
-  type FamilyItem,
-  type Part,
-} from "../catalog/family";
+import { nameTooLong, type FamilyItem, type Part } from "../catalog/family";
 
 export type RecipeNameError = "empty" | "too_long" | "taken";
 /** Pure: the name as it will be kept, or why it cannot be; `current` is the name it has now. */
@@ -101,19 +94,14 @@ const asParts = (lines: readonly CheckedLine[]): Part[] =>
       : [],
   );
 
-/**
- * A recipe's parts as stored. A variant (ADR-0060) stores only what differs
- * from its base's resolved parts (`partsDiff`); anything else stores them all.
- */
+/** A recipe's parts as stored: every line its own (no variant since R-333). */
 async function writeParts(
   db: Db,
   owner: Owner,
   id: string,
   lines: readonly CheckedLine[],
-  base: readonly Part[] | null = null,
 ): Promise<void> {
-  const wanted = asParts(lines);
-  await insertParts(db, owner, id, base ? partsDiff(base, wanted) : wanted);
+  await insertParts(db, owner, id, asParts(lines));
 }
 
 /** Parts stored in their order (a pasto with none yet). */
@@ -133,9 +121,8 @@ async function insertParts(db: Db, owner: Owner, id: string, parts: readonly Par
 }
 
 /**
- * Every live pasto of the owner as one family (ADR-0060): its items, each one's own parts as
- * stored, and `partsOf` — a pasto's parts with its variant bases applied (parent lines, MOD-23,
- * left as lines), null for an item that is not a pasto.
+ * Every live pasto of the owner as one family: its items, and `partsOf` — a pasto's lines as
+ * stored (a parent line, MOD-23, left as a line), null for an item that is not a pasto.
  */
 export async function readRecipeFamily(db: Db, owner: Owner) {
   const items = await db
@@ -176,7 +163,7 @@ export async function readRecipeFamily(db: Db, owner: Owner) {
         unit: r.unit,
         defaults: (r.defaults ?? {}) as Record<string, unknown>,
       }));
-  const partsOf = (id: string) => (family.has(id) ? resolveParts(id, family, own) : null);
+  const partsOf = (id: string) => (family.has(id) ? own(id) : null);
   return { family, partsOf };
 }
 
@@ -191,54 +178,6 @@ export async function rewriteParts(
     .delete(catalogParts)
     .where(and(ownedBy(catalogParts, owner), eq(catalogParts.itemId, id)));
   await insertParts(db, owner, id, parts);
-}
-
-/** The resolved parts of a live recipe (its bases applied), or null when it is none. */
-export async function resolvedParts(
-  db: Db,
-  owner: Owner,
-  id: string,
-): Promise<Part[] | null> {
-  return (await readRecipeFamily(db, owner)).partsOf(id);
-}
-
-/** The base a recipe is a variant of (same catalog), or null. */
-async function variantBase(db: Db, owner: Owner, id: string): Promise<string | null> {
-  const [r] = await db
-    .select({ parentId: catalogItems.parentId })
-    .from(catalogItems)
-    .where(and(ownedBy(catalogItems, owner), eq(catalogItems.id, id)));
-  if (!r?.parentId) return null;
-  const [up] = await db
-    .select({ catalog: catalogItems.catalog })
-    .from(catalogItems)
-    .where(and(ownedBy(catalogItems, owner), eq(catalogItems.id, r.parentId)));
-  return up?.catalog === "recipe" ? r.parentId : null;
-}
-
-/**
- * «+ Variante» (ADR-0060): a new recipe under `baseId` that stores only its
- * differences from the base; its id, "taken" for a used name, "gone" when
- * the base is not a live recipe of the owner.
- */
-export async function createVariant(
-  db: Db,
-  owner: Owner,
-  baseId: string,
-  name: string,
-  lines: readonly CheckedLine[],
-): Promise<{ id: string } | "taken" | "gone"> {
-  const base = await resolvedParts(db, owner, baseId);
-  if (!base) return "gone";
-  if (await recipeNameTaken(db, owner, name)) return "taken";
-  return db.transaction(async (tx) => {
-    const [row] = await tx
-      .insert(catalogItems)
-      .values({ userId: owner.id, catalog: "recipe", name, parentId: baseId })
-      .returning({ id: catalogItems.id });
-    await writeParts(tx as unknown as Db, owner, row!.id, lines, base);
-    return { id: row!.id };
-  });
 }
 
 /** A saved estimate's values: the mark and its typed totals at the estimate's confidence. */
@@ -282,9 +221,6 @@ export async function replaceRecipe(
   checked: { lines: readonly CheckedLine[]; estimate: boolean },
 ): Promise<"ok" | "gone" | "taken" | "empty"> {
   if (!checked.estimate && !checked.lines.some((l) => l.itemId)) return "empty";
-  // A variant keeps storing only its differences from its base (ADR-0060).
-  const baseId = await variantBase(db, owner, id);
-  const base = baseId ? await resolvedParts(db, owner, baseId) : null;
   return db.transaction(async (tx) => {
     const [r] = await tx
       .select({ name: catalogItems.name })
@@ -322,7 +258,7 @@ export async function replaceRecipe(
       );
     if (checked.estimate)
       await writeEstimate(tx as unknown as Db, owner, id, checked.lines[0]!.per100);
-    else await writeParts(tx as unknown as Db, owner, id, checked.lines, base);
+    else await writeParts(tx as unknown as Db, owner, id, checked.lines);
     return "ok";
   });
 }
@@ -397,58 +333,21 @@ export async function readRecipe(
   return { name: r.name, parts };
 }
 
-/**
- * «Variante di…» for a saved meal that already exists (ADR-0060, his 7 ice
- * creams): it keeps exactly its foods, now stored as differences from the
- * base, so a later change to the base reaches it. False when either is not a
- * live recipe, they are the same, or it would loop or go too deep.
- */
-export async function makeVariantOf(
-  db: Db,
-  owner: Owner,
-  childId: string,
-  baseId: string,
-): Promise<boolean> {
-  if (childId === baseId) return false;
-  const [mine, base] = await Promise.all([
-    resolvedParts(db, owner, childId),
-    resolvedParts(db, owner, baseId),
-  ]);
-  if (!mine || !base) return false;
-  const { family } = await readRecipeFamily(db, owner);
-  if (!canBeVariant(family.get(childId)!, family.get(baseId)!, family)) return false;
-  const stored = partsDiff(base, mine);
-  await db.transaction(async (tx) => {
-    await tx
-      .update(catalogItems)
-      .set({ parentId: baseId })
-      .where(and(ownedBy(catalogItems, owner), eq(catalogItems.id, childId)));
-    await rewriteParts(tx as unknown as Db, owner, childId, stored);
-  });
-  return true;
-}
-
-/** A pasto's foods written; a variant keeps storing only its differences from its base (ADR-0060). */
+/** A pasto's lines written again, in one transaction. */
 async function writeOwnParts(
   db: Db,
   owner: Owner,
   id: string,
-  { family, partsOf }: Awaited<ReturnType<typeof readRecipeFamily>>,
   next: Part[],
 ): Promise<void> {
-  const baseId = family.get(id)?.parentId;
-  const base = baseId && family.has(baseId) ? partsOf(baseId) : null;
-  await db.transaction((tx) =>
-    rewriteParts(tx as unknown as Db, owner, id, base ? partsDiff(base, next) : next),
-  );
+  await db.transaction((tx) => rewriteParts(tx as unknown as Db, owner, id, next));
 }
 
 /**
  * A pasto's food changed in place (his §169: «le quantità devono poter essere modificate… in
  * place»): `key` is the choice's key (`food` or `food:product`); a quantity sets it (adding the food
  * when it has none), null takes it out. A food that comes from a parent line is not its own: its
- * parent's multiplier or the parent itself changes it (MOD-23). A variant keeps storing only its
- * differences (ADR-0060). False when the pasto is not a live one of the owner, or the change is not
+ * parent's multiplier or the parent itself changes it (MOD-23). False when the pasto is not a live one of the owner, or the change is not
  * one (≤ 0 or over 5 kg, or a food it does not have to take out).
  */
 export async function setRecipeFood(
@@ -458,8 +357,7 @@ export async function setRecipeFood(
   key: string,
   quantity: number | null,
 ): Promise<boolean> {
-  const fam = await readRecipeFamily(db, owner);
-  const { family, partsOf } = fam;
+  const { family, partsOf } = await readRecipeFamily(db, owner);
   const mine = partsOf(id);
   const [food, product] = key.split(":") as [string, string | undefined];
   if (!mine || family.has(food)) return false;
@@ -484,7 +382,7 @@ export async function setRecipeFood(
         defaults: product ? { preferredProduct: product } : {},
       },
     ];
-  await writeOwnParts(db, owner, id, fam, next);
+  await writeOwnParts(db, owner, id, next);
   return true;
 }
 
@@ -527,8 +425,7 @@ export async function setRecipeFoodBrand(
   /** Its pack of that marca too (his Q-53 (a)); null: none named. */
   format: string | null = null,
 ): Promise<boolean> {
-  const fam = await readRecipeFamily(db, owner);
-  const { family, partsOf } = fam;
+  const { family, partsOf } = await readRecipeFamily(db, owner);
   const mine = partsOf(id);
   const [food, from] = key.split(":") as [string, string | undefined];
   if (!mine || family.has(food) || (format !== null && product === null)) return false;
@@ -580,6 +477,6 @@ export async function setRecipeFoodBrand(
                 ]
               : [p],
         );
-  await writeOwnParts(db, owner, id, fam, next);
+  await writeOwnParts(db, owner, id, next);
   return true;
 }

@@ -1,7 +1,7 @@
 /**
  * «Possibili doppioni» (ADR-0060 slice f, dossiers/objects.md §6; his pick 3
  * Nov: the agent proposes each, he ticks): foods that are a brand of another
- * or the same thing twice, saved meals that are a variant of another. Every
+ * or the same thing twice (no pasto as a variant since R-333). Every
  * answer keeps what was logged (ADR-0007); «Sono diversi» is remembered.
  */
 import { notFound } from "next/navigation";
@@ -11,10 +11,10 @@ import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { readNotTwins } from "@/core/account/not-twins";
 import { logicalDay } from "@/core/engines/time";
-import { readFoodChoices, readRecipeChoices } from "@/core/food/catalog";
+import { readFoodChoices } from "@/core/food/catalog";
 import { exerciseTwins, twinPairs } from "@/features/library/twins";
 import { readExercises } from "@/core/training";
-import { asBrand, asOne, asVariant, notTwins } from "./actions";
+import { asBrand, asOne, notTwins } from "./actions";
 
 export default async function TwinsPage({
   params,
@@ -28,7 +28,7 @@ export default async function TwinsPage({
   const today = logicalDay(new Date(), (await ownerClock()).clock);
   const foods = await readFoodChoices(db, owner, today);
   const not = await readNotTwins(db, owner);
-  const pairs = twinPairs(foods, await readRecipeChoices(db, owner, today, foods), not);
+  const pairs = twinPairs(foods, not);
   const exercises = exerciseTwins(await readExercises(db, owner), not);
   return (
     <main className="k-page">
@@ -74,74 +74,44 @@ export default async function TwinsPage({
             </div>
           </div>
         ))}
-        {pairs.map((t) =>
-          t.kind === "food" ? (
-            <div key={t.a.id + t.b.id} className="k-box k-stack g2">
-              <span className="k-label">
-                «{t.a.name}» e «{t.b.name}»
-              </span>
-              <form
-                action={asBrand.bind(null, t.a.id, t.b.id)}
-                className="k-line g2 wrap"
+        {pairs.map((t) => (
+          <div key={t.a.id + t.b.id} className="k-box k-stack g2">
+            <span className="k-label">
+              «{t.a.name}» e «{t.b.name}»
+            </span>
+            <form action={asBrand.bind(null, t.a.id, t.b.id)} className="k-line g2 wrap">
+              <input
+                className="k-text"
+                name="brand"
+                defaultValue={t.brand ?? ""}
+                placeholder="la marca"
+                aria-label={"Marca di «" + t.a.name + "»"}
+                style={{ flex: 1, minWidth: "8rem" }}
+              />
+              <button
+                type="submit"
+                className={"k-btn " + (t.propose === "brand" ? "primary" : "secondary")}
               >
-                <input
-                  className="k-text"
-                  name="brand"
-                  defaultValue={t.brand ?? ""}
-                  placeholder="la marca"
-                  aria-label={"Marca di «" + t.a.name + "»"}
-                  style={{ flex: 1, minWidth: "8rem" }}
-                />
+                È una marca di «{t.b.name}»
+              </button>
+            </form>
+            <div className="k-line g2 wrap">
+              <form action={asOne.bind(null, t.b.id, t.a.id)}>
                 <button
                   type="submit"
-                  className={"k-btn " + (t.propose === "brand" ? "primary" : "secondary")}
+                  className={"k-btn " + (t.propose === "merge" ? "primary" : "secondary")}
                 >
-                  È una marca di «{t.b.name}»
+                  Sono la stessa cosa: uniscili
                 </button>
               </form>
-              <div className="k-line g2 wrap">
-                <form action={asOne.bind(null, t.b.id, t.a.id)}>
-                  <button
-                    type="submit"
-                    className={
-                      "k-btn " + (t.propose === "merge" ? "primary" : "secondary")
-                    }
-                  >
-                    Sono la stessa cosa: uniscili
-                  </button>
-                </form>
-                <form action={notTwins.bind(null, t.a.id, t.b.id)}>
-                  <button type="submit" className="k-btn link">
-                    Sono diversi
-                  </button>
-                </form>
-              </div>
+              <form action={notTwins.bind(null, t.a.id, t.b.id)}>
+                <button type="submit" className="k-btn link">
+                  Sono diversi
+                </button>
+              </form>
             </div>
-          ) : (
-            <div key={t.base.id + t.child.id} className="k-box k-stack g2">
-              <span className="k-label">
-                «{t.child.name}» e «{t.base.name}»
-              </span>
-              <div className="k-line g2 wrap">
-                <form action={asVariant.bind(null, t.child.id, t.base.id)}>
-                  <button type="submit" className="k-btn primary">
-                    Variante di «{t.base.name}»
-                  </button>
-                </form>
-                <form action={asVariant.bind(null, t.base.id, t.child.id)}>
-                  <button type="submit" className="k-btn secondary">
-                    Il contrario
-                  </button>
-                </form>
-                <form action={notTwins.bind(null, t.base.id, t.child.id)}>
-                  <button type="submit" className="k-btn link">
-                    Sono diversi
-                  </button>
-                </form>
-              </div>
-            </div>
-          ),
-        )}
+          </div>
+        ))}
       </section>
     </main>
   );

@@ -59,7 +59,7 @@ A screen is only a composition of these pieces (PRD-18).
 | PAT-14 | Salva | is composing (meal, set, new object) | one sticky primary at the bottom; «Annulla» beside it | `Composer` ✓, `ObjectForm` ✓ |
 | PAT-15 | Fatto / Salta | taps the pill on a previsto row | status changes, time = now (MOD-13), toast with Annulla | `act` pill ✓ |
 | PAT-16 | Parti da… | opens «Altro» on an object whose type's form can start from one | a new object based on it, its form prefilled (`nuovo?da=<id>`) | `ObjectActions` ✓ |
-| PAT-17 | Variante | opens «Altro» on an object with variants | a child that stores only its differences, its form (`nuovo?variante=<id>`) | `ObjectActions` ✓ |
+| PAT-17 | Variante | — gone (his 27 Nov §333, R-333): no type has it; genitori e figli instead (MOD-23). The verb leaves `core/verbs` and `ObjectActions` in R-333's last slice | — | — |
 | PAT-18 | Unisci | opens «Altro» or a «doppioni» hint | pick the other, preview what moves, confirm (PAT-73) | `MergeSheet` ✓ |
 | PAT-19 | Archivia / Ripristina | opens «Altro» | archived at once + toast Annulla; Elenco has an «Archiviati» filter to restore | `ObjectActions` ✓, `Elenco` filter ✓ |
 | PAT-20 | Elimina | opens «Altro» | a voce: trash + toast Annulla; an object: only if unused, else offer Archivia | `ObjectActions` ✓ |
@@ -112,14 +112,14 @@ A screen is only a composition of these pieces (PRD-18).
 - **PAT-43** Elenco of an area = its types as `List` sections + «Archiviati» + «Possibili
   doppioni» hint WHEN a detector finds some: the one name detector (`core/catalog/twins.ts`:
   the same words without accents, case, punctuation, small words or order) for every type, and
-  for ingrediente and pasto also their proposals — «X è una marca di Y» (a brand in the name) and
-  «variante» (two pasti with mostly the same ingredienti; ADR-0060) — never a pair he said are
+  for ingrediente also its proposal — «X è una marca di Y» (a brand in the name; no pasto proposal
+  since R-333: kinship finds a pasto's parents, MOD-23) — never a pair he said are
   different (his «scegli tu» on Q-11, 7 Nov). The hint opens «Possibili doppioni», one pair per
-  box with the proposal as its first button (Uniscili · È una marca di · Variante di · Sono
+  box with the proposal as its first button (Uniscili · È una marca di · Sono
   diversi); «Unisci» on an object's page is the `MergeSheet` (PAT-18). Kit ✓ `Elenco`, detector
   `core/catalog/twins.ts`, read by `features/library/twins.ts` for ingredienti and esercizi. WHEN he taps
   a row THEN it opens in place (PAT-30 level 1) and «Apri» goes to its page; children are nested
-  under their parent (MOD-21): an ingrediente's marche, each with its formati; a pasto salvato's varianti;
+  under their parent (MOD-21): an ingrediente's marche, each with its formati;
   marche and formati have no shelf of their own. The Dispensa is a filter of Elenco (the formati in
   casa; product.md §4).
 

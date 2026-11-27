@@ -35,7 +35,7 @@ import { INTAKE_FIELDS } from "./intake";
 import { choicePrices, formatPrices, PRICE_FIELD } from "./cost";
 import { FIBRE_TYPES, KIND_FIELDS } from "./kinds";
 import { ESTIMATE_FIELDS } from "./meal";
-import { basesOf, expandParts, resolveParts } from "../catalog/family";
+import { expandParts } from "../catalog/family";
 import { MICRO_FIELDS } from "./micros";
 import { ESTIMATE_MARK } from "./recipes";
 
@@ -394,7 +394,7 @@ export async function readRecipeChoices(
   foods: readonly FoodChoice[],
   days = USE_DAYS,
 ): Promise<RecipeChoice[]> {
-  // Archived ones too: an archived base still gives its variants their parts (ADR-0060).
+  // Archived ones too: an archived parent still gives its figli its foods (MOD-23).
   const all = await db
     .select({
       id: catalogItems.id,
@@ -454,7 +454,6 @@ export async function readRecipeChoices(
         ),
       ),
   ]);
-  // A variant's parts: its base's with its own differences (core/catalog/family).
   const family = new Map(all.map((r) => [r.id, { ...r, catalog: "recipe" }]));
   const own = (id: string) =>
     parts
@@ -462,7 +461,7 @@ export async function readRecipeChoices(
       .sort((a, b) => a.position - b.position)
       .map((x) => ({ ...x, unit: null }));
   // A parent line counts as its parent's foods × k (MOD-23, ADR-0065).
-  const partsOf = (id: string) => (family.has(id) ? resolveParts(id, family, own) : null);
+  const partsOf = (id: string) => (family.has(id) ? own(id) : null);
   const resolved = recipes.flatMap((r) =>
     expandParts(r.id, partsOf).map((x, position) => ({
       itemId: r.id,
@@ -477,10 +476,7 @@ export async function readRecipeChoices(
       .filter((x) => family.has(x.partItemId))
       .map((x) => ({ id: x.partItemId, k: Number(x.quantity ?? 1) }));
   return recipeChoices(
-    recipes.map((r) => {
-      const base = basesOf(r.id, family)[0];
-      return base ? { ...r, baseId: base } : r;
-    }),
+    recipes,
     resolved,
     new Map(uses.flatMap((u) => (u.itemId ? [[u.itemId, u.uses] as const] : []))),
     foods,

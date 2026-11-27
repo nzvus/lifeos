@@ -7,7 +7,6 @@ import { getDb } from "@/app/_server/runtime";
 import { addNotTwins } from "@/core/account/not-twins";
 import { makeBrandOf } from "@/core/catalog/brand-of";
 import { mergeItems } from "@/core/catalog/merge";
-import { makeVariantOf } from "@/core/food/recipes";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const done = () => {
@@ -27,13 +26,6 @@ export async function asBrand(gone: string, keep: string, data: FormData): Promi
 export async function asOne(keep: string, gone: string): Promise<void> {
   if (!UUID.test(gone) || !UUID.test(keep)) return;
   await mergeItems(await getDb(), await requireOwner(), keep, gone);
-  done();
-}
-
-/** «Variante di …»: the saved meal follows `base`, keeping its own foods. */
-export async function asVariant(child: string, base: string): Promise<void> {
-  if (!UUID.test(child) || !UUID.test(base)) return;
-  await makeVariantOf(await getDb(), await requireOwner(), child, base);
   done();
 }
 

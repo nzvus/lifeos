@@ -276,7 +276,7 @@ export async function listBlocks(
   }));
 }
 
-/** The catalog types a blocco may hold (PL-01): a pasto (or a variant), a scheda, a tragitto. */
+/** The catalog types a blocco may hold (PL-01): a pasto, a scheda, a tragitto. */
 export const BLOCK_OBJECTS = ["recipe", "routine", "route"] as const;
 
 export type BlockWhatInput =

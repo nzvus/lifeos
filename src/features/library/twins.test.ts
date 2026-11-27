@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { FoodChoice, RecipeChoice } from "@/core/food/choices";
+import type { FoodChoice } from "@/core/food/choices";
 import { exerciseTwins, twinPairs } from "./twins";
 
 const f = (foodId: string, name: string): FoodChoice => ({
@@ -13,13 +13,6 @@ const f = (foodId: string, name: string): FoodChoice => ({
   uses: 0,
   lastQty: null,
 });
-const r = (id: string, name: string, foods: string[]): RecipeChoice => ({
-  key: "recipe:" + id,
-  recipeId: id,
-  name,
-  parts: foods.map((k) => ({ key: k, quantity: "10" })),
-  uses: 0,
-});
 
 describe("«Possibili doppioni» on his data (objects.md §2)", () => {
   const foods = [
@@ -30,7 +23,7 @@ describe("«Possibili doppioni» on his data (objects.md §2)", () => {
     f("s1", "Mozzarella Brimi"),
     f("s2", "Mozzarella proteica"),
   ];
-  const out = twinPairs(foods, [], new Set());
+  const out = twinPairs(foods, new Set());
   it("the Mutti passata is proposed as a brand of the passata", () => {
     expect(out).toContainEqual({
       kind: "food",
@@ -47,24 +40,8 @@ describe("«Possibili doppioni» on his data (objects.md §2)", () => {
     expect(out.some((t) => t.kind === "food" && t.a.id.startsWith("s"))).toBe(false);
   });
   it("a pair he called different is not asked again", () => {
-    const again = twinPairs(foods, [], new Set(["b1|b2"]));
+    const again = twinPairs(foods, new Set(["b1|b2"]));
     expect(again.some((t) => t.kind === "food" && t.a.id.startsWith("b"))).toBe(false);
-  });
-  it("one base per family: the ice cream with the fewest foods, the others its variants", () => {
-    const m = twinPairs(
-      [],
-      [
-        r("g1", "GELATO proteico al pistacchio", ["milk", "whey", "pist"]),
-        r("g2", "GELATO proteico nocciola", ["milk", "whey", "hazel", "cocoa"]),
-        r("g3", "GELATO alla panna", ["milk", "whey", "cream", "wholemilk"]),
-        r("a1", "AVENA, Marmellata", ["oats", "milk", "jam"]),
-      ],
-      new Set(),
-    );
-    expect(m.map((t) => t.kind === "meal" && [t.base.id, t.child.id])).toEqual([
-      ["g1", "g2"],
-      ["g1", "g3"],
-    ]);
   });
 });
 
@@ -86,7 +63,6 @@ describe("PAT-43 the one name detector beside the food proposals (Q-11 «a»)", 
   it("the same words in another order are one food to merge, even with another head word", () => {
     const pairs = twinPairs(
       [f("a", "Burro d'arachidi"), f("b", "Arachidi, burro di"), f("c", "Burro")],
-      [],
       new Set(),
     );
     expect(pairs).toEqual([
@@ -101,7 +77,6 @@ describe("PAT-43 the one name detector beside the food proposals (Q-11 «a»)", 
     expect(
       twinPairs(
         [f("a", "Burro d'arachidi"), f("b", "Arachidi, burro di")],
-        [],
         new Set(["a|b"]),
       ),
     ).toEqual([]);
