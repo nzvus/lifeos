@@ -350,14 +350,32 @@ export function measureConformity() {
     if (!shown(a) || a.closest(".k-ph, .k-nav, .k-dock, .k-fab, .k-sheet, .k-top"))
       continue;
     const label = clean(a.textContent ?? "");
-    if (!ACT.test(label)) continue;
+    // on the raw words: «+10» (more of a list, §239) is allowed, a «+» before a word is not
+    if (!ACT.test((a.textContent ?? "").trim())) continue;
     const card =
       a.parentElement?.closest(".k-section, .k-block, .k-elenco, .k-box") ?? main;
     const lists = [...card.querySelectorAll("ul, ol, .k-list, [role=list]")].filter(
       (l) => shown(l) && !l.contains(a) && l.children.length > 1,
     );
-    const top = a.getBoundingClientRect().top;
-    if (lists.some((l) => l.getBoundingClientRect().bottom <= top + 1))
+    // below = the row above ends before the action's middle (a link's line box overlaps a gap)
+    const ab = a.getBoundingClientRect();
+    const mid = (ab.top + ab.bottom) / 2;
+    // the kit's lists are a stack of rows (`Elenco`, `List`): the action as the stack's last
+    // row, under rows of its own kind (image-1 «+ Nuova scheda», image-6 «+ Nuovo ciclo»)
+    let row: Element = a;
+    while (
+      row.parentElement &&
+      row.parentElement !== card &&
+      row.parentElement.children.length === 1
+    )
+      row = row.parentElement;
+    const stack = row.parentElement;
+    const rows = stack ? [...stack.children].filter(shown) : [];
+    const lastRow =
+      rows.length > 1 &&
+      rows[rows.length - 1] === row &&
+      rows[rows.length - 2]!.getBoundingClientRect().bottom <= mid;
+    if (lastRow || lists.some((l) => l.getBoundingClientRect().bottom <= mid))
       res.end.push(`«${label}» after a list${where(a)}`);
   }
 

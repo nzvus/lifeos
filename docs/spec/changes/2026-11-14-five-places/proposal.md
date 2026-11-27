@@ -3875,6 +3875,17 @@
     logged on its own is built with the sheet's rework (R-267 (i), Q-58). Left from §339: (a) no
     word on the number, (b) the faint ± band, (e) Andamento and meals not fed.
 
+342. **27 Nov, «ap yc» (fourth run, his «400 is merging. go on. yc ap»): the check's «end» sees
+    the kit's lists** (Q-62 (a)'s next slice, §340; decided by Claude, undo: revert the commit).
+    A kit list is a stack of rows, not a `ul`: «end» now also takes an action that is the last
+    row of its stack (or the link after a `List`), below the row above it; «+10» is tested on
+    its raw words and stays allowed (§239). On his data (320): image-1's «+ Nuova scheda»,
+    image-6's «Nuovo ciclo», and «Nuovo tracker», «+ Nuovo obiettivo» — the same rule (VIS-110).
+    «row» and «scroll» at 0 were right (`deprecated-study.md` §4.1): the foot fills already,
+    the criteria row scrolls on purpose, image-7's bar is a mouse on the dock (VIS-06 allows
+    it). Baseline written again with `seed` (the rule changed, not the app): +8 «end» cases a
+    width on CI's empty account, nothing else moved.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

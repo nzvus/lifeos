@@ -96,3 +96,12 @@ Not found yet, though his photos show them: «end» (image-1 «+ Nuova scheda»,
 ciclo» at a list's end), «row» and «scroll» (image-7's scrollbar) — 0 on every page: their
 selectors do not reach the Elenco's rows, the quick bar nor the sheets. The check's next slice
 fixes the selectors on those photos' places, then the Aggiungi and Al volo sheets (Q-58).
+
+**Fixed 27 Nov (proposal §342).** «end» looked only for `ul`/`ol` lists; the kit's lists are a
+stack of rows with the action as the last row (or a link after `List`). Now found on his data at
+320: «+ Nuova scheda» (Corpo · Elenco · Schede, image-1), «Nuovo ciclo» (Piano and Elenco,
+image-6), «Nuovo tracker» (Elenco), «+ Nuovo obiettivo» (Obiettivi); «+10» is allowed (§239).
+«row» and «scroll» were not blind: Oggi's foot is already one filled row (W-11/W-12); the
+criteria row that looks cut in image-12/13 scrolls sideways on purpose (3.3 tiles in view, the
+4th says «more»); image-7's scrollbar is on the PC with a mouse, on the dock, which VIS-06
+allows (a thin one on sideways rows). On the phone both are 0, as they should be.
