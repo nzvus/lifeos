@@ -456,8 +456,8 @@ function List({
                     href: "/aggiungi/pasto?pasto=" + r.meal.id,
                     icon: "log",
                   },
-                  // «Variante» too: a child is «+ figlio» now (ADR-0065)
-                  ...acts(r).filter((a) => a.key !== "startFrom" && a.key !== "variant"),
+                  // a child is «+ figlio» now (ADR-0065)
+                  ...acts(r).filter((a) => a.key !== "startFrom"),
                 ]}
                 words={w.views}
                 {...(server.kin && r.meal.ingredients

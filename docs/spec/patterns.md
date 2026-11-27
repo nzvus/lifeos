@@ -59,7 +59,7 @@ A screen is only a composition of these pieces (PRD-18).
 | PAT-14 | Salva | is composing (meal, set, new object) | one sticky primary at the bottom; «Annulla» beside it | `Composer` ✓, `ObjectForm` ✓ |
 | PAT-15 | Fatto / Salta | taps the pill on a previsto row | status changes, time = now (MOD-13), toast with Annulla | `act` pill ✓ |
 | PAT-16 | Parti da… | opens «Altro» on an object whose type's form can start from one | a new object based on it, its form prefilled (`nuovo?da=<id>`) | `ObjectActions` ✓ |
-| PAT-17 | Variante | — gone (his 27 Nov §333, R-333): no type has it; genitori e figli instead (MOD-23). The verb leaves `core/verbs` and `ObjectActions` in R-333's last slice | — | — |
+| PAT-17 | Variante | — gone (his 27 Nov §333, R-333): no type has it; genitori e figli instead (MOD-23). Gone from `core/verbs`, the registry schema and the kit's `ObjectActions` (R-333's last slice, 27 Nov); an old call is refused (`verbs.db.test.ts`) | — | — |
 | PAT-18 | Unisci | opens «Altro» or a «doppioni» hint | pick the other, preview what moves, confirm (PAT-73) | `MergeSheet` ✓ |
 | PAT-19 | Archivia / Ripristina | opens «Altro» | archived at once + toast Annulla; Elenco has an «Archiviati» filter to restore | `ObjectActions` ✓, `Elenco` filter ✓ |
 | PAT-20 | Elimina | opens «Altro» | a voce: trash + toast Annulla; an object: only if unused, else offer Archivia | `ObjectActions` ✓ |

@@ -3786,6 +3786,20 @@
     `variants` rule in the registry schema, «Variante» in the kit's `ObjectActions` and words
     (a kit change, its photos first; no type can reach the verb today).
 
+336. **27 Nov, «ap yc» (third run): R-333's last slice** (decided by Claude, covered by his §334
+    «eliminate o rifatte coerentemente» and §335 «yc»; undo: revert the commit on #399). Gone:
+    the `variant` verb (`core/verbs` `Payloads`, its case and function), `variant` in the
+    registry's VERBS, the `variants` family rule and its refine, «Variante» in the kit's
+    `ObjectVerb`, row and words and in `i18n/common.ts`, the `?variante=` push in
+    `use-object-verbs`, `new-forms.tsx`'s `from` and its unused `FROM_QUERY`, the gallery's
+    «Variante» buttons; the gallery's exercise page shows «Figli · Nessun figlio». Kept: the
+    `PlanBox`/`VariantRow` «variants» (a cibo's marche, PAT-103: another thing, same English
+    word), `variantsToKin` (the export loader). Tests: an old «variant» call is refused on every
+    type (`verbs.db.test.ts`), the schema refuses the verb and the rule (`catalog.test.ts`), the
+    kit row has no «Variante». Gallery photos `azioni` and `oggetto*` retaken (the row is
+    shorter; sections below re-tinted by the page gradient). PAT-17, ACT-33, OBJ-25 and
+    design.md say so.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

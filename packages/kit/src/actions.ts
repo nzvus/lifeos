@@ -4,16 +4,9 @@
  * under «⋯ Altro», in a sheet, destructive last (in tomato). Pure.
  */
 export type ObjectVerb =
-  | "startFrom"
-  | "variant"
-  | "archive"
-  | "restore"
-  | "merge"
-  | "saveAs"
-  | "delete"
-  | "trash";
+  "startFrom" | "archive" | "restore" | "merge" | "saveAs" | "delete" | "trash";
 
-const ROW: readonly ObjectVerb[] = ["startFrom", "variant", "archive", "restore"];
+const ROW: readonly ObjectVerb[] = ["startFrom", "archive", "restore"];
 const MORE_ORDER: readonly ObjectVerb[] = ["saveAs", "merge", "delete", "trash"];
 export const DESTRUCTIVE: ReadonlySet<ObjectVerb> = new Set(["delete", "trash"]);
 

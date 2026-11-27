@@ -229,6 +229,10 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Decided by Claude
 
+- **Run of 27 Nov, third «ap yc»** (proposal §336, undo there): R-333's last slice on #399 —
+  the `variant` verb gone from `core/verbs`, the registry (VERBS, the `variants` rule and its
+  refine), the kit's `ObjectActions` and words, the gallery; an old call is refused.
+
 - **Run of 27 Nov, second «ap yc»** (proposal §330, undo there): the esercizio's open box
   rebuilt as tiles on branch `exercise-box` — misure, «Di solito», values, schede, «Guida |
   Sessioni»; shown, not approved (design.md rule 3). Q-57 asked.

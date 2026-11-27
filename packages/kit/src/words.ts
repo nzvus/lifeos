@@ -55,7 +55,6 @@ export const WORDS = {
   },
   verbs: {
     startFrom: "Parti da…",
-    variant: "Variante",
     merge: "Unisci",
     archive: "Archivia",
     restore: "Ripristina",

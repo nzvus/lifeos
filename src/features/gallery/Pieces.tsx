@@ -164,7 +164,7 @@ export function Pieces({ open }: { open: string | null }) {
         <h2>Azioni su una cosa che riusi (PAT-16…23)</h2>
         <ObjectActions
           title="Panca piana"
-          verbs={["startFrom", "variant", "archive", "merge", "saveAs", "delete"]}
+          verbs={["startFrom", "archive", "merge", "saveAs", "delete"]}
           onVerb={(v) =>
             v === "merge" || v === "delete"
               ? setSheet("conferma")

@@ -26,7 +26,7 @@
 | OBJ-22 | ingrediente | a food, its nutrients per 100 | object | intake | food | ✓ | FD-01…07; 144 |
 | OBJ-23 | marca | a brand of an ingrediente | object | intake | product | ✓ | FD-01, FD-02, his «yc» q3 20 Nov; 72 |
 | OBJ-24 | formato | a package of a marca: size, barcode, price | object | intake | format | ✓ | FD-03; 74 |
-| OBJ-25 | pasto salvato | a meal kept to log again, with variants | object | intake | recipe | ✓ | MOD-20, FD-53; 24 |
+| OBJ-25 | pasto salvato | a meal kept to log again, with its figli (a parent is a line, MOD-23) | object | intake | recipe | ✓ | MOD-20, FD-53; 24 |
 | OBJ-26 | assunzione salvata | an ingrediente flagged as taken: goes, an assunzione refers to a pasto salvato | object | intake | intake_item | ✗ | FD-64, his «yc» q2 20 Nov; 0 flagged |
 | OBJ-27 | esercizio | a gym movement, with its facts and variants | object | activity | exercise | ✓ | TR-01…37, proposal §62; 70 |
 | OBJ-28 | scheda | the esercizi of a sessione, a model | object | activity | routine | ✓ | product.md §3; 9 |

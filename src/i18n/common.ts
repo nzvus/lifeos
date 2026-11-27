@@ -14,7 +14,6 @@ export const common = {
     done: "Fatto",
     skip: "Salta",
     startFrom: "Parti da…",
-    variant: "Variante",
     merge: "Unisci",
     archive: "Archivia",
     restore: "Ripristina",

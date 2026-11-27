@@ -1,7 +1,7 @@
 /**
  * A pasto's forms (PAT-04, PAT-62; change 2026-11-07-food-meal): the composer as the editor of
- * a saved meal, new (`/cibo/pasto/nuovo`; «Parti da…» `?da=`, a copy that keeps `based_on`;
- * «Variante» `?variante=`, ADR-0060: it keeps following its base) or its lines changed
+ * a saved meal, new (`/cibo/pasto/nuovo`; «Parti da…» `?da=`, a copy that keeps `based_on`)
+ * or its lines changed
  * (`/cibo/pasto/<id>/componi`). His foods and saved meals as choices, today's targets for the
  * meal's score, no day around it.
  */

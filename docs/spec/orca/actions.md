@@ -34,7 +34,7 @@
 | ACT-30 | OBJ-23 | log | inside its ingrediente's card, at the end of «Marche» | target.md §2 (nested) |
 | ACT-31 | OBJ-24 | log | inside its marca's row, at the end of its formati | target.md §2 (nested) |
 | ACT-32 | OBJ-25 | change | its card in Elenco: righe as in a pasto | PAT-62, reframe §15 |
-| ACT-33 | OBJ-25 | start from | its card: «variante» | MOD-20 |
+| ACT-33 | OBJ-25 | start from | its card: «Parti da…», or «+ figlio» (it has this one as a line; «variante» gone, R-333) | MOD-20, MOD-23 |
 | ACT-34 | OBJ-27 | change | its card in Elenco: its facts as fields | proposal §62 |
 | ACT-35 | OBJ-27 | merge | Elenco: «Possibili doppioni» | PAT-43 |
 | ACT-36 | OBJ-27 | drill | its card: e1RM trend, records | TR-24 |

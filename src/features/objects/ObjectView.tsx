@@ -68,7 +68,7 @@ export function ObjectView({
   rename: (type: string, id: string, name: string) => Promise<Answer>;
   mergePreview: (type: string, keep: string, gone: string) => Promise<string[]>;
   merge: (type: string, keep: string, gone: string) => Promise<Answer>;
-  /** The type's create form: «Parti da…» and «Variante» open it from this object (PAT-16, PAT-17). */
+  /** The type's create form: «Parti da…» opens it from this object (PAT-16). */
   newHref: string;
 }) {
   const router = useRouter();

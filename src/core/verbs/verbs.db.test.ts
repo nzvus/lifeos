@@ -88,15 +88,17 @@ describe("core/verbs: one function per verb (PAT-24, MOD-20)", () => {
     expect(await values(copy.id)).toEqual({ mode: "run", distanceKm: 12 });
   });
 
-  it("PAT-17 «Variante»: only for types with variants — not an esercizio any more (his §333, R-333: genitori e figli)", async () => {
+  it("PAT-17 «Variante» is gone: an old call is refused on every type (his §333, R-333: genitori e figli)", async () => {
+    // the verb is out of `Payloads`: an old caller reaches `act` untyped
+    const old = act as unknown as (...args: unknown[]) => ReturnType<typeof act>;
     const ex = ok(await act(db, a, "create", "exercise", null, { name: "Panca piana" }));
     expect(
-      await act(db, a, "variant", "exercise", ex.id, { name: "Panca stretta" }),
+      await old(db, a, "variant", "exercise", ex.id, { name: "Panca stretta" }),
     ).toMatchObject({ refused: "verb_not_allowed" });
     const route = ok(
       await act(db, a, "create", "route", null, { name: "R", values: { mode: "walk" } }),
     );
-    expect(await act(db, a, "variant", "route", route.id, { name: "R2" })).toMatchObject({
+    expect(await old(db, a, "variant", "route", route.id, { name: "R2" })).toMatchObject({
       refused: "verb_not_allowed",
     });
   });
