@@ -10,6 +10,13 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+- **Q-65** *(27 Nov, ap; proposal §343 (a))* A list's «+ Nuovo …» is drawn three ways: the
+  dashed row (kit `Elenco`: cicli, tracker), the outlined button (esercizi, schede, obiettivi)
+  and `ListHead`'s «+» tile beside the search (cibi, pasti). All three now sit at the head
+  (VIS-110). One drawing for one idea? (a) **recommended**: `ListHead` everywhere — a head row
+  of tiles, the search then «+» (a list too short for a search gets only the «+» tile); the
+  button and the dashed row go. Built after your OK on photos. (b) the dashed row everywhere
+  (no search). (c) leave the three.
 - **Q-59** *(his «yc» of 27 Nov took (a): the list is `deprecated-study.md` §1; what is left is
   his OK on it before any delete)* His 27 Nov, inbox (verbatim): «cosi eliminiamo anche le vecchie pagine di modifica
   dei cibi eccetera. inoltre molti riferimenti sono ancora a vecchie pagine dell'elenco, cosi
@@ -233,6 +240,8 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   kit's lists (a stack of rows, the action its last row) — his image-1 «+ Nuova scheda» and
   image-6 «+ Nuovo ciclo» now found, with «Nuovo tracker» and «+ Nuovo obiettivo»; «+10» stays
   allowed (§239). «row» and «scroll» at 0 are right, not blind (study §4.1).
+  Then (§343) the four cases fixed: «+ Nuovo …» at the head of its list (kit `Elenco`, schede,
+  obiettivi; shown, not approved; photos `LIFEOS/review/2026-11-27/head-actions/`).
 - **Run of 27 Nov, third «ap yc»** (proposal §336, undo there): R-333's last slice on #399 —
   the `variant` verb gone from `core/verbs`, the registry (VERBS, the `variants` rule and its
   refine), the kit's `ObjectActions` and words, the gallery; an old call is refused.

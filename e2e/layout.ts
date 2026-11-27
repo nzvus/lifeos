@@ -371,10 +371,17 @@ export function measureConformity() {
       row = row.parentElement;
     const stack = row.parentElement;
     const rows = stack ? [...stack.children].filter(shown) : [];
+    // the row above, past any sentence; a heading there (or nothing) means no list above:
+    // «Nessun tracker tuo» then «+» is an empty list's head, a goal's «Oggi: …» is not a row
+    const above = rows
+      .slice(0, -1)
+      .reverse()
+      .find((e) => !e.matches("p"));
     const lastRow =
-      rows.length > 1 &&
       rows[rows.length - 1] === row &&
-      rows[rows.length - 2]!.getBoundingClientRect().bottom <= mid;
+      !!above &&
+      !above.matches("h1, h2, h3") &&
+      above.getBoundingClientRect().bottom <= mid;
     if (lastRow || lists.some((l) => l.getBoundingClientRect().bottom <= mid))
       res.end.push(`«${label}» after a list${where(a)}`);
   }

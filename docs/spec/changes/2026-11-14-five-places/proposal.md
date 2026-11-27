@@ -3885,6 +3885,25 @@
     the criteria row scrolls on purpose, image-7's bar is a mouse on the dock (VIS-06 allows
     it). Baseline written again with `seed` (the rule changed, not the app): +8 «end» cases a
     width on CI's empty account, nothing else moved.
+    Then a sentence above an empty list («Nessun tracker tuo», then «+») is no list: the row
+    above is looked for past any `p`, and a heading there means none.
+
+343. **27 Nov, «ap yc» (fourth run): the four «end» cases fixed — «+ Nuovo …» at the list's head**
+    (VIS-110, decided 21 Nov; built on the branch, **shown, not approved** — design.md rule 3;
+    undo: revert the commit). The kit `Elenco` draws its «+ Nuovo …» as the first row, not the
+    last (Piano's cicli, Elenco's tracker and cicli, the gallery's «elenco»); «+ Nuova scheda»
+    moves above the schede, as the esercizi's «+ Nuovo esercizio» already sits; «+ Nuovo
+    obiettivo» moves above the goals. Nothing else changes. Conformity baseline: −8 «end» a
+    width (back to §340's). Photos (his data, 320/390): `LIFEOS/review/2026-11-27/head-actions/`.
+    Critic pass (5): (a) two looks for «new» — the dashed row (`Elenco`) and the outlined
+    button (schede, esercizi, obiettivi): one idea, two drawings; the kit `ListHead`'s «+» tile is
+    the third (VIS-110's own piece, with a search) — which one wins is a pattern question
+    (Q-65); (b) Piano and Elenco «Tutto» are obsolete pages (§105–§106, W-07): the fix keeps
+    them right until they are redone, not a redesign; (c) Obiettivi's «Oggi: …» sentence is
+    still free text at the list's end (VIS-111, in the baseline); (d) the schede's shelf line
+    «gli esercizi di una sessione, in ordine» is still free text (image-2, W-07); (e) a full
+    width button for «+» costs a row of height on a list of 9 schede — a tile in a head row
+    would not.
 
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.

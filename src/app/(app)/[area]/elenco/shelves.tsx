@@ -196,6 +196,10 @@ function Routines({ routines }: { routines: Awaited<ReturnType<typeof readRoutin
   const w = training.routine;
   return (
     <section className="k-section g2" aria-label={w.list}>
+      {/* at the head like the esercizi's «+ Nuovo esercizio», never after the list (VIS-110) */}
+      <a className="k-btn secondary" href="/corpo/scheda/nuovo">
+        {w.add}
+      </a>
       {routines.length === 0 ? (
         <p className="k-help">{w.none}</p>
       ) : (
@@ -222,9 +226,6 @@ function Routines({ routines }: { routines: Awaited<ReturnType<typeof readRoutin
             ))}
         </List>
       )}
-      <a className="k-link" href="/corpo/scheda/nuovo">
-        {w.add}
-      </a>
     </section>
   );
 }

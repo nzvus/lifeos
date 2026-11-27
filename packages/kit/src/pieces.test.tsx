@@ -186,7 +186,7 @@ describe("Elenco (PAT-43, PAT-19, PAT-11)", () => {
     { key: "routine", title: "Schede", rows: [], empty: "Nessuna scheda" },
   ];
   const filterHref = { active: "/corpo/elenco", archived: "/corpo/elenco?archiviati=1" };
-  it("one section per type, rows that open the page, «+ Nuovo» last, the doppioni hint", () => {
+  it("one section per type, «+ Nuovo» first (VIS-110), rows that open the page, the doppioni hint", () => {
     const s = html(
       <Elenco
         sections={sections}
@@ -202,8 +202,8 @@ describe("Elenco (PAT-43, PAT-19, PAT-11)", () => {
         "Archiviati",
         "2 possibili doppioni",
         "Tragitti",
-        "Casa–palestra",
         "Nuovo tragitto",
+        "Casa–palestra",
         "Schede",
         "Nessuna scheda",
       ),
