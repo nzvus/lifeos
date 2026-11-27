@@ -77,7 +77,13 @@ describe("boxPlan (PAT-30): closed, open in place, the page", () => {
       "score",
       "estimated",
     ]);
-    expect(p.open.map((x) => x.key)).toEqual(["lines", "limits", "servings", "context"]);
+    expect(p.open.map((x) => x.key)).toEqual([
+      "lines",
+      "limits",
+      "servings",
+      "context",
+      "compound",
+    ]);
     expect(p.page.map((x) => x.key)).toEqual(["cost", "sources"]);
   });
 

@@ -93,3 +93,47 @@
 | ATT-93 | OBJ-31 | avanza | cycle.advance | category | name | word | 1 | — | ✓ | 6/6; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
 | ATT-94 | OBJ-31 | se salti | cycle.onSkip | category | name | word | 1 | — | ✓ | 6/6; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
 | ATT-95 | OBJ-58 | traguardo | — | amount | reach | bar | 0 | goal | ✓ | 9/9 goals; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-96 | OBJ-01 | composto (caffeina · creatina · taurina) | — | amount | reach | bar | 1 | fascia | ◐ | as ATT-64, a pasto with coffee; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-97 | OBJ-05 | dispendio (≈ kcal) | — | amount | reach | bar | 0 | — | ✓ | MOD-54, BD-24; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-98 | OBJ-09 | dispendio (≈ kcal) | — | amount | reach | bar | 0 | — | ✓ | MOD-54, BD-23; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-99 | OBJ-05 | serie allenanti | — | amount | reach | bar | 0 | past self | ✓ | TR-01; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-100 | OBJ-05 | volume (kg) | — | amount | reach | bar | 1 | past self | ✓ | TR-25; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-101 | OBJ-05 | esercizi fatti (di quelli previsti) | — | done | yes/no | cells | 0 | — | ✓ | PL-21; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-102 | OBJ-08 | durata | — | time | rhythm | rail | 0 | — | ✓ | 7/7; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-103 | OBJ-10 | verso l'obiettivo | — | amount | reach | bar | 0 | goal | ✓ | MOD-42, BD-01; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-104 | OBJ-12 | sveglio (min · volte) | — | time | reach | bar | 1 | — | ◐ | BD-50; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-105 | OBJ-03 | voto | — | score | verdict | skyline | 0 | fascia | ✓ | FD-73; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-106 | OBJ-10 | voto | — | score | verdict | skyline | 0 | fascia | ✓ | BD-02; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-107 | OBJ-12 | voto | — | score | verdict | skyline | 0 | fascia | ✓ | BD-53; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-108 | OBJ-03 | la settimana (bevuta su bisogno, per giorno) | — | amount | reach | cells | 1 | target | ✓ | FD-70…73; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-109 | OBJ-22 | usi | — | amount | rhythm | cells | 1 | — | ✓ | PAT-107; the head shows it only when the list is sorted by uses (PAT-42, PAT-30 «one value»); computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-110 | OBJ-25 | usi | — | amount | rhythm | cells | 1 | — | ✓ | PAT-107; the head shows it only when the list is sorted by uses (PAT-42, PAT-30 «one value»); computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-111 | OBJ-27 | usi (l'ultima volta è la cella più recente) | — | amount | rhythm | cells | 1 | — | ✓ | PAT-107, TR-20; the head shows it only when the list is sorted by uses (PAT-42, PAT-30 «one value»); computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-112 | OBJ-28 | usi | — | amount | rhythm | cells | 0 | — | ✓ | §352 (2); computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-113 | OBJ-29 | usi | — | amount | rhythm | cells | 0 | — | ✓ | §352; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-114 | OBJ-27 | record (carico massimo · più ripetizioni) | — | amount | reach | bar | 1 | record | ◐ | TR-23; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-115 | OBJ-27 | di solito (serie · ripetizioni · carico) | — | amount | name | word | 1 | — | ✓ | PAT-107, R-296 (c); computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-116 | OBJ-27 | voto (dell'ultima sessione) | — | score | verdict | skyline | 0 | fascia | ✓ | TR-50, §331; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-117 | OBJ-22 | di solito (g · per ruolo) | — | amount | name | word | 1 | — | ✓ | PAT-107; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-118 | OBJ-22 | prezzo (€/kg, suo o dalle confezioni) | — | amount | reach | bar | 1 | mean | ◐ | FD-81, his §221; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-119 | OBJ-22 | da controllare (valori che non tornano) | — | presence | name | word | 1 | — | ◐ | FD-04 plausibility; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-120 | OBJ-23 | prezzo (€/kg) | — | amount | reach | bar | 1 | mean | ◐ | FD-81; 3/92 typed + packs; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-121 | OBJ-23 | voto per 100 kcal | — | score | verdict | skyline | 0 | fascia | ◐ | FD-50; as ATT-36; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-122 | OBJ-24 | prezzo | — | amount | reach | bar | 1 | — | ◐ | FD-81; 80 observations; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-123 | OBJ-24 | valore (su 100) | — | score | verdict | skyline | 1 | fascia | ◐ | FD-84; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-124 | OBJ-31 | passi | — | composition | composition | parts | 1 | — | ✓ | PL-33; 34 steps; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-125 | OBJ-44 | trend (kg) | — | amount | trend | line | 1 | goal | ✓ | BD-01; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-126 | OBJ-41 | punti per criterio | — | composition | composition | parts | 1 | fascia | ✓ | MOD-43, VIS-43; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-127 | OBJ-42 | peso | — | amount | composition | parts | 1 | — | ✓ | FD-51; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-128 | OBJ-42 | punti persi | — | amount | reach | bar | 1 | fascia | ✓ | FD-51; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-129 | OBJ-42 | perché (da Come valutiamo) | — | presence | name | word | 2 | — | ✓ | PAT-51: in «Perché?», never under the tiles; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-130 | OBJ-42 | rispetto a (media · regola · come dici di stare) | — | category | name | word | 2 | — | ✓ | PAT-51; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-131 | OBJ-43 | dispendio contro mangiato (il bilancio) | — | amount | comparison | ghost | 0 | target | ✓ | W-14, Q-61 (a), §339; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-132 | OBJ-43 | come è stimato ogni pezzo | — | presence | name | word | 2 | — | ✓ | PAT-51: «peso, altezza, età…» go in «Perché?»; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-133 | OBJ-52 | costo del giorno (mangiato → a fine giornata) | — | amount | prediction | fan | 1 | — | ◐ | FD-82, FD-83; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-134 | OBJ-55 | giorni con dati (n su m) | — | amount | reach | bar | 1 | target | ✓ | MOD-41, PRD-23; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-135 | OBJ-55 | cosa manca (giorni, valori strani, doppioni) | — | presence | source | rows | 2 | — | ✓ | PRD-23; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-136 | OBJ-49 | temperatura (ora · per ora) | — | amount | trend | line | 1 | — | ✓ | VIS-75; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-137 | OBJ-49 | aria | — | rating | name | word | 1 | fascia | ✓ | VIS-75; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-138 | OBJ-50 | ore di luce (alba → tramonto) | — | time | rhythm | rail | 1 | — | ✓ | VIS-61; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-139 | OBJ-66 | chiuso (ho segnato tutto) | — | done | yes/no | cells | 0 | — | ✓ | 46 day_closed; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |

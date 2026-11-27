@@ -16,7 +16,14 @@ describe("planSlots (PAT-30, VIS-102)", () => {
     expect(planSlots("food", { nutrients: { nutrients } }).map((x) => x.key)).toEqual([
       "nutrients",
     ]);
-    expect(missingSlots("food", { nutrients: { nutrients } })).toEqual(["nova"]);
+    // the cibo's level 1 since ORCA's Define (§356): uses, usual, price and doubts too
+    expect(missingSlots("food", { nutrients: { nutrients } })).toEqual([
+      "nova",
+      "uses",
+      "usual",
+      "price",
+      "doubts",
+    ]);
   });
 
   it("refuses a key that is not in the open level", () => {

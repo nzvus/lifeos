@@ -4122,6 +4122,29 @@
     its packs has a price (`features/library/boxes.tsx`); it gets its row with the computed
     facts. (5) the «word» tile kinds: Develop, after the computed rows.
 
+356. **27 Nov, Define's second pass: what the current pages show and compute** (decided by Claude
+    under his «yc», undo: revert the commit). A Sonnet reader listed every fact on Oggi, the
+    Elenco and Come valutiamo (347 rows, 89 drawn as a sentence; the list:
+    `LIFEOS/review/2026-11-27/orca/shown-facts.md`). Each sentence is one of three cases:
+    (a) **an attribute with no row** → a row, so an instrument: ATT-96…ATT-139 (uses, record,
+    «di solito», price, the voti of acqua · pesata · sonno, the session's sets · volume · done,
+    sveglio, verso l'obiettivo, the day's cost as a fan, the balance as a **ghost** — its first
+    use, the criterio's weight and lost points, data coverage, weather and light, the day
+    closed); (b) **a method** («peso, altezza, età · tarato…», «per cadenza…», «le sessioni ×
+    0,75», a criterio's «perché» and «rispetto a») → level 2, the «Perché?» (PAT-51), never under
+    the tiles (ATT-129, 130, 132); (c) **a place's own words** (the shelves' sentences,
+    «Aggiungere», page contexts, empty sentences) → no row: they go, or become `EmptyState`.
+    Uses are level 1 on cibo, pasto salvato and esercizio: the sort lifts them to the head (PAT-42;
+    PAT-30 «one value»); on scheda and percorso they are the value (§352 (2)).
+    **Now:** 135 rows over 34 objects; instruments bar 37, word 33, parts 13, cells 13, rail 11, skyline 11, line 7, rows 4, fan 3, band 1, tank 1, ghost 1.
+    **Open for stop A (6):** status, note, stima, origine (a ciclo's step, «dal Piano») and
+    contesto belong to **every** voce, not to one type: ORCA has no row for «voce» itself.
+    (a) recommended: an abstract object «voce» (form `voce`, no key) whose rows every voce
+    inherits — one row each, drawn by the shared Box head; (b) a row per voce type (19 copies);
+    (c) leave them as VIS-22/VIS-23 shapes and pills, outside the table. 24 notes in his data,
+    13 saltati, 3 previsti, 29 stime. **And (7):** OBJ-56 consiglio is «one sentence» while
+    VIS-111 says no free text in a Box — which wins is his.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
