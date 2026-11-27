@@ -1,5 +1,5 @@
 "use client";
-/** «Nuovo tragitto» (movement slice 1): name, how, km, usual minutes, metres on foot, a Maps link. */
+/** «Nuovo percorso» (movement slice 1): name, how, km, usual minutes, metres on foot, a Maps link. */
 import { useActionState } from "react";
 import { Field, PageHeader } from "@lifeos/kit";
 
@@ -26,12 +26,12 @@ export function RouteForm({
   return (
     <form key={state.n} action={submit} className="k-page">
       <PageHeader
-        title="Nuovo tragitto"
+        title="Nuovo percorso"
         context="un percorso che fai spesso"
         back={{ label: "Indietro", href: backHref }}
         of={{ fam: "train", kind: "trip" }}
       />
-      <section className="k-section g3" aria-label="Il tragitto">
+      <section className="k-section g3" aria-label="Il percorso">
         <Field
           name="name"
           label="Nome"
@@ -85,7 +85,7 @@ export function RouteForm({
           unit="m"
           step={100}
           defaultValue={v["walkingM"] ?? ""}
-          help="Vuoto a piedi o di corsa: tutto il tragitto. Con i mezzi: i metri fino alla fermata e dalla fermata."
+          help="Vuoto a piedi o di corsa: tutto il percorso. Con i mezzi: i metri fino alla fermata e dalla fermata."
           error={e["walkingM"]}
         />
         <Field

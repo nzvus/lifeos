@@ -7,10 +7,10 @@
  * that holds the data, the drawing from the kit.
  *
  * A type with no rows in the table (no data of his yet, PRD-02) has an empty plan: icon and name
- * closed, its fields as rows when open (PAT-30, PAT-13).
+ * closed, its fields as rows when open (PAT-30, PAT-13); a voce still has what every voce has.
  */
 import { INSTRUMENT_OF, type Instrument } from "./readings";
-import type { Question } from "../../kinds";
+import { kindRegistry, type Question } from "../../kinds";
 import type { Level } from "./view";
 
 export type BoxSlot = {
@@ -28,6 +28,8 @@ export type BoxSlot = {
 
 /** The key the obiettivo's plan goes by: it has no registry type (OBJ-58, a reference). */
 export const GOAL = "goal";
+/** The key of what every voce has (OBJ-79, his «yc» 27 Nov): the shared Box head's plan. */
+export const VOCE = "voce";
 
 type Row = [
   att: string,
@@ -56,77 +58,156 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
     ["ATT-06", "lines", 1, "composition"],
     ["ATT-07", "limits", 1, "reach"],
     ["ATT-08", "servings", 1, "name", "meal.servings"],
-    ["ATT-09", "estimated", 0, "name", "meal.estimated"],
-    ["ATT-10", "context", 1, "name"],
     ["ATT-11", "cost", 2, "source"],
     ["ATT-12", "sources", 2, "source"],
+    ["ATT-96", "compound", 1, "reach"],
   ]),
   intake: s([
     ["ATT-13", "dose", 0, "reach"],
     ["ATT-14", "taken", 0, "yes/no"],
     ["ATT-63", "doseName", 0, "name"],
     ["ATT-64", "compound", 1, "reach"],
+    ["ATT-66", "servings", 1, "name", "intake.servings"],
+  ]),
+  batch: s([
+    ["ATT-69", "portions", 0, "name", "batch.portions"],
+    ["ATT-70", "lines", 1, "composition"],
   ]),
   water: s([
     ["ATT-15", "ml", 0, "reach", "water.ml"],
     ["ATT-16", "time", 0, "rhythm"],
+    ["ATT-105", "score", 0, "verdict"],
+    ["ATT-108", "week", 1, "reach", "cells"],
   ]),
   session: s([
     ["ATT-17", "durationMin", 0, "rhythm", "session.durationMin"],
     ["ATT-18", "score", 0, "verdict"],
     ["ATT-19", "exercises", 1, "composition"],
     ["ATT-20", "readiness", 1, "name"],
+    ["ATT-97", "burn", 0, "reach"],
+    ["ATT-99", "sets", 0, "reach"],
+    ["ATT-100", "tonnage", 1, "reach"],
+    ["ATT-101", "done", 0, "yes/no"],
+  ]),
+  trip: s([
+    ["ATT-78", "mode", 0, "name", "trip.mode"],
+    ["ATT-79", "distanceKm", 0, "reach", "trip.distanceKm"],
+    ["ATT-80", "walkingM", 1, "reach", "trip.walkingM"],
+    ["ATT-102", "duration", 0, "rhythm"],
   ]),
   steps: s([
     ["ATT-25", "steps", 0, "reach", "steps.steps"],
     ["ATT-26", "onFeetH", 1, "reach", "steps.onFeetH"],
+    ["ATT-81", "walkingMin", 1, "reach", "steps.walkingMin"],
+    ["ATT-82", "level", 1, "name", "steps.level"],
+    ["ATT-98", "burn", 0, "reach"],
   ]),
   weigh_in: s([
     ["ATT-27", "weightKg", 0, "trend", "weigh_in.weightKg"],
     ["ATT-28", "conditions", 1, "name", "weigh_in.fasted"],
     ["ATT-29", "waistCm", 1, "trend", "weigh_in.waistCm"],
+    ["ATT-103", "toGoal", 0, "reach"],
+    ["ATT-106", "score", 0, "verdict"],
   ]),
   sleep: s([
     ["ATT-30", "night", 0, "rhythm"],
     ["ATT-31", "hours", 0, "reach"],
     ["ATT-32", "regularity", 1, "spread"],
     ["ATT-33", "quality", 1, "name", "sleep.quality"],
+    ["ATT-104", "awake", 1, "reach"],
+    ["ATT-107", "score", 0, "verdict"],
   ]),
-  checkin: s([["ATT-34", "mood", 0, "trend", "checkin.mood"]]),
+  checkin: s([
+    ["ATT-34", "mood", 0, "trend", "checkin.mood"],
+    ["ATT-83", "moment", 1, "name", "checkin.moment"],
+  ]),
   food: s([
     ["ATT-61", "kcal100", 0, "reach"],
     ["ATT-35", "nutrients", 1, "composition"],
     ["ATT-36", "score", 0, "verdict"],
-    ["ATT-37", "group", 0, "name"],
+    ["ATT-37", "group", 0, "name", "food.group"],
     ["ATT-38", "nova", 1, "name", "food.nova"],
     ["ATT-39", "usedIn", 2, "source"],
+    ["ATT-109", "uses", 1, "rhythm", "cells"],
+    ["ATT-117", "usual", 1, "name"],
+    ["ATT-118", "price", 1, "reach"],
+    ["ATT-119", "doubts", 1, "name"],
   ]),
-  format: s([["ATT-40", "pricePerKg", 1, "trend"]]),
+  product: s([
+    ["ATT-84", "kcal100", 0, "reach"],
+    ["ATT-85", "nutrients", 1, "composition"],
+    ["ATT-86", "nova", 1, "name", "product.nova"],
+    ["ATT-120", "price", 1, "reach"],
+    ["ATT-121", "score", 0, "verdict"],
+  ]),
+  format: s([
+    ["ATT-40", "pricePerKg", 1, "trend"],
+    ["ATT-122", "price", 1, "reach"],
+    ["ATT-123", "value", 1, "verdict"],
+  ]),
   recipe: s([
     ["ATT-62", "kcal", 0, "reach"],
     ["ATT-41", "lines", 1, "composition"],
     ["ATT-42", "score", 0, "verdict"],
+    ["ATT-110", "uses", 1, "rhythm", "cells"],
   ]),
   exercise: s([
     ["ATT-43", "e1rm", 1, "trend"],
     ["ATT-44", "facts", 1, "name", "exercise.pattern"],
+    ["ATT-87", "guide", 2, "name", "exercise.guide"],
+    ["ATT-111", "uses", 1, "rhythm", "cells"],
+    ["ATT-114", "record", 1, "reach"],
+    ["ATT-115", "usual", 1, "name"],
+    ["ATT-116", "score", 0, "verdict"],
   ]),
-  routine: s([["ATT-45", "exercises", 1, "composition"]]),
-  block: s([["ATT-46", "every", 0, "rhythm", "cells"]]),
-  cycle: s([["ATT-47", "today", 0, "rhythm", "cells"]]),
+  routine: s([
+    ["ATT-45", "exercises", 1, "composition"],
+    ["ATT-112", "uses", 0, "rhythm", "cells"],
+  ]),
+  route: s([
+    ["ATT-88", "mode", 0, "name", "route.mode"],
+    ["ATT-89", "distanceKm", 0, "reach", "route.distanceKm"],
+    ["ATT-90", "durationMin", 0, "reach", "route.durationMin"],
+    ["ATT-91", "walkingM", 1, "reach", "route.walkingM"],
+    ["ATT-113", "uses", 0, "rhythm", "cells"],
+  ]),
+  block: s([
+    ["ATT-46", "every", 0, "rhythm", "cells"],
+    ["ATT-92", "area", 0, "name", "block.area"],
+  ]),
+  cycle: s([
+    ["ATT-47", "today", 0, "rhythm", "cells"],
+    ["ATT-93", "advance", 1, "name", "cycle.advance"],
+    ["ATT-94", "onSkip", 1, "name", "cycle.onSkip"],
+    ["ATT-124", "steps", 1, "composition"],
+  ]),
+  [VOCE]: s([
+    ["ATT-140", "status", 0, "yes/no"],
+    ["ATT-141", "note", 1, "name"],
+    ["ATT-142", "estimate", 0, "name"],
+    ["ATT-143", "origin", 0, "name"],
+    ["ATT-144", "context", 1, "name"],
+  ]),
   [GOAL]: s([
     ["ATT-51", "pace", 0, "reach"],
     ["ATT-52", "reachedOn", 1, "prediction"],
+    ["ATT-95", "target", 0, "reach"],
   ]),
 };
 
-/** The plan of a type, split by level; an unknown type gets the empty plan. */
+const VOCI = new Set(kindRegistry().all.map((k) => k.key));
+
+/**
+ * The plan of a type, split by level; an unknown type gets the empty plan. A voce's plan ends
+ * with what every voce has (OBJ-79: stato, nota, stima, origine, contesto; his pick of 27 Nov,
+ * proposal §359), so no type repeats them.
+ */
 export function boxPlan(key: string): {
   head: BoxSlot[];
   open: BoxSlot[];
   page: BoxSlot[];
 } {
-  const all = BOX_PLAN[key] ?? [];
+  const all = [...(BOX_PLAN[key] ?? []), ...(VOCI.has(key) ? BOX_PLAN[VOCE]! : [])];
   return {
     head: all.filter((x) => x.level === 0),
     open: all.filter((x) => x.level === 1),

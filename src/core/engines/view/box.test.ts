@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { CATALOG_TYPES, kindRegistry } from "../../kinds";
-import { BOX_PLAN, boxPlan, GOAL, instrumentOf } from "./box";
+import { BOX_PLAN, boxPlan, GOAL, instrumentOf, VOCE } from "./box";
 
 const ORCA = path.resolve(import.meta.dirname, "../../../../docs/spec/orca");
 
@@ -29,6 +29,7 @@ const objects = new Map(rows("objects.md").map((o) => [o.ID!, o]));
 const boxed = rows("attributes.md").flatMap((r): Record<string, string>[] => {
   const o = objects.get(r.Object!)!;
   if (r.Object === "OBJ-58") return [{ ...r, key: GOAL }];
+  if (r.Object === "OBJ-79") return [{ ...r, key: VOCE }];
   return o.Form === "voce" || o.Form === "object" ? [{ ...r, key: o.Key! }] : [];
 });
 const planned = Object.entries(BOX_PLAN).flatMap(([key, slots]) =>
@@ -61,6 +62,7 @@ describe("the Box's plan equals orca/attributes (PAT-30, VIS-40)", () => {
       ...kindRegistry().all.map((k) => k.key),
       ...CATALOG_TYPES.map((t) => t.key),
       GOAL,
+      VOCE,
     ]);
     expect(Object.keys(BOX_PLAN).filter((k) => !keys.has(k))).toEqual([]);
   });
@@ -75,9 +77,19 @@ describe("boxPlan (PAT-30): closed, open in place, the page", () => {
       "kcal",
       "macros",
       "score",
-      "estimated",
+      // what every voce has (OBJ-79, proposal §359): after the pasto's own
+      "status",
+      "estimate",
+      "origin",
     ]);
-    expect(p.open.map((x) => x.key)).toEqual(["lines", "limits", "servings", "context"]);
+    expect(p.open.map((x) => x.key)).toEqual([
+      "lines",
+      "limits",
+      "servings",
+      "compound",
+      "note",
+      "context",
+    ]);
     expect(p.page.map((x) => x.key)).toEqual(["cost", "sources"]);
   });
 
@@ -87,6 +99,10 @@ describe("boxPlan (PAT-30): closed, open in place, the page", () => {
       "skyline",
       "word",
     ]);
+  });
+
+  it("an object does not take what every voce has (OBJ-79)", () => {
+    expect(boxPlan("food").open.some((x) => x.key === "note")).toBe(false);
   });
 
   it("a type with no data of his has the empty plan: icon and name only (PRD-02)", () => {

@@ -276,7 +276,7 @@ export async function listBlocks(
   }));
 }
 
-/** The catalog types a blocco may hold (PL-01): a pasto, a scheda, a tragitto. */
+/** The catalog types a blocco may hold (PL-01): a pasto, a scheda, a percorso. */
 export const BLOCK_OBJECTS = ["recipe", "routine", "route"] as const;
 
 export type BlockWhatInput =
@@ -380,7 +380,7 @@ export type BlockSeed = {
 };
 
 /**
- * A voce of his as the seed of a blocco (PL-44, «Ripeti»): a pasto, a scheda or a tragitto it
+ * A voce of his as the seed of a blocco (PL-44, «Ripeti»): a pasto, a scheda or a percorso it
  * is of, with its servings — else its type, with an activity's category. Null when not his.
  */
 export async function blockSeedOf(

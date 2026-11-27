@@ -31,7 +31,8 @@ export const SIGNALS: readonly Signal[] = [
   },
   // reframe §12: windows moving · on one's feet · seated, from passi, tragitti, sessioni and his quanta.
   {
-    key: "movement",
+    // `motion`, not `movement`: that key is the money voce (uscita · entrata), proposal §355.
+    key: "motion",
     name: "movimento",
     class: null,
     source: { derived: ["steps", "trip", "session"] },

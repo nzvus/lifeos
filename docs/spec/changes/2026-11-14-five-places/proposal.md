@@ -4032,6 +4032,192 @@
     (e) «e1RM» is still the esercizio chart's label, though §334 dropped the word. The spesa's
     «ogni 7 giorni» is no longer shown anywhere (it was only that sentence).
 
+353. **27 Nov, his rule for every topic (verbatim):** «ok, facciamo cosi, per tutte le future
+    chat, handoff o quel che è, assicurati che venga fatta una lista di cose da leggere o di
+    ricerche o comunque cose per raccogliere tutto il contesto necessario acucmulato nel tempo che
+    riguarda quell'argomento. perché altrimenti ci ritroviamo a fare una cosa un sacco di volte.
+    quindi quello che voglio è ogni volta fai questo lavoro, accumula contesto, anche tanto se
+    necessario, progetta poi un piano, formalizzando il tutto, e se necessario pensando e pensando
+    alle soluzioni migliori che meglio si aggrappano a tutto il contesto e sono coerenti con
+    tutto. e poi?» Written as CLAUDE.md «Context, then plan, then work — every topic» and
+    autopilot step 1 (RULES_LOG Applied). Steps 1–3 are his; 4–6 are Claude's answer to «e
+    poi?», his to correct: (4) his word on the plan when it is a design or a costly choice, else
+    build; (5) the effect checked on his data + the critic pass; (6) the next topic's reading
+    list in the handoff's READ FIRST.
+    **First use — the topic «§347 (3) on Obiettivi and Oggi» (free text, padding, alignment).
+    Reading list** (searched, 27 Nov): his §346, §347, §352 (the Elenco's pass, its critic list);
+    W-12, W-13, W-14, W-11, R-267 (b)(c)(g) in BACKLOG; `deprecated-study.md` §4 and §4.1 (the
+    cases per page on his data); VIS-111's home (§252, `delta.md`), VIS-110, VIS-04, VIS-06;
+    §176–§178, §197, §215, §231, §239, §256, §264, §329 (his words on tiles); bars-study §21–§22.1
+    (dense instruments, the energy «tank», W-14 built in §339/§341); `andamento.md` (Obiettivi and
+    Peso live in Andamento); `domains/food.md` (goals, FD-20/21); ORCA rows for obiettivo and
+    misura; memories tileification, grow-in-place-no-repeats, dense-instruments, box-first-short-
+    labels, widen-means-same-height; the pages themselves at 320 with his 27 Nov export. The plan
+    follows here once all of it is read.
+
+354. **27 Nov, his words (verbatim):** «"§347 (3) on the other current pages" non ha senso per
+    esempio se prima non finiamo il lavoro su tutte i tipi di tile, se non creiamo un kit. ti
+    ricordi il nostro obiettivo principale qual era? abbiamo costruito un framework
+    sull'astrazione», then «aspetta, stavi ragionando su ORCA». **Read as:** the page-by-page pass
+    of §347 (3) is dropped; the work is the abstraction (method.md §8, ADR-0064, memory
+    abstract-not-specific): ORCA → instruments → kit tiles → every type and place derived.
+    **What ORCA holds today (counted on `docs/spec/orca/`, 27 Nov):** 78 objects, 64 attributes.
+    Only 23 objects have any attribute: voce 8 of 19, object 7 of 16, part 1 of 7, signal 5 of 16,
+    reference 1 of 7, frame 1 of 3, place 0 of 10. The pasto alone has 12 (19 %); tragitto,
+    misure, marca, percorso, tracker, riga, nutriente, criterio, voto, target, fascia, record,
+    l'ultima volta, costo, progresso have none. Instruments used: word 14, bar 14, rail 8, parts 7,
+    skyline 5, line 5, cells 4, rows 3, fan 2, band 1, tank 1, ghost 0.
+    **So:** round 1's Define (method.md §4 step 2, «covers every object in its scope — never one
+    first») was done in depth for the pasto and in part for six voci; Develop (unify into
+    instruments → kit tiles) could not close, so every type drawn since (esercizio, scheda,
+    pesata, the goals, the energy pieces) was drawn by hand — that is where the free text comes
+    from: an attribute with no row has no instrument, so it falls back to a sentence. And «word»
+    as an instrument for 14 attributes is the free text under another name: a word needs its tile
+    kind (name, state, condition), not a line.
+    **Plan (Claude's, his word at stop A):** (1) Define for every object outside the places: each
+    registry field (`type.field`, MOD-58) and each computed fact the app shows today becomes an
+    attribute row with reading · question · instrument · level · references · data (counted on
+    his 27 Nov export); the 17 photos of W-13 and the pages' free-text cases (§4.1) are the check
+    that nothing shown is missing. (2) Develop: group the rows by instrument × level → the set of
+    tile kinds (one per instrument, a «word» split by what it says), set against the kit; the
+    missing ones (R-311's text and multi-choice tiles at least) are the kit slices. (3) Deliver by
+    layer: the kit tiles in `/kit`, then each type rendered from its rows (T1: misura, scheda,
+    tragitto, then the rest), then the places; Q-59's deletes with it. The tables are written
+    by Claude in one pass (a Sonnet reader for the registry sweep, memory
+    subagents-one-at-a-time), shown as tables, his word (stop A) before any tile is drawn.
+    **Define, first pass (27 Nov, his «yc» on the plan):** 27 rows for the stored fields with his
+    data (ATT-66…ATT-95; ATT-65, 68, 71, 72 left unused: a «nome» is the Box's own title, never a
+    slot), each a slot of `BOX_PLAN` (`core/engines/view/box.ts`; `box.test.ts` keeps them equal).
+    Decided by Claude (undo: revert the commit): `intake.servings`, `intake.estimated`,
+    `batch.portions` ask «name» as `meal.servings` does; `steps.walkingMin` asks «reach» as
+    `onFeetH`; ATT-37 names its field `food.group`. **Not rows (PRD-02, no data of his):**
+    session intensity · kcalEstimate · rpe · muscleGroups; weigh_in bodyFat · hip · neck ·
+    abdomen; every misure, attività, lettura, spesa and scorta field; exercise sides ·
+    loadStepKg · restS · warmup; food.dose; block when · at · anchor · offsetMin · durationMin;
+    meal.leftOut; a serie's side.
+    **Found on the way — the engine is only half wired:** `BOX_PLAN` drives level 1 only
+    (`features/box/slots.ts` → kit `PlanBox`), in the Elenco's boxes and the pasto; every level 0
+    head, every level 2 page and Oggi's other rows are drawn by hand. `PlanBox` takes 5 shapes
+    (word, words, trend, nutrients, rows) of the 12 instruments: bar, skyline, rail, cells, fan,
+    band, tank and ghost have no slot shape. So a fact the plan has can still be drawn as a
+    sentence — the free text again.
+    **Conflicts for stop A (his word):** (1) the key `movement` is both the money voce
+    (uscita · entrata, OBJ-19) and the signal movimento (OBJ-48); (2) the catalog `route` is
+    «tragitto» in the app, while ORCA calls it percorso (OBJ-29) and the trip voce tragitto
+    (OBJ-08); (3) `sleep.bedAt`/`wakeAt` exist (0 of 47) while the night is read from the voce's
+    start and end: one fact, two places; (4) a price in three places: `food.cents` (0 of 148),
+    `product.cents` (3 of 92), the formati's price observations (80); (5) «word» is the instrument
+    of 26 of the 91 rows now (28 objects): it needs its tile kinds (a name, a state, a condition, a count) in Develop.
+
+355. **27 Nov, his «yc» on §354's five conflicts** (decided by Claude, each undo: revert its commit):
+    (1) the signal's key is `motion` (word «movimento» kept): `movement` stays the money voce,
+    whose key is in his data; the signal is code only. (2) the app follows product.md §3 (his
+    «yc» q4): **percorso** is the object everywhere it is meant (the catalog type's name, so its
+    pages are `/corpo/percorso/…`; the Elenco shelf «Percorsi», `?vista=percorsi`; «+ Nuovo
+    percorso», its form, the Piano's search words, the gallery); **tragitto** stays the voce (⊕'s
+    «Tragitto» logs one, `features/day/words.ts`). (3) not changed: `sleep.bedAt`/`wakeAt` are
+    written only by the v1 converter and hidden in the form (`entry-form.ts` HIDDEN); the night
+    is the voce's span — a copy, never an attribute. (4) not a conflict: a cibo's or marca's own
+    `cents` is his §221 («no purchase history»: a price typed in place), used only while none of
+    its packs has a price (`features/library/boxes.tsx`); it gets its row with the computed
+    facts. (5) the «word» tile kinds: Develop, after the computed rows.
+
+356. **27 Nov, Define's second pass: what the current pages show and compute** (decided by Claude
+    under his «yc», undo: revert the commit). A Sonnet reader listed every fact on Oggi, the
+    Elenco and Come valutiamo (347 rows, 89 drawn as a sentence; the list:
+    `LIFEOS/review/2026-11-27/orca/shown-facts.md`). Each sentence is one of three cases:
+    (a) **an attribute with no row** → a row, so an instrument: ATT-96…ATT-139 (uses, record,
+    «di solito», price, the voti of acqua · pesata · sonno, the session's sets · volume · done,
+    sveglio, verso l'obiettivo, the day's cost as a fan, the balance as a **ghost** — its first
+    use, the criterio's weight and lost points, data coverage, weather and light, the day
+    closed); (b) **a method** («peso, altezza, età · tarato…», «per cadenza…», «le sessioni ×
+    0,75», a criterio's «perché» and «rispetto a») → level 2, the «Perché?» (PAT-51), never under
+    the tiles (ATT-129, 130, 132); (c) **a place's own words** (the shelves' sentences,
+    «Aggiungere», page contexts, empty sentences) → no row: they go, or become `EmptyState`.
+    Uses are level 1 on cibo, pasto salvato and esercizio: the sort lifts them to the head (PAT-42;
+    PAT-30 «one value»); on scheda and percorso they are the value (§352 (2)).
+    **Now:** 135 rows over 34 objects; instruments bar 37, word 33, parts 13, cells 13, rail 11, skyline 11, line 7, rows 4, fan 3, band 1, tank 1, ghost 1.
+    **Open for stop A (6):** status, note, stima, origine (a ciclo's step, «dal Piano») and
+    contesto belong to **every** voce, not to one type: ORCA has no row for «voce» itself.
+    (a) recommended: an abstract object «voce» (form `voce`, no key) whose rows every voce
+    inherits — one row each, drawn by the shared Box head; (b) a row per voce type (19 copies);
+    (c) leave them as VIS-22/VIS-23 shapes and pills, outside the table. 24 notes in his data,
+    13 saltati, 3 previsti, 29 stime. **And (7):** OBJ-56 consiglio is «one sentence» while
+    VIS-111 says no free text in a Box — which wins is his.
+
+357. **27 Nov, his answers at stop A on §356 (picked in the question dialog):** (6) «Abstract
+    «voce»» — OBJ-79 «voce (ogni voce)», five rows every voce inherits: stato (ATT-140, cells),
+    nota (141), stima (142), origine (143), contesto (144); in code one shared plan `BOX_PLAN.voce`
+    (`VOCE`, as `GOAL` for the obiettivo) that the Box head draws for every type. (7) «VIS-111
+    wins» — OBJ-56 consiglio is a fix as a tile on the thing, one tap, its reason in «Perché?»,
+    never a sentence. **Stop A closed for round 1's Define** (method.md §4): next is Develop —
+    the rows grouped by instrument × level into the kit's tile kinds (§354 (2)).
+
+358. **27 Nov, Develop round 1: the tile kinds** (method.md §4 step 3; Claude's plan, his word
+    asked: a new pattern, rule 1). **Reading list** (the handoff's READ FIRST, extended by search):
+    his §176–§178, §197, §215, §231, §239, §251–§252, §256, §264, §281–§282, §286, §311,
+    §314–§315, §329, §353–§357; method.md §4, §6, §8; `orca/attributes.md` (140 rows) and
+    README; visual.md §13 (VIS-100…105); bars-study §21.0–§21.7; delta PAT-102, PAT-105, VIS-43,
+    VIS-110, VIS-111; `core/engines/view/readings.ts`, `box.ts`; `features/box/slots.ts`; kit
+    `PlanBox`, `FactRow`, `Box`, `ThingBox`, `MealBox`, `Criteria`, `Andamento`, `Cube`,
+    `DayHero`, `Nutrients`, `KinRows`, `Fascia`, `Chart`, `Done`, `MeasureView`; design.md
+    rules 0–6. **Lines it rests on:** «niente piu testo libero… TILEIFICATION. tutto nelle tile,
+    ognuna personalizzata dal suo kit in base al contesto» (§251); «si deve poter cambiare
+    qualsiasi tile che apporta un dato» (§311); «se non creiamo un kit… abbiamo costruito un
+    framework sull'astrazione» (§354); VIS-102 «one instrument per question»; method.md §4
+    Develop «unify: what objects share (one card, one instrument, one action)».
+    **Counted on the table (27 Nov, all 140 rows):** bar 0:19 1:18 · word 0:12 1:21 2:4 ·
+    skyline 0:10 1:1 · cells 0:9 1:5 · parts 1:13 · rail 0:7 1:4 · line 0:2 1:5 · rows 2:4 ·
+    fan 0:1 1:2 · band 1:1 · tank 0:1 · ghost 0:1.
+    **(1) «word» is five kinds, read off the row, not a new column** (its Reading and the
+    field's type): **choice** — a word from a list, its icon where it has one (category: ruolo,
+    gruppo, modo, ambito, livello, momento, avanza, se salti, riscaldamento, fatti, contesto,
+    origine, nome della dose, meteo; 16 rows); **scale** — a point on a scale, drawn as its
+    position (rating: prontezza, RIR, qualità, NOVA ×2, aria; 6); **number** — a count asked as
+    a name (amount: porzioni ×3, di solito ×2; 5); **flag** — on or off, a mark, never a
+    sentence (presence of a boolean: stima ×3, condizioni, da controllare; 5); **note** — his own
+    text, the one tile with words in it (nota, guida; 2). The 3 level-2 rows (perché, rispetto
+    a, come è stimato) are methods: «Perché?» (PAT-51), no tile.
+    **(2) The gap against the kit** (each instrument: where it is drawn today → what `PlanBox`
+    can take): bar — `Nutrients`, `Fascia`, the pasto's misure tiles (`MealBox` only) → PlanBox
+    only as «nutrients»; skyline — Box chip + `CriteriaTiles`, generic ✓; cells — `Done`,
+    Andamento's strip → none; parts — `Nutrients`, `IngredientTable`, `KinRows`, `Cube` →
+    «words», «rows»; rail — Box's rail on the timeline, `DayPart` → none; line — `Chart`,
+    Andamento's ground → «trend» ✓; rows — `List` of Box rows → «rows» ✓; fan, tank, band —
+    Andamento's grounds only → none; ghost — the session cube and the day's balance
+    (`DayView`), hand-drawn → none; word — `FactRow` (choice and number edited in place, §314)
+    → PlanBox «word» is a door with no edit. So 7 of 12 instruments and 3 of 5 word kinds
+    (scale, flag, note) have no slot: that is where every hand-drawn sentence comes from.
+    **(3) Options:** (a) **recommended — one `Tile` in the kit, one kind per instrument and
+    per word kind** (16 kinds), each drawn at the three levels (0 shrunk in the head, 1 a cell
+    of the box's grid, 2 its band open); `PlanSlot` is a tile kind, the engine picks it from the
+    row (instrument + reading), a type or a place never does; `FactRow`, the misure tiles,
+    `CriteriaTiles` and Andamento's panels become kinds of it, so one size, ground, gap and edit
+    rule (R-311) for all — the most coherent with VIS-111, PAT-105 and §354, the largest slice;
+    (b) keep each piece, add a `PlanBox` slot shape per missing instrument that wraps it —
+    cheaper, but the looks stay as many as the pieces (his §176 «non mi stupisce che… hai
+    semplicemente copiato») and a fact can still fall out of a tile; (c) fewer kinds (a number
+    with its bar, cells, a curve, a word), the channels inside each — fewer pieces, but it
+    undoes VIS-102's one instrument per question.
+    **Deliver, if (a):** ① the 16 kinds in `/kit` («Tile» section), each at levels 0 · 1 · 2
+    on his 27 Nov data, photos at 320 first, critic pass → his word (stop B); ② `PlanBox` draws
+    every kind at every level and the shared head draws `BOX_PLAN.voce` (OBJ-79) — `planSlots`
+    refuses a fact with no kind, the layout check for loose text (VIS-111) turned on; ③ each
+    type from its rows (T1 misura, scheda, percorso, then the rest), Q-59's deletes with it;
+    ④ the places. **Conflicts found:** ATT-09 and ATT-67 (stima of a pasto, an assunzione)
+    repeat ATT-142, and ATT-10 (a pasto's contesto) repeats ATT-144, now that every voce
+    inherits them — recommended: mark the three ✗, OBJ-79's rows carry them (one truth).
+
+359. **27 Nov, his picks on §358 (in the question dialog):** «One Tile, 16 kinds (Recommended)»
+    and «Mark the three ✗ (Recommended)». Done for the second: ATT-09, ATT-10 and ATT-67 are
+    gone from `orca/attributes.md` (their IDs stay unused), ATT-142 and ATT-144 say they absorb
+    them; in code `boxPlan` ends every voce's plan with `BOX_PLAN.voce` (a registry kind; an
+    object never takes it), so the pasto's contesto words are now OBJ-79's slot and no type
+    repeats stato, nota, stima, origine, contesto (`box.test.ts`). Undo: revert the commit.
+    Now 137 rows; word 34 (choice 15, scale 6, number 5, flag 3, note 2, method 3).
+    **Next: Deliver ①** — the 16 kinds as one kit `Tile` in `/kit`, each at levels 0 · 1 · 2 on
+    his 27 Nov data, photos at 320 first and the critic pass, then his word (stop B).
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

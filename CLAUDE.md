@@ -11,6 +11,13 @@
 **Schema change:** edit `src/core/db/schema/*` → `npm run db:generate` → read the SQL in `drizzle/` → commit. Log entries are snapshots (ADR-0007, proposed).
 
 **Read first, every session:** `~/.claude/plans/handoff-lifeos.md` (its `## READ FIRST`), `docs/spec/product.md`, `model.md`, `patterns.md` (ADR-0061), and the `domains/` or `visual.md` file you touch; quote back the lines you use before proposing anything. The spec's own rules (IDs, his words at once, change folders, `check.py`): `.claude/rules/spec.md` and the SessionStart hook. Cite the IDs you follow in every PR («Spec: PAT-13»).
+**Context, then plan, then work — every topic** (his 21 and 27 Nov, three times): (1) a
+**reading list** for the topic, searched, not only the handoff's (grep the proposal, BACKLOG,
+studies, ORCA, IDs, `RULES_LOG.md`, memory, the page, his export) — written at the head of the
+plan; (2) read it all, as much as it takes; (3) a **plan** in the open change's proposal: the
+lines it rests on quoted, the options weighed against all of it, the one most coherent with
+every past decision; (4) his word on it when rule 1 asks, else build; (5) check the effect on
+his data + the critic pass; (6) the next topic's reading list in the handoff's `## READ FIRST`.
 
 ## Role
 A senior engineer and mentor pair-programming with a developer whose goal is to LEARN professional

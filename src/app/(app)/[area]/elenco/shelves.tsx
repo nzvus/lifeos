@@ -1,7 +1,7 @@
 /**
  * Cibo · Elenco and Corpo · Elenco (map D, architecture.md §10): the area's
  * title and tabs, its shelves as chips (Cibi · Pasti salvati · Dispensa;
- * Esercizi · Tragitti, `?vista=`, the first when missing), then the shelf —
+ * Esercizi · Percorsi, `?vista=`, the first when missing), then the shelf —
  * a catalog's list with its search and sort (features/library), the pantry
  * or the routes. Decided by the agent (3 Nov, ledger UI-95). Server component.
  */
@@ -25,7 +25,7 @@ import { MODE_WORDS } from "@/features/movement-words";
 import { AREA_HREF, AREA_NAME, areaHrefs, placeHead } from "@/features/places";
 import { readLibrary } from "../../oggi/elenco/library-data";
 
-type Shelf = "cibi" | "pasti" | "dispensa" | "esercizi" | "schede" | "tragitti";
+type Shelf = "cibi" | "pasti" | "dispensa" | "esercizi" | "schede" | "percorsi";
 export const SHELVES = {
   cibo: [
     ["cibi", "Ingredienti"],
@@ -35,7 +35,7 @@ export const SHELVES = {
   corpo: [
     ["esercizi", "Esercizi"],
     ["schede", "Schede"],
-    ["tragitti", "Tragitti"],
+    ["percorsi", "Percorsi"],
   ],
 } as const satisfies Record<string, readonly (readonly [Shelf, string])[]>;
 export type ShelfArea = keyof typeof SHELVES;
@@ -78,7 +78,7 @@ export async function AreaShelves({
   } else if (shelf === "schede") {
     const routines = await readRoutines(db, owner, today, await readExercises(db, owner));
     body = <Routines routines={routines} />;
-  } else if (shelf === "tragitti") {
+  } else if (shelf === "percorsi") {
     const routes = await readRoutes(db, owner, addDays(today, -90));
     body = <Routes routes={routes} />;
   } else {
@@ -232,18 +232,18 @@ function Routines({ routines }: { routines: Awaited<ReturnType<typeof readRoutin
   );
 }
 
-/** «Tragitti» (dossiers/movement.md, slice 1): the most used first, each with its Maps link. */
+/** «Percorsi» (dossiers/movement.md, slice 1): the most used first, each with its Maps link. */
 function Routes({ routes }: { routes: Awaited<ReturnType<typeof readRoutes>> }) {
   return (
-    <section className="k-section g2" aria-label="I tuoi tragitti">
+    <section className="k-section g2" aria-label="I tuoi percorsi">
       {/* at the head, as the schede's «+ Nuova scheda» (VIS-110) */}
-      <a className="k-btn secondary" href="/corpo/tragitto/nuovo">
-        + Nuovo tragitto
+      <a className="k-btn secondary" href="/corpo/percorso/nuovo">
+        + Nuovo percorso
       </a>
       {routes.length === 0 ? (
-        <p className="k-help">Ancora nessun tragitto.</p>
+        <p className="k-help">Ancora nessun percorso.</p>
       ) : (
-        <List label="I tuoi tragitti">
+        <List label="I tuoi percorsi">
           {routes.map((r) => (
             <Box
               key={r.id}

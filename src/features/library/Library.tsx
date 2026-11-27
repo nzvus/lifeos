@@ -82,7 +82,7 @@ export function Library({
   only?: boolean;
   /** The kinds one can enter, and how many are the person's own («Tipi di tracker»). */
   trackers: { all: number; own: number };
-  /** The person's routes: how many, and its shelf's line («Tragitti»). */
+  /** The person's routes: how many, and its shelf's line («Percorsi»). */
   routes: { count: number; line: string };
   /** The foods at home and how many to buy («Dispensa»). */
   pantry: { count: number; toBuy: number };
@@ -230,11 +230,11 @@ function Index({
               entry={{
                 fam: "train",
                 of: { kind: "trip" },
-                title: "Tragitti",
+                title: "Percorsi",
                 value: F.n(routes.count, 0),
                 meta: routes.line,
-                href: "/corpo/elenco?vista=tragitti",
-                hrefLabel: "Apri i tragitti",
+                href: "/corpo/elenco?vista=percorsi",
+                hrefLabel: "Apri i percorsi",
               }}
             />
             <Box

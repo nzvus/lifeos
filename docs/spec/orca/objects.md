@@ -49,7 +49,7 @@
 | OBJ-45 | progresso | an esercizio against its past: e1RM, trend | signal | — | — | ◐ | MOD-50, TR-20…24 |
 | OBJ-46 | caffeina rimasta | caffeine left, halving every 5 h | signal | — | caffeine_left | ◐ | FD-61, FD-62 |
 | OBJ-47 | scorte di creatina | creatine stores, 0–100 % | signal | — | creatine_stores | ✓ | FD-63 |
-| OBJ-48 | movimento | windows moving · on one's feet · seated; sedentary time | signal | — | movement | ○ | reframe §12, his 20 Nov |
+| OBJ-48 | movimento | windows moving · on one's feet · seated; sedentary time | signal | — | motion | ○ | reframe §12, his 20 Nov |
 | OBJ-49 | meteo | the weather of his city, live | signal | context | weather | ✓ | BD-61, VIS-75 |
 | OBJ-50 | luce del giorno | sun and moon, the sky bands | signal | context | daylight | ✓ | VIS-61 |
 | OBJ-51 | volume per muscolo | working serie per muscle per week | signal | — | — | ✓ | TR-25 |
@@ -57,7 +57,7 @@
 | OBJ-53 | serie di giorni | consecutive days meeting a target | signal | — | — | ◐ | DT-13, bars-study §19.1 |
 | OBJ-54 | aderenza | previsto done out of previsto | signal | — | — | ◐ | PL-21, DT-02 |
 | OBJ-55 | copertura | how much of a window has data; «non so» below it | signal | — | — | ◐ | MOD-41, PRD-23, FD-41 |
-| OBJ-56 | consiglio | one sentence when off fascia or pace, fix in a tap | signal | — | — | ◐ | MOD-52, PRD-25 |
+| OBJ-56 | consiglio | a fix when off fascia or pace: a tile on the thing, one tap; its reason in «Perché?», never a sentence (VIS-111 wins, his 27 Nov §357) | signal | — | — | ◐ | MOD-52, PRD-25 |
 | OBJ-57 | contesto | one line beside a voce: «a digiuno», «pre-allenamento» | signal | — | — | ✓ | MOD-53, PAT-33 |
 | OBJ-58 | obiettivo | a measure, a window, a bound or a date to reach | reference | — | — | ✓ | MOD-42; 9 |
 | OBJ-59 | target del giorno | kcal and grams for the day, fixed per week | reference | — | — | ✓ | FD-20…24, BD-30 |
@@ -80,3 +80,4 @@
 | OBJ-76 | Come valutiamo | a voto opened all the way | place | — | — | ✓ | PAT-51, design.md (current) |
 | OBJ-77 | Palestra | a sessione live, frame session | place | — | — | ✓ | PAT-63 |
 | OBJ-78 | Aggiungi | ⊕ and its page | place | — | — | ✗ | his 20 Nov, proposal §112–§113 |
+| OBJ-79 | voce (ogni voce) | what every voce has, whatever its type: stato, nota, stima, origine, contesto; drawn by the shared Box head | voce | — | — | ◐ | his «yc» 27 Nov, proposal §357 |

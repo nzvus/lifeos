@@ -25,7 +25,7 @@ describe("catalog types in the registry (MOD-01, MOD-02)", () => {
       "assunzione",
       "esercizio",
       "scheda",
-      "tragitto",
+      "percorso",
       "tracker",
       "categoria di spesa",
       "blocco",

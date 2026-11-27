@@ -6,7 +6,7 @@
  * session, a type as a voce of that type with its defaults (an activity's category), at the
  * time `dayBlocks` gives it. Never twice: a blocco with a voce on the day — even trashed («Togli»)
  * — is not written again (the unique index on day + blocco holds it too). What cannot be written
- * (a tragitto, a saved estimate, a type whose required fields have no default, a ciclo's step
+ * (a percorso, a saved estimate, a type whose required fields have no default, a ciclo's step
  * until its blocchi exist, Q-18) stays a computed row. Days to come and past days are never
  * written (PL-41, DT-03).
  */
@@ -88,7 +88,7 @@ export async function writeDayPlan(
   if (planned.length === 0) return 0;
   const registry = kindRegistry(await readUserKinds(db, owner));
   // How an object's voce is made, from its catalog type (MOD-14 `savedFrom`): a pasto's with
-  // its lines, a scheda's as a plain session; another object (a tragitto) is not written.
+  // its lines, a scheda's as a plain session; another object (a percorso) is not written.
   const madeOf = (itemId: string) => {
     const it = input.items.get(itemId);
     return it ? (typeOfItem(it.catalog)?.savedFrom?.parts ?? null) : null;
@@ -129,7 +129,7 @@ function voceOf(
   const b = p.block!;
   const made = p.itemId ? madeOf(p.itemId) : null;
   // A blocco of an object makes a voce of that object's kind; one with no such voce (a
-  // tragitto) is not written by itself.
+  // percorso) is not written by itself.
   if (p.itemId && made === null) return null;
   const lines = p.itemId && made === "lines" ? linesOf(p.itemId) : undefined;
   if (lines === null) return null;

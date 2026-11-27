@@ -15,9 +15,9 @@ export type ElencoSection = {
   key: string;
   title: string;
   rows: readonly ElencoRow[];
-  /** «+ Nuovo tragitto», «+ Nuova categoria»: the type's own words. */
+  /** «+ Nuovo percorso», «+ Nuova categoria»: the type's own words. */
   add?: { label: string; href: string };
-  /** Said when the section has no row («Nessun tragitto archiviato»). */
+  /** Said when the section has no row («Nessun percorso archiviato»). */
   empty: string;
 };
 

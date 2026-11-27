@@ -11,12 +11,11 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 ## Needs your answer
 
 - **Q-59** *(his «yc» of 27 Nov took (a): the list is `deprecated-study.md` §1; what is left is
-  his OK on it before any delete — «per il resto yc» (§347) does not cover a delete; since §348 no ⊕ links to `/aggiungi`)* His 27 Nov, inbox (verbatim): «cosi eliminiamo anche le vecchie pagine di modifica
+  since his 27 Nov «deve invece», `yc` covers deleting code and pages (git undoes it), so (a) is taken whole; since §348 no ⊕ links to `/aggiungi`)* His 27 Nov, inbox (verbatim): «cosi eliminiamo anche le vecchie pagine di modifica
   dei cibi eccetera. inoltre molti riferimenti sono ancora a vecchie pagine dell'elenco, cosi
   come in aggiungi. tutte pagine deprecate. magari fai un controllo ed eliminale.» **Joins
   W-04** (his 15 Nov: «molte pagine hanno versioni deprecate… per modificare qualcosa
-  nell'elenco devi passare 3000 pagine») and PAT-01 (no Aggiungi page). Deleting is outside
-  «yc». (a) **recommended**: Claude lists every old page (routes under `app/(app)`, the
+  nell'elenco devi passare 3000 pagine») and PAT-01 (no Aggiungi page). (a) **recommended**: Claude lists every old page (routes under `app/(app)`, the
   Aggiungi page, the edit forms) with every link to it and what replaces it in place, shows the
   list, deletes after his OK, together with Q-58; (b) delete now what nothing links to; (c)
   keep them until the types are done.
@@ -86,6 +85,12 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   tutti i tipi e li abbiamo conformati eccetera.» (proposal §350). **Joins Q-58, R-267 (h),
   PAT-100** (T3). Waits for T1 (every type conformed); then the add in place is redesigned, not
   the rows of the old Aggiungi pasted (§348's critic pass (a)–(e) is its start).
+  His 27 Nov, inbox (verbatim): «quando clicchi aggiungi in oggi ti rimanda comunque ad
+  un'altra pagina e non è veramente in place, tra l'altro.» Checked: every row of `AddPanel`
+  (`features/add/AddHere.tsx`) is an `<a href>` to `/aggiungi/<kind>` (the old form page);
+  only a previsto's tick, water and a scheda's start act in place. The redesign opens the
+  picked row's form right there, under the row, never a page (PAT-100, his «sempre tutto in
+  place»). Placed here, not built now: his own W-16 order (after T1).
 - **W-12** His 27 Nov, on a photo of Oggi's foot (verbatim): «vedi che scifo di padding? e poi
   qualsiasi cosa compare li deve essere dimensionata correttamentre: tileification: tutte le tile
   prendono sempre tutto lo spazio in orizzontale, o si adattano a altre tile.» **Joins W-11 and
@@ -233,6 +238,10 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 
 ## Decided by Claude
+
+- **ORCA Define round 1** (proposal §354–§357, undo: revert #405's commits): 80 new attribute rows (ATT-66…144), OBJ-79 «voce» (his pick), consiglio a tile (his pick); stop A closed, Develop next.
+
+- **His «yc» of 27 Nov on §354's conflicts** (proposal §355, undo there): the signal key `motion`; «percorso» for the object in the app (pages `/corpo/percorso/…`), «tragitto» for the voce; `bedAt`/`wakeAt` kept as v1 copies; a typed price is his §221, not a conflict.
 
 - **Run of 27 Nov, sixth «ap yc»** (proposal §350–§351, undo there): his inbox triaged (W-15,
   W-16); W-15 built — the day's filters a sideways row (they scroll, a swipe on them keeps the

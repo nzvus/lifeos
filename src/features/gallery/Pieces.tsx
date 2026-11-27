@@ -303,7 +303,7 @@ export function Pieces({ open }: { open: string | null }) {
           sections={[
             {
               key: "route",
-              title: "Tragitti",
+              title: "Percorsi",
               rows: [
                 {
                   id: "1",
@@ -313,8 +313,8 @@ export function Pieces({ open }: { open: string | null }) {
                 },
                 { id: "2", name: "Casa–lavoro", meta: "a piedi · 1,1 km", href: "/kit" },
               ],
-              add: { label: "Nuovo tragitto", href: "/kit" },
-              empty: "Nessun tragitto",
+              add: { label: "Nuovo percorso", href: "/kit" },
+              empty: "Nessun percorso",
             },
             {
               key: "routine",

@@ -38,5 +38,5 @@
     "block",
     "cycle"
   ],
-  "signal": ["caffeine_left", "creatine_stores", "movement", "weather", "daylight"]
+  "signal": ["caffeine_left", "creatine_stores", "motion", "weather", "daylight"]
 }
