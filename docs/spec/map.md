@@ -28,7 +28,7 @@ One row per component. The target is one way to type each of them (VIS-86, PAT-1
 | `features/gallery/Pieces.tsx` | InPlace | /kit |
 | `features/library/BarcodeBox.tsx` | <input inputMode> | /[area]/[type]/[id]/componi, /[area]/[type]/[id], /[area]/elenco, /oggi/[type]/[id]/componi … (6) |
 | `features/library/FoodForm.tsx` | Field stepper | /[area]/[type]/[id]/componi, /[area]/[type]/[id], /[area]/elenco, /oggi/[type]/[id]/componi … (6) |
-| `features/library/RouteForm.tsx` | Field stepper | /[area]/tragitto/nuovo |
+| `features/library/RouteForm.tsx` | Field stepper | /[area]/percorso/nuovo |
 | `features/money/MovementForm.tsx` | Field time | /aggiungi/spesa, /voce/[id] |
 | `features/objects/ObjectView.tsx` | InPlace | /[area]/[type]/[id], /oggi/[type]/[id] |
 | `features/plan/ThisTime.tsx` | Field time | /[area]/[type]/[id], /oggi/[type]/[id] |
@@ -270,9 +270,9 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/[area]/ciclo/[id]` | — | redirect | 0 | 0 |
 | `/[area]/elenco` | rifinita | his «vanno bene» 20 Nov; tiles §237, sort #376 | 30 | 16 |
 | `/[area]/elenco/doppioni` | vecchia | — | 0 | 0 |
+| `/[area]/percorso/nuovo` | ? | — | 1 | 1 |
 | `/[area]/piano` | vecchia | Piano = a day of Oggi in the future (§32) | 1 | 0 |
 | `/[area]/sessione/[id]` | vecchia | the gym running; tasks E (§59) | 7 | 5 |
-| `/[area]/tragitto/nuovo` | vecchia | — | 1 | 1 |
 | `/aggiungi` | vecchia | ⊕'s sheet; PAT-60 one grammar not yet | 1 | 1 |
 | `/aggiungi/[kind]` | vecchia | — | 1 | 1 |
 | `/aggiungi/assunzione` | vecchia | the assunzioni: talk first (§236) | 0 | 0 |
@@ -301,7 +301,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/sign-up` | — | auth | 1 | 1 |
 | `/voce/[id]` | vecchia | the voce page = the composer loaded | 7 | 7 |
 
-Pages: **5** rifinite · **2** in parte · **25** vecchie.
+Pages: **5** rifinite · **2** in parte · **24** vecchie.
 
 ## 6. Components no route reaches
 Candidates to delete, each to be checked (a test, the gallery or a dynamic import may still use it).
