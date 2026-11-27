@@ -3636,6 +3636,40 @@
     (f) a session's own voto per row (the sessions' voti exist, `session-score.ts`, but cost a
     history read each).
 
+331. **27 Nov, his words on the §330 report (verbatim):** «ma scusa, tutti i grafici che abbiamo
+    fatto della palestra? dovrebbero apparire qui, da li devi prendere voti e tutto: cioè tutte
+    le considerazioni che abbiamo fatto li? tutti gli studi?» — and, while it was built: «senti,
+    ogni volta che viene aggiunto qualcosa al backlog, va visto dove metterlo, perché magari si
+    riferisce a qualche cambiamento gia in coda, o che comunque sarebbe meglio accorpare a
+    qualcosa. poi va formalizzato, fatto uno studio, dopo aver messo le mie parole "crude" nel
+    backlog, va formalizzato e preso nell'intero contesto dell'app e di tutti i cambiamenti che
+    voglio apportare di modo da non andare a caso e che sia tutto fatto con criterio,
+    altrimenti mi ritrovo a dirti ogni volta di rileggere piu contesto».
+    Read then: §141 (his «esercizi singoli magari hanno voti, le sessioni quindi sono loro
+    aggregati»; task A5), §283, §286–§289 (the cube, his picks), §298–§303 (every voto's pick
+    and its reference), bars-study §22.9. Taken as Q-57 (a) and as «the esercizio's box is the
+    cube zoomed on it».
+    **Built on #398** (decided by Claude, undo: revert the commit): (1) its voto — the
+    session's criteria (progressione, volume, sforzo, recuperi) counted on this esercizio
+    alone, in its last session (`readSessionViews` → `exercises`, A5), drawn as every voto
+    (CriteriaTiles, pickable, §298); (2) the cube of its last session cut to it
+    (`cubeOfExercise`) and opened zoomed on it (kit `Cube` `start`): its sets wide with load
+    and reps, the plan dashed, the last time faint, the record line, its e1RM over 12 weeks
+    beside; «Nel tempo» its share of each session; (3) both read only when the box opens
+    (`exercise-view.ts`, W-10); (4) the old e1RM door gone (§330 (b) fixed: the cube draws it).
+    Photos `LIFEOS/review/2026-11-27/ex-box/` (Machine chest press: voto 35; Hanging folded
+    legs raises: 55). Critic pass at 320: (a) corpo libero draws an empty cube («0 t», e1RM
+    «—»): reps are not tonnes (§289) — its own measure (reps, TR-21) is the cube's next; (b)
+    one part only: the legend pill and «Per esercizio» say nothing new — hide them with one
+    part; (c) the voto is its last session's, not yet a voto over time (§251 «voto nel
+    tempo»); (d) the sessions' tiles carry no voto each; (e) the box is long at 320: the cube
+    before the voto pushes the values below the fold — the order is his to judge.
+    The rule on the backlog → the triage skill (raw → placed → formalized) and memory
+    `backlog-raw-placed-formalized`; today's seven items redone that way (BACKLOG «Ready»).
+    Learnt: a `Write` on a path that exists replaces it — `exercise-actions.ts` (his
+    «Nuovo esercizio») was overwritten and restored from git at once; new code went to
+    `exercise-view.ts`.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

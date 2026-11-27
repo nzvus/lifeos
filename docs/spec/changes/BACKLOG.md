@@ -10,27 +10,26 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-- **Q-58** His 27 Nov, inbox (verbatim): «odio il tasto + perché richiede troppi caricamenti e troppe pagine. inoltre
-  è brutto. per ora eliminalo direi e inserisci una tile di aggiunta nella timeline alla fine
-  immagino per aggiungere, ne avevamo gia parlato. ovviamente sempre tutto in place.» Against
-  VIS-110 (his 21 Nov: «nessuna azione dovrebbe mai stare alla fine di nessuna lista»). (a)
-  **recommended**: ⊕ goes; the add tile in the timeline's head row (ListHead: search · «+»),
-  opening in place ranked for the hour (§267 (h), PAT-100); (b) the tile at the timeline's end
-  as he wrote, VIS-110 changed for the day; (c) an add tile in each part of the day (sky band).
-- **Q-59** His 27 Nov, inbox (verbatim): «cosi eliminiamo anche le vecchie pagine di modifica dei cibi eccetera.
-  inoltre molti riferimenti sono ancora a vecchie pagine dell'elenco, cosi come in aggiungi.
-  tutte pagine deprecate. magari fai un controllo ed eliminale.» Deleting pages is outside
-  «yc». (a) **recommended**: Claude lists every old page and every link to it (routes, hrefs,
-  Aggiungi), shows the list, deletes after his OK, with Q-58; (b) delete now what nothing
-  links to; (c) keep them until the types are done.
-
-- **Q-57** An esercizio's own voto (his §329 «non vedo voti»; proposal §330; `voti-study.md`
-  defines none). (a) **recommended**: its voto = the sessione's criteria cut to this esercizio
-  (progressione, sforzo, recuperi; `session-score.ts`), each session's in its tile and the last
-  one in the head, with the andamento beside it (his §251: activities have both); (b) no voto,
-  only the andamento (TR-24) and the records; (c) the voto of the whole sessions it was in.
-  Built after the pick; the box on `exercise-box` waits for his look either way.
-
+- **Q-58** (placed with W-07…W-11 in «Ready») His 27 Nov, inbox (verbatim): «odio il tasto + perché richiede troppi caricamenti e
+  troppe pagine. inoltre è brutto. per ora eliminalo direi e inserisci una tile di aggiunta
+  nella timeline alla fine immagino per aggiungere, ne avevamo gia parlato. ovviamente sempre
+  tutto in place.» **Joins PAT-01 + PAT-100** (no ⊕, no Aggiungi page, add where it will show:
+  his 20 Nov decision, never built) **and R-267 (h)** (Aggiungi in place, ranked for the hour).
+  So removing ⊕ is already his decision; open is only where the day's add tile sits — PAT-100
+  and VIS-110 say «at a time on the rail, at the head of a list», his words now «alla fine».
+  (a) **recommended**: an add tile at the head of the day (beside the date, in its row of
+  controls) and one on each empty time of the rail (VIS-62 already offers «+ aggiungi» there),
+  opening in place ranked for the hour; ⊕ goes; (b) the tile at the timeline's end, VIS-110
+  changed for the day; (c) one add tile in each part of the day (sky band).
+- **Q-59** His 27 Nov, inbox (verbatim): «cosi eliminiamo anche le vecchie pagine di modifica
+  dei cibi eccetera. inoltre molti riferimenti sono ancora a vecchie pagine dell'elenco, cosi
+  come in aggiungi. tutte pagine deprecate. magari fai un controllo ed eliminale.» **Joins
+  W-04** (his 15 Nov: «molte pagine hanno versioni deprecate… per modificare qualcosa
+  nell'elenco devi passare 3000 pagine») and PAT-01 (no Aggiungi page). Deleting is outside
+  «yc». (a) **recommended**: Claude lists every old page (routes under `app/(app)`, the
+  Aggiungi page, the edit forms) with every link to it and what replaces it in place, shows the
+  list, deletes after his OK, together with Q-58; (b) delete now what nothing links to; (c)
+  keep them until the types are done.
 - **R-291** His gym notes of 25 Nov (proposal §291), bugs to find with his data before any design:
   (a) «Quanto interrompi la sessione gym per poi riprendere, la tile è ancora della vecchia
   versione» — *built 25 Nov on #387 (§293)*; (b) «i volumi e durate e
@@ -176,6 +175,10 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Done
 
+- 2026-11-27 → his words on §330 (proposal §331): (a). **Q-57** An esercizio's own voto: «tutti i
+  grafici che abbiamo fatto della palestra? dovrebbero apparire qui, da li devi prendere voti e
+  tutto» — with his §141 («esercizi singoli magari hanno voti, le sessioni… loro aggregati»):
+  the session's criteria cut to the esercizio, built on #398.
 - 2026-11-27 → proposal §329: **R-324, Q-56 and R-322 on his account**, checked in his export of
   27 Nov 07:01: R-324 4 prices, 21 groups, 4 values; Q-56 9 of 9 prices; R-322 Filone folate
   102 µg, no iron or calcium.
@@ -256,20 +259,43 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Ready, in order
 
-- **W-07** His 27 Nov, inbox (verbatim): «la pagina tutto di elenco è vecchia, non appena finiamo tutti i tipi
-  capiamo cosa farne e come cambiarla eventualmente.» After the types (Q-41 (a)).
-- **W-08** His 27 Nov, inbox (verbatim): «e comunque i sottofiltri di ognicategoria devono essere simili, per
-  esempio l'ordinamento per uso e voto dovrebbero sempre esserci, per dirne una.» One set of
-  sort chips for every Elenco category (PAT-42); uso and voto always.
-- **W-09** His 27 Nov, inbox (verbatim): «inoltre la tile alla fine per caricare piu risultati nella pagina dovrebbe
-  prendere tutto lo schermo in larghezza.» The List's «Mostra altri» full width (PAT-40, §239).
-- **W-10** His 27 Nov, inbox (verbatim): «inoltre l'elenco è molto lento a caricarsi, è normale?» Not normal: measure
-  `/corpo/elenco` and `/oggi/elenco` server time on his data (readLibrary reads every list and
-  `readRoutines` since §330), then cut what the shown tab does not need.
-- **W-11** His 27 Nov, inbox (verbatim): «inoltre in oggi "chiudi la giornata dovrebbe prendere tutta la larghezza
-  dello schermo, dato che è fuori timeline, come le schede senza orario e cos'altro?» Everything
-  outside the rail full width («Chiudi la giornata», «Senza orario»): one rule, checked by the
-  layout spec.
+- **Placed and formalized 27 Nov** (his rule of 27 Nov: raw words → placed against the queue →
+  formalized in the whole app; triage skill). His raw words stay in each item below. The
+  study, in short: all seven are the Elenco and Oggi «in the same language» that is already
+  queued — W-04 (the Elenco old, not from the kit, too many pages, deprecated pages), W-03
+  (slow), R-267 (d) (the rest of Oggi) and (h) (Aggiungi in place), PAT-01 + PAT-100 (no ⊕,
+  no Aggiungi page — his own 20 Nov decision, §112–§113, merged in the spec, **not built**),
+  PAT-40 (§239 «+10»), PAT-42 (sort chips), VIS-110 (priority decides place). Order: Q-41 (a)
+  put the pages after the types; the types are being finished now (esercizio, §330–§331). So:
+  the measures and the small shared rules first (W-10, W-11, W-09), then ⊕'s removal with
+  the add in place (Q-58 → PAT-100), the old pages with it (Q-59, W-04), the Elenco's filters
+  and its «tutto» page last, with W-04's whole redesign (W-08, W-07).
+- **W-10** His 27 Nov, inbox (verbatim): «inoltre l'elenco è molto lento a caricarsi, è
+  normale?» **Joins W-03** («…and slow»). Not normal. Formalized: measure the server time of
+  `/corpo/elenco` and `/oggi/elenco` on his data (`readLibrary` reads every list and the
+  schede, whatever tab is shown); cut what the shown tab does not need; the esercizio's box
+  already reads its cube only on open (§331). No design change: can be done under «yc».
+- **W-11** His 27 Nov, inbox (verbatim): «inoltre in oggi "chiudi la giornata dovrebbe prendere
+  tutta la larghezza dello schermo, dato che è fuori timeline, come le schede senza orario e
+  cos'altro?» **Joins R-267 (d)** (the rest of Oggi in the same language). Formalized as one
+  rule, not per piece (his «decide per pattern»): whatever is outside the rail (the day's head
+  pieces, «Senza orario», «Chiudi la giornata», «Fine giornata») spans the full width; what is
+  on the rail keeps its column. A line in VIS-60 and a check in `e2e/layout.spec.ts`. Shown to
+  him before merge (design.md rule 3).
+- **W-09** His 27 Nov, inbox (verbatim): «inoltre la tile alla fine per caricare piu risultati
+  nella pagina dovrebbe prendere tutto lo schermo in larghezza.» **Joins PAT-40** (his §239:
+  the «+10» tile, the one action allowed at a list's end, VIS-110). Formalized: the «+10» tile
+  spans the list's full width, in every `List` (one kit change, every place at once).
+- **W-08** His 27 Nov, inbox (verbatim): «e comunque i sottofiltri di ognicategoria devono
+  essere simili, per esempio l'ordinamento per uso e voto dovrebbero sempre esserci, per dirne
+  una.» **Joins W-04** («dovrebbe essere tutto uniformato») **and PAT-42** (sort chips from the
+  type's declared keys). Formalized: every catalog type declares uso and voto among its sort
+  keys (MOD-01 registry `list.sort`); a type with no voto yet (esercizio until §331, scheda)
+  gets it from its voto (A5). One registry change, every category at once.
+- **W-07** His 27 Nov, inbox (verbatim): «la pagina tutto di elenco è vecchia, non appena
+  finiamo tutti i tipi capiamo cosa farne e come cambiarla eventualmente.» **Joins W-04 and
+  Q-41 (a)** (pages after the types). Waits for the types; then a study of the Elenco's
+  «tutto» with W-04's hierarchy (varianti, marche, grammature).
 
 - **R-324** His 26 Nov (proposal §324, verbatim there): «riempi tu tutti i valori, anche gruppo se
   puoi, e quelli che non hanno costo, metti i costi medi della lidl». Plan (Claude): (1) group —
