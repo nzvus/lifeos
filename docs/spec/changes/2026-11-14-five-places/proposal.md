@@ -3714,6 +3714,22 @@
     its own voto is not shown there (R-332); (e) «Andamento +3 % al mese» and the cube's dashed
     trend say the same twice in two forms.
 
+333. **27 Nov, his words on a photo of Oggi's foot — «Pomeriggio», «Sera», «Togli i previsti (2)»,
+    «Chiudi la giornata», the rail's indent at the left (verbatim):** «vedi che scifo di padding?
+    e poi qualsiasi cosa compare li deve essere dimensionata correttamentre: tileification:
+    tutte le tile prendono sempre tutto lo spazio in orizzontale, o si adattano a altre tile.
+    comunque alcuni cibi o oggetti in generale hanno legami deprecati, tipo le "versioni" credo
+    esistano ancora, e devi elminarle, adesso esistono genitori e figli, non "versioni" o quel
+    che è. cos'altro?»
+    Placed (his rule, §331): the padding and the width **join W-11** (outside the rail, full
+    width) as one rule — **W-12**, VIS-111 grown: a tile always fills its row, or shares it with
+    the tiles beside it; never a lone tile at its own width, never the rail's indent outside the
+    rail. The «versioni» **join ADR-0065 / MOD-23** (his 21 Nov: a pasto's parent is a line) —
+    **R-333**: the «Variante» verb, the `variants` rule and MOD-20's «variante di» go; for the 8
+    old variant pasti in his data, **Q-60**. «cos'altro?» → `deprecated-study.md` (nine kinds of
+    deprecated things, each with what replaces it and its links), which also answers Q-59 (a)'s
+    list.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

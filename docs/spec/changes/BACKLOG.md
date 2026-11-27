@@ -10,6 +10,12 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+- **Q-60** The 8 old «varianti» among his pasti (R-333, proposal §333; `deprecated-study.md` §2.1):
+  his «devi eliminarle, adesso esistono genitori e figli». (a) **recommended**: each becomes a
+  **figlio** of its base — the base as a parent line × 1, its own differences kept, nothing he
+  logged changes (ADR-0065), by a migration dry-run on his export, SQL read by him before
+  «migrate v2»; (b) each becomes a pasto of its own, the link dropped; (c) archived.
+
 - **Q-58** (placed with W-07…W-11 in «Ready») His 27 Nov, inbox (verbatim): «odio il tasto + perché richiede troppi caricamenti e
   troppe pagine. inoltre è brutto. per ora eliminalo direi e inserisci una tile di aggiunta
   nella timeline alla fine immagino per aggiungere, ne avevamo gia parlato. ovviamente sempre
@@ -42,12 +48,13 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   they are now what each esercizio's voto is judged against, so a wrong proposal is a wrong
   voto), R-311 (every stored tile edited in place; left: a text tile and a multi-choice tile in
   the kit — Muscoli, Guida), R-296 (c) (standards: cibo and esercizio done, misura and tragitto
-  left), R-312 (38 cibi without a record: he types them, Q-52 (a)).
+  left), R-312 (38 cibi without a record: he types them, Q-52 (a)), R-333 («versioni» out:
+  genitori e figli only; Q-60 for his 8 old variant pasti).
   **T2 The Elenco** (W-04 is its umbrella: from the kit, fewer pages, hierarchy, no deprecated
   pages) — first the cheap shared rules: W-10 (slow, joins W-03), W-09 («+10» full width, PAT-40);
-  then Q-59 (the old pages, with Q-58), W-08 (uso and voto in every sort), W-07 (its «tutto»).
-  **T3 Oggi in the same language** (R-267 is its umbrella) — W-11 (outside the rail full width,
-  R-267 (d)), Q-58 (⊕ out, the add in place: R-267 (h), PAT-01, PAT-100), then the day's card
+  then Q-59 (the old pages, with Q-58; the list is `deprecated-study.md`), W-08 (uso and voto in every sort), W-07 (its «tutto»).
+  **T3 Oggi in the same language** (R-267 is its umbrella) — W-11 + W-12 (outside the rail
+  full width; every tile row fills its width, R-267 (d), VIS-111), Q-58 (⊕ out, the add in place: R-267 (h), PAT-01, PAT-100), then the day's card
   (R-267 (b)(c)(e)(f), after the types), the quick bar with anything (R-267 (i)), the summary
   tiles (R-267 (g)).
   **T4 Activities beyond the gym** (Q-42 (a)) — R-296 (a) tragitti as objects, (b) steps in
@@ -55,6 +62,20 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   **T5 Process and code** — W-03 (the full review; speed with W-10), W-01 (two leftover words for
   the next change), W-02 (money/pantry: product.md §4 says «not now»; it waits for his word).
 
+- **W-12** His 27 Nov, on a photo of Oggi's foot (verbatim): «vedi che scifo di padding? e poi
+  qualsiasi cosa compare li deve essere dimensionata correttamentre: tileification: tutte le tile
+  prendono sempre tutto lo spazio in orizzontale, o si adattano a altre tile.» **Joins W-11 and
+  VIS-111** (T3). Formalized as one rule for every place: a row of tiles always spans its whole
+  width — one tile alone takes it all, several share it (each grows to fill); nothing outside
+  the rail keeps the rail's indent. A VIS-111 line, one kit rule (`k-hrow` children grow), and
+  a check in `e2e/layout.spec.ts` (a tile row narrower than its parent fails). First place:
+  Oggi's foot («Togli i previsti», «Chiudi la giornata») with W-11.
+- **R-333** His 27 Nov (verbatim): «alcuni cibi o oggetti in generale hanno legami deprecati, tipo
+  le "versioni" credo esistano ancora, e devi elminarle, adesso esistono genitori e figli, non
+  "versioni" o quel che è.» **Joins ADR-0065, MOD-23, PAT-103** (T1). Formalized: MOD-20 loses
+  «variante di (parent)»; the `variant` verb and the `variants` family rule go from esercizio
+  and scheda now (no data has them) and from pasto with Q-60; the words «variante» leave the
+  UI and the glossary's «Not» column gets them. Study: `deprecated-study.md` §1 row 1, §2.1.
 - **R-291** His gym notes of 25 Nov (proposal §291), bugs to find with his data before any design:
   (a) «Quanto interrompi la sessione gym per poi riprendere, la tile è ancora della vecchia
   versione» — *built 25 Nov on #387 (§293)*; (b) «i volumi e durate e
