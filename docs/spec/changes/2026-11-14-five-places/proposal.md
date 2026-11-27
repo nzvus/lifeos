@@ -3729,6 +3729,17 @@
     old variant pasti in his data, **Q-60**. «cos'altro?» → `deprecated-study.md` (nine kinds of
     deprecated things, each with what replaces it and its links), which also answers Q-59 (a)'s
     list.
+    **Built on #398** (decided by Claude; undo: revert the two commits): (1) R-333's safe part —
+    esercizio and scheda lose «Variante» (verb and `variants` rule; none of his had one), MOD-20
+    says «genitori e figli», the verbs test says the refusal; the pasti wait for Q-60. (2) W-11 +
+    W-12's first place: kit `.k-fillrow` (a row of tiles that spans its width: one alone takes
+    it all, several share it, too many scroll), on Oggi's foot — «Togli i previsti (n)» and
+    «Chiudi la giornata» full width, no rail indent; the day-close's question, help and refusal
+    lines are tiles (`k-infotile`, VIS-111). Measured at 320 on his data: the row 264 px, 0 px
+    from its parent's edges. Photo `LIFEOS/review/2026-11-27/foot/foot-320.png`. Not yet: the
+    rule for every tile row in the app and its layout check (W-12's next slice — a kit-wide
+    change of many photos, shown first); the Oggi server key warning seen again (pre-existing,
+    §288).
 
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
