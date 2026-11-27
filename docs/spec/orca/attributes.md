@@ -137,3 +137,8 @@
 | ATT-137 | OBJ-49 | aria | — | rating | name | word | 1 | fascia | ✓ | VIS-75; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
 | ATT-138 | OBJ-50 | ore di luce (alba → tramonto) | — | time | rhythm | rail | 1 | — | ✓ | VIS-61; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
 | ATT-139 | OBJ-66 | chiuso (ho segnato tutto) | — | done | yes/no | cells | 0 | — | ✓ | 46 day_closed; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-140 | OBJ-79 | stato (previsto · fatto · saltato) | — | done | yes/no | cells | 0 | — | ✓ | VIS-22; 1111 fatti, 13 saltati, 3 previsti; inherited by every voce (OBJ-79, his «yc» 27 Nov, proposal §357) |
+| ATT-141 | OBJ-79 | nota | — | presence | name | word | 1 | — | ◐ | 24 of 1127 voci; inherited by every voce (OBJ-79, his «yc» 27 Nov, proposal §357) |
+| ATT-142 | OBJ-79 | stima (affidabilità) | — | presence | name | word | 0 | — | ◐ | VIS-23; 29 under 1; inherited by every voce (OBJ-79, his «yc» 27 Nov, proposal §357) |
+| ATT-143 | OBJ-79 | origine (un passo di ciclo · dal Piano) | — | category | name | word | 0 | — | ◐ | PL-33; 34 steps, 0 blocchi on voci; inherited by every voce (OBJ-79, his «yc» 27 Nov, proposal §357) |
+| ATT-144 | OBJ-79 | contesto (prima o dopo l'allenamento · a digiuno) | — | category | name | word | 1 | — | ✓ | MOD-53, PAT-33; inherited by every voce (OBJ-79, his «yc» 27 Nov, proposal §357) |

@@ -239,6 +239,8 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Decided by Claude
 
+- **ORCA Define round 1** (proposal §354–§357, undo: revert #405's commits): 80 new attribute rows (ATT-66…144), OBJ-79 «voce» (his pick), consiglio a tile (his pick); stop A closed, Develop next.
+
 - **His «yc» of 27 Nov on §354's conflicts** (proposal §355, undo there): the signal key `motion`; «percorso» for the object in the app (pages `/corpo/percorso/…`), «tragitto» for the voce; `bedAt`/`wakeAt` kept as v1 copies; a typed price is his §221, not a conflict.
 
 - **Run of 27 Nov, sixth «ap yc»** (proposal §350–§351, undo there): his inbox triaged (W-15,

@@ -4145,6 +4145,14 @@
     13 saltati, 3 previsti, 29 stime. **And (7):** OBJ-56 consiglio is «one sentence» while
     VIS-111 says no free text in a Box — which wins is his.
 
+357. **27 Nov, his answers at stop A on §356 (picked in the question dialog):** (6) «Abstract
+    «voce»» — OBJ-79 «voce (ogni voce)», five rows every voce inherits: stato (ATT-140, cells),
+    nota (141), stima (142), origine (143), contesto (144); in code one shared plan `BOX_PLAN.voce`
+    (`VOCE`, as `GOAL` for the obiettivo) that the Box head draws for every type. (7) «VIS-111
+    wins» — OBJ-56 consiglio is a fix as a tile on the thing, one tap, its reason in «Perché?»,
+    never a sentence. **Stop A closed for round 1's Define** (method.md §4): next is Develop —
+    the rows grouped by instrument × level into the kit's tile kinds (§354 (2)).
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

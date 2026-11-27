@@ -28,6 +28,8 @@ export type BoxSlot = {
 
 /** The key the obiettivo's plan goes by: it has no registry type (OBJ-58, a reference). */
 export const GOAL = "goal";
+/** The key of what every voce has (OBJ-79, his «yc» 27 Nov): the shared Box head's plan. */
+export const VOCE = "voce";
 
 type Row = [
   att: string,
@@ -181,6 +183,13 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
     ["ATT-93", "advance", 1, "name", "cycle.advance"],
     ["ATT-94", "onSkip", 1, "name", "cycle.onSkip"],
     ["ATT-124", "steps", 1, "composition"],
+  ]),
+  [VOCE]: s([
+    ["ATT-140", "status", 0, "yes/no"],
+    ["ATT-141", "note", 1, "name"],
+    ["ATT-142", "estimate", 0, "name"],
+    ["ATT-143", "origin", 0, "name"],
+    ["ATT-144", "context", 1, "name"],
   ]),
   [GOAL]: s([
     ["ATT-51", "pace", 0, "reach"],
