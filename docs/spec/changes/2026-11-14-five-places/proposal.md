@@ -3768,6 +3768,24 @@
     old page's «Famiglia»), then removed in one slice. Also: `.k-fillrow` joined the one rule
     for sideways rows — CI's layout check was red on it (§241 (b)).
 
+335. **27 Nov, his words on the §334 report (verbatim):** «ok done, yc». Read as: he ran
+    `npm run variants:kin` with `--write` on production, and «yc» takes what §334 proposed
+    next. **Checked on his export of 27 Nov 09:00** (not on his word alone): 0 varianti left;
+    each of the 9 has no parent, its base as «parti da», the lines the dry run listed. #398
+    was already merged (09:01). **Built** (decided by Claude; undo: revert the commit), R-333's
+    last part for pasti: the app no longer reads a variant — `readRecipeFamily` and
+    `readRecipeChoices` read a pasto's own lines (parent lines expanded, MOD-23); gone:
+    `createVariant`, `makeVariantOf`, `resolvedParts`, `partsDiff`, `canBeVariant`, the search's
+    «variante di» / «n varianti», the pasto page's «Famiglia», `variantChanges`, «doppioni»'s
+    «Variante di» proposal for pasti (the page stays for Q-59), `setKin`'s variant guard; the
+    pasto type's family rule is `none`. Kept on purpose: `resolveParts` and its helpers, only
+    for `variantsToKin`, which the script and now **the export loader** use — an export made
+    before his run (his 06:01 file has 9) loads them as figli. Checked: the loader on his 06:01
+    file gives exactly his production result of 09:00 (220 of 220 pasto lines, every parent and
+    «parti da» link). Left for R-333's last slice: the `variant` verb in `core/verbs`, the
+    `variants` rule in the registry schema, «Variante» in the kit's `ObjectActions` and words
+    (a kit change, its photos first; no type can reach the verb today).
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

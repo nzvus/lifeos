@@ -11,7 +11,7 @@ import { planSlots } from "@/features/box/slots";
 import { readNotTwins } from "@/core/account/not-twins";
 import { readExercises, readRoutines } from "@/core/training";
 import { training } from "@/i18n/training";
-import { readFoodChoices, readRecipeChoices } from "@/core/food/catalog";
+import { readFoodChoices } from "@/core/food/catalog";
 import { exerciseTwins, twinPairs } from "@/features/library/twins";
 import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
@@ -67,11 +67,7 @@ export async function AreaShelves({
       : area === "cibo" && (shelf === "cibi" || shelf === "pasti")
         ? await (async () => {
             const foods = await readFoodChoices(db, owner, today);
-            return twinPairs(
-              foods,
-              await readRecipeChoices(db, owner, today, foods),
-              await readNotTwins(db, owner),
-            ).length;
+            return twinPairs(foods, await readNotTwins(db, owner)).length;
           })()
         : 0;
   let body: React.ReactNode;

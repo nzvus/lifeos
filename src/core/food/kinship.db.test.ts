@@ -98,17 +98,11 @@ it("a found link stepped is stored first: the same foods, the parent as a line (
   const risotto = await item("recipe", "Risotto");
   await part(risotto, 0, rice, "80");
   await part(risotto, 1, oil, "10");
-  // an ADR-0060 variant: its base's foods plus peas, stored as differences
-  const [{ id: peas }] = (await db
-    .insert(s.catalogItems)
-    .values({
-      userId: a.id,
-      catalog: "recipe",
-      name: "Risotto ai piselli",
-      parentId: risotto,
-    })
-    .returning({ id: s.catalogItems.id })) as [{ id: string }];
-  await part(peas, 0, pea, "50");
+  // a pasto with the risotto's foods plus peas, each its own line: the link is only found
+  const peas = await item("recipe", "Risotto ai piselli");
+  await part(peas, 0, rice, "80");
+  await part(peas, 1, oil, "10");
+  await part(peas, 2, pea, "50");
 
   const foods = await readFoodChoices(db, a, "2026-11-21");
   const before = (await readRecipeChoices(db, a, "2026-11-21", foods)).find(

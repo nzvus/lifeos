@@ -21,13 +21,15 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   list, deletes after his OK, together with Q-58; (b) delete now what nothing links to; (c)
   keep them until the types are done.
 
+
 ## Ready, in order
 
 - **The map (refinement of 27 Nov, his rule: raw → placed → formalized; proposal §332).** Every
   open item belongs to one of five threads; within a thread, the order below. The threads follow
   Q-41 (a) (the types first, then the pages) and Q-45 (a) (the gym, then percorsi and passi).
   **T1 The types, each box like the pasto's (MOD-62, PAT-105, PAT-107)** — now: the esercizio
-  (§329–§332, #398, his look); then misura and tragitto. Items: R-291 (b) (the gym's proposals:
+  (§329–§332, #398, his look); then misura (the pesata's box, W-13 image-14), scheda (its box
+  like the esercizio's, W-13 image) and tragitto. Items: R-291 (b) (the gym's proposals:
   they are now what each esercizio's voto is judged against, so a wrong proposal is a wrong
   voto), R-311 (every stored tile edited in place; left: a text tile and a multi-choice tile in
   the kit — Muscoli, Guida), R-296 (c) (standards: cibo and esercizio done, misura and tragitto
@@ -42,9 +44,43 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   tiles (R-267 (g)).
   **T4 Activities beyond the gym** (Q-42 (a)) — R-296 (a) tragitti as objects, (b) steps in
   increments; the effects' lanes (MOD-63). After T1.
+  **Across all threads (27 Nov, W-13)**: first the conformity check (Q-62 (a)), then each thread
+  fixes its own cases from `deprecated-study.md` §4; W-14 (the energy balance) now (Q-61 (a));
+  the water script (Q-63 (a)).
   **T5 Process and code** — W-03 (the full review; speed with W-10), W-01 (two leftover words for
   the next change), W-02 (money/pantry: product.md §4 says «not now»; it waits for his word).
 
+- **W-14** His 27 Nov, inbox (verbatim): «un'altro problem nella scheda del giorno, oltre a tutti
+  gli altri, e che il consumo non viene mostrato insime alle calorie totali, quindi non ho modo di
+  stimare deficit o surplus, e quanto ottimali sono, valutazioni su questi, recuperi o
+  dimagrimenti eccetera eccetra. e ovviamente non è che devi aggiungere queste info in una tile
+  come hai fatto fino ad adesso nonostante ti dicessi di "condensare" e quindi mostrare piu
+  informazioni grafiche in un unico grafico, ti ricordi? ne abbiamo parlato continuamente piu
+  volte.»
+  **Placed**: joins bars-study §21–§22.1 (dense instruments: one instrument per question, many
+  channels; the «tank» for energy balance), R-267 (b) (Il giorno's levels), FD-20/FD-21 (target =
+  E − deficit from the goal's pace), MOD-53 (energia engine), his photo image-4 (W-13).
+  **Today** (his photo): the kcal bar shows eaten → planned against the target and its range
+  (1.965–2.401); the consumption is a separate tile «≈ 2.360 consumo, stima» and a sentence
+  «Speso finora ≈ 1.070 kcal · a fine giornata ≈ 2.360…». So eaten and spent never meet: no
+  deficit or surplus is visible, nor judged. **Formalized** (a study to write into §22.1, photos
+  before code): the balance is a channel of the **one kcal bar**, not a tile — the day's spend E
+  as a landmark on the same scale with its ± band (an estimate, PRD-23); «speso finora» as a
+  moving mark; the gap between what is eaten (+ planned, hatched) and E is the deficit or
+  surplus, coloured by its judgement against the goal's pace (FD-21: in range · too deep · a
+  surplus); level 1 says what it means (≈ kg a week at this pace, recovery on a training day:
+  his «recuperi o dimagrimenti»). The same instrument in Andamento for a period (the mean
+  balance against the weight trend). The tile and the sentence go. Order: now, before the day's card (Q-61 (a), his «yc» 27 Nov).
+- **W-13** His 27 Nov, inbox, with 17 photos (verbatim): «le cose piu evidenti che sono deprecate
+  e vanno rifatte o sono fatte male e per esempio non sono conformi agli standard funzionali e di
+  design(come la tileification) imposti. spero lo sapessi gia». Photos:
+  `LIFEOS/review/2026-11-27/inbox-photos/`. **Placed and formalized**: `deprecated-study.md` §4,
+  one row per photo, each with the rule it breaks and its thread. About half were known
+  (R-267 (d)(e)(i), Q-58, Q-59, W-07, W-12); new: the Elenco's head (a sentence, chips on two
+  rows), «+ Nuova scheda» / «+ Nuovo …» at lists' ends, visible scrollbars, the scheda's and the
+  pesata's boxes, a sentence spilling out of the colazione's box, the e1RM wording on «Tutto»,
+  water as a cibo (Q-63), and the 8 «Variante di» in doppioni — **fixed by #399**. All break
+  five rules that have no check; the check first (Q-62 (a), his «yc» 27 Nov).
 - **W-12** His 27 Nov, on a photo of Oggi's foot (verbatim): «vedi che scifo di padding? e poi
   qualsiasi cosa compare li deve essere dimensionata correttamentre: tileification: tutte le tile
   prendono sempre tutto lo spazio in orizzontale, o si adattano a altre tile.» **Joins W-11 and
@@ -190,10 +226,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Waiting for you
 
-- **Run once on production (R-333, Q-60 (a))**: `npm run variants:kin -- --email <his account
-  email>` (dry run: read the nine lines, each must end «✓ same foods»), then the same with
-  `--write`. After it, Claude removes the core's variant reading in one slice.
-
 
 ## Decided by Claude
 
@@ -274,6 +306,29 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Done
 
+- 2026-11-27 → his «yc» (BACKLOG triage of 27 Nov): (a) for each, taken as recommended; undo: his word, nothing built yet.
+- (a) taken · **Q-61** *(W-14: the day's energy balance)* When does the balance go on the kcal bar?
+  (a) **recommended**: now, before the day's card redo — write the balance channel into
+  bars-study §22.1 (the Energia instrument), then build it on the one kcal bar wherever it is
+  drawn (Il giorno, a period, a meal against the day), photos at 320 first. It is a fact the app
+  computes and does not show, not a restyle, so it does not wait for the types; (b) with the
+  day's card after the types (R-267 (b), Q-41 (a)).
+- (a) taken · **Q-62** *(W-13: the systemic part)* A conformity check for the five rules his photos break.
+  (a) **recommended**: one check in `e2e/layout.spec.ts` over every current page at 320, with
+  his data shape: a text node outside a tile (VIS-111), an action after a list's last row
+  (VIS-110), a tile row narrower than its parent or cut (W-12), a visible scrollbar or a ‹ ›
+  arrow (VIS-06, VIS-63), a child outside its box (overflow). It lists every case per page; CI
+  fails on a new one, with a baseline that only shrinks, like lint. «The same fact twice» cannot
+  be measured: it stays in the critic pass (design.md rule 6). Then each thread fixes its own
+  cases; (b) no check: each place fixed when its thread reaches it.
+- (a) taken · **Q-63** *(W-13, image-9: water twice)* «Acqua» is a **cibo** in his data (0 kcal, logged in
+  grams as an assunzione, «Acqua 150 g») and also the water tracker (ml). (a) **recommended**:
+  one water — a script, dry run first, turns the cibo's voci into water voci (1 g = 1 ml) and
+  archives the cibo; he runs it with `--write` (as `variants:kin`); (b) keep both (a drink with
+  a name stays a cibo).
+- 2026-11-27 → his run of `npm run variants:kin --write` on production («ok done, yc», proposal
+  §335), checked on his 09:00 export: 0 varianti left, the 9 are figli or pasti of their own.
+  The core's variant reading went in the next slice; an older export loads them as figli.
 - 2026-11-27 → his «per il resto yc» (proposal §334): (a). **Q-60** The 8 old «varianti» among his pasti (R-333, proposal §333; `deprecated-study.md` §2.1):
   his «devi eliminarle, adesso esistono genitori e figli». (a) **recommended**: each becomes a
   **figlio** of its base — the base as a parent line × 1, its own differences kept, nothing he

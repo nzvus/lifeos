@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { FoodChoice, RecipeChoice } from "@/core/food/choices";
-import { collapseBrands, withVariants } from "./LinePicks";
+import type { FoodChoice } from "@/core/food/choices";
+import { collapseBrands } from "./LinePicks";
 
 const c = (key: string, brand: string | null): FoodChoice => ({
   key,
@@ -13,14 +13,6 @@ const c = (key: string, brand: string | null): FoodChoice => ({
   uses: 0,
   lastQty: null,
 });
-const r = (recipeId: string, baseId?: string): RecipeChoice => ({
-  key: "recipe:" + recipeId,
-  recipeId,
-  name: recipeId,
-  parts: [],
-  uses: 0,
-  ...(baseId ? { baseId } : {}),
-});
 
 describe("the composer's family picks (ADR-0060)", () => {
   it("a food with brands shows once, a brand only when named", () => {
@@ -29,19 +21,6 @@ describe("the composer's family picks (ADR-0060)", () => {
     expect(collapseBrands(found, "passata mutti").map((x) => x.key)).toEqual([
       "p",
       "p:m",
-    ]);
-  });
-
-  it("variants come right after their base, which says how many it has", () => {
-    const out = withVariants([
-      r("Gelato al pistacchio", "Gelato"),
-      r("Avena"),
-      r("Gelato"),
-    ]);
-    expect(out.map((x) => [x.r.recipeId, x.variants, x.under])).toEqual([
-      ["Avena", 0, null],
-      ["Gelato", 1, null],
-      ["Gelato al pistacchio", 0, "Gelato"],
     ]);
   });
 });

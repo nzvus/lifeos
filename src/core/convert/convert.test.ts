@@ -10,7 +10,7 @@ import * as s from "../db/schema";
 import { createTestDb, createTestUser, type TestDb } from "../db/test-db";
 import type { V1Export, V1Row } from "./context";
 import { convert, ConvertError } from "./convert";
-import { loadFile, parentsFirst, replaceFile } from "./load";
+import { loadFile, parentsFirst, replaceFile, withoutVariants } from "./load";
 
 const fixture = (): V1Export =>
   JSON.parse(
@@ -252,6 +252,66 @@ describe("parentsFirst", () => {
         ["parentId"],
       ),
     ).toThrow(/loop/);
+  });
+});
+
+// R-333 (his §333, Q-60 (a)): a file made before his varianti became figli loads them as figli.
+describe("an old file's varianti become figli (R-333)", () => {
+  const item = (id: string, catalog: string, parentId: string | null = null) => ({
+    id,
+    catalog,
+    parentId,
+    basedOnId: null,
+    name: id,
+  });
+  const part = (
+    itemId: string,
+    position: number,
+    partItemId: string,
+    quantity: string,
+  ) => ({
+    userId: "u",
+    itemId,
+    position,
+    partItemId,
+    quantity,
+    unit: "g",
+    defaults: {},
+  });
+  const tables = {
+    catalog_items: [
+      item("milk", "food"),
+      item("whey", "food"),
+      item("pist", "food"),
+      item("brand", "product", "milk"),
+      item("gelato", "recipe"),
+      item("pistacchio", "recipe", "gelato"),
+    ],
+    catalog_parts: [
+      part("gelato", 0, "milk", "400"),
+      part("gelato", 1, "whey", "15"),
+      part("pistacchio", 0, "pist", "40"),
+    ],
+  };
+  it("the variant is the base × 1 and what it adds, its base kept as «parti da»", () => {
+    const out = withoutVariants(tables);
+    const kid = out.catalog_items.find((i) => i.id === "pistacchio")!;
+    expect([kid.parentId, kid.basedOnId]).toEqual([null, "gelato"]);
+    expect(
+      out.catalog_parts
+        .filter((p) => p.itemId === "pistacchio")
+        .map((p) => [p.position, p.partItemId, p.quantity]),
+    ).toEqual([
+      [0, "gelato", "1"],
+      [1, "pist", "40"],
+    ]);
+    // a level (a marca under its cibo) is not a variant; the base keeps its lines
+    expect(out.catalog_items.find((i) => i.id === "brand")!.parentId).toBe("milk");
+    expect(out.catalog_parts.filter((p) => p.itemId === "gelato")).toHaveLength(2);
+  });
+  it("a file with none comes back as it is", () => {
+    const none = { ...tables, catalog_items: tables.catalog_items.slice(0, 5) };
+    expect(withoutVariants(none)).toBe(none);
   });
 });
 

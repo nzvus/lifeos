@@ -182,11 +182,10 @@ const DECLARED: CatalogTypeInput[] = [
     area: "Cibo",
     hue: "food",
     storage: { table: "catalog_items", catalog: "recipe" },
-    family: { rule: "variants" },
+    // no variants: genitori e figli, a parent is a line (his §333, R-333; MOD-23)
+    family: { rule: "none" },
     lines: { type: "food" },
     capture: "composer",
-    // no «Variante»: genitori e figli (his §333, R-333); his old ones become figli
-    // (`npm run variants:kin`), read as variants until then (`family`)
     verbs: [...ALL, "saveAs"],
     list: NAME,
     savedFrom: { kind: "meal", parts: "lines" },

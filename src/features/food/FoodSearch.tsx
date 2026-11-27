@@ -14,7 +14,7 @@ import {
   type FoodChoice,
   type RecipeChoice,
 } from "@/core/food/choices";
-import { collapseBrands, recipeMeta, withVariants } from "./LinePicks";
+import { collapseBrands, recipeMeta } from "./LinePicks";
 
 type Row = FindItem & { food?: FoodChoice; recipe?: RecipeChoice };
 
@@ -85,11 +85,11 @@ export function FoodSearch({
 }) {
   if (tab === "meals") {
     const rows = (rs: readonly RecipeChoice[]): Row[] =>
-      withVariants(rs).map(({ r, variants, under }) => ({
+      rs.map((r) => ({
         id: r.key,
         name: r.name,
         uses: r.uses,
-        meta: recipeMeta(r, variants, under, by),
+        meta: recipeMeta(r, by),
         recipe: r,
       }));
     return (

@@ -44,3 +44,35 @@ Deleting is his OK (Q-59; «yc» never covers a delete). Counts read from the co
 His data is never deleted: archived things stay in history; a page going away never removes a
 voce. Every route removed keeps a redirect to its new place for one release (old links from his
 phone's history).
+
+## 4. His 17 photos of 27 Nov (W-13) — what each shows, the rule it breaks, where it goes
+His words (inbox, 27 Nov, verbatim): «le cose piu evidenti che sono deprecate e vanno rifatte o
+sono fatte male e per esempio non sono conformi agli standard funzionali e di design(come la
+tileification) imposti. spero lo sapessi gia». Photos: `LIFEOS/review/2026-11-27/inbox-photos/`
+(his phone and PC, after his variants:kin run). Read by Claude one by one, 27 Nov.
+«Known» = already in this study or the backlog; «new» = not written anywhere before.
+
+| Photo | What it shows | Rule it breaks | Known? | Goes to |
+|---|---|---|---|---|
+| image-12 | Cena previsto on Oggi: criteria row cut at the right («varietà», a 4th tile half shown); an empty tile beside the title; «previsto» as its own full-width tile + loose pill «solo questo giorno»; «Togli i previsti (1)» an outline button | W-12 (rows fill), VIS-22 (previsto is the box's shape, not a word), VIS-111, no repeats (§grow-in-place) | foot: §9; the rest **new** | T3, R-267 (d) |
+| image-10, image-11 | «Possibili doppioni (8)»: the 8 were the old varianti proposed again as «Variante di» (after his run they had no base, so the detector found them) | R-333 | new, **fixed by #399** (no pasto proposal) | page: §1 row 6, Q-59 |
+| image-1 | «+ Nuova scheda» at the list's end | VIS-110 (actions at the head, ListHead) | rule known, place **new** | T2, the systemic check (Q-62) |
+| image-2 | Elenco head: a free sentence «gli esercizi di una sessione, in ordine»; area and type chips as big buttons on two rows | VIS-111; «many buttons scroll sideways, never wrap» (§everything-in-place); ADR-0063 (area = a filter) | **new** | T2, W-07 |
+| image-3 | Week strip with ‹ › arrows; «Novembre · sett. 48» as text | VIS-63 (no arrows on touch, swipe) | R-267 (d)(e) | T3 |
+| image-6 | Piano: cicli as plain rows, «+ Nuovo ciclo» at the end, area chips | §105–§106 (obsolete), VIS-110 | §1 row 7 | after the types (Q-41 (a)) |
+| image-7 | ⊕ on Oggi; the quick bar with a visible scrollbar, «Modifica» a loose link, chips | PAT-01/PAT-100 (no ⊕), VIS-06 (no scrollbar on phone), VIS-111 | ⊕: §1 row 2; bar: R-267 (i); scrollbar **new** | T3, Q-58 |
+| image-15 | Three water voci on the rail as narrow boxes «07:09 250 ml»; their coloured head strips look clipped at the top | overflow per box (to measure at 320) | **new, unconfirmed** (the crop may cut them) | T3, the check |
+| image (schede) | Each scheda a big glowing box: title in a tile, «18 volte in 90 giorni» free text, its esercizi as chips with a visible scrollbar | §332 (one box, like the cibo's: icon left, voto right, open in place), VIS-111, VIS-06 | scheda as a type: T1 «then…»; the look **new** | T1 (scheda after esercizio) |
+| image-4 | «Il giorno»: four thin macro bars **and** the big macro rows (twice); a tile row (meteo, «≈ 2.360 consumo, stima», sonno, creatina); «di cui 1.051 kcal previste», «Ricalcola la settimana», «media della settimana», the goal line and «Speso finora… tarato sulle tue pesate» as sentences; criteria row cut («pr») | no repeats, VIS-111, W-12, dense instruments (§21: one instrument per question) | R-267 (b)(c)(g), §272 | T3; energy: **W-14** |
+| image-5 | Elenco «Tutto»: «I cataloghi» boxes with sentences; an «Aggiungere» section (a list of creation actions); «Tipi di tracker»; Tracker and Cicli with «+ Nuovo …» at the end; «record ed e1RM» (the e1RM wording dropped in §334) | W-07, PAT-100 (no place for an action), VIS-110, §334 | W-07; the e1RM word **new** | T2 |
+| image-8 | Aggiungi (⊕'s sheet): rows with sentence metas, «Per te» repeating the day's previsti with «Fatto», «La ricerca non trova?» creation at the end, «Chiudi» at the end | PAT-01/PAT-100, VIS-110, no repeats | §1 row 2 | T3, Q-58 |
+| image-9 | «Al volo» sheet: a pop-up; «Niente di fissato.»; «Fissa» per row; only assunzioni. Data: «Acqua 150 g» is a **cibo** (0 kcal, in grams) beside the water tracker in ml | everything in place (no pop-ups), R-267 (i) («non solo assunzioni»), one name per idea | sheet: R-267 (i); water twice **new** | T3; the water: his data, Q-63 |
+| image-13 | Colazione done: a sentence «non è u…» spills out over the right edge; criteria row cut; loose pill «prima dell'allenamento» | overflow per box, W-12, VIS-111 | **new** (a bug: text outside its box) | T3, the check |
+| image-14 | Pesata: «A digiuno sì · Dopo il bagno sì · Dopo l'allenamento no» as big tiles with a «›» arrow; the pill «a digiuno» repeats the tile; the bin alone on a full row; Sonno's voto chip clipped at the right | no repeats, VIS-111, everything in place (no arrows), W-12 | **new** | T1 (misura, the next type) |
+| image-16 | Come valutiamo: help sentences everywhere, «Mancano 16 giorni: …» under each box as text, ⊕, «Salva i pesi» a dimmed primary | VIS-111, PAT-01 | the sliders vs product.md §4: design.md «Open» | T3 / with the types' voti |
+
+**What they share (the systemic part, his W-04 «regole ferree»).** Five rules account for every
+photo: (1) free text outside a tile (VIS-111); (2) an action at a list's end or on a page of its
+own (VIS-110, PAT-100); (3) a tile row that does not fill its width or is cut (W-12); (4) the
+same fact twice (no repeats); (5) a scrollbar or an arrow on the phone (VIS-06, VIS-63). Each is
+already a rule; none has a check, so each comes back. Q-62 asks for the check.

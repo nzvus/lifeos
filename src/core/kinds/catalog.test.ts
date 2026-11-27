@@ -44,7 +44,7 @@ describe("catalog types in the registry (MOD-01, MOD-02)", () => {
       if (t.family.rule === "levels" && t.family.parent)
         expect(catalogType(t.family.parent)).toBeDefined();
     expect(catalogType("product")?.family).toEqual({ rule: "levels", parent: "food" });
-    expect(catalogType("recipe")?.family).toEqual({ rule: "variants" });
+    expect(catalogType("recipe")?.family).toEqual({ rule: "none" });
   });
 
   it("refuses «Variante» without the variants rule, and «Salva come» without lines", () => {

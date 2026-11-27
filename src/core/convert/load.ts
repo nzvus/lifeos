@@ -10,12 +10,14 @@
  * (v1's conversion, a v2 export before 0006) gets their catalog rows first (`withCycleItems`).
  * An item's `basedOnId` is provenance only (core/catalog/family.ts) and may close a loop — a
  * pasto based on its own variant, his export of 6 Nov — so it is written after the rows are in,
- * and unhooked before they go (DT-40, DT-41).
+ * and unhooked before they go (DT-40, DT-41). A file made before his varianti became figli (his
+ * export of 27 Nov 06:01; R-333) gets them converted as `npm run variants:kin` did (`withoutVariants`).
  */
 import { and, eq, getTableColumns, getTableName, sql, type Column } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT, PgTable } from "drizzle-orm/pg-core";
 import type { V2File, V2TableKey } from "./file";
 import { V2_TABLES, withCycleItems, type Legacy } from "./file";
+import { variantsToKin, type FamilyItem, type Part } from "../catalog/family";
 
 const SELF: Partial<Record<V2TableKey, string[]>> = {
   catalog_items: ["parentId"],
@@ -50,6 +52,62 @@ export function parentsFirst<T extends Record<string, unknown>>(
   };
   for (const r of rows) visit(r, new Set());
   return out;
+}
+
+type Row = Record<string, unknown>;
+
+/**
+ * An old file's variant pasti as kin (R-333, `variantsToKin`): each one's lines replaced by the base
+ * × 1 and what it adds (or its resolved lines), its parent cleared, its base kept as `basedOnId`.
+ * The foods every pasto counts stay the same. A file with none comes back as it is. Pure.
+ */
+export function withoutVariants<
+  T extends { catalog_items: unknown[]; catalog_parts: unknown[] },
+>(tables: T): T {
+  const rows = tables.catalog_items as Row[];
+  const pasti = new Map<string, FamilyItem>(
+    rows
+      .filter((r) => r["catalog"] === "recipe")
+      .map((r) => [
+        String(r["id"]),
+        {
+          id: String(r["id"]),
+          catalog: "recipe",
+          parentId: typeof r["parentId"] === "string" ? r["parentId"] : null,
+        },
+      ]),
+  );
+  const parts = tables.catalog_parts as Row[];
+  const own = new Map<string, Part[]>();
+  for (const r of [...parts].sort(
+    (a, b) => Number(a["position"]) - Number(b["position"]),
+  ))
+    own.set(String(r["itemId"]), [
+      ...(own.get(String(r["itemId"])) ?? []),
+      {
+        partItemId: String(r["partItemId"]),
+        quantity: (r["quantity"] as string | null) ?? null,
+        unit: (r["unit"] as string | null) ?? null,
+        defaults: (r["defaults"] as Record<string, unknown>) ?? {},
+      },
+    ]);
+  const plans = variantsToKin(pasti, (id) => own.get(id) ?? []);
+  if (plans.length === 0) return tables;
+  const by = new Map(plans.map((p) => [p.id, p]));
+  return {
+    ...tables,
+    catalog_items: rows.map((r) => {
+      const p = by.get(String(r["id"]));
+      return p ? { ...r, parentId: null, basedOnId: p.baseId } : r;
+    }),
+    catalog_parts: [
+      ...parts.filter((r) => !by.has(String(r["itemId"]))),
+      // every row gets the owner when it goes in (insertAll)
+      ...plans.flatMap((p) =>
+        p.lines.map((l, position) => ({ itemId: p.id, position, ...l })),
+      ),
+    ],
+  };
 }
 
 type AnyDb = PgDatabase<PgQueryResultHKT, Record<string, unknown>>;
@@ -104,10 +162,12 @@ export async function replaceFile(
 
 async function insertAll(tx: Tx, file: V2File, userId: string): Promise<void> {
   // an old file's Piano tables (gone since 0011) only make its cicli; they are not loaded
-  const tables = withCycleItems(
-    file.tables,
-    file.tables as unknown as Legacy,
-    file.exportedAt || new Date().toISOString(),
+  const tables = withoutVariants(
+    withCycleItems(
+      file.tables,
+      file.tables as unknown as Legacy,
+      file.exportedAt || new Date().toISOString(),
+    ),
   );
   {
     for (const key of Object.keys(V2_TABLES) as V2TableKey[]) {
