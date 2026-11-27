@@ -81,6 +81,8 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   `DATABASE_URL='<direct URL>' npm run fill:foods -- scripts/data/foods-fill-2026-11-27-q56.json --email <your app email>`,
   read the 9 «+» lines (each a new marca and pack with its Open Prices shop, date and link), then
   again with `--write`. Run R-324's first if not yet (any order works).
+- **R-322, on your account:** the fifth file, the same way:
+  `foods-fill-2026-11-27-r322.json` (3 «+» lines on Filone rustico: folate, iron, calcium).
 - **R-324, on your account:** the third file, as the first two:
   `DATABASE_URL='<direct URL>' npm run fill:foods -- scripts/data/foods-fill-2026-11-26-r324.json --email <your app email>`,
   read the «+» lines (25: 21 groups, 4 label values, 4 prices), then again with `--write`.
@@ -91,6 +93,8 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   Prices in Italian shops (the other 50 cibi have no same-food Italian price there, left
   empty, PRD-22), the marca the product's brand; «Valore per euro» now read on Oggi's meals,
   a cibo's page and Andamento's «Cibo», one reference (`valueRefOf`).
+  Then his «ap i said. yc» (§328): Filone rustico's US-enriched values corrected by a fifth
+  file; an esercizio's choices can go back to «—».
 - **Run of 26 Nov night, «ap yc»** (#396; each undo in proposal §326): R-324 — a group for the
   21 cibi with none (from the name), the 4 empty label values from USDA, 4 Lidl prices on a new
   «Lidl» marca and pack; `fill:foods` reads «groups» and «prices» rows. The rest of the prices:

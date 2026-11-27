@@ -3567,6 +3567,22 @@
     48 → 54, 72 → 70); Andamento «Cibo» 30 giorni 55 → 57. Tests in `score.test.ts`. Undo:
     revert the two commits.
 
+328. **27 Nov, his «ap i said. yc»: the run goes on to 5 jobs** (decided by Claude).
+    (4) §322's named gap: only «Filone rustico (Certossa)» holds values from the US enriched
+    «Bread, Italian» (174913: 18 µg added folic acid); «Pane rustico» and «Gallette di mais»
+    kept their older estimates, and «Snacks, corn cakes» has no folic acid. A fifth file,
+    `foods-fill-2026-11-27-r322.json`: folate 132 → 102 µg (the record's food folate, without
+    the folic acid), iron 3,45 mg and calcium 105 mg taken out (§322's rule). `fill:foods` has
+    «correct» rows: a value changes only while its source is still Claude's fill, so a value he
+    typed is kept. On his local data: 3 written, a second run 0; Filone's voto 64 → 62.
+    Undo: type the values back, or re-run the first fill (it fills empty values).
+    (5) §315's «not covered»: an esercizio's Movimento, Attrezzo and Lati start their drop-down
+    with «—» (the tile's own «not set», no new word); a pick saves none (learnt again, or from
+    the attrezzo, TR-02), «Salvato · Annulla» puts it back. The kit's choice takes `none`; a
+    cibo's group has none (every cibo has one, §324). Checked on his local data at 320:
+    Hanging folded legs raises · Movimento → «—», kept after a reload, then set back. Photo
+    `LIFEOS/review/2026-11-27/ex-none-320.png`. Undo: revert the commit.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
