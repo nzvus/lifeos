@@ -10,25 +10,8 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-- **Q-60** The 8 old «varianti» among his pasti (R-333, proposal §333; `deprecated-study.md` §2.1):
-  his «devi eliminarle, adesso esistono genitori e figli». (a) **recommended**: each becomes a
-  **figlio** of its base — the base as a parent line × 1, its own differences kept, nothing he
-  logged changes (ADR-0065), by a migration dry-run on his export, SQL read by him before
-  «migrate v2»; (b) each becomes a pasto of its own, the link dropped; (c) archived.
-
-- **Q-58** (placed with W-07…W-11 in «Ready») His 27 Nov, inbox (verbatim): «odio il tasto + perché richiede troppi caricamenti e
-  troppe pagine. inoltre è brutto. per ora eliminalo direi e inserisci una tile di aggiunta
-  nella timeline alla fine immagino per aggiungere, ne avevamo gia parlato. ovviamente sempre
-  tutto in place.» **Joins PAT-01 + PAT-100** (no ⊕, no Aggiungi page, add where it will show:
-  his 20 Nov decision, never built) **and R-267 (h)** (Aggiungi in place, ranked for the hour).
-  So removing ⊕ is already his decision; open is only where the day's add tile sits — PAT-100
-  and VIS-110 say «at a time on the rail, at the head of a list», his words now «alla fine».
-  (a) **recommended**: an add tile at the head of the day (beside the date, in its row of
-  controls) and one on each empty time of the rail (VIS-62 already offers «+ aggiungi» there),
-  opening in place ranked for the hour; ⊕ goes; (b) the tile at the timeline's end, VIS-110
-  changed for the day; (c) one add tile in each part of the day (sky band).
-
-- **Q-59** His 27 Nov, inbox (verbatim): «cosi eliminiamo anche le vecchie pagine di modifica
+- **Q-59** *(his «yc» of 27 Nov took (a): the list is `deprecated-study.md` §1; what is left is
+  his OK on it before any delete)* His 27 Nov, inbox (verbatim): «cosi eliminiamo anche le vecchie pagine di modifica
   dei cibi eccetera. inoltre molti riferimenti sono ancora a vecchie pagine dell'elenco, cosi
   come in aggiungi. tutte pagine deprecate. magari fai un controllo ed eliminale.» **Joins
   W-04** (his 15 Nov: «molte pagine hanno versioni deprecate… per modificare qualcosa
@@ -207,6 +190,10 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Waiting for you
 
+- **Run once on production (R-333, Q-60 (a))**: `npm run variants:kin -- --email <his account
+  email>` (dry run: read the nine lines, each must end «✓ same foods»), then the same with
+  `--write`. After it, Claude removes the core's variant reading in one slice.
+
 
 ## Decided by Claude
 
@@ -287,6 +274,23 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Done
 
+- 2026-11-27 → his «per il resto yc» (proposal §334): (a). **Q-60** The 8 old «varianti» among his pasti (R-333, proposal §333; `deprecated-study.md` §2.1):
+  his «devi eliminarle, adesso esistono genitori e figli». (a) **recommended**: each becomes a
+  **figlio** of its base — the base as a parent line × 1, its own differences kept, nothing he
+  logged changes (ADR-0065), by a migration dry-run on his export, SQL read by him before
+  «migrate v2»; (b) each becomes a pasto of its own, the link dropped; (c) archived.
+  *Built: `npm run variants:kin`; his run in production is under «Waiting for you».*
+- 2026-11-27 → his «per il resto yc» (proposal §334): (a), to build next in T3 (Oggi). **Q-58** (placed with W-07…W-11 in «Ready») His 27 Nov, inbox (verbatim): «odio il tasto + perché richiede troppi caricamenti e
+  troppe pagine. inoltre è brutto. per ora eliminalo direi e inserisci una tile di aggiunta
+  nella timeline alla fine immagino per aggiungere, ne avevamo gia parlato. ovviamente sempre
+  tutto in place.» **Joins PAT-01 + PAT-100** (no ⊕, no Aggiungi page, add where it will show:
+  his 20 Nov decision, never built) **and R-267 (h)** (Aggiungi in place, ranked for the hour).
+  So removing ⊕ is already his decision; open is only where the day's add tile sits — PAT-100
+  and VIS-110 say «at a time on the rail, at the head of a list», his words now «alla fine».
+  (a) **recommended**: an add tile at the head of the day (beside the date, in its row of
+  controls) and one on each empty time of the rail (VIS-62 already offers «+ aggiungi» there),
+  opening in place ranked for the hour; ⊕ goes; (b) the tile at the timeline's end, VIS-110
+  changed for the day; (c) one add tile in each part of the day (sky band).
 - 2026-11-27 → his words on §330 (proposal §331): (a). **Q-57** An esercizio's own voto: «tutti i
   grafici che abbiamo fatto della palestra? dovrebbero apparire qui, da li devi prendere voti e
   tutto» — with his §141 («esercizi singoli magari hanno voti, le sessioni… loro aggregati»):

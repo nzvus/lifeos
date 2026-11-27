@@ -3741,6 +3741,33 @@
     change of many photos, shown first); the Oggi server key warning seen again (pre-existing,
     §288).
 
+334. **27 Nov, his words on §333 (verbatim):** «assicurati anche che quelle feature che
+    riguardavano le varianti siano elimminate o rifatte coerentemente se ncessario. comunque vedo
+    che hai ancora problemi coi padding delle cose nelle tile, ti avevo detto di non fare un
+    padding cosi eccessivo lungo i lati, te lo avevo gia detto per i pasti, adesso per gli
+    esercizi. e poi non mi serve a nulla sapere i kg, non me ne faccio nulla» — and «per il resto
+    yc» (Q-58 (a), Q-59 (a), Q-60 (a)).
+    **Built on #398** (decided by Claude; undo: revert each commit): (1) **padding**: his §205
+    rule (tiles 5 px from the contour) lost to `.k-row.dense .k-box.train` (12 px) and the bars
+    band gave tile rows and the cube 10 px more — now every banded box 5 px in whatever its
+    family, tile rows and the cube's chips without side padding, the cube's inside 5 px;
+    measured at 320: every row 5 px from both sides (was 12–22), the cube's chips 10/10 (were
+    −2/10). Gallery photo `cosa-box-320` retaken (only the esercizio sample moved). (2) **The
+    kg**: read as the e1RM — an estimate in kg he never lifts: gone from the esercizio's row
+    (the row's number follows the sort as a cibo's: «Più usati» «n volte» in 30 days) and the
+    box's «Record» tile; the sorts are «Più usati · Nome · Voto» (W-08). Kept: the real loads
+    (carico massimo, «Di solito», the sets) and the cube's own e1RM panel (his §289 pick) — his
+    to say if «i kg» meant those too. (3) **The varianti** (R-333, Q-60 (a)): `variantAsKin`
+    (the base × 1 and what it adds; its resolved lines when it removes or lowers a food) and
+    `npm run variants:kin` (dry run first, each pasto's foods checked equal before and after,
+    any difference stops it). On his 27 Nov export: 9 varianti (one archived), 7 figli, 2 with
+    their own lines (Purè e Ragù: Ragù × 1 + Purè × 1), 0 differences; written locally, a
+    second run finds nothing. The creation paths are gone: «Variante» on pasti, `?variante=`,
+    `createVariantSaved`, the composer's «variante di». Left until his run in production: the
+    core's variant reading (`resolveParts`, `createVariant`, the search's «variante di», the
+    old page's «Famiglia»), then removed in one slice. Also: `.k-fillrow` joined the one rule
+    for sideways rows — CI's layout check was red on it (§241 (b)).
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
