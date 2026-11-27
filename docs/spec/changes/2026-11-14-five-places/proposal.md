@@ -3545,6 +3545,28 @@
     Macinato 36. Also: both earlier fills are on his account, vitamin A on 91 cibi, the three
     cooked marche there (R-312's check, done).
 
+327. **27 Nov, «ap yc»: Q-56 (a) and «Valore per euro» read everywhere** (decided by Claude).
+    (1) `scripts/data/foods-fill-2026-11-27-q56.json`: of the 59 cibi still without a price,
+    9 have a price in Open Prices from an Italian shop for the same food, full price, a stated
+    size (all 1 734 Italian prices read, 27 Nov): Crostatine › Mulino Bianco 400 g 2,76 €
+    (Esselunga), Ketchup › Heinz 250 g 2,05 €, Maionese › Calvé 142 g 1,40 € (its label's
+    grams), Miele › Coop 400 g 4,95 €, Noci › Fruttabella 500 g 8,90 €, Semi di girasole ›
+    Baule Volante 250 g 2,25 €, Granella di nocciole › Gioie di frutta 125 g 2,79 €, Aceto
+    balsamico › Due Vittorie 250 ml 7,59 €, Salsa di soia › Coop 150 ml 2,59 €; each with its
+    price id, shop, date and link. The marca is the product's brand (Q-56 (a): «Lidl» only
+    where it is Lidl). Left out: near foods (shelled almonds for «a lamelle», dado for Gran
+    Brodo, granulated garlic, smoked paprika), discounted prices, sizes not stated; the other
+    50 stay without a price (PRD-22). His barcodes (Lidl's Sondey, Vitasia, Campo Largo…) have
+    no price there. Undo: do not run it, or type over a price on its pack tile.
+    Checked on his local data: 9 written, a second run writes 0; Ketchup › Heinz 8,20 €/kg,
+    Balsamico 30,36 €/l, Noci 17,80 €/kg on their pages.
+    (2) §325's «not yet»: the reference (`valueRefOf`, `features/day/score.ts`, the 80th
+    percentile of his priced cibi) is now read by Oggi's meals, a cibo's page and Andamento's
+    «Cibo» (each day against its own targets), as by the Elenco. On his days 24–26 Nov: 4, 5
+    and 3 meals now judged on «valore» (before: none), voti moved by up to 6 (27 → 32,
+    48 → 54, 72 → 70); Andamento «Cibo» 30 giorni 55 → 57. Tests in `score.test.ts`. Undo:
+    revert the two commits.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
