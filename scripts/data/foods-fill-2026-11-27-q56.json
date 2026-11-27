@@ -1,0 +1,88 @@
+{
+  "fill": [],
+  "brands": [],
+  "groups": [],
+  "prices": [
+    {
+      "cibo": "Crostatine cacaomb · Mulino Bianco",
+      "marca": "Mulino Bianco",
+      "size": 400,
+      "unit": "g",
+      "cents": 276,
+      "day": "2026-11-10",
+      "source": "Open Prices 361773, Esselunga Sesto Calende, Mulino Bianco Crostatine Cacao 10 x 40 g 2,76 € on 10 Nov 2026: https://prices.openfoodfacts.org/products/8076809514842"
+    },
+    {
+      "cibo": "Ketchup",
+      "marca": "Heinz",
+      "size": 250,
+      "unit": "g",
+      "cents": 205,
+      "day": "2025-12-07",
+      "source": "Open Prices 171320, Conad Roma, Heinz Tomato Ketchup 250 g 2,05 € on 7 Dec 2025: https://prices.openfoodfacts.org/products/87157215"
+    },
+    {
+      "cibo": "Maionese",
+      "marca": "Calvé",
+      "size": 142,
+      "unit": "g",
+      "cents": 140,
+      "day": "2025-06-23",
+      "source": "Open Prices 123001, Nino Jesolo, Calvé Maionese Classica 150 ml / 142 g (its label) 1,40 € on 23 Jun 2025: https://prices.openfoodfacts.org/products/8720182138835"
+    },
+    {
+      "cibo": "Miele",
+      "marca": "Coop",
+      "size": 400,
+      "unit": "g",
+      "cents": 495,
+      "day": "2025-05-25",
+      "source": "Open Prices 117477, Coop (Centro commerciale I Marsi, Avezzano), Miele millefiori biologico 400 g 4,95 € on 25 May 2025: https://prices.openfoodfacts.org/products/8001120447913"
+    },
+    {
+      "cibo": "Noci",
+      "marca": "Fruttabella",
+      "size": 500,
+      "unit": "g",
+      "cents": 890,
+      "day": "2024-12-02",
+      "source": "Open Prices 54027, Poli San Michele Appiano, Fruttabella Abbasciano noci sgusciate a quarti 500 g 8,90 € on 2 Dec 2024: https://prices.openfoodfacts.org/products/8008175029989"
+    },
+    {
+      "cibo": "Semi di girasole",
+      "marca": "Baule Volante",
+      "size": 250,
+      "unit": "g",
+      "cents": 225,
+      "day": "2024-10-02",
+      "source": "Open Prices 37111, BioBottega Torino, Baule Volante semi di girasole 250 g 2,25 € on 2 Oct 2024: https://prices.openfoodfacts.org/products/8018848000870"
+    },
+    {
+      "cibo": "Granella di nocciole",
+      "marca": "Gioie di frutta",
+      "size": 125,
+      "unit": "g",
+      "cents": 279,
+      "day": "2024-12-27",
+      "source": "Open Prices 61555, MD Bolzano, Gioie di frutta granella di nocciole tostate 125 g 2,79 € on 27 Dec 2024: https://prices.openfoodfacts.org/products/8019730102498"
+    },
+    {
+      "cibo": "Aceto balsamico di Modena",
+      "marca": "Due Vittorie",
+      "size": 250,
+      "unit": "ml",
+      "cents": 759,
+      "day": "2025-01-04",
+      "source": "Open Prices 63861, Poli San Michele Appiano, Due Vittorie aceto balsamico di Modena 250 ml 7,59 € on 4 Jan 2025: https://prices.openfoodfacts.org/products/8022734000103"
+    },
+    {
+      "cibo": "Salsa di soia",
+      "marca": "Coop",
+      "size": 150,
+      "unit": "ml",
+      "cents": 259,
+      "day": "2025-03-13",
+      "source": "Open Prices 88474, Coop Marghera, Coop salsa di soia 150 ml 2,59 € on 13 Mar 2025: https://prices.openfoodfacts.org/products/8001120450111"
+    }
+  ]
+}
