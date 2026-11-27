@@ -10,6 +10,20 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+- **Q-58** His 27 Nov, inbox (verbatim): «odio il tasto + perché richiede troppi caricamenti e troppe pagine. inoltre
+  è brutto. per ora eliminalo direi e inserisci una tile di aggiunta nella timeline alla fine
+  immagino per aggiungere, ne avevamo gia parlato. ovviamente sempre tutto in place.» Against
+  VIS-110 (his 21 Nov: «nessuna azione dovrebbe mai stare alla fine di nessuna lista»). (a)
+  **recommended**: ⊕ goes; the add tile in the timeline's head row (ListHead: search · «+»),
+  opening in place ranked for the hour (§267 (h), PAT-100); (b) the tile at the timeline's end
+  as he wrote, VIS-110 changed for the day; (c) an add tile in each part of the day (sky band).
+- **Q-59** His 27 Nov, inbox (verbatim): «cosi eliminiamo anche le vecchie pagine di modifica dei cibi eccetera.
+  inoltre molti riferimenti sono ancora a vecchie pagine dell'elenco, cosi come in aggiungi.
+  tutte pagine deprecate. magari fai un controllo ed eliminale.» Deleting pages is outside
+  «yc». (a) **recommended**: Claude lists every old page and every link to it (routes, hrefs,
+  Aggiungi), shows the list, deletes after his OK, with Q-58; (b) delete now what nothing
+  links to; (c) keep them until the types are done.
+
 - **Q-57** An esercizio's own voto (his §329 «non vedo voti»; proposal §330; `voti-study.md`
   defines none). (a) **recommended**: its voto = the sessione's criteria cut to this esercizio
   (progressione, sforzo, recuperi; `session-score.ts`), each session's in its tile and the last
@@ -241,6 +255,21 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   touched; (c) leave the voti as they are until the instruments are done.
 
 ## Ready, in order
+
+- **W-07** His 27 Nov, inbox (verbatim): «la pagina tutto di elenco è vecchia, non appena finiamo tutti i tipi
+  capiamo cosa farne e come cambiarla eventualmente.» After the types (Q-41 (a)).
+- **W-08** His 27 Nov, inbox (verbatim): «e comunque i sottofiltri di ognicategoria devono essere simili, per
+  esempio l'ordinamento per uso e voto dovrebbero sempre esserci, per dirne una.» One set of
+  sort chips for every Elenco category (PAT-42); uso and voto always.
+- **W-09** His 27 Nov, inbox (verbatim): «inoltre la tile alla fine per caricare piu risultati nella pagina dovrebbe
+  prendere tutto lo schermo in larghezza.» The List's «Mostra altri» full width (PAT-40, §239).
+- **W-10** His 27 Nov, inbox (verbatim): «inoltre l'elenco è molto lento a caricarsi, è normale?» Not normal: measure
+  `/corpo/elenco` and `/oggi/elenco` server time on his data (readLibrary reads every list and
+  `readRoutines` since §330), then cut what the shown tab does not need.
+- **W-11** His 27 Nov, inbox (verbatim): «inoltre in oggi "chiudi la giornata dovrebbe prendere tutta la larghezza
+  dello schermo, dato che è fuori timeline, come le schede senza orario e cos'altro?» Everything
+  outside the rail full width («Chiudi la giornata», «Senza orario»): one rule, checked by the
+  layout spec.
 
 - **R-324** His 26 Nov (proposal §324, verbatim there): «riempi tu tutti i valori, anche gruppo se
   puoi, e quelli che non hanno costo, metti i costi medi della lidl». Plan (Claude): (1) group —
