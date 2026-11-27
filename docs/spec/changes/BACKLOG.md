@@ -242,6 +242,9 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   allowed (§239). «row» and «scroll» at 0 are right, not blind (study §4.1).
   Then (§343) the four cases fixed: «+ Nuovo …» at the head of its list (kit `Elenco`, schede,
   obiettivi; shown, not approved; photos `LIFEOS/review/2026-11-27/head-actions/`).
+  Then W-10's first cut (§344): an area's Elenco reads and sends only its shown list
+  (pasti −26 %, esercizi −18 % and −40 % server time on his data); the open boxes' details
+  read on open are next.
 - **Run of 27 Nov, third «ap yc»** (proposal §336, undo there): R-333's last slice on #399 —
   the `variant` verb gone from `core/verbs`, the registry (VERBS, the `variants` rule and its
   refine), the kit's `ObjectActions` and words, the gallery; an old call is refused.

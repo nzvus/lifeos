@@ -3905,6 +3905,21 @@
     width button for «+» costs a row of height on a list of 9 schede — a tile in a head row
     would not.
 
+344. **27 Nov, «ap yc» (fourth run): W-10, the Elenco's speed — first cut** (his «l'elenco è
+    molto lento a caricarsi»; W-10 says «no design change: under yc»; decided by Claude, undo:
+    revert the commit). Measured first on his data (local production build, PGlite, warm, the
+    HTML each page sends): cibi 395 ms · 1.515 kB, pasti 233 ms · 606 kB, esercizi 113 ms ·
+    674 kB (compressed 59 · 51 · 35 kB). An area's Elenco shows one list but read and sent all
+    three. `readLibrary` takes `only`: the cibi and pasti no longer read the esercizi, their
+    log and schede; the esercizi no longer read the cibi and pasti (the pasti still take the
+    cibi, for «Aggiungi un ingrediente»; the cibi the pasti, for «Usato in»). After: cibi
+    1.342 kB (−11 %), pasti 446 kB (−26 %), esercizi 67 ms (−40 %) · 552 kB (−18 %). On Neon
+    each dropped read is also a round trip less. **What is left**, the bigger lever: the shown
+    list itself — every cibo's open box (its nutrients, «Usato in», marche) and every
+    esercizio's voto per session with its «Perché?» (922 criteria) ride in the first load;
+    read on open instead, as the esercizio's cube already is (§331). Next under W-10, with a
+    production timing first (his phone, or Vercel's logs).
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
