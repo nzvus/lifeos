@@ -3583,6 +3583,24 @@
     Hanging folded legs raises · Movimento → «—», kept after a reload, then set back. Photo
     `LIFEOS/review/2026-11-27/ex-none-320.png`. Undo: revert the commit.
 
+329. **27 Nov, his words on the §328 photo (verbatim):** «la tile è fatta male, non vedi? non
+    tutto è nelle tile, non vedo voti, le sessioni a cui appartiene e cos'altro? hai ripreso
+    tutto quello di cui abbiamo parlato? scrivi un handoff nel modo in cui abbiamo concordato,
+    non appena mi assicuri che la cosa del db è risolta, cosi possiamo tornare al design delle
+    pagine. cosi poi pulisco òa chat e inizio una nuova. poi elimina tutti gli esport vecchi».
+    Found by Claude, the esercizio's open box (`exerciseFacts`, `ExercisePlanBox` in
+    `src/features/library/boxes.tsx`) against what was decided — none of it fixed yet:
+    «ultima Mercoledì 25» is free text outside a tile (VIS-111); no voto (the sessions' voti,
+    MOD-62); no schede it belongs to (REL-22) nor sessions it was in (REL-20); no record
+    (OBJ-63) nor «l'ultima volta» as a tile (OBJ-62); no «Di solito» (PAT-107, Q-50's esercizio
+    slice); its page's Muscoli, Posizionamento, Riscaldamento, Guida are not tiles (ATT-44). The
+    §315 box was never approved (design.md rule 3); §328 added «—» to it. The db: his export of
+    27 Nov 07:01 holds all three files (R-324: 4 prices, 21 groups, 4 values; Q-56: 9 of 9
+    prices; R-322: Filone folate 102, no iron or calcium). Next: the design of the pages, the
+    esercizio's box first, one screen at a time, in a new chat.
+    Old exports deleted at his word: the 8 files of 19, 24, 25, 26 (four) and 27 Nov 06:49;
+    kept `lifeos-2026-11-27 (1).json` (07:01, read whole: 37 972 rows) and the README.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

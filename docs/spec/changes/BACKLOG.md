@@ -77,16 +77,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Waiting for you
 
-- **Q-56, on your account:** the fourth file, as the others:
-  `DATABASE_URL='<direct URL>' npm run fill:foods -- scripts/data/foods-fill-2026-11-27-q56.json --email <your app email>`,
-  read the 9 «+» lines (each a new marca and pack with its Open Prices shop, date and link), then
-  again with `--write`. Run R-324's first if not yet (any order works).
-- **R-322, on your account:** the fifth file, the same way:
-  `foods-fill-2026-11-27-r322.json` (3 «+» lines on Filone rustico: folate, iron, calcium).
-- **R-324, on your account:** the third file, as the first two:
-  `DATABASE_URL='<direct URL>' npm run fill:foods -- scripts/data/foods-fill-2026-11-26-r324.json --email <your app email>`,
-  read the «+» lines (25: 21 groups, 4 label values, 4 prices), then again with `--write`.
-
 ## Decided by Claude
 
 - **Run of 27 Nov, «ap yc»** (each undo in proposal §327): Q-56 (a) — 9 prices from Open
@@ -161,6 +151,9 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Done
 
+- 2026-11-27 → proposal §329: **R-324, Q-56 and R-322 on his account**, checked in his export of
+  27 Nov 07:01: R-324 4 prices, 21 groups, 4 values; Q-56 9 of 9 prices; R-322 Filone folate
+  102 µg, no iron or calcium.
 - 2026-11-27 → his «ap yc» (proposal §327): (a), built as `foods-fill-2026-11-27-q56.json`. **Q-56** His §324 asked Lidl's average prices for the cibi without one. Found (26 Nov, lidl.it, Open Prices, flyers): only 4 of 63 have a Lidl Italia price Claude could check (olive nere, yogurt greco 0%, macinato di suino, sbrisolona); lidl.it lists few foods, flyer sites serve images. 3 more were seen but could not be checked (balsamico: page 404; cannella, paprika: the flyer host does not answer) and the maple syrup is sold in ml while his cibo is in g. **(a) recommended**: the same search in Open Prices for any Italian shop (Esselunga, Coop, Conad…), each price with its shop, date and link, marca «Lidl» only where it is Lidl; a cibo with none stays without (PRD-22). (b) Lidl only: the 59 stay empty until you type them on the pack tile (Q-52 (a)). (c) Claude's own estimate per kg, marked «stima» (breaks PRD-22's «every value names its record»).
 - 2026-11-26 → proposal §326: **R-312's check** on his export of 26 Nov 21:16: both fills are on
   his account (a dry run of each writes 0), vitamin A on 91 cibi, the three marche Carote ›
