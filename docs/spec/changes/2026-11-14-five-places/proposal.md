@@ -4055,6 +4055,37 @@
     labels, widen-means-same-height; the pages themselves at 320 with his 27 Nov export. The plan
     follows here once all of it is read.
 
+354. **27 Nov, his words (verbatim):** «"§347 (3) on the other current pages" non ha senso per
+    esempio se prima non finiamo il lavoro su tutte i tipi di tile, se non creiamo un kit. ti
+    ricordi il nostro obiettivo principale qual era? abbiamo costruito un framework
+    sull'astrazione», then «aspetta, stavi ragionando su ORCA». **Read as:** the page-by-page pass
+    of §347 (3) is dropped; the work is the abstraction (method.md §8, ADR-0064, memory
+    abstract-not-specific): ORCA → instruments → kit tiles → every type and place derived.
+    **What ORCA holds today (counted on `docs/spec/orca/`, 27 Nov):** 78 objects, 64 attributes.
+    Only 23 objects have any attribute: voce 8 of 19, object 7 of 16, part 1 of 7, signal 5 of 16,
+    reference 1 of 7, frame 1 of 3, place 0 of 10. The pasto alone has 12 (19 %); tragitto,
+    misure, marca, percorso, tracker, riga, nutriente, criterio, voto, target, fascia, record,
+    l'ultima volta, costo, progresso have none. Instruments used: word 14, bar 14, rail 8, parts 7,
+    skyline 5, line 5, cells 4, rows 3, fan 2, band 1, tank 1, ghost 0.
+    **So:** round 1's Define (method.md §4 step 2, «covers every object in its scope — never one
+    first») was done in depth for the pasto and in part for six voci; Develop (unify into
+    instruments → kit tiles) could not close, so every type drawn since (esercizio, scheda,
+    pesata, the goals, the energy pieces) was drawn by hand — that is where the free text comes
+    from: an attribute with no row has no instrument, so it falls back to a sentence. And «word»
+    as an instrument for 14 attributes is the free text under another name: a word needs its tile
+    kind (name, state, condition), not a line.
+    **Plan (Claude's, his word at stop A):** (1) Define for every object outside the places: each
+    registry field (`type.field`, MOD-58) and each computed fact the app shows today becomes an
+    attribute row with reading · question · instrument · level · references · data (counted on
+    his 27 Nov export); the 17 photos of W-13 and the pages' free-text cases (§4.1) are the check
+    that nothing shown is missing. (2) Develop: group the rows by instrument × level → the set of
+    tile kinds (one per instrument, a «word» split by what it says), set against the kit; the
+    missing ones (R-311's text and multi-choice tiles at least) are the kit slices. (3) Deliver by
+    layer: the kit tiles in `/kit`, then each type rendered from its rows (T1: misura, scheda,
+    tragitto, then the rest), then the places; Q-59's deletes with it. The tables are written
+    by Claude in one pass (a Sonnet reader for the registry sweep, memory
+    subagents-one-at-a-time), shown as tables, his word (stop A) before any tile is drawn.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
