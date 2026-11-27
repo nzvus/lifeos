@@ -86,6 +86,8 @@ export function mealScore(
   /** When it is eaten (`mealWhen`), for «momento». */
   when: MealWhen | null = null,
   weights?: WeightBook,
+  /** «Valore per euro»'s full value (`valueRefOf`, his Q-55 (a)); none: left out. */
+  valueRef?: number,
 ): BoxEntry["score"] | undefined {
   if (meal.kind.key !== "meal") return undefined;
   return linesScore(
@@ -101,6 +103,7 @@ export function mealScore(
     fit,
     when,
     weights?.["food"],
+    valueRef,
   );
 }
 
@@ -160,6 +163,34 @@ export function foodPerEuro(
     null,
     dailyRefs(targets, microTargets),
   )?.detail.perEuro;
+}
+
+/**
+ * «Valore per euro»'s full value (his Q-55 (a)): the 80th percentile of his priced cibi's
+ * `foodPerEuro`, each with its estimates (a marca's own over its cibo's); none under 5 priced.
+ * One reference for every place a voto is read — the Elenco, Oggi, a cibo's page (§325).
+ */
+export function valueRefOf(
+  foods: readonly {
+    foodId: string | null;
+    productId: string | null;
+    per100: Record<string, string>;
+  }[],
+  estimates: ReadonlyMap<string, Record<string, string>>,
+  targets: FoodTargets | null,
+  microTargets: readonly MicroTarget[] | null,
+): number | undefined {
+  const xs = foods
+    .filter((f) => f.per100["cents"] !== undefined)
+    .flatMap((f) => {
+      const own = f.productId ? estimates.get(f.productId) : undefined;
+      const base = f.foodId ? estimates.get(f.foodId) : undefined;
+      const est = own || base ? { ...base, ...own } : undefined;
+      const x = foodPerEuro(f.per100, est, targets, microTargets);
+      return x !== undefined && x > 0 ? [x] : [];
+    })
+    .sort((a, b) => a - b);
+  return xs.length >= 5 ? xs[Math.floor(0.8 * (xs.length - 1))] : undefined;
 }
 
 /** What the weigh-in, sleep and water scores read beyond the day: null when not read. */

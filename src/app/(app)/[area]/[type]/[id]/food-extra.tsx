@@ -19,7 +19,7 @@ import { dayMicros } from "@/core/food/micros";
 import { readPantry } from "@/core/pantry";
 import { OpenBox } from "@/features/day/OpenBox";
 import { microsOf } from "@/features/day/nutrients";
-import { foodScore } from "@/features/day/score";
+import { foodScore, valueRefOf } from "@/features/day/score";
 import {
   mealFoods,
   mealKinds,
@@ -52,7 +52,13 @@ export const foodExtra: Build = async (db, owner, id, query) => {
     readFoodFormats(db, owner, id, today),
     readTargetsFor(db, owner, today, today, clock),
     readMicroTargets(db, owner, today),
-    readFoodEstimates(db, owner, [id]),
+    // its own and every cibo's, for «Valore per euro»'s reference (his Q-55 (a), §325)
+    readFoodEstimates(db, owner, [
+      ...new Set([
+        id,
+        ...foods.flatMap((f) => [f.foodId, f.productId].filter((x): x is string => !!x)),
+      ]),
+    ]),
     readPantry(db, owner, today, new Date()),
   ]);
   const mine = foods.filter((f) => f.foodId === id);
@@ -67,6 +73,7 @@ export const foodExtra: Build = async (db, owner, id, query) => {
     micros,
     self?.drawing?.["group"],
     weights,
+    valueRefOf(foods, estimates, targets, micros),
   );
   // 100 of it as the composer draws a meal, with its micros next to a day's need (not judged).
   const by = new Map(mine.map((f) => [f.key, f]));

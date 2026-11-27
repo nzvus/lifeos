@@ -16,6 +16,7 @@ import {
   sleepGrown,
   weighScore,
   type ScoreContext,
+  valueRefOf,
 } from "./score";
 
 const reg = kindRegistry();
@@ -295,7 +296,9 @@ describe("a night's score", () => {
 
   it("R-298 (3): his usual regularity as a bracket, only from four scored nights (MOD-43, PRD-22)", () => {
     const reg = (s: ReturnType<typeof sleepScore>) =>
-      s!.parts.find((p) => p.name === "regolarità") as { refBand?: readonly [number, number] };
+      s!.parts.find((p) => p.name === "regolarità") as {
+        refBand?: readonly [number, number];
+      };
     expect(reg(sleepScore(night, [night], ctx)).refBand).toBeUndefined();
     // Twelve nights before, bed drifting by 20 minutes: each judged against its own week.
     const nights = Array.from({ length: 12 }, (_, i) => {
@@ -470,5 +473,56 @@ describe("a night is its instrument (§280; ATT-31…33, VIS-111)", () => {
   it("a piece that is not the night's own stays a plain box", () => {
     const other = item("weigh_in", { minute: 9 * 60, values: { weightKg: "76" } });
     expect(sleepGrown(other, [night, other], ctx)).toBeNull();
+  });
+});
+
+describe("«Valore per euro»'s reference, one for every place (his Q-55 (a), §325)", () => {
+  const micros = microTargets({ sex: "male", age: 24 });
+  // the same cibo at five prices: the dearer, the less value per euro
+  const priced = (cents: string, id = "f1") => ({
+    foodId: id,
+    productId: null,
+    per100: { ...broccoli.values, cents },
+  });
+  const five = ["100", "200", "300", "400", "500"].map((c) => priced(c));
+  it("the 80th percentile of his priced cibi; none under 5", () => {
+    const ref = valueRefOf(five, est, targets, micros)!;
+    const one = (c: string) =>
+      valueRefOf([priced(c), ...five.slice(1)], est, targets, micros);
+    expect(ref).toBeGreaterThan(0);
+    // ascending per euro: 500, 400, 300, 200, 100 cents → index floor(0.8 × 4) = 3 → 200 cents
+    expect(
+      valueRefOf([...five.slice(1), priced("200")], est, targets, micros),
+    ).toBeCloseTo(ref, 10);
+    expect(one("100")).toBe(ref);
+    expect(valueRefOf(five.slice(1), est, targets, micros)).toBeUndefined();
+    expect(
+      valueRefOf(
+        [...five, { foodId: "x", productId: null, per100: { kcal: "100" } }],
+        est,
+        targets,
+        micros,
+      ),
+    ).toBe(ref);
+  });
+  it("a marca's own estimates over its cibo's", () => {
+    // the marca sits at the percentile (200 cents): its richer iron moves the reference
+    const withBrand = [
+      ...["100", "300", "400", "500"].map((c) => priced(c)),
+      { ...priced("200"), productId: "p1" },
+    ];
+    const richer = new Map([...est, ["p1", { ...est.get("f1")!, fe: "3" }]]);
+    expect(valueRefOf(withBrand, richer, targets, micros)).toBeDefined();
+    expect(valueRefOf(withBrand, richer, targets, micros)).not.toBe(
+      valueRefOf(withBrand, est, targets, micros),
+    );
+  });
+  it("a meal on Oggi is judged on value once the reference is given", () => {
+    const line = { ...broccoli, values: { ...broccoli.values, cents: "30" } };
+    const m = mealScore(meal([line]), targets, est, micros);
+    const ref = valueRefOf(five, est, targets, micros)!;
+    const v = mealScore(meal([line]), targets, est, micros, null, null, undefined, ref)!;
+    expect(m!.missing).toContain("valore (manca il prezzo)");
+    expect(v.parts.map((p) => p.name)).toContain("valore");
   });
 });
