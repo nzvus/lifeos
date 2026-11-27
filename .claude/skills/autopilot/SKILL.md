@@ -23,8 +23,9 @@ What is open:
    tasks; then the backlog's «Ready, in order». At most **5 jobs**, or stop at a failed check.
 3. **Decide like `yc`**: a detail the spec already implies — decide it, write «decided by Claude»
    with its undo in the proposal's § for this run. A new pattern, object model, word, or anything
-   expensive to reverse (CLAUDE.md rule 1), and anything `yc` never covers (delete, rewrite
-   history, publish, a new remote): never alone — a Q-nn under «Needs your answer», then go on
+   expensive to reverse (CLAUDE.md rule 1), and anything `yc` never covers (a delete git
+   cannot undo — his data, a table, a remote resource —, rewrite history, publish, a new
+   remote; a delete of code, pages or files in the repo IS covered, his 27 Nov): never alone — a Q-nn under «Needs your answer», then go on
    with work that needs no pick. A design he has not seen is never approved by `ap`
    (design.md rule 3): build it on the branch and show it.
 4. **Never stop, never wait** (memory ap-never-stop-never-wait): CI runs in the background; a red

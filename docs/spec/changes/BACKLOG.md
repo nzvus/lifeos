@@ -11,12 +11,11 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 ## Needs your answer
 
 - **Q-59** *(his «yc» of 27 Nov took (a): the list is `deprecated-study.md` §1; what is left is
-  his OK on it before any delete — «per il resto yc» (§347) does not cover a delete; since §348 no ⊕ links to `/aggiungi`)* His 27 Nov, inbox (verbatim): «cosi eliminiamo anche le vecchie pagine di modifica
+  since his 27 Nov «deve invece», `yc` covers deleting code and pages (git undoes it), so (a) is taken whole; since §348 no ⊕ links to `/aggiungi`)* His 27 Nov, inbox (verbatim): «cosi eliminiamo anche le vecchie pagine di modifica
   dei cibi eccetera. inoltre molti riferimenti sono ancora a vecchie pagine dell'elenco, cosi
   come in aggiungi. tutte pagine deprecate. magari fai un controllo ed eliminale.» **Joins
   W-04** (his 15 Nov: «molte pagine hanno versioni deprecate… per modificare qualcosa
-  nell'elenco devi passare 3000 pagine») and PAT-01 (no Aggiungi page). Deleting is outside
-  «yc». (a) **recommended**: Claude lists every old page (routes under `app/(app)`, the
+  nell'elenco devi passare 3000 pagine») and PAT-01 (no Aggiungi page). (a) **recommended**: Claude lists every old page (routes under `app/(app)`, the
   Aggiungi page, the edit forms) with every link to it and what replaces it in place, shows the
   list, deletes after his OK, together with Q-58; (b) delete now what nothing links to; (c)
   keep them until the types are done.
