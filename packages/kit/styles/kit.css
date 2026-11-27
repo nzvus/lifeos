@@ -4572,10 +4572,11 @@ button.k-link {
   justify-content: center;
   padding-inline: 0;
 }
-/* List (PAT-40, his §239): «+10» at the end, a tile like the head's, left-aligned, a full
-   44 px target (PRD-12): the only control a list ends with. */
+/* List (PAT-40, his §239): «+10» at the end, a tile like the head's, a full 44 px target
+   (PRD-12): the only control a list ends with; as wide as the list (his W-09, 27 Nov: «dovrebbe
+   prendere tutto lo schermo in larghezza»; W-12: a tile alone takes the whole row). */
 .k-listnext {
-  align-self: flex-start;
+  align-self: stretch;
   height: var(--touch);
   min-width: var(--touch);
   justify-content: center;

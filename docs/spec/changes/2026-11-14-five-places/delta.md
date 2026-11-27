@@ -305,7 +305,8 @@
   list reads them in its one request), so a tap asks the server nothing; no cap. Inside a piece
   the condensed line stays (a voto's «Pieni» and «Non contano», micros «A posto»: `Condensed`).
   **VIS-110**'s one exception: the list's next rows sit at its end (they continue it, they do not
-  act on it; his pick, 21 Nov).
+  act on it; his pick, 21 Nov). The «+10» tile is **as wide as the list** (his W-09, 27 Nov:
+  «dovrebbe prendere tutto lo schermo in larghezza»; W-12).
 - **PAT-42** adds (his §239, «"ordina per" e la tendina dovrebbero essere tiles sulla stessa
   fascia»; §240 «puoi togliere "ordina per"»): the keys are one band of tiles, no label tile,
   one row that scrolls sideways, never wraps; the Elenco's drop-down goes.

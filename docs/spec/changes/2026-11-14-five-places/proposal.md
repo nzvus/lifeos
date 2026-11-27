@@ -3920,6 +3920,12 @@
     read on open instead, as the esercizio's cube already is (§331). Next under W-10, with a
     production timing first (his phone, or Vercel's logs).
 
+345. **27 Nov, «ap yc» (fourth run): W-09, «+10» as wide as the list** (his «la tile alla fine
+    per caricare piu risultati… dovrebbe prendere tutto lo schermo in larghezza»; W-09 formalized
+    it as one kit change; decided by Claude, undo: revert the commit). `.k-listnext` stretches
+    to the list's width (it was a 44 px tile on the left), in every `List` at once; the delta's
+    PAT-40 line says so.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

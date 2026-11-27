@@ -245,6 +245,7 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   Then W-10's first cut (§344): an area's Elenco reads and sends only its shown list
   (pasti −26 %, esercizi −18 % and −40 % server time on his data); the open boxes' details
   read on open are next.
+  Then W-09 (§345): «+10» as wide as the list, in every `List`.
 - **Run of 27 Nov, third «ap yc»** (proposal §336, undo there): R-333's last slice on #399 —
   the `variant` verb gone from `core/verbs`, the registry (VERBS, the `variants` rule and its
   refine), the kit's `ObjectActions` and words, the gallery; an old call is refused.
