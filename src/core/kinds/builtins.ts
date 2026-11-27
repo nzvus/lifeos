@@ -64,9 +64,9 @@ export const BUILTIN_KINDS: readonly KindInput[] = [
     entry: "specialised",
     composite: { lines: "food" },
     fields: [
-      { key: "servings", type: "number", min: 0 },
+      { key: "servings", type: "number", min: 0, question: "name" },
       { key: "label", type: "text" },
-      { key: "estimated", type: "boolean" },
+      { key: "estimated", type: "boolean", question: "name" },
     ],
   },
   {
@@ -78,7 +78,7 @@ export const BUILTIN_KINDS: readonly KindInput[] = [
     entry: "specialised",
     composite: { lines: "food" },
     fields: [
-      { key: "portions", type: "number", min: 0 },
+      { key: "portions", type: "number", min: 0, question: "name" },
       { key: "label", type: "text" },
     ],
   },
@@ -157,7 +157,7 @@ export const BUILTIN_KINDS: readonly KindInput[] = [
     subcategory: "steps",
     fields: [
       { key: "steps", type: "integer", min: 0, max: 100000 },
-      { key: "walkingMin", type: "duration", unit: "min", min: 0 },
+      { key: "walkingMin", type: "duration", unit: "min", min: 0, question: "reach" },
       // Hours on one's feet today (energy-day.md §4): a number; the old level stays for old days.
       { key: "onFeetH", type: "number", unit: "h", min: 0, max: 16 },
       { key: "level", type: "choice", choices: ["sitting", "mixed", "on_feet"] },

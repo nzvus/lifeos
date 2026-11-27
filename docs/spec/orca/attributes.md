@@ -40,7 +40,7 @@
 | ATT-34 | OBJ-14 | umore · energia · stress | checkin.mood | rating | trend | line | 0 | mean | ✓ | DT-51 (own 28-day baseline); 19 |
 | ATT-35 | OBJ-22 | nutrienti per 100 | — | amount | composition | parts | 1 | fascia | ✓ | FD-04; 144 |
 | ATT-36 | OBJ-22 | voto per 100 kcal | — | score | verdict | skyline | 0 | fascia | ✓ | FD-50 |
-| ATT-37 | OBJ-22 | gruppo | — | category | name | word | 0 | — | ◐ | VIS-31 (icon); 105/144 |
+| ATT-37 | OBJ-22 | gruppo | food.group | presence | name | word | 0 | — | ◐ | VIS-31 (icon); 105/144 |
 | ATT-38 | OBJ-22 | NOVA | food.nova | rating | name | word | 1 | — | ✓ | FD-91; 122 |
 | ATT-39 | OBJ-22 | usato in | — | composition | source | rows | 2 | — | ✓ | PAT-30 |
 | ATT-40 | OBJ-24 | prezzo al kg | — | amount | trend | line | 1 | — | ◐ | FD-81; 65 prices |
@@ -66,3 +66,30 @@
 | ATT-60 | OBJ-49 | meteo | — | category | name | word | 0 | — | ✓ | VIS-75 |
 | ATT-61 | OBJ-22 | kcal per 100 | — | amount | reach | bar | 0 | — | ✓ | PAT-30 «one value», target.md §2; Deliver ③ (decided by Claude) |
 | ATT-62 | OBJ-25 | kcal | — | amount | reach | bar | 0 | target | ✓ | PAT-30 «one value», target.md §2; Deliver ③ (decided by Claude) |
+| ATT-66 | OBJ-02 | porzioni | intake.servings | amount | name | word | 1 | — | ◐ | 44/95; as ATT-08; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-67 | OBJ-02 | stima | intake.estimated | presence | name | word | 0 | — | ◐ | 41/95; as ATT-09, VIS-23; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-69 | OBJ-04 | porzioni | batch.portions | amount | name | word | 0 | — | ✓ | 4/4; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-70 | OBJ-04 | righe | — | composition | composition | parts | 1 | — | ✓ | MOD-11; 4 cucinati; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-73 | OBJ-06 | riposo impostato | session_exercise.restS | time | rhythm | rail | 1 | — | ◐ | 205/352; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-74 | OBJ-06 | serie | — | composition | composition | parts | 1 | past self | ✓ | TR-01; 1676 serie; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-75 | OBJ-07 | fatta | — | done | yes/no | cells | 0 | — | ✓ | 1167/1676; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-76 | OBJ-07 | tempo (s) | — | amount | reach | bar | 1 | past self | ◐ | 20/1676 (plank, cardio); ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-77 | OBJ-07 | distanza (m) | — | amount | reach | bar | 1 | past self | ◐ | 12/1676; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-78 | OBJ-08 | modo | trip.mode | category | name | word | 0 | — | ✓ | 7/7; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-79 | OBJ-08 | km | trip.distanceKm | amount | reach | bar | 0 | — | ✓ | 7/7; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-80 | OBJ-08 | a piedi (m) | trip.walkingM | amount | reach | bar | 1 | target | ✓ | 7/7; BD-40 (movement); ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-81 | OBJ-09 | minuti a piedi | steps.walkingMin | time | reach | bar | 1 | target | ◐ | 8/50; as ATT-26; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-82 | OBJ-09 | livello | steps.level | category | name | word | 1 | — | ◐ | 28/50; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-83 | OBJ-14 | momento | checkin.moment | category | name | word | 1 | — | ◐ | 1/19; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-84 | OBJ-23 | kcal per 100 | — | amount | reach | bar | 0 | — | ◐ | 19/92; as ATT-61; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-85 | OBJ-23 | nutrienti per 100 | — | amount | composition | parts | 1 | fascia | ◐ | 20/92; as ATT-35; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-86 | OBJ-23 | NOVA | product.nova | rating | name | word | 1 | — | ◐ | 17/92; as ATT-38; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-87 | OBJ-27 | guida | exercise.guide | presence | name | word | 2 | — | ◐ | 54/70; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-88 | OBJ-29 | modo | route.mode | category | name | word | 0 | — | ✓ | 5/5; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-89 | OBJ-29 | km | route.distanceKm | amount | reach | bar | 0 | — | ✓ | 5/5; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-90 | OBJ-29 | durata (min) | route.durationMin | amount | reach | bar | 0 | — | ✓ | 5/5; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-91 | OBJ-29 | a piedi (m) | route.walkingM | amount | reach | bar | 1 | target | ✓ | 5/5; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-92 | OBJ-30 | ambito | block.area | category | name | word | 0 | — | ✓ | 3/3; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-93 | OBJ-31 | avanza | cycle.advance | category | name | word | 1 | — | ✓ | 6/6; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-94 | OBJ-31 | se salti | cycle.onSkip | category | name | word | 1 | — | ✓ | 6/6; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-95 | OBJ-58 | traguardo | — | amount | reach | bar | 0 | goal | ✓ | 9/9 goals; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |

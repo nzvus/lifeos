@@ -66,6 +66,12 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
     ["ATT-14", "taken", 0, "yes/no"],
     ["ATT-63", "doseName", 0, "name"],
     ["ATT-64", "compound", 1, "reach"],
+    ["ATT-66", "servings", 1, "name", "intake.servings"],
+    ["ATT-67", "estimated", 0, "name", "intake.estimated"],
+  ]),
+  batch: s([
+    ["ATT-69", "portions", 0, "name", "batch.portions"],
+    ["ATT-70", "lines", 1, "composition"],
   ]),
   water: s([
     ["ATT-15", "ml", 0, "reach", "water.ml"],
@@ -77,9 +83,16 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
     ["ATT-19", "exercises", 1, "composition"],
     ["ATT-20", "readiness", 1, "name"],
   ]),
+  trip: s([
+    ["ATT-78", "mode", 0, "name", "trip.mode"],
+    ["ATT-79", "distanceKm", 0, "reach", "trip.distanceKm"],
+    ["ATT-80", "walkingM", 1, "reach", "trip.walkingM"],
+  ]),
   steps: s([
     ["ATT-25", "steps", 0, "reach", "steps.steps"],
     ["ATT-26", "onFeetH", 1, "reach", "steps.onFeetH"],
+    ["ATT-81", "walkingMin", 1, "reach", "steps.walkingMin"],
+    ["ATT-82", "level", 1, "name", "steps.level"],
   ]),
   weigh_in: s([
     ["ATT-27", "weightKg", 0, "trend", "weigh_in.weightKg"],
@@ -92,14 +105,22 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
     ["ATT-32", "regularity", 1, "spread"],
     ["ATT-33", "quality", 1, "name", "sleep.quality"],
   ]),
-  checkin: s([["ATT-34", "mood", 0, "trend", "checkin.mood"]]),
+  checkin: s([
+    ["ATT-34", "mood", 0, "trend", "checkin.mood"],
+    ["ATT-83", "moment", 1, "name", "checkin.moment"],
+  ]),
   food: s([
     ["ATT-61", "kcal100", 0, "reach"],
     ["ATT-35", "nutrients", 1, "composition"],
     ["ATT-36", "score", 0, "verdict"],
-    ["ATT-37", "group", 0, "name"],
+    ["ATT-37", "group", 0, "name", "food.group"],
     ["ATT-38", "nova", 1, "name", "food.nova"],
     ["ATT-39", "usedIn", 2, "source"],
+  ]),
+  product: s([
+    ["ATT-84", "kcal100", 0, "reach"],
+    ["ATT-85", "nutrients", 1, "composition"],
+    ["ATT-86", "nova", 1, "name", "product.nova"],
   ]),
   format: s([["ATT-40", "pricePerKg", 1, "trend"]]),
   recipe: s([
@@ -110,13 +131,28 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
   exercise: s([
     ["ATT-43", "e1rm", 1, "trend"],
     ["ATT-44", "facts", 1, "name", "exercise.pattern"],
+    ["ATT-87", "guide", 2, "name", "exercise.guide"],
   ]),
   routine: s([["ATT-45", "exercises", 1, "composition"]]),
-  block: s([["ATT-46", "every", 0, "rhythm", "cells"]]),
-  cycle: s([["ATT-47", "today", 0, "rhythm", "cells"]]),
+  route: s([
+    ["ATT-88", "mode", 0, "name", "route.mode"],
+    ["ATT-89", "distanceKm", 0, "reach", "route.distanceKm"],
+    ["ATT-90", "durationMin", 0, "reach", "route.durationMin"],
+    ["ATT-91", "walkingM", 1, "reach", "route.walkingM"],
+  ]),
+  block: s([
+    ["ATT-46", "every", 0, "rhythm", "cells"],
+    ["ATT-92", "area", 0, "name", "block.area"],
+  ]),
+  cycle: s([
+    ["ATT-47", "today", 0, "rhythm", "cells"],
+    ["ATT-93", "advance", 1, "name", "cycle.advance"],
+    ["ATT-94", "onSkip", 1, "name", "cycle.onSkip"],
+  ]),
   [GOAL]: s([
     ["ATT-51", "pace", 0, "reach"],
     ["ATT-52", "reachedOn", 1, "prediction"],
+    ["ATT-95", "target", 0, "reach"],
   ]),
 };
 
