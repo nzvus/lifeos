@@ -4578,6 +4578,31 @@
     (PRD-23); every number needs its «Perché?» line (PRD-20); planned pasti count as «after»
     only in the forecast, never in a voto.
 
+372. **27 Nov, his answer on §371 (verbatim):** «In realtà abbiamo finito i token di questa
+    sessione, quindi è inutile. Il punto è un altro, ovvero stai di nuovo evitando cambiando
+    discorso e andando nello specifico, o sbaglio? Perché non ho capito cosa vuoi fare. Io ti ho
+    detto questa cosa come contesto per riformalizzare meglio tutto e non andare a caso, non
+    andare di nuovo nello specifico, a meno che non sia quello il tuo intento per poi estrarre di
+    nuovo, ma di nuovo dobbiamo farlo? È estenuante. Cioè, questa cosa non è una cosa nello
+    specifico, è vero, però non lo so. E poi non solo, anche i macros dovrebbero avere il loro
+    range anche per i pasti a questo punto. Quindi in modo tale che poi possiamo fare identica
+    la scheda del giorno addensando e sovrapponendo anche più dati di consumo. O forse tutto
+    continui tutto, facciamo che non lo so. Certe informazioni devono essere separate. Una tile
+    nella timeline della palestra e una del pasto devono mostrare cose diverse, però molto
+    correlate e dipendenti, che si influenzano a vicenda, indipendentemente dalla temporalità.
+    La giornata deve riflettere tutto questo e anche di più. Ovviamente vale anche questo per i
+    micronutrienti. È fondamentale guardare più a fondo le tabelle che ti ho già confermato e
+    iniziare da quelle.»
+    **Read as (Claude, owning it):** yes — §360–§371 went specific again (a tile per kind, then
+    one rule for pasti), the pattern of memories method-not-one-thing and abstract-not-specific.
+    His §369–§371 are **context for re-formalizing the model**, not a feature: the **ORCA tables
+    he confirmed come first** — every object's ranges (a pasto's kcal, macros and micros, as the
+    day's), the **dependencies between voci** (a session and a pasto influence each other's
+    ranges and voti, whatever their order in time; the day reflects all of them), what stays
+    separate and what is shared — written as rows (attributes' References, relationships'
+    «derived from», a context row), checked on his data, his word on the tables; only then the
+    instruments and the tiles derived from them (§370's shell over the confirmed pieces).
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
