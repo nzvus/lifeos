@@ -10791,6 +10791,7 @@ textarea.k-tnote.edit {
   display: flex;
   gap: 4px;
   overflow-x: auto;
+  overflow-y: hidden;
   font-size: var(--fs-b3);
 }
 .k-topts > span {
