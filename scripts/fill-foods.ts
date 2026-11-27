@@ -10,7 +10,7 @@
  *   npm run fill:foods -- <data.json> --email <email> [--write]
  */
 import { readFileSync } from "node:fs";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, inArray, isNull } from "drizzle-orm";
 import { createDb, createLocalDb } from "../src/core/db/client";
 import { catalogItems, catalogValues, priceObservations } from "../src/core/db/schema";
 import { SNAPSHOT_FIELDS } from "../src/core/food/choices";
