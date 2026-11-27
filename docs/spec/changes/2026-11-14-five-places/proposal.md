@@ -3926,6 +3926,17 @@
     to the list's width (it was a 44 px tile on the left), in every `List` at once; the delta's
     PAT-40 line says so.
 
+346. **27 Nov, his words on the fourth run's report (verbatim), with two photos (the schede's
+    «gli esercizi di una sessione, in ordine»; Obiettivi' Peso box):** «non hai letto tutto il
+    contesto, piano probabilmente andava rifatta completamente, non era il momento di rifarla,
+    poi non vedi che ci sono ancora un sacco di scritte messe a caso? insieme a padding fatti
+    male e cose disallineate, senti, lascia perdere per ora, tieni il lavoro che hai fato
+    adesso, anche se mi hai fatto sprecare un sacco di tokens. non era il momento, inoltre come
+    sempre hai sbagliato a raccogliere il contesto. avresti dovuto fare altro». Read as: #401
+    stays as it is; no more work from this run. Piano is not touched again before it is redone
+    whole (§105–§106). The free text, the padding and the misalignment on the photos he sent
+    (VIS-111, W-12) come before any other polish when he resumes.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
