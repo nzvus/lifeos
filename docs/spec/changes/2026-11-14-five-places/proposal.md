@@ -4417,6 +4417,72 @@
     level 2 grow to 11 rows for the pranzo (his exception, but long); (5) the four real boxes
     (§364 G5) are not built yet: they need ② (`PlanBox` drawing tiles).
 
+367. **27 Nov, his answer on §366 (verbatim):** «Non ci siamo proprio. Tu non consideri il fatto
+    che molte cose puoi sovrapporle l'una sull'altra e usare la trasparenza. Molte cose, molti
+    numeri, molte scritte lasciano spazio ai grafici e a tutte le cose nella tile interamente
+    per poi essere sopra nei luoghi più convenienti per evitare che non si comprendano in modo
+    opaco, insomma, con trasparenza, cose del genere. Poi utilizzano di più magari colori, altri
+    altri tipi di indici per misurare, insomma, più densità, capito? Più densità informativa.»
+    **Read as:** the instrument is the tile's **ground**, the whole tile (not a 6 px row under
+    the words); numbers and words lie **over** it, each where it reads best, the ground
+    see-through under them; more colour (judgement, zones, members' hues) and more indices per
+    tile (a share of the target, the gap to last time, a mean). The same rule his pieces
+    already follow and §364 missed: the box's misure cells draw their bar as the cell's
+    background at 42 % (`.k-box.bands .k-mcell > .k-track`), the closed row's voto sits over
+    its skyline see-through (his §185), Andamento's grounds fill the tile behind its words.
+    His next message, at once (verbatim): «Per esempio, guardando la serie, è molto povera come
+    tile. Dovresti tener conto delle ripetizioni, del tonnellaggio di ognuna, delle pause.
+    Potresti farlo, vedi i grafici utilizzati lì? Non ha senso fare una cosa del genere. Anche
+    lo stesso vale per consumo contro mangiato. Puoi utilizzare diversi pattern su un'unica riga
+    invece di farne di più. Lo stesso vale per tutte le altre cose, proprio tutte. O per esempio
+    i pasti, utilizzare gli aggregati su, utilizzare le parts, come dici tu, su molte barre.
+    Insomma, cose del genere. cosa altro?» **Read as:** (a) a session's serie drawn as the
+    cube draws them: each serie a column — its tonnage the height, its reps the marks inside,
+    the rest before it the gap — on one row (VIS-103 «a session = its serie as reach bars… on
+    its own rail»); (b) two quantities on one axis are **one** row with different patterns
+    (solid · hatched · outline · fan), never two rows; (c) a pasto: its aggregates (kcal,
+    macros) as several bars, each cut by its ingredienti (parts on many bars, VIS-50); (d) the
+    same for every thing; (e) «cosa altro?»: more ideas asked.
+    His third message, at once (verbatim): «Cioè, per dircene una, lo skyline minimizzato così
+    non si capisce nulla, ma anche il band. Poi ti ho detto che rows e parts, insomma quelle con
+    le liste di elementi, quegli elementi devono essere indicizzabili e elementi modificabili,
+    quindi non ha senso farli adesso, credo, ma non lo so, dipende. Puoi farli, però falli in
+    modo sensato.» **Read as:** the skyline and the band at level 1 must read alone (the voto's
+    word with its number, the criteria named at level 2; the band's nights as marks on a clock
+    with its edges written); a member of parts or rows is a thing — its link (indexable) and
+    its amount edited where it is (R-311), never a drawn list.
+
+368. **27 Nov, built on §367 (for his look).** The instrument is the **ground** of the tile, at
+    every level (a level-0 head too: its number over a small ground, as the closed row's voto
+    over its skyline); the words lie over it with a halo of the tile's colour: the head
+    top-left, a second **index** bottom-right (level 2: under the head), flags top-right, the
+    scale's words over the foot. Two instruments: the first fills the face, the second runs
+    along its foot. New kinds from his examples: **sets** (a session's serie on its clock:
+    height the tonnage, width how long, the gap the rest, warm-up hatched, to failure capped,
+    no load outlined, a hue per muscle — his 27 Nov session, 23 serie, 47 min, 7,8 t), **bars**
+    (a pasto's kcal and four macros, every bar cut by the same 11 ingredienti; each ingredient
+    a named row with its share and its grams, held to edit, tapped to light it in every bar),
+    and **fan vs** (mangiato solid + hatched and consumo outlined, solid so far and dashed to
+    its end with its fan — one row). The skyline names at level 2 only the criteria that lost
+    points (densità −29); the band is a rug of nights on the clock with its edges as the index
+    (00:09–00:51). Every index is counted on his export (17 % of 2,9 l, media 6 h 53, −4,3 kg to
+    72,3, 37 % latte, 58 % eaten of the spend, 1 day in 28 at the need).
+    **Measured** (`shots.mjs`, now also: no two words over one ground overlap): 360 and 390
+    clean; 320 clean but for heads drawn at 85–97 % (VIS-108 allows 80 %).
+    **Critic pass at 320:** (1) the narrow heads (sonno «6 h 25 ●●●●» at 85 %); (2) a level-0
+    ground behind a long number is a hint, not a reading (the sessione's, the bilancio's);
+    (3) at level 2 a composite shows its whole and then its rows: the split twice, overview
+    then detail — his §272 may call it a repeat; (4) the session's exercises are hues only:
+    their names and sets as members (linked, edited) are not drawn yet; (5) «a digiuno» is
+    still a glyph without its word.
+    **«Cosa altro?» — Claude's next ideas, each a channel on a tile above:** acqua's sips as
+    ticks at their hour on its bar (when, on how much); the night's awake minutes as notches in
+    its span; peso's fasted pesate solid and the others hollow, the 7-day range as a band, the
+    fan to 20 dic; each serie's last time as a ghost column behind it and the record a notch;
+    the pasto's bars on the day's scale with the day's target as their tick and its protein
+    fascia tinted (FD-35); creatina's days to empty as its index; the voto's columns cut by the
+    ingredienti that cost the points (MOD-61 split); the bilancio's «now» a line across both.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

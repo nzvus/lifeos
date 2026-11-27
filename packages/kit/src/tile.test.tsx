@@ -26,13 +26,45 @@ const ALL: TileData[] = [
   { kind: "parts", members: [member("patate", 228), member("macinato", 163)] },
   { kind: "rows", members: [member("latte", 57.2), member("tonno", 18.8)] },
   { kind: "band", points: [48, 0], mean: 30, sd: 21, axis: [-60, 120] },
-  { kind: "skyline", parts: [{ w: 0.39, s: 0.26 }] },
+  { kind: "skyline", parts: [{ w: 0.39, s: 0.26, label: "densità", lost: "−29" }] },
+  {
+    kind: "sets",
+    axis: 2826,
+    groups: [{ key: "lat", label: "Lat pulldown", color: "var(--muscle-back)" }],
+    sets: [
+      { at: 61, dur: 35, reps: 8, load: 25, warm: true, group: "lat" },
+      { at: 514, dur: 34, reps: 8, load: 55, rir: 0, group: "lat" },
+      { at: 900, dur: 30, reps: 12, group: "lat" },
+    ],
+  },
+  {
+    kind: "bars",
+    members: [member("patate", 271), member("macinato", 70)],
+    bars: [
+      {
+        key: "kcal",
+        label: "kcal",
+        shown: "391 kcal",
+        color: "var(--kcal)",
+        max: 391,
+        split: [228, 163],
+      },
+      {
+        key: "p",
+        label: "proteine",
+        shown: "19 g",
+        color: "var(--macro-protein)",
+        max: 19,
+        split: [5.7, 13.3],
+      },
+    ],
+  },
 ];
 const html = (el: React.ReactElement) => renderToStaticMarkup(el);
 
 describe("Tile (VIS-101…103 instruments and channels, VIS-111 every fact in a tile; proposal §364)", () => {
-  it("draws each of the 10 instruments at levels 0, 1 and 2, named for a screen reader", () => {
-    expect(new Set(ALL.map((d) => d.kind)).size).toBe(10);
+  it("draws each of the 12 instruments at levels 0, 1 and 2, named for a screen reader", () => {
+    expect(new Set(ALL.map((d) => d.kind)).size).toBe(12);
     for (const d of ALL)
       for (const level of [0, 1, 2] as const) {
         const out = html(<Tile data={d} label="nome" shown="1 g" level={level} />);
@@ -41,12 +73,50 @@ describe("Tile (VIS-101…103 instruments and channels, VIS-111 every fact in a 
       }
   });
 
-  it("level 0 is the head row only: no instrument, no ground", () => {
+  it("the instrument is the ground, the words over it (his §367): at every level", () => {
     for (const d of ALL)
-      expect(
-        html(<Tile data={d} label="n" shown="1 g" level={0} />),
-        d.kind,
-      ).not.toContain("k-ti ");
+      for (const level of [0, 1, 2] as const) {
+        const out = html(<Tile data={d} label="n" shown="1 g" level={level} />);
+        expect(out, d.kind + level).toMatch(/class="k-tg fill/);
+        expect(out.indexOf("k-tg fill"), d.kind + level).toBeLessThan(
+          out.indexOf("k-thd"),
+        );
+      }
+  });
+
+  it("one row, several patterns (his §367): mangiato solid and hatched, consumo outlined", () => {
+    const out = html(
+      <Tile
+        data={{
+          kind: "fan",
+          done: 308,
+          plan: 1051,
+          spread: 0,
+          max: 2600,
+          vs: { sofar: 1070, end: 2360, spread: 120 },
+        }}
+        label="bilancio"
+        shown="−1.001 kcal"
+      />,
+    );
+    for (const c of ["fill", "plan", "vs", "vs ahead"])
+      expect(out, c).toContain(`class="${c}"`);
+    expect(out).not.toContain("duo");
+  });
+
+  it("a session's serie: warm-up hatched, to failure capped, no load outlined (§367)", () => {
+    const sets = ALL.find((d) => d.kind === "sets")!;
+    const out = html(<Tile data={sets} label="sessione" shown="47 min" />);
+    for (const c of ["set warm", "set fail", "set body"])
+      expect(out, c).toContain(`class="${c}"`);
+  });
+
+  it("parts on many bars: every bar cut by the same members, named at level 2 (§367)", () => {
+    const bars = ALL.find((d) => d.kind === "bars")!;
+    const out = html(<Tile data={bars} label="pranzo" shown="391 kcal" level={2} />);
+    expect(out.match(/class="bar1"/g)).toHaveLength(2);
+    expect(out.match(/class="seg"/g)).toHaveLength(4);
+    expect(out).toContain(">macinato<");
   });
 
   it("the name is drawn as an icon, never written (his §361 R2)", () => {
@@ -67,6 +137,7 @@ describe("Tile (VIS-101…103 instruments and channels, VIS-111 every fact in a 
       />,
     );
     expect(out).toContain("k-tile l1 bar cells duo");
+    expect(out).toContain("k-tg foot cells");
     expect(out).toContain('class="ghost"');
   });
 

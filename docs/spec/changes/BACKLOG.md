@@ -10,11 +10,11 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-- **Q-66** *(his picks 27 Nov: the grammar (§363), «build it» (§365), «condenserei anche piu
-  tipi»)* The Tile rebuilt: 10 instruments, 6 marks, 7 condensed tiles of his things, in `/kit`
-  «Tile» (photos `LIFEOS/review/2026-11-27/tile/index.html`; critic pass §366). His look: (a)
-  **recommended** — go on to ②: `PlanBox` draws these tiles, and the four real boxes (cibo,
-  pasto, sessione, sonno) are shown beside today's; (b) more rounds on the tiles first.
+- **Q-66** *(his 27 Nov §367: the instrument as the ground, words over it, more density; the
+  serie, the bilancio on one row, the parts on many bars)* Built §368 (`/kit` «Tile», photos
+  `LIFEOS/review/2026-11-27/tile/index.html`). His look: (a) **recommended** — take the eight
+  ideas of §368 into the tiles, then ② (`PlanBox` draws tiles, four real boxes); (b) another
+  round on the look first.
 
 - **Q-59** *(his «yc» of 27 Nov took (a): the list is `deprecated-study.md` §1; what is left is
   since his 27 Nov «deve invece», `yc` covers deleting code and pages (git undoes it), so (a) is taken whole; since §348 no ⊕ links to `/aggiungi`)* His 27 Nov, inbox (verbatim): «cosi eliminiamo anche le vecchie pagine di modifica
