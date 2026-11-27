@@ -247,6 +247,8 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   Then Q-62 (a) (§337): the conformity check in `e2e/layout.spec.ts`, five rules, a baseline
   that only shrinks (17 cases per width); on his data at level 0, 24 cases (study §4.1).
   Q-63 (a) not run: «Acqua» is his porridge's cooking water, not a drink (Q-64, §338).
+  Q-61 (a) (§339): the balance on the one kcal bar — the spend's mark and ±, «finora», the gap's
+  number on the bar; the tile and the sentence gone. Shown on #400, waits for his word.
 
 - **Run of 27 Nov, second «ap yc»** (proposal §330, undo there): the esercizio's open box
   rebuilt as tiles on branch `exercise-box` — misure, «Di solito», values, schede, «Guida |

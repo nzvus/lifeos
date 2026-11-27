@@ -3828,6 +3828,30 @@
     (ADR-0003: logged data is never lost), which «yc» does not cover: **Q-64** asks again with
     the facts.
 
+339. **27 Nov, «ap yc» (third run): Q-61 (a), the balance on the one kcal bar** (his W-14; his
+    «yc» took (a); built on #400, **shown, not approved** — design.md rule 3; undo: revert the
+    commit). Written first into bars-study §22.1 («Balance»). The kit's kcal bar takes
+    `kcal.spend` (`end`, `sd`, `sofar`): the spend's ± as a light band and its dashed mark on
+    the bar, «finora» a dot, a bracket over the bar from eaten + planned to the spend with its
+    number on it («−1.000 kcal», «+580 kcal») in the bar's judgement colour; the scale grows to
+    hold the spend. Oggi feeds it from `daySpend` (`features/day/burn.ts`, the same estimate the
+    sentence gave: middle × k when calibrated, ± the week's, else never under 15 %). **Gone**, as
+    W-14 said: the «≈ 2.360 consumo, stima» tile in Il giorno (and its gallery sample) and the
+    «Speso finora … a fine giornata …» sentence in the energy level; what only they said moved —
+    the hours on feet were already on «La giornata», «tarato sulle tue pesate (× k)» is now on
+    «Base (a riposo)». Gallery: section «bilancio» (today going, 26 Nov over). Checked on his data
+    at 320/390: 26 Nov «3.121 / 2.151 kcal», spend ≈ 2.540 ± 120, «+580 kcal»; today (the local
+    copy has no meal yet) «−2.210 kcal», «finora» ≈ 1.120. Photos
+    `LIFEOS/review/2026-11-27/balance/`.
+    Critic pass (5): (a) the number on the bracket says «kcal» but not «bilancio»: its meaning is
+    the sign and the aria (VIS-11 wants its word; at 320 there is no room for one more word over
+    the bar); (b) the ± band is faint over a bright fill (26 Nov: hard to see behind the ramp);
+    (c) in the morning the bracket is long and red (the tip's «pessimo» colour), though the day
+    is going (FD-34: an «at least» number is not short before the day ends) — the colour should
+    wait for the evening; (d) «di cui 1.051 kcal previste» is still a free line under the bar
+    (VIS-111), and the hatch already says it; (e) Andamento and a meal against its day have no
+    balance yet (the same channel, not fed).
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

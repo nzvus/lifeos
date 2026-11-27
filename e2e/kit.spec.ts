@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 
 const SECTIONS = [
   "cerca",
+  "bilancio",
   "azioni",
   "compositore",
   "compositore-ordine",

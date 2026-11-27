@@ -481,3 +481,47 @@ describe("energyStrip by kinds: each macro split in its kinds' shades (VIS-106, 
     expect(s[1]!.w).toBeCloseTo(25, 0);
   });
 });
+
+describe("the day's balance on the kcal bar (W-14, Q-61 (a); bars-study §22.1; VIS-50)", () => {
+  const zones = [
+    { from: 0, level: "bad" as const },
+    { from: 1700, level: "fair" as const },
+    { from: 1900, level: "good" as const },
+    { from: 2300, level: "fair" as const },
+  ];
+  // 308 eaten + 1.051 planned = 1.359 against a spend of 2.360 ± 150, 1.070 so far
+  const spend = { end: 2360, sd: 150, sofar: 1070 };
+  it("the spend, its band, «finora» and the gap on the bar's one scale, the gap's number on it", () => {
+    const k = nutrientsL1({
+      kcal: { v: 308, planned: 1051, t: 2100, zones, spend },
+      macros: [],
+    }).kcal!;
+    // scale = max(2.100 × 1,3, 1.359 × 1,05, 2.510 × 1,05) = 2.730
+    expect(k.spend).toEqual({
+      band: { left: "81.0%", w: "11.0%" },
+      at: "86.4%",
+      sofar: "39.2%",
+      gap: {
+        left: "49.8%",
+        w: "36.7%",
+        mid: "68.1%",
+        text: "−1.000 kcal",
+        tone: k.strip!.tip,
+      },
+    });
+    expect(k.aria).toContain(
+      "consumo stimato 2.360 kcal ± 150 kcal, finora 1.070 kcal, deficit 1.000 kcal",
+    );
+  });
+  it("a surplus reads «+», a past day has no «finora», no spend draws nothing", () => {
+    const over = nutrientsL1({
+      kcal: { v: 2600, t: 2100, zones, spend: { end: 2300, sd: 200 } },
+      macros: [],
+    }).kcal!;
+    expect(over.spend!.gap.text).toBe("+300 kcal");
+    expect(over.spend!.sofar).toBeNull();
+    expect(
+      nutrientsL1({ kcal: { v: 2000, t: 2100, zones }, macros: [] }).kcal!.spend,
+    ).toBeNull();
+  });
+});

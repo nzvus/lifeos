@@ -1,7 +1,7 @@
 /**
- * features/day/burn.ts — the day's energy in words (dossiers/energy-day.md
- * §6): a session's or the steps' burn as a pill on its row, the day's line
- * «finora · a fine giornata» on its box, hours on feet with their band.
+ * features/day/burn.ts — the day's energy (dossiers/energy-day.md §6): a
+ * session's or the steps' burn as a pill on its row, the day's spend as
+ * numbers for the kcal bar's balance (W-14), the pieces it adds up from.
  * Ranges rounded to 10 kcal: never a falsely precise burn. Pure.
  *
  * Calibrated (ledger BODY-30, his pick 3 Nov «un numero tarato»): when the
@@ -10,7 +10,7 @@
  * priors), with the week's ± in proportion; every piece is scaled by the
  * same k, so the pieces still add up. Without a learnt week: the ranges.
  */
-import { F, type BoxEntry } from "@lifeos/kit";
+import { F, type BoxEntry, type NutrientsData } from "@lifeos/kit";
 import { feetLabel, type PricedDay } from "@/core/energy";
 import type { Range } from "@/core/engines/expenditure";
 
@@ -73,64 +73,56 @@ export function rowBurns(d: PricedDay): Map<string, Range> {
 }
 
 /**
- * The day's line. `elapsed` (0–1) is the share of the day gone: today «finora»
- * counts the everyday part up to now plus what was done, then the whole day;
- * a past day only its total.
+ * The day's spend as numbers for the kcal bar's balance (his W-14, Q-61 (a)): the same estimate
+ * as `dayBurnLine` — the day's end with the sessions still planned, «finora» today only —, its
+ * middle (× k when the week learnt it) and its ± (the week's when calibrated, else half the
+ * range, never under ±15 %). Pure.
  */
-export function dayBurnLine(
+export function daySpend(
   d: PricedDay,
   elapsed: number | null,
   planned: { count: number; prior: Range } | null = null,
   tune: Tune | null = null,
-): string {
+): { end: number; sd: number; sofar: number | null } {
   const p = d.prior;
-  const whole = burnText(p.total, tune)!;
-  const feet =
-    F.num(d.feet.hours, "h") +
-    " in piedi" +
-    (d.feet.source === "median" || d.feet.source === "default" ? " (stima)" : "") +
-    ", " +
-    feetLabel(d.feet.hours);
-  const tuned = tune ? " · tarato sulle tue pesate (× " + F.n(tune.k, 2) + ")" : "";
-  if (elapsed === null || elapsed >= 1) return "Speso " + whole + " · " + feet + tuned;
-  const t = Math.min(1, Math.max(0, elapsed));
-  const more = {
-    low: (p.steps?.low ?? 0) + p.training.low,
-    high: (p.steps?.high ?? 0) + p.training.high,
-  };
-  const sofar = {
-    low: p.baseline.low * t + more.low,
-    high: p.baseline.high * t + more.high,
-  };
-  // Planned sessions not done yet: in the day's end, said so (their sets are not known).
-  const end =
+  const whole: Range =
     planned && planned.count > 0
-      ? burnText(
-          {
-            low: p.total.low + planned.prior.low,
-            high: p.total.high + planned.prior.high,
-          },
-          tune,
-        )! +
-        " con " +
-        F.plural(planned.count, "sessione prevista", "sessioni previste")
-      : whole;
-  return (
-    "Speso finora " +
-    burnText(sofar, tune) +
-    " · a fine giornata " +
-    end +
-    " · " +
-    feet +
-    tuned
-  );
+      ? { low: p.total.low + planned.prior.low, high: p.total.high + planned.prior.high }
+      : p.total;
+  const mid = (r: Range) => ((r.low + r.high) / 2) * (tune?.k ?? 1);
+  const end = mid(whole);
+  const sd =
+    tune && tune.sigmaShare > 0
+      ? end * tune.sigmaShare
+      : Math.max((whole.high - whole.low) / 2, end * SPREAD);
+  if (elapsed === null || elapsed >= 1) return { end, sd, sofar: null };
+  const t = Math.min(1, Math.max(0, elapsed));
+  const sofar = mid({
+    low: p.baseline.low * t + (p.steps?.low ?? 0) + p.training.low,
+    high: p.baseline.high * t + (p.steps?.high ?? 0) + p.training.high,
+  });
+  return { end, sd, sofar };
 }
 
-/** The day's total for the fold's head: «≈ 2.850 kcal ± 280» calibrated, else «≈ 2.620–3.550 kcal». */
-export function dayTotalText(d: PricedDay, tune: Tune | null = null): string {
-  const t = burnText(d.prior.total, tune) ?? "";
-  if (!tune || !t || tune.sigmaShare <= 0) return t;
-  return t + " ± " + F.num(ten(one(d.prior.total, tune) * tune.sigmaShare), "");
+/**
+ * The day's nutrients with its spend on the kcal bar (W-14), «finora» from the minute of the day;
+ * unchanged without a priced day or a kcal row.
+ */
+export function withSpend(
+  n: NutrientsData,
+  priced: PricedDay | null,
+  nowMinute: number | null,
+  planned: { count: number; prior: Range } | null,
+  tune: Tune | null,
+): NutrientsData {
+  if (!priced || !n.kcal) return n;
+  const spend = daySpend(
+    priced,
+    nowMinute === null ? null : nowMinute / 1440,
+    planned,
+    tune,
+  );
+  return { ...n, kcal: { ...n.kcal, spend } };
 }
 
 /**
@@ -158,7 +150,9 @@ export function dayPieces(d: PricedDay, tune: Tune | null = null): BoxEntry[] {
       "weight",
       "Base (a riposo)",
       F.num(tune ? ten(p.bmr * tune.k) : Math.round(p.bmr), "kcal"),
-      "peso, altezza, età",
+      // the calibration, said once where the pieces start (it was the old line's end, W-14)
+      "peso, altezza, età" +
+        (tune ? " · tarato sulle tue pesate (× " + F.n(tune.k, 2) + ")" : ""),
     ),
     row(
       "day",

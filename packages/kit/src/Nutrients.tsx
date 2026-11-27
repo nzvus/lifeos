@@ -126,7 +126,9 @@ export function Nutrients({
           </span>
           {kcal.bar && (
             <span
-              className={"k-track" + (kcal.strip ? " zoned" : "")}
+              className={
+                "k-track" + (kcal.strip ? " zoned" : "") + (kcal.spend ? " spent" : "")
+              }
               role="img"
               aria-label={kcal.aria}
             >
@@ -140,6 +142,32 @@ export function Nutrients({
                 }}
               />
               <span className="k-seg kcal planned" style={{ width: kcal.bar.pw }} />
+              {kcal.spend && (
+                <>
+                  <span
+                    className="k-spendband"
+                    style={{ left: kcal.spend.band.left, width: kcal.spend.band.w }}
+                  />
+                  <span className="k-spendmark" style={{ left: kcal.spend.at }} />
+                  {kcal.spend.sofar && (
+                    <span className="k-sofar" style={{ left: kcal.spend.sofar }} />
+                  )}
+                  <span
+                    className="k-gap"
+                    style={{
+                      left: kcal.spend.gap.left,
+                      width: kcal.spend.gap.w,
+                      color: kcal.spend.gap.tone,
+                    }}
+                  />
+                  <span
+                    className="k-gapn"
+                    style={{ left: kcal.spend.gap.mid, color: kcal.spend.gap.tone }}
+                  >
+                    {kcal.spend.gap.text}
+                  </span>
+                </>
+              )}
               {kcal.mark && <span className="k-mark" style={{ left: kcal.mark }} />}
               {kcal.strip && <Fascia strip={kcal.strip} />}
             </span>
