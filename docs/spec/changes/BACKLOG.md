@@ -86,6 +86,12 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   tutti i tipi e li abbiamo conformati eccetera.» (proposal §350). **Joins Q-58, R-267 (h),
   PAT-100** (T3). Waits for T1 (every type conformed); then the add in place is redesigned, not
   the rows of the old Aggiungi pasted (§348's critic pass (a)–(e) is its start).
+  His 27 Nov, inbox (verbatim): «quando clicchi aggiungi in oggi ti rimanda comunque ad
+  un'altra pagina e non è veramente in place, tra l'altro.» Checked: every row of `AddPanel`
+  (`features/add/AddHere.tsx`) is an `<a href>` to `/aggiungi/<kind>` (the old form page);
+  only a previsto's tick, water and a scheda's start act in place. The redesign opens the
+  picked row's form right there, under the row, never a page (PAT-100, his «sempre tutto in
+  place»). Placed here, not built now: his own W-16 order (after T1).
 - **W-12** His 27 Nov, on a photo of Oggi's foot (verbatim): «vedi che scifo di padding? e poi
   qualsiasi cosa compare li deve essere dimensionata correttamentre: tileification: tutte le tile
   prendono sempre tutto lo spazio in orizzontale, o si adattano a altre tile.» **Joins W-11 and
