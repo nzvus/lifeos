@@ -31,6 +31,18 @@ type Data = {
   fill: { cibo: string; field: string; num: string; source: string }[];
   /** A marca under a cibo, made when missing, with its own estimates. */
   brands: { cibo: string; name: string; estimates: Record<string, Value> }[];
+  /**
+   * A value Claude's own fill wrote, corrected (his §322: a US enriched record's iron and folate
+   * are not an Italian bread's): only while its source is still `was` — a value he typed is
+   * never touched; `num` null takes it out.
+   */
+  correct?: {
+    cibo: string;
+    field: string;
+    num: string | null;
+    was: string;
+    source: string;
+  }[];
   /** A cibo's group (the icons' list), set only where it has none or «?» (his §324). */
   groups?: { cibo: string; group: string; source: string }[];
   /**
@@ -98,16 +110,19 @@ const cibi = new Map(
   items.filter((i) => i.catalog === "food").map((i) => [i.name.toLowerCase(), i]),
 );
 const has = new Map<string, Map<string, string | null>>();
+const sourceOf = new Map<string, string | null>();
 for (const v of await db
   .select({
     itemId: catalogValues.itemId,
     field: catalogValues.field,
     num: catalogValues.num,
     text: catalogValues.text,
+    source: catalogValues.source,
   })
   .from(catalogValues)
   .where(ownedBy(catalogValues, owner))) {
   if (!has.has(v.itemId)) has.set(v.itemId, new Map());
+  sourceOf.set(`${v.itemId}:${v.field}`, v.source);
   // a number, or a text such as the group
   has.get(v.itemId)!.set(v.field, v.num ?? v.text);
 }
@@ -153,6 +168,33 @@ for (const f of data.fill) {
       }
       const r = await setEstimate(tx, owner, c.id, f.field, f.num, as(f.source));
       if (r === "gone" || r === "field") throw new Error(`${f.cibo} ${f.field}: ${r}`);
+    },
+  });
+}
+
+for (const k of data.correct ?? []) {
+  const c = cibi.get(k.cibo.toLowerCase());
+  if (!c) {
+    missing.add(k.cibo);
+    continue;
+  }
+  const now = has.get(c.id)?.get(k.field);
+  const from = sourceOf.get(`${c.id}:${k.field}`);
+  if (from !== k.was) {
+    kept.push(
+      `${k.cibo} · ${k.field} = ${now ?? "–"} (${
+        from === k.source || (now === undefined && k.num === null)
+          ? "corrected"
+          : "not Claude's fill"
+      }: kept)`,
+    );
+    continue;
+  }
+  steps.push({
+    what: `${k.cibo} · ${k.field}: ${now} → ${k.num ?? "none"}  [${k.source}]`,
+    run: async (tx) => {
+      const r = await setEstimate(tx, owner, c.id, k.field, k.num, as(k.source));
+      if (r === "gone" || r === "field") throw new Error(`${k.cibo} ${k.field}: ${r}`);
     },
   });
 }

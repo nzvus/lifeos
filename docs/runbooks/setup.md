@@ -115,7 +115,8 @@ Follow [restore-drill.md](restore-drill.md) with an artifact `db-backup-v2-…` 
   --email <email>` (dry run: «+» to write, «=» kept as his; `--write` writes, one transaction;
   a second run writes nothing). The file is made by `scripts/data/make-foods-fill.py` from his
   export, USDA SR Legacy (2018-04) and the USDA retention factors (Release 6); every number
-  names its record.
+  names its record. A file's «correct» rows change only a value whose source is still Claude's
+  fill (`was`); a value he typed is kept (§322, `foods-fill-2026-11-27-r322.json`).
 
 ## 11. v1 retired (6 Nov 2026, DT-42)
 
