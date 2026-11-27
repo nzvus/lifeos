@@ -5,7 +5,7 @@
  * or per 100 kcal (v1's metrics). Pure, so the list sorts as you tap.
  */
 import type { Doubt } from "@/core/food/plausible";
-import { F, type BoxDetails, type BoxEntry, type NutrientsData } from "@lifeos/kit";
+import { F, type BoxDetails, type NutrientsData } from "@lifeos/kit";
 import { fold, usualQty, type FoodChoice, type RecipeChoice } from "@/core/food/choices";
 import { standardsByContext } from "@/core/engines/standard";
 import { MEAL_ROLES, type MealRole } from "@/core/kinds/builtins";
@@ -35,7 +35,8 @@ export type Product = {
   perKg: number | null;
   /** Its label per 100: a cibo's values with its own on top. */
   values: Record<string, number>;
-  box?: { score?: LibraryRow["score"]; data: NutrientsData; nova?: number };
+  /** Its voto per 100 kcal, when the list is judged: which marca shows first (§130). */
+  voto?: number;
   /** Its own usual quantity (PAT-107); his own value is the cibo's. */
   usual?: LibraryRow["usual"];
 };
@@ -46,7 +47,7 @@ export type Product = {
  */
 export function pickProduct(ps: readonly Product[]): Product | undefined {
   let best: Product | undefined;
-  const voto = (p: Product) => p.box?.score?.value ?? -1;
+  const voto = (p: Product) => p.voto ?? -1;
   for (const p of ps)
     if (
       !best ||
@@ -56,6 +57,23 @@ export function pickProduct(ps: readonly Product[]): Product | undefined {
       best = p;
   return best;
 }
+
+/** A cibo's open box (PAT-30 level 1), 100 g of it, read when it opens (`foodView`, W-10). */
+export type FoodView = {
+  food: {
+    data: NutrientsData;
+    nova?: number;
+    /** The pasti with it (or one of its marche), and how much in each (his §217). */
+    usedIn?: { key: string; name: string; quantity: number; href: string }[];
+    /** Values that cannot sit together, marked «da controllare» (FD-08). */
+    doubts?: Doubt[];
+  };
+  /** Each marca's own box, by its key (§130). */
+  products: Record<
+    string,
+    { score?: LibraryRow["score"]; data: NutrientsData; nova?: number }
+  >;
+};
 
 export type LibraryRow = {
   key: string;
@@ -118,9 +136,6 @@ export type LibraryRow = {
     }[];
     /** How to do it, his words (the catalog's guide). */
     guide?: string;
-    /** Its own voto in each session, newest first (A5; his 27 Nov): the session's criteria
-     * counted on it alone (`exerciseVoti`). */
-    voti?: { key: string; day: string; score: NonNullable<BoxEntry["score"]> }[];
   };
   /** An «assunzione» (FD-64): no kcal shown on its row (his §240). */
   intake?: true;
@@ -128,15 +143,8 @@ export type LibraryRow = {
   usual?: { value: number; set: boolean; roles: { role: MealRole; value: number }[] };
   /** A cibo's marche, most used first: listed in its open box (his 20 Nov, §129). */
   products?: Product[];
-  /** A cibo: what its box holds when it opens in place (PAT-30 level 1), 100 g of it. */
-  food?: {
-    data: NutrientsData;
-    nova?: number;
-    /** The pasti with it (or one of its marche), and how much in each (his §217). */
-    usedIn?: { key: string; name: string; quantity: number; href: string }[];
-    /** Values that cannot sit together, marked «da controllare» (FD-08). */
-    doubts?: Doubt[];
-  };
+  /** A cibo: shut, its strip per 100 g (his §236); open, `FoodView`, read then (W-10). */
+  food?: { strip: { w: number; c: string }[] };
   /** Its object, for the verbs of its box's actions row (PAT-101, MOD-20). */
   obj?: { type: string; id: string; verbs: string[]; newHref: string; typeName: string };
   /** A saved pasto: what its box holds when it opens in place (PAT-43), from the page. */

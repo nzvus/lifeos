@@ -3966,6 +3966,25 @@
     width, not the rail's column. Pre-existing, not from this change: a React «unique key»
     warning on every Oggi load (seen on main too).
 
+349. **27 Nov, «ap yc» (fifth run): W-10's second cut — the open boxes read on open** (his «l'elenco
+    è molto lento a caricarsi»; his order §347 (2); decided by Claude, undo: revert the commit).
+    #402 merged = his word on the add in place. Measured first on his data (local PGlite, the
+    list as JSON): the cibi 1.061 kB, of which each cibo's open box 383 kB and each marca's 409
+    kB (75 %); the esercizi 417 kB, of which each session's voto with its «Perché?» 253 kB (61 %).
+    Now a shut cibo sends its strip and voto, each marca only its voto (it picks the marca shown
+    first, §130); its nutrients, «Usato in», doubts and the marche's boxes come from `foodView`
+    when it opens (≈ 100 ms, 13 kB for one with two marche), judged by the same `readLibrary`
+    (one truth: «valore» against all his priced cibi). An esercizio's picked session's voto
+    comes with its cube (`exerciseView`); the row keeps the last one's. While it reads, the box
+    shows its values and a shimmer where the bars go (PAT-71); a save refreshes the page and an
+    open box reads itself again. The page's HTML (dev server, his data): **cibi 1.389 → 473 kB
+    (−66 %), esercizi 577 → 257 kB (−55 %)**; the open boxes are pixel-identical before and
+    after (photos `LIFEOS/review/2026-11-27/read-on-open/`). Server time is about the same
+    (cibi ≈ 300 ms locally: each cibo's own nutrients are still built for its strip). **Left**:
+    (a) the shut voto's «Perché?» texts (160 kB on the cibi) could also come on open; (b) the
+    strip from the label alone, without building every cibo's box; (c) a production timing
+    (no Vercel CLI here: his phone, or Vercel's logs).
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

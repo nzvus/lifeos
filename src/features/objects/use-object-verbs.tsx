@@ -1,5 +1,6 @@
 "use client";
 import type { BarcodeAnswer } from "@/features/library/code-band";
+import type { FoodView } from "@/features/library/library";
 /**
  * A catalog object's verbs (PAT-16…24, MOD-20), shared by its page and by its box in the Elenco
  * (PAT-101): «Parti da» opens the type's form from it, «Unisci» its sheet, the rest
@@ -11,6 +12,7 @@ import {
   MergeSheet,
   useToast,
   WORDS,
+  type BoxEntry,
   type CubeData,
   type ObjectVerb,
   type PlanAction,
@@ -26,6 +28,8 @@ export type ExerciseView = {
   cube: CubeData | null;
   /** The cube's part to open zoomed on. */
   start: string | null;
+  /** That session's voto, as the gym judges it (`readExerciseVoti`, one truth with the row's). */
+  voto: BoxEntry["score"] | null;
 };
 
 export type Answer =
@@ -50,6 +54,8 @@ export type VerbServer = {
   exercise?: {
     view: (exerciseId: string, sessionId?: string) => Promise<ExerciseView | null>;
   };
+  /** A cibo's box read on open: its nutrients, «Usato in», doubts, its marche's (W-10). */
+  food?: { view: (foodId: string) => Promise<FoodView | null> };
   /** Its name changed in place: a box's title held (his §241 (e)), with its undo. */
   rename?: (type: string, id: string, name: string) => Promise<Answer>;
   /** Kinship between pasti (MOD-23, PAT-103): where the Elenco draws it. */

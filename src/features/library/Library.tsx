@@ -70,9 +70,12 @@ export function Library({
   only,
   server,
   find,
+  stamp,
 }: {
   /** The verbs' server side (server actions from the page), for each box's actions row. */
   server: VerbServer;
+  /** The page's render (a save refreshes it): an open box read on open reads itself again. */
+  stamp?: string;
   /** The search to start with; the row named exactly so starts open (his §210). */
   find?: string;
   /** An area's Elenco: just this list, no switch of its own. */
@@ -109,6 +112,7 @@ export function Library({
       alone={only ?? false}
       server={server}
       {...(find ? { find } : {})}
+      {...(stamp ? { stamp } : {})}
     />
   );
 }
@@ -304,12 +308,14 @@ function List({
   alone,
   server,
   find,
+  stamp,
 }: {
   lists: Record<Tab, LibraryRow[]>;
   first: Tab;
   alone: boolean;
   server: VerbServer;
   find?: string;
+  stamp?: string;
 }) {
   const verbs = useObjectVerbs(server);
   const [tab, setTab] = useState<Tab>(first);
@@ -528,6 +534,10 @@ function List({
                 key={r.key}
                 {...opened(r)}
                 r={{ ...r, food: r.food }}
+                {...(server.food && r.foodId
+                  ? { onOpen: () => server.food!.view(r.foodId!) }
+                  : {})}
+                {...(stamp ? { stamp } : {})}
                 entry={row(tab, r, value(r), !r.products)}
                 value={(values) => value({ ...r, values })}
                 actions={acts(r)}
