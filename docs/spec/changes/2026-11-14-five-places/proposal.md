@@ -3670,6 +3670,50 @@
     «Nuovo esercizio») was overwritten and restored from git at once; new code went to
     `exercise-view.ts`.
 
+332. **27 Nov, his words on the §331 photos (verbatim):** «non capisco le 2 versioni come
+    dovrebbero....dovrebbero essere uniformate, sono troppo diverse, ovviamente preferisco la
+    prima ma la seconda ha anche altre info...» (Claude: two photos were of the box before §331;
+    retaken) — then: «si ma in alto a destra devi mostrare il voto quando son minimizzate, da
+    estese nulla, e da minimizzate in alto a sinistra l'icona dell'esercizio specifica. e poi
+    hai copiato quello che c'era da copiare dei pasti? anche per la modifica dei dati. e poi devi
+    vedere quali info sono ridondanti perché mi sembra ce ne siano parecchie. ovviamente poi
+    ricordati di uniformare tutti cambiamenti laddove questa comparirebbe altrove. ovviamente la
+    sua vista nell'elenco è diversa da quella che appare altrove, cosi come i valori da
+    modificare, alcuni si possono modificare solo qui, altri altrove immagino, insomma proprio
+    come il cibo, devi pensarla bene. io vado, devi stupirmi, non fare erroi o cavolate, pensa
+    con criterio» — and «poi ricordati di fare quel lavoro di refinement del backlog e di tutto
+    quello che comporta».
+    **Built on #398** (decided by Claude by his «yc» standing; undo: revert `22a5bc23`):
+    (1) **shut, as a cibo**: the esercizio's movement icon at the left, the list's value, the
+    voto chip top-right — its last session's voto; **open, the title alone** on top (no icon, no
+    value: the voto is in full below). (2) **The pattern, not the screen** (PROD-35): the icon
+    only while shut is kit `Box` `lead="shut"`, used by every Elenco box — cibi, pasti,
+    esercizi (VIS-30 changed: his §178 «no icon in a list of one type» now holds open only).
+    (3) **Its voto in every session** (`exerciseVoti`, A5): the session's criteria counted on
+    it alone, against what the gym would have proposed from the sessions before — one history
+    read for the whole list, the same number shut and open (one truth; the session view no
+    longer computes its own). (4) **Open, like a cibo's marche**: its sessions are a row of tiles
+    («Mer 25 · Push»), one picked — its last at first; the pick changes the cube (read on pick)
+    and the voto. (5) **Nothing twice** (his §272): the «L'ultima volta» and «Sessioni» tiles,
+    the sessions half and the cube's legend and «Per esercizio» (one part) are gone — the picked
+    session is the last time, its row the count. (6) The halves **«Guida | Usato in»** (its
+    schede), as a cibo's «Nutrienti | Usato in». (7) **What is edited where, as the cibo**:
+    here its own values (movimento, attrezzo, lati, salto, recupero, posizionamento,
+    riscaldamento; the title held); never the computed ones (voto, andamento, record, «Di
+    solito»); a session's sets are the voce's, edited in the session (Oggi, the gym), as a
+    cibo's grams are the pasto's.
+    Checked on his data at 320/360/390: no tile cut, no console error (a duplicate key between
+    the loader and the cube fixed — the memory sibling-keys-unique, broken again). Voti per
+    session on Machine chest press: Mer 25 35, Ven 20 35, Lun 16 80, Mer 11 70, Dom 8 30.
+    Photos `LIFEOS/review/2026-11-27/ex-box/v3/`.
+    Critic pass (5): (a) at 320 the icon shortens the names in every list («Latte scr…»,
+    «Incline …»); (b) the voto has no readiness cut (a tired day's one set fewer is the session's,
+    not in the history); (c) corpo libero still draws an empty cube («0 t»): its measure is reps
+    (TR-21), the cube's next; (d) where the esercizio appears elsewhere — a sessione in Oggi, the
+    gym, a scheda — it is not yet this box: in a sessione it is the cube zoomed (same piece), but
+    its own voto is not shown there (R-332); (e) «Andamento +3 % al mese» and the cube's dashed
+    trend say the same twice in two forms.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
