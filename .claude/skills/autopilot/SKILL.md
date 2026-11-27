@@ -15,6 +15,9 @@ What is open:
 ## Steps
 1. **Read first**: the handoff's `## READ FIRST`, `.claude/rules/design.md`, the open change's
    proposal (its last §) and `docs/spec/changes/BACKLOG.md`. Quote back the lines you use.
+   Then, **for each job**, CLAUDE.md «Context, then plan, then work»: its reading list
+   (searched: his § words, backlog items, studies, ORCA, IDs, domain file, the page, his
+   export), all of it read, a plan in the proposal quoting it — before any code.
 2. **The jobs**, in this order: a red CI or an open PR's review first; then his newest words
    (the last § of the proposal, the Syncthing inbox through `/triage`); then the open change's
    tasks; then the backlog's «Ready, in order». At most **5 jobs**, or stop at a failed check.
