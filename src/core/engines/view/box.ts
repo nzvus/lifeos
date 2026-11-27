@@ -7,10 +7,10 @@
  * that holds the data, the drawing from the kit.
  *
  * A type with no rows in the table (no data of his yet, PRD-02) has an empty plan: icon and name
- * closed, its fields as rows when open (PAT-30, PAT-13).
+ * closed, its fields as rows when open (PAT-30, PAT-13); a voce still has what every voce has.
  */
 import { INSTRUMENT_OF, type Instrument } from "./readings";
-import type { Question } from "../../kinds";
+import { kindRegistry, type Question } from "../../kinds";
 import type { Level } from "./view";
 
 export type BoxSlot = {
@@ -58,8 +58,6 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
     ["ATT-06", "lines", 1, "composition"],
     ["ATT-07", "limits", 1, "reach"],
     ["ATT-08", "servings", 1, "name", "meal.servings"],
-    ["ATT-09", "estimated", 0, "name", "meal.estimated"],
-    ["ATT-10", "context", 1, "name"],
     ["ATT-11", "cost", 2, "source"],
     ["ATT-12", "sources", 2, "source"],
     ["ATT-96", "compound", 1, "reach"],
@@ -70,7 +68,6 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
     ["ATT-63", "doseName", 0, "name"],
     ["ATT-64", "compound", 1, "reach"],
     ["ATT-66", "servings", 1, "name", "intake.servings"],
-    ["ATT-67", "estimated", 0, "name", "intake.estimated"],
   ]),
   batch: s([
     ["ATT-69", "portions", 0, "name", "batch.portions"],
@@ -198,13 +195,19 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
   ]),
 };
 
-/** The plan of a type, split by level; an unknown type gets the empty plan. */
+const VOCI = new Set(kindRegistry().all.map((k) => k.key));
+
+/**
+ * The plan of a type, split by level; an unknown type gets the empty plan. A voce's plan ends
+ * with what every voce has (OBJ-79: stato, nota, stima, origine, contesto; his pick of 27 Nov,
+ * proposal §359), so no type repeats them.
+ */
 export function boxPlan(key: string): {
   head: BoxSlot[];
   open: BoxSlot[];
   page: BoxSlot[];
 } {
-  const all = BOX_PLAN[key] ?? [];
+  const all = [...(BOX_PLAN[key] ?? []), ...(VOCI.has(key) ? BOX_PLAN[VOCE]! : [])];
   return {
     head: all.filter((x) => x.level === 0),
     open: all.filter((x) => x.level === 1),

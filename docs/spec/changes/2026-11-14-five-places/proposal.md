@@ -4208,6 +4208,16 @@
     repeat ATT-142, and ATT-10 (a pasto's contesto) repeats ATT-144, now that every voce
     inherits them — recommended: mark the three ✗, OBJ-79's rows carry them (one truth).
 
+359. **27 Nov, his picks on §358 (in the question dialog):** «One Tile, 16 kinds (Recommended)»
+    and «Mark the three ✗ (Recommended)». Done for the second: ATT-09, ATT-10 and ATT-67 are
+    gone from `orca/attributes.md` (their IDs stay unused), ATT-142 and ATT-144 say they absorb
+    them; in code `boxPlan` ends every voce's plan with `BOX_PLAN.voce` (a registry kind; an
+    object never takes it), so the pasto's contesto words are now OBJ-79's slot and no type
+    repeats stato, nota, stima, origine, contesto (`box.test.ts`). Undo: revert the commit.
+    Now 137 rows; word 34 (choice 15, scale 6, number 5, flag 3, note 2, method 3).
+    **Next: Deliver ①** — the 16 kinds as one kit `Tile` in `/kit`, each at levels 0 · 1 · 2 on
+    his 27 Nov data, photos at 320 first and the critic pass, then his word (stop B).
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

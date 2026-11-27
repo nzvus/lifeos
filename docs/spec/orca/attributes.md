@@ -10,8 +10,6 @@
 | ATT-06 | OBJ-01 | righe | — | composition | composition | parts | 1 | — | ✓ | MOD-11; 1111 righe |
 | ATT-07 | OBJ-01 | limiti (zuccheri liberi · saturi · sale) | — | amount | reach | bar | 1 | mean | ✓ | FD-33, FD-36 |
 | ATT-08 | OBJ-01 | porzioni | meal.servings | amount | name | word | 1 | — | ✓ | FD-93; 200/315 |
-| ATT-09 | OBJ-01 | stima | meal.estimated | presence | name | word | 0 | — | ✓ | VIS-23; 27 true |
-| ATT-10 | OBJ-01 | contesto | — | category | name | word | 1 | — | ✓ | MOD-53, PAT-33 |
 | ATT-11 | OBJ-01 | costo | — | amount | source | rows | 2 | — | ◐ | FD-80…84 (prices on 65 formati) |
 | ATT-12 | OBJ-01 | da dove (ingredienti per macro) | — | composition | source | rows | 2 | — | ✓ | bars-study §22.1 |
 | ATT-13 | OBJ-02 | dose | — | amount | reach | bar | 0 | fascia | ✓ | FD-60, FD-62 (caffeine ≤ 200 per dose) |
@@ -67,7 +65,6 @@
 | ATT-61 | OBJ-22 | kcal per 100 | — | amount | reach | bar | 0 | — | ✓ | PAT-30 «one value», target.md §2; Deliver ③ (decided by Claude) |
 | ATT-62 | OBJ-25 | kcal | — | amount | reach | bar | 0 | target | ✓ | PAT-30 «one value», target.md §2; Deliver ③ (decided by Claude) |
 | ATT-66 | OBJ-02 | porzioni | intake.servings | amount | name | word | 1 | — | ◐ | 44/95; as ATT-08; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
-| ATT-67 | OBJ-02 | stima | intake.estimated | presence | name | word | 0 | — | ◐ | 41/95; as ATT-09, VIS-23; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
 | ATT-69 | OBJ-04 | porzioni | batch.portions | amount | name | word | 0 | — | ✓ | 4/4; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
 | ATT-70 | OBJ-04 | righe | — | composition | composition | parts | 1 | — | ✓ | MOD-11; 4 cucinati; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
 | ATT-73 | OBJ-06 | riposo impostato | session_exercise.restS | time | rhythm | rail | 1 | — | ◐ | 205/352; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
@@ -139,6 +136,6 @@
 | ATT-139 | OBJ-66 | chiuso (ho segnato tutto) | — | done | yes/no | cells | 0 | — | ✓ | 46 day_closed; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
 | ATT-140 | OBJ-79 | stato (previsto · fatto · saltato) | — | done | yes/no | cells | 0 | — | ✓ | VIS-22; 1111 fatti, 13 saltati, 3 previsti; inherited by every voce (OBJ-79, his «yc» 27 Nov, proposal §357) |
 | ATT-141 | OBJ-79 | nota | — | presence | name | word | 1 | — | ◐ | 24 of 1127 voci; inherited by every voce (OBJ-79, his «yc» 27 Nov, proposal §357) |
-| ATT-142 | OBJ-79 | stima (affidabilità) | — | presence | name | word | 0 | — | ◐ | VIS-23; 29 under 1; inherited by every voce (OBJ-79, his «yc» 27 Nov, proposal §357) |
+| ATT-142 | OBJ-79 | stima (affidabilità) | — | presence | name | word | 0 | — | ◐ | VIS-23; 29 under 1; inherited by every voce (OBJ-79, his «yc» 27 Nov, proposal §357); absorbs ATT-09 (meal.estimated) and ATT-67 (intake.estimated), retired by his pick of 27 Nov (proposal §359) |
 | ATT-143 | OBJ-79 | origine (un passo di ciclo · dal Piano) | — | category | name | word | 0 | — | ◐ | PL-33; 34 steps, 0 blocchi on voci; inherited by every voce (OBJ-79, his «yc» 27 Nov, proposal §357) |
-| ATT-144 | OBJ-79 | contesto (prima o dopo l'allenamento · a digiuno) | — | category | name | word | 1 | — | ✓ | MOD-53, PAT-33; inherited by every voce (OBJ-79, his «yc» 27 Nov, proposal §357) |
+| ATT-144 | OBJ-79 | contesto (prima o dopo l'allenamento · a digiuno) | — | category | name | word | 1 | — | ✓ | MOD-53, PAT-33; inherited by every voce (OBJ-79, his «yc» 27 Nov, proposal §357); absorbs ATT-10 (a pasto's contesto), retired by his pick of 27 Nov (proposal §359) |

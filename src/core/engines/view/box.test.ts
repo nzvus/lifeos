@@ -77,14 +77,18 @@ describe("boxPlan (PAT-30): closed, open in place, the page", () => {
       "kcal",
       "macros",
       "score",
-      "estimated",
+      // what every voce has (OBJ-79, proposal §359): after the pasto's own
+      "status",
+      "estimate",
+      "origin",
     ]);
     expect(p.open.map((x) => x.key)).toEqual([
       "lines",
       "limits",
       "servings",
-      "context",
       "compound",
+      "note",
+      "context",
     ]);
     expect(p.page.map((x) => x.key)).toEqual(["cost", "sources"]);
   });
@@ -95,6 +99,10 @@ describe("boxPlan (PAT-30): closed, open in place, the page", () => {
       "skyline",
       "word",
     ]);
+  });
+
+  it("an object does not take what every voce has (OBJ-79)", () => {
+    expect(boxPlan("food").open.some((x) => x.key === "note")).toBe(false);
   });
 
   it("a type with no data of his has the empty plan: icon and name only (PRD-02)", () => {
