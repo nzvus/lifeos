@@ -7,7 +7,7 @@ import { doubts } from "@/core/food/plausible";
 import { F } from "@lifeos/kit";
 import type { requireOwner } from "@/app/_server/owner";
 import type { getDb } from "@/app/_server/runtime";
-import type { IsoDate } from "@/core/engines/time";
+import { addDays, type IsoDate } from "@/core/engines/time";
 import {
   readFoodChoices,
   readEstimateSources,
@@ -269,6 +269,8 @@ export async function readLibrary(
     ],
     // the schede each esercizio is in (REL-22), for its box
     await readRoutines(db, owner, today, exercises),
+    // «Più usati»: its sessions in the last 30 days, as the cibi (§241 (k))
+    addDays(today, -ELENCO_USE_DAYS),
   );
   // its voto shut = its last session's; open, each session's (his 27 Nov; one truth for both)
   const voti =

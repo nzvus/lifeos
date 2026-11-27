@@ -40,7 +40,8 @@ const TABS = {
     label: "Pasti salvati",
     sorts: ["uses", "name", "kcal", "protein", "proteinPerKcal", "fibre"],
   },
-  exercises: { label: "Esercizi", sorts: ["uses", "name", "e1rm"] },
+  // uso and voto in every category (his 27 Nov, W-08); no e1RM: «non mi serve a nulla sapere i kg»
+  exercises: { label: "Esercizi", sorts: ["uses", "name", "score"] },
 } as const satisfies Record<string, { label: string; sorts: readonly SortKey[] }>;
 type Tab = keyof typeof TABS;
 /** Each list's place (map D, architecture.md §10): its area's Elenco. */

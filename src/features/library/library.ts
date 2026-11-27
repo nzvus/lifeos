@@ -217,7 +217,6 @@ export const SORTS = {
   proteinPerKcal: "Proteine per 100 kcal",
   fibre: "Fibre",
   score: "Voto",
-  e1rm: "e1RM",
 } as const;
 export type SortKey = keyof typeof SORTS;
 
@@ -332,7 +331,6 @@ const UNITS: Partial<Record<SortKey, string>> = {
   protein: "g",
   proteinPerKcal: "g",
   fibre: "g",
-  e1rm: "kg",
 };
 
 /** The days «Più usati» counts in the Elenco (his §241 (k): «il conto negli ultimi 30 giorni»). */
@@ -346,13 +344,11 @@ export function headValue(
   sort: SortKey,
   tab: "foods" | "meals" | "exercises",
 ): string | null {
-  if (sort === "uses" && tab !== "exercises") return F.plural(r.uses, "volta", "volte");
-  const s =
-    sort === "uses" || sort === "name" || sort === "score"
-      ? tab === "exercises"
-        ? "e1rm"
-        : "kcal"
-      : sort;
+  if (sort === "uses") return F.plural(r.uses, "volta", "volte");
+  // an esercizio has no number of its own beside its voto (his 27 Nov: «non mi serve a nulla
+  // sapere i kg»): by name or by voto, the chip alone
+  if (tab === "exercises") return null;
+  const s = sort === "name" || sort === "score" ? "kcal" : sort;
   if (r.intake && s === "kcal") return null;
   const v = sortValue(r, s);
   return v === null

@@ -62,15 +62,7 @@ export function exerciseMisure(x: Exercise): Fact[] {
           },
         ]
       : []),
-    ...(r?.e1rm
-      ? [
-          {
-            key: "rec",
-            label: B.record + " · " + F.dayShort(r.e1rm.day),
-            shown: F.num(r.e1rm.kg, "kg"),
-          },
-        ]
-      : []),
+    // no «forza stimata» in kg: an estimate he never lifts says nothing to him (his 27 Nov)
     ...(r?.load
       ? [
           {

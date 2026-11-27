@@ -105,12 +105,13 @@ export function exerciseRows(
     uses: number;
     exercises: readonly { exerciseId: string }[];
   }[] = [],
+  /** «Più usati» counts the sessions from this day, as the cibi's last 30 days (§241 (k)). */
+  since?: string,
 ): LibraryRow[] {
   const names = new Map(routines.map((r) => [r.id, r.name]));
   return exercises.map((x) => {
     const sessions = log.get(x.id) ?? [];
     const last = sessions[0];
-    const latest = sessions.find((s) => s.best !== null)?.best;
     // The last 12 sessions with a best, oldest first: its trend (ATT-43).
     const trend = sessions
       .flatMap((s) => (s.best !== null ? [{ d: s.day, v: s.best }] : []))
@@ -122,8 +123,9 @@ export function exerciseRows(
       name: x.name,
       sub: last ? "ultima " + dayWords(last.day) : "mai fatto",
       ...(x.aliases?.length ? { also: x.aliases.join(" ") } : {}),
-      uses: sessions.length,
-      values: latest ? { e1rm: latest } : {},
+      uses: since ? sessions.filter((s) => s.day >= since).length : sessions.length,
+      // no e1RM on its row: an estimate in kg he never lifts says nothing to him (his 27 Nov)
+      values: {},
       exercise: {
         trend,
         facts: factWords(x),
