@@ -19,7 +19,8 @@ import { dayMicros } from "@/core/food/micros";
 import { readPantry } from "@/core/pantry";
 import { OpenBox } from "@/features/day/OpenBox";
 import { microsOf } from "@/features/day/nutrients";
-import { foodScore, valueRefOf } from "@/features/day/score";
+import { foodScore } from "@/features/day/score";
+import { choiceIds, valueRefOf } from "@/features/day/value";
 import {
   mealFoods,
   mealKinds,
@@ -53,12 +54,7 @@ export const foodExtra: Build = async (db, owner, id, query) => {
     readTargetsFor(db, owner, today, today, clock),
     readMicroTargets(db, owner, today),
     // its own and every cibo's, for «Valore per euro»'s reference (his Q-55 (a), §325)
-    readFoodEstimates(db, owner, [
-      ...new Set([
-        id,
-        ...foods.flatMap((f) => [f.foodId, f.productId].filter((x): x is string => !!x)),
-      ]),
-    ]),
+    readFoodEstimates(db, owner, [...new Set([id, ...choiceIds(foods)])]),
     readPantry(db, owner, today, new Date()),
   ]);
   const mine = foods.filter((f) => f.foodId === id);

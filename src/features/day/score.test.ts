@@ -16,8 +16,8 @@ import {
   sleepGrown,
   weighScore,
   type ScoreContext,
-  valueRefOf,
 } from "./score";
+import { valueRefOf } from "./value";
 
 const reg = kindRegistry();
 const item = (kind: string, more: Partial<DayItem> = {}): DayItem =>

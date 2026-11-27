@@ -34,13 +34,13 @@ import { foodIds } from "@/features/day/nutrients";
 import { dayScores, presentWeek } from "@/features/day/day-score";
 import {
   mealScore,
-  valueRefOf,
   nightOf,
   sleepScore,
   waterBox,
   weighScore,
   type ScoreContext,
 } from "@/features/day/score";
+import { choiceIds, valueRefOf } from "@/features/day/value";
 import { OpenBox } from "@/features/day/OpenBox";
 import { averageScore } from "@/features/progress/average";
 import { stepsDomain } from "@/features/progress/steps";
@@ -120,12 +120,7 @@ export default async function AndamentoPage({
       readRangeTargets(db, owner, days[0]!, end),
       // the period's lines' estimates and every cibo's, in one read
       readFoodEstimates(db, owner, [
-        ...new Set([
-          ...loaded.flatMap(foodIds),
-          ...choices.flatMap((c) =>
-            [c.foodId, c.productId].filter((x): x is string => !!x),
-          ),
-        ]),
+        ...new Set([...loaded.flatMap(foodIds), ...choiceIds(choices)]),
       ]),
       readMicroTargets(db, owner, end),
       readNumbers(db, owner, "weigh_in", "weightKg", addDays(days[0]!, -27), end),

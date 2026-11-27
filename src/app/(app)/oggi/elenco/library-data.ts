@@ -18,7 +18,8 @@ import {
 } from "@/core/food/catalog";
 import { readMicroTargets } from "@/core/day";
 import { readTargetsFor } from "@/core/energy";
-import { foodPerEuro, foodScore, valueRefOf } from "@/features/day/score";
+import { foodScore } from "@/features/day/score";
+import { foodPerEuro, valueRefOf } from "@/features/day/value";
 import { estimatesOf, linesData, mealBox, withWhy } from "./meal-box";
 import { originWord } from "@/i18n/food";
 import { ingredientGroups, pastoKin, type KinLink } from "@/features/library/kin";

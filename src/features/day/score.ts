@@ -43,9 +43,9 @@ import {
 } from "@/core/engines/sleep";
 import type { MicroTarget } from "@/core/engines/targets";
 import { addDays, localParts, type DayClock, type IsoDate } from "@/core/engines/time";
-import { foodParts, type MealWhen } from "@/core/food/score";
+import type { MealWhen } from "@/core/food/score";
 import type { WeightBook } from "@/core/account/weights";
-import { dailyRefs, linesScore } from "@/features/food/lines-score";
+import { linesScore } from "@/features/food/lines-score";
 import { lineTotals } from "@/core/food/totals";
 import { weightProgress } from "@/core/goals";
 
@@ -138,59 +138,6 @@ export function foodScore(
     weights?.["food"],
     valueRef,
   );
-}
-
-/**
- * A cibo's density nutrients per euro, raw (his Q-55 (a)): what its 100 kcal bring of the day's
- * needs, per euro they cost — for the reference, the 80th percentile of his priced cibi.
- */
-export function foodPerEuro(
-  per100: Record<string, string>,
-  estimates: Record<string, string> | undefined,
-  targets: FoodTargets | null,
-  microTargets: readonly MicroTarget[] | null,
-): number | undefined {
-  const kcal = Number(per100["kcal"] ?? 0);
-  if (!(kcal >= 5) || targets === null) return undefined;
-  return foodParts(
-    [
-      {
-        quantity: String(10_000 / kcal),
-        values: per100,
-        ...(estimates ? { estimates } : {}),
-      },
-    ],
-    null,
-    dailyRefs(targets, microTargets),
-  )?.detail.perEuro;
-}
-
-/**
- * «Valore per euro»'s full value (his Q-55 (a)): the 80th percentile of his priced cibi's
- * `foodPerEuro`, each with its estimates (a marca's own over its cibo's); none under 5 priced.
- * One reference for every place a voto is read — the Elenco, Oggi, a cibo's page (§325).
- */
-export function valueRefOf(
-  foods: readonly {
-    foodId: string | null;
-    productId: string | null;
-    per100: Record<string, string>;
-  }[],
-  estimates: ReadonlyMap<string, Record<string, string>>,
-  targets: FoodTargets | null,
-  microTargets: readonly MicroTarget[] | null,
-): number | undefined {
-  const xs = foods
-    .filter((f) => f.per100["cents"] !== undefined)
-    .flatMap((f) => {
-      const own = f.productId ? estimates.get(f.productId) : undefined;
-      const base = f.foodId ? estimates.get(f.foodId) : undefined;
-      const est = own || base ? { ...base, ...own } : undefined;
-      const x = foodPerEuro(f.per100, est, targets, microTargets);
-      return x !== undefined && x > 0 ? [x] : [];
-    })
-    .sort((a, b) => a - b);
-  return xs.length >= 5 ? xs[Math.floor(0.8 * (xs.length - 1))] : undefined;
 }
 
 /** What the weigh-in, sleep and water scores read beyond the day: null when not read. */

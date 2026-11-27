@@ -87,8 +87,8 @@ import {
   weighScore,
   type ScoreContext,
   mealWhen,
-  valueRefOf,
 } from "@/features/day/score";
+import { choiceIds, valueRefOf } from "@/features/day/value";
 import { DayEnergy } from "@/features/day/DayEnergy";
 import { readPricedDay } from "@/features/day/priced";
 import { weekRhythm } from "@/features/day/rhythm";
@@ -193,16 +193,11 @@ export async function DayPage({
   const day = days.find((d) => d.day === date)!;
   const targets = dayTargets.get(date) ?? null;
   const food = area === "oggi" || area === "cibo";
-  // the cibi, read once: «Al volo», the search that adds one to a voce (his §261) and the
-  // reference of «Valore per euro» (his Q-55 (a), §325)
+  // the cibi, read once: «Al volo», the search adding one to a voce (§261), «Valore per euro»
   const choices = food ? await readFoodChoices(db, owner, today) : [];
-  // the day's lines' estimates and every cibi's (for the reference), in one read
-  const kinds = await readFoodEstimates(db, owner, [
-    ...new Set([
-      ...days.flatMap(foodIds),
-      ...choices.flatMap((c) => [c.foodId, c.productId].filter((x): x is string => !!x)),
-    ]),
-  ]);
+  // the day's lines' estimates and every cibo's (for the reference, §325), in one read
+  const ids = [...new Set([...days.flatMap(foodIds), ...choiceIds(choices)])];
+  const kinds = await readFoodEstimates(db, owner, ids);
   const valueRef = valueRefOf(choices, kinds, targets, micros);
   const items = [...day.timed, ...day.untimed];
   // The finished sessions' scores, as the gym gives them (TRAIN-36).
