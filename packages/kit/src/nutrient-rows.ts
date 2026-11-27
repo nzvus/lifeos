@@ -383,7 +383,6 @@ export function nutrientsL1(
           /** With what is planned, written out (FD-34 «→»; his 14 Nov: «devi fare la somma a mente»). */
           withPlan: planned ? F.n(k.v + planned, 0) : null,
           t: t === null ? null : F.num(t, "kcal"),
-          left: planned ? "di cui " + F.num(planned, "kcal") + " previste" : "",
           /** No target, no bar: a bar needs something to be measured against. */
           bar:
             t === null || scale === null

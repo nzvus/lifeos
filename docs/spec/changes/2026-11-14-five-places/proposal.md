@@ -3864,6 +3864,17 @@
     rule changed, not the app): 55 cases per width on CI's empty account. «end», «row» and
     «scroll» still find 0 where image-1, -6 and -7 show them: their selectors are the next slice.
 
+341. **27 Nov, his words on the third run's report (verbatim):** «yc». Read as (his 14 Nov rule,
+    design.md rule 3): the balance on the kcal bar, shown as photos with a recommendation, is
+    approved; Q-64 takes (a). **Built on #400** (decided by Claude; undo: revert the commit): two
+    of §339's critic points the spec already settles — (c) a deficit while the day is still going
+    is drawn neutral (ink) until it ends (FD-34: an «at least» number is not short before the
+    day ends); a surplus keeps the judgement's colour; (d) «di cui n kcal previste» goes from
+    under the bar (VIS-111: the «→» number and the hatch already say it; the aria keeps it).
+    Gallery photo `bilancio` retaken. Q-64 (a): no data change; «Al volo» offering only what he
+    logged on its own is built with the sheet's rework (R-267 (i), Q-58). Left from §339: (a) no
+    word on the number, (b) the faint ± band, (e) Andamento and meals not fed.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

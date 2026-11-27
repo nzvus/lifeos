@@ -37,7 +37,8 @@ export function kcalBalance(
           Math.max(14, ((from + Math.abs(intake - sp.end) / 2) / scale) * 100),
         ).toFixed(1) + "%",
       text: (gap < 0 ? "−" : gap > 0 ? "+" : "") + F.num(Math.abs(gap), "kcal"),
-      tone: tip ?? "var(--ink)",
+      // a deficit while the day is still going is not judged yet (FD-34): neutral until it ends
+      tone: gap < 0 && sp.sofar != null ? "var(--ink)" : (tip ?? "var(--ink)"),
     },
   };
 }

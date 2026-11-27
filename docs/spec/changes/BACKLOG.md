@@ -10,18 +10,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-- **Q-64** *(replaces Q-63's premise, found by «ap» 27 Nov, proposal §338)* Q-63 said «Acqua» is
-  logged in grams as an assunzione. **It never was**: in his 09:00 export it is the 150 g of
-  cooking water in his oat porridge — a line of 3 pasti salvati (AVENA·Lamponi·Cioccolato,
-  Lamponi·biscotti, AVENA·Cioccolato·Nocciola) and of 68 meal voci (35 fatti, 33 previsti,
-  5 Oct – 9 Nov). It shows in «Al volo» (image-9) only because that sheet offers every cibo of a
-  drink-like group as an assunzione. Q-63 (a)'s script would take it out of those meals, so it
-  was not run. (a) **recommended**: keep Acqua as the porridge's ingredient (the meals stay
-  right); «Al volo» offers only what he has logged on its own (a fix that goes with the sheet's
-  rework, R-267 (i) / Q-58); (b) as (a), and a meal's water also counts toward the day's water,
-  computed on read (food water counts for hydration, EFSA 2010) — a new rule, FD-; (c) Q-63 (a)
-  anyway: the 68 lines become water voci and leave the meals.
-
 - **Q-59** *(his «yc» of 27 Nov took (a): the list is `deprecated-study.md` §1; what is left is
   his OK on it before any delete)* His 27 Nov, inbox (verbatim): «cosi eliminiamo anche le vecchie pagine di modifica
   dei cibi eccetera. inoltre molti riferimenti sono ancora a vecchie pagine dell'elenco, cosi
@@ -250,6 +238,11 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   Q-61 (a) (§339): the balance on the one kcal bar — the spend's mark and ±, «finora», the gap's
   number on the bar; the tile and the sentence gone. Shown on #400, waits for his word.
   Then the check's opened levels (§340): free text tightened, 0–20 cases a page on his data.
+- **His «yc» of 27 Nov on the third run's report** (proposal §341, undo there): the balance on
+  the kcal bar approved as shown; two of its critic points fixed (today's deficit neutral until
+  the day ends, FD-34; «di cui n kcal previste» gone, VIS-111). Q-64 (a): Acqua stays the
+  porridge's ingredient, no data change; «Al volo» offering only what he logged on its own goes
+  with the sheet's rework (R-267 (i), Q-58).
 
 - **Run of 27 Nov, second «ap yc»** (proposal §330, undo there): the esercizio's open box
   rebuilt as tiles on branch `exercise-box` — misure, «Di solito», values, schede, «Guida |
@@ -327,6 +320,18 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 
 ## Done
+
+- 2026-11-27 → his «yc» (proposal §341): (a). **Q-64** *(replaces Q-63's premise, found by «ap» 27 Nov, proposal §338)* Q-63 said «Acqua» is
+  logged in grams as an assunzione. **It never was**: in his 09:00 export it is the 150 g of
+  cooking water in his oat porridge — a line of 3 pasti salvati (AVENA·Lamponi·Cioccolato,
+  Lamponi·biscotti, AVENA·Cioccolato·Nocciola) and of 68 meal voci (35 fatti, 33 previsti,
+  5 Oct – 9 Nov). It shows in «Al volo» (image-9) only because that sheet offers every cibo of a
+  drink-like group as an assunzione. Q-63 (a)'s script would take it out of those meals, so it
+  was not run. (a) **recommended**: keep Acqua as the porridge's ingredient (the meals stay
+  right); «Al volo» offers only what he has logged on its own (a fix that goes with the sheet's
+  rework, R-267 (i) / Q-58); (b) as (a), and a meal's water also counts toward the day's water,
+  computed on read (food water counts for hydration, EFSA 2010) — a new rule, FD-; (c) Q-63 (a)
+  anyway: the 68 lines become water voci and leave the meals.
 
 - 2026-11-27 → his «yc» (BACKLOG triage of 27 Nov): (a) for each, taken as recommended; undo: his word, nothing built yet.
 - (a) taken · **Q-61** *(W-14: the day's energy balance)* When does the balance go on the kcal bar?

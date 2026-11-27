@@ -23,7 +23,6 @@ describe("Nutrients L1", () => {
       t: "2.090 kcal",
       // The total with the plan written out (FD-34 «→»), not «+262» to add up in his head.
       withPlan: "2.000",
-      left: "di cui 262 kcal previste",
       bar: { w: "83.2%", pw: "12.5%" },
     });
     const m = nutrientsL1({
@@ -506,7 +505,8 @@ describe("the day's balance on the kcal bar (W-14, Q-61 (a); bars-study §22.1; 
         w: "36.7%",
         mid: "68.1%",
         text: "−1.000 kcal",
-        tone: k.strip!.tip,
+        // today's deficit is not judged before the day ends (FD-34)
+        tone: "var(--ink)",
       },
     });
     expect(k.aria).toContain(
@@ -519,6 +519,7 @@ describe("the day's balance on the kcal bar (W-14, Q-61 (a); bars-study §22.1; 
       macros: [],
     }).kcal!;
     expect(over.spend!.gap.text).toBe("+300 kcal");
+    expect(over.spend!.gap.tone).toBe(over.strip!.tip);
     expect(over.spend!.sofar).toBeNull();
     expect(
       nutrientsL1({ kcal: { v: 2000, t: 2100, zones }, macros: [] }).kcal!.spend,

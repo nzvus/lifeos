@@ -172,8 +172,6 @@ export function Nutrients({
               {kcal.strip && <Fascia strip={kcal.strip} />}
             </span>
           )}
-          {/* Under the bar, never beside the number: at 320 px it ran into «/ 2.105 kcal». */}
-          {kcal.left && <span className="k-help">{kcal.left}</span>}
         </div>
       )}
       {main && chips && foods.length > 1 && (
