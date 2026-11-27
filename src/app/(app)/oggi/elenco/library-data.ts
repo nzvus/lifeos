@@ -32,7 +32,12 @@ import { EQUIPMENT_WORDS, PATTERN_WORDS } from "@/i18n/training";
 import { MUSCLE_WORDS } from "@/features/training/present";
 import { readExerciseVoti } from "@/features/training/session-score";
 import { mealKinds, mealNutrients } from "@/features/food/composer";
-import { readExerciseLog, readExercises, readRoutines } from "@/core/training";
+import {
+  readExerciseLog,
+  readExercises,
+  readRoutines,
+  type ExerciseSession,
+} from "@/core/training";
 import {
   ELENCO_USE_DAYS,
   exerciseRows,
@@ -57,12 +62,23 @@ export async function readLibrary(
   openMeals = false,
   /** «Esercizi» shown: each row carries its voto by session (A5; his 27 Nov). */
   scoreExercises = false,
+  /**
+   * An area's Elenco shows one list (his W-10, «molto lento»): only it is read and sent — the
+   * pasti also take the cibi (their «Aggiungi un ingrediente»), the cibi the pasti («Usato in»).
+   */
+  only?: LibraryView,
 ) {
-  const foods = await readFoodChoices(db, owner, today, ELENCO_USE_DAYS);
+  const needFoods = only !== "exercises";
+  const needExercises = !only || only === "exercises";
+  const foods = needFoods ? await readFoodChoices(db, owner, today, ELENCO_USE_DAYS) : [];
   const [recipes, exercises, log, packs] = await Promise.all([
-    readRecipeChoices(db, owner, today, foods, ELENCO_USE_DAYS),
-    readExercises(db, owner),
-    readExerciseLog(db, owner),
+    needFoods
+      ? readRecipeChoices(db, owner, today, foods, ELENCO_USE_DAYS)
+      : Promise.resolve([] as RecipeChoice[]),
+    needExercises ? readExercises(db, owner) : Promise.resolve([]),
+    needExercises
+      ? readExerciseLog(db, owner)
+      : Promise.resolve(new Map<string, ExerciseSession[]>()),
     scoreFoods || openMeals
       ? readPacks(db, owner, today)
       : Promise.resolve(new Map<string, Pack[]>()),
@@ -235,29 +251,37 @@ export async function readLibrary(
     };
   });
   const kin = openMeals ? pastoKin(recipes) : null;
-  const meal = recipeRows(recipes, foods).map((r, i) => {
-    if (!openMeals || !refs) return r;
-    const recipe = recipes[i]!;
-    const box = mealBox(recipe, by, refs);
-    const k = kin?.get(recipe.recipeId);
-    return {
-      ...r,
-      ...(box.score ? { score: box.score } : {}),
-      meal: {
-        id: recipe.recipeId,
-        estimate: recipe.estimate !== undefined,
-        data: box.data,
-        details: box.details,
-        parts: box.parts,
-        ...(k ? { kin: k } : {}),
-        ...(recipe.estimate === undefined
-          ? {
-              ingredients: ingredientsOf(recipe, recipes, k?.parents ?? [], by, packById),
-            }
-          : {}),
-      },
-    };
-  });
+  const meal = (only && only !== "meals" ? [] : recipeRows(recipes, foods)).map(
+    (r, i) => {
+      if (!openMeals || !refs) return r;
+      const recipe = recipes[i]!;
+      const box = mealBox(recipe, by, refs);
+      const k = kin?.get(recipe.recipeId);
+      return {
+        ...r,
+        ...(box.score ? { score: box.score } : {}),
+        meal: {
+          id: recipe.recipeId,
+          estimate: recipe.estimate !== undefined,
+          data: box.data,
+          details: box.details,
+          parts: box.parts,
+          ...(k ? { kin: k } : {}),
+          ...(recipe.estimate === undefined
+            ? {
+                ingredients: ingredientsOf(
+                  recipe,
+                  recipes,
+                  k?.parents ?? [],
+                  by,
+                  packById,
+                ),
+              }
+            : {}),
+        },
+      };
+    },
+  );
   const exercise = exerciseRows(
     // its muscles in words for its tiles (ATT-44)
     exercises.map((x) => ({ ...x, muscles: x.muscles.map((m) => MUSCLE_WORDS[m] ?? m) })),
@@ -268,7 +292,7 @@ export async function readLibrary(
       ...(x.equipment ? [EQUIPMENT_WORDS[x.equipment] ?? x.equipment] : []),
     ],
     // the schede each esercizio is in (REL-22), for its box
-    await readRoutines(db, owner, today, exercises),
+    needExercises ? await readRoutines(db, owner, today, exercises) : [],
     // «Più usati»: its sessions in the last 30 days, as the cibi (§241 (k))
     addDays(today, -ELENCO_USE_DAYS),
   );

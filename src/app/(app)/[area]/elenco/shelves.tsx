@@ -96,6 +96,8 @@ export async function AreaShelves({
       shelf === "pasti",
       // each esercizio's voto by session, only when its list is shown (his 27 Nov; W-10)
       shelf === "esercizi",
+      // only the shown list is read and sent (W-10)
+      LIST[shelf],
     );
     context = lib.shelfLines[LIST[shelf]];
     body = (
@@ -196,6 +198,10 @@ function Routines({ routines }: { routines: Awaited<ReturnType<typeof readRoutin
   const w = training.routine;
   return (
     <section className="k-section g2" aria-label={w.list}>
+      {/* at the head like the esercizi's «+ Nuovo esercizio», never after the list (VIS-110) */}
+      <a className="k-btn secondary" href="/corpo/scheda/nuovo">
+        {w.add}
+      </a>
       {routines.length === 0 ? (
         <p className="k-help">{w.none}</p>
       ) : (
@@ -222,9 +228,6 @@ function Routines({ routines }: { routines: Awaited<ReturnType<typeof readRoutin
             ))}
         </List>
       )}
-      <a className="k-link" href="/corpo/scheda/nuovo">
-        {w.add}
-      </a>
     </section>
   );
 }

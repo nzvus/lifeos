@@ -3875,6 +3875,68 @@
     logged on its own is built with the sheet's rework (R-267 (i), Q-58). Left from §339: (a) no
     word on the number, (b) the faint ± band, (e) Andamento and meals not fed.
 
+342. **27 Nov, «ap yc» (fourth run, his «400 is merging. go on. yc ap»): the check's «end» sees
+    the kit's lists** (Q-62 (a)'s next slice, §340; decided by Claude, undo: revert the commit).
+    A kit list is a stack of rows, not a `ul`: «end» now also takes an action that is the last
+    row of its stack (or the link after a `List`), below the row above it; «+10» is tested on
+    its raw words and stays allowed (§239). On his data (320): image-1's «+ Nuova scheda»,
+    image-6's «Nuovo ciclo», and «Nuovo tracker», «+ Nuovo obiettivo» — the same rule (VIS-110).
+    «row» and «scroll» at 0 were right (`deprecated-study.md` §4.1): the foot fills already,
+    the criteria row scrolls on purpose, image-7's bar is a mouse on the dock (VIS-06 allows
+    it). Baseline written again with `seed` (the rule changed, not the app): +8 «end» cases a
+    width on CI's empty account, nothing else moved.
+    Then a sentence above an empty list («Nessun tracker tuo», then «+») is no list: the row
+    above is looked for past any `p`, and a heading there means none.
+
+343. **27 Nov, «ap yc» (fourth run): the four «end» cases fixed — «+ Nuovo …» at the list's head**
+    (VIS-110, decided 21 Nov; built on the branch, **shown, not approved** — design.md rule 3;
+    undo: revert the commit). The kit `Elenco` draws its «+ Nuovo …» as the first row, not the
+    last (Piano's cicli, Elenco's tracker and cicli, the gallery's «elenco»); «+ Nuova scheda»
+    moves above the schede, as the esercizi's «+ Nuovo esercizio» already sits; «+ Nuovo
+    obiettivo» moves above the goals. Nothing else changes. Conformity baseline: −8 «end» a
+    width (back to §340's). Photos (his data, 320/390): `LIFEOS/review/2026-11-27/head-actions/`.
+    Critic pass (5): (a) two looks for «new» — the dashed row (`Elenco`) and the outlined
+    button (schede, esercizi, obiettivi): one idea, two drawings; the kit `ListHead`'s «+» tile is
+    the third (VIS-110's own piece, with a search) — which one wins is a pattern question
+    (Q-65); (b) Piano and Elenco «Tutto» are obsolete pages (§105–§106, W-07): the fix keeps
+    them right until they are redone, not a redesign; (c) Obiettivi's «Oggi: …» sentence is
+    still free text at the list's end (VIS-111, in the baseline); (d) the schede's shelf line
+    «gli esercizi di una sessione, in ordine» is still free text (image-2, W-07); (e) a full
+    width button for «+» costs a row of height on a list of 9 schede — a tile in a head row
+    would not.
+
+344. **27 Nov, «ap yc» (fourth run): W-10, the Elenco's speed — first cut** (his «l'elenco è
+    molto lento a caricarsi»; W-10 says «no design change: under yc»; decided by Claude, undo:
+    revert the commit). Measured first on his data (local production build, PGlite, warm, the
+    HTML each page sends): cibi 395 ms · 1.515 kB, pasti 233 ms · 606 kB, esercizi 113 ms ·
+    674 kB (compressed 59 · 51 · 35 kB). An area's Elenco shows one list but read and sent all
+    three. `readLibrary` takes `only`: the cibi and pasti no longer read the esercizi, their
+    log and schede; the esercizi no longer read the cibi and pasti (the pasti still take the
+    cibi, for «Aggiungi un ingrediente»; the cibi the pasti, for «Usato in»). After: cibi
+    1.342 kB (−11 %), pasti 446 kB (−26 %), esercizi 67 ms (−40 %) · 552 kB (−18 %). On Neon
+    each dropped read is also a round trip less. **What is left**, the bigger lever: the shown
+    list itself — every cibo's open box (its nutrients, «Usato in», marche) and every
+    esercizio's voto per session with its «Perché?» (922 criteria) ride in the first load;
+    read on open instead, as the esercizio's cube already is (§331). Next under W-10, with a
+    production timing first (his phone, or Vercel's logs).
+
+345. **27 Nov, «ap yc» (fourth run): W-09, «+10» as wide as the list** (his «la tile alla fine
+    per caricare piu risultati… dovrebbe prendere tutto lo schermo in larghezza»; W-09 formalized
+    it as one kit change; decided by Claude, undo: revert the commit). `.k-listnext` stretches
+    to the list's width (it was a 44 px tile on the left), in every `List` at once; the delta's
+    PAT-40 line says so.
+
+346. **27 Nov, his words on the fourth run's report (verbatim), with two photos (the schede's
+    «gli esercizi di una sessione, in ordine»; Obiettivi' Peso box):** «non hai letto tutto il
+    contesto, piano probabilmente andava rifatta completamente, non era il momento di rifarla,
+    poi non vedi che ci sono ancora un sacco di scritte messe a caso? insieme a padding fatti
+    male e cose disallineate, senti, lascia perdere per ora, tieni il lavoro che hai fato
+    adesso, anche se mi hai fatto sprecare un sacco di tokens. non era il momento, inoltre come
+    sempre hai sbagliato a raccogliere il contesto. avresti dovuto fare altro». Read as: #401
+    stays as it is; no more work from this run. Piano is not touched again before it is redone
+    whole (§105–§106). The free text, the padding and the misalignment on the photos he sent
+    (VIS-111, W-12) come before any other polish when he resumes.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

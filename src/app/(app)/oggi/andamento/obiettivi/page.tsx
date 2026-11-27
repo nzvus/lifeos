@@ -103,6 +103,10 @@ export default async function GoalsPage() {
         of={{ fam: "goal" }}
       />
       <section className="k-section g3" aria-label="I tuoi obiettivi">
+        {/* at the head, never after the list (VIS-110) */}
+        <a className="k-btn secondary" href="/oggi/andamento/obiettivi/nuovo">
+          + Nuovo obiettivo
+        </a>
         {shown.length === 0 && <p className="k-help">Nessun obiettivo in corso.</p>}
         {shown.map(({ g, p }) => (
           <Box
@@ -119,9 +123,6 @@ export default async function GoalsPage() {
         {/* Where today's kcal and grams come from: moved here from «Il giorno» (his 15 Nov: «il
             resto del testo… dovrebbe essere mostrato negli obiettivi no?»). */}
         <p className="k-help">Oggi: {targetWords(targets)}</p>
-        <a className="k-btn secondary" href="/oggi/andamento/obiettivi/nuovo">
-          + Nuovo obiettivo
-        </a>
       </section>
     </main>
   );

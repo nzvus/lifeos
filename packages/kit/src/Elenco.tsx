@@ -1,8 +1,8 @@
 "use client";
 /**
  * Elenco (PAT-43, PAT-19, PAT-11, PAT-40): an area's list of the things he reuses — one `List`
- * section per type of the area (title, count, rows that open the object page, «+ Nuovo …» as
- * the last row), the «Attivi · Archiviati» chips (an archived row opens its page, where
+ * section per type of the area (title, count, «+ Nuovo …» as the first row — VIS-110 — then
+ * rows that open the object page), the «Attivi · Archiviati» chips (an archived row opens its page, where
  * «Ripristina» is), and the «Possibili doppioni» hint when the one detector finds some. The kit
  * knows no type: sections, words and addresses come from the caller.
  */
@@ -70,12 +70,7 @@ export function Elenco({
           {s.rows.length === 0 && <p className="k-meta">{s.empty}</p>}
           <List label={s.title}>
             {[
-              ...s.rows.map((r) => (
-                <a key={r.id} className="k-findrow" href={r.href}>
-                  <span className="k-title">{r.name}</span>
-                  {r.meta && <span className="k-meta">{r.meta}</span>}
-                </a>
-              )),
+              // at the list's head, never its end (VIS-110): it stays in reach however long
               ...(s.add && !archived
                 ? [
                     <a key="+" className="k-findrow add" href={s.add.href}>
@@ -84,6 +79,12 @@ export function Elenco({
                     </a>,
                   ]
                 : []),
+              ...s.rows.map((r) => (
+                <a key={r.id} className="k-findrow" href={r.href}>
+                  <span className="k-title">{r.name}</span>
+                  {r.meta && <span className="k-meta">{r.meta}</span>}
+                </a>
+              )),
             ]}
           </List>
         </section>
