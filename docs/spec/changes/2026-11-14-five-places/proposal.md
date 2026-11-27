@@ -4153,6 +4153,61 @@
     never a sentence. **Stop A closed for round 1's Define** (method.md §4): next is Develop —
     the rows grouped by instrument × level into the kit's tile kinds (§354 (2)).
 
+358. **27 Nov, Develop round 1: the tile kinds** (method.md §4 step 3; Claude's plan, his word
+    asked: a new pattern, rule 1). **Reading list** (the handoff's READ FIRST, extended by search):
+    his §176–§178, §197, §215, §231, §239, §251–§252, §256, §264, §281–§282, §286, §311,
+    §314–§315, §329, §353–§357; method.md §4, §6, §8; `orca/attributes.md` (140 rows) and
+    README; visual.md §13 (VIS-100…105); bars-study §21.0–§21.7; delta PAT-102, PAT-105, VIS-43,
+    VIS-110, VIS-111; `core/engines/view/readings.ts`, `box.ts`; `features/box/slots.ts`; kit
+    `PlanBox`, `FactRow`, `Box`, `ThingBox`, `MealBox`, `Criteria`, `Andamento`, `Cube`,
+    `DayHero`, `Nutrients`, `KinRows`, `Fascia`, `Chart`, `Done`, `MeasureView`; design.md
+    rules 0–6. **Lines it rests on:** «niente piu testo libero… TILEIFICATION. tutto nelle tile,
+    ognuna personalizzata dal suo kit in base al contesto» (§251); «si deve poter cambiare
+    qualsiasi tile che apporta un dato» (§311); «se non creiamo un kit… abbiamo costruito un
+    framework sull'astrazione» (§354); VIS-102 «one instrument per question»; method.md §4
+    Develop «unify: what objects share (one card, one instrument, one action)».
+    **Counted on the table (27 Nov, all 140 rows):** bar 0:19 1:18 · word 0:12 1:21 2:4 ·
+    skyline 0:10 1:1 · cells 0:9 1:5 · parts 1:13 · rail 0:7 1:4 · line 0:2 1:5 · rows 2:4 ·
+    fan 0:1 1:2 · band 1:1 · tank 0:1 · ghost 0:1.
+    **(1) «word» is five kinds, read off the row, not a new column** (its Reading and the
+    field's type): **choice** — a word from a list, its icon where it has one (category: ruolo,
+    gruppo, modo, ambito, livello, momento, avanza, se salti, riscaldamento, fatti, contesto,
+    origine, nome della dose, meteo; 16 rows); **scale** — a point on a scale, drawn as its
+    position (rating: prontezza, RIR, qualità, NOVA ×2, aria; 6); **number** — a count asked as
+    a name (amount: porzioni ×3, di solito ×2; 5); **flag** — on or off, a mark, never a
+    sentence (presence of a boolean: stima ×3, condizioni, da controllare; 5); **note** — his own
+    text, the one tile with words in it (nota, guida; 2). The 3 level-2 rows (perché, rispetto
+    a, come è stimato) are methods: «Perché?» (PAT-51), no tile.
+    **(2) The gap against the kit** (each instrument: where it is drawn today → what `PlanBox`
+    can take): bar — `Nutrients`, `Fascia`, the pasto's misure tiles (`MealBox` only) → PlanBox
+    only as «nutrients»; skyline — Box chip + `CriteriaTiles`, generic ✓; cells — `Done`,
+    Andamento's strip → none; parts — `Nutrients`, `IngredientTable`, `KinRows`, `Cube` →
+    «words», «rows»; rail — Box's rail on the timeline, `DayPart` → none; line — `Chart`,
+    Andamento's ground → «trend» ✓; rows — `List` of Box rows → «rows» ✓; fan, tank, band —
+    Andamento's grounds only → none; ghost — the session cube and the day's balance
+    (`DayView`), hand-drawn → none; word — `FactRow` (choice and number edited in place, §314)
+    → PlanBox «word» is a door with no edit. So 7 of 12 instruments and 3 of 5 word kinds
+    (scale, flag, note) have no slot: that is where every hand-drawn sentence comes from.
+    **(3) Options:** (a) **recommended — one `Tile` in the kit, one kind per instrument and
+    per word kind** (16 kinds), each drawn at the three levels (0 shrunk in the head, 1 a cell
+    of the box's grid, 2 its band open); `PlanSlot` is a tile kind, the engine picks it from the
+    row (instrument + reading), a type or a place never does; `FactRow`, the misure tiles,
+    `CriteriaTiles` and Andamento's panels become kinds of it, so one size, ground, gap and edit
+    rule (R-311) for all — the most coherent with VIS-111, PAT-105 and §354, the largest slice;
+    (b) keep each piece, add a `PlanBox` slot shape per missing instrument that wraps it —
+    cheaper, but the looks stay as many as the pieces (his §176 «non mi stupisce che… hai
+    semplicemente copiato») and a fact can still fall out of a tile; (c) fewer kinds (a number
+    with its bar, cells, a curve, a word), the channels inside each — fewer pieces, but it
+    undoes VIS-102's one instrument per question.
+    **Deliver, if (a):** ① the 16 kinds in `/kit` («Tile» section), each at levels 0 · 1 · 2
+    on his 27 Nov data, photos at 320 first, critic pass → his word (stop B); ② `PlanBox` draws
+    every kind at every level and the shared head draws `BOX_PLAN.voce` (OBJ-79) — `planSlots`
+    refuses a fact with no kind, the layout check for loose text (VIS-111) turned on; ③ each
+    type from its rows (T1 misura, scheda, percorso, then the rest), Q-59's deletes with it;
+    ④ the places. **Conflicts found:** ATT-09 and ATT-67 (stima of a pasto, an assunzione)
+    repeat ATT-142, and ATT-10 (a pasto's contesto) repeats ATT-144, now that every voce
+    inherits them — recommended: mark the three ✗, OBJ-79's rows carry them (one truth).
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
