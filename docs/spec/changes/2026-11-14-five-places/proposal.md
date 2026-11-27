@@ -4109,6 +4109,19 @@
     `product.cents` (3 of 92), the formati's price observations (80); (5) «word» is the instrument
     of 26 of the 91 rows now (28 objects): it needs its tile kinds (a name, a state, a condition, a count) in Develop.
 
+355. **27 Nov, his «yc» on §354's five conflicts** (decided by Claude, each undo: revert its commit):
+    (1) the signal's key is `motion` (word «movimento» kept): `movement` stays the money voce,
+    whose key is in his data; the signal is code only. (2) the app follows product.md §3 (his
+    «yc» q4): **percorso** is the object everywhere it is meant (the catalog type's name, so its
+    pages are `/corpo/percorso/…`; the Elenco shelf «Percorsi», `?vista=percorsi`; «+ Nuovo
+    percorso», its form, the Piano's search words, the gallery); **tragitto** stays the voce (⊕'s
+    «Tragitto» logs one, `features/day/words.ts`). (3) not changed: `sleep.bedAt`/`wakeAt` are
+    written only by the v1 converter and hidden in the form (`entry-form.ts` HIDDEN); the night
+    is the voce's span — a copy, never an attribute. (4) not a conflict: a cibo's or marca's own
+    `cents` is his §221 («no purchase history»: a price typed in place), used only while none of
+    its packs has a price (`features/library/boxes.tsx`); it gets its row with the computed
+    facts. (5) the «word» tile kinds: Develop, after the computed rows.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

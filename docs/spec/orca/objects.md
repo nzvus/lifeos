@@ -49,7 +49,7 @@
 | OBJ-45 | progresso | an esercizio against its past: e1RM, trend | signal | — | — | ◐ | MOD-50, TR-20…24 |
 | OBJ-46 | caffeina rimasta | caffeine left, halving every 5 h | signal | — | caffeine_left | ◐ | FD-61, FD-62 |
 | OBJ-47 | scorte di creatina | creatine stores, 0–100 % | signal | — | creatine_stores | ✓ | FD-63 |
-| OBJ-48 | movimento | windows moving · on one's feet · seated; sedentary time | signal | — | movement | ○ | reframe §12, his 20 Nov |
+| OBJ-48 | movimento | windows moving · on one's feet · seated; sedentary time | signal | — | motion | ○ | reframe §12, his 20 Nov |
 | OBJ-49 | meteo | the weather of his city, live | signal | context | weather | ✓ | BD-61, VIS-75 |
 | OBJ-50 | luce del giorno | sun and moon, the sky bands | signal | context | daylight | ✓ | VIS-61 |
 | OBJ-51 | volume per muscolo | working serie per muscle per week | signal | — | — | ✓ | TR-25 |

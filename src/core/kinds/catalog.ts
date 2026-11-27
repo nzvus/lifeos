@@ -238,7 +238,7 @@ const DECLARED: CatalogTypeInput[] = [
   },
   {
     key: "route",
-    name: "tragitto",
+    name: "percorso",
     area: "Corpo",
     hue: "train",
     storage: { table: "catalog_items", catalog: "route" },

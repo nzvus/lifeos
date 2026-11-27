@@ -1,4 +1,4 @@
-/** «Nuovo tragitto» (movement slice 1): `?torna=` back to ⊕ → Tragitto when it came from there. */
+/** «Nuovo percorso» (movement slice 1): `?torna=` back to ⊕ → Tragitto when it came from there. */
 import { requireOwner } from "@/app/_server/owner";
 import { RouteForm } from "@/features/library/RouteForm";
 import { saveRoute } from "./actions";
@@ -13,7 +13,7 @@ export default async function NewRoutePage({
   const back = typeof torna === "string" ? torna : null;
   return (
     <RouteForm
-      backHref={back ?? "/corpo/elenco?vista=tragitti"}
+      backHref={back ?? "/corpo/elenco?vista=percorsi"}
       action={saveRoute.bind(null, back)}
     />
   );

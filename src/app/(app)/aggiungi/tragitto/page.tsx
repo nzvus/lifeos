@@ -1,7 +1,7 @@
 /**
  * ⊕ → «Tragitto» (dossiers/movement.md, slice 1): the person's routes, the
  * most used first; one tap logs it now with its usual minutes (editable on
- * its entry afterwards). «Nuovo tragitto» adds one to the library.
+ * its entry afterwards). «Nuovo percorso» adds one to the library.
  */
 import { Box, F, PageHeader } from "@lifeos/kit";
 import { requireOwner } from "@/app/_server/owner";
@@ -29,10 +29,10 @@ export default async function TripPage({
         back={{ label: "Aggiungi", href: "/aggiungi?giorno=" + day }}
         of={{ fam: "train", kind: "trip" }}
       />
-      <section className="k-section g2" aria-label="I tuoi tragitti">
+      <section className="k-section g2" aria-label="I tuoi percorsi">
         {routes.length === 0 ? (
           <p className="k-help">
-            Ancora nessun tragitto: aggiungi quelli che fai spesso (casa → palestra, casa
+            Ancora nessun percorso: aggiungi quelli che fai spesso (casa → palestra, casa
             → lavoro) e poi basta un tocco.
           </p>
         ) : (
@@ -64,11 +64,11 @@ export default async function TripPage({
         <a
           className="k-link"
           href={
-            "/corpo/tragitto/nuovo?torna=" +
+            "/corpo/percorso/nuovo?torna=" +
             encodeURIComponent("/aggiungi/tragitto?giorno=" + day)
           }
         >
-          + Nuovo tragitto
+          + Nuovo percorso
         </a>
       </section>
     </main>

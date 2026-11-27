@@ -3,7 +3,7 @@
  * giornata tipo — its blocchi «nel ciclo» are its lines, each with its own time and of any type
  * (Q-18 (a); `dayBlocks` plans them on the step's days). This writes a day's voci into the step
  * due that day: each voce becomes a blocco «nel ciclo» holding what it is of (a pasto, a scheda,
- * a tragitto, else its type) at its time. What the step already holds is skipped, and one object
+ * a percorso, else its type) at its time. What the step already holds is skipped, and one object
  * or type is one line (eight glasses of water are one «Acqua»).
  */
 import { and, eq, inArray } from "drizzle-orm";

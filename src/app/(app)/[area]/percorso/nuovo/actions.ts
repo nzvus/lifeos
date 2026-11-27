@@ -1,5 +1,5 @@
 "use server";
-/** «Nuovo tragitto»: the typed route checked (core/movement), written, back where it came from. */
+/** «Nuovo percorso»: the typed route checked (core/movement), written, back where it came from. */
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireOwner } from "@/app/_server/owner";
@@ -16,7 +16,7 @@ const WORDS: Record<RouteError, string> = {
   mapsUrl: "Un link di Google Maps (maps.app.goo.gl o google.com/maps).",
 };
 const BACK =
-  /^\/(aggiungi\/tragitto\?giorno=\d{4}-\d{2}-\d{2}|corpo\/elenco\?vista=tragitti)$/;
+  /^\/(aggiungi\/tragitto\?giorno=\d{4}-\d{2}-\d{2}|corpo\/elenco\?vista=percorsi)$/;
 
 export async function saveRoute(
   back: string | null,
@@ -41,7 +41,7 @@ export async function saveRoute(
   });
   if (!c.ok) return again(Object.fromEntries(c.errors.map((e) => [e, WORDS[e]])));
   const made = await createRoute(await getDb(), owner, c.route);
-  if (made === "taken") return again({ name: "Hai già un tragitto con questo nome." });
+  if (made === "taken") return again({ name: "Hai già un percorso con questo nome." });
   revalidatePath("/", "layout");
-  redirect(back && BACK.test(back) ? back : "/corpo/elenco?vista=tragitti");
+  redirect(back && BACK.test(back) ? back : "/corpo/elenco?vista=percorsi");
 }
