@@ -208,7 +208,7 @@ const DECLARED: CatalogTypeInput[] = [
     area: "Corpo",
     hue: "train",
     storage: { table: "catalog_items", catalog: "exercise" },
-    family: { rule: "variants" },
+    family: { rule: "none" }, // no «Variante»: genitori e figli (his §333, R-333); none of his esercizi had one
     // What gym mode reads of it (target.md §7.4, his «ap yc» of 17 Nov): declared here so its
     // page shows and edits them (MOD-01); empty = learnt or from the equipment (TR-02, TR-10).
     fields: [
@@ -223,7 +223,7 @@ const DECLARED: CatalogTypeInput[] = [
       { key: "guide", type: "text" },
     ],
     capture: "form",
-    verbs: [...ALL, "variant"],
+    verbs: ALL,
     list: NAME,
     specialisation: "core/training",
   },
@@ -233,10 +233,10 @@ const DECLARED: CatalogTypeInput[] = [
     area: "Corpo",
     hue: "train",
     storage: { table: "catalog_items", catalog: "routine" },
-    family: { rule: "variants" },
+    family: { rule: "none" }, // no «Variante»: genitori e figli (his §333, R-333); none of his schede had one
     lines: { type: "exercise" },
     capture: "composer",
-    verbs: [...ALL, "variant", "saveAs"],
+    verbs: [...ALL, "saveAs"],
     list: { sort: ["use", "name"], search: ["name"] },
     savedFrom: { kind: "session", parts: "children" },
     specialisation: "core/training",

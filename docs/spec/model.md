@@ -84,9 +84,10 @@ Every object, with its form, class, registry key and status, is a row of `orca/o
 ADR-0064): ingrediente › marca › formato (levels, ADR-0055/0060), pasto salvato and esercizio and scheda
 (variants), percorso, tracker, categoria di spesa, ritmo (`block`, MOD-36), ciclo (`cycle`). An
 assunzione is a pasto salvato logged with its dose (FD-64; the `intake_item` flag goes).
-- **MOD-20** Every catalog object has the same life: crea · parti da (based_on) · variante di
-  (parent) · modifica in place · unisci · archivia · ripristina · elimina (only if unused, else
-  archive). Archived = out of pickers, kept in history. [n03, PLAN-33, P1] — Today: 11 archive
+- **MOD-20** Every catalog object has the same life: crea · parti da (based_on) · genitori e
+  figli where its type has a family (MOD-23; «variante di» is gone, his 27 Nov §333, R-333:
+  esercizio and scheda now, pasto with Q-60) · modifica in place · unisci · archivia ·
+  ripristina · elimina (only if unused, else archive). Archived = out of pickers, kept in history. [n03, PLAN-33, P1] — Today: 11 archive
   paths, 6 «parti da» mechanisms, restore for 3 types.
   Pasti: a parent is a line × a multiplier, kinship found, never deleted (ADR-0065; MOD-23 in the
   open change five-places).
