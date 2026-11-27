@@ -4269,6 +4269,120 @@
     **Stop B (his word):** the 16 kinds as drawn — (a) recommended: keep the anatomy, fix (1)–(4)
     in ②; (b) change the anatomy (heights, what level 1 carries) before ②.
 
+361. **27 Nov, his answer at stop B on §360 (verbatim):** «Allora, innanzitutto alcune tiles sono
+    fatte male, non hai visto bene il padding, certe cose, per esempio in andamento, non sono
+    gestite bene, spaziate bene dentro la tile, anche per bar. In generale le scritte prendono
+    troppo spazio, soprattutto quelle categoriche. Per esempio una regola che andrebbe fatta è
+    che in una tile di quelle strette e orizzontalmente lunghe devono esserci massimo tre righe
+    su cui mettere le cose, con alcune eccezioni, per esempio le tile che richiedono di
+    svilupparsi in altezza. Inoltre non vedo i livelli zero, non li vedo tutti perché hai messo
+    su schermi che non mi permettono di vedere. Poi penso che alcune tile potresti farle più
+    strette, i livelli due in molte tile potresti farli un po' più stretti. E in generale In
+    generale, alcune cose sono composte da altre, cioè sono più agglomerati, tipo parts oppure
+    rows. Nell'app, nei pasti, negli ingredienti o nei cibi abbiamo messo che le voci sono
+    elementi cliccabili e referenziabili, i numeri sono modificabili, quindi diciamo che il tile
+    deve variare anche rispetto a determinate di queste funzioni. Oltretutto, tutte queste cose
+    come dovrebbero tenere conto della densità, ovvero di accorpare più di questi tipi in
+    combinazioni? Certe cose sono orribili, tipo spaziate, un padding pessimo, tipo choice
+    oppure number, oppure anche flag, anche le note. Non è così che vanno fatte queste cose. Su
+    cosa potremmo lavorare secondo te? Come si potrebbe fare? Perché forse stiamo sbagliando
+    approccio, non lo so. Cioè, per esempio, guarda meglio le tile attuali di cibi o la sessione
+    della palestra che ha tanti grafici. Come facciamo? devi stupirmi con qualcosa di molto
+    ordinato, intelligente, strutturato, bello, innovativo, privo di errori di qualunque tipo.»
+    **Read as:** stop B is (b), not (a): the anatomy is wrong, not four details. Rules he gives:
+    (R1) a long thin tile holds at most three lines, except the tiles that must grow in height;
+    (R2) words take too much room, the categorical ones most; (R3) many level 2 narrower; (R4)
+    every level 0 shown so he can see it; (R5) a composite (parts, rows) is made of members
+    that are clickable and referenceable, its numbers editable — the tile varies by these
+    functions; (R6) density: kinds combined into one tile; (R7) padding and spacing measured,
+    choice · number · flag · note redone. References he names: the cibi's tiles today and the
+    gym session's many charts. His question: what to work on and how — the approach.
+
+362. **27 Nov, Claude's answer to §361: what went wrong, and the approach** (his word asked,
+    rule 1). **Read again:** the pieces he named — the pasto's misure tiles («🔥 390 kcal —» over
+    its bar), the voto's criteria tiles («densità −11 ⌃⌃» over its bar), the cibo's values
+    («Zuccheri / 1,2 g»), the session cube's legend («— fatto / 8,8 t 24 serie», its chart a
+    whole band); CLAUDE.md «the kit is extracted from the app, never built speculatively»;
+    VIS-101 «a new fact takes a free channel… never a new instrument».
+    **What went wrong in §360:** (1) it was built beside the pieces he approved, not extracted
+    from them: they already share one anatomy — a head line (icon · number · unit · verdict) and
+    the mark under it, two lines, the name an icon — and §360 drew a third line for a written
+    name, so the words grew; (2) every fact got its own tile, while VIS-101 says a fact takes a
+    channel of a tile first: a flag, a scale, a choice, a note are channels (a corner mark, the
+    hue, the icon), not islands; (3) no measured module: padding and gaps were eyeballed per
+    kind; (4) a tile's role (shown · edited · a member to reference · an action) was not part of
+    it, so parts and rows drew names as text, not as members.
+    **The approach (Claude's, recommended):** a grammar extracted from his approved pieces, not
+    16 drawings — (G1) **a module**: rows of 18 px, at most three in a long thin tile (his R1),
+    the box's grid in four columns (PAT-105), a tile spans 1 · 2 · 4 columns; one padding and
+    one gap for all, checked by a script on every photo; tall instruments (a line, a month, a
+    session's serie) grow by whole rows — his exception; (G2) **the name is an icon**, the word
+    only in «Perché?», aria and level 2's axis (his R2; VIS-30); (G3) **roles**: a tile is
+    shown, edited (hold, the dashed number), a member (tap lights it everywhere, hold edits its
+    amount — the ingredients), or an action; a composite is a whole plus its member tiles (R5);
+    (G4) **density by channels** (R6, VIS-101/103): a choice becomes the tile's icon and hue, a
+    flag a corner mark, a scale a mark beside its number, a note a corner mark with its text at
+    level 2, the stima the fill's transparency — so the 16 kinds are 11 instruments + 5 marks,
+    and kinds on one axis merge (bar + ghost + fan one track, done); (G5) **shown on his real
+    boxes**: the gallery shows every kind at levels 0 · 1 · 2 in one column at 320 (R4), then
+    four real boxes rebuilt from the grammar — a cibo, a pasto, a sessione, the sonno — next to
+    today's, measured before he sees them. **Order:** the grammar as a table (each kind: its
+    rows, channels, role, level 0 · 1 · 2) for his OK → the build → photos.
+    **Options:** (a) recommended — the grammar above, extracted from his pieces; (b) keep the
+    16 tiles, fix them on the module and with icons (cheaper, but 16 islands, R5–R6 unanswered);
+    (c) stop the Tile and grow the pieces he likes (misure tiles, criteria, cube) kind by kind
+    (no speculation, but no single rule, the looks stay many — his §176).
+
+363. **27 Nov, his pick on §362 (in the question dialog):** «Grammar from your pieces
+    (Recommended)». Next: the grammar as a table — each kind's rows, channels, role and levels
+    0 · 1 · 2, the module measured on his approved pieces — for his OK before any build.
+
+364. **27 Nov, the grammar as a table** (Claude's, for his OK; nothing built).
+    **Measured on his approved pieces at 320** (`/kit`, script `review/2026-11-27/tile/
+    measure.mjs`): the pasto's misure tiles 82 × 44, padding 6, radius 8, the unit 11 px, the
+    number 14 px; the criteria tiles 75 × 40, padding 6, the name 12 px; the cibo's values
+    40 high, padding 2 · 10. §360's tiles: 54 high, padding 6 · 10, the number 16 px and a third
+    line for a written name — the extra room he saw.
+    **The module (G1):** a row is 18 px; a level-1 tile is **2 rows = 40 px** (padding 6, the
+    head row then the mark row), 3 rows (58 px) only when a third row holds members; radius 8,
+    gap 4, everywhere. The **head row**: icon 14 · number 14 (display) · unit 11 · verdict
+    chevrons — the misure tiles' line. The **mark row**: the instrument, 6–8 px. A box's open
+    level is a **4-column grid** (PAT-105): a level-1 tile spans 1 column, a level-2 band **2**
+    (his R3) or 4 for an instrument with a time axis; a level-2 band is the head row, the
+    instrument (grows by whole rows: his exception) and one axis row (11 px).
+    **Level 0:** the head row only, no ground, no name; at most three after a Box's title.
+
+    | Tile | Level 0 | Level 1 (2 rows) | Level 2 (band) | Role |
+    |---|---|---|---|---|
+    | bar | icon · n | icon n unit ⌃ / bar, target tick, tip tone | 2 col: + zones, axis 0 · edges · target | shown; edited if stored |
+    | fan | icon ≈ n | icon ≈ n / done · plan hatched · fan | 4 col: + axis now → end | shown |
+    | line | icon n | icon n ⌃ / spark over its range band | 4 col: 3 rows, axis min · max · dates | shown |
+    | cells | icon n/m | icon n/m / 7 cells | 4 col: the month, weekday initials on top | shown |
+    | rail | icon from→to | icon from→to / 24 h track | 4 col: a lane per day, hours axis | shown; edited (times) |
+    | tank | icon n % | icon n % / tank lying down | 2 col: + its 28 days inside | shown |
+    | parts | icon total | icon total / split bar / 3rd row: members | 4 col: each member a tile | composite of members |
+    | rows | icon total | icon total / top 3 as member chips | 2 col: ordered member rows | composite of members |
+    | band | icon mean ± sd | icon mean ± sd / band + dots | 4 col: + axis | shown |
+    | skyline | n ⌃ | n ⌃ in its band colour / skyline | 4 col: the criteria tiles (CriteriaTiles) | shown; each criterion picks |
+
+    **Marks, never a tile of their own (G4):** **choice** → the tile's or box's icon and hue (the
+    ruolo is the silhouette and colour; a hold on the icon opens its options in place);
+    **scale** → dots beside its number in the head row (qualità, RIR, NOVA); **number** (porzioni,
+    di solito) → the quiet «× 2» before the whole's number (as `StepTile`); **flag** → a corner
+    glyph (a digiuno, da controllare); **stima** → «≈» and the fill's transparency; **note** → a
+    corner ✎, its words at level 2 (the one text, ≤ 3 lines); **ghost** → an outline on a bar,
+    a line or the cells (VIS-102 «the ghost on any of them»). So **10 tiles + 6 marks** (§362
+    said 11 + 5: the ghost is a mark too).
+    **Roles (G3):** shown (no affordance) · edited (the dashed number, a hold, R-311) · member
+    (its own icon; a tap lights it in every bar, `PartLight`; a hold edits its amount — the
+    ingredienti) · action (`ActionRow`, unchanged).
+    **Density (G4, his R6):** tiles on one axis merge into one tile — bar + ghost + fan one
+    track; the night's rail with the regularity's band behind it; a period's line with its cells
+    under, one time axis (VIS-103). A box shows at most 4 tiles per row, the plan's order.
+    **Shown (G5):** the gallery in one column at 320, each tile at 0 · 1 · 2 and each mark on a
+    tile; then a cibo, a pasto, a sessione and the sonno rebuilt from it beside today's, every
+    photo measured (rows ≤ 3, one padding, nothing cut) before he sees it.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
