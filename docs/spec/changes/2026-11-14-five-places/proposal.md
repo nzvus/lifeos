@@ -4085,6 +4085,29 @@
     tragitto, then the rest), then the places; Q-59's deletes with it. The tables are written
     by Claude in one pass (a Sonnet reader for the registry sweep, memory
     subagents-one-at-a-time), shown as tables, his word (stop A) before any tile is drawn.
+    **Define, first pass (27 Nov, his «yc» on the plan):** 27 rows for the stored fields with his
+    data (ATT-66…ATT-95; ATT-65, 68, 71, 72 left unused: a «nome» is the Box's own title, never a
+    slot), each a slot of `BOX_PLAN` (`core/engines/view/box.ts`; `box.test.ts` keeps them equal).
+    Decided by Claude (undo: revert the commit): `intake.servings`, `intake.estimated`,
+    `batch.portions` ask «name» as `meal.servings` does; `steps.walkingMin` asks «reach» as
+    `onFeetH`; ATT-37 names its field `food.group`. **Not rows (PRD-02, no data of his):**
+    session intensity · kcalEstimate · rpe · muscleGroups; weigh_in bodyFat · hip · neck ·
+    abdomen; every misure, attività, lettura, spesa and scorta field; exercise sides ·
+    loadStepKg · restS · warmup; food.dose; block when · at · anchor · offsetMin · durationMin;
+    meal.leftOut; a serie's side.
+    **Found on the way — the engine is only half wired:** `BOX_PLAN` drives level 1 only
+    (`features/box/slots.ts` → kit `PlanBox`), in the Elenco's boxes and the pasto; every level 0
+    head, every level 2 page and Oggi's other rows are drawn by hand. `PlanBox` takes 5 shapes
+    (word, words, trend, nutrients, rows) of the 12 instruments: bar, skyline, rail, cells, fan,
+    band, tank and ghost have no slot shape. So a fact the plan has can still be drawn as a
+    sentence — the free text again.
+    **Conflicts for stop A (his word):** (1) the key `movement` is both the money voce
+    (uscita · entrata, OBJ-19) and the signal movimento (OBJ-48); (2) the catalog `route` is
+    «tragitto» in the app, while ORCA calls it percorso (OBJ-29) and the trip voce tragitto
+    (OBJ-08); (3) `sleep.bedAt`/`wakeAt` exist (0 of 47) while the night is read from the voce's
+    start and end: one fact, two places; (4) a price in three places: `food.cents` (0 of 148),
+    `product.cents` (3 of 92), the formati's price observations (80); (5) «word» is the instrument
+    of 18 rows now: it needs its tile kinds (a name, a state, a condition, a count) in Develop.
 
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
