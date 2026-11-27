@@ -249,6 +249,7 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   Q-63 (a) not run: «Acqua» is his porridge's cooking water, not a drink (Q-64, §338).
   Q-61 (a) (§339): the balance on the one kcal bar — the spend's mark and ±, «finora», the gap's
   number on the bar; the tile and the sentence gone. Shown on #400, waits for his word.
+  Then the check's opened levels (§340): free text tightened, 0–20 cases a page on his data.
 
 - **Run of 27 Nov, second «ap yc»** (proposal §330, undo there): the esercizio's open box
   rebuilt as tiles on branch `exercise-box` — misure, «Di solito», values, schede, «Guida |

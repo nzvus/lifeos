@@ -3852,6 +3852,18 @@
     (VIS-111), and the hatch already says it; (e) Andamento and a meal against its day have no
     balance yet (the same channel, not fed).
 
+340. **27 Nov, «ap yc» (third run, fifth job): the check measures opened levels** (Q-62 (a)'s
+    next slice; decided by Claude, undo: revert the commit on #400). Each place is measured as
+    it opens and opened (every closed Box open; on Oggi «Il giorno» at levels 1 and 2). Run on
+    his data, the free-text rule saw almost nothing where his photos see a lot, so it was
+    tightened: a link or a button is a tile only with its own surface (the goal line, plain
+    links, are free text), a box's meta line counts (VIS-111 names them), «Il giorno» and its
+    level panel are cards; numbers and an instrument's own labels (the week strip, the month,
+    the time rail) are allowed. His data now: 0–20 cases a page, the ones his photos show
+    (`deprecated-study.md` §4.1). The baseline was written again from scratch (`seed`, the
+    rule changed, not the app): 55 cases per width on CI's empty account. «end», «row» and
+    «scroll» still find 0 where image-1, -6 and -7 show them: their selectors are the next slice.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

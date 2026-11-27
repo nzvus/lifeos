@@ -288,9 +288,14 @@ export function measureConformity() {
       .slice(0, 2)
       .map((c) => "." + c)
       .join("");
+  // the name of the box, «Il giorno» or the section it sits in
   const where = (e: Element) => {
-    const box = e.closest(".k-box, .k-section, .k-block, .k-elenco");
-    const t = box?.querySelector(".k-title, h2, h3")?.textContent;
+    const t =
+      e.closest(".k-box")?.querySelector(".k-title")?.textContent ??
+      (e.closest(".k-dh, .k-dh-level")
+        ? "Il giorno"
+        : e.closest(".k-section, .k-block, .k-elenco")?.querySelector("h2, h3")
+            ?.textContent);
     return t ? " in «" + clean(t) + "»" : "";
   };
   const shown = (e: Element) => {
@@ -311,10 +316,14 @@ export function measureConformity() {
     );
     return hasBg || hasBorder || cs.backgroundImage !== "none";
   };
-  const CARD = ".k-box, .k-section, .k-block, .k-elenco, main";
-  // allowed without a tile: headings, the page head, a box's head, controls and what is hidden
+  // a card: a box, a section, «Il giorno» and its levels (a painted panel, not a tile)
+  const CARD = ".k-box, .k-section, .k-block, .k-elenco, .k-dh, .k-dh-level, main";
+  // allowed without a tile: headings, the page head, a box's title and value, form controls,
+  // an instrument's own labels (the week strip, the month, the time rail), a number (VIS-11: an
+  // instrument's value, a voto) and what is hidden. A link or a button is a tile only when it has its own surface (painted):
+  // a plain link with a sentence is free text (the goal line, 27 Nov), and so is a box's meta line
   const FREE_OK =
-    "h1, h2, h3, button, a, input, select, textarea, label, summary, svg, [aria-hidden=true], .k-vh, .k-ph, .k-nav, .k-dock, .k-fab, .k-top, .k-hlead, .k-hright, .k-sheet, .k-toastbar, .k-backdrop, .k-art";
+    "h1, h2, h3, input, select, textarea, label, summary, svg, [aria-hidden=true], .k-vh, .k-ph, .k-nav, .k-dock, .k-fab, .k-title, .k-hright, .k-dh-words, .k-sheet, .k-toastbar, .k-backdrop, .k-art, .k-week, .k-month, .k-rail, .k-num, .k-vn";
   const scrolls = (e: Element) => {
     const cs = getComputedStyle(e);
     return ["auto", "scroll"].includes(cs.overflowX) && e.scrollWidth > e.clientWidth + 1;

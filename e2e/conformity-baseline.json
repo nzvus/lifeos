@@ -1,54 +1,154 @@
 {
-  "320 /oggi": [
-    "text: span.t «#:#» in «Acqua»"
+  "320 /oggi open 1": [
+    "text: span.k-cap.k-monthname «novembre #»",
+    "text: span.k-meta «novembre · sett. #»",
+    "text: span.t «#:#»"
   ],
-  "320 /oggi/andamento": [
+  "320 /oggi open 2": [
+    "text: span.k-cap.k-monthname «novembre #»",
+    "text: span.k-meta «novembre · sett. #»",
+    "text: span.t «#:#»"
+  ],
+  "320 /oggi": [
+    "text: span.k-cap.k-monthname «novembre #»",
+    "text: span.k-meta «novembre · sett. #»",
+    "text: span.t «#:#»"
+  ],
+  "320 /oggi/andamento open 1": [
+    "text: a.k-link «Come valutiamo ›»",
+    "text: a.k-link «Obiettivi ›»",
+    "text: a.k-link «Soldi ›»",
     "text: p.k-help «Nessun allenamento nel periodo.» in «Allenamento»",
     "text: p.k-help «Servono almeno due pesate nel pe» in «Peso»",
-    "text: small «# giorni» in «Il periodo»",
-    "text: span.h «D» in «Il periodo»",
-    "text: span.h «G» in «Il periodo»",
-    "text: span.h «L» in «Il periodo»",
-    "text: span.h «M» in «Il periodo»",
-    "text: span.h «M» in «Il periodo»",
-    "text: span.h «S» in «Il periodo»",
-    "text: span.h «V» in «Il periodo»",
-    "text: span.ttl «# ‹mese› – # ‹mese› # giorni» in «Il periodo»"
+    "text: small «# giorni»",
+    "text: span.k-meta.k-sub «nessun giorno con pasti» in «Il periodo»",
+    "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
+  ],
+  "320 /oggi/andamento": [
+    "text: a.k-link «Come valutiamo ›»",
+    "text: a.k-link «Obiettivi ›»",
+    "text: a.k-link «Soldi ›»",
+    "text: p.k-help «Nessun allenamento nel periodo.» in «Allenamento»",
+    "text: p.k-help «Servono almeno due pesate nel pe» in «Peso»",
+    "text: small «# giorni»",
+    "text: span.k-meta.k-sub «nessun giorno con pasti» in «Il periodo»",
+    "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
+  ],
+  "320 /oggi/andamento/obiettivi open 1": [
+    "text: p.k-help «Nessun obiettivo in corso.»",
+    "text: p.k-help «Oggi: obiettivi da calcolare: se»"
   ],
   "320 /oggi/andamento/obiettivi": [
     "text: p.k-help «Nessun obiettivo in corso.»",
     "text: p.k-help «Oggi: obiettivi da calcolare: se»"
   ],
+  "320 /oggi/elenco open 1": [
+    "text: p.k-meta «Nessun ciclo: passi che si danno» in «Cicli #»",
+    "text: p.k-meta «Nessun tracker tuo: creane uno.» in «Tracker #»",
+    "text: span.k-meta.k-sub «# con sessioni · record ed e#RM» in «Esercizi»",
+    "text: span.k-meta.k-sub «casa → palestra, casa → lavoro: » in «Tragitti»",
+    "text: span.k-meta.k-sub «ciò che mangi · # ‹mese›» in «Ingredienti»",
+    "text: span.k-meta.k-sub «ciò che segni, coi suoi campi · » in «Tipi di tracker»",
+    "text: span.k-meta.k-sub «dal codice a barre (Open Food Fa» in «Un ingrediente»",
+    "text: span.k-meta.k-sub «i pasti che salvi dal compositor» in «Pasti salvati»",
+    "text: span.k-meta.k-sub «i suoi ingredienti, o una stima:» in «Un pasto»",
+    "text: span.k-meta.k-sub «nome, schema, attrezzo, un lato » in «Un esercizio»",
+    "text: span.k-meta.k-sub «qualsiasi cosa: un numero, un vo» in «Un tracker»",
+    "text: span.k-meta.k-sub «segna cosa compri: quello che ma» in «Dispensa»"
+  ],
   "320 /oggi/elenco": [
     "text: p.k-meta «Nessun ciclo: passi che si danno» in «Cicli #»",
-    "text: p.k-meta «Nessun tracker tuo: creane uno.» in «Tracker #»"
+    "text: p.k-meta «Nessun tracker tuo: creane uno.» in «Tracker #»",
+    "text: span.k-meta.k-sub «# con sessioni · record ed e#RM» in «Esercizi»",
+    "text: span.k-meta.k-sub «casa → palestra, casa → lavoro: » in «Tragitti»",
+    "text: span.k-meta.k-sub «ciò che mangi · # ‹mese›» in «Ingredienti»",
+    "text: span.k-meta.k-sub «ciò che segni, coi suoi campi · » in «Tipi di tracker»",
+    "text: span.k-meta.k-sub «dal codice a barre (Open Food Fa» in «Un ingrediente»",
+    "text: span.k-meta.k-sub «i pasti che salvi dal compositor» in «Pasti salvati»",
+    "text: span.k-meta.k-sub «i suoi ingredienti, o una stima:» in «Un pasto»",
+    "text: span.k-meta.k-sub «nome, schema, attrezzo, un lato » in «Un esercizio»",
+    "text: span.k-meta.k-sub «qualsiasi cosa: un numero, un vo» in «Un tracker»",
+    "text: span.k-meta.k-sub «segna cosa compri: quello che ma» in «Dispensa»"
+  ],
+  "320 /oggi/piano open 1": [
+    "text: p.k-meta «Nessun ciclo: passi che si danno» in «Cicli #»"
   ],
   "320 /oggi/piano": [
     "text: p.k-meta «Nessun ciclo: passi che si danno» in «Cicli #»"
   ],
-  "390 /oggi": [
-    "text: span.t «#:#» in «Acqua»"
+  "390 /oggi open 1": [
+    "text: span.k-cap.k-monthname «novembre #»",
+    "text: span.k-meta «novembre · sett. #»",
+    "text: span.t «#:#»"
   ],
-  "390 /oggi/andamento": [
+  "390 /oggi open 2": [
+    "text: span.k-cap.k-monthname «novembre #»",
+    "text: span.k-meta «novembre · sett. #»",
+    "text: span.t «#:#»"
+  ],
+  "390 /oggi": [
+    "text: span.k-cap.k-monthname «novembre #»",
+    "text: span.k-meta «novembre · sett. #»",
+    "text: span.t «#:#»"
+  ],
+  "390 /oggi/andamento open 1": [
+    "text: a.k-link «Come valutiamo ›»",
+    "text: a.k-link «Obiettivi ›»",
+    "text: a.k-link «Soldi ›»",
     "text: p.k-help «Nessun allenamento nel periodo.» in «Allenamento»",
     "text: p.k-help «Servono almeno due pesate nel pe» in «Peso»",
-    "text: small «# giorni» in «Il periodo»",
-    "text: span.h «D» in «Il periodo»",
-    "text: span.h «G» in «Il periodo»",
-    "text: span.h «L» in «Il periodo»",
-    "text: span.h «M» in «Il periodo»",
-    "text: span.h «M» in «Il periodo»",
-    "text: span.h «S» in «Il periodo»",
-    "text: span.h «V» in «Il periodo»",
-    "text: span.ttl «# ‹mese› – # ‹mese› # giorni» in «Il periodo»"
+    "text: small «# giorni»",
+    "text: span.k-meta.k-sub «nessun giorno con pasti» in «Il periodo»",
+    "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
+  ],
+  "390 /oggi/andamento": [
+    "text: a.k-link «Come valutiamo ›»",
+    "text: a.k-link «Obiettivi ›»",
+    "text: a.k-link «Soldi ›»",
+    "text: p.k-help «Nessun allenamento nel periodo.» in «Allenamento»",
+    "text: p.k-help «Servono almeno due pesate nel pe» in «Peso»",
+    "text: small «# giorni»",
+    "text: span.k-meta.k-sub «nessun giorno con pasti» in «Il periodo»",
+    "text: span.ttl «# ‹mese› – # ‹mese› # giorni»"
+  ],
+  "390 /oggi/andamento/obiettivi open 1": [
+    "text: p.k-help «Nessun obiettivo in corso.»",
+    "text: p.k-help «Oggi: obiettivi da calcolare: se»"
   ],
   "390 /oggi/andamento/obiettivi": [
     "text: p.k-help «Nessun obiettivo in corso.»",
     "text: p.k-help «Oggi: obiettivi da calcolare: se»"
   ],
+  "390 /oggi/elenco open 1": [
+    "text: p.k-meta «Nessun ciclo: passi che si danno» in «Cicli #»",
+    "text: p.k-meta «Nessun tracker tuo: creane uno.» in «Tracker #»",
+    "text: span.k-meta.k-sub «# con sessioni · record ed e#RM» in «Esercizi»",
+    "text: span.k-meta.k-sub «casa → palestra, casa → lavoro: » in «Tragitti»",
+    "text: span.k-meta.k-sub «ciò che mangi · # ‹mese›» in «Ingredienti»",
+    "text: span.k-meta.k-sub «ciò che segni, coi suoi campi · » in «Tipi di tracker»",
+    "text: span.k-meta.k-sub «dal codice a barre (Open Food Fa» in «Un ingrediente»",
+    "text: span.k-meta.k-sub «i pasti che salvi dal compositor» in «Pasti salvati»",
+    "text: span.k-meta.k-sub «i suoi ingredienti, o una stima:» in «Un pasto»",
+    "text: span.k-meta.k-sub «nome, schema, attrezzo, un lato » in «Un esercizio»",
+    "text: span.k-meta.k-sub «qualsiasi cosa: un numero, un vo» in «Un tracker»",
+    "text: span.k-meta.k-sub «segna cosa compri: quello che ma» in «Dispensa»"
+  ],
   "390 /oggi/elenco": [
     "text: p.k-meta «Nessun ciclo: passi che si danno» in «Cicli #»",
-    "text: p.k-meta «Nessun tracker tuo: creane uno.» in «Tracker #»"
+    "text: p.k-meta «Nessun tracker tuo: creane uno.» in «Tracker #»",
+    "text: span.k-meta.k-sub «# con sessioni · record ed e#RM» in «Esercizi»",
+    "text: span.k-meta.k-sub «casa → palestra, casa → lavoro: » in «Tragitti»",
+    "text: span.k-meta.k-sub «ciò che mangi · # ‹mese›» in «Ingredienti»",
+    "text: span.k-meta.k-sub «ciò che segni, coi suoi campi · » in «Tipi di tracker»",
+    "text: span.k-meta.k-sub «dal codice a barre (Open Food Fa» in «Un ingrediente»",
+    "text: span.k-meta.k-sub «i pasti che salvi dal compositor» in «Pasti salvati»",
+    "text: span.k-meta.k-sub «i suoi ingredienti, o una stima:» in «Un pasto»",
+    "text: span.k-meta.k-sub «nome, schema, attrezzo, un lato » in «Un esercizio»",
+    "text: span.k-meta.k-sub «qualsiasi cosa: un numero, un vo» in «Un tracker»",
+    "text: span.k-meta.k-sub «segna cosa compri: quello che ma» in «Dispensa»"
+  ],
+  "390 /oggi/piano open 1": [
+    "text: p.k-meta «Nessun ciclo: passi che si danno» in «Cicli #»"
   ],
   "390 /oggi/piano": [
     "text: p.k-meta «Nessun ciclo: passi che si danno» in «Cicli #»"
