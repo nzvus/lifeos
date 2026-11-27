@@ -12,7 +12,7 @@ export type AddAct =
   | { type: "open"; href: string }
   | { type: "done"; id: string }
   | { type: "gym"; routineId: string }
-  | { type: "water"; ml: 250 | 500 };
+  | { type: "pour"; ml: 250 | 500 };
 
 export type AddCandidate = {
   key: string;

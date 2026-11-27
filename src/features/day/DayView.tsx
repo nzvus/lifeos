@@ -39,6 +39,8 @@ import { Timeline, type Part } from "./Timeline";
 import { mealRoleAt, type RoleBounds } from "@/core/kinds/registry";
 import { MEAL_ROLE_WORDS } from "./words";
 import { WaterRow, type Water } from "./WaterRow";
+import { AddPanel } from "@/features/add/AddHere";
+import type { AddActs } from "@/features/add/view";
 
 type Row = BoxEntry & {
   id: string;
@@ -104,7 +106,10 @@ export function DayView({
   arrived = null,
   clock,
   cibi = [],
+  add,
 }: {
+  /** The add in place on an empty time (Q-58 (a)): the page's actions. */
+  add?: AddActs;
   /** The cibi to add to a voce from its open box (his §261). */
   cibi?: readonly FindItem[];
   rows: (Row & { minute: number })[];
@@ -361,7 +366,19 @@ export function DayView({
       const role = mealRoleAt(mid % 1440, clock.roleBounds);
       const st = clock.gone || !now || to <= now.minute ? "prima" : "previsto";
       return clock.roles.includes(role)
-        ? { href: `/aggiungi?giorno=${clock.date}&stato=${st}`, what: "+ aggiungi" }
+        ? {
+            what: "+ aggiungi",
+            ...(add
+              ? {
+                  panel: (
+                    <AddPanel
+                      acts={add}
+                      asked={{ giorno: clock.date, stato: st, ora: F.time(mid % 1440) }}
+                    />
+                  ),
+                }
+              : { href: `/aggiungi?giorno=${clock.date}&stato=${st}` }),
+          }
         : {
             href: `/aggiungi/pasto?giorno=${clock.date}&ruolo=${role}&ora=${F.time(mid)}&stato=${st}`,
             what: "+ " + MEAL_ROLE_WORDS[role],

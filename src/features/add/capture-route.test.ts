@@ -15,10 +15,10 @@ describe("⊕ over the page (PAT-60)", () => {
     expect(read("@capture/default.tsx")).toContain("return null");
     expect(read("@capture/[...rest]/page.tsx")).toContain("return null");
   });
-  it("the layout draws the slot and ⊕ is the app's link", () => {
+  it("the layout draws the slot; no ⊕ links to it any more (PAT-01, Q-58 (a))", () => {
     expect(read("layout.tsx")).toContain("{capture}");
     expect(
       fs.readFileSync(path.resolve(import.meta.dirname, "../shell/AppNav.tsx"), "utf8"),
-    ).toMatch(/link=\{Link\}/);
+    ).not.toMatch(/addHref|link=\{Link\}/);
   });
 });

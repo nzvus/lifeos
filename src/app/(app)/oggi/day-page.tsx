@@ -52,6 +52,7 @@ import { skyOf } from "@/core/engines/environment";
 import { QuickIntakes } from "@/features/day/QuickIntakes";
 import { doseWords } from "@/features/day/intake-words";
 import { startGym } from "../palestra/actions";
+import { ADD_ACTS, AddHead, AddHeadTile } from "../aggiungi/add-acts";
 import {
   readGoals,
   readNumbers,
@@ -589,54 +590,56 @@ export async function DayPage({
 
   return (
     <main className="k-page has-bd">
-      {/* The day is the title, the weather under it (ADR-0063, PAT-01; his O6, O8). An area's
-          diary is the same page filtered: its chips lead back to «Tutto» (PAT-95). */}
-      <section className="k-block g3 k-top">
-        <DateNav
-          day={date}
-          today={today}
-          hrefBase={AREA_HREF[area] + "/"}
-          // Every day opens here, a day to come too (his «yc» on §38, 1A): Piano holds
-          // only what repeats.
-          scores={scores}
-          tags={tags}
-          bars={areaBars(bars, area)}
-          levelKey="oggi.settimana"
-          rhythm={weekRhythm(days, (d) => ({ ...sctx, date: d, now: null }), clock)}
-          nowMinute={nowMinute}
-          page={{
-            of: { place: "oggi" },
-            context: area === "oggi" ? cycleLine : "",
-            extra: area === "oggi" && (
-              <DayPlanBar
-                steps={(plans.get(date)?.cycles ?? [])
-                  .filter((c) => !c.rest)
-                  .map((c) => ({
-                    cycleId: c.cycleId,
-                    label: c.label,
-                    skipped: c.skipped,
-                  }))}
-                skip={skipStep.bind(null, date)}
-              />
-            ),
-          }}
-          // the weather lives in the day's card (his §267 (f)); an area keeps its filter
-          under={
-            area === "oggi" ? (
-              // a day without the card (no food yet) keeps the weather here: nothing is lost
-              !(food && whole) &&
-              weather && (
-                <WeatherCard w={weather.w} place={weather.p.name} hour={wxHour} />
+      {/* The day is the title, «+» beside it adds in place (Q-58 (a)); an area: its chips (PAT-95) */}
+      <AddHead acts={ADD_ACTS} asked={{ giorno: date, ...(area !== "oggi" && { area }) }}>
+        <section className="k-block g3 k-top">
+          <DateNav
+            day={date}
+            today={today}
+            hrefBase={AREA_HREF[area] + "/"}
+            // Every day opens here, a day to come too (his «yc» on §38, 1A): Piano holds
+            // only what repeats.
+            scores={scores}
+            tags={tags}
+            bars={areaBars(bars, area)}
+            levelKey="oggi.settimana"
+            rhythm={weekRhythm(days, (d) => ({ ...sctx, date: d, now: null }), clock)}
+            nowMinute={nowMinute}
+            page={{
+              of: { place: "oggi" },
+              add: <AddHeadTile />,
+              context: area === "oggi" ? cycleLine : "",
+              extra: area === "oggi" && (
+                <DayPlanBar
+                  steps={(plans.get(date)?.cycles ?? [])
+                    .filter((c) => !c.rest)
+                    .map((c) => ({
+                      cycleId: c.cycleId,
+                      label: c.label,
+                      skipped: c.skipped,
+                    }))}
+                  skip={skipStep.bind(null, date)}
+                />
+              ),
+            }}
+            // the weather lives in the day's card (his §267 (f)); an area keeps its filter
+            under={
+              area === "oggi" ? (
+                // a day without the card (no food yet) keeps the weather here: nothing is lost
+                !(food && whole) &&
+                weather && (
+                  <WeatherCard w={weather.w} place={weather.p.name} hour={wxHour} />
+                )
+              ) : (
+                <AreaFilter
+                  area={area}
+                  hrefs={areaHrefs("", date === today ? "" : "/" + date)}
+                />
               )
-            ) : (
-              <AreaFilter
-                area={area}
-                hrefs={areaHrefs("", date === today ? "" : "/" + date)}
-              />
-            )
-          }
-        />
-      </section>
+            }
+          />
+        </section>
+      </AddHead>
       {routines.length > 0 && (
         <section className="k-section g2" aria-label="Allenati">
           <h2>Allenati</h2>
@@ -729,6 +732,7 @@ export async function DayPage({
           <p className="k-empty k-meta">Niente in questa giornata.</p>
         ) : (
           <DayView
+            add={ADD_ACTS}
             actions={{
               changeStatus,
               swapTime,

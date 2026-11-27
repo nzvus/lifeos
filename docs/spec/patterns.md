@@ -13,8 +13,8 @@ A screen is only a composition of these pieces (PRD-18).
   ⊕** and no Aggiungi page: everything is added where it will show (PAT-100; his 20 Nov, proposal
   §112–§113). WHEN a sticky «Salva» is on the page (PAT-14, PAT-61) THEN it sits just above the
   bar. One exception: a running sessione (Palestra) is full screen, left with «Finisci» or «‹ Oggi».
-  On desktop the bar is a side rail, same five, same order. Kit: `NavBar` ✗ (today: the five areas
-  and ⊕ in the layout).
+  On desktop the bar is a side rail, same five, same order. Kit: `NavBar` ✓ (five places, no ⊕
+  since Q-58 (a), 27 Nov; the old `/aggiungi` pages wait for Q-59).
 - **PAT-02** Every sub-page header: «‹ parent» naming the parent, title, one-line meta.
   One prop name (`back`). Kit: `PageHeader` ✓ (4 prop names today).
 - **PAT-03** A place is a **preset** of the two spaces (PRD-16) answering one question over every
@@ -52,7 +52,7 @@ A screen is only a composition of these pieces (PRD-18).
 ## 2. The verbs (one form each; the registry says which apply)
 | ID | Verb | WHEN he… | THEN | Kit |
 |---|---|---|---|---|
-| PAT-10 | Aggiungi | taps where the thing will show (PAT-100) | a search row opens there, ranked for the hour | `Capture` to remove ✗ |
+| PAT-10 | Aggiungi | taps where the thing will show (PAT-100) | a search row opens there, ranked for the hour | `AddPanel` (features/add) ✓ on Oggi's head and its empty times (Q-58 (a)); a row that needs a form still opens its page |
 | PAT-11 | Aggiungi qui | taps the last row «+ Nuovo …» of a list | the type's form opens prefilled (MOD-51); a type with plain declared fields gets the generated form (`NewObjectForm`, `objectCreate` through `core/verbs`; ciclo, blocco) | `List` ✓ |
 | PAT-12 | Apri | taps a row or box anywhere on it | its object page or voce sheet | `List`, `Box` ✓ |
 | PAT-13 | Modifica | taps a value (the name too) | it becomes editable in place; leaving saves; toast «Salvato · Annulla». No `/modifica` pages | `InPlace` ✓ |

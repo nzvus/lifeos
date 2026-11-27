@@ -2599,22 +2599,6 @@ textarea {
 .k-place[aria-current="page"] .tick {
   background: var(--ink);
 }
-.k-add {
-  justify-self: center;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 52px;
-  height: 52px;
-  margin-top: -20px;
-  border-radius: 50%;
-  background: var(--herb);
-  color: var(--sheet);
-  text-decoration: none;
-}
-.k-add .k-glyph {
-  color: currentColor;
-}
 .k-act-link {
   color: var(--herb);
 }
@@ -4314,7 +4298,8 @@ button.k-link {
   width: 0;
   border-left: 2px dashed color-mix(in srgb, var(--muted) 55%, transparent);
 }
-.k-gap a {
+.k-gap a,
+.k-gap button {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -4327,7 +4312,19 @@ button.k-link {
   font-size: var(--fs-b2);
   line-height: var(--lh-b2);
 }
-.k-gap a b {
+/* an empty time that opens the add in place (Q-58 (a)): the same dashed row, as a button */
+.k-gap button {
+  width: 100%;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.k-gap button[aria-expanded="true"] {
+  border-style: solid;
+}
+.k-gap a b,
+.k-gap button b {
   margin-left: auto;
   font-family: var(--font-display);
   color: var(--herb);
@@ -4543,22 +4540,9 @@ button.k-link {
 .k-hlead > .k-title {
   min-width: 4em;
 }
-/* Map D (ADR-0059): ⊕ floats bottom right above the bar, the same on every page; the last thing on a page stays clear of it. */
+/* Map D (ADR-0059): the bar under every page; no ⊕ (PAT-01, Q-58 (a)). */
 .k-nav {
   position: relative;
-}
-.k-add.k-fab {
-  position: absolute;
-  right: 16px;
-  bottom: calc(100% + 12px);
-  margin: 0;
-  width: 56px;
-  height: 56px;
-  box-shadow: var(--shadow-1);
-  z-index: 3;
-}
-.k-page > :nth-last-child(2 of :not(.k-toastbar)) {
-  margin-bottom: 80px;
 }
 /* The four tabs of a place, the same row everywhere. */
 /* AreaFilter (PAT-95): five chips in one row at every width, under a place's header */
@@ -4718,7 +4702,7 @@ button.k-link {
   margin-bottom: 0;
 }
 .k-page:has(+ .k-nav) > :nth-last-child(1 of :not(.k-toastbar)) {
-  margin-bottom: 80px;
+  margin-bottom: var(--space-panel);
 }
 .k-shell {
   display: flex;
@@ -4730,21 +4714,14 @@ button.k-link {
   flex: 1 0 auto;
   min-height: 0;
 }
-/* PAT-01 (Q-09 «a»): while a sticky «Salva» is on the page, ⊕ hides and the foot sits just
-   above the bar (`--nav-h`, measured by the layout's AppNav). */
-.k-shell:has(.k-pagefoot, .k-formfoot) .k-fab {
-  display: none;
-}
+/* PAT-01 (Q-09 «a»): a sticky «Salva» sits just above the bar (`--nav-h`, measured by the
+   layout's AppNav). */
 .k-shell:has(> .k-nav) .k-pagefoot,
 .k-shell:has(> .k-nav) .k-formfoot {
   bottom: var(--nav-h, 65px);
 }
 .k-page:has(+ .k-nav) > .k-pagefoot {
   margin-bottom: 0;
-}
-/* the toast sits above ⊕, which sits above the bar (PAT-74): it never covers either */
-.k-shell:has(> .k-nav):has(.k-fab) .k-toastbar {
-  bottom: calc(var(--nav-h, 65px) + 80px);
 }
 /* the toast sits above the bar (96 px) and, while there is one, above the sticky «Salva» (PAT-74) */
 .k-shell:has(> .k-nav):has(.k-pagefoot, .k-formfoot) .k-toastbar {
@@ -4830,6 +4807,10 @@ button.k-link {
 .k-dnpage h1 {
   margin: 0;
   min-width: 0;
+}
+/* a tile before the gear (the day's «+», Q-58 (a)) sits beside it at the row's end */
+.k-dnpage .top.lv > h1 + :not(a) {
+  margin-left: auto;
 }
 .k-dnpage .top.lv .ttl {
   height: auto;
@@ -4926,13 +4907,10 @@ button.k-link {
   margin-bottom: 0;
 }
 .k-page:has(+ .k-nav):has(> .k-dock) > :nth-last-child(2 of :not(.k-toastbar)) {
-  margin-bottom: 80px;
-}
-.k-shell:has(.k-dock) .k-add.k-fab {
-  bottom: calc(100% + 12px + 53px);
+  margin-bottom: var(--space-panel);
 }
 .k-shell:has(> .k-nav):has(.k-dock) .k-toastbar {
-  bottom: calc(var(--nav-h, 65px) + 53px + 80px);
+  bottom: calc(var(--nav-h, 65px) + 53px);
 }
 /* ---------- a Box with levels (VIS-40, «Oggi a livelli», 13 Nov): closed = one line and its strip;
    open = doors, one panel at a time ---------- */
@@ -6211,8 +6189,6 @@ html {
 .k-chip,
 .k-act,
 .k-btn.act,
-.k-add,
-.k-add.k-fab,
 .k-kinadd.k-hchip {
   border-radius: var(--r-control);
 }

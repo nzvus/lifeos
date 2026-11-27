@@ -3,13 +3,12 @@ import { navFor } from "./nav";
 
 const at = (path: string, search = "") => navFor(path, new URLSearchParams(search));
 
-describe("one NavBar and ⊕ in (app)/layout.tsx (PAT-01)", () => {
-  it("the place ticked is what the page is for, whatever its area (ADR-0063); ⊕ adds to the area", () => {
-    expect(at("/oggi")).toMatchObject({ active: "oggi", addHref: "/aggiungi" });
-    expect(at("/cibo")).toMatchObject({ active: "oggi", addHref: "/aggiungi?area=cibo" });
+describe("one NavBar in (app)/layout.tsx, no ⊕ (PAT-01, Q-58 (a))", () => {
+  it("the place ticked is what the page is for, whatever its area (ADR-0063)", () => {
+    expect(at("/oggi")).toMatchObject({ active: "oggi" });
+    expect(at("/cibo")).toMatchObject({ active: "oggi" });
     expect(at("/corpo/elenco")).toMatchObject({
       active: "elenco",
-      addHref: "/aggiungi?area=corpo",
     });
     expect(at("/soldi/andamento")?.active).toBe("andamento");
     expect(at("/oggi/piano/")?.active).toBe("piano");
@@ -28,12 +27,9 @@ describe("one NavBar and ⊕ in (app)/layout.tsx (PAT-01)", () => {
     expect(at("/profilo")?.area).toBe("oggi");
   });
 
-  it("a past day: ⊕ adds to that day", () => {
-    expect(at("/oggi/2026-11-05")).toMatchObject({
-      active: "oggi",
-      addHref: "/aggiungi?giorno=2026-11-05",
-    });
-    expect(at("/cibo/2026-11-05")?.addHref).toBe("/aggiungi?giorno=2026-11-05&area=cibo");
+  it("a past day is Oggi's", () => {
+    expect(at("/oggi/2026-11-05")).toMatchObject({ active: "oggi" });
+    expect(at("/cibo/2026-11-05")?.active).toBe("oggi");
   });
 
   it("the pages under an area that had it on 6 Nov", () => {
@@ -49,25 +45,22 @@ describe("one NavBar and ⊕ in (app)/layout.tsx (PAT-01)", () => {
       expect(at(p), p).not.toBeNull();
   });
 
-  it("every other page has it too (Q-09 «a»): forms, objects, ⊕, Profilo", () => {
+  it("every other page has it too (Q-09 «a»): forms, objects, the old Aggiungi, Profilo", () => {
     expect(at("/cibo/cibo/x")).toMatchObject({
       active: "elenco",
-      addHref: "/aggiungi?area=cibo",
     });
     expect(at("/cibo/pasto/nuovo")?.active).toBe("elenco");
     expect(at("/corpo/esercizio/x/unisci")?.active).toBe("elenco");
     expect(at("/oggi/andamento/obiettivi/nuovo")).toMatchObject({
       active: "obiettivi",
-      addHref: "/aggiungi",
     });
     expect(at("/aggiungi/pasto", "area=cibo&giorno=2026-11-05")?.active).toBe("oggi");
     expect(at("/palestra")).toMatchObject({
       active: "oggi",
-      addHref: "/aggiungi?area=corpo",
     });
-    expect(at("/voce/x")).toMatchObject({ active: "oggi", addHref: "/aggiungi" });
+    expect(at("/voce/x")).toMatchObject({ active: "oggi" });
     for (const p of ["/profilo", "/profilo/cestino", "/kit"])
-      expect(at(p), p).toMatchObject({ active: null, addHref: "/aggiungi" });
+      expect(at(p), p).toMatchObject({ active: null });
   });
 
   it("never on a running gym session (TRAIN-10)", () => {
