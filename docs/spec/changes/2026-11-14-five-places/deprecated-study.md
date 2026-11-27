@@ -76,3 +76,21 @@ photo: (1) free text outside a tile (VIS-111); (2) an action at a list's end or 
 own (VIS-110, PAT-100); (3) a tile row that does not fill its width or is cut (W-12); (4) the
 same fact twice (no repeats); (5) a scrollbar or an arrow on the phone (VIS-06, VIS-63). Each is
 already a rule; none has a check, so each comes back. Q-62 asks for the check.
+
+### 4.1 The check's first run (Q-62 (a), 27 Nov, proposal §337)
+`measureConformity` (`e2e/layout.ts`) on his data (local, his 06:01 export, 320 px), each page
+as it opens (level 0):
+
+| Page | text | end | row | scroll | out | The cases |
+|---|---|---|---|---|---|---|
+| Oggi, 26 Nov (a full day) | 0 | 0 | 0 | 0 | 0 | — (closed boxes hold only tiles) |
+| Oggi, today | 1 | 0 | 0 | 0 | 0 | Acqua's time «07:09» bare in its box |
+| Piano | 0 | 0 | 0 | 0 | 0 | — |
+| Elenco | 1 | 0 | 0 | 0 | 0 | «Nessun tracker tuo: creane uno.» |
+| Andamento | 21 | 0 | 0 | 0 | 0 | the calendar's weekday letters, «n giorni», the period's title |
+| Obiettivi | 1 | 0 | 0 | 0 | 0 | Peso's «Oggi: dispendio ≈ …» help sentence |
+
+What it does not see yet: the opened levels, where image-4, -12, -13 and -14 were taken (an
+open Box, «Il giorno» level 1); the Aggiungi and Al volo sheets (image-7, -8, -9, going with
+Q-58). Its next slice opens each Box and level before measuring.
+

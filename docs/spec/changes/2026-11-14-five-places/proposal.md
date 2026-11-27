@@ -3800,6 +3800,24 @@
     shorter; sections below re-tinted by the page gradient). PAT-17, ACT-33, OBJ-25 and
     design.md say so.
 
+337. **27 Nov, «ap yc» (third run): Q-62 (a), the conformity check** (his «yc» 27 Nov; decided
+    by Claude, undo: revert the commit on #400). `measureConformity` in `e2e/layout.ts`, one
+    test in `e2e/layout.spec.ts` over the five current places at 390 and 320: **text** (words
+    whose nearest own surface is a card, a box or the page, not a tile; headings, a box's head,
+    controls and hidden text allowed; VIS-111), **end** («+ …», «Nuovo …», «Aggiungi …» below a
+    list's last row; VIS-110), **row** (a tile row narrower than its parent, room left at its
+    end, or a tile cut; W-12), **scroll** (a scrollbar on touch, ‹ › arrows; VIS-06, VIS-63),
+    **out** (words past their tile's or box's edge, nothing scrolling between; an ellipsis is a
+    cut on purpose). Each case one line, digits, months and weekdays normalised so a case keeps
+    its name; `e2e/conformity-baseline.json` lists today's 17 cases per width (CI's empty
+    account); a new case fails CI, a fixed one leaves with `CONFORMITY_UPDATE=1` (the baseline
+    only shrinks; `seed` wrote the first). «The same fact twice» stays in the critic pass.
+    **Run on his data** (local, the 06:01 export, 320): Oggi 26 Nov at level 0 — 0 cases;
+    Andamento 21 (the calendar's weekday letters, the period's title, «n giorni»); Obiettivi 1
+    help sentence; Elenco 1 (`deprecated-study.md` §4.1). Not yet measured — and where most of
+    his 17 photos are: **opened levels** (an open Box, «Il giorno» level 1, a sheet); the
+    check's next slice opens each Box and level before measuring.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

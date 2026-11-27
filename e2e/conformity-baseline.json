@@ -1,0 +1,56 @@
+{
+  "320 /oggi": [
+    "text: span.t «#:#» in «Acqua»"
+  ],
+  "320 /oggi/andamento": [
+    "text: p.k-help «Nessun allenamento nel periodo.» in «Allenamento»",
+    "text: p.k-help «Servono almeno due pesate nel pe» in «Peso»",
+    "text: small «# giorni» in «Il periodo»",
+    "text: span.h «D» in «Il periodo»",
+    "text: span.h «G» in «Il periodo»",
+    "text: span.h «L» in «Il periodo»",
+    "text: span.h «M» in «Il periodo»",
+    "text: span.h «M» in «Il periodo»",
+    "text: span.h «S» in «Il periodo»",
+    "text: span.h «V» in «Il periodo»",
+    "text: span.ttl «# ‹mese› – # ‹mese› # giorni» in «Il periodo»"
+  ],
+  "320 /oggi/andamento/obiettivi": [
+    "text: p.k-help «Nessun obiettivo in corso.»",
+    "text: p.k-help «Oggi: obiettivi da calcolare: se»"
+  ],
+  "320 /oggi/elenco": [
+    "text: p.k-meta «Nessun ciclo: passi che si danno» in «Cicli #»",
+    "text: p.k-meta «Nessun tracker tuo: creane uno.» in «Tracker #»"
+  ],
+  "320 /oggi/piano": [
+    "text: p.k-meta «Nessun ciclo: passi che si danno» in «Cicli #»"
+  ],
+  "390 /oggi": [
+    "text: span.t «#:#» in «Acqua»"
+  ],
+  "390 /oggi/andamento": [
+    "text: p.k-help «Nessun allenamento nel periodo.» in «Allenamento»",
+    "text: p.k-help «Servono almeno due pesate nel pe» in «Peso»",
+    "text: small «# giorni» in «Il periodo»",
+    "text: span.h «D» in «Il periodo»",
+    "text: span.h «G» in «Il periodo»",
+    "text: span.h «L» in «Il periodo»",
+    "text: span.h «M» in «Il periodo»",
+    "text: span.h «M» in «Il periodo»",
+    "text: span.h «S» in «Il periodo»",
+    "text: span.h «V» in «Il periodo»",
+    "text: span.ttl «# ‹mese› – # ‹mese› # giorni» in «Il periodo»"
+  ],
+  "390 /oggi/andamento/obiettivi": [
+    "text: p.k-help «Nessun obiettivo in corso.»",
+    "text: p.k-help «Oggi: obiettivi da calcolare: se»"
+  ],
+  "390 /oggi/elenco": [
+    "text: p.k-meta «Nessun ciclo: passi che si danno» in «Cicli #»",
+    "text: p.k-meta «Nessun tracker tuo: creane uno.» in «Tracker #»"
+  ],
+  "390 /oggi/piano": [
+    "text: p.k-meta «Nessun ciclo: passi che si danno» in «Cicli #»"
+  ]
+}

@@ -8,3 +8,5 @@ package-lock.json
 *.md
 # The tokens: contrast.test.ts reads its blocks by their one-line selectors.
 packages/kit/styles/tokens.css
+# Written by the conformity check (e2e/layout.spec.ts, CONFORMITY_UPDATE): its own format.
+e2e/conformity-baseline.json

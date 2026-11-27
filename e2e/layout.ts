@@ -247,3 +247,185 @@ export function measureBoxLines() {
   }
   return off.slice(0, 10);
 }
+
+/**
+ * The five rules his 27 Nov photos break (Q-62 (a), `deprecated-study.md` §4; W-04 «regole
+ * ferree»), each measured on the page, one line per case. «The same fact twice» cannot be
+ * measured: it stays in the critic pass (design.md rule 6). Digits read «#», so a case keeps its
+ * name from one day to the next (the baseline in `conformity-baseline.json`).
+ *
+ * - text (VIS-111): words whose nearest own surface is a card, a box or the page, not a tile;
+ * - end (VIS-110): a «+ …» / «Nuovo …» action below a list's last row;
+ * - row (W-12): a row of tiles narrower than its parent, or one that leaves room at its end;
+ * - scroll (VIS-06, VIS-63): a scrollbar on touch, or ‹ › arrows to page through time;
+ * - out (overflow per box): words past their box's or tile's edge, where nothing scrolls.
+ */
+export function measureConformity() {
+  const main = document.querySelector("main.k-page");
+  const res = {
+    text: [] as string[],
+    end: [] as string[],
+    row: [] as string[],
+    scroll: [] as string[],
+    out: [] as string[],
+  };
+  if (!main) return res;
+  // digits, months and weekdays change with the date: a case keeps its name from day to day
+  const clean = (s: string) =>
+    s
+      .replace(/\s+/g, " ")
+      .trim()
+      .replace(/\d+/g, "#")
+      .replace(
+        /# (gen|feb|mar|apr|mag|giu|lug|ago|set|ott|nov|dic)[a-z]*\.?/gi,
+        "# ‹mese›",
+      )
+      .replace(/(lune|marte|mercole|giove|vener)dì|sabato|domenica/gi, "‹giorno›")
+      .slice(0, 32);
+  const name = (e: Element) =>
+    e.tagName.toLowerCase() +
+    [...e.classList]
+      .slice(0, 2)
+      .map((c) => "." + c)
+      .join("");
+  const where = (e: Element) => {
+    const box = e.closest(".k-box, .k-section, .k-block, .k-elenco");
+    const t = box?.querySelector(".k-title, h2, h3")?.textContent;
+    return t ? " in «" + clean(t) + "»" : "";
+  };
+  const shown = (e: Element) => {
+    const r = e.getBoundingClientRect();
+    const cs = getComputedStyle(e);
+    return (
+      r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && cs.display !== "none"
+    );
+  };
+  const painted = (e: Element) => {
+    const cs = getComputedStyle(e);
+    const bg = cs.backgroundColor;
+    const hasBg = !/rgba\(.*,\s*0\)$/.test(bg) && bg !== "transparent";
+    const hasBorder = ["top", "right", "bottom", "left"].some(
+      (s) =>
+        parseFloat(cs.getPropertyValue(`border-${s}-width`)) > 0 &&
+        cs.getPropertyValue(`border-${s}-style`) !== "none",
+    );
+    return hasBg || hasBorder || cs.backgroundImage !== "none";
+  };
+  const CARD = ".k-box, .k-section, .k-block, .k-elenco, main";
+  // allowed without a tile: headings, the page head, a box's head, controls and what is hidden
+  const FREE_OK =
+    "h1, h2, h3, button, a, input, select, textarea, label, summary, svg, [aria-hidden=true], .k-vh, .k-ph, .k-nav, .k-dock, .k-fab, .k-top, .k-hlead, .k-hright, .k-sheet, .k-toastbar, .k-backdrop, .k-art";
+  const scrolls = (e: Element) => {
+    const cs = getComputedStyle(e);
+    return ["auto", "scroll"].includes(cs.overflowX) && e.scrollWidth > e.clientWidth + 1;
+  };
+
+  // text: every visible text node, to its nearest painted ancestor
+  const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+  const seenText = new Set<Element>();
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const el = n.parentElement;
+    if (!el || !n.textContent?.trim() || seenText.has(el) || !shown(el)) continue;
+    if (el.closest(FREE_OK)) continue;
+    let s: Element | null = el;
+    while (s && s !== main && !painted(s)) s = s.parentElement;
+    if (s && s.matches(CARD)) {
+      seenText.add(el);
+      res.text.push(`${name(el)} «${clean(el.textContent ?? "")}»${where(el)}`);
+    }
+  }
+
+  // end: an action to make something new, under the last row of a list in its card
+  const ACT = /^(\+\s*[^\d\s]|nuov[oa]\b|aggiungi\b)/i;
+  for (const a of main.querySelectorAll("button, a")) {
+    if (!shown(a) || a.closest(".k-ph, .k-nav, .k-dock, .k-fab, .k-sheet, .k-top"))
+      continue;
+    const label = clean(a.textContent ?? "");
+    if (!ACT.test(label)) continue;
+    const card =
+      a.parentElement?.closest(".k-section, .k-block, .k-elenco, .k-box") ?? main;
+    const lists = [...card.querySelectorAll("ul, ol, .k-list, [role=list]")].filter(
+      (l) => shown(l) && !l.contains(a) && l.children.length > 1,
+    );
+    const top = a.getBoundingClientRect().top;
+    if (lists.some((l) => l.getBoundingClientRect().bottom <= top + 1))
+      res.end.push(`«${label}» after a list${where(a)}`);
+  }
+
+  // row: a row of tiles fills its width (W-12): as wide as its parent, its tiles to its end
+  for (const r of main.querySelectorAll(
+    ".k-hrow, .k-fillrow, .k-ctiles, .k-ftiles, .k-cubetiles",
+  )) {
+    if (!shown(r) || r.closest(".k-sheet")) continue;
+    const rb = r.getBoundingClientRect();
+    const p = r.parentElement!;
+    const pcs = getComputedStyle(p);
+    const pb = p.getBoundingClientRect();
+    const inner = pb.width - parseFloat(pcs.paddingLeft) - parseFloat(pcs.paddingRight);
+    const kids = [...r.children].filter(shown);
+    if (!kids.length) continue;
+    if (pcs.display !== "flex" && pcs.display !== "grid" && rb.width < inner - 2)
+      res.row.push(
+        `${name(r)} ${Math.round(inner - rb.width) > 0 ? "narrower than its parent" : ""}${where(r)}`.replace(
+          /  /g,
+          " ",
+        ),
+      );
+    if (scrolls(r)) continue;
+    const right = Math.max(...kids.map((k) => k.getBoundingClientRect().right));
+    const cs = getComputedStyle(r);
+    const end = rb.right - parseFloat(cs.paddingRight);
+    if (right < end - 8) res.row.push(`${name(r)} leaves room at its end${where(r)}`);
+    if (right > end + 1 && cs.overflowX !== "visible")
+      res.row.push(`${name(r)} cuts a tile${where(r)}`);
+  }
+
+  // scroll: a scrollbar on a touch screen, arrows to page through time
+  const touch = !matchMedia("(pointer: fine)").matches;
+  for (const e of main.querySelectorAll("*")) {
+    if (touch && scrolls(e) && getComputedStyle(e).scrollbarWidth !== "none")
+      res.scroll.push(`${name(e)} shows a scrollbar${where(e)}`);
+    if (e.matches("button, a") && shown(e)) {
+      const t = (e.textContent ?? "").trim();
+      const l = e.getAttribute("aria-label") ?? "";
+      if (/^[‹›←→<>]$/.test(t) || /(precedente|successiv)/i.test(l))
+        res.scroll.push(`arrow «${t || l}»${where(e)}`);
+    }
+  }
+
+  // out: words past the edge of their own surface (a tile, a box), nothing scrolling between
+  const seenOut = new Set<string>();
+  const w2 = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+  for (let n = w2.nextNode(); n; n = w2.nextNode()) {
+    const el = n.parentElement;
+    if (
+      !el ||
+      !n.textContent?.trim() ||
+      !shown(el) ||
+      el.closest("[aria-hidden=true], .k-vh, .k-art, svg")
+    )
+      continue;
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    const t = range.getBoundingClientRect();
+    if (!t.width) continue;
+    // an ellipsis is a cut on purpose (a long name on one line), not a spill
+    if (getComputedStyle(el).textOverflow === "ellipsis") continue;
+    let s: Element | null = el;
+    let scroller = false;
+    while (s && s !== main) {
+      if (s !== el && scrolls(s)) scroller = true;
+      if (s !== el && (painted(s) || s.matches(".k-box"))) break;
+      s = s.parentElement;
+    }
+    if (!s || s === main || scroller) continue;
+    const b = s.getBoundingClientRect();
+    const past = Math.max(t.right - b.right, b.left - t.left);
+    if (past > 1) {
+      const line = `${name(el)} «${clean(n.textContent)}» past ${name(s)}${where(s)}`;
+      if (!seenOut.has(line)) res.out.push(line);
+      seenOut.add(line);
+    }
+  }
+  return res;
+}
