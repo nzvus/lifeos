@@ -7,7 +7,7 @@ import type { DayItem, FoodTargets } from "@/core/day";
 import type { PricedDay } from "@/core/energy";
 import type { DayClock, IsoDate } from "@/core/engines/time";
 import type { CreatineState } from "@/core/food/creatine";
-import { dayTotalText, type Tune } from "./burn";
+import type { Tune } from "./burn";
 import { dayCurve } from "./day-curve";
 
 type Tone = "good" | "warn";
@@ -29,17 +29,7 @@ export function dayHero(p: {
   const nightH =
     n?.start && n.end ? (n.end.getTime() - n.start.getTime()) / 3_600_000 : null;
   const facts: NonNullable<DayHeroData["facts"]> = [
-    ...(p.priced
-      ? [
-          {
-            v: dayTotalText(p.priced, p.tune)
-              .replace(/\s*±.*/, "")
-              .replace(/\s*kcal$/, ""),
-            w: "consumo, stima",
-            href: "/oggi/andamento",
-          },
-        ]
-      : []),
+    // the day's spend is on the kcal bar now, as its balance (his W-14, Q-61 (a))
     ...(nightH !== null
       ? [
           {

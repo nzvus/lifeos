@@ -3786,6 +3786,95 @@
     `variants` rule in the registry schema, «Variante» in the kit's `ObjectActions` and words
     (a kit change, its photos first; no type can reach the verb today).
 
+336. **27 Nov, «ap yc» (third run): R-333's last slice** (decided by Claude, covered by his §334
+    «eliminate o rifatte coerentemente» and §335 «yc»; undo: revert the commit on #399). Gone:
+    the `variant` verb (`core/verbs` `Payloads`, its case and function), `variant` in the
+    registry's VERBS, the `variants` family rule and its refine, «Variante» in the kit's
+    `ObjectVerb`, row and words and in `i18n/common.ts`, the `?variante=` push in
+    `use-object-verbs`, `new-forms.tsx`'s `from` and its unused `FROM_QUERY`, the gallery's
+    «Variante» buttons; the gallery's exercise page shows «Figli · Nessun figlio». Kept: the
+    `PlanBox`/`VariantRow` «variants» (a cibo's marche, PAT-103: another thing, same English
+    word), `variantsToKin` (the export loader). Tests: an old «variant» call is refused on every
+    type (`verbs.db.test.ts`), the schema refuses the verb and the rule (`catalog.test.ts`), the
+    kit row has no «Variante». Gallery photos `azioni` and `oggetto*` retaken (the row is
+    shorter; sections below re-tinted by the page gradient). PAT-17, ACT-33, OBJ-25 and
+    design.md say so.
+
+337. **27 Nov, «ap yc» (third run): Q-62 (a), the conformity check** (his «yc» 27 Nov; decided
+    by Claude, undo: revert the commit on #400). `measureConformity` in `e2e/layout.ts`, one
+    test in `e2e/layout.spec.ts` over the five current places at 390 and 320: **text** (words
+    whose nearest own surface is a card, a box or the page, not a tile; headings, a box's head,
+    controls and hidden text allowed; VIS-111), **end** («+ …», «Nuovo …», «Aggiungi …» below a
+    list's last row; VIS-110), **row** (a tile row narrower than its parent, room left at its
+    end, or a tile cut; W-12), **scroll** (a scrollbar on touch, ‹ › arrows; VIS-06, VIS-63),
+    **out** (words past their tile's or box's edge, nothing scrolling between; an ellipsis is a
+    cut on purpose). Each case one line, digits, months and weekdays normalised so a case keeps
+    its name; `e2e/conformity-baseline.json` lists today's 17 cases per width (CI's empty
+    account); a new case fails CI, a fixed one leaves with `CONFORMITY_UPDATE=1` (the baseline
+    only shrinks; `seed` wrote the first). «The same fact twice» stays in the critic pass.
+    **Run on his data** (local, the 06:01 export, 320): Oggi 26 Nov at level 0 — 0 cases;
+    Andamento 21 (the calendar's weekday letters, the period's title, «n giorni»); Obiettivi 1
+    help sentence; Elenco 1 (`deprecated-study.md` §4.1). Not yet measured — and where most of
+    his 17 photos are: **opened levels** (an open Box, «Il giorno» level 1, a sheet); the
+    check's next slice opens each Box and level before measuring.
+
+338. **27 Nov, «ap yc» (third run): Q-63 (a) stopped before any code.** Read on his 09:00 export
+    before writing the script: «Acqua» (a cibo, 0 kcal, group «drinks», unit g) is never logged
+    alone; it is a line of 3 pasti salvati and of 68 meal voci (35 fatti, 33 previsti, 19 days
+    from 5 Oct to 9 Nov), always 150 g with fiocchi d'avena and latte — the porridge's cooking
+    water. Its 100 water voci (ml) are a separate thing. Q-63's «logged in grams as an
+    assunzione» came from image-9 («Al volo» lists every drink-like cibo as an «assunzione»), not
+    from the data. Turning those lines into water would change his meals and their snapshots
+    (ADR-0003: logged data is never lost), which «yc» does not cover: **Q-64** asks again with
+    the facts.
+
+339. **27 Nov, «ap yc» (third run): Q-61 (a), the balance on the one kcal bar** (his W-14; his
+    «yc» took (a); built on #400, **shown, not approved** — design.md rule 3; undo: revert the
+    commit). Written first into bars-study §22.1 («Balance»). The kit's kcal bar takes
+    `kcal.spend` (`end`, `sd`, `sofar`): the spend's ± as a light band and its dashed mark on
+    the bar, «finora» a dot, a bracket over the bar from eaten + planned to the spend with its
+    number on it («−1.000 kcal», «+580 kcal») in the bar's judgement colour; the scale grows to
+    hold the spend. Oggi feeds it from `daySpend` (`features/day/burn.ts`, the same estimate the
+    sentence gave: middle × k when calibrated, ± the week's, else never under 15 %). **Gone**, as
+    W-14 said: the «≈ 2.360 consumo, stima» tile in Il giorno (and its gallery sample) and the
+    «Speso finora … a fine giornata …» sentence in the energy level; what only they said moved —
+    the hours on feet were already on «La giornata», «tarato sulle tue pesate (× k)» is now on
+    «Base (a riposo)». Gallery: section «bilancio» (today going, 26 Nov over). Checked on his data
+    at 320/390: 26 Nov «3.121 / 2.151 kcal», spend ≈ 2.540 ± 120, «+580 kcal»; today (the local
+    copy has no meal yet) «−2.210 kcal», «finora» ≈ 1.120. Photos
+    `LIFEOS/review/2026-11-27/balance/`.
+    Critic pass (5): (a) the number on the bracket says «kcal» but not «bilancio»: its meaning is
+    the sign and the aria (VIS-11 wants its word; at 320 there is no room for one more word over
+    the bar); (b) the ± band is faint over a bright fill (26 Nov: hard to see behind the ramp);
+    (c) in the morning the bracket is long and red (the tip's «pessimo» colour), though the day
+    is going (FD-34: an «at least» number is not short before the day ends) — the colour should
+    wait for the evening; (d) «di cui 1.051 kcal previste» is still a free line under the bar
+    (VIS-111), and the hatch already says it; (e) Andamento and a meal against its day have no
+    balance yet (the same channel, not fed).
+
+340. **27 Nov, «ap yc» (third run, fifth job): the check measures opened levels** (Q-62 (a)'s
+    next slice; decided by Claude, undo: revert the commit on #400). Each place is measured as
+    it opens and opened (every closed Box open; on Oggi «Il giorno» at levels 1 and 2). Run on
+    his data, the free-text rule saw almost nothing where his photos see a lot, so it was
+    tightened: a link or a button is a tile only with its own surface (the goal line, plain
+    links, are free text), a box's meta line counts (VIS-111 names them), «Il giorno» and its
+    level panel are cards; numbers and an instrument's own labels (the week strip, the month,
+    the time rail) are allowed. His data now: 0–20 cases a page, the ones his photos show
+    (`deprecated-study.md` §4.1). The baseline was written again from scratch (`seed`, the
+    rule changed, not the app): 55 cases per width on CI's empty account. «end», «row» and
+    «scroll» still find 0 where image-1, -6 and -7 show them: their selectors are the next slice.
+
+341. **27 Nov, his words on the third run's report (verbatim):** «yc». Read as (his 14 Nov rule,
+    design.md rule 3): the balance on the kcal bar, shown as photos with a recommendation, is
+    approved; Q-64 takes (a). **Built on #400** (decided by Claude; undo: revert the commit): two
+    of §339's critic points the spec already settles — (c) a deficit while the day is still going
+    is drawn neutral (ink) until it ends (FD-34: an «at least» number is not short before the
+    day ends); a surplus keeps the judgement's colour; (d) «di cui n kcal previste» goes from
+    under the bar (VIS-111: the «→» number and the hatch already say it; the aria keeps it).
+    Gallery photo `bilancio` retaken. Q-64 (a): no data change; «Al volo» offering only what he
+    logged on its own is built with the sheet's rework (R-267 (i), Q-58). Left from §339: (a) no
+    word on the number, (b) the faint ± band, (e) Andamento and meals not fed.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

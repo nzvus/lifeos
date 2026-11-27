@@ -6,13 +6,11 @@
 import { Box, Glyph } from "@lifeos/kit";
 import type { PricedDay } from "@/core/energy";
 import { creatineWords, type CreatineState } from "@/core/food/creatine";
-import { dayBurnLine, dayPieces, type Tune } from "./burn";
+import { dayPieces, type Tune } from "./burn";
 
 export function DayEnergy(p: {
   line: string | null;
   priced: PricedDay | null;
-  nowMinute: number | null;
-  plannedBurn: Parameters<typeof dayBurnLine>[2];
   tune: Tune | null;
   eatenCost: string | null;
   plannedCost: string | null;
@@ -32,14 +30,7 @@ export function DayEnergy(p: {
       )}
       {priced && (
         <div className="k-stack g2" aria-label="Energia del giorno">
-          <p className="k-body">
-            {dayBurnLine(
-              priced,
-              p.nowMinute === null ? null : p.nowMinute / 1440,
-              p.plannedBurn,
-              tune,
-            )}
-          </p>
+          {/* the spend itself is on the kcal bar, as the balance (W-14) */}
           {dayPieces(priced, tune).map((e) => (
             <Box key={e.title} density="row" rail={false} entry={e} />
           ))}

@@ -229,6 +229,21 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Decided by Claude
 
+- **Run of 27 Nov, third «ap yc»** (proposal §336, undo there): R-333's last slice on #399 —
+  the `variant` verb gone from `core/verbs`, the registry (VERBS, the `variants` rule and its
+  refine), the kit's `ObjectActions` and words, the gallery; an old call is refused.
+  Then Q-62 (a) (§337): the conformity check in `e2e/layout.spec.ts`, five rules, a baseline
+  that only shrinks (17 cases per width); on his data at level 0, 24 cases (study §4.1).
+  Q-63 (a) not run: «Acqua» is his porridge's cooking water, not a drink (Q-64, §338).
+  Q-61 (a) (§339): the balance on the one kcal bar — the spend's mark and ±, «finora», the gap's
+  number on the bar; the tile and the sentence gone. Shown on #400, waits for his word.
+  Then the check's opened levels (§340): free text tightened, 0–20 cases a page on his data.
+- **His «yc» of 27 Nov on the third run's report** (proposal §341, undo there): the balance on
+  the kcal bar approved as shown; two of its critic points fixed (today's deficit neutral until
+  the day ends, FD-34; «di cui n kcal previste» gone, VIS-111). Q-64 (a): Acqua stays the
+  porridge's ingredient, no data change; «Al volo» offering only what he logged on its own goes
+  with the sheet's rework (R-267 (i), Q-58).
+
 - **Run of 27 Nov, second «ap yc»** (proposal §330, undo there): the esercizio's open box
   rebuilt as tiles on branch `exercise-box` — misure, «Di solito», values, schede, «Guida |
   Sessioni»; shown, not approved (design.md rule 3). Q-57 asked.
@@ -306,6 +321,18 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Done
 
+- 2026-11-27 → his «yc» (proposal §341): (a). **Q-64** *(replaces Q-63's premise, found by «ap» 27 Nov, proposal §338)* Q-63 said «Acqua» is
+  logged in grams as an assunzione. **It never was**: in his 09:00 export it is the 150 g of
+  cooking water in his oat porridge — a line of 3 pasti salvati (AVENA·Lamponi·Cioccolato,
+  Lamponi·biscotti, AVENA·Cioccolato·Nocciola) and of 68 meal voci (35 fatti, 33 previsti,
+  5 Oct – 9 Nov). It shows in «Al volo» (image-9) only because that sheet offers every cibo of a
+  drink-like group as an assunzione. Q-63 (a)'s script would take it out of those meals, so it
+  was not run. (a) **recommended**: keep Acqua as the porridge's ingredient (the meals stay
+  right); «Al volo» offers only what he has logged on its own (a fix that goes with the sheet's
+  rework, R-267 (i) / Q-58); (b) as (a), and a meal's water also counts toward the day's water,
+  computed on read (food water counts for hydration, EFSA 2010) — a new rule, FD-; (c) Q-63 (a)
+  anyway: the 68 lines become water voci and leave the meals.
+
 - 2026-11-27 → his «yc» (BACKLOG triage of 27 Nov): (a) for each, taken as recommended; undo: his word, nothing built yet.
 - (a) taken · **Q-61** *(W-14: the day's energy balance)* When does the balance go on the kcal bar?
   (a) **recommended**: now, before the day's card redo — write the balance channel into
@@ -321,7 +348,7 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   fails on a new one, with a baseline that only shrinks, like lint. «The same fact twice» cannot
   be measured: it stays in the critic pass (design.md rule 6). Then each thread fixes its own
   cases; (b) no check: each place fixed when its thread reaches it.
-- (a) taken · **Q-63** *(W-13, image-9: water twice)* «Acqua» is a **cibo** in his data (0 kcal, logged in
+- (a) taken, **not run: its premise was wrong (Q-64)** · **Q-63** *(W-13, image-9: water twice)* «Acqua» is a **cibo** in his data (0 kcal, logged in
   grams as an assunzione, «Acqua 150 g») and also the water tracker (ml). (a) **recommended**:
   one water — a script, dry run first, turns the cibo's voci into water voci (1 g = 1 ml) and
   archives the cibo; he runs it with `--write` (as `variants:kin`); (b) keep both (a drink with

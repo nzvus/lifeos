@@ -980,6 +980,15 @@ session), **O** an object's page (own), **A** Andamento (period).
   the week's mean** ○ (built for the limits, FD-33), **transparency = estimated foods** ○ (stima).
 - **Prediction** (T, the day still going): done solid → planned hatched (FD-34) ✓ → forecast from
   his usual evenings ✗ (no model).
+- **Balance** (T; his W-14, 27 Nov, Q-61 (a): «il consumo non viene mostrato insieme alle calorie
+  totali… condensare… in un unico grafico»): on the **same kcal bar**, never a tile — the day's
+  spend E as a dashed landmark with its ± as a light band (an estimate, PRD-23) ✓; «speso finora»
+  a dot on the bar (today) ✓; a bracket over the bar from what is eaten + planned to E, its
+  number on it («−1.000 kcal» deficit, «+580 kcal» surplus) in the colour of the bar's
+  judgement ✓ (27 Nov, proposal §339; `nutrientsL1` `kcal.spend`, `daySpend`). The scale grows to
+  hold E + its ±. Next: level 1's meaning (≈ kg a week at this pace, recovery on a training day:
+  «recuperi o dimagrimenti») ○; the same channel in a period (A: the mean balance against the
+  weight trend) ○ and for a meal against its day ○.
 - **Composition** (T): a meal lit inside the day's bar, the rest grey ○ (R22).
 - **Source** (T, L2): the foods per kind, ordered, with grams ✓ («DA DOVE»).
 - **Trend** (A): the period's mean on its ranges ✓; a line per day over the band ○.

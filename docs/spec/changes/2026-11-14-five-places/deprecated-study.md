@@ -76,3 +76,23 @@ photo: (1) free text outside a tile (VIS-111); (2) an action at a list's end or 
 own (VIS-110, PAT-100); (3) a tile row that does not fill its width or is cut (W-12); (4) the
 same fact twice (no repeats); (5) a scrollbar or an arrow on the phone (VIS-06, VIS-63). Each is
 already a rule; none has a check, so each comes back. Q-62 asks for the check.
+
+### 4.1 The check on his data (Q-62 (a), 27 Nov, proposal §337, §340)
+`measureConformity` (`e2e/layout.ts`) on his data (local, his 06:01 export, 320 px). Level 0 =
+the page as it opens; opened = every closed Box open, «Il giorno» at level 1 and 2. Free text
+counts a link or a box's meta line without its own surface (§340); numbers and an instrument's
+own labels (week strip, month, time rail) are allowed.
+
+| Page | text 0 · opened | out opened | The cases (each one line in the check's output) |
+|---|---|---|---|
+| Oggi, 26 Nov | 3 · 4 (L1) · 11 (L2) | 0 | «novembre · sett. 48» (image-3), «↩ oggi», the goal line, «Costo ≈ …», «/ n kcal»; L2: every energy piece's meta line («peso, altezza, età…», «per cadenza…») |
+| Oggi, today | 5 · 6 · 10 | 0 | «ciclo PPLCR: oggi Legs…», «Giornata ▾», «Creatina · scorte…», Acqua's time |
+| Piano | 0 · 0 | 0 | — |
+| Elenco | 11 · 11 | 0 | each catalogue's description line («ciò che mangi», «più usati…», «record ed e1RM», image-5), «Nessun tracker tuo…» |
+| Andamento | 20 · 20 | 7 | the doors as plain links, the period's title, each energy row's meta, Peso's help, Allenamento's words; out: the criteria tiles' «−n» past their tile (image-12's cut row) |
+| Obiettivi | 9 · 9 | 0 | each goal's meta line, Peso's «Oggi: dispendio ≈…» help |
+
+Not found yet, though his photos show them: «end» (image-1 «+ Nuova scheda», image-6 «+ Nuovo
+ciclo» at a list's end), «row» and «scroll» (image-7's scrollbar) — 0 on every page: their
+selectors do not reach the Elenco's rows, the quick bar nor the sheets. The check's next slice
+fixes the selectors on those photos' places, then the Aggiungi and Al volo sheets (Q-58).

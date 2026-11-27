@@ -60,7 +60,7 @@ import {
   weightProgress,
 } from "@/core/goals";
 import { ensureWeekTargets, mondayOf, plannedSessionCost } from "@/core/energy";
-import { burnText, rowBurns, tuneOf } from "@/features/day/burn";
+import { burnText, rowBurns, tuneOf, withSpend } from "@/features/day/burn";
 import { planTag, cycleWords, readDayPlans, writeDayPlan } from "@/core/plans";
 import { DayPlanBar } from "@/features/day/DayPlanBar";
 import { planRows } from "./plan-rows";
@@ -269,6 +269,8 @@ export async function DayPage({
     weighings: series,
   });
   const whole = boxes.get(date) ?? null;
+  // The day's spend on its kcal bar, as the balance (his W-14, Q-61 (a); bars-study §22.1).
+  const spent = whole && withSpend(whole.nutrients, priced, nowMinute, plannedBurn, tune);
   const progress = goal
     ? weightProgress(series, { value: goal.value!, since: goal.since, by: goal.by }, date)
     : null;
@@ -684,7 +686,7 @@ export async function DayPage({
               levelKey: "oggi.giorno.hero",
               levels: [
                 <>
-                  <Nutrients data={whole.nutrients} part="main" />
+                  <Nutrients data={spent || whole.nutrients} part="main" />
                   {thisWeek && targets?.basis?.expenditureKcal !== undefined && (
                     <form action={recomputeTargets} className="k-line end">
                       <button type="submit" className="k-btn link">
@@ -699,8 +701,6 @@ export async function DayPage({
                   <DayEnergy
                     line={line}
                     priced={priced}
-                    nowMinute={nowMinute}
-                    plannedBurn={plannedBurn}
                     tune={tune}
                     eatenCost={eatenCost}
                     plannedCost={plannedCost}

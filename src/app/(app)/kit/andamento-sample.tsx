@@ -77,7 +77,6 @@ export function AndamentoSample() {
             />
           ),
           facts: [
-            { v: "≈ 2.220", w: "consumo, stima" },
             { v: "6 h 48", w: "sonno stanotte", tone: "warn" },
             { v: "61 %", w: "scorte di creatina", tone: "good" },
           ],

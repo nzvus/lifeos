@@ -25,12 +25,12 @@ export function ObjectDemo() {
       }
       parts={[
         {
-          title: "Varianti",
+          title: "Figli",
           node: (
             <EmptyState
               glyph={{ fam: "train", kind: "session" }}
-              title="Nessuna variante"
-              body="Una variante tiene solo le differenze: presa stretta, manubri."
+              title="Nessun figlio"
+              body="Un figlio ha questa tra le sue righe e aggiunge le sue (MOD-23)."
             />
           ),
         },
@@ -40,7 +40,7 @@ export function ObjectDemo() {
       actions={
         <ObjectActions
           title="Panca piana"
-          verbs={["startFrom", "variant", "archive", "merge", "delete"]}
+          verbs={["startFrom", "archive", "merge", "delete"]}
           onVerb={(v) => say("Fatto: " + v, () => undefined)}
         />
       }

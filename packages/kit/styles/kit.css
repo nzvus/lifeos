@@ -3164,6 +3164,56 @@ button.k-link {
   overflow: visible;
   margin-bottom: 17px;
 }
+/* the day's balance on the kcal bar (his W-14, Q-61 (a); bars-study §22.1): the spend's ± band
+   and its dashed landmark on the bar, «finora» a dot, a bracket over the bar from what is eaten
+   to the spend with its number on it, in the bar's judgement colour */
+.k-track.spent {
+  overflow: visible;
+  margin-top: 16px;
+}
+.k-spendband {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
+}
+.k-spendmark {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: var(--tick);
+  transform: translateX(-50%);
+  background: repeating-linear-gradient(to bottom, var(--ink) 0 2px, transparent 2px 4px);
+}
+.k-sofar {
+  position: absolute;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 1.5px var(--sheet);
+}
+.k-gap {
+  position: absolute;
+  bottom: calc(100% + 3px);
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+/* 10 px like the ruler's ticks (VIS-105 exception, §264): a number on the bar itself */
+.k-gapn {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  transform: translateX(-50%);
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 11px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 /* the ruler: every zone a stretch of one thin line, the amount at each change (ranges.md, 2026-10-25) */
 .k-zrule {
   position: absolute;

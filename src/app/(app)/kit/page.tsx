@@ -49,6 +49,7 @@ import { BarcodeSample } from "./barcode-sample";
 import { ListHeadSample } from "./listhead-sample";
 import { KinSample } from "./kin-sample";
 import { PickSample } from "./pick-sample";
+import { BalanceSample } from "./balance-sample";
 import { SwipeSample } from "./swipe-sample";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
@@ -539,6 +540,8 @@ export default async function KitPage({
         <h2>I micro</h2>
         <Nutrients data={MICROS_9NOV} part="rest" />
       </section>
+
+      <BalanceSample />
 
       {/* Bars study §6 (his 19 Nov: no words on the bar; «altri tipi… non necessariamente
           barre»): three forms on his micros of 9 Nov, every item shown (not condensed). */}

@@ -1,8 +1,14 @@
 // VIS-04, PAT-01: every place keeps one gap between its cards, no frames, and nothing stuck to
 // the bottom covers anything else, at 390 and 320 px (one project each). His 14 Nov: «il
 // padding è fatto male… alcune cose hanno i contorni altre no… non esistono tool appositi?».
-import { expect, test } from "@playwright/test";
-import { measureBoxLines, measureHeads, measureLayout } from "./layout";
+import { expect, test, type Page } from "@playwright/test";
+import { readFileSync, writeFileSync } from "node:fs";
+import {
+  measureBoxLines,
+  measureConformity,
+  measureHeads,
+  measureLayout,
+} from "./layout";
 
 const PLACES = [
   "/oggi",
@@ -69,4 +75,66 @@ test("a row that scrolls sideways never scrolls or stretches up and down (his §
     );
     expect.soft(bad, url + ": sideways rows that also scroll up and down").toEqual([]);
   }
+});
+
+// Q-62 (a), his «yc» 27 Nov (W-13, `deprecated-study.md` §4): the five rules his photos break,
+// each case listed per page and width. A case not in the baseline fails; a fixed one is taken
+// out of it — the baseline only shrinks, like lint's (CONFORMITY_UPDATE=seed writes a new place).
+// After a fix:
+//   CONFORMITY_UPDATE=1 npx playwright test e2e/layout.spec.ts -g conformity
+const BASELINE = "e2e/conformity-baseline.json";
+
+// Each page as it opens, then opened: every closed Box open and, on Oggi, «Il giorno» at its
+// levels 1 and 2 (where his 27 Nov photos were taken, `deprecated-study.md` §4.1).
+const HERO = "lifeos.level.oggi.giorno.hero";
+async function openAll(page: Page, url: string, level: number) {
+  await page.goto(url);
+  await page.evaluate(([k, v]) => localStorage.setItem(k!, v!), [HERO, String(level)]);
+  await page.reload();
+  await page.evaluate(() => document.fonts.ready);
+  if (level > 0)
+    for (let i = 0; i < 40; i++) {
+      const closed = page.locator('main button.k-head[aria-expanded="false"]').first();
+      if (!(await closed.count())) break;
+      await closed.click();
+    }
+  await page.waitForTimeout(700);
+}
+
+test("conformity: no free text, no action after a list, rows fill, no scrollbar or arrow, nothing spills (VIS-111, VIS-110, VIS-06, VIS-63; W-12)", async ({
+  page,
+}, info) => {
+  test.setTimeout(240_000);
+  const base: Record<string, string[]> = JSON.parse(readFileSync(BASELINE, "utf8"));
+  for (const url of PLACES)
+    for (const level of url === "/oggi" ? [0, 1, 2] : [0, 1]) {
+      await openAll(page, url, level);
+      const r = await page.evaluate(measureConformity);
+      const now = Object.entries(r)
+        .flatMap(([rule, cases]) => cases.map((c) => rule + ": " + c))
+        .sort();
+      const key = info.project.name + " " + url + (level ? " open " + level : "");
+      if (process.env.CONFORMITY_UPDATE) {
+        // the baseline only shrinks: a new case is fixed, never written in; `seed` writes only
+        // a page or level it does not hold yet (a new place measured)
+        const seed = process.env.CONFORMITY_UPDATE === "seed" && !(key in base);
+        const kept = base[key] ?? [];
+        const added = now.filter((c) => !kept.includes(c));
+        expect.soft(seed ? [] : added, key + ": new cases").toEqual([]);
+        base[key] = seed ? now : now.filter((c) => kept.includes(c));
+        if (!base[key]!.length) base[key] = [];
+        continue;
+      }
+      expect
+        .soft(
+          now.filter((c) => !(base[key] ?? []).includes(c)),
+          key + ": new cases (fix them; the baseline only shrinks)",
+        )
+        .toEqual([]);
+    }
+  if (process.env.CONFORMITY_UPDATE)
+    writeFileSync(
+      BASELINE,
+      JSON.stringify(Object.fromEntries(Object.entries(base).sort()), null, 2) + "\n",
+    );
 });

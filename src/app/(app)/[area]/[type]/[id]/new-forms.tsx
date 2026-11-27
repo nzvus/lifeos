@@ -15,7 +15,7 @@ import { composeRecipe, newRecipe } from "./recipe-forms";
 import { composeRoutine, newRoutine } from "./routine-forms";
 import { createTracker } from "./tracker-actions";
 
-/** Where the form goes back to, and the address's query (`da`, `variante`, `di`). */
+/** Where the form goes back to, and the address's query (`da`, `di`). */
 export type NewFormRender = (
   back: { label: string; href: string },
   query: Readonly<Record<string, string | undefined>>,
@@ -23,11 +23,11 @@ export type NewFormRender = (
 
 /**
  * A type's create form. `from`: the verbs it can start from an object (PAT-16 «Parti da»:
- * `?da=<id>`, PAT-17 «Variante»: `?variante=<id>`); the generic page offers only those.
+ * `?da=<id>`; «Variante» gone, R-333); the generic page offers only those.
  */
 export type NewForm = {
   render: NewFormRender;
-  from?: readonly ("startFrom" | "variant")[];
+  from?: readonly "startFrom"[];
 };
 
 const trackerNew: NewFormRender = (back) => (
@@ -64,6 +64,3 @@ export const COMPOSERS: Record<
   cycle: composeCycle,
   block: composeBlock,
 };
-
-/** The query word of each starting verb (PAT-16, PAT-17). */
-export const FROM_QUERY = { startFrom: "da", variant: "variante" } as const;

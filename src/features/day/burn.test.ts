@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PricedDay } from "@/core/energy";
-import { burnText, dayBurnLine, dayPieces, dayTotalText, rowBurns, tuneOf } from "./burn";
+import { burnText, dayPieces, daySpend, rowBurns, tuneOf, withSpend } from "./burn";
 
 const r = (low: number, high: number) => ({ low, high });
 // F joins numbers and units with no-break spaces.
@@ -41,24 +41,30 @@ describe("rowBurns", () => {
   });
 });
 
-describe("dayBurnLine", () => {
-  it("a past day: its total and the hours on feet, marked as an estimate", () => {
-    expect(plain(dayBurnLine(day, null))).toBe(
-      "Speso ≈ 2.620–3.550 kcal · 3,5 h in piedi (stima), per lo più seduto",
-    );
+describe("daySpend — the day's spend for the kcal bar's balance (W-14, Q-61 (a))", () => {
+  it("a past day: the middle of its total, ± never under 15 %, no «finora»", () => {
+    // total 2.841–3.328: middle 3.084,5; ± max(243,5, 3.084,5 × 0,15 = 462,7)
+    const s = daySpend(day, null);
+    expect(s.end).toBeCloseTo(3084.5, 1);
+    expect(s.sd).toBeCloseTo(462.675, 2);
+    expect(s.sofar).toBeNull();
   });
-  it("today at noon: half the everyday part plus what was done, then the whole day", () => {
-    // 0.5 × (2115–2313) + steps + training = 1783.5–2171.5, widened to ±15 %
-    expect(plain(dayBurnLine(day, 0.5))).toBe(
-      "Speso finora ≈ 1.680–2.270 kcal · a fine giornata ≈ 2.620–3.550 kcal · 3,5 h in piedi (stima), per lo più seduto",
-    );
+  it("today at noon: half the everyday part plus what was done so far", () => {
+    // 0,5 × (2.115–2.313) + steps + training = 1.783,5–2.171,5: middle 1.977,5
+    expect(daySpend(day, 0.5).sofar).toBeCloseTo(1977.5, 1);
   });
-});
-
-describe("dayBurnLine with planned sessions", () => {
-  it("adds them to the day's end and says so", () => {
-    expect(plain(dayBurnLine(day, 0.5, { count: 1, prior: r(200, 300) }))).toBe(
-      "Speso finora ≈ 1.680–2.270 kcal · a fine giornata ≈ 2.830–3.830 kcal con 1 sessione prevista · 3,5 h in piedi (stima), per lo più seduto",
+  it("withSpend puts it on the day's kcal row, «finora» from the minute of the day", () => {
+    const n = { kcal: { v: 1200, t: 2100 }, macros: [] };
+    const k = withSpend(n, day, 720, null, null).kcal!;
+    expect(k.spend!.sofar).toBeCloseTo(1977.5, 1);
+    expect(withSpend(n, null, 720, null, null)).toBe(n);
+    expect(withSpend({ macros: [] }, day, 720, null, null).kcal).toBeUndefined();
+  });
+  it("sessions still planned go into the day's end", () => {
+    // 3.041–3.628: middle 3.334,5
+    expect(daySpend(day, 0.5, { count: 1, prior: r(200, 300) }).end).toBeCloseTo(
+      3334.5,
+      1,
     );
   });
 });
@@ -98,16 +104,17 @@ describe("one calibrated number (ledger BODY-30)", () => {
     expect(tuneOf(null)).toBeNull();
   });
 
-  it("the day's total is one number with the week's ± in proportion", () => {
-    // mid 3.084,5 × 0,9295 = 2.867 → 2.870; ± 2.870 × 276 / 2.663 ≈ 297 → 300.
-    expect(plain(dayTotalText(day, tune))).toBe("≈ 2.870 kcal ± 300");
-    expect(plain(dayTotalText(day))).toBe("≈ 2.620–3.550 kcal");
+  it("the day's spend is one number with the week's ± in proportion", () => {
+    // mid 3.084,5 × 0,9295 = 2.867; ± 2.867 × 276 / 2.663 ≈ 297
+    const s = daySpend(day, null, null, tune);
+    expect(s.end).toBeCloseTo(2867, 0);
+    expect(s.sd).toBeCloseTo(297.2, 0);
   });
 
-  it("each piece and row is one number scaled the same way, and the line says so", () => {
+  it("each piece and row is one number scaled the same way, and the base says so", () => {
     expect(plain(burnText(r(254, 377), tune))).toBe("≈ 290 kcal");
     expect(plain(dayPieces(day, tune)[0]!.value ?? null)).toBe("1.670 kcal");
-    expect(plain(dayBurnLine(day, null, null, tune))).toContain(
+    expect(plain(dayPieces(day, tune)[0]!.meta ?? null)).toContain(
       "tarato sulle tue pesate (× 0,93)",
     );
   });

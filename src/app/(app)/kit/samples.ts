@@ -546,3 +546,25 @@ export const SLEEP_PICKED = {
   missing: [] as string[],
 };
 
+/** The day's balance (W-14): his day zones around a 2.151 kcal target; today at noon, and 26 Nov. */
+const BALANCE_ZONES = z(
+  [0, "bad"],
+  [1615, "fair"],
+  [1936, "good"],
+  [2366, "fair"],
+  [2690, "bad"],
+);
+export const BALANCE_TODAY: NutrientsData = {
+  kcal: {
+    v: 308,
+    planned: 1051,
+    t: 2151,
+    zones: BALANCE_ZONES,
+    spend: { end: 2360, sd: 120, sofar: 1070 },
+  },
+  macros: [],
+};
+export const BALANCE_PAST: NutrientsData = {
+  kcal: { v: 3121, t: 2151, zones: BALANCE_ZONES, spend: { end: 2540, sd: 120 } },
+  macros: [],
+};

@@ -20,7 +20,6 @@ export type Area = (typeof AREAS)[number];
 export const VERBS = [
   "create",
   "startFrom",
-  "variant",
   "edit",
   "merge",
   "archive",
@@ -54,7 +53,6 @@ export const catalogTypeSchema = z
     /** MOD-21: what `parentId` means for it, declared, never inferred. */
     family: z.discriminatedUnion("rule", [
       z.object({ rule: z.literal("levels"), parent: key.nullable() }),
-      z.object({ rule: z.literal("variants") }),
       z.object({ rule: z.literal("none") }),
     ]),
     fields: z.array(fieldSchema).default([]),
@@ -71,10 +69,6 @@ export const catalogTypeSchema = z
     /** The folder that owns its specialised values (model.md §8). */
     specialisation: z.string().optional(),
   })
-  .refine(
-    (t) => t.family.rule === "variants" || !t.verbs.includes("variant"),
-    "«Variante» needs the variants rule",
-  )
   .refine((t) => !t.savedFrom || t.lines !== undefined, "«Salva come» needs lines");
 
 export type CatalogTypeInput = z.input<typeof catalogTypeSchema>;

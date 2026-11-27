@@ -11,6 +11,7 @@
  * there is no tick and no "/ target", and the bars share one scale (a meal
  * on its own: its protein against its carbs).
  */
+import { balanceAria, kcalBalance, type Spend } from "./balance";
 import { F, type State } from "./format";
 
 export type MacroKey = "protein" | "carbs" | "fat" | "fiber";
@@ -43,7 +44,14 @@ export type NutrientsData = {
     /** Macro → kind → grams; a key outside the macro's kinds («all») is drawn in its own colour. */
     macros: Partial<Record<MacroKey, Record<string, number>>>;
   }[];
-  kcal?: { v: number; planned?: number; t?: number | null; zones?: HeatZone[] };
+  kcal?: {
+    v: number;
+    planned?: number;
+    t?: number | null;
+    zones?: HeatZone[];
+    /** What the day spends, on the same scale: the balance (W-14, `balance.ts`; PRD-23). */
+    spend?: Spend;
+  };
   macros: {
     key: MacroKey;
     v: number;
@@ -362,15 +370,19 @@ export function nutrientsL1(
         const t = k.t ?? null;
         // With zones the bar reads like a macro's: room past the target, the zones ruler
         // under it, the tip in its zone's colour (his 15 Nov); without, as before.
-        const scale =
+        const sp = k.spend ?? null;
+        const zoned =
           t !== null && k.zones?.length ? Math.max(t * 1.3, (k.v + planned) * 1.05) : t;
+        // The spend's band fits on the bar, so the balance is read on one scale (W-14).
+        const scale =
+          zoned !== null && sp ? Math.max(zoned, (sp.end + sp.sd) * 1.05) : zoned;
         const h = scale !== null ? heat(k.v, k.zones, scale, planned) : null;
+        const intake = k.v + planned;
         return {
           v: F.n(k.v, 0),
           /** With what is planned, written out (FD-34 «→»; his 14 Nov: «devi fare la somma a mente»). */
           withPlan: planned ? F.n(k.v + planned, 0) : null,
           t: t === null ? null : F.num(t, "kcal"),
-          left: planned ? "di cui " + F.num(planned, "kcal") + " previste" : "",
           /** No target, no bar: a bar needs something to be measured against. */
           bar:
             t === null || scale === null
@@ -393,11 +405,17 @@ export function nutrientsL1(
                 }
               : null,
           mark: h?.strip && t !== null && scale !== null ? pct(t, scale) : null,
+          /** The balance (W-14): `balance.ts`. */
+          spend:
+            sp && scale !== null
+              ? kcalBalance(sp, intake, scale, h?.strip?.tip ?? null)
+              : null,
           aria:
             "Energia: " +
             F.num(k.v, "kcal") +
             (planned ? ", " + F.num(planned, "kcal") + " previste" : "") +
-            (t === null ? "" : ", obiettivo " + F.num(t, "kcal")),
+            (t === null ? "" : ", obiettivo " + F.num(t, "kcal")) +
+            (sp ? balanceAria(sp, intake) : ""),
         };
       })()
     : null;
