@@ -88,13 +88,11 @@ describe("core/verbs: one function per verb (PAT-24, MOD-20)", () => {
     expect(await values(copy.id)).toEqual({ mode: "run", distanceKm: 12 });
   });
 
-  it("PAT-17 «Variante»: only for types with variants, a child that stores nothing yet", async () => {
+  it("PAT-17 «Variante»: only for types with variants — not an esercizio any more (his §333, R-333: genitori e figli)", async () => {
     const ex = ok(await act(db, a, "create", "exercise", null, { name: "Panca piana" }));
-    const v = ok(
+    expect(
       await act(db, a, "variant", "exercise", ex.id, { name: "Panca stretta" }),
-    );
-    expect((await item(v.id)).parentId).toBe(ex.id);
-    expect(await values(v.id)).toEqual({});
+    ).toMatchObject({ refused: "verb_not_allowed" });
     const route = ok(
       await act(db, a, "create", "route", null, { name: "R", values: { mode: "walk" } }),
     );

@@ -2694,6 +2694,18 @@ textarea {
 .k-railed {
   margin-left: 28px;
 }
+/* A row of tiles that always spans its width (his §333, W-12; VIS-111): one tile alone takes it
+   all, several share it, too many scroll sideways — never a tile at its own width with space
+   left over, never the rail's indent outside the rail. */
+.k-fillrow {
+  display: flex;
+  gap: var(--gap);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.k-fillrow > * {
+  flex: 1 0 auto;
+}
 /* beside the rail in «Orari» (64 px + its gap): the clock under a voce (§244) */
 .k-railed.wide {
   margin-left: 72px;
@@ -7727,7 +7739,8 @@ a.k-head.k-namego {
   .k-box.bands .k-zones > :is(.k-actrow, .k-xor),
   .k-box.bands .k-kinrow,
   .k-cubetiles,
-  .k-cubesets
+  .k-cubesets,
+  .k-fillrow
 ) {
   overflow-y: hidden;
   overscroll-behavior: none;
@@ -10217,4 +10230,22 @@ body > .k-page {
 .k-cuberuntile.record > b {
   color: var(--herb);
   text-shadow: 0 0 8px color-mix(in srgb, var(--herb) 60%, transparent);
+}
+
+/* ---------- his §205 and 27 Nov («ti avevo detto di non fare un padding cosi eccessivo lungo i
+   lati… per i pasti, adesso per gli esercizi»): every banded box 5 px from its contour, whatever
+   its family (a dense row's 12 px for train and body won before); a row of tiles or the cube in
+   the bars band takes no side padding of its own, the cube's inside 5 px like the box ---------- */
+.k-row.dense .k-box.bands {
+  padding: 5px;
+}
+.k-box.bands .k-bars > :is(.k-kinrow, .k-facts) {
+  padding-inline: 0;
+}
+.k-box.bands .k-bars > .k-cube {
+  padding: 5px;
+}
+.k-box.bands .k-cube > .k-hrow {
+  margin-inline: 0;
+  padding-inline: 0;
 }

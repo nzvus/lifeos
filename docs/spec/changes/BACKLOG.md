@@ -10,6 +10,55 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+- **Q-59** *(his «yc» of 27 Nov took (a): the list is `deprecated-study.md` §1; what is left is
+  his OK on it before any delete)* His 27 Nov, inbox (verbatim): «cosi eliminiamo anche le vecchie pagine di modifica
+  dei cibi eccetera. inoltre molti riferimenti sono ancora a vecchie pagine dell'elenco, cosi
+  come in aggiungi. tutte pagine deprecate. magari fai un controllo ed eliminale.» **Joins
+  W-04** (his 15 Nov: «molte pagine hanno versioni deprecate… per modificare qualcosa
+  nell'elenco devi passare 3000 pagine») and PAT-01 (no Aggiungi page). Deleting is outside
+  «yc». (a) **recommended**: Claude lists every old page (routes under `app/(app)`, the
+  Aggiungi page, the edit forms) with every link to it and what replaces it in place, shows the
+  list, deletes after his OK, together with Q-58; (b) delete now what nothing links to; (c)
+  keep them until the types are done.
+
+## Ready, in order
+
+- **The map (refinement of 27 Nov, his rule: raw → placed → formalized; proposal §332).** Every
+  open item belongs to one of five threads; within a thread, the order below. The threads follow
+  Q-41 (a) (the types first, then the pages) and Q-45 (a) (the gym, then percorsi and passi).
+  **T1 The types, each box like the pasto's (MOD-62, PAT-105, PAT-107)** — now: the esercizio
+  (§329–§332, #398, his look); then misura and tragitto. Items: R-291 (b) (the gym's proposals:
+  they are now what each esercizio's voto is judged against, so a wrong proposal is a wrong
+  voto), R-311 (every stored tile edited in place; left: a text tile and a multi-choice tile in
+  the kit — Muscoli, Guida), R-296 (c) (standards: cibo and esercizio done, misura and tragitto
+  left), R-312 (38 cibi without a record: he types them, Q-52 (a)), R-333 («versioni» out:
+  genitori e figli only; Q-60 for his 8 old variant pasti).
+  **T2 The Elenco** (W-04 is its umbrella: from the kit, fewer pages, hierarchy, no deprecated
+  pages) — first the cheap shared rules: W-10 (slow, joins W-03), W-09 («+10» full width, PAT-40);
+  then Q-59 (the old pages, with Q-58; the list is `deprecated-study.md`), W-08 (uso and voto in every sort), W-07 (its «tutto»).
+  **T3 Oggi in the same language** (R-267 is its umbrella) — W-11 + W-12 (outside the rail
+  full width; every tile row fills its width, R-267 (d), VIS-111), Q-58 (⊕ out, the add in place: R-267 (h), PAT-01, PAT-100), then the day's card
+  (R-267 (b)(c)(e)(f), after the types), the quick bar with anything (R-267 (i)), the summary
+  tiles (R-267 (g)).
+  **T4 Activities beyond the gym** (Q-42 (a)) — R-296 (a) tragitti as objects, (b) steps in
+  increments; the effects' lanes (MOD-63). After T1.
+  **T5 Process and code** — W-03 (the full review; speed with W-10), W-01 (two leftover words for
+  the next change), W-02 (money/pantry: product.md §4 says «not now»; it waits for his word).
+
+- **W-12** His 27 Nov, on a photo of Oggi's foot (verbatim): «vedi che scifo di padding? e poi
+  qualsiasi cosa compare li deve essere dimensionata correttamentre: tileification: tutte le tile
+  prendono sempre tutto lo spazio in orizzontale, o si adattano a altre tile.» **Joins W-11 and
+  VIS-111** (T3). Formalized as one rule for every place: a row of tiles always spans its whole
+  width — one tile alone takes it all, several share it (each grows to fill); nothing outside
+  the rail keeps the rail's indent. A VIS-111 line, one kit rule (`k-hrow` children grow), and
+  a check in `e2e/layout.spec.ts` (a tile row narrower than its parent fails). First place:
+  Oggi's foot («Togli i previsti», «Chiudi la giornata») with W-11.
+- **R-333** His 27 Nov (verbatim): «alcuni cibi o oggetti in generale hanno legami deprecati, tipo
+  le "versioni" credo esistano ancora, e devi elminarle, adesso esistono genitori e figli, non
+  "versioni" o quel che è.» **Joins ADR-0065, MOD-23, PAT-103** (T1). Formalized: MOD-20 loses
+  «variante di (parent)»; the `variant` verb and the `variants` family rule go from esercizio
+  and scheda now (no data has them) and from pasto with Q-60; the words «variante» leave the
+  UI and the glossary's «Not» column gets them. Study: `deprecated-study.md` §1 row 1, §2.1.
 - **R-291** His gym notes of 25 Nov (proposal §291), bugs to find with his data before any design:
   (a) «Quanto interrompi la sessione gym per poi riprendere, la tile è ancora della vecchia
   versione» — *built 25 Nov on #387 (§293)*; (b) «i volumi e durate e
@@ -23,11 +72,58 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   export into the local account first (`docs/runbooks/setup.md`), then the proposals replayed
   session by session against what he did.
 
-- **R-267** His §267, nine items (a)–(i), one per line in the proposal. Order proposed by Claude
-  (his to change): (b)+(c) DayHero levels and sticky, (e) day-to-day swipe, (f) weather in the
-  hero's sky — built on `andamento-tiles` §269–§271, **rejected 24 Nov (§272); the card is redone after the types (Q-41 (a))** · (d) the rest of Oggi in the same language · (h) Aggiungi in place · (i) the quick
-  bar with anything · (g) the summary tiles after the types are complete. Each a design → photos
-  at 320 first (design.md rules 1–3); (b)–(f) on `andamento-tiles` with DayHero.
+- **R-311** His 25 Nov (proposal §311, verbatim there): «si deve poter cambiare qualsiasi tile
+  che apporta un dato», «come per i titoli» — every tile of an Elenco object page that shows a
+  stored value is edited in place on a tap (PAT-13, delta); learnt tiles set the value they come
+  from; his next words: «nei pasti non devi poter modificare i macro, ma ingredienti quantità,
+  nome, nome marca, dettagli marca..ecc» (computed = not editable). First: the «Di solito» tiles
+  on #392; then a sweep of the object pages (the pasto first: its ingredienti and quantità on
+  their tiles), each tile listed with its field, photos at 320.
+
+- **R-296** His 16 Nov notes (proposal §296, verbatim there), the parts not yet in the spec: (a)
+  the tragitti as saved objects in the Elenco (one way or both, duration, means with his shares,
+  a voto like pasti and esercizi, filled from a Maps link) that the Piano can hold; (b) steps
+  added in increments on the timeline, to tell sedentary from active moments, with their voti;
+  (c) the Elenco showing and letting him edit each thing's standard amounts, loads and times,
+  learnt from recent history and adapted to the context (pasti, esercizi, misure, tragitti).
+  (c) follows Q-49's pick (the history reference); (a)–(b) are a design each, after the
+  attività model (Q-42 (a)).
+
+- **R-312** His 26 Nov, during the «ap yc» run (verbatim): «comunque appena puoi voglio che mi
+  aggiusti gli ingredienti completando tutti i campi di ognuno. e mi crei anche un ingrediente
+  carote, magari "marca" come versione per quelle da cuocere, cosi che considero meno vitamine. lo
+  stesso per lamponi e broccoli. inoltre tipo nelle noci l'omega 3 e altre cose varie, insomma
+  tutto». Taken as (Claude): every cibo and marca of his gets each empty label field, kind and
+  micro filled from a named source table (never invented, PRD-22); new cibi carote, lamponi,
+  broccoli, each with a «cotte/cotti» marca carrying the cooked values (fewer vitamins). Claude
+  cannot write his production account (memory plan-entries-not-catalog), so: a script, dry run
+  by default, that he runs with `--write` (as `scripts/import-sessions.ts`), fed by a data file
+  whose every number cites its source. *Built 26 Nov (proposal §313, #392): the marca-first
+  read, `npm run fill:foods`, the data file; left: the 38 cibi with no generic record (a label
+  photo or OFF each), iodine and the protein / carb / fibre kinds (no table has them).*
+
+- **W-10** His 27 Nov, inbox (verbatim): «inoltre l'elenco è molto lento a caricarsi, è
+  normale?» **Joins W-03** («…and slow»). Not normal. Formalized: measure the server time of
+  `/corpo/elenco` and `/oggi/elenco` on his data (`readLibrary` reads every list and the
+  schede, whatever tab is shown); cut what the shown tab does not need; the esercizio's box
+  already reads its cube only on open (§331). No design change: can be done under «yc».
+
+- **W-09** His 27 Nov, inbox (verbatim): «inoltre la tile alla fine per caricare piu risultati
+  nella pagina dovrebbe prendere tutto lo schermo in larghezza.» **Joins PAT-40** (his §239:
+  the «+10» tile, the one action allowed at a list's end, VIS-110). Formalized: the «+10» tile
+  spans the list's full width, in every `List` (one kit change, every place at once).
+
+- **W-08** His 27 Nov, inbox (verbatim): «e comunque i sottofiltri di ognicategoria devono
+  essere simili, per esempio l'ordinamento per uso e voto dovrebbero sempre esserci, per dirne
+  una.» **Joins W-04** («dovrebbe essere tutto uniformato») **and PAT-42** (sort chips from the
+  type's declared keys). Formalized: every catalog type declares uso and voto among its sort
+  keys (MOD-01 registry `list.sort`); a type with no voto yet (esercizio until §331, scheda)
+  gets it from its voto (A5). One registry change, every category at once.
+
+- **W-07** His 27 Nov, inbox (verbatim): «la pagina tutto di elenco è vecchia, non appena
+  finiamo tutti i tipi capiamo cosa farne e come cambiarla eventualmente.» **Joins W-04 and
+  Q-41 (a)** (pages after the types). Waits for the types; then a study of the Elenco's
+  «tutto» with W-04's hierarchy (varianti, marche, grammature).
 
 - **W-04** His note of 15 Nov, written by him in `RULES_LOG.md` («aggiunto da me»; moved out of
   that file on 16 Nov at his word, verbatim below): the Elenco and its object pages are old and not built from the kit («si potrebbero
@@ -63,21 +159,47 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   >
   >
   > la pianificazione inoltre va ripensata anche in funzione di come si possa applicare anche per cose come sveglia, pesata, misure, passi, e altre cose.
+
+- **W-11** His 27 Nov, inbox (verbatim): «inoltre in oggi "chiudi la giornata dovrebbe prendere
+  tutta la larghezza dello schermo, dato che è fuori timeline, come le schede senza orario e
+  cos'altro?» **Joins R-267 (d)** (the rest of Oggi in the same language). Formalized as one
+  rule, not per piece (his «decide per pattern»): whatever is outside the rail (the day's head
+  pieces, «Senza orario», «Chiudi la giornata», «Fine giornata») spans the full width; what is
+  on the rail keeps its column. A line in VIS-60 and a check in `e2e/layout.spec.ts`. Shown to
+  him before merge (design.md rule 3).
+
+- **R-267** His §267, nine items (a)–(i), one per line in the proposal. Order proposed by Claude
+  (his to change): (b)+(c) DayHero levels and sticky, (e) day-to-day swipe, (f) weather in the
+  hero's sky — built on `andamento-tiles` §269–§271, **rejected 24 Nov (§272); the card is redone after the types (Q-41 (a))** · (d) the rest of Oggi in the same language · (h) Aggiungi in place · (i) the quick
+  bar with anything · (g) the summary tiles after the types are complete. Each a design → photos
+  at 320 first (design.md rules 1–3); (b)–(f) on `andamento-tiles` with DayHero.
+
 - **W-03** The user, 12 Nov: «you did not follow what was my original purposes, also, it is still
   redundunt and confusing, and messy, and slow». He wants a full, deep review (design, code, UI,
   process) and a refactor by Fable (`LIFEOS/review/fable-refactor-prompt.md`). The design part is
   change `2026-11-14-five-places` (with W-04 and W-05, moved there 14 Nov); open here: the code,
   speed («slow») and process review.
-- **W-02** The user, 12 Nov: «lets skip q20». Q-20 (a) (a week of use only) is dropped; the next
-  change is money/pantry as ROADMAP «Now» had it (Q-20 (b)). Goes into that change's proposal.
+
 - **W-01** One name per idea in every repo (12 Nov, his words: «I do not like that the same thing is
   called differently elsewhere»; the list is `~/Projects/fleet/GLOSSARY.md`). Done outside the spec on
   branch fleet/2026-11-12. Left for the next change, since one is open (PRD-41): «decided by Claude»
   in `domains/plan.md` (3 places; was the agent's wording) and «Claude» in `patterns.md` PAT-91 (was the same).
 
+- **W-02** The user, 12 Nov: «lets skip q20». Q-20 (a) (a week of use only) is dropped; the next
+  change is money/pantry as ROADMAP «Now» had it (Q-20 (b)). Goes into that change's proposal.
+
 ## Waiting for you
 
+- **Run once on production (R-333, Q-60 (a))**: `npm run variants:kin -- --email <his account
+  email>` (dry run: read the nine lines, each must end «✓ same foods»), then the same with
+  `--write`. After it, Claude removes the core's variant reading in one slice.
+
+
 ## Decided by Claude
+
+- **Run of 27 Nov, second «ap yc»** (proposal §330, undo there): the esercizio's open box
+  rebuilt as tiles on branch `exercise-box` — misure, «Di solito», values, schede, «Guida |
+  Sessioni»; shown, not approved (design.md rule 3). Q-57 asked.
 
 - **Run of 27 Nov, «ap yc»** (each undo in proposal §327): Q-56 (a) — 9 prices from Open
   Prices in Italian shops (the other 50 cibi have no same-food Italian price there, left
@@ -149,12 +271,54 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Proposed differently
 
+
 ## Done
 
+- 2026-11-27 → his «per il resto yc» (proposal §334): (a). **Q-60** The 8 old «varianti» among his pasti (R-333, proposal §333; `deprecated-study.md` §2.1):
+  his «devi eliminarle, adesso esistono genitori e figli». (a) **recommended**: each becomes a
+  **figlio** of its base — the base as a parent line × 1, its own differences kept, nothing he
+  logged changes (ADR-0065), by a migration dry-run on his export, SQL read by him before
+  «migrate v2»; (b) each becomes a pasto of its own, the link dropped; (c) archived.
+  *Built: `npm run variants:kin`; his run in production is under «Waiting for you».*
+- 2026-11-27 → his «per il resto yc» (proposal §334): (a), to build next in T3 (Oggi). **Q-58** (placed with W-07…W-11 in «Ready») His 27 Nov, inbox (verbatim): «odio il tasto + perché richiede troppi caricamenti e
+  troppe pagine. inoltre è brutto. per ora eliminalo direi e inserisci una tile di aggiunta
+  nella timeline alla fine immagino per aggiungere, ne avevamo gia parlato. ovviamente sempre
+  tutto in place.» **Joins PAT-01 + PAT-100** (no ⊕, no Aggiungi page, add where it will show:
+  his 20 Nov decision, never built) **and R-267 (h)** (Aggiungi in place, ranked for the hour).
+  So removing ⊕ is already his decision; open is only where the day's add tile sits — PAT-100
+  and VIS-110 say «at a time on the rail, at the head of a list», his words now «alla fine».
+  (a) **recommended**: an add tile at the head of the day (beside the date, in its row of
+  controls) and one on each empty time of the rail (VIS-62 already offers «+ aggiungi» there),
+  opening in place ranked for the hour; ⊕ goes; (b) the tile at the timeline's end, VIS-110
+  changed for the day; (c) one add tile in each part of the day (sky band).
+- 2026-11-27 → his words on §330 (proposal §331): (a). **Q-57** An esercizio's own voto: «tutti i
+  grafici che abbiamo fatto della palestra? dovrebbero apparire qui, da li devi prendere voti e
+  tutto» — with his §141 («esercizi singoli magari hanno voti, le sessioni… loro aggregati»):
+  the session's criteria cut to the esercizio, built on #398.
 - 2026-11-27 → proposal §329: **R-324, Q-56 and R-322 on his account**, checked in his export of
   27 Nov 07:01: R-324 4 prices, 21 groups, 4 values; Q-56 9 of 9 prices; R-322 Filone folate
   102 µg, no iron or calcium.
 - 2026-11-27 → his «ap yc» (proposal §327): (a), built as `foods-fill-2026-11-27-q56.json`. **Q-56** His §324 asked Lidl's average prices for the cibi without one. Found (26 Nov, lidl.it, Open Prices, flyers): only 4 of 63 have a Lidl Italia price Claude could check (olive nere, yogurt greco 0%, macinato di suino, sbrisolona); lidl.it lists few foods, flyer sites serve images. 3 more were seen but could not be checked (balsamico: page 404; cannella, paprika: the flyer host does not answer) and the maple syrup is sold in ml while his cibo is in g. **(a) recommended**: the same search in Open Prices for any Italian shop (Esselunga, Coop, Conad…), each price with its shop, date and link, marca «Lidl» only where it is Lidl; a cibo with none stays without (PRD-22). (b) Lidl only: the 59 stay empty until you type them on the pack tile (Q-52 (a)). (c) Claude's own estimate per kg, marked «stima» (breaks PRD-22's «every value names its record»).
+- 2026-11-27 → closed in the refinement (§332): (1) and (3) built on #396, (2) the rest was Q-56, built on #397 (merged). **R-324** His 26 Nov (proposal §324, verbatim there): «riempi tu tutti i valori, anche gruppo se
+  puoi, e quelli che non hanno costo, metti i costi medi della lidl». Plan (Claude): (1) group —
+  every cibo with none gets one of the icons' groups, picked by Claude from its name, in a third
+  fill file he reads in the dry run; (2) prices — Lidl Italia's shelf prices, searched per cibo
+  (lidl.it and price trackers), each with its source and date, as a «manual» purchase of a pack
+  (Q-52 (a)); a cibo Lidl does not sell gets none (PRD-22); (3) the rest of «tutti i valori»:
+  the label values still empty. A research job: a fresh session, one slice. *Built 26 Nov
+  (proposal §326, #396): (1) and (3) whole, (2) 4 prices; the rest is Q-56.*
+
+- 2026-11-27 → closed in the refinement (§332): (1)–(3) built, #389 and #390 merged. **R-298** The voti change (Q-49 (a), his §297–§298; `voti-study.md` §7–§8): (1) MOD-43 `ref`
+  per criterion and «Perché?» naming it; (2) every voto's criteria selectable with their
+  description, as the pasto's (one kit change in `Box`); (3) sessione rests and sonno duration
+  against his history. Photos of each before the next. *(1) built 25 Nov (#389, merged); (2) on
+  #390: every voto pickable (`CriteriaPick`, `PlanBox`, «Il giorno»), photos and critic
+  pass in proposal §299; (c) fixed, (d) built as look D everywhere (§300–§306); (3) §307: rests
+  against his learnt rest (label fixed), his usual range on the sonno's regularity, the learnt
+  sleep need not built (his ratings cannot tell). §308: the band of progressione built; the
+  water's «by now» and (e) dropped (each would repeat what is shown). R-298 done, his word on
+  #390 left.*
+
 - 2026-11-26 → proposal §326: **R-312's check** on his export of 26 Nov 21:16: both fills are on
   his account (a dry run of each writes 0), vitamin A on 91 cibi, the three marche Carote ›
   Cotte, Broccoli surgelati › Cotti, Lamponi surgelati › Cotti with 19 values each; Carote has a
@@ -228,58 +392,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   his own history or context (TR-21 e1RM, the water by the hour, sleep regularity), then two or
   three shapes for the model, his pick, then one engine; (b) change one voto at a time as it is
   touched; (c) leave the voti as they are until the instruments are done.
-
-## Ready, in order
-
-- **R-324** His 26 Nov (proposal §324, verbatim there): «riempi tu tutti i valori, anche gruppo se
-  puoi, e quelli che non hanno costo, metti i costi medi della lidl». Plan (Claude): (1) group —
-  every cibo with none gets one of the icons' groups, picked by Claude from its name, in a third
-  fill file he reads in the dry run; (2) prices — Lidl Italia's shelf prices, searched per cibo
-  (lidl.it and price trackers), each with its source and date, as a «manual» purchase of a pack
-  (Q-52 (a)); a cibo Lidl does not sell gets none (PRD-22); (3) the rest of «tutti i valori»:
-  the label values still empty. A research job: a fresh session, one slice. *Built 26 Nov
-  (proposal §326, #396): (1) and (3) whole, (2) 4 prices; the rest is Q-56.*
-
-- **R-312** His 26 Nov, during the «ap yc» run (verbatim): «comunque appena puoi voglio che mi
-  aggiusti gli ingredienti completando tutti i campi di ognuno. e mi crei anche un ingrediente
-  carote, magari "marca" come versione per quelle da cuocere, cosi che considero meno vitamine. lo
-  stesso per lamponi e broccoli. inoltre tipo nelle noci l'omega 3 e altre cose varie, insomma
-  tutto». Taken as (Claude): every cibo and marca of his gets each empty label field, kind and
-  micro filled from a named source table (never invented, PRD-22); new cibi carote, lamponi,
-  broccoli, each with a «cotte/cotti» marca carrying the cooked values (fewer vitamins). Claude
-  cannot write his production account (memory plan-entries-not-catalog), so: a script, dry run
-  by default, that he runs with `--write` (as `scripts/import-sessions.ts`), fed by a data file
-  whose every number cites its source. *Built 26 Nov (proposal §313, #392): the marca-first
-  read, `npm run fill:foods`, the data file; left: the 38 cibi with no generic record (a label
-  photo or OFF each), iodine and the protein / carb / fibre kinds (no table has them).*
-
-- **R-311** His 25 Nov (proposal §311, verbatim there): «si deve poter cambiare qualsiasi tile
-  che apporta un dato», «come per i titoli» — every tile of an Elenco object page that shows a
-  stored value is edited in place on a tap (PAT-13, delta); learnt tiles set the value they come
-  from; his next words: «nei pasti non devi poter modificare i macro, ma ingredienti quantità,
-  nome, nome marca, dettagli marca..ecc» (computed = not editable). First: the «Di solito» tiles
-  on #392; then a sweep of the object pages (the pasto first: its ingredienti and quantità on
-  their tiles), each tile listed with its field, photos at 320.
-
-- **R-298** The voti change (Q-49 (a), his §297–§298; `voti-study.md` §7–§8): (1) MOD-43 `ref`
-  per criterion and «Perché?» naming it; (2) every voto's criteria selectable with their
-  description, as the pasto's (one kit change in `Box`); (3) sessione rests and sonno duration
-  against his history. Photos of each before the next. *(1) built 25 Nov (#389, merged); (2) on
-  #390: every voto pickable (`CriteriaPick`, `PlanBox`, «Il giorno»), photos and critic
-  pass in proposal §299; (c) fixed, (d) built as look D everywhere (§300–§306); (3) §307: rests
-  against his learnt rest (label fixed), his usual range on the sonno's regularity, the learnt
-  sleep need not built (his ratings cannot tell). §308: the band of progressione built; the
-  water's «by now» and (e) dropped (each would repeat what is shown). R-298 done, his word on
-  #390 left.*
-
-- **R-296** His 16 Nov notes (proposal §296, verbatim there), the parts not yet in the spec: (a)
-  the tragitti as saved objects in the Elenco (one way or both, duration, means with his shares,
-  a voto like pasti and esercizi, filled from a Maps link) that the Piano can hold; (b) steps
-  added in increments on the timeline, to tell sedentary from active moments, with their voti;
-  (c) the Elenco showing and letting him edit each thing's standard amounts, loads and times,
-  learnt from recent history and adapted to the context (pasti, esercizi, misure, tragitti).
-  (c) follows Q-49's pick (the history reference); (a)–(b) are a design each, after the
-  attività model (Q-42 (a)).
 
 - 2026-11-24 → his «ap yc» takes (a) on each; delta MOD-62, MOD-63, PAT-106 (proposal §285). **Q-42…Q-45** His §284 (sessions rethought, activities abstracted like the pasto, the effects over
   time): the study `changes/2026-11-14-five-places/activity-study.md` §6. Q-42 the model (a) one
@@ -387,8 +499,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   and the backup restores (drill of 12 Nov). (a) a migration that drops them after your next
   export, the export and loading code losing those tables too — recommended (it is a delete:
   outside «yc», so your answer); (b) keep them as history; (c) decide after the week of use.
-- 2026-10-30 → folded into the spec, his raw notes outside the repo (`check.py` warns when one
-  changes): considerations.txt 3e04d80f865a — folded 25 Nov (file of 16 Nov, proposal §296; the 15 Oct file 80c476d19294 folded 30 Oct); considerations2 0fed8b127b3f — folded 30 Oct (file of 22 Oct).
 - 2026-11-24 → done at his word «can you do a and b? and update the spec with substitution?»:
   880 photos deleted (771 wide copies with a 320 twin, 109 cited nowhere; a list in each folder,
   `deleted-2026-11-24.txt`), then the folders of 13–21 Nov moved off Syncthing to
@@ -415,3 +525,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 - 2026-11-12 → (Q-19…Q-24 answered by «ap yc», every recommendation taken: Q-19 → DT-34, Q-20 →
   ROADMAP «Now», Q-21 → CLAUDE.md «Working agreements», Q-22 → CLAUDE.md rules 1 and 3, Q-23/Q-24
   → `changes/2026-11-07-piano/proposal.md`.)
+
+- 2026-10-30 → folded into the spec, his raw notes outside the repo (`check.py` warns when one
+  changes): considerations.txt 3e04d80f865a — folded 25 Nov (file of 16 Nov, proposal §296; the 15 Oct file 80c476d19294 folded 30 Oct); considerations2 0fed8b127b3f — folded 30 Oct (file of 22 Oct).

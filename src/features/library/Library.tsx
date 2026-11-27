@@ -22,7 +22,8 @@ import {
 import { useObjectVerbs, type VerbServer } from "@/features/objects/use-object-verbs";
 import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
-import { ExercisePlanBox, FoodPlanBox } from "./boxes";
+import { FoodPlanBox } from "./boxes";
+import { ExercisePlanBox } from "./exercise-box";
 import { MealKin } from "./MealKin";
 import { MealIngredients } from "./MealIngredients";
 import { MakeInPlace } from "./MakeInPlace";
@@ -39,7 +40,8 @@ const TABS = {
     label: "Pasti salvati",
     sorts: ["uses", "name", "kcal", "protein", "proteinPerKcal", "fibre"],
   },
-  exercises: { label: "Esercizi", sorts: ["uses", "name", "e1rm"] },
+  // uso and voto in every category (his 27 Nov, W-08); no e1RM: «non mi serve a nulla sapere i kg»
+  exercises: { label: "Esercizi", sorts: ["uses", "name", "score"] },
 } as const satisfies Record<string, { label: string; sorts: readonly SortKey[] }>;
 type Tab = keyof typeof TABS;
 /** Each list's place (map D, architecture.md §10): its area's Elenco. */
@@ -438,7 +440,7 @@ function List({
                 {...opened(r)}
                 density="row"
                 // a list of one type: no icon in the head (his §178, VIS-30)
-                lead={false}
+                lead="shut"
                 // the filter between the misure and the voto (his §181, §189)
                 sources={CRITERION_SOURCES}
                 // No foods as a sentence under its name: the bar shows them (his §157, VIS-106).
@@ -505,12 +507,19 @@ function List({
                   : {})}
                 {...(r.obj && verbs.editValue
                   ? {
-                      onEdit: (key: string, v: string | number | null) =>
+                      onEdit: (key: string, v: string | number | boolean | null) =>
                         verbs.editValue!(r.obj!.type, r.obj!.id, key, v),
                     }
                   : {})}
+                {...(server.exercise && r.obj
+                  ? {
+                      onOpen: (sessionId?: string) =>
+                        server.exercise!.view(r.obj!.id, sessionId),
+                    }
+                  : {})}
                 r={{ ...r, exercise: r.exercise }}
-                entry={row(tab, r, value(r))}
+                // «ultima …» is its picked session now (VIS-111, his §329): never twice
+                entry={row(tab, r, value(r), false)}
                 actions={acts(r)}
               />
             ) : r.food ? (

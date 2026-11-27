@@ -21,7 +21,8 @@ export type ThingBoxPlace = {
   /** Open, the place's verbs on the doors' sideways row («Registra», «Cambia i cibi»). */
   verbs?: ReactNode;
   /** false: no icon in the head — a list of one type (his §178, VIS-30). */
-  lead?: boolean;
+  /** «shut»: the icon only while shut — an Elenco row (his 27 Nov). */
+  lead?: boolean | "shut";
   /** Open, a band over the head: its moment and a tick (a day's meal, his §205). */
   band?: BoxBand;
   /** A long press on the title renames it (his §241 (e)): a refusal, or null. */

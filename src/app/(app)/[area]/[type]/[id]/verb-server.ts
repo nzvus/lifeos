@@ -29,6 +29,7 @@ import {
   pastoFood,
   pastoFoodBrand,
 } from "./kin-actions";
+import { exerciseView } from "./exercise-view";
 
 export const VERB_SERVER = {
   run: objectVerb,
@@ -37,6 +38,7 @@ export const VERB_SERVER = {
   merge: objectMerge,
   edit: objectEdit,
   rename: objectRename,
+  exercise: { view: exerciseView },
   kin: {
     step: kinStep,
     addParent: kinAddParent,

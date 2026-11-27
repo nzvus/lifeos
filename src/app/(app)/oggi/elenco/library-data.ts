@@ -7,7 +7,7 @@ import { doubts } from "@/core/food/plausible";
 import { F } from "@lifeos/kit";
 import type { requireOwner } from "@/app/_server/owner";
 import type { getDb } from "@/app/_server/runtime";
-import type { IsoDate } from "@/core/engines/time";
+import { addDays, type IsoDate } from "@/core/engines/time";
 import {
   readFoodChoices,
   readEstimateSources,
@@ -29,8 +29,10 @@ import { areaSlug, typeAtSlug } from "@/core/kinds/catalog";
 import { pageVerbs } from "@/features/objects/present";
 import { NEW_FORMS } from "../../[area]/[type]/[id]/new-forms";
 import { EQUIPMENT_WORDS, PATTERN_WORDS } from "@/i18n/training";
+import { MUSCLE_WORDS } from "@/features/training/present";
+import { readExerciseVoti } from "@/features/training/session-score";
 import { mealKinds, mealNutrients } from "@/features/food/composer";
-import { readExerciseLog, readExercises } from "@/core/training";
+import { readExerciseLog, readExercises, readRoutines } from "@/core/training";
 import {
   ELENCO_USE_DAYS,
   exerciseRows,
@@ -53,6 +55,8 @@ export async function readLibrary(
   scoreFoods: boolean,
   /** «Pasti salvati» shown: each row carries its box, to open in place (PAT-43). */
   openMeals = false,
+  /** «Esercizi» shown: each row carries its voto by session (A5; his 27 Nov). */
+  scoreExercises = false,
 ) {
   const foods = await readFoodChoices(db, owner, today, ELENCO_USE_DAYS);
   const [recipes, exercises, log, packs] = await Promise.all([
@@ -255,19 +259,44 @@ export async function readLibrary(
     };
   });
   const exercise = exerciseRows(
-    exercises,
+    // its muscles in words for its tiles (ATT-44)
+    exercises.map((x) => ({ ...x, muscles: x.muscles.map((m) => MUSCLE_WORDS[m] ?? m) })),
     log,
     (d) => F.Day(d),
     (x) => [
       ...(x.pattern ? [PATTERN_WORDS[x.pattern] ?? x.pattern] : []),
       ...(x.equipment ? [EQUIPMENT_WORDS[x.equipment] ?? x.equipment] : []),
     ],
+    // the schede each esercizio is in (REL-22), for its box
+    await readRoutines(db, owner, today, exercises),
+    // «Più usati»: its sessions in the last 30 days, as the cibi (§241 (k))
+    addDays(today, -ELENCO_USE_DAYS),
   );
+  // its voto shut = its last session's; open, each session's (his 27 Nov; one truth for both)
+  const voti =
+    scoreExercises && weights
+      ? await readExerciseVoti(db, owner, exercises, today, weights)
+      : null;
+  const judged = voti
+    ? exercise.map((r) => {
+        const v = voti.get(r.key) ?? [];
+        return v.length && r.exercise
+          ? {
+              ...r,
+              score: v[0]!.score,
+              exercise: {
+                ...r.exercise,
+                voti: v.map((x) => ({ key: x.sessionId, day: x.day, score: x.score })),
+              },
+            }
+          : r;
+      })
+    : exercise;
   return {
     lists: {
       foods: withObjects(food),
       meals: withObjects(meal),
-      exercises: withObjects(exercise),
+      exercises: withObjects(judged),
     } satisfies Record<LibraryView, unknown>,
     shelfLines: shelfLines(foods, meal, exercise),
   };

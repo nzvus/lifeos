@@ -3601,6 +3601,173 @@
     Old exports deleted at his word: the 8 files of 19, 24, 25, 26 (four) and 27 Nov 06:49;
     kept `lifeos-2026-11-27 (1).json` (07:01, read whole: 37 972 rows) and the README.
 
+330. **27 Nov, his «ap yc. io devo andare, fai quel che puoi»; during the run (verbatim):**
+    «elencami prima cosa farai in questa sessione senza di me» · «ma hai letto tutto quello che
+    c'è da sapere per gli esercizi? e per le sessioni? perché mi pare di no» · «devi sempre,
+    sempre, raccogliere contesto prima di fare qualsiasi cosa». He was right: the run had read
+    the handoff and §329 only. Read then: §251, §267, §272, §284, §290, §311, §315; TR-20…25;
+    PAT-105…107, MOD-51 (delta); ORCA OBJ-06/27/45/62/63, ATT-43/44, REL-20/22, ACT-36;
+    `activity-study.md`, `standards-study.md` §5, `voti-study.md`; the esercizio's page
+    (`exercise-extra.tsx`); his export of 27 Nov (68 esercizi: all with muscoli, 53 with a
+    guida, 48 with «notes», 44 in a scheda, up to 3). Memory `context-before-anything`.
+    **Built on branch `exercise-box`, not approved (design.md rule 3; his eyes first)** — the
+    esercizio's open box in the Elenco as tiles only, built like a pasto's (MOD-62, PAT-105):
+    (1) its misure first, computed, never edited (§311): Andamento (TR-24: «+3 % al mese»,
+    «stabile», «n su 3»), Record · day (OBJ-63, TR-23 forza stimata), Carico massimo, Record a
+    X kg / Più ripetizioni, L'ultima volta · day with its sets («12 · 10 · 7 · 60 kg», OBJ-62),
+    Sessioni; (2) «Di solito» first in its values' row (PAT-107, MOD-51, Q-50 slice 3): Serie,
+    Ripetizioni, Carico — the median of its last 8 sessions, a scheda's carico only where it
+    differs; (3) its values (ATT-44): Movimento, Attrezzo, Lati, Muscolo + Anche (one tile
+    each), Salto di carico, Recupero, Posizionamento, Riscaldamento (Sì/No held); (4) its
+    schede (REL-22), a tile each with «n volte in 90 g»; (5) the halves «Guida | Sessioni»:
+    every session (REL-20) a tile «Mer 25 · Push» over its sets, one sideways row (his §290);
+    the guide inside a tile. «ultima Mercoledì 25» as free text is gone (VIS-111).
+    Photos: `LIFEOS/review/2026-11-27/ex-box/` (320 first; 360, 390).
+    *Decided by Claude* (undo: revert the branch's commit): the halves are «Guida | Sessioni»,
+    sessions open by default; a session's load = its heaviest work set, its reps = their
+    median (MOD-51's «use»); the e1RM is the head's number and the trend door's, so no e1RM
+    tile (§272: never twice); muscles in words from `MUSCLE_WORDS`.
+    **Not done, named:** (a) the esercizio's voto — not defined (voti-study) → **Q-57**; (b) the
+    e1RM trend door stays under the halves (the old `planSlots` door, ATT-43): it repeats the
+    head's number and sits last — to move into the Andamento tile or a half, his pick with the
+    photos; (c) Muscoli and Guida are shown, not edited in place (a multi-choice and a text
+    tile do not exist in the kit: PAT-13 debt); (d) the 48 «notes» («Come… Errori…») are not
+    a registry field, so not shown; (e) corpo libero has no andamento (TR-21 reps: not built);
+    (f) a session's own voto per row (the sessions' voti exist, `session-score.ts`, but cost a
+    history read each).
+
+331. **27 Nov, his words on the §330 report (verbatim):** «ma scusa, tutti i grafici che abbiamo
+    fatto della palestra? dovrebbero apparire qui, da li devi prendere voti e tutto: cioè tutte
+    le considerazioni che abbiamo fatto li? tutti gli studi?» — and, while it was built: «senti,
+    ogni volta che viene aggiunto qualcosa al backlog, va visto dove metterlo, perché magari si
+    riferisce a qualche cambiamento gia in coda, o che comunque sarebbe meglio accorpare a
+    qualcosa. poi va formalizzato, fatto uno studio, dopo aver messo le mie parole "crude" nel
+    backlog, va formalizzato e preso nell'intero contesto dell'app e di tutti i cambiamenti che
+    voglio apportare di modo da non andare a caso e che sia tutto fatto con criterio,
+    altrimenti mi ritrovo a dirti ogni volta di rileggere piu contesto».
+    Read then: §141 (his «esercizi singoli magari hanno voti, le sessioni quindi sono loro
+    aggregati»; task A5), §283, §286–§289 (the cube, his picks), §298–§303 (every voto's pick
+    and its reference), bars-study §22.9. Taken as Q-57 (a) and as «the esercizio's box is the
+    cube zoomed on it».
+    **Built on #398** (decided by Claude, undo: revert the commit): (1) its voto — the
+    session's criteria (progressione, volume, sforzo, recuperi) counted on this esercizio
+    alone, in its last session (`readSessionViews` → `exercises`, A5), drawn as every voto
+    (CriteriaTiles, pickable, §298); (2) the cube of its last session cut to it
+    (`cubeOfExercise`) and opened zoomed on it (kit `Cube` `start`): its sets wide with load
+    and reps, the plan dashed, the last time faint, the record line, its e1RM over 12 weeks
+    beside; «Nel tempo» its share of each session; (3) both read only when the box opens
+    (`exercise-view.ts`, W-10); (4) the old e1RM door gone (§330 (b) fixed: the cube draws it).
+    Photos `LIFEOS/review/2026-11-27/ex-box/` (Machine chest press: voto 35; Hanging folded
+    legs raises: 55). Critic pass at 320: (a) corpo libero draws an empty cube («0 t», e1RM
+    «—»): reps are not tonnes (§289) — its own measure (reps, TR-21) is the cube's next; (b)
+    one part only: the legend pill and «Per esercizio» say nothing new — hide them with one
+    part; (c) the voto is its last session's, not yet a voto over time (§251 «voto nel
+    tempo»); (d) the sessions' tiles carry no voto each; (e) the box is long at 320: the cube
+    before the voto pushes the values below the fold — the order is his to judge.
+    The rule on the backlog → the triage skill (raw → placed → formalized) and memory
+    `backlog-raw-placed-formalized`; today's seven items redone that way (BACKLOG «Ready»).
+    Learnt: a `Write` on a path that exists replaces it — `exercise-actions.ts` (his
+    «Nuovo esercizio») was overwritten and restored from git at once; new code went to
+    `exercise-view.ts`.
+
+332. **27 Nov, his words on the §331 photos (verbatim):** «non capisco le 2 versioni come
+    dovrebbero....dovrebbero essere uniformate, sono troppo diverse, ovviamente preferisco la
+    prima ma la seconda ha anche altre info...» (Claude: two photos were of the box before §331;
+    retaken) — then: «si ma in alto a destra devi mostrare il voto quando son minimizzate, da
+    estese nulla, e da minimizzate in alto a sinistra l'icona dell'esercizio specifica. e poi
+    hai copiato quello che c'era da copiare dei pasti? anche per la modifica dei dati. e poi devi
+    vedere quali info sono ridondanti perché mi sembra ce ne siano parecchie. ovviamente poi
+    ricordati di uniformare tutti cambiamenti laddove questa comparirebbe altrove. ovviamente la
+    sua vista nell'elenco è diversa da quella che appare altrove, cosi come i valori da
+    modificare, alcuni si possono modificare solo qui, altri altrove immagino, insomma proprio
+    come il cibo, devi pensarla bene. io vado, devi stupirmi, non fare erroi o cavolate, pensa
+    con criterio» — and «poi ricordati di fare quel lavoro di refinement del backlog e di tutto
+    quello che comporta».
+    **Built on #398** (decided by Claude by his «yc» standing; undo: revert `22a5bc23`):
+    (1) **shut, as a cibo**: the esercizio's movement icon at the left, the list's value, the
+    voto chip top-right — its last session's voto; **open, the title alone** on top (no icon, no
+    value: the voto is in full below). (2) **The pattern, not the screen** (PROD-35): the icon
+    only while shut is kit `Box` `lead="shut"`, used by every Elenco box — cibi, pasti,
+    esercizi (VIS-30 changed: his §178 «no icon in a list of one type» now holds open only).
+    (3) **Its voto in every session** (`exerciseVoti`, A5): the session's criteria counted on
+    it alone, against what the gym would have proposed from the sessions before — one history
+    read for the whole list, the same number shut and open (one truth; the session view no
+    longer computes its own). (4) **Open, like a cibo's marche**: its sessions are a row of tiles
+    («Mer 25 · Push»), one picked — its last at first; the pick changes the cube (read on pick)
+    and the voto. (5) **Nothing twice** (his §272): the «L'ultima volta» and «Sessioni» tiles,
+    the sessions half and the cube's legend and «Per esercizio» (one part) are gone — the picked
+    session is the last time, its row the count. (6) The halves **«Guida | Usato in»** (its
+    schede), as a cibo's «Nutrienti | Usato in». (7) **What is edited where, as the cibo**:
+    here its own values (movimento, attrezzo, lati, salto, recupero, posizionamento,
+    riscaldamento; the title held); never the computed ones (voto, andamento, record, «Di
+    solito»); a session's sets are the voce's, edited in the session (Oggi, the gym), as a
+    cibo's grams are the pasto's.
+    Checked on his data at 320/360/390: no tile cut, no console error (a duplicate key between
+    the loader and the cube fixed — the memory sibling-keys-unique, broken again). Voti per
+    session on Machine chest press: Mer 25 35, Ven 20 35, Lun 16 80, Mer 11 70, Dom 8 30.
+    Photos `LIFEOS/review/2026-11-27/ex-box/v3/`.
+    Critic pass (5): (a) at 320 the icon shortens the names in every list («Latte scr…»,
+    «Incline …»); (b) the voto has no readiness cut (a tired day's one set fewer is the session's,
+    not in the history); (c) corpo libero still draws an empty cube («0 t»): its measure is reps
+    (TR-21), the cube's next; (d) where the esercizio appears elsewhere — a sessione in Oggi, the
+    gym, a scheda — it is not yet this box: in a sessione it is the cube zoomed (same piece), but
+    its own voto is not shown there (R-332); (e) «Andamento +3 % al mese» and the cube's dashed
+    trend say the same twice in two forms.
+
+333. **27 Nov, his words on a photo of Oggi's foot — «Pomeriggio», «Sera», «Togli i previsti (2)»,
+    «Chiudi la giornata», the rail's indent at the left (verbatim):** «vedi che scifo di padding?
+    e poi qualsiasi cosa compare li deve essere dimensionata correttamentre: tileification:
+    tutte le tile prendono sempre tutto lo spazio in orizzontale, o si adattano a altre tile.
+    comunque alcuni cibi o oggetti in generale hanno legami deprecati, tipo le "versioni" credo
+    esistano ancora, e devi elminarle, adesso esistono genitori e figli, non "versioni" o quel
+    che è. cos'altro?»
+    Placed (his rule, §331): the padding and the width **join W-11** (outside the rail, full
+    width) as one rule — **W-12**, VIS-111 grown: a tile always fills its row, or shares it with
+    the tiles beside it; never a lone tile at its own width, never the rail's indent outside the
+    rail. The «versioni» **join ADR-0065 / MOD-23** (his 21 Nov: a pasto's parent is a line) —
+    **R-333**: the «Variante» verb, the `variants` rule and MOD-20's «variante di» go; for the 8
+    old variant pasti in his data, **Q-60**. «cos'altro?» → `deprecated-study.md` (nine kinds of
+    deprecated things, each with what replaces it and its links), which also answers Q-59 (a)'s
+    list.
+    **Built on #398** (decided by Claude; undo: revert the two commits): (1) R-333's safe part —
+    esercizio and scheda lose «Variante» (verb and `variants` rule; none of his had one), MOD-20
+    says «genitori e figli», the verbs test says the refusal; the pasti wait for Q-60. (2) W-11 +
+    W-12's first place: kit `.k-fillrow` (a row of tiles that spans its width: one alone takes
+    it all, several share it, too many scroll), on Oggi's foot — «Togli i previsti (n)» and
+    «Chiudi la giornata» full width, no rail indent; the day-close's question, help and refusal
+    lines are tiles (`k-infotile`, VIS-111). Measured at 320 on his data: the row 264 px, 0 px
+    from its parent's edges. Photo `LIFEOS/review/2026-11-27/foot/foot-320.png`. Not yet: the
+    rule for every tile row in the app and its layout check (W-12's next slice — a kit-wide
+    change of many photos, shown first); the Oggi server key warning seen again (pre-existing,
+    §288).
+
+334. **27 Nov, his words on §333 (verbatim):** «assicurati anche che quelle feature che
+    riguardavano le varianti siano elimminate o rifatte coerentemente se ncessario. comunque vedo
+    che hai ancora problemi coi padding delle cose nelle tile, ti avevo detto di non fare un
+    padding cosi eccessivo lungo i lati, te lo avevo gia detto per i pasti, adesso per gli
+    esercizi. e poi non mi serve a nulla sapere i kg, non me ne faccio nulla» — and «per il resto
+    yc» (Q-58 (a), Q-59 (a), Q-60 (a)).
+    **Built on #398** (decided by Claude; undo: revert each commit): (1) **padding**: his §205
+    rule (tiles 5 px from the contour) lost to `.k-row.dense .k-box.train` (12 px) and the bars
+    band gave tile rows and the cube 10 px more — now every banded box 5 px in whatever its
+    family, tile rows and the cube's chips without side padding, the cube's inside 5 px;
+    measured at 320: every row 5 px from both sides (was 12–22), the cube's chips 10/10 (were
+    −2/10). Gallery photo `cosa-box-320` retaken (only the esercizio sample moved). (2) **The
+    kg**: read as the e1RM — an estimate in kg he never lifts: gone from the esercizio's row
+    (the row's number follows the sort as a cibo's: «Più usati» «n volte» in 30 days) and the
+    box's «Record» tile; the sorts are «Più usati · Nome · Voto» (W-08). Kept: the real loads
+    (carico massimo, «Di solito», the sets) and the cube's own e1RM panel (his §289 pick) — his
+    to say if «i kg» meant those too. (3) **The varianti** (R-333, Q-60 (a)): `variantAsKin`
+    (the base × 1 and what it adds; its resolved lines when it removes or lowers a food) and
+    `npm run variants:kin` (dry run first, each pasto's foods checked equal before and after,
+    any difference stops it). On his 27 Nov export: 9 varianti (one archived), 7 figli, 2 with
+    their own lines (Purè e Ragù: Ragù × 1 + Purè × 1), 0 differences; written locally, a
+    second run finds nothing. The creation paths are gone: «Variante» on pasti, `?variante=`,
+    `createVariantSaved`, the composer's «variante di». Left until his run in production: the
+    core's variant reading (`resolveParts`, `createVariant`, the search's «variante di», the
+    old page's «Famiglia»), then removed in one slice. Also: `.k-fillrow` joined the one rule
+    for sideways rows — CI's layout check was red on it (§241 (b)).
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

@@ -158,9 +158,16 @@ function fit(ys: readonly number[]): [number, number] {
   return [my - b * mx, my + b * (n - 1 - mx)];
 }
 
-export function Cube({ d }: { d: CubeData }) {
-  const [cut, setCut] = useState<Cut>(() => firstCut(d));
-  const [lit, setLit] = useState<string | null>(null);
+export function Cube({
+  d,
+  start,
+}: {
+  d: CubeData;
+  /** A part picked at first (its key): the cube opens zoomed onto it — one esercizio's box. */
+  start?: string;
+}) {
+  const [cut, setCut] = useState<Cut>(() => (start ? "sets" : firstCut(d)));
+  const [lit, setLit] = useState<string | null>(start ?? null);
   const [grp, setGrp] = useState<string | null>(null);
   const pick = (k: string) => {
     setGrp(null);
@@ -175,7 +182,8 @@ export function Cube({ d }: { d: CubeData }) {
   return (
     <div className={"k-cube" + (picked || grp ? " zoom" : "")}>
       <div className="k-hrow k-cubecuts" role="group">
-        {CUTS.map((c) => (
+        {/* one part (an esercizio's box): «Per esercizio» would say nothing new */}
+        {CUTS.filter((c) => c !== "parts" || d.parts.length > 1).map((c) => (
           <button
             key={c}
             type="button"
@@ -194,21 +202,24 @@ export function Cube({ d }: { d: CubeData }) {
         {cut === "parts" && <Parts d={d} on={on} pick={pick} />}
         {cut === "time" && <Time d={d} lit={picked} grp={grp} pickGroup={pickGroup} />}
       </div>
-      {/* the legend is the parts themselves, in their colours: a tap zooms onto one */}
-      <div className="k-hrow k-cubelegend" role="group">
-        {d.parts.map((p) => (
-          <button
-            key={p.key}
-            type="button"
-            className={"k-cubekey" + hue(p.hue)}
-            aria-pressed={lit === p.key}
-            onClick={() => pick(p.key)}
-          >
-            <i aria-hidden="true" />
-            {p.name}
-          </button>
-        ))}
-      </div>
+      {/* the legend is the parts themselves, in their colours: a tap zooms onto one; with one
+          part (an esercizio's box) it is the box's own title, so none */}
+      {d.parts.length > 1 && (
+        <div className="k-hrow k-cubelegend" role="group">
+          {d.parts.map((p) => (
+            <button
+              key={p.key}
+              type="button"
+              className={"k-cubekey" + hue(p.hue)}
+              aria-pressed={lit === p.key}
+              onClick={() => pick(p.key)}
+            >
+              <i aria-hidden="true" />
+              {p.name}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

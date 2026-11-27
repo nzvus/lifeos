@@ -5,12 +5,13 @@
  * or per 100 kcal (v1's metrics). Pure, so the list sorts as you tap.
  */
 import type { Doubt } from "@/core/food/plausible";
-import { F, type BoxDetails, type NutrientsData } from "@lifeos/kit";
+import { F, type BoxDetails, type BoxEntry, type NutrientsData } from "@lifeos/kit";
 import { fold, usualQty, type FoodChoice, type RecipeChoice } from "@/core/food/choices";
 import { standardsByContext } from "@/core/engines/standard";
 import { MEAL_ROLES, type MealRole } from "@/core/kinds/builtins";
 import { lineTotals } from "@/core/food/totals";
-import type { ExerciseSession } from "@/core/training";
+import type { ExerciseRecords } from "@/core/training";
+import type { ExerciseSet } from "./exercise-rows";
 import { LABEL_FIELDS } from "@/core/kinds/catalog";
 import { objects } from "@/i18n/objects";
 import type { MealKin } from "./kin";
@@ -86,6 +87,40 @@ export type LibraryRow = {
     facts: string[];
     /** Its own values, each a tile changed in place (his §311, Q-51 (a)); null = not set. */
     set?: ExerciseSet;
+    /** Its andamento (TR-24, OBJ-45): the e1RM's state, and its change a month when known. */
+    progress?: {
+      state: "few" | "stable" | "rising" | "falling";
+      n: number;
+      perMonthPct?: number;
+    };
+    /** Its records (OBJ-63, TR-23), from its 3rd session; null before. */
+    records?: ExerciseRecords | null;
+    /** «Di solito» (PAT-107, MOD-51): sets, reps and load per session; the load per scheda
+     * only where it differs from the whole. */
+    usual?: {
+      sets: number | null;
+      reps: number | null;
+      load: number | null;
+      byRoutine: { key: string; name: string; load: number }[];
+    };
+    /** The schede it is in (REL-22), most used first. */
+    routines?: { key: string; name: string; uses: number }[];
+    /** Its sessions, newest first (REL-20): day, scheda, sets in words, best e1RM. */
+    sessions?: {
+      key: string;
+      day: string;
+      routine: string | null;
+      sets: string;
+      best: number | null;
+      href: string | null;
+      /** The sessione's id: what its tile picks (his 27 Nov). */
+      id: string | null;
+    }[];
+    /** How to do it, his words (the catalog's guide). */
+    guide?: string;
+    /** Its own voto in each session, newest first (A5; his 27 Nov): the session's criteria
+     * counted on it alone (`exerciseVoti`). */
+    voti?: { key: string; day: string; score: NonNullable<BoxEntry["score"]> }[];
   };
   /** An «assunzione» (FD-64): no kcal shown on its row (his §240). */
   intake?: true;
@@ -182,7 +217,6 @@ export const SORTS = {
   proteinPerKcal: "Proteine per 100 kcal",
   fibre: "Fibre",
   score: "Voto",
-  e1rm: "e1RM",
 } as const;
 export type SortKey = keyof typeof SORTS;
 
@@ -297,7 +331,6 @@ const UNITS: Partial<Record<SortKey, string>> = {
   protein: "g",
   proteinPerKcal: "g",
   fibre: "g",
-  e1rm: "kg",
 };
 
 /** The days «Più usati» counts in the Elenco (his §241 (k): «il conto negli ultimi 30 giorni»). */
@@ -311,13 +344,11 @@ export function headValue(
   sort: SortKey,
   tab: "foods" | "meals" | "exercises",
 ): string | null {
-  if (sort === "uses" && tab !== "exercises") return F.plural(r.uses, "volta", "volte");
-  const s =
-    sort === "uses" || sort === "name" || sort === "score"
-      ? tab === "exercises"
-        ? "e1rm"
-        : "kcal"
-      : sort;
+  if (sort === "uses") return F.plural(r.uses, "volta", "volte");
+  // an esercizio has no number of its own beside its voto (his 27 Nov: «non mi serve a nulla
+  // sapere i kg»): by name or by voto, the chip alone
+  if (tab === "exercises") return null;
+  const s = sort === "name" || sort === "score" ? "kcal" : sort;
   if (r.intake && s === "kcal") return null;
   const v = sortValue(r, s);
   return v === null
@@ -511,70 +542,12 @@ export function mealPage(
   };
 }
 
-/** The exercises, each with its sessions (uses), its last day and the latest e1RM it has. */
-/** An esercizio's own values the Elenco shows as tiles (MOD-01 fields; TR-02, TR-13). */
-export type ExerciseSet = {
-  pattern: string | null;
-  equipment: string | null;
-  sides: string | null;
-  loadStepKg: number | null;
-  restS: number | null;
-};
-
-export function exerciseRows(
-  exercises: readonly {
-    id: string;
-    name: string;
-    pattern?: string | null;
-    equipment?: string | null;
-    sides?: string | null;
-    loadStepKg?: number | null;
-    restS?: number | null;
-    aliases?: readonly string[];
-  }[],
-  log: ReadonlyMap<string, readonly ExerciseSession[]>,
-  dayWords: (day: string) => string,
-  /** Its facts' words (movimento, attrezzo), from the caller's catalogue (PAT-81). */
-  factWords: (x: {
-    pattern?: string | null;
-    equipment?: string | null;
-  }) => string[] = () => [],
-): LibraryRow[] {
-  return exercises.map((x) => {
-    const sessions = log.get(x.id) ?? [];
-    const last = sessions[0];
-    const latest = sessions.find((s) => s.best !== null)?.best;
-    // The last 12 sessions with a best, oldest first: its trend (ATT-43).
-    const trend = sessions
-      .flatMap((s) => (s.best !== null ? [{ d: s.day, v: s.best }] : []))
-      .slice(0, 12)
-      .reverse();
-    return {
-      key: x.id,
-      href: "/corpo/esercizio/" + x.id,
-      name: x.name,
-      sub: last ? "ultima " + dayWords(last.day) : "mai fatto",
-      ...(x.aliases?.length ? { also: x.aliases.join(" ") } : {}),
-      uses: sessions.length,
-      values: latest ? { e1rm: latest } : {},
-      exercise: {
-        trend,
-        facts: factWords(x),
-        set: {
-          pattern: x.pattern ?? null,
-          equipment: x.equipment ?? null,
-          sides: x.sides ?? null,
-          loadStepKg: x.loadStepKg ?? null,
-          restS: x.restS ?? null,
-        },
-      },
-      of: {
-        ...(x.pattern ? { pattern: x.pattern } : {}),
-        ...(x.equipment ? { equipment: x.equipment } : {}),
-      },
-    };
-  });
-}
+export {
+  exerciseRows,
+  exerciseUsual,
+  setsWords,
+  type ExerciseSet,
+} from "./exercise-rows";
 
 /** Words too common in food names to say two foods are the same. */
 const COMMON = new Set([

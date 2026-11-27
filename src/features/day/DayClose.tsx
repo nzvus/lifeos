@@ -31,8 +31,9 @@ export function DayClose({
 
   if (closed)
     return (
-      <div className="k-line between k-railed">
-        <span className="k-meta">Giornata chiusa: {WORDS[closed]}</span>
+      // outside the rail: one full-width row of tiles (his §333, W-11, W-12; VIS-111)
+      <div className="k-fillrow">
+        <span className="k-infotile">Giornata chiusa: {WORDS[closed]}</span>
         <button
           type="button"
           className="k-btn link"
@@ -44,11 +45,11 @@ export function DayClose({
       </div>
     );
   return (
-    <div className="k-stack g2 k-railed">
+    <div className="k-stack g2">
       {asking ? (
         <>
-          <span className="k-meta">Il cibo di questa giornata è tutto qui?</span>
-          <div className="k-line wrap">
+          <span className="k-infotile">Il cibo di questa giornata è tutto qui?</span>
+          <div className="k-fillrow">
             <button
               type="button"
               className="k-btn primary"
@@ -66,17 +67,19 @@ export function DayClose({
               Manca qualcosa
             </button>
           </div>
-          <span className="k-help">
+          <span className="k-infotile">
             Il dispendio si calcola dai giorni chiusi: uno con qualcosa in meno conta solo
             per quello che c&apos;è.
           </span>
         </>
       ) : (
-        <button type="button" className="k-btn primary" onClick={() => setAsking(true)}>
-          Chiudi la giornata
-        </button>
+        <div className="k-fillrow">
+          <button type="button" className="k-btn primary" onClick={() => setAsking(true)}>
+            Chiudi la giornata
+          </button>
+        </div>
       )}
-      {failed && <span className="k-help">Non è stato salvato. Riprova.</span>}
+      {failed && <span className="k-infotile">Non è stato salvato. Riprova.</span>}
     </div>
   );
 }

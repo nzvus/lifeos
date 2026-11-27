@@ -78,7 +78,8 @@ export async function readTrainingHistory(
   db: Db,
   owner: Owner,
   exerciseIds: readonly string[],
-  except: string,
+  /** The session left out (the one being judged); null: none (the Elenco's voti). */
+  except: string | null,
   day: IsoDate,
 ): Promise<TrainingHistory> {
   const empty: TrainingHistory = { byExercise: new Map(), sessions: [] };
@@ -94,7 +95,7 @@ export async function readTrainingHistory(
         eq(entries.status, "done"),
         isNull(entries.deletedAt),
         inArray(entries.itemId, [...new Set(exerciseIds)]),
-        ne(entries.parentId, except),
+        ...(except ? [ne(entries.parentId, except)] : []),
         gte(entries.day, since),
         lt(entries.day, day),
       ),

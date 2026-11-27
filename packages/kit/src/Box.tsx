@@ -129,9 +129,10 @@ export function Box({
   bands?: boolean;
   /**
    * Its icon in the head: only where it tells things apart (a day's timeline, a mixed list); in a
-   * list of one type it says nothing and goes (his §178, VIS-30).
+   * list of one type it says nothing and goes (his §178, VIS-30). «shut»: only while shut — an
+   * Elenco row, its icon telling the things apart shut, the title alone open (his 27 Nov).
    */
-  lead?: boolean;
+  lead?: boolean | "shut";
   /**
    * Open, a band over the head in its colours (his §205: a day's meal is the Elenco's box with
    * one band on top): the icon, its moment's word, a tick to mark it done or not.
@@ -424,7 +425,7 @@ export function Box({
             {/* The icon sits on the first line, shut and open: it never moves when the box
                 opens (his 19 Nov, replacing his 16 Nov centring; VIS-40). The head reaches
                 under it, so a tap on the icon opens too. */}
-            {lead && (
+            {(lead === "shut" ? !expanded : lead) && (
               <span className="k-lead" aria-hidden="true">
                 {badge ? (
                   // The tile says «this row is a link» (UI-81): a row that opens in place has none.

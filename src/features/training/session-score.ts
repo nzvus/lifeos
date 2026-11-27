@@ -11,6 +11,7 @@ import type { DayItem } from "@/core/day";
 import { score, SESSION, usualBand, type Score } from "@/core/engines/judgements";
 import { learnTiming, sessionParts, type ScoredExercise } from "@/core/engines/training";
 import type { Owner } from "@/core/identity/owner";
+import { addDays, type IsoDate } from "@/core/engines/time";
 import type { ProposedSet } from "@/core/training/plan";
 import type { HistorySession } from "@/core/training/history";
 import type { WeightBook } from "@/core/account/weights";
@@ -126,6 +127,27 @@ export async function readSessionScores(
 
 type BoxScore = NonNullable<ReturnType<typeof sessionBox>["score"]>;
 
+/** What the gym proposes for an esercizio from its sessions before (E6), as every reader asks. */
+const adviser =
+  (
+    byId: ReadonlyMap<string, Awaited<ReturnType<typeof readExercises>>[number]>,
+    timing: ReturnType<typeof learnTiming>,
+  ) =>
+  (id: string | undefined, h: readonly HistorySession[]) => {
+    const e = id ? byId.get(id) : undefined;
+    return adviseExercise({
+      pattern: e?.pattern ?? null,
+      unilateral: e?.unilateral ?? false,
+      step: stepOf(e?.name ?? "", e, h),
+      history: h,
+      timing,
+      settings: { restS: e?.restS ?? undefined, setupS: e?.setupS ?? undefined },
+    });
+  };
+
+/** A session as its box draws it: its voto and its cube. */
+export type SessionView = { score: BoxScore | null; cube: CubeData };
+
 /**
  * Which sessions get their voto and cube: a finished one, and one in progress (begun, not ended —
  * «in corso · Riprendi», write.ts) — his 25 Nov: «quando interrompi la sessione gym per poi
@@ -149,8 +171,8 @@ export async function readSessionViews(
   owner: Owner,
   sessions: readonly (DayItem & { day: string })[],
   weights: WeightBook,
-): Promise<Map<string, { score: BoxScore | null; cube: CubeData }>> {
-  const out = new Map<string, { score: BoxScore | null; cube: CubeData }>();
+): Promise<Map<string, SessionView>> {
+  const out = new Map<string, SessionView>();
   const done = sessions.filter(drawnAsCube);
   if (done.length === 0) return out;
   const catalog = await readExercises(db, owner);
@@ -165,17 +187,7 @@ export async function readSessionViews(
     const tired = readiness !== null && readiness <= 2;
     // Every exercise, as the gym counts them (a skipped one lowers the volume).
     const proposed: ProposedSet[][] = [];
-    const advise = (id: string | undefined, h: readonly HistorySession[]) => {
-      const e = id ? byId.get(id) : undefined;
-      return adviseExercise({
-        pattern: e?.pattern ?? null,
-        unilateral: e?.unilateral ?? false,
-        step: stepOf(e?.name ?? "", e, h),
-        history: h,
-        timing,
-        settings: { restS: e?.restS ?? undefined, setupS: e?.setupS ?? undefined },
-      });
-    };
+    const advise = adviser(byId, timing);
     const scored = s.children.map((c) => {
       const a = advise(
         c.item?.id,
@@ -204,4 +216,76 @@ export async function readSessionViews(
     });
   }
   return out;
+}
+
+/**
+ * Each esercizio's own voto in each of its sessions (A5, his §141; Q-57 (a), his 27 Nov «da li
+ * devi prendere voti e tutto»): the session's criteria — progressione, volume, sforzo, recuperi —
+ * counted on it alone, against what the gym would have proposed from the sessions before (as
+ * `pastProgressions`). Newest first. Not the tired day's one set fewer: the readiness is the
+ * session's, not in the history (named in proposal §332). One read for the whole Elenco. Pure.
+ */
+export function exerciseVoti(
+  byExercise: ReadonlyMap<string, readonly HistorySession[]>,
+  adviseFor: (exerciseId: string, before: readonly HistorySession[]) => Advice,
+  weights: WeightBook,
+): Map<string, { sessionId: string; day: string; score: BoxScore }[]> {
+  const out = new Map<string, { sessionId: string; day: string; score: BoxScore }[]>();
+  for (const [ex, list] of byExercise) {
+    const rows = list.flatMap((h, i) => {
+      const a = adviseFor(ex, list.slice(0, i));
+      const work = h.sets.filter((t) => !t.warmup);
+      const rests = work.slice(1).flatMap((t, k) => {
+        const prev = work[k]!;
+        if (prev.side && t.side && prev.side !== t.side) return [];
+        return prev.endedAt !== null && t.startedAt !== null
+          ? [(t.startedAt - prev.endedAt) / 1000]
+          : [];
+      });
+      const sc = sessionBox(
+        score(
+          SESSION,
+          sessionParts([
+            {
+              role: a.role,
+              proposed: a.proposed,
+              done: h.sets.map((t) => ({
+                reps: t.reps,
+                loadKg: t.loadKg,
+                warmup: t.warmup,
+                rir: t.rir,
+              })),
+              restS: a.afterPairS ?? a.restS,
+              rests,
+            },
+          ]),
+          weights["session"],
+        ),
+        null,
+        [],
+        true,
+      ).score;
+      return sc && work.length > 0
+        ? [{ sessionId: h.sessionId, day: h.day, score: sc }]
+        : [];
+    });
+    out.set(ex, rows.reverse());
+  }
+  return out;
+}
+
+/** Every esercizio's voti by session (`exerciseVoti`) from one read of its history, for the
+ * Elenco: its box shut shows the last one, open each session's (his 27 Nov). */
+export async function readExerciseVoti(
+  db: Db,
+  owner: Owner,
+  catalog: Awaited<ReturnType<typeof readExercises>>,
+  today: string,
+  weights: WeightBook,
+): Promise<ReturnType<typeof exerciseVoti>> {
+  const byId = new Map(catalog.map((e) => [e.id, e]));
+  const day = addDays(today as IsoDate, 1);
+  const history = await readTrainingHistory(db, owner, [...byId.keys()], null, day);
+  const timing = learnTiming(history.sessions);
+  return exerciseVoti(history.byExercise, adviser(byId, timing), weights);
 }

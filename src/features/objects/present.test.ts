@@ -51,7 +51,7 @@ describe("an object's values on its page (PAT-04, PAT-13, PAT-30, PAT-93)", () =
 });
 
 describe("the verbs of an object's page (PAT-16, PAT-17, PAT-18)", () => {
-  it("«Parti da» and «Variante» only when the create form starts from an object", () => {
+  it("«Parti da» only when the create form starts from an object; no «Variante» on any type (his §333, R-333)", () => {
     const recipe = catalogType("recipe")!;
     expect(pageVerbs(recipe, [], false)).toEqual(["archive", "restore", "delete"]);
     expect(pageVerbs(recipe, ["startFrom", "variant"], true)).toEqual([
@@ -60,7 +60,6 @@ describe("the verbs of an object's page (PAT-16, PAT-17, PAT-18)", () => {
       "archive",
       "restore",
       "delete",
-      "variant",
     ]);
     // A type without variants never offers «Variante», whatever its form says; a cibo no
     // «Parti da» either: its marche's «+» does it (his §217).
