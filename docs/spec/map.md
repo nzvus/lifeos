@@ -87,7 +87,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `features/library/BarcodeBox.tsx` | 202 | Glyph | 2 input | 6 |
 | `features/library/ExerciseForm.tsx` | 90 | Field, PageHeader | 1 form | 6 |
 | `features/library/FoodForm.tsx` | 211 | Field, Glyph, PageHeader | 3 input, 1 form | 6 |
-| `features/library/Library.tsx` | 579 | Box, MealBox, SortChips | 2 input | 2 |
+| `features/library/Library.tsx` | 584 | Box, MealBox, SortChips | 2 input | 2 |
 | `features/library/MakeInPlace.tsx` | 150 | Find, Glyph, ListHead | — | 2 |
 | `features/library/MealIngredients.tsx` | 157 | Find, IngredientTable | — | 2 |
 | `features/library/PantryActions.tsx` | 56 | ObjectForm, Sheet | — | 2 |
@@ -193,6 +193,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `MealBox` | 4 | app/(app)/[area]/[type]/[id]/recipe-extra.tsx, features/day/EntryRow.tsx, features/library/Library.tsx … (4) |
 | `ActionRow` | 3 | app/(app)/kit/action-sample.tsx, features/day/EntryRow.tsx, features/day/WaterRow.tsx |
 | `Andamento` | 3 | app/(app)/kit/andamento-sample.tsx, features/day/EntryRow.tsx, features/day/WaterRow.tsx |
+| `Cube` | 3 | app/(app)/kit/andamento-sample.tsx, features/day/EntryRow.tsx, features/library/exercise-box.tsx |
 | `Elenco` | 3 | app/(app)/[area]/piano/piano-list.tsx, features/gallery/Pieces.tsx, app/(app)/oggi/elenco/page.tsx |
 | `FactRow` | 3 | app/(app)/kit/choice-sample.tsx, app/(app)/kit/edit-sections.tsx, features/library/exercise-box.tsx |
 | `ObjectActions` | 3 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx, features/objects/ObjectView.tsx |
@@ -202,7 +203,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Chart` | 2 | app/(app)/[area]/andamento/[tracker]/page.tsx, app/(app)/kit/page.tsx |
 | `ClockPicker` | 2 | app/(app)/kit/clock-sample.tsx, features/day/EntryRow.tsx |
 | `CriteriaPick` | 2 | app/(app)/kit/pick-sample.tsx, app/(app)/oggi/day-page.tsx |
-| `Cube` | 2 | app/(app)/kit/andamento-sample.tsx, features/day/EntryRow.tsx |
 | `DayHero` | 2 | app/(app)/kit/andamento-sample.tsx, app/(app)/oggi/day-page.tsx |
 | `DayPart` | 2 | features/day/Timeline.tsx, app/(app)/kit/page.tsx |
 | `EmptyState` | 2 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx |

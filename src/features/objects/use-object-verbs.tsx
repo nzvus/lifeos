@@ -11,12 +11,25 @@ import {
   MergeSheet,
   useToast,
   WORDS,
+  type BoxEntry,
+  type CubeData,
   type ObjectVerb,
   type PlanAction,
 } from "@lifeos/kit";
 import type { Undo } from "@/core/verbs";
 import { common } from "@/i18n/common";
 import { objects } from "@/i18n/objects";
+
+/** An esercizio's last session as its box draws it (PAT-106, A5): the server's answer. */
+export type ExerciseView = {
+  /** The day of the session it shows. */
+  day: string;
+  cube: CubeData | null;
+  /** Its own voto in that session; null when it could not be judged. */
+  score: BoxEntry["score"] | null;
+  /** The cube's part to open zoomed on. */
+  start: string | null;
+};
 
 export type Answer =
   | { ok: true; undo: Undo | null }
@@ -36,6 +49,8 @@ export type VerbServer = {
     key: string,
     value: string | number | boolean | null,
   ) => Promise<Answer>;
+  /** An esercizio's box read on open: its last session's cube cut to it and its voto (§331). */
+  exercise?: { view: (exerciseId: string) => Promise<ExerciseView | null> };
   /** Its name changed in place: a box's title held (his §241 (e)), with its undo. */
   rename?: (type: string, id: string, name: string) => Promise<Answer>;
   /** Kinship between pasti (MOD-23, PAT-103): where the Elenco draws it. */

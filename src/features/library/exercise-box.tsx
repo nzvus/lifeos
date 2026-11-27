@@ -7,6 +7,7 @@
  * value edits it where it is, a computed one never (his §311, PAT-13).
  */
 import {
+  Cube,
   F,
   FactRow,
   PlanBox,
@@ -14,7 +15,9 @@ import {
   type Fact,
   type PlanAction,
 } from "@lifeos/kit";
+import { useEffect, useState } from "react";
 import { planSlots } from "@/features/box/slots";
+import type { ExerciseView } from "@/features/objects/use-object-verbs";
 import {
   EQUIPMENT_WORDS,
   EXERCISE_FIELDS,
@@ -193,7 +196,10 @@ export function ExercisePlanBox({
   actions,
   onRename,
   onEdit,
+  onOpen,
 }: {
+  /** Its last session's cube and its voto, read when it opens (never for the whole list). */
+  onOpen?: () => Promise<ExerciseView | null>;
   /** One of its values saved in place (PAT-13): by key; a refusal, or null. */
   onEdit?: Save;
   /** A long press on the title renames it (his §241 (e), §311): a refusal, or null. */
@@ -203,9 +209,9 @@ export function ExercisePlanBox({
   actions: PlanAction[];
 }) {
   const x = r.exercise;
-  const { trend, facts, set } = x;
-  const ys = trend.map((t) => t.v);
-  const last = ys.at(-1);
+  const { facts, set } = x;
+  // its last session as the gym draws it, read once it opens (his 27 Nov; PAT-106, A5)
+  const [view, setView] = useState<ExerciseView | null>(null);
   const routines = routineFacts(x.routines);
   const sessions = x.sessions ?? [];
   return (
@@ -213,31 +219,22 @@ export function ExercisePlanBox({
       density="row"
       lead={false}
       {...(onRename ? { onRename } : {})}
-      entry={entry}
+      entry={view?.score ? { ...entry, score: view.score } : entry}
       actions={actions}
+      // no e1RM door: the cube draws it over 12 weeks (his 27 Nov; §330 (b))
       slots={planSlots("exercise", {
-        ...(last !== undefined
-          ? {
-              e1rm: {
-                value: F.num(last, "kg"),
-                caption: training.exercise.e1rmTrend(ys.length),
-                trend: {
-                  x: trend.map((t, i) =>
-                    i === 0 || i === trend.length - 1 ? F.day(t.d) : "",
-                  ),
-                  y: ys,
-                  unit: "kg",
-                  lo: Math.min(...ys),
-                  hi: Math.max(...ys),
-                  decimals: 1,
-                },
-              },
-            }
-          : {}),
         // with its own values, tiles in place of the words (his §311)
         ...(set ? {} : { facts: { words: facts } }),
       })}
-      before={<FactRow facts={exerciseMisure(x, r.uses)} label={B.misure} />}
+      before={
+        <>
+          <FactRow facts={exerciseMisure(x, r.uses)} label={B.misure} />
+          {onOpen && <OnOpen load={onOpen} done={setView} />}
+          {view?.cube && (
+            <Cube d={view.cube} {...(view.start ? { start: view.start } : {})} />
+          )}
+        </>
+      }
       {...(set
         ? {
             facts: [...usualFacts(x.usual), ...exerciseFacts(set, onEdit)],
@@ -270,4 +267,23 @@ export function ExercisePlanBox({
       }}
     />
   );
+}
+
+/** Mounted only when the box is open (a closed Box draws no children): reads its view once. */
+function OnOpen({
+  load,
+  done,
+}: {
+  load: () => Promise<ExerciseView | null>;
+  done: (v: ExerciseView | null) => void;
+}) {
+  useEffect(() => {
+    let live = true;
+    void load().then((v) => live && done(v));
+    return () => {
+      live = false;
+    };
+    // once per opening: `load` and `done` are the box's own
+  }, []);
+  return null;
 }

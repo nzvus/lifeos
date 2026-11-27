@@ -158,9 +158,16 @@ function fit(ys: readonly number[]): [number, number] {
   return [my - b * mx, my + b * (n - 1 - mx)];
 }
 
-export function Cube({ d }: { d: CubeData }) {
-  const [cut, setCut] = useState<Cut>(() => firstCut(d));
-  const [lit, setLit] = useState<string | null>(null);
+export function Cube({
+  d,
+  start,
+}: {
+  d: CubeData;
+  /** A part picked at first (its key): the cube opens zoomed onto it — one esercizio's box. */
+  start?: string;
+}) {
+  const [cut, setCut] = useState<Cut>(() => (start ? "sets" : firstCut(d)));
+  const [lit, setLit] = useState<string | null>(start ?? null);
   const [grp, setGrp] = useState<string | null>(null);
   const pick = (k: string) => {
     setGrp(null);

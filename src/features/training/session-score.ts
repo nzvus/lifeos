@@ -126,6 +126,14 @@ export async function readSessionScores(
 
 type BoxScore = NonNullable<ReturnType<typeof sessionBox>["score"]>;
 
+/** A session as its box draws it: its voto, its cube, and each esercizio's own voto (A5, his
+ * §141: «esercizi singoli… hanno voti, le sessioni… loro aggregati»), by the esercizio's id. */
+export type SessionView = {
+  score: BoxScore | null;
+  cube: CubeData;
+  exercises: Map<string, BoxScore>;
+};
+
 /**
  * Which sessions get their voto and cube: a finished one, and one in progress (begun, not ended —
  * «in corso · Riprendi», write.ts) — his 25 Nov: «quando interrompi la sessione gym per poi
@@ -149,8 +157,8 @@ export async function readSessionViews(
   owner: Owner,
   sessions: readonly (DayItem & { day: string })[],
   weights: WeightBook,
-): Promise<Map<string, { score: BoxScore | null; cube: CubeData }>> {
-  const out = new Map<string, { score: BoxScore | null; cube: CubeData }>();
+): Promise<Map<string, SessionView>> {
+  const out = new Map<string, SessionView>();
   const done = sessions.filter(drawnAsCube);
   if (done.length === 0) return out;
   const catalog = await readExercises(db, owner);
@@ -185,6 +193,17 @@ export async function readSessionViews(
       return scoredExercise(c, a, tired).scored;
     });
     const sc: Score = score(SESSION, sessionParts(scored), weights["session"]);
+    // each esercizio judged alone by the session's own criteria (A5; Q-57 (a), his 27 Nov)
+    const exercises = new Map<string, BoxScore>();
+    s.children.forEach((c, k) => {
+      const one = sessionBox(
+        score(SESSION, sessionParts([scored[k]!]), weights["session"]),
+        null,
+        [],
+        true,
+      ).score;
+      if (c.item && one) exercises.set(c.item.id, one);
+    });
     const plain = sessionBox(sc, null, [], true).score;
     // His usual progressione as the bracket over its bar, from four past sessions up (PRD-22).
     const band = usualBand(pastProgressions(history.byExercise, advise));
@@ -201,6 +220,7 @@ export async function readSessionViews(
     out.set(s.id, {
       score: box ?? null,
       cube: sessionCube(s, history, muscles, weeks.get(s.day)!, s.day, proposed),
+      exercises,
     });
   }
   return out;

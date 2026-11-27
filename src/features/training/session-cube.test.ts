@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { DayItem } from "@/core/day";
 import { kindRegistry } from "@/core/kinds";
 import type { TrainingHistory } from "@/core/training/history";
-import { sessionCube, WEEK_BAND } from "./session-cube";
+import { cubeOfExercise, sessionCube, WEEK_BAND } from "./session-cube";
 import { drawnAsCube } from "./session-score";
 
 const reg = kindRegistry();
@@ -170,5 +170,53 @@ describe("which sessions are drawn as their box with a cube (R-291 (a), his 25 N
     expect(drawnAsCube(item({ status: "planned", children: [ex] }))).toBe(false);
     const warm = item({ ...ex, sets: [set(10, "20", { warmup: true })] });
     expect(drawnAsCube(item({ status: "done", children: [warm] }))).toBe(false);
+  });
+});
+
+describe("cubeOfExercise (PAT-106 in an esercizio's box, his 27 Nov)", () => {
+  const set = { work: 600, label: "10 × 60 kg" };
+  const d = {
+    parts: [
+      {
+        key: "a:0",
+        name: "Panca",
+        groups: ["petto"],
+        sets: [set],
+        last: [],
+        plan: [],
+        over: [],
+      },
+      {
+        key: "b:1",
+        name: "Curl",
+        groups: ["bicipiti"],
+        sets: [set],
+        last: [],
+        plan: [],
+        over: [],
+      },
+    ],
+    groups: [
+      { name: "petto", sets: 9, band: [10, 20] as [number, number] },
+      { name: "bicipiti", sets: 6, band: [10, 20] as [number, number] },
+    ],
+    sessions: [
+      { work: 900, parts: { "a:0": 0, "b:1": 900 } },
+      { work: 1500, parts: { "a:0": 600, "b:1": 900 } },
+      { work: 1200, today: true, parts: { "a:0": 600, "b:1": 600 } },
+    ],
+    words: {} as never,
+  };
+  it("keeps its part, its share of each session it was in, and its main muscle", () => {
+    const c = cubeOfExercise(d, "a")!;
+    expect(c.parts.map((p) => p.key)).toEqual(["a:0"]);
+    expect(c.groups.map((g) => g.name)).toEqual(["petto"]);
+    expect(c.sessions).toEqual([
+      { work: 600, parts: { "a:0": 600 } },
+      { work: 600, today: true, parts: { "a:0": 600 } },
+    ]);
+  });
+  it("is null for an esercizio the session does not hold", () => {
+    expect(cubeOfExercise(d, "z")).toBeNull();
   });
 });

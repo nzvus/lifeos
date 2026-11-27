@@ -214,3 +214,23 @@ export function sessionCube(
     },
   };
 }
+
+/**
+ * A session's cube cut to one esercizio (his 27 Nov: the gym's charts in the esercizio's box):
+ * its part only, each session's column its share, its main muscle's week. Null when the
+ * session does not hold it. Pure.
+ */
+export function cubeOfExercise(d: CubeData, exerciseId: string): CubeData | null {
+  const part = d.parts.find((p) => p.key.startsWith(exerciseId + ":"));
+  if (!part) return null;
+  const sessions = d.sessions.flatMap((s) => {
+    const w = s.parts?.[part.key] ?? 0;
+    return w > 0 || s.today ? [{ ...s, work: w, parts: { [part.key]: w } }] : [];
+  });
+  return {
+    ...d,
+    parts: [part],
+    groups: d.groups.filter((g) => g.name === part.groups[0]),
+    sessions,
+  };
+}

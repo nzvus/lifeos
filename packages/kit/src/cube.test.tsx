@@ -38,6 +38,17 @@ const part = (key: string, record = false) => ({
 });
 
 describe("Cube (PAT-106)", () => {
+  it("opens zoomed onto the part it starts on: its sets wide with their loads (an esercizio's box)", () => {
+    const d = {
+      parts: [part("a")],
+      groups: [],
+      sessions: [{ work: 500, today: true }],
+      words,
+    };
+    const html = renderToStaticMarkup(<Cube d={d} start="a" />);
+    expect(html).toContain("k-cube zoom");
+    expect(renderToStaticMarkup(<Cube d={d} />)).not.toContain("k-cube zoom");
+  });
   it("opens on the cut that says most today: a record, else a muscle under its band, else the sets", () => {
     expect(firstCut({ parts: [part("a", true)], groups: [], sessions: [], words })).toBe(
       "parts",

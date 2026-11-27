@@ -510,6 +510,11 @@ function List({
                         verbs.editValue!(r.obj!.type, r.obj!.id, key, v),
                     }
                   : {})}
+                {...(server.exercise && r.obj
+                  ? {
+                      onOpen: () => server.exercise!.view(r.obj!.id),
+                    }
+                  : {})}
                 r={{ ...r, exercise: r.exercise }}
                 // «ultima …» is its «L'ultima volta» tile now (VIS-111, his §329): never twice
                 entry={row(tab, r, value(r), false)}
