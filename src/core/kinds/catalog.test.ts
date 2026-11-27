@@ -47,7 +47,7 @@ describe("catalog types in the registry (MOD-01, MOD-02)", () => {
     expect(catalogType("recipe")?.family).toEqual({ rule: "none" });
   });
 
-  it("refuses «Variante» without the variants rule, and «Salva come» without lines", () => {
+  it("refuses «Variante», gone with its rule (his §333, R-333), and «Salva come» without lines", () => {
     const base = {
       key: "x",
       name: "x",
@@ -59,7 +59,14 @@ describe("catalog types in the registry (MOD-01, MOD-02)", () => {
     } as const;
     expect(() =>
       catalogTypeSchema.parse({ ...base, family: { rule: "none" }, verbs: ["variant"] }),
-    ).toThrow(/variants rule/);
+    ).toThrow();
+    expect(() =>
+      catalogTypeSchema.parse({
+        ...base,
+        family: { rule: "variants" },
+        verbs: ["create"],
+      }),
+    ).toThrow();
     expect(() =>
       catalogTypeSchema.parse({
         ...base,

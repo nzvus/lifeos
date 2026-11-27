@@ -34,7 +34,6 @@ export type Values = Record<string, string | number | boolean | null>;
 export type Payloads = {
   create: { name: string; values?: Values; parentId?: string | null };
   startFrom: { name: string };
-  variant: { name: string };
   /** `sources`: only the undo passes them, to put back where each value came from (MOD-12). */
   edit: { name?: string; values?: Values; sources?: Sources };
   /** `id` is the one that goes; `into` the one that stays. */
@@ -97,8 +96,6 @@ export async function act<V extends ActVerb>(
   switch (verb) {
     case "startFrom":
       return startFrom(db, owner, t, item, payload as Payloads["startFrom"]);
-    case "variant":
-      return variant(db, owner, t, item, payload as Payloads["variant"]);
     case "edit":
       return edit(db, owner, t, item, payload as Payloads["edit"]);
     case "merge":
@@ -421,25 +418,6 @@ async function startFrom(
     return row!.id;
   });
   return done(id, { verb: "delete", type: t.key, id, payload: NO });
-}
-
-/** «Variante» (PAT-17): a child of the same catalog that stores only its differences (none yet). */
-async function variant(
-  db: Db,
-  owner: Owner,
-  t: CatalogType,
-  base: Item,
-  p: Payloads["variant"],
-): Promise<VerbResult> {
-  const name = cleanName(p?.name);
-  if (!name) return refuse("invalid", "name");
-  if (await nameTaken(db, owner, base.catalog, base.id, name))
-    return refuse("name_taken");
-  const [row] = await db
-    .insert(catalogItems)
-    .values({ userId: owner.id, catalog: base.catalog, name, parentId: base.id })
-    .returning({ id: catalogItems.id });
-  return done(row!.id, { verb: "delete", type: t.key, id: row!.id, payload: NO });
 }
 
 /** «Modifica» in place (PAT-13): the name and declared values; the undo holds the previous ones. */

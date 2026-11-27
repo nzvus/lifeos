@@ -393,13 +393,11 @@ describe("ObjectActions (PAT-16, PAT-17, PAT-19) and ObjectPage (PAT-30)", () =>
     const s = html(
       <ObjectActions
         title="Panca piana"
-        verbs={["startFrom", "variant", "archive", "merge", "delete"]}
+        verbs={["startFrom", "archive", "merge", "delete"]}
         onVerb={noop}
       />,
     );
-    expect(
-      order(s, ">Parti da…<", ">Variante<", ">Archivia<", 'aria-label="Altro"'),
-    ).toBe(true);
+    expect(order(s, ">Parti da…<", ">Archivia<", 'aria-label="Altro"')).toBe(true);
     expect(s).not.toContain("Elimina"); // in the closed sheet
   });
 

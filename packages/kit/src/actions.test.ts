@@ -15,19 +15,18 @@ const ALL = [
 ];
 
 describe("ObjectActions (PAT-16, PAT-17, PAT-18, PAT-19, PAT-20, PAT-22, PAT-23)", () => {
-  it("row: Parti da, Variante, Archivia; «Altro»: Salva come, Unisci, Elimina last", () => {
+  it("row: Parti da, Archivia (no «Variante» since R-333); «Altro»: Salva come, Unisci, Elimina last", () => {
     expect(splitActions(ALL)).toEqual({
-      row: ["startFrom", "variant", "archive"],
+      row: ["startFrom", "archive"],
       more: ["saveAs", "merge", "delete"],
     });
     expect(DESTRUCTIVE.has("delete")).toBe(true);
   });
 
-  it("only the verbs the type declares (a route has no Variante)", () => {
-    expect(splitActions(["startFrom", "archive", "restore", "delete"]).row).toEqual([
-      "startFrom",
-      "archive",
-    ]);
+  it("only the verbs the type declares (an old «variant» is ignored, R-333)", () => {
+    expect(
+      splitActions(["startFrom", "variant", "archive", "restore", "delete"]).row,
+    ).toEqual(["startFrom", "archive"]);
   });
 
   it("an archived object offers Ripristina instead (PAT-19)", () => {

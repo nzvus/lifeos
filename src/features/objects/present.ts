@@ -102,7 +102,7 @@ export function objectFields(
 }
 
 /**
- * The verbs an object's page offers (PAT-16…20): what its type declares, «Parti da» / «Variante»
+ * The verbs an object's page offers (PAT-16…20): what its type declares, «Parti da»
  * only when its create form can start from an object, «Unisci» only with another to merge into.
  */
 export function pageVerbs(

@@ -96,7 +96,7 @@ Where a line below disagrees with them, they win (the lines below are 14–20 No
 ## The pieces that exist (packages/kit) — a screen is only a composition of these (PRD-18)
 - Shell: `NavBar`, `PageHeader` («‹ parent»), `Sheet`, `Toast`, `Banner`, `Confirm`, `EmptyState`.
 - Items: `Box`, `List` (8 rows then «Mostra altri», PAT-40), `Elenco`, `ObjectPage` (one page for
-  every catalog type, PAT-30), `ObjectActions` («Altro»: parti da, variante, unisci, archivia),
+  every catalog type, PAT-30), `ObjectActions` («Altro»: parti da, unisci, archivia; «variante» gone, R-333),
   `EntryHeader` + the voce sheet with two levels (PAT-31, PAT-32), `ContextLine` (PAT-33).
 - Find and add: `Find` (the one search, PAT-41), `SortChips` (PAT-42), `Capture` (⊕'s sheet:
   ranked rows first, one tap logs, PAT-60), `MergeSheet`.
@@ -252,8 +252,8 @@ visualizzazione dei range ottimali, la linea temporale verticale, espandibile, l
 ## The model behind every screen (model.md)
 - A registry declares every type once; pages, forms, lists, search, verbs and charts read it; a
   new kind is a registry entry, never a new page (MOD-01, MOD-02, PRD-03).
-- Voce (MOD-10…14), catalog objects with one life (crea · parti da · variante · unisci ·
-  archivia, MOD-20), blocco and ciclo for the Piano (MOD-30…36), metrica · fascia · obiettivo ·
+- Voce (MOD-10…14), catalog objects with one life (crea · parti da · unisci ·
+  archivia, MOD-20; «variante» gone, R-333: genitori e figli, MOD-23), blocco and ciclo for the Piano (MOD-30…36), metrica · fascia · obiettivo ·
   voto · decision (MOD-40…44), the engines: progresso, proposta, consiglio, contesto, energia
   (MOD-50…54). Domain rules and formulas: `docs/spec/domains/`.
 

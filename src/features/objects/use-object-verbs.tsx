@@ -2,7 +2,7 @@
 import type { BarcodeAnswer } from "@/features/library/code-band";
 /**
  * A catalog object's verbs (PAT-16…24, MOD-20), shared by its page and by its box in the Elenco
- * (PAT-101): «Parti da» and «Variante» open the type's form from it, «Unisci» its sheet, the rest
+ * (PAT-101): «Parti da» opens the type's form from it, «Unisci» its sheet, the rest
  * run through `core/verbs` and answer with a toast and «Annulla» (PAT-21, PAT-74).
  */
 import { useState } from "react";
@@ -123,7 +123,7 @@ export type VerbTarget = {
   type: string;
   id: string;
   title: string;
-  /** The type's create form: «Parti da…» and «Variante» open it from this object. */
+  /** The type's create form: «Parti da…» opens it from this object. */
   newHref: string;
   /** The other objects of its type, for «Unisci» (PAT-18). */
   others: readonly { id: string; name: string }[];
@@ -168,8 +168,7 @@ export function useObjectVerbs(server: VerbServer) {
   const act = async (t: VerbTarget, verb: ObjectVerb) => {
     let v = verb;
     if (v === "merge") return setMerging(t);
-    if (v === "startFrom" || v === "variant")
-      return router.push(`${t.newHref}?${v === "startFrom" ? "da" : "variante"}=${t.id}`);
+    if (v === "startFrom") return router.push(`${t.newHref}?da=${t.id}`);
     let r = await server.run(t.type, t.id, v);
     // The trash absorbs «Archivia» (his §169): a thing already used is archived, not refused
     // (MOD-20: delete only if unused, else archive); the toast says which, with «Annulla».
