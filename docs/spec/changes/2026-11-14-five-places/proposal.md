@@ -3818,6 +3818,16 @@
     his 17 photos are: **opened levels** (an open Box, «Il giorno» level 1, a sheet); the
     check's next slice opens each Box and level before measuring.
 
+338. **27 Nov, «ap yc» (third run): Q-63 (a) stopped before any code.** Read on his 09:00 export
+    before writing the script: «Acqua» (a cibo, 0 kcal, group «drinks», unit g) is never logged
+    alone; it is a line of 3 pasti salvati and of 68 meal voci (35 fatti, 33 previsti, 19 days
+    from 5 Oct to 9 Nov), always 150 g with fiocchi d'avena and latte — the porridge's cooking
+    water. Its 100 water voci (ml) are a separate thing. Q-63's «logged in grams as an
+    assunzione» came from image-9 («Al volo» lists every drink-like cibo as an «assunzione»), not
+    from the data. Turning those lines into water would change his meals and their snapshots
+    (ADR-0003: logged data is never lost), which «yc» does not cover: **Q-64** asks again with
+    the facts.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
