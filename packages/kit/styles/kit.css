@@ -3195,7 +3195,8 @@ button.k-link {
   background: var(--ink);
   box-shadow: 0 0 0 1.5px var(--sheet);
 }
-.k-gap {
+/* the deficit or surplus on the kcal bar; not `.k-gap`, the rail's empty time (VIS-62) */
+.k-kgap {
   position: absolute;
   bottom: calc(100% + 3px);
   height: 2px;
