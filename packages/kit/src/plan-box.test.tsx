@@ -397,5 +397,17 @@ describe("FactRow: a choice held is a drop-down in place (PAT-13, VIS-85; his Q-
       /<select[^>]*class="k-select k-factsel"[^>]*aria-label="Gruppo"/,
     );
     expect(html).toContain('<option value="veg" selected="">Verdura</option>');
+    expect(html).not.toContain('<option value="">');
+  });
+  it("a choice that may be not set starts with its word, picked when unset (his §315)", () => {
+    const unset = {
+      ...fact(true),
+      shown: "—",
+      choose: { ...fact(true).choose, value: "", none: "—" },
+    };
+    const html = renderToStaticMarkup(<FactRow label="Valori" facts={[unset]} />);
+    expect(html).toMatch(
+      /<select[^>]*>(<!-- -->)?<option value="" selected="">—<\/option><option value="veg">/,
+    );
   });
 });

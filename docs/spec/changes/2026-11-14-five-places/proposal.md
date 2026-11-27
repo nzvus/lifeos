@@ -3545,6 +3545,62 @@
     Macinato 36. Also: both earlier fills are on his account, vitamin A on 91 cibi, the three
     cooked marche there (R-312's check, done).
 
+327. **27 Nov, «ap yc»: Q-56 (a) and «Valore per euro» read everywhere** (decided by Claude).
+    (1) `scripts/data/foods-fill-2026-11-27-q56.json`: of the 59 cibi still without a price,
+    9 have a price in Open Prices from an Italian shop for the same food, full price, a stated
+    size (all 1 734 Italian prices read, 27 Nov): Crostatine › Mulino Bianco 400 g 2,76 €
+    (Esselunga), Ketchup › Heinz 250 g 2,05 €, Maionese › Calvé 142 g 1,40 € (its label's
+    grams), Miele › Coop 400 g 4,95 €, Noci › Fruttabella 500 g 8,90 €, Semi di girasole ›
+    Baule Volante 250 g 2,25 €, Granella di nocciole › Gioie di frutta 125 g 2,79 €, Aceto
+    balsamico › Due Vittorie 250 ml 7,59 €, Salsa di soia › Coop 150 ml 2,59 €; each with its
+    price id, shop, date and link. The marca is the product's brand (Q-56 (a): «Lidl» only
+    where it is Lidl). Left out: near foods (shelled almonds for «a lamelle», dado for Gran
+    Brodo, granulated garlic, smoked paprika), discounted prices, sizes not stated; the other
+    50 stay without a price (PRD-22). His barcodes (Lidl's Sondey, Vitasia, Campo Largo…) have
+    no price there. Undo: do not run it, or type over a price on its pack tile.
+    Checked on his local data: 9 written, a second run writes 0; Ketchup › Heinz 8,20 €/kg,
+    Balsamico 30,36 €/l, Noci 17,80 €/kg on their pages.
+    (2) §325's «not yet»: the reference (`valueRefOf`, `features/day/score.ts`, the 80th
+    percentile of his priced cibi) is now read by Oggi's meals, a cibo's page and Andamento's
+    «Cibo» (each day against its own targets), as by the Elenco. On his days 24–26 Nov: 4, 5
+    and 3 meals now judged on «valore» (before: none), voti moved by up to 6 (27 → 32,
+    48 → 54, 72 → 70); Andamento «Cibo» 30 giorni 55 → 57. Tests in `score.test.ts`. Undo:
+    revert the two commits.
+
+328. **27 Nov, his «ap i said. yc»: the run goes on to 5 jobs** (decided by Claude).
+    (4) §322's named gap: only «Filone rustico (Certossa)» holds values from the US enriched
+    «Bread, Italian» (174913: 18 µg added folic acid); «Pane rustico» and «Gallette di mais»
+    kept their older estimates, and «Snacks, corn cakes» has no folic acid. A fifth file,
+    `foods-fill-2026-11-27-r322.json`: folate 132 → 102 µg (the record's food folate, without
+    the folic acid), iron 3,45 mg and calcium 105 mg taken out (§322's rule). `fill:foods` has
+    «correct» rows: a value changes only while its source is still Claude's fill, so a value he
+    typed is kept. On his local data: 3 written, a second run 0; Filone's voto 64 → 62.
+    Undo: type the values back, or re-run the first fill (it fills empty values).
+    (5) §315's «not covered»: an esercizio's Movimento, Attrezzo and Lati start their drop-down
+    with «—» (the tile's own «not set», no new word); a pick saves none (learnt again, or from
+    the attrezzo, TR-02), «Salvato · Annulla» puts it back. The kit's choice takes `none`; a
+    cibo's group has none (every cibo has one, §324). Checked on his local data at 320:
+    Hanging folded legs raises · Movimento → «—», kept after a reload, then set back. Photo
+    `LIFEOS/review/2026-11-27/ex-none-320.png`. Undo: revert the commit.
+
+329. **27 Nov, his words on the §328 photo (verbatim):** «la tile è fatta male, non vedi? non
+    tutto è nelle tile, non vedo voti, le sessioni a cui appartiene e cos'altro? hai ripreso
+    tutto quello di cui abbiamo parlato? scrivi un handoff nel modo in cui abbiamo concordato,
+    non appena mi assicuri che la cosa del db è risolta, cosi possiamo tornare al design delle
+    pagine. cosi poi pulisco òa chat e inizio una nuova. poi elimina tutti gli esport vecchi».
+    Found by Claude, the esercizio's open box (`exerciseFacts`, `ExercisePlanBox` in
+    `src/features/library/boxes.tsx`) against what was decided — none of it fixed yet:
+    «ultima Mercoledì 25» is free text outside a tile (VIS-111); no voto (the sessions' voti,
+    MOD-62); no schede it belongs to (REL-22) nor sessions it was in (REL-20); no record
+    (OBJ-63) nor «l'ultima volta» as a tile (OBJ-62); no «Di solito» (PAT-107, Q-50's esercizio
+    slice); its page's Muscoli, Posizionamento, Riscaldamento, Guida are not tiles (ATT-44). The
+    §315 box was never approved (design.md rule 3); §328 added «—» to it. The db: his export of
+    27 Nov 07:01 holds all three files (R-324: 4 prices, 21 groups, 4 values; Q-56: 9 of 9
+    prices; R-322: Filone folate 102, no iron or calcium). Next: the design of the pages, the
+    esercizio's box first, one screen at a time, in a new chat.
+    Old exports deleted at his word: the 8 files of 19, 24, 25, 26 (four) and 27 Nov 06:49;
+    kept `lifeos-2026-11-27 (1).json` (07:01, read whole: 37 972 rows) and the README.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

@@ -18,7 +18,8 @@ import {
 } from "@/core/food/catalog";
 import { readMicroTargets } from "@/core/day";
 import { readTargetsFor } from "@/core/energy";
-import { foodPerEuro, foodScore } from "@/features/day/score";
+import { foodScore } from "@/features/day/score";
+import { foodPerEuro, valueRefOf } from "@/features/day/value";
 import { estimatesOf, linesData, mealBox, withWhy } from "./meal-box";
 import { originWord } from "@/i18n/food";
 import { ingredientGroups, pastoKin, type KinLink } from "@/features/library/kin";
@@ -98,16 +99,7 @@ export async function readLibrary(
       : null;
   const by = new Map(foods.map((f) => [f.key, f]));
   // «Valore per euro» full at the 80th percentile of his own priced cibi (his Q-55 (a))
-  if (refs) {
-    const xs = foods
-      .filter((f) => f.per100["cents"] !== undefined)
-      .flatMap((f) => {
-        const x = foodPerEuro(f.per100, estimatesOf(f, refs), refs.targets, refs.micros);
-        return x !== undefined && x > 0 ? [x] : [];
-      })
-      .sort((a, b) => a - b);
-    if (xs.length >= 5) refs.valueRef = xs[Math.floor(0.8 * (xs.length - 1))]!;
-  }
+  if (refs) refs.valueRef = valueRefOf(foods, refs.estimates, refs.targets, refs.micros);
   // each pack's «Valore per euro», 0–100, from its own price (his Q-55 (a))
   const valued = (key: string, ps: readonly Pack[]) => {
     const f = by.get(key);

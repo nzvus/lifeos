@@ -541,7 +541,7 @@ const head = (w: string) => w.split(" (")[0]!;
  */
 function exerciseFacts(
   x: NonNullable<NonNullable<LibraryRow["exercise"]>["set"]>,
-  save?: (key: string, value: string | number) => Promise<string | null>,
+  save?: (key: string, value: string | number | null) => Promise<string | null>,
 ): Fact[] {
   const W = EXERCISE_FIELDS;
   const choice = (
@@ -556,7 +556,9 @@ function exerciseFacts(
           choose: {
             value: x[key] ?? "",
             options: options(words),
-            save: (v: string) => save(key, v),
+            // «—» first: back to not set, learnt again or from the attrezzo (his §315, TR-02)
+            none: "—",
+            save: (v: string) => save(key, v === "" ? null : v),
           },
         }
       : {}),
@@ -585,7 +587,7 @@ export function ExercisePlanBox({
   onEdit,
 }: {
   /** One of its values saved in place (PAT-13): by key; a refusal, or null. */
-  onEdit?: (key: string, value: string | number) => Promise<string | null>;
+  onEdit?: (key: string, value: string | number | null) => Promise<string | null>;
   /** A long press on the title renames it (his §241 (e), §311): a refusal, or null. */
   onRename?: (name: string) => Promise<string | null>;
   r: LibraryRow & { exercise: NonNullable<LibraryRow["exercise"]> };

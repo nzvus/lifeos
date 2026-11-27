@@ -88,6 +88,7 @@ import {
   type ScoreContext,
   mealWhen,
 } from "@/features/day/score";
+import { choiceIds, valueRefOf } from "@/features/day/value";
 import { DayEnergy } from "@/features/day/DayEnergy";
 import { readPricedDay } from "@/features/day/priced";
 import { weekRhythm } from "@/features/day/rhythm";
@@ -191,7 +192,13 @@ export async function DayPage({
   );
   const day = days.find((d) => d.day === date)!;
   const targets = dayTargets.get(date) ?? null;
-  const kinds = await readFoodEstimates(db, owner, days.flatMap(foodIds));
+  const food = area === "oggi" || area === "cibo";
+  // the cibi, read once: «Al volo», the search adding one to a voce (§261), «Valore per euro»
+  const choices = food ? await readFoodChoices(db, owner, today) : [];
+  // the day's lines' estimates and every cibo's (for the reference, §325), in one read
+  const ids = [...new Set([...days.flatMap(foodIds), ...choiceIds(choices)])];
+  const kinds = await readFoodEstimates(db, owner, ids);
+  const valueRef = valueRefOf(choices, kinds, targets, micros);
   const items = [...day.timed, ...day.untimed];
   // The finished sessions' scores, as the gym gives them (TRAIN-36).
   const sessionViews = await readSessionViews(
@@ -398,6 +405,7 @@ export async function DayPage({
             null,
             mealWhen(i, items, weightOn(series, date)),
             known.weights,
+            valueRef,
           ),
         ) ??
           weighScore(i, items, sctx) ??
@@ -442,7 +450,6 @@ export async function DayPage({
   const mine = (i: (typeof items)[number]) =>
     area === "oggi" || areaOf(i.kind.domain) === area;
   const notWater = (i: (typeof items)[number]) => i.kind.key !== "water" && mine(i);
-  const food = area === "oggi" || area === "cibo";
   // What the day's food costs (dossiers/costs.md §6): eaten apart from planned, always «≈».
   const costOf = (...status: string[]) =>
     costWords(
@@ -504,8 +511,6 @@ export async function DayPage({
   // «Al volo» (PAT-99): his pins first, then the «assunzioni» taken most in 28 days. With
   // neither there is no row (and no «Modifica»): the foods are not read for nothing.
   const pins = taken ? await readDock(db, owner) : [];
-  // the cibi, read once: «Al volo» and the search that adds one to a voce (his §261)
-  const choices = food ? await readFoodChoices(db, owner, today) : [];
   const cibi = choices.flatMap((c) =>
     c.foodId && !c.productId ? [{ id: c.key, name: c.name, uses: c.uses }] : [],
   );

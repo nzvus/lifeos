@@ -27,7 +27,7 @@ import { dayMinute, loadDays, readMicroTargets, readRangeTargets } from "@/core/
 import { ensureWeekTargets, mondayOf } from "@/core/energy";
 import { energyBoxes } from "@/features/progress/energy";
 import { addDays, daysBetween, logicalDay } from "@/core/engines/time";
-import { readFoodEstimates } from "@/core/food/catalog";
+import { readFoodChoices, readFoodEstimates } from "@/core/food/catalog";
 import { readGoals, readNumbers, readSpans, SLEEP_KINDS } from "@/core/goals";
 import { readSettings } from "@/core/account/settings";
 import { foodIds } from "@/features/day/nutrients";
@@ -40,6 +40,7 @@ import {
   weighScore,
   type ScoreContext,
 } from "@/features/day/score";
+import { choiceIds, valueRefOf } from "@/features/day/value";
 import { OpenBox } from "@/features/day/OpenBox";
 import { averageScore } from "@/features/progress/average";
 import { stepsDomain } from "@/features/progress/steps";
@@ -112,10 +113,15 @@ export default async function AndamentoPage({
       ),
     ).then((weeks) => weeks.at(-1) ?? null),
   ]);
+  // the cibi, for «Valore per euro»'s reference as Oggi reads it (his Q-55 (a), §325)
+  const choices = await readFoodChoices(db, owner, today);
   const [targets, estimates, micros, weighings, goals, nights, profile] =
     await Promise.all([
       readRangeTargets(db, owner, days[0]!, end),
-      readFoodEstimates(db, owner, loaded.flatMap(foodIds)),
+      // the period's lines' estimates and every cibo's, in one read
+      readFoodEstimates(db, owner, [
+        ...new Set([...loaded.flatMap(foodIds), ...choiceIds(choices)]),
+      ]),
       readMicroTargets(db, owner, end),
       readNumbers(db, owner, "weigh_in", "weightKg", addDays(days[0]!, -27), end),
       readGoals(db, owner, end),
@@ -160,6 +166,13 @@ export default async function AndamentoPage({
     pick: (d: (typeof loaded)[number]) => (BoxEntry["score"] | undefined)[],
   ) => averageScore(loaded.flatMap(pick));
   const itemsOf = (d: (typeof loaded)[number]) => [...d.timed, ...d.untimed];
+  // each day's reference against its own targets, as Oggi judges that day (one per week's targets)
+  const refs = new Map<string, number | undefined>();
+  const valueRefFor = (t: Parameters<typeof valueRefOf>[2]) => {
+    const k = JSON.stringify(t);
+    if (!refs.has(k)) refs.set(k, valueRefOf(choices, estimates, t, micros));
+    return refs.get(k);
+  };
   const domains: BoxEntry[] = [
     {
       fam: "food",
@@ -175,6 +188,7 @@ export default async function AndamentoPage({
             null,
             null,
             known.weights,
+            valueRefFor(targets.get(d.day) ?? null),
           ),
         ),
       ),

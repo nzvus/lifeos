@@ -505,7 +505,7 @@ function List({
                   : {})}
                 {...(r.obj && verbs.editValue
                   ? {
-                      onEdit: (key: string, v: string | number) =>
+                      onEdit: (key: string, v: string | number | null) =>
                         verbs.editValue!(r.obj!.type, r.obj!.id, key, v),
                     }
                   : {})}

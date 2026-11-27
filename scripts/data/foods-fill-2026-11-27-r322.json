@@ -1,0 +1,27 @@
+{
+  "fill": [],
+  "brands": [],
+  "correct": [
+    {
+      "cibo": "Filone rustico (Certossa)",
+      "field": "folate",
+      "num": "102",
+      "was": "USDA SR Legacy 174913 «Bread, Italian»",
+      "source": "USDA SR Legacy 174913 «Bread, Italian»: folate, food 102 µg (without its 18 µg of added folic acid; Italian flour is not enriched, §322)"
+    },
+    {
+      "cibo": "Filone rustico (Certossa)",
+      "field": "fe",
+      "num": null,
+      "was": "USDA SR Legacy 174913 «Bread, Italian»",
+      "source": "§322: 3,45 mg is US enriched flour's iron (its record has 18 µg added folic acid)"
+    },
+    {
+      "cibo": "Filone rustico (Certossa)",
+      "field": "ca",
+      "num": null,
+      "was": "USDA SR Legacy 174913 «Bread, Italian»",
+      "source": "§322's rule: a record with added folic acid gives none of iron, folate, vit A, D, calcium"
+    }
+  ]
+}
