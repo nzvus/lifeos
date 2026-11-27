@@ -16,7 +16,8 @@ import {
   type Fact,
   type PlanAction,
 } from "@lifeos/kit";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { Load, Opened } from "./on-open";
 import { planSlots } from "@/features/box/slots";
 import type { ExerciseView } from "@/features/objects/use-object-verbs";
 import {
@@ -206,7 +207,8 @@ export function ExercisePlanBox({
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState<string | null>(sessions[0]?.id ?? null);
   const [view, setView] = useState<ExerciseView | null>(null);
-  const voto = x.voti?.find((v) => v.key === picked)?.score;
+  // the picked session's voto, read on open (W-10); the last one's is the row's own meanwhile
+  const voto = view?.voto ?? (picked === sessions[0]?.id ? entry.score : undefined);
   const routines = routineFacts(x.routines);
   // shut: icon, value and voto (his 27 Nov); open: the title alone, the voto in full below
   const { value, score, ...head } = entry;
@@ -237,7 +239,11 @@ export function ExercisePlanBox({
                 ...(s.routine ? { meta: s.routine } : {}),
               }))}
               on={picked ?? undefined}
-              onPick={setPicked}
+              onPick={(k) => {
+                setPicked(k);
+                // never the last pick's cube and voto under this one
+                setView(null);
+              }}
               words={{ row: B.halves.sessions, add: "", name: "" }}
             />
           )}
@@ -274,32 +280,4 @@ export function ExercisePlanBox({
       }}
     />
   );
-}
-
-/** Mounted only while the box is open (a shut Box draws no children): says so. */
-function Opened({ on }: { on: (open: boolean) => void }) {
-  useEffect(() => {
-    on(true);
-    return () => on(false);
-  }, [on]);
-  return null;
-}
-
-/** Reads a session's view once per pick (keyed by it). */
-function Load({
-  load,
-  done,
-}: {
-  load: () => Promise<ExerciseView | null>;
-  done: (v: ExerciseView | null) => void;
-}) {
-  useEffect(() => {
-    let live = true;
-    void load().then((v) => live && done(v));
-    return () => {
-      live = false;
-    };
-    // once per pick: the parent keys it by the session
-  }, []);
-  return null;
 }

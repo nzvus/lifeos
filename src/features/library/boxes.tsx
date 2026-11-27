@@ -1,3 +1,4 @@
+"use client";
 /**
  * The Elenco's things as the one `PlanBox` (Deliver ③, §132): each type gives only its data, by
  * slot key; `planSlots` orders and shapes it, the kit draws it (PAT-30, VIS-102). Replaces the
@@ -25,10 +26,12 @@ import { planSlots } from "@/features/box/slots";
 import { CodeBand } from "./code-band";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food as foodWords } from "@/i18n/food";
-import { pickProduct, type LibraryRow, type Product } from "./library";
+import { pickProduct, type FoodView, type LibraryRow, type Product } from "./library";
+import { useState } from "react";
+import { Load } from "./on-open";
 
 type Shown = { data: NutrientsData; nova?: number };
-type Used = NonNullable<NonNullable<LibraryRow["food"]>["usedIn"]>;
+type Used = NonNullable<FoodView["food"]["usedIn"]>;
 // Its nutrients are its bars, its NOVA a fact tile (§152, §218): no doors, never twice.
 const foodSlots = () => planSlots("food", {});
 const W = foodWords.brands;
@@ -253,6 +256,9 @@ function halves(
       ),
   };
 }
+/** Where the bars go while the box reads them (PAT-71: a shimmer of what comes). */
+const waiting = () => <div className="k-skel card" aria-busy="true" />;
+
 /** The facts a doubt involves, outlined «da controllare» (FD-08). */
 const marked = (fs: Fact[], ds: readonly Doubt[] | undefined): Fact[] => {
   // a pair that cannot be marks both; a sum (over 100 g) names its values in the tile only
@@ -338,7 +344,13 @@ export function FoodPlanBox({
   onRename,
   onRenameBrand,
   onGroup,
+  onOpen,
+  stamp,
 }: {
+  /** Its box read when it opens (W-10): nutrients, «Usato in», doubts, each marca's. */
+  onOpen?: () => Promise<FoodView | null>;
+  /** The page's render: a save refreshes the page, and an open box reads itself again. */
+  stamp?: string;
   /** Its group picked in place (Q-51 (a)): by the cibo's id; a refusal, or null. */
   onGroup?: (foodId: string, group: string) => Promise<string | null>;
   /** A long press on the title renames it (his §241 (e)): a refusal, or null. */
@@ -371,12 +383,15 @@ export function FoodPlanBox({
     name: string,
     fromId: string | null,
   ) => Promise<string | null>;
-  r: LibraryRow & { food: Shown };
+  r: LibraryRow & { food: NonNullable<LibraryRow["food"]> };
   entry: BoxEntry;
   /** The head's number for a set of values per 100 (the list's sort). */
   value: (values: Record<string, number>) => string | null;
 }) {
   const ps = r.products ?? [];
+  // read on open (W-10); meanwhile its values, packs and group, a shimmer where the bars go
+  const [view, setView] = useState<FoodView | null>(null);
+  const own = view?.food;
   const unit = r.unit === "ml" ? "ml" : "g";
   const group = r.of?.["group"];
   const groupWord = group ? ICONS.foodGroups[group]?.[0] : undefined;
@@ -390,7 +405,9 @@ export function FoodPlanBox({
         }
       : undefined;
   const variant = (p: Product) => {
-    const shown = p.box ?? { ...r.food, ...(r.score ? { score: r.score } : {}) };
+    const shown =
+      view?.products[p.key] ??
+      (own ? { ...own, ...(r.score ? { score: r.score } : {}) } : undefined);
     return {
       key: p.key,
       label: p.name,
@@ -400,11 +417,11 @@ export function FoodPlanBox({
         : {}),
       head: {
         ...(value(p.values) === null ? {} : { value: value(p.values)! }),
-        strip: energyStrip(shown.data),
-        ...(shown.score ? { score: shown.score } : {}),
+        ...(shown ? { strip: energyStrip(shown.data) } : {}),
+        ...(shown?.score ? { score: shown.score } : {}),
       },
       slots: foodSlots(),
-      misure: misure(shown, saver("product", p.id)),
+      misure: shown ? misure(shown, saver("product", p.id)) : waiting,
       // its own usual first; typed, it sets his own on the cibo (PAT-107)
       facts: [
         ...usualFacts(p.usual, unit, saver("food", r.foodId)),
@@ -424,15 +441,19 @@ export function FoodPlanBox({
                 }
               : undefined,
           ),
-          r.food.doubts,
+          own?.doubts,
         ),
       ],
-      halves: halves(
-        shown,
-        r.food.usedIn,
-        unit,
-        onEstimate && p.id ? (f, n) => onEstimate(p.id!, f, n) : undefined,
-      ),
+      ...(shown
+        ? {
+            halves: halves(
+              shown,
+              own?.usedIn,
+              unit,
+              onEstimate && p.id ? (f, n) => onEstimate(p.id!, f, n) : undefined,
+            ),
+          }
+        : {}),
     };
   };
   const picked = pickProduct(ps)?.key;
@@ -454,11 +475,11 @@ export function FoodPlanBox({
       entry={{
         ...entry,
         ...(value(r.values) === null ? {} : { value: value(r.values)! }),
-        strip: energyStrip(r.food.data),
+        strip: r.food.strip,
       }}
       actions={actions}
       slots={foodSlots()}
-      misure={misure(r.food, saver("food", r.foodId))}
+      misure={own ? misure(own, saver("food", r.foodId)) : waiting}
       facts={[
         ...usualFacts(r.usual, unit, saver("food", r.foodId)),
         ...marked(
@@ -469,16 +490,20 @@ export function FoodPlanBox({
             ps.flatMap((p) => p.packs ?? []),
             groupFact,
           ),
-          r.food.doubts,
+          own?.doubts,
         ),
       ]}
       factsLabel={W.facts.row}
-      // what does not sit together (FD-08), then its barcode band, under its values (his §226)
-      {...(r.food.doubts?.length || (onCode && r.foodId)
+      // what does not sit together (FD-08), then its barcode band, under its values (his §226);
+      // the read on open sits here, the one place drawn whatever is picked
+      {...(onOpen || own?.doubts?.length || (onCode && r.foodId)
         ? {
             between: (
               <>
-                {r.food.doubts?.length ? <DoubtTile doubts={r.food.doubts} /> : null}
+                {onOpen && (
+                  <Load key={"load:" + (stamp ?? "")} load={onOpen} done={setView} />
+                )}
+                {own?.doubts?.length ? <DoubtTile doubts={own.doubts} /> : null}
                 {onCode && r.foodId && (
                   <CodeBand
                     foodId={r.foodId}
@@ -493,12 +518,16 @@ export function FoodPlanBox({
             ),
           }
         : {})}
-      halves={halves(
-        r.food,
-        r.food.usedIn,
-        unit,
-        onEstimate && r.foodId ? (f, n) => onEstimate(r.foodId!, f, n) : undefined,
-      )}
+      {...(own
+        ? {
+            halves: halves(
+              own,
+              own.usedIn,
+              unit,
+              onEstimate && r.foodId ? (f, n) => onEstimate(r.foodId!, f, n) : undefined,
+            ),
+          }
+        : {})}
       {...(sources ? { sources } : {})}
       variantsLabel={foodWords.brands.title}
       variantWords={{

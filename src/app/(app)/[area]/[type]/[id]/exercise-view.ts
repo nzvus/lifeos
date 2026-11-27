@@ -9,9 +9,10 @@ import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { readEntryWithDays } from "@/core/entries";
-import { readExerciseLog } from "@/core/training";
+import { logicalDay } from "@/core/engines/time";
+import { readExerciseLog, readExercises } from "@/core/training";
 import { cubeOfExercise } from "@/features/training/session-cube";
-import { readSessionViews } from "@/features/training/session-score";
+import { readExerciseVoti, readSessionViews } from "@/features/training/session-score";
 import type { ExerciseView } from "@/features/objects/use-object-verbs";
 
 export async function exerciseView(
@@ -30,9 +31,23 @@ export async function exerciseView(
   if (!id) return null;
   const read = await readEntryWithDays(db, owner, id, { known });
   if (!read) return null;
-  const views = await readSessionViews(db, owner, [read.item], known.weights);
+  const [views, voti] = await Promise.all([
+    readSessionViews(db, owner, [read.item], known.weights),
+    // the whole catalog, as the row's: its timing is learned from every esercizio (one truth)
+    readExercises(db, owner).then((all) =>
+      readExerciseVoti(
+        db,
+        owner,
+        all,
+        logicalDay(new Date(), known.clock),
+        known.weights,
+      ),
+    ),
+  ]);
   const v = views.get(read.item.id);
   if (!v) return null;
   const cube = cubeOfExercise(v.cube, exerciseId);
-  return { day: read.item.day, cube, start: cube?.parts[0]?.key ?? null };
+  const voto =
+    (voti.get(exerciseId) ?? []).find((x) => x.sessionId === id)?.score ?? null;
+  return { day: read.item.day, cube, start: cube?.parts[0]?.key ?? null, voto };
 }

@@ -105,6 +105,8 @@ export async function AreaShelves({
         {...lib.lists}
         view={LIST[shelf]}
         server={VERB_SERVER}
+        // each render its own: a save refreshes the page, an open box reads itself again (W-10)
+        stamp={String(Date.now())}
         only
         {...(find ? { find } : {})}
         shelfLines={lib.shelfLines}

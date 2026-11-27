@@ -9,9 +9,7 @@ const p = (key: string, uses: number, voto?: number): Product => ({
   uses,
   perKg: null,
   values: {},
-  ...(voto !== undefined
-    ? { box: { data: { macros: [] }, score: { value: voto, parts: [], missing: [] } } }
-    : {}),
+  ...(voto !== undefined ? { voto } : {}),
 });
 
 describe("pickProduct (PAT-30, §130)", () => {

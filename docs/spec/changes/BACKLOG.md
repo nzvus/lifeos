@@ -229,6 +229,11 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Decided by Claude
 
+- **Run of 27 Nov, fifth «ap yc»** (proposal §349, undo there): W-10's second cut — a cibo's
+  box and an esercizio's session voto read on open; the Elenco's HTML cibi −66 %, esercizi
+  −55 %, the boxes pixel-identical. Left under W-10: the «Perché?» texts of the shut voti, the
+  strip without the box, a production timing.
+
 - **Run of 27 Nov, fourth «ap yc»** (proposal §342, undo there): the check's «end» sees the
   kit's lists (a stack of rows, the action its last row) — his image-1 «+ Nuova scheda» and
   image-6 «+ Nuovo ciclo» now found, with «Nuovo tracker» and «+ Nuovo obiettivo»; «+10» stays

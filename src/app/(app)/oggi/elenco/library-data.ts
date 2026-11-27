@@ -4,7 +4,7 @@
  * against today's targets only when their list is shown. Server only.
  */
 import { doubts } from "@/core/food/plausible";
-import { F } from "@lifeos/kit";
+import { energyStrip, F } from "@lifeos/kit";
 import type { requireOwner } from "@/app/_server/owner";
 import type { getDb } from "@/app/_server/runtime";
 import { addDays, type IsoDate } from "@/core/engines/time";
@@ -44,6 +44,7 @@ import {
   foodRows,
   recipeRows,
   shelfLines,
+  type FoodView,
   type LibraryRow,
   type LibraryView,
 } from "@/features/library/library";
@@ -67,6 +68,11 @@ export async function readLibrary(
    * pasti also take the cibi (their «Aggiungi un ingrediente»), the cibi the pasti («Usato in»).
    */
   only?: LibraryView,
+  /**
+   * One cibo's open box, read when it opens (`foodView`, W-10): its nutrients, «Usato in» and
+   * doubts, and each marca's box; the list itself sends only what a shut row draws.
+   */
+  open?: string,
 ) {
   const needFoods = only !== "exercises";
   const needExercises = !only || only === "exercises";
@@ -153,6 +159,26 @@ export async function readLibrary(
     };
     return Object.fromEntries(Object.entries(raw).map(([f, s]) => [f, originWord(s)]));
   };
+  // its voto alone: what a shut row and the marca picked first need (§130, W-10)
+  const scoreOf = (
+    key: string,
+    values: Record<string, number>,
+    id: string | undefined,
+    group?: string,
+  ) => {
+    const choice = by.get(key);
+    return scoreFoods && refs && id
+      ? foodScore(
+          Object.fromEntries(Object.entries(values).map(([k, v]) => [k, String(v)])),
+          choice ? estimatesOf(choice, refs) : refs.estimates.get(id),
+          refs.targets,
+          refs.micros,
+          group,
+          weights,
+          refs.valueRef,
+        )
+      : undefined;
+  };
   const judge = (
     key: string,
     values: Record<string, number>,
@@ -160,18 +186,7 @@ export async function readLibrary(
     group?: string,
   ) => {
     const choice = by.get(key);
-    const sc =
-      scoreFoods && refs && id
-        ? foodScore(
-            Object.fromEntries(Object.entries(values).map(([k, v]) => [k, String(v)])),
-            choice ? estimatesOf(choice, refs) : refs.estimates.get(id),
-            refs.targets,
-            refs.micros,
-            group,
-            weights,
-            refs.valueRef,
-          )
-        : undefined;
+    const sc = scoreOf(key, values, id, group);
     return {
       ...(sc ? { score: withWhy(sc) } : {}),
       // all a pasto's box shows, per 100 g: micros and limits too (his §217–§218)
@@ -203,8 +218,48 @@ export async function readLibrary(
           ]
         : [];
     });
+  const idOf = (r: LibraryRow) => r.href?.split("/").at(-1);
+  // the open cibo's whole box (W-10): its own and each marca's, as the list used to send them
+  const boxOf = (r: LibraryRow) => {
+    const id = idOf(r);
+    const own = judge(r.key, r.values, id, r.of?.["group"]);
+    const used = usedIn(r.key);
+    // its values that cannot sit together, label and estimates (FD-08, his §227 (2))
+    const choice = by.get(r.key);
+    const odd = doubts(
+      Object.fromEntries(
+        Object.entries({ ...choice?.per100, ...choice?.estimates })
+          .map(([k, x]) => [k, Number(x)] as const)
+          .filter(([, x]) => Number.isFinite(x)),
+      ),
+    );
+    return {
+      food: {
+        data: own.data,
+        ...(own.nova ? { nova: own.nova } : {}),
+        ...(used.length ? { usedIn: used } : {}),
+        ...(odd.length ? { doubts: odd } : {}),
+      },
+      // its voto's «valore» from its cheapest priced pack (his Q-55 (a))
+      products: Object.fromEntries(
+        (r.products ?? []).map((p) => [
+          p.key,
+          judge(p.key, cheapest(p.values, p.id), id, r.of?.["group"]),
+        ]),
+      ),
+    } satisfies FoodView;
+  };
+  if (open !== undefined) {
+    const r = foodRows(foods).find((x) => x.foodId === open);
+    const none: LibraryRow[] = [];
+    return {
+      lists: { foods: none, meals: none, exercises: none },
+      shelfLines: shelfLines([], [], []),
+      opened: r && scoreFoods ? boxOf(r) : null,
+    };
+  }
   const food = foodRows(foods).map((r) => {
-    const id = r.href?.split("/").at(-1);
+    const id = idOf(r);
     // not judged here (the pasti's shelf): its marche still carry their packs (Q-53 (a))
     if (!scoreFoods)
       return r.products
@@ -216,36 +271,24 @@ export async function readLibrary(
           }
         : r;
     const own = judge(r.key, r.values, id, r.of?.["group"]);
-    const used = usedIn(r.key);
-    // its values that cannot sit together, label and estimates (FD-08, his §227 (2))
-    const choice = foods.find((f) => f.key === r.key);
-    const odd = doubts(
-      Object.fromEntries(
-        Object.entries({ ...choice?.per100, ...choice?.estimates })
-          .map(([k, x]) => [k, Number(x)] as const)
-          .filter(([, x]) => Number.isFinite(x)),
-      ),
-    );
     // A cibo opens in place (PAT-30 level 1, Deliver ③); each marca redraws it when picked (§130).
+    // Shut it draws its voto and strip; the rest is read on open (`boxOf`, W-10).
     return {
       ...r,
       ...(own.score ? { score: own.score } : {}),
-      food: {
-        data: own.data,
-        ...(own.nova ? { nova: own.nova } : {}),
-        ...(used.length ? { usedIn: used } : {}),
-        ...(odd.length ? { doubts: odd } : {}),
-      },
+      food: { strip: energyStrip(own.data) },
       ...(r.products
         ? {
-            products: r.products.map((p) => ({
-              ...p,
-              ...(p.id && packs.get(p.id)
-                ? { packs: valued(p.key, packs.get(p.id)!) }
-                : {}),
-              // its voto's «valore» from its cheapest priced pack (his Q-55 (a))
-              box: judge(p.key, cheapest(p.values, p.id), id, r.of?.["group"]),
-            })),
+            products: r.products.map((p) => {
+              const sc = scoreOf(p.key, cheapest(p.values, p.id), id, r.of?.["group"]);
+              return {
+                ...p,
+                ...(p.id && packs.get(p.id)
+                  ? { packs: valued(p.key, packs.get(p.id)!) }
+                  : {}),
+                ...(sc && sc.value !== null ? { voto: sc.value } : {}),
+              };
+            }),
           }
         : {}),
     };
@@ -296,7 +339,8 @@ export async function readLibrary(
     // «Più usati»: its sessions in the last 30 days, as the cibi (§241 (k))
     addDays(today, -ELENCO_USE_DAYS),
   );
-  // its voto shut = its last session's; open, each session's (his 27 Nov; one truth for both)
+  // its voto shut = its last session's; open, the picked session's, read on open (`exerciseView`,
+  // one truth for both; W-10: each session's voto with its «Perché?» was 61 % of the list)
   const voti =
     scoreExercises && weights
       ? await readExerciseVoti(db, owner, exercises, today, weights)
@@ -304,16 +348,7 @@ export async function readLibrary(
   const judged = voti
     ? exercise.map((r) => {
         const v = voti.get(r.key) ?? [];
-        return v.length && r.exercise
-          ? {
-              ...r,
-              score: v[0]!.score,
-              exercise: {
-                ...r.exercise,
-                voti: v.map((x) => ({ key: x.sessionId, day: x.day, score: x.score })),
-              },
-            }
-          : r;
+        return v.length && r.exercise ? { ...r, score: v[0]!.score } : r;
       })
     : exercise;
   return {
@@ -323,6 +358,7 @@ export async function readLibrary(
       exercises: withObjects(judged),
     } satisfies Record<LibraryView, unknown>,
     shelfLines: shelfLines(foods, meal, exercise),
+    opened: null as FoodView | null,
   };
 }
 
