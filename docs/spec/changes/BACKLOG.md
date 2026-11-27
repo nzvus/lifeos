@@ -10,6 +10,13 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+- **Q-66** *(stop B of Deliver ①, proposal §360)* The 16 tile kinds as drawn in `/kit` «Tile»
+  on his 27 Nov data (photos `LIFEOS/review/2026-11-27/tile/index.html`, 320 · 360 · 390):
+  (a) **recommended** — keep the anatomy (level 0 inline, level 1 one 54 px tile, level 2 the
+  band with its scale written) and fix the critic pass's four weaknesses (skyline word, month
+  dates, level-0 ghost and band marks, rows vs parts) in ② while `PlanBox` takes the kinds;
+  (b) change the anatomy first (heights, what level 1 carries), then ②.
+
 - **Q-59** *(his «yc» of 27 Nov took (a): the list is `deprecated-study.md` §1; what is left is
   since his 27 Nov «deve invece», `yc` covers deleting code and pages (git undoes it), so (a) is taken whole; since §348 no ⊕ links to `/aggiungi`)* His 27 Nov, inbox (verbatim): «cosi eliminiamo anche le vecchie pagine di modifica
   dei cibi eccetera. inoltre molti riferimenti sono ancora a vecchie pagine dell'elenco, cosi

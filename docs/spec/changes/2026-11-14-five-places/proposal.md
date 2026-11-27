@@ -4218,6 +4218,57 @@
     **Next: Deliver ①** — the 16 kinds as one kit `Tile` in `/kit`, each at levels 0 · 1 · 2 on
     his 27 Nov data, photos at 320 first and the critic pass, then his word (stop B).
 
+360. **27 Nov, Deliver ①: the plan for one `Tile`, 16 kinds × 3 levels** (Claude's, inside his
+    pick of §359; the drawing is his at stop B, design.md rule 3). **Reading list** (the
+    handoff's READ FIRST, extended by search): §353–§359, §311 (R-311), §251–§252; design.md
+    rules 0–6; visual.md §13 (VIS-100…105); `orca/attributes.md` (137 rows); `box.ts`,
+    `readings.ts`, `features/box/slots.ts`; kit `PlanBox`, `FactRow` (`ChoiceHold`),
+    `MisuraNumber` (`MisuraCell`), `Criteria` (`CriteriaTiles`), `Done`, `Andamento`; kit.css
+    `.k-fact`, `.k-ctile`, `--vtile`, `--cell-h`; memories tileification, dense-instruments,
+    bars-content-before-style, widen-means-same-height, grow-in-place-no-repeats,
+    gallery-wider-than-app. **Lines it rests on:** «si deve poter cambiare qualsiasi tile che
+    apporta un dato… magari facciamo come per i titoli» (§311: a hold edits, as a title);
+    «TILEIFICATION. tutto nelle tile, ognuna personalizzata dal suo kit in base al contesto»
+    (§251); «never text · bar · text on one line», «never write what a channel already shows»,
+    «a bar stays a bar, compact» (memory bars-content-before-style); «allargare = wider on the
+    same line» (widen-means-same-height); a level transforms the same element, no fact twice
+    (§272).
+    **The anatomy, one for every kind** (cheap, decided by Claude; undo: revert): level 0 = the
+    mark and the value inline, no ground, 20 px, for a Box head; level 1 = a tile on `--vtile`,
+    radius 8, one height for all (54 px): its name small, its value in the display face, its
+    mark across the tile's foot (word kinds: their own mark); level 2 = the band, the box's
+    width: name and value on the top line, the instrument under with its scale written (edges,
+    target, axis). A tile that shows a stored value is edited on a hold (R-311): choice → the
+    drop-down (`ChoiceHold`), number → `MisuraNumber`, scale → its points, flag → on · off,
+    note → a text field; a computed one (fan, ghost, skyline, band, rows) is not a door.
+    **The 16 kinds on his 27 Nov export** (each number counted there):
+    bar — acqua 500 ml of 2,9 l (L0 bar + «500 ml»; L1 the bar, the need a tick; L2 the scale
+    0 · need written) · fan — the day still going: 308 kcal eaten, 1.051 planned, target 2.151
+    (L2 the fan to the day's end) · line — peso, his last 12 pesate 75,6 → 76,6 kg, goal 72,3
+    · cells — acqua per day on the need, last 7 (L2 the last 28) · rail — the night 00:00 →
+    06:25 (L2 the last 7 nights as lanes on one clock) · tank — creatina scorte 61 % (L2 its
+    28 days inside) · ghost — a past day, 3.121 kcal eaten against 2.540 spent · parts — the
+    pranzo's 11 ingredienti by kcal, 526 kcal · rows — the protein of 26 Nov by food, 155,7 g ·
+    band — bedtime over 7 nights, mean 00:30 ± 21 min · skyline — the Porridge's voto 71 ·
+    choice — the pasto's ruolo «pranzo», its icon · scale — sonno qualità 4 of 5 · number —
+    porzioni × 2 (26 Nov, cena) · flag — a digiuno (the 27 Nov pesata) · note — «abbasso il
+    peso per cercare di farlo meglio» (a serie of 28 Sep).
+    **Not in ①:** `PlanBox` drawing the kinds (②), the places. **Shown as:** `/kit` section
+    «Tile», a row of the 16 at level 1, then each kind at 0 · 1 · 2; photos 320 first.
+    **Built** (kit `Tile.tsx`, `tile.test.tsx`; gallery `tile-sample.tsx`; photos
+    `LIFEOS/review/2026-11-27/tile/`, 320 · 360 · 390, no box overflows, no console error).
+    Found on the way: `MeasureTree` keyed its days by letter («M» twice), a React error on
+    `/kit` — keys now carry the index (memory sibling-keys-unique).
+    **Critic pass at 320 (design.md rule 6), named, not fixed — his word at stop B:** (1) the
+    skyline writes «71» in the tile's hue, without its word and band colour (VIS-43 wants number
+    + word); (2) the cells' month (level 2) has no weekday or date on it: a calendar without its
+    scale; (3) at level 0 the ghost and the band marks (28 px) do not read alone — only their
+    number does; (4) rows and parts look the same at level 1 (one split bar), they differ only
+    at level 2; (5) the scale writes «4 su 5» beside points that already say it (kept as the one
+    exact number, VIS-100) and a note at level 1 is one line cut with «…».
+    **Stop B (his word):** the 16 kinds as drawn — (a) recommended: keep the anatomy, fix (1)–(4)
+    in ②; (b) change the anatomy (heights, what level 1 carries) before ②.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

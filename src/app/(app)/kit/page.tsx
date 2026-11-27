@@ -50,6 +50,7 @@ import { ListHeadSample } from "./listhead-sample";
 import { KinSample } from "./kin-sample";
 import { PickSample } from "./pick-sample";
 import { BalanceSample } from "./balance-sample";
+import { TileSample } from "./tile-sample";
 import { SwipeSample } from "./swipe-sample";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
@@ -541,6 +542,7 @@ export default async function KitPage({
         <Nutrients data={MICROS_9NOV} part="rest" />
       </section>
 
+      <TileSample />
       <BalanceSample />
 
       {/* Bars study §6 (his 19 Nov: no words on the bar; «altri tipi… non necessariamente

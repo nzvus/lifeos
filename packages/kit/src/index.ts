@@ -25,6 +25,14 @@ export {
 export { ChipRow, type ChipItem } from "./ChipRow";
 export { VariantRow, type VariantTile } from "./VariantRow";
 export { FactRow, type Fact } from "./FactRow";
+export {
+  Tile,
+  type TileData,
+  type TileKind,
+  type TileLevel,
+  type TileTick,
+  type TileTone,
+} from "./Tile";
 export { BarcodeBand, type BarcodeState } from "./BarcodeBand";
 export { ListHead } from "./ListHead";
 export { KinRows, type KinChip, type KinWords } from "./KinRows";
