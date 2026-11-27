@@ -4010,6 +4010,28 @@
     moves the row first; (c) `SidewaysWheel` has no gallery entry (nothing to see);
     (d) the React «unique key» warning on Oggi is still there (pre-existing, §348).
 
+352. **27 Nov, «ap yc» (sixth run): his order §347 (3) on the Elenco — the free text out**
+    (his §346 «ci sono ancora un sacco di scritte messe a caso», his photo image-2; VIS-111,
+    VIS-110, W-12; decided by Claude, built and **shown, not approved** — design.md rule 3; undo:
+    revert the commit). Measured first on his data at 320 (`measureConformity`, every box open).
+    (1) No sentence under the Elenco's title on any shelf: «gli esercizi di una sessione, in
+    ordine», «ciò che mangi · …», «n con sessioni · record ed e1RM», «quelli che fai spesso: da ⊕
+    basta un tocco» (⊕ is gone, §348), «cosa hai in casa · spesa ogni 7 giorni» — the chip that
+    is on names the shelf. (2) A scheda's value is its uses, «18 volte», as an esercizio's and a
+    cibo's; the loose «18 volte in 90 giorni» on open goes, its esercizi are the row it opens to
+    (the count «9 esercizi» is that row). (3) «+ Nuovo tragitto» at the head, as «+ Nuova
+    scheda»; the empty text loses «da ⊕ → Tragitto». (4) A marca's «+ Confezione» tile before
+    its packs, not after (VIS-110). (5) An esercizio's runs (fatto · previsto · l'ultima volta)
+    fill their row (W-12; `flex: none` left room). Photos: `LIFEOS/review/2026-11-27/elenco-text/`
+    (before/, after/). Critic pass: (a) the tragitti's meta lines are still sentences («misto ·
+    40 min · 750 m a piedi · 4 volte…») — tragitti become objects in T4 (R-296 (a)); (b) the
+    check still lists «+ Confezione» on his data: its «after a list» rule counts any list higher
+    in the box (the criteria), not the row the action heads — to sharpen with a real case;
+    (c) an empty criterion's «–» spills 4 px past its tile (Pesto, Crema 100 %); (d) the area and
+    shelf chips are still two rows of big buttons (W-07, ADR-0063: the area is a filter);
+    (e) «e1RM» is still the esercizio chart's label, though §334 dropped the word. The spesa's
+    «ogni 7 giorni» is no longer shown anywhere (it was only that sentence).
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

@@ -237,6 +237,8 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 - **Run of 27 Nov, sixth «ap yc»** (proposal §350–§351, undo there): his inbox triaged (W-15,
   W-16); W-15 built — the day's filters a sideways row (they scroll, a swipe on them keeps the
   day), and with a mouse the wheel moves any sideways row the turn starts on (`SidewaysWheel`).
+  Then his order §347 (3) on the Elenco (§352): no sentence under the title, a scheda's uses
+  as its value, «+ Nuovo tragitto» and «+ Confezione» at the head, the runs fill their row.
 
 - **Run of 27 Nov, fifth «ap yc»** (proposal §349, undo there): W-10's second cut — a cibo's
   box and an esercizio's session voto read on open; the Elenco's HTML cibi −66 %, esercizi

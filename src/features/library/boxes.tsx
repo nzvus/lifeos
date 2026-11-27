@@ -77,10 +77,17 @@ function facts(
         ? { edit: { value: perKg ?? 0, save: (n: number) => save("cents", n * 10) } }
         : {}),
     },
-    // a marca: each pack its tile, its size changed in place, «+» adds one (his §221);
+    // a marca: each pack its tile, its size changed in place, «+» at their head adds one (his §221);
     // the cibo itself: all its marche's packs, shown
     ...(pack
       ? [
+          // «+» first, before the packs it adds to (VIS-110: never at the end)
+          {
+            key: "pack:new",
+            label: W.facts.packs,
+            shown: W.facts.newPack,
+            edit: { value: 0, save: (n: number) => pack.add(n) },
+          },
           ...(packs ?? []).flatMap((p): Fact[] => [
             {
               key: "pack:" + p.id,
@@ -115,12 +122,6 @@ function facts(
                 ]
               : []),
           ]),
-          {
-            key: "pack:new",
-            label: W.facts.packs,
-            shown: W.facts.newPack,
-            edit: { value: 0, save: (n: number) => pack.add(n) },
-          },
         ]
       : packs?.length
         ? [
