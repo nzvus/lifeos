@@ -44,6 +44,7 @@ export { DayHero, DayHeroLead, type DayHeroData } from "./DayHero";
 export { skyAt, skyStyle } from "./sky";
 export { RangeNav, type RangePreset } from "./RangeNav";
 export { Swipe } from "./Swipe";
+export { SidewaysWheel, wheelSideways, WHEEL_TURN_MS } from "./SidewaysWheel";
 export { List } from "./List";
 export { listWindow, LIST_WINDOW } from "./list";
 export { Chart, chartGeometry, type ChartData } from "./Chart";
@@ -58,11 +59,7 @@ export {
 } from "./Cube";
 export { Field, type FieldOption, type FieldProps } from "./Field";
 export { KCAL, MICRO, Nutrients, NutrientsL0 } from "./Nutrients";
-export {
-  CriteriaTiles,
-  type CriteriaData,
-  type CriteriaFilter,
-} from "./Criteria";
+export { CriteriaTiles, type CriteriaData, type CriteriaFilter } from "./Criteria";
 export { CriteriaPick } from "./CriteriaPick";
 export { Forms, type FormItem, type FormLook } from "./Forms";
 export { MeasureTree, MeasureDays, type MNode } from "./MeasureTree";

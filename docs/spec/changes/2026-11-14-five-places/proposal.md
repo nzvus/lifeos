@@ -3985,6 +3985,31 @@
     strip from the label alone, without building every cibo's box; (c) a production timing
     (no Vercel CLI here: his phone, or Vercel's logs).
 
+350. **27 Nov, his inbox after #403 (verbatim), on a photo of Oggi's filter row (image-17:
+    the five family counts, «Fatto 11», «Previsto 1», «Orari»):** «deve essere fatto meglio che
+    non scorre, o interferisce tra lo scorrimento delle gionrate / e comunque l'aggiunta in place
+    che hai fatto non mi piace per nulla, hai solo fatto un copia e incolla. va rivista non appena
+    finiamo il lavoro su tutti i tipi e li abbiamo conformati eccetera. / inoltre su pc non si puo
+    scorrere lateralmente». Placed: (1) the filter row → **W-15** (T3, a bug: no design change,
+    under «yc»); (2) the add in place → **W-16** (T3, after T1: R-267 (h) waits for the types);
+    (3) sideways rows on a PC → W-15 too, one kit rule for every sideways row (VIS-06).
+
+351. **27 Nov, «ap yc» (sixth run): W-15 built — the day's filters scroll, the wheel moves a
+    sideways row** (decided by Claude: a bug, no new look; undo: revert the commit). Found: the
+    filters were squeezed onto the line beside «Orari» (`flex: 1 1 0`, `min-width: 0`), so
+    nothing scrolled and a swipe on them was the page's, changing the day. Now they are a
+    sideways row: they fill the line, never shrink, scroll when full, fade at the edge where
+    more waits (the doors' fade), a thin bar with a mouse (VIS-06). PageSwipe already leaves an
+    overflowing row alone. With a mouse, the kit `SidewaysWheel` (once, in the shell) turns a
+    vertical wheel into a sideways scroll when the turn starts on a sideways row — every row of
+    the app at once. Measured on his data (26 Nov, a playwright finger and mouse): a swipe on the
+    filters scrolls them 103 px at 320, the day stays; the wheel moves them 100 px, the page 0.
+    Photos: `LIFEOS/review/2026-11-27/filter-row/`. Critic pass: (a) where the row fits (wide
+    screen) a swipe on it still changes the day — on purpose, nothing to scroll; (b) the wheel
+    takes a turn that starts on a row: scrolling the page with the pointer resting on a row
+    moves the row first; (c) `SidewaysWheel` has no gallery entry (nothing to see);
+    (d) the React «unique key» warning on Oggi is still there (pre-existing, §348).
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

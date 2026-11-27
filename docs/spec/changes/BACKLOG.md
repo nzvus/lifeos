@@ -81,6 +81,11 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   pesata's boxes, a sentence spilling out of the colazione's box, the e1RM wording on «Tutto»,
   water as a cibo (Q-63), and the 8 «Variante di» in doppioni — **fixed by #399**. All break
   five rules that have no check; the check first (Q-62 (a), his «yc» 27 Nov).
+- **W-16** His 27 Nov, inbox (verbatim): «e comunque l'aggiunta in place che hai fatto non mi
+  piace per nulla, hai solo fatto un copia e incolla. va rivista non appena finiamo il lavoro su
+  tutti i tipi e li abbiamo conformati eccetera.» (proposal §350). **Joins Q-58, R-267 (h),
+  PAT-100** (T3). Waits for T1 (every type conformed); then the add in place is redesigned, not
+  the rows of the old Aggiungi pasted (§348's critic pass (a)–(e) is its start).
 - **W-12** His 27 Nov, on a photo of Oggi's foot (verbatim): «vedi che scifo di padding? e poi
   qualsiasi cosa compare li deve essere dimensionata correttamentre: tileification: tutte le tile
   prendono sempre tutto lo spazio in orizzontale, o si adattano a altre tile.» **Joins W-11 and
@@ -229,6 +234,10 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Decided by Claude
 
+- **Run of 27 Nov, sixth «ap yc»** (proposal §350–§351, undo there): his inbox triaged (W-15,
+  W-16); W-15 built — the day's filters a sideways row (they scroll, a swipe on them keeps the
+  day), and with a mouse the wheel moves any sideways row the turn starts on (`SidewaysWheel`).
+
 - **Run of 27 Nov, fifth «ap yc»** (proposal §349, undo there): W-10's second cut — a cibo's
   box and an esercizio's session voto read on open; the Elenco's HTML cibi −66 %, esercizi
   −55 %, the boxes pixel-identical. Left under W-10: the «Perché?» texts of the shut voti, the
@@ -336,6 +345,14 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Done
 
+- 2026-11-27 → built (proposal §351). **W-15** His 27 Nov, inbox, on a photo of Oggi's filter row (verbatim): «deve essere fatto
+  meglio che non scorre, o interferisce tra lo scorrimento delle gionrate», and «inoltre su pc non
+  si puo scorrere lateralmente» (proposal §350). **Joins W-12, VIS-06, PAT-54** (T3). Found: the
+  filters were squeezed to fit one line (`flex: 1 1 0`, nothing scrolls), so a swipe on them
+  always changed the day; and a sideways row with a mouse moves only with shift+wheel or a thin
+  bar some rows lack. Formalized: the filter row is a sideways row (fills the line, scrolls when
+  full, its own swipe: PageSwipe leaves an overflowing row alone); on a PC the wheel moves
+  any sideways row it starts on, one kit rule.
 - 2026-11-27 → his «yc» (proposal §341): (a). **Q-64** *(replaces Q-63's premise, found by «ap» 27 Nov, proposal §338)* Q-63 said «Acqua» is
   logged in grams as an assunzione. **It never was**: in his 09:00 export it is the 150 g of
   cooking water in his oat porridge — a line of 3 pasti salvati (AVENA·Lamponi·Cioccolato,

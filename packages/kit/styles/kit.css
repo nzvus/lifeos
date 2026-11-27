@@ -5002,7 +5002,8 @@ button.k-link {
 /* the edge where more is waiting fades out; only when the row really overflows */
 @supports (animation-timeline: scroll()) {
   .k-doors,
-  .k-hrow {
+  .k-hrow,
+  .k-tlhead > .k-chips {
     animation: k-doors-edge linear both;
     animation-timeline: scroll(self inline);
   }
@@ -5769,7 +5770,8 @@ html {
   .k-hrow,
   .k-tabs,
   .k-findbar,
-  .k-dockrow {
+  .k-dockrow,
+  .k-tlhead > .k-chips {
     scrollbar-width: thin;
     scrollbar-color: var(--hairline) transparent;
   }
@@ -5777,7 +5779,8 @@ html {
   .k-hrow::-webkit-scrollbar,
   .k-tabs::-webkit-scrollbar,
   .k-findbar::-webkit-scrollbar,
-  .k-dockrow::-webkit-scrollbar {
+  .k-dockrow::-webkit-scrollbar,
+  .k-tlhead > .k-chips::-webkit-scrollbar {
     display: block;
     height: 6px;
   }
@@ -7768,7 +7771,8 @@ a.k-head.k-namego {
   .k-box.bands .k-kinrow,
   .k-cubetiles,
   .k-cubesets,
-  .k-fillrow
+  .k-fillrow,
+  .k-tlhead > .k-chips
 ) {
   overflow-y: hidden;
   overscroll-behavior: none;
@@ -8860,12 +8864,17 @@ body > .k-page {
   padding-inline: var(--sp-3);
   scroll-padding-inline: var(--sp-3);
 }
+/* the day's filters are a sideways row (his 27 Nov, W-15: «non scorre, o interferisce tra lo
+   scorrimento delle giornate»): they fill the line beside «Orari» and scroll when they are more
+   than it holds, never squeezed; an overflowing row keeps its own swipe (PageSwipe, PAT-54) */
 .k-tlhead > .k-chips {
-  flex-wrap: nowrap;
-}
-.k-tlhead > .k-chips > * {
   flex: 1 1 0;
   min-width: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+.k-tlhead > .k-chips > * {
+  flex: 1 0 auto;
   justify-content: center;
 }
 

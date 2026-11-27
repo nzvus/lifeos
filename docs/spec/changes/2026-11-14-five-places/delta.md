@@ -307,6 +307,12 @@
   **VIS-110**'s one exception: the list's next rows sit at its end (they continue it, they do not
   act on it; his pick, 21 Nov). The «+10» tile is **as wide as the list** (his W-09, 27 Nov:
   «dovrebbe prendere tutto lo schermo in larghezza»; W-12).
+- **VIS-06** adds (his W-15, 27 Nov: «su pc non si puo scorrere lateralmente»; proposal §350):
+  with a mouse, **the wheel moves the sideways row the turn starts on** (kit `SidewaysWheel`,
+  mounted once by the page shell); a turn already scrolling the page goes on scrolling it, a
+  row at its end lets the page go on, a touchpad's sideways scroll stays the browser's. The
+  day's filters are a sideways row like the others (thin bar with a mouse, the faded edge), and
+  **PAT-54**: an overflowing row keeps its own swipe, so a swipe on them never changes the day.
 - **PAT-42** adds (his §239, «"ordina per" e la tendina dovrebbero essere tiles sulla stessa
   fascia»; §240 «puoi togliere "ordina per"»): the keys are one band of tiles, no label tile,
   one row that scrolls sideways, never wraps; the Elenco's drop-down goes.
