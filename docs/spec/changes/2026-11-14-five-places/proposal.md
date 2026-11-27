@@ -4602,6 +4602,10 @@
     separate and what is shared — written as rows (attributes' References, relationships'
     «derived from», a context row), checked on his data, his word on the tables; only then the
     instruments and the tiles derived from them (§370's shell over the confirmed pieces).
+    His next message (verbatim): «La prossima chat non deve iniziare solo da quello, deve
+    leggere tutti i dati di contesto, tutto quanto. Non fare lo stesso errore che hai fatto
+    adesso.» Done: the handoff's READ FIRST lists the whole context (spec, ORCA, this proposal,
+    BACKLOG, studies, the app's pieces and photos, his export, every memory), the last topic last.
 
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
