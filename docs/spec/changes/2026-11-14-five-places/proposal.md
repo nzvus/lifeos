@@ -4032,6 +4032,29 @@
     (e) «e1RM» is still the esercizio chart's label, though §334 dropped the word. The spesa's
     «ogni 7 giorni» is no longer shown anywhere (it was only that sentence).
 
+353. **27 Nov, his rule for every topic (verbatim):** «ok, facciamo cosi, per tutte le future
+    chat, handoff o quel che è, assicurati che venga fatta una lista di cose da leggere o di
+    ricerche o comunque cose per raccogliere tutto il contesto necessario acucmulato nel tempo che
+    riguarda quell'argomento. perché altrimenti ci ritroviamo a fare una cosa un sacco di volte.
+    quindi quello che voglio è ogni volta fai questo lavoro, accumula contesto, anche tanto se
+    necessario, progetta poi un piano, formalizzando il tutto, e se necessario pensando e pensando
+    alle soluzioni migliori che meglio si aggrappano a tutto il contesto e sono coerenti con
+    tutto. e poi?» Written as CLAUDE.md «Context, then plan, then work — every topic» and
+    autopilot step 1 (RULES_LOG Applied). Steps 1–3 are his; 4–6 are Claude's answer to «e
+    poi?», his to correct: (4) his word on the plan when it is a design or a costly choice, else
+    build; (5) the effect checked on his data + the critic pass; (6) the next topic's reading
+    list in the handoff's READ FIRST.
+    **First use — the topic «§347 (3) on Obiettivi and Oggi» (free text, padding, alignment).
+    Reading list** (searched, 27 Nov): his §346, §347, §352 (the Elenco's pass, its critic list);
+    W-12, W-13, W-14, W-11, R-267 (b)(c)(g) in BACKLOG; `deprecated-study.md` §4 and §4.1 (the
+    cases per page on his data); VIS-111's home (§252, `delta.md`), VIS-110, VIS-04, VIS-06;
+    §176–§178, §197, §215, §231, §239, §256, §264, §329 (his words on tiles); bars-study §21–§22.1
+    (dense instruments, the energy «tank», W-14 built in §339/§341); `andamento.md` (Obiettivi and
+    Peso live in Andamento); `domains/food.md` (goals, FD-20/21); ORCA rows for obiettivo and
+    misura; memories tileification, grow-in-place-no-repeats, dense-instruments, box-first-short-
+    labels, widen-means-same-height; the pages themselves at 320 with his 27 Nov export. The plan
+    follows here once all of it is read.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos
