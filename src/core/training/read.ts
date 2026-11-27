@@ -45,6 +45,8 @@ export type ExerciseChoice = {
   muscles: string[];
   /** The catalog's kind: strength, bodyweight, cardio (null when not set). */
   kind: string | null;
+  /** How to do it, his words (the catalog's `guide`); null when not written. */
+  guide: string | null;
   /** The names of exercises merged into it («Unisci»): the searches find it by them. */
   aliases: string[];
 };
@@ -101,6 +103,7 @@ export async function readExercises(db: Db, owner: Owner): Promise<ExerciseChoic
           "setupS",
           "muscleGroups",
           "kind",
+          "guide",
           ALIASES,
         ]),
       ),
@@ -125,6 +128,7 @@ export async function readExercises(db: Db, owner: Owner): Promise<ExerciseChoic
         .map((m) => m.trim())
         .filter(Boolean),
       kind: v(i.id, "kind")?.text ?? null,
+      guide: v(i.id, "guide")?.text?.trim() || null,
       // The names of exercises merged into it («Unisci»): the search finds it by them too.
       aliases: (v(i.id, ALIASES)?.text ?? "").split("\n").filter(Boolean),
     }))

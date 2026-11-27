@@ -29,8 +29,9 @@ import { areaSlug, typeAtSlug } from "@/core/kinds/catalog";
 import { pageVerbs } from "@/features/objects/present";
 import { NEW_FORMS } from "../../[area]/[type]/[id]/new-forms";
 import { EQUIPMENT_WORDS, PATTERN_WORDS } from "@/i18n/training";
+import { MUSCLE_WORDS } from "@/features/training/present";
 import { mealKinds, mealNutrients } from "@/features/food/composer";
-import { readExerciseLog, readExercises } from "@/core/training";
+import { readExerciseLog, readExercises, readRoutines } from "@/core/training";
 import {
   ELENCO_USE_DAYS,
   exerciseRows,
@@ -255,13 +256,16 @@ export async function readLibrary(
     };
   });
   const exercise = exerciseRows(
-    exercises,
+    // its muscles in words for its tiles (ATT-44)
+    exercises.map((x) => ({ ...x, muscles: x.muscles.map((m) => MUSCLE_WORDS[m] ?? m) })),
     log,
     (d) => F.Day(d),
     (x) => [
       ...(x.pattern ? [PATTERN_WORDS[x.pattern] ?? x.pattern] : []),
       ...(x.equipment ? [EQUIPMENT_WORDS[x.equipment] ?? x.equipment] : []),
     ],
+    // the schede each esercizio is in (REL-22), for its box
+    await readRoutines(db, owner, today, exercises),
   );
   return {
     lists: {

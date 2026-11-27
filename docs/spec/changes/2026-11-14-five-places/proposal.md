@@ -3601,6 +3601,41 @@
     Old exports deleted at his word: the 8 files of 19, 24, 25, 26 (four) and 27 Nov 06:49;
     kept `lifeos-2026-11-27 (1).json` (07:01, read whole: 37 972 rows) and the README.
 
+330. **27 Nov, his «ap yc. io devo andare, fai quel che puoi»; during the run (verbatim):**
+    «elencami prima cosa farai in questa sessione senza di me» · «ma hai letto tutto quello che
+    c'è da sapere per gli esercizi? e per le sessioni? perché mi pare di no» · «devi sempre,
+    sempre, raccogliere contesto prima di fare qualsiasi cosa». He was right: the run had read
+    the handoff and §329 only. Read then: §251, §267, §272, §284, §290, §311, §315; TR-20…25;
+    PAT-105…107, MOD-51 (delta); ORCA OBJ-06/27/45/62/63, ATT-43/44, REL-20/22, ACT-36;
+    `activity-study.md`, `standards-study.md` §5, `voti-study.md`; the esercizio's page
+    (`exercise-extra.tsx`); his export of 27 Nov (68 esercizi: all with muscoli, 53 with a
+    guida, 48 with «notes», 44 in a scheda, up to 3). Memory `context-before-anything`.
+    **Built on branch `exercise-box`, not approved (design.md rule 3; his eyes first)** — the
+    esercizio's open box in the Elenco as tiles only, built like a pasto's (MOD-62, PAT-105):
+    (1) its misure first, computed, never edited (§311): Andamento (TR-24: «+3 % al mese»,
+    «stabile», «n su 3»), Record · day (OBJ-63, TR-23 forza stimata), Carico massimo, Record a
+    X kg / Più ripetizioni, L'ultima volta · day with its sets («12 · 10 · 7 · 60 kg», OBJ-62),
+    Sessioni; (2) «Di solito» first in its values' row (PAT-107, MOD-51, Q-50 slice 3): Serie,
+    Ripetizioni, Carico — the median of its last 8 sessions, a scheda's carico only where it
+    differs; (3) its values (ATT-44): Movimento, Attrezzo, Lati, Muscolo + Anche (one tile
+    each), Salto di carico, Recupero, Posizionamento, Riscaldamento (Sì/No held); (4) its
+    schede (REL-22), a tile each with «n volte in 90 g»; (5) the halves «Guida | Sessioni»:
+    every session (REL-20) a tile «Mer 25 · Push» over its sets, one sideways row (his §290);
+    the guide inside a tile. «ultima Mercoledì 25» as free text is gone (VIS-111).
+    Photos: `LIFEOS/review/2026-11-27/ex-box/` (320 first; 360, 390).
+    *Decided by Claude* (undo: revert the branch's commit): the halves are «Guida | Sessioni»,
+    sessions open by default; a session's load = its heaviest work set, its reps = their
+    median (MOD-51's «use»); the e1RM is the head's number and the trend door's, so no e1RM
+    tile (§272: never twice); muscles in words from `MUSCLE_WORDS`.
+    **Not done, named:** (a) the esercizio's voto — not defined (voti-study) → **Q-57**; (b) the
+    e1RM trend door stays under the halves (the old `planSlots` door, ATT-43): it repeats the
+    head's number and sits last — to move into the Andamento tile or a half, his pick with the
+    photos; (c) Muscoli and Guida are shown, not edited in place (a multi-choice and a text
+    tile do not exist in the kit: PAT-13 debt); (d) the 48 «notes» («Come… Errori…») are not
+    a registry field, so not shown; (e) corpo libero has no andamento (TR-21 reps: not built);
+    (f) a session's own voto per row (the sessions' voti exist, `session-score.ts`, but cost a
+    history read each).
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

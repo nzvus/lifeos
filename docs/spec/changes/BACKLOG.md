@@ -10,6 +10,13 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+- **Q-57** An esercizio's own voto (his §329 «non vedo voti»; proposal §330; `voti-study.md`
+  defines none). (a) **recommended**: its voto = the sessione's criteria cut to this esercizio
+  (progressione, sforzo, recuperi; `session-score.ts`), each session's in its tile and the last
+  one in the head, with the andamento beside it (his §251: activities have both); (b) no voto,
+  only the andamento (TR-24) and the records; (c) the voto of the whole sessions it was in.
+  Built after the pick; the box on `exercise-box` waits for his look either way.
+
 - **R-291** His gym notes of 25 Nov (proposal §291), bugs to find with his data before any design:
   (a) «Quanto interrompi la sessione gym per poi riprendere, la tile è ancora della vecchia
   versione» — *built 25 Nov on #387 (§293)*; (b) «i volumi e durate e
@@ -78,6 +85,10 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 ## Waiting for you
 
 ## Decided by Claude
+
+- **Run of 27 Nov, second «ap yc»** (proposal §330, undo there): the esercizio's open box
+  rebuilt as tiles on branch `exercise-box` — misure, «Di solito», values, schede, «Guida |
+  Sessioni»; shown, not approved (design.md rule 3). Q-57 asked.
 
 - **Run of 27 Nov, «ap yc»** (each undo in proposal §327): Q-56 (a) — 9 prices from Open
   Prices in Italian shops (the other 50 cibi have no same-food Italian price there, left

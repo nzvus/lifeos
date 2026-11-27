@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { FoodChoice } from "@/core/food/choices";
 import {
   exerciseRows,
+  exerciseUsual,
+  setsWords,
   foodPage,
   likelyFoods,
   mealPage,
@@ -309,7 +311,101 @@ describe("an esercizio's box (PAT-30 level 1, ATT-43, ATT-44; Deliver ③)", () 
       sides: null,
       loadStepKg: 2.5,
       restS: null,
+      muscles: [],
+      warmup: true,
+      setupS: null,
     });
+  });
+});
+
+describe("an esercizio's box as tiles (his §329; OBJ-62, OBJ-63, PAT-107, REL-20, REL-22)", () => {
+  const set = (reps: number, kg: number | null) => ({
+    reps,
+    loadKg: kg === null ? null : String(kg),
+    rir: null,
+  });
+  it("says its sets the shortest way (VIS-111)", () => {
+    expect(setsWords([set(10, 40), set(10, 40), set(10, 40)])).toBe(
+      "3 × 10 · 40\u00a0kg",
+    );
+    expect(setsWords([set(10, 40), set(10, 40), set(8, 40)])).toBe(
+      "10 · 10 · 8 · 40\u00a0kg",
+    );
+    expect(setsWords([set(10, 40), set(8, 42.5)])).toBe("10 × 40 · 8 × 42,5");
+    expect(setsWords([set(12, null), set(12, null)])).toBe("2 × 12");
+    expect(setsWords([])).toBe("—");
+  });
+
+  it("«Di solito» is the median of its last sessions; a scheda's load only where it differs (PAT-107, MOD-51)", () => {
+    const s = (day: string, routineId: string, kg: number) => ({
+      day,
+      sets: [set(10, kg), set(10, kg), set(8, kg)],
+      best: null,
+      routineId,
+    });
+    const u = exerciseUsual(
+      [
+        s("2026-11-20", "push", 45),
+        s("2026-11-18", "push", 45),
+        s("2026-11-15", "push", 45),
+        s("2026-11-12", "full", 40),
+        s("2026-11-10", "full", 40),
+        s("2026-11-08", "full", 40),
+        s("2026-11-05", "full", 40),
+      ],
+      new Map([
+        ["push", "Push"],
+        ["full", "Full body"],
+      ]),
+    );
+    expect(u).toEqual({
+      sets: 3,
+      reps: 10,
+      load: 40,
+      byRoutine: [{ key: "push", name: "Push", load: 45 }],
+    });
+    expect(exerciseUsual([], new Map())).toBeUndefined();
+  });
+
+  it("carries its last time, its schede and its sessions with their scheda and page", () => {
+    const [row] = exerciseRows(
+      [{ id: "p", name: "Panca" }],
+      new Map([
+        [
+          "p",
+          [
+            {
+              day: "2026-11-20",
+              sets: [set(8, 60)],
+              best: 76,
+              sessionId: "s1",
+              routineId: "push",
+            },
+          ],
+        ],
+      ]) as never,
+      (d) => d,
+      () => [],
+      [
+        { id: "push", name: "Push", uses: 9, exercises: [{ exerciseId: "p" }] },
+        { id: "legs", name: "Legs", uses: 7, exercises: [{ exerciseId: "q" }] },
+      ],
+    );
+    const x = row!.exercise!;
+    expect(x.last).toEqual({ day: "2026-11-20", sets: "1 × 8 · 60\u00a0kg" });
+    expect(x.routines).toEqual([{ key: "push", name: "Push", uses: 9 }]);
+    expect(x.sessions).toEqual([
+      {
+        key: "s1:0",
+        day: "2026-11-20",
+        routine: "Push",
+        sets: "1 × 8 · 60\u00a0kg",
+        best: 76,
+        href: "/corpo/sessione/s1",
+      },
+    ]);
+    expect(x.records).toBeNull();
+    expect(x.progress).toEqual({ state: "few", n: 1 });
   });
 });
 

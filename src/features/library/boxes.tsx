@@ -25,13 +25,6 @@ import { planSlots } from "@/features/box/slots";
 import { CodeBand } from "./code-band";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food as foodWords } from "@/i18n/food";
-import {
-  EQUIPMENT_WORDS,
-  EXERCISE_FIELDS,
-  PATTERN_WORDS,
-  SIDES_WORDS,
-  training,
-} from "@/i18n/training";
 import { pickProduct, type LibraryRow, type Product } from "./library";
 
 type Shown = { data: NutrientsData; nova?: number };
@@ -525,108 +518,6 @@ export function FoodPlanBox({
             ...(picked ? { picked } : {}),
           }
         : {})}
-    />
-  );
-}
-
-const options = (w: Record<string, string>) =>
-  Object.entries(w).map(([value, label]) => ({ value, label }));
-/** A choice's word on its tile: its head only («Spinta orizzontale», not the examples). */
-const head = (w: string) => w.split(" (")[0]!;
-
-/**
- * An esercizio's own values as tiles (his §311, Q-51 (a)): movimento, attrezzo, lati held are
- * drop-downs; salto di carico and recupero held are numbers. «—» = not set (then learnt or from
- * the attrezzo, TR-02).
- */
-function exerciseFacts(
-  x: NonNullable<NonNullable<LibraryRow["exercise"]>["set"]>,
-  save?: (key: string, value: string | number | null) => Promise<string | null>,
-): Fact[] {
-  const W = EXERCISE_FIELDS;
-  const choice = (
-    key: "pattern" | "equipment" | "sides",
-    words: Record<string, string>,
-  ) => ({
-    key,
-    label: W[key],
-    shown: x[key] ? head(words[x[key]!] ?? x[key]!) : "—",
-    ...(save
-      ? {
-          choose: {
-            value: x[key] ?? "",
-            options: options(words),
-            // «—» first: back to not set, learnt again or from the attrezzo (his §315, TR-02)
-            none: "—",
-            save: (v: string) => save(key, v === "" ? null : v),
-          },
-        }
-      : {}),
-  });
-  const num = (key: "loadStepKg" | "restS", unit: string) => ({
-    key,
-    label: W[key],
-    shown: x[key] !== null ? F.num(x[key]!, unit) : "—",
-    ...(save ? { edit: { value: x[key] ?? 0, save: (n: number) => save(key, n) } } : {}),
-  });
-  return [
-    choice("pattern", PATTERN_WORDS),
-    choice("equipment", EQUIPMENT_WORDS),
-    choice("sides", SIDES_WORDS),
-    num("loadStepKg", "kg"),
-    num("restS", "s"),
-  ];
-}
-
-/** An esercizio: its values as tiles (his §311), its e1RM as a trend (ATT-43). */
-export function ExercisePlanBox({
-  r,
-  entry,
-  actions,
-  onRename,
-  onEdit,
-}: {
-  /** One of its values saved in place (PAT-13): by key; a refusal, or null. */
-  onEdit?: (key: string, value: string | number | null) => Promise<string | null>;
-  /** A long press on the title renames it (his §241 (e), §311): a refusal, or null. */
-  onRename?: (name: string) => Promise<string | null>;
-  r: LibraryRow & { exercise: NonNullable<LibraryRow["exercise"]> };
-  entry: BoxEntry;
-  actions: PlanAction[];
-}) {
-  const { trend, facts, set } = r.exercise;
-  const ys = trend.map((t) => t.v);
-  const last = ys.at(-1);
-  return (
-    <PlanBox
-      density="row"
-      lead={false}
-      {...(onRename ? { onRename } : {})}
-      entry={entry}
-      actions={actions}
-      slots={planSlots("exercise", {
-        ...(last !== undefined
-          ? {
-              e1rm: {
-                value: F.num(last, "kg"),
-                caption: training.exercise.e1rmTrend(ys.length),
-                trend: {
-                  x: trend.map((t, i) =>
-                    i === 0 || i === trend.length - 1 ? F.day(t.d) : "",
-                  ),
-                  y: ys,
-                  unit: "kg",
-                  lo: Math.min(...ys),
-                  hi: Math.max(...ys),
-                  decimals: 1,
-                },
-              },
-            }
-          : {}),
-        // with its own values, tiles in place of the words (his §311)
-        ...(set ? {} : { facts: { words: facts } }),
-      })}
-      {...(set ? { facts: exerciseFacts(set, onEdit), factsLabel: W.facts.row } : {})}
     />
   );
 }

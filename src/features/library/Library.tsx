@@ -22,7 +22,8 @@ import {
 import { useObjectVerbs, type VerbServer } from "@/features/objects/use-object-verbs";
 import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
-import { ExercisePlanBox, FoodPlanBox } from "./boxes";
+import { FoodPlanBox } from "./boxes";
+import { ExercisePlanBox } from "./exercise-box";
 import { MealKin } from "./MealKin";
 import { MealIngredients } from "./MealIngredients";
 import { MakeInPlace } from "./MakeInPlace";
@@ -505,12 +506,13 @@ function List({
                   : {})}
                 {...(r.obj && verbs.editValue
                   ? {
-                      onEdit: (key: string, v: string | number | null) =>
+                      onEdit: (key: string, v: string | number | boolean | null) =>
                         verbs.editValue!(r.obj!.type, r.obj!.id, key, v),
                     }
                   : {})}
                 r={{ ...r, exercise: r.exercise }}
-                entry={row(tab, r, value(r))}
+                // «ultima …» is its «L'ultima volta» tile now (VIS-111, his §329): never twice
+                entry={row(tab, r, value(r), false)}
                 actions={acts(r)}
               />
             ) : r.food ? (

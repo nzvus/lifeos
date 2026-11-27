@@ -10,7 +10,8 @@ import { fold, usualQty, type FoodChoice, type RecipeChoice } from "@/core/food/
 import { standardsByContext } from "@/core/engines/standard";
 import { MEAL_ROLES, type MealRole } from "@/core/kinds/builtins";
 import { lineTotals } from "@/core/food/totals";
-import type { ExerciseSession } from "@/core/training";
+import type { ExerciseRecords } from "@/core/training";
+import type { ExerciseSet } from "./exercise-rows";
 import { LABEL_FIELDS } from "@/core/kinds/catalog";
 import { objects } from "@/i18n/objects";
 import type { MealKin } from "./kin";
@@ -86,6 +87,37 @@ export type LibraryRow = {
     facts: string[];
     /** Its own values, each a tile changed in place (his §311, Q-51 (a)); null = not set. */
     set?: ExerciseSet;
+    /** L'ultima volta (OBJ-62): its day and its work sets in words. */
+    last?: { day: string; sets: string };
+    /** Its andamento (TR-24, OBJ-45): the e1RM's state, and its change a month when known. */
+    progress?: {
+      state: "few" | "stable" | "rising" | "falling";
+      n: number;
+      perMonthPct?: number;
+    };
+    /** Its records (OBJ-63, TR-23), from its 3rd session; null before. */
+    records?: ExerciseRecords | null;
+    /** «Di solito» (PAT-107, MOD-51): sets, reps and load per session; the load per scheda
+     * only where it differs from the whole. */
+    usual?: {
+      sets: number | null;
+      reps: number | null;
+      load: number | null;
+      byRoutine: { key: string; name: string; load: number }[];
+    };
+    /** The schede it is in (REL-22), most used first. */
+    routines?: { key: string; name: string; uses: number }[];
+    /** Its sessions, newest first (REL-20): day, scheda, sets in words, best e1RM. */
+    sessions?: {
+      key: string;
+      day: string;
+      routine: string | null;
+      sets: string;
+      best: number | null;
+      href: string | null;
+    }[];
+    /** How to do it, his words (the catalog's guide). */
+    guide?: string;
   };
   /** An «assunzione» (FD-64): no kcal shown on its row (his §240). */
   intake?: true;
@@ -511,70 +543,12 @@ export function mealPage(
   };
 }
 
-/** The exercises, each with its sessions (uses), its last day and the latest e1RM it has. */
-/** An esercizio's own values the Elenco shows as tiles (MOD-01 fields; TR-02, TR-13). */
-export type ExerciseSet = {
-  pattern: string | null;
-  equipment: string | null;
-  sides: string | null;
-  loadStepKg: number | null;
-  restS: number | null;
-};
-
-export function exerciseRows(
-  exercises: readonly {
-    id: string;
-    name: string;
-    pattern?: string | null;
-    equipment?: string | null;
-    sides?: string | null;
-    loadStepKg?: number | null;
-    restS?: number | null;
-    aliases?: readonly string[];
-  }[],
-  log: ReadonlyMap<string, readonly ExerciseSession[]>,
-  dayWords: (day: string) => string,
-  /** Its facts' words (movimento, attrezzo), from the caller's catalogue (PAT-81). */
-  factWords: (x: {
-    pattern?: string | null;
-    equipment?: string | null;
-  }) => string[] = () => [],
-): LibraryRow[] {
-  return exercises.map((x) => {
-    const sessions = log.get(x.id) ?? [];
-    const last = sessions[0];
-    const latest = sessions.find((s) => s.best !== null)?.best;
-    // The last 12 sessions with a best, oldest first: its trend (ATT-43).
-    const trend = sessions
-      .flatMap((s) => (s.best !== null ? [{ d: s.day, v: s.best }] : []))
-      .slice(0, 12)
-      .reverse();
-    return {
-      key: x.id,
-      href: "/corpo/esercizio/" + x.id,
-      name: x.name,
-      sub: last ? "ultima " + dayWords(last.day) : "mai fatto",
-      ...(x.aliases?.length ? { also: x.aliases.join(" ") } : {}),
-      uses: sessions.length,
-      values: latest ? { e1rm: latest } : {},
-      exercise: {
-        trend,
-        facts: factWords(x),
-        set: {
-          pattern: x.pattern ?? null,
-          equipment: x.equipment ?? null,
-          sides: x.sides ?? null,
-          loadStepKg: x.loadStepKg ?? null,
-          restS: x.restS ?? null,
-        },
-      },
-      of: {
-        ...(x.pattern ? { pattern: x.pattern } : {}),
-        ...(x.equipment ? { equipment: x.equipment } : {}),
-      },
-    };
-  });
-}
+export {
+  exerciseRows,
+  exerciseUsual,
+  setsWords,
+  type ExerciseSet,
+} from "./exercise-rows";
 
 /** Words too common in food names to say two foods are the same. */
 const COMMON = new Set([

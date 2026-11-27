@@ -15,7 +15,14 @@ export type LoggedSet = {
   loadKg: string | null;
   rir: number | null;
 };
-export type ExerciseSession = { day: IsoDate; sets: LoggedSet[]; best: number | null };
+export type ExerciseSession = {
+  day: IsoDate;
+  sets: LoggedSet[];
+  best: number | null;
+  /** The sessione it was done in (REL-20), and that sessione's scheda when it had one (REL-21). */
+  sessionId?: string | null;
+  routineId?: string | null;
+};
 
 /** Pure: the best e1RM of these sets, or null when none has reps and a load. */
 export function bestE1rm(sets: readonly LoggedSet[]): number | null {
@@ -35,7 +42,12 @@ export async function readExerciseLog(
   exerciseId?: string,
 ): Promise<Map<string, ExerciseSession[]>> {
   const done = await db
-    .select({ id: entries.id, itemId: entries.itemId, day: entries.day })
+    .select({
+      id: entries.id,
+      itemId: entries.itemId,
+      day: entries.day,
+      parentId: entries.parentId,
+    })
     .from(entries)
     .where(
       and(
@@ -69,6 +81,15 @@ export async function readExerciseLog(
       ),
     )
     .orderBy(trainingSets.position);
+  // Each sessione's scheda (REL-21): the parent voce's item, when it has one.
+  const parentIds = [...new Set(done.flatMap((d) => (d.parentId ? [d.parentId] : [])))];
+  const parents = parentIds.length
+    ? await db
+        .select({ id: entries.id, itemId: entries.itemId })
+        .from(entries)
+        .where(and(ownedBy(entries, owner), inArray(entries.id, parentIds)))
+    : [];
+  const routineOf = new Map(parents.map((p) => [p.id, p.itemId]));
   const by = new Map<string, LoggedSet[]>();
   for (const s of sets)
     if (!s.warmup)
@@ -82,7 +103,13 @@ export async function readExerciseLog(
     if (!d.itemId || own.length === 0) continue;
     out.set(d.itemId, [
       ...(out.get(d.itemId) ?? []),
-      { day: d.day, sets: own, best: bestE1rm(own) },
+      {
+        day: d.day,
+        sets: own,
+        best: bestE1rm(own),
+        sessionId: d.parentId,
+        routineId: d.parentId ? (routineOf.get(d.parentId) ?? null) : null,
+      },
     ]);
   }
   return out;
