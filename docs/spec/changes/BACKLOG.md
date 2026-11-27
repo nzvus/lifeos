@@ -21,25 +21,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   list, deletes after his OK, together with Q-58; (b) delete now what nothing links to; (c)
   keep them until the types are done.
 
-- **Q-61** *(W-14: the day's energy balance)* When does the balance go on the kcal bar?
-  (a) **recommended**: now, before the day's card redo — write the balance channel into
-  bars-study §22.1 (the Energia instrument), then build it on the one kcal bar wherever it is
-  drawn (Il giorno, a period, a meal against the day), photos at 320 first. It is a fact the app
-  computes and does not show, not a restyle, so it does not wait for the types; (b) with the
-  day's card after the types (R-267 (b), Q-41 (a)).
-- **Q-62** *(W-13: the systemic part)* A conformity check for the five rules his photos break.
-  (a) **recommended**: one check in `e2e/layout.spec.ts` over every current page at 320, with
-  his data shape: a text node outside a tile (VIS-111), an action after a list's last row
-  (VIS-110), a tile row narrower than its parent or cut (W-12), a visible scrollbar or a ‹ ›
-  arrow (VIS-06, VIS-63), a child outside its box (overflow). It lists every case per page; CI
-  fails on a new one, with a baseline that only shrinks, like lint. «The same fact twice» cannot
-  be measured: it stays in the critic pass (design.md rule 6). Then each thread fixes its own
-  cases; (b) no check: each place fixed when its thread reaches it.
-- **Q-63** *(W-13, image-9: water twice)* «Acqua» is a **cibo** in his data (0 kcal, logged in
-  grams as an assunzione, «Acqua 150 g») and also the water tracker (ml). (a) **recommended**:
-  one water — a script, dry run first, turns the cibo's voci into water voci (1 g = 1 ml) and
-  archives the cibo; he runs it with `--write` (as `variants:kin`); (b) keep both (a drink with
-  a name stays a cibo).
 
 ## Ready, in order
 
@@ -63,8 +44,9 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   tiles (R-267 (g)).
   **T4 Activities beyond the gym** (Q-42 (a)) — R-296 (a) tragitti as objects, (b) steps in
   increments; the effects' lanes (MOD-63). After T1.
-  **Across all threads (27 Nov, W-13)**: first the conformity check (Q-62), then each thread
-  fixes its own cases from `deprecated-study.md` §4; W-14 (the energy balance) by Q-61.
+  **Across all threads (27 Nov, W-13)**: first the conformity check (Q-62 (a)), then each thread
+  fixes its own cases from `deprecated-study.md` §4; W-14 (the energy balance) now (Q-61 (a));
+  the water script (Q-63 (a)).
   **T5 Process and code** — W-03 (the full review; speed with W-10), W-01 (two leftover words for
   the next change), W-02 (money/pantry: product.md §4 says «not now»; it waits for his word).
 
@@ -88,7 +70,7 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   surplus, coloured by its judgement against the goal's pace (FD-21: in range · too deep · a
   surplus); level 1 says what it means (≈ kg a week at this pace, recovery on a training day:
   his «recuperi o dimagrimenti»). The same instrument in Andamento for a period (the mean
-  balance against the weight trend). The tile and the sentence go. Order: **Q-61**.
+  balance against the weight trend). The tile and the sentence go. Order: now, before the day's card (Q-61 (a), his «yc» 27 Nov).
 - **W-13** His 27 Nov, inbox, with 17 photos (verbatim): «le cose piu evidenti che sono deprecate
   e vanno rifatte o sono fatte male e per esempio non sono conformi agli standard funzionali e di
   design(come la tileification) imposti. spero lo sapessi gia». Photos:
@@ -98,7 +80,7 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   rows), «+ Nuova scheda» / «+ Nuovo …» at lists' ends, visible scrollbars, the scheda's and the
   pesata's boxes, a sentence spilling out of the colazione's box, the e1RM wording on «Tutto»,
   water as a cibo (Q-63), and the 8 «Variante di» in doppioni — **fixed by #399**. All break
-  five rules that have no check; **Q-62**.
+  five rules that have no check; the check first (Q-62 (a), his «yc» 27 Nov).
 - **W-12** His 27 Nov, on a photo of Oggi's foot (verbatim): «vedi che scifo di padding? e poi
   qualsiasi cosa compare li deve essere dimensionata correttamentre: tileification: tutte le tile
   prendono sempre tutto lo spazio in orizzontale, o si adattano a altre tile.» **Joins W-11 and
@@ -324,6 +306,26 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Done
 
+- 2026-11-27 → his «yc» (BACKLOG triage of 27 Nov): (a) for each, taken as recommended; undo: his word, nothing built yet.
+- (a) taken · **Q-61** *(W-14: the day's energy balance)* When does the balance go on the kcal bar?
+  (a) **recommended**: now, before the day's card redo — write the balance channel into
+  bars-study §22.1 (the Energia instrument), then build it on the one kcal bar wherever it is
+  drawn (Il giorno, a period, a meal against the day), photos at 320 first. It is a fact the app
+  computes and does not show, not a restyle, so it does not wait for the types; (b) with the
+  day's card after the types (R-267 (b), Q-41 (a)).
+- (a) taken · **Q-62** *(W-13: the systemic part)* A conformity check for the five rules his photos break.
+  (a) **recommended**: one check in `e2e/layout.spec.ts` over every current page at 320, with
+  his data shape: a text node outside a tile (VIS-111), an action after a list's last row
+  (VIS-110), a tile row narrower than its parent or cut (W-12), a visible scrollbar or a ‹ ›
+  arrow (VIS-06, VIS-63), a child outside its box (overflow). It lists every case per page; CI
+  fails on a new one, with a baseline that only shrinks, like lint. «The same fact twice» cannot
+  be measured: it stays in the critic pass (design.md rule 6). Then each thread fixes its own
+  cases; (b) no check: each place fixed when its thread reaches it.
+- (a) taken · **Q-63** *(W-13, image-9: water twice)* «Acqua» is a **cibo** in his data (0 kcal, logged in
+  grams as an assunzione, «Acqua 150 g») and also the water tracker (ml). (a) **recommended**:
+  one water — a script, dry run first, turns the cibo's voci into water voci (1 g = 1 ml) and
+  archives the cibo; he runs it with `--write` (as `variants:kin`); (b) keep both (a drink with
+  a name stays a cibo).
 - 2026-11-27 → his run of `npm run variants:kin --write` on production («ok done, yc», proposal
   §335), checked on his 09:00 export: 0 varianti left, the 9 are figli or pasti of their own.
   The core's variant reading went in the next slice; an older export loads them as figli.
