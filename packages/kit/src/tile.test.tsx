@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Tile, type TileData } from "./Tile";
+import { Tile, TileGrid, type TileData } from "./Tile";
+import { PartLightContext } from "./part-light";
 
 const save = async () => null;
+const member = (key: string, v: number) => ({ key, label: key, v, shown: v + " g" });
 const ALL: TileData[] = [
   { kind: "bar", v: 500, max: 2900, target: 2900 },
   { kind: "fan", done: 1070, plan: 1290, spread: 120, max: 2600 },
@@ -14,74 +16,133 @@ const ALL: TileData[] = [
       { d: "D", share: 1 },
     ],
   },
-  { kind: "rail", spans: [{ from: 240, to: 625 }], axis: 960 },
-  { kind: "tank", level: 0.61, history: [0.3, 0.61] },
-  { kind: "ghost", v: 3121, ghost: 2540, max: 3300 },
-  { kind: "parts", parts: [{ key: "a", label: "patate", v: 228 }] },
-  { kind: "rows", rows: [{ key: "a", label: "latte", v: 57.2 }] },
-  { kind: "band", points: [48, 0], mean: 30, sd: 21, axis: [-60, 120] },
-  { kind: "skyline", score: 71, parts: [{ w: 0.39, s: 0.26 }] },
   {
-    kind: "choice",
-    choose: { value: "lunch", options: [{ value: "lunch", label: "pranzo" }], save },
+    kind: "rail",
+    spans: [{ from: 240, to: 625 }],
+    axis: 960,
+    usual: { from: 270, sd: 21 },
   },
-  { kind: "scale", at: 4, of: 5, save },
-  { kind: "number", v: 2, prefix: "×", save },
-  { kind: "flag", on: true, save },
-  { kind: "note", text: "abbasso il peso", save },
+  { kind: "tank", level: 0.61, history: [0.3, 0.61] },
+  { kind: "parts", members: [member("patate", 228), member("macinato", 163)] },
+  { kind: "rows", members: [member("latte", 57.2), member("tonno", 18.8)] },
+  { kind: "band", points: [48, 0], mean: 30, sd: 21, axis: [-60, 120] },
+  { kind: "skyline", parts: [{ w: 0.39, s: 0.26 }] },
 ];
+const html = (el: React.ReactElement) => renderToStaticMarkup(el);
 
-describe("Tile (VIS-102 one instrument per question, VIS-111 every fact in a tile; proposal §360)", () => {
-  it("draws each of the 16 kinds at levels 0, 1 and 2, named for a screen reader", () => {
-    expect(new Set(ALL.map((d) => d.kind)).size).toBe(16);
+describe("Tile (VIS-101…103 instruments and channels, VIS-111 every fact in a tile; proposal §364)", () => {
+  it("draws each of the 10 instruments at levels 0, 1 and 2, named for a screen reader", () => {
+    expect(new Set(ALL.map((d) => d.kind)).size).toBe(10);
     for (const d of ALL)
       for (const level of [0, 1, 2] as const) {
-        const html = renderToStaticMarkup(
-          <Tile data={d} label="nome" shown="valore" level={level} />,
-        );
-        expect(html, d.kind + level).toContain(`k-tile l${level} ${d.kind}`);
-        expect(html, d.kind + level).toContain('aria-label="nome: valore"');
+        const out = html(<Tile data={d} label="nome" shown="1 g" level={level} />);
+        expect(out, d.kind + level).toContain('aria-label="nome: 1 g"');
+        expect(out, d.kind + level).toContain(`k-tile l${level}`);
       }
   });
 
-  it("level 1 names it small; level 2 writes its scale (the caller's ticks)", () => {
-    const bar = ALL[0]!;
-    const l1 = renderToStaticMarkup(<Tile data={bar} label="acqua" shown="500 ml" />);
-    expect(l1).toContain('class="k-tname">acqua<');
-    expect(l1).not.toContain("k-tticks");
-    const l2 = renderToStaticMarkup(
+  it("level 0 is the head row only: no instrument, no ground", () => {
+    for (const d of ALL)
+      expect(
+        html(<Tile data={d} label="n" shown="1 g" level={0} />),
+        d.kind,
+      ).not.toContain("k-ti ");
+  });
+
+  it("the name is drawn as an icon, never written (his §361 R2)", () => {
+    const out = html(
+      <Tile data={ALL[0]!} icon={{ icon: "droplet" }} label="acqua" shown="500 ml" />,
+    );
+    expect(out).toContain("k-glyph");
+    expect(out).not.toContain(">acqua<");
+  });
+
+  it("two instruments share one head (his «condenserei», §365); the tile is three rows", () => {
+    const out = html(
       <Tile
-        data={bar}
+        data={[ALL[0]!, ALL[3]!]}
         label="acqua"
         shown="500 ml"
+        marks={{ ghost: 250 }}
+      />,
+    );
+    expect(out).toContain("k-tile l1 bar cells duo");
+    expect(out).toContain('class="ghost"');
+  });
+
+  it("marks ride on the head, never a tile of their own (VIS-101)", () => {
+    const out = html(
+      <Tile
+        data={ALL[4]!}
+        label="sonno"
+        shown="6 h 25"
+        marks={{
+          times: "×2",
+          estimate: true,
+          scale: { at: 4, of: 5 },
+          flags: [{ key: "f", icon: { icon: "sunrise" }, label: "a digiuno" }],
+          note: "abbasso il peso",
+        }}
+      />,
+    );
+    expect(out).toContain("×2");
+    expect(out).toContain("≈");
+    expect(out.match(/class="dot on"/g)).toHaveLength(4);
+    expect(out).toContain('aria-label="a digiuno"');
+    expect(out).not.toContain(">abbasso il peso<");
+    const l2 = html(
+      <Tile
+        data={ALL[4]!}
+        label="s"
+        shown="1"
+        level={2}
+        marks={{ note: "abbasso il peso" }}
+      />,
+    );
+    expect(l2).toContain(">abbasso il peso<");
+  });
+
+  it("level 2 writes its scale; a band without a time axis spans two cells, one with it the row", () => {
+    const bar = html(
+      <Tile
+        data={ALL[0]!}
+        label="a"
+        shown="1"
         level={2}
         ticks={[{ v: 2900, label: "2,9 l" }]}
       />,
     );
-    expect(l2).toContain("k-tticks");
-    expect(l2).toContain("2,9 l");
+    expect(bar).toContain("k-taxis");
+    expect(bar).toContain("2,9 l");
+    expect(bar).not.toContain(" wide");
+    expect(html(<Tile data={ALL[2]!} label="p" shown="1" level={2} />)).toContain(
+      " wide",
+    );
   });
 
-  it("a stored value is a hold to edit (R-311); a computed one is not a door", () => {
-    for (const d of ALL.filter((x) => ["scale", "flag", "note"].includes(x.kind)))
-      expect(
-        renderToStaticMarkup(<Tile data={d} label="n" shown="v" />),
-        d.kind,
-      ).toContain("k-hold");
-    for (const d of ALL.filter((x) =>
-      ["fan", "ghost", "skyline", "band", "rows"].includes(x.kind),
-    ))
-      expect(
-        renderToStaticMarkup(<Tile data={d} label="n" shown="v" />),
-        d.kind,
-      ).not.toContain("k-hold");
+  it("a composite's members are named things he taps, lit everywhere (R5, PartLight)", () => {
+    const out = html(
+      <PartLightContext.Provider value={{ lit: "patate", set: () => {} }}>
+        <Tile data={ALL[6]!} label="pranzo" shown="391 kcal" level={2} />
+      </PartLightContext.Provider>,
+    );
+    expect(out.match(/role="listitem"/g)).toHaveLength(2);
+    expect(out).toContain(">patate<");
+    expect(out).toContain('aria-pressed="true"');
+    expect(out).toContain("k-tmember dim");
   });
 
-  it("the head (level 0) is never a door to edit", () => {
-    for (const d of ALL)
-      expect(
-        renderToStaticMarkup(<Tile data={d} label="n" shown="v" level={0} />),
-        d.kind,
-      ).not.toMatch(/k-hold|<select|<textarea/);
+  it("a number he typed is a hold to edit (R-311), never in a head", () => {
+    const edit = { value: 2, save };
+    expect(html(<Tile data={ALL[0]!} label="n" shown="2" edit={edit} />)).toContain(
+      "k-hold",
+    );
+    expect(
+      html(<Tile data={ALL[0]!} label="n" shown="2" edit={edit} level={0} />),
+    ).not.toContain("k-hold");
+  });
+
+  it("the grid is the box's (PAT-105)", () => {
+    expect(html(<TileGrid label="g">x</TileGrid>)).toContain('class="k-tgrid"');
   });
 });

@@ -4383,6 +4383,40 @@
     tile; then a cibo, a pasto, a sessione and the sonno rebuilt from it beside today's, every
     photo measured (rows ≤ 3, one padding, nothing cut) before he sees it.
 
+365. **27 Nov, his OK on §364 (in the question dialog):** «Yes, build it (Recommended)». The
+    `Tile` is rebuilt on the grammar: 10 tiles, 6 marks, the module, the roles; the gallery in
+    one column at 320; then the four real boxes beside today's.
+    His next message, while it was being built (verbatim): «io condenserei anche piu tipi tra
+    loro, vediamo cosa sai fare». **Taken as:** combinations are part of the grammar, not a
+    later step — a tile is one head row and up to two instruments that share it (≤ 3 rows), and
+    an instrument carries another as an overlay on its own axis (the regularity's band behind
+    the night's rail, a ghost on a bar, the goal on a line); the gallery shows the condensed
+    tiles of his real things (acqua, sonno, peso, pasto, creatina, the balance) at 0 · 1 · 2.
+
+366. **27 Nov, the Tile rebuilt on §364 + his «condenserei» (built, for his look).** Kit
+    `Tile.tsx` (10 instruments, `TileMarks`, members, `TileGrid`), `tile.test.tsx` (9 tests);
+    gallery `tile-sample.tsx`: level 0 of everything in one column, level 1 of every
+    instrument in the grid, **7 condensed tiles** of his things (acqua: today + the week + ieri
+    as a ghost; sonno: the night on the usual band + qualità as dots; peso: the line to 72,3 +
+    a digiuno in the corner; cena × 2: on the day + its macros as members; creatina: scorte +
+    days taken; bilancio: consumo and mangiato on one axis; a serie with its note), then each
+    instrument at 0 · 1 · 2. Photos `LIFEOS/review/2026-11-27/tile/index.html`.
+    Decided by Claude, measured (undo: revert): the grid is `auto-fill, minmax(84px)` — 3
+    columns at 320, 4 from 360 — not a fixed 4 (§364 G1): 4 columns at 320 give 69 px, where
+    «≈ 2.360 kcal» cannot fit; rows at level 2 take the whole row (their names were cut at two
+    columns); every cell is tinted by its share (filled from the foot it read as a dash at 8 px).
+    **Measured by script at 320 · 360 · 390** (`shots.mjs`): no tile spills, no word cut, no
+    head wraps, every level-1 tile 40 px (58 with two instruments). Found on the way: `.k-thead`
+    and `.k-trail` were already kit classes (the rail drew 0 px, the head spread out) — renamed
+    `k-thd`, `k-trl`; every Tile class now checked against the kit.
+    **Critic pass at 320 (rule 6), named:** (1) five heads are drawn at 85–97 % to fit (VIS-108
+    allows 80 %): the night «00:00–06:25», «6 h 25 ●●●●», «≈ −1.001 kcal», «00:30 ± 21′» —
+    their numbers look smaller than their neighbours'; at 360 and 390 none shrinks; (2) a flag
+    is a glyph only: «a digiuno» as a sunrise needs its word on a hold or in «Perché?»; (3) the
+    bilancio's two tracks say which is which only at level 2 (axis words); (4) the parts at
+    level 2 grow to 11 rows for the pranzo (his exception, but long); (5) the four real boxes
+    (§364 G5) are not built yet: they need ② (`PlanBox` drawing tiles).
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

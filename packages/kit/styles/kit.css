@@ -10288,9 +10288,10 @@ body > .k-page {
   padding-inline: 0;
 }
 
-/* ---------- Tile (proposal §358–§360; VIS-102, VIS-111, R-311): one anatomy, 16 kinds ----------
-   level 0 the mark and the value inline (a head); level 1 a tile, one height for every kind;
-   level 2 the band, its scale written. --c is the identity's hue, the ink when none. */
+/* ---------- Tile (proposal §361–§365): one grammar from his approved pieces ----------
+   The module, measured on the misure and criteria tiles at 320: a row 18 px, a level-1 tile two
+   rows (40 px) or three when two instruments share its head, padding 6, radius 8, gap 4; the
+   head row = icon · marks · number (14) · unit (11) · chevrons; the name only for a reader. */
 .k-tile,
 .k-tile * {
   box-sizing: border-box;
@@ -10298,125 +10299,165 @@ body > .k-page {
 .k-tile {
   --c: var(--ink);
   --fam: var(--c);
-  --vtile: color-mix(in srgb, var(--ink) 7%, transparent);
+  --t-ground: color-mix(in srgb, var(--ink) 7%, transparent);
+  --t-rail: color-mix(in srgb, var(--ink) 11%, transparent);
   position: relative;
   min-width: 0;
   color: var(--ink);
 }
+.k-tgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 4px;
+}
+.k-tgrid > .k-tile.l2 {
+  grid-column: span 2;
+}
+.k-tgrid > .k-tile.l2.wide {
+  grid-column: 1 / -1;
+}
+
+/* the head row: one line, drawn smaller together when the tile is narrow (FitLine) */
+.k-thd {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  height: 18px;
+  white-space: nowrap;
+  color: var(--c);
+}
+.k-tnum {
+  font-family: var(--font-display);
+  font-size: var(--fs-b2);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.k-tnum .k-unit {
+  font-size: var(--fs-b4);
+  color: var(--muted);
+}
+.k-ttimes,
+.k-tapprox {
+  font-family: var(--font-display);
+  font-size: var(--fs-b3);
+  color: var(--muted);
+}
+.k-thd .k-verdict {
+  margin-inline-start: -1px;
+}
+/* a scale's dots ride beside the number; held, each grows into a target */
+.k-tdots {
+  display: inline-flex;
+  gap: 2px;
+  margin-inline-start: 2px;
+}
+.k-tdots .dot {
+  width: 5px;
+  height: 5px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--t-rail);
+}
+.k-tdots .dot.on {
+  background: var(--c);
+}
+.k-tdots.editing {
+  gap: 4px;
+}
+.k-tdots.editing .dot {
+  width: 18px;
+  height: 18px;
+}
+/* flags and a note: corner glyphs, never words */
+.k-tcorner {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  color: var(--muted);
+}
+
+/* level 0: the head row inline, no ground */
 .k-tile.l0 {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 20px;
-  font-size: var(--fs-b3);
 }
-.k-tile.l0 > :is(.k-tbar, .k-tcells, .k-trl, .k-tparts, .k-tband, .k-tsvg) {
-  width: 28px;
-  flex: none;
-}
-.k-tile.l0 > .k-tpts {
-  width: 28px;
-  flex: none;
-}
-.k-tile.l0 > .k-ttank {
-  width: 10px;
-  height: 16px;
-}
-.k-tile.l0 > .k-tsky {
-  width: 22px;
-  height: 14px;
-}
-.k-tile.l0 .k-tilev {
-  font-size: var(--fs-b3);
-}
+/* levels 1 and 2: the ground, the rows */
 .k-tile.l1,
 .k-tile.l2 {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 3px;
-  padding: 6px 10px;
+  gap: 6px;
+  padding: 6px;
   border-radius: 8px;
-  background: var(--vtile);
+  background: var(--t-ground);
 }
 .k-tile.l1 {
-  flex: 1 0 auto;
-  min-width: 76px;
-  height: 54px;
+  height: 40px;
+}
+.k-tile.l1.duo {
+  height: 58px;
 }
 .k-tile.l2 {
-  width: 100%;
-  gap: 6px;
-  padding: 8px 12px 10px;
+  gap: 8px;
+}
+.k-tleft {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.k-thd.bare .k-tnum {
+  color: var(--c);
 }
 .k-ttop {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 4px;
   min-width: 0;
 }
-.k-tname {
-  overflow: hidden;
-  font-size: var(--fs-b3);
-  line-height: 1.1;
-  color: var(--muted);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.k-tilev {
-  font-family: var(--font-display);
-  font-size: var(--fs-d4);
-  line-height: 1.1;
-  white-space: nowrap;
-}
-.k-tile.l2 .k-tilev {
-  font-size: var(--fs-d3);
-}
-.k-tword {
-  min-width: 0;
-  color: var(--c);
-}
-.k-tword .k-tilev {
-  color: var(--ink);
+.k-tile.est .fill,
+.k-tile.est .span,
+.k-tile.est .water {
+  opacity: 0.55;
 }
 
-/* bar · ghost · fan: one track; the fill in the hue, a target a tick, the plan hatched */
-.k-tbar {
+/* bar · fan: one track; the fill in the hue, a target a tick, the plan hatched, a ghost outlined */
+.k-ti {
   position: relative;
   display: block;
   width: 100%;
+  min-width: 0;
 }
-.k-tbar .track {
+.k-ti.bar .track {
   position: relative;
   display: block;
   height: 6px;
   border-radius: 3px;
-  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  background: var(--t-rail);
 }
-.k-tile.l0 .k-tbar .track {
-  height: 4px;
-}
-.k-tile.l2 .k-tbar .track {
-  height: 12px;
+.k-tile.l2 .k-ti.bar .track {
+  height: 10px;
   border-radius: 4px;
 }
-.k-tbar .fill {
+.k-ti.bar .fill {
   position: absolute;
   inset: 0 auto 0 0;
   border-radius: inherit;
   background: var(--c);
   transition: width var(--t-box) var(--ease);
 }
-.k-tbar .tgt {
+.k-ti.bar .tgt {
   position: absolute;
-  top: -3px;
-  bottom: -3px;
+  top: -2px;
+  bottom: -2px;
   width: 2px;
   margin-left: -1px;
+  border-radius: 1px;
   background: var(--ink);
 }
-.k-tbar .plan {
+.k-ti.bar .plan {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -10426,262 +10467,285 @@ body > .k-page {
     transparent 2px 4px
   );
 }
-.k-tbar .fan {
+.k-ti.bar .fan {
   position: absolute;
-  top: -3px;
-  bottom: -3px;
+  top: -2px;
+  bottom: -2px;
   border-radius: 3px;
-  background: color-mix(in srgb, var(--c) 22%, transparent);
+  background: color-mix(in srgb, var(--c) 25%, transparent);
 }
-.k-tbar .ghost {
+.k-ti.bar .ghost {
   position: absolute;
   inset: -2px auto -2px 0;
-  border: 1.5px dashed var(--muted);
+  border: 1.2px dashed var(--muted);
   border-radius: 4px;
 }
-/* level 2: the marks written under the instrument, at their place */
-.k-tticks {
+/* level 2: the scale written under the instrument, each mark at its place */
+.k-taxis {
   position: relative;
   display: block;
-  height: 14px;
-  margin-top: 4px;
+  height: 12px;
+  margin-top: 3px;
   font-size: var(--fs-b4);
-  line-height: 14px;
+  line-height: 12px;
   color: var(--muted);
 }
-.k-tticks > span {
+.k-taxis > span {
   position: absolute;
   transform: translateX(-50%);
   white-space: nowrap;
 }
-.k-tticks > span:first-child {
+.k-taxis > span:first-child {
   transform: none;
 }
-.k-tticks > span:last-child:not(:first-child) {
+.k-taxis > span:last-child:not(:first-child) {
   transform: translateX(-100%);
 }
 
-/* line · tank history: an SVG stretched to its box, strokes never scaled */
-.k-tsvg {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 12px;
+/* line: a spark at level 1, three rows at level 2, its edges written at the right */
+.k-ti.line {
+  height: 8px;
 }
-.k-tile.l0 .k-tsvg {
-  height: 14px;
+.k-ti.line.big {
+  height: auto;
+  padding-right: 28px;
 }
-.k-tsvg.big {
-  height: 56px;
-  padding-right: 32px;
-}
-.k-tsvg svg,
-.k-ttank svg {
+.k-ti.line svg {
   display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
 }
+.k-ti.line.big svg {
+  height: 54px;
+}
 .k-tile .ln {
   fill: none;
   stroke: var(--c);
-  stroke-width: 1.8;
+  stroke-width: 1.6;
   stroke-linejoin: round;
 }
-.k-tile .goal {
+.k-tile .goal,
+.k-tile .ghostline {
   fill: none;
   stroke: var(--muted);
-  stroke-width: 1.2;
+  stroke-width: 1;
   stroke-dasharray: 3 3;
+}
+.k-tile .fanarea {
+  fill: color-mix(in srgb, var(--c) 22%, transparent);
 }
 .k-tedge {
   position: absolute;
   top: 0;
   right: 0;
-  bottom: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  height: 54px;
   font-size: var(--fs-b4);
   color: var(--muted);
 }
 
 /* cells: one per member, filled from the foot to its share; reached = whole */
-.k-tcells {
+.k-ti.cells {
   display: flex;
   gap: 2px;
-  width: 100%;
-  height: 10px;
-}
-.k-tile.l0 .k-tcells {
   height: 8px;
-  gap: 1px;
 }
-.k-tile.l2 .k-tcells {
-  height: 30px;
-  gap: 3px;
+.k-tile.l2 .k-ti.cells {
+  height: 22px;
 }
-.k-tcells .cell {
+.k-ti.cells .cell {
   position: relative;
   flex: 1 1 0;
   min-width: 0;
   border-radius: 2px;
-  background: linear-gradient(
-    to top,
-    color-mix(in srgb, var(--c) 75%, transparent) var(--f),
-    color-mix(in srgb, var(--ink) 10%, transparent) var(--f)
-  );
+  /* each member tinted by its share, reached whole (a heat cell, VIS-50's strip) */
+  background: color-mix(in srgb, var(--c) calc(var(--f) * 0.85 + 6%), transparent);
 }
-.k-tcells .cell.full {
+.k-ti.cells .cell.full {
   background: var(--c);
 }
-.k-tcells .dl {
+.k-ti.cells .dl {
   position: absolute;
-  bottom: 2px;
-  left: 0;
-  right: 0;
+  inset: auto 0 2px;
   font-size: var(--fs-b4);
+  line-height: 1;
   text-align: center;
   color: var(--ink);
 }
-.k-tcells.month {
+.k-tile.l2 .k-ti.cells.month {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
   height: auto;
 }
-.k-tile.l2 .k-tcells.month {
-  height: auto;
-}
-.k-tcells.month .cell {
-  height: 14px;
+.k-ti.cells.month .cell {
+  height: 18px;
 }
 
-/* rail: the span on the axis; at level 2 one lane per span, the first the one shown */
-.k-trl {
+/* rail: the span on the clock, the usual start a band behind; level 2 a lane per day */
+.k-ti.rail {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  width: 100%;
 }
-.k-trl .lane {
+.k-ti.rail .lane {
   position: relative;
   display: block;
   height: 6px;
   border-radius: 3px;
-  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  background: var(--t-rail);
 }
-.k-tile.l0 .k-trl .lane {
-  height: 4px;
+.k-ti.rail.big .lane {
+  height: 5px;
 }
-.k-trl .span {
+.k-ti.rail .span {
   position: absolute;
   top: 0;
   bottom: 0;
   border-radius: inherit;
-  background: color-mix(in srgb, var(--c) 55%, transparent);
+  background: color-mix(in srgb, var(--c) 50%, transparent);
 }
-.k-trl .lane.now .span {
+.k-ti.rail .lane.now .span {
   background: var(--c);
 }
+.k-ti.rail .usual {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+}
 
-/* tank: a column filled to its level; level 2 its days drawn inside */
-.k-ttank {
+/* tank: lying down in a tile, standing at level 2 with its days inside */
+.k-ti.tank {
   position: relative;
-  display: block;
-  width: 100%;
-  height: 10px;
+  height: 6px;
   overflow: hidden;
   border-radius: 3px;
-  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  background: var(--t-rail);
 }
-.k-ttank .water {
+.k-ti.tank .water {
   position: absolute;
-  inset: auto 0 0 0;
-  height: var(--lvl);
-  background: color-mix(in srgb, var(--c) 60%, transparent);
-}
-/* a tile lies the tank down: filled from the left */
-.k-tile.l1 .k-ttank .water {
   inset: 0 auto 0 0;
-  height: auto;
   width: var(--lvl);
+  background: color-mix(in srgb, var(--c) 65%, transparent);
 }
-.k-ttank.big {
-  height: 56px;
+.k-ti.tank.big {
+  height: 48px;
   border-radius: 6px;
 }
-.k-ttank.big svg {
+.k-ti.tank.big .water {
+  inset: auto 0 0 0;
+  width: auto;
+  height: var(--lvl);
+}
+.k-ti.tank.big svg {
   position: absolute;
   inset: 4px 0;
+  width: 100%;
+  height: calc(100% - 8px);
 }
 
-/* parts: the whole's scale cut by its parts, darker first; rows: ordered, a bar each */
-.k-tparts {
+/* parts: the whole cut by its members; lit one bright, the rest dim */
+.k-ti.parts {
   display: flex;
-  gap: 1px;
-  width: 100%;
+  gap: 0;
   height: 6px;
   overflow: hidden;
   border-radius: 3px;
 }
-.k-tparts > span {
+.k-ti.parts > span {
   flex: none;
+  box-shadow: inset -1px 0 var(--sheet);
   background: color-mix(in srgb, var(--c) calc(var(--o) * 100%), transparent);
+  transition: opacity var(--t-box) var(--ease);
 }
-.k-trows {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  width: 100%;
-  font-size: var(--fs-b4);
+.k-ti.parts > span.dim,
+.k-tmember.dim {
+  opacity: 0.25;
 }
-.k-tile.l2 .k-trows {
-  font-size: var(--fs-b3);
-}
-.k-trows .row {
+/* members at level 2: parts in two columns, rows one per line; each lights, each edits */
+.k-tmembers {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 40% 3.5ch;
+  grid-template-columns: 1fr;
+  gap: 2px;
+}
+.k-tmember {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 6px;
+  min-height: 18px;
+  font-size: var(--fs-b3);
+  color: var(--c);
+  transition: opacity var(--t-box) var(--ease);
 }
-.k-trows .nm {
+.k-tmember {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 6ch;
+}
+.k-tmember .v {
+  text-align: right;
+}
+/* parts at level 2: the whole cut thick, its members named under it */
+.k-ti.parts.big {
+  height: 12px;
+  border-radius: 4px;
+}
+.k-tmhead {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.k-tmhead .nm {
   overflow: hidden;
+  color: var(--ink);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.k-trows .bar {
+.k-tmember .bar {
   height: 4px;
   border-radius: 2px;
-  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  background: var(--t-rail);
 }
-.k-trows .bar > span {
+.k-tmember .bar > span {
   display: block;
   height: 100%;
   border-radius: inherit;
   background: var(--c);
 }
-.k-trows .v {
+.k-tmember .v {
   font-family: var(--font-display);
-  text-align: right;
+  font-size: var(--fs-b3);
+  color: var(--ink);
 }
 
 /* band: the spread around the mean, each point a dot */
-.k-tband .track {
+.k-ti.band .track {
   position: relative;
   display: block;
-  height: 10px;
+  height: 8px;
 }
-.k-tile.l2 .k-tband .track {
-  height: 18px;
+.k-ti.band.big .track {
+  height: 14px;
 }
-.k-tband .sd {
+.k-ti.band .sd {
   position: absolute;
   top: 0;
   bottom: 0;
   border-radius: 3px;
-  background: color-mix(in srgb, var(--c) 28%, transparent);
+  background: color-mix(in srgb, var(--c) 30%, transparent);
 }
-.k-tband .mean {
+.k-ti.band .mean {
   position: absolute;
   top: -2px;
   bottom: -2px;
@@ -10689,7 +10753,7 @@ body > .k-page {
   margin-left: -1px;
   background: var(--c);
 }
-.k-tband .pt {
+.k-ti.band .pt {
   position: absolute;
   top: 50%;
   width: 4px;
@@ -10699,108 +10763,25 @@ body > .k-page {
   background: var(--ink);
 }
 
-/* skyline: the voto's own drawing (VIS-43) */
-.k-tsky {
+/* skyline: the voto's drawing (VIS-43), its number in its band's colour */
+.k-ti.sky {
   display: flex;
-  width: 100%;
-  height: 12px;
+  height: 8px;
 }
-.k-tsky.big {
-  height: 40px;
+.k-ti.sky.big {
+  height: 32px;
 }
-.k-tsky .fill {
+.k-ti.sky .fill {
   background: color-mix(in srgb, var(--fam) var(--mix), var(--sheet));
 }
 
-/* scale: its points, as many as it has, filled to his; held, each is a button */
-.k-tpts {
-  display: flex;
-  gap: 3px;
-  width: 100%;
-}
-.k-tpts .pt {
-  flex: 1 1 0;
-  height: 6px;
-  padding: 0;
-  border: 0;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--ink) 12%, transparent);
-}
-.k-tpts .pt.on {
-  background: var(--c);
-}
-.k-tile.editing .k-tpts .pt {
-  height: 28px;
-  border-radius: 6px;
-}
-.k-tile.l2 .k-tpts .pt {
-  height: 12px;
-}
-
-/* flag: a mark, on in the hue, off a dash; held, the two states as chips */
-.k-tflag {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--muted);
-}
-.k-tflag.on {
-  color: var(--c);
-}
-.k-tflag .k-tilev {
-  color: var(--ink);
-}
-.k-tswitch {
-  display: flex;
-  gap: 4px;
-}
-
-/* note: his own words, the one tile with text in it */
+/* a note's words, at level 2 only: the one text, three lines at most */
 .k-tnote {
   display: -webkit-box;
   overflow: hidden;
   font-size: var(--fs-b3);
-  line-height: 1.3;
-  -webkit-line-clamp: 1;
+  line-height: 1.35;
+  color: var(--ink);
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
-}
-.k-tile.l0 .k-tnote {
-  color: var(--c);
-}
-.k-tnote.whole {
-  display: block;
-  font-size: var(--fs-b2);
-}
-.k-tile.l1.note {
-  max-width: 220px;
-}
-textarea.k-tnote.edit {
-  width: 100%;
-  padding: 4px 6px;
-  border: 1px solid var(--hairline);
-  border-radius: 6px;
-  background: var(--sheet);
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--fs-b2);
-  resize: none;
-}
-
-/* choice at level 2: every option, his on */
-.k-topts {
-  display: flex;
-  gap: 4px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  font-size: var(--fs-b3);
-}
-.k-topts > span {
-  padding: 3px 8px;
-  border-radius: 999px;
-  color: var(--muted);
-  white-space: nowrap;
-}
-.k-topts > span.on {
-  background: color-mix(in srgb, var(--c) 30%, transparent);
-  color: var(--ink);
 }

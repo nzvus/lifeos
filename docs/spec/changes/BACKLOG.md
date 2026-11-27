@@ -10,12 +10,11 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-- **Q-66** *(stop B answered 27 Nov, proposal §361: the anatomy is wrong; now §362)* The
-  approach for the tiles: (a) **recommended** — a grammar extracted from the pieces he approved
-  (misure tiles, criteria, cube legend): an 18 px row module, at most three rows, the name an
-  icon, roles (shown · edited · member · action), choice · flag · scale · note as channels of
-  other tiles, shown on four real boxes at 320; first as a table for his OK; (b) keep 16 tiles,
-  fix them on the module; (c) no Tile, grow his pieces kind by kind.
+- **Q-66** *(his picks 27 Nov: the grammar (§363), «build it» (§365), «condenserei anche piu
+  tipi»)* The Tile rebuilt: 10 instruments, 6 marks, 7 condensed tiles of his things, in `/kit`
+  «Tile» (photos `LIFEOS/review/2026-11-27/tile/index.html`; critic pass §366). His look: (a)
+  **recommended** — go on to ②: `PlanBox` draws these tiles, and the four real boxes (cibo,
+  pasto, sessione, sonno) are shown beside today's; (b) more rounds on the tiles first.
 
 - **Q-59** *(his «yc» of 27 Nov took (a): the list is `deprecated-study.md` §1; what is left is
   since his 27 Nov «deve invece», `yc` covers deleting code and pages (git undoes it), so (a) is taken whole; since §348 no ⊕ links to `/aggiungi`)* His 27 Nov, inbox (verbatim): «cosi eliminiamo anche le vecchie pagine di modifica

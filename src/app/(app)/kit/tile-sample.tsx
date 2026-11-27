@@ -1,30 +1,36 @@
 "use client";
 /**
- * The one Tile, its 16 kinds at levels 0 · 1 · 2 (Deliver ①, proposal §358–§360), each on his
- * 27 Nov export (numbers counted there, see §360). The saves only keep the value here: the
- * gallery writes nothing.
+ * The one Tile on the grammar of §364 (proposal §361–§365): the ten instruments at levels
+ * 0 · 1 · 2, the six marks on real tiles, and the condensed tiles of his things (his «condenserei
+ * anche più tipi»), each on his 27 Nov export (numbers counted there). The saves only keep the
+ * value here: the gallery writes nothing.
  */
-import { useState } from "react";
-import { Tile, type TileData, type TileTick } from "@lifeos/kit";
+import { useState, type ReactNode } from "react";
+import {
+  F,
+  PartLightContext,
+  Tile,
+  TileGrid,
+  type GlyphOf,
+  type TileData,
+  type TileMarks,
+  type TileMember,
+  type TileTick,
+} from "@lifeos/kit";
 import { STORES } from "./andamento-sample";
 
 const NEED = 2900;
-const WATER7: [string, number][] = [
-  ["S", 500],
-  ["D", 1500],
-  ["L", 2000],
-  ["M", 1250],
-  ["M", 1000],
-  ["G", 250],
-  ["V", 500],
-];
-// 31 Oct → 27 Nov, ml per day
+// ml a day, 31 Oct → 27 Nov; the last 7 are 21–27 Nov (S D L M M G V)
 const WATER28 = [
   0, 0, 0, 1750, 1750, 1750, 1000, 1000, 0, 3000, 2000, 2500, 1750, 1500, 1250, 750, 2000,
   500, 1250, 2000, 1000, 500, 1500, 2000, 1250, 1000, 250, 500,
 ];
+const DAYS = ["S", "D", "L", "M", "M", "G", "V"];
+const share = (ml: number) => ml / NEED;
+const WEEK = WATER28.slice(-7).map((ml, i) => ({ d: DAYS[i]!, share: share(ml) }));
+const MONTH = WATER28.map((ml, i) => ({ d: i < 7 ? DAYS[i]! : "", share: share(ml) }));
 const WEIGHTS = [75.6, 75.2, 75.6, 77.2, 77.0, 78.0, 77.0, 76.1, 77.0, 76.8, 77.3, 76.6];
-// minutes from 20:00: 27, 26, 25, 23, 22, 20, 19 Nov
+// minutes from 20:00: the nights of 27, 26, 25, 23, 22, 20, 19 Nov
 const NIGHTS = [
   { from: 240, to: 625 },
   { from: 286, to: 747 },
@@ -34,245 +40,357 @@ const NIGHTS = [
   { from: 287, to: 670 },
   { from: 288, to: 770 },
 ];
-const LUNCH: [string, number][] = [
-  ["patate", 228],
-  ["macinato", 163],
-  ["latte", 37],
-  ["carote", 22],
-  ["tahina", 21],
-  ["pesto", 21],
-  ["cipolla", 13],
-  ["concentrato", 10],
-  ["teriyaki", 9],
-  ["brodo", 1],
-  ["soia", 1],
+const HOURS: TileTick[] = [
+  { v: 0, label: "20" },
+  { v: 240, label: "00" },
+  { v: 480, label: "04" },
+  { v: 720, label: "08" },
+  { v: 960, label: "12" },
 ];
-const PROTEIN: [string, number][] = [
-  ["latte proteico", 57.2],
-  ["macinato di suino", 26.6],
-  ["tonno", 18.8],
-  ["patate", 11.4],
-  ["gnocchi", 10.0],
-  ["fiocchi d'avena", 8.1],
-  ["savoiardi", 4.2],
-  ["altri", 19.4],
+const m = (
+  key: string,
+  v: number,
+  shown: string,
+  icon?: GlyphOf,
+  color?: string,
+): TileMember => ({
+  key,
+  label: key,
+  v,
+  shown,
+  ...(icon ? { icon } : {}),
+  ...(color ? { color } : {}),
+});
+// the pranzo of 27 Nov by kcal, each ingredient its food group's icon
+const LUNCH = [
+  m("patate", 228, "228", { group: "tubers" }),
+  m("macinato", 163, "163", { group: "meat" }),
+  m("latte", 37, "37", { group: "dairy" }),
+  m("carote", 22, "22", { group: "veg" }),
+  m("tahina", 21, "21", { group: "nuts" }),
+  m("pesto", 21, "21", { group: "sauces" }),
+  m("cipolla", 13, "13", { group: "veg" }),
+  m("concentrato", 10, "10", { group: "veg" }),
+  m("teriyaki", 9, "9", { group: "sauces" }),
+  m("brodo", 1, "1", { group: "sauces" }),
+  m("soia", 1, "1", { group: "sauces" }),
 ];
-const ROLES = [
-  { value: "breakfast", label: "colazione" },
-  { value: "lunch", label: "pranzo" },
-  { value: "snack", label: "spuntino" },
-  { value: "dinner", label: "cena" },
+// the protein of 26 Nov by food
+const PROTEIN = [
+  m("latte proteico", 57.2, "57,2 g", { group: "dairy" }),
+  m("macinato di suino", 26.6, "26,6 g", { group: "meat" }),
+  m("tonno", 18.8, "18,8 g", { group: "fish" }),
+  m("patate", 11.4, "11,4 g", { group: "tubers" }),
+  m("gnocchi", 10.0, "10 g", { group: "tubers" }),
+  m("fiocchi d'avena", 8.1, "8,1 g", { group: "grains_whole" }),
+  m("savoiardi", 4.2, "4,2 g", { group: "sweets" }),
+  m("altri", 19.4, "19,4 g"),
 ];
-const ROLE_WORD: Record<string, string> = Object.fromEntries(
-  ROLES.map((r) => [r.value, r.label]),
-);
-const parts = (xs: [string, number][]) =>
-  xs.map(([label, v]) => ({ key: label, label, v }));
-const kept =
-  <T,>(set: (v: T) => void) =>
-  async (v: T) => (set(v), null);
+// the cena of 26 Nov, × 2: its macros (lines × servings)
+const DINNER = [
+  m("proteine", 64.0, "64 g", { nutrient: "protein" }, "var(--macro-protein)"),
+  m("carboidrati", 133.0, "133 g", { nutrient: "carbs" }, "var(--macro-carbs)"),
+  m("grassi", 12.0, "12 g", { nutrient: "fat" }, "var(--macro-fat)"),
+  m("fibre", 4.6, "4,6 g", { nutrient: "fiber" }, "var(--macro-fiber)"),
+];
 
-type Sample = {
+type One = {
   name: string;
   label: string;
   shown: string;
-  data: TileData;
+  icon?: GlyphOf;
   color?: string;
+  data: TileData | readonly [TileData, TileData];
+  /** Level 2's own frame, when it reads a longer one (a month for a week). */
+  data2?: TileData | readonly [TileData, TileData];
   ticks?: TileTick[];
+  marks?: TileMarks;
+  verdict?: "good" | "fair" | "bad" | "danger";
 };
 
-function useSamples(): Sample[] {
-  const [role, setRole] = useState("lunch");
+const SINGLES: One[] = [
+  {
+    name: "bar",
+    label: "acqua",
+    shown: "500 ml",
+    icon: { icon: "droplet" },
+    color: "var(--macro-fat)",
+    data: { kind: "bar", v: 500, max: NEED, target: NEED },
+    ticks: [
+      { v: 0, label: "0" },
+      { v: NEED, label: "2,9 l" },
+    ],
+  },
+  {
+    name: "fan",
+    label: "consumo",
+    shown: "2.360 kcal",
+    icon: { icon: "flame" },
+    color: "var(--kcal)",
+    data: { kind: "fan", done: 1070, plan: 1290, spread: 120, max: 2600 },
+    marks: { estimate: true },
+    ticks: [
+      { v: 0, label: "0" },
+      { v: 1070, label: "ora 1.070" },
+      { v: 2600, label: "± 120" },
+    ],
+  },
+  {
+    name: "line",
+    label: "peso",
+    shown: "76,6 kg",
+    icon: { icon: "weight" },
+    color: "var(--macro-protein)",
+    data: { kind: "line", ys: WEIGHTS, goal: 72.3 },
+    ticks: [
+      { v: 0, label: "3 nov" },
+      { v: 11, label: "27 nov" },
+    ],
+  },
+  {
+    name: "cells",
+    label: "acqua, 7 giorni al bisogno",
+    shown: "0/7",
+    icon: { icon: "droplet" },
+    color: "var(--macro-fat)",
+    data: { kind: "cells", cells: WEEK },
+    data2: { kind: "cells", cells: MONTH },
+  },
+  {
+    name: "rail",
+    label: "notte",
+    shown: "00:00–06:25",
+    icon: { icon: "moon" },
+    color: "var(--moment-dinner)",
+    data: { kind: "rail", spans: NIGHTS, axis: 960 },
+    ticks: HOURS,
+  },
+  {
+    name: "tank",
+    label: "creatina, scorte",
+    shown: "61 %",
+    icon: { group: "supplements" },
+    color: "var(--muscle-legs)",
+    data: { kind: "tank", level: 0.61, history: STORES },
+  },
+  {
+    name: "parts",
+    label: "pranzo, kcal per ingrediente",
+    shown: "526 kcal",
+    icon: { fam: "food", sub: "lunch" },
+    color: "var(--moment-lunch)",
+    data: { kind: "parts", members: LUNCH },
+  },
+  {
+    name: "rows",
+    label: "proteine del 26 nov, da dove",
+    shown: "155,7 g",
+    icon: { nutrient: "protein" },
+    color: "var(--macro-protein)",
+    data: { kind: "rows", members: PROTEIN },
+  },
+  {
+    name: "band",
+    label: "a letto, 7 notti",
+    shown: "00:30 ± 21′",
+    icon: { icon: "bed" },
+    color: "var(--moment-dinner)",
+    data: {
+      kind: "band",
+      points: [48, 47, 20, 50, 0, 46, 0],
+      mean: 30,
+      sd: 21,
+      axis: [-60, 120],
+    },
+    ticks: [
+      { v: -60, label: "23:00" },
+      { v: 0, label: "00:00" },
+      { v: 60, label: "01:00" },
+      { v: 120, label: "02:00" },
+    ],
+  },
+  {
+    name: "skyline",
+    label: "voto, Porridge proteico del 9 nov",
+    shown: "71",
+    color: F.judge(71).tone,
+    verdict: "good",
+    data: {
+      kind: "skyline",
+      parts: [
+        { w: 0.39, s: 0.26 },
+        { w: 0.26, s: 1 },
+        { w: 0.11, s: 1 },
+        { w: 0.09, s: 1 },
+        { w: 0.09, s: 0.99 },
+        { w: 0.06, s: 1 },
+      ],
+    },
+  },
+];
+
+function useCondensed(): One[] {
   const [quality, setQuality] = useState(4);
-  const [servings, setServings] = useState(2);
-  const [fasted, setFasted] = useState(true);
-  const [note, setNote] = useState("abbasso il peso per cercare di farlo meglio");
   return [
     {
-      name: "bar · arrivare",
+      name: "acqua · oggi e la settimana, ieri il fantasma",
       label: "acqua",
       shown: "500 ml",
+      icon: { icon: "droplet" },
       color: "var(--macro-fat)",
-      data: { kind: "bar", v: 500, max: NEED, target: NEED },
+      data: [
+        { kind: "bar", v: 500, max: NEED, target: NEED },
+        { kind: "cells", cells: WEEK },
+      ],
+      marks: { ghost: 250 },
       ticks: [
         { v: 0, label: "0" },
-        { v: NEED, label: "bisogno 2,9 l" },
+        { v: 250, label: "ieri" },
+        { v: NEED, label: "2,9 l" },
       ],
     },
     {
-      name: "fan · previsione",
-      label: "consumo",
-      shown: "≈ 2.360 kcal",
-      color: "var(--kcal)",
-      data: { kind: "fan", done: 1070, plan: 1290, spread: 120, max: 2600 },
-      ticks: [
-        { v: 0, label: "0" },
-        { v: 1070, label: "finora 1.070" },
-        { v: 2600, label: "± 120" },
-      ],
+      name: "sonno · la notte sul solito, la qualità",
+      label: "sonno",
+      shown: "6 h 25",
+      icon: { icon: "moon" },
+      color: "var(--moment-dinner)",
+      data: { kind: "rail", spans: NIGHTS, axis: 960, usual: { from: 270, sd: 21 } },
+      marks: {
+        scale: { at: quality, of: 5, save: async (n) => (setQuality(n), null) },
+      },
+      ticks: HOURS,
     },
     {
-      name: "line · andamento",
+      name: "peso · l'andamento verso l'obiettivo, a digiuno",
       label: "peso",
       shown: "76,6 kg",
+      icon: { icon: "weight" },
       color: "var(--macro-protein)",
       data: { kind: "line", ys: WEIGHTS, goal: 72.3 },
-    },
-    {
-      name: "cells · sì o no",
-      label: "acqua, 7 giorni",
-      shown: "0 su 7",
-      color: "var(--macro-fat)",
-      data: {
-        kind: "cells",
-        cells: WATER7.map(([d, ml]) => ({ d, share: ml / NEED })),
-        more: WATER28.map((ml) => ({ d: "", share: ml / NEED })),
+      marks: {
+        flags: [{ key: "fasted", icon: { icon: "sunrise" }, label: "a digiuno" }],
       },
-    },
-    {
-      name: "rail · ritmo",
-      label: "notte",
-      shown: "00:00 → 06:25",
-      color: "var(--moment-dinner)",
-      data: { kind: "rail", spans: NIGHTS, axis: 960 },
       ticks: [
-        { v: 0, label: "20" },
-        { v: 240, label: "00" },
-        { v: 480, label: "04" },
-        { v: 720, label: "08" },
-        { v: 960, label: "12" },
+        { v: 0, label: "3 nov" },
+        { v: 11, label: "27 nov" },
       ],
     },
     {
-      name: "tank · scorta",
-      label: "creatina",
-      shown: "61 %",
-      color: "var(--muscle-legs)",
-      data: { kind: "tank", level: 0.61, history: STORES },
-    },
-    {
-      name: "ghost · confronto",
-      label: "mangiato · consumo",
-      shown: "+581 kcal",
-      color: "var(--kcal)",
-      data: { kind: "ghost", v: 3121, ghost: 2540, max: 3300 },
+      name: "cena × 2 · sul giorno, i suoi macro",
+      label: "cena del 26 nov",
+      shown: "904 kcal",
+      icon: { fam: "food", sub: "dinner" },
+      color: "var(--moment-dinner)",
+      data: [
+        { kind: "bar", v: 904, max: 2151, target: 2151 },
+        { kind: "parts", members: DINNER },
+      ],
+      marks: { times: "×2" },
       ticks: [
         { v: 0, label: "0" },
-        { v: 2540, label: "2.540" },
-        { v: 3300, label: "3.121" },
+        { v: 2151, label: "giorno 2.151" },
       ],
     },
     {
-      name: "parts · composizione",
-      label: "pranzo",
-      shown: "526 kcal",
-      color: "var(--moment-lunch)",
-      data: { kind: "parts", parts: parts(LUNCH) },
+      name: "creatina · le scorte, i giorni presi",
+      label: "creatina",
+      shown: "61 %",
+      icon: { group: "supplements" },
+      color: "var(--muscle-legs)",
+      data: [
+        { kind: "tank", level: 0.61, history: STORES },
+        { kind: "cells", cells: DAYS.map((d) => ({ d, share: 1 })) },
+      ],
     },
     {
-      name: "rows · da dove",
-      label: "proteine, 26 nov",
-      shown: "155,7 g",
-      color: "var(--macro-protein)",
-      data: { kind: "rows", rows: parts(PROTEIN) },
-    },
-    {
-      name: "band · dispersione",
-      label: "a letto",
-      shown: "00:30 ± 21 min",
-      color: "var(--moment-dinner)",
-      data: {
-        kind: "band",
-        points: [48, 47, 20, 50, 0, 46, 0],
-        mean: 30,
-        sd: 21,
-        axis: [-60, 120],
-      },
+      name: "bilancio · consumo contro mangiato, un asse",
+      label: "bilancio di oggi",
+      shown: "−1.001 kcal",
+      icon: { icon: "flame" },
+      color: "var(--kcal)",
+      data: [
+        { kind: "fan", done: 1070, plan: 1290, spread: 120, max: 2600 },
+        { kind: "fan", done: 308, plan: 1051, spread: 0, max: 2600, target: 2151 },
+      ],
+      marks: { estimate: true },
       ticks: [
-        { v: -60, label: "23:00" },
-        { v: 0, label: "00:00" },
-        { v: 60, label: "01:00" },
-        { v: 120, label: "02:00" },
+        { v: 0, label: "0" },
+        { v: 1359, label: "mangi 1.359" },
+        { v: 2600, label: "consumi 2.360" },
       ],
     },
     {
-      name: "skyline · giudizio",
-      label: "voto",
-      shown: "71",
-      color: "var(--moment-breakfast)",
+      name: "una serie, con la sua nota",
+      label: "Chest supp row, 28 set",
+      shown: "10×28 kg",
+      icon: { icon: "row" },
+      color: "var(--muscle-back)",
       data: {
-        kind: "skyline",
-        score: 71,
-        parts: [
-          { w: 0.39, s: 0.26 },
-          { w: 0.26, s: 1 },
-          { w: 0.11, s: 1 },
-          { w: 0.09, s: 1 },
-          { w: 0.09, s: 0.99 },
-          { w: 0.06, s: 1 },
-        ],
+        kind: "cells",
+        cells: [1, 2, 3].map((n) => ({ d: String(n), share: 1 })),
       },
-    },
-    {
-      name: "choice · scelta",
-      label: "ruolo",
-      shown: ROLE_WORD[role]!,
-      color: "var(--moment-" + role + ")",
-      data: {
-        kind: "choice",
-        icon: { fam: "food", kind: "meal", sub: role },
-        choose: { value: role, options: ROLES, save: kept(setRole) },
-      },
-    },
-    {
-      name: "scale · scala",
-      label: "qualità",
-      shown: quality + " su 5",
-      color: "var(--moment-dinner)",
-      data: { kind: "scale", at: quality, of: 5, save: kept(setQuality) },
-    },
-    {
-      name: "number · quanti",
-      label: "porzioni",
-      shown: "× " + servings,
-      data: { kind: "number", v: servings, prefix: "×", save: kept(setServings) },
-    },
-    {
-      name: "flag · sì o no",
-      label: "condizioni",
-      shown: fasted ? "a digiuno" : "non a digiuno",
-      color: "var(--herb)",
-      data: { kind: "flag", on: fasted, save: kept(setFasted) },
-    },
-    {
-      name: "note · nota",
-      label: "nota",
-      shown: note,
-      data: { kind: "note", text: note, save: kept(setNote) },
+      marks: { note: "abbasso il peso per cercare di farlo meglio" },
     },
   ];
 }
 
-export function TileSample() {
-  const samples = useSamples();
+function Levels({ t }: { t: One }) {
+  const { name, data2, ...rest } = t;
   return (
-    <section className="k-section g3" id="tile" aria-label="Tile">
-      <h2>Tile · 16 tipi, livelli 0 · 1 · 2</h2>
-      <div className="k-hrow" role="group" aria-label="Livello 1, tutti">
-        {samples.map((s) => (
-          <Tile key={s.name} {...s} level={1} />
-        ))}
-      </div>
-      {samples.map((s) => (
-        <div key={s.name} className="k-stack g1" role="group" aria-label={s.name}>
-          <span className="k-label">{s.name}</span>
-          <div className="k-line g2">
-            <Tile {...s} level={0} />
-            <Tile {...s} level={1} />
-          </div>
-          <Tile {...s} level={2} />
-        </div>
-      ))}
-    </section>
+    <div className="k-stack g1" role="group" aria-label={name}>
+      <span className="k-label">{name}</span>
+      <Tile {...rest} level={0} />
+      <TileGrid label={name}>
+        <Tile {...rest} level={1} />
+        <Tile {...rest} {...(data2 ? { data: data2 } : {})} level={2} />
+      </TileGrid>
+    </div>
+  );
+}
+
+function Part({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="k-stack g2">
+      <h3>{title}</h3>
+      {children}
+    </div>
+  );
+}
+
+/** A tile without its gallery-only fields. */
+const bare = ({ name: _n, data2: _d, ...t }: One) => t;
+
+export function TileSample() {
+  const [lit, setLit] = useState<string | null>(null);
+  const condensed = useCondensed();
+  return (
+    <PartLightContext.Provider value={{ lit, set: setLit }}>
+      <section className="k-section g3" id="tile" aria-label="Tile">
+        <h2>Tile · 10 strumenti, 6 segni</h2>
+        <Part title="Livello 0, tutti">
+          {[...SINGLES, ...condensed].map((t) => (
+            <Tile key={t.name} {...bare(t)} level={0} />
+          ))}
+        </Part>
+        <Part title="Livello 1, tutti">
+          <TileGrid label="Livello 1">
+            {SINGLES.map((t) => (
+              <Tile key={t.name} {...bare(t)} level={1} />
+            ))}
+          </TileGrid>
+        </Part>
+        <Part title="Condensati">
+          {condensed.map((t) => (
+            <Levels key={t.name} t={t} />
+          ))}
+        </Part>
+        <Part title="Ogni strumento, livelli 0 · 1 · 2">
+          {SINGLES.map((t) => (
+            <Levels key={t.name} t={t} />
+          ))}
+        </Part>
+      </section>
+    </PartLightContext.Provider>
   );
 }
