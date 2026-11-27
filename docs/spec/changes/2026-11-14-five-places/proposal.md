@@ -4107,7 +4107,7 @@
     (OBJ-08); (3) `sleep.bedAt`/`wakeAt` exist (0 of 47) while the night is read from the voce's
     start and end: one fact, two places; (4) a price in three places: `food.cents` (0 of 148),
     `product.cents` (3 of 92), the formati's price observations (80); (5) «word» is the instrument
-    of 18 rows now: it needs its tile kinds (a name, a state, a condition, a count) in Develop.
+    of 26 of the 91 rows now (28 objects): it needs its tile kinds (a name, a state, a condition, a count) in Develop.
 
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
