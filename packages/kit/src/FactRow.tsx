@@ -27,6 +27,11 @@ export type Fact = {
     save: (value: string) => Promise<string | null>;
     /** Already the drop-down (the gallery's held state). */
     open?: boolean;
+    /**
+     * A choice that may be not set (his §315): its word, the list's first choice; a pick saves
+     * "" (the caller clears it). None: every pick is a value.
+     */
+    none?: string;
   };
   /** It does not sit with the others: outlined «da controllare» (FD-08); the reason is the caller's tile. */
   doubt?: boolean;
@@ -126,6 +131,7 @@ export function ChoiceHold({
       onBlur={() => !busy && setEditing(false)}
       onKeyDown={(e) => e.key === "Escape" && setEditing(false)}
     >
+      {choose.none !== undefined && <option value="">{choose.none}</option>}
       {choose.options.map((o) => (
         <option key={o.value} value={o.value}>
           {o.label}
