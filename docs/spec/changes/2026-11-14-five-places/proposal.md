@@ -4483,6 +4483,101 @@
     fascia tinted (FD-35); creatina's days to empty as its index; the voto's columns cut by the
     ingredienti that cost the points (MOD-61 split); the bilancio's «now» a line across both.
 
+369. **27 Nov, his answer on §368 (verbatim):** «Ok, adesso hai semplicemente rimpicciolito e
+    fatto versioni così, però non è che vada così bene, poi son brutte. Non puoi prendere gli
+    stili che usiamo tuttora per le tile che ti ho confermato e vedere di copiare da lì?
+    Soprattutto per la palestra nella timeline e i pasti, eccetera. Va bene l'idea dei macro
+    come li hai messi, però a questo punto perché non mettere anche una barra per le calorie
+    con i consumi e anche gli stessi range per il pasto? Sarebbe utile fare la stessa cosa anche
+    per la giornata, dove devi mettere i consumi e i range buoni. Anche per i pasti puoi mettere
+    i range che poi determinano i voti, mettendo range decenti per quella porzione, per quelle
+    proporzioni di pasto. Gli ingredienti e gli elementi vanno indicizzati. Se tu tocchi, devi
+    creare un tasto apposito a parte che ti dica di andare all'elenco, perché tu in teoria devi
+    poter toccare i singoli ingredienti per vedere poi le selezioni cosa creano. Ti ricordi di
+    quella funzionalità? L'abbiamo implementata. Quindi tu devi mettere un'altra colonna di
+    tile per andare a linkare con le cose, con gli ingredienti nell'elenco. L'acqua non mi
+    piace. Il sonno, boh, più o meno, potresti farlo meglio. Il peso anche, potresti mettere in
+    trasparenza degli andamenti o le cose, insomma, a seconda degli obiettivi, insomma, cose
+    così. Anche la creatina non mi piace per niente, la preferisco come ora. Molti design che
+    hai fatto adesso son belli, perché non li riprendi? Non adesso, nel senso adesso, nel senso
+    prima, quelli che stanno tuttora nell'app.»
+    **Read as:** (1) the look is **copied from the pieces in the app he confirmed** — the gym in
+    the timeline (the session's box, its cube), the pasto's misure tiles, Nutrients, the
+    Andamento tiles — not redrawn smaller; (2) kept: the macros as bars cut by ingredienti;
+    (3) added: a **kcal bar with the spend (consumo) and the ranges**, for the pasto and for the
+    day; (4) the pasto gets **ranges for its portion**, the ones its voto is judged on (a domain
+    rule: FD-35 today gives a meal a fascia for protein only); (5) a member's tap lights what it
+    makes in every bar (the feature built, PartLight) and **a separate column of tiles links
+    each member to its page in the Elenco**; (6) acqua rejected, sonno to improve, peso with its
+    trends and goals in transparency, creatina **as it is now** (the Andamento tank tile).
+
+370. **27 Nov, the plan for §369** (Claude's; the domain rule is his, asked). **Reading list:**
+    his §367–§369; the pieces now in the app, photographed at 320 (`review/2026-11-27/tile/
+    now-andamento-320.png`, `now-bilancio-320.png`, kit photos `pasto-box`, `cosa-box`; the
+    session's cube, `review/2026-11-25/cube2/`): `Andamento` (the tile is the instrument: big
+    number, its ground, levels by dots; tank, glasses, threads, ground with goal and fan),
+    `Nutrients` kcal row with the balance (zones in colour, eaten solid, planned hatched, the
+    spend as a bracket with its ± and the zones' edges written), `MealBox` misure cells (icon ·
+    number · unit · chevrons over a bar split by kind), `CriteriaTiles`, `Cube`; FD-35.
+    **The rule:** the Tile is a **shell, never a look of its own**: each kind *is* one approved
+    piece, imported — §360–§368's drawings are dropped where a piece exists. Map:
+    kcal of the day and of a pasto → the `Nutrients` kcal row with its spend and its zones
+    (for the pasto: its share of the day's spend and its portion's ranges, below); macros → the
+    misure cells with each bar cut by ingredient (his «va bene l'idea dei macro»); members → the
+    ingredient rows as now (a tap lights what it makes in every bar, `PartLight`, built) plus
+    **a column of link tiles** to each one's page in the Elenco; the session → its box head in
+    the timeline (level 1) and its `Cube` (level 2); creatina → the Andamento tank tile as it
+    is; peso → the Andamento ground (line, the goal's band, the fan) with the trend and the
+    goal see-through; sonno → the Andamento threads, with the usual band and the quality;
+    acqua → the Andamento glasses as now (§368's rejected); voto → `CriteriaTiles`; the day
+    → the Andamento «Il giorno» tile with the kcal row and its balance.
+    **His to settle (Q-67), a domain rule (rule 1):** a pasto's ranges for its portion
+    (FD-35 judges a meal on protein only today). (a) recommended: the day's ranges scaled by
+    the pasto's share of the day's target (526 of 2.151 kcal = 24 %: its kcal, its macros'
+    and limits' zones are 24 % of the day's), so a pasto is judged on the same evidence as
+    the day; (b) a fixed share per ruolo (colazione · pranzo · spuntino · cena); (c) keep FD-35.
+    **Order:** Q-67 → the shell over the pieces in `/kit`, his things at 0 · 1 · 2, photos
+    → ② `PlanBox`.
+
+371. **27 Nov, his answer on Q-67 (verbatim, in the question dialog):** «Potremmo fare un misto
+    tra uno e due. Dipende anche molto dal tipo di contesto. Ecco, anche questo potremmo
+    metterlo in come valutiamo, nel senso in come calcoliamo questa cosa, cioè la
+    proporzionalità del pasto, perché potrebbe dipendere anche dalla valutazione che ne
+    facciamo. I range devono essere un riflesso per i pasti dei loro voti. I voti devono
+    contare molto del contesto: - Di quello che hai assunto - Di quello che hai consumato nella
+    giornata - Di quello che hai fatto prima, se hai fatto palestra, se hai fatto altre attività
+    - Se hai mangiato prima qualcos'altro. Se hai mangiato un cibo così un po' troppo così e
+    quindi devi bilanciarlo, eccetera. Perché, per esempio, se hai sbagliato con un pasto prima,
+    il pasto dopo che aggiusta le macro non deve essere valutato di nuovo male. Quindi deve
+    tenere conto di tutte queste cose, quindi va pensata bene. Cosa ne pensi? Cosa faresti anche
+    altro? Cosa terresti in conto? Anche perché questo, pensandoci, andrebbe applicato a molte
+    più altre cose. Cioè, hai bot in generale, gli andamenti.»
+    **Claude's proposal — «judge the move, not the plate»** (his word asked: it changes how
+    every voto is computed, MOD-43, FD-35, FD-50…54):
+    (1) **A pasto's ranges are what the day still needs when it is eaten:** the day's ranges,
+    moved by the spend so far and its forecast (MOD-54), minus what was eaten before it, shared
+    among the slots still to come by ruolo (his «misto tra uno e due»: the ruolo's share is the
+    prior, what really happened moves it). A pasto after an excess gets smaller or shifted
+    ranges, so the one that corrects scores well (his example).
+    (2) **Context moves them** (MOD-53, the contesto engine): after the gym (≤ 2 h) the protein
+    floor and the carbs go up; near sleep the kcal down; a long fast or a big spend (passi, a
+    tragitto a piedi) up. Each move is a named line in «Perché?».
+    (3) **The voto scores the move:** how far the day was from its ranges before the pasto and
+    after it (closer = better), together with the pasto's own quality criteria (densità,
+    limiti, qualità dei carboidrati e dei grassi), unchanged.
+    (4) **Stable:** a pasto is judged only on what came before it, never on what came after —
+    a later pasto never changes an earlier voto; the day's voto takes everything.
+    (5) **Shown in «Come valutiamo»:** «rispetto a: quello che restava» with its numbers (what
+    the day needed, what came before, the context lines), and on the pasto's kcal and macro
+    bars as their zones (his «i range un riflesso dei voti»).
+    (6) **The same for every target with a period:** water paced by the hour, protein and fibre
+    across the day, steps, a muscle's weekly serie (a session that trains the muscle left
+    behind scores higher), the creatina's doses; and **andamenti** judged on the trend towards
+    the goal, not day by day.
+    **What it must watch:** a pasto not logged makes «before» wrong → «non so» below coverage
+    (PRD-23); every number needs its «Perché?» line (PRD-20); planned pasti count as «after»
+    only in the forecast, never in a voto.
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

@@ -10,11 +10,18 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-- **Q-66** *(his 27 Nov §367: the instrument as the ground, words over it, more density; the
-  serie, the bilancio on one row, the parts on many bars)* Built §368 (`/kit` «Tile», photos
-  `LIFEOS/review/2026-11-27/tile/index.html`). His look: (a) **recommended** — take the eight
-  ideas of §368 into the tiles, then ② (`PlanBox` draws tiles, four real boxes); (b) another
-  round on the look first.
+- **Q-67** *(his answer 27 Nov, §371: «un misto tra uno e due… i voti devono contare molto del
+  contesto»)* Claude's proposal §371, «judge the move, not the plate»: a pasto's ranges = what
+  the day still needs (spend, eaten before, slots left by ruolo), moved by context (gym, sleep,
+  fast); the voto scores the move towards the day's ranges + the pasto's own quality; judged
+  only on what came before; shown in «Come valutiamo»; the same rule for every target with a
+  period and for andamenti. His word: (a) **recommended** — this, first for pasti, then a
+  change per other target; (b) only the ranges (1–2), voti unchanged; (c) something else.
+
+- **Q-66** *(his §369: «prendere gli stili che usiamo tuttora… copiare da lì»)* Plan §370: the
+  Tile a shell, each kind an approved piece imported (Nutrients' kcal row with spend and
+  zones, the misure cells, the ingredient rows + a link column, Andamento's tank · glasses ·
+  threads · ground, the Cube, CriteriaTiles). Next after Q-67.
 
 - **Q-59** *(his «yc» of 27 Nov took (a): the list is `deprecated-study.md` §1; what is left is
   since his 27 Nov «deve invece», `yc` covers deleting code and pages (git undoes it), so (a) is taken whole; since §348 no ⊕ links to `/aggiungi`)* His 27 Nov, inbox (verbatim): «cosi eliminiamo anche le vecchie pagine di modifica
