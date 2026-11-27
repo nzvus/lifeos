@@ -49,8 +49,12 @@ export function Timeline<R extends BoxEntry & { minute: number }>({
   gone?: boolean;
   /** The day's last minute (the boundary of the next one), for the end band. */
   end?: number;
-  /** Where a stretch with nothing leads: the meal missing at that hour, else ⊕. */
-  gap?: (from: number, to: number) => { href: string; what: string };
+  /** What fills a stretch with nothing: the missing meal's form (`href`), else the add opened
+   *  in place under it (`panel`, Q-58 (a)). */
+  gap?: (
+    from: number,
+    to: number,
+  ) => { what: string } & ({ href: string } | { panel: ReactNode });
   /** A closed part's words («3 voci · 1.016 kcal») and icons, from its rows. */
   sum?: (rows: R[]) => { text: string; icons: GlyphOf[] };
   /** What shares the first line with «Orari» (the day's filters): one line, not two. */
@@ -59,6 +63,8 @@ export function Timeline<R extends BoxEntry & { minute: number }>({
   const [times, setTimes] = useState(false);
   // Parts he opened or closed; the others follow `firstOpen`.
   const [flip, setFlip] = useState<Record<string, boolean>>({});
+  // The empty time whose add is open in place (one at a time).
+  const [adding, setAdding] = useState<string | null>(null);
   const toggle = () => setTimes(!times);
   const mode = times ? "times" : "compact";
   const line = now && (
@@ -99,15 +105,19 @@ export function Timeline<R extends BoxEntry & { minute: number }>({
   const empty = (from: number, to: number, key: string) => {
     if (!gap || to - from < GAP_MIN) return;
     const g = gap(from, to);
+    const open = adding === key;
     out.push(
       <EmptyTime
         key={key}
         minutes={to - from}
         label={F.hm(to - from) + " senza niente"}
-        href={g.href}
         what={g.what}
+        {...("href" in g
+          ? { href: g.href }
+          : { open, onOpen: () => setAdding(open ? null : key) })}
       />,
     );
+    if (open && "panel" in g) out.push(<div key={key + ":add"}>{g.panel}</div>);
   };
   // Parts already passed with nothing in them, one after the other, make one band.
   let blank: Part[] = [];

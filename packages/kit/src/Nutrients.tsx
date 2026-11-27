@@ -153,7 +153,7 @@ export function Nutrients({
                     <span className="k-sofar" style={{ left: kcal.spend.sofar }} />
                   )}
                   <span
-                    className="k-gap"
+                    className="k-kgap"
                     style={{
                       left: kcal.spend.gap.left,
                       width: kcal.spend.gap.w,

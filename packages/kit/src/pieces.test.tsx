@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Banner } from "./Banner";
 import { Box } from "./Box";
-import { DayPart } from "./DayPart";
+import { DayPart, EmptyTime } from "./DayPart";
 import { DateNav } from "./DateNav";
 import { Nutrients } from "./Nutrients";
 import { Composer } from "./Composer";
@@ -519,7 +519,7 @@ describe("Why (PAT-51) and Unknown (PAT-55)", () => {
   });
 });
 
-describe("NavBar (PAT-01, PAT-60)", () => {
+describe("NavBar (PAT-01)", () => {
   const hrefs = {
     elenco: "/oggi/elenco",
     piano: "/oggi/piano",
@@ -528,7 +528,7 @@ describe("NavBar (PAT-01, PAT-60)", () => {
     obiettivi: "/oggi/andamento/obiettivi",
   };
   it("the five places by action, Oggi in the middle, the open one ticked (ADR-0063)", () => {
-    const bar = html(<NavBar active="piano" hrefs={hrefs} addHref="/aggiungi" />);
+    const bar = html(<NavBar active="piano" hrefs={hrefs} />);
     expect(
       [...bar.matchAll(/class="k-place"[^>]*>.*?<\/svg><\/span>([^<]+)</g)].map(
         (m) => m[1],
@@ -536,18 +536,8 @@ describe("NavBar (PAT-01, PAT-60)", () => {
     ).toEqual(["Elenco", "Piano", "Oggi", "Andamento", "Obiettivi"]);
     expect(bar).toMatch(/href="\/oggi\/piano" aria-current="page"/);
   });
-  it("⊕ is a plain link, or the app's own link component when given", () => {
-    expect(html(<NavBar active="elenco" hrefs={hrefs} addHref="/aggiungi" />)).toMatch(
-      /<a class="k-add k-fab" href="\/aggiungi"/,
-    );
-    const Mine = ({ children, ...p }: { children: React.ReactNode; href: string }) => (
-      <a data-mine="yes" {...p}>
-        {children}
-      </a>
-    );
-    expect(
-      html(<NavBar active={null} hrefs={hrefs} addHref="/aggiungi" link={Mine} />),
-    ).toContain('data-mine="yes"');
+  it("no ⊕ (PAT-01, Q-58 (a)): everything is added in place", () => {
+    expect(html(<NavBar active="elenco" hrefs={hrefs} />)).not.toMatch(/k-fab|Aggiungi/);
   });
 });
 
@@ -732,6 +722,33 @@ describe("DateNav: every day opens in Oggi, a day to come too (PAT-97)", () => {
     expect(h).toContain('href="/oggi/2026-11-13"');
     expect(h).toContain('href="/oggi/2026-11-15"');
     expect(h).not.toContain("piano");
+  });
+  it("the page's add tile sits in the title's row, before the gear (Q-58 (a), PAT-100)", () => {
+    const h = renderToStaticMarkup(
+      <DateNav
+        day="2026-11-14"
+        today="2026-11-14"
+        hrefBase="/oggi/"
+        levelKey="t"
+        page={{ add: <button type="button">ADD</button> }}
+      />,
+    );
+    expect(h.indexOf("</h1><button")).toBeGreaterThan(0);
+    expect(h.indexOf("ADD")).toBeLessThan(h.indexOf("Profilo e impostazioni"));
+  });
+});
+
+describe("EmptyTime (VIS-62): a page that fills it, or the add opened in place (Q-58 (a))", () => {
+  it("with a page: a link; with onOpen: a button that says whether it is open", () => {
+    const link = renderToStaticMarkup(
+      <EmptyTime minutes={180} label="3 h senza niente" href="/x" what="+ Pranzo" />,
+    );
+    expect(link).toContain('<a href="/x">');
+    const open = renderToStaticMarkup(
+      <EmptyTime minutes={180} label="3 h" what="+ aggiungi" open onOpen={() => {}} />,
+    );
+    expect(open).toContain('<button type="button" aria-expanded="true">');
+    expect(open).not.toContain("<a ");
   });
 });
 

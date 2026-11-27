@@ -3937,6 +3937,35 @@
     whole (§105–§106). The free text, the padding and the misalignment on the photos he sent
     (VIS-111, W-12) come before any other polish when he resumes.
 
+347. **27 Nov, his answer to «what next» (verbatim): «in quest'ordine: 3 2 1 4», then «per il
+    resto yc».** The order: (1) Q-58 (a) — ⊕ out, an add tile at the head of the day and on each
+    empty time of the rail, opening in place ranked for the hour (build and show); (2) the rest
+    of W-10 — a cibo's box and an esercizio's voto read on open (§331), production timed first;
+    (3) the free text, padding and alignment on the current pages (§346, VIS-111, W-12); (4) W-12
+    kit-wide, then W-08. «per il resto yc»: Q-65 (a) (`ListHead` everywhere for «+ Nuovo …»),
+    built and shown on photos; Q-59 stays the list of `deprecated-study.md` §1 — deleting pages
+    is outside «yc», so the Aggiungi pages stay (unlinked) until his word on that list.
+
+348. **27 Nov, Q-58 (a) built: ⊕ out, the add in place** (his «odio il tasto + perché richiede
+    troppi caricamenti e troppe pagine. inoltre è brutto… sempre tutto in place»; PAT-01, PAT-10,
+    PAT-100, VIS-62, VIS-110). No ⊕ on any page (kit `NavBar`; its 80 px clearance at every page's
+    end and over the toast go too: a page now ends 16 px above the bar). A «+» tile beside the
+    gear in Oggi's title row opens, right under the header, the one search (`Find`) and the rows
+    ranked for the hour, «Tutti i tipi» folded with «Nuovo ingrediente · esercizio · tracker» at
+    its head; «+» turns to «×» and closes it. An empty time's «+ aggiungi» opens the same under
+    it, ranked for that time; «+ <pasto>» still opens the meal's form. The rows are read when it
+    opens (`addView`, ~40 ms locally), never with Oggi (W-10). In place the day's previsti and the
+    schede are not offered again (Oggi shows them: no repeats). Found on the way and fixed: since
+    #400 the kcal bar's deficit mark shared the class `.k-gap` with the empty time, so every empty
+    time was drawn over the timeline's filters (renamed `.k-kgap`). Photos (his data, 320/360/390):
+    `LIFEOS/review/2026-11-27/add-in-place/`. **Critic pass (named, not fixed):** (a) a row that
+    needs a form (a pasto, a peso) still opens its page — the forms in place are R-267 (h)'s next
+    step; (b) the rows are two-line Box cards, 8 of them ≈ 700 px at 320; (c) their metas («6 su
+    28 giorni», «20 in 7 giorni») are a meta line, not tiles (VIS-111); (d) the old `/aggiungi`
+    pages and the `@capture` slot stay until Q-59; (e) the panel at an empty time spans the full
+    width, not the rail's column. Pre-existing, not from this change: a React «unique key»
+    warning on every Oggi load (seen on main too).
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

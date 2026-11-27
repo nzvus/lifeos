@@ -10,15 +10,8 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-- **Q-65** *(27 Nov, ap; proposal §343 (a))* A list's «+ Nuovo …» is drawn three ways: the
-  dashed row (kit `Elenco`: cicli, tracker), the outlined button (esercizi, schede, obiettivi)
-  and `ListHead`'s «+» tile beside the search (cibi, pasti). All three now sit at the head
-  (VIS-110). One drawing for one idea? (a) **recommended**: `ListHead` everywhere — a head row
-  of tiles, the search then «+» (a list too short for a search gets only the «+» tile); the
-  button and the dashed row go. Built after your OK on photos. (b) the dashed row everywhere
-  (no search). (c) leave the three.
 - **Q-59** *(his «yc» of 27 Nov took (a): the list is `deprecated-study.md` §1; what is left is
-  his OK on it before any delete)* His 27 Nov, inbox (verbatim): «cosi eliminiamo anche le vecchie pagine di modifica
+  his OK on it before any delete — «per il resto yc» (§347) does not cover a delete; since §348 no ⊕ links to `/aggiungi`)* His 27 Nov, inbox (verbatim): «cosi eliminiamo anche le vecchie pagine di modifica
   dei cibi eccetera. inoltre molti riferimenti sono ancora a vecchie pagine dell'elenco, cosi
   come in aggiungi. tutte pagine deprecate. magari fai un controllo ed eliminale.» **Joins
   W-04** (his 15 Nov: «molte pagine hanno versioni deprecate… per modificare qualcosa
@@ -379,7 +372,14 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   logged changes (ADR-0065), by a migration dry-run on his export, SQL read by him before
   «migrate v2»; (b) each becomes a pasto of its own, the link dropped; (c) archived.
   *Built: `npm run variants:kin`; his run in production is under «Waiting for you».*
-- 2026-11-27 → his «per il resto yc» (proposal §334): (a), to build next in T3 (Oggi). **Q-58** (placed with W-07…W-11 in «Ready») His 27 Nov, inbox (verbatim): «odio il tasto + perché richiede troppi caricamenti e
+- 2026-11-27 → his «per il resto yc» (proposal §347): (a), to build (one drawing: `ListHead` everywhere, shown on photos). **Q-65** *(27 Nov, ap; proposal §343 (a))* A list's «+ Nuovo …» is drawn three ways: the
+  dashed row (kit `Elenco`: cicli, tracker), the outlined button (esercizi, schede, obiettivi)
+  and `ListHead`'s «+» tile beside the search (cibi, pasti). All three now sit at the head
+  (VIS-110). One drawing for one idea? (a) **recommended**: `ListHead` everywhere — a head row
+  of tiles, the search then «+» (a list too short for a search gets only the «+» tile); the
+  button and the dashed row go. Built after your OK on photos. (b) the dashed row everywhere
+  (no search). (c) leave the three.
+- 2026-11-27 → **built** (proposal §348; ⊕ out, «+» beside the gear and on empty times, in place). Earlier: his «per il resto yc» (proposal §334): (a). **Q-58** (placed with W-07…W-11 in «Ready») His 27 Nov, inbox (verbatim): «odio il tasto + perché richiede troppi caricamenti e
   troppe pagine. inoltre è brutto. per ora eliminalo direi e inserisci una tile di aggiunta
   nella timeline alla fine immagino per aggiungere, ne avevamo gia parlato. ovviamente sempre
   tutto in place.» **Joins PAT-01 + PAT-100** (no ⊕, no Aggiungi page, add where it will show:

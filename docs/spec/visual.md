@@ -166,8 +166,9 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   cards. A role's meals grouped only if adjacent and ≤ 60 min apart. [UI-77 «per i separé volevo delle
   barre con disegni» → agent, UI-89, UI-42] — Today: built (`DayPart`).
 - **VIS-62** Empty time ≥ 2 h passed: «una barra grigia sottile tratteggiata… se toccata può essere
-  riempita», offering «+ <the missing meal>» or «+ aggiungi» (PAT-10, MOD-51). [UI-77] — Today: built
-  (`EmptyTime`), not photographed since 30 Oct.
+  riempita», offering «+ <the missing meal>» (its form) or «+ aggiungi», which opens the add in
+  place under it, ranked for that hour (PAT-10, MOD-51, Q-58 (a)). [UI-77] — Today: built
+  (`EmptyTime`), photographed 27 Nov (`LIFEOS/review/2026-11-27/add-in-place/`).
 - **VIS-63** Week strip (look of PAT-54): on touch no ‹ › or «Oggi» button — swipe a week, the title
   opens the month, today a ring, «↩ oggi» only when away. Levels: 0 days · 1 thin bars under each number
   (per area) · 2 each day's 24-hour column (96 px, guides 6/12/18, now red). With a mouse small ‹ › and

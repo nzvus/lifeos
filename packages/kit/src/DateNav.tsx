@@ -69,6 +69,8 @@ export function DateNav({
     context?: string;
     /** A control of the page beside `context` (the day's «Giornata ▾»). */
     extra?: ReactNode;
+    /** A tile before the gear, in the title's row (the day's «+», Q-58 (a)). */
+    add?: ReactNode;
     settingsHref?: string;
   };
   /** Between the title and the week (the weather's line and its levels). */
@@ -174,6 +176,7 @@ export function DateNav({
                 {title}
               </button>
             </h1>
+            {page.add}
             <a
               className="k-btn icon"
               href={page.settingsHref ?? "/profilo"}

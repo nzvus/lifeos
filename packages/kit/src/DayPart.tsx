@@ -170,22 +170,34 @@ export function EmptyTime({
   minutes,
   label,
   href,
+  onOpen,
+  open = false,
   what,
 }: {
   /** How long nothing happened, for the bar's height. */
   minutes: number;
   /** «2 h 08 senza niente». */
   label: string;
-  href: string;
+  /** A page that fills it (the missing meal's form)… */
+  href?: string;
+  /** …or the add opened in place, under it (Q-58 (a)). */
+  onOpen?: () => void;
+  open?: boolean;
   /** «+ Pranzo», «+ aggiungi». */
   what: string;
 }) {
   return (
     <div className="k-gap">
       <span className="bar" style={{ height: Math.min(72, Math.max(28, minutes / 4)) }} />
-      <a href={href}>
-        {label} <b>{what}</b>
-      </a>
+      {onOpen ? (
+        <button type="button" onClick={onOpen} aria-expanded={open}>
+          {label} <b>{what}</b>
+        </button>
+      ) : (
+        <a href={href}>
+          {label} <b>{what}</b>
+        </a>
+      )}
     </div>
   );
 }
