@@ -110,7 +110,6 @@ export const training = {
   routine: {
     newTitle: "Nuova scheda",
     list: "Le tue schede",
-    shelf: "gli esercizi di una sessione, in ordine",
     none: "Ancora nessuna scheda: componila qui, o salvala da una sessione.",
     add: "+ Nuova scheda",
     name: "Nome della scheda",
@@ -126,8 +125,6 @@ export const training = {
       " · " +
       F.plural(uses, "volta", "volte") +
       " in 90 giorni",
-    /** Its box's line when the head already counts its esercizi (Deliver ③). */
-    used: (uses: number) => F.plural(uses, "volta", "volte") + " in 90 giorni",
     errors: {
       name: "Dai un nome alla scheda.",
       taken: "Hai già una scheda con questo nome.",

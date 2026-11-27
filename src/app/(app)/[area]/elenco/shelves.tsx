@@ -18,7 +18,7 @@ import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { addDays, logicalDay } from "@/core/engines/time";
 import { readRoutes } from "@/core/movement/routes";
-import { readPantry, SHOP_EVERY_DAYS, type PantryFood } from "@/core/pantry";
+import { readPantry, type PantryFood } from "@/core/pantry";
 import { Library } from "@/features/library/Library";
 import { stockWords } from "@/features/library/pantry";
 import { MODE_WORDS } from "@/features/movement-words";
@@ -71,19 +71,15 @@ export async function AreaShelves({
           })()
         : 0;
   let body: React.ReactNode;
-  let context: string;
   if (shelf === "dispensa") {
     const now = new Date();
     const foods = await readPantry(db, owner, today, now);
-    context = "cosa hai in casa · spesa ogni " + SHOP_EVERY_DAYS + " giorni";
     body = <Pantry foods={foods} />;
   } else if (shelf === "schede") {
     const routines = await readRoutines(db, owner, today, await readExercises(db, owner));
-    context = training.routine.shelf;
     body = <Routines routines={routines} />;
   } else if (shelf === "tragitti") {
     const routes = await readRoutes(db, owner, addDays(today, -90));
-    context = "quelli che fai spesso: da ⊕ basta un tocco";
     body = <Routes routes={routes} />;
   } else {
     const lib = await readLibrary(
@@ -99,7 +95,6 @@ export async function AreaShelves({
       // only the shown list is read and sent (W-10)
       LIST[shelf],
     );
-    context = lib.shelfLines[LIST[shelf]];
     body = (
       <Library
         {...lib.lists}
@@ -118,7 +113,9 @@ export async function AreaShelves({
   }
   return (
     <main className="k-page has-bd">
-      <PageHeader {...placeHead("elenco")} context={context} />
+      {/* no sentence under the title: the chip that is on names the shelf (his §346, image-2;
+          VIS-111) */}
+      <PageHeader {...placeHead("elenco")} />
       <AreaFilter area={area} hrefs={areaHrefs("elenco")} />
       <nav className="k-block" aria-label={"Elenchi di " + AREA_NAME[area]}>
         <div className="k-chips">
@@ -222,8 +219,9 @@ function Routines({ routines }: { routines: Awaited<ReturnType<typeof readRoutin
                   fam: "train",
                   of: { kind: "session" },
                   title: r.name,
-                  value: F.plural(r.exercises.length, "esercizio", "esercizi"),
-                  meta: w.used(r.uses),
+                  // the uses as the value, as an esercizio's and a cibo's (his §346: no loose
+                  // «n volte in 90 giorni»); its esercizi are the row it opens to
+                  value: F.plural(r.uses, "volta", "volte"),
                   href: "/corpo/scheda/" + r.id,
                 }}
               />
@@ -238,11 +236,12 @@ function Routines({ routines }: { routines: Awaited<ReturnType<typeof readRoutin
 function Routes({ routes }: { routes: Awaited<ReturnType<typeof readRoutes>> }) {
   return (
     <section className="k-section g2" aria-label="I tuoi tragitti">
+      {/* at the head, as the schede's «+ Nuova scheda» (VIS-110) */}
+      <a className="k-btn secondary" href="/corpo/tragitto/nuovo">
+        + Nuovo tragitto
+      </a>
       {routes.length === 0 ? (
-        <p className="k-help">
-          Ancora nessun tragitto. Aggiungi quelli che fai spesso; poi da ⊕ → Tragitto
-          basta un tocco.
-        </p>
+        <p className="k-help">Ancora nessun tragitto.</p>
       ) : (
         <List label="I tuoi tragitti">
           {routes.map((r) => (
@@ -272,9 +271,6 @@ function Routes({ routes }: { routes: Awaited<ReturnType<typeof readRoutes>> }) 
           ))}
         </List>
       )}
-      <a className="k-link" href="/corpo/tragitto/nuovo">
-        + Nuovo tragitto
-      </a>
     </section>
   );
 }

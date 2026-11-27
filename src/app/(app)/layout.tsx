@@ -4,6 +4,7 @@
  * Pages never mount them; which addresses show them is `features/shell/nav.ts`.
  */
 import { Suspense, type ReactNode } from "react";
+import { SidewaysWheel } from "@lifeos/kit";
 import { AppNav } from "@/features/shell/AppNav";
 
 export default function AppLayout({
@@ -18,6 +19,8 @@ export default function AppLayout({
     <div className="k-shell">
       {children}
       {capture}
+      {/* with a mouse, the wheel moves the sideways row it starts on (W-15) */}
+      <SidewaysWheel />
       <Suspense fallback={null}>
         <AppNav />
       </Suspense>
