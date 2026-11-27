@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   basesOf,
   canBeVariant,
+  expandParts,
   partsDiff,
   resolveParts,
+  variantAsKin,
   variantParts,
   type FamilyItem,
   type Part,
@@ -72,5 +74,55 @@ describe("variants (ADR-0060)", () => {
     expect(canBeVariant(items.get("x")!, items.get("food")!, items)).toBe(false);
     expect(canBeVariant(items.get("a")!, items.get("b")!, items)).toBe(false);
     expect(canBeVariant(items.get("x")!, items.get("x")!, items)).toBe(false);
+  });
+});
+
+// R-333, Q-60 (a): his old variant pasti become figli, the foods they count unchanged.
+describe("variantAsKin (R-333; MOD-23, ADR-0065)", () => {
+  const sum = (ps: readonly Part[]) =>
+    Object.fromEntries(ps.map((x) => [x.partItemId, Number(x.quantity)]));
+  const same = (baseId: string, baseParts: Part[], own: Part[]) => {
+    const resolved = variantParts(baseParts, own);
+    const { lines, figlio } = variantAsKin(baseId, baseParts, resolved);
+    const pasti = new Map<string, readonly Part[]>([
+      [baseId, baseParts],
+      ["kid", lines],
+    ]);
+    const expanded = expandParts("kid", (id) => pasti.get(id) ?? null);
+    expect(sum(expanded)).toEqual(sum(resolved));
+    return { lines, figlio };
+  };
+  it("a flavour that adds is a figlio: the base × 1 and what it adds (gelato al pistacchio)", () => {
+    const { lines, figlio } = same("gelato", base, [p("pistachio", "40")]);
+    expect(figlio).toBe(true);
+    expect(lines.map((l) => [l.partItemId, l.quantity])).toEqual([
+      ["gelato", "1"],
+      ["pistachio", "40"],
+    ]);
+  });
+  it("a food it raises is added by the difference (gelato al melone: whey 15 → 31)", () => {
+    const { lines } = same("gelato", base, [p("melon", "400"), p("whey", "31")]);
+    expect(lines.map((l) => [l.partItemId, l.quantity])).toEqual([
+      ["gelato", "1"],
+      ["whey", "16"],
+      ["melon", "400"],
+    ]);
+  });
+  it("a food removed or lowered: its own lines, the foods unchanged (purè e ragù)", () => {
+    const { figlio } = same(
+      "pure",
+      [p("potato", "300"), p("milk", "100")],
+      [p("ragu", "1"), p("potato", "", { removed: true }), p("milk", "50")],
+    );
+    expect(figlio).toBe(false);
+  });
+  it("another marca for a base food: its own lines", () => {
+    expect(
+      variantAsKin(
+        "gelato",
+        base,
+        variantParts(base, [p("whey", "15", { preferredProduct: "x" })]),
+      ).figlio,
+    ).toBe(false);
   });
 });

@@ -185,7 +185,9 @@ const DECLARED: CatalogTypeInput[] = [
     family: { rule: "variants" },
     lines: { type: "food" },
     capture: "composer",
-    verbs: [...ALL, "variant", "saveAs"],
+    // no «Variante»: genitori e figli (his §333, R-333); his old ones become figli
+    // (`npm run variants:kin`), read as variants until then (`family`)
+    verbs: [...ALL, "saveAs"],
     list: NAME,
     savedFrom: { kind: "meal", parts: "lines" },
     specialisation: "core/food",

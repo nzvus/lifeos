@@ -219,3 +219,40 @@ export function childrenOf(kin: ReadonlyMap<string, Kin[]>): Map<string, Kin[]> 
 export const NAME_MAX = 40;
 export const nameTooLong = (name: string, current?: string | null) =>
   name.length > NAME_MAX && name !== current;
+
+/**
+ * An old variant as kin (his 27 Nov §333, R-333, Q-60 (a): «adesso esistono genitori e figli, non
+ * "versioni"»): the lines it should hold so that `expandParts` gives what `resolveParts` gave.
+ * When it only adds to its base — every base food kept, same unit and marca, never less — it is a
+ * **figlio**: the base × 1, then what it adds (a food it raises, by the difference). Otherwise
+ * (a food removed or lowered, another marca) its resolved lines become its own: a pasto among
+ * them is then its parent line (Purè e Ragù: Ragù × 1, Purè × 1). Pure.
+ */
+export function variantAsKin(
+  baseId: string,
+  base: readonly Part[],
+  resolved: readonly Part[],
+): { lines: Part[]; figlio: boolean } {
+  const unit = (p: Part) => p.unit ?? "g";
+  const at = (p: Part) => resolved.find((r) => r.partItemId === p.partItemId);
+  const adds = base.every((b) => {
+    const r = at(b);
+    return (
+      !!r &&
+      unit(r) === unit(b) &&
+      productOf(r) === productOf(b) &&
+      Number(r.quantity ?? 0) >= Number(b.quantity ?? 0)
+    );
+  });
+  if (!adds) return { lines: resolved.map((p) => ({ ...p })), figlio: false };
+  const more = resolved.flatMap((r) => {
+    const b = base.find((x) => x.partItemId === r.partItemId);
+    if (!b) return [{ ...r }];
+    const d = +(Number(r.quantity ?? 0) - Number(b.quantity ?? 0)).toFixed(3);
+    return d > 0 ? [{ ...r, quantity: String(d) }] : [];
+  });
+  return {
+    lines: [{ partItemId: baseId, quantity: "1", unit: null, defaults: {} }, ...more],
+    figlio: true,
+  };
+}

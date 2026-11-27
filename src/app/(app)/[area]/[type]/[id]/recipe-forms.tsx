@@ -16,7 +16,7 @@ import type { RecipeChoice } from "@/core/food/choices";
 import { Composer, type MealState } from "@/features/food/Composer";
 import { addContext } from "../../../aggiungi/kinds";
 import type { NewFormRender } from "./new-forms";
-import { createSaved, createVariantSaved, replaceSaved } from "./recipe-actions";
+import { createSaved, replaceSaved } from "./recipe-actions";
 
 /** A saved meal's foods or typed totals as the composer's starting values. */
 function startFrom(r: RecipeChoice | undefined, name: string) {
@@ -43,10 +43,7 @@ async function SavedComposer({
   editing,
   backHref,
   action,
-  variantOf = null,
 }: {
-  /** «+ Variante»: the base it will follow (its name says so in the header). */
-  variantOf?: string | null;
   /** The saved meal it starts from (its own, when editing). */
   from: string | null;
   /** Editing `from` itself: keeps its name; else a new meal named by the person. */
@@ -76,13 +73,10 @@ async function SavedComposer({
       refs={{ targets, micros, weights: (await ownerClock()).weights }}
       roleBounds={roleBounds}
       initial={start.values}
-      backLabel={editing || variantOf ? (base?.name ?? "Pasto") : "Pasti salvati"}
+      backLabel={editing ? (base?.name ?? "Pasto") : "Pasti salvati"}
       backHref={backHref}
       action={action}
-      saved={{
-        name: start.values.recipeName,
-        ...(variantOf && base ? { variantOf: base.name } : {}),
-      }}
+      saved={{ name: start.values.recipeName }}
     />
   );
 }
@@ -90,17 +84,18 @@ async function SavedComposer({
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LIST = "/cibo/elenco?vista=pasti";
 
-/** `/cibo/pasto/nuovo`: «+ Nuovo pasto», «Parti da…» (`?da=`), «Variante» (`?variante=`). */
+/**
+ * `/cibo/pasto/nuovo`: «+ Nuovo pasto», «Parti da…» (`?da=`). No «Variante» any more: a pasto's
+ * kin are genitori e figli (his §333, R-333; ADR-0065).
+ */
 export const newRecipe: NewFormRender = (_back, q) => {
-  const base = q["variante"] && UUID.test(q["variante"]) ? q["variante"] : null;
-  const from = base ?? (q["da"] && UUID.test(q["da"]) ? q["da"] : null);
+  const from = q["da"] && UUID.test(q["da"]) ? q["da"] : null;
   return (
     <SavedComposer
       from={from}
       editing={false}
-      variantOf={base}
       backHref={from ? "/cibo/pasto/" + from : LIST}
-      action={base ? createVariantSaved.bind(null, base) : createSaved.bind(null, from)}
+      action={createSaved.bind(null, from)}
     />
   );
 };

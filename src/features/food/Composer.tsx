@@ -134,7 +134,7 @@ export function Composer({
   action: (state: MealState, data: FormData) => Promise<MealState>;
   /** A saved meal made or changed here (FOOD-42): its name, no day, no time, saved
    *  without logging anything; its foods are one serving. */
-  saved?: { name: string; variantOf?: string };
+  saved?: { name: string };
   /** Today and the timing (MOD-15): the time typed says eaten or planned. */
   when?: {
     today: string;
@@ -223,7 +223,7 @@ function Draft({
   } | null;
   roleBounds: RoleBounds;
   backHref: string;
-  saved: { name: string; variantOf?: string } | undefined;
+  saved: { name: string } | undefined;
   when:
     | {
         today: string;
@@ -425,11 +425,7 @@ function Draft({
               title={heading}
               context={(recipeMode
                 ? [
-                    saved?.variantOf
-                      ? "variante di " + saved.variantOf
-                      : estimate
-                        ? "stima a mano"
-                        : "pasto salvato",
+                    estimate ? "stima a mano" : "pasto salvato",
                     "una porzione " + F.num(totals["kcal"] ?? 0, "kcal"),
                   ]
                 : [
