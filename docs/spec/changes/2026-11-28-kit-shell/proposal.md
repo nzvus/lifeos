@@ -1,0 +1,139 @@
+# The kit shell — proposal
+
+**Zoom:** Z3 (patterns: how `PlanBox` draws a slot, PAT-102, PAT-105; the kit-wide checks of
+VIS-111) → Z5 (FD-55's kcal zones drawn). No Z2: the model is «one model»'s. No new look.
+**ORCA cells:** no new row. Read: the Instrument and Level columns of all 138 rows of
+`orca/attributes` (what the shell must draw). Changed at stop A only if a row's instrument
+has no approved piece (three word kinds, table 2).
+
+## Why (the user's words)
+- **27 Nov (five-places §354):** «ti ricordi il nostro obiettivo principale qual era? abbiamo
+  costruito un framework sull'astrazione» — a page-by-page pass «non ha senso… se non creiamo
+  un kit».
+- **27 Nov (§369):** «hai semplicemente rimpicciolito… son brutte. Non puoi prendere gli stili
+  che usiamo tuttora per le tile che ti ho confermato e vedere di copiare da lì? Soprattutto
+  per la palestra nella timeline e i pasti… perché non mettere anche una barra per le calorie
+  con i consumi e anche gli stessi range per il pasto?… Gli ingredienti e gli elementi vanno
+  indicizzati… devi mettere un'altra colonna di tile per andare a linkare con le cose, con gli
+  ingredienti nell'elenco… la creatina… la preferisco come ora. Molti design che hai fatto…
+  son belli, perché non li riprendi?… quelli che stanno tuttora nell'app.»
+- **27 Nov (§367):** «molte cose puoi sovrapporle… usare la trasparenza… più densità».
+- **27 Nov (W-12):** «tutte le tile prendono sempre tutto lo spazio in orizzontale, o si
+  adattano a altre tile.»
+- **28 Nov:** «continue» (after «one model» closed; BACKLOG «Ready» 2 is next).
+
+## Plan (28 Nov) — reading list, what it rests on, the stop
+**Read whole:** `archive/2026-11-14-five-places/distill.md`; that proposal's §354–§374;
+`visual.md`; `patterns.md`; `model.md`; `product.md`; `orca/attributes.md` and README;
+`.claude/rules/design.md`, `kit.md`, `spec.md`; `archive/2026-11-28-one-model/proposal.md` and
+`tables.md`; `bars-study.md` §21–§22; `andamento.md`; `BACKLOG.md` to «Waiting for you»; kit
+`PlanBox.tsx`, `MealBox.tsx`; `core/engines/view/box.ts`; `features/box/slots.ts`;
+`features/day/EntryRow.tsx`; `core/food/portion-read.ts`; the ten `rule-NN` memories.
+**Read at the lines cited:** `domains/food.md` FD-55; `nutrient-rows.ts` (the kcal row, its
+`zones` and `spend`); `Andamento.tsx` (its panels); `features/day/nutrients.ts` `mealL0`;
+`e2e/conformity-baseline.json`. **Photos opened (2):** `2026-11-27/tile/now-bilancio-320.png`,
+`2026-11-28/one-model/porzione-320.png`. **Not read:** `Cube.tsx`, `Nutrients.tsx`,
+`Criteria.tsx` bodies (the shell wraps them, it does not change them); the other domains.
+
+**It rests on:**
+- PRD-30 «a new piece copies the look of the pieces he approved; the kit is extracted from
+  them, never drawn new or shrunk» — and distill's loop: four Tile rounds rejected because each
+  was drawn beside the pieces, not from them.
+- §132 «one builder (`PlanBox`) draws a slot by its instrument, never by type; a type gives
+  only data»; PAT-102 «from `PlanBox`, never placed by the type».
+- §354 «`BOX_PLAN` drives level 1 only… `PlanBox` takes 5 shapes of the 12 instruments… So a
+  fact the plan has can still be drawn as a sentence».
+- §370 «the Tile is a shell, never a look of its own: each kind is one approved piece,
+  imported».
+- FD-55 «the kcal zones on a pasto's bar: not built»; MOD-64 «its range is the whole's range
+  × its share».
+- PRD-29 (nothing twice), PRD-31 (measured), VIS-111 (no loose text; a tile fills its row).
+
+## 1. What is there today (counted 28 Nov)
+- `orca/attributes`: 138 rows. By instrument (level 0 · 1 · 2): bar 37 (19 · 18 · 0), word 34
+  (10 · 20 · 4), cells 15 (9 · 6 · 0), parts 13 (0 · 13 · 0), rail 11 (7 · 4 · 0), skyline 11
+  (10 · 1 · 0), line 7 (2 · 5 · 0), rows 4 (0 · 0 · 4), fan 3 (1 · 2 · 0), band 1, tank 1,
+  ghost 1.
+- `PlanBox` has 5 slot shapes (`word`, `words`, `trend`, `nutrients`, `rows`) and **5 open
+  holes** a caller fills with its own drawing: `before`, `misure`, `between`, `children`,
+  `facts`. Every approved piece reaches a box through a hole, placed by the caller.
+- `EntryRow` (a voce on Oggi) picks one of **three boxes by what data it was handed**, so by
+  type: `MealBox` (pasto) · `PlanBox` with a `Cube` or an `Andamento` in `before`
+  (sessione, assunzione, pesata, sonno; acqua in its own `WaterRow`) · the old `Box` with
+  `EntryDetails` (every other voce: tragitto, passi, come stai, cucinato…).
+- The Elenco: `features/library/boxes.tsx` (553 lines) and `exercise-box.tsx` (283) fill the
+  same holes by hand.
+- So the look he approved is right, and the **wiring is by hand in four files**. A new type
+  has no path but a new hand-made branch — where the free text came from each time.
+
+## 2. The map — each instrument is a piece that exists (nothing drawn new)
+| Instrument | Rows | The approved piece (as it is now) | In `PlanBox` today |
+|---|---|---|---|
+| bar | 37 | the misure cell (`MisuraCell`: icon · number · unit · chevrons over its bar); for kcal the `Nutrients` kcal row (zones, planned hatched, the balance) | the `misure` hole |
+| skyline | 11 | the head's chip shut, `CriteriaTiles` open | ✓ a shape |
+| parts | 13 | the bars cut by member + `IngredientTable`; the `Cube` (serie); `KinRows` | holes |
+| cells | 15 | `Andamento` `strip` and `glasses` | the `before` hole |
+| rail | 11 | the Box's rail + `ClockPicker`; `Andamento` `threads` | a Box prop; a hole |
+| line | 7 | `Andamento` `ground` | `trend` → the old `Chart` door, not the approved look |
+| fan | 3 | `ground`'s fan; the kcal row's hatch | hole |
+| band | 1 | `threads`' usual band | hole |
+| tank | 1 | `Andamento` `tank` | hole |
+| ghost | 1 | the kcal row's balance; the `Cube`'s last time | hole |
+| rows | 4 (level 2) | `IngredientTable`; `Nutrients` «da dove» | `rows` → a `List` of old Box rows |
+| word: choice · number | 20 | `FactRow` (a tile, held to edit) | `facts` hole; `word` is a door with no edit |
+| word: scale · flag · note | 11 | **none approved** (§364's marks were rejected with the Tile) | — |
+| word: method | 3 | «Perché?» (PAT-51), never a tile | — |
+
+124 of 138 rows have an approved piece. The 11 «scale · flag · note» rows (qualità, RIR, NOVA,
+a digiuno, stima, nota…) have none: they stay as they are drawn today (a `FactRow` tile with
+its word) and are **not** redrawn in this change (group 3, with R-311's text tile).
+
+## 3. Options (Q-66)
+- **(a) recommended — the shell as plumbing, proven by equal photos.** `PlanSlot` gets one
+  shape per instrument, each *holding* the approved piece's own data type and drawing that
+  piece unchanged; `PlanBox` places slots by PAT-102/105's zones; the five holes close one by
+  one; `planSlots` refuses a fact with no shape; `EntryRow`'s three branches and the Elenco's
+  two files become data. **No gallery of new tiles, no stop B on a new look:** the approved
+  boxes (pasto, ingrediente, esercizio, sessione, assunzione, acqua, pesata, sonno) must come
+  out **pixel-equal** before and after (memory pixel-compare-before-after). The only new
+  sights are his §369 asks: the kcal row's zones and spend on a pasto (§4), the column of link
+  tiles (§5). Then the two checks kit-wide (§6). Most coherent with PRD-30, §132, §370 and
+  rule 1 (abstract first); the largest slice; nothing for him to look at until the two sights.
+- **(b) only the two sights and the checks**, no plumbing. Cheaper now; but the next types
+  (group 3) are again hand-made branches — the loop distill names.
+- **(c) nothing here; go to 1b** (the other budgets). The shell is what groups 3–5 wait for.
+
+## 4. The pasto's kcal row (FD-55's zones; Q-72 for the spend)
+The piece exists: a picked «kcal» misura opens `Nutrients`' kcal band; `mealL0` hands it
+`{v, t: the day's target}` — no `zones`, so no ruler and no verdict (the kcal tile reads
+«591 kcal —» on `porzione-320.png`). The portion already holds the kcal range (centre c, ±15 %
+ottimo, ±40 % ok). **Build:** `mealL0` hands `kcal.t = c` and `kcal.zones` from the portion,
+as it does for the macros — the tile gets its chevrons, the band its ruler. Data only.
+**The spend (Q-72, his «con i consumi»):** (a) recommended — the day's spend × the pasto's
+share (E × c ÷ T), drawn by the same balance channel (dashed mark, ± band, bracket with its
+number): MOD-64's rule on the spend, one number more, no new piece; (b) what he spent since
+the pasto before (by the hour) — closer to «quello che hai consumato», but it needs the
+spend by the hour for every past day and reads badly for a breakfast; (c) zones only on a
+pasto, the spend only on the day.
+
+## 5. The link column (§369)
+`IngredientTable` already takes a row's `href` and draws a link in the row. His words ask for
+the tap on a row to light what it makes (built, `PartLight`) and «un'altra colonna di tile» to
+go to the thing. **Build:** the link as its own last tile of each row (the actions' `link`
+icon), in every members table (ingredienti, a sessione's esercizi, a scheda's). Shown at 320
+before the push (design.md rule 1).
+
+## 6. The checks kit-wide (W-12, VIS-111)
+`measureConformity` runs on pages with a baseline. **Build:** the same measures on the `/kit`
+gallery (every piece, 390 and 320): text outside a tile, a tile row narrower than its parent;
+the baseline only shrinks.
+
+## Not in this change
+- Any new tile look; the «scale · flag · note» words; a text or multi-choice tile (R-311).
+- The types left (group 3), the day's card (4), the pages (5); MOD-64's other budgets (1b).
+- Level 2 as a page: PAT-105 «everything is in the box» — the 4 «rows» slots open in the box.
+
+## Stop
+- **Stop A (now):** his word on Q-66 (the option) and Q-72 (the spend on a pasto).
+- **Stop B:** only the two new sights (§4, §5), as photos of the real boxes at 320 with his
+  data. The plumbing has no stop: equal photos are its proof, reported with the numbers.

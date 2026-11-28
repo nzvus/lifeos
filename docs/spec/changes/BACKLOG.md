@@ -14,6 +14,17 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   Tile a shell, each kind an approved piece imported (Nutrients' kcal row with spend and
   zones, the misure cells, the ingredient rows + a link column, Andamento's tank · glasses ·
   threads · ground, the Cube, CriteriaTiles). Next after Q-67.
+  **Asked 28 Nov in the open change** (`2026-11-28-kit-shell/proposal.md` §2–§3): (a)
+  **recommended** — the shell as plumbing: `PlanBox` takes one slot shape per instrument, each
+  drawing its approved piece unchanged; the approved boxes come out pixel-equal; the only new
+  sights are the pasto's kcal zones and the link column; (b) only those two sights and the
+  kit-wide checks; (c) nothing here, go to 1b.
+
+- **Q-72** *(his §369: «una barra per le calorie con i consumi e anche gli stessi range per il
+  pasto»)* What «i consumi» are on one pasto's kcal bar (kit-shell proposal §4): (a)
+  **recommended** — the day's spend × the pasto's share (MOD-64's rule on the spend), drawn by
+  the balance channel the day's bar has; (b) what he spent since the pasto before; (c) zones
+  only on a pasto, the spend only on the day.
 
 - **Q-59** *(his «yc» of 27 Nov took (a): the list is `deprecated-study.md` §1; what is left is
   since his 27 Nov «deve invece», `yc` covers deleting code and pages (git undoes it), so (a) is taken whole; since §348 no ⊕ links to `/aggiungi`)* His 27 Nov, inbox (verbatim): «cosi eliminiamo anche le vecchie pagine di modifica
