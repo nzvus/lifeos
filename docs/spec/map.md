@@ -43,7 +43,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
 | `app/(app)/kit/clock-sample.tsx` | 21 | ClockPicker, Field | — | 1 |
-| `app/(app)/oggi/day-page.tsx` | 801 | AreaFilter, Box, CriteriaPick, DateNav, DayHero, DayHeroLead, Nutrients, NutrientsL0, PageSwipe, PartsBand | 2 form | 2 |
+| `app/(app)/oggi/day-page.tsx` | 797 | AreaFilter, Box, CriteriaPick, DateNav, DayHero, DayHeroLead, Nutrients, NutrientsL0, PageSwipe, PartsBand | 2 form | 2 |
 
 ### features/account (5)
 | component | lines | kit pieces | by hand | routes |
@@ -70,7 +70,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ### features/food (6)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/food/Composer.tsx` | 749 | Box, Field, Nutrients, PageHeader | 6 input | 8 |
+| `features/food/Composer.tsx` | 746 | Box, Field, Nutrients, PageHeader | 6 input | 8 |
 | `features/food/EstimateFields.tsx` | 81 | Field | — | 8 |
 | `features/food/FoodSearch.tsx` | 137 | Find, Glyph | — | 8 |
 | `features/food/IntakeForm.tsx` | 124 | Field, PageHeader | 1 form | 1 |

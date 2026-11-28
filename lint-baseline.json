@@ -194,7 +194,7 @@
   },
   "src/features/day/score.ts": {
     "lifeos/no-type-key-compare": {
-      "count": 13
+      "count": 11
     }
   },
   "src/features/food/IntakeForm.tsx": {

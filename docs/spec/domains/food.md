@@ -90,7 +90,7 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
 | kcal (T = the day's target) | < 0.9 T | 0.9–0.95 T | **0.95–1.05 T** | 1.05–1.1 T | > 1.1 T | > 1.25 T* | the app's edges (FD-30 «*»); his 15 Nov «la barra delle calorie dovrebbe colorarsi anche lei in base ai range»; `kcalRange` |
 | protein g | < 0.83 W | 0.83–1.6 W | **1.6–2.2 W** (2.3–3.1 × lean mass) | 2.2–3.0 W | > 3.0 W | — | EFSA 2012; Morton 2018 doi:10.1136/bjsports-2017-097608; Helms 2014 doi:10.1186/1550-2783-11-20 |
 | fat g | < 15 % E | 15–20 % E | **20–35 % E** | 35–40 % E | > 40 % E | — | EFSA 2010 doi:10.2903/j.efsa.2010.1461 |
-| carbs g | < 3 W | — | **3 W – 60 % E** (5–7 W hard day) | 60–65 % E | > 65 % E | — | EFSA 2010; Thomas 2016 doi:10.1249/MSS.0000000000000852 |
+| carbs g | < 3 W | — | **3 W – 60 % E** (5 W, never past 45 % E, on a day with a sessione fatta or prevista: «yc» on Q-71 (a)) | 60–65 % E | > 65 % E | — | EFSA 2010; Thomas 2016 doi:10.1249/MSS.0000000000000852 |
 | fibre g | < 10/1 000 E | 10–14/1 000 E | **≥ 14/1 000 E and ≥ 25** | > 60 g | — | — | EFSA 2010; IOM 2005; Reynolds 2019 |
 | free sugars g | — | — | **< 5 % E** | 5–10 % E | > 10 % E | > 20 % E* | WHO 2015 |
 | saturated g | — | — | **< 10 % E** | 10–12 % E | > 12 % E | — | WHO 2023 |
@@ -135,21 +135,32 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
 | density | 30 | NR = mean share of daily reference per 100 kcal over the present nutrients (protein × quality 1 / 0.8 / 0.6, unknown 0.7; fibre, K, Ca, Fe, Mg, A, C, D, folate, omega-3), each ≤ 100 %; part = min(1, NR ÷ (4 × 100 / day kcal)); needs ≥ 6 of 11 | NRF9.3, Drewnowski 2009 |
 | limits | 20 (locked) | each of free sugars, sodium, SFA, trans vs the WHO daily limit shared by the meal's kcal (≥ 10 % of the day's limit): 1 at it, 0 at twice; the worst decides | WHO 2015/2023 |
 | valore | 10 | NR per € of 100 kcal vs the catalog median: 0.5 at the median, 1 at ≥ 2×; priced foods only | Drewnowski 2010 doi:10.3945/ajcn.2010.29300 |
-| fit | 10 | the role's meals of the day vs the blocco's share (FD-24): kcal ±15 % → 1, ±65 % → 0; protein ≥ 85 % → 1, < 35 % → 0; mean | the goal |
+| porzione | 14 | FD-55: kcal and the four macros against the pasto's share of the day's ranges (model `food` v3; replaces «fit» 10 and «timing» 4, «yc» on Q-69 (a), 28 Nov) | the goal; ISSN 2017 |
 | carbs quality | 8 | mean of whole/intrinsic share (≤ 30 % → 0, ≥ 75 % → 1) and carbs per g fibre (≥ 25 → 0, ≤ 10 → 1); from 5 g carbs | Liu 2023 |
 | fat quality | 7 | unsaturated ÷ saturated (≤ 0.5 → 0, ≥ 2 → 1); from 3 g fat | AHA 2017 |
 | satiety | 7 | mean of protein (1 → 0, 6 g → 1) and fibre (0.3 → 0, 2 g → 1) per 100 kcal | Holt 1995 |
 | variety | 4 | food groups with ≥ 10 % of kcal: 1 → 0.25, 2 → 0.6, 3 → 0.85, 4+ → 1; one-food meal: none | — |
-| timing | 4 | within 2 h after a session: protein ÷ (0.3 g/kg or 25 g); within 2 h before bed (FD-61): ≤ 20 % of the day's kcal → 1, ≥ 40 % → 0; else none | ISSN 2017 |
 
 - **FD-52** A nutrient counts in a part only when the foods carrying it make ≥ 80 % of the meal's kcal; a
-  part left out is named («senza: valore, adatto al blocco»). [meal-score §8, MOD-43] — Today: built.
+  part left out is named («senza: valore, porzione»). [meal-score §8, MOD-43] — Today: built.
 - **FD-53** The composer shows «come sarà» and ranks «Pasti adatti» by voto; the proposal engine (MOD-51)
   reads the same. [FOOD-01, FOOD-14] — Today: built in the composer.
 - **FD-54** The day voto's food parts: «obiettivi del giorno» (40) = the mean of each macro's and limit's
   fascia score with the micros as one item (FD-41 applies); «distribuzione proteine» (15) = eaten meals with
   ≥ 0.3 g/kg protein (25 g without a weight), three or more full, none with fewer than two meals (Areta
   2013). [ranges §5, meal-score §9 «DAY v2», FOOD-10] — Today: built (micros' coverage as FD-41 not).
+
+- **FD-55** **«Porzione»: a pasto's ranges in its day** (MOD-64; his §369, §371; «yc» on Q-69…Q-71, 28 Nov).
+  A ruolo's pasti of a day are one part. Share u = the median of the ruolo's share of the day's kcal over
+  his last 8 days with it (≥ 1 200 kcal eaten; from 3, else 1 ÷ the day's ruoli). Centre c = T (FD-20; the
+  week's, BD-31) − the day's other pasti (fatto and previsto, before and after; on a day still going, shared
+  by u with the ruoli still to come), kept within 0,5–1,5 × u × T, ≤ 0,2 × T in the 2 h before bed.
+  Ranges: kcal ottimo ±15 % of c, ok ±40 %; each macro FD-31's zones × c ÷ T, proteine and fibre the lower
+  zones only; floors: proteine 0,25 g/kg unless a spuntino, 0,3 within 2 h after a sessione, carboidrati
+  0,5–1 g/kg 1–3 h before one (fatta or prevista). So FD-12's hints and FD-35's ranges are judged here,
+  and FD-24's slot share judges no more. Criterion = the mean zone score (FD-30) of kcal and the four
+  macros; limiti and micro keep the pasto's own kcal share. The numbers are the app's (FD-30 «*»). — Today:
+  built (`core/food/portion*.ts`; Oggi's voto and macro chevrons); the kcal zones on a pasto's bar: not built.
 
 ## 7. Caffeine, creatine and assunzioni
 - **FD-60** A dose is the compound on the line (mg caffeine, g creatine per 100 × grams), never a name; a
@@ -167,21 +178,15 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   in calo da 3 giorni»), and on a session. Supersedes «days ≥ 3 g of 28» (FOOD-02, FOOD-18, ranges §5).
   [FOOD-40, compounds §5; Hultman 1996 doi:10.1152/jappl.1996.81.1.232; Kreider 2017
   doi:10.1186/s12970-017-0173-z] — Today: built; water note on early weigh-ins not built.
-- **FD-64** An assunzione refers to a **pasto salvato** (one ingrediente or a few, with its dose: 1 capsula, 3 g),
-  proposed as one at ≤ 4 kcal/100 (EU «energy-free», Reg. (EC) 1924/2006 Annex) or carrying
-  caffeine/creatine, always editable; one tap logs dose × 1 (capture «quick», MOD-01) with no role and no
-  voto, counted in nutrients, compounds and fluids; taken inside a pasto it stays a riga; logged alone with
-  > 20 kcal/100 it asks once «ha calorie: lo segno come pasto?». The `intake` flag on an ingrediente
-  (`intake_item`) goes: WHEN a flagged ingrediente exists THEN it becomes a pasto salvato of that ingrediente. [FOOD-03,
-  FOOD-05, FOOD-44, objects §4 §5 §9.4; his «yc» q2, 20 Nov: his 52 assunzioni already point to pasti
-  salvati] — Today: built on the flag (`core/food/intake.ts`); the move to pasti salvati in Deliver ④, with
-  the dock and the search row that offer them (proposal §124).
-  *Since the five-places change —* adds (his §240, «togliere… le calorie dalle assunzioni»): an assunzione's row in the
-  Elenco shows no kcal.
-  *Since the five-places change —* adds (his «yc» on Q-30 (1)(4), 24 Nov): proposed, never forced; any compound of FD-65
-  joins the trigger. An assunzione lacks a role, a voto, the energy strip, kcal on its row and a
-  composer; it has a dose with its name, one tap, its compound's line on the day, «presa · non
-  presa» per day and an optional daily goal (OBJ-02's rows ATT-13, ATT-14, ATT-63, ATT-64).
+- **FD-64** An assunzione refers to a **pasto salvato** (one ingrediente or a few, with its dose and the
+  dose's name: 1 capsula, 3 g), proposed, never forced, at ≤ 4 kcal/100 (EU «energy-free», Reg. (EC)
+  1924/2006 Annex) or carrying a compound of FD-65, always editable; one tap logs dose × 1 (capture «quick»,
+  MOD-01); counted in nutrients, compounds and fluids; inside a pasto it stays a riga; logged alone with
+  > 20 kcal/100 it asks once «ha calorie: lo segno come pasto?». It lacks a role, a voto, the energy strip,
+  kcal on its row (the Elenco's too, his §240) and a composer; it has its compound's line on the day, «presa
+  · non presa» per day and an optional daily goal (ATT-13, ATT-14, ATT-63, ATT-64). The `intake` flag
+  (`intake_item`) goes: a flagged ingrediente becomes a pasto salvato of it. [FOOD-03, FOOD-05, FOOD-44; his
+  «yc» q2, 20 Nov; Q-30 (1)(4), 24 Nov] — Today: built on the flag (`core/food/intake.ts`); the move in Deliver ④.
 - **FD-65** **Composti**, a group beside Vitamine e Minerali, per 100 with its source, shown only where
   present: caffeine (mg), creatine (g), taurine (mg); another (beta-alanine, L-carnitine,
   glucuronolactone) joins only when a food of his carries it (PRD-02). Each is judged like a limit
@@ -253,4 +258,3 @@ Mean across brands, formats inside meals (x06) · macros judged by origin or abs
 DIAAS (x07) · receipt and label-photo reading (x01, c10) · a pantry that plans: stock, days left,
 to buy, best-before, places, minimums, batches, value at home (x03) · accounts, bank/PayPal
 import (x02) · hunger 1–5 (x09) · adjustable voto weights «Come valutiamo» (x10).
-

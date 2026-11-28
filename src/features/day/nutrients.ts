@@ -8,6 +8,8 @@
  * them apart, else the total without zones (the ranges are for free ones).
  * Pure: tested without a browser.
  */
+import type { Portion } from "@/core/food/portion";
+import { hardDay } from "@/core/food/portion-day";
 import {
   F,
   type BoxEntry,
@@ -90,7 +92,11 @@ export function presentDay(
   );
   const v = (r: Record<string, string>, f: string) => Number(r[f] ?? 0);
   const kcal = targets?.kcal ?? v(eaten, "kcal") + v(planned, "kcal");
-  const basis: DayBasis | null = kcal > 0 ? { weightKg, kcal } : null;
+  // FD-31's carbs floor on a day with a sessione (Q-71 (a))
+  const basis: DayBasis | null =
+    kcal > 0
+      ? { weightKg, kcal, hardDay: hardDay([...day.timed, ...day.untimed]) }
+      : null;
   const zones = (r: (b: DayBasis) => Range) => (basis ? { zones: r(basis).zones } : {});
   const RANGE = {
     protein: proteinRange,
@@ -474,6 +480,8 @@ export function mealL0(
   weightKg: number | null = null,
   /** E5's micro targets: the day's need next to each of the meal's micros. */
   microTargets: readonly MicroTarget[] | null = null,
+  /** Its ranges in its day (FD-55): the zones its «porzione» is judged on; none: the old shares. */
+  portion: Portion | null = null,
 ): NutrientsData | null {
   if (meal.kind.key !== "meal") return null;
   const v = (f: string) => Number(lineTotals(meal.lines, servingsOf(meal))[f] ?? 0);
@@ -507,9 +515,11 @@ export function mealL0(
       v: v(f),
       t: targets?.[f] ?? null,
       ...(known ? { parts: kinds[f] } : {}),
-      ...(key === "protein"
-        ? mealProteinZones(weightKg)
-        : share(key, weightKg, dayKcal, v("kcal"))),
+      ...(portion
+        ? { zones: portion.ranges[f].zones }
+        : key === "protein"
+          ? mealProteinZones(weightKg)
+          : share(key, weightKg, dayKcal, v("kcal"))),
       ...(known ? NOTE[f]() : {}),
     })),
     ...(micros ? { micros } : {}),

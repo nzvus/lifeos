@@ -13,9 +13,10 @@ const w = (d: number, min: number, max: number) => ({ default: d, min, max });
 export const FOOD: ScoringModel = {
   id: "food",
   domain: "food",
-  version: 2,
-  // v2: five parts more (the developer's ticks on the proposals, 2026-10-25).
-  date: "2026-10-25",
+  version: 3,
+  // v2: five parts more (2026-10-25). v3: «fit» and «timing» become «portion» (FD-55, MOD-64;
+  // his «yc» on Q-69 (a), 28 Nov): a pasto against its share of the day's ranges.
+  date: "2026-11-28",
   parts: [
     {
       key: "density",
@@ -37,10 +38,10 @@ export const FOOD: ScoringModel = {
       why: "Useful nutrients per euro.",
     },
     {
-      key: "fit",
-      ref: ["context"] as const,
-      weight: w(10, 0, 30),
-      why: "kcal and protein against the block's shares.",
+      key: "portion",
+      ref: ["history", "context"] as const,
+      weight: w(14, 0, 30),
+      why: "Its kcal and macros against its share of the day's ranges: his usual share, moved by the day's other meals, a session near it and the hour of bed.",
     },
     {
       key: "carbsQuality",
@@ -65,12 +66,6 @@ export const FOOD: ScoringModel = {
       ref: ["fixed"] as const,
       weight: w(4, 0, 15),
       why: "Food groups in the meal.",
-    },
-    {
-      key: "timing",
-      ref: ["context"] as const,
-      weight: w(4, 0, 15),
-      why: "Protein after training; a light meal near bedtime.",
     },
   ],
   sources: [

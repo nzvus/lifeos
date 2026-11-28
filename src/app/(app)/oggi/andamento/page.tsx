@@ -186,7 +186,6 @@ export default async function AndamentoPage({
             estimates,
             micros,
             null,
-            null,
             known.weights,
             valueRefFor(targets.get(d.day) ?? null),
           ),

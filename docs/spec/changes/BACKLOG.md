@@ -10,14 +10,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-- **Q-67** *(his answer 27 Nov, §371: «un misto tra uno e due… i voti devono contare molto del
-  contesto»)* Claude's proposal §371, «judge the move, not the plate»: a pasto's ranges = what
-  the day still needs (spend, eaten before, slots left by ruolo), moved by context (gym, sleep,
-  fast); the voto scores the move towards the day's ranges + the pasto's own quality; judged
-  only on what came before; shown in «Come valutiamo»; the same rule for every target with a
-  period and for andamenti. His word: (a) **recommended** — this, first for pasti, then a
-  change per other target; (b) only the ranges (1–2), voti unchanged; (c) something else.
-
 - **Q-66** *(his §369: «prendere gli stili che usiamo tuttora… copiare da lì»)* Plan §370: the
   Tile a shell, each kind an approved piece imported (Nutrients' kcal row with spend and
   zones, the misure cells, the ingredient rows + a link column, Andamento's tank · glasses ·
@@ -39,7 +31,10 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 **The open work of five-places (closed 28 Nov), by dependence** — each item with its § in
 `archive/2026-11-14-five-places/distill.md` («What stands» and the OPEN lines of its passes);
 its `tasks.md` is history. The W-nn below join the group they belong to.
-1. **The model** (§372, Q-67): the open change `2026-11-28-one-model`.
+1. **The model** (§372): done for the pasto, 28 Nov (`archive/2026-11-28-one-model`; MOD-64, FD-55).
+   1b. MOD-64's other budgets, each with its own counted rule (`archive/2026-11-28-one-model/tables.md` §3): a
+   sessione's sets per muscle against what the week still needs; passi by the hour; the night
+   against caffeine at bed, a late pasto, an evening sessione (TR-33's night wired).
 2. **The kit shell**: the approved pieces as tile kinds, `PlanBox` drawing every instrument at
    every level; the loose-text and fill-the-row checks kit-wide (W-12, Q-66).
 3. **The types left**: sessione and esercizio wherever they appear, the gym mode from the
@@ -268,6 +263,10 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 
 ## Decided by Claude
 
+- **One model closed** (28 Nov, his «yc» on the report; undo: `git mv` the folder back from `archive/`, revert the spec commit on PR #407): the criterion's word stays «porzione» (his §369) though «porzioni» is the «× 1,5» of a pasto — «quota» if he finds it reads twice; the floor stays 0,5 × his usual share (39 of his 274 voti drop a band, proposal «The effect»); FD-64 rewritten shorter with every fact kept, to hold `food.md` in its 260 lines.
+
+- **One model, the numbers of FD-55** (28 Nov, his «yc» on Q-69…Q-71; undo: revert the engine commit on PR #407, the model goes back to `food` v2): the centre kept within 0,5–1,5 × the usual share; kcal ottimo ±15 %, ok ±40 % (the old «adatto al piano» edges); proteine and fibre without upper zones on one pasto; without 3 days of history the share is 1 ÷ the day's ruoli; near bed the centre ≤ 20 % of the day; the carbs «hard day» floor on a day with a sessione. Why: each reuses a number already in the spec (FD-51's fit and timing, FD-35, FD-12, FD-31) rather than a new one. The other budgets (sessione in the week, passi, caffeine, sleep) are not built here: «Ready» group 1b.
+
 - **ORCA Define round 1** (proposal §354–§357, undo: revert #405's commits): 80 new attribute rows (ATT-66…144), OBJ-79 «voce» (his pick), consiglio a tile (his pick); stop A closed, Develop next.
 
 - **His «yc» of 27 Nov on §354's conflicts** (proposal §355, undo there): the signal key `motion`; «percorso» for the object in the app (pages `/corpo/percorso/…`), «tragitto» for the voce; `bedAt`/`wakeAt` kept as v1 copies; a typed price is his §221, not a conflict.
@@ -384,6 +383,11 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 
 
 ## Done
+
+- **Q-69, Q-70, Q-71** — 28 Nov, his «yc»: (a) on the three (one-model proposal «His word on stop A»; `delta.md` MOD-64, FD-55).
+
+- **Q-67** — 28 Nov: absorbed by Q-69…Q-71 (stop A of «one model», `tables.md`): his §371 answer
+  and Claude's «judge the move, not the plate» are weighed there against the tables and his export.
 
 - **Q-68** — 28 Nov, his «yc»: (a) on all three (proposal §374): the change folded and
   archived, #406 docs only, `/tune-rules` after. 

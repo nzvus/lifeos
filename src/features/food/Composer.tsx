@@ -298,10 +298,7 @@ function Draft({
         )["kcal"] ?? null)
       : null;
   // The meal's score as it is built (E7 FOOD; Oggi scores the logged meal the same way).
-  const score =
-    estimate || !refs
-      ? undefined
-      : composerScore(lines, by, servings, refs, slot, totals);
+  const score = estimate || !refs ? undefined : composerScore(lines, by, servings, refs);
   const scanHref =
     "/cibo/cibo/nuovo?torna=" +
     encodeURIComponent(backHref.replace("/aggiungi?", "/aggiungi/pasto?"));

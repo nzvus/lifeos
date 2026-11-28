@@ -4,11 +4,11 @@
 |---|---|---|---|---|---|---|---|---|---|---|
 | ATT-01 | OBJ-01 | ruolo (colazione · pranzo · spuntino · cena) | meal.role | category | name | word | 0 | — | ✓ | FD-10; 285/315 (silhouette, VIS-41) |
 | ATT-02 | OBJ-01 | ora | — | time | rhythm | rail | 0 | — | ✓ | MOD-10; 306/315 |
-| ATT-03 | OBJ-01 | kcal | — | amount | reach | bar | 0 | target | ✓ | FD-20, bars-study §22.1 |
-| ATT-04 | OBJ-01 | macro (proteine · carboidrati · grassi · fibre) | — | amount | reach | bar | 0 | target | ✓ | VIS-50, bars-study §22.1 |
+| ATT-03 | OBJ-01 | kcal | — | amount | reach | bar | 0 | fascia | ✓ | FD-20, bars-study §22.1; FD-55 (its share of the day, one-model) |
+| ATT-04 | OBJ-01 | macro (proteine · carboidrati · grassi · fibre) | — | amount | reach | bar | 0 | fascia | ✓ | VIS-50, bars-study §22.1; FD-55 (its share of the day, one-model) |
 | ATT-05 | OBJ-01 | voto | — | score | verdict | skyline | 0 | fascia | ✓ | FD-50…54, VIS-43 |
 | ATT-06 | OBJ-01 | righe | — | composition | composition | parts | 1 | — | ✓ | MOD-11; 1111 righe |
-| ATT-07 | OBJ-01 | limiti (zuccheri liberi · saturi · sale) | — | amount | reach | bar | 1 | mean | ✓ | FD-33, FD-36 |
+| ATT-07 | OBJ-01 | limiti (zuccheri liberi · saturi · sale) | — | amount | reach | bar | 1 | fascia | ✓ | FD-33, FD-36; FD-55 (its share of the day, one-model) |
 | ATT-08 | OBJ-01 | porzioni | meal.servings | amount | name | word | 1 | — | ✓ | FD-93; 200/315 |
 | ATT-11 | OBJ-01 | costo | — | amount | source | rows | 2 | — | ◐ | FD-80…84 (prices on 65 formati) |
 | ATT-12 | OBJ-01 | da dove (ingredienti per macro) | — | composition | source | rows | 2 | — | ✓ | bars-study §22.1 |
@@ -139,3 +139,4 @@
 | ATT-142 | OBJ-79 | stima (affidabilità) | — | presence | name | word | 0 | — | ◐ | VIS-23; 29 under 1; inherited by every voce (OBJ-79, his «yc» 27 Nov, proposal §357); absorbs ATT-09 (meal.estimated) and ATT-67 (intake.estimated), retired by his pick of 27 Nov (proposal §359) |
 | ATT-143 | OBJ-79 | origine (un passo di ciclo · dal Piano) | — | category | name | word | 0 | — | ◐ | PL-33; 34 steps, 0 blocchi on voci; inherited by every voce (OBJ-79, his «yc» 27 Nov, proposal §357) |
 | ATT-144 | OBJ-79 | contesto (prima o dopo l'allenamento · a digiuno) | — | category | name | word | 1 | — | ✓ | MOD-53, PAT-33; inherited by every voce (OBJ-79, his «yc» 27 Nov, proposal §357); absorbs ATT-10 (a pasto's contesto), retired by his pick of 27 Nov (proposal §359) |
+| ATT-145 | OBJ-01 | micro (n su m) | — | amount | reach | cells | 1 | fascia | ◐ | as ATT-57 at the pasto's share of the day's kcal; his §372 «vale anche per i micronutrienti»; FD-55 |
