@@ -56,6 +56,15 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
   test fails. [his «yc» q10, 20 Nov, proposal §122] — Today: built (`QUESTIONS`, `questionOf`, `INSTRUMENT_OF`
   in `core/engines/view/readings.ts`; `questions.test.ts` reads the table).
 
+- **MOD-62** **An activity is built like the pasto** (his §284, «ap yc» Q-42 (a),
+  `activity-study.md` §2): every activity type (sessione, percorso, passi, a run, a walk, chores)
+  has **lines** (esercizi with their sets; tratti with distance and time; none for passi), a
+  registry rule for **what the lines add up to** (lavoro: volume, sets per muscle, e1RM, time under
+  effort, distance, energy — as ingredients add up to nutrienti), a **voto** by criteria, a saved
+  one with varianti (scheda, percorso; «Parti da»), and its place in time as a **movement window**
+  it details (reframe §12, BODY-31). The box, the instruments and the cuts are the same for every
+  activity (MOD-02, PAT-30). WHEN an activity type lacks its lines' rule THEN a test fails.
+
 ## 2. Voce (an entry)
 - **MOD-10** A voce: `type, start, end?, day (logical, boundary 04:00), status, values, lines[],
   parent?, links[], source, confidence, note`. Status: previsto · fatto · saltato.
@@ -95,6 +104,14 @@ assunzione is a pasto salvato logged with its dose (FD-64; the `intake_item` fla
   has variants since R-333), never inferred from the parent's catalog. [needs n03]
 - **MOD-22** Prices are observations (formato, shop, day, cents); price per kg is derived.
   Formats inside meals and the mean across brands wait for a real case. [x06, c08]
+
+- **MOD-23** **Kinship of pasti** (his §157, «yc» §158; ADR-0065): a pasto's parent
+  is one of its lines — another pasto × a multiplier — and a pasto may have several. Every reader
+  of a pasto's foods expands parent lines (× k, depth ≤ 3, never a loop), so a change to a parent
+  reaches every child. WHEN every food of P is in C at P's quantity × one common k (±2 %, same
+  unit) THEN P is a parent of C with k; only the largest such P are kept; a found link is stored
+  once as a parent line, the foods unchanged and logged. Kinship is never deleted by hand. A voce
+  already logged never changes (ADR-0007). [his 21 Nov, §157]
 
 ## 4. Piano: blocks and cycles (replaces «Model»)
 - **MOD-30** A **ritmo** (stored as a `block`; the word «blocco» is off the screens) = what (a
@@ -150,8 +167,31 @@ assunzione is a pasto salvato logged with its dose (FD-64; the `intake_item` fla
 - **MOD-43** **Voto**: declared parts, each a metric against its fascia, with weight and source;
   versioned; a part without coverage is left out and said. One scale: ≥ 70 · ≥ 40 · < 40.
   [PROD-13, content §3] — Today: one engine (`core/engines/judgements`), parts per domain.
+  *Since the five-places change —* adds (his «yc» on Q-49 (a), 25 Nov, proposal §297–§298; `voti-study.md`): each part
+  declares what it is judged against — fixed (evidence, the same for everyone) · personal (his
+  weight, need, goal) · history (his mean, trend, last times) · context (the plan, the hour, the
+  training) · self (his word) · voto (another voto); two or more = a combination, the worse
+  counts. «Perché?» and the open voto name it (`REFERENCE_WORDS`). Every voto, open, lets one
+  criterion be picked, showing what it measures, its reference and the value against it, as the
+  pasto does. Built: the field and the words (`core/engines/judgements/model.ts` `Reference`,
+  `features/progress/models.ts`); the pick in every `Box`: R-298 (2).
+  *Since the five-places change —* adds (R-298 (3), proposal §307): a history reference may carry his usual range of
+  the criterion's score — the middle half of his own recent scores, from four up — drawn as a
+  bracket over the bar; none without the data (PRD-22). Built for the sonno's regularity
+  (`usualBand`, `features/day/score.ts`).
 - **MOD-44** **Decision**: what formulas must not rewrite (a closed day, a frozen target, a
   skipped voce), stored as rows. [concepts §9]
+
+- **MOD-61** **A whole's voto from its parts** (§140–§141): a part and its whole are
+  scored by the same model, and the whole's criterion inputs are its parts' amounts added up (a
+  meal ← its righe: density, limits, quality from totals, per kcal the kcal-weighted mix — exact
+  today in `core/food/score.ts`); the same for a sessione ← its esercizi (progression, volume,
+  effort, rests over their sets: an esercizio gets its own voto), a day ← its voci, a period ← its
+  days (Andamento). The engine gives each part's share of each criterion's input, so a view draws
+  the link (VIS-107); only the last step (a cap, a ramp) is the whole's own. WHEN a whole is judged
+  THEN each part's share of each criterion is known, or the criterion says it is not split.
+  [his 21 Nov: «i singoli ingredienti hanno voti, quindi si dovrebbe partire da quelli»; «esercizi
+  singoli… le sessioni quindi sono loro aggregati… vale anche… sull'andamento»]
 
 ## 6. Horizontal engines (PROD-41: «motori che agiscono pervasivamente dappertutto»)
 - **MOD-50** **Progresso**: for any type with `comparable`, compare a voce with past voci in
@@ -161,6 +201,13 @@ assunzione is a pasto salvato logged with its dose (FD-64; the `intake_item` fla
 - **MOD-51** **Proposta** (prefill): every new voce starts from what he usually does at this
   time for this type (values, quantity, time, next object of a ciclo); every blocco proposal
   comes from the same engine. [n01, n06, n09]
+  *Since the five-places change —* changes (his «yc» on Q-50 (a), 25 Nov, proposal §310; `standards-study.md`): a
+  voce's numbers (quantity, load, reps, rest, time, duration) start from the object's
+  **standard** — his own value when he set one; else the median of his last 8 uses in the same
+  context (a food by the meal's role, an esercizio by scheda and position), from 3 up; else the
+  median of his last 8 in any context, from 3 up; else his last one; else the type's default,
+  shown as «stima» (PRD-22). Never the last single value when 3 or more exist. One engine
+  (`core/engines/standard`); every prefill reads it.
 - **MOD-52** **Consiglio** (advice): a sentence when a metric is outside its fascia or a goal
   is off pace, with the fix as one tap (add, move, swap). Never more than one per box.
   [n06, PROD-41]
@@ -181,6 +228,13 @@ assunzione is a pasto salvato logged with its dose (FD-64; the `intake_item` fla
   — Today: built for views from a request (`core/engines/view`, slices 1–3a of #371); the lint
   guard not built.
 - **MOD-55** Correlations: only the 6 default pairs, shown after ≥ 3 months of data. [n08, x08]
+
+- **MOD-63** **Contesto drawn twice** (his §284, Q-44 (a); extends MOD-53, reframe
+  §14): one engine gives, for any time, the **signals** at it — caffeine in the body, protein in
+  the hours before and after, creatine stores, last night's sleep, each muscle's recovery since
+  its last load, movement — measured in the past, projected from the previsti in the future. Drawn
+  on the day as **lanes** beside the rail (one look for every signal), and in a voce's open box as
+  one row of tiles **«al momento»**, each signal's value at the voce's time, judged by its fascia.
 
 ## 7. Time relations
 - **MOD-60** Relations are declared on types and computed, never typed: before/after with a gap

@@ -36,6 +36,22 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Ready, in order
 
+**The open work of five-places (closed 28 Nov), by dependence** — each item with its § in
+`archive/2026-11-14-five-places/distill.md` («What stands» and the OPEN lines of its passes);
+its `tasks.md` is history. The W-nn below join the group they belong to.
+1. **The model** (§372, Q-67): the open change `2026-11-28-one-model`.
+2. **The kit shell**: the approved pieces as tile kinds, `PlanBox` drawing every instrument at
+   every level; the loose-text and fill-the-row checks kit-wide (W-12, Q-66).
+3. **The types left**: sessione and esercizio wherever they appear, the gym mode from the
+   cube; percorso · tragitto, passi and movement; misure; come stai; ciclo, ritmo, obiettivo as
+   boxes; assunzioni → pasti salvati (a data migration).
+4. **The summary pieces**: the day's card, the lanes of signals and «al momento», the dock with
+   anything, the add in place redone (W-16).
+5. **The pages**: Piano (a future day of Oggi, the ritmo's sheet, the three shapes of
+   «planned», the time mode), Andamento and Obiettivi redone whole; Q-59's deletes.
+6. **Data and small**: voti against common sense, a production timing of the Elenco (W-10),
+   «stima»'s two meanings (Q-39), the rest's +30 s (Q-48), the week strip (VIS-63).
+
 - **The map (refinement of 27 Nov, his rule: raw → placed → formalized; proposal §332).** Every
   open item belongs to one of five threads; within a thread, the order below. The threads follow
   Q-41 (a) (the types first, then the pages) and Q-45 (a) (the gym, then percorsi and passi).
@@ -494,7 +510,7 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   (design.md rule 3).
 
 - 2026-11-25 → his «yc» (proposal §310): (a), the «Di solito» Box (PAT-107) and MOD-51 reading the standard; built in slices on #392. **Q-50** R-296 (c), the standards in the Elenco (proposal §309, study
-  `changes/2026-11-14-five-places/standards-study.md`): what he usually uses (quantity, load,
+  `changes/archive/2026-11-14-five-places/standards-study.md`): what he usually uses (quantity, load,
   reps, rest, time), set by him > learnt in its context (the median of the last 8, the meal's
   slot, the scheda) > «stima». How does he see and edit it? (a) one «Di solito» Box on every
   object page, a tile per number, edited in place (recommended) · (b) the learnt value as the
@@ -531,7 +547,7 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   so, its «passo carico» set to 5 fixes it (one field on the exercise; Claude cannot write
   production).
 
-- 2026-11-25 → `changes/2026-11-14-five-places/voti-study.md` (proposal §295); his pick on its §5 is Q-49. **Q-46** (*his «procedi yc», 25 Nov: (a), the study first*) His 25 Nov (proposal §291): «per quanto riguarda i voti quando ci sono anche andamenti e
+- 2026-11-25 → `changes/archive/2026-11-14-five-places/voti-study.md` (proposal §295); his pick on its §5 is Q-49. **Q-46** (*his «procedi yc», 25 Nov: (a), the study first*) His 25 Nov (proposal §291): «per quanto riguarda i voti quando ci sono anche andamenti e
   monitoraggi… devono essere strutturati in modo diverso, tenendo ben conto questi dati che sono
   funzione del contesto piuttosto che costanti… ogni cosa può avere sia voti di dati costanti o
   voti dati da medie e monitoraggi… Anche loro combinazioni… dovremmo rivedere il tutto». A model
@@ -542,7 +558,7 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   touched; (c) leave the voti as they are until the instruments are done.
 
 - 2026-11-24 → his «ap yc» takes (a) on each; delta MOD-62, MOD-63, PAT-106 (proposal §285). **Q-42…Q-45** His §284 (sessions rethought, activities abstracted like the pasto, the effects over
-  time): the study `changes/2026-11-14-five-places/activity-study.md` §6. Q-42 the model (a) one
+  time): the study `changes/archive/2026-11-14-five-places/activity-study.md` §6. Q-42 the model (a) one
   attività family like the pasto (recommended) · (b) separate types · (c) windows only. Q-43 the
   session's instrument (a) one tile with pivot chips over the cube (recommended) · (b) levels · (c)
   one tile per cut. Q-44 the effects (a) one context engine, lanes on the day + «al momento» tiles
