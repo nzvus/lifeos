@@ -3,7 +3,7 @@
  * by a long press, the values with one «da controllare» (FD-08), the ingredients table. Each section is photographed in CI
  * (e2e/kit.spec.ts, PAT-94).
  */
-import { FactRow } from "@lifeos/kit";
+import { FactRow, InfoTile } from "@lifeos/kit";
 import { ClockSample } from "./clock-sample";
 import { ChoiceSample } from "./choice-sample";
 import { IngredientSample } from "./ingredient-sample";
@@ -45,9 +45,7 @@ export function EditSections() {
                 { key: "nova", label: "NOVA", shown: "1" },
               ]}
             />
-            <p className="k-infotile doubt" role="note">
-              <b>Da controllare</b>: più zuccheri che carboidrati
-            </p>
+            <InfoTile title="Da controllare" text="più zuccheri che carboidrati" doubt />
           </div>
         </div>
       </section>

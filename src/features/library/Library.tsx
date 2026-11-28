@@ -14,6 +14,7 @@ import { useState } from "react";
 import {
   Box,
   F,
+  InfoTile,
   List as KitList,
   MealBox,
   SortChips,
@@ -24,7 +25,7 @@ import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
 import { FoodPlanBox } from "./boxes";
 import { ExercisePlanBox } from "./exercise-box";
-import { MealKin } from "./MealKin";
+import { mealKin } from "./meal-kin";
 import { MealIngredients } from "./MealIngredients";
 import { MakeInPlace } from "./MakeInPlace";
 import { mealSlots } from "@/features/box/meal";
@@ -432,9 +433,9 @@ function List({
         onChange={(s) => setSort(s as SortKey)}
       />
       {rows.length === 0 ? (
-        <p className="k-infotile">
-          {query ? "Nessun risultato con queste parole." : "Ancora niente qui."}
-        </p>
+        <InfoTile
+          text={query ? "Nessun risultato con queste parole." : "Ancora niente qui."}
+        />
       ) : (
         // 10 rows, then «+10» at the end (PAT-40, his §239); a new search or sort starts again.
         <KitList key={tab + sort + query} label={TABS[tab].label}>
@@ -480,26 +481,28 @@ function List({
                       ),
                     }
                   : {})}
-                between={
-                  server.kin &&
-                  !r.meal.estimate && (
-                    <MealKin
-                      id={r.meal.id}
-                      kin={r.meal.kin}
-                      pasti={pasti}
-                      server={server.kin}
-                      onChild={setQuery}
-                      onGo={(name) => {
-                        setQuery(name);
-                        document
-                          .querySelector(
-                            '.k-section[aria-label="Catalogo"] input[type="search"]',
-                          )
-                          ?.scrollIntoView({ block: "start", behavior: "smooth" });
-                      }}
-                    />
-                  )
-                }
+                // its kin as data: the box draws the rows (PAT-103, PAT-108)
+                {...(server.kin && !r.meal.estimate
+                  ? {
+                      bands: [
+                        mealKin({
+                          id: r.meal.id,
+                          kin: r.meal.kin,
+                          pasti,
+                          server: server.kin,
+                          onChild: setQuery,
+                          onGo: (name) => {
+                            setQuery(name);
+                            document
+                              .querySelector(
+                                '.k-section[aria-label="Catalogo"] input[type="search"]',
+                              )
+                              ?.scrollIntoView({ block: "start", behavior: "smooth" });
+                          },
+                        }),
+                      ],
+                    }
+                  : {})}
               />
             ) : r.exercise ? (
               // An esercizio opens in place (PAT-30 level 1, Deliver ③): facts, e1RM trend.

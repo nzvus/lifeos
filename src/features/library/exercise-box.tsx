@@ -9,6 +9,7 @@
 import {
   F,
   FactRow,
+  InfoTile,
   PlanBox,
   type BoxEntry,
   type Fact,
@@ -281,11 +282,11 @@ export function ExercisePlanBox({
         first: "guide",
         panel: (p) =>
           p ? (
-            <p className="k-infotile">{x.guide ?? B.noGuide}</p>
+            <InfoTile text={x.guide ?? B.noGuide} />
           ) : routines.length ? (
             <FactRow facts={routines} label={B.routines} />
           ) : (
-            <p className="k-infotile">{training.exercise.notInRoutine}</p>
+            <InfoTile text={training.exercise.notInRoutine} />
           ),
       }}
     />

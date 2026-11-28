@@ -250,6 +250,33 @@ server call). **Options:**
 Claude takes **(a)** next, in this order: `Load` → the note → the drinks → kin → barcode; then
 `planSlots` refuses a fact with no shape and `EntryRow`'s three branches hand data.
 
+## `between` closed (28 Nov, his third «yc» took (a)) — task 4e
+- **28 Nov (verbatim):** «yc» — after the plan above; so option (a), in the order given.
+- **Built:** `PlanBox` takes `bands: PlanBand[]` — `{kin}` (`KinRows`' own props), `{barcode}`
+  (`BarcodeBand`'s), `{steps}` (an `ActionRow` of steppers), `{note}` (`InfoTile`, the one new
+  kit piece: the doubt's `<p>` lifted as it was, also used where a feature wrote that `<p>` by
+  hand — the Elenco's empty list, a cibo's «Usato in», an esercizio's guide; the gallery's
+  sample). `between` is gone from `PlanBox` and `MealBox`: **no hole left takes a drawing**
+  but `halves.panel` (a band's content by the misura picked; PAT-105) and `MealBox`'s
+  `ingredients`. State moved to the feature: `useDrinkSteps` (the water's timers),
+  `useCodeBand` (the camera, what was asked), `mealKin` (a plain function: `KinRows` keeps
+  its own state, so no hook and no row component in `Library`). `Load` and `on-open.tsx` are
+  deleted: the cibo reads in an effect on `onOpened` and the page's stamp, as the esercizio.
+- **Proof:** in the kit, the four bands through the old hole and as data: 6.036 bytes, equal
+  (a temporary test, deleted); `plan-box.test.tsx` keeps «each band is its piece's own markup,
+  in order, after the facts and before the actions». In the app at 320, the open box's zones
+  before and after (`LIFEOS/review/2026-11-28/kit-shell/bands.mjs`): cibo «Fiocchi d'avena»
+  24.861 bytes, pasto «Porridge Proteico…» 31.702, acqua of 10 Nov 6.816 — each equal byte by
+  byte. Behaviour seen after: the cibo reads on open (6 cells, no shimmer left), a barcode
+  asked answers and a shut box opens idle again; «+ genitore» opens its search; a drink's
+  tile opens its stepper.
+- **Kept as it was, on purpose:** a box shut drops what its bands held (the camera, an answer,
+  a drink's stepped number not yet saved — 700 ms). **One fix:** a drink that arrived while the
+  box was open stepped from 0 (the map was filled once); it now steps from its own ml.
+- **Not seen:** a cibo with a doubt in the local data (the note tile is proven by its markup
+  test only). **Found, not this change's:** Oggi of 10 Nov logs React's «unique key» warning
+  before and after, from a server component at load — BACKLOG **W-18**.
+
 ## Not in this change
 - Any new tile look; the «scale · flag · note» words; a text or multi-choice tile (R-311).
 - The types left (group 3), the day's card (4), the pages (5); MOD-64's other budgets (1b).

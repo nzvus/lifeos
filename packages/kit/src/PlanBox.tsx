@@ -11,7 +11,7 @@
  * `variants` are a thing's children he picks (a cibo's marche, §132 (b)): each has its own head
  * and slots; one is on at first (the caller's rule), a tap on another redraws the Box with it.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentProps } from "react";
 import { Andamento, type AndamentoData } from "./Andamento";
 import { Chart, type ChartData } from "./Chart";
 import { Cube, type CubeData } from "./Cube";
@@ -26,6 +26,9 @@ import { Glyph } from "./Glyph";
 import { PartLightContext } from "./part-light";
 import { VariantRow, type VariantTile } from "./VariantRow";
 import { FactRow, type Fact } from "./FactRow";
+import { BarcodeBand } from "./BarcodeBand";
+import { InfoTile, type InfoTileData } from "./InfoTile";
+import { KinRows } from "./KinRows";
 import { WORDS } from "./words";
 import type { ReactNode } from "react";
 
@@ -55,6 +58,20 @@ export type PlanInstrument = { key: string } & (
         label: string;
       };
     }
+);
+
+/**
+ * A thing's own band above the actions, as data (PAT-108): each is one kit piece's own props,
+ * drawn unchanged — its kin (`KinRows`, PAT-103), a barcode asked (`BarcodeBand`, his §226),
+ * values he steps one by one (an `ActionRow` of steppers: the water's drinks, his §272), a note
+ * (`InfoTile`: what does not sit together, FD-08). The state behind one (a camera, a timer, a
+ * server call) is the caller's; no caller places a drawing in the box.
+ */
+export type PlanBand = { key: string } & (
+  | { kin: ComponentProps<typeof KinRows> }
+  | { barcode: ComponentProps<typeof BarcodeBand> }
+  | { steps: PlanAction[] }
+  | { note: InfoTileData }
 );
 
 /** Says the box opened, and shut again: mounted only while it is open (W-10, read on open). */
@@ -350,7 +367,7 @@ export function PlanBox({
   actions = [],
   instruments = [],
   onOpened,
-  between,
+  bands = [],
   misure,
   sources,
   halves: boxHalves,
@@ -390,8 +407,8 @@ export function PlanBox({
   facts?: Fact[];
   /** The facts' row's name, for a screen reader. */
   factsLabel?: string;
-  /** Open, after the voto and above the actions: a thing's own rows (its kin, PAT-103). */
-  between?: ReactNode;
+  /** Open, after its facts and above the actions, in order: a thing's own bands (PAT-108). */
+  bands?: PlanBand[];
 }) {
   // One state for the misure, the voto and the halves (his §170, §172, §191): a misura picked
   // lights the criteria it feeds; a criterion picked lights its misure; the part touched lights
@@ -543,7 +560,17 @@ export function PlanBox({
             />
           )}
           {facts && <FactRow facts={facts} label={factsLabel} />}
-          {between}
+          {bands.map((b) =>
+            "kin" in b ? (
+              <KinRows key={b.key} {...b.kin} />
+            ) : "barcode" in b ? (
+              <BarcodeBand key={b.key} {...b.barcode} />
+            ) : "steps" in b ? (
+              <ActionRow key={b.key} actions={b.steps} />
+            ) : (
+              <InfoTile key={b.key} {...b.note} />
+            ),
+          )}
           <ActionRow actions={all} />
           {halves && (
             <div className="k-xor" role="group">

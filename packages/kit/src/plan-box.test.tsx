@@ -6,6 +6,9 @@ import { Andamento, type AndamentoData } from "./Andamento";
 import { Nutrients } from "./Nutrients";
 import { Cube, type CubeData } from "./Cube";
 import { VariantRow } from "./VariantRow";
+import { BarcodeBand } from "./BarcodeBand";
+import { InfoTile } from "./InfoTile";
+import { KinRows } from "./KinRows";
 
 const entry = {
   fam: "food",
@@ -533,5 +536,86 @@ describe("PlanBox instruments (PAT-108): a slot is its instrument's approved pie
     );
     // the three pieces back to back, nothing between them, inside the bars' band
     expect(html).toContain('<div class="k-stack g2 k-bars">' + pieces.join(""));
+  });
+});
+
+describe("PlanBox bands (PAT-108, PAT-81): a thing's own band is a kit piece handed as data", () => {
+  const no = () => {};
+  const note = {
+    title: "Da controllare",
+    text: "più zuccheri che carboidrati",
+    doubt: true,
+  };
+  const barcode = {
+    state: "missing" as const,
+    message: "Non trovato",
+    onSubmit: no,
+    words: { field: "Codice a barre", camera: "Fotocamera", photo: "Foto" },
+  };
+  const steps = [
+    {
+      key: "d1",
+      label: "Acqua delle 08:10",
+      step: { value: "250 ml", prefix: "08:10", minus: "Meno", plus: "Più" },
+      onMinus: no,
+      onPlus: no,
+    },
+  ];
+  const kin = {
+    words: {
+      parents: { row: "Genitori", add: "+ genitore" },
+      children: { row: "Figli", add: "+ figlio" },
+      find: "Cerca",
+      edit: (n: string) => "Cambia " + n,
+    },
+    hour: 12,
+    parents: [{ key: "p", name: "Pasta", k: "1,5", onGo: no }],
+    children: [],
+    candidates: [],
+    onAddChild: no,
+  };
+  const facts = [{ key: "a", label: "NOVA", shown: "1" }];
+
+  it("each band is its piece's own markup, in the order given, after the facts and before the actions", () => {
+    const pieces = [
+      <FactRow key="f" facts={facts} label="Valori" />,
+      <InfoTile key="n" {...note} />,
+      <BarcodeBand key="b" {...barcode} />,
+      <ActionRow key="s" actions={steps} />,
+      <KinRows key="k" {...kin} />,
+      <ActionRow key="a" actions={[{ key: "x", label: "Registra", onClick: no }]} />,
+    ].map((x) => renderToStaticMarkup(x));
+    const html = renderToStaticMarkup(
+      <PlanBox
+        entry={{ fam: "food", title: "Avena" }}
+        startOpen
+        facts={facts}
+        factsLabel="Valori"
+        actions={[{ key: "x", label: "Registra", onClick: no }]}
+        bands={[
+          { key: "n", note },
+          { key: "b", barcode },
+          { key: "s", steps },
+          { key: "k", kin },
+        ]}
+      />,
+    );
+    expect(html).toContain(pieces.join(""));
+  });
+
+  it("the note is a tile, never bare text (VIS-111): its title stronger, a doubt outlined and a note", () => {
+    expect(renderToStaticMarkup(<InfoTile {...note} />)).toBe(
+      '<p class="k-infotile doubt" role="note"><b>Da controllare</b>: più zuccheri che carboidrati</p>',
+    );
+    expect(renderToStaticMarkup(<InfoTile text="Ancora niente qui." />)).toBe(
+      '<p class="k-infotile">Ancora niente qui.</p>',
+    );
+  });
+
+  it("shut, no band is drawn", () => {
+    const html = renderToStaticMarkup(
+      <PlanBox entry={{ fam: "food", title: "Avena" }} bands={[{ key: "n", note }]} />,
+    );
+    expect(html).not.toContain("k-infotile");
   });
 });

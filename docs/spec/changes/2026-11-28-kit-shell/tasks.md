@@ -13,8 +13,11 @@
    sessions a `pick` instrument, its cube an instrument; the box says it opened (`onOpened`), the
    caller reads then. Markup byte-equal; seen in the app (4 misure, 37 sessions, the cube on a pick).
    4d 28 Nov: `children` had no caller left — removed from `PlanBox` and `MealBox`.
-   Left: `between` (a pasto's kin, a cibo's doubts and barcode band, the water's drinks), then
-   `planSlots` refusing a fact with no shape; `facts` is data already (`Fact[]`)) The shell: a `PlanSlot` shape per instrument holding its approved piece; the holes
+   4e built 28 Nov (his third «yc», option (a)): the `between` hole is gone — `bands` as data
+   (`PlanBand`: kin · barcode · steps · note); the note is the kit's `InfoTile`; the cibo reads
+   on `onOpened`; markup byte-equal in the kit and in the app (cibo, pasto, acqua at 320).
+   Left: `planSlots` refusing a fact with no shape; `EntryRow`'s three branches as data;
+   `facts` is data already (`Fact[]`)) The shell: a `PlanSlot` shape per instrument holding its approved piece; the holes
    closed one by one; `planSlots` refuses a fact with no shape; `EntryRow` and the Elenco's
    boxes hand data only. Tests citing PAT-102, PAT-105; photos equal before and after.
 5. [ ] The link column in every members table (§369); photos at 320 → **stop B** with task 3.

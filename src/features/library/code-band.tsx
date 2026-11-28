@@ -5,7 +5,7 @@
  * knows can become a marca of this cibo, or the new cibo itself (K2); nothing found turns the field red. Undo of a marca
  * added: its own box («Elimina»).
  */
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentProps } from "react";
 import { BarcodeBand, type BarcodeState } from "@lifeos/kit";
 import { food } from "@/i18n/food";
 import { readPhoto, useBarcodeCamera } from "./barcode-camera";
@@ -19,15 +19,7 @@ export type BarcodeAnswer =
   | { status: "error" }
   | { status: "bad" };
 
-export function CodeBand({
-  foodId,
-  lookup,
-  make,
-  autoFocus = false,
-  startCamera = false,
-  code,
-  field = true,
-}: {
+type CodeBandProps = {
   /** The cibo whose box holds the band; none in a new one (K2). */
   foodId?: string;
   lookup: (code: string) => Promise<BarcodeAnswer>;
@@ -40,16 +32,42 @@ export function CodeBand({
   code?: string;
   /** Its own digits field and tiles; off under the «+» row, which has them. */
   field?: boolean;
-}) {
+};
+
+/**
+ * The band's state — what was asked, what came back, the camera — and the kit piece's props
+ * from it (PAT-108: a box takes them as its barcode band). `reset`: the band left the screen
+ * (its box shut): the camera off, what came back forgotten, a late answer dropped.
+ */
+export function useCodeBand({
+  foodId,
+  lookup,
+  make,
+  autoFocus = false,
+  startCamera = false,
+  code,
+  field = true,
+}: CodeBandProps): { band: ComponentProps<typeof BarcodeBand>; reset: () => void } {
   const [state, setState] = useState<BarcodeState>("idle");
   const [answer, setAnswer] = useState<{ code: string; a: BarcodeAnswer } | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [camera, setCamera] = useState(startCamera);
+  // each reset starts a new life: an answer of the one before is not shown
+  const life = useRef(0);
+  const reset = useCallback(() => {
+    life.current += 1;
+    setCamera(false);
+    setState("idle");
+    setAnswer(null);
+    setNote(null);
+  }, []);
   const ask = async (code: string) => {
+    const mine = life.current;
     setCamera(false);
     setNote(null);
     setState("asking");
     const a = await lookup(code);
+    if (mine !== life.current) return;
     setAnswer({ code, a });
     setState(
       a.status === "mine" || a.status === "found"
@@ -99,33 +117,36 @@ export function CodeBand({
               }),
           }
         : null;
-  return (
-    <BarcodeBand
-      state={state}
-      message={message}
-      action={action}
-      onSubmit={(d) => void ask(d)}
-      autoFocus={autoFocus}
-      field={field}
-      camera={{
-        open: camera,
-        onToggle: () => setCamera((c) => !c),
-        view: (
-          <video
-            ref={cam.video}
-            muted
-            playsInline
-            onPointerDown={cam.focusAt}
-            aria-label={W.aim}
-          />
-        ),
-      }}
-      onPhoto={(f) =>
-        void readPhoto(f)
-          .then((c) => (c ? ask(c) : (setState("missing"), setNote(W.photoNone))))
-          .catch(() => (setState("missing"), setNote(W.photoNone)))
-      }
-      words={{ field: W.field, camera: W.camera, photo: W.photo }}
-    />
-  );
+  const band: ComponentProps<typeof BarcodeBand> = {
+    state,
+    message,
+    action,
+    onSubmit: (d) => void ask(d),
+    autoFocus,
+    field,
+    camera: {
+      open: camera,
+      onToggle: () => setCamera((c) => !c),
+      view: (
+        <video
+          ref={cam.video}
+          muted
+          playsInline
+          onPointerDown={cam.focusAt}
+          aria-label={W.aim}
+        />
+      ),
+    },
+    onPhoto: (f) =>
+      void readPhoto(f)
+        .then((c) => (c ? ask(c) : (setState("missing"), setNote(W.photoNone))))
+        .catch(() => (setState("missing"), setNote(W.photoNone))),
+    words: { field: W.field, camera: W.camera, photo: W.photo },
+  };
+  return { band, reset };
+}
+
+/** The band on its own, where no box holds it (the «+» row's, K2). */
+export function CodeBand(p: CodeBandProps) {
+  return <BarcodeBand {...useCodeBand(p).band} />;
 }

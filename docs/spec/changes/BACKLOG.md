@@ -266,10 +266,18 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 - **W-02** The user, 12 Nov: «lets skip q20». Q-20 (a) (a week of use only) is dropped; the next
   change is money/pantry as ROADMAP «Now» had it (Q-20 (b)). Goes into that change's proposal.
 
+- **W-18** Found by Claude, 28 Nov (kit-shell 4e, `bands.mjs`): Oggi of 10 Nov in the local
+  app logs React's «Each child in a list should have a unique "key" prop» from a **server**
+  component at load, before any tap (memory sibling-keys-unique: such a pair once left a stale
+  copy on screen). Not from the box's bands (the same before the change). To find: which list
+  of the day's page; cheap, no question.
+
 ## Waiting for you
 
 
 ## Decided by Claude
+
+- **`between` → `bands` as data** (28 Nov, his «yc» on the plan's option (a); kit-shell 4e). `PlanBox` draws a thing's own bands (kin, barcode, steps, note) from data; `InfoTile` is a new kit piece (the doubt's `<p>` as it was); `on-open.tsx` deleted, `MealKin.tsx` → `meal-kin.ts`. Why: PAT-108 and PAT-81 — no caller places a drawing in a Box; markup byte-equal before and after. Undo: `git revert` the commit «the `between` hole closed» (it restores `on-open.tsx` and `MealKin.tsx`).
 
 - **No verdict on a pasto's kcal tile, for now** (28 Nov, his «yc» on Claude's pick; kit-shell). A pasto's kcal tile shows its number and the dash, as before today; its macros keep the ruolo's chevrons (Q-73). Why: the ruolo's verdict beside the pasto's own «591 kcal» read as the pasto's; the band on top will say whose it is (W-17). Undo: in `features/day/nutrients.ts` `mealL0` give `kcal` the portion's `t: portion.centre`, `zones: portion.ranges.kcal.zones` and `...rest("kcal")` again (commit `daa4cb77` has it).
 

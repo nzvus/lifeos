@@ -14,7 +14,11 @@ Each row cites its zoom; no ORCA row changes.
   an activity's `Cube`, the kin rows; cells · line · fan · band · tank → the `Andamento`
   panel of that name; rail → the Box's rail and its clock; ghost → the balance on the kcal
   row, the cube's last time; rows → the members' table; a word that is a choice or a number →
-  a `FactRow` tile. A type or a place gives only data: no caller places a drawing in a Box.
+  a `FactRow` tile. A thing's own bands above its actions are data too, each one kit piece's
+  props: its kin (`KinRows`), a barcode asked (`BarcodeBand`), values stepped one by one (an
+  `ActionRow` of steppers), a note (`InfoTile`); their state (a camera, a timer, a server
+  call) stays in the feature. A type or a place gives only data: no caller places a drawing
+  in a Box.
   WHEN a slot's data has no shape for its instrument THEN `planSlots` refuses it; WHEN a
   piece moves under the shell THEN its boxes are photographed before and after and must be
   equal pixel by pixel. A new look is never part of it (PRD-30).

@@ -10,6 +10,7 @@ import {
   F,
   ICONS,
   IngredientTable,
+  InfoTile,
   KCAL,
   MICRO,
   Nutrients,
@@ -23,12 +24,11 @@ import {
   energyStrip,
 } from "@lifeos/kit";
 import { planSlots } from "@/features/box/slots";
-import { CodeBand } from "./code-band";
+import { useCodeBand, type BarcodeAnswer } from "./code-band";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food as foodWords } from "@/i18n/food";
 import { pickProduct, type FoodView, type LibraryRow, type Product } from "./library";
-import { useState } from "react";
-import { Load } from "./on-open";
+import { useCallback, useEffect, useState } from "react";
 
 type Shown = { data: NutrientsData; nova?: number };
 type Used = NonNullable<FoodView["food"]["usedIn"]>;
@@ -253,7 +253,7 @@ function halves(
           words={{ add: "", edit: (n) => n, remove: "" }}
         />
       ) : (
-        <p className="k-infotile">{W.halves.none}</p>
+        <InfoTile text={W.halves.none} />
       ),
   };
 }
@@ -288,13 +288,8 @@ export function doubtWords(d: Doubt): string {
   }
 }
 
-function DoubtTile({ doubts }: { doubts: readonly Doubt[] }) {
-  return (
-    <p className="k-infotile doubt" role="note">
-      <b>{W.doubt.title}</b>: {doubts.map(doubtWords).join(" · ")}
-    </p>
-  );
-}
+/** A cibo with no barcode band asks nothing (the hook is always there, the band not). */
+const noLookup = (): Promise<BarcodeAnswer> => Promise.resolve({ status: "missing" });
 
 /** A misura's cell key → its field in the catalog (MOD-01; the kit says «fiber»). */
 const FIELD: Record<string, string> = {
@@ -381,6 +376,37 @@ export function FoodPlanBox({
   const ps = r.products ?? [];
   // read on open (W-10); meanwhile its values, packs and group, a shimmer where the bars go
   const [view, setView] = useState<FoodView | null>(null);
+  const [open, setOpen] = useState(false);
+  // once per open and per page render (a save refreshes the page): a late answer dropped
+  useEffect(() => {
+    if (!open || !onOpen) return;
+    let live = true;
+    void onOpen().then((v) => live && setView(v));
+    return () => {
+      live = false;
+    };
+    // as the mount of a reader keyed by the stamp was
+  }, [open, stamp]);
+  // its barcode band's state lives here, the box draws the band (PAT-108); shut, it starts again
+  const code = useCodeBand({
+    ...(r.foodId ? { foodId: r.foodId } : {}),
+    lookup: onCode?.lookup ?? noLookup,
+    make: {
+      label: foodWords.brands.code.add,
+      run: (c) =>
+        onCode && r.foodId
+          ? onCode.fromCode(r.foodId, c)
+          : Promise.resolve({ ok: false, say: "" }),
+    },
+  });
+  const { reset } = code;
+  const onOpened = useCallback(
+    (o: boolean) => {
+      setOpen(o);
+      if (!o) reset();
+    },
+    [reset],
+  );
   const own = view?.food;
   const unit = r.unit === "ml" ? "ml" : "g";
   const group = r.of?.["group"];
@@ -484,30 +510,23 @@ export function FoodPlanBox({
         ),
       ]}
       factsLabel={W.facts.row}
-      // what does not sit together (FD-08), then its barcode band, under its values (his §226);
-      // the read on open sits here, the one place drawn whatever is picked
-      {...(onOpen || own?.doubts?.length || (onCode && r.foodId)
-        ? {
-            between: (
-              <>
-                {onOpen && (
-                  <Load key={"load:" + (stamp ?? "")} load={onOpen} done={setView} />
-                )}
-                {own?.doubts?.length ? <DoubtTile doubts={own.doubts} /> : null}
-                {onCode && r.foodId && (
-                  <CodeBand
-                    foodId={r.foodId}
-                    lookup={onCode.lookup}
-                    make={{
-                      label: foodWords.brands.code.add,
-                      run: (c) => onCode.fromCode(r.foodId!, c),
-                    }}
-                  />
-                )}
-              </>
-            ),
-          }
-        : {})}
+      onOpened={onOpened}
+      // what does not sit together (FD-08), then its barcode band, under its values (his §226)
+      bands={[
+        ...(own?.doubts?.length
+          ? [
+              {
+                key: "doubts",
+                note: {
+                  title: W.doubt.title,
+                  text: own.doubts.map(doubtWords).join(" · "),
+                  doubt: true,
+                },
+              },
+            ]
+          : []),
+        ...(onCode && r.foodId ? [{ key: "code", barcode: code.band }] : []),
+      ]}
       {...(own
         ? {
             halves: halves(

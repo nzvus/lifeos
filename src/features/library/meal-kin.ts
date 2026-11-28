@@ -1,11 +1,11 @@
-"use client";
 /**
- * A pasto's kinship rows in its Elenco box (PAT-103, MOD-23): «Genitori» and «Figli» from its
+ * A pasto's kinship rows in its Elenco box, as data for the box's kin band (PAT-103, MOD-23,
+ * PAT-108: the kit's `KinRows` draws them): «Genitori» and «Figli» from its
  * row's kin, a chip's multiplier stepped by ¼ (a found link is stored first), its name showing that
  * pasto in the list, «+ genitore» searching the other pasti,
  * «+ figlio» a copy whose name then fills the list's search, so the new pasto is in view.
  */
-import { F, KinRows, type KinChip } from "@lifeos/kit";
+import { F, type KinChip, type PlanBand } from "@lifeos/kit";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food } from "@/i18n/food";
 import type { KinLink, MealKin } from "./kin";
@@ -13,7 +13,7 @@ import type { KinLink, MealKin } from "./kin";
 const w = food.meal.kin;
 const STEP = 0.25;
 
-export function MealKin({
+export function mealKin({
   id,
   kin,
   pasti,
@@ -29,7 +29,7 @@ export function MealKin({
   onChild: (name: string) => void;
   /** A kin's name tapped: the list shows that pasto (in place, PAT-30). */
   onGo: (name: string) => void;
-}) {
+}): PlanBand {
   const parents = kin?.parents ?? [];
   const children = kin?.children ?? [];
   // Both rows alike (his §160): the multiplier opens to step it, the name shows that pasto in the list.
@@ -52,19 +52,19 @@ export function MealKin({
     };
   };
   const kinIds = new Set([id, ...parents.map((p) => p.id), ...children.map((c) => c.id)]);
-  return (
-    <KinRows
-      words={w}
-      hour={new Date().getHours()}
-      parents={parents.map((p) => chip(p, true))}
-      children={children.map((c) => chip(c, false))}
-      candidates={pasti.filter((p) => !kinIds.has(p.id))}
-      onAddParent={(parent) => void server.addParent(id, parent)}
-      onAddChild={() =>
+  return {
+    key: "kin",
+    kin: {
+      words: w,
+      hour: new Date().getHours(),
+      parents: parents.map((p) => chip(p, true)),
+      children: children.map((c) => chip(c, false)),
+      candidates: pasti.filter((p) => !kinIds.has(p.id)),
+      onAddParent: (parent) => void server.addParent(id, parent),
+      onAddChild: () =>
         void server.addChild(id).then((name) => {
           if (name) onChild(name);
-        })
-      }
-    />
-  );
+        }),
+    },
+  };
 }
