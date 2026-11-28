@@ -22,7 +22,6 @@ export function MealBox({
   data,
   slots,
   actions = [],
-  children,
   between,
   ingredients,
   words = { foods: "Ingredienti", kinds: "Nutrienti" },
@@ -36,8 +35,6 @@ export function MealBox({
   slots: PlanSlot[];
   /** What can be done to it here (PAT-101). */
   actions?: PlanAction[];
-  /** Open, after everything (a place's own line). */
-  children?: ReactNode;
   /** Open, after the voto and above the actions (its kin, PAT-103). */
   between?: ReactNode;
   /** The «Ingredienti» band's content (its foods, edited in place, §169); none: no two halves. */
@@ -81,8 +78,6 @@ export function MealBox({
             },
           }
         : {})}
-    >
-      {children}
-    </PlanBox>
+    />
   );
 }

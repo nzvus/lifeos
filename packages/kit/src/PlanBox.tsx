@@ -347,7 +347,6 @@ export function PlanBox({
   variantsLabel = "",
   onAddVariant,
   variantWords,
-  children,
   actions = [],
   instruments = [],
   onOpened,
@@ -371,8 +370,6 @@ export function PlanBox({
   onAddVariant?: (name: string) => Promise<string | null>;
   /** The variants' «+» and its name field's words, from the caller (PAT-81). */
   variantWords?: { add: string; name: string; rename?: string };
-  /** Open, before the variants and the names (a meal's four thin bars, a place's own line). */
-  children?: ReactNode;
   /** Open, first: what can be done to it here (PAT-101), from its rows in `orca/actions.md`. */
   actions?: PlanAction[];
   /** Open, in the bars' band, in order: the type's instruments, each its approved piece (PAT-108). */
@@ -570,7 +567,6 @@ export function PlanBox({
             </div>
           )}
           {halves && open && <div className="k-xorpanel">{halves.panel(pickedM)}</div>}
-          {children}
           {rows.map((s) => (
             <ChipRow
               key={s.key}
