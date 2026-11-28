@@ -61,6 +61,7 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
     ["ATT-11", "cost", 2, "source"],
     ["ATT-12", "sources", 2, "source"],
     ["ATT-96", "compound", 1, "reach"],
+    ["ATT-145", "micros", 1, "reach", "cells"],
   ]),
   intake: s([
     ["ATT-13", "dose", 0, "reach"],

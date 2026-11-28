@@ -87,6 +87,7 @@ describe("boxPlan (PAT-30): closed, open in place, the page", () => {
       "limits",
       "servings",
       "compound",
+      "micros", // ATT-145 (one-model, FD-55)
       "note",
       "context",
     ]);
