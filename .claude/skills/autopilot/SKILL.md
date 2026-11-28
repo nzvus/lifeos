@@ -20,7 +20,11 @@ What is open:
    export), all of it read, a plan in the proposal quoting it — before any code.
 2. **The jobs**, in this order: a red CI or an open PR's review first; then his newest words
    (the last § of the proposal, the Syncthing inbox through `/triage`); then the open change's
-   tasks; then the backlog's «Ready, in order». At most **5 jobs**, or stop at a failed check.
+   tasks; then the backlog's «Ready, in order»; then the handoff's named gaps. Stop only at
+   **5 jobs**, a failed check or an empty queue (named gaps are not empty; his 27 Nov «ap i
+   said»). Before each job: is its page current (design.md «Current», memory rule-12-current-pages)?
+   An obsolete page is never patched. Defects the critic pass named on a photo he saw come
+   before new work (his 27 Nov: «non era il momento… avresti dovuto fare altro»).
 3. **Decide like `yc`**: a detail the spec already implies — decide it, write «decided by Claude»
    with its undo in the proposal's § for this run. A new pattern, object model, word, or anything
    expensive to reverse (CLAUDE.md rule 1), and anything `yc` never covers (a delete git
@@ -28,8 +32,8 @@ What is open:
    remote; a delete of code, pages or files in the repo IS covered, his 27 Nov): never alone — a Q-nn under «Needs your answer», then go on
    with work that needs no pick. A design he has not seen is never approved by `ap`
    (design.md rule 3): build it on the branch and show it.
-4. **Never stop, never wait** (memory ap-never-stop-never-wait): CI runs in the background; a red
-   result comes before new work. One branch, one PR (CLAUDE.md «As few PRs as possible»); check
+4. **Never stop, never wait** (his 17 and 26 Nov): CI runs in the background, a push never
+   waits for it; a red result comes before new work. One branch, one PR (CLAUDE.md «As few PRs as possible»); check
    the PR's state in its own call before every push.
 5. **Keep the backlog current as you go** (his 24 Nov: «remember to always update the inbox»): the
    run's line under «Decided by Claude», each question as a Q-nn at once, finished items under

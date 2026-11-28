@@ -64,6 +64,35 @@ describe("Claude Code hooks (PAT-91)", () => {
     expect(r.status).toBe(0);
   });
 
+  it("blocks a push while the map is stale, and only a push", () => {
+    const root = tmp();
+    fs.mkdirSync(path.join(root, "scripts"));
+    fs.writeFileSync(path.join(root, "scripts/map.mjs"), "process.exit(1);\n");
+    const env = { CLAUDE_PROJECT_DIR: root };
+    const push = hook(
+      "pre-push",
+      { tool_input: { command: "git add . && git push" } },
+      env,
+    );
+    expect(push.status).toBe(2);
+    expect(push.stderr).toContain("npm run map");
+    const said = { command: 'git commit -m "say git push in a message"' };
+    expect(hook("pre-push", { tool_input: said }, env).status).toBe(0);
+  });
+
+  it("refuses once a reply that waits for CI", () => {
+    const env = { CLAUDE_PROJECT_DIR: tmp() };
+    const waits = {
+      last_assistant_message: "Pushed. I will write the docs once CI finishes.",
+    };
+    expect(hook("stop", waits, env).stdout).toContain('"block"');
+    expect(hook("stop", { ...waits, stop_hook_active: true }, env).stdout).toBe("");
+    const goes = {
+      last_assistant_message: "Pushed; CI runs in the background. Next: task 3.",
+    };
+    expect(hook("stop", goes, env).stdout).toBe("");
+  });
+
   it("is wired in .claude/settings.json for each event", () => {
     const s = JSON.parse(
       fs.readFileSync(path.join(ROOT, ".claude/settings.json"), "utf8"),
@@ -71,6 +100,7 @@ describe("Claude Code hooks (PAT-91)", () => {
     const commands = (e) =>
       s.hooks[e].flatMap((m) => m.hooks.map((h) => h.command)).join(" ");
     expect(commands("PreToolUse")).toContain('guard.py" pre-edit');
+    expect(commands("PreToolUse")).toContain('guard.py" pre-push');
     expect(commands("PostToolUse")).toContain('guard.py" post-edit');
     expect(commands("Stop")).toContain('guard.py" stop');
   });

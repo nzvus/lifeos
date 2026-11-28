@@ -3,9 +3,12 @@
 
   pre-edit   PreToolUse Edit|Write|MultiEdit: an edit under docs/spec/ (except changes/) is
              blocked unless a change folder is open (PRD-41: the spec changes only through one).
+  pre-push   PreToolUse Bash: a `git push` is blocked while `docs/spec/map.md` is stale
+             (`map.mjs --check`; new files pushed with an old map were red three times).
   post-edit  PostToolUse Edit|Write|MultiEdit: prettier --write, then eslint on the file;
              lint errors go back to Claude (exit 2).
-  stop       Stop: `vitest related` on the branch's changed files, then `tsc --noEmit` in each
+  stop       Stop: a reply that waits for CI is refused once (a push never waits for CI;
+             his 15, 17 and 26 Nov). Then `vitest related` on the branch's changed files, then `tsc --noEmit` in each
              touched workspace (typecheck last: vitest does not typecheck). A failure blocks the
              stop once; a state that already passed is not run again.
 
@@ -15,6 +18,7 @@ problema?» (PROD-38). Hook input arrives as JSON on stdin (Claude Code hooks).
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -72,6 +76,26 @@ def pre_edit(data: dict) -> int:
     return 0
 
 
+# Only a command: at a line's start or after ; & | ( — never the words in a commit message.
+PUSH = re.compile(r"(?:^|[;&|(]|\n)\s*git\s+(?:-C\s+\S+\s+)?push\b")
+
+
+def pre_push(data: dict) -> int:
+    if not PUSH.search(data.get("tool_input", {}).get("command", "")):
+        return 0
+    if not (ROOT / "scripts/map.mjs").exists():
+        return 0
+    code, out = run(["node", "scripts/map.mjs", "--check"], ROOT, timeout=30)
+    if code != 0:
+        print(
+            "Blocked: docs/spec/map.md is stale (red on #371, #376, #407). Run `npm run map`, "
+            f"commit it, then push.\n{out[-500:]}",
+            file=sys.stderr,
+        )
+        return 2
+    return 0
+
+
 def post_edit(data: dict) -> int:
     path = rel(data.get("tool_input", {}).get("file_path", ""))
     ws = workspace(path)
@@ -107,7 +131,41 @@ def changed_files() -> list[str]:
     return sorted(n for n in names if n.endswith(CODE) and workspace(n) and (ROOT / n).exists())
 
 
+WAITS_ON_CI = re.compile(
+    r"\bwaiting\s+(?:for|on)\s+(?:the\s+)?CI\b"
+    r"|\b(?:once|until|when|after)\b[^.\n]{0,40}\bCI\b[^.\n]{0,30}"
+    r"\b(?:finish|end|green|pass|done|result|complete)",
+    re.I,
+)
+
+
+def last_reply(data: dict) -> str:
+    """The reply that is about to end the turn: from the hook input, else the transcript."""
+    text = data.get("last_assistant_message")
+    if isinstance(text, str):
+        return text
+    try:
+        lines = Path(data.get("transcript_path", "")).read_text().splitlines()
+    except OSError:
+        return ""
+    for line in reversed(lines[-50:]):
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if row.get("type") == "assistant":
+            parts = row.get("message", {}).get("content", [])
+            return " ".join(p.get("text", "") for p in parts if p.get("type") == "text")
+    return ""
+
+
 def stop(data: dict) -> int:
+    if not data.get("stop_hook_active") and WAITS_ON_CI.search(last_reply(data)[-800:]):
+        print(json.dumps({"decision": "block", "reason": (
+            "This reply waits for CI. CI runs in the background and a push never waits for "
+            "its result (CLAUDE.md; his 15, 17 and 26 Nov): push what is done and go on with "
+            "the next work. If nothing is left, say so without waiting.")}))
+        return 0
     files = changed_files()
     if not files:
         return 0
@@ -145,7 +203,7 @@ def stop(data: dict) -> int:
 
 
 if __name__ == "__main__":
-    handlers = {"pre-edit": pre_edit, "post-edit": post_edit, "stop": stop}
+    handlers = {"pre-edit": pre_edit, "pre-push": pre_push, "post-edit": post_edit, "stop": stop}
     if len(sys.argv) != 2 or sys.argv[1] not in handlers:
         sys.exit(f"usage: guard.py {{{'|'.join(handlers)}}}")
     sys.exit(handlers[sys.argv[1]](read_input()))
