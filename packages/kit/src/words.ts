@@ -10,8 +10,6 @@ export const WORDS = {
   fromWhere: "da dove",
   /** The kcal's band: its side label for the share of each macro (his §178). */
   byMacro: "macro",
-  /** For a screen reader: the kcal the rest of a part's whole already holds (FD-55, Q-73). */
-  sameWhole: "dal resto",
   /** «Micro»'s band: the limits' side label (his §183). */
   limits: "limiti",
   /** A picked cell's name (his §184). */

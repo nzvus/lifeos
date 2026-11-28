@@ -286,7 +286,7 @@ describe("a meal's thin bars (L0)", () => {
     expect(m.macros[1]!.zones).toEqual(day.map((z) => ({ ...z, from: z.from * k })));
   });
 
-  it("FD-55: with its portion a pasto's kcal bar ends at its centre, with its zones and the day's spend × its share (Q-72)", () => {
+  it("FD-55: with its portion a pasto's kcal reads its ruolo's centre and zones", () => {
     const meal = item("meal", {
       lines: [line("Pollo", "100", { kcal: "110", protein: "23" })],
     });
@@ -315,9 +315,8 @@ describe("a meal's thin bars (L0)", () => {
         fibre: range,
       },
     };
-    const day = { end: week.kcal! * 1.2, sd: week.kcal! * 0.1 };
     const alone = { kcal: 110, protein: 23, carbs: 0, fat: 0, fibre: 0 };
-    const m = mealL0(meal, week, new Map(), 75.6, null, { portion, got: alone }, day)!;
+    const m = mealL0(meal, week, new Map(), 75.6, null, { portion, got: alone })!;
     // Q-73: its ruolo holds more than this pasto — the others ride on its bars, judged with it
     const ruolo = { ...alone, kcal: 510, protein: 43 };
     const two = mealL0(meal, week, new Map(), 75.6, null, { portion, got: ruolo })!;
@@ -328,9 +327,8 @@ describe("a meal's thin bars (L0)", () => {
       v: 110,
       t: 500,
       zones,
-      spend: { end: 600, sd: 50 },
     });
-    // no spend known: the zones alone; no portion: the day's target, as before
+    // no portion: the day's target, as before
     expect(
       mealL0(meal, week, new Map(), 75.6, null, { portion, got: alone })!.kcal,
     ).toEqual({

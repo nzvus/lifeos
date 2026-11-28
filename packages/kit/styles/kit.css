@@ -3155,17 +3155,6 @@ button.k-link {
   overflow: visible;
   margin-top: 16px;
 }
-/* what the rest of its whole already holds (a ruolo's other pasti, FD-55, Q-73): the first
-   piece of the fill, veiled by the track's own ground so this pasto's piece stays the full one */
-.k-kothers {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  border-radius: var(--r-pill) 0 0 var(--r-pill);
-  background: color-mix(in srgb, var(--paper) 55%, transparent);
-  box-shadow: 1px 0 0 var(--paper);
-}
 .k-spendband {
   position: absolute;
   top: 0;

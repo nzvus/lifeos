@@ -13,7 +13,6 @@
  */
 import { balanceAria, kcalBalance, type Spend } from "./balance";
 import { F, type State } from "./format";
-import { WORDS } from "./words";
 
 export type MacroKey = "protein" | "carbs" | "fat" | "fiber";
 export type LimitKey = "sugars" | "sat" | "salt";
@@ -48,10 +47,7 @@ export type NutrientsData = {
   kcal?: {
     v: number;
     planned?: number;
-    /**
-     * What the rest of its whole already holds (a ruolo's other pasti, FD-55, Q-73): drawn as
-     * a lighter piece before its own, and judged with it.
-     */
+    /** What the rest of its whole holds (a ruolo's other pasti, FD-55, Q-73): judged with it. */
     others?: number;
     t?: number | null;
     zones?: HeatZone[];
@@ -379,9 +375,7 @@ export function nutrientsL1(
         // With zones the bar reads like a macro's: room past the target, the zones ruler
         // under it, the tip in its zone's colour (his 15 Nov); without, as before.
         const sp = k.spend ?? null;
-        // its whole's other parts first (Q-73): the fill, the tip and the balance count them
-        const others = k.others ?? 0;
-        const held = others + k.v;
+        const held = k.v;
         const zoned =
           t !== null && k.zones?.length ? Math.max(t * 1.3, (held + planned) * 1.05) : t;
         // The spend's band fits on the bar, so the balance is read on one scale (W-14).
@@ -401,8 +395,6 @@ export function nutrientsL1(
               : {
                   w: pct(Math.min(held, scale), scale),
                   pw: pct(Math.min(planned, Math.max(0, scale - held)), scale),
-                  /** The others' piece, from the bar's start: drawn lighter over the fill. */
-                  ...(others > 0 ? { ow: pct(Math.min(others, scale), scale) } : {}),
                 },
           strip: h?.strip ?? null,
           /**
@@ -426,7 +418,6 @@ export function nutrientsL1(
           aria:
             "Energia: " +
             F.num(k.v, "kcal") +
-            (others ? ", " + F.num(others, "kcal") + " " + WORDS.sameWhole : "") +
             (planned ? ", " + F.num(planned, "kcal") + " previste" : "") +
             (t === null ? "" : ", obiettivo " + F.num(t, "kcal")) +
             (sp ? balanceAria(sp, intake) : ""),

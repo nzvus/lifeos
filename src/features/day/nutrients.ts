@@ -485,8 +485,6 @@ export function mealL0(
    * hold together — the others are judged with it (Q-73); none: the old shares.
    */
   part: { portion: Portion; got: Record<keyof Portion["ranges"], number> } | null = null,
-  /** The day's spend (W-14): its share lies on the pasto's kcal bar as the day's does (FD-55, Q-72). */
-  daySpend: { end: number; sd: number } | null = null,
 ): NutrientsData | null {
   if (meal.kind.key !== "meal") return null;
   const v = (f: string) => Number(lineTotals(meal.lines, servingsOf(meal))[f] ?? 0);
@@ -521,20 +519,11 @@ export function mealL0(
     foods,
     kcal: portion
       ? {
-          // the day's kcal row at the pasto's frame (FD-55): its end the centre, its zones the
-          // kcal range, the day's spend × its share as the balance (MOD-64 on the spend)
+          // its ruolo's kcal range (FD-55): the centre and the zones its chevrons read
           v: v("kcal"),
           ...rest("kcal"),
           t: portion.centre,
           zones: portion.ranges.kcal.zones,
-          ...(daySpend && dayKcal
-            ? {
-                spend: {
-                  end: (daySpend.end * portion.centre) / dayKcal,
-                  sd: (daySpend.sd * portion.centre) / dayKcal,
-                },
-              }
-            : {}),
         }
       : { v: v("kcal"), t: targets?.kcal ?? null },
     macros: MACROS.map(([key, f]) => ({

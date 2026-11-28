@@ -13,7 +13,7 @@ const nutrientsL1 = (d: NutrientsData) =>
   JSON.parse(JSON.stringify(rows(d)).replace(/\u00a0/g, " ")) as ReturnType<typeof rows>;
 
 describe("Nutrients L1", () => {
-  it("FD-55, PAT-108: the rest of its whole is the fill's first piece and is judged with it (Q-73)", () => {
+  it("FD-55, PAT-108: the rest of its whole is judged with it (Q-73)", () => {
     const zones = [
       { from: 0, level: "bad" as const },
       { from: 300, level: "fair" as const },
@@ -38,14 +38,11 @@ describe("Nutrients L1", () => {
     });
     const alone = nutrientsL1(data(one));
     const two = nutrientsL1(data({ ...one, others: 400 }));
-    // alone: in range; with the ruolo's other 400 kcal the same pasto is over, and the bar holds 850
-    expect(alone.kcal!.bar).toEqual({ w: "69.2%", pw: "0.0%" });
-    expect(two.kcal!.bar).toEqual({ w: "95.2%", pw: "0.0%", ow: "44.8%" });
+    // alone: in range; with the ruolo's other 400 kcal the same pasto is over
     expect(energyL1(data(one))!.level).toBe("good");
     expect(energyL1(data({ ...one, others: 400 }))!.level).toBe("bad");
     expect(alone.macros[0]!.level).toBe("fair");
     expect(two.macros[0]!.level).toBe("good");
-    expect(two.kcal!.aria).toContain("400 kcal dal resto");
   });
 
   it("draws kcal against the target, the planned part inside the track", () => {

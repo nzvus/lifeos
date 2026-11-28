@@ -154,15 +154,7 @@ export function Nutrients({
             return micros ? (
               <MicroColumns micros={micros} limits={limits} save={edit?.save} />
             ) : null;
-          if (focus === KCAL)
-            return energy ? (
-              <>
-                {/* a pasto's kcal on its ranges and against its share of the spend, the day's
-                    own track (FD-55, PAT-108); no number here: the picked cell has it (PRD-29) */}
-                {kcal?.strip && <KcalTrack kcal={kcal} />}
-                <EnergyColumns e={energy} />
-              </>
-            ) : null;
+          if (focus === KCAL) return energy ? <EnergyColumns e={energy} /> : null;
           const m = macros.find((x) => x.key === focus);
           return m ? <MacroColumns m={m} save={edit?.save} /> : null;
         })()}
@@ -725,8 +717,6 @@ function KcalTrack({
             : {}),
         }}
       />
-      {/* the rest of its whole (a ruolo's other pasti, Q-73): the fill's first piece, lighter */}
-      {kcal.bar.ow && <span className="k-kothers" style={{ width: kcal.bar.ow }} />}
       <span className="k-seg kcal planned" style={{ width: kcal.bar.pw }} />
       {kcal.spend && (
         <>

@@ -104,6 +104,7 @@ its word) and are **not** redrawn in this change (group 3, with R-311's text til
 - **(c) nothing here; go to 1b** (the other budgets). The shell is what groups 3–5 wait for.
 
 ## 4. The pasto's kcal row (FD-55's zones; Q-72 for the spend)
+*Rejected as drawn, 28 Nov («His word on the photo»): no track in a pasto's band; W-17.*
 The piece exists: a picked «kcal» misura opens `Nutrients`' kcal band; `mealL0` hands it
 `{v, t: the day's target}` — no `zones`, so no ruler and no verdict (the kcal tile reads
 «591 kcal —» on `porzione-320.png`). The portion already holds the kcal range (centre c, ±15 %
@@ -198,6 +199,28 @@ porzione, 175 ruolo-days):**
   photo is not a stop B — one cropped PNG, cut by the page's top band and the dock, no before
   and after, nothing saying what to look at; and what it shows has defects Claude named only
   in part. Not approved. Claude's list and his own are to be set side by side before any fix.
+
+- **28 Nov, his answer to Claude's list of the photo's problems (verbatim):** «"«macro» is
+  written sideways" è voluto. "The voto tiles are half greyed out" c'era un motivo per questo
+  comportamento ma non so se è ben applicato. "The new bar is hard to read." mica solo quello,
+  senza tile, sembra copiata e incollata senza criterio, poi ripetitiva, dato che a questo
+  scopo si puo creare un sistema intelligente con la barra di sopra che minimizza la scheda
+  giornaliera, certo, se opportunamente rifatta magari, inoltre rompe completamente il
+  design. oltre che essere ripetitiva. se vuoi cambiare il design delle tile delle macro e
+  micro e dei voti e andamenti ok, ma che è sta roba?»
+  **Read as:** (1) the sideways «macro» label stays (his); (2) the dimmed criteria are the
+  filter between misure and voto (PAT-105, F1 + F3): the rule stays, how it looks is to be
+  checked, not now; (3) **the kcal track pasted into a pasto's band is rejected**: outside a
+  tile (VIS-111), a copy of the day's bar (PRD-29, his §143), against the box's design. Where
+  a pasto stands in its ruolo and its day belongs to **the band on top that the day's card
+  shrinks into** (`PartsBand`, his §150), redone with the day's card — one place, not a second
+  bar in every box; (4) the tiles of misure, voti and andamenti may be redesigned, as tiles.
+  **Done at once (Claude; undo: revert the commit):** the track is out of the pasto's band,
+  with its veil (`.k-kothers`), its word and the spend's share (Q-72 (a) has no place to be
+  drawn now: it waits for the band on top); `kit.css` is main's again. **Kept:** the model —
+  the floor 0,75 (Q-74), the ruolo judged in the chevrons of kcal and macros (Q-73), the
+  kcal's centre and zones as data; `KcalTrack` as the day's card's own piece (no look
+  changed). His words on the band: BACKLOG **W-17**, with group 4.
 
 ## Not in this change
 - Any new tile look; the «scale · flag · note» words; a text or multi-choice tile (R-311).

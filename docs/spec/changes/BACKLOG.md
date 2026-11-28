@@ -35,8 +35,8 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 3. **The types left**: sessione and esercizio wherever they appear, the gym mode from the
    cube; percorso · tragitto, passi and movement; misure; come stai; ciclo, ritmo, obiettivo as
    boxes; assunzioni → pasti salvati (a data migration).
-4. **The summary pieces**: the day's card, the lanes of signals and «al momento», the dock with
-   anything, the add in place redone (W-16).
+4. **The summary pieces**: the day's card and the band on top it shrinks into (W-17), the
+   lanes of signals and «al momento», the dock with anything, the add in place redone (W-16).
 5. **The pages**: Piano (a future day of Oggi, the ritmo's sheet, the three shapes of
    «planned», the time mode), Andamento and Obiettivi redone whole; Q-59's deletes.
 6. **Data and small**: voti against common sense, a production timing of the Elenco (W-10),
@@ -99,6 +99,19 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
   pesata's boxes, a sentence spilling out of the colazione's box, the e1RM wording on «Tutto»,
   water as a cibo (Q-63), and the 8 «Variante di» in doppioni — **fixed by #399**. All break
   five rules that have no check; the check first (Q-62 (a), his «yc» 27 Nov).
+- **W-17** His 28 Nov, on the kcal track Claude put in a pasto's box (verbatim): «senza tile,
+  sembra copiata e incollata senza criterio, poi ripetitiva, dato che a questo scopo si puo
+  creare un sistema intelligente con la barra di sopra che minimizza la scheda giornaliera,
+  certo, se opportunamente rifatta magari, inoltre rompe completamente il design… se vuoi
+  cambiare il design delle tile delle macro e micro e dei voti e andamenti ok». **Placed:**
+  group 4 (the day's card) — joins §146, §150–§151 (`PartsBand`: «Il giorno» as a thin band on
+  top, each voce a part, the one in view lit), bars-study §22.1 «a meal lit inside the day's
+  bar ○», FD-55 and Q-72 (a) (a pasto's ranges and its share of the spend), MOD-64.
+  **Formalized:** where a pasto stands in its ruolo and its day is said once, by the band on
+  top, for the pasto in view — its piece lit on the day's kcal bar, its ruolo's range and the
+  spend on that same bar; never a second bar inside the box. A study with the day's card,
+  photos before code. The filter that dims the criteria (PAT-105): its look checked then.
+
 - **W-16** His 27 Nov, inbox (verbatim): «e comunque l'aggiunta in place che hai fatto non mi
   piace per nulla, hai solo fatto un copia e incolla. va rivista non appena finiamo il lavoro su
   tutti i tipi e li abbiamo conformati eccetera.» (proposal §350). **Joins Q-58, R-267 (h),
