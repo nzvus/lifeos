@@ -42,6 +42,27 @@ named at stop A.
   decided: it is weighed against the tables.
 - Each claim counted on his export.
 
+## Plan (28 Nov) — reading list, what it rests on, the stop
+**Read whole:** `archive/2026-11-14-five-places/distill.md`; that proposal's §369–§372;
+`model.md`; `orca/` objects, attributes, relationships, README; `domains/food.md`;
+`voti-study.md`, `activity-study.md`, `standards-study.md`, `andamento.md`; `core/food/score.ts`,
+`core/engines/judgements/registry.ts`, `core/engines/targets/{ranges,slots}.ts`,
+`features/day/day-score.ts`. **Read at the lines cited:** `domains/body.md` BD-02, BD-03,
+BD-30…32, BD-53; `domains/training.md` TR-32, TR-33, TR-50; `features/day/score.ts`
+(`mealWhen`, `mealScore`, `foodScore`); `product.md` PRD-20…25. **Not read this round:**
+`patterns.md`, `visual.md`, `bars-study.md` §21–§22 (nothing is drawn here), `plan.md`,
+`data.md`. His export of 27 Nov, counted by two scripts (`LIFEOS/review/2026-11-28/one-model/`).
+
+**It rests on:** MOD-61 «a whole's voto from its parts» (its mirror is the proposal); MOD-43
+«each part declares what it is judged against… context» (so context is a named reference,
+never inside the number: PRD-21); MOD-51 «the median of his last 8 uses in the same context»
+(the usual share); MOD-56's frames own · day · session · period (the constant voto and the
+day's one); FD-35 «a meal gets fasce only where evidence is per meal»; BD-31 «targets do not
+follow the day» (Q-71).
+
+**The tables and their conflicts:** `tables.md`. **Stop A:** his picks on Q-69, Q-70, Q-71
+(BACKLOG); then the delta (task 4).
+
 ## Not in this change
 - Any tile, box or page (the kit shell and the types are the backlog's groups 2–5).
 - Deleting the obsolete pages (Q-59).

@@ -10,13 +10,32 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-- **Q-67** *(his answer 27 Nov, §371: «un misto tra uno e due… i voti devono contare molto del
-  contesto»)* Claude's proposal §371, «judge the move, not the plate»: a pasto's ranges = what
-  the day still needs (spend, eaten before, slots left by ruolo), moved by context (gym, sleep,
-  fast); the voto scores the move towards the day's ranges + the pasto's own quality; judged
-  only on what came before; shown in «Come valutiamo»; the same rule for every target with a
-  period and for andamenti. His word: (a) **recommended** — this, first for pasti, then a
-  change per other target; (b) only the ranges (1–2), voti unchanged; (c) something else.
+Stop A of the change «one model» (28 Nov): the tables are
+`changes/2026-11-28-one-model/tables.md`; Q-69…Q-71 are its three picks (Q-67 is absorbed).
+
+- **Q-69** *(his §372: «riformalizzare meglio tutto… iniziare dalle tabelle»)* The shape
+  (tables §3). (a) **recommended** — one rule for every measure: a part is judged on its share
+  of its whole's range (a pasto in the day, a sessione in the week, a drink in the day); the
+  share = what he usually does, moved by the other parts and by named context; the thing alone
+  keeps its constant voto per 100 kcal; in a pasto's voto «adatto al blocco» + «momento» become
+  one criterion «porzione» (14 %), the other 86 % unchanged. (b) the same, for pasti only.
+  (c) ranges drawn on a pasto's bars, every voto unchanged.
+
+- **Q-70** *(his §372: «si influenzano a vicenda, indipendentemente dalla temporalità»; against
+  Claude's §371 (4) «only what came before»)* When a voce's place in the day is judged.
+  (a) **recommended** — on Oggi the «porzione» reads the whole day, before and after, fatto and
+  previsto, so it is live and may move when a later voce is logged (a pasto before the gym
+  counts the gym); the constant voto in the Elenco never moves. (b) only what came before: a
+  voto never changes once logged, and a pasto before the gym ignores it.
+
+- **Q-71** *(his §371: «quello che hai consumato nella giornata»; against BD-31, his earlier
+  pick: «a session does not raise today's kcal»)* Does the day's spend move the kcal range?
+  (a) **recommended** — no: the kcal target stays the week's (BD-31), the spend stays the second
+  mark on the bar (Q-61); a sessione moves the **protein and carbs** ranges of the pasti near it
+  and the day's carbs floor (evidence per pasto exists for these, not for kcal; steps are typed
+  once a day, often late, so a kcal range that follows them would jump). (b) yes: a day's kcal
+  range = the week's target + (today's spend − the week's mean spend), the week's sum unchanged;
+  reverses BD-31. (c) (b), only for a sessione, not for steps.
 
 - **Q-66** *(his §369: «prendere gli stili che usiamo tuttora… copiare da lì»)* Plan §370: the
   Tile a shell, each kind an approved piece imported (Nutrients' kcal row with spend and
@@ -384,6 +403,9 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 
 
 ## Done
+
+- **Q-67** — 28 Nov: absorbed by Q-69…Q-71 (stop A of «one model», `tables.md`): his §371 answer
+  and Claude's «judge the move, not the plate» are weighed there against the tables and his export.
 
 - **Q-68** — 28 Nov, his «yc»: (a) on all three (proposal §374): the change folded and
   archived, #406 docs only, `/tune-rules` after. 
