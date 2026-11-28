@@ -26,4 +26,4 @@
    its box; a sessione's and a scheda's members wait for group 3; no new sight, so no stop B) The link column in every members table (§369); photos at 320 → **stop B** with task 3.
 6. [x] (28 Nov: `/kit` joined the conformity test at 390 and 320; baseline seeded, 319 cases per
    width — 316 text outside a tile, 3 an action after a list; a new case fails) `measureConformity` on the `/kit` gallery (VIS-111, W-12), its baseline.
-7. [ ] Delta merged, change archived, retro.
+7. [x] (28 Nov, his fifth «yc»: PAT-108, FD-55, VIS-111 merged; no distill, the proposal is short; retro in ROADMAP «Done») Delta merged, change archived, retro.

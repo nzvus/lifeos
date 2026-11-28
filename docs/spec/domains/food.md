@@ -150,17 +150,17 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   ≥ 0.3 g/kg protein (25 g without a weight), three or more full, none with fewer than two meals (Areta
   2013). [ranges §5, meal-score §9 «DAY v2», FOOD-10] — Today: built (micros' coverage as FD-41 not).
 
-- **FD-55** **«Porzione»: a pasto's ranges in its day** (MOD-64; his §369, §371; «yc» on Q-69…Q-71, 28 Nov).
-  A ruolo's pasti of a day are one part. Share u = the median of the ruolo's share of the day's kcal over
-  his last 8 days with it (≥ 1 200 kcal eaten; from 3, else 1 ÷ the day's ruoli). Centre c = T (FD-20; the
-  week's, BD-31) − the day's other pasti (fatto and previsto, before and after; on a day still going, shared
-  by u with the ruoli still to come), kept within 0,5–1,5 × u × T, ≤ 0,2 × T in the 2 h before bed.
-  Ranges: kcal ottimo ±15 % of c, ok ±40 %; each macro FD-31's zones × c ÷ T, proteine and fibre the lower
-  zones only; floors: proteine 0,25 g/kg unless a spuntino, 0,3 within 2 h after a sessione, carboidrati
-  0,5–1 g/kg 1–3 h before one (fatta or prevista). So FD-12's hints and FD-35's ranges are judged here,
-  and FD-24's slot share judges no more. Criterion = the mean zone score (FD-30) of kcal and the four
-  macros; limiti and micro keep the pasto's own kcal share. The numbers are the app's (FD-30 «*»). — Today:
-  built (`core/food/portion*.ts`; Oggi's voto and macro chevrons); the kcal zones on a pasto's bar: not built.
+- **FD-55** **«Porzione»: a pasto's ranges in its day** (MOD-64; his §369, §371; Q-69…Q-71, Q-73, Q-74 (a), 28 Nov).
+  A ruolo's pasti of a day are one part, on the screen too: a pasto's macro chevrons are its ruolo's. Share u =
+  the median of the ruolo's share of the day's kcal over his last 8 days with it (≥ 1 200 kcal eaten; from 3,
+  else 1 ÷ the day's ruoli). Centre c = T (FD-20; the week's, BD-31) − the day's other pasti (fatto and
+  previsto, before and after; on a day still going, shared by u with the ruoli still to come), kept within
+  0,75–1,5 × u × T, ≤ 0,2 × T in the 2 h before bed. Ranges: kcal ottimo ±15 % of c, ok ±40 %; each macro
+  FD-31's zones × c ÷ T, proteine and fibre the lower zones only; floors: proteine 0,25 g/kg unless a spuntino,
+  0,3 within 2 h after a sessione, carboidrati 0,5–1 g/kg 1–3 h before one (fatta or prevista). So FD-12's hints
+  and FD-35's ranges are judged here, FD-24's slot share no more. Criterion = the mean zone score (FD-30) of kcal
+  and the four macros; limiti and micro keep the pasto's own kcal share. The numbers are the app's (FD-30 «*»). —
+  Today: built (`core/food/portion*.ts`, `FLOOR`; Oggi's voto; `mealL0`); a pasto's kcal verdict and its share of the spend (Q-72 (a)) wait for the band on top (W-17).
 
 ## 7. Caffeine, creatine and assunzioni
 - **FD-60** A dose is the compound on the line (mg caffeine, g creatine per 100 × grams), never a name; a

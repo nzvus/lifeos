@@ -30,8 +30,9 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
    1b. MOD-64's other budgets, each with its own counted rule (`archive/2026-11-28-one-model/tables.md` §3): a
    sessione's sets per muscle against what the week still needs; passi by the hour; the night
    against caffeine at bed, a late pasto, an evening sessione (TR-33's night wired).
-2. **The kit shell**: the approved pieces as tile kinds, `PlanBox` drawing every instrument at
-   every level; the loose-text and fill-the-row checks kit-wide (W-12, Q-66).
+2. **The kit shell**: done, 28 Nov (`archive/2026-11-28-kit-shell`; PAT-108, FD-55, VIS-111).
+   Left for 3: the 41 lines of `src/features/box/box-baseline.json` (each an ORCA row to
+   settle), the day's third box, the «scale · flag · note» words; for 4: W-17 with Q-72's spend.
 3. **The types left**: sessione and esercizio wherever they appear, the gym mode from the
    cube; percorso · tragitto, passi and movement; misure; come stai; ciclo, ritmo, obiettivo as
    boxes; assunzioni → pasti salvati (a data migration).
@@ -277,6 +278,8 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 
 ## Decided by Claude
 
+- **Kit shell closed, with no distill** (28 Nov, his fifth «yc», said with no question open: read as «go on», so task 7). The delta is merged (PAT-108, FD-55, VIS-111), the folder archived as it is: its proposal is 408 lines, read whole in one go, where five-places' 4.665 needed `distill.md`. What is open is carried by name in «Ready» 2. Undo: `git mv` the folder back from `archive/` and revert the spec commit on PR #409.
+
 - **A box's refusal throws in tests and development, speaks in production** (28 Nov, kit-shell 4f, with his «yc» on Q-75 (a)). `planBox` refuses a key or a shape not in the type's list: an error where a developer or CI sees it; on the live app a line in the console and the box drawn, so a missing line never hides his data (PRD-22). Undo: in `features/box/plan.ts` `refuse`, always throw.
 
 - **Which slot each piece goes under** (28 Nov, kit-shell 4f; Claude's reading of `orca/attributes.md`, the screen unchanged): an esercizio's andamento under `e1rm`, its records under `record`, its sessions' row under `uses`, its cube under `cube`; a voce's grown tile under `compound` (assunzione), `weightKg` (pesata), `hours` (sonno), `exercises` (sessione); a cibo's tiles by their own key. Where the reading does not fit the plan the line is in `box-baseline.json` (41). To change one: its key in `HANDS` and at its caller. Group 3 settles them with him.
@@ -287,7 +290,7 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 
 - **No verdict on a pasto's kcal tile, for now** (28 Nov, his «yc» on Claude's pick; kit-shell). A pasto's kcal tile shows its number and the dash, as before today; its macros keep the ruolo's chevrons (Q-73). Why: the ruolo's verdict beside the pasto's own «591 kcal» read as the pasto's; the band on top will say whose it is (W-17). Undo: in `features/day/nutrients.ts` `mealL0` give `kcal` the portion's `t: portion.centre`, `zones: portion.ranges.kcal.zones` and `...rest("kcal")` again (commit `daa4cb77` has it).
 
-- **One model closed** (28 Nov, his «yc» on the report; undo: `git mv` the folder back from `archive/`, revert the spec commit on PR #407): the criterion's word stays «porzione» (his §369) though «porzioni» is the «× 1,5» of a pasto — «quota» if he finds it reads twice; the floor stays 0,5 × his usual share (39 of his 274 voti drop a band, proposal «The effect»); FD-64 rewritten shorter with every fact kept, to hold `food.md` in its 260 lines.
+- **One model closed** (28 Nov, his «yc» on the report; undo: `git mv` the folder back from `archive/`, revert the spec commit on PR #407): the criterion's word stays «porzione» (his §369) though «porzioni» is the «× 1,5» of a pasto — «quota» if he finds it reads twice; the floor stays 0,5 × his usual share (39 of his 274 voti drop a band, proposal «The effect») — since Q-74 (a) it is 0,75; FD-64 rewritten shorter with every fact kept, to hold `food.md` in its 260 lines.
 
 - **One model, the numbers of FD-55** (28 Nov, his «yc» on Q-69…Q-71; undo: revert the engine commit on PR #407, the model goes back to `food` v2): the centre kept within 0,5–1,5 × the usual share; kcal ottimo ±15 %, ok ±40 % (the old «adatto al piano» edges); proteine and fibre without upper zones on one pasto; without 3 days of history the share is 1 ÷ the day's ruoli; near bed the centre ≤ 20 % of the day; the carbs «hard day» floor on a day with a sessione. Why: each reuses a number already in the spec (FD-51's fit and timing, FD-35, FD-12, FD-31) rather than a new one. The other budgets (sessione in the week, passi, caffeine, sleep) are not built here: «Ready» group 1b.
 
@@ -410,21 +413,21 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 
 - **Q-75** — 28 Nov, his fourth «yc»: (a). `planBox` is the one door to a thing's box;
   everything by slot key; 41 lines in a baseline that only shrinks
-  (`2026-11-28-kit-shell/proposal.md` «Q-75 built»). The baseline's lines are ORCA rows to
+  (`archive/2026-11-28-kit-shell/proposal.md` «Q-75 built»). The baseline's lines are ORCA rows to
   settle in group 3; the day's third box too.
 
 - **Q-76** — 28 Nov, his fourth «yc»: (a). A members table's link tile opens the thing in the
-  Elenco, not its old page (`2026-11-28-kit-shell/proposal.md` «Q-76 built»). The sessione's and
+  Elenco, not its old page (`archive/2026-11-28-kit-shell/proposal.md` «Q-76 built»). The sessione's and
   the scheda's members wait for group 3.
 
 - **Q-73, Q-74** — 28 Nov, his picks in the question dialog: (a) on both — a pasto's bars judge
   its whole ruolo (the other pasti a lighter piece on the kcal track), and the centre's floor is
-  0,75 × his usual share (`2026-11-28-kit-shell/proposal.md` «His word on Q-73 and Q-74»;
+  0,75 × his usual share (`archive/2026-11-28-kit-shell/proposal.md` «His word on Q-73 and Q-74»;
   `delta.md` FD-55).
 
 - **Q-66, Q-72** — 28 Nov, his picks in the question dialog: (a) on both — the kit shell as
   plumbing (one slot shape per instrument, each its approved piece, equal photos), and a
-  pasto's kcal bar with the day's spend × its share (`2026-11-28-kit-shell/proposal.md` «His
+  pasto's kcal bar with the day's spend × its share (`archive/2026-11-28-kit-shell/proposal.md` «His
   word on stop A»; `delta.md` PAT-108, FD-55).
 
 - **Q-69, Q-70, Q-71** — 28 Nov, his «yc»: (a) on the three (one-model proposal «His word on stop A»; `delta.md` MOD-64, FD-55).

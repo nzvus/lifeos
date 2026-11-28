@@ -397,6 +397,17 @@ members wait for group 3, where their boxes are redone (a table there is a new s
   `Box` + `EntryDetails`: tragitto, passi, come stai…) → group 3; `halves.panel` and
   `MealBox`'s `ingredients` stay the two holes that take a drawing.
 
+## Task 7 (28 Nov, his fifth «yc») — the delta merged, the change archived
+- **28 Nov (verbatim, a new chat, nothing asked before it):** «yc». **Read as:** no question
+  was open (handoff: «Nothing waits for him in this change»), so it is «go on with the next
+  step by your own picks»: task 7.
+- **Merged:** PAT-108 → `patterns.md` §3; FD-55 → `domains/food.md` §6 (rewritten whole);
+  VIS-111 → `visual.md` §13 (rewritten whole). `ARCHITECTURE.md` names the box's door.
+- **Decided by Claude (cheap; BACKLOG):** no `distill.md` for this change — the proposal is
+  408 lines and read whole in one go (five-places' was 4.665; one-model was archived as it
+  was); what is still open is carried by name: W-17 (the band on top, with Q-72's spend),
+  the 41 baseline lines and the day's third box (group 3), W-18.
+
 ## Not in this change
 - Any new tile look; the «scale · flag · note» words; a text or multi-choice tile (R-311).
 - The types left (group 3), the day's card (4), the pages (5); MOD-64's other budgets (1b).
