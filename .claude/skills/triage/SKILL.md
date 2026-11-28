@@ -23,7 +23,9 @@ criterio». So every item goes through three steps, never only the first:
   («joins R-267 (h)», «against VIS-110»);
 - **formalized**: a short study in the whole app's context — which IDs, patterns, places and
   queued changes it touches, what it conflicts with, where it falls in the order — written in
-  the item (or a study file when long), with a Q-nn only for what he must pick.
+  the item (or a study file when long), with a Q-nn only for what he must pick. A claim on his
+  data (what a photo seems to show) is counted on his newest export and quoted before the
+  question is written (27 Nov, Q-63: memory check-premise-on-export).
 
 1. Split each line into single ideas; join an idea to an existing item when it is the same subject.
 2. Where it goes:

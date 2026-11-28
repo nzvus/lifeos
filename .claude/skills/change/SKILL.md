@@ -28,7 +28,8 @@ is open (the `pre-edit` hook blocks it otherwise).
    file touched. Discover: his words (backlog, proposals, `docs/archive/`), the app as it is
    (`map.md`, the photos), his data (his export) — a raw list, nothing decided.
 2. Create `docs/spec/changes/YYYY-MM-DD-name/`:
-   - `proposal.md`: **Zoom:** and **ORCA cells:** (the triage; `check.py` fails without them),
+   - `proposal.md`: **Zoom:**, **ORCA cells:** and **Premises checked:** (`check.py` fails
+     without them),
      **Why** (his words, quoted, with date), **What**, **Not in this change**, **Stop** (stops A
      and B of each round).
    - `delta.md`: `## ADDED` / `## MODIFIED` / `## REMOVED`, each requirement with its ID
@@ -38,7 +39,11 @@ is open (the `pre-edit` hook blocks it otherwise).
    - `tasks.md`: numbered slices, each «tests citing IDs, docs touched».
 3. Move the item under «Done» in `changes/BACKLOG.md` (date, where it went) if it came from there. Decide per pattern, never per
    screen (PRD-50): a new pattern, type or word is his call (PRD-51), ask before building.
-4. Name every conflict between his older and newer words. `python3 scripts/check.py`; **stop A**:
+4. **Premises checked** (27 and 28 Nov: Q-63, Q-76, «porzione»), written in the proposal before
+   the stop: each «Build» line grepped in the code (is it built already?), each claim on his
+   data counted on his newest export (memory check-premise-on-export), each new word grepped in
+   `product.md` §3 and `orca/attributes.md` for a near one.
+5. Name every conflict between his older and newer words. `python3 scripts/check.py`; **stop A**:
    his OK on the rows, the conflicts and a new proposal.
 
 ## 1b. Develop
@@ -51,7 +56,8 @@ recommendation, at their zoom; go up a zoom when a unification changes a pattern
   fails a «built» requirement without one (PRD-42).
 - His new words while the change is open go into its `proposal.md` at once (PRD-43).
 - Slices by layer, each reaching every place that shows the object (never one screen first).
-- UI slices: the `verify` skill before pushing; **stop B**: his word on the photos.
+- UI slices: the `verify` skill before pushing; **stop B**: his word on the photos, shown as
+  `verify` step 6 says (never one crop alone).
 
 ## 3. Archive
 1. Merge each delta item into its home file (the spec text replaces the old one; «Today:» lines
