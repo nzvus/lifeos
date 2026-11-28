@@ -4607,6 +4607,36 @@
     adesso.» Done: the handoff's READ FIRST lists the whole context (spec, ORCA, this proposal,
     BACKLOG, studies, the app's pieces and photos, his export, every memory), the last topic last.
 
+373. **28 Nov, his words at the start of the session (verbatim):** «i want to use you at full
+    potential… at the same time… i do not want to waist any token, what should we do?» · «i
+    would like you tu use less powerful models as subagents for jobs that do not require your
+    intellingece. also, what do you think of the repo? is it messy? its infrastructure? should
+    we tidy it up? delete most of it? clean? reframe the work to do, the objectives, everything
+    or what to do? any infrascructure to implement in the developeement process? idk» · «the
+    point is, most of the times i do not even know if what i want or what i think would be the
+    best thing is actually the best, and i trust you, so i want you to guide me, so when i
+    prompt something or when i report anything, any feedback, i want you to try to understand
+    what it would really mean for the big picture… like, maybe trying to reformulate my
+    words.... see? i am confused! on anything!» · «and tell me when it is necessary to you for
+    me to put you in plan mode, or any other mode.» · «go».
+    **Read as:** (1) Fable for the thinking, a Sonnet or Haiku subagent for mechanical jobs big
+    enough to pay for a cold start (memory weaker-subagents-for-mechanical-jobs); (2) every
+    remark of his gets three lines before any work — «I read it as…», what it touches in the
+    whole, Claude's pick, also «do nothing» (memory guide-him-read-the-meaning); (3) Claude
+    says when a mode matters. Claude's view of the repo, measured (28 Nov): the engineering is
+    sound (41.653 lines of core, 223 test files, 0 check errors); the mess is this proposal
+    (4.624 lines, 372 entries, the real source of truth and too long to hold), 44 routes with 3
+    current, a 10.996-line `kit.css`, 94 memory files; in 30 days 112 merged PRs, 278 `feat`
+    commits against 254 `docs`. Proposed order, his «go» on step 1: (1) distill this change
+    and close it; (2) delete the obsolete pages (Q-59's list); (3) fold the memories into few
+    rules; (4) then §372, the model, on a clean base.
+    **Done (step 1, first half):** all 372 entries read in order by Claude, no subagent (his
+    27 Nov «deve leggere tutti i dati di contesto»), and sorted into `distill.md` in this
+    folder: eight passes (LIVE · OPEN · GONE · hist, each with its §) and one page «What
+    stands» — the loop that cost the tokens, his twelve rules, the approved pieces to copy, the
+    open work in six groups by dependence. Nothing in the spec is changed yet: the outline of
+    the fold is his to approve (Q-68).
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

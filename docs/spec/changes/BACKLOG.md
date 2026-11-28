@@ -10,6 +10,20 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+- **Q-68** *(28 Nov, his «go» on closing five-places; proposal §373; `distill.md`)* How the
+  change is folded and closed. (1) **The fold** — (a) **recommended**: `delta.md` merged into
+  its home files (the `change` skill's archive step); his twelve rules of `distill.md` «What
+  stands» become product.md §2 rows where they are not there yet; `distill.md`'s open work
+  replaces `tasks.md` as this backlog's «Ready» (six groups by dependence); the folder moves to
+  `changes/archive/`, so a session reads `distill.md` (one page + passes) and never the 4.600
+  lines; then a new, small change «one model» for §372 and Q-67; (b) keep five-places open and
+  only add `distill.md` to READ FIRST. (2) **PR #406** — (a) **recommended**: the rejected
+  `Tile` code leaves the branch (git keeps it), the spec commits stay, it merges as docs only;
+  (b) merge it as it is, the Tile unused in `/kit`. (3) **`.claude/rules/design.md` (274 lines)
+  and the 96 memories** — (a) **recommended**: after (1), `/tune-rules` folds them onto the
+  twelve rules (each memory kept, merged or dropped with its reason, shown as a table first);
+  (b) leave them.
+
 - **Q-67** *(his answer 27 Nov, §371: «un misto tra uno e due… i voti devono contare molto del
   contesto»)* Claude's proposal §371, «judge the move, not the plate»: a pasto's ranges = what
   the day still needs (spend, eaten before, slots left by ruolo), moved by context (gym, sleep,
