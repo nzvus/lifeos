@@ -14,13 +14,13 @@ import { Glyph } from "./Glyph";
 import { Verdict } from "./Verdict";
 import { FitLine } from "./FitLine";
 import {
-  energyL1,
   HEAT_WORDS,
   NAME,
   nutrientsL0,
   nutrientsL1,
   type NutrientsData,
 } from "./nutrient-rows";
+import { energyL1 } from "./energy-rows";
 import { Condensed } from "./Condensed";
 import { Fascia } from "./Fascia";
 import { WORDS } from "./words";
@@ -124,54 +124,7 @@ export function Nutrients({
               {kcal.t && <span className="k-meta k-nowrap">/ {kcal.t}</span>}
             </span>
           </span>
-          {kcal.bar && (
-            <span
-              className={
-                "k-track" + (kcal.strip ? " zoned" : "") + (kcal.spend ? " spent" : "")
-              }
-              role="img"
-              aria-label={kcal.aria}
-            >
-              <span
-                className="k-seg kcal"
-                style={{
-                  width: kcal.bar.w,
-                  ...(kcal.ramp
-                    ? { backgroundImage: kcal.ramp.image, backgroundSize: kcal.ramp.size }
-                    : {}),
-                }}
-              />
-              <span className="k-seg kcal planned" style={{ width: kcal.bar.pw }} />
-              {kcal.spend && (
-                <>
-                  <span
-                    className="k-spendband"
-                    style={{ left: kcal.spend.band.left, width: kcal.spend.band.w }}
-                  />
-                  <span className="k-spendmark" style={{ left: kcal.spend.at }} />
-                  {kcal.spend.sofar && (
-                    <span className="k-sofar" style={{ left: kcal.spend.sofar }} />
-                  )}
-                  <span
-                    className="k-kgap"
-                    style={{
-                      left: kcal.spend.gap.left,
-                      width: kcal.spend.gap.w,
-                      color: kcal.spend.gap.tone,
-                    }}
-                  />
-                  <span
-                    className="k-gapn"
-                    style={{ left: kcal.spend.gap.mid, color: kcal.spend.gap.tone }}
-                  >
-                    {kcal.spend.gap.text}
-                  </span>
-                </>
-              )}
-              {kcal.mark && <span className="k-mark" style={{ left: kcal.mark }} />}
-              {kcal.strip && <Fascia strip={kcal.strip} />}
-            </span>
-          )}
+          <KcalTrack kcal={kcal} />
         </div>
       )}
       {main && chips && foods.length > 1 && (
@@ -735,6 +688,65 @@ function MicroColumns({
         />
       ))}
     </div>
+  );
+}
+
+/**
+ * The kcal track (VIS-50, VIS-52; W-14): eaten as a ramp through its zones, planned hatched, the
+ * spend's band, mark and bracket, the target's mark, the zones ruler. One piece for the day's
+ * card and for a pasto's band (PAT-108).
+ */
+function KcalTrack({
+  kcal,
+}: {
+  kcal: NonNullable<ReturnType<typeof nutrientsL1>["kcal"]>;
+}) {
+  if (!kcal.bar) return null;
+  return (
+    <span
+      className={"k-track" + (kcal.strip ? " zoned" : "") + (kcal.spend ? " spent" : "")}
+      role="img"
+      aria-label={kcal.aria}
+    >
+      <span
+        className="k-seg kcal"
+        style={{
+          width: kcal.bar.w,
+          ...(kcal.ramp
+            ? { backgroundImage: kcal.ramp.image, backgroundSize: kcal.ramp.size }
+            : {}),
+        }}
+      />
+      <span className="k-seg kcal planned" style={{ width: kcal.bar.pw }} />
+      {kcal.spend && (
+        <>
+          <span
+            className="k-spendband"
+            style={{ left: kcal.spend.band.left, width: kcal.spend.band.w }}
+          />
+          <span className="k-spendmark" style={{ left: kcal.spend.at }} />
+          {kcal.spend.sofar && (
+            <span className="k-sofar" style={{ left: kcal.spend.sofar }} />
+          )}
+          <span
+            className="k-kgap"
+            style={{
+              left: kcal.spend.gap.left,
+              width: kcal.spend.gap.w,
+              color: kcal.spend.gap.tone,
+            }}
+          />
+          <span
+            className="k-gapn"
+            style={{ left: kcal.spend.gap.mid, color: kcal.spend.gap.tone }}
+          >
+            {kcal.spend.gap.text}
+          </span>
+        </>
+      )}
+      {kcal.mark && <span className="k-mark" style={{ left: kcal.mark }} />}
+      {kcal.strip && <Fascia strip={kcal.strip} />}
+    </span>
   );
 }
 

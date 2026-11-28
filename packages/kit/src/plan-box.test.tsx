@@ -2,6 +2,13 @@ import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ActionRow, PlanBox, slotDoor, type PlanSlot } from "./PlanBox";
 import { FactRow } from "./FactRow";
+import { Andamento, type AndamentoData } from "./Andamento";
+import { Nutrients } from "./Nutrients";
+import { Cube, type CubeData } from "./Cube";
+import { VariantRow } from "./VariantRow";
+import { BarcodeBand } from "./BarcodeBand";
+import { InfoTile } from "./InfoTile";
+import { KinRows } from "./KinRows";
 
 const entry = {
   fam: "food",
@@ -139,14 +146,20 @@ describe("ActionRow's icons (PAT-101, his §167)", () => {
 
 describe("PlanBox's one anatomy (PAT-30, PAT-105; §200: every type gives only data)", () => {
   const sonno = { fam: "sleep", title: "Notte", value: "7 h 10" };
+  const per100 = {
+    foods: [],
+    kcal: { v: 372, t: 2000 },
+    macros: [
+      { key: "protein" as const, v: 13, t: 40 },
+      { key: "carbs" as const, v: 60, t: 60 },
+    ],
+  };
   const draw = (halves = true) =>
     renderToStaticMarkup(
       <PlanBox
         entry={sonno}
         startOpen
-        misure={(l) => (
-          <span data-misure={l.picked ?? "none"} data-part={l.part ?? "none"} />
-        )}
+        misure={{ nutrients: per100 }}
         sources={{ durata: ["ore"] }}
         {...(halves
           ? {
@@ -161,10 +174,28 @@ describe("PlanBox's one anatomy (PAT-30, PAT-105; §200: every type gives only d
       />,
     );
 
-  it("draws a type's misure with the box's link, nothing picked at first", () => {
-    const html = draw();
-    expect(html).toContain('data-misure="none"');
-    expect(html).toContain('data-part="none"');
+  it("misure handed as data are the approved cells, unchanged, nothing picked (PAT-108)", () => {
+    const piece = renderToStaticMarkup(
+      <Nutrients
+        data={per100}
+        part="main"
+        chips={false}
+        inline
+        picked={null}
+        onPick={() => {}}
+      />,
+    );
+    expect(piece).toContain("k-mcell");
+    expect(piece).not.toContain("picked");
+    expect(draw()).toContain(piece);
+  });
+
+  it("misure still read are a shimmer of what comes, drawn by the box", () => {
+    const html = renderToStaticMarkup(
+      <PlanBox entry={sonno} startOpen misure={{ waiting: true }} />,
+    );
+    expect(html).toContain('<div class="k-skel card" aria-busy="true"></div>');
+    expect(html).not.toContain("k-mcell");
   });
 
   it("the two halves are the type's words, the parts' half on and its band shut", () => {
@@ -409,5 +440,182 @@ describe("FactRow: a choice held is a drop-down in place (PAT-13, VIS-85; his Q-
     expect(html).toMatch(
       /<select[^>]*>(<!-- -->)?<option value="" selected="">—<\/option><option value="veg">/,
     );
+  });
+});
+
+describe("PlanBox instruments (PAT-108): a slot is its instrument's approved piece", () => {
+  const tank: AndamentoData = {
+    fam: "fam-habit",
+    name: "Scorte",
+    value: "61",
+    unit: "%",
+    say: "in aumento",
+    levels: [
+      {
+        name: "14 giorni",
+        panels: [
+          { p: "tank", level: 0.61, history: [0.5, 0.55, 0.61], fullLabel: "piene" },
+        ],
+      },
+    ],
+  };
+  const entry = { fam: "habit" as const, title: "Creatina", value: "3,4 g" };
+  it("handed as data, the box holds the approved piece's own markup, unchanged", () => {
+    const piece = renderToStaticMarkup(<Andamento d={tank} wide className="k-dose" />);
+    const asData = renderToStaticMarkup(
+      <PlanBox
+        entry={entry}
+        startOpen
+        instruments={[{ key: "scorte", andamento: tank }]}
+      />,
+    );
+    expect(piece).toContain("k-dose");
+    expect(asData).toContain(piece);
+  });
+
+  it("misure that are words, a row he picks from, then a cube: each its piece, in that order", () => {
+    const facts = [{ key: "max", label: "Carico massimo", shown: "62,5 kg × 8" }];
+    const items = [
+      { key: "s1", label: "26 nov", meta: "Push" },
+      { key: "s2", label: "22 nov" },
+    ];
+    const set = { work: 500, label: "8 × 62,5 kg", pct: 1.04 };
+    const cube: CubeData = {
+      parts: [
+        {
+          key: "a",
+          name: "Panca",
+          groups: ["petto"],
+          hue: "chest",
+          sets: [set],
+          plan: [set],
+          last: [set],
+          over: [70, 75, 79],
+          best: { value: "79 kg", record: false, delta: 0 },
+        },
+      ],
+      groups: [],
+      sessions: [{ work: 500, today: true }],
+      words: {
+        sets: "Le serie",
+        parts: "Per esercizio",
+        time: "Nel tempo",
+        done: "fatto",
+        plan: "previsto",
+        last: "l'ultima volta",
+        record: "record",
+        ton: "t",
+        e1rm: "e1RM",
+        count: "serie",
+        timeCap: "volume",
+        weekCap: "serie in 7 giorni",
+      },
+    };
+    const pick = () => {};
+    const pieces = [
+      <FactRow key="m" facts={facts} label="Misure" />,
+      <VariantRow
+        key="s"
+        items={items}
+        on="s1"
+        onPick={pick}
+        words={{ row: "Sessioni", add: "", name: "" }}
+      />,
+      <Cube key="c" d={cube} start="a" />,
+    ].map((x) => renderToStaticMarkup(x));
+    const html = renderToStaticMarkup(
+      <PlanBox
+        entry={{ fam: "training", title: "Panca piana" }}
+        startOpen
+        misure={{ facts, label: "Misure" }}
+        instruments={[
+          { key: "sessions", pick: { items, on: "s1", onPick: pick, label: "Sessioni" } },
+          { key: "cube:s1", cube, start: "a" },
+        ]}
+      />,
+    );
+    // the three pieces back to back, nothing between them, inside the bars' band
+    expect(html).toContain('<div class="k-stack g2 k-bars">' + pieces.join(""));
+  });
+});
+
+describe("PlanBox bands (PAT-108, PAT-81): a thing's own band is a kit piece handed as data", () => {
+  const no = () => {};
+  const note = {
+    title: "Da controllare",
+    text: "più zuccheri che carboidrati",
+    doubt: true,
+  };
+  const barcode = {
+    state: "missing" as const,
+    message: "Non trovato",
+    onSubmit: no,
+    words: { field: "Codice a barre", camera: "Fotocamera", photo: "Foto" },
+  };
+  const steps = [
+    {
+      key: "d1",
+      label: "Acqua delle 08:10",
+      step: { value: "250 ml", prefix: "08:10", minus: "Meno", plus: "Più" },
+      onMinus: no,
+      onPlus: no,
+    },
+  ];
+  const kin = {
+    words: {
+      parents: { row: "Genitori", add: "+ genitore" },
+      children: { row: "Figli", add: "+ figlio" },
+      find: "Cerca",
+      edit: (n: string) => "Cambia " + n,
+    },
+    hour: 12,
+    parents: [{ key: "p", name: "Pasta", k: "1,5", onGo: no }],
+    children: [],
+    candidates: [],
+    onAddChild: no,
+  };
+  const facts = [{ key: "a", label: "NOVA", shown: "1" }];
+
+  it("each band is its piece's own markup, in the order given, after the facts and before the actions", () => {
+    const pieces = [
+      <FactRow key="f" facts={facts} label="Valori" />,
+      <InfoTile key="n" {...note} />,
+      <BarcodeBand key="b" {...barcode} />,
+      <ActionRow key="s" actions={steps} />,
+      <KinRows key="k" {...kin} />,
+      <ActionRow key="a" actions={[{ key: "x", label: "Registra", onClick: no }]} />,
+    ].map((x) => renderToStaticMarkup(x));
+    const html = renderToStaticMarkup(
+      <PlanBox
+        entry={{ fam: "food", title: "Avena" }}
+        startOpen
+        facts={facts}
+        factsLabel="Valori"
+        actions={[{ key: "x", label: "Registra", onClick: no }]}
+        bands={[
+          { key: "n", note },
+          { key: "b", barcode },
+          { key: "s", steps },
+          { key: "k", kin },
+        ]}
+      />,
+    );
+    expect(html).toContain(pieces.join(""));
+  });
+
+  it("the note is a tile, never bare text (VIS-111): its title stronger, a doubt outlined and a note", () => {
+    expect(renderToStaticMarkup(<InfoTile {...note} />)).toBe(
+      '<p class="k-infotile doubt" role="note"><b>Da controllare</b>: più zuccheri che carboidrati</p>',
+    );
+    expect(renderToStaticMarkup(<InfoTile text="Ancora niente qui." />)).toBe(
+      '<p class="k-infotile">Ancora niente qui.</p>',
+    );
+  });
+
+  it("shut, no band is drawn", () => {
+    const html = renderToStaticMarkup(
+      <PlanBox entry={{ fam: "food", title: "Avena" }} bands={[{ key: "n", note }]} />,
+    );
+    expect(html).not.toContain("k-infotile");
   });
 });

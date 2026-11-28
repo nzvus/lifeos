@@ -1,18 +1,50 @@
 import { describe, expect, it } from "vitest";
 import {
-  energyL1,
   energyStrip,
   kcalRamp,
   nutrientsL1 as rows,
   shade,
   type NutrientsData,
 } from "./nutrient-rows";
+import { energyL1 } from "./energy-rows";
 
 /** F writes a no-break space between a number and its unit; the cases read plain. */
 const nutrientsL1 = (d: NutrientsData) =>
   JSON.parse(JSON.stringify(rows(d)).replace(/\u00a0/g, " ")) as ReturnType<typeof rows>;
 
 describe("Nutrients L1", () => {
+  it("FD-55, PAT-108: the rest of its whole is judged with it (Q-73)", () => {
+    const zones = [
+      { from: 0, level: "bad" as const },
+      { from: 300, level: "fair" as const },
+      { from: 425, level: "good" as const },
+      { from: 575, level: "fair" as const },
+      { from: 700, level: "bad" as const },
+    ];
+    const one = { v: 450, t: 500, zones };
+    const data = (kcal: typeof one & { others?: number }) => ({
+      kcal,
+      macros: [
+        {
+          key: "protein" as const,
+          v: 20,
+          zones: [
+            { from: 0, level: "fair" as const },
+            { from: 30, level: "good" as const },
+          ],
+          ...(kcal.others ? { others: 15 } : {}),
+        },
+      ],
+    });
+    const alone = nutrientsL1(data(one));
+    const two = nutrientsL1(data({ ...one, others: 400 }));
+    // alone: in range; with the ruolo's other 400 kcal the same pasto is over
+    expect(energyL1(data(one))!.level).toBe("good");
+    expect(energyL1(data({ ...one, others: 400 }))!.level).toBe("bad");
+    expect(alone.macros[0]!.level).toBe("fair");
+    expect(two.macros[0]!.level).toBe("good");
+  });
+
   it("draws kcal against the target, the planned part inside the track", () => {
     const { kcal } = nutrientsL1({
       kcal: { v: 1738, planned: 262, t: 2090 },

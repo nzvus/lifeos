@@ -11,19 +11,24 @@
  * `variants` are a thing's children he picks (a cibo's marche, §132 (b)): each has its own head
  * and slots; one is on at first (the caller's rule), a tap on another redraws the Box with it.
  */
-import { useState } from "react";
+import { useEffect, useState, type ComponentProps } from "react";
+import { Andamento, type AndamentoData } from "./Andamento";
 import { Chart, type ChartData } from "./Chart";
+import { Cube, type CubeData } from "./Cube";
 import { ChipRow } from "./ChipRow";
 import { CriteriaTiles } from "./Criteria";
-import { Nutrients } from "./Nutrients";
+import { KCAL, MICRO, Nutrients } from "./Nutrients";
 import type { NutrientsData } from "./nutrient-rows";
 import { ThingBox, type ThingBoxPlace } from "./ThingBox";
 import { Box, type BoxDoor, type BoxEntry } from "./Box";
 import { List } from "./List";
 import { Glyph } from "./Glyph";
 import { PartLightContext } from "./part-light";
-import { VariantRow } from "./VariantRow";
+import { VariantRow, type VariantTile } from "./VariantRow";
 import { FactRow, type Fact } from "./FactRow";
+import { BarcodeBand } from "./BarcodeBand";
+import { InfoTile, type InfoTileData } from "./InfoTile";
+import { KinRows } from "./KinRows";
 import { WORDS } from "./words";
 import type { ReactNode } from "react";
 
@@ -34,6 +39,66 @@ export type PlanSlot =
   | (Base & { trend: ChartData; value: string; caption?: string })
   | (Base & { nutrients: NutrientsData; value?: string })
   | (Base & { rows: BoxEntry[]; value?: string });
+
+/**
+ * A slot that is its instrument's approved piece, as data (PAT-108): the box draws the piece,
+ * unchanged, in the bars' band — a stock, a trend, the days' cells, a night (the `Andamento`
+ * panels), an activity's parts (its `Cube`), or a row of the thing's own he picks one of (an
+ * esercizio's sessions: `VariantRow`, the caller keeps the pick). No caller places one by hand.
+ */
+export type PlanInstrument = { key: string } & (
+  | { andamento: AndamentoData }
+  | { cube: CubeData; start?: string }
+  | {
+      pick: {
+        items: VariantTile[];
+        on: string | undefined;
+        onPick: (key: string) => void;
+        /** The row's name, for a screen reader. */
+        label: string;
+      };
+    }
+);
+
+/**
+ * A thing's own band above the actions, as data (PAT-108): each is one kit piece's own props,
+ * drawn unchanged — its kin (`KinRows`, PAT-103), a barcode asked (`BarcodeBand`, his §226),
+ * values he steps one by one (an `ActionRow` of steppers: the water's drinks, his §272), a note
+ * (`InfoTile`: what does not sit together, FD-08). The state behind one (a camera, a timer, a
+ * server call) is the caller's; no caller places a drawing in the box.
+ */
+export type PlanBand = { key: string } & (
+  | { kin: ComponentProps<typeof KinRows> }
+  | { barcode: ComponentProps<typeof BarcodeBand> }
+  | { steps: PlanAction[] }
+  | { note: InfoTileData }
+);
+
+/** Says the box opened, and shut again: mounted only while it is open (W-10, read on open). */
+function Opened({ on }: { on: (open: boolean) => void }) {
+  useEffect(() => {
+    on(true);
+    return () => on(false);
+  }, [on]);
+  return null;
+}
+
+/**
+ * A thing's misure as data (PAT-108): the box draws them as the approved cells (`Nutrients`
+ * inline: icon · number · unit · chevrons over its bar), linked to its voto (§200 (2)–(3)).
+ * `byPart`: it has parts (a pasto's ingredients) — a macro picked cuts its bar by kinds, the
+ * part touched is lit in every bar (§174, A4). `save`: the picked cell's number edited in
+ * place (his §197, PAT-13). `waiting`: read on open, a shimmer of what comes (PAT-71).
+ * `facts`: misure that are words today (an esercizio's andamento and records): `FactRow` tiles.
+ */
+export type PlanMisure =
+  | { waiting: true }
+  | { facts: Fact[]; label: string }
+  | {
+      nutrients: NutrientsData;
+      byPart?: boolean;
+      save?: (key: string, value: number) => Promise<string | null>;
+    };
 
 /**
  * One of the box's actions (PAT-101): a verb (a button or a link), a value he steps (porzioni),
@@ -215,10 +280,8 @@ export type PlanVariant = {
   /** What it changes in the head (its number, its voto). */
   head?: Partial<Pick<BoxEntry, "value" | "score" | "meta" | "strip">>;
   slots: PlanSlot[];
-  /** Its own bars (PAT-102 zone 2), in place of the box's when it is the one on. */
-  before?: ReactNode;
   /** Its own misure, linked like the box's (§197: a marca's, edited in place); wins over both. */
-  misure?: (link: MisureLink) => ReactNode;
+  misure?: PlanMisure;
   /** Its own facts and halves, in place of the box's when it is the one on (his §218). */
   facts?: Fact[];
   halves?: PlanHalves;
@@ -267,10 +330,10 @@ export function slotDoor(s: PlanSlot): BoxDoor | null {
 }
 
 /**
- * What the box hands its misure (§200 (2)–(3)): the one picked, a criterion's misure lit and
- * widened, the part touched; the type draws them with it, the box keeps the state (PAT-81).
+ * What links the misure to the voto (§200 (2)–(3)): the one picked, a criterion's misure lit and
+ * widened, the part touched; the box keeps the state and draws the cells with it (PAT-108).
  */
-export type MisureLink = {
+type MisureLink = {
   picked: string | null;
   onPick: (key: string) => void;
   /** A criterion picked: the misure that feed it lit, its first two wide (his §191). */
@@ -301,10 +364,10 @@ export function PlanBox({
   variantsLabel = "",
   onAddVariant,
   variantWords,
-  children,
   actions = [],
-  before,
-  between,
+  instruments = [],
+  onOpened,
+  bands = [],
   misure,
   sources,
   halves: boxHalves,
@@ -324,14 +387,14 @@ export function PlanBox({
   onAddVariant?: (name: string) => Promise<string | null>;
   /** The variants' «+» and its name field's words, from the caller (PAT-81). */
   variantWords?: { add: string; name: string; rename?: string };
-  /** Open, before the variants and the names (a meal's four thin bars, a place's own line). */
-  children?: ReactNode;
   /** Open, first: what can be done to it here (PAT-101), from its rows in `orca/actions.md`. */
   actions?: PlanAction[];
-  /** Open, above the actions: the type's bars (PAT-102 zones 2 and 3), when not linked. */
-  before?: ReactNode;
-  /** The type's misure, drawn with the box's link to the voto (§200 (2)); wins over `before`. */
-  misure?: (link: MisureLink) => ReactNode;
+  /** Open, in the bars' band, in order: the type's instruments, each its approved piece (PAT-108). */
+  instruments?: PlanInstrument[];
+  /** The box opened (true) or shut: what it reads on open, the caller reads then (W-10). */
+  onOpened?: (open: boolean) => void;
+  /** The type's misure, as data, linked to the voto (§200 (2), PAT-108): first in the band. */
+  misure?: PlanMisure;
   /**
    * Each criterion's misure, the most important first, from the caller's model (PAT-81; his
    * §181, §189, §191): a misura picked lights the criteria it feeds and widens the two that weigh
@@ -344,8 +407,8 @@ export function PlanBox({
   facts?: Fact[];
   /** The facts' row's name, for a screen reader. */
   factsLabel?: string;
-  /** Open, after the voto and above the actions: a thing's own rows (its kin, PAT-103). */
-  between?: ReactNode;
+  /** Open, after its facts and above the actions, in order: a thing's own bands (PAT-108). */
+  bands?: PlanBand[];
 }) {
   // One state for the misure, the voto and the halves (his §170, §172, §191): a misura picked
   // lights the criteria it feeds; a criterion picked lights its misure; the part touched lights
@@ -385,6 +448,30 @@ export function PlanBox({
       setCrit((c) => (c === k ? null : k));
     },
   };
+  const cells = (m: PlanMisure) =>
+    "waiting" in m ? (
+      <div className="k-skel card" aria-busy="true" />
+    ) : "facts" in m ? (
+      <FactRow facts={m.facts} label={m.label} />
+    ) : (
+      <Nutrients
+        data={m.nutrients}
+        part="main"
+        chips={false}
+        inline
+        {...(m.byPart
+          ? {
+              // «Micro» or the kcal picked keep the bars by part; a macro its kinds (§174)
+              by: pickedM && pickedM !== MICRO && pickedM !== KCAL ? "kinds" : "foods",
+              lit: part,
+            }
+          : {})}
+        picked={link.picked}
+        onPick={link.onPick}
+        {...(link.cells ? { cells: link.cells } : {})}
+        {...(m.save ? { edit: { save: m.save } } : {})}
+      />
+    );
   const half = pickedM ? "made" : "parts";
   const vs = variants ?? [];
   const [key, setKey] = useState(() => picked ?? vs[0]?.key);
@@ -420,12 +507,29 @@ export function PlanBox({
   return (
     <PartLightContext.Provider value={{ lit: part, set: setPart }}>
       <ThingBox {...place} entry={headEntry} doors={doors} votoElsewhere bands>
+        {onOpened && <Opened on={onOpened} />}
         {/* The zones in one column, one gap between any two (PAT-102; his §148: bars always had
           nothing between them and what came under). */}
         <div className="k-zones">
           {/* zones 2 and 3 in one band: the type's bar and the voto in full (his §161, §172) */}
           <div className="k-stack g2 k-bars">
-            {v?.misure ? v.misure(link) : (v?.before ?? (misure ? misure(link) : before))}
+            {(v?.misure ?? misure) && cells((v?.misure ?? misure)!)}
+            {instruments.map((x) =>
+              "cube" in x ? (
+                <Cube key={x.key} d={x.cube} {...(x.start ? { start: x.start } : {})} />
+              ) : "pick" in x ? (
+                <VariantRow
+                  key={x.key}
+                  items={x.pick.items}
+                  on={x.pick.on}
+                  onPick={x.pick.onPick}
+                  words={{ row: x.pick.label, add: "", name: "" }}
+                />
+              ) : (
+                // grown in its box: wide, the dose's grammar (§273)
+                <Andamento key={x.key} d={x.andamento} wide className="k-dose" />
+              ),
+            )}
             {headEntry.score && headEntry.score.value !== null && (
               // the voto as tiles, the misure's grammar (his V-A, §189)
               <CriteriaTiles
@@ -456,7 +560,17 @@ export function PlanBox({
             />
           )}
           {facts && <FactRow facts={facts} label={factsLabel} />}
-          {between}
+          {bands.map((b) =>
+            "kin" in b ? (
+              <KinRows key={b.key} {...b.kin} />
+            ) : "barcode" in b ? (
+              <BarcodeBand key={b.key} {...b.barcode} />
+            ) : "steps" in b ? (
+              <ActionRow key={b.key} actions={b.steps} />
+            ) : (
+              <InfoTile key={b.key} {...b.note} />
+            ),
+          )}
           <ActionRow actions={all} />
           {halves && (
             <div className="k-xor" role="group">
@@ -480,7 +594,6 @@ export function PlanBox({
             </div>
           )}
           {halves && open && <div className="k-xorpanel">{halves.panel(pickedM)}</div>}
-          {children}
           {rows.map((s) => (
             <ChipRow
               key={s.key}

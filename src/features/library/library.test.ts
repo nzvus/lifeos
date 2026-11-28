@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { FoodChoice } from "@/core/food/choices";
+import { inElenco } from "@/core/kinds/catalog";
+import type { LibraryRow } from "./library";
 import {
   exerciseRows,
   exerciseUsual,
@@ -7,6 +9,7 @@ import {
   foodPage,
   likelyFoods,
   mealPage,
+  nameOfId,
   foodRows,
   foodTwins,
   headValue,
@@ -191,6 +194,28 @@ describe("Libreria's lists", () => {
       totals: { kcal: 186 },
     });
     expect(mealPage(foods, recipes, "2")).toBeNull();
+  });
+});
+
+describe("a thing opened in the Elenco by its id (his §369, Q-76 (a); PAT-105)", () => {
+  const row = (name: string, id: string): LibraryRow => ({
+    key: "k-" + id,
+    name,
+    sub: "",
+    uses: 0,
+    values: {},
+    obj: { type: "food", id, verbs: [], newHref: "", typeName: "Cibo" },
+  });
+  it("the link tile's address carries the id, never the line's name", () => {
+    expect(inElenco("cibi", "f1")).toBe("/cibo/elenco?vista=cibi&apri=f1");
+    expect(inElenco("pasti", "r1")).toBe("/cibo/elenco?vista=pasti&apri=r1");
+  });
+  it("the id gives the row's name today — a line logged under an old name still finds it", () => {
+    const rows = [row("Caffè macinato", "f1"), row("Gnocchi di patate", "f2")];
+    expect(nameOfId(rows, "f1")).toBe("Caffè macinato");
+  });
+  it("a thing gone or archived opens nothing", () => {
+    expect(nameOfId([row("Avena", "f1")], "f9")).toBeUndefined();
   });
 });
 

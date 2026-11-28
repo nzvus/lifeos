@@ -29,7 +29,8 @@ src/
     (app)/        every signed-in page; layout.tsx mounts NavBar + ⊕ (PAT-01)
     api/          auth/[...all], health (DT-34)
   features/       presenters and client components per area (account, add, day, food,
-                  library, money, plan, progress, shell, training, gallery = /kit)
+                  library, money, plan, progress, shell, training, gallery = /kit);
+                  box/ = `planBox`, the one door to a thing's box (PAT-108)
   core/           no framework: db/ (schema, client, test-db), identity/ (Owner, ownedBy),
                   kinds/ (types, catalog.ts MOD-01), verbs/ (act + undo, PAT-24), entries/,
                   day/, food/, training/, plans/, goals/, quality/, energy/, movement/,

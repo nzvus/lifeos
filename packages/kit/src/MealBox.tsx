@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
 import type { BoxEntry } from "./Box";
 import { KCAL, MICRO, Nutrients } from "./Nutrients";
 import { energyStrip, type NutrientsData } from "./nutrient-rows";
-import { PlanBox, type PlanAction, type PlanSlot } from "./PlanBox";
+import { PlanBox, type PlanAction, type PlanBand, type PlanSlot } from "./PlanBox";
 import type { ThingBoxPlace } from "./ThingBox";
 
 /**
@@ -22,8 +22,7 @@ export function MealBox({
   data,
   slots,
   actions = [],
-  children,
-  between,
+  bands,
   ingredients,
   words = { foods: "Ingredienti", kinds: "Nutrienti" },
   sources,
@@ -36,10 +35,8 @@ export function MealBox({
   slots: PlanSlot[];
   /** What can be done to it here (PAT-101). */
   actions?: PlanAction[];
-  /** Open, after everything (a place's own line). */
-  children?: ReactNode;
-  /** Open, after the voto and above the actions (its kin, PAT-103). */
-  between?: ReactNode;
+  /** Open, above the actions: its own bands as data (its kin, PAT-103; PAT-108). */
+  bands?: PlanBand[];
   /** The «Ingredienti» band's content (its foods, edited in place, §169); none: no two halves. */
   ingredients?: ReactNode;
   /** The two halves' words, from the caller (PAT-81). */
@@ -53,23 +50,10 @@ export function MealBox({
       entry={{ ...entry, strip: energyStrip(data) }}
       slots={slots}
       actions={actions}
-      misure={({ picked, onPick, cells, part }) => (
-        <Nutrients
-          data={data}
-          part="main"
-          chips={false}
-          inline
-          // «Micro» or the kcal picked keep the bars by ingredient; a macro its kinds (§174)
-          by={picked && picked !== MICRO && picked !== KCAL ? "kinds" : "foods"}
-          lit={part}
-          // every place picks its misure, with or without its ingredients (his §199)
-          picked={picked}
-          onPick={onPick}
-          {...(cells ? { cells } : {})}
-        />
-      )}
+      // every place picks its misure, with or without its ingredients (his §199)
+      misure={{ nutrients: data, byPart: true }}
       {...(sources ? { sources } : {})}
-      between={between}
+      {...(bands ? { bands } : {})}
       {...(ingredients
         ? {
             halves: {
@@ -94,8 +78,6 @@ export function MealBox({
             },
           }
         : {})}
-    >
-      {children}
-    </PlanBox>
+    />
   );
 }

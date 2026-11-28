@@ -480,8 +480,11 @@ export function mealL0(
   weightKg: number | null = null,
   /** E5's micro targets: the day's need next to each of the meal's micros. */
   microTargets: readonly MicroTarget[] | null = null,
-  /** Its ranges in its day (FD-55): the zones its «porzione» is judged on; none: the old shares. */
-  portion: Portion | null = null,
+  /**
+   * Its ruolo in its day (FD-55): the zones «porzione» is judged on and what the ruolo's pasti
+   * hold together — the others are judged with it (Q-73); none: the old shares.
+   */
+  part: { portion: Portion; got: Record<keyof Portion["ranges"], number> } | null = null,
 ): NutrientsData | null {
   if (meal.kind.key !== "meal") return null;
   const v = (f: string) => Number(lineTotals(meal.lines, servingsOf(meal))[f] ?? 0);
@@ -500,6 +503,11 @@ export function mealL0(
   // Its limits, against the day's targets (his 20 Nov «dovrebbero portarli»); its macros judged
   // against the day's ranges scaled to its energy (§146, `share`).
   const dayKcal = targets?.kcal ?? null;
+  const portion = part?.portion ?? null;
+  const rest = (f: keyof Portion["ranges"]) => {
+    const others = part ? part.got[f] - v(f) : 0;
+    return others > 0.5 ? { others } : {};
+  };
   const limits = mealLimits(v, known ? (kinds.carbs["free"] ?? 0) : null, targets);
   const NOTE = {
     protein: () => leucineNote(kinds.protein),
@@ -509,6 +517,8 @@ export function mealL0(
   };
   return {
     foods,
+    // no verdict on a pasto's kcal: its ruolo's would sit beside the pasto's own number and
+    // read as the pasto's (28 Nov, «yc»); it waits for the band on top (W-17). The macros keep it.
     kcal: { v: v("kcal"), t: targets?.kcal ?? null },
     macros: MACROS.map(([key, f]) => ({
       key,
@@ -516,7 +526,7 @@ export function mealL0(
       t: targets?.[f] ?? null,
       ...(known ? { parts: kinds[f] } : {}),
       ...(portion
-        ? { zones: portion.ranges[f].zones }
+        ? { zones: portion.ranges[f].zones, ...rest(f) }
         : key === "protein"
           ? mealProteinZones(weightKg)
           : share(key, weightKg, dayKcal, v("kcal"))),

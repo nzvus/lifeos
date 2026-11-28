@@ -344,6 +344,14 @@ export const typeSlug = (t: CatalogType) => t.name.toLowerCase().replace(/\s+/g,
 /** The address segment of its area (`/cibo`, `/corpo`…). */
 export const areaSlug = (t: CatalogType) => t.area.toLowerCase();
 
+/**
+ * A cibo or a pasto open in its Elenco (PAT-105 «everything is in the box»; his §369, Q-76 (a)):
+ * the address of a members table's link tile. By id, never by name — a line keeps the name it
+ * was logged with (on his 27 Nov export 325 of 2.090 food lines differ from their cibo's).
+ */
+export const inElenco = (shelf: "cibi" | "pasti", id: string) =>
+  "/cibo/elenco?vista=" + shelf + "&apri=" + id;
+
 /** The catalog type at `/{area}/{type}/…` (PAT-04), or null. */
 export function typeAtSlug(slug: string): CatalogType | null {
   return CATALOG_TYPES.find((t) => typeSlug(t) === slug) ?? null;

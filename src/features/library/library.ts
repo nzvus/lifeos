@@ -248,6 +248,10 @@ function usualOf(f: FoodChoice): Pick<LibraryRow, "usual"> {
   return { usual: { value: u.value, set, roles: differ } };
 }
 
+/** The name today of the row with this object id (`?apri=`, his §369), or undefined. */
+export const nameOfId = (rows: readonly LibraryRow[], id: string) =>
+  rows.find((r) => r.obj?.id === id)?.name;
+
 /** The foods, each once: its products (ADR-0055) are counted under it, their uses added. */
 export function foodRows(foods: readonly FoodChoice[]): LibraryRow[] {
   const products = foods.filter((f) => f.productId !== null);

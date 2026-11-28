@@ -1,7 +1,7 @@
 "use client";
 /**
  * The Elenco's things as the one `PlanBox` (Deliver ③, §132): each type gives only its data, by
- * slot key; `planSlots` orders and shapes it, the kit draws it (PAT-30, VIS-102). Replaces the
+ * slot key; `planBox` checks and shapes it, the kit draws it (PAT-30, PAT-108). Replaces the
  * per-type `FoodBox` and `ExerciseBox` (undo: them, in git before §132).
  */
 import type { Doubt } from "@/core/food/plausible";
@@ -10,30 +10,32 @@ import {
   F,
   ICONS,
   IngredientTable,
+  InfoTile,
   KCAL,
   MICRO,
   Nutrients,
   PlanBox,
   type BoxEntry,
   type Fact,
-  type MisureLink,
+  type PlanMisure,
   type NutrientsData,
   type PlanAction,
   type PlanHalves,
   energyStrip,
 } from "@lifeos/kit";
-import { planSlots } from "@/features/box/slots";
-import { CodeBand } from "./code-band";
+import { planBox, type At } from "@/features/box/plan";
+import { useCodeBand, type BarcodeAnswer } from "./code-band";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food as foodWords } from "@/i18n/food";
 import { pickProduct, type FoodView, type LibraryRow, type Product } from "./library";
-import { useState } from "react";
-import { Load } from "./on-open";
+import { useCallback, useEffect, useState } from "react";
 
 type Shown = { data: NutrientsData; nova?: number };
 type Used = NonNullable<FoodView["food"]["usedIn"]>;
 // Its nutrients are its bars, its NOVA a fact tile (§152, §218): no doors, never twice.
-const foodSlots = () => planSlots("food", {});
+/** Each tile under its slot: its key's head («pack:<id>» → pack, «usual:<ruolo>» → usual). */
+const bySlot = (fs: Fact[]): At<Fact>[] =>
+  fs.map((f) => ({ ...f, slot: f.key.split(":")[0]! }));
 const W = foodWords.brands;
 
 /**
@@ -253,12 +255,12 @@ function halves(
           words={{ add: "", edit: (n) => n, remove: "" }}
         />
       ) : (
-        <p className="k-infotile">{W.halves.none}</p>
+        <InfoTile text={W.halves.none} />
       ),
   };
 }
-/** Where the bars go while the box reads them (PAT-71: a shimmer of what comes). */
-const waiting = () => <div className="k-skel card" aria-busy="true" />;
+/** While the box reads its bars (PAT-71): the kit draws a shimmer of what comes. */
+const waiting = { waiting: true } as const;
 
 /** The facts a doubt involves, outlined «da controllare» (FD-08). */
 const marked = (fs: Fact[], ds: readonly Doubt[] | undefined): Fact[] => {
@@ -288,13 +290,8 @@ export function doubtWords(d: Doubt): string {
   }
 }
 
-function DoubtTile({ doubts }: { doubts: readonly Doubt[] }) {
-  return (
-    <p className="k-infotile doubt" role="note">
-      <b>{W.doubt.title}</b>: {doubts.map(doubtWords).join(" · ")}
-    </p>
-  );
-}
+/** A cibo with no barcode band asks nothing (the hook is always there, the band not). */
+const noLookup = (): Promise<BarcodeAnswer> => Promise.resolve({ status: "missing" });
 
 /** A misura's cell key → its field in the catalog (MOD-01; the kit says «fiber»). */
 const FIELD: Record<string, string> = {
@@ -309,21 +306,10 @@ type Save = (key: string, value: number) => Promise<string | null>;
  * Its misure per 100 — kcal, the four macros, Micro — picked like a pasto's and linked to its voto
  * (§200); with `save`, the picked one's number edited in place (his §197, PAT-13).
  */
-const misure = (x: Shown, save?: Save) =>
-  function Misure(l: MisureLink) {
-    return (
-      <Nutrients
-        data={x.data}
-        part="main"
-        chips={false}
-        inline
-        picked={l.picked}
-        onPick={l.onPick}
-        {...(l.cells ? { cells: l.cells } : {})}
-        {...(save ? { edit: { save } } : {})}
-      />
-    );
-  };
+const misure = (x: Shown, save?: Save): Extract<PlanMisure, { nutrients: unknown }> => ({
+  nutrients: x.data,
+  ...(save ? { save } : {}),
+});
 
 /**
  * A cibo: its nutrients and NOVA; with marche, each a variant with its own number, voto and slots,
@@ -392,6 +378,37 @@ export function FoodPlanBox({
   const ps = r.products ?? [];
   // read on open (W-10); meanwhile its values, packs and group, a shimmer where the bars go
   const [view, setView] = useState<FoodView | null>(null);
+  const [open, setOpen] = useState(false);
+  // once per open and per page render (a save refreshes the page): a late answer dropped
+  useEffect(() => {
+    if (!open || !onOpen) return;
+    let live = true;
+    void onOpen().then((v) => live && setView(v));
+    return () => {
+      live = false;
+    };
+    // as the mount of a reader keyed by the stamp was
+  }, [open, stamp]);
+  // its barcode band's state lives here, the box draws the band (PAT-108); shut, it starts again
+  const code = useCodeBand({
+    ...(r.foodId ? { foodId: r.foodId } : {}),
+    lookup: onCode?.lookup ?? noLookup,
+    make: {
+      label: foodWords.brands.code.add,
+      run: (c) =>
+        onCode && r.foodId
+          ? onCode.fromCode(r.foodId, c)
+          : Promise.resolve({ ok: false, say: "" }),
+    },
+  });
+  const { reset } = code;
+  const onOpened = useCallback(
+    (o: boolean) => {
+      setOpen(o);
+      if (!o) reset();
+    },
+    [reset],
+  );
   const own = view?.food;
   const unit = r.unit === "ml" ? "ml" : "g";
   const group = r.of?.["group"];
@@ -421,30 +438,34 @@ export function FoodPlanBox({
         ...(shown ? { strip: energyStrip(shown.data) } : {}),
         ...(shown?.score ? { score: shown.score } : {}),
       },
-      slots: foodSlots(),
-      misure: shown ? misure(shown, saver("product", p.id)) : waiting,
-      // its own usual first; typed, it sets his own on the cibo (PAT-107)
-      facts: [
-        ...usualFacts(p.usual, unit, saver("food", r.foodId)),
-        ...marked(
-          facts(
-            p.values,
-            p.perKg,
-            saver("product", p.id),
-            p.packs,
-            // the cibo's group in each marca's row too: saved on the cibo (Q-51 (a))
-            groupFact,
-            onPack && p.id
-              ? {
-                  add: (n) => onPack.addPack(p.id!, n, unit),
-                  set: (id, n) => onPack.setPack(id, n, unit),
-                  ...(onPackPrice ? { price: onPackPrice } : {}),
-                }
-              : undefined,
+      // a marca's own, by slot key, through the one door (PAT-108, Q-75 (a))
+      ...planBox("product", {
+        misure: shown
+          ? { slot: "nutrients", ...misure(shown, saver("product", p.id)) }
+          : waiting,
+        // its own usual first; typed, it sets his own on the cibo (PAT-107)
+        facts: bySlot([
+          ...usualFacts(p.usual, unit, saver("food", r.foodId)),
+          ...marked(
+            facts(
+              p.values,
+              p.perKg,
+              saver("product", p.id),
+              p.packs,
+              // the cibo's group in each marca's row too: saved on the cibo (Q-51 (a))
+              groupFact,
+              onPack && p.id
+                ? {
+                    add: (n) => onPack.addPack(p.id!, n, unit),
+                    set: (id, n) => onPack.setPack(id, n, unit),
+                    ...(onPackPrice ? { price: onPackPrice } : {}),
+                  }
+                : undefined,
+            ),
+            own?.doubts,
           ),
-          own?.doubts,
-        ),
-      ],
+        ]),
+      }),
       ...(shown
         ? {
             halves: halves(
@@ -479,46 +500,46 @@ export function FoodPlanBox({
         strip: r.food.strip,
       }}
       actions={actions}
-      slots={foodSlots()}
-      misure={own ? misure(own, saver("food", r.foodId)) : waiting}
-      facts={[
-        ...usualFacts(r.usual, unit, saver("food", r.foodId)),
-        ...marked(
-          facts(
-            r.values,
-            cents !== undefined ? cents / 10 : null,
-            saver("food", r.foodId),
-            ps.flatMap((p) => p.packs ?? []),
-            groupFact,
-          ),
-          own?.doubts,
-        ),
-      ]}
-      factsLabel={W.facts.row}
-      // what does not sit together (FD-08), then its barcode band, under its values (his §226);
-      // the read on open sits here, the one place drawn whatever is picked
-      {...(onOpen || own?.doubts?.length || (onCode && r.foodId)
-        ? {
-            between: (
-              <>
-                {onOpen && (
-                  <Load key={"load:" + (stamp ?? "")} load={onOpen} done={setView} />
-                )}
-                {own?.doubts?.length ? <DoubtTile doubts={own.doubts} /> : null}
-                {onCode && r.foodId && (
-                  <CodeBand
-                    foodId={r.foodId}
-                    lookup={onCode.lookup}
-                    make={{
-                      label: foodWords.brands.code.add,
-                      run: (c) => onCode.fromCode(r.foodId!, c),
-                    }}
-                  />
-                )}
-              </>
+      // everything by slot key, through the one door (PAT-108, Q-75 (a))
+      {...planBox("food", {
+        misure: own
+          ? { slot: "nutrients", ...misure(own, saver("food", r.foodId)) }
+          : waiting,
+        facts: bySlot([
+          ...usualFacts(r.usual, unit, saver("food", r.foodId)),
+          ...marked(
+            facts(
+              r.values,
+              cents !== undefined ? cents / 10 : null,
+              saver("food", r.foodId),
+              ps.flatMap((p) => p.packs ?? []),
+              groupFact,
             ),
-          }
-        : {})}
+            own?.doubts,
+          ),
+        ]),
+        // what does not sit together (FD-08), then its barcode band, under its values (his §226)
+        bands: [
+          ...(own?.doubts?.length
+            ? [
+                {
+                  slot: "doubts",
+                  key: "doubts",
+                  note: {
+                    title: W.doubt.title,
+                    text: own.doubts.map(doubtWords).join(" · "),
+                    doubt: true,
+                  },
+                },
+              ]
+            : []),
+          ...(onCode && r.foodId
+            ? [{ slot: "code", key: "code", barcode: code.band }]
+            : []),
+        ],
+      })}
+      factsLabel={W.facts.row}
+      onOpened={onOpened}
       {...(own
         ? {
             halves: halves(

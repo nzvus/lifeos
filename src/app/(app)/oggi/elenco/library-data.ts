@@ -25,7 +25,7 @@ import { originWord } from "@/i18n/food";
 import { ingredientGroups, pastoKin, type KinLink } from "@/features/library/kin";
 import type { FoodChoice, RecipeChoice } from "@/core/food/choices";
 import type { MealFood } from "@/features/library/library";
-import { areaSlug, typeAtSlug } from "@/core/kinds/catalog";
+import { areaSlug, inElenco, typeAtSlug } from "@/core/kinds/catalog";
 import { pageVerbs } from "@/features/objects/present";
 import { NEW_FORMS } from "../../[area]/[type]/[id]/new-forms";
 import { EQUIPMENT_WORDS, PATTERN_WORDS } from "@/i18n/training";
@@ -213,7 +213,7 @@ export async function readLibrary(
               key: rc.key,
               name: rc.name,
               quantity: q,
-              href: "/cibo/pasto/" + rc.recipeId,
+              href: inElenco("pasti", rc.recipeId),
             },
           ]
         : [];
@@ -405,7 +405,7 @@ function ingredientsOf(
             ...(pack ? { pack: { id: pack.id, name: pack.name } } : {}),
             quantity: x.quantity,
             unit: f.unit,
-            ...(f.foodId ? { href: "/cibo/cibo/" + f.foodId } : {}),
+            ...(f.foodId ? { href: inElenco("cibi", f.foodId) } : {}),
           },
         ]
       : [];

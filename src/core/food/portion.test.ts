@@ -51,9 +51,10 @@ describe("portionOf (FD-55): the centre", () => {
     expect(p.moved).toEqual([]);
     expect(edges(p.ranges.kcal.zones)).toEqual([0, 360, 510, 690, 840]);
   });
-  it("after an excess the range moves down, never under half his usual share", () => {
-    expect(of({ others: 1650 }).centre).toBe(350);
-    expect(of({ others: 2600 }).centre).toBe(300);
+  it("after an excess the range moves down, never under 0,75 × his usual share (Q-74)", () => {
+    expect(of({ others: 1500 }).centre).toBe(500);
+    expect(of({ others: 1650 }).centre).toBe(450);
+    expect(of({ others: 2600 }).centre).toBe(450);
     expect(of({ others: 2600 }).moved).toContain("others");
   });
   it("after too little it moves up, never over 1,5 × his usual share", () => {
@@ -132,6 +133,7 @@ describe("portionScore (FD-55): the mean of the five zone scores", () => {
     const got = { kcal: 350, protein: 30, carbs: 40, fat: 9, fibre: 6 };
     const after = portionOf({ ...day, main: false, others: 1650 })!;
     expect(portionScore(got, after)).toBeGreaterThan(portionScore(got, p));
-    expect(portionScore(got, after)).toBeGreaterThan(0.9);
+    // in the voto's top band (≥ 70); with the floor at 0,75 its kcal read «a bit under» (Q-74)
+    expect(portionScore(got, after)).toBeGreaterThan(0.7);
   });
 });

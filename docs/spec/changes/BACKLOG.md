@@ -10,11 +10,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-- **Q-66** *(his §369: «prendere gli stili che usiamo tuttora… copiare da lì»)* Plan §370: the
-  Tile a shell, each kind an approved piece imported (Nutrients' kcal row with spend and
-  zones, the misure cells, the ingredient rows + a link column, Andamento's tank · glasses ·
-  threads · ground, the Cube, CriteriaTiles). Next after Q-67.
-
 - **Q-59** *(his «yc» of 27 Nov took (a): the list is `deprecated-study.md` §1; what is left is
   since his 27 Nov «deve invece», `yc` covers deleting code and pages (git undoes it), so (a) is taken whole; since §348 no ⊕ links to `/aggiungi`)* His 27 Nov, inbox (verbatim): «cosi eliminiamo anche le vecchie pagine di modifica
   dei cibi eccetera. inoltre molti riferimenti sono ancora a vecchie pagine dell'elenco, cosi
@@ -35,13 +30,14 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
    1b. MOD-64's other budgets, each with its own counted rule (`archive/2026-11-28-one-model/tables.md` §3): a
    sessione's sets per muscle against what the week still needs; passi by the hour; the night
    against caffeine at bed, a late pasto, an evening sessione (TR-33's night wired).
-2. **The kit shell**: the approved pieces as tile kinds, `PlanBox` drawing every instrument at
-   every level; the loose-text and fill-the-row checks kit-wide (W-12, Q-66).
+2. **The kit shell**: done, 28 Nov (`archive/2026-11-28-kit-shell`; PAT-108, FD-55, VIS-111).
+   Left for 3: the 41 lines of `src/features/box/box-baseline.json` (each an ORCA row to
+   settle), the day's third box, the «scale · flag · note» words; for 4: W-17 with Q-72's spend.
 3. **The types left**: sessione and esercizio wherever they appear, the gym mode from the
    cube; percorso · tragitto, passi and movement; misure; come stai; ciclo, ritmo, obiettivo as
    boxes; assunzioni → pasti salvati (a data migration).
-4. **The summary pieces**: the day's card, the lanes of signals and «al momento», the dock with
-   anything, the add in place redone (W-16).
+4. **The summary pieces**: the day's card and the band on top it shrinks into (W-17), the
+   lanes of signals and «al momento», the dock with anything, the add in place redone (W-16).
 5. **The pages**: Piano (a future day of Oggi, the ritmo's sheet, the three shapes of
    «planned», the time mode), Andamento and Obiettivi redone whole; Q-59's deletes.
 6. **Data and small**: voti against common sense, a production timing of the Elenco (W-10),
@@ -104,6 +100,19 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
   pesata's boxes, a sentence spilling out of the colazione's box, the e1RM wording on «Tutto»,
   water as a cibo (Q-63), and the 8 «Variante di» in doppioni — **fixed by #399**. All break
   five rules that have no check; the check first (Q-62 (a), his «yc» 27 Nov).
+- **W-17** His 28 Nov, on the kcal track Claude put in a pasto's box (verbatim): «senza tile,
+  sembra copiata e incollata senza criterio, poi ripetitiva, dato che a questo scopo si puo
+  creare un sistema intelligente con la barra di sopra che minimizza la scheda giornaliera,
+  certo, se opportunamente rifatta magari, inoltre rompe completamente il design… se vuoi
+  cambiare il design delle tile delle macro e micro e dei voti e andamenti ok». **Placed:**
+  group 4 (the day's card) — joins §146, §150–§151 (`PartsBand`: «Il giorno» as a thin band on
+  top, each voce a part, the one in view lit), bars-study §22.1 «a meal lit inside the day's
+  bar ○», FD-55 and Q-72 (a) (a pasto's ranges and its share of the spend), MOD-64.
+  **Formalized:** where a pasto stands in its ruolo and its day is said once, by the band on
+  top, for the pasto in view — its piece lit on the day's kcal bar, its ruolo's range and the
+  spend on that same bar; never a second bar inside the box. A study with the day's card,
+  photos before code. The filter that dims the criteria (PAT-105): its look checked then.
+
 - **W-16** His 27 Nov, inbox (verbatim): «e comunque l'aggiunta in place che hai fatto non mi
   piace per nulla, hai solo fatto un copia e incolla. va rivista non appena finiamo il lavoro su
   tutti i tipi e li abbiamo conformati eccetera.» (proposal §350). **Joins Q-58, R-267 (h),
@@ -258,12 +267,30 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 - **W-02** The user, 12 Nov: «lets skip q20». Q-20 (a) (a week of use only) is dropped; the next
   change is money/pantry as ROADMAP «Now» had it (Q-20 (b)). Goes into that change's proposal.
 
+- **W-18** Found by Claude, 28 Nov (kit-shell 4e, `bands.mjs`): Oggi of 10 Nov in the local
+  app logs React's «Each child in a list should have a unique "key" prop» from a **server**
+  component at load, before any tap (memory sibling-keys-unique: such a pair once left a stale
+  copy on screen). Not from the box's bands (the same before the change). To find: which list
+  of the day's page; cheap, no question.
+
 ## Waiting for you
 
 
 ## Decided by Claude
 
-- **One model closed** (28 Nov, his «yc» on the report; undo: `git mv` the folder back from `archive/`, revert the spec commit on PR #407): the criterion's word stays «porzione» (his §369) though «porzioni» is the «× 1,5» of a pasto — «quota» if he finds it reads twice; the floor stays 0,5 × his usual share (39 of his 274 voti drop a band, proposal «The effect»); FD-64 rewritten shorter with every fact kept, to hold `food.md` in its 260 lines.
+- **Kit shell closed, with no distill** (28 Nov, his fifth «yc», said with no question open: read as «go on», so task 7). The delta is merged (PAT-108, FD-55, VIS-111), the folder archived as it is: its proposal is 408 lines, read whole in one go, where five-places' 4.665 needed `distill.md`. What is open is carried by name in «Ready» 2. Undo: `git mv` the folder back from `archive/` and revert the spec commit on PR #409.
+
+- **A box's refusal throws in tests and development, speaks in production** (28 Nov, kit-shell 4f, with his «yc» on Q-75 (a)). `planBox` refuses a key or a shape not in the type's list: an error where a developer or CI sees it; on the live app a line in the console and the box drawn, so a missing line never hides his data (PRD-22). Undo: in `features/box/plan.ts` `refuse`, always throw.
+
+- **Which slot each piece goes under** (28 Nov, kit-shell 4f; Claude's reading of `orca/attributes.md`, the screen unchanged): an esercizio's andamento under `e1rm`, its records under `record`, its sessions' row under `uses`, its cube under `cube`; a voce's grown tile under `compound` (assunzione), `weightKg` (pesata), `hours` (sonno), `exercises` (sessione); a cibo's tiles by their own key. Where the reading does not fit the plan the line is in `box-baseline.json` (41). To change one: its key in `HANDS` and at its caller. Group 3 settles them with him.
+
+- **A link tile goes by id: `?apri=<id>`** (28 Nov, kit-shell task 5, with his «yc» on Q-76 (a)). The question said «as a pasto's name does» (`?cerca=<name>`); on his 27 Nov export 325 of 2.090 food lines (15,6 %) carry a name that is not their cibo's today (a marca's name, a rename), so by name the tile would miss. The Elenco reads `?apri=<id>`, finds the row's name today and opens it; `?cerca=` stays for a name typed or tapped. A cibo archived or gone (45 lines on the export) opens the list with nothing open. Undo: revert the commit «feat(elenco): a link tile opens its thing in the Elenco by id».
+
+- **`between` → `bands` as data** (28 Nov, his «yc» on the plan's option (a); kit-shell 4e). `PlanBox` draws a thing's own bands (kin, barcode, steps, note) from data; `InfoTile` is a new kit piece (the doubt's `<p>` as it was); `on-open.tsx` deleted, `MealKin.tsx` → `meal-kin.ts`. Why: PAT-108 and PAT-81 — no caller places a drawing in a Box; markup byte-equal before and after. Undo: `git revert` the commit «the `between` hole closed» (it restores `on-open.tsx` and `MealKin.tsx`).
+
+- **No verdict on a pasto's kcal tile, for now** (28 Nov, his «yc» on Claude's pick; kit-shell). A pasto's kcal tile shows its number and the dash, as before today; its macros keep the ruolo's chevrons (Q-73). Why: the ruolo's verdict beside the pasto's own «591 kcal» read as the pasto's; the band on top will say whose it is (W-17). Undo: in `features/day/nutrients.ts` `mealL0` give `kcal` the portion's `t: portion.centre`, `zones: portion.ranges.kcal.zones` and `...rest("kcal")` again (commit `daa4cb77` has it).
+
+- **One model closed** (28 Nov, his «yc» on the report; undo: `git mv` the folder back from `archive/`, revert the spec commit on PR #407): the criterion's word stays «porzione» (his §369) though «porzioni» is the «× 1,5» of a pasto — «quota» if he finds it reads twice; the floor stays 0,5 × his usual share (39 of his 274 voti drop a band, proposal «The effect») — since Q-74 (a) it is 0,75; FD-64 rewritten shorter with every fact kept, to hold `food.md` in its 260 lines.
 
 - **One model, the numbers of FD-55** (28 Nov, his «yc» on Q-69…Q-71; undo: revert the engine commit on PR #407, the model goes back to `food` v2): the centre kept within 0,5–1,5 × the usual share; kcal ottimo ±15 %, ok ±40 % (the old «adatto al piano» edges); proteine and fibre without upper zones on one pasto; without 3 days of history the share is 1 ÷ the day's ruoli; near bed the centre ≤ 20 % of the day; the carbs «hard day» floor on a day with a sessione. Why: each reuses a number already in the spec (FD-51's fit and timing, FD-35, FD-12, FD-31) rather than a new one. The other budgets (sessione in the week, passi, caffeine, sleep) are not built here: «Ready» group 1b.
 
@@ -383,6 +410,25 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 
 
 ## Done
+
+- **Q-75** — 28 Nov, his fourth «yc»: (a). `planBox` is the one door to a thing's box;
+  everything by slot key; 41 lines in a baseline that only shrinks
+  (`archive/2026-11-28-kit-shell/proposal.md` «Q-75 built»). The baseline's lines are ORCA rows to
+  settle in group 3; the day's third box too.
+
+- **Q-76** — 28 Nov, his fourth «yc»: (a). A members table's link tile opens the thing in the
+  Elenco, not its old page (`archive/2026-11-28-kit-shell/proposal.md` «Q-76 built»). The sessione's and
+  the scheda's members wait for group 3.
+
+- **Q-73, Q-74** — 28 Nov, his picks in the question dialog: (a) on both — a pasto's bars judge
+  its whole ruolo (the other pasti a lighter piece on the kcal track), and the centre's floor is
+  0,75 × his usual share (`archive/2026-11-28-kit-shell/proposal.md` «His word on Q-73 and Q-74»;
+  `delta.md` FD-55).
+
+- **Q-66, Q-72** — 28 Nov, his picks in the question dialog: (a) on both — the kit shell as
+  plumbing (one slot shape per instrument, each its approved piece, equal photos), and a
+  pasto's kcal bar with the day's spend × its share (`archive/2026-11-28-kit-shell/proposal.md` «His
+  word on stop A»; `delta.md` PAT-108, FD-55).
 
 - **Q-69, Q-70, Q-71** — 28 Nov, his «yc»: (a) on the three (one-model proposal «His word on stop A»; `delta.md` MOD-64, FD-55).
 

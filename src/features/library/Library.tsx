@@ -14,6 +14,7 @@ import { useState } from "react";
 import {
   Box,
   F,
+  InfoTile,
   List as KitList,
   MealBox,
   SortChips,
@@ -24,10 +25,11 @@ import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
 import { FoodPlanBox } from "./boxes";
 import { ExercisePlanBox } from "./exercise-box";
-import { MealKin } from "./MealKin";
+import { mealKin } from "./meal-kin";
 import { MealIngredients } from "./MealIngredients";
 import { MakeInPlace } from "./MakeInPlace";
-import { mealSlots } from "@/features/box/meal";
+import { mealPlan } from "@/features/box/meal";
+import { at } from "@/features/box/plan";
 import { headValue, listRows, SORTS, type LibraryRow, type SortKey } from "./library";
 
 const w = food.meal;
@@ -432,9 +434,9 @@ function List({
         onChange={(s) => setSort(s as SortKey)}
       />
       {rows.length === 0 ? (
-        <p className="k-infotile">
-          {query ? "Nessun risultato con queste parole." : "Ancora niente qui."}
-        </p>
+        <InfoTile
+          text={query ? "Nessun risultato con queste parole." : "Ancora niente qui."}
+        />
       ) : (
         // 10 rows, then «+10» at the end (PAT-40, his §239); a new search or sort starts again.
         <KitList key={tab + sort + query} label={TABS[tab].label}>
@@ -452,7 +454,6 @@ function List({
                 // No foods as a sentence under its name: the bar shows them (his §157, VIS-106).
                 entry={row(tab, r, value(r), false)}
                 data={r.meal.data}
-                slots={mealSlots({ details: r.meal.details })}
                 // «Registra» an icon beside «?» and the trash; «Cambia i cibi» and «Parti da» gone:
                 // its foods change in place, a copy is «+ figlio» (his §167, ADR-0065).
                 actions={[
@@ -480,26 +481,31 @@ function List({
                       ),
                     }
                   : {})}
-                between={
-                  server.kin &&
-                  !r.meal.estimate && (
-                    <MealKin
-                      id={r.meal.id}
-                      kin={r.meal.kin}
-                      pasti={pasti}
-                      server={server.kin}
-                      onChild={setQuery}
-                      onGo={(name) => {
-                        setQuery(name);
-                        document
-                          .querySelector(
-                            '.k-section[aria-label="Catalogo"] input[type="search"]',
-                          )
-                          ?.scrollIntoView({ block: "start", behavior: "smooth" });
-                      }}
-                    />
-                  )
-                }
+                // its doors and its kin as data, through the one door (PAT-103, PAT-108)
+                {...mealPlan("recipe", {
+                  details: r.meal.details,
+                  ...(server.kin && !r.meal.estimate
+                    ? {
+                        bands: at("kin", [
+                          mealKin({
+                            id: r.meal.id,
+                            kin: r.meal.kin,
+                            pasti,
+                            server: server.kin,
+                            onChild: setQuery,
+                            onGo: (name) => {
+                              setQuery(name);
+                              document
+                                .querySelector(
+                                  '.k-section[aria-label="Catalogo"] input[type="search"]',
+                                )
+                                ?.scrollIntoView({ block: "start", behavior: "smooth" });
+                            },
+                          }),
+                        ]),
+                      }
+                    : {}),
+                })}
               />
             ) : r.exercise ? (
               // An esercizio opens in place (PAT-30 level 1, Deliver ③): facts, e1RM trend.

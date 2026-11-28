@@ -7,10 +7,9 @@
  * its time and a stepper: the amount is changed there, not only added (his 15 Nov «permetti di
  * poter modificare le quantità messe successivamente»; MOD-11).
  */
-import { useEffect, useRef, useState, useTransition } from "react";
+import { planBox } from "@/features/box/plan";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import {
-  ActionRow,
-  Andamento,
   Box,
   F,
   PlanBox,
@@ -18,6 +17,7 @@ import {
   useToast,
   type AndamentoData,
   type BoxEntry,
+  type PlanAction,
 } from "@lifeos/kit";
 
 export type Water = {
@@ -98,24 +98,28 @@ function Drink({ d, setMl }: { d: Water["drinks"][number]; setMl: Water["setMl"]
 }
 
 /**
- * Each drink as a tile in one sideways row (his §272: no tall rows; PAT-101's stepper tile): its
- * time quieter before its ml; a tap opens − ml + in place, a change saved after a short pause.
+ * Each drink as a stepper tile, handed to the box as data (PAT-108; his §272: no tall rows;
+ * PAT-101's stepper tile): its time quieter before its ml; a tap opens − ml + in place, a change
+ * saved after a short pause. The box says when it shuts (`onOpened`).
  */
-function DrinkTiles({
-  drinks,
-  setMl,
-}: {
-  drinks: Water["drinks"];
-  setMl: Water["setMl"];
-}) {
-  const [ml, setMlState] = useState(() => new Map(drinks.map((d) => [d.id, d.ml])));
+export function useDrinkSteps(drinks: Water["drinks"], setMl: Water["setMl"]) {
+  // what he stepped since the box opened; a drink not stepped shows what the day holds
+  const [ml, setMlState] = useState(() => new Map<string, number>());
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   useEffect(() => {
     const t = timers.current;
     return () => t.forEach(clearTimeout);
   }, []);
-  const step = (id: string, by: number) => {
-    const n = Math.max(50, (ml.get(id) ?? 0) + by);
+  // shut, the band is gone: as when it was a piece of its own, what waits is dropped
+  const onOpened = useCallback((open: boolean) => {
+    if (open) return;
+    timers.current.forEach(clearTimeout);
+    timers.current.clear();
+    setMlState(new Map());
+  }, []);
+  const step = (d: Water["drinks"][number], by: number) => {
+    const { id } = d;
+    const n = Math.max(50, (ml.get(id) ?? d.ml) + by);
     setMlState((m) => new Map(m).set(id, n));
     const t = timers.current;
     if (t.has(id)) clearTimeout(t.get(id));
@@ -124,22 +128,19 @@ function DrinkTiles({
       setTimeout(() => void setMl(id, n), 700),
     );
   };
-  return (
-    <ActionRow
-      actions={drinks.map((d) => ({
-        key: d.id,
-        label: "Acqua delle " + d.time,
-        step: {
-          value: F.num(ml.get(d.id) ?? d.ml, "ml"),
-          prefix: d.time,
-          minus: "Meno acqua delle " + d.time,
-          plus: "Più acqua delle " + d.time,
-        },
-        onMinus: () => step(d.id, -50),
-        onPlus: () => step(d.id, 50),
-      }))}
-    />
-  );
+  const steps: PlanAction[] = drinks.map((d) => ({
+    key: d.id,
+    label: "Acqua delle " + d.time,
+    step: {
+      value: F.num(ml.get(d.id) ?? d.ml, "ml"),
+      prefix: d.time,
+      minus: "Meno acqua delle " + d.time,
+      plus: "Più acqua delle " + d.time,
+    },
+    onMinus: () => step(d, -50),
+    onPlus: () => step(d, 50),
+  }));
+  return { steps, onOpened };
 }
 
 export function WaterRow({
@@ -157,10 +158,7 @@ export function WaterRow({
   const [open, setOpen] = useState(false);
   const { say, toast } = useToast();
   const { busy, steps } = useWaterSteps(water.add, water.remove, say);
-  const tiles =
-    water.drinks.length > 0 ? (
-      <DrinkTiles drinks={water.drinks} setMl={water.setMl} />
-    ) : null;
+  const stepped = useDrinkSteps(water.drinks, water.setMl);
   const drinks =
     water.drinks.length > 0 ? (
       <div className="k-stack g1" aria-label="Bevute">
@@ -181,8 +179,15 @@ export function WaterRow({
           rail={rail}
           mode={mode}
           {...(onRail ? { onRail } : {})}
-          before={<Andamento d={water.grown} wide className="k-dose" />}
-          between={tiles}
+          // the week's glasses and each drink's stepper, by slot key (PAT-108)
+          {...planBox("water", {
+            instruments: [{ slot: "week", key: "grown", andamento: water.grown }],
+            bands:
+              water.drinks.length > 0
+                ? [{ slot: "drinks", key: "drinks", steps: stepped.steps }]
+                : [],
+          })}
+          onOpened={stepped.onOpened}
           actions={
             busy
               ? []

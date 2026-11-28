@@ -106,8 +106,10 @@ test("conformity: no free text, no action after a list, rows fill, no scrollbar 
 }, info) => {
   test.setTimeout(240_000);
   const base: Record<string, string[]> = JSON.parse(readFileSync(BASELINE, "utf8"));
-  for (const url of PLACES)
-    for (const level of url === "/oggi" ? [0, 1, 2] : [0, 1]) {
+  // the gallery too (W-12, VIS-111): every piece as it stands there, in the states it shows —
+  // nothing opened by the test, the gallery opens what it means to show
+  for (const url of [...PLACES, "/kit"])
+    for (const level of url === "/oggi" ? [0, 1, 2] : url === "/kit" ? [0] : [0, 1]) {
       await openAll(page, url, level);
       const r = await page.evaluate(measureConformity);
       const now = Object.entries(r)

@@ -286,6 +286,48 @@ describe("a meal's thin bars (L0)", () => {
     expect(m.macros[1]!.zones).toEqual(day.map((z) => ({ ...z, from: z.from * k })));
   });
 
+  it("FD-55: with its portion a pasto's macros are judged with its ruolo's other pasti (Q-73)", () => {
+    const meal = item("meal", {
+      lines: [line("Pollo", "100", { kcal: "110", protein: "23" })],
+    });
+    const zones = [
+      { from: 0, level: "bad" as const },
+      { from: 300, level: "fair" as const },
+      { from: 425, level: "good" as const },
+      { from: 575, level: "fair" as const },
+      { from: 700, level: "bad" as const },
+    ];
+    const range = {
+      unit: "g",
+      source: "x",
+      zones: [{ from: 0, level: "good" as const }],
+    };
+    const portion = {
+      usual: 0.25,
+      learnt: true,
+      centre: 500,
+      moved: [],
+      ranges: {
+        kcal: { unit: "kcal", source: "x", zones },
+        protein: range,
+        carbs: range,
+        fat: range,
+        fibre: range,
+      },
+    };
+    const alone = { kcal: 110, protein: 23, carbs: 0, fat: 0, fibre: 0 };
+    const m = mealL0(meal, week, new Map(), 75.6, null, { portion, got: alone })!;
+    // Q-73: its ruolo holds more than this pasto — the others ride on its bars, judged with it
+    const ruolo = { ...alone, kcal: 510, protein: 43 };
+    const two = mealL0(meal, week, new Map(), 75.6, null, { portion, got: ruolo })!;
+    // the kcal keeps the day's target and no verdict until the band on top says whose it is (W-17)
+    expect(two.kcal).toEqual({ v: 110, t: week.kcal });
+    expect(m.kcal).toEqual({ v: 110, t: week.kcal });
+    expect(two.macros[0]).toMatchObject({ v: 23, others: 20 });
+    expect(two.macros[1]!.others).toBeUndefined();
+    expect(mealL0(meal, week, new Map(), 75.6)!.kcal).toEqual({ v: 110, t: week.kcal });
+  });
+
   it("FD-65 «Composti»: caffeine against 400 mg, creatine against 3 g, taurine against 3 g", () => {
     const d = presentDay(
       day([
