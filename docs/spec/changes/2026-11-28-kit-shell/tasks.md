@@ -21,5 +21,6 @@
    closed one by one; `planSlots` refuses a fact with no shape; `EntryRow` and the Elenco's
    boxes hand data only. Tests citing PAT-102, PAT-105; photos equal before and after.
 5. [ ] The link column in every members table (§369); photos at 320 → **stop B** with task 3.
-6. [ ] `measureConformity` on the `/kit` gallery (VIS-111, W-12), its baseline.
+6. [x] (28 Nov: `/kit` joined the conformity test at 390 and 320; baseline seeded, 319 cases per
+   width — 316 text outside a tile, 3 an action after a list; a new case fails) `measureConformity` on the `/kit` gallery (VIS-111, W-12), its baseline.
 7. [ ] Delta merged, change archived, retro.

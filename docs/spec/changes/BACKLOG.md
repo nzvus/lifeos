@@ -10,6 +10,15 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+- **Q-75** (28 Nov, kit-shell after 4e; `2026-11-28-kit-shell/proposal.md` «Next: `planSlots` as
+  the one door»). The box takes only typed data now, but not by slot key: the plan cannot refuse
+  a tile no ORCA row names (a cibo: 4 of 6 level-1 rows as planned, price drawn as a word not a
+  bar, `uses` nowhere, 4 kinds of tile with no row). (a) **recommended**: one door
+  `planBox(type, supplied)`, everything handed by slot key, refused unless listed in a
+  baseline that only shrinks; the screen unchanged; each line an ORCA row settled in group 3;
+  (b) settle the ORCA rows first, then refuse with no list; (c) leave it: the type system is
+  the check. The day's third box (tragitto, passi…) waits for group 3 in every case.
+
 - **Q-59** *(his «yc» of 27 Nov took (a): the list is `deprecated-study.md` §1; what is left is
   since his 27 Nov «deve invece», `yc` covers deleting code and pages (git undoes it), so (a) is taken whole; since §348 no ⊕ links to `/aggiungi`)* His 27 Nov, inbox (verbatim): «cosi eliminiamo anche le vecchie pagine di modifica
   dei cibi eccetera. inoltre molti riferimenti sono ancora a vecchie pagine dell'elenco, cosi

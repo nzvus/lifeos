@@ -277,6 +277,51 @@ Claude takes **(a)** next, in this order: `Load` → the note → the drinks →
   test only). **Found, not this change's:** Oggi of 10 Nov logs React's «unique key» warning
   before and after, from a server component at load — BACKLOG **W-18**.
 
+## Task 6 built (28 Nov) — the gallery under the conformity check
+`e2e/layout.spec.ts` «conformity» now measures `/kit` too, as it stands (nothing opened by the
+test), at 390 and 320. Seeded into `e2e/conformity-baseline.json`: **319 cases at each width,
+the same 319** — 316 «text outside a tile», 3 «an action after a list» («+ data» in «Ogni
+quanto», «Aggiungi un figlio» in «Genitori e figli», «Nuova scheda» in the empty state); no
+row narrower than its parent, no scrollbar, nothing spilling. By element: `span.lb` 79,
+`span.nm` 52, `b.n` 46, `span.k-help` 33, `span.k-meta` 31, `span.k-label` 24, the rest 51 in
+22 kinds. A new case fails; the list only shrinks. **Said, not hidden:** 8 of the 316 are the
+gallery's own captions (`figcaption`), not kit pieces; the other 308 are inside the pieces
+shown — not read one by one: which piece each belongs to is counted when groups 3 and 4 redo
+them. Run once more without seeding: green at both widths.
+
+## Next: `planSlots` as the one door, and the day's third box — **Q-75** (not built)
+**Read:** `features/box/slots.ts` and its test, `core/engines/view/box.ts` (`BOX_PLAN`, 138
+rows' level 1), `EntryRow.tsx` whole, `boxes.tsx`, `exercise-box.tsx` (its box), `WaterRow`,
+`features/box/meal.ts`, `shelves.tsx` (the scheda). **Not read:** `features/day/details.ts`
+(what a voce's `details.stats` and `grownFacts` hold) — the day's rows below are not counted.
+**What is there:** `planSlots` checks only the doors (`slots`). Since 4a–4e everything else
+reaches the box as typed data (`misure`, `instruments`, `facts`, `bands`) but **by no slot
+key**, so the plan cannot refuse it: a cibo calls `planSlots("food", {})` — nothing — and
+hands, around it: its nutrients (ATT-35 ✓), usual (ATT-117 ✓), NOVA (ATT-38 ✓), the doubts'
+note (ATT-119 ✓), its price as a word tile (ATT-118 says reach → bar), zuccheri · saturi ·
+sale as three tiles (no row of their own), its packs (rows of another type, `format`:
+ATT-122, ATT-123), its group (ATT-37, a level-0 row), the barcode band (an action, no
+attribute); and the plan's `uses` (ATT-109) is drawn nowhere. So for one type: 4 of its 6
+level-1 rows drawn as planned, 1 with another instrument, 1 missing, and 4 kinds of tile with
+no row. The tiles' order on screen is the caller's, not the plan's.
+**Options:**
+- **(a) recommended — one door with a list that only shrinks.** `planBox(type, supplied)`
+  returns every data prop of `PlanBox`; each thing is handed by its slot key in a shape; a key
+  outside the type's level 1, or a shape that is not its instrument, is refused **unless it
+  is in `box-baseline.json`** (today's cases, counted per type). The order on screen stays as
+  it is (markup byte-equal). Each baseline line then becomes an ORCA row to settle with him,
+  type by type, in group 3 — where the types are redone anyway. As lint's and conformity's
+  baselines: the same habit (PRD-31).
+- **(b) ORCA first.** Settle the rows now (add the missing ones, change price's instrument,
+  say where `uses` goes), then refuse with no list. Truer; but it is a question per row
+  before any code, and group 3 would ask them again with the tiles in front of him.
+- **(c) leave it.** `planSlots` stays the doors' check; PAT-108's «refuses» is the type system
+  (`PlanBand`, `PlanInstrument`, `PlanMisure` take only kit shapes). Nothing to build; but a
+  type can still hand a tile no ORCA row names — only free text is shut out.
+**The day's third box** (`EntryRow`: the old `Box` + `EntryDetails` for tragitto, passi, come
+stai, cucinato…): moving it to `PlanBox` changes how those boxes look — not plumbing, a sight
+he has not seen. It goes with group 3 (the types left), whatever Q-75 takes.
+
 ## Not in this change
 - Any new tile look; the «scale · flag · note» words; a text or multi-choice tile (R-311).
 - The types left (group 3), the day's card (4), the pages (5); MOD-64's other budgets (1b).
