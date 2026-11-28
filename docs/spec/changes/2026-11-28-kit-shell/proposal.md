@@ -222,6 +222,34 @@ porzione, 175 ruolo-days):**
   kcal's centre and zones as data; `KcalTrack` as the day's card's own piece (no look
   changed). His words on the band: BACKLOG **W-17**, with group 4.
 
+## Task 4, the holes closed so far (28 Nov, his second «yc») — and the plan for `between`
+Closed, each with byte-equal markup before and after (`tasks.md` 4a–4d): `before` (instruments:
+an `Andamento` panel, a `Cube`, a `pick` row), `misure` (`PlanMisure`: nutrients' cells, their
+shimmer, or fact tiles), `children` (no caller). `facts` was data already (`Fact[]`). The box
+says it opened (`onOpened`); the caller reads then (W-10). Decided by Claude, cheap (undo:
+revert `6052fd8f`, `55a74681`, `6d10b9a5`).
+
+**`between` — read:** its three callers and their pieces (`Library.tsx` l. 483 `MealKin` → kit
+`KinRows`, PAT-103; `boxes.tsx` l. 491 `Load` + `DoubtTile` (FD-08, his §227) + `CodeBand` → kit
+`BarcodeBand`, his §226; `WaterRow.tsx` l. 184 `DrinkTiles` → kit `ActionRow` steps, his §272).
+**What it rests on:** §370 «the Tile is a shell… each kind is one approved piece, imported»;
+PAT-81 «the kit knows no type: it takes labels, values and callbacks». Each of the three is
+already a kit piece inside a feature wrapper that holds only state (a timer, a camera, a
+server call). **Options:**
+- **(a) recommended — a list of bands as data.** `PlanBox` takes `bands: PlanBand[]`, each one
+  kit piece's own props: `{kin}` (`KinRows`), `{barcode}` (`BarcodeBand`), `{steps}` (an
+  `ActionRow` of steppers), `{note}` (the doubt's info tile, which becomes a kit piece — today
+  a `<p>` by hand in a feature). The wrappers' state becomes hooks in the feature
+  (`useMealKin`, `useCodeBand`, `useDrinkSteps`); `Library`'s pasto row becomes a component so
+  its hook has a place. `Load` goes: the cibo reads in an effect on `onOpened` and the page's
+  stamp, as the esercizio does. Coherent with 4a–4c and PAT-81; four small slices, each
+  byte-equal; the note tile is the one new kit piece (extracted, not drawn new: PRD-30).
+- **(b) keep `between` as the one named hole** for a feature's stateful band. Nothing to build;
+  but a new type can again place free text there — the loop §1 names.
+- **(c) move only `Load` out** (the effect), leave the rest. Half of (b)'s risk stays.
+Claude takes **(a)** next, in this order: `Load` → the note → the drinks → kin → barcode; then
+`planSlots` refuses a fact with no shape and `EntryRow`'s three branches hand data.
+
 ## Not in this change
 - Any new tile look; the «scale · flag · note» words; a text or multi-choice tile (R-311).
 - The types left (group 3), the day's card (4), the pages (5); MOD-64's other budgets (1b).
