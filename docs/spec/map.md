@@ -10,7 +10,7 @@ file counts it. A row here is a fact about the code, not a decision; the target 
 - components where a quantity, a time or a date is typed: **18**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **20**
 - components with an inline `style`: **8**
-- kit pieces no screen uses: **12** · components no route reaches: **0**
+- kit pieces no screen uses: **13** · components no route reaches: **0**
 
 ## 1. Where a quantity, a time or a date is typed
 One row per component. The target is one way to type each of them (VIS-86, PAT-13, PAT-61).
@@ -203,7 +203,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Chart` | 2 | app/(app)/[area]/andamento/[tracker]/page.tsx, app/(app)/kit/page.tsx |
 | `ClockPicker` | 2 | app/(app)/kit/clock-sample.tsx, features/day/EntryRow.tsx |
 | `CriteriaPick` | 2 | app/(app)/kit/pick-sample.tsx, app/(app)/oggi/day-page.tsx |
-| `Cube` | 2 | app/(app)/kit/andamento-sample.tsx, features/library/exercise-box.tsx |
 | `DayHero` | 2 | app/(app)/kit/andamento-sample.tsx, app/(app)/oggi/day-page.tsx |
 | `DayPart` | 2 | features/day/Timeline.tsx, app/(app)/kit/page.tsx |
 | `EmptyState` | 2 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx |
@@ -224,6 +223,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Andamento` | 1 | app/(app)/kit/andamento-sample.tsx |
 | `Confirm` | 1 | features/gallery/Pieces.tsx |
 | `ContextLine` | 1 | features/gallery/Pieces.tsx |
+| `Cube` | 1 | app/(app)/kit/andamento-sample.tsx |
 | `DateNav` | 1 | app/(app)/oggi/day-page.tsx |
 | `DayHeroLead` | 1 | app/(app)/oggi/day-page.tsx |
 | `EntryDetails` | 1 | features/day/EntryRow.tsx |
@@ -238,7 +238,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `SidewaysWheel` | 1 | app/(app)/layout.tsx |
 | `Stepper` | 1 | features/day/WaterRow.tsx |
 | `ThingBox` | 1 | app/(app)/kit/rename-sample.tsx |
-| `VariantRow` | 1 | features/library/exercise-box.tsx |
 | `Why` | 1 | features/gallery/Pieces.tsx |
 | `ChipRow` | 0 | **no screen** (inside the kit only, or unused) |
 | `CriteriaTiles` | 0 | **no screen** (inside the kit only, or unused) |
@@ -251,6 +250,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Swipe` | 0 | **no screen** (inside the kit only, or unused) |
 | `TimeField` | 0 | **no screen** (inside the kit only, or unused) |
 | `Toast` | 0 | **no screen** (inside the kit only, or unused) |
+| `VariantRow` | 0 | **no screen** (inside the kit only, or unused) |
 | `Verdict` | 0 | **no screen** (inside the kit only, or unused) |
 
 ## 5. Routes and what each reaches

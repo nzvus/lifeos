@@ -9,7 +9,10 @@
    `EntryRow`, `WaterRow` and the gallery sample on it; equal markup tested, `plan-box.test.tsx`.
    4b built 28 Nov: `misure` is data — `PlanMisure`, the box draws the cells and the shimmer;
    `MealBox` and the Elenco's cibo on it; a pasto's markup byte-equal before and after.
-   Left: `before` in the esercizio's box, `between`, `children`, `facts`) The shell: a `PlanSlot` shape per instrument holding its approved piece; the holes
+   4c built 28 Nov: the `before` hole is gone — the esercizio's misure are `PlanMisure` facts, its
+   sessions a `pick` instrument, its cube an instrument; the box says it opened (`onOpened`), the
+   caller reads then. Markup byte-equal; seen in the app (4 misure, 37 sessions, the cube on a pick).
+   Left: `between`, `children`, `facts`) The shell: a `PlanSlot` shape per instrument holding its approved piece; the holes
    closed one by one; `planSlots` refuses a fact with no shape; `EntryRow` and the Elenco's
    boxes hand data only. Tests citing PAT-102, PAT-105; photos equal before and after.
 5. [ ] The link column in every members table (§369); photos at 320 → **stop B** with task 3.

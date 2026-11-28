@@ -7,17 +7,14 @@
  * value edits it where it is, a computed one never (his §311, PAT-13).
  */
 import {
-  Cube,
   F,
   FactRow,
-  VariantRow,
   PlanBox,
   type BoxEntry,
   type Fact,
   type PlanAction,
 } from "@lifeos/kit";
-import { useState } from "react";
-import { Load, Opened } from "./on-open";
+import { useEffect, useState } from "react";
 import { planSlots } from "@/features/box/slots";
 import type { ExerciseView } from "@/features/objects/use-object-verbs";
 import {
@@ -209,6 +206,16 @@ export function ExercisePlanBox({
   const [view, setView] = useState<ExerciseView | null>(null);
   // the picked session's voto, read on open (W-10); the last one's is the row's own meanwhile
   const voto = view?.voto ?? (picked === sessions[0]?.id ? entry.score : undefined);
+  // read when it opens or a session is picked (W-10): once per pick, a late answer dropped
+  useEffect(() => {
+    if (!open || !picked || !onOpen) return;
+    let live = true;
+    void onOpen(picked).then((v) => live && setView(v));
+    return () => {
+      live = false;
+    };
+    // once per open and pick, as the mount of a keyed reader was
+  }, [open, picked]);
   const routines = routineFacts(x.routines);
   // shut: icon, value and voto (his 27 Nov); open: the title alone, the voto in full below
   const { value, score, ...head } = entry;
@@ -227,38 +234,41 @@ export function ExercisePlanBox({
         // with its own values, tiles in place of the words (his §311)
         ...(set ? {} : { facts: { words: facts } }),
       })}
-      before={
-        <>
-          <Opened on={setOpen} />
-          <FactRow facts={exerciseMisure(x)} label={B.misure} />
-          {sessions.length > 0 && (
-            <VariantRow
-              items={sessions.map((s) => ({
-                key: s.id!,
-                label: F.DayShort(s.day),
-                ...(s.routine ? { meta: s.routine } : {}),
-              }))}
-              on={picked ?? undefined}
-              onPick={(k) => {
-                setPicked(k);
-                // never the last pick's cube and voto under this one
-                setView(null);
-              }}
-              words={{ row: B.halves.sessions, add: "", name: "" }}
-            />
-          )}
-          {onOpen && picked && (
-            <Load key={"load:" + picked} load={() => onOpen(picked)} done={setView} />
-          )}
-          {view?.cube && (
-            <Cube
-              key={"cube:" + (picked ?? "")}
-              d={view.cube}
-              {...(view.start ? { start: view.start } : {})}
-            />
-          )}
-        </>
-      }
+      onOpened={setOpen}
+      misure={{ facts: exerciseMisure(x), label: B.misure }}
+      // its sessions, one picked — its last at first — then that session's cube (PAT-108)
+      instruments={[
+        ...(sessions.length > 0
+          ? [
+              {
+                key: "sessions",
+                pick: {
+                  items: sessions.map((s) => ({
+                    key: s.id!,
+                    label: F.DayShort(s.day),
+                    ...(s.routine ? { meta: s.routine } : {}),
+                  })),
+                  on: picked ?? undefined,
+                  onPick: (k: string) => {
+                    setPicked(k);
+                    // never the last pick's cube and voto under this one
+                    setView(null);
+                  },
+                  label: B.halves.sessions,
+                },
+              },
+            ]
+          : []),
+        ...(view?.cube
+          ? [
+              {
+                key: "cube:" + (picked ?? ""),
+                cube: view.cube,
+                ...(view.start ? { start: view.start } : {}),
+              },
+            ]
+          : []),
+      ]}
       {...(set
         ? {
             facts: [...usualFacts(x.usual), ...exerciseFacts(set, onEdit)],

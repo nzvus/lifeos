@@ -5,15 +5,6 @@
  */
 import { useEffect } from "react";
 
-/** Says the box opened, and shut again when it unmounts. */
-export function Opened({ on }: { on: (open: boolean) => void }) {
-  useEffect(() => {
-    on(true);
-    return () => on(false);
-  }, [on]);
-  return null;
-}
-
 /** Reads once per mount: the parent keys it by what it reads (a session, a page refresh). */
 export function Load<T>({
   load,

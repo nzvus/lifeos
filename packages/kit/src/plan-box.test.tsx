@@ -4,6 +4,8 @@ import { ActionRow, PlanBox, slotDoor, type PlanSlot } from "./PlanBox";
 import { FactRow } from "./FactRow";
 import { Andamento, type AndamentoData } from "./Andamento";
 import { Nutrients } from "./Nutrients";
+import { Cube, type CubeData } from "./Cube";
+import { VariantRow } from "./VariantRow";
 
 const entry = {
   fam: "food",
@@ -455,14 +457,8 @@ describe("PlanBox instruments (PAT-108): a slot is its instrument's approved pie
     ],
   };
   const entry = { fam: "habit" as const, title: "Creatina", value: "3,4 g" };
-  it("handed as data, the box draws the same markup the caller's own drawing gave", () => {
-    const byHand = renderToStaticMarkup(
-      <PlanBox
-        entry={entry}
-        startOpen
-        before={<Andamento d={tank} wide className="k-dose" />}
-      />,
-    );
+  it("handed as data, the box holds the approved piece's own markup, unchanged", () => {
+    const piece = renderToStaticMarkup(<Andamento d={tank} wide className="k-dose" />);
     const asData = renderToStaticMarkup(
       <PlanBox
         entry={entry}
@@ -470,7 +466,72 @@ describe("PlanBox instruments (PAT-108): a slot is its instrument's approved pie
         instruments={[{ key: "scorte", andamento: tank }]}
       />,
     );
-    expect(asData).toContain("k-dose");
-    expect(asData).toBe(byHand);
+    expect(piece).toContain("k-dose");
+    expect(asData).toContain(piece);
+  });
+
+  it("misure that are words, a row he picks from, then a cube: each its piece, in that order", () => {
+    const facts = [{ key: "max", label: "Carico massimo", shown: "62,5 kg × 8" }];
+    const items = [
+      { key: "s1", label: "26 nov", meta: "Push" },
+      { key: "s2", label: "22 nov" },
+    ];
+    const set = { work: 500, label: "8 × 62,5 kg", pct: 1.04 };
+    const cube: CubeData = {
+      parts: [
+        {
+          key: "a",
+          name: "Panca",
+          groups: ["petto"],
+          hue: "chest",
+          sets: [set],
+          plan: [set],
+          last: [set],
+          over: [70, 75, 79],
+          best: { value: "79 kg", record: false, delta: 0 },
+        },
+      ],
+      groups: [],
+      sessions: [{ work: 500, today: true }],
+      words: {
+        sets: "Le serie",
+        parts: "Per esercizio",
+        time: "Nel tempo",
+        done: "fatto",
+        plan: "previsto",
+        last: "l'ultima volta",
+        record: "record",
+        ton: "t",
+        e1rm: "e1RM",
+        count: "serie",
+        timeCap: "volume",
+        weekCap: "serie in 7 giorni",
+      },
+    };
+    const pick = () => {};
+    const pieces = [
+      <FactRow key="m" facts={facts} label="Misure" />,
+      <VariantRow
+        key="s"
+        items={items}
+        on="s1"
+        onPick={pick}
+        words={{ row: "Sessioni", add: "", name: "" }}
+      />,
+      <Cube key="c" d={cube} start="a" />,
+    ].map((x) => renderToStaticMarkup(x));
+    const html = renderToStaticMarkup(
+      <PlanBox
+        entry={{ fam: "training", title: "Panca piana" }}
+        startOpen
+        misure={{ facts, label: "Misure" }}
+        instruments={[
+          { key: "sessions", pick: { items, on: "s1", onPick: pick, label: "Sessioni" } },
+          { key: "cube:s1", cube, start: "a" },
+        ]}
+      />,
+    );
+    // the three pieces back to back, nothing between them, inside the bars' band
+    expect(html).toContain('<div class="k-stack g2 k-bars">' + pieces.join(""));
   });
 });
