@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ActionRow, PlanBox, slotDoor, type PlanSlot } from "./PlanBox";
 import { FactRow } from "./FactRow";
+import { Andamento, type AndamentoData } from "./Andamento";
 
 const entry = {
   fam: "food",
@@ -409,5 +410,42 @@ describe("FactRow: a choice held is a drop-down in place (PAT-13, VIS-85; his Q-
     expect(html).toMatch(
       /<select[^>]*>(<!-- -->)?<option value="" selected="">—<\/option><option value="veg">/,
     );
+  });
+});
+
+describe("PlanBox instruments (PAT-108): a slot is its instrument's approved piece", () => {
+  const tank: AndamentoData = {
+    fam: "fam-habit",
+    name: "Scorte",
+    value: "61",
+    unit: "%",
+    say: "in aumento",
+    levels: [
+      {
+        name: "14 giorni",
+        panels: [
+          { p: "tank", level: 0.61, history: [0.5, 0.55, 0.61], fullLabel: "piene" },
+        ],
+      },
+    ],
+  };
+  const entry = { fam: "habit" as const, title: "Creatina", value: "3,4 g" };
+  it("handed as data, the box draws the same markup the caller's own drawing gave", () => {
+    const byHand = renderToStaticMarkup(
+      <PlanBox
+        entry={entry}
+        startOpen
+        before={<Andamento d={tank} wide className="k-dose" />}
+      />,
+    );
+    const asData = renderToStaticMarkup(
+      <PlanBox
+        entry={entry}
+        startOpen
+        instruments={[{ key: "scorte", andamento: tank }]}
+      />,
+    );
+    expect(asData).toContain("k-dose");
+    expect(asData).toBe(byHand);
   });
 });

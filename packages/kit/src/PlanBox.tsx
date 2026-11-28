@@ -12,7 +12,9 @@
  * and slots; one is on at first (the caller's rule), a tap on another redraws the Box with it.
  */
 import { useState } from "react";
+import { Andamento, type AndamentoData } from "./Andamento";
 import { Chart, type ChartData } from "./Chart";
+import { Cube, type CubeData } from "./Cube";
 import { ChipRow } from "./ChipRow";
 import { CriteriaTiles } from "./Criteria";
 import { Nutrients } from "./Nutrients";
@@ -34,6 +36,15 @@ export type PlanSlot =
   | (Base & { trend: ChartData; value: string; caption?: string })
   | (Base & { nutrients: NutrientsData; value?: string })
   | (Base & { rows: BoxEntry[]; value?: string });
+
+/**
+ * A slot that is its instrument's approved piece, as data (PAT-108): the box draws the piece,
+ * unchanged, in the bars' band — a stock, a trend, the days' cells, a night (the `Andamento`
+ * panels), or an activity's parts (its `Cube`). No caller places one by hand.
+ */
+export type PlanInstrument = { key: string } & (
+  { andamento: AndamentoData } | { cube: CubeData; start?: string }
+);
 
 /**
  * One of the box's actions (PAT-101): a verb (a button or a link), a value he steps (porzioni),
@@ -303,6 +314,7 @@ export function PlanBox({
   variantWords,
   children,
   actions = [],
+  instruments = [],
   before,
   between,
   misure,
@@ -328,7 +340,12 @@ export function PlanBox({
   children?: ReactNode;
   /** Open, first: what can be done to it here (PAT-101), from its rows in `orca/actions.md`. */
   actions?: PlanAction[];
-  /** Open, above the actions: the type's bars (PAT-102 zones 2 and 3), when not linked. */
+  /** Open, in the bars' band, in order: the type's instruments, each its approved piece (PAT-108). */
+  instruments?: PlanInstrument[];
+  /**
+   * Open, above the actions: a caller's own drawing — the hole PAT-108 closes; left only for
+   * the esercizio's sessions row, until a pick that loads is a slot.
+   */
   before?: ReactNode;
   /** The type's misure, drawn with the box's link to the voto (§200 (2)); wins over `before`. */
   misure?: (link: MisureLink) => ReactNode;
@@ -425,7 +442,28 @@ export function PlanBox({
         <div className="k-zones">
           {/* zones 2 and 3 in one band: the type's bar and the voto in full (his §161, §172) */}
           <div className="k-stack g2 k-bars">
-            {v?.misure ? v.misure(link) : (v?.before ?? (misure ? misure(link) : before))}
+            {v?.misure
+              ? v.misure(link)
+              : (v?.before ??
+                (misure ? (
+                  misure(link)
+                ) : (
+                  <>
+                    {instruments.map((x) =>
+                      "cube" in x ? (
+                        <Cube
+                          key={x.key}
+                          d={x.cube}
+                          {...(x.start ? { start: x.start } : {})}
+                        />
+                      ) : (
+                        // grown in its box: wide, the dose's grammar (§273)
+                        <Andamento key={x.key} d={x.andamento} wide className="k-dose" />
+                      ),
+                    )}
+                    {before}
+                  </>
+                )))}
             {headEntry.score && headEntry.score.value !== null && (
               // the voto as tiles, the misure's grammar (his V-A, §189)
               <CriteriaTiles

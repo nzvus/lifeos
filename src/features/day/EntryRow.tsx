@@ -20,9 +20,7 @@ import {
   type Drag,
   MealBox,
   PlanBox,
-  Andamento,
   type AndamentoData,
-  Cube,
   type CubeData,
   type Fact,
   type BoxAct,
@@ -343,12 +341,13 @@ export function EntryRow({
               density="row"
               {...railing}
               acts={acts}
-              before={
-                entry.cube ? (
-                  <Cube d={entry.cube} />
-                ) : entry.grown ? (
-                  <Andamento d={entry.grown} wide className="k-dose" />
-                ) : null
+              // its instrument as data: the box draws the approved piece (PAT-108)
+              instruments={
+                entry.cube
+                  ? [{ key: "cube", cube: entry.cube }]
+                  : entry.grown
+                    ? [{ key: "grown", andamento: entry.grown }]
+                    : []
               }
               // its other values (a weigh-in's conditions, its waist) as one sideways row of tiles
               {...((entry.details?.stats.length ?? 0) + (entry.grownFacts?.length ?? 0) >

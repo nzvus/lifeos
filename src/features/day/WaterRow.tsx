@@ -10,7 +10,6 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import {
   ActionRow,
-  Andamento,
   Box,
   F,
   PlanBox,
@@ -181,7 +180,7 @@ export function WaterRow({
           rail={rail}
           mode={mode}
           {...(onRail ? { onRail } : {})}
-          before={<Andamento d={water.grown} wide className="k-dose" />}
+          instruments={[{ key: "grown", andamento: water.grown }]}
           between={tiles}
           actions={
             busy

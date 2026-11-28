@@ -490,11 +490,10 @@ export function AndamentoSample() {
           gauge: { share: 0.61, label: "scorte ≈ 61 % · in aumento", trend: "up" },
         }}
         density="row"
-        before={
-          <Andamento
-            wide
-            className="k-dose"
-            d={{
+        instruments={[
+          {
+            key: "scorte",
+            andamento: {
               fam: "fam-habit",
               name: "Scorte",
               value: "61",
@@ -513,9 +512,9 @@ export function AndamentoSample() {
                   ],
                 },
               ],
-            }}
-          />
-        }
+            },
+          },
+        ]}
       />
       <h3 className="k-label">Un'attività: il suo cubo (PAT-106, §286)</h3>
       {/* the family sets its hue, as a voce's box does */}

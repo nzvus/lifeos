@@ -20,6 +20,7 @@ export {
   type PlanAction,
   type PlanHalves,
   type PlanSlot,
+  type PlanInstrument,
   type PlanVariant,
 } from "./PlanBox";
 export { ChipRow, type ChipItem } from "./ChipRow";

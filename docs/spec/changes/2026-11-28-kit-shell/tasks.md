@@ -5,7 +5,9 @@
 2. [x] **Stop A:** his word on Q-66 and Q-72 (28 Nov: (a) on both); the delta's rows.
 3. [x] (built 28 Nov, with Q-73 (a) the ruolo judged and Q-74 (a) the floor 0,75, replayed on his export) The pasto's kcal row: `mealL0` hands the portion's centre and zones (FD-55), the spend
    by Q-72; tests citing FD-55; the effect counted on his export.
-4. [ ] The shell: a `PlanSlot` shape per instrument holding its approved piece; the holes
+4. [ ] (4a built 28 Nov: `PlanBox` `instruments` — an `Andamento` panel or a `Cube` as data;
+   `EntryRow`, `WaterRow` and the gallery sample on it; equal markup tested, `plan-box.test.tsx`.
+   Left: `before` in the esercizio's box, `misure`, `between`, `children`, `facts`) The shell: a `PlanSlot` shape per instrument holding its approved piece; the holes
    closed one by one; `planSlots` refuses a fact with no shape; `EntryRow` and the Elenco's
    boxes hand data only. Tests citing PAT-102, PAT-105; photos equal before and after.
 5. [ ] The link column in every members table (§369); photos at 320 → **stop B** with task 3.
