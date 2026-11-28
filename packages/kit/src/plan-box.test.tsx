@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { ActionRow, PlanBox, slotDoor, type PlanSlot } from "./PlanBox";
 import { FactRow } from "./FactRow";
 import { Andamento, type AndamentoData } from "./Andamento";
+import { Nutrients } from "./Nutrients";
 
 const entry = {
   fam: "food",
@@ -140,14 +141,20 @@ describe("ActionRow's icons (PAT-101, his §167)", () => {
 
 describe("PlanBox's one anatomy (PAT-30, PAT-105; §200: every type gives only data)", () => {
   const sonno = { fam: "sleep", title: "Notte", value: "7 h 10" };
+  const per100 = {
+    foods: [],
+    kcal: { v: 372, t: 2000 },
+    macros: [
+      { key: "protein" as const, v: 13, t: 40 },
+      { key: "carbs" as const, v: 60, t: 60 },
+    ],
+  };
   const draw = (halves = true) =>
     renderToStaticMarkup(
       <PlanBox
         entry={sonno}
         startOpen
-        misure={(l) => (
-          <span data-misure={l.picked ?? "none"} data-part={l.part ?? "none"} />
-        )}
+        misure={{ nutrients: per100 }}
         sources={{ durata: ["ore"] }}
         {...(halves
           ? {
@@ -162,10 +169,28 @@ describe("PlanBox's one anatomy (PAT-30, PAT-105; §200: every type gives only d
       />,
     );
 
-  it("draws a type's misure with the box's link, nothing picked at first", () => {
-    const html = draw();
-    expect(html).toContain('data-misure="none"');
-    expect(html).toContain('data-part="none"');
+  it("misure handed as data are the approved cells, unchanged, nothing picked (PAT-108)", () => {
+    const piece = renderToStaticMarkup(
+      <Nutrients
+        data={per100}
+        part="main"
+        chips={false}
+        inline
+        picked={null}
+        onPick={() => {}}
+      />,
+    );
+    expect(piece).toContain("k-mcell");
+    expect(piece).not.toContain("picked");
+    expect(draw()).toContain(piece);
+  });
+
+  it("misure still read are a shimmer of what comes, drawn by the box", () => {
+    const html = renderToStaticMarkup(
+      <PlanBox entry={sonno} startOpen misure={{ waiting: true }} />,
+    );
+    expect(html).toContain('<div class="k-skel card" aria-busy="true"></div>');
+    expect(html).not.toContain("k-mcell");
   });
 
   it("the two halves are the type's words, the parts' half on and its band shut", () => {

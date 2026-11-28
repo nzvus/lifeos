@@ -53,21 +53,8 @@ export function MealBox({
       entry={{ ...entry, strip: energyStrip(data) }}
       slots={slots}
       actions={actions}
-      misure={({ picked, onPick, cells, part }) => (
-        <Nutrients
-          data={data}
-          part="main"
-          chips={false}
-          inline
-          // «Micro» or the kcal picked keep the bars by ingredient; a macro its kinds (§174)
-          by={picked && picked !== MICRO && picked !== KCAL ? "kinds" : "foods"}
-          lit={part}
-          // every place picks its misure, with or without its ingredients (his §199)
-          picked={picked}
-          onPick={onPick}
-          {...(cells ? { cells } : {})}
-        />
-      )}
+      // every place picks its misure, with or without its ingredients (his §199)
+      misure={{ nutrients: data, byPart: true }}
       {...(sources ? { sources } : {})}
       between={between}
       {...(ingredients

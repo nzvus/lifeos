@@ -16,7 +16,7 @@ import {
   PlanBox,
   type BoxEntry,
   type Fact,
-  type MisureLink,
+  type PlanMisure,
   type NutrientsData,
   type PlanAction,
   type PlanHalves,
@@ -257,8 +257,8 @@ function halves(
       ),
   };
 }
-/** Where the bars go while the box reads them (PAT-71: a shimmer of what comes). */
-const waiting = () => <div className="k-skel card" aria-busy="true" />;
+/** While the box reads its bars (PAT-71): the kit draws a shimmer of what comes. */
+const waiting: PlanMisure = { waiting: true };
 
 /** The facts a doubt involves, outlined «da controllare» (FD-08). */
 const marked = (fs: Fact[], ds: readonly Doubt[] | undefined): Fact[] => {
@@ -309,21 +309,10 @@ type Save = (key: string, value: number) => Promise<string | null>;
  * Its misure per 100 — kcal, the four macros, Micro — picked like a pasto's and linked to its voto
  * (§200); with `save`, the picked one's number edited in place (his §197, PAT-13).
  */
-const misure = (x: Shown, save?: Save) =>
-  function Misure(l: MisureLink) {
-    return (
-      <Nutrients
-        data={x.data}
-        part="main"
-        chips={false}
-        inline
-        picked={l.picked}
-        onPick={l.onPick}
-        {...(l.cells ? { cells: l.cells } : {})}
-        {...(save ? { edit: { save } } : {})}
-      />
-    );
-  };
+const misure = (x: Shown, save?: Save): PlanMisure => ({
+  nutrients: x.data,
+  ...(save ? { save } : {}),
+});
 
 /**
  * A cibo: its nutrients and NOVA; with marche, each a variant with its own number, voto and slots,

@@ -7,7 +7,9 @@
    by Q-72; tests citing FD-55; the effect counted on his export.
 4. [ ] (4a built 28 Nov: `PlanBox` `instruments` — an `Andamento` panel or a `Cube` as data;
    `EntryRow`, `WaterRow` and the gallery sample on it; equal markup tested, `plan-box.test.tsx`.
-   Left: `before` in the esercizio's box, `misure`, `between`, `children`, `facts`) The shell: a `PlanSlot` shape per instrument holding its approved piece; the holes
+   4b built 28 Nov: `misure` is data — `PlanMisure`, the box draws the cells and the shimmer;
+   `MealBox` and the Elenco's cibo on it; a pasto's markup byte-equal before and after.
+   Left: `before` in the esercizio's box, `between`, `children`, `facts`) The shell: a `PlanSlot` shape per instrument holding its approved piece; the holes
    closed one by one; `planSlots` refuses a fact with no shape; `EntryRow` and the Elenco's
    boxes hand data only. Tests citing PAT-102, PAT-105; photos equal before and after.
 5. [ ] The link column in every members table (§369); photos at 320 → **stop B** with task 3.
