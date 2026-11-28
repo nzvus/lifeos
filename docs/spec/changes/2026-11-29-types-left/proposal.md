@@ -12,6 +12,11 @@ model is «one model»'s (MOD-62, MOD-64). No new look: every piece named below 
   was open (Q-59 (a) is taken; the inbox is empty; PR #410 is his to merge), so it is «go on
   with the next step»: BACKLOG «Ready» 3, up to stop A. The handoff of 28 Nov keeps stop A
   his: «his word, not "yc" alone: a new type on the box is a sight he has not seen».
+- **29 Nov, later (verbatim, a new chat, Q-77…Q-80 open with Claude's pick first):** «yc».
+  **Read as:** (a) on all four — his rule: «`yc` = take every recommendation, do the work, and
+  log each decision with its reason and how to undo it». What it does **not** give: the
+  sights. Q-79 (a) and Q-80 (a) are built on the branch and shown at stop B as photos; nothing
+  he has not seen is called approved (design.md 3). See «Stop A answered» below.
 - **27 Nov (five-places §354):** «ti ricordi il nostro obiettivo principale qual era? abbiamo
   costruito un framework sull'astrazione» — an attribute with no ORCA row has no instrument,
   so it falls back to a sentence.
@@ -210,12 +215,87 @@ BACKLOG «Ready» 3 names five things. Only the first two are «the box»:
   (R-311: Muscoli, Guida, his 48 esercizio notes), in the gallery first. (b) leave them as
   drawn until the gym change.
 
+## Stop A answered (29 Nov, his «yc») and round 1 built
+
+- **Q-77 (a):** this change is rounds 1 and 2; the gym mode, steps on the rail and the
+  assunzione migration are three changes after it, in that order. Undo: reopen Q-77.
+- **Q-78 (a):** the nine rules and the rows as written. Undo: revert the round-1 commit.
+- **Q-79 (a), Q-80 (a):** built next (tasks 4–6), shown at stop B before they count.
+
+**Round 1, what was built** (`features/box/plan.ts` `odd`, `DRAWS`, `ACTS`, `UNDER`;
+`core/engines/view/box.ts`; `orca/attributes.md`):
+- The baseline went **41 → 8**; the eight are R9's (limiti per 100 ×6, the vita, the e1RM),
+  pinned by name in `plan.test.ts`. Each rule has a test that also says what it does not cover.
+- **Decided by Claude while building** (each: the screen unchanged; undo = the same commit):
+  1. **ATT-156 is two rows**, ATT-156 (ingrediente) and **ATT-157** (marca): the table holds
+     one object per row (`box.test.ts` reads it so). §3 said one row for two objects.
+  2. **ATT-28 names its three fields in the Field cell**, with `, ` (README: «several with
+     `, `»); the two tests that read the table split it. Not a map in code: the table says it.
+  3. **A marca's `pack` · `packprice` · `packvalue` are one member tile of ATT-150**
+     («confezioni: grandezza · prezzo · valore»), by a small map in `plan.ts` (`UNDER`); the
+     box's code is not touched.
+  4. **R5: the cibo's barcode is ACT-30** («log» a marca «inside its ingrediente's card»): it
+     is what the band does (`brand.fromCode`). No new action row.
+  5. **R1 in code is «a voce's stored field with no row, drawn as a tile»**. The code cannot
+     know his data is empty; the day one of the ten holds data it gets its ORCA row (Define).
+  6. **ATT-151 (the marca's gruppo) has no field**: it is saved on the ingrediente (Q-51 (a)).
+     R7 in code is «a level-0 word drawn as a tile in the open box».
+  7. `orca/objects`: counts refreshed on his 27 Nov export (pasto 362, serie 1.125 of voci
+     not deleted — the old 1013 was an older export).
+- **Proof that no pixel moved:** `planBox` gives back what it is handed; the plan only orders
+  the doors, and the one type whose doors gained rows (the Elenco's pasto: porzioni, then
+  ruolo · piatto · nota) is handed them in that order (`box/meal.ts`). Checked on the screen
+  with kit-shell's `door.mjs` (`LIFEOS/review/2026-11-29/types-left/door-run.sh`): 24 open
+  boxes at 320 — Oggi of 28 and 30 Oct, 10 and 12 Nov, the Elenco's cibo, marca, pasto,
+  esercizio, scheda — **byte-equal** before and after. Not on the screen: a pesata's and a
+  night's box (none in the local data); their slot tag alone changed, and `planBox` drops it.
+
+## Round 2 — plan (29 Nov, after stop A)
+
+**Read whole:** `features/day/EntryRow.tsx`, `details.ts`, `present.ts` (`meta`),
+`session-grown.ts`; kit `Andamento.tsx` (the panels' data), `FactRow.tsx`, `InfoTile.tsx`,
+`PlanBox.tsx` (`PlanBand`, `PlanInstrument`, `PlanAction`); `.claude/rules/kit.md`,
+`features.md`, `design.md`; distill §273–§280, §296, §307, §311. **In part:**
+`oggi/day-page.tsx` l. 165–440 (what it loads, `row`), `score.ts` l. 112–125, 494–652
+(`waterGrown`, `weighGrown`).
+
+**The lines it rests on:** §273–§280 «shut, one line: drawing · name · a value tile that *is*
+the instrument; open, the same line and the fill grown below as its Andamento, nothing
+repeated, one tight actions row»; §307 «only from four data points»; §311 «every tile that
+shows a stored value is edited where it is»; VIS-111 «every fact a kit tile»; rule 3 «a channel
+never repeats another»; rule 7 «one anatomy for every Box».
+
+**What was found:** `EntryRow`'s second branch (the assunzione's) is already §4's box — an
+instrument when there is one, the fields as `FactRow` tiles, one actions row with the tick.
+So round 2 is **one branch less**, not a new one:
+1. Every voce that is not a pasto goes through that branch; `<Box>` + `<EntryDetails>` go.
+2. `hands` gives every voce its fields as tiles and what every voce has (OBJ-79): `note` an
+   `InfoTile` band, `estimate` · `origin` tiles shown only when they say something. `details`
+   hands these three apart, not as one sentence; the «Orario» line goes (the rail says it).
+   A type the registry does not hold (his own tracker) is checked as the bare voce.
+3. Two grown builders, the only code that knows a type (as `weighGrown`, `sleepGrown`):
+   passi — the last 28 days as a `strip`, a day green at his goal and amber under it, no
+   threshold invented; come stai — umore as a `ground` over 28 days, his own mean the band
+   (ATT-34 «mean»). Each only from four readings in those 28 days; tragitto, cucinato, diario,
+   uscita get no panel (7 · 4 · 2 · 2: PRD-02).
+4. New row: **ATT-158** (OBJ-09, «i 28 giorni (passi su obiettivo, per giorno)», reach →
+   cells, level 1, target) — the one §4 announced.
+
+**Weighed:** (a) the above; (b) the same with **one** builder for every type and no type named: the voce's first
+level-0 row that names a stored number is its value; the row's question picks the panel
+(reach → the 28 days against the goal whose source is the type; trend → the line over his
+own mean); a reach with no goal, or under four readings, gives none. On his data that is
+exactly §4's table (passi a strip, come stai a line, tragitto none: no goal on km). (c) a
+design per type — against rule 1. **Taken: (b)** — rule 1 «one engine, never one type
+first», and `features.md` «no comparison with a type key». Point 3 above is then one
+builder, not two.
+
 ## Not in this change
 - The gym mode, steps in increments, the lanes, the assunzione migration (§5, 3–5).
 - The day's card and the band on top (W-17, group 4); the pages (group 5); MOD-64's other
   budgets (1b). Any new look: a piece not in the kit is first a gallery entry (PAT-94).
 
 ## Stop
-- **Stop A (now):** his word on Q-77…Q-80. Nothing is built before it.
+- **Stop A:** answered 29 Nov by his «yc» ((a) × 4, above).
 - **Stop B:** the sights only — R9's three and §4's boxes — as whole boxes before | after at
   320 on his data. Round 1's 33 lines have no stop: equal bytes are their proof.

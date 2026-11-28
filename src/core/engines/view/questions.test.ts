@@ -72,14 +72,17 @@ describe("the registry equals orca/attributes (MOD-58)", () => {
   it("each row naming a field asks the same question as the registry", () => {
     const named = table.filter((r) => r.Field && r.Field !== "—");
     expect(named.length).toBeGreaterThan(10);
-    const off = named.flatMap((r) => {
-      const f = FIELDS.get(r.Field!);
-      if (!f) return [`${r.ID} ${r.Field}: no such field`];
-      const q = questionOf(f);
-      return q === r.Question
-        ? []
-        : [`${r.ID} ${r.Field}: registry ${q}, table ${r.Question}`];
-    });
+    // a row may name several fields (ATT-28): each asks the row's question
+    const off = named.flatMap((r) =>
+      r.Field!.split(", ").flatMap((name) => {
+        const f = FIELDS.get(name);
+        if (!f) return [`${r.ID} ${name}: no such field`];
+        const q = questionOf(f);
+        return q === r.Question
+          ? []
+          : [`${r.ID} ${name}: registry ${q}, table ${r.Question}`];
+      }),
+    );
     expect(off).toEqual([]);
   });
 });

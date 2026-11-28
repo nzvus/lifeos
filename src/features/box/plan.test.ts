@@ -4,10 +4,12 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  ACTS,
   at,
   BOX_TYPES,
   hands,
   missingSlots,
+  odd,
   planBox,
   slotOfField,
   unplanned,
@@ -36,6 +38,9 @@ describe("planBox: the doors (PAT-30, VIS-102)", () => {
       "usual",
       "price",
       "doubts",
+      // types-left (ATT-149, ATT-156): its confezioni, its limiti per 100
+      "packs",
+      "limits",
     ]);
   });
 
@@ -87,6 +92,88 @@ describe("planBox: everything else by slot key (PAT-108)", () => {
     expect(slotOfField("weigh_in", "fasted")).toBe("conditions");
     expect(hands("weigh_in")["conditions"]).toBe("tile");
     expect(slotOfField("weigh_in", "neckCm")).toBe("neckCm");
+    // R3: a row that names several fields covers each of them (ATT-28, three conditions)
+    expect(slotOfField("weigh_in", "afterToilet")).toBe("conditions");
+    expect(slotOfField("weigh_in", "afterTraining")).toBe("conditions");
+  });
+});
+
+// PAT-108, MOD-58 (types-left §2, his «yc» 29 Nov): one rule for every type says when a
+// line is as planned; each rule also says what it does not cover.
+describe("a line as planned, by rule (PAT-108, MOD-58)", () => {
+  it("R1: a voce's stored field with no row is a tile edited in place (PRD-02, PAT-13)", () => {
+    expect(odd("session", "rpe", "tile")).toBeNull();
+    expect(odd("sleep", "bedAt", "tile")).toBeNull();
+    // never another shape, never a key the registry does not hold, never an object
+    expect(odd("session", "rpe", "panel")).toBe("no level-1 row");
+    expect(odd("session", "madeUp", "tile")).toBe("no level-1 row");
+    expect(odd("food", "madeUp", "tile")).toBe("no level-1 row");
+  });
+
+  it("R2: a grown value is drawn open by its panel, the same row over time", () => {
+    expect(odd("weigh_in", "weightKg", "panel")).toBeNull();
+    expect(odd("sleep", "hours", "panel")).toBeNull();
+    expect(odd("intake", "compound", "panel")).toBeNull();
+    // only the type's grown slot: a bar's row is no panel elsewhere
+    expect(odd("meal", "compound", "panel")).toBe("its row asks bar");
+    expect(odd("sleep", "hours", "tile")).toBe("no level-1 row");
+  });
+
+  it("R4: a row of member tiles draws a composition row", () => {
+    expect(odd("exercise", "cube", "cube")).toBeNull();
+    expect(odd("exercise", "uses", "pick")).toBeNull();
+    expect(odd("recipe", "kin", "kin")).toBeNull();
+    expect(odd("water", "drinks", "steps")).toBeNull();
+    expect(odd("food", "packs", "tile")).toBeNull();
+    // a confezione's size, price and value are one member tile (ATT-150)
+    for (const slot of ["pack", "packprice", "packvalue"])
+      expect(odd("product", slot, "tile")).toBeNull();
+    expect(odd("water", "week", "steps")).toBe("its row asks cells");
+  });
+
+  it("R5: a band that acts is its row in orca/actions.md, not an attribute", () => {
+    expect(odd("food", "code", "barcode")).toBeNull();
+    expect(odd("product", "code", "barcode")).toBe("no action row");
+    const actions = readFileSync(
+      join(__dirname, "../../../docs/spec/orca/actions.md"),
+      "utf8",
+    );
+    for (const id of Object.values(ACTS).flatMap((a) => Object.values(a)))
+      expect(actions, id).toContain("| " + id + " |");
+  });
+
+  it("R6, R8: the sibling type has the same row; a price and a record are a word", () => {
+    for (const [type, slot] of [
+      ["product", "usual"],
+      ["intake", "cost"],
+      ["food", "price"],
+      ["product", "price"],
+      ["exercise", "record"],
+    ] as const)
+      expect(odd(type, slot, "tile"), type + "." + slot).toBeNull();
+    expect(odd("recipe", "servings", "word")).toBeNull();
+    expect(odd("recipe", "context", "words")).toBeNull();
+  });
+
+  it("R7: a level-0 word is edited on its tile in the open box", () => {
+    expect(odd("food", "group", "tile")).toBeNull();
+    expect(odd("product", "group", "tile")).toBeNull();
+    // a level-0 bar is not: the cibo's kcal per 100 is no tile
+    expect(odd("food", "kcal100", "tile")).toBe("no level-1 row");
+  });
+
+  it("R9: what is left waits for a sight — the limiti, the vita, the e1RM", () => {
+    expect(BOX_TYPES.flatMap(unplanned).sort()).toEqual([
+      "exercise.e1rm:tile",
+      "food.salt:tile",
+      "food.saturatedFat:tile",
+      "food.sugars:tile",
+      "product.salt:tile",
+      "product.saturatedFat:tile",
+      "product.sugars:tile",
+      "weigh_in.waistCm:tile",
+    ]);
+    expect(odd("weigh_in", "waistCm", "tile")).toBe("its row asks line");
   });
 });
 

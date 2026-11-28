@@ -2,8 +2,8 @@
 
 1. [x] The reading list, searched, at the head of the plan; what is there counted on his
    export; the 41 lines sorted by cause; the premises checked (`proposal.md` §1–§7).
-2. [ ] **Stop A:** his word on Q-77…Q-80.
-3. [ ] Round 1 — the rows of §3 into `orca/attributes.md` and `BOX_PLAN`; R1–R8 in
+2. [x] **Stop A:** his word on Q-77…Q-80 — «yc», 29 Nov: (a) × 4.
+3. [x] Round 1 — the rows of §3 into `orca/attributes.md` and `BOX_PLAN`; R1–R8 in
    `features/box/plan.ts` (`odd`, `DRAWS`); the baseline from 41 to 8. Tests citing PAT-108,
    MOD-58; `orca/objects`' Data column refreshed; every box byte-equal before and after.
 4. [ ] Round 2 — a voce with no list of its own on the door (PAT-108's new sentence): the

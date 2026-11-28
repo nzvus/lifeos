@@ -21,10 +21,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   keep them until the types are done.
 
 
-- **Q-77 … Q-80** (29 Nov, stop A of `2026-11-29-types-left`; asked and kept in its
-  `proposal.md` «Questions for stop A», each with Claude's pick first): what the change holds ·
-  the nine rules and the ORCA rows · the day's third box · scale, flag, note.
-
 ## Ready, in order
 
 **The open work of five-places (closed 28 Nov), by dependence** — each item with its § in
@@ -280,10 +276,14 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
   copy on screen). Not from the box's bands (the same before the change). To find: which list
   of the day's page; cheap, no question.
 
+- **W-19** Found by Claude, 29 Nov (types-left round 1, `door.mjs`): React says «Each child in a list should have a unique "key" prop» on Oggi and the Elenco, before and after the change (so older than it). Memory «sibling keys unique»: a doubled key once left a stale copy on screen. To find which list and fix it, with the day's third box (round 2).
+
 ## Waiting for you
 
 
 ## Decided by Claude
+
+- **Round 1 of the types left: seven small readings** (29 Nov, with his «yc» on Q-78 (a); the screen unchanged; undo: revert the round-1 commit on PR #411). ATT-156 split in two rows (ATT-157 for the marca); ATT-28's three fields in its Field cell; a marca's pack · price · value as one member tile; the cibo's barcode read as ACT-30; R1 and R7 as the code can say them; `orca/objects` counts refreshed. The list with reasons: `2026-11-29-types-left/proposal.md` «Stop A answered».
 
 - **Kit shell closed, with no distill** (28 Nov, his fifth «yc», said with no question open: read as «go on», so task 7). The delta is merged (PAT-108, FD-55, VIS-111), the folder archived as it is: its proposal is 408 lines, read whole in one go, where five-places' 4.665 needed `distill.md`. What is open is carried by name in «Ready» 2. Undo: `git mv` the folder back from `archive/` and revert the spec commit on PR #409.
 
@@ -417,6 +417,11 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 
 
 ## Done
+
+- **Q-77 … Q-80** — 29 Nov, his «yc» (a new chat, the four open): (a) × 4. This change is
+  rounds 1 and 2; the nine rules and the rows as written (round 1 built, the baseline 41 → 8);
+  the day's third box and «scale · flag · note» are built next and shown at stop B — a sight
+  is not approved before he sees it (`2026-11-29-types-left/proposal.md` «Stop A answered»).
 
 - **Q-75** — 28 Nov, his fourth «yc»: (a). `planBox` is the one door to a thing's box;
   everything by slot key; 41 lines in a baseline that only shrinks

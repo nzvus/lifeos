@@ -29,7 +29,7 @@
 | ATT-25 | OBJ-09 | passi | steps.steps | amount | reach | bar | 0 | target | ✓ | BD-40; 43 |
 | ATT-26 | OBJ-09 | in piedi (ore) | steps.onFeetH | time | reach | bar | 1 | target | ○ | BD-42, reframe §12; 1 |
 | ATT-27 | OBJ-10 | peso | weigh_in.weightKg | amount | trend | line | 0 | goal | ✓ | BD-01; 34 |
-| ATT-28 | OBJ-10 | condizioni (a digiuno · dopo il bagno · dopo l'allenamento) | weigh_in.fasted | presence | name | word | 1 | — | ✓ | BD-02; 33 |
+| ATT-28 | OBJ-10 | condizioni (a digiuno · dopo il bagno · dopo l'allenamento) | weigh_in.fasted, weigh_in.afterToilet, weigh_in.afterTraining | presence | name | word | 1 | — | ✓ | BD-02; 33; keyed on its three fields (types-left R3, his «yc» 29 Nov) |
 | ATT-29 | OBJ-10 | vita (cm) | weigh_in.waistCm | amount | trend | line | 1 | — | ✓ | BD-70; 31 |
 | ATT-30 | OBJ-12 | notte (letto → sveglia) | — | time | rhythm | rail | 0 | — | ✓ | BD-50; 40 |
 | ATT-31 | OBJ-12 | ore | — | time | reach | bar | 0 | target | ✓ | bars-study §22.7 |
@@ -108,13 +108,13 @@
 | ATT-111 | OBJ-27 | usi (l'ultima volta è la cella più recente) | — | amount | rhythm | cells | 1 | — | ✓ | PAT-107, TR-20; the head shows it only when the list is sorted by uses (PAT-42, PAT-30 «one value»); computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
 | ATT-112 | OBJ-28 | usi | — | amount | rhythm | cells | 0 | — | ✓ | §352 (2); computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
 | ATT-113 | OBJ-29 | usi | — | amount | rhythm | cells | 0 | — | ✓ | §352; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
-| ATT-114 | OBJ-27 | record (carico massimo · più ripetizioni) | — | amount | reach | bar | 1 | record | ◐ | TR-23; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-114 | OBJ-27 | record (carico massimo · più ripetizioni) | — | amount | name | word | 1 | record | ◐ | TR-23; computed, shown on the current pages (sweep of 27 Nov, proposal §356); a record is a fact, its reach is the cube's notch (PAT-106; types-left R8, his «yc» 29 Nov) |
 | ATT-115 | OBJ-27 | di solito (serie · ripetizioni · carico) | — | amount | name | word | 1 | — | ✓ | PAT-107, R-296 (c); computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
 | ATT-116 | OBJ-27 | voto (dell'ultima sessione) | — | score | verdict | skyline | 0 | fascia | ✓ | TR-50, §331; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
 | ATT-117 | OBJ-22 | di solito (g · per ruolo) | — | amount | name | word | 1 | — | ✓ | PAT-107; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
-| ATT-118 | OBJ-22 | prezzo (€/kg, suo o dalle confezioni) | — | amount | reach | bar | 1 | mean | ◐ | FD-81, his §221; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-118 | OBJ-22 | prezzo (€/kg, suo o dalle confezioni) | — | amount | name | word | 1 | mean | ◐ | FD-81, his §221; computed, shown on the current pages (sweep of 27 Nov, proposal §356); his §221 «€/kg a plain field» wins over the sweep's bar (types-left R8, his «yc» 29 Nov) |
 | ATT-119 | OBJ-22 | da controllare (valori che non tornano) | — | presence | name | word | 1 | — | ◐ | FD-04 plausibility; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
-| ATT-120 | OBJ-23 | prezzo (€/kg) | — | amount | reach | bar | 1 | mean | ◐ | FD-81; 3/92 typed + packs; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
+| ATT-120 | OBJ-23 | prezzo (€/kg) | — | amount | name | word | 1 | mean | ◐ | FD-81; 3/92 typed + packs; computed, shown on the current pages (sweep of 27 Nov, proposal §356); as ATT-118 (types-left R8, his «yc» 29 Nov) |
 | ATT-121 | OBJ-23 | voto per 100 kcal | — | score | verdict | skyline | 0 | fascia | ◐ | FD-50; as ATT-36; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
 | ATT-122 | OBJ-24 | prezzo | — | amount | reach | bar | 1 | — | ◐ | FD-81; 80 observations; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
 | ATT-123 | OBJ-24 | valore (su 100) | — | score | verdict | skyline | 1 | fascia | ◐ | FD-84; computed, shown on the current pages (sweep of 27 Nov, proposal §356) |
@@ -140,3 +140,15 @@
 | ATT-143 | OBJ-79 | origine (un passo di ciclo · dal Piano) | — | category | name | word | 0 | — | ◐ | PL-33; 34 steps, 0 blocchi on voci; inherited by every voce (OBJ-79, his «yc» 27 Nov, proposal §357) |
 | ATT-144 | OBJ-79 | contesto (prima o dopo l'allenamento · a digiuno) | — | category | name | word | 1 | — | ✓ | MOD-53, PAT-33; inherited by every voce (OBJ-79, his «yc» 27 Nov, proposal §357); absorbs ATT-10 (a pasto's contesto), retired by his pick of 27 Nov (proposal §359) |
 | ATT-145 | OBJ-01 | micro (n su m) | — | amount | reach | cells | 1 | fascia | ◐ | as ATT-57 at the pasto's share of the day's kcal; his §372 «vale anche per i micronutrienti»; FD-55 |
+| ATT-146 | OBJ-27 | serie della sessione scelta | — | composition | composition | parts | 1 | past self | ✓ | PAT-106 (the cube); 49 sessioni; types-left R4, his «yc» 29 Nov; counted on his 27 Nov export |
+| ATT-147 | OBJ-25 | genitori · figli | — | composition | composition | parts | 1 | — | ✓ | MOD-23, PAT-103; types-left R4, his «yc» 29 Nov; counted on his 27 Nov export |
+| ATT-148 | OBJ-03 | bevute del giorno | — | composition | composition | parts | 1 | — | ✓ | distill §273–§280 «each drink a tile»; 100; types-left R4, his «yc» 29 Nov; counted on his 27 Nov export |
+| ATT-149 | OBJ-22 | confezioni (della marca scelta) | — | composition | composition | parts | 1 | — | ✓ | his §317; 91 formati; types-left R4, his «yc» 29 Nov; counted on his 27 Nov export |
+| ATT-150 | OBJ-23 | confezioni (grandezza · prezzo · valore) | — | composition | composition | parts | 1 | — | ✓ | as ATT-149; types-left R4, his «yc» 29 Nov; counted on his 27 Nov export |
+| ATT-151 | OBJ-23 | gruppo (del suo ingrediente) | — | presence | name | word | 0 | — | ◐ | as ATT-37, saved on the ingrediente (Q-51 (a)); types-left R6, his «yc» 29 Nov; counted on his 27 Nov export |
+| ATT-152 | OBJ-23 | di solito (g · per ruolo) | — | amount | name | word | 1 | — | ✓ | as ATT-117, PAT-107; types-left R6, his «yc» 29 Nov; counted on his 27 Nov export |
+| ATT-153 | OBJ-25 | porzioni | — | amount | name | word | 1 | — | ✓ | as ATT-08; types-left R6, his «yc» 29 Nov; counted on his 27 Nov export |
+| ATT-154 | OBJ-25 | ruolo · piatto · nota | — | category | name | word | 1 | — | ◐ | 19 · 12 · 1 of 27; types-left R6, his «yc» 29 Nov; counted on his 27 Nov export |
+| ATT-155 | OBJ-02 | costo | — | amount | name | word | 1 | — | ◐ | FD-80; a number, as ATT-118 reads a price; types-left R6, his «yc» 29 Nov; counted on his 27 Nov export |
+| ATT-156 | OBJ-22 | limiti per 100 (zuccheri · saturi · sale) | — | amount | reach | bar | 1 | fascia | ✓ | as ATT-07; his §217–§221; drawn as plain tiles until stop B (types-left R9, his «yc» 29 Nov; counted on his 27 Nov export) |
+| ATT-157 | OBJ-23 | limiti per 100 (zuccheri · saturi · sale) | — | amount | reach | bar | 1 | fascia | ◐ | as ATT-156 (one row per object: the proposal's ATT-156 named two); types-left R9, his «yc» 29 Nov; counted on his 27 Nov export |

@@ -1,17 +1,19 @@
 # Delta — the types left
 
-Proposed at stop A (29 Nov); nothing below is merged or written into `orca/` before his word
-on Q-77…Q-80 (`proposal.md`). Each row cites its ORCA cell or its zoom.
+Stop A answered 29 Nov (his «yc», (a) × 4): the ORCA rows below are written in `orca/`; the
+PAT-108 text is merged at archive. Each row cites its ORCA cell or its zoom.
 
 ## ADDED
 
-- **ATT-146…ATT-156** (`orca/attributes.md`, Z4): the eleven rows of `proposal.md` §3, each
-  with its Source (R4, R6, R9).
+- **ATT-146…ATT-157** (`orca/attributes.md`, Z4): the rows of `proposal.md` §3, each with its
+  Source (R4, R6, R9); ATT-156 is the ingrediente's limiti per 100, ATT-157 the marca's (one
+  object per row).
 
 ## MODIFIED
 
 - **ATT-28** (OBJ-10, Z4): keyed on its three fields (`weigh_in.fasted`, `afterToilet`,
-  `afterTraining`); the row's words do not change.
+  `afterTraining`), written in its Field cell with `, ` (`orca/README.md`); the row's words
+  do not change.
 - **ATT-114** (OBJ-27, Z4): record — reach · bar → name · word; its reference «record» stays.
 - **ATT-118** (OBJ-22, Z4), **ATT-120** (OBJ-23, Z4): prezzo (€/kg) — reach · bar → name ·
   word (his §221: «€/kg a plain field»).
