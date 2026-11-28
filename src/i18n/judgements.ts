@@ -40,7 +40,7 @@ export const MODEL_WORDS: Record<string, ModelWords> = {
     fam: "food",
     sub: "dinner",
     intro:
-      "Ogni 100 kcal: quanto nutre, quanto rispetta i limiti, quanto costa, quanto serve al suo momento. NOVA (quanto è trasformato) resta visibile accanto al pasto, ma non conta: il voto misura già ciò che contiene.",
+      "Ogni 100 kcal: quanto nutre, quanto rispetta i limiti, quanto costa; nel giorno, quanto è giusta la sua porzione. NOVA (quanto è trasformato) resta visibile accanto al pasto, ma non conta: il voto misura già ciò che contiene.",
     parts: {
       density: {
         name: "Densità di nutrienti",
@@ -54,9 +54,9 @@ export const MODEL_WORDS: Record<string, ModelWords> = {
         name: "Valore per euro",
         why: "Quanti nutrienti utili compri con un euro, dai prezzi dei tuoi acquisti.",
       },
-      fit: {
-        name: "Adatto al piano",
-        why: "Quanto copre la parte del giorno che il piano gli dà (kcal e proteine).",
+      portion: {
+        name: "Porzione",
+        why: "Le sue kcal e i suoi macro contro la sua parte del giorno: la parte che di solito dai a quel pasto, spostata da quello che gli altri pasti del giorno hanno preso o prenderanno. Un pasto che compensa un eccesso non è punito. Dopo l’allenamento servono almeno 0,3 g di proteine per kg; prima, almeno 0,5 g di carboidrati per kg; vicino al sonno, un pasto leggero.",
       },
       carbsQuality: {
         name: "Qualità dei carboidrati",
@@ -73,10 +73,6 @@ export const MODEL_WORDS: Record<string, ModelWords> = {
       variety: {
         name: "Varietà",
         why: "Quanti gruppi di cibi diversi ci sono nel pasto.",
-      },
-      timing: {
-        name: "Momento",
-        why: "Dopo l’allenamento: almeno 0,3 g di proteine per kg. Vicino al sonno: un pasto leggero.",
       },
     },
   },

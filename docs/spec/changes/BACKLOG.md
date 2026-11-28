@@ -10,33 +10,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-Stop A of the change «one model» (28 Nov): the tables are
-`changes/2026-11-28-one-model/tables.md`; Q-69…Q-71 are its three picks (Q-67 is absorbed).
-
-- **Q-69** *(his §372: «riformalizzare meglio tutto… iniziare dalle tabelle»)* The shape
-  (tables §3). (a) **recommended** — one rule for every measure: a part is judged on its share
-  of its whole's range (a pasto in the day, a sessione in the week, a drink in the day); the
-  share = what he usually does, moved by the other parts and by named context; the thing alone
-  keeps its constant voto per 100 kcal; in a pasto's voto «adatto al blocco» + «momento» become
-  one criterion «porzione» (14 %), the other 86 % unchanged. (b) the same, for pasti only.
-  (c) ranges drawn on a pasto's bars, every voto unchanged.
-
-- **Q-70** *(his §372: «si influenzano a vicenda, indipendentemente dalla temporalità»; against
-  Claude's §371 (4) «only what came before»)* When a voce's place in the day is judged.
-  (a) **recommended** — on Oggi the «porzione» reads the whole day, before and after, fatto and
-  previsto, so it is live and may move when a later voce is logged (a pasto before the gym
-  counts the gym); the constant voto in the Elenco never moves. (b) only what came before: a
-  voto never changes once logged, and a pasto before the gym ignores it.
-
-- **Q-71** *(his §371: «quello che hai consumato nella giornata»; against BD-31, his earlier
-  pick: «a session does not raise today's kcal»)* Does the day's spend move the kcal range?
-  (a) **recommended** — no: the kcal target stays the week's (BD-31), the spend stays the second
-  mark on the bar (Q-61); a sessione moves the **protein and carbs** ranges of the pasti near it
-  and the day's carbs floor (evidence per pasto exists for these, not for kcal; steps are typed
-  once a day, often late, so a kcal range that follows them would jump). (b) yes: a day's kcal
-  range = the week's target + (today's spend − the week's mean spend), the week's sum unchanged;
-  reverses BD-31. (c) (b), only for a sessione, not for steps.
-
 - **Q-66** *(his §369: «prendere gli stili che usiamo tuttora… copiare da lì»)* Plan §370: the
   Tile a shell, each kind an approved piece imported (Nutrients' kcal row with spend and
   zones, the misure cells, the ingredient rows + a link column, Andamento's tank · glasses ·
@@ -59,6 +32,9 @@ Stop A of the change «one model» (28 Nov): the tables are
 `archive/2026-11-14-five-places/distill.md` («What stands» and the OPEN lines of its passes);
 its `tasks.md` is history. The W-nn below join the group they belong to.
 1. **The model** (§372, Q-67): the open change `2026-11-28-one-model`.
+   1b. MOD-64's other budgets, each with its own counted rule (`one-model/tables.md` §3): a
+   sessione's sets per muscle against what the week still needs; passi by the hour; the night
+   against caffeine at bed, a late pasto, an evening sessione (TR-33's night wired).
 2. **The kit shell**: the approved pieces as tile kinds, `PlanBox` drawing every instrument at
    every level; the loose-text and fill-the-row checks kit-wide (W-12, Q-66).
 3. **The types left**: sessione and esercizio wherever they appear, the gym mode from the
@@ -287,6 +263,8 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 
 ## Decided by Claude
 
+- **One model, the numbers of FD-55** (28 Nov, his «yc» on Q-69…Q-71; undo: revert the engine commit on PR #407, the model goes back to `food` v2): the centre kept within 0,5–1,5 × the usual share; kcal ottimo ±15 %, ok ±40 % (the old «adatto al piano» edges); proteine and fibre without upper zones on one pasto; without 3 days of history the share is 1 ÷ the day's ruoli; near bed the centre ≤ 20 % of the day; the carbs «hard day» floor on a day with a sessione. Why: each reuses a number already in the spec (FD-51's fit and timing, FD-35, FD-12, FD-31) rather than a new one. The other budgets (sessione in the week, passi, caffeine, sleep) are not built here: «Ready» group 1b.
+
 - **ORCA Define round 1** (proposal §354–§357, undo: revert #405's commits): 80 new attribute rows (ATT-66…144), OBJ-79 «voce» (his pick), consiglio a tile (his pick); stop A closed, Develop next.
 
 - **His «yc» of 27 Nov on §354's conflicts** (proposal §355, undo there): the signal key `motion`; «percorso» for the object in the app (pages `/corpo/percorso/…`), «tragitto» for the voce; `bedAt`/`wakeAt` kept as v1 copies; a typed price is his §221, not a conflict.
@@ -403,6 +381,8 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 
 
 ## Done
+
+- **Q-69, Q-70, Q-71** — 28 Nov, his «yc»: (a) on the three (one-model proposal «His word on stop A»; `delta.md` MOD-64, FD-55).
 
 - **Q-67** — 28 Nov: absorbed by Q-69…Q-71 (stop A of «one model», `tables.md`): his §371 answer
   and Claude's «judge the move, not the plate» are weighed there against the tables and his export.

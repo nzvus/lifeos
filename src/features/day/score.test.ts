@@ -168,10 +168,9 @@ describe("a meal's score on the day", () => {
     ]);
     expect(s.missing).toEqual([
       "valore (manca il prezzo)",
-      "adatto al piano (non è un pasto del piano)",
+      "porzione (conta nel giorno)",
       "qualità dei grassi (pochi dati)",
       "varietà (pochi dati)",
-      "momento (conta vicino all'allenamento o al sonno)",
     ]);
     expect(s.how).toBe("/oggi/andamento/come-valutiamo?modello=food");
     expect(s.value).toBeGreaterThanOrEqual(70);
@@ -521,7 +520,7 @@ describe("«Valore per euro»'s reference, one for every place (his Q-55 (a), §
     const line = { ...broccoli, values: { ...broccoli.values, cents: "30" } };
     const m = mealScore(meal([line]), targets, est, micros);
     const ref = valueRefOf(five, est, targets, micros)!;
-    const v = mealScore(meal([line]), targets, est, micros, null, null, undefined, ref)!;
+    const v = mealScore(meal([line]), targets, est, micros, null, undefined, ref)!;
     expect(m!.missing).toContain("valore (manca il prezzo)");
     expect(v.parts.map((p) => p.name)).toContain("valore");
   });

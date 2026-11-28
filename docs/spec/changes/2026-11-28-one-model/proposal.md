@@ -63,6 +63,37 @@ follow the day» (Q-71).
 **The tables and their conflicts:** `tables.md`. **Stop A:** his picks on Q-69, Q-70, Q-71
 (BACKLOG); then the delta (task 4).
 
+## His word on stop A (28 Nov)
+- **28 Nov, on Q-69, Q-70, Q-71 (verbatim):** «yc». So (a) on the three: one rule for every
+  measure, a part judged on its share of its whole's range, «porzione» 14 % in a pasto's voto;
+  the day's judgement reads the whole day, before and after, fatto and previsto, live; the kcal
+  target stays the week's (BD-31), a sessione moves protein and carbs. The numbers of the rule
+  (0,5–1,5 × the usual share, ±15 % and ±40 %, the fallback) are Claude's, logged in BACKLOG
+  «Decided by Claude» with their undo. The rule: `delta.md` (MOD-64, FD-55).
+
+## The effect on his data (28 Nov, task 5)
+The new criterion replayed on his export of 27 Nov with the app's own readers (his export
+loaded in a test database; script and rows in `LIFEOS/review/2026-11-28/one-model/`:
+`replay.local.test.ts.txt`, `replay.json`, `replay-read.py`). «Before» = the same voto without
+«porzione» (on Oggi «adatto al piano» never counted; «momento» counted on a few pasti and is
+not in «before»); «valore» left out on both sides.
+- 360 pasti fatti on 57 days; 323 on a day with a target, all with a porzione (303 from his
+  learnt share, 20 from an equal part); 86 have no voto at all (too few nutrients known).
+- The 274 with a voto: mean 53,4 → 54,0; half change by −3…+4 points, the extremes −10 and
+  +14; 95 move 5 points or more (58 up, 37 down). Bands: 39 go from ≥ 70 to 40–69, 13 from
+  40–69 to ≥ 70, 4 under 40, 3 out of it.
+- «Porzione» itself, on 169 ruolo groups: median 51 (quartiles 40–67); 38 at ≥ 70, 109 at
+  40–69, 22 under 40. The range was moved by the day's other pasti in 167, by the protein
+  floor in 54, by the hour of bed in 14, by a sessione after in 7 and before in 4.
+- **What to know:** in 75 of the 161 groups with a learnt share the centre sits at the floor
+  (half his usual share): his days end over the kcal target (`tables.md` §4.4), so the later
+  pasti read as large. The criterion says what the day's bar already says; its 14 % keeps it
+  from deciding a voto alone. If it reads too hard on Oggi: the floor (0,5) is one number in
+  `core/food/portion.ts`.
+- Not changed: the kcal bar of a pasto (it still ends at the day's target; drawing its zones is
+  the kit shell's, BACKLOG group 2). The macro chevrons of a pasto on Oggi now read FD-55's
+  ranges, the same the voto uses.
+
 ## Not in this change
 - Any tile, box or page (the kit shell and the types are the backlog's groups 2–5).
 - Deleting the obsolete pages (Q-59).

@@ -8,30 +8,28 @@ import type { BoxEntry } from "@lifeos/kit";
 import type { FoodTargets } from "@/core/day";
 import { FOOD, score, type Weights } from "@/core/engines/judgements";
 import type { MicroTarget } from "@/core/engines/targets";
-import { foodParts, lineShares, partsOf, type MealWhen } from "@/core/food/score";
+import { foodParts, lineShares, partsOf } from "@/core/food/score";
 
 export const PART_WORDS: Record<string, string> = {
   density: "densità di nutrienti",
   limits: "limiti",
   value: "valore",
-  fit: "adatto al piano",
+  portion: "porzione",
   carbsQuality: "qualità dei carboidrati",
   fatQuality: "qualità dei grassi",
   satiety: "sazietà",
   variety: "varietà",
-  timing: "momento",
 };
 /** Each criterion's short name, for its tile (his §189, V-A). */
 export const PART_SHORT: Record<string, string> = {
   density: "densità",
   limits: "limiti",
   value: "valore",
-  fit: "piano",
+  portion: "porzione",
   carbsQuality: "q. carbo",
   fatQuality: "q. grassi",
   satiety: "sazietà",
   variety: "varietà",
-  timing: "momento",
 };
 /**
  * The misure each criterion is made from, the most important first (FD-51; his §181, §189,
@@ -42,18 +40,16 @@ export const PART_SHORT: Record<string, string> = {
 export const CRITERION_SOURCES: Record<string, string[]> = {
   density: ["protein", "micro", "fiber", "fat"],
   limits: ["micro", "fat", "carbs"],
-  fit: ["kcal", "protein"],
+  portion: ["kcal", "protein", "carbs", "fat", "fiber"],
   carbsQuality: ["carbs", "fiber"],
   fatQuality: ["fat"],
   satiety: ["protein", "fiber"],
   variety: ["kcal"],
-  timing: ["protein", "kcal"],
 };
 /** Why a criterion does not count for this meal (his 19 Nov: «che significa "senza: …"?»). */
 const MISSING_WHY: Record<string, string> = {
   value: "manca il prezzo",
-  fit: "non è un pasto del piano",
-  timing: "conta vicino all'allenamento o al sonno",
+  portion: "conta nel giorno",
 };
 const LIMIT_WORDS: Record<string, string> = {
   sodium: "sale",
@@ -86,9 +82,8 @@ export function linesScore(
   servings: string | null,
   targets: FoodTargets | null,
   microTargets: readonly MicroTarget[] | null,
-  fit: number | null = null,
-  /** When it is eaten (after training, near bedtime): «momento»; null leaves it out. */
-  when: MealWhen | null = null,
+  /** «Porzione» (FD-55): its score in its day, 0–1; null for a thing alone. */
+  portion: number | null = null,
   /** The person's weights for FOOD (V-16); missing: the defaults. */
   weights?: Weights,
   /** «Valore per euro»'s full value (his Q-55 (a)); none: left out. */
@@ -96,14 +91,14 @@ export function linesScore(
 ): BoxEntry["score"] | undefined {
   if (targets === null) return undefined;
   const refs = dailyRefs(targets, microTargets, valueRef);
-  const parts = foodParts(lines, servings, refs, when);
+  const parts = foodParts(lines, servings, refs);
   // Without density (too few nutrients known) only the limits would speak: «no excess» is
   // not «good food» (a cake scored 100 on them alone). No score then.
   if (!parts || parts.density === null) return undefined;
-  const s = score(FOOD, { ...partsOf(parts), fit }, weights);
+  const s = score(FOOD, { ...partsOf(parts), portion }, weights);
   if (s.value === null) return undefined;
   // Each line's share of each criterion's input (MOD-61): the link the voto bar draws.
-  const shares = lineShares(lines, servings, refs, when);
+  const shares = lineShares(lines, servings, refs);
   const split = (key: string) => {
     const xs = shares[key] ?? [];
     return xs.length === lines.length && lines.length > 1

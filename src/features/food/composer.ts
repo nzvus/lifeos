@@ -431,8 +431,6 @@ export function composerScore(
     micros: MicroTarget[] | null;
     weights?: WeightBook;
   },
-  slot: Slot | null,
-  totals: Record<string, number>,
 ) {
   if (lines.length === 0) return undefined;
   return linesScore(
@@ -446,12 +444,7 @@ export function composerScore(
     servings,
     refs.targets,
     refs.micros,
-    slot
-      ? blockFit(
-          { kcal: totals["kcal"] ?? 0, protein: totals["protein"] ?? 0 },
-          { kcal: slot.kcal, protein: slot.protein ?? 0 },
-        )
-      : null,
+    // «porzione» (FD-55) is the day's: the composer scores the pasto alone
     null,
     refs.weights?.["food"],
   );

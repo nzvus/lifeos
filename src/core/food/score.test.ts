@@ -56,7 +56,7 @@ describe("the food and meal score's parts (meal-score.md §4)", () => {
     expect(p.density).toBeGreaterThanOrEqual(0.8);
     expect(p.limits).toBe(1);
     expect(p.value).toBeNull();
-    expect(p.fit).toBeNull();
+    expect(p.portion).toBeNull();
   });
 
   it("dark chocolate-like: sugars and saturated fat beyond twice their share score 0", () => {
@@ -79,15 +79,8 @@ describe("the food and meal score's parts (meal-score.md §4)", () => {
     expect(p.limits).toBeLessThan(0.1);
     const s = score(FOOD, partsOf(p));
     // No micros in this line: too few nutrients for density, left out and named.
-    // v2: fat quality, variety and timing are not known for this line either.
-    expect(s.missing).toEqual([
-      "density",
-      "value",
-      "fit",
-      "fatQuality",
-      "variety",
-      "timing",
-    ]);
+    // fat quality and variety are not known; «porzione» is the day's (FD-55) for this line either.
+    expect(s.missing).toEqual(["density", "value", "portion", "fatQuality", "variety"]);
   });
 
   it("a coffee has no score; what is not known is left out", () => {
@@ -140,7 +133,7 @@ describe("the food and meal score's parts (meal-score.md §4)", () => {
 
 describe("FOOD v2's new parts (2026-10-25)", () => {
   const refs2 = { kcal: 2400, protein: 150, fibre: 30, micros: {} };
-  it("satiety, carb and fat quality, variety, timing", () => {
+  it("satiety, carb and fat quality, variety", () => {
     const lines = [
       // 100 g of oats: 372 kcal, 13.5 P, 58.7 C, 7 F, 10 fibre
       {
@@ -167,18 +160,13 @@ describe("FOOD v2's new parts (2026-10-25)", () => {
         },
       },
     ];
-    const p = foodParts(lines, null, refs2, {
-      afterTraining: true,
-      nearBed: false,
-      weightKg: 75,
-    })!;
+    const p = foodParts(lines, null, refs2)!;
     expect(p.carbsQuality).toBeCloseTo(1, 1);
     expect(p.fatQuality).toBe(1);
     expect(p.satiety).toBeGreaterThan(0.5);
     expect(p.variety).toBe(0.6);
-    // 35.5 g of protein against 0.3 × 75 = 22.5 g: full.
-    expect(p.timing).toBe(1);
-    expect(foodParts(lines, null, refs2)!.timing).toBeNull();
+    // «porzione» (FD-55) is the day's: a thing alone has none
+    expect(p.portion).toBeNull();
   });
 });
 

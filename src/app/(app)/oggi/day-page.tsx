@@ -12,6 +12,8 @@
  * dossiers/ranges.md). The week is read once, up to today: each day's
  * score is computed from it, never stored.
  */
+import { mealPortion } from "@/core/food/portion-day";
+import { readUsualShares } from "@/core/food/portion-read";
 import { dayHero } from "@/features/day/day-hero";
 import { withWhy } from "./elenco/meal-box";
 import { notFound } from "next/navigation";
@@ -87,7 +89,6 @@ import {
   sleepGrown,
   weighScore,
   type ScoreContext,
-  mealWhen,
 } from "@/features/day/score";
 import { choiceIds, valueRefOf } from "@/features/day/value";
 import { DayEnergy } from "@/features/day/DayEnergy";
@@ -243,6 +244,8 @@ export async function DayPage({
     [...series].reverse().find((w) => w.day <= date)?.kg ??
     null;
   const pd = await readPricedDay(db, owner, date, today, kgNow);
+  // his usual share of the day by ruolo (FD-55, MOD-51)
+  const usual = await readUsualShares(db, owner, date, clock);
   const energyRows = pd?.rows ?? null;
   const priced = pd?.priced ?? null;
   const burns = priced ? rowBurns(priced) : null;
@@ -351,7 +354,9 @@ export async function DayPage({
     ),
   ]);
   const row = (i: (typeof items)[number]) => {
-    const l0 = mealL0(i, targets, kinds, weightOn(series, date), micros);
+    // its ranges in its day and their score (FD-55): the chevrons and «porzione» read the same
+    const mp = mealPortion(i, items, targets, weightOn(series, date), usual, nowMinute);
+    const l0 = mealL0(i, targets, kinds, weightOn(series, date), micros, mp?.portion);
     // Its foods with amounts, kcal and cost: a meal shows them behind its «Cibi» door.
     const d = details(i);
     const shown = {
@@ -400,16 +405,7 @@ export async function DayPage({
       ...withScore(
         // the criteria carry «Come valutiamo»'s words, as in the Elenco (his §251; PAT-105)
         mealWhy(
-          mealScore(
-            i,
-            targets,
-            kinds,
-            micros,
-            null,
-            mealWhen(i, items, weightOn(series, date)),
-            known.weights,
-            valueRef,
-          ),
+          mealScore(i, targets, kinds, micros, mp?.score, known.weights, valueRef),
         ) ??
           weighScore(i, items, sctx) ??
           sleepScore(i, items, sctx) ??

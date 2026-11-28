@@ -19,9 +19,8 @@
  *            lines' `cents` per 100); full at `valueRef`, the 80th percentile of his own priced
  *            cibi (the caller's). Left out when lines with a price make < 80 % of the energy,
  *            when density is not known, or without a reference.
- *   fit      against its block (`blockFit`): the meals of that role on the
- *            day against the block's kcal and protein (day model's shares ×
- *            the day's targets); left out on a day without a model's block.
+ *   portion  «porzione» (FD-55, MOD-64): its kcal and macros against its share of the
+ *            day's ranges; the caller's (`core/food/portion.ts`), null for a thing alone.
  * A nutrient counts only when the foods carrying it make ≥ 80 % of the
  * meal's energy; otherwise it is left out. Density needs at least 6 of its
  * 11 nutrients known, or a single one capped at 100 % would carry it (a
@@ -56,13 +55,13 @@ export type FoodParts = {
   density: number | null;
   limits: number | null;
   value: number | null;
-  fit: number | null;
+  /** «Porzione» (FD-55): filled by the caller that knows the day; null for a thing alone. */
+  portion: number | null;
   /** E7 FOOD v2 (the developer's ticks, 2026-10-25); null where not known. */
   carbsQuality: number | null;
   fatQuality: number | null;
   satiety: number | null;
   variety: number | null;
-  timing: number | null;
   /** What made each part: nutrient → share of its reference (density), limit → ratio to its allowance. */
   detail: {
     density: Record<string, number>;
@@ -118,20 +117,12 @@ export const partsOf = (p: FoodParts) => ({
   density: p.density,
   limits: p.limits,
   value: p.value,
-  fit: p.fit,
+  portion: p.portion,
   carbsQuality: p.carbsQuality,
   fatQuality: p.fatQuality,
   satiety: p.satiety,
   variety: p.variety,
-  timing: p.timing,
 });
-
-/** When the meal is eaten, for «timing»: after a session, near bedtime, the person's weight. */
-export type MealWhen = {
-  afterTraining: boolean;
-  nearBed: boolean;
-  weightKg: number | null;
-};
 
 /** 0 at `bad`, 1 at `good`, straight between (either order). */
 const ramp = (v: number, bad: number, good: number) =>
@@ -145,7 +136,6 @@ export function foodParts(
   lines: readonly ScoreLine[],
   servings: string | null,
   refs: DailyRefs,
-  when: MealWhen | null = null,
 ): FoodParts | null {
   const times = Number(servings ?? "1");
   const own = lines.map((l) => ({
@@ -284,23 +274,11 @@ export function foodParts(
     lines.length >= 2 && groups.size > 0
       ? ([0, 0.25, 0.6, 0.85][groups.size] ?? 1)
       : null;
-  // Timing: after a session, protein ≥ 0.3 g/kg (25 g without a weight; ISSN 2017); near
-  // bedtime, a light meal (≤ 20 % of the day's energy full, ≥ 40 % none).
-  const timing = when
-    ? meanOf([
-        when.afterTraining
-          ? Math.min(1, total("protein") / (when.weightKg ? 0.3 * when.weightKg : 25))
-          : null,
-        when.nearBed ? ramp(kcal / day, 0.4, 0.2) : null,
-      ])
-    : null;
-
   return {
     carbsQuality,
     fatQuality,
     satiety,
     variety,
-    timing,
     density:
       ds.length >= MIN_DENSITY_NUTRIENTS
         ? Math.min(1, ds.reduce((a, b) => a + b, 0) / ds.length / fullDensity)
@@ -310,7 +288,7 @@ export function foodParts(
       perEuro !== undefined && refs.valueRef
         ? Math.min(1, perEuro / refs.valueRef)
         : null,
-    fit: null,
+    portion: null,
     detail: { density, limits, ...(perEuro !== undefined ? { perEuro } : {}) },
   };
 }
@@ -321,15 +299,14 @@ export function foodParts(
  * in the lines' order summing to 1, or empty when the input is nothing (a meal with no fat has
  * no fat quality to split). Density: the mean of the line's share of each density nutrient;
  * limits: its share of the limit that decides; carbs and fat quality: of the carbs, of the fat;
- * satiety: of protein and fibre; variety, value: of the energy; fit: of energy and protein;
- * timing: of the protein after training, of the energy near bedtime. The whole's own last step
+ * satiety: of protein and fibre; variety, value: of the energy; portion: of energy and protein.
+ * The whole's own last step
  * (a cap, a ramp) is not split.
  */
 export function lineShares(
   lines: readonly ScoreLine[],
   servings: string | null,
   refs: DailyRefs,
-  when: MealWhen | null = null,
 ): Record<string, number[]> {
   const times = Number(servings ?? "1");
   const amount = (l: ScoreLine, field: string) =>
@@ -368,7 +345,7 @@ export function lineShares(
     ),
     norm(kinds.map((k) => k.fat["n3"] ?? 0)),
   ]);
-  const parts = foodParts(lines, servings, refs, when);
+  const parts = foodParts(lines, servings, refs);
   const worst = parts
     ? Object.entries(parts.detail.limits).sort((a, b) => b[1] - a[1])[0]?.[0]
     : undefined;
@@ -387,7 +364,6 @@ export function lineShares(
     satiety: mean([of("protein"), of("fibre")]),
     variety: kcal,
     value: kcal,
-    fit: mean([kcal, of("protein")]),
-    timing: when?.afterTraining ? of("protein") : when?.nearBed ? kcal : [],
+    portion: mean([kcal, of("protein")]),
   };
 }

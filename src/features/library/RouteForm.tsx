@@ -94,7 +94,7 @@ export function RouteForm({
           type="text"
           placeholder="facoltativo"
           defaultValue={v["mapsUrl"] ?? ""}
-          help="Dal tasto Condividi delle indicazioni in Maps."
+          help="Da «Condividi» nelle indicazioni di Maps."
           error={e["mapsUrl"]}
         />
       </section>
