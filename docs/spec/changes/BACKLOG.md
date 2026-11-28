@@ -21,6 +21,10 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
   keep them until the types are done.
 
 
+- **Q-77 … Q-80** (29 Nov, stop A of `2026-11-29-types-left`; asked and kept in its
+  `proposal.md` «Questions for stop A», each with Claude's pick first): what the change holds ·
+  the nine rules and the ORCA rows · the day's third box · scale, flag, note.
+
 ## Ready, in order
 
 **The open work of five-places (closed 28 Nov), by dependence** — each item with its § in
@@ -36,6 +40,9 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 3. **The types left**: sessione and esercizio wherever they appear, the gym mode from the
    cube; percorso · tragitto, passi and movement; misure; come stai; ciclo, ritmo, obiettivo as
    boxes; assunzioni → pasti salvati (a data migration).
+   **Open as a change since 29 Nov:** `2026-11-29-types-left` — the 41 lines by cause (nine
+   rules), the day's third box; the gym mode, steps on the rail and the migration proposed as
+   three changes after it (its Q-77).
 4. **The summary pieces**: the day's card and the band on top it shrinks into (W-17), the
    lanes of signals and «al momento», the dock with anything, the add in place redone (W-16).
 5. **The pages**: Piano (a future day of Oggi, the ritmo's sheet, the three shapes of
