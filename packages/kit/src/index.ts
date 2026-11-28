@@ -7,7 +7,6 @@ export { F, MET, PART, type Level, type State } from "./format";
 export { addDays, monthOf, weekOf } from "./calendar";
 export { dragShift, lockAxis, type Drag } from "./swipe-axis";
 export { resolveGlyph, type GlyphOf, type IconRegistry } from "./glyph";
-export { PartLightContext, usePartLight, type PartLight } from "./part-light";
 export { ICONS } from "./icons.generated";
 export { Glyph, type GlyphSize } from "./Glyph";
 export { Box, type BoxAct, type BoxBand, type BoxDoor, type BoxEntry } from "./Box";
@@ -26,17 +25,6 @@ export {
 export { ChipRow, type ChipItem } from "./ChipRow";
 export { VariantRow, type VariantTile } from "./VariantRow";
 export { FactRow, type Fact } from "./FactRow";
-export {
-  Tile,
-  TileGrid,
-  type TileData,
-  type TileKind,
-  type TileLevel,
-  type TileMarks,
-  type TileMember,
-  type TileTick,
-  type TileTone,
-} from "./Tile";
 export { BarcodeBand, type BarcodeState } from "./BarcodeBand";
 export { ListHead } from "./ListHead";
 export { KinRows, type KinChip, type KinWords } from "./KinRows";

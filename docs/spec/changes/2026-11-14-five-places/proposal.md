@@ -4637,6 +4637,17 @@
     open work in six groups by dependence. Nothing in the spec is changed yet: the outline of
     the fold is his to approve (Q-68).
 
+374. **28 Nov, his «yc» on Q-68:** (a) on all three, each with its undo. (1) The change is
+    folded and closed: `delta.md` merged into its home files, his twelve rules into product.md
+    §2 where missing, `distill.md`'s open work as BACKLOG «Ready», the folder to
+    `changes/archive/`, then a new change «one model» for §372 and Q-67 (undo: `git mv` the
+    folder back, revert the fold's commit). (2) PR #406 without the rejected Tile: `Tile.tsx`,
+    its test, the gallery's `tile-sample.tsx` and `tile-session.ts`, its `kit.css` block, its
+    two photos and the 23 photos it re-tinted are back to main's; kept: the `MeasureTree` key
+    fix (a React error on `/kit`, §360). Undo: `git revert` of that commit — the Tile is at
+    `fca2b210`. (3) `/tune-rules` over `.claude/rules/design.md` and the memories, a table
+    first, after (1).
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

@@ -4,8 +4,6 @@ import { expect, test } from "@playwright/test";
 
 const SECTIONS = [
   "cerca",
-  // the one Tile, 16 kinds at levels 0 · 1 · 2 (proposal §360)
-  "tile",
   "bilancio",
   "azioni",
   "compositore",
