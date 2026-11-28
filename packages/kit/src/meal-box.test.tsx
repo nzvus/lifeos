@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MealBox } from "./MealBox";
-import { energyL1 } from "./nutrient-rows";
+import { energyL1 } from "./energy-rows";
 import { Nutrients } from "./Nutrients";
 
 const part = (key: string, name: string, p: number, c: number) => ({

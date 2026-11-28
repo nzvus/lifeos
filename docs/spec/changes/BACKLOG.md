@@ -10,18 +10,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-- **Q-73** *(kit-shell proposal «Task 3 built» (1); FD-55 «a ruolo's pasti of a day are one
-  part»)* 231 of his 323 pasti are in a ruolo with two or more pasti that day; the box judges
-  one pasto's kcal and macros against the whole ruolo's ranges, so the chevrons disagree with
-  «porzione». (a) **recommended** — the ruolo is judged: on the kcal track and the macro bars
-  the ruolo's other pasti are a lighter piece before this pasto's, the chevrons are the
-  ruolo's; (b) each pasto gets its part of the ruolo's range by its kcal; (c) leave it.
-
-- **Q-74** *(same, (2); the floor is one-model's «Decided by Claude»)* 107 of his 175
-  ruolo-days read «over» on kcal, 82 at the floor of half his usual share. (a)
-  **recommended** — the floor 0,75 (73 over, 46 in range); (b) 1,0: the other pasti never
-  shrink a ruolo under his usual share (48 over); (c) keep 0,5.
-
 - **Q-59** *(his «yc» of 27 Nov took (a): the list is `deprecated-study.md` §1; what is left is
   since his 27 Nov «deve invece», `yc` covers deleting code and pages (git undoes it), so (a) is taken whole; since §348 no ⊕ links to `/aggiungi`)* His 27 Nov, inbox (verbatim): «cosi eliminiamo anche le vecchie pagine di modifica
   dei cibi eccetera. inoltre molti riferimenti sono ancora a vecchie pagine dell'elenco, cosi
@@ -390,6 +378,11 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 
 
 ## Done
+
+- **Q-73, Q-74** — 28 Nov, his picks in the question dialog: (a) on both — a pasto's bars judge
+  its whole ruolo (the other pasti a lighter piece on the kcal track), and the centre's floor is
+  0,75 × his usual share (`2026-11-28-kit-shell/proposal.md` «His word on Q-73 and Q-74»;
+  `delta.md` FD-55).
 
 - **Q-66, Q-72** — 28 Nov, his picks in the question dialog: (a) on both — the kit shell as
   plumbing (one slot shape per instrument, each its approved piece, equal photos), and a

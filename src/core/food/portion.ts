@@ -5,7 +5,7 @@
  * the day's other pasti took or will take (before and after, fatto and previsto) and by named
  * context (a sessione near it, the hour of bed). The kcal target stays the week's (BD-31).
  * Pure: the caller reads the day. The app's own numbers (FD-30 «*»): the centre kept within
- * 0,5–1,5 × the usual share; kcal ottimo within ±15 %, ok to ±40 %; near bed at most 20 % of the
+ * 0,75–1,5 × the usual share; kcal ottimo within ±15 %, ok to ±40 %; near bed at most 20 % of the
  * day. Sources of the floors: ISSN 2017 (protein 0,25–0,4 g/kg a meal, carbs 0,5–1 g/kg before).
  */
 import {
@@ -103,7 +103,9 @@ export type Portion = {
   moved: PortionMove[];
 };
 
-const FLOOR = 0.5;
+/** How low the day's other pasti may push the centre: 0,75 × his usual share (his pick on Q-74,
+ * 28 Nov; was 0,5: 107 of his 175 ruolo-days read «over»). */
+const FLOOR = 0.75;
 const CAP = 1.5;
 const BED_SHARE = 0.2;
 const SOURCE = "la tua parte del giorno (come valutiamo)";

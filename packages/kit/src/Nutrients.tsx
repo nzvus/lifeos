@@ -14,13 +14,13 @@ import { Glyph } from "./Glyph";
 import { Verdict } from "./Verdict";
 import { FitLine } from "./FitLine";
 import {
-  energyL1,
   HEAT_WORDS,
   NAME,
   nutrientsL0,
   nutrientsL1,
   type NutrientsData,
 } from "./nutrient-rows";
+import { energyL1 } from "./energy-rows";
 import { Condensed } from "./Condensed";
 import { Fascia } from "./Fascia";
 import { WORDS } from "./words";
@@ -725,6 +725,8 @@ function KcalTrack({
             : {}),
         }}
       />
+      {/* the rest of its whole (a ruolo's other pasti, Q-73): the fill's first piece, lighter */}
+      {kcal.bar.ow && <span className="k-kothers" style={{ width: kcal.bar.ow }} />}
       <span className="k-seg kcal planned" style={{ width: kcal.bar.pw }} />
       {kcal.spend && (
         <>

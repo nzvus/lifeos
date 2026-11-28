@@ -13,6 +13,7 @@
  */
 import { balanceAria, kcalBalance, type Spend } from "./balance";
 import { F, type State } from "./format";
+import { WORDS } from "./words";
 
 export type MacroKey = "protein" | "carbs" | "fat" | "fiber";
 export type LimitKey = "sugars" | "sat" | "salt";
@@ -47,6 +48,11 @@ export type NutrientsData = {
   kcal?: {
     v: number;
     planned?: number;
+    /**
+     * What the rest of its whole already holds (a ruolo's other pasti, FD-55, Q-73): drawn as
+     * a lighter piece before its own, and judged with it.
+     */
+    others?: number;
     t?: number | null;
     zones?: HeatZone[];
     /** What the day spends, on the same scale: the balance (W-14, `balance.ts`; PRD-23). */
@@ -56,6 +62,8 @@ export type NutrientsData = {
     key: MacroKey;
     v: number;
     planned?: number;
+    /** As the kcal's `others`: judged with it, never drawn in a bar of proportions. */
+    others?: number;
     t?: number | null;
     /** Kind → grams (kinds.md), when the foods carry them. */
     parts?: Record<string, number>;
@@ -300,7 +308,7 @@ export const shade = (m: MacroKey, tone: number) =>
   " " +
   Math.round(22 + tone * 78) +
   "%, var(--sheet))";
-const pct = (v: number, of: number) => ((v / of) * 100).toFixed(1) + "%";
+export const pct = (v: number, of: number) => ((v / of) * 100).toFixed(1) + "%";
 const g = (v: number) => F.n(v, 1);
 
 /** `dim`: another food is highlighted (L2). */
@@ -309,7 +317,7 @@ export type Seg = { w: string; bg: string; planned: boolean; dim: boolean };
 const total = (o: Record<string, number> | undefined) =>
   Object.values(o ?? {}).reduce((a, v) => a + v, 0);
 /** A food chip's swatch: the most energy first, darker (the boards' tones). */
-const TONES = [1, 0.75, 0.55, 0.38, 0.22];
+export const TONES = [1, 0.75, 0.55, 0.38, 0.22];
 
 /**
  * Level L0 (kit.md §4; the boards' `k-l0`): one thin bar per macro in a
@@ -371,13 +379,16 @@ export function nutrientsL1(
         // With zones the bar reads like a macro's: room past the target, the zones ruler
         // under it, the tip in its zone's colour (his 15 Nov); without, as before.
         const sp = k.spend ?? null;
+        // its whole's other parts first (Q-73): the fill, the tip and the balance count them
+        const others = k.others ?? 0;
+        const held = others + k.v;
         const zoned =
-          t !== null && k.zones?.length ? Math.max(t * 1.3, (k.v + planned) * 1.05) : t;
+          t !== null && k.zones?.length ? Math.max(t * 1.3, (held + planned) * 1.05) : t;
         // The spend's band fits on the bar, so the balance is read on one scale (W-14).
         const scale =
           zoned !== null && sp ? Math.max(zoned, (sp.end + sp.sd) * 1.05) : zoned;
-        const h = scale !== null ? heat(k.v, k.zones, scale, planned) : null;
-        const intake = k.v + planned;
+        const h = scale !== null ? heat(held, k.zones, scale, planned) : null;
+        const intake = held + planned;
         return {
           v: F.n(k.v, 0),
           /** With what is planned, written out (FD-34 «→»; his 14 Nov: «devi fare la somma a mente»). */
@@ -388,8 +399,10 @@ export function nutrientsL1(
             t === null || scale === null
               ? null
               : {
-                  w: pct(Math.min(k.v, scale), scale),
-                  pw: pct(Math.min(planned, Math.max(0, scale - k.v)), scale),
+                  w: pct(Math.min(held, scale), scale),
+                  pw: pct(Math.min(planned, Math.max(0, scale - held)), scale),
+                  /** The others' piece, from the bar's start: drawn lighter over the fill. */
+                  ...(others > 0 ? { ow: pct(Math.min(others, scale), scale) } : {}),
                 },
           strip: h?.strip ?? null,
           /**
@@ -398,10 +411,10 @@ export function nutrientsL1(
            * zone's colour at its middle, blended between, so the fill ends in its zone's colour.
            */
           ramp:
-            h?.strip && scale !== null && k.v > 0
+            h?.strip && scale !== null && held > 0
               ? {
                   image: kcalRamp(h.strip.zones),
-                  size: ((scale / Math.min(k.v, scale)) * 100).toFixed(1) + "% 100%",
+                  size: ((scale / Math.min(held, scale)) * 100).toFixed(1) + "% 100%",
                 }
               : null,
           mark: h?.strip && t !== null && scale !== null ? pct(t, scale) : null,
@@ -413,6 +426,7 @@ export function nutrientsL1(
           aria:
             "Energia: " +
             F.num(k.v, "kcal") +
+            (others ? ", " + F.num(others, "kcal") + " " + WORDS.sameWhole : "") +
             (planned ? ", " + F.num(planned, "kcal") + " previste" : "") +
             (t === null ? "" : ", obiettivo " + F.num(t, "kcal")) +
             (sp ? balanceAria(sp, intake) : ""),
@@ -488,7 +502,7 @@ export function nutrientsL1(
       /** Whole grams with the unit: the number of a bar among four on one row (§145). */
       short: F.num(Math.round(m.v + planned), "g"),
       /** Its verdict against its zones (eaten + planned), for the arrow by its number (§146). */
-      level: m.zones?.length ? heatLevel(m.v + planned, m.zones) : null,
+      level: m.zones?.length ? heatLevel(m.v + (m.others ?? 0) + planned, m.zones) : null,
       withPlan: planned ? g(m.v + planned) : null,
       target: t === null ? null : F.num(t, "g"),
       mark: t === null ? null : pct(t, scale),
@@ -698,7 +712,12 @@ function foodSeg(
 }
 
 /** kcal per gram of each macro (fibre ≈ 2, EFSA). */
-const KCAL_PER_G: Record<MacroKey, number> = { protein: 4, carbs: 4, fat: 9, fiber: 2 };
+export const KCAL_PER_G: Record<MacroKey, number> = {
+  protein: 4,
+  carbs: 4,
+  fat: 9,
+  fiber: 2,
+};
 
 /**
  * A closed meal's strip («Oggi a livelli», VIS-40): where its energy comes from, one stretch
@@ -726,70 +745,4 @@ export function energyStrip(d: NutrientsData): { w: number; c: string }[] {
           }))
         : [{ w: w(m.kcal), c: "var(--macro-" + m.key + ")" }];
     });
-}
-
-/**
- * The kcal as a sixth cell among the macros' (his §178: «aggiungendo le calorie… dovrebbe
- * interagire come le altre»): its number, its track (where the energy comes from, by macro in
- * their colours, or by ingredient in shades of the kcal's colour), and, picked, the two
- * sections of its band — by macro and by ingredient, each in kcal.
- */
-export function energyL1(
-  d: NutrientsData,
-  by: "foods" | "kinds" = "foods",
-  /** A food lit (A4): the others' pieces dimmed. */
-  sel: string | null = null,
-) {
-  const macro = d.macros
-    .map((m) => ({ key: m.key, name: NAME[m.key], kcal: m.v * KCAL_PER_G[m.key] }))
-    .filter((m) => m.kcal > 0);
-  const food = [...(d.foods ?? [])]
-    .filter((f) => f.kcal > 0)
-    .sort((a, b) => b.kcal - a.kcal);
-  const total = d.kcal?.v ?? macro.reduce((a, m) => a + m.kcal, 0);
-  if (total <= 0) return null;
-  const tone = (n: number) =>
-    "color-mix(in srgb, var(--kcal) " +
-    Math.round(TONES[Math.min(TONES.length - 1, n)]! * 100) +
-    "%, transparent)";
-  const mSum = macro.reduce((a, m) => a + m.kcal, 0) || 1;
-  const fSum = food.reduce((a, f) => a + f.kcal, 0) || 1;
-  const byMacro = macro.map((m) => ({
-    key: m.key,
-    name: m.name,
-    w: pct(m.kcal, mSum),
-    c: MACRO_COLOR[m.key],
-    v: F.num(Math.round(m.kcal), "kcal"),
-  }));
-  const fTop = food[0]?.kcal ?? 1;
-  // one food alone (a cibo's own «Nutrienti»): no «da dove», as the macros' (his §241 (h), §321)
-  const byFood =
-    food.length < 2
-      ? []
-      : food.map((f, n) => ({
-          key: f.key + ":" + n,
-          name: f.name,
-          w: pct(f.kcal, fTop),
-          c: tone(n),
-          v: F.num(Math.round(f.kcal), "kcal"),
-        }));
-  const segs =
-    by === "kinds" || byFood.length === 0
-      ? byMacro.map((m) => ({ w: m.w, bg: m.c }))
-      : food.map((f, n) => ({
-          w: pct(f.kcal, fSum),
-          bg:
-            sel !== null && sel !== f.key
-              ? "color-mix(in srgb, var(--kcal) 12%, transparent)"
-              : tone(n),
-        }));
-  return {
-    short: F.num(Math.round(total), "kcal"),
-    /** Its verdict where it has zones (a day); a meal's kcal is not judged (FD-35): the dash. */
-    level: d.kcal?.zones?.length ? heatLevel(total, d.kcal.zones) : null,
-    aria: "Energia: " + F.num(Math.round(total), "kcal"),
-    segs,
-    byMacro,
-    byFood,
-  };
 }

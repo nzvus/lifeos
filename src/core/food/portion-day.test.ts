@@ -62,7 +62,8 @@ describe("mealPortion (FD-55)", () => {
     const a = mealPortion(dinner, plain, targets, 80, usual, null)!;
     const b = mealPortion(dinner, excess, targets, 80, usual, null)!;
     expect(a.portion.centre).toBe(800);
-    expect(b.portion.centre).toBe(500);
+    // 500 are left; the floor keeps the centre at 0,75 × his usual 800 (Q-74)
+    expect(b.portion.centre).toBe(600);
     expect(b.score).toBeGreaterThan(a.score);
   });
   it("whatever the order: the lunch before reads the dinner after it, fatto or previsto", () => {

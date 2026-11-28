@@ -162,7 +162,36 @@ porzione, 175 ruolo-days):**
 4. The bracket's number sits 8 px under the two halves' buttons: tight, as on the day's card.
 5. Nothing says the dashed mark is the spend but the day's card, where he learnt it.
 
-## Not in this change
+## His word on Q-73 and Q-74 (28 Nov)
+- **28 Nov (picked in the question dialog):** «The whole ruolo (Recommended)» and «0,75 of
+  usual (Recommended)». So: a pasto's kcal bar shows its ruolo — the ruolo's other pasti a
+  lighter piece before its own — and its chevrons (kcal and macros) are the ruolo's, as
+  «porzione» is; the centre's floor is 0,75 × his usual share (was 0,5), replayed on his
+  export before the merge. The rows: `delta.md` FD-55.
+
+## Built on Q-73 and Q-74 (28 Nov) — the effect on his export
+- **The floor 0,75** (`core/food/portion.ts` `FLOOR`). Full replay with the app's readers
+  (his export of 27 Nov; `LIFEOS/review/2026-11-28/kit-shell/replay-075.json`, read by
+  `one-model/replay-read.py`), 175 ruolo-days, kcal against the centre: over 110 → 76, a bit
+  over 16 → 20, in range 24 → 46, a bit under 10 → 15, under 15 → 18. «Porzione» on 169
+  ruolo groups: median 51 → 60; ≥ 70: 38 → 53, 40–69: 109 → 97, under 40: 22 → 19; one centre
+  left at the old floor (was 75). The 274 voti: mean 54,0 → 54,4; they fall a band in 35 (was
+  39), rise in 14 (13). The cost, said: the small pasto that takes exactly what an excess
+  left now reads «a bit under» on kcal (its «porzione» 0,79, was over 0,9; still the top band).
+- **The ruolo judged** (kit `nutrient-rows.ts` `others`, `KcalTrack`'s `.k-kothers`; `mealL0`
+  hands what the ruolo's other pasti hold): on the kcal track the others are the fill's first
+  piece under a veil of the track's ground, this pasto's piece the full one after it; the
+  tip, the bracket and the chevrons (kcal and macros) count both. A macro's cell keeps its
+  bar of proportions: only its chevrons change. Seen at 320 on his 26 Nov, the cena of three
+  pasti (`kcal-320.png`, the same box as before): «591 kcal» now reads low, the track holds
+  1.537 on 484 · 686 · 928 · 1.129, the bracket «+580 kcal»; measured: no word over another,
+  nothing outside the box.
+- **Critic pass at 320:** (1) the cell writes «591 kcal» with the ruolo's verdict: the number
+  is the pasto's, the judgement the cena's — only the open track says why; (2) the veil is a
+  shade, not a pattern: on a short «others» piece it is hard to see; (3) the spend's share is
+  still seen on one day only; (4) a pasto with no ruolo is judged alone, as before; (5) the
+  Elenco's pasto has no day, so no zones and no track: unchanged.
+
 - Any new tile look; the «scale · flag · note» words; a text or multi-choice tile (R-311).
 - The types left (group 3), the day's card (4), the pages (5); MOD-64's other budgets (1b).
 - Level 2 as a page: PAT-105 «everything is in the box» — the 4 «rows» slots open in the box.

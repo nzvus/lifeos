@@ -25,7 +25,10 @@ Each row cites its zoom; no ORCA row changes.
   day's kcal row at the pasto's frame — its end the centre c, its zones the kcal range
   (ottimo ±15 %, ok ±40 %), and the day's spend × c ÷ T as the balance (the dashed mark, its
   ± band, the bracket with its number), so a pasto reads as the day does (his §369, §372).
-  «Today» then: built.
+  Adds (Q-73 (a)): a ruolo's pasti are one part on the screen too — on a pasto's kcal track
+  the ruolo's other pasti are the fill's first piece, lighter, and the chevrons of its kcal
+  and macros are the ruolo's, as «porzione» is. Changes (Q-74 (a)): the centre is kept within
+  **0,75**–1,5 × u × T (was 0,5). «Today» then: built.
 - **VIS-111** (visual.md §13, Z3) — adds: its check (`measureConformity`: text outside a
   tile, a tile row narrower than its parent) also runs on the `/kit` gallery at 390 and 320,
   with its own baseline that only shrinks (W-12).

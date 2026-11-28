@@ -316,7 +316,14 @@ describe("a meal's thin bars (L0)", () => {
       },
     };
     const day = { end: week.kcal! * 1.2, sd: week.kcal! * 0.1 };
-    const m = mealL0(meal, week, new Map(), 75.6, null, portion, day)!;
+    const alone = { kcal: 110, protein: 23, carbs: 0, fat: 0, fibre: 0 };
+    const m = mealL0(meal, week, new Map(), 75.6, null, { portion, got: alone }, day)!;
+    // Q-73: its ruolo holds more than this pasto — the others ride on its bars, judged with it
+    const ruolo = { ...alone, kcal: 510, protein: 43 };
+    const two = mealL0(meal, week, new Map(), 75.6, null, { portion, got: ruolo })!;
+    expect(two.kcal).toEqual({ v: 110, others: 400, t: 500, zones });
+    expect(two.macros[0]).toMatchObject({ v: 23, others: 20 });
+    expect(two.macros[1]!.others).toBeUndefined();
     expect(m.kcal).toEqual({
       v: 110,
       t: 500,
@@ -324,7 +331,9 @@ describe("a meal's thin bars (L0)", () => {
       spend: { end: 600, sd: 50 },
     });
     // no spend known: the zones alone; no portion: the day's target, as before
-    expect(mealL0(meal, week, new Map(), 75.6, null, portion)!.kcal).toEqual({
+    expect(
+      mealL0(meal, week, new Map(), 75.6, null, { portion, got: alone })!.kcal,
+    ).toEqual({
       v: 110,
       t: 500,
       zones,
