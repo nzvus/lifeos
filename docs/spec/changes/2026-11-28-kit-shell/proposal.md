@@ -192,6 +192,14 @@ porzione, 175 ruolo-days):**
   still seen on one day only; (4) a pasto with no ruolo is judged alone, as before; (5) the
   Elenco's pasto has no day, so no zones and no track: unchanged.
 
+## His word on the photo (28 Nov)
+- **28 Nov, on `kcal-320.png`, opened for him with no context (verbatim):** «cosa mi dovrebbe
+  significare questa foto? ti rendi conto di tutti i problemi che ci sono?» **Read as:** the
+  photo is not a stop B — one cropped PNG, cut by the page's top band and the dock, no before
+  and after, nothing saying what to look at; and what it shows has defects Claude named only
+  in part. Not approved. Claude's list and his own are to be set side by side before any fix.
+
+## Not in this change
 - Any new tile look; the «scale · flag · note» words; a text or multi-choice tile (R-311).
 - The types left (group 3), the day's card (4), the pages (5); MOD-64's other budgets (1b).
 - Level 2 as a page: PAT-105 «everything is in the box» — the 4 «rows» slots open in the box.
