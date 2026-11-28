@@ -29,7 +29,9 @@ import {
   type PlanAction,
   type FindItem,
 } from "@lifeos/kit";
-import { mealSlots } from "@/features/box/meal";
+import { mealPlan } from "@/features/box/meal";
+import { GROWN_SLOT, planBox, slotOfField } from "@/features/box/plan";
+import { VOCE } from "@/core/engines/view";
 import { CRITERION_SOURCES } from "@/features/food/lines-score";
 import { food } from "@/i18n/food";
 import type { Details } from "./details";
@@ -60,6 +62,8 @@ export function EntryRow({
     l0?: NutrientsData | null;
     /** Its key: a meal says it (`data-part`) so the day's band lights it when in view (§150). */
     id?: string;
+    /** Its kind's key: the plan its box is checked against (PAT-108). */
+    type?: string;
     details?: Details | null;
     /** A session in progress: «Riprendi» instead of «Fatto» and «Salta». */
     running?: boolean;
@@ -142,6 +146,7 @@ export function EntryRow({
     if (removing) onIntent("remove");
   };
 
+  const type = entry.type ?? VOCE;
   const acts: BoxAct[] =
     status === "planned" && entry.running && entry.href
       ? [
@@ -262,7 +267,7 @@ export function EntryRow({
                 onTick: () => onIntent(status === "done" ? "planned" : "done"),
               }}
               data={entry.l0}
-              slots={mealSlots({ details: entry.details ?? null, stepper: true })}
+              {...mealPlan("meal", { details: entry.details ?? null, stepper: true })}
               // shut, the Elenco's row: its mini voto with the number over it, the kcal with its unit
               density="row"
               {...railing}
@@ -341,28 +346,39 @@ export function EntryRow({
               density="row"
               {...railing}
               acts={acts}
-              // its instrument as data: the box draws the approved piece (PAT-108)
-              instruments={
-                entry.cube
-                  ? [{ key: "cube", cube: entry.cube }]
+              // its instrument and its other values (a weigh-in's conditions, its waist: one
+              // sideways row of tiles) as data, by slot key: the box draws the approved pieces
+              // (PAT-108)
+              {...planBox(type, {
+                instruments: entry.cube
+                  ? [{ slot: GROWN_SLOT[type] ?? "grown", key: "cube", cube: entry.cube }]
                   : entry.grown
-                    ? [{ key: "grown", andamento: entry.grown }]
-                    : []
-              }
-              // its other values (a weigh-in's conditions, its waist) as one sideways row of tiles
+                    ? [
+                        {
+                          slot: GROWN_SLOT[type] ?? "grown",
+                          key: "grown",
+                          andamento: entry.grown,
+                        },
+                      ]
+                    : [],
+                ...((entry.details?.stats.length ?? 0) + (entry.grownFacts?.length ?? 0) >
+                0
+                  ? {
+                      facts: [
+                        ...(entry.details?.stats ?? []).map((x) => ({
+                          slot: slotOfField(type, x.key),
+                          key: x.label,
+                          label: x.label,
+                          shown: x.value,
+                        })),
+                        ...(entry.grownFacts ?? []).map((f) => ({ ...f, slot: f.key })),
+                      ],
+                    }
+                  : {}),
+              })}
               {...((entry.details?.stats.length ?? 0) + (entry.grownFacts?.length ?? 0) >
               0
-                ? {
-                    facts: [
-                      ...(entry.details?.stats ?? []).map((x) => ({
-                        key: x.label,
-                        label: x.label,
-                        shown: x.value,
-                      })),
-                      ...(entry.grownFacts ?? []),
-                    ],
-                    factsLabel: entry.title,
-                  }
+                ? { factsLabel: entry.title }
                 : {})}
               actions={[
                 ...actions,

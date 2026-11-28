@@ -7,7 +7,7 @@
  */
 import { VERB_SERVER } from "../[type]/[id]/verb-server";
 import { AreaFilter, Box, F, List, PageHeader, PlanBox } from "@lifeos/kit";
-import { planSlots } from "@/features/box/slots";
+import { planBox } from "@/features/box/plan";
 import { readNotTwins } from "@/core/account/not-twins";
 import { readExercises, readRoutines } from "@/core/training";
 import { training } from "@/i18n/training";
@@ -218,8 +218,8 @@ function Routines({ routines }: { routines: Awaited<ReturnType<typeof readRoutin
               <PlanBox
                 key={r.id}
                 density="row"
-                slots={planSlots("routine", {
-                  exercises: { words: r.exercises.map((x) => x.name) },
+                {...planBox("routine", {
+                  doors: { exercises: { words: r.exercises.map((x) => x.name) } },
                 })}
                 entry={{
                   fam: "train",

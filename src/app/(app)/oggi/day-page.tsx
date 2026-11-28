@@ -422,6 +422,7 @@ export async function DayPage({
       id: i.id,
       status: i.status,
       running: isRunning(i),
+      type: i.kind.key,
       session: i.kind.key === "session",
     };
   };

@@ -7,6 +7,7 @@
  * its time and a stepper: the amount is changed there, not only added (his 15 Nov «permetti di
  * poter modificare le quantità messe successivamente»; MOD-11).
  */
+import { planBox } from "@/features/box/plan";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import {
   Box,
@@ -178,9 +179,15 @@ export function WaterRow({
           rail={rail}
           mode={mode}
           {...(onRail ? { onRail } : {})}
-          instruments={[{ key: "grown", andamento: water.grown }]}
+          // the week's glasses and each drink's stepper, by slot key (PAT-108)
+          {...planBox("water", {
+            instruments: [{ slot: "week", key: "grown", andamento: water.grown }],
+            bands:
+              water.drinks.length > 0
+                ? [{ slot: "drinks", key: "drinks", steps: stepped.steps }]
+                : [],
+          })}
           onOpened={stepped.onOpened}
-          bands={water.drinks.length > 0 ? [{ key: "drinks", steps: stepped.steps }] : []}
           actions={
             busy
               ? []

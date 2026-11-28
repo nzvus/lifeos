@@ -10,15 +10,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-- **Q-75** (28 Nov, kit-shell after 4e; `2026-11-28-kit-shell/proposal.md` «Next: `planSlots` as
-  the one door»). The box takes only typed data now, but not by slot key: the plan cannot refuse
-  a tile no ORCA row names (a cibo: 4 of 6 level-1 rows as planned, price drawn as a word not a
-  bar, `uses` nowhere, 4 kinds of tile with no row). (a) **recommended**: one door
-  `planBox(type, supplied)`, everything handed by slot key, refused unless listed in a
-  baseline that only shrinks; the screen unchanged; each line an ORCA row settled in group 3;
-  (b) settle the ORCA rows first, then refuse with no list; (c) leave it: the type system is
-  the check. The day's third box (tragitto, passi…) waits for group 3 in every case.
-
 - **Q-59** *(his «yc» of 27 Nov took (a): the list is `deprecated-study.md` §1; what is left is
   since his 27 Nov «deve invece», `yc` covers deleting code and pages (git undoes it), so (a) is taken whole; since §348 no ⊕ links to `/aggiungi`)* His 27 Nov, inbox (verbatim): «cosi eliminiamo anche le vecchie pagine di modifica
   dei cibi eccetera. inoltre molti riferimenti sono ancora a vecchie pagine dell'elenco, cosi
@@ -286,6 +277,10 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 
 ## Decided by Claude
 
+- **A box's refusal throws in tests and development, speaks in production** (28 Nov, kit-shell 4f, with his «yc» on Q-75 (a)). `planBox` refuses a key or a shape not in the type's list: an error where a developer or CI sees it; on the live app a line in the console and the box drawn, so a missing line never hides his data (PRD-22). Undo: in `features/box/plan.ts` `refuse`, always throw.
+
+- **Which slot each piece goes under** (28 Nov, kit-shell 4f; Claude's reading of `orca/attributes.md`, the screen unchanged): an esercizio's andamento under `e1rm`, its records under `record`, its sessions' row under `uses`, its cube under `cube`; a voce's grown tile under `compound` (assunzione), `weightKg` (pesata), `hours` (sonno), `exercises` (sessione); a cibo's tiles by their own key. Where the reading does not fit the plan the line is in `box-baseline.json` (41). To change one: its key in `HANDS` and at its caller. Group 3 settles them with him.
+
 - **A link tile goes by id: `?apri=<id>`** (28 Nov, kit-shell task 5, with his «yc» on Q-76 (a)). The question said «as a pasto's name does» (`?cerca=<name>`); on his 27 Nov export 325 of 2.090 food lines (15,6 %) carry a name that is not their cibo's today (a marca's name, a rename), so by name the tile would miss. The Elenco reads `?apri=<id>`, finds the row's name today and opens it; `?cerca=` stays for a name typed or tapped. A cibo archived or gone (45 lines on the export) opens the list with nothing open. Undo: revert the commit «feat(elenco): a link tile opens its thing in the Elenco by id».
 
 - **`between` → `bands` as data** (28 Nov, his «yc» on the plan's option (a); kit-shell 4e). `PlanBox` draws a thing's own bands (kin, barcode, steps, note) from data; `InfoTile` is a new kit piece (the doubt's `<p>` as it was); `on-open.tsx` deleted, `MealKin.tsx` → `meal-kin.ts`. Why: PAT-108 and PAT-81 — no caller places a drawing in a Box; markup byte-equal before and after. Undo: `git revert` the commit «the `between` hole closed» (it restores `on-open.tsx` and `MealKin.tsx`).
@@ -412,6 +407,11 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 
 
 ## Done
+
+- **Q-75** — 28 Nov, his fourth «yc»: (a). `planBox` is the one door to a thing's box;
+  everything by slot key; 41 lines in a baseline that only shrinks
+  (`2026-11-28-kit-shell/proposal.md` «Q-75 built»). The baseline's lines are ORCA rows to
+  settle in group 3; the day's third box too.
 
 - **Q-76** — 28 Nov, his fourth «yc»: (a). A members table's link tile opens the thing in the
   Elenco, not its old page (`2026-11-28-kit-shell/proposal.md` «Q-76 built»). The sessione's and

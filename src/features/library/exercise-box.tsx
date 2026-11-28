@@ -16,7 +16,7 @@ import {
   type PlanAction,
 } from "@lifeos/kit";
 import { useEffect, useState } from "react";
-import { planSlots } from "@/features/box/slots";
+import { at, planBox, type At } from "@/features/box/plan";
 import type { ExerciseView } from "@/features/objects/use-object-verbs";
 import {
   EQUIPMENT_WORDS,
@@ -42,7 +42,7 @@ const head = (w: string) => w.split(" (")[0]!;
  * Its misure across its sessions (computed, never edited, §311): andamento and the records.
  * The last time is the picked session (its cube), the count its row: never twice (his §272).
  */
-export function exerciseMisure(x: Exercise): Fact[] {
+export function exerciseMisure(x: Exercise): At<Fact>[] {
   const w = training.exercise;
   const p = x.progress;
   const r = x.records;
@@ -50,6 +50,8 @@ export function exerciseMisure(x: Exercise): Fact[] {
     ...(p
       ? [
           {
+            // its andamento is its e1RM's (ATT-43), its records ATT-114: tiles today
+            slot: "e1rm",
             key: "trend",
             label: B.trend,
             shown:
@@ -65,6 +67,7 @@ export function exerciseMisure(x: Exercise): Fact[] {
     ...(r?.load
       ? [
           {
+            slot: "record",
             key: "max",
             label: w.maxLoad,
             shown: F.num(r.load.kg, "kg") + " × " + r.load.reps,
@@ -74,6 +77,7 @@ export function exerciseMisure(x: Exercise): Fact[] {
     ...(r?.repsAt
       ? [
           {
+            slot: "record",
             key: "repsAt",
             label:
               r.repsAt.kg === null ? w.recordReps : w.recordAt(F.num(r.repsAt.kg, "kg")),
@@ -230,52 +234,60 @@ export function ExercisePlanBox({
       {...(onRename ? { onRename } : {})}
       entry={shown}
       actions={actions}
-      // no e1RM door: the cube draws it over 12 weeks (§331)
-      slots={planSlots("exercise", {
-        // with its own values, tiles in place of the words (his §311)
-        ...(set ? {} : { facts: { words: facts } }),
-      })}
       onOpened={setOpen}
-      misure={{ facts: exerciseMisure(x), label: B.misure }}
-      // its sessions, one picked — its last at first — then that session's cube (PAT-108)
-      instruments={[
-        ...(sessions.length > 0
-          ? [
-              {
-                key: "sessions",
-                pick: {
-                  items: sessions.map((s) => ({
-                    key: s.id!,
-                    label: F.DayShort(s.day),
-                    ...(s.routine ? { meta: s.routine } : {}),
-                  })),
-                  on: picked ?? undefined,
-                  onPick: (k: string) => {
-                    setPicked(k);
-                    // never the last pick's cube and voto under this one
-                    setView(null);
+      // everything by slot key, through the one door (PAT-108, Q-75 (a))
+      {...planBox("exercise", {
+        // no e1RM door: the cube draws it over 12 weeks (§331)
+        doors: {
+          // with its own values, tiles in place of the words (his §311)
+          ...(set ? {} : { facts: { words: facts } }),
+        },
+        misure: { facts: exerciseMisure(x), label: B.misure },
+        // its sessions, one picked — its last at first — then that session's cube (PAT-108)
+        instruments: [
+          ...(sessions.length > 0
+            ? [
+                {
+                  slot: "uses",
+                  key: "sessions",
+                  pick: {
+                    items: sessions.map((s) => ({
+                      key: s.id!,
+                      label: F.DayShort(s.day),
+                      ...(s.routine ? { meta: s.routine } : {}),
+                    })),
+                    on: picked ?? undefined,
+                    onPick: (k: string) => {
+                      setPicked(k);
+                      // never the last pick's cube and voto under this one
+                      setView(null);
+                    },
+                    label: B.halves.sessions,
                   },
-                  label: B.halves.sessions,
                 },
-              },
-            ]
-          : []),
-        ...(view?.cube
-          ? [
-              {
-                key: "cube:" + (picked ?? ""),
-                cube: view.cube,
-                ...(view.start ? { start: view.start } : {}),
-              },
-            ]
-          : []),
-      ]}
-      {...(set
-        ? {
-            facts: [...usualFacts(x.usual), ...exerciseFacts(set, onEdit)],
-            factsLabel: foodWords.brands.facts.row,
-          }
-        : {})}
+              ]
+            : []),
+          ...(view?.cube
+            ? [
+                {
+                  slot: "cube",
+                  key: "cube:" + (picked ?? ""),
+                  cube: view.cube,
+                  ...(view.start ? { start: view.start } : {}),
+                },
+              ]
+            : []),
+        ],
+        ...(set
+          ? {
+              facts: [
+                ...at("usual", usualFacts(x.usual)),
+                ...at("facts", exerciseFacts(set, onEdit)),
+              ],
+            }
+          : {}),
+      })}
+      {...(set ? { factsLabel: foodWords.brands.facts.row } : {})}
       halves={{
         made: B.halves.guide,
         parts: B.halves.usedIn,

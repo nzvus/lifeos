@@ -362,6 +362,41 @@ members wait for group 3, where their boxes are redone (a table there is a new s
   (`food-extra.tsx`, `mealPage`) are not touched: rule 12, they go with Q-59. A sessione's and
   a scheda's esercizi: group 3.
 
+## Q-75 built (28 Nov, his fourth «yc» took (a)) — task 4f
+- **Built:** `features/box/plan.ts` — `planBox(type, given)` is the one door: doors, misure,
+  instruments, tiles and bands are handed **by slot key** (`slot`), checked, and given back as
+  `PlanBox`'s data props in the order handed. `HANDS` is the list of what each type's box
+  hands today (11 types: food, product, exercise, routine, meal, recipe, water, intake,
+  weigh_in, sleep, session; a voce adds each field it shows as a tile). A key or a shape not
+  in the list is **refused**. A line is «as planned» when its slot is a level-1 row of the
+  type and its shape draws that row's instrument (`DRAWS`, VIS-102); every other line must
+  be in `box-baseline.json`, tested both ways: a new one fails, one fixed must leave.
+  `slots.ts` and `planSlots` are gone (one door).
+- **The baseline, counted: 41 lines** — exercise 4, food 7, intake 2, product 9, recipe 3, session 4, sleep 3, water 1, weigh_in 8. E.g. `food.price:tile` (ATT-118 asks a bar),
+  `food.sugars:tile` (no row), `exercise.uses:pick` (its sessions' row), `recipe.kin:kin`,
+  `water.drinks:steps`, `weigh_in.weightKg:panel` (a level-0 row grown in the box). Each is an
+  ORCA row to settle with him in group 3.
+- **Every caller on it:** the Elenco's cibo and each marca, pasto, esercizio, scheda; on Oggi
+  the pasto, the box of an assunzione · pesata · sonno · sessione, the water. A test reads the
+  sources: no `<PlanBox>` or `<MealBox>` outside the gallery writes `slots`, `misure`,
+  `instruments`, `facts` or `bands` by hand. A voce's `details.stats` now carry their field's
+  key (the tile's slot); the Elenco's pasto is checked as «recipe», no longer as «meal».
+- **Proof, the screen unchanged:** `LIFEOS/review/2026-11-28/kit-shell/door.mjs <out> <days>`
+  at 320 — every box of Oggi of 28 and 30 Oct, 10 and 12 Nov opened (a corsa, a sessione,
+  pasti, the water, a creatina), the Elenco's cibo «Fiocchi d'avena» and «Gnocchi» (its marca
+  on), a pasto, an esercizio with three sessions picked, a scheda: **24 boxes, each equal
+  byte by byte** before (stash) and after; no refusal in the console.
+- **Decided by Claude (cheap, BACKLOG):** a refusal throws in tests and in development; in
+  production it is written to the console and the box is drawn (PRD-22: his data is never
+  hidden by a missing line). The slot each piece goes under is Claude's reading of the ORCA
+  rows (an esercizio's andamento under `e1rm`, its records under `record`, its sessions' row
+  under `uses`; an assunzione's grown tile under `compound`) — the baseline says where the
+  reading does not fit.
+- **Not seen in the app:** a pesata and a night (none in the local data): their lines are
+  covered by the tests on `hands` only. **Left, as Q-75 said:** the day's third box (old
+  `Box` + `EntryDetails`: tragitto, passi, come stai…) → group 3; `halves.panel` and
+  `MealBox`'s `ingredients` stay the two holes that take a drawing.
+
 ## Not in this change
 - Any new tile look; the «scale · flag · note» words; a text or multi-choice tile (R-311).
 - The types left (group 3), the day's card (4), the pages (5); MOD-64's other budgets (1b).

@@ -48,7 +48,8 @@ describe("what an open box shows", () => {
   it("a weigh-in: its fields as tiles, in words", () => {
     const d = details(item("weigh_in", { values: { weightKg: "75.6", fasted: true } }));
     // The weight is the box's own number: not repeated.
-    expect(plain(d.stats)).toEqual([{ label: "A digiuno", value: "sì" }]);
+    // the field’s key with it: the slot its tile goes under (PAT-108)
+    expect(plain(d.stats)).toEqual([{ key: "fasted", label: "A digiuno", value: "sì" }]);
   });
 
   it("a session: each exercise with its working sets, warm-ups left out", () => {
@@ -92,6 +93,7 @@ describe("what an open box shows", () => {
       "10 g · 74 kcal · senza prezzo",
     ]);
     expect(plain(d.stats.find((x) => x.label === "Costo"))).toEqual({
+      key: "cost",
       label: "Costo",
       value: "≈ 0,10 €",
     });

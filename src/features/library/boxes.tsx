@@ -1,7 +1,7 @@
 "use client";
 /**
  * The Elenco's things as the one `PlanBox` (Deliver ③, §132): each type gives only its data, by
- * slot key; `planSlots` orders and shapes it, the kit draws it (PAT-30, VIS-102). Replaces the
+ * slot key; `planBox` checks and shapes it, the kit draws it (PAT-30, PAT-108). Replaces the
  * per-type `FoodBox` and `ExerciseBox` (undo: them, in git before §132).
  */
 import type { Doubt } from "@/core/food/plausible";
@@ -23,7 +23,7 @@ import {
   type PlanHalves,
   energyStrip,
 } from "@lifeos/kit";
-import { planSlots } from "@/features/box/slots";
+import { planBox, type At } from "@/features/box/plan";
 import { useCodeBand, type BarcodeAnswer } from "./code-band";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food as foodWords } from "@/i18n/food";
@@ -33,7 +33,9 @@ import { useCallback, useEffect, useState } from "react";
 type Shown = { data: NutrientsData; nova?: number };
 type Used = NonNullable<FoodView["food"]["usedIn"]>;
 // Its nutrients are its bars, its NOVA a fact tile (§152, §218): no doors, never twice.
-const foodSlots = () => planSlots("food", {});
+/** Each tile under its slot: its key's head («pack:<id>» → pack, «usual:<ruolo>» → usual). */
+const bySlot = (fs: Fact[]): At<Fact>[] =>
+  fs.map((f) => ({ ...f, slot: f.key.split(":")[0]! }));
 const W = foodWords.brands;
 
 /**
@@ -258,7 +260,7 @@ function halves(
   };
 }
 /** While the box reads its bars (PAT-71): the kit draws a shimmer of what comes. */
-const waiting: PlanMisure = { waiting: true };
+const waiting = { waiting: true } as const;
 
 /** The facts a doubt involves, outlined «da controllare» (FD-08). */
 const marked = (fs: Fact[], ds: readonly Doubt[] | undefined): Fact[] => {
@@ -304,7 +306,7 @@ type Save = (key: string, value: number) => Promise<string | null>;
  * Its misure per 100 — kcal, the four macros, Micro — picked like a pasto's and linked to its voto
  * (§200); with `save`, the picked one's number edited in place (his §197, PAT-13).
  */
-const misure = (x: Shown, save?: Save): PlanMisure => ({
+const misure = (x: Shown, save?: Save): Extract<PlanMisure, { nutrients: unknown }> => ({
   nutrients: x.data,
   ...(save ? { save } : {}),
 });
@@ -436,30 +438,34 @@ export function FoodPlanBox({
         ...(shown ? { strip: energyStrip(shown.data) } : {}),
         ...(shown?.score ? { score: shown.score } : {}),
       },
-      slots: foodSlots(),
-      misure: shown ? misure(shown, saver("product", p.id)) : waiting,
-      // its own usual first; typed, it sets his own on the cibo (PAT-107)
-      facts: [
-        ...usualFacts(p.usual, unit, saver("food", r.foodId)),
-        ...marked(
-          facts(
-            p.values,
-            p.perKg,
-            saver("product", p.id),
-            p.packs,
-            // the cibo's group in each marca's row too: saved on the cibo (Q-51 (a))
-            groupFact,
-            onPack && p.id
-              ? {
-                  add: (n) => onPack.addPack(p.id!, n, unit),
-                  set: (id, n) => onPack.setPack(id, n, unit),
-                  ...(onPackPrice ? { price: onPackPrice } : {}),
-                }
-              : undefined,
+      // a marca's own, by slot key, through the one door (PAT-108, Q-75 (a))
+      ...planBox("product", {
+        misure: shown
+          ? { slot: "nutrients", ...misure(shown, saver("product", p.id)) }
+          : waiting,
+        // its own usual first; typed, it sets his own on the cibo (PAT-107)
+        facts: bySlot([
+          ...usualFacts(p.usual, unit, saver("food", r.foodId)),
+          ...marked(
+            facts(
+              p.values,
+              p.perKg,
+              saver("product", p.id),
+              p.packs,
+              // the cibo's group in each marca's row too: saved on the cibo (Q-51 (a))
+              groupFact,
+              onPack && p.id
+                ? {
+                    add: (n) => onPack.addPack(p.id!, n, unit),
+                    set: (id, n) => onPack.setPack(id, n, unit),
+                    ...(onPackPrice ? { price: onPackPrice } : {}),
+                  }
+                : undefined,
+            ),
+            own?.doubts,
           ),
-          own?.doubts,
-        ),
-      ],
+        ]),
+      }),
       ...(shown
         ? {
             halves: halves(
@@ -494,39 +500,46 @@ export function FoodPlanBox({
         strip: r.food.strip,
       }}
       actions={actions}
-      slots={foodSlots()}
-      misure={own ? misure(own, saver("food", r.foodId)) : waiting}
-      facts={[
-        ...usualFacts(r.usual, unit, saver("food", r.foodId)),
-        ...marked(
-          facts(
-            r.values,
-            cents !== undefined ? cents / 10 : null,
-            saver("food", r.foodId),
-            ps.flatMap((p) => p.packs ?? []),
-            groupFact,
+      // everything by slot key, through the one door (PAT-108, Q-75 (a))
+      {...planBox("food", {
+        misure: own
+          ? { slot: "nutrients", ...misure(own, saver("food", r.foodId)) }
+          : waiting,
+        facts: bySlot([
+          ...usualFacts(r.usual, unit, saver("food", r.foodId)),
+          ...marked(
+            facts(
+              r.values,
+              cents !== undefined ? cents / 10 : null,
+              saver("food", r.foodId),
+              ps.flatMap((p) => p.packs ?? []),
+              groupFact,
+            ),
+            own?.doubts,
           ),
-          own?.doubts,
-        ),
-      ]}
+        ]),
+        // what does not sit together (FD-08), then its barcode band, under its values (his §226)
+        bands: [
+          ...(own?.doubts?.length
+            ? [
+                {
+                  slot: "doubts",
+                  key: "doubts",
+                  note: {
+                    title: W.doubt.title,
+                    text: own.doubts.map(doubtWords).join(" · "),
+                    doubt: true,
+                  },
+                },
+              ]
+            : []),
+          ...(onCode && r.foodId
+            ? [{ slot: "code", key: "code", barcode: code.band }]
+            : []),
+        ],
+      })}
       factsLabel={W.facts.row}
       onOpened={onOpened}
-      // what does not sit together (FD-08), then its barcode band, under its values (his §226)
-      bands={[
-        ...(own?.doubts?.length
-          ? [
-              {
-                key: "doubts",
-                note: {
-                  title: W.doubt.title,
-                  text: own.doubts.map(doubtWords).join(" · "),
-                  doubt: true,
-                },
-              },
-            ]
-          : []),
-        ...(onCode && r.foodId ? [{ key: "code", barcode: code.band }] : []),
-      ]}
       {...(own
         ? {
             halves: halves(

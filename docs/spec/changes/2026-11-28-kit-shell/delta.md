@@ -19,7 +19,10 @@ Each row cites its zoom; no ORCA row changes.
   `ActionRow` of steppers), a note (`InfoTile`); their state (a camera, a timer, a server
   call) stays in the feature. A type or a place gives only data: no caller places a drawing
   in a Box.
-  WHEN a slot's data has no shape for its instrument THEN `planSlots` refuses it; WHEN a
+  A type's box hands all of it through one door, `planBox`, by slot key (Q-75 (a), 28 Nov).
+  WHEN a piece is handed under a key, or in a shape, that the type's list does not hold THEN
+  `planBox` refuses it; WHEN a line of that list is not a level-1 row of the type drawn with
+  its instrument THEN it is in `box-baseline.json`, which only shrinks (PRD-31); WHEN a
   piece moves under the shell THEN its boxes are photographed before and after and must be
   equal pixel by pixel. A new look is never part of it (PRD-30).
 

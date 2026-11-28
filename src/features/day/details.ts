@@ -12,9 +12,11 @@ import { costWords, entryCost } from "@/core/food/cost";
 import { lineTotals } from "@/core/food/totals";
 import { CHOICES, FIELDS, keyWords } from "./words";
 import { inElenco, isEaten } from "@/core/kinds";
+import { HEADLINE, SHOWN_ELSEWHERE } from "@/features/box/plan";
 
 export type Details = {
-  stats: { label: string; value: string }[];
+  /** `key`: the field it is, or «cost», «servings» — the slot its tile goes under (PAT-108). */
+  stats: { key: string; label: string; value: string }[];
   /** `href`: the food open in the Elenco (his §241 (g), §369). */
   lines: {
     label: string;
@@ -36,24 +38,6 @@ const SOURCE_WORDS: Record<string, string> = {
   template: "da una scheda",
   derived: "calcolato",
 };
-/** Shown elsewhere in the box (its title or its lines), not again as a tile. */
-const HIDDEN = new Set([
-  "label",
-  "servings",
-  "durationMin",
-  "role",
-  "roleSource",
-  "plannedStart",
-  "timeMode",
-  "estimated",
-]);
-/** The number the box's title line already shows, per kind. */
-const HEADLINE: Record<string, string> = {
-  weigh_in: "weightKg",
-  steps: "steps",
-  water: "ml",
-};
-
 const num = (v: unknown) => (typeof v === "string" && v !== "" ? Number(v) : null);
 const clock = (d: Date | null, i: DayItem) =>
   d && i.minute !== null && i.start
@@ -99,10 +83,10 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
   const lines: Details["lines"] = [];
 
   for (const [key, v] of Object.entries(i.values)) {
-    if (HIDDEN.has(key) || HEADLINE[i.kind.key] === key) continue;
+    if (SHOWN_ELSEWHERE.has(key) || HEADLINE[i.kind.key] === key) continue;
     const value = fieldValue(i, key, v);
     const label = FIELDS[key] ?? i.kind.fields.find((f) => f.key === key)?.label;
-    if (value !== null) stats.push({ label: label ?? keyWords(key), value });
+    if (value !== null) stats.push({ key, label: label ?? keyWords(key), value });
   }
 
   if (isEaten(i.kind.key) || i.kind.key === "batch") {
@@ -139,9 +123,10 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
     }
     const paid = num(i.values["priceCents"]);
     const cost = costWords(entryCost(i.lines, servings, paid));
-    if (cost) stats.push({ label: "Costo", value: cost });
+    if (cost) stats.push({ key: "cost", label: "Costo", value: cost });
     if (servings !== null && Number(servings) !== 1)
       stats.push({
+        key: "servings",
         label: common.slots["servings"] ?? "",
         value: F.n(Number(servings), 2),
       });
