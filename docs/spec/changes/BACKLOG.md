@@ -10,21 +10,17 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-- **Q-66** *(his §369: «prendere gli stili che usiamo tuttora… copiare da lì»)* Plan §370: the
-  Tile a shell, each kind an approved piece imported (Nutrients' kcal row with spend and
-  zones, the misure cells, the ingredient rows + a link column, Andamento's tank · glasses ·
-  threads · ground, the Cube, CriteriaTiles). Next after Q-67.
-  **Asked 28 Nov in the open change** (`2026-11-28-kit-shell/proposal.md` §2–§3): (a)
-  **recommended** — the shell as plumbing: `PlanBox` takes one slot shape per instrument, each
-  drawing its approved piece unchanged; the approved boxes come out pixel-equal; the only new
-  sights are the pasto's kcal zones and the link column; (b) only those two sights and the
-  kit-wide checks; (c) nothing here, go to 1b.
+- **Q-73** *(kit-shell proposal «Task 3 built» (1); FD-55 «a ruolo's pasti of a day are one
+  part»)* 231 of his 323 pasti are in a ruolo with two or more pasti that day; the box judges
+  one pasto's kcal and macros against the whole ruolo's ranges, so the chevrons disagree with
+  «porzione». (a) **recommended** — the ruolo is judged: on the kcal track and the macro bars
+  the ruolo's other pasti are a lighter piece before this pasto's, the chevrons are the
+  ruolo's; (b) each pasto gets its part of the ruolo's range by its kcal; (c) leave it.
 
-- **Q-72** *(his §369: «una barra per le calorie con i consumi e anche gli stessi range per il
-  pasto»)* What «i consumi» are on one pasto's kcal bar (kit-shell proposal §4): (a)
-  **recommended** — the day's spend × the pasto's share (MOD-64's rule on the spend), drawn by
-  the balance channel the day's bar has; (b) what he spent since the pasto before; (c) zones
-  only on a pasto, the spend only on the day.
+- **Q-74** *(same, (2); the floor is one-model's «Decided by Claude»)* 107 of his 175
+  ruolo-days read «over» on kcal, 82 at the floor of half his usual share. (a)
+  **recommended** — the floor 0,75 (73 over, 46 in range); (b) 1,0: the other pasti never
+  shrink a ruolo under his usual share (48 over); (c) keep 0,5.
 
 - **Q-59** *(his «yc» of 27 Nov took (a): the list is `deprecated-study.md` §1; what is left is
   since his 27 Nov «deve invece», `yc` covers deleting code and pages (git undoes it), so (a) is taken whole; since §348 no ⊕ links to `/aggiungi`)* His 27 Nov, inbox (verbatim): «cosi eliminiamo anche le vecchie pagine di modifica
@@ -394,6 +390,11 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 
 
 ## Done
+
+- **Q-66, Q-72** — 28 Nov, his picks in the question dialog: (a) on both — the kit shell as
+  plumbing (one slot shape per instrument, each its approved piece, equal photos), and a
+  pasto's kcal bar with the day's spend × its share (`2026-11-28-kit-shell/proposal.md` «His
+  word on stop A»; `delta.md` PAT-108, FD-55).
 
 - **Q-69, Q-70, Q-71** — 28 Nov, his «yc»: (a) on the three (one-model proposal «His word on stop A»; `delta.md` MOD-64, FD-55).
 

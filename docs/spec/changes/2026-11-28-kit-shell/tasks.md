@@ -2,8 +2,8 @@
 
 1. [x] The reading list, searched, at the head of the plan; what is there today counted; the
    map instrument → approved piece (`proposal.md` §1–§2).
-2. [ ] **Stop A:** his word on Q-66 and Q-72; then the delta's rows.
-3. [ ] The pasto's kcal row: `mealL0` hands the portion's centre and zones (FD-55), the spend
+2. [x] **Stop A:** his word on Q-66 and Q-72 (28 Nov: (a) on both); the delta's rows.
+3. [x] (built 28 Nov; open: Q-73 the ruolo of several pasti, Q-74 the floor) The pasto's kcal row: `mealL0` hands the portion's centre and zones (FD-55), the spend
    by Q-72; tests citing FD-55; the effect counted on his export.
 4. [ ] The shell: a `PlanSlot` shape per instrument holding its approved piece; the holes
    closed one by one; `planSlots` refuses a fact with no shape; `EntryRow` and the Elenco's

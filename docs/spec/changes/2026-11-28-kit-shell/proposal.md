@@ -128,6 +128,40 @@ before the push (design.md rule 1).
 gallery (every piece, 390 and 320): text outside a tile, a tile row narrower than its parent;
 the baseline only shrinks.
 
+## His word on stop A (28 Nov)
+- **28 Nov, on Q-66 and Q-72 (picked in the question dialog):** «Plumbing (Recommended)» and
+  «Its share of the day (Recommended)». So: the shell as plumbing, one slot shape per
+  instrument drawing its approved piece unchanged, equal photos as the proof, no new tile
+  look; a pasto's kcal bar carries its zones (FD-55) and the day's spend × its share, on the
+  balance channel. The rows: `delta.md` (PAT-108, FD-55, VIS-111).
+
+## Task 3 built (28 Nov) — and what his data shows
+`mealL0` hands the portion's centre, its kcal zones and the day's spend × the centre ÷ the
+day's target; the kcal track is one kit piece (`KcalTrack`, lifted out of `Nutrients`
+unchanged) drawn on the day's card and, with zones, at the top of a pasto's picked kcal band —
+no number there, the picked cell has it (PRD-29). The cell gets its chevrons from the zones.
+Seen at 320 on his 26 Nov (`LIFEOS/review/2026-11-28/kit-shell/kcal-320.png`, script
+`kcal.mjs`): «591 kcal ⇈», the track with 341 · 482 · 653 on its ruler and «−80 kcal» on the
+bracket; measured: the track 226 of the box's 236 px, no word over another, nothing outside.
+**Critic pass, counted on his export (the rows of `one-model/replay.json`, 323 pasti with a
+porzione, 175 ruolo-days):**
+1. **A ruolo is often several pasti, and the bar judges one.** 231 of the 323 pasti (72 %)
+   sit in a ruolo with two or more pasti that day (83 of 164 ruolo groups). FD-55 judges the
+   ruolo («a ruolo's pasti of a day are one part»), but the box draws one pasto's own kcal —
+   and, since «one model», its macros — against the ruolo's zones. On 26 Nov the cena was
+   three pasti, 1.537 kcal on a centre near 570: each reads «ottimo» alone while «porzione»
+   scores the cena low. The chevrons and the criterion disagree. **Q-73.**
+2. **Most of his ruoli read «over».** Per ruolo-day: 107 of 175 are over 1,4 × the centre,
+   19 a bit over, 24 in range, 10 a bit under, 15 under. 82 of the 175 sit at the floor (half
+   his usual share), because his days end over the target (`one-model/tables.md` §4.4). With
+   the floor at 0,75: 73 over, 46 in range; at 1,0: 48 over, 38 in range (the centre raised
+   on the saved rows, bed-capped ones kept; not a full replay). The bar now shows it on every
+   pasto. The floor is Claude's number («Decided by Claude», one-model). **Q-74.**
+3. The spend's share is not counted on his export (it needs the energy engine per day): seen
+   on one day only.
+4. The bracket's number sits 8 px under the two halves' buttons: tight, as on the day's card.
+5. Nothing says the dashed mark is the spend but the day's card, where he learnt it.
+
 ## Not in this change
 - Any new tile look; the «scale · flag · note» words; a text or multi-choice tile (R-311).
 - The types left (group 3), the day's card (4), the pages (5); MOD-64's other budgets (1b).

@@ -355,8 +355,9 @@ export async function DayPage({
   ]);
   const row = (i: (typeof items)[number]) => {
     // its ranges in its day and their score (FD-55): the chevrons and «porzione» read the same
-    const mp = mealPortion(i, items, targets, weightOn(series, date), usual, nowMinute);
-    const l0 = mealL0(i, targets, kinds, weightOn(series, date), micros, mp?.portion);
+    const kg = weightOn(series, date);
+    const mp = mealPortion(i, items, targets, kg, usual, nowMinute);
+    const l0 = mealL0(i, targets, kinds, kg, micros, mp?.portion, spent?.kcal?.spend);
     // Its foods with amounts, kcal and cost: a meal shows them behind its «Cibi» door.
     const d = details(i);
     const shown = {
