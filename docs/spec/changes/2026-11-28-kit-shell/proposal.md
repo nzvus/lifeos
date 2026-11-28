@@ -341,6 +341,27 @@ members wait for group 3, where their boxes are redone (a table there is a new s
 (b) also draw the sessione's and scheda's members as the table now, shown at 320 → stop B;
 (c) leave the links on the old pages until Q-59 deletes them.
 
+## Q-76 built (28 Nov, his fourth «yc» took (a)) — task 5
+- **28 Nov (verbatim):** «yc» — after the two questions; so (a) on Q-76 and on Q-75.
+- **The premise counted first** (memory check-premise-on-export): (a) said «as a pasto's name
+  does» (`?cerca=<name>`). On his 27 Nov export, of 2.090 food lines 325 (15,6 %) carry a name
+  that is not their cibo's today — 19 pairs, e.g. «Capsula Caffè Lavazza Miscela Nera» →
+  «Caffè macinato» (40 lines), «Passata di pomodoro (Mutti)» → «Passata di pomodoro» (33). By
+  name the tile would open nothing for them. **So by id** (decided by Claude, cheap; BACKLOG).
+- **Built:** `inElenco(shelf, id)` (`core/kinds/catalog.ts`) → `/cibo/elenco?vista=cibi|pasti
+  &apri=<id>`; the Elenco's page reads `apri`, `nameOfId` gives the row's name today, and the
+  list opens it as it does for `?cerca=` (§210). Three places hand it: a pasto's ingredients on
+  Oggi (`details.ts`), a pasto's ingredients in the Elenco and a cibo's «Usato in»
+  (`library-data.ts`). No new sight: the tile, its icon and its place are §241 (g)'s.
+- **Seen in the app** (`LIFEOS/review/2026-11-28/kit-shell/links.mjs <day>`, 320): every link
+  tile on Oggi of 9 and 10 Nov (each box opened), on one pasto's ingredients and one cibo's
+  «Usato in» — 16 and 18 distinct addresses, each opens exactly one box, the thing named in
+  its row; none goes to an old page.
+- **Left as it is:** a cibo archived or deleted is not in the list — the Elenco opens with
+  nothing open (45 lines on the export point at an archived cibo). The old pages' own links
+  (`food-extra.tsx`, `mealPage`) are not touched: rule 12, they go with Q-59. A sessione's and
+  a scheda's esercizi: group 3.
+
 ## Not in this change
 - Any new tile look; the «scale · flag · note» words; a text or multi-choice tile (R-311).
 - The types left (group 3), the day's card (4), the pages (5); MOD-64's other budgets (1b).

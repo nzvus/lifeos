@@ -11,11 +11,11 @@ import type { DayItem } from "@/core/day";
 import { costWords, entryCost } from "@/core/food/cost";
 import { lineTotals } from "@/core/food/totals";
 import { CHOICES, FIELDS, keyWords } from "./words";
-import { isEaten } from "@/core/kinds";
+import { inElenco, isEaten } from "@/core/kinds";
 
 export type Details = {
   stats: { label: string; value: string }[];
-  /** `href`: a food's own page (his §241 (g)). */
+  /** `href`: the food open in the Elenco (his §241 (g), §369). */
   lines: {
     label: string;
     value: string;
@@ -128,7 +128,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
             : costWords(lineCost, true)
               ? " · " + costWords(lineCost, true)
               : ""),
-        ...(l.itemId ? { href: "/cibo/cibo/" + l.itemId } : {}),
+        ...(l.itemId ? { href: inElenco("cibi", l.itemId) } : {}),
         edit: {
           id: l.id,
           amount: +(Number(l.quantity) * Number(servings ?? "1")).toFixed(1),

@@ -20,8 +20,9 @@
    `facts` is data already (`Fact[]`)) The shell: a `PlanSlot` shape per instrument holding its approved piece; the holes
    closed one by one; `planSlots` refuses a fact with no shape; `EntryRow` and the Elenco's
    boxes hand data only. Tests citing PAT-102, PAT-105; photos equal before and after.
-5. [ ] (28 Nov: found already built, §241 (g) — what is left is where it goes and the tables
-   that are not tables: **Q-76**) The link column in every members table (§369); photos at 320 → **stop B** with task 3.
+5. [x] (28 Nov: found already built, §241 (g); Q-76 (a), his fourth «yc»: the tile opens the
+   thing in the Elenco by id — `inElenco`, `?apri=`; 34 addresses tapped in the app, each opens
+   its box; a sessione's and a scheda's members wait for group 3; no new sight, so no stop B) The link column in every members table (§369); photos at 320 → **stop B** with task 3.
 6. [x] (28 Nov: `/kit` joined the conformity test at 390 and 320; baseline seeded, 319 cases per
    width — 316 text outside a tile, 3 an action after a list; a new case fails) `measureConformity` on the `/kit` gallery (VIS-111, W-12), its baseline.
 7. [ ] Delta merged, change archived, retro.

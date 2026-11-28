@@ -20,6 +20,7 @@ import { addDays, logicalDay } from "@/core/engines/time";
 import { readRoutes } from "@/core/movement/routes";
 import { readPantry, type PantryFood } from "@/core/pantry";
 import { Library } from "@/features/library/Library";
+import { nameOfId } from "@/features/library/library";
 import { stockWords } from "@/features/library/pantry";
 import { MODE_WORDS } from "@/features/movement-words";
 import { AREA_HREF, AREA_NAME, areaHrefs, placeHead } from "@/features/places";
@@ -46,11 +47,14 @@ export async function AreaShelves({
   area,
   vista,
   find,
+  open,
 }: {
   area: ShelfArea;
   vista: string | undefined;
   /** The search to start with, its exact match open (`?cerca=`, his §210). */
   find?: string;
+  /** The thing to open, by id (`?apri=`, `inElenco`; his §369): its name today is the search. */
+  open?: string;
 }) {
   const shelves = SHELVES[area];
   const shelf: Shelf = shelves.find(([k]) => k === vista)?.[0] ?? shelves[0][0];
@@ -95,6 +99,8 @@ export async function AreaShelves({
       // only the shown list is read and sent (W-10)
       LIST[shelf],
     );
+    // gone or archived: the list as it is, nothing open
+    const found = open ? nameOfId(lib.lists[LIST[shelf]], open) : find;
     body = (
       <Library
         {...lib.lists}
@@ -103,7 +109,7 @@ export async function AreaShelves({
         // each render its own: a save refreshes the page, an open box reads itself again (W-10)
         stamp={String(Date.now())}
         only
-        {...(find ? { find } : {})}
+        {...(found ? { find: found } : {})}
         shelfLines={lib.shelfLines}
         trackers={{ all: 0, own: 0 }}
         routes={{ count: 0, line: "" }}

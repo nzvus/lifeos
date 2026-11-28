@@ -10,14 +10,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-- **Q-76** (28 Nov, kit-shell task 5; proposal «Task 5, the premise checked»). His §369: «un'altra
-  colonna di tile per andare a linkare… con gli ingredienti nell'elenco». The column exists
-  since §241 (g) (the row's last tile, the Elenco's icon) but opens the old pages
-  (`/cibo/cibo/<id>`), and a sessione's or a scheda's esercizi have no link. (a) **recommended**:
-  point the tile at the Elenco with that thing open (as a pasto's name does, §210) — no new
-  sight; the sessione's and scheda's members with group 3; (b) also make those members a table
-  now, photos at 320 first; (c) leave it until Q-59 deletes the old pages.
-
 - **Q-75** (28 Nov, kit-shell after 4e; `2026-11-28-kit-shell/proposal.md` «Next: `planSlots` as
   the one door»). The box takes only typed data now, but not by slot key: the plan cannot refuse
   a tile no ORCA row names (a cibo: 4 of 6 level-1 rows as planned, price drawn as a word not a
@@ -294,6 +286,8 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 
 ## Decided by Claude
 
+- **A link tile goes by id: `?apri=<id>`** (28 Nov, kit-shell task 5, with his «yc» on Q-76 (a)). The question said «as a pasto's name does» (`?cerca=<name>`); on his 27 Nov export 325 of 2.090 food lines (15,6 %) carry a name that is not their cibo's today (a marca's name, a rename), so by name the tile would miss. The Elenco reads `?apri=<id>`, finds the row's name today and opens it; `?cerca=` stays for a name typed or tapped. A cibo archived or gone (45 lines on the export) opens the list with nothing open. Undo: revert the commit «feat(elenco): a link tile opens its thing in the Elenco by id».
+
 - **`between` → `bands` as data** (28 Nov, his «yc» on the plan's option (a); kit-shell 4e). `PlanBox` draws a thing's own bands (kin, barcode, steps, note) from data; `InfoTile` is a new kit piece (the doubt's `<p>` as it was); `on-open.tsx` deleted, `MealKin.tsx` → `meal-kin.ts`. Why: PAT-108 and PAT-81 — no caller places a drawing in a Box; markup byte-equal before and after. Undo: `git revert` the commit «the `between` hole closed» (it restores `on-open.tsx` and `MealKin.tsx`).
 
 - **No verdict on a pasto's kcal tile, for now** (28 Nov, his «yc» on Claude's pick; kit-shell). A pasto's kcal tile shows its number and the dash, as before today; its macros keep the ruolo's chevrons (Q-73). Why: the ruolo's verdict beside the pasto's own «591 kcal» read as the pasto's; the band on top will say whose it is (W-17). Undo: in `features/day/nutrients.ts` `mealL0` give `kcal` the portion's `t: portion.centre`, `zones: portion.ranges.kcal.zones` and `...rest("kcal")` again (commit `daa4cb77` has it).
@@ -418,6 +412,10 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 
 
 ## Done
+
+- **Q-76** — 28 Nov, his fourth «yc»: (a). A members table's link tile opens the thing in the
+  Elenco, not its old page (`2026-11-28-kit-shell/proposal.md` «Q-76 built»). The sessione's and
+  the scheda's members wait for group 3.
 
 - **Q-73, Q-74** — 28 Nov, his picks in the question dialog: (a) on both — a pasto's bars judge
   its whole ruolo (the other pasti a lighter piece on the kcal track), and the centre's floor is
