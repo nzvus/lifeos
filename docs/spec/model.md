@@ -179,6 +179,9 @@ assunzione is a pasto salvato logged with its dose (FD-64; the `intake_item` fla
   the criterion's score — the middle half of his own recent scores, from four up — drawn as a
   bracket over the bar; none without the data (PRD-22). Built for the sonno's regularity
   (`usualBand`, `features/day/score.ts`).
+  *Since the one-model change —* adds: a part judged in its whole's frame names its share and
+  what moved it (MOD-64) in «Perché?» and in the open voto. Today: the criterion's text in
+  «Come valutiamo»; the moves by name on the tile: not built.
 - **MOD-44** **Decision**: what formulas must not rewrite (a closed day, a frozen target, a
   skipped voce), stored as rows. [concepts §9]
 
@@ -192,6 +195,21 @@ assunzione is a pasto salvato logged with its dose (FD-64; the `intake_item` fla
   THEN each part's share of each criterion is known, or the criterion says it is not split.
   [his 21 Nov: «i singoli ingredienti hanno voti, quindi si dovrebbe partire da quelli»; «esercizi
   singoli… le sessioni quindi sono loro aggregati… vale anche… sull'andamento»]
+
+- **MOD-64** **A part's range from its whole's range** — the mirror of MOD-61 (his §369–§372;
+  «yc» on Q-69 (a), Q-70 (a), 28 Nov; `changes/archive/2026-11-28-one-model/tables.md` §3).
+  Every amount has a **budget**: its range on the frame where evidence sets it (the day for
+  kcal, macros, limits, micros, water, steps, caffeine; the week for sets per muscle and the
+  limits' mean; the last comparable time for a serie). A part of it (a pasto in the day, a
+  drink, a sessione in the week) is judged on its **share** of that budget: what he usually
+  does (MOD-51's standard), moved by what the other parts took or will take — fatto and
+  previsto, before and after it — and by context, each move a named reference of the criterion
+  (MOD-43), never a change to the amount (PRD-21). The judgement is live: computed on read, it
+  may move when another voce of the frame is logged. A thing alone (frame own, the Elenco)
+  keeps its constant voto and reads no budget. WHEN a part is judged in its whole's frame THEN
+  its range is the whole's range × its share, and «Come valutiamo» says the share and what
+  moved it. — Today: built for the pasto (FD-55, `core/food/portion.ts`); water works so
+  (FD-72); the other budgets are BACKLOG «Ready» 1b.
 
 ## 6. Horizontal engines (PROD-41: «motori che agiscono pervasivamente dappertutto»)
 - **MOD-50** **Progresso**: for any type with `comparable`, compare a voce with past voci in

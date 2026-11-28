@@ -63,3 +63,13 @@
 | REL-60 | OBJ-53 | derived from | OBJ-58 | 0..n | DT-13 |
 | REL-61 | OBJ-41 | derived from | OBJ-12 | 0..1 | BD-53 (a sonno's voto) |
 | REL-62 | OBJ-41 | derived from | OBJ-05 | 0..1 | TR-50 |
+| REL-63 | OBJ-05 | moves | OBJ-01 | 0..n | FD-55 (protein after, carbs before; fatta or prevista); one-model `tables.md` §2 |
+| REL-64 | OBJ-12 | moves | OBJ-01 | 0..n | FD-55 (the 2 h before bed); one-model `tables.md` §2 |
+| REL-65 | OBJ-01 | moves | OBJ-01 | 0..n | FD-55 (the day's other pasti, before and after); one-model `tables.md` §2 |
+| REL-66 | OBJ-05 | moves | OBJ-03 | 0..n | FD-70, FD-72; one-model `tables.md` §2 |
+| REL-67 | OBJ-49 | moves | OBJ-03 | 0..n | FD-70; one-model `tables.md` §2 |
+| REL-68 | OBJ-12 | moves | OBJ-05 | 0..1 | TR-33 (a night < 6 h; not wired); one-model `tables.md` §2 |
+| REL-69 | OBJ-02 | moves | OBJ-12 | 0..n | FD-62 (caffeine at bed); one-model `tables.md` §2 |
+| REL-70 | OBJ-01 | moves | OBJ-10 | 0..n | BD-02; one-model `tables.md` §2 |
+| REL-71 | OBJ-05 | moves | OBJ-10 | 0..n | BD-02; one-model `tables.md` §2 |
+| REL-72 | OBJ-12 | moves | OBJ-10 | 0..1 | BD-02; one-model `tables.md` §2 |

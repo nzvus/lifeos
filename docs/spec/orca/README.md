@@ -21,7 +21,8 @@ or a spec ID). Status: ✓ built · ◐ partly · ○ decided, not built · ✗ 
 - Checked: every registry key has a row; a `voce` or `object` row ✓ or ◐ has keys that exist.
 
 ## relationships.md — `| ID | From | Relation | To | How many | Source |`
-- **From**, **To**: OBJ IDs. **Relation**: made of · contains · refers to · derived from.
+- **From**, **To**: OBJ IDs. **Relation**: made of · contains · refers to · derived from · moves (From's amount or time
+  changes To's range or voto, MOD-64).
   **How many**: `1`, `0..1`, `0..n`, `1..n`.
 
 ## actions.md — `| ID | Object | Action | Where | Source |`

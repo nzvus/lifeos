@@ -31,8 +31,8 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 **The open work of five-places (closed 28 Nov), by dependence** — each item with its § in
 `archive/2026-11-14-five-places/distill.md` («What stands» and the OPEN lines of its passes);
 its `tasks.md` is history. The W-nn below join the group they belong to.
-1. **The model** (§372, Q-67): the open change `2026-11-28-one-model`.
-   1b. MOD-64's other budgets, each with its own counted rule (`one-model/tables.md` §3): a
+1. **The model** (§372): done for the pasto, 28 Nov (`archive/2026-11-28-one-model`; MOD-64, FD-55).
+   1b. MOD-64's other budgets, each with its own counted rule (`archive/2026-11-28-one-model/tables.md` §3): a
    sessione's sets per muscle against what the week still needs; passi by the hour; the night
    against caffeine at bed, a late pasto, an evening sessione (TR-33's night wired).
 2. **The kit shell**: the approved pieces as tile kinds, `PlanBox` drawing every instrument at
@@ -262,6 +262,8 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 
 
 ## Decided by Claude
+
+- **One model closed** (28 Nov, his «yc» on the report; undo: `git mv` the folder back from `archive/`, revert the spec commit on PR #407): the criterion's word stays «porzione» (his §369) though «porzioni» is the «× 1,5» of a pasto — «quota» if he finds it reads twice; the floor stays 0,5 × his usual share (39 of his 274 voti drop a band, proposal «The effect»); FD-64 rewritten shorter with every fact kept, to hold `food.md` in its 260 lines.
 
 - **One model, the numbers of FD-55** (28 Nov, his «yc» on Q-69…Q-71; undo: revert the engine commit on PR #407, the model goes back to `food` v2): the centre kept within 0,5–1,5 × the usual share; kcal ottimo ±15 %, ok ±40 % (the old «adatto al piano» edges); proteine and fibre without upper zones on one pasto; without 3 days of history the share is 1 ÷ the day's ruoli; near bed the centre ≤ 20 % of the day; the carbs «hard day» floor on a day with a sessione. Why: each reuses a number already in the spec (FD-51's fit and timing, FD-35, FD-12, FD-31) rather than a new one. The other budgets (sessione in the week, passi, caffeine, sleep) are not built here: «Ready» group 1b.
 

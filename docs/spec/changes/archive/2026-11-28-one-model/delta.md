@@ -1,7 +1,8 @@
 # Delta — one model
 
 From stop A: his «yc» of 28 Nov took (a) on Q-69, Q-70 and Q-71 (proposal «His word»). Each row
-cites its ORCA cell or its zoom. Merged into the spec when the change archives (task 6).
+cites its ORCA cell or its zoom. **Merged into the spec 28 Nov** (his second «yc»): MOD-64,
+MOD-43, FD-12, FD-24, FD-31, FD-35, FD-51, FD-55, ORCA REL-63…72, ATT-03/04/07, ATT-145, the word «moves».
 
 ## ADDED
 

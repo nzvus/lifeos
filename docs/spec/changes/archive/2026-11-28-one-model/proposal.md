@@ -94,6 +94,12 @@ not in «before»); «valore» left out on both sides.
   the kit shell's, BACKLOG group 2). The macro chevrons of a pasto on Oggi now read FD-55's
   ranges, the same the voto uses.
 
+## Closed (28 Nov)
+- **28 Nov, on the report of task 5 (verbatim):** «yc». Read as: the word «porzione» stays
+  (his §369; «quota» was the other), the floor stays 0,5, the change closes. Task 6 done: the
+  delta merged, this folder archived. Open work it leaves: BACKLOG «Ready» 1b (the other
+  budgets) and group 2 (the kcal zones on a pasto's bar).
+
 ## Not in this change
 - Any tile, box or page (the kit shell and the types are the backlog's groups 2–5).
 - Deleting the obsolete pages (Q-59).

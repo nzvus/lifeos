@@ -10,4 +10,4 @@
 4. [x] The delta (MOD-, FD-, TR-, ORCA rows) from what he approves; «Come valutiamo» says it.
 5. [x] The engine changes with tests citing the IDs; the effect on his voti shown before and
    after on his export.
-6. [ ] Delta merged, change archived, retro.
+6. [x] Delta merged, change archived, retro.

@@ -271,7 +271,7 @@ ORCA_VALUES = {
     ("objects", "Form"): {"voce", "object", "part", "frame", "signal", "reference", "place"},
     ("objects", "Class"): {"intake", "activity", "state", "measurement", "exchange", "note", "context", "—"},
     ("objects", "Status"): {"✓", "◐", "○", "✗"},
-    ("relationships", "Relation"): {"made of", "contains", "refers to", "derived from"},
+    ("relationships", "Relation"): {"made of", "contains", "refers to", "derived from", "moves"},
     ("relationships", "How many"): {"1", "0..1", "0..n", "1..n"},
     ("actions", "Action"): {"log", "plan", "change", "skip", "start from", "merge", "archive", "delete",
                             "filter", "drill", "compare", "why"},
