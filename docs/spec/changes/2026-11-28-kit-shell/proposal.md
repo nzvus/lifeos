@@ -322,6 +322,25 @@ no row. The tiles' order on screen is the caller's, not the plan's.
 stai, cucinato…): moving it to `PlanBox` changes how those boxes look — not plumbing, a sight
 he has not seen. It goes with group 3 (the types left), whatever Q-75 takes.
 
+## Task 5, the premise checked (28 Nov) — **Q-76** (not built)
+§5 above says «Build: the link as its own last tile of each row». **Found: it is built
+already** — `IngredientTable`'s `.k-igo` (his §241 (g), 23–24 Nov): a row with an `href` ends
+in its own tile with the Elenco's icon, the name's tap still lights the part (A4); tested
+(`ingredient-table.test.tsx` «a row with a page ends in a link to it»). It is drawn in a
+pasto's ingredients on Oggi (`details.ts`) and in the Elenco (`MealIngredients`), and in a
+cibo's «Usato in». What does **not** match his §369 «andare a linkare… con gli ingredienti
+nell'elenco»:
+1. the tile opens the **old page** (`/cibo/cibo/<id>`, `/cibo/pasto/<id>`) — pages rule 12 and
+   Q-59 call deprecated — not the thing in the Elenco;
+2. a sessione's esercizi (tiles and the `Cube`) and a scheda's esercizi (a row of names) are
+   not tables: they have no link at all.
+**Options:** (a) **recommended** — repoint the tile to the Elenco with that thing open
+(`/cibo/elenco?vista=cibi&cerca=<name>`, as a pasto's name already does, his §160, §210):
+data only, no new sight, checked by tapping it in the app; the sessione's and the scheda's
+members wait for group 3, where their boxes are redone (a table there is a new sight);
+(b) also draw the sessione's and scheda's members as the table now, shown at 320 → stop B;
+(c) leave the links on the old pages until Q-59 deletes them.
+
 ## Not in this change
 - Any new tile look; the «scale · flag · note» words; a text or multi-choice tile (R-311).
 - The types left (group 3), the day's card (4), the pages (5); MOD-64's other budgets (1b).

@@ -10,6 +10,14 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+- **Q-76** (28 Nov, kit-shell task 5; proposal «Task 5, the premise checked»). His §369: «un'altra
+  colonna di tile per andare a linkare… con gli ingredienti nell'elenco». The column exists
+  since §241 (g) (the row's last tile, the Elenco's icon) but opens the old pages
+  (`/cibo/cibo/<id>`), and a sessione's or a scheda's esercizi have no link. (a) **recommended**:
+  point the tile at the Elenco with that thing open (as a pasto's name does, §210) — no new
+  sight; the sessione's and scheda's members with group 3; (b) also make those members a table
+  now, photos at 320 first; (c) leave it until Q-59 deletes the old pages.
+
 - **Q-75** (28 Nov, kit-shell after 4e; `2026-11-28-kit-shell/proposal.md` «Next: `planSlots` as
   the one door»). The box takes only typed data now, but not by slot key: the plan cannot refuse
   a tile no ORCA row names (a cibo: 4 of 6 level-1 rows as planned, price drawn as a word not a
