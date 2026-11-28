@@ -517,15 +517,9 @@ export function mealL0(
   };
   return {
     foods,
-    kcal: portion
-      ? {
-          // its ruolo's kcal range (FD-55): the centre and the zones its chevrons read
-          v: v("kcal"),
-          ...rest("kcal"),
-          t: portion.centre,
-          zones: portion.ranges.kcal.zones,
-        }
-      : { v: v("kcal"), t: targets?.kcal ?? null },
+    // no verdict on a pasto's kcal: its ruolo's would sit beside the pasto's own number and
+    // read as the pasto's (28 Nov, «yc»); it waits for the band on top (W-17). The macros keep it.
+    kcal: { v: v("kcal"), t: targets?.kcal ?? null },
     macros: MACROS.map(([key, f]) => ({
       key,
       v: v(f),

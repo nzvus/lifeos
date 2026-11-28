@@ -22,8 +22,8 @@ Each row cites its zoom; no ORCA row changes.
 ## MODIFIED
 
 - **FD-55** (domains/food.md §6, Z5) — adds (Q-73 (a), 28 Nov): a ruolo's pasti are one part
-  on the screen too — the chevrons of a pasto's kcal and macros are its ruolo's, as «porzione»
-  is. Changes (Q-74 (a)): the centre is kept within **0,75**–1,5 × u × T (was 0,5). «Today»:
+  on the screen too — the chevrons of a pasto's macros are its ruolo's, as «porzione» is; its
+  kcal tile has no verdict until the band on top says whose it is (W-17; his «yc», 28 Nov). Changes (Q-74 (a)): the centre is kept within **0,75**–1,5 × u × T (was 0,5). «Today»:
   the ranges and the ruolo in the chevrons built; a pasto's kcal on its ranges and against
   its share of the spend (Q-72 (a)) is not drawn in its box (rejected 28 Nov): it waits for
   the band on top, with the day's card (W-17).

@@ -286,7 +286,7 @@ describe("a meal's thin bars (L0)", () => {
     expect(m.macros[1]!.zones).toEqual(day.map((z) => ({ ...z, from: z.from * k })));
   });
 
-  it("FD-55: with its portion a pasto's kcal reads its ruolo's centre and zones", () => {
+  it("FD-55: with its portion a pasto's macros are judged with its ruolo's other pasti (Q-73)", () => {
     const meal = item("meal", {
       lines: [line("Pollo", "100", { kcal: "110", protein: "23" })],
     });
@@ -320,22 +320,11 @@ describe("a meal's thin bars (L0)", () => {
     // Q-73: its ruolo holds more than this pasto — the others ride on its bars, judged with it
     const ruolo = { ...alone, kcal: 510, protein: 43 };
     const two = mealL0(meal, week, new Map(), 75.6, null, { portion, got: ruolo })!;
-    expect(two.kcal).toEqual({ v: 110, others: 400, t: 500, zones });
+    // the kcal keeps the day's target and no verdict until the band on top says whose it is (W-17)
+    expect(two.kcal).toEqual({ v: 110, t: week.kcal });
+    expect(m.kcal).toEqual({ v: 110, t: week.kcal });
     expect(two.macros[0]).toMatchObject({ v: 23, others: 20 });
     expect(two.macros[1]!.others).toBeUndefined();
-    expect(m.kcal).toEqual({
-      v: 110,
-      t: 500,
-      zones,
-    });
-    // no portion: the day's target, as before
-    expect(
-      mealL0(meal, week, new Map(), 75.6, null, { portion, got: alone })!.kcal,
-    ).toEqual({
-      v: 110,
-      t: 500,
-      zones,
-    });
     expect(mealL0(meal, week, new Map(), 75.6)!.kcal).toEqual({ v: 110, t: week.kcal });
   });
 

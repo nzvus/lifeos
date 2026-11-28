@@ -271,6 +271,8 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 
 ## Decided by Claude
 
+- **No verdict on a pasto's kcal tile, for now** (28 Nov, his «yc» on Claude's pick; kit-shell). A pasto's kcal tile shows its number and the dash, as before today; its macros keep the ruolo's chevrons (Q-73). Why: the ruolo's verdict beside the pasto's own «591 kcal» read as the pasto's; the band on top will say whose it is (W-17). Undo: in `features/day/nutrients.ts` `mealL0` give `kcal` the portion's `t: portion.centre`, `zones: portion.ranges.kcal.zones` and `...rest("kcal")` again (commit `daa4cb77` has it).
+
 - **One model closed** (28 Nov, his «yc» on the report; undo: `git mv` the folder back from `archive/`, revert the spec commit on PR #407): the criterion's word stays «porzione» (his §369) though «porzioni» is the «× 1,5» of a pasto — «quota» if he finds it reads twice; the floor stays 0,5 × his usual share (39 of his 274 voti drop a band, proposal «The effect»); FD-64 rewritten shorter with every fact kept, to hold `food.md` in its 260 lines.
 
 - **One model, the numbers of FD-55** (28 Nov, his «yc» on Q-69…Q-71; undo: revert the engine commit on PR #407, the model goes back to `food` v2): the centre kept within 0,5–1,5 × the usual share; kcal ottimo ±15 %, ok ±40 % (the old «adatto al piano» edges); proteine and fibre without upper zones on one pasto; without 3 days of history the share is 1 ÷ the day's ruoli; near bed the centre ≤ 20 % of the day; the carbs «hard day» floor on a day with a sessione. Why: each reuses a number already in the spec (FD-51's fit and timing, FD-35, FD-12, FD-31) rather than a new one. The other budgets (sessione in the week, passi, caffeine, sleep) are not built here: «Ready» group 1b.
