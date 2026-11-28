@@ -48,6 +48,9 @@ ledger ID, a phase 1 answer (`n06`, `c11`, `x03`: `audit-2026-11/needs.md`) or a
 | PRD-26 | Every claim with a source (guideline, meta-analysis, convention), shown in its «Perché?» | PROD-29 |
 | PRD-27 | No AI in the app for now; deterministic sources only (barcode, OFF) | PROD-24, c10 |
 | PRD-28 | Dark first; one theme until the patterns are done | UI-74, x14 |
+| PRD-29 | Nothing twice: a fact is carried by one channel and shown once in a box; a level grows what is already there, never adds a copy | his §83, §143, §272 |
+| PRD-30 | A new piece copies the look of the pieces he approved; the kit is extracted from them, never drawn new or shrunk | his §12, §362, §369 |
+| PRD-31 | Measured, never judged by eye: padding, gaps, alignment and widths checked by script, at 320 px first | his §18, §40, §148, §334 |
 
 ## 3. Words (one word, one sentence; UI in Italian)
 | Concept | Word | Sentence | Not |
@@ -71,6 +74,12 @@ ledger ID, a phase 1 answer (`n06`, `c11`, `x03`: `audit-2026-11/needs.md`) or a
 | a number the app computed | **stima** (pill) | «calcolato da …» | — |
 | a food you buy and combine (the type) | **ingrediente** | «l'ingrediente di un pasto» (his 23 Nov, proposal §241) | cibo (as the type: «Cibo» is only the area) |
 | the areas (a filter, never a page) | **Cibo · Corpo · Mente · Soldi** | — | Libreria |
+| the kcal, a macro, the micros: a tile of a thing's box | **misura** | «un numero della cosa» | nutriente (the half's name) (his «yc» 21 Nov, §183, §189) |
+| a view that answers one question (VIS-102) | **strumento** | — | feature |
+| a fact added to a strumento (VIS-101) · what a tap on it does (VIS-104) | **canale** · **comando** | — | — |
+| what stays lit while the rest dims | **filtro** | — | — |
+| how deep a piece is open (VIS-70) · how its parts are split | **livello** · **vista** (ingredienti · nutrienti) | — | — |
+| a cell of a box's grid (PAT-105) | **tile** | — | tasto, cella |
 | the two spaces | **il tempo** · **le cose** | — | — |
 | the five places | **Elenco · Piano · Oggi · Andamento · Obiettivi** | — | — |
 
@@ -102,8 +111,10 @@ themes beyond dark · goals with no data (log them or remove them). Each comes b
   `docs/spec/untested.txt` (the baseline of 6 Nov, which may only shrink: a tested or unbuilt ID
   listed there fails too). ADRs stay for expensive choices and cite the requirement IDs they
   decide. — Today: built (`scripts/check.py`, `scripts/guards.test.mjs`).
-- **PRD-43** His words still become a line at once: in the open change's `proposal.md`, or, with
-  no change open, in `changes/inbox.md`. The ledger is archived at the end of phase 2b.
+- **PRD-43** His words still become a line at once: in the open change's
+  `proposal.md`, or in `changes/BACKLOG.md` (fleet's six sections, W-nn and Q-nn kept; a moved or
+  answered item goes under «Done» with the date). His loose notes go first in
+  `~/Syncthing/Inbox/lifeos.md` (Open · Done), moved by `/triage` [his «yc» on Q-28, 24 Nov, W-06]
 
 ## 6. Process (CLAUDE.md «Process rules» is the operational copy)
 - **PRD-50** Decide per pattern, never per screen; a screen remark changes a pattern or is
@@ -111,6 +122,12 @@ themes beyond dark · goals with no data (log them or remove them). Each comes b
 - **PRD-51** «Procedi senza di me» covers details inside the approved spec only; a new pattern,
   type, word or expensive choice is a question. [PROD-39]
 - **PRD-52** Adding a document removes or archives one. [PROD-39]
+- **PRD-54** Context, then plan, then work, on every topic: a reading list searched for the
+  topic, all of it read, a plan resting on quoted lines, his word when it is a design or a
+  costly choice, the effect checked on his data. [his 27 Nov, §353]
+- **PRD-55** Only Oggi, Come valutiamo and Elenco are current; an obsolete page is not worked
+  on before it is redone whole; the types first, then the summary pieces, then the pages.
+  [his 20 Nov §105, 24 Nov §272, 27 Nov §346]
 - **PRD-53** Rule of three: a shape used a third time becomes a kit piece; a copy-paste detector
   keeps it honest: `jscpd` on `src` and `packages/kit/src` inside `npm run lint` (CI),
   failing when duplicated lines rise above `scripts/cpd-baseline.json` (909 on 6 Nov) or drop

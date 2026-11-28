@@ -4218,6 +4218,436 @@
     **Next: Deliver ①** — the 16 kinds as one kit `Tile` in `/kit`, each at levels 0 · 1 · 2 on
     his 27 Nov data, photos at 320 first and the critic pass, then his word (stop B).
 
+360. **27 Nov, Deliver ①: the plan for one `Tile`, 16 kinds × 3 levels** (Claude's, inside his
+    pick of §359; the drawing is his at stop B, design.md rule 3). **Reading list** (the
+    handoff's READ FIRST, extended by search): §353–§359, §311 (R-311), §251–§252; design.md
+    rules 0–6; visual.md §13 (VIS-100…105); `orca/attributes.md` (137 rows); `box.ts`,
+    `readings.ts`, `features/box/slots.ts`; kit `PlanBox`, `FactRow` (`ChoiceHold`),
+    `MisuraNumber` (`MisuraCell`), `Criteria` (`CriteriaTiles`), `Done`, `Andamento`; kit.css
+    `.k-fact`, `.k-ctile`, `--vtile`, `--cell-h`; memories tileification, dense-instruments,
+    bars-content-before-style, widen-means-same-height, grow-in-place-no-repeats,
+    gallery-wider-than-app. **Lines it rests on:** «si deve poter cambiare qualsiasi tile che
+    apporta un dato… magari facciamo come per i titoli» (§311: a hold edits, as a title);
+    «TILEIFICATION. tutto nelle tile, ognuna personalizzata dal suo kit in base al contesto»
+    (§251); «never text · bar · text on one line», «never write what a channel already shows»,
+    «a bar stays a bar, compact» (memory bars-content-before-style); «allargare = wider on the
+    same line» (widen-means-same-height); a level transforms the same element, no fact twice
+    (§272).
+    **The anatomy, one for every kind** (cheap, decided by Claude; undo: revert): level 0 = the
+    mark and the value inline, no ground, 20 px, for a Box head; level 1 = a tile on `--vtile`,
+    radius 8, one height for all (54 px): its name small, its value in the display face, its
+    mark across the tile's foot (word kinds: their own mark); level 2 = the band, the box's
+    width: name and value on the top line, the instrument under with its scale written (edges,
+    target, axis). A tile that shows a stored value is edited on a hold (R-311): choice → the
+    drop-down (`ChoiceHold`), number → `MisuraNumber`, scale → its points, flag → on · off,
+    note → a text field; a computed one (fan, ghost, skyline, band, rows) is not a door.
+    **The 16 kinds on his 27 Nov export** (each number counted there):
+    bar — acqua 500 ml of 2,9 l (L0 bar + «500 ml»; L1 the bar, the need a tick; L2 the scale
+    0 · need written) · fan — the day still going: 308 kcal eaten, 1.051 planned, target 2.151
+    (L2 the fan to the day's end) · line — peso, his last 12 pesate 75,6 → 76,6 kg, goal 72,3
+    · cells — acqua per day on the need, last 7 (L2 the last 28) · rail — the night 00:00 →
+    06:25 (L2 the last 7 nights as lanes on one clock) · tank — creatina scorte 61 % (L2 its
+    28 days inside) · ghost — a past day, 3.121 kcal eaten against 2.540 spent · parts — the
+    pranzo's 11 ingredienti by kcal, 526 kcal · rows — the protein of 26 Nov by food, 155,7 g ·
+    band — bedtime over 7 nights, mean 00:30 ± 21 min · skyline — the Porridge's voto 71 ·
+    choice — the pasto's ruolo «pranzo», its icon · scale — sonno qualità 4 of 5 · number —
+    porzioni × 2 (26 Nov, cena) · flag — a digiuno (the 27 Nov pesata) · note — «abbasso il
+    peso per cercare di farlo meglio» (a serie of 28 Sep).
+    **Not in ①:** `PlanBox` drawing the kinds (②), the places. **Shown as:** `/kit` section
+    «Tile», a row of the 16 at level 1, then each kind at 0 · 1 · 2; photos 320 first.
+    **Built** (kit `Tile.tsx`, `tile.test.tsx`; gallery `tile-sample.tsx`; photos
+    `LIFEOS/review/2026-11-27/tile/`, 320 · 360 · 390, no box overflows, no console error).
+    Found on the way: `MeasureTree` keyed its days by letter («M» twice), a React error on
+    `/kit` — keys now carry the index (memory sibling-keys-unique).
+    **Critic pass at 320 (design.md rule 6), named, not fixed — his word at stop B:** (1) the
+    skyline writes «71» in the tile's hue, without its word and band colour (VIS-43 wants number
+    + word); (2) the cells' month (level 2) has no weekday or date on it: a calendar without its
+    scale; (3) at level 0 the ghost and the band marks (28 px) do not read alone — only their
+    number does; (4) rows and parts look the same at level 1 (one split bar), they differ only
+    at level 2; (5) the scale writes «4 su 5» beside points that already say it (kept as the one
+    exact number, VIS-100) and a note at level 1 is one line cut with «…».
+    **Stop B (his word):** the 16 kinds as drawn — (a) recommended: keep the anatomy, fix (1)–(4)
+    in ②; (b) change the anatomy (heights, what level 1 carries) before ②.
+
+361. **27 Nov, his answer at stop B on §360 (verbatim):** «Allora, innanzitutto alcune tiles sono
+    fatte male, non hai visto bene il padding, certe cose, per esempio in andamento, non sono
+    gestite bene, spaziate bene dentro la tile, anche per bar. In generale le scritte prendono
+    troppo spazio, soprattutto quelle categoriche. Per esempio una regola che andrebbe fatta è
+    che in una tile di quelle strette e orizzontalmente lunghe devono esserci massimo tre righe
+    su cui mettere le cose, con alcune eccezioni, per esempio le tile che richiedono di
+    svilupparsi in altezza. Inoltre non vedo i livelli zero, non li vedo tutti perché hai messo
+    su schermi che non mi permettono di vedere. Poi penso che alcune tile potresti farle più
+    strette, i livelli due in molte tile potresti farli un po' più stretti. E in generale In
+    generale, alcune cose sono composte da altre, cioè sono più agglomerati, tipo parts oppure
+    rows. Nell'app, nei pasti, negli ingredienti o nei cibi abbiamo messo che le voci sono
+    elementi cliccabili e referenziabili, i numeri sono modificabili, quindi diciamo che il tile
+    deve variare anche rispetto a determinate di queste funzioni. Oltretutto, tutte queste cose
+    come dovrebbero tenere conto della densità, ovvero di accorpare più di questi tipi in
+    combinazioni? Certe cose sono orribili, tipo spaziate, un padding pessimo, tipo choice
+    oppure number, oppure anche flag, anche le note. Non è così che vanno fatte queste cose. Su
+    cosa potremmo lavorare secondo te? Come si potrebbe fare? Perché forse stiamo sbagliando
+    approccio, non lo so. Cioè, per esempio, guarda meglio le tile attuali di cibi o la sessione
+    della palestra che ha tanti grafici. Come facciamo? devi stupirmi con qualcosa di molto
+    ordinato, intelligente, strutturato, bello, innovativo, privo di errori di qualunque tipo.»
+    **Read as:** stop B is (b), not (a): the anatomy is wrong, not four details. Rules he gives:
+    (R1) a long thin tile holds at most three lines, except the tiles that must grow in height;
+    (R2) words take too much room, the categorical ones most; (R3) many level 2 narrower; (R4)
+    every level 0 shown so he can see it; (R5) a composite (parts, rows) is made of members
+    that are clickable and referenceable, its numbers editable — the tile varies by these
+    functions; (R6) density: kinds combined into one tile; (R7) padding and spacing measured,
+    choice · number · flag · note redone. References he names: the cibi's tiles today and the
+    gym session's many charts. His question: what to work on and how — the approach.
+
+362. **27 Nov, Claude's answer to §361: what went wrong, and the approach** (his word asked,
+    rule 1). **Read again:** the pieces he named — the pasto's misure tiles («🔥 390 kcal —» over
+    its bar), the voto's criteria tiles («densità −11 ⌃⌃» over its bar), the cibo's values
+    («Zuccheri / 1,2 g»), the session cube's legend («— fatto / 8,8 t 24 serie», its chart a
+    whole band); CLAUDE.md «the kit is extracted from the app, never built speculatively»;
+    VIS-101 «a new fact takes a free channel… never a new instrument».
+    **What went wrong in §360:** (1) it was built beside the pieces he approved, not extracted
+    from them: they already share one anatomy — a head line (icon · number · unit · verdict) and
+    the mark under it, two lines, the name an icon — and §360 drew a third line for a written
+    name, so the words grew; (2) every fact got its own tile, while VIS-101 says a fact takes a
+    channel of a tile first: a flag, a scale, a choice, a note are channels (a corner mark, the
+    hue, the icon), not islands; (3) no measured module: padding and gaps were eyeballed per
+    kind; (4) a tile's role (shown · edited · a member to reference · an action) was not part of
+    it, so parts and rows drew names as text, not as members.
+    **The approach (Claude's, recommended):** a grammar extracted from his approved pieces, not
+    16 drawings — (G1) **a module**: rows of 18 px, at most three in a long thin tile (his R1),
+    the box's grid in four columns (PAT-105), a tile spans 1 · 2 · 4 columns; one padding and
+    one gap for all, checked by a script on every photo; tall instruments (a line, a month, a
+    session's serie) grow by whole rows — his exception; (G2) **the name is an icon**, the word
+    only in «Perché?», aria and level 2's axis (his R2; VIS-30); (G3) **roles**: a tile is
+    shown, edited (hold, the dashed number), a member (tap lights it everywhere, hold edits its
+    amount — the ingredients), or an action; a composite is a whole plus its member tiles (R5);
+    (G4) **density by channels** (R6, VIS-101/103): a choice becomes the tile's icon and hue, a
+    flag a corner mark, a scale a mark beside its number, a note a corner mark with its text at
+    level 2, the stima the fill's transparency — so the 16 kinds are 11 instruments + 5 marks,
+    and kinds on one axis merge (bar + ghost + fan one track, done); (G5) **shown on his real
+    boxes**: the gallery shows every kind at levels 0 · 1 · 2 in one column at 320 (R4), then
+    four real boxes rebuilt from the grammar — a cibo, a pasto, a sessione, the sonno — next to
+    today's, measured before he sees them. **Order:** the grammar as a table (each kind: its
+    rows, channels, role, level 0 · 1 · 2) for his OK → the build → photos.
+    **Options:** (a) recommended — the grammar above, extracted from his pieces; (b) keep the
+    16 tiles, fix them on the module and with icons (cheaper, but 16 islands, R5–R6 unanswered);
+    (c) stop the Tile and grow the pieces he likes (misure tiles, criteria, cube) kind by kind
+    (no speculation, but no single rule, the looks stay many — his §176).
+
+363. **27 Nov, his pick on §362 (in the question dialog):** «Grammar from your pieces
+    (Recommended)». Next: the grammar as a table — each kind's rows, channels, role and levels
+    0 · 1 · 2, the module measured on his approved pieces — for his OK before any build.
+
+364. **27 Nov, the grammar as a table** (Claude's, for his OK; nothing built).
+    **Measured on his approved pieces at 320** (`/kit`, script `review/2026-11-27/tile/
+    measure.mjs`): the pasto's misure tiles 82 × 44, padding 6, radius 8, the unit 11 px, the
+    number 14 px; the criteria tiles 75 × 40, padding 6, the name 12 px; the cibo's values
+    40 high, padding 2 · 10. §360's tiles: 54 high, padding 6 · 10, the number 16 px and a third
+    line for a written name — the extra room he saw.
+    **The module (G1):** a row is 18 px; a level-1 tile is **2 rows = 40 px** (padding 6, the
+    head row then the mark row), 3 rows (58 px) only when a third row holds members; radius 8,
+    gap 4, everywhere. The **head row**: icon 14 · number 14 (display) · unit 11 · verdict
+    chevrons — the misure tiles' line. The **mark row**: the instrument, 6–8 px. A box's open
+    level is a **4-column grid** (PAT-105): a level-1 tile spans 1 column, a level-2 band **2**
+    (his R3) or 4 for an instrument with a time axis; a level-2 band is the head row, the
+    instrument (grows by whole rows: his exception) and one axis row (11 px).
+    **Level 0:** the head row only, no ground, no name; at most three after a Box's title.
+
+    | Tile | Level 0 | Level 1 (2 rows) | Level 2 (band) | Role |
+    |---|---|---|---|---|
+    | bar | icon · n | icon n unit ⌃ / bar, target tick, tip tone | 2 col: + zones, axis 0 · edges · target | shown; edited if stored |
+    | fan | icon ≈ n | icon ≈ n / done · plan hatched · fan | 4 col: + axis now → end | shown |
+    | line | icon n | icon n ⌃ / spark over its range band | 4 col: 3 rows, axis min · max · dates | shown |
+    | cells | icon n/m | icon n/m / 7 cells | 4 col: the month, weekday initials on top | shown |
+    | rail | icon from→to | icon from→to / 24 h track | 4 col: a lane per day, hours axis | shown; edited (times) |
+    | tank | icon n % | icon n % / tank lying down | 2 col: + its 28 days inside | shown |
+    | parts | icon total | icon total / split bar / 3rd row: members | 4 col: each member a tile | composite of members |
+    | rows | icon total | icon total / top 3 as member chips | 2 col: ordered member rows | composite of members |
+    | band | icon mean ± sd | icon mean ± sd / band + dots | 4 col: + axis | shown |
+    | skyline | n ⌃ | n ⌃ in its band colour / skyline | 4 col: the criteria tiles (CriteriaTiles) | shown; each criterion picks |
+
+    **Marks, never a tile of their own (G4):** **choice** → the tile's or box's icon and hue (the
+    ruolo is the silhouette and colour; a hold on the icon opens its options in place);
+    **scale** → dots beside its number in the head row (qualità, RIR, NOVA); **number** (porzioni,
+    di solito) → the quiet «× 2» before the whole's number (as `StepTile`); **flag** → a corner
+    glyph (a digiuno, da controllare); **stima** → «≈» and the fill's transparency; **note** → a
+    corner ✎, its words at level 2 (the one text, ≤ 3 lines); **ghost** → an outline on a bar,
+    a line or the cells (VIS-102 «the ghost on any of them»). So **10 tiles + 6 marks** (§362
+    said 11 + 5: the ghost is a mark too).
+    **Roles (G3):** shown (no affordance) · edited (the dashed number, a hold, R-311) · member
+    (its own icon; a tap lights it in every bar, `PartLight`; a hold edits its amount — the
+    ingredienti) · action (`ActionRow`, unchanged).
+    **Density (G4, his R6):** tiles on one axis merge into one tile — bar + ghost + fan one
+    track; the night's rail with the regularity's band behind it; a period's line with its cells
+    under, one time axis (VIS-103). A box shows at most 4 tiles per row, the plan's order.
+    **Shown (G5):** the gallery in one column at 320, each tile at 0 · 1 · 2 and each mark on a
+    tile; then a cibo, a pasto, a sessione and the sonno rebuilt from it beside today's, every
+    photo measured (rows ≤ 3, one padding, nothing cut) before he sees it.
+
+365. **27 Nov, his OK on §364 (in the question dialog):** «Yes, build it (Recommended)». The
+    `Tile` is rebuilt on the grammar: 10 tiles, 6 marks, the module, the roles; the gallery in
+    one column at 320; then the four real boxes beside today's.
+    His next message, while it was being built (verbatim): «io condenserei anche piu tipi tra
+    loro, vediamo cosa sai fare». **Taken as:** combinations are part of the grammar, not a
+    later step — a tile is one head row and up to two instruments that share it (≤ 3 rows), and
+    an instrument carries another as an overlay on its own axis (the regularity's band behind
+    the night's rail, a ghost on a bar, the goal on a line); the gallery shows the condensed
+    tiles of his real things (acqua, sonno, peso, pasto, creatina, the balance) at 0 · 1 · 2.
+
+366. **27 Nov, the Tile rebuilt on §364 + his «condenserei» (built, for his look).** Kit
+    `Tile.tsx` (10 instruments, `TileMarks`, members, `TileGrid`), `tile.test.tsx` (9 tests);
+    gallery `tile-sample.tsx`: level 0 of everything in one column, level 1 of every
+    instrument in the grid, **7 condensed tiles** of his things (acqua: today + the week + ieri
+    as a ghost; sonno: the night on the usual band + qualità as dots; peso: the line to 72,3 +
+    a digiuno in the corner; cena × 2: on the day + its macros as members; creatina: scorte +
+    days taken; bilancio: consumo and mangiato on one axis; a serie with its note), then each
+    instrument at 0 · 1 · 2. Photos `LIFEOS/review/2026-11-27/tile/index.html`.
+    Decided by Claude, measured (undo: revert): the grid is `auto-fill, minmax(84px)` — 3
+    columns at 320, 4 from 360 — not a fixed 4 (§364 G1): 4 columns at 320 give 69 px, where
+    «≈ 2.360 kcal» cannot fit; rows at level 2 take the whole row (their names were cut at two
+    columns); every cell is tinted by its share (filled from the foot it read as a dash at 8 px).
+    **Measured by script at 320 · 360 · 390** (`shots.mjs`): no tile spills, no word cut, no
+    head wraps, every level-1 tile 40 px (58 with two instruments). Found on the way: `.k-thead`
+    and `.k-trail` were already kit classes (the rail drew 0 px, the head spread out) — renamed
+    `k-thd`, `k-trl`; every Tile class now checked against the kit.
+    **Critic pass at 320 (rule 6), named:** (1) five heads are drawn at 85–97 % to fit (VIS-108
+    allows 80 %): the night «00:00–06:25», «6 h 25 ●●●●», «≈ −1.001 kcal», «00:30 ± 21′» —
+    their numbers look smaller than their neighbours'; at 360 and 390 none shrinks; (2) a flag
+    is a glyph only: «a digiuno» as a sunrise needs its word on a hold or in «Perché?»; (3) the
+    bilancio's two tracks say which is which only at level 2 (axis words); (4) the parts at
+    level 2 grow to 11 rows for the pranzo (his exception, but long); (5) the four real boxes
+    (§364 G5) are not built yet: they need ② (`PlanBox` drawing tiles).
+
+367. **27 Nov, his answer on §366 (verbatim):** «Non ci siamo proprio. Tu non consideri il fatto
+    che molte cose puoi sovrapporle l'una sull'altra e usare la trasparenza. Molte cose, molti
+    numeri, molte scritte lasciano spazio ai grafici e a tutte le cose nella tile interamente
+    per poi essere sopra nei luoghi più convenienti per evitare che non si comprendano in modo
+    opaco, insomma, con trasparenza, cose del genere. Poi utilizzano di più magari colori, altri
+    altri tipi di indici per misurare, insomma, più densità, capito? Più densità informativa.»
+    **Read as:** the instrument is the tile's **ground**, the whole tile (not a 6 px row under
+    the words); numbers and words lie **over** it, each where it reads best, the ground
+    see-through under them; more colour (judgement, zones, members' hues) and more indices per
+    tile (a share of the target, the gap to last time, a mean). The same rule his pieces
+    already follow and §364 missed: the box's misure cells draw their bar as the cell's
+    background at 42 % (`.k-box.bands .k-mcell > .k-track`), the closed row's voto sits over
+    its skyline see-through (his §185), Andamento's grounds fill the tile behind its words.
+    His next message, at once (verbatim): «Per esempio, guardando la serie, è molto povera come
+    tile. Dovresti tener conto delle ripetizioni, del tonnellaggio di ognuna, delle pause.
+    Potresti farlo, vedi i grafici utilizzati lì? Non ha senso fare una cosa del genere. Anche
+    lo stesso vale per consumo contro mangiato. Puoi utilizzare diversi pattern su un'unica riga
+    invece di farne di più. Lo stesso vale per tutte le altre cose, proprio tutte. O per esempio
+    i pasti, utilizzare gli aggregati su, utilizzare le parts, come dici tu, su molte barre.
+    Insomma, cose del genere. cosa altro?» **Read as:** (a) a session's serie drawn as the
+    cube draws them: each serie a column — its tonnage the height, its reps the marks inside,
+    the rest before it the gap — on one row (VIS-103 «a session = its serie as reach bars… on
+    its own rail»); (b) two quantities on one axis are **one** row with different patterns
+    (solid · hatched · outline · fan), never two rows; (c) a pasto: its aggregates (kcal,
+    macros) as several bars, each cut by its ingredienti (parts on many bars, VIS-50); (d) the
+    same for every thing; (e) «cosa altro?»: more ideas asked.
+    His third message, at once (verbatim): «Cioè, per dircene una, lo skyline minimizzato così
+    non si capisce nulla, ma anche il band. Poi ti ho detto che rows e parts, insomma quelle con
+    le liste di elementi, quegli elementi devono essere indicizzabili e elementi modificabili,
+    quindi non ha senso farli adesso, credo, ma non lo so, dipende. Puoi farli, però falli in
+    modo sensato.» **Read as:** the skyline and the band at level 1 must read alone (the voto's
+    word with its number, the criteria named at level 2; the band's nights as marks on a clock
+    with its edges written); a member of parts or rows is a thing — its link (indexable) and
+    its amount edited where it is (R-311), never a drawn list.
+
+368. **27 Nov, built on §367 (for his look).** The instrument is the **ground** of the tile, at
+    every level (a level-0 head too: its number over a small ground, as the closed row's voto
+    over its skyline); the words lie over it with a halo of the tile's colour: the head
+    top-left, a second **index** bottom-right (level 2: under the head), flags top-right, the
+    scale's words over the foot. Two instruments: the first fills the face, the second runs
+    along its foot. New kinds from his examples: **sets** (a session's serie on its clock:
+    height the tonnage, width how long, the gap the rest, warm-up hatched, to failure capped,
+    no load outlined, a hue per muscle — his 27 Nov session, 23 serie, 47 min, 7,8 t), **bars**
+    (a pasto's kcal and four macros, every bar cut by the same 11 ingredienti; each ingredient
+    a named row with its share and its grams, held to edit, tapped to light it in every bar),
+    and **fan vs** (mangiato solid + hatched and consumo outlined, solid so far and dashed to
+    its end with its fan — one row). The skyline names at level 2 only the criteria that lost
+    points (densità −29); the band is a rug of nights on the clock with its edges as the index
+    (00:09–00:51). Every index is counted on his export (17 % of 2,9 l, media 6 h 53, −4,3 kg to
+    72,3, 37 % latte, 58 % eaten of the spend, 1 day in 28 at the need).
+    **Measured** (`shots.mjs`, now also: no two words over one ground overlap): 360 and 390
+    clean; 320 clean but for heads drawn at 85–97 % (VIS-108 allows 80 %).
+    **Critic pass at 320:** (1) the narrow heads (sonno «6 h 25 ●●●●» at 85 %); (2) a level-0
+    ground behind a long number is a hint, not a reading (the sessione's, the bilancio's);
+    (3) at level 2 a composite shows its whole and then its rows: the split twice, overview
+    then detail — his §272 may call it a repeat; (4) the session's exercises are hues only:
+    their names and sets as members (linked, edited) are not drawn yet; (5) «a digiuno» is
+    still a glyph without its word.
+    **«Cosa altro?» — Claude's next ideas, each a channel on a tile above:** acqua's sips as
+    ticks at their hour on its bar (when, on how much); the night's awake minutes as notches in
+    its span; peso's fasted pesate solid and the others hollow, the 7-day range as a band, the
+    fan to 20 dic; each serie's last time as a ghost column behind it and the record a notch;
+    the pasto's bars on the day's scale with the day's target as their tick and its protein
+    fascia tinted (FD-35); creatina's days to empty as its index; the voto's columns cut by the
+    ingredienti that cost the points (MOD-61 split); the bilancio's «now» a line across both.
+
+369. **27 Nov, his answer on §368 (verbatim):** «Ok, adesso hai semplicemente rimpicciolito e
+    fatto versioni così, però non è che vada così bene, poi son brutte. Non puoi prendere gli
+    stili che usiamo tuttora per le tile che ti ho confermato e vedere di copiare da lì?
+    Soprattutto per la palestra nella timeline e i pasti, eccetera. Va bene l'idea dei macro
+    come li hai messi, però a questo punto perché non mettere anche una barra per le calorie
+    con i consumi e anche gli stessi range per il pasto? Sarebbe utile fare la stessa cosa anche
+    per la giornata, dove devi mettere i consumi e i range buoni. Anche per i pasti puoi mettere
+    i range che poi determinano i voti, mettendo range decenti per quella porzione, per quelle
+    proporzioni di pasto. Gli ingredienti e gli elementi vanno indicizzati. Se tu tocchi, devi
+    creare un tasto apposito a parte che ti dica di andare all'elenco, perché tu in teoria devi
+    poter toccare i singoli ingredienti per vedere poi le selezioni cosa creano. Ti ricordi di
+    quella funzionalità? L'abbiamo implementata. Quindi tu devi mettere un'altra colonna di
+    tile per andare a linkare con le cose, con gli ingredienti nell'elenco. L'acqua non mi
+    piace. Il sonno, boh, più o meno, potresti farlo meglio. Il peso anche, potresti mettere in
+    trasparenza degli andamenti o le cose, insomma, a seconda degli obiettivi, insomma, cose
+    così. Anche la creatina non mi piace per niente, la preferisco come ora. Molti design che
+    hai fatto adesso son belli, perché non li riprendi? Non adesso, nel senso adesso, nel senso
+    prima, quelli che stanno tuttora nell'app.»
+    **Read as:** (1) the look is **copied from the pieces in the app he confirmed** — the gym in
+    the timeline (the session's box, its cube), the pasto's misure tiles, Nutrients, the
+    Andamento tiles — not redrawn smaller; (2) kept: the macros as bars cut by ingredienti;
+    (3) added: a **kcal bar with the spend (consumo) and the ranges**, for the pasto and for the
+    day; (4) the pasto gets **ranges for its portion**, the ones its voto is judged on (a domain
+    rule: FD-35 today gives a meal a fascia for protein only); (5) a member's tap lights what it
+    makes in every bar (the feature built, PartLight) and **a separate column of tiles links
+    each member to its page in the Elenco**; (6) acqua rejected, sonno to improve, peso with its
+    trends and goals in transparency, creatina **as it is now** (the Andamento tank tile).
+
+370. **27 Nov, the plan for §369** (Claude's; the domain rule is his, asked). **Reading list:**
+    his §367–§369; the pieces now in the app, photographed at 320 (`review/2026-11-27/tile/
+    now-andamento-320.png`, `now-bilancio-320.png`, kit photos `pasto-box`, `cosa-box`; the
+    session's cube, `review/2026-11-25/cube2/`): `Andamento` (the tile is the instrument: big
+    number, its ground, levels by dots; tank, glasses, threads, ground with goal and fan),
+    `Nutrients` kcal row with the balance (zones in colour, eaten solid, planned hatched, the
+    spend as a bracket with its ± and the zones' edges written), `MealBox` misure cells (icon ·
+    number · unit · chevrons over a bar split by kind), `CriteriaTiles`, `Cube`; FD-35.
+    **The rule:** the Tile is a **shell, never a look of its own**: each kind *is* one approved
+    piece, imported — §360–§368's drawings are dropped where a piece exists. Map:
+    kcal of the day and of a pasto → the `Nutrients` kcal row with its spend and its zones
+    (for the pasto: its share of the day's spend and its portion's ranges, below); macros → the
+    misure cells with each bar cut by ingredient (his «va bene l'idea dei macro»); members → the
+    ingredient rows as now (a tap lights what it makes in every bar, `PartLight`, built) plus
+    **a column of link tiles** to each one's page in the Elenco; the session → its box head in
+    the timeline (level 1) and its `Cube` (level 2); creatina → the Andamento tank tile as it
+    is; peso → the Andamento ground (line, the goal's band, the fan) with the trend and the
+    goal see-through; sonno → the Andamento threads, with the usual band and the quality;
+    acqua → the Andamento glasses as now (§368's rejected); voto → `CriteriaTiles`; the day
+    → the Andamento «Il giorno» tile with the kcal row and its balance.
+    **His to settle (Q-67), a domain rule (rule 1):** a pasto's ranges for its portion
+    (FD-35 judges a meal on protein only today). (a) recommended: the day's ranges scaled by
+    the pasto's share of the day's target (526 of 2.151 kcal = 24 %: its kcal, its macros'
+    and limits' zones are 24 % of the day's), so a pasto is judged on the same evidence as
+    the day; (b) a fixed share per ruolo (colazione · pranzo · spuntino · cena); (c) keep FD-35.
+    **Order:** Q-67 → the shell over the pieces in `/kit`, his things at 0 · 1 · 2, photos
+    → ② `PlanBox`.
+
+371. **27 Nov, his answer on Q-67 (verbatim, in the question dialog):** «Potremmo fare un misto
+    tra uno e due. Dipende anche molto dal tipo di contesto. Ecco, anche questo potremmo
+    metterlo in come valutiamo, nel senso in come calcoliamo questa cosa, cioè la
+    proporzionalità del pasto, perché potrebbe dipendere anche dalla valutazione che ne
+    facciamo. I range devono essere un riflesso per i pasti dei loro voti. I voti devono
+    contare molto del contesto: - Di quello che hai assunto - Di quello che hai consumato nella
+    giornata - Di quello che hai fatto prima, se hai fatto palestra, se hai fatto altre attività
+    - Se hai mangiato prima qualcos'altro. Se hai mangiato un cibo così un po' troppo così e
+    quindi devi bilanciarlo, eccetera. Perché, per esempio, se hai sbagliato con un pasto prima,
+    il pasto dopo che aggiusta le macro non deve essere valutato di nuovo male. Quindi deve
+    tenere conto di tutte queste cose, quindi va pensata bene. Cosa ne pensi? Cosa faresti anche
+    altro? Cosa terresti in conto? Anche perché questo, pensandoci, andrebbe applicato a molte
+    più altre cose. Cioè, hai bot in generale, gli andamenti.»
+    **Claude's proposal — «judge the move, not the plate»** (his word asked: it changes how
+    every voto is computed, MOD-43, FD-35, FD-50…54):
+    (1) **A pasto's ranges are what the day still needs when it is eaten:** the day's ranges,
+    moved by the spend so far and its forecast (MOD-54), minus what was eaten before it, shared
+    among the slots still to come by ruolo (his «misto tra uno e due»: the ruolo's share is the
+    prior, what really happened moves it). A pasto after an excess gets smaller or shifted
+    ranges, so the one that corrects scores well (his example).
+    (2) **Context moves them** (MOD-53, the contesto engine): after the gym (≤ 2 h) the protein
+    floor and the carbs go up; near sleep the kcal down; a long fast or a big spend (passi, a
+    tragitto a piedi) up. Each move is a named line in «Perché?».
+    (3) **The voto scores the move:** how far the day was from its ranges before the pasto and
+    after it (closer = better), together with the pasto's own quality criteria (densità,
+    limiti, qualità dei carboidrati e dei grassi), unchanged.
+    (4) **Stable:** a pasto is judged only on what came before it, never on what came after —
+    a later pasto never changes an earlier voto; the day's voto takes everything.
+    (5) **Shown in «Come valutiamo»:** «rispetto a: quello che restava» with its numbers (what
+    the day needed, what came before, the context lines), and on the pasto's kcal and macro
+    bars as their zones (his «i range un riflesso dei voti»).
+    (6) **The same for every target with a period:** water paced by the hour, protein and fibre
+    across the day, steps, a muscle's weekly serie (a session that trains the muscle left
+    behind scores higher), the creatina's doses; and **andamenti** judged on the trend towards
+    the goal, not day by day.
+    **What it must watch:** a pasto not logged makes «before» wrong → «non so» below coverage
+    (PRD-23); every number needs its «Perché?» line (PRD-20); planned pasti count as «after»
+    only in the forecast, never in a voto.
+
+372. **27 Nov, his answer on §371 (verbatim):** «In realtà abbiamo finito i token di questa
+    sessione, quindi è inutile. Il punto è un altro, ovvero stai di nuovo evitando cambiando
+    discorso e andando nello specifico, o sbaglio? Perché non ho capito cosa vuoi fare. Io ti ho
+    detto questa cosa come contesto per riformalizzare meglio tutto e non andare a caso, non
+    andare di nuovo nello specifico, a meno che non sia quello il tuo intento per poi estrarre di
+    nuovo, ma di nuovo dobbiamo farlo? È estenuante. Cioè, questa cosa non è una cosa nello
+    specifico, è vero, però non lo so. E poi non solo, anche i macros dovrebbero avere il loro
+    range anche per i pasti a questo punto. Quindi in modo tale che poi possiamo fare identica
+    la scheda del giorno addensando e sovrapponendo anche più dati di consumo. O forse tutto
+    continui tutto, facciamo che non lo so. Certe informazioni devono essere separate. Una tile
+    nella timeline della palestra e una del pasto devono mostrare cose diverse, però molto
+    correlate e dipendenti, che si influenzano a vicenda, indipendentemente dalla temporalità.
+    La giornata deve riflettere tutto questo e anche di più. Ovviamente vale anche questo per i
+    micronutrienti. È fondamentale guardare più a fondo le tabelle che ti ho già confermato e
+    iniziare da quelle.»
+    **Read as (Claude, owning it):** yes — §360–§371 went specific again (a tile per kind, then
+    one rule for pasti), the pattern of memories method-not-one-thing and abstract-not-specific.
+    His §369–§371 are **context for re-formalizing the model**, not a feature: the **ORCA tables
+    he confirmed come first** — every object's ranges (a pasto's kcal, macros and micros, as the
+    day's), the **dependencies between voci** (a session and a pasto influence each other's
+    ranges and voti, whatever their order in time; the day reflects all of them), what stays
+    separate and what is shared — written as rows (attributes' References, relationships'
+    «derived from», a context row), checked on his data, his word on the tables; only then the
+    instruments and the tiles derived from them (§370's shell over the confirmed pieces).
+    His next message (verbatim): «La prossima chat non deve iniziare solo da quello, deve
+    leggere tutti i dati di contesto, tutto quanto. Non fare lo stesso errore che hai fatto
+    adesso.» Done: the handoff's READ FIRST lists the whole context (spec, ORCA, this proposal,
+    BACKLOG, studies, the app's pieces and photos, his export, every memory), the last topic last.
+
+373. **28 Nov, his words at the start of the session (verbatim):** «i want to use you at full
+    potential… at the same time… i do not want to waist any token, what should we do?» · «i
+    would like you tu use less powerful models as subagents for jobs that do not require your
+    intellingece. also, what do you think of the repo? is it messy? its infrastructure? should
+    we tidy it up? delete most of it? clean? reframe the work to do, the objectives, everything
+    or what to do? any infrascructure to implement in the developeement process? idk» · «the
+    point is, most of the times i do not even know if what i want or what i think would be the
+    best thing is actually the best, and i trust you, so i want you to guide me, so when i
+    prompt something or when i report anything, any feedback, i want you to try to understand
+    what it would really mean for the big picture… like, maybe trying to reformulate my
+    words.... see? i am confused! on anything!» · «and tell me when it is necessary to you for
+    me to put you in plan mode, or any other mode.» · «go».
+    **Read as:** (1) Fable for the thinking, a Sonnet or Haiku subagent for mechanical jobs big
+    enough to pay for a cold start (memory weaker-subagents-for-mechanical-jobs); (2) every
+    remark of his gets three lines before any work — «I read it as…», what it touches in the
+    whole, Claude's pick, also «do nothing» (memory guide-him-read-the-meaning); (3) Claude
+    says when a mode matters. Claude's view of the repo, measured (28 Nov): the engineering is
+    sound (41.653 lines of core, 223 test files, 0 check errors); the mess is this proposal
+    (4.624 lines, 372 entries, the real source of truth and too long to hold), 44 routes with 3
+    current, a 10.996-line `kit.css`, 94 memory files; in 30 days 112 merged PRs, 278 `feat`
+    commits against 254 `docs`. Proposed order, his «go» on step 1: (1) distill this change
+    and close it; (2) delete the obsolete pages (Q-59's list); (3) fold the memories into few
+    rules; (4) then §372, the model, on a clean base.
+    **Done (step 1, first half):** all 372 entries read in order by Claude, no subagent (his
+    27 Nov «deve leggere tutti i dati di contesto»), and sorted into `distill.md` in this
+    folder: eight passes (LIVE · OPEN · GONE · hist, each with its §) and one page «What
+    stands» — the loop that cost the tokens, his twelve rules, the approved pieces to copy, the
+    open work in six groups by dependence. Nothing in the spec is changed yet: the outline of
+    the fold is his to approve (Q-68).
+
+374. **28 Nov, his «yc» on Q-68:** (a) on all three, each with its undo. (1) The change is
+    folded and closed: `delta.md` merged into its home files, his twelve rules into product.md
+    §2 where missing, `distill.md`'s open work as BACKLOG «Ready», the folder to
+    `changes/archive/`, then a new change «one model» for §372 and Q-67 (undo: `git mv` the
+    folder back, revert the fold's commit). (2) PR #406 without the rejected Tile: `Tile.tsx`,
+    its test, the gallery's `tile-sample.tsx` and `tile-session.ts`, its `kit.css` block, its
+    two photos and the 23 photos it re-tinted are back to main's; kept: the `MeasureTree` key
+    fix (a React error on `/kit`, §360). Undo: `git revert` of that commit — the Tile is at
+    `fca2b210`. (3) `/tune-rules` over `.claude/rules/design.md` and the memories, a table
+    first, after (1).
+
 ## What
 - The bar by action and the area as a filter (ADR-0063): `delta.md`.
 - Each place rebuilt in the real app from the kit pieces, one screen at a time, shown as photos

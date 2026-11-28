@@ -196,9 +196,9 @@ export function MeasureDays({
         <b className="n">{label}</b>
       </span>
       <span className="k-tdays">
-        {days.map((x) => {
+        {days.map((x, di) => {
           return (
-            <span key={x.d} className="day">
+            <span key={di + x.d} className="day">
               <span className="col">
                 {bands.map((b, i) => (
                   <span

@@ -34,7 +34,7 @@ order of every later design decision, so it is decided before round 1.
   opposite of «what he needs for every thing». Its interface inventory is kept inside A's Discover.
 
 ## Decision
-**A**, as written in `docs/spec/changes/2026-11-14-five-places/method.md` (§1–§6, §9, §10). It is
+**A**, as written in `docs/spec/changes/archive/2026-11-14-five-places/method.md` (§1–§6, §9, §10). It is
 his question answered by the standard methods he asked for, and it is the only option that makes
 «every object first» a check rather than a promise.
 

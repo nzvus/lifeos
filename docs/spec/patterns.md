@@ -73,6 +73,11 @@ A screen is only a composition of these pieces (PRD-18).
   (merge: none, so it is confirmed first); `undo` runs it. No per-feature archive/delete/merge
   actions. [n03, audit README §2] — Today: built (`core/verbs`); the 11 feature paths move to
   it type by type in phase 4.
+- PAT-13, since 25 Nov (his §311, 25 Nov: «si deve poter cambiare qualsiasi tile che apporta un
+  dato», «come per i titoli»): every tile that shows a stored value of the object is edited
+  where it is, on a tap, as the name — the tile becomes the kit `Field`, leaving saves, toast
+  «Salvato · Annulla». A learnt or computed tile edits the value it comes from (a «Di solito»
+  tile sets his own quantity, PAT-107), else it is no door to edit.
 
 ## 3. Object page and voce
 - **PAT-30** One piece per type at three levels (his «ap yc», 15 Nov; his «riusare le schede che si
@@ -94,6 +99,83 @@ A screen is only a composition of these pieces (PRD-18).
 - **PAT-33** The context line under an open voce is generic (MOD-53): its parts in words, one
   line beside it, never inside the number. Kit ✓ `ContextLine`.
 
+- **PAT-102** **One anatomy for every Box** (his §139, «yc» §141): the same zones in
+  the same order for every type, so what is common is always in one place — (1) the **head**: icon ·
+  name · value · voto chip (VIS-40, VIS-43); (2) the type's **one bar** (VIS-106); (3) the **voto
+  bar** (VIS-107); (4) **one sideways row** for the bar's mode, a choice (a cibo's marca: one chip
+  that opens its list, never its own row) and the actions (PAT-101); (5) the open **panel** of the
+  zone touched. A zone with nothing to say is left out, never kept empty; shut, a Box shows (1)
+  and a thin (2). Editing happens on the zone that shows the value (PAT-13): the parts' amounts in
+  (2)'s parts mode, with (3) recomputed as he types. WHEN a type's Box is drawn THEN its zones are
+  these, in this order, from `PlanBox` (§132), never placed by the type. [his 21 Nov, §139–§141]
+
+- **PAT-101** **The box's actions row** (his §135, «yc» 20 Nov): open, every Box draws
+  the actions of its object that `orca/actions.md` places «on its card» as one sideways row (the
+  `ChipRow` look, never wrapping, VIS-06), above the choices row (a cibo's marche) and the doors;
+  the head keeps at most its one short act (VIS-40). A value he steps (porzioni) is drawn **once**,
+  as its stepper in that row where the place can step it, else as the «× n» pill. A danger
+  verb is an icon at the row's end (Elimina = the trash icon, its word the aria-label), never a
+  word button. A **voce's** actions touch only that voce (a snapshot, ADR-0007: porzioni, righe,
+  ora, salta, elimina, «salva come pasto», «ripeti…»); a **catalog object's** are its life (MOD-20:
+  rinomina, collega, unisci, variante, parti da, archivia), the same row in its Elenco card —
+  `ObjectActions`' «Altro» becomes this row. The same for every type: a type gives its rows in
+  `actions.md`, never a hand-made button (PAT-81). WHEN a Box opens THEN its actions row comes
+  from `actions.md`, and no value shows twice. [his 20 Nov, proposal §135]
+
+- **PAT-103** **Kinship rows** (§157): open, a pasto's Box draws «Genitori» and
+  «Figli» as two sideways rows (VIS-06), each headed by its row icon and colour; a parent reads
+  «× k · name», k stepped in place (PAT-13); a kin chip's name is cut by its width; a «+» ends
+  each row and opens a search in place. «+ figlio» makes a copy of this pasto, named by the copy
+  rule, and scrolls the Elenco to it. Kit: ✗.
+
+- **PAT-104** **A voce's name is the door to its object** (his «yc», §156, §158):
+  open, the line naming the catalog object a voce came from («Gnocchi alla sorrentina») links to
+  that object's Box in the Elenco; a voce from no object has no such line. Kit: ✗.
+
+- **PAT-105** **The box as a grid** (his §169, §172): open, a Box is horizontal bands —
+  head (icon | title | value, + the mini voto shut) · bars and voto · parents and children · actions ·
+  the two halves «Nutrienti | Ingredienti» and the band one opens — each line the contour's own,
+  edge to edge; inside, cells as rounded tiles on a faint ground of the box's colour, one small
+  gap, no lines (his pick C, §176); colour only on icons and grounds; everything centred in its
+  cell; the kcal, the macros and «Micro» as six tiles in rows of three (kcal · proteine · carbo /
+  grassi · fibre · micro; his §178), text above and parts below; the kcal picked shows where they
+  come from, by macro and by ingredient; open, the head keeps only the title when the kcal has its
+  tile; the title's tile darker (his pick B, §180). Shut: the strip split by kinds with the mini
+  voto over it (§180). A parent's tile in its tone, the legend of the ingredients' grounds. Every row of cells, the two halves and the actions too, is tiles; whatever appears in the
+  box (a band, a search) is capped and scrolls inside (220 px a search, 320 a band). No «›» to the
+  thing's page: everything is in the box (his §130, §178; changes PAT-101). The bars and the two halves are one state: a macro
+  picked shows its kinds (bars and «Nutrienti»), none picked the ingredients. Kit: `PlanBox`
+  (`bands`), `IngredientTable`. Changes PAT-102's zone order (kin above the actions, his §161).
+  *Since the five-places change —* adds **the filter between misure and voto** (his §181, F1 + F3): a misura picked
+  lights the criteria it feeds (FD-51; `MISURA_FEEDS` in `features/food/lines-score.ts`) and dims
+  the rest, the 100-point bar too; a criterion picked lights the misure that feed it. Its piece of
+  each criterion (F2) waits for MOD-61 by nutrient. A picked misura's tile in its own colour.
+  «Micro»'s band starts with a «limiti» section (zuccheri liberi, grassi saturi, sale against the
+  day's, FD-33; `mealLimits`).
+  *Since the five-places change —* adds (his §195, A4): a picked tile brings a row under it, in its colour, with what
+  «Come valutiamo» says of it (a criterion: its «why»; a misura: the criteria it counts in). A
+  touched or edited ingredient lights its pieces in every bar of the box, the rest dims (VIS-104
+  highlight; kit `part-light`).
+
+- **PAT-106** **An activity's cube** (his §284 «olap», Q-43 (a)): one tile whose
+  surface is the instrument, cut by pivot chips over its measures (volume · reps · load · e1RM ·
+  RIR · rest · time) × dimensions (set · esercizio · muscolo · time in the activity · activities
+  over time): **Le serie** (each set a bar on the activity's clock — length = load × reps, the last
+  time a ghost, the record a notch, the rest the gap, warm-up shaded, planned hatched), **Per
+  esercizio**, **Per muscolo** (against 10–20 sets a week, TR-25), **Nel tempo** (4 · 12 weeks),
+  **Confronta** (this ↔ the last of its scheda). A tap on a set, an esercizio or a muscle lights it
+  in every cut (A4); the chip opens on the cut that says most today (a record → Per esercizio; a
+  muscle under its band → Per muscolo). Replaces §283's columns. Order (Q-45 (a)): the session on
+  the branch with photos, then percorsi and passi, then the lanes.
+
+- **PAT-107** **«Di solito»** (Q-50 (a)): an object that has standards shows
+  them as the first tiles of its own value row (FactRow), no new frame: «Di solito» (or
+  «Di solito · tuo» when he set it), then a tile per context only where it differs from it
+  (Colazione 10 g · Cena 30 g); held, a tile becomes a field (PAT-13, his §241 (e)) and sets his
+  own value, which wins in every context. No tile without a use or a set value. Today: built for
+  ingredienti and marche in the Elenco's boxes (`features/library/boxes.tsx` `usualFacts`,
+  `library.ts` `usualOf`; his own = the cibo's `dose`); esercizi, misure, tragitti not yet.
+
 ## 4. Lists and search
 - **PAT-40** Every list is `List`: 8 rows, then the rest on one line that names every item («e
   altri 14: A · C · …», two lines at most) and opens in place (`Condensed`), its state kept per
@@ -102,6 +184,16 @@ A screen is only a composition of these pieces (PRD-18).
   «Pieni» and «Non contano», micros «A posto»). A list without names keeps «Mostra altri (n)».
   Kit ✓ (16 uses; Elenco names its rows). [UI-41, UI-100; his pick of 19 Nov «condensare
   l'informazione ma mostrarla anche interamente», «anche i "Non contano"»]
+  *Since the five-places change —* changes (his §239, «il sostituto di "mostra altri" come anche la versione vecchia,
+  fanno schifo… scorrere ad oltranza cliccando una tile che dice +10»): every `List` shows its first
+  10 rows, then a **«+10»** tile at its end (fewer when fewer are left: «+4»); each tap adds the
+  next ten to the page, until the list is whole. «Mostra altri (n)», «Mostra meno», the inner
+  scrolling box and the list's «e altri n: A · B · …» line go. The rows are already on the page (a
+  list reads them in its one request), so a tap asks the server nothing; no cap. Inside a piece
+  the condensed line stays (a voto's «Pieni» and «Non contano», micros «A posto»: `Condensed`).
+  VIS-110's one exception: the list's next rows sit at its end (they continue it, they do not
+  act on it; his pick, 21 Nov). The «+10» tile is **as wide as the list** (his W-09, 27 Nov:
+  «dovrebbe prendere tutto lo schermo in larghezza»; W-12).
 - **PAT-41** Every search is `Find`: one field, one matcher (accent-folding, aliases, typos),
   ranking «di solito a quest'ora» then use count then name; filters as chips; one typo forgiven
   from four letters on. For a short choice it may list every item with nothing typed (`all`,
@@ -109,6 +201,9 @@ A screen is only a composition of these pieces (PRD-18).
   to replace). [find.md, needs §3; change 2026-11-06-kit-patterns]
 - **PAT-42** Sort is a chip row of the type's declared sort keys, never a drop-down. Kit ✓
   `SortChips`.
+  *Since the five-places change —* adds (his §239, «"ordina per" e la tendina dovrebbero essere tiles sulla stessa
+  fascia»; §240 «puoi togliere "ordina per"»): the keys are one band of tiles, no label tile,
+  one row that scrolls sideways, never wraps; the Elenco's drop-down goes.
 - **PAT-43** Elenco of an area = its types as `List` sections + «Archiviati» + «Possibili
   doppioni» hint WHEN a detector finds some: the one name detector (`core/catalog/twins.ts`:
   the same words without accents, case, punctuation, small words or order) for every type, and

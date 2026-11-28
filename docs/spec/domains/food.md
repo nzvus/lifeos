@@ -33,6 +33,14 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
 - **FD-07** Snapshot specifics (MOD-11, ADR-0007): a food line copies the resolved values, compounds and
   `cents` (price per 100 g/ml on the day eaten). Sodium = salt ÷ 2.5 (EU label rule). [FOOD-26, ranges §4,
   costs §4] — Today: built (#318 for `cents`).
+- **FD-08** A value of an ingrediente or a marca is never refused for how it
+  sits with the others; a combination that cannot be is saved and marked **«da controllare»** with
+  its reason, on the values it involves: zuccheri > carboidrati; saturi > grassi; proteine +
+  carboidrati + grassi + fibre + sale > 100 g per 100 g; kcal more than 15 % and 15 kcal off 4·P + 4·C + 9·G +
+  2·F (when that is ≥ 20 kcal; his data, 24 Nov: basil, lemon juice, capers were 6–10 kcal off); a macro's kinds summing past its total; a vitamin or mineral above
+  10× its upper level (FD-40's UL) per 100 g. 0,5 g of label rounding is allowed on each sum.
+  NOVA and each value's own maximum stay hard limits (`checkFood`). | his §227 (2), his pick
+  §228 «Save, mark it», 21 Nov; Atwater factors (FAO 2003, fibre 2 kcal/g, Reg. 1169/2011 Annex XIV)
 
 ## 2. Meals in time
 - **FD-10** Role from the time when not chosen: pranzo from 11:00, spuntino from 15:00, cena from 18:30,
@@ -168,6 +176,12 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   FOOD-05, FOOD-44, objects §4 §5 §9.4; his «yc» q2, 20 Nov: his 52 assunzioni already point to pasti
   salvati] — Today: built on the flag (`core/food/intake.ts`); the move to pasti salvati in Deliver ④, with
   the dock and the search row that offer them (proposal §124).
+  *Since the five-places change —* adds (his §240, «togliere… le calorie dalle assunzioni»): an assunzione's row in the
+  Elenco shows no kcal.
+  *Since the five-places change —* adds (his «yc» on Q-30 (1)(4), 24 Nov): proposed, never forced; any compound of FD-65
+  joins the trigger. An assunzione lacks a role, a voto, the energy strip, kcal on its row and a
+  composer; it has a dose with its name, one tap, its compound's line on the day, «presa · non
+  presa» per day and an optional daily goal (OBJ-02's rows ATT-13, ATT-14, ATT-63, ATT-64).
 - **FD-65** **Composti**, a group beside Vitamine e Minerali, per 100 with its source, shown only where
   present: caffeine (mg), creatine (g), taurine (mg); another (beta-alanine, L-carnitine,
   glucuronolactone) joins only when a food of his carries it (PRD-02). Each is judged like a limit
