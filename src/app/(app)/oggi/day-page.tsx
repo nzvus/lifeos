@@ -45,13 +45,15 @@ import {
 } from "@/core/day";
 import { addDays, instantAt, localParts, logicalDay } from "@/core/engines/time";
 import { readSettings } from "@/core/account/settings";
-import { dockRow, readDock } from "@/core/account/dock";
+import { dockLeft, usualADay } from "@/core/account/dock";
 import { readPlace } from "@/core/account/place";
 import { weatherChips } from "@/app/_server/weather";
 import { WeatherCard } from "@/features/day/WeatherCard";
 import { skyOf } from "@/core/engines/environment";
-import { QuickIntakes } from "@/features/day/QuickIntakes";
-import { doseWords } from "@/features/day/intake-words";
+import { DayDock } from "@/features/day/DayDock";
+import { common } from "@/i18n/common";
+import { dayReadings, withStep } from "@/features/day/readings";
+import { takenOn } from "@/core/food/taken";
 import { startGym } from "../palestra/actions";
 import { ADD_ACTS, AddHead, AddHeadTile } from "../aggiungi/add-acts";
 import {
@@ -66,9 +68,10 @@ import { burnText, dayNow, rowBurns, tuneOf, withSpend } from "@/features/day/bu
 import { planTag, cycleWords, readDayPlans, writeDayPlan } from "@/core/plans";
 import { DayPlanBar } from "@/features/day/DayPlanBar";
 import { planRows } from "./plan-rows";
+import { readDayDock } from "./dock-data";
 import { skipStep } from "./[[...day]]/plan-actions";
 import { readExercises, readRoutines } from "@/core/training";
-import { readFoodChoices, readFoodEstimates, readIntakeUses } from "@/core/food/catalog";
+import { readFoodChoices, readFoodEstimates } from "@/core/food/catalog";
 import { dayByMeal, foodIds, mealL0 } from "@/features/day/nutrients";
 import {
   dayScore,
@@ -82,7 +85,7 @@ import {
   nightOf,
   nightWordsOf,
   sleepScore,
-  waterBox,
+  waterOf,
   waterGrown,
   weighGrown,
   sleepGrown,
@@ -96,6 +99,8 @@ import { weekRhythm } from "@/features/day/rhythm";
 import { sessionGrown, type Grown } from "@/features/day/session-grown";
 import { readVoceGrown } from "@/features/day/voce-grown-read";
 import { fromTag } from "@/features/day/from-tag";
+import { voceFace } from "@/features/day/voce-face";
+import { rowValue } from "@/features/day/voce-grown";
 import {
   caffeineDoses,
   compoundsOf,
@@ -125,6 +130,7 @@ import {
   setServings,
   setTime,
   logIntake,
+  logSteps,
   removePlanned,
   saveDockPins,
 } from "./[[...day]]/actions";
@@ -357,6 +363,7 @@ export async function DayPage({
         : null,
     ),
   ]);
+  const { stepOf, last: lastReading } = dayReadings(items);
   // A voce with no builder of its own grows its level-0 number by its ORCA row (PAT-108).
   const rowGrownOf = await readVoceGrown(db, owner, items, goals, date);
   const row = (i: (typeof items)[number]) => {
@@ -365,13 +372,22 @@ export async function DayPage({
     const mp = mealPortion(i, items, targets, kg, usual, nowMinute);
     const l0 = mealL0(i, targets, kinds, kg, micros, mp);
     // Its foods with amounts, kcal and cost: a meal shows them behind its «Cibi» door.
-    const d = details(i);
+    const made = stepOf.get(i.id);
+    // a reading's step from the one before, a tile in its box (ATT-160)
+    const step = {
+      key: "step",
+      label: common.slots.step!,
+      value: "+" + F.num(made ?? 0, ""),
+    };
+    const d = withStep(details(i), made === undefined ? null : step);
     const shown = {
       ...withCompounds(present(i), i, ctx),
       // A night in pieces: its box speaks for the whole night.
       ...(nightWordsOf(i, items, sctx) ?? {}),
     };
-    const burn = burnText(burns?.get(i.kind.key === "steps" ? "steps" : i.id), tune);
+    // the day's passi burn once, on the reading the day's count is read from (BD-40)
+    const passi = i.id === lastReading ? "steps" : "";
+    const burn = burnText(burns?.get(i.kind.key === "steps" ? passi : i.id), tune);
     const from = fromTag(i, plans.get(date)?.cycles, date);
     // An assunzione's dose (§273) or a weigh-in (§277) is its instrument: its words live in it,
     // not as pills or meta; only a previsto's ritmo tag stays.
@@ -380,22 +396,11 @@ export async function DayPage({
       weighGrown(i, sctx) ??
       sleepGrown(i, items, sctx) ??
       sessionGrown(i, sessionViews.get(i.id)?.cube);
-    const dose: Grown | null = own ?? rowGrownOf(i);
-    const pills = [
-      ...(dose ? [] : (shown.pills ?? [])),
-      // a builder of its own says its burn in its panel; a row-grown voce keeps the pill
-      ...(burn && !own ? [{ t: burn }] : []),
-      ...(from ? [from] : []),
-    ];
-    const { meta, pills: _p, members, ...bare } = shown;
+    // a builder of its own says its burn in its panel; a row-grown voce in its row's (ATT-98)
+    const dose: Grown | null = own ?? rowGrownOf(i, burn);
     return {
-      ...bare,
-      ...(meta && !dose ? { meta } : {}),
-      // a session's drawings of its exercises: its tiles name them when grown (§283)
-      ...(members && !dose?.facts && !dose?.cube ? { members } : {}),
-      ...(dose ? { gauge: dose.gauge } : {}),
-      ...(dose?.value && !bare.value ? { value: dose.value } : {}),
-      ...(pills.length > 0 ? { pills } : {}),
+      // no sentence, no pill: every fact a tile or in its panel (PAT-108, `voceFace`)
+      ...voceFace(shown, { own: l0 !== null, dose, from, head: rowValue(i) }),
       ...withScore(
         // the criteria carry «Come valutiamo»'s words, as in the Elenco (his §251; PAT-105)
         mealWhy(
@@ -499,33 +504,15 @@ export async function DayPage({
   const untimed = day.untimed.filter(notWater).map(row);
   const drinks = items.filter((i) => i.kind.key === "water" && i.status === "done");
   const lastDrink = Math.max(-1, ...drinks.map((i) => i.minute ?? -1));
-  // «Al volo» (FOOD-44): his most used «assunzioni», one tap each, on Oggi and Cibo.
-  const taken =
-    food && date <= today ? await readIntakeUses(db, owner, addDays(today, -28)) : null;
-  // «Al volo» (PAT-99): his pins first, then the «assunzioni» taken most in 28 days. With
-  // neither there is no row (and no «Modifica»): the foods are not read for nothing.
-  const pins = taken ? await readDock(db, owner) : [];
+  // the dock (PAT-99): what it holds whole; what is done for the day leaves it below
+  const {
+    dock,
+    intakeDays,
+    intakes,
+    whole: dockWhole,
+  } = await readDayDock(db, owner, { today, past: date <= today, food, area, choices });
   const cibi = choices.flatMap((c) =>
     c.foodId && !c.productId ? [{ id: c.key, name: c.name, uses: c.uses }] : [],
-  );
-  const intakes =
-    taken && (taken.size > 0 || pins.length > 0)
-      ? choices
-          .filter((c) => c.intake && c.foodId)
-          .map((c) => ({
-            foodId: c.foodId!,
-            name: c.name,
-            dose: doseWords(c.intake!.dose, c.unit, c.intake!.doseName),
-            ...(c.drawing ? { of: c.drawing } : {}),
-          }))
-          .sort((a, b) => a.name.localeCompare(b.name, "it"))
-      : [];
-  const guesses = intakes
-    .filter((c) => taken!.has(c.foodId))
-    .sort((a, b) => taken!.get(b.foodId)! - taken!.get(a.foodId)!)
-    .map((c) => c.foodId);
-  const quick = dockRow(pins, guesses, new Set(intakes.map((c) => c.foodId))).map((id) =>
-    intakes.find((c) => c.foodId === id)!,
   );
   // the water's value is its instrument, grown into the week's glasses when open (§276)
   const waterAt =
@@ -538,7 +525,10 @@ export async function DayPage({
           sctx,
         )
       : null;
-  const waterEntry = waterBox(items, sctx);
+  const waterNow = waterOf(items, sctx);
+  const waterEntry = waterNow.box;
+  // how many times each «assunzione» was taken on this day, against his usual (Q-96 (a))
+  const takenToday = takenOn(items);
   const water =
     date <= today && food
       ? {
@@ -765,18 +755,27 @@ export async function DayPage({
       </section>
       {/* The dock (PAT-99): the water's steps and his pins, stuck above the bar on every scroll
           position; the water's own box is in the day's times (it was at the top since P4). */}
-      {(water || intakes.length > 0) && (
-        <QuickIntakes
+      {dock && (
+        <DayDock
           day={date}
-          items={quick}
-          log={logIntake}
-          remove={removeEntry}
+          row={dockLeft(dockWhole, {
+            taken: takenToday,
+            usual: usualADay(intakeDays ?? []),
+            water: water ? { drunk: waterNow.drunk, need: waterNow.need } : null,
+          })}
+          whole={dockWhole}
           all={intakes}
-          pins={pins}
-          savePins={saveDockPins}
-          water={
-            water ? { label: String(water.entry.value ?? ""), add: water.add } : null
-          }
+          dock={dock}
+          steps={priced?.steps.total ?? null}
+          water={!!water}
+          actions={{
+            logIntake,
+            logSteps,
+            addWater: addWater.bind(null, date),
+            remove: removeEntry,
+            setNum: setVoceNum,
+            save: saveDockPins,
+          }}
         />
       )}
       {/* a sideways swipe anywhere goes to the day before or after (his §267 (e), PAT-54);

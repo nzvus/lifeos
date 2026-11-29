@@ -239,14 +239,18 @@ export async function swapPlannedStart(
 }
 
 /**
- * The day's live done entry of a kind logged once a day as a running total
- * (steps: the phone's count, activity.md §4), if any: a new value replaces it.
+ * The day's reading of a running total (passi, BD-40) at `at`, if any: its live done entry at
+ * that very minute, or — `at` null — the closing one, with no hour. A reading is the count at
+ * its minute: a new count for the same minute replaces it (two taps in one minute would be
+ * two readings with no order between them); a count at another minute is a reading of its
+ * own, never a replacement (ACT-19).
  */
-export async function dailyTotalOf(
+export async function readingOf(
   db: Db,
   owner: Owner,
   kind: string,
   day: IsoDate,
+  at: Date | null,
 ): Promise<string | null> {
   const [row] = await db
     .select({ id: entries.id })
@@ -257,6 +261,7 @@ export async function dailyTotalOf(
         eq(entries.kind, kind),
         eq(entries.day, day),
         eq(entries.status, "done"),
+        at ? eq(entries.startAt, at) : isNull(entries.startAt),
         isNull(entries.deletedAt),
       ),
     )

@@ -41,6 +41,27 @@ describe("a voce grown by its ORCA row (PAT-108; types-left §4, his §273–§2
     expect(g?.at?.name).toBe("Ne mancano");
   });
 
+  it("its burn is said in its panel, never as a pill (ATT-98, VIS-111)", () => {
+    const facts = (burn: string | null) => {
+      const g = voceGrown(
+        item("steps", { steps: "9000" }),
+        before([12000, 7000, 10000]),
+        aim(10000),
+        DAY,
+        burn,
+      );
+      const p = panels(g).find((x) => x.p === "facts");
+      return p && "facts" in p ? p.facts : [];
+    };
+    // the number on one line, its unit with its word (VIS-11; 72 px wide at 320)
+    expect(facts("≈ 250\u00a0kcal").at(-1)).toEqual({
+      v: "≈\u00a0250",
+      w: "kcal di dispendio",
+    });
+    // a reading that does not speak for the day says none (BD-40)
+    expect(facts(null).map((f) => f.w)).not.toContain("kcal di dispendio");
+  });
+
   it("a weekday goal judges its own days only: a Saturday is never amber", () => {
     // 27 Nov 2026 is a Friday; the 21st and 22nd are Saturday and Sunday
     const week = before([9000, 9000, 9000, 9000, 2000, 2000]);

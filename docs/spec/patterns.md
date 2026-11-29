@@ -204,13 +204,17 @@ A screen is only a composition of these pieces (PRD-18).
   rows: its level-0 value tile shut; open, that value's `Andamento` panel from four data
   points, its stored fields as `FactRow` tiles, what every voce has (OBJ-79) as tiles, one
   actions row — no sentence, no page (Q-79 (a), 29 Nov). A new look is never part of it
-  (PRD-30). — Today: built for 11 types
+  (PRD-30). — Today: built for 12 types
   (`features/box/plan.ts` `planBox`, `HANDS`; kit `PlanBox` `misure` · `instruments` ·
-  `facts` · `bands`); 11 baseline lines; two holes still take a drawing (`halves.panel`,
-  `MealBox`'s `ingredients`); every voce of the day is on it (types-left round 2: tragitto,
-  passi, come stai… by `day/voce-grown.ts`; its photos never had his word: stop B was
-  overtaken by the review, Q-82 (a)); a voce's numbers are changed on their tiles (#412);
-  the «scale · flag · note» words are not (BACKLOG «Ready», step 5).
+  `facts` · `bands`; the percorso: `features/library/route-box.tsx`, `HANDS.route`); 8
+  baseline lines; two holes still take a drawing (`halves.panel`, `MealBox`'s
+  `ingredients`); every voce of the day is on it (`day/voce-grown.ts`), and a voce that is not
+  a pasto shows no sentence and no pill — a previsto's origin alone (ATT-143) — by one rule
+  at the door (`features/day/voce-face.ts`): its contesto is a tile (ATT-144), the passi's
+  burn a fact of their panel (ATT-98), every field a box shows has its word (`day/words.ts`);
+  its photos had his word at movimento's stop B (his «yc», 29 Nov); a voce's numbers are
+  changed on their tiles (#412); the «scale · flag · note» words are not (BACKLOG «Ready»,
+  step 5).
 
 ## 4. Lists and search
 - **PAT-40** Every list is `List`: 8 rows, then the rest on one line that names every item («e
@@ -298,11 +302,27 @@ A screen is only a composition of these pieces (PRD-18).
   unknown thing becomes a stima object at once (FD-92). [his 20 Nov «on place negli stessi posti in
   cui si visualizza… togliessimo quell'orribile bottone +», reframe §15] Kit: `Capture` and
   `/aggiungi` to remove ✗ (Deliver ④).
-- **PAT-99** The dock («Al volo»): one strip stuck above the bar on Oggi: the water drunk with +250
-  and +500, then what he pinned, in his order, then the app's guesses up to four chips, sideways.
-  WHEN he taps «Modifica» THEN a sheet lists the pins («Su», «Togli») and the other assunzioni
-  («Fissa»); each tap saves. Pins live in his settings. The one shortcut kept (his «yc», §113).
-  Kit: ✗.
+- **PAT-99** **The dock («Al volo») is what is still worth a tap today** (his 29 Nov: «il dock
+  va completamente ripensato e deve essere modificabile e personalizzabile… una specie di
+  consiglio»): one strip stuck above the bar on Oggi, a chip for each thing — an assunzione at
+  its dose, the day's passi, the water — sideways, none with a fixed place or width (a long
+  name is cut by its width; the water leads nothing). A chip is its drawing, its name, the
+  count now when it has one, what a tap adds; one tap logs, the toast says it with «Annulla».
+  **A chip leaves when its thing is done for the day**: an assunzione taken as many times as
+  he usually takes it in a day (MOD-51's standard: the median of the days he took it, from 3
+  days up, else once), the water once the day's need is drunk; the passi stay — a count is
+  never done. The row: what he put in, in his order; then, unless he took them out, the
+  assunzioni taken most in 28 days (up to four in the row), the passi, the water. WHEN he
+  taps «Modifica» THEN he changes what is in it, its order and each step (passi a tocco,
+  100…5 000 by hundreds, 500 at first; the water 250 or 500 ml); each tap saves; all of it
+  lives in his settings. The one shortcut kept (his «yc», §113). **The edit is the strip
+  itself, never a sheet** (his «yc» on Q-98 (a), 29 Nov; rule 05): its chip is held at the
+  strip's right edge, outside the sideways row (VIS-110), and reads «Fatto» while on; every
+  chip is then «‹» (one place earlier) · its name · «×» (out), and above the strip sit what is
+  outside, each led by «+», and each step of a thing in the dock as a tile (− n +). Kit:
+  `Dock` ✓. — Today: built (`packages/kit/src/Dock.tsx`, `features/day/DayDock.tsx`,
+  `core/account/dock-row.ts`); accepted «per ora» — the dock is redone with adding as a whole
+  at step 5 (every chip's amount his, its own search and add: his W-26, 29 Nov).
 - **PAT-100** **One grammar, three spots** (his §112–§113; `round-1.md` D3): on the thing's card —
   change, skip, start from, merge, archive, drill, compare, why; where it will show — at a time on
   the rail, at the head of a list or of a card's parts (never at the end, VIS-110); two named shortcuts — the dock (PAT-99) and

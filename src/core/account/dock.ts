@@ -1,55 +1,57 @@
 /**
  * core/account/dock.ts — the dock he edits (PAT-99, his O5 «dovrei essere in grado di
- * personalizzarla»): the «assunzioni» he pinned to «Al volo», in his order, kept in the
- * settings' prefs (`dock`). The app's guesses fill what is left of the row.
+ * personalizzarla»; rethought on his 29 Nov: «il dock va completamente ripensato e deve essere
+ * modificabile e personalizzabile»). The dock is what is still worth a tap today: the day's
+ * passi, the water, the «assunzioni» — each a thing with no fixed place. What he put in it, in
+ * his order (`dock`), what he took out (`dockOff`: never guessed back) and each thing's step
+ * (`dockStep`) are kept in the settings' prefs. The rules are pure, in `dock-row.ts`.
  */
 import { eq, sql } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { settings } from "../db/schema";
 import type { Owner } from "../identity/owner";
 
-/** More than this is a list, not a dock. */
-export const DOCK_MAX = 8;
-/** The row's length while he pinned fewer: the guesses fill it up to here. */
-export const DOCK_ROW = 4;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { cleanPins, cleanStep, type Dock } from "./dock-row";
 
-/** Pure: what was stored or sent, as pins — ids only, once each, at most `DOCK_MAX`. */
-export function cleanPins(raw: unknown): string[] {
-  if (!Array.isArray(raw)) return [];
-  const ids = raw.filter((x): x is string => typeof x === "string" && UUID.test(x));
-  return [...new Set(ids)].slice(0, DOCK_MAX);
-}
+export * from "./dock-row";
 
-/**
- * Pure: the row. His pins first, in his order, skipping one that is no longer an «assunzione»
- * (archived, deleted); then the guesses he did not pin, until the row has `DOCK_ROW` chips.
- */
-export function dockRow(
-  pins: readonly string[],
-  guesses: readonly string[],
-  known: ReadonlySet<string>,
-): string[] {
-  const mine = pins.filter((id) => known.has(id));
-  const rest = guesses.filter((id) => known.has(id) && !mine.includes(id));
-  return [...mine, ...rest.slice(0, Math.max(0, DOCK_ROW - mine.length))];
-}
+const prefsOf = (row: { prefs: unknown } | undefined) =>
+  (row?.prefs ?? {}) as Record<string, unknown>;
 
-export async function readDock(db: Db, owner: Owner): Promise<string[]> {
+export async function readDock(db: Db, owner: Owner): Promise<Dock> {
   const [row] = await db
     .select({ prefs: settings.prefs })
     .from(settings)
     .where(eq(settings.userId, owner.id));
-  return cleanPins((row?.prefs as Record<string, unknown> | undefined)?.["dock"]);
+  const p = prefsOf(row);
+  return {
+    pins: cleanPins(p["dock"]),
+    off: cleanPins(p["dockOff"]),
+    step: cleanStep(p["dockStep"]),
+  };
 }
 
-export async function saveDock(db: Db, owner: Owner, pins: unknown): Promise<string[]> {
-  const clean = cleanPins(pins);
-  const json = JSON.stringify(clean);
-  const value = sql`jsonb_set(coalesce(${settings.prefs}, '{}'::jsonb), '{dock}', ${json}::jsonb)`;
+/** Saves the whole dock next to what the prefs hold; answers it as kept. */
+export async function saveDock(db: Db, owner: Owner, dock: unknown): Promise<Dock> {
+  const d = (typeof dock === "object" && dock !== null ? dock : {}) as Record<
+    string,
+    unknown
+  >;
+  const pins = cleanPins(d["pins"]);
+  const clean: Dock = {
+    pins,
+    // what he put back is no longer out
+    off: cleanPins(d["off"]).filter((id) => !pins.includes(id)),
+    step: cleanStep(d["step"]),
+  };
+  const stored = { dock: clean.pins, dockOff: clean.off, dockStep: clean.step };
+  const json = JSON.stringify(stored);
   await db
     .insert(settings)
-    .values({ userId: owner.id, prefs: { dock: clean } })
-    .onConflictDoUpdate({ target: settings.userId, set: { prefs: value } });
+    .values({ userId: owner.id, prefs: stored })
+    .onConflictDoUpdate({
+      target: settings.userId,
+      set: { prefs: sql`coalesce(${settings.prefs}, '{}'::jsonb) || ${json}::jsonb` },
+    });
   return clean;
 }

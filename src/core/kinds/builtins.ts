@@ -147,7 +147,14 @@ export const BUILTIN_KINDS: readonly KindInput[] = [
         choices: ["walk", "run", "bike", "bus", "train", "car", "mixed"],
       },
       { key: "distanceKm", type: "number", unit: "km", min: 0, max: 1000 },
-      { key: "walkingM", type: "integer", unit: "m", min: 0, max: 100000 },
+      {
+        key: "walkingM",
+        type: "integer",
+        unit: "m",
+        min: 0,
+        max: 100000,
+        question: "name",
+      },
     ],
   },
   {
@@ -160,9 +167,9 @@ export const BUILTIN_KINDS: readonly KindInput[] = [
     subcategory: "steps",
     fields: [
       { key: "steps", type: "integer", min: 0, max: 100000, running: true },
-      { key: "walkingMin", type: "duration", unit: "min", min: 0, question: "reach" },
+      { key: "walkingMin", type: "duration", unit: "min", min: 0, question: "name" },
       // Hours on one's feet today (energy-day.md §4): a number; the old level stays for old days.
-      { key: "onFeetH", type: "number", unit: "h", min: 0, max: 16 },
+      { key: "onFeetH", type: "number", unit: "h", min: 0, max: 16, question: "name" },
       { key: "level", type: "choice", choices: ["sitting", "mixed", "on_feet"] },
     ],
   },

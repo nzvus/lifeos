@@ -6,16 +6,16 @@
  * weekday goal), each day a cell of the strip. Pure.
  */
 import { F, type BoxEntry } from "@lifeos/kit";
-import { largestByDay } from "@/core/engines/signals";
+import { totalByDay } from "@/core/engines/signals";
 import { isoWeekday } from "@/core/engines/time";
 
 export function stepsDomain(
   days: readonly string[],
-  steps: readonly { day: string; n: number }[],
+  steps: readonly { day: string; n: number; at?: number | null }[],
   goal: { value: number; weekdaysOnly: boolean } | null,
 ): BoxEntry | null {
-  // several readings a day are never summed: the day's is the largest (BD-40)
-  const by = new Map(largestByDay(steps).map((s) => [s.day, s.n]));
+  // several readings a day are never summed: the day's is the last by its hour (BD-40)
+  const by = new Map(totalByDay(steps).map((s) => [s.day, s.n]));
   const logged = days.filter((d) => by.has(d));
   if (logged.length === 0) return null;
   const mean = logged.reduce((a, d) => a + by.get(d)!, 0) / logged.length;

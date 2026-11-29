@@ -19,6 +19,7 @@ export function MisuraNumber({
   label,
   save,
   open = false,
+  still = false,
   onDone,
 }: {
   value: number;
@@ -29,6 +30,8 @@ export function MisuraNumber({
   save: (value: number) => Promise<string | null>;
   /** Already a field (its cell was held, `MisuraCell`); `onDone` when it shuts. */
   open?: boolean;
+  /** Drawn open for a photo (the gallery): it never takes the focus, so the page stays put. */
+  still?: boolean;
   onDone?: () => void;
 }) {
   const [editing, setEditingRaw] = useState(open);
@@ -69,6 +72,7 @@ export function MisuraNumber({
       defaultValue={F.input(value, 1)}
       aria-label={aria}
       {...field}
+      autoFocus={!still}
     />
   );
 }

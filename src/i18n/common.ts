@@ -29,6 +29,32 @@ export const common = {
     none: "Nessun risultato con queste parole.",
     empty: "Ancora niente qui.",
   },
+  /** The dock, «Al volo» (PAT-99): its chips' words and what he edits. */
+  dock: {
+    title: "Al volo",
+    edit: "Modifica",
+    steps: "Passi",
+    water: "Acqua",
+    failed: "Non è stato salvato. Riprova.",
+    eachTap: "A ogni tocco",
+    stepsStep: "Passi a tocco",
+    waterStep: "Acqua a tocco",
+    inside: "Nel dock",
+    outside: "Fuori dal dock",
+    backOf: (name: string) => "Sposta " + name + " un posto prima",
+    outOf: (name: string) => "Togli " + name + " da Al volo",
+    putOf: (name: string) => "Metti " + name + " in Al volo",
+    less: (label: string, by: number) => label + ": meno " + by,
+    more: (label: string, by: number) => label + ": più " + by,
+    intakeTap: (name: string, dose: string) => "Segna " + name + ", " + dose,
+    waterTap: (ml: number) => "Aggiungi " + ml + " ml di acqua",
+    stepsTap: (count: number | null, step: number) =>
+      "Passi" +
+      (count === null ? "" : " " + count) +
+      ": aggiungi " +
+      step +
+      "; tieni premuto per scrivere il numero",
+  },
   /** The doors of an open voce («Oggi a livelli», VIS-40): one panel at a time. */
   doors: {
     nutrients: "Nutrienti",
@@ -42,6 +68,7 @@ export const common = {
   levels: { day: "Nella giornata", meal: "Il pasto" },
   /** A Box's slots by their key in the plan (`core/engines/view/box.ts`; Deliver ③, §132). */
   slots: {
+    step: "Da prima",
     nutrients: "Nutrienti",
     nova: "NOVA",
     e1rm: "e1RM",

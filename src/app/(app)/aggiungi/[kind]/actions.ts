@@ -13,7 +13,7 @@ import { dayMinute } from "@/core/day";
 import {
   checkEntry,
   createEntry,
-  dailyTotalOf,
+  readingOf,
   statusAt,
   updateEntry,
 } from "@/core/entries";
@@ -44,10 +44,11 @@ export async function saveEntry(prev: SaveState, data: FormData): Promise<SaveSt
   );
   const checked = checkEntry(kind, asked, ctx.clock);
   if (!checked.ok) return again(errorWords(checked.errors));
-  // Steps are the phone's total so far: a new count replaces the day's, never adds to it.
+  // Passi are readings of the phone's count (BD-40, ACT-19): a count replaces the reading of
+  // its own minute (with no hour: the day's closing one); at another minute it is its own row.
   const total =
     kind.key === "steps" && checked.entry.status === "done"
-      ? await dailyTotalOf(db, owner, "steps", checked.entry.day)
+      ? await readingOf(db, owner, "steps", checked.entry.day, checked.entry.startAt)
       : null;
   if (total) await updateEntry(db, owner, total, checked.entry, managedFields(kind));
   else await createEntry(db, owner, asNap(checked.entry, ctx.clock.timeZone));

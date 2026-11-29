@@ -9,7 +9,7 @@
 import { and, count, eq, gte, inArray, isNull } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { catalogItems, catalogValues, entries, entryValues } from "../db/schema";
-import type { IsoDate } from "../engines/time";
+import { instantAt, localParts, type DayClock, type IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 
 export const MODES = ["walk", "run", "bike", "bus", "train", "car", "mixed"] as const;
@@ -175,6 +175,25 @@ export async function readRoutes(db: Db, owner: Owner, since: IsoDate): Promise<
       uses: uses.find((u) => u.itemId === i.id)?.n ?? 0,
     }))
     .sort((a, b) => b.uses - a.uses || a.name.localeCompare(b.name, "it"));
+}
+
+/**
+ * Pure: when a tragitto logged with one tap ends (ACT-18 «on the rail at its hour»; BD-43: a
+ * span). Asked at a minute of the day (an empty time of the rail): it starts there and lasts
+ * its minutes. Else it ends now — on another day, at this same hour of it.
+ */
+export function tripEnd(o: {
+  day: IsoDate;
+  today: IsoDate;
+  at: number | null;
+  minutes: number;
+  now: Date;
+  clock: DayClock;
+}): Date {
+  if (o.at !== null)
+    return new Date(instantAt(o.day, o.at, o.clock).getTime() + o.minutes * 60_000);
+  if (o.day === o.today) return o.now;
+  return instantAt(o.day, localParts(o.now, o.clock.timeZone).minute, o.clock);
 }
 
 /** Logs a trip along a route, ending at `end` and lasting `minutes`; its id. */

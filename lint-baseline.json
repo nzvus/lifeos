@@ -42,11 +42,6 @@
       "count": 2
     }
   },
-  "src/app/(app)/aggiungi/tragitto/page.tsx": {
-    "lifeos/no-raw-form": {
-      "count": 1
-    }
-  },
   "src/app/(app)/kit/page.tsx": {
     "lifeos/no-inline-style": {
       "count": 7

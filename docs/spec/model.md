@@ -284,8 +284,11 @@ assunzione is a pasto salvato logged with its dose (FD-64; the `intake_item` fla
   a lane is named by its quantity (Q-89 (a)). WHEN a signal's total on its frame is shown THEN
   it equals its parts read by its way of growing, at every hour. WHEN a signal has under three
   placed parts in the day THEN what is read from their distribution says «non so». — Today:
-  not built (water, caffeina, creatina each have their own formula; `core/kinds/signals.ts`
-  is read by one test).
+  partial — the engine is built (`core/engines/signals`: by sum, by reading, by decay, by
+  rate, the state); its first readers are the day's steps, the spend by the hour and
+  movimento (`core/energy/day.ts` `daySteps`, `hours.ts` `dayHours`); water, caffeina,
+  creatina and the day's kcal curve still have their own formula (steps 5, 7; caffeine's is
+  tested equal to the engine's decay); `core/kinds/signals.ts` is read by one test.
 
 ## 7. Time relations
 - **MOD-60** Relations are declared on types and computed, never typed: before/after with a gap

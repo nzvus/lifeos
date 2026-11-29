@@ -20,7 +20,7 @@
 | ACT-16 | OBJ-07 | log | Palestra: «Inizia» / done on the serie row | PAT-63 |
 | ACT-17 | OBJ-07 | change | Palestra: reps and load as steppers on the row | PAT-13 |
 | ACT-18 | OBJ-08 | log | on the rail at its hour, from a percorso in the search row | BD-43, reframe §15 |
-| ACT-19 | OBJ-09 | log | a reading at its hour, in place (the dock or the passi tile); never a sum of taps | BD-40, Q-84 (a) 29 Nov |
+| ACT-19 | OBJ-09 | log | a reading at its minute, from the dock: a tap is the count shown plus his step, held the count is typed whole; a reading is the count at its minute (a second tap in that minute changes it); stored and read as readings, never a sum of taps — a count typed again lower corrects them | BD-40, Q-84 (a), his 29 Nov «per intero, ma anche con incrementi» |
 | ACT-20 | OBJ-10 | log | on the rail at its hour, or the pesata card | reframe §15 |
 | ACT-21 | OBJ-10 | compare | the weight card in il tempo widened: trend, the obiettivo's fan | BD-01, bars-study §22.8 |
 | ACT-22 | OBJ-12 | log | on the rail: bed and wake as the night's stretch | BD-50 |

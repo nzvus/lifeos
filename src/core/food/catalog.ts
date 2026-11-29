@@ -570,14 +570,18 @@ export async function readEstimateSources(
   return out;
 }
 
-/** How often each item was logged as an «assunzione» since `since` (the «Al volo» row, FOOD-44). */
-export async function readIntakeUses(
+/**
+ * Each «assunzione» by the day since `since`: how many times it was taken that day (the dock,
+ * PAT-99: its uses rank the guesses, its days say how often a day he usually takes it).
+ */
+export async function readIntakeDays(
   db: Db,
   owner: Owner,
   since: IsoDate,
-): Promise<Map<string, number>> {
+): Promise<{ itemId: string; day: IsoDate; n: number }[]> {
+  const times = sql<number>`count(*)::int`;
   const rows = await db
-    .select({ itemId: entryLines.itemId, n: sql<number>`count(*)::int` })
+    .select({ itemId: entryLines.itemId, day: entries.day, n: times })
     .from(entryLines)
     .innerJoin(
       entries,
@@ -592,6 +596,20 @@ export async function readIntakeUses(
         gte(entries.day, since),
       ),
     )
-    .groupBy(entryLines.itemId);
-  return new Map(rows.flatMap((r) => (r.itemId ? [[r.itemId, r.n] as const] : [])));
+    .groupBy(entryLines.itemId, entries.day);
+  return rows.flatMap((r) =>
+    r.itemId ? [{ itemId: r.itemId, day: r.day, n: r.n }] : [],
+  );
+}
+
+/** How often each item was logged as an «assunzione» since `since` (the «Al volo» row, FOOD-44). */
+export async function readIntakeUses(
+  db: Db,
+  owner: Owner,
+  since: IsoDate,
+): Promise<Map<string, number>> {
+  const uses = new Map<string, number>();
+  for (const d of await readIntakeDays(db, owner, since))
+    uses.set(d.itemId, (uses.get(d.itemId) ?? 0) + d.n);
+  return uses;
 }

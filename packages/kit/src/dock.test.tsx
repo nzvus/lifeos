@@ -1,0 +1,122 @@
+import { describe, expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Dock, type DockChip, type DockEdit } from "./Dock";
+
+const tap = () => {};
+const chips: DockChip[] = [
+  {
+    key: "c",
+    name: "Caffè",
+    step: "1 capsula",
+    aria: "Segna Caffè, 1 capsula",
+    onTap: tap,
+  },
+  {
+    key: "p",
+    name: "Passi",
+    value: "4.200",
+    step: "+500",
+    aria: "Passi 4.200: aggiungi 500",
+    onTap: tap,
+    whole: { value: 4200, save: async () => null },
+  },
+  { key: "w", name: "Acqua", step: "+250 ml", aria: "Aggiungi 250 ml", onTap: tap },
+];
+
+describe("Dock (PAT-99: what is still worth a tap today, no fixed place; his 29 Nov)", () => {
+  it("one chip per thing in the order given, each its name and what a tap adds", () => {
+    const html = renderToStaticMarkup(<Dock label="Al volo" chips={chips} />);
+    expect(html).toContain('aria-label="Al volo"');
+    expect(html.match(/k-dockchip/g)).toHaveLength(3);
+    expect(html.indexOf("Caffè")).toBeLessThan(html.indexOf("Passi"));
+    expect(html.indexOf("Passi")).toBeLessThan(html.indexOf("Acqua"));
+    expect(html).toContain("1 capsula");
+    expect(html).toContain("+250 ml");
+  });
+
+  it("a count is on its chip, and only that chip is held to type it whole (PAT-13)", () => {
+    const html = renderToStaticMarkup(<Dock label="Al volo" chips={chips} />);
+    expect(html.match(/k-dockv/g)).toHaveLength(1);
+    expect(html).toContain('<span class="k-dockv">4.200</span>');
+    expect(html.match(/k-hold/g)).toHaveLength(1);
+  });
+
+  it("held, the count is a field where it was, with its number", () => {
+    const html = renderToStaticMarkup(
+      <Dock label="Al volo" chips={[{ ...chips[1]!, open: true }]} />,
+    );
+    expect(html).toContain('role="group"');
+    expect(html).toContain('class="k-misin"');
+    expect(html).toContain('value="4200"');
+  });
+
+  const edit = (on: boolean): DockEdit => ({
+    label: "Modifica",
+    done: "Fatto",
+    on,
+    onToggle: tap,
+    inside: [
+      { key: "c", name: "Caffè" },
+      { key: "p", name: "Passi" },
+    ],
+    outside: [{ key: "k", name: "Creatina", step: "3 g" }],
+    steps: [
+      {
+        key: "p",
+        label: "Passi a tocco",
+        shown: "+100",
+        more: { aria: "Passi a tocco: più 100", onClick: tap },
+      },
+    ],
+    onBack: tap,
+    onOut: tap,
+    onPut: tap,
+    words: {
+      inside: "Nel dock",
+      outside: "Fuori dal dock",
+      steps: "A ogni tocco",
+      back: (n) => "Sposta " + n + " un posto prima",
+      out: (n) => "Togli " + n,
+      put: (n) => "Metti " + n,
+    },
+  });
+
+  it("the edit's chip is outside the sideways row (VIS-110); with nothing left and no edit, no strip", () => {
+    const html = renderToStaticMarkup(
+      <Dock label="Al volo" chips={chips} edit={edit(false)} />,
+    );
+    // the row shuts before the chip: never the row's last child, where it moves with its length
+    const row = html.slice(html.indexOf('class="k-dockrow"'), html.indexOf("k-dockedit"));
+    expect(row).toContain("Acqua");
+    expect(row).toContain("</div>");
+    expect(html).toContain('aria-pressed="false"');
+    expect(html).not.toContain("Fuori dal dock");
+    expect(renderToStaticMarkup(<Dock label="Al volo" chips={[]} />)).toBe("");
+    // every thing done for the day: the strip stays for its edit
+    expect(
+      renderToStaticMarkup(<Dock label="Al volo" chips={[]} edit={edit(false)} />),
+    ).toContain("Modifica");
+  });
+
+  it("the edit in place (Q-98 (a), rule 05): the strip is its own edit, no sheet", () => {
+    const html = renderToStaticMarkup(
+      <Dock label="Al volo" chips={chips} edit={edit(true)} />,
+    );
+    expect(html).not.toContain("k-sheet");
+    // the chips no longer log: each is a group with «×», and «‹» on all but the first
+    expect(html).not.toContain("Segna Caffè");
+    expect(html.match(/Togli (Caffè|Passi)/g)).toHaveLength(2);
+    expect(html).not.toContain("Sposta Caffè");
+    expect(html).toContain("Sposta Passi un posto prima");
+    // what is outside, led by «+», above the strip; the steps as tiles above them
+    expect(html).toContain('aria-label="Metti Creatina"');
+    expect(html.indexOf("A ogni tocco")).toBeLessThan(html.indexOf("Fuori dal dock"));
+    expect(html.indexOf("Fuori dal dock")).toBeLessThan(html.indexOf("Nel dock"));
+    // a step at its end cannot go further
+    expect(html).toMatch(/<button type="button" aria-label="Passi a tocco" disabled="">/);
+    expect(html).toContain('aria-label="Passi a tocco: più 100"');
+    // the way out is where the way in was
+    expect(html).toContain('aria-pressed="true"');
+    expect(html).toContain(">Fatto<");
+  });
+});

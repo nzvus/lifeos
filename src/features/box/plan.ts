@@ -125,11 +125,15 @@ const HANDS: Record<string, Record<string, Shape>> = {
     cube: "cube",
   },
   routine: { exercises: "words" },
+  // a percorso: its modo and its numbers, each a tile changed where it is (Q-100 (a))
+  route: { mode: "tile", distanceKm: "tile", durationMin: "tile", walkingM: "tile" },
   // the day's pasto: its `Nutrients` are `MealBox`'s own misure
   meal: { limits: "nutrients", servings: "word", context: "words" },
   // the Elenco's pasto
   recipe: { lines: "nutrients", servings: "word", context: "words", kin: "kin" },
   water: { week: "panel", drinks: "steps" },
+  // a reading's step from the one before (ATT-160)
+  steps: { step: "tile" },
   intake: { compound: "panel", cost: "tile", servings: "tile" },
   weigh_in: { weightKg: "panel" },
   sleep: { hours: "panel" },
@@ -139,11 +143,15 @@ const HANDS: Record<string, Record<string, Shape>> = {
   // a type the registry does not hold (his own tracker): each value a tile
   [VOCE]: { field: "tile" },
 };
-/** What every voce's box hands (OBJ-79): its nota a tile band, stima and origine tiles. */
+/**
+ * What every voce's box hands (OBJ-79): its nota a tile band, stima, origine and contesto
+ * tiles.
+ */
 const EVERY_VOCE: Record<string, Shape> = {
   note: "note",
   estimate: "tile",
   origin: "tile",
+  context: "tile",
 };
 /**
  * The slot a voce's value is under when its tile grows in its box (his §273, §277; Q-33): an

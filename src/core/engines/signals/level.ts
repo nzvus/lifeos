@@ -86,15 +86,25 @@ export function readingTotal(
 }
 
 /**
- * Readings of a running total with no hour to order them (a period's rows): one a day, the
- * largest — the last read, since the count only grows (BD-40). Never their sum.
+ * A period's readings of a running total (BD-40): one a day, as the day reads it without its
+ * spans (`readingTotal`) — the last reading by its hour, so a count typed again lower corrects
+ * the taps before it (ACT-19), or the closing one (no hour; the largest of them) when it
+ * holds more. Never their sum.
  */
-export function largestByDay<T extends { day: string; n: number }>(
+export function totalByDay<T extends { day: string; n: number; at?: number | null }>(
   rows: readonly T[],
 ): T[] {
-  const by = new Map<string, T>();
-  for (const r of rows) if (!by.has(r.day) || by.get(r.day)!.n < r.n) by.set(r.day, r);
-  return [...by.values()];
+  const by = new Map<string, { last: T | null; closing: T | null }>();
+  for (const r of rows) {
+    const d = by.get(r.day) ?? { last: null, closing: null };
+    if (r.at == null) {
+      if (!d.closing || d.closing.n < r.n) d.closing = r;
+    } else if (!d.last || d.last.at! <= r.at) d.last = r;
+    by.set(r.day, d);
+  }
+  return [...by.values()].map(({ last, closing }) =>
+    !last || (closing && closing.n > last.n) ? closing! : last,
+  );
 }
 
 /** The placed readings in time order, each with the step from the one before (his «incrementi»). */

@@ -20,6 +20,8 @@ const LABEL = {
 };
 
 export const objects = {
+  /** A percorso's box: its map, a link in its actions row. */
+  route: { maps: "Mappa" },
   values: "Valori",
   name: "Nome",
   yes: "sì",
@@ -63,7 +65,8 @@ export const objects = {
     food: { ...LABEL, dose: "Di solito (tuo)", group: "Gruppo" },
     product: LABEL,
     route: {
-      mode: "Mezzo",
+      // one word with the day's tile (`day/words.ts`, the ORCA row «modo»)
+      mode: "Modo",
       distanceKm: "Distanza",
       durationMin: "Durata",
       walkingM: "A piedi",

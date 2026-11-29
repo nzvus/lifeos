@@ -7,8 +7,10 @@ import type { BoxEntry } from "@lifeos/kit";
 import type { AddAct } from "./rank";
 import type { AddTarget } from "./search";
 
-/** A door: a kind or a new object, opened by its address. */
-export type AddDoor = { key: string; href: string; entry: BoxEntry };
+/** A door: a kind or a new object, opened by its address — or a row that acts in place. */
+export type AddDoor = { key: string; entry: BoxEntry } & (
+  { href: string; act?: undefined } | { act: AddAct; href?: undefined }
+);
 
 export type AddView = {
   day: string;
@@ -39,4 +41,8 @@ export type AddActs = {
   tick: (id: string, day: string, today: boolean) => Promise<void>;
   water: (day: string, ml: 250 | 500, today: boolean) => Promise<void>;
   gym: (routineId: string) => Promise<void>;
+  /** A tragitto along a percorso (ACT-18): its id, null when refused; the day redraws. */
+  trip: (routeId: string, day: string, at: number | null) => Promise<string | null>;
+  /** «Annulla» of what a tap logged. */
+  remove: (id: string) => Promise<boolean>;
 };

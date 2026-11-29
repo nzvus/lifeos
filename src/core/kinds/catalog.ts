@@ -271,9 +271,10 @@ const DECLARED: CatalogTypeInput[] = [
     family: { rule: "none" },
     fields: [
       { key: "mode", type: "choice", choices: [...ROUTE_MODES], required: true },
-      { key: "distanceKm", type: "number", unit: "km", min: 0 },
-      { key: "durationMin", type: "number", unit: "min", min: 0 },
-      { key: "walkingM", type: "integer", unit: "m", min: 0 },
+      // amounts with no goal of his: a number on its tile (Q-100 (a), ATT-89…91)
+      { key: "distanceKm", type: "number", unit: "km", min: 0, question: "name" },
+      { key: "durationMin", type: "number", unit: "min", min: 0, question: "name" },
+      { key: "walkingM", type: "integer", unit: "m", min: 0, question: "name" },
       { key: "mapsUrl", type: "text" },
     ],
     capture: "form",

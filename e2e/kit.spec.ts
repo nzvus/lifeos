@@ -35,6 +35,8 @@ const SECTIONS = [
   "lista",
   // kinship rows (PAT-103)
   "kin",
+  // the dock (PAT-99, his 29 Nov): everything to do, the count held, only the count left
+  "dock",
   "banda",
   // the page swipe (PAT-54, his §267 (e)): dragged to the next day
   "scorri",

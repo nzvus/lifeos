@@ -6,8 +6,5 @@
   "product.salt:tile",
   "product.saturatedFat:tile",
   "product.sugars:tile",
-  "steps.onFeetH:tile",
-  "steps.walkingMin:tile",
-  "trip.walkingM:tile",
   "weigh_in.waistCm:tile"
 ]

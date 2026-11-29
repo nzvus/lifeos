@@ -7,7 +7,7 @@
 import { and, eq, gte, inArray, isNull, lte } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { entries, entryValues, goals } from "../db/schema";
-import { largestByDay } from "../engines/signals";
+import { totalByDay } from "../engines/signals";
 import type { IsoDate } from "../engines/time";
 import { kindRegistry } from "../kinds";
 import { ownedBy, type Owner } from "../identity/owner";
@@ -74,7 +74,7 @@ export async function readNumbers(
   to: IsoDate,
 ): Promise<{ day: IsoDate; n: number }[]> {
   const rows = await db
-    .select({ day: entries.day, num: entryValues.num })
+    .select({ day: entries.day, num: entryValues.num, at: entries.startAt })
     .from(entries)
     .innerJoin(
       entryValues,
@@ -92,13 +92,14 @@ export async function readNumbers(
       ),
     );
   const read = rows.flatMap((r) =>
-    r.num === null ? [] : [{ day: r.day, n: Number(r.num) }],
+    r.num === null ? [] : [{ day: r.day, n: Number(r.num), at: r.at?.getTime() ?? null }],
   );
+  const bare = ({ day, n }: (typeof read)[number]) => ({ day, n });
   // a running total's readings (passi, BD-40) are one number a day: never one row each
   const running = kindRegistry()
     .get(kind)
     .fields.some((f) => f.key === field && f.running);
-  return running ? largestByDay(read) : read;
+  return (running ? totalByDay(read) : read).map(bare);
 }
 
 /** Minutes of a kind's done intervals whose choice field is `text`, from `from` to `to`. */

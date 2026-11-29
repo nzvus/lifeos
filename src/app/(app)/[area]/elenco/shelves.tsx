@@ -23,9 +23,9 @@ import { addDays, logicalDay } from "@/core/engines/time";
 import { readRoutes } from "@/core/movement/routes";
 import { readPantry, type PantryFood } from "@/core/pantry";
 import { Library } from "@/features/library/Library";
+import { RouteShelf } from "@/features/library/RouteShelf";
 import { nameOfId } from "@/features/library/library";
 import { stockWords } from "@/features/library/pantry";
-import { MODE_WORDS } from "@/features/movement-words";
 import {
   AREA_HREF,
   AREA_NAME,
@@ -105,7 +105,7 @@ export async function AreaShelves({
     body = <Routines routines={routines} />;
   } else if (shelf === "percorsi") {
     const routes = await readRoutes(db, owner, addDays(today, -90));
-    body = <Routes routes={routes} />;
+    body = <RouteShelf routes={routes} server={VERB_SERVER} />;
   } else {
     const lib = await readLibrary(
       db,
@@ -244,46 +244,6 @@ function Routines({ routines }: { routines: Awaited<ReturnType<typeof readRoutin
               // «n volte in 90 giorni»); its esercizi are the row it opens to
               value: F.plural(r.uses, "volta", "volte"),
               href: "/corpo/scheda/" + r.id,
-            }}
-          />
-        ),
-      }))}
-    />
-  );
-}
-
-/** «Percorsi» (dossiers/movement.md, slice 1): the most used first, each with its Maps link. */
-function Routes({ routes }: { routes: Awaited<ReturnType<typeof readRoutes>> }) {
-  return (
-    <ShelfList
-      label="I tuoi percorsi"
-      sorts={sortsOf("route")}
-      add={{ label: "Nuovo percorso", href: "/corpo/percorso/nuovo" }}
-      rows={routes.map((r) => ({
-        key: r.id,
-        name: r.name,
-        uses: r.uses,
-        node: (
-          <Box
-            density="row"
-            rail={false}
-            entry={{
-              fam: "train",
-              of: { kind: "trip" },
-              title: r.name,
-              value: r.distanceKm !== null ? F.num(r.distanceKm, "km") : "",
-              meta: [
-                MODE_WORDS[r.mode] ?? r.mode,
-                r.durationMin !== null ? F.hm(r.durationMin) : "",
-                // On foot the whole way says nothing new; by transport, the metres walked.
-                r.walkingM !== null && r.mode !== "walk" && r.mode !== "run"
-                  ? F.num(r.walkingM, "m") + " a piedi"
-                  : "",
-                r.uses ? F.plural(r.uses, "volta", "volte") + " in 90 giorni" : "",
-              ]
-                .filter(Boolean)
-                .join(" · "),
-              ...(r.mapsUrl ? { href: r.mapsUrl, hrefLabel: "Apri in Maps" } : {}),
             }}
           />
         ),

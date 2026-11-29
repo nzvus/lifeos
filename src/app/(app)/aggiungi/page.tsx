@@ -12,7 +12,7 @@ import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { startGym } from "../palestra/actions";
 import type { AddCandidate } from "@/features/add/rank";
-import { tickPlanned, waterNow } from "./rank-actions";
+import { tickPlanned, tripThenBack, waterNow } from "./rank-actions";
 import { CaptureSheet } from "@/features/add/CaptureSheet";
 import { readAdd } from "./add-data";
 
@@ -45,7 +45,9 @@ export default async function AddPage({
             ? tickPlanned.bind(null, c.act.id, day, isToday)
             : c.act.type === "pour"
               ? waterNow.bind(null, day, c.act.ml, isToday)
-              : startGym.bind(null, c.act.routineId)
+              : c.act.type === "along"
+                ? tripThenBack.bind(null, c.act.routeId, day, isToday)
+                : startGym.bind(null, c.act.routineId)
         }
       >
         <button type="submit" className="k-pick">
@@ -77,11 +79,15 @@ export default async function AddPage({
             <div key={g.name} className="k-stack g2">
               <h3 className="k-label">{g.name}</h3>
               <div className="k-grid">
-                {g.rows.map((r) => (
-                  <a key={r.key} href={r.href} className="k-plain">
-                    <Box entry={r.entry} density="row" rail={false} />
-                  </a>
-                ))}
+                {g.rows.map((r) =>
+                  r.act ? (
+                    row(r)
+                  ) : (
+                    <a key={r.key} href={r.href} className="k-plain">
+                      <Box entry={r.entry} density="row" rail={false} />
+                    </a>
+                  ),
+                )}
               </div>
             </div>
           ))}

@@ -45,6 +45,12 @@ export const ACTIVITY: Record<string, string> = {
   screen: "Schermi",
 };
 
+/** A voce's contesto in words (ATT-144, MOD-53): what it was near. */
+export const TAGS: Record<string, string> = {
+  "pre-workout": "prima dell’allenamento",
+  "post-workout": "dopo l’allenamento",
+};
+
 /** "walkingMin" → "Walking min": a user's own field in words until it has a label. */
 export const keyWords = (key: string) => {
   const s = key.replace(/([A-Z])/g, " $1").toLowerCase();
@@ -80,6 +86,21 @@ export const FIELDS: Record<string, string> = {
   distanceKm: "Distanza",
   walkingM: "A piedi",
   portions: "Porzioni",
+  // an uscita's (types-left weak point 4: «Tags book»)
+  tags: "Etichette",
+  // fields his data never filled (R1): the day one holds data its tile has a word, not its key
+  intensity: "Intensità",
+  kcalEstimate: "Kcal stimate",
+  rpe: "Sforzo",
+  muscleGroups: "Muscoli",
+  position: "Posizione",
+  restS: "Recupero",
+  bedAt: "A letto",
+  wakeAt: "Sveglia",
+  packages: "Confezioni",
+  quantity: "Quantità",
+  priceCents: "Prezzo",
+  shop: "Negozio",
 };
 
 /** Choice values → words, per field. */

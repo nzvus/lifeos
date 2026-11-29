@@ -48,6 +48,7 @@ import { EditSections } from "./edit-sections";
 import { BarcodeSample } from "./barcode-sample";
 import { ListHeadSample } from "./listhead-sample";
 import { KinSample } from "./kin-sample";
+import { DockSample } from "./dock-sample";
 import { PickSample } from "./pick-sample";
 import { BalanceSample } from "./balance-sample";
 import { SwipeSample } from "./swipe-sample";
@@ -792,6 +793,7 @@ export default async function KitPage({
           </div>
         ))}
       </section>
+      <DockSample />
     </main>
   );
 }
