@@ -9,8 +9,6 @@ moved item goes under **Done** with the date and where it went (W-06). Write und
 answer, a change of mind, «do this first». The SessionStart hook prints the open ones.
 
 ## Needs your answer
-- **Q-115**, **Q-116** — the gym's control (where it sits; what − / + change at rest):
-  `changes/2026-11-29-gym/proposal.md` §15, page `LIFEOS/review/2026-11-29/gym/control/index.html`.
 
 
 ## Ready, in order
@@ -459,6 +457,7 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 
 
 ## Done
+- **Q-115**, **Q-116** — 30 Nov, his word (`changes/2026-11-29-gym/proposal.md` §16, whole): the band of §15 refused; the control is split, keys under the cube, what informs (the way out, the session's advancement) over it; Q-116 (a) the next set, unless the new study changes it.
 
 - **Q-110** (asked again), **Q-114** — 29 Nov night, his word (`changes/2026-11-29-gym/proposal.md` §14, whole): the ground of the screen is B the cube, G the exercises' chips, H the voto; the page's header goes; «D, C, F vanno rifatti perché riguardano tutto il controllo… va fatto uno studio un po' più di priorità» — the control is one thing, studied by priority first. Q-114: free text in a tile two lines at most, more only as tiles in the tile, exceptions named (delta VIS-111). As asked: **Q-110** *(asked again)* The gym's screen: (a) *recommended* the sessione's own look as the whole screen — the box's head as the top, the cube as the sets (a tap on a bar lights a set), under it that set's «ripetizioni − n +» and «carico − n +» as the dock's step tiles, the clock as one tile, the green key at the kit's size in the verbs' row (letters A–H); (b) the standard's table (Hevy, Strong): each set a row of tiles — its number · l'ultima volta · carico · ripetizioni · ✓ — and the cube under it only to read; taller, it scrolls with seven sets; (c) another, yours. Undo: the other letter. **Q-114** «Nelle tile massimo due cose» (his 29 Nov): (a) *recommended* a rule for every tile from now — a name and one value («0:52 di 1:34», «11 × 60 kg» count as one value) — written in VIS-111, the old tiles fixed when their page is redone; (b) only on the gym's screen; (c) stricter: «11 × 60 kg» is two things already. Undo: the other letter.
 - **Q-111, Q-112, Q-113** — 29 Nov night, his «yc» (a new chat): (a) on each — two taps a set on one key, the set's seconds kept; «+ riscaldamento» one set at a time, the ramp remade, what TR-03 proposes already added; the one screen budgeted for 360 × 640 (`changes/2026-11-29-gym/proposal.md` §12). Undo: the other letter under this line. As asked: **Q-111** One tap or two a set: (a) *recommended* two on the same key («Inizia», then «Fatta»), the set's seconds and the true rest measured as since 5 Oct; (b) one («Fatta» only), 24 taps fewer a session, a set's length and its rest no longer told apart (TR-06 changes). Undo: the other letter; no stored data changes. **Q-112** The warm-up: (a) *recommended* «+R» adds one warm-up set at a time, the ramp remade at each (1: 60 % × 5 · 2: 50 % × 8, 80 % × 3 · 3: his own), «togli» takes one, what TR-03 proposes arrives already added; (b) as (a), nothing added by the app. Undo: the other letter. **Q-113** His phone: (a) *recommended* budget the one screen for 360 × 640; (b) he names his phone and it is budgeted for that.

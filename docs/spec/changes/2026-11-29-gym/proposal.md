@@ -666,6 +666,61 @@ at each tap with its times kept — tried: 10 → 11; «Fatto» · «Togli»).
 And of the study: «reps before "Serie fatta"» is still a guess (Q-116); nothing was tried
 with a thumb.
 
+## 16. His word on the control (30 Nov; verbatim, whole)
+«Sì, però sembrano così staccate, non sembra un flow. La priorità dovrebbe averla i tasti
+per avvio e pausa. Metti delle cose informative come se fossero dei tasti e non si capisce
+qual è, insomma, è un po' un casino. E poi devi permettere anche di poter modificare a
+ritroso delle vecchie ripetizioni, vecchie serie, che magari si è cliccato per sbaglio
+eccetera, senza però doverle riiniziare da capo, senza scombussolare tutto, oppure anche
+semplicemente di rifarle e quindi di non lo so. Come la penseresti questa cosa? Perché non
+mi piace il coso di controllo che vedo. Il resto invece sì, perché vabbè, magari
+modificherei la cosa, il punto interrogativo, non mi piace così. Cioè, non so come lo
+farei, magari lo estenderei direttamente, magari con il il voto più basso e quindi tipo
+consigli, non lo so come funziona, non lo so. Poi non vedi che il contorno è tipo alcune
+cose fatto male, anche il padding, insomma, vedo un po' di cose che non mi piacciono. Poi,
+scusami, puoi usare parte delle cose sopra e parte sotto, cioè tipo magari la cosa, il
+blocco arancione è centrale, però poi magari sopra e sotto metti cose diverse, magari
+sotto le cose che hanno più priorità, tasti, cose varie, su magari solo principalmente
+informative o magari tasti di uscita, cose così e più informativi tipo di progresso o anzi
+di avanzamento tipo, non lo so. In realtà l'avanzamento e il progresso lo metti già al
+centro, però non si vede molto, se proprio devo dirti, non si vede l'avanzamento come sta
+andando per tutta la sessione, quindi forse serve, non lo so. Insomma, deve essere un po'
+più intelligente. Per quanto riguarda le tue due domande, ti ho risposto sostanzialmente
+per la 115. Invece per la 116 direi di sì, quello che consigli, a meno che non cambi con
+le idee che avrai adesso. Insomma, stupiscimi, vedi come si fa di solito, studiatelo per
+bene. Nell'inbox ho messo altre cose che vanno messe nel backlog al loro posto giusto,
+quindi va fatto un refine e immagino bisogna fare anche un tune rules.»
+
+**Read as (Claude):** the band of §15 is **refused** («non mi piace il coso di controllo
+che vedo»); the ground is kept («il resto invece sì»). Ten things:
+1. *Not a flow*: «sembrano così staccate» — three strips of tiles side by side say no
+   order of doing. The control must read as the one thing he does next.
+2. *The start and stop key first*: «la priorità dovrebbe averla i tasti per avvio e
+   pausa» — the primary is the largest and clearest thing of the control (§15's own weak
+   point 3: 66 px).
+3. *A fact must not look like a key*: «cose informative come se fossero dei tasti» — R's
+   tiles, S's tiles and V's keys had the same ground and height. What is read and what is
+   tapped are drawn apart (§10 point 6, again).
+4. *Old sets changed backwards, calmly*: a serie tapped by mistake or logged wrong is
+   corrected, taken, or **done again** («rifarle») without restarting the exercise or
+   moving the others' times («senza scombussolare tutto»). ACT-13 does the change;
+   «redo» is new, and the way to it must be plain.
+5. **Q-115 answered: neither (a) nor (b) — both.** The orange block (the cube) is the
+   centre; **under** it what has priority, the keys; **over** it what informs: the way
+   out, and the session's advancement.
+6. *The whole session's advancement is missing*: «non si vede l'avanzamento come sta
+   andando per tutta la sessione» — where he is in the session (exercises and sets done
+   of all), not only in this exercise.
+7. *The «?» tile*: not as it is; perhaps opened in place — the lowest criterion of the
+   voto and its advice («il voto più basso e quindi tipo consigli»).
+8. *Outline and padding*: «il contorno… fatto male, anche il padding» — measured, by
+   script (rule 09), in the piece.
+9. **Q-116: (a)**, the next set, «a meno che non cambi con le idee che avrai adesso».
+10. *«Più intelligente… stupiscimi, vedi come si fa di solito, studiatelo per bene»*: a
+    study of how live controls are really drawn (screens, not marketing pages), then a
+    proposal that shows thought, on real pieces. No build before his word.
+Apart: the inbox to triage, `/tune-rules` to run (his word).
+
 ## Questions for stop A of the control
 - **Q-115** Where the control sits: (a) **fixed at the foot** (Claude's pick: the thumb,
   one place in every state) · (b) on top, the ground under it · (c) another way, his words.
@@ -692,5 +747,6 @@ script is asked apart).
 - **Stop A again (the standards, §13):** passed in part 29 Nov (§14): the ground is B, G,
   H; the control is redone.
 - **Stop A of the control (§15, the priority study):** shown 30 Nov on real pieces
-  (five states at 320); **his word on Q-115 and Q-116**; then its piece in `/kit`, then
+  (five states at 320); refused as drawn (§16): Q-115 = over and under the cube, Q-116
+  (a). **Again, from §17;** then its piece in `/kit`, then
   the screen; stop B.
