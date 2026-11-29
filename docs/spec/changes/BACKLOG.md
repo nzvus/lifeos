@@ -9,6 +9,7 @@ moved item goes under **Done** with the date and where it went (W-06). Write und
 answer, a change of mind, «do this first». The SessionStart hook prints the open ones.
 
 ## Needs your answer
+- **Q-119**, **Q-120**, **Q-121** — the gym's control, second study (the control; «Rifai»; the «?» tile): `changes/2026-11-29-gym/proposal.md` §17, page `LIFEOS/review/2026-11-29/gym/control2/index.html`.
 - **Q-117** *(W-28; the model, so «yc» does not take it)* A pasto's ingredient set under a genitore's share. (a) **recommended**: the genitore's line is turned back into its foods at the amounts he typed, the link ends, and the genitori row offers the nearest pasto that still fits (and, for figli, the same test the other way) — offered, never linked by itself; (b) the amount is refused as today, with a tile saying which genitore holds it and a key «stacca»; (c) the genitore stays and the difference is a minus line. Studied on his pasti (how many children are near another parent) before it is built, at step 5.
 - **Q-118** *(W-29; his data, so «yc» does not take it)* The six products of 29 Nov. (a) **recommended**: now, apart from the gym — a script like Q-99's: Clementine and Uova made new, the four that exist completed, every field filled (label first, then CREA/USDA for the micro, each source named), packs and prices from the receipt; dry-run on his newest export, the list shown to him, then he starts it; (b) at step 5, with the confezioni's new box.
 
@@ -23,7 +24,7 @@ change, one PR, one look at whole screens, its old pages deleted at its end:
 2. ~~**The count of the day, as tables**~~: done 29 Nov (`archive/2026-11-29-count-of-day`; MOD-65).
 3. ~~**Movimento**~~: done 29 Nov (`archive/2026-11-29-movimento`; #416, #417; his «yc» at
    stop B). What it left is carried by name to steps 5 and 7 below.
-4. **The gym** (change `2026-11-29-gym`, open: both builds of the screen and the usability study's frames refused; the ground settled 29 Nov — the cube, the chips, the voto, the whole screen; the control's priority study shown 30 Nov, Q-115 and Q-116 open; Q-101…Q-114 answered), from a study of his place in a session. Carries: *the run* (Q-95 (a); his 29
+4. **The gym** (change `2026-11-29-gym`, open: both builds of the screen and the usability study's frames refused; the ground settled 29 Nov — the cube, the chips, the voto, the whole screen; the control shown twice on 30 Nov: §15 refused, §17 open with Q-119…Q-121; Q-101…Q-116 answered), from a study of his place in a session. Carries: *the run* (Q-95 (a); his 29
    Nov: «le corse sono fatte veramente male… Mi facevano loggare il tempo due volte e poteva
    entrare in conflitto. Poi magari il tempo della sessione era qualche secondo… ma di fatti
    la corsa durava molto di più e magari aveva anche più dati, magari l'altitudine massima

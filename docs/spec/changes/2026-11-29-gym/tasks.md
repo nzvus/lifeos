@@ -25,6 +25,9 @@
    6d. [x] The control's priority study (§15): per state, what it holds, order, size,
        distance — photos of real pieces at 320, five states. **Stop A of the control:
        his word on Q-115 and Q-116.**
+   6d2. [x] His refusal of the band (§16); the second study (§17): the session's strip
+       over the cube, the lit set ringed, two step tiles and the key that is the clock
+       under it. **Stop A again: his word on Q-119…Q-121.**
    6e. [ ] After it: TR-07, TR-03 (Q-112 (a)) in the delta; the control as a kit piece in
        `/kit` (photos at 320, measured; §15's weak points 1–3: the lit bar's ring, RIR in
        view, the primary half the row); the screen from e55be759's box; `.k-live` and

@@ -721,12 +721,70 @@ che vedo»); the ground is kept («il resto invece sì»). Ten things:
     proposal that shows thought, on real pieces. No build before his word.
 Apart: the inbox to triage, `/tune-rules` to run (his word).
 
+## 17. The control, second study (30 Nov) — his §16
+Page: `LIFEOS/review/2026-11-29/gym/control2/index.html` — photos of the real app (a
+second throwaway worktree of e55be759, deleted; its diff `throwaway2-on-e55be759.patch`),
+his Push, 320 × 640, five states. Nothing on the branch.
+**Read for it:** his §16 whole; §11's table, §13, §14, §15; Hevy's pages on tracking and
+on the rest timer (read today: top = stopwatch · sets done · volume · «Finish»; the rest
+clock by the exercise, −15 / +15; a set done by a tick); Apple's guidelines for workouts
+(«making it easy for people to pause, resume, and stop»); `Cube.tsx` (the bars' markup,
+`onSet`), `PlanBox.tsx` (`ActionRow`, where the «?» comes from), `.k-btn.primary`.
+**Not read / not done:** Hevy's two help pages (refused, 403); no screen of theirs
+opened; «information over, the thing in the middle, the keys under» (players, recorders,
+run trackers) is from memory, not opened today; how they change or redo a done set, and
+progress against the whole session, no page says.
+
+**The lines it rests on.** His §16: «non sembra un flow… la priorità dovrebbe averla i
+tasti per avvio e pausa… cose informative come se fossero dei tasti… il blocco arancione
+è centrale… sotto le cose che hanno più priorità, tasti… su… informative o magari tasti
+di uscita… non si vede l'avanzamento… per tutta la sessione». His §14: «magari hanno
+anche delle informazioni di altre cose». Rule 03 (PRD-29): a channel never repeats
+another. VIS-110. PAT-63 (delta).
+
+**Options weighed.** (1) §15's band with a wider primary: still three strips, facts as
+tiles beside keys — refused for that. (2) The kit `Timer` over the keys: the clock a
+block apart from the key it belongs to. (3) **Taken: three parts, his split.**
+- **A, over the cube: the session** — «serie n di N», one segment per exercise in its
+  muscle's colour (as wide as its sets, full when done, the one of now ringed), and the
+  way out «Finisci». Read only.
+- **B, the centre: the cube**, with **the lit set ringed** — the one − / + and the key
+  act on. The comparison (the last time behind the bars, the record's line) is the
+  cube's: the tiles «appena fatta · l'ultima volta · record» of §15 go (rule 03).
+- **C + D, under: the control** — the lit set's two step tiles, then **one key that is
+  the clock**: its word says what a tap does («Serie 2», «Serie fatta», «Fatto»), its
+  number is the rest left (or the set's seconds, or «+0:52» over), and it fills as the
+  rest passes. At least 58 % of its row, 44 high; the rare verbs after it. Nothing grey
+  is tapped but − / +; nothing green is only read.
+- **E, a past set**: a tap on its bar moves the ring; − / + save at each tap, its times
+  and the running rest untouched (ACT-13, `changeSet`); «Fatto» · «Rifai» · «Togli».
+**Measured at 320 × 640:** the control 121–125 px (19 %; §15: 185); − / + drawn 32,
+touched 44; the page 685–689 px (the voto's last rows under the control). Taps: as §15,
+about 83 a session. The key's digits on its unfilled part: contrast 3,18 (computed).
+
+**The five weak points (critic pass, on the photos).**
+1. The chip of the exercise of now is out of view from the fourth exercise (the chips'
+   row does not follow). To build.
+2. «Rifai» is drawn, not working: its rule is his (Q-120).
+3. The «?»: the box shows TR-34's line («deltoidi laterali: 5 serie in 7 giorni…»), not
+   yet «the lowest criterion and its advice» (Q-121).
+4. Three new kit pieces (the strip, the foot, the clock key): shown with throwaway CSS
+   on the kit's tokens — to be real pieces in `/kit`, measured, before the screen.
+5. Old pieces on the photos: the «Riscaldamento» chips (Q-112 (a) not built), the rare
+   verbs cut at the edge, no bar for a warm-up; «il contorno… il padding» he names are
+   not found yet — asked which.
+And of the study: no «prima» photo (before the first set of a session); nothing tried
+with a thumb; Q-116 (a) kept, no idea here changes it.
+
 ## Questions for stop A of the control
-- **Q-115** Where the control sits: (a) **fixed at the foot** (Claude's pick: the thumb,
-  one place in every state) · (b) on top, the ground under it · (c) another way, his words.
-- **Q-116** At rest, what − / + change: (a) **the next set** (Claude's pick: the load is
-  decided before a set, the reps before «Serie fatta»; the set just done by a tap on its
-  bar) · (b) the set just done, until the next one starts.
+Q-115 and Q-116 are answered (§16). Open, on §17:
+- **Q-119** The control of §17: (a) **yes, built as kit pieces, then the screen**
+  (Claude's pick) · (b) yes, with changes · (c) no.
+- **Q-120** «Rifai» on a past set: (a) **it goes back to «to do» in its place, its
+  numbers kept; its old time replaced only when done again; the other sets do not move**
+  (Claude's pick) · (b) no redo: changed or taken only.
+- **Q-121** The «?» tile: (a) **one tile, the lowest criterion and what to do about it,
+  «?» a small icon in it** (Claude's pick) · (b) left for the voto's own step.
 
 ## Questions for stop B
 Q-106…Q-114 are answered (§9, §10, §12, §14).
@@ -748,5 +806,5 @@ script is asked apart).
   H; the control is redone.
 - **Stop A of the control (§15, the priority study):** shown 30 Nov on real pieces
   (five states at 320); refused as drawn (§16): Q-115 = over and under the cube, Q-116
-  (a). **Again, from §17;** then its piece in `/kit`, then
+  (a). **Again 30 Nov, §17: his word on Q-119…Q-121;** then its piece in `/kit`, then
   the screen; stop B.
