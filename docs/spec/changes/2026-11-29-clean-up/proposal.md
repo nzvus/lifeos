@@ -60,6 +60,9 @@ screens before | after.
 - **«Oggi makes about 14 reads»: 54.** Counted by the new test on an empty account, a
   Sunday: Oggi 54 statements, Oggi · Elenco 14, Cibo · Elenco 19, Corpo · Elenco 6, Come
   valutiamo 5. The review counted the page's `await` lines; each hides several statements.
+  Oggi's 54 by table: `decisions` 17, `entries` 15, `goals` 9, `settings` 6,
+  `catalog_items` 4, `kinds` · `entry_values` · `entry_lines` 1 each — the same tables
+  read again and again (a day's targets once per day of the week), not many different ones.
 - **Not checked here** (the review's list, each needs a rule before a delete): «about 46
   functions in core that only their tests call», «some 20 stored fields no engine reads».
   They wait for the use test of the review's §9 (with step 3, movimento); nothing of them
