@@ -918,6 +918,13 @@ foot in the box's own colours (options photographed on the real pieces), the res
 its own state, the last time behind the bars and by the lit set, the strip with time,
 Q-123, Q-124. Nothing is built on the screen before his word.
 
+## 21. His word after §20 (30 Nov night, a new chat; whole)
+«yc». Open then: Q-123, Q-124, Q-117, Q-118. It takes **Q-123 (a)** — the planned rest
+shown and changed by the key (− 15 s / + 15 s), kept for that esercizio, no countdown
+before a set (undo: TR-07's line of the build, the rest's tile). It does not take Q-124
+(a pattern), Q-117 (the model), Q-118 (his data): they stay asked. Then, by the order:
+task 6f, the study of the look.
+
 ## Questions for stop A of the control
 Q-115 and Q-116 are answered (§16); Q-119, Q-120, Q-121: (a) each (§18). As asked:
 - **Q-119** The control of §17: (a) **yes, built as kit pieces, then the screen**
