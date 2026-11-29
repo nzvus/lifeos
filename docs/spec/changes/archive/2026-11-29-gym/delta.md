@@ -107,13 +107,22 @@ and TR-31 (the reps rule) got their text at task 5, picked by the replay (propos
   last two sessions. [TRAIN-05, tr §5.5; Q-103 (a): on his 29 timed sessioni «as done or
   one more» went from 55 % to 64 % of the sets at the proposed load, «two or more over what
   he did» from 29 % to 15 %] — Today: built (`plan.ts` `asLastTime`, `advice.ts`).
-- **TR-40** (domains/training.md §5, Z5) the run is its own thing with one durata, not a
-  sessione holding one serie; text at task 8. [Q-104 (a)]
+- **TR-40** (domains/training.md §5, Z5; OBJ-08) **A run is a tragitto «di corsa»** (the
+  tragitto's own kind and mode, BD-43), never a sessione holding one serie: one voce, one
+  durata — its span — its km, its percorso when it has one. With no km it costs the
+  run's band over its minutes (TR-41) and gives no steps; the treadmill is one with no
+  percorso and a «pendenza». A gym sessione may still hold a cardio esercizio with a
+  timed serie. Fatica and heart rate: not now (0 on his export, PRD-02). [Q-104 (a),
+  Q-128 (a); his 22 Oct run: 1 min · 1 min · 63 min in three places] — Today: not built
+  (a run is still a sessione of one cardio esercizio: `core/training/activity.ts`,
+  `/aggiungi/attivita`; built with step 5's add, BACKLOG W-33).
 - **PL-52** (domains/plan.md §6, Z5; OBJ-28) A ciclo's step not done in its last 4 turns is
   offered for removal once, as one tile where the ciclo shows («Legs: 0 delle ultime 18 —
   la tolgo?»): a tap takes the step out of the ciclo, «Annulla» puts it back; refused, it
   is not offered again for that step until it is done once. A food blocco keeps the old
-  measure (saltato or not done on ≥ 75 % of its days in 4 weeks). [Q-105 (a)]
+  measure (saltato or not done on ≥ 75 % of its days in 4 weeks). [Q-105 (a)] — Today: not built
+  (the rule that finds the step: `engines/planning/idle.ts` `idleSteps`; the tile waits
+  for the Piano's rethink, BACKLOG W-32).
 - **VIS-111** (visual.md, Z3) adds, after «A tile fills its row or fits the tiles beside it
   (W-12).»: **Free text in a tile is two lines at most; a tile that needs more holds tiles —
   each further line is a tile inside it; three lines of text, never. Well spaced, legible.**

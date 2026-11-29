@@ -4,7 +4,7 @@
    on his export, the advice replayed on 29 sessioni; the picture
    (`LIFEOS/review/2026-11-29/gym/picture.html`, blocks A–H). **Stop A: his word on
    Q-101…Q-105.**
-2. [ ] After stop A: the delta's rows (ORCA, PAT-63, TR-…), the files left unread (§1), a
+2. [x] After stop A: the delta's rows (ORCA, PAT-63, TR-…), the files left unread (§1), a
    photo of the gym as it is; then the slices, each with tests citing IDs and docs touched.
 3. [x] His «yc» on stop A written (proposal §6), the delta's rows, OBJ-77, ACT-13, ACT-14.
 4. [x] Q-102: auto mode and the superset deleted, code and spec words (TR-14, TR-16, TR-17);
@@ -51,7 +51,10 @@
        Oggi's head. **Stop A: his word on Q-126 and Q-127.**
    7b. [—] *Put off by him, 29 Nov (§27): with the Piano's rethink, step 8 (BACKLOG
        W-32); not in this change.*
-8. [ ] Q-104: the run its own thing (TR-40, its ORCA rows), `/aggiungi/attivita` deleted;
+8. [—] Q-104: the run its own thing (TR-40, its ORCA rows), `/aggiungi/attivita` deleted;
    its add asked again against W-26; the script for his 7 old runs asked apart.
    8a. [x] The model's study (proposal §28): one fact in three places on his 22 and 28
        Oct; the tragitto already has a «corsa» mode. **Stop A: his word on Q-128.**
+   8b. [—] *Q-128 (a), §29: decided, built with step 5's add (BACKLOG W-33); not here.*
+9. [x] Archive: the delta merged into `patterns.md`, `visual.md`, `domains/training.md`,
+   `domains/plan.md`; TR-14…TR-17 gone; the folder moved.

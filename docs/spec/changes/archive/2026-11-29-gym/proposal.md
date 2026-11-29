@@ -1203,6 +1203,21 @@ work that needs no pick was done instead: weak points 1, 2 and 5 of this study c
 says now what a run is; nothing is built in this change; `/aggiungi/attivita` stays
 until the new add replaces it; his 7 stay sessioni. Then the gym change can close.
 
+## 29. His word on Q-128 (29 Nov night; whole)
+«yc» — his third in a row, this one to a reply that held one question only, Q-128, with
+Claude's pick written out («(a)… decided now and built with step 5's new add… answer
+with a letter»). **Read as (Claude): Q-128 (a) as recommended.** The question was marked
+«the model: "yc" does not take it» so that it would not be swept with others unseen;
+here it was the one thing asked and he answered it with «take your pick». What it does:
+one rule's text (TR-40), no code, no data, no migration. **Undo:** say another letter —
+TR-40's line in `domains/training.md` and BACKLOG W-33 change, nothing else exists.
+Q-124, Q-117, Q-118 were not asked in that reply and stay open.
+**So:** TR-40 written (delta, then `training.md`); the build — a tragitto with typed
+minutes and km, the band with no km, «pendenza», `/aggiungi/attivita` deleted, the
+script for his 7 old runs (his data: asked then) — is BACKLOG W-33, with step 5's add.
+**The change closes:** tasks 1–6 built and passed, 7 put off (W-32), 8 decided and put
+with step 5 (W-33). The delta is merged into the spec; the folder goes to `archive/`.
+
 ## Questions for stop A of the control
 Q-115 and Q-116 are answered (§16); Q-119, Q-120, Q-121: (a) each (§18). As asked:
 - **Q-119** The control of §17: (a) **yes, built as kit pieces, then the screen**
@@ -1279,6 +1294,6 @@ script is asked apart).
 - **Stop B of the look (§24, built 30 Nov night):** the real screen, six states at 320.
   **Passed (§25, his «yc»); Q-124 still asked.**
 - **Stop A of task 8 (§28, shown 29 Nov night):** the run as a picture on his 22 and 28
-  Oct. **His word on Q-128.**
+  Oct. **Q-128 (a), §29.**
 - **Stop A of task 7 (§26, shown 29 Nov night):** the replay's numbers, the tile's two
   options on Oggi's head. **Put off by him (§27): to step 8, BACKLOG W-32.**

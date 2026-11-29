@@ -128,9 +128,13 @@ proposal after a month of the simple Piano in use (PRD §4).
   and against his **goal** (the day's planned kcal and protein with the blocco vs the day's
   targets from Obiettivi; a proposal that pushes a metric out of its fascia says so with the
   fix, MOD-52). [PLAN-36, MOD-41/42] — Today: not built.
-- **PL-52** After 4 weeks, a blocco saltato or not done on ≥ 75 % of its days is offered for
-  removal as one Consiglio («la merenda delle 16 saltata 9 volte su 12: la tolgo?»). [plan.md
-  §5.6, MOD-52] — Today: not built. *Threshold decided by the agent* (the dossier's example).
+- **PL-52** A ciclo's step not done in its last 4 turns is
+  offered for removal once, as one tile where the ciclo shows («Legs: 0 delle ultime 18 —
+  la tolgo?»): a tap takes the step out of the ciclo, «Annulla» puts it back; refused, it
+  is not offered again for that step until it is done once. A food blocco keeps the old
+  measure (saltato or not done on ≥ 75 % of its days in 4 weeks). [Q-105 (a)] — Today: not built
+  (the rule that finds the step: `engines/planning/idle.ts` `idleSteps`; the tile waits
+  for the Piano's rethink, BACKLOG W-32).
 
 ## 7. Numbers the Piano shows (it judges, it sets nothing)
 - **PL-60** A food blocco shows its real kcal and protein and the share of the day it makes; the
