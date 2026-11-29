@@ -42,6 +42,8 @@
        the rest over as its own state, the last time behind the bars and by the lit set,
        the strip (time, what its colours are), the rest's length changed where it runs
        (Q-123), the past behind as a pattern (Q-124). **Stop A of the look.** Then build.
+       *(the study shown 30 Nov night, proposal §22; waits for his word on Q-125, the
+       letters A–E and Q-124)*
 7. [ ] Q-105: the ciclo's tile (PL-52), where the ciclo shows on a current page.
 8. [ ] Q-104: the run its own thing (TR-40, its ORCA rows), `/aggiungi/attivita` deleted;
    its add asked again against W-26; the script for his 7 old runs asked apart.

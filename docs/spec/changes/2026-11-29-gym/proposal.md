@@ -925,6 +925,71 @@ before a set (undo: TR-07's line of the build, the rest's tile). It does not tak
 (a pattern), Q-117 (the model), Q-118 (his data): they stay asked. Then, by the order:
 task 6f, the study of the look.
 
+## 22. The study of the look (30 Nov night) — his §20, task 6f
+Page: `LIFEOS/review/2026-11-29/gym/look/index.html` (opened for him) — photos of the real
+app, 320 × 640, the local Push, with a throwaway patch on faff1b2c
+(`look/look-on-faff1b2c.patch`; the tree restored, nothing on the branch); script
+`look/shot.mjs <id> <width> <name> <query> [steps…]`.
+**Read whole for it:** the handoff; §16–§20; `delta.md`, `tasks.md`; `design.md`, `kit.md`,
+`features.md`; the `change` and `verify` skills; the memories of the handoff's list;
+`Gym.tsx`, `gym-control.ts`, `gym-keys.ts`, `gym-types.ts`, `Live.tsx`, `Cube.tsx`, the
+`StepTiles` of `Dock.tsx`; kit.css's «PAT-63» block, the cube's columns, `.k-docktile`,
+`.fam-train`; build 3's photo of the rest.
+**Not read:** `product.md`, `model.md`, `patterns.md`, `visual.md` themselves (their lines
+through `design.md` and the delta only); no other app's screen opened.
+
+**The lines it rests on.** His §20: «la fascia di sotto… come si abbina al resto. I colori
+non ci stanno proprio per niente» · «non si capisce bene… un cambio di colori» · «in
+trasparenza… dietro i dati passati… nella zona centrale… quanto avevo fatto prima» · «la
+fascia di sopra potrebbe essere fatta un po' meglio… spero che quei colori indichino i
+vari gruppi muscolari» · «il tempo di recupero… modificabile». Rule 03 (PRD-29): no fact
+twice. Rule 10 (PRD-30): ideas inside the approved look. VIS-85: one filled primary.
+PAT-106: the last time faint. PAT-63, TR-07 (delta).
+
+**Five ideas, the same in every option (letters on the page):**
+- **A** the strip's second line: the muscle of the esercizio of now, written in its colour
+  (the ringed segment's and the bars'), and the time left («≈ 13 min»).
+- **B** the last time behind each column of the cube: a faint bar with a dotted top — the
+  stroke the tile «l'ultima volta» already has — in place of the 2 px tick; behind the
+  sets to do as well.
+- **C** the last time by each number of the lit serie: «···· 10» after «ripetizioni»,
+  «···· 30» after «carico» (his own list's point b: «every change is made blind»).
+- **D** Q-123 (a): «pausa − 1:19 +», a step tile after the key, 15 s a tap, kept for that
+  esercizio; it moves the rest that runs too. None while a serie runs.
+- **E** the key's colour is the state: **dim = wait** (it fills with the sessione's
+  orange) · **green = go** (before a serie, and from the instant the rest is over,
+  «+m:ss») · **the sessione's orange = a serie runs**. Green is on the screen only when a
+  tap starts a serie, so the rest's end is an event (his point 3; Claude's point a).
+**The foot's ground, three options (Q-125):** (1) **no band** — the page's own ground,
+the strip's tiles, the key the only colour (Claude's pick: over and under the box drawn
+alike, the box the one coloured thing, full width) · (2) the control as the box's twin
+(its contour, ground and glow; 22 px of width lost, the key under 50 % of its row) · (3)
+the band kept, tinted by the sessione, the key green, white when the rest is over.
+**Asks to change:** VIS-85 in words only (the primary stays one and filled; its colour
+follows the state on this screen). PAT-63's «fixed at the foot in the state's tint» goes
+with (1) and (2).
+**Measured at 320, 360, 390 × 640 (option 1):** the page 640; the foot 121; the key
+156 · 177 · 193 × 44; the rest's tile 124 × 44; a step tile 141 · 161 · 176 × 49; no text
+cut. The key's text, computed: rest 10,9 : 1 and 5,1 : 1 (empty and filled part), serie
+7,9 : 1, go 8,6 : 1.
+
+**The five weak points (critic pass, on the photos):**
+1. The last time behind a done bar is hidden when today's set is as high or higher; it
+   shows behind the sets to do, and behind a done one only when he did less.
+2. The rest's tile pushes the rare keys out of view at 320 («Aggiungi» at 308 of 320; 15
+   px of it at 360, 29 at 390); before the first serie «come ti senti» comes first and
+   the rest's tile is the one out of view.
+3. In (1) the screen's one primary is dim while the rest runs.
+4. «≈ 13 min» is sets left × (their planned rest + 45 s): the 45 s is a placeholder, the
+   build takes his median serie length from the saved instants.
+5. The rest tile's − / + are drawn 28 high (touched at 42): 44 in the build. Nothing
+   tried with a thumb.
+Fixed before showing: the rest's tile 5 px higher than the key (a 1 px scroll), its
+«1:13» cut, the last time missing behind the sets to do, a glow cut by the row.
+**Not in the study** (Claude's §20 list): e (the voto's row while he trains), f («come ti
+senti» and RIR as a fact), g (the warm-up's − / + in the rare row). The preview session
+got 8 test sets while photographing (the local account only).
+
 ## Questions for stop A of the control
 Q-115 and Q-116 are answered (§16); Q-119, Q-120, Q-121: (a) each (§18). As asked:
 - **Q-119** The control of §17: (a) **yes, built as kit pieces, then the screen**
@@ -947,6 +1012,10 @@ the look no) and Q-122 (a). **Open, for the study of the look:**
   instrument (bars, cube, trend): the last time faint behind the present, one rule in
   `visual.md`, shown first on the gym and one food instrument** (Claude's pick) · (b) the
   gym only, for now.
+- **Q-125** (§22) The foot's ground: (1) **no band, the page's ground, the key the only
+  colour** (Claude's pick) · (2) the control as the box's twin · (3) the band kept, tinted
+  by the sessione. With it: the letters A–E he would change or drop.
+Q-123: (a), his «yc» (§21).
 As asked before §20:
 - **Stop B:** is this the gym's screen? The letters A–G of what he would change.
 - **Q-122** The rare keys are cut at the edge when a tile is asked beside the key
@@ -975,5 +1044,5 @@ script is asked apart).
   the screen; stop B.
 - **Stop B, third showing (§19, 30 Nov):** the real screen built from §17, seven photos
   at 320 and the rest at 360 and 390. **Passed in its shape, not in its look (§20).**
-- **Stop A of the look (to do):** the foot's and the strip's colours, the rest over, the
-  past behind and in the centre; Q-123, Q-124.
+- **Stop A of the look (§22, shown 30 Nov night):** three options of the foot on the real
+  screen, five ideas A–E; **his word on Q-125, the letters, Q-124.** No build before it.
