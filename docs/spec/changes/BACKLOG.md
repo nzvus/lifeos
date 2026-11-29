@@ -10,6 +10,10 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+**Q-106** The gym's stop B (29 Nov; photos `LIFEOS/review/2026-11-29/gym/task6/index.html`, `changes/2026-11-29-gym/proposal.md` §8): the sessione's box live as built — (a) *recommended* it stands as photographed, go on to Legs (task 7); (b) it stands but with remarks (yours, each turned into its pattern); (c) not this: back to the study. Undo of (a): `git revert` of «feat(gym): Palestra is the sessione's box, live».
+**Q-107** The clock (stop B, weak point 1): (a) *recommended* the big tile as photographed, tried a week in the gym before any change; (b) a row of its own, twice as large, above the tiles (a new piece: shown first in `/kit`). Undo of (a): pick (b).
+**Q-108** The box's primary button (stop B, weak point 2; PRD-12 «never under 44 px»): (a) *recommended* the one filled primary of a box's actions row is 44 px high in every box (today only Palestra has one), the other tiles stay 36; (b) all as it is, 36. Undo of (a): one CSS rule.
+
 
 ## Ready, in order
 
@@ -21,7 +25,7 @@ change, one PR, one look at whole screens, its old pages deleted at its end:
 2. ~~**The count of the day, as tables**~~: done 29 Nov (`archive/2026-11-29-count-of-day`; MOD-65).
 3. ~~**Movimento**~~: done 29 Nov (`archive/2026-11-29-movimento`; #416, #417; his «yc» at
    stop B). What it left is carried by name to steps 5 and 7 below.
-4. **The gym** (change `2026-11-29-gym`, open, at stop A: Q-101…Q-105), from a study of his place in a session. Carries: *the run* (Q-95 (a); his 29
+4. **The gym** (change `2026-11-29-gym`, open, at stop B: Q-106…Q-108; stop A answered: Q-101…Q-105), from a study of his place in a session. Carries: *the run* (Q-95 (a); his 29
    Nov: «le corse sono fatte veramente male… Mi facevano loggare il tempo due volte e poteva
    entrare in conflitto. Poi magari il tempo della sessione era qualche secondo… ma di fatti
    la corsa durava molto di più e magari aveva anche più dati, magari l'altitudine massima

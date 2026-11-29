@@ -299,6 +299,10 @@ link leads to it), so its targets were measured by the photo script: the row's t
 36 px high, as in every box. `ui-check --compare`'s stale baseline (the handoff's note)
 is not refreshed: saving it would accept whatever the untouched pages lost; parked.
 
+## Questions for stop B (open, BACKLOG «Needs your answer»)
+Q-106 the box live as built · Q-107 the clock · Q-108 the primary's height. Claude's
+pick on each: (a).
+
 ## Questions for stop A (answered: §6)
 Q-101 the gym's shape · Q-102 what leaves · Q-103 the proposals · Q-104 the run · Q-105 Legs.
 
