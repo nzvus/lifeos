@@ -145,7 +145,8 @@ export function EntryRow({
   };
 
   const type = voceType(entry.type);
-  // what every voce has (OBJ-79), each its own tile (VIS-111): stima, origine; its nota a band
+  // what every voce has (OBJ-79), each its own tile (VIS-111): stima, origine, contesto; its
+  // nota a band
   const about = entry.details?.voce;
   const facts = [
     ...(entry.details?.stats ?? []).map((x) => ({
@@ -158,7 +159,7 @@ export function EntryRow({
         ? { edit: { value: x.num, save: (n: number) => onField(x.key, x.label, n) } }
         : {}),
     })),
-    ...(["estimate", "origin"] as const).flatMap((k) =>
+    ...(["estimate", "origin", "context"] as const).flatMap((k) =>
       about?.[k]
         ? [{ slot: k, key: k, label: common.slots[k] ?? k, shown: about[k]! }]
         : [],

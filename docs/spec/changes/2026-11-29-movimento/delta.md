@@ -88,3 +88,18 @@ before stop A. Each row cites its ORCA cell or its zoom.
   last by hour (`core/engines/signals` `totalByDay`: Andamento, Obiettivi, Legami, the
   tracker); a count at an hour is a reading of its own, one with no hour replaces the day's
   closing one (`core/entries` `readingOf`).
+- **ATT-26**, **ATT-80**, **ATT-81**, **ATT-89**, **ATT-90**, **ATT-91** (orca/attributes;
+  OBJ-09, OBJ-08, OBJ-29; Q-100 (a), his «yc» 29 Nov) — in piedi (ore), a tragitto's a piedi
+  (m), minuti a piedi, a percorso's km, durata (min), a piedi (m): **reach · bar → name ·
+  word**, reference «—». An amount with no goal of his is a number on its tile, changed
+  where it is (as ATT-118, types-left R8). Written in `orca/attributes.md`, `BOX_PLAN` and
+  the registry's fields (`question: "name"`); `box-baseline.json` 11 → 8.
+- **PAT-108** (patterns.md §3, Z3) — the text stands; its «Today» line: built for 12 types
+  (the percorso: `features/library/route-box.tsx`, `HANDS.route`); 8 baseline lines; a voce
+  that is not a pasto shows no sentence and no pill — a previsto's origin alone (ATT-143) —
+  by one rule at the door (`features/day/voce-face.ts`): its contesto is a tile (ATT-144),
+  the passi's burn a fact of their panel (ATT-98), every field a box shows has its word
+  (`day/words.ts`); the photos wait for his word (stop B).
+- **OBJ-29** | percorso — its box in the Elenco: shut, its name and its uses (ATT-113); open,
+  modo · km · durata · a piedi as tiles changed in place (PAT-13), one actions row with its
+  map. Made on the old page until step 5 (his W-26).

@@ -5,7 +5,7 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **39** · screen components outside the kit: **95** · kit pieces: **73**
+- routes: **39** · screen components outside the kit: **97** · kit pieces: **73**
 - components that take input (a form, a field): **41**
 - components where a quantity, a time or a date is typed: **18**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **19**
@@ -43,7 +43,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
 | `app/(app)/kit/clock-sample.tsx` | 21 | ClockPicker, Field | — | 1 |
-| `app/(app)/oggi/day-page.tsx` | 801 | AreaFilter, Box, CriteriaPick, DateNav, DayHero, DayHeroLead, Nutrients, NutrientsL0, PageSwipe, PartsBand | 2 form | 2 |
+| `app/(app)/oggi/day-page.tsx` | 792 | AreaFilter, Box, CriteriaPick, DateNav, DayHero, DayHeroLead, Nutrients, NutrientsL0, PageSwipe, PartsBand | 2 form | 2 |
 
 ### features/account (5)
 | component | lines | kit pieces | by hand | routes |
@@ -63,7 +63,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ### features/day (3)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/day/EntryRow.tsx` | 451 | ClockPicker, Find, IngredientTable, MealBox, PlanBox | — | 2 |
+| `features/day/EntryRow.tsx` | 452 | ClockPicker, Find, IngredientTable, MealBox, PlanBox | — | 2 |
 | `features/day/EntrySheet.tsx` | 170 | Field | 2 input, 1 form | 2 |
 | `features/day/WaterRow.tsx` | 222 | Box, PlanBox, Stepper | — | 2 |
 
@@ -183,8 +183,8 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Glyph` | 12 | app/(app)/kit/listhead-sample.tsx, features/add/AddHere.tsx, features/day/DayEnergy.tsx … (12) |
 | `List` | 12 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (12) |
 | `Find` | 8 | features/add/AddHere.tsx, features/day/EntryRow.tsx, features/food/FoodSearch.tsx … (8) |
+| `PlanBox` | 8 | app/(app)/[area]/elenco/shelves.tsx, app/(app)/kit/andamento-sample.tsx, features/day/EntryRow.tsx … (8) |
 | `Nutrients` | 7 | app/(app)/[area]/[type]/[id]/food-extra.tsx, app/(app)/kit/balance-sample.tsx, app/(app)/oggi/day-page.tsx … (7) |
-| `PlanBox` | 7 | app/(app)/[area]/elenco/shelves.tsx, app/(app)/kit/andamento-sample.tsx, features/day/EntryRow.tsx … (7) |
 | `AreaFilter` | 6 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (6) |
 | `InfoTile` | 5 | app/(app)/kit/edit-sections.tsx, features/library/Library.tsx, features/library/ShelfList.tsx … (5) |
 | `Banner` | 4 | features/gallery/Pieces.tsx, features/plan/BlockComposer.tsx, features/plan/CycleComposer.tsx … (4) |
@@ -266,7 +266,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/[area]/andamento/[tracker]` | vecchia | Peso, Sonno, Passi | 1 | 0 |
 | `/[area]/andamento/legami` | vecchia | — | 0 | 0 |
 | `/[area]/ciclo/[id]` | — | redirect | 0 | 0 |
-| `/[area]/elenco` | rifinita | his «vanno bene» 20 Nov; tiles §237, sort #376 | 30 | 15 |
+| `/[area]/elenco` | rifinita | his «vanno bene» 20 Nov; tiles §237, sort #376 | 32 | 15 |
 | `/[area]/elenco/doppioni` | vecchia | — | 0 | 0 |
 | `/[area]/percorso/nuovo` | ? | — | 1 | 1 |
 | `/[area]/piano` | vecchia | Piano = a day of Oggi in the future (§32) | 1 | 0 |

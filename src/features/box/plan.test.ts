@@ -195,7 +195,26 @@ describe("a line as planned, by rule (PAT-108, MOD-58)", () => {
     ]);
   });
 
-  it("R9: what is left waits for a sight — the limiti, the vita, the e1RM, three reaches", () => {
+  it("Q-100 (a): an amount with no goal of his is a number on its tile (ATT-26, 80, 81, 89…91)", () => {
+    for (const [type, slot] of [
+      ["steps", "onFeetH"],
+      ["steps", "walkingMin"],
+      ["trip", "walkingM"],
+      ["route", "mode"],
+      ["route", "distanceKm"],
+      ["route", "durationMin"],
+      ["route", "walkingM"],
+    ] as const)
+      expect(odd(type, slot, "tile"), type + "." + slot).toBeNull();
+    // the percorso is on the door (PAT-108): what it hands, nothing unplanned
+    expect(unplanned("route")).toEqual([]);
+    // its uses stay cells on the head, never a tile (ATT-113)
+    expect(odd("route", "uses", "tile")).toBe("no level-1 row");
+    // passi's own count still asks reach: its panel against his goal (ATT-25)
+    expect(grownField("steps")?.question).toBe("reach");
+  });
+
+  it("R9: what is left waits for a sight — the limiti, the vita, the e1RM", () => {
     expect(BOX_TYPES.flatMap(unplanned).sort()).toEqual([
       "exercise.e1rm:tile",
       "food.salt:tile",
@@ -204,13 +223,8 @@ describe("a line as planned, by rule (PAT-108, MOD-58)", () => {
       "product.salt:tile",
       "product.saturatedFat:tile",
       "product.sugars:tile",
-      // found when every voce came on the door (round 2): a reach drawn as a plain tile
-      "steps.onFeetH:tile",
-      "steps.walkingMin:tile",
-      "trip.walkingM:tile",
       "weigh_in.waistCm:tile",
     ]);
-    expect(odd("steps", "onFeetH", "tile")).toBe("its row asks bar");
     expect(odd("weigh_in", "waistCm", "tile")).toBe("its row asks line");
   });
 });

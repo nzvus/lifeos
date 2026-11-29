@@ -37,14 +37,16 @@
 6b. [x] *First half:* a tragitto logged in place from a percorso's row of the «+» panel —
    the search and «Tutti i tipi» (ACT-18, `AddActs` `trip`, `tripEnd`; proposal §10);
    `/aggiungi/tragitto` deleted. Test citing ACT-18, BD-43.
-6b-2. [ ] *Second half, with task 7's «percorso on the door»:* a percorso's box with its
-   values changed in place (PAT-13), then «+» in the Elenco makes one in place;
-   `/percorso/nuovo` and `RouteForm` deleted. Reads first: `features/box/plan.ts` whole and
-   its test, `box-baseline.json`, `exercise-box.tsx`, `boxes.tsx`, `objectEdit`.
-7. [ ] Round 2 — carried from types-left: task 8 (`present.ts`'s sentence and pills
-   replaced by rows; the burn ATT-98 a tile), task 7's percorso on the door, the three
-   «reach» lines of the box baseline, round 2's five weaknesses.
-8. [ ] Delete `/percorso/nuovo` once nothing links to it (`/aggiungi/tragitto`: deleted
-   with task 6b)
-   (`/aggiungi/attivita` goes with step 4, Q-95 (a)). `verify`; **stop B**.
+6b-2. [x] *Second half, the box:* a percorso's box with its values changed in place (PAT-13,
+   Q-100 (a); proposal §13): `features/library/route-box.tsx`, `RouteShelf.tsx`,
+   `HANDS.route`. Tests citing PAT-108, PAT-13, VIS-111, ATT-88…91.
+   *The making* («+» in place; `/percorso/nuovo`, `RouteForm` deleted): **moved to step 5**
+   with adding redone whole (Q-100 (c) for the making, his W-26).
+7. [x] Round 2 — carried from types-left: task 8 (`present.ts`'s sentence and pills
+   replaced by rows at the door, `features/day/voce-face.ts`; the burn ATT-98 in its panel),
+   task 7's percorso on the door, the three «reach» lines of the box baseline (11 → 8), round
+   2's weaknesses 1, 2, 4 (3 named for step 7, 5 is the rule). Tests citing PAT-108, VIS-111,
+   ATT-98, ATT-143, ATT-144, PAT-81.
+8. [ ] `verify`; **stop B** — his word on the photos (`LIFEOS/review/2026-11-29/movimento/
+   rows/index.html`). (`/percorso/nuovo` goes with step 5; `/aggiungi/attivita` with step 4.)
 9. [ ] The delta merged, the change archived, the handoff, the retro.

@@ -10,7 +10,7 @@ import { common } from "@/i18n/common";
 import type { DayItem } from "@/core/day";
 import { costWords, entryCost } from "@/core/food/cost";
 import { lineTotals } from "@/core/food/totals";
-import { CHOICES, FIELDS, keyWords } from "./words";
+import { CHOICES, FIELDS, keyWords, TAGS } from "./words";
 import { inElenco, isEaten } from "@/core/kinds";
 import { HEADLINE, SHOWN_ELSEWHERE } from "@/features/box/plan";
 
@@ -35,9 +35,9 @@ export type Details = {
   foot: string;
   /**
    * What every voce has (OBJ-79), each apart, for its own tile (VIS-111): its nota, its stima
-   * («80 %»), its origine when it says something.
+   * («80 %»), its origine when it says something, its contesto (ATT-144: «prima dell’allenamento»).
    */
-  voce: { note?: string; estimate?: string; origin?: string };
+  voce: { note?: string; estimate?: string; origin?: string; context?: string };
 };
 
 /**
@@ -178,6 +178,9 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
       ? { estimate: F.num(Number(i.confidence) * 100, "%") }
       : {}),
     ...(ORIGIN_SAYS.has(i.source) ? { origin: SOURCE_WORDS[i.source]! } : {}),
+    ...(i.tags.length > 0
+      ? { context: i.tags.map((t) => TAGS[t] ?? t).join(" · ") }
+      : {}),
   };
   return { stats, lines, foot, voce };
 }

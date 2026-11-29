@@ -9,13 +9,8 @@ import type { DayItem } from "@/core/day";
 import { enterable } from "@/core/entries/check";
 import { isEaten } from "@/core/kinds";
 import { lineTotals } from "@/core/food/totals";
-import { ACTIVITY, MEAL_ROLE_WORDS, NAMES } from "./words";
+import { ACTIVITY, MEAL_ROLE_WORDS, NAMES, TAGS } from "./words";
 import { MODE_WORDS } from "@/features/movement-words";
-
-const TAGS: Record<string, string> = {
-  "pre-workout": "prima dell’allenamento",
-  "post-workout": "dopo l’allenamento",
-};
 
 const num = (v: unknown) => (typeof v === "string" && v !== "" ? Number(v) : null);
 const short = (s: string, max = 80) => (s.length > max ? s.slice(0, max - 1) + "…" : s);

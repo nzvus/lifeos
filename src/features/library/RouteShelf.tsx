@@ -1,0 +1,69 @@
+"use client";
+/**
+ * «Percorsi» in the Elenco (PAT-43): the list's one head, then each percorso as its box
+ * (`RoutePlanBox`), its verbs and its edits in place answered by the toast with «Annulla»
+ * (PAT-13, PAT-21). «+» still opens the old page: adding is redone whole in step 5 (his W-26).
+ */
+import { useObjectVerbs, type VerbServer } from "@/features/objects/use-object-verbs";
+import { catalogType } from "@/core/kinds/catalog";
+import { pageVerbs } from "@/features/objects/present";
+import { RoutePlanBox, type RouteRow } from "./route-box";
+import { ShelfList } from "./ShelfList";
+
+const TYPE = catalogType("route")!;
+const NEW = "/corpo/percorso/nuovo";
+
+export function RouteShelf({
+  routes,
+  server,
+}: {
+  routes: readonly RouteRow[];
+  /** The verbs' server side (server actions from the page). */
+  server: VerbServer;
+}) {
+  const verbs = useObjectVerbs(server);
+  return (
+    <>
+      <ShelfList
+        label="I tuoi percorsi"
+        sorts={TYPE.list.sort}
+        add={{ label: "Nuovo percorso", href: NEW }}
+        rows={routes.map((r) => ({
+          key: r.id,
+          name: r.name,
+          uses: r.uses,
+          node: (
+            <RoutePlanBox
+              r={r}
+              actions={verbs.actions(
+                {
+                  type: TYPE.key,
+                  id: r.id,
+                  title: r.name,
+                  newHref: NEW,
+                  typeName: TYPE.name,
+                  others: routes.flatMap((o) =>
+                    o.id === r.id ? [] : [{ id: o.id, name: o.name }],
+                  ),
+                },
+                // no «Parti da…»: the old page starts empty whatever it is given (step 5)
+                pageVerbs(TYPE, [], routes.length > 1),
+              )}
+              {...(verbs.editValue
+                ? {
+                    onEdit: (key: string, v: string | number) =>
+                      verbs.editValue!(TYPE.key, r.id, key, v),
+                  }
+                : {})}
+              {...(verbs.rename
+                ? { onRename: (name: string) => verbs.rename!(TYPE.key, r.id, name) }
+                : {})}
+            />
+          ),
+        }))}
+      />
+      {verbs.sheet}
+      {verbs.toast}
+    </>
+  );
+}

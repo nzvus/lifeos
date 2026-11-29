@@ -103,13 +103,13 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
   trip: s([
     ["ATT-78", "mode", 0, "name", "trip.mode"],
     ["ATT-79", "distanceKm", 0, "reach", "trip.distanceKm"],
-    ["ATT-80", "walkingM", 1, "reach", "trip.walkingM"],
+    ["ATT-80", "walkingM", 1, "name", "trip.walkingM"],
     ["ATT-102", "duration", 0, "rhythm"],
   ]),
   steps: s([
     ["ATT-25", "steps", 0, "reach", "steps.steps"],
-    ["ATT-26", "onFeetH", 1, "reach", "steps.onFeetH"],
-    ["ATT-81", "walkingMin", 1, "reach", "steps.walkingMin"],
+    ["ATT-26", "onFeetH", 1, "name", "steps.onFeetH"],
+    ["ATT-81", "walkingMin", 1, "name", "steps.walkingMin"],
     ["ATT-82", "level", 1, "name", "steps.level"],
     ["ATT-98", "burn", 0, "reach"],
     ["ATT-159", "time", 0, "rhythm"],
@@ -195,9 +195,9 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
   ]),
   route: s([
     ["ATT-88", "mode", 0, "name", "route.mode"],
-    ["ATT-89", "distanceKm", 0, "reach", "route.distanceKm"],
-    ["ATT-90", "durationMin", 0, "reach", "route.durationMin"],
-    ["ATT-91", "walkingM", 1, "reach", "route.walkingM"],
+    ["ATT-89", "distanceKm", 0, "name", "route.distanceKm"],
+    ["ATT-90", "durationMin", 0, "name", "route.durationMin"],
+    ["ATT-91", "walkingM", 1, "name", "route.walkingM"],
     ["ATT-113", "uses", 0, "rhythm", "cells"],
   ]),
   block: s([

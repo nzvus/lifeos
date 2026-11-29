@@ -25,6 +25,19 @@ export const SPAN = 28;
 
 type Reading = { day: IsoDate; n: number };
 
+/**
+ * The head's value from its row alone, panel or not: a scale says «4/5» (a come stai under four
+ * readings has no panel, and no sentence says it any more). Null for any other row.
+ */
+export function rowValue(i: DayItem): string | null {
+  const g = grownField(i.kind.key);
+  const raw = g ? i.values[g.key] : null;
+  const field = g && i.kind.fields.find((f) => f.key === g.key);
+  if (!field || field.type !== "scale" || typeof raw !== "string" || raw === "")
+    return null;
+  return F.n(Number(raw), 0) + "/" + field.scale;
+}
+
 export function voceGrown(
   i: DayItem,
   /** The field's readings of the `SPAN` days up to the day, any order. */
@@ -32,6 +45,8 @@ export function voceGrown(
   /** His goal for this type («at least» a day; on weekdays only when it says so), or null. */
   aim: { value: number; weekdaysOnly: boolean } | null,
   date: IsoDate,
+  /** What it burnt («≈ 250 kcal», ATT-98), said in its panel: never a pill (VIS-111). */
+  burn: string | null = null,
 ): Grown | null {
   const g = grownField(i.kind.key);
   const raw = g ? i.values[g.key] : null;
@@ -92,6 +107,15 @@ export function voceGrown(
                   v: reached + " su " + judged.length,
                   w: (aim!.weekdaysOnly ? "giorni feriali" : "giorni") + " all’obiettivo",
                 },
+                // the number alone on its line (72 px at 320): its unit goes with its word
+                ...(burn
+                  ? [
+                      {
+                        v: burn.replace(/[\s\u00a0]kcal$/, "").replace(/ /g, "\u00a0"),
+                        w: "kcal di dispendio",
+                      },
+                    ]
+                  : []),
               ],
             },
           ],

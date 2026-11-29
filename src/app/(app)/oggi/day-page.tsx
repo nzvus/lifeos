@@ -99,6 +99,8 @@ import { weekRhythm } from "@/features/day/rhythm";
 import { sessionGrown, type Grown } from "@/features/day/session-grown";
 import { readVoceGrown } from "@/features/day/voce-grown-read";
 import { fromTag } from "@/features/day/from-tag";
+import { voceFace } from "@/features/day/voce-face";
+import { rowValue } from "@/features/day/voce-grown";
 import {
   caffeineDoses,
   compoundsOf,
@@ -394,22 +396,11 @@ export async function DayPage({
       weighGrown(i, sctx) ??
       sleepGrown(i, items, sctx) ??
       sessionGrown(i, sessionViews.get(i.id)?.cube);
-    const dose: Grown | null = own ?? rowGrownOf(i);
-    const pills = [
-      ...(dose ? [] : (shown.pills ?? [])),
-      // a builder of its own says its burn in its panel; a row-grown voce keeps the pill
-      ...(burn && !own ? [{ t: burn }] : []),
-      ...(from ? [from] : []),
-    ];
-    const { meta, pills: _p, members, ...bare } = shown;
+    // a builder of its own says its burn in its panel; a row-grown voce in its row's (ATT-98)
+    const dose: Grown | null = own ?? rowGrownOf(i, burn);
     return {
-      ...bare,
-      ...(meta && !dose ? { meta } : {}),
-      // a session's drawings of its exercises: its tiles name them when grown (§283)
-      ...(members && !dose?.facts && !dose?.cube ? { members } : {}),
-      ...(dose ? { gauge: dose.gauge } : {}),
-      ...(dose?.value && !bare.value ? { value: dose.value } : {}),
-      ...(pills.length > 0 ? { pills } : {}),
+      // no sentence, no pill: every fact a tile or in its panel (PAT-108, `voceFace`)
+      ...voceFace(shown, { own: l0 !== null, dose, from, head: rowValue(i) }),
       ...withScore(
         // the criteria carry «Come valutiamo»'s words, as in the Elenco (his §251; PAT-105)
         mealWhy(

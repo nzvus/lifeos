@@ -27,7 +27,7 @@
 | ATT-23 | OBJ-07 | RIR | — | rating | name | word | 1 | — | ◐ | TR-01; 86/1013 |
 | ATT-24 | OBJ-07 | riposo prima | — | time | rhythm | rail | 1 | — | ◐ | bars-study §22.9; 624 starts |
 | ATT-25 | OBJ-09 | passi | steps.steps | amount | reach | bar | 0 | target | ✓ | BD-40; 43 |
-| ATT-26 | OBJ-09 | in piedi (ore) | steps.onFeetH | time | reach | bar | 1 | target | ○ | BD-42, reframe §12; 1 |
+| ATT-26 | OBJ-09 | in piedi (ore) | steps.onFeetH | time | name | word | 1 | — | ○ | BD-42, reframe §12; 1; Q-100 (a), his «yc» 29 Nov: an amount with no goal of his is a number on its tile, changed where it is (as ATT-118, R8) |
 | ATT-27 | OBJ-10 | peso | weigh_in.weightKg | amount | trend | line | 0 | goal | ✓ | BD-01; 34 |
 | ATT-28 | OBJ-10 | condizioni (a digiuno · dopo il bagno · dopo l'allenamento) | weigh_in.fasted, weigh_in.afterToilet, weigh_in.afterTraining | presence | name | word | 1 | — | ✓ | BD-02; 33; keyed on its three fields (types-left R3, his «yc» 29 Nov) |
 | ATT-29 | OBJ-10 | vita (cm) | weigh_in.waistCm | amount | trend | line | 1 | — | ✓ | BD-70; 31 |
@@ -74,8 +74,8 @@
 | ATT-77 | OBJ-07 | distanza (m) | — | amount | reach | bar | 1 | past self | ◐ | 12/1676; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
 | ATT-78 | OBJ-08 | modo | trip.mode | category | name | word | 0 | — | ✓ | 7/7; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
 | ATT-79 | OBJ-08 | km | trip.distanceKm | amount | reach | bar | 0 | — | ✓ | 7/7; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
-| ATT-80 | OBJ-08 | a piedi (m) | trip.walkingM | amount | reach | bar | 1 | — | ✓ | 7/7; BD-43: details the readings; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
-| ATT-81 | OBJ-09 | minuti a piedi | steps.walkingMin | time | reach | bar | 1 | target | ◐ | 8/50; as ATT-26; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-80 | OBJ-08 | a piedi (m) | trip.walkingM | amount | name | word | 1 | — | ✓ | 7/7; BD-43: details the readings; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export; Q-100 (a), his «yc» 29 Nov: an amount with no goal of his is a number on its tile, changed where it is (as ATT-118, R8) |
+| ATT-81 | OBJ-09 | minuti a piedi | steps.walkingMin | time | name | word | 1 | — | ◐ | 8/50; as ATT-26; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export; Q-100 (a), his «yc» 29 Nov: an amount with no goal of his is a number on its tile, changed where it is (as ATT-118, R8) |
 | ATT-82 | OBJ-09 | livello | steps.level | category | name | word | 1 | — | ◐ | 28/50; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
 | ATT-83 | OBJ-14 | momento | checkin.moment | category | name | word | 1 | — | ◐ | 1/19; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
 | ATT-84 | OBJ-23 | kcal per 100 | — | amount | reach | bar | 0 | — | ◐ | 19/92; as ATT-61; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
@@ -83,9 +83,9 @@
 | ATT-86 | OBJ-23 | NOVA | product.nova | rating | name | word | 1 | — | ◐ | 17/92; as ATT-38; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
 | ATT-87 | OBJ-27 | guida | exercise.guide | presence | name | word | 2 | — | ◐ | 54/70; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
 | ATT-88 | OBJ-29 | modo | route.mode | category | name | word | 0 | — | ✓ | 5/5; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
-| ATT-89 | OBJ-29 | km | route.distanceKm | amount | reach | bar | 0 | — | ✓ | 5/5; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
-| ATT-90 | OBJ-29 | durata (min) | route.durationMin | amount | reach | bar | 0 | — | ✓ | 5/5; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
-| ATT-91 | OBJ-29 | a piedi (m) | route.walkingM | amount | reach | bar | 1 | target | ✓ | 5/5; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-89 | OBJ-29 | km | route.distanceKm | amount | name | word | 0 | — | ✓ | 5/5; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export; Q-100 (a), his «yc» 29 Nov: an amount with no goal of his is a number on its tile, changed where it is (as ATT-118, R8) |
+| ATT-90 | OBJ-29 | durata (min) | route.durationMin | amount | name | word | 0 | — | ✓ | 5/5; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export; Q-100 (a), his «yc» 29 Nov: an amount with no goal of his is a number on its tile, changed where it is (as ATT-118, R8) |
+| ATT-91 | OBJ-29 | a piedi (m) | route.walkingM | amount | name | word | 1 | — | ✓ | 5/5; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export; Q-100 (a), his «yc» 29 Nov: an amount with no goal of his is a number on its tile, changed where it is (as ATT-118, R8) |
 | ATT-92 | OBJ-30 | ambito | block.area | category | name | word | 0 | — | ✓ | 3/3; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
 | ATT-93 | OBJ-31 | avanza | cycle.advance | category | name | word | 1 | — | ✓ | 6/6; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
 | ATT-94 | OBJ-31 | se salti | cycle.onSkip | category | name | word | 1 | — | ✓ | 6/6; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |

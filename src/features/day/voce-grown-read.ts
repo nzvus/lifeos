@@ -18,7 +18,7 @@ export async function readVoceGrown(
   items: readonly DayItem[],
   goals: readonly Goal[] | null,
   date: IsoDate,
-): Promise<(i: DayItem) => Grown | null> {
+): Promise<(i: DayItem, burn?: string | null) => Grown | null> {
   const grows = new Map(
     items.flatMap((i) => {
       const g = rowGrown(i.kind.key);
@@ -43,8 +43,8 @@ export async function readVoceGrown(
     );
     return g ? { value: g.value!, weekdaysOnly: g.metric["days"] === "weekdays" } : null;
   };
-  return (i) =>
+  return (i, burn = null) =>
     grows.has(i.kind.key)
-      ? voceGrown(i, histories.get(i.kind.key) ?? [], aim(i.kind.key), date)
+      ? voceGrown(i, histories.get(i.kind.key) ?? [], aim(i.kind.key), date, burn)
       : null;
 }

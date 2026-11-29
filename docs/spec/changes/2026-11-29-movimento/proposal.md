@@ -441,6 +441,117 @@ Q-100 is not answered by this message and stays open; a percorso made in place i
 the add he wants redone, so Claude's pick moves to **(c)** for the making (the old page
 stays until step 5) — the three «reach» rows are still his to settle.
 
+## 13. His «yc» on Q-100, task 7 and the percorso's box (29 Nov)
+**His word:** a new chat, the whole message: «yc». One question was open, Q-100: taken as
+Claude's pick stood after §12 — **(a) for the rows, (c) for the making** (BACKLOG «Done»).
+
+**Read whole for it:** both `CLAUDE.md`, the handoff, `design.md`, `features.md`, `kit.md`,
+`spec.md`; the memories the handoff lists (their bodies); this proposal, the delta, the
+tasks; `archive/2026-11-29-types-left/proposal.md` §2–§7, rounds 2 and 2b, its tasks;
+BACKLOG «Needs your answer», the head of «Ready», W-21…W-27; code `features/day/present.ts`,
+`details.ts`, `voce-grown.ts`, `voce-grown-read.ts`, `readings.ts`, `EntryRow.tsx`,
+`session-grown.ts`, `words.ts`, `from-tag.ts`, `features/box/plan.ts` and its test,
+`box-baseline.json`, `core/engines/view/box.ts`, `[area]/elenco/shelves.tsx`,
+`features/library/exercise-box.tsx`, `ShelfList.tsx`, `[type]/[id]/actions.ts`,
+`verb-server.ts`, kit `FactRow.tsx`. **In part:** `day-page.tsx` (l. 250–470), `burn.ts`
+(to `dayPieces`), `Library.tsx` (the verbs' wiring), `use-object-verbs.ts`,
+`core/movement/routes.ts` (to `createRoute`), `orca/attributes.md` (the rows of OBJ-05, 08,
+09, 29, 79), `questions.test.ts`, kit `Andamento.tsx` (the ground's label), `PlanBox.tsx`
+(its actions). **Not read:** `visual.md` and `patterns.md` beyond what `design.md` cites
+(VIS-22, VIS-23, VIS-111, PAT-13, PAT-108 read there and in types-left), `boxes.tsx` past
+its edit wiring, `Timeline.tsx`.
+
+**The lines it rests on.**
+- Q-100 (a): «these are amounts with no target of yours — their rows change from reach · bar
+  to name · word, as R8 did for «prezzo €/kg»… a tile each, changed where it is; the
+  baseline's three lines go; the percorso's box = modo (a drop-down), km, durata, a piedi as
+  tiles, its uses as the value».
+- §12: «a percorso made in place is part of the add he wants redone, so Claude's pick moves
+  to (c) for the making (the old page stays until step 5)»; «no more work on the add».
+- types-left round 2b: «`present`'s sentence and pills go; every fact of a voce comes from
+  its rows, as a tile or in its panel. That is task 8, not a patch per type.»
+- VIS-111 / rule 04: «no free text; every fact a kit tile»; rule 03: «no fact twice».
+- The handoff: ATT-98 «is level 0 reach → bar, so a plain tile would grow
+  `box-baseline.json` (it may only shrink): its place is the grown panel's `facts`».
+- Memory `closed-box-hides-pills`: a shut Box shows only link pills — so every pill of
+  `present` was an open box's line, beside the tile that says the same.
+
+**Options weighed.**
+1. *Delete `present`'s sentence and pills at the source.* `present` is also read by the «+»
+   panel (`add-data.ts`) and by Andamento's tracker — the add is step 5's, Andamento step
+   9's (rule 12): their rows would change unseen.
+2. *A patch per type* (the tragitto's «misto», the passi's pill, the uscita's «Tags») —
+   what round 2b refused (rule 01).
+3. **Taken: one rule at the door** (`features/day/voce-face.ts`, pure, no type named): a
+   pasto keeps what its own box reads; every other voce shows no sentence and no pill but a
+   previsto's origin (ATT-143, a link); its facts are tiles of its box or sit in its panel.
+   `day-page.tsx` loses the block (800 → 791 lines).
+
+**Built.**
+- *The six rows* (ATT-26, 80, 81, 89, 90, 91): reach · bar → name · word in
+  `orca/attributes.md`, `BOX_PLAN` and the registry's fields; the baseline 11 → 8 (R9's
+  eight are left). No pixel: the three were plain tiles already.
+- *The percorso's box* (`features/library/route-box.tsx`, `RouteShelf.tsx`; `HANDS.route`):
+  shut — drawing · name · «n volte»; open — Modo (held: a drop-down), Distanza, Durata, A
+  piedi (held: typed), each saved with «Salvato · Annulla» (`objectEdit`, PAT-13); the title
+  held renames it; one actions row: «Mappa» when it has a link, Unisci, Elimina. The old row
+  with its sentence is gone. «+» still opens `/percorso/nuovo` (Q-100 (c) for the making).
+- *The day* (`voce-face.ts`, `details.ts`, `voce-grown.ts`): no sentence, no pill on a voce
+  that is not a pasto. Where each fact went: a tragitto's modo — its tile; a nota — its
+  band; «stimato» — the stima tile; «saltato» — the box's shape (VIS-22) and «Ripristina»;
+  «a digiuno» — its tile; «× n» — the porzioni's stepper and tile; a contesto («prima
+  dell’allenamento») — a new tile under ATT-144; the passi's «≈ n kcal» — a fact of its 28
+  days' panel («kcal di dispendio», ATT-98); a come stai's three scales — its head says the umore
+  from its row («4/5») with or without a panel, the others are tiles.
+- *No raw field* (weak point 4): every field a box can show has its Italian word
+  (`day/words.ts`, 13 added: «Etichette», «Sforzo», «A letto»…), kept by a test.
+
+**Decided by Claude (cheap; undo by writing the other under the line).**
+21. **Q-100 read as (a) rows + (c) making**, not (a) whole: the BACKLOG's text marked (a),
+    §12 moved the making to (c) after his W-26. Undo: BACKLOG «Done», Q-100.
+22. **ATT-79 (a tragitto's km) stays reach**: Q-100 named six rows, not this one. It is the
+    same idea as ATT-89 (MOD-58) and has no goal either — named, not changed; it draws no
+    bar today (no goal → no panel), so nothing on the screen depends on it. Undo: none needed.
+23. **«Mappa» is a link in the actions row**, the kit's piece that exists (`PlanAction`
+    `href`); Q-100 said «a link tile» — `FactRow` has none. The link itself is not changed
+    in place: the kit has no text field in a tile yet (Q-80, carried to step 5). Undo: a
+    link tile, with that kit piece.
+24. **«Parti da…» is not offered on a percorso**: the old page starts empty whatever it is
+    given. It comes back with the making in place (step 5). Undo: `RouteShelf` `VERBS`.
+25. **One word, «Modo»**, for a percorso's and a tragitto's way of moving (the ORCA rows say
+    «modo»; the Elenco's form said «Mezzo»). Undo: `i18n/objects.ts`.
+26. **With no panel the passi's burn is not in their box** (under four readings in 28 days,
+    or no goal): the day's energy says it («Passi + ≈ n kcal»). Undo: a row for it his word
+    allows as a plain tile.
+27. **A diario's nota is its tile**, no longer the line under its name (its box 20 px taller).
+    Undo: `voce-face.ts`.
+28. **A sessione with no set shows no «n serie · kg» pills** (it never had any to show: the
+    pills counted done sets, and with one its cube says them). Undo: `voce-face.ts`.
+
+**Checked on the screen** (the local copy of his export; scripts and photos in
+`LIFEOS/review/2026-11-29/movimento/rows/`: `run.sh`, `route.mjs`, before | after at 320):
+26 boxes of 26 Nov, 25 Oct, 5 Nov, 7 Oct, 4 Oct opened — sonno, creatina, the corsa and
+come stai with a panel read the same before and after; passi with a panel 21 px shorter
+(the pill's line gone, «≈ 290 · kcal di dispendio» a fact of the panel, third in its sideways row); a tragitto 32 px shorter
+(«misto · 40 min» gone, «Modo misto» stays); a pesata 34 px shorter («a digiuno» once); a
+come stai under four readings «4/5» on its head. The Elenco's five percorsi: no sideways
+scroll at 320, 360, 390, no text cut, no loose text; Distanza held, typed, «Salvato ·
+Annulla», read again after a reload, then put back.
+
+**The five weakest points** (critic pass, at 320):
+1. **A tragitto no longer says how long it took** («40 min» was in the sentence). Its row
+   asks the rail (ATT-102) and the rail says only its start: the span on the rail is step
+   7's (Q-93 (a)). His 7 tragitti are two test days.
+2. Under four readings, or on a day whose reading does not speak for the day, the passi's
+   burn is not in their box (decision 26).
+3. A percorso shut says only «4 volte»: its km and durata are level 0 in their rows and are
+   seen only open. «0 volte» on a percorso never taken reads odd.
+4. A held tile has no sign (as every `FactRow` tile, PAT-13; §7's weak point 3): nothing
+   says Modo is a drop-down or that Distanza can be typed.
+5. «Come stai»'s «media 3,3» still sits on the line's end at 320 (types-left weak 3): the
+   kit's `ground` panel, the pesata's too — with step 7's one grammar, not patched here.
+**Kept:** «+» opens the old page; a percorso's map link cannot be changed in its box yet.
+
 ## Decided by Claude (cheap; undo by writing the other under the line)
 13. **The edit's chip («Modifica» · «Fatto») is held at the strip's right edge, outside the
     sideways row** (VIS-110; §7's weak point 2: at 320 it was off the screen). The chips
