@@ -19,13 +19,17 @@
    `stepsTracker` no longer add a day's rows. Tests with two readings in a day citing
    BD-40. No look touched (rule 12); no number of his changes (never two readings in a
    day). Left for task 6: the old generic form still replaces the day's count.
-6. [ ] Round 2 — a reading added in place (ACT-19) and shown on the rail with its increment
-   (ATT-159, ATT-160 into `orca/attributes` and `BOX_PLAN`); a tragitto logged in place
-   (ACT-18); the lane (VIS-64), a kit piece in the gallery first; the signals' declarations
-   (`core/kinds/signals.ts`: grows, frame) read by it. **Stop A.**
+4b. [x] His word on stop A (proposal §6): Q-93 (a), Q-94 (a); Q-92 answered as «the dock
+   rethought»; Q-95 read as (a). The premises counted on his export.
+6. [ ] Round 2 — **the dock rethought** (PAT-99 rewritten in the delta: what is still
+   worth a tap today; a chip leaves when done; the water one among them; he edits content,
+   order and steps). «Passi» in it: the whole number in place and «+ n», each a reading at
+   this hour (ACT-19 rewritten; ATT-159, ATT-160 into `orca/attributes` and `BOX_PLAN`);
+   a period's readers take the last reading by hour. A tragitto logged in place (ACT-18).
+   Kit gallery first; photos before | after. **Stop A2** (Q-96, Q-97). The lane: step 7.
 7. [ ] Round 2 — carried from types-left: task 8 (`present.ts`'s sentence and pills
    replaced by rows; the burn ATT-98 a tile), task 7's percorso on the door, the three
    «reach» lines of the box baseline, round 2's five weaknesses.
-8. [ ] Delete `/aggiungi/tragitto`, `/aggiungi/attivita`, `/percorso/nuovo` once nothing
-   links to them. `verify`; **stop B**.
+8. [ ] Delete `/aggiungi/tragitto` and `/percorso/nuovo` once nothing links to them
+   (`/aggiungi/attivita` goes with step 4, Q-95 (a)). `verify`; **stop B**.
 9. [ ] The delta merged, the change archived, the handoff, the retro.

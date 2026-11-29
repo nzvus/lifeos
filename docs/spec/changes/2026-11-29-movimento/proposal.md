@@ -179,6 +179,64 @@ rivista non appena finiamo il lavoro su tutti i tipi»): the «+» panel's redes
 
 **The five weakest points** (critic pass): the picture's block H.
 
+## 6. His word on stop A (29 Nov, verbatim, whole)
+«Per la prima domanda, il dock va completamente ripensato e deve essere modificabile e
+personalizzabile. Sinceramente non mi è mai piaciuto il fatto che l'acqua prendesse così
+tanto spazio e priorità. — Per quanto riguarda le assunzioni di caffè e creatina, una volta
+che le prendo andrebbero eliminate dal dock perché le prendo una volta sola. Lo stesso vale
+per l'acqua: a parte che c'è già nella timeline, posso cliccare sul tasto nella timeline
+senza andare sul dock. Ci sta che ci sia anche sul dock, magari dopo un po' si toglie se
+raggiungo il range, è come una specie di consiglio. — Per i passi, vorrei che potesse essere
+sia modificabile per intero, ma anche con incrementi. Magari un semplice incremento
+personalizzabile di qualche centinaio di passi. Per quanto riguarda il '93-'94, come dici
+tu, le corse sono fatte veramente male. Non so adesso come sono messe, però mi ricordo che
+venivano gestite male. Mi facevano loggare il tempo due volte e poteva entrare in conflitto.
+Poi magari il tempo della sessione era qualche secondo, ovvero quello che io ci mettevo per
+scrivere che avevo fatto loggare che avevo fatto quella roba, ma di fatti la corsa durava
+molto di più e magari aveva anche più dati, magari l'altitudine massima raggiunta con la
+parte, tipo robe di Strava, quelle robe lì.»
+
+**Read as (Claude).**
+1. **Q-93 (a), Q-94 (a): taken** («'93-'94, come dici tu»): the lane waits for step 7;
+   tragitti stay small, in place, two old pages deleted.
+2. **Q-92: neither (a), (b) nor (c) as written — the dock itself changes** (PAT-99, Z3; a
+   pattern, so his word, and he gave it): the dock is **what is still worth a tap today**,
+   «una specie di consiglio», not a fixed strip. A thing leaves it when it is done for the
+   day: an assunzione once taken, the water once its range is reached; nothing has a fixed
+   first place or a fixed width (the water no longer leads). He edits it: what is in it,
+   in what order, and each thing's step.
+3. **Passi: the whole number and increments** — «sia modificabile per intero, ma anche con
+   incrementi… un incremento personalizzabile di qualche centinaio di passi».
+4. **Q-95: read as (a)** — he names why the run is badly built, he does not ask for it
+   now: his words are step 4's first input (the gym), carried in BACKLOG «Ready».
+
+**Checked on his 27 Nov export before any rule (memory check-premise-on-export).**
+- *«le prendo una volta sola»*: creatina yes (44 days, two in a day once). **The coffee
+  capsule no: two in a day on 9 of its 36 days.** So «leaves once taken» needs a rule for
+  the second one (Q-96).
+- *«il tempo della sessione era qualche secondo»*: true — his run of 22 Oct is a sessione
+  of 1 minute holding a serie of 63 minutes and 9 km; the other three have 50–60 minutes
+  on both. The time is stored twice (the sessione's span, the serie's duration).
+- *Water*: 29 days, 3 drinks a day (median); its box with +250 / +500 is on the rail.
+
+**Conflict named.** His «incrementi» against Q-84 (a) and ACT-19 («never a sum of taps»;
+the quanta were removed on 29 Nov, count-of-day C3). **Proposed, coherent with both:** a
+tap on «+ n» stores a new **reading** = the last reading + n, at this hour. Storage and
+every reader stay BD-40 (readings, never summed); typing the phone's whole number later
+is one more reading and corrects the taps. ACT-19 is rewritten to say so. One hole it
+opens, to close in the build: a period's readers take the day's *largest* reading
+(`largestByDay`); a correction downwards needs them to take the *last by hour* instead.
+
+**Round 2, replanned (replaces §5's point 1; points 2–5 stand):** the dock as PAT-99
+rewritten — chips that leave when done, the water one among them, «Passi» with the whole
+number in place and a «+ n» step, «Modifica» for what is in it, its order and each step.
+Built on the real app on this branch and shown as photos before | after (design.md 1):
+**stop A2**, with two questions asked on the photos — **Q-96** an assunzione taken more
+than once a day (the coffee): (a) its chip leaves when taken as many times as he usually
+takes it in a day (MOD-51's standard), and stays in the «+» panel; (b) it leaves after
+the first, always; (c) it stays, dimmed, with its count. **Q-97** the passi step: (a) 500,
+changed in «Modifica»; (b) 1 000; (c) two steps (+ 250, + 1 000).
+
 ## Decided by Claude (cheap; undo by writing the other under the line)
 1. **A tragitto's part on foot is in the «Passi» piece of the day's energy**, priced by
    distance (ACSM, BD-15), with no × 0,75: it is walking, and BD-24's five pieces stay five.
