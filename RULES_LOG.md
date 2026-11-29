@@ -5,6 +5,7 @@ Where CLAUDE.md, a rule file (`.claude/rules/`), a skill or a guard misled Claud
 Entry, one line: `- YYYY-MM-DD · <CLAUDE.md|rule|skill|guard> · <what went wrong or was repeated> · evidence: <his words, a review finding, a failed check> · idea: <possible fix>`
 
 ## Open
+- 2026-11-29 · CLAUDE.md «Keep him informed» · he does not know when each command or file is due (triage, backlog, tune-rules, retro, audit, the plan) and had to ask · evidence: «Devi anche dirmi ogni volta quando devo fare il comando o in generale quando fare cosa, quali comandi usare, quando rivedere la inbox e il backlog, quando riformulare le cose, il piano… tu mi devi guidare» · idea: one line in CLAUDE.md «Keep him informed»: every report's «Your next step» names the command that is due, with the words to type; the SessionStart hook prints what is due (inbox lines, open questions, a finished change)
 - 2026-11-19 · design.md «say what a change keeps» / reuse a kit piece · asked «the same criteria as the macros» for the micros, Claude built two new bar looks (M1/M2) instead of the macros' own row · evidence: «ti avevo detto di usare gli stessi criteri delle macro riguardo colori, range eccetera» · idea: when he names an existing piece as the model, the change reuses that piece's markup (same component or shared renderer), never a lookalike; the proposal says which piece it reuses.
 
 ## Applied
