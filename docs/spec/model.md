@@ -25,12 +25,19 @@ ADR-0054's model section. IDs: `MOD-nn`. Column «Today» = what the code has (a
     comparable    what makes two voci comparable for progress (§6)
     relations[]   time windows that matter (§7)
     ranges[]      fasce with sources (§5)
+    away          put away: he does not use it, so no place offers it; its voci, rows and code stay
   ```
   A user's own tracker is a row with the same shape; a **signal** (caffeina rimasta, scorte, movimento,
   meteo, luce del giorno) is a row too, typed, measured or derived from voci, drawn as a lane beside
   the rail (VIS-64). The list of every type, with its relationships, actions and attributes, is
-  `orca/` (ADR-0064); the registry in code must match `orca/objects` (`check.py`). [PROD-03, PROD-08,
-  PROD-36, reframe §14]
+  `orca/` (ADR-0064); the registry in code must match `orca/objects` (`check.py`).
+  WHEN a type is **away** THEN the add, the area chips, the Elenco's lists and the goals do not
+  offer it; WHEN a voce of it was logged THEN it still shows on its day and opens. A tracker of
+  his own is away while the type «tracker» is. Away since 29 Nov (Q-85 (a), counted on his 27
+  Nov export): cucinato, attività, lettura, faccenda, uscita · entrata, spesa, scorta; tracker,
+  categoria di spesa — it comes back by deleting the word. — Today: built (`core/kinds`
+  `away`, `core/entries` `offered`, `features/area-chips.ts`). [PROD-03, PROD-08,
+  PROD-36, reframe §14; change 2026-11-29-clean-up]
 - **MOD-02** Pages, forms, lists, search, verbs, charts and engines read the registry; no
   code compares a type key outside its own specialisation folder (today ~114 comparisons).
   [n12, n13] — Today: `core/kinds` (zod `Kind`, `kindRegistry`, 20 voce types) drives

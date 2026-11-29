@@ -1,8 +1,9 @@
 # Delta — the clean-up
 
 Tasks 2–4 change no requirement: the read ceiling is one more measured check under PRD-31,
-named in `ARCHITECTURE.md`. Tasks 5 and 6 (built 29 Nov, stop B open): the rows below are
-merged into the spec when he has seen the screens (task 7).
+named in `ARCHITECTURE.md`. Tasks 5 and 6: the rows below were merged into the spec on 29 Nov,
+after his «ok. yc» on the screens (the ORCA rows say «put away» in their Source: the Status
+column holds one mark).
 
 ## ADDED
 

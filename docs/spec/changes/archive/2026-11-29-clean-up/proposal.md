@@ -232,4 +232,6 @@ ingrediente page still shows «In casa · Comprato» (the page goes with step 5)
 
 ## Stop
 - **Stop A:** his «yc» of 29 Nov on Q-82…Q-87.
-- **Stop B (open):** tasks 5 and 6, as whole screens before | after at 320 on his data.
+- **Stop B:** his 29 Nov, on the page of whole screens before | after: «…Per il resto, ok. yc»
+  (whole in BACKLOG W-22: the old rows he saw — percorsi, schede, goals, Andamento — are not
+  approved by it; they are redone in their steps, 3, 4 and 9).

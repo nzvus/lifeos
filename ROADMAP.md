@@ -16,8 +16,7 @@ the app carries more than he uses. No rewrite. Five goals, in order: log in one 
 it shows · see the day as it runs · know if it is working · fast · small.
 Each step is one change, one PR, one look at whole screens, and deletes its old pages
 (the carried work per step: `docs/spec/changes/BACKLOG.md` «Ready», the head):
-1. **Clean-up** — the dead code, the unused put away (Q-85), the Elenco's sorts and one
-   head (W-07, W-08, W-21), `ARCHITECTURE.md`, the reads per page counted in CI.
+1. ~~**Clean-up**~~ — done 29 Nov (#413; «Done» below).
 2. **The count of the day, as tables** (Q-83, Q-84) — no screen; his yes or no on one page.
 3. **Movimento** — a reading and a tragitto added in place, the lane, the burn counting a
    tragitto, edit on the tiles.
@@ -225,6 +224,9 @@ In parallel on v1: ADR-0052 B (merge) and C (CSV), if still wanted before v2.
 
 ## Done
 <!-- retro skill appends compressed entries here, newest first -->
+
+### The clean-up — change 2026-11-29-clean-up (#413, 29 Nov)
+Shipped: the reads per page counted in CI (Oggi 54 statements, ceilings only shrink); two dead redirects and a copied `fold` deleted; `ARCHITECTURE.md` current; what he does not use put away by one word in the registry (`away`: money, pantry, cucinato, attività, lettura, faccenda, his trackers; 16 → 12 doors in «+», no Soldi chip, 8 → 5 goals listed); the Elenco with each type's sort keys both ways, one head on five lists, «Tutto» removed. Decisions: his «yc» on Q-85 (a) and on stop B (W-22); come stai, diario, misure stay offered; no voto key for scheda and percorso. Lesson: of the review's dead-code list, checked in the code, 13 «unused» kit pieces were all used, 2 of 3 redirects and 1 of 5 `fold` were dead, and «14 reads» were 54 — a list from a sweep is a premise, never a delete; and a before | after page that shows old rows unchanged reads to him as their approval asked («queste tile sono tutte deprecate»). Carried: the 46 functions and 20 fields «only tests read» (step 3's use test), Oggi's 54 reads, the percorso's and scheda's boxes (steps 3, 4), Andamento and Obiettivi whole (step 9), a gallery sample of the sort band.
 
 ### The types left — change 2026-11-29-types-left (#411, #412, 29 Nov)
 Shipped: the 41 box lines by nine rules, the baseline 41 → 8 → 11 (three «reach» rows seen once the third box was measured); every voce of the day through `planBox`, the day's third box and the kit's `EntryDetails` deleted, no voce leaves the day for `/voce/<id>`; a voce's numbers changed on their tiles (round 2b); PAT-108 with its two new sentences. | Against the tasks: 1–4 met (24 boxes byte-equal for round 1); 5–8 never built, carried by name into the review's steps; stop B never held — his answer to round 2's photos was Q-81 («e il loro utilizzo?»), W-20 and the whole review, so round 2's boxes are built, not approved. | Decisions: his «yc» on Q-77…Q-80; fourteen small ones by Claude (BACKLOG «Decided by Claude»). | Lesson: round 2 removed the only way to change a passi's number and no check saw it (he did); a box round with no owner of «add → show → edit → use» opens holes — the chain test of the review's §9. No interview held: he was away («yc»); his three retro questions wait for him.
