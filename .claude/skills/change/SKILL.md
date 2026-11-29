@@ -42,9 +42,13 @@ is open (the `pre-edit` hook blocks it otherwise).
 4. **Premises checked** (27 and 28 Nov: Q-63, Q-76, «porzione»), written in the proposal before
    the stop: each «Build» line grepped in the code (is it built already?), each claim on his
    data counted on his newest export (memory check-premise-on-export), each new word grepped in
-   `product.md` §3 and `orca/attributes.md` for a near one.
+   `product.md` §3 and `orca/attributes.md` for a near one. Before a replay on his export, one
+   total of a known day is compared with what the app shows (29 Nov: a riga's kcal is stored
+   per 100, the replay summed it as the amount).
 5. Name every conflict between his older and newer words. `python3 scripts/check.py`; **stop A**:
-   his OK on the rows, the conflicts and a new proposal.
+   his OK on the rows, the conflicts and a new proposal. A model or system step (Z1–Z2) is
+   shown as a picture on one of his real days, blocks lettered for his answer, the tables
+   second (memory model-as-picture; his 29 Nov: «una roba un po' più grafica»).
 
 ## 1b. Develop
 What the objects in scope share: one card, one instrument, one action. Options with a

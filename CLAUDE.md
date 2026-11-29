@@ -51,7 +51,8 @@ then code quality, then speed — never speed first.
 - **`ap`** (and «procedi senza di me», «devo andare") = the `/autopilot` skill, never stopping,
   inside the approved spec and plan (PROD-39); a new pattern, model, word or costly choice is a
   Q-nn (rule 1).
-- **Docs and handoff always current.** After every PR or big step: the docs touched and the
+- **Docs and handoff always current.** In the same step as each commit, before the photos and
+  the report (a session can end at its limit; 29 Nov): the docs touched and the
   handoff (≤ 60 lines, rewritten, never appended: where we are, what is open, the next step, and
   `## READ FIRST` — his words by §, rule IDs, ORCA rows, files and grep terms to reread; his 21 Nov).
 - **Write down what you learn when you learn it** (memory or docs, at once, not at the end).
@@ -62,7 +63,8 @@ then code quality, then speed — never speed first.
   question per slice, is how his understanding is checked.
 - **Keep him informed:** a short line on what you are doing, never long silences; what he should
   see opens in his browser (`index.html` + `xdg-open`, `verify` step 6). When he must act, the
-  reply ends with one «Your next step» in plain words (12 Nov). A secret never goes through the
+  reply ends with one «Your next step» in plain words (12 Nov), naming the command that is due
+  with the words to type (the SessionStart note's «DUE» lines; 29 Nov). A secret never goes through the
   chat (`!` output is in the transcript): he opens the file himself.
 
 ## Process rules (6 Nov, PROD-35…39)

@@ -50,12 +50,29 @@ reading = (
           "(the open change's proposal.md), the rule IDs and the ORCA rows of the topic, and write the list."]
 )
 
+# What is due (his 29 Nov: «Devi anche dirmi ogni volta quando devo fare il comando… tu mi devi
+# guidare»): counted here, so the session says it unprompted, with the words to type.
+RULES_LOG = ROOT / "RULES_LOG.md"
+rules = RULES_LOG.read_text(encoding="utf-8").splitlines() if RULES_LOG.exists() else []
+rules_open = [l for l in section(rules, "Open") if l.startswith("- ")]
+answers = [l for l in section(backlog, "Needs your answer") if re.match(r"^- \*\*(Q|W)-\d+\*\* ", l)]
+due = [
+    *([f"DUE: /triage — {len(inbox_open)} open inbox line(s)"] if inbox_open else []),
+    *([f"DUE: /tune-rules — {len(rules_open)} open entries in RULES_LOG.md (two alike are enough)"]
+      if len(rules_open) >= 2 else []),
+    *([f"DUE: his answer on {len(answers)} question(s) — name the one that blocks most, with your pick"]
+      if answers else []),
+]
+if due:
+    due.append("Say what is due to him in the first reply, with the exact words to type (one «Your next step»).")
+
 text = [
     "SPEC FIRST: read docs/spec/product.md, model.md, patterns.md (and the domains/ file you touch) "
     "before any design or code; cite the requirement IDs you follow (PRD-, MOD-, PAT-, VIS-, FD-, TR-, BD-, PL-, DT-). "
     "Every request or opinion of the user goes at once, in his words, into the open change's proposal.md "
     "or docs/spec/changes/BACKLOG.md. A spec change is a folder in docs/spec/changes/ (proposal, delta, tasks).",
     f"Open change: {', '.join(open_changes) if open_changes else 'none'}",
+    *due,
     *([f"INBOX: {len(inbox_open)} open line(s) in ~/Syncthing/Inbox/lifeos.md — offer /triage:",
        *[f"  {l}" for l in inbox_open]] if inbox_open else []),
     f"Backlog ({len(open_items)} open, never pick silently):",
