@@ -35,7 +35,13 @@ export type DockChip = {
 
 function Chip({ c }: { c: DockChip }) {
   const [editing, setEditing] = useState(!!c.open);
-  const { holding, handlers } = useHold(c.whole ? () => setEditing(true) : undefined);
+  // the gallery's held state is drawn, never focused: a focus would scroll the page
+  const [still, setStill] = useState(!!c.open);
+  const hold = () => {
+    setStill(false);
+    setEditing(true);
+  };
+  const { holding, handlers } = useHold(c.whole ? hold : undefined);
   const head = (
     <>
       {c.of && <Glyph of={c.of} size="s" />}
@@ -52,6 +58,7 @@ function Chip({ c }: { c: DockChip }) {
           label={c.name}
           save={c.whole.save}
           open
+          still={still}
           onDone={() => setEditing(false)}
         />
       </span>
