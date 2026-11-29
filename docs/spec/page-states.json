@@ -3,8 +3,14 @@
   "/": ["—", "redirect"],
   "/(.)aggiungi": ["—", "slot of ⊕'s sheet"],
   "/[...rest]": ["—", "slot"],
-  "/[area]/[[...day]]": ["rifinita", "Oggi of an area; his «vanno bene» 20 Nov; H3 sonno · pesata · acqua still to do"],
-  "/[area]/[type]/[id]": ["in parte", "the ingrediente's and pasto's box redone (#374, #378); other types old"],
+  "/[area]/[[...day]]": [
+    "rifinita",
+    "Oggi of an area; his «vanno bene» 20 Nov; H3 sonno · pesata · acqua still to do"
+  ],
+  "/[area]/[type]/[id]": [
+    "in parte",
+    "the ingrediente's and pasto's box redone (#374, #378); other types old"
+  ],
   "/[area]/[type]/[id]/componi": ["vecchia", "the composer of 12 Nov"],
   "/[area]/andamento": ["vecchia", ""],
   "/[area]/andamento/[tracker]": ["vecchia", "Peso, Sonno, Passi"],
@@ -23,7 +29,6 @@
   "/aggiungi/pasto": ["vecchia", "the composer"],
   "/aggiungi/spesa": ["vecchia", ""],
   "/aggiungi/tragitto": ["vecchia", ""],
-  "/andamento/[tracker]": ["—", "redirect"],
   "/kit": ["—", "the gallery (PAT-94)"],
   "/kit/oggetto": ["—", "the gallery"],
   "/oggi/[[...day]]": ["rifinita", "his «vanno bene» 20 Nov; H3, H4, H5 still to do"],
@@ -33,7 +38,6 @@
   "/oggi/andamento/come-valutiamo": ["rifinita", "his «vanno bene» 20 Nov"],
   "/oggi/andamento/obiettivi": ["vecchia", ""],
   "/oggi/andamento/obiettivi/nuovo": ["vecchia", ""],
-  "/oggi/andamento/qualita": ["—", "redirect"],
   "/oggi/elenco": ["rifinita", "as /[area]/elenco"],
   "/oggi/piano": ["vecchia", "as /[area]/piano"],
   "/palestra": ["vecchia", "the gym's start"],

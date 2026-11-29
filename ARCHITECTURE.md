@@ -12,11 +12,21 @@ git history, its export files still load through `core/convert` (DT-40).
 
 - **Data:** Postgres on Neon, branch `v2` (`DATABASE_URL`), or a local PGlite folder
   (`V2_PGLITE_DIR`, migrated on start); Drizzle; Better Auth in the same database.
-- **Model:** catalog objects and voci (entries) typed by kinds (`docs/spec/model.md`); the
-  pure engines compute targets, judgements, energy, planning.
-- **Screens:** places Corpo · Cibo · Oggi · Mente · Soldi, each with Diario · Piano · Elenco ·
-  Andamento (`features/places.ts`); ⊕ at `/aggiungi`; built only from kit pieces
-  (`docs/spec/patterns.md`).
+- **Model:** catalog objects and voci (entries) typed by kinds, declared once in the registry
+  (`core/kinds`, `docs/spec/model.md`); every thing, relation, action and attribute is a row
+  of `docs/spec/orca/`; the pure engines compute targets, voti, energy, planning.
+- **Screens:** the bar's five places — Elenco · Piano · Oggi · Andamento · Obiettivi (kit
+  `PLACES`); the areas Cibo · Corpo · Mente · Soldi are only a filter of a place
+  (`/{area}/{place}`, `features/places.ts`). No ⊕: adding is in place on Oggi
+  (`features/add/AddHere`, PAT-100). A thing is one Box, drawn from data through one door
+  (`features/box` `planBox`, PAT-108), the same on Oggi and in the Elenco; a voce is opened
+  and edited there, never on a page of its own.
+- **Old and new together (29 Nov):** 5 pages are current (Oggi, an area's Oggi, the two
+  Elenco, Come valutiamo), 2 half, 24 old — each route's state is in
+  `docs/spec/page-states.json` and `docs/spec/map.md` §5. The old ones still serve adding
+  (`/aggiungi/*`: every row of Oggi's add panel links there), the object pages
+  (`/{area}/{type}/{id}`, `/voce/{id}`), the gym, Piano, Andamento, Obiettivi, Profilo.
+  They are replaced one category at a time (`ROADMAP.md` «Now»), each step deleting its own.
 
 ## Component map
 
@@ -26,26 +36,31 @@ src/
     _server/      composition root: env.ts, runtime.ts (the one Db + Auth), owner.ts
                   (session -> Owner; every page and action starts with requireOwner())
     (auth)/       /sign-in, /sign-up
-    (app)/        every signed-in page; layout.tsx mounts NavBar + ⊕ (PAT-01)
+    (app)/        every signed-in page; layout.tsx mounts the one NavBar (PAT-01);
+                  reads.db.test.ts counts each current page's database reads
     api/          auth/[...all], health (DT-34)
-  features/       presenters and client components per area (account, add, day, food,
-                  library, money, plan, progress, shell, training, gallery = /kit);
-                  box/ = `planBox`, the one door to a thing's box (PAT-108)
+  features/       presenters and client components (account, add, day, food, library =
+                  the Elenco, money, objects, plan, progress, shell, training,
+                  gallery = /kit); box/ = `planBox`, the one door to a thing's box
   core/           no framework: db/ (schema, client, test-db), identity/ (Owner, ownedBy),
                   kinds/ (types, catalog.ts MOD-01), verbs/ (act + undo, PAT-24), entries/,
                   day/, food/, training/, plans/, goals/, quality/, energy/, movement/,
-                  pantry/, money/, account/ (export, CSV), convert/ (v1 files -> v2),
-                  auth/, health.ts, engines/ (pure: targets, judgements, energy, …)
+                  pantry/, money/, catalog/, account/ (export, CSV), convert/ (v1 files
+                  -> v2), auth/, health.ts, engines/ (pure: targets, judgements, energy,
+                  sleep, training, planning, time, view = a box's plan from ORCA rows, …)
   i18n/           common.ts, glossary (PAT-93)
 packages/kit/     styles/ (tokens, kit.css, fonts), Glyph, format F, calendar, and the
-                  pieces: Box, PageHeader, NavBar, Sheet, Toast, Confirm, Find, List,
-                  ObjectPage, ObjectForm, … (PAT-*), each in the /kit gallery
+                  pieces: Box, PlanBox, Nutrients, Andamento, Cube, FactRow, Find, List,
+                  NavBar, … (PAT-*; who uses each: docs/spec/map.md §4), each in /kit
 drizzle/          committed SQL migrations (generated, read, committed)
-e2e/              Playwright photos of /kit against committed images (PAT-94)
+e2e/              Playwright: photos of /kit against committed images (PAT-94), the
+                  layout and conformity checks of every kit piece (PRD-31)
 eslint/           fitness rules (PAT-90) + lint-baseline.json at the root
-scripts/          check.py, hooks/ (Claude Code guards), backup.sh, restore-drill.sh,
-                  vercel-ignore.sh, cpd.mjs, load-export.ts, import-sessions.ts, ui-check.mjs
-docs/             spec/ (the truth), decisions/ (ADRs), runbooks/, archive/
+scripts/          check.py, map.mjs (docs/spec/map.md), hooks/ (Claude Code guards),
+                  backup.sh, restore-drill.sh, vercel-ignore.sh, cpd.mjs, load-export.ts
+                  (v1 files), load-v2-export.ts, import-sessions.ts, ui-check.mjs
+docs/             spec/ (the truth: product, model, patterns, visual, domains/, orca/,
+                  changes/ with BACKLOG.md), decisions/ (ADRs), runbooks/, archive/
 ```
 
 ## Key invariants
@@ -56,6 +71,9 @@ docs/             spec/ (the truth), decisions/ (ADRs), runbooks/, archive/
 | A user can never read another user's data | Every repository takes an `Owner` (only from a verified session) and filters with `ownedBy()`; never middleware (CVE-2025-29927) |
 | A screen is a composition of kit pieces | Fitness lint with a shrinking baseline (PAT-90), jscpd (PRD-53), glossary test (PAT-93), kit photos (PAT-94) |
 | A «built» requirement has a test citing its ID | `scripts/check.py` (PRD-42), local and CI |
+| A box line is its ORCA row drawn with its instrument | `planBox` refuses the rest; `features/box/box-baseline.json` (PAT-108) |
+| A page does not read the database more than before | `reads.db.test.ts` + `reads-baseline.json` (Oggi 54, the Elenco 14 on 29 Nov) |
+| Every baseline only shrinks | lint, cpd, box, reads, ui, `untested.txt` (PRD-31) |
 
 ## Boundaries & interfaces
 

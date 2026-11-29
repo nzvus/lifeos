@@ -5,7 +5,7 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **42** · screen components outside the kit: **92** · kit pieces: **72**
+- routes: **40** · screen components outside the kit: **92** · kit pieces: **72**
 - components that take input (a form, a field): **42**
 - components where a quantity, a time or a date is typed: **18**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **20**
@@ -123,7 +123,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 |---|---|---|---|---|
 | `features/training/ActivitySheet.tsx` | 130 | Field | 1 input, 1 form | 1 |
 | `features/training/ExerciseSettings.tsx` | 75 | Field | — | 1 |
-| `features/training/Gym.tsx` | 792 | Box, Field, PageHeader | — | 1 |
+| `features/training/Gym.tsx` | 788 | Box, Field, PageHeader | — | 1 |
 | `features/training/GymClock.tsx` | 87 | Timer | — | 1 |
 | `features/training/NextList.tsx` | 199 | Box | 1 input | 1 |
 | `features/training/RoutineComposer.tsx` | 121 | Banner, Composer, Field, PageHeader | — | 6 |
@@ -281,7 +281,6 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/aggiungi/pasto` | vecchia | the composer | 5 | 5 |
 | `/aggiungi/spesa` | vecchia | — | 1 | 1 |
 | `/aggiungi/tragitto` | vecchia | — | 0 | 0 |
-| `/andamento/[tracker]` | — | redirect | 0 | 0 |
 | `/kit` | — | the gallery (PAT-94) | 14 | 2 |
 | `/kit/oggetto` | — | the gallery | 1 | 0 |
 | `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 11 | 4 |
@@ -291,7 +290,6 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/oggi/andamento/come-valutiamo` | rifinita | his «vanno bene» 20 Nov | 2 | 1 |
 | `/oggi/andamento/obiettivi` | vecchia | — | 0 | 0 |
 | `/oggi/andamento/obiettivi/nuovo` | vecchia | — | 1 | 1 |
-| `/oggi/andamento/qualita` | — | redirect | 0 | 0 |
 | `/oggi/elenco` | rifinita | as /[area]/elenco | 26 | 16 |
 | `/oggi/piano` | vecchia | as /[area]/piano | 1 | 0 |
 | `/palestra` | vecchia | the gym's start | 0 | 0 |

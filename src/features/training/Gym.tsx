@@ -23,6 +23,7 @@ import { Box, F, Field, PageHeader, type BoxEntry, type State } from "@lifeos/ki
 import type { ProposedSet } from "@/core/training/plan";
 import type { SetInput } from "@/core/training/write";
 import { ExerciseSettings } from "./ExerciseSettings";
+import { fold } from "@/core/food/choices";
 import { FinishSheet } from "./FinishSheet";
 import { GymClock } from "./GymClock";
 import { NextList } from "./NextList";
@@ -136,11 +137,6 @@ const READY = [1, 2, 3, 4, 5].map((n) => ({
   sub: ["a pezzi", "stanco", "normale", "bene", "al top"][n - 1]!,
 }));
 const clock = (s: number) => F.clock(Math.max(0, Math.floor(s)));
-const fold = (s: string) =>
-  s
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
 
 /** A short beep and a vibration, where the phone allows them. */
 function signal() {
