@@ -1182,6 +1182,27 @@ then «movimento», not «allenamento», in every count by area — not checked 
 that.
 **Question:** Q-128 (the model; «yc» does not take it).
 
+**His «yc» after §28 (29 Nov night; whole: «yc»).** Open then: Q-128, Q-124, Q-117,
+Q-118 — «yc» takes none (the model, a pattern, his data). Nothing decided by it. The
+work that needs no pick was done instead: weak points 1, 2 and 5 of this study checked.
+- *(2) the kcal:* a cardio serie and a tragitto on foot call the same `acsmMet(metres,
+  minutes)` (`energy/day.ts` 121 and 213): 22 Oct, 9.000 m in 63 min = 142,9 m/min, over
+  the run's 134 → the run equation, 9,2 MET either way. Only the slope differs: a
+  sessione passes it, a tragitto has none (D2).
+- *(5) the area:* `trip` and `session` have the same family, class and domain in the
+  registry («train», «activity», «training»): a count by area does not move. A count of
+  «sessioni» (Andamento's «Allenamento») would lose the runs — an obsolete page (rule 12).
+- *(1) the add — **wrong as written above**:* a tragitto is logged only **along a saved
+  percorso** (`logTrip(route, …)`: the mode, the km and the minutes are the percorso's);
+  one tap, no number typed. So a run «di corsa» today needs a percorso of its own («Giro
+  9 km», corsa) and comes out with that percorso's km and minutes; a run of another
+  length has no way in. Not found: a place where a logged tragitto's km are changed.
+  So (a) is not «the add as it is»: typing a durata and km on a tragitto is new adding
+  — W-26's ground (step 5: «l'aggiunta va rifatta tutta»; «no more work on the add»).
+**Claude's pick, changed by this:** **(a) as the model, built with step 5's add** — TR-40
+says now what a run is; nothing is built in this change; `/aggiungi/attivita` stays
+until the new add replaces it; his 7 stay sessioni. Then the gym change can close.
+
 ## Questions for stop A of the control
 Q-115 and Q-116 are answered (§16); Q-119, Q-120, Q-121: (a) each (§18). As asked:
 - **Q-119** The control of §17: (a) **yes, built as kit pieces, then the screen**
@@ -1218,7 +1239,8 @@ As asked before §20:
 ## Question for stop A of task 8 (§28)
 - **Q-128** *(the model: «yc» does not take it)* What is a run? (a) **a tragitto «di
   corsa»: the kind that exists, one durata, the band when there is no km, a «pendenza»
-  for the treadmill** (Claude's pick) · (b) a type of its own beside the tragitto · (c)
+  for the treadmill — decided now, built with step 5's add** (Claude's pick, changed
+  after the check of the add: a tragitto is logged only along a saved percorso) · (b) a type of its own beside the tragitto · (c)
   it stays a sessione, its three durations made one · (d) not now, with plans and ritmi.
 
 ## Questions for stop A of task 7 (§26)
