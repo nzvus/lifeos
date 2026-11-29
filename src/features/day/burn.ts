@@ -11,7 +11,10 @@
  * same k, so the pieces still add up. Without a learnt week: the ranges.
  */
 import { F, type BoxEntry, type NutrientsData } from "@lifeos/kit";
-import { feetLabel, type PricedDay } from "@/core/energy";
+import { dayHours, feetLabel, type PricedDay } from "@/core/energy";
+import type { Span } from "@/core/engines/signals";
+import type { DayClock, IsoDate } from "@/core/engines/time";
+import { dayMinute } from "@/core/day";
 import type { Range } from "@/core/engines/expenditure";
 
 const ten = (v: number) => Math.round(v / 10) * 10;
@@ -76,11 +79,34 @@ export function rowBurns(d: PricedDay): Map<string, Range> {
  * The day's spend as numbers for the kcal bar's balance (his W-14, Q-61 (a)): the same estimate
  * as `dayBurnLine` — the day's end with the sessions still planned, «finora» today only —, its
  * middle (× k when the week learnt it) and its ± (the week's when calibrated, else half the
- * range, never under ±15 %). Pure.
+ * range, never under ±15 %). «Finora» is the spend's level at this minute, from the signals'
+ * engine (MOD-65): what has an hour where it happened, the rest with the clock. Pure.
  */
+export type DayNow = {
+  /** This minute on the day's clock; `minuteOf` gives any instant's. */
+  minute: number;
+  minuteOf: (t: Date) => number;
+  /** The logical day: from its boundary, 1 440 minutes. */
+  frame: Span;
+};
+
+/** This minute on a day's clock, for «finora»; null on a day that is not today. */
+export const dayNow = (
+  minute: number | null,
+  day: IsoDate,
+  clock: DayClock,
+): DayNow | null =>
+  minute === null
+    ? null
+    : {
+        minute,
+        minuteOf: (t) => dayMinute(t, day, clock),
+        frame: { at: clock.boundaryMin, end: clock.boundaryMin + 1440 },
+      };
+
 export function daySpend(
   d: PricedDay,
-  elapsed: number | null,
+  now: DayNow | null,
   planned: { count: number; prior: Range } | null = null,
   tune: Tune | null = null,
 ): { end: number; sd: number; sofar: number | null } {
@@ -95,33 +121,24 @@ export function daySpend(
     tune && tune.sigmaShare > 0
       ? end * tune.sigmaShare
       : Math.max((whole.high - whole.low) / 2, end * SPREAD);
-  if (elapsed === null || elapsed >= 1) return { end, sd, sofar: null };
-  const t = Math.min(1, Math.max(0, elapsed));
-  const sofar = mid({
-    low: p.baseline.low * t + (p.steps?.low ?? 0) + p.training.low,
-    high: p.baseline.high * t + (p.steps?.high ?? 0) + p.training.high,
-  });
+  if (now === null || now.minute >= now.frame.end) return { end, sd, sofar: null };
+  const sofar = dayHours(d, now.minuteOf, now.frame, tune?.k ?? 1).spentAt(now.minute);
   return { end, sd, sofar };
 }
 
 /**
- * The day's nutrients with its spend on the kcal bar (W-14), «finora» from the minute of the day;
+ * The day's nutrients with its spend on the kcal bar (W-14), «finora» at this minute of the day;
  * unchanged without a priced day or a kcal row.
  */
 export function withSpend(
   n: NutrientsData,
   priced: PricedDay | null,
-  nowMinute: number | null,
+  now: DayNow | null,
   planned: { count: number; prior: Range } | null,
   tune: Tune | null,
 ): NutrientsData {
   if (!priced || !n.kcal) return n;
-  const spend = daySpend(
-    priced,
-    nowMinute === null ? null : nowMinute / 1440,
-    planned,
-    tune,
-  );
+  const spend = daySpend(priced, now, planned, tune);
   return { ...n, kcal: { ...n.kcal, spend } };
 }
 

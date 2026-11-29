@@ -119,6 +119,11 @@ export const fieldSchema = z
     internal: z.boolean().optional(),
     /** The question it answers, when not its reading's default (MOD-58). */
     question: z.enum(QUESTIONS).optional(),
+    /**
+     * A reading of a running total (MOD-65 «by reading»; passi, BD-40): several voci a day are
+     * never summed — the largest, the last one read, is the day's.
+     */
+    running: z.boolean().optional(),
   })
   .refine((f) => f.type !== "scale" || f.scale !== undefined, "a scale needs its top")
   .refine((f) => f.type !== "choice" || f.choices !== undefined, "a choice needs choices")

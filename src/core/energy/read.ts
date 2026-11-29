@@ -24,7 +24,8 @@ import type { IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 
 export type EnergyRows = {
-  meals: { day: IsoDate; kcal: number; estimated: boolean }[];
+  /** `at`: its hour, when it has one — a part of «kcal mangiate» by the hour (OBJ-80). */
+  meals: { day: IsoDate; kcal: number; estimated: boolean; at?: Date | null }[];
   /** Days closed as «ho segnato tutto»; `partial`: closed as «manca qualcosa» (E4 filter.ts). */
   closed: IsoDate[];
   partial: IsoDate[];
@@ -36,16 +37,29 @@ export type EnergyRows = {
     afterToilet: boolean | null;
     afterTraining: boolean | null;
   }[];
+  /** Each a reading of the phone's count (BD-40): several a day, `at` its hour when he gave one. */
   steps: {
     day: IsoDate;
     steps: number | null;
     level: string | null;
     onFeetH?: number | null;
+    at?: Date | null;
+  }[];
+  /** Tragitti (BD-43): spans, with their part on foot. */
+  trips?: {
+    id: string;
+    day: IsoDate;
+    start: Date | null;
+    end: Date | null;
+    mode: string | null;
+    walkingM: number | null;
   }[];
   sessions: {
     id: string;
     day: IsoDate;
     minutes: number | null;
+    start?: Date | null;
+    end?: Date | null;
     exercises: {
       pattern: string | null;
       /** An activity (catalog kind «cardio» or a cardio pattern): costs a MET band over its minutes. */
@@ -68,12 +82,14 @@ export type EnergyRows = {
 };
 
 const n = (v: string | null | undefined) => (v == null ? null : Number(v));
+const STEPS = "steps";
+const TRIP = "trip";
 
-/** A kind's done entries in the range, with the values of the fields asked. */
+/** The done entries of a kind (or of several, in one read) in the range, with the values of the fields asked. */
 async function doneWithValues(
   db: Db,
   owner: Owner,
-  kind: string,
+  kind: string | readonly string[],
   fields: readonly string[],
   from: IsoDate,
   to: IsoDate,
@@ -81,6 +97,7 @@ async function doneWithValues(
   const rows = await db
     .select({
       id: entries.id,
+      kind: entries.kind,
       day: entries.day,
       startAt: entries.startAt,
       endAt: entries.endAt,
@@ -90,7 +107,9 @@ async function doneWithValues(
     .where(
       and(
         ownedBy(entries, owner),
-        eq(entries.kind, kind),
+        typeof kind === "string"
+          ? eq(entries.kind, kind)
+          : inArray(entries.kind, [...kind]),
         eq(entries.status, "done"),
         isNull(entries.deletedAt),
         gte(entries.day, from),
@@ -181,6 +200,7 @@ async function readMeals(
     kcal: (total.get(m.id) ?? 0) * (n(m.values.get("servings")?.num) ?? 1),
     // A meal typed as an estimate (v1's «stima»: confidence 0.6), not weighed.
     estimated: Number(m.confidence) < 1,
+    at: m.startAt,
   }));
 }
 
@@ -261,6 +281,8 @@ async function readSessions(
       id: s.id,
       day: s.day,
       minutes: n(s.values.get("durationMin")?.num) ?? span,
+      start: s.startAt,
+      end: s.endAt,
       exercises: children
         .filter((c) => c.parentId === s.id)
         .map((c) => {
@@ -300,7 +322,7 @@ export async function readEnergyRows(
   from: IsoDate,
   to: IsoDate,
 ): Promise<EnergyRows> {
-  const [meals, closed, weighIns, steps, sessions, profile] = await Promise.all([
+  const [meals, closed, weighIns, moved, sessions, profile] = await Promise.all([
     readMeals(db, owner, from, to),
     db
       .select({ day: decisions.day, payload: decisions.payload })
@@ -321,7 +343,15 @@ export async function readEnergyRows(
       from,
       to,
     ),
-    doneWithValues(db, owner, "steps", ["steps", "level", "onFeetH"], from, to),
+    // passi and tragitti in one read (PRD-31: the page's reads have a ceiling)
+    doneWithValues(
+      db,
+      owner,
+      [STEPS, TRIP],
+      ["steps", "level", "onFeetH", "mode", "walkingM"],
+      from,
+      to,
+    ),
     readSessions(db, owner, from, to),
     db
       .select({
@@ -334,6 +364,8 @@ export async function readEnergyRows(
       .limit(1),
   ]);
   const p = profile[0];
+  const steps = moved.filter((m) => m.kind === STEPS);
+  const trips = moved.filter((m) => m.kind === TRIP);
   return {
     meals,
     closed: closed.filter((c) => !isPartial(c.payload)).map((c) => c.day),
@@ -358,6 +390,15 @@ export async function readEnergyRows(
       steps: n(s.values.get("steps")?.num),
       level: s.values.get("level")?.text ?? null,
       onFeetH: n(s.values.get("onFeetH")?.num),
+      at: s.startAt,
+    })),
+    trips: trips.map((t) => ({
+      id: t.id,
+      day: t.day,
+      start: t.startAt,
+      end: t.endAt,
+      mode: t.values.get("mode")?.text ?? null,
+      walkingM: n(t.values.get("walkingM")?.num),
     })),
     sessions,
     profile:

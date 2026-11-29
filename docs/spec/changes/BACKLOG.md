@@ -41,7 +41,12 @@ change, one PR, one look at whole screens, its old pages deleted at its end:
    reaching all); the three «reach» lines of the box baseline (`steps.onFeetH`,
    `steps.walkingMin`, `trip.walkingM`); round 2's five weaknesses (types-left proposal,
    «Weaknesses seen on the photos»).
-4. **The gym**, from a study of his place in a session. Carries: *task 5's esercizio's
+4. **The gym**, from a study of his place in a session. Carries: *the run* (Q-95 (a); his 29
+   Nov: «le corse sono fatte veramente male… Mi facevano loggare il tempo due volte e poteva
+   entrare in conflitto. Poi magari il tempo della sessione era qualche secondo… ma di fatti
+   la corsa durava molto di più e magari aveva anche più dati, magari l'altitudine massima
+   raggiunta… tipo robe di Strava» — counted: his 22 Oct run is a sessione of 1 minute
+   holding a serie of 63; the time is stored twice; `/aggiungi/attivita` deleted then); *task 5's esercizio's
    andamento on the cube*; *task 7's ciclo on the door, a sessione's and a scheda's members
    as link tiles*; PL-52's «offer to take Legs out».
 5. **Cibo's add and «what is next»**. Carries: *task 5's limiti per 100 as misure cells*;
@@ -444,6 +449,8 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 
 
 ## Done
+
+- **Q-92 … Q-95** — 29 Nov, his word after the picture (verbatim in `changes/2026-11-29-movimento/proposal.md` §6): **Q-93 (a)** the lane waits for step 7; **Q-94 (a)** tragitti small, in place; **Q-92** none as written — «il dock va completamente ripensato e deve essere modificabile e personalizzabile», passi «per intero, ma anche con incrementi» (PAT-99 rewritten in that change, stop A2 with Q-96, Q-97); **Q-95** read as (a), his words on the runs carried to step 4.
 
 - **Q-88 … Q-91** — 29 Nov, his «yc» after the picture (`LIFEOS/review/2026-11-29/count/picture.html`): (a) × 4. The signal of MOD-01 finished (MOD-65); no new word, a lane is named by its quantity; a run with more steps than the reading: the larger is the day (BD-40); judged by the hour: water only. Merged and archived (`archive/2026-11-29-count-of-day`). Undo: write the other letter under this line.
 

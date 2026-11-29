@@ -5,7 +5,10 @@
  * same pricing over its 56 days. Pure: `read.ts` brings the rows.
  *   time on one's feet  hours (feet.ts): the day's own, an old level read as
  *                       2 · 5 · 8 h, else the median of the 14 days before
- *   steps               a day's count, 30 % of it in walks (no minute counts yet)
+ *   steps               readings of the phone's count (BD-40): the last is the day's, the
+ *                       larger of it and the spans on foot; 30 % of it in walks
+ *   tragitti            spans (BD-43): their part on foot priced by distance (ACSM), its
+ *                       steps taken out of the reading first, as a run's in a session
  *   sessions            lifted sets by their exercise's class (`sessionCost`),
  *                       cardio by its MET band over the session's minutes
  */
@@ -18,11 +21,13 @@ import {
   CARDIO_MODERATE,
   classOf,
   dayPrior,
+  netKcal,
   sessionCost,
   type DayPrior,
   type Range,
   type Sex,
 } from "../engines/expenditure";
+import { onceEach, readingTotal, type Part, type Reading } from "../engines/signals";
 import type { IsoDate } from "../engines/time";
 import { hoursOnFeetOn, type Feet } from "./feet";
 import type { EnergyRows } from "./read";
@@ -36,6 +41,9 @@ const ZERO: Range = { low: 0, high: 0 };
 
 export type PricedSession = {
   id: string;
+  /** Its span, when it has one: where the hours place it (`hours.ts`). */
+  start?: Date | null;
+  end?: Date | null;
   /** What the session burned above rest, during it and the hours after (its row shows this). */
   burn: Range;
   /** The same × 0.75, what the day counts: the person compensates the rest (Careau 2021). */
@@ -44,11 +52,32 @@ export type PricedSession = {
   tail: Range;
 };
 
+/** A stretch on foot that details the day's readings (BD-43): a tragitto, a session's run or walk. */
+export type FootSpan = {
+  id: string;
+  from: "trip" | "session";
+  start: Date | null;
+  end: Date | null;
+  steps: number;
+  /** What it cost above rest, when priced here (a tragitto); a session's is in its own cost. */
+  burn: Range | null;
+};
+
+/** The day's steps as BD-40 reads them. */
+export type DaySteps = {
+  /** The day's total: the last reading, or the spans on foot when they hold more; null with neither. */
+  total: number | null;
+  readings: { at: Date | null; steps: number }[];
+  /** The spans on foot, overlapping ones once (the longer). */
+  spans: FootSpan[];
+};
+
 export type PricedDay = {
   day: IsoDate;
   prior: DayPrior;
   feet: Feet;
   sessions: PricedSession[];
+  steps: DaySteps;
 };
 
 export type DayBody = { sex: Sex; kg: number; heightCm: number; age: number };
@@ -100,6 +129,8 @@ export function priceSession(
     );
   return {
     id: s.id,
+    start: s.start ?? null,
+    end: s.end ?? null,
     burn: sum([cost?.session, ...cardioCost.map((c) => c.session)]),
     prior: sum([cost?.prior, ...cardioCost.map((c) => c.prior)]),
     tail: cost?.tail ?? ZERO,
@@ -133,33 +164,110 @@ export function activitySteps(
   return Math.round(n);
 }
 
+/** The steps of one stretch on foot: a run by its cadence, a walk by the stride (BD-41). */
+const stepsOnFoot = (metres: number, minutes: number, heightCm: number) =>
+  metres / minutes >= RUN_FROM_M_PER_MIN
+    ? RUN_CADENCE * minutes
+    : metres / (STRIDE_OF_HEIGHT * (heightCm / 100));
+
+/**
+ * The pace given to a tragitto's part on foot when the trip also rides (bus, train, car, mixed):
+ * its own minutes are not known. 80 m/min ≈ 4,8 km/h, the usual walking speed of adults
+ * (Bohannon & Andrews 2011), inside the ACSM walking equation's 50–100 m/min.
+ */
+export const USUAL_WALK_M_PER_MIN = 80;
+const WHOLLY_ON_FOOT = new Set(["walk", "run"]);
+
+/**
+ * The day's steps (BD-40, BD-43; count-of-day `tables.md` R1–R6): the readings, the spans on
+ * foot that detail them — a tragitto's metres on foot, a session's runs and walks with a
+ * distance — and the total: the last reading, or the spans' when they hold more. Never summed.
+ */
+export function daySteps(
+  rows: Pick<EnergyRows, "steps" | "sessions" | "trips">,
+  day: IsoDate,
+  body: { kg: number; heightCm: number },
+): DaySteps {
+  const readings = rows.steps
+    .filter((s) => s.day === day && s.steps != null)
+    .map((s) => ({ at: s.at ?? null, steps: s.steps! }));
+  const spans: FootSpan[] = [];
+  for (const s of rows.sessions.filter((x) => x.day === day)) {
+    const steps = activitySteps([s], body.heightCm);
+    if (steps > 0)
+      spans.push({
+        id: s.id,
+        from: "session",
+        start: s.start ?? null,
+        end: s.end ?? null,
+        steps,
+        burn: null,
+      });
+  }
+  for (const t of (rows.trips ?? []).filter((x) => x.day === day)) {
+    if (!t.walkingM || t.walkingM <= 0) continue;
+    const whole = t.start && t.end ? (t.end.getTime() - t.start.getTime()) / 60_000 : 0;
+    const minutes =
+      t.mode && WHOLLY_ON_FOOT.has(t.mode) && whole > 0
+        ? whole
+        : t.walkingM / USUAL_WALK_M_PER_MIN;
+    const met = acsmMet(t.walkingM, minutes);
+    spans.push({
+      id: t.id,
+      from: "trip",
+      start: t.start,
+      end: t.end,
+      steps: Math.round(stepsOnFoot(t.walkingM, minutes, body.heightCm)),
+      burn: met ? netKcal(met, body.kg, minutes) : null,
+    });
+  }
+  // a span with no times overlaps nothing: each gets a minute of its own before the day
+  const part = (f: FootSpan, i: number): Part & { span: FootSpan } =>
+    f.start && f.end
+      ? { at: f.start.getTime(), end: f.end.getTime(), amount: f.steps, span: f }
+      : { at: -1 - i, amount: f.steps, span: f };
+  const once = onceEach(spans.map(part));
+  const read: Reading[] = readings.map((r) => ({
+    at: r.at ? r.at.getTime() : null,
+    amount: r.steps,
+  }));
+  return {
+    total: readingTotal(read, once),
+    readings,
+    spans: once.map((p) => p.span),
+  };
+}
+
 export function priceDay(
-  rows: Pick<EnergyRows, "steps" | "sessions">,
+  rows: Pick<EnergyRows, "steps" | "sessions" | "trips">,
   day: IsoDate,
   p: { body: DayBody; yesterdayTails: readonly Range[]; eatenKcal: number | null },
 ): PricedDay {
   const b = bmr(p.body);
-  const step = rows.steps.find((s) => s.day === day);
   const today = rows.sessions.filter((s) => s.day === day);
   const sessions = today.map((s) => priceSession(s, { kg: p.body.kg, bmr: b }));
-  const counted = activitySteps(today, p.body.heightCm);
+  const steps = daySteps(rows, day, p.body);
+  // what is priced by distance is taken out before the rest is priced by cadence (BD-41)
+  const counted = steps.spans.reduce((a, f) => a + f.steps, 0);
+  const walks = steps.spans.flatMap((f) => (f.burn ? [f.burn] : []));
   const feet = hoursOnFeetOn(day, rows.steps);
   const prior = dayPrior({
     body: p.body,
     hoursOnFeet: feet.hours,
     steps:
-      step?.steps != null
+      steps.total !== null
         ? {
             type: "total",
-            steps: Math.max(0, step.steps - counted),
+            steps: Math.max(0, steps.total - counted),
             walkShare: WALK_SHARE,
           }
         : null,
+    walks,
     sessions,
     yesterdayTails: p.yesterdayTails,
     intakeKcal: p.eatenKcal,
   });
-  return { day, prior, feet, sessions };
+  return { day, prior, feet, sessions, steps };
 }
 
 /** A planned gym session's sets are not known yet: the Compendium's band, 02054 to 02052. */

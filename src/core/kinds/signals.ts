@@ -29,7 +29,8 @@ export const SIGNALS: readonly Signal[] = [
     class: null,
     source: { derived: ["intake"] },
   },
-  // reframe §12: windows moving · on one's feet · seated, from passi, tragitti, sessioni and his quanta.
+  // OBJ-48, BD-45: in moto · fermo · non so, from sessioni, tragitti and the steps between two
+  // readings of passi (`core/engines/signals` `motionSpans`).
   {
     // `motion`, not `movement`: that key is the money voce (uscita · entrata), proposal §355.
     key: "motion",

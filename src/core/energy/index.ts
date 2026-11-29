@@ -3,4 +3,5 @@ export * from "./read";
 export * from "./week";
 export * from "./ensure";
 export * from "./day";
+export * from "./hours";
 export * from "./feet";

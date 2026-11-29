@@ -1,0 +1,97 @@
+/**
+ * core/energy/hours.ts — a priced day read hour by hour, through the signals' engine (MOD-65):
+ * the steps by reading, what was spent by rate plus its parts, movimento as a state. Nothing
+ * here prices anything: `day.ts` did; this only says when. Pure — the caller gives the clock.
+ *
+ * What is spread, and said as an estimate (count-of-day `tables.md` §7, 3): the base evenly
+ * over the 24 hours; the steps between two readings evenly between them; what has no hour (a
+ * closing reading, a session with no span, yesterday's tail) evenly over the day.
+ */
+import {
+  increments,
+  motionSpans,
+  rateAt,
+  readingAt,
+  type Motion,
+  type Part,
+  type Reading,
+  type Span,
+} from "../engines/signals";
+import type { Range } from "../engines/expenditure";
+import type { PricedDay } from "./day";
+
+const mid = (r: Range | null | undefined) => (r ? (r.low + r.high) / 2 : 0);
+
+export type DayHours = {
+  frame: Span;
+  /** The steps counted by this minute (BD-40: the last reading, the spans on foot). */
+  stepsAt: (m: number) => number;
+  /** The placed readings with the step from the one before (ATT-159, ATT-160). */
+  readings: { at: number; amount: number; step: number }[];
+  /** kcal spent by this minute; at the frame's end it is the day's total (× k). */
+  spentAt: (m: number) => number;
+  /** Every minute where the spend changes pace: the ends of its parts. */
+  cuts: number[];
+  /** In moto · fermo · non so, in time order (OBJ-48). */
+  motion: { at: number; end: number; state: Motion }[];
+  /** Readings and spans placed in time: under three, the distribution says «non so». */
+  placed: number;
+};
+
+/**
+ * @param minuteOf an instant as a minute on the day's clock (`core/day` `dayMinute`)
+ * @param frame    the logical day: from its boundary, 1 440 minutes
+ * @param k        the week's calibration (BD-22), 1 without one
+ */
+export function dayHours(
+  d: PricedDay,
+  minuteOf: (t: Date) => number,
+  frame: Span,
+  k = 1,
+): DayHours {
+  const span = (a: Date | null | undefined, b: Date | null | undefined): Span | null =>
+    a && b && b > a ? { at: minuteOf(a), end: minuteOf(b) } : null;
+  const read: Reading[] = d.steps.readings.map((r) => ({
+    at: r.at ? minuteOf(r.at) : null,
+    amount: r.steps,
+  }));
+  const foot = d.steps.spans.flatMap((f) => {
+    const s = span(f.start, f.end);
+    return s ? [{ ...s, amount: f.steps, burn: f.burn }] : [];
+  });
+  const inc = increments(read);
+
+  // the spend: what has an hour is a part, the rest runs with the clock
+  const parts: Part[] = [];
+  for (const f of foot) if (f.burn) parts.push({ ...f, amount: mid(f.burn) * k });
+  const walked = d.steps.spans.reduce((a, f) => a + mid(f.burn), 0);
+  const byCadence = Math.max(0, mid(d.prior.steps) - walked);
+  if (d.steps.total)
+    for (const [i, r] of inc.entries())
+      if (r.step > 0)
+        parts.push({
+          at: i ? inc[i - 1]!.at : frame.at,
+          end: r.at,
+          amount: byCadence * k * (r.step / d.steps.total),
+        });
+  const sessions: Span[] = [];
+  for (const s of d.sessions) {
+    const at = span(s.start, s.end);
+    if (!at) continue;
+    sessions.push(at);
+    parts.push({ ...at, amount: mid(s.prior) * k });
+  }
+  const total = mid(d.prior.total) * k;
+  const placedKcal = parts.reduce((a, p) => a + p.amount, 0);
+  const perMinute = Math.max(0, total - placedKcal) / (frame.end - frame.at);
+
+  return {
+    frame,
+    stepsAt: (m) => readingAt(read, foot, m),
+    readings: inc,
+    spentAt: (m) => rateAt(perMinute, frame.at, parts, Math.min(m, frame.end)),
+    cuts: [...new Set(parts.flatMap((p) => [p.at, p.end ?? p.at]))].sort((a, b) => a - b),
+    motion: motionSpans([...sessions, ...foot], read, foot, frame),
+    placed: inc.length + sessions.length + foot.length,
+  };
+}

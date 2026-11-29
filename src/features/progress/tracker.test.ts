@@ -126,7 +126,11 @@ describe("a tracker page", () => {
     const v = stepsTracker({
       days: [
         day("2026-10-20", [item("steps", { values: { steps: "9000" } })]),
-        day("2026-10-21", [item("steps", { values: { steps: "4000" } })]),
+        // two readings in a day (BD-40): the day's is 6 000, never 10 000
+        day("2026-10-21", [
+          item("steps", { values: { steps: "4000" } }),
+          item("steps", { values: { steps: "6000" } }),
+        ]),
       ],
       period,
       goal: { value: 8000, weekdaysOnly: false },

@@ -7,7 +7,9 @@
 import { and, eq, gte, inArray, isNull, lte } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { entries, entryValues, goals } from "../db/schema";
+import { largestByDay } from "../engines/signals";
 import type { IsoDate } from "../engines/time";
+import { kindRegistry } from "../kinds";
 import { ownedBy, type Owner } from "../identity/owner";
 
 export type Goal = {
@@ -89,7 +91,14 @@ export async function readNumbers(
         eq(entryValues.field, field),
       ),
     );
-  return rows.flatMap((r) => (r.num === null ? [] : [{ day: r.day, n: Number(r.num) }]));
+  const read = rows.flatMap((r) =>
+    r.num === null ? [] : [{ day: r.day, n: Number(r.num) }],
+  );
+  // a running total's readings (passi, BD-40) are one number a day: never one row each
+  const running = kindRegistry()
+    .get(kind)
+    .fields.some((f) => f.key === field && f.running);
+  return running ? largestByDay(read) : read;
 }
 
 /** Minutes of a kind's done intervals whose choice field is `text`, from `from` to `to`. */

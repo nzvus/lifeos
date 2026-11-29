@@ -62,7 +62,7 @@ import {
   weightProgress,
 } from "@/core/goals";
 import { ensureWeekTargets, mondayOf, plannedSessionCost } from "@/core/energy";
-import { burnText, rowBurns, tuneOf, withSpend } from "@/features/day/burn";
+import { burnText, dayNow, rowBurns, tuneOf, withSpend } from "@/features/day/burn";
 import { planTag, cycleWords, readDayPlans, writeDayPlan } from "@/core/plans";
 import { DayPlanBar } from "@/features/day/DayPlanBar";
 import { planRows } from "./plan-rows";
@@ -277,7 +277,8 @@ export async function DayPage({
   });
   const whole = boxes.get(date) ?? null;
   // The day's spend on its kcal bar, as the balance (his W-14, Q-61 (a); bars-study §22.1).
-  const spent = whole && withSpend(whole.nutrients, priced, nowMinute, plannedBurn, tune);
+  const at = dayNow(nowMinute, date, clock);
+  const spent = whole && withSpend(whole.nutrients, priced, at, plannedBurn, tune);
   const progress = goal
     ? weightProgress(series, { value: goal.value!, since: goal.since, by: goal.by }, date)
     : null;

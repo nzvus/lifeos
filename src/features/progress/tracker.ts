@@ -14,6 +14,7 @@ import type { Kind } from "@/core/kinds";
 import { present } from "@/features/day/present";
 import type { WeightProgress } from "@/core/goals";
 import { feetLabel } from "@/core/energy/feet";
+import { largestByDay } from "@/core/engines/signals";
 import { isoWeekday, localParts } from "@/core/engines/time";
 import {
   nightOf,
@@ -398,8 +399,8 @@ export function stepsTracker(p: {
       .filter((i) => i.kind.key === "steps" && done(i))
       .map((i) => ({ day: d.day, item: i, n: num(i.values["steps"]) ?? 0 })),
   );
-  const by = new Map<string, number>();
-  for (const e of entries) by.set(e.day, (by.get(e.day) ?? 0) + e.n);
+  // several readings a day are never summed: the day's is the largest (BD-40)
+  const by = new Map(largestByDay(entries).map((e) => [e.day, e.n]));
   const logged = p.period.filter((d) => by.has(d));
   const mean = logged.length
     ? logged.reduce((a, d) => a + by.get(d)!, 0) / logged.length

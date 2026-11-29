@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { activitySteps, plannedSessionCost, priceSession } from "./day";
+import {
+  activitySteps,
+  daySteps,
+  plannedSessionCost,
+  priceDay,
+  priceSession,
+} from "./day";
 
 const run = (cardioM: number | null) => ({
   id: "r",
@@ -59,5 +65,146 @@ describe("plannedSessionCost", () => {
   });
   it("no session read: 60 min", () => {
     expect(plannedSessionCost([], 77).minutes).toBe(60);
+  });
+});
+
+describe("daySteps — readings and spans on foot (BD-40, BD-43; his export, count-of-day R1–R6)", () => {
+  const body = { kg: 75.2, heightCm: 183 };
+  const at = (hhmm: string) => new Date("2026-11-04T" + hhmm + ":00Z");
+  const trip = (
+    id: string,
+    from: string,
+    to: string,
+    mode: string,
+    walkingM: number | null,
+  ) => ({ id, day: "2026-11-04", start: at(from), end: at(to), mode, walkingM });
+  const read = (steps: number, hhmm?: string) => ({
+    day: "2026-11-04",
+    steps,
+    level: null,
+    at: hhmm ? at(hhmm) : null,
+  });
+
+  it("several readings a day: the last is the day's total, never their sum (BD-40)", () => {
+    const d = daySteps(
+      { steps: [read(10300, "22:00"), read(4200, "13:10")], sessions: [], trips: [] },
+      "2026-11-04",
+      body,
+    );
+    expect(d.total).toBe(10300);
+    expect(d.readings).toHaveLength(2);
+  });
+
+  it("his 4 Nov: trips logged twice and a walk inside one count once, inside the reading (BD-43)", () => {
+    const d = daySteps(
+      {
+        steps: [read(10000)],
+        sessions: [],
+        trips: [
+          trip("a", "15:51", "16:31", "mixed", 750),
+          trip("b", "16:17", "16:34", "walk", 1200),
+          trip("c", "15:51", "16:31", "mixed", 750),
+          trip("d", "16:17", "16:34", "walk", 1200),
+        ],
+      },
+      "2026-11-04",
+      body,
+    );
+    expect(d.total).toBe(10000);
+    expect(d.spans.map((s) => s.id)).toEqual(["a"]);
+    // 750 m ÷ (0,415 × 1,83 m)
+    expect(d.spans[0]!.steps).toBe(988);
+  });
+
+  it("a trip that also rides: its part on foot at the usual walking pace; a walk at its own (BD-15)", () => {
+    const d = daySteps(
+      {
+        steps: [],
+        sessions: [],
+        trips: [
+          trip("bus", "08:00", "08:40", "mixed", 750),
+          trip("walk", "17:00", "17:30", "walk", 2300),
+          trip("car", "19:00", "19:20", "car", null),
+        ],
+      },
+      "2026-11-04",
+      body,
+    );
+    expect(d.spans.map((s) => s.id)).toEqual(["bus", "walk"]);
+    // no reading: the spans count alone (R6)
+    expect(d.total).toBe(988 + 3029);
+    // 750 m at 80 m/min = 9,4 min at 3,29 MET net of 1: (3,29 ± 10 % − 1) × 75,2 kg × 9,4 / 60 h
+    const met = (3.5 + 0.1 * 80) / 3.5;
+    expect(d.spans[0]!.burn!.low).toBeCloseTo((met * 0.9 - 1) * 75.2 * (9.375 / 60), 6);
+    // 2 300 m in 30 min: 76,7 m/min
+    const walk = (3.5 + 0.1 * (2300 / 30)) / 3.5;
+    expect(d.spans[1]!.burn!.high).toBeCloseTo((walk * 1.1 - 1) * 75.2 * 0.5, 6);
+  });
+
+  it("his 1 Oct: a run of 9 900 steps against 4 250 read — the day's total is the run's (Q-90 (a))", () => {
+    const d = daySteps(
+      {
+        steps: [{ day: "2026-10-01", steps: 4250, level: null }],
+        sessions: [
+          {
+            id: "run",
+            day: "2026-10-01",
+            minutes: 60,
+            exercises: [
+              { pattern: "run", cardio: true, cardioMin: 60, cardioM: 10000, sets: [] },
+            ],
+          },
+        ],
+      },
+      "2026-10-01",
+      body,
+    );
+    expect(d.total).toBe(9900);
+    expect(d.spans[0]!.burn).toBeNull();
+  });
+
+  it("no reading and no span: no steps, never a guess (PRD-22)", () => {
+    expect(daySteps({ steps: [], sessions: [] }, "2026-11-04", body).total).toBeNull();
+  });
+});
+
+describe("priceDay with tragitti (BD-43, BD-41)", () => {
+  const p = {
+    body: { sex: "male" as const, kg: 75.2, heightCm: 183, age: 30 },
+    yesterdayTails: [],
+    eatenKcal: null,
+  };
+  const steps = [{ day: "2026-11-05", steps: 11000, level: null }];
+  const walk = {
+    id: "w",
+    day: "2026-11-05",
+    start: new Date("2026-11-05T17:01:00Z"),
+    end: new Date("2026-11-05T17:31:00Z"),
+    mode: "walk",
+    walkingM: 2300,
+  };
+
+  it("a walk's steps leave the reading before it is priced by cadence, and its distance is priced", () => {
+    const plain = priceDay({ steps, sessions: [] }, "2026-11-05", p);
+    const withWalk = priceDay({ steps, sessions: [], trips: [walk] }, "2026-11-05", p);
+    expect(withWalk.steps.total).toBe(11000);
+    const cadence = (n: number) =>
+      ((n * 0.3) / 110) * ((2.0 + 2.8) / 2) * (75.2 / 60) +
+      ((n * 0.7) / 70) * ((1.0 + 1.5) / 2) * (75.2 / 60);
+    const mid = (r: { low: number; high: number } | null) => (r!.low + r!.high) / 2;
+    expect(mid(plain.prior.steps)).toBeCloseTo(cadence(11000), 6);
+    const walked = (((3.5 + 0.1 * (2300 / 30)) / 3.5 - 1) * 75.2) / 2;
+    expect(mid(withWalk.prior.steps)).toBeCloseTo(cadence(11000 - 3029) + walked, 6);
+    // the pieces still add up to the total (BD-24)
+    expect(mid(withWalk.prior.total)).toBeCloseTo(
+      mid(withWalk.prior.baseline) + mid(withWalk.prior.steps),
+      6,
+    );
+  });
+
+  it("a day with a walk and no reading has a steps piece: the walk's", () => {
+    const d = priceDay({ steps: [], sessions: [], trips: [walk] }, "2026-11-05", p);
+    expect(d.steps.total).toBe(3029);
+    expect(d.prior.steps!.low).toBeCloseTo(d.steps.spans[0]!.burn!.low, 6);
   });
 });

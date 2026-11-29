@@ -29,13 +29,18 @@ export function saidHours(d: FeetDay | undefined): Feet | null {
 
 /** Hours on feet on `day`: its own value, else the median of the 14 days before. */
 export function hoursOnFeetOn(day: IsoDate, days: readonly FeetDay[]): Feet {
-  const own = saidHours(days.find((d) => d.day === day));
+  // several readings a day (BD-40): the day says its hours on the first that has them
+  const saidOn = new Map<IsoDate, Feet>();
+  for (const d of days) {
+    const said = saidOn.has(d.day) ? null : saidHours(d);
+    if (said) saidOn.set(d.day, said);
+  }
+  const own = saidOn.get(day);
   if (own) return own;
   const from = addDays(day, -LOOKBACK_DAYS);
-  const past = days
-    .filter((d) => d.day >= from && d.day < day)
-    .map((d) => saidHours(d)?.hours)
-    .filter((h): h is number => h !== undefined)
+  const past = [...saidOn]
+    .filter(([d]) => d >= from && d < day)
+    .map(([, f]) => f.hours)
     .sort((a, b) => a - b);
   if (past.length === 0) return { hours: FEET_DEFAULT_H, source: "default" };
   const m = past.length >> 1;
