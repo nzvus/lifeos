@@ -77,6 +77,7 @@ export const FIELDS: Record<string, string> = {
   moment: "Momento",
   // a tragitto's and a cucinato's tiles (types-left §4): the words the Elenco already uses
   mode: "Modo",
+  distanceKm: "Distanza",
   walkingM: "A piedi",
   portions: "Porzioni",
 };

@@ -27,14 +27,7 @@ import {
   type FindItem,
 } from "@lifeos/kit";
 import { mealPlan } from "@/features/box/meal";
-import {
-  grownSlot,
-  hands,
-  planBox,
-  rowGrown,
-  slotOfField,
-  voceType,
-} from "@/features/box/plan";
+import { grownSlot, hands, planBox, slotOfField, voceType } from "@/features/box/plan";
 import { VOCE } from "@/core/engines/view";
 import { CRITERION_SOURCES } from "@/features/food/lines-score";
 import { common } from "@/i18n/common";
@@ -57,6 +50,7 @@ export function EntryRow({
   onServings,
   onTime,
   onLine,
+  onField,
   onAddLine,
   onRemoveLine,
   cibi = [],
@@ -102,6 +96,8 @@ export function EntryRow({
    * the line's new quantity (the typed amount ÷ porzioni) and the amount as shown; saved by the day.
    */
   onLine?: (lineId: string, name: string, quantity: number, shown: string) => void;
+  /** A stored number changed on its tile (his §311): answers a refusal, or null. */
+  onField?: (field: string, label: string, value: number) => Promise<string | null>;
   /** A cibo added from the open box's search, a line taken out by a swipe (his §261). */
   onAddLine?: (key: string, name: string) => void;
   onRemoveLine?: (lineId: string, name: string) => void;
@@ -151,18 +147,17 @@ export function EntryRow({
   const type = voceType(entry.type);
   // what every voce has (OBJ-79), each its own tile (VIS-111): stima, origine; its nota a band
   const about = entry.details?.voce;
-  const grown = rowGrown(type);
   const facts = [
-    ...(entry.details?.stats ?? [])
-      // the value its instrument (or, under four readings, its line) already says
-      .filter((x) => x.key !== grown?.key)
-      .map((x) => ({
-        // his own tracker's values go under the bare voce's one slot
-        slot: type === VOCE ? "field" : slotOfField(type, x.key),
-        key: x.label,
-        label: x.label,
-        shown: x.value,
-      })),
+    ...(entry.details?.stats ?? []).map((x) => ({
+      // his own tracker's values go under the bare voce's one slot
+      slot: type === VOCE ? "field" : slotOfField(type, x.key),
+      key: x.label,
+      label: x.label,
+      shown: x.value,
+      ...(x.num !== undefined && onField
+        ? { edit: { value: x.num, save: (n: number) => onField(x.key, x.label, n) } }
+        : {}),
+    })),
     ...(["estimate", "origin"] as const).flatMap((k) =>
       about?.[k]
         ? [{ slot: k, key: k, label: common.slots[k] ?? k, shown: about[k]! }]

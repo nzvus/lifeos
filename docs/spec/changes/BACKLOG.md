@@ -10,6 +10,22 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+- **Q-81** His 29 Nov, on round 2 of the types left (verbatim): «e il loro utilizzo? nelle
+  statistiche e negli aggregati di contesto? tutti questi ragionamenti li hai fatti? i
+  ragionamenti sulle attività, i tragitti, i consumi, i "segnali" o come li avevamo chiamati.»
+  Found in the code (`2026-11-29-types-left/proposal.md` «Round 2b»): a tragitto's metres on
+  foot are written and read by nothing; the signals' registry (`core/kinds/signals.ts`:
+  «movimento» from passi + tragitto + sessione) is read by nothing. **How movimento is
+  stored** is a model choice (rule 1): (a) **recommended**: passi stay one reading a day
+  (BD-40, his 50 days); a tragitto and a sessione are *parts* of that day's movement — the
+  burn counts a tragitto's walk only where the day has no passi reading, and the lane draws
+  the day's steps with its tragitti and sessioni placed on it by their time; no migration.
+  (b) steps in increments (§296 (b)): every tragitto and walk writes its own steps, the
+  day's total is their sum — a migration of his 50 days and a new rule for the phone's
+  reading. (c) leave tragitti out of the burn, draw the lane only. Opens the change after
+  this one; its reading list: distill §284, §296; MOD-53, MOD-63; BD-40…44;
+  `domains/body.md`, `energy-day.md`; `core/energy/*`, `core/movement/routes.ts`;
+  OBJ-46…50; `dossiers/movement.md`.
 - **Q-59** *(his «yc» of 27 Nov took (a): the list is `deprecated-study.md` §1; what is left is
   since his 27 Nov «deve invece», `yc` covers deleting code and pages (git undoes it), so (a) is taken whole; since §348 no ⊕ links to `/aggiungi`)* His 27 Nov, inbox (verbatim): «cosi eliminiamo anche le vecchie pagine di modifica
   dei cibi eccetera. inoltre molti riferimenti sono ancora a vecchie pagine dell'elenco, cosi
