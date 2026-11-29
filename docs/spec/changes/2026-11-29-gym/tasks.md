@@ -37,6 +37,11 @@
        one tile, the lowest criterion and its advice (Q-121 (a); its ID from PAT-51 and
        the voto's rows, read first); the screen from e55be759's box; `.k-live` and
        build 2 deleted; `Gym.tsx` split. **Stop B.**
+   6f. [ ] His word on stop B (§20): the shape passed, the look not. **A study of the
+       look** on the real pieces (options photographed): the foot in the box's colours,
+       the rest over as its own state, the last time behind the bars and by the lit set,
+       the strip (time, what its colours are), the rest's length changed where it runs
+       (Q-123), the past behind as a pattern (Q-124). **Stop A of the look.** Then build.
 7. [ ] Q-105: the ciclo's tile (PL-52), where the ciclo shows on a current page.
 8. [ ] Q-104: the run its own thing (TR-40, its ORCA rows), `/aggiungi/attivita` deleted;
    its add asked again against W-26; the script for his 7 old runs asked apart.

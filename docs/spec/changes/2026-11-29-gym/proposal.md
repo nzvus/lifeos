@@ -854,6 +854,70 @@ reload; nothing tried with a thumb.
 does not touch (/corpo, /cibo, Andamento: «0 primary actions (was 1)»…): its baseline is
 old. Not fixed here; BACKLOG W-30.
 
+## 20. His word on stop B, third showing (30 Nov night; verbatim, whole)
+«Sì, manca l'attesa iniziale tra riposo e set per impostare il tempo di recupero, che deve
+essere anche modificabile. Spero che quando scada il timer vada in automatico in positivo
+e quindi continui. In questo caso non si capisce bene, quindi devi fare più un cambio di
+colori e renderli un po' diversi. Nient'altro? Non mi fa impazzire la fascia di sotto,
+sinceramente, soprattutto come si abbina al resto. I colori non ci stanno proprio per
+niente. Inoltre, in trasparenza, potresti anche mettere dietro i dati passati. Nella zona
+centrale potresti magari indicare quanto avevo fatto prima o cose del genere. E questo in
+generale vale per tutto. Cos'altro? La fascia di sopra potrebbe essere fatta un po'
+meglio, magari non lo so. Spero che quei colori indichino i vari gruppi muscolari.
+Cos'altro ritieni che non vada bene? Vorrei che mi stupissi perché, sinceramente, sono
+stanco. Devi stupirmi.» And, after it: «per il resto yc».
+
+**Read as (Claude):** stop B is **passed in its shape** («Sì», «per il resto yc»: three
+parts, the ring, − / +, the key that is the clock, «Rifai», the ramp one at a time stay),
+and **not in its look**: the foot and the strip go back to a study. Nine things:
+1. *The rest's length is his to set*: «il tempo di recupero… deve essere anche
+   modificabile» — the planned rest is seen and changed where it runs (− / + on it).
+   «L'attesa iniziale tra riposo e set» has two readings: (i) the planned rest itself is
+   never shown before it starts; (ii) the seconds to get in place between the rest's end
+   and the set (the old «Inizia» countdown, removed by Q-101 (a), TR-15). **Asked: Q-123.**
+2. *Past the rest the clock goes on, counting up*: it does («+0:12»). Kept.
+3. *That state is not clear*: «non si capisce bene… un cambio di colori» — a rest that is
+   over must look different from one that runs (today only a «+» and a full key).
+4. *The foot is not liked, above all against the rest of the screen*: «la fascia di
+   sotto… come si abbina al resto. I colori non ci stanno proprio per niente» — the
+   tinted band (set brown, rest blue-grey on the paper) is foreign to the sessione's
+   orange box. The control's colours come from the box's own, not from the old timer's.
+5. *The past behind, in transparency*: «in trasparenza… dietro i dati passati» — what he
+   did the last time drawn faint behind what he does now.
+6. *The centre says what he did before*: «nella zona centrale… quanto avevo fatto prima» —
+   on the cube, by the lit set (today: a 2 px tick). §17 took the tiles «l'ultima volta ·
+   record» away as a repeat of the cube (rule 03): the cube must then say it plainly.
+7. *«E questo in generale vale per tutto»*: the past behind the present is a rule for
+   every instrument of the app, not the gym's alone — a pattern (Z3), **his to settle:
+   Q-124**, never assumed from one sentence.
+8. *The strip could be better*; its colours are the muscle groups (yes: each segment has
+   its esercizio's muscle family's colour — said back to him; nothing on the strip says so).
+9. *«Cos'altro ritieni che non vada bene?… Devi stupirmi»*: Claude's own list, below, and
+   a study that shows ideas on the real pieces — not a patch of this build.
+**«Per il resto yc»** takes **Q-122 (a)** (the rare keys' row left as it is; undo: the
+`.k-clockkey` width) and the nine picks of §19. It does not take Q-117 and Q-118 (the
+model, his data).
+**What Claude finds wrong, asked by him** (on the photos, beyond §19's list):
+a. The key's fill reads as «progress of the set», but it is the rest passing; when it is
+   full nothing happens — the moment «go» is not an event on the screen.
+b. Reps and load weigh the same though reps change on 65 % of sets and load on 40 %; and
+   neither tile says what the last time was, so every change is made blind.
+c. The ring is the only sign of the lit set: on a past set nothing says «you are changing
+   an old one» but the key's word.
+d. The strip counts sets, not time: it does not say how long is left, though he trains
+   against the clock (the head's «84 min» is far from it).
+e. The voto's row and the advice tile take 150 px of the centre while he trains, for
+   something read once at the end.
+f. «come ti senti» and RIR use the «held choice» tile: a control drawn as a fact, in the
+   one screen where §16 asked that the two never look alike.
+g. The warm-up's − / + are words in the rare row, while the ramp is drawn on the cube:
+   the place to grow it is the cube.
+**Next (design.md 3: a look refused goes to a study, never to a build the same day):**
+stop A of the look — his counts are known; what is studied is colour and the past: the
+foot in the box's own colours (options photographed on the real pieces), the rest over as
+its own state, the last time behind the bars and by the lit set, the strip with time,
+Q-123, Q-124. Nothing is built on the screen before his word.
+
 ## Questions for stop A of the control
 Q-115 and Q-116 are answered (§16); Q-119, Q-120, Q-121: (a) each (§18). As asked:
 - **Q-119** The control of §17: (a) **yes, built as kit pieces, then the screen**
@@ -865,7 +929,18 @@ Q-115 and Q-116 are answered (§16); Q-119, Q-120, Q-121: (a) each (§18). As as
   «?» a small icon in it** (Claude's pick) · (b) left for the voto's own step.
 
 ## Questions for stop B
-Q-106…Q-114 are answered (§9, §10, §12, §14). Open, on §19's photos:
+Q-106…Q-114 are answered (§9, §10, §12, §14). Answered in §20: stop B (the shape yes,
+the look no) and Q-122 (a). **Open, for the study of the look:**
+- **Q-123** «L'attesa iniziale tra riposo e set»: (a) **the planned rest shown and changed
+  on the key's row (− 15 s / + 15 s), kept for that esercizio; no countdown before a set**
+  (Claude's pick: TR-15 was removed by his Q-101 (a)) · (b) also the seconds to get in
+  place, counted before the set's clock starts (TR-15 back, changeable) · (c) both, as he
+  says.
+- **Q-124** «In trasparenza… i dati passati… vale per tutto»: (a) **a pattern for every
+  instrument (bars, cube, trend): the last time faint behind the present, one rule in
+  `visual.md`, shown first on the gym and one food instrument** (Claude's pick) · (b) the
+  gym only, for now.
+As asked before §20:
 - **Stop B:** is this the gym's screen? The letters A–G of what he would change.
 - **Q-122** The rare keys are cut at the edge when a tile is asked beside the key
   (photo A): (a) **left as it is: the row scrolls, the key stays the largest** (Claude's
@@ -892,4 +967,6 @@ script is asked apart).
   (a). **Again 30 Nov, §17: passed (§18, his «yc»);** then its piece in `/kit`, then
   the screen; stop B.
 - **Stop B, third showing (§19, 30 Nov):** the real screen built from §17, seven photos
-  at 320 and the rest at 360 and 390. *Waiting for his word.*
+  at 320 and the rest at 360 and 390. **Passed in its shape, not in its look (§20).**
+- **Stop A of the look (to do):** the foot's and the strip's colours, the rest over, the
+  past behind and in the centre; Q-123, Q-124.
