@@ -404,6 +404,29 @@ delete git undoes: `git revert` of this commit).
 whose values are changed in place (PAT-13): that box is task 7's «percorso on the door», so
 the two are built together, next.
 
+## 11. What `ap` built on 29 Nov — checked, and its weak points
+**Checked on the screen** (the local app, the preview copy; scripts and photos in
+`LIFEOS/review/2026-11-29/movimento/edit/`, the page `index.html` opened for him): the
+edit at 390, 360 and 320 — every control's hit area 44 × 44 or more, no row of the page
+overflowing, no text outside a tile, «Fatto» exactly where «Modifica» was; two «+» on the
+passi's step, «‹» and «×» on a chip, «Fatto», a reload: kept (700, the order, the thing
+outside), then all put back. A percorso tapped in the search: the tragitto on the rail, the
+panel still open, the same address, «Annulla» takes it away. `ui-check` on Oggi: no target
+under 44 px in the dock (its baseline is stale on pages this change does not touch).
+
+**The five weakest points** (critic pass, at 320):
+1. In the edit only «+» and «×» say which row is outside and which inside: no row is named.
+2. At 320 the strip shows one chip and a half beside «Fatto»; «‹» moves one place a tap.
+3. «Fatto» is also a voce's state (product.md §3); here it means the edit is done.
+4. A step moves by 100 a tap and cannot be typed (500 → 2 000: fifteen taps).
+5. A percorso's row under «Tutti i tipi» is cut in the two-column grid and draws the
+   sessione's dumbbell: the panel's look is step 5's (W-16), only its tap changed here.
+**Kept from §7, with the reason:** the hold on «Passi» has no sign (it would be every held
+tile's, PAT-13: a pattern, step 7); the water chip says no count (his «così tanto spazio»).
+
+**Parked: Q-100** (BACKLOG): a percorso's box rests on three rows that ask a bar with no
+goal — a model row, his. It blocks task 6b-2 and task 8.
+
 ## Decided by Claude (cheap; undo by writing the other under the line)
 13. **The edit's chip («Modifica» · «Fatto») is held at the strip's right edge, outside the
     sideways row** (VIS-110; §7's weak point 2: at 320 it was off the screen). The chips

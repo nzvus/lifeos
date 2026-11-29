@@ -10,6 +10,26 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
+**Q-100** *(Claude, 29 Nov, `ap` on movimento task 6b; a model row, so `ap` does not take
+it)* **How a percorso's numbers are drawn, so that it gets its box and «+» makes one in
+place.** What is there: a percorso in the Elenco is still the old row with a sentence
+(«a piedi · 18 min · 600 m a piedi · 3 volte in 90 giorni»; your W-22: «i percorsi vanno
+ripensati alla tile») and is made on the old page `/percorso/nuovo`. To be made in place
+(by its name, then each value changed on its tile, PAT-13) it needs its box. `orca/attributes`
+says its km, durata and «a piedi» (ATT-89, ATT-90, ATT-91; 5 of your 5 percorsi hold each)
+ask **reach → a bar**, but none has a goal to reach — and the same disagreement already
+sits in the box baseline as three lines (`trip.walkingM`, `steps.onFeetH`,
+`steps.walkingMin`: «reach» rows drawn as plain tiles).
+(a) **recommended**: these are amounts with no target of yours — their rows change from
+reach · bar to name · word, as R8 did for «prezzo €/kg» and the record (types-left, your
+«yc»): a tile each, changed where it is; the baseline's three lines go; the percorso's box
+= modo (a drop-down), km, durata, a piedi as tiles, its uses as the value, Maps as a link
+tile; «+» in the Elenco makes one by its name; `/percorso/nuovo` and its form deleted.
+(b) they stay reach: «a piedi» drawn as a bar against the day's passi goal (a percorso's
+metres as a share of 10.000 passi), km and durata tiles — a new sight to design in step 7
+with the lane. (c) nothing now: percorsi stay as they are until the gym (step 4), the old
+page stays. **Blocks:** movimento task 6b-2 and task 8 (the last old page).
+
 
 ## Ready, in order
 
@@ -305,6 +325,14 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 
 
 ## Decided by Claude
+
+- **`ap` on movimento, 29 Nov: tasks 6c and 6b's first half built** (his «ap» in a new chat;
+  change `2026-11-29-movimento`, proposal §9, §10 and «Decided by Claude» 13–20; PR #417).
+  «Modifica» in place — the strip is its own edit, the sheet deleted (Q-98 (a)); the edit's
+  chip held at the strip's right edge (VIS-110); the edit's taps saved when they pause. A
+  tragitto logged in place from a percorso's row of the «+» panel (ACT-18), with «Annulla»;
+  `/aggiungi/tragitto` deleted. Parked: Q-100 (a percorso's box). Undo: `git revert` the
+  three commits `488aadd5`, `b4819b44`, `d4b453d5` on #417.
 
 - **The inbox of 29 Nov triaged, the backlog regrouped** (29 Nov, his «triage e refine del backlog… per il resto yc»). W-23, W-24, W-25 written, counted on his 27 Nov export and placed on steps 5, 7, 9 — none belongs to movimento, so that change goes on as planned. «Needs your answer» now holds only what waits for him (Q-99): W-22, W-21 and Q-59 moved to «Ready» (his words already placed on the steps), W-20, W-14, W-09 and R-333 to «Done» (built or answered, each with where). No word of his changed. Undo: `git revert` this commit.
 
