@@ -14,7 +14,7 @@ export type DayPrior = {
   baseline: Range;
   /** Food's thermic effect, already inside the baseline; null without intake. */
   tef: Range | null;
-  /** E4's S; null when the day has no steps known. */
+  /** E4's S: the steps by cadence and the walks by distance; null when the day has neither. */
   steps: Range | null;
   /** Sessions done (their prior) and the tails of yesterday's: E4's T. */
   training: Range;
@@ -31,6 +31,8 @@ export function dayPrior(p: {
   };
   hoursOnFeet: number;
   steps: Steps | null;
+  /** Walks priced by their distance (a tragitto's part on foot, BD-43): in the steps' piece. */
+  walks?: readonly Range[];
   sessions: readonly { prior: Range }[];
   /** The tails of the sessions done the day before. */
   yesterdayTails: readonly Range[];
@@ -38,7 +40,11 @@ export function dayPrior(p: {
 }): DayPrior {
   const b = bmr(p.body);
   const baseline = scale(everydayFactor(p.hoursOnFeet), b);
-  const steps = p.steps ? stepsKcal(p.steps, p.body.kg) : null;
+  const byCadence = p.steps ? stepsKcal(p.steps, p.body.kg) : null;
+  const steps =
+    byCadence || p.walks?.length
+      ? add(byCadence ?? { low: 0, high: 0 }, ...(p.walks ?? []))
+      : null;
   const training = add(
     { low: 0, high: 0 },
     ...p.sessions.map((s) => s.prior),

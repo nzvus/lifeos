@@ -1,0 +1,27 @@
+# Tasks — movimento
+
+1. [x] The reading list, searched and read, stated at the head of the plan (proposal §1).
+2. [x] Round 1 — the signals' engine (`core/engines/signals`): by sum, by reading, by
+   decay, by rate, the state, a level as a line. Tests citing MOD-65, BD-40, BD-43, OBJ-48,
+   FD-61, VIS-64.
+3. [x] Round 1 — the day's steps by BD-40 and a tragitto counted by the burn
+   (`core/energy/read.ts`, `day.ts` `daySteps`, `engines/expenditure/day.ts` `walks`);
+   `hours.ts` `dayHours`; «speso finora» from the engine (`features/day/burn.ts`). Tests
+   citing BD-40, BD-43, BD-41, BD-15, BD-24, BD-32, MOD-65, Q-90; BD-15, BD-32, BD-41 out
+   of `untested.txt`. Docs touched: the proposal (§3 the replay on his export, §4).
+4. [ ] Round 2 — its reading list (the proposal's «Not read yet»), the plan in the
+   proposal, the picture of the chain on one of his days; the 23 Nov's total compared with
+   the screen.
+5. [ ] Round 2 — every reader of a day's passi goes through the engine (Andamento ·
+   Legami sums a day's rows; Obiettivi, the tracker, the quality page, the generic add that
+   replaces the day's count): tests with two readings in a day. No look touched (rule 12).
+6. [ ] Round 2 — a reading added in place (ACT-19) and shown on the rail with its increment
+   (ATT-159, ATT-160 into `orca/attributes` and `BOX_PLAN`); a tragitto logged in place
+   (ACT-18); the lane (VIS-64), a kit piece in the gallery first; the signals' declarations
+   (`core/kinds/signals.ts`: grows, frame) read by it. **Stop A.**
+7. [ ] Round 2 — carried from types-left: task 8 (`present.ts`'s sentence and pills
+   replaced by rows; the burn ATT-98 a tile), task 7's percorso on the door, the three
+   «reach» lines of the box baseline, round 2's five weaknesses.
+8. [ ] Delete `/aggiungi/tragitto`, `/aggiungi/attivita`, `/percorso/nuovo` once nothing
+   links to them. `verify`; **stop B**.
+9. [ ] The delta merged, the change archived, the handoff, the retro.

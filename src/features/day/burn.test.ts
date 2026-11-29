@@ -10,6 +10,7 @@ const day: PricedDay = {
   day: "2026-10-27",
   feet: { hours: 3.5, source: "median" },
   sessions: [{ id: "push", burn: r(339, 503), prior: r(254, 377), tail: r(20, 40) }],
+  steps: { total: 15000, readings: [{ at: null, steps: 15000 }], spans: [] },
   prior: {
     bmr: 1800,
     baseline: r(2115, 2313),
@@ -41,7 +42,7 @@ describe("rowBurns", () => {
   });
 });
 
-describe("daySpend — the day's spend for the kcal bar's balance (W-14, Q-61 (a))", () => {
+describe("daySpend — the day's spend for the kcal bar's balance (W-14, Q-61 (a); BD-32)", () => {
   it("a past day: the middle of its total, ± never under 15 %, no «finora»", () => {
     // total 2.841–3.328: middle 3.084,5; ± max(243,5, 3.084,5 × 0,15 = 462,7)
     const s = daySpend(day, null);
@@ -49,20 +50,43 @@ describe("daySpend — the day's spend for the kcal bar's balance (W-14, Q-61 (a
     expect(s.sd).toBeCloseTo(462.675, 2);
     expect(s.sofar).toBeNull();
   });
-  it("today at noon: half the everyday part plus what was done so far", () => {
-    // 0,5 × (2.115–2.313) + steps + training = 1.783,5–2.171,5: middle 1.977,5
-    expect(daySpend(day, 0.5).sofar).toBeCloseTo(1977.5, 1);
+  // the day runs from 04:00; noon is a third of it
+  const midnight = new Date("2026-10-27T00:00:00Z").getTime();
+  const noon = {
+    minute: 720,
+    minuteOf: (t: Date) => (t.getTime() - midnight) / 60_000,
+    frame: { at: 240, end: 1680 },
+  };
+  it("today at noon, nothing with an hour: the day's total with the clock (MOD-65 by rate)", () => {
+    // no reading and no session has an hour: 3.084,5 × 8 h ÷ 24 h
+    expect(daySpend(day, noon).sofar).toBeCloseTo(3084.5 / 3, 1);
   });
-  it("withSpend puts it on the day's kcal row, «finora» from the minute of the day", () => {
+  it("a session with its span is spent where it was, not with the clock (MOD-65)", () => {
+    const at = (h: number) => new Date(midnight + h * 3_600_000);
+    const timed = {
+      ...day,
+      sessions: [{ ...day.sessions[0]!, start: at(18), end: at(19) }],
+    };
+    // 315,5 kcal wait for 18:00: (3.084,5 − 315,5) ÷ 3 by noon, all of it by 19:00
+    expect(daySpend(timed, noon).sofar).toBeCloseTo((3084.5 - 315.5) / 3, 1);
+    expect(daySpend(timed, { ...noon, minute: 19 * 60 }).sofar).toBeCloseTo(
+      ((3084.5 - 315.5) * 15) / 24 + 315.5,
+      1,
+    );
+  });
+  it("at the day's end «finora» is the day's total: totals = parts (MOD-65 WHEN 1)", () => {
+    expect(daySpend(day, { ...noon, minute: 1679.999 }).sofar).toBeCloseTo(3084.5, 0);
+  });
+  it("withSpend puts it on the day's kcal row, «finora» at the minute of the day", () => {
     const n = { kcal: { v: 1200, t: 2100 }, macros: [] };
-    const k = withSpend(n, day, 720, null, null).kcal!;
-    expect(k.spend!.sofar).toBeCloseTo(1977.5, 1);
-    expect(withSpend(n, null, 720, null, null)).toBe(n);
-    expect(withSpend({ macros: [] }, day, 720, null, null).kcal).toBeUndefined();
+    const k = withSpend(n, day, noon, null, null).kcal!;
+    expect(k.spend!.sofar).toBeCloseTo(3084.5 / 3, 1);
+    expect(withSpend(n, null, noon, null, null)).toBe(n);
+    expect(withSpend({ macros: [] }, day, noon, null, null).kcal).toBeUndefined();
   });
   it("sessions still planned go into the day's end", () => {
     // 3.041–3.628: middle 3.334,5
-    expect(daySpend(day, 0.5, { count: 1, prior: r(200, 300) }).end).toBeCloseTo(
+    expect(daySpend(day, noon, { count: 1, prior: r(200, 300) }).end).toBeCloseTo(
       3334.5,
       1,
     );
