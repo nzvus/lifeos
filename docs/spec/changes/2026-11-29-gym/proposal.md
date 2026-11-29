@@ -1038,7 +1038,7 @@ at 320, and is itself cut when RIR or «come ti senti» is asked; the key is dim
 whole pausa; in the `/kit` gallery (narrower than the screen) the pausa's tile is cut;
 nothing tried with a thumb.
 
-## 25. His word on stop B of the look (1 Dec, a new chat; whole)
+## 25. His word on stop B of the look (29 Nov night by the clock, a new chat; whole)
 «yc». Open then: stop B of the look (§24, the page `build4`, shown with its weak points),
 Q-124, Q-117, Q-118. **Read as (Claude):** stop B of the look is **passed as built**
 (design.md 3: «once a screen is shown as photos with a recommendation, "yc" approves it»;
@@ -1053,6 +1053,68 @@ deleted with their tests — no caller since §19 (the lit serie is changed on s
 the comparison is the cube's). ACT-14 is now cited by the cube's own test
 (`session-cube.test.ts`, the last time as each set's ghost); TR-22 in the delta: the
 comparison is drawn, not a sentence.
+
+## 26. Task 7 — Legs: the study (29 Nov night) — for stop A
+Dates: the machine's clock says 29 Nov; §19–§24 say «30 Nov» for the same evening.
+Page: `LIFEOS/review/2026-11-29/gym/legs/index.html` (opened for him); photos of the real
+app at 320, the local account (its ciclo is PPLCR, Legs late, as his); a throwaway patch
+(`legs/legs-on-daaf80cf.patch`; the tree restored); the replay `legs/replay.ts`.
+**Read for it:** the handoff; §2, §3, §6 (Q-105 (a), conflict 2); the delta's PL-52;
+`domains/plan.md` §4 (PL-30…33), §6; `design.md` whole; `engines/planning/cycle.ts`
+whole; `core/plans/plan.ts` (`cycleWords`, `planTag`); `day-page.tsx` (the head, the
+ciclo's line, `routines`); `DayPlanBar.tsx`; `block-items.ts` (head); kit `InfoTile`,
+`PlanBox` (`ActionRow`, bands), `FactRow`; the decisions' table (`schema/plans.ts`).
+**Not read:** `cycles-repo.ts` (the write: at the build), `product.md`, `model.md`,
+`patterns.md` themselves, the Elenco's scheda box.
+
+**The lines it rests on.** His 29 Nov (W-21): «Io nell'ultimo mese ho saltato
+completamente le legs, le gambe, e continuano a propormelo di continuo, ma io non lo
+faccio». PL-52 (delta, Q-105 (a)): «offered for removal once, as one tile where the
+ciclo shows… a tap takes the step out of the ciclo, "Annulla" puts it back; refused, it
+is not offered again for that step until it is done once». PL-31: «a step due stays due
+and shows late». §6, conflict 2: the Piano is obsolete (rule 12) — the tile goes where
+the ciclo shows on a current page. Rule 04 (VIS-111): every fact a tile. Rule 05: in
+place, no pop-up. Rule 10: pieces he approved.
+
+**Premises counted on his 29 Nov export** (the real `cyclePlan`, 21 Oct – 28 Nov, 39
+mornings; his skips and one-day changes kept): the ciclo said «Legs» on **32**; on his
+**19** training days (10 Push, 9 Pull since the last Legs, 20 Oct — 18 on the 27 Nov
+export) it named the sessione he did **1** time; on his 20 days off it said «Riposo» 4
+times. Why: by PL-31 a step never done holds the ciclo on itself. **Without Legs** (Push
+· Riposo · Pull · Riposo from 21 Oct): 11 of 19, and 15 of 20.
+
+**Built (no screen):** `engines/planning/idle.ts` `idleSteps` — the steps of a ciclo by
+occurrence with 4 turns of the others and none of their own; test cites PL-52. On his
+export: Legs, 19; offered from 5 Nov.
+**Decided by Claude (cheap; each with its undo):**
+1. *A turn of a step = one round of the others*: the sessioni of the ciclo's other steps
+   since its last time, divided by how many other steps do something (his: 19 / 2 = 9
+   turns). So a step is found also when he does only one of the others. Undo:
+   `idleSteps`' last line.
+2. *The number said is the sessioni, not the turns* («0 delle ultime 19», PL-52's own
+   example). Undo: the tile's words at the build.
+3. *A rest is never offered; a ciclo by date neither* (no step waits there). Undo:
+   `idleSteps`' first lines.
+4. *Shown on today only* — a day to come or past says nothing. Undo: at the build.
+
+**Where the ciclo shows on a current page (Oggi):** the head's line «Ciclo PPLCR: oggi
+Legs (in ritardo), poi Riposo», the key «Giornata ▾» beside it, the word under today in
+the week strip. The tile goes under the line (the kit `DateNav`'s `under`).
+**Two options, both the kit's own pieces (photographed):**
+- **(B, Claude's pick)** `InfoTile` «Legs: 0 delle ultime 19 sessioni» and an
+  `ActionRow` of two keys, «Toglila dal ciclo» · «Tienila». Measured at 320: the tile
+  288 × 48, the keys 160 and 116 × 32 in a 36 row, the head + 68 px.
+- **(A)** the choice tile (`FactRow`, `choose`): «Legs · 0 delle ultime 19 — nel ciclo»,
+  held → «resta nel ciclo · toglila dal ciclo». + 24 px; but outside a box it has no
+  ground (loose text, rule 04), 20 px high, nothing says it is held.
+**The five weak points (critic pass, on the photos):** (1) B pushes the week strip 68 px
+down while it is there; (2) «Legs» twice in 60 px (the line, the tile); (3) two keys of
+one weight, none filled (VIS-85: the page's primary stays «Chiudi la giornata»); (4)
+without Legs the ciclo is right 11 of 19, not 19 — his days off follow no count: the
+Piano's rethink (step 8), not this tile; (5) the line and «Giornata ▾» above are old
+pieces (free text, a pop-up) — not touched here.
+**Asks to change:** nothing in the spec beyond PL-52's «Today» line at the build.
+**Questions:** Q-126 (the tile), Q-127 (where «Tienila» is kept — the model).
 
 ## Questions for stop A of the control
 Q-115 and Q-116 are answered (§16); Q-119, Q-120, Q-121: (a) each (§18). As asked:
@@ -1087,6 +1149,16 @@ As asked before §20:
   pick) · (b) the key 50 % of the row when a tile is asked · (c) the asked tile moves up,
   beside the step tiles.
 
+## Questions for stop A of task 7 (§26)
+- **Q-126** PL-52's tile: (B) **an info tile and two keys («Toglila dal ciclo» ·
+  «Tienila») in Oggi's head under the ciclo's line, today only** (Claude's pick) · (A)
+  the small choice tile there · (C) no tile on Oggi: on the scheda's box in the Elenco.
+- **Q-127** *(the model: «yc» does not take it)* Where «Tienila» is kept: (a) **a
+  decision of its own (`cycle_step_kept`: the ciclo, the step), beside `cycle_skip` and
+  `cycle_override` — one migration, a new word in the decisions' check, no row touched**
+  (Claude's pick) · (b) a field on the ciclo: no migration, a second home for a ciclo's
+  decisions.
+
 ## Questions for stop A (answered: §6)
 Q-101 the gym's shape · Q-102 what leaves · Q-103 the proposals · Q-104 the run · Q-105 Legs.
 
@@ -1112,3 +1184,5 @@ script is asked apart).
   screen, five ideas A–E. **Passed (§23, his «yc»: Q-125 (1), A–E as shown).**
 - **Stop B of the look (§24, built 30 Nov night):** the real screen, six states at 320.
   **Passed (§25, his «yc»); Q-124 still asked.**
+- **Stop A of task 7 (§26, shown 29 Nov night):** the replay's numbers, the tile's two
+  options on Oggi's head. **His word on Q-126 and Q-127.**
