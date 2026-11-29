@@ -10,7 +10,7 @@
 | OBJ-06 | esercizio della sessione | one esercizio inside a sessione, with its serie | part | activity | session_exercise | ✓ | TR-01, TR-05; 352 |
 | OBJ-07 | serie | reps, load, RIR, warm-up, side, time | part | activity | — | ✓ | TR-01, TR-04; 1125 |
 | OBJ-08 | tragitto | a trip along a percorso | voce | activity | trip | ✓ | BD-43; 7 |
-| OBJ-09 | passi | a day's steps, or a window's | voce | activity | steps | ✓ | BD-40…44, reframe §12; 50 |
+| OBJ-09 | passi | a reading of the phone's step count at an hour; the last of the day is its total | voce | activity | steps | ✓ | BD-40…44, MOD-65; 50 |
 | OBJ-10 | pesata | a weighing, with its conditions | voce | measurement | weigh_in | ✓ | BD-01…06; 38 |
 | OBJ-11 | misure | body measures alone | voce | measurement | measurements | ◐ | BD-70; 0 (they ride on pesata) |
 | OBJ-12 | sonno | a night, bed → wake, from its pieces | voce | state | sleep | ✓ | BD-50…57; 47 |
@@ -49,7 +49,7 @@
 | OBJ-45 | progresso | an esercizio against its past: e1RM, trend | signal | — | — | ◐ | MOD-50, TR-20…24 |
 | OBJ-46 | caffeina rimasta | caffeine left, halving every 5 h | signal | — | caffeine_left | ◐ | FD-61, FD-62 |
 | OBJ-47 | scorte di creatina | creatine stores, 0–100 % | signal | — | creatine_stores | ✓ | FD-63 |
-| OBJ-48 | movimento | windows moving · on one's feet · seated; sedentary time | signal | — | motion | ○ | reframe §12, his 20 Nov |
+| OBJ-48 | movimento | in moto · fermo · non so through the day, from sessioni, tragitti and the steps between two readings | signal | — | motion | ○ | MOD-65, reframe §12, his W-20 |
 | OBJ-49 | meteo | the weather of his city, live | signal | context | weather | ✓ | BD-61, VIS-75 |
 | OBJ-50 | luce del giorno | sun and moon, the sky bands | signal | context | daylight | ✓ | VIS-61 |
 | OBJ-51 | volume per muscolo | working serie per muscle per week | signal | — | — | ✓ | TR-25 |
@@ -81,3 +81,6 @@
 | OBJ-77 | Palestra | a sessione live, frame session | place | — | — | ✓ | PAT-63 |
 | OBJ-78 | Aggiungi | ⊕ and its page | place | — | — | ✗ | his 20 Nov, proposal §112–§113 |
 | OBJ-79 | voce (ogni voce) | what every voce has, whatever its type: stato, nota, stima, origine, contesto; drawn by the shared Box head | voce | — | — | ◐ | his «yc» 27 Nov, proposal §357 |
+| OBJ-80 | kcal mangiate | what he ate so far, hour by hour, with the macros, limits, micros and cost of the same righe | signal | — | — | ○ | MOD-65; count-of-day `tables.md` §3; 349 of 360 pasti placed |
+| OBJ-81 | acqua del giorno | what he drank so far against the need by this hour | signal | — | — | ◐ | MOD-65, FD-72 (its own formula today); 97 of 100 placed |
+| OBJ-82 | bilancio | kcal mangiate less kcal spese, hour by hour | signal | — | — | ○ | MOD-65, W-14, ATT-131 |

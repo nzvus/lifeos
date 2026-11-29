@@ -73,3 +73,11 @@
 | REL-70 | OBJ-01 | moves | OBJ-10 | 0..n | BD-02; one-model `tables.md` §2 |
 | REL-71 | OBJ-05 | moves | OBJ-10 | 0..n | BD-02; one-model `tables.md` §2 |
 | REL-72 | OBJ-12 | moves | OBJ-10 | 0..1 | BD-02; one-model `tables.md` §2 |
+| REL-73 | OBJ-80 | derived from | OBJ-01 | 0..n | MOD-65 |
+| REL-74 | OBJ-80 | derived from | OBJ-02 | 0..n | MOD-65 |
+| REL-75 | OBJ-81 | derived from | OBJ-03 | 0..n | MOD-65, FD-72 |
+| REL-76 | OBJ-82 | derived from | OBJ-80 | 1 | MOD-65 |
+| REL-77 | OBJ-82 | derived from | OBJ-43 | 1 | MOD-65 |
+| REL-78 | OBJ-08 | details | OBJ-09 | 0..n | BD-43, his W-20 «come quei determinati passi sono stati compiuti» |
+| REL-79 | OBJ-05 | details | OBJ-09 | 0..n | BD-41 (a run or a walk in a sessione); MOD-65 |
+| REL-80 | OBJ-48 | derived from | OBJ-08 | 0..n | MOD-65 (a tragitto is a span of movimento; a sessione the same; REL-51 stands for passi) |

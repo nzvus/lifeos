@@ -135,6 +135,9 @@ day's card; a judgement by the hour beyond water's; Health Connect (BD-44).
   every signal; (c) his usual curve.
 There is no stop B: nothing is built or drawn here.
 
+**His word, 29 Nov** (after the picture, the whole message): «yc» — (a) on Q-88, Q-89, Q-90
+and Q-91. The delta is merged as written; the change closes.
+
 ## Decided by Claude (cheap; undo by writing the other under the line)
 - An old reading with no hour stays the day's total and is not placed on the lane; its
   typing hour is never used as its hour (R2; PRD-22). Undo: say «use the typing hour» —

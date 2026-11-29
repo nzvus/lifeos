@@ -241,8 +241,9 @@ assunzione is a pasto salvato logged with its dose (FD-64; the `intake_item` fla
   [n08, PRD-21, PROD-42]
 - **MOD-54** **Energia**: expenditure learnt from intake and weight (calibrated, automatic,
   reversible); steps and sessions are inputs with their confidence, not separate models.
-  Steps: the phone's count typed once a day; a native shell reading Health Connect is a future
-  change with its ADR, after phase 4 (BODY-32). [n10, c06, c07, BODY-30]
+  Steps: readings of the phone's count, each typed at its hour, the last one the day's total
+  (BD-40); a native shell reading Health Connect is a future change with its ADR, after phase 4
+  (BODY-32). [n10, c06, c07, BODY-30; Q-84 (a), 29 Nov]
 - **MOD-56** **Motore di visualizzazione**: every number drawn in the app is a *measure* (registry) ×
   a *frame* (own · day · session · period, chosen by the place; «session» = the span of any
   activity) × a *level* (0 · 1 · 2); the engine reads the data, its references (target, fascia,
@@ -255,11 +256,36 @@ assunzione is a pasto salvato logged with its dose (FD-64; the `intake_item` fla
 - **MOD-55** Correlations: only the 6 default pairs, shown after ≥ 3 months of data. [n08, x08]
 
 - **MOD-63** **Contesto drawn twice** (his §284, Q-44 (a); extends MOD-53, reframe
-  §14): one engine gives, for any time, the **signals** at it — caffeine in the body, protein in
-  the hours before and after, creatine stores, last night's sleep, each muscle's recovery since
-  its last load, movement — measured in the past, projected from the previsti in the future. Drawn
-  on the day as **lanes** beside the rail (one look for every signal), and in a voce's open box as
-  one row of tiles **«al momento»**, each signal's value at the voce's time, judged by its fascia.
+  §14): the signals' engine (MOD-65) gives, for any time, every signal's level at it — caffeine
+  in the body, protein in the hours before and after, creatine stores, last night's sleep, each
+  muscle's recovery since its last load, movement, what was eaten and spent — measured in the
+  past, projected from the previsti in the future. Drawn on the day as **lanes** beside the rail
+  (one look for every signal), and in a voce's open box as one row of tiles **«al momento»**,
+  each signal's value at the voce's time, judged by its fascia where it has one.
+
+- **MOD-65** **A signal's level comes from its parts** — the signal of MOD-01, finished (his
+  W-20, Q-81; «yc» on Q-83 (a), Q-84 (a) and on Q-88…Q-91 (a), 29 Nov;
+  `changes/archive/2026-11-29-count-of-day/tables.md`). Every quantity that changes through
+  time is a signal, declared once: its **parts** (which voci and field, each at an hour or over
+  a span), how it **grows**, its **frame** (the day · the week · never), its **budget** (MOD-64)
+  and its **projection** (what the previsti still to come add). It grows in one of four ways —
+  *by sum*: the parts up to that hour, added (what is eaten, water, cost, serie per muscle);
+  *by reading*: the last reading up to that hour, the step between two being the increment,
+  never summed (passi); *by decay*: each dose faded by the time since it (caffeina, creatina);
+  *by rate*: time × a rate, plus its parts (kcal spese) — or it is a *state* held over spans
+  (sonno, movimento). A part with a span spreads its amount over the span. A span may
+  **detail** a part of a signal that grows by reading: it is placed in time and never added
+  (BD-43). One engine gives any signal's level at any hour, measured in the past and projected
+  after now; the lane (VIS-64), «al momento» (MOD-63), the day's instruments and a period's are
+  its readers and hold no formula of their own. A signal is judged by the hour only where a
+  rule declared with its source predicts it (water, FD-72); else it is drawn and not judged
+  (PRD-23; on his 27 Nov export his usual day misses a real one by 12–15 points of the day's
+  kcal at every hour, no better than a straight line). It has no word of its own on a screen:
+  a lane is named by its quantity (Q-89 (a)). WHEN a signal's total on its frame is shown THEN
+  it equals its parts read by its way of growing, at every hour. WHEN a signal has under three
+  placed parts in the day THEN what is read from their distribution says «non so». — Today:
+  not built (water, caffeina, creatina each have their own formula; `core/kinds/signals.ts`
+  is read by one test).
 
 ## 7. Time relations
 - **MOD-60** Relations are declared on types and computed, never typed: before/after with a gap
