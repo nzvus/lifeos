@@ -77,21 +77,25 @@ median of his 8 days before and (ii) a straight line over the waking hours (7:00
 
 | | 10 | 13 | 16 | 19 | 22 |
 |---|---|---|---|---|---|
-| kcal: his median share of the day, % | 24 | 44 | 58 | 75 | 100 |
-| kcal: how wide his days are (quartiles apart, points) | 29 | 29 | 24 | 29 | 2 |
-| kcal: miss of «his usual days» (median, points; 48 days) | 14 | 17 | 13 | 15 | 0 |
-| kcal: miss of a straight line | 14 | 14 | 11 | 14 | 9 |
+| kcal: his median share of the day, % | 16 | 43 | 54 | 75 | 100 |
+| kcal: how wide his days are (quartiles apart, points) | 22 | 21 | 25 | 33 | 2 |
+| kcal: miss of «his usual days» (median, points; 48 days) | 12 | 12 | 14 | 15 | 0 |
+| kcal: miss of a straight line | 11 | 12 | 10 | 17 | 9 |
 | acqua: miss of «his usual days» (16 days) | 17 | 29 | 25 | 21 | 0 |
 | acqua: miss of a straight line | 18 | 15 | 21 | 21 | 9 |
 
 **What it shows.** His days are too different from each other: his own usual curve misses by
-13–17 points of the day at every hour, no better than a plain line (worse for water). A day
-with a sessione reaches 41 % by 13:00, a day without 51 %: the day's shape depends on what
+12–15 points of the day at every hour, no better than a plain line (worse for water). A day
+with a sessione reaches 40 % by 13:00, a day without 47 %: the day's shape depends on what
 is in it, not on the clock. So: **no learnt curve**; a signal is drawn by the hour and
 projected from the previsti (and, from step 5, from «what is next»), and it is **judged by
 the hour only where a rule already predicts** — water today. The pasto stays judged by its
 share (FD-55), the day at its end (FD-34). A new judgement by the hour comes only with a
 replay that shows it predicts.
+
+*Corrected 29 Nov, the same day:* the first count read a riga's kcal as the whole amount;
+it is per 100 (the app: `core/food/totals.ts`, × quantity ÷ 100). The kcal rows above are
+the recount; the conclusion did not change. Found while drawing his 23 Nov for the picture.
 
 ## 6. Conflicts — older words against newer
 | # | Older | Newer | Proposed |
