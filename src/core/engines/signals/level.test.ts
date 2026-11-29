@@ -3,7 +3,7 @@ import { caffeineLeft } from "../../food/compounds";
 import {
   decayAt,
   increments,
-  largestByDay,
+  totalByDay,
   motionSpans,
   onceEach,
   rateAt,
@@ -120,9 +120,9 @@ describe("passi by reading (BD-40)", () => {
 });
 
 describe("a period's readings of a running total (BD-40)", () => {
-  it("one a day, the largest; never their sum", () => {
+  it("one a day, the largest of the readings with no hour; never their sum", () => {
     expect(
-      largestByDay([
+      totalByDay([
         { day: "2026-11-23", n: 4200 },
         { day: "2026-11-24", n: 9000 },
         { day: "2026-11-23", n: 11000 },
@@ -131,6 +131,25 @@ describe("a period's readings of a running total (BD-40)", () => {
       { day: "2026-11-23", n: 11000 },
       { day: "2026-11-24", n: 9000 },
     ]);
+  });
+
+  it("with hours, the last reading: a count typed again lower corrects the taps (ACT-19)", () => {
+    const day = "2026-11-29";
+    expect(
+      totalByDay([
+        { day, n: 4200, at: 600 },
+        { day, n: 5200, at: 720 },
+        // the phone said 4 900: one tap too many, corrected
+        { day, n: 4900, at: 725 },
+      ]),
+    ).toEqual([{ day, n: 4900, at: 725 }]);
+    // the closing number, when it holds more than the last placed one (BD-40)
+    expect(
+      totalByDay([
+        { day, n: 4900, at: 725 },
+        { day, n: 9000, at: null },
+      ]),
+    ).toEqual([{ day, n: 9000, at: null }]);
   });
 });
 

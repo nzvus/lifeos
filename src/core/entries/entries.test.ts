@@ -10,7 +10,7 @@ import { kindRegistry, type KindInput, kindSchema } from "../kinds";
 import {
   checkEntry,
   createEntry,
-  dailyTotalOf,
+  readingOf,
   enterable,
   readEntry,
   readTrash,
@@ -335,29 +335,35 @@ describe("writing an entry", () => {
     expect(await minute()).toBe(plannedAt);
   });
 
-  it("steps are the day's running total: a new count replaces it (activity.md §8.2)", async () => {
-    const steps = (n: string) => {
+  it("passi: a count replaces the reading of its own minute, or the closing one; another minute is a reading of its own (BD-40, ACT-19)", async () => {
+    const day = "2026-10-26";
+    const steps = (n: string, startMin: number | null) => {
       const c = checkEntry(
         reg.get("steps"),
-        input({
-          day: "2026-10-26",
-          status: "done",
-          startMin: 20 * 60,
-          values: { steps: n },
-        }),
+        input({ day, status: "done", startMin, values: { steps: n } }),
         rome,
       );
       if (!c.ok) throw new Error("expected valid steps");
       return c.entry;
     };
-    expect(await dailyTotalOf(db, a, "steps", "2026-10-26")).toBeNull();
-    const id = await createEntry(db, a, steps("12000"));
-    expect(await dailyTotalOf(db, a, "steps", "2026-10-26")).toBe(id);
-    expect(await dailyTotalOf(db, b, "steps", "2026-10-26")).toBeNull();
-    await updateEntry(db, a, id, steps("18000"), ["steps", "walkingMin"]);
-    const day = await loadDay(db, a, "2026-10-26");
-    const all = [...day.timed, ...day.untimed].filter((i) => i.kind.key === "steps");
-    expect(all.map((i) => Number(i.values["steps"]))).toEqual([18000]);
+    expect(await readingOf(db, a, "steps", day, null)).toBeNull();
+    const at8 = steps("9000", 20 * 60);
+    const placed = await createEntry(db, a, at8);
+    // the reading of 20:00 is found at 20:00 only: not as the closing one, not at 20:01
+    expect(await readingOf(db, a, "steps", day, at8.startAt)).toBe(placed);
+    expect(await readingOf(db, a, "steps", day, null)).toBeNull();
+    expect(
+      await readingOf(db, a, "steps", day, steps("1", 20 * 60 + 1).startAt),
+    ).toBeNull();
+    const id = await createEntry(db, a, steps("12000", null));
+    expect(await readingOf(db, a, "steps", day, null)).toBe(id);
+    expect(await readingOf(db, b, "steps", day, null)).toBeNull();
+    await updateEntry(db, a, id, steps("18000", null), ["steps", "walkingMin"]);
+    const loaded = await loadDay(db, a, day);
+    const all = [...loaded.timed, ...loaded.untimed].filter(
+      (i) => i.kind.key === "steps",
+    );
+    expect(all.map((i) => Number(i.values["steps"])).sort()).toEqual([18000, 9000]);
   });
 
   it("moves an entry to the trash and back", async () => {

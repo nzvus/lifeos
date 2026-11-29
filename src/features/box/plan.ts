@@ -130,6 +130,8 @@ const HANDS: Record<string, Record<string, Shape>> = {
   // the Elenco's pasto
   recipe: { lines: "nutrients", servings: "word", context: "words", kin: "kin" },
   water: { week: "panel", drinks: "steps" },
+  // a reading's step from the one before (ATT-160)
+  steps: { step: "tile" },
   intake: { compound: "panel", cost: "tile", servings: "tile" },
   weigh_in: { weightKg: "panel" },
   sleep: { hours: "panel" },

@@ -5,7 +5,7 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **40** · screen components outside the kit: **94** · kit pieces: **72**
+- routes: **40** · screen components outside the kit: **95** · kit pieces: **73**
 - components that take input (a form, a field): **41**
 - components where a quantity, a time or a date is typed: **18**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **19**
@@ -43,7 +43,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
 | `app/(app)/kit/clock-sample.tsx` | 21 | ClockPicker, Field | — | 1 |
-| `app/(app)/oggi/day-page.tsx` | 793 | AreaFilter, Box, CriteriaPick, DateNav, DayHero, DayHeroLead, Nutrients, NutrientsL0, PageSwipe, PartsBand | 2 form | 2 |
+| `app/(app)/oggi/day-page.tsx` | 839 | AreaFilter, Box, CriteriaPick, DateNav, DayHero, DayHeroLead, Nutrients, NutrientsL0, PageSwipe, PartsBand | 2 form | 2 |
 
 ### features/account (5)
 | component | lines | kit pieces | by hand | routes |
@@ -156,7 +156,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `features/day/DayView.tsx` | 0 | 0 | 0 | 0 | 6 | 0 |
 | `features/training/Gym.tsx` | 0 | 0 | 0 | 0 | 5 | 0 |
 | `features/day/DayClose.tsx` | 0 | 0 | 0 | 0 | 4 | 0 |
-| `features/day/QuickIntakes.tsx` | 0 | 0 | 0 | 0 | 4 | 0 |
 | `features/training/FinishSheet.tsx` | 0 | 0 | 0 | 0 | 4 | 1 |
 | `features/training/SetForm.tsx` | 0 | 0 | 0 | 0 | 4 | 0 |
 | `features/training/gym-parts.tsx` | 0 | 0 | 0 | 0 | 3 | 1 |
@@ -181,7 +180,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Box` | 32 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (32) |
 | `PageHeader` | 28 | app/(app)/[area]/[type]/[id]/new-forms.tsx, app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx … (28) |
 | `Field` | 21 | app/(app)/kit/clock-sample.tsx, features/account/SettingsForm.tsx, features/account/ThemePicker.tsx … (21) |
-| `Glyph` | 13 | app/(app)/kit/listhead-sample.tsx, features/add/AddHere.tsx, features/day/DayEnergy.tsx … (13) |
+| `Glyph` | 12 | app/(app)/kit/listhead-sample.tsx, features/add/AddHere.tsx, features/day/DayEnergy.tsx … (12) |
 | `List` | 12 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (12) |
 | `Find` | 8 | features/add/AddHere.tsx, features/day/EntryRow.tsx, features/food/FoodSearch.tsx … (8) |
 | `Nutrients` | 7 | app/(app)/[area]/[type]/[id]/food-extra.tsx, app/(app)/kit/balance-sample.tsx, app/(app)/oggi/day-page.tsx … (7) |
@@ -190,10 +189,10 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `InfoTile` | 5 | app/(app)/kit/edit-sections.tsx, features/library/Library.tsx, features/library/ShelfList.tsx … (5) |
 | `Banner` | 4 | features/gallery/Pieces.tsx, features/plan/BlockComposer.tsx, features/plan/CycleComposer.tsx … (4) |
 | `Composer` | 4 | features/gallery/Pieces.tsx, features/plan/BlockComposer.tsx, features/plan/CycleComposer.tsx … (4) |
+| `FactRow` | 4 | app/(app)/kit/choice-sample.tsx, app/(app)/kit/edit-sections.tsx, features/day/DayDock.tsx … (4) |
 | `IngredientTable` | 4 | app/(app)/kit/ingredient-sample.tsx, features/day/EntryRow.tsx, features/library/MealIngredients.tsx … (4) |
 | `ListHead` | 4 | app/(app)/kit/listhead-sample.tsx, features/library/Library.tsx, features/library/MakeInPlace.tsx … (4) |
 | `MealBox` | 4 | app/(app)/[area]/[type]/[id]/recipe-extra.tsx, features/day/EntryRow.tsx, features/library/Library.tsx … (4) |
-| `FactRow` | 3 | app/(app)/kit/choice-sample.tsx, app/(app)/kit/edit-sections.tsx, features/library/exercise-box.tsx |
 | `ObjectActions` | 3 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx, features/objects/ObjectView.tsx |
 | `ObjectForm` | 3 | features/gallery/Pieces.tsx, features/library/PantryActions.tsx, features/objects/NewObjectForm.tsx |
 | `SortChips` | 3 | features/gallery/Pieces.tsx, features/library/Library.tsx, features/library/ShelfList.tsx |
@@ -204,6 +203,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `CriteriaPick` | 2 | app/(app)/kit/pick-sample.tsx, app/(app)/oggi/day-page.tsx |
 | `DayHero` | 2 | app/(app)/kit/andamento-sample.tsx, app/(app)/oggi/day-page.tsx |
 | `DayPart` | 2 | features/day/Timeline.tsx, app/(app)/kit/page.tsx |
+| `Dock` | 2 | app/(app)/kit/dock-sample.tsx, features/day/DayDock.tsx |
 | `Elenco` | 2 | app/(app)/[area]/piano/piano-list.tsx, features/gallery/Pieces.tsx |
 | `EmptyState` | 2 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx |
 | `EmptyTime` | 2 | features/day/Timeline.tsx, app/(app)/kit/page.tsx |
@@ -214,7 +214,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `PageSwipe` | 2 | app/(app)/kit/swipe-sample.tsx, app/(app)/oggi/day-page.tsx |
 | `PartsBand` | 2 | app/(app)/oggi/day-page.tsx, app/(app)/kit/page.tsx |
 | `RangeNav` | 2 | app/(app)/[area]/andamento/[tracker]/page.tsx, app/(app)/oggi/andamento/page.tsx |
-| `Sheet` | 2 | features/day/QuickIntakes.tsx, features/library/PantryActions.tsx |
+| `Sheet` | 2 | features/day/DayDock.tsx, features/library/PantryActions.tsx |
 | `Timer` | 2 | features/gallery/Pieces.tsx, features/training/GymClock.tsx |
 | `Unknown` | 2 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx |
 | `ActionRow` | 1 | app/(app)/kit/action-sample.tsx |
@@ -279,7 +279,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/aggiungi/pasto` | vecchia | the composer | 5 | 5 |
 | `/aggiungi/spesa` | vecchia | — | 1 | 1 |
 | `/aggiungi/tragitto` | vecchia | — | 0 | 0 |
-| `/kit` | — | the gallery (PAT-94) | 14 | 2 |
+| `/kit` | — | the gallery (PAT-94) | 15 | 2 |
 | `/kit/oggetto` | — | the gallery | 1 | 0 |
 | `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 11 | 4 |
 | `/oggi/[type]/[id]` | in parte | as /[area]/[type]/[id] | 33 | 16 |

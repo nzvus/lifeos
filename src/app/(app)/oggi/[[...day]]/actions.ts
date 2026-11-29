@@ -13,6 +13,7 @@ import { getDb } from "@/app/_server/runtime";
 import { dayMinute, setClosure, type Closure } from "@/core/day";
 import {
   checkEntry,
+  readingOf,
   createEntry,
   restoreEntry,
   setEntryNum,
@@ -32,7 +33,7 @@ import { logicalDay } from "@/core/engines/time";
 import { recomputeWeekTargets } from "@/core/energy";
 import { kindRegistry } from "@/core/kinds";
 import { readFoodChoices } from "@/core/food/catalog";
-import { saveDock } from "@/core/account/dock";
+import { saveDock, type Dock } from "@/core/account/dock";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -238,28 +239,37 @@ async function loggingDay(day: string) {
 }
 
 /**
- * «+250 ml», «+500 ml» (kinds.md: water is quick): a water entry, now today, else the day only.
- * Answers its id, for the toast's «Annulla» (his 15 Nov: no «Ancora +500?»); null when none.
+ * A quick voce of a kind on that day, done: at this minute today, with no hour on a day gone.
+ * Checked by core; null when the day is to come or the values are refused.
  */
-export async function addWater(day: string, ml: 250 | 500): Promise<string | null> {
-  if (!ISO.test(day) || (ml !== 250 && ml !== 500)) return null;
+async function quickEntry(day: string, kind: string, values: Record<string, string>) {
   const at = await loggingDay(day);
   if (!at) return null;
   const { owner, db, clock, now, today } = at;
   const checked = checkEntry(
-    kindRegistry().get("water"),
+    kindRegistry().get(kind),
     {
       day,
       status: "done",
       startMin: day === today ? dayMinute(now, day, clock) : null,
       endMin: null,
-      values: { ml: String(ml) },
+      values,
       note: "",
     },
     clock,
   );
-  if (!checked.ok) return null;
-  const id = await createEntry(db, owner, checked.entry);
+  return checked.ok ? { owner, db, today, entry: checked.entry } : null;
+}
+
+/**
+ * «+250 ml», «+500 ml» (kinds.md: water is quick): a water entry, now today, else the day only.
+ * Answers its id, for the toast's «Annulla» (his 15 Nov: no «Ancora +500?»); null when none.
+ */
+export async function addWater(day: string, ml: 250 | 500): Promise<string | null> {
+  if (!ISO.test(day) || (ml !== 250 && ml !== 500)) return null;
+  const q = await quickEntry(day, "water", { ml: String(ml) });
+  if (!q) return null;
+  const id = await createEntry(q.db, q.owner, q.entry);
   revalidatePath("/", "layout");
   return id;
 }
@@ -299,26 +309,13 @@ export async function setVoceNum(
  */
 export async function logIntake(day: string, foodId: string): Promise<string | null> {
   if (!ISO.test(day) || !UUID.test(foodId)) return null;
-  const at = await loggingDay(day);
-  if (!at) return null;
-  const { owner, db, clock, now, today } = at;
-  const c = (await readFoodChoices(db, owner, today)).find((x) => x.key === foodId);
+  const q = await quickEntry(day, "intake", {});
+  if (!q) return null;
+  const { db, owner } = q;
+  const c = (await readFoodChoices(db, owner, q.today)).find((x) => x.key === foodId);
   if (!c?.intake) return null;
-  const checked = checkEntry(
-    kindRegistry().get("intake"),
-    {
-      day,
-      status: "done",
-      startMin: day === today ? dayMinute(now, day, clock) : null,
-      endMin: null,
-      values: {},
-      note: "",
-    },
-    clock,
-  );
-  if (!checked.ok) return null;
   const id = await createEntry(db, owner, {
-    ...checked.entry,
+    ...q.entry,
     lines: [
       {
         itemId: c.foodId,
@@ -344,9 +341,38 @@ export async function recomputeTargets(): Promise<void> {
 }
 
 /** The dock he edits (PAT-99): his pins of «Al volo», in his order; what was kept comes back. */
-export async function saveDockPins(pins: string[]): Promise<string[]> {
+export async function saveDockPins(dock: Dock): Promise<Dock> {
   const owner = await requireOwner();
-  const kept = await saveDock(await getDb(), owner, pins);
+  const kept = await saveDock(await getDb(), owner, dock);
   revalidatePath("/", "layout");
   return kept;
+}
+
+/**
+ * The day's passi from the dock (ACT-19, BD-40; his 29 Nov: «modificabile per intero, ma anche
+ * con incrementi»): `total` is the count as it is now — typed whole, or the count shown plus
+ * his step. Today it is the reading of this minute, never a sum of taps: the day reads its
+ * last. On a day gone there is no minute: it is the day's closing count. Answers the reading's
+ * id and, when that reading was there already, what it held (for «Annulla»); null when refused.
+ */
+export async function logSteps(
+  day: string,
+  total: number,
+): Promise<{ id: string; was?: number | null } | null> {
+  if (!ISO.test(day) || !Number.isInteger(total)) return null;
+  const q = await quickEntry(day, "steps", { steps: String(total) });
+  if (!q) return null;
+  const { db, owner } = q;
+  // a reading is the count at its minute: a second tap in the same minute, or a new count on a
+  // day gone (no minute: the closing one), replaces what that reading held
+  const same = await readingOf(db, owner, "steps", day, q.entry.startAt);
+  if (same) {
+    const was = await setEntryNum(db, owner, same, "steps", total);
+    if (was === undefined) return null;
+    revalidatePath("/", "layout");
+    return { id: same, was };
+  }
+  const id = await createEntry(db, owner, q.entry);
+  revalidatePath("/", "layout");
+  return { id };
 }

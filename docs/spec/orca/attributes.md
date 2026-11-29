@@ -153,3 +153,5 @@
 | ATT-156 | OBJ-22 | limiti per 100 (zuccheri · saturi · sale) | — | amount | reach | bar | 1 | fascia | ✓ | as ATT-07; his §217–§221; drawn as plain tiles until stop B (types-left R9, his «yc» 29 Nov; counted on his 27 Nov export) |
 | ATT-157 | OBJ-23 | limiti per 100 (zuccheri · saturi · sale) | — | amount | reach | bar | 1 | fascia | ◐ | as ATT-156 (one row per object: the proposal's ATT-156 named two); types-left R9, his «yc» 29 Nov; counted on his 27 Nov export |
 | ATT-158 | OBJ-04 | costo | — | amount | name | word | 1 | — | ◐ | FD-80; as ATT-155 (types-left R6, round 2: the cucinato on the door); 4 cucinati |
+| ATT-159 | OBJ-09 | ora della lettura | — | time | rhythm | rail | 0 | — | ◐ | BD-40, MOD-65, ACT-19; 6/50 readings have an hour (his 27 Nov export); a reading from the dock is placed at its minute |
+| ATT-160 | OBJ-09 | incremento dalla lettura prima | — | amount | name | word | 1 | — | ○ | his W-20 «mostrarli come incrementi», 29 Nov; MOD-65 `increments`; no day of his holds two readings yet (27 Nov export) |

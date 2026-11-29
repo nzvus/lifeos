@@ -14,6 +14,14 @@ before stop A. Each row cites its ORCA cell or its zoom.
   distribution (MOD-65). — Today: built (`core/engines/signals` `motionSpans`,
   `core/energy/hours.ts`); drawn nowhere yet.
 
+- **ATT-159** | OBJ-09 | ora della lettura | — | time | rhythm | rail | 0 | — | ◐ | BD-40,
+  MOD-65, ACT-19 — written in `orca/attributes.md` with its tile: a reading from the dock is a
+  box on the rail at its minute (`features/day/readings.ts`).
+- **ATT-160** | OBJ-09 | incremento dalla lettura prima | — | amount | name | word | 1 | — | ○
+  | his W-20 «mostrarli come incrementi» — written in `orca/attributes.md`; a tile «Da prima
+  + n» in the open box of every placed reading after the day's first (`BOX_PLAN`,
+  `features/box/plan.ts` `HANDS.steps`).
+
 ## MODIFIED
 
 - **MOD-65** (model.md §6, Z2) — the text stands; its «Today» line: partial — the engine
@@ -46,3 +54,31 @@ before stop A. Each row cites its ORCA cell or its zoom.
   total. [BODY-02; MOD-65] — Today: built (`features/day/burn.ts` `daySpend`,
   `core/energy/hours.ts`).
 - **OBJ-48** | movimento | in moto · fermo · non so through the day, from sessioni, tragitti and the steps between two readings | signal | — | motion | ◐ | MOD-65, BD-45, reframe §12, his W-20
+- **PAT-99** (patterns.md §6, Z3) **The dock («Al volo») is what is still worth a tap today**
+  (his 29 Nov: «il dock va completamente ripensato e deve essere modificabile e
+  personalizzabile… una specie di consiglio»): one strip stuck above the bar on Oggi, a chip
+  for each thing — an assunzione at its dose, the day's passi, the water — sideways, none with
+  a fixed place or width (a long name is cut by its width; the water leads nothing). A chip is
+  its drawing, its name, the count now when it has one, what a tap adds; one tap logs, the
+  toast says it with «Annulla». **A chip leaves when its thing is done for the day**: an
+  assunzione taken as many times as he usually takes it in a day (MOD-51's standard: the
+  median of the days he took it, from 3 days up, else once), the water once the day's need is
+  drunk; the passi stay — a count is never done. The row: what he put in, in his order; then,
+  unless he took them out, the assunzioni taken most in 28 days (up to four in the row), the
+  passi, the water. WHEN he taps «Modifica» THEN he changes what is in it, its order and each
+  step (passi a tocco, 100…5 000 by hundreds, 500 at first; the water 250 or 500 ml); each
+  tap saves; all of it lives in his settings. The one shortcut kept (his «yc», §113).
+  Kit: `Dock` ✓. — Today: built (`packages/kit/src/Dock.tsx`, `features/day/DayDock.tsx`,
+  `core/account/dock-row.ts`); the edit is still a sheet (Q-98).
+- **ACT-19** (orca/actions, OBJ-09) | OBJ-09 | log | a reading at its minute, from the dock: a tap is the count shown
+  plus his step, held the count is typed whole; a reading is the count at its minute (a second
+  tap in that minute changes it); stored and read as readings, never a sum of taps — a count
+  typed again lower corrects them | BD-40, Q-84 (a), his 29 Nov «per intero, ma anche con
+  incrementi» |
+- **BD-40** (domains/body.md §5, Z5; OBJ-09) — the text stands, with one line added: **a period reads a day by its last reading
+  by the hour** (or the closing one, with no hour, when it holds more), never the largest of
+  the day — so a count typed again lower corrects the taps before it. «Today»: built — every
+  reading of the day is read (`core/energy/day.ts` `daySteps`); a period's readers take the
+  last by hour (`core/engines/signals` `totalByDay`: Andamento, Obiettivi, Legami, the
+  tracker); a count at an hour is a reading of its own, one with no hour replaces the day's
+  closing one (`core/entries` `readingOf`).

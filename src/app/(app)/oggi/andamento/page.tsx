@@ -236,7 +236,7 @@ export default async function AndamentoPage({
     loaded.flatMap((d) =>
       itemsOf(d)
         .filter((i) => i.kind.key === "steps" && i.status === "done")
-        .map((i) => ({ day: d.day, n: Number(i.values["steps"] ?? 0) })),
+        .map((i) => ({ day: d.day, n: Number(i.values["steps"] ?? 0), at: i.minute })),
     ),
     stepGoal
       ? { value: stepGoal.value!, weekdaysOnly: stepGoal.metric["days"] === "weekdays" }

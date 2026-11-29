@@ -112,6 +112,8 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
     ["ATT-81", "walkingMin", 1, "reach", "steps.walkingMin"],
     ["ATT-82", "level", 1, "name", "steps.level"],
     ["ATT-98", "burn", 0, "reach"],
+    ["ATT-159", "time", 0, "rhythm"],
+    ["ATT-160", "step", 1, "name"],
   ]),
   weigh_in: s([
     ["ATT-27", "weightKg", 0, "trend", "weigh_in.weightKg"],

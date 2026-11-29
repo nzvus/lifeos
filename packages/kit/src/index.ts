@@ -27,6 +27,7 @@ export {
 export { ChipRow, type ChipItem } from "./ChipRow";
 export { VariantRow, type VariantTile } from "./VariantRow";
 export { FactRow, type Fact } from "./FactRow";
+export { Dock, type DockChip } from "./Dock";
 export { BarcodeBand, type BarcodeState } from "./BarcodeBand";
 export { InfoTile, type InfoTileData } from "./InfoTile";
 export { ListHead } from "./ListHead";

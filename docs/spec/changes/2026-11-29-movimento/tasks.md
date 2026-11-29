@@ -21,12 +21,16 @@
    day). Left for task 6: the old generic form still replaces the day's count.
 4b. [x] His word on stop A (proposal §6): Q-93 (a), Q-94 (a); Q-92 answered as «the dock
    rethought»; Q-95 read as (a). The premises counted on his export.
-6. [ ] Round 2 — **the dock rethought** (PAT-99 rewritten in the delta: what is still
-   worth a tap today; a chip leaves when done; the water one among them; he edits content,
-   order and steps). «Passi» in it: the whole number in place and «+ n», each a reading at
-   this hour (ACT-19 rewritten; ATT-159, ATT-160 into `orca/attributes` and `BOX_PLAN`);
-   a period's readers take the last reading by hour. A tragitto logged in place (ACT-18).
-   Kit gallery first; photos before | after. **Stop A2** (Q-96, Q-97). The lane: step 7.
+6. [x] Round 2 — **the dock rethought** (PAT-99 rewritten in the delta): the kit `Dock`
+   (gallery, photos), `core/account/dock-row.ts`, `features/day/DayDock.tsx`; «Passi» the
+   whole number held and «+ n», each a reading at its minute (ACT-19, `logSteps`,
+   `readingOf`); ATT-159, ATT-160 in `orca/attributes` and `BOX_PLAN`; a period's readers
+   take the last reading by hour (`totalByDay`). Tests citing PAT-99, ACT-19, ATT-159,
+   ATT-160, BD-40, Q-96, Q-97. Photos before | after. **Stop A2: his word on Q-96, Q-97,
+   Q-98** (proposal §7).
+6b. [ ] A tragitto logged in place from the «+» panel (ACT-18, `AddActs` `trip`), a new
+   percorso in the Elenco in place. Reads first: `Timeline.tsx`, `aggiungi/add-data.ts`,
+   `shelves.tsx`.
 7. [ ] Round 2 — carried from types-left: task 8 (`present.ts`'s sentence and pills
    replaced by rows; the burn ATT-98 a tile), task 7's percorso on the door, the three
    «reach» lines of the box baseline, round 2's five weaknesses.

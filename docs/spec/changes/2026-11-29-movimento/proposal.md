@@ -237,7 +237,88 @@ takes it in a day (MOD-51's standard), and stays in the «+» panel; (b) it leav
 the first, always; (c) it stays, dimmed, with its count. **Q-97** the passi step: (a) 500,
 changed in «Modifica»; (b) 1 000; (c) two steps (+ 250, + 1 000).
 
+## 7. Round 2, the dock — built for stop A2 (29 Nov)
+**His word:** a new chat, the whole message: «yc». No question was open (stop A answered,
+PR #416 merged): read as before — go on with the next step, round 2's dock, Claude's picks
+taken where cheap. Q-96 and Q-97 are built on pick (a) and **shown, not closed**: «yc» never
+covers a look he has not seen (design.md 3).
+
+**Read whole for it:** both `CLAUDE.md`, the handoff, `design.md`, `features.md`, `kit.md`,
+`spec.md`; this proposal, the delta, the tasks; PAT-13, PAT-60, PAT-99, PAT-100 in
+`patterns.md`; rule 05's memory; `QuickIntakes.tsx`, `WaterRow.tsx`, `EntryRow.tsx`,
+`features/box/plan.ts`, `core/account/dock.ts` and its test, `core/energy/day.ts`,
+`read.ts`, `core/engines/signals/level.ts`, kit `InPlace`, `MisuraNumber`, `FactRow`,
+`hold.ts`, `aggiungi/[kind]/actions.ts`. **In part:** `day-page.tsx` (lines 340–790),
+`oggi/[[...day]]/actions.ts` (the quick actions), `score.ts` (`waterOf`), `box.ts` (the
+rows of passi), `kit.css` (the dock, the chip), `e2e/layout.ts`, `kit.spec.ts`. **Not read:**
+`Timeline.tsx`, `aggiungi/add-data.ts`, `shelves.tsx`, `visual.md` VIS-60…111 — the
+tragitto in place (task 6b) reads them first.
+
+**Built.**
+- *The model* (`core/account/dock-row.ts`, pure; `dock.ts` keeps it in his prefs — `dock`,
+  `dockOff`, `dockStep`; no migration, the old list of ids still reads): the row, what
+  leaves it today (`dockLeft`), the usual times a day (`usualADay`), each step.
+- *The kit piece* `Dock` (PAT-99; gallery «Il dock», photos at 390 and 320): chips, the
+  count held to type it whole (`useHold` + `MisuraNumber`, PAT-13), the edit chip.
+- *The day* (`features/day/DayDock.tsx`): his assunzioni, «Passi 4.200 +500», «Acqua +250
+  ml», «Modifica». The water's three pieces (its litres, +250, +500) are one chip.
+- *Passi* (`logSteps`, ACT-19): a tap = the count shown + his step, as the reading of this
+  minute; held, the whole number. Each reading a box on the rail at its minute (ATT-159),
+  open: «Da prima + n» (ATT-160); the day's burn said once, on the last reading.
+- *A period's readers* take the last reading by hour (`totalByDay`), not the largest.
+- *The old form* no longer replaces the day's count: only the reading of its own minute,
+  or the closing one.
+
+**Checked on the screen** (the local app, his 27 Nov export; photos and scripts in
+`LIFEOS/review/2026-11-29/movimento/dock/`): today before | after at 390 and 320 — the strip
+49 px (was 53), the water 128 px of it (was 150 in three pieces, always first); his 23 Nov:
+coffee and creatina taken, both chips gone, «Passi 11.000 +500» and the water left (2 of
+3 l). Two taps then 800 typed: the chip, the day and a reload all read 800. Two taps in one
+minute are one reading; a tap a minute later is its own, «Da prima +500». What the taps
+logged was removed after.
+
+**A bug found by the check, fixed:** two taps in the same minute were two readings with the
+same time — no order between them, the day could read the older. Now a reading is the
+count at its minute (`readingOf`); «Annulla» puts back what it held.
+
+**Questions for stop A2** (Claude's pick first; each is built on (a) to be seen):
+- **Q-96** An assunzione taken more than once a day: (a) its chip leaves when taken as often
+  as he usually takes it in a day — **on his data the coffee capsule's usual is once** (two
+  on 9 of 36 days: the median is 1), so it leaves after the first and a second one is logged
+  from «+»; (b) it leaves after the first, always (the same today, but never learns a
+  «twice a day»); (c) it stays, dimmed, with its count.
+- **Q-97** The passi step: (a) 500, changed in «Modifica» (100…5 000); (b) 1 000; (c) two
+  chips (+ 250, + 1 000).
+- **Q-98** *(new)* «Modifica» is still PAT-99's sheet with its old tall rows (W-22: «righe
+  grosse, brutte, non tileificate»; rule 05: no pop-up): (a) **the edit in place** — the
+  strip itself turns into its edit: each chip with «‹» and «×», what is outside as «+» chips
+  on a second row, the two steps as stepper tiles; the sheet goes; (b) the sheet stays,
+  its rows redrawn as tiles; (c) as it is until step 5 redoes «+».
+
+**The five weakest points** (critic pass, checked on the photos at 320):
+1. «Modifica» opens a sheet of tall Box rows, the two steps above them read as loose text,
+   not tiles — rule 04, rule 05, W-22 (Q-98).
+2. «Modifica» is the strip's last chip: an action at a row's end (VIS-110); with five chips
+   it is off the screen at 320 until he scrolls the strip (651 px of chips in 320).
+3. Holding «Passi» to type the whole number has no sign on the chip: he must know the hold
+   (the same grammar as every tile, PAT-13, but nothing here says it).
+4. The water chip no longer says how much he drank («0 / 2 l» is gone from the dock: its
+   box on the rail says it, rule 03) — on a long day that box may be far from the screen.
+5. A day with no reading shows «Passi +500» with no count; and a chip that left today
+   cannot be tapped again from the dock (a second coffee goes through «+», Q-96).
+
 ## Decided by Claude (cheap; undo by writing the other under the line)
+8. **Two taps in one minute are one reading** (the count at that minute), not two. Undo:
+   store seconds on a reading and keep each tap.
+9. **On a day gone the dock's passi replace the day's closing count** (no minute to place
+   them at). Undo: «ask the hour».
+10. **The dock's default order**: the assunzioni, the passi, the water last («non mi è mai
+    piaciuto… così tanto spazio e priorità»). Undo: any order, in «Modifica».
+11. **The dock is on Oggi, Cibo (no passi there) and Corpo (the passi only)**; it was on
+    Oggi and Cibo. Undo: `day-page.tsx`, the `dock` line.
+12. **The water chip leaves at the day's need** (`dailyNeed`, one number: «il range» has no
+    upper edge in the code). Undo: another line in `dockLeft`.
+
 1. **A tragitto's part on foot is in the «Passi» piece of the day's energy**, priced by
    distance (ACSM, BD-15), with no × 0,75: it is walking, and BD-24's five pieces stay five.
    Undo: «put it under Allenamento».
@@ -267,6 +348,8 @@ of a day's passi are sent through the engine here, their look is not touched; ru
 judgement by the hour; Health Connect (BD-44).
 
 ## Stop
+**Stop A2** (round 2, the dock) — his word on the photos before | after
+(`LIFEOS/review/2026-11-29/movimento/dock/index.html`) and on Q-96, Q-97, Q-98.
 **Stop A** (round 2) — his word on the picture of the chain on one of his days and on the
 real app on this branch: the reading from the dock, the readings on the rail, the lane, a
 tragitto in place. Questions written then, Claude's pick first.
