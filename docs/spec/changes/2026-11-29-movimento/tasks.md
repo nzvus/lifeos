@@ -27,7 +27,10 @@
    `readingOf`); ATT-159, ATT-160 in `orca/attributes` and `BOX_PLAN`; a period's readers
    take the last reading by hour (`totalByDay`). Tests citing PAT-99, ACT-19, ATT-159,
    ATT-160, BD-40, Q-96, Q-97. Photos before | after. **Stop A2: his word on Q-96, Q-97,
-   Q-98** (proposal §7).
+   Q-98** (proposal §7) — answered: (a) × 3 (§8).
+6c. [ ] «Modifica» in place (Q-98 (a), proposal §8): the strip turns into its own edit,
+   the sheet deleted; kit gallery first, photos before | after. Reads first: kit `Dock`,
+   `DayDock.tsx`, `Stepper`, `InPlace`; VIS-85, VIS-110, PAT-99, rule 05.
 6b. [ ] A tragitto logged in place from the «+» panel (ACT-18, `AddActs` `trip`), a new
    percorso in the Elenco in place. Reads first: `Timeline.tsx`, `aggiungi/add-data.ts`,
    `shelves.tsx`.

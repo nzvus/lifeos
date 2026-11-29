@@ -307,6 +307,25 @@ count at its minute (`readingOf`); «Annulla» puts back what it held.
 5. A day with no reading shows «Passi +500» with no count; and a chip that left today
    cannot be tapped again from the dock (a second coffee goes through «+», Q-96).
 
+## 8. His word on stop A2 (29 Nov, verbatim, whole)
+«yc» — said with the page of stop A2 open in his browser (the photos before | after, the five
+weak points, the three questions with Claude's pick first) and Q-99 asked in the same reply.
+Read as design.md 3: a screen shown as photos with a recommendation is approved by «yc».
+- **Q-96 (a)** a chip leaves when the thing is taken as often as he usually takes it in a
+  day (built). Undo: `dockLeft`, «leaves after the first».
+- **Q-97 (a)** the passi step is 500, changed in «Modifica» (built). Undo: `dockStep`.
+- **Q-98 (a)** «Modifica» in place: the strip turns into its own edit — each chip with «‹»
+  and «×», what is outside as «+» chips on a second row, the two steps as stepper tiles;
+  the sheet goes. **To build** (task 6c): the kit gallery first, photos before | after, the
+  critic pass; shown at stop B. Undo: keep the sheet (`DayDock`'s `Sheet`).
+- **Q-99 (a)** (BACKLOG, W-23): the script for the 9 sizeless packs is built in step 5 with
+  the packs' redesign, dry run first; the write on his account is his to run.
+
+**Found by CI after the push (kit-shots red), fixed:** the gallery's held «Passi» field took
+the focus on load and scrolled the page, so the six sheet photos had been retaken shifted.
+`MisuraNumber` gets `still` (drawn open, never focused); the sheet photos are main's again,
+the dock's retaken, the toast's re-tinted by the longer page.
+
 ## Decided by Claude (cheap; undo by writing the other under the line)
 8. **Two taps in one minute are one reading** (the count at that minute), not two. Undo:
    store seconds on a reading and keep each tap.
@@ -348,8 +367,7 @@ of a day's passi are sent through the engine here, their look is not touched; ru
 judgement by the hour; Health Connect (BD-44).
 
 ## Stop
-**Stop A2** (round 2, the dock) — his word on the photos before | after
-(`LIFEOS/review/2026-11-29/movimento/dock/index.html`) and on Q-96, Q-97, Q-98.
+**Stop A2** (round 2, the dock) — answered 29 Nov (§8): (a) × 3.
 **Stop A** (round 2) — his word on the picture of the chain on one of his days and on the
 real app on this branch: the reading from the dock, the readings on the rail, the lane, a
 tragitto in place. Questions written then, Claude's pick first.
