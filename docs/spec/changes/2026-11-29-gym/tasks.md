@@ -17,8 +17,12 @@
    pure tile logic and its tests, the `Cube`'s taps, what left the screen.
    6a. [x] The usability study (§11): what he does, counted; the one-screen rule; four
        wireframes. **Stop A of the screen: his word on Q-110…Q-113.**
-   6b. [ ] After it: the delta's PAT-63 and TR-07 rewritten to his answer; the keys as a
-       kit piece in `/kit` (photos); the screen; `Gym.tsx` split. **Stop B.**
+   6b. [x] His «yc», then his refusal of the frames (§12); the study of standards (§13):
+       the sessione's own look as the whole screen, lettered on build 1's photo.
+       **Stop A again: his word on Q-110 and Q-114.**
+   6c. [ ] After it: the delta's PAT-63 and TR-07 rewritten to his answer (and TR-03 for
+       Q-112 (a)); the two new pieces (the set's step tiles, the clock's tile) in `/kit`,
+       photos; the screen; `.k-live` and build 2 deleted; `Gym.tsx` split. **Stop B.**
 7. [ ] Q-105: the ciclo's tile (PL-52), where the ciclo shows on a current page.
 8. [ ] Q-104: the run its own thing (TR-40, its ORCA rows), `/aggiungi/attivita` deleted;
    its add asked again against W-26; the script for his 7 old runs asked apart.

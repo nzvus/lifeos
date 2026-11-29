@@ -418,10 +418,138 @@ time («+R», the ramp remade for 1 · 2 · 3 sets).
 other apps were read, not used; the wireframes are no look — the keys are a new kit
 piece, to be shown in `/kit` before the screen.
 
+## 12. His word on the usability study (29 Nov night, a new chat; verbatim, whole)
+First, the whole message: «yc». Read as (a) on Q-110…Q-113. **Minutes later, while Claude
+was still reading and before anything was built:**
+«Sì, comunque nello studio non mi piace quello che vedo. A parte che che cazzo è questo
+schifo? Devi semplicemente riprendere lo stile del tipo, aggiungere una UI più da
+controllo, da sessione live e basta. Non è che devi fare questi tasti enormi inutili, poi
+tra l'altro che usabilità è? Che è sto schifo? È orribile. Puoi fare uno studio degli
+standard, degli utilizzi, non lo so, qualcosa, cioè è veramente pessimo.»
+
+**Read as (Claude):** the newer word wins over the «yc» on what it names.
+1. *Block D is refused* — the four grey frames, as a shape and as a sight. **Q-110 (a) is
+   not taken**; no key piece is built from them.
+2. *«Riprendere lo stile del tipo»*: the screen is the **sessione's own look** — the cube,
+   its tiles, its tinted grounds, the kit's small controls — not a new panel. (His W-21:
+   «le cose che preferisco di più sono la scheda della sessione attuale e la scheda dei
+   pasti».)
+3. *«Una UI più da controllo, da sessione live e basta»*: to that look, add what a live
+   session needs to be worked by hand — and nothing else. Not a redesign.
+4. *«Tasti enormi inutili… che usabilità è?»*: the 132 px block of − / + keys and the
+   64 px green key are refused. Big is not usable. (His 20 Nov §137 already said
+   «preferisco "drawn small", dappertutto… più stretto orizzontalmente»: the study broke
+   it and did not name it.)
+5. *«Uno studio degli standard, degli utilizzi»*: how sessions are logged live where it is
+   done well (the standard screens, not their marketing pages), and how he uses his own —
+   §13.
+**A second message, minutes after the first (verbatim, whole):**
+«È per questo che ho detto mille volte che il testo lo voglio nelle tile. Nelle tile
+massimo due cose. Cioè, vedo tipo tre righe, poi vedo cose senza tile, vedo, insomma,
+pessimo, pessimo per uno stile. Poi da dove esce questo stile, questo kit, questo design?
+Privo di colori, privo di informazioni, cioè, tremendo.»
+**Read as (Claude):**
+6. *Every text in a tile* (VIS-111, rule 04) holds on this screen as on every other: the
+   frames had loose lines («l'ultima volta 11 · 10 · 8 × 60», «serie 1: +1 sull'ultima»,
+   «fatte meno? − prima di "Fatta"») — «cose senza tile».
+7. *«Nelle tile massimo due cose»*: a tile says at most two things (a name and its
+   value). The frames' clock block had three lines. **Named against memory rule 04, which
+   says «at most three lines in a thin tile»**: his word of today is stricter; VIS-111's
+   own text gives no number. Taken as he says it — two — for this screen; whether it
+   changes every tile of the app is asked (Q-114), never assumed.
+8. *«Da dove esce questo stile… privo di colori, privo di informazioni»*: the grey frames
+   were a style of nobody's. The screen has the app's colours (the area's tint, the muscle
+   group's colour, the voto's bands) and its density (the cube, the trend, the record) —
+   a control surface that is also informative, not an empty remote.
+**What still stands of the «yc», unless he says otherwise** (they are not about the
+look): Q-111 (a) two taps a set, the set's seconds kept · Q-112 (a) the warm-up one set at
+a time · Q-113 (a) the budget 360 × 640. Named back to him in the report.
+**What this says of the method:** the study drew its own grey frames with their own CSS —
+against design.md 1 («no separate drawings… a proposal is the real app») — and its
+«budget in px» made the keys as large as the room allowed, not as large as the job asks.
+Three refusals now, each for the same cause read differently: the look he approved was
+not the starting point. RULES_LOG, 29 Nov.
+
+## 13. The study of standards and of his use (29 Nov night) — his §12, point 5
+Page: `LIFEOS/review/2026-11-29/gym/standards/index.html` — **no drawing**: the photo of
+the sessione's box live as it was built (`task6/s5-pausa-320.png`, the look he names),
+with what would change lettered A–H.
+**Read for it:** his §9, §10, §12 whole; §11's counts; Hevy's own pages on logging
+(`hevyapp.com/features/track-workouts`, `/how-to-track-workouts`, `/features/workout-settings`);
+Strong's store listing and release notes; four builders' write-ups on logging a set;
+Google's and Apple's target sizes; VIS-05, VIS-85, VIS-109, VIS-111, PRD-12; the kit
+`Stepper`, the dock's step tile (`Dock.tsx`, `.k-docktile`), `StepTile`, `Timer`,
+`ChipRow`; the kit photos `dock-320`, `timer-320`; build 1's photo. **Not done:** no app
+was installed and used; no screenshot of theirs was opened (their pages say what is on
+the screen, not how it looks); his 13 Nov comments on the gym page are not in the repo
+(only memory rule 10's quote: «i want you to rethink all this page completely»).
+
+**The standard** (the same in Hevy and Strong, the two most used):
+| what | how it is done there |
+|---|---|
+| the sets | one exercise = one card with **a table, a row per set**: previous · load · reps · a check. Done, now and to do are all in view |
+| the numbers | **filled from the last time**; changed **on the row itself**, typed (a plate calculator beside the keyboard). No separate block of keys |
+| done | the **check on the row**; it starts the rest clock by itself |
+| the rest | a small clock, ± 15 s, skip; a sound at the end |
+| a set's kind | a tap on **the set's number**: normal · warm-up · drop · failure |
+| add · take a set | «+ set» under the table; a swipe on the row deletes |
+| the top | one bar: the clock, sets and volume so far, «Finish» |
+| targets | 44 pt (Apple), 48 dp (Google) **touched**; the drawn control may be smaller |
+Builders' write-ups agree on four aims: prefill, two taps a set, one hand, never lose a
+session on a reload.
+
+**What it says against §11's frames.** The standard puts the control **on the set**, at
+the size of a table cell; §11 took the numbers off the sets into a block of keys and made
+it as tall as the room left. That is where «tasti enormi inutili» came from. The targets'
+rule asks 44 touched, which the kit already does drawn small (32 drawn, 44 touched;
+his 20 Nov §137).
+**What our type already has that the standard lacks.** The cube's «Le serie» *is* that
+table, drawn: a bar per set, the load on top, the reps inside, done solid, to do dashed,
+the last time behind, the record's line — and it is coloured by muscle group. It only
+lacks the hand: − / + and the check.
+**Where his use differs from the standard** (§11's counts): he changes the reps on 65 %
+of sets, by one or two on 55 %; with a − / + beside the number, the reps are at most two
+taps away on 90 % of sets (35 % unchanged + 36 % + 19 %), and no keyboard opens. The
+standard types every change. So: − / + at the kit's size, a tap on the number to type.
+
+**The proposal: the sessione's look, live** (letters on the page; every piece exists):
+- **A** the page's own top («‹ Oggi», «Palestra», the hour) goes: the box's head band
+  (glyph · scheda · minutes · voto) is the screen's top, leaving is a small key in it.
+- **B** the cube as it is, the screen's width. A tap on a bar lights that set (built:
+  `onSet`); a tap on an exercise's chip goes there (built: `onPick`).
+- **C** under it, the lit set's two tiles: «ripetizioni − 10 +» · «carico − 60 kg +» —
+  the dock's step tile (the name above, − n +; 32 drawn, 44 touched), in the sessione's
+  tint. No hold. This replaces the held numbers of build 1.
+- **D** the clock is one tile, two things: its state («pausa») and «0:52 di 1:34», its
+  ground in the state's colour (the kit `Timer`'s rest and set tints).
+- **E** at rest the tiles built already: appena fatta · l'ultima volta · record; RIR only
+  after an exercise's last set. Two things each.
+- **F** the one green key at the kit's size, first in the verbs' row (as «Serie 2» on the
+  photo); in the same row «+ riscaldamento», «+ serie», «togli», acting on the lit set
+  (Q-112 (a): one warm-up at a time).
+- **G** the exercises' chips as they are, in their muscle group's colour.
+- **H** the voto's row as it is.
+Read off the photo (2 ×): the box is about 540 px tall at 320 wide, so with A gone it is
+one screen of 640 — to be measured on the build, not trusted from here.
+
+**The five weak points (critic pass).**
+1. It is build 1's look again, and he refused build 1 («solo in una tile»). What differs
+   is named (A: the whole screen, no page around it; C: keys in view, no hold) — but he
+   may see the same thing. That is why it is shown on its photo before any code.
+2. The standards were read on the apps' own pages, not used; «where the rest clock sits»
+   and «how RPE is typed» their pages do not say.
+3. A − / + drawn at 32 px, touched at 44, with a tired hand: the standard accepts it, his
+   dock uses it, but it is not tried in a gym.
+4. With three warm-ups and four sets the cube has seven bars in about 280 px: 40 px a
+   bar, under the 44 px target. Then the row scrolls sideways, or a bar is not the only
+   way to a set (the − / + tiles' own «‹ ›»). Open.
+5. «Two things a tile» against «0:52 di 1:34» and «11 × 60 kg»: each is read here as one
+   value. His to say (Q-114).
+
 ## Questions for stop B
-Q-106…Q-109 are answered by §9 and §10. **Open, the study's (BACKLOG «Needs your
-answer»):** Q-110 the screen's shape · Q-111 one tap or two a set · Q-112 the warm-up,
-gradual · Q-113 his phone. Claude's pick: (a) on each.
+Q-106…Q-109 are answered by §9 and §10. **Open (BACKLOG «Needs your answer»):** Q-110,
+reopened by §12, asked again on §13's page · Q-114 «two things a tile». Q-111…Q-113 stand
+as (a) by his «yc».
 
 ## Questions for stop A (answered: §6)
 Q-101 the gym's shape · Q-102 what leaves · Q-103 the proposals · Q-104 the run · Q-105 Legs.
@@ -435,5 +563,6 @@ script is asked apart).
 - **Stop A:** passed 29 Nov (§6).
 - **Stop B:** the real gym screen as photos at 390/360/320, each state, with the replay's
   numbers before and after. *Shown twice on 29 Nov, refused twice (§9, §10).*
-- **Stop A of the screen (the usability study, §11):** his word on Q-110…Q-113, then the
-  keys as a kit piece in `/kit`, then the screen; stop B again.
+- **Stop A of the screen (the usability study, §11):** refused as drawn (§12).
+- **Stop A again (the standards, §13):** his word on Q-110 and Q-114 on the lettered
+  photo; then the pieces C and D in `/kit`, then the screen; stop B.
