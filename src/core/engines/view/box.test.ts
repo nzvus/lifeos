@@ -45,7 +45,7 @@ describe("the Box's plan equals orca/attributes (PAT-30, VIS-40)", () => {
     const off = boxed.flatMap((r) => {
       const x = planned.find((p) => p.att === r.ID);
       if (!x) return [`${r.ID} missing`];
-      const got = `${x.type} L${x.level} ${instrumentOf(x)} ${x.field ?? "—"}`;
+      const got = `${x.type} L${x.level} ${instrumentOf(x)} ${x.fields?.join(", ") ?? x.field ?? "—"}`;
       const want = `${r.key} L${r.Level} ${r.Instrument} ${r.Field}`;
       return got === want ? [] : [`${r.ID}: code ${got}, table ${want}`];
     });

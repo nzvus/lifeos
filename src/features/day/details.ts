@@ -25,10 +25,20 @@ export type Details = {
     /** An eaten voce's line: its id, its amount as shown (× porzioni) and unit — typed in place. */
     edit?: { id: string; amount: number; unit: string; servings: number };
   }[];
-  /** Provenance and the note, in words. */
+  /** Provenance and the note, in words: a pasto's «Contesto» door reads it. */
   foot: string;
+  /**
+   * What every voce has (OBJ-79), each apart, for its own tile (VIS-111): its nota, its stima
+   * («80 %»), its origine when it says something.
+   */
+  voce: { note?: string; estimate?: string; origin?: string };
 };
 
+/**
+ * An origine worth a tile: «importato» is how v1's data arrived (51 of his 84 voci on the old
+ * third box), «typed» is every voce — neither says anything about this one.
+ */
+const ORIGIN_SAYS = new Set(["quick", "timer", "device", "template", "derived"]);
 const SOURCE_WORDS: Record<string, string> = {
   typed: "",
   quick: "aggiunto al volo",
@@ -39,10 +49,6 @@ const SOURCE_WORDS: Record<string, string> = {
   derived: "calcolato",
 };
 const num = (v: unknown) => (typeof v === "string" && v !== "" ? Number(v) : null);
-const clock = (d: Date | null, i: DayItem) =>
-  d && i.minute !== null && i.start
-    ? F.time(i.minute + Math.round((d.getTime() - i.start.getTime()) / 60_000))
-    : null;
 
 /** «9, 9, 5 × 60 kg · 7 × 55 kg»: the working sets in order, the reps of a run at one load together. */
 export function setsText(sets: DayItem["sets"]): string {
@@ -138,10 +144,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
       lines.push({ label: c.item?.name ?? "Esercizio", value: sets || "nessuna serie" });
     }
 
-  const from = i.start ? F.time(i.minute ?? 0) : null;
-  const to = clock(i.end, i);
-  if (from && to) lines.push({ label: "Orario", value: from + "–" + to });
-
+  // no «Orario» line: the rail says its time (rule 3: a channel never repeats another)
   const foot = [
     SOURCE_WORDS[i.source] ?? "",
     Number(i.confidence) < 1
@@ -152,7 +155,14 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
   ]
     .filter(Boolean)
     .join(" · ");
-  return { stats, lines, foot };
+  const voce: Details["voce"] = {
+    ...(i.note ? { note: i.note } : {}),
+    ...(Number(i.confidence) < 1
+      ? { estimate: F.num(Number(i.confidence) * 100, "%") }
+      : {}),
+    ...(ORIGIN_SAYS.has(i.source) ? { origin: SOURCE_WORDS[i.source]! } : {}),
+  };
+  return { stats, lines, foot, voce };
 }
 
 export const hasDetails = (d: Details) =>

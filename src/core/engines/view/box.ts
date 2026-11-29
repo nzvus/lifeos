@@ -24,6 +24,8 @@ export type BoxSlot = {
   cells?: true;
   /** The registry field it is, `type.field`; none when computed. */
   field?: string;
+  /** Every field the row names, when it names several (ATT-28: three conditions). */
+  fields?: string[];
 };
 
 /** The key the obiettivo's plan goes by: it has no registry type (OBJ-58, a reference). */
@@ -44,8 +46,13 @@ const s = (rows: Row[]): BoxSlot[] =>
     key,
     level,
     question,
-    ...(extra === "cells" ? { cells: true as const } : extra ? { field: extra } : {}),
+    ...(extra === "cells" ? { cells: true as const } : extra ? named(extra) : {}),
   }));
+/** A row's Field cell: one field, or several with `, ` (the first is its key's). */
+const named = (cell: string) => {
+  const fields = cell.split(", ");
+  return fields.length > 1 ? { field: fields[0]!, fields } : { field: cell };
+};
 
 /** By registry key (`eslint/type-keys.json`), in the table's order. */
 export const BOX_PLAN: Record<string, BoxSlot[]> = {
@@ -69,16 +76,19 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
     ["ATT-63", "doseName", 0, "name"],
     ["ATT-64", "compound", 1, "reach"],
     ["ATT-66", "servings", 1, "name", "intake.servings"],
+    ["ATT-155", "cost", 1, "name"],
   ]),
   batch: s([
     ["ATT-69", "portions", 0, "name", "batch.portions"],
     ["ATT-70", "lines", 1, "composition"],
+    ["ATT-158", "cost", 1, "name"],
   ]),
   water: s([
     ["ATT-15", "ml", 0, "reach", "water.ml"],
     ["ATT-16", "time", 0, "rhythm"],
     ["ATT-105", "score", 0, "verdict"],
     ["ATT-108", "week", 1, "reach", "cells"],
+    ["ATT-148", "drinks", 1, "composition"],
   ]),
   session: s([
     ["ATT-17", "durationMin", 0, "rhythm", "session.durationMin"],
@@ -105,7 +115,13 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
   ]),
   weigh_in: s([
     ["ATT-27", "weightKg", 0, "trend", "weigh_in.weightKg"],
-    ["ATT-28", "conditions", 1, "name", "weigh_in.fasted"],
+    [
+      "ATT-28",
+      "conditions",
+      1,
+      "name",
+      "weigh_in.fasted, weigh_in.afterToilet, weigh_in.afterTraining",
+    ],
     ["ATT-29", "waistCm", 1, "trend", "weigh_in.waistCm"],
     ["ATT-103", "toGoal", 0, "reach"],
     ["ATT-106", "score", 0, "verdict"],
@@ -131,15 +147,21 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
     ["ATT-39", "usedIn", 2, "source"],
     ["ATT-109", "uses", 1, "rhythm", "cells"],
     ["ATT-117", "usual", 1, "name"],
-    ["ATT-118", "price", 1, "reach"],
+    ["ATT-118", "price", 1, "name"],
     ["ATT-119", "doubts", 1, "name"],
+    ["ATT-149", "packs", 1, "composition"],
+    ["ATT-156", "limits", 1, "reach"],
   ]),
   product: s([
     ["ATT-84", "kcal100", 0, "reach"],
     ["ATT-85", "nutrients", 1, "composition"],
     ["ATT-86", "nova", 1, "name", "product.nova"],
-    ["ATT-120", "price", 1, "reach"],
+    ["ATT-120", "price", 1, "name"],
     ["ATT-121", "score", 0, "verdict"],
+    ["ATT-150", "packs", 1, "composition"],
+    ["ATT-151", "group", 0, "name"],
+    ["ATT-152", "usual", 1, "name"],
+    ["ATT-157", "limits", 1, "reach"],
   ]),
   format: s([
     ["ATT-40", "pricePerKg", 1, "trend"],
@@ -151,15 +173,19 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
     ["ATT-41", "lines", 1, "composition"],
     ["ATT-42", "score", 0, "verdict"],
     ["ATT-110", "uses", 1, "rhythm", "cells"],
+    ["ATT-147", "kin", 1, "composition"],
+    ["ATT-153", "servings", 1, "name"],
+    ["ATT-154", "context", 1, "name"],
   ]),
   exercise: s([
     ["ATT-43", "e1rm", 1, "trend"],
     ["ATT-44", "facts", 1, "name", "exercise.pattern"],
     ["ATT-87", "guide", 2, "name", "exercise.guide"],
     ["ATT-111", "uses", 1, "rhythm", "cells"],
-    ["ATT-114", "record", 1, "reach"],
+    ["ATT-114", "record", 1, "name"],
     ["ATT-115", "usual", 1, "name"],
     ["ATT-116", "score", 0, "verdict"],
+    ["ATT-146", "cube", 1, "composition"],
   ]),
   routine: s([
     ["ATT-45", "exercises", 1, "composition"],

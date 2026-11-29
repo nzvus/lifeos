@@ -6,9 +6,10 @@
  *
  * `HANDS` is the list of what each type's box hands today. A line is **as planned** when its
  * slot is a level-1 row of the type (`boxPlan`, from `orca/attributes.md`) and its shape draws
- * that row's instrument; every other line must be in `box-baseline.json`, which only shrinks
- * (`plan.test.ts`): each is an ORCA row to settle with him, type by type (group 3). A key or
- * a shape not in `HANDS` is refused.
+ * that row's instrument, or when one of the rules of `odd` says so (types-left R1–R7, his «yc»
+ * 29 Nov); every other line must be in `box-baseline.json`, which only shrinks
+ * (`plan.test.ts`): each waits for a sight he has to see. A key or a shape not in `HANDS` is
+ * refused.
  */
 import type {
   BoxEntry,
@@ -20,7 +21,7 @@ import type {
   PlanMisure,
   PlanSlot,
 } from "@lifeos/kit";
-import { boxPlan, instrumentOf, type Instrument } from "@/core/engines/view";
+import { boxPlan, instrumentOf, VOCE, type Instrument } from "@/core/engines/view";
 import { kindRegistry } from "@/core/kinds";
 import { common } from "@/i18n/common";
 
@@ -51,9 +52,9 @@ export type Shape =
   | "note";
 
 /**
- * The instruments each shape may draw (VIS-102, PAT-108). `pick`, `barcode` and `steps` draw
- * no attribute's instrument yet: a row of its own he picks from, an action, values stepped —
- * each is a baseline line until its ORCA row says what it is.
+ * The instruments each shape may draw (VIS-102, PAT-108). Members are things (his §361, R4):
+ * a row of member tiles — a pick among the uses' cells, the kin, the drinks stepped, the packs,
+ * a cube — draws a composition row. A `barcode` draws no attribute: it is an action (`ACTS`).
  */
 export const DRAWS: Record<Shape, readonly Instrument[]> = {
   word: ["word"],
@@ -64,14 +65,28 @@ export const DRAWS: Record<Shape, readonly Instrument[]> = {
   rows: ["parts"],
   // the misure cells: every nutrient, the limits among them (a meal's ATT-07)
   nutrients: ["parts", "bar"],
-  tile: ["word"],
+  tile: ["word", "parts"],
   panel: ["cells", "line", "fan", "band", "tank"],
   cube: ["parts"],
   kin: ["parts"],
   note: ["word"],
-  pick: [],
+  pick: ["cells"],
   barcode: [],
-  steps: [],
+  steps: ["parts"],
+};
+
+/**
+ * A band that acts is no attribute (R5): it is its row in `orca/actions.md` — the cibo's
+ * barcode logs a marca inside its card (ACT-30).
+ */
+export const ACTS: Record<string, Record<string, string>> = { food: { code: "ACT-30" } };
+
+/**
+ * Slots that are parts of one row (R3, R4): a confezione's size, price and value are one
+ * member tile of the marca's «confezioni» (ATT-150).
+ */
+const UNDER: Record<string, Record<string, string>> = {
+  product: { pack: "packs", packprice: "packs", packvalue: "packs" },
 };
 
 /** A marca's and a cibo's tiles that no row of theirs names (his §217–§221). */
@@ -119,6 +134,16 @@ const HANDS: Record<string, Record<string, Shape>> = {
   weigh_in: { weightKg: "panel" },
   sleep: { hours: "panel" },
   session: { exercises: "cube" },
+  // a cucinato: its righe behind their door, what they cost
+  batch: { lines: "rows", cost: "tile" },
+  // a type the registry does not hold (his own tracker): each value a tile
+  [VOCE]: { field: "tile" },
+};
+/** What every voce's box hands (OBJ-79): its nota a tile band, stima and origine tiles. */
+const EVERY_VOCE: Record<string, Shape> = {
+  note: "note",
+  estimate: "tile",
+  origin: "tile",
 };
 /**
  * The slot a voce's value is under when its tile grows in its box (his §273, §277; Q-33): an
@@ -131,6 +156,33 @@ export const GROWN_SLOT: Record<string, string> = {
   sleep: "hours",
   session: "exercises",
 };
+
+/**
+ * The stored number a type's box grows when it has no builder of its own (types-left §4):
+ * its first level-0 row that names a field and asks reach or trend — passi's steps, a come
+ * stai's umore. Null when no row does.
+ */
+export function grownField(
+  type: string,
+): { key: string; slot: string; question: "reach" | "trend" } | null {
+  for (const x of boxPlan(type).head)
+    if (x.field && (x.question === "reach" || x.question === "trend"))
+      return { key: x.field.split(".")[1]!, slot: x.key, question: x.question };
+  return null;
+}
+/**
+ * The same, only for a type with no builder of its own (`GROWN_SLOT`): the one field the day
+ * page reads 28 days of, and the one value never handed as a tile — its instrument says it,
+ * and under four readings its line does (rule 3: nothing twice).
+ */
+export const rowGrown = (type: string) => (type in GROWN_SLOT ? null : grownField(type));
+/** The slot a type's grown value is under: its own (`GROWN_SLOT`), else its row's. */
+export const grownSlot = (type: string): string | undefined =>
+  GROWN_SLOT[type] ?? grownField(type)?.slot;
+
+/** The plan a voce's box is checked against: its type's, or the bare voce's (his own tracker). */
+export const voceType = (type: string | undefined): string =>
+  type !== undefined && KINDS.has(type) ? type : VOCE;
 /** The exercise's words door, with no values of its own to show as tiles (his §311). */
 const DOORS: Record<string, Record<string, Shape>> = { exercise: { facts: "words" } };
 
@@ -155,39 +207,70 @@ export const HEADLINE: Record<string, string> = {
 /** The slot a voce's field is drawn under: its row's key when the plan names the field. */
 export function slotOfField(type: string, field: string): string {
   const all = Object.values(boxPlan(type)).flat();
-  return all.find((x) => x.field === type + "." + field)?.key ?? field;
+  const name = type + "." + field;
+  return all.find((x) => (x.fields ?? [x.field]).includes(name))?.key ?? field;
 }
 
 const KINDS = new Map(kindRegistry().all.map((k) => [k.key, k]));
+/** The voci with a box of their own, not the dose's grammar: the pasto, and water's row. */
+const OWN_BOX = new Set(["meal", "water"]);
 
-/** Everything a type's box hands: its list, and for a voce each field it shows as a tile. */
+/**
+ * Everything a type's box hands: its list; for a voce on the dose's grammar (PAT-108) also
+ * each field it shows as a tile, its grown value's panel and what every voce has (OBJ-79).
+ */
 export function hands(type: string): Record<string, Shape> {
-  const own = HANDS[type];
-  if (!own) return {};
-  // only the voci whose box is the plan's (the day's third box waits for group 3)
-  const k = type in GROWN_SLOT ? KINDS.get(type) : undefined;
-  const fields = (k?.fields ?? []).filter(
+  const own = HANDS[type] ?? {};
+  const k = OWN_BOX.has(type) ? undefined : KINDS.get(type);
+  if (!k) return type === VOCE ? { ...EVERY_VOCE, ...own } : own;
+  const fields = k.fields.filter(
     (f) =>
       !f.internal &&
       f.type !== "ref" &&
       !SHOWN_ELSEWHERE.has(f.key) &&
       HEADLINE[type] !== f.key,
   );
+  const grown = grownSlot(type);
   return {
     ...Object.fromEntries(fields.map((f) => [slotOfField(type, f.key), "tile" as Shape])),
+    ...EVERY_VOCE,
+    ...(grown ? { [grown]: "panel" as Shape } : {}),
     ...own,
   };
 }
 
-/** The types with a box of their own today. */
-export const BOX_TYPES = Object.keys(HANDS);
+/** The types with a box on the door: every list above, and every voce of the registry. */
+export const BOX_TYPES = [...new Set([...Object.keys(HANDS), ...KINDS.keys()])];
 
-/** Why a line is not as planned, or null. */
-function odd(type: string, slot: string, shape: Shape): string | null {
-  const x = boxPlan(type).open.find((s) => s.key === slot);
-  if (!x) return "no level-1 row";
-  const want = instrumentOf(x);
-  return DRAWS[shape].includes(want) ? null : "its row asks " + want;
+/**
+ * Why a line is not as planned, or null. One rule for every type (types-left §2):
+ * - R5: an action's band is checked against `orca/actions.md`, not the attributes;
+ * - R2: a value whose tile grows is drawn open by its `Andamento` panel — the same row over
+ *   time, at whatever level the row is (his §273);
+ * - R1: a voce's stored field with no row (his data never filled it, PRD-02) is a `FactRow`
+ *   tile edited in place (PAT-13, `box.ts`); the day it holds data it gets its row;
+ * - R7: a level-0 word is edited on its tile in the open box; shut it is its icon (§332);
+ * - else its level-1 row's instrument, the row found under the slot or the row it is part of.
+ */
+export function odd(type: string, slot: string, shape: Shape): string | null {
+  if (shape === "barcode") return ACTS[type]?.[slot] ? null : "no action row";
+  // his own tracker's values: stored fields the registry does not hold (R1)
+  if (type === VOCE && slot === "field" && shape === "tile") return null;
+  const plan = boxPlan(type);
+  const key = UNDER[type]?.[slot] ?? slot;
+  const x = plan.open.find((s) => s.key === key);
+  if (x) {
+    if (shape === "panel" && grownSlot(type) === slot) return null;
+    const want = instrumentOf(x);
+    return DRAWS[shape].includes(want) ? null : "its row asks " + want;
+  }
+  const head = plan.head.find((s) => s.key === key);
+  if (head && shape === "panel" && grownSlot(type) === slot) return null;
+  if (head && shape === "tile" && instrumentOf(head) === "word") return null;
+  const stored = KINDS.get(type)?.fields.some((f) => f.key === slot);
+  if (!head && shape === "tile" && stored && !plan.page.some((s) => s.key === key))
+    return null;
+  return "no level-1 row";
 }
 
 /** The lines the plan does not name as drawn, `type.slot:shape`: what the baseline must hold. */

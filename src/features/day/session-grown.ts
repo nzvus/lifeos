@@ -9,6 +9,8 @@ import type { DayItem } from "@/core/day";
 
 export type Grown = {
   gauge: NonNullable<BoxEntry["gauge"]>;
+  /** The head's value, when the type's own line does not say it (a come stai's «5/5»). */
+  value?: string;
   /** Its value grown as an Andamento… */
   at?: AndamentoData;
   /** …or as an activity's cube (PAT-106). */

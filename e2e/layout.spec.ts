@@ -99,6 +99,19 @@ async function openAll(page: Page, url: string, level: number) {
       await closed.click();
     }
   await page.waitForTimeout(700);
+  // a tile still sliding in (`k-door-in`, up to 660 ms) reads as cut on a slow runner: wait
+  // for every animation that ends (the weather's and the shimmer's never do), 5 s at most
+  await page.evaluate(() =>
+    Promise.race([
+      Promise.allSettled(
+        document
+          .getAnimations()
+          .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime))
+          .map((a) => a.finished),
+      ),
+      new Promise((r) => setTimeout(r, 5000)),
+    ]),
+  );
 }
 
 test("conformity: no free text, no action after a list, rows fill, no scrollbar or arrow, nothing spills (VIS-111, VIS-110, VIS-06, VIS-63; W-12)", async ({

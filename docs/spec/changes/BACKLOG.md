@@ -36,6 +36,9 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 3. **The types left**: sessione and esercizio wherever they appear, the gym mode from the
    cube; percorso · tragitto, passi and movement; misure; come stai; ciclo, ritmo, obiettivo as
    boxes; assunzioni → pasti salvati (a data migration).
+   **Open as a change since 29 Nov:** `2026-11-29-types-left` — the 41 lines by cause (nine
+   rules), the day's third box; the gym mode, steps on the rail and the migration proposed as
+   three changes after it (its Q-77).
 4. **The summary pieces**: the day's card and the band on top it shrinks into (W-17), the
    lanes of signals and «al momento», the dock with anything, the add in place redone (W-16).
 5. **The pages**: Piano (a future day of Oggi, the ritmo's sheet, the three shapes of
@@ -273,11 +276,15 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
   copy on screen). Not from the box's bands (the same before the change). To find: which list
   of the day's page; cheap, no question.
 
+- **W-19** Found by Claude, 29 Nov (types-left round 1, `door.mjs`): React says «Each child in a list should have a unique "key" prop» on Oggi and the Elenco, before and after the change (so older than it). Memory «sibling keys unique»: a doubled key once left a stale copy on screen. To find which list and fix it, with the day's third box (round 2).
+
 ## Waiting for you
 
 
 ## Decided by Claude
 
+- **Round 2 of the types left: seven decisions while building** (29 Nov, with his «yc»; undo: revert the round-2 commit on PR #411). A weekday goal judges its own days only; the grown value is never also a tile; a come stai's head says «5/5»; «importato» no longer shown; the baseline 8 → 11 (three reach rows seen now that the third box is measured); the words Modo · A piedi · Porzioni; the conformity test waits for the animations. Each with its reason: `2026-11-29-types-left/proposal.md` «Round 2 built». Stop B (the photos) is his.
+- **Round 1 of the types left: seven small readings** (29 Nov, with his «yc» on Q-78 (a); the screen unchanged; undo: revert the round-1 commit on PR #411). ATT-156 split in two rows (ATT-157 for the marca); ATT-28's three fields in its Field cell; a marca's pack · price · value as one member tile; the cibo's barcode read as ACT-30; R1 and R7 as the code can say them; `orca/objects` counts refreshed. The list with reasons: `2026-11-29-types-left/proposal.md` «Stop A answered».
 - **The rules tuned from `RULES_LOG.md`** (28 Nov, his «yc /tune-rules»: every recommendation taken, no question asked). 18 of 19 open entries closed: 5 were already fixed, 1 needs no change, 12 became changes. (1) Two guards in `scripts/hooks/guard.py`: `pre-push` blocks a `git push` while `docs/spec/map.md` is stale (red three times); `stop` refuses once a reply that waits for CI (his 15, 17, 26 Nov). (2) `change` and `triage`: a premise is checked in the code and counted on his export before a stop; `check.py` wants **Premises checked:** in a proposal from 29 Nov on. (3) `autopilot`: an obsolete page is never patched, named gaps are work, stop only at 5 jobs, a failed check or an empty queue. (4) `verify` step 6: a new sight is the whole box before | after with the defects first. (5) CLAUDE.md: one «Your next step»; no secret through the chat; a push never waits for CI. (6) `check.py` warns on a rule naming a memory that does not exist; `setup.md` names both loaders. Left open: 19 Nov «reuse the piece he names» (one case; a second one makes it a rule). Undo: `git revert` the commit «chore(rules): tune the rules»; a single guard: take its line out of `.claude/settings.json`.
 
 - **Kit shell closed, with no distill** (28 Nov, his fifth «yc», said with no question open: read as «go on», so task 7). The delta is merged (PAT-108, FD-55, VIS-111), the folder archived as it is: its proposal is 408 lines, read whole in one go, where five-places' 4.665 needed `distill.md`. What is open is carried by name in «Ready» 2. Undo: `git mv` the folder back from `archive/` and revert the spec commit on PR #409.
@@ -412,6 +419,11 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 
 
 ## Done
+
+- **Q-77 … Q-80** — 29 Nov, his «yc» (a new chat, the four open): (a) × 4. This change is
+  rounds 1 and 2; the nine rules and the rows as written (round 1 built, the baseline 41 → 8);
+  the day's third box and «scale · flag · note» are built next and shown at stop B — a sight
+  is not approved before he sees it (`2026-11-29-types-left/proposal.md` «Stop A answered»).
 
 - **Q-75** — 28 Nov, his fourth «yc»: (a). `planBox` is the one door to a thing's box;
   everything by slot key; 41 lines in a baseline that only shrinks

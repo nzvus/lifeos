@@ -1,19 +1,19 @@
-# orca — objects (schema: README.md; rows from round 1, ADR-0064)
+# orca — objects (schema: README.md; rows from round 1, ADR-0064; counts on his 27 Nov export)
 
 | ID | Name | What it is | Form | Class | Key | Status | Source |
 |---|---|---|---|---|---|---|---|
-| OBJ-01 | pasto | a meal eaten or planned, with a role and its righe | voce | intake | meal | ✓ | FD-10, MOD-10; 315 in his data |
-| OBJ-02 | assunzione | coffee, creatine, a pill: taken, no role, no voto | voce | intake | intake | ✓ | FD-60, FD-50; 78 |
-| OBJ-03 | acqua | a drink of water, in ml | voce | intake | water | ✓ | FD-70…73; 74 |
+| OBJ-01 | pasto | a meal eaten or planned, with a role and its righe | voce | intake | meal | ✓ | FD-10, MOD-10; 362 in his data |
+| OBJ-02 | assunzione | coffee, creatine, a pill: taken, no role, no voto | voce | intake | intake | ✓ | FD-60, FD-50; 95 |
+| OBJ-03 | acqua | a drink of water, in ml | voce | intake | water | ✓ | FD-70…73; 100 |
 | OBJ-04 | cucinato | a batch cooked, in portions | voce | exchange | batch | ◐ | builtins.ts; no spec ID; 4 |
-| OBJ-05 | sessione | a gym visit, made of its esercizi | voce | activity | session | ✓ | TR-01; 45 |
-| OBJ-06 | esercizio della sessione | one esercizio inside a sessione, with its serie | part | activity | session_exercise | ✓ | TR-01, TR-05; 318 |
-| OBJ-07 | serie | reps, load, RIR, warm-up, side, time | part | activity | — | ✓ | TR-01, TR-04; 1013 |
+| OBJ-05 | sessione | a gym visit, made of its esercizi | voce | activity | session | ✓ | TR-01; 49 |
+| OBJ-06 | esercizio della sessione | one esercizio inside a sessione, with its serie | part | activity | session_exercise | ✓ | TR-01, TR-05; 352 |
+| OBJ-07 | serie | reps, load, RIR, warm-up, side, time | part | activity | — | ✓ | TR-01, TR-04; 1125 |
 | OBJ-08 | tragitto | a trip along a percorso | voce | activity | trip | ✓ | BD-43; 7 |
-| OBJ-09 | passi | a day's steps, or a window's | voce | activity | steps | ✓ | BD-40…44, reframe §12; 43 |
-| OBJ-10 | pesata | a weighing, with its conditions | voce | measurement | weigh_in | ✓ | BD-01…06; 34 |
+| OBJ-09 | passi | a day's steps, or a window's | voce | activity | steps | ✓ | BD-40…44, reframe §12; 50 |
+| OBJ-10 | pesata | a weighing, with its conditions | voce | measurement | weigh_in | ✓ | BD-01…06; 38 |
 | OBJ-11 | misure | body measures alone | voce | measurement | measurements | ◐ | BD-70; 0 (they ride on pesata) |
-| OBJ-12 | sonno | a night, bed → wake, from its pieces | voce | state | sleep | ✓ | BD-50…57; 40 |
+| OBJ-12 | sonno | a night, bed → wake, from its pieces | voce | state | sleep | ✓ | BD-50…57; 47 |
 | OBJ-13 | riposo | a nap | voce | state | nap | ◐ | BD-54; 0 |
 | OBJ-14 | come stai | mood, energy, stress at an instant | voce | measurement | checkin | ✓ | DT-51; 19 |
 | OBJ-15 | diario | a note | voce | note | journal | ◐ | builtins.ts; 2 |
@@ -23,10 +23,10 @@
 | OBJ-19 | uscita · entrata | money out or in, named by its sign | voce | exchange | movement | ◐ | DT-50, his «yc» q5 20 Nov; 2 |
 | OBJ-20 | spesa | what a shopping trip brought in | voce | exchange | purchase | ◐ | MOD-22, product.md §4; 0 |
 | OBJ-21 | scorta | a count of what is at home | voce | exchange | stock_count | ◐ | product.md §4; 0 |
-| OBJ-22 | ingrediente | a food, its nutrients per 100 | object | intake | food | ✓ | FD-01…07; 144 |
-| OBJ-23 | marca | a brand of an ingrediente | object | intake | product | ✓ | FD-01, FD-02, his «yc» q3 20 Nov; 72 |
-| OBJ-24 | formato | a package of a marca: size, barcode, price | object | intake | format | ✓ | FD-03; 74 |
-| OBJ-25 | pasto salvato | a meal kept to log again, with its figli (a parent is a line, MOD-23) | object | intake | recipe | ✓ | MOD-20, FD-53; 24 |
+| OBJ-22 | ingrediente | a food, its nutrients per 100 | object | intake | food | ✓ | FD-01…07; 148 |
+| OBJ-23 | marca | a brand of an ingrediente | object | intake | product | ✓ | FD-01, FD-02, his «yc» q3 20 Nov; 92 |
+| OBJ-24 | formato | a package of a marca: size, barcode, price | object | intake | format | ✓ | FD-03; 91 |
+| OBJ-25 | pasto salvato | a meal kept to log again, with its figli (a parent is a line, MOD-23) | object | intake | recipe | ✓ | MOD-20, FD-53; 27 |
 | OBJ-26 | assunzione salvata | an ingrediente flagged as taken: goes, an assunzione refers to a pasto salvato | object | intake | intake_item | ✗ | FD-64, his «yc» q2 20 Nov; 0 flagged |
 | OBJ-27 | esercizio | a gym movement, with its facts and variants | object | activity | exercise | ✓ | TR-01…37, proposal §62; 70 |
 | OBJ-28 | scheda | the esercizi of a sessione, a model | object | activity | routine | ✓ | product.md §3; 9 |
