@@ -35,7 +35,10 @@ Where a line below disagrees with them, they win (the lines below are 14–20 No
    screen is shown as photos with a recommendation, «yc» approves it: «ap yc significa che approvo
    tutto quello che mi hai detto e consigliato» (his words, 14 Nov).
 4. **Say what a change keeps.** Every proposal lists the IDs below it follows and the ones it
-   asks to change. An ID it would break is named, never silently dropped.
+   asks to change. An ID it would break is named, never silently dropped. When he names an
+   existing piece as the model («gli stessi criteri delle macro», 19 Nov; «dovrebbe riutilizzare
+   i tipi», 29 Nov), the change reuses that piece's own component, never a lookalike, and the
+   proposal says which piece.
 5. A handoff or a pasted summary is not context: this file and the spec file touched are.
 6. **A critic pass before showing** (his «yc» on Q-47 (b), 25 Nov; his slide «The Ruthless
    Critic»): every design report lists the 5 biggest weaknesses of what it shows, each checked

@@ -22,9 +22,16 @@ What is open:
    (the last § of the proposal, the Syncthing inbox through `/triage`); then the open change's
    tasks; then the backlog's «Ready, in order»; then the handoff's named gaps. Stop only at
    **5 jobs**, a failed check or an empty queue (named gaps are not empty; his 27 Nov «ap i
-   said»). Before each job: is its page current (design.md «Current», memory rule-12-current-pages)?
-   An obsolete page is never patched. Defects the critic pass named on a photo he saw come
-   before new work (his 27 Nov: «non era il momento… avresti dovuto fare altro»).
+   said») — or, the one early end, when all of memory say-when-to-change-chat's «yes» holds
+   (all pushed, the next job opens a new topic, this chat already read a whole reading list
+   or slipped): then the report says «Change chat now: yes, because…», the next reading list
+   is in the handoff and his next step is «new chat, write `ap`». Before each job: is its page
+   current (design.md «Current», memory rule-12-current-pages)? An obsolete page is never
+   patched. And grep the backlog's open W-nn for the thing the job belongs to: where one says
+   the whole is to be redone, the job is parked as a Q-nn, never built to its older approved
+   text (his 29 Nov, W-26: «Continui a fare queste modifiche ma sono insensate»). Defects the
+   critic pass named on a photo he saw come before new work (his 27 Nov: «non era il
+   momento… avresti dovuto fare altro»).
 3. **Decide like `yc`**: a detail the spec already implies — decide it, write «decided by Claude»
    with its undo in the proposal's § for this run. A new pattern, object model, word, or anything
    expensive to reverse (CLAUDE.md rule 1), and anything `yc` never covers (a delete git
