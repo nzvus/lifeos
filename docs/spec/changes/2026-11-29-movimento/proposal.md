@@ -427,6 +427,20 @@ tile's, PAT-13: a pattern, step 7); the water chip says no count (his «così ta
 **Parked: Q-100** (BACKLOG): a percorso's box rests on three rows that ask a bar with no
 goal — a model row, his. It blocks task 6b-2 and task 8.
 
+## 12. His word on the run's page (29 Nov, verbatim, whole)
+«Continui a fare queste modifiche ma sono insensate. Le cose di aggiunta vanno cambiate completamente, l'aggiunta in place delle cose va cambiata. Quando si apre la barra di ricerca non va bene così per niente, andrebbero rifatte. Ogni tile di comparsa dovrebbe indicare in qualche modo col suo design la macrocategoria a cui appartiene, il tipo, insomma queste cose. Dovrebbe riutilizzare i tipi, essere uniformato, non ha senso che sia così. Nemmeno quella roba tutti i tipi, è orribile, l'ho sempre odiata, fa malissimo. E poi il dock sotto, no, non ci siamo. Per ogni cosa devi essere in grado di poter modificare la quantità che apporta quel bottone. Quindi ogni bottone deve essere modificabile e deve essere facilmente utilizzabile, ovviamente. Immagino ci debba essere una ricerca anche lì e un'aggiunta anche lì. Di conseguenza va modificato in modo diverso, va pensato coerentemente con tutto il resto, non ci siamo proprio. Per ora ti direi ok, ma questo va rivisto perché tutto il resto va rivisto, tutta la giunta, insomma, in generale.»
+
+«Poi non sono mai stato sicuro sinceramente delle assunzioni, come funzionano, come sono registrate. Acqua, caffè, creatina sono tutte assunzioni, spero non siano pasti registrati. E poi anche fosse, sono ingredienti che non hanno voto, ma sono anche assunzioni. Anche lì va ripensato. / Tipo, per esempio, nell'elenco non puoi vedere le assunzioni, o sbaglio? Anche lì è incoerente. Quindi come funziona a livello gerarchico? Va ripensato come funzionano questi tipi di oggetti e dati. Io credo vada ripensato da capo, a priori, nel loro contesto, come si generalizza, insomma.»
+
+**Read as (Claude).** «Per ora ti direi ok»: tasks 6c and 6b's first half stay as built; they
+are not the answer. Adding as a whole (the «+» panel, its search, «Tutti i tipi», the dock)
+is redone as one thing in step 5, after the model of what an assunzione is: BACKLOG **W-26**,
+**W-27**, with what was checked in the code. **For this change:** no more work on the add
+or the dock here — §7's and §11's weak points on them are carried to step 5 with W-26.
+Q-100 is not answered by this message and stays open; a percorso made in place is part of
+the add he wants redone, so Claude's pick moves to **(c)** for the making (the old page
+stays until step 5) — the three «reach» rows are still his to settle.
+
 ## Decided by Claude (cheap; undo by writing the other under the line)
 13. **The edit's chip («Modifica» · «Fatto») is held at the strip's right edge, outside the
     sideways row** (VIS-110; §7's weak point 2: at 320 it was off the screen). The chips
