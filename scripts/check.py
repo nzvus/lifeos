@@ -189,6 +189,20 @@ def check_skills(root, files):
         for field in ("name:", "description:"):
             if field not in body:
                 yield (ERR, rel, None, f"frontmatter missing '{field}'")
+    # A rule that names a memory names one that exists (27 Nov: a memory pointed at a file
+    # gone for three days). Only where the memory folder is (not in CI, not in a worktree).
+    memory = Path.home() / ".claude/projects" / str(root).replace("/", "-") / "memory"
+    if not memory.is_dir():
+        return
+    for p, lines in files.items():
+        if ".claude" not in p.parts and p.name != "CLAUDE.md":
+            continue
+        text = "\n".join(lines)
+        for m in re.finditer(r"\bmemory\s+(?:«([^»]+)»|([a-z][a-z0-9]*(?:-[a-z0-9]+)+))", text):
+            name = re.sub(r"\s+", "-", m.group(1) or m.group(2))
+            if not (memory / f"{name}.md").exists():
+                line = text.count("\n", 0, m.start()) + 1
+                yield (WARN, p.relative_to(root).as_posix(), line, f"names the memory {name!r}, which does not exist")
 
 
 def check_todos(root, files):
@@ -286,6 +300,7 @@ ORCA_VALUES = {
 }
 ORCA_REFS = {("relationships", "From"), ("relationships", "To"), ("actions", "Object"),
              ("attributes", "Object")}
+PREMISES_SINCE = "2026-11-29"  # proposals from this day on say what was checked in code and on his export
 METHOD_SINCE = "2026-11-21"  # changes opened from this day on cite zoom and ORCA cells per delta row
 
 
@@ -362,7 +377,10 @@ def check_orca(root, files):
         rel = str(folder.relative_to(root))
         proposal = folder / "proposal.md"
         text = proposal.read_text(encoding="utf-8") if proposal.exists() else ""
-        for head in ("**Zoom:**", "**ORCA cells:**"):
+        heads = ["**Zoom:**", "**ORCA cells:**"]
+        if folder.name[:10] >= PREMISES_SINCE:
+            heads.append("**Premises checked:**")
+        for head in heads:
             if head not in text:
                 yield (ERR, f"{rel}/proposal.md", None, f"a change says {head} (ADR-0064, method §5)")
         delta = folder / "delta.md"

@@ -61,7 +61,9 @@ then code quality, then speed — never speed first.
   he reads it before «migrate v2» and weekly explains one diff of his choice. That, not a
   question per slice, is how his understanding is checked.
 - **Keep him informed:** a short line on what you are doing, never long silences; what he should
-  see opens in his browser (`index.html` + `xdg-open`, `verify` step 6).
+  see opens in his browser (`index.html` + `xdg-open`, `verify` step 6). When he must act, the
+  reply ends with one «Your next step» in plain words (12 Nov). A secret never goes through the
+  chat (`!` output is in the transcript): he opens the file himself.
 
 ## Process rules (6 Nov, PROD-35…39)
 - **Decide per pattern, never per screen:** a remark on one screen changes a pattern or type in
@@ -86,6 +88,7 @@ then code quality, then speed — never speed first.
     `typecheck` in the touched workspace, `prettier --write` on touched files; full `npm test`,
     lint and build run in CI. DB tests only for schema/repository changes; the phone check only
     for new or changed UI. Push when a slice of the change is complete (each push re-runs CI).
-  - **Wait for CI in the background** and go on (his 15 Nov); a red result comes before new work.
+  - **Wait for CI in the background** and go on (his 15 Nov); a push never waits for a CI
+    result, a reply never ends on «once CI finishes» (26 Nov); a red result comes before new work.
   - Vercel: 100 deploys a day; `scripts/vercel-ignore.sh` builds production only when the app
     changed, previews only for a migration or a `*-preview` branch.

@@ -105,7 +105,11 @@ Follow [restore-drill.md](restore-drill.md) with an artifact `db-backup-v2-…` 
 
 - **A whole file into an empty account, or replacing it:** `DATABASE_URL='<direct URL>'
   npm run load:export -- <export.json> --email <email> [--replace]`. `--replace` takes out
-  everything the account has (not the account) and loads the file in one transaction.
+  everything the account has (not the account) and loads the file in one transaction. This
+  script reads a **v1** export only.
+- **A v2 export («lifeos-v2-export», Profilo's download) into a local account:** `npx tsx
+  --env-file-if-exists=.env.local scripts/load-v2-export.ts <export.json> --email <email>`
+  (local PGlite only; it replaces what the account has).
 - **A v1 export, adding only what is missing:** the app → Profilo → I tuoi dati → «Porta i
   dati da v1»: shows what would come in, then «Aggiungi»; never changes what is there.
 - **v1 gym sessions only:** `npm run import:sessions -- <export.json> --email <email>
