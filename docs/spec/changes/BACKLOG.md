@@ -21,15 +21,8 @@ change, one PR, one look at whole screens, its old pages deleted at its end:
    the Elenco's sorts and one head, «Tutto» removed (W-07, W-08, W-21), `ARCHITECTURE.md`
    rewritten, the reads per page counted in CI.
 2. ~~**The count of the day, as tables**~~: done 29 Nov (`archive/2026-11-29-count-of-day`; MOD-65).
-3. **Movimento**, the whole chain: the signals' engine (MOD-65) and its first readers; ATT-159
-   («ora della lettura») and ATT-160 («incremento dalla lettura prima») written with the
-   tiles that draw them; the spend and the balance by the hour counted with the real engine.
-   Carries from types-left: *task 7's percorso on the door*;
-   *task 8* (`present.ts`'s sentence and pills replaced by rows for every voce, the burn
-   ATT-98 a tile, no raw field: one rule for every type, built with the first chain and
-   reaching all); the three «reach» lines of the box baseline (`steps.onFeetH`,
-   `steps.walkingMin`, `trip.walkingM`); round 2's five weaknesses (types-left proposal,
-   «Weaknesses seen on the photos»).
+3. ~~**Movimento**~~: done 29 Nov (`archive/2026-11-29-movimento`; #416, #417; his «yc» at
+   stop B). What it left is carried by name to steps 5 and 7 below.
 4. **The gym**, from a study of his place in a session. Carries: *the run* (Q-95 (a); his 29
    Nov: «le corse sono fatte veramente male… Mi facevano loggare il tempo due volte e poteva
    entrare in conflitto. Poi magari il tempo della sessione era qualche secondo… ma di fatti
@@ -41,10 +34,14 @@ change, one PR, one look at whole screens, its old pages deleted at its end:
 5. **Cibo's add and «what is next»**. Carries: *task 5's limiti per 100 as misure cells*;
    *task 6* (the kit's text field and many-choice drop-down in `FactRow`, Q-80, R-311:
    Muscoli, Guida and the notes edited in place); Q-39's stima tile; **W-23** (cibo › marca ›
-   confezione as one box of three levels; Q-99 (a): the script for the 9 sizeless packs); **W-24**'s «preferito» in the Elenco and «+». **First, his 29 Nov: W-27** (what an assunzione is, next to cibo · pasto · acqua: the model, as a picture) **and W-26** (adding redone whole — the «+» panel, its search, «Tutti i tipi» gone, the dock with every chip's amount his and its own search — every row the type's own tile).
+   confezione as one box of three levels; Q-99 (a): the script for the 9 sizeless packs); **W-24**'s «preferito» in the Elenco and «+». *From movimento:* a percorso made in place and `/percorso/nuovo`, `RouteForm` deleted (Q-100 (c)), «Parti da…» and the map link changed in its box; the dock's and the edit's weak points (its proposal §7, §11: no row named in the edit, a step not typed, «Fatto» also a voce's state, a percorso's row cut under «Tutti i tipi»). **First, his 29 Nov: W-27** (what an assunzione is, next to cibo · pasto · acqua: the model, as a picture) **and W-26** (adding redone whole — the «+» panel, its search, «Tutti i tipi» gone, the dock with every chip's amount his and its own search — every row the type's own tile).
 6. **Riposo and misure**. Carries: *task 5's vita in the pesata's panel*.
 7. **The day that runs**, one grammar for every measure, costo too (W-21, W-14, W-17);
-   Q-87's «quota»; **W-25** (a voto out of context and in its best context).
+   Q-87's «quota»; **W-25** (a voto out of context and in its best context). *From movimento:*
+   the lane (Q-93 (a)) and movimento's state drawn (BD-45); a tragitto's span on the rail
+   (its «40 min» is on no screen now) with **ATT-79** (its km still «reach», no goal: a
+   question at stop A, as Q-100); a sign on a held tile (PAT-13); the `ground` panel's
+   label at 320 («media 3,3»); the passi's burn when their box has no panel.
 8. **The Piano rethought** (W-21). Carries: *task 7's ritmo on the door*.
 9. **Andamento and Obiettivi**; the bar settled with photos; W-24's pinned series first.
 
@@ -463,9 +460,9 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 
 ## Done
 
-- **Q-100** — 29 Nov, his «yc» (a new chat, the one open): Claude's pick as it stood after his W-26 (`changes/2026-11-29-movimento/proposal.md` §12, §13): **(a) for the rows** — a percorso's km, durata, a piedi (ATT-89…91) and the three «reach» lines of the box baseline (ATT-80, ATT-26, ATT-81) change from reach · bar to name · word; the percorso gets its box, its values changed on their tiles — and **(c) for the making**: «+» still opens `/percorso/nuovo`, which stays until step 5 redoes adding whole (W-26). Undo: write (b) or (c) under this line; the rows back = `git revert` of the commit «Q-100 (a)».
+- **Q-100** — 29 Nov, his «yc» (a new chat, the one open): Claude's pick as it stood after his W-26 (`changes/archive/2026-11-29-movimento/proposal.md` §12, §13): **(a) for the rows** — a percorso's km, durata, a piedi (ATT-89…91) and the three «reach» lines of the box baseline (ATT-80, ATT-26, ATT-81) change from reach · bar to name · word; the percorso gets its box, its values changed on their tiles — and **(c) for the making**: «+» still opens `/percorso/nuovo`, which stays until step 5 redoes adding whole (W-26). Undo: write (b) or (c) under this line; the rows back = `git revert` of the commit «Q-100 (a)».
 
-- **Q-96 … Q-99** — 29 Nov, his «yc» with stop A2's page open: (a) × 4 (`changes/2026-11-29-movimento/proposal.md` §8). Q-98's edit in place is task 6c of that change; Q-99's script is built with step 5, dry run first, the write his to run. Undo: write the other letter under this line.
+- **Q-96 … Q-99** — 29 Nov, his «yc» with stop A2's page open: (a) × 4 (`changes/archive/2026-11-29-movimento/proposal.md` §8). Q-98's edit in place is task 6c of that change; Q-99's script is built with step 5, dry run first, the write his to run. Undo: write the other letter under this line.
 
 - 2026-11-29 → (a), his «yc». **Q-99** *(W-23 (2), 29 Nov; his data, so «yc» does not take it)* The 9 packs with no size on his account (7 named «confezione», Muffins «0 g», Sale «fino»; none on a line, none priced). (a) **recommended**: a script like `fill:foods`, dry run first, that he runs with `--write`: where the marca has a sized twin the barcode moves onto it and the sizeless pack is deleted (Macinato di suino › Lidl: the barcode onto «800 g»); the others keep their barcode and take the size he types in a small file (7 numbers from the packs in his kitchen; Sale «fino» 1 kg); and from then on a barcode without a size asks for it in the pack's tile. (b) he fixes each by hand in the Elenco once step 5 gives packs their actions; (c) leave them.
 
@@ -505,7 +502,7 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
   and scheda now (no data has them) and from pasto with Q-60; the words «variante» leave the
   UI and the glossary's «Not» column gets them. Study: `deprecated-study.md` §1 row 1, §2.1.
 
-- **Q-92 … Q-95** — 29 Nov, his word after the picture (verbatim in `changes/2026-11-29-movimento/proposal.md` §6): **Q-93 (a)** the lane waits for step 7; **Q-94 (a)** tragitti small, in place; **Q-92** none as written — «il dock va completamente ripensato e deve essere modificabile e personalizzabile», passi «per intero, ma anche con incrementi» (PAT-99 rewritten in that change, stop A2 with Q-96, Q-97); **Q-95** read as (a), his words on the runs carried to step 4.
+- **Q-92 … Q-95** — 29 Nov, his word after the picture (verbatim in `changes/archive/2026-11-29-movimento/proposal.md` §6): **Q-93 (a)** the lane waits for step 7; **Q-94 (a)** tragitti small, in place; **Q-92** none as written — «il dock va completamente ripensato e deve essere modificabile e personalizzabile», passi «per intero, ma anche con incrementi» (PAT-99 rewritten in that change, stop A2 with Q-96, Q-97); **Q-95** read as (a), his words on the runs carried to step 4.
 
 - **Q-88 … Q-91** — 29 Nov, his «yc» after the picture (`LIFEOS/review/2026-11-29/count/picture.html`): (a) × 4. The signal of MOD-01 finished (MOD-65); no new word, a lane is named by its quantity; a run with more steps than the reading: the larger is the day (BD-40); judged by the hour: water only. Merged and archived (`archive/2026-11-29-count-of-day`). Undo: write the other letter under this line.
 

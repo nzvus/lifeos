@@ -47,6 +47,7 @@
    task 7's percorso on the door, the three «reach» lines of the box baseline (11 → 8), round
    2's weaknesses 1, 2, 4 (3 named for step 7, 5 is the rule). Tests citing PAT-108, VIS-111,
    ATT-98, ATT-143, ATT-144, PAT-81.
-8. [ ] `verify`; **stop B** — his word on the photos (`LIFEOS/review/2026-11-29/movimento/
-   rows/index.html`). (`/percorso/nuovo` goes with step 5; `/aggiungi/attivita` with step 4.)
-9. [ ] The delta merged, the change archived, the handoff, the retro.
+8. [x] `verify`; **stop B** — his word on the photos (`LIFEOS/review/2026-11-29/movimento/
+   rows/index.html`): his «yc», 29 Nov (proposal §14). (`/percorso/nuovo` goes with step 5;
+   `/aggiungi/attivita` with step 4.)
+9. [x] The delta merged, the change archived, the handoff, the retro (ROADMAP «Done»).

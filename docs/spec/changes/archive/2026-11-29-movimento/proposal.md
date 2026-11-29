@@ -552,6 +552,35 @@ Annulla», read again after a reload, then put back.
    kit's `ground` panel, the pesata's too — with step 7's one grammar, not patched here.
 **Kept:** «+» opens the old page; a percorso's map link cannot be changed in its box yet.
 
+## 14. His «yc» at stop B — the change closed (29 Nov)
+**His word:** a new chat, the whole message: «yc». Nothing was open under «Needs your
+answer»; the handoff's next step read «His word on stop B. «yc» approves the boxes as
+shown». Read as that: the boxes of §13 stand as photographed, with their five weak points.
+
+**Read whole for it:** both `CLAUDE.md`, the handoff, `spec.md`, the `change` and `retro`
+skills, the delta, the tasks, BACKLOG's head, «Ready» and W-21…W-27, this proposal §9–§13
+and every «Decided by Claude». **In part:** the home rows of the delta's IDs (`body.md`
+BD-32, 40, 43, 44; `model.md` MOD-65; `patterns.md` PAT-99, PAT-108; the ORCA rows),
+`ROADMAP.md` («Now», the head of «Done»), `RULES_LOG.md` «Open». **Not read:** this
+proposal §1–§8 (nothing of the archive rests on them), `product.md`, `visual.md`.
+
+**Done.** The delta merged into `body.md` (BD-32, BD-40, BD-43; BD-45 new), `model.md`
+(MOD-65's «Today»), `patterns.md` (PAT-99 whole, PAT-108's «Today»), `orca/` (OBJ-29,
+OBJ-48, ACT-19; the ATT rows were written with their code); the folder archived.
+
+**Decided by Claude (cheap; undo by writing the other under the line).**
+29. **«yc» with no question open is the approval of stop B**, as the handoff said. Undo: a
+    remark on the page — it changes the rule for every type (`voce-face.ts`, PAT-108).
+30. **PAT-99's «Today» says «accepted per ora»** and names W-26: the dock is built to the
+    text he approved on Q-96…Q-98, and he has since asked it redone with adding (step 5).
+    Undo: none needed.
+31. **BD-45's test is the one that was written for OBJ-48** (`level.test.ts`, «movimento as
+    a state»): its three cases are the rule's three states; the ID is added to its name.
+    Undo: none needed.
+32. **ATT-79 (a tragitto's km, still «reach») is a question at step 7's stop A**, with the
+    tragitto's span on the rail — not step 4, where no tragitto is touched. Undo: BACKLOG
+    «Ready», step 7.
+
 ## Decided by Claude (cheap; undo by writing the other under the line)
 13. **The edit's chip («Modifica» · «Fatto») is held at the strip's right edge, outside the
     sideways row** (VIS-110; §7's weak point 2: at 320 it was off the screen). The chips

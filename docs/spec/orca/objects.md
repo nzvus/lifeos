@@ -30,7 +30,7 @@
 | OBJ-26 | assunzione salvata | an ingrediente flagged as taken: goes, an assunzione refers to a pasto salvato | object | intake | intake_item | ✗ | FD-64, his «yc» q2 20 Nov; 0 flagged |
 | OBJ-27 | esercizio | a gym movement, with its facts and variants | object | activity | exercise | ✓ | TR-01…37, proposal §62; 70 |
 | OBJ-28 | scheda | the esercizi of a sessione, a model | object | activity | routine | ✓ | product.md §3; 9 |
-| OBJ-29 | percorso | a named route to repeat a tragitto | object | activity | route | ✓ | BD-43, his «yc» q4 20 Nov; 5 |
+| OBJ-29 | percorso | a named route to repeat a tragitto — its box in the Elenco: shut, its name and its uses (ATT-113); open, modo · km · durata · a piedi as tiles changed in place (PAT-13), one actions row with its map; made on the old page until step 5 (his W-26) | object | activity | route | ✓ | BD-43, his «yc» q4 20 Nov; 5 |
 | OBJ-30 | ritmo | what repeats: a voce due, a time to hit, an amount to reach (stored as a blocco) | object | — | block | ◐ | product.md §3, target.md §6, MOD-30; 3 |
 | OBJ-31 | ciclo | ritmi that advance step by step | object | — | cycle | ✓ | MOD-31, PL-30…33; 6 |
 | OBJ-32 | giornata tipo | a step of a ciclo with its righe (rest = none) | part | — | — | ✓ | PL-30, delta MOD-30…32; 34 steps |
@@ -49,7 +49,7 @@
 | OBJ-45 | progresso | an esercizio against its past: e1RM, trend | signal | — | — | ◐ | MOD-50, TR-20…24 |
 | OBJ-46 | caffeina rimasta | caffeine left, halving every 5 h | signal | — | caffeine_left | ◐ | FD-61, FD-62 |
 | OBJ-47 | scorte di creatina | creatine stores, 0–100 % | signal | — | creatine_stores | ✓ | FD-63 |
-| OBJ-48 | movimento | in moto · fermo · non so through the day, from sessioni, tragitti and the steps between two readings | signal | — | motion | ○ | MOD-65, reframe §12, his W-20 |
+| OBJ-48 | movimento | in moto · fermo · non so through the day, from sessioni, tragitti and the steps between two readings | signal | — | motion | ◐ | MOD-65, BD-45, reframe §12, his W-20 |
 | OBJ-49 | meteo | the weather of his city, live | signal | context | weather | ✓ | BD-61, VIS-75 |
 | OBJ-50 | luce del giorno | sun and moon, the sky bands | signal | context | daylight | ✓ | VIS-61 |
 | OBJ-51 | volume per muscolo | working serie per muscle per week | signal | — | — | ✓ | TR-25 |

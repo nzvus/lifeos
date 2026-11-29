@@ -153,7 +153,7 @@ describe("a period's readings of a running total (BD-40)", () => {
   });
 });
 
-describe("movimento as a state (OBJ-48)", () => {
+describe("movimento as a state (OBJ-48, BD-45)", () => {
   const frame = { at: h(4), end: h(28) };
 
   it("in moto inside a span, fermo or in moto between two readings, else non so", () => {

@@ -89,9 +89,12 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   does not make the day «over»; the day box shows the gap to the week's mean («oggi ≈ +350 kcal
   sulla media»), Monday's run takes it in. [energy-day §9.3; BODY-17 resolved] — Today: partial:
   targets stable; the gap line not built.
-- **BD-32** The day's line, live: «Speso finora» = everyday part × the share of the day gone +
-  done steps and training; «a fine giornata» = the whole day + previste (BD-16); a past day: its
-  total. [BODY-02] — Today: built (`dayBurnLine`).
+- **BD-32** The day's line, live: «Speso finora» is the spend's level at this minute from the
+  signals' engine (MOD-65 «by rate»): a sessione, a span on foot and the steps between two
+  readings where they happened, the rest of the day's total with the clock from the day's
+  start; «a fine giornata» = the whole day + previste (BD-16); a past day: its total. WHEN the
+  day ends THEN «finora» equals the day's total. [BODY-02; MOD-65] — Today: built
+  (`features/day/burn.ts` `daySpend`, `core/energy/hours.ts`).
 
 ## 5. Inputs: steps, hours on feet, trips
 - **BD-40** Steps are **readings** of the phone's count, each at its hour, confidence 1; several
@@ -101,9 +104,14 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   (BD-43) hold more steps than the last reading THEN the day's total is theirs (Q-90 (a): 3 of
   his 50 days, +75, +395, +5 650). No reading and no span → no steps piece (hours on feet and
   the learnt E carry the day); never a guess from a level, never an assumed baseline (PRD-22).
+  **A period reads a day by its last reading by the hour** (or the closing one, with no hour,
+  when it holds more), never the largest of the day — so a count typed again lower corrects
+  the taps before it.
   [BODY-32, n10, c06, BODY-01; Q-84 (a), 29 Nov; count-of-day `tables.md` §4 R1, R2, R5]
-  — Today: partial: one typed count a day, read as the day's first row (`core/energy/day.ts`);
-  no hour asked; no source on the value.
+  — Today: built — every reading of the day is read (`core/energy/day.ts` `daySteps`); a
+  period's readers take the last by hour (`core/engines/signals` `totalByDay`: Andamento,
+  Obiettivi, Legami, the tracker); a count at an hour is a reading of its own, one with no
+  hour replaces the day's closing one (`core/entries` `readingOf`).
 - **BD-41** Steps priced by cadence, net of 1 MET by body mass: without minute counts 30 % in walks
   (≥ 100 steps/min, 3.0–3.8 MET), the rest incidental (2.0–2.5 MET). First subtract the steps of
   runs and walks priced by distance (run 165/min; walk metres ÷ (0.415 × height)). [E4a,
@@ -117,13 +125,25 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
 - **BD-43** A tragitto is a shortcut and a **span**: one tap logs a repeated trip (MOD-14,
   PAT-60), from – to, by what means, with its part on foot. Its steps on foot (metres ÷ 0,415 ×
   height; a run 165 a minute, BD-41) **detail** the readings around it: placed in its span,
-  never added to them; two spans on foot that overlap count once. On a day with no reading they
-  count alone. The energy prices its part on foot by distance and time (BD-15) and takes those
-  steps out of the reading first (BD-41), as for a run in a sessione. [BODY-27, BODY-01,
-  BODY-31, x05; his W-20, Q-84 (a), 29 Nov; count-of-day `tables.md` §4 R3, R4, R6, R8]
-  — Today: partial (`core/movement/routes.ts`; its metres on foot are stored and read by nothing).
+  never added to them; two spans on foot that overlap count once, the longer. On a day with
+  no reading they count alone. The energy prices its part on foot by distance and time (BD-15)
+  inside the day's «Passi» piece (BD-24) and takes those steps out of the reading first
+  (BD-41), as for a run in a sessione; a walk or a run takes the trip's own minutes, a trip
+  that also rides takes its part on foot at 80 m a minute (the usual walking pace, Bohannon &
+  Andrews 2011). [BODY-27, BODY-01, BODY-31, x05; his W-20, Q-84 (a), 29 Nov; count-of-day
+  `tables.md` §4 R3, R4, R6, R8] — Today: built for the energy (`core/energy/day.ts`
+  `daySteps`) and for its add: a percorso's row in the «+» panel logs it in place (ACT-18,
+  `aggiungi/rank-actions.ts` `tripNow`, `core/movement` `tripEnd`); a new percorso is still
+  made on an old page (step 5, his W-26).
 - **BD-44** A native shell reading Health Connect (steps, sleep) is a future change with its ADR,
   after phase 4; the same readers take its pieces. [BODY-32, BODY-28] — Today: not built.
+- **BD-45** **Movimento by the hour** (OBJ-48) is a state read by the signals' engine (MOD-65):
+  **in moto** inside a span (a sessione, a tragitto); between two placed readings **fermo**
+  when the steps made outside the spans are under 5 000 ÷ 16 an hour (the sedentary line of
+  5 000 a day over 16 waking hours; Tudor-Locke & Bassett 2004), else in moto; where nothing
+  was read, **non so** — never a guess (PRD-22). WHEN the day has under three placed readings
+  or spans THEN nothing is read from their distribution (MOD-65). — Today: built
+  (`core/engines/signals` `motionSpans`, `core/energy/hours.ts`); drawn nowhere yet (step 7).
 
 ## 6. Sleep
 - **BD-50** A night from pieces: pieces with 0 < length ≤ 14 h; overlaps merge (union); pieces
