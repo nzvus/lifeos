@@ -91,6 +91,22 @@ The picture: `LIFEOS/review/2026-11-29/gym/picture.html` (blocks A–H; generato
    what he saw on those days (the rules changed on 17 and 25 Nov).
 5. The reps rule's fix (Q-103) has no design yet, only a target.
 
+## 5. The inbox of 29 Nov (triaged the same day)
+He pasted again his notes of 20 and 25 Nov («non so se queste cose le avevo gia riportate,
+sono un po vecchie infatti, controlla»). Checked: both are recorded word for word
+(five-places proposal §88 and §291) and quoted in «Why» above. What they still ask of this
+change:
+- 20 Nov 08:53 «valutazioni dinamiche dei progressi dell'esercizio singolo e poi anche voti
+  cumulativi dinamici sull'intera sessione» — block E shows the set against the last time;
+  **the session's voto growing live is not drawn yet**: it goes in Q-101 (a)'s real screen
+  (the box's own chip, TR-50, no second bar: W-17).
+- 25 Nov 07:44, 07:53 (proposals, warm-ups «non sembrano aggiornarsi», «a caso») — measured
+  in block C; Q-103.
+- 25 Nov 07:29 (the resumed session's old tile) — fixed 25 Nov (§293); gone for good with
+  Q-101 (a), where the gym is that tile.
+- 20 Nov 10:22 and 25 Nov 08:17–08:18 (dynamic against constant values; voti by history and
+  context) — decided (Q-49 (a), MOD-43); on the screens with step 7 and W-25, not here.
+
 ## Questions for stop A (BACKLOG «Needs your answer»)
 Q-101 the gym's shape · Q-102 what leaves · Q-103 the proposals · Q-104 the run · Q-105 Legs.
 
