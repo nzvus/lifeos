@@ -194,12 +194,20 @@ A screen is only a composition of these pieces (PRD-18).
   `planBox` refuses it; WHEN a line of that list is not a level-1 row of the type drawn with
   its instrument THEN it is in `box-baseline.json`, which only shrinks (PRD-31); WHEN a piece
   moves under the shell THEN its boxes are photographed before and after and must be equal
-  pixel by pixel. A new look is never part of it (PRD-30). — Today: built for 11 types
+  pixel by pixel. WHEN a line of a type's list is a stored field his data never filled, a
+  grown value's panel, a row of member tiles on a composition row, or an action in
+  `orca/actions.md` THEN it is as planned (types-left R1, R2, R4, R5, R7; Q-78 (a), 29 Nov).
+  WHEN a voce's type hands no list of its own THEN its box is the dose's grammar from its
+  rows: its level-0 value tile shut; open, that value's `Andamento` panel from four data
+  points, its stored fields as `FactRow` tiles, what every voce has (OBJ-79) as tiles, one
+  actions row — no sentence, no page (Q-79 (a), 29 Nov). A new look is never part of it
+  (PRD-30). — Today: built for 11 types
   (`features/box/plan.ts` `planBox`, `HANDS`; kit `PlanBox` `misure` · `instruments` ·
   `facts` · `bands`); 11 baseline lines; two holes still take a drawing (`halves.panel`,
   `MealBox`'s `ingredients`); every voce of the day is on it (types-left round 2: tragitto,
-  passi, come stai… by `day/voce-grown.ts`, shown at stop B); the «scale · flag · note»
-  words are not (group 3).
+  passi, come stai… by `day/voce-grown.ts`; its photos never had his word: stop B was
+  overtaken by the review, Q-82 (a)); a voce's numbers are changed on their tiles (#412);
+  the «scale · flag · note» words are not (BACKLOG «Ready», step 5).
 
 ## 4. Lists and search
 - **PAT-40** Every list is `List`: 8 rows, then the rest on one line that names every item («e

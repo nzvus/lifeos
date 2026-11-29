@@ -210,6 +210,24 @@ describe("writing an entry", () => {
     expect(await ml()).toBe(300);
   });
 
+  it("MOD-11, PAT-13: a come stai's scale changed in place — a whole number from 1 to its top", async () => {
+    const c = checkEntry(
+      reg.get("checkin"),
+      input({ startMin: 9 * 60, values: { mood: "3", energy: "2", stress: "2" } }),
+      { timeZone: "Europe/Rome", boundaryMin: 240 },
+    );
+    if (!c.ok) throw new Error("expected a valid entry");
+    const id = await createEntry(db, a, c.entry);
+    const mood = async () => Number((await readEntry(db, a, id))?.values["mood"]);
+    expect(await setEntryNum(db, a, id, "mood", 5)).toBe(3);
+    expect(await mood()).toBe(5);
+    expect(await setEntryNum(db, a, id, "mood", 6)).toBeUndefined();
+    expect(await setEntryNum(db, a, id, "mood", 0)).toBeUndefined();
+    expect(await setEntryNum(db, a, id, "mood", 2.5)).toBeUndefined();
+    expect(await setEntryNum(db, b, id, "mood", 1)).toBeUndefined();
+    expect(await mood()).toBe(5);
+  });
+
   it("MOD-15: the time decides — after now + 20 min previsto, at now or before fatto; saltato stays", async () => {
     const now = new Date("2026-11-15T15:00:00Z");
     const at = (min: number) => new Date(now.getTime() + min * 60_000);

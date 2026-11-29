@@ -698,7 +698,8 @@ export async function updateEntry(
 
 /**
  * One number of a voce changed where it shows (his 15 Nov «permetti di poter modificare le
- * quantità messe successivamente, e non solo aggiungerle»): a drink's ml from the water's box.
+ * quantità messe successivamente, e non solo aggiungerle»): a drink's ml from the water's box,
+ * any voce's number or scale from its tile in the day (his §311, 29 Nov «la modifica dei valori»).
  * The field must be a number of the voce's built-in type and within its bounds (the registry,
  * never a type named here; his own trackers would pass their kinds). Answers the value it had,
  * for «Annulla» (null: it had none); undefined when nothing changed (not his, not that field, out of bounds).
@@ -715,9 +716,12 @@ export async function setEntryNum(
     const f = reg.has(kind)
       ? reg.get(kind).fields.find((x) => x.key === field)
       : undefined;
-    if (!f || (f.type !== "integer" && f.type !== "number")) return false;
-    if (!Number.isFinite(value) || (f.type === "integer" && !Number.isInteger(value)))
+    if (!f || (f.type !== "integer" && f.type !== "number" && f.type !== "scale"))
       return false;
+    if (!Number.isFinite(value) || (f.type !== "number" && !Number.isInteger(value)))
+      return false;
+    // a scale goes from 1 to its top (a come stai's umore, 1…5)
+    if (f.type === "scale") return value >= 1 && value <= (f.scale ?? 0);
     return !(
       (f.min !== undefined && value < f.min) ||
       (f.max !== undefined && value > f.max)

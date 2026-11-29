@@ -79,6 +79,12 @@ export type DayActions = {
     lineId: string,
     quantity: number,
   ) => Promise<number | null>;
+  /** One stored number of a voce changed on its tile (his §311): answers the one it had. */
+  setVoceNum?: (
+    id: string,
+    field: string,
+    value: number,
+  ) => Promise<number | null | undefined>;
 };
 type Toast = {
   text: string;
@@ -245,6 +251,18 @@ export function DayView({
     } catch {
       failed();
     }
+  };
+  // A stored number changed on its tile (his §311): saved, «Annulla» puts back the one it had.
+  const refield = async (r: Row, field: string, label: string, value: number) => {
+    const before = await actions.setVoceNum!(r.id, field, value).catch(() => undefined);
+    if (before === undefined) return "Non salvato";
+    say({
+      text: "«" + label + "» salvato",
+      ...(before !== null
+        ? { undo: () => actions.setVoceNum!(r.id, field, before) }
+        : {}),
+    });
+    return null;
   };
   // A cibo added to a voce, a line taken out (his §261): saved, «Annulla» undoes it.
   const addTo = async (r: Row, key: string, name: string) => {
@@ -493,6 +511,12 @@ export function DayView({
                     {...(actions.setTime
                       ? { onTime: (t: string | null) => retime(r, t) }
                       : {})}
+                    {...(actions.setVoceNum
+                      ? {
+                          onField: (f: string, l: string, n: number) =>
+                            refield(r, f, l, n),
+                        }
+                      : {})}
                   />
                 )
               }
@@ -526,6 +550,11 @@ export function DayView({
                     : {})}
                   {...(actions.setTime
                     ? { onTime: (t: string | null) => retime(e, t) }
+                    : {})}
+                  {...(actions.setVoceNum
+                    ? {
+                        onField: (f: string, l: string, n: number) => refield(e, f, l, n),
+                      }
                     : {})}
                 />
               ))}
