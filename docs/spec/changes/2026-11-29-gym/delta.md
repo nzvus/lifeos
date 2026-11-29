@@ -1,8 +1,7 @@
 # Delta — the gym
 
 Written after stop A (proposal §6: (a) × 5). Each row cites its ORCA cell or its zoom. TR-30
-and TR-31 (the reps rule) get their text at task 5, when the replay has picked it: the row
-below says the target only.
+and TR-31 (the reps rule) got their text at task 5, picked by the replay (proposal §7).
 
 ## ADDED
 
@@ -25,19 +24,38 @@ below says the target only.
   exercise he did at least four times gets a ramp only when he did one in at least half of
   its last four times. An exercise with fewer past times: a ramp when no exercise done
   before it today had its primary muscle group as primary, and its first work load ≥ 2 ×
-  the load step. The ramp is his own when ≥ 5 past ramps of the same length exist (median %
+  the load step; once he did it four times his habit decides alone, wherever the exercise
+  comes in the session (`rampHabit`). The ramp is his own when ≥ 5 past ramps of the same length exist (median %
   of the first work load and median reps per step), else 50 % × 8, 80 % × 3. Loads round
   down to the step; never 0, never the work load, never twice the same. The «serie di
   avvicinamento» follows the same test of his last four times. [Q-103 (a); on his export a
-  ramp was asked on 124 exercises and done on 42]
+  ramp was asked on 124 exercises and done on 42; with this rule on 47, done on 31]
+  — Today: built (`engines/training/warmups.ts`).
 - **TR-07** (domains/training.md §1, Z5; OBJ-77) The gym timer (a PAT-63 instance) has two
   states while it runs, **serie** and **pausa**, between prima and finita (⇄ Riprendi); one
   primary per state («Serie fatta» · the next set's tile). The next set starts when he taps
   it or its bar; its stored start is that instant. No «Inizia» with a setup countdown.
   Rebuilt from saved instants on every load. [Q-101 (a)]
-- **TR-30, TR-31** (domains/training.md §4, Z5; OBJ-06) the reps rule — target: on his 29
-  timed sessioni the proposal is «as done or one more» on most sets (today: exact on 29 %,
-  more than he did on 55 %). Text at task 5. [Q-103 (a)]
+- **TR-30** (domains/training.md §4, Z5; OBJ-06) **Proposal** for an exercise (MOD-51):
+  double progression on its movement pattern's guide (`GUIDES`). **The load goes up one
+  step** when every working set of his last session was at one load and reached the top of
+  the range; then back to the bottom: the **last** set aims at the bottom (TR-31's drop puts
+  the first higher, never over the top); the same after a step down (TR-32), so no set is
+  proposed under the range. **Else the load stays** and TR-31 gives the sets. A tempo and
+  cardio +10 %. No pattern: last sets; nothing: 3 × 10. [TRAIN-25, TRAIN-29, E6; ACSM 2009;
+  Q-103 (a): by replay the rule before (first set at the top, none under the range, twice)
+  asked more load on 18 exercises and he took it on 5; this one on 8, taken on 5]
+  — Today: built (`progression.ts` `nextTarget`).
+- **TR-31** (domains/training.md §4, Z5; OBJ-06) **When the load stays, the sets are his
+  last time's, set by set**: each with its own load (a set he did lighter stays lighter) and
+  its reps — the better of his last two times where that set had the same load, so one bad
+  day never lowers the plan — and **one more rep on the weakest set** (the first of the
+  lowest) while it is under the top of the range; none after a set too hard (TR-32). When
+  the load moves, set i loses his learnt drop × i (median over the last 6 sessions of reps
+  lost per set at one load, ≥ 0; bodyweight is one load). Number of sets = the more of the
+  last two sessions. [TRAIN-05, tr §5.5; Q-103 (a): on his 29 timed sessioni «as done or
+  one more» went from 55 % to 64 % of the sets at the proposed load, «two or more over what
+  he did» from 29 % to 15 %] — Today: built (`plan.ts` `asLastTime`, `advice.ts`).
 - **TR-40** (domains/training.md §5, Z5) the run is its own thing with one durata, not a
   sessione holding one serie; text at task 8. [Q-104 (a)]
 - **PL-52** (domains/plan.md §6, Z5; OBJ-28) A ciclo's step not done in its last 4 turns is

@@ -1,10 +1,12 @@
 /**
  * core/training/advice.ts — what gym mode proposes for one exercise, from
  * its history (dossiers/training.md §5), pure:
- *   sets     E6's double progression on the first set; the next ones lose
- *            the reps this exercise usually loses per set at one load; as
- *            many sets as the more of the last two sessions (one cut short
- *            does not lower the next)
+ *   sets     E6's double progression says whether the load moves. It stays:
+ *            his last time set by set, one more rep on the weakest set
+ *            (TR-31). It moves: the first set, the next ones losing the reps
+ *            this exercise usually loses per set at one load. As many sets
+ *            as the more of the last two sessions (one cut short does not
+ *            lower the next)
  *   rest     the person's median for it (within floors), adapted to the
  *            last sessions' rep drops and RIR; unilateral: after both sides,
  *            less the other side's time
@@ -31,7 +33,7 @@ import {
 } from "../engines/training";
 import type { HistorySession, HistorySet } from "./history";
 import { bestE1rm } from "./log";
-import { guideOf, proposeSets, type ProposedSet } from "./plan";
+import { asLastTime, guideOf, proposeSets, type ProposedSet } from "./plan";
 
 export type ExerciseSettings = {
   restS?: number | undefined;
@@ -91,7 +93,17 @@ export function adviseExercise(p: {
   const last = h.at(-1)?.sets.map(asLast);
   const before = h.at(-2)?.sets.map(asLast);
   const plan = proposeSets(p.pattern, last, before, p.step);
-  const proposal = plan.sets;
+  const range = guideOf(p.pattern)?.reps;
+  // The load stays (TR-31): his last time, set by set; no rep more after a set too hard.
+  const kept =
+    range &&
+    last &&
+    (plan.reason === "add_reps" ||
+      plan.reason === "hold" ||
+      plan.reason === "hold_effort")
+      ? asLastTime(last, before, range[1], plan.reason !== "hold_effort")
+      : null;
+  const proposal = kept ?? plan.sets;
   // A session cut short does not lower the next one: as many sets as the more of the last two.
   const most = Math.max(
     0,
@@ -110,14 +122,16 @@ export function adviseExercise(p: {
       s.sets.filter((x) => !x.warmup).map((x) => ({ reps: x.reps, kg: kgOf(x) })),
     ),
   );
-  const dropped = base.map((s, i) =>
-    s.reps === null ? s : { ...s, reps: Math.max(1, s.reps - Math.round(drop * i)) },
-  );
+  // His own sets already hold his drop; a new load loses it from the first set on.
+  const dropped = kept
+    ? base
+    : base.map((s, i) =>
+        s.reps === null ? s : { ...s, reps: Math.max(1, s.reps - Math.round(drop * i)) },
+      );
   // «Back to the bottom» (TR-30) is the LAST set at the bottom of the range: the first starts
   // higher by his drop, never over the top (decided by Claude, 17 Nov). The same after a step
   // down (R-291 (b): 6 · 4 · 2 came out); never on a hold, where he is under the range by his
   // own sets (lateral raises 12 · 10 · 9 would be asked 14 · 13 · 12).
-  const range = guideOf(p.pattern)?.reps;
   const lastReps = dropped.at(-1)?.reps ?? null;
   const firstReps = dropped[0]?.reps ?? null;
   const lift =

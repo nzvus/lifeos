@@ -33,15 +33,24 @@ describe("nextTarget: double progression on the first set (TR-30, fixed 17 Nov)"
   const pull = GUIDES.vertical_pull;
   const curl = GUIDES.curl;
   const top3 = [set(12, "40"), set(11, "40"), set(10, "40")];
-  it("first set at the top, none under the range, in both of the last two: one step up", () => {
-    expect(nextTarget(pull, top3, top3)).toEqual({
+  it("every working set at the top of the range, at one load: one step up (TR-30, Q-103)", () => {
+    const all = [set(12, "40"), set(12, "40"), set(12, "40")];
+    expect(nextTarget(pull, all)).toEqual({
       reason: "add_load",
       sets: 3,
       reps: [8, 12],
       loadKg: "42.5",
     });
+    // A set at a lighter load is not «every set»: the load holds.
+    expect(nextTarget(pull, [set(12, "40"), set(12, "40"), set(12, "35")])).toMatchObject(
+      {
+        reason: "hold",
+        loadKg: "40",
+      },
+    );
   });
-  it("one good day is not enough: at the top once, the load holds", () => {
+  it("only the first set at the top: the load holds, twice or once (TR-30, Q-103)", () => {
+    expect(nextTarget(pull, top3, top3)).toMatchObject({ reason: "hold", loadKg: "40" });
     expect(nextTarget(pull, top3, [set(10, "40"), set(9, "40")])).toMatchObject({
       reason: "hold",
       reps: [12, 12],
@@ -101,7 +110,7 @@ describe("nextTarget: double progression on the first set (TR-30, fixed 17 Nov)"
       reason: "add_reps",
       reps: [11, 15],
     });
-    const top = [set(15, null), set(14, null)];
+    const top = [set(15, null), set(15, null)];
     expect(nextTarget(raise, top, top)).toMatchObject({
       reason: "add_load",
       loadKg: null,
@@ -147,7 +156,8 @@ describe("nextTarget: gated by reps left (v1 ADR-0049)", () => {
   });
   it("his R-291 (b): the last set to failure inside the range is the plan working", () => {
     // Chest press, 16 Nov: 11 · 10 · 7 at 60 kg, RIR 0 on the last; 11 Nov 10 · 9 · 7, RIR 0.
-    // The old gate stepped down to 57,5 kg; both sessions topped the range: one step up.
+    // The old gate stepped down to 57,5 kg. The load holds (on 20 Nov he did 11 · 10 · 8 at
+    // 60 kg): never down, and up only when every set is at the top (Q-103 (a)).
     const kg = (reps: number, rir: number | null = null) => set(reps, "60", { rir });
     expect(
       nextTarget(
@@ -155,7 +165,7 @@ describe("nextTarget: gated by reps left (v1 ADR-0049)", () => {
         [kg(11), kg(10), kg(7, 0)],
         [kg(10), kg(9), kg(7, 0)],
       ),
-    ).toMatchObject({ reason: "add_load", loadKg: "62.5" });
+    ).toMatchObject({ reason: "hold", loadKg: "60" });
   });
   it("an isolation exercise's last set may go to failure", () => {
     const s = [

@@ -153,6 +153,45 @@ task 8, his to settle there.
   in the cestino and are read by nothing). Kept for task 6: «Inizia» and its countdown
   (TR-15), «Come ti senti» as a section, `ExerciseSettings`, `window.confirm`. Undo:
   `git revert` of the commit «feat(gym): auto mode and the superset deleted».
+- **Task 5 (Q-103), 29 Nov — by replay on his 27 Nov export** (29 timed sessioni from
+  5 Oct; tools and both outputs in `LIFEOS/review/2026-11-29/gym/task5/`). Read whole
+  first: `progression.ts`, `advice.ts`, `plan.ts`, `warmups.ts`, their tests, `target.md`
+  §7.2 and §7.5 (his note (1) of 16 Nov and the fix of 17 Nov).
+
+  | on his sessioni | before | after |
+  |---|---|---|
+  | sets where the load is the one proposed (of 653) | 410 · 63 % | 428 · 66 % |
+  | of those: the reps exactly as proposed | 120 · 29 % | 167 · 39 % |
+  | of those: «as done or one more» | 224 · 55 % | 274 · 64 % |
+  | of those: asked two or more over what he did | 120 · 29 % | 66 · 15 % |
+  | of those: asked fewer than he did | 66 · 16 % | 88 · 21 % |
+  | exercises asked for more load · taken by him | 18 · 5 | 8 · 5 |
+  | exercises asked a ramp · done by him (of 225) | 124 · 42 | 47 · 31 |
+  | a ramp done where none was asked | 3 | 14 |
+  | ramp asked or not, as he did | 140 · 62 % | 195 · 87 % |
+
+  **The rules** (delta TR-03, TR-30, TR-31): the load stays → his last time set by set,
+  one more rep on the weakest set; the load goes up only when every set was at the top of
+  the range; a ramp, after four times of an exercise, only where he did one in at least
+  half of the last four.
+  **Decided by Claude inside Q-103 (a)** (`yc`; each undone by `git revert` of the commit
+  «feat(gym): the reps rule and the ramp by replay»): (1) *one more rep on the weakest
+  set, not on every set* — «on every set» scores 65 % «as done or one more» but still asks
+  two or more over on 26 %. It changes row 1 of his 16 Nov note as fixed on 17 Nov
+  (10 · 9 · 8 was → 11 · 10 · 9, now → 10 · 9 · 9); «never a plan under what he did» and
+  «the better of two days» are kept. (2) *The load-up rule of 17 Nov (Claude's then: first
+  set at the top twice) is replaced* by «every set at the top, once»: the weakest set + 1
+  is the road to it. (3) *The habit gives the ramp wherever the exercise comes*, not only
+  when it opens a muscle group.
+  **What the replay cannot give:** the load. On one set in three he lifts another load
+  than the last time's (up on 128 sets, down on 79), and no rule tried says when: after a
+  first set of 10 he went up 18 times of 86, after 12, 11 of 27. A signal for step 7.
+  **Effect on his data — his to see at stop B:** nothing stored changes, but a sessione's
+  voto is read against the proposal («progressione», TR-50), so **33 of his 44 voti move:
+  +9,3 on average (from −7 to +25)**; 27 Nov 55 → 78, 25 Nov 68 → 83, 20 Oct 82 → 75.
+  The list: `task5/votes-before.json`, `votes-after.json`.
+  **Not checked:** one known session's proposal against the live app (the replay's output
+  with the old code is byte for byte the study's `replay.json`; the app was not opened).
 
 ## Questions for stop A (answered: §6)
 Q-101 the gym's shape · Q-102 what leaves · Q-103 the proposals · Q-104 the run · Q-105 Legs.

@@ -9,7 +9,7 @@
 3. [x] His «yc» on stop A written (proposal §6), the delta's rows, OBJ-77, ACT-13, ACT-14.
 4. [x] Q-102: auto mode and the superset deleted, code and spec words (TR-14, TR-16, TR-17);
    tests citing them removed with them. No look changed but what leaves.
-5. [ ] Q-103: the ramp by his last four times (TR-03), the reps rule (TR-30, TR-31), by
+5. [x] Q-103: the ramp by his last four times (TR-03), the reps rule (TR-30, TR-31), by
    replay on his 29 sessioni; the numbers before and after in the proposal. Tests citing
    TR-03, TR-30, TR-31.
 6. [ ] Q-101: the files left unread (§1), a photo of the gym as it is, the plan; the

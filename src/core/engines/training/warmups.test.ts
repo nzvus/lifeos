@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_RAMP, learnRamp, opensGroup, warmupSets } from "./warmups";
+import { DEFAULT_RAMP, learnRamp, opensGroup, rampHabit, warmupSets } from "./warmups";
 
 // Ramps as logged in the export of 29 Oct (warm-up loads before a first work set).
 const ramp = (work: number, warm: [number, number][]) => [
@@ -95,6 +95,18 @@ describe("warm-ups (session.md §5.1)", () => {
     ]);
   });
 
+  it("after four times his habit decides: a ramp in half of the last four, or none (TR-03)", () => {
+    expect(rampHabit([2, 0, 3])).toBeNull();
+    expect(rampHabit([0, 0, 3, 0, 2])).toBe(true);
+    expect(rampHabit([3, 3, 0, 0, 0, 2])).toBe(false);
+    const w = { workKg: 60, step: 2.5, ramp: DEFAULT_RAMP, heaviestToday: null };
+    // He never warms it up: nothing, even when it opens its muscle group.
+    expect(warmupSets({ ...w, opens: true, habit: false })).toEqual([]);
+    // He always does: the ramp, even after another exercise for the same muscles.
+    expect(warmupSets({ ...w, opens: false, habit: true })).toEqual(
+      warmupSets({ ...w, opens: true }),
+    );
+  });
   it("no ramp for light or bodyweight work", () => {
     const p = { step: 1, ramp: DEFAULT_RAMP, opens: true, heaviestToday: null };
     expect(warmupSets({ ...p, workKg: 1.5 })).toEqual([]);

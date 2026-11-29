@@ -20,6 +20,7 @@ import {
   learnTiming,
   missingVolume,
   opensGroup,
+  rampHabit,
   REST_FLOOR,
   sessionParts,
   sessionSeconds,
@@ -180,6 +181,7 @@ export default async function GymPage({
               new Set(others.map((o) => musclesOf(o.item?.id)[0] ?? "")),
             ),
             heaviestToday: heaviest.length ? Math.max(...heaviest) : null,
+            habit: rampHabit(h.map((x) => x.sets.filter((t) => t.warmup).length)),
           }).map((w) => ({ reps: w.reps, loadKg: String(w.loadKg) }));
     scored.push(one);
     return {

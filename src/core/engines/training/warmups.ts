@@ -7,7 +7,10 @@
  * exist (the median % of the first work set per step), else the evidence
  * default: a light set and one near the work load (Ribeiro 2020, 2021).
  * A later exercise for warmed muscles gets one approach set only when it is
- * much heavier than anything those muscles moved today. Pure.
+ * much heavier than anything those muscles moved today. Once he did an
+ * exercise four times, his own habit decides instead (TR-03, Q-103 (a),
+ * 29 Nov: by replay on his 29 sessions the rule above asked a ramp on 124
+ * exercises and he did 42). Pure.
  */
 import { median } from "./stats";
 
@@ -52,6 +55,20 @@ export function learnRamp(sessions: readonly (readonly PastSet[])[]): RampStep[]
   }));
 }
 
+/** Past times of an exercise before his own habit decides its ramp. */
+export const HABIT_TIMES = 4;
+
+/**
+ * Does he warm this exercise up? From the warm-up sets of each past time, oldest first: true
+ * when he did one in at least half of the last four, false when in fewer; null with fewer
+ * than four past times (the generated rule decides).
+ */
+export function rampHabit(pastWarmups: readonly number[]): boolean | null {
+  if (pastWarmups.length < HABIT_TIMES) return null;
+  const warmed = pastWarmups.slice(-HABIT_TIMES).filter((n) => n > 0).length;
+  return warmed * 2 >= HABIT_TIMES;
+}
+
 /** Does this exercise open a muscle group today? Its primary group against those done before it. */
 export function opensGroup(
   primary: string | null,
@@ -64,6 +81,7 @@ export function opensGroup(
  * The warm-up sets before the first work set, lightest first. `heaviestToday`
  * is the heaviest load already used today on any of the exercise's muscle
  * groups (null when none): it decides the approach set of a later exercise.
+ * `habit` (`rampHabit`): true gives the ramp wherever the exercise comes, false gives nothing.
  */
 export function warmupSets(p: {
   workKg: number | null;
@@ -71,14 +89,16 @@ export function warmupSets(p: {
   ramp: readonly RampStep[];
   opens: boolean;
   heaviestToday: number | null;
+  habit?: boolean | null;
 }): WarmupSet[] {
   const { workKg, step } = p;
-  if (workKg === null || !(workKg >= 2 * step)) return [];
-  const steps = p.opens
-    ? p.ramp
-    : p.heaviestToday !== null && workKg > APPROACH_OVER * p.heaviestToday
-      ? [APPROACH]
-      : [];
+  if (workKg === null || !(workKg >= 2 * step) || p.habit === false) return [];
+  const steps =
+    p.habit || p.opens
+      ? p.ramp
+      : p.heaviestToday !== null && workKg > APPROACH_OVER * p.heaviestToday
+        ? [APPROACH]
+        : [];
   const out: WarmupSet[] = [];
   for (const s of steps) {
     const loadKg = Math.floor((workKg * s.pct) / step) * step;

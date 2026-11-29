@@ -18,6 +18,37 @@ export function guideOf(pattern: string | null | undefined): Guide | null {
   return pattern && pattern in GUIDES ? GUIDES[pattern as keyof typeof GUIDES] : null;
 }
 
+/**
+ * TR-31 (Q-103 (a), 29 Nov): when the load stays, the sets are his last time's, each with
+ * its own load and reps — the better of his last two times where that set had the same load
+ * (one bad day never lowers the plan) — and, with `plus`, one more rep on the weakest set
+ * (the first of the lowest) while it is under the top of the range. Null when a set of the
+ * last time has no reps (a timed one): the caller keeps the old spread.
+ */
+export function asLastTime(
+  last: readonly LastSet[],
+  before: readonly LastSet[] | undefined,
+  top: number,
+  plus: boolean,
+): ProposedSet[] | null {
+  const work = last.filter((s) => !s.warmup);
+  if (work.length === 0 || work.some((s) => s.reps === null)) return null;
+  const prior = (before ?? []).filter((s) => !s.warmup);
+  const kg = (s: LastSet) => (s.loadKg === null ? null : Number(s.loadKg));
+  const sets = work.map((s, i) => {
+    const b = prior[i];
+    const reps =
+      b && b.reps !== null && kg(b) === kg(s) ? Math.max(s.reps!, b.reps) : s.reps!;
+    return { reps, loadKg: s.loadKg, durationS: null };
+  });
+  if (plus) {
+    const least = Math.min(...sets.map((s) => s.reps));
+    const weakest = sets.find((s) => s.reps === least)!;
+    if (weakest.reps < top) weakest.reps += 1;
+  }
+  return sets;
+}
+
 export function proposeSets(
   pattern: string | null | undefined,
   last: readonly LastSet[] | undefined,

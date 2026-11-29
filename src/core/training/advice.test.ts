@@ -75,20 +75,49 @@ describe("what gym mode proposes for an exercise", () => {
     session("2026-10-01", sets("60", [10, 10, 9])),
   ];
 
-  it("the first set from the double progression, the next ones less the learnt drop", () => {
+  it("the load stays: his last time set by set, one more rep on the weakest set (TR-31)", () => {
     const a = adviseExercise({
       pattern: "horizontal_press",
       unilateral: false,
       history,
       timing,
     });
-    // 10/9/8 then 10/10/9 at 60 kg in a 6–10 range: the first set at the top and none under
-    // the range, twice → 62,5 kg (TR-30); his drop is 1 a set, so the LAST set sits at the
-    // bottom (6) and the first starts at 8 — never 9, 8, 7 at the old load (target.md §7.5).
+    // 10 · 10 · 9 at 60 kg in a 6–10 range: not every set at the top, so the load holds
+    // (TR-30) and the third set, the weakest, is asked one more.
+    expect(a.proposed.map((s) => [s.reps, s.loadKg])).toEqual([
+      [10, "60"],
+      [10, "60"],
+      [10, "60"],
+    ]);
+  });
+
+  it("every set at the top: one step up, the last set at the bottom of the range (TR-30)", () => {
+    const a = adviseExercise({
+      pattern: "horizontal_press",
+      unilateral: false,
+      history: [...history, session("2026-10-05", sets("60", [10, 10, 10]))],
+      timing,
+    });
+    // His drop is 1 a set (the median of his sessions): 8 · 7 · 6 at 62,5 kg.
     expect(a.proposed.map((s) => [s.reps, s.loadKg])).toEqual([
       [8, "62.5"],
       [7, "62.5"],
       [6, "62.5"],
+    ]);
+  });
+
+  it("his own loads, set by set: a set he did lighter stays lighter (TR-31, Q-103)", () => {
+    const mixed = [...sets("60", [10, 8]), ...sets("55", [8])];
+    const a = adviseExercise({
+      pattern: "horizontal_press",
+      unilateral: false,
+      history: [session("2026-10-01", mixed)],
+      timing,
+    });
+    expect(a.proposed.map((s) => [s.reps, s.loadKg])).toEqual([
+      [10, "60"],
+      [9, "60"],
+      [8, "55"],
     ]);
   });
 
@@ -103,9 +132,9 @@ describe("what gym mode proposes for an exercise", () => {
     // Drops 1, 2, 2 (newest first): his usual is 2, so no +30 s (Q-48 (a1), TR-11).
     expect(a.restS).toBe(80);
     expect(a.restChange).toBe(0);
-    // 40 s for 10 reps: 4 s a rep, its own; the first proposed set is 8 reps.
+    // 40 s for 10 reps: 4 s a rep, its own; the first proposed set is 10 reps.
     expect(a.secPerRep).toBe(4);
-    expect(a.setS).toBe(32);
+    expect(a.setS).toBe(40);
   });
 
   it("his note of 16 Nov (target.md §7.5, TR-30, TR-31): never a plan under what he did", () => {
@@ -116,8 +145,8 @@ describe("what gym mode proposes for an exercise", () => {
         history: h,
         timing,
       }).proposed.map((s) => s.reps);
-    // Row 1: 10 · 9 · 8 → 11 · 10 · 9, no longer 9 · 8 · 7.
-    expect(curl([session("2026-11-01", sets("14", [10, 9, 8]))])).toEqual([11, 10, 9]);
+    // Row 1: 10 · 9 · 8 → 10 · 9 · 9 (as done, one more on the weakest), no longer 9 · 8 · 7.
+    expect(curl([session("2026-11-01", sets("14", [10, 9, 8]))])).toEqual([10, 9, 9]);
     // Row 2: a worse day after a better one: the better first set (12) is the reference.
     expect(
       curl([
@@ -125,11 +154,11 @@ describe("what gym mode proposes for an exercise", () => {
         session("2026-11-05", sets("14", [10, 9, 8])),
       ])[0],
     ).toBe(12);
-    // Row 3: six sessions of 10 · 9 · 8: still 11 · 10 · 9, never the same plan going down.
+    // Row 3: six sessions of 10 · 9 · 8: still 10 · 9 · 9, never the same plan going down.
     const six = ["01", "03", "05", "07", "09", "11"].map((d) =>
       session("2026-11-" + d, sets("14", [10, 9, 8])),
     );
-    expect(curl(six)).toEqual([11, 10, 9]);
+    expect(curl(six)).toEqual([10, 9, 9]);
   });
 
   it("his R-291 (b): after a step down, no proposed set under the range (TR-30, TR-32)", () => {
@@ -150,8 +179,8 @@ describe("what gym mode proposes for an exercise", () => {
     expect(a.proposed.map((s) => s.reps)).toEqual([12, 10, 8]);
   });
 
-  it("his R-291 (b): a bodyweight exercise loses his usual reps a set (TR-31)", () => {
-    // Leg raises 12 · 10 · 9 again and again were proposed 13 · 13 · 13.
+  it("his R-291 (b): a bodyweight exercise keeps his own reps a set (TR-31)", () => {
+    // Leg raises 12 · 10 · 9 again and again were proposed 13 · 13 · 13: now 12 · 10 · 10.
     const bw = (reps: number[]) => sets("0", reps).map((x) => ({ ...x, loadKg: null }));
     const a = adviseExercise({
       pattern: "leg_raise",
@@ -159,7 +188,7 @@ describe("what gym mode proposes for an exercise", () => {
       history: ["01", "03", "05"].map((d) => session("2026-11-" + d, bw([12, 10, 9]))),
       timing,
     });
-    expect(a.proposed.map((s) => s.reps)).toEqual([13, 11, 10]);
+    expect(a.proposed.map((s) => s.reps)).toEqual([12, 10, 10]);
   });
 
   it("a session cut short does not lower the next: as many sets as the more of the last two", () => {
