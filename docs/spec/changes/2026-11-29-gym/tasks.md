@@ -22,10 +22,12 @@
        **Stop A again: his word on Q-110 and Q-114.**
    6c. [x] His word on Q-110 and Q-114 (§14): the ground is B, G, H; C, D, F redone as
        one control; VIS-111 «two lines of free text» and PAT-63 in the delta.
-   6d. [ ] The control's priority study (§15): per state, what it holds, order, size,
-       distance — on real pieces, no drawing. **Stop A of the control.**
+   6d. [x] The control's priority study (§15): per state, what it holds, order, size,
+       distance — photos of real pieces at 320, five states. **Stop A of the control:
+       his word on Q-115 and Q-116.**
    6e. [ ] After it: TR-07, TR-03 (Q-112 (a)) in the delta; the control as a kit piece in
-       `/kit` (photos at 320, measured); the screen from e55be759's box; `.k-live` and
+       `/kit` (photos at 320, measured; §15's weak points 1–3: the lit bar's ring, RIR in
+       view, the primary half the row); the screen from e55be759's box; `.k-live` and
        build 2 deleted; `Gym.tsx` split. **Stop B.**
 7. [ ] Q-105: the ciclo's tile (PL-52), where the ciclo shows on a current page.
 8. [ ] Q-104: the run its own thing (TR-40, its ORCA rows), `/aggiungi/attivita` deleted;

@@ -9,6 +9,8 @@ moved item goes under **Done** with the date and where it went (W-06). Write und
 answer, a change of mind, «do this first». The SessionStart hook prints the open ones.
 
 ## Needs your answer
+- **Q-115**, **Q-116** — the gym's control (where it sits; what − / + change at rest):
+  `changes/2026-11-29-gym/proposal.md` §15, page `LIFEOS/review/2026-11-29/gym/control/index.html`.
 
 
 ## Ready, in order
@@ -21,7 +23,7 @@ change, one PR, one look at whole screens, its old pages deleted at its end:
 2. ~~**The count of the day, as tables**~~: done 29 Nov (`archive/2026-11-29-count-of-day`; MOD-65).
 3. ~~**Movimento**~~: done 29 Nov (`archive/2026-11-29-movimento`; #416, #417; his «yc» at
    stop B). What it left is carried by name to steps 5 and 7 below.
-4. **The gym** (change `2026-11-29-gym`, open: both builds of the screen and the usability study's frames refused; the ground settled 29 Nov — the cube, the chips, the voto, the whole screen; next the control's priority study; Q-101…Q-114 answered), from a study of his place in a session. Carries: *the run* (Q-95 (a); his 29
+4. **The gym** (change `2026-11-29-gym`, open: both builds of the screen and the usability study's frames refused; the ground settled 29 Nov — the cube, the chips, the voto, the whole screen; the control's priority study shown 30 Nov, Q-115 and Q-116 open; Q-101…Q-114 answered), from a study of his place in a session. Carries: *the run* (Q-95 (a); his 29
    Nov: «le corse sono fatte veramente male… Mi facevano loggare il tempo due volte e poteva
    entrare in conflitto. Poi magari il tempo della sessione era qualche secondo… ma di fatti
    la corsa durava molto di più e magari aveva anche più dati, magari l'altitudine massima

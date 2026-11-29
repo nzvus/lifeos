@@ -595,9 +595,86 @@ say-when-to-change-chat, corrected.)
 e55be759; Q-111 (a), Q-112 (a), Q-113 (a). **What is open:** the control (§15, to write:
 the priority study), shown as real pieces before the screen.
 
+## 15. The control's priority study (30 Nov) — his §14, points 3–5
+His word: a bare «yc» in a new chat, no question open: read as «go on to stop A of the
+control» (memory yc-with-no-question-open). Page:
+`LIFEOS/review/2026-11-29/gym/control/index.html` — **photos of the real app only**: a
+throwaway worktree of e55be759 (build 1's box, outside the repo, deleted after), his
+export, a Push started locally, one screen of 320 × 640 per state. Nothing on the branch.
+**Read whole for it:** the handoff; this proposal §8–§14; `delta.md`, `tasks.md`;
+`.claude/rules/design.md`, `kit.md`, `features.md`; the `verify` skill; VIS-109, VIS-110,
+VIS-111; e55be759's `Gym.tsx`, `gym-live.ts`, `gym-tiles.ts`; the kit `Timer`, `FactRow`,
+`ActionRow`, the dock's step tile (`Dock.tsx` `Above`, `.k-docktile`, `.k-step`),
+`.k-gstate`, `.k-pagefoot`, `.k-box.bands`; build 1's photo; memories
+usability-study-before-a-screen, rule 10, photograph-every-piece, fewer-photos,
+no-active-motion-on-touch, local-signed-in-screenshots. **Not read:** `Cube.tsx` (its
+lit bar is named, not designed), `warmups.ts` (Q-112 (a) is 6e's), `model.md`.
+
+**The lines it rests on.** His §14: «bisogna creare una cosa di controllo… lo sfondo
+principale sia B, G, H… D, C, F vanno rifatti perché riguardano tutto il controllo.
+Magari hanno anche delle informazioni di altre cose, però va fatto uno studio un po' più
+di priorità». His §12: «riprendere lo stile del tipo, aggiungere una UI più da controllo,
+da sessione live e basta… tasti enormi inutili». VIS-110: «the more often used and the
+more important sit first and larger». PAT-63 (delta): «its controls are the kit's size…
+never enlarged; every text in a tile». Design.md 1: «a proposal is the real app».
+
+**The priority** (§11's counts → the place in the control):
+| what his hand or eye does | how often | in the control |
+|---|---|---|
+| start · end a set | 24 + 24 a session | **V** the one primary, lowest (the thumb), its word by state |
+| change the reps | 65 % of sets | **S** «ripetizioni − n +», first, always in view |
+| change the load | 40 % of sets | **S** «carico − n +», one load step a tap |
+| the clock | every set and rest | **R** first tile, the only large number |
+| compare | every set | **R** before a set what to beat (last time, record), after it how it went |
+| another exercise | 8 a session | not in the control: the ground's chips (G) |
+| RIR | 116 of 925 sets | **R** one tile after an exercise's last set |
+| warm-up ±, a set ±, salta, cambia, aggiungi, finisci, elimina | ≤ 3 % · once | **V** after the primary, sideways |
+From those shares a set costs 2 + 1,04 (reps) + 0,40 (load) taps: about 83 a session of
+24 sets at the least (the builds: about 160; §11). Not measured on a phone.
+
+**Options weighed.** (1) §13's C, D, F as three rows of the box — refused (§14: «vanno
+rifatti»). (2) The kit `Timer` as it is (44 px clock, a bar, a help line) with keys under
+it — a block as tall as §11's frames, «tasti enormi». (3) The control on top, the ground
+under: the clock near the eye, the primary the farthest thing from the thumb, the cube
+pushed to 205 px (photographed, Q-115 (b)). (4) **Taken: one band fixed at the foot, in
+the state's tint** (`.k-gstate` set · rest), three rows of existing pieces — **R** a
+`FactRow` (clock · facts), **S** the lit set's two step tiles (the dock's, reused: one
+kit piece for both, design.md 4), **V** the box's `ActionRow` with its one primary. The
+ground (B, G, H) scrolls under it. It is one thing because it has one frame, one tint
+that says the state, and every key in it acts on one lit set.
+
+**The five states, as photographed** (measured at 320 × 640: the band 185 px, 29 %; − / +
+drawn 32 and touched 44; keys 36 high; the page 640–646 px, so no scroll to do a set):
+prima (the first set's numbers, «come ti senti») · serie (the set's clock, last time,
+record; «Serie fatta» · «Annulla») · pausa (rest «di» its length, appena fatta, against
+the last time, record; − / + on the next set; primary «Serie n») · after the last set
+(RIR; the cube already on the next exercise) · a past set lit (R says which; − / + save
+at each tap with its times kept — tried: 10 → 11; «Fatto» · «Togli»).
+
+**The five weak points (critic pass, on the photos).**
+1. The lit set is not marked on the cube in any state: − / + have no visible target but
+   the words. To build: a ring on its bar (`Cube`).
+2. Row R is cut at 320: after the clock one tile fits; RIR is off the screen. To build:
+   the clock's tile narrower, RIR second when it shows.
+3. «Serie 2» is 66 px wide: the most used key is the smallest of its row (against
+   VIS-110). To build: the primary takes half the row.
+4. The throwaway's own: the clock's label touches its tile's top in «serie»; row S is
+   10 px more inset than R and V; the band's place needs one positioning rule the kit
+   does not have (the only thing not from an existing piece).
+5. Old pieces on the photos, named there: «Riscaldamento» / «Senza riscaldamento» (Q-112
+   (a) not built), the wide «?» tile, the trash beside «Fatto», no bar for a warm-up.
+And of the study: «reps before "Serie fatta"» is still a guess (Q-116); nothing was tried
+with a thumb.
+
+## Questions for stop A of the control
+- **Q-115** Where the control sits: (a) **fixed at the foot** (Claude's pick: the thumb,
+  one place in every state) · (b) on top, the ground under it · (c) another way, his words.
+- **Q-116** At rest, what − / + change: (a) **the next set** (Claude's pick: the load is
+  decided before a set, the reps before «Serie fatta»; the set just done by a tap on its
+  bar) · (b) the set just done, until the next one starts.
+
 ## Questions for stop B
-Q-106…Q-114 are answered (§9, §10, §12, §14). Next: the control's priority study (§15),
-its own stop A.
+Q-106…Q-114 are answered (§9, §10, §12, §14).
 
 ## Questions for stop A (answered: §6)
 Q-101 the gym's shape · Q-102 what leaves · Q-103 the proposals · Q-104 the run · Q-105 Legs.
@@ -614,5 +691,6 @@ script is asked apart).
 - **Stop A of the screen (the usability study, §11):** refused as drawn (§12).
 - **Stop A again (the standards, §13):** passed in part 29 Nov (§14): the ground is B, G,
   H; the control is redone.
-- **Stop A of the control (§15, the priority study):** his word on it, shown on real
-  pieces; then its piece in `/kit`, then the screen; stop B.
+- **Stop A of the control (§15, the priority study):** shown 30 Nov on real pieces
+  (five states at 320); **his word on Q-115 and Q-116**; then its piece in `/kit`, then
+  the screen; stop B.
