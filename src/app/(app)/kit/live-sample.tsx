@@ -1,9 +1,10 @@
 "use client";
 /**
- * A live activity's control in the gallery (PAT-63; his §16, Q-119 (a)): the strip that goes
- * over the type's Box — mid-way, and over — and the foot that goes under it, in each state:
- * before the first set, a set running, a rest, a past set lit. The − / + work; the clocks
- * stand still, so the photos do.
+ * A live activity's control in the gallery (PAT-63; his §16, §20, Q-119 (a), Q-125 (1)): the
+ * strip that goes over the type's Box — mid-way with its second line, and over — and the
+ * foot that goes under it, in each state: before the first set (green: go), a set running
+ * (the type's colour), a rest (dim, filling), a rest over (green again), a past set lit.
+ * The − / + work; the clocks stand still, so the photos do.
  */
 import { useState } from "react";
 import {
@@ -13,6 +14,7 @@ import {
   FactRow,
   LiveFoot,
   LiveStrip,
+  StepTiles,
   type LivePart,
 } from "@lifeos/kit";
 
@@ -38,6 +40,7 @@ function useSteps() {
       key: "reps",
       label: "ripetizioni",
       shown: String(reps),
+      was: "10",
       ...(reps > 1
         ? { less: { aria: "ripetizioni: una meno", onClick: () => setReps(reps - 1) } }
         : {}),
@@ -47,12 +50,34 @@ function useSteps() {
       key: "kg",
       label: "carico",
       shown: F.num(kg, "kg"),
+      was: "30",
       ...(kg > 0
         ? { less: { aria: "carico: 2,5 kg meno", onClick: () => setKg(kg - 2.5) } }
         : {}),
       more: { aria: "carico: 2,5 kg più", onClick: () => setKg(kg + 2.5) },
     },
   ];
+}
+
+/** The wait's length among the keys: − / + 15 s. */
+function Rest() {
+  const [s, setS] = useState(90);
+  return (
+    <StepTiles
+      label="pausa"
+      steps={[
+        {
+          key: "rest",
+          label: "pausa",
+          shown: F.clock(s),
+          ...(s > 15
+            ? { less: { aria: "pausa: 15 secondi in meno", onClick: () => setS(s - 15) } }
+            : {}),
+          more: { aria: "pausa: 15 secondi in più", onClick: () => setS(s + 15) },
+        },
+      ]}
+    />
+  );
 }
 
 export function LiveSample() {
@@ -66,14 +91,21 @@ export function LiveSample() {
         count={{ label: "serie", shown: "10 di 27" }}
         parts={PARTS}
         out={{ label: "Finisci", onClick: none }}
+        note={{ hue: "shoulders", name: "deltoidi laterali", left: "≈ 27 min" }}
       />
       <LiveStrip
         label="La sessione finita"
         count={{ label: "serie", shown: "24 di 24" }}
         parts={PARTS.filter((p) => !p.off).map((p) => ({ ...p, done: 1, now: false }))}
       />
-      <LiveFoot label="Prima della prima serie" steps={steps} stepsLabel="serie 1 di 3">
+      <LiveFoot
+        label="Prima della prima serie"
+        fam="train"
+        steps={steps}
+        stepsLabel="serie 1 di 3"
+      >
         <ClockKey label="Serie 1" onClick={none} />
+        <Rest />
         <ActionRow
           actions={[
             { key: "w", label: "+ Riscaldamento", onClick: none },
@@ -82,12 +114,13 @@ export function LiveSample() {
           ]}
         />
       </LiveFoot>
-      <LiveFoot label="Una serie" tone="set" steps={steps} stepsLabel="serie 2 di 3">
-        <ClockKey label="Serie fatta" clock="0:34" onClick={none} />
+      <LiveFoot label="Una serie" fam="train" steps={steps} stepsLabel="serie 2 di 3">
+        <ClockKey label="Serie fatta" clock="0:34" tone="work" onClick={none} />
         <ActionRow actions={[{ key: "x", label: "Annulla", onClick: none }]} />
       </LiveFoot>
-      <LiveFoot label="Una pausa" tone="rest" steps={steps} stepsLabel="serie 3 di 3">
-        <ClockKey label="Serie 3" clock="1:21" share={0.28} onClick={none} />
+      <LiveFoot label="Una pausa" fam="train" steps={steps} stepsLabel="serie 3 di 3">
+        <ClockKey label="Serie 3" clock="1:21" share={0.28} tone="wait" onClick={none} />
+        <Rest />
         <ActionRow
           actions={[
             { key: "a", label: "Aggiungi", onClick: none },
@@ -96,12 +129,22 @@ export function LiveSample() {
         />
       </LiveFoot>
       <LiveFoot
+        label="Una pausa finita"
+        fam="train"
+        steps={steps}
+        stepsLabel="serie 3 di 3"
+      >
+        <ClockKey label="Serie 3" clock="+0:12" onClick={none} />
+        <Rest />
+        <ActionRow actions={[{ key: "a", label: "Aggiungi", onClick: none }]} />
+      </LiveFoot>
+      <LiveFoot
         label="Una serie già fatta"
-        tone="rest"
+        fam="train"
         steps={steps}
         stepsLabel="serie 1 di 3"
       >
-        <ClockKey label="Fatto" clock="+0:12" onClick={none} />
+        <ClockKey label="Fatto" clock="0:48" share={0.5} tone="wait" onClick={none} />
         <FactRow facts={[{ key: "rir", label: "RIR", shown: "2" }]} label="RIR" />
         <ActionRow
           actions={[

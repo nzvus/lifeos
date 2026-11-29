@@ -9780,6 +9780,7 @@ body > .k-page {
   border-radius: 3px 3px 0 0;
 }
 .k-cubepart .last {
+  bottom: var(--lh);
   left: -3px;
   right: -3px;
   height: 2px;
@@ -10188,10 +10189,14 @@ body > .k-page {
 .k-cubesets.wide .plan.only .rp {
   color: var(--ink);
 }
+/* zoomed, the last time is a faint bar behind the column, its top the dotted stroke the
+   tile «l'ultima volta» has (his §20) */
 .k-cubesets.wide .last {
-  height: 2px;
-  border-radius: 1px;
-  background: color-mix(in srgb, var(--ink) 45%, transparent);
+  bottom: 0;
+  height: var(--lh);
+  border-top: 2px dotted color-mix(in srgb, var(--ink) 60%, transparent);
+  border-radius: 4px 4px 0 0;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
 }
 /* the load over its bar, the reps in it, the RIR as dots: the numbers a pick brings (§289) */
 .k-cubesets.wide .ld {
@@ -10445,7 +10450,43 @@ body > .k-page {
   min-width: 0;
   padding: 0 8px;
 }
-.k-liveadv > span {
+.k-liveadv > .segs {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+/* with its second line: the part of now in its colour, the time left */
+.k-liveadv.noted {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 8px;
+}
+.k-liveadv.noted > .segs {
+  flex: 0 0 auto;
+}
+.k-liveadv.noted > .segs > span {
+  height: 8px;
+}
+.k-liveadv > .cap {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: var(--fs-b4);
+  line-height: 1;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.k-liveadv > .cap > b {
+  overflow: hidden;
+  font-weight: 600;
+  color: var(--mu, var(--ink));
+  text-overflow: ellipsis;
+}
+.k-liveadv > .segs > span {
   flex: var(--n) 1 0;
   min-width: 4px;
   height: 12px;
@@ -10453,17 +10494,17 @@ body > .k-page {
   background: color-mix(in srgb, var(--mu, var(--muted)) 28%, transparent);
   overflow: hidden;
 }
-.k-liveadv > span > i {
+.k-liveadv > .segs > span > i {
   display: block;
   width: var(--v);
   height: 100%;
   background: var(--mu, var(--muted));
 }
-.k-liveadv > span.now {
+.k-liveadv > .segs > span.now {
   outline: 1.5px solid var(--ink);
   outline-offset: 1.5px;
 }
-.k-liveadv > span.off {
+.k-liveadv > .segs > span.off {
   opacity: 0.3;
 }
 /* the set the keys act on, ringed on its column of the cube */
@@ -10471,7 +10512,8 @@ body > .k-page {
   border-radius: 6px;
   box-shadow: inset 0 0 0 2px var(--ink);
 }
-/* under: the control, stuck to the screen's foot, in the state's tint (the timer's own) */
+/* under: the control, stuck to the screen's foot on the page's own ground — no band, the
+   strip's tiles, the key the only colour (his §20, Q-125 (1)) */
 .k-livefoot {
   display: flex;
   flex-direction: column;
@@ -10494,17 +10536,28 @@ body > .k-page {
 .k-page:has(+ .k-nav) > .k-livefoot {
   margin-bottom: 0;
 }
-.k-livefoot.set {
-  background: color-mix(in srgb, var(--muscle-chest) 11%, var(--paper));
+/* the last time by a number: the dotted stroke of «the last time», then the number, faint */
+.k-docktile .was {
+  margin-left: 6px;
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--ink) 62%, transparent);
 }
-.k-livefoot.rest {
-  background: color-mix(in srgb, var(--macro-fat) 11%, var(--paper));
+.k-docktile .was::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  margin-right: 4px;
+  border-top: 2px dotted color-mix(in srgb, var(--ink) 45%, transparent);
+  vertical-align: middle;
 }
 .k-livefoot > .k-dockrow {
   gap: 6px;
   padding: 0;
 }
-/* the keys: the clock first, at least 58 % of the row; the rare verbs after it, sideways */
+/* the keys: the clock first, at least 54 % of the row; then the wait's length, the rare
+   verbs after it, sideways */
 .k-livekeys {
   display: flex;
   align-items: center;
@@ -10553,7 +10606,7 @@ body > .k-page {
   flex: 1 0 auto;
   justify-content: space-between;
   gap: 12px;
-  min-width: 58%;
+  min-width: 54%;
   height: var(--touch);
   padding-inline: 14px;
   white-space: nowrap;
@@ -10567,4 +10620,45 @@ body > .k-page {
   font-family: var(--font-display);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+/* the key's colour is the state (his §20: «un cambio di colori»): green — a tap starts;
+   dim, filling in the type's colour — he waits; the type's colour — he works */
+.k-btn.primary.k-clockkey.work {
+  border-color: var(--fam, var(--herb));
+  background: var(--fam, var(--herb));
+}
+.k-btn.primary.k-clockkey.wait {
+  border-color: color-mix(in srgb, var(--fam, var(--herb)) 70%, transparent);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--fam, var(--herb)) 46%, var(--sheet)) var(--share),
+    color-mix(in srgb, var(--fam, var(--herb)) 13%, var(--sheet)) var(--share)
+  );
+  color: var(--ink);
+}
+/* the wait's length among the keys: a step tile as high as the key (Q-123 (a)) */
+.k-livekeys > .k-dockrow {
+  flex: 0 0 auto;
+  padding: 0;
+  overflow: visible;
+}
+.k-livekeys > .k-dockrow > .k-docktile {
+  flex: 0 0 124px;
+  box-sizing: border-box;
+  height: var(--touch);
+  padding-top: 2px;
+  line-height: 1;
+}
+.k-livekeys > .k-dockrow > .k-docktile > .k-factlabel {
+  line-height: 12px;
+}
+.k-livekeys > .k-dockrow > .k-docktile > .k-step,
+.k-livekeys > .k-dockrow > .k-docktile > .k-step > button {
+  height: 28px;
+  min-height: 0;
+}
+/* drawn 28 high, touched at 44 (PRD-12) */
+.k-livekeys > .k-dockrow > .k-docktile > .k-step > button::before {
+  inset: -8px 0;
 }

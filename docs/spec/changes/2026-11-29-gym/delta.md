@@ -36,8 +36,18 @@ and TR-31 (the reps rule) got their text at task 5, picked by the replay (propos
   voto's row, one tile**: the criterion that lost most points and what to do about it,
   with «?» small at its end, the way to «Come valutiamo» (PAT-51; his §16, Q-121 (a)) —
   no «?» key of its own. [Q-101 (a) as answered at stop B, then §12, §14, §16, §18]
-  — Today: built (kit `LiveStrip`, `LiveFoot`, `ClockKey`, `StepTiles`, the `Cube`'s
-  `mark`, `InfoTile`'s `why`; `features/training/Gym.tsx`, `gym-control.ts`).
+  **The look** (his §20, his «yc» on Q-125 (1), §23): the control stands on the page's
+  own ground — no band, no state tint — with the strip's tiles; **the key's colour is the
+  state**: dim and filling in the type's colour while he waits, green when a tap starts
+  (before a serie, and from the instant the wait is over, counting up), the type's colour
+  while he works (VIS-85: still the one filled primary). The strip has a second line: the
+  part of now by name in its colour, and the time left. **The last time is behind and
+  beside the present**: a faint bar with a dotted top behind each column of the cube
+  (done and to do), and after each number's name on the lit serie's step tiles
+  («···· 10»). **The wait's length is a step tile after the key** (Q-123 (a)).
+  — Today: built (kit `LiveStrip` with `note`, `LiveFoot`, `ClockKey` with `tone`,
+  `StepTiles` with `was`, the `Cube`'s `mark` and last-time bar, `InfoTile`'s `why`;
+  `features/training/Gym.tsx`, `gym-control.ts`).
 - **TR-03** (domains/training.md §1, Z5; OBJ-06) **Warm-ups are generated**, skippable. An
   exercise he did at least four times gets a ramp only when he did one in at least half of
   its last four times. An exercise with fewer past times: a ramp when no exercise done
@@ -65,7 +75,12 @@ and TR-31 (the reps rule) got their text at task 5, picked by the replay (propos
   when it is done again; no other serie's times or the running rest move. At rest − / +
   act on the next serie (Q-116 (a)). [Q-101 (a); Q-116, Q-120] — Today: built
   (`Gym.tsx`: «Rifai» is kept on the phone until the serie is done again, then saved in
-  its own place; a reload before that leaves the serie as it was).
+  its own place; a reload before that leaves the serie as it was). **The pausa's length
+  is his** (his §20, Q-123 (a)): shown after the key and stepped 15 s a tap (15 s to 10
+  min); it is the esercizio's own rest (`restS`, kept for it from then on), and the pausa
+  that runs follows when it is that esercizio's. No countdown before a serie. The strip's
+  time left: each working serie to do at his own seconds a rep, the pausa after it, the
+  change between esercizi (`secondsLeft`; warm-ups not counted).
 - **TR-30** (domains/training.md §4, Z5; OBJ-06) **Proposal** for an exercise (MOD-51):
   double progression on its movement pattern's guide (`GUIDES`). **The load goes up one
   step** when every working set of his last session was at one load and reached the top of

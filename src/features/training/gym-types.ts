@@ -73,6 +73,8 @@ export type GymActions = {
   /** «Elimina la sessione»: to the trash. */
   remove: (sessionId: string) => Promise<void>;
   readiness: (sessionId: string, value: number | null) => Promise<boolean>;
+  /** An esercizio's own rest, in seconds, kept for it (TR-07, Q-123 (a)). */
+  rest: (exerciseId: string, restS: number) => Promise<boolean>;
 };
 
 /** TR-07: before or between (idle), a serie running, a pausa. */

@@ -320,12 +320,13 @@ export async function setReadiness(
   return true;
 }
 
-/** An exercise's own rest and setup delay in seconds (null: learnt / the default). */
+/** An exercise's own rest and setup delay in seconds (null: learnt / the default; a field
+ * left out is not touched — the gym changes the rest alone, TR-07). */
 export async function saveExerciseSettings(
   db: Db,
   owner: Owner,
   exerciseId: string,
-  settings: { restS: number | null; setupS: number | null },
+  settings: { restS?: number | null; setupS?: number | null },
 ): Promise<boolean> {
   const [item] = await db
     .select({ id: catalogItems.id })
@@ -343,13 +344,14 @@ export async function saveExerciseSettings(
     ["restS", settings.restS, 600],
     ["setupS", settings.setupS, 60],
   ] as const) {
-    if (v !== null && (!Number.isInteger(v) || v < 0 || v > max)) return false;
+    if (v != null && (!Number.isInteger(v) || v < 0 || v > max)) return false;
   }
   await db.transaction(async (tx) => {
     for (const [field, v] of [
       ["restS", settings.restS],
       ["setupS", settings.setupS],
     ] as const) {
+      if (v === undefined) continue;
       if (v === null)
         await tx
           .delete(catalogValues)

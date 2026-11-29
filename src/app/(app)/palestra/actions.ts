@@ -23,6 +23,7 @@ import {
   readExercises,
   readRoutines,
   removeSet,
+  saveExerciseSettings,
   saveSet,
   setReadiness,
   startSession,
@@ -145,6 +146,21 @@ export async function readinessGym(
 ): Promise<boolean> {
   if (!UUID.test(sessionId)) return false;
   const done = await setReadiness(await getDb(), await requireOwner(), sessionId, value);
+  revalidatePath("/corpo/sessione", "layout");
+  return done;
+}
+
+/** An esercizio's own rest, changed from the gym (TR-07, Q-123 (a)): kept for that esercizio. */
+export async function restGym(exerciseId: string, restS: number): Promise<boolean> {
+  if (!UUID.test(exerciseId)) return false;
+  const done = await saveExerciseSettings(
+    await getDb(),
+    await requireOwner(),
+    exerciseId,
+    {
+      restS,
+    },
+  );
   revalidatePath("/corpo/sessione", "layout");
   return done;
 }

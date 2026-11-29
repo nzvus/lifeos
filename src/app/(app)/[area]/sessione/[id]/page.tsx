@@ -57,6 +57,7 @@ import {
   saveRoutineGym,
   removeGym,
   readinessGym,
+  restGym,
   tickSet,
   untickSet,
 } from "../../../palestra/actions";
@@ -316,6 +317,7 @@ export default async function GymPage({
           Math.min(120, Math.max(REST_FLOOR.warmup, timing.warmupRestS)),
         ),
         transitionS: Math.round(timing.transitionS),
+        secPerRep: timing.secPerRep,
         before: context ? contextFacts(context) : [],
         cube,
         toAdd,
@@ -335,6 +337,7 @@ export default async function GymPage({
         saveRoutine: saveRoutineGym,
         remove: removeGym.bind(null, session.day),
         readiness: readinessGym,
+        rest: restGym,
       }}
     />
   );

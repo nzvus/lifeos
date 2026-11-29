@@ -139,5 +139,8 @@ describe("timing, readiness and an exercise's own settings", () => {
       true,
     );
     expect((await readExercises(db, a))[0]).toMatchObject({ restS: null, setupS: 8 });
+    // TR-07: the gym changes the rest alone — the setup is not touched
+    expect(await saveExerciseSettings(db, a, bench, { restS: 105 })).toBe(true);
+    expect((await readExercises(db, a))[0]).toMatchObject({ restS: 105, setupS: 8 });
   });
 });

@@ -261,7 +261,9 @@ const bar = (s: CubeSet) =>
   (s.planned ? " planned" : "") +
   (s.record ? " record" : "");
 
-/** What stands behind a set on its column: the planned one dashed, the last time a faint tick. */
+/** What stands behind a set on its column: the planned one dashed, and the last time — a
+ * faint tick in the overview, a faint bar with a dotted top when zoomed (his §20: «in
+ * trasparenza… dietro i dati passati»). */
 function Behind({
   s,
   plan,
@@ -276,7 +278,9 @@ function Behind({
       {plan && !s.warmup && plan.work > 0 && (
         <span className="plan" style={{ height: yOf(plan.pct) }} />
       )}
-      {last?.pct != null && <span className="last" style={{ bottom: yOf(last.pct) }} />}
+      {last?.pct != null && (
+        <span className="last" style={{ "--lh": yOf(last.pct) } as CSSProperties} />
+      )}
     </>
   );
 }
@@ -545,6 +549,7 @@ function Focus({
               className={"col" + lit(p.sets.length + i)}
               {...tap(p.sets.length + i, x.label)}
             >
+              <Behind s={x} plan={undefined} last={p.last[p.sets.length + i]} />
               <span className="plan only" style={{ height: yOf(x.pct) }}>
                 <b className="ld">{x.load ?? x.label}</b>
                 {x.load && x.reps != null && <span className="rp">{x.reps}</span>}

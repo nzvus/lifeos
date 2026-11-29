@@ -11,7 +11,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 ## Needs your answer
 - **Q-117** *(W-28; the model, so «yc» does not take it)* A pasto's ingredient set under a genitore's share. (a) **recommended**: the genitore's line is turned back into its foods at the amounts he typed, the link ends, and the genitori row offers the nearest pasto that still fits (and, for figli, the same test the other way) — offered, never linked by itself; (b) the amount is refused as today, with a tile saying which genitore holds it and a key «stacca»; (c) the genitore stays and the difference is a minus line. Studied on his pasti (how many children are near another parent) before it is built, at step 5.
 - **Q-118** *(W-29; his data, so «yc» does not take it)* The six products of 29 Nov. (a) **recommended**: now, apart from the gym — a script like Q-99's: Clementine and Uova made new, the four that exist completed, every field filled (label first, then CREA/USDA for the micro, each source named), packs and prices from the receipt; dry-run on his newest export, the list shown to him, then he starts it; (b) at step 5, with the confezioni's new box.
-- **Q-125** *(gym, proposal §22; a look he has not approved, so «yc» takes it only as shown: pick 1)* The foot's ground, on the page `LIFEOS/review/2026-11-29/gym/look/index.html`: (1) **recommended**: no band — the page's own ground, the strip's tiles, the key the only colour · (2) the control as the box's twin · (3) the band kept, tinted by the sessione. With it: the letters A–E he would change or drop.
 - **Q-124** *(gym, proposal §20; a pattern, so «yc» does not take it)* «In trasparenza… i dati passati… vale per tutto»: (a) **recommended**: one rule for every instrument — the last time faint behind the present — shown first on the gym and one food instrument · (b) the gym only, for now.
 
 ## Ready, in order
@@ -469,6 +468,7 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 
 
 ## Done
+- **Q-125** — 30 Nov night, his «yc» (`changes/2026-11-29-gym/proposal.md` §23): (1) no band — the page's own ground, the strip's tiles, the key the only colour — with the ideas A–E as photographed. Built (§24). Undo: the delta's PAT-63 and TR-07 lines of that date.
 - **Q-123** — 30 Nov night, his «yc» (`changes/2026-11-29-gym/proposal.md` §21): (a) the planned rest shown and changed by the key (− 15 s / + 15 s), kept for that esercizio; no countdown before a set. Undo: the rest's tile and TR-07's line of the build.
 - **Q-119**, **Q-120**, **Q-121** — 30 Nov, his «yc» (`changes/2026-11-29-gym/proposal.md` §18): (a) each — the control of §17 built as kit pieces; «Rifai» puts a past set back «to do» in its place; the «?» is one tile, the lowest criterion and its advice. Undo: the delta's PAT-63 and TR-07 lines of 30 Nov.
 - **Q-115**, **Q-116** — 30 Nov, his word (`changes/2026-11-29-gym/proposal.md` §16, whole): the band of §15 refused; the control is split, keys under the cube, what informs (the way out, the session's advancement) over it; Q-116 (a) the next set, unless the new study changes it.

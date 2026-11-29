@@ -10,7 +10,7 @@ file counts it. A row here is a fact about the code, not a decision; the target 
 - components where a quantity, a time or a date is typed: **16**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **18**
 - components with an inline `style`: **7**
-- kit pieces no screen uses: **14** · components no route reaches: **0**
+- kit pieces no screen uses: **13** · components no route reaches: **0**
 
 ## 1. Where a quantity, a time or a date is typed
 One row per component. The target is one way to type each of them (VIS-86, PAT-13, PAT-61).
@@ -119,7 +119,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
 | `features/training/ActivitySheet.tsx` | 130 | Field | 1 input, 1 form | 1 |
-| `features/training/Gym.tsx` | 572 | ActionRow, ClockKey, Confirm, FactRow, Find, LiveFoot, LiveStrip, PlanBox | — | 1 |
+| `features/training/Gym.tsx` | 630 | ActionRow, ClockKey, Confirm, FactRow, Find, LiveFoot, LiveStrip, PlanBox, StepTiles | — | 1 |
 | `features/training/RoutineComposer.tsx` | 121 | Banner, Composer, Field, PageHeader | — | 5 |
 
 ## 3. Controls made by hand
@@ -208,6 +208,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `PageSwipe` | 2 | app/(app)/kit/swipe-sample.tsx, app/(app)/oggi/day-page.tsx |
 | `PartsBand` | 2 | app/(app)/oggi/day-page.tsx, app/(app)/kit/page.tsx |
 | `RangeNav` | 2 | app/(app)/[area]/andamento/[tracker]/page.tsx, app/(app)/oggi/andamento/page.tsx |
+| `StepTiles` | 2 | app/(app)/kit/live-sample.tsx, features/training/Gym.tsx |
 | `Unknown` | 2 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx |
 | `Andamento` | 1 | app/(app)/kit/andamento-sample.tsx |
 | `ContextLine` | 1 | features/gallery/Pieces.tsx |
@@ -237,7 +238,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `FitLine` | 0 | **no screen** (inside the kit only, or unused) |
 | `Recurrence` | 0 | **no screen** (inside the kit only, or unused) |
 | `SheetInline` | 0 | **no screen** (inside the kit only, or unused) |
-| `StepTiles` | 0 | **no screen** (inside the kit only, or unused) |
 | `Swipe` | 0 | **no screen** (inside the kit only, or unused) |
 | `TimeField` | 0 | **no screen** (inside the kit only, or unused) |
 | `Toast` | 0 | **no screen** (inside the kit only, or unused) |

@@ -2,13 +2,16 @@
 /**
  * Palestra (PAT-63, TR-07, OBJ-77; his 29–30 Nov, proposal §14, §16, §18): the whole screen, in
  * the sessione's own look, in three parts.
- * - **Over**, what informs (`LiveStrip`): «serie n di N», a segment per esercizio, «Finisci».
+ * - **Over**, what informs (`LiveStrip`): «serie n di N», a segment per esercizio, the muscle
+ *   of now in its colour and the time left, «Finisci».
  * - **The ground**: the sessione's own Box, open — its cube zoomed on the esercizio of now
  *   (done solid, to do dashed, the last time behind, PAT-106), **the lit serie ringed**; the
  *   exercises' chips; the voto's row; one tile with the criterion that lost most and what to
  *   do about it (Q-121 (a)).
- * - **Under**, fixed at the foot (`LiveFoot`): the lit serie's numbers as step tiles (− n +),
- *   then the one key that is the clock (`ClockKey`) and the rare verbs.
+ * - **Under**, fixed at the foot (`LiveFoot`): the lit serie's numbers as step tiles (− n +,
+ *   the last time faint beside each), then the one key that is the clock (`ClockKey`, its
+ *   colour the state), the pausa's length (− / + 15 s, kept for the esercizio) and the rare
+ *   verbs.
  * The lit serie is the next one; a tap on a done bar lights that one instead: − / + save at
  * each tap with its times kept (ACT-13), «Rifai» puts it back «to do» in its place (Q-120 (a)),
  * «Togli» takes it. Each set is saved the moment it ends; a reload resumes the set or the rest
@@ -25,6 +28,7 @@ import {
   LiveFoot,
   LiveStrip,
   PlanBox,
+  StepTiles,
   useToast,
   type BoxEntry,
   type CubeData,
@@ -37,11 +41,15 @@ import { FinishSheet } from "./FinishSheet";
 import {
   advance,
   keyClock,
+  keyTone,
   liveCube,
   lowestAdvice,
   rampChoices,
   rampStep,
+  restTile,
+  secondsLeft,
   stepTiles,
+  withLast,
 } from "./gym-control";
 import { gymVerbs } from "./gym-keys";
 import { asInput, nextSet, partIndex, partKey } from "./gym-live";
@@ -75,6 +83,8 @@ export function Gym({
     readiness: number | null;
     warmupRestS: number;
     transitionS: number;
+    /** His own seconds a rep (learnt): for the time left on the strip. */
+    secPerRep: number;
     /** What came before the session, each a tile (ATT-144). */
     before: Fact[];
     /** The session as its cube (PAT-106): every esercizio, what is done and what is proposed. */
@@ -114,6 +124,9 @@ export function Gym({
   // The lit serie's numbers as he changed them, for that serie only.
   const [typed, setTyped] = useState<Typed>({ key: "" });
   const [finding, setFinding] = useState<"add" | "swap" | null>(null);
+  // The pausa's length as he stepped it, by esercizio (Q-123 (a)): shown at once, saved on it.
+  const [restBy, setRestBy] = useState<Record<string, number>>({});
+  const restOf = (e: GymExercise) => restBy[e.entryId] ?? e.restS;
   const setStart = useRef<number | null>(null);
   const poi = usePoi({ actions, catalog, say });
 
@@ -226,12 +239,15 @@ export function Gym({
         setPhase({
           kind: "rest",
           from: Date.now(),
-          seconds: e.restS,
+          seconds: restOf(e),
           words: e.restWords,
         });
         return;
       }
-      const { next: to, ...rest } = afterSet(exercises, at, warm, session);
+      const after = afterSet(exercises, at, warm, session);
+      // the pausa he stepped on this esercizio, before the page reads it back
+      const { next: to, ...rest } =
+        after.seconds === x.restS ? { ...after, seconds: restOf(x) } : after;
       say(W.saved(warm) + " · " + x.name, async () => {
         if (await actions.untick(x.entryId, position)) {
           setJust(null);
@@ -298,6 +314,32 @@ export function Gym({
         : W.set(next.n, next.of)
       : "";
   const after = exercises.find((e, i) => i > at && open(e));
+  // the last time beside each number: that working serie of his last time (§20)
+  const li = past
+    ? past.d.warmup
+      ? -1
+      : nth(past) - 1
+    : next && !next.warmup
+      ? next.n - 1
+      : -1;
+  const shownSteps = withLast(
+    steps,
+    li >= 0 ? (past?.e ?? x)?.lastSets[li] : undefined,
+    perDb,
+  );
+  // the pausa's length, after the key: none while a serie runs or a past one is lit
+  const putRest = (seconds: number) => {
+    if (!x) return;
+    const was = restOf(x);
+    setRestBy({ ...restBy, [x.entryId]: seconds });
+    // the pausa that runs follows, when it is this esercizio's own
+    if (phase.kind === "rest" && phase.seconds === was) setPhase({ ...phase, seconds });
+    if (x.exerciseId)
+      void actions.rest(x.exerciseId, seconds).then((ok) => ok || setError(W.notSaved));
+  };
+  const rests =
+    live && x && !fixed && phase.kind !== "set" ? [restTile(restOf(x), putRest)] : [];
+  const nowPart = session.cube.parts[at];
   // after a reload: the last serie that ended, as the rest is rebuilt from it
   const lastEnded = exercises
     .flatMap((e) => e.done.map((d) => ({ e, d })))
@@ -453,6 +495,20 @@ export function Gym({
           count={{ label: W.count, shown: W.countOf(adv.made, adv.total) }}
           parts={adv.parts}
           {...(live ? { out: { label: W.finish, onClick: () => setEnding(true) } } : {})}
+          {...(live && nowPart?.groups[0]
+            ? {
+                note: {
+                  ...(nowPart.hue ? { hue: nowPart.hue } : {}),
+                  name: nowPart.groups[0],
+                  left: W.left(
+                    F.num(
+                      Math.round(secondsLeft(exercises, session, restOf) / 60),
+                      "min",
+                    ),
+                  ),
+                },
+              }
+            : {})}
         />
         <PlanBox
           entry={{
@@ -526,16 +582,18 @@ export function Gym({
       </section>
       <LiveFoot
         label={W.row}
-        {...(live && phase.kind !== "idle" ? { tone: phase.kind } : {})}
-        steps={steps}
+        fam={session.entry.fam}
+        steps={shownSteps}
         stepsLabel={label}
       >
         <ClockKey
           {...main}
           {...(live && time ? { clock: time } : {})}
           share={live ? share : 1}
+          {...(live && keyTone(phase, elapsed) ? { tone: keyTone(phase, elapsed)! } : {})}
         />
         {asked.length > 0 && <FactRow facts={asked} label={asked[0]!.label} />}
+        <StepTiles label={W.rest} steps={rests} />
         <ActionRow actions={verbs} />
       </LiveFoot>
       {ending && live && (

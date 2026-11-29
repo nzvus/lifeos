@@ -32,6 +32,23 @@ describe("A live activity's control (PAT-63: over the ground what informs, under
     ).not.toContain("<button");
   });
 
+  it("the strip's second line (his §20): the part of now by name in its colour, the time left — read, never tapped", () => {
+    const html = renderToStaticMarkup(
+      <LiveStrip
+        label="La sessione"
+        count={{ label: "serie", shown: "10 di 27" }}
+        parts={[{ key: "a", hue: "arms", size: 3, done: 0.5, now: true }]}
+        note={{ hue: "arms", name: "tricipiti", left: "≈ 13 min" }}
+      />,
+    );
+    expect(html).toContain('class="k-liveadv noted"');
+    expect(html).toContain(
+      '<span class="cap mu-arms"><b>tricipiti</b><span>≈ 13 min</span></span>',
+    );
+    expect(html).toContain('aria-label="serie 10 di 27, tricipiti, ≈ 13 min"');
+    expect(html).not.toContain("<button");
+  });
+
   it("the primary is the clock: its word what a tap does, its number the time, filled by the share", () => {
     const html = renderToStaticMarkup(
       <ClockKey label="Serie 2" clock="1:21" share={0.4} onClick={tap} />,
@@ -46,19 +63,27 @@ describe("A live activity's control (PAT-63: over the ground what informs, under
     expect(renderToStaticMarkup(<ClockKey label="x" busy onClick={tap} />)).toContain(
       "disabled",
     );
+    // its colour is the state (his §20): dim while he waits, the type's while he works
+    expect(
+      renderToStaticMarkup(<ClockKey label="Serie 2" tone="wait" onClick={tap} />),
+    ).toContain('class="k-btn primary k-clockkey wait"');
+    expect(
+      renderToStaticMarkup(<ClockKey label="Serie fatta" tone="work" onClick={tap} />),
+    ).toContain('class="k-btn primary k-clockkey work"');
   });
 
-  it("the foot: the lit thing's numbers as the dock's step tiles, then the keys; the state is its tint (VIS-05: drawn small)", () => {
+  it("the foot: the lit thing's numbers as the dock's step tiles, then the keys; no band, the type's colour for the key (Q-125 (1); VIS-05: drawn small)", () => {
     const html = renderToStaticMarkup(
       <LiveFoot
         label="La serie di adesso"
-        tone="rest"
+        fam="train"
         stepsLabel="serie 2 di 3"
         steps={[
           {
             key: "reps",
             label: "ripetizioni",
             shown: "12",
+            was: "10",
             less: { aria: "ripetizioni meno", onClick: tap },
             more: { aria: "ripetizioni più", onClick: tap },
           },
@@ -68,7 +93,9 @@ describe("A live activity's control (PAT-63: over the ground what informs, under
         <ClockKey label="Serie 2" clock="1:21" onClick={tap} />
       </LiveFoot>,
     );
-    expect(html).toContain('class="k-livefoot rest"');
+    expect(html).toContain('class="k-livefoot fam-train"');
+    // the last time beside the number's name, only where there is one
+    expect(html.match(/<i class="was">10<\/i>/g)).toHaveLength(1);
     expect(html.match(/k-docktile/g)).toHaveLength(2);
     expect(html.indexOf("k-docktile")).toBeLessThan(html.indexOf("k-clockkey"));
     expect(html).toContain('aria-label="ripetizioni meno"');

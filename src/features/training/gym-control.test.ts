@@ -3,6 +3,10 @@ import type { CubeData } from "@lifeos/kit";
 import {
   advance,
   keyClock,
+  keyTone,
+  restTile,
+  secondsLeft,
+  withLast,
   liveCube,
   lowestAdvice,
   rampChoices,
@@ -283,5 +287,67 @@ describe("the rare verbs by state (PAT-63, TR-07, ACT-15)", () => {
     expect(keys({ running: true })).toEqual(["cancel"]);
     expect(keys({ again: true })).toEqual(["cancel"]);
     expect(keys({ live: false })).toEqual(["remove"]);
+  });
+});
+
+describe("the look of the control (PAT-63, TR-07; his §20, Q-123 (a), Q-125 (1))", () => {
+  const rest = { kind: "rest" as const, from: 0, seconds: 100, words: "" };
+
+  it("the key's colour is the state: dim while the pausa runs, green from the instant it is over, the sessione's while a serie runs", () => {
+    expect(keyTone({ kind: "idle" }, 0)).toBeUndefined();
+    expect(keyTone({ kind: "set", from: 0 }, 12)).toBe("work");
+    expect(keyTone(rest, 99)).toBe("wait");
+    expect(keyTone(rest, 100.5)).toBeUndefined();
+  });
+
+  it("the last time beside each number of the lit serie, one dumbbell's load when so; nothing without one", () => {
+    const steps = stepTiles({
+      timed: false,
+      reps: 11,
+      dur: null,
+      kg: 15,
+      perDb: true,
+      stepKg: 1,
+      put: () => {},
+    });
+    expect(withLast(steps, { reps: 10, loadKg: "28" }, true).map((s) => s.was)).toEqual([
+      "10",
+      "14",
+    ]);
+    expect(withLast(steps, { reps: 10, loadKg: null }, false).map((s) => s.was)).toEqual([
+      "10",
+      undefined,
+    ]);
+    expect(withLast(steps, undefined, false).every((s) => s.was === undefined)).toBe(
+      true,
+    );
+  });
+
+  it("the pausa's length: 15 s a tap onto the next quarter of a minute, from 15 s to 10 min", () => {
+    const put: number[] = [];
+    const t = restTile(79, (s) => put.push(s));
+    expect(t.shown).toBe("1:19");
+    t.less!.onClick();
+    t.more!.onClick();
+    expect(put).toEqual([75, 90]);
+    expect(restTile(15, () => {}).less).toBeUndefined();
+    expect(restTile(600, () => {}).more).toBeUndefined();
+    const even: number[] = [];
+    restTile(90, (s) => even.push(s)).less!.onClick();
+    expect(even).toEqual([75]);
+  });
+
+  it("the time left: each working serie to do at his seconds a rep, the pausa between them, the change between esercizi; done and skipped count for nothing", () => {
+    const t = { secPerRep: 3, transitionS: 60 };
+    // 10 + 9 + 8 reps × 3 s, two pause of 100 s
+    expect(secondsLeft([ex()], t)).toBe(81 + 200);
+    // one serie done: 9 + 8 reps, one pausa; a second esercizio adds its own and one change
+    const begun = ex({ done: [set(0, 10, "30")] });
+    expect(secondsLeft([begun], t)).toBe(51 + 100);
+    expect(secondsLeft([begun, ex({ entryId: "f" })], t)).toBe(151 + 281 + 60);
+    expect(secondsLeft([begun, ex({ entryId: "f", skipped: true })], t)).toBe(151);
+    // the pausa he stepped on an esercizio
+    expect(secondsLeft([begun], t, () => 130)).toBe(51 + 130);
+    expect(secondsLeft([], t)).toBe(0);
   });
 });

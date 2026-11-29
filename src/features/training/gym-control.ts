@@ -98,6 +98,75 @@ export function keyClock(
       };
 }
 
+/** The key's colour is the state (PAT-63, his §20): dim while a pausa runs, the sessione's
+ * colour while a serie runs, green (none) when a tap starts — before a serie, and from the
+ * instant the pausa is over. */
+export function keyTone(phase: Phase, elapsedS: number): "wait" | "work" | undefined {
+  if (phase.kind === "set") return "work";
+  return phase.kind === "rest" && elapsedS <= phase.seconds ? "wait" : undefined;
+}
+
+/** The last time beside the lit serie's numbers (his §20: «quanto avevo fatto prima»): that
+ * serie of his last time, as he types it — one dumbbell's load when so. */
+export function withLast(
+  steps: readonly DockStepTile[],
+  last: { reps: number | null; loadKg: string | null } | undefined,
+  perDb: boolean,
+): DockStepTile[] {
+  if (!last) return [...steps];
+  const was: Record<string, string | null> = {
+    reps: last.reps === null ? null : String(last.reps),
+    kg: last.loadKg === null ? null : F.n(Number(last.loadKg) / (perDb ? 2 : 1), 1),
+  };
+  return steps.map((s) => (was[s.key] ? { ...s, was: was[s.key]! } : s));
+}
+
+export const REST_STEP_S = 15;
+const REST_MAX_S = 600;
+
+/** The pausa's length as a step tile after the key (TR-07, Q-123 (a)): 15 s a tap, onto the
+ * next quarter of a minute, from 15 s to 10 min. */
+export function restTile(restS: number, put: (restS: number) => void): DockStepTile {
+  const less = Math.ceil(restS / REST_STEP_S) * REST_STEP_S - REST_STEP_S;
+  const more = Math.floor(restS / REST_STEP_S) * REST_STEP_S + REST_STEP_S;
+  return {
+    key: "rest",
+    label: W.rest,
+    shown: F.clock(restS),
+    ...(less >= REST_STEP_S
+      ? { less: { aria: W.restLess, onClick: () => put(less) } }
+      : {}),
+    ...(more <= REST_MAX_S
+      ? { more: { aria: W.restMore, onClick: () => put(more) } }
+      : {}),
+  };
+}
+
+/**
+ * The seconds left in the session (his §20, the strip «con il tempo»): each working serie
+ * still to do — its reps at his own seconds a rep (or its seconds) and the pausa after it —
+ * and the change of esercizio between the ones with work left. Warm-ups are not counted.
+ */
+export function secondsLeft(
+  exercises: readonly GymExercise[],
+  t: { secPerRep: number; transitionS: number },
+  restOf: (e: GymExercise) => number = (e) => e.restS,
+): number {
+  let total = 0;
+  let open = 0;
+  for (const e of exercises) {
+    if (e.skipped) continue;
+    const todo = e.proposed.slice(workDone(e));
+    if (todo.length === 0) continue;
+    open++;
+    todo.forEach((s, i) => {
+      total += s.durationS ?? (s.reps ?? 0) * t.secPerRep;
+      if (i < todo.length - 1) total += restOf(e);
+    });
+  }
+  return Math.round(total + Math.max(0, open - 1) * t.transitionS);
+}
+
 /**
  * The session's cube with what is to do on the esercizio of now (PAT-106: proposed dashed): the
  * warm-ups still to do, each a dashed column before the working sets, and a done serie put

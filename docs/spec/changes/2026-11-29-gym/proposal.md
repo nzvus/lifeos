@@ -990,6 +990,54 @@ Fixed before showing: the rest's tile 5 px higher than the key (a 1 px scroll), 
 senti» and RIR as a fact), g (the warm-up's − / + in the rare row). The preview session
 got 8 test sets while photographing (the local account only).
 
+## 23. His word on the study of the look (30 Nov night; whole)
+«yc». Offered to him as: «typing `yc` takes option 1 with A–E as shown; Q-124 still needs
+your own word». So: **Q-125 (1)** — no band, the page's own ground, the strip's tiles, the
+key the only colour — and the five ideas A–E as photographed (design.md 3: a screen shown
+as photos with a pick). Undo: the delta's PAT-63 and TR-07 lines of this date and the
+build's commit. Q-124, Q-117, Q-118 stay asked. The five weak points of §22 are fixed in
+the build where they can be (4 and 5), the others named at stop B.
+
+## 24. The look built (30 Nov night) — §22 as taken in §23, for stop B
+Page: `LIFEOS/review/2026-11-29/gym/build4/index.html` (opened for him); photos of the
+real app on the branch, 320 × 640 (and the rest over at 360, 390); script
+`build4/shot.mjs`.
+**Read for it, beside §22's list:** `core/training/write.ts` (`saveExerciseSettings`),
+`gym-timing.test.ts`, `engines/training/duration.ts` (`learnTiming`, `sessionSeconds`),
+the session's page, `palestra/actions.ts`, `live-sample.tsx`, `live.test.tsx`.
+**Premises checked in the code:** an esercizio already has its own rest (`restS`, a
+catalog value, 0–600 s, read by `adviseExercise`) and a write for it with no caller — so
+«kept for that esercizio» needs no new model; his seconds a rep are already learnt
+(`learnTiming`), so the time left needs no placeholder.
+**Built:**
+- Kit (`/kit`, «Un'attività dal vivo», photos `live-320/390` rewritten): `LiveStrip`
+  `note`; `ClockKey` `tone` (wait · work · none = go); `LiveFoot` `fam` in place of the
+  state's tint; `StepTiles` `was`; the `Cube`'s last time as a bar when zoomed (the
+  overview's tick unchanged); the wait's tile among the keys.
+- Screen: `gym-control.ts` `keyTone`, `withLast`, `restTile`, `secondsLeft`; `Gym.tsx`.
+- The rest: `restGym` (a server action) → `saveExerciseSettings`, which now leaves a
+  field not given untouched (the setup delay stays).
+**Checked on the screen (the local account):** «+» on the pausa's tile took 1:01 to 1:15,
+the time left from 10 to 11 min; after a reload the tile still said 1:15; «−» down to
+0:15 has no «−» left; the rest over turned the key green at «+0:17».
+**Decided by Claude while building (cheap; each with its undo):**
+1. *15 s a tap lands on the quarter of a minute* (1:19 → 1:15 or 1:30, then by 15).
+   Undo: `restTile` in `gym-control.ts`.
+2. *15 s to 10 min* (the catalog field's own 600 s cap). Undo: `REST_MAX_S`.
+3. *The pausa that runs follows the tile only when it is that esercizio's own* — never
+   the pause after a warm-up or at a change of esercizio (they are his averages).
+   Undo: `putRest` in `Gym.tsx`.
+4. *The time left does not count warm-ups to do.* Undo: `secondsLeft`.
+5. *The key's minimum width 54 % of its row* (was 58 %), so the pausa's tile fits beside
+   it at 320. Undo: `.k-clockkey` `min-width`.
+**Measured at 320, 360, 390 × 640:** the page 640; the foot 121; the key 156 · 177 · 193 ×
+44; the pausa's tile 124 × 44, its − / + drawn 28 and touched 44; no text cut.
+**The weak points left (critic pass, on the photos):** on the page, first. In short: the
+last time is hidden behind a done bar as high; the pausa's tile pushes the rare keys out
+at 320, and is itself cut when RIR or «come ti senti» is asked; the key is dim for the
+whole pausa; in the `/kit` gallery (narrower than the screen) the pausa's tile is cut;
+nothing tried with a thumb.
+
 ## Questions for stop A of the control
 Q-115 and Q-116 are answered (§16); Q-119, Q-120, Q-121: (a) each (§18). As asked:
 - **Q-119** The control of §17: (a) **yes, built as kit pieces, then the screen**
@@ -1045,4 +1093,6 @@ script is asked apart).
 - **Stop B, third showing (§19, 30 Nov):** the real screen built from §17, seven photos
   at 320 and the rest at 360 and 390. **Passed in its shape, not in its look (§20).**
 - **Stop A of the look (§22, shown 30 Nov night):** three options of the foot on the real
-  screen, five ideas A–E; **his word on Q-125, the letters, Q-124.** No build before it.
+  screen, five ideas A–E. **Passed (§23, his «yc»: Q-125 (1), A–E as shown).**
+- **Stop B of the look (§24, built 30 Nov night):** the real screen, six states at 320.
+  **His word on it; Q-124 still asked.**
