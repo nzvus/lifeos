@@ -6,7 +6,7 @@
 3. [x] Round 1 — the rows of §3 into `orca/attributes.md` and `BOX_PLAN`; R1–R8 in
    `features/box/plan.ts` (`odd`, `DRAWS`); the baseline from 41 to 8. Tests citing PAT-108,
    MOD-58; `orca/objects`' Data column refreshed; every box byte-equal before and after.
-4. [ ] Round 2 — a voce with no list of its own on the door (PAT-108's new sentence): the
+4. [x] (built and photographed 29 Nov; **stop B: his word on the photos**) Round 2 — a voce with no list of its own on the door (PAT-108's new sentence): the
    grown panel picked by its row's question from four data points, the fields and OBJ-79's
    five as tiles; `EntryRow`'s third branch and `EntryDetails` deleted. Tests citing PAT-108,
    VIS-111; `verify`; **stop B** (whole boxes before | after, 320).

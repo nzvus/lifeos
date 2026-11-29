@@ -45,6 +45,34 @@ const set = (reps: number, kg: string, warmup = false) =>
   ({ reps, loadKg: kg, warmup, durationS: null, done: true }) as DayItem["sets"][number];
 
 describe("what an open box shows", () => {
+  it("what every voce has, each apart for its own tile (OBJ-79, VIS-111, PAT-108)", () => {
+    const d = details(
+      item("steps", {
+        values: { steps: "8000" },
+        source: "device",
+        confidence: "0.8",
+        note: "in montagna",
+      }),
+    );
+    expect(plain(d.voce)).toEqual({
+      note: "in montagna",
+      estimate: "80 %",
+      origin: "da un dispositivo",
+    });
+  });
+
+  it("an origine that says nothing gets no tile: typed, and v1's «importato»", () => {
+    expect(details(item("steps", { source: "typed" })).voce).toEqual({});
+    expect(details(item("steps", { source: "import" })).voce).toEqual({});
+  });
+
+  it("no «Orario» line: the rail says a voce's time (rule 3)", () => {
+    const start = new Date("2026-11-10T07:10:00Z");
+    const end = new Date("2026-11-10T07:40:00Z");
+    const d = details(item("trip", { start, end, minute: 430 }));
+    expect(d.lines.map((l) => l.label)).not.toContain("Orario");
+  });
+
   it("a weigh-in: its fields as tiles, in words", () => {
     const d = details(item("weigh_in", { values: { weightKg: "75.6", fasted: true } }));
     // The weight is the box's own number: not repeated.

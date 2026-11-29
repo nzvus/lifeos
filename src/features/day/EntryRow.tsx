@@ -9,9 +9,6 @@
  */
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
-  ActionRow,
-  Box,
-  EntryDetails,
   Find,
   F,
   ClockPicker,
@@ -30,9 +27,17 @@ import {
   type FindItem,
 } from "@lifeos/kit";
 import { mealPlan } from "@/features/box/meal";
-import { GROWN_SLOT, planBox, slotOfField } from "@/features/box/plan";
+import {
+  grownSlot,
+  hands,
+  planBox,
+  rowGrown,
+  slotOfField,
+  voceType,
+} from "@/features/box/plan";
 import { VOCE } from "@/core/engines/view";
 import { CRITERION_SOURCES } from "@/features/food/lines-score";
+import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
 import type { Details } from "./details";
 import { STATUS_LABEL, type Status } from "./filter";
@@ -45,7 +50,6 @@ const REMOVE_AT = 0.35;
 export function EntryRow({
   entry,
   status,
-  density = "card",
   rail = true,
   mode = "compact",
   onRail,
@@ -82,7 +86,6 @@ export function EntryRow({
     cube?: CubeData | null;
   };
   status: Status;
-  density?: "card" | "row";
   rail?: boolean;
   mode?: "compact" | "times";
   onRail?: () => void;
@@ -105,7 +108,6 @@ export function EntryRow({
   /** The cibi to search when adding one. */
   cibi?: readonly FindItem[];
 }) {
-  const [open, setOpen] = useState(false);
   // the search that adds a cibo to this voce, opened from the table's first row (his §261)
   const [adding, setAdding] = useState(false);
   // the clock under the voce, opened from the rail's time (his §244)
@@ -146,7 +148,30 @@ export function EntryRow({
     if (removing) onIntent("remove");
   };
 
-  const type = entry.type ?? VOCE;
+  const type = voceType(entry.type);
+  // what every voce has (OBJ-79), each its own tile (VIS-111): stima, origine; its nota a band
+  const about = entry.details?.voce;
+  const grown = rowGrown(type);
+  const facts = [
+    ...(entry.details?.stats ?? [])
+      // the value its instrument (or, under four readings, its line) already says
+      .filter((x) => x.key !== grown?.key)
+      .map((x) => ({
+        // his own tracker's values go under the bare voce's one slot
+        slot: type === VOCE ? "field" : slotOfField(type, x.key),
+        key: x.label,
+        label: x.label,
+        shown: x.value,
+      })),
+    ...(["estimate", "origin"] as const).flatMap((k) =>
+      about?.[k]
+        ? [{ slot: k, key: k, label: common.slots[k] ?? k, shown: about[k]! }]
+        : [],
+    ),
+    ...(entry.grownFacts ?? []).map((f) => ({ ...f, slot: f.key })),
+  ];
+  // a cucinato's righe behind their door, read only (ATT-70)
+  const lines = hands(type)["lines"] === "rows" ? (entry.details?.lines ?? []) : [];
   const acts: BoxAct[] =
     status === "planned" && entry.running && entry.href
       ? [
@@ -337,10 +362,11 @@ export function EntryRow({
                   }
                 : {})}
             />
-          ) : entry.grown || entry.cube ? (
-            // An assunzione (his §272–§273; Q-33 (a), target.md §8.4): one line shut, its dose's
-            // tile the instrument; open, the same line, the tile grown under it, one actions row
-            // with the tick — no band repeating its name, no «Composti» door.
+          ) : (
+            // Every other voce, the dose's grammar (his §272–§273; Q-33 (a), target.md §8.4;
+            // PAT-108, types-left §4): one line shut, its value's tile the instrument when it
+            // has one; open, the same line, the tile grown under it, its other values and what
+            // every voce has as tiles, one actions row with the tick — no sentence, no page.
             <PlanBox
               entry={shown}
               density="row"
@@ -350,36 +376,37 @@ export function EntryRow({
               // sideways row of tiles) as data, by slot key: the box draws the approved pieces
               // (PAT-108)
               {...planBox(type, {
+                ...(lines.length > 0
+                  ? {
+                      doors: {
+                        lines: {
+                          rows: lines.map((l) => ({
+                            fam: entry.fam,
+                            title: l.label,
+                            value: l.value,
+                          })),
+                        },
+                      },
+                    }
+                  : {}),
                 instruments: entry.cube
-                  ? [{ slot: GROWN_SLOT[type] ?? "grown", key: "cube", cube: entry.cube }]
+                  ? [{ slot: grownSlot(type) ?? "grown", key: "cube", cube: entry.cube }]
                   : entry.grown
                     ? [
                         {
-                          slot: GROWN_SLOT[type] ?? "grown",
+                          slot: grownSlot(type) ?? "grown",
                           key: "grown",
                           andamento: entry.grown,
                         },
                       ]
                     : [],
-                ...((entry.details?.stats.length ?? 0) + (entry.grownFacts?.length ?? 0) >
-                0
-                  ? {
-                      facts: [
-                        ...(entry.details?.stats ?? []).map((x) => ({
-                          slot: slotOfField(type, x.key),
-                          key: x.label,
-                          label: x.label,
-                          shown: x.value,
-                        })),
-                        ...(entry.grownFacts ?? []).map((f) => ({ ...f, slot: f.key })),
-                      ],
-                    }
+                ...(facts.length > 0 ? { facts } : {}),
+                // a diario's title is its nota: said once (rule 3)
+                ...(about?.note && about.note !== entry.title && about.note !== entry.meta
+                  ? { bands: [{ slot: "note", key: "note", note: { text: about.note } }] }
                   : {}),
               })}
-              {...((entry.details?.stats.length ?? 0) + (entry.grownFacts?.length ?? 0) >
-              0
-                ? { factsLabel: entry.title }
-                : {})}
+              {...(facts.length > 0 ? { factsLabel: entry.title } : {})}
               actions={[
                 ...actions,
                 {
@@ -391,20 +418,6 @@ export function EntryRow({
                 },
               ]}
             />
-          ) : (
-            <Box
-              entry={shown}
-              density={density}
-              {...railing}
-              acts={acts}
-              // Every box opens (the boards: «si apre come ogni riquadro») on its details.
-              {...(entry.details
-                ? { expanded: open, onToggle: () => setOpen((o) => !o), doors: [] }
-                : {})}
-            >
-              {open && <ActionRow actions={actions} />}
-              {open && entry.details && <EntryDetails d={entry.details} />}
-            </Box>
           )}
         </div>
       </div>

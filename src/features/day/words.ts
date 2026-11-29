@@ -3,6 +3,8 @@
  * built-in kinds' names, their fields and their choices. One place, so the
  * timeline and the entry sheet name a thing the same way.
  */
+import { MODE_WORDS } from "@/features/movement-words";
+
 /** Built-in kinds' names on the day (Italian, content.md). */
 export const NAMES: Record<string, string> = {
   meal: "Pasto",
@@ -73,6 +75,10 @@ export const FIELDS: Record<string, string> = {
   energy: "Energia",
   stress: "Stress",
   moment: "Momento",
+  // a tragitto's and a cucinato's tiles (types-left §4): the words the Elenco already uses
+  mode: "Modo",
+  walkingM: "A piedi",
+  portions: "Porzioni",
 };
 
 /** Choice values → words, per field. */
@@ -80,4 +86,5 @@ export const CHOICES: Record<string, Record<string, string>> = {
   category: ACTIVITY,
   level: { sitting: "Seduto", mixed: "Misto", on_feet: "In piedi" },
   moment: { morning: "Mattina", evening: "Sera" },
+  mode: MODE_WORDS,
 };

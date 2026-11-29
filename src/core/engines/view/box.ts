@@ -81,6 +81,7 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
   batch: s([
     ["ATT-69", "portions", 0, "name", "batch.portions"],
     ["ATT-70", "lines", 1, "composition"],
+    ["ATT-158", "cost", 1, "name"],
   ]),
   water: s([
     ["ATT-15", "ml", 0, "reach", "water.ml"],

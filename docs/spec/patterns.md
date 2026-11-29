@@ -196,9 +196,10 @@ A screen is only a composition of these pieces (PRD-18).
   moves under the shell THEN its boxes are photographed before and after and must be equal
   pixel by pixel. A new look is never part of it (PRD-30). — Today: built for 11 types
   (`features/box/plan.ts` `planBox`, `HANDS`; kit `PlanBox` `misure` · `instruments` ·
-  `facts` · `bands`); 41 baseline lines; two holes still take a drawing (`halves.panel`,
-  `MealBox`'s `ingredients`); the day's third box (the old `Box` + `EntryDetails`: tragitto,
-  passi, come stai…) and the «scale · flag · note» words are not on it (group 3).
+  `facts` · `bands`); 11 baseline lines; two holes still take a drawing (`halves.panel`,
+  `MealBox`'s `ingredients`); every voce of the day is on it (types-left round 2: tragitto,
+  passi, come stai… by `day/voce-grown.ts`, shown at stop B); the «scale · flag · note»
+  words are not (group 3).
 
 ## 4. Lists and search
 - **PAT-40** Every list is `List`: 8 rows, then the rest on one line that names every item («e

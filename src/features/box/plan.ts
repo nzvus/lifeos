@@ -21,7 +21,7 @@ import type {
   PlanMisure,
   PlanSlot,
 } from "@lifeos/kit";
-import { boxPlan, instrumentOf, type Instrument } from "@/core/engines/view";
+import { boxPlan, instrumentOf, VOCE, type Instrument } from "@/core/engines/view";
 import { kindRegistry } from "@/core/kinds";
 import { common } from "@/i18n/common";
 
@@ -134,6 +134,16 @@ const HANDS: Record<string, Record<string, Shape>> = {
   weigh_in: { weightKg: "panel" },
   sleep: { hours: "panel" },
   session: { exercises: "cube" },
+  // a cucinato: its righe behind their door, what they cost
+  batch: { lines: "rows", cost: "tile" },
+  // a type the registry does not hold (his own tracker): each value a tile
+  [VOCE]: { field: "tile" },
+};
+/** What every voce's box hands (OBJ-79): its nota a tile band, stima and origine tiles. */
+const EVERY_VOCE: Record<string, Shape> = {
+  note: "note",
+  estimate: "tile",
+  origin: "tile",
 };
 /**
  * The slot a voce's value is under when its tile grows in its box (his §273, §277; Q-33): an
@@ -146,6 +156,33 @@ export const GROWN_SLOT: Record<string, string> = {
   sleep: "hours",
   session: "exercises",
 };
+
+/**
+ * The stored number a type's box grows when it has no builder of its own (types-left §4):
+ * its first level-0 row that names a field and asks reach or trend — passi's steps, a come
+ * stai's umore. Null when no row does.
+ */
+export function grownField(
+  type: string,
+): { key: string; slot: string; question: "reach" | "trend" } | null {
+  for (const x of boxPlan(type).head)
+    if (x.field && (x.question === "reach" || x.question === "trend"))
+      return { key: x.field.split(".")[1]!, slot: x.key, question: x.question };
+  return null;
+}
+/**
+ * The same, only for a type with no builder of its own (`GROWN_SLOT`): the one field the day
+ * page reads 28 days of, and the one value never handed as a tile — its instrument says it,
+ * and under four readings its line does (rule 3: nothing twice).
+ */
+export const rowGrown = (type: string) => (type in GROWN_SLOT ? null : grownField(type));
+/** The slot a type's grown value is under: its own (`GROWN_SLOT`), else its row's. */
+export const grownSlot = (type: string): string | undefined =>
+  GROWN_SLOT[type] ?? grownField(type)?.slot;
+
+/** The plan a voce's box is checked against: its type's, or the bare voce's (his own tracker). */
+export const voceType = (type: string | undefined): string =>
+  type !== undefined && KINDS.has(type) ? type : VOCE;
 /** The exercise's words door, with no values of its own to show as tiles (his §311). */
 const DOORS: Record<string, Record<string, Shape>> = { exercise: { facts: "words" } };
 
@@ -175,28 +212,35 @@ export function slotOfField(type: string, field: string): string {
 }
 
 const KINDS = new Map(kindRegistry().all.map((k) => [k.key, k]));
+/** The voci with a box of their own, not the dose's grammar: the pasto, and water's row. */
+const OWN_BOX = new Set(["meal", "water"]);
 
-/** Everything a type's box hands: its list, and for a voce each field it shows as a tile. */
+/**
+ * Everything a type's box hands: its list; for a voce on the dose's grammar (PAT-108) also
+ * each field it shows as a tile, its grown value's panel and what every voce has (OBJ-79).
+ */
 export function hands(type: string): Record<string, Shape> {
-  const own = HANDS[type];
-  if (!own) return {};
-  // only the voci whose box is the plan's (the day's third box waits for group 3)
-  const k = type in GROWN_SLOT ? KINDS.get(type) : undefined;
-  const fields = (k?.fields ?? []).filter(
+  const own = HANDS[type] ?? {};
+  const k = OWN_BOX.has(type) ? undefined : KINDS.get(type);
+  if (!k) return type === VOCE ? { ...EVERY_VOCE, ...own } : own;
+  const fields = k.fields.filter(
     (f) =>
       !f.internal &&
       f.type !== "ref" &&
       !SHOWN_ELSEWHERE.has(f.key) &&
       HEADLINE[type] !== f.key,
   );
+  const grown = grownSlot(type);
   return {
     ...Object.fromEntries(fields.map((f) => [slotOfField(type, f.key), "tile" as Shape])),
+    ...EVERY_VOCE,
+    ...(grown ? { [grown]: "panel" as Shape } : {}),
     ...own,
   };
 }
 
-/** The types with a box of their own today. */
-export const BOX_TYPES = Object.keys(HANDS);
+/** The types with a box on the door: every list above, and every voce of the registry. */
+export const BOX_TYPES = [...new Set([...Object.keys(HANDS), ...KINDS.keys()])];
 
 /**
  * Why a line is not as planned, or null. One rule for every type (types-left §2):
@@ -210,16 +254,18 @@ export const BOX_TYPES = Object.keys(HANDS);
  */
 export function odd(type: string, slot: string, shape: Shape): string | null {
   if (shape === "barcode") return ACTS[type]?.[slot] ? null : "no action row";
+  // his own tracker's values: stored fields the registry does not hold (R1)
+  if (type === VOCE && slot === "field" && shape === "tile") return null;
   const plan = boxPlan(type);
   const key = UNDER[type]?.[slot] ?? slot;
   const x = plan.open.find((s) => s.key === key);
   if (x) {
-    if (shape === "panel" && GROWN_SLOT[type] === slot) return null;
+    if (shape === "panel" && grownSlot(type) === slot) return null;
     const want = instrumentOf(x);
     return DRAWS[shape].includes(want) ? null : "its row asks " + want;
   }
   const head = plan.head.find((s) => s.key === key);
-  if (head && shape === "panel" && GROWN_SLOT[type] === slot) return null;
+  if (head && shape === "panel" && grownSlot(type) === slot) return null;
   if (head && shape === "tile" && instrumentOf(head) === "word") return null;
   const stored = KINDS.get(type)?.fields.some((f) => f.key === slot);
   if (!head && shape === "tile" && stored && !plan.page.some((s) => s.key === key))

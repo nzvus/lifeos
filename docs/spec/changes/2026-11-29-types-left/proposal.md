@@ -17,6 +17,10 @@ model is «one model»'s (MOD-62, MOD-64). No new look: every piece named below 
   log each decision with its reason and how to undo it». What it does **not** give: the
   sights. Q-79 (a) and Q-80 (a) are built on the branch and shown at stop B as photos; nothing
   he has not seen is called approved (design.md 3). See «Stop A answered» below.
+- **29 Nov, a third time (verbatim, a new chat, round 2 parked half built, no question
+  open):** «yc». **Read as:** go on with the next step by Claude's pick — finish round 2 up
+  to stop B. Not covered by it (his rule: «never covers… a remote resource»): deleting the
+  remote branch `q30-rail-fold` — still his word.
 - **27 Nov (five-places §354):** «ti ricordi il nostro obiettivo principale qual era? abbiamo
   costruito un framework sull'astrazione» — an attribute with no ORCA row has no instrument,
   so it falls back to a sentence.
@@ -278,8 +282,9 @@ So round 2 is **one branch less**, not a new one:
    threshold invented; come stai — umore as a `ground` over 28 days, his own mean the band
    (ATT-34 «mean»). Each only from four readings in those 28 days; tragitto, cucinato, diario,
    uscita get no panel (7 · 4 · 2 · 2: PRD-02).
-4. New row: **ATT-158** (OBJ-09, «i 28 giorni (passi su obiettivo, per giorno)», reach →
-   cells, level 1, target) — the one §4 announced.
+4. ~~New row for passi's 28 days~~ — not needed: the strip is ATT-25 grown (R2, «the same
+   row over time, not a second row»). **ATT-158** is the cucinato's costo (OBJ-04, as
+   ATT-155): the one tile on the door that had no row.
 
 **Weighed:** (a) the above; (b) the same with **one** builder for every type and no type named: the voce's first
 level-0 row that names a stored number is its value; the row's question picks the panel
@@ -290,6 +295,56 @@ design per type — against rule 1. **Taken: (b)** — rule 1 «one engine, neve
 first», and `features.md` «no comparison with a type key». Point 3 above is then one
 builder, not two.
 
+## Round 2 built (29 Nov, his third «yc») — what stop B shows
+
+**Built** (`features/day/EntryRow.tsx`, `details.ts`, `voce-grown.ts`, `features/box/plan.ts`
+`hands` · `rowGrown` · `voceType`, `oggi/day-page.tsx` `row`): every voce of the day goes
+through `planBox`; the old `<Box>` + `<EntryDetails>` branch and the kit's `EntryDetails` are
+deleted (undo: revert the round-2 commit). No voce leaves the day for `/voce/<id>` any more.
+
+**Checked on his data** (the local copy of his export: passi 50, come stai 19, tragitto 7,
+cucinato 4, diario 2, uscita 2 — every type opened on 26 Nov, 25 Oct, 5 Nov, 6 Oct, 7 Oct,
+4 Oct; `LIFEOS/review/2026-11-29/types-left/third/`, sheets `pair-<type>.png`, before | after
+at 320): no page error, the layout and conformity checks green at 390 and 320.
+
+| Voce | Before | After |
+|---|---|---|
+| passi | a tap left the day; open: «Livello», «importato», ≈ kcal | the value tile filled to his goal; open: 28 days lit by goal, media, «14 su 16 giorni feriali all’obiettivo» |
+| come stai | a sentence and three tiles saying the same, «importato» | «5/5» on the head; open: the 28 days' line over his mean, «+1,7», energia · stress |
+| tragitto | «Mode mixed», «Distance km», «Walking m», «Orario» | «Modo misto», «A piedi 750 m» |
+| cucinato | «Portions», every riga as a line | «Porzioni», costo, its righe behind «Ingredienti» |
+| diario · uscita | the nota twice, «importato» | the nota once |
+
+**Decided by Claude while building** (each: undo = the same commit):
+1. **A weekday goal judges its own days only.** His passi goal is «almeno 8.000, nei giorni
+   feriali»: a Saturday is never amber and is not counted («11 su 17 giorni feriali»), as
+   Andamento already does (`progress/steps.ts`). On a Saturday the panel says «Obiettivo
+   8.000 · nei giorni feriali», not «Ne mancano».
+2. **The grown value is never also a tile** (`rowGrown`): its instrument says it; under four
+   readings its line does. Found on the screen: a come stai crashed the day («hands mood as
+   tile») — now a test's case.
+3. **A come stai's head says «5/5»**, its panel how far from his mean: nothing twice.
+4. **«importato» is no longer shown** (51 of his 84 old third-box voci; `details.ts`
+   `ORIGIN_SAYS`): it says how v1's data arrived, nothing about the voce. Origins that say
+   something («dal timer», «da una scheda», «calcolato»…) are a tile.
+5. **The baseline went 8 → 11**: `steps.onFeetH`, `steps.walkingMin`, `trip.walkingM` are
+   «reach» rows drawn as plain tiles. They were drawn so before; the old third box was never
+   measured, so they are seen now, not made now (as a new place seeded in the conformity
+   baseline). They leave with a sight, as R9's eight.
+6. **Words** `Modo`, `A piedi`, `Porzioni` for three tiles that read in English
+   (`day/words.ts`; the modes from `movement-words.ts`, the Elenco's).
+7. **The red `kit-shots` on #411 was a flake, not round 1**: a row's tiles slide in for up to
+   660 ms and the test measured at 700 ms; on a slow runner a tile read as «cut» (main failed
+   the same way). `e2e/layout.spec.ts` now waits for the animations that end.
+
+**Weaknesses seen on the photos (critic pass), not fixed — his word at stop B:**
+1. Passi's «≈ 250 kcal» is a pill under the actions row, where it was: it wants a tile
+   (ATT-98) or a place in the panel.
+2. A tragitto says «misto» twice (its line and its «Modo» tile).
+3. The come stai's line label «media 3,3» sits on the line's end at 320.
+4. An uscita still shows «Tags book»: an English label and a raw value (money is «not now»).
+5. Under four readings (his first days) passi and come stai have no panel: tiles alone.
+
 ## Not in this change
 - The gym mode, steps in increments, the lanes, the assunzione migration (§5, 3–5).
 - The day's card and the band on top (W-17, group 4); the pages (group 5); MOD-64's other
@@ -297,5 +352,7 @@ builder, not two.
 
 ## Stop
 - **Stop A:** answered 29 Nov by his «yc» ((a) × 4, above).
-- **Stop B:** the sights only — R9's three and §4's boxes — as whole boxes before | after at
+- **Stop B (open, 29 Nov):** round 2's boxes are built and photographed (above); R9's three
+  sights (task 5) are not. His word on the photos before they count as approved.
+- **Stop B, as planned:** the sights only — R9's three and §4's boxes — as whole boxes before | after at
   320 on his data. Round 1's 33 lines have no stop: equal bytes are their proof.

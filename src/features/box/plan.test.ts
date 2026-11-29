@@ -7,12 +7,14 @@ import {
   ACTS,
   at,
   BOX_TYPES,
+  grownField,
   hands,
   missingSlots,
   odd,
   planBox,
   slotOfField,
   unplanned,
+  voceType,
 } from "./plan";
 
 const nutrients = { macros: [{ key: "protein" as const, v: 13 }] };
@@ -162,7 +164,38 @@ describe("a line as planned, by rule (PAT-108, MOD-58)", () => {
     expect(odd("food", "kcal100", "tile")).toBe("no level-1 row");
   });
 
-  it("R9: what is left waits for a sight — the limiti, the vita, the e1RM", () => {
+  it("every voce is on the door: its fields, what every voce has, its grown value", () => {
+    // passi and come stai have no list of their own: their rows give it (types-left §4)
+    expect(hands("steps")).toMatchObject({ steps: "panel", level: "tile", note: "note" });
+    expect(hands("checkin")).toMatchObject({ mood: "panel", energy: "tile" });
+    expect(grownField("steps")).toEqual({
+      key: "steps",
+      slot: "steps",
+      question: "reach",
+    });
+    expect(grownField("checkin")?.question).toBe("trend");
+    // a tragitto's km is a reach too; a cucinato's porzioni a word: no grown value
+    expect(grownField("trip")?.key).toBe("distanceKm");
+    expect(grownField("batch")).toBeNull();
+    expect(odd("steps", "steps", "panel")).toBeNull();
+    expect(odd("checkin", "mood", "panel")).toBeNull();
+    // OBJ-79 on every voce, never on an object
+    for (const [slot, shape] of [
+      ["note", "note"],
+      ["estimate", "tile"],
+      ["origin", "tile"],
+    ] as const)
+      expect(odd("trip", slot, shape), slot).toBeNull();
+    expect(hands("food")["note"]).toBeUndefined();
+    // his own tracker: checked as the bare voce
+    expect(voceType("my_tracker")).toBe("voce");
+    expect(voceType("steps")).toBe("steps");
+    expect(planBox("voce", { facts: at("field", [tile("x")]) }).facts).toEqual([
+      tile("x"),
+    ]);
+  });
+
+  it("R9: what is left waits for a sight — the limiti, the vita, the e1RM, three reaches", () => {
     expect(BOX_TYPES.flatMap(unplanned).sort()).toEqual([
       "exercise.e1rm:tile",
       "food.salt:tile",
@@ -171,8 +204,13 @@ describe("a line as planned, by rule (PAT-108, MOD-58)", () => {
       "product.salt:tile",
       "product.saturatedFat:tile",
       "product.sugars:tile",
+      // found when every voce came on the door (round 2): a reach drawn as a plain tile
+      "steps.onFeetH:tile",
+      "steps.walkingMin:tile",
+      "trip.walkingM:tile",
       "weigh_in.waistCm:tile",
     ]);
+    expect(odd("steps", "onFeetH", "tile")).toBe("its row asks bar");
     expect(odd("weigh_in", "waistCm", "tile")).toBe("its row asks line");
   });
 });

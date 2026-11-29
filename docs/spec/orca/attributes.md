@@ -152,3 +152,4 @@
 | ATT-155 | OBJ-02 | costo | — | amount | name | word | 1 | — | ◐ | FD-80; a number, as ATT-118 reads a price; types-left R6, his «yc» 29 Nov; counted on his 27 Nov export |
 | ATT-156 | OBJ-22 | limiti per 100 (zuccheri · saturi · sale) | — | amount | reach | bar | 1 | fascia | ✓ | as ATT-07; his §217–§221; drawn as plain tiles until stop B (types-left R9, his «yc» 29 Nov; counted on his 27 Nov export) |
 | ATT-157 | OBJ-23 | limiti per 100 (zuccheri · saturi · sale) | — | amount | reach | bar | 1 | fascia | ◐ | as ATT-156 (one row per object: the proposal's ATT-156 named two); types-left R9, his «yc» 29 Nov; counted on his 27 Nov export |
+| ATT-158 | OBJ-04 | costo | — | amount | name | word | 1 | — | ◐ | FD-80; as ATT-155 (types-left R6, round 2: the cucinato on the door); 4 cucinati |

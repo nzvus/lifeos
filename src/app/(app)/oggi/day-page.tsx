@@ -17,7 +17,6 @@ import { readUsualShares } from "@/core/food/portion-read";
 import { dayHero } from "@/features/day/day-hero";
 import { withWhy } from "./elenco/meal-box";
 import { notFound } from "next/navigation";
-import { plan } from "@/i18n/plan";
 import {
   Box,
   DateNav,
@@ -95,6 +94,8 @@ import { DayEnergy } from "@/features/day/DayEnergy";
 import { readPricedDay } from "@/features/day/priced";
 import { weekRhythm } from "@/features/day/rhythm";
 import { sessionGrown, type Grown } from "@/features/day/session-grown";
+import { readVoceGrown } from "@/features/day/voce-grown-read";
+import { fromTag } from "@/features/day/from-tag";
 import {
   caffeineDoses,
   compoundsOf,
@@ -353,6 +354,8 @@ export async function DayPage({
         : null,
     ),
   ]);
+  // A voce with no builder of its own grows its level-0 number by its ORCA row (PAT-108).
+  const rowGrownOf = await readVoceGrown(db, owner, items, goals, date);
   const row = (i: (typeof items)[number]) => {
     // its ranges in its day and their score (FD-55): the chevrons and «porzione» read the same
     const kg = weightOn(series, date);
@@ -366,33 +369,19 @@ export async function DayPage({
       ...(nightWordsOf(i, items, sctx) ?? {}),
     };
     const burn = burnText(burns?.get(i.kind.key === "steps" ? "steps" : i.id), tune);
-    // A previsto says where it comes from (PAT-97): a blocco, else he put it on this day only.
-    // A previsto says its ritmo as a tag that opens it (proposal §32): the ciclo's step that
-    // holds its blocco («PPLCR · Legs»), else its blocco; by hand: «solo questo giorno».
-    const step = i.blockId
-      ? plans.get(date)?.cycles.find((c) => c.blockIds.includes(i.blockId!))
-      : undefined;
-    const from: { t: string; href?: string } | null =
-      i.status !== "planned"
-        ? null
-        : step
-          ? {
-              t: step.cycle + " · " + step.label,
-              href: "/oggi/ciclo/" + step.cycleId + "?giorno=" + date,
-            }
-          : i.blockId
-            ? { t: plan.day.fromPlan, href: "/oggi/blocco/" + i.blockId }
-            : { t: plan.day.onlyThisDay };
+    const from = fromTag(i, plans.get(date)?.cycles, date);
     // An assunzione's dose (§273) or a weigh-in (§277) is its instrument: its words live in it,
     // not as pills or meta; only a previsto's ritmo tag stays.
-    const dose: Grown | null =
+    const own: Grown | null =
       intakeDose(i, ctx) ??
       weighGrown(i, sctx) ??
       sleepGrown(i, items, sctx) ??
       sessionGrown(i, sessionViews.get(i.id)?.cube);
+    const dose: Grown | null = own ?? rowGrownOf(i);
     const pills = [
       ...(dose ? [] : (shown.pills ?? [])),
-      ...(burn && !dose ? [{ t: burn }] : []),
+      // a builder of its own says its burn in its panel; a row-grown voce keeps the pill
+      ...(burn && !own ? [{ t: burn }] : []),
       ...(from ? [from] : []),
     ];
     const { meta, pills: _p, members, ...bare } = shown;
@@ -402,6 +391,7 @@ export async function DayPage({
       // a session's drawings of its exercises: its tiles name them when grown (§283)
       ...(members && !dose?.facts && !dose?.cube ? { members } : {}),
       ...(dose ? { gauge: dose.gauge } : {}),
+      ...(dose?.value && !bare.value ? { value: dose.value } : {}),
       ...(pills.length > 0 ? { pills } : {}),
       ...withScore(
         // the criteria carry «Come valutiamo»'s words, as in the Elenco (his §251; PAT-105)

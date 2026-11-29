@@ -46,6 +46,9 @@ export const common = {
     context: "Contesto",
     servings: "Porzioni",
     compound: "Composti",
+    // what every voce has (OBJ-79): its tiles' names
+    estimate: "Stima",
+    origin: "Origine",
   } as Record<string, string>,
   states: {
     saved: "Salvato",
