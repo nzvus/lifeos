@@ -7,9 +7,14 @@
  */
 import type { BoxEntry } from "@lifeos/kit";
 
-/** What tapping the row does: open a page, tick a planned entry done, start a routine, add water. */
+/**
+ * What tapping the row does: open a page, tick a planned entry done, start a routine, add
+ * water, log a tragitto along a percorso (ACT-18; `at`: the minute it starts, an empty time of
+ * the rail — none: it ends now).
+ */
 export type AddAct =
   | { type: "open"; href: string }
+  | { type: "along"; routeId: string; at?: number }
   | { type: "done"; id: string }
   | { type: "gym"; routineId: string }
   | { type: "pour"; ml: 250 | 500 };

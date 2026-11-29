@@ -371,7 +371,39 @@ the dock is named). **Not read:** `Timeline.tsx`, `add-data.ts`, `shelves.tsx` (
 VIS-85, VIS-110, rule 04, rule 05, Q-96, Q-97. **Changes:** PAT-99's «Today» (the edit in
 place). **Shown at stop B**, kit gallery first, photos before | after.
 
-## Decided by Claude (cheap; undo by writing the other under the line)
+## 10. Task 6b — a tragitto in place: the plan (29 Nov, `ap`)
+**Read whole for it:** `features/add/AddHere.tsx`, `view.ts`, `rank.ts`, `search.ts`;
+`aggiungi/add-data.ts`, `add-acts.ts`, `add-view.ts`, `rank-actions.ts`, `page.tsx`,
+`tragitto/page.tsx` and `actions.ts`; `[area]/percorso/nuovo` (page, actions);
+`[area]/elenco/shelves.tsx`, `ShelfList.tsx`, `MakeInPlace.tsx`, kit `ListHead`;
+`core/movement/routes.ts`; the `orca/` rows of OBJ-08, OBJ-29, ACT-18, ATT-78…91.
+**In part:** `features/box/plan.ts` (its head, `HANDS`), the types-left tasks and proposal
+(their lines on percorso and tragitto). **Not read:** `Timeline.tsx` (not touched: the
+panel is opened by `AddHead`, not by the rail's code).
+
+**The lines it rests on.**
+- ACT-18: «log | on the rail at its hour, from a percorso in the search row».
+- BD-43: «A tragitto is a shortcut and a span: one tap logs a repeated trip (MOD-14, PAT-60)».
+- PAT-60: «one tap logs with Annulla»; W-16: «ti rimanda comunque ad un'altra pagina e non è
+  veramente in place».
+- Q-94 (a): «kept small, in place, two old pages deleted, no dock chip»; §5: «W-16… the «+»
+  panel's redesign is step 5's; here only a percorso's row acts in place».
+- PRD-02: «a domain without data gets no new structure» (7 tragitti, two test days).
+
+**Options weighed.** (1) *A «Tragitto» door that opens his percorsi inside the panel* — one
+more level for five rows. (2) *Percorsi among the rows ranked for the hour* — a ranking rule
+for a thing he logged on two days (PRD-02). (3) **Taken:** each percorso is a row of the one
+search («percorso» beside its name) and a row under «Tutti i tipi», in its family, where the
+«Tragitto» door was; a tap logs the tragitto — ending now, or starting at the empty time the
+panel was opened on (ACT-18 «at its hour») — the day redraws under the open panel, the
+toast says it with «Annulla». With no percorso: one door to the Elenco's percorsi, where one
+is made. `/aggiungi/tragitto` is deleted with its links (task 8's first half; `yc` covers a
+delete git undoes: `git revert` of this commit).
+
+**The second half** — a new percorso made in the Elenco in place — needs a percorso's box
+whose values are changed in place (PAT-13): that box is task 7's «percorso on the door», so
+the two are built together, next.
+
 8. **Two taps in one minute are one reading** (the count at that minute), not two. Undo:
    store seconds on a reading and keep each tap.
 9. **On a day gone the dock's passi replace the day's closing count** (no minute to place

@@ -32,7 +32,10 @@ export function CaptureSheet({
         area={null}
         meta={meta}
         types={[]}
-        objects={findTargets(targets)}
+        // this search only opens doors: a row that acts in place is not offered here
+        objects={findTargets(targets).flatMap((t) =>
+          t.href !== undefined ? [{ ...t, href: t.href }] : [],
+        )}
         hour={hour}
         label={add.search.label(targets.length)}
         onPick={(t) => router.push(t.href)}

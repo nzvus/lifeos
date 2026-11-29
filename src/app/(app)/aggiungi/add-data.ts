@@ -13,7 +13,9 @@ import { addDays, localParts } from "@/core/engines/time";
 import { readCatalogNames } from "@/core/catalog/names";
 import { readUsualMeals, usualAt } from "@/core/food/usual";
 import type { Owner } from "@/core/identity/owner";
+import { readRoutes } from "@/core/movement/routes";
 import { readExercises, readRoutines } from "@/core/training";
+import { MODE_WORDS } from "@/features/movement-words";
 import { kindRows } from "@/features/day/entry-form";
 import { isRunning, present } from "@/features/day/present";
 import {
@@ -140,15 +142,15 @@ export async function readAdd(
       of: { kind: "movement" },
       href: `/aggiungi/spesa?giorno=${day}`,
     },
-    {
-      key: "k:trip",
-      title: "Tragitto",
-      sub: "tipo",
-      fam: "train",
-      of: { kind: "trip" },
-      href: `/aggiungi/tragitto?giorno=${day}`,
-    },
   ];
+  // His percorsi (ACT-18, BD-43): a tap logs the tragitto in place — ending now, or starting at
+  // the empty time the panel was opened on. No page (Q-94 (a), W-16).
+  const routes = away.has("trip") ? [] : await readRoutes(db, owner, addDays(today, -90));
+  const tripAct = (routeId: string): AddAct => ({
+    type: "along",
+    routeId,
+    ...(hm ? { at: now } : {}),
+  });
   const targets: AddTarget[] = typed.filter(here).concat(
     rows.map((r) => ({
       key: "k:" + r.key,
@@ -159,6 +161,18 @@ export async function readAdd(
       href: r.href,
     })),
   );
+  // the old Aggiungi page's search only opens doors: there a percorso is a row of «Tutti i tipi»
+  if (inPlace)
+    targets.push(
+      ...routes.map((r) => ({
+        key: "p:" + r.id,
+        title: r.name,
+        sub: "percorso",
+        fam: "train",
+        of: { kind: "trip" },
+        act: tripAct(r.id),
+      })),
+    );
   targets.push(
     ...(await readCatalogNames(db, owner)).map((c) =>
       c.catalog === "food"
@@ -332,11 +346,36 @@ export async function readAdd(
         meta: "corsa, bici, cardio: già fatta",
       },
     },
-    {
-      key: "trip",
-      href: `/aggiungi/tragitto?giorno=${day}`,
-      entry: { fam: "train", of: { kind: "trip" }, title: "Tragitto" },
-    },
+    // a tragitto is logged from its percorso; with none yet, where one is made
+    ...(routes.length > 0
+      ? routes.map((r): AddDoor => ({
+          key: "p:" + r.id,
+          act: tripAct(r.id),
+          entry: {
+            fam: "train",
+            of: { kind: "trip" },
+            title: r.name,
+            meta: [
+              MODE_WORDS[r.mode] ?? r.mode,
+              r.distanceKm !== null ? F.num(r.distanceKm, "km") : "",
+            ]
+              .filter(Boolean)
+              .join(" · "),
+            value: "+",
+          },
+        }))
+      : [
+          {
+            key: "trip",
+            href: "/corpo/elenco?vista=percorsi",
+            entry: {
+              fam: "train",
+              of: { kind: "trip" },
+              title: "Tragitto",
+              meta: "prima un percorso",
+            },
+          },
+        ]),
     {
       key: "movement",
       href: `/aggiungi/spesa?giorno=${day}`,
@@ -345,7 +384,7 @@ export async function readAdd(
   ];
   const doors = byHand
     .filter((d) => here(d.entry))
-    .concat(rows.map((r) => ({ key: r.key, href: r.href, entry: r.entry })));
+    .concat(rows.map((r): AddDoor => ({ key: r.key, href: r.href, entry: r.entry })));
   const ofArea = (rows: readonly { entry: BoxEntry }[]) =>
     area !== null && rows.some((r) => areaOfFam(r.entry.fam ?? "") === area);
   // «Tutti i tipi»: the area's group first (stable sort keeps the rest in order).

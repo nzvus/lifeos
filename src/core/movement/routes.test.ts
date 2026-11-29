@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkRoute } from "./routes";
+import { checkRoute, tripEnd } from "./routes";
 
 describe("a route of the library", () => {
   it("checks what is typed; on foot the whole way is walked unless said", () => {
@@ -46,5 +46,28 @@ describe("a route of the library", () => {
         mapsUrl: "http://evil.example",
       }),
     ).toEqual({ ok: false, errors: ["name", "mode", "distanceKm", "mapsUrl"] });
+  });
+});
+
+describe("a tragitto logged with one tap (ACT-18, BD-43: a span at its hour)", () => {
+  const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };
+  const now = new Date("2026-11-29T14:30:00Z"); // 15:30 in Rome
+  const base = { day: "2026-11-29", today: "2026-11-29", minutes: 18, now, clock };
+
+  it("today, with no hour asked: it ends now", () => {
+    expect(tripEnd({ ...base, at: null })).toEqual(now);
+  });
+
+  it("from an empty time of the rail: it starts there and lasts its minutes", () => {
+    // 09:00 in Rome is 08:00 UTC; + 18 minutes
+    expect(tripEnd({ ...base, at: 9 * 60 }).toISOString()).toBe(
+      "2026-11-29T08:18:00.000Z",
+    );
+  });
+
+  it("on another day: at this same hour of it", () => {
+    expect(tripEnd({ ...base, day: "2026-11-27", at: null }).toISOString()).toBe(
+      "2026-11-27T14:30:00.000Z",
+    );
   });
 });

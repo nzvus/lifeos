@@ -10,5 +10,7 @@ export const add = {
     loading: "Carico cosa aggiungere",
     ranked: (time: string) => `Per te alle ${time}`,
     all: "Tutti i tipi",
+    trip: "tragitto",
+    failed: "Non è stato salvato. Riprova.",
   },
 } as const;
