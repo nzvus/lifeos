@@ -78,7 +78,7 @@
 | OBJ-74 | Andamento | il tempo, a week or more | place | — | — | ◐ | ADR-0063, reframe §3 |
 | OBJ-75 | Obiettivi | il tempo with the obiettivi | place | — | — | ◐ | ADR-0063, reframe §3 |
 | OBJ-76 | Come valutiamo | a voto opened all the way | place | — | — | ✓ | PAT-51, design.md (current) |
-| OBJ-77 | Palestra | a sessione live, frame session | place | — | — | ✓ | PAT-63 |
+| OBJ-77 | Palestra | a sessione live: the whole screen in three parts — over, the session's advancement and the way out; the ground, the sessione's own Box (cube with the lit serie ringed, chips, voto, the lowest criterion's tile); under, fixed, the lit serie's step tiles and the key that is the clock; no form | place | — | — | ◐ | PAT-63; Q-101 (a), his «yc» 29 Nov; his words of 29–30 Nov (gym proposal §9–§18), Q-119 (a) |
 | OBJ-78 | Aggiungi | ⊕ and its page | place | — | — | ✗ | his 20 Nov, proposal §112–§113 |
 | OBJ-79 | voce (ogni voce) | what every voce has, whatever its type: stato, nota, stima, origine, contesto; drawn by the shared Box head | voce | — | — | ◐ | his «yc» 27 Nov, proposal §357 |
 | OBJ-80 | kcal mangiate | what he ate so far, hour by hour, with the macros, limits, micros and cost of the same righe | signal | — | — | ○ | MOD-65; count-of-day `tables.md` §3; 349 of 360 pasti placed |

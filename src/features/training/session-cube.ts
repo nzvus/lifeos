@@ -33,10 +33,16 @@ const label = (s: AnySet) =>
     : s.durationS !== null
       ? F.clock(s.durationS)
       : String(s.reps ?? "?");
-const e1Of = (s: AnySet) =>
-  s.reps !== null && s.loadKg !== null && Number(s.loadKg) > 0
-    ? e1rm(s.reps, Number(s.loadKg))
+/**
+ * A set's height on the cube: Epley's estimate with no cap on the reps. `e1rm` answers null
+ * over 12 reps (too far to estimate a maximum, so never a record), which drew a set of 13 as
+ * an empty column with its numbers one over the other (found 30 Nov, the gym's stop B).
+ */
+export const heightOf = (reps: number | null, loadKg: number | null) =>
+  reps !== null && reps >= 1 && loadKg !== null && loadKg > 0
+    ? loadKg * (1 + reps / 30)
     : null;
+const e1Of = (s: AnySet) => heightOf(s.reps, s.loadKg === null ? null : Number(s.loadKg));
 /** The volume in the sessions' columns: loaded work only (kg × reps); seconds and bodyweight
  * reps are not tonnes (decided by Claude, 25 Nov; undo: use `work`). */
 const volume = (s: AnySet) =>
@@ -82,15 +88,19 @@ export function sessionCube(
     };
     // the plan beside each set: warm-ups keep their place, the working sets take the proposal
     const queue = [...(proposed[k] ?? [])];
+    const planned = (q: ProposedSet): CubeSet => ({
+      work: work(q),
+      label: label(q),
+      ...loadOf(q),
+      pct: pct(q),
+      reps: q.reps,
+    });
     const plan: CubeSet[] = c.sets.map((x) => {
       if (x.warmup) return { work: 0, label: "", warmup: true };
       const q = queue.shift();
-      return q
-        ? { work: work(q), label: label(q), pct: pct(q), reps: q.reps }
-        : { work: 0, label: "" };
+      return q ? planned(q) : { work: 0, label: "" };
     });
-    for (const q of queue)
-      plan.push({ work: work(q), label: label(q), pct: pct(q), reps: q.reps });
+    for (const q of queue) plan.push(planned(q));
     const sets: CubeSet[] = c.sets.map((x, i) => {
       const prev = c.sets[i - 1];
       const restS =

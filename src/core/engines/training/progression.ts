@@ -177,10 +177,10 @@ export function nextTarget(
   const reps = now.reps;
   const weakest = Math.min(...reps);
   const first = sameLoad ? Math.max(reps[0]!, was!.reps[0]!) : reps[0]!;
-  // Up only when the first set reached the top and no set fell under the range, in BOTH of the
-  // last two sessions at this load (one good day is not enough).
-  const topped = (r: readonly number[]) => r[0]! >= hi && Math.min(...r) >= lo;
-  const ready = topped(reps) && sameLoad && topped(was!.reps);
+  // Up when every working set of the last session was at one load and reached the top of the
+  // range (TR-30, Q-103 (a), 29 Nov; by replay on his 29 sessions: the rule before — first set
+  // at the top and none under the range, twice — asked for more load 18 times, he took it 5).
+  const ready = reps.length === work.length && weakest >= hi;
   const aim = (): [number, number] => [Math.min(hi, Math.max(lo, first + 1)), hi];
   const why = (): "hold" | "add_reps" =>
     first < lo || first >= hi ? "hold" : "add_reps";

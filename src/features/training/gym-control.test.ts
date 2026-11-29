@@ -1,0 +1,353 @@
+import { describe, expect, it } from "vitest";
+import type { CubeData } from "@lifeos/kit";
+import {
+  advance,
+  keyClock,
+  keyTone,
+  restTile,
+  secondsLeft,
+  withLast,
+  liveCube,
+  lowestAdvice,
+  rampChoices,
+  rampStep,
+  stepTiles,
+} from "./gym-control";
+import { gymVerbs } from "./gym-keys";
+import type { DoneSet, GymExercise } from "./gym-types";
+
+const nb = (s: string) => s.replace(/ /g, " ");
+const set = (position: number, reps: number, kg: string, warmup = false): DoneSet => ({
+  position,
+  reps,
+  loadKg: kg,
+  rir: null,
+  durationS: null,
+  warmup,
+  loadEntry: "total",
+  restBeforeS: null,
+  endedAt: null,
+});
+const ex = (over: Partial<GymExercise> = {}): GymExercise => ({
+  entryId: "e",
+  exerciseId: "x",
+  name: "Shoulder press",
+  pattern: null,
+  of: {},
+  unilateral: false,
+  dumbbells: false,
+  stepKg: 2.5,
+  proposed: [
+    { reps: 10, loadKg: "30", durationS: null },
+    { reps: 9, loadKg: "30", durationS: null },
+    { reps: 8, loadKg: "30", durationS: null },
+  ] as GymExercise["proposed"],
+  skipped: false,
+  warmups: [],
+  ramps: [],
+  lastSets: [],
+  records: {},
+  restS: 100,
+  restWords: "tua media",
+  sideS: null,
+  betweenS: null,
+  done: [],
+  ...over,
+});
+
+describe("Palestra's control (PAT-63, TR-07: over the cube what informs, under it the keys)", () => {
+  it("the session's advancement: working sets done of all, a segment per esercizio as wide as its sets", () => {
+    const a = advance(
+      [
+        ex({
+          entryId: "a",
+          done: [set(0, 8, "15", true), set(1, 10, "30"), set(2, 9, "30")],
+        }),
+        ex({ entryId: "b", proposed: [], done: [] }),
+        ex({ entryId: "c", skipped: true }),
+      ],
+      0,
+      ["chest", undefined, "arms"],
+    );
+    // warm-ups and a skipped esercizio do not count
+    expect([a.made, a.total]).toEqual([2, 3]);
+    expect(a.parts[0]).toEqual({
+      key: "a",
+      hue: "chest",
+      size: 3,
+      done: 2 / 3,
+      now: true,
+    });
+    // nothing proposed: still a segment
+    expect(a.parts[1]).toEqual({ key: "b", size: 1, done: 0 });
+    expect(a.parts[2]).toMatchObject({ off: true, hue: "arms" });
+  });
+
+  it("TR-07: the key is the clock — a serie's seconds, the rest left as it fills, «+m:ss» past it", () => {
+    expect(keyClock({ kind: "idle" }, 0)).toEqual({ share: 1 });
+    expect(keyClock({ kind: "set", from: 0 }, 34.6)).toEqual({ clock: "0:34", share: 1 });
+    const rest = { kind: "rest" as const, from: 0, seconds: 100, words: "" };
+    expect(keyClock(rest, 25)).toEqual({ clock: "1:15", share: 0.25 });
+    expect(keyClock(rest, 112)).toEqual({ clock: "+0:12", share: 1 });
+  });
+
+  it("the lit serie's numbers as − n +: one rep, one load step; nothing under the least", () => {
+    const put: [string, number][] = [];
+    const tiles = stepTiles({
+      timed: false,
+      reps: 1,
+      dur: null,
+      kg: 30,
+      perDb: false,
+      stepKg: 2.5,
+      put: (k, v) => put.push([k, v]),
+    });
+    expect(tiles.map((t) => nb(t.label + " " + t.shown))).toEqual([
+      "ripetizioni 1",
+      "carico 30 kg",
+    ]);
+    // one rep is the least: no «−»
+    expect(tiles[0]!.less).toBeUndefined();
+    tiles[0]!.more!.onClick();
+    tiles[1]!.less!.onClick();
+    tiles[1]!.more!.onClick();
+    expect(put).toEqual([
+      ["reps", 2],
+      ["kg", 27.5],
+      ["kg", 32.5],
+    ]);
+    // a timed set: its seconds, five at a tap; a load not set starts from one step
+    const timed = stepTiles({
+      timed: true,
+      reps: null,
+      dur: 30,
+      kg: null,
+      perDb: true,
+      stepKg: 1,
+      put: (k, v) => put.push([k, v]),
+    });
+    expect(nb(timed[0]!.shown)).toBe("30 s");
+    expect(timed[1]).toMatchObject({ label: "per manubrio", shown: "—" });
+    expect(timed[1]!.less).toBeUndefined();
+    timed[0]!.less!.onClick();
+    timed[1]!.more!.onClick();
+    expect(put.slice(-2)).toEqual([
+      ["dur", 25],
+      ["kg", 1],
+    ]);
+  });
+});
+
+describe("the ramp, one warm-up at a time (TR-03, Q-112 (a))", () => {
+  const one = [{ reps: 3, loadKg: "24" }];
+  const two = [
+    { reps: 8, loadKg: "15" },
+    { reps: 3, loadKg: "22.5" },
+  ];
+  const three = [...two, { reps: 2, loadKg: "27.5" }];
+  it("the choices: none, each length once, the proposed in place of its own length", () => {
+    const his = [{ reps: 6, loadKg: "20" }];
+    const r = rampChoices(his, [[], one, two, three]);
+    expect(r.map((x) => x.length)).toEqual([0, 1, 2, 3]);
+    expect(r[1]).toBe(his);
+    // lengths that collide on a light load are offered once
+    expect(rampChoices([], [[], one, one, one]).map((x) => x.length)).toEqual([0, 1]);
+  });
+  it("one more, one fewer; never past an end, never under the warm-ups done", () => {
+    const r = rampChoices(two, [[], one, two, three]);
+    expect(rampStep(r, 2, 1, 0)).toBe(3);
+    expect(rampStep(r, 3, 1, 0)).toBeNull();
+    expect(rampStep(r, 2, -1, 0)).toBe(1);
+    expect(rampStep(r, 1, -1, 0)).toBe(0);
+    expect(rampStep(r, 0, -1, 0)).toBeNull();
+    expect(rampStep(r, 2, -1, 2)).toBeNull();
+  });
+});
+
+describe("the cube with what is to do on it (PAT-106, PAT-63)", () => {
+  const cube = {
+    parts: [
+      {
+        key: "x:0",
+        name: "Shoulder press",
+        groups: [],
+        sets: [
+          { work: 300, label: "10 × 30 kg", pct: 0.8, reps: 10, record: true, rir: 1 },
+        ],
+        last: [
+          { work: 0, label: "", warmup: true, pct: 0.3, reps: 8 },
+          { work: 270, label: "9 × 30 kg", pct: 0.78, reps: 9 },
+        ],
+        plan: [
+          { work: 300, label: "10 × 30 kg", pct: 0.8, reps: 10 },
+          { work: 270, label: "9 × 30 kg", pct: 0.78, reps: 9 },
+        ],
+        over: [],
+      },
+    ],
+    groups: [],
+    sessions: [],
+    words: {},
+  } as unknown as CubeData;
+
+  it("nothing to add: the same cube", () => {
+    expect(liveCube(cube, 0, ex(), [], null)).toBe(cube);
+  });
+
+  it("a warm-up to do is a dashed column before the working sets, its height from its load; the plan keeps step", () => {
+    const d = liveCube(cube, 0, ex(), [{ reps: 8, loadKg: "15" }], null).parts[0]!;
+    expect(d.sets).toHaveLength(2);
+    expect(d.sets[1]).toMatchObject({ warmup: true, planned: true, reps: 8, load: "15" });
+    // 15 × (1 + 8/30) against 30 × (1 + 10/30) drawn at 0,8
+    expect(d.sets[1]!.pct).toBeCloseTo((19 / 40) * 0.8, 5);
+    // the working set still to do is still the plan's second
+    expect(d.plan.map((p) => p.label)).toEqual(["10 × 30 kg", "", "9 × 30 kg"]);
+    // the last time behind its own kind: the warm-up against the warm-up
+    expect(d.last.map((l) => l.warmup ?? false)).toEqual([false, true]);
+  });
+
+  it("Q-120 (a): a serie put back «to do» is dashed in its own place, no record on it", () => {
+    const d = liveCube(cube, 0, ex(), [], 0).parts[0]!;
+    expect(d.sets[0]).toMatchObject({ planned: true, reps: 10 });
+    expect(d.sets[0]).not.toHaveProperty("record");
+    expect(d.sets).toHaveLength(1);
+  });
+});
+
+describe("the voto's lowest criterion and what to do about it (Q-121 (a), PAT-51)", () => {
+  const p = (key: string, short: string, score: number, weight: number) => ({
+    key,
+    name: short,
+    short,
+    score,
+    weight,
+  });
+  it("the one that lost most points, with its advice; a short volume names what to add", () => {
+    const parts = [p("progression", "progressi", 1, 0.4), p("rests", "recuperi", 0, 0.1)];
+    expect(lowestAdvice(parts, [])).toEqual({
+      title: "recuperi −10",
+      text: "tieni le pause vicine a quelle previste",
+    });
+    expect(
+      lowestAdvice([p("volume", "volume", 0.5, 0.3), ...parts], ["petto: 6 serie"]),
+    ).toEqual({
+      title: "volume −15",
+      text: "fai tutte le serie previste · petto: 6 serie",
+    });
+  });
+  it("nothing lost: what to add this week, else that nothing is lost; no voto, no tile", () => {
+    const full = [p("progression", "progressi", 1, 0.4)];
+    expect(lowestAdvice(full, ["petto: 6 serie"])?.text).toBe("petto: 6 serie");
+    expect(lowestAdvice(full, [])?.text).toBe("niente perso finora");
+    expect(lowestAdvice([], ["x"])).toBeNull();
+  });
+});
+
+describe("the rare verbs by state (PAT-63, TR-07, ACT-15)", () => {
+  const on = {
+    redo: () => {},
+    take: () => {},
+    cancel: () => {},
+    warm: () => {},
+    later: () => {},
+    skip: () => {},
+    swap: () => {},
+    add: () => {},
+    remove: () => {},
+  };
+  const base = {
+    live: true,
+    empty: true,
+    running: false,
+    fixed: false,
+    again: false,
+    x: ex(),
+    after: ex({ entryId: "n" }),
+    finding: null as "add" | "swap" | null,
+    warm: { more: 1 as number | null, less: null as number | null },
+    on,
+  };
+  const keys = (c: Partial<typeof base>) => gymVerbs({ ...base, ...c }).map((a) => a.key);
+  it("an esercizio not begun: the ramp, later, skip, change, add; the trash last", () => {
+    expect(keys({})).toEqual(["warm+", "later", "skip", "swap", "add", "remove"]);
+    // with a set saved in the session, no trash beside the keys (VIS-110)
+    expect(
+      keys({
+        empty: false,
+        x: ex({ done: [set(0, 10, "30")] }),
+        warm: { more: null, less: null },
+      }),
+    ).toEqual(["add"]);
+  });
+  it("a past serie lit: «Rifai» and «Togli» — «Rifai» never while another serie runs", () => {
+    expect(keys({ fixed: true })).toEqual(["redo", "take"]);
+    expect(keys({ fixed: true, running: true })).toEqual(["take"]);
+  });
+  it("a serie running, or put back to do: only «Annulla»; a session over: only the trash", () => {
+    expect(keys({ running: true })).toEqual(["cancel"]);
+    expect(keys({ again: true })).toEqual(["cancel"]);
+    expect(keys({ live: false })).toEqual(["remove"]);
+  });
+});
+
+describe("the look of the control (PAT-63, TR-07; his §20, Q-123 (a), Q-125 (1))", () => {
+  const rest = { kind: "rest" as const, from: 0, seconds: 100, words: "" };
+
+  it("the key's colour is the state: dim while the pausa runs, green from the instant it is over, the sessione's while a serie runs", () => {
+    expect(keyTone({ kind: "idle" }, 0)).toBeUndefined();
+    expect(keyTone({ kind: "set", from: 0 }, 12)).toBe("work");
+    expect(keyTone(rest, 99)).toBe("wait");
+    expect(keyTone(rest, 100.5)).toBeUndefined();
+  });
+
+  it("the last time beside each number of the lit serie, one dumbbell's load when so; nothing without one", () => {
+    const steps = stepTiles({
+      timed: false,
+      reps: 11,
+      dur: null,
+      kg: 15,
+      perDb: true,
+      stepKg: 1,
+      put: () => {},
+    });
+    expect(withLast(steps, { reps: 10, loadKg: "28" }, true).map((s) => s.was)).toEqual([
+      "10",
+      "14",
+    ]);
+    expect(withLast(steps, { reps: 10, loadKg: null }, false).map((s) => s.was)).toEqual([
+      "10",
+      undefined,
+    ]);
+    expect(withLast(steps, undefined, false).every((s) => s.was === undefined)).toBe(
+      true,
+    );
+  });
+
+  it("the pausa's length: 15 s a tap onto the next quarter of a minute, from 15 s to 10 min", () => {
+    const put: number[] = [];
+    const t = restTile(79, (s) => put.push(s));
+    expect(t.shown).toBe("1:19");
+    t.less!.onClick();
+    t.more!.onClick();
+    expect(put).toEqual([75, 90]);
+    expect(restTile(15, () => {}).less).toBeUndefined();
+    expect(restTile(600, () => {}).more).toBeUndefined();
+    const even: number[] = [];
+    restTile(90, (s) => even.push(s)).less!.onClick();
+    expect(even).toEqual([75]);
+  });
+
+  it("the time left: each working serie to do at his seconds a rep, the pausa between them, the change between esercizi; done and skipped count for nothing", () => {
+    const t = { secPerRep: 3, transitionS: 60 };
+    // 10 + 9 + 8 reps × 3 s, two pause of 100 s
+    expect(secondsLeft([ex()], t)).toBe(81 + 200);
+    // one serie done: 9 + 8 reps, one pausa; a second esercizio adds its own and one change
+    const begun = ex({ done: [set(0, 10, "30")] });
+    expect(secondsLeft([begun], t)).toBe(51 + 100);
+    expect(secondsLeft([begun, ex({ entryId: "f" })], t)).toBe(151 + 281 + 60);
+    expect(secondsLeft([begun, ex({ entryId: "f", skipped: true })], t)).toBe(151);
+    // the pausa he stepped on an esercizio
+    expect(secondsLeft([begun], t, () => 130)).toBe(51 + 130);
+    expect(secondsLeft([], t)).toBe(0);
+  });
+});

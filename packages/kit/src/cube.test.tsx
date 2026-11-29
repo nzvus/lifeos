@@ -99,4 +99,70 @@ describe("Cube (PAT-106)", () => {
     expect(html).toContain("bar warm");
     expect(html).toContain('aria-pressed="true"');
   });
+  it("a live activity (PAT-63): the sets still to do are dashed columns; zoomed, each column is a button", () => {
+    const live = {
+      ...part("a"),
+      plan: [
+        { work: 0, label: "", warmup: true },
+        { work: 500, label: "8 × 62,5 kg", pct: 1.04 },
+        { work: 500, label: "8 × 62,5 kg", load: "62,5", reps: 8, pct: 1.04 },
+      ],
+    };
+    const d = { parts: [live, part("b")], groups: [], sessions: [], words };
+    // «Le serie», every part: two done columns and one planned alone
+    const all = renderToStaticMarkup(<Cube d={d} />);
+    expect(all.match(/plan only/g)).toHaveLength(1);
+    // zoomed with `onSet`: three buttons (two done, one to do), the planned one says its reps
+    const zoom = renderToStaticMarkup(<Cube d={d} start="a" onSet={() => {}} />);
+    expect(zoom.match(/<button[^>]*class="col/g)).toHaveLength(3);
+    expect(zoom).toContain('<span class="rp">8</span></span></button>');
+    // without it the columns stay plain (an esercizio's box in the Elenco)
+    expect(renderToStaticMarkup(<Cube d={d} start="a" />)).not.toContain(
+      'class="col" type',
+    );
+    expect(renderToStaticMarkup(<Cube d={d} start="a" />)).not.toMatch(
+      /<button[^>]*class="col/,
+    );
+  });
+  it("PAT-63: the set a live activity's keys act on is ringed on its column, done or to do; a set of its own still to do is dashed", () => {
+    const live = {
+      ...part("a"),
+      plan: [
+        { work: 0, label: "", warmup: true },
+        { work: 500, label: "8 × 62,5 kg", pct: 1.04 },
+        { work: 500, label: "8 × 62,5 kg", load: "62,5", reps: 8, pct: 1.04 },
+      ],
+    };
+    const d = { parts: [live], groups: [], sessions: [], words };
+    const second = renderToStaticMarkup(
+      <Cube d={d} start="a" onSet={() => {}} mark={{ part: "a", index: 1 }} />,
+    );
+    expect(second.match(/class="col lit"/g)).toHaveLength(1);
+    // the third column is the planned one, past the two done
+    const toDo = renderToStaticMarkup(
+      <Cube d={d} start="a" onSet={() => {}} mark={{ part: "a", index: 2 }} />,
+    );
+    expect(toDo).toMatch(/class="col lit"[^>]*><span class="plan only"/);
+    // another part's mark rings nothing here
+    expect(
+      renderToStaticMarkup(<Cube d={d} start="a" mark={{ part: "b", index: 0 }} />),
+    ).not.toContain("lit");
+    // a done set put back «to do»: the dashed frame in its place, not a solid bar
+    const back = {
+      ...live,
+      sets: live.sets.map((s, i) => (i === 1 ? { ...s, planned: true } : s)),
+    };
+    const html = renderToStaticMarkup(
+      <Cube d={{ ...d, parts: [back] }} start="a" onSet={() => {}} />,
+    );
+    expect(html.match(/plan only/g)).toHaveLength(2);
+  });
+  it("nothing done yet: no change is said against the plan or the last time", () => {
+    const none = { ...part("a"), sets: [] };
+    const html = renderToStaticMarkup(
+      <Cube d={{ parts: [none], groups: [], sessions: [], words }} />,
+    );
+    expect(html).not.toContain("−100");
+    expect(html).not.toContain("-100");
+  });
 });

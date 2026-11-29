@@ -325,7 +325,7 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   contesto»): a Box holds no loose line of text — every fact is a tile of the kit (a value, a
   word, a trend, a verdict), its look set by the place (VIS-102, MOD-56). The meta lines
   («integratore · scorte ≈ 61 % · in aumento»), pills and help paragraphs become tiles, type by
-  type with H3–H5. A tile fills its row or fits the tiles beside it (W-12). WHEN a text node
+  type with H3–H5. A tile fills its row or fits the tiles beside it (W-12). Free text in a tile is two lines at most; a tile that needs more holds tiles — each further line is a tile inside it; three lines of text, never. Well spaced, legible. An exception is named where it is made. (his 29 Nov, gym proposal §14; Q-114). WHEN a text node
   sits outside a tile, or a tile row is narrower than its parent, THEN `e2e/layout.spec.ts`
   «conformity» fails (`measureConformity`, `e2e/layout.ts`): on the pages and on the `/kit`
   gallery, at 390 and 320, each with its baseline that only shrinks. [his §251] — Today:

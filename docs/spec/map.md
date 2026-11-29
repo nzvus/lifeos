@@ -5,11 +5,11 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **39** · screen components outside the kit: **97** · kit pieces: **73**
-- components that take input (a form, a field): **41**
-- components where a quantity, a time or a date is typed: **18**
-- components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **19**
-- components with an inline `style`: **8**
+- routes: **39** · screen components outside the kit: **94** · kit pieces: **77**
+- components that take input (a form, a field): **37**
+- components where a quantity, a time or a date is typed: **16**
+- components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **18**
+- components with an inline `style`: **7**
 - kit pieces no screen uses: **13** · components no route reaches: **0**
 
 ## 1. Where a quantity, a time or a date is typed
@@ -33,8 +33,6 @@ One row per component. The target is one way to type each of them (VIS-86, PAT-1
 | `features/objects/ObjectView.tsx` | InPlace | /[area]/[type]/[id], /oggi/[type]/[id] |
 | `features/plan/ThisTime.tsx` | Field time | /[area]/[type]/[id], /oggi/[type]/[id] |
 | `features/training/ActivitySheet.tsx` | Field stepper · Field time | /aggiungi/attivita |
-| `features/training/ExerciseSettings.tsx` | Field stepper | /[area]/sessione/[id] |
-| `features/training/SetForm.tsx` | Field stepper | /[area]/sessione/[id] |
 
 ## 2. Components that take input, by area
 A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT-62 `Composer`).
@@ -117,16 +115,12 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `features/progress/GoalForm.tsx` | 130 | Field, PageHeader | 1 form | 1 |
 | `features/progress/WeightsForm.tsx` | 111 | Glyph | 1 input, 1 form | 1 |
 
-### features/training (7)
+### features/training (3)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
 | `features/training/ActivitySheet.tsx` | 130 | Field | 1 input, 1 form | 1 |
-| `features/training/ExerciseSettings.tsx` | 75 | Field | — | 1 |
-| `features/training/Gym.tsx` | 788 | Box, Field, PageHeader | — | 1 |
-| `features/training/GymClock.tsx` | 87 | Timer | — | 1 |
-| `features/training/NextList.tsx` | 199 | Box | 1 input | 1 |
+| `features/training/Gym.tsx` | 630 | ActionRow, ClockKey, Confirm, FactRow, Find, LiveFoot, LiveStrip, PlanBox, StepTiles | — | 1 |
 | `features/training/RoutineComposer.tsx` | 121 | Banner, Composer, Field, PageHeader | — | 5 |
-| `features/training/SetForm.tsx` | 161 | Field | — | 1 |
 
 ## 3. Controls made by hand
 `<input>`, `<select>`, `<textarea>`, `<form>` and `<button>` written in a screen instead of a kit piece
@@ -145,7 +139,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `features/progress/WeightsForm.tsx` | 1 | 0 | 0 | 1 | 2 | 1 |
 | `features/food/MealWhen.tsx` | 2 | 0 | 0 | 0 | 1 | 0 |
 | `features/training/ActivitySheet.tsx` | 1 | 0 | 0 | 1 | 1 | 0 |
-| `features/training/NextList.tsx` | 1 | 0 | 0 | 0 | 7 | 0 |
 | `features/account/FromV1.tsx` | 1 | 0 | 0 | 0 | 1 | 0 |
 | `features/account/SettingsForm.tsx` | 0 | 0 | 0 | 1 | 1 | 0 |
 | `features/food/IntakeForm.tsx` | 0 | 0 | 0 | 1 | 1 | 0 |
@@ -154,15 +147,11 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `features/progress/GoalForm.tsx` | 0 | 0 | 0 | 1 | 1 | 0 |
 | `features/food/LinePicks.tsx` | 0 | 1 | 0 | 0 | 0 | 0 |
 | `features/day/DayView.tsx` | 0 | 0 | 0 | 0 | 6 | 0 |
-| `features/training/Gym.tsx` | 0 | 0 | 0 | 0 | 5 | 0 |
 | `features/day/DayClose.tsx` | 0 | 0 | 0 | 0 | 4 | 0 |
 | `features/training/FinishSheet.tsx` | 0 | 0 | 0 | 0 | 4 | 1 |
-| `features/training/SetForm.tsx` | 0 | 0 | 0 | 0 | 4 | 0 |
 | `features/add/AddHere.tsx` | 0 | 0 | 0 | 0 | 3 | 0 |
-| `features/training/gym-parts.tsx` | 0 | 0 | 0 | 0 | 3 | 1 |
 | `features/day/DayPlanBar.tsx` | 0 | 0 | 0 | 0 | 2 | 3 |
 | `features/day/WeatherCard.tsx` | 0 | 0 | 0 | 0 | 2 | 2 |
-| `features/training/ExerciseSettings.tsx` | 0 | 0 | 0 | 0 | 2 | 0 |
 | `app/(app)/kit/listhead-sample.tsx` | 0 | 0 | 0 | 0 | 1 | 0 |
 | `features/account/SignOut.tsx` | 0 | 0 | 0 | 0 | 1 | 0 |
 | `features/day/OpenBox.tsx` | 0 | 0 | 0 | 0 | 1 | 0 |
@@ -177,29 +166,32 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ## 4. The kit's pieces and who uses them
 | piece | used by (files) | where |
 |---|---|---|
-| `Box` | 30 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (30) |
-| `PageHeader` | 27 | app/(app)/[area]/[type]/[id]/new-forms.tsx, app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx … (27) |
-| `Field` | 21 | app/(app)/kit/clock-sample.tsx, features/account/SettingsForm.tsx, features/account/ThemePicker.tsx … (21) |
+| `Box` | 28 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (28) |
+| `PageHeader` | 26 | app/(app)/[area]/[type]/[id]/new-forms.tsx, app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx … (26) |
+| `Field` | 18 | app/(app)/kit/clock-sample.tsx, features/account/SettingsForm.tsx, features/account/ThemePicker.tsx … (18) |
 | `Glyph` | 12 | app/(app)/kit/listhead-sample.tsx, features/add/AddHere.tsx, features/day/DayEnergy.tsx … (12) |
 | `List` | 12 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (12) |
-| `Find` | 8 | features/add/AddHere.tsx, features/day/EntryRow.tsx, features/food/FoodSearch.tsx … (8) |
-| `PlanBox` | 8 | app/(app)/[area]/elenco/shelves.tsx, app/(app)/kit/andamento-sample.tsx, features/day/EntryRow.tsx … (8) |
+| `Find` | 9 | features/add/AddHere.tsx, features/day/EntryRow.tsx, features/food/FoodSearch.tsx … (9) |
+| `PlanBox` | 9 | app/(app)/[area]/elenco/shelves.tsx, app/(app)/kit/andamento-sample.tsx, features/day/EntryRow.tsx … (9) |
 | `Nutrients` | 7 | app/(app)/[area]/[type]/[id]/food-extra.tsx, app/(app)/kit/balance-sample.tsx, app/(app)/oggi/day-page.tsx … (7) |
 | `AreaFilter` | 6 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (6) |
+| `FactRow` | 5 | app/(app)/kit/choice-sample.tsx, app/(app)/kit/edit-sections.tsx, app/(app)/kit/live-sample.tsx … (5) |
 | `InfoTile` | 5 | app/(app)/kit/edit-sections.tsx, features/library/Library.tsx, features/library/ShelfList.tsx … (5) |
 | `Banner` | 4 | features/gallery/Pieces.tsx, features/plan/BlockComposer.tsx, features/plan/CycleComposer.tsx … (4) |
 | `Composer` | 4 | features/gallery/Pieces.tsx, features/plan/BlockComposer.tsx, features/plan/CycleComposer.tsx … (4) |
 | `IngredientTable` | 4 | app/(app)/kit/ingredient-sample.tsx, features/day/EntryRow.tsx, features/library/MealIngredients.tsx … (4) |
 | `ListHead` | 4 | app/(app)/kit/listhead-sample.tsx, features/library/Library.tsx, features/library/MakeInPlace.tsx … (4) |
 | `MealBox` | 4 | app/(app)/[area]/[type]/[id]/recipe-extra.tsx, features/day/EntryRow.tsx, features/library/Library.tsx … (4) |
-| `FactRow` | 3 | app/(app)/kit/choice-sample.tsx, app/(app)/kit/edit-sections.tsx, features/library/exercise-box.tsx |
+| `ActionRow` | 3 | app/(app)/kit/action-sample.tsx, app/(app)/kit/live-sample.tsx, features/training/Gym.tsx |
 | `ObjectActions` | 3 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx, features/objects/ObjectView.tsx |
 | `ObjectForm` | 3 | features/gallery/Pieces.tsx, features/library/PantryActions.tsx, features/objects/NewObjectForm.tsx |
 | `SortChips` | 3 | features/gallery/Pieces.tsx, features/library/Library.tsx, features/library/ShelfList.tsx |
 | `BarcodeBand` | 2 | app/(app)/kit/barcode-sample.tsx, features/library/code-band.tsx |
 | `Capture` | 2 | features/add/CaptureSheet.tsx, features/gallery/Pieces.tsx |
 | `Chart` | 2 | app/(app)/[area]/andamento/[tracker]/page.tsx, app/(app)/kit/page.tsx |
+| `ClockKey` | 2 | app/(app)/kit/live-sample.tsx, features/training/Gym.tsx |
 | `ClockPicker` | 2 | app/(app)/kit/clock-sample.tsx, features/day/EntryRow.tsx |
+| `Confirm` | 2 | features/gallery/Pieces.tsx, features/training/Gym.tsx |
 | `CriteriaPick` | 2 | app/(app)/kit/pick-sample.tsx, app/(app)/oggi/day-page.tsx |
 | `DayHero` | 2 | app/(app)/kit/andamento-sample.tsx, app/(app)/oggi/day-page.tsx |
 | `DayPart` | 2 | features/day/Timeline.tsx, app/(app)/kit/page.tsx |
@@ -208,17 +200,17 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `EmptyState` | 2 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx |
 | `EmptyTime` | 2 | features/day/Timeline.tsx, app/(app)/kit/page.tsx |
 | `InPlace` | 2 | features/gallery/Pieces.tsx, features/objects/ObjectView.tsx |
+| `LiveFoot` | 2 | app/(app)/kit/live-sample.tsx, features/training/Gym.tsx |
+| `LiveStrip` | 2 | app/(app)/kit/live-sample.tsx, features/training/Gym.tsx |
 | `MergeSheet` | 2 | features/gallery/Pieces.tsx, features/objects/use-object-verbs.tsx |
 | `NutrientsL0` | 2 | app/(app)/kit/andamento-sample.tsx, app/(app)/oggi/day-page.tsx |
 | `ObjectPage` | 2 | features/gallery/ObjectDemo.tsx, features/objects/ObjectView.tsx |
 | `PageSwipe` | 2 | app/(app)/kit/swipe-sample.tsx, app/(app)/oggi/day-page.tsx |
 | `PartsBand` | 2 | app/(app)/oggi/day-page.tsx, app/(app)/kit/page.tsx |
 | `RangeNav` | 2 | app/(app)/[area]/andamento/[tracker]/page.tsx, app/(app)/oggi/andamento/page.tsx |
-| `Timer` | 2 | features/gallery/Pieces.tsx, features/training/GymClock.tsx |
+| `StepTiles` | 2 | app/(app)/kit/live-sample.tsx, features/training/Gym.tsx |
 | `Unknown` | 2 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx |
-| `ActionRow` | 1 | app/(app)/kit/action-sample.tsx |
 | `Andamento` | 1 | app/(app)/kit/andamento-sample.tsx |
-| `Confirm` | 1 | features/gallery/Pieces.tsx |
 | `ContextLine` | 1 | features/gallery/Pieces.tsx |
 | `Cube` | 1 | app/(app)/kit/andamento-sample.tsx |
 | `DateNav` | 1 | app/(app)/oggi/day-page.tsx |
@@ -236,6 +228,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `SidewaysWheel` | 1 | app/(app)/layout.tsx |
 | `Stepper` | 1 | features/day/WaterRow.tsx |
 | `ThingBox` | 1 | app/(app)/kit/rename-sample.tsx |
+| `Timer` | 1 | features/gallery/Pieces.tsx |
 | `Why` | 1 | features/gallery/Pieces.tsx |
 | `ChipRow` | 0 | **no screen** (inside the kit only, or unused) |
 | `CriteriaTiles` | 0 | **no screen** (inside the kit only, or unused) |
@@ -270,7 +263,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/[area]/elenco/doppioni` | vecchia | — | 0 | 0 |
 | `/[area]/percorso/nuovo` | ? | — | 1 | 1 |
 | `/[area]/piano` | vecchia | Piano = a day of Oggi in the future (§32) | 1 | 0 |
-| `/[area]/sessione/[id]` | vecchia | the gym running; tasks E (§59) | 7 | 5 |
+| `/[area]/sessione/[id]` | vecchia | the gym running; tasks E (§59) | 2 | 1 |
 | `/aggiungi` | vecchia | ⊕'s sheet; PAT-60 one grammar not yet | 1 | 1 |
 | `/aggiungi/[kind]` | vecchia | — | 1 | 1 |
 | `/aggiungi/assunzione` | vecchia | the assunzioni: talk first (§236) | 0 | 0 |
@@ -278,7 +271,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/aggiungi/attivita` | vecchia | — | 1 | 1 |
 | `/aggiungi/pasto` | vecchia | the composer | 5 | 5 |
 | `/aggiungi/spesa` | vecchia | — | 1 | 1 |
-| `/kit` | — | the gallery (PAT-94) | 15 | 2 |
+| `/kit` | — | the gallery (PAT-94) | 17 | 2 |
 | `/kit/oggetto` | — | the gallery | 1 | 0 |
 | `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 11 | 4 |
 | `/oggi/[type]/[id]` | in parte | as /[area]/[type]/[id] | 33 | 16 |

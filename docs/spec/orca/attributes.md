@@ -21,7 +21,7 @@
 | ATT-17 | OBJ-05 | durata | session.durationMin | time | rhythm | rail | 0 | — | ✓ | TR-01; 45 |
 | ATT-18 | OBJ-05 | voto | — | score | verdict | skyline | 0 | fascia | ✓ | TR-50 |
 | ATT-19 | OBJ-05 | esercizi | — | composition | composition | parts | 1 | — | ✓ | TR-01; 318 |
-| ATT-20 | OBJ-05 | prontezza | — | rating | name | word | 1 | — | ◐ | TR-33; 3 (field not in the registry) |
+| ATT-20 | OBJ-05 | prontezza | — | rating | name | word | 1 | — | ◐ | TR-33; 3 (field not in the registry); in Palestra one tile beside the key before the first serie: a choice (Q-102 (a), his «yc» 29 Nov; task 6e) |
 | ATT-21 | OBJ-07 | carico × ripetizioni (e1RM) | — | amount | reach | bar | 1 | past self | ✓ | TR-21, bars-study §22.9; 1378 loads |
 | ATT-22 | OBJ-07 | riscaldamento | — | category | name | word | 1 | — | ✓ | TR-04; 110 |
 | ATT-23 | OBJ-07 | RIR | — | rating | name | word | 1 | — | ◐ | TR-01; 86/1013 |

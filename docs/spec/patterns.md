@@ -355,12 +355,45 @@ A screen is only a composition of these pieces (PRD-18).
   step; the search offers his blocchi «nel ciclo» first, then his schede (a scheda picked
   becomes such a blocco on save), each line said by what it is («blocco nel ciclo» · «scheda» ·
   «Riposo»). [Q-16 (a), Q-18 (a)]
-- **PAT-63** **Timer** capture for interval types (set, rest, run, study): states, saved instants,
-  resume after closing, auto mode with assumed values marked (MOD-12); without network the voci
-  wait on the phone and leave by themselves when it returns, shown «da inviare» (his pick 6 Nov,
-  UI-72). Kit ✓ `Timer` (`timerClock`: countdown, running, at rest; change
-  2026-11-07-exercise-scheda): the gym clock (`GymClock`) is it; resume and the offline queue
-  still live in gym mode (`Gym.tsx`).
+- **PAT-63** **Timer** capture for interval types (set,
+  rest, run, study): states, saved instants, resume after closing; without network the voci
+  wait on the phone and leave by themselves when it returns, shown «da inviare». **A live
+  activity takes the whole screen, in its type's own look** (his 29 Nov, §9, §12, §14:
+  «tutto lo schermo» · «riprendere lo stile del tipo, aggiungere una UI più da controllo,
+  da sessione live e basta» · «lo sfondo principale sia B, G, H»): no page header, no
+  section title. **The ground** is what the type's Box shows — for a sessione the cube
+  (PAT-106: done solid, proposed dashed, the last time behind; a tap on a bar lights that
+  serie, ACT-13), the exercises' chips (a tap goes there) and the voto's row. **The
+  control** is one thing over it, designed whole by priority (VIS-110): the clock, the
+  lit set's numbers, the one primary and the other verbs, with the facts a hand needs
+  beside them. Its controls are the kit's size (VIS-05: drawn small, touched at 44),
+  never enlarged; every text in a tile (VIS-111). No dots row, no «Da fare» list, no auto
+  mode. **Three parts** (his §16, his «yc» on Q-119 (a), §18): *over the ground*, what
+  informs — the activity's advancement (for a sessione «serie n di N» and one segment per
+  exercise in its muscle's colour, as wide as its sets, full when done, the one of now
+  marked) and the way out; *the ground*, with the lit serie ringed; *under it, fixed at
+  the foot*, the control — the lit serie's numbers as step tiles (− n +), then **one
+  primary that is the clock**: its word is what a tap does, its number the rest left (the
+  serie's seconds while it runs, «+m:ss» past the rest), and it fills as the rest passes;
+  the rare verbs after it. What the ground already says (the last time, the record) is
+  not repeated in the control (PRD-29). A fact never has a key's look. **What is asked
+  beside the key is a tile** (a choice, never a key): for a sessione RIR on a lit past
+  serie and after an esercizio's last one, «come ti senti» before the first. **Under the
+  voto's row, one tile**: the criterion that lost most points and what to do about it,
+  with «?» small at its end, the way to «Come valutiamo» (PAT-51; his §16, Q-121 (a)) —
+  no «?» key of its own. [Q-101 (a) as answered at stop B, then §12, §14, §16, §18]
+  **The look** (his §20, his «yc» on Q-125 (1), §23): the control stands on the page's
+  own ground — no band, no state tint — with the strip's tiles; **the key's colour is the
+  state**: dim and filling in the type's colour while he waits, green when a tap starts
+  (before a serie, and from the instant the wait is over, counting up), the type's colour
+  while he works (VIS-85: still the one filled primary). The strip has a second line: the
+  part of now by name in its colour, and the time left. **The last time is behind and
+  beside the present**: a faint bar with a dotted top behind each column of the cube
+  (done and to do), and after each number's name on the lit serie's step tiles
+  («···· 10»). **The wait's length is a step tile after the key** (Q-123 (a)).
+  — Today: built (kit `LiveStrip` with `note`, `LiveFoot`, `ClockKey` with `tone`,
+  `StepTiles` with `was`, the `Cube`'s `mark` and last-time bar, `InfoTile`'s `why`;
+  `features/training/Gym.tsx`, `gym-control.ts`).
 - **PAT-64** **Scanner**: one barcode reader (camera, file) for every type with a barcode. [FOOD-43]
 
 ## 7. States and feedback

@@ -25,14 +25,23 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   (TR-13) · insieme with the load typed per side. [TRAIN-19, TRAIN-27, TRAIN-31, E6]
   — Today: built (`schema/facts.ts` `loadEntry`, `equipment.ts` `stepFor`, `sidesOf`); «carico
   per lato» not yet read by the gym's set form.
-- **TR-03** **Warm-ups are generated**, on by default, skippable: an exercise gets a ramp when
-  no exercise done before it today had its primary muscle group as primary, and its first
-  work load ≥ 2 × the load step. The ramp is his own when ≥ 5 past ramps of the same length
-  exist (median % of the first work load and median reps per step; today 50/67/80 %), else
-  **50 % × 8, 80 % × 3**. Loads round down to the step; never 0, never the work load, never
-  twice the same. An exercise for muscles already warm gets one «serie di avvicinamento»
-  80 % × 3 only when its load is > 1,3 × the heaviest load used today on those muscles.
-  [TRAIN-08, se §5.1, Ribeiro 2020/2021] — Today: built (`engines/training/warmups.ts`).
+- **TR-03** **Warm-ups are generated**, skippable. An
+  exercise he did at least four times gets a ramp only when he did one in at least half of
+  its last four times. An exercise with fewer past times: a ramp when no exercise done
+  before it today had its primary muscle group as primary, and its first work load ≥ 2 ×
+  the load step; once he did it four times his habit decides alone, wherever the exercise
+  comes in the session (`rampHabit`). The ramp is his own when ≥ 5 past ramps of the same length exist (median %
+  of the first work load and median reps per step), else 50 % × 8, 80 % × 3. Loads round
+  down to the step; never 0, never the work load, never twice the same. The «serie di
+  avvicinamento» follows the same test of his last four times. **He grows or shrinks the
+  ramp one warm-up at a time** («+ Riscaldamento» · «− Riscaldamento», 0 to 3, never under
+  the ones done; his 29 Nov, §10: «l'aggiunta del riscaldamento deve essere graduale»;
+  Q-112 (a)): the ramp of n sets is his own of that length when ≥ 5 exist, else the
+  default by length — 1: 80 % × 3 (the approach set) · 2: 50 % × 8, 80 % × 3 · 3: 50 % × 8,
+  65 % × 5, 80 % × 3 (from 50 to 80 % evenly, the reps falling 8 → 3). No «Senza
+  riscaldamento», no chip that marks a set a warm-up. [Q-103 (a); on his export a
+  ramp was asked on 124 exercises and done on 42; with this rule on 47, done on 31; Q-112]
+  — Today: built (`engines/training/warmups.ts` `rampsByLength`, `defaultRamp`).
 - **TR-04** Warm-up sets never count in volume, progress, records, voto or working rests.
   [TRAIN-29, TRAIN-04] — Today: built.
 - **TR-05** An exercise with no set at «Finisci» is saltato. Order changes stay in the session;
@@ -41,11 +50,22 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   rest is stored. Active minutes = first start → last end. An unknown time is a gap, never
   invented (PRD-22); editing one time moves the following ones as a chain. [TRAIN-14,
   TRAIN-17, TRAIN-26, TRAIN-34] — Today: partial (derived rests built; chain edit not built).
-- **TR-07** The gym timer (a PAT-63 instance) has these states: prima → [riscaldamento] →
-  serie → pausa → … → cambio esercizio → riepilogo → finita (⇄ Riprendi); one primary per
-  state (Inizia · Serie fatta · Salta la pausa · Inizia il prossimo · Finisci), rebuilt from
-  saved instants on every load. [TRAIN-09, TRAIN-26, se §5.6] — Today: partial (resume built;
-  labels differ from `Gym.tsx`, audit B).
+- **TR-07** The gym timer (a PAT-63 instance) has two
+  states while it runs, **serie** and **pausa**, between prima and finita (⇄ Riprendi); one
+  primary per state («Serie fatta» · the next set's tile). The next set starts when he taps
+  it or its bar; its stored start is that instant. No «Inizia» with a setup countdown.
+  Rebuilt from saved instants on every load. **A past serie** (a tap on its bar, ACT-13)
+  is changed with its times kept, taken, or **done again** («Rifai», his §16, Q-120 (a)):
+  it goes back «to do» in its place with its numbers; its stored times are replaced only
+  when it is done again; no other serie's times or the running rest move. At rest − / +
+  act on the next serie (Q-116 (a)). [Q-101 (a); Q-116, Q-120] — Today: built
+  (`Gym.tsx`: «Rifai» is kept on the phone until the serie is done again, then saved in
+  its own place; a reload before that leaves the serie as it was). **The pausa's length
+  is his** (his §20, Q-123 (a)): shown after the key and stepped 15 s a tap (15 s to 10
+  min); it is the esercizio's own rest (`restS`, kept for it from then on), and the pausa
+  that runs follows when it is that esercizio's. No countdown before a serie. The strip's
+  time left: each working serie to do at his own seconds a rep, the pausa after it, the
+  change between esercizi (`secondsLeft`; warm-ups not counted).
 
 ## 2. Rests and auto mode
 - **TR-10** **Planned rest** of a working set: a rest set on the exercise wins; else his
@@ -68,21 +88,6 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   default 5 s, at most 10 s); after the pair, the planned rest minus the other side's set
   time, at least 30 s. Each side is timed on the set's clock. [TRAIN-05, TRAIN-31, TRAIN-32,
   tr §5.4] — Today: built (`unilateralRests`).
-- **TR-14** Superset (agonist–antagonist only, no shared muscle group): A, B after 15 s, then
-  the longer of the two rests. [TRAIN-08, se §5.2, Zhang 2025] — Today: built (`superset.ts`).
-- **TR-15** **Start delay** (manual mode): «Inizia» runs the exercise's setup countdown
-  (editable per exercise), then the set starts; the stored start is the end of the delay.
-  [TRAIN-13, TRAIN-32] — Today: built (`Gym.tsx` `begin`, `ExerciseSettings.tsx`).
-- **TR-16** **Auto mode** (toggle, no setup delay): set clock = reps × seconds per rep (the
-  exercise's median of timed sets, ≥ 5; else his, ≥ 5; else 3,5 s); one side: 2 × side +
-  between sides. At the end: beep + vibration → rest countdown → next set; a 3-2-1 cue before
-  the set; Wake Lock re-asked on return. One tap corrects the reps. [TRAIN-12, TRAIN-32,
-  TRAIN-03, E6] — Today: partial (all but the 3-2-1 cue).
-- **TR-17** Auto-mode sets are **presunte** (MOD-12, confidence 0,3): stored unconfirmed, out
-  of history, proposals, trend, records and voto until «Conferma e finisci» in the summary.
-  A set left running over 3 × its expected length becomes «da controllare», not presunta.
-  [c09, TRAIN-03, TRAIN-11, tr §7] — Today: partial (`write.ts` `done` false + `confirmSets`,
-  history reads confirmed only; «da controllare» not built, a reload just drops the set clock).
 - **TR-18** A break > 3 × the planned rest and > 10 min is flagged, not counted as a rest.
   [TRAIN-26] — Today: not built.
 
@@ -96,10 +101,12 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
 - **TR-21** **e1RM** = load × (1 + reps / 30) (Epley), 1–12 reps; RIR **not** added (on ~12 %
   of sets: mixing breaks comparability). Corpo libero: reps; a tempo: seconds. [n06, TRAIN-25;
   Reynolds 2006] — Today: built (`sets.ts` `e1rm`, RIR removed 17 Nov).
-- **TR-22** After a set, the row says its comparison in words, never a %: same load →
-  «stesso carico, +2 ripetizioni» / «stesse ripetizioni» / «−1 ripetizione»; another load →
-  «+2,5 kg, stesse ripetizioni». With no comparable: nothing. [n06, MOD-50, TRAIN-07] —
-  Today: partial (row compares with the proposal, «+1 rispetto al previsto»).
+- **TR-22** A set's comparison with the last time is
+  **drawn, never a sentence and never a %**: on the cube the last time is a faint bar
+  behind each set (ACT-14, PAT-106), and on the lit serie's step tiles its number stands
+  after the name («···· 10», PAT-63). With no comparable: nothing. [his §16–§18: the
+  tiles «l'ultima volta · record» taken away as a repeat of the cube (PRD-29); §23, C;
+  n06, MOD-50] — Today: built (`session-cube.ts` `last`, `gym-control.ts` `withLast`).
 - **TR-23** **Records** per exercise, from confirmed working sets, all time, from its 3rd
   session: «forza stimata» (best e1RM, TR-21), «carico massimo», and «record a 40 kg»
   (most reps at that load); corpo libero: most reps; a tempo: longest. Presunte and «circa»
@@ -121,24 +128,26 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   partial (`context.ts` built; `orderNote` adds «−3 % atteso», to remove).
 
 ## 4. Advice (the training parameters of MOD-51 and MOD-52)
-- **TR-30** **Proposal** for an exercise (MOD-51): double progression on its movement
-  pattern's guide (`GUIDES`), aimed at the **first** set. Reference: his first working set at
-  the top load of the last session, or of the one before when that was at the same load and
-  better (one bad day never lowers the plan). Up one step when, in **both** of the last two
-  sessions at that load, the first set reached the top of the range and no set fell under it;
-  then back to the bottom: the **last** set aims at the bottom (TR-31's drop puts the first
-  higher, never over the top); the same after a step down (TR-32), so no set is proposed under
-  the range (R-291 (b): 6 · 4 · 2 came out). Else the first set aims at the reference + 1 rep, within the
-  range; under the range → hold at the bottom. A tempo and cardio +10 %. No pattern: last sets;
-  nothing: 3 × 10. [TRAIN-25, TRAIN-29, E6; ACSM 2009; his 16 Nov note, `target.md` §7.5 —
-  the old rule put the weakest set + 1 on the first set and took the drop off again: 10 · 9 · 8
-  → 9 · 8 · 7 for ever] — Today: built (`progression.ts` `nextTarget`, `advice.ts`;
-  `advice.test.ts` «his note of 16 Nov»).
-- **TR-31** The proposal applies to the **first** set; set i loses his learnt drop × i (median
-  over the last 6 sessions of reps lost per set at one load, ≥ 0; bodyweight is one load), so
-  the drop is counted once.
-  Number of sets = the more of the last two sessions. [TRAIN-05, tr §5.5] — Today: built
-  (`advice.ts`).
+- **TR-30** **Proposal** for an exercise (MOD-51):
+  double progression on its movement pattern's guide (`GUIDES`). **The load goes up one
+  step** when every working set of his last session was at one load and reached the top of
+  the range; then back to the bottom: the **last** set aims at the bottom (TR-31's drop puts
+  the first higher, never over the top); the same after a step down (TR-32), so no set is
+  proposed under the range. **Else the load stays** and TR-31 gives the sets. A tempo and
+  cardio +10 %. No pattern: last sets; nothing: 3 × 10. [TRAIN-25, TRAIN-29, E6; ACSM 2009;
+  Q-103 (a): by replay the rule before (first set at the top, none under the range, twice)
+  asked more load on 18 exercises and he took it on 5; this one on 8, taken on 5]
+  — Today: built (`progression.ts` `nextTarget`).
+- **TR-31** **When the load stays, the sets are his
+  last time's, set by set**: each with its own load (a set he did lighter stays lighter) and
+  its reps — the better of his last two times where that set had the same load, so one bad
+  day never lowers the plan — and **one more rep on the weakest set** (the first of the
+  lowest) while it is under the top of the range; none after a set too hard (TR-32). When
+  the load moves, set i loses his learnt drop × i (median over the last 6 sessions of reps
+  lost per set at one load, ≥ 0; bodyweight is one load). Number of sets = the more of the
+  last two sessions. [TRAIN-05, tr §5.5; Q-103 (a): on his 29 timed sessioni «as done or
+  one more» went from 55 % to 64 % of the sets at the proposed load, «two or more over what
+  he did» from 29 % to 15 %] — Today: built (`plan.ts` `asLastTime`, `advice.ts`).
 - **TR-32** **RIR** is one optional tap on the **last** set (0–4+), never a driver of progress.
   When given, it only gates the proposal: RIR 0 on a working set at the top load **that fell
   under the range** (except the last set of an isolation exercise) → same load; twice in a row
@@ -164,11 +173,15 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   live; ±10 % on 7 of his last 10. [TRAIN-05, TRAIN-30, tr §5.3] — Today: built.
 
 ## 5. Cardio and activities
-- **TR-40** An **attività** is a sessione of one cardio exercise with one bout: «Fatta»
-  (ended now, the usual duration) or «Inizia adesso» (PAT-63); fields quando, durata, distanza
-  (pace live «6:40 /km»), tragitto, fatica 0–10 (session RPE), FC in «Altro», typed only.
-  A gym session may hold a cardio bout with the same fields. [TRAIN-01, TRAIN-37, act §6] —
-  Today: partial (sheet built; «Inizia adesso» not built).
+- **TR-40** **A run is a tragitto «di corsa»** (the
+  tragitto's own kind and mode, BD-43), never a sessione holding one serie: one voce, one
+  durata — its span — its km, its percorso when it has one. With no km it costs the
+  run's band over its minutes (TR-41) and gives no steps; the treadmill is one with no
+  percorso and a «pendenza». A gym sessione may still hold a cardio esercizio with a
+  timed serie. Fatica and heart rate: not now (0 on his export, PRD-02). [Q-104 (a),
+  Q-128 (a); his 22 Oct run: 1 min · 1 min · 63 min in three places] — Today: not built
+  (a run is still a sessione of one cardio esercizio: `core/training/activity.ts`,
+  `/aggiungi/attivita`; built with step 5's add, BACKLOG W-33).
 - **TR-41** Energy (an input to MOD-54): run and walk by the ACSM equations from speed and
   incline (act §3, ±10 %); other modes by the Compendium band per mode (`CARDIO_MET`; unnamed
   4–7 MET), level by RPE ≤ 4 / 5–6 / ≥ 7; net = (MET − 1) × kg × h; lifting set by set

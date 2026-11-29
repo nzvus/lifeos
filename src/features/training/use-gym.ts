@@ -1,0 +1,107 @@
+"use client";
+/**
+ * Palestra's phone side (PAT-63): the clock that ticks after mounting, the screen kept awake
+ * where the browser allows it (asked again each time the page comes back), a beep and a
+ * vibration at a change. Split from Gym.tsx.
+ */
+import { useEffect, useRef, useState } from "react";
+
+/** Now in epoch ms, twice a second; null on the server and before mounting. */
+export function useNow(): number | null {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(t);
+  }, []);
+  return now;
+}
+
+type Lock = { release: () => Promise<void> };
+
+/** Keeps the screen on while `on`: the browser drops the lock when the page is hidden. */
+export function useAwake(on: boolean): void {
+  useEffect(() => {
+    if (!on) return;
+    let lock: Lock | null = null;
+    let gone = false;
+    const nav = navigator as Navigator & {
+      wakeLock?: { request: (t: "screen") => Promise<Lock> };
+    };
+    const ask = () => {
+      if (document.visibilityState !== "visible") return;
+      nav.wakeLock
+        ?.request("screen")
+        .then((l) => {
+          if (gone) void l.release().catch(() => {});
+          else lock = l;
+        })
+        .catch(() => {
+          // Not allowed (battery saver, an old browser): the screen may sleep.
+        });
+    };
+    ask();
+    document.addEventListener("visibilitychange", ask);
+    return () => {
+      gone = true;
+      document.removeEventListener("visibilitychange", ask);
+      void lock?.release().catch(() => {});
+    };
+  }, [on]);
+}
+
+/** A short beep and a vibration, where the phone allows them. */
+export function signal(): void {
+  try {
+    navigator.vibrate?.(200);
+    const Ctx =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext })
+        .webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    const o = ctx.createOscillator();
+    o.frequency.value = 880;
+    o.connect(ctx.destination);
+    o.start();
+    o.stop(ctx.currentTime + 0.15);
+    o.onended = () => void ctx.close();
+  } catch {
+    // No sound or vibration: the clock still shows the change.
+  }
+}
+
+type Clocked =
+  | { kind: "idle" }
+  | { kind: "set"; from: number }
+  | { kind: "rest"; from: number; seconds: number };
+
+/**
+ * One side at a time (TR-13): which part of a running set the clock is in — 1, the change
+ * (0), 2 — or null; a beep at each change, and once when a rest ends.
+ */
+export function useSide(
+  phase: Clocked,
+  elapsed: number,
+  x: { sideS: number | null; betweenS: number | null } | undefined,
+): number | null {
+  const side =
+    phase.kind === "set" && x?.sideS != null && x.betweenS != null
+      ? elapsed < x.sideS
+        ? 1
+        : elapsed < x.sideS + x.betweenS
+          ? 0
+          : 2
+      : null;
+  const seen = useRef<number | null>(null);
+  useEffect(() => {
+    if (side !== null && seen.current !== null && side !== seen.current) signal();
+    seen.current = side;
+  }, [side]);
+  const restOver = phase.kind === "rest" && elapsed >= phase.seconds;
+  useEffect(() => {
+    if (restOver && elapsed < (phase.kind === "rest" ? phase.seconds : 0) + 1.2) signal();
+    // The clock drives this effect: only the change matters.
+  }, [restOver]);
+  return side;
+}

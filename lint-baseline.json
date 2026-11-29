@@ -253,24 +253,6 @@
       "count": 1
     }
   },
-  "src/features/training/Gym.tsx": {
-    "lifeos/no-window-confirm": {
-      "count": 1
-    }
-  },
-  "src/features/training/NextList.tsx": {
-    "lifeos/no-search-input": {
-      "count": 1
-    }
-  },
-  "src/features/training/gym-parts.tsx": {
-    "lifeos/no-hand-toast": {
-      "count": 2
-    },
-    "lifeos/no-inline-style": {
-      "count": 1
-    }
-  },
   "src/features/training/session-score.ts": {
     "lifeos/no-type-key-compare": {
       "count": 1

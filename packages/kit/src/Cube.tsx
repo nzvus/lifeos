@@ -10,7 +10,7 @@
  * height: nothing grows into a list (his §178, §287); many tiles scroll sideways (his §281).
  * The kit knows no type (PAT-81): parts, groups, words and numbers come from the caller.
  */
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { curve } from "./curve";
 import { F } from "./format";
 import type { HeatLevel } from "./nutrient-rows";
@@ -158,19 +158,31 @@ function fit(ys: readonly number[]): [number, number] {
   return [my - b * mx, my + b * (n - 1 - mx)];
 }
 
-export function Cube({
-  d,
-  start,
-}: {
-  d: CubeData;
+/** What a place gives a cube beside its data: where it opens, and a live activity's taps. */
+export type CubeHands = {
   /** A part picked at first (its key): the cube opens zoomed onto it — one esercizio's box. */
   start?: string;
-}) {
+  /** Told the part a tap picked, or null when the pick is put back (a live activity follows it). */
+  onPick?: (key: string | null) => void;
+  /**
+   * Zoomed, each set's column is a button (PAT-63, a live activity): its part and its place
+   * among the part's sets — past the done ones, the planned sets still to do.
+   */
+  onSet?: (part: string, index: number) => void;
+  /**
+   * The set a live activity's keys act on (PAT-63, his §16): ringed on its column — a part's
+   * key and the set's place among its sets, done and to do.
+   */
+  mark?: { part: string; index: number };
+};
+
+export function Cube({ d, start, onPick, onSet, mark }: { d: CubeData } & CubeHands) {
   const [cut, setCut] = useState<Cut>(() => (start ? "sets" : firstCut(d)));
   const [lit, setLit] = useState<string | null>(start ?? null);
   const [grp, setGrp] = useState<string | null>(null);
   const pick = (k: string) => {
     setGrp(null);
+    onPick?.(lit === k ? null : k);
     setLit((x) => (x === k ? null : k));
   };
   const pickGroup = (g: string) => {
@@ -179,6 +191,15 @@ export function Cube({
   };
   const on = (p: CubePart) => lit === null || lit === p.key;
   const picked = d.parts.find((p) => p.key === lit);
+  // the legend follows the pick: its chip is brought into view, the page never moved
+  const legend = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = legend.current;
+    const key = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (row && key)
+      row.scrollLeft =
+        key.offsetLeft - row.offsetLeft - (row.clientWidth - key.offsetWidth) / 2;
+  }, [lit]);
   return (
     <div className={"k-cube" + (picked || grp ? " zoom" : "")}>
       <div className="k-hrow k-cubecuts" role="group">
@@ -198,14 +219,23 @@ export function Cube({
       {/* the view is keyed by what it shows: a pick zooms it in again */}
       <div className="k-cubeview" key={cut + ":" + (lit ?? grp ?? "")}>
         {cut === "sets" &&
-          (picked ? <Focus d={d} p={picked} /> : <Sets d={d} on={on} pick={pick} />)}
+          (picked ? (
+            <Focus
+              d={d}
+              p={picked}
+              {...(onSet ? { onSet } : {})}
+              {...(mark?.part === picked.key ? { mark: mark.index } : {})}
+            />
+          ) : (
+            <Sets d={d} on={on} pick={pick} />
+          ))}
         {cut === "parts" && <Parts d={d} on={on} pick={pick} />}
         {cut === "time" && <Time d={d} lit={picked} grp={grp} pickGroup={pickGroup} />}
       </div>
       {/* the legend is the parts themselves, in their colours: a tap zooms onto one; with one
           part (an esercizio's box) it is the box's own title, so none */}
       {d.parts.length > 1 && (
-        <div className="k-hrow k-cubelegend" role="group">
+        <div className="k-hrow k-cubelegend" role="group" ref={legend}>
           {d.parts.map((p) => (
             <button
               key={p.key}
@@ -231,7 +261,9 @@ const bar = (s: CubeSet) =>
   (s.planned ? " planned" : "") +
   (s.record ? " record" : "");
 
-/** What stands behind a set on its column: the planned one dashed, the last time a faint tick. */
+/** What stands behind a set on its column: the planned one dashed, and the last time — a
+ * faint tick in the overview, a faint bar with a dotted top when zoomed (his §20: «in
+ * trasparenza… dietro i dati passati»). */
 function Behind({
   s,
   plan,
@@ -246,10 +278,16 @@ function Behind({
       {plan && !s.warmup && plan.work > 0 && (
         <span className="plan" style={{ height: yOf(plan.pct) }} />
       )}
-      {last && <span className="last" style={{ bottom: yOf(last.pct) }} />}
+      {last?.pct != null && (
+        <span className="last" style={{ "--lh": yOf(last.pct) } as CSSProperties} />
+      )}
     </>
   );
 }
+
+/** A part's planned sets past the ones it holds: still to do. */
+const toDo = (p: CubePart) =>
+  p.plan.slice(p.sets.length).filter((x) => !x.warmup && x.work > 0);
 
 type CutProps = { d: CubeData; on: (p: CubePart) => boolean; pick: (k: string) => void };
 
@@ -267,7 +305,8 @@ function Run({ d, parts }: { d: CubeData; parts: readonly CubePart[] }) {
   const max = Math.max(done, plan, last, 1);
   const n = sets.flat().filter((x) => !x.warmup && !x.planned).length;
   const records = sets.flat().filter((x) => x.record).length;
-  const vs = (than: number) => (than > 0 ? (done - than) / than : null);
+  // nothing done yet: no «−100 %» against a plan that has only begun
+  const vs = (than: number) => (than > 0 && done > 0 ? (done - than) / than : null);
   return (
     <div className="k-cuberun">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -384,6 +423,18 @@ function Sets({ d, on, pick }: CutProps) {
                 />
               </span>
             ))}
+            {/* the sets still to do, as planned: the dashed frame alone (a live activity) */}
+            {toDo(p).map((x, i) => (
+              <span
+                key={"x" + i}
+                className="col"
+                style={
+                  { "--w": Math.min(14, 4 + (x.reps ?? 6) * 0.7) + "px" } as CSSProperties
+                }
+              >
+                <span className="plan only" style={{ height: yOf(x.pct) }} />
+              </span>
+            ))}
           </button>
         ))}
       </div>
@@ -434,8 +485,25 @@ function Best({ p }: { p: CubePart }) {
  * as dots; the planned set a dashed frame on the same column; beside them its e1RM over time —
  * the «Per esercizio» tile grown in place. Under them its own three runs.
  */
-function Focus({ d, p }: { d: CubeData; p: CubePart }) {
-  const extra = p.plan.slice(p.sets.length).filter((x) => !x.warmup && x.work > 0);
+function Focus({
+  d,
+  p,
+  onSet,
+  mark,
+}: {
+  d: CubeData;
+  p: CubePart;
+  onSet?: (part: string, index: number) => void;
+  mark?: number;
+}) {
+  const extra = toDo(p);
+  const lit = (i: number) => (i === mark ? " lit" : "");
+  // a column he can tap (a live activity): the same column, a button
+  const Col = onSet ? "button" : "span";
+  const tap = (i: number, label: string) =>
+    onSet
+      ? { type: "button" as const, "aria-label": label, onClick: () => onSet(p.key, i) }
+      : {};
   return (
     <>
       <div className={"k-cubefocus" + hue(p.hue)}>
@@ -447,9 +515,10 @@ function Focus({ d, p }: { d: CubeData; p: CubePart }) {
             const pl = p.plan[i];
             const la = p.last[i];
             return (
-              <span
+              <Col
                 key={i}
-                className={"col" + (s.warmup ? " warm" : "")}
+                className={"col" + (s.warmup ? " warm" : "") + lit(i)}
+                {...tap(i, s.label)}
                 style={
                   {
                     "--o": s.rir == null ? 0.9 : Math.max(0.5, 1 - s.rir * 0.12),
@@ -458,7 +527,7 @@ function Focus({ d, p }: { d: CubeData; p: CubePart }) {
               >
                 <Behind s={s} plan={pl} last={la} />
                 <span
-                  className={bar(s)}
+                  className={s.planned ? "plan only" : bar(s)}
                   style={{ height: yOf(Math.max(s.pct ?? 0, 0.06)) }}
                 >
                   <b className="ld">{s.load ?? s.label}</b>
@@ -471,15 +540,21 @@ function Focus({ d, p }: { d: CubeData; p: CubePart }) {
                     </span>
                   )}
                 </span>
-              </span>
+              </Col>
             );
           })}
           {extra.map((x, i) => (
-            <span key={"x" + i} className="col">
+            <Col
+              key={"x" + i}
+              className={"col" + lit(p.sets.length + i)}
+              {...tap(p.sets.length + i, x.label)}
+            >
+              <Behind s={x} plan={undefined} last={p.last[p.sets.length + i]} />
               <span className="plan only" style={{ height: yOf(x.pct) }}>
                 <b className="ld">{x.load ?? x.label}</b>
+                {x.load && x.reps != null && <span className="rp">{x.reps}</span>}
               </span>
-            </span>
+            </Col>
           ))}
         </div>
         <span className="k-cubeover">

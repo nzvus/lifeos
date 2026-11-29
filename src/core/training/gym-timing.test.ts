@@ -6,11 +6,11 @@ import { readEntry } from "../entries";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import {
   checkSet,
-  confirmSets,
   finishSession,
   readExercises,
   readTrainingHistory,
   saveExerciseSettings,
+  changeSet,
   saveSet,
   setReadiness,
   startSession,
@@ -22,7 +22,7 @@ const set = (reps: string, kg: string) => {
   return c.set;
 };
 
-describe("auto mode, timing, readiness and an exercise's own settings", () => {
+describe("timing, readiness and an exercise's own settings", () => {
   let db: Db;
   let close: () => Promise<void>;
   let a: Owner;
@@ -44,7 +44,29 @@ describe("auto mode, timing, readiness and an exercise's own settings", () => {
   });
   afterAll(() => close());
 
-  it("keeps a set's start when it is before the end; assumed sets wait for «Fine»", async () => {
+  it("ACT-13, TR-06: a past serie changed keeps its times; another user's is not touched", async () => {
+    const t0 = new Date("2026-10-21T07:00:00Z");
+    const sid = await startSession(db, a, {
+      day: "2026-10-21",
+      startAt: t0,
+      routineId: null,
+      exerciseIds: [bench],
+    });
+    const ex = (await readEntry(db, a, sid))!.children[0]!.id;
+    const at = (sec: number) => new Date(t0.getTime() + sec * 1000);
+    await saveSet(db, a, ex, 0, set("10", "60"), at(40), { startedAt: at(0) });
+    expect(await changeSet(db, b, ex, 0, set("1", "1"))).toBe(false);
+    expect(await changeSet(db, a, ex, 5, set("9", "62.5"))).toBe(false);
+    expect(await changeSet(db, a, ex, 0, set("9", "62.5"))).toBe(true);
+    const row = (await readEntry(db, a, sid))!.children[0]!.sets[0]!;
+    expect([row.reps, Number(row.loadKg), row.done]).toEqual([9, 62.5, true]);
+    expect([row.startedAt?.toISOString(), row.endedAt?.toISOString()]).toEqual([
+      at(0).toISOString(),
+      at(40).toISOString(),
+    ]);
+  });
+
+  it("keeps a set's start only when it is before the end; a ticked set is done", async () => {
     const t = new Date("2026-10-20T07:00:00Z");
     const sid = await startSession(db, a, {
       day: "2026-10-20",
@@ -61,26 +83,23 @@ describe("auto mode, timing, readiness and an exercise's own settings", () => {
     expect(
       await saveSet(db, a, ex, 1, set("9", "60"), at(160), {
         startedAt: at(200),
-        assumed: true,
       }),
     ).toBe(true);
     const rows = (await readEntry(db, a, sid))!.children[0]!.sets;
     expect(rows.map((r) => [r.startedAt?.toISOString() ?? null, r.done])).toEqual([
       [at(0).toISOString(), true],
-      [null, false],
+      [null, true],
     ]);
     await finishSession(db, a, sid, at(600));
-    // History reads done sets only: the assumed one is not there until confirmed.
-    const h1 = await readTrainingHistory(
-      db,
-      a,
-      [bench],
-      "00000000-0000-0000-0000-000000000000",
-      "2026-10-21",
-    );
-    expect(h1.byExercise.get(bench)![0]!.sets.map((x) => x.reps)).toEqual([10]);
-    expect(await confirmSets(db, b, sid)).toBe(0);
-    expect(await confirmSets(db, a, sid)).toBe(1);
+    // History reads done sets only: a set left not done (an imported plan's) is out.
+    await db.insert(s.trainingSets).values({
+      userId: a.id,
+      entryId: ex,
+      position: 2,
+      reps: 8,
+      loadKg: "60",
+      done: false,
+    });
     const h2 = await readTrainingHistory(
       db,
       a,
@@ -120,5 +139,8 @@ describe("auto mode, timing, readiness and an exercise's own settings", () => {
       true,
     );
     expect((await readExercises(db, a))[0]).toMatchObject({ restS: null, setupS: 8 });
+    // TR-07: the gym changes the rest alone — the setup is not touched
+    expect(await saveExerciseSettings(db, a, bench, { restS: 105 })).toBe(true);
+    expect((await readExercises(db, a))[0]).toMatchObject({ restS: 105, setupS: 8 });
   });
 });

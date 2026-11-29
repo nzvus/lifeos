@@ -1,8 +1,8 @@
 "use client";
 /**
  * «Finisci…» (gym mode): what the session holds before it ends — the sets
- * done, the exercises with no set (skipped at the end), the presunte that
- * finishing confirms. The session ends only from here; «Continua» goes back.
+ * done, the exercises with no set (skipped at the end). The session ends
+ * only from here; «Continua» goes back.
  */
 import { useState } from "react";
 import { F } from "@lifeos/kit";
@@ -34,10 +34,6 @@ export function FinishSheet({
   const work = exercises.reduce((n, e) => n + workDone(e), 0);
   const warm = exercises.reduce((n, e) => n + e.done.filter((d) => d.warmup).length, 0);
   const untouched = exercises.filter((e) => e.done.length === 0);
-  const assumed = exercises.reduce(
-    (n, e) => n + e.done.filter((d) => d.assumed).length,
-    0,
-  );
   return (
     <div className="k-sheet-wrap k-screen">
       <button
@@ -65,13 +61,6 @@ export function FinishSheet({
             <p className="k-body">
               Senza serie, segnati come saltati: {untouched.map((e) => e.name).join(", ")}
               .
-            </p>
-          )}
-          {assumed > 0 && (
-            <p className="k-body" role="alert">
-              {F.plural(assumed, "serie presunta", "serie presunte")}: le ha contate l’app
-              mentre i tempi andavano da soli. Finendo le confermi come fatte; se una non
-              è andata così, torna indietro e correggila.
             </p>
           )}
           {toAdd.length > 0 && (
@@ -121,7 +110,7 @@ export function FinishSheet({
             aria-busy={busy}
             onClick={onFinish}
           >
-            {assumed > 0 ? "Conferma e finisci" : "Finisci"}
+            Finisci
           </button>
         </div>
       </section>

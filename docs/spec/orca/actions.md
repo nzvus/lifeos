@@ -14,11 +14,11 @@
 | ACT-10 | OBJ-03 | log | the acqua card: +250 · +500 on the bar | FD-72, PAT-99 |
 | ACT-11 | OBJ-05 | log | on the rail at its hour: a scheda from the search row starts Palestra | reframe §15, PAT-63 |
 | ACT-12 | OBJ-05 | plan | the rail at a later hour, or what a ciclo writes | PL-40 |
-| ACT-13 | OBJ-05 | change | Palestra: each serie on its row | PAT-63 |
-| ACT-14 | OBJ-05 | compare | Palestra: each serie against l'ultima volta and the record | TR-20, TR-23 |
-| ACT-15 | OBJ-06 | skip | Palestra: «Salta», «fai dopo», «cambia» on the esercizio | TR-05, TR-35 |
-| ACT-16 | OBJ-07 | log | Palestra: «Inizia» / done on the serie row | PAT-63 |
-| ACT-17 | OBJ-07 | change | Palestra: reps and load as steppers on the row | PAT-13 |
+| ACT-13 | OBJ-05 | change | Palestra: the lit serie on its two step tiles (− n +), the next one by default; a past serie by a tap on its bar of the cube — changed with its times kept, taken («Togli»), or done again in its place («Rifai») | PAT-63, PAT-106, TR-07; Q-101 (a), Q-116 (a), Q-120 (a), his «yc» 29 and 30 Nov |
+| ACT-14 | OBJ-05 | compare | Palestra: on the cube — the last time behind each bar, the record's line; never repeated as tiles in the control (PRD-29) | TR-20, TR-23, PAT-106; Q-101 (a), his «yc» 29 Nov; gym proposal §17 |
+| ACT-15 | OBJ-06 | skip | Palestra: «Salta», «Dopo», «Cambia» in the screen's row of verbs, on an esercizio not begun | TR-05, TR-35; Q-101 (a) |
+| ACT-16 | OBJ-07 | log | Palestra: the primary at the foot (or the next serie's dashed bar of the cube) starts it, «Serie fatta» ends it | PAT-63, TR-07; Q-101 (a) |
+| ACT-17 | OBJ-07 | change | Palestra: reps and load on their step tiles, − n + (as ACT-13) | PAT-63; Q-101 (a), Q-119 (a) |
 | ACT-18 | OBJ-08 | log | on the rail at its hour, from a percorso in the search row | BD-43, reframe §15 |
 | ACT-19 | OBJ-09 | log | a reading at its minute, from the dock: a tap is the count shown plus his step, held the count is typed whole; a reading is the count at its minute (a second tap in that minute changes it); stored and read as readings, never a sum of taps — a count typed again lower corrects them | BD-40, Q-84 (a), his 29 Nov «per intero, ma anche con incrementi» |
 | ACT-20 | OBJ-10 | log | on the rail at its hour, or the pesata card | reframe §15 |

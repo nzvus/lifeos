@@ -57,7 +57,7 @@ const DEFAULT_S_PER_REP: Record<Role, number> = {
 const SETUP_S = 10;
 
 /**
- * Gym mode's auto timing: a set's expected duration = reps × this exercise's learnt seconds per
+ * A set's expected duration = reps × this exercise's learnt seconds per
  * rep (the median of its timed sets), plus the setup delay.
  */
 export function expectedSetS(p: {

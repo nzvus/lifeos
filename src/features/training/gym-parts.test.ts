@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DoneSet, GymExercise } from "./Gym";
-import { restAfterLast } from "./gym-parts";
+import { afterSet, restAfterLast } from "./gym-parts";
 
 const set = (position: number, endedAt: number, warmup = false): DoneSet => ({
   position,
@@ -10,7 +10,6 @@ const set = (position: number, endedAt: number, warmup = false): DoneSet => ({
   durationS: null,
   warmup,
   loadEntry: "total",
-  assumed: false,
   restBeforeS: null,
   endedAt,
 });
@@ -47,5 +46,35 @@ describe("a reload resumes the rest (session.md §8.5)", () => {
   it("long after the rest ended → nothing to resume", () => {
     expect(restAfterLast([ex([set(0, t0)])], s, t0 + 10 * 60_000)).toBeNull();
     expect(restAfterLast([ex([])], s, t0)).toBeNull();
+  });
+});
+
+describe("after a set: where to go and how long to rest (TR-12)", () => {
+  const t0 = 1_000_000;
+  const named = (id: string, n: number) => ({
+    ...ex(Array.from({ length: n }, (_, k) => set(k, t0 + k))),
+    entryId: id,
+  });
+  it("a warm-up stays on the exercise with its own rest", () => {
+    expect(afterSet([named("a", 0), named("b", 0)], 0, true, s)).toEqual({
+      next: 0,
+      seconds: 59,
+      words: "dopo il riscaldamento",
+    });
+  });
+  it("a work set with sets left stays, with the exercise's rest", () => {
+    expect(afterSet([named("a", 1), named("b", 0)], 0, false, s)).toEqual({
+      next: 0,
+      seconds: 78,
+      words: "tua media 78 s",
+    });
+  });
+  it("the last set goes to the next exercise with work left; none left is -1", () => {
+    expect(afterSet([named("a", 2), named("b", 3), named("c", 0)], 0, false, s)).toEqual({
+      next: 2,
+      seconds: 90,
+      words: "cambio esercizio · tua media",
+    });
+    expect(afterSet([named("a", 2), named("b", 3)], 0, false, s).next).toBe(-1);
   });
 });

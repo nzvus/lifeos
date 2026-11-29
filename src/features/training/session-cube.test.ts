@@ -101,7 +101,7 @@ describe("a session as its cube (PAT-106; MOD-62, TR-21, TR-25)", () => {
     ],
   );
 
-  it("each set's work is load × reps, the last time its ghost, the rest before it measured", () => {
+  it("ACT-14, TR-22: each set's work is load × reps, the last time its ghost, the rest before it measured", () => {
     const p = cube.parts[0]!;
     expect(p.sets.map((s) => [s.work, !!s.warmup])).toEqual([
       [200, true],
@@ -218,5 +218,15 @@ describe("cubeOfExercise (PAT-106 in an esercizio's box, his 27 Nov)", () => {
   });
   it("is null for an esercizio the session does not hold", () => {
     expect(cubeOfExercise(d, "z")).toBeNull();
+  });
+});
+
+describe("a set's height on the cube (PAT-106)", () => {
+  it("over 12 reps it is still drawn at its height (no estimate of a maximum there, so no record)", async () => {
+    const { heightOf } = await import("./session-cube");
+    expect(heightOf(10, 30)).toBeCloseTo(40, 5);
+    expect(heightOf(13, 10)).toBeCloseTo(10 * (1 + 13 / 30), 5);
+    expect(heightOf(8, 0)).toBeNull();
+    expect(heightOf(null, 30)).toBeNull();
   });
 });
