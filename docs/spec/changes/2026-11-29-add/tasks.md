@@ -1,0 +1,18 @@
+# Tasks — adding, redone whole
+
+1. [x] The reading list (proposal §1); the study on his 29 Nov export (`count.py`,
+   `replay.py`); the page `LIFEOS/review/2026-11-29/add/index.html`, blocks A–G.
+   **Stop A: his word on Q-129…Q-136.**
+2. [ ] After stop A (his «yc», proposal §7: (a) × 8 — written):  the delta's rows (ORCA, PAT-10, PAT-60,
+   PAT-99, PAT-100, FD-64, the levels of W-23); the files left unread (§1) read.
+3. [ ] Round 1, the model: the assunzione (Q-132) and ingrediente › marca › confezione
+   (Q-134) in core and the Elenco; the scripts on his data written, dry-run on his newest
+   export, shown, started by him. Tests citing FD-64 and the new rows.
+4. [ ] Round 2, the add and the dock (Q-129, Q-130, Q-131, Q-133, Q-135): the list with
+   «Adesso», a pick on the rail with its box open, the dock as its shut level, every chip's
+   amount. Kit gallery first; `verify`; the replay run again on the build's rank. **Stop B.**
+5. [ ] Round 3: an ingrediente and a percorso made in place; the run as a tragitto «di
+   corsa» (W-33, TR-40) with its script; `/aggiungi/pasto`, `/aggiungi/assunzione`,
+   `/aggiungi/attivita`, the composer, `/voce/[id]`, `/percorso/nuovo` deleted; W-30's
+   baseline per width.
+6. [ ] Archive: the delta merged, the handoff, the retro.
