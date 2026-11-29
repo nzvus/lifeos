@@ -107,7 +107,40 @@ change:
 - 20 Nov 10:22 and 25 Nov 08:17–08:18 (dynamic against constant values; voti by history and
   context) — decided (Q-49 (a), MOD-43); on the screens with step 7 and W-25, not here.
 
-## Questions for stop A (BACKLOG «Needs your answer»)
+## 6. His word on stop A (29 Nov, verbatim, whole)
+«yc» — after Claude's report on how his training goes (from `replay.json`: Legs 3 of 39
+sessioni, none since 20 Oct; warm-ups done on the first compounds, never on the abs machine
+or the lateral raises) and the line «Writing `yc` takes my pick, (a), on each. Q-104 also
+covers a script on your 7 old runs, which will still be asked separately».
+Read as **(a) × 5**: Q-101 the sessione's box live; Q-102 auto mode and the superset
+deleted, «come ti senti» one tile, rest and setup in the esercizio's box; Q-103 the ramp
+and the reps rule fixed by replay, before and after shown; Q-104 the run its own thing,
+his 7 old ones untouched (the script is asked apart); Q-105 one tile on the ciclo, PL-52
+rewritten. Undo of any: the other letter written under its line in BACKLOG «Done».
+
+**Decided by Claude inside (a)** (each with its undo; `yc`):
+1. *The order of the slices*: what leaves (Q-102) first, so the new screen is built on less;
+   then the rules by replay (Q-103), then the screen (Q-101), Legs (Q-105), the run (Q-104)
+   last. Why: the screen shows the proposals, so they are right before it is photographed;
+   the run's add sits on the «+» panel W-26 says to redo whole. Undo: reorder `tasks.md`.
+2. *The two states keep TR-07's words* «serie» and «pausa»: no new word (rule 1). Undo:
+   a word of his in the delta.
+3. *TR-03 for an exercise with under four past times* keeps today's generated rule (the
+   replay cannot say what he does on an exercise he never did). Undo: the delta's TR-03.
+4. *TR-15 (the start delay) goes with «Inizia»* (block E: «the set's start is the end of
+   the rest you took»); an esercizio's setup stays a fact in its box (Q-102 (a)) and is
+   read only by TR-13 (between the two sides). Undo: Q-101 (c).
+
+**Conflicts named.** (1) Q-104 (a) adds the run «in place from the "+" panel»; W-26 (the
+same day, earlier) says every add is to be redone whole at step 5. The run's type and its
+read are built here; its add is the smallest row the panel has today, marked «per ora»,
+and is asked again before it is built (task 8). (2) Q-105 puts a tile «on the ciclo»; the
+Piano is an obsolete page (rule 12): the tile goes where the ciclo shows on a current page
+(the gym's start, the scheda's box), found at task 7. (3) OBJ-16 «attività» (a span of
+work or study, put away) and TR-40's «attività» (a cardio bout) share a word: named at
+task 8, his to settle there.
+
+## Questions for stop A (answered: §6)
 Q-101 the gym's shape · Q-102 what leaves · Q-103 the proposals · Q-104 the run · Q-105 Legs.
 
 ## Not in this change
@@ -116,6 +149,6 @@ the scheda's boxes in the Elenco beyond what the gym needs; any write to his dat
 script is asked apart).
 
 ## Stop
-- **Stop A (now):** his word on blocks A–G and Q-101…Q-105. Nothing is built before it.
+- **Stop A:** passed 29 Nov (§6).
 - **Stop B:** the real gym screen as photos at 390/360/320, each state, with the replay's
   numbers before and after.

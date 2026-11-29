@@ -14,8 +14,8 @@
 | ACT-10 | OBJ-03 | log | the acqua card: +250 · +500 on the bar | FD-72, PAT-99 |
 | ACT-11 | OBJ-05 | log | on the rail at its hour: a scheda from the search row starts Palestra | reframe §15, PAT-63 |
 | ACT-12 | OBJ-05 | plan | the rail at a later hour, or what a ciclo writes | PL-40 |
-| ACT-13 | OBJ-05 | change | Palestra: each serie on its row | PAT-63 |
-| ACT-14 | OBJ-05 | compare | Palestra: each serie against l'ultima volta and the record | TR-20, TR-23 |
+| ACT-13 | OBJ-05 | change | Palestra: the set of now on its tiles, held (PAT-13); a past serie by a tap on its bar of the cube | PAT-63, PAT-106; Q-101 (a), his «yc» 29 Nov |
+| ACT-14 | OBJ-05 | compare | Palestra, at rest: the serie just done against l'ultima volta and the record, each a tile; in the cube the last time behind | TR-20, TR-23, PAT-106; Q-101 (a), his «yc» 29 Nov |
 | ACT-15 | OBJ-06 | skip | Palestra: «Salta», «fai dopo», «cambia» on the esercizio | TR-05, TR-35 |
 | ACT-16 | OBJ-07 | log | Palestra: «Inizia» / done on the serie row | PAT-63 |
 | ACT-17 | OBJ-07 | change | Palestra: reps and load as steppers on the row | PAT-13 |

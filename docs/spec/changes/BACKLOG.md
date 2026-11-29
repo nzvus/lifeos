@@ -10,30 +10,6 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-The gym's stop A (change `2026-11-29-gym`, proposal §2; the picture
-`LIFEOS/review/2026-11-29/gym/picture.html`, blocks A–H). Claude's pick is (a) in each;
-«yc» takes all five.
-
-- **Q-101** The gym's shape (block E). (a) the sessione's box, live: the cube on top, one row
-  of tiles for the set of now, two states (under load, at rest); the old page's form, dots
-  and lists go; shown next as photos of the real screen. (b) today's page, its rows tiled.
-  (c) (a), keeping «Inizia» as a second tap.
-- **Q-102** What leaves (block D: auto mode 0 sets, superset 0, «come ti senti» 3 of 29).
-  (a) auto mode and the superset deleted, code and spec (undo: `git revert`); «come ti
-  senti» one tile; an esercizio's rest and setup in its box in the Elenco. (b) all stay
-  behind one «Altro» tile.
-- **Q-103** The proposals (blocks B2, C: reps as proposed on 29 % of sets, a ramp asked on
-  124 exercises and done on 42). (a) fixed in this change by replay: a ramp only where he
-  did one in at least half of the exercise's last four times; the reps rule reworked, the
-  before and after numbers shown. (b) only the screen now.
-- **Q-104** The run (block F: his last two runs stored as 1 minute). (a) its own thing in
-  this change, one durata, added in place; `/aggiungi/attivita` deleted; his 7 old ones
-  untouched until he runs a script (his data: asked apart). (b) it waits for step 7.
-- **Q-105** Legs (block G: 0 of his last 18 sessioni; «12» in W-21's reading was a
-  miscount). (a) one tile on the ciclo, once: «Legs: 0 delle ultime 18 — la tolgo?», a tap
-  takes the step out, «Annulla» puts it back; the rule: a step not done in its last 4
-  turns (PL-52 rewritten). (b) with the Piano, step 8.
-
 
 ## Ready, in order
 
@@ -481,6 +457,8 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 
 
 ## Done
+
+- **Q-101 … Q-105** — 29 Nov, his «yc» at the gym's stop A: (a) × 5 (`changes/2026-11-29-gym/proposal.md` §6, with what Claude decided inside them and three conflicts named). Q-104's script for his 7 old runs is his data: asked apart. Undo: write the other letter under this line. The questions as asked: The gym's stop A (change `2026-11-29-gym`, proposal §2; the picture `LIFEOS/review/2026-11-29/gym/picture.html`, blocks A–H). Claude's pick is (a) in each; «yc» takes all five. - **Q-101** The gym's shape (block E). (a) the sessione's box, live: the cube on top, one row of tiles for the set of now, two states (under load, at rest); the old page's form, dots and lists go; shown next as photos of the real screen. (b) today's page, its rows tiled. (c) (a), keeping «Inizia» as a second tap. - **Q-102** What leaves (block D: auto mode 0 sets, superset 0, «come ti senti» 3 of 29). (a) auto mode and the superset deleted, code and spec (undo: `git revert`); «come ti senti» one tile; an esercizio's rest and setup in its box in the Elenco. (b) all stay behind one «Altro» tile. - **Q-103** The proposals (blocks B2, C: reps as proposed on 29 % of sets, a ramp asked on 124 exercises and done on 42). (a) fixed in this change by replay: a ramp only where he did one in at least half of the exercise's last four times; the reps rule reworked, the before and after numbers shown. (b) only the screen now. - **Q-104** The run (block F: his last two runs stored as 1 minute). (a) its own thing in this change, one durata, added in place; `/aggiungi/attivita` deleted; his 7 old ones untouched until he runs a script (his data: asked apart). (b) it waits for step 7. - **Q-105** Legs (block G: 0 of his last 18 sessioni; «12» in W-21's reading was a miscount). (a) one tile on the ciclo, once: «Legs: 0 delle ultime 18 — la tolgo?», a tap takes the step out, «Annulla» puts it back; the rule: a step not done in its last 4 turns (PL-52 rewritten). (b) with the Piano, step 8.
 
 - **Q-100** — 29 Nov, his «yc» (a new chat, the one open): Claude's pick as it stood after his W-26 (`changes/archive/2026-11-29-movimento/proposal.md` §12, §13): **(a) for the rows** — a percorso's km, durata, a piedi (ATT-89…91) and the three «reach» lines of the box baseline (ATT-80, ATT-26, ATT-81) change from reach · bar to name · word; the percorso gets its box, its values changed on their tiles — and **(c) for the making**: «+» still opens `/percorso/nuovo`, which stays until step 5 redoes adding whole (W-26). Undo: write (b) or (c) under this line; the rows back = `git revert` of the commit «Q-100 (a)».
 

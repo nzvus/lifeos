@@ -1,9 +1,58 @@
 # Delta — the gym
 
-Empty until stop A: the rows depend on Q-101…Q-105. Each row will cite its ORCA cell or zoom.
+Written after stop A (proposal §6: (a) × 5). Each row cites its ORCA cell or its zoom. TR-30
+and TR-31 (the reps rule) get their text at task 5, when the replay has picked it: the row
+below says the target only.
 
 ## ADDED
 
+(the run's object and its rows: at task 8, with their numbers on his export)
+
 ## MODIFIED
 
+- **PAT-63** (patterns.md, Z3; OBJ-77, REL-58) **Timer** capture for interval types (set,
+  rest, run, study): states, saved instants, resume after closing; without network the voci
+  wait on the phone and leave by themselves when it returns, shown «da inviare». **The gym
+  is the sessione's own Box, open and running** (PAT-102, PAT-105, PAT-108), never a page
+  with its own form: its cube on top (PAT-106: done solid, proposed dashed, the last time
+  behind), under it one row of tiles for the set of now. WHEN a set runs THEN the row holds
+  the clock, the load and the reps (each held to change, PAT-13) and one primary «Serie
+  fatta»; WHEN he rests THEN it holds the clock against the planned rest, the set just done
+  against the last time and the record (ACT-14), the next set and the next esercizio (a
+  tap: start, change, skip). A tap on a bar of the cube changes that serie (ACT-13); a tap
+  on another esercizio's group goes there. No dots row, no «Da fare» list, no auto mode.
+- **TR-03** (domains/training.md §1, Z5; OBJ-06) **Warm-ups are generated**, skippable. An
+  exercise he did at least four times gets a ramp only when he did one in at least half of
+  its last four times. An exercise with fewer past times: a ramp when no exercise done
+  before it today had its primary muscle group as primary, and its first work load ≥ 2 ×
+  the load step. The ramp is his own when ≥ 5 past ramps of the same length exist (median %
+  of the first work load and median reps per step), else 50 % × 8, 80 % × 3. Loads round
+  down to the step; never 0, never the work load, never twice the same. The «serie di
+  avvicinamento» follows the same test of his last four times. [Q-103 (a); on his export a
+  ramp was asked on 124 exercises and done on 42]
+- **TR-07** (domains/training.md §1, Z5; OBJ-77) The gym timer (a PAT-63 instance) has two
+  states while it runs, **serie** and **pausa**, between prima and finita (⇄ Riprendi); one
+  primary per state («Serie fatta» · the next set's tile). The next set starts when he taps
+  it or its bar; its stored start is that instant. No «Inizia» with a setup countdown.
+  Rebuilt from saved instants on every load. [Q-101 (a)]
+- **TR-30, TR-31** (domains/training.md §4, Z5; OBJ-06) the reps rule — target: on his 29
+  timed sessioni the proposal is «as done or one more» on most sets (today: exact on 29 %,
+  more than he did on 55 %). Text at task 5. [Q-103 (a)]
+- **TR-40** (domains/training.md §5, Z5) the run is its own thing with one durata, not a
+  sessione holding one serie; text at task 8. [Q-104 (a)]
+- **PL-52** (domains/plan.md §6, Z5; OBJ-28) A ciclo's step not done in its last 4 turns is
+  offered for removal once, as one tile where the ciclo shows («Legs: 0 delle ultime 18 —
+  la tolgo?»): a tap takes the step out of the ciclo, «Annulla» puts it back; refused, it
+  is not offered again for that step until it is done once. A food blocco keeps the old
+  measure (saltato or not done on ≥ 75 % of its days in 4 weeks). [Q-105 (a)]
+- **OBJ-77**, **ACT-13**, **ACT-14** — rewritten in `orca/` (the box live; a serie changed
+  on its tiles or its bar; the comparison as tiles at rest).
+- **ATT-20** | OBJ-05 | prontezza — one tile in the box's head, no section (Q-102 (a)); its
+  row changes at task 6.
+
 ## REMOVED
+
+- **TR-14** (Z5; OBJ-06) Superset (0 uses on his export). [Q-102 (a)]
+- **TR-15** (Z5; OBJ-77) Start delay: «Inizia» and its countdown (Q-101 (a), not (c)).
+- **TR-16**, **TR-17** (Z5; OBJ-77) Auto mode and its «presunte» sets (0 sets on his export); MOD-12
+  stays for the other types. [Q-102 (a)]
