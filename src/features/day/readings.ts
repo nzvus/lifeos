@@ -42,3 +42,9 @@ export function dayReadings(items: readonly Voce[]): {
     last: placed.at(-1)?.id ?? readings[0]?.id ?? null,
   };
 }
+
+/** A reading's step from the one before as one more tile of its box (ATT-160); none: as it was. */
+export const withStep = <S, D extends { stats: readonly S[] }>(
+  d: D,
+  step: S | null,
+): D => (step === null ? d : { ...d, stats: [...d.stats, step] });

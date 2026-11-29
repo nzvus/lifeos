@@ -45,16 +45,15 @@ import {
 } from "@/core/day";
 import { addDays, instantAt, localParts, logicalDay } from "@/core/engines/time";
 import { readSettings } from "@/core/account/settings";
-import { DOCK_STEPS, dockLeft, dockRow, readDock, usualADay } from "@/core/account/dock";
+import { dockLeft, usualADay } from "@/core/account/dock";
 import { readPlace } from "@/core/account/place";
 import { weatherChips } from "@/app/_server/weather";
 import { WeatherCard } from "@/features/day/WeatherCard";
 import { skyOf } from "@/core/engines/environment";
 import { DayDock } from "@/features/day/DayDock";
 import { common } from "@/i18n/common";
-import { dayReadings } from "@/features/day/readings";
+import { dayReadings, withStep } from "@/features/day/readings";
 import { takenOn } from "@/core/food/taken";
-import { doseWords } from "@/features/day/intake-words";
 import { startGym } from "../palestra/actions";
 import { ADD_ACTS, AddHead, AddHeadTile } from "../aggiungi/add-acts";
 import {
@@ -69,9 +68,10 @@ import { burnText, dayNow, rowBurns, tuneOf, withSpend } from "@/features/day/bu
 import { planTag, cycleWords, readDayPlans, writeDayPlan } from "@/core/plans";
 import { DayPlanBar } from "@/features/day/DayPlanBar";
 import { planRows } from "./plan-rows";
+import { readDayDock } from "./dock-data";
 import { skipStep } from "./[[...day]]/plan-actions";
 import { readExercises, readRoutines } from "@/core/training";
-import { readFoodChoices, readFoodEstimates, readIntakeDays } from "@/core/food/catalog";
+import { readFoodChoices, readFoodEstimates } from "@/core/food/catalog";
 import { dayByMeal, foodIds, mealL0 } from "@/features/day/nutrients";
 import {
   dayScore,
@@ -371,32 +371,21 @@ export async function DayPage({
     const l0 = mealL0(i, targets, kinds, kg, micros, mp);
     // Its foods with amounts, kcal and cost: a meal shows them behind its «Cibi» door.
     const made = stepOf.get(i.id);
-    const d0 = details(i);
     // a reading's step from the one before, a tile in its box (ATT-160)
-    const d =
-      made === undefined
-        ? d0
-        : {
-            ...d0,
-            stats: [
-              ...d0.stats,
-              { key: "step", label: common.slots.step!, value: "+" + F.num(made, "") },
-            ],
-          };
+    const step = {
+      key: "step",
+      label: common.slots.step!,
+      value: "+" + F.num(made ?? 0, ""),
+    };
+    const d = withStep(details(i), made === undefined ? null : step);
     const shown = {
       ...withCompounds(present(i), i, ctx),
       // A night in pieces: its box speaks for the whole night.
       ...(nightWordsOf(i, items, sctx) ?? {}),
     };
     // the day's passi burn once, on the reading the day's count is read from (BD-40)
-    const burn = burnText(
-      i.kind.key === "steps"
-        ? i.id === lastReading
-          ? burns?.get("steps")
-          : undefined
-        : burns?.get(i.id),
-      tune,
-    );
+    const passi = i.id === lastReading ? "steps" : "";
+    const burn = burnText(burns?.get(i.kind.key === "steps" ? passi : i.id), tune);
     const from = fromTag(i, plans.get(date)?.cycles, date);
     // An assunzione's dose (§273) or a weigh-in (§277) is its instrument: its words live in it,
     // not as pills or meta; only a previsto's ritmo tag stays.
@@ -524,43 +513,16 @@ export async function DayPage({
   const untimed = day.untimed.filter(notWater).map(row);
   const drinks = items.filter((i) => i.kind.key === "water" && i.status === "done");
   const lastDrink = Math.max(-1, ...drinks.map((i) => i.minute ?? -1));
-  // «Al volo» (FOOD-44): his most used «assunzioni», one tap each, on Oggi and Cibo.
-  const intakeDays =
-    food && date <= today ? await readIntakeDays(db, owner, addDays(today, -28)) : null;
-  const taken = intakeDays && new Map<string, number>();
-  for (const d of intakeDays ?? [])
-    taken!.set(d.itemId, (taken!.get(d.itemId) ?? 0) + d.n);
-  // «Al volo» (PAT-99): his pins first, then the «assunzioni» taken most in 28 days, the
-  // passi, the water; what is done for the day leaves the row.
-  const dock =
-    date <= today && (food || area === "corpo") ? await readDock(db, owner) : null;
-  const pins = dock?.pins ?? [];
+  // the dock (PAT-99): what it holds whole; what is done for the day leaves it below
+  const {
+    dock,
+    intakeDays,
+    intakes,
+    whole: dockWhole,
+  } = await readDayDock(db, owner, { today, past: date <= today, food, area, choices });
   const cibi = choices.flatMap((c) =>
     c.foodId && !c.productId ? [{ id: c.key, name: c.name, uses: c.uses }] : [],
   );
-  const intakes =
-    taken && (taken.size > 0 || pins.length > 0)
-      ? choices
-          .filter((c) => c.intake && c.foodId)
-          .map((c) => ({
-            foodId: c.foodId!,
-            name: c.name,
-            dose: doseWords(c.intake!.dose, c.unit, c.intake!.doseName),
-            ...(c.drawing ? { of: c.drawing } : {}),
-          }))
-          .sort((a, b) => a.name.localeCompare(b.name, "it"))
-      : [];
-  const guesses = intakes
-    .filter((c) => taken!.has(c.foodId))
-    .sort((a, b) => taken!.get(b.foodId)! - taken!.get(a.foodId)!)
-    .map((c) => c.foodId);
-  const dockWhole = dockRow(
-    pins,
-    guesses,
-    new Set(intakes.map((c) => c.foodId)),
-    dock?.off ?? [],
-    // an area's Diario holds its own things only: the passi are not Cibo's
-  ).filter((id) => id !== DOCK_STEPS || area !== "cibo");
   // the water's value is its instrument, grown into the week's glasses when open (§276)
   const waterAt =
     date <= today && food
