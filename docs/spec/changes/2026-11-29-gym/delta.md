@@ -11,15 +11,19 @@ and TR-31 (the reps rule) got their text at task 5, picked by the replay (propos
 
 - **PAT-63** (patterns.md, Z3; OBJ-77, REL-58) **Timer** capture for interval types (set,
   rest, run, study): states, saved instants, resume after closing; without network the voci
-  wait on the phone and leave by themselves when it returns, shown «da inviare». **The gym
-  is the sessione's own Box, open and running** (PAT-102, PAT-105, PAT-108), never a page
-  with its own form: its cube on top (PAT-106: done solid, proposed dashed, the last time
-  behind), under it one row of tiles for the set of now. WHEN a set runs THEN the row holds
-  the clock, the load and the reps (each held to change, PAT-13) and one primary «Serie
-  fatta»; WHEN he rests THEN it holds the clock against the planned rest, the set just done
-  against the last time and the record (ACT-14), the next set and the next esercizio (a
-  tap: start, change, skip). A tap on a bar of the cube changes that serie (ACT-13); a tap
-  on another esercizio's group goes there. No dots row, no «Da fare» list, no auto mode.
+  wait on the phone and leave by themselves when it returns, shown «da inviare». **A live
+  activity takes the whole screen** (his 29 Nov, stop B: «tutto lo schermo con robe di
+  scorrimento, priorità per quello… non solo in una tile»): its parts down the page, each as
+  large as its priority asks, the page scrolling — never one Box, never a form. In order:
+  the clock (the kit `Timer`, the largest thing); the set of now or the next one, its load
+  and reps as tiles held to change (PAT-13); at rest the serie just done against the last
+  time and the record (ACT-14); the session's cube, zoomed on the esercizio of now
+  (PAT-106: done solid, proposed dashed, the last time behind) — a tap on a bar changes that
+  serie (ACT-13), a tap on another esercizio goes there; the voto so far; what came before;
+  the other verbs in one sideways row. **The one primary is fixed at the foot**, under the
+  thumb, always in view («Serie fatta» · the next set). The pieces are the box's approved
+  ones given the page's room (PRD-30): the place sizes them, it draws nothing. No dots row,
+  no «Da fare» list, no auto mode. [Q-101 (a) as answered again at stop B]
 - **TR-03** (domains/training.md §1, Z5; OBJ-06) **Warm-ups are generated**, skippable. An
   exercise he did at least four times gets a ramp only when he did one in at least half of
   its last four times. An exercise with fewer past times: a ramp when no exercise done
@@ -63,7 +67,7 @@ and TR-31 (the reps rule) got their text at task 5, picked by the replay (propos
   la tolgo?»): a tap takes the step out of the ciclo, «Annulla» puts it back; refused, it
   is not offered again for that step until it is done once. A food blocco keeps the old
   measure (saltato or not done on ≥ 75 % of its days in 4 weeks). [Q-105 (a)]
-- **OBJ-77**, **ACT-13**, **ACT-14** — rewritten in `orca/` (the box live; a serie changed
+- **OBJ-77**, **ACT-13**, **ACT-14** — rewritten in `orca/` (a whole screen; a serie changed
   on its tiles or its bar; the comparison as tiles at rest).
 - **ATT-20** | OBJ-05 | prontezza — one tile in the box's head, no section (Q-102 (a)); its
   row changes at task 6.

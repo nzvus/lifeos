@@ -33,8 +33,6 @@ export type Fact = {
      */
     none?: string;
   };
-  /** The one read from afar (a live activity's clock): its value in the head's number size. */
-  big?: boolean;
   /** It does not sit with the others: outlined «da controllare» (FD-08); the reason is the caller's tile. */
   doubt?: boolean;
 };
@@ -44,10 +42,7 @@ export function FactRow({ facts, label }: { facts: readonly Fact[]; label: strin
   return (
     <div className="k-hrow k-kinrow k-facts" role="group" aria-label={label}>
       {facts.map((f) => (
-        <span
-          key={f.key}
-          className={"k-fact" + (f.doubt ? " doubt" : "") + (f.big ? " big" : "")}
-        >
+        <span key={f.key} className={"k-fact" + (f.doubt ? " doubt" : "")}>
           <span className="k-factlabel">{f.label}</span>
           {f.choose ? (
             <ChoiceHold label={f.label} shown={f.shown} choose={f.choose} />

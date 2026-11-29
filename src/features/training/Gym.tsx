@@ -14,23 +14,28 @@
  */
 import { useEffect, useRef, useState } from "react";
 import {
+  ActionRow,
   Confirm,
+  CriteriaTiles,
+  Cube,
   F,
+  FactRow,
   Find,
+  InfoTile,
   PageHeader,
-  PlanBox,
+  Timer,
   useToast,
   type BoxEntry,
   type CubeData,
   type Fact,
   type PlanAction,
+  type TimerPhase,
 } from "@lifeos/kit";
 import type { ProposedSet } from "@/core/training/plan";
 import type { SetInput } from "@/core/training/write";
-import { at as under, planBox } from "@/features/box/plan";
 import { training } from "@/i18n/training";
 import { FinishSheet } from "./FinishSheet";
-import { clockFact, doneFacts, nextSet, partIndex, partKey } from "./gym-live";
+import { doneFacts, nextSet, partIndex, partKey } from "./gym-live";
 import { afterSet, recallSet, rememberSet, restAfterLast, workDone } from "./gym-parts";
 import { fixFacts, readyFact, rirFact, setFacts } from "./gym-tiles";
 import { timed } from "./present";
@@ -105,6 +110,17 @@ export type GymActions = {
   readiness: (sessionId: string, value: number | null) => Promise<boolean>;
 };
 
+/** A verb of the screen: the primary and what undoes it sit in the foot, the rest in the row. */
+type Act = {
+  key: string;
+  label: string;
+  onClick: () => void;
+  aria?: string;
+  pressed?: boolean;
+  primary?: boolean;
+  busy?: boolean;
+};
+
 /** TR-07: before or between (idle), a serie running, a pausa. */
 export type Phase =
   | { kind: "idle" }
@@ -172,6 +188,13 @@ export function Gym({
   }>({ key: "" });
   const [finding, setFinding] = useState<"add" | "swap" | null>(null);
   const setStart = useRef<number | null>(null);
+  // A done serie tapped on its bar is changed in the set's section, above the cube: brought
+  // into view, or the tap would seem to do nothing.
+  const setSection = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (fix)
+      setSection.current?.scrollIntoView?.({ block: "center", behavior: "smooth" });
+  }, [fix]);
   const poi = usePoi({ actions, catalog, say });
 
   const x = exercises[Math.min(at, exercises.length - 1)];
@@ -322,52 +345,38 @@ export function Gym({
     : "";
   const after = exercises.find((e, i) => i > at && open(e));
 
-  // What is now: the row under the cube.
-  const nowFacts: Fact[] = fixed
+  // The set: the one running, or the next one, its numbers held to change (PAT-13); a done
+  // serie tapped on its bar takes its place (ACT-13).
+  const setTiles: Fact[] = fixed
     ? fixFacts(fixed.e, fixed.d, change)
-    : !live
-      ? session.before
-      : phase.kind === "set"
-        ? [
-            clockFact(
-              side === null ? label : label + " · " + W.side[side],
-              elapsed,
-              null,
-            ),
-            ...draft(),
-          ]
-        : phase.kind === "rest"
-          ? [
-              clockFact(W.rest, elapsed, phase.seconds),
-              ...(done ? doneFacts(done.e, done.d) : []),
-              // RIR: one optional tap on an exercise's last serie (TR-32)
-              ...(done && !done.d.warmup && workDone(done.e) >= done.e.proposed.length
-                ? [rirFact(done.e, done.d, change)]
-                : []),
-            ]
-          : [
-              // «come ti senti»: one tile before the first set (ATT-20, TR-33)
-              ...(exercises.every((e) => e.done.length === 0)
-                ? [
-                    readyFact(session.readiness, async (v) =>
-                      (await actions.readiness(session.id, v)) ? null : W.notSaved,
-                    ),
-                  ]
-                : []),
-              ...session.before,
-            ];
-  // What comes next, apart: the next set (held to change before it starts), the esercizio after.
-  const nextFacts: Fact[] =
-    live && !fixed && phase.kind !== "set" && x && next
+    : live && x && next
+      ? draft()
+      : [];
+  // At rest: the serie just done against the last time and the record (ACT-14); RIR, one
+  // optional pick on an exercise's last serie (TR-32).
+  const doneTiles: Fact[] =
+    live && !fixed && phase.kind === "rest" && done
       ? [
-          { key: "then", label: W.then, shown: label },
-          ...draft(),
-          ...(after ? [{ key: "after", label: W.after, shown: after.name }] : []),
+          ...doneFacts(done.e, done.d),
+          ...(!done.d.warmup && workDone(done.e) >= done.e.proposed.length
+            ? [rirFact(done.e, done.d, change)]
+            : []),
         ]
       : [];
+  // What came before: «come ti senti» until the first set (ATT-20, TR-33), then the context.
+  const beforeTiles: Fact[] = [
+    ...(live && exercises.every((e) => e.done.length === 0)
+      ? [
+          readyFact(session.readiness, async (v) =>
+            (await actions.readiness(session.id, v)) ? null : W.notSaved,
+          ),
+        ]
+      : []),
+    ...session.before,
+  ];
 
   const begun = !!x && x.done.length > 0;
-  const acts: PlanAction[] = fixed
+  const acts: Act[] = fixed
     ? [
         { key: "fixed", label: W.fixed, primary: true, onClick: () => setFix(null) },
         {
@@ -478,85 +487,166 @@ export function Gym({
             },
             { key: "finish", label: W.finish, onClick: () => setEnding(true) },
           ];
-  // the trash never beside «Serie fatta»: not while a set runs
-  const all: PlanAction[] =
-    live && phase.kind === "set"
-      ? acts
+  // The foot holds the screen's primary and what undoes it; the row holds the other verbs,
+  // the trash last — never while a set runs.
+  const main = acts.filter(
+    (a) => a.primary || ["cancel", "take", "resume"].includes(a.key),
+  );
+  const verbs: PlanAction[] = [
+    ...acts
+      .filter((a) => !main.includes(a))
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      .map(({ primary, busy, ...a }) => a),
+    ...(live && phase.kind === "set"
+      ? []
       : [
-          ...acts,
           {
             key: "remove",
             label: W.remove,
-            danger: "delete",
+            danger: "delete" as const,
             onClick: () => setRemoving(true),
           },
-        ];
+        ]),
+  ];
   const minutes =
     live && session.startedAt && now !== null
       ? Math.round((now - session.startedAt) / 60_000)
       : null;
 
+  const score = session.entry.score;
+  const timer: TimerPhase =
+    phase.kind === "set"
+      ? { kind: "running", from: phase.from, seconds: null }
+      : phase.kind === "rest"
+        ? { kind: "countdown", from: phase.from, seconds: phase.seconds }
+        : { kind: "idle" };
+
   return (
-    <main className="k-page">
+    <main className="k-page k-live fam-train">
       <PageHeader
-        title={W.place}
-        context={session.context}
+        title={session.entry.title}
+        context={[W.place, session.context, minutes !== null ? F.num(minutes, "min") : ""]
+          .filter(Boolean)
+          .join(" · ")}
         back={{ label: "Oggi", href: session.dayHref }}
         of={{ fam: "train", kind: "session" }}
       />
-      <section className="k-section g2" aria-label={W.place}>
-        <PlanBox
-          entry={{
-            ...session.entry,
-            ...(minutes !== null ? { value: F.num(minutes, "min") } : {}),
-          }}
-          startOpen
-          rail={false}
-          {...planBox("session", {
-            instruments: under("exercises", [
-              {
-                // keyed by the esercizio of now: the cube opens zoomed on it again
-                key: "cube:" + at,
-                cube: session.cube,
-                ...(x ? { start: partKey(x, at) } : {}),
-                onPick: (k: string | null) => k !== null && goTo(partIndex(k)),
-                onSet: (part: string, i: number) => {
-                  const e = exercises[partIndex(part)];
-                  const d = e?.done[i];
-                  if (e && d) setFix({ entryId: e.entryId, position: d.position });
-                  else if (phase.kind !== "set") start();
-                },
-              },
-            ]),
-            ...(nowFacts.length > 0 ? { facts: under("now", nowFacts) } : {}),
-            bands: [
-              ...(nextFacts.length > 0
-                ? under("next", [{ key: "next", facts: nextFacts, label: W.nextRow }])
-                : []),
-              ...(error
-                ? under("note", [{ key: "error", note: { text: error, doubt: true } }])
-                : []),
-            ],
-          })}
-          factsLabel={W.row}
-          actions={all}
+      {/* 1 — the clock: what he looks at, seven minutes in ten (the study's block A) */}
+      {live && (
+        <Timer
+          phase={timer}
+          elapsed={elapsed}
+          idle={minutes !== null ? minutes * 60 : null}
+          tone={phase.kind}
+          label={
+            phase.kind === "set"
+              ? side === null
+                ? label
+                : label + " · " + W.side[side]
+              : phase.kind === "rest"
+                ? restOver
+                  ? W.restOver
+                  : W.rest
+                : W.idle
+          }
+          // the esercizio is the next section's title: said once
+          help={phase.kind === "rest" ? phase.words : ""}
         />
-        {finding && live && (
-          <Find
-            items={catalog}
-            label={
-              finding === "swap" && poi.swapping ? W.findSwap(poi.swapping.name) : W.find
-            }
-            hour={new Date().getHours()}
-            autoFocus
-            onPick={async (c) => {
-              setFinding(null);
-              if (await poi.swapTo(c.id)) return;
-              if (await actions.add(session.id, c.id)) goTo(exercises.length);
-            }}
+      )}
+      {/* 2 — the set: the one running or the next, or a done one being changed */}
+      {setTiles.length > 0 && (
+        <section ref={setSection} className="k-section g2" aria-label={W.row}>
+          <h2>{fixed ? W.fixing : (x?.name ?? "")}</h2>
+          {!fixed && phase.kind !== "set" && <span className="k-cap">{label}</span>}
+          <FactRow facts={setTiles} label={W.row} />
+          {error && <InfoTile text={error} doubt />}
+        </section>
+      )}
+      {/* 3 — at rest: the serie just done, compared */}
+      {doneTiles.length > 0 && (
+        <section className="k-section g2" aria-label={W.justDone}>
+          <h2>{W.justTitle}</h2>
+          <FactRow facts={doneTiles} label={W.justDone} />
+        </section>
+      )}
+      {/* 4 — the session's cube: every esercizio, the one of now zoomed (PAT-106) */}
+      <section className="k-section g2" aria-label={W.cube}>
+        <h2>{W.cube}</h2>
+        <Cube
+          // keyed by the esercizio of now: the cube opens zoomed on it again
+          key={"cube:" + at}
+          d={session.cube}
+          {...(x ? { start: partKey(x, at) } : {})}
+          onPick={(k) => k !== null && goTo(partIndex(k))}
+          onSet={(part, i) => {
+            const e = exercises[partIndex(part)];
+            const d = e?.done[i];
+            if (e && d) setFix({ entryId: e.entryId, position: d.position });
+            else if (phase.kind !== "set") start();
+          }}
+        />
+        {after && !fixed && phase.kind !== "set" && (
+          <FactRow
+            facts={[{ key: "after", label: W.after, shown: after.name }]}
+            label={W.after}
           />
         )}
       </section>
+      {/* 5 — the voto, growing as he goes (TR-50) */}
+      {score && score.value !== null && (
+        <section className="k-section g2" aria-label={W.voto}>
+          <h2>{W.voto}</h2>
+          <CriteriaTiles data={score} />
+        </section>
+      )}
+      {/* 6 — what came before (ATT-144) */}
+      {beforeTiles.length > 0 && (
+        <section className="k-section g2" aria-label={W.before}>
+          <h2>{W.before}</h2>
+          <FactRow facts={beforeTiles} label={W.before} />
+        </section>
+      )}
+      {/* 7 — the other verbs, the trash last */}
+      {verbs.length > 0 && (
+        <section className="k-section g2" aria-label={W.verbs}>
+          <ActionRow actions={verbs} />
+          {finding && live && (
+            <Find
+              items={catalog}
+              label={
+                finding === "swap" && poi.swapping
+                  ? W.findSwap(poi.swapping.name)
+                  : W.find
+              }
+              hour={new Date().getHours()}
+              autoFocus
+              onPick={async (c) => {
+                setFinding(null);
+                if (await poi.swapTo(c.id)) return;
+                if (await actions.add(session.id, c.id)) goTo(exercises.length);
+              }}
+            />
+          )}
+        </section>
+      )}
+      {/* the screen's one primary, under the thumb, always in view */}
+      {main.length > 0 && (
+        <div className="k-pagefoot">
+          {main.map((a) => (
+            <button
+              key={a.key}
+              type="button"
+              className={"k-btn " + (a.primary ? "primary" : "secondary")}
+              aria-busy={!!a.busy}
+              disabled={!!a.busy}
+              {...(a.aria ? { "aria-label": a.aria } : {})}
+              onClick={a.onClick}
+            >
+              {a.label}
+            </button>
+          ))}
+        </div>
+      )}
       {ending && live && (
         <FinishSheet
           exercises={exercises}

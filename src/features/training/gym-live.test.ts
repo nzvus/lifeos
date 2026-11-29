@@ -1,14 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fixFacts, readyFact, setFacts } from "./gym-tiles";
 import type { DoneSet, GymExercise } from "./Gym";
-import {
-  asInput,
-  clockFact,
-  doneFacts,
-  nextSet,
-  partIndex,
-  versusLast,
-} from "./gym-live";
+import { asInput, doneFacts, nextSet, partIndex, versusLast } from "./gym-live";
 
 const nb = (s: string) => s.replace(/\u00a0/g, " ");
 const set = (position: number, reps: number, kg: string, warmup = false): DoneSet => ({
@@ -78,7 +71,7 @@ describe("Palestra's row of tiles (PAT-63, TR-07)", () => {
   it("ACT-14, TR-23: the serie just done, against the last time's same serie and the record at its load", () => {
     const x = ex({ done: [set(0, 8, "15", true), set(1, 11, "30")] });
     expect(doneFacts(x, x.done[1]!).map((f) => [nb(f.label), nb(f.shown)])).toEqual([
-      ["appena fatta", "11 × 30 kg"],
+      ["Shoulder press", "11 × 30 kg"],
       ["sull'ultima volta", "+2 ripetizioni"],
       ["record a 30 kg", "11 · nuovo"],
     ]);
@@ -90,18 +83,6 @@ describe("Palestra's row of tiles (PAT-63, TR-07)", () => {
       "8 × 27,5 kg",
       "stesse ripetizioni",
     ]);
-  });
-
-  it("the clock's tile: a set runs, a rest against its planned length, then over", () => {
-    expect(clockFact("serie 1 di 3", 21, null).shown).toBe("0:21");
-    expect(clockFact("pausa", 72, 100)).toMatchObject({
-      label: "pausa",
-      shown: "1:12 di 1:40",
-    });
-    expect(clockFact("pausa", 120, 100)).toMatchObject({
-      label: "pausa finita",
-      shown: "+0:20",
-    });
   });
 
   it("ACT-13: a saved set goes back as typed, with the one value changed", () => {

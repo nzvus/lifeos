@@ -75,7 +75,8 @@ export const loadKey = (kg: string | null) => String(Number(kg ?? 0));
  * warm-up says only what it was (TR-04).
  */
 export function doneFacts(x: GymExercise, d: DoneSet): Fact[] {
-  const said: Fact = { key: "just", label: W.justDone, shown: setText(d) };
+  // named by its esercizio: the next set may already be another one's
+  const said: Fact = { key: "just", label: x.name, shown: setText(d) };
   if (d.warmup) return [said];
   const k = x.done.filter((s) => !s.warmup && s.position < d.position).length;
   const vs = versusLast(d, x.lastSets[k]);
@@ -94,23 +95,6 @@ export function doneFacts(x: GymExercise, d: DoneSet): Fact[] {
         ]
       : []),
   ];
-}
-
-/** The clock as a tile: a set running, or the rest against its planned length («1:12 di 1:40»). */
-export function clockFact(label: string, elapsedS: number, ofS: number | null): Fact {
-  const c = (s: number) => F.clock(Math.max(0, Math.floor(s)));
-  const over = ofS !== null && elapsedS > ofS;
-  return {
-    key: "clock",
-    big: true,
-    label: over ? W.restOver : label,
-    shown:
-      ofS === null
-        ? c(elapsedS)
-        : over
-          ? "+" + c(elapsedS - ofS)
-          : c(elapsedS) + W.of + c(ofS),
-  };
 }
 
 /** A saved set as the form sends it, with what changed (ACT-13): the load as he types it. */

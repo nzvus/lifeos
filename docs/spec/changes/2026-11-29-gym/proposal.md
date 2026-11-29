@@ -299,9 +299,56 @@ link leads to it), so its targets were measured by the photo script: the row's t
 36 px high, as in every box. `ui-check --compare`'s stale baseline (the handoff's note)
 is not refreshed: saving it would accept whatever the untouched pages lost; parked.
 
-## Questions for stop B (open, BACKLOG «Needs your answer»)
-Q-106 the box live as built · Q-107 the clock · Q-108 the primary's height. Claude's
-pick on each: (a).
+## 9. His word on stop B (29 Nov, verbatim, whole)
+«Allora, il punto è che ha più senso che prenda tutto lo schermo. È tutto lo schermo con
+robe di scorrimento, priorità per quello, non è che devi fare solo in una tile, non ha
+assolutamente senso. Quindi devi ripensarla da capo espandendo la cosa, eccetera.»
+
+**Read as (Claude):** (1) Q-106 is answered **no** to the box: the gym squeezed into one
+Box («solo in una tile») makes no sense. (2) Palestra **is the whole screen**: its parts
+laid out down the page, each as large as its priority asks, the page scrolling
+(«robe di scorrimento, priorità per quello»). (3) Rethought from the start, «espandendo»:
+the same content given room, not the same box made taller. (4) Q-107 and Q-108 fall with
+it: the clock and the button get the size a screen gives, not a tile's.
+**Conflict named:** his «yc» on Q-101 (a) at stop A took «the gym is the sessione's box,
+live — no page of its own» (block E, a sketch). Seen real, he refuses it. The newer word
+wins: PAT-63, TR-07 and OBJ-77 in the delta are rewritten (a screen, made of the box's
+approved pieces, never a Box). What stays from task 6: the two states, the tiles' content
+(ACT-14), a past serie changed where it is (ACT-13), `changeSet`, what left the screen.
+
+**Rebuilt the same day** (his words above; delta PAT-63 rewritten, OBJ-77, ACT-15, ACT-16).
+*Read again for it:* PAT-63's kit `Timer`, `k-pagefoot` (VIS-85: «primary… at the
+bottom»), VIS-110, how `FactRow`, `Cube`, `CriteriaTiles` and `ActionRow` draw outside a
+Box (the tiles had no look of their own there). *Options:* (1) the same box, frame off and
+taller — still one tile, his point missed; (2) a new kit piece per section — a new look
+six times; (3) **taken: the page composes the approved pieces themselves** (`Timer`,
+`FactRow`, `Cube`, `CriteriaTiles`, `ActionRow`), each a section of the page, and one kit
+rule set `.k-live` only sizes them for the page.
+*The screen, top to bottom, by priority:* the clock (84 px; at rest it counts down the
+planned rest, with where it comes from) · the esercizio and its set, two large tiles held
+to change · at rest «Appena fatta»: the serie, against the last time, the record, RIR ·
+«La sessione»: the cube, taller, then what comes after · «Il voto finora» · «Prima»
+(«come ti senti» until the first set, the context) · the other verbs, 44 px, the trash
+last. **Fixed at the foot:** the one primary, 56 px, the width of the screen («Serie
+fatta» with «Annulla» beside it · the next set · «Fatto» with «Togli» on a serie being
+changed · «Riprendi»).
+*Taken back from the first build* (unused now; the kit is never built ahead): the box's
+second row of facts, the primary inside `ActionRow`, the `big` tile, the session's
+`now`/`next` lines in `features/box/plan.ts`. Kept: `Cube` `onPick`/`onSet` and its
+dashed sets to do, `changeSet`, the pure tile logic and its tests.
+*Decided by Claude* (`yc`-style, each undone by `git revert` of this commit): the clock
+counts **down** at rest (the kit `Timer`'s own way; the tile counted up); a done bar
+tapped scrolls the set's section into view; the exercise's name is said once (the
+section's title, not under the clock).
+*Checked on the screen* at 320: before the first set, a set running, the rest (also at
+390), a done bar tapped; no page wider than the screen; the foot's button 56 px, the
+verbs 44 px. Kit gallery 16 photos unchanged. *Not checked:* as §8 (a real phone, one
+side, a timed exercise, «Cambia» to its end, offline), and the finished session's screen
+after the rebuild. `Gym.tsx` is 680 lines: its split is owed before the change is archived.
+
+## Questions for stop B (second showing; BACKLOG «Needs your answer»)
+Q-106 was answered by §9; Q-107 and Q-108 fell with it. **Q-109** the whole screen as
+photographed (`task6/index.html`): Claude's pick (a), it stands, go on to Legs.
 
 ## Questions for stop A (answered: §6)
 Q-101 the gym's shape · Q-102 what leaves · Q-103 the proposals · Q-104 the run · Q-105 Legs.

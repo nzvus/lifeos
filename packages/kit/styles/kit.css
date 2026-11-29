@@ -6847,11 +6847,6 @@ html {
   border-top: 0;
   padding: 0 var(--gap) var(--gap);
 }
-/* the box's one primary (VIS-85): the filled tile of its actions row (a live activity, PAT-63) */
-.k-box.bands .k-actrow > .k-btn.primary {
-  background: var(--herb);
-  color: var(--sheet);
-}
 /* parents and children: two rows of tiles, the same gap between them; the «+» a square tile */
 .k-box.bands .k-zones > .k-kinrows {
   display: flex;
@@ -7246,13 +7241,6 @@ html {
   font-family: var(--font-display);
   font-size: var(--ctl-fs);
   white-space: nowrap;
-}
-/* the one fact a place reads from afar (a live activity's clock, PAT-63): the head's number size */
-.k-fact.big > .k-factv {
-  font-size: var(--fs-d2);
-  line-height: 1;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
 }
 /* the marca on in the box's hue, as its head (his §197); the others the plain tile */
 .k-box.bands .k-kinrow.variants > .k-variant.on {
@@ -10397,4 +10385,70 @@ body > .k-page {
 .k-box.bands .k-cube > .k-hrow {
   margin-inline: 0;
   padding-inline: 0;
+}
+
+/* PAT-63 — a live activity's screen (Palestra): the whole page, its parts down it, each as
+   large as its priority asks (his 29 Nov: «tutto lo schermo… priorità per quello»). The
+   pieces are the box's own — the timer, the tiles, the cube, the voto — given the page's
+   room: nothing is drawn here, only sized. */
+.k-live > .k-gstate {
+  margin-inline: var(--sp-4);
+  align-items: center;
+  gap: 8px;
+  padding: 20px 16px;
+  border-radius: var(--r-card);
+  text-align: center;
+}
+.k-live > .k-gstate > .clk {
+  font-size: 84px;
+  letter-spacing: -0.01em;
+}
+.k-live > .k-gstate > .clk > small {
+  font-size: 22px;
+}
+.k-live > .k-gstate > .bar {
+  align-self: stretch;
+  height: 8px;
+}
+/* a row of tiles on the page: each fills its share, the row never wraps */
+.k-live .k-facts {
+  display: flex;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.k-live .k-facts > .k-fact {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 64px;
+  padding: 6px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--fam) 9%, var(--sheet));
+}
+.k-live .k-factv {
+  font-size: var(--fs-d2);
+  line-height: 1.1;
+  font-weight: 700;
+}
+/* the cube has the page's width: its view taller */
+.k-live .k-cubeview {
+  height: 220px;
+}
+/* the one primary, under the thumb */
+.k-live > .k-pagefoot > .k-btn {
+  min-height: 56px;
+}
+.k-live > .k-pagefoot > .k-btn.primary {
+  flex: 1 1 auto;
+  font-size: var(--fs-d2);
+}
+/* the other verbs: a row he reaches with a thumb, each a full target (PRD-12) */
+.k-live .k-actrow > * {
+  min-height: var(--touch);
 }

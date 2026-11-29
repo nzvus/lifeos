@@ -74,6 +74,13 @@ export const training = {
   gym: {
     place: "Palestra",
     row: "La serie di adesso",
+    idle: "dall'inizio",
+    fixing: "Cambia la serie",
+    justTitle: "Appena fatta",
+    cube: "La sessione",
+    voto: "Il voto finora",
+    before: "Prima",
+    verbs: "Altro",
     nextRow: "Poi",
     set: (n: number, of: number) => "serie " + n + " di " + of,
     warm: (n: number, of: number) => "riscaldamento " + n + " di " + of,

@@ -78,8 +78,6 @@ export type PlanBand = { key: string } & (
   | { barcode: ComponentProps<typeof BarcodeBand> }
   | { steps: PlanAction[] }
   | { note: InfoTileData }
-  /** A second row of its values as tiles (what comes next, apart from what is now). */
-  | { facts: Fact[]; label: string }
 );
 
 /** Says the box opened, and shut again: mounted only while it is open (W-10, read on open). */
@@ -119,9 +117,6 @@ export type PlanAction = { key: string; label: string } & (
       danger?: "delete";
       /** A mode he switches (the bar's «Ingredienti» · «Nutrienti»): a chip, on or off. */
       pressed?: boolean;
-      /** The screen's one filled primary (VIS-85), first in the row. */
-      primary?: boolean;
-      busy?: boolean;
       /**
        * A verb drawn as its icon in its own colour, with the row's other icons (§172: «Unisci»);
        * «done» the tick that marks it fatto, on when `pressed` (an assunzione's, §273).
@@ -151,10 +146,8 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
   const icon = (a: PlanAction) => "icon" in a && !!a.icon;
   const page = (a: PlanAction) => "icon" in a && a.icon === "link";
   // the words first; then the icons — registra, «?», the trash — and the page last (§167)
-  const first = (a: PlanAction) => "primary" in a && !!a.primary;
   const ordered = [
-    ...actions.filter(first),
-    ...actions.filter((a) => !danger(a) && !icon(a) && !first(a)),
+    ...actions.filter((a) => !danger(a) && !icon(a)),
     ...actions.filter((a) => icon(a) && !page(a)),
     ...actions.filter(danger),
     ...actions.filter(page),
@@ -204,14 +197,7 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
           <button
             key={a.key}
             type="button"
-            className={
-              a.primary
-                ? "k-btn primary"
-                : a.pressed === undefined
-                  ? "k-btn act"
-                  : "k-chip"
-            }
-            {...(a.busy ? { "aria-busy": true, disabled: true } : {})}
+            className={a.pressed === undefined ? "k-btn act" : "k-chip"}
             {...(a.pressed === undefined ? {} : { "aria-pressed": a.pressed })}
             {...(a.aria ? { "aria-label": a.aria } : {})}
             onClick={a.onClick}
@@ -591,8 +577,6 @@ export function PlanBox({
               <KinRows key={b.key} {...b.kin} />
             ) : "barcode" in b ? (
               <BarcodeBand key={b.key} {...b.barcode} />
-            ) : "facts" in b ? (
-              <FactRow key={b.key} facts={b.facts} label={b.label} />
             ) : "steps" in b ? (
               <ActionRow key={b.key} actions={b.steps} />
             ) : (
