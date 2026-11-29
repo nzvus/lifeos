@@ -135,6 +135,50 @@ PAT-100, PAT-105…108); the `orca/` rows of OBJ-05, 08, 09, 29, 43, 48, 80…82
   `feet.ts` reads a day with several readings once.
 - `features/day/burn.ts`: «finora» on the kcal bar is the engine's spend at this minute.
 
+## 5. Round 2 — the plan for the screen (29 Nov), for stop A
+**Read for it, whole:** `features/day/present.ts`, `details.ts`, `voce-grown.ts`,
+`voce-grown-read.ts`, `features/add/view.ts`, `aggiungi/add-acts.ts`,
+`aggiungi/tragitto/page.tsx`, `.claude/rules/features.md`, `kit.md`; **in part:**
+`aggiungi/add-data.ts` (the doors), `kit` `InPlace` and `DayHero` (their heads), the readers
+of a day's passi (Legami, Andamento, Obiettivi, the tracker). **Not read:** `EntryRow.tsx`,
+`features/box/plan.ts`, `Timeline.tsx` past its head — read before the build.
+
+**What his data says first** (`LIFEOS/review/2026-11-29/movimento/picture.html`, block C):
+6 of his 50 readings have an hour; 4 of 68 days hold three placed parts of movement; his 7
+tragitti are two test days. So the chain hangs on one thing: a reading must cost one tap.
+
+**The plan, by what PRD-02 allows («a domain without data gets no new structure»):**
+1. *A reading from the dock* (ACT-19, PAT-99): a «Passi» chip in «Al volo» beside the
+   water, the day's count on it; tapped, a number field in place (PAT-13); leaving saves a
+   reading at this hour, «Annulla». Each reading is a box on the rail at its hour (ATT-159
+   is the rail), its tile «+ n da prima» (ATT-160). The old form stops replacing the day's
+   count.
+2. *The lane waits* (VIS-64): on 64 of 68 days it would be an empty band. It comes with
+   step 7, one grammar for every quantity on one axis (W-17, W-21), when days hold hours.
+3. *Tragitti stay small*: logged with one tap from the «+» panel in place, a new percorso
+   made in the Elenco in place; `/aggiungi/tragitto` and `/percorso/nuovo` deleted.
+4. *«Attività fatta»* (a run is a sessione of one esercizio) moves to step 4 with the gym;
+   `/aggiungi/attivita` stays until then.
+5. Carried from types-left with the build: `present.ts`'s sentence and pills as rows (the
+   burn ATT-98 a tile), the three «reach» lines, the five weaknesses.
+
+**Questions for stop A** (Claude's pick first; shown on the picture, block F):
+- **Q-92** Where a reading is typed: (a) the «Passi» chip in the dock; (b) only from the
+  «+» panel; (c) both.
+- **Q-93** The lane beside the rail: (a) not drawn now, with step 7; (b) now, beside the
+  rail; (c) now, inside the day's card.
+- **Q-94** Tragitti: (a) kept small, in place, two old pages deleted, no dock chip; (b) put
+  away with the unused types (MOD-01 `away`); (c) percorsi as chips in the dock now.
+- **Q-95** «Attività fatta»: (a) to step 4 with the gym, its page stays until then; (b) its
+  add rebuilt in place now.
+
+**Conflicts named.** The order of 29 Nov says step 3 holds «the lane» and deletes three
+pages; (a) on Q-93 and Q-95 moves the lane to step 7 and one page to step 4. W-16 («va
+rivista non appena finiamo il lavoro su tutti i tipi»): the «+» panel's redesign is step
+5's; here only a percorso's row acts in place.
+
+**The five weakest points** (critic pass): the picture's block H.
+
 ## Decided by Claude (cheap; undo by writing the other under the line)
 1. **A tragitto's part on foot is in the «Passi» piece of the day's energy**, priced by
    distance (ACSM, BD-15), with no × 0,75: it is walking, and BD-24's five pieces stay five.
@@ -152,6 +196,9 @@ PAT-100, PAT-105…108); the `orca/` rows of OBJ-05, 08, 09, 29, 43, 48, 80…82
    morning; now what has an hour is spent where it was and the rest runs with the clock
    (MOD-65 «by rate»). On a day with one closing number, noon reads a third of the day's
    total (the day starts at 04:00). Undo: revert `daySpend`.
+7. A day's passi is one number in every reader (Andamento, Obiettivi, Legami, a passi
+   box's 28 days): the largest reading, never a sum; the registry says the field is a
+   running total. No number of his changes. Undo: revert the commit.
 6. Water, caffeine, creatine and the day's kcal curve keep their formulas until their own
    steps (5, 7); the engine's decay is tested equal to caffeine's. Undo: none needed.
 

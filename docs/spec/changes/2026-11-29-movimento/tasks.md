@@ -9,9 +9,10 @@
    `hours.ts` `dayHours`; «speso finora» from the engine (`features/day/burn.ts`). Tests
    citing BD-40, BD-43, BD-41, BD-15, BD-24, BD-32, MOD-65, Q-90; BD-15, BD-32, BD-41 out
    of `untested.txt`. Docs touched: the proposal (§3 the replay on his export, §4).
-4. [ ] Round 2 — its reading list (the proposal's «Not read yet»), the plan in the
-   proposal, the picture of the chain on one of his days; the 23 Nov's total compared with
-   the screen.
+4. [x] Round 2 — its reading list, the plan in the proposal (§5), the picture of the chain
+   on his 23 and 5 Nov (`LIFEOS/review/2026-11-29/movimento/picture.html`, blocks A–H);
+   his 23 Nov on the screen (2.660 kcal) against the count (≈ 2.670). **Stop A: his word
+   on Q-92…Q-95.**
 5. [x] Every reader of a day's passi reads one number a day, the largest, never a sum
    (BD-40): the registry says the field is a running total (`running`), `readNumbers`
    gives one row a day for it (Legami, Obiettivi, a passi box's 28 days), `stepsDomain` and
