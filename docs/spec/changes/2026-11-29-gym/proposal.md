@@ -346,9 +346,82 @@ verbs 44 px. Kit gallery 16 photos unchanged. *Not checked:* as §8 (a real phon
 side, a timed exercise, «Cambia» to its end, offline), and the finished session's screen
 after the rebuild. `Gym.tsx` is 680 lines: its split is owed before the change is archived.
 
-## Questions for stop B (second showing; BACKLOG «Needs your answer»)
-Q-106 was answered by §9; Q-107 and Q-108 fell with it. **Q-109** the whole screen as
-photographed (`task6/index.html`): Claude's pick (a), it stands, go on to Legs.
+## 10. His word on the second showing (29 Nov, verbatim, whole)
+«non mi piace affatto- considera che qui che hai piu spazio hai modo di usare piu tasti e
+cose simili, anche per le modifiche e o aggiunte di rep, serie eccetera. e poi sei passato
+da un opposto all'altro. Vorrei che in una schermata venisse mostrato tutto il necessario.
+Viene sprecato spazio in alto per la freccia per tornare indietro e per i titoli delle
+tile o i sottotitoli. È una merda, non sembra una cosa di controllo, sembra più
+semplicemente che hai ingrandito ed è orribile. In più, devi fare più uno studio, hai
+fatto tutto male. Non mi piace per nulla. Pensaci prima, fai uno studio di usabilità di
+cosa va fatto, anche quando aggiungi o togli il riscaldamento, l'aggiunta del
+riscaldamento deve essere graduale, robe simili. Poi non si capisce niente, non si capisce
+dove devi toccare.»
+
+**Read as (Claude):** Q-109 is **(c)**, and more: both builds are refused, and so is
+building before thinking. Eight things, each a requirement of the study (§11):
+1. *A control panel, not a reading page*: «non sembra una cosa di controllo… hai
+   ingrandito». The screen is for doing — keys — not the box's tiles made bigger.
+2. *One screen holds all that is needed*: «in una schermata… tutto il necessario». No
+   scroll to do a set, change it, rest, go on. Scroll only for what is rarely needed.
+3. *More keys, because there is room*: «più tasti… per le modifiche e o aggiunte di rep,
+   serie». Reps and load on keys in view (− / +), a set added or taken by a key: not a
+   hold on a number.
+4. *No wasted space on top*: the back arrow, the title, the sections' titles and
+   subtitles («i titoli delle tile o i sottotitoli») go or shrink into the controls.
+5. *From one opposite to the other*: a box too dense, then a page too empty. The answer
+   is between: dense where he acts, nothing where he does not.
+6. *Where to tap must be seen*: «non si capisce dove devi toccare». A thing he can tap
+   looks like a key; a thing he only reads does not.
+7. *The warm-up is gradual*: «l'aggiunta del riscaldamento deve essere graduale». One
+   warm-up serie added or taken at a time, the ramp re-made as it grows — never all or
+   nothing («Senza riscaldamento»).
+8. *A usability study first*: «Pensaci prima, fai uno studio di usabilità di cosa va
+   fatto». What he does in a session, how often, with how many taps; then the screen.
+**What this says of the method:** block E (stop A) was a sketch of a look, not a study of
+use; his «yc» on it was read as a go for the screen, and two builds followed in one day.
+RULES_LOG, 29 Nov. **The code of both builds stays on the branch, unmerged, until the
+study's answer**; nothing more is built on it.
+
+## 11. The usability study (29 Nov) — before any third build
+Page: `LIFEOS/review/2026-11-29/gym/study/index.html` (generator `page.py`, counts
+`use.py` on `task5/after3.json`: 39 sessioni, 308 exercises with sets, 925 work sets,
+each against what today's rules propose). Blocks A–F.
+**Read for it:** his §9 and §10; block A–D of the first study; `task5/after3.json`;
+Hevy's and Strong's own pages on logging a set (sets filled from the last time, a tick
+starts the rest, a set tagged warm-up, a warm-up calculator) — their pages, not their
+screens. **Not read:** his 13 Nov comments on the gym's target page («rethink all this
+page completely», memory rule 10) — to read before the build.
+
+| what he does | how often (counted) |
+|---|---|
+| finish a set · start a set | 24 a session each (median; max 27) |
+| change the reps of a set | 599 of 925 sets · 65 % (off by 1: 36 %, by 2: 19 %, by 3 or more: 10 %) |
+| change the load of a set | 368 of 925 · 40 % (both reps and load: 29 %; nothing: 24 %) |
+| go to another exercise | 8 a session (5–9); his order differs from the scheda in 23 of 29 (§4) |
+| RIR on a last set | 116 sets |
+| warm-up sets | on 47 of 308 exercises (3 sets 32 times); the first exercise in 25 sessioni of 39; proposed and done differ on 76 exercises |
+| a set added or dropped | 10 of 308 exercises · 3 % |
+
+**What it says.** Three sets in four need a number changed: that is the second most
+common act after «Fatta», so it needs keys in view (− / +), never a hold and a typed
+number. Both builds cost about 160 actions a session against about 90 with keys (a
+count on the model, not measured on a phone), and neither showed what could be tapped.
+**The rule proposed** (block C): one screen with no scroll for all he does while training
+(budget 528 of 640 px at 360 × 640: bar 40 · exercises 44 · clock 96 · the sets' row 56 ·
+keys 132 · one line 40 · the green key 64); what is only read (cube, voto, «prima»)
+under it; a key looks like a key; no row spent on a title; the keys act on the lit set
+(the next, the running one, or a done one he tapped); the warm-up grows one set at a
+time («+R», the ramp remade for 1 · 2 · 3 sets).
+**Weak points** (block E): the counts are against today's proposals, not what he saw;
+«reps after the set, load before» is a guess; 360 × 640 is a guess of his phone; the
+other apps were read, not used; the wireframes are no look — the keys are a new kit
+piece, to be shown in `/kit` before the screen.
+
+## Questions for stop B
+Q-106…Q-109 are answered by §9 and §10. **Open, the study's (BACKLOG «Needs your
+answer»):** Q-110 the screen's shape · Q-111 one tap or two a set · Q-112 the warm-up,
+gradual · Q-113 his phone. Claude's pick: (a) on each.
 
 ## Questions for stop A (answered: §6)
 Q-101 the gym's shape · Q-102 what leaves · Q-103 the proposals · Q-104 the run · Q-105 Legs.
@@ -361,4 +434,6 @@ script is asked apart).
 ## Stop
 - **Stop A:** passed 29 Nov (§6).
 - **Stop B:** the real gym screen as photos at 390/360/320, each state, with the replay's
-  numbers before and after. *Reached 29 Nov: waiting for his word.*
+  numbers before and after. *Shown twice on 29 Nov, refused twice (§9, §10).*
+- **Stop A of the screen (the usability study, §11):** his word on Q-110…Q-113, then the
+  keys as a kit piece in `/kit`, then the screen; stop B again.
