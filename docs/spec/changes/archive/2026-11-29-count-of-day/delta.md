@@ -1,8 +1,11 @@
 # Delta — the count of the day
 
-Proposed for stop A (Q-88…Q-91); nothing is merged before his word. Each row cites its
-ORCA cell or its zoom. Written with Claude's picks (a); a different pick changes the row
-named beside it.
+From stop A: his «yc» of 29 Nov took (a) on Q-88…Q-91. Each row cites its ORCA cell or its
+zoom. **Merged into the spec 29 Nov**: MOD-65, MOD-54, MOD-63, BD-40, BD-43, OBJ-09, OBJ-48,
+OBJ-80…82, REL-73…80, ACT-19, ATT-80, the word «details» (`orca/README.md`, `check.py`).
+**Not merged, carried to step 3:** ATT-159 and ATT-160 — a row of a voce in
+`orca/attributes` must be a slot of the box's plan (`box.test.ts`), which is code; they are
+written with the tiles that draw them.
 
 ## ADDED
 

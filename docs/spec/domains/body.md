@@ -94,11 +94,16 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   total. [BODY-02] — Today: built (`dayBurnLine`).
 
 ## 5. Inputs: steps, hours on feet, trips
-- **BD-40** Steps = one reading a day: the phone's count, typed once (or the next morning for
-  yesterday), confidence 1. Readings are never summed; the most reliable wins. No count → no
-  steps piece (hours on feet and the learnt E carry the day); never a guess from a level, never an
-  assumed baseline (PRD-22). [BODY-32, n10, c06, BODY-01] — Today: partial: one typed count a
-  day; no source on the value («telefono»).
+- **BD-40** Steps are **readings** of the phone's count, each at its hour, confidence 1; several
+  a day. The day's total is the last reading; the step between two readings is the increment
+  (MOD-65 «by reading»). Readings are never summed. A reading with no hour is the day's closing
+  total and is not placed in time; its hour is never guessed. WHEN the spans on foot of the day
+  (BD-43) hold more steps than the last reading THEN the day's total is theirs (Q-90 (a): 3 of
+  his 50 days, +75, +395, +5 650). No reading and no span → no steps piece (hours on feet and
+  the learnt E carry the day); never a guess from a level, never an assumed baseline (PRD-22).
+  [BODY-32, n10, c06, BODY-01; Q-84 (a), 29 Nov; count-of-day `tables.md` §4 R1, R2, R5]
+  — Today: partial: one typed count a day, read as the day's first row (`core/energy/day.ts`);
+  no hour asked; no source on the value.
 - **BD-41** Steps priced by cadence, net of 1 MET by body mass: without minute counts 30 % in walks
   (≥ 100 steps/min, 3.0–3.8 MET), the rest incidental (2.0–2.5 MET). First subtract the steps of
   runs and walks priced by distance (run 165/min; walk metres ÷ (0.415 × height)). [E4a,
@@ -109,9 +114,14 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   sempre seduto» · 2–4 «per lo più seduto» · 4–6 «metà e metà» · 6–8 «molto in piedi» · 8–10 «in
   piedi quasi tutto il giorno» · 10+ «lavoro fisico». [BODY-02, BODY-19, ADR-0051] — Today: built
   (`feet.ts`).
-- **BD-43** A tragitto is a shortcut: one tap logs a repeated trip (MOD-14, PAT-60). Its walking
-  is already in the phone's count, so it adds neither steps nor kcal. [BODY-27, BODY-01, x05]
-  — Today: built (`core/movement/routes.ts`, #292; no energy link).
+- **BD-43** A tragitto is a shortcut and a **span**: one tap logs a repeated trip (MOD-14,
+  PAT-60), from – to, by what means, with its part on foot. Its steps on foot (metres ÷ 0,415 ×
+  height; a run 165 a minute, BD-41) **detail** the readings around it: placed in its span,
+  never added to them; two spans on foot that overlap count once. On a day with no reading they
+  count alone. The energy prices its part on foot by distance and time (BD-15) and takes those
+  steps out of the reading first (BD-41), as for a run in a sessione. [BODY-27, BODY-01,
+  BODY-31, x05; his W-20, Q-84 (a), 29 Nov; count-of-day `tables.md` §4 R3, R4, R6, R8]
+  — Today: partial (`core/movement/routes.ts`; its metres on foot are stored and read by nothing).
 - **BD-44** A native shell reading Health Connect (steps, sleep) is a future change with its ADR,
   after phase 4; the same readers take its pieces. [BODY-32, BODY-28] — Today: not built.
 

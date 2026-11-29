@@ -28,6 +28,27 @@ word.
   read as «go on with the next step of the order» (step 2), Claude's picks taken where a
   pick is cheap; the model itself is his at stop A (rule 1).
 
+- 29 Nov, after the page of tables and the merge of #414 (verbatim, whole): «Mi è molto
+  difficile avere il quadro completo con tutte queste informazioni e organizzazioni. Mi
+  sarebbe molto più facile visualizzarlo facendomi un esempio di come organizzare il tutto
+  visivamente. Quindi questo che si trasforma in questo, che significa questo, questo
+  applicato a tutte le cose, o le varie varianti, eccetera. Una roba un po' più grafica,
+  ovviamente tenendo conto del fatto che bisogna ancora lavorarci. Io magari ti posso dare
+  indicazioni sul da farsi o dare feedback diretto su ogni singola cosa e magari come
+  lavorare sulle singole cose, eccetera. Che ne pensi? O dici che è ancora difficile poter
+  fare una cosa del genere, dato che magari forse... non lo so, dimmi tu. Comunque per
+  quanto riguarda GitHub, avevo reso di nuovo privata la repo, però l'ho resa ripubblica e
+  quindi adesso va di nuovo. Ho fatto merge della 414.» **Read as (Claude):** (1) tables
+  do not give him the whole; a model is shown as a picture on his own day — this voce
+  becomes this level, read by these places, the same for every quantity — each block with
+  a letter for his feedback. Done: `LIFEOS/review/2026-11-29/count/picture.html` (blocks
+  A–F; a drawing of the idea, said on the page not to be the app's look: design.md rule 1
+  «no separate drawings» is about a screen's look, and stands). (2) Stop A is not answered
+  by the merge of #414: Q-88…Q-91 stay open, now asked on the picture. (3) Standing, for
+  every later model step: a picture on his data before the tables (memory
+  `model-as-picture`). (4) CI stopped because the repo was private (Actions' minutes), not
+  a payment: public again.
+
 ## 1. The reading list (29 Nov) — what was read
 **Whole:** both `CLAUDE.md`, `.claude/rules/spec.md`, `features.md`, `design.md`; the
 handoff; the review page (12 sections); `product.md`, `model.md`, `domains/body.md`;
@@ -86,6 +107,9 @@ nothing.** Step 3 (movimento) builds the first reader.
   than a straight line (`tables.md` §5). Dropped; Q-91.
 - *«Half of the readings were typed the day after»* (the review's §2: 24) — 23 of those
   were written by the v1 load of 23 Oct, so their typing hour is unknown, not «late».
+- *A riga's kcal is per 100, not the amount* — Claude's first count had it wrong (seen
+  drawing his 23 Nov: «gnocchi 250 g = 1 883 kcal»); recounted the same day, `tables.md`
+  §5 corrected (miss 12–15 points, a line 10–17): the conclusion stands.
 - *New words*: «details» (a relation word) — `orca/README.md` has made of · contains ·
   refers to · derived from · moves: no near one; it is BODY-31's own word. «sum · reading ·
   decay · rate · state» — MOD-57 has «reading» for what a *field* means (amount, time…):
@@ -97,8 +121,8 @@ Any screen, lane, tile or kit piece (steps 3 and 7); any code or migration; the 
 day's card; a judgement by the hour beyond water's; Health Connect (BD-44).
 
 ## Stop
-**Stop A** — his word on `tables.md` (shown as one page:
-`LIFEOS/review/2026-11-29/count/index.html`) and on four questions, Claude's pick first:
+**Stop A** — his word on `tables.md` (shown as a picture on his 23 Nov,
+`LIFEOS/review/2026-11-29/count/picture.html`, and as tables, `…/count/index.html`) and on four questions, Claude's pick first:
 - **Q-88** The model: (a) the signal finished, as `tables.md` §1–§4; (b) movement only;
   (c) change a row (say which).
 - **Q-89** Its word: (a) no new word — it is the signal the model has since 20 Nov, and on
@@ -110,6 +134,9 @@ day's card; a judgement by the hour beyond water's; Health Connect (BD-44).
   hour and not judged until a replay shows a rule that predicts; (b) a straight line for
   every signal; (c) his usual curve.
 There is no stop B: nothing is built or drawn here.
+
+**His word, 29 Nov** (after the picture, the whole message): «yc» — (a) on Q-88, Q-89, Q-90
+and Q-91. The delta is merged as written; the change closes.
 
 ## Decided by Claude (cheap; undo by writing the other under the line)
 - An old reading with no hour stays the day's total and is not placed on the lane; its

@@ -74,7 +74,7 @@
 | ATT-77 | OBJ-07 | distanza (m) | — | amount | reach | bar | 1 | past self | ◐ | 12/1676; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
 | ATT-78 | OBJ-08 | modo | trip.mode | category | name | word | 0 | — | ✓ | 7/7; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
 | ATT-79 | OBJ-08 | km | trip.distanceKm | amount | reach | bar | 0 | — | ✓ | 7/7; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
-| ATT-80 | OBJ-08 | a piedi (m) | trip.walkingM | amount | reach | bar | 1 | target | ✓ | 7/7; BD-40 (movement); ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
+| ATT-80 | OBJ-08 | a piedi (m) | trip.walkingM | amount | reach | bar | 1 | — | ✓ | 7/7; BD-43: details the readings; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
 | ATT-81 | OBJ-09 | minuti a piedi | steps.walkingMin | time | reach | bar | 1 | target | ◐ | 8/50; as ATT-26; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
 | ATT-82 | OBJ-09 | livello | steps.level | category | name | word | 1 | — | ◐ | 28/50; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
 | ATT-83 | OBJ-14 | momento | checkin.moment | category | name | word | 1 | — | ◐ | 1/19; ORCA Define round 1, every object (proposal §354, 27 Nov); data counted on his 27 Nov export |
