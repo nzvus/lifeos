@@ -28,15 +28,23 @@
    take the last reading by hour (`totalByDay`). Tests citing PAT-99, ACT-19, ATT-159,
    ATT-160, BD-40, Q-96, Q-97. Photos before | after. **Stop A2: his word on Q-96, Q-97,
    Q-98** (proposal §7) — answered: (a) × 3 (§8).
-6c. [ ] «Modifica» in place (Q-98 (a), proposal §8): the strip turns into its own edit,
-   the sheet deleted; kit gallery first, photos before | after. Reads first: kit `Dock`,
-   `DayDock.tsx`, `Stepper`, `InPlace`; VIS-85, VIS-110, PAT-99, rule 05.
-6b. [ ] A tragitto logged in place from the «+» panel (ACT-18, `AddActs` `trip`), a new
-   percorso in the Elenco in place. Reads first: `Timeline.tsx`, `aggiungi/add-data.ts`,
-   `shelves.tsx`.
+6c. [x] «Modifica» in place (Q-98 (a), proposal §8, §9): the kit `Dock`'s edit state —
+   each chip «‹» · name · «×», what is outside as «+» chips and each step as a tile above
+   the strip, the edit's chip held at the strip's right edge (VIS-110); the sheet deleted;
+   `dockBack`, `stepBy` pure. Tests citing PAT-99, Q-98, VIS-110, rule 05. Gallery photo
+   retaken; measured at 390 and 320 (`LIFEOS/review/2026-11-29/movimento/edit/edit.mjs`).
+   Shown at stop B.
+6b. [x] *First half:* a tragitto logged in place from a percorso's row of the «+» panel —
+   the search and «Tutti i tipi» (ACT-18, `AddActs` `trip`, `tripEnd`; proposal §10);
+   `/aggiungi/tragitto` deleted. Test citing ACT-18, BD-43.
+6b-2. [ ] *Second half, with task 7's «percorso on the door»:* a percorso's box with its
+   values changed in place (PAT-13), then «+» in the Elenco makes one in place;
+   `/percorso/nuovo` and `RouteForm` deleted. Reads first: `features/box/plan.ts` whole and
+   its test, `box-baseline.json`, `exercise-box.tsx`, `boxes.tsx`, `objectEdit`.
 7. [ ] Round 2 — carried from types-left: task 8 (`present.ts`'s sentence and pills
    replaced by rows; the burn ATT-98 a tile), task 7's percorso on the door, the three
    «reach» lines of the box baseline, round 2's five weaknesses.
-8. [ ] Delete `/aggiungi/tragitto` and `/percorso/nuovo` once nothing links to them
+8. [ ] Delete `/percorso/nuovo` once nothing links to it (`/aggiungi/tragitto`: deleted
+   with task 6b)
    (`/aggiungi/attivita` goes with step 4, Q-95 (a)). `verify`; **stop B**.
 9. [ ] The delta merged, the change archived, the handoff, the retro.

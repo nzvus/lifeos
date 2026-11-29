@@ -44,8 +44,10 @@ before stop A. Each row cites its ORCA cell or its zoom.
   sessione; a walk or a run takes the trip's own minutes, a trip that also rides takes its
   part on foot at 80 m a minute (the usual walking pace, Bohannon & Andrews 2011).
   [BODY-27, BODY-01, BODY-31, x05; his W-20, Q-84 (a), 29 Nov; count-of-day `tables.md` §4
-  R3, R4, R6, R8] — Today: built for the energy (`core/energy/day.ts` `daySteps`); its add
-  is still an old page (round 2).
+  R3, R4, R6, R8] — Today: built for the energy (`core/energy/day.ts` `daySteps`) and for its
+  add: a percorso's row in the «+» panel logs it in place (ACT-18,
+  `aggiungi/rank-actions.ts` `tripNow`, `core/movement` `tripEnd`); a new percorso is still
+  made on an old page.
 - **BD-32** (domains/body.md §4, Z5; OBJ-43) The day's line, live: «Speso finora» is the
   spend's level at this minute from the signals' engine (MOD-65 «by rate»): a sessione, a
   span on foot and the steps between two readings where they happened, the rest of the
@@ -68,8 +70,12 @@ before stop A. Each row cites its ORCA cell or its zoom.
   passi, the water. WHEN he taps «Modifica» THEN he changes what is in it, its order and each
   step (passi a tocco, 100…5 000 by hundreds, 500 at first; the water 250 or 500 ml); each
   tap saves; all of it lives in his settings. The one shortcut kept (his «yc», §113).
-  Kit: `Dock` ✓. — Today: built (`packages/kit/src/Dock.tsx`, `features/day/DayDock.tsx`,
-  `core/account/dock-row.ts`); the edit is still a sheet (Q-98).
+  **The edit is the strip itself, never a sheet** (his «yc» on Q-98 (a), 29 Nov; rule 05): its
+  chip is held at the strip's right edge, outside the sideways row (VIS-110), and reads
+  «Fatto» while on; every chip is then «‹» (one place earlier) · its name · «×» (out), and
+  above the strip sit what is outside, each led by «+», and each step of a thing in the dock
+  as a tile (− n +). Kit: `Dock` ✓. — Today: built (`packages/kit/src/Dock.tsx`,
+  `features/day/DayDock.tsx`, `core/account/dock-row.ts`).
 - **ACT-19** (orca/actions, OBJ-09) | OBJ-09 | log | a reading at its minute, from the dock: a tap is the count shown
   plus his step, held the count is typed whole; a reading is the count at its minute (a second
   tap in that minute changes it); stored and read as readings, never a sum of taps — a count

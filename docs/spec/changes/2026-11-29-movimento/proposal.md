@@ -404,6 +404,28 @@ delete git undoes: `git revert` of this commit).
 whose values are changed in place (PAT-13): that box is task 7's «percorso on the door», so
 the two are built together, next.
 
+## Decided by Claude (cheap; undo by writing the other under the line)
+13. **The edit's chip («Modifica» · «Fatto») is held at the strip's right edge, outside the
+    sideways row** (VIS-110; §7's weak point 2: at 320 it was off the screen). The chips
+    scroll under it. Undo: `Dock.tsx`, the chip back as the row's last child.
+14. **The edit opens upwards and the strip stays where it is**: the steps' tiles on top,
+    the «+» chips under them, the strip last — «Fatto» is where «Modifica» was (measured:
+    moved by 0 px). Undo: the order of `Above` and `k-dockbar` in `Dock.tsx`.
+15. **The taps of the edit are saved when they pause 600 ms, or on «Fatto»** (five taps on a
+    stepper were five saves, each redrawing the day). PAT-99's «each tap saves» holds for
+    him: nothing is lost on leaving. Undo: `SAVE_MS` 0.
+16. **The water's step is a stepper between its two glasses** (250 · 500 ml; «−» or «+» off
+    at the end), the passi's by hundreds (100 … 5 000) — no typing of a step. Undo:
+    a held number on the tile (`MisuraNumber`).
+17. **A step's tile is shown only for a thing that is in the dock.** Undo: always both.
+18. **A tragitto logged with one tap ends now; from an empty time of the rail it starts
+    there** (ACT-18 «at its hour») and lasts the percorso's minutes (15 when it has none, 30
+    for a run, as the old page did). Undo: `tripEnd`.
+19. **Percorsi are not ranked for the hour** (PRD-02: 7 tragitti on two test days): they are
+    rows of the search and of «Tutti i tipi». Undo: a reason of their own in `rank.ts`.
+20. **`/aggiungi/tragitto` deleted now** (nothing links to it; `yc` covers a delete git
+    undoes). Undo: `git revert b4819b44`.
+
 8. **Two taps in one minute are one reading** (the count at that minute), not two. Undo:
    store seconds on a reading and keep each tap.
 9. **On a day gone the dock's passi replace the day's closing count** (no minute to place
