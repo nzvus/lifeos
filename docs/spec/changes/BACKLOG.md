@@ -325,8 +325,17 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 
 ## Waiting for you
 
+- **Stop B of the clean-up: the screens of tasks 5 and 6** (29 Nov, built on PR #413 at his
+  «yc»; a design he has not seen is his to judge, design.md rule 3). One page, before |
+  after, his data at 320: `LIFEOS/review/2026-11-29/clean-up/index.html`. «yc» keeps all of
+  it; else what to change — a type to bring back or send away (diario, misure and come stai
+  are still offered), the word «Uso», the arrow on the sort tile, where the bar's Elenco
+  lands. After his word: task 7 (delta merged, archive, `/retro`), W-07 and W-08 to «Done».
+
 
 ## Decided by Claude
+
+- **The clean-up's tasks 5 and 6 built** (29 Nov, his «yc» in a new chat with no question open: read as the picks on the open points the handoff named; change `2026-11-29-clean-up`, proposal §5–§7 and «Decided by Claude» 5–7). One flag in the registry (`away`) puts away cucinato, attività, lettura, faccenda, uscita, spesa, scorta, his own trackers and the categorie di spesa; the three goals nothing logs are not listed. Picked: come stai, diario, misure and «Attività fatta» stay offered; Mente keeps its chip on Piano and Andamento; a scheda and a percorso get no voto key (a new measure, the gym's study); «Uso» for «Più usati»; the bar's Elenco opens the last area (a cookie), else Cibo; a voce of a put-away type already logged still shows. Undo: delete `away: true` on the type in `builtins.ts` / `catalog.ts`, or revert commit 70bb305c on #413.
 
 - **The clean-up started: what the review's dead-code list really held** (29 Nov, his «yc» on Q-82…Q-87; change `2026-11-29-clean-up`, its proposal §3 and «Decided by Claude»). types-left archived with tasks 5–8 carried by name (undo: `git mv` the folder back, revert its commit on #412); the ROADMAP's «Now» rewritten to the nine steps, the 6 Nov plan compressed under «Done» (undo: the same commit). Checked in the code before deleting: the «13 unused kit pieces» are all used inside other pieces — none deleted; two redirects of three deleted; one copy of `fold` of four. Counted: Oggi sends 54 statements a visit (the review said about 14); the ceilings are today's numbers. Parked, not decided: the 46 functions and 20 fields «only tests read» (they wait for the use test), Q-86's filter (step 7). Tasks 5 and 6 change a screen: built and shown, never taken by «yc» (design.md rule 3). Undo for the code: revert the clean-up branch's first commit.
 - **The whole review written, no code** (29 Nov, his «yc» in a new chat with W-20 open: read as Claude's proposal under W-20, «the review is the next session's only job»). Read whole: the rules, the memory, BACKLOG, the spec, ORCA, the distill; the code's spine in part; three read-only Sonnet sweeps (routes, types' lives, doubles); his 27 Nov export counted; 11 pages timed on a local production build (Oggi 343–493 ms, Cibo · Elenco 342 ms, no network). Decided while writing: the page is local (`LIFEOS/review/2026-11-29/review/`), as the handoff said; five questions, not more (Q-82…Q-86); the types-left tasks 5–9 stay parked. Not done: the ADR bodies, Neon timing. Undo: delete the folder and this entry's commit.
