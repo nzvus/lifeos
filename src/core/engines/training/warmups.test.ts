@@ -139,3 +139,34 @@ describe("what to add this week (session.md §5.4)", () => {
     ]);
   });
 });
+
+describe("a ramp grown one set at a time (TR-03, Q-112 (a))", () => {
+  it("the default by length: one is the approach set, more go from 50 % × 8 to 80 % × 3", async () => {
+    const { defaultRamp } = await import("./warmups");
+    expect(defaultRamp(0)).toEqual([]);
+    expect(defaultRamp(1)).toEqual([{ pct: 0.8, reps: 3 }]);
+    expect(defaultRamp(2)).toEqual([...DEFAULT_RAMP]);
+    expect(defaultRamp(3)).toEqual([
+      { pct: 0.5, reps: 8 },
+      { pct: 0.65, reps: 5 },
+      { pct: 0.8, reps: 3 },
+    ]);
+  });
+
+  it("index n holds the ramp of n sets: his own of that length from five, else the default", async () => {
+    const { rampsByLength } = await import("./warmups");
+    // five past ramps of one set at 60 % × 6; none of two or three
+    const past = Array.from({ length: 5 }, () => ramp(60, [[6, 36]]));
+    const r = rampsByLength(60, 2.5, past);
+    expect(r.map((x) => x.length)).toEqual([0, 1, 2, 3]);
+    expect(r[1]).toEqual([{ reps: 6, loadKg: 35 }]);
+    expect(r[2]).toEqual([
+      { reps: 8, loadKg: 30 },
+      { reps: 3, loadKg: 47.5 },
+    ]);
+    expect(r[3]!.map((x) => x.loadKg)).toEqual([30, 37.5, 47.5]);
+    // a load too light for a ramp: none at any length
+    expect(rampsByLength(4, 2.5, []).every((x) => x.length === 0)).toBe(true);
+    expect(rampsByLength(null, 1, []).every((x) => x.length === 0)).toBe(true);
+  });
+});

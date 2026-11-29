@@ -605,11 +605,28 @@ describe("PlanBox bands (PAT-108, PAT-81): a thing's own band is a kit piece han
 
   it("the note is a tile, never bare text (VIS-111): its title stronger, a doubt outlined and a note", () => {
     expect(renderToStaticMarkup(<InfoTile {...note} />)).toBe(
-      '<p class="k-infotile doubt" role="note"><b>Da controllare</b>: più zuccheri che carboidrati</p>',
+      '<p class="k-infotile doubt" role="note"><span><b>Da controllare</b>: più zuccheri che carboidrati</span></p>',
     );
     expect(renderToStaticMarkup(<InfoTile text="Ancora niente qui." />)).toBe(
       '<p class="k-infotile">Ancora niente qui.</p>',
     );
+  });
+
+  it("where a line comes from is a small «?» at the tile's end, a link (PAT-51, Q-121 (a))", () => {
+    const html = renderToStaticMarkup(
+      <InfoTile
+        title="recuperi −10"
+        text="tieni le pause vicine a quelle previste"
+        why={{ href: "/come-valutiamo", label: "Come valutiamo" }}
+      />,
+    );
+    expect(html).toContain(
+      "<span><b>recuperi −10</b>: tieni le pause vicine a quelle previste</span>",
+    );
+    expect(html).toContain(
+      '<a class="k-infowhy" href="/come-valutiamo" aria-label="Come valutiamo">',
+    );
+    expect(html.indexOf("tieni")).toBeLessThan(html.indexOf("k-infowhy"));
   });
 
   it("shut, no band is drawn", () => {

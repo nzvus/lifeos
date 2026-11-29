@@ -29,6 +29,7 @@ export { VariantRow, type VariantTile } from "./VariantRow";
 export { FactRow, type Fact } from "./FactRow";
 export {
   Dock,
+  StepTiles,
   type DockChip,
   type DockEdit,
   type DockStepTile,
@@ -118,6 +119,7 @@ export { MergeSheet } from "./MergeSheet";
 export { Elenco, type ElencoRow, type ElencoSection } from "./Elenco";
 export { Composer, type ComposerLine } from "./Composer";
 export { Timer } from "./Timer";
+export { ClockKey, LiveFoot, LiveStrip, type LivePart } from "./Live";
 export { timerClock, type TimerClock, type TimerPhase } from "./timer";
 export { Capture, captureIdle, type CaptureItem } from "./Capture";
 export { Fascia, FasciaBar, Judge, scoreFascia, type FasciaRuler } from "./Fascia";

@@ -14,7 +14,7 @@
 import { useEffect, useState, type ComponentProps } from "react";
 import { Andamento, type AndamentoData } from "./Andamento";
 import { Chart, type ChartData } from "./Chart";
-import { Cube, type CubeData } from "./Cube";
+import { Cube, type CubeData, type CubeHands } from "./Cube";
 import { ChipRow } from "./ChipRow";
 import { CriteriaTiles } from "./Criteria";
 import { KCAL, MICRO, Nutrients } from "./Nutrients";
@@ -48,13 +48,8 @@ export type PlanSlot =
  */
 export type PlanInstrument = { key: string } & (
   | { andamento: AndamentoData }
-  | {
-      cube: CubeData;
-      start?: string;
-      /** A live activity follows the pick and takes a tap on a set (the `Cube`'s own props). */
-      onPick?: (key: string | null) => void;
-      onSet?: (part: string, index: number) => void;
-    }
+  // the `Cube`'s own props: a live activity follows the pick, takes a tap on a set, rings one
+  | ({ cube: CubeData } & CubeHands)
   | {
       pick: {
         items: VariantTile[];
@@ -528,6 +523,7 @@ export function PlanBox({
                   {...(x.start ? { start: x.start } : {})}
                   {...(x.onPick ? { onPick: x.onPick } : {})}
                   {...(x.onSet ? { onSet: x.onSet } : {})}
+                  {...(x.mark ? { mark: x.mark } : {})}
                 />
               ) : "pick" in x ? (
                 <VariantRow

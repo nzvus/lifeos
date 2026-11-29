@@ -787,6 +787,73 @@ delta's lines of 30 Nov (PAT-63, TR-07) and task 6e's rows. By design.md 3 the �
 approves what the photos showed with a pick; the weak points of §17 are fixed in the
 build, and stop B shows the real screen.
 
+## 19. Task 6e built (30 Nov) — the real screen, for stop B
+His word: a bare «yc» in a new chat; Q-117 and Q-118 are not his «yc»'s (the model, his
+data), so read as «go on with the order's next step»: task 6e, approved by §18.
+**Read whole for it:** the handoff; §11–§18; `delta.md`, `tasks.md`; `design.md`, `kit.md`,
+`features.md`; the `change` and `verify` skills; the six memories of the handoff's list;
+`throwaway2-on-e55be759.patch`; e55be759's `Gym.tsx`; `Dock.tsx`, `Cube.tsx`, `InfoTile`,
+`PlanBox`'s «?»; the kit.css of `.k-step`, `.k-docktile`, `.k-btn`, `.k-gstate`,
+`.k-pagefoot`, the cube's columns; `warmups.ts`, `write.ts` (`saveSet`, `changeSet`),
+`session-cube.ts`, `session-score.ts`, `judgements.ts`; the photos p3, p4, p5 of §17.
+**Not read:** `model.md`, VIS-109's full text, the FinishSheet.
+
+**Built** (page `LIFEOS/review/2026-11-29/gym/build3/index.html`, photos A–G of the real
+app at 320 × 640, the rest at 360 and 390; script `build3/shot.mjs`):
+- **Kit, in `/kit` («Un'attività dal vivo»):** `LiveStrip` (count, a segment per part, the
+  way out), `LiveFoot` (the state's tint, step tiles, the keys' row), `ClockKey` (the
+  primary that is the clock); `StepTiles` taken out of the Dock so both use one piece
+  (design.md 4); the `Cube`'s `mark` (the ring) and its legend that follows the pick;
+  `InfoTile`'s `why` (the small «?»).
+- **The screen:** from e55be759's box; the page's header gone; the strip over the box;
+  the foot under it. The lit serie is the next one, or a past one he tapped. «Rifai»,
+  «Togli», «Annulla». «+ / − Riscaldamento», one at a time (TR-03); the warm-ups to do are
+  dashed bars on the cube. The «?» is in the tile of the criterion that lost most
+  (Q-121 (a)). RIR and «come ti senti» are tiles beside the key.
+- **Deleted:** build 2's screen, `.k-live`, the «Riscaldamento» and «Senza riscaldamento»
+  chips, the tiles «appena fatta · l'ultima volta · record» from the screen (the cube says
+  them, PRD-29). `Gym.tsx` split: `gym-types.ts`, `gym-control.ts`, `gym-keys.ts`, `useSide`.
+**Measured at 320, 360, 390 × 640:** the page 640 (no scroll); the foot 121 px (19 %); the
+key 44 high and 58–74 % of its row; a step tile 141–176 × 49, − / + touched 44; no text
+cut in the strip or the foot. Taps as §17: 2 + 1,04 + 0,40 a set, 82,6 for 24 sets.
+
+**Decided by Claude while building (cheap; each with its undo):**
+1. *The default ramp by length* — 1: 80 % × 3 · 2: 50 × 8, 80 × 3 (as before) · 3: 50 × 8,
+   65 × 5, 80 × 3; his own of that length from 5 past ramps. Why: TR-03 already said «of
+   the same length»; the ends are the default's own. Undo: `defaultRamp` in `warmups.ts`.
+2. *At most 3 warm-ups* (§11: 3 sets on 32 of his 47 ramps). Undo: `MAX_RAMP`.
+3. *«Rifai» is kept on the phone, not in the database*: the serie is saved again in its
+   place when done; before that nothing changes (TR-07: «its stored times are replaced
+   only when it is done again»). After it the rest starts from that instant. Undo: the
+   `redo` state in `Gym.tsx`.
+4. *The session's trash is not beside the keys once a set is saved* (it was cut at the
+   row's edge beside «Aggiungi»; VIS-110). It stays while nothing is done and once the
+   session is over. Undo: `empty` in `gym-keys.ts`.
+5. *The key's part still to fill is the herb at 66 %, not 50 %*: its digits read at 4,52 : 1
+   (§17's own weak point: 3,18). Undo: one line of `.k-clockkey`.
+6. *The advice's words* (one line a criterion: «una ripetizione in più sulla serie più
+   debole» · «fai tutte le serie previste» · «segna il RIR sull'ultima serie di ogni
+   esercizio» · «tieni le pause vicine a quelle previste»), from TR-31, TR-50, TR-32. No
+   voto yet: the week's «da aggiungere» line (TR-34), no «?». Undo: `training.gym.advice`.
+7. *One load step is the one at the work load* (a dumbbell's 1 or 2 kg, a machine's 5): the
+   step does not change as he taps. Undo: `stepKg` in the session's page.
+8. *An old defect of the cube, fixed here*: a set over 12 reps had no height (`e1rm` is
+   null there) and was drawn empty with its numbers one over the other; the height now has
+   no cap, the record still has. Undo: `heightOf` in `session-cube.ts`.
+9. *What came before the session* («creatina», the night…) stays as tiles under the cube
+   until the first set and once it is over, as build 1 had it. Undo: the `now` slot.
+Left in the code and not used by the screen any more: `doneFacts`, `versusLast`,
+`setFacts`, `fixFacts` (their tests cite ACT-14, TR-22, PAT-13) — to delete at the archive
+if stop B passes.
+
+**The five weak points (critic pass, on the photos):** on the page, first. In short: the
+rare keys cut at the edge when a tile is asked beside the key (Q-122); bars 22 px wide
+with three warm-ups; the «held choice» tile's own «—» (old piece); «Rifai» lost on a
+reload; nothing tried with a thumb.
+**Found beside it:** `scripts/ui-check.mjs --compare` at 320 fails on pages this change
+does not touch (/corpo, /cibo, Andamento: «0 primary actions (was 1)»…): its baseline is
+old. Not fixed here; BACKLOG W-30.
+
 ## Questions for stop A of the control
 Q-115 and Q-116 are answered (§16); Q-119, Q-120, Q-121: (a) each (§18). As asked:
 - **Q-119** The control of §17: (a) **yes, built as kit pieces, then the screen**
@@ -798,7 +865,12 @@ Q-115 and Q-116 are answered (§16); Q-119, Q-120, Q-121: (a) each (§18). As as
   «?» a small icon in it** (Claude's pick) · (b) left for the voto's own step.
 
 ## Questions for stop B
-Q-106…Q-114 are answered (§9, §10, §12, §14).
+Q-106…Q-114 are answered (§9, §10, §12, §14). Open, on §19's photos:
+- **Stop B:** is this the gym's screen? The letters A–G of what he would change.
+- **Q-122** The rare keys are cut at the edge when a tile is asked beside the key
+  (photo A): (a) **left as it is: the row scrolls, the key stays the largest** (Claude's
+  pick) · (b) the key 50 % of the row when a tile is asked · (c) the asked tile moves up,
+  beside the step tiles.
 
 ## Questions for stop A (answered: §6)
 Q-101 the gym's shape · Q-102 what leaves · Q-103 the proposals · Q-104 the run · Q-105 Legs.
@@ -819,3 +891,5 @@ script is asked apart).
   (five states at 320); refused as drawn (§16): Q-115 = over and under the cube, Q-116
   (a). **Again 30 Nov, §17: passed (§18, his «yc»);** then its piece in `/kit`, then
   the screen; stop B.
+- **Stop B, third showing (§19, 30 Nov):** the real screen built from §17, seven photos
+  at 320 and the rest at 360 and 390. *Waiting for his word.*

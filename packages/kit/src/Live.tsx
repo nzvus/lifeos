@@ -1,0 +1,144 @@
+/**
+ * A live activity's control (PAT-63; his 30 Nov, §16: «il blocco arancione è centrale… sotto le
+ * cose che hanno più priorità, tasti… su… informative o tasti di uscita… non si vede
+ * l'avanzamento… per tutta la sessione»; his «yc» on Q-119 (a)). Three pieces around the
+ * type's own Box, which stays the ground:
+ * - `LiveStrip`, over it — what informs: how far the whole activity is (a count and one
+ *   segment per part in its colour, as wide as its share, full when done, the one of now
+ *   ringed) and the way out. Nothing in it is a control but the way out.
+ * - `LiveFoot`, under it, fixed at the screen's foot in the state's tint — the lit thing's
+ *   numbers as step tiles (`StepTiles`, the dock's), then the keys.
+ * - `ClockKey`, the foot's one primary — it is the clock: its word is what a tap does, its
+ *   number the time, and it fills as the time passes. A fact never has a key's look.
+ * The kit knows no type (PAT-81): words, numbers, hues and taps are the caller's.
+ */
+import type { CSSProperties, ReactNode } from "react";
+import { StepTiles, type DockStepTile } from "./Dock";
+
+export type LivePart = {
+  key: string;
+  /** Its colour's family (a muscle's: chest · back · shoulders · arms · core · legs). */
+  hue?: string;
+  /** Its share of the whole (its sets), and how much of it is done (0–1). */
+  size: number;
+  done: number;
+  /** The one of now: ringed. */
+  now?: boolean;
+  /** Left out today: faint. */
+  off?: boolean;
+};
+
+export function LiveStrip({
+  label,
+  count,
+  parts,
+  out,
+}: {
+  /** The strip's name for a screen reader («La sessione»). */
+  label: string;
+  /** How far, in words: its name above («serie»), its value («10 di 27»). */
+  count: { label: string; shown: string };
+  parts: readonly LivePart[];
+  /** The way out («Finisci»); none once it is over. */
+  out?: { label: string; onClick: () => void };
+}) {
+  return (
+    <div className="k-livestrip" role="group" aria-label={label}>
+      <span className="k-livecount">
+        <span className="k-factlabel">{count.label}</span>
+        <span className="k-factv">{count.shown}</span>
+      </span>
+      <span className="k-liveadv" role="img" aria-label={count.label + " " + count.shown}>
+        {parts.map((p) => (
+          <span
+            key={p.key}
+            className={
+              (p.hue ? "mu-" + p.hue : "") + (p.now ? " now" : "") + (p.off ? " off" : "")
+            }
+            style={
+              {
+                "--n": Math.max(p.size, 1),
+                "--v": Math.round(Math.min(Math.max(p.done, 0), 1) * 100) + "%",
+              } as CSSProperties
+            }
+          >
+            <i />
+          </span>
+        ))}
+      </span>
+      {out && (
+        <button type="button" className="k-btn act" onClick={out.onClick}>
+          {out.label}
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function ClockKey({
+  label,
+  clock,
+  share = 1,
+  aria,
+  busy,
+  onClick,
+}: {
+  /** What a tap does: «Serie 2», «Serie fatta», «Fatto». */
+  label: string;
+  /** The time as written («1:21», «+0:12»); none before anything runs. */
+  clock?: string;
+  /** How much of the wait has passed (0–1): the key fills with it. Nothing to wait: full. */
+  share?: number;
+  /** Said whole for a screen reader, when the word alone is not enough. */
+  aria?: string;
+  busy?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="k-btn primary k-clockkey"
+      style={
+        {
+          "--share": Math.round(Math.min(Math.max(share, 0), 1) * 100) + "%",
+        } as CSSProperties
+      }
+      {...(aria ? { "aria-label": aria } : {})}
+      {...(busy ? { "aria-busy": true, disabled: true } : {})}
+      onClick={onClick}
+    >
+      <span>{label}</span>
+      {clock && <b>{clock}</b>}
+    </button>
+  );
+}
+
+export function LiveFoot({
+  label,
+  tone,
+  steps,
+  stepsLabel,
+  children,
+}: {
+  /** The control's name for a screen reader («La serie di adesso»). */
+  label: string;
+  /** The state, as its tint: the caller's «set» · «rest», or none at rest. */
+  tone?: "set" | "rest";
+  /** The lit thing's numbers, each − n +; none: no row. */
+  steps: readonly DockStepTile[];
+  /** Which thing they are of («serie 2 di 3»). */
+  stepsLabel: string;
+  /** The keys: the `ClockKey` first, then the rare verbs, sideways. */
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={"k-livefoot" + (tone ? " " + tone : "")}
+      role="group"
+      aria-label={label}
+    >
+      <StepTiles label={stepsLabel} steps={steps} />
+      <div className="k-livekeys">{children}</div>
+    </div>
+  );
+}

@@ -87,6 +87,8 @@ export const ACTS: Record<string, Record<string, string>> = { food: { code: "ACT
  */
 const UNDER: Record<string, Record<string, string>> = {
   product: { pack: "packs", packprice: "packs", packvalue: "packs" },
+  // Palestra (PAT-63): what came before the session, tiles under its cube until its first set
+  session: { now: "exercises" },
 };
 
 /** A marca's and a cibo's tiles that no row of theirs names (his §217–§221). */
@@ -137,7 +139,7 @@ const HANDS: Record<string, Record<string, Shape>> = {
   intake: { compound: "panel", cost: "tile", servings: "tile" },
   weigh_in: { weightKg: "panel" },
   sleep: { hours: "panel" },
-  session: { exercises: "cube" },
+  session: { exercises: "cube", now: "tile" },
   // a cucinato: its righe behind their door, what they cost
   batch: { lines: "rows", cost: "tile" },
   // a type the registry does not hold (his own tracker): each value a tile

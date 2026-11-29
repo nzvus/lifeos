@@ -157,40 +157,57 @@ function Placed({ t, first, edit }: { t: DockThing; first: boolean; edit: DockEd
   );
 }
 
+/**
+ * Step tiles (PAT-99, PAT-63): a row of numbers changed one notch at a time, each a tile — its
+ * name small above, − n + (the stepper drawn small, 32 drawn and 44 touched, VIS-05). The one
+ * piece of the dock's edit and of a live activity's control (design.md 4). None: no row.
+ */
+export function StepTiles({
+  label,
+  steps,
+}: {
+  /** The row's name for a screen reader. */
+  label: string;
+  steps: readonly DockStepTile[];
+}) {
+  if (steps.length === 0) return null;
+  return (
+    <div className="k-dockrow" role="group" aria-label={label}>
+      {steps.map((s) => (
+        <span key={s.key} className="k-docktile">
+          <span className="k-factlabel">{s.label}</span>
+          <span className="k-step" role="group" aria-label={s.label}>
+            <button
+              type="button"
+              aria-label={s.less?.aria ?? s.label}
+              disabled={!s.less}
+              onClick={s.less?.onClick}
+            >
+              −
+            </button>
+            <span className="v" aria-live="polite">
+              {s.shown}
+            </span>
+            <button
+              type="button"
+              aria-label={s.more?.aria ?? s.label}
+              disabled={!s.more}
+              onClick={s.more?.onClick}
+            >
+              +
+            </button>
+          </span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
 /** What the edit adds above the strip: each step as a tile, then what is outside. */
 function Above({ edit }: { edit: DockEdit }) {
   return (
     <>
-      {edit.steps.length > 0 && (
-        <div className="k-dockrow" role="group" aria-label={edit.words.steps}>
-          {edit.steps.map((s) => (
-            <span key={s.key} className="k-docktile">
-              <span className="k-factlabel">{s.label}</span>
-              <span className="k-step" role="group" aria-label={s.label}>
-                <button
-                  type="button"
-                  aria-label={s.less?.aria ?? s.label}
-                  disabled={!s.less}
-                  onClick={s.less?.onClick}
-                >
-                  −
-                </button>
-                <span className="v" aria-live="polite">
-                  {s.shown}
-                </span>
-                <button
-                  type="button"
-                  aria-label={s.more?.aria ?? s.label}
-                  disabled={!s.more}
-                  onClick={s.more?.onClick}
-                >
-                  +
-                </button>
-              </span>
-            </span>
-          ))}
-        </div>
-      )}
+      <StepTiles label={edit.words.steps} steps={edit.steps} />
       {edit.outside.length > 0 && (
         <div className="k-dockrow" role="group" aria-label={edit.words.outside}>
           {edit.outside.map((t) => (

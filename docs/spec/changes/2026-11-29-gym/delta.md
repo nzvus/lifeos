@@ -30,8 +30,14 @@ and TR-31 (the reps rule) got their text at task 5, picked by the replay (propos
   primary that is the clock**: its word is what a tap does, its number the rest left (the
   serie's seconds while it runs, «+m:ss» past the rest), and it fills as the rest passes;
   the rare verbs after it. What the ground already says (the last time, the record) is
-  not repeated in the control (PRD-29). A fact never has a key's look. [Q-101 (a) as
-  answered at stop B, then §12, §14, §16, §18]
+  not repeated in the control (PRD-29). A fact never has a key's look. **What is asked
+  beside the key is a tile** (a choice, never a key): for a sessione RIR on a lit past
+  serie and after an esercizio's last one, «come ti senti» before the first. **Under the
+  voto's row, one tile**: the criterion that lost most points and what to do about it,
+  with «?» small at its end, the way to «Come valutiamo» (PAT-51; his §16, Q-121 (a)) —
+  no «?» key of its own. [Q-101 (a) as answered at stop B, then §12, §14, §16, §18]
+  — Today: built (kit `LiveStrip`, `LiveFoot`, `ClockKey`, `StepTiles`, the `Cube`'s
+  `mark`, `InfoTile`'s `why`; `features/training/Gym.tsx`, `gym-control.ts`).
 - **TR-03** (domains/training.md §1, Z5; OBJ-06) **Warm-ups are generated**, skippable. An
   exercise he did at least four times gets a ramp only when he did one in at least half of
   its last four times. An exercise with fewer past times: a ramp when no exercise done
@@ -40,9 +46,15 @@ and TR-31 (the reps rule) got their text at task 5, picked by the replay (propos
   comes in the session (`rampHabit`). The ramp is his own when ≥ 5 past ramps of the same length exist (median %
   of the first work load and median reps per step), else 50 % × 8, 80 % × 3. Loads round
   down to the step; never 0, never the work load, never twice the same. The «serie di
-  avvicinamento» follows the same test of his last four times. [Q-103 (a); on his export a
-  ramp was asked on 124 exercises and done on 42; with this rule on 47, done on 31]
-  — Today: built (`engines/training/warmups.ts`).
+  avvicinamento» follows the same test of his last four times. **He grows or shrinks the
+  ramp one warm-up at a time** («+ Riscaldamento» · «− Riscaldamento», 0 to 3, never under
+  the ones done; his 29 Nov, §10: «l'aggiunta del riscaldamento deve essere graduale»;
+  Q-112 (a)): the ramp of n sets is his own of that length when ≥ 5 exist, else the
+  default by length — 1: 80 % × 3 (the approach set) · 2: 50 % × 8, 80 % × 3 · 3: 50 % × 8,
+  65 % × 5, 80 % × 3 (from 50 to 80 % evenly, the reps falling 8 → 3). No «Senza
+  riscaldamento», no chip that marks a set a warm-up. [Q-103 (a); on his export a
+  ramp was asked on 124 exercises and done on 42; with this rule on 47, done on 31; Q-112]
+  — Today: built (`engines/training/warmups.ts` `rampsByLength`, `defaultRamp`).
 - **TR-07** (domains/training.md §1, Z5; OBJ-77) The gym timer (a PAT-63 instance) has two
   states while it runs, **serie** and **pausa**, between prima and finita (⇄ Riprendi); one
   primary per state («Serie fatta» · the next set's tile). The next set starts when he taps
@@ -51,7 +63,9 @@ and TR-31 (the reps rule) got their text at task 5, picked by the replay (propos
   is changed with its times kept, taken, or **done again** («Rifai», his §16, Q-120 (a)):
   it goes back «to do» in its place with its numbers; its stored times are replaced only
   when it is done again; no other serie's times or the running rest move. At rest − / +
-  act on the next serie (Q-116 (a)). [Q-101 (a); Q-116, Q-120]
+  act on the next serie (Q-116 (a)). [Q-101 (a); Q-116, Q-120] — Today: built
+  (`Gym.tsx`: «Rifai» is kept on the phone until the serie is done again, then saved in
+  its own place; a reload before that leaves the serie as it was).
 - **TR-30** (domains/training.md §4, Z5; OBJ-06) **Proposal** for an exercise (MOD-51):
   double progression on its movement pattern's guide (`GUIDES`). **The load goes up one
   step** when every working set of his last session was at one load and reached the top of
@@ -84,10 +98,11 @@ and TR-31 (the reps rule) got their text at task 5, picked by the replay (propos
   each further line is a tile inside it; three lines of text, never. Well spaced, legible.**
   An exception is named where it is made. [his 29 Nov, gym proposal §14: «a meno che non
   siano tile nelle tile… tre righe no… se è testo libero massimo due righe»; Q-114]
-- **OBJ-77**, **ACT-13**, **ACT-14** — rewritten in `orca/` (a whole screen; a serie changed
-  on its tiles or its bar; the comparison as tiles at rest).
-- **ATT-20** | OBJ-05 | prontezza — one tile in the box's head, no section (Q-102 (a)); its
-  row changes at task 6.
+- **OBJ-77**, **ACT-13**, **ACT-14**, **ACT-17** — rewritten in `orca/` (a whole screen in
+  three parts; the lit serie changed on its step tiles, a past one by its bar, «Rifai»; the
+  comparison is the cube's, no tiles — task 6e).
+- **ATT-20** | OBJ-05 | prontezza — one tile beside the key before the first serie, a
+  choice; no section (Q-102 (a)); its row changed at task 6e.
 
 ## REMOVED
 

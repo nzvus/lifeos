@@ -23,6 +23,8 @@ const ex = (over: Partial<GymExercise> = {}): GymExercise => ({
   of: {},
   unilateral: false,
   dumbbells: false,
+  stepKg: 2.5,
+  ramps: [],
   proposed: [
     { reps: 10, loadKg: "30", durationS: null },
     { reps: 9, loadKg: "30", durationS: null },

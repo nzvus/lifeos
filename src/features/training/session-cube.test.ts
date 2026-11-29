@@ -220,3 +220,13 @@ describe("cubeOfExercise (PAT-106 in an esercizio's box, his 27 Nov)", () => {
     expect(cubeOfExercise(d, "z")).toBeNull();
   });
 });
+
+describe("a set's height on the cube (PAT-106)", () => {
+  it("over 12 reps it is still drawn at its height (no estimate of a maximum there, so no record)", async () => {
+    const { heightOf } = await import("./session-cube");
+    expect(heightOf(10, 30)).toBeCloseTo(40, 5);
+    expect(heightOf(13, 10)).toBeCloseTo(10 * (1 + 13 / 30), 5);
+    expect(heightOf(8, 0)).toBeNull();
+    expect(heightOf(null, 30)).toBeNull();
+  });
+});

@@ -4,7 +4,7 @@
  * where the browser allows it (asked again each time the page comes back), a beep and a
  * vibration at a change. Split from Gym.tsx.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /** Now in epoch ms, twice a second; null on the server and before mounting. */
 export function useNow(): number | null {
@@ -69,4 +69,39 @@ export function signal(): void {
   } catch {
     // No sound or vibration: the clock still shows the change.
   }
+}
+
+type Clocked =
+  | { kind: "idle" }
+  | { kind: "set"; from: number }
+  | { kind: "rest"; from: number; seconds: number };
+
+/**
+ * One side at a time (TR-13): which part of a running set the clock is in — 1, the change
+ * (0), 2 — or null; a beep at each change, and once when a rest ends.
+ */
+export function useSide(
+  phase: Clocked,
+  elapsed: number,
+  x: { sideS: number | null; betweenS: number | null } | undefined,
+): number | null {
+  const side =
+    phase.kind === "set" && x?.sideS != null && x.betweenS != null
+      ? elapsed < x.sideS
+        ? 1
+        : elapsed < x.sideS + x.betweenS
+          ? 0
+          : 2
+      : null;
+  const seen = useRef<number | null>(null);
+  useEffect(() => {
+    if (side !== null && seen.current !== null && side !== seen.current) signal();
+    seen.current = side;
+  }, [side]);
+  const restOver = phase.kind === "rest" && elapsed >= phase.seconds;
+  useEffect(() => {
+    if (restOver && elapsed < (phase.kind === "rest" ? phase.seconds : 0) + 1.2) signal();
+    // The clock drives this effect: only the change matters.
+  }, [restOver]);
+  return side;
 }

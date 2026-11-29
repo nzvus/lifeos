@@ -30,7 +30,7 @@
        under it. **Stop A again: his word on Q-119…Q-121.**
    6d3. [x] His «yc» on Q-119…Q-121 (§18); PAT-63's three parts and TR-07's «Rifai» in
        the delta.
-   6e. [ ] After it: TR-07, TR-03 (Q-112 (a)) in the delta; the control as a kit piece in
+   6e. [x] *(built 30 Nov, proposal §19; stop B waits for his word and Q-122)* After it: TR-07, TR-03 (Q-112 (a)) in the delta; the control as a kit piece in
        `/kit` — three pieces: the session strip, the control foot (its step tile shared
        with the Dock), the clock key — photos at 320, measured; `Cube`: the lit ring, the
        chips' row follows the exercise of now; «Rifai» (TR-07) with its test; the «?» as

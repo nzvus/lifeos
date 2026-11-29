@@ -11,9 +11,10 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 ## Needs your answer
 - **Q-117** *(W-28; the model, so «yc» does not take it)* A pasto's ingredient set under a genitore's share. (a) **recommended**: the genitore's line is turned back into its foods at the amounts he typed, the link ends, and the genitori row offers the nearest pasto that still fits (and, for figli, the same test the other way) — offered, never linked by itself; (b) the amount is refused as today, with a tile saying which genitore holds it and a key «stacca»; (c) the genitore stays and the difference is a minus line. Studied on his pasti (how many children are near another parent) before it is built, at step 5.
 - **Q-118** *(W-29; his data, so «yc» does not take it)* The six products of 29 Nov. (a) **recommended**: now, apart from the gym — a script like Q-99's: Clementine and Uova made new, the four that exist completed, every field filled (label first, then CREA/USDA for the micro, each source named), packs and prices from the receipt; dry-run on his newest export, the list shown to him, then he starts it; (b) at step 5, with the confezioni's new box.
-
+- **Stop B of the gym + Q-122** *(change 2026-11-29-gym, proposal §19; the page `LIFEOS/review/2026-11-29/gym/build3/index.html`)* The gym's real screen is built: his word on photos A–G. **Q-122** the rare keys cut at the edge when a tile is asked beside the key: (a) **recommended**: left as it is, the row scrolls · (b) the key 50 % of the row then · (c) the asked tile moves up beside the step tiles.
 
 ## Ready, in order
+- **W-30** Found by Claude, 30 Nov (the gym's stop B): `node scripts/ui-check.mjs --width 320 --compare` fails on pages no open change touches (/corpo and /cibo «39 · 42 targets < 44 px (was 0 · 2)», «0 primary actions (was 1)» on four pages, «acqua: its first control is gone»). The baseline (`scripts/ui-baseline.json`) is older than the dock and the Elenco's new boxes, and was saved at 390. To do: read each line, fix what is a real defect, save a baseline per width; with step 5 (adding and the dock, W-26).
 
 **The order since 29 Nov** (Q-82 (a) with W-21; the review's §9 and §12) — each step one
 change, one PR, one look at whole screens, its old pages deleted at its end:

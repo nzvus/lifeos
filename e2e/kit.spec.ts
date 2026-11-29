@@ -37,6 +37,8 @@ const SECTIONS = [
   "kin",
   // the dock (PAT-99, his 29 Nov): everything to do, the count held, only the count left
   "dock",
+  // a live activity's control (PAT-63, his §16): the strip, the foot in each state, the clock key
+  "live",
   "banda",
   // the page swipe (PAT-54, his §267 (e)): dragged to the next day
   "scorri",

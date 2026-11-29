@@ -33,10 +33,16 @@ const label = (s: AnySet) =>
     : s.durationS !== null
       ? F.clock(s.durationS)
       : String(s.reps ?? "?");
-const e1Of = (s: AnySet) =>
-  s.reps !== null && s.loadKg !== null && Number(s.loadKg) > 0
-    ? e1rm(s.reps, Number(s.loadKg))
+/**
+ * A set's height on the cube: Epley's estimate with no cap on the reps. `e1rm` answers null
+ * over 12 reps (too far to estimate a maximum, so never a record), which drew a set of 13 as
+ * an empty column with its numbers one over the other (found 30 Nov, the gym's stop B).
+ */
+export const heightOf = (reps: number | null, loadKg: number | null) =>
+  reps !== null && reps >= 1 && loadKg !== null && loadKg > 0
+    ? loadKg * (1 + reps / 30)
     : null;
+const e1Of = (s: AnySet) => heightOf(s.reps, s.loadKg === null ? null : Number(s.loadKg));
 /** The volume in the sessions' columns: loaded work only (kg × reps); seconds and bodyweight
  * reps are not tonnes (decided by Claude, 25 Nov; undo: use `work`). */
 const volume = (s: AnySet) =>
