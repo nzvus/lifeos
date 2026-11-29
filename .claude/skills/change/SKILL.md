@@ -42,7 +42,9 @@ is open (the `pre-edit` hook blocks it otherwise).
 4. **Premises checked** (27 and 28 Nov: Q-63, Q-76, «porzione»), written in the proposal before
    the stop: each «Build» line grepped in the code (is it built already?), each claim on his
    data counted on his newest export (memory check-premise-on-export), each new word grepped in
-   `product.md` §3 and `orca/attributes.md` for a near one. Before a replay on his export, one
+   `product.md` §3 and `orca/attributes.md` for a near one, each claim on how something works
+   today («as it is», «already», «like X does») opened at its function and cited by file (29
+   Nov: «as it is» on the tragitto, `logTrip` unopened, the pick changed). Before a replay on his export, one
    total of a known day is compared with what the app shows (29 Nov: a riga's kcal is stored
    per 100, the replay summed it as the amount).
 5. Name every conflict between his older and newer words. `python3 scripts/check.py`; **stop A**:

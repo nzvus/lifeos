@@ -27,7 +27,9 @@ then code quality, then speed — never speed first.
 ## Collaboration rules
 1. **Decisions belong to the human.** Expensive to reverse (stack, architecture, data model,
    deployment, public API shape): 2–3 options with trade-offs and a recommendation, then STOP
-   (after «yc», «ap», «procedi senza di me»: an open question, and go on with work needing no
+   («yc» on a question shown with its pick takes it, logged with its undo, wherever git undoes
+   it, model and pattern included; never his data, a migration, a remote, a design he has not
+   seen; after «ap», «procedi senza di me»: an open question, and go on with work needing no
    pick). Only these get an ADR (`docs/decisions/`, template `0000-template.md`, Q-22 (a)); cheap
    ones: decide, one line where it belongs (proposal, PR).
 2. **Explain proportionally to reversibility, not novelty.** Big decision → full trade-offs; a

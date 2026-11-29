@@ -301,6 +301,7 @@ ORCA_VALUES = {
 ORCA_REFS = {("relationships", "From"), ("relationships", "To"), ("actions", "Object"),
              ("attributes", "Object")}
 PREMISES_SINCE = "2026-11-29"  # proposals from this day on say what was checked in code and on his export
+CODE_FILE = re.compile(r"`[^`\n]*\.(?:tsx?|mjs|py|sql)(?::\d+)?`")
 METHOD_SINCE = "2026-11-21"  # changes opened from this day on cite zoom and ORCA cells per delta row
 
 
@@ -383,6 +384,20 @@ def check_orca(root, files):
         for head in heads:
             if head not in text:
                 yield (ERR, f"{rel}/proposal.md", None, f"a change says {head} (ADR-0064, method §5)")
+        # A premise on how the code works is opened at its function (RULES_LOG 29 Nov, logTrip).
+        m = re.search(r"^## [\d. ]*Premises checked\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+        if folder.name[:10] >= PREMISES_SINCE and m and not CODE_FILE.search(m.group(1)):
+            yield (WARN, f"{rel}/proposal.md", None, "«Premises checked» cites no code file (change step 4)")
+    # «yc» takes a question shown with its pick unless git cannot undo it (CLAUDE.md rule 1, 29 Nov).
+    backlog = changes / "BACKLOG.md"
+    if backlog.exists():
+        on = False
+        for i, line in enumerate(backlog.read_text(encoding="utf-8").splitlines(), 1):
+            if line.startswith("## "):
+                on = line[3:].strip() in ("Needs your answer", "Ready, in order")
+            elif on and re.search(r"(?:the model|a pattern), so «yc» does not take it", line):
+                yield (WARN, str(backlog.relative_to(root)), i,
+                       "«yc» takes a model or pattern pick; only his data, a migration, a remote or an unseen design stay his")
         delta = folder / "delta.md"
         if folder.name[:10] >= METHOD_SINCE and delta.exists():
             for i, line in enumerate(delta.read_text(encoding="utf-8").splitlines(), 1):
