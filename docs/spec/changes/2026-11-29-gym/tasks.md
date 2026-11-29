@@ -53,3 +53,5 @@
        W-32); not in this change.*
 8. [ ] Q-104: the run its own thing (TR-40, its ORCA rows), `/aggiungi/attivita` deleted;
    its add asked again against W-26; the script for his 7 old runs asked apart.
+   8a. [x] The model's study (proposal §28): one fact in three places on his 22 and 28
+       Oct; the tragitto already has a «corsa» mode. **Stop A: his word on Q-128.**

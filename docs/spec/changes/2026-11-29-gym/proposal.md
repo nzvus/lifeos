@@ -1132,6 +1132,56 @@ and step 8's study starts from it. Undo: `git revert f7ecba0a` for the code alon
 study's text stays). The inbox: not read before he asked — one open line, on the day's
 main graph; moved to BACKLOG W-31 (step 6).
 
+## 28. Task 8 — the run: the model's study (29 Nov night) — for stop A
+His «yc» (29 Nov night, whole: «yc»), offered as «type `yc` to go on with task 8».
+Page: `LIFEOS/review/2026-11-29/gym/run/index.html` (opened for him): a picture on his
+runs of 22 and 28 Oct, blocks A–D (memory «model as picture»); it draws the idea, not
+the look. Nothing built.
+**Read for it:** §2 F, §3, §6 (Q-104 (a), conflicts 1 and 3); the delta's TR-40;
+`domains/training.md` §5 (TR-40…43); Q-104 as asked (BACKLOG «Done»); W-26; ORCA
+OBJ-16; `core/training/activity.ts`, `aggiungi/attivita/actions.ts`; `kinds/builtins.ts`
+(`session`, `trip`, `activity`); `energy/day.ts` (`daySteps`), `energy/read.ts` (the
+sessioni's and the trips' rows), `expenditure/acsm.ts`; his 7 cardio sessioni and 7
+tragitti on the 29 Nov export.
+**Not read:** `dossiers/activity.md`, `movement.md`; the tragitto's box and add (step 3's
+build); `convert/`; the plans' readers of `durationMin`.
+
+**The lines it rests on.** Q-104 (a): «its own thing in this change, one durata, added
+in place; `/aggiungi/attivita` deleted; his 7 old ones untouched until he runs a script».
+The delta's TR-40: «the run is its own thing with one durata, not a sessione holding one
+serie». CLAUDE.md: «totals = parts, computed on read, never stored». Rule 01: one model,
+never one type first. PRD-02: a domain without data gets no new structure. W-26: adding
+is redone whole. His §27: plans and ritmi come first.
+
+**Premises counted on his 29 Nov export.** 7 cardio sessioni (2 Tapis roulant, May; 5
+Corsa, 1–28 Oct); none since 28 Oct. One fact in three places: the sessione's span, its
+`durationMin`, the serie's `durationS`. They agree on the 5 imported alike; on **22 Oct:
+1 min · 1 min · 63 min (9 km)**; on **28 Oct: 1,3 min · 1 min · 49 min (no km)**. The
+day's energy reads the serie (`read.ts` `cardioMin`), so his kcal were right; the box
+said «1 min». `rpe` on 0 of 7; bike and cyclette 0. 7 tragitti (4–5 Nov): 4 «misto», 3
+«a piedi».
+**Found in the code:** the tragitto's kind (`trip`) is an interval with `mode` — whose
+choices already hold `run` and `bike` — `distanceKm`, a percorso; `daySteps` already
+costs a tragitto wholly on foot («walk», «run») by ACSM from its metres and its span,
+and counts its steps once with the phone's reading. A tragitto with no metres counts
+nothing; a trip carries no slope.
+
+**Options weighed.** (a) **the run is a tragitto «di corsa»** — no new type, word or
+page; one durata (the span); two rules to add: no km → the run's band over its minutes
+(TR-41), a «pendenza» for the treadmill; the add is the tragitto's own, as it is. (b) a
+type of its own beside the tragitto: two things nearly the same (against rule 01). (c)
+it stays a sessione, the three durations made one: smallest, but not Q-104 (a)'s «its own
+thing». (d) put off like Legs: he has not run for a month. **Claude's pick: (a)** — it
+is Q-104 (a) with the least new, and conflict 3 (the word «attività») goes away.
+**Weak points:** (1) the tragitto's box and add were not opened for this study — «the
+add as it is» is assumed from step 3's «per ora ok»; (2) no burn was computed for the
+two runs as tragitti (the formula is the same, not proven on his numbers); (3) fatica
+and TR-42, TR-43 (pace trend, load) have no place on a tragitto yet — 0 data; (4) the
+7 old ones stay sessioni until his script: for a while both shapes exist; (5) a run is
+then «movimento», not «allenamento», in every count by area — not checked what reads
+that.
+**Question:** Q-128 (the model; «yc» does not take it).
+
 ## Questions for stop A of the control
 Q-115 and Q-116 are answered (§16); Q-119, Q-120, Q-121: (a) each (§18). As asked:
 - **Q-119** The control of §17: (a) **yes, built as kit pieces, then the screen**
@@ -1164,6 +1214,12 @@ As asked before §20:
   (photo A): (a) **left as it is: the row scrolls, the key stays the largest** (Claude's
   pick) · (b) the key 50 % of the row when a tile is asked · (c) the asked tile moves up,
   beside the step tiles.
+
+## Question for stop A of task 8 (§28)
+- **Q-128** *(the model: «yc» does not take it)* What is a run? (a) **a tragitto «di
+  corsa»: the kind that exists, one durata, the band when there is no km, a «pendenza»
+  for the treadmill** (Claude's pick) · (b) a type of its own beside the tragitto · (c)
+  it stays a sessione, its three durations made one · (d) not now, with plans and ritmi.
 
 ## Questions for stop A of task 7 (§26)
 - **Q-126** PL-52's tile: (B) **an info tile and two keys («Toglila dal ciclo» ·
@@ -1200,5 +1256,7 @@ script is asked apart).
   screen, five ideas A–E. **Passed (§23, his «yc»: Q-125 (1), A–E as shown).**
 - **Stop B of the look (§24, built 30 Nov night):** the real screen, six states at 320.
   **Passed (§25, his «yc»); Q-124 still asked.**
+- **Stop A of task 8 (§28, shown 29 Nov night):** the run as a picture on his 22 and 28
+  Oct. **His word on Q-128.**
 - **Stop A of task 7 (§26, shown 29 Nov night):** the replay's numbers, the tile's two
   options on Oggi's head. **Put off by him (§27): to step 8, BACKLOG W-32.**
