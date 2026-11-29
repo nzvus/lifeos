@@ -1,0 +1,105 @@
+# The gym, from his place in a session — proposal
+
+**Zoom:** Z4 first (OBJ-77 Palestra, OBJ-05 sessione, their ACT and ATT rows); Z3 if Q-101 (a)
+is taken (PAT-63: the gym is the sessione's box live, no page of its own); Z5 for the rules
+the replay touches (`domains/training.md` TR-03, TR-16, TR-17, TR-30, TR-31, TR-40;
+`domains/plan.md` PL-52).
+**ORCA cells:** OBJ-77, OBJ-05, OBJ-06, OBJ-27, OBJ-28; ACT-11, ACT-13, ACT-14; ATT-17,
+ATT-19, ATT-20, ATT-146; REL-58, REL-79; a new OBJ for the run only if Q-104 (a).
+**Premises checked:** §3.
+
+## Why (the user's words)
+- 29 Nov, a new chat after #417, the whole message: «yc». No question was open (Q-100
+  answered): read as «go on with the next step of the order» — step 4 of BACKLOG «Ready».
+- 29 Nov, W-21: «la palestra, le sessioni, va fatto uno studio di priorità, per adesso fa
+  schifo veramente quella che c'è tutt'ora. Devi pensare a io che sto in quella situazione
+  e che devo usare l'app per quello scopo, cosa mi serve capire, usare, fare, vedere, e poi
+  uniformato e poi a tutto il resto dell'app.» · «Io nell'ultimo mese ho saltato
+  completamente le legs, le gambe, e continuano a propormelo di continuo, ma io non lo
+  faccio. Così come le pause, magari ne faccio di più o altre di meno».
+- 29 Nov (movimento §6, Q-95): «le corse sono fatte veramente male… Mi facevano loggare il
+  tempo due volte e poteva entrare in conflitto. Poi magari il tempo della sessione era
+  qualche secondo… ma di fatti la corsa durava molto di più e magari aveva anche più dati,
+  magari l'altitudine massima raggiunta… tipo robe di Strava».
+- 24 Nov (five-places §287): «poi comunque dovremo ricostruire tutta la gym mode partendo
+  da queste cose [the cube]. e comunque vorrei che mi stupissi di piu. piu densità».
+- 25 Nov, from the gym (§291): «Non mi sembra che i volumi e durate e reps consigliate a
+  ogni sessione seguano il giusto andamento» · «le cose consigliate, anche i riscaldamenti…
+  non sembrano aggiornarsi» · «sembra fatto un po a caso».
+- 16 Nov (§40): «I riscaldamenti come e quando e quanto · Pause consigliate a seconda degli
+  esercizi · E queste cose si aggiustano in sessione a seconda del contesto di quel momento
+  · E poi la sessione · Va rifatta».
+- 20 Nov (§88): «per ogni esercizio che sto facendo potresti mostrare valutazioni dinamiche
+  dei progressi dell'esercizio singolo e poi anche voti cumulativi dinamici sull'intera
+  sessione».
+
+## 1. The reading list (29 Nov) — what was read
+**Whole:** the handoff; BACKLOG head, «Ready», W-21, W-22, W-26; `domains/training.md`;
+`features/training/Gym.tsx`; the gym page's loader (`app/(app)/[area]/sessione/[id]/page.tsx`
+lines 14–260); `core/training/advice.ts` lines 30–130; movimento's proposal §6; five-places
+proposal §40, §88, §284, §287, §289, §291, §331 (his words) and distill §281–§290;
+`archive/2026-11-07-gym-mode-q13/proposal.md`; PAT-63, PAT-106, PAT-107, PAT-108; PL-50…52;
+the ORCA rows of OBJ-05, 27, 28, 77 (objects, relationships, attributes, actions); the
+review's lines on the gym; memories replay-engine-on-export, model-as-picture,
+check-premise-on-export; `.claude/rules/design.md`, `spec.md`, `features.md`.
+**In part:** `session-cube.ts` (its head, 60 lines), `session-score.ts` (`scoredExercise`),
+`history.ts` (types, the read's head).
+**Not read:** `present.ts`, `gym-parts.tsx`, `NextList.tsx`, `SetForm.tsx`, `FinishSheet.tsx`,
+`GymClock.tsx`, the kit `Cube`, the ciclo's code, `/aggiungi/attivita`, `product.md`,
+`model.md` (this session). **To read before round 2's build**, with a photo of the gym
+screen as it is.
+
+## 2. The study — his place in a session
+The picture: `LIFEOS/review/2026-11-29/gym/picture.html` (blocks A–H; generator
+`picture.py`, numbers from `replay.json`, `day.json`). In short:
+- **A** His 25 Nov Push: 62 minutes, 28 % under a load. For seven minutes in ten the gym
+  screen is a rest screen; today it is a form for the set with a small clock in it.
+- **B** Seven moments (start, warm-up, under load, set done, rest, change, end): what each
+  needs against what the screen does.
+- **C** The advice replayed on 218 exercises of 29 sessioni: same load 68 %; the reps
+  proposed exactly on 29 % of sets, fewer done on 55 %; rests within ± 30 % on 70 %.
+- **D** Never used: auto mode (0 sets), superset (0), the exercise's own rest and setup
+  (1 of 70); «come ti senti» 3 of 29. RIR on the last set is used (116 sets).
+- **E** The idea: the gym is the sessione's box, live — the cube on top (done solid,
+  proposed dashed, the last time behind), one row of tiles for the set of now, two states.
+- **F** The run: his last two (22, 28 Oct) have a sessione of 1 minute; none logged since.
+- **G** The ciclo holds Legs; 0 of his last 18 sessioni.
+
+## 3. Premises checked (on his 27 Nov export and in the code)
+- 49 live sessioni done: 42 Push/Pull/Legs, 7 cardio (5 Corsa, 2 Tapis roulant). 29 gym
+  sessioni have timed sets (from 5 Oct).
+- **«12 sessioni since his last Legs» (BACKLOG, the review, the handoff) is wrong on this
+  export: 18** (9 Push, 9 Pull after 20 Oct). Legs days: 30 May, 9, 14, 20 Oct.
+- The live ciclo «PPLCR»: Push · Legs · Riposo · Pull · Riposo.
+- Set 37 s (median of 630), rest 82 s (423), change of exercise 90 s (169), warm-up rest 59 s.
+- Warm-ups: a ramp proposed on 124 exercises, done on 42, none on 82.
+- Auto mode: no set with `done` false; no `superset` value; `setupS` on 1 exercise, `restS`
+  on none; `readiness` on 3 sessioni.
+- The runs: span = serie on 1, 4, 18 Oct; span 1 min against 63 and 49 min on 22, 28 Oct.
+- In the code: the cube exists (`session-cube.ts`, kit `Cube`) and draws proposed sets
+  dashed; the gym page already builds a session `box` shown at its foot («La sessione
+  finora»). `Gym.tsx` uses `window.confirm` (against `features.md`).
+- Words: «attività» is in TR-40 for the run already; no new word proposed.
+
+## 4. The five weak points of this study (critic pass)
+1. Block E is a sketch, not the app: the cube live at 320 px with a clock under it is not
+   proven to fit. Round 2 starts with the real screen's photos.
+2. «He looks at the phone only at rest» is inferred from the timings, not observed.
+3. «Order differs from the scheda in 23 of 29» compares with today's scheda, which he may
+   have saved since; it shows he reorders, not how often.
+4. The replay uses today's code on past sessioni: it says what today's rules would ask, not
+   what he saw on those days (the rules changed on 17 and 25 Nov).
+5. The reps rule's fix (Q-103) has no design yet, only a target.
+
+## Questions for stop A (BACKLOG «Needs your answer»)
+Q-101 the gym's shape · Q-102 what leaves · Q-103 the proposals · Q-104 the run · Q-105 Legs.
+
+## Not in this change
+The lane and the day's signals (step 7); the Piano's rethink (step 8); the esercizio's and
+the scheda's boxes in the Elenco beyond what the gym needs; any write to his data (the runs'
+script is asked apart).
+
+## Stop
+- **Stop A (now):** his word on blocks A–G and Q-101…Q-105. Nothing is built before it.
+- **Stop B:** the real gym screen as photos at 390/360/320, each state, with the replay's
+  numbers before and after.

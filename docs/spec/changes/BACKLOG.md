@@ -10,7 +10,29 @@ answer, a change of mind, «do this first». The SessionStart hook prints the op
 
 ## Needs your answer
 
-*(none open: Q-100 answered 29 Nov, under «Done»)*
+The gym's stop A (change `2026-11-29-gym`, proposal §2; the picture
+`LIFEOS/review/2026-11-29/gym/picture.html`, blocks A–H). Claude's pick is (a) in each;
+«yc» takes all five.
+
+- **Q-101** The gym's shape (block E). (a) the sessione's box, live: the cube on top, one row
+  of tiles for the set of now, two states (under load, at rest); the old page's form, dots
+  and lists go; shown next as photos of the real screen. (b) today's page, its rows tiled.
+  (c) (a), keeping «Inizia» as a second tap.
+- **Q-102** What leaves (block D: auto mode 0 sets, superset 0, «come ti senti» 3 of 29).
+  (a) auto mode and the superset deleted, code and spec (undo: `git revert`); «come ti
+  senti» one tile; an esercizio's rest and setup in its box in the Elenco. (b) all stay
+  behind one «Altro» tile.
+- **Q-103** The proposals (blocks B2, C: reps as proposed on 29 % of sets, a ramp asked on
+  124 exercises and done on 42). (a) fixed in this change by replay: a ramp only where he
+  did one in at least half of the exercise's last four times; the reps rule reworked, the
+  before and after numbers shown. (b) only the screen now.
+- **Q-104** The run (block F: his last two runs stored as 1 minute). (a) its own thing in
+  this change, one durata, added in place; `/aggiungi/attivita` deleted; his 7 old ones
+  untouched until he runs a script (his data: asked apart). (b) it waits for step 7.
+- **Q-105** Legs (block G: 0 of his last 18 sessioni; «12» in W-21's reading was a
+  miscount). (a) one tile on the ciclo, once: «Legs: 0 delle ultime 18 — la tolgo?», a tap
+  takes the step out, «Annulla» puts it back; the rule: a step not done in its last 4
+  turns (PL-52 rewritten). (b) with the Piano, step 8.
 
 
 ## Ready, in order
@@ -23,7 +45,7 @@ change, one PR, one look at whole screens, its old pages deleted at its end:
 2. ~~**The count of the day, as tables**~~: done 29 Nov (`archive/2026-11-29-count-of-day`; MOD-65).
 3. ~~**Movimento**~~: done 29 Nov (`archive/2026-11-29-movimento`; #416, #417; his «yc» at
    stop B). What it left is carried by name to steps 5 and 7 below.
-4. **The gym**, from a study of his place in a session. Carries: *the run* (Q-95 (a); his 29
+4. **The gym** (change `2026-11-29-gym`, open, at stop A: Q-101…Q-105), from a study of his place in a session. Carries: *the run* (Q-95 (a); his 29
    Nov: «le corse sono fatte veramente male… Mi facevano loggare il tempo due volte e poteva
    entrare in conflitto. Poi magari il tempo della sessione era qualche secondo… ma di fatti
    la corsa durava molto di più e magari aveva anche più dati, magari l'altitudine massima
