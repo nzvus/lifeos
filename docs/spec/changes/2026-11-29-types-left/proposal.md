@@ -21,6 +21,13 @@ model is «one model»'s (MOD-62, MOD-64). No new look: every piece named below 
   open):** «yc». **Read as:** go on with the next step by Claude's pick — finish round 2 up
   to stop B. Not covered by it (his rule: «never covers… a remote resource»): deleting the
   remote branch `q30-rail-fold` — still his word.
+- **29 Nov, on round 2's report and its five weak points (verbatim):** «si, quei weak point
+  dovresti risolverli, come? sono sintomo di qualcosa di piu grande? il punto comunque è,
+  spero che tutte queste aggiunte, tutti questi tipi, non vadano ancora avanti con le vecchie
+  pagine di aggiunta, come anche la modifica dei valori settati. e il loro utilizzo? nelle
+  statistiche e negli aggregati di contesto? tutti questi ragionamenti li hai fatti? i
+  ragionamenti sulle attività, i tragitti, i consumi, i "segnali" o come li avevamo chiamati.
+  elimina quei branches comunque. per il resto yc».
 - **27 Nov (five-places §354):** «ti ricordi il nostro obiettivo principale qual era? abbiamo
   costruito un framework sull'astrazione» — an attribute with no ORCA row has no instrument,
   so it falls back to a sentence.
@@ -320,9 +327,9 @@ at 320): no page error, the layout and conformity checks green at 390 and 320.
    feriali»: a Saturday is never amber and is not counted («11 su 17 giorni feriali»), as
    Andamento already does (`progress/steps.ts`). On a Saturday the panel says «Obiettivo
    8.000 · nei giorni feriali», not «Ne mancano».
-2. **The grown value is never also a tile** (`rowGrown`): its instrument says it; under four
-   readings its line does. Found on the screen: a come stai crashed the day («hands mood as
-   tile») — now a test's case.
+2. ~~The grown value is never also a tile~~ — changed the same day (round 2b below): open,
+   the head's own number is also its tile, because that is where he changes it. Found on the
+   screen first: a come stai crashed the day («hands mood as tile»); the door now admits it.
 3. **A come stai's head says «5/5»**, its panel how far from his mean: nothing twice.
 4. **«importato» is no longer shown** (51 of his 84 old third-box voci; `details.ts`
    `ORIGIN_SAYS`): it says how v1's data arrived, nothing about the voce. Origins that say
@@ -344,6 +351,71 @@ at 320): no page error, the layout and conformity checks green at 390 and 320.
 3. The come stai's line label «media 3,3» sits on the line's end at 320.
 4. An uscita still shows «Tags book»: an English label and a raw value (money is «not now»).
 5. Under four readings (his first days) passi and come stai have no panel: tiles alone.
+
+## Round 2b — his questions of 29 Nov, checked in the code (not answered from memory)
+
+**«Sono sintomo di qualcosa di più grande?» — yes, one thing.** Two layers say what a
+voce's box shows: `features/day/present.ts` (older than the method: a switch per type that
+writes the title, the value, a **sentence** `meta` and **pills**) and the ORCA plan
+(`planBox`). Round 2 put the plan's tiles under the old layer's sentence and pills:
+- weak 1, the «≈ 250 kcal» pill: `present`'s pill; the burn has a row (ATT-98) and no slot
+  handed to the box;
+- weak 2, «misto» twice: `present`'s sentence beside the plan's tile (free text, VIS-111);
+- weak 4, «Tags book»: a field with no word and no row, shown raw;
+- weak 3, «media 3,3» on the line's end: the kit's `ground` panel at 320 — the pesata's too;
+- weak 5 is the rule (his §307), not a fault.
+**The fix is one, not five (rule 1): `present`'s sentence and pills go; every fact of a voce
+comes from its rows, as a tile or in its panel.** That is task 8 below, not a patch per type.
+
+**«La modifica dei valori settati»** — found: round 2 removed the only link to the old edit
+page (`/voce/<id>`) and gave nothing back; a passi's number could not be changed from the
+day. A hole Claude made and did not name. **Fixed now** (his §311 «every tile that shows a
+stored value is edited where it is»; PAT-13): every stored number and scale of a voce is
+changed on its tile — held, as in the Elenco (kit `FactRow` `edit`, `MisuraNumber`) — with
+«Salvato · Annulla». The head's own number (passi, peso, umore, km) is a tile too when the
+box is open (R7). `core/entries` `setEntryNum` takes a scale (1…top); action `setVoceNum`;
+tests in `entries.test.ts`, `details.test.ts`. Seen on the screen: passi of 26 Nov 12.000 →
+12.500, the mean and the kcal recomputed, put back (`third/edit.mjs`).
+**Not yet in place:** a choice (Livello, Modo), a yes/no (a digiuno), the nota, the time span
+— task 6 (Q-80 (a): the kit's text field and many-choice drop-down; `FactRow` `choose`
+exists for one choice).
+
+**«Le vecchie pagine di aggiunta»** — yes, still: `/aggiungi/<kind>` (the generic form),
+`/aggiungi/tragitto`, `/attivita`, `/assunzione`, `/pasto`, `/spesa`. His W-16: «va rivista
+non appena finiamo il lavoro su tutti i tipi». Not in this change (Q-77 (a)); the change
+right after it. `/voce/<id>` is still linked from 11 places outside the day (Andamento's
+`tracker.ts` × 4, `quality.ts` × 3, the money page, `WaterRow`, ⊕'s previsti): Q-59's
+deletes wait for those.
+
+**«Il loro utilizzo, nelle statistiche e negli aggregati di contesto»** — as the code is:
+| Voce | Read by | Not read by |
+|---|---|---|
+| passi | the day's burn and the week's (`core/energy/day.ts`, `week.ts`, `read.ts`), the day's targets, his goal (Obiettivi), Andamento | — |
+| in piedi (ore) | the burn (`energy/feet.ts`), Andamento | — |
+| come stai | the night's voto («come stai» criterion), Andamento · Legami | the day's voto, any context line |
+| tragitto | the Elenco's percorso, ⊕ | **the burn, the stats, any aggregate**: its metres on foot are written and never read (`walkingM`: no reader in `core/energy`) |
+| cucinato | its costo | the pasti made from it |
+| diario · uscita | the money page (uscita) | — |
+
+**«I segnali»**: `core/kinds/signals.ts` declares five (caffeina rimasta, scorte di creatina,
+**movimento** from passi + tragitto + sessione, meteo, luce) — and **nothing reads the
+registry**: no lane is drawn, «movimento» is a line of text. The reasoning on attività ·
+tragitti · consumi (§296: «passi and tragitti unified», steps in increments, MOD-63) was
+**not** done in round 2; it was placed after this change (§5, 4). Round 2 was the boxes only.
+
+**Decided by Claude (his «per il resto yc»; undo = this section's commit, or the line):**
+1. The edit hole is closed now, in this change (above).
+2. **Task 8 added:** `present`'s sentence and pills replaced by rows (weak 1, 2, 4), for
+   every type at once; a sight, shown with stop B.
+3. **The order after this change, changed:** Q-77 (a) said gym mode → steps on the rail →
+   assunzione migration. Now: **(1) movimento** — passi, tragitti, in piedi, sessioni as one
+   signal read by the burn, with its lane (§296, MOD-63; a tragitto's metres counted once);
+   **(2) the add in place for every type** (W-16), which deletes `/aggiungi/*` and
+   `/voce/<id>`; (3) the gym mode; (4) the assunzione migration. Why: he asked for use and
+   add before more boxes; a model change (how steps and trips are stored) is his word —
+   **Q-81**, with the reading list, opens that change. Undo: Q-77 (a)'s order.
+4. The branches `q30-rail-fold` (c9fb0f8d) and `types-left-round2-wip` (83c1c382) deleted
+   on his word, remote and local.
 
 ## Not in this change
 - The gym mode, steps in increments, the lanes, the assunzione migration (§5, 3–5).

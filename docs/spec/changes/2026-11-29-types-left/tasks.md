@@ -16,4 +16,8 @@
    first; Muscoli, Guida and the notes edited in place.
 7. [ ] The Elenco's percorso · ciclo · ritmo on the door; a sessione's and a scheda's members
    as link tiles (Q-76's rest).
-8. [ ] Delta merged, change archived, retro.
+8. [ ] `present.ts`'s sentence (`meta`) and pills replaced by rows for every voce on the
+   door: the burn (ATT-98) a tile or in its panel, no fact said twice, no raw field («Tags»).
+   One rule for every type; a sight (stop B). (His 29 Nov: «sono sintomo di qualcosa di più
+   grande?»)
+9. [ ] Delta merged, change archived, retro.

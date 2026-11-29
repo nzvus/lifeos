@@ -172,10 +172,18 @@ export function grownField(
 }
 /**
  * The same, only for a type with no builder of its own (`GROWN_SLOT`): the one field the day
- * page reads 28 days of, and the one value never handed as a tile — its instrument says it,
- * and under four readings its line does (rule 3: nothing twice).
+ * page reads 28 days of.
  */
 export const rowGrown = (type: string) => (type in GROWN_SLOT ? null : grownField(type));
+/**
+ * The head's own number as a tile in the open box (R7; his §311: «every tile that shows a
+ * stored value is edited where it is»): shut the head says it, open its tile is where he
+ * changes it. Its slot may be a panel's too (a pesata's weight, passi's steps).
+ */
+export function headTile(type: string): Record<string, Shape> {
+  const field = HEADLINE[type] ?? rowGrown(type)?.key;
+  return field ? { [slotOfField(type, field)]: "tile" } : {};
+}
 /** The slot a type's grown value is under: its own (`GROWN_SLOT`), else its row's. */
 export const grownSlot = (type: string): string | undefined =>
   GROWN_SLOT[type] ?? grownField(type)?.slot;
@@ -348,7 +356,7 @@ export function planBox(type: string, given: Given): Planned {
   });
   const tiles = (fs: At<Fact>[]) =>
     fs.map((f) => {
-      admit(f.slot, "tile");
+      admit(f.slot, "tile", headTile(type));
       return bare(f);
     });
   const m = given.misure;

@@ -276,6 +276,23 @@ export async function setDrinkMl(
 }
 
 /**
+ * One number of a voce changed on its tile in the day (his §311: «every tile that shows a stored
+ * value is edited where it is»; PAT-13): the registry says whether the field is a number of its
+ * type and within its bounds. Answers the value it had for «Annulla», undefined if not saved.
+ */
+export async function setVoceNum(
+  id: string,
+  field: string,
+  value: number,
+): Promise<number | null | undefined> {
+  if (!UUID.test(id) || typeof field !== "string" || typeof value !== "number")
+    return undefined;
+  const was = await setEntryNum(await getDb(), await requireOwner(), id, field, value);
+  if (was !== undefined) revalidatePath("/", "layout");
+  return was;
+}
+
+/**
  * «Al volo» (FOOD-44, ADR-0060): one tap logs an «assunzione» at its dose, now,
  * as one line with today's catalog values (the snapshot, ADR-0007). Answers the
  * new entry's id, for «Annulla»; null when nothing was logged.
