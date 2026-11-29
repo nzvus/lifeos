@@ -1116,6 +1116,22 @@ pieces (free text, a pop-up) — not touched here.
 **Asks to change:** nothing in the spec beyond PL-52's «Today» line at the build.
 **Questions:** Q-126 (the tile), Q-127 (where «Tienila» is kept — the model).
 
+## 27. His word on the study of Legs (29 Nov night; verbatim, whole)
+«Lascia perdere, vediamo questa cosa dopo. Ragioniamoci dopo perché dobbiamo prima pensare
+alle pianificazioni e ai ritmi, quindi è inutile pensarci adesso. Se l'hai già
+implementato, fai quello che ritieni your call. Più che altro, hai letto quello che ho
+scritto nell'Inbox?»
+**Read as (Claude):** task 7 leaves this change: the tile for a step he never does is
+thought with the Piano's rethink (step 8), where plans and ritmi are redone — a tile on
+a ciclo that may itself change is wasted. Q-126 and Q-127 are not answered: moved, with
+his words, to BACKLOG W-32 (step 8). PL-52 stays in the delta as taken (Q-105 (a)),
+«Today: not built».
+**Decided by Claude («your call»):** the rule `idleSteps` (`engines/planning/idle.ts`,
+its test, no caller, no screen) **stays** — it is what §26's numbers were counted with,
+and step 8's study starts from it. Undo: `git revert f7ecba0a` for the code alone (the
+study's text stays). The inbox: not read before he asked — one open line, on the day's
+main graph; moved to BACKLOG W-31 (step 6).
+
 ## Questions for stop A of the control
 Q-115 and Q-116 are answered (§16); Q-119, Q-120, Q-121: (a) each (§18). As asked:
 - **Q-119** The control of §17: (a) **yes, built as kit pieces, then the screen**
@@ -1185,4 +1201,4 @@ script is asked apart).
 - **Stop B of the look (§24, built 30 Nov night):** the real screen, six states at 320.
   **Passed (§25, his «yc»); Q-124 still asked.**
 - **Stop A of task 7 (§26, shown 29 Nov night):** the replay's numbers, the tile's two
-  options on Oggi's head. **His word on Q-126 and Q-127.**
+  options on Oggi's head. **Put off by him (§27): to step 8, BACKLOG W-32.**

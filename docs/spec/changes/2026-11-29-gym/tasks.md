@@ -45,11 +45,11 @@
        (Q-123), the past behind as a pattern (Q-124). **Stop A of the look.** Then build.
        Tests citing PAT-63, TR-07 (`live.test.tsx`, `gym-control.test.ts`,
        `gym-timing.test.ts`).
-7. [ ] Q-105: the ciclo's tile (PL-52), where the ciclo shows on a current page.
+7. [—] Q-105: the ciclo's tile (PL-52), where the ciclo shows on a current page.
    7a. [x] The study (proposal §26): the real engine replayed on his 29 Nov export; the
        rule `idleSteps` with its test (PL-52); the tile's two options photographed on
        Oggi's head. **Stop A: his word on Q-126 and Q-127.**
-   7b. [ ] After it: the read (`readDayPlans` → the idle step), the tile, the write (the
-       step out of the ciclo, «Annulla»), «Tienila» kept (Q-127), PL-52's «Today».
+   7b. [—] *Put off by him, 29 Nov (§27): with the Piano's rethink, step 8 (BACKLOG
+       W-32); not in this change.*
 8. [ ] Q-104: the run its own thing (TR-40, its ORCA rows), `/aggiungi/attivita` deleted;
    its add asked again against W-26; the script for his 7 old runs asked apart.
