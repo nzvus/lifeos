@@ -1,15 +1,9 @@
 /**
- * Palestra, the sessione's box live (PAT-63, TR-07; Q-101 (a)): what the row of tiles says in
- * each state — the set of now, the serie just done against the last time and the record
- * (ACT-14, TR-22, TR-23), what comes next. Pure: the clock and the taps are `Gym.tsx`'s.
+ * Palestra, the sessione live (PAT-63, TR-07; Q-101 (a)): the set that comes now, a saved
+ * set as the form sends it, the cube's part keys. Pure: the clock and the taps are `Gym.tsx`'s.
  */
-import { F, type Fact } from "@lifeos/kit";
-import { training } from "@/i18n/training";
 import type { SetInput } from "@/core/training/write";
 import type { DoneSet, GymExercise } from "./Gym";
-import { setText } from "./present";
-
-const W = training.gym;
 
 export type NextSet = {
   warmup: boolean;
@@ -49,53 +43,8 @@ export function nextSet(x: GymExercise, skipWarm = false): NextSet {
   };
 }
 
-const signed = (n: number, text: string) => (n > 0 ? "+" : "−") + text;
-
-/**
- * A serie against the same serie of the last time, in words, never a % (TR-22): «+1
- * ripetizione», «stesse ripetizioni», «+2,5 kg, −1 ripetizione»; "" with nothing to compare.
- */
-export function versusLast(
-  done: { reps: number | null; loadKg: string | null },
-  last: { reps: number | null; loadKg: string | null } | undefined,
-): string {
-  if (!last || done.reps === null || last.reps === null) return "";
-  const kg = Number(done.loadKg ?? 0) - Number(last.loadKg ?? 0);
-  const r = done.reps - last.reps;
-  const reps = r === 0 ? W.sameReps : signed(r, Math.abs(r) + " " + W.rep(Math.abs(r)));
-  return kg === 0 ? reps : signed(kg, F.num(Math.abs(kg), "kg")) + ", " + reps;
-}
-
 /** The load as a record's key: «30», «62.5». */
 export const loadKey = (kg: string | null) => String(Number(kg ?? 0));
-
-/**
- * The serie just done as tiles (ACT-14): what it was, against the same serie of the last time,
- * and the most reps he ever did at that load (TR-23) — «nuovo» when this one passed it. A
- * warm-up says only what it was (TR-04).
- */
-export function doneFacts(x: GymExercise, d: DoneSet): Fact[] {
-  // named by its esercizio: the next set may already be another one's
-  const said: Fact = { key: "just", label: x.name, shown: setText(d) };
-  if (d.warmup) return [said];
-  const k = x.done.filter((s) => !s.warmup && s.position < d.position).length;
-  const vs = versusLast(d, x.lastSets[k]);
-  const best = d.loadKg !== null ? x.records[loadKey(d.loadKg)] : undefined;
-  return [
-    said,
-    ...(vs ? [{ key: "vs", label: W.vsLast, shown: vs }] : []),
-    ...(best !== undefined && d.reps !== null && d.loadKg !== null
-      ? [
-          {
-            key: "record",
-            label: W.recordAt(F.num(Number(d.loadKg), "kg")),
-            shown:
-              d.reps > best ? d.reps + " · " + W.recordNew : best + " " + W.rep(best),
-          },
-        ]
-      : []),
-  ];
-}
 
 /** A saved set as the form sends it, with what changed (ACT-13): the load as he types it. */
 export function asInput(

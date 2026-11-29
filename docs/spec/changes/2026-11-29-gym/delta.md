@@ -81,6 +81,12 @@ and TR-31 (the reps rule) got their text at task 5, picked by the replay (propos
   that runs follows when it is that esercizio's. No countdown before a serie. The strip's
   time left: each working serie to do at his own seconds a rep, the pausa after it, the
   change between esercizi (`secondsLeft`; warm-ups not counted).
+- **TR-22** (domains/training.md §3, Z5; OBJ-05) A set's comparison with the last time is
+  **drawn, never a sentence and never a %**: on the cube the last time is a faint bar
+  behind each set (ACT-14, PAT-106), and on the lit serie's step tiles its number stands
+  after the name («···· 10», PAT-63). With no comparable: nothing. [his §16–§18: the
+  tiles «l'ultima volta · record» taken away as a repeat of the cube (PRD-29); §23, C;
+  n06, MOD-50] — Today: built (`session-cube.ts` `last`, `gym-control.ts` `withLast`).
 - **TR-30** (domains/training.md §4, Z5; OBJ-06) **Proposal** for an exercise (MOD-51):
   double progression on its movement pattern's guide (`GUIDES`). **The load goes up one
   step** when every working set of his last session was at one load and reached the top of

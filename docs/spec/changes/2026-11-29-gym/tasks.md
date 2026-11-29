@@ -37,8 +37,8 @@
        one tile, the lowest criterion and its advice (Q-121 (a); its ID from PAT-51 and
        the voto's rows, read first); the screen from e55be759's box; `.k-live` and
        build 2 deleted; `Gym.tsx` split. **Stop B.**
-   6f. [x] *(built 30 Nov night, proposal §22–§24; stop B of the look waits for his
-       word)* His word on stop B (§20): the shape passed, the look not. **A study of the
+   6f. [x] *(built 30 Nov night, proposal §22–§24; stop B of the look passed, §25;
+       the helpers with no caller deleted)* His word on stop B (§20): the shape passed, the look not. **A study of the
        look** on the real pieces (options photographed): the foot in the box's colours,
        the rest over as its own state, the last time behind the bars and by the lit set,
        the strip (time, what its colours are), the rest's length changed where it runs

@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { fixFacts, readyFact, setFacts } from "./gym-tiles";
+import { readyFact } from "./gym-tiles";
 import type { DoneSet, GymExercise } from "./Gym";
-import { asInput, doneFacts, nextSet, partIndex, versusLast } from "./gym-live";
+import { asInput, nextSet, partIndex } from "./gym-live";
 
-const nb = (s: string) => s.replace(/\u00a0/g, " ");
 const set = (position: number, reps: number, kg: string, warmup = false): DoneSet => ({
   position,
   reps,
@@ -54,39 +53,6 @@ describe("Palestra's row of tiles (PAT-63, TR-07)", () => {
     expect(nextSet(over)).toMatchObject({ n: 3, of: 3, reps: 9, loadKg: "30" });
   });
 
-  it("TR-22: a serie against the last time in words, never a %", () => {
-    expect(versusLast({ reps: 10, loadKg: "30" }, { reps: 9, loadKg: "30" })).toBe(
-      "+1 ripetizione",
-    );
-    expect(versusLast({ reps: 9, loadKg: "30" }, { reps: 9, loadKg: "30" })).toBe(
-      "stesse ripetizioni",
-    );
-    expect(versusLast({ reps: 7, loadKg: "30" }, { reps: 9, loadKg: "30" })).toBe(
-      "−2 ripetizioni",
-    );
-    expect(nb(versusLast({ reps: 8, loadKg: "30" }, { reps: 8, loadKg: "27.5" }))).toBe(
-      "+2,5 kg, stesse ripetizioni",
-    );
-    expect(versusLast({ reps: 8, loadKg: "30" }, undefined)).toBe("");
-  });
-
-  it("ACT-14, TR-23: the serie just done, against the last time's same serie and the record at its load", () => {
-    const x = ex({ done: [set(0, 8, "15", true), set(1, 11, "30")] });
-    expect(doneFacts(x, x.done[1]!).map((f) => [nb(f.label), nb(f.shown)])).toEqual([
-      ["Shoulder press", "11 × 30 kg"],
-      ["sull'ultima volta", "+2 ripetizioni"],
-      ["record a 30 kg", "11 · nuovo"],
-    ]);
-    // a warm-up is never compared (its rule is the training domain's §1)
-    expect(doneFacts(x, x.done[0]!)).toHaveLength(1);
-    // set 2 against the last time's set 2; no record at 27,5 kg: no tile
-    const y = ex({ done: [set(0, 10, "30"), set(1, 8, "27.5")] });
-    expect(doneFacts(y, y.done[1]!).map((f) => nb(f.shown))).toEqual([
-      "8 × 27,5 kg",
-      "stesse ripetizioni",
-    ]);
-  });
-
   it("ACT-13: a saved set goes back as typed, with the one value changed", () => {
     const d = { ...set(2, 9, "40"), loadEntry: "per_dumbbell", rir: 1 };
     expect(asInput(d, { reps: "10" })).toEqual({
@@ -98,44 +64,6 @@ describe("Palestra's row of tiles (PAT-63, TR-07)", () => {
       perDumbbell: true,
     });
     expect(partIndex("abc-def:3")).toBe(3);
-  });
-
-  it("ACT-13, PAT-13: a saved serie's tiles are held to change and save it with the one value changed", async () => {
-    const x = ex({
-      done: [set(0, 10, "30"), { ...set(1, 9, "40"), loadEntry: "per_dumbbell" }],
-    });
-    const sent: unknown[] = [];
-    const facts = fixFacts(x, x.done[1]!, async (_e, d, input) => {
-      sent.push([d.position, input.reps, input.loadKg, input.perDumbbell]);
-      return null;
-    });
-    expect(facts.map((f) => [nb(f.label), nb(f.shown)])).toEqual([
-      ["Shoulder press", "serie 2 di 2"],
-      ["ripetizioni", "9"],
-      ["per manubrio", "20 kg"],
-      ["RIR", "—"],
-    ]);
-    // reps are whole: refused in words, nothing sent
-    expect(await facts[1]!.edit!.save(9.5)).toBe("Un numero intero.");
-    expect(await facts[1]!.edit!.save(10)).toBeNull();
-    expect(await facts[2]!.edit!.save(22)).toBeNull();
-    expect(sent).toEqual([
-      [1, "10", "20", true],
-      [1, "9", "22", true],
-    ]);
-    // a timed exercise asks its seconds
-    const timed = setFacts({
-      timed: true,
-      reps: null,
-      durationS: 45,
-      kg: null,
-      perDumbbell: false,
-      save: async () => null,
-    });
-    expect(timed.map((f) => nb(f.label + " " + f.shown))).toEqual([
-      "secondi 45 s",
-      "carico —",
-    ]);
   });
 
   it("ATT-20: «come ti senti» is one tile, a choice he may leave unset", async () => {

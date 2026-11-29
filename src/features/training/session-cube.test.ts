@@ -101,7 +101,7 @@ describe("a session as its cube (PAT-106; MOD-62, TR-21, TR-25)", () => {
     ],
   );
 
-  it("each set's work is load × reps, the last time its ghost, the rest before it measured", () => {
+  it("ACT-14: each set's work is load × reps, the last time its ghost, the rest before it measured", () => {
     const p = cube.parts[0]!;
     expect(p.sets.map((s) => [s.work, !!s.warmup])).toEqual([
       [200, true],

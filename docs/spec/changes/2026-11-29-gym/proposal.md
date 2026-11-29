@@ -1038,6 +1038,22 @@ at 320, and is itself cut when RIR or «come ti senti» is asked; the key is dim
 whole pausa; in the `/kit` gallery (narrower than the screen) the pausa's tile is cut;
 nothing tried with a thumb.
 
+## 25. His word on stop B of the look (1 Dec, a new chat; whole)
+«yc». Open then: stop B of the look (§24, the page `build4`, shown with its weak points),
+Q-124, Q-117, Q-118. **Read as (Claude):** stop B of the look is **passed as built**
+(design.md 3: «once a screen is shown as photos with a recommendation, "yc" approves it»;
+the same reading as §18, §21, §23) — the weak points of §24 stay named, none is patched
+(the pausa's tile against the rare keys at 320 comes back with W-26's add; the thumb is
+his first real session). It does not take Q-124 (a pattern), Q-117 (the model), Q-118
+(his data): they stay asked. Undo: say «the look no» and it goes back to a study.
+Then, by the order: the clean-up of what the screen no longer calls, task 7 (Legs).
+**Cleaned (cheap; undo: revert the commit):** `setFacts`, `fixFacts`, `numberFact`,
+`whole` (`gym-tiles.ts`), `versusLast`, `doneFacts` (`gym-live.ts`) and their three words
+deleted with their tests — no caller since §19 (the lit serie is changed on step tiles,
+the comparison is the cube's). ACT-14 is now cited by the cube's own test
+(`session-cube.test.ts`, the last time as each set's ghost); TR-22 in the delta: the
+comparison is drawn, not a sentence.
+
 ## Questions for stop A of the control
 Q-115 and Q-116 are answered (§16); Q-119, Q-120, Q-121: (a) each (§18). As asked:
 - **Q-119** The control of §17: (a) **yes, built as kit pieces, then the screen**
@@ -1095,4 +1111,4 @@ script is asked apart).
 - **Stop A of the look (§22, shown 30 Nov night):** three options of the foot on the real
   screen, five ideas A–E. **Passed (§23, his «yc»: Q-125 (1), A–E as shown).**
 - **Stop B of the look (§24, built 30 Nov night):** the real screen, six states at 320.
-  **His word on it; Q-124 still asked.**
+  **Passed (§25, his «yc»); Q-124 still asked.**
