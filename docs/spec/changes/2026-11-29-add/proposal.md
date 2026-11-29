@@ -136,6 +136,34 @@ Q-129 (A) · Q-130 (B) · Q-131 (C) · Q-132 (D) · Q-133 (E) · Q-134 (F) · Q-
 Q-136 (G2). Q-117 (a child under its genitore's share) and Q-124 stay open and block
 nothing here; Q-118 joins Q-134's script.
 
+## 7. His word on stop A (29 Nov, verbatim, whole)
+«yc» — the whole message, in reply to the report of stop A, with the page open in his
+browser (blocks A–G, each with Claude's pick first, the five weakest points) and the line
+«or "ok" to take every first pick. Blocks A to E are patterns or the model, so "yc" does
+not take them».
+
+**Read as (Claude).** An answer given to the stop itself, on a page shown with a pick per
+block, is his word on it — as at movimento's stop A2 (its §8) and on Q-128 (the gym's
+§29: «his "yc" to that one question»), and design.md 3: «ap yc significa che approvo tutto
+quello che mi hai detto e consigliato». So (a) on all eight, each with its undo. What
+«yc» never covers stays asked: **every script on his data** (Q-132's, Q-134's, W-33's) is
+written, run dry on his newest export, shown, and started by him. And nothing of the look
+is approved by it: the add and the dock are seen at stop B, on the real app.
+- **Q-129 (a)** one way to add: pick → on the rail at once → its own box open, changed in
+  place; no form, no composer. Undo: (b), a «Salva» step kept in place.
+- **Q-130 (a)** the add is the Elenco's list opened in place, the type chips in place of
+  «Tutti i tipi», the sort «Adesso». Undo: (b), a list of its own.
+- **Q-131 (a)** the dock and the «+» one piece at two levels; every chip's amount his;
+  anything pinned; the «+» in the day's head goes. Undo: (b) keeps the head's «+».
+- **Q-132 (a)** an assunzione is an ingrediente with a dose; its list in the Elenco;
+  FD-64 rewritten. Undo: FD-64's line of 24 Nov back. His data: by his start only.
+- **Q-133 (a)** the rail shows his own previsti; the guesses are ranked tiles. Undo: (c).
+- **Q-134 (a)** ingrediente › marca › confezione, one box, three levels; the split packs
+  joined by a script he starts, with Q-118's six products. Undo: (b), the box only.
+- **Q-135 (a)** «preferito»: one mark, what is pinned in the dock, first in «Adesso», a
+  sort of the Elenco; the word enters `product.md` §3. Undo: the word's row out.
+- **Q-136 (a)** the order stays; ritmi, giornate tipo and Legs are step 8.
+
 ## Decided by Claude (cheap; undo by writing the other under the line)
 - The change's name and branch: `2026-11-29-add`, `add`. Undo: rename.
 - The standards (§2 of the page) are from memory, said so on the page; not searched again.

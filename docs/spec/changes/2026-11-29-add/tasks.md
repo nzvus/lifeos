@@ -3,7 +3,7 @@
 1. [x] The reading list (proposal §1); the study on his 29 Nov export (`count.py`,
    `replay.py`); the page `LIFEOS/review/2026-11-29/add/index.html`, blocks A–G.
    **Stop A: his word on Q-129…Q-136.**
-2. [ ] After stop A: his words in the proposal; the delta's rows (ORCA, PAT-10, PAT-60,
+2. [ ] After stop A (his «yc», proposal §7: (a) × 8 — written):  the delta's rows (ORCA, PAT-10, PAT-60,
    PAT-99, PAT-100, FD-64, the levels of W-23); the files left unread (§1) read.
 3. [ ] Round 1, the model: the assunzione (Q-132) and ingrediente › marca › confezione
    (Q-134) in core and the Elenco; the scripts on his data written, dry-run on his newest
