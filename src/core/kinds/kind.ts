@@ -157,6 +157,12 @@ export const kindSchema = z
     /** Where an interval sits on the timeline: at its start, or at its end (sleep: the wake). */
     anchor: z.enum(["start", "end"]).default("start"),
     relations: z.array(gapSchema).default([]),
+    /**
+     * Put away (MOD-02, Q-85 (a); his «yc», 29 Nov): he does not use it, so no place offers it —
+     * not the add, not a filter, not a list. Its voci, its code and its tests stay; a voce already
+     * logged still shows on its day. It comes back by deleting this word.
+     */
+    away: z.boolean().optional(),
   })
   .refine(
     (k) => new Set(k.fields.map((f) => f.key)).size === k.fields.length,

@@ -13,7 +13,9 @@ import {
 const PLACES = [
   "/oggi",
   "/oggi/piano",
-  "/oggi/elenco",
+  // the Elenco is an area's since «Tutto» went (W-07)
+  "/cibo/elenco",
+  "/corpo/elenco",
   "/oggi/andamento",
   "/oggi/andamento/obiettivi",
 ];

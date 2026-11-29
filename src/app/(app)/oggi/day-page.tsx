@@ -130,7 +130,8 @@ import {
 } from "./[[...day]]/actions";
 import { DayClose } from "@/features/day/DayClose";
 import { goalLine } from "@/features/day/goal-line";
-import { AREA_HREF, areaOf, areaOfFam, areaHrefs } from "@/features/places";
+import { AREA_HREF, areaOf, areaOfFam } from "@/features/places";
+import { areaHrefs } from "@/features/area-chips";
 import { costWords, entryCost, sumCosts } from "@/core/food/cost";
 import { areaBars } from "@/features/day/area-bars";
 import { readCreatine } from "@/core/food/creatine-read";

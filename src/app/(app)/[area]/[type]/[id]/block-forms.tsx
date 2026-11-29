@@ -9,7 +9,7 @@ import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { readUserKinds } from "@/core/day";
-import { enterable } from "@/core/entries";
+import { offered } from "@/core/entries";
 import { isoWeekday, localParts } from "@/core/engines/time";
 import { kindRegistry } from "@/core/kinds";
 import { catalogType, typeOfItem } from "@/core/kinds/catalog";
@@ -103,7 +103,7 @@ async function options(
   ).flat();
   const live = (await readUserKinds(db, owner)).filter((k) => !k.archivedAt);
   const kinds = kindRegistry(live)
-    .all.filter(enterable)
+    .all.filter(offered)
     .map((k) => ({
       id: KIND_KEY + k.key,
       name: NAMES[k.key] ?? k.name ?? k.key,

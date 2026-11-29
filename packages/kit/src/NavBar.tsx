@@ -69,12 +69,20 @@ const FILTER: [Area, string][] = [
 
 /**
  * AreaFilter (PAT-95): one row of chips under a place's header; the area is a filter of the
- * place, never a page. Links, not state: each chip is the same place for that area.
+ * place, never a page. Links, not state: each chip is the same place for that area; an area
+ * with nothing in the place has no link, so no chip (PAT-03).
  */
-export function AreaFilter({ area, hrefs }: { area: Area; hrefs: Record<Area, string> }) {
+export function AreaFilter({
+  area,
+  hrefs,
+}: {
+  area: Area;
+  /** A chip for each area that has a link: the caller says which areas the place holds. */
+  hrefs: Partial<Record<Area, string>>;
+}) {
   return (
     <nav className="k-chips k-areafilter" aria-label="Ambito">
-      {FILTER.map(([key, name]) => (
+      {FILTER.filter(([key]) => hrefs[key] !== undefined).map(([key, name]) => (
         <a
           key={key}
           className={"k-chip" + (key === area ? " on" : "")}

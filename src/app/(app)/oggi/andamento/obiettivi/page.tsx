@@ -22,6 +22,7 @@ import {
   type Goal,
 } from "@/core/goals";
 import type { Db } from "@/core/db/db";
+import { kindRegistry } from "@/core/kinds";
 import type { Owner } from "@/core/identity/owner";
 import { goalRow, weekDays, type GoalProgress } from "@/features/progress/goal-rows";
 
@@ -83,22 +84,24 @@ export default async function GoalsPage() {
   const today = logicalDay(new Date(), (await ownerClock()).clock);
   const goals = await readGoals(db, owner, today);
   const weight = goals.some((g) => g.source === "weight");
-  const [shown, targets] = await Promise.all([
+  const [all, targets] = await Promise.all([
     Promise.all(
       goals.map(async (g) => ({ g, p: await progressOf(db, owner, g, today) })),
     ),
     // What today asks: the weight goal's «da qui», and where the day's targets come from.
     readDayTargets(db, owner, today),
   ]);
-  const silent = shown.filter((s) => s.p === null && !isFoodGoal(s.g)).length;
+  // A goal on a measure nothing he is offered logs is not listed (Q-85 (a); product.md §4
+  // «goals with no data»): nothing counts it, or the kind that would is put away. Its row stays.
+  const kinds = kindRegistry();
+  const counted = (g: Goal, p: GoalProgress) =>
+    isFoodGoal(g) || (p !== null && !kinds.get(HOURS[g.source]?.[0] ?? "").away);
+  const shown = all.filter((s) => counted(s.g, s.p));
   return (
     <main className="k-page has-bd">
       <PageHeader
         title="Obiettivi"
-        context={
-          F.plural(goals.length, "obiettivo", "obiettivi") +
-          (silent ? " · " + F.plural(silent, "senza dati", "senza dati") : "")
-        }
+        context={F.plural(shown.length, "obiettivo", "obiettivi")}
         back={{ label: "Andamento", href: "/oggi/andamento" }}
         of={{ fam: "goal" }}
       />

@@ -4,6 +4,8 @@
  * `entry_values` (core/convert/facts.ts), so a converted day reads with no
  * mapping. Kinds the converter does not produce yet are added with the
  * slice that enters them (water, activity, reading, nap come with the day).
+ * `away: true` (Q-85 (a), counted on his 27 Nov export): cucinato 4 voci, uscita 2, attività,
+ * lettura, faccenda, spesa and scorta 0 in two months — kept, offered nowhere.
  */
 import { MEAL_SESSION } from "../engines/time";
 import type { KindInput } from "./kind";
@@ -71,6 +73,7 @@ export const BUILTIN_KINDS: readonly KindInput[] = [
   },
   {
     key: "batch",
+    away: true,
     family: "food",
     class: "exchange",
     domain: "food",
@@ -165,6 +168,7 @@ export const BUILTIN_KINDS: readonly KindInput[] = [
   },
   {
     key: "activity",
+    away: true,
     family: "habit",
     class: "activity",
     domain: "work",
@@ -193,6 +197,7 @@ export const BUILTIN_KINDS: readonly KindInput[] = [
   },
   {
     key: "reading",
+    away: true,
     family: "mind",
     class: "activity",
     domain: "work",
@@ -291,6 +296,7 @@ export const BUILTIN_KINDS: readonly KindInput[] = [
   // Money and home.
   {
     key: "movement",
+    away: true,
     family: "money",
     class: "exchange",
     domain: "money",
@@ -300,6 +306,7 @@ export const BUILTIN_KINDS: readonly KindInput[] = [
   },
   {
     key: "purchase",
+    away: true,
     family: "money",
     class: "exchange",
     domain: "home",
@@ -315,6 +322,7 @@ export const BUILTIN_KINDS: readonly KindInput[] = [
   },
   {
     key: "stock_count",
+    away: true,
     family: "money",
     class: "exchange",
     domain: "home",
@@ -324,6 +332,7 @@ export const BUILTIN_KINDS: readonly KindInput[] = [
   },
   {
     key: "chore",
+    away: true,
     family: "habit",
     class: "activity",
     domain: "home",

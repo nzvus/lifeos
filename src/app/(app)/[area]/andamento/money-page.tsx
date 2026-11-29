@@ -13,7 +13,8 @@ import { logicalDay } from "@/core/engines/time";
 import { readCategories, readMovements } from "@/core/money";
 import { monthMoney } from "@/core/money/month";
 import { categoryName } from "@/features/money/words";
-import { areaHrefs, placeHead } from "@/features/places";
+import { placeHead } from "@/features/places";
+import { areaHrefs } from "@/features/area-chips";
 
 const MONTH = /^\d{4}-\d{2}$/;
 const eur = (cents: number) => F.num(Math.abs(cents) / 100, "€");

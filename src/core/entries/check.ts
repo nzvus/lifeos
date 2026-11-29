@@ -87,6 +87,8 @@ export function enterable(kind: Kind): boolean {
     !NEEDS_ITEM.has(kind.key)
   );
 }
+/** What a place may offer to enter: enterable and not put away (MOD-02, Q-85 (a)). */
+export const offered = (kind: Kind): boolean => enterable(kind) && !kind.away;
 /** A purchase or a stock count is of a pantry item: entered from Dispensa. */
 const NEEDS_ITEM = new Set(["purchase", "stock_count"]);
 

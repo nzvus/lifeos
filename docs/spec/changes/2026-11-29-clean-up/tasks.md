@@ -5,13 +5,11 @@
 2. [x] The reads per page counted in CI: `reads.db.test.ts`, `reads-baseline.json` (PRD-31).
 3. [x] The dead code that the check confirmed: two redirects, `Gym.tsx`'s `fold`.
 4. [x] `ARCHITECTURE.md` rewritten to the current state.
-5. [ ] Q-85 (a): money, pantry, cucinato, attività, lettura, faccenda, his own trackers and
+5. [x] Q-85 (a): money, pantry, cucinato, attività, lettura, faccenda, his own trackers and
    the three goals with no data leave the screens and the «+» (data and code kept; the
-   Piano stays). Its reading first (`product.md` §4, the add panel, `orca/objects` Status),
-   counted on his export; one rule from the registry, never a list per screen; tests citing
-   IDs; `verify`; **stop B**.
-6. [ ] The Elenco (W-07, W-08, W-21): voto and uso among every type's sort keys, each both
-   ways (PAT-42); one head for add and sort in every sub-page (PAT-43); «Tutto» removed.
-   Its reading first (`features/library/*`, `catalog.ts` `list.sort`, his §237, #376);
-   tests citing IDs; `verify`; **stop B**.
+   Piano stays): one flag in the registry, read by every place that offers a type
+   (proposal §5, §7; `area-chips.test.ts` MOD-02, PAT-95). **Stop B open.**
+6. [x] The Elenco (W-07, W-08, W-21): each type's sort keys in the registry, each both ways
+   (PAT-42); one head for the five lists (PAT-43, VIS-110); «Tutto» removed (proposal §6,
+   §7; `library.test.ts`, `catalog.test.ts`, the kit's `filters.test.tsx`). **Stop B open.**
 7. [ ] Delta merged, change archived, retro.

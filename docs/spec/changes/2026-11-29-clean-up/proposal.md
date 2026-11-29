@@ -161,6 +161,54 @@ a scheda's (from its sessioni) is a new measure — the gym's study (step 4), ne
 here; W-08's «always» holds for every type that is judged. *The last area* is kept in a
 cookie the page writes (no account data).
 
+## 7. Built (29 Nov, tasks 5 and 6) — and checked on his data
+- **The rule:** `away` in `core/kinds/kind.ts` and `catalog.ts`; `offered()` in
+  `core/entries/check.ts`; a tracker of his own away with its type (`registry.ts`).
+  Read by: the «+» panel (`aggiungi/kinds.ts`, `add-data.ts`: rows, the doors written by
+  hand, «Nuovo tracker»), the area chips (`features/area-chips.ts`; the kit's `AreaFilter`
+  draws a chip per link given), the Elenco's lists (`shelvesOf`), the goals page, the
+  ritmo's form and Profilo's list (old pages, one word each).
+- **The Elenco:** the keys in `catalog.ts` (`SORT_KEYS`, each type's `list.sort`), read by
+  `Library` and the new `ShelfList` through one hook (`use-sort.ts`); `listRows` sorts any
+  row both ways; the kit's `SortChips` shows the way, `ListHead` takes `addHref`.
+  `/oggi/elenco` redirects (cookie `elenco`, written by `RememberArea`); `Library`'s index,
+  its «Aggiungere» rows and `shelfLines` are deleted.
+- **On his data** (the local copy, 29 Nov; `LIFEOS/review/2026-11-29/clean-up/`, `shoot.mjs`,
+  `before/` · `after/` with each page's words):
+
+  | Screen | Before | After |
+  |---|---|---|
+  | «+» · «Tutti i tipi» | 16 doors, «Nuovo tracker» | 12: Lettura, Spesa, Attività, Faccenda gone; no «Nuovo tracker» |
+  | Area chips, Elenco | Tutto · Cibo · Corpo · Mente · Soldi | Cibo · Corpo |
+  | Area chips, Piano · Andamento | the same five | Tutto · Cibo · Corpo · Mente; no «Soldi ›» door |
+  | Cibo's lists | Ingredienti · Pasti salvati · Dispensa | Ingredienti · Pasti salvati |
+  | Obiettivi | «8 obiettivi · 2 senza dati» | «5 obiettivi» (studio, libri letti, risparmio not listed) |
+  | Sort, ingredienti | Più usati · Nome · Voto · Kcal · … | Uso ↓ · Voto · Nome · Kcal · … |
+  | Sort, pasti | no Voto | the ingredienti's seven |
+  | Sort, esercizi | Più usati · Nome · Voto | Uso ↓ · Voto · Nome |
+  | Sort, schede · percorsi | none | Uso ↓ · Nome |
+  | Head, esercizi · schede · percorsi | a wide «+ Nuovo …» button, no search (esercizi: a bare field) | search and «+» tile, as the ingredienti |
+  | `/oggi/elenco` | the index of every catalog | opens Cibo · Elenco (the last area) |
+
+  A second tap on «Uso ↓» gave «Uso ↑» and the least used first on all five lists; no page
+  overflows at 320.
+
+**The critic pass** (design.md rule 6; photos at 320 `after/heads.png`, `elenco-schede.png`):
+1. *The tile that is on grows by its arrow*, so the band's other tiles move a few pixels on
+   a tap. Kept: the way must be read on the key itself (PRD-29: no second tile for it).
+2. *«+» is one tile with two behaviours*: ingredienti and pasti are made in place, esercizi,
+   schede and percorsi open their old «nuovo» page. Named, not fixed here: making them in
+   place is movimento's and the gym's step (3, 4).
+3. *«Uso» replaces «Più usati»* as the key's word, so that «Uso ↑» reads right; his own word
+   (W-08: «l'ordinamento per uso e voto»). His to change.
+4. *A percorso's row is still the old Box*, with «4 volte in 90 giorni» as loose text beside
+   a sort by uso (VIS-111): its box is movimento's (step 3).
+5. *«Tutto» is still a chip on Piano and Andamento*, and six of his nine schede say «0
+   volte»: old pages and his own data, untouched (rule 12).
+Not done, said: the kit gallery has no sample of the sort band (it never had; adding one
+re-tints every gallery photo: with the next kit change that rewrites them). The old
+ingrediente page still shows «In casa · Comprato» (the page goes with step 5).
+
 ## Decided by Claude while building (his «yc»; undo: revert the commit named)
 1. The ceilings are the numbers of today, not targets: lowering Oggi's 54 is the first
    speed job, its own slice (which reads repeat per day of the week, which can run together).
@@ -169,6 +217,13 @@ cookie the page writes (no account data).
 3. The 13 kit pieces, the third redirect and three of the four `fold` stay (§3).
 4. Tasks 5 and 6 change what he sees: design.md rule 3 («yc never covers a design he has not
    seen») — built on the branch, shown as whole screens, his word at stop B.
+5. (Second chat, his «yc».) The picks of §5 and §6: come stai, diario and «Attività fatta»
+   stay; Mente keeps its chip on the old pages; no voto key for a scheda or a percorso;
+   «Uso» for «Più usati»; the last area in a cookie. Undo any: the line in `builtins.ts` /
+   `catalog.ts` / `library.ts` it names, or revert the commit «feat(clean-up): put away…».
+6. A voce of a put-away type already logged still shows on its day (his 6: 4 cucinato, 2
+   uscite): hiding what was logged was not asked.
+7. The e2e places measure Cibo · Elenco and Corpo · Elenco in place of the index.
 
 ## Not in this change
 - The 46 functions and 20 fields (§3); Q-86's four categories as the day's filter (it

@@ -25,6 +25,7 @@ import {
 } from "@/features/add/rank";
 import type { AddDoor, AddView } from "@/features/add/view";
 import type { AddTarget } from "@/features/add/search";
+import { catalogType } from "@/core/kinds";
 import { addContext } from "./kinds";
 import { AREA_HREF, AREA_NAME, areaOfFam, isDomainArea } from "@/features/places";
 
@@ -46,7 +47,7 @@ export async function readAdd(
   asked: AddAsked,
   inPlace = false,
 ): Promise<AddView & { back: string }> {
-  const { kinds, day, today, clock, roleBounds, timing } = await addContext(
+  const { kinds, away, day, today, clock, roleBounds, timing } = await addContext(
     db,
     owner,
     asked.giorno,
@@ -104,7 +105,9 @@ export async function readAdd(
     (k) => `/aggiungi/${k}?giorno=${day}${st}${ora}`,
   );
   const meal = `/aggiungi/pasto?giorno=${day}${st}${ora}`;
-  const targets: AddTarget[] = [
+  // A door written by hand obeys the registry too: none for a kind put away (Q-85 (a), MOD-02).
+  const here = (x: { of?: Record<string, string> }) => !away.has(x.of?.["kind"] ?? "");
+  const typed: AddTarget[] = [
     {
       key: "k:meal",
       title: "Pasto",
@@ -145,14 +148,18 @@ export async function readAdd(
       of: { kind: "trip" },
       href: `/aggiungi/tragitto?giorno=${day}`,
     },
-    ...rows.map((r) => ({
+  ];
+  const targets: AddTarget[] = typed.filter(here).concat(
+    rows.map((r) => ({
       key: "k:" + r.key,
       title: r.entry.title,
       sub: "tipo",
-      fam: r.entry.fam,
+      fam: r.entry.fam ?? "",
       ...(r.entry.of ? { of: r.entry.of } : {}),
       href: r.href,
     })),
+  );
+  targets.push(
     ...(await readCatalogNames(db, owner)).map((c) =>
       c.catalog === "food"
         ? {
@@ -180,7 +187,7 @@ export async function readAdd(
               href: "/palestra",
             },
     ),
-  ];
+  );
   // The ranking (capture.md §5): planned today and not done, usual now, routines, kinds of the
   // week, last meals.
   const oneTap = when === null;
@@ -294,7 +301,7 @@ export async function readAdd(
     : candidates;
   const ranked = rankAdd(mine.length > 0 ? mine : candidates);
   // «Tutti i tipi»: the doors with no value of their own, then every kind, grouped.
-  const doors: AddDoor[] = [
+  const byHand: AddDoor[] = [
     {
       key: "meal",
       href: meal,
@@ -335,8 +342,10 @@ export async function readAdd(
       href: `/aggiungi/spesa?giorno=${day}`,
       entry: { fam: "money", of: { kind: "movement" }, title: "Spesa" },
     },
-    ...rows.map((r) => ({ key: r.key, href: r.href, entry: r.entry })),
   ];
+  const doors = byHand
+    .filter((d) => here(d.entry))
+    .concat(rows.map((r) => ({ key: r.key, href: r.href, entry: r.entry })));
   const ofArea = (rows: readonly { entry: BoxEntry }[]) =>
     area !== null && rows.some((r) => areaOfFam(r.entry.fam ?? "") === area);
   // «Tutti i tipi»: the area's group first (stable sort keeps the rest in order).
@@ -370,15 +379,19 @@ export async function readAdd(
         href: "/corpo/esercizio/nuovo",
         entry: { fam: "train", title: "Nuovo esercizio" },
       },
-      {
-        key: "tracker",
-        href: "/oggi/tracker/nuovo",
-        entry: {
-          fam: "habit",
-          title: "Nuovo tracker",
-          meta: "qualsiasi cosa: un numero, un voto, un segno",
-        },
-      },
+      ...(catalogType("tracker")?.away
+        ? []
+        : [
+            {
+              key: "tracker",
+              href: "/oggi/tracker/nuovo",
+              entry: {
+                fam: "habit",
+                title: "Nuovo tracker",
+                meta: "qualsiasi cosa: un numero, un voto, un segno",
+              },
+            },
+          ]),
     ],
   };
 }

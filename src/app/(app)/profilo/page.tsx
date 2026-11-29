@@ -21,7 +21,7 @@ import { savePlaceForm, saveSettingsForm } from "./actions";
 import { readPlace } from "@/core/account/place";
 import { readTiming } from "@/core/account/timing";
 import { readUserKinds } from "@/core/day";
-import { enterable } from "@/core/entries";
+import { offered } from "@/core/entries";
 import { kindRegistry } from "@/core/kinds";
 import { kindRows } from "@/features/day/entry-form";
 
@@ -76,7 +76,7 @@ export default async function SettingsPage({
     { key: "meal", title: "Pasti" },
     { key: "session", title: "Allenamenti" },
     { key: "movement", title: "Spese" },
-    ...kindRows(kindRegistry(userKinds).all.filter(enterable), (k) => k).map((r) => ({
+    ...kindRows(kindRegistry(userKinds).all.filter(offered), (k) => k).map((r) => ({
       key: r.key,
       title: r.entry.title,
     })),

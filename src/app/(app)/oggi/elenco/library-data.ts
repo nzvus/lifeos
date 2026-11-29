@@ -43,7 +43,6 @@ import {
   exerciseRows,
   foodRows,
   recipeRows,
-  shelfLines,
   type FoodView,
   type LibraryRow,
   type LibraryView,
@@ -254,7 +253,6 @@ export async function readLibrary(
     const none: LibraryRow[] = [];
     return {
       lists: { foods: none, meals: none, exercises: none },
-      shelfLines: shelfLines([], [], []),
       opened: r && scoreFoods ? boxOf(r) : null,
     };
   }
@@ -357,7 +355,6 @@ export async function readLibrary(
       meals: withObjects(meal),
       exercises: withObjects(judged),
     } satisfies Record<LibraryView, unknown>,
-    shelfLines: shelfLines(foods, meal, exercise),
     opened: null as FoodView | null,
   };
 }

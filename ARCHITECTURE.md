@@ -16,13 +16,15 @@ git history, its export files still load through `core/convert` (DT-40).
   (`core/kinds`, `docs/spec/model.md`); every thing, relation, action and attribute is a row
   of `docs/spec/orca/`; the pure engines compute targets, voti, energy, planning.
 - **Screens:** the bar's five places — Elenco · Piano · Oggi · Andamento · Obiettivi (kit
-  `PLACES`); the areas Cibo · Corpo · Mente · Soldi are only a filter of a place
-  (`/{area}/{place}`, `features/places.ts`). No ⊕: adding is in place on Oggi
+  `PLACES`); an area (Cibo · Corpo · Mente) is only a filter of a place (`/{area}/{place}`,
+  `features/places.ts`), with a chip only where it has a type to show
+  (`features/area-chips.ts`). What he does not use is **put away** in the registry (`away`
+  on a kind or a catalog type: money, pantry, his own trackers…): kept, offered nowhere. No ⊕: adding is in place on Oggi
   (`features/add/AddHere`, PAT-100). A thing is one Box, drawn from data through one door
   (`features/box` `planBox`, PAT-108), the same on Oggi and in the Elenco; a voce is opened
   and edited there, never on a page of its own.
 - **Old and new together (29 Nov):** 5 pages are current (Oggi, an area's Oggi, the two
-  Elenco, Come valutiamo), 2 half, 24 old — each route's state is in
+  Elenco — no «Tutto», `/oggi/elenco` redirects — and Come valutiamo), 2 half, 24 old — each route's state is in
   `docs/spec/page-states.json` and `docs/spec/map.md` §5. The old ones still serve adding
   (`/aggiungi/*`: every row of Oggi's add panel links there), the object pages
   (`/{area}/{type}/{id}`, `/voce/{id}`), the gym, Piano, Andamento, Obiettivi, Profilo.
@@ -72,7 +74,7 @@ docs/             spec/ (the truth: product, model, patterns, visual, domains/, 
 | A screen is a composition of kit pieces | Fitness lint with a shrinking baseline (PAT-90), jscpd (PRD-53), glossary test (PAT-93), kit photos (PAT-94) |
 | A «built» requirement has a test citing its ID | `scripts/check.py` (PRD-42), local and CI |
 | A box line is its ORCA row drawn with its instrument | `planBox` refuses the rest; `features/box/box-baseline.json` (PAT-108) |
-| A page does not read the database more than before | `reads.db.test.ts` + `reads-baseline.json` (Oggi 54, the Elenco 14 on 29 Nov) |
+| A page does not read the database more than before | `reads.db.test.ts` + `reads-baseline.json` (Oggi 54, Cibo · Elenco 19 on 29 Nov) |
 | Every baseline only shrinks | lint, cpd, box, reads, ui, `untested.txt` (PRD-31) |
 
 ## Boundaries & interfaces

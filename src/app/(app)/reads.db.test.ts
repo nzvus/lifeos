@@ -85,10 +85,6 @@ describe("a page's reads stay under its ceiling (PRD-31; reads-baseline.json)", 
         params: Promise.resolve({}),
         searchParams: Promise.resolve({}),
       }),
-    "/oggi/elenco": async () =>
-      (await import("./oggi/elenco/page")).default({
-        searchParams: Promise.resolve({}),
-      }),
     "/cibo/elenco": async () =>
       (await import("./[area]/elenco/page")).default({
         params: Promise.resolve({ area: "cibo" }),

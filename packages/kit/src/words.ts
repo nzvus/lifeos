@@ -29,6 +29,7 @@ export const WORDS = {
   showNext: (n: number, rest: number) => `Mostra altri ${n} (ne restano ${rest})`,
   noMatch: "Nessun risultato",
   sortBy: "Ordina per",
+  sortWay: { down: "dal più alto", up: "dal più basso" },
   refresh: "Aggiorna ai valori attuali",
   sections: { progress: "Andamento", usedIn: "Usato in" },
   less: "Meno",

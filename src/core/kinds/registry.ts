@@ -8,6 +8,7 @@
  * because its definition is wrong.
  */
 import { BUILTIN_KINDS, type MealRole } from "./builtins";
+import { catalogType } from "./catalog";
 import { kindSchema, type Kind } from "./kind";
 
 const BUILTINS: ReadonlyMap<string, Kind> = new Map(
@@ -73,7 +74,11 @@ export function kindRegistry(userRows: readonly UserKindRow[] = []): KindRegistr
       });
       continue;
     }
-    map.set(row.key, parsed.data);
+    // a tracker of his own is put away while its type is (Q-85 (a))
+    map.set(
+      row.key,
+      catalogType("tracker")?.away ? { ...parsed.data, away: true } : parsed.data,
+    );
   }
   return {
     get: (key) => map.get(key) ?? fallbackKind(key),
