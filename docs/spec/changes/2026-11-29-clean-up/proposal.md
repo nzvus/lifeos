@@ -22,6 +22,9 @@ of the put-away objects in `orca/objects.md`; ACT rows «filter» of the Elenco'
   è vecchia». W-10: «l'elenco è molto lento a caricarsi, è normale?»
 - 29 Nov, while this change was starting: «non chiedermi mai di cambiare modello… apri tu
   un agente e guidalo tu con quel modello» (memory `never-ask-to-change-model`).
+- 29 Nov, a new chat, the whole message: «yc». No question was open (Q-81…Q-87 and Q-59
+  are settled): read as Claude's picks on the open points of tasks 5 and 6 (§5, §6), built
+  on the branch; the screens stay his to see at stop B (design.md rule 3).
 
 ## 1. The reading list (29 Nov) — what was read
 Whole: both `CLAUDE.md`, `.claude/rules/spec.md`, the handoff, the review page (12
@@ -78,6 +81,85 @@ screens before | after.
   now gets «not found»; undo: revert the commit), `Gym.tsx`'s copy of `fold`.
 - `ARCHITECTURE.md`: the bar's five places with the areas as a filter, no ⊕, the one door,
   which pages are old and where that is written, the read ceiling among the invariants.
+
+## 5. Task 5 — what he does not use leaves the screens (Q-85 (a))
+**Read (29 Nov, second chat).** Whole: `product.md`, `orca/objects.md`, `orca/README.md`,
+`design.md`, `features.md`, `kit.md`, `core/kinds/kind.ts`, `builtins.ts`, `registry.ts`,
+`aggiungi/add-data.ts`, `aggiungi/kinds.ts`, `features/add/rank.ts`, `AddHere.tsx`,
+`features/places.ts`, the kit's `NavBar.tsx` (`AreaFilter`), `shell/nav.ts`, `AppNav.tsx`,
+`area-index.tsx`, the review's §4, §5 (categories), §9, §11, §12; BACKLOG Q-82…Q-87, W-07…
+W-10, W-21. In part: `model.md` (MOD-01, MOD-02), `core/entries/check.ts` (`enterable`),
+`entry-form.ts` (`kindRows`), `day-page.tsx` (its area lines), `catalog.ts` (the types'
+`list`). Not read: the goals page, `profilo`, the old `/aggiungi/*` forms (old pages).
+
+**Counted on his 27 Nov export** (`count.py`): cucinato 4 (last 6 Oct), uscita 2 (7 Oct),
+diario 2 (25 Oct), come stai 19 (last 26 Oct); attività, lettura, faccenda, spesa, scorta,
+riposo, misure 0; his own trackers 0 rows; 51 categorie di spesa; goals 9, three on a
+measure nothing logs (studio, libri letti, risparmio).
+
+**The lines it rests on.** Q-85 (a): «money, pantry, cucinato, attività, lettura, faccenda,
+his own trackers and the three goals with no data leave the screens and the «+» (data and
+code kept); the Piano stays». product.md §4: «goals with no data (log them or remove
+them)», «a pantry that plans… the Dispensa is only a filter». PRD-02: «a domain without
+data gets no new structure». MOD-02: «Pages, forms, lists… read the registry». PAT-03:
+«WHEN a type has nothing in a place THEN it has no line there». PRD-50: per pattern, never
+per screen.
+
+**Options.** (a) one flag in the registry («put away») on a kind and on a catalog type;
+every place that *offers* a type reads it (the «+», the area chips, a shelf, a goal's
+row); (b) a list of keys in each screen; (c) delete the code. **(a)**: (b) is what PRD-50
+forbids, (c) is Q-85 (b), not taken. A put-away type comes back by deleting one word.
+
+**The rule.** `away: true` on batch, activity, reading, chore, movement, purchase,
+stock_count (kinds) and on tracker, money_category (catalog types); a tracker of his own
+is away while its type is. *Offered* = enterable and not away. A voce already logged
+still shows on its day and still opens (logged data is never hidden: his 8 old voci).
+Derived from it, never listed: the «+» panel's rows, doors and «Nuovo tracker»; the area
+chips (an area with no type left has no chip: **Soldi** goes; in the Elenco **Mente** too,
+it has no thing there); Cibo's «Dispensa» shelf and «In casa · Comprato» (they need
+`purchase`); a goal on a measure nothing offered logs is not listed.
+
+**Picked on the open points** (his «yc»; each undone by one line):
+1. *Come stai stays.* The review's own table puts it in «misure» and a voto reads it; it
+   is not on Q-85's list. It stays in the «+»; whether it earns a tap in the dock is the
+   day that runs (step 7).
+2. *Diario stays* (2 voci): not on Q-85's list. Said to him, his to send away.
+3. *«Attività fatta» stays*: it is a sessione (cardio), not the type «attività»; its page
+   goes with movimento (step 3).
+4. *Mente keeps its chip on Piano and Andamento* (come stai, diario live there); those
+   two are old pages, only their chip row changes.
+5. *The goals page is not reworked* (rule 12): the three goals are filtered out by the
+   rule, nothing else moves.
+
+## 6. Task 6 — the Elenco: the same sorts, one head, no «Tutto» (W-07, W-08, W-21)
+**Read.** Whole: `features/library/Library.tsx`, `library.ts`, `MakeInPlace.tsx`,
+`[area]/elenco/page.tsx`, `shelves.tsx`, `oggi/elenco/page.tsx`, the kit's `SortChips`,
+`ListHead`; `patterns.md` §1 and §4; distill §230–§241. In part: `catalog.ts` (each
+type's `list`), `library-data.ts` (where a row gets its voto). Not read: #376's diff
+(distill §239–§240 hold what it decided), the kit's `List`.
+
+**The lines.** W-21: «gli ingredienti posso ordinarli per voto, ma non i pasti e tutte le
+altre cose… sia in modo crescente che decrescente per ognuno… l'aggiunta e la barra di
+selezione devono essere uniformate nel design tra tutte le sottopagine… la pagina "Tutto"
+è deprecata e va rimossa». W-08: «l'ordinamento per uso e voto dovrebbero sempre esserci».
+PAT-42: «the type's declared sort keys», «one band of tiles… never wraps». VIS-110: «no
+action ever at the end of a list — at its head». Found: `TABS` in `Library.tsx` writes the
+keys by hand, `catalog.ts` `list.sort` says `use · name` and nothing reads it; esercizi
+have a button and a bare field, schede and percorsi a button, no search, no sort.
+
+**The plan.** (1) Each type declares its keys in `catalog.ts`; the Elenco reads them:
+ingrediente and pasto `uso · voto · nome · kcal · proteine · proteine/100 kcal · fibre`,
+esercizio `uso · voto · nome`, scheda and percorso `uso · nome`. (2) A tap on the key that
+is on turns it round; the tile shows its way (↓ ↑), nothing else is added to the band.
+(3) One head for the five lists: the kit's `ListHead` (search, «+») and the sort band
+under it; where making in place is not built (esercizio, scheda, percorso) «+» opens the
+type's «nuovo» page, in the same tile. (4) `/oggi/elenco` goes: the bar's Elenco opens the
+area he last had open, else Cibo; the chips are Cibo · Corpo.
+
+**Picked** (his «yc»): *a scheda and a percorso have no voto key*: neither has a voto, and
+a scheda's (from its sessioni) is a new measure — the gym's study (step 4), never made up
+here; W-08's «always» holds for every type that is judged. *The last area* is kept in a
+cookie the page writes (no account data).
 
 ## Decided by Claude while building (his «yc»; undo: revert the commit named)
 1. The ceilings are the numbers of today, not targets: lowering Oggi's 54 is the first
