@@ -22,8 +22,16 @@ and TR-31 (the reps rule) got their text at task 5, picked by the replay (propos
   lit set's numbers, the one primary and the other verbs, with the facts a hand needs
   beside them. Its controls are the kit's size (VIS-05: drawn small, touched at 44),
   never enlarged; every text in a tile (VIS-111). No dots row, no «Da fare» list, no auto
-  mode. *The control's parts and order: after its priority study (proposal §15), his
-  word.* [Q-101 (a) as answered at stop B, then §12 and §14]
+  mode. **Three parts** (his §16, his «yc» on Q-119 (a), §18): *over the ground*, what
+  informs — the activity's advancement (for a sessione «serie n di N» and one segment per
+  exercise in its muscle's colour, as wide as its sets, full when done, the one of now
+  marked) and the way out; *the ground*, with the lit serie ringed; *under it, fixed at
+  the foot*, the control — the lit serie's numbers as step tiles (− n +), then **one
+  primary that is the clock**: its word is what a tap does, its number the rest left (the
+  serie's seconds while it runs, «+m:ss» past the rest), and it fills as the rest passes;
+  the rare verbs after it. What the ground already says (the last time, the record) is
+  not repeated in the control (PRD-29). A fact never has a key's look. [Q-101 (a) as
+  answered at stop B, then §12, §14, §16, §18]
 - **TR-03** (domains/training.md §1, Z5; OBJ-06) **Warm-ups are generated**, skippable. An
   exercise he did at least four times gets a ramp only when he did one in at least half of
   its last four times. An exercise with fewer past times: a ramp when no exercise done
@@ -39,7 +47,11 @@ and TR-31 (the reps rule) got their text at task 5, picked by the replay (propos
   states while it runs, **serie** and **pausa**, between prima and finita (⇄ Riprendi); one
   primary per state («Serie fatta» · the next set's tile). The next set starts when he taps
   it or its bar; its stored start is that instant. No «Inizia» with a setup countdown.
-  Rebuilt from saved instants on every load. [Q-101 (a)]
+  Rebuilt from saved instants on every load. **A past serie** (a tap on its bar, ACT-13)
+  is changed with its times kept, taken, or **done again** («Rifai», his §16, Q-120 (a)):
+  it goes back «to do» in its place with its numbers; its stored times are replaced only
+  when it is done again; no other serie's times or the running rest move. At rest − / +
+  act on the next serie (Q-116 (a)). [Q-101 (a); Q-116, Q-120]
 - **TR-30** (domains/training.md §4, Z5; OBJ-06) **Proposal** for an exercise (MOD-51):
   double progression on its movement pattern's guide (`GUIDES`). **The load goes up one
   step** when every working set of his last session was at one load and reached the top of

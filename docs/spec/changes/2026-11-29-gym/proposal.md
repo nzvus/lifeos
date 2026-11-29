@@ -776,8 +776,19 @@ about 83 a session. The key's digits on its unfilled part: contrast 3,18 (comput
 And of the study: no «prima» photo (before the first set of a session); nothing tried
 with a thumb; Q-116 (a) kept, no idea here changes it.
 
+## 18. His word on the second study (30 Nov; whole)
+«yc». Offered to him as: Q-119, Q-120, Q-121 and the three rule changes; Q-117 and Q-118
+need their own word. So: **Q-119 (a)** the control of §17 is built as kit pieces (the
+session strip, the control foot, the clock key), then the screen; **Q-120 (a)** «Rifai»
+puts a past set back «to do» in its place, its numbers kept, its old time replaced only
+when it is done again, no other set moved; **Q-121 (a)** the «?» becomes one tile — the
+lowest criterion and what to do about it — «?» a small icon in it. Undo of each: the
+delta's lines of 30 Nov (PAT-63, TR-07) and task 6e's rows. By design.md 3 the «yc»
+approves what the photos showed with a pick; the weak points of §17 are fixed in the
+build, and stop B shows the real screen.
+
 ## Questions for stop A of the control
-Q-115 and Q-116 are answered (§16). Open, on §17:
+Q-115 and Q-116 are answered (§16); Q-119, Q-120, Q-121: (a) each (§18). As asked:
 - **Q-119** The control of §17: (a) **yes, built as kit pieces, then the screen**
   (Claude's pick) · (b) yes, with changes · (c) no.
 - **Q-120** «Rifai» on a past set: (a) **it goes back to «to do» in its place, its
@@ -806,5 +817,5 @@ script is asked apart).
   H; the control is redone.
 - **Stop A of the control (§15, the priority study):** shown 30 Nov on real pieces
   (five states at 320); refused as drawn (§16): Q-115 = over and under the cube, Q-116
-  (a). **Again 30 Nov, §17: his word on Q-119…Q-121;** then its piece in `/kit`, then
+  (a). **Again 30 Nov, §17: passed (§18, his «yc»);** then its piece in `/kit`, then
   the screen; stop B.

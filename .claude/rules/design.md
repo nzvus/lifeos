@@ -33,7 +33,8 @@ Where a line below disagrees with them, they win (the lines below are 14–20 No
 3. **«yc» and «ap» never cover a design he has not seen.** Dropping, replacing or redrawing
    anything below is a question to him, with options built from the real pieces (PRD-51). Once a
    screen is shown as photos with a recommendation, «yc» approves it: «ap yc significa che approvo
-   tutto quello che mi hai detto e consigliato» (his words, 14 Nov).
+   tutto quello che mi hai detto e consigliato» (his words, 14 Nov). A refusal at a stop goes
+   back to the study with options, never to a build the same day (29 Nov, the gym).
 4. **Say what a change keeps.** Every proposal lists the IDs below it follows and the ones it
    asks to change. An ID it would break is named, never silently dropped. When he names an
    existing piece as the model («gli stessi criteri delle macro», 19 Nov; «dovrebbe riutilizzare
@@ -43,7 +44,8 @@ Where a line below disagrees with them, they win (the lines below are 14–20 No
 6. **A critic pass before showing** (his «yc» on Q-47 (b), 25 Nov; his slide «The Ruthless
    Critic»): every design report lists the 5 biggest weaknesses of what it shows, each checked
    on the photos at 320 (text cut or spilling, free text outside a tile, repeated info, a mark
-   without its word, what breaks an ID above), fixed or named before he sees it.
+   without its word, what breaks an ID above), **fixed** before he sees it; only what cannot
+   be fixed without his pick is named (30 Nov: a band shown against its own priority table).
 
 ## What lifeos is
 - One person's app to log and understand the day; everything is a voce in time, judged against

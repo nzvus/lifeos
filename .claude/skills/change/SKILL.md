@@ -48,7 +48,11 @@ is open (the `pre-edit` hook blocks it otherwise).
 5. Name every conflict between his older and newer words. `python3 scripts/check.py`; **stop A**:
    his OK on the rows, the conflicts and a new proposal. A model or system step (Z1–Z2) is
    shown as a picture on one of his real days, blocks lettered for his answer, the tables
-   second (memory model-as-picture; his 29 Nov: «una roba un po' più grafica»).
+   second (memory model-as-picture; his 29 Nov: «una roba un po' più grafica»). **A screen he
+   works with his hands** (the gym, adding, the dock) gets a study first (his 29 and 30 Nov,
+   four refusals): his counts on the export, the standards (how the same job is done where it
+   is done well), then the type's approved pieces photographed with what is added named —
+   never a wireframe, never a build.
 
 ## 1b. Develop
 What the objects in scope share: one card, one instrument, one action. Options with a

@@ -28,9 +28,14 @@
    6d2. [x] His refusal of the band (§16); the second study (§17): the session's strip
        over the cube, the lit set ringed, two step tiles and the key that is the clock
        under it. **Stop A again: his word on Q-119…Q-121.**
+   6d3. [x] His «yc» on Q-119…Q-121 (§18); PAT-63's three parts and TR-07's «Rifai» in
+       the delta.
    6e. [ ] After it: TR-07, TR-03 (Q-112 (a)) in the delta; the control as a kit piece in
-       `/kit` (photos at 320, measured; §15's weak points 1–3: the lit bar's ring, RIR in
-       view, the primary half the row); the screen from e55be759's box; `.k-live` and
+       `/kit` — three pieces: the session strip, the control foot (its step tile shared
+       with the Dock), the clock key — photos at 320, measured; `Cube`: the lit ring, the
+       chips' row follows the exercise of now; «Rifai» (TR-07) with its test; the «?» as
+       one tile, the lowest criterion and its advice (Q-121 (a); its ID from PAT-51 and
+       the voto's rows, read first); the screen from e55be759's box; `.k-live` and
        build 2 deleted; `Gym.tsx` split. **Stop B.**
 7. [ ] Q-105: the ciclo's tile (PL-52), where the ciclo shows on a current page.
 8. [ ] Q-104: the run its own thing (TR-40, its ORCA rows), `/aggiungi/attivita` deleted;
