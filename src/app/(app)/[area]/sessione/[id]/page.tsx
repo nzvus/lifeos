@@ -58,7 +58,6 @@ import {
   reopenGym,
   skipGymExercise,
   reorderGym,
-  pairGym,
   swapGym,
   saveRoutineGym,
   removeGym,
@@ -214,8 +213,6 @@ export default async function GymPage({
       betweenS: a.betweenS,
       setupS: a.setupS,
       settings: { restS: e?.restS ?? null, setupS: e?.setupS ?? null },
-      muscles: e?.muscles ?? [],
-      partner: typeof c.values["superset"] === "string" ? c.values["superset"] : null,
       done: c.sets.map((s, k) => {
         // The rest before it: from the previous set's end to its start, when both were timed.
         const prev = c.sets[k - 1];
@@ -231,7 +228,6 @@ export default async function GymPage({
           durationS: s.durationS,
           warmup: s.warmup,
           loadEntry: s.loadEntry,
-          assumed: !s.done,
           restBeforeS: rest !== null && rest >= 0 && rest < 1800 ? rest : null,
           endedAt: s.endedAt?.getTime() ?? null,
         };
@@ -351,7 +347,6 @@ export default async function GymPage({
         reopen: reopenGym,
         skip: skipGymExercise,
         reorder: reorderGym,
-        pair: pairGym,
         swap: swapGym,
         saveRoutine: saveRoutineGym,
         remove: removeGym.bind(null, session.day),

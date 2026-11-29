@@ -67,13 +67,6 @@ export function ContextPills({ pills }: { pills: { t: string; state: State }[] }
               </div>
             ))}
             <div>
-              <dt className="k-label">Presunta</dt>
-              <dd className="k-help">
-                una serie segnata dall’app come proposta, in automatico: la confermi o la
-                correggi a fine allenamento.
-              </dd>
-            </div>
-            <div>
               <dt className="k-label">RIR</dt>
               <dd className="k-help">
                 quante ripetizioni ti restavano alla fine della serie: 0 non ne facevi
@@ -227,4 +220,26 @@ export function UndoToast({ text, onUndo }: { text: string; onUndo: () => void }
       </div>
     </div>
   );
+}
+
+/**
+ * After a set of `exercises[at]`: where to go and how long to rest. A warm-up
+ * stays on the exercise; a work set too while sets are left; else the next
+ * exercise with work left (none: -1) after the change of exercise.
+ */
+export function afterSet(
+  exercises: readonly GymExercise[],
+  at: number,
+  warmup: boolean,
+  times: { warmupRestS: number; transitionS: number },
+): { next: number; seconds: number; words: string } {
+  const x = exercises[at]!;
+  if (warmup)
+    return { next: at, seconds: times.warmupRestS, words: "dopo il riscaldamento" };
+  if (workDone(x) + 1 < x.proposed.length)
+    return { next: at, seconds: x.restS, words: x.restWords };
+  const next = exercises.findIndex(
+    (e, i) => i > at && !e.skipped && workDone(e) < Math.max(1, e.proposed.length),
+  );
+  return { next, seconds: times.transitionS, words: "cambio esercizio · tua media" };
 }

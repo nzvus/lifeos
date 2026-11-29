@@ -7,8 +7,8 @@
  * minutes; an exercise with sets is done, one without is skipped. A finished
  * session can be reopened: it is in progress again. Every write is ownedBy the owner and checks the
  * entry it touches is the right kind, live and theirs.
- * Auto mode saves its sets as assumed (`done` false: what was planned, not
- * yet said to be done); «Fine» confirms them. History reads only done sets.
+ * A ticked set is `done`; a set that is not (a planned one from an import)
+ * is left out by every read of what he did.
  */
 import { EQUIPMENT, type Sides } from "../engines/training/equipment";
 import { and, count, eq, inArray, isNull, sql } from "drizzle-orm";
@@ -205,7 +205,7 @@ export async function saveSet(
   position: number,
   set: CheckedSet,
   at: Date,
-  opts: { startedAt?: Date | null; assumed?: boolean } = {},
+  opts: { startedAt?: Date | null } = {},
 ): Promise<boolean> {
   const x = await liveEntry(db, owner, exerciseEntryId, "session_exercise");
   if (!x || position < 0 || position > 99) return false;
@@ -225,7 +225,7 @@ export async function saveSet(
     warmup: set.warmup,
     startedAt,
     endedAt: at,
-    done: opts.assumed !== true,
+    done: true,
   };
   await db
     .insert(trainingSets)
@@ -255,42 +255,6 @@ export async function removeSet(
     )
     .returning({ id: trainingSets.id });
   return gone.length > 0;
-}
-
-/** Confirms a session's assumed sets (auto mode's): they become done. Returns how many. */
-export async function confirmSets(
-  db: Db,
-  owner: Owner,
-  sessionId: string,
-): Promise<number> {
-  const s = await liveEntry(db, owner, sessionId, "session");
-  if (!s) return 0;
-  const children = await db
-    .select({ id: entries.id })
-    .from(entries)
-    .where(
-      and(
-        ownedBy(entries, owner),
-        eq(entries.parentId, sessionId),
-        isNull(entries.deletedAt),
-      ),
-    );
-  if (children.length === 0) return 0;
-  const done = await db
-    .update(trainingSets)
-    .set({ done: true })
-    .where(
-      and(
-        ownedBy(trainingSets, owner),
-        inArray(
-          trainingSets.entryId,
-          children.map((c) => c.id),
-        ),
-        eq(trainingSets.done, false),
-      ),
-    )
-    .returning({ id: trainingSets.id });
-  return done.length;
 }
 
 /** How ready the person feels at the start (1–5), on the session; null clears it. */
@@ -706,64 +670,5 @@ export async function substituteExercise(
       .set({ itemId: exerciseId })
       .where(and(ownedBy(entries, owner), eq(entries.id, entryId)));
     return x.itemId;
-  });
-}
-
-/**
- * A superset (session.md §5.2): two exercises of one live session done in
- * turn, each pointing at the other (`superset`, the partner's entry id);
- * `partnerId` null takes the pair apart. A former partner of either is freed.
- * False if they are not two live exercises of the same live session.
- */
-export async function setSuperset(
-  db: Db,
-  owner: Owner,
-  entryId: string,
-  partnerId: string | null,
-): Promise<boolean> {
-  return db.transaction(async (tx) => {
-    const ids = partnerId ? [entryId, partnerId] : [entryId];
-    if (partnerId === entryId) return false;
-    const rows = await tx
-      .select({ id: entries.id, parentId: entries.parentId })
-      .from(entries)
-      .where(
-        and(
-          ownedBy(entries, owner),
-          inArray(entries.id, ids),
-          eq(entries.kind, "session_exercise"),
-          isNull(entries.deletedAt),
-        ),
-      );
-    if (rows.length !== ids.length || new Set(rows.map((r) => r.parentId)).size !== 1)
-      return false;
-    if (!(await liveEntry(tx, owner, rows[0]!.parentId!, "session"))) return false;
-    // Whoever either was paired with is freed first.
-    const was = await tx
-      .select({ id: entryValues.entryId, text: entryValues.text })
-      .from(entryValues)
-      .where(
-        and(
-          ownedBy(entryValues, owner),
-          inArray(entryValues.entryId, ids),
-          eq(entryValues.field, "superset"),
-        ),
-      );
-    const free = [...ids, ...was.flatMap((w) => (w.text ? [w.text] : []))];
-    await tx
-      .delete(entryValues)
-      .where(
-        and(
-          ownedBy(entryValues, owner),
-          inArray(entryValues.entryId, free),
-          eq(entryValues.field, "superset"),
-        ),
-      );
-    if (partnerId)
-      await tx.insert(entryValues).values([
-        { userId: owner.id, entryId, field: "superset", text: partnerId },
-        { userId: owner.id, entryId: partnerId, field: "superset", text: entryId },
-      ]);
-    return true;
   });
 }

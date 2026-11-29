@@ -20,7 +20,6 @@ export function GymClock({
   sideS,
   started,
   leftMin,
-  auto,
   onStop,
 }: {
   phase: Phase;
@@ -32,7 +31,6 @@ export function GymClock({
   sideS: number | null;
   started: boolean;
   leftMin: number | null;
-  auto: boolean;
   onStop: () => void;
 }) {
   const over = phase.kind === "rest" && elapsed > phase.seconds;
@@ -80,7 +78,7 @@ export function GymClock({
       tone={phase.kind}
       label={label}
       help={help}
-      stop={auto ? null : { label: "Ferma il tempo", onStop }}
+      stop={{ label: "Ferma il tempo", onStop }}
     />
   );
 }

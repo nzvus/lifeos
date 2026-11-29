@@ -8,10 +8,8 @@
  * the steppers filled with E6's proposal, «Inizia» (setup delay, then the
  * set's clock) and «Serie fatta». RIR is asked on the last set only.
  *
- * «Automatico» chains set → rest → set without touching the phone: each set
- * is saved as proposed and marked assumed ("presunta"); finishing confirms
- * them. «Finisci…» only opens a summary (what was done, what was not, what
- * is presunta): the session ends from there, and a finished one can be
+ * «Finisci…» only opens a summary (what was done, what was not): the
+ * session ends from there, and a finished one can be
  * taken up again with «Riprendi». One side at a time: the set's clock says «lato 1», «cambia lato»,
  * «lato 2», with a beep at each change. A beep and a vibration mark every change. Each set is saved the
  * moment it ends; the server actions arrive as props. The screen is kept
@@ -28,10 +26,10 @@ import { FinishSheet } from "./FinishSheet";
 import { GymClock } from "./GymClock";
 import { NextList } from "./NextList";
 import { usePoi } from "./use-poi";
-import { afterSet } from "./superset";
 import { restPill, setText, strengthPill, timed, vsProposedText } from "./present";
 import { SetForm } from "./SetForm";
 import {
+  afterSet,
   ContextPills,
   recallSet,
   rememberSet,
@@ -49,8 +47,6 @@ export type DoneSet = {
   durationS: number | null;
   warmup: boolean;
   loadEntry: string;
-  /** Saved by auto mode, not confirmed yet. */
-  assumed: boolean;
   /** The rest measured before it, in seconds, when both sets were timed. */
   restBeforeS: number | null;
   /** When it ended (epoch ms): a reload resumes the rest after the last set. */
@@ -78,7 +74,7 @@ export type GymExercise = {
   /** The rest after a working set, and where it comes from in words. */
   restS: number;
   restWords: string;
-  /** A proposed set's expected seconds (auto mode's set clock); unilateral: both sides. */
+  /** A proposed set's expected seconds (the set clock's «prevista»); unilateral: both sides. */
   setS: number | null;
   /** Unilateral: one side's seconds and the change between sides. */
   sideS: number | null;
@@ -87,10 +83,6 @@ export type GymExercise = {
   /** Its own values, when set. */
   settings: { restS: number | null; setupS: number | null };
   done: DoneSet[];
-  /** Its muscle groups, the main one first: which exercises can go in a superset with it. */
-  muscles: string[];
-  /** The exercise it is done in turn with (a superset, session.md §5.2), or null. */
-  partner: string | null;
 };
 export type GymActions = {
   /** Saves a set; the error in words, or null. */
@@ -98,7 +90,7 @@ export type GymActions = {
     entryId: string,
     position: number,
     input: SetInput,
-    timing?: { startedAt?: number | null; assumed?: boolean },
+    timing?: { startedAt?: number | null },
   ) => Promise<string | null>;
   untick: (entryId: string, position: number) => Promise<boolean>;
   add: (sessionId: string, exerciseId: string) => Promise<boolean>;
@@ -109,8 +101,6 @@ export type GymActions = {
   reorder: (sessionId: string, entryIds: string[]) => Promise<boolean>;
   /** «Cambia»: another exercise in its place; the one it was, for «Annulla». */
   swap: (exerciseEntryId: string, exerciseId: string) => Promise<string | null>;
-  /** A superset with that exercise, or none (null). */
-  pair: (exerciseEntryId: string, partnerId: string | null) => Promise<boolean>;
   /** «Salva nella routine»: today's exercises and order become the routine's. */
   saveRoutine: (sessionId: string) => Promise<boolean>;
   /** «Riprendi»: a finished session in progress again. */
@@ -198,7 +188,6 @@ export function Gym({
   );
   const [at, setAt] = useState(firstOpen === -1 ? 0 : firstOpen);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
-  const [auto, setAuto] = useState(false);
   // The clock starts after mounting: a time drawn on the server would not match the phone's.
   const [now, setNow] = useState<number | null>(null);
   const [query, setQuery] = useState("");
@@ -217,8 +206,6 @@ export function Gym({
   const [fix, setFix] = useState<DoneSet | null>(null);
   // Exercises whose proposed warm-ups the person skipped («Salta il riscaldamento»).
   const [noWarm, setNoWarm] = useState<ReadonlySet<string>>(new Set());
-  // What the steppers hold now: auto mode saves it when the set's clock ends.
-  const values = useRef<SetInput | null>(null);
   const setStart = useRef<number | null>(null);
 
   useEffect(() => {
@@ -304,7 +291,7 @@ export function Gym({
       .slice(0, 6);
   }, [catalog, query]);
 
-  const tick = async (input: SetInput, opts: { assumed?: boolean } = {}) => {
+  const tick = async (input: SetInput) => {
     if (!x) return;
     setBusy(true);
     setError(null);
@@ -315,44 +302,34 @@ export function Gym({
       // A corrected set goes back to its own place; a new one after the last.
       const position =
         fix?.position ?? x.done.reduce((m, d) => Math.max(m, d.position + 1), 0);
-      const err = await actions.tick(x.entryId, position, input, {
-        startedAt,
-        assumed: opts.assumed === true,
-      });
+      const err = await actions.tick(x.entryId, position, input, { startedAt });
       if (err) {
         setError(err);
         setPhase({ kind: "idle" });
-        setAuto(false);
         return;
       }
-      // The next exercise and the rest: a superset's partner, or as before.
+      // The next exercise and the rest.
       const { next, ...rest } = afterSet(exercises, at, !!input.warmup, session);
       const finished = next !== at;
-      if (!opts.assumed) {
-        clearTimeout(undoTimer.current);
-        setUndo({
-          entryId: x.entryId,
-          position,
-          text:
-            (input.warmup ? "Riscaldamento salvato" : "Serie salvata") + " · " + x.name,
-        });
-        undoTimer.current = setTimeout(() => setUndo(null), 5000);
-      }
-      if (next === -1) {
-        setAuto(false);
-        setPhase({ kind: "idle" });
-      } else setPhase({ kind: "rest", from: Date.now(), ...rest });
+      clearTimeout(undoTimer.current);
+      setUndo({
+        entryId: x.entryId,
+        position,
+        text: (input.warmup ? "Riscaldamento salvato" : "Serie salvata") + " · " + x.name,
+      });
+      undoTimer.current = setTimeout(() => setUndo(null), 5000);
+      if (next === -1) setPhase({ kind: "idle" });
+      else setPhase({ kind: "rest", from: Date.now(), ...rest });
       if (finished && next !== -1) setAt(next);
     } catch {
       setError("Non è stato salvato. Riprova.");
-      setAuto(false);
       setPhase({ kind: "idle" });
     } finally {
       setBusy(false);
     }
   };
 
-  // The clock's transitions: setup → set; in auto mode set → saved, rest → next set.
+  // The clock's transitions: setup → set; a rest's end beeps.
   const elapsedPhase =
     now !== null && phase.kind !== "idle" ? (now - phase.from) / 1000 : 0;
   // One side at a time: which part of the set the clock is in.
@@ -376,41 +353,18 @@ export function Gym({
       startClock(Date.now());
       setPhase({ kind: "set", from: Date.now(), seconds: x?.setS ?? null });
     } else if (
-      auto &&
-      phase.kind === "set" &&
-      phase.seconds !== null &&
+      phase.kind === "rest" &&
       elapsedPhase >= phase.seconds &&
-      !busy &&
-      values.current
-    ) {
+      elapsedPhase < phase.seconds + 0.6
+    )
       signal();
-      void tick(values.current, { assumed: true });
-    } else if (phase.kind === "rest" && elapsedPhase >= phase.seconds) {
-      if (auto && x) {
-        signal();
-        startClock(Date.now());
-        setPhase({ kind: "set", from: Date.now(), seconds: x.setS });
-      } else if (elapsedPhase < phase.seconds + 0.6) signal();
-    }
-    // `tick` and `x` change with every render; the clock drives this effect.
+    // `x` changes with every render; the clock drives this effect.
   }, [now]);
 
   const begin = () => {
     if (!x) return;
     if (x.setupS > 0) setPhase({ kind: "setup", from: Date.now(), seconds: x.setupS });
     else {
-      startClock(Date.now());
-      setPhase({ kind: "set", from: Date.now(), seconds: x.setS });
-    }
-  };
-  const toggleAuto = () => {
-    if (auto) {
-      setAuto(false);
-      return;
-    }
-    setAuto(true);
-    // In auto mode no setup delay: the set's clock starts now unless a rest is running.
-    if (phase.kind !== "rest" && x) {
       startClock(Date.now());
       setPhase({ kind: "set", from: Date.now(), seconds: x.setS });
     }
@@ -533,7 +487,6 @@ export function Gym({
               const vs = d ? vsProposedText(d, plan) : "";
               const meta = d
                 ? [
-                    d.assumed ? "presunta" : "",
                     d.restBeforeS !== null ? "riposo prima " + clock(d.restBeforeS) : "",
                     d.rir != null ? "RIR " + d.rir : "",
                     vs,
@@ -546,7 +499,7 @@ export function Gym({
                     : phase.kind === "setup"
                       ? "in posizione"
                       : "adesso"
-                  : k === slots - 1 && !auto
+                  : k === slots - 1
                     ? "ultima: ti chiederò il RIR"
                     : "";
               return (
@@ -584,7 +537,6 @@ export function Gym({
               sideS={x.sideS}
               started={session.startedAt !== null}
               leftMin={session.leftMin}
-              auto={auto}
               onStop={() => setPhase({ kind: "idle" })}
             />
           )}
@@ -600,7 +552,7 @@ export function Gym({
               }
               timed={timed(x.pattern)}
               dumbbells={x.dumbbells}
-              askRir={lastSet && !auto && warmNext.length === 0}
+              askRir={lastSet && warmNext.length === 0}
               warmup={warmNext.length > 0}
               start={
                 fix ??
@@ -612,39 +564,12 @@ export function Gym({
               }
               busy={busy}
               running={phase.kind === "set" || phase.kind === "setup"}
-              onValues={(v) => {
-                values.current = v;
-              }}
               onBegin={begin}
               onTick={(v) => {
                 setFix(null);
                 void tick(v);
               }}
             />
-          )}
-          {!session.done && (
-            <div className="k-stack g1">
-              <Field
-                key={auto ? "auto" : "manual"}
-                name="mode"
-                label="Tempi"
-                type="choice"
-                required
-                defaultValue={auto ? "auto" : "manual"}
-                options={[
-                  { value: "auto", label: "li conta l’app" },
-                  { value: "manual", label: "li avvio io" },
-                ]}
-                onChange={(m) => {
-                  if ((m === "auto") !== auto) toggleAuto();
-                }}
-              />
-              <span className="k-help">
-                {auto
-                  ? "Serie e riposi partono da soli e ogni serie si segna come proposta («presunta»): la confermi a fine allenamento."
-                  : "Niente parte da solo: «Inizia» avvia la serie, «Serie fatta» la segna e fa partire il riposo."}
-              </span>
-            </div>
           )}
           {!session.done && (
             <ContextPills
@@ -698,8 +623,6 @@ export function Gym({
         query={query}
         found={found}
         swapping={poi.swapping}
-        current={x ?? null}
-        onPair={poi.pair}
         onQuery={setQuery}
         onGo={goTo}
         onSkip={poi.skip}

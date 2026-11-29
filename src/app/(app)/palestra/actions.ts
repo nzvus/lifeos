@@ -15,11 +15,9 @@ import { logicalDay } from "@/core/engines/time";
 import {
   addExercise,
   checkSet,
-  confirmSets,
   finishSession,
   reopenSession,
   reorderExercises,
-  setSuperset,
   substituteExercise,
   saveRoutineFromSession,
   readExercises,
@@ -66,14 +64,13 @@ export async function startGym(routineId: string): Promise<void> {
 
 /**
  * Saves a set. `timing.startedAt` is when it began (epoch ms: after the
- * setup countdown, or auto mode's clock); `timing.assumed` marks auto
- * mode's sets, confirmed at «Fine».
+ * setup countdown).
  */
 export async function tickSet(
   entryId: string,
   position: number,
   input: SetInput,
-  timing: { startedAt?: number | null; assumed?: boolean } = {},
+  timing: { startedAt?: number | null } = {},
 ): Promise<string | null> {
   if (!UUID.test(entryId) || !Number.isInteger(position))
     return "Questa serie non c’è più.";
@@ -98,7 +95,6 @@ export async function tickSet(
         typeof timing.startedAt === "number" && Number.isFinite(timing.startedAt)
           ? new Date(timing.startedAt)
           : null,
-      assumed: timing.assumed === true,
     },
   );
   revalidatePath("/corpo/sessione", "layout");
@@ -156,12 +152,11 @@ export async function exerciseSettingsGym(
   return done;
 }
 
-/** Ends the session; its assumed sets are confirmed first (the person said so at «Fine»). */
+/** Ends the session. */
 export async function finishGym(sessionId: string): Promise<void> {
   if (!UUID.test(sessionId)) return;
   const owner = await requireOwner();
   const db = await getDb();
-  await confirmSets(db, owner, sessionId);
   await finishSession(db, owner, sessionId, new Date());
   revalidatePath("/", "layout");
   redirect("/oggi");
@@ -239,15 +234,4 @@ export async function swapGym(
   );
   revalidatePath("/corpo/sessione", "layout");
   return before;
-}
-
-/** «In superserie con…» or «Togli la superserie» (session.md §5.2). */
-export async function pairGym(
-  entryId: string,
-  partnerId: string | null,
-): Promise<boolean> {
-  if (!UUID.test(entryId) || (partnerId !== null && !UUID.test(partnerId))) return false;
-  const done = await setSuperset(await getDb(), await requireOwner(), entryId, partnerId);
-  revalidatePath("/corpo/sessione", "layout");
-  return done;
 }

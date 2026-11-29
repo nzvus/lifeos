@@ -2,10 +2,9 @@
 /**
  * Gym mode's next set (V-05): the steppers filled with E6's proposal,
  * «Riscaldamento», «Per manubrio», RIR on the last set only, «Inizia» and
- * «Serie fatta». Drawn again after each tick; the current values go up
- * through onValues (auto mode saves them when the set's clock ends).
+ * «Serie fatta». Drawn again after each tick.
  */
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { F, Field } from "@lifeos/kit";
 import type { SetInput } from "@/core/training/write";
 import { kgStep } from "./present";
@@ -27,7 +26,6 @@ export function SetForm({
   start,
   busy,
   running,
-  onValues,
   onBegin,
   onTick,
 }: {
@@ -39,7 +37,6 @@ export function SetForm({
   start: { reps: number | null; loadKg: string | null; durationS: number | null } | null;
   busy: boolean;
   running: boolean;
-  onValues: (v: SetInput) => void;
   onBegin: () => void;
   onTick: (input: SetInput) => void;
 }) {
@@ -67,9 +64,6 @@ export function SetForm({
     warmup,
     perDumbbell: perDb,
   };
-  useEffect(() => {
-    onValues(input);
-  });
   return (
     <div className="k-stack g3">
       <div className="k-chips">

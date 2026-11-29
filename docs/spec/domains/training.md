@@ -69,7 +69,7 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   time, at least 30 s. Each side is timed on the set's clock. [TRAIN-05, TRAIN-31, TRAIN-32,
   tr §5.4] — Today: built (`unilateralRests`).
 - **TR-14** Superset (agonist–antagonist only, no shared muscle group): A, B after 15 s, then
-  the longer of the two rests. [TRAIN-08, se §5.2, Zhang 2025] — Today: built (`superset.ts`).
+  the longer of the two rests. [TRAIN-08, se §5.2, Zhang 2025] — Today: deleted 29 Nov (change 2026-11-29-gym, Q-102 (a)); the row leaves at the archive.
 - **TR-15** **Start delay** (manual mode): «Inizia» runs the exercise's setup countdown
   (editable per exercise), then the set starts; the stored start is the end of the delay.
   [TRAIN-13, TRAIN-32] — Today: built (`Gym.tsx` `begin`, `ExerciseSettings.tsx`).
@@ -77,12 +77,12 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   exercise's median of timed sets, ≥ 5; else his, ≥ 5; else 3,5 s); one side: 2 × side +
   between sides. At the end: beep + vibration → rest countdown → next set; a 3-2-1 cue before
   the set; Wake Lock re-asked on return. One tap corrects the reps. [TRAIN-12, TRAIN-32,
-  TRAIN-03, E6] — Today: partial (all but the 3-2-1 cue).
+  TRAIN-03, E6] — Today: deleted 29 Nov (change 2026-11-29-gym, Q-102 (a)); the row leaves at the archive.
 - **TR-17** Auto-mode sets are **presunte** (MOD-12, confidence 0,3): stored unconfirmed, out
   of history, proposals, trend, records and voto until «Conferma e finisci» in the summary.
   A set left running over 3 × its expected length becomes «da controllare», not presunta.
-  [c09, TRAIN-03, TRAIN-11, tr §7] — Today: partial (`write.ts` `done` false + `confirmSets`,
-  history reads confirmed only; «da controllare» not built, a reload just drops the set clock).
+  [c09, TRAIN-03, TRAIN-11, tr §7] — Today: deleted 29 Nov (change 2026-11-29-gym, Q-102 (a)); the row
+  leaves at the archive. The `done` column stays: a ticked set is done, history reads done only.
 - **TR-18** A break > 3 × the planned rest and > 10 min is flagged, not counted as a rest.
   [TRAIN-26] — Today: not built.
 

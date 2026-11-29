@@ -50,7 +50,7 @@ export type ExerciseAdvice = {
   trend: Trend;
   secPerRep: number;
   setupS: number;
-  /** The first proposed set's expected seconds (auto mode's set timer); unilateral: both sides. */
+  /** The first proposed set's expected seconds (the set clock's «prevista»); unilateral: both sides. */
   setS: number | null;
   /** Unilateral: one side's seconds and the change between sides. */
   sideS: number | null;

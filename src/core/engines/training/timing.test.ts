@@ -110,7 +110,7 @@ describe("rests from the person's habit", () => {
 });
 
 describe("timing", () => {
-  it("auto mode: 10 reps at 4.2 s a rep is 42 s with no setup; manual waits its setup (test 7)", () => {
+  it("10 reps at 4.2 s a rep is 42 s with no setup; with a setup it waits it (test 7)", () => {
     const timed = [{ reps: 10, seconds: 42 }];
     expect(expectedSetS({ reps: 10, role: "compound", timed, setupS: 0 })).toEqual({
       seconds: 42,

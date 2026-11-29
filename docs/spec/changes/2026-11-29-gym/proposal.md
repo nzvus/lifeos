@@ -73,8 +73,11 @@ The picture: `LIFEOS/review/2026-11-29/gym/picture.html` (blocks A–H; generato
 - The live ciclo «PPLCR»: Push · Legs · Riposo · Pull · Riposo.
 - Set 37 s (median of 630), rest 82 s (423), change of exercise 90 s (169), warm-up rest 59 s.
 - Warm-ups: a ramp proposed on 124 exercises, done on 42, none on 82.
-- Auto mode: no set with `done` false; no `superset` value; `setupS` on 1 exercise, `restS`
-  on none; `readiness` on 3 sessioni.
+- Auto mode: no set with `done` false **in a live sessione**; no `superset` value; `setupS`
+  on 1 exercise, `restS` on none; `readiness` on 3 sessioni. *Corrected at task 4 (counted
+  again before the delete):* 509 of the 1.676 sets are `done` false — all in sessioni
+  «previsto» that are in the cestino (the imported plan's sets, none with an end time), so
+  not auto mode's. The column has that second use and stays.
 - The runs: span = serie on 1, 4, 18 Oct; span 1 min against 63 and 49 min on 22, 28 Oct.
 - In the code: the cube exists (`session-cube.ts`, kit `Cube`) and draws proposed sets
   dashed; the gym page already builds a session `box` shown at its foot («La sessione
@@ -139,6 +142,17 @@ Piano is an obsolete page (rule 12): the tile goes where the ciclo shows on a cu
 (the gym's start, the scheda's box), found at task 7. (3) OBJ-16 «attività» (a span of
 work or study, put away) and TR-40's «attività» (a cardio bout) share a word: named at
 task 8, his to settle there.
+
+## 7. Built
+- **Task 4 (Q-102), 29 Nov.** Out: the «Tempi» choice and auto mode's chain (`Gym.tsx`),
+  «presunta» (the row's word, the summary's alert, «Conferma e finisci», the glossary line),
+  `confirmSets`, the superset (`superset.ts`, `setSuperset`, `pairGym`, the two «⋯» actions,
+  the row's «in superserie con»). `afterSet` without the pair lives in `gym-parts.tsx` with
+  its test (TR-12). `saveSet` always writes `done` true. `Gym.tsx` 787 → 710 lines. No
+  migration; nothing of his data is touched (0 `superset` values; the 509 not-done sets are
+  in the cestino and are read by nothing). Kept for task 6: «Inizia» and its countdown
+  (TR-15), «Come ti senti» as a section, `ExerciseSettings`, `window.confirm`. Undo:
+  `git revert` of the commit «feat(gym): auto mode and the superset deleted».
 
 ## Questions for stop A (answered: §6)
 Q-101 the gym's shape · Q-102 what leaves · Q-103 the proposals · Q-104 the run · Q-105 Legs.

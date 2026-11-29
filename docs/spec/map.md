@@ -122,11 +122,11 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 |---|---|---|---|---|
 | `features/training/ActivitySheet.tsx` | 130 | Field | 1 input, 1 form | 1 |
 | `features/training/ExerciseSettings.tsx` | 75 | Field | — | 1 |
-| `features/training/Gym.tsx` | 788 | Box, Field, PageHeader | — | 1 |
-| `features/training/GymClock.tsx` | 87 | Timer | — | 1 |
-| `features/training/NextList.tsx` | 199 | Box | 1 input | 1 |
+| `features/training/Gym.tsx` | 711 | Box, Field, PageHeader | — | 1 |
+| `features/training/GymClock.tsx` | 85 | Timer | — | 1 |
+| `features/training/NextList.tsx` | 157 | Box | 1 input | 1 |
 | `features/training/RoutineComposer.tsx` | 121 | Banner, Composer, Field, PageHeader | — | 5 |
-| `features/training/SetForm.tsx` | 161 | Field | — | 1 |
+| `features/training/SetForm.tsx` | 155 | Field | — | 1 |
 
 ## 3. Controls made by hand
 `<input>`, `<select>`, `<textarea>`, `<form>` and `<button>` written in a screen instead of a kit piece
@@ -145,7 +145,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `features/progress/WeightsForm.tsx` | 1 | 0 | 0 | 1 | 2 | 1 |
 | `features/food/MealWhen.tsx` | 2 | 0 | 0 | 0 | 1 | 0 |
 | `features/training/ActivitySheet.tsx` | 1 | 0 | 0 | 1 | 1 | 0 |
-| `features/training/NextList.tsx` | 1 | 0 | 0 | 0 | 7 | 0 |
+| `features/training/NextList.tsx` | 1 | 0 | 0 | 0 | 5 | 0 |
 | `features/account/FromV1.tsx` | 1 | 0 | 0 | 0 | 1 | 0 |
 | `features/account/SettingsForm.tsx` | 0 | 0 | 0 | 1 | 1 | 0 |
 | `features/food/IntakeForm.tsx` | 0 | 0 | 0 | 1 | 1 | 0 |
