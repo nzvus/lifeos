@@ -546,10 +546,58 @@ one screen of 640 — to be measured on the build, not trusted from here.
 5. «Two things a tile» against «0:52 di 1:34» and «11 × 60 kg»: each is read here as one
    value. His to say (Q-114).
 
+## 14. His word on Q-110 and Q-114 (29 Nov night; verbatim, whole)
+«Per quanto riguarda la domanda Q110, non trovo assolutamente il senso di mettere il
+blocco A. Ovviamente il blocco B, cioè il resto, va bene, però bisogna creare una cosa di
+controllo, fare in modo che lo sfondo principale sia B, G, H, eccetera. Anche C
+evidentemente, però l'unica cosa che terrei veramente è B, magari leggermente modificata.
+Anche H ovviamente sì, però D, C, F vanno rifatti perché riguardano tutto il controllo.
+Magari hanno anche delle informazioni di altre cose, però va fatto uno studio un po' più
+di priorità, eccetera. Per quanto riguarda la 114, in generale, due cose: a meno che non
+siano tile nelle tile, se c'è bisogno di fare più di due righe, vuol dire che bisogna
+mettere un'altra tile dentro la tile. Perché tre righe no. Non so se va fatta una regola
+a proposito, può essere. Non dico che non ci debbano essere necessariamente eccezioni,
+però solitamente fa schifo altrimenti. Quindi a meno che ci siano più righe che sono in
+realtà fatte di tile, allora se è testo libero massimo due righe. Poi generalmente, in
+generale, spaziare per bene, non lo so, che sia ben leggibile, tutte queste cose.»
+And, on the report's last line: «quando mi dici di cambiare chat, mi devi ovviamente anche
+dire prima se devo risponderti in questa chat alle domande che mi hai posto oppure posso
+rispondere nella prossima, perché non capisco alle volte.» (memory
+say-when-to-change-chat, corrected.)
+
+**Read as (Claude):**
+1. **Q-110 is neither (a) nor (b) whole.** *The ground of the screen is the reading
+   part*: **B** the cube («l'unica cosa che terrei veramente», «magari leggermente
+   modificata»), **H** the voto's row («ovviamente sì»), **G** the exercises' chips
+   («lo sfondo principale sia B, G, H»).
+2. **A**: «non trovo assolutamente il senso di mettere il blocco A» — read as: the page's
+   header («‹ Oggi», «Palestra», the hour) has no place on this screen; it goes, as A
+   proposed. *The other reading* — that he sees no sense in A's proposal itself — is not
+   taken, since §10 already said «viene sprecato spazio in alto per la freccia… e per i
+   titoli»; named back to him in the report, one line.
+3. **C, D, F are redone, as one thing: the control.** «Bisogna creare una cosa di
+   controllo… D, C, F vanno rifatti perché riguardano tutto il controllo»: the set's
+   numbers, the clock and the keys are not three rows of the box's tiles with − / +
+   added; they are one control layer over the ground, designed whole. The dock's step
+   tile dropped into a row is not the answer.
+4. *The control also informs*: «magari hanno anche delle informazioni di altre cose» — a
+   control may carry facts (the last time, the record, what is next), by priority.
+5. **A priority study first**: «va fatto uno studio un po' più di priorità» (VIS-110) —
+   what the control holds, in what order, how large, how far apart, for each state
+   (prima · serie · pausa · the last set · a past set lit). Before any piece.
+6. **E** (the comparison at rest) he does not name: it falls under 4, placed by the study.
+7. **Q-114: a rule, with named exceptions** (his «può essere» read as yes, Claude's pick;
+   undo: the delta's VIS-111 line). *Free text in a tile is two lines at most. A tile
+   that needs more holds tiles: each further line is a tile inside it. Three lines of
+   text, never. Well spaced, legible.* Stricter than memory rule 04's «three lines in a
+   thin tile», which it replaces. An exception is named where it is made, never silent.
+**What stands for the build:** the whole screen; the sessione's look; B, G, H as built in
+e55be759; Q-111 (a), Q-112 (a), Q-113 (a). **What is open:** the control (§15, to write:
+the priority study), shown as real pieces before the screen.
+
 ## Questions for stop B
-Q-106…Q-109 are answered by §9 and §10. **Open (BACKLOG «Needs your answer»):** Q-110,
-reopened by §12, asked again on §13's page · Q-114 «two things a tile». Q-111…Q-113 stand
-as (a) by his «yc».
+Q-106…Q-114 are answered (§9, §10, §12, §14). Next: the control's priority study (§15),
+its own stop A.
 
 ## Questions for stop A (answered: §6)
 Q-101 the gym's shape · Q-102 what leaves · Q-103 the proposals · Q-104 the run · Q-105 Legs.
@@ -564,5 +612,7 @@ script is asked apart).
 - **Stop B:** the real gym screen as photos at 390/360/320, each state, with the replay's
   numbers before and after. *Shown twice on 29 Nov, refused twice (§9, §10).*
 - **Stop A of the screen (the usability study, §11):** refused as drawn (§12).
-- **Stop A again (the standards, §13):** his word on Q-110 and Q-114 on the lettered
-  photo; then the pieces C and D in `/kit`, then the screen; stop B.
+- **Stop A again (the standards, §13):** passed in part 29 Nov (§14): the ground is B, G,
+  H; the control is redone.
+- **Stop A of the control (§15, the priority study):** his word on it, shown on real
+  pieces; then its piece in `/kit`, then the screen; stop B.

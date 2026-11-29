@@ -12,18 +12,18 @@ and TR-31 (the reps rule) got their text at task 5, picked by the replay (propos
 - **PAT-63** (patterns.md, Z3; OBJ-77, REL-58) **Timer** capture for interval types (set,
   rest, run, study): states, saved instants, resume after closing; without network the voci
   wait on the phone and leave by themselves when it returns, shown «da inviare». **A live
-  activity takes the whole screen** (his 29 Nov, stop B: «tutto lo schermo con robe di
-  scorrimento, priorità per quello… non solo in una tile»): its parts down the page, each as
-  large as its priority asks, the page scrolling — never one Box, never a form. In order:
-  the clock (the kit `Timer`, the largest thing); the set of now or the next one, its load
-  and reps as tiles held to change (PAT-13); at rest the serie just done against the last
-  time and the record (ACT-14); the session's cube, zoomed on the esercizio of now
-  (PAT-106: done solid, proposed dashed, the last time behind) — a tap on a bar changes that
-  serie (ACT-13), a tap on another esercizio goes there; the voto so far; what came before;
-  the other verbs in one sideways row. **The one primary is fixed at the foot**, under the
-  thumb, always in view («Serie fatta» · the next set). The pieces are the box's approved
-  ones given the page's room (PRD-30): the place sizes them, it draws nothing. No dots row,
-  no «Da fare» list, no auto mode. [Q-101 (a) as answered again at stop B]
+  activity takes the whole screen, in its type's own look** (his 29 Nov, §9, §12, §14:
+  «tutto lo schermo» · «riprendere lo stile del tipo, aggiungere una UI più da controllo,
+  da sessione live e basta» · «lo sfondo principale sia B, G, H»): no page header, no
+  section title. **The ground** is what the type's Box shows — for a sessione the cube
+  (PAT-106: done solid, proposed dashed, the last time behind; a tap on a bar lights that
+  serie, ACT-13), the exercises' chips (a tap goes there) and the voto's row. **The
+  control** is one thing over it, designed whole by priority (VIS-110): the clock, the
+  lit set's numbers, the one primary and the other verbs, with the facts a hand needs
+  beside them. Its controls are the kit's size (VIS-05: drawn small, touched at 44),
+  never enlarged; every text in a tile (VIS-111). No dots row, no «Da fare» list, no auto
+  mode. *The control's parts and order: after its priority study (proposal §15), his
+  word.* [Q-101 (a) as answered at stop B, then §12 and §14]
 - **TR-03** (domains/training.md §1, Z5; OBJ-06) **Warm-ups are generated**, skippable. An
   exercise he did at least four times gets a ramp only when he did one in at least half of
   its last four times. An exercise with fewer past times: a ramp when no exercise done
@@ -67,6 +67,11 @@ and TR-31 (the reps rule) got their text at task 5, picked by the replay (propos
   la tolgo?»): a tap takes the step out of the ciclo, «Annulla» puts it back; refused, it
   is not offered again for that step until it is done once. A food blocco keeps the old
   measure (saltato or not done on ≥ 75 % of its days in 4 weeks). [Q-105 (a)]
+- **VIS-111** (visual.md, Z3) adds, after «A tile fills its row or fits the tiles beside it
+  (W-12).»: **Free text in a tile is two lines at most; a tile that needs more holds tiles —
+  each further line is a tile inside it; three lines of text, never. Well spaced, legible.**
+  An exception is named where it is made. [his 29 Nov, gym proposal §14: «a meno che non
+  siano tile nelle tile… tre righe no… se è testo libero massimo due righe»; Q-114]
 - **OBJ-77**, **ACT-13**, **ACT-14** — rewritten in `orca/` (a whole screen; a serie changed
   on its tiles or its bar; the comparison as tiles at rest).
 - **ATT-20** | OBJ-05 | prontezza — one tile in the box's head, no section (Q-102 (a)); its
