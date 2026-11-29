@@ -5,8 +5,13 @@
  * today, sideways, none with a fixed place or width. A chip is its drawing, its name, the
  * count now when it has one, and what a tap adds; a tap logs. A chip that holds a count is
  * also typed whole: held (his §241 (e), `useHold`; the keyboard: the menu key), the count is a
- * field where it is (PAT-13, `MisuraNumber`). The last chip opens what he edits. The kit knows
- * no type (PAT-81): names, counts and what a tap does are the caller's.
+ * field where it is (PAT-13, `MisuraNumber`).
+ *
+ * The edit is the strip itself (his «yc» on Q-98 (a), 29 Nov; rule 05: no pop-up): its chip is
+ * held at the strip's right edge, outside the sideways row (VIS-110: never at a row's end);
+ * on, every chip is a group — «‹» one place earlier, its name, «×» out — and above the strip
+ * sit what is outside, each led by «+», and each thing's step as a tile (− n +). The kit
+ * knows no type (PAT-81): names, counts and what a tap does are the caller's.
  */
 import { useState, type ReactNode } from "react";
 import { Glyph } from "./Glyph";
@@ -31,6 +36,48 @@ export type DockChip = {
   whole?: { value: number; save: (value: number) => Promise<string | null> };
   /** Already the field (the gallery's held state). */
   open?: boolean;
+};
+
+/** A thing of the edit: in the dock or outside it. */
+export type DockThing = {
+  key: string;
+  of?: GlyphOf;
+  name: string;
+  /** What a tap of its chip adds («1 capsula»), said quieter on a thing outside. */
+  step?: string;
+};
+
+/** A thing's step as a tile: its name, the step now, one notch down and up (none at its end). */
+export type DockStepTile = {
+  key: string;
+  label: string;
+  shown: string;
+  less?: { aria: string; onClick: () => void };
+  more?: { aria: string; onClick: () => void };
+};
+
+export type DockEdit = {
+  /** The chip's word at rest («Modifica») and while the edit is on («Fatto»). */
+  label: string;
+  done: string;
+  on: boolean;
+  onToggle: () => void;
+  /** What is in the dock, in order, and what he could put in. */
+  inside: readonly DockThing[];
+  outside: readonly DockThing[];
+  steps: readonly DockStepTile[];
+  onBack: (key: string) => void;
+  onOut: (key: string) => void;
+  onPut: (key: string) => void;
+  /** The three rows' names and each act's, said whole for a screen reader. */
+  words: {
+    inside: string;
+    outside: string;
+    steps: string;
+    back: (name: string) => string;
+    out: (name: string) => string;
+    put: (name: string) => string;
+  };
 };
 
 function Chip({ c }: { c: DockChip }) {
@@ -82,6 +129,90 @@ function Chip({ c }: { c: DockChip }) {
   );
 }
 
+/** A chip of the strip while he edits: «‹» (never on the first), its name, «×». */
+function Placed({ t, first, edit }: { t: DockThing; first: boolean; edit: DockEdit }) {
+  return (
+    <span className="k-chip k-dockchip placed" role="group" aria-label={t.name}>
+      {!first && (
+        <button
+          type="button"
+          className="k-dockact"
+          aria-label={edit.words.back(t.name)}
+          onClick={() => edit.onBack(t.key)}
+        >
+          <Glyph of={{ ui: "back" }} size="s" />
+        </button>
+      )}
+      {t.of && <Glyph of={t.of} size="s" />}
+      <span className="k-dockn">{t.name}</span>
+      <button
+        type="button"
+        className="k-dockact"
+        aria-label={edit.words.out(t.name)}
+        onClick={() => edit.onOut(t.key)}
+      >
+        <Glyph of={{ ui: "close" }} size="s" />
+      </button>
+    </span>
+  );
+}
+
+/** What the edit adds above the strip: each step as a tile, then what is outside. */
+function Above({ edit }: { edit: DockEdit }) {
+  return (
+    <>
+      {edit.steps.length > 0 && (
+        <div className="k-dockrow" role="group" aria-label={edit.words.steps}>
+          {edit.steps.map((s) => (
+            <span key={s.key} className="k-docktile">
+              <span className="k-factlabel">{s.label}</span>
+              <span className="k-step" role="group" aria-label={s.label}>
+                <button
+                  type="button"
+                  aria-label={s.less?.aria ?? s.label}
+                  disabled={!s.less}
+                  onClick={s.less?.onClick}
+                >
+                  −
+                </button>
+                <span className="v" aria-live="polite">
+                  {s.shown}
+                </span>
+                <button
+                  type="button"
+                  aria-label={s.more?.aria ?? s.label}
+                  disabled={!s.more}
+                  onClick={s.more?.onClick}
+                >
+                  +
+                </button>
+              </span>
+            </span>
+          ))}
+        </div>
+      )}
+      {edit.outside.length > 0 && (
+        <div className="k-dockrow" role="group" aria-label={edit.words.outside}>
+          {edit.outside.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              className="k-chip k-dockchip put"
+              aria-label={edit.words.put(t.name)}
+              onClick={() => edit.onPut(t.key)}
+            >
+              <Glyph of={{ ui: "add" }} size="s" />
+              {t.of && <Glyph of={t.of} size="s" />}
+              <span className="k-dockn">{t.name}</span>
+              {t.step && <span className="k-meta">{t.step}</span>}
+            </button>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
 export function Dock({
   label,
   chips,
@@ -91,22 +222,39 @@ export function Dock({
   /** The strip's name for a screen reader («Al volo»). */
   label: string;
   chips: readonly DockChip[];
-  /** What he edits: the chip's word and what it opens. */
-  edit?: { label: string; onClick: () => void };
-  /** What belongs to the strip and is drawn outside its row: the edit's sheet, the toast. */
+  /** What he edits, in place: the strip turns into its own edit. */
+  edit?: DockEdit;
+  /** What belongs to the strip and is drawn outside its row: the toast. */
   children?: ReactNode;
 }) {
   if (chips.length === 0 && !edit) return null;
+  const on = !!edit?.on;
   return (
-    <div className="k-dock" aria-label={label}>
+    <div className={"k-dock" + (on ? " editing" : "")} aria-label={label}>
       {children}
-      <div className="k-dockrow">
-        {chips.map((c) => (
-          <Chip key={c.key} c={c} />
-        ))}
+      {edit && on && <Above edit={edit} />}
+      <div className="k-dockbar">
+        {edit && on ? (
+          <div className="k-dockrow" role="group" aria-label={edit.words.inside}>
+            {edit.inside.map((t, i) => (
+              <Placed key={t.key} t={t} first={i === 0} edit={edit} />
+            ))}
+          </div>
+        ) : (
+          <div className="k-dockrow">
+            {chips.map((c) => (
+              <Chip key={c.key} c={c} />
+            ))}
+          </div>
+        )}
         {edit && (
-          <button type="button" className="k-chip k-dockedit" onClick={edit.onClick}>
-            {edit.label}
+          <button
+            type="button"
+            className="k-chip k-dockedit"
+            aria-pressed={on}
+            onClick={edit.onToggle}
+          >
+            {on ? edit.done : edit.label}
           </button>
         )}
       </div>

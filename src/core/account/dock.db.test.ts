@@ -7,12 +7,14 @@ import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import {
   cleanPins,
   cleanStep,
+  dockBack,
   dockLeft,
   dockRow,
   DOCK_MAX,
   DOCK_STEP,
   readDock,
   saveDock,
+  stepBy,
   usualADay,
 } from "./dock";
 
@@ -110,6 +112,24 @@ describe("the dock he edits (PAT-99)", () => {
       id(2),
       "steps",
     ]);
+  });
+
+  it("the edit in place (Q-98 (a)): «‹» moves a thing one place earlier, the first stays", () => {
+    expect(dockBack(["a", "b", "c"], "c")).toEqual(["a", "c", "b"]);
+    expect(dockBack(["a", "b", "c"], "b")).toEqual(["b", "a", "c"]);
+    expect(dockBack(["a", "b", "c"], "a")).toEqual(["a", "b", "c"]);
+    expect(dockBack(["a", "b"], "z")).toEqual(["a", "b"]);
+  });
+
+  it("the edit in place (Q-98 (a)): a step moves a notch inside its range, never past it", () => {
+    const s = { steps: 500, water: 250 } as const;
+    expect(stepBy(s, "steps", 1)).toEqual({ steps: 600, water: 250 });
+    expect(stepBy(s, "steps", -1)).toEqual({ steps: 400, water: 250 });
+    expect(stepBy({ ...s, steps: 100 }, "steps", -1)).toBeNull();
+    expect(stepBy({ ...s, steps: 5000 }, "steps", 1)).toBeNull();
+    expect(stepBy(s, "water", 1)).toEqual({ steps: 500, water: 500 });
+    expect(stepBy(s, "water", -1)).toBeNull();
+    expect(stepBy({ ...s, water: 500 }, "water", 1)).toBeNull();
   });
 
   describe("kept in his settings", () => {

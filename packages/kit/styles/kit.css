@@ -4849,8 +4849,9 @@ button.k-link {
 .k-anchor {
   display: contents;
 }
-/* The dock (PAT-99): one strip stuck above the bar, the water's steps and his pins, sideways.
-   ⊕ and the toast rise by its height (52 px: 36 px controls in a 44 px row, VIS-85). */
+/* The dock (PAT-99): one strip stuck above the bar, a chip for each thing still worth a tap,
+   sideways. ⊕ and the toast rise by its height (52 px: 36 px controls in a 44 px row, VIS-85).
+   Its edit is the strip itself (Q-98 (a)): the rows it adds open above, the strip stays put. */
 .k-page > .k-dock {
   position: sticky;
   bottom: var(--nav-h, 65px);
@@ -4894,8 +4895,87 @@ button.k-link {
 .k-dockchip.editing {
   cursor: default;
 }
+/* the strip and the edit's chip: the chip is held at the right edge, outside the sideways row
+   (VIS-110: an action never at a row's end, where it moves with the row's length) */
+.k-dockbar {
+  display: flex;
+  align-items: center;
+}
+.k-dockbar > .k-dockrow {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-inline-end: 8px;
+}
 .k-dockedit {
+  flex: none;
+  margin-inline-end: 16px;
   color: var(--herb);
+}
+/* the rows the edit adds above the strip: 44 from one to the next, so no touch covers another */
+.k-dock.editing {
+  /* its tiles' shade, the one of every tile (§281) */
+  --vtile: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.k-dock.editing > .k-dockrow {
+  padding-block: 6px;
+}
+/* a chip of the strip while he edits (Q-98 (a)): «‹» · its name · «×», each act touched at 44 */
+.k-dockchip.placed {
+  gap: 0;
+  padding: 0 0 0 12px;
+  cursor: default;
+}
+.k-dockchip.placed:has(> .k-dockact:first-child) {
+  padding-inline-start: 0;
+}
+.k-dockchip.placed > .k-glyph {
+  margin-inline-end: 4px;
+}
+.k-dockact {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch);
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+/* 44 high around the 30 inside the chip's border (PRD-12) */
+.k-dockact::before,
+.k-docktile > .k-step > button::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--ctl-dense) - 2px - var(--touch)) / 2) 0;
+}
+/* a thing outside the dock: its chip led by «+», in the colour of adding */
+.k-dockchip.put > .k-glyph.ui {
+  color: var(--herb);
+}
+/* a thing's step as a tile: its name small above, − n + (the kit's stepper, drawn small) */
+.k-dockrow > .k-docktile {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  padding-top: 4px;
+  border-radius: 8px;
+  background: var(--vtile);
+  text-align: center;
+}
+/* the stepper is the tile's value: no frame of its own inside the tile */
+.k-docktile > .k-step {
+  grid-template-columns: var(--touch) minmax(0, 1fr) var(--touch);
+  border: 0;
+  background: transparent;
+}
+.k-docktile > .k-step > button:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 /* The dock is the page's last child: the room kept for ⊕ goes to what is above it, never under
    the dock (it floated 80 px over the bar on a short page, ⊕ fell on it; 14 Nov), and a short

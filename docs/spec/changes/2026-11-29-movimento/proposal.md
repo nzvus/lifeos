@@ -326,6 +326,51 @@ the focus on load and scrolled the page, so the six sheet photos had been retake
 `MisuraNumber` gets `still` (drawn open, never focused); the sheet photos are main's again,
 the dock's retaken, the toast's re-tinted by the longer page.
 
+## 9. Task 6c — «Modifica» in place: the plan (29 Nov, `ap`)
+**His word:** a new chat, the whole message: «ap». Read as the `/autopilot` skill: the open
+change's tasks in order (6c, 6b, 7, 8), Claude's picks where cheap, the looks shown at stop B.
+
+**Read whole for it:** both `CLAUDE.md`, the handoff, `design.md`, `kit.md`, `features.md`;
+this proposal, the delta, the tasks; kit `Dock.tsx` and its test, `Stepper`, `InPlace`,
+`FactRow`, `MisuraNumber`, `hold.ts`, `ChipRow`; `DayDock.tsx`, `dock-row.ts`, `dock.ts`,
+`oggi/dock-data.ts`, the gallery's `dock-sample.tsx`; the memories rule 04, rule 05,
+`kit-css-change-checklist`, `no-active-motion-on-touch`. **In part:** `patterns.md` (PAT-13,
+PAT-60, PAT-99, PAT-100, PAT-108), `visual.md` (VIS-85, VIS-110, VIS-111), `PlanBox.tsx`
+(`ActionRow`, `StepTile`), `kit.css` (the dock, the chip, `.k-step`, `.k-hrow`, the fact
+tile), `oggi/[[...day]]/actions.ts` (`saveDockPins`, `logSteps`), `e2e/layout.ts` (where
+the dock is named). **Not read:** `Timeline.tsx`, `add-data.ts`, `shelves.tsx` (task 6b's).
+
+**The lines it rests on.**
+- §8, Q-98 (a): «the strip turns into its own edit — each chip with «‹» and «×», what is
+  outside as «+» chips on a second row, the two steps as stepper tiles; the sheet goes».
+- VIS-110: «No action ever sits at the end of a list (it would move with the list's length
+  and fall out of reach)… an action on a list sits at its head, in the list's own row of
+  controls» — and §7's weak point 2: «Modifica» is the strip's last chip, off the screen
+  at 320.
+- Rule 05: «no pop-up… sideways rows never wrap». Rule 04: every fact a tile.
+- VIS-85: «act round 36 in a 44 row… icon 44 with aria label». `.k-step`: «drawn small
+  everywhere, narrow buttons, touched at 44» (his 20 Nov).
+- PAT-99: «each tap saves; all of it lives in his settings».
+- kit.md: «The kit knows no type: it takes labels, values and callbacks».
+
+**Options weighed.**
+1. *The edit as a second strip above, the chips left as they are.* Two rows saying the same
+   things (rule 03), and not what he approved («the strip itself turns»).
+2. *The edit chip first in the row.* VIS-110's letter, but the rarest action would take the
+   first place («the more often used… sit first»).
+3. **Taken:** the kit `Dock` gets an edit state. The strip's row stays where it is and its
+   chips become groups — «‹» (not on the first), drawing, name, «×»; **the edit's chip is
+   held at the strip's right edge, outside the sideways row** (always in reach, never
+   moving with the row's length: weak point 2), and reads «Fatto» while the edit is on. Above
+   the strip, only while editing: the things outside as chips led by «+», and above them
+   the two steps as tiles (name small above, − n +). Nothing covers the page; the strip
+   grows upwards. The rules of the edit are pure in `dock-row.ts` (`dockBack`, `stepBy`).
+   The sheet, its rows and their words are deleted.
+
+**Keeps:** PAT-99 (one strip, a chip leaves when done), PAT-13 (the passi held to type),
+VIS-85, VIS-110, rule 04, rule 05, Q-96, Q-97. **Changes:** PAT-99's «Today» (the edit in
+place). **Shown at stop B**, kit gallery first, photos before | after.
+
 ## Decided by Claude (cheap; undo by writing the other under the line)
 8. **Two taps in one minute are one reading** (the count at that minute), not two. Undo:
    store seconds on a reading and keep each tap.

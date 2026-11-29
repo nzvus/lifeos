@@ -6,24 +6,27 @@
  * leaves when its thing is done for the day (`core/account/dock` `dockLeft`: «una specie di
  * consiglio»). One tap logs, the toast says it with «Annulla». The passi (ACT-19, BD-40): a
  * tap is a new reading, the count shown plus his step; held, the count is typed whole.
- * «Modifica» opens what he edits: what is in the dock, its order, each step.
+ * «Modifica» turns the strip into its own edit (his «yc» on Q-98 (a); rule 05: no pop-up):
+ * what is in the dock and its order, what is outside, each step — saved as he goes.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-  Box,
   Dock,
   F,
-  FactRow,
-  Sheet,
   useToast,
   type DockChip,
+  type DockStepTile,
+  type DockThing,
   type GlyphOf,
 } from "@lifeos/kit";
 import {
   DOCK_STEPS,
   DOCK_WATER,
+  dockBack,
+  stepBy,
   STEPS_STEP,
   type Dock as DockPrefs,
+  type DockStep,
 } from "@/core/account/dock-row";
 import { common } from "@/i18n/common";
 
@@ -37,6 +40,8 @@ export type Quick = {
   of?: GlyphOf;
 };
 
+/** The taps of the edit are saved when they pause this long. */
+const SAVE_MS = 600;
 const STEPS_OF: GlyphOf = { fam: "train", kind: "steps" };
 const WATER_OF: GlyphOf = { fam: "drink", kind: "water" };
 
@@ -78,7 +83,14 @@ export function DayDock({
   const [busy, setBusy] = useState<string | null>(null);
   const [edit, setEdit] = useState(false);
   const [mine, setMine] = useState(dock);
-  useEffect(() => setMine(dock), [dock]);
+  // his row while he edits: what he sees is his last tap, never a save still on its way
+  const [order, setOrder] = useState<string[] | null>(null);
+  const waiting = useRef<DockPrefs | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sent = useRef(0);
+  useEffect(() => {
+    if (!waiting.current) setMine(dock);
+  }, [dock]);
   // shown at once, the day's when it comes back
   const [count, setCount] = useState(steps);
   useEffect(() => setCount(steps), [steps]);
@@ -86,9 +98,36 @@ export function DayDock({
   const byId = new Map(all.map((q) => [q.foodId, q]));
   const named = (id: string) => id === DOCK_STEPS || id === DOCK_WATER;
   const has = (id: string) => (id === DOCK_WATER ? water : named(id) || byId.has(id));
+  // each tap is kept at once on the screen and saved when the taps pause (or the edit shuts):
+  // five taps on a stepper are one save, and only the last answer is taken
+  const send = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    const next = waiting.current;
+    if (!next) return;
+    waiting.current = null;
+    const n = ++sent.current;
+    const mineStill = () => n === sent.current && !waiting.current;
+    void actions.save(next).then(
+      (kept) => mineStill() && setMine(kept),
+      () => {
+        if (!mineStill()) return;
+        setMine(dock);
+        setOrder(null);
+        say(W.failed);
+      },
+    );
+  };
+  const flush = useRef(send);
+  useEffect(() => {
+    flush.current = send;
+  });
+  useEffect(() => () => flush.current(), []);
   const keep = (next: DockPrefs) => {
     setMine(next);
-    void actions.save(next).then(setMine, () => setMine(dock));
+    waiting.current = next;
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => flush.current(), SAVE_MS);
   };
   const run = async (key: string, work: () => Promise<void>) => {
     setBusy(key);
@@ -166,25 +205,59 @@ export function DayDock({
   };
 
   // the edit: his dock whole (what left today too), then what he could put in
-  const inside = whole.filter(has);
+  const inside = order ?? whole.filter(has);
   const outside = [
     ...[DOCK_STEPS, DOCK_WATER].filter((id) => has(id) && !inside.includes(id)),
     ...all.map((q) => q.foodId).filter((id) => !inside.includes(id)),
   ];
-  const entry = (id: string) =>
+  const thing = (id: string): DockThing =>
     id === DOCK_STEPS
-      ? { fam: "train", of: STEPS_OF, title: W.steps }
+      ? { key: id, of: STEPS_OF, name: W.steps }
       : id === DOCK_WATER
-        ? { fam: "drink", of: WATER_OF, title: W.water }
+        ? { key: id, of: WATER_OF, name: W.water }
         : {
-            fam: "drink",
+            key: id,
             ...(byId.get(id)?.of ? { of: byId.get(id)!.of! } : {}),
-            title: byId.get(id)?.name ?? "",
-            meta: byId.get(id)?.dose ?? "",
+            name: byId.get(id)?.name ?? "",
+            step: byId.get(id)?.dose ?? "",
           };
-  const name = (id: string) => entry(id).title;
   // an order or a place he chose: the whole row becomes his, as it stands
-  const place = (pins: string[], off = mine.off) => keep({ ...mine, pins, off });
+  const place = (pins: string[], off = mine.off) => {
+    setOrder(pins);
+    keep({ ...mine, pins, off });
+  };
+  const notch = (of: keyof DockStep, label: string, dir: -1 | 1, by: number) => {
+    const step = stepBy(mine.step, of, dir);
+    return step
+      ? {
+          aria: (dir < 0 ? W.less : W.more)(label, by),
+          onClick: () => keep({ ...mine, step }),
+        }
+      : undefined;
+  };
+  const tile = (
+    of: keyof DockStep,
+    label: string,
+    shown: string,
+    by: number,
+  ): DockStepTile => {
+    const less = notch(of, label, -1, by);
+    const more = notch(of, label, 1, by);
+    return {
+      key: of,
+      label,
+      shown,
+      ...(less ? { less } : {}),
+      ...(more ? { more } : {}),
+    };
+  };
+  const toggle = () => {
+    if (edit) {
+      send();
+      setOrder(null);
+    }
+    setEdit(!edit);
+  };
 
   const chips = row.flatMap((id) => chip(id) ?? []);
   if (chips.length === 0 && all.length === 0 && !water) return null;
@@ -192,106 +265,50 @@ export function DayDock({
     <Dock
       label={W.title}
       chips={chips}
-      edit={{ label: W.edit, onClick: () => setEdit(true) }}
+      edit={{
+        label: W.edit,
+        done: common.verbs.done,
+        on: edit,
+        onToggle: toggle,
+        inside: inside.map(thing),
+        outside: outside.map(thing),
+        steps: [
+          // a step's tile only for a thing that is in the dock
+          ...(inside.includes(DOCK_STEPS)
+            ? [
+                tile(
+                  "steps",
+                  W.stepsStep,
+                  "+" + F.num(mine.step.steps, ""),
+                  STEPS_STEP.by,
+                ),
+              ]
+            : []),
+          ...(inside.includes(DOCK_WATER)
+            ? [tile("water", W.waterStep, "+" + F.num(mine.step.water, "ml"), 250)]
+            : []),
+        ],
+        onBack: (id) => place(dockBack(inside, id)),
+        onOut: (id) =>
+          place(
+            inside.filter((x) => x !== id),
+            [...mine.off.filter((x) => x !== id), id],
+          ),
+        onPut: (id) =>
+          place(
+            [...inside, id],
+            mine.off.filter((x) => x !== id),
+          ),
+        words: {
+          inside: W.inside,
+          outside: W.outside,
+          steps: W.eachTap,
+          back: W.backOf,
+          out: W.outOf,
+          put: W.putOf,
+        },
+      }}
     >
-      <Sheet open={edit} title={W.title} meta={W.about} onClose={() => setEdit(false)}>
-        <div className="k-stack g2">
-          <FactRow
-            label={W.eachTap}
-            facts={[
-              {
-                key: DOCK_STEPS,
-                label: W.stepsStep,
-                shown: "+" + F.num(mine.step.steps, ""),
-                edit: {
-                  value: mine.step.steps,
-                  save: async (n) => {
-                    if (n < STEPS_STEP.min || n > STEPS_STEP.max) return W.stepsRange;
-                    const steps = Math.round(n / STEPS_STEP.by) * STEPS_STEP.by;
-                    keep({ ...mine, step: { ...mine.step, steps } });
-                    return null;
-                  },
-                },
-              },
-              {
-                key: DOCK_WATER,
-                label: W.waterStep,
-                shown: "+" + F.num(mine.step.water, "ml"),
-                choose: {
-                  value: String(mine.step.water),
-                  options: [250, 500].map((ml) => ({
-                    value: String(ml),
-                    label: F.num(ml, "ml"),
-                  })),
-                  save: async (v) => {
-                    keep({
-                      ...mine,
-                      step: { ...mine.step, water: v === "500" ? 500 : 250 },
-                    });
-                    return null;
-                  },
-                },
-              },
-            ]}
-          />
-          <span className="k-cap">{W.inside}</span>
-          {inside.length === 0 && <p className="k-meta">{W.none}</p>}
-          {inside.map((id, i) => (
-            <Box
-              key={id}
-              density="row"
-              rail={false}
-              entry={entry(id)}
-              acts={[
-                ...(i > 0
-                  ? [
-                      {
-                        label: W.up,
-                        aria: W.upOf(name(id)),
-                        onClick: () =>
-                          place([
-                            ...inside.slice(0, i - 1),
-                            inside[i]!,
-                            inside[i - 1]!,
-                            ...inside.slice(i + 1),
-                          ]),
-                      },
-                    ]
-                  : []),
-                {
-                  label: W.out,
-                  aria: W.outOf(name(id)),
-                  onClick: () =>
-                    place(
-                      inside.filter((x) => x !== id),
-                      [...mine.off.filter((x) => x !== id), id],
-                    ),
-                },
-              ]}
-            />
-          ))}
-          {outside.length > 0 && <span className="k-cap">{W.outside}</span>}
-          {outside.map((id) => (
-            <Box
-              key={id}
-              density="row"
-              rail={false}
-              entry={entry(id)}
-              acts={[
-                {
-                  label: W.put,
-                  aria: W.putOf(name(id)),
-                  onClick: () =>
-                    place(
-                      [...inside, id],
-                      mine.off.filter((x) => x !== id),
-                    ),
-                },
-              ]}
-            />
-          ))}
-        </div>
-      </Sheet>
       {toast}
     </Dock>
   );

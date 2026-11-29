@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Dock, type DockChip } from "./Dock";
+import { Dock, type DockChip, type DockEdit } from "./Dock";
 
 const tap = () => {};
 const chips: DockChip[] = [
@@ -50,17 +50,73 @@ describe("Dock (PAT-99: what is still worth a tap today, no fixed place; his 29 
     expect(html).toContain('value="4200"');
   });
 
-  it("the edit is the last chip; with nothing left and no edit, no strip", () => {
+  const edit = (on: boolean): DockEdit => ({
+    label: "Modifica",
+    done: "Fatto",
+    on,
+    onToggle: tap,
+    inside: [
+      { key: "c", name: "Caffè" },
+      { key: "p", name: "Passi" },
+    ],
+    outside: [{ key: "k", name: "Creatina", step: "3 g" }],
+    steps: [
+      {
+        key: "p",
+        label: "Passi a tocco",
+        shown: "+100",
+        more: { aria: "Passi a tocco: più 100", onClick: tap },
+      },
+    ],
+    onBack: tap,
+    onOut: tap,
+    onPut: tap,
+    words: {
+      inside: "Nel dock",
+      outside: "Fuori dal dock",
+      steps: "A ogni tocco",
+      back: (n) => "Sposta " + n + " un posto prima",
+      out: (n) => "Togli " + n,
+      put: (n) => "Metti " + n,
+    },
+  });
+
+  it("the edit's chip is outside the sideways row (VIS-110); with nothing left and no edit, no strip", () => {
     const html = renderToStaticMarkup(
-      <Dock label="Al volo" chips={chips} edit={{ label: "Modifica", onClick: tap }} />,
+      <Dock label="Al volo" chips={chips} edit={edit(false)} />,
     );
-    expect(html.lastIndexOf("Modifica")).toBeGreaterThan(html.indexOf("Acqua"));
+    // the row shuts before the chip: never the row's last child, where it moves with its length
+    const row = html.slice(html.indexOf('class="k-dockrow"'), html.indexOf("k-dockedit"));
+    expect(row).toContain("Acqua");
+    expect(row).toContain("</div>");
+    expect(html).toContain('aria-pressed="false"');
+    expect(html).not.toContain("Fuori dal dock");
     expect(renderToStaticMarkup(<Dock label="Al volo" chips={[]} />)).toBe("");
     // every thing done for the day: the strip stays for its edit
     expect(
-      renderToStaticMarkup(
-        <Dock label="Al volo" chips={[]} edit={{ label: "Modifica", onClick: tap }} />,
-      ),
+      renderToStaticMarkup(<Dock label="Al volo" chips={[]} edit={edit(false)} />),
     ).toContain("Modifica");
+  });
+
+  it("the edit in place (Q-98 (a), rule 05): the strip is its own edit, no sheet", () => {
+    const html = renderToStaticMarkup(
+      <Dock label="Al volo" chips={chips} edit={edit(true)} />,
+    );
+    expect(html).not.toContain("k-sheet");
+    // the chips no longer log: each is a group with «×», and «‹» on all but the first
+    expect(html).not.toContain("Segna Caffè");
+    expect(html.match(/Togli (Caffè|Passi)/g)).toHaveLength(2);
+    expect(html).not.toContain("Sposta Caffè");
+    expect(html).toContain("Sposta Passi un posto prima");
+    // what is outside, led by «+», above the strip; the steps as tiles above them
+    expect(html).toContain('aria-label="Metti Creatina"');
+    expect(html.indexOf("A ogni tocco")).toBeLessThan(html.indexOf("Fuori dal dock"));
+    expect(html.indexOf("Fuori dal dock")).toBeLessThan(html.indexOf("Nel dock"));
+    // a step at its end cannot go further
+    expect(html).toMatch(/<button type="button" aria-label="Passi a tocco" disabled="">/);
+    expect(html).toContain('aria-label="Passi a tocco: più 100"');
+    // the way out is where the way in was
+    expect(html).toContain('aria-pressed="true"');
+    expect(html).toContain(">Fatto<");
   });
 });

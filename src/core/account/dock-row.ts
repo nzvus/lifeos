@@ -49,6 +49,29 @@ export function cleanStep(raw: unknown): DockStep {
 }
 
 /**
+ * Pure: a thing moved one place earlier in his row (the edit's «‹», Q-98 (a)); the first, or a
+ * thing that is not in it, leaves the row as it is.
+ */
+export function dockBack(row: readonly string[], id: string): string[] {
+  const i = row.indexOf(id);
+  if (i < 1) return [...row];
+  return [...row.slice(0, i - 1), row[i]!, row[i - 1]!, ...row.slice(i + 1)];
+}
+
+/**
+ * Pure: a step one notch down or up (the edit's − and +, Q-98 (a)): the passi by hundreds
+ * inside 100 … 5 000, the water between its two glasses. Null at its end: nothing to step to.
+ */
+export function stepBy(step: DockStep, of: keyof DockStep, dir: -1 | 1): DockStep | null {
+  if (of === "water") {
+    const water = dir > 0 ? 500 : 250;
+    return water === step.water ? null : { ...step, water };
+  }
+  const steps = step.steps + dir * STEPS_STEP.by;
+  return steps < STEPS_STEP.min || steps > STEPS_STEP.max ? null : { ...step, steps };
+}
+
+/**
  * Pure: the row. His pins first, in his order, skipping an «assunzione» that is no longer one
  * (archived, deleted); then what he neither pinned nor took out: the guesses until the row
  * holds `DOCK_ROW` «assunzioni», then the passi, then the water — which leads nothing (his 29
