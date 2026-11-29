@@ -424,7 +424,11 @@ tragitti · consumi (§296: «passi and tragitti unified», steps in increments,
 
 ## Stop
 - **Stop A:** answered 29 Nov by his «yc» ((a) × 4, above).
-- **Stop B (open, 29 Nov):** round 2's boxes are built and photographed (above); R9's three
+- **Closed 29 Nov** (his «yc» on Q-82 (a), the whole review): rounds 1, 2 and 2b built
+  (#411, #412); stop B was never held — his answer to round 2 was Q-81, W-20 and the review.
+  Round 2's boxes are built, not approved; tasks 5–8 are carried by name into the review's
+  steps (BACKLOG «Ready», the head).
+- **Stop B (as it stood, 29 Nov):** round 2's boxes are built and photographed (above); R9's three
   sights (task 5) are not. His word on the photos before they count as approved.
 - **Stop B, as planned:** the sights only — R9's three and §4's boxes — as whole boxes before | after at
   320 on his data. Round 1's 33 lines have no stop: equal bytes are their proof.

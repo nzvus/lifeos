@@ -8,57 +8,28 @@
 > 2026-10-09…11 were folded in and deleted; their sources are in
 > `docs/archive/spec-v1/sources.md`.
 
-## Now: cleanup and one model (decided 2026-11-06) — phases 0–3 closed 6 Nov; phase 4 (types one at a time) under way
-The user, 6 Nov: «la specifica è un casino, così come il codice e le versioni e i dati… le
-pagine sono eccessive e ridondanti… l'astrazione delle feature non è attuata… come ci assicuriamo
-che ricostruendo non abbiamo di nuovo lo stesso problema? Così è successo con v2» (ledger PROD-35…39).
-Audit 6 Nov: one decision written in 3–9 places; 5 of 10 sampled «decided» lines not built; every
-object type has its own form, actions, archive and page shell (17 bespoke forms, 11 archive/delete
-actions, 4 undo toasts, 5 search fields). Plan `~/.claude/plans/a-che-punto-siamo-deep-star.md`
-(approved): migrate v2, no v3; spec OpenSpec-style in the repo; Claude stops at the end of
-phases 1, 2, 3; v1 retired at the start of phase 4.
-0. **Freeze and secure** — branches with unmerged work pushed as `archive/*` (s247 Piano WIP with
-   `plan_rules` + 0006 among them), 216 local branches deleted; every export in
-   `LIFEOS/exports/` (README); handoff cut to the current state; CLAUDE.md without contradictions.
-1. **Inventory and critical review** — every ledger line classified built / not built /
-   contradicted / superseded (checked in the code); requests grouped by the need behind them,
-   each kept / rethought / dropped with a reason; page × common-action matrix with photos; what
-   is good and stays. **STOP for his review.** — DONE 6 Nov: `docs/spec/audit-2026-11/`
-   (README, needs.md, ledger-A/B/C), photos in `LIFEOS/review/audit-2026-11/`, review page
-   https://claude.ai/artifact/2MDUZ21GU91cLkWBSZ9kCB (his answers in its db, collection `answers`).
-2. **One horizontal spec** — `docs/spec/`: `product.md` (principles, glossary, process rules),
-   `model.md` (every object type once), `patterns.md` (every common verb once, with its kit
-   component), `domains/*.md` (rules and formulas only), `changes/<id>/` deltas merged then
-   archived. The ledger is absorbed as sources and archived; v1 spec, dossiers, superseded ADRs
-   to `docs/archive/`. **STOP for his approval + ADR.** — 2a WRITTEN 6 Nov (his phase 1 answers:
-   all 41 «d'accordo», PROD-40…43): `docs/spec/product.md`, `model.md`, `patterns.md`,
-   ADR-0061 — approved 6 Nov («Approvo, procedi», PROD-44/45). 2b DONE 6 Nov: `domains/`
-   food (FD), training (TR), body (BD), plan (PL), data (DT) + `visual.md` (VIS); all 377 ledger
-   lines folded (`audit-2026-11/fold-*.md`); ledger, spec v1/v2 and dossiers in `docs/archive/`;
-   `check.py` checks the spec, the SessionStart hook prints `changes/inbox.md` (Q-01…Q-08 open).
-3. **Guards in code** — kind registry for catalog objects (extends `core/kinds`), generic
-   ObjectPage/List+Find/Form/Sheet/Undo/Picker/Empty in the kit, one verb layer in `core/`, one
-   `(app)/layout.tsx`; lint bans ad-hoc search/forms/toasts and off-glossary words; requirement
-   IDs cited by tests, `check.py` fails a «built» requirement without a test; Playwright
-   screenshots per pattern; Claude Code hooks (lint+typecheck after edits, tests before stop,
-   spec edits only inside a change), path rules in `.claude/rules/`, skills `change`/`audit`/
-   `verify`/`retro`. **STOP for his review.**
-   BUILT 6 Nov, PR #327 (change archived in `changes/archive/2026-11-06-guards/`): hooks, rules,
-   skills; fitness lint + `lint-baseline.json`, jscpd, `check.py` PRD-42 + `untested.txt`;
-   `i18n/` + glossary test; catalog types + `core/verbs`; 13 kit pieces in `/kit`; one
-   `(app)/layout.tsx`; Playwright photos of `/kit`. Merged 6 Nov. His answers Q-09 «a» (NavBar
-   on every page, ⊕ hidden under a sticky «Salva») and Q-10 (CI job `kit-shots`) built in #328
-   (change `archive/2026-11-06-bar-everywhere`).
-4. **Rebuild v2 one type at a time** (strangler). Started 6 Nov: v2's backup fixed (#329, it
-   had never run); v1 retired and v2 at the root (#330, change `archive/2026-11-06-retire-v1`).
-   Kit patterns done 6 Nov (#332, #333); tracker done (change `archive/2026-11-06-tracker`;
-   the abitudine moves with the Piano); food and meal done 7 Nov (change
-   `archive/2026-11-07-food-meal`, #335–#337: cibo and pasto on the generic page, the composer
-   and ⊕ on the kit); exercise and scheda done 7 Nov (change `archive/2026-11-07-exercise-scheda`,
-   #338: esercizio and scheda on the generic page, the scheda composed, the kit Timer). Piano done 12 Nov (change `archive/2026-11-07-piano`, #339–#349: blocchi and cicli as catalog objects, «Ogni quanto», previsti with their blocco, «Rec» into Obiettivi, steps as blocchi «nel ciclo»; `plan_rules` not carried). Next: money/pantry (the week of use of Q-20 (a) dropped:
-   the user, 12 Nov, «lets skip q20»). Left from the Piano change (archived 12 Nov): a food blocco's
-   real kcal judging its share of the day (PL-60, the food Composer's unfed `slots`); each PR counts pages,
-   implementations and lines removed; v1 retired first (verified export, Neon untouched).
+## Now: one category end to end (decided 2026-11-29, his «yc» on Q-82…Q-87)
+The whole review he asked (W-20; `LIFEOS/review/2026-11-29/review/index.html`): the goals,
+his rules and the model of a thing hold; one idea is missing (a quantity that grows through
+the day), the work went by layer and never finished a chain add → show → edit → use, and
+the app carries more than he uses. No rewrite. Five goals, in order: log in one tap where
+it shows · see the day as it runs · know if it is working · fast · small.
+Each step is one change, one PR, one look at whole screens, and deletes its old pages
+(the carried work per step: `docs/spec/changes/BACKLOG.md` «Ready», the head):
+1. **Clean-up** — the dead code, the unused put away (Q-85), the Elenco's sorts and one
+   head (W-07, W-08, W-21), `ARCHITECTURE.md`, the reads per page counted in CI.
+2. **The count of the day, as tables** (Q-83, Q-84) — no screen; his yes or no on one page.
+3. **Movimento** — a reading and a tragitto added in place, the lane, the burn counting a
+   tragitto, edit on the tiles.
+4. **The gym** — from a study of his place in a session; rebuilt from the cube.
+5. **Cibo's add and «what is next»** on the rail.
+6. **Riposo and misure** — sonno and pesata added in place; the rest of `/aggiungi` goes.
+7. **The day that runs** — one instrument, one grammar for every measure, costo too.
+8. **The Piano rethought** — planning anything, learnt from what he does (W-21).
+9. **Andamento and Obiettivi** from the counts; the bar settled.
+Three checks come with the chains: every used type can be added and edited from Oggi; every
+stored number is read by an engine or is on a list that only shrinks; a ceiling of reads
+per page.
 
 ## Before: lifeos v2 build (ADR-0053, 2026-10-15 → 11-03) — paused 2026-11-06
 The developer: "un'app completa per tracciare tutto il mio quotidiano… temporalmente
@@ -254,6 +225,12 @@ In parallel on v1: ADR-0052 B (merge) and C (CSV), if still wanted before v2.
 
 ## Done
 <!-- retro skill appends compressed entries here, newest first -->
+
+### The types left — change 2026-11-29-types-left (#411, #412, 29 Nov)
+Shipped: the 41 box lines by nine rules, the baseline 41 → 8 → 11 (three «reach» rows seen once the third box was measured); every voce of the day through `planBox`, the day's third box and the kit's `EntryDetails` deleted, no voce leaves the day for `/voce/<id>`; a voce's numbers changed on their tiles (round 2b); PAT-108 with its two new sentences. | Against the tasks: 1–4 met (24 boxes byte-equal for round 1); 5–8 never built, carried by name into the review's steps; stop B never held — his answer to round 2's photos was Q-81 («e il loro utilizzo?»), W-20 and the whole review, so round 2's boxes are built, not approved. | Decisions: his «yc» on Q-77…Q-80; fourteen small ones by Claude (BACKLOG «Decided by Claude»). | Lesson: round 2 removed the only way to change a passi's number and no check saw it (he did); a box round with no owner of «add → show → edit → use» opens holes — the chain test of the review's §9. No interview held: he was away («yc»); his three retro questions wait for him.
+
+### Cleanup and one model — the plan of 6 Nov, phases 0–4 (6 Nov → 29 Nov)
+Shipped: phases 0–3 on 6 Nov (freeze; the audit `docs/spec/audit-2026-11/`; the one horizontal spec, ADR-0061; the guards, #327–#328); phase 4 «one type at a time»: v1 retired (#330), kit patterns, tracker, food and meal, exercise and scheda, the Piano (#332–#349), then five-places, one-model, kit-shell, types-left (entries above and the change archive). | Replaced 29 Nov by «one category end to end»: the review found 24 of 31 pages still old after three weeks by layer. | Never done: money and pantry (put away, Q-85 (a)); PL-60 (a food blocco's real kcal judging its share of the day) — carried to the Piano rethought. | The plan's full text: this file's history before 29 Nov (`git log -p ROADMAP.md`).
 
 ### The kit shell — change 2026-11-28-kit-shell (#409, 28 Nov)
 Shipped: PAT-108 — a Box's slot is data in the shape of its instrument and `PlanBox` draws the approved piece; four of its holes closed (`before`, `misure`, `between`, `children`), `planBox` the one door for 11 types with a 41-line baseline that only shrinks; the link tile opens the Elenco by id; the conformity check on `/kit` (319 cases per width); FD-55's floor 0,75 and the ruolo in a pasto's macro chevrons. | Against the tasks: 1, 2, 4, 6 met (24 boxes byte-equal before and after); 3 partial — the model stands, the kcal track in a pasto's box was rejected and reverted (W-17); 5 met for cibi and pasti, a sessione's and a scheda's members not; no stop B was held, the one new sight was refused. | Decisions: his picks Q-66, Q-72, Q-73, Q-74 (a); by «yc» the `bands`, Q-75, Q-76 and the close. | Lesson: plumbing proven by equal bytes went through five slices without a remark, the one new sight was refused at once — a photo is a stop B only whole, before and after, saying what to look at; and two «Build» lines of the proposal were wrong until counted (the link column existed; by name 325 of 2.090 lines would miss). | Carried over: the 41 baseline lines, the day's third box and the word tiles (group 3); the band on top with Q-72's spend (W-17, group 4); a pesata's and a night's box not seen in the app; W-18.
