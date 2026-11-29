@@ -3,6 +3,7 @@ import { caffeineLeft } from "../../food/compounds";
 import {
   decayAt,
   increments,
+  largestByDay,
   motionSpans,
   onceEach,
   rateAt,
@@ -115,6 +116,21 @@ describe("passi by reading (BD-40)", () => {
     ];
     expect(onceEach(spans)).toHaveLength(1);
     expect(readingTotal([], spans)).toBe(988);
+  });
+});
+
+describe("a period's readings of a running total (BD-40)", () => {
+  it("one a day, the largest; never their sum", () => {
+    expect(
+      largestByDay([
+        { day: "2026-11-23", n: 4200 },
+        { day: "2026-11-24", n: 9000 },
+        { day: "2026-11-23", n: 11000 },
+      ]),
+    ).toEqual([
+      { day: "2026-11-23", n: 11000 },
+      { day: "2026-11-24", n: 9000 },
+    ]);
   });
 });
 

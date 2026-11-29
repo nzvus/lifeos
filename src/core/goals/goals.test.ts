@@ -249,3 +249,34 @@ describe("a new goal", () => {
     ).toEqual({ ok: false, at: { kind: true } });
   });
 });
+
+describe("readNumbers on a running total (BD-40)", () => {
+  it("several readings of passi in a day are one number, the largest; another kind keeps every row", async () => {
+    const t = await createTestDb();
+    const db2 = t.db as unknown as Db;
+    const u = ownerFromVerifiedSession(await createTestUser(t.db, "steps@example.test"));
+    const voce = async (kind: string, field: string, day: string, n: number) => {
+      const [e] = await t.db
+        .insert(s.entries)
+        .values({ userId: u.id, kind, day, status: "done" })
+        .returning({ id: s.entries.id });
+      await t.db
+        .insert(s.entryValues)
+        .values({ userId: u.id, entryId: e!.id, field, num: String(n) });
+    };
+    await voce("steps", "steps", "2026-11-23", 4200);
+    await voce("steps", "steps", "2026-11-23", 11000);
+    await voce("steps", "steps", "2026-11-24", 9000);
+    await voce("water", "ml", "2026-11-23", 250);
+    await voce("water", "ml", "2026-11-23", 500);
+    const by = (rows: { day: string; n: number }[]) =>
+      rows.map((r) => r.day + " " + r.n).sort();
+    expect(
+      by(await readNumbers(db2, u, "steps", "steps", "2026-11-20", "2026-11-27")),
+    ).toEqual(["2026-11-23 11000", "2026-11-24 9000"]);
+    expect(
+      by(await readNumbers(db2, u, "water", "ml", "2026-11-20", "2026-11-27")),
+    ).toEqual(["2026-11-23 250", "2026-11-23 500"]);
+    await t.close();
+  });
+});

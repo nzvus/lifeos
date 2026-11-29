@@ -12,9 +12,12 @@
 4. [ ] Round 2 — its reading list (the proposal's «Not read yet»), the plan in the
    proposal, the picture of the chain on one of his days; the 23 Nov's total compared with
    the screen.
-5. [ ] Round 2 — every reader of a day's passi goes through the engine (Andamento ·
-   Legami sums a day's rows; Obiettivi, the tracker, the quality page, the generic add that
-   replaces the day's count): tests with two readings in a day. No look touched (rule 12).
+5. [x] Every reader of a day's passi reads one number a day, the largest, never a sum
+   (BD-40): the registry says the field is a running total (`running`), `readNumbers`
+   gives one row a day for it (Legami, Obiettivi, a passi box's 28 days), `stepsDomain` and
+   `stepsTracker` no longer add a day's rows. Tests with two readings in a day citing
+   BD-40. No look touched (rule 12); no number of his changes (never two readings in a
+   day). Left for task 6: the old generic form still replaces the day's count.
 6. [ ] Round 2 — a reading added in place (ACT-19) and shown on the rail with its increment
    (ATT-159, ATT-160 into `orca/attributes` and `BOX_PLAN`); a tragitto logged in place
    (ACT-18); the lane (VIS-64), a kit piece in the gallery first; the signals' declarations

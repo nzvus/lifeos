@@ -85,6 +85,18 @@ export function readingTotal(
   return Math.max(closing, readingAt(readings, details, Infinity));
 }
 
+/**
+ * Readings of a running total with no hour to order them (a period's rows): one a day, the
+ * largest — the last read, since the count only grows (BD-40). Never their sum.
+ */
+export function largestByDay<T extends { day: string; n: number }>(
+  rows: readonly T[],
+): T[] {
+  const by = new Map<string, T>();
+  for (const r of rows) if (!by.has(r.day) || by.get(r.day)!.n < r.n) by.set(r.day, r);
+  return [...by.values()];
+}
+
 /** The placed readings in time order, each with the step from the one before (his «incrementi»). */
 export function increments(
   readings: readonly Reading[],
