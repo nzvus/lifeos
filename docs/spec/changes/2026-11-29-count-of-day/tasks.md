@@ -1,0 +1,15 @@
+# Tasks — the count of the day
+
+No code and no screen in this change: no slice has tests; every row merged is «Today: not
+built» or «partial».
+
+1. [x] The reading list, searched and read, stated at the head of the plan (proposal §1).
+2. [x] Discover: every quantity that grows through his day, how each is built today, counted
+   on his 27 Nov export (`LIFEOS/review/2026-11-29/count/count.py`).
+3. [x] Define: `tables.md` (the signal's five facts, the four ways of growing, every signal
+   on his data, the rule for readings and spans replayed, the conflicts, the critic pass);
+   `delta.md`; the page `LIFEOS/review/2026-11-29/count/index.html` → **stop A** (Q-88…Q-91).
+4. [ ] From what he approves: the delta merged (MOD-65, MOD-54, MOD-63, BD-40, BD-43, the
+   ORCA rows, the word «details» in `orca/README.md`), `signals.ts`'s comment left for
+   step 3 (no code here). Docs touched: `model.md`, `domains/body.md`, `orca/*`.
+5. [ ] Archive, the handoff with step 3's reading list, the retro.
