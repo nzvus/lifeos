@@ -99,4 +99,37 @@ describe("Cube (PAT-106)", () => {
     expect(html).toContain("bar warm");
     expect(html).toContain('aria-pressed="true"');
   });
+  it("a live activity (PAT-63): the sets still to do are dashed columns; zoomed, each column is a button", () => {
+    const live = {
+      ...part("a"),
+      plan: [
+        { work: 0, label: "", warmup: true },
+        { work: 500, label: "8 × 62,5 kg", pct: 1.04 },
+        { work: 500, label: "8 × 62,5 kg", load: "62,5", reps: 8, pct: 1.04 },
+      ],
+    };
+    const d = { parts: [live, part("b")], groups: [], sessions: [], words };
+    // «Le serie», every part: two done columns and one planned alone
+    const all = renderToStaticMarkup(<Cube d={d} />);
+    expect(all.match(/plan only/g)).toHaveLength(1);
+    // zoomed with `onSet`: three buttons (two done, one to do), the planned one says its reps
+    const zoom = renderToStaticMarkup(<Cube d={d} start="a" onSet={() => {}} />);
+    expect(zoom.match(/<button[^>]*class="col/g)).toHaveLength(3);
+    expect(zoom).toContain('<span class="rp">8</span></span></button>');
+    // without it the columns stay plain (an esercizio's box in the Elenco)
+    expect(renderToStaticMarkup(<Cube d={d} start="a" />)).not.toContain(
+      'class="col" type',
+    );
+    expect(renderToStaticMarkup(<Cube d={d} start="a" />)).not.toMatch(
+      /<button[^>]*class="col/,
+    );
+  });
+  it("nothing done yet: no change is said against the plan or the last time", () => {
+    const none = { ...part("a"), sets: [] };
+    const html = renderToStaticMarkup(
+      <Cube d={{ parts: [none], groups: [], sessions: [], words }} />,
+    );
+    expect(html).not.toContain("−100");
+    expect(html).not.toContain("-100");
+  });
 });

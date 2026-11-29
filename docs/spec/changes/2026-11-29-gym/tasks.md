@@ -12,9 +12,10 @@
 5. [x] Q-103: the ramp by his last four times (TR-03), the reps rule (TR-30, TR-31), by
    replay on his 29 sessioni; the numbers before and after in the proposal. Tests citing
    TR-03, TR-30, TR-31.
-6. [ ] Q-101: the files left unread (§1), a photo of the gym as it is, the plan; the
+6. [x] Q-101: the files left unread (§1), a photo of the gym as it is, the plan (§8); the
    sessione's box live (PAT-63, TR-07, ACT-13, ACT-14, ATT-20), `Gym.tsx` split, no
-   `window.confirm`. Photos per state at 390/360/320. **Stop B.**
+   `window.confirm`. Photos per state at 320, the rest at 390 and 360. **Stop B: his word
+   on the photos (`LIFEOS/review/2026-11-29/gym/task6/index.html`).**
 7. [ ] Q-105: the ciclo's tile (PL-52), where the ciclo shows on a current page.
 8. [ ] Q-104: the run its own thing (TR-40, its ORCA rows), `/aggiungi/attivita` deleted;
    its add asked again against W-26; the script for his 7 old runs asked apart.

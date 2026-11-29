@@ -82,15 +82,19 @@ export function sessionCube(
     };
     // the plan beside each set: warm-ups keep their place, the working sets take the proposal
     const queue = [...(proposed[k] ?? [])];
+    const planned = (q: ProposedSet): CubeSet => ({
+      work: work(q),
+      label: label(q),
+      ...loadOf(q),
+      pct: pct(q),
+      reps: q.reps,
+    });
     const plan: CubeSet[] = c.sets.map((x) => {
       if (x.warmup) return { work: 0, label: "", warmup: true };
       const q = queue.shift();
-      return q
-        ? { work: work(q), label: label(q), pct: pct(q), reps: q.reps }
-        : { work: 0, label: "" };
+      return q ? planned(q) : { work: 0, label: "" };
     });
-    for (const q of queue)
-      plan.push({ work: work(q), label: label(q), pct: pct(q), reps: q.reps });
+    for (const q of queue) plan.push(planned(q));
     const sets: CubeSet[] = c.sets.map((x, i) => {
       const prev = c.sets[i - 1];
       const restS =

@@ -193,6 +193,112 @@ task 8, his to settle there.
   **Not checked:** one known session's proposal against the live app (the replay's output
   with the old code is byte for byte the study's `replay.json`; the app was not opened).
 
+## 8. Task 6 (Q-101) — the reading list and the plan
+His word: a bare «yc» in a new chat, 29 Nov late, no question open: read as «go on up to
+stop B» (the handoff's line; memory yc-with-no-question-open).
+
+**Read whole (this session):** the handoff; this proposal, `delta.md`, `tasks.md`; the
+picture's block E; `.claude/rules/design.md`, `features.md`, `kit.md`, `spec.md`; the
+`change` and `verify` skills; PAT-13, PAT-63, PAT-100, PAT-102, PAT-105, PAT-106, PAT-107,
+PAT-108; VIS-110, VIS-111; `domains/training.md` §1–§4; `product.md` §3; the ORCA rows of
+OBJ-05, 06, 27, 28, 77, ACT-11…17, ATT-17…24; `Gym.tsx`, `gym-parts.tsx`, `SetForm.tsx`,
+`GymClock.tsx`, `NextList.tsx`, `ExerciseSettings.tsx`, `FinishSheet.tsx`, `use-poi.ts`,
+`present.ts`, `session-cube.ts`, `day/session-grown.ts`, `box/plan.ts`; the kit `Cube`,
+`FactRow`, `Timer`, `InfoTile`, `MisuraNumber`; the gym page's loader whole; the old gym's
+photo (`task6/old-live-390.png`); W-21, W-22, W-26; memories fewer-photos,
+no-second-bar-in-a-box, kit-css-change-checklist, local-signed-in-screenshots,
+no-active-motion-on-touch, rules 04, 05, 07, 10, photograph-every-piece.
+**In part:** `PlanBox.tsx` (its types, `ActionRow`, the body from line 330),
+`day/EntryRow.tsx` (from line 150: how the day draws the sessione's box),
+`session-score.ts` (its head), `palestra/actions.ts` (the set's actions), `write.ts`
+(`saveSet`). **Not read:** W-17's whole text (its memory instead), `model.md`, `visual.md`
+beyond VIS-110/111, the kit CSS of the cube beyond its class names.
+
+**The lines it rests on.** PAT-63 (delta): «The gym is the sessione's own Box, open and
+running (PAT-102, PAT-105, PAT-108), never a page with its own form: its cube on top…
+under it one row of tiles for the set of now… No dots row, no "Da fare" list». TR-07
+(delta): «two states while it runs, serie and pausa… one primary per state ("Serie fatta"
+· the next set's tile)… No "Inizia" with a setup countdown». ACT-13: «the set of now on
+its tiles, held (PAT-13); a past serie by a tap on its bar of the cube». ACT-14: «at rest:
+the serie just done against l'ultima volta and the record, each a tile». PAT-108: «A type
+or a place gives only data: no caller places a drawing in a Box». Design.md 4: «the change
+reuses that piece's own component, never a lookalike». His §287: «ricostruire tutta la gym
+mode partendo da queste cose».
+
+**Options weighed.** (1) The page's own markup restyled as tiles: a lookalike of the box
+(design.md 4), a second anatomy (rule 07). (2) The gym opened in place on Oggi's rail: one
+place fewer, but the day page is 791 lines of 800 and the clock would live in the day's
+list; PAT-100 names Palestra as its own shortcut. (3) **Taken: the Palestra place holds
+one thing, the sessione's `PlanBox` through `planBox`, open** — the same box Oggi shows,
+with the same `Cube`, zoomed on the esercizio of now; the set of now as `FactRow` tiles;
+the verbs in the box's one `ActionRow`. Nothing is drawn by the feature.
+
+**What is built** (each row's ID):
+- *Kit, three small doors, no new look:* `Cube` takes `onPick` (a tap on an esercizio is
+  told to the caller) and `onSet` (a bar of the zoomed cut is a button: ACT-13), and
+  «Le serie» draws the sets still to do as the dashed columns the zoomed cut already has
+  (PAT-106 «planned hatched»); `ActionRow` takes one `primary` (VIS-85: one filled primary
+  a screen); `PlanBand` takes a second row of facts (`facts`), so what is next sits apart
+  from what is now.
+- *The box* (`features/training/Gym.tsx`, split into `gym-live.ts` pure, `use-gym.ts` the
+  clock and the taps): head = the scheda, the minutes so far, the voto growing live (his
+  20 Nov «voti cumulativi dinamici»; the box's own chip, W-17); the cube; then
+  - **serie**: tiles clock · carico · ripetizioni (held: PAT-13), primary «Serie fatta»;
+  - **pausa**: tiles clock «di» the planned rest · appena fatta · l'ultima volta (set k
+    against set k, TR-20) · record a that load (TR-23) · RIR on the last set (held: a
+    choice, TR-32); the second row: the next set's carico and ripetizioni (held) and the
+    esercizio after; the primary is the next set («Serie 3»);
+  - **prima**: «come ti senti» one tile (ATT-20, held: a choice), the next set, its primary;
+  - a past serie tapped on its bar: its tiles held to change, saved with its times kept
+    (a new `changeSet` in `core/training/write.ts`: `saveSet` would stamp it «now» and
+    move the rests, TR-06), «Togli».
+- *Verbs in the row* (ACT-15): «Salta», «Fai dopo», «Cambia», «Aggiungi», «Finisci», the
+  trash through the kit `Confirm` (no `window.confirm`), «Riprendi» on a finished one.
+- *What leaves* (his «yc» on block E and Q-102 (a)): the dots, «Da fare», the steppers,
+  «Inizia» and its countdown (TR-15), the pills and «Cosa vogliono dire»,
+  `ExerciseSettings` (rest and setup are the esercizio's facts in the Elenco),
+  «Come ti senti» as a section. `SetForm.tsx`, `NextList.tsx`, `GymClock.tsx`,
+  `ExerciseSettings.tsx` deleted; undo: `git revert` of task 6's commits.
+
+**Decided by Claude inside Q-101 (a)** (`yc`; each undone by the revert above unless
+said): (1) the next set starts on a tap, never by itself at the rest's end — the delta's
+TR-07 over block E's caption («starts the clock by itself when the rest ends»), which
+would log a start he did not make (PRD-22); (2) a dumbbell esercizio's carico tile is
+always «per manubrio» (today's default); the chip that switched it leaves the gym;
+(3) «Riscaldamento» stays as one chip of the row: he did a ramp where none was asked 14
+times (§7); (4) the change-of-exercise search is the kit `Find` under the box, «per ora»:
+W-26 redoes every add at step 5; (5) the context («6 h di sonno», the creatina) is the
+voce's own «contesto» tile (ATT-144), no pills; (6) `FinishSheet` is left as it is (a
+sheet with sentences: an old piece, named on the photos; its turn is the day's close,
+step 6).
+
+**Built, 29 Nov** (branch `gym`, PR #419). `Gym.tsx` 710 → 590 lines, with
+`gym-live.ts` (what the tiles say, pure), `gym-tiles.ts` (the tiles held to change),
+`use-gym.ts` (clock, screen awake, beep), `gym-parts.ts` (resume, where to go after a
+set); `changeSet` + `changeGymSet`; the loader hands the cube, the last time set by set
+and the most reps at each load. Kit: `Cube` `onPick` · `onSet` · the sets to do dashed
+in «Le serie» · a planned set alone says its load and its reps; `ActionRow` `primary`;
+`PlanBand` `facts`; `Fact` `big`. Tests cite PAT-63, TR-07, TR-22, TR-23, ACT-13, ACT-14,
+ATT-20, ATT-144, PAT-106, VIS-85.
+**Two things beyond the plan, his to see at stop B:** (7) the clock's tile is `big` (the
+head's number size) — a plain tile's value could not be read from afar, and at rest the
+clock is what he looks at (block A); it is the one new look of this task. (8) Nothing
+done yet, the cube's run tiles say no «−100 %» against the plan or the last time (it
+read as a fall before the first set); the Elenco's boxes and Oggi's are not changed by it
+(they always hold a set).
+**Checked on the screen** (local preview account, his 27 Nov export, a Push started
+today, 320 px): before the first set · a warm-up and a work set running · the rest after
+each (the comparison tiles) · a done bar tapped, its reps 11 → 12 → 11 with the rest
+clock still running from the same instant · the search · the end and «Riprendi». No page
+wider than the screen; the tile rows scroll sideways by design. Kit gallery: 16 photos
+pass unchanged.
+**Not checked:** on a real phone (hold to change with a thumb, the beep, the screen
+kept awake); a one-side-at-a-time exercise and a timed one on the screen (tests only);
+«Cambia» taken to its end; offline. `ui-check --crawl` does not reach the gym page (no
+link leads to it), so its targets were measured by the photo script: the row's tiles are
+36 px high, as in every box. `ui-check --compare`'s stale baseline (the handoff's note)
+is not refreshed: saving it would accept whatever the untouched pages lost; parked.
+
 ## Questions for stop A (answered: §6)
 Q-101 the gym's shape · Q-102 what leaves · Q-103 the proposals · Q-104 the run · Q-105 Legs.
 
@@ -204,4 +310,4 @@ script is asked apart).
 ## Stop
 - **Stop A:** passed 29 Nov (§6).
 - **Stop B:** the real gym screen as photos at 390/360/320, each state, with the replay's
-  numbers before and after.
+  numbers before and after. *Reached 29 Nov: waiting for his word.*

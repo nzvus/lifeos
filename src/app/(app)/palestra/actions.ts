@@ -14,22 +14,24 @@ import { getDb } from "@/app/_server/runtime";
 import { logicalDay } from "@/core/engines/time";
 import {
   addExercise,
+  changeSet,
   checkSet,
   finishSession,
   reopenSession,
-  reorderExercises,
   substituteExercise,
   saveRoutineFromSession,
   readExercises,
   readRoutines,
   removeSet,
-  saveExerciseSettings,
   saveSet,
   setReadiness,
   startSession,
+  type CheckedSet,
   type SetError,
   type SetInput,
 } from "@/core/training";
+import type { Db } from "@/core/db/db";
+import type { Owner } from "@/core/identity/owner";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const WORDS: Record<SetError, string> = {
@@ -62,18 +64,19 @@ export async function startGym(routineId: string): Promise<void> {
   redirect("/corpo/sessione/" + id);
 }
 
+const GONE = "Questa serie non c’è più.";
+
 /**
- * Saves a set. `timing.startedAt` is when it began (epoch ms: after the
- * setup countdown).
+ * A set as it arrives from the phone (a public endpoint: every field a string), checked and
+ * written by `write`: the refusal in words, or null.
  */
-export async function tickSet(
+async function writeSet(
   entryId: string,
   position: number,
   input: SetInput,
-  timing: { startedAt?: number | null } = {},
+  write: (db: Db, owner: Owner, set: CheckedSet) => Promise<boolean>,
 ): Promise<string | null> {
-  if (!UUID.test(entryId) || !Number.isInteger(position))
-    return "Questa serie non c’è più.";
+  if (!UUID.test(entryId) || !Number.isInteger(position)) return GONE;
   const checked = checkSet({
     reps: String(input.reps ?? ""),
     loadKg: String(input.loadKg ?? ""),
@@ -83,22 +86,36 @@ export async function tickSet(
     perDumbbell: input.perDumbbell === true,
   });
   if (!checked.ok) return WORDS[checked.error];
-  const saved = await saveSet(
-    await getDb(),
-    await requireOwner(),
-    entryId,
-    position,
-    checked.set,
-    new Date(),
-    {
-      startedAt:
-        typeof timing.startedAt === "number" && Number.isFinite(timing.startedAt)
-          ? new Date(timing.startedAt)
-          : null,
-    },
-  );
+  const saved = await write(await getDb(), await requireOwner(), checked.set);
   revalidatePath("/corpo/sessione", "layout");
-  return saved ? null : "Questa serie non c’è più.";
+  return saved ? null : GONE;
+}
+
+/** Saves a set. `timing.startedAt` is when it began (epoch ms: his tap on the set, TR-07). */
+export async function tickSet(
+  entryId: string,
+  position: number,
+  input: SetInput,
+  timing: { startedAt?: number | null } = {},
+): Promise<string | null> {
+  const startedAt =
+    typeof timing.startedAt === "number" && Number.isFinite(timing.startedAt)
+      ? new Date(timing.startedAt)
+      : null;
+  return writeSet(entryId, position, input, (db, owner, set) =>
+    saveSet(db, owner, entryId, position, set, new Date(), { startedAt }),
+  );
+}
+
+/** Changes a saved set's numbers, its times kept (ACT-13); the refusal in words, or null. */
+export async function changeGymSet(
+  entryId: string,
+  position: number,
+  input: SetInput,
+): Promise<string | null> {
+  return writeSet(entryId, position, input, (db, owner, set) =>
+    changeSet(db, owner, entryId, position, set),
+  );
 }
 
 export async function untickSet(entryId: string, position: number): Promise<boolean> {
@@ -128,26 +145,6 @@ export async function readinessGym(
 ): Promise<boolean> {
   if (!UUID.test(sessionId)) return false;
   const done = await setReadiness(await getDb(), await requireOwner(), sessionId, value);
-  revalidatePath("/corpo/sessione", "layout");
-  return done;
-}
-
-/** An exercise's own rest and setup delay (seconds; null: learnt / default). */
-export async function exerciseSettingsGym(
-  exerciseId: string,
-  restS: number | null,
-  setupS: number | null,
-): Promise<boolean> {
-  if (!UUID.test(exerciseId)) return false;
-  const done = await saveExerciseSettings(
-    await getDb(),
-    await requireOwner(),
-    exerciseId,
-    {
-      restS,
-      setupS,
-    },
-  );
   revalidatePath("/corpo/sessione", "layout");
   return done;
 }
@@ -202,22 +199,6 @@ export async function removeGym(day: string, sessionId: string): Promise<void> {
   await trashEntry(await getDb(), await requireOwner(), sessionId);
   revalidatePath("/", "layout");
   redirect("/oggi/" + day);
-}
-
-/** «Fai dopo» and its «Annulla»: the session's exercises in this order (session.md §5.2). */
-export async function reorderGym(
-  sessionId: string,
-  entryIds: string[],
-): Promise<boolean> {
-  if (!UUID.test(sessionId) || !entryIds.every((id) => UUID.test(id))) return false;
-  const done = await reorderExercises(
-    await getDb(),
-    await requireOwner(),
-    sessionId,
-    entryIds,
-  );
-  revalidatePath("/corpo/sessione", "layout");
-  return done;
 }
 
 /** «Cambia»: an exercise not begun becomes another; the one it was, for «Annulla». */

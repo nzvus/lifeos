@@ -6,19 +6,9 @@
  */
 import { criterionPart } from "@/i18n/judgements";
 import { learnStep, stepFor, type Equipment } from "@/core/engines/training";
-import { F, type BoxEntry, type State } from "@lifeos/kit";
-import {
-  dumbbellStep,
-  e1rm,
-  loadStep,
-  orderEffect,
-  repsAtLoad,
-  restAfter,
-  vsExpected,
-  type LastSet,
-  type Role,
-  type Trend,
-} from "@/core/engines/training";
+import { F, type BoxEntry, type Fact } from "@lifeos/kit";
+import { training } from "@/i18n/training";
+import { e1rm, type LastSet, type Role, type Trend } from "@/core/engines/training";
 import type { Score } from "@/core/engines/judgements";
 import type { SessionContext } from "@/core/training/context";
 import { guideOf } from "@/core/training/plan";
@@ -48,38 +38,9 @@ export function setText(s: SetView, withRir = false): string {
   return base + (withRir && s.rir != null ? " · RIR " + s.rir : "");
 }
 
-/** The last time in one line: "12 ott: 8 · 8 · 7 × 60 kg"; mixed loads set by set. */
-export function lastTimeText(day: string, sets: readonly LastSet[]): string {
-  const work = sets.filter((s) => !s.warmup);
-  if (work.length === 0) return "";
-  const loads = new Set(work.map((s) => s.loadKg));
-  const same =
-    loads.size === 1 && work.every((s) => s.durationS === null || s.reps !== null);
-  const body = same
-    ? work.map((s) => s.reps ?? "–").join(" · ") +
-      (work[0]!.loadKg !== null ? " × " + F.num(Number(work[0]!.loadKg), "kg") : "")
-    : work.map((s) => setText(s)).join(", ");
-  return "L’ultima volta, " + F.date(day) + ": " + body;
-}
-
 /** The role gym mode rests by: its guide's, else a compound's (the longer rest is the safer). */
 export function roleOf(pattern: string | null): Role {
   return guideOf(pattern)?.role ?? "compound";
-}
-
-/** The suggested rest after a working set, in seconds: low and high. */
-export function restFor(
-  pattern: string | null,
-  reps: number | null,
-): { low: number; high: number } {
-  return restAfter({ role: roleOf(pattern), reps: reps ?? 10 });
-}
-
-/** The load stepper's step: one dumbbell's next size when typed per dumbbell, else E6's plate step. */
-export function kgStep(kg: string, perDumbbell = false): number {
-  const n = Number(kg.replace(",", "."));
-  const x = Number.isFinite(n) ? n : 0;
-  return perDumbbell ? dumbbellStep(x * 2) / 2 : loadStep(x);
 }
 
 /** Whether an exercise is timed (a plank, a run): its sets are seconds, not reps. */
@@ -154,64 +115,39 @@ export function trendText(t: Trend): string {
 }
 
 /**
- * A done set against what was proposed for it: "+1 rispetto alla proposta"
- * ("" when as proposed); at another load, brought to the proposed one.
+ * What came before the session as tiles (ATT-144, TR-26, VIS-111): each a name and its value,
+ * outlined «da controllare» where it is low (a night under 7 h, under 1 200 kcal, low stores).
  */
-export function vsProposedText(
-  done: { reps: number | null; loadKg: string | null },
-  proposed: { reps: number | null; loadKg: string | null } | undefined,
-): string {
-  if (done.reps === null || !proposed || proposed.reps === null) return "";
-  const kg = (x: string | null) => (x === null ? null : Number(x));
-  const { diff, word } = vsExpected(
-    repsAtLoad(done.reps, kg(done.loadKg), kg(proposed.loadKg)),
-    proposed.reps,
-  );
-  if (word === "as") return "";
-  return (diff > 0 ? "+" : "") + diff + " rispetto alla proposta";
-}
-
-/**
- * What came before the session as the board's pills, each with a state
- * (content.md §3): a night under 7 h, under 1 g/kg-ish of food (< 1 200
- * kcal) in the 24 h, a readiness of 1–2 are «warn»; the rest «info».
- */
-export function contextPills(c: SessionContext): { t: string; state: State }[] {
-  const p = (t: string, warn: boolean) => ({
-    t,
-    state: (warn ? "warn" : "info") as State,
+export function contextFacts(c: SessionContext): Fact[] {
+  const W = training.gym.context;
+  const f = (key: string, label: string, shown: string, doubt = false): Fact => ({
+    key,
+    label,
+    shown,
+    ...(doubt ? { doubt } : {}),
   });
   return [
-    ...(c.sleptMin !== null ? [p(F.hm(c.sleptMin) + " di sonno", c.sleptMin < 420)] : []),
+    ...(c.sleptMin !== null
+      ? [f("slept", W.slept, F.hm(c.sleptMin), c.sleptMin < 420)]
+      : []),
     ...(c.kcal24h !== null
-      ? [p(F.num(c.kcal24h, "kcal") + " nelle 24 h", c.kcal24h < 1200)]
+      ? [f("kcal", W.kcal, F.num(Math.round(c.kcal24h), ""), c.kcal24h < 1200)]
       : []),
-    ...(c.carbs3h !== null
-      ? [p(F.num(c.carbs3h, "g") + " di carboidrati nelle 3 h", false)]
-      : []),
-    ...(c.coffees3h > 0
-      ? [p(F.plural(c.coffees3h, "caffè", "caffè") + " prima", false)]
-      : []),
+    ...(c.carbs3h !== null ? [f("carbs", W.carbs, F.num(c.carbs3h, "g"))] : []),
+    ...(c.coffees3h > 0 ? [f("coffee", W.coffee, String(c.coffees3h))] : []),
     ...(c.creatineStores != null
       ? [
-          p(
-            "creatina: scorte ≈ " + Math.round(c.creatineStores * 100) + " %",
+          f(
+            "creatine",
+            W.creatine,
+            "≈ " + F.num(Math.round(c.creatineStores * 100), "%"),
             c.creatineStores < 0.5,
           ),
         ]
       : c.creatineDays !== null
-        ? [p("creatina " + c.creatineDays + " giorni su 28", c.creatineDays < 20)]
+        ? [f("creatine", W.creatine, c.creatineDays + "/28", c.creatineDays < 20)]
         : []),
-    ...(c.readiness !== null
-      ? [p("come ti sentivi " + c.readiness + "/5", c.readiness <= 2)]
-      : []),
   ];
-}
-
-/** What came before the session, in one line; "" when nothing was logged. */
-export function contextText(c: SessionContext): string {
-  const parts = contextPills(c).map((x) => x.t);
-  return parts.length ? "Prima: " + parts.join(" · ") : "";
 }
 
 /** The best e1RM (TR-21, no RIR) of the working sets; null without a loaded set of 1–12 reps. */
@@ -221,45 +157,6 @@ export function bestE1rm(sets: readonly LastSet[]): number | null {
     .map((x) => e1rm(x.reps!, Number(x.loadKg)))
     .filter((v): v is number => v !== null);
   return all.length ? Math.max(...all) : null;
-}
-
-/**
- * The board's «forza stimata 41 · +2 %»: today's best e1RM of the exercise
- * against its last session's; good when it held or rose, warn when it fell
- * more than 2 % (a day's noise is about that much).
- */
-export function strengthPill(
-  today: readonly LastSet[],
-  lastBest: number | null,
-): { t: string; state: State } | null {
-  const now = bestE1rm(today);
-  if (now === null) return null;
-  if (lastBest === null || !(lastBest > 0))
-    return { t: "forza stimata " + F.num(now, "kg"), state: "info" };
-  const pct = ((now - lastBest) / lastBest) * 100;
-  return {
-    t:
-      "forza stimata " +
-      F.num(now, "kg") +
-      " · " +
-      F.signed(Math.round(pct), "%") +
-      " dall’ultima volta",
-    state: pct >= -2 ? "good" : "warn",
-  };
-}
-
-/** The last rest against the planned one (the board's «riposo 1:20 / 1:30»), warn past ±30 %. */
-export function restPill(
-  restS: number | null,
-  plannedS: number,
-): { t: string; state: State } | null {
-  if (restS === null) return null;
-  const clock = (s: number) =>
-    Math.floor(s / 60) + ":" + String(Math.round(s % 60)).padStart(2, "0");
-  return {
-    t: "riposo " + clock(restS) + " / " + clock(plannedS),
-    state: Math.abs(restS - plannedS) <= 0.3 * plannedS ? "good" : "warn",
-  };
 }
 
 const PART_WORDS: Record<string, string> = {
@@ -387,46 +284,4 @@ export function sessionBox(
         }
       : {}),
   };
-}
-
-/**
- * The order effect on today's exercise (session.md §5.2): «di solito lo fai
- * 1°, oggi 4° · ~−4 %», so a lower number is not read as a regression. The
- * effect is learnt across the person's exercises (`orderEffect`, a place with
- * fewer than three sessions says nothing); the usual place is the one this
- * exercise had most often, from three sessions on. Null when today's place is
- * the usual one or too little is known.
- */
-export function orderNote(
-  byExercise: ReadonlyMap<string, readonly { place: number; sets: readonly LastSet[] }[]>,
-  exerciseId: string,
-  today: number,
-): string | null {
-  const own = byExercise.get(exerciseId) ?? [];
-  if (own.length < 3) return null;
-  const count = new Map<number, number>();
-  for (const s of own) count.set(s.place, (count.get(s.place) ?? 0) + 1);
-  const usual = [...count].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]![0];
-  if (usual === today) return null;
-  const effect = orderEffect(
-    [...byExercise].flatMap(([exercise, ss]) =>
-      ss.flatMap((s) => {
-        const e1rm = bestE1rm(s.sets);
-        return e1rm ? [{ exercise, position: s.place, e1rm }] : [];
-      }),
-    ),
-  );
-  const pct = Math.round(((effect.get(today) ?? 1) / (effect.get(usual) ?? 1) - 1) * 100);
-  return (
-    "di solito lo fai " +
-    (usual + 1) +
-    "°, oggi " +
-    (today + 1) +
-    "°" +
-    (pct < 0
-      ? " · " + F.signed(pct, "%") + " atteso, non un calo"
-      : pct > 0
-        ? " · " + F.signed(pct, "%") + " atteso"
-        : "")
-  );
 }

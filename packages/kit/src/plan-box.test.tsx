@@ -144,6 +144,40 @@ describe("ActionRow's icons (PAT-101, his §167)", () => {
   });
 });
 
+describe("A live activity's box (PAT-63, VIS-85: one filled primary, what is next apart)", () => {
+  it("the primary is first in the actions row, filled; a second row of facts is a band", () => {
+    const row = renderToStaticMarkup(
+      <ActionRow
+        actions={[
+          { key: "finish", label: "Finisci", onClick: () => {} },
+          { key: "done", label: "Serie fatta", primary: true, onClick: () => {} },
+        ]}
+      />,
+    );
+    expect(row.indexOf("Serie fatta")).toBeLessThan(row.indexOf("Finisci"));
+    expect(row).toContain('class="k-btn primary"');
+    expect(row.match(/k-btn primary/g)).toHaveLength(1);
+    const box = renderToStaticMarkup(
+      <PlanBox
+        entry={{ fam: "train", title: "Push" }}
+        startOpen
+        facts={[{ key: "clock", label: "pausa", shown: "1:12 di 1:40", big: true }]}
+        factsLabel="adesso"
+        bands={[
+          {
+            key: "next",
+            label: "Poi",
+            facts: [{ key: "then", label: "poi", shown: "serie 3 di 3" }],
+          },
+        ]}
+      />,
+    );
+    expect(box).toContain('class="k-fact big"');
+    expect(box.indexOf("1:12 di 1:40")).toBeLessThan(box.indexOf("serie 3 di 3"));
+    expect(box.match(/k-facts/g)).toHaveLength(2);
+  });
+});
+
 describe("PlanBox's one anatomy (PAT-30, PAT-105; §200: every type gives only data)", () => {
   const sonno = { fam: "sleep", title: "Notte", value: "7 h 10" };
   const per100 = {

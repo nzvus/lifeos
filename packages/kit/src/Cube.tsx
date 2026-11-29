@@ -161,16 +161,26 @@ function fit(ys: readonly number[]): [number, number] {
 export function Cube({
   d,
   start,
+  onPick,
+  onSet,
 }: {
   d: CubeData;
   /** A part picked at first (its key): the cube opens zoomed onto it — one esercizio's box. */
   start?: string;
+  /** Told the part a tap picked, or null when the pick is put back (a live activity follows it). */
+  onPick?: (key: string | null) => void;
+  /**
+   * Zoomed, each set's column is a button (PAT-63, a live activity): its part and its place
+   * among the part's sets — past the done ones, the planned sets still to do.
+   */
+  onSet?: (part: string, index: number) => void;
 }) {
   const [cut, setCut] = useState<Cut>(() => (start ? "sets" : firstCut(d)));
   const [lit, setLit] = useState<string | null>(start ?? null);
   const [grp, setGrp] = useState<string | null>(null);
   const pick = (k: string) => {
     setGrp(null);
+    onPick?.(lit === k ? null : k);
     setLit((x) => (x === k ? null : k));
   };
   const pickGroup = (g: string) => {
@@ -198,7 +208,11 @@ export function Cube({
       {/* the view is keyed by what it shows: a pick zooms it in again */}
       <div className="k-cubeview" key={cut + ":" + (lit ?? grp ?? "")}>
         {cut === "sets" &&
-          (picked ? <Focus d={d} p={picked} /> : <Sets d={d} on={on} pick={pick} />)}
+          (picked ? (
+            <Focus d={d} p={picked} {...(onSet ? { onSet } : {})} />
+          ) : (
+            <Sets d={d} on={on} pick={pick} />
+          ))}
         {cut === "parts" && <Parts d={d} on={on} pick={pick} />}
         {cut === "time" && <Time d={d} lit={picked} grp={grp} pickGroup={pickGroup} />}
       </div>
@@ -251,6 +265,10 @@ function Behind({
   );
 }
 
+/** A part's planned sets past the ones it holds: still to do. */
+const toDo = (p: CubePart) =>
+  p.plan.slice(p.sets.length).filter((x) => !x.warmup && x.work > 0);
+
 type CutProps = { d: CubeData; on: (p: CubePart) => boolean; pick: (k: string) => void };
 
 /** The three runs of work — done solid, planned dashed, the last time faint — with their totals
@@ -267,7 +285,8 @@ function Run({ d, parts }: { d: CubeData; parts: readonly CubePart[] }) {
   const max = Math.max(done, plan, last, 1);
   const n = sets.flat().filter((x) => !x.warmup && !x.planned).length;
   const records = sets.flat().filter((x) => x.record).length;
-  const vs = (than: number) => (than > 0 ? (done - than) / than : null);
+  // nothing done yet: no «−100 %» against a plan that has only begun
+  const vs = (than: number) => (than > 0 && done > 0 ? (done - than) / than : null);
   return (
     <div className="k-cuberun">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -384,6 +403,18 @@ function Sets({ d, on, pick }: CutProps) {
                 />
               </span>
             ))}
+            {/* the sets still to do, as planned: the dashed frame alone (a live activity) */}
+            {toDo(p).map((x, i) => (
+              <span
+                key={"x" + i}
+                className="col"
+                style={
+                  { "--w": Math.min(14, 4 + (x.reps ?? 6) * 0.7) + "px" } as CSSProperties
+                }
+              >
+                <span className="plan only" style={{ height: yOf(x.pct) }} />
+              </span>
+            ))}
           </button>
         ))}
       </div>
@@ -434,8 +465,22 @@ function Best({ p }: { p: CubePart }) {
  * as dots; the planned set a dashed frame on the same column; beside them its e1RM over time —
  * the «Per esercizio» tile grown in place. Under them its own three runs.
  */
-function Focus({ d, p }: { d: CubeData; p: CubePart }) {
-  const extra = p.plan.slice(p.sets.length).filter((x) => !x.warmup && x.work > 0);
+function Focus({
+  d,
+  p,
+  onSet,
+}: {
+  d: CubeData;
+  p: CubePart;
+  onSet?: (part: string, index: number) => void;
+}) {
+  const extra = toDo(p);
+  // a column he can tap (a live activity): the same column, a button
+  const Col = onSet ? "button" : "span";
+  const tap = (i: number, label: string) =>
+    onSet
+      ? { type: "button" as const, "aria-label": label, onClick: () => onSet(p.key, i) }
+      : {};
   return (
     <>
       <div className={"k-cubefocus" + hue(p.hue)}>
@@ -447,9 +492,10 @@ function Focus({ d, p }: { d: CubeData; p: CubePart }) {
             const pl = p.plan[i];
             const la = p.last[i];
             return (
-              <span
+              <Col
                 key={i}
                 className={"col" + (s.warmup ? " warm" : "")}
+                {...tap(i, s.label)}
                 style={
                   {
                     "--o": s.rir == null ? 0.9 : Math.max(0.5, 1 - s.rir * 0.12),
@@ -471,15 +517,16 @@ function Focus({ d, p }: { d: CubeData; p: CubePart }) {
                     </span>
                   )}
                 </span>
-              </span>
+              </Col>
             );
           })}
           {extra.map((x, i) => (
-            <span key={"x" + i} className="col">
+            <Col key={"x" + i} className="col" {...tap(p.sets.length + i, x.label)}>
               <span className="plan only" style={{ height: yOf(x.pct) }}>
                 <b className="ld">{x.load ?? x.label}</b>
+                {x.load && x.reps != null && <span className="rp">{x.reps}</span>}
               </span>
-            </span>
+            </Col>
           ))}
         </div>
         <span className="k-cubeover">

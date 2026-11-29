@@ -10,6 +10,7 @@ import {
   readExercises,
   readTrainingHistory,
   saveExerciseSettings,
+  changeSet,
   saveSet,
   setReadiness,
   startSession,
@@ -42,6 +43,28 @@ describe("timing, readiness and an exercise's own settings", () => {
     )[0]!.id;
   });
   afterAll(() => close());
+
+  it("ACT-13, TR-06: a past serie changed keeps its times; another user's is not touched", async () => {
+    const t0 = new Date("2026-10-21T07:00:00Z");
+    const sid = await startSession(db, a, {
+      day: "2026-10-21",
+      startAt: t0,
+      routineId: null,
+      exerciseIds: [bench],
+    });
+    const ex = (await readEntry(db, a, sid))!.children[0]!.id;
+    const at = (sec: number) => new Date(t0.getTime() + sec * 1000);
+    await saveSet(db, a, ex, 0, set("10", "60"), at(40), { startedAt: at(0) });
+    expect(await changeSet(db, b, ex, 0, set("1", "1"))).toBe(false);
+    expect(await changeSet(db, a, ex, 5, set("9", "62.5"))).toBe(false);
+    expect(await changeSet(db, a, ex, 0, set("9", "62.5"))).toBe(true);
+    const row = (await readEntry(db, a, sid))!.children[0]!.sets[0]!;
+    expect([row.reps, Number(row.loadKg), row.done]).toEqual([9, 62.5, true]);
+    expect([row.startedAt?.toISOString(), row.endedAt?.toISOString()]).toEqual([
+      at(0).toISOString(),
+      at(40).toISOString(),
+    ]);
+  });
 
   it("keeps a set's start only when it is before the end; a ticked set is done", async () => {
     const t = new Date("2026-10-20T07:00:00Z");

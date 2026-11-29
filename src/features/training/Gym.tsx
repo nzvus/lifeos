@@ -1,43 +1,43 @@
 "use client";
 /**
- * Gym mode (V-05; dossiers/training.md §6). On top the clock: the rest
- * counting down to this exercise's rest (with where it comes from), the
- * setup delay, or the set running against its expected length; else the
- * session's time and the minutes left. Then the exercise in progress: its
- * trend, the last time, the sets done (each against what was proposed),
- * the steppers filled with E6's proposal, «Inizia» (setup delay, then the
- * set's clock) and «Serie fatta». RIR is asked on the last set only.
- *
- * «Finisci…» only opens a summary (what was done, what was not): the
- * session ends from there, and a finished one can be
- * taken up again with «Riprendi». One side at a time: the set's clock says «lato 1», «cambia lato»,
- * «lato 2», with a beep at each change. A beep and a vibration mark every change. Each set is saved the
- * moment it ends; the server actions arrive as props. The screen is kept
- * awake where the browser allows it, asked again each time the page comes
- * back (the browser drops the lock when the phone locks or the app changes).
+ * Palestra (PAT-63, TR-07, OBJ-77; Q-101 (a), his «yc» 29 Nov): the sessione's own Box, open
+ * and running — the one `PlanBox` every place draws, through `planBox` (PAT-108). Its cube on
+ * top, zoomed on the esercizio of now (done solid, proposed dashed, the last time behind,
+ * PAT-106); under it one row of tiles for the set of now, in two states:
+ * - **serie**: the clock, the load and the reps (each held to change, PAT-13), one primary
+ *   «Serie fatta»;
+ * - **pausa**: the clock against the planned rest, the serie just done against the last time
+ *   and the record (ACT-14), then the next set — its tile is the primary — and what comes after.
+ * A tap on a bar of the cube changes that serie where it is, its times kept (ACT-13); a tap on
+ * another esercizio goes there. Each set is saved the moment it ends; a reload resumes the set
+ * or the rest from the saved instants. The server actions arrive as props.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Box, F, Field, PageHeader, type BoxEntry, type State } from "@lifeos/kit";
+import { useEffect, useRef, useState } from "react";
+import {
+  Confirm,
+  F,
+  Find,
+  PageHeader,
+  PlanBox,
+  useToast,
+  type BoxEntry,
+  type CubeData,
+  type Fact,
+  type PlanAction,
+} from "@lifeos/kit";
 import type { ProposedSet } from "@/core/training/plan";
 import type { SetInput } from "@/core/training/write";
-import { ExerciseSettings } from "./ExerciseSettings";
-import { fold } from "@/core/food/choices";
+import { at as under, planBox } from "@/features/box/plan";
+import { training } from "@/i18n/training";
 import { FinishSheet } from "./FinishSheet";
-import { GymClock } from "./GymClock";
-import { NextList } from "./NextList";
+import { clockFact, doneFacts, nextSet, partIndex, partKey } from "./gym-live";
+import { afterSet, recallSet, rememberSet, restAfterLast, workDone } from "./gym-parts";
+import { fixFacts, readyFact, rirFact, setFacts } from "./gym-tiles";
+import { timed } from "./present";
+import { signal, useAwake, useNow } from "./use-gym";
 import { usePoi } from "./use-poi";
-import { restPill, setText, strengthPill, timed, vsProposedText } from "./present";
-import { SetForm } from "./SetForm";
-import {
-  afterSet,
-  ContextPills,
-  recallSet,
-  rememberSet,
-  restAfterLast,
-  UndoToast,
-  WarmupRows,
-  workDone,
-} from "./gym-parts";
+
+const W = training.gym;
 
 export type DoneSet = {
   position: number;
@@ -60,28 +60,23 @@ export type GymExercise = {
   /** What picks its drawing (the movement and the equipment, icons.md §2). */
   of: { pattern?: string; equipment?: string };
   unilateral: boolean;
-  /** Its load is typed per dumbbell unless switched off. */
+  /** Its load is typed per dumbbell. */
   dumbbells: boolean;
   proposed: ProposedSet[];
-  /** Skipped for today («Salta» in «Poi»). */
+  /** Skipped for today («Salta»). */
   skipped: boolean;
-  /** The warm-up sets proposed before the first work set (session.md §5.1), lightest first. */
+  /** The warm-up sets proposed before the first work set (TR-03), lightest first. */
   warmups: { reps: number; loadKg: string }[];
-  last: string;
-  /** The last session's best e1RM of this exercise, for «forza stimata». */
-  lastE1rm: number | null;
-  trend: string;
+  /** The working sets of its last time, set by set (TR-20). */
+  lastSets: { reps: number | null; loadKg: string | null }[];
+  /** The most reps he did at each load before today, by `loadKey` (TR-23). */
+  records: Record<string, number>;
   /** The rest after a working set, and where it comes from in words. */
   restS: number;
   restWords: string;
-  /** A proposed set's expected seconds (the set clock's «prevista»); unilateral: both sides. */
-  setS: number | null;
   /** Unilateral: one side's seconds and the change between sides. */
   sideS: number | null;
   betweenS: number | null;
-  setupS: number;
-  /** Its own values, when set. */
-  settings: { restS: number | null; setupS: number | null };
   done: DoneSet[];
 };
 export type GymActions = {
@@ -92,62 +87,29 @@ export type GymActions = {
     input: SetInput,
     timing?: { startedAt?: number | null },
   ) => Promise<string | null>;
+  /** Changes a saved set's numbers, its times kept (ACT-13). */
+  change: (entryId: string, position: number, input: SetInput) => Promise<string | null>;
   untick: (entryId: string, position: number) => Promise<boolean>;
   add: (sessionId: string, exerciseId: string) => Promise<boolean>;
   finish: (sessionId: string) => Promise<void>;
   /** «Salta» an exercise for today (true), or put it back (false). */
   skip: (exerciseEntryId: string, skip: boolean) => Promise<boolean>;
-  /** «Fai dopo» and its «Annulla»: the session's exercises in this order. */
-  reorder: (sessionId: string, entryIds: string[]) => Promise<boolean>;
   /** «Cambia»: another exercise in its place; the one it was, for «Annulla». */
   swap: (exerciseEntryId: string, exerciseId: string) => Promise<string | null>;
-  /** «Salva nella routine»: today's exercises and order become the routine's. */
+  /** «Salva nella scheda»: today's exercises and order become the scheda's. */
   saveRoutine: (sessionId: string) => Promise<boolean>;
   /** «Riprendi»: a finished session in progress again. */
   reopen: (sessionId: string) => Promise<void>;
   /** «Elimina la sessione»: to the trash. */
   remove: (sessionId: string) => Promise<void>;
   readiness: (sessionId: string, value: number | null) => Promise<boolean>;
-  settings: (
-    exerciseId: string,
-    restS: number | null,
-    setupS: number | null,
-  ) => Promise<boolean>;
 };
 
+/** TR-07: before or between (idle), a serie running, a pausa. */
 export type Phase =
   | { kind: "idle" }
-  | { kind: "setup"; from: number; seconds: number }
-  | { kind: "set"; from: number; seconds: number | null }
+  | { kind: "set"; from: number }
   | { kind: "rest"; from: number; seconds: number; words: string };
-
-const READY = [1, 2, 3, 4, 5].map((n) => ({
-  value: String(n),
-  label: String(n),
-  sub: ["a pezzi", "stanco", "normale", "bene", "al top"][n - 1]!,
-}));
-const clock = (s: number) => F.clock(Math.max(0, Math.floor(s)));
-
-/** A short beep and a vibration, where the phone allows them. */
-function signal() {
-  try {
-    navigator.vibrate?.(200);
-    const Ctx =
-      window.AudioContext ??
-      (window as unknown as { webkitAudioContext?: typeof AudioContext })
-        .webkitAudioContext;
-    if (!Ctx) return;
-    const ctx = new Ctx();
-    const o = ctx.createOscillator();
-    o.frequency.value = 880;
-    o.connect(ctx.destination);
-    o.start();
-    o.stop(ctx.currentTime + 0.15);
-    o.onended = () => void ctx.close();
-  } catch {
-    // No sound or vibration: the clock still shows the change.
-  }
-}
 
 export function Gym({
   session,
@@ -157,535 +119,451 @@ export function Gym({
 }: {
   session: {
     id: string;
-    title: string;
+    /** The scheda's name and the box's head: the minutes so far, the voto growing live. */
+    entry: BoxEntry;
     context: string;
     startedAt: number | null;
     done: boolean;
     dayHref: string;
     readiness: number | null;
-    leftMin: number | null;
     warmupRestS: number;
     transitionS: number;
-    /** What came before the session, and its score when finished: words, "" when none. */
-    before: string;
-    /** In progress: what came before, as pills under the exercise. */
-    beforePills: { t: string; state: State }[];
-    /** «Cosa aggiungere» lines for the end summary (session.md §5.4). */
+    /** What came before the session, each a tile (ATT-144). */
+    before: Fact[];
+    /** The session as its cube (PAT-106): every esercizio, what is done and what is proposed. */
+    cube: CubeData;
+    /** «Cosa aggiungere» lines for the end summary (TR-34). */
     toAdd: string[];
-    /** The routine when today's exercises or order differ from it: offered to save. */
+    /** The scheda when today's exercises or order differ from it: offered to save. */
     routine: { name: string } | null;
-    /** The session so far: minutes, score, muscle split (the board); null before the first set. */
-    box: BoxEntry | null;
   };
   exercises: GymExercise[];
   /** The person's exercises; `aliases`: names merged into one («Unisci»), found too. */
   catalog: { id: string; name: string; aliases?: string[] }[];
   actions: GymActions;
 }) {
-  const [boxOpen, setBoxOpen] = useState(false);
-  const firstOpen = exercises.findIndex(
-    (x) => !x.skipped && workDone(x) < Math.max(1, x.proposed.length),
-  );
+  const live = !session.done;
+  const open = (e: GymExercise) =>
+    !e.skipped && workDone(e) < Math.max(1, e.proposed.length);
+  const firstOpen = exercises.findIndex(open);
   const [at, setAt] = useState(firstOpen === -1 ? 0 : firstOpen);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
-  // The clock starts after mounting: a time drawn on the server would not match the phone's.
-  const [now, setNow] = useState<number | null>(null);
-  const [query, setQuery] = useState("");
+  const now = useNow();
+  useAwake(live);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // «Serie salvata · Annulla» (interaction.md §3, undoable): 5 s to take the set back.
-  const [undo, setUndo] = useState<{
-    entryId: string;
-    position: number;
-    text: string;
-  } | null>(null);
-  const undoTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  // «Finisci…» opens the summary; the session ends only from there.
+  const { say, toast } = useToast();
+  // «Finisci» opens the summary; the session ends only from there.
   const [ending, setEnding] = useState(false);
-  // «Correggi»: a done set taken back, its values in the steppers to type again.
-  const [fix, setFix] = useState<DoneSet | null>(null);
-  // Exercises whose proposed warm-ups the person skipped («Salta il riscaldamento»).
+  const [removing, setRemoving] = useState(false);
+  // A done serie tapped on its bar: its tiles, held to change (ACT-13).
+  const [fix, setFix] = useState<{ entryId: string; position: number } | null>(null);
+  // The serie just done, for the pausa's tiles (ACT-14).
+  const [just, setJust] = useState<{ entryId: string; position: number } | null>(null);
+  // Exercises whose proposed ramp he skipped; the next set marked a warm-up by him.
   const [noWarm, setNoWarm] = useState<ReadonlySet<string>>(new Set());
+  const [asWarm, setAsWarm] = useState(false);
+  // The next set's numbers as he changed them, for that set only.
+  const [typed, setTyped] = useState<{
+    key: string;
+    reps?: number;
+    kg?: number;
+    dur?: number;
+  }>({ key: "" });
+  const [finding, setFinding] = useState<"add" | "swap" | null>(null);
   const setStart = useRef<number | null>(null);
+  const poi = usePoi({ actions, catalog, say });
 
-  useEffect(() => {
-    setNow(Date.now());
-    const t = setInterval(() => setNow(Date.now()), 500);
-    return () => clearInterval(t);
-  }, []);
-  useEffect(() => {
-    if (session.done) return;
-    let lock: { release: () => Promise<void> } | null = null;
-    let gone = false;
-    const nav = navigator as Navigator & {
-      wakeLock?: { request: (t: "screen") => Promise<{ release: () => Promise<void> }> };
-    };
-    const ask = () => {
-      if (document.visibilityState !== "visible") return;
-      nav.wakeLock
-        ?.request("screen")
-        .then((l) => {
-          if (gone) void l.release().catch(() => {});
-          else lock = l;
-        })
-        .catch(() => {
-          // Not allowed (battery saver, an old browser): the screen may sleep.
-        });
-    };
-    ask();
-    // The browser releases the lock whenever the page is hidden: ask again on the way back.
-    document.addEventListener("visibilitychange", ask);
-    return () => {
-      gone = true;
-      document.removeEventListener("visibilitychange", ask);
-      void lock?.release().catch(() => {});
-    };
-  }, [session.done]);
+  const x = exercises[Math.min(at, exercises.length - 1)];
+  const next = x ? nextSet(x, noWarm.has(x.entryId)) : null;
+  const key = x && next ? x.entryId + ":" + x.done.length + ":" + next.warmup : "";
+  const mine = typed.key === key ? typed : { key };
+  const perDb = !!x?.dumbbells;
+  const isTimed = timed(x?.pattern ?? null);
+  const reps = mine.reps ?? next?.reps ?? null;
+  const dur = mine.dur ?? next?.durationS ?? null;
+  const kg =
+    mine.kg ?? (next?.loadKg != null ? Number(next.loadKg) / (perDb ? 2 : 1) : null);
+  const warm = !!next?.warmup || asWarm;
 
   // A set's clock: kept on the phone too, so a reload or a killed tab resumes it.
-  const startClock = (from: number) => {
+  const start = () => {
+    if (!x || !live) return;
+    const from = Date.now();
     setStart.current = from;
-    if (x) rememberSet(session.id, { entryId: x.entryId, from });
+    rememberSet(session.id, { entryId: x.entryId, from });
+    setFix(null);
+    setFinding(null);
+    setPhase({ kind: "set", from });
   };
   // On opening: a set begun before a reload goes on; else the rest after the last saved set.
   useEffect(() => {
-    if (session.done) return;
+    if (!live) return;
     const begun = recallSet(session.id);
     const cur = exercises[at];
     if (begun && cur && begun.entryId === cur.entryId) {
-      const seconds = cur.setS ?? 120;
-      if (Date.now() - begun.from < 3 * seconds * 1000) {
+      if (Date.now() - begun.from < 20 * 60_000) {
         setStart.current = begun.from;
-        setPhase({ kind: "set", from: begun.from, seconds: cur.setS });
+        setPhase({ kind: "set", from: begun.from });
         return;
       }
     }
     const rest = restAfterLast(exercises, session);
     if (rest) setPhase({ kind: "rest", ...rest });
-    // Once, on opening: later phases come from the person's taps.
+    // Once, on opening: later phases come from his taps.
   }, []);
 
-  // Another exercise: a correction left open belongs to the one being left.
   const goTo = (i: number) => {
     setFix(null);
     setAt(i);
   };
-  const poi = usePoi({
-    sessionId: session.id,
-    exercises,
-    at,
-    setAt,
-    actions,
-    catalog,
-    quiet: () => setUndo(null),
-  });
-  const x = exercises[Math.min(at, exercises.length - 1)];
-  const others = exercises.map((e, i) => ({ e, i })).filter(({ i }) => i !== at);
-  const found = useMemo(() => {
-    const words = fold(query).split(/\s+/).filter(Boolean);
-    if (words.length === 0) return [];
-    return catalog
-      .filter((c) =>
-        words.every((w) => fold([c.name, ...(c.aliases ?? [])].join(" ")).includes(w)),
-      )
-      .slice(0, 6);
-  }, [catalog, query]);
 
-  const tick = async (input: SetInput) => {
+  const tick = async () => {
     if (!x) return;
     setBusy(true);
     setError(null);
     const startedAt = setStart.current;
     setStart.current = null;
     rememberSet(session.id, null);
+    const input: SetInput = {
+      reps: isTimed || reps === null ? "" : String(reps),
+      loadKg: kg === null ? "" : String(kg),
+      rir: "",
+      durationS: isTimed && dur !== null ? String(dur) : "",
+      warmup: warm,
+      perDumbbell: perDb,
+    };
     try {
-      // A corrected set goes back to its own place; a new one after the last.
-      const position =
-        fix?.position ?? x.done.reduce((m, d) => Math.max(m, d.position + 1), 0);
+      const position = x.done.reduce((m, d) => Math.max(m, d.position + 1), 0);
       const err = await actions.tick(x.entryId, position, input, { startedAt });
       if (err) {
         setError(err);
         setPhase({ kind: "idle" });
         return;
       }
-      // The next exercise and the rest.
-      const { next, ...rest } = afterSet(exercises, at, !!input.warmup, session);
-      const finished = next !== at;
-      clearTimeout(undoTimer.current);
-      setUndo({
-        entryId: x.entryId,
-        position,
-        text: (input.warmup ? "Riscaldamento salvato" : "Serie salvata") + " · " + x.name,
+      const { next: to, ...rest } = afterSet(exercises, at, warm, session);
+      setJust({ entryId: x.entryId, position });
+      setAsWarm(false);
+      say(W.saved(warm) + " · " + x.name, async () => {
+        if (await actions.untick(x.entryId, position)) {
+          setJust(null);
+          setPhase({ kind: "idle" });
+        }
       });
-      undoTimer.current = setTimeout(() => setUndo(null), 5000);
-      if (next === -1) setPhase({ kind: "idle" });
+      if (to === -1) setPhase({ kind: "idle" });
       else setPhase({ kind: "rest", from: Date.now(), ...rest });
-      if (finished && next !== -1) setAt(next);
+      if (to !== at && to !== -1) setAt(to);
     } catch {
-      setError("Non è stato salvato. Riprova.");
+      setError(W.notSaved);
       setPhase({ kind: "idle" });
     } finally {
       setBusy(false);
     }
   };
 
-  // The clock's transitions: setup → set; a rest's end beeps.
-  const elapsedPhase =
-    now !== null && phase.kind !== "idle" ? (now - phase.from) / 1000 : 0;
-  // One side at a time: which part of the set the clock is in.
+  const elapsed = now !== null && phase.kind !== "idle" ? (now - phase.from) / 1000 : 0;
+  // One side at a time (TR-13): which part of the set the clock is in.
   const side =
     phase.kind === "set" && x?.sideS != null && x.betweenS != null
-      ? elapsedPhase < x.sideS
+      ? elapsed < x.sideS
         ? 1
-        : elapsedPhase < x.sideS + x.betweenS
+        : elapsed < x.sideS + x.betweenS
           ? 0
           : 2
       : null;
   const sideSeen = useRef<number | null>(null);
   useEffect(() => {
-    if (side === null) sideSeen.current = null;
-    else if (sideSeen.current !== null && side !== sideSeen.current) signal();
-    if (side !== null) sideSeen.current = side;
+    if (side !== null && sideSeen.current !== null && side !== sideSeen.current) signal();
+    sideSeen.current = side;
   }, [side]);
+  // A rest's end beeps, once.
+  const restOver = phase.kind === "rest" && elapsed >= phase.seconds;
   useEffect(() => {
-    if (phase.kind === "setup" && elapsedPhase >= phase.seconds) {
-      signal();
-      startClock(Date.now());
-      setPhase({ kind: "set", from: Date.now(), seconds: x?.setS ?? null });
-    } else if (
-      phase.kind === "rest" &&
-      elapsedPhase >= phase.seconds &&
-      elapsedPhase < phase.seconds + 0.6
-    )
-      signal();
-    // `x` changes with every render; the clock drives this effect.
-  }, [now]);
+    if (restOver && elapsed < (phase.kind === "rest" ? phase.seconds : 0) + 1.2) signal();
+    // The clock drives this effect: only the change matters.
+  }, [restOver]);
 
-  const begin = () => {
-    if (!x) return;
-    if (x.setupS > 0) setPhase({ kind: "setup", from: Date.now(), seconds: x.setupS });
-    else {
-      startClock(Date.now());
-      setPhase({ kind: "set", from: Date.now(), seconds: x.setS });
-    }
+  // The set of now, its numbers held to change (PAT-13): kept on the phone until it is done.
+  const draft = (): Fact[] =>
+    setFacts({
+      timed: isTimed,
+      reps,
+      durationS: dur,
+      kg,
+      perDumbbell: perDb,
+      save: async (k, v) => {
+        setTyped({
+          ...mine,
+          [k === "loadKg" ? "kg" : k === "durationS" ? "dur" : "reps"]: v,
+        });
+        return null;
+      },
+    });
+  const change = (e: GymExercise, d: DoneSet, input: SetInput) =>
+    actions.change(e.entryId, d.position, input);
+  const find = (ref: { entryId: string; position: number } | null) => {
+    const e = ref ? exercises.find((y) => y.entryId === ref.entryId) : undefined;
+    const d = e?.done.find((s) => s.position === ref?.position);
+    return e && d ? { e, d } : null;
   };
-
-  const sessionElapsed =
-    session.startedAt && now !== null && !session.done
-      ? (now - session.startedAt) / 1000
-      : null;
-  const working = x ? workDone(x) : 0;
-  // The board's line under the title: where you are and what is done so far.
-  const allWork = exercises.flatMap((e) => e.done.filter((d) => !d.warmup));
-  const tonnage = allWork.reduce(
-    (a, d) => a + (d.reps ?? 0) * (d.loadKg === null ? 0 : Number(d.loadKg)),
-    0,
-  );
-  const progress =
-    (exercises.length > 0 && !session.done
-      ? "esercizio " +
-        (Math.min(at, exercises.length - 1) + 1) +
-        " di " +
-        exercises.length +
-        " · "
-      : "") +
-    F.plural(allWork.length, "serie", "serie") +
-    (tonnage > 0 ? " · " + F.num(tonnage, "kg") + " in totale" : "");
-  const lastSet = x ? working >= x.proposed.length - 1 : false;
-
-  // Every set of the exercise as a row: done, now, still to come (the target's values).
-  const slots = x ? Math.max(x.proposed.length, working + 1) : 0;
-  const workSets = x ? x.done.filter((d) => !d.warmup) : [];
-  const warmups = x ? x.done.filter((d) => d.warmup) : [];
-  // The proposed warm-ups still to do: before the first work set, unless skipped.
-  const warmNext =
-    x && !session.done && !fix && workSets.length === 0 && !noWarm.has(x.entryId)
-      ? x.warmups.slice(warmups.length).map((w) => ({ ...w, durationS: null }))
-      : [];
-  const target = x?.proposed[0]
-    ? x.proposed.length +
-      " × " +
-      (x.proposed[0].reps ?? "–") +
-      (x.proposed[0].loadKg !== null
-        ? " · " +
-          (x.dumbbells
-            ? F.num(Number(x.proposed[0].loadKg) / 2, "kg") + " per manubrio"
-            : F.num(Number(x.proposed[0].loadKg), "kg"))
-        : "")
+  const fixed = find(fix);
+  // after a reload: the last serie that ended, as the rest is rebuilt from it
+  const lastEnded = exercises
+    .flatMap((e) => e.done.map((d) => ({ e, d })))
+    .reduce<{ e: GymExercise; d: DoneSet } | null>(
+      (m, s) => (s.d.endedAt !== null && s.d.endedAt > (m?.d.endedAt ?? 0) ? s : m),
+      null,
+    );
+  const done = find(just) ?? lastEnded;
+  const label = next
+    ? next.warmup
+      ? W.warm(next.n, next.of)
+      : W.set(next.n, next.of)
     : "";
+  const after = exercises.find((e, i) => i > at && open(e));
+
+  // What is now: the row under the cube.
+  const nowFacts: Fact[] = fixed
+    ? fixFacts(fixed.e, fixed.d, change)
+    : !live
+      ? session.before
+      : phase.kind === "set"
+        ? [
+            clockFact(
+              side === null ? label : label + " · " + W.side[side],
+              elapsed,
+              null,
+            ),
+            ...draft(),
+          ]
+        : phase.kind === "rest"
+          ? [
+              clockFact(W.rest, elapsed, phase.seconds),
+              ...(done ? doneFacts(done.e, done.d) : []),
+              // RIR: one optional tap on an exercise's last serie (TR-32)
+              ...(done && !done.d.warmup && workDone(done.e) >= done.e.proposed.length
+                ? [rirFact(done.e, done.d, change)]
+                : []),
+            ]
+          : [
+              // «come ti senti»: one tile before the first set (ATT-20, TR-33)
+              ...(exercises.every((e) => e.done.length === 0)
+                ? [
+                    readyFact(session.readiness, async (v) =>
+                      (await actions.readiness(session.id, v)) ? null : W.notSaved,
+                    ),
+                  ]
+                : []),
+              ...session.before,
+            ];
+  // What comes next, apart: the next set (held to change before it starts), the esercizio after.
+  const nextFacts: Fact[] =
+    live && !fixed && phase.kind !== "set" && x && next
+      ? [
+          { key: "then", label: W.then, shown: label },
+          ...draft(),
+          ...(after ? [{ key: "after", label: W.after, shown: after.name }] : []),
+        ]
+      : [];
+
+  const begun = !!x && x.done.length > 0;
+  const acts: PlanAction[] = fixed
+    ? [
+        { key: "fixed", label: W.fixed, primary: true, onClick: () => setFix(null) },
+        {
+          key: "take",
+          label: W.take,
+          onClick: async () => {
+            setFix(null);
+            await actions.untick(fixed.e.entryId, fixed.d.position);
+          },
+        },
+      ]
+    : !live
+      ? [
+          {
+            key: "resume",
+            label: W.resume,
+            busy,
+            onClick: async () => {
+              setBusy(true);
+              await actions.reopen(session.id);
+            },
+          },
+        ]
+      : phase.kind === "set"
+        ? [
+            {
+              key: "done",
+              label: W.done,
+              primary: true,
+              busy,
+              onClick: () => void tick(),
+            },
+            {
+              key: "cancel",
+              label: W.cancel,
+              onClick: () => {
+                setStart.current = null;
+                rememberSet(session.id, null);
+                const rest = restAfterLast(exercises, session);
+                setPhase(rest ? { kind: "rest", ...rest } : { kind: "idle" });
+              },
+            },
+          ]
+        : [
+            ...(x && next
+              ? [
+                  {
+                    key: "start",
+                    label: warm ? W.startWarm(next.n) : W.start(next.n),
+                    aria: W.startAria + x.name + ", " + label,
+                    primary: true,
+                    onClick: start,
+                  },
+                  next.warmup
+                    ? {
+                        key: "nowarm",
+                        label: W.skipWarm,
+                        onClick: () => setNoWarm(new Set([...noWarm, x.entryId])),
+                      }
+                    : {
+                        key: "warm",
+                        label: W.warmChip,
+                        pressed: asWarm,
+                        onClick: () => setAsWarm(!asWarm),
+                      },
+                ]
+              : []),
+            // an esercizio not begun: do it later, skip it, change it (ACT-15, TR-35)
+            ...(x && !begun && after
+              ? [
+                  {
+                    key: "later",
+                    label: W.later,
+                    onClick: () => goTo(exercises.indexOf(after)),
+                  },
+                ]
+              : []),
+            ...(x && !begun
+              ? [
+                  {
+                    key: "skip",
+                    label: x.skipped ? W.back : W.skip,
+                    onClick: async () => {
+                      const to = after ? exercises.indexOf(after) : -1;
+                      if ((await poi.skip(x, !x.skipped)) && !x.skipped && to !== -1)
+                        goTo(to);
+                    },
+                  },
+                  {
+                    key: "swap",
+                    label: W.swap,
+                    pressed: finding === "swap",
+                    onClick: () => {
+                      poi.setSwapping(finding === "swap" ? null : x);
+                      setFinding(finding === "swap" ? null : "swap");
+                    },
+                  },
+                ]
+              : []),
+            {
+              key: "add",
+              label: W.add,
+              pressed: finding === "add",
+              onClick: () => {
+                poi.setSwapping(null);
+                setFinding(finding === "add" ? null : "add");
+              },
+            },
+            { key: "finish", label: W.finish, onClick: () => setEnding(true) },
+          ];
+  // the trash never beside «Serie fatta»: not while a set runs
+  const all: PlanAction[] =
+    live && phase.kind === "set"
+      ? acts
+      : [
+          ...acts,
+          {
+            key: "remove",
+            label: W.remove,
+            danger: "delete",
+            onClick: () => setRemoving(true),
+          },
+        ];
+  const minutes =
+    live && session.startedAt && now !== null
+      ? Math.round((now - session.startedAt) / 60_000)
+      : null;
 
   return (
     <main className="k-page">
       <PageHeader
-        title={session.title}
-        context={[session.context, progress].filter(Boolean).join(" · ")}
+        title={W.place}
+        context={session.context}
         back={{ label: "Oggi", href: session.dayHref }}
         of={{ fam: "train", kind: "session" }}
       />
-      {!session.done && exercises.length > 1 && (
-        <nav
-          className="k-gdots k-section"
-          aria-label={
-            "Esercizio " +
-            (Math.min(at, exercises.length - 1) + 1) +
-            " di " +
-            exercises.length
-          }
-        >
-          {exercises.map((e, i) => (
-            <button
-              key={e.entryId}
-              type="button"
-              className={
-                (i === at ? "now " : "") +
-                (workDone(e) >= Math.max(1, e.proposed.length) ? "done" : "")
-              }
-              aria-label={e.name + (i === at ? ", adesso" : "")}
-              aria-current={i === at ? "step" : undefined}
-              onClick={() => goTo(i)}
-            />
-          ))}
-        </nav>
-      )}
-
-      {!session.done && exercises.every((e) => e.done.length === 0) && (
-        <section className="k-section g2" aria-label="Come ti senti">
-          <Field
-            name="readiness"
-            label="Come ti senti?"
-            type="scale"
-            options={READY}
-            defaultValue={session.readiness === null ? "" : String(session.readiness)}
-            onChange={(v) =>
-              void actions.readiness(session.id, v === "" ? null : Number(v))
-            }
-            help="Facoltativo. Con 1–2 propone una serie in meno, stesso carico."
-          />
-        </section>
-      )}
-
-      {x && (
-        <section className="k-section g3" aria-label="Esercizio in corso">
-          <div className="k-stack g1">
-            <h2>{x.name}</h2>
-            {target && <span className="k-help">obiettivo {target}</span>}
-            {x.trend && <span className="k-help">{x.trend}</span>}
-            {x.last && <span className="k-help">{x.last}</span>}
-          </div>
-          <ol className="k-gsets" aria-label="Le serie">
-            <WarmupRows
-              done={warmups}
-              next={warmNext}
-              live={!session.done}
-              onRemove={(d) => void actions.untick(x.entryId, d.position)}
-              onSkip={() => setNoWarm(new Set([...noWarm, x.entryId]))}
-            />
-            {Array.from({ length: slots }, (_, k) => {
-              const d = workSets[k];
-              const isNow = !d && k === working && !session.done && warmNext.length === 0;
-              const plan = x.proposed[k];
-              const vs = d ? vsProposedText(d, plan) : "";
-              const meta = d
-                ? [
-                    d.restBeforeS !== null ? "riposo prima " + clock(d.restBeforeS) : "",
-                    d.rir != null ? "RIR " + d.rir : "",
-                    vs,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")
-                : isNow
-                  ? phase.kind === "set"
-                    ? "in corso"
-                    : phase.kind === "setup"
-                      ? "in posizione"
-                      : "adesso"
-                  : k === slots - 1
-                    ? "ultima: ti chiederò il RIR"
-                    : "";
-              return (
-                <li key={k} className={d ? "done" : isNow ? "now" : "next"}>
-                  <span className="n">{k + 1}</span>
-                  <b>{d ? setText(d) : plan ? setText(plan) : "–"}</b>
-                  <em>{meta}</em>
-                  {d && !session.done && (
-                    <button
-                      type="button"
-                      className="k-btn act"
-                      aria-label={"Correggi la serie " + (k + 1)}
-                      onClick={async () => {
-                        if (await actions.untick(x.entryId, d.position)) setFix(d);
-                      }}
-                    >
-                      Correggi
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-          {fix && (
-            <p className="k-help" role="status">
-              Serie tolta: i suoi valori sono qui sotto, correggili e tocca «Serie fatta».
-            </p>
-          )}
-          {!session.done && (
-            <GymClock
-              phase={phase}
-              elapsed={elapsedPhase}
-              sessionElapsed={sessionElapsed}
-              side={side}
-              sideS={x.sideS}
-              started={session.startedAt !== null}
-              leftMin={session.leftMin}
-              onStop={() => setPhase({ kind: "idle" })}
-            />
-          )}
-          {/* A finished session is read, not trained: no set to type. */}
-          {!session.done && (
-            <SetForm
-              key={
-                x.entryId +
-                ":" +
-                x.done.length +
-                (fix ? ":fix" : "") +
-                (warmNext.length ? ":w" + warmNext.length : "")
-              }
-              timed={timed(x.pattern)}
-              dumbbells={x.dumbbells}
-              askRir={lastSet && warmNext.length === 0}
-              warmup={warmNext.length > 0}
-              start={
-                fix ??
-                warmNext[0] ??
-                x.proposed[working] ??
-                x.done.filter((d) => !d.warmup).at(-1) ??
-                x.proposed[0] ??
-                null
-              }
-              busy={busy}
-              running={phase.kind === "set" || phase.kind === "setup"}
-              onBegin={begin}
-              onTick={(v) => {
-                setFix(null);
-                void tick(v);
-              }}
-            />
-          )}
-          {!session.done && (
-            <ContextPills
-              pills={[
-                ...(() => {
-                  const f = strengthPill(x.done, x.lastE1rm);
-                  return f ? [f] : [];
-                })(),
-                ...(() => {
-                  const r = restPill(x.done.at(-1)?.restBeforeS ?? null, x.restS);
-                  return r ? [r] : [];
-                })(),
-                ...session.beforePills,
-              ]}
-            />
-          )}
-          {error && (
-            <p className="k-help" role="alert">
-              {error}
-            </p>
-          )}
-          {x.exerciseId && !session.done && (
-            <ExerciseSettings
-              key={x.exerciseId}
-              exercise={x}
-              onSave={(restS, setupS) => actions.settings(x.exerciseId!, restS, setupS)}
-            />
-          )}
-        </section>
-      )}
-
-      {(session.box || session.before) && (
-        <section className="k-section g2" aria-label="La sessione">
-          <h2>La sessione finora</h2>
-          {session.box && (
-            <Box
-              entry={session.box}
-              rail={false}
-              {...(session.box.score
-                ? { expanded: boxOpen, onToggle: () => setBoxOpen(!boxOpen) }
-                : {})}
-            />
-          )}
-          {session.before && <p className="k-help">{session.before}</p>}
-        </section>
-      )}
-
-      <NextList
-        others={others}
-        live={!session.done}
-        query={query}
-        found={found}
-        swapping={poi.swapping}
-        onQuery={setQuery}
-        onGo={goTo}
-        onSkip={poi.skip}
-        onNext={poi.next}
-        onSwap={(e) => {
-          poi.setSwapping(e);
-          setQuery("");
-        }}
-        onAdd={async (id) => {
-          setQuery("");
-          if (await poi.swapTo(id)) return;
-          if (await actions.add(session.id, id)) goTo(exercises.length);
-        }}
-      />
-
-      <div className="k-pagefoot">
-        <a className="k-btn secondary" href={session.dayHref}>
-          Esci
-        </a>
-        {session.done ? (
-          <button
-            type="button"
-            className="k-btn secondary"
-            aria-busy={busy}
-            onClick={async () => {
-              setBusy(true);
-              await actions.reopen(session.id);
-            }}
-          >
-            Riprendi
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="k-btn secondary"
-            onClick={() => setEnding(true)}
-          >
-            Finisci…
-          </button>
-        )}
-      </div>
-      <section className="k-section" aria-label="Elimina">
-        <button
-          type="button"
-          className="k-btn link danger"
-          disabled={busy}
-          onClick={async () => {
-            if (!window.confirm("Eliminare la sessione? Resta 30 giorni nel cestino."))
-              return;
-            setBusy(true);
-            await actions.remove(session.id);
+      <section className="k-section g2" aria-label={W.place}>
+        <PlanBox
+          entry={{
+            ...session.entry,
+            ...(minutes !== null ? { value: F.num(minutes, "min") } : {}),
           }}
-        >
-          Elimina la sessione
-        </button>
+          startOpen
+          rail={false}
+          {...planBox("session", {
+            instruments: under("exercises", [
+              {
+                // keyed by the esercizio of now: the cube opens zoomed on it again
+                key: "cube:" + at,
+                cube: session.cube,
+                ...(x ? { start: partKey(x, at) } : {}),
+                onPick: (k: string | null) => k !== null && goTo(partIndex(k)),
+                onSet: (part: string, i: number) => {
+                  const e = exercises[partIndex(part)];
+                  const d = e?.done[i];
+                  if (e && d) setFix({ entryId: e.entryId, position: d.position });
+                  else if (phase.kind !== "set") start();
+                },
+              },
+            ]),
+            ...(nowFacts.length > 0 ? { facts: under("now", nowFacts) } : {}),
+            bands: [
+              ...(nextFacts.length > 0
+                ? under("next", [{ key: "next", facts: nextFacts, label: W.nextRow }])
+                : []),
+              ...(error
+                ? under("note", [{ key: "error", note: { text: error, doubt: true } }])
+                : []),
+            ],
+          })}
+          factsLabel={W.row}
+          actions={all}
+        />
+        {finding && live && (
+          <Find
+            items={catalog}
+            label={
+              finding === "swap" && poi.swapping ? W.findSwap(poi.swapping.name) : W.find
+            }
+            hour={new Date().getHours()}
+            autoFocus
+            onPick={async (c) => {
+              setFinding(null);
+              if (await poi.swapTo(c.id)) return;
+              if (await actions.add(session.id, c.id)) goTo(exercises.length);
+            }}
+          />
+        )}
       </section>
-      {ending && !session.done && (
+      {ending && live && (
         <FinishSheet
           exercises={exercises}
           toAdd={session.toAdd}
           routine={session.routine}
           onSaveRoutine={() => actions.saveRoutine(session.id)}
-          minutes={sessionElapsed !== null ? Math.round(sessionElapsed / 60) : null}
+          minutes={minutes}
           busy={busy}
           onBack={() => setEnding(false)}
           onFinish={async () => {
@@ -694,17 +572,19 @@ export function Gym({
           }}
         />
       )}
-      {poi.notice && <UndoToast text={poi.notice.text} onUndo={poi.undo} />}
-      {undo && (
-        <UndoToast
-          text={undo.text}
-          onUndo={async () => {
-            const u = undo;
-            setUndo(null);
-            if (await actions.untick(u.entryId, u.position)) setPhase({ kind: "idle" });
-          }}
-        />
-      )}
+      <Confirm
+        open={removing}
+        question={W.removeAsk}
+        detail={W.removeDetail}
+        verb={W.remove}
+        busy={busy}
+        onCancel={() => setRemoving(false)}
+        onConfirm={async () => {
+          setBusy(true);
+          await actions.remove(session.id);
+        }}
+      />
+      {toast}
     </main>
   );
 }

@@ -237,6 +237,41 @@ export async function saveSet(
   return true;
 }
 
+/**
+ * Changes a saved set's numbers where it is (ACT-13, PAT-13): its reps, load, RIR, seconds —
+ * never its times, so the rests around it stay as measured (TR-06; `saveSet` stamps «now»).
+ * False if this owner has no such set in a live exercise.
+ */
+export async function changeSet(
+  db: Db,
+  owner: Owner,
+  exerciseEntryId: string,
+  position: number,
+  set: CheckedSet,
+): Promise<boolean> {
+  const x = await liveEntry(db, owner, exerciseEntryId, "session_exercise");
+  if (!x) return false;
+  const changed = await db
+    .update(trainingSets)
+    .set({
+      reps: set.reps,
+      loadKg: set.loadKg,
+      loadEntry: set.loadEntry,
+      rir: set.rir,
+      durationS: set.durationS,
+      warmup: set.warmup,
+    })
+    .where(
+      and(
+        ownedBy(trainingSets, owner),
+        eq(trainingSets.entryId, exerciseEntryId),
+        eq(trainingSets.position, position),
+      ),
+    )
+    .returning({ id: trainingSets.id });
+  return changed.length > 0;
+}
+
 /** Takes a set out; false if there was none of this owner's. */
 export async function removeSet(
   db: Db,

@@ -6847,6 +6847,11 @@ html {
   border-top: 0;
   padding: 0 var(--gap) var(--gap);
 }
+/* the box's one primary (VIS-85): the filled tile of its actions row (a live activity, PAT-63) */
+.k-box.bands .k-actrow > .k-btn.primary {
+  background: var(--herb);
+  color: var(--sheet);
+}
 /* parents and children: two rows of tiles, the same gap between them; the «+» a square tile */
 .k-box.bands .k-zones > .k-kinrows {
   display: flex;
@@ -7241,6 +7246,13 @@ html {
   font-family: var(--font-display);
   font-size: var(--ctl-fs);
   white-space: nowrap;
+}
+/* the one fact a place reads from afar (a live activity's clock, PAT-63): the head's number size */
+.k-fact.big > .k-factv {
+  font-size: var(--fs-d2);
+  line-height: 1;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 /* the marca on in the box's hue, as its head (his §197); the others the plain tile */
 .k-box.bands .k-kinrow.variants > .k-variant.on {
@@ -10095,6 +10107,15 @@ body > .k-page {
   min-width: 18px;
   height: 100%;
 }
+/* a column he can tap (a live activity): the same column, a button with nothing of its own */
+.k-cubesets.wide button.col {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
 .k-cubesets.wide :is(.bar, .plan, .last) {
   position: absolute;
   left: 0;
@@ -10141,6 +10162,16 @@ body > .k-page {
     color-mix(in srgb, var(--mu) 35%, transparent) 0 2px,
     transparent 2px 6px
   );
+}
+/* a planned set alone says its reps too, as a done one does */
+.k-cubesets.wide .plan.only {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 3px;
+}
+.k-cubesets.wide .plan.only .rp {
+  color: var(--ink);
 }
 .k-cubesets.wide .last {
   height: 2px;

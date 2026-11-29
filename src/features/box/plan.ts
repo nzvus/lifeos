@@ -87,6 +87,8 @@ export const ACTS: Record<string, Record<string, string>> = { food: { code: "ACT
  */
 const UNDER: Record<string, Record<string, string>> = {
   product: { pack: "packs", packprice: "packs", packvalue: "packs" },
+  // Palestra (PAT-63): the serie of now and the one after are members of its esercizi
+  session: { now: "exercises", next: "exercises" },
 };
 
 /** A marca's and a cibo's tiles that no row of theirs names (his §217–§221). */
@@ -137,7 +139,8 @@ const HANDS: Record<string, Record<string, Shape>> = {
   intake: { compound: "panel", cost: "tile", servings: "tile" },
   weigh_in: { weightKg: "panel" },
   sleep: { hours: "panel" },
-  session: { exercises: "cube" },
+  // live (PAT-63): the serie of now and what comes next, tiles under its cube
+  session: { exercises: "cube", now: "tile", next: "tile" },
   // a cucinato: its righe behind their door, what they cost
   batch: { lines: "rows", cost: "tile" },
   // a type the registry does not hold (his own tracker): each value a tile
@@ -337,7 +340,15 @@ const doorShape = (d: SlotData): Shape => {
 const instrumentShape = (i: PlanInstrument): Shape =>
   "andamento" in i ? "panel" : "cube" in i ? "cube" : "pick";
 const bandShape = (b: PlanBand): Shape =>
-  "kin" in b ? "kin" : "barcode" in b ? "barcode" : "steps" in b ? "steps" : "note";
+  "kin" in b
+    ? "kin"
+    : "barcode" in b
+      ? "barcode"
+      : "steps" in b
+        ? "steps"
+        : "facts" in b
+          ? "tile"
+          : "note";
 
 const bare = <T extends object>({ slot: _slot, ...rest }: At<T>) => rest as unknown as T;
 

@@ -23,7 +23,6 @@ import {
   rampHabit,
   REST_FLOOR,
   sessionParts,
-  sessionSeconds,
   warmupSets,
   weeklySets,
 } from "@/core/engines/training";
@@ -37,28 +36,23 @@ import {
   sessionContext,
 } from "@/core/training";
 import { Gym, type GymExercise } from "@/features/training/Gym";
+import { loadKey } from "@/features/training/gym-live";
+import { sessionCube } from "@/features/training/session-cube";
 import { scoredExercise } from "@/features/training/session-score";
 import {
-  contextPills,
-  contextText,
-  bestE1rm,
-  orderNote,
-  lastTimeText,
+  contextFacts,
   MUSCLE_WORDS,
-  muscleSplit,
   sessionBox,
   restSourceText,
-  trendText,
   stepOf,
   usesDumbbells,
 } from "@/features/training/present";
 import {
   addGymExercise,
-  exerciseSettingsGym,
+  changeGymSet,
   finishGym,
   reopenGym,
   skipGymExercise,
-  reorderGym,
   swapGym,
   saveRoutineGym,
   removeGym,
@@ -130,14 +124,10 @@ export default async function GymPage({
       x.exercise.name,
   );
   const timing = learnTiming(history.sessions);
-  // Today's place of each exercise among those not skipped, 0 = first (the order effect).
-  const todayPlace = (entryId: string) =>
-    session.children
-      .filter((c) => c.status !== "skipped")
-      .findIndex((c) => c.id === entryId);
   const readiness = Number(session.values["readiness"] ?? 0) || null;
   const tired = readiness !== null && readiness <= 2;
   const scored: Parameters<typeof sessionParts>[0][number][] = [];
+  const proposedAll: GymExercise["proposed"][] = [];
   // The person's own warm-up ramp from these exercises' past sessions, else the default.
   const ramp =
     learnRamp([...history.byExercise.values()].flat().map((h) => h.sets)) ?? DEFAULT_RAMP;
@@ -160,7 +150,18 @@ export default async function GymPage({
       settings: { restS: e?.restS ?? undefined, setupS: e?.setupS ?? undefined },
     });
     const { proposed, scored: one } = scoredExercise(c, a, tired);
-    const last = h.at(-1);
+    // TR-20, TR-23: the last time set by set, the most reps at each load before today
+    const lastSets = (h.at(-1)?.sets ?? [])
+      .filter((t) => !t.warmup)
+      .map((t) => ({ reps: t.reps, loadKg: t.loadKg }));
+    const records: Record<string, number> = {};
+    for (const past of h)
+      for (const t of past.sets)
+        if (!t.warmup && t.reps !== null && t.loadKg !== null) {
+          const k = loadKey(t.loadKg);
+          records[k] = Math.max(records[k] ?? 0, t.reps);
+        }
+    proposedAll.push(proposed);
     // Warm-ups (session.md §5.1): only before the first work set of this exercise.
     const muscles = musclesOf(c.item?.id);
     const others = startedGroups.filter((o) => o.id !== c.id);
@@ -198,23 +199,14 @@ export default async function GymPage({
       proposed,
       skipped: c.status === "skipped",
       warmups,
-      last: last ? lastTimeText(last.day, last.sets) : "",
-      lastE1rm: last ? bestE1rm(last.sets) : null,
-      trend: [
-        trendText(a.trend),
-        c.item ? orderNote(history.byExercise, c.item.id, todayPlace(c.id)) : null,
-      ]
-        .filter(Boolean)
-        .join(" · "),
+      lastSets,
+      records,
       restS: a.afterPairS ?? a.restS,
       restWords:
         restSourceText(a.restSource, a.restChange) +
         (a.afterPairS !== null ? " · dopo i due lati" : ""),
-      setS: a.setS,
       sideS: a.sideS,
       betweenS: a.betweenS,
-      setupS: a.setupS,
-      settings: { restS: e?.restS ?? null, setupS: e?.setupS ?? null },
       done: c.sets.map((s, k) => {
         // The rest before it: from the previous set's end to its start, when both were timed.
         const prev = c.sets[k - 1];
@@ -248,9 +240,6 @@ export default async function GymPage({
   const context = session.start
     ? sessionContext(days, session.start, session.day, readiness, creatine, stores)
     : null;
-  // Finished: one line under the session; in progress: pills under the exercise (the board).
-  const before = context && session.status === "done" ? contextText(context) : "";
-  const beforePills = context && session.status !== "done" ? contextPills(context) : [];
   // The session so far (the board): its score on what is done — the exercise
   // in progress counts only the sets reached — and where its sets went.
   const finished = session.status === "done";
@@ -268,12 +257,6 @@ export default async function GymPage({
             }
           : x,
       );
-  const split = muscleSplit(
-    session.children.map((c) => ({
-      muscles: (c.item ? byId.get(c.item.id)?.muscles : undefined) ?? [],
-      sets: c.sets.filter((s) => !s.warmup).length,
-    })),
-  );
   // A finished session: its logged minutes; in progress: since it began.
   const logged = Number(session.values["durationMin"] ?? NaN);
   const elapsed =
@@ -286,55 +269,54 @@ export default async function GymPage({
               60_000,
           )
         : null;
-  const box =
+  // The box's head: the scheda, the minutes, the voto on what is done so far (TR-50).
+  const scoredBox =
     touched.length > 0
       ? sessionBox(
           score(SESSION, sessionParts(soFar), known.weights["session"]),
           elapsed,
-          split,
+          [],
           finished,
         )
       : null;
-  // What is left, in minutes: the sets not done yet with the person's timing.
-  const leftS = sessionSeconds(
-    exercises.map((x) => ({
-      sets: x.proposed
-        .slice(x.done.filter((d) => !d.warmup).length)
-        .map((s) => ({ reps: s.reps, durationS: s.durationS, warmup: false })),
-      restS: x.restS,
-    })),
-    timing,
+  const entry = {
+    fam: "train" as const,
+    sub: "strength",
+    title: session.item?.name ?? "Sessione",
+    ...(elapsed !== null ? { value: F.num(elapsed, "min") } : {}),
+    ...(scoredBox?.score ? { score: scoredBox.score } : {}),
+  };
+  // The session as its cube (PAT-106): what is done solid, what is proposed dashed.
+  const cube = sessionCube(
+    session,
+    history,
+    new Map(catalog.map((e) => [e.id, e.muscles])),
+    week,
+    session.day,
+    proposedAll,
   );
   const started = session.start
     ? F.time(localParts(session.start, clock.timeZone).minute)
     : null;
   const done = session.status === "done";
-  const minutes = session.values["durationMin"];
   return (
     <Gym
       session={{
         id,
-        title: (session.item?.name ?? "Sessione") + (started ? " · " + started : ""),
-        context:
-          (session.day === today ? "" : F.Day(session.day) + " · ") +
-          (done
-            ? "finito" +
-              (typeof minutes === "string" ? " · " + F.hm(Number(minutes)) : "")
-            : started
-              ? ""
-              : "da iniziare"),
+        entry,
+        context: [session.day === today ? "" : F.Day(session.day), started ?? ""]
+          .filter(Boolean)
+          .join(" · "),
         startedAt: session.start?.getTime() ?? null,
         done,
         readiness,
-        leftMin: done ? null : Math.round(leftS / 60),
         // The person's rest after a warm-up set (59 s in the export of 29 Oct), at least the floor.
         warmupRestS: Math.round(
           Math.min(120, Math.max(REST_FLOOR.warmup, timing.warmupRestS)),
         ),
         transitionS: Math.round(timing.transitionS),
-        before,
-        beforePills,
-        box,
+        before: context ? contextFacts(context) : [],
+        cube,
         dayHref: session.day === today ? "/oggi" : "/oggi/" + session.day,
         toAdd,
         routine,
@@ -343,17 +325,16 @@ export default async function GymPage({
       catalog={catalog.map((e) => ({ id: e.id, name: e.name, aliases: e.aliases }))}
       actions={{
         tick: tickSet,
+        change: changeGymSet,
         untick: untickSet,
         add: addGymExercise,
         finish: finishGym,
         reopen: reopenGym,
         skip: skipGymExercise,
-        reorder: reorderGym,
         swap: swapGym,
         saveRoutine: saveRoutineGym,
         remove: removeGym.bind(null, session.day),
         readiness: readinessGym,
-        settings: exerciseSettingsGym,
       }}
     />
   );
