@@ -23,10 +23,13 @@ A screen is only a composition of these pieces (PRD-18).
   Obiettivi «Dove vado?» = il tempo with the obiettivi as channels and as Boxes. A place draws
   nothing of its own; WHEN a type has nothing in a place THEN it has no line there. The four tabs
   are gone. Kit: `AreaTabs` removed ✗. [ADR-0063, reframe §3, his «yc per ora» 20 Nov]
-- **PAT-95** The area filter: one row of chips, «Tutto» · Cibo · Corpo · Mente · Soldi, under the
-  header of every place but Oggi, which filters by kind with its own chips (his «yc», 14 Nov).
-  WHEN he taps a chip THEN the place shows only that area's types; WHEN he changes place THEN the
-  chip stays. An area is never a page. Kit: `AreaFilter` ✗.
+- **PAT-95** The area filter: one row of chips under the header of every place but Oggi, which
+  filters by kind with its own chips (his «yc», 14 Nov). WHEN he taps a chip THEN the place
+  shows only that area's types; WHEN he changes place THEN the chip stays. An area is never a
+  page. WHEN an area has no type to show in a place (PAT-03), or only types put away (MOD-01)
+  THEN it has no chip: the Elenco «Cibo · Corpo» (no «Tutto», PAT-43); Piano and Andamento
+  «Tutto · Cibo · Corpo · Mente»; Soldi none (Q-85 (a), 29 Nov). Kit: `AreaFilter` ✓ (a chip
+  per link given; `features/area-chips.ts` reads the registry).
 - **PAT-97** Oggi holds every day, and what it shows follows the time: a past day what happened,
   today done before now and planned after it, a day to come only what is planned — each line
   saying where it comes from (its ritmo as a tag, else «solo questo giorno»), every part shown, an
@@ -237,6 +240,13 @@ A screen is only a composition of these pieces (PRD-18).
   *Since the five-places change —* adds (his §239, «"ordina per" e la tendina dovrebbero essere tiles sulla stessa
   fascia»; §240 «puoi togliere "ordina per"»): the keys are one band of tiles, no label tile,
   one row that scrolls sideways, never wraps; the Elenco's drop-down goes.
+  *Since the clean-up —* adds (his W-08, 27 Nov: «l'ordinamento per uso e voto dovrebbero sempre
+  esserci»; W-21, 29 Nov: «sia in modo crescente che decrescente per ognuno di loro»): every
+  list of the Elenco reads its keys from its type's `list.sort` (MOD-01); every type has
+  **uso**, every judged type **voto** (ingrediente, pasto, esercizio; a scheda and a percorso
+  have no voto to sort by). WHEN he taps the key that is on THEN its way turns round, and the
+  tile says the way (↓ from the highest, ↑ from the lowest; a name ↑ from A). Whatever the way,
+  a row with no value for the key is last. Kit ✓ `SortChips` (`way`).
 - **PAT-43** Elenco of an area = its types as `List` sections + «Archiviati» + «Possibili
   doppioni» hint WHEN a detector finds some: the one name detector (`core/catalog/twins.ts`:
   the same words without accents, case, punctuation, small words or order) for every type, and
@@ -252,6 +262,13 @@ A screen is only a composition of these pieces (PRD-18).
   casa; product.md §4).
 
 ## 5. Numbers
+  *Since the clean-up —* adds (his W-07, 27 Nov; W-21, 29 Nov: «la pagina "Tutto" è deprecata e
+  va rimossa», «l'aggiunta e la barra di selezione devono essere uniformate nel design tra
+  tutte le sottopagine»): the Elenco is always an area's; **«Tutto» is gone** — `/oggi/elenco`
+  opens the area he last had open, else Cibo. Every list has one head: `ListHead` (search, «+»
+  beside it) and the sort band under it; WHEN a type is not made in place yet (esercizio,
+  scheda, percorso) THEN «+» is the same tile and opens where it is made. A list whose type or
+  kind is put away is not offered (Dispensa).
 - **PAT-50** Every number shown is a `Metric` value through `F` (format, unit, 24 h). Kit: `F` ✓.
 - **PAT-51** **Perché?**: tapping a number opens one sheet generated from its metric
   declaration: formula in words, inputs with sources and confidence, coverage, source of the

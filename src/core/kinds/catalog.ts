@@ -33,6 +33,20 @@ export type Verb = (typeof VERBS)[number];
 
 const key = z.string().regex(/^[a-z][a-z0-9_]*$/, "lower_snake_case");
 
+/**
+ * What a list of the Elenco can be sorted by (PAT-42). Every listed type has `use`, and `score`
+ * when it is judged (his W-08, 27 Nov: «l'ordinamento per uso e voto dovrebbero sempre esserci»).
+ */
+export const SORT_KEYS = [
+  "use",
+  "score",
+  "name",
+  "kcal",
+  "protein",
+  "proteinPerKcal",
+  "fibre",
+] as const;
+
 export const catalogTypeSchema = z
   .object({
     key,
@@ -61,16 +75,20 @@ export const catalogTypeSchema = z
     capture: z.enum(["quick", "form", "composer", "timer"]),
     verbs: z.array(z.enum(VERBS)).min(1),
     list: z.object({
-      sort: z.array(z.string()).min(1),
+      /** Its sort keys in the Elenco, the first the one it opens on (PAT-42); each goes both ways. */
+      sort: z.array(z.enum(SORT_KEYS)).min(1),
       search: z.array(z.string()).min(1),
     }),
     /** MOD-14: the voce kind whose «Salva come …» makes one of these, and how its parts are read. */
     savedFrom: z.object({ kind: key, parts: z.enum(["lines", "children"]) }).optional(),
     /** The folder that owns its specialised values (model.md §8). */
     specialisation: z.string().optional(),
+    /** Put away, as a kind's (MOD-02, Q-85 (a)): no place offers it; its rows and code stay. */
+    away: z.boolean().optional(),
   })
   .refine((t) => !t.savedFrom || t.lines !== undefined, "«Salva come» needs lines");
 
+export type SortKey = (typeof SORT_KEYS)[number];
 export type CatalogTypeInput = z.input<typeof catalogTypeSchema>;
 export type CatalogType = z.output<typeof catalogTypeSchema>;
 
@@ -96,7 +114,15 @@ const ALL: Verb[] = [
   "delete",
   "undo",
 ];
-const NAME = { sort: ["use", "name"], search: ["name", "aliases"] };
+const NAME = {
+  sort: ["use", "name"],
+  search: ["name", "aliases"],
+} satisfies CatalogTypeInput["list"];
+/** What is eaten: use, voto, name, then its numbers (W-08, W-21: the pasti as the ingredienti). */
+const EATEN = {
+  sort: ["use", "score", "name", "kcal", "protein", "proteinPerKcal", "fibre"],
+  search: ["name", "aliases"],
+} satisfies CatalogTypeInput["list"];
 
 /**
  * A food's or product's label values per 100 g or ml (FD-04, FD-91) with the limits its editor
@@ -142,7 +168,7 @@ const DECLARED: CatalogTypeInput[] = [
     capture: "form",
     // «Parti da» is absorbed by «+» on its marche (his §217): a new marca from the most used
     verbs: ALL.filter((v) => v !== "startFrom"),
-    list: NAME,
+    list: EATEN,
     specialisation: "core/food",
   },
   {
@@ -181,7 +207,7 @@ const DECLARED: CatalogTypeInput[] = [
     lines: { type: "food" },
     capture: "composer",
     verbs: [...ALL, "saveAs"],
-    list: NAME,
+    list: EATEN,
     savedFrom: { kind: "meal", parts: "lines" },
     specialisation: "core/food",
   },
@@ -219,7 +245,7 @@ const DECLARED: CatalogTypeInput[] = [
     ],
     capture: "form",
     verbs: ALL,
-    list: NAME,
+    list: { sort: ["use", "score", "name"], search: ["name", "aliases"] },
     specialisation: "core/training",
   },
   {
@@ -265,6 +291,7 @@ const DECLARED: CatalogTypeInput[] = [
     verbs: ["create", "startFrom", "edit", "archive", "restore", "undo"],
     list: { sort: ["use", "name"], search: ["name"] },
     specialisation: "core/kinds/user",
+    away: true, // none of his own in two months (Q-85 (a))
   },
   {
     key: "money_category",
@@ -277,6 +304,7 @@ const DECLARED: CatalogTypeInput[] = [
     verbs: ALL,
     list: { sort: ["name"], search: ["name"] },
     specialisation: "core/money",
+    away: true, // 2 uscite in two months (Q-85 (a))
   },
 ];
 

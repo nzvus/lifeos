@@ -49,5 +49,5 @@
 | ACT-45 | OBJ-66 | filter | the kind chips and «Orari» on the rail | VIS-60 |
 | ACT-46 | OBJ-66 | drill | «Il giorno»: energia → macros → kinds → ingredienti → the voce | bars-study §22.1 |
 | ACT-47 | OBJ-66 | compare | the window widened: day → week → month | reframe §3, §4 |
-| ACT-48 | OBJ-73 | filter | the area chips: Tutto · Cibo · Corpo · Mente · Soldi | PAT-95 |
+| ACT-48 | OBJ-73 | filter | the area chips Cibo · Corpo; each list by its type's sort keys (uso, voto where judged, nome, its numbers), each both ways | PAT-95, PAT-42; his W-21, 29 Nov |
 | ACT-49 | OBJ-01 | delete | its card's actions row: the trash icon at the end; or a swipe left (any voce) | PAT-101, FOOD-47 |

@@ -5,7 +5,9 @@
  * twice), then the dashed «+» square, then the caller's tiles (a camera). «+» makes what the
  * search holds; with nothing typed it turns the field into the name to type (Enter makes it,
  * Esc goes back to searching). A refusal is written under the row, the caller's band (a barcode, a
- * first pick) under it. The kit knows no type (PAT-81): the words and the calls are the caller's.
+ * first pick) under it. A type not yet made in place gives `addHref`: the same «+» tile, a link
+ * to where it is made (one head for every list, his W-21). The kit knows no type (PAT-81): the
+ * words and the calls are the caller's.
  */
 import { useRef, useState, type ReactNode } from "react";
 import { Glyph } from "./Glyph";
@@ -37,6 +39,7 @@ export function ListHead({
   query,
   onQuery,
   onMake,
+  addHref,
   tiles,
   band,
   words,
@@ -45,7 +48,9 @@ export function ListHead({
   query: string;
   onQuery: (q: string) => void;
   /** Makes one with that name; a refusal to show, null when made, false to stay open. */
-  onMake: (name: string) => Promise<string | null | false>;
+  onMake?: (name: string) => Promise<string | null | false>;
+  /** Where one is made, when not in place: «+» is then a link, the field only searches. */
+  addHref?: string;
   /** Tiles after the «+» (a camera). */
   tiles?: ReactNode;
   /** A band under the row (the barcode's answer, a first pick). */
@@ -81,26 +86,32 @@ export function ListHead({
             }
           }}
         />
-        <button
-          type="button"
-          className={"k-chip k-hchip k-kinadd" + (naming ? " on" : "")}
-          aria-label={words.add}
-          aria-pressed={naming}
-          disabled={busy}
-          onClick={() => {
-            if (query.trim()) void make(query);
-            else {
-              setNaming(true);
-              field.current?.focus();
-            }
-          }}
-        >
-          {busy ? (
-            <span className="k-bspin" aria-hidden="true" />
-          ) : (
+        {addHref !== undefined ? (
+          <a className="k-chip k-hchip k-kinadd" href={addHref} aria-label={words.add}>
             <Glyph of={{ ui: "add" }} decorative />
-          )}
-        </button>
+          </a>
+        ) : (
+          <button
+            type="button"
+            className={"k-chip k-hchip k-kinadd" + (naming ? " on" : "")}
+            aria-label={words.add}
+            aria-pressed={naming}
+            disabled={busy}
+            onClick={() => {
+              if (query.trim()) void make(query);
+              else {
+                setNaming(true);
+                field.current?.focus();
+              }
+            }}
+          >
+            {busy ? (
+              <span className="k-bspin" aria-hidden="true" />
+            ) : (
+              <Glyph of={{ ui: "add" }} decorative />
+            )}
+          </button>
+        )}
         {tiles}
       </div>
       {error && (

@@ -14,8 +14,6 @@ describe("one NavBar in (app)/layout.tsx, no ⊕ (PAT-01, Q-58 (a))", () => {
     expect(at("/oggi/piano/")?.active).toBe("piano");
     expect(at("/corpo/ciclo/x")?.active).toBe("piano");
     expect(at("/oggi/andamento/obiettivi")?.active).toBe("obiettivi");
-    expect(at("/oggi/andamento/qualita")?.active).toBe("andamento");
-    expect(at("/andamento/peso")?.active).toBe("andamento");
   });
 
   it("the bar keeps the area of a place that filters by it; Oggi is every area (PAT-95)", () => {
@@ -39,7 +37,6 @@ describe("one NavBar in (app)/layout.tsx, no ⊕ (PAT-01, Q-58 (a))", () => {
       "/corpo/andamento/peso",
       "/corpo/ciclo/x",
       "/cibo/elenco/doppioni",
-      "/oggi/andamento/qualita",
       "/corpo/piano",
     ])
       expect(at(p), p).not.toBeNull();

@@ -8,7 +8,8 @@ import { AreaFilter, Elenco, PageHeader, type Area } from "@lifeos/kit";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { listBlocks, readCycleBook } from "@/core/plans";
-import { AREA_NAME, areaHrefs, placeHead } from "@/features/places";
+import { AREA_NAME, placeHead } from "@/features/places";
+import { areaHrefs } from "@/features/area-chips";
 import { planSections } from "@/features/plan/plan-sections";
 
 export async function PianoList({ area, archived }: { area: Area; archived: boolean }) {

@@ -23,6 +23,12 @@ export const common = {
     more: "Altro",
     retry: "Riprova",
   },
+  /** A list of the Elenco: its head and its empty states, the same in every list (W-21). */
+  list: {
+    search: "Cerca",
+    none: "Nessun risultato con queste parole.",
+    empty: "Ancora niente qui.",
+  },
   /** The doors of an open voce («Oggi a livelli», VIS-40): one panel at a time. */
   doors: {
     nutrients: "Nutrienti",

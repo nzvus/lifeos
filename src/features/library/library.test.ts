@@ -104,19 +104,19 @@ describe("Libreria's lists", () => {
       "oats",
       "salt",
     ]);
-    expect(listRows(rows, "", "uses")[0]!.key).toBe("oats");
+    expect(listRows(rows, "", "use")[0]!.key).toBe("oats");
     expect(listRows(rows, "", "name").map((r) => r.name)).toEqual([
       "Avena",
       "Sale",
       "Skyr",
     ]);
-    expect(listRows(rows, "SKY", "uses").map((r) => r.key)).toEqual(["skyr"]);
+    expect(listRows(rows, "SKY", "use").map((r) => r.key)).toEqual(["skyr"]);
     // a kin's name tapped (PAT-103, §160): the exact name first, before more used ones
     const many = foodRows([
       food("g2", "Gelato proteico al pistacchio", {}, 9),
       food("g", "Gelato Proteico", {}),
     ]);
-    expect(listRows(many, "gelato proteico", "uses").map((r) => r.key)).toEqual([
+    expect(listRows(many, "gelato proteico", "use").map((r) => r.key)).toEqual([
       "g",
       "g2",
     ]);
@@ -219,39 +219,35 @@ describe("a thing opened in the Elenco by its id (his §369, Q-76 (a); PAT-105)"
   });
 });
 
-describe("the index's shelves", () => {
-  it("say the marche, the two saved meals used most, the exercises trained", async () => {
-    const { shelfLines } = await import("./library");
-    const food = (productId: string | null) =>
-      ({
-        key: "k" + productId,
-        foodId: "f",
-        productId,
-        name: "Avena",
-        brand: null,
-        unit: "g",
-        per100: {},
-        uses: 0,
-        lastQty: null,
-      }) as const;
-    const row = (name: string, uses: number) => ({
-      key: name,
-      name,
-      sub: "",
-      uses,
-      values: {},
-    });
-    expect(
-      shelfLines(
-        [food(null), food("p1"), food("p2")],
-        [row("Porridge", 3), row("Pizza", 9), row("Insalata", 1)],
-        [row("Panca", 4), row("Trazioni", 0)],
-      ),
-    ).toEqual({
-      foods: "ciò che mangi · 2 marche",
-      meals: "più usati: pizza, porridge",
-      exercises: "1 con sessioni · record ed e1RM",
-    });
+describe("a list's sort, both ways (PAT-42; his W-21)", () => {
+  const row = (name: string, uses: number, kcal?: number) => ({
+    key: name,
+    name,
+    uses,
+    values: kcal === undefined ? {} : { kcal },
+  });
+  const rows = [row("Pane", 3, 270), row("Avena", 9, 370), row("Acqua", 1)];
+  const names = (...a: Parameters<typeof listRows>) => listRows(...a).map((r) => r.name);
+
+  it("a number starts from the highest, a name from A; the other way turns it round", () => {
+    expect(names(rows, "", "use")).toEqual(["Avena", "Pane", "Acqua"]);
+    expect(names(rows, "", "use", "up")).toEqual(["Acqua", "Pane", "Avena"]);
+    expect(names(rows, "", "name")).toEqual(["Acqua", "Avena", "Pane"]);
+    expect(names(rows, "", "name", "down")).toEqual(["Pane", "Avena", "Acqua"]);
+  });
+
+  it("a row with no value for the key is last whatever the way", () => {
+    expect(names(rows, "", "kcal")).toEqual(["Avena", "Pane", "Acqua"]);
+    expect(names(rows, "", "kcal", "up")).toEqual(["Pane", "Avena", "Acqua"]);
+  });
+
+  it("a row of any type sorts: a name and a use are enough (a scheda, a percorso)", () => {
+    const bare = [
+      { key: "a", name: "Push", uses: 2 },
+      { key: "b", name: "Pull", uses: 5 },
+    ];
+    expect(listRows(bare, "", "use").map((r) => r.key)).toEqual(["b", "a"]);
+    expect(listRows(bare, "pu", "name").map((r) => r.key)).toEqual(["b", "a"]);
   });
 });
 
@@ -518,8 +514,8 @@ describe("a row's tile number for the sort (PAT-42, his §241 (c) (k))", () => {
     expect(headValue(r, "score", "foods")).toBe("265\u00a0kcal/100");
   });
   it("«Più usati» shows the count, on cibi and pasti", () => {
-    expect(headValue(r, "uses", "foods")).toBe("12 volte");
-    expect(headValue({ ...r, uses: 1 }, "uses", "meals")).toBe("1 volta");
+    expect(headValue(r, "use", "foods")).toBe("12 volte");
+    expect(headValue({ ...r, uses: 1 }, "use", "meals")).toBe("1 volta");
   });
   it("a pasto's kcal is not per 100", () => {
     expect(headValue(r, "kcal", "meals")).toBe("265\u00a0kcal");

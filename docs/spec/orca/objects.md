@@ -5,7 +5,7 @@
 | OBJ-01 | pasto | a meal eaten or planned, with a role and its righe | voce | intake | meal | ✓ | FD-10, MOD-10; 362 in his data |
 | OBJ-02 | assunzione | coffee, creatine, a pill: taken, no role, no voto | voce | intake | intake | ✓ | FD-60, FD-50; 95 |
 | OBJ-03 | acqua | a drink of water, in ml | voce | intake | water | ✓ | FD-70…73; 100 |
-| OBJ-04 | cucinato | a batch cooked, in portions | voce | exchange | batch | ◐ | builtins.ts; no spec ID; 4 |
+| OBJ-04 | cucinato | a batch cooked, in portions | voce | exchange | batch | ◐ | builtins.ts; no spec ID; 4; put away (Q-85 (a), 29 Nov) |
 | OBJ-05 | sessione | a gym visit, made of its esercizi | voce | activity | session | ✓ | TR-01; 49 |
 | OBJ-06 | esercizio della sessione | one esercizio inside a sessione, with its serie | part | activity | session_exercise | ✓ | TR-01, TR-05; 352 |
 | OBJ-07 | serie | reps, load, RIR, warm-up, side, time | part | activity | — | ✓ | TR-01, TR-04; 1125 |
@@ -17,12 +17,12 @@
 | OBJ-13 | riposo | a nap | voce | state | nap | ◐ | BD-54; 0 |
 | OBJ-14 | come stai | mood, energy, stress at an instant | voce | measurement | checkin | ✓ | DT-51; 19 |
 | OBJ-15 | diario | a note | voce | note | journal | ◐ | builtins.ts; 2 |
-| OBJ-16 | attività | a span of work, study, leisure… | voce | activity | activity | ◐ | builtins.ts; 0 |
-| OBJ-17 | lettura | a reading span of a libro | voce | activity | reading | ◐ | builtins.ts; 0 |
-| OBJ-18 | faccenda | a chore done | voce | activity | chore | ◐ | builtins.ts; 0 |
-| OBJ-19 | uscita · entrata | money out or in, named by its sign | voce | exchange | movement | ◐ | DT-50, his «yc» q5 20 Nov; 2 |
-| OBJ-20 | spesa | what a shopping trip brought in | voce | exchange | purchase | ◐ | MOD-22, product.md §4; 0 |
-| OBJ-21 | scorta | a count of what is at home | voce | exchange | stock_count | ◐ | product.md §4; 0 |
+| OBJ-16 | attività | a span of work, study, leisure… | voce | activity | activity | ◐ | builtins.ts; 0; put away (Q-85 (a), 29 Nov) |
+| OBJ-17 | lettura | a reading span of a libro | voce | activity | reading | ◐ | builtins.ts; 0; put away (Q-85 (a), 29 Nov) |
+| OBJ-18 | faccenda | a chore done | voce | activity | chore | ◐ | builtins.ts; 0; put away (Q-85 (a), 29 Nov) |
+| OBJ-19 | uscita · entrata | money out or in, named by its sign | voce | exchange | movement | ◐ | DT-50, his «yc» q5 20 Nov; 2; put away (Q-85 (a), 29 Nov) |
+| OBJ-20 | spesa | what a shopping trip brought in | voce | exchange | purchase | ◐ | MOD-22, product.md §4; 0; put away (Q-85 (a), 29 Nov) |
+| OBJ-21 | scorta | a count of what is at home | voce | exchange | stock_count | ◐ | product.md §4; 0; put away (Q-85 (a), 29 Nov) |
 | OBJ-22 | ingrediente | a food, its nutrients per 100 | object | intake | food | ✓ | FD-01…07; 148 |
 | OBJ-23 | marca | a brand of an ingrediente | object | intake | product | ✓ | FD-01, FD-02, his «yc» q3 20 Nov; 92 |
 | OBJ-24 | formato | a package of a marca: size, barcode, price | object | intake | format | ✓ | FD-03; 91 |
@@ -34,10 +34,10 @@
 | OBJ-30 | ritmo | what repeats: a voce due, a time to hit, an amount to reach (stored as a blocco) | object | — | block | ◐ | product.md §3, target.md §6, MOD-30; 3 |
 | OBJ-31 | ciclo | ritmi that advance step by step | object | — | cycle | ✓ | MOD-31, PL-30…33; 6 |
 | OBJ-32 | giornata tipo | a step of a ciclo with its righe (rest = none) | part | — | — | ✓ | PL-30, delta MOD-30…32; 34 steps |
-| OBJ-33 | tracker | a type of his own, ≤ 6 fields | object | — | tracker | ◐ | MOD-01, DT-52; 0 |
-| OBJ-34 | categoria di spesa | a money category, nested | object | exchange | money_category | ✓ | DT-50; 51 |
-| OBJ-35 | libro | what a lettura reads | object | activity | book | ○ | builtins.ts (ref only); 0 |
-| OBJ-36 | progetto | what an attività is for | object | activity | project | ○ | builtins.ts (ref only); 0 |
+| OBJ-33 | tracker | a type of his own, ≤ 6 fields | object | — | tracker | ◐ | MOD-01, DT-52; 0; put away (Q-85 (a), 29 Nov) |
+| OBJ-34 | categoria di spesa | a money category, nested | object | exchange | money_category | ✓ | DT-50; 51; put away (Q-85 (a), 29 Nov) |
+| OBJ-35 | libro | what a lettura reads | object | activity | book | ○ | builtins.ts (ref only); 0; put away (Q-85 (a), 29 Nov) |
+| OBJ-36 | progetto | what an attività is for | object | activity | project | ○ | builtins.ts (ref only); 0; put away (Q-85 (a), 29 Nov) |
 | OBJ-37 | etichetta | a tag on an ingrediente: shop, frozen, lactose-free | object | — | — | ◐ | FD-94; 6, on 51 ingredienti |
 | OBJ-38 | prezzo | a price seen: formato, shop, day, cents | part | exchange | — | ✓ | MOD-22, FD-81; 65 |
 | OBJ-39 | riga | an ingrediente with a quantity, inside a pasto, assunzione, pasto salvato or giornata tipo | part | intake | — | ✓ | MOD-11, FD-07; 1938 |

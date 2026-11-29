@@ -16,10 +16,10 @@ import {
   AREA_NAME,
   areaOf,
   isDomainArea,
-  areaHrefs,
   placeHead,
   trackerHref,
 } from "@/features/places";
+import { areaHrefs } from "@/features/area-chips";
 
 export async function AreaIndex({
   params,

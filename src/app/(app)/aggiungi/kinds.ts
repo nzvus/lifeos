@@ -1,14 +1,15 @@
 import { ownerClock } from "@/app/_server/clock";
 import type { Timing } from "@/core/entries/timing";
 /**
- * The kinds ⊕ can enter for this person (V-02): the built-ins and their own
- * kinds that `enterable` allows, without the archived ones; and the day the
- * sheet is for (`?giorno=`), today when missing or malformed.
+ * The kinds adding offers this person (V-02): the built-ins and their own kinds that are
+ * `offered` (enterable and not put away, Q-85 (a)), without the archived ones; `away`, the
+ * keys of the put-away kinds, for the doors written by hand; and the day the sheet is for
+ * (`?giorno=`), today when missing or malformed.
  */
 import "server-only";
 import type { Db } from "@/core/db/db";
 import { readUserKinds } from "@/core/day";
-import { enterable } from "@/core/entries";
+import { offered } from "@/core/entries";
 import { logicalDay, type DayClock, type IsoDate } from "@/core/engines/time";
 import type { Owner } from "@/core/identity/owner";
 import { kindRegistry, type Kind, type RoleBounds } from "@/core/kinds";
@@ -21,6 +22,7 @@ export async function addContext(
   giorno: string | string[] | undefined,
 ): Promise<{
   kinds: Kind[];
+  away: ReadonlySet<string>;
   clock: DayClock;
   roleBounds: RoleBounds;
   timing: Timing;
@@ -32,10 +34,10 @@ export async function addContext(
     readUserKinds(db, owner),
   ]);
   const archived = new Set(rows.filter((r) => r.archivedAt).map((r) => r.key));
-  const kinds = kindRegistry(rows).all.filter(
-    (k) => enterable(k) && !archived.has(k.key),
-  );
+  const all = kindRegistry(rows).all;
+  const kinds = all.filter((k) => offered(k) && !archived.has(k.key));
+  const away = new Set(all.filter((k) => k.away).map((k) => k.key));
   const today = logicalDay(new Date(), clock);
   const day = typeof giorno === "string" && ISO.test(giorno) ? giorno : today;
-  return { kinds, clock, roleBounds, timing, today, day };
+  return { kinds, away, clock, roleBounds, timing, today, day };
 }

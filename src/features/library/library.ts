@@ -12,7 +12,7 @@ import { MEAL_ROLES, type MealRole } from "@/core/kinds/builtins";
 import { lineTotals } from "@/core/food/totals";
 import type { ExerciseRecords } from "@/core/training";
 import type { ExerciseSet } from "./exercise-rows";
-import { LABEL_FIELDS } from "@/core/kinds/catalog";
+import { LABEL_FIELDS, type SortKey } from "@/core/kinds/catalog";
 import { objects } from "@/i18n/objects";
 import type { MealKin } from "./kin";
 
@@ -188,7 +188,7 @@ export type MealPart = {
   of: Record<string, string>;
 };
 
-/** Libreria's lists by their `?vista=` (the index when absent). */
+/** Libreria's lists by their `?vista=`. */
 export const LIBRARY_VIEWS = {
   cibi: "foods",
   pasti: "meals",
@@ -196,37 +196,21 @@ export const LIBRARY_VIEWS = {
 } as const;
 export type LibraryView = (typeof LIBRARY_VIEWS)[keyof typeof LIBRARY_VIEWS];
 
-/** Each shelf's line on the index (the board: counts and what is used most). */
-export function shelfLines(
-  foods: readonly FoodChoice[],
-  meals: readonly LibraryRow[],
-  exercises: readonly LibraryRow[],
-): Record<LibraryView, string> {
-  const products = foods.filter((f) => f.productId !== null).length;
-  const top = [...meals]
-    .sort((a, b) => b.uses - a.uses)
-    .slice(0, 2)
-    .map((m) => m.name.toLowerCase());
-  const trained = exercises.filter((e) => e.uses > 0).length;
-  return {
-    foods: "ciò che mangi · " + (products === 1 ? "1 marca" : products + " marche"),
-    meals: top.length
-      ? "più usati: " + top.join(", ")
-      : "i pasti che salvi dal compositore",
-    exercises: trained + " con sessioni · record ed e1RM",
-  };
-}
-
-export const SORTS = {
-  uses: "Più usati",
+/** The sort keys' words (PAT-42); which keys a type has is its registry entry's `list.sort`. */
+export const SORTS: Record<SortKey, string> = {
+  use: "Uso",
+  score: "Voto",
   name: "Nome",
   kcal: "Kcal",
   protein: "Proteine",
   proteinPerKcal: "Proteine per 100 kcal",
   fibre: "Fibre",
-  score: "Voto",
-} as const;
-export type SortKey = keyof typeof SORTS;
+};
+export type { SortKey };
+/** A sort's way: `down` from the highest (or from Z), `up` from the lowest (or from A). */
+export type SortDir = "down" | "up";
+/** The way a key starts on: a name from A, a number from the highest (his W-21: both ways). */
+export const firstDir = (s: SortKey): SortDir => (s === "name" ? "up" : "down");
 
 const nums = (v: Record<string, string>) =>
   Object.fromEntries(Object.entries(v).map(([f, x]) => [f, Number(x)]));
@@ -326,16 +310,21 @@ export function recipeRows(
   });
 }
 
+/** What a list sorts and searches: a row of any type has a name and a use; the rest when it has it. */
+export type SortRow = Pick<LibraryRow, "name" | "uses"> &
+  Partial<Pick<LibraryRow, "sub" | "also" | "values" | "score">>;
+
 /** The sort's number for a row; null when the row has no value for it. */
-export function sortValue(r: LibraryRow, s: SortKey): number | null {
+export function sortValue(r: SortRow, s: SortKey): number | null {
+  const values = r.values ?? {};
   if (s === "proteinPerKcal") {
-    const k = r.values["kcal"];
-    const p = r.values["protein"];
+    const k = values["kcal"];
+    const p = values["protein"];
     return k && p !== undefined ? (p / k) * 100 : null;
   }
-  if (s === "uses" || s === "name") return null;
+  if (s === "use" || s === "name") return null;
   if (s === "score") return r.score?.value ?? null;
-  return r.values[s] ?? null;
+  return values[s] ?? null;
 }
 
 const UNITS: Partial<Record<SortKey, string>> = {
@@ -356,7 +345,7 @@ export function headValue(
   sort: SortKey,
   tab: "foods" | "meals" | "exercises",
 ): string | null {
-  if (sort === "uses") return F.plural(r.uses, "volta", "volte");
+  if (sort === "use") return F.plural(r.uses, "volta", "volte");
   // an esercizio has no number of its own beside its voto (his 27 Nov: «non mi serve a nulla
   // sapere i kg»): by name or by voto, the chip alone
   if (tab === "exercises") return null;
@@ -369,29 +358,37 @@ export function headValue(
         (s === "proteinPerKcal" || tab !== "foods" ? "" : "/100");
 }
 
-/** Rows holding every word typed, in the sort's order (highest first; no value last). */
-export function listRows(
-  rows: readonly LibraryRow[],
+/**
+ * Rows holding every word typed, in the sort's order and way (PAT-42; his W-21: «sia in modo
+ * crescente che decrescente»). Whatever the way: the name typed exactly comes first, a row with
+ * no value for the key last, and equal rows go by name.
+ */
+export function listRows<R extends SortRow>(
+  rows: readonly R[],
   query: string,
   s: SortKey,
-): LibraryRow[] {
+  dir: SortDir = firstDir(s),
+): R[] {
   const words = fold(query).split(/\s+/).filter(Boolean);
-  const byName = (a: LibraryRow, b: LibraryRow) => a.name.localeCompare(b.name, "it");
+  const byName = (a: R, b: R) => a.name.localeCompare(b.name, "it");
+  const way = dir === "down" ? 1 : -1;
   return rows
     .filter((r) =>
-      words.every((w) => fold(r.name + " " + r.sub + " " + (r.also ?? "")).includes(w)),
+      words.every((w) =>
+        fold(r.name + " " + (r.sub ?? "") + " " + (r.also ?? "")).includes(w),
+      ),
     )
     .sort((a, b) => {
       // The one whose name is exactly what was typed comes first (a kin's name tapped, §160).
-      const exact = (r: LibraryRow) => (fold(r.name) === fold(query.trim()) ? 0 : 1);
+      const exact = (r: R) => (fold(r.name) === fold(query.trim()) ? 0 : 1);
       if (exact(a) !== exact(b)) return exact(a) - exact(b);
-      if (s === "name") return byName(a, b);
-      if (s === "uses") return b.uses - a.uses || byName(a, b);
+      if (s === "name") return -way * byName(a, b);
+      if (s === "use") return way * (b.uses - a.uses) || byName(a, b);
       const x = sortValue(a, s);
       const y = sortValue(b, s);
       if (x === null || y === null)
         return (x === null ? 1 : 0) - (y === null ? 1 : 0) || byName(a, b);
-      return y - x || byName(a, b);
+      return way * (y - x) || byName(a, b);
     });
 }
 

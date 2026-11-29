@@ -44,7 +44,8 @@ import { choiceIds, valueRefOf } from "@/features/day/value";
 import { OpenBox } from "@/features/day/OpenBox";
 import { averageScore } from "@/features/progress/average";
 import { stepsDomain } from "@/features/progress/steps";
-import { areaHrefs, placeHead, trackerHref } from "@/features/places";
+import { placeHead, trackerHref } from "@/features/places";
+import { areaHrefs, areasIn } from "@/features/area-chips";
 import {
   period,
   periodPills,
@@ -294,9 +295,12 @@ export default async function AndamentoPage({
           <a className="k-link" href="/oggi/andamento/obiettivi">
             Obiettivi ›
           </a>
-          <a className="k-link" href="/soldi/andamento">
-            Soldi ›
-          </a>
+          {/* no door to an area with no chip (Q-85 (a): money is put away) */}
+          {areasIn("andamento").includes("soldi") && (
+            <a className="k-link" href="/soldi/andamento">
+              Soldi ›
+            </a>
+          )}
           {/* Legami (correlations) only once its pairs can exist: 21 days of check-ins
               (PRD-02; product.md §4 «correlations: not now»). Qualità lives in «Come
               valutiamo» (his 15 Nov «yc»). */}

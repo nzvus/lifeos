@@ -93,8 +93,11 @@ places, minimums; the Dispensa is only a filter of Elenco, his «yc» q8) · pla
 the mean across brands and formats inside meals · macros judged by absorption beyond DIAAS ·
 chosen correlations, recovery and readiness scores · hunger 1–5 ·
 weather saved as entries · several users, friends, packs · Obsidian, home automation, rewards ·
-themes beyond dark · goals with no data (log them or remove them). Each comes back only as a
-`changes/` proposal with data that asks for it. [PROD-40]
+themes beyond dark · goals with no data (log them or remove them: one on a measure nothing
+offered logs is not listed). Each comes back only as a `changes/` proposal with data that asks
+for it. What he does not use is **put away** in the registry (MOD-01 `away`), never deleted:
+money, the pantry, cucinato, attività, lettura, faccenda, his own trackers (Q-85 (a), 29 Nov).
+[PROD-40]
 
 ## 5. How the spec works
 - **PRD-40** Three horizontal files (`product`, `model`, `patterns`) + `domains/<area>.md` for

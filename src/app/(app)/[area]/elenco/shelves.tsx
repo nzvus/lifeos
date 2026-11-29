@@ -1,12 +1,15 @@
 /**
- * Cibo · Elenco and Corpo · Elenco (map D, architecture.md §10): the area's
- * title and tabs, its shelves as chips (Cibi · Pasti salvati · Dispensa;
- * Esercizi · Percorsi, `?vista=`, the first when missing), then the shelf —
- * a catalog's list with its search and sort (features/library), the pantry
- * or the routes. Decided by the agent (3 Nov, ledger UI-95). Server component.
+ * An area's Elenco (PAT-43): the place's title, the areas that hold things as chips (PAT-95),
+ * the area's own lists as chips (`?vista=`, the first when missing), then the list — every one
+ * with the same head (search, «+») and the sort band of its type's declared keys (PAT-42, his
+ * W-08, W-21). Which lists an area has is read from the registry: one whose type or kind is put
+ * away is not offered (Q-85 (a): the Dispensa needs `purchase`). Server component.
  */
 import { VERB_SERVER } from "../[type]/[id]/verb-server";
 import { AreaFilter, Box, F, List, PageHeader, PlanBox } from "@lifeos/kit";
+import { catalogType, kindRegistry } from "@/core/kinds";
+import { RememberArea } from "@/features/library/RememberArea";
+import { ShelfList } from "@/features/library/ShelfList";
 import { planBox } from "@/features/box/plan";
 import { readNotTwins } from "@/core/account/not-twins";
 import { readExercises, readRoutines } from "@/core/training";
@@ -23,25 +26,43 @@ import { Library } from "@/features/library/Library";
 import { nameOfId } from "@/features/library/library";
 import { stockWords } from "@/features/library/pantry";
 import { MODE_WORDS } from "@/features/movement-words";
-import { AREA_HREF, AREA_NAME, areaHrefs, placeHead } from "@/features/places";
+import {
+  AREA_HREF,
+  AREA_NAME,
+  placeHead,
+  isDomainArea,
+  type DomainArea,
+} from "@/features/places";
+import { areaHrefs } from "@/features/area-chips";
 import { readLibrary } from "../../oggi/elenco/library-data";
 
 type Shelf = "cibi" | "pasti" | "dispensa" | "esercizi" | "schede" | "percorsi";
-export const SHELVES = {
+/** Each list: its `?vista=`, its word, and what it lists — a catalog type, or a kind it needs. */
+const DECLARED: Record<
+  string,
+  readonly { key: Shelf; label: string; type?: string; kind?: string }[]
+> = {
   cibo: [
-    ["cibi", "Ingredienti"],
-    ["pasti", "Pasti salvati"],
-    ["dispensa", "Dispensa"],
+    { key: "cibi", label: "Ingredienti", type: "food" },
+    { key: "pasti", label: "Pasti salvati", type: "recipe" },
+    { key: "dispensa", label: "Dispensa", kind: "purchase" },
   ],
   corpo: [
-    ["esercizi", "Esercizi"],
-    ["schede", "Schede"],
-    ["percorsi", "Percorsi"],
+    { key: "esercizi", label: "Esercizi", type: "exercise" },
+    { key: "schede", label: "Schede", type: "routine" },
+    { key: "percorsi", label: "Percorsi", type: "route" },
   ],
-} as const satisfies Record<string, readonly (readonly [Shelf, string])[]>;
-export type ShelfArea = keyof typeof SHELVES;
-export const hasShelves = (a: string): a is ShelfArea => a in SHELVES;
+};
+const KINDS = kindRegistry();
+/** The lists he is offered (MOD-02): none of a type or a kind put away. */
+export const shelvesOf = (area: string) =>
+  (DECLARED[area] ?? []).filter(
+    (s) => !(s.type && catalogType(s.type)?.away) && !(s.kind && KINDS.get(s.kind).away),
+  );
+export const hasShelves = (a: string): a is DomainArea =>
+  isDomainArea(a) && shelvesOf(a).length > 0;
 const LIST = { cibi: "foods", pasti: "meals", esercizi: "exercises" } as const;
+const sortsOf = (type: string) => catalogType(type)!.list.sort;
 
 export async function AreaShelves({
   area,
@@ -49,21 +70,21 @@ export async function AreaShelves({
   find,
   open,
 }: {
-  area: ShelfArea;
+  area: DomainArea;
   vista: string | undefined;
   /** The search to start with, its exact match open (`?cerca=`, his §210). */
   find?: string;
   /** The thing to open, by id (`?apri=`, `inElenco`; his §369): its name today is the search. */
   open?: string;
 }) {
-  const shelves = SHELVES[area];
-  const shelf: Shelf = shelves.find(([k]) => k === vista)?.[0] ?? shelves[0][0];
+  const shelves = shelvesOf(area);
+  const shelf: Shelf = (shelves.find((s) => s.key === vista) ?? shelves[0]!).key;
   const owner = await requireOwner();
   const db = await getDb();
   const { clock, weights } = await ownerClock();
   const today = logicalDay(new Date(), clock);
   const href = (k: Shelf) =>
-    AREA_HREF[area] + "/elenco" + (k === shelves[0][0] ? "" : "?vista=" + k);
+    AREA_HREF[area] + "/elenco" + (k === shelves[0]!.key ? "" : "?vista=" + k);
   const twins =
     area === "corpo" && shelf === "esercizi"
       ? exerciseTwins(await readExercises(db, owner), await readNotTwins(db, owner))
@@ -108,12 +129,7 @@ export async function AreaShelves({
         server={VERB_SERVER}
         // each render its own: a save refreshes the page, an open box reads itself again (W-10)
         stamp={String(Date.now())}
-        only
         {...(found ? { find: found } : {})}
-        shelfLines={lib.shelfLines}
-        trackers={{ all: 0, own: 0 }}
-        routes={{ count: 0, line: "" }}
-        pantry={{ count: 0, toBuy: 0 }}
       />
     );
   }
@@ -123,9 +139,10 @@ export async function AreaShelves({
           VIS-111) */}
       <PageHeader {...placeHead("elenco")} />
       <AreaFilter area={area} hrefs={areaHrefs("elenco")} />
+      <RememberArea area={area} />
       <nav className="k-block" aria-label={"Elenchi di " + AREA_NAME[area]}>
         <div className="k-chips">
-          {shelves.map(([k, label]) => (
+          {shelves.map(({ key: k, label }) => (
             <a
               key={k}
               className={"k-chip" + (k === shelf ? " on" : "")}
@@ -202,81 +219,75 @@ function Pantry({ foods }: { foods: PantryFood[] }) {
 function Routines({ routines }: { routines: Awaited<ReturnType<typeof readRoutines>> }) {
   const w = training.routine;
   return (
-    <section className="k-section g2" aria-label={w.list}>
-      {/* at the head like the esercizi's «+ Nuovo esercizio», never after the list (VIS-110) */}
-      <a className="k-btn secondary" href="/corpo/scheda/nuovo">
-        {w.add}
-      </a>
-      {routines.length === 0 ? (
-        <p className="k-help">{w.none}</p>
-      ) : (
-        <List label={w.list}>
-          {[...routines]
-            .sort((a, b) => b.uses - a.uses || a.name.localeCompare(b.name, "it"))
-            .map((r) => (
-              // A scheda opens in place to its esercizi (PAT-30 level 1, ATT-45; Deliver ③).
-              <PlanBox
-                key={r.id}
-                density="row"
-                {...planBox("routine", {
-                  doors: { exercises: { words: r.exercises.map((x) => x.name) } },
-                })}
-                entry={{
-                  fam: "train",
-                  of: { kind: "session" },
-                  title: r.name,
-                  // the uses as the value, as an esercizio's and a cibo's (his §346: no loose
-                  // «n volte in 90 giorni»); its esercizi are the row it opens to
-                  value: F.plural(r.uses, "volta", "volte"),
-                  href: "/corpo/scheda/" + r.id,
-                }}
-              />
-            ))}
-        </List>
-      )}
-    </section>
+    <ShelfList
+      label={w.list}
+      sorts={sortsOf("routine")}
+      add={{ label: w.newTitle, href: "/corpo/scheda/nuovo" }}
+      rows={routines.map((r) => ({
+        key: r.id,
+        name: r.name,
+        uses: r.uses,
+        // found by its esercizi too
+        also: r.exercises.map((x) => x.name).join(" "),
+        node: (
+          // A scheda opens in place to its esercizi (PAT-30 level 1, ATT-45; Deliver ③).
+          <PlanBox
+            density="row"
+            {...planBox("routine", {
+              doors: { exercises: { words: r.exercises.map((x) => x.name) } },
+            })}
+            entry={{
+              fam: "train",
+              of: { kind: "session" },
+              title: r.name,
+              // the uses as the value, as an esercizio's and a cibo's (his §346: no loose
+              // «n volte in 90 giorni»); its esercizi are the row it opens to
+              value: F.plural(r.uses, "volta", "volte"),
+              href: "/corpo/scheda/" + r.id,
+            }}
+          />
+        ),
+      }))}
+    />
   );
 }
 
 /** «Percorsi» (dossiers/movement.md, slice 1): the most used first, each with its Maps link. */
 function Routes({ routes }: { routes: Awaited<ReturnType<typeof readRoutes>> }) {
   return (
-    <section className="k-section g2" aria-label="I tuoi percorsi">
-      {/* at the head, as the schede's «+ Nuova scheda» (VIS-110) */}
-      <a className="k-btn secondary" href="/corpo/percorso/nuovo">
-        + Nuovo percorso
-      </a>
-      {routes.length === 0 ? (
-        <p className="k-help">Ancora nessun percorso.</p>
-      ) : (
-        <List label="I tuoi percorsi">
-          {routes.map((r) => (
-            <Box
-              key={r.id}
-              density="row"
-              rail={false}
-              entry={{
-                fam: "train",
-                of: { kind: "trip" },
-                title: r.name,
-                value: r.distanceKm !== null ? F.num(r.distanceKm, "km") : "",
-                meta: [
-                  MODE_WORDS[r.mode] ?? r.mode,
-                  r.durationMin !== null ? F.hm(r.durationMin) : "",
-                  // On foot the whole way says nothing new; by transport, the metres walked.
-                  r.walkingM !== null && r.mode !== "walk" && r.mode !== "run"
-                    ? F.num(r.walkingM, "m") + " a piedi"
-                    : "",
-                  r.uses ? F.plural(r.uses, "volta", "volte") + " in 90 giorni" : "",
-                ]
-                  .filter(Boolean)
-                  .join(" · "),
-                ...(r.mapsUrl ? { href: r.mapsUrl, hrefLabel: "Apri in Maps" } : {}),
-              }}
-            />
-          ))}
-        </List>
-      )}
-    </section>
+    <ShelfList
+      label="I tuoi percorsi"
+      sorts={sortsOf("route")}
+      add={{ label: "Nuovo percorso", href: "/corpo/percorso/nuovo" }}
+      rows={routes.map((r) => ({
+        key: r.id,
+        name: r.name,
+        uses: r.uses,
+        node: (
+          <Box
+            density="row"
+            rail={false}
+            entry={{
+              fam: "train",
+              of: { kind: "trip" },
+              title: r.name,
+              value: r.distanceKm !== null ? F.num(r.distanceKm, "km") : "",
+              meta: [
+                MODE_WORDS[r.mode] ?? r.mode,
+                r.durationMin !== null ? F.hm(r.durationMin) : "",
+                // On foot the whole way says nothing new; by transport, the metres walked.
+                r.walkingM !== null && r.mode !== "walk" && r.mode !== "run"
+                  ? F.num(r.walkingM, "m") + " a piedi"
+                  : "",
+                r.uses ? F.plural(r.uses, "volta", "volte") + " in 90 giorni" : "",
+              ]
+                .filter(Boolean)
+                .join(" · "),
+              ...(r.mapsUrl ? { href: r.mapsUrl, hrefLabel: "Apri in Maps" } : {}),
+            }}
+          />
+        ),
+      }))}
+    />
   );
 }

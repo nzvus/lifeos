@@ -29,4 +29,19 @@ describe("ListHead (VIS-110, PAT-100: a list's actions at its head, with its sea
     expect(html.indexOf("<p>banda</p>")).toBeGreaterThan(html.indexOf("<b>cam</b>"));
     expect(html).toContain('aria-label="Nuovo cibo"');
   });
+
+  it("a type not made in place: the same «+» tile, a link to where it is made (W-21)", () => {
+    const html = renderToStaticMarkup(
+      <ListHead
+        query=""
+        onQuery={noop}
+        addHref="/corpo/scheda/nuovo"
+        words={{ ...words, add: "Nuova scheda" }}
+      />,
+    );
+    expect(html).toContain(
+      '<a class="k-chip k-hchip k-kinadd" href="/corpo/scheda/nuovo" aria-label="Nuova scheda"',
+    );
+    expect(html.indexOf("k-kinadd")).toBeGreaterThan(html.indexOf('type="search"'));
+  });
 });

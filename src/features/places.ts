@@ -17,18 +17,6 @@ export const AREA_HREF: Record<Area, string> = {
 /** The places that take the area as a filter (PAT-95): `/{area}/{place}`, «Tutto» under `/oggi`. */
 export type FilteredPlace = "elenco" | "piano" | "andamento";
 
-/** The area chips of a place: the same place for each area; `rest` keeps a day (`/2026-11-05`). */
-export const areaHrefs = (
-  place: FilteredPlace | "",
-  rest = "",
-): Record<Area, string> => ({
-  oggi: "/oggi" + (place ? "/" + place : "") + rest,
-  cibo: "/cibo" + (place ? "/" + place : "") + rest,
-  corpo: "/corpo" + (place ? "/" + place : "") + rest,
-  mente: "/mente" + (place ? "/" + place : "") + rest,
-  soldi: "/soldi" + (place ? "/" + place : "") + rest,
-});
-
 /** The bar from a page of `area`: the chip stays when he changes place (PAT-95). */
 export const placeHrefs = (area: Area): Record<Place, string> => ({
   elenco: AREA_HREF[area] + "/elenco",

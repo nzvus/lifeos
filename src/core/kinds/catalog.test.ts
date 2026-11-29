@@ -128,6 +128,21 @@ describe("catalog types in the registry (MOD-01, MOD-02)", () => {
   });
 });
 
+describe("the Elenco's sort keys (PAT-42; his W-08, W-21)", () => {
+  const sort = (key: string) => catalogType(key)!.list.sort;
+
+  it("every list of the Elenco has uso; every judged type has voto too", () => {
+    for (const key of ["food", "recipe", "exercise", "routine", "route"])
+      expect(sort(key)).toContain("use");
+    for (const key of ["food", "recipe", "exercise"])
+      expect(sort(key)).toContain("score");
+  });
+
+  it("the pasti sort by what the ingredienti sort by", () => {
+    expect(sort("recipe")).toEqual(sort("food"));
+  });
+});
+
 describe("a blocco's «ogni quanto» (PL-20, PAT-61)", () => {
   it("the registry takes the engine's recurrence as JSON text, and refuses anything else", () => {
     const s = valuesSchema(catalogType("block")!);

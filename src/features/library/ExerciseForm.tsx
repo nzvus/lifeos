@@ -77,7 +77,7 @@ export function ExerciseForm({
         )}
       </section>
       <div className="k-pagefoot">
-        <a className="k-btn secondary" href="/oggi/elenco">
+        <a className="k-btn secondary" href="/corpo/elenco">
           Annulla
         </a>
         <button type="submit" className="k-btn primary" aria-busy={pending}>
