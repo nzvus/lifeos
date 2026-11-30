@@ -5,6 +5,7 @@ Where CLAUDE.md, a rule file (`.claude/rules/`), a skill or a guard misled Claud
 Entry, one line: `- YYYY-MM-DD · <CLAUDE.md|rule|skill|guard> · <what went wrong or was repeated> · evidence: <his words, a review finding, a failed check> · idea: <possible fix>`
 
 ## Open
+- 2026-11-30 · handoff «draft PR #420» · the handoff (29 Nov 22:20) named #420 as open; it was merged at 21:44, before the handoff was written. Seen only by `gh pr view --json state` before the push (P-041 held). Proposal: the handoff names a PR with its state as checked at writing time, and the next session checks it first.
 
 ## Applied
 - 2026-11-29 · CLAUDE.md rule 1 / global «yc» · Q-128 (one line of spec text, no code, data or migration) was marked «the model: yc does not take it»; he typed «yc» three times in a row, twice answered «it takes nothing» · evidence: «yc», «yc», «yc» (gym proposal §28–§29) · idea: «yc does not take it» only for what git cannot undo, his data, a migration or a remote; a question shown alone with its pick is taken by «yc», logged with its undo. · change (2026-11-29 /tune-rules, his «yc»: CLAUDE.md rule 1 — «yc» takes a pick shown to him wherever git undoes it, model and pattern included; never his data, a migration, a remote, an unseen design; `check.py` warns on a «the model / a pattern, so «yc» does not take it» tag (Q-117, Q-124 retagged, Q-127 «a migration»))
