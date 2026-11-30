@@ -62,15 +62,6 @@ export const food = {
       packValue: (pack: string) => "Valore " + pack,
       outOf100: (n: number) => n + " su 100",
       newPack: "+ Confezione",
-      /** A marca's confezioni, one tile each (FD-01, OBJ-24): the kit's `PackRow` words. */
-      packRow: {
-        row: "Confezioni",
-        pack: "Confezione",
-        add: "Nuova confezione",
-        size: "Peso",
-        price: "Prezzo",
-        held: "tieni premuto per archiviare o eliminare",
-      },
       group: "Gruppo",
       /** «Di solito» (PAT-107): his usual quantity; the tile's small label says its source. */
       usual: "Di solito",

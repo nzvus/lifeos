@@ -32,7 +32,7 @@
    200 g), written, again 0, the barcodes seen on the sized packs
    (`LIFEOS/review/2026-11-30/q118/dry-run-q99.txt`). **His to start on production.** Five live
    packs had no size: Q-148 answered the same night — three sizes and two prices added to the file (again a dry run, 7 writes, again 0); the Passata waits for FD-01's «? g». **Left:** FD-01's box.
-   *30 Nov night (§9 of the proposal):* the kit's `PackRow` (FD-01, OBJ-24; `pack-row.test.tsx`), in the gallery `#confezioni` with its states, photos in CI; seen at 360 and 320 (`LIFEOS/review/2026-11-30/packs/`). **Stop: his look, Q-151**; then wired in the box.
+   *30 Nov night (§9 of the proposal):* the kit's `PackRow` (FD-01, OBJ-24; `pack-row.test.tsx`), in the gallery `#confezioni` with its states, photos in CI; seen at 360 and 320 (`LIFEOS/review/2026-11-30/packs/`). Shown alone, **refused** («pessimo, orribile, voglio vederlo con l'ingrediente poi, e non è per nulla coerente»): parked on `park/packrow-2026-11-30`, reverted; the study W-39 next.
 4. [ ] Round 2, the add and the dock (Q-129, Q-130, Q-131, Q-133, Q-135): the list with
    «Adesso», a pick on the rail with its box open, the dock as its shut level, every chip's
    amount. Kit gallery first; `verify`; the replay run again on the build's rank. **Stop B.**

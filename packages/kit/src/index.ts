@@ -26,7 +26,6 @@ export {
 } from "./PlanBox";
 export { ChipRow, type ChipItem } from "./ChipRow";
 export { VariantRow, type VariantTile } from "./VariantRow";
-export { PackRow, type PackTile, type PackWords } from "./PackRow";
 export { FactRow, type Fact } from "./FactRow";
 export {
   Dock,

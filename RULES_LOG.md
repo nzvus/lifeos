@@ -5,6 +5,7 @@ Where CLAUDE.md, a rule file (`.claude/rules/`), a skill or a guard misled Claud
 Entry, one line: `- YYYY-MM-DD · <CLAUDE.md|rule|skill|guard> · <what went wrong or was repeated> · evidence: <his words, a review finding, a failed check> · idea: <possible fix>`
 
 ## Open
+- 2026-11-30 · design.md 1 («a piece that does not exist yet is first a kit piece in the `/kit` gallery») / skill verify · the confezione tile was shown alone in the gallery, cropped, outside the ingrediente's box, and refused; the second time after 28 Nov (one cropped PNG of the kcal track) · evidence: «pessimo, orribile, voglio vederlo con l'ingrediente poi, e non è per nulla coerente» · idea: a new piece is shown only inside the real box it goes in, on his data, beside what it sits with; the gallery is for CI, not for his look.
 - 2026-11-30 · handoff «draft PR #420» · the handoff (29 Nov 22:20) named #420 as open; it was merged at 21:44, before the handoff was written. Seen only by `gh pr view --json state` before the push (P-041 held). Proposal: the handoff names a PR with its state as checked at writing time, and the next session checks it first.
 
 ## Applied
