@@ -7152,6 +7152,62 @@ html {
   border-radius: 8px;
   background: var(--vtile);
 }
+/* a marca's confezioni (FD-01, OBJ-24): one tile per pack as the fact tiles — its barcode small
+   above (held: its actions), size · price · €/kg under it; no size asks «? g» */
+.k-box.bands .k-kinrow.k-packs > .k-pack,
+.k-kinrow.k-packs > .k-pack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--cell-h);
+  padding: 2px var(--cell-x);
+  border-radius: 8px;
+  background: var(--vtile);
+}
+.k-packcode {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--fs-b3);
+  line-height: 1.1;
+  color: var(--muted);
+  white-space: nowrap;
+}
+/* held at 44 around it, as a number (PRD-12); the numbers, drawn after, stay on top */
+.k-packcode {
+  position: relative;
+}
+.k-packcode::after {
+  content: "";
+  position: absolute;
+  inset: -12px -6px;
+}
+/* an empty price «—» still a finger wide */
+.k-packvals > .k-misnum {
+  min-width: 2ch;
+  justify-content: center;
+}
+.k-packvals {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+.k-packvals .k-factv.ask {
+  color: var(--warn);
+}
+.k-packacts {
+  display: flex;
+  gap: 4px;
+  padding-top: 4px;
+}
+.k-packacts > .k-chip.danger {
+  border-color: var(--tomato);
+  color: var(--tomato);
+}
 /* the barcode band (his §226): the digits field the row's width with its spinner inside, the
    camera and photo tiles beside it; found green, nothing found red */
 .k-barrow {

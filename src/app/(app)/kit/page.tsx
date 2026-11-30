@@ -30,7 +30,6 @@ import {
   F,
   Field,
   Glyph,
-  List,
   MealBox,
   PartsBand,
   PlanBox,
@@ -48,6 +47,8 @@ import { EditSections } from "./edit-sections";
 import { BarcodeSample } from "./barcode-sample";
 import { ListHeadSample } from "./listhead-sample";
 import { KinSample } from "./kin-sample";
+import { PackSample } from "./pack-sample";
+import { ListSample } from "./list-sample";
 import { FootSamples } from "./foot-samples";
 import { PickSample } from "./pick-sample";
 import { BalanceSample } from "./balance-sample";
@@ -656,19 +657,15 @@ export default async function KitPage({
 
       <section className="k-section g2" id="lista" aria-label="Un elenco lungo">
         <h2>Un elenco lungo (PAT-40)</h2>
-        <List label="Pesate">
-          {Array.from({ length: 14 }, (_, i) => (
-            <p key={i} className="k-infotile">
-              {"Pesata " + (i + 1)}
-            </p>
-          ))}
-        </List>
+        <ListSample />
       </section>
 
       <section className="k-section g2" id="kin" aria-label="Genitori e figli">
         <h2>Genitori e figli</h2>
         <KinSample />
       </section>
+
+      <PackSample />
 
       <section className="k-section g2" id="banda" aria-label="La banda di un intero">
         <h2>La banda di un intero</h2>
