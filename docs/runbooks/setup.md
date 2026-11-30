@@ -121,6 +121,11 @@ Follow [restore-drill.md](restore-drill.md) with an artifact `db-backup-v2-…` 
   export, USDA SR Legacy (2018-04) and the USDA retention factors (Release 6); every number
   names its record. A file's «correct» rows change only a value whose source is still Claude's
   fill (`was`); a value he typed is kept (§322, `foods-fill-2026-11-27-r322.json`).
+- **His assunzioni into one shape (FD-64, Q-145 (a)):** `npm run intake:dose -- --export
+  <lifeos-….json>` (a dry run on an export, no database), then `DATABASE_URL='<direct URL>'
+  npm run intake:dose -- --email <email>` (dry run) and `--write` (one transaction; a second
+  run writes nothing). An assunzione forgets its pasto salvato; a pasto of only ingredienti
+  presa a dosi, with the app's ruolo, becomes an assunzione.
 
 ## 11. v1 retired (6 Nov 2026, DT-42)
 

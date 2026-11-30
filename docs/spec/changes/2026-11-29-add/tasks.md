@@ -15,6 +15,12 @@
    solito»). Counted on the 30 Nov export for the script: 101 assunzioni, one riga each
    (Creatina 3,41 g × 48, Capsula 7,2 g × 28, Caffè macinato 7,2 g × 25); 52 point to the
    archived pasti salvati CAFFÉ, CREATINA; 6 pasti hold only one of them (ruolo «auto»).
+   *30 Nov, his «yc» on Q-145 (a):* FD-64 in core — the mark «presa a dosi», a compound
+   proposes it, the kcal guess gone (`intake.ts`, its test); the script `intake:dose`
+   (`core/food/intake-moves.ts`, tested): on the 30 Nov export 54 assunzioni forget their
+   pasto salvato, 6 pasti become assunzioni, 0 kept; written on the local copy, a second run
+   «nothing to do». **Left:** he runs it on production; the Elenco's «Assunzioni»; FD-01's
+   box and the split packs' script with Q-118.
 4. [ ] Round 2, the add and the dock (Q-129, Q-130, Q-131, Q-133, Q-135): the list with
    «Adesso», a pick on the rail with its box open, the dock as its shut level, every chip's
    amount. Kit gallery first; `verify`; the replay run again on the build's rank. **Stop B.**

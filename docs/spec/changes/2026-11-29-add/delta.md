@@ -19,9 +19,11 @@ now; the spec's 84 «formato» are renamed when this delta is merged (task 6).
   result adds it (PAT-60). The same piece in the Elenco's head, the dock open (PAT-99), a
   pasto's righe, a marca's confezioni, and the gym's row of esercizi when its change comes
   (W-34). [his §8; Q-130 (a), Q-131 (a)] Kit: ✗ (round 2, the gallery first).
-- **ATT-161** | OBJ-22 | dose e il suo nome («1 capsula · 7,2 g», «3,4 g») | food.dose | amount
-  | name | word | 0 | — | ○ | FD-64, his «yc» on Q-132 (a) — a tile on the ingrediente's
-  box; an ingrediente with a dose is «presa a dosi» and is listed in Assunzioni.
+- **ATT-161** | OBJ-22 | presa a dosi, la dose e il suo nome («1 capsula · 7,2 g», «3,4 g») |
+  food.intake, food.dose, food.doseName | done, amount | yes/no, name | word | 0 | — | ◐ |
+  FD-64, his «yc» on Q-132 (a) and Q-145 (a) — a tile on the ingrediente's box: the mark,
+  proposed on by a compound; the dose is its «Di solito» (PAT-107), one number, not two;
+  a marked ingrediente is listed in Assunzioni.
 - **ATT-162** | OBJ-22, OBJ-25, OBJ-27, OBJ-28, OBJ-29 | preferito | settings.dock | done |
   yes/no | word | 0 | — | ○ | his W-24, «yc» on Q-135 (a) — one mark, set by the hold as
   every action (PAT-13); it is what is pinned in the dock (PAT-99).
@@ -84,16 +86,19 @@ now; the spec's 84 «formato» are renamed when this delta is merged (task 6).
   amounts at an hour; a pasto has several righe, a ruolo, a voto; an assunzione one
   ingrediente at its dose, no ruolo, no voto, judged by what it carries (FD-62, FD-63,
   FD-65); the water keeps its type for the ml (FD-73). An ingrediente is taken by doses
-  because it has a dose (ATT-161: «1 capsula · 7,2 g»), proposed only when it carries a
-  compound of FD-65, always editable — the kcal rule (≤ 4/100) no longer names one. One
+  when it bears the mark «presa a dosi» (ATT-161; Q-145 (a), 30 Nov: a «Di solito» alone
+  never makes one — Noci), proposed on when it carries a compound of FD-65, always
+  editable; the kcal rule (≤ 4/100) no longer names one. Its dose is its «Di solito»
+  (PAT-107), else his usual (MOD-51). One
   tap logs dose × 1; counted in nutrients, compounds and fluids; inside a pasto it stays a
   riga. It lacks a role, a voto, the energy strip and kcal on its row; it has its
   compound's line on the day, «presa · non presa» per day and an optional daily goal
   (ATT-13, ATT-14, ATT-63, ATT-64). The Elenco lists them: **Assunzioni**, the
   ingrediente's own box with the dose first. Supersedes «an assunzione refers to a pasto
   salvato» (his «yc» q2 20 Nov, Q-30 24 Nov). [FOOD-03, FOOD-05, FOOD-44; Q-132 (a), 29
-  Nov] — Today: the `intake` flag and the kcal guess (`core/food/intake.ts` `intakeOf`);
-  his data in two shapes (proposal §2): moved by a script he starts (task 3).
+  Nov] — Today: the mark and the compound's proposal built, the kcal guess gone
+  (`core/food/intake.ts` `intakeOf`, its test); his data in two shapes (proposal §2):
+  moved by a script he starts (task 3).
 - **FD-01** (domains/food.md §1, Z5; OBJ-22…24) — the levels and the resolve stand; adds the
   box (Q-134 (a), his W-23 «se tutto dipende dalla marca… dovrebbe avere la priorità come
   selezione»): **one box, three levels** — the ingrediente's head holds its name, gruppo,
@@ -108,9 +113,8 @@ now; the spec's 84 «formato» are renamed when this delta is merged (task 6).
 - **OBJ-24** | confezione | a package of a marca: size, price, €/kg, barcode — a tile in the
   ingrediente's one box | object | intake | format | ✓ | FD-01, FD-03, Q-134 (a); 2 split
   in two (Macinato di suino › Lidl, Doppio concentrato › Campo Largo)
-- **OBJ-26** | assunzione salvata | gone: an ingrediente with a dose (ATT-161) is what is
-  taken; no pasto salvato stands for it | object | intake | intake_item | ✗ | FD-64, Q-132
-  (a), 29 Nov
+- **OBJ-26** | assunzione salvata | an ingrediente marked «presa a dosi» (ATT-161); no pasto
+  salvato stands for it | object | intake | intake_item | ◐ | FD-64, Q-132 (a), Q-145 (a)
 - **ACT-01** | OBJ-01 | log | the add tile at its hour on the rail, or the dock; a pick is
   on the rail with its box open (PAT-60) | Q-129 (a)
 - **ACT-08** | OBJ-02 | log | a dock chip, one tap, its dose × 1 | proposal §113, Q-131 (a)
@@ -135,5 +139,5 @@ now; the spec's 84 «formato» are renamed when this delta is merged (task 6).
   pasto, `/voce/[id]`, `/percorso/nuovo`** — deleted in round 3 once their jobs are in place
   (PAT-60, PAT-109). PAT-14 («Salva» while composing) stays for what is still composed
   elsewhere (a new object's form, PAT-61).
-- **The `intake` flag** (`intake_item`) and the kcal guess of `intakeOf` — the dose decides
-  (FD-64).
+- **The kcal guess of `intakeOf`** — the mark decides, a compound proposes it (FD-64,
+  Q-145 (a); the `intake` flag stays as the mark «presa a dosi»).
