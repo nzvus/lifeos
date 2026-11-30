@@ -3,10 +3,9 @@
 Written 30 Nov after stop A (his «yc» on Q-129…Q-136, proposal §7) and his words on the add
 tile (§8). Each row cites its zoom and ORCA cell. «Today» lines say what is built now; the
 rounds (tasks 3–5) turn them to «built» with a test citing the ID.
-**The word «confezione»** in this change is the screen's word (`i18n/food.ts`: «Confezione»,
-«+ Confezione»); the glossary (`product.md` §3) says **formato** — two words for one idea,
-older than this change. Q-144 asks which stays; until his word the rows below say
-**formato** (the glossary) and nothing is renamed.
+**The word «confezione»** (his «yc» on Q-144 (a), 30 Nov): one idea had two names — the glossary
+said **formato**, the screen «Confezione» (`i18n/food.ts`, 7 strings). It is **confezione**
+now; the spec's 84 «formato» are renamed when this delta is merged (task 6).
 
 ## ADDED
 
@@ -18,7 +17,7 @@ older than this change. Q-144 asks which stays; until his word the rows below sa
   type chips above them when more than one type can come (PAT-43), sorted «Adesso» first
   (PAT-42); the last result «+ Nuovo …» makes the thing in place (PAT-11). A tap on a
   result adds it (PAT-60). The same piece in the Elenco's head, the dock open (PAT-99), a
-  pasto's righe, a marca's formati, and the gym's row of esercizi when its change comes
+  pasto's righe, a marca's confezioni, and the gym's row of esercizi when its change comes
   (W-34). [his §8; Q-130 (a), Q-131 (a)] Kit: ✗ (round 2, the gallery first).
 - **ATT-161** | OBJ-22 | dose e il suo nome («1 capsula · 7,2 g», «3,4 g») | food.dose | amount
   | name | word | 0 | — | ○ | FD-64, his «yc» on Q-132 (a) — a tile on the ingrediente's
@@ -98,15 +97,15 @@ older than this change. Q-144 asks which stays; until his word the rows below sa
 - **FD-01** (domains/food.md §1, Z5; OBJ-22…24) — the levels and the resolve stand; adds the
   box (Q-134 (a), his W-23 «se tutto dipende dalla marca… dovrebbe avere la priorità come
   selezione»): **one box, three levels** — the ingrediente's head holds its name, gruppo,
-  voto, «Usato in»; the marca is a tile of the head, chips only from two up; each formato
-  one tile: size · price · €/kg · its barcode. A formato with no size asks «? g», never a
-  word in place of the size. A marca and a formato get the actions of every thing, held
-  (archivia · elimina, PAT-19, PAT-20). «Usato in» names the formato only where there is
+  voto, «Usato in»; the marca is a tile of the head, chips only from two up; each confezione
+  one tile: size · price · €/kg · its barcode. A confezione with no size asks «? g», never a
+  word in place of the size. A marca and a confezione get the actions of every thing, held
+  (archivia · elimina, PAT-19, PAT-20). «Usato in» names the confezione only where there is
   more than one. — Today: built (levels); the box is the old one (marca as a row and a pick).
 - **OBJ-02** | assunzione | an ingrediente taken at its dose: one riga, no role, no voto |
   voce | intake | intake | ◐ | FD-64, Q-132 (a); 99 in his data (52 → a pasto salvato, 47
   → the ingrediente, 5 logged as pasti)
-- **OBJ-24** | formato | a package of a marca: size, price, €/kg, barcode — a tile in the
+- **OBJ-24** | confezione | a package of a marca: size, price, €/kg, barcode — a tile in the
   ingrediente's one box | object | intake | format | ✓ | FD-01, FD-03, Q-134 (a); 2 split
   in two (Macinato di suino › Lidl, Doppio concentrato › Campo Largo)
 - **OBJ-26** | assunzione salvata | gone: an ingrediente with a dose (ATT-161) is what is
@@ -121,7 +120,10 @@ older than this change. Q-144 asks which stays; until his word the rows below sa
 - **ACT-30** | OBJ-23 | log | inside its ingrediente's box, the add tile at the head of the
   marche | FD-01, Q-134 (a)
 - **ACT-31** | OBJ-24 | log | inside its ingrediente's box, the add tile at the head of the
-  marca's formati | FD-01, Q-134 (a)
+  marca's confezioni | FD-01, Q-134 (a)
+
+- **product.md §3** — the row «a thing you reuse» names **confezione** in place of formato;
+  «formato» joins its «Not» (Q-144 (a); his W-23 «confezioni»; the screen's word).
 
 ## REMOVED
 

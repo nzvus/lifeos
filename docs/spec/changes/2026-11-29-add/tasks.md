@@ -7,7 +7,7 @@
    PAT-99, PAT-100, FD-64, the levels of W-23); the files left unread (§1) read.
    *30 Nov:* the delta written (PAT-109 the add tile, ATT-161, ATT-162, ACT-50, ACT-51 added;
    PAT-10, PAT-42, PAT-60, PAT-99, PAT-100, FD-01, FD-64, OBJ-02, OBJ-24, OBJ-26, six ACT rewritten);
-   the word formato · confezione asked (Q-144). Left: the unread files, before round 2's build.
+   the word: «confezione» (Q-144 (a), his «yc» 30 Nov; the spec renamed at task 6). Left: the unread files, before round 2's build.
 3. [ ] Round 1, the model: the assunzione (Q-132) and ingrediente › marca › confezione
    (Q-134) in core and the Elenco; the scripts on his data written, dry-run on his newest
    export, shown, started by him. Tests citing FD-64 and the new rows.
