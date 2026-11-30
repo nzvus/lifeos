@@ -22,6 +22,7 @@ export const food = {
   /** A cibo or a pasto made in place in the Elenco (his §226–§228, K2). */
   make: {
     cibo: "Nuovo ingrediente",
+    assunzione: "Nuova assunzione",
     pasto: "Nuovo pasto",
     ciboName: "Nome, o codice a barre",
     pastoName: "Nome del pasto",

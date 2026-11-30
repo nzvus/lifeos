@@ -36,17 +36,21 @@ const W = common.list;
 /** «+» of a list not made in place yet: its word and its page. */
 const NEW_HREF: Record<Tab, string> = {
   foods: "/cibo/cibo/nuovo",
+  intakes: "/aggiungi/assunzione",
   meals: "/cibo/pasto/nuovo",
   exercises: "/corpo/esercizio/nuovo",
 };
 const NEW_WORD: Record<Tab, string> = {
   foods: food.make.cibo,
+  intakes: food.make.assunzione,
   meals: food.make.pasto,
   exercises: "Nuovo esercizio",
 };
 /** Each list's word, its catalog type (whose sort keys it reads) and where one is made. */
 const TABS = {
   foods: { label: "Ingredienti", type: "food" },
+  // the ingredienti presa a dosi (FD-64, Q-132 (a), Q-145 (a)): the same rows and boxes
+  intakes: { label: "Assunzioni", type: "intake_item" },
   meals: { label: "Pasti salvati", type: "recipe" },
   exercises: { label: "Esercizi", type: "exercise" },
 } as const;
@@ -54,6 +58,7 @@ type Tab = keyof typeof TABS;
 /** The drawing of a list's rows and shelf (the board: kind ingredient, recipe, exercise). */
 const SHELF_OF: Record<Tab, { fam: "food" | "train"; kind: string }> = {
   foods: { fam: "food", kind: "ingredient" },
+  intakes: { fam: "food", kind: "ingredient" },
   meals: { fam: "food", kind: "recipe" },
   exercises: { fam: "train", kind: "exercise" },
 };
@@ -81,7 +86,7 @@ export function Library({
 }) {
   return (
     <List
-      lists={{ foods, meals, exercises }}
+      lists={{ foods, intakes: foods.filter((f) => f.intake), meals, exercises }}
       tab={view}
       server={server}
       {...(find ? { find } : {})}

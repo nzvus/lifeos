@@ -97,8 +97,9 @@ now; the spec's 84 «formato» are renamed when this delta is merged (task 6).
   ingrediente's own box with the dose first. Supersedes «an assunzione refers to a pasto
   salvato» (his «yc» q2 20 Nov, Q-30 24 Nov). [FOOD-03, FOOD-05, FOOD-44; Q-132 (a), 29
   Nov] — Today: the mark and the compound's proposal built, the kcal guess gone
-  (`core/food/intake.ts` `intakeOf`, its test); his data in two shapes (proposal §2):
-  moved by a script he starts (task 3).
+  (`core/food/intake.ts` `intakeOf`, its test); his data moved into one shape by
+  `intake:dose` (he ran it 30 Nov); the Elenco's «Assunzioni» built (`shelves.tsx`), its
+  box the ingrediente's as it is (the dose tile first: round 2).
 - **FD-01** (domains/food.md §1, Z5; OBJ-22…24) — the levels and the resolve stand; adds the
   box (Q-134 (a), his W-23 «se tutto dipende dalla marca… dovrebbe avere la priorità come
   selezione»): **one box, three levels** — the ingrediente's head holds its name, gruppo,
