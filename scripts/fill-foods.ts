@@ -39,6 +39,7 @@ import {
 import { act } from "../src/core/verbs";
 import { ownerByEmailForLocalScript } from "../src/core/identity/local-admin";
 import { ownedBy } from "../src/core/identity/owner";
+import { unitSteps, type Unit } from "./fill-foods-units";
 
 type Value = { num: string; source: string };
 type Data = {
@@ -83,6 +84,12 @@ type Data = {
     /** The other cibo's price per 100 (`cost.ts` choicePrices), for a riga that had one. */
     cents?: string;
   }[];
+  /**
+   * A cibo's unit set to how he measures it (W-38, his 30 Nov: «La teriyaki sauce viene misurata
+   * in grammi»): the cibo's unit and the unit of every riga and pasto salvato's line of it; the
+   * numbers stay (a total reads quantity × per 100, never the unit word).
+   */
+  units?: Unit[];
   /** A cibo archived, never deleted (W-35: «archiviare, se non eliminare»). */
   archive?: { cibo: string; why: string }[];
   /** One value per cibo and field, filled only where his is empty. */
@@ -493,6 +500,8 @@ for (const f of data.foods ?? []) {
     },
   });
 }
+
+await unitSteps(db, owner, data.units ?? [], cibi, { steps, kept, missing } as never);
 
 for (const a of data.archive ?? []) {
   const c = cibi.get(a.cibo.toLowerCase());
