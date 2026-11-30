@@ -5092,7 +5092,8 @@ button.k-link {
 @supports (animation-timeline: scroll()) {
   .k-doors,
   .k-hrow,
-  .k-tlhead > .k-chips {
+  .k-tlhead > .k-chips,
+  .k-livekeys {
     animation: k-doors-edge linear both;
     animation-timeline: scroll(self inline);
   }
@@ -10512,6 +10513,29 @@ body > .k-page {
   border-radius: 6px;
   box-shadow: inset 0 0 0 2px var(--ink);
 }
+/* the ground takes the screen's height: every box between the strip and the foot grows, the
+   cube's bars take what is left (W-34, his 30 Nov «metà schermo è vuoto»; Q-139 (a); VIS-110) */
+.k-page:has(> .k-livefoot) > .k-section:first-child {
+  flex: 1 0 auto;
+}
+.k-page:has(> .k-livefoot) > .k-section:first-child > .k-row,
+.k-page:has(> .k-livefoot) > .k-section:first-child > .k-row > .k-shape,
+.k-page:has(> .k-livefoot) > .k-section:first-child > .k-row .k-box,
+.k-page:has(> .k-livefoot) > .k-section:first-child > .k-row .k-bin {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+}
+.k-page:has(> .k-livefoot) > .k-section:first-child .k-row .k-bin > .k-zones,
+.k-page:has(> .k-livefoot) > .k-section:first-child .k-zones > .k-bars,
+.k-page:has(> .k-livefoot) > .k-section:first-child .k-bars > .k-cube {
+  flex: 1 0 auto;
+}
+.k-page:has(> .k-livefoot) > .k-section:first-child .k-cube > .k-cubeview {
+  flex: 1 0 168px;
+  height: auto;
+  max-height: 360px;
+}
 /* under: the control, stuck to the screen's foot on the page's own ground — no band, the
    strip's tiles, the key the only colour (his §20, Q-125 (1)) */
 .k-livefoot {
@@ -10575,6 +10599,13 @@ body > .k-page {
   margin: 0;
   padding: 0;
   overflow: visible;
+}
+/* the tiles in the keys' row are rows of their own: they never scroll, so a finger that lands on
+   them drags the whole row (W-34, his 30 Nov «non si può scorrere»: the sideways rows' rule above
+   stopped the drag there). As specific as that rule, and after it. */
+.k-page > .k-livefoot > .k-livekeys > :is(.k-dockrow, .k-facts, .k-actrow) {
+  overflow: visible;
+  overscroll-behavior: auto;
 }
 /* a choice asked in the foot (RIR): a tile as high as the key, never a key's look */
 .k-livekeys > .k-facts {

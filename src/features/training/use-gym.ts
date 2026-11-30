@@ -71,6 +71,21 @@ export function signal(): void {
   }
 }
 
+/**
+ * When a pausa's end is told (TR-07; W-34, his 30 Nov «in background a volte no… non me ne
+ * accorgo e penso non sia ancora passato»): at the instant with the app in view; when hidden, on
+ * its return — a hidden page's clock is throttled, so it may come late; never when a reload
+ * finds the pausa already over.
+ */
+export function restCue(p: {
+  elapsed: number;
+  seconds: number;
+  visible: boolean;
+}): "now" | "later" | "none" {
+  if (!p.visible) return "later";
+  return p.elapsed < p.seconds + 1.2 ? "now" : "none";
+}
+
 type Clocked =
   | { kind: "idle" }
   | { kind: "set"; from: number }
@@ -99,9 +114,31 @@ export function useSide(
     seen.current = side;
   }, [side]);
   const restOver = phase.kind === "rest" && elapsed >= phase.seconds;
+  // A rest that ended while the app was hidden is told when it comes back (W-34, his 30 Nov:
+  // «in background a volte no… non me ne accorgo e penso non sia ancora passato»).
+  const missed = useRef(false);
   useEffect(() => {
-    if (restOver && elapsed < (phase.kind === "rest" ? phase.seconds : 0) + 1.2) signal();
+    if (!restOver) {
+      missed.current = false;
+      return;
+    }
+    const cue = restCue({
+      elapsed,
+      seconds: phase.kind === "rest" ? phase.seconds : 0,
+      visible: document.visibilityState === "visible",
+    });
+    if (cue === "now") signal();
+    else if (cue === "later") missed.current = true;
     // The clock drives this effect: only the change matters.
   }, [restOver]);
+  useEffect(() => {
+    const back = () => {
+      if (document.visibilityState !== "visible" || !missed.current) return;
+      missed.current = false;
+      signal();
+    };
+    document.addEventListener("visibilitychange", back);
+    return () => document.removeEventListener("visibilitychange", back);
+  }, []);
   return side;
 }
