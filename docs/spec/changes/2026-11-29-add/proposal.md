@@ -164,6 +164,12 @@ is approved by it: the add and the dock are seen at stop B, on the real app.
   sort of the Elenco; the word enters `product.md` §3. Undo: the word's row out.
 - **Q-136 (a)** the order stays; ritmi, giornate tipo and Legs are step 8.
 
+## 8. His words of 30 Nov on the add tile (inbox, at the gym; verbatim, whole)
+- «[07:37, 30/11/2026] : Spero ci sia un tipo generale per le tile di aggiunta, dato che stanno ovunque e vanno generalizzate»
+- «[07:37, 30/11/2026] : Con "aggiunta" intendo tile di + che si trasforma in tile di ricerca con tile di risultati ecc.»
+
+**Read as (Claude).** One kit piece for every add: a «+» tile that becomes a search tile, with result tiles under it — the same in the Elenco's head, the dock, a pasto's ingredienti and the gym's row of esercizi (his 07:36 line, W-34). It is Q-130 (a) and Q-131 (a) said as a type: the delta gets one PAT row for it (Z3, with PAT-10, PAT-60), built in the kit gallery first in round 2; the gym uses it when its own change comes (Q-137). Q-117 (a) taken by his «yc» of 30 Nov (BACKLOG «Done»): studied on his pasti in round 1. Nothing new to ask.
+
 ## Decided by Claude (cheap; undo by writing the other under the line)
 - The change's name and branch: `2026-11-29-add`, `add`. Undo: rename.
 - The standards (§2 of the page) are from memory, said so on the page; not searched again.
