@@ -44,6 +44,13 @@ const line = (name: string, itemId: string, quantity: string, kcal: string) => (
 const set = (reps: number, kg: string, warmup = false) =>
   ({ reps, loadKg: kg, warmup, durationS: null, done: true }) as DayItem["sets"][number];
 
+describe("a voce's status is its shape, never a word (VIS-22)", () => {
+  it("a previsto or saltato pasto adds no «previsto» / «saltato» tile", () => {
+    for (const status of ["planned", "skipped"] as const)
+      expect(details(item("meal", { status })).foot).toBe("");
+  });
+});
+
 describe("what an open box shows", () => {
   it("what every voce has, each apart for its own tile (OBJ-79, VIS-111, PAT-108)", () => {
     const d = details(
