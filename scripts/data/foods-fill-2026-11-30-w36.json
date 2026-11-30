@@ -1,0 +1,55 @@
+{
+  "restore": [
+    {
+      "cibo": "Macinato misto di suino e bovino",
+      "why": "W-36, his 30 Nov: «sono due cose diverse»"
+    }
+  ],
+  "label": [
+    {
+      "cibo": "Macinato misto di suino e bovino",
+      "values": {
+        "kcal": "233",
+        "fat": "17.5",
+        "saturatedFat": "7.5",
+        "carbs": "0.3",
+        "sugars": "0",
+        "fibre": "0",
+        "protein": "18.7",
+        "salt": "0.53"
+      },
+      "source": "label Lidl «Macinato misto di suino e bovino» 0,800 kg, photo 29 Nov (Q-146 (a))"
+    }
+  ],
+  "dropPacks": [
+    {
+      "cibo": "Macinato di suino",
+      "marca": "Lidl",
+      "size": 800,
+      "why": "the misto's pack, put here by Q-118's run (W-36)"
+    }
+  ],
+  "moveLines": [
+    {
+      "from": "Macinato di suino",
+      "to": "Macinato misto di suino e bovino",
+      "day": "2026-11-30",
+      "why": "the misto bought 29 Nov 18:12 (Q-147 (a)); price 6,99 € × 100 / 800 g = 87,38 cents per 100 g",
+      "cents": "87.38"
+    }
+  ],
+  "fill": [],
+  "brands": [],
+  "prices": [
+    {
+      "cibo": "Macinato misto di suino e bovino",
+      "marca": "Lidl",
+      "size": 800,
+      "unit": "g",
+      "cents": 699,
+      "day": "2026-11-29",
+      "barcode": "4056489924715",
+      "source": "Lidl receipt 29-11-2026 18:12, doc 2789-0058: «MACINATO BOVINO/SUIN» Cad 6,99 Pz. 2; label «0,800 kg»"
+    }
+  ]
+}

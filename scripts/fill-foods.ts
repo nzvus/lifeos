@@ -13,9 +13,16 @@
  *   npm run fill:foods -- <data.json> --email <email> [--write]
  */
 import { readFileSync } from "node:fs";
-import { and, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { createDb, createLocalDb } from "../src/core/db/client";
-import { catalogItems, catalogValues, priceObservations } from "../src/core/db/schema";
+import {
+  catalogItems,
+  catalogValues,
+  entries,
+  entryLines,
+  priceObservations,
+} from "../src/core/db/schema";
+import { addEntryLine, removeEntryLine } from "../src/core/entries/write";
 import { SNAPSHOT_FIELDS } from "../src/core/food/choices";
 import { ICONS } from "../packages/kit/src/icons.generated";
 import { F } from "../packages/kit/src/format";
@@ -40,6 +47,24 @@ type Data = {
     group: string;
     label: Record<string, string>;
     source: string;
+  }[];
+  /** An archived cibo brought back first, so the steps after it see it (W-36). */
+  restore?: { cibo: string; why: string }[];
+  /** A cibo's label values set to a photo's, his own included, on his word (Q-146 (a)). */
+  label?: { cibo: string; values: Record<string, string>; source: string }[];
+  /** A pack put by mistake under the wrong cibo, deleted with its price (W-36). */
+  dropPacks?: { cibo: string; marca: string; size: number; why: string }[];
+  /**
+   * A day's righe of one cibo moved to another (Q-147 (a)): each taken out and put back on the
+   * same voce with the other cibo, its snapshot (ADR-0007) the other cibo's values.
+   */
+  moveLines?: {
+    from: string;
+    to: string;
+    day: string;
+    why: string;
+    /** The other cibo's price per 100 (`cost.ts` choicePrices), for a riga that had one. */
+    cents?: string;
   }[];
   /** A cibo archived, never deleted (W-35: «archiviare, se non eliminare»). */
   archive?: { cibo: string; why: string }[];
@@ -194,6 +219,167 @@ const steps: Step[] = [];
 const kept: string[] = [];
 const missing = new Set<string>();
 const as = (source: string) => ({ source, confidence: "0.8" });
+
+for (const r of data.restore ?? []) {
+  if (cibi.has(r.cibo.toLowerCase())) {
+    kept.push(`${r.cibo}: live already (kept)`);
+    continue;
+  }
+  const [a] = await db
+    .select({
+      id: catalogItems.id,
+      name: catalogItems.name,
+      parentId: catalogItems.parentId,
+    })
+    .from(catalogItems)
+    .where(
+      and(
+        ownedBy(catalogItems, owner),
+        eq(catalogItems.catalog, "food"),
+        isNull(catalogItems.deletedAt),
+        sql`lower(${catalogItems.name}) = lower(${r.cibo})`,
+      ),
+    )
+    .limit(1);
+  if (!a) {
+    missing.add(r.cibo);
+    continue;
+  }
+  // the steps after this one see it live
+  cibi.set(a.name.toLowerCase(), { ...a, catalog: "food" });
+  steps.push({
+    what: `RESTORE ${r.cibo}  [${r.why}]`,
+    run: async (tx) => {
+      const x = await act(tx, owner, "restore", "food", a.id, {});
+      if (!x.ok) throw new Error(`${r.cibo} restore: ${x.refused}`);
+    },
+  });
+}
+
+for (const l of data.label ?? []) {
+  const c = cibi.get(l.cibo.toLowerCase());
+  if (!c) {
+    missing.add(l.cibo);
+    continue;
+  }
+  const mine = new Map(has.get(c.id) ?? []);
+  const diff = Object.entries(l.values).filter(
+    ([k, v]) => Number(mine.get(k) ?? NaN) !== Number(v),
+  );
+  if (diff.length === 0) {
+    kept.push(`${l.cibo}: label as the photo already`);
+    continue;
+  }
+  // the moved righe below take these values (their snapshot)
+  for (const [k, v] of diff) {
+    if (!has.has(c.id)) has.set(c.id, new Map());
+    has.get(c.id)!.set(k, v);
+  }
+  steps.push({
+    what:
+      `LABEL ${l.cibo}: ` +
+      diff
+        .map(([k, v]) => `${k} ${mine.get(k) == null ? "–" : Number(mine.get(k))} → ${v}`)
+        .join(", ") +
+      `  [${l.source}]`,
+    run: async (tx) => {
+      const r = await act(tx, owner, "edit", "food", c.id, {
+        values: Object.fromEntries(diff.map(([k, v]) => [k, Number(v)])),
+        sources: Object.fromEntries(diff.map(([k]) => [k, as(l.source)])),
+      });
+      if (!r.ok) throw new Error(`${l.cibo} label: ${r.refused}`);
+    },
+  });
+}
+
+for (const d of data.dropPacks ?? []) {
+  const c = cibi.get(d.cibo.toLowerCase());
+  const brand = c
+    ? items.find(
+        (i) =>
+          i.catalog === "product" &&
+          i.parentId === c.id &&
+          i.name.toLowerCase() === d.marca.toLowerCase(),
+      )
+    : undefined;
+  const pack = brand
+    ? items.find(
+        (i) =>
+          i.catalog === "format" &&
+          i.parentId === brand.id &&
+          Number(has.get(i.id)?.get("size")) === d.size,
+      )
+    : undefined;
+  if (!pack) {
+    kept.push(`${d.cibo} › ${d.marca} ${d.size}: no such pack (gone already)`);
+    continue;
+  }
+  steps.push({
+    what: `DELETE pack ${d.cibo} › ${d.marca} › ${pack.name}  [${d.why}]`,
+    run: async (tx) => {
+      await tx
+        .delete(priceObservations)
+        .where(
+          and(ownedBy(priceObservations, owner), eq(priceObservations.formatId, pack.id)),
+        );
+      const r = await act(tx, owner, "delete", "format", pack.id, {});
+      if (!r.ok) throw new Error(`${d.cibo} pack: ${r.refused}`);
+    },
+  });
+}
+
+for (const m of data.moveLines ?? []) {
+  const from = cibi.get(m.from.toLowerCase());
+  const to = cibi.get(m.to.toLowerCase());
+  if (!from || !to) {
+    missing.add(from ? m.to : m.from);
+    continue;
+  }
+  const lines = await db
+    .select({
+      entryId: entryLines.entryId,
+      lineId: entryLines.id,
+      q: entryLines.quantity,
+    })
+    .from(entryLines)
+    .innerJoin(entries, eq(entries.id, entryLines.entryId))
+    .where(
+      and(
+        ownedBy(entryLines, owner),
+        eq(entryLines.itemId, from.id),
+        eq(entries.day, m.day),
+        isNull(entries.deletedAt),
+      ),
+    );
+  if (lines.length === 0) {
+    kept.push(`${m.from} on ${m.day}: no righe (moved already)`);
+    continue;
+  }
+  for (const l of lines)
+    steps.push({
+      what: `MOVE riga ${m.day} ${m.from} ${Number(l.q)} g → ${m.to}  [${m.why}]`,
+      run: async (tx) => {
+        const was = await removeEntryLine(tx, owner, l.entryId, l.lineId);
+        if (!was) throw new Error(`${m.day} riga ${l.lineId}: not removed`);
+        const now = has.get(to.id);
+        const per100 = Object.fromEntries(
+          Object.keys(was.per100).flatMap((k) => {
+            const v = now?.get(k);
+            return v === undefined || v === null ? [] : [[k, String(Number(v))]];
+          }),
+        );
+        if (was.per100.cents !== undefined && m.cents) per100.cents = m.cents;
+        const made = await addEntryLine(tx, owner, l.entryId, {
+          ...was,
+          itemId: to.id,
+          productId: null,
+          name: to.name,
+          per100,
+        });
+        if (!made) throw new Error(`${m.day} riga: not added back`);
+      },
+    });
+}
 
 for (const f of data.foods ?? []) {
   if (cibi.has(f.name.toLowerCase())) {
