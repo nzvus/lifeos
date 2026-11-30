@@ -121,6 +121,9 @@ Follow [restore-drill.md](restore-drill.md) with an artifact `db-backup-v2-…` 
   export, USDA SR Legacy (2018-04) and the USDA retention factors (Release 6); every number
   names its record. A file's «correct» rows change only a value whose source is still Claude's
   fill (`was`); a value he typed is kept (§322, `foods-fill-2026-11-27-r322.json`).
+  The same script makes a cibo none has (`foods`), archives cibi (`archive`, never a delete)
+  and gives a new pack its barcode; a pack is found by its size, named as the app does
+  (Q-118, W-35: `foods-fill-2026-11-30-q118.json` from `make-q118.py`).
 - **His assunzioni into one shape (FD-64, Q-145 (a)):** `npm run intake:dose -- --export
   <lifeos-….json>` (a dry run on an export, no database), then `DATABASE_URL='<direct URL>'
   npm run intake:dose -- --email <email>` (dry run) and `--write` (one transaction; a second
