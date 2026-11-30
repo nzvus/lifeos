@@ -31,7 +31,7 @@
    export: 2 joins (Macinato di suino › Lidl into 750 g, Doppio concentrato › Campo Largo into
    200 g), written, again 0, the barcodes seen on the sized packs
    (`LIFEOS/review/2026-11-30/q118/dry-run-q99.txt`). **His to start on production.** Five live
-   packs still have no size: his to read on the pack (Q-148). **Left:** FD-01's box.
+   packs had no size: Q-148 answered the same night — three sizes and two prices added to the file (again a dry run, 7 writes, again 0); the Passata waits for FD-01's «? g». **Left:** FD-01's box.
 4. [ ] Round 2, the add and the dock (Q-129, Q-130, Q-131, Q-133, Q-135): the list with
    «Adesso», a pick on the rail with its box open, the dock as its shut level, every chip's
    amount. Kit gallery first; `verify`; the replay run again on the build's rank. **Stop B.**

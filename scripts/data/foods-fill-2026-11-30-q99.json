@@ -13,7 +13,52 @@
       "why": "Q-99 (a), his W-23: «in doppio concentrato c'è una confezione che ha valore \"confezione\"» — the barcode with no size beside the 200 g he priced"
     }
   ],
-  "packSizes": [],
+  "packSizes": [
+    {
+      "cibo": "Macinato misto di suino e bovino",
+      "marca": "carne italiana",
+      "pack": "confezione",
+      "size": 500,
+      "why": "Q-148, his 30 Nov night: «il macinato misto era 500 grammi»"
+    },
+    {
+      "cibo": "Amido di riso",
+      "marca": "marca non indicata",
+      "pack": "confezione",
+      "size": 1000,
+      "why": "Q-148, his 30 Nov night: «Amido di riso era 1 kg»"
+    },
+    {
+      "cibo": "Sale",
+      "marca": "marca non indicata",
+      "pack": "fino",
+      "size": 1000,
+      "name": "fino",
+      "why": "Q-148, his 30 Nov night: «Sale fino, vabbè, 1 kg»"
+    }
+  ],
   "fill": [],
-  "brands": []
+  "brands": [],
+  "prices": [
+    {
+      "cibo": "Macinato misto di suino e bovino",
+      "marca": "carne italiana",
+      "pack": "500 g",
+      "size": 500,
+      "unit": "g",
+      "cents": 499,
+      "day": "2026-11-01",
+      "source": "Lidl Italia, Lidl Plus «Collecting Model» 1–30 Nov 2026, art. 11081 macinato misto suino e bovino 500 g 4,99 € (the same in the tables of May and Sep 2026); his «trova il prezzo della Lidl, quello classico» (Q-148)"
+    },
+    {
+      "cibo": "Sale",
+      "marca": "marca non indicata",
+      "pack": "fino",
+      "size": 1000,
+      "unit": "g",
+      "cents": 100,
+      "day": "2026-11-30",
+      "source": "his word, 30 Nov night: «1 kg 1 euro… forse pure di meno» (Q-148); his own Sale grosso 1 kg is 1,00 € (30 Sep); no shop price found"
+    }
+  ]
 }

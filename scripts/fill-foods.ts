@@ -60,7 +60,15 @@ type Data = {
    */
   joinPacks?: { cibo: string; marca: string; into: number; why: string }[];
   /** A sizeless pack's size, as he read it on the pack (Q-99 (a)); its name follows («500 g»). */
-  packSizes?: { cibo: string; marca: string; pack: string; size: number; why: string }[];
+  packSizes?: {
+    cibo: string;
+    marca: string;
+    pack: string;
+    size: number;
+    why: string;
+    /** A name kept in place of the size («fino» beside «grosso», both 1 kg). */
+    name?: string;
+  }[];
   /** A pack put by mistake under the wrong cibo, deleted with its price (W-36). */
   dropPacks?: { cibo: string; marca: string; size: number; why: string }[];
   /**
@@ -116,6 +124,8 @@ type Data = {
     source: string;
     /** The pack's barcode, set when the pack is made here. */
     barcode?: string;
+    /** The pack by its name, where two packs of the marca share a size («fino», «grosso»). */
+    pack?: string;
   }[];
 };
 
@@ -387,9 +397,14 @@ for (const z of data.packSizes ?? []) {
     continue;
   }
   const unit = String(has.get(pack.id)?.get("unit") ?? "g");
-  const name = F.num(z.size, unit);
+  const name = z.name ?? F.num(z.size, unit);
+  // the prices below find it by its new size or name
+  if (!has.has(pack.id)) has.set(pack.id, new Map());
+  has.get(pack.id)!.set("size", String(z.size));
+  const was = pack.name;
+  pack.name = name;
   steps.push({
-    what: `SIZE ${z.cibo} › ${z.marca} › «${pack.name}» → «${name}»  [${z.why}]`,
+    what: `SIZE ${z.cibo} › ${z.marca} › «${was}» → «${name}» (${z.size} ${unit})  [${z.why}]`,
     run: async (tx) => {
       if (!(await setPackSize(tx, owner, pack.id, String(z.size), name)))
         throw new Error(`${z.cibo} › ${z.pack}: gone`);
@@ -655,8 +670,11 @@ for (const p of data.prices ?? []) {
         (i) =>
           i.catalog === "format" &&
           i.parentId === brand.id &&
-          // by its size: the app names packs «4.000 g», «1 l», «gnocchi»
-          (Number(has.get(i.id)?.get("size")) === p.size || norm(i.name) === norm(name)),
+          (p.pack
+            ? norm(i.name) === norm(p.pack)
+            : // by its size: the app names packs «4.000 g», «1 l», «gnocchi»
+              Number(has.get(i.id)?.get("size")) === p.size ||
+              norm(i.name) === norm(name)),
       )
     : undefined;
   if (pack && pricedPacks.has(pack.id)) {
@@ -665,7 +683,7 @@ for (const p of data.prices ?? []) {
   }
   steps.push({
     what:
-      `${p.cibo} › ${p.marca}${brand ? "" : " (new marca)"} ${name}${pack ? "" : " (new pack)"}` +
+      `${p.cibo} › ${p.marca}${brand ? "" : " (new marca)"} ${p.pack ?? name}${pack ? "" : " (new pack)"}` +
       `${p.barcode && !pack ? ` barcode ${p.barcode}` : ""}` +
       ` = ${(p.cents / 100).toFixed(2)} € on ${p.day}  [${p.source}]`,
     run: async (tx) => {
