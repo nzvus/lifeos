@@ -40,4 +40,10 @@
    corsa» (W-33, TR-40) with its script; `/aggiungi/pasto`, `/aggiungi/assunzione`,
    `/aggiungi/attivita`, the composer, `/voce/[id]`, `/percorso/nuovo` deleted; W-30's
    baseline per width.
+5b. [~] W-41, the voto element (BACKLOG W-41, Q-155…Q-175; page `w41/index.html` §«Decided»).
+   *1 Dec:* Q-170 (a), Q-172 (a) by his «yc»; the delta §«W-41» written (VIS-112…VIS-115 added;
+   VIS-43, VIS-102, VIS-107, PAT-51, PAT-52, PAT-106, MOD-43, TR-25 changed). **Left:** the build —
+   one kit piece for `CriteriaTiles`, `CriteriaPick`, the mini skyline; the `k-kcols` grid; the
+   cube's three rows; the esercizio's time chart; MOD-43's graded and new criteria in core with
+   tests; `verify` at 360/320.
 6. [ ] Archive: the delta merged, the handoff, the retro.
