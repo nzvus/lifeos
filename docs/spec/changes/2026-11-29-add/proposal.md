@@ -170,6 +170,28 @@ is approved by it: the add and the dock are seen at stop B, on the real app.
 
 **Read as (Claude).** One kit piece for every add: a «+» tile that becomes a search tile, with result tiles under it — the same in the Elenco's head, the dock, a pasto's ingredienti and the gym's row of esercizi (his 07:36 line, W-34). It is Q-130 (a) and Q-131 (a) said as a type: the delta gets one PAT row for it (Z3, with PAT-10, PAT-60), built in the kit gallery first in round 2; the gym uses it when its own change comes (Q-137). Q-117 (a) taken by his «yc» of 30 Nov (BACKLOG «Done»): studied on his pasti in round 1. Nothing new to ask.
 
+## 9. Plan for FD-01's box (task 3's rest, 30 Nov night)
+Rests on: delta FD-01 «one box, three levels — the ingrediente's head holds its name, gruppo,
+voto, «Usato in»; the marca is a tile of the head, chips only from two up; each confezione one
+tile: size · price · €/kg · its barcode. A confezione with no size asks «? g», never a word in
+place of the size. A marca and a confezione get the actions of every thing, held (archivia ·
+elimina, PAT-19, PAT-20). «Usato in» names the confezione only where there is more than one»;
+OBJ-24 «a tile in the ingrediente's one box»; ACT-31 «the add tile at the head of the marca's
+confezioni»; PAT-109 «Kit: ✗ (round 2, the gallery first)»; the page's block F (a table, no
+picture: so the look is shown before it is wired, rule 1 «never … a design he has not seen»).
+Today (`features/library/boxes.tsx` `facts`): a pack is three loose `Fact` tiles (size,
+«Prezzo …», «Valore …»), a `Fact` holds one value; the marche are `VariantRow` (PAT-103)
+even when there is one.
+- **The confezione tile:** copied from `VariantRow`'s tile (rule 10: the approved look) —
+  its size as the name, «price · €/kg» as its value, the barcode as a third short line; no
+  size → «? g». Held: its size and price as fields in place, then archivia · elimina
+  (PAT-13). The «+» at the head stays today's until PAT-109 is the kit's (round 2), then
+  swapped — not built twice.
+- **The marca:** one marca → a head tile; two or more → `VariantRow` as now.
+- **Order:** (1) the kit piece in the gallery, its states (full, no size, no price, held)
+  photographed at 360 → **his look**; (2) wired in the box, `verify`; (3) tests citing
+  FD-01, OBJ-24.
+
 ## Decided by Claude (cheap; undo by writing the other under the line)
 - The change's name and branch: `2026-11-29-add`, `add`. Undo: rename.
 - The standards (§2 of the page) are from memory, said so on the page; not searched again.
