@@ -5,6 +5,7 @@ Where CLAUDE.md, a rule file (`.claude/rules/`), a skill or a guard misled Claud
 Entry, one line: `- YYYY-MM-DD · <CLAUDE.md|rule|skill|guard> · <what went wrong or was repeated> · evidence: <his words, a review finding, a failed check> · idea: <possible fix>`
 
 ## Open
+- 2026-11-30 · memory rule 01 (abstract first) / skill change «stop A» · the W-40 study drew the voti as a new look for one box (criterion rows + three chips), though the voto is one element in every place; and it drew the barcode band shrunk with a CSS transform, so it looked badly sized — a sketch is judged as the build · evidence: «I voti… fanno schifo… La cosa dei voti deve essere uguale per tutti… va riformulato ovunque»; «col barcode non ci siamo… dimensionato malissimo» · idea: a study option touching a shared kit piece is drawn in ≥ 3 places or not at all; never draw by transform/scale, only by the kit's own sizes.
 - 2026-11-30 · handoff «draft PR #420» · the handoff (29 Nov 22:20) named #420 as open; it was merged at 21:44, before the handoff was written. Seen only by `gh pr view --json state` before the push (P-041 held). Proposal: the handoff names a PR with its state as checked at writing time, and the next session checks it first.
 
 ## Applied
