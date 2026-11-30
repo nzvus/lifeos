@@ -30,40 +30,42 @@ export type MergeResult = {
   moved: { entries: number; lines: number; plans: number };
 } | null;
 
-/** How much would move: the summary the person reads before «Unisci». */
+/**
+ * How much would move: the summary the person reads before «Unisci». The counts run one after
+ * the other: «Elimina» calls this inside a script's transaction, one client, where pg warns on
+ * queries at once (W-36's run, 30 Nov).
+ */
 export async function mergePreview(
   db: Db,
   owner: Owner,
   goneId: string,
 ): Promise<{ entries: number; lines: number; plans: number }> {
-  const count = async (q: Promise<{ n: number }[]>) => Number((await q)[0]?.n ?? 0);
+  const count = async (q: PromiseLike<{ n: number }[]>) => Number((await q)[0]?.n ?? 0);
   const n = sql<number>`count(*)`;
-  const [e, l, c] = await Promise.all([
-    count(
-      db
-        .select({ n })
-        .from(entries)
-        .where(
-          and(
-            ownedBy(entries, owner),
-            eq(entries.itemId, goneId),
-            isNull(entries.deletedAt),
-          ),
+  const e = await count(
+    db
+      .select({ n })
+      .from(entries)
+      .where(
+        and(
+          ownedBy(entries, owner),
+          eq(entries.itemId, goneId),
+          isNull(entries.deletedAt),
         ),
-    ),
-    count(
-      db
-        .select({ n })
-        .from(entryLines)
-        .where(and(ownedBy(entryLines, owner), eq(entryLines.itemId, goneId))),
-    ),
-    count(
-      db
-        .select({ n })
-        .from(cycleStepItems)
-        .where(and(ownedBy(cycleStepItems, owner), eq(cycleStepItems.itemId, goneId))),
-    ),
-  ]);
+      ),
+  );
+  const l = await count(
+    db
+      .select({ n })
+      .from(entryLines)
+      .where(and(ownedBy(entryLines, owner), eq(entryLines.itemId, goneId))),
+  );
+  const c = await count(
+    db
+      .select({ n })
+      .from(cycleStepItems)
+      .where(and(ownedBy(cycleStepItems, owner), eq(cycleStepItems.itemId, goneId))),
+  );
   return { entries: e, lines: l, plans: c };
 }
 
