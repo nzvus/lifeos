@@ -11,6 +11,10 @@
 3. [ ] Round 1, the model: the assunzione (Q-132) and ingrediente › marca › confezione
    (Q-134) in core and the Elenco; the scripts on his data written, dry-run on his newest
    export, shown, started by him. Tests citing FD-64 and the new rows.
+   *30 Nov:* stopped at its start on **Q-145** (the field `dose` is already every cibo's «Di
+   solito»). Counted on the 30 Nov export for the script: 101 assunzioni, one riga each
+   (Creatina 3,41 g × 48, Capsula 7,2 g × 28, Caffè macinato 7,2 g × 25); 52 point to the
+   archived pasti salvati CAFFÉ, CREATINA; 6 pasti hold only one of them (ruolo «auto»).
 4. [ ] Round 2, the add and the dock (Q-129, Q-130, Q-131, Q-133, Q-135): the list with
    «Adesso», a pick on the rail with its box open, the dock as its shut level, every chip's
    amount. Kit gallery first; `verify`; the replay run again on the build's rank. **Stop B.**
