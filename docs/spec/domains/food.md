@@ -15,9 +15,9 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   values. No mean across brands (x06, c08; supersedes objects.md §9.1(a), FOOD-45, ADR-0060 «generic mean»);
   the first food with two products eaten reopens it as a change (PRD-41). — Today: built ahead
   (`core/food/brands.ts` use-weighted mean, dormant: no food has two products).
-- **FD-03** A barcode belongs to the formato (GS1: new net content = new GTIN); a formato holds its package
-  or piece weight and its own values only where its label differs, and exists for the price per kg only
-  (x06: no formats in meals). [FOOD-48, objects §3–§4, ADR-0060, MOD-22] — Today: built.
+- **FD-03** A barcode belongs to the formato (GS1: new GTIN per net content); a formato has its weight,
+  a free name (default its size) and own values only where its label differs; no formats in meals (x06); a
+  cooked version stays a marca «Cotte» (Q-153 (a)). [FOOD-48, objects §3–§4, ADR-0060, MOD-22] — Today: built.
 - **FD-04** A food carries ~40 nutrients per 100 g/ml (MOD §8) plus: food group (~16 from EFSA FoodEx2 L1),
   DIAAS band (high ≥ 100, medium 75–99, low < 75; group default), leucine, fatty acids (SFA, MUFA, PUFA n-6,
   ALA, EPA+DHA, trans), free vs intrinsic sugars, whole/refined grain, GI when published, water, caffeine mg

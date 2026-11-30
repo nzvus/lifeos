@@ -161,13 +161,14 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
       lines.push({ label: c.item?.name ?? "Esercizio", value: sets || "nessuna serie" });
     }
 
-  // no «Orario» line: the rail says its time (rule 3: a channel never repeats another)
+  // no «Orario» line: the rail says its time; no «previsto» / «saltato»: the box's shape says
+  // it (VIS-22) — the word alone stood as a ghost tile in an open pasto (his 30 Nov photo).
+  // Rule 3: a channel never repeats another.
   const foot = [
     SOURCE_WORDS[i.source] ?? "",
     Number(i.confidence) < 1
       ? "stima (affidabilità " + F.num(Number(i.confidence) * 100, "%") + ")"
       : "",
-    i.status === "planned" ? "previsto" : i.status === "skipped" ? "saltato" : "",
     i.note,
   ]
     .filter(Boolean)

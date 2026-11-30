@@ -5,7 +5,7 @@ import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { readFoodChoices, readFoodFormats, readPacks } from "./catalog";
-import { createFormat, readFoodByBarcode, setPackSize } from "./edit";
+import { createFormat, joinPack, readFoodByBarcode, setPackSize } from "./edit";
 
 // objects.md §8 test 4: his Gnocchi Nonna Mia, two formats, two prices per kg.
 describe("a food's formats and their price per kg (ADR-0055, ADR-0060)", () => {
@@ -175,5 +175,42 @@ describe("a food's formats and their price per kg (ADR-0055, ADR-0060)", () => {
         barcode: null,
       }),
     ).toBeNull();
+  });
+
+  it("a pack split in two is joined: the barcode onto the sized one, the sizeless one gone (FD-01, Q-99 (a))", async () => {
+    const brand = await item("product", "Lidl", food);
+    const sizeless = await createFormat(db, a, brand, {
+      name: "confezione",
+      unit: "g",
+      size: null,
+      barcode: "20849054",
+    });
+    const sized = await createFormat(db, a, brand, {
+      name: "750 g",
+      unit: "g",
+      size: "750",
+      barcode: null,
+    });
+    const elsewhere = await item("format", "1 kg", await item("product", "Aia", food));
+    await db
+      .insert(s.catalogValues)
+      .values({ userId: a.id, itemId: elsewhere, field: "size", num: "1000" });
+    // the wrong way round, another marca's pack, another owner: refused, nothing moved
+    expect(await joinPack(db, a, sized!, sizeless!)).toBe("not twins");
+    expect(await joinPack(db, a, sizeless!, elsewhere)).toBe("not twins");
+    const other = { id: "00000000-0000-0000-0000-000000000000" } as never;
+    expect(await joinPack(db, other, sizeless!, sized!)).toBe("gone");
+
+    expect(await joinPack(db, a, sizeless!, sized!)).toBe("joined");
+    const packs = [...(await readPacks(db, a)).values()].flat();
+    expect(packs.some((p) => p.id === sizeless)).toBe(false);
+    const [code] = await db
+      .select({ itemId: s.catalogValues.itemId })
+      .from(s.catalogValues)
+      .where(eq(s.catalogValues.text, "20849054"));
+    expect(code!.itemId).toBe(sized);
+    expect(await readFoodByBarcode(db, a, "20849054")).toBe(food);
+    // a second run finds nothing to join
+    expect(await joinPack(db, a, sizeless!, sized!)).toBe("gone");
   });
 });

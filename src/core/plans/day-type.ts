@@ -126,30 +126,29 @@ export async function saveDayToStep(
       .from(cycleStepItems)
       .where(and(ownedBy(cycleStepItems, owner), eq(cycleStepItems.stepId, step.id)));
     const heldIds = held.map((h) => h.itemId);
-    const [parts, values] = heldIds.length
-      ? await Promise.all([
-          tx
-            .select({ itemId: catalogParts.itemId, partItemId: catalogParts.partItemId })
-            .from(catalogParts)
-            .where(
-              and(ownedBy(catalogParts, owner), inArray(catalogParts.itemId, heldIds)),
+    // one after the other: a transaction is one client (pg warns on queries at once)
+    const parts = heldIds.length
+      ? await tx
+          .select({ itemId: catalogParts.itemId, partItemId: catalogParts.partItemId })
+          .from(catalogParts)
+          .where(and(ownedBy(catalogParts, owner), inArray(catalogParts.itemId, heldIds)))
+      : [];
+    const values = heldIds.length
+      ? await tx
+          .select({
+            itemId: catalogValues.itemId,
+            field: catalogValues.field,
+            text: catalogValues.text,
+          })
+          .from(catalogValues)
+          .where(
+            and(
+              ownedBy(catalogValues, owner),
+              inArray(catalogValues.itemId, heldIds),
+              inArray(catalogValues.field, ["kind", "defaults"]),
             ),
-          tx
-            .select({
-              itemId: catalogValues.itemId,
-              field: catalogValues.field,
-              text: catalogValues.text,
-            })
-            .from(catalogValues)
-            .where(
-              and(
-                ownedBy(catalogValues, owner),
-                inArray(catalogValues.itemId, heldIds),
-                inArray(catalogValues.field, ["kind", "defaults"]),
-              ),
-            ),
-        ])
-      : [[], []];
+          )
+      : [];
     const seen = new Set<string>();
     for (const id of heldIds) {
       const objs = parts.filter((x) => x.itemId === id).map((x) => x.partItemId);

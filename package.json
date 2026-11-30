@@ -21,6 +21,7 @@
     "import:sessions": "tsx --env-file-if-exists=.env.local scripts/import-sessions.ts",
     "fill:foods": "tsx --env-file-if-exists=.env.local scripts/fill-foods.ts",
     "variants:kin": "tsx --env-file-if-exists=.env.local scripts/variants-to-kin.ts",
+    "intake:dose": "tsx --env-file-if-exists=.env.local scripts/intake-as-dose.ts",
     "shots": "playwright test",
     "map": "node scripts/map.mjs",
     "shots:update": "playwright test --update-snapshots"

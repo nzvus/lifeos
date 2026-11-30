@@ -7,7 +7,7 @@
  */
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Db } from "../db/db";
-import { catalogItems, catalogValues, priceObservations } from "../db/schema";
+import { catalogItems, catalogValues, entryLines, priceObservations } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
 import { LABEL_FIELDS } from "../kinds/catalog";
 import { SNAPSHOT_FIELDS } from "./choices";
@@ -455,6 +455,89 @@ export async function createFormat(
           : []),
       ]);
     return id;
+  });
+}
+
+/**
+ * A pack split in two joined (FD-01, Q-99 (a), his W-23 «una confezione che ha valore
+ * "confezione"»): a barcode that gave no size made a sizeless pack beside the sized one he
+ * priced; the barcode moves onto the sized one and the sizeless one is deleted. Refused unless
+ * both are live packs of the same marca, the sizeless one has no size and no line or price, and
+ * the sized one has a size and no barcode of its own.
+ */
+export async function joinPack(
+  db: Db,
+  owner: Owner,
+  sizelessId: string,
+  intoId: string,
+): Promise<"joined" | "gone" | "not twins" | "in use" | "has a barcode"> {
+  return db.transaction(async (tx) => {
+    const packs = await tx
+      .select({ id: catalogItems.id, parentId: catalogItems.parentId })
+      .from(catalogItems)
+      .where(
+        and(
+          ownedBy(catalogItems, owner),
+          inArray(catalogItems.id, [sizelessId, intoId]),
+          eq(catalogItems.catalog, "format"),
+          isNull(catalogItems.deletedAt),
+        ),
+      );
+    const from = packs.find((p) => p.id === sizelessId);
+    const into = packs.find((p) => p.id === intoId);
+    if (!from || !into || sizelessId === intoId) return "gone";
+    if (from.parentId !== into.parentId) return "not twins";
+    const values = await tx
+      .select({
+        itemId: catalogValues.itemId,
+        field: catalogValues.field,
+        num: catalogValues.num,
+      })
+      .from(catalogValues)
+      .where(
+        and(
+          ownedBy(catalogValues, owner),
+          inArray(catalogValues.itemId, [sizelessId, intoId]),
+          inArray(catalogValues.field, ["size", "barcode"]),
+        ),
+      );
+    const has = (id: string, field: string) =>
+      values.some((v) => v.itemId === id && v.field === field);
+    const sized = (id: string) =>
+      values.some((v) => v.itemId === id && v.field === "size" && Number(v.num) > 0);
+    if (sized(sizelessId) || !sized(intoId)) return "not twins";
+    if (has(intoId, "barcode")) return "has a barcode";
+    const [line] = await tx
+      .select({ id: entryLines.id })
+      .from(entryLines)
+      .where(and(ownedBy(entryLines, owner), eq(entryLines.formatId, sizelessId)))
+      .limit(1);
+    const [price] = await tx
+      .select({ id: priceObservations.id })
+      .from(priceObservations)
+      .where(
+        and(
+          ownedBy(priceObservations, owner),
+          eq(priceObservations.formatId, sizelessId),
+        ),
+      )
+      .limit(1);
+    if (line || price) return "in use";
+    await tx
+      .update(catalogValues)
+      .set({ itemId: intoId })
+      .where(
+        and(
+          ownedBy(catalogValues, owner),
+          eq(catalogValues.itemId, sizelessId),
+          eq(catalogValues.field, "barcode"),
+        ),
+      );
+    await tx
+      .update(catalogItems)
+      .set({ deletedAt: new Date() })
+      .where(and(ownedBy(catalogItems, owner), eq(catalogItems.id, sizelessId)));
+    return "joined";
   });
 }
 

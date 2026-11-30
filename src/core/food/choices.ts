@@ -172,7 +172,6 @@ export function foodChoices(
     // An assunzione's dose: his own, else his usual (MOD-51), no longer the last one alone.
     const usual = out[at] ? usualQty(out[at]) : null;
     const intake = intakeOf({
-      per100: base,
       ...(compounds.has(f.id) ? { compounds: compounds.get(f.id)! } : {}),
       stored: stored.get(f.id) ?? {},
       lastQty: usual ? String(usual.value) : null,

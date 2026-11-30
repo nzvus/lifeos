@@ -343,7 +343,7 @@ export const ELENCO_USE_DAYS = 30;
 export function headValue(
   r: LibraryRow,
   sort: SortKey,
-  tab: "foods" | "meals" | "exercises",
+  tab: "foods" | "intakes" | "meals" | "exercises",
 ): string | null {
   if (sort === "use") return F.plural(r.uses, "volta", "volte");
   // an esercizio has no number of its own beside its voto (his 27 Nov: «non mi serve a nulla

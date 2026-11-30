@@ -7,30 +7,101 @@
  * Dry run by default: it prints what it would write; --write writes it, in one transaction.
  * Running it twice writes nothing the second time.
  *
+ * Also (Q-118, W-35, 30 Nov): makes the cibi he bought that do not exist yet, archives the cibi he
+ * named (never deletes: «ripristina» undoes it), and gives a new pack its barcode.
+ *
  *   npm run fill:foods -- <data.json> --email <email> [--write]
  */
 import { readFileSync } from "node:fs";
-import { and, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { createDb, createLocalDb } from "../src/core/db/client";
-import { catalogItems, catalogValues, priceObservations } from "../src/core/db/schema";
+import {
+  catalogItems,
+  catalogValues,
+  entries,
+  entryLines,
+  priceObservations,
+} from "../src/core/db/schema";
+import { addEntryLine, removeEntryLine } from "../src/core/entries/write";
 import { SNAPSHOT_FIELDS } from "../src/core/food/choices";
 import { ICONS } from "../packages/kit/src/icons.generated";
+import { F } from "../packages/kit/src/format";
 import {
+  createFood,
   createFormat,
   createProduct,
+  joinPack,
+  productByBrand,
   setEstimate,
   setPackPrice,
+  setPackSize,
 } from "../src/core/food/edit";
 import { act } from "../src/core/verbs";
 import { ownerByEmailForLocalScript } from "../src/core/identity/local-admin";
 import { ownedBy } from "../src/core/identity/owner";
+import { unitSteps, type Unit } from "./fill-foods-units";
 
 type Value = { num: string; source: string };
 type Data = {
+  /** A cibo made when no live cibo has its name (Q-118): its unit, label values and group. */
+  foods?: {
+    name: string;
+    unit: "g" | "ml";
+    group: string;
+    label: Record<string, string>;
+    source: string;
+  }[];
+  /** An archived cibo brought back first, so the steps after it see it (W-36). */
+  restore?: { cibo: string; why: string }[];
+  /** A cibo's label values set to a photo's, his own included, on his word (Q-146 (a)). */
+  label?: { cibo: string; values: Record<string, string>; source: string }[];
+  /**
+   * A pack split in two joined (Q-99 (a)): the sizeless pack's barcode onto its marca's pack of
+   * this size, the sizeless one deleted.
+   */
+  joinPacks?: { cibo: string; marca: string; into: number; why: string }[];
+  /** A sizeless pack's size, as he read it on the pack (Q-99 (a)); its name follows («500 g»). */
+  packSizes?: {
+    cibo: string;
+    marca: string;
+    pack: string;
+    size: number;
+    why: string;
+    /** A name kept in place of the size («fino» beside «grosso», both 1 kg). */
+    name?: string;
+  }[];
+  /** A pack put by mistake under the wrong cibo, deleted with its price (W-36). */
+  dropPacks?: { cibo: string; marca: string; size: number; why: string }[];
+  /**
+   * A day's righe of one cibo moved to another (Q-147 (a)): each taken out and put back on the
+   * same voce with the other cibo, its snapshot (ADR-0007) the other cibo's values.
+   */
+  moveLines?: {
+    from: string;
+    to: string;
+    day: string;
+    why: string;
+    /** The other cibo's price per 100 (`cost.ts` choicePrices), for a riga that had one. */
+    cents?: string;
+  }[];
+  /**
+   * A cibo's unit set to how he measures it (W-38, his 30 Nov: «La teriyaki sauce viene misurata
+   * in grammi»): the cibo's unit and the unit of every riga and pasto salvato's line of it; the
+   * numbers stay (a total reads quantity × per 100, never the unit word).
+   */
+  units?: Unit[];
+  /** A cibo archived, never deleted (W-35: «archiviare, se non eliminare»). */
+  archive?: { cibo: string; why: string }[];
   /** One value per cibo and field, filled only where his is empty. */
   fill: { cibo: string; field: string; num: string; source: string }[];
   /** A marca under a cibo, made when missing, with its own estimates. */
-  brands: { cibo: string; name: string; estimates: Record<string, Value> }[];
+  brands: {
+    cibo: string;
+    name: string;
+    estimates: Record<string, Value>;
+    /** Its own label (a photo), when it differs from its cibo's; else the cibo's (PAT-17). */
+    label?: Record<string, string>;
+  }[];
   /**
    * A value Claude's own fill wrote, corrected (his §322: a US enriched record's iron and folate
    * are not an Italian bread's): only while its source is still `was` — a value he typed is
@@ -58,6 +129,10 @@ type Data = {
     cents: number;
     day: string;
     source: string;
+    /** The pack's barcode, set when the pack is made here. */
+    barcode?: string;
+    /** The pack by its name, where two packs of the marca share a size («fino», «grosso»). */
+    pack?: string;
   }[];
 };
 
@@ -109,6 +184,34 @@ const items = await db
 const cibi = new Map(
   items.filter((i) => i.catalog === "food").map((i) => [i.name.toLowerCase(), i]),
 );
+/** The cibi this run makes: named now, their id known only once made (in the transaction). */
+const made = new Map<string, string>();
+const planned = new Set(
+  (data.foods ?? [])
+    .filter((f) => !cibi.has(f.name.toLowerCase()))
+    .map((f) => f.name.toLowerCase()),
+);
+/** A live cibo, or one this run makes (its id read when its step runs). */
+const ciboOf = (name: string) => {
+  const c = cibi.get(name.toLowerCase());
+  if (c) return { id: () => c.id, isNew: false };
+  if (planned.has(name.toLowerCase()))
+    return {
+      id: () => {
+        const id = made.get(name.toLowerCase());
+        if (!id) throw new Error(`${name}: not made yet`);
+        return id;
+      },
+      isNew: true,
+    };
+  return undefined;
+};
+/** A name compared without case or the kind of space. */
+const norm = (s: string) =>
+  s
+    .replace(/[\s\u00a0]+/g, " ")
+    .trim()
+    .toLowerCase();
 const has = new Map<string, Map<string, string | null>>();
 const sourceOf = new Map<string, string | null>();
 for (const v of await db
@@ -143,13 +246,285 @@ const kept: string[] = [];
 const missing = new Set<string>();
 const as = (source: string) => ({ source, confidence: "0.8" });
 
+for (const r of data.restore ?? []) {
+  if (cibi.has(r.cibo.toLowerCase())) {
+    kept.push(`${r.cibo}: live already (kept)`);
+    continue;
+  }
+  const [a] = await db
+    .select({
+      id: catalogItems.id,
+      name: catalogItems.name,
+      parentId: catalogItems.parentId,
+    })
+    .from(catalogItems)
+    .where(
+      and(
+        ownedBy(catalogItems, owner),
+        eq(catalogItems.catalog, "food"),
+        isNull(catalogItems.deletedAt),
+        sql`lower(${catalogItems.name}) = lower(${r.cibo})`,
+      ),
+    )
+    .limit(1);
+  if (!a) {
+    missing.add(r.cibo);
+    continue;
+  }
+  // the steps after this one see it live
+  cibi.set(a.name.toLowerCase(), { ...a, catalog: "food" });
+  steps.push({
+    what: `RESTORE ${r.cibo}  [${r.why}]`,
+    run: async (tx) => {
+      const x = await act(tx, owner, "restore", "food", a.id, {});
+      if (!x.ok) throw new Error(`${r.cibo} restore: ${x.refused}`);
+    },
+  });
+}
+
+for (const l of data.label ?? []) {
+  const c = cibi.get(l.cibo.toLowerCase());
+  if (!c) {
+    missing.add(l.cibo);
+    continue;
+  }
+  const mine = new Map(has.get(c.id) ?? []);
+  const diff = Object.entries(l.values).filter(
+    ([k, v]) => Number(mine.get(k) ?? NaN) !== Number(v),
+  );
+  if (diff.length === 0) {
+    kept.push(`${l.cibo}: label as the photo already`);
+    continue;
+  }
+  // the moved righe below take these values (their snapshot)
+  for (const [k, v] of diff) {
+    if (!has.has(c.id)) has.set(c.id, new Map());
+    has.get(c.id)!.set(k, v);
+  }
+  steps.push({
+    what:
+      `LABEL ${l.cibo}: ` +
+      diff
+        .map(([k, v]) => `${k} ${mine.get(k) == null ? "–" : Number(mine.get(k))} → ${v}`)
+        .join(", ") +
+      `  [${l.source}]`,
+    run: async (tx) => {
+      const r = await act(tx, owner, "edit", "food", c.id, {
+        values: Object.fromEntries(diff.map(([k, v]) => [k, Number(v)])),
+        sources: Object.fromEntries(diff.map(([k]) => [k, as(l.source)])),
+      });
+      if (!r.ok) throw new Error(`${l.cibo} label: ${r.refused}`);
+    },
+  });
+}
+
+for (const d of data.dropPacks ?? []) {
+  const c = cibi.get(d.cibo.toLowerCase());
+  const brand = c
+    ? items.find(
+        (i) =>
+          i.catalog === "product" &&
+          i.parentId === c.id &&
+          i.name.toLowerCase() === d.marca.toLowerCase(),
+      )
+    : undefined;
+  const pack = brand
+    ? items.find(
+        (i) =>
+          i.catalog === "format" &&
+          i.parentId === brand.id &&
+          Number(has.get(i.id)?.get("size")) === d.size,
+      )
+    : undefined;
+  if (!pack) {
+    kept.push(`${d.cibo} › ${d.marca} ${d.size}: no such pack (gone already)`);
+    continue;
+  }
+  steps.push({
+    what: `DELETE pack ${d.cibo} › ${d.marca} › ${pack.name}  [${d.why}]`,
+    run: async (tx) => {
+      await tx
+        .delete(priceObservations)
+        .where(
+          and(ownedBy(priceObservations, owner), eq(priceObservations.formatId, pack.id)),
+        );
+      const r = await act(tx, owner, "delete", "format", pack.id, {});
+      if (!r.ok) throw new Error(`${d.cibo} pack: ${r.refused}`);
+    },
+  });
+}
+
+/** A live marca of a live cibo, and its live packs, by name. */
+const packsOf = (cibo: string, marca: string) => {
+  const c = cibi.get(cibo.toLowerCase());
+  const brand = c
+    ? items.find(
+        (i) =>
+          i.catalog === "product" &&
+          i.parentId === c.id &&
+          i.name.toLowerCase() === marca.toLowerCase(),
+      )
+    : undefined;
+  return brand
+    ? items.filter((i) => i.catalog === "format" && i.parentId === brand.id)
+    : undefined;
+};
+const sizeOf = (id: string) => Number(has.get(id)?.get("size") ?? NaN);
+
+for (const j of data.joinPacks ?? []) {
+  const packs = packsOf(j.cibo, j.marca);
+  const sizeless = packs?.filter((p) => !(sizeOf(p.id) > 0)) ?? [];
+  const into = packs?.find((p) => sizeOf(p.id) === j.into);
+  if (sizeless.length !== 1 || !into) {
+    kept.push(
+      `${j.cibo} › ${j.marca}: ${sizeless.length} sizeless, ${into ? "a" : "no"} ${j.into} pack (joined already?)`,
+    );
+    continue;
+  }
+  const from = sizeless[0]!;
+  steps.push({
+    what:
+      `JOIN ${j.cibo} › ${j.marca}: «${from.name}» (barcode ${has.get(from.id)?.get("barcode") ?? "–"})` +
+      ` into «${into.name}», «${from.name}» deleted  [${j.why}]`,
+    run: async (tx) => {
+      const r = await joinPack(tx, owner, from.id, into.id);
+      if (r !== "joined") throw new Error(`${j.cibo} › ${j.marca}: ${r}`);
+    },
+  });
+}
+
+for (const z of data.packSizes ?? []) {
+  const pack = packsOf(z.cibo, z.marca)?.find((p) => norm(p.name) === norm(z.pack));
+  if (!pack) {
+    kept.push(`${z.cibo} › ${z.marca} › ${z.pack}: no such pack (sized already?)`);
+    continue;
+  }
+  if (sizeOf(pack.id) > 0) {
+    kept.push(`${z.cibo} › ${z.marca} › ${z.pack}: has a size (kept)`);
+    continue;
+  }
+  const unit = String(has.get(pack.id)?.get("unit") ?? "g");
+  const name = z.name ?? F.num(z.size, unit);
+  // the prices below find it by its new size or name
+  if (!has.has(pack.id)) has.set(pack.id, new Map());
+  has.get(pack.id)!.set("size", String(z.size));
+  const was = pack.name;
+  pack.name = name;
+  steps.push({
+    what: `SIZE ${z.cibo} › ${z.marca} › «${was}» → «${name}» (${z.size} ${unit})  [${z.why}]`,
+    run: async (tx) => {
+      if (!(await setPackSize(tx, owner, pack.id, String(z.size), name)))
+        throw new Error(`${z.cibo} › ${z.pack}: gone`);
+    },
+  });
+}
+
+for (const m of data.moveLines ?? []) {
+  const from = cibi.get(m.from.toLowerCase());
+  const to = cibi.get(m.to.toLowerCase());
+  if (!from || !to) {
+    missing.add(from ? m.to : m.from);
+    continue;
+  }
+  const lines = await db
+    .select({
+      entryId: entryLines.entryId,
+      lineId: entryLines.id,
+      q: entryLines.quantity,
+    })
+    .from(entryLines)
+    .innerJoin(entries, eq(entries.id, entryLines.entryId))
+    .where(
+      and(
+        ownedBy(entryLines, owner),
+        eq(entryLines.itemId, from.id),
+        eq(entries.day, m.day),
+        isNull(entries.deletedAt),
+      ),
+    );
+  if (lines.length === 0) {
+    kept.push(`${m.from} on ${m.day}: no righe (moved already)`);
+    continue;
+  }
+  for (const l of lines)
+    steps.push({
+      what: `MOVE riga ${m.day} ${m.from} ${Number(l.q)} g → ${m.to}  [${m.why}]`,
+      run: async (tx) => {
+        const was = await removeEntryLine(tx, owner, l.entryId, l.lineId);
+        if (!was) throw new Error(`${m.day} riga ${l.lineId}: not removed`);
+        const now = has.get(to.id);
+        const per100 = Object.fromEntries(
+          Object.keys(was.per100).flatMap((k) => {
+            const v = now?.get(k);
+            return v === undefined || v === null ? [] : [[k, String(Number(v))]];
+          }),
+        );
+        if (was.per100.cents !== undefined && m.cents) per100.cents = m.cents;
+        const made = await addEntryLine(tx, owner, l.entryId, {
+          ...was,
+          itemId: to.id,
+          productId: null,
+          name: to.name,
+          per100,
+        });
+        if (!made) throw new Error(`${m.day} riga: not added back`);
+      },
+    });
+}
+
+for (const f of data.foods ?? []) {
+  if (cibi.has(f.name.toLowerCase())) {
+    kept.push(`${f.name}: already a cibo (kept)`);
+    continue;
+  }
+  if (!(f.group in ICONS.foodGroups)) throw new Error(`${f.name}: no group «${f.group}»`);
+  steps.push({
+    what:
+      `NEW cibo ${f.name} (${f.unit}, ${f.group}): ` +
+      Object.entries(f.label)
+        .map(([k, v]) => `${k} ${v}`)
+        .join(", ") +
+      `  [${f.source}]`,
+    run: async (tx) => {
+      const r = await createFood(tx, owner, f.name, f.unit, {});
+      if (r === "taken") throw new Error(`${f.name}: taken`);
+      made.set(f.name.toLowerCase(), r.id);
+      const e = await act(tx, owner, "edit", "food", r.id, {
+        values: {
+          ...Object.fromEntries(Object.entries(f.label).map(([k, v]) => [k, Number(v)])),
+          group: f.group,
+        },
+        sources: Object.fromEntries(Object.keys(f.label).map((k) => [k, as(f.source)])),
+      });
+      if (!e.ok) throw new Error(`${f.name}: ${e.refused}`);
+    },
+  });
+}
+
+await unitSteps(db, owner, data.units ?? [], cibi, { steps, kept, missing } as never);
+
+for (const a of data.archive ?? []) {
+  const c = cibi.get(a.cibo.toLowerCase());
+  if (!c) {
+    kept.push(`${a.cibo}: no live cibo of that name (already archived or gone)`);
+    continue;
+  }
+  steps.push({
+    what: `ARCHIVE ${a.cibo}  [${a.why}]`,
+    run: async (tx) => {
+      const r = await act(tx, owner, "archive", "food", c.id, {});
+      if (!r.ok) throw new Error(`${a.cibo} archive: ${r.refused}`);
+    },
+  });
+}
+
 for (const f of data.fill) {
-  const c = cibi.get(f.cibo.toLowerCase());
+  const c = ciboOf(f.cibo);
   if (!c) {
     missing.add(f.cibo);
     continue;
   }
-  const mine = has.get(c.id)?.get(f.field);
+  const mine = c.isNew ? undefined : has.get(c.id())?.get(f.field);
   if (mine !== undefined) {
     kept.push(`${f.cibo} · ${f.field} = ${mine} (kept)`);
     continue;
@@ -159,14 +534,14 @@ for (const f of data.fill) {
     run: async (tx) => {
       // a label value (fibre) through the edit verb, its source kept; a kind or micro as an estimate
       if ((SNAPSHOT_FIELDS as readonly string[]).includes(f.field)) {
-        const r = await act(tx, owner, "edit", "food", c.id, {
+        const r = await act(tx, owner, "edit", "food", c.id(), {
           values: { [f.field]: Number(f.num) },
           sources: { [f.field]: as(f.source) },
         });
         if (!r.ok) throw new Error(`${f.cibo} ${f.field}: ${r.refused}`);
         return;
       }
-      const r = await setEstimate(tx, owner, c.id, f.field, f.num, as(f.source));
+      const r = await setEstimate(tx, owner, c.id(), f.field, f.num, as(f.source));
       if (r === "gone" || r === "field") throw new Error(`${f.cibo} ${f.field}: ${r}`);
     },
   });
@@ -200,15 +575,16 @@ for (const k of data.correct ?? []) {
 }
 
 for (const b of data.brands) {
-  const c = cibi.get(b.cibo.toLowerCase());
+  const c = ciboOf(b.cibo);
   if (!c) {
     missing.add(b.cibo);
     continue;
   }
   const twin = items.find(
     (i) =>
+      !c.isNew &&
       i.catalog === "product" &&
-      i.parentId === c.id &&
+      i.parentId === c.id() &&
       i.name.toLowerCase() === b.name.toLowerCase(),
   );
   const own = twin ? has.get(twin.id) : undefined;
@@ -222,11 +598,24 @@ for (const b of data.brands) {
   steps.push({
     what:
       `${b.cibo} › ${b.name}: ${twin ? "fill" : "new marca,"} ` +
+      (b.label && !twin
+        ? "label " +
+          Object.entries(b.label)
+            .map(([k, v]) => `${k} ${v}`)
+            .join(", ") +
+          "; "
+        : "") +
       todo.map(([k, v]) => `${k} ${v.num}`).join(", "),
     run: async (tx) => {
       let id = twin?.id;
       if (!id) {
-        const made = await createProduct(tx, owner, c.id, b.name, labelOf(c.id));
+        const made = await createProduct(
+          tx,
+          owner,
+          c.id(),
+          b.name,
+          b.label ?? (c.isNew ? {} : labelOf(c.id())),
+        );
         if (typeof made === "string") throw new Error(`${b.cibo} › ${b.name}: ${made}`);
         id = made.id;
       }
@@ -269,22 +658,19 @@ const pricedPacks = new Set(
       .where(ownedBy(priceObservations, owner))
   ).map((p) => p.formatId),
 );
-const packName = (size: number, unit: string) =>
-  unit === "ml" && size >= 1000
-    ? `${String(size / 1000).replace(".", ",")} l`
-    : unit === "g" && size >= 1000
-      ? `${String(size / 1000).replace(".", ",")} kg`
-      : `${size} ${unit}`;
+/** A pack's name as the app writes it (`food-actions.ts`: `F.num(size, unit)`). */
+const packName = (size: number, unit: string) => F.num(size, unit);
 for (const p of data.prices ?? []) {
-  const c = cibi.get(p.cibo.toLowerCase());
+  const c = ciboOf(p.cibo);
   if (!c) {
     missing.add(p.cibo);
     continue;
   }
   const brand = items.find(
     (i) =>
+      !c.isNew &&
       i.catalog === "product" &&
-      i.parentId === c.id &&
+      i.parentId === c.id() &&
       i.name.toLowerCase() === p.marca.toLowerCase(),
   );
   const name = packName(p.size, p.unit);
@@ -293,7 +679,11 @@ for (const p of data.prices ?? []) {
         (i) =>
           i.catalog === "format" &&
           i.parentId === brand.id &&
-          i.name.toLowerCase() === name.toLowerCase(),
+          (p.pack
+            ? norm(i.name) === norm(p.pack)
+            : // by its size: the app names packs «4.000 g», «1 l», «gnocchi»
+              Number(has.get(i.id)?.get("size")) === p.size ||
+              norm(i.name) === norm(name)),
       )
     : undefined;
   if (pack && pricedPacks.has(pack.id)) {
@@ -302,12 +692,22 @@ for (const p of data.prices ?? []) {
   }
   steps.push({
     what:
-      `${p.cibo} › ${p.marca}${brand ? "" : " (new marca)"} ${name}${pack ? "" : " (new pack)"}` +
+      `${p.cibo} › ${p.marca}${brand ? "" : " (new marca)"} ${p.pack ?? name}${pack ? "" : " (new pack)"}` +
+      `${p.barcode && !pack ? ` barcode ${p.barcode}` : ""}` +
       ` = ${(p.cents / 100).toFixed(2)} € on ${p.day}  [${p.source}]`,
     run: async (tx) => {
-      let brandId = brand?.id;
+      let brandId: string | null | undefined =
+        brand?.id ??
+        // a marca an earlier step of this run made (its brands list)
+        (await productByBrand(tx, owner, c.id(), p.marca));
       if (!brandId) {
-        const made = await createProduct(tx, owner, c.id, p.marca, labelOf(c.id));
+        const made = await createProduct(
+          tx,
+          owner,
+          c.id(),
+          p.marca,
+          c.isNew ? {} : labelOf(c.id()),
+        );
         if (typeof made === "string") throw new Error(`${p.cibo} › ${p.marca}: ${made}`);
         brandId = made.id;
       }
@@ -317,7 +717,7 @@ for (const p of data.prices ?? []) {
           name,
           unit: p.unit,
           size: String(p.size),
-          barcode: null,
+          barcode: p.barcode ?? null,
         });
         if (made === null || made === "taken")
           throw new Error(`${p.cibo} ${name}: ${made}`);

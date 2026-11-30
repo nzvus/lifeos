@@ -36,7 +36,8 @@ import {
 import { areaHrefs } from "@/features/area-chips";
 import { readLibrary } from "../../oggi/elenco/library-data";
 
-type Shelf = "cibi" | "pasti" | "dispensa" | "esercizi" | "schede" | "percorsi";
+type Shelf =
+  "cibi" | "assunzioni" | "pasti" | "dispensa" | "esercizi" | "schede" | "percorsi";
 /** Each list: its `?vista=`, its word, and what it lists — a catalog type, or a kind it needs. */
 const DECLARED: Record<
   string,
@@ -44,6 +45,8 @@ const DECLARED: Record<
 > = {
   cibo: [
     { key: "cibi", label: "Ingredienti", type: "food" },
+    // FD-64 (Q-132 (a), his W-27 «nell'elenco non puoi vedere le assunzioni»)
+    { key: "assunzioni", label: "Assunzioni", type: "intake_item" },
     { key: "pasti", label: "Pasti salvati", type: "recipe" },
     { key: "dispensa", label: "Dispensa", kind: "purchase" },
   ],
@@ -61,7 +64,19 @@ export const shelvesOf = (area: string) =>
   );
 export const hasShelves = (a: string): a is DomainArea =>
   isDomainArea(a) && shelvesOf(a).length > 0;
-const LIST = { cibi: "foods", pasti: "meals", esercizi: "exercises" } as const;
+const LIST = {
+  cibi: "foods",
+  assunzioni: "intakes",
+  pasti: "meals",
+  esercizi: "exercises",
+} as const;
+/** What a list reads: the assunzioni are the cibi presa a dosi (FD-64). */
+const READ = {
+  foods: "foods",
+  intakes: "foods",
+  meals: "meals",
+  exercises: "exercises",
+} as const;
 const sortsOf = (type: string) => catalogType(type)!.list.sort;
 
 export async function AreaShelves({
@@ -113,15 +128,15 @@ export async function AreaShelves({
       today,
       clock,
       weights,
-      shelf === "cibi",
+      shelf === "cibi" || shelf === "assunzioni",
       shelf === "pasti",
       // each esercizio's voto by session, only when its list is shown (his 27 Nov; W-10)
       shelf === "esercizi",
       // only the shown list is read and sent (W-10)
-      LIST[shelf],
+      READ[LIST[shelf]],
     );
     // gone or archived: the list as it is, nothing open
-    const found = open ? nameOfId(lib.lists[LIST[shelf]], open) : find;
+    const found = open ? nameOfId(lib.lists[READ[LIST[shelf]]], open) : find;
     body = (
       <Library
         {...lib.lists}

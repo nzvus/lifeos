@@ -3,11 +3,36 @@
 1. [x] The reading list (proposal §1); the study on his 29 Nov export (`count.py`,
    `replay.py`); the page `LIFEOS/review/2026-11-29/add/index.html`, blocks A–G.
    **Stop A: his word on Q-129…Q-136.**
-2. [ ] After stop A (his «yc», proposal §7: (a) × 8 — written):  the delta's rows (ORCA, PAT-10, PAT-60,
+2. [~] After stop A (his «yc», proposal §7: (a) × 8 — written):  the delta's rows (ORCA, PAT-10, PAT-60,
    PAT-99, PAT-100, FD-64, the levels of W-23); the files left unread (§1) read.
+   *30 Nov:* the delta written (PAT-109 the add tile, ATT-161, ATT-162, ACT-50, ACT-51 added;
+   PAT-10, PAT-42, PAT-60, PAT-99, PAT-100, FD-01, FD-64, OBJ-02, OBJ-24, OBJ-26, six ACT rewritten);
+   the word: «confezione» (Q-144 (a), his «yc» 30 Nov; the spec renamed at task 6). Left: the unread files, before round 2's build.
 3. [ ] Round 1, the model: the assunzione (Q-132) and ingrediente › marca › confezione
    (Q-134) in core and the Elenco; the scripts on his data written, dry-run on his newest
    export, shown, started by him. Tests citing FD-64 and the new rows.
+   *30 Nov:* stopped at its start on **Q-145** (the field `dose` is already every cibo's «Di
+   solito»). Counted on the 30 Nov export for the script: 101 assunzioni, one riga each
+   (Creatina 3,41 g × 48, Capsula 7,2 g × 28, Caffè macinato 7,2 g × 25); 52 point to the
+   archived pasti salvati CAFFÉ, CREATINA; 6 pasti hold only one of them (ruolo «auto»).
+   *30 Nov, his «yc» on Q-145 (a):* FD-64 in core — the mark «presa a dosi», a compound
+   proposes it, the kcal guess gone (`intake.ts`, its test); the script `intake:dose`
+   (`core/food/intake-moves.ts`, tested): on the 30 Nov export 54 assunzioni forget their
+   pasto salvato, 6 pasti become assunzioni, 0 kept; written on the local copy, a second run
+   «nothing to do». **Run by him on production, 30 Nov 19:54** (`--write`): 54 unlinked
+   (25 CREATINA, 29 CAFFÉ), 6 pasti → assunzioni, as the dry run. *The Elenco's «Assunzioni»* (Cibo, after Ingredienti): the cibi
+   rows marked, the same box; seen at 360 on the local copy (`LIFEOS/review/2026-11-30/
+   assunzioni/`). Its box still shows the four macro bars at 0 g and «Di solito» not first
+   (ATT-161's tile): round 2, with the box. **Left:** FD-01's
+   box and the split packs' script with Q-118.
+   *30 Nov night:* the split packs' script built (Q-99 (a)): `joinPack` in `core/food/edit.ts`
+   (tested), `fill:foods` steps `joinPacks` and `packSizes`; data
+   `scripts/data/foods-fill-2026-11-30-q99.json`. Dry run on a copy of his 30 Nov 19:30
+   export: 2 joins (Macinato di suino › Lidl into 750 g, Doppio concentrato › Campo Largo into
+   200 g), written, again 0, the barcodes seen on the sized packs
+   (`LIFEOS/review/2026-11-30/q118/dry-run-q99.txt`). **His to start on production.** Five live
+   packs had no size: Q-148 answered the same night — three sizes and two prices added to the file (again a dry run, 7 writes, again 0); the Passata waits for FD-01's «? g». **Left:** FD-01's box.
+   *30 Nov night (§9 of the proposal):* the kit's `PackRow` (FD-01, OBJ-24; `pack-row.test.tsx`), in the gallery `#confezioni` with its states, photos in CI; seen at 360 and 320 (`LIFEOS/review/2026-11-30/packs/`). Shown alone, **refused** («pessimo, orribile, voglio vederlo con l'ingrediente poi, e non è per nulla coerente»): parked on `park/packrow-2026-11-30`, reverted. The study W-39 done (30 Nov night, two options in the box, photos): his pick Q-152, then the build.
 4. [ ] Round 2, the add and the dock (Q-129, Q-130, Q-131, Q-133, Q-135): the list with
    «Adesso», a pick on the rail with its box open, the dock as its shut level, every chip's
    amount. Kit gallery first; `verify`; the replay run again on the build's rank. **Stop B.**

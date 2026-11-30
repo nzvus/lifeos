@@ -1,22 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { intakeOf } from "./intake";
 
-// objects.md §8 test 5, his items (refined export 23 Oct).
-describe("what is an «assunzione» (FOOD-44)", () => {
-  it("the capsule (0 kcal, caffeine) is one, its dose his last 7,2 g", () => {
+// FD-64 (Q-132 (a), Q-145 (a)): one mark «presa a dosi», proposed by a compound (FD-65).
+describe("what is an «assunzione» (FD-64)", () => {
+  it("the capsule (caffeine) is proposed, its dose his usual 7,2 g", () => {
     expect(
       intakeOf({
-        per100: { kcal: "0" },
         compounds: { caffeine: "1389" },
         stored: {},
         lastQty: "7.200",
       }),
     ).toEqual({ dose: "7.2", doseName: null, chosen: false });
   });
-  it("creatine with a named dose he set", () => {
+  it("creatine he marked, its «Di solito» named", () => {
     expect(
       intakeOf({
-        per100: { kcal: "0" },
         compounds: { creatine: "100" },
         stored: { intake: true, dose: "3", doseName: "misurino" },
         lastQty: "3.41",
@@ -25,24 +23,30 @@ describe("what is an «assunzione» (FOOD-44)", () => {
   });
   it("FD-65: a compound proposes it whatever its kcal (an energy drink: taurine)", () => {
     expect(
-      intakeOf({
-        per100: { kcal: "45" },
-        compounds: { taurine: "400" },
-        stored: {},
-        lastQty: "250",
-      }),
+      intakeOf({ compounds: { taurine: "400" }, stored: {}, lastQty: "250" }),
     ).toEqual({ dose: "250", doseName: null, chosen: false });
   });
-  it("Bevanda ACE (12 kcal/100) is not proposed; he can still say no to a coffee", () => {
-    expect(intakeOf({ per100: { kcal: "12" }, stored: {}, lastQty: "200" })).toBeNull();
+  it("Q-145 (a): no kcal guess — Sale, Gran Brodo, Coca-Cola Zero are not proposed", () => {
+    expect(intakeOf({ stored: {}, lastQty: "5" })).toBeNull();
+  });
+  it("Q-145 (a): a «Di solito» alone does not make one (Noci); his mark does (Magnesio)", () => {
+    expect(intakeOf({ stored: { dose: "30" }, lastQty: "30" })).toBeNull();
+    expect(intakeOf({ stored: { intake: true, dose: "2" }, lastQty: null })).toEqual({
+      dose: "2",
+      doseName: null,
+      chosen: true,
+    });
+  });
+  it("he can say no to a coffee; with no quantity yet nothing is offered", () => {
     expect(
       intakeOf({
-        per100: { kcal: "2" },
         compounds: { caffeine: "40" },
         stored: { intake: false },
         lastQty: "30",
       }),
     ).toBeNull();
-    expect(intakeOf({ per100: { kcal: "0" }, stored: {}, lastQty: null })).toBeNull();
+    expect(
+      intakeOf({ compounds: { caffeine: "40" }, stored: {}, lastQty: null }),
+    ).toBeNull();
   });
 });
