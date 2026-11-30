@@ -191,6 +191,9 @@ even when there is one.
 - **Order:** (1) the kit piece in the gallery, its states (full, no size, no price, held)
   photographed at 360 → **his look**; (2) wired in the box, `verify`; (3) tests citing
   FD-01, OBJ-24.
+- **30 Nov night: refused (Q-151), so redone as a study (W-39).** The confezione tile above is
+  dropped: a pack is drawn by the marche's own row one level down, or as fact tiles
+  (BACKLOG Q-152, page `LIFEOS/review/2026-11-30/w39/`); his pick decides, then (2) and (3).
 
 ## Decided by Claude (cheap; undo by writing the other under the line)
 - The change's name and branch: `2026-11-29-add`, `add`. Undo: rename.
