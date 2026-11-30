@@ -19,7 +19,8 @@
    proposes it, the kcal guess gone (`intake.ts`, its test); the script `intake:dose`
    (`core/food/intake-moves.ts`, tested): on the 30 Nov export 54 assunzioni forget their
    pasto salvato, 6 pasti become assunzioni, 0 kept; written on the local copy, a second run
-   «nothing to do». **Left:** he runs it on production; the Elenco's «Assunzioni»; FD-01's
+   «nothing to do». **Run by him on production, 30 Nov 19:54** (`--write`): 54 unlinked
+   (25 CREATINA, 29 CAFFÉ), 6 pasti → assunzioni, as the dry run. **Left:** the Elenco's «Assunzioni»; FD-01's
    box and the split packs' script with Q-118.
 4. [ ] Round 2, the add and the dock (Q-129, Q-130, Q-131, Q-133, Q-135): the list with
    «Adesso», a pick on the rail with its box open, the dock as its shut level, every chip's
