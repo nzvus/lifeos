@@ -25,6 +25,13 @@
    assunzioni/`). Its box still shows the four macro bars at 0 g and «Di solito» not first
    (ATT-161's tile): round 2, with the box. **Left:** FD-01's
    box and the split packs' script with Q-118.
+   *30 Nov night:* the split packs' script built (Q-99 (a)): `joinPack` in `core/food/edit.ts`
+   (tested), `fill:foods` steps `joinPacks` and `packSizes`; data
+   `scripts/data/foods-fill-2026-11-30-q99.json`. Dry run on a copy of his 30 Nov 19:30
+   export: 2 joins (Macinato di suino › Lidl into 750 g, Doppio concentrato › Campo Largo into
+   200 g), written, again 0, the barcodes seen on the sized packs
+   (`LIFEOS/review/2026-11-30/q118/dry-run-q99.txt`). **His to start on production.** Five live
+   packs still have no size: his to read on the pack (Q-148). **Left:** FD-01's box.
 4. [ ] Round 2, the add and the dock (Q-129, Q-130, Q-131, Q-133, Q-135): the list with
    «Adesso», a pick on the rail with its box open, the dock as its shut level, every chip's
    amount. Kit gallery first; `verify`; the replay run again on the build's rank. **Stop B.**

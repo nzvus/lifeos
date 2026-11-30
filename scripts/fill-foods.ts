@@ -30,9 +30,11 @@ import {
   createFood,
   createFormat,
   createProduct,
+  joinPack,
   productByBrand,
   setEstimate,
   setPackPrice,
+  setPackSize,
 } from "../src/core/food/edit";
 import { act } from "../src/core/verbs";
 import { ownerByEmailForLocalScript } from "../src/core/identity/local-admin";
@@ -52,6 +54,13 @@ type Data = {
   restore?: { cibo: string; why: string }[];
   /** A cibo's label values set to a photo's, his own included, on his word (Q-146 (a)). */
   label?: { cibo: string; values: Record<string, string>; source: string }[];
+  /**
+   * A pack split in two joined (Q-99 (a)): the sizeless pack's barcode onto its marca's pack of
+   * this size, the sizeless one deleted.
+   */
+  joinPacks?: { cibo: string; marca: string; into: number; why: string }[];
+  /** A sizeless pack's size, as he read it on the pack (Q-99 (a)); its name follows («500 g»). */
+  packSizes?: { cibo: string; marca: string; pack: string; size: number; why: string }[];
   /** A pack put by mistake under the wrong cibo, deleted with its price (W-36). */
   dropPacks?: { cibo: string; marca: string; size: number; why: string }[];
   /**
@@ -324,6 +333,66 @@ for (const d of data.dropPacks ?? []) {
         );
       const r = await act(tx, owner, "delete", "format", pack.id, {});
       if (!r.ok) throw new Error(`${d.cibo} pack: ${r.refused}`);
+    },
+  });
+}
+
+/** A live marca of a live cibo, and its live packs, by name. */
+const packsOf = (cibo: string, marca: string) => {
+  const c = cibi.get(cibo.toLowerCase());
+  const brand = c
+    ? items.find(
+        (i) =>
+          i.catalog === "product" &&
+          i.parentId === c.id &&
+          i.name.toLowerCase() === marca.toLowerCase(),
+      )
+    : undefined;
+  return brand
+    ? items.filter((i) => i.catalog === "format" && i.parentId === brand.id)
+    : undefined;
+};
+const sizeOf = (id: string) => Number(has.get(id)?.get("size") ?? NaN);
+
+for (const j of data.joinPacks ?? []) {
+  const packs = packsOf(j.cibo, j.marca);
+  const sizeless = packs?.filter((p) => !(sizeOf(p.id) > 0)) ?? [];
+  const into = packs?.find((p) => sizeOf(p.id) === j.into);
+  if (sizeless.length !== 1 || !into) {
+    kept.push(
+      `${j.cibo} › ${j.marca}: ${sizeless.length} sizeless, ${into ? "a" : "no"} ${j.into} pack (joined already?)`,
+    );
+    continue;
+  }
+  const from = sizeless[0]!;
+  steps.push({
+    what:
+      `JOIN ${j.cibo} › ${j.marca}: «${from.name}» (barcode ${has.get(from.id)?.get("barcode") ?? "–"})` +
+      ` into «${into.name}», «${from.name}» deleted  [${j.why}]`,
+    run: async (tx) => {
+      const r = await joinPack(tx, owner, from.id, into.id);
+      if (r !== "joined") throw new Error(`${j.cibo} › ${j.marca}: ${r}`);
+    },
+  });
+}
+
+for (const z of data.packSizes ?? []) {
+  const pack = packsOf(z.cibo, z.marca)?.find((p) => norm(p.name) === norm(z.pack));
+  if (!pack) {
+    kept.push(`${z.cibo} › ${z.marca} › ${z.pack}: no such pack (sized already?)`);
+    continue;
+  }
+  if (sizeOf(pack.id) > 0) {
+    kept.push(`${z.cibo} › ${z.marca} › ${z.pack}: has a size (kept)`);
+    continue;
+  }
+  const unit = String(has.get(pack.id)?.get("unit") ?? "g");
+  const name = F.num(z.size, unit);
+  steps.push({
+    what: `SIZE ${z.cibo} › ${z.marca} › «${pack.name}» → «${name}»  [${z.why}]`,
+    run: async (tx) => {
+      if (!(await setPackSize(tx, owner, pack.id, String(z.size), name)))
+        throw new Error(`${z.cibo} › ${z.pack}: gone`);
     },
   });
 }

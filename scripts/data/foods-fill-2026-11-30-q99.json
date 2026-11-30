@@ -1,0 +1,19 @@
+{
+  "joinPacks": [
+    {
+      "cibo": "Macinato di suino",
+      "marca": "Lidl",
+      "into": 750,
+      "why": "Q-99 (a), his W-23: «anche al macinato di suino c'è una confezione di nome confezione» — the barcode with no size beside the 750 g he priced"
+    },
+    {
+      "cibo": "Doppio concentrato",
+      "marca": "Campo Largo",
+      "into": 200,
+      "why": "Q-99 (a), his W-23: «in doppio concentrato c'è una confezione che ha valore \"confezione\"» — the barcode with no size beside the 200 g he priced"
+    }
+  ],
+  "packSizes": [],
+  "fill": [],
+  "brands": []
+}
