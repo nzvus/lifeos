@@ -28,7 +28,9 @@ Where a line below disagrees with them, they win (the lines below are 14–20 No
 1. **No separate drawings.** A proposal is the real app changed on a branch, built from
    `packages/kit`, shown as photos of the real screen at 390/360/320, dark, with his data
    (`verify` skill; memory local-signed-in-screenshots). No artifact with its own CSS or rows.
-   A piece that does not exist yet is first a kit piece in the `/kit` gallery (PAT-94).
+   A piece that does not exist yet is first a kit piece in the `/kit` gallery (PAT-94); the
+   gallery is for CI. He sees it only inside the box it goes in, on his data, whole, before |
+   after (`verify` step 6); a gallery crop is never shown to him (28 and 30 Nov).
 2. **One screen at a time.** Show one, stop for his word, then the next.
 3. **«yc» and «ap» never cover a design he has not seen.** Dropping, replacing or redrawing
    anything below is a question to him, with options built from the real pieces (PRD-51). Once a
