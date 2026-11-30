@@ -230,3 +230,45 @@ describe("a set's height on the cube (PAT-106)", () => {
     expect(heightOf(null, 30)).toBeNull();
   });
 });
+
+describe("a set with no load stands by its reps (TR-21, PAT-106; W-34, his 30 Nov)", () => {
+  // his leg raises: 12 · 11 · 10 on 28 Nov, 13 · 12 · 11 on 30 Nov, never a load
+  const bare = (reps: number) => set(reps, null as unknown as string);
+  const raises = item({
+    id: "l",
+    item: { id: "raises", name: "Hanging folded legs raises" } as DayItem["item"],
+    sets: [bare(13), bare(12), bare(11)],
+  });
+  const past = hist(
+    [12, 11, 10].map((reps) => ({ reps, loadKg: null as unknown as string })),
+    "2026-11-28",
+  );
+  const cube = sessionCube(
+    item({ children: [raises] }),
+    { byExercise: new Map([["raises", [past]]]), sessions: [] },
+    new Map([["raises", ["abs"]]]),
+    [],
+    "2026-11-30",
+    [
+      [
+        { reps: 13, loadKg: null, durationS: null },
+        { reps: 12, loadKg: null, durationS: null },
+        { reps: 11, loadKg: null, durationS: null },
+      ],
+    ],
+  );
+  const p = cube.parts[0]!;
+
+  it("each bar is its reps against his best before today; the last time beside it the same way", () => {
+    expect(p.sets.map((s) => s.pct)).toEqual([13 / 12, 1, 11 / 12]);
+    expect(p.last.map((s) => s.pct)).toEqual([1, 11 / 12, 10 / 12]);
+    expect(p.plan.map((s) => s.pct)).toEqual([13 / 12, 1, 11 / 12]);
+  });
+
+  it("more reps than ever is a record (TR-23); no e1RM tile or trend, which are kilos", () => {
+    expect(p.sets[0]!.record).toBe(true);
+    expect(p.sets[1]!.record).toBeUndefined();
+    expect(p.best).toBeUndefined();
+    expect(p.over).toEqual([]);
+  });
+});

@@ -43,6 +43,20 @@ export const heightOf = (reps: number | null, loadKg: number | null) =>
     ? loadKg * (1 + reps / 30)
     : null;
 const e1Of = (s: AnySet) => heightOf(s.reps, s.loadKg === null ? null : Number(s.loadKg));
+const loaded = (s: AnySet) => s.loadKg !== null && Number(s.loadKg) > 0;
+/**
+ * A set with no load (corpo libero, a tempo) stands by its reps, else its seconds (TR-21:
+ * «corpo libero: reps; a tempo: seconds»). Found 30 Nov (W-34): his leg raises — 81 series, none
+ * with a load — were drawn with no height at all, though 30 Nov was his best (36 reps).
+ */
+const bareOf = (s: AnySet) =>
+  s.reps !== null && s.reps > 0
+    ? s.reps
+    : s.durationS !== null && s.durationS > 0
+      ? s.durationS
+      : null;
+const bareBest = (sets: readonly AnySet[]) =>
+  Math.max(0, ...sets.filter((s) => !s.warmup).map((s) => bareOf(s) ?? 0));
 /** The volume in the sessions' columns: loaded work only (kg × reps); seconds and bodyweight
  * reps are not tonnes (decided by Claude, 25 Nov; undo: use `work`). */
 const volume = (s: AnySet) =>
@@ -78,12 +92,16 @@ export function sessionCube(
     const id = c.item?.id ?? "";
     const past = history.byExercise.get(id) ?? [];
     const lastSets: HistorySet[] = past.at(-1)?.sets ?? [];
-    const before = Math.max(0, ...past.map((h) => best(h.sets)));
-    const today = best(c.sets);
-    // a set's height: its e1RM against the best before today (1 = the record line)
-    const ref = before > 0 ? before : Math.max(today, best(lastSets), 1);
+    // an esercizio never done with a load is measured by its reps (or seconds), never by kg
+    const bare = ![...c.sets, ...past.flatMap((h) => h.sets)].some(loaded);
+    const top = bare ? bareBest : best;
+    const sizeOf = bare ? bareOf : e1Of;
+    const before = Math.max(0, ...past.map((h) => top(h.sets)));
+    const today = top(c.sets);
+    // a set's height: its e1RM (or its reps) against the best before today (1 = the record line)
+    const ref = before > 0 ? before : Math.max(today, top(lastSets), 1);
     const pct = (x: AnySet) => {
-      const e = e1Of(x);
+      const e = sizeOf(x);
       return e === null ? null : e / ref;
     };
     // the plan beside each set: warm-ups keep their place, the working sets take the proposal
@@ -107,8 +125,11 @@ export function sessionCube(
         prev?.endedAt && x.startedAt
           ? (x.startedAt.getTime() - prev.endedAt.getTime()) / 1000
           : null;
-      const e =
-        x.reps !== null && x.loadKg !== null ? e1rm(x.reps, Number(x.loadKg)) : null;
+      const e = bare
+        ? bareOf(x)
+        : x.reps !== null && x.loadKg !== null
+          ? e1rm(x.reps, Number(x.loadKg))
+          : null;
       return {
         work: work(x),
         label: label(x),
@@ -122,7 +143,8 @@ export function sessionCube(
         restS,
       };
     });
-    const over = past
+    // the e1RM's trend and tile are kilos: none for an esercizio with no load
+    const over = (bare ? [] : past)
       .filter((h) => since(h.day))
       .map((h) => best(h.sets))
       .filter((v) => v > 0);
@@ -142,8 +164,8 @@ export function sessionCube(
         pct: pct(x),
         reps: x.reps,
       })),
-      over: today > 0 ? [...over, today] : over,
-      ...(today > 0
+      over: today > 0 && !bare ? [...over, today] : over,
+      ...(today > 0 && !bare
         ? {
             // today's e1RM, its change drawn as the voto's chevrons (his §289)
             best: {
