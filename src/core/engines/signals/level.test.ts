@@ -81,6 +81,19 @@ describe("passi by reading (BD-40)", () => {
     expect(increments(readings).map((r) => r.step)).toEqual([4200, 6100]);
   });
 
+  it("a reading under 15 min after the one before replaces it (Q-186); 15 min apart, both stay", () => {
+    const typo = [
+      { at: h(13, 42), amount: 3000 },
+      { at: h(13, 43), amount: 6000 },
+    ];
+    expect(increments(typo).map((r) => [r.at, r.step])).toEqual([[h(13, 43), 6000]]);
+    const apart = [
+      { at: h(13, 0), amount: 3000 },
+      { at: h(13, 15), amount: 6000 },
+    ];
+    expect(increments(apart).map((r) => r.step)).toEqual([3000, 3000]);
+  });
+
   it("a reading with no hour is the day's closing total and is not placed (R2)", () => {
     const closing = [{ at: null, amount: 9000 }];
     expect(readingAt(closing, [], h(22))).toBe(0);

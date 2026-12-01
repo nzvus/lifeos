@@ -23,6 +23,7 @@ import {
   dayPrior,
   netKcal,
   sessionCost,
+  tefOf,
   type DayPrior,
   type Range,
   type Sex,
@@ -78,6 +79,8 @@ export type PricedDay = {
   feet: Feet;
   sessions: PricedSession[];
   steps: DaySteps;
+  /** Each pasto eaten, its hour and its digerire (Q-190): placed after it by `hours.ts`. */
+  meals: { at: Date | null; tef: Range }[];
 };
 
 export type DayBody = { sex: Sex; kg: number; heightCm: number; age: number };
@@ -241,7 +244,13 @@ export function daySteps(
 export function priceDay(
   rows: Pick<EnergyRows, "steps" | "sessions" | "trips">,
   day: IsoDate,
-  p: { body: DayBody; yesterdayTails: readonly Range[]; eatenKcal: number | null },
+  p: {
+    body: DayBody;
+    yesterdayTails: readonly Range[];
+    eatenKcal: number | null;
+    /** The day's pasti: digerire by each one's macros (Q-190); without them, a share of the kcal. */
+    meals?: EnergyRows["meals"];
+  },
 ): PricedDay {
   const b = bmr(p.body);
   const today = rows.sessions.filter((s) => s.day === day);
@@ -266,8 +275,10 @@ export function priceDay(
     sessions,
     yesterdayTails: p.yesterdayTails,
     intakeKcal: p.eatenKcal,
+    meals: p.meals ?? null,
   });
-  return { day, prior, feet, sessions, steps };
+  const meals = (p.meals ?? []).map((m) => ({ at: m.at ?? null, tef: tefOf(m) }));
+  return { day, prior, feet, sessions, steps, meals };
 }
 
 /** A planned gym session's sets are not known yet: the Compendium's band, 02054 to 02052. */

@@ -100,3 +100,42 @@ describe("dayHours — a priced day hour by hour (MOD-65)", () => {
     expect(stateAt(23 * 60)).toBe("unknown");
   });
 });
+
+describe("dayHours — digerire after each pasto (MOD-65, Q-190)", () => {
+  const meal = (h: number, m = 0) => ({
+    day: DAY,
+    kcal: 700,
+    estimated: false,
+    at: at(h, m),
+    protein: 50,
+    carbs: 80,
+    fat: 20,
+  });
+  const rows = { steps: [], sessions: [], trips: [] };
+
+  it("each pasto's digerire by its macros, placed after it; the day still adds up", () => {
+    const meals = [meal(8), meal(13), meal(23, 30)];
+    const d = priceDay(rows, DAY, { ...p, eatenKcal: 2100, meals });
+    const hrs = dayHours(d, minuteOf, frame);
+    expect(d.meals.map((m) => Math.round(mid(m.tef)))).toEqual([77, 77, 77]); // 40–60 + 16–32 + 0–5,4
+    expect(mid(d.prior.tef!)).toBeCloseTo(3 * mid(d.meals[0]!.tef), 6);
+    // totals = parts, a pasto at 23:30 included: its tail stays in the day
+    expect(hrs.spentAt(frame.end)).toBeCloseTo(mid(d.prior.total), 6);
+    // the hour after lunch spends more than the hour before it
+    const hour = (h: number) => hrs.spentAt((h + 1) * 60) - hrs.spentAt(h * 60);
+    // 19 % of 77 kcal in its first hour, less breakfast's fading tail
+    expect(hour(13) - hour(12)).toBeGreaterThan(10);
+    // without an hour, a pasto runs with the clock: nothing placed for it
+    const none = priceDay(rows, DAY, { ...p, meals: [{ ...meal(8), at: null }] });
+    expect(dayHours(none, minuteOf, frame).cuts).toEqual([]);
+  });
+
+  it("a pasto with no macros: the mixed share (8–12 %) of its kcal, as before", () => {
+    const d = priceDay(rows, DAY, {
+      ...p,
+      eatenKcal: 700,
+      meals: [{ day: DAY, kcal: 700, estimated: true, at: at(13) }],
+    });
+    expect(d.prior.tef).toEqual({ low: 56, high: 84 });
+  });
+});

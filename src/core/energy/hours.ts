@@ -5,7 +5,9 @@
  *
  * What is spread, and said as an estimate (count-of-day `tables.md` §7, 3): the base evenly
  * over the 24 hours; the steps between two readings evenly between them; what has no hour (a
- * closing reading, a session with no span, yesterday's tail) evenly over the day.
+ * closing reading, a session with no span, yesterday's tail, a pasto with no hour) evenly over
+ * the day. Digerire follows each pasto along its curve (`tefDone`, Q-190), in 15-minute pieces;
+ * what would fall after the day's end is kept in its last piece, so the day still adds up.
  */
 import {
   increments,
@@ -17,10 +19,13 @@ import {
   type Reading,
   type Span,
 } from "../engines/signals";
-import type { Range } from "../engines/expenditure";
+import { tefDone, type Range } from "../engines/expenditure";
 import type { PricedDay } from "./day";
 
 const mid = (r: Range | null | undefined) => (r ? (r.low + r.high) / 2 : 0);
+/** Digerire's pieces, and where its curve is taken as ended (97 % done, Westerterp's «≈ 10 h»). */
+const TEF_STEP_MIN = 15;
+const TEF_UNTIL_MIN = 10 * 60;
 
 export type DayHours = {
   frame: Span;
@@ -74,6 +79,21 @@ export function dayHours(
           end: r.at,
           amount: byCadence * k * (r.step / d.steps.total),
         });
+  for (const meal of d.meals) {
+    if (!meal.at) continue;
+    const t0 = minuteOf(meal.at);
+    const amount = mid(meal.tef) * k;
+    if (t0 >= frame.end || amount <= 0) continue;
+    let done = 0;
+    for (let t = Math.max(t0, frame.at); t < frame.end; t += TEF_STEP_MIN) {
+      const end = Math.min(t + TEF_STEP_MIN, frame.end);
+      const last = end >= frame.end || end - t0 >= TEF_UNTIL_MIN;
+      const share = last ? 1 : tefDone((end - t0) / 60);
+      parts.push({ at: t, end, amount: amount * (share - done) });
+      done = share;
+      if (last) break;
+    }
+  }
   const sessions: Span[] = [];
   for (const s of d.sessions) {
     const at = span(s.start, s.end);

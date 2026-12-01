@@ -13,7 +13,6 @@ import {
   decisions,
   entries,
   entryLines,
-  entryLineValues,
   entryValues,
   settings,
   trainingSets,
@@ -22,10 +21,20 @@ import { CARDIO_MET } from "../engines/expenditure";
 import { EATEN_KINDS } from "../kinds";
 import type { IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
+import { lineValues } from "../entries/line-values";
 
 export type EnergyRows = {
   /** `at`: its hour, when it has one — a part of «kcal mangiate» by the hour (OBJ-80). */
-  meals: { day: IsoDate; kcal: number; estimated: boolean; at?: Date | null }[];
+  meals: {
+    day: IsoDate;
+    kcal: number;
+    estimated: boolean;
+    at?: Date | null;
+    /** Its grams of each macro (digerire by macro, Q-190); absent where a line has none. */
+    protein?: number | null;
+    carbs?: number | null;
+    fat?: number | null;
+  }[];
   /** Days closed as «ho segnato tutto»; `partial`: closed as «manca qualcosa» (E4 filter.ts). */
   closed: IsoDate[];
   partial: IsoDate[];
@@ -144,6 +153,8 @@ async function doneWithValues(
   return rows.map((r) => ({ ...r, values: byEntry.get(r.id) ?? new Map() }));
 }
 
+const MEAL_FIELDS = ["kcal", "protein", "carbs", "fat"] as const;
+
 async function readMeals(
   db: Db,
   owner: Owner,
@@ -173,35 +184,39 @@ async function readMeals(
         ),
       ),
     );
-  const kcal = lines.length
-    ? await db
-        .select({ lineId: entryLineValues.lineId, num: entryLineValues.num })
-        .from(entryLineValues)
-        .where(
-          and(
-            ownedBy(entryLineValues, owner),
-            eq(entryLineValues.field, "kcal"),
-            inArray(
-              entryLineValues.lineId,
-              lines.map((l) => l.id),
-            ),
-          ),
-        )
-    : [];
-  const per100 = new Map(kcal.map((k) => [k.lineId, Number(k.num)]));
+  const values = await lineValues(
+    db,
+    owner,
+    lines.map((l) => l.id),
+    MEAL_FIELDS,
+  );
+  // per 100 g, by line and field; a meal's total by field, null where no line has it
+  const per100 = new Map(values.map((v) => [v.lineId + " " + v.field, Number(v.num)]));
   const total = new Map<string, number>();
   for (const l of lines)
-    total.set(
-      l.entryId,
-      (total.get(l.entryId) ?? 0) + ((per100.get(l.id) ?? 0) * Number(l.quantity)) / 100,
-    );
-  return meals.map((m) => ({
-    day: m.day,
-    kcal: (total.get(m.id) ?? 0) * (n(m.values.get("servings")?.num) ?? 1),
-    // A meal typed as an estimate (v1's «stima»: confidence 0.6), not weighed.
-    estimated: Number(m.confidence) < 1,
-    at: m.startAt,
-  }));
+    for (const f of MEAL_FIELDS) {
+      const v = per100.get(l.id + " " + f);
+      if (v === undefined) continue;
+      const key = l.entryId + " " + f;
+      total.set(key, (total.get(key) ?? 0) + (v * Number(l.quantity)) / 100);
+    }
+  return meals.map((m) => {
+    const servings = n(m.values.get("servings")?.num) ?? 1;
+    const of = (f: (typeof MEAL_FIELDS)[number]) => {
+      const v = total.get(m.id + " " + f);
+      return v === undefined ? null : v * servings;
+    };
+    return {
+      day: m.day,
+      kcal: of("kcal") ?? 0,
+      // A meal typed as an estimate (v1's «stima»: confidence 0.6), not weighed.
+      estimated: Number(m.confidence) < 1,
+      at: m.startAt,
+      protein: of("protein"),
+      carbs: of("carbs"),
+      fat: of("fat"),
+    };
+  });
 }
 
 async function readSessions(

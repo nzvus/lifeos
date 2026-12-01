@@ -6,6 +6,7 @@
  * inputs B, T and S.
  */
 import type { Range, Sex, Steps } from "./everyday";
+import { tefOf, type Macros } from "./digest";
 import { add, bmr, everydayFactor, mid, scale, stepsKcal, TEF_SHARE } from "./everyday";
 
 export type DayPrior = {
@@ -37,6 +38,8 @@ export function dayPrior(p: {
   /** The tails of the sessions done the day before. */
   yesterdayTails: readonly Range[];
   intakeKcal?: number | null;
+  /** The day's pasti with their macros: digerire by each (`tefOf`); else the share of `intakeKcal`. */
+  meals?: readonly Macros[] | null;
 }): DayPrior {
   const b = bmr(p.body);
   const baseline = scale(everydayFactor(p.hoursOnFeet), b);
@@ -53,7 +56,11 @@ export function dayPrior(p: {
   return {
     bmr: b,
     baseline,
-    tef: p.intakeKcal != null ? scale(TEF_SHARE, p.intakeKcal) : null,
+    tef: p.meals?.length
+      ? add({ low: 0, high: 0 }, ...p.meals.map(tefOf))
+      : p.intakeKcal != null
+        ? scale(TEF_SHARE, p.intakeKcal)
+        : null,
     steps,
     training,
     total: add(baseline, steps ?? { low: 0, high: 0 }, training),
