@@ -63,6 +63,21 @@ due = [
     *([f"DUE: his answer on {len(answers)} question(s) — name the one that blocks most, with your pick"]
       if answers else []),
 ]
+
+# The PRs the handoff names, with their live state (RULES_LOG 29 Nov #420, 1 Dec #423: the
+# handoff called a merged PR open). One gh call; offline it says so instead.
+handoff_text = HANDOFF.read_text(encoding="utf-8") if HANDOFF.exists() else ""
+named = sorted(set(map(int, re.findall(r"#(\d{3,})", handoff_text))))
+if named:
+    import subprocess
+    try:
+        out = subprocess.run(["gh", "pr", "list", "--state", "all", "--limit", "60", "--json", "number,state"],
+                             capture_output=True, text=True, timeout=6, cwd=ROOT).stdout
+        states = {p["number"]: p["state"] for p in json.loads(out or "[]")}
+        due.append("PRs in the handoff (live): " + ", ".join(f"#{n} {states.get(n, '?')}" for n in named)
+                   + " — trust this over the handoff's words.")
+    except Exception as e:  # noqa: BLE001 — offline or no gh: say it, never fail the hook
+        due.append(f"PRs in the handoff: state not checked ({type(e).__name__}); run gh pr view first.")
 if due:
     due.append("Say what is due to him in the first reply, with the exact words to type (one «Your next step»).")
 
