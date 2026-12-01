@@ -2,7 +2,7 @@
 """Stop hook: a setup file changed and fleet was not told (fleet P-047, features/report-to-fleet.md).
 
 Watched here: CLAUDE.md, .claude/**, dot_claude/**, scripts/hooks/**, tools/hooks/**, scripts/check.py, every
-script settings.json runs, `watch` and the files of `[features]` in .claude/fleet.toml, and this repo's Claude
+script settings.json runs, `watch` and the files of `[features]` but its backlog (P-049) in .claude/fleet.toml, and this repo's Claude
 memory folder; RULES_LOG.md is read by /compare anyway, so it needs no line. The same list as fleet.py `watched`.
 When one changed since the last stop and fleet's inbox got no line from this repo (`repo` in .claude/fleet.toml),
 the hook stops Claude once with the command to write it. Never twice for the same changes; silent otherwise.
@@ -39,8 +39,9 @@ def line_repo(line: str) -> str:
 
 def watched(root: Path, conf: dict) -> dict[str, str]:
     pats = WATCH + list(conf.get("watch", []))
-    for v in conf.get("features", {}).values():
-        pats += [v] if isinstance(v, str) else list(v)
+    for k, v in conf.get("features", {}).items():
+        if k != "backlog":  # the repo's work, not its setup: no line for every triage (P-049)
+            pats += [v] if isinstance(v, str) else list(v)
     for st in (root / ".claude/settings.json", root / "dot_claude/settings.json"):
         if st.is_file():
             pats += re.findall(r"\$CLAUDE_PROJECT_DIR\\?\"?/([\w./-]+)", st.read_text(encoding="utf-8"))

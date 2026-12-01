@@ -25,7 +25,9 @@ criterio». So every item goes through three steps, never only the first:
   queued changes it touches, what it conflicts with, where it falls in the order — written in
   the item (or a study file when long), with a Q-nn only for what he must pick. A claim on his
   data (what a photo seems to show) is counted on his newest export and quoted before the
-  question is written (27 Nov, Q-63: memory check-premise-on-export).
+  question is written (27 Nov, Q-63: memory check-premise-on-export). A cause (of a failure, a
+  bug) is checked the same way before it is written, a CI failure's from `gh run view
+  --log-failed`; a cause the inbox line itself guesses counts as a claim (1 Dec, W-44; fleet P-050).
 
 1. Split each line into single ideas; join an idea to an existing item when it is the same subject.
 2. Where it goes:
