@@ -280,6 +280,10 @@ export function measureConformity() {
         /# (gen|feb|mar|apr|mag|giu|lug|ago|set|ott|nov|dic)[a-z]*\.?/gi,
         "# ‹mese›",
       )
+      .replace(
+        /\b(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)\b/gi,
+        "‹mese›",
+      )
       .replace(/(lune|marte|mercole|giove|vener)dì|sabato|domenica/gi, "‹giorno›")
       .slice(0, 32);
   const name = (e: Element) =>

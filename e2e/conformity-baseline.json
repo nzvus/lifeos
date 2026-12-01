@@ -325,18 +325,18 @@
     "text: span.w «non so» in «Perché? e non so (PAT-#, PAT-#)»"
   ],
   "320 /oggi open 1": [
-    "text: span.k-cap.k-monthname «novembre #»",
-    "text: span.k-meta «novembre · sett. #»",
+    "text: span.k-cap.k-monthname «‹mese› #»",
+    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "320 /oggi open 2": [
-    "text: span.k-cap.k-monthname «novembre #»",
-    "text: span.k-meta «novembre · sett. #»",
+    "text: span.k-cap.k-monthname «‹mese› #»",
+    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "320 /oggi": [
-    "text: span.k-cap.k-monthname «novembre #»",
-    "text: span.k-meta «novembre · sett. #»",
+    "text: span.k-cap.k-monthname «‹mese› #»",
+    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "320 /oggi/andamento open 1": [
@@ -697,18 +697,18 @@
     "text: span.w «non so» in «Perché? e non so (PAT-#, PAT-#)»"
   ],
   "390 /oggi open 1": [
-    "text: span.k-cap.k-monthname «novembre #»",
-    "text: span.k-meta «novembre · sett. #»",
+    "text: span.k-cap.k-monthname «‹mese› #»",
+    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "390 /oggi open 2": [
-    "text: span.k-cap.k-monthname «novembre #»",
-    "text: span.k-meta «novembre · sett. #»",
+    "text: span.k-cap.k-monthname «‹mese› #»",
+    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "390 /oggi": [
-    "text: span.k-cap.k-monthname «novembre #»",
-    "text: span.k-meta «novembre · sett. #»",
+    "text: span.k-cap.k-monthname «‹mese› #»",
+    "text: span.k-meta «‹mese› · sett. #»",
     "text: span.t «#:#»"
   ],
   "390 /oggi/andamento open 1": [
