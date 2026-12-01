@@ -48,6 +48,8 @@ type Row = BoxEntry & {
   l0?: NutrientsData | null;
   /** A session in progress (features/day/present `isRunning`). */
   running?: boolean;
+  /** A previsto's ritmo or blocco (`fromTag`): the first tile of its action row. */
+  origin?: { t: string; href: string } | null;
   /** A session: «Inizia» instead of «Fatto». */
   session?: boolean;
   /** A meal or intake: its multiplier ("1" when none), set by −/+ when open. */

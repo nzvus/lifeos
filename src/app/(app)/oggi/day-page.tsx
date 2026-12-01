@@ -400,7 +400,7 @@ export async function DayPage({
     const dose: Grown | null = own ?? rowGrownOf(i, burn);
     return {
       // no sentence, no pill: every fact a tile or in its panel (PAT-108, `voceFace`)
-      ...voceFace(shown, { own: l0 !== null, dose, from, head: rowValue(i) }),
+      ...voceFace(shown, { own: l0 !== null, dose, head: rowValue(i) }),
       ...withScore(
         // the criteria carry «Come valutiamo»'s words, as in the Elenco (his §251; PAT-105)
         mealWhy(
@@ -420,6 +420,8 @@ export async function DayPage({
       id: i.id,
       status: i.status,
       running: isRunning(i),
+      // where a previsto comes from: the first tile of its action row (PAT-97, Q-180)
+      origin: from,
       type: i.kind.key,
       session: i.kind.key === "session",
     };

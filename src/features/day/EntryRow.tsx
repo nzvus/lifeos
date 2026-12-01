@@ -65,6 +65,8 @@ export function EntryRow({
     details?: Details | null;
     /** A session in progress: «Riprendi» instead of «Fatto» and «Salta». */
     running?: boolean;
+    /** A previsto's ritmo or blocco: the first tile of its action row, opening it (PAT-97). */
+    origin?: { t: string; href: string } | null;
     /** A session: begun in gym mode («Inizia»), never ticked done with no set. */
     session?: boolean;
     /** A meal or intake: its multiplier ("1" when none); −/+ when open. */
@@ -168,8 +170,20 @@ export function EntryRow({
   ];
   // a cucinato's righe behind their door, read only (ATT-70)
   const lines = hands(type)["lines"] === "rows" ? (entry.details?.lines ?? []) : [];
-  const acts: BoxAct[] =
-    status === "planned" && entry.running && entry.href
+  // where a previsto comes from opens it, first in its row (PAT-97; his 1 Dec, Q-180 (a))
+  const origin: BoxAct[] =
+    status === "planned" && entry.origin
+      ? [
+          {
+            label: entry.origin.t,
+            aria: entry.title + ": " + entry.origin.t,
+            onClick: () => window.location.assign(entry.origin!.href),
+          },
+        ]
+      : [];
+  const acts: BoxAct[] = [
+    ...origin,
+    ...(status === "planned" && entry.running && entry.href
       ? [
           {
             label: "Riprendi",
@@ -211,7 +225,8 @@ export function EntryRow({
                   onClick: () => onIntent("planned"),
                 },
               ]
-            : [];
+            : []),
+  ];
 
   // Opened, the meal's actions row (PAT-101, ACT-03, ACT-49): the porzioni once, as a stepper,
   // and the trash at its end; deleting is also a swipe to the left (FOOD-47).

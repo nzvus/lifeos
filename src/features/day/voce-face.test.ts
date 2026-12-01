@@ -35,7 +35,7 @@ const item = (kind: string, over: Partial<DayItem> = {}): DayItem => ({
   ...over,
 });
 const face = (i: DayItem, own = false) =>
-  voceFace(present(i), { own, dose: null, from: null, head: rowValue(i) });
+  voceFace(present(i), { own, dose: null, head: rowValue(i) });
 
 describe("a voce's line after its rows (PAT-108, VIS-111)", () => {
   it("a tragitto says its modo once: no sentence beside the tile (ATT-78)", () => {
@@ -70,14 +70,12 @@ describe("a voce's line after its rows (PAT-108, VIS-111)", () => {
     expect(d.stats.map((s) => s.key)).toContain("fasted");
   });
 
-  it("a previsto's origin stays, a link on its line (ATT-143)", () => {
-    const from = { t: "PPLCR · Legs", href: "/oggi/ciclo/c" };
+  it("a previsto's origin is no pill: it is a tile of its action row (PAT-97, Q-180)", () => {
     const f = voceFace(present(item("checkin", { status: "planned" })), {
       own: false,
       dose: null,
-      from,
     });
-    expect(f.pills).toEqual([from]);
+    expect(f).not.toHaveProperty("pills");
   });
 
   it("a come stai under four readings says its umore on the head, from its row (ATT-34)", () => {
@@ -91,7 +89,7 @@ describe("a voce's line after its rows (PAT-108, VIS-111)", () => {
 
   it("a grown value is the head's when the type's own line says none", () => {
     const dose = { gauge: { share: 0.5, label: "x" }, value: "5/5" };
-    const f = voceFace(present(item("checkin")), { own: false, dose, from: null });
+    const f = voceFace(present(item("checkin")), { own: false, dose });
     expect(f.value).toBe("5/5");
     expect(f.gauge).toEqual(dose.gauge);
   });
