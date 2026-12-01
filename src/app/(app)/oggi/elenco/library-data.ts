@@ -158,6 +158,24 @@ export async function readLibrary(
     };
     return Object.fromEntries(Object.entries(raw).map(([f, s]) => [f, originWord(s)]));
   };
+  // a pasto's line: its cibo's (or marca's) own voto, as the day's rows show it (Q-184 (a); his
+  // 1 Dec «quella cosa dei voti in ingredienti anche nell'elenco, al posto delle icone»)
+  const lineScore = (key: string) => {
+    const c = by.get(key);
+    if (!c?.foodId || !refs) return undefined;
+    // the same judge as the cibo's own row (one truth), read here even where the cibi list is not
+    const est = estimatesOf(c, refs);
+    const sc = foodScore(
+      c.per100,
+      est,
+      refs.targets,
+      refs.micros,
+      est?.["group"],
+      weights,
+      refs.valueRef,
+    );
+    return sc ? withWhy(sc) : undefined;
+  };
   // its voto alone: what a shut row and the marca picked first need (§130, W-10)
   const scoreOf = (
     key: string,
@@ -318,6 +336,7 @@ export async function readLibrary(
                   k?.parents ?? [],
                   by,
                   packById,
+                  lineScore,
                 ),
               }
             : {}),
@@ -390,6 +409,7 @@ function ingredientsOf(
   parents: readonly KinLink[],
   by: ReadonlyMap<string, FoodChoice>,
   packById: ReadonlyMap<string, Pack> = new Map(),
+  scoreFor?: (key: string) => MealFood["score"],
 ) {
   const g = ingredientGroups(recipe, recipes, parents);
   const food = (x: { key: string; quantity: number; format?: string }): MealFood[] => {
@@ -413,6 +433,7 @@ function ingredientsOf(
             unit: f.unit,
             ...(f.foodId ? { href: inElenco("cibi", f.foodId) } : {}),
             ...(cents ? { centsPer100: cents } : {}),
+            ...(scoreFor?.(x.key) ? { score: scoreFor(x.key)! } : {}),
           },
         ]
       : [];

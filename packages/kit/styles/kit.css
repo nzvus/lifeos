@@ -6515,13 +6515,17 @@ html {
 .k-iqty:has(.k-icostof) {
   flex-direction: column;
   justify-content: center;
+  align-items: center;
 }
+/* grams and share one centred column (his 1 Dec «le percentuali non sembrano centrate») */
 .k-iqty:has(.k-icostof) > .k-iamount {
   flex: 0 0 auto;
+  justify-content: center;
+  text-align: center;
 }
 .k-icostof {
-  padding: 0 var(--cell-x, 10px);
-  text-align: right;
+  padding: 0 4px;
+  text-align: center;
   font-size: var(--fs-b4);
   line-height: var(--lh-b4);
 }
@@ -7278,6 +7282,21 @@ html {
 .k-box.bands .k-kinrow.variants > .k-variant.on {
   background: color-mix(in oklab, var(--kin) 45%, var(--sheet));
   color: var(--ink);
+}
+/* W-40 (his 1 Dec «più sottili… con quella gestione dei colori, palette, sfumature»): the
+   marche and confezioni rows a size thinner, each chip its marca's colour as a stripe */
+.k-box.bands .k-kinrow.variants {
+  --ctl-dense: 28px;
+  --row-h: 28px;
+  --cell-h: 28px;
+}
+.k-box.bands .k-kinrow.variants > * {
+  min-height: 28px;
+  height: 28px;
+  font-size: var(--fs-b3);
+}
+.k-box.bands .k-kinrow.variants > .k-variant {
+  box-shadow: inset 3px 0 0 var(--kin);
 }
 .k-box.bands .k-kinrow.variants > .k-variant.on .k-kinmeta {
   color: var(--ink);
@@ -10371,11 +10390,36 @@ body > .k-page {
   cursor: pointer;
 }
 .k-voto-strip {
+  position: relative;
   flex: 1;
   min-width: 0;
   display: block;
   border-radius: 8px;
   overflow: hidden;
+}
+/* W-40 zone 4: what sits after the slash (zuccheri, saturi) a step quieter than its macro */
+.k-mcell .k-meta > .k-num {
+  color: var(--muted);
+  font-weight: 600;
+}
+/* the shut strip's icons (round 8, his 30 Nov): over each bar's middle, see-through */
+.k-voto-icos {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.k-voto-icos > svg {
+  position: absolute;
+  bottom: 4px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.6;
 }
 .k-voto-strip > svg,
 .k-voto-chart > svg {

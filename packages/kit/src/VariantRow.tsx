@@ -10,7 +10,7 @@
  * renames it through `onRename`, Esc puts it back; a tap still picks. The kit knows no type
  * (PAT-81): words and callbacks come from the caller.
  */
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { useFieldSave } from "./field-save";
 import { useHold } from "./hold";
 import { useNaming } from "./ListHead";
@@ -22,6 +22,11 @@ export type VariantTile = {
   meta?: string;
   /** A long press renames it: a refusal to show, or null (his §311). */
   onRename?: (name: string) => Promise<string | null>;
+  /**
+   * Its own colour (his 30 Nov and 1 Dec: a colour per marca, a shade of it per confezione):
+   * its stripe, and its fill when on. A CSS colour from the caller (PAT-81).
+   */
+  tint?: string;
 };
 
 /** One variant's tile: a tap picks it, a hold renames it (`HoldHead`'s way, his §241 (e)). */
@@ -67,6 +72,7 @@ function VariantChip({
       }
       aria-pressed={on}
       onClick={onPick}
+      {...(v.tint ? { style: { "--kin": v.tint } as CSSProperties } : {})}
       {...handlers}
     >
       <span className="k-kinname">{v.label}</span>

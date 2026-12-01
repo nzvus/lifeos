@@ -542,6 +542,30 @@ export function Voto({
               H={48}
               small
             />
+            {/* each criterion's icon over its bar, see-through (his 30 Nov on round 7: «icone
+              anche nelle barre piccole»; lost in the build, his 1 Dec «dove sono?») — HTML over
+              the stretched drawing, so the icons keep their shape */}
+            <span className="k-voto-icos" aria-hidden="true">
+              {(() => {
+                const tot = data.parts.reduce((s, q) => s + q.weight, 0) || 1;
+                let x = 0;
+                return data.parts.map((q, i) => {
+                  const w = (q.weight / tot) * 100;
+                  const mid = x + w / 2;
+                  x += w;
+                  const d = iconOf(q.icon);
+                  return d && w >= 8 ? (
+                    <svg
+                      key={(q.key ?? q.name) + i}
+                      viewBox="0 0 24 24"
+                      style={{ left: mid + "%", "--c": crit(i) } as CSSProperties}
+                    >
+                      <path d={d} />
+                    </svg>
+                  ) : null;
+                });
+              })()}
+            </span>
           </span>
           <NumberTile value={value} big />
         </button>

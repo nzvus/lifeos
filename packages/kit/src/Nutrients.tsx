@@ -105,6 +105,21 @@ export function Nutrients({
     fat: limits.find((l) => l.key === "sat"),
   };
   const salt = limits.find((l) => l.key === "salt");
+  // by kinds («Nutrienti» picked, his 1 Dec): the kcal line is the macros' own pieces — each
+  // macro its share of the kcal, cut as its tile cuts it, in its colours; by foods, the foods'
+  const kcalSegs =
+    by === "kinds" && energy
+      ? macros.flatMap((m) => {
+          const share = parseFloat(energy.byMacro.find((x) => x.key === m.key)?.w ?? "0");
+          const sum = m.segs.reduce((a, s) => a + parseFloat(s.w), 0);
+          return sum > 0 && share > 0
+            ? m.segs.map((s) => ({
+                w: ((parseFloat(s.w) / sum) * share).toFixed(2) + "%",
+                bg: s.bg,
+              }))
+            : [];
+        })
+      : (energy?.segs ?? []);
   const keys = [
     ...(onPick && energy ? [KCAL] : []),
     ...macros.map((m) => m.key as string),
@@ -191,7 +206,7 @@ export function Nutrients({
             >
               <More word={energy.level ? HEAT_WORDS[energy.level] : null} />
               <span className="k-track" aria-hidden="true">
-                {energy.segs.map((x, i) => (
+                {kcalSegs.map((x, i) => (
                   <span
                     key={i}
                     className="k-seg"
