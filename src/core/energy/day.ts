@@ -29,7 +29,7 @@ import {
   type Sex,
 } from "../engines/expenditure";
 import { onceEach, readingTotal, type Part, type Reading } from "../engines/signals";
-import type { IsoDate } from "../engines/time";
+import { addDays, type IsoDate } from "../engines/time";
 import { hoursOnFeetOn, type Feet } from "./feet";
 import type { EnergyRows } from "./read";
 
@@ -81,6 +81,8 @@ export type PricedDay = {
   steps: DaySteps;
   /** Each pasto eaten, its hour and its digerire (Q-190): placed after it by `hours.ts`. */
   meals: { at: Date | null; tef: Range }[];
+  /** The sleeps filed on the day and the next (last night, tonight): `hours.ts` clips them. */
+  sleeps: { start: Date; end: Date }[];
 };
 
 export type DayBody = { sex: Sex; kg: number; heightCm: number; age: number };
@@ -242,7 +244,7 @@ export function daySteps(
 }
 
 export function priceDay(
-  rows: Pick<EnergyRows, "steps" | "sessions" | "trips">,
+  rows: Pick<EnergyRows, "steps" | "sessions" | "trips" | "sleeps">,
   day: IsoDate,
   p: {
     body: DayBody;
@@ -278,7 +280,13 @@ export function priceDay(
     meals: p.meals ?? null,
   });
   const meals = (p.meals ?? []).map((m) => ({ at: m.at ?? null, tef: tefOf(m) }));
-  return { day, prior, feet, sessions, steps, meals };
+  const next = addDays(day, 1);
+  const sleeps = (rows.sleeps ?? []).flatMap((s) =>
+    (s.day === day || s.day === next) && s.start && s.end && s.end > s.start
+      ? [{ start: s.start, end: s.end }]
+      : [],
+  );
+  return { day, prior, feet, sessions, steps, meals, sleeps };
 }
 
 /** A planned gym session's sets are not known yet: the Compendium's band, 02054 to 02052. */

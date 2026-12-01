@@ -89,4 +89,21 @@ describe("one kind's entries as a table", () => {
     );
     expect((await readEnergyRows(db, b, "2026-10-23", "2026-10-23")).meals).toEqual([]);
   });
+
+  it("the night after `to` is read with the day (filed on its wake's day); that day's steps are not", async () => {
+    await db.insert(s.entries).values([
+      {
+        userId: a.id,
+        kind: "sleep",
+        day: "2026-10-24",
+        status: "done",
+        startAt: new Date("2026-10-23T22:30:00Z"),
+        endAt: new Date("2026-10-24T06:00:00Z"),
+      },
+      { userId: a.id, kind: "steps", day: "2026-10-24", status: "done" },
+    ]);
+    const rows = await readEnergyRows(db, a, "2026-10-23", "2026-10-23");
+    expect(rows.sleeps).toMatchObject([{ day: "2026-10-24" }]);
+    expect(rows.steps).toEqual([]);
+  });
 });

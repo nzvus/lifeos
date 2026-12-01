@@ -19,7 +19,7 @@ import {
 } from "../db/schema";
 import { CARDIO_MET } from "../engines/expenditure";
 import { EATEN_KINDS } from "../kinds";
-import type { IsoDate } from "../engines/time";
+import { addDays, type IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 import { lineValues } from "../entries/line-values";
 
@@ -63,6 +63,11 @@ export type EnergyRows = {
     mode: string | null;
     walkingM: number | null;
   }[];
+  /**
+   * Sleep and naps as spans (filed on the wake's day; the night after `to` read too): the base
+   * runs at its night rate inside them, and no step is placed in them (Q-190).
+   */
+  sleeps?: { day: IsoDate; start: Date | null; end: Date | null }[];
   sessions: {
     id: string;
     day: IsoDate;
@@ -93,6 +98,7 @@ export type EnergyRows = {
 const n = (v: string | null | undefined) => (v == null ? null : Number(v));
 const STEPS = "steps";
 const TRIP = "trip";
+const SLEEPS = ["sleep", "nap"] as const;
 
 /** The done entries of a kind (or of several, in one read) in the range, with the values of the fields asked. */
 async function doneWithValues(
@@ -358,14 +364,15 @@ export async function readEnergyRows(
       from,
       to,
     ),
-    // passi and tragitti in one read (PRD-31: the page's reads have a ceiling)
+    // passi, tragitti and sleep in one read (PRD-31: the page's reads have a ceiling); the
+    // night after `to` is filed on the next day
     doneWithValues(
       db,
       owner,
-      [STEPS, TRIP],
+      [STEPS, TRIP, ...SLEEPS],
       ["steps", "level", "onFeetH", "mode", "walkingM"],
       from,
-      to,
+      addDays(to, 1),
     ),
     readSessions(db, owner, from, to),
     db
@@ -379,8 +386,9 @@ export async function readEnergyRows(
       .limit(1),
   ]);
   const p = profile[0];
-  const steps = moved.filter((m) => m.kind === STEPS);
-  const trips = moved.filter((m) => m.kind === TRIP);
+  const steps = moved.filter((m) => m.kind === STEPS && m.day <= to);
+  const trips = moved.filter((m) => m.kind === TRIP && m.day <= to);
+  const sleeps = moved.filter((m) => (SLEEPS as readonly string[]).includes(m.kind));
   return {
     meals,
     closed: closed.filter((c) => !isPartial(c.payload)).map((c) => c.day),
@@ -415,6 +423,7 @@ export async function readEnergyRows(
       mode: t.values.get("mode")?.text ?? null,
       walkingM: n(t.values.get("walkingM")?.num),
     })),
+    sleeps: sleeps.map((s) => ({ day: s.day, start: s.startAt, end: s.endAt })),
     sessions,
     profile:
       p && p.sex && p.birthYear && p.heightCm

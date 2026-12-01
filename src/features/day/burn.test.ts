@@ -12,6 +12,7 @@ const day: PricedDay = {
   sessions: [{ id: "push", burn: r(339, 503), prior: r(254, 377), tail: r(20, 40) }],
   steps: { total: 15000, readings: [{ at: null, steps: 15000 }], spans: [] },
   meals: [],
+  sleeps: [],
   prior: {
     bmr: 1800,
     baseline: r(2115, 2313),
