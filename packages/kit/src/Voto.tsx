@@ -81,6 +81,17 @@ export const zoom = (s: number) =>
     : s < MET
       ? 0.25 + 0.3 * ((s - PART) / (MET - PART))
       : 0.55 + 0.45 * ((s - MET) / (1 - MET));
+/**
+ * How far the open chart reaches (his 1 Dec: «quando il fan ha un diametro più piccolo viene un
+ * po' più zoomato»): to the 70 when nothing — no criterion, no comparison — passes it, else to
+ * 100. The fasce keep their places on the zoom (Q-173); only the empty top is cut.
+ */
+const topOf = (parts: { score: number; k: string }[], c?: CriteriaData["compare"]) =>
+  zoom(
+    Math.max(...parts.map((q) => q.score), ...Object.values(c?.scores ?? {})) > MET
+      ? 1
+      : MET,
+  );
 const band = (s: number) =>
   s >= MET ? "var(--heat-good)" : s >= PART ? "var(--heat-fair)" : "var(--heat-bad)";
 const crit = (i: number) => `var(--crit-${(i % 6) + 1})`;
@@ -197,7 +208,8 @@ function Fan({
   const A1 = Math.PI / 2;
   const P = (r: number, a: number) =>
     [cx + r * Math.sin(a), cy - r * Math.cos(a)] as const;
-  const reach = (s: number) => hole + (R - hole) * zoom(clamp(s));
+  const top = topOf(parts, compare);
+  const reach = (s: number) => hole + (R - hole) * Math.min(1, zoom(clamp(s)) / top);
   const ring = (r0: number, r1: number, a0: number, a1: number) => {
     const [x0, y0] = P(r1, a0);
     const [x1, y1] = P(r1, a1);
@@ -310,7 +322,9 @@ export function VotoBars({
   const id = useId().replace(/:/g, "");
   const parts = raw.map((q, i) => ({ ...q, k: q.key ?? q.name, i }));
   const tot = parts.reduce((s, q) => s + q.weight, 0) || 1;
-  const y = (s: number) => H - H * zoom(clamp(s));
+  // the shut strip keeps one scale for every row (a list reads across); open, the empty top cut
+  const top = small ? 1 : topOf(parts, compare);
+  const y = (s: number) => H - H * Math.min(1, zoom(clamp(s)) / top);
   let x = 0;
   return (
     <svg
@@ -411,6 +425,35 @@ export function VotoBars({
 }
 
 /** The number tile, filled from the bottom by a wave to its percentage (Q-175). */
+/**
+ * What the hatch and the red edge mean, and against what (VIS-113, VIS-112): the cube's key
+ * tiles spread over the width — better, worse (only those drawn), then the other named once with its voto (rule 03).
+ */
+function CompareKey({
+  parts,
+  c,
+}: {
+  parts: Part[];
+  c: NonNullable<CriteriaData["compare"]>;
+}) {
+  const d = parts.map((q) => (c.scores[q.k] ?? q.score) - q.score);
+  const keys = [
+    ...(d.some((x) => x > 0.005) ? [{ kind: "more", word: "meglio" }] : []),
+    ...(d.some((x) => x < -0.005) ? [{ kind: "less", word: "peggio" }] : []),
+    { kind: "num", word: c.label + " " + F.n(c.value, 0) },
+  ];
+  return (
+    <div className="k-cubekeys k-voto-cmp" role="group">
+      {keys.map((x) => (
+        <span key={x.kind} className={"k-cubekeytile " + x.kind}>
+          {x.kind !== "num" && <i aria-hidden="true" />}
+          {x.word}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 function NumberTile({ value, big = false }: { value: number; big?: boolean }) {
   const yv = 100 - value;
   const wave = `M0 ${yv} C 7 ${yv - 4}, 13 ${yv - 4}, 20 ${yv} S 33 ${yv + 4}, 40 ${yv}`;
@@ -560,6 +603,7 @@ export function Voto({
           />
         </span>
       )}
+      {!list && data.compare && <CompareKey parts={parts} c={data.compare} />}
       <div className="k-voto-body" style={{ height: gridH }}>
         <div className="k-voto-side">
           {fan && (
