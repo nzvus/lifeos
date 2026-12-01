@@ -21,7 +21,7 @@ import {
   Box,
   DateNav,
   F,
-  CriteriaPick,
+  Voto,
   DayHero,
   DayHeroLead,
   skyStyle,
@@ -678,7 +678,7 @@ export async function DayPage({
                       </button>
                     </form>
                   )}
-                  {score && <CriteriaPick data={score} />}
+                  {score && <Voto data={score} />}
                 </>,
                 <>
                   <Nutrients data={whole.nutrients} part="rest" />

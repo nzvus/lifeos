@@ -148,7 +148,7 @@ now; the spec's 84 «formato» are renamed when this delta is merged (task 6).
 Written 1 Dec from his Q-155…Q-175 (BACKLOG W-41, verbatim there) and the page
 `LIFEOS/review/2026-11-30/w41/index.html` §«Decided» (17 rounds); Q-170 (a) and Q-172 (a)
 by his «yc», 1 Dec. One kit piece replaces `CriteriaTiles`, `CriteriaPick` and the box's
-mini skyline (`Box.tsx` miniVoto). Kit: ✗ until the build.
+mini skyline (`Box.tsx` miniVoto). Kit: `Voto` (VIS-113, VIS-114) built 1 Dec, slice 2; VIS-115 and PAT-106's rows ✗ (slice 3).
 
 ### ADDED
 

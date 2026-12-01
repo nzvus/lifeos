@@ -16,7 +16,7 @@ import { Andamento, type AndamentoData } from "./Andamento";
 import { Chart, type ChartData } from "./Chart";
 import { Cube, type CubeData, type CubeHands } from "./Cube";
 import { ChipRow } from "./ChipRow";
-import { CriteriaTiles } from "./Criteria";
+import { Voto } from "./Voto";
 import { KCAL, MICRO, Nutrients } from "./Nutrients";
 import type { NutrientsData } from "./nutrient-rows";
 import { ThingBox, type ThingBoxPlace } from "./ThingBox";
@@ -540,7 +540,7 @@ export function PlanBox({
             )}
             {headEntry.score && headEntry.score.value !== null && (
               // the voto as tiles, the misure's grammar (his V-A, §189)
-              <CriteriaTiles
+              <Voto
                 data={headEntry.score}
                 planned={!!headEntry.planned}
                 filter={votoFilter}

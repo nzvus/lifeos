@@ -41,7 +41,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
 | `app/(app)/kit/clock-sample.tsx` | 21 | ClockPicker, Field | — | 1 |
-| `app/(app)/oggi/day-page.tsx` | 792 | AreaFilter, Box, CriteriaPick, DateNav, DayHero, DayHeroLead, Nutrients, NutrientsL0, PageSwipe, PartsBand | 2 form | 2 |
+| `app/(app)/oggi/day-page.tsx` | 792 | AreaFilter, Box, DateNav, DayHero, DayHeroLead, Nutrients, NutrientsL0, PageSwipe, PartsBand, Voto | 2 form | 2 |
 
 ### features/account (5)
 | component | lines | kit pieces | by hand | routes |
@@ -192,7 +192,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `ClockKey` | 2 | app/(app)/kit/live-sample.tsx, features/training/Gym.tsx |
 | `ClockPicker` | 2 | app/(app)/kit/clock-sample.tsx, features/day/EntryRow.tsx |
 | `Confirm` | 2 | features/gallery/Pieces.tsx, features/training/Gym.tsx |
-| `CriteriaPick` | 2 | app/(app)/kit/pick-sample.tsx, app/(app)/oggi/day-page.tsx |
 | `DayHero` | 2 | app/(app)/kit/andamento-sample.tsx, app/(app)/oggi/day-page.tsx |
 | `DayPart` | 2 | features/day/Timeline.tsx, app/(app)/kit/page.tsx |
 | `Dock` | 2 | app/(app)/kit/dock-sample.tsx, features/day/DayDock.tsx |
@@ -210,6 +209,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `RangeNav` | 2 | app/(app)/[area]/andamento/[tracker]/page.tsx, app/(app)/oggi/andamento/page.tsx |
 | `StepTiles` | 2 | app/(app)/kit/live-sample.tsx, features/training/Gym.tsx |
 | `Unknown` | 2 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx |
+| `Voto` | 2 | app/(app)/kit/pick-sample.tsx, app/(app)/oggi/day-page.tsx |
 | `Andamento` | 1 | app/(app)/kit/andamento-sample.tsx |
 | `ContextLine` | 1 | features/gallery/Pieces.tsx |
 | `Cube` | 1 | app/(app)/kit/andamento-sample.tsx |
@@ -231,7 +231,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Timer` | 1 | features/gallery/Pieces.tsx |
 | `Why` | 1 | features/gallery/Pieces.tsx |
 | `ChipRow` | 0 | **no screen** (inside the kit only, or unused) |
-| `CriteriaTiles` | 0 | **no screen** (inside the kit only, or unused) |
 | `DoneCells` | 0 | **no screen** (inside the kit only, or unused) |
 | `DoneDay` | 0 | **no screen** (inside the kit only, or unused) |
 | `Fascia` | 0 | **no screen** (inside the kit only, or unused) |
@@ -243,6 +242,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Toast` | 0 | **no screen** (inside the kit only, or unused) |
 | `VariantRow` | 0 | **no screen** (inside the kit only, or unused) |
 | `Verdict` | 0 | **no screen** (inside the kit only, or unused) |
+| `VotoBars` | 0 | **no screen** (inside the kit only, or unused) |
 
 ## 5. Routes and what each reaches
 State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in parte · vecchia · — not a page; «?» = not marked yet.

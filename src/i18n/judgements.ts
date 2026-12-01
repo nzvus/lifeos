@@ -203,15 +203,49 @@ export const MODEL_WORDS: Record<string, ModelWords> = {
   },
 };
 
+/** Each criterion's icon (the kit's registry), in its sector and its row (VIS-113). */
+export const CRITERION_ICONS: Record<string, string> = {
+  density: "nmicro",
+  limits: "alert-triangle",
+  value: "wallet",
+  portion: "scale-outline",
+  carbsQuality: "ncarbs",
+  fatQuality: "nfat",
+  satiety: "bowl",
+  variety: "palette",
+  reliable: "check",
+  pace: "trending-up",
+  consistency: "calendar-repeat",
+  duration: "clock",
+  regularity: "calendar-week",
+  continuity: "moon-stars",
+  feel: "mood-smile",
+  expected: "target",
+  afterTraining: "barbell",
+  spread: "chart-donut",
+  progression: "trending-up",
+  volume: "stack-2",
+  effort: "flame",
+  rests: "clock",
+  holding: "arrows-move-vertical",
+  constancy: "calendar-repeat",
+  dayTargets: "target",
+  recovery: "zzz",
+  habits: "calendar-week",
+  proteinSpread: "nprotein",
+};
+
 /** A criterion's description and its reference, for its tile when picked (his §298). */
 export function criterionNote(
   model: string,
   key: string,
-): { why?: string; against?: string; refs?: readonly string[] } {
+): { why?: string; against?: string; refs?: readonly string[]; icon?: string } {
   const why = MODEL_WORDS[model]?.parts[key]?.why;
   const ref = refOf(model, key);
+  const icon = CRITERION_ICONS[key];
   return {
     ...(why ? { why } : {}),
+    ...(icon ? { icon } : {}),
     ...(ref
       ? { against: ref.map((r) => REFERENCE_WORDS[r].line).join(" · "), refs: ref }
       : {}),

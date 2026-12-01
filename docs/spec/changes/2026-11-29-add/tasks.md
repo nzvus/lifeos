@@ -52,4 +52,15 @@
    63 below full, none at 0; sforzo graded on 81 of the 122 with a RIR. Costanza parked (Q-176).
    *1 Dec, Q-176 (a) by his «yc»:* **costanza** against his own rhythm (`constancy`); weights
    30 · 25 · 15 · 10 · 10 · 10; on his export 16 of 24 esercizi full, 7 below, 1 new.
+   *1 Dec, slice 2 (kit):* the kit piece **`Voto`** (VIS-113) in place of `CriteriaTiles`,
+   `CriteriaPick` and the mini skyline: shut = bars strip + number with its wave; open = fan from
+   5 criteria else bars, the side column (fan · number · bars), the criteria as the `k-kcols`
+   grid by points lost, scrolling past 5; a tap rings a row/wedge/bar and opens its «Come
+   valutiamo» tile; the number shuts it. The shut rows draw the same strip (`VotoBars`). Each
+   criterion's icon in `i18n/judgements.ts` `CRITERION_ICONS`. VIS-114's grid (rows 28, names
+   11, bar 3, gaps 3) for every `k-kcols`. 57 dead CSS rules of the old tiles gone (cpd 532 →
+   521). Tests `voto.test.tsx` cite VIS-113, VIS-114. Seen at 360 and 320 on his 30 Nov export
+   (pasto, Macinato misto, Lat pulldown; photos `LIFEOS/review/2026-12-01/voto/`). **Left:** the
+   comparison's data (pasto vs its day, the other marca: the piece draws `compare`, no caller
+   passes it yet); slice 3, the cube's three rows and the time chart (VIS-115).
 6. [ ] Archive: the delta merged, the handoff, the retro.
