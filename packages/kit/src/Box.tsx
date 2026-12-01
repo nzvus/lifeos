@@ -240,23 +240,7 @@ export function Box({
       </div>
     ) : null;
   // The shut row's voto: the mini skyline and its number over it, see-through (his §185).
-  const miniVoto = (
-    <>
-      {dense && !expanded && e.score && e.score.parts.length > 0 && (
-        // A row's score: the board's mini skyline, beside its value.
-        <span className="k-sky mini" aria-hidden="true">
-          <VotoBars parts={e.score.parts} W={60} H={30} small />
-        </span>
-      )}
-      {dense && !expanded && e.score && e.score.value !== null && (
-        // The number beside it, in its band's colour: kept when the drawing is
-        // too small to read (≤ 360 px), never a row with no score at all (UI-102).
-        <b className="k-vn" style={{ color: F.judge(e.score.value).tone }}>
-          {e.score.value}
-        </b>
-      )}
-    </>
-  );
+  const miniVoto = dense && !expanded && e.score ? <RowVoto score={e.score} /> : null;
   return (
     <div
       className={
@@ -647,5 +631,30 @@ export function MiniVoto({ score: sc }: { score: CriteriaData }) {
         <b style={{ color: judged.tone }}>{sc.value}</b>
       </span>
     </span>
+  );
+}
+
+/**
+ * A shut row's voto (his §185; VIS-43): the mini skyline and its number over it, see-through, in
+ * its band's colour — the same tile in the Elenco's and the day's shut rows and on an ingrediente
+ * row's tile that opens it (his 1 Dec: «metti le stesse tile… col voto in trasparenza sulle barre»).
+ */
+export function RowVoto({ score }: { score: CriteriaData }) {
+  return (
+    <>
+      {score.parts.length > 0 && (
+        // A row's score: the board's mini skyline, beside its value.
+        <span className="k-sky mini" aria-hidden="true">
+          <VotoBars parts={score.parts} W={60} H={30} small />
+        </span>
+      )}
+      {score.value !== null && (
+        // The number over it, in its band's colour: kept when the drawing is too small to
+        // read (≤ 360 px), never a row with no score at all (UI-102).
+        <b className="k-vn" style={{ color: F.judge(score.value).tone }}>
+          {score.value}
+        </b>
+      )}
+    </>
   );
 }

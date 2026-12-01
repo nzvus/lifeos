@@ -12,6 +12,7 @@ export { Glyph, type GlyphSize } from "./Glyph";
 export {
   Box,
   MiniVoto,
+  RowVoto,
   type BoxAct,
   type BoxBand,
   type BoxDoor,

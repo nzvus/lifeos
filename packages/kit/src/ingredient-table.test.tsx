@@ -127,7 +127,7 @@ describe("IngredientTable's voti (Q-184 (a))", () => {
     value: 70,
     parts: [{ key: "density", name: "densità", score: 0.7, weight: 1 }],
   };
-  it("a row with a voto draws it in place of the Elenco's icon; the table takes one column for them", () => {
+  it("a row with a voto draws a shut row's tile in place of the Elenco's icon; one column for them", () => {
     const html = renderToStaticMarkup(
       <IngredientTable
         words={words}
@@ -137,7 +137,9 @@ describe("IngredientTable's voti (Q-184 (a))", () => {
       />,
     );
     expect(html).toContain("k-itable voted");
-    expect(html.match(/k-vh/g)).toHaveLength(1);
+    // the shut row's tile (his 1 Dec): the skyline see-through, its number over it
+    expect(html.match(/k-sky mini/g)).toHaveLength(1);
+    expect(html).toMatch(/class="k-vn"[^>]*>70</);
     expect(html).toContain("voto 70");
   });
   it("no voto on any row: the table as it was", () => {
@@ -145,7 +147,7 @@ describe("IngredientTable's voti (Q-184 (a))", () => {
       <IngredientTable words={words} onSet={noop} onRemove={noop} rows={[row]} />,
     );
     expect(html).not.toContain("voted");
-    expect(html).not.toContain("k-vh");
+    expect(html).not.toContain("k-vn");
   });
 });
 

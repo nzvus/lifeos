@@ -8,7 +8,7 @@
  */
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { CriteriaData } from "./Voto";
-import { MiniVoto } from "./Box";
+import { RowVoto } from "./Box";
 import { ChoiceHold } from "./FactRow";
 import { Glyph } from "./Glyph";
 import { usePartLight } from "./part-light";
@@ -245,7 +245,7 @@ function Row({
         </span>
         {r.score && !r.href && (
           <span className="k-ivoto" role="cell">
-            <MiniVoto score={r.score} />
+            <RowVoto score={r.score} />
           </span>
         )}
         {r.href && (
@@ -253,11 +253,14 @@ function Row({
             className="k-igo"
             role="cell"
             href={r.href}
-            aria-label={words.open ? words.open(r.name) : "Apri " + r.name}
+            aria-label={
+              (words.open ? words.open(r.name) : "Apri " + r.name) +
+              (r.score?.value != null ? ", voto " + r.score.value : "")
+            }
           >
             {/* its cibo's voto on the tile that opens it (Q-184 (a)): three columns kept at 320 */}
             {r.score ? (
-              <MiniVoto score={r.score} />
+              <RowVoto score={r.score} />
             ) : (
               <Glyph of={{ place: "libreria" }} decorative />
             )}
