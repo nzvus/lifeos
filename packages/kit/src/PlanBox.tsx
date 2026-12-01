@@ -16,7 +16,7 @@ import { Andamento, type AndamentoData } from "./Andamento";
 import { Chart, type ChartData } from "./Chart";
 import { Cube, type CubeData, type CubeHands } from "./Cube";
 import { ChipRow } from "./ChipRow";
-import { CriteriaTiles } from "./Criteria";
+import { Voto } from "./Voto";
 import { KCAL, MICRO, Nutrients } from "./Nutrients";
 import type { NutrientsData } from "./nutrient-rows";
 import { ThingBox, type ThingBoxPlace } from "./ThingBox";
@@ -369,6 +369,7 @@ export function PlanBox({
   instruments = [],
   onOpened,
   bands = [],
+  votoList = false,
   misure,
   sources,
   halves: boxHalves,
@@ -410,6 +411,8 @@ export function PlanBox({
   factsLabel?: string;
   /** Open, after its facts and above the actions, in order: a thing's own bands (PAT-108). */
   bands?: PlanBand[];
+  /** Its voto as its list alone (VIS-115): a time chart in the box stands for fan and bars. */
+  votoList?: boolean;
 }) {
   // One state for the misure, the voto and the halves (his §170, §172, §191): a misura picked
   // lights the criteria it feeds; a criterion picked lights its misure; the part touched lights
@@ -540,10 +543,11 @@ export function PlanBox({
             )}
             {headEntry.score && headEntry.score.value !== null && (
               // the voto as tiles, the misure's grammar (his V-A, §189)
-              <CriteriaTiles
+              <Voto
                 data={headEntry.score}
                 planned={!!headEntry.planned}
                 filter={votoFilter}
+                list={votoList}
               />
             )}
           </div>

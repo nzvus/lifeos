@@ -40,4 +40,56 @@
    corsa» (W-33, TR-40) with its script; `/aggiungi/pasto`, `/aggiungi/assunzione`,
    `/aggiungi/attivita`, the composer, `/voce/[id]`, `/percorso/nuovo` deleted; W-30's
    baseline per width.
+5b. [~] W-41, the voto element (BACKLOG W-41, Q-155…Q-175; page `w41/index.html` §«Decided»).
+   *1 Dec:* Q-170 (a), Q-172 (a) by his «yc»; the delta §«W-41» written (VIS-112…VIS-115 added;
+   VIS-43, VIS-102, VIS-107, PAT-51, PAT-52, PAT-106, MOD-43, TR-25 changed). **Left:** the build —
+   one kit piece for `CriteriaTiles`, `CriteriaPick`, the mini skyline; the `k-kcols` grid; the
+   cube's three rows; the esercizio's time chart; MOD-43's graded and new criteria in core with
+   tests; `verify` at 360/320.
+   *1 Dec, slice 1 (core):* SESSION v2 — progressione, sforzo, recuperi graded, **tenuta** added
+   (`score.ts` `repDrop`, per side; `registry.ts`; words in `present.ts`, `i18n`); tests cite
+   MOD-43. Seen on his 30 Nov export by the real code: tenuta on 494 of 545 esercizio-sessions,
+   63 below full, none at 0; sforzo graded on 81 of the 122 with a RIR. Costanza parked (Q-176).
+   *1 Dec, Q-176 (a) by his «yc»:* **costanza** against his own rhythm (`constancy`); weights
+   30 · 25 · 15 · 10 · 10 · 10; on his export 16 of 24 esercizi full, 7 below, 1 new.
+   *1 Dec, slice 2 (kit):* the kit piece **`Voto`** (VIS-113) in place of `CriteriaTiles`,
+   `CriteriaPick` and the mini skyline: shut = bars strip + number with its wave; open = fan from
+   5 criteria else bars, the side column (fan · number · bars), the criteria as the `k-kcols`
+   grid by points lost, scrolling past 5; a tap rings a row/wedge/bar and opens its «Come
+   valutiamo» tile; the number shuts it. The shut rows draw the same strip (`VotoBars`). Each
+   criterion's icon in `i18n/judgements.ts` `CRITERION_ICONS`. VIS-114's grid (rows 28, names
+   11, bar 3, gaps 3) for every `k-kcols`. 57 dead CSS rules of the old tiles gone (cpd 532 →
+   521). Tests `voto.test.tsx` cite VIS-113, VIS-114. Seen at 360 and 320 on his 30 Nov export
+   (pasto, Macinato misto, Lat pulldown; photos `LIFEOS/review/2026-12-01/voto/`). **Left:** the
+   comparison's data (pasto vs its day, the other marca: the piece draws `compare`, no caller
+   passes it yet); slice 3, the cube's three rows and the time chart (VIS-115).
+   *1 Dec, slice 3 (his «yc», after «dove è finito… la parte superiore»):* the kit piece
+   **`Trend`** (VIS-115) under the esercizio's cube — 7 · 30 · 90 at its left, Forza (best
+   e1RM) · Volume (working sets in 7 days, TR-25) · Voto, weekly lines, months named, 7 days as
+   points with dates; data `features/training/exercise-trend.ts` (tested) from the log and the
+   voti already read on open, no new query. The cube (PAT-106): «Nel tempo» dropped where the
+   chart is, its chips gone with one cut left, the e1RM panel gone (Forza holds it); for every
+   cube the run's total at its line's start-left and the key «fatto · previsto · l'ultima volta»
+   as three tiles spread (the refused number tiles removed); «record» moved left (round 16's
+   fault). The shut voto's strip drawn at a fixed size (CI's photos caught it mid-measure).
+   Seen at 360/320 on his export (Lat pulldown, 7 · 30 · 90); photos `review/2026-12-01/voto/`.
+   *1 Dec, slice 3b (his «hai buttato le cose dei round?… i voti non erano così»):* the esercizio's
+   box set back to round 17 — its voto the list alone (`Voto list`, `PlanBox votoList`: the time
+   chart stands for fan and bars, Q-169), the fact tiles Andamento · Carico massimo · Record ·
+   Di solito ×3 folded (Q-160 (a)), the dashed line «di solito». Compared side by side with
+   round 17's photo (`review/2026-12-01/voto/cmp-round17-build.png`).
+   *1 Dec, slice 3c (his «cose disallineate e senza tile… una differenza vera e propria»):* every
+   box measured in the DOM (`rects.mjs`) against round 17's photo edges: the cube's view one
+   ground tile (x 10–294, its content 18–286, 191 px), the time chart on the band's edge (its
+   row had the band's 6 × 10 px padding and ground: x 15 → 5, as the voto's number), 8 px
+   between cube, chart and voto, the run's total «1,7 t ▲ 7 %» in its own band at the line's
+   end. Pairs `d-all.png`, `d-cube.png`, `d-trend.png`.
+   *1 Dec, slice 3d, his words (verbatim):* «I due grafici devono essere in tile diverse e
+   separate… stai tileificando troppo, hai messo due tile una sopra l'altra, non è necessario.
+   Una tile per il grafico delle barre, una per quella della linea, tre ci sono già per ogni
+   legenda… ne basta una.» Built: the cube the one container; the bars and the run line each a
+   tile; the key its three tiles; the extra ground of 3c gone. Seen at 360/320.
+   *Then (verbatim):* «spazia meglio, e metti delle griglie sotto a entrambi, non vedi che è fatto
+   male e non si capisce?» Built: the bars on a grid every 16 px (round 14), the run line on
+   quarter lines and a line at each set; its tile 58 px, the line 32 px under the total.
 6. [ ] Archive: the delta merged, the handoff, the retro.

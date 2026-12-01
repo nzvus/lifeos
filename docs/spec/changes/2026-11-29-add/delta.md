@@ -142,3 +142,81 @@ now; the spec's 84 «formato» are renamed when this delta is merged (task 6).
   elsewhere (a new object's form, PAT-61).
 - **The kcal guess of `intakeOf`** — the mark decides, a compound proposes it (FD-64,
   Q-145 (a); the `intake` flag stays as the mark «presa a dosi»).
+
+## W-41 — the voto element, one for every thing
+
+Written 1 Dec from his Q-155…Q-175 (BACKLOG W-41, verbatim there) and the page
+`LIFEOS/review/2026-11-30/w41/index.html` §«Decided» (17 rounds); Q-170 (a) and Q-172 (a)
+by his «yc», 1 Dec. One kit piece replaces `CriteriaTiles`, `CriteriaPick` and the box's
+mini skyline (`Box.tsx` miniVoto). Kit: `Voto` (VIS-113, VIS-114) built 1 Dec, slice 2; `Trend` (VIS-115) and PAT-106's rows, slice 3.
+
+### ADDED
+
+- **VIS-112** (visual.md §11, Z3) **A row of tiles takes its tile's whole width** (his 1 Dec,
+  Q-175: «prendi tutta la lunghezza della tile, questa deve essere una regola in
+  generale»): a row of tiles or a key inside a tile is spread over the whole width, its
+  items centred in equal parts; never packed to the left with an empty right. Measured by
+  `ui-check` (rule 09).
+- **VIS-113** (visual.md §11, Z3; ATT-05, ATT-18, ATT-36, ATT-42, ATT-56, ATT-116) **The voto element** (his 30 Nov night «se riformuliamo
+  l'elemento del voto, va riformulato ovunque»; Q-166…Q-175): one element for every voto —
+  cibo, pasto, esercizio, sessione, the day. **Shut**: the bars strip (width = weight,
+  height = score) and the number tile. **Open**: the chart on top — the **fan** from 5
+  criteria (angle = weight, reach = score), else the **bars** (Q-168, his «il fan da solo
+  non è bello»); both on one zoom of the scale for every voto — 0–40 the inner quarter,
+  40–70 the next 30 %, 70–100 the outer 45 % (his «equalizzati», Q-173); wedges and bars
+  flat, one gradient, one shadow (0 4 8 px, 35 %); the ottimo line (70) one crisp light
+  line, 2 px, over the fill, the 40 a faint dash (Q-173, Q-174); a comparison hatched only
+  where higher, its edge alone where lower; each criterion's icon inside its own sector —
+  on the fill where it fits, else in the sector's empty part in its colour (Q-171, Q-174).
+  **Under it**: a detached side column (fan · the number · bars) as tall as the grid
+  (Q-174); the number tile filled from the bottom by a wave to its percentage, in its
+  judgement colour (Q-175: «le tile dei voti non sembrano tanto tile dei voti»); at its
+  right the criteria in one ground tile, built as the pasto's own grid (VIS-114), by
+  priority, scrolling past 5 rows. **A tap** on a row, a wedge or a bar rings it, dims the
+  rest and opens its «Come valutiamo» tile in place (two lines, «?» a full-height strip at
+  its right; PAT-51). **Time**: none on a food (Q-168, his «il voto nel tempo del pasto non
+  abbia molto senso»); an esercizio's chart is VIS-115.
+- **VIS-114** (visual.md §11, Z3; ATT-05, OBJ-22) **One grid for every list of measures** (Q-171, Q-173: «guarda
+  meglio i nutrienti e gli ingredienti… se son fatti male, rifalli»): the `k-kcols` grid —
+  rows 28 px, name 11 px with its icon over a 3 px bar, gaps 3 px, the number column 13 px
+  centred both ways («−26/35»), the side label 20 px, the list as tall as its rows. The
+  same for nutrients, ingredients and criteria (VIS-113).
+- **VIS-115** (visual.md §11, Z3; OBJ-27, OBJ-45, ATT-116) **An esercizio's time chart** (Q-169: «quel grafico lo
+  sostituisce alle barre?» → yes, Q-171…Q-175): under the cube, in place of the bars — 7 ·
+  30 · 90 as a column at its left spanning its height; at its right **Forza** (e1RM, TR-21),
+  **Volume** (working sets per week against 10–20, TR-25; Q-172 (a)) and **Voto** together,
+  each in its colour, on a background grid of weekly lines with the months named; its key
+  one row spread over the width (VIS-112). 7 days shows the week's sessions as points with
+  their dates. Then the criteria (VIS-113).
+
+### MODIFIED
+
+- **VIS-43** (Z3; ATT-05, ATT-42) — the score chip's skyline becomes VIS-113's shut state (the bars strip + the
+  number tile with its wave); the open rulers per criterion become VIS-113's grid. Closed
+  rows (Elenco, the day) keep the strip small, never gone (his 15 Nov).
+- **VIS-102** (Z3) — verdict → the **voto element** (VIS-113), shut the strip, open fan or bars.
+- **VIS-107** (Z3; ATT-05) — the voto bar's columns are VIS-113's bars (the fan from 5 criteria); the
+  split by part (MOD-61) and the lit pieces stay.
+- **PAT-52** (Z3) — the judgement chip of a voto is VIS-113's number tile; `Judge` and `Fascia`
+  stay for a single measure.
+- **PAT-51** (Z3) — from a voto, «Perché?» is first the criterion's «Come valutiamo» tile in
+  place (VIS-113); its «?» opens the sheet.
+- **PAT-106** (Z3; OBJ-05, OBJ-06) — the cube is one ground tile in three rows (Q-175): **Le serie** (on a cut
+  axis, the last time a dashed outline, warm-ups shaded) · the run · the key «fatto · di
+  solito · ultima volta» as three tiles spread over the width (VIS-112). **Nel tempo** is
+  dropped from the cube: it repeated VIS-115 (rule 03, round 17); Per esercizio, Per
+  muscolo, Confronta stay for the sessione.
+- **MOD-43** (Z2; ATT-18, ATT-116) — adds (Q-157 (a), Q-170 (a)): the esercizio's criteria are **graded**, with
+  ranges — progressi (the e1RM change against his own spread), recuperi (minutes off the
+  planned rest), volume (a fraction of the plan), sforzo («missing» without RIR, PRD-23) —
+  and two more from data he logs: **costanza** (sessions of the esercizio done vs planned
+  in its scheda, the last 4 weeks) and **tenuta** (the reps' drop from the first to the last
+  work set at one load). Six criteria: the esercizio draws the fan (VIS-113).
+- **TR-25** (Z5; OBJ-45) — adds (Q-172 (a)): on a chart «Volume» is always the working sets per week
+  against 10–20; the tonnage is never drawn as «Volume» (round 13 found it misnamed).
+
+### REMOVED
+
+- **The criteria tiles** (`CriteriaTiles`), the separate pick (`CriteriaPick`) and the
+  box's mini skyline — VIS-113 in their place.
+- **The cube's «Nel tempo» cut** — VIS-115 (PAT-106 above).

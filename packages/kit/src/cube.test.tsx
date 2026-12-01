@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Cube, firstCut, levelOf, type CubeData } from "./Cube";
+import type { TrendData } from "./Trend";
 
 const words: CubeData["words"] = {
   sets: "Le serie",
@@ -89,10 +90,10 @@ describe("Cube (PAT-106)", () => {
       "ultima volta",
     ])
       expect(html).toContain(w);
-    // the runs as tiles in one sideways row (his §290): done with its sets, the plan against it
-    expect(html).toContain("k-cuberuntile done");
-    expect(html).toContain("k-cuberuntile plan");
-    expect(html).toContain("2 serie");
+    // the run's key: three tiles, each its line's sample and its word (PAT-106, Q-175)
+    expect(html).toContain("k-cubekeytile done");
+    expect(html).toContain("k-cubekeytile plan");
+    expect(html).toContain("k-cubekeytile last");
     expect(html).toContain('class="plan"');
     expect(html).toContain('class="last"');
     expect(html).toContain("mu-chest");
@@ -164,5 +165,34 @@ describe("Cube (PAT-106)", () => {
     );
     expect(html).not.toContain("−100");
     expect(html).not.toContain("-100");
+  });
+  it("the run's total at its line's end, today against the last time", () => {
+    const html = renderToStaticMarkup(
+      <Cube d={{ parts: [part("a")], groups: [], sessions: [], words }} start="a" />,
+    );
+    expect(html).toMatch(/class="tot">0,5 <small>t<\/small>/);
+  });
+  it("with its time chart (VIS-115): no «Nel tempo», no e1RM panel; one cut left, no chips", () => {
+    const trend: TrendData = {
+      days: ["2026-11-20", "2026-11-25", "2026-11-30"],
+      lines: [
+        { key: "forza", name: "Forza", values: [66, 68, 70] },
+        { key: "volume", name: "Volume", values: [3, 7, 7], dashed: true },
+        { key: "voto", name: "Voto", values: [80, null, 100] },
+      ],
+      windows: [7, 30, 90],
+      words: { window: "ultimi {n} giorni", chart: "nel tempo" },
+    };
+    const html = renderToStaticMarkup(
+      <Cube
+        d={{ parts: [part("a")], groups: [], sessions: [], words, trend }}
+        start="a"
+      />,
+    );
+    expect(html).not.toContain("Nel tempo");
+    expect(html).not.toContain("k-cubecuts");
+    expect(html).not.toContain("k-cubeover");
+    expect(html).toContain("k-cubefocus mu-chest solo");
+    expect(html).toContain("k-trend");
   });
 });

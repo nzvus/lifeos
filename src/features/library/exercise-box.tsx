@@ -14,9 +14,10 @@ import {
   type BoxEntry,
   type Fact,
   type PlanAction,
+  type TrendData,
 } from "@lifeos/kit";
 import { useEffect, useState } from "react";
-import { at, planBox, type At } from "@/features/box/plan";
+import { at, planBox } from "@/features/box/plan";
 import type { ExerciseView } from "@/features/objects/use-object-verbs";
 import {
   EQUIPMENT_WORDS,
@@ -33,78 +34,25 @@ type Value = string | number | boolean | null;
 type Save = (key: string, value: Value) => Promise<string | null>;
 const B = training.exercise.box;
 
+/** Its time chart's data with its words (VIS-115): Forza · Volume (dashed) · Voto. */
+function trendOf(t: NonNullable<ExerciseView["trend"]>): TrendData {
+  const w = B.chart;
+  return {
+    days: t.days,
+    lines: [
+      { key: "forza", name: w.forza, values: t.forza },
+      { key: "volume", name: w.volume, values: t.volume, dashed: true },
+      { key: "voto", name: w.voto, values: t.voto },
+    ],
+    windows: [7, 30, 90],
+    words: { window: w.window, chart: w.name },
+  };
+}
+
 const options = (w: Record<string, string>) =>
   Object.entries(w).map(([value, label]) => ({ value, label }));
 /** A choice's word on its tile: its head only («Spinta orizzontale», not the examples). */
 const head = (w: string) => w.split(" (")[0]!;
-
-/**
- * Its misure across its sessions (computed, never edited, §311): andamento and the records.
- * The last time is the picked session (its cube), the count its row: never twice (his §272).
- */
-export function exerciseMisure(x: Exercise): At<Fact>[] {
-  const w = training.exercise;
-  const p = x.progress;
-  const r = x.records;
-  return [
-    ...(p
-      ? [
-          {
-            // its andamento is its e1RM's (ATT-43), its records ATT-114: tiles today
-            slot: "e1rm",
-            key: "trend",
-            label: B.trend,
-            shown:
-              p.state === "few"
-                ? B.trendFew(p.n)
-                : p.state === "stable"
-                  ? B.stable
-                  : B.perMonth(F.signed(Math.round((p.perMonthPct ?? 0) * 10) / 10, "%")),
-          },
-        ]
-      : []),
-    // no «forza stimata» in kg: an estimate he never lifts says nothing to him (his 27 Nov)
-    ...(r?.load
-      ? [
-          {
-            slot: "record",
-            key: "max",
-            label: w.maxLoad,
-            shown: F.num(r.load.kg, "kg") + " × " + r.load.reps,
-          },
-        ]
-      : []),
-    ...(r?.repsAt
-      ? [
-          {
-            slot: "record",
-            key: "repsAt",
-            label:
-              r.repsAt.kg === null ? w.recordReps : w.recordAt(F.num(r.repsAt.kg, "kg")),
-            // «Più ripetizioni» already says the word (VIS-11): the number alone
-            shown: r.repsAt.kg === null ? String(r.repsAt.reps) : w.reps(r.repsAt.reps),
-          },
-        ]
-      : []),
-  ];
-}
-
-/** «Di solito» (PAT-107): sets, reps, load per session, then the load per scheda where it differs. */
-function usualFacts(u: Exercise["usual"]): Fact[] {
-  if (!u) return [];
-  return [
-    ...(u.sets
-      ? [{ key: "u:sets", label: B.usual + " · " + B.sets, shown: String(u.sets) }]
-      : []),
-    ...(u.reps ? [{ key: "u:reps", label: B.repsShort, shown: F.n(u.reps, 0) }] : []),
-    ...(u.load ? [{ key: "u:load", label: B.load, shown: F.num(u.load, "kg") }] : []),
-    ...u.byRoutine.map((b) => ({
-      key: "u:" + b.key,
-      label: b.name,
-      shown: F.num(b.load, "kg"),
-    })),
-  ];
-}
 
 /**
  * Its own values as tiles (his §311, Q-51 (a); ATT-44): movimento, attrezzo, lati, riscaldamento
@@ -231,6 +179,8 @@ export function ExercisePlanBox({
     <PlanBox
       density="row"
       lead="shut"
+      // its voto under the time chart: the list alone (VIS-115, round 17)
+      votoList
       {...(onRename ? { onRename } : {})}
       entry={shown}
       actions={actions}
@@ -242,7 +192,6 @@ export function ExercisePlanBox({
           // with its own values, tiles in place of the words (his §311)
           ...(set ? {} : { facts: { words: facts } }),
         },
-        misure: { facts: exerciseMisure(x), label: B.misure },
         // its sessions, one picked — its last at first — then that session's cube (PAT-108)
         instruments: [
           ...(sessions.length > 0
@@ -272,7 +221,12 @@ export function ExercisePlanBox({
                 {
                   slot: "cube",
                   key: "cube:" + (picked ?? ""),
-                  cube: view.cube,
+                  cube: {
+                    ...view.cube,
+                    // the dashed line is his usual (PAT-106, Q-160): its «Di solito» tiles folded in
+                    words: { ...view.cube.words, plan: B.usual.toLowerCase() },
+                    ...(view.trend ? { trend: trendOf(view.trend) } : {}),
+                  },
                   ...(view.start ? { start: view.start } : {}),
                 },
               ]
@@ -280,10 +234,7 @@ export function ExercisePlanBox({
         ],
         ...(set
           ? {
-              facts: [
-                ...at("usual", usualFacts(x.usual)),
-                ...at("facts", exerciseFacts(set, onEdit)),
-              ],
+              facts: [...at("facts", exerciseFacts(set, onEdit))],
             }
           : {}),
       })}

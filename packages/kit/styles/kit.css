@@ -5280,79 +5280,6 @@ html {
   margin-left: auto;
   flex: 0 0 auto;
 }
-/* ---------- the voto opened: one bar of 100 points, the macros' grammar (VIS-43, his 19 Nov) ---------- */
-.k-critview {
-  /* its tiles' shade wherever the voto is drawn, not only in a banded box (§281 everywhere) */
-  --vtile: color-mix(in srgb, var(--ink) 7%, transparent);
-  gap: var(--sp-2);
-}
-.k-cpts {
-  display: flex;
-  gap: 2px;
-}
-.k-cpts > .seg {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  flex-basis: 0;
-  min-width: 6px;
-}
-/* the stretch: its own colour as far as it scored, the rest hatched in it (not reached) */
-.k-cpts .bar {
-  position: relative;
-  height: var(--track, 8px);
-  border-radius: var(--r-bar);
-  overflow: hidden;
-  background: repeating-linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--id) 30%, transparent) 0 2px,
-    transparent 2px 5px
-  );
-}
-.k-cpts .fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--v);
-  background: var(--id);
-}
-/* planned (VIS-22): outline and hatch, never solid */
-.k-critview.planned .k-cpts .fill {
-  background: repeating-linear-gradient(135deg, var(--id) 0 2px, transparent 2px 4px);
-  box-shadow: inset 0 0 0 1px var(--id);
-}
-/* its zones under it, as the macros' ruler (VIS-52): the right one green and thick */
-.k-cpts .zones {
-  display: flex;
-  height: 3px;
-}
-.k-cpts .z {
-  height: 1px;
-}
-.k-cpts .z.bad {
-  flex: 40 0 0;
-  background: color-mix(in srgb, var(--heat-bad) 60%, transparent);
-}
-.k-cpts .z.fair {
-  flex: 30 0 0;
-  background: var(--heat-fair);
-}
-.k-cpts .z.good {
-  flex: 30 0 0;
-  height: 3px;
-  background: var(--heat-good);
-}
-/* the tip in its zone's colour, where the fill ends */
-.k-cpts .tip {
-  position: absolute;
-  top: -2px;
-  left: clamp(0px, calc(var(--v) - 1.5px), calc(100% - 3px));
-  width: 3px;
-  height: calc(var(--track, 8px) + 4px);
-  border-radius: 1px;
-  background: var(--band);
-  box-shadow: 0 0 0 1px var(--sheet);
-}
 /* a criterion's colour, as a macro's swatch */
 .k-cid {
   display: inline-block;
@@ -7335,43 +7262,8 @@ html {
 .k-box.bands .k-mcell.picked {
   background: color-mix(in srgb, var(--mc, var(--ink)) 24%, transparent);
 }
-.k-box.bands :is(.k-mcell, .k-ctile, .k-cpts > .seg).dim {
+.k-box.bands :is(.k-mcell).dim {
   opacity: 0.32;
-}
-/* the voto as tiles: its total and its tiles one gap apart, in any box (VIS-40, §281) */
-.k-ctiles-all {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap, 8px);
-}
-/* in a plain box it is a line of its own, one gap under the line above (VIS-40) */
-.k-voto > .k-ctiles-all {
-  margin-top: var(--sp-2);
-}
-.k-box.bands .k-bars > .k-ctiles-all {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap);
-  padding: 0;
-  background: transparent;
-}
-/* the total: its number, then the 100-point bar, one low tile like a picked misura */
-.k-ctotal {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: var(--cell-h, 36px);
-  padding: 0 var(--cell-x, 10px);
-  border-radius: 8px;
-  background: var(--tile);
-}
-.k-ctotal > .k-num {
-  font-family: var(--font-display);
-  font-size: var(--fs-d4);
-  font-weight: 700;
-}
-.k-ctotal > .k-cpts {
-  flex: 1 1 auto;
 }
 /* ---------- §191: the voto's tiles a shade apart from the misure's; bars always whole; the wide
    ones on their own rows under the total; the rest in two rows of three, sideways past six; the
@@ -7387,115 +7279,7 @@ html {
 .k-box.bands .k-mcell.wide:not(.picked) {
   background: color-mix(in srgb, var(--ink) 12%, transparent);
 }
-.k-ctotal {
-  min-height: 0;
-  padding: 4px var(--cell-x, 10px);
-  background: var(--vtile);
-}
-.k-ctotal > .k-num {
-  font-size: var(--fs-b1);
-  line-height: 1.2;
-}
-.k-ctotal .k-cpts .bar {
-  height: 6px;
-}
-/* every criterion tile the same height (his §264: «altezze diverse senza motivo»): equal rows,
-   each name on one line */
-/* his §281: never a grid with holes — one row that scrolls sideways, the tiles filling the width
-   when they fit (up to 3) and a third of it with the next peeking when not; from 6 tiles two rows
-   that scroll together as one */
-.k-ctiles {
-  display: grid;
-  grid-template-rows: 1fr;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(calc((100% - 2 * var(--gap, 4px)) / 3.3), 1fr);
-  gap: var(--gap, 4px);
-  overflow-x: auto;
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
-}
-.k-ctiles.two {
-  grid-template-rows: repeat(2, 1fr);
-}
-/* tiles with a reference (look D, §304) need room for the number and the arrows over the bar:
-   never under 76 px; the row already scrolls sideways, so nothing grows in height */
-.k-ctiles:has(> .look-mix) {
-  grid-auto-columns: minmax(max(76px, calc((100% - 2 * var(--gap, 4px)) / 3.3)), 1fr);
-}
-.k-ctiles::-webkit-scrollbar {
-  display: none;
-}
-.k-ctile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-width: 0;
-  padding: 6px 6px 6px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--vtile);
-  color: var(--ink);
-  font: inherit;
-  cursor: pointer;
-}
-.k-ctile .nm {
-  max-width: 100%;
-  overflow: hidden;
-  font-size: var(--fs-b3);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-/* in the day's card (its tiles narrower, 28 px margins): a line longer than its tile shortens its
-   name («obi… −25 ⌃»), never spills out both sides */
-.k-dh .k-ctile > .k-line {
-  max-width: 100%;
-  gap: 3px;
-}
-.k-ctile > .k-track {
-  align-self: stretch;
-  display: flex;
-  height: 8px;
-  border-radius: 4px;
-  overflow: hidden;
-  background: color-mix(in srgb, var(--id) 22%, transparent);
-}
-.k-ctile > .k-track > .k-seg {
-  height: 100%;
-  background: var(--id);
-}
-.k-ctile.wide {
-  flex-direction: row;
-  gap: 8px;
-  min-height: var(--cell-h, 36px);
-  padding: 0 var(--cell-x, 10px);
-}
-.k-ctile.wide > .k-line {
-  flex: 0 0 auto;
-}
-.k-ctile.wide > .k-track {
-  align-self: center;
-  flex: 1 1 40px;
-  min-width: 40px;
-}
-.k-ctile.wide:not(.picked) {
-  background: color-mix(in srgb, var(--ink) 12%, transparent);
-}
-.k-ctile.picked {
-  background: color-mix(in srgb, var(--id) 26%, transparent);
-}
-.k-ctile.none {
-  opacity: 0.5;
-  cursor: default;
-}
-.k-ctile.none > .k-track {
-  background: repeating-linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--muted) 40%, transparent) 0 2px,
-    transparent 2px 5px
-  );
-}
+
 /* the ingredient lit (A4): its name's tile ringed; its pieces stay lit in every bar */
 .k-box.bands .k-iswipe.lit .k-iname {
   box-shadow: inset 0 0 0 1.5px var(--ink);
@@ -7518,149 +7302,6 @@ html {
   flex: 1 1 auto;
   min-width: 0;
 }
-/* what «Come valutiamo» says of the picked tile (his §195): a row under it, in its colour */
-.k-cwhy {
-  grid-column: 1 / -1;
-  margin: 0;
-  padding: 7px var(--cell-x, 10px);
-  border-radius: 8px;
-  font-size: var(--fs-b3);
-  line-height: 1.35;
-  color: var(--ink);
-  text-align: center;
-}
-.k-cwhy {
-  background: color-mix(in srgb, var(--id) 14%, transparent);
-}
-/* A criterion's tile with its reference (MOD-43; his look D, §302–§304): the name the whole
-   first row; under it the reference's tab flush in the corner and the bar, drawing what it is measured against —
-   the 40 and 70 ticks for a rule, a bracket for his usual range, a pin at the end for his own target, dots for his word — with the points over it at
-   its left and the arrows at its right. Shape and texture only: colour is the criterion's
-   (VIS-20). Two rows; every tile the same columns, so a row of tiles lines up. */
-.k-ctile.look-mix {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas:
-    "nm nm"
-    "tab bar";
-  align-items: center;
-  column-gap: 6px;
-  row-gap: 5px;
-  padding: 0 7px 0 0;
-  text-align: left;
-}
-.k-ctile.look-mix > .k-cname {
-  display: contents;
-}
-.k-crefs {
-  grid-area: tab;
-  align-self: stretch;
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 2px;
-  padding: 3px 4px 3px 5px;
-  border-radius: 0 8px 0 8px;
-  background: color-mix(in srgb, var(--ink) 14%, transparent);
-  color: var(--ink);
-}
-.k-ctile.look-mix .k-cname > .nm {
-  grid-area: nm;
-  min-width: 0;
-  padding: 6px 0 0 7px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.k-ctile.look-mix > .k-track {
-  grid-area: bar;
-  position: relative;
-  height: 16px;
-  margin-bottom: 4px;
-  overflow: visible;
-}
-/* the points over the bar at its left, the arrows at its right (his §304) */
-.k-ctile.look-mix > .k-track > .k-num {
-  position: absolute;
-  left: 5px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: var(--fs-b4);
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-  text-shadow: 0 0 3px var(--paper);
-}
-/* the arrows on a small dark backing: they read on a bar of their own hue too (§305 (1)) */
-.k-ctile.look-mix > .k-track > .k-verdict {
-  position: absolute;
-  right: 3px;
-  top: 50%;
-  transform: translateY(-50%);
-  padding: 1px 2px;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--paper) 70%, transparent);
-}
-/* the 40 and 70 as notches above the bar, never through it: a pasto's bar is already split by
-   ingredient (§305) */
-.k-ctile.look-mix .k-rtick {
-  position: absolute;
-  top: -5px;
-  height: 4px;
-  width: 2px;
-  margin-left: -1px;
-  background: var(--ink);
-  opacity: 0.7;
-}
-/* his usual range as a bracket over the bar, not a box: its two ends and a thin line between */
-.k-ctile.look-mix .k-rband {
-  position: absolute;
-  top: -4px;
-  height: 3px;
-  border: 2px solid color-mix(in srgb, var(--ink) 75%, transparent);
-  border-bottom: 0;
-  border-radius: 1px 1px 0 0;
-}
-.k-ctile.look-mix .k-rpin {
-  position: absolute;
-  right: -2px;
-  top: -4px;
-  bottom: -4px;
-  width: 3px;
-  border-radius: 2px;
-  background: var(--ink);
-}
-.k-ctile.look-mix.ref-self > .k-track {
-  background: radial-gradient(
-      circle,
-      color-mix(in srgb, var(--id) 45%, transparent) 1.5px,
-      transparent 2px
-    )
-    0 50% / 6px 100% repeat-x;
-}
-/* picked or wide: one row — tab, name, the bar */
-.k-ctile.look-mix.wide {
-  grid-template-columns: auto auto minmax(40px, 1fr);
-  grid-template-areas: "tab nm bar";
-  padding: 0 var(--cell-x, 10px) 0 0;
-}
-.k-ctile.look-mix.wide .k-crefs {
-  border-radius: 8px 0 0 8px;
-}
-.k-ctile.look-mix.wide .k-cname > .nm {
-  padding: 0;
-}
-.k-ctile.look-mix.wide > .k-track {
-  margin-bottom: 0;
-}
-/* its reference under it, a size smaller (MOD-43, his §298) */
-.k-cref {
-  display: block;
-  margin-top: 2px;
-  font-size: var(--fs-b4);
-  color: var(--muted);
-}
-
 /* ---------- §197: thinner rows in the kin, the ingredients and the Nutrienti columns; the head's
    value a small tile, its unit a size smaller («kcal/100» a small fraction) ---------- */
 .k-box.bands {
@@ -7873,7 +7514,6 @@ a.k-head.k-namego {
   .k-dockrow,
   .k-doors,
   .k-hrow,
-  .k-ctiles,
   .k-box.bands .k-zones > :is(.k-actrow, .k-xor),
   .k-box.bands .k-kinrow,
   .k-cubetiles,
@@ -8863,7 +8503,6 @@ body > .k-page {
 .k-box.bands .k-head > .k-hlead,
 .k-box.bands .k-head > .k-hright,
 .k-box.bands .k-top > .k-line > .k-trail,
-.k-box.bands .k-ctile,
 .k-box.bands .k-mcell,
 .k-box.bands .k-btn.act,
 .k-box.bands .k-chip {
@@ -8929,7 +8568,7 @@ body > .k-page {
   animation-delay: 120ms;
 }
 /* the criteria tiles and the macro cells: the same light as their box */
-.k-ctile,
+
 .k-mcell {
   background-image: linear-gradient(
     180deg,
@@ -10329,79 +9968,6 @@ body > .k-page {
   opacity: 0.55;
 }
 
-/* §290: the runs as tiles, one sideways row — the line's stroke over the word, the total, a line
-   that says what today did against it */
-.k-cuberuns {
-  gap: 4px;
-}
-.k-cuberuntile {
-  display: grid;
-  /* the runs fill their row; more than it holds scroll (W-12) */
-  flex: 1 0 auto;
-  grid-template-columns: auto auto;
-  align-items: baseline;
-  gap: 0 4px;
-  padding: 4px 6px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--fam) 10%, var(--sheet));
-}
-.k-cuberuntile .w {
-  display: inline-flex;
-  grid-column: 1 / -1;
-  align-items: center;
-  gap: 4px;
-  font-size: var(--fs-b4);
-  color: var(--muted);
-  white-space: nowrap;
-}
-.k-cuberuntile .w i {
-  width: 14px;
-  height: 0;
-  border-top: 2px solid var(--fam);
-}
-.k-cuberuntile.plan .w i {
-  border-top: 1.5px dashed color-mix(in srgb, var(--ink) 60%, transparent);
-}
-.k-cuberuntile.last .w i {
-  border-top: 2px dotted color-mix(in srgb, var(--ink) 40%, transparent);
-}
-.k-cuberuntile > b {
-  font-family: var(--font-display);
-  font-size: var(--fs-b2);
-  font-variant-numeric: tabular-nums;
-  line-height: 1.1;
-  color: var(--ink);
-  white-space: nowrap;
-}
-.k-cuberuntile > b small {
-  font-size: var(--fs-b4);
-  color: var(--muted);
-}
-.k-cuberuntile .s {
-  font-family: var(--font-display);
-  font-size: var(--fs-b4);
-  color: var(--muted);
-  white-space: nowrap;
-}
-.k-cuberuntile .s.up {
-  color: var(--heat-good);
-}
-.k-cuberuntile .s.down {
-  color: var(--heat-bad);
-}
-.k-cuberuntile.done {
-  box-shadow: inset 2px 0 0 var(--fam);
-}
-.k-cuberuntile.record {
-  align-content: center;
-  min-width: 56px;
-  background: color-mix(in srgb, var(--herb) 14%, var(--sheet));
-}
-.k-cuberuntile.record > b {
-  color: var(--herb);
-  text-shadow: 0 0 8px color-mix(in srgb, var(--herb) 60%, transparent);
-}
-
 /* ---------- his §205 and 27 Nov («ti avevo detto di non fare un padding cosi eccessivo lungo i
    lati… per i pasti, adesso per gli esercizi»): every banded box 5 px from its contour, whatever
    its family (a dense row's 12 px for train and body won before); a row of tiles or the cube in
@@ -10692,4 +10258,630 @@ body > .k-page {
 /* drawn 28 high, touched at 44 (PRD-12) */
 .k-livekeys > .k-dockrow > .k-docktile > .k-step > button::before {
   inset: -8px 0;
+}
+
+/* ---------- VIS-113: the voto element, one for every voto (W-41, round 17) ---------- */
+.k-voto {
+  --vt:
+    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent), transparent 55%),
+    color-mix(in srgb, var(--ink) 7%, transparent);
+  --vs: inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.k-voto-shut {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--vt);
+  box-shadow: var(--vs);
+  color: inherit;
+  cursor: pointer;
+}
+.k-voto-strip {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.k-voto-strip > svg,
+.k-voto-chart > svg {
+  display: block;
+  width: 100%;
+}
+.k-voto-chart {
+  display: block;
+  border-radius: 12px;
+  overflow: hidden;
+  filter: drop-shadow(0 4px 8px color-mix(in srgb, black 35%, transparent));
+}
+.k-voto-fan {
+  display: block;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  filter: drop-shadow(0 4px 8px color-mix(in srgb, black 35%, transparent));
+}
+.k-voto-wedge {
+  cursor: pointer;
+}
+.k-voto-wedge.dim {
+  opacity: 0.3;
+}
+.k-voto-hit {
+  fill: transparent;
+}
+.k-voto-hatch {
+  fill: var(--herb);
+}
+.k-voto-more {
+  fill: none;
+  stroke: var(--herb);
+  stroke-width: 2;
+}
+.k-voto-less {
+  fill: none;
+  stroke: var(--tomato);
+  stroke-width: 2;
+}
+.k-voto-morefill {
+  fill: var(--herb);
+}
+.k-voto-lessfill {
+  fill: var(--tomato);
+}
+/* the 40 a faint dash, the ottimo (70) one crisp light line over the fill (Q-173, Q-174) */
+.k-voto-l40 {
+  fill: none;
+  stroke: var(--sheet);
+  stroke-opacity: 0.55;
+  stroke-width: 1.2;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+.k-voto-l70 {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.9;
+  stroke-width: 2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.k-voto-bars.small .k-voto-l70 {
+  stroke-width: 1.5;
+}
+.k-voto-ico path {
+  fill: none;
+  stroke: var(--c, var(--sheet));
+  stroke-opacity: 0.85;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.k-voto-ico.on path {
+  stroke: var(--sheet);
+  stroke-opacity: 0.7;
+}
+/* the number tile, a wave filling it to its percentage in its judgement colour (Q-175) */
+.k-voto-num {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  min-height: 28px;
+  border-radius: 8px;
+  background:
+    radial-gradient(
+      120% 90% at 50% 0%,
+      color-mix(in srgb, var(--band) 26%, transparent),
+      transparent 70%
+    ),
+    color-mix(in srgb, var(--ink) 7%, transparent);
+  box-shadow: var(--vs);
+  color: var(--band);
+  font: 700 16px var(--font-display);
+}
+.k-voto-num.big {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  font-size: 22px;
+}
+.k-voto-num > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.k-voto-num .fill {
+  fill: var(--band);
+  fill-opacity: 0.28;
+}
+.k-voto-num .edge {
+  fill: none;
+  stroke: var(--band);
+  stroke-opacity: 0.8;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.k-voto-num > .k-num {
+  position: relative;
+  font: inherit;
+  color: inherit;
+}
+/* under the chart: the side column (fan · number · bars) as tall as the grid, the grid at its right */
+.k-voto-body {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+}
+.k-voto-side {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.k-voto-side > * {
+  flex: 1 1 0;
+  width: 34px;
+  min-width: 34px;
+  min-height: 0;
+}
+.k-voto-view {
+  height: auto;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+}
+.k-voto-numbtn {
+  display: grid;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.k-voto-numbtn > .k-voto-num {
+  width: 100%;
+  height: 100%;
+}
+.k-voto-grid {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 6px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  /* up and down only, past 5 rows; it keeps its scroll from the page's (VIS-113) */
+  overflow: hidden auto;
+  overscroll-behavior-y: contain;
+}
+.k-voto.open .k-kcols {
+  grid-template-columns: minmax(0, 1fr) 52px;
+  gap: 3px;
+}
+.k-voto.open .k-kcells,
+.k-voto.open .k-knums {
+  gap: 3px;
+  border: 0;
+}
+.k-voto.open .k-kcell,
+.k-voto.open .k-knums > * {
+  height: 28px;
+  flex: 0 0 28px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.k-voto.open .k-kcell {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.k-voto.open .k-kcell.picked {
+  box-shadow: inset 0 0 0 1.5px var(--id);
+}
+.k-voto.open .k-kcell.none {
+  cursor: default;
+}
+.k-voto.open .k-kname {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.k-voto.open .k-kname > svg path {
+  fill: none;
+  stroke: var(--id);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.k-voto.open .k-bar {
+  display: flex;
+  overflow: hidden;
+}
+.k-voto.open .k-bar > i {
+  display: block;
+  height: 100%;
+}
+.k-voto-pts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  align-content: center;
+  column-gap: 1px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.k-voto-pts > :first-child {
+  text-align: right;
+}
+.k-voto-pts > .of {
+  text-align: left;
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 11px;
+}
+.k-voto-pts.dim {
+  opacity: 0.5;
+}
+/* a criterion picked: its «Come valutiamo» in place, two lines, «?» a full-height strip (PAT-51) */
+.k-voto-why {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  overflow: hidden;
+  padding: 0 0 0 10px;
+  border-radius: 8px;
+  background: var(--vt);
+  box-shadow:
+    inset 3px 0 0 var(--id),
+    var(--vs);
+}
+.k-voto-why > .txt {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
+}
+.k-voto-why .hd {
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.k-voto-why .hd > span {
+  font-weight: 400;
+  color: var(--muted);
+}
+.k-voto-why .ln {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink);
+  opacity: 0.85;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.k-voto-q {
+  flex: 0 0 40px;
+  width: 40px;
+  min-width: 40px;
+  height: auto;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 0 8px 8px 0;
+  font: 600 16px var(--font-body);
+  text-decoration: none;
+}
+.k-voto.planned .k-voto-strip,
+.k-voto.planned .k-voto-chart,
+.k-voto.planned .k-voto-fan {
+  opacity: 0.75;
+}
+
+/* ---------- VIS-114: one grid for every list of measures — rows 28 px, names 11 px over a 3 px
+   bar, gaps 3 px, the numbers 13 px centred both ways, the side label 20 px (Q-171, Q-173) ---------- */
+.k-box.bands .k-kcell,
+.k-box.bands .k-knums > * {
+  height: 28px;
+  padding: 0 6px;
+}
+.k-box.bands .k-kcells,
+.k-box.bands .k-knums,
+.k-box.bands .k-kcols,
+.k-box.bands .k-kcolumns {
+  gap: 3px;
+}
+.k-box.bands .k-kcell .k-kname {
+  font-size: 11px;
+  line-height: 13px;
+}
+.k-box.bands .k-kcell .k-bar {
+  height: 3px;
+  margin-top: 2px;
+}
+.k-box.bands .k-knums .k-num {
+  font-size: 13px;
+}
+.k-box.bands .k-kcols:not([aria-label="criteri"]) {
+  grid-template-columns: 20px minmax(0, 1fr) 56px;
+}
+.k-box.bands .k-kside {
+  font-size: 11px;
+}
+/* the shut rows' strip (VIS-43 → VIS-113): the bars drawn to the chip's size */
+.k-vsky > .k-voto-bars,
+.k-sky.mini > .k-voto-bars {
+  display: block;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+}
+/* in a band the voto is its own tiles: no tile around it (no card in a card, VIS-04) */
+.k-box.bands .k-bars > .k-voto {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+/* in a plain box it is a line of its own, one gap under the line above (VIS-40) */
+.k-box:not(.bands) .k-voto {
+  margin-top: var(--sp-2);
+}
+
+/* ---------- PAT-106 (Q-175): the run's total at its line's end; the key three tiles spread over
+   the width, each its line's sample and its word (VIS-112) ---------- */
+.k-cuberunline {
+  position: relative;
+  display: block;
+  height: 58px;
+}
+/* round 17: the total in a band of its own between the bars' foot and the line, never on either */
+/* the line under the total, room above and below it (his 1 Dec «spazia meglio») */
+.k-cuberunline > svg {
+  display: block;
+  width: 100%;
+  height: 32px;
+  margin-top: 20px;
+}
+.k-cuberunline .grid {
+  stroke: var(--ink);
+  stroke-opacity: 0.09;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.k-cuberunline > .tot {
+  /* at the run's end, as round 17 drew it */
+  position: absolute;
+  right: 10px;
+  top: 4px;
+  font: 700 12px var(--font-display);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.k-cuberunline > .tot small {
+  font-size: var(--fs-b4);
+  color: var(--muted);
+}
+.k-cuberunline > .tot .s {
+  margin-left: 4px;
+  color: var(--muted);
+}
+.k-cuberunline > .tot .s.up {
+  color: var(--heat-good);
+}
+.k-cuberunline > .tot .s.down {
+  color: var(--heat-bad);
+}
+.k-cubekeys {
+  display: flex;
+  gap: 4px;
+}
+.k-cubekeytile {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 24px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  font-size: 11px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.k-cubekeytile > i {
+  width: 16px;
+  height: 0;
+  border-top: 2px solid var(--fam);
+}
+.k-cubekeytile.plan > i {
+  border-top: 2px dashed color-mix(in srgb, var(--ink) 60%, transparent);
+}
+.k-cubekeytile.last > i {
+  border-top: 2px dotted color-mix(in srgb, var(--ink) 40%, transparent);
+}
+/* the e1RM panel gone (the time chart's Forza holds it): the sets take the whole width */
+.k-cubefocus.solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---------- VIS-115: a thing's lines over time, 7 · 30 · 90 at its left ---------- */
+.k-trend {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+}
+.k-trendwins {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.k-trendwins > .k-chip {
+  flex: 1 1 0;
+  width: 34px;
+  min-width: 34px;
+  height: auto;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  font: 600 13px var(--font-display);
+}
+.k-trendbox {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background:
+    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent), transparent 55%),
+    color-mix(in srgb, var(--ink) 7%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.k-trendbox > svg {
+  display: block;
+}
+.k-trendkey {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 4px;
+}
+.k-trendkey > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.k-trendkey > button[aria-pressed="true"] {
+  text-decoration: underline;
+}
+.k-trendkey > button > i {
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--lc);
+}
+.k-trend .l0 {
+  --lc: var(--muscle-back);
+}
+.k-trend .l1 {
+  --lc: var(--macro-carbs);
+}
+.k-trend .l2 {
+  --lc: var(--herb);
+}
+.k-trend .gr {
+  stroke: var(--ink);
+  stroke-opacity: 0.06;
+}
+.k-trend .wk {
+  stroke: var(--ink);
+  stroke-opacity: 0.08;
+}
+.k-trend .mo {
+  stroke: var(--ink);
+  stroke-opacity: 0.22;
+}
+.k-trend .lb {
+  font: 500 11px var(--font-body);
+  fill: var(--muted);
+}
+.k-trend .lb.mid {
+  text-anchor: middle;
+}
+.k-trend g.dim {
+  opacity: 0.15;
+}
+.k-trend .ln {
+  fill: none;
+  stroke: var(--lc);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.k-trend .ln.dashed {
+  stroke-dasharray: 5 3;
+}
+.k-trend circle {
+  fill: var(--lc);
+  stroke: var(--sheet);
+}
+/* round 16's fault: «record» touched the last bar's number at the right; at the left the
+   warm-ups stand lower */
+.k-cubesets .rec span {
+  right: auto;
+  left: 8px;
+}
+.k-trend .lb.end {
+  text-anchor: end;
+}
+
+/* ---------- round 17, his crops of 1 Dec («cose disallineate e senza tile»), measured on its
+   photo at 360: the cube's view is one ground tile inside the cube, 5 px in, its sets, run and
+   key 8 px inside it (x 10–294, content 18–286); 191 px tall ---------- */
+.k-cubeview {
+  box-sizing: border-box;
+  height: 211px;
+}
+/* his 1 Dec: «una tile per il grafico delle barre, una per quella della linea, tre per la
+   legenda… due tile una sopra l'altra non è necessario»: the cube is the one container; the
+   bars and the run line each a tile of their own in it, the key its three tiles */
+.k-cubeview .k-cubesets,
+.k-cuberunline {
+  border-radius: 8px;
+  background:
+    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent), transparent 55%),
+    color-mix(in srgb, var(--ink) 7%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent);
+}
+/* the bars on a grid every 16 px (round 14), under them */
+.k-cubeview .k-cubesets {
+  padding: 14px 8px 0;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--ink) 9%, transparent) 0 1px,
+      transparent 1px 16px
+    ),
+    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent), transparent 55%),
+    color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.k-cuberunline {
+  box-sizing: border-box;
+  padding: 0 8px;
+}
+/* the time chart on the band's own edge, as the cube and the voto (x 5–299): no row padding,
+   no rule, no ground of its own (it has its tiles) */
+.k-box.bands .k-bars > .k-trend {
+  /* round 17: 8 px from the cube above and the voto below */
+  margin-block: 4px;
+  padding: 0;
+  border-top: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.k-cuberun {
+  grid-template-rows: 58px auto;
 }

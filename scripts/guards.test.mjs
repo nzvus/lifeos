@@ -80,6 +80,19 @@ describe("Claude Code hooks (PAT-91)", () => {
     expect(hook("pre-push", { tool_input: said }, env).status).toBe(0);
   });
 
+  it("blocks a sed -i substitution with no address and no count of one (P-039)", () => {
+    const env = { CLAUDE_PROJECT_DIR: tmp() };
+    const run = (command) => hook("pre-push", { tool_input: { command } }, env).status;
+    // the logged case, 1 Dec: grep -c printed 2 and && went on
+    expect(run("grep -c 'w(15' f.ts && sed -i 's/w(15/w(10/' f.ts")).toBe(2);
+    expect(run("sed -i 's/a/b/' f.ts")).toBe(2);
+    expect(run("sed -i '345s/a/b/' f.ts")).toBe(0);
+    expect(run("sed -i '20{/x/d}' f.ts")).toBe(0);
+    expect(run("[ $(grep -c a f.ts) = 1 ] && sed -i 's/a/b/' f.ts")).toBe(0);
+    expect(run("sed -n 's/a/b/p' f.ts")).toBe(0);
+    expect(run("cat > x.sh <<'E'\nsed -i 's/a/b/' f\nE\necho ok")).toBe(0);
+  });
+
   it("refuses once a reply that waits for CI", () => {
     const env = { CLAUDE_PROJECT_DIR: tmp() };
     const waits = {

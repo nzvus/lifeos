@@ -164,6 +164,8 @@ const PART_WORDS: Record<string, string> = {
   volume: "volume",
   effort: "sforzo",
   rests: "recuperi",
+  holding: "tenuta",
+  constancy: "costanza",
 };
 /** A tile's name where the whole one is cut at 320 px (his §304 «yc»: «progressione» → «progressi»). */
 const PART_SHORT: Record<string, string> = { progression: "progressi" };
@@ -271,7 +273,11 @@ export function sessionBox(
                 ? "sforzo (nessun RIR)"
                 : k === "rests"
                   ? "recuperi (non cronometrati)"
-                  : (PART_WORDS[k] ?? k) + " (mancano i dati)",
+                  : k === "holding"
+                    ? "tenuta (meno di due serie allo stesso carico)"
+                    : k === "constancy"
+                      ? "costanza (nessuna sessione nelle 12 settimane prima)"
+                      : (PART_WORDS[k] ?? k) + " (mancano i dati)",
             ),
             how: "/oggi/andamento/come-valutiamo?modello=session",
           },

@@ -37,6 +37,10 @@ Where a line below disagrees with them, they win (the lines below are 14–20 No
    screen is shown as photos with a recommendation, «yc» approves it: «ap yc significa che approvo
    tutto quello che mi hai detto e consigliato» (his words, 14 Nov). A refusal at a stop goes
    back to the study with options, never to a build the same day (29 Nov, the gym).
+   A refused round counts: at the second refused round of one element the next reply is a
+   study of the whole (where it sits, its parts, a pick), never another round (W-41, 30 Nov).
+   An option touching a shared kit piece is drawn in ≥ 3 of its places, at the kit's own
+   sizes — never shrunk by a CSS transform (W-40, 30 Nov).
 4. **Say what a change keeps.** Every proposal lists the IDs below it follows and the ones it
    asks to change. An ID it would break is named, never silently dropped. When he names an
    existing piece as the model («gli stessi criteri delle macro», 19 Nov; «dovrebbe riutilizzare
@@ -48,6 +52,11 @@ Where a line below disagrees with them, they win (the lines below are 14–20 No
    on the photos at 320 (text cut or spilling, free text outside a tile, repeated info, a mark
    without its word, what breaks an ID above), **fixed** before he sees it; only what cannot
    be fixed without his pick is named (30 Nov: a band shown against its own priority table).
+   A build of a design he approved is first measured against the approved round's photo, not
+   against the spec lines that summarise it: both at the same width side by side, every
+   piece's box from the DOM against the round's edges; each difference fixed, or named with
+   the later answer of his that decided it (1 Dec, twice: «hai buttato le cose dei round?»,
+   «cose disallineate e senza tile… una differenza vera e propria»).
 
 ## What lifeos is
 - One person's app to log and understand the day; everything is a voce in time, judged against

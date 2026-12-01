@@ -387,9 +387,7 @@ export function measureConformity() {
   }
 
   // row: a row of tiles fills its width (W-12): as wide as its parent, its tiles to its end
-  for (const r of main.querySelectorAll(
-    ".k-hrow, .k-fillrow, .k-ctiles, .k-ftiles, .k-cubetiles",
-  )) {
+  for (const r of main.querySelectorAll(".k-hrow, .k-fillrow, .k-ftiles, .k-cubetiles")) {
     if (!shown(r) || r.closest(".k-sheet")) continue;
     const rb = r.getBoundingClientRect();
     const p = r.parentElement!;

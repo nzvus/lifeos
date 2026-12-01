@@ -14,6 +14,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { curve } from "./curve";
 import { F } from "./format";
 import type { HeatLevel } from "./nutrient-rows";
+import { Trend, type TrendData } from "./Trend";
 import { Verdict } from "./Verdict";
 
 export type CubeSet = {
@@ -70,6 +71,8 @@ export type CubeSession = {
 
 export type CubeData = {
   parts: CubePart[];
+  /** Its time chart (VIS-115), under the cube: then «Nel tempo» is not a cut (PAT-106). */
+  trend?: TrendData;
   groups: CubeGroup[];
   sessions: CubeSession[];
   words: {
@@ -200,22 +203,28 @@ export function Cube({ d, start, onPick, onSet, mark }: { d: CubeData } & CubeHa
       row.scrollLeft =
         key.offsetLeft - row.offsetLeft - (row.clientWidth - key.offsetWidth) / 2;
   }, [lit]);
-  return (
+  // one part (an esercizio's box): «Per esercizio» would say nothing new; a time chart under
+  // it: «Nel tempo» would repeat it (rule 03, PAT-106); one cut left: no chips at all
+  const cuts = CUTS.filter(
+    (c) => (c !== "parts" || d.parts.length > 1) && (c !== "time" || !d.trend),
+  );
+  const cube = (
     <div className={"k-cube" + (picked || grp ? " zoom" : "")}>
-      <div className="k-hrow k-cubecuts" role="group">
-        {/* one part (an esercizio's box): «Per esercizio» would say nothing new */}
-        {CUTS.filter((c) => c !== "parts" || d.parts.length > 1).map((c) => (
-          <button
-            key={c}
-            type="button"
-            className="k-chip"
-            aria-pressed={cut === c}
-            onClick={() => setCut(c)}
-          >
-            {d.words[c]}
-          </button>
-        ))}
-      </div>
+      {cuts.length > 1 && (
+        <div className="k-hrow k-cubecuts" role="group">
+          {cuts.map((c) => (
+            <button
+              key={c}
+              type="button"
+              className="k-chip"
+              aria-pressed={cut === c}
+              onClick={() => setCut(c)}
+            >
+              {d.words[c]}
+            </button>
+          ))}
+        </div>
+      )}
       {/* the view is keyed by what it shows: a pick zooms it in again */}
       <div className="k-cubeview" key={cut + ":" + (lit ?? grp ?? "")}>
         {cut === "sets" &&
@@ -251,6 +260,14 @@ export function Cube({ d, start, onPick, onSet, mark }: { d: CubeData } & CubeHa
         </div>
       )}
     </div>
+  );
+  return d.trend ? (
+    <>
+      {cube}
+      <Trend d={d.trend} />
+    </>
+  ) : (
+    cube
   );
 }
 
@@ -291,8 +308,9 @@ const toDo = (p: CubePart) =>
 
 type CutProps = { d: CubeData; on: (p: CubePart) => boolean; pick: (k: string) => void };
 
-/** The three runs of work — done solid, planned dashed, the last time faint — with their totals
- * and the change against the plan. */
+/** The three runs of work — done solid, planned dashed, the last time faint — the total at the
+ * line's end with today against the last time (else the plan), then the key: three tiles spread
+ * over the width, each its line's sample and its word (PAT-106, VIS-112; his Q-175). */
 function Run({ d, parts }: { d: CubeData; parts: readonly CubePart[] }) {
   const sets = parts.map((p) => p.sets);
   const plans = parts.map((p) => p.plan);
@@ -303,84 +321,57 @@ function Run({ d, parts }: { d: CubeData; parts: readonly CubePart[] }) {
   const plan = work(plans.flat());
   const last = work(lasts.flat());
   const max = Math.max(done, plan, last, 1);
-  const n = sets.flat().filter((x) => !x.warmup && !x.planned).length;
-  const records = sets.flat().filter((x) => x.record).length;
   // nothing done yet: no «−100 %» against a plan that has only begun
-  const vs = (than: number) => (than > 0 && done > 0 ? (done - than) / than : null);
+  const than = last > 0 ? last : plan;
+  const vs = than > 0 && done > 0 ? (done - than) / than : null;
+  const keys = [
+    { kind: "done", word: d.words.done },
+    ...(plan > 0 ? [{ kind: "plan", word: d.words.plan }] : []),
+    ...(last > 0 ? [{ kind: "last", word: d.words.last }] : []),
+  ];
   return (
     <div className="k-cuberun">
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <path className="last" d={line(lasts)} />
-        <path className="plan" d={line(plans)} />
-        <path className="done" d={line(sets)} />
-      </svg>
-      {/* the three runs as tiles in one sideways row (his §290: «fatto, l'ultima volta e
-          previsto in tile scorrevoli informative su una riga»): each its line's stroke, its
-          total, and what it says — the sets done, today against it */}
-      <div className="k-hrow k-cuberuns" role="group">
-        <RunTile kind="done" word={d.words.done} total={done} unit={d.words.ton}>
-          {n + " " + d.words.count}
-        </RunTile>
-        {plan > 0 && (
-          <RunTile
-            kind="plan"
-            word={d.words.plan}
-            total={plan}
-            unit={d.words.ton}
-            vs={vs(plan)}
-          />
-        )}
-        {last > 0 && (
-          <RunTile
-            kind="last"
-            word={d.words.last}
-            total={last}
-            unit={d.words.ton}
-            vs={vs(last)}
-          />
-        )}
-        {records > 0 && (
-          <span className="k-cuberuntile record">
-            <span className="w">{d.words.record}</span>
-            <b>{records}</b>
+      <span className="k-cuberunline">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          {/* its grid (his 1 Dec «metti delle griglie sotto»): a quarter of the most work
+              across, a line at each set along */}
+          {[25, 50, 75].map((y) => (
+            <line key={"h" + y} x1="0" x2="100" y1={y} y2={y} className="grid" />
+          ))}
+          {Array.from(
+            { length: Math.max(count(sets), count(plans), count(lasts)) - 1 },
+            (_, i) => {
+              const x =
+                ((i + 1) / Math.max(count(sets), count(plans), count(lasts))) * 100;
+              return (
+                <line key={"v" + i} x1={x} x2={x} y1="0" y2="100" className="grid" />
+              );
+            },
+          )}
+          <path className="last" d={line(lasts)} />
+          <path className="plan" d={line(plans)} />
+          <path className="done" d={line(sets)} />
+        </svg>
+        {done > 0 && (
+          <span className="tot">
+            {k(done)} <small>{d.words.ton}</small>
+            {vs != null && (
+              <span className={"s" + tone(vs)}>
+                {(vs >= 0 ? "▲ " : "▼ ") + F.n(Math.abs(Math.round(vs * 100)), 0) + " %"}
+              </span>
+            )}
           </span>
         )}
+      </span>
+      <div className="k-cubekeys" role="group">
+        {keys.map((x) => (
+          <span key={x.kind} className={"k-cubekeytile " + x.kind}>
+            <i aria-hidden="true" />
+            {x.word}
+          </span>
+        ))}
       </div>
     </div>
-  );
-}
-
-/** One run as a tile: its stroke, its word, its total, today against it (or what it holds). */
-function RunTile({
-  kind,
-  word,
-  total,
-  unit,
-  vs,
-  children,
-}: {
-  kind: "done" | "plan" | "last";
-  word: string;
-  total: number;
-  unit: string;
-  vs?: number | null;
-  children?: string;
-}) {
-  return (
-    <span className={"k-cuberuntile " + kind}>
-      <span className="w">
-        <i aria-hidden="true" />
-        {word}
-      </span>
-      <b>
-        {k(total)} <small>{unit}</small>
-      </b>
-      {vs != null ? (
-        <span className={"s" + tone(vs)}>{F.signed(Math.round(vs * 100), "%")}</span>
-      ) : (
-        children && <span className="s">{children}</span>
-      )}
-    </span>
   );
 }
 
@@ -506,7 +497,7 @@ function Focus({
       : {};
   return (
     <>
-      <div className={"k-cubefocus" + hue(p.hue)}>
+      <div className={"k-cubefocus" + hue(p.hue) + (d.trend ? " solo" : "")}>
         <div className="k-cubesets wide" role="img" aria-label={p.name}>
           <span className="rec" style={{ bottom: yOf(1) }}>
             <span>{d.words.record}</span>
@@ -557,11 +548,14 @@ function Focus({
             </Col>
           ))}
         </div>
-        <span className="k-cubeover">
-          <span className="nm">{d.words.e1rm}</span>
-          <Best p={p} />
-          <Over p={p} />
-        </span>
+        {/* the e1RM over time: the time chart's Forza line holds it (VIS-115, rule 03) */}
+        {!d.trend && (
+          <span className="k-cubeover">
+            <span className="nm">{d.words.e1rm}</span>
+            <Best p={p} />
+            <Over p={p} />
+          </span>
+        )}
       </div>
       <Run d={d} parts={[p]} />
     </>

@@ -70,8 +70,8 @@ export {
 } from "./Cube";
 export { Field, type FieldOption, type FieldProps } from "./Field";
 export { KCAL, MICRO, Nutrients, NutrientsL0 } from "./Nutrients";
-export { CriteriaTiles, type CriteriaData, type CriteriaFilter } from "./Criteria";
-export { CriteriaPick } from "./CriteriaPick";
+export { Voto, VotoBars, type CriteriaData, type CriteriaFilter } from "./Voto";
+export { Trend, type TrendData } from "./Trend";
 export { Forms, type FormItem, type FormLook } from "./Forms";
 export { MeasureTree, MeasureDays, type MNode } from "./MeasureTree";
 export { MeasureView, measureLabel, type MeasureViewSpec } from "./MeasureView";

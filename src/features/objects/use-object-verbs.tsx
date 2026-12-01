@@ -30,6 +30,13 @@ export type ExerciseView = {
   start: string | null;
   /** That session's voto, as the gym judges it (`readExerciseVoti`, one truth with the row's). */
   voto: BoxEntry["score"] | null;
+  /** Its sessions over time for the chart under the cube (VIS-115); null under two. */
+  trend: {
+    days: string[];
+    forza: (number | null)[];
+    volume: number[];
+    voto: (number | null)[];
+  } | null;
 };
 
 export type Answer =

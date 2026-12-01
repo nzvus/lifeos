@@ -12,6 +12,7 @@ import { readEntryWithDays } from "@/core/entries";
 import { logicalDay } from "@/core/engines/time";
 import { readExerciseLog, readExercises } from "@/core/training";
 import { cubeOfExercise } from "@/features/training/session-cube";
+import { exerciseTrend } from "@/features/training/exercise-trend";
 import { readExerciseVoti, readSessionViews } from "@/features/training/session-score";
 import type { ExerciseView } from "@/features/objects/use-object-verbs";
 
@@ -24,10 +25,9 @@ export async function exerciseView(
   const db = await getDb();
   const known = await ownerClock();
   let id = sessionId;
-  if (!id) {
-    const log = await readExerciseLog(db, owner, exerciseId);
-    id = (log.get(exerciseId) ?? []).find((s) => s.sessionId)?.sessionId ?? undefined;
-  }
+  // its whole log: the last session when none is picked, and the time chart (VIS-115)
+  const log = (await readExerciseLog(db, owner, exerciseId)).get(exerciseId) ?? [];
+  if (!id) id = log.find((s) => s.sessionId)?.sessionId ?? undefined;
   if (!id) return null;
   const read = await readEntryWithDays(db, owner, id, { known });
   if (!read) return null;
@@ -47,7 +47,11 @@ export async function exerciseView(
   const v = views.get(read.item.id);
   if (!v) return null;
   const cube = cubeOfExercise(v.cube, exerciseId);
-  const voto =
-    (voti.get(exerciseId) ?? []).find((x) => x.sessionId === id)?.score ?? null;
-  return { day: read.item.day, cube, start: cube?.parts[0]?.key ?? null, voto };
+  const mine = voti.get(exerciseId) ?? [];
+  const voto = mine.find((x) => x.sessionId === id)?.score ?? null;
+  const trend = exerciseTrend(
+    log,
+    new Map(mine.map((x) => [x.sessionId, x.score.value ?? null])),
+  );
+  return { day: read.item.day, cube, start: cube?.parts[0]?.key ?? null, voto, trend };
 }

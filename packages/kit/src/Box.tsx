@@ -12,12 +12,11 @@
  * the same for `acts`, the row's actions (tick, skip) in its trail.
  */
 import { NumUnit } from "./NumUnit";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Glyph } from "./Glyph";
 import { HoldHead } from "./HoldHead";
 import type { GlyphOf } from "./glyph";
-import { type CriteriaData } from "./Criteria";
-import { CriteriaPick } from "./CriteriaPick";
+import { Voto, VotoBars, type CriteriaData } from "./Voto";
 import { F, MET, PART, type State } from "./format";
 
 export type BoxEntry = {
@@ -171,18 +170,8 @@ export function Box({
         }
       >
         <span className="k-vsky" aria-hidden="true">
-          {sc.parts.map((q) => (
-            <span key={q.name} className="col" style={{ flexGrow: q.weight }}>
-              <span
-                className="fill"
-                style={{
-                  height: Math.round(q.score * 100) + "%",
-                  background: band(q.score * 100),
-                }}
-              />
-            </span>
-          ))}
-          <span className="ln" style={{ bottom: MET + "%" }} />
+          {/* VIS-43 → VIS-113's shut state: the bars strip on the one zoom */}
+          <VotoBars parts={sc.parts} W={60} H={30} small />
         </span>
         <span className="n" aria-hidden="true">
           {/* The number in its band's colour, no word (his 13 and 15 Nov, PAT-98): the
@@ -197,7 +186,7 @@ export function Box({
   const parts =
     e.score && e.score.value !== null ? (
       // every voto's criterion can be picked, with what it measures and against what (his §298)
-      <CriteriaPick data={e.score} planned={!!e.planned} />
+      <Voto data={e.score} planned={!!e.planned} />
     ) : null;
   const allDoors: BoxDoor[] = levels
     ? [
@@ -281,24 +270,7 @@ export function Box({
       {dense && !expanded && e.score && e.score.parts.length > 0 && (
         // A row's score: the board's mini skyline, beside its value.
         <span className="k-sky mini" aria-hidden="true">
-          {e.score.parts.map((q) => (
-            <span
-              key={q.name}
-              className="col"
-              style={
-                {
-                  flexGrow: q.weight,
-                  "--mix": Math.round(22 + q.score * 40) + "%",
-                } as CSSProperties
-              }
-            >
-              <span
-                className="fill"
-                style={{ height: Math.round(q.score * 100) + "%" }}
-              />
-            </span>
-          ))}
-          <span className="line" />
+          <VotoBars parts={e.score.parts} W={60} H={30} small />
         </span>
       )}
       {dense && !expanded && e.score && e.score.value !== null && (
@@ -505,7 +477,7 @@ export function Box({
             </div>
             {!shut && e.meta && <span className="k-meta k-sub">{e.meta}</span>}
           </div>
-          {expanded && !votoElsewhere && parts && <div className="k-voto">{parts}</div>}
+          {expanded && !votoElsewhere && parts}
           {shut && e.strip && e.strip.length > 0 && (
             // Closed: one line and its strip (for a meal, where its energy comes from).
             <div className="k-ribbon k-lvstrip">

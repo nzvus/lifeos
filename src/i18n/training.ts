@@ -119,6 +119,8 @@ export const training = {
       volume: "fai tutte le serie previste",
       effort: "segna il RIR sull’ultima serie di ogni esercizio",
       rests: "tieni le pause vicine a quelle previste",
+      holding: "allunga la pausa prima dell’ultima serie",
+      constancy: "rimettilo nella settimana come di solito",
     },
     later: "Dopo",
     skip: "Salta",
@@ -168,6 +170,14 @@ export const training = {
       misure: "Le sue misure",
       trend: "Andamento",
       trendFew: (n: number) => n + " su 3",
+      /** Its time chart (VIS-115): its lines, its windows. */
+      chart: {
+        name: "Forza, volume e voto nel tempo",
+        forza: "Forza",
+        volume: "Volume",
+        voto: "Voto",
+        window: "ultimi {n} giorni",
+      },
       stable: "stabile",
       perMonth: (pct: string) => pct + " al mese",
       record: "Record",
