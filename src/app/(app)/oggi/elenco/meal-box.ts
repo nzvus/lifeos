@@ -199,3 +199,47 @@ export function withWhy<S extends { parts: { key?: string; why?: string }[] }>(
     }),
   };
 }
+
+type Judged = {
+  key: string;
+  name: string;
+  score?: {
+    value: number | null;
+    parts: { key?: string; name: string; score: number }[];
+  };
+};
+
+/**
+ * Each marca's voto read against the best of the others (VIS-113: hatched where it is higher;
+ * the W-41 study: «another marca»), keyed by marca; one marca alone has nothing to read against.
+ */
+export function againstBest<T extends Judged>(
+  all: T[],
+): Record<string, Omit<T, "key" | "name">> {
+  return Object.fromEntries(
+    all.map(({ key, name: _name, ...own }) => {
+      const best = all
+        .filter((o) => o.key !== key && o.score?.value != null)
+        .sort((a, b) => b.score!.value! - a.score!.value!)[0];
+      const s = own.score;
+      return [
+        key,
+        s && best?.score
+          ? {
+              ...own,
+              score: {
+                ...s,
+                compare: {
+                  label: best.name,
+                  value: best.score.value!,
+                  scores: Object.fromEntries(
+                    best.score.parts.map((q) => [q.key ?? q.name, q.score]),
+                  ),
+                },
+              },
+            }
+          : own,
+      ];
+    }),
+  ) as Record<string, Omit<T, "key" | "name">>;
+}

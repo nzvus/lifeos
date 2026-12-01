@@ -20,7 +20,7 @@ import { readMicroTargets } from "@/core/day";
 import { readTargetsFor } from "@/core/energy";
 import { foodScore } from "@/features/day/score";
 import { foodPerEuro, valueRefOf } from "@/features/day/value";
-import { estimatesOf, linesData, mealBox, withWhy } from "./meal-box";
+import { againstBest, estimatesOf, linesData, mealBox, withWhy } from "./meal-box";
 import { originWord } from "@/i18n/food";
 import { ingredientGroups, pastoKin, type KinLink } from "@/features/library/kin";
 import type { FoodChoice, RecipeChoice } from "@/core/food/choices";
@@ -239,12 +239,14 @@ export async function readLibrary(
         ...(used.length ? { usedIn: used } : {}),
         ...(odd.length ? { doubts: odd } : {}),
       },
-      // its voto's «valore» from its cheapest priced pack (his Q-55 (a))
-      products: Object.fromEntries(
-        (r.products ?? []).map((p) => [
-          p.key,
-          judge(p.key, cheapest(p.values, p.id), id, r.of?.["group"]),
-        ]),
+      // its voto's «valore» from its cheapest priced pack (his Q-55 (a)); each marca read
+      // against the best of the others (VIS-113, the W-41 study: «another marca»)
+      products: againstBest(
+        (r.products ?? []).map((p) => ({
+          key: p.key,
+          name: p.name,
+          ...judge(p.key, cheapest(p.values, p.id), id, r.of?.["group"]),
+        })),
       ),
     } satisfies FoodView;
   };

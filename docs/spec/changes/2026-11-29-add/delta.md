@@ -166,7 +166,10 @@ mini skyline (`Box.tsx` miniVoto). Kit: `Voto` (VIS-113, VIS-114) built 1 Dec, s
   40–70 the next 30 %, 70–100 the outer 45 % (his «equalizzati», Q-173); wedges and bars
   flat, one gradient, one shadow (0 4 8 px, 35 %); the ottimo line (70) one crisp light
   line, 2 px, over the fill, the 40 a faint dash (Q-173, Q-174); a comparison hatched only
-  where higher, its edge alone where lower; each criterion's icon inside its own sector —
+  where higher, its edge alone where lower, said by a key under the chart (VIS-112: «meglio» ·
+  «peggio», only those drawn · the other named once with its voto); a marca is read against the
+  best of its other marche (the W-41 study, 1 Dec), a pasto against its day not yet
+  (W-25); each criterion's icon inside its own sector —
   on the fill where it fits, else in the sector's empty part in its colour (Q-171, Q-174).
   **Under it**: a detached side column (fan · the number · bars) as tall as the grid
   (Q-174); the number tile filled from the bottom by a wave to its percentage, in its

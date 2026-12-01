@@ -111,6 +111,23 @@ describe("Voto — one element for every voto (VIS-113)", () => {
     expect(h.match(/k-voto-morefill/g)).toHaveLength(1);
     expect(h.match(/k-voto-lessfill/g)).toHaveLength(1);
   });
+  it("a comparison says what it is: its key names the other and its voto (VIS-113, VIS-112)", () => {
+    const h = renderToStaticMarkup(
+      <Voto
+        data={{
+          ...meal,
+          compare: { label: "Lidl", value: 60, scores: { density: 0.5, limits: 0.8 } },
+        }}
+        initialOpen
+      />,
+    );
+    expect(h).toContain(">meglio<");
+    expect(h).toContain(">peggio<");
+    expect(h).toContain("Lidl 60");
+    expect(renderToStaticMarkup(<Voto data={meal} initialOpen />)).not.toContain(
+      "k-voto-cmp",
+    );
+  });
   it("a Box opened shows its voto shut; a shut row keeps the strip (VIS-43)", () => {
     const open = renderToStaticMarkup(
       <Box

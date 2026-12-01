@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mealBox, withWhy } from "./meal-box";
+import { againstBest, mealBox, withWhy } from "./meal-box";
 import type { FoodChoice, RecipeChoice } from "@/core/food/choices";
 
 describe("a food voto's criteria say what «Come valutiamo» says (his §195, §241 (h))", () => {
@@ -52,5 +52,28 @@ describe("a pasto's cost uses the pack named on its line (his Q-53 (a))", () => 
   it("200 g at the marca's 20 c/100 g = 0,40 €; on its 1 kg pack at 40 c/100 g = 0,80 €", () => {
     expect(cost()).toBe("≈ 0,40 €");
     expect(cost("kg")).toBe("≈ 0,80 €");
+  });
+});
+
+describe("each marca read against the best of the others (VIS-113)", () => {
+  const m = (key: string, value: number | null, d: number) => ({
+    key,
+    name: key.toUpperCase(),
+    data: 1,
+    score: { value, parts: [{ key: "density", name: "densità", score: d }] },
+  });
+  it("the best other marca, its name and its criteria; one alone has none", () => {
+    const r = againstBest([m("a", 70, 0.7), m("b", 80, 0.9), m("c", 60, 0.5)]);
+    expect(r["a"]!.score!).toMatchObject({
+      compare: { label: "B", value: 80, scores: { density: 0.9 } },
+    });
+    expect(r["b"]!.score!).toMatchObject({ compare: { label: "A", value: 70 } });
+    expect(r["a"]!.data).toBe(1);
+    expect("key" in r["a"]!).toBe(false);
+    expect(againstBest([m("a", 70, 0.7)])["a"]!.score).not.toHaveProperty("compare");
+  });
+  it("a marca with no voto is never the one read against", () => {
+    const r = againstBest([m("a", 70, 0.7), m("b", null, 0.9)]);
+    expect(r["a"]!.score).not.toHaveProperty("compare");
   });
 });

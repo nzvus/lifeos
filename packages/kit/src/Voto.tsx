@@ -411,6 +411,35 @@ export function VotoBars({
 }
 
 /** The number tile, filled from the bottom by a wave to its percentage (Q-175). */
+/**
+ * What the hatch and the red edge mean, and against what (VIS-113, VIS-112): the cube's key
+ * tiles spread over the width — better, worse (only those drawn), then the other named once with its voto (rule 03).
+ */
+function CompareKey({
+  parts,
+  c,
+}: {
+  parts: Part[];
+  c: NonNullable<CriteriaData["compare"]>;
+}) {
+  const d = parts.map((q) => (c.scores[q.k] ?? q.score) - q.score);
+  const keys = [
+    ...(d.some((x) => x > 0.005) ? [{ kind: "more", word: "meglio" }] : []),
+    ...(d.some((x) => x < -0.005) ? [{ kind: "less", word: "peggio" }] : []),
+    { kind: "num", word: c.label + " " + F.n(c.value, 0) },
+  ];
+  return (
+    <div className="k-cubekeys k-voto-cmp" role="group">
+      {keys.map((x) => (
+        <span key={x.kind} className={"k-cubekeytile " + x.kind}>
+          {x.kind !== "num" && <i aria-hidden="true" />}
+          {x.word}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 function NumberTile({ value, big = false }: { value: number; big?: boolean }) {
   const yv = 100 - value;
   const wave = `M0 ${yv} C 7 ${yv - 4}, 13 ${yv - 4}, 20 ${yv} S 33 ${yv + 4}, 40 ${yv}`;
@@ -560,6 +589,7 @@ export function Voto({
           />
         </span>
       )}
+      {!list && data.compare && <CompareKey parts={parts} c={data.compare} />}
       <div className="k-voto-body" style={{ height: gridH }}>
         <div className="k-voto-side">
           {fan && (
