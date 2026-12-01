@@ -389,4 +389,55 @@ describe("core/verbs: one function per verb (PAT-24, MOD-20)", () => {
     ]);
     expect((await readObject(db, a, "tracker", id))?.archived).toBe(true);
   });
+
+  it("a pasto that is only another's genitore is deleted, the child keeps its foods; a cibo in a pasto is refused (W-28, Q-117 (a))", async () => {
+    const mk = async (catalog: string, name: string) =>
+      (
+        (await db
+          .insert(s.catalogItems)
+          .values({ userId: a.id, catalog, name })
+          .returning({ id: s.catalogItems.id })) as [{ id: string }]
+      )[0].id;
+    const line = (
+      itemId: string,
+      position: number,
+      partItemId: string,
+      quantity: string,
+    ) =>
+      db
+        .insert(s.catalogParts)
+        .values({ userId: a.id, itemId, position, partItemId, quantity });
+    const rice = await mk("food", "Riso (W-28)");
+    const oil = await mk("food", "Olio (W-28)");
+    const base = await mk("recipe", "Riso in bianco (W-28)");
+    await line(base, 0, rice, "80");
+    await line(base, 1, oil, "10");
+    const child = await mk("recipe", "Riso e olio doppio (W-28)");
+    await line(child, 0, base, "2");
+    const parts = async (id: string) =>
+      (await db.select().from(s.catalogParts).where(eq(s.catalogParts.itemId, id)))
+        .map((p) => [p.partItemId, Number(p.quantity)])
+        .sort();
+
+    // a cibo held by a pasto: refused, the pasto untouched
+    expect(await act(db, a, "delete", "food", rice, {})).toMatchObject({
+      ok: false,
+      refused: "in_use",
+    });
+    expect(await parts(base)).toEqual(
+      [
+        [rice, 80],
+        [oil, 10],
+      ].sort(),
+    );
+    // the genitore goes; its foods × 2 are now the child's own
+    ok(await act(db, a, "delete", "recipe", base, {}));
+    expect((await item(base)).deletedAt).not.toBeNull();
+    expect(await parts(child)).toEqual(
+      [
+        [rice, 160],
+        [oil, 20],
+      ].sort(),
+    );
+  });
 });

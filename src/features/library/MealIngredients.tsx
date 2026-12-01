@@ -17,7 +17,12 @@ const w = food.meal.ingredients;
 const ADDED = 100;
 
 type Groups = NonNullable<NonNullable<LibraryRow["meal"]>["ingredients"]>;
-type Line = { f: MealFood; parents: { tone: number; q: number }[]; own: number };
+type Line = {
+  f: MealFood;
+  /** Each genitore bringing it: its share, and whether it is a stored line (W-28). */
+  parents: { tone: number; q: number; id: string; stored: boolean }[];
+  own: number;
+};
 
 /** Each food once: what each parent brings (by its tone) and what is its own. Pure. */
 export function ingredientLines(g: Groups): Line[] {
@@ -28,7 +33,8 @@ export function ingredientLines(g: Groups): Line[] {
     return l;
   };
   g.parents.forEach((p, tone) => {
-    for (const f of p.foods) line(f).parents.push({ tone, q: f.quantity });
+    for (const f of p.foods)
+      line(f).parents.push({ tone, q: f.quantity, id: p.id, stored: !!p.stored });
   });
   for (const f of g.own) line(f).own += f.quantity;
   return [...by.values()];
@@ -80,6 +86,27 @@ export function MealIngredients({
     };
   });
   const byKey = new Map(lines.map((l) => [l.f.key, l]));
+  // what the pasto stores for a food: the total less what its stored genitori bring (a genitore
+  // only found by MOD-23's rule is not a line: its share is in the pasto's own line)
+  const fromStored = (l: Line) =>
+    l.parents.filter((p) => p.stored).reduce((a, p) => a + p.q, 0);
+  const storedNow = (l: Line) => l.own + from(l) - fromStored(l);
+  /**
+   * A food set to a total (0: taken out). Under what its stored genitori bring, they are let go
+   * first — their foods become the pasto's own, the link ends (his W-28, Q-117 (a), 30 Nov) —
+   * then the food takes the total. No «Annulla» for a genitore let go: «+ genitore» brings it back.
+   */
+  async function setTotal(l: Line, total: number) {
+    const holding = l.parents.filter((p) => p.stored);
+    if (total < fromStored(l) - 0.05 && holding.length > 0) {
+      if (!server.detach) return;
+      for (const p of holding) if (!(await server.detach(id, p.id))) return;
+      await server.food(id, l.f.key, total > 0.05 ? +total.toFixed(1) : null);
+      return;
+    }
+    const own = total - fromStored(l);
+    void change(l.f.key, own > 0.05 ? +own.toFixed(1) : null, storedNow(l));
+  }
   // a line's own amount set or taken out, then «Salvato · Annulla»: the old amount back (PAT-21)
   async function change(key: string, to: number | null, was: number) {
     if (!(await server.food(id, key, to))) return;
@@ -141,15 +168,11 @@ export function MealIngredients({
       }
       onSet={(key, total) => {
         const l = byKey.get(key);
-        if (!l) return;
-        // the pasto's own part is the rest; never below what its parents bring
-        const own = total - from(l);
-        if (own < -0.05) return;
-        void change(key, own > 0.05 ? +own.toFixed(1) : null, l.own);
+        if (l) void setTotal(l, total);
       }}
       onRemove={(key) => {
-        const own = byKey.get(key)?.own ?? 0;
-        if (own > 0) void change(key, null, own);
+        const l = byKey.get(key);
+        if (l) void setTotal(l, 0);
       }}
     />
   );

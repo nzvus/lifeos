@@ -240,3 +240,47 @@ it("a pasto's line names a pack of its marca; another marca's pack never (his Q-
   expect(await setRecipeFoodBrand(db, a, bowl, rice + ":" + lidl, lidl, null)).toBe(true);
   expect(await parts()).toEqual([{ key: rice + ":" + lidl, quantity: "80.00" }]);
 });
+
+it("a stored parent let go: its foods × k become the child's own, the totals unchanged (W-28, Q-117 (a))", async () => {
+  const { addParent, setParentK, detachParent } = await import("./kin");
+  const oat = await item("food", "Avena (W-28)");
+  const milk = await item("food", "Latte di soia");
+  const berry = await item("food", "Mirtilli");
+  const base = await item("recipe", "Porridge base");
+  await part(base, 0, oat, "50");
+  await part(base, 1, milk, "200");
+  const child = await item("recipe", "Porridge ai mirtilli");
+  await part(child, 0, berry, "40");
+  await part(child, 1, oat, "10");
+  expect(await addParent(db, a, child, base)).toBe(true);
+  expect(await setParentK(db, a, child, base, 1.5)).toBe(true);
+
+  const foods = await readFoodChoices(db, a, "2026-11-21");
+  const read = async () =>
+    (await readRecipeChoices(db, a, "2026-11-21", foods)).find(
+      (r) => r.recipeId === child,
+    )!;
+  const q = (r: Awaited<ReturnType<typeof read>>) =>
+    r.parts.map((p) => [p.key, Number(p.quantity)]).sort();
+  const before = await read();
+  expect(q(before)).toEqual(
+    [
+      [berry, 40],
+      [oat, 85], // 10 own + 50 × 1,5
+      [milk, 300],
+    ].sort(),
+  );
+
+  expect(await detachParent(db, a, child, base)).toBe(true);
+  const after = await read();
+  expect(q(after)).toEqual(q(before));
+  // the link stored is gone (a link found by the rule may still show: not his to delete)
+  const stored = await db.select().from(s.catalogParts);
+  expect(stored.some((p) => p.itemId === child && p.partItemId === base)).toBe(false);
+  // one line per food: the oats summed, not twice
+  expect(stored.filter((p) => p.itemId === child && p.partItemId === oat)).toHaveLength(
+    1,
+  );
+  // not a stored parent: nothing to let go
+  expect(await detachParent(db, a, child, base)).toBe(false);
+});

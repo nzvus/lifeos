@@ -158,7 +158,14 @@ export type LibraryRow = {
     kin?: MealKin;
     /** Its foods for the «Ingredienti» band (§169): each parent's, then its own, edited in place. */
     ingredients?: {
-      parents: { id: string; name: string; k: number; foods: MealFood[] }[];
+      /** `stored`: a line of the pasto (its foods not its own); else found by MOD-23's rule. */
+      parents: {
+        id: string;
+        name: string;
+        k: number;
+        stored?: boolean;
+        foods: MealFood[];
+      }[];
       own: MealFood[];
     };
   };
