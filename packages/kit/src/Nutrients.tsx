@@ -94,7 +94,17 @@ export function Nutrients({
   // The wide cells (his §191): each on its own row, first, in order; the rest share one row,
   // the kcal a little wider so its number never wraps (§187). The picked one is in its colour,
   // the others wide because of a picked criterion in a neutral light.
-  const wide = cells?.wide ?? (picked ? [picked] : []);
+  // the kcal first, a thin whole row holding its parts, as the voto's total (W-40 zone 4)
+  const wide = [
+    ...(inline && onPick && energy ? [KCAL] : []),
+    ...(cells?.wide ?? (picked ? [picked] : [])).filter((k) => k !== KCAL),
+  ];
+  // zuccheri under carboidrati, saturi under grassi («/», W-40 zone 4); sale a cell of its own
+  const under: Record<string, (typeof limits)[number] | undefined> = {
+    carbs: limits.find((l) => l.key === "sugars"),
+    fat: limits.find((l) => l.key === "sat"),
+  };
+  const salt = limits.find((l) => l.key === "salt");
   const keys = [
     ...(onPick && energy ? [KCAL] : []),
     ...macros.map((m) => m.key as string),
@@ -161,7 +171,10 @@ export function Nutrients({
       {main && inline && (
         <div
           className={"k-ninline" + (onPick ? " rows" : "")}
-          {...(wide.length > 0 ? { style: { gridTemplateColumns: restCols } } : {})}
+          // in a box's rows (onPick) the columns are the box's three; else the rest share one row
+          {...(wide.length > 0 && !onPick
+            ? { style: { gridTemplateColumns: restCols } }
+            : {})}
         >
           {/* the kcal first, a cell like the macros' (his §178): picked, where they come from */}
           {onPick && energy && (
@@ -205,7 +218,16 @@ export function Nutrients({
                 NAME[m.key],
               )}
               glyph={<Glyph of={{ nutrient: m.key }} size="s" />}
-              num={<NumUnit v={m.short} className="b3" />}
+              num={
+                <>
+                  <NumUnit v={m.short} className="b3" />
+                  {inline && under[m.key] && (
+                    <span className="k-meta k-nowrap">
+                      / <NumUnit v={under[m.key]!.v + " g"} className="b4" />
+                    </span>
+                  )}
+                </>
+              }
               verdict={<Verdict level={m.level} />}
             >
               <More
@@ -239,6 +261,22 @@ export function Nutrients({
                 />
               </span>
             </button>
+          )}
+          {/* the sixth cell: sale, a limit, in the row with the macros (W-40 zone 4) */}
+          {onPick && salt && (
+            <div className="k-mcell salt" aria-label={salt.aria}>
+              <FitLine className="k-line g1">
+                <Glyph of={{ nutrient: "salt" }} size="s" />
+                <NumUnit v={salt.v + " g"} className="b3" />
+                <Verdict level={null} />
+              </FitLine>
+              <span className="k-track" aria-hidden="true">
+                <span
+                  className="k-seg"
+                  style={{ width: salt.w, background: salt.color }}
+                />
+              </span>
+            </div>
           )}
         </div>
       )}

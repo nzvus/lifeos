@@ -64,10 +64,8 @@ function facts(
     shown: v[k] !== undefined ? F.num(v[k], unit) : "—",
     ...(save ? { edit: { value: v[k] ?? 0, save: (n: number) => save(k, n) } } : {}),
   });
+  // zuccheri, saturi and sale sit with the macros now (W-40 zone 4)
   return [
-    label("sugars", W.facts.sugars, "g"),
-    label("saturatedFat", W.facts.sat, "g"),
-    label("salt", W.facts.salt, "g"),
     label("nova", W.facts.nova, ""),
     {
       key: "price",
@@ -447,25 +445,33 @@ export function FoodPlanBox({
         facts: bySlot([
           ...usualFacts(p.usual, unit, saver("food", r.foodId)),
           ...marked(
-            facts(
-              p.values,
-              p.perKg,
-              saver("product", p.id),
-              p.packs,
-              // the cibo's group in each marca's row too: saved on the cibo (Q-51 (a))
-              groupFact,
-              onPack && p.id
-                ? {
-                    add: (n) => onPack.addPack(p.id!, n, unit),
-                    set: (id, n) => onPack.setPack(id, n, unit),
-                    ...(onPackPrice ? { price: onPackPrice } : {}),
-                  }
-                : undefined,
+            // the confezioni and the price are the row under the marca now (W-40 zone 1)
+            facts(p.values, null, saver("product", p.id), undefined, groupFact).filter(
+              (f) => f.key !== "price",
             ),
             own?.doubts,
           ),
         ]),
       }),
+      // its confezioni, one level down: each its size and its price (W-40 zone 1, Q-153 (a))
+      children: {
+        items: (p.packs ?? []).map((k) => ({
+          key: k.id,
+          label: k.name,
+          ...(k.cents ? { meta: F.num(k.cents / 100, "€") } : {}),
+        })),
+        ...(onPack && p.id
+          ? {
+              onAdd: (name: string) => {
+                const n = Number(name.replace(",", ".").replace(/[^0-9.]/g, ""));
+                return n > 0
+                  ? onPack.addPack(p.id!, n, unit)
+                  : Promise.resolve(W.facts.packNeedsSize);
+              },
+            }
+          : {}),
+        words: { row: W.facts.packs, add: W.facts.newPack, name: W.facts.packSize },
+      },
       ...(shown
         ? {
             halves: halves(

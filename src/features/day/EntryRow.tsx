@@ -344,6 +344,11 @@ export function EntryRow({
                     words: food.meal.views,
                     ingredients: (
                       <IngredientTable
+                        // the pasto's price at the head, each line's share (W-40 zone 5)
+                        {...(() => {
+                          const c = entry.details.stats.find((s) => s.key === "cost");
+                          return c ? { cost: { text: c.value, label: c.label } } : {};
+                        })()}
                         rows={entry.details.lines.map((l, i) => ({
                           key: l.edit?.id ?? l.label + ":" + i,
                           name: l.label,
@@ -359,6 +364,21 @@ export function EntryRow({
                           // typed in place, as in the Elenco (his §261): only this voce changes
                           editable: !!(l.edit && onLine),
                           ...(l.href ? { href: l.href } : {}),
+                          ...(l.cents !== undefined &&
+                          entry.details!.lines.some((x) => x.cents)
+                            ? {
+                                cost: {
+                                  text: F.num(l.cents / 100, "€"),
+                                  w:
+                                    (l.cents /
+                                      entry.details!.lines.reduce(
+                                        (a, x) => a + (x.cents ?? 0),
+                                        0,
+                                      )) *
+                                    100,
+                                },
+                              }
+                            : {}),
                         }))}
                         words={{
                           add: food.meal.ingredients.add,

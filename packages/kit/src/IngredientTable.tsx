@@ -33,6 +33,8 @@ export type IngredientRow = {
   shares: { tone: number; w: number }[];
   /** Its cibo's voto, small, as a shut row's (Q-184 (a), VIS-43); none: no cell. */
   score?: CriteriaData;
+  /** What it costs in the pasto («0,48 €») and its share of the pasto's price, % (W-40 zone 5). */
+  cost?: { text: string; w: number };
   /** Whether its amount can be changed here (a part that is not all its parents'). */
   editable: boolean;
   /**
@@ -73,6 +75,7 @@ export function IngredientTable({
   onAdd,
   finding,
   words,
+  cost,
 }: {
   rows: IngredientRow[];
   onSet: (key: string, value: number) => void;
@@ -85,6 +88,11 @@ export function IngredientTable({
    */
   finding?: ReactNode;
   words: Words;
+  /**
+   * The pasto's price as a thin whole line at the head, its parts the rows' shares (W-40 zone 5:
+   * his 30 Nov «quando viene cliccato il tasto ingredienti… le percentuali del prezzo»).
+   */
+  cost?: { text: string; label: string };
 }) {
   const [editing, setEditing] = useState<string | null>(null);
   // a touched or edited ingredient lights its pieces in the box's bars (A4)
@@ -107,6 +115,23 @@ export function IngredientTable({
         </button>
       )}
       {finding && <div className="k-findwin">{finding}</div>}
+      {cost && (
+        <div className="k-irow k-icost" aria-label={cost.label}>
+          <span className="k-num b3 k-nowrap">{cost.text}</span>
+          <span className="k-track" aria-hidden="true">
+            {rows.map((r) =>
+              r.cost ? (
+                <span
+                  key={r.key}
+                  className={"k-seg" + (light?.lit === r.key ? " lit" : "")}
+                  // its share of the line, the gaps taken out of the whole (never past the edge)
+                  style={{ flex: r.cost.w + " 1 0" }}
+                />
+              ) : null,
+            )}
+          </span>
+        </div>
+      )}
       {rows.map((r) => (
         <Row
           key={r.key}
@@ -241,6 +266,11 @@ function Row({
             </button>
           ) : (
             <span className="k-iamount fixed">{r.amount}</span>
+          )}
+          {r.cost && !editing && (
+            <span className="k-meta k-nowrap k-icostof" aria-label={r.cost.text}>
+              {Math.round(r.cost.w)} %
+            </span>
           )}
         </span>
         {r.score && !r.href && (

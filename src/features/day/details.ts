@@ -30,6 +30,8 @@ export type Details = {
     href?: string;
     /** An eaten voce's line: its id, its amount as shown (× porzioni) and unit — typed in place. */
     edit?: { id: string; amount: number; unit: string; servings: number };
+    /** Its cost in cents (× porzioni), when priced: its share of the pasto's (W-40 zone 5). */
+    cents?: number;
   }[];
   /** Provenance and the note, in words: a pasto's «Contesto» door reads it. */
   foot: string;
@@ -136,6 +138,9 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
               ? " · " + costWords(lineCost, true)
               : ""),
         ...(l.itemId ? { href: inElenco("cibi", l.itemId) } : {}),
+        ...(lineCost.missing.length === 0 && lineCost.cents.gt(0)
+          ? { cents: lineCost.cents.toNumber() }
+          : {}),
         edit: {
           id: l.id,
           amount: +(Number(l.quantity) * Number(servings ?? "1")).toFixed(1),
