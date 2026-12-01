@@ -233,3 +233,42 @@ mini skyline (`Box.tsx` miniVoto). Kit: `Voto` (VIS-113, VIS-114) built 1 Dec, s
   action row**, before Fatto · Salta, and opens it; a previsto put by hand says nothing (no
   free text, VIS-111; nothing said twice, PRD-29). Today: `features/day/from-tag.ts`, the tile
   in `EntryRow`'s acts; tested in `from-tag.test.ts`.
+
+## W-40 — the cibo's and the pasto's box: marca and confezione, kcal and six tiles, the price by part
+
+Written 1 Dec night from his Q-152 answer, Q-153 (a), the refused Q-154, his answer to Q-191 and
+his «yc» on round 3 and Q-192 (a) (BACKLOG W-40, verbatim there); the page
+`LIFEOS/review/2026-12-01/w40/index.html` (rounds 2–3, before | after at 360 and 320); the study
+`w40/study.md` (what he does: adds a marca almost daily, prices confezioni, rarely switches).
+Built on branch `w40-build` (stacked on W-28's #436).
+
+### MODIFIED
+
+- **PAT-103** (Z3; ATT-150) — a cibo's marche are the **first row under its title**, its picked
+  marca's confezioni the row under it (size, price), «+» first in each (VIS-110); both rows
+  28 px; a marca has a colour — the cibo's marche in the order of their ids take coral, cyan,
+  violet (far from the macros' and herb's hues, VIS-105's lightness) — drawn as the chip's
+  stripe and its fill when picked; its confezioni a lighter shade. A confezione's price is
+  typed holding its chip (Q-52 (a)); its tiles leave the facts row.
+- **VIS-50** (Z3; ATT-07) — in a box's misure (`Nutrients` inline): the **kcal a thin whole row**
+  holding its parts, as the voto's total; under it six tiles — proteine · carboidrati /
+  zuccheri · grassi / saturi · fibre · micro («n/m coperti») · sale; zuccheri, saturi and sale
+  leave the facts row and are typed holding their tile. The kcal's parts follow the box's
+  halves: «Nutrienti» on, every macro's pieces in its colours, each its share of the kcal;
+  «Ingredienti», by ingrediente (micros hold no kcal). The «—» is drawn only beside judged
+  tiles: where nothing in the box is judged (a cibo, the Elenco's pasto, FD-35) no mark.
+- **FD-83** (Z5) — a pasto's price shows behind «Ingredienti»: a thin whole line at the table's
+  head («≈ 1,38 €»), its parts the ingredienti; each row its share under its grams; in the
+  Elenco from today's prices (FD-81), on the day from the line's snapshot (FD-82).
+- **VIS-113** (Z3) — shut, each criterion's icon over its bar, see-through (his 30 Nov round 8,
+  dropped by the decided summary; his 1 Dec «dove sono?»).
+- **Q-184 (a)'s row voto** — the Elenco's pasto shows each ingrediente's cibo voto in its link
+  tile, as the day does (his 1 Dec «conformerei»): one judge, `foodScore`.
+- **The criterion → misure links** (§200, `CRITERION_SOURCES`) — «valore» reads the price: it
+  lights the confezione picked, the price line and «Ingredienti»; «limiti» reads sale too.
+- **The barcode band** (his §226) — a row like the others: no padding of its own, its field on
+  the rows' edge, one cell high (36 px), 4 px between its pieces (measured, `band.mjs`).
+
+### NOT YET
+- Zone 2 (a tag icon for the marca: the icons' source rebuilt); the confezione's own barcode in
+  the band; a confezione's own values where its label differs (Q-153 (a), FD-01).

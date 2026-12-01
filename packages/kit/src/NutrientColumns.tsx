@@ -1,0 +1,191 @@
+"use client";
+/**
+ * The «Nutrienti» half's columns of a box (his §172–§174): a macro's kinds and sources, the
+ * micros, the energy's pieces — moved out of `Nutrients.tsx` unchanged (its size, W-40).
+ */
+import { MisuraNumber } from "./MisuraNumber";
+import { nutrientsL1 } from "./nutrient-rows";
+import { energyL1 } from "./energy-rows";
+import { WORDS } from "./words";
+/** Each macro's kinds named on the band's side (his §174, Claude's pick): what its kinds tell. */
+const KINDS_SIDE: Record<string, string> = {
+  protein: "qualità",
+  carbs: "tipo",
+  fat: "acidi grassi",
+  fiber: "tipo",
+};
+
+type ColumnRow = {
+  key: string;
+  name: string;
+  w: string;
+  c: string;
+  v: string;
+  dim?: boolean;
+  /** Its need's tick on the bar (a micro's target), when it has one. */
+  mark?: string | null;
+  /** Where its number comes from, small after its name (his §224). */
+  origin?: string | undefined;
+  /** Its number changed where it is (a cibo's, his §224). */
+  edit?: {
+    value: number;
+    label: string;
+    save: (n: number) => Promise<string | null>;
+  } | null;
+};
+/** The focus views' save, keyed «kind:<macro>:<kind>» or «micro:<field>» (the caller maps). */
+type Save = ((key: string, value: number) => Promise<string | null>) | undefined;
+
+/**
+ * One section of a band in three vertical tiles (his §174, §176): its label turned on its side,
+ * the rows (name and bar), the numbers (read only). A macro's kinds, «da dove», a micros' group.
+ */
+function SideColumns({ side, rows }: { side: string; rows: ColumnRow[] }) {
+  if (rows.length === 0) return null;
+  return (
+    <div className="k-kcols" role="group" aria-label={side}>
+      <span className="k-kside">
+        <span>{side}</span>
+      </span>
+      <div className="k-kcells">
+        {rows.map((r) => (
+          <div key={r.key} className={"k-kcell" + (r.dim ? " dim" : "")}>
+            <span className="k-kname k-clip">
+              {r.name}
+              {r.origin && <span className="k-korigin"> · {r.origin}</span>}
+            </span>
+            <span className="k-bar">
+              <i style={{ width: r.w, background: r.c }} />
+              {r.mark && <span className="k-mark" style={{ left: r.mark }} />}
+            </span>
+          </div>
+        ))}
+      </div>
+      <div className="k-knums">
+        {rows.map((r) =>
+          r.edit ? (
+            <span key={r.key} className="k-num b3">
+              <MisuraNumber {...r.edit} shown={r.v} />
+            </span>
+          ) : (
+            <span key={r.key} className="k-num b3">
+              {r.v}
+            </span>
+          ),
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** A macro's kinds and where it came from (his §174): two sections of side columns. */
+export function MacroColumns({
+  m,
+  save,
+}: {
+  m: ReturnType<typeof nutrientsL1>["macros"][number];
+  save?: Save;
+}) {
+  return (
+    <div className="k-stack k-kcolumns">
+      <SideColumns
+        side={KINDS_SIDE[m.key] ?? ""}
+        rows={m.kinds.map((k) => ({
+          key: k.name,
+          name: k.name,
+          w: k.w,
+          c: k.fill,
+          v: k.v,
+          origin: k.origin,
+          edit:
+            save && k.key !== "none"
+              ? {
+                  value: k.raw,
+                  label: k.name,
+                  save: (n: number) => save("kind:" + m.key + ":" + k.key, n),
+                }
+              : null,
+        }))}
+      />
+      <SideColumns
+        side={WORDS.fromWhere}
+        rows={m.sources.map((x, n) => ({
+          key: x.name + ":" + n,
+          name: x.name,
+          w: x.w,
+          c: m.color,
+          v: x.g,
+          dim: !!x.dim,
+        }))}
+      />
+    </div>
+  );
+}
+
+/**
+ * The vitamins and minerals as the macros' kinds are (his §176: «coerente con quel che abbiamo
+ * fatto»): a section per group, its name on the side; no header line — the «Micro» cell says it.
+ */
+export function MicroColumns({
+  micros,
+  limits = [],
+  save,
+}: {
+  save?: Save;
+  micros: NonNullable<ReturnType<typeof nutrientsL1>["micros"]>;
+  /** The limits first, as their own section (his §183: «i limiti? sono nei micro?»). */
+  limits?: ReturnType<typeof nutrientsL1>["limits"];
+}) {
+  return (
+    <div className="k-stack k-kcolumns">
+      <SideColumns
+        side={WORDS.limits}
+        rows={limits.map((l) => ({
+          key: l.key,
+          name: l.name,
+          w: l.w,
+          c: l.color,
+          v: l.v + " / " + l.t,
+        }))}
+      />
+      {micros.groups.map((g) => (
+        <SideColumns
+          key={g.name}
+          side={g.name.toLowerCase()}
+          rows={g.items.map((i) => ({
+            key: i.name,
+            name: i.name,
+            w: i.w,
+            c: i.color,
+            v: i.v,
+            mark: i.mark,
+            origin: i.origin,
+            edit:
+              save && i.key
+                ? {
+                    value: i.raw,
+                    label: i.name,
+                    save: (n: number) => save("micro:" + i.key, n),
+                  }
+                : null,
+          }))}
+        />
+      ))}
+    </div>
+  );
+}
+
+/**
+ * The kcal track (VIS-50, VIS-52; W-14): eaten as a ramp through its zones, planned hatched, the
+ * spend's band, mark and bracket, the target's mark, the zones ruler. One piece for the day's
+ * card and for a pasto's band (PAT-108).
+ */
+/** The kcal picked (his §178): where they come from, by macro and by ingredient, in kcal. */
+export function EnergyColumns({ e }: { e: NonNullable<ReturnType<typeof energyL1>> }) {
+  return (
+    <div className="k-stack k-kcolumns">
+      <SideColumns side={WORDS.byMacro} rows={e.byMacro} />
+      <SideColumns side={WORDS.fromWhere} rows={e.byFood} />
+    </div>
+  );
+}

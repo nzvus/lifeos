@@ -473,6 +473,16 @@ export function FoodPlanBox({
           key: k.id,
           label: k.name,
           tint: brandTint(order.indexOf(p.key), "confezione"),
+          // held, its price in € (his Q-52 (a)); a pack needs its size first
+          ...(onPackPrice && k.size !== null
+            ? {
+                edit: {
+                  value: k.cents ? k.cents / 100 : 0,
+                  label: W.facts.packPrice(k.name),
+                  save: (n: number) => onPackPrice(k.id, n),
+                },
+              }
+            : {}),
           ...(k.cents ? { meta: F.num(k.cents / 100, "€") } : {}),
         })),
         ...(onPack && p.id

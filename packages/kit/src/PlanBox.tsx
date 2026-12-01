@@ -18,7 +18,7 @@ import { Cube, type CubeData, type CubeHands } from "./Cube";
 import { ChipRow } from "./ChipRow";
 import { Trend, type TrendData } from "./Trend";
 import { Voto } from "./Voto";
-import { KCAL, MICRO, Nutrients } from "./Nutrients";
+import { Nutrients } from "./Nutrients";
 import type { NutrientsData } from "./nutrient-rows";
 import { ThingBox, type ThingBoxPlace } from "./ThingBox";
 import { Box, type BoxDoor, type BoxEntry } from "./Box";

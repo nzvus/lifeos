@@ -9,7 +9,7 @@
  */
 import { NumUnit } from "./NumUnit";
 import { useState, type CSSProperties } from "react";
-import { MisuraCell, MisuraNumber } from "./MisuraNumber";
+import { MisuraCell } from "./MisuraNumber";
 import { Glyph } from "./Glyph";
 import { Verdict } from "./Verdict";
 import { FitLine } from "./FitLine";
@@ -24,6 +24,7 @@ import { energyL1 } from "./energy-rows";
 import { Condensed } from "./Condensed";
 import { Fascia } from "./Fascia";
 import { WORDS } from "./words";
+import { EnergyColumns, MacroColumns, MicroColumns } from "./NutrientColumns";
 
 /**
  * `part`: «main» the kcal, the foods and the four macros; «rest» the limits and the vitamins
@@ -105,6 +106,8 @@ export function Nutrients({
     fat: limits.find((l) => l.key === "sat"),
   };
   const salt = limits.find((l) => l.key === "salt");
+  /** A limit's value per 100 as stored, for its field (the rows hold it formatted). */
+  const rawLimit = (k: string) => data.limits?.find((l) => l.key === k)?.v ?? 0;
   // the «—» says «not judged» beside judged tiles; where nothing is judged it says nothing (Q-192)
   const judged = !!energy?.level || macros.some((m) => m.level);
   const mark = (level: Parameters<typeof Verdict>[0]["level"]) =>
@@ -237,6 +240,16 @@ export function Nutrients({
                 NAME[m.key],
               )}
               glyph={<Glyph of={{ nutrient: m.key }} size="s" />}
+              under={
+                inline && under[m.key] && edit
+                  ? {
+                      value: rawLimit(under[m.key]!.key),
+                      shown: <NumUnit v={under[m.key]!.v + " g"} className="b4" />,
+                      label: under[m.key]!.name,
+                      save: (n: number) => edit.save(LIMIT_FIELD[under[m.key]!.key]!, n),
+                    }
+                  : null
+              }
               num={
                 <>
                   <NumUnit v={m.short} className="b3" />
@@ -285,23 +298,22 @@ export function Nutrients({
           )}
           {/* the sixth cell: sale, a limit, in the row with the macros (W-40 zone 4) */}
           {onPick && salt && (
-            <div
+            <MisuraCell
               className={"k-mcell salt" + state("salt")}
               style={place("salt")}
-              aria-label={salt.aria}
+              aria={salt.aria}
+              editor={editor("salt", rawLimit("salt"), salt.name)}
+              glyph={<Glyph of={{ nutrient: "salt" }} size="s" />}
+              num={<NumUnit v={salt.v + " g"} className="b3" />}
+              verdict={mark(null)}
             >
-              <FitLine className="k-line g1">
-                <Glyph of={{ nutrient: "salt" }} size="s" />
-                <NumUnit v={salt.v + " g"} className="b3" />
-                {mark(null)}
-              </FitLine>
               <span className="k-track" aria-hidden="true">
                 <span
                   className="k-seg"
                   style={{ width: salt.w, background: salt.color }}
                 />
               </span>
-            </div>
+            </MisuraCell>
           )}
         </div>
       )}
@@ -523,6 +535,12 @@ function MacroTrack({
 
 /** The key of the kcal's cell among the macros' (his §178). */
 export const KCAL = "kcal";
+/** A limit's field per 100, for its edit in place (the cell keys are the limits' own). */
+const LIMIT_FIELD: Record<string, string> = {
+  sugars: "sugars",
+  sat: "saturatedFat",
+  salt: "salt",
+};
 /** The key of the vitamins-and-minerals cell among the macros' (his §174). */
 export const MICRO = "micro";
 /** «6 su 11 coperti» → «6/11»; the share covered as a width. */
@@ -586,179 +604,6 @@ function MacroKinds({ m }: { m: ReturnType<typeof nutrientsL1>["macros"][number]
   );
 }
 
-/** Each macro's kinds named on the band's side (his §174, Claude's pick): what its kinds tell. */
-const KINDS_SIDE: Record<string, string> = {
-  protein: "qualità",
-  carbs: "tipo",
-  fat: "acidi grassi",
-  fiber: "tipo",
-};
-
-type ColumnRow = {
-  key: string;
-  name: string;
-  w: string;
-  c: string;
-  v: string;
-  dim?: boolean;
-  /** Its need's tick on the bar (a micro's target), when it has one. */
-  mark?: string | null;
-  /** Where its number comes from, small after its name (his §224). */
-  origin?: string | undefined;
-  /** Its number changed where it is (a cibo's, his §224). */
-  edit?: {
-    value: number;
-    label: string;
-    save: (n: number) => Promise<string | null>;
-  } | null;
-};
-/** The focus views' save, keyed «kind:<macro>:<kind>» or «micro:<field>» (the caller maps). */
-type Save = ((key: string, value: number) => Promise<string | null>) | undefined;
-
-/**
- * One section of a band in three vertical tiles (his §174, §176): its label turned on its side,
- * the rows (name and bar), the numbers (read only). A macro's kinds, «da dove», a micros' group.
- */
-function SideColumns({ side, rows }: { side: string; rows: ColumnRow[] }) {
-  if (rows.length === 0) return null;
-  return (
-    <div className="k-kcols" role="group" aria-label={side}>
-      <span className="k-kside">
-        <span>{side}</span>
-      </span>
-      <div className="k-kcells">
-        {rows.map((r) => (
-          <div key={r.key} className={"k-kcell" + (r.dim ? " dim" : "")}>
-            <span className="k-kname k-clip">
-              {r.name}
-              {r.origin && <span className="k-korigin"> · {r.origin}</span>}
-            </span>
-            <span className="k-bar">
-              <i style={{ width: r.w, background: r.c }} />
-              {r.mark && <span className="k-mark" style={{ left: r.mark }} />}
-            </span>
-          </div>
-        ))}
-      </div>
-      <div className="k-knums">
-        {rows.map((r) =>
-          r.edit ? (
-            <span key={r.key} className="k-num b3">
-              <MisuraNumber {...r.edit} shown={r.v} />
-            </span>
-          ) : (
-            <span key={r.key} className="k-num b3">
-              {r.v}
-            </span>
-          ),
-        )}
-      </div>
-    </div>
-  );
-}
-
-/** A macro's kinds and where it came from (his §174): two sections of side columns. */
-function MacroColumns({
-  m,
-  save,
-}: {
-  m: ReturnType<typeof nutrientsL1>["macros"][number];
-  save?: Save;
-}) {
-  return (
-    <div className="k-stack k-kcolumns">
-      <SideColumns
-        side={KINDS_SIDE[m.key] ?? ""}
-        rows={m.kinds.map((k) => ({
-          key: k.name,
-          name: k.name,
-          w: k.w,
-          c: k.fill,
-          v: k.v,
-          origin: k.origin,
-          edit:
-            save && k.key !== "none"
-              ? {
-                  value: k.raw,
-                  label: k.name,
-                  save: (n: number) => save("kind:" + m.key + ":" + k.key, n),
-                }
-              : null,
-        }))}
-      />
-      <SideColumns
-        side={WORDS.fromWhere}
-        rows={m.sources.map((x, n) => ({
-          key: x.name + ":" + n,
-          name: x.name,
-          w: x.w,
-          c: m.color,
-          v: x.g,
-          dim: !!x.dim,
-        }))}
-      />
-    </div>
-  );
-}
-
-/**
- * The vitamins and minerals as the macros' kinds are (his §176: «coerente con quel che abbiamo
- * fatto»): a section per group, its name on the side; no header line — the «Micro» cell says it.
- */
-function MicroColumns({
-  micros,
-  limits = [],
-  save,
-}: {
-  save?: Save;
-  micros: NonNullable<ReturnType<typeof nutrientsL1>["micros"]>;
-  /** The limits first, as their own section (his §183: «i limiti? sono nei micro?»). */
-  limits?: ReturnType<typeof nutrientsL1>["limits"];
-}) {
-  return (
-    <div className="k-stack k-kcolumns">
-      <SideColumns
-        side={WORDS.limits}
-        rows={limits.map((l) => ({
-          key: l.key,
-          name: l.name,
-          w: l.w,
-          c: l.color,
-          v: l.v + " / " + l.t,
-        }))}
-      />
-      {micros.groups.map((g) => (
-        <SideColumns
-          key={g.name}
-          side={g.name.toLowerCase()}
-          rows={g.items.map((i) => ({
-            key: i.name,
-            name: i.name,
-            w: i.w,
-            c: i.color,
-            v: i.v,
-            mark: i.mark,
-            origin: i.origin,
-            edit:
-              save && i.key
-                ? {
-                    value: i.raw,
-                    label: i.name,
-                    save: (n: number) => save("micro:" + i.key, n),
-                  }
-                : null,
-          }))}
-        />
-      ))}
-    </div>
-  );
-}
-
-/**
- * The kcal track (VIS-50, VIS-52; W-14): eaten as a ramp through its zones, planned hatched, the
- * spend's band, mark and bracket, the target's mark, the zones ruler. One piece for the day's
- * card and for a pasto's band (PAT-108).
- */
 function KcalTrack({
   kcal,
 }: {
@@ -810,16 +655,6 @@ function KcalTrack({
       {kcal.mark && <span className="k-mark" style={{ left: kcal.mark }} />}
       {kcal.strip && <Fascia strip={kcal.strip} />}
     </span>
-  );
-}
-
-/** The kcal picked (his §178): where they come from, by macro and by ingredient, in kcal. */
-function EnergyColumns({ e }: { e: NonNullable<ReturnType<typeof energyL1>> }) {
-  return (
-    <div className="k-stack k-kcolumns">
-      <SideColumns side={WORDS.byMacro} rows={e.byMacro} />
-      <SideColumns side={WORDS.fromWhere} rows={e.byFood} />
-    </div>
   );
 }
 

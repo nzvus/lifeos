@@ -91,6 +91,7 @@ export function MisuraCell({
   glyph,
   num,
   verdict,
+  under,
   children,
 }: {
   className: string;
@@ -100,6 +101,16 @@ export function MisuraCell({
   onClick?: () => void;
   editor: {
     value: number;
+    label: string;
+    save: (n: number) => Promise<string | null>;
+  } | null;
+  /**
+   * A second number after a slash (zuccheri under carboidrati, saturi under grassi; W-40 zone 4):
+   * held, the cell opens its own number as a field and this one as a number held in turn.
+   */
+  under?: {
+    value: number;
+    shown: ReactNode;
     label: string;
     save: (n: number) => Promise<string | null>;
   } | null;
@@ -134,6 +145,17 @@ export function MisuraCell({
       <FitLine className="k-line g1">
         {glyph}
         <MisuraNumber {...editor} shown={num} open onDone={() => setEditing(false)} />
+        {under && (
+          <span className="k-meta k-nowrap">
+            /{" "}
+            <MisuraNumber
+              value={under.value}
+              shown={under.shown}
+              label={under.label}
+              save={under.save}
+            />
+          </span>
+        )}
         {verdict}
       </FitLine>
       {children}
