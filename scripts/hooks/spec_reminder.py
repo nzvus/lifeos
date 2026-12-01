@@ -56,7 +56,24 @@ RULES_LOG = ROOT / "RULES_LOG.md"
 rules = RULES_LOG.read_text(encoding="utf-8").splitlines() if RULES_LOG.exists() else []
 rules_open = [l for l in section(rules, "Open") if l.startswith("- ")]
 answers = [l for l in section(backlog, "Needs your answer") if re.match(r"^- \*\*(Q|W)-\d+\*\* ", l)]
+# Refused today (RULES_LOG 1 Dec, W-31 twice): a study only, no drawing, no «Your next step»
+# that offers one (design.md rule 3). The item carries the fixed mark `**Refused D Mon**`.
+from datetime import date
+_today = date.today()
+_mark = f"**Refused {_today.day} {_today.strftime('%b')}**"
+refused_today: set[str] = set()
+_item = None
+for _l in backlog:
+    _m = re.match(r"^- \*\*(W-\d+)\*\*", _l)
+    if _m:
+        _item = _m.group(1)
+    elif not _l.startswith(" "):
+        _item = None
+    if _item and _mark in _l:
+        refused_today.add(_item)
 due = [
+    *([f"REFUSED TODAY: {', '.join(sorted(refused_today))} — a study only, no drawing, no «Your next step» offering one"]
+      if refused_today else []),
     *([f"DUE: /triage — {len(inbox_open)} open inbox line(s)"] if inbox_open else []),
     *([f"DUE: /tune-rules — {len(rules_open)} open entries in RULES_LOG.md (two alike are enough)"]
       if len(rules_open) >= 2 else []),

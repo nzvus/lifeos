@@ -93,7 +93,18 @@ describe("Claude Code hooks (PAT-91)", () => {
     expect(run("cat > x.sh <<'E'\nsed -i 's/a/b/' f\nE\necho ok")).toBe(0);
   });
 
-  it("refuses once a reply that waits for CI", () => {
+  it("blocks a PR opened without --draft (one draft PR a session, 1 Dec)", () => {
+    const env = { CLAUDE_PROJECT_DIR: tmp() };
+    const run = (command) => hook("pre-push", { tool_input: { command } }, env).status;
+    // the logged case: 12 PRs on 1 Dec, each opened ready
+    expect(run('gh pr create --base main --title "W-28" --body-file b.md')).toBe(2);
+    expect(run("cd x && gh pr create --title t --body b")).toBe(2);
+    expect(run("gh pr create --draft --base main --title t --body b")).toBe(0);
+    expect(run("gh pr ready 439")).toBe(0);
+    expect(run("cat > n.md <<'E'\ngh pr create\nE\necho ok")).toBe(0);
+  });
+
+  it("refuses once a reply that waits for CI or a merge", () => {
     const env = { CLAUDE_PROJECT_DIR: tmp() };
     const waits = {
       last_assistant_message: "Pushed. I will write the docs once CI finishes.",
@@ -104,6 +115,16 @@ describe("Claude Code hooks (PAT-91)", () => {
       last_assistant_message: "Pushed; CI runs in the background. Next: task 3.",
     };
     expect(hook("stop", goes, env).stdout).toBe("");
+    // the logged case, 1 Dec: «New chat: no, because #438 isn't merged yet and this chat is watching it»
+    const merge = (m) => hook("stop", { last_assistant_message: m }, env).stdout;
+    expect(
+      merge("New chat: no, because #438 isn't merged yet and this chat is watching it."),
+    ).toContain('"block"');
+    expect(merge("I'm watching the checks; when it merges, I'll check main.")).toContain(
+      '"block"',
+    );
+    expect(merge("I'll go on once #438 is merged.")).toContain('"block"');
+    expect(merge("Pushed to the draft PR #439; next: task 3.")).toBe("");
   });
 
   it("is wired in .claude/settings.json for each event", () => {

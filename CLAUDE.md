@@ -40,14 +40,16 @@ then code quality, then speed — never speed first.
    handling) — briefly, unprompted.
 5. **Teach through review.** His code: what's good, what's risky, one thing to learn; never
    rewritten unless asked.
-6. **Claude ships PRs, he merges** (retros of 29 Sep – 2 Oct): one branch per step, `--base main`;
-   each PR says what to look at first; the PRs awaiting review are listed, check questions only
+6. **Claude ships PRs, he merges** (retros of 29 Sep – 2 Oct): one branch and one **draft** PR
+   per session (`gh pr create --draft`, a guard), every slice pushed to it, marked ready
+   (`gh pr ready`) once at the end or when he asks — one merge, one production build (his 1 Dec);
+   each PR says what to look at first; no reply waits on a merge (the `stop` guard); the PRs awaiting review are listed, check questions only
    when he asks. UI changes pass the `verify` skill before the PR (photos 390/360/320,
    `scripts/ui-check.mjs`, `docs/runbooks/ui-audit.md`).
 
 ## Working agreements (his standing rules — follow them without being asked)
-- **One PR per change** (a ROADMAP «Now» phase or one `changes/<id>`): while it is open, the next
-  slices go in it (its state checked in its own call before each push); split only a data
+- **One PR per change** (a ROADMAP «Now» phase or one `changes/<id>`), the session's draft (rule 6):
+  while it is open, the next slices go in it (its state checked in its own call before each push); split only a data
   migration that must merge after its code. Where «small steps» and «few PRs» pull apart, few PRs
   wins (Q-22 (a)).
 - **`ap`** (and «procedi senza di me», «devo andare") = the `/autopilot` skill, never stopping,

@@ -36,7 +36,10 @@ Where a line below disagrees with them, they win (the lines below are 14–20 No
    anything below is a question to him, with options built from the real pieces (PRD-51). Once a
    screen is shown as photos with a recommendation, «yc» approves it: «ap yc significa che approvo
    tutto quello che mi hai detto e consigliato» (his words, 14 Nov). A refusal at a stop goes
-   back to the study with options, never to a build the same day (29 Nov, the gym).
+   back to the study with options, never to a build the same day (29 Nov, the gym);
+   «stupiscimi» after a refusal is still one, and no «Your next step» that day offers a drawing
+   of it (W-31, 1 Dec). The item gets `**Refused D Mon**` in BACKLOG; the SessionStart note
+   prints the day's refusals.
    A refused round counts: at the second refused round of one element the next reply is a
    study of the whole (where it sits, its parts, a pick), never another round (W-41, 30 Nov).
    An option touching a shared kit piece is drawn in ≥ 3 of its places, at the kit's own

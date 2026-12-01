@@ -41,7 +41,7 @@ What is open:
    with work that needs no pick. A design he has not seen is never approved by `ap`
    (design.md rule 3): build it on the branch and show it.
 4. **Never stop, never wait** (his 17 and 26 Nov): CI runs in the background, a push never
-   waits for it; a red result comes before new work. One branch, one PR (CLAUDE.md «As few PRs as possible»); check
+   waits for it; a red result comes before new work. One branch, one draft PR (CLAUDE.md rule 6 and «One PR per change»), ready at the end; check
    the PR's state in its own call before every push.
 5. **Keep the backlog current as you go** (his 24 Nov: «remember to always update the inbox»): the
    run's line under «Decided by Claude», each question as a Q-nn at once, finished items under

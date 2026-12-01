@@ -7,10 +7,12 @@
              (`map.mjs --check`; new files pushed with an old map were red three times).
              Also any `sed -i` substitution with no line address and no count of exactly 1
              checked before it (global P-039; 1 Dec it changed two models, `grep -c` said 2).
+             Also a `gh pr create` without `--draft` (one draft PR a session, marked ready once:
+             1 Dec, 12 PRs and 10 production builds; his «ne fai troppe… vercel mi blocca»).
   post-edit  PostToolUse Edit|Write|MultiEdit: prettier --write, then eslint on the file;
              lint errors go back to Claude (exit 2).
-  stop       Stop: a reply that waits for CI is refused once (a push never waits for CI;
-             his 15, 17 and 26 Nov). Then `vitest related` on the branch's changed files, then `tsc --noEmit` in each
+  stop       Stop: a reply that waits for CI or a merge is refused once (a push never waits
+             for CI; his 15, 17 and 26 Nov; a merge, his 1 Dec). Then `vitest related` on the branch's changed files, then `tsc --noEmit` in each
              touched workspace (typecheck last: vitest does not typecheck). A failure blocks the
              stop once; a state that already passed is not run again.
 
@@ -106,8 +108,21 @@ def unbounded_sed(cmd: str) -> bool:
     return False
 
 
+# `gh pr create` as a command (not inside a heredoc's text)
+PR_CREATE = re.compile(r"(?:^|[;&|(]|\n)\s*gh\s+pr\s+create\b")
+
+
 def pre_push(data: dict) -> int:
     command = data.get("tool_input", {}).get("command", "")
+    body = HEREDOC.sub("\n", command)
+    if PR_CREATE.search(body) and "--draft" not in body:
+        print(
+            "Blocked: a PR is opened as a draft (`gh pr create --draft`), one a session; every "
+            "slice is pushed to it and it is marked ready once (`gh pr ready`) at the end "
+            "(CLAUDE.md rule 6; 1 Dec: 12 PRs, 10 production builds).",
+            file=sys.stderr,
+        )
+        return 2
     if unbounded_sed(command):
         print(
             "Blocked: `sed -i 's/…/…/'` replaces every match, unseen (1 Dec: two models changed). "
@@ -169,7 +184,10 @@ def changed_files() -> list[str]:
 WAITS_ON_CI = re.compile(
     r"\bwaiting\s+(?:for|on)\s+(?:the\s+)?CI\b"
     r"|\b(?:once|until|when|after)\b[^.\n]{0,40}\bCI\b[^.\n]{0,30}"
-    r"\b(?:finish|end|green|pass|done|result|complete)",
+    r"\b(?:finish|end|green|pass|done|result|complete)"
+    r"|\b(?:once|until|when)\s+(?:#\d+|it|the\s+PR)\s+(?:is\s+)?merge[sd]\b"
+    r"|\bwatching\b[^.\n]{0,40}\bmerge"
+    r"|\b(?:isn't|is\s+not|not)\s+(?:yet\s+)?merged\s+yet\b|\bisn't\s+merged\b[^.\n]{0,40}\bwatch",
     re.I,
 )
 
@@ -197,9 +215,10 @@ def last_reply(data: dict) -> str:
 def stop(data: dict) -> int:
     if not data.get("stop_hook_active") and WAITS_ON_CI.search(last_reply(data)[-800:]):
         print(json.dumps({"decision": "block", "reason": (
-            "This reply waits for CI. CI runs in the background and a push never waits for "
-            "its result (CLAUDE.md; his 15, 17 and 26 Nov): push what is done and go on with "
-            "the next work. If nothing is left, say so without waiting.")}))
+            "This reply waits for CI or a merge. CI runs in the background, a push never waits "
+            "for its result, and a merge is his (CLAUDE.md; his 15, 17, 26 Nov and 1 Dec): push "
+            "what is done to the session's draft PR and go on. If nothing is left, say so "
+            "without waiting.")}))
         return 0
     files = changed_files()
     if not files:
