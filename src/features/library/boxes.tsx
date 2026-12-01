@@ -5,6 +5,7 @@
  * per-type `FoodBox` and `ExerciseBox` (undo: them, in git before §132).
  */
 import type { Doubt } from "@/core/food/plausible";
+import { packOwnValue } from "@/core/food/pack-label";
 import { OFF_EXTRAS, type OffExtra } from "@/core/food/off";
 import {
   F,
@@ -370,7 +371,8 @@ export function FoodPlanBox({
     type: string,
     id: string,
     key: string,
-    value: number,
+    /** null: the field removed (a confezione typed equal to its marca, Q-194 (a)). */
+    value: number | null,
   ) => Promise<string | null>;
   /** Each criterion's misure (its voto is a pasto's, §198). */
   sources?: Record<string, string[]>;
@@ -497,23 +499,31 @@ export function FoodPlanBox({
             }
           : {}),
         words: { row: W.facts.packs, add: W.facts.newPack, name: W.facts.packSize },
-        // a confezione whose label differs: its own misure and voto when picked (Q-153 (a))
-        ...(view?.products[p.key]?.packs
-          ? {
-              own: Object.fromEntries(
-                Object.entries(view.products[p.key]!.packs!).map(([k, x]) => [
-                  k,
-                  {
-                    misure: misure(x),
-                    head: {
-                      strip: energyStrip(x.data),
-                      ...(x.score ? { score: x.score } : {}),
-                    },
-                  },
-                ]),
-              ),
-            }
-          : {}),
+        // each confezione its own misure when picked: its label where it differs (Q-153 (a)),
+        // the marca's elsewhere; a value typed there is the confezione's (Q-194 (a))
+        own: Object.fromEntries(
+          (p.packs ?? []).flatMap((k) => {
+            const x = view?.products[p.key]?.packs?.[k.id];
+            const base = x ?? shown;
+            if (!base) return [];
+            return [
+              [
+                k.id,
+                {
+                  misure: misure(base, packSaver(k.id, p.values)),
+                  ...(x
+                    ? {
+                        head: {
+                          strip: energyStrip(x.data),
+                          ...(x.score ? { score: x.score } : {}),
+                        },
+                      }
+                    : {}),
+                },
+              ],
+            ];
+          }),
+        ),
       },
       ...(shown
         ? {
@@ -528,6 +538,15 @@ export function FoodPlanBox({
     };
   };
   const picked = pickProduct(ps)?.key;
+  // a misura's field typed with a confezione picked: its own label, removed where it equals
+  // the marca's (Q-194 (a))
+  function packSaver(id: string, marca: Record<string, number>): Save | undefined {
+    if (!onEdit) return undefined;
+    return (key, n) => {
+      const field = FIELD[key] ?? key;
+      return onEdit("format", id, field, packOwnValue(marca, field, n));
+    };
+  }
   // a misura's field saved on this cibo or on this marca (his §197: each has its own values)
   function saver(type: string, id: string | undefined): Save | undefined {
     if (!onEdit || !id) return undefined;

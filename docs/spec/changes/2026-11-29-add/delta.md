@@ -278,5 +278,8 @@ Built on branch `w40-build` (stacked on W-28's #436).
   tutti i kit») — the kit's `ui` set: «Marche» a tag, «Confezioni» the box; a row's «+» draws its
   row's (`VariantRow` `kind`), so every place that shows a marca or a confezione row gets it.
 
-### NOT YET
-- A confezione's own value typed in its box (today a held field saves on the marca).
+- **FD-01, a confezione's own label typed** (Q-194 (a)) — with a confezione picked, a misura held
+  and typed is that confezione's: saved on it where it differs from the marca's, removed where
+  equal (it follows the marca again; `core/food/pack-label.ts`); a tap on the picked confezione
+  unpicks it and the box shows, and saves, the marca's own. The `format` type declares the
+  label fields.

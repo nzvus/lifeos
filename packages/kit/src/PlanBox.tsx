@@ -501,8 +501,11 @@ export function PlanBox({
   const [key, setKey] = useState(() => picked ?? vs[0]?.key);
   const v = vs.find((x) => x.key === key);
   const [child, setChild] = useState<string | undefined>(undefined);
+  // «» = none picked: a tap on the picked confezione shows the marca's own (Q-194 (a))
   const pickedChild =
-    v?.children?.items.find((x) => x.key === child) ?? v?.children?.items[0];
+    child === ""
+      ? undefined
+      : (v?.children?.items.find((x) => x.key === child) ?? v?.children?.items[0]);
   const childOwn = pickedChild ? v?.children?.own?.[pickedChild.key] : undefined;
   // The choice is a row of tiles in the box (his §197), the chip «Quaker · 5,90 €/kg ▾» gone.
   const halves = v?.halves ?? boxHalves;
@@ -573,8 +576,8 @@ export function PlanBox({
           {v?.children && (
             <VariantRow
               items={v.children.items}
-              on={child ?? v.children.items[0]?.key}
-              onPick={setChild}
+              on={pickedChild?.key}
+              onPick={(k) => setChild(k === pickedChild?.key ? "" : k)}
               {...(v.children.onAdd ? { onAdd: v.children.onAdd } : {})}
               words={v.children.words}
               kind="packs"
