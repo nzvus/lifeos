@@ -117,8 +117,12 @@ assunzione is a pasto salvato logged with its dose (FD-64; the `intake_item` fla
   of a pasto's foods expands parent lines (× k, depth ≤ 3, never a loop), so a change to a parent
   reaches every child. WHEN every food of P is in C at P's quantity × one common k (±2 %, same
   unit) THEN P is a parent of C with k; only the largest such P are kept; a found link is stored
-  once as a parent line, the foods unchanged and logged. Kinship is never deleted by hand. A voce
-  already logged never changes (ADR-0007). [his 21 Nov, §157]
+  once as a parent line, the foods unchanged and logged. WHEN a child's food is set under what a
+  stored parent brings, or taken out, or the parent pasto is deleted THEN that parent is let go:
+  its line leaves the child and its foods × k become the child's own, the totals unchanged (his
+  W-28, Q-117 (a), 30 Nov; `core/food/kin.ts` `detachParent`). A voce already logged never
+  changes (ADR-0007). [his 21 Nov, §157] — Today: letting go built 1 Dec (PR of `w28-detach`);
+  the genitori row offering the nearest pasto that still fits (Q-117 (a), second half) not built.
 
 ## 4. Piano: blocks and cycles (replaces «Model»)
 - **MOD-30** A **ritmo** (stored as a `block`; the word «blocco» is off the screens) = what (a
