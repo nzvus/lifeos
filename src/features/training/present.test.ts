@@ -75,8 +75,13 @@ describe("the session's words", () => {
       false,
     );
     expect(box.score).toMatchObject({
+      // v2 (MOD-43): (35 × 1 + 25 × 0,5) / 60 = 79; tenuta not given, left out and said.
       value: 79,
-      missing: ["sforzo (nessun RIR)", "recuperi (non cronometrati)"],
+      missing: [
+        "sforzo (nessun RIR)",
+        "recuperi (non cronometrati)",
+        "tenuta (meno di due serie allo stesso carico)",
+      ],
     });
     expect(box.score!.parts.map((x) => x.name)).toEqual(["progressione", "volume"]);
     expect(box.title).toBe("La sessione finora");

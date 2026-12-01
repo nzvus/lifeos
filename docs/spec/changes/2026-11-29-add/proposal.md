@@ -195,6 +195,30 @@ even when there is one.
   dropped: a pack is drawn by the marche's own row one level down, or as fact tiles
   (BACKLOG Q-152, page `LIFEOS/review/2026-11-30/w39/`); his pick decides, then (2) and (3).
 
+## 10. Plan for W-41's build (task 5b, 1 Dec)
+**Reading list (read):** delta §«W-41»; BACKLOG W-41 (Q-155…Q-175, Q-157); MOD-43, TR-21, TR-25,
+PAT-106; `core/engines/judgements/{model,registry}.ts`, `core/engines/training/score.ts` and its
+test, `features/training/session-score.ts`, `[id]/exercise-view.ts`; kit `Criteria.tsx`,
+`CriteriaPick.tsx`, `Box.tsx`, `Cube.tsx`, `KinRows.tsx`; the export of 30 Nov (counted below).
+**Lines it rests on:** MOD-43 «each a metric against its fascia… a part without coverage is left
+out and said»; Q-157 (a) «graded, with ranges… sforzo "missing" when no RIR»; Q-170 (a) «costanza
+(done vs planned, 4 weeks) and tenuta (reps' drop across work sets)».
+**Counted on his export (30 Nov):** 545 esercizio-sessions; 494 have ≥ 2 work sets at one load
+(tenuta computable on 91 %); the drop first → last at one load: p25 0 %, median 11 %, p75 20 %,
+p90 25 %. RIR on 124 of 1597 work sets (sforzo mostly missing, as TR-21 says). **No scheda holds
+a planned frequency** (schema and `core/training` grepped): costanza «vs planned» has no data —
+its premise fails, so it is asked again (Q-176), not built.
+**Slices, one PR (#425):** (1) core — progressione, sforzo, recuperi graded, tenuta added
+(`score.ts`, `registry.ts` SESSION v2), tests citing MOD-43; (2) the kit piece `Voto` (VIS-113)
+with the `k-kcols` grid (VIS-114) replacing `CriteriaTiles`, `CriteriaPick`, the mini skyline;
+(3) the cube's three rows (PAT-106) and the time chart (VIS-115); `verify` at 360/320, shown.
+**Graded, how (Claude's, cheap — the ranges are numbers in one file):** progressione — the mean
+reps vs the proposal at its load (E6 already from his history): full from −1, 0 at −4;
+sforzo — the last work set's RIR in the role's band, 0 two RIR outside; recuperi — each rest
+within ±30 % of the planned, 0 at ±80 %; tenuta — drop ≤ 20 % full, 0 at 50 % (his p90 25 %
+→ 0,83). «Against his own spread» (Q-157's words) waits: E6's proposal is his history already;
+a spread per esercizio is a second step, named here.
+
 ## Decided by Claude (cheap; undo by writing the other under the line)
 - The change's name and branch: `2026-11-29-add`, `add`. Undo: rename.
 - The standards (§2 of the page) are from memory, said so on the page; not searched again.

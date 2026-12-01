@@ -166,6 +166,10 @@ export const MODEL_WORDS: Record<string, ModelWords> = {
         name: "Riposi",
         why: "Riposi vicini a quelli previsti: troppo corti tolgono ripetizioni alle serie dopo.",
       },
+      holding: {
+        name: "Tenuta",
+        why: "Ripetizioni tenute dalla prima all’ultima serie allo stesso carico: un calo fino al 20 % è normale.",
+      },
     },
   },
   day: {

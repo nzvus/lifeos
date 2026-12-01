@@ -46,4 +46,8 @@
    one kit piece for `CriteriaTiles`, `CriteriaPick`, the mini skyline; the `k-kcols` grid; the
    cube's three rows; the esercizio's time chart; MOD-43's graded and new criteria in core with
    tests; `verify` at 360/320.
+   *1 Dec, slice 1 (core):* SESSION v2 — progressione, sforzo, recuperi graded, **tenuta** added
+   (`score.ts` `repDrop`, per side; `registry.ts`; words in `present.ts`, `i18n`); tests cite
+   MOD-43. Seen on his 30 Nov export by the real code: tenuta on 494 of 545 esercizio-sessions,
+   63 below full, none at 0; sforzo graded on 81 of the 122 with a RIR. Costanza parked (Q-176).
 6. [ ] Archive: the delta merged, the handoff, the retro.

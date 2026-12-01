@@ -118,25 +118,26 @@ export const SLEEP: ScoringModel = {
 export const SESSION: ScoringModel = {
   id: "session",
   domain: "training",
-  version: 1,
-  date: DATE,
+  version: 2,
+  // v2 (MOD-43, Q-157 (a), Q-170 (a)): every part graded; tenuta added.
+  date: "2026-12-01",
   parts: [
     {
       key: "progression",
       ref: ["history"] as const,
-      weight: w(40, 25, 50),
+      weight: w(35, 25, 50),
       why: "e1RM, or reps at the same load, against the last sessions.",
     },
     {
       key: "volume",
       ref: ["context"] as const,
-      weight: w(30, 20, 40),
+      weight: w(25, 15, 40),
       why: "Hard sets against the block's plan.",
     },
     {
       key: "effort",
       ref: ["context"] as const,
-      weight: w(20, 10, 30),
+      weight: w(15, 10, 30),
       why: "Reps in reserve within the planned band.",
     },
     {
@@ -145,6 +146,13 @@ export const SESSION: ScoringModel = {
       ref: ["history"] as const,
       weight: w(10, 0, 20),
       why: "Rests within the exercise's range.",
+    },
+    {
+      key: "holding",
+      // tenuta (Q-170 (a)): the reps kept from the first to the last set at one load
+      ref: ["fixed"] as const,
+      weight: w(15, 0, 25),
+      why: "Reps kept across the working sets at one load: a drop up to 20 % is normal.",
     },
   ],
   sources: ["Schoenfeld 2017", "Helms 2016 (RIR)", "Grgic 2017"],

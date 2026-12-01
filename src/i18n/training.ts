@@ -119,6 +119,7 @@ export const training = {
       volume: "fai tutte le serie previste",
       effort: "segna il RIR sull’ultima serie di ogni esercizio",
       rests: "tieni le pause vicine a quelle previste",
+      holding: "allunga la pausa prima dell’ultima serie",
     },
     later: "Dopo",
     skip: "Salta",
