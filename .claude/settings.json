@@ -59,6 +59,15 @@
             "timeout": 600
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/report.py\"",
+            "timeout": 10
+          }
+        ]
       }
     ]
   },
