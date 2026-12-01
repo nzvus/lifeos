@@ -11,6 +11,7 @@ import {
   PlanBox,
   type CubeData,
   type CubeSet,
+  type TrendData,
 } from "@lifeos/kit";
 
 const SMOOTH = [
@@ -521,9 +522,39 @@ export function AndamentoSample() {
       <div className="fam-train">
         <Cube d={CUBE} />
       </div>
+      <h3 className="k-label">
+        Un esercizio: le serie e il suo tempo (PAT-106, VIS-115)
+      </h3>
+      <div className="fam-train k-stack g2">
+        <Cube
+          d={{ ...CUBE, parts: CUBE.parts.slice(0, 1), trend: TREND }}
+          start={CUBE.parts[0]!.key}
+        />
+      </div>
     </section>
   );
 }
+
+/** An esercizio's time chart (VIS-115): eight sessions in 90 days, a voto missing once. */
+const TREND: TrendData = {
+  days: [
+    "2026-09-05",
+    "2026-09-19",
+    "2026-10-03",
+    "2026-10-17",
+    "2026-10-31",
+    "2026-11-14",
+    "2026-11-25",
+    "2026-11-28",
+  ],
+  lines: [
+    { key: "forza", name: "Forza", values: [60, 62, 61, 64, 66, 65, 68, 70] },
+    { key: "volume", name: "Volume", values: [3, 3, 6, 3, 6, 6, 3, 6], dashed: true },
+    { key: "voto", name: "Voto", values: [70, 80, null, 65, 90, 85, 75, 100] },
+  ],
+  windows: [7, 30, 90],
+  words: { window: "ultimi {n} giorni", chart: "Forza, volume e voto nel tempo" },
+};
 
 /** The cube's sample: four exercises with plan, last time, RIR and rests (his §287). */
 const ws = (

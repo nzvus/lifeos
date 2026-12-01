@@ -12,8 +12,9 @@
  * points lost, scrolling past 5 rows. A tap on a row, a wedge or a bar rings it, dims the rest
  * and opens its «Come valutiamo» tile in place; the number shuts it again.
  */
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useId, useState, type CSSProperties } from "react";
 import { ICONS } from "./icons.generated";
+import { useWidth } from "./width";
 import { F, MET as MET100, PART as PART100 } from "./format";
 
 /** The fasce on 0–1, the scale every score here is on. */
@@ -443,23 +444,6 @@ const BARS_ICON = (
   </svg>
 );
 
-/** The element's width, measured: the fan's radius is sized from it, never scaled (rule 09). */
-function useWidth(fallback: number) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [w, setW] = useState(fallback);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(([e]) => {
-      const x = Math.round(e!.contentRect.width);
-      if (x > 0) setW(x);
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  return [ref, w] as const;
-}
-
 export function Voto({
   data,
   planned = false,
@@ -503,7 +487,8 @@ export function Voto({
             <VotoBars
               parts={data.parts}
               compare={data.compare}
-              W={Math.max(W - 12 - 48 - 8, 40)}
+              // a fixed drawing stretched by CSS: never redrawn when its width is measured
+              W={226}
               H={48}
               small
             />

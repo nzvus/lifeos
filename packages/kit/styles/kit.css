@@ -9968,79 +9968,6 @@ body > .k-page {
   opacity: 0.55;
 }
 
-/* §290: the runs as tiles, one sideways row — the line's stroke over the word, the total, a line
-   that says what today did against it */
-.k-cuberuns {
-  gap: 4px;
-}
-.k-cuberuntile {
-  display: grid;
-  /* the runs fill their row; more than it holds scroll (W-12) */
-  flex: 1 0 auto;
-  grid-template-columns: auto auto;
-  align-items: baseline;
-  gap: 0 4px;
-  padding: 4px 6px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--fam) 10%, var(--sheet));
-}
-.k-cuberuntile .w {
-  display: inline-flex;
-  grid-column: 1 / -1;
-  align-items: center;
-  gap: 4px;
-  font-size: var(--fs-b4);
-  color: var(--muted);
-  white-space: nowrap;
-}
-.k-cuberuntile .w i {
-  width: 14px;
-  height: 0;
-  border-top: 2px solid var(--fam);
-}
-.k-cuberuntile.plan .w i {
-  border-top: 1.5px dashed color-mix(in srgb, var(--ink) 60%, transparent);
-}
-.k-cuberuntile.last .w i {
-  border-top: 2px dotted color-mix(in srgb, var(--ink) 40%, transparent);
-}
-.k-cuberuntile > b {
-  font-family: var(--font-display);
-  font-size: var(--fs-b2);
-  font-variant-numeric: tabular-nums;
-  line-height: 1.1;
-  color: var(--ink);
-  white-space: nowrap;
-}
-.k-cuberuntile > b small {
-  font-size: var(--fs-b4);
-  color: var(--muted);
-}
-.k-cuberuntile .s {
-  font-family: var(--font-display);
-  font-size: var(--fs-b4);
-  color: var(--muted);
-  white-space: nowrap;
-}
-.k-cuberuntile .s.up {
-  color: var(--heat-good);
-}
-.k-cuberuntile .s.down {
-  color: var(--heat-bad);
-}
-.k-cuberuntile.done {
-  box-shadow: inset 2px 0 0 var(--fam);
-}
-.k-cuberuntile.record {
-  align-content: center;
-  min-width: 56px;
-  background: color-mix(in srgb, var(--herb) 14%, var(--sheet));
-}
-.k-cuberuntile.record > b {
-  color: var(--herb);
-  text-shadow: 0 0 8px color-mix(in srgb, var(--herb) 60%, transparent);
-}
-
 /* ---------- his §205 and 27 Nov («ti avevo detto di non fare un padding cosi eccessivo lungo i
    lati… per i pasti, adesso per gli esercizi»): every banded box 5 px from its contour, whatever
    its family (a dense row's 12 px for train and body won before); a row of tiles or the cube in
@@ -10715,4 +10642,189 @@ body > .k-page {
 /* in a plain box it is a line of its own, one gap under the line above (VIS-40) */
 .k-box:not(.bands) .k-voto {
   margin-top: var(--sp-2);
+}
+
+/* ---------- PAT-106 (Q-175): the run's total at its line's end; the key three tiles spread over
+   the width, each its line's sample and its word (VIS-112) ---------- */
+.k-cuberunline {
+  position: relative;
+  display: block;
+  height: 26px;
+}
+.k-cuberunline > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.k-cuberunline > .tot {
+  /* at the left, where the run is still low: never over its rising end */
+  position: absolute;
+  left: 2px;
+  top: -2px;
+  font: 700 12px var(--font-display);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.k-cuberunline > .tot small {
+  font-size: var(--fs-b4);
+  color: var(--muted);
+}
+.k-cuberunline > .tot .s {
+  margin-left: 4px;
+  color: var(--muted);
+}
+.k-cuberunline > .tot .s.up {
+  color: var(--heat-good);
+}
+.k-cuberunline > .tot .s.down {
+  color: var(--heat-bad);
+}
+.k-cubekeys {
+  display: flex;
+  gap: 4px;
+}
+.k-cubekeytile {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 24px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  font-size: 11px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.k-cubekeytile > i {
+  width: 16px;
+  height: 0;
+  border-top: 2px solid var(--fam);
+}
+.k-cubekeytile.plan > i {
+  border-top: 2px dashed color-mix(in srgb, var(--ink) 60%, transparent);
+}
+.k-cubekeytile.last > i {
+  border-top: 2px dotted color-mix(in srgb, var(--ink) 40%, transparent);
+}
+/* the e1RM panel gone (the time chart's Forza holds it): the sets take the whole width */
+.k-cubefocus.solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---------- VIS-115: a thing's lines over time, 7 · 30 · 90 at its left ---------- */
+.k-trend {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+}
+.k-trendwins {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.k-trendwins > .k-chip {
+  flex: 1 1 0;
+  width: 34px;
+  min-width: 34px;
+  height: auto;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  font: 600 13px var(--font-display);
+}
+.k-trendbox {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background:
+    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent), transparent 55%),
+    color-mix(in srgb, var(--ink) 7%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.k-trendbox > svg {
+  display: block;
+}
+.k-trendkey {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 4px;
+}
+.k-trendkey > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.k-trendkey > button[aria-pressed="true"] {
+  text-decoration: underline;
+}
+.k-trendkey > button > i {
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--lc);
+}
+.k-trend .l0 {
+  --lc: var(--muscle-back);
+}
+.k-trend .l1 {
+  --lc: var(--macro-carbs);
+}
+.k-trend .l2 {
+  --lc: var(--herb);
+}
+.k-trend .gr {
+  stroke: var(--ink);
+  stroke-opacity: 0.06;
+}
+.k-trend .wk {
+  stroke: var(--ink);
+  stroke-opacity: 0.08;
+}
+.k-trend .mo {
+  stroke: var(--ink);
+  stroke-opacity: 0.22;
+}
+.k-trend .lb {
+  font: 500 11px var(--font-body);
+  fill: var(--muted);
+}
+.k-trend .lb.mid {
+  text-anchor: middle;
+}
+.k-trend g.dim {
+  opacity: 0.15;
+}
+.k-trend .ln {
+  fill: none;
+  stroke: var(--lc);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.k-trend .ln.dashed {
+  stroke-dasharray: 5 3;
+}
+.k-trend circle {
+  fill: var(--lc);
+  stroke: var(--sheet);
+}
+/* round 16's fault: «record» touched the last bar's number at the right; at the left the
+   warm-ups stand lower */
+.k-cubesets .rec span {
+  right: auto;
+  left: 2px;
+}
+.k-trend .lb.end {
+  text-anchor: end;
 }

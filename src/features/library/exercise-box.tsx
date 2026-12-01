@@ -14,6 +14,7 @@ import {
   type BoxEntry,
   type Fact,
   type PlanAction,
+  type TrendData,
 } from "@lifeos/kit";
 import { useEffect, useState } from "react";
 import { at, planBox, type At } from "@/features/box/plan";
@@ -32,6 +33,21 @@ type Exercise = NonNullable<LibraryRow["exercise"]>;
 type Value = string | number | boolean | null;
 type Save = (key: string, value: Value) => Promise<string | null>;
 const B = training.exercise.box;
+
+/** Its time chart's data with its words (VIS-115): Forza · Volume (dashed) · Voto. */
+function trendOf(t: NonNullable<ExerciseView["trend"]>): TrendData {
+  const w = B.chart;
+  return {
+    days: t.days,
+    lines: [
+      { key: "forza", name: w.forza, values: t.forza },
+      { key: "volume", name: w.volume, values: t.volume, dashed: true },
+      { key: "voto", name: w.voto, values: t.voto },
+    ],
+    windows: [7, 30, 90],
+    words: { window: w.window, chart: w.name },
+  };
+}
 
 const options = (w: Record<string, string>) =>
   Object.entries(w).map(([value, label]) => ({ value, label }));
@@ -272,7 +288,10 @@ export function ExercisePlanBox({
                 {
                   slot: "cube",
                   key: "cube:" + (picked ?? ""),
-                  cube: view.cube,
+                  cube: {
+                    ...view.cube,
+                    ...(view.trend ? { trend: trendOf(view.trend) } : {}),
+                  },
                   ...(view.start ? { start: view.start } : {}),
                 },
               ]

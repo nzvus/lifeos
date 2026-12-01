@@ -220,6 +220,14 @@ within ±30 % of the planned, 0 at ±80 %; tenuta — drop ≤ 20 % full, 0 at 5
 a spread per esercizio is a second step, named here.
 
 ## Decided by Claude (cheap; undo by writing the other under the line)
+- 1 Dec, slice 3: the run's key keeps the cube's own word for the dashed line («previsto»,
+  what was proposed for that session), not round 17's «di solito» — in a past session the
+  dashed line is the proposal, and «Di solito» is already a tile of its own (MOD-51). Undo: the
+  word in `i18n/training.ts`.
+- 1 Dec, slice 3: Volume has no 10–20 band on the esercizio's chart — 10–20 is a muscle's
+  weekly sets (TR-25), one esercizio's 3–6 would always read «low». Undo: draw the band.
+- 1 Dec, slice 3: each line of the time chart is scaled on all its 90 days, not on the window
+  (two points scaled alone are a full diagonal each, one hid the other). Undo: `Trend.tsx`.
 - The change's name and branch: `2026-11-29-add`, `add`. Undo: rename.
 - The standards (§2 of the page) are from memory, said so on the page; not searched again.
 - The page shows existing photos (movimento's) for the approved pieces, no new build

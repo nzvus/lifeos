@@ -63,4 +63,15 @@
    (pasto, Macinato misto, Lat pulldown; photos `LIFEOS/review/2026-12-01/voto/`). **Left:** the
    comparison's data (pasto vs its day, the other marca: the piece draws `compare`, no caller
    passes it yet); slice 3, the cube's three rows and the time chart (VIS-115).
+   *1 Dec, slice 3 (his «yc», after «dove è finito… la parte superiore»):* the kit piece
+   **`Trend`** (VIS-115) under the esercizio's cube — 7 · 30 · 90 at its left, Forza (best
+   e1RM) · Volume (working sets in 7 days, TR-25) · Voto, weekly lines, months named, 7 days as
+   points with dates; data `features/training/exercise-trend.ts` (tested) from the log and the
+   voti already read on open, no new query. The cube (PAT-106): «Nel tempo» dropped where the
+   chart is, its chips gone with one cut left, the e1RM panel gone (Forza holds it); for every
+   cube the run's total at its line's start-left and the key «fatto · previsto · l'ultima volta»
+   as three tiles spread (the refused number tiles removed); «record» moved left (round 16's
+   fault). The shut voto's strip drawn at a fixed size (CI's photos caught it mid-measure).
+   Seen at 360/320 on his export (Lat pulldown, 7 · 30 · 90); photos `review/2026-12-01/voto/`.
+   **Left:** the fact tiles folded into the cube (Q-160, with the gym's change, W-34).
 6. [ ] Archive: the delta merged, the handoff, the retro.
