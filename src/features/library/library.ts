@@ -29,6 +29,8 @@ export type Product = {
     cents?: number | null;
     /** Its «Valore per euro», 0–100, from its own price (his Q-55 (a)). */
     value?: number;
+    /** Its barcode (FD-03), shown in the band when it is the one picked (W-40). */
+    code?: string;
   }[];
   name: string;
   uses: number;
@@ -71,7 +73,13 @@ export type FoodView = {
   /** Each marca's own box, by its key (§130). */
   products: Record<
     string,
-    { score?: LibraryRow["score"]; data: NutrientsData; nova?: number }
+    {
+      score?: LibraryRow["score"];
+      data: NutrientsData;
+      nova?: number;
+      /** Its confezioni with their own label values, each judged as its own box (Q-153 (a)). */
+      packs?: Record<string, { score?: LibraryRow["score"]; data: NutrientsData }>;
+    }
   >;
 };
 

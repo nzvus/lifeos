@@ -473,6 +473,7 @@ export function FoodPlanBox({
           key: k.id,
           label: k.name,
           tint: brandTint(order.indexOf(p.key), "confezione"),
+          ...(k.code ? { code: k.code } : {}),
           // held, its price in € (his Q-52 (a)); a pack needs its size first
           ...(onPackPrice && k.size !== null
             ? {
@@ -496,6 +497,23 @@ export function FoodPlanBox({
             }
           : {}),
         words: { row: W.facts.packs, add: W.facts.newPack, name: W.facts.packSize },
+        // a confezione whose label differs: its own misure and voto when picked (Q-153 (a))
+        ...(view?.products[p.key]?.packs
+          ? {
+              own: Object.fromEntries(
+                Object.entries(view.products[p.key]!.packs!).map(([k, x]) => [
+                  k,
+                  {
+                    misure: misure(x),
+                    head: {
+                      strip: energyStrip(x.data),
+                      ...(x.score ? { score: x.score } : {}),
+                    },
+                  },
+                ]),
+              ),
+            }
+          : {}),
       },
       ...(shown
         ? {

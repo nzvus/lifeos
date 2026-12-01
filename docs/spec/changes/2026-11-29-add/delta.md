@@ -269,6 +269,11 @@ Built on branch `w40-build` (stacked on W-28's #436).
 - **The barcode band** (his §226) — a row like the others: no padding of its own, its field on
   the rows' edge, one cell high (36 px), 4 px between its pieces (measured, `band.mjs`).
 
+- **FD-01 / FD-03** (Z5) — a confezione picked shows its own: its barcode in the band (FD-03),
+  and, where its label differs from its marca's, its numbers and its voto (FD-01's «formato ›
+  marca», Q-153 (a); on his data Gnocchi › Nonna Mia › gnocchi: sale 0,8, saturi 0,1, voto 46
+  against gnocchetti's 44).
+
 ### NOT YET
-- Zone 2 (a tag icon for the marca: the icons' source rebuilt); the confezione's own barcode in
-  the band; a confezione's own values where its label differs (Q-153 (a), FD-01).
+- Zone 2 (a tag icon for the marca: the icons' source rebuilt); a confezione's own value typed
+  in its box (today a held field saves on the marca).

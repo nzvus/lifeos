@@ -213,4 +213,23 @@ describe("a food's formats and their price per kg (ADR-0055, ADR-0060)", () => {
     // a second run finds nothing to join
     expect(await joinPack(db, a, sizeless!, sized!)).toBe("gone");
   });
+
+  it("a pack carries its barcode and its own label's numbers, not its facts (W-40; FD-01, FD-03)", async () => {
+    const brand = await item("product", "Nonna Mia (W-40)", food);
+    const pack = await item("format", "gnocchi (W-40)", brand);
+    await db.insert(s.catalogValues).values([
+      { userId: a.id, itemId: pack, field: "size", num: "1000" },
+      { userId: a.id, itemId: pack, field: "barcode", text: "20849054" },
+      { userId: a.id, itemId: pack, field: "salt", num: "0.8" },
+      { userId: a.id, itemId: pack, field: "saturatedFat", num: "0.1" },
+    ]);
+    const p = (await readPacks(db, a)).get(brand)![0]!;
+    expect(p).toMatchObject({
+      size: 1000,
+      code: "20849054",
+      values: { salt: 0.8, saturatedFat: 0.1 },
+    });
+    // its size is a fact of the pack, not a value of its label
+    expect(p.values).not.toHaveProperty("size");
+  });
 });

@@ -299,6 +299,11 @@ export type PlanVariant = {
     items: VariantTile[];
     onAdd?: (name: string) => Promise<string | null>;
     words: { row: string; add: string; name: string; rename?: string };
+    /**
+     * A child's own box by its key, when it has one (a confezione whose label differs, FD-01,
+     * Q-153 (a)): picked, its misure and its voto take the marca's place.
+     */
+    own?: Record<string, { misure?: PlanMisure; head?: PlanVariant["head"] }>;
   };
 };
 
@@ -496,6 +501,9 @@ export function PlanBox({
   const [key, setKey] = useState(() => picked ?? vs[0]?.key);
   const v = vs.find((x) => x.key === key);
   const [child, setChild] = useState<string | undefined>(undefined);
+  const pickedChild =
+    v?.children?.items.find((x) => x.key === child) ?? v?.children?.items[0];
+  const childOwn = pickedChild ? v?.children?.own?.[pickedChild.key] : undefined;
   // The choice is a row of tiles in the box (his §197), the chip «Quaker · 5,90 €/kg ▾» gone.
   const halves = v?.halves ?? boxHalves;
   const facts = v?.facts ?? boxFacts;
@@ -507,7 +515,11 @@ export function PlanBox({
   // No way to its page from the box: everything is in it (his §130, §178: «perché c'è ancora la
   // freccia?»); PAT-101's page icon is gone.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { href, hrefLabel, ...rest } = { ...entry, ...(v?.head ?? {}) };
+  const { href, hrefLabel, ...rest } = {
+    ...entry,
+    ...(v?.head ?? {}),
+    ...(childOwn?.head ?? {}),
+  };
   const headEntry = rest;
   const all: PlanAction[] = [
     ...actions,
@@ -569,7 +581,8 @@ export function PlanBox({
           )}
           {/* zones 2 and 3 in one band: the type's bar and the voto in full (his §161, §172) */}
           <div className="k-stack g2 k-bars">
-            {(v?.misure ?? misure) && cells((v?.misure ?? misure)!)}
+            {(childOwn?.misure ?? v?.misure ?? misure) &&
+              cells((childOwn?.misure ?? v?.misure ?? misure)!)}
             {instruments.map((x) =>
               "cube" in x ? (
                 <Cube
@@ -610,7 +623,12 @@ export function PlanBox({
             "kin" in b ? (
               <KinRows key={b.key} {...b.kin} />
             ) : "barcode" in b ? (
-              <BarcodeBand key={b.key} {...b.barcode} />
+              // the picked confezione's code in the field (FD-03, W-40 zone 7); a new pick, a new band
+              <BarcodeBand
+                key={b.key + ":" + (pickedChild?.code ?? "")}
+                {...b.barcode}
+                {...(pickedChild?.code ? { known: pickedChild.code } : {})}
+              />
             ) : "steps" in b ? (
               <ActionRow key={b.key} actions={b.steps} />
             ) : (

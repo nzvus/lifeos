@@ -33,6 +33,8 @@ export type VariantTile = {
    * W-40: its tile left the facts row for this chip).
    */
   edit?: { value: number; label: string; save: (n: number) => Promise<string | null> };
+  /** Its barcode (a confezione's, FD-03): the box's band shows it when this one is picked. */
+  code?: string;
 };
 
 /** One variant's tile: a tap picks it, a hold renames it (`HoldHead`'s way, his §241 (e)). */

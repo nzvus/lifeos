@@ -201,16 +201,28 @@ export async function readLibrary(
     values: Record<string, number>,
     id: string | undefined,
     group?: string,
+    /** A confezione's own label values over its marca's (FD-01, Q-153 (a)): drawn and judged. */
+    over?: Record<string, number>,
   ) => {
     const choice = by.get(key);
     const sc = scoreOf(key, values, id, group);
+    const drawn =
+      over && choice
+        ? new Map(by).set(key, {
+            ...choice,
+            per100: {
+              ...choice.per100,
+              ...Object.fromEntries(Object.entries(over).map(([k, v]) => [k, String(v)])),
+            },
+          })
+        : by;
     return {
       ...(sc ? { score: withWhy(sc) } : {}),
       // all a pasto's box shows, per 100 g: micros and limits too (his §217–§218)
       data: refs
         ? linesData(
             [{ key, quantity: "100" }],
-            by,
+            drawn,
             refs,
             originsOf(id, choice?.productId ?? undefined),
           )
@@ -260,11 +272,40 @@ export async function readLibrary(
       // its voto's «valore» from its cheapest priced pack (his Q-55 (a)); each marca read
       // against the best of the others (VIS-113, the W-41 study: «another marca»)
       products: againstBest(
-        (r.products ?? []).map((p) => ({
-          key: p.key,
-          name: p.name,
-          ...judge(p.key, cheapest(p.values, p.id), id, r.of?.["group"]),
-        })),
+        (r.products ?? []).map((p) => {
+          // a confezione with its own label values is its own box when picked (Q-153 (a))
+          const own = (packs.get(p.id ?? "") ?? []).filter((k) => k.values);
+          return {
+            key: p.key,
+            name: p.name,
+            ...judge(p.key, cheapest(p.values, p.id), id, r.of?.["group"]),
+            ...(own.length
+              ? {
+                  packs: Object.fromEntries(
+                    own.map((k) => {
+                      const j = judge(
+                        p.key,
+                        {
+                          ...p.values,
+                          ...k.values,
+                          ...(k.cents && k.size
+                            ? { cents: (k.cents * 100) / k.size }
+                            : {}),
+                        },
+                        id,
+                        r.of?.["group"],
+                        k.values,
+                      );
+                      return [
+                        k.id,
+                        { data: j.data, ...(j.score ? { score: j.score } : {}) },
+                      ];
+                    }),
+                  ),
+                }
+              : {}),
+          };
+        }),
       ),
     } satisfies FoodView;
   };
