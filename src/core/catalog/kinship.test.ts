@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { childrenOf, expandParts, kinship, type Part } from "./family";
+import { childrenOf, expandParts, kinship, nearKin, type Part } from "./family";
 
 // MOD-23, ADR-0065: a pasto's parent is one of its lines × k; kinship is found from the foods.
 const p = (food: string, q: string, d: Record<string, unknown> = {}): Part => ({
@@ -99,5 +99,47 @@ describe("kinship (MOD-23)", () => {
       { id: "base", k: 1, stored: true },
       { id: "sauce", k: 1, stored: false },
     ]);
+  });
+});
+
+describe("nearKin (his W-28, Q-117 (a), Q-193 (a)): a genitore offered within ±10 %", () => {
+  // his 30 Nov: Porridge Proteico's foods in «Porridge Proteico: Mar…» at × 0,87 · 0,92 · 0,9
+  const base = [p("oat", "60"), p("milk", "250"), p("whey", "30")];
+  const child = [p("oat", "52.2"), p("milk", "230"), p("whey", "27"), p("berry", "50")];
+  const near = (pasti: { id: string; foods: Part[] }[]) =>
+    nearKin(pasti, kinship(pasti.map((x) => ({ ...x, own: [] }))));
+
+  it("offered at the smallest ratio, so linked it never holds more than the pasto has", () => {
+    const out = near([
+      { id: "base", foods: base },
+      { id: "child", foods: child },
+    ]);
+    expect(out.get("child")).toEqual({ id: "base", k: 0.87 });
+    // within MOD-23's 2 % it is already kin, not an offer
+    const kin = near([
+      { id: "base", foods: base },
+      {
+        id: "c2",
+        foods: [p("oat", "120"), p("milk", "500"), p("whey", "60"), p("x", "5")],
+      },
+    ]);
+    expect(kin.get("c2")).toBeUndefined();
+  });
+
+  it("not past ±10 %, never a twin, never a loop", () => {
+    const far = [p("oat", "30"), p("milk", "250"), p("whey", "30"), p("berry", "50")];
+    expect(
+      near([
+        { id: "base", foods: base },
+        { id: "far", foods: far },
+      ]).size,
+    ).toBe(0);
+    const twin = [p("oat", "58"), p("milk", "245"), p("whey", "30")];
+    expect(
+      near([
+        { id: "base", foods: base },
+        { id: "twin", foods: twin },
+      ]).size,
+    ).toBe(0);
   });
 });

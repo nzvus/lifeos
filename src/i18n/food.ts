@@ -179,6 +179,8 @@ export const food = {
       edit: (name: string) => "Quante volte " + name,
       less: (name: string) => "Meno " + name,
       more: (name: string) => "Più " + name,
+      /** The genitore offered (Q-193 (a)): its tile's name for a screen reader. */
+      offer: (name: string) => "Collega " + name + " come genitore",
     },
     eaten: (n: number) => "mangiato " + F.plural(n, "volta", "volte"),
     log: "Registra",

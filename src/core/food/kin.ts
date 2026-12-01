@@ -4,7 +4,7 @@
  * in the child, by the expansion), a child made (a copy named by the copy rule, holding this pasto
  * × 1). Never a loop: a pasto cannot hold itself, at any depth. Only live pasti of the owner.
  */
-import { and, eq, isNull, max } from "drizzle-orm";
+import { and, eq, isNotNull, isNull, max } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { catalogItems, catalogParts } from "../db/schema";
 import { ownedBy, type Owner } from "../identity/owner";
@@ -14,6 +14,7 @@ import {
   lineKey,
   MAX_KIN_DEPTH,
   NAME_MAX,
+  nearKin,
   type Part,
 } from "../catalog/family";
 import { readRecipeFamily, recipeNameTaken, rewriteParts } from "./recipes";
@@ -223,5 +224,60 @@ export async function detachParent(
     else next.push({ ...food, quantity: String(+q.toFixed(3)) });
   }
   await db.transaction((tx) => rewriteParts(tx as unknown as Db, owner, childId, next));
+  return true;
+}
+
+/**
+ * His tap on the genitore offered (Q-193 (a)): the offer is found again on the stored pasti
+ * (`nearKin`), never taken from the screen, and stored — the child rewritten as the parent × k
+ * plus what is left of its foods, so its totals are unchanged. False when it is not the offer.
+ */
+export async function linkNear(
+  db: Db,
+  owner: Owner,
+  childId: string,
+  parentId: string,
+): Promise<boolean> {
+  const f = await readRecipeFamily(db, owner);
+  if (!f.family.has(childId) || !f.family.has(parentId)) return false;
+  // the live pasti, as the Elenco offers among them (`readRecipeChoices` drops the archived)
+  const archived = new Set(
+    (
+      await db
+        .select({ id: catalogItems.id })
+        .from(catalogItems)
+        .where(
+          and(
+            ownedBy(catalogItems, owner),
+            eq(catalogItems.catalog, "recipe"),
+            isNotNull(catalogItems.archivedAt),
+          ),
+        )
+    ).map((r) => r.id),
+  );
+  const pasti = [...f.family.keys()]
+    .filter((id) => !archived.has(id))
+    .map((id) => ({
+      id,
+      own: f.partsOf(id) ?? [],
+      foods: expandParts(id, f.partsOf),
+    }));
+  const offer = nearKin(pasti, kinship(pasti)).get(childId);
+  if (!offer || offer.id !== parentId) return false;
+  const foods = pasti.find((x) => x.id === childId)!.foods;
+  const base = pasti.find((x) => x.id === parentId)!.foods;
+  const rest = foods.flatMap((c) => {
+    const b = base.find((x) => lineKey(x) === lineKey(c));
+    const left = Number(c.quantity) - (b ? Number(b.quantity) * offer.k : 0);
+    // every leftover the store can hold stays (not MOD-23's 2 % cut): linked, the totals are the
+    // same to the hundredth of a gram (a quantity is stored to two decimals, and never 0)
+    return left >= 0.01 ? [{ ...c, quantity: String(+left.toFixed(2)) }] : [];
+  });
+  await db.transaction((tx) =>
+    rewriteParts(tx as unknown as Db, owner, childId, [
+      { partItemId: parentId, quantity: String(offer.k), unit: null, defaults: {} },
+      ...rest,
+    ]),
+  );
   return true;
 }

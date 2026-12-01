@@ -7298,6 +7298,16 @@ html {
 .k-box.bands .k-kinrow.variants > .k-variant {
   box-shadow: inset 3px 0 0 var(--kin);
 }
+/* a genitore offered (Q-193 (a)): the previsto's look — outlined dashed, no fill (VIS-22) */
+.k-box.bands .k-zones .k-kinrow > .k-kin.offer {
+  outline: 1.5px dashed var(--muted);
+  outline-offset: -1.5px;
+  background: transparent;
+  color: var(--muted);
+}
+.k-box.bands .k-zones .k-kinrow > .k-kin.offer .k-kink {
+  color: var(--muted);
+}
 /* «valore» picked (Q-192): what it reads lit — the confezione picked, the price line, and the
    «Ingredienti» half that holds it — ringed as a lit misura is */
 .k-zones[data-lit="price"] .k-kinrows + .k-kinrows .k-variant.on,

@@ -166,6 +166,61 @@ export function kinship(
   return out;
 }
 
+/** How far apart a near genitore's ratios may be (his «yc» on Q-193 (a), 1 Dec): ±10 %. */
+export const NEAR = 0.1;
+
+/**
+ * Each pasto's near genitore, offered and never linked by itself (his W-28, Q-117 (a), Q-193
+ * (a)): a pasto P that is not already its kin, every food of P (at least two) in it, the ratios
+ * within ±`NEAR` of each other (beyond MOD-23's 2 %), no food shared with its genitori, not its
+ * twin, not a loop. k is the smallest ratio (two decimals, as stored), so P × k never holds more
+ * of a food than the pasto does: linked, its totals are unchanged. The one with the most foods, then the closest. Pure.
+ */
+export function nearKin(
+  pasti: readonly { id: string; foods: readonly Part[] }[],
+  kin: ReadonlyMap<string, Kin[]>,
+  tol = NEAR,
+): Map<string, { id: string; k: number }> {
+  const byId = new Map(pasti.map((x) => [x.id, x]));
+  const out = new Map<string, { id: string; k: number }>();
+  for (const c of pasti) {
+    const mine = kin.get(c.id) ?? [];
+    const taken = new Set(mine.flatMap((m) => byId.get(m.id)?.foods.map(lineKey) ?? []));
+    let best: { id: string; k: number; n: number; spread: number } | null = null;
+    for (const p of pasti) {
+      if (p.id === c.id || p.foods.length < 2 || mine.some((m) => m.id === p.id))
+        continue;
+      // c already a genitore of p: linking p to c would loop
+      if ((kin.get(p.id) ?? []).some((m) => m.id === c.id)) continue;
+      const rs: number[] = [];
+      for (const f of p.foods) {
+        const h = c.foods.find((x) => lineKey(x) === lineKey(f));
+        if (!h || !Number(f.quantity) || !Number(h.quantity) || taken.has(lineKey(f)))
+          break;
+        rs.push(Number(h.quantity) / Number(f.quantity));
+      }
+      if (rs.length !== p.foods.length) continue;
+      const lo = Math.min(...rs);
+      const spread = Math.max(...rs) / lo - 1;
+      if (spread > tol) continue;
+      // the same foods at about the same amounts: twins, not kin (MOD-23)
+      if (p.foods.length === c.foods.length && Math.abs(lo - 1) <= tol) continue;
+      // two decimals, as a part's quantity is stored (numeric(10, 2)); what × k leaves of a food
+      // stays the pasto's own line (0,83 × 60 g of avena leaves 0,2 g of its 50 g)
+      const k = Math.floor(lo * 100) / 100;
+      if (!(k > 0)) continue;
+      if (
+        !best ||
+        p.foods.length > best.n ||
+        (p.foods.length === best.n && spread < best.spread)
+      )
+        best = { id: p.id, k, n: p.foods.length, spread };
+    }
+    if (best) out.set(c.id, { id: best.id, k: best.k });
+  }
+  return out;
+}
+
 /** The children of each pasto: the inverse of `kinship`. */
 export function childrenOf(kin: ReadonlyMap<string, Kin[]>): Map<string, Kin[]> {
   const out = new Map<string, Kin[]>();

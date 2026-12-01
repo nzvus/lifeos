@@ -51,13 +51,34 @@ export function mealKin({
       },
     };
   };
-  const kinIds = new Set([id, ...parents.map((p) => p.id), ...children.map((c) => c.id)]);
+  const kinIds = new Set([
+    id,
+    ...parents.map((p) => p.id),
+    ...children.map((c) => c.id),
+    ...(kin?.near ? [kin.near.id] : []),
+  ]);
   return {
     key: "kin",
     kin: {
       words: w,
       hour: new Date().getHours(),
-      parents: parents.map((p) => chip(p, true)),
+      parents: [
+        ...parents.map((p) => chip(p, true)),
+        // the genitore offered within ±10 %, linked on his tap (Q-193 (a))
+        ...(kin?.near && server.linkNear
+          ? [
+              {
+                key: "near:" + kin.near.id,
+                name: kin.near.name,
+                k: F.input(kin.near.k, 2),
+                offer: {
+                  label: w.offer(kin.near.name),
+                  onTake: () => void server.linkNear!(id, kin.near!.id),
+                },
+              },
+            ]
+          : []),
+      ],
       children: children.map((c) => chip(c, false)),
       candidates: pasti.filter((p) => !kinIds.has(p.id)),
       onAddParent: (parent) => void server.addParent(id, parent),
