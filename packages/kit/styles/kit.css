@@ -10649,20 +10649,27 @@ body > .k-page {
 .k-cuberunline {
   position: relative;
   display: block;
-  height: 40px;
+  height: 58px;
 }
 /* round 17: the total in a band of its own between the bars' foot and the line, never on either */
+/* the line under the total, room above and below it (his 1 Dec «spazia meglio») */
 .k-cuberunline > svg {
   display: block;
   width: 100%;
-  height: 26px;
-  margin-top: 14px;
+  height: 32px;
+  margin-top: 20px;
+}
+.k-cuberunline .grid {
+  stroke: var(--ink);
+  stroke-opacity: 0.09;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
 }
 .k-cuberunline > .tot {
   /* at the run's end, as round 17 drew it */
   position: absolute;
   right: 10px;
-  top: 0;
+  top: 4px;
   font: 700 12px var(--font-display);
   font-variant-numeric: tabular-nums;
   color: var(--ink);
@@ -10836,7 +10843,7 @@ body > .k-page {
    key 8 px inside it (x 10–294, content 18–286); 191 px tall ---------- */
 .k-cubeview {
   box-sizing: border-box;
-  height: 191px;
+  height: 211px;
 }
 /* his 1 Dec: «una tile per il grafico delle barre, una per quella della linea, tre per la
    legenda… due tile una sopra l'altra non è necessario»: the cube is the one container; the
@@ -10849,8 +10856,17 @@ body > .k-page {
     color-mix(in srgb, var(--ink) 7%, transparent);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent);
 }
+/* the bars on a grid every 16 px (round 14), under them */
 .k-cubeview .k-cubesets {
   padding: 14px 8px 0;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--ink) 9%, transparent) 0 1px,
+      transparent 1px 16px
+    ),
+    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent), transparent 55%),
+    color-mix(in srgb, var(--ink) 7%, transparent);
 }
 .k-cuberunline {
   box-sizing: border-box;
@@ -10867,5 +10883,5 @@ body > .k-page {
   box-shadow: none;
 }
 .k-cuberun {
-  grid-template-rows: 40px auto;
+  grid-template-rows: 58px auto;
 }

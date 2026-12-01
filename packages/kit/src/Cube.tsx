@@ -333,6 +333,21 @@ function Run({ d, parts }: { d: CubeData; parts: readonly CubePart[] }) {
     <div className="k-cuberun">
       <span className="k-cuberunline">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          {/* its grid (his 1 Dec «metti delle griglie sotto»): a quarter of the most work
+              across, a line at each set along */}
+          {[25, 50, 75].map((y) => (
+            <line key={"h" + y} x1="0" x2="100" y1={y} y2={y} className="grid" />
+          ))}
+          {Array.from(
+            { length: Math.max(count(sets), count(plans), count(lasts)) - 1 },
+            (_, i) => {
+              const x =
+                ((i + 1) / Math.max(count(sets), count(plans), count(lasts))) * 100;
+              return (
+                <line key={"v" + i} x1={x} x2={x} y1="0" y2="100" className="grid" />
+              );
+            },
+          )}
           <path className="last" d={line(lasts)} />
           <path className="plan" d={line(plans)} />
           <path className="done" d={line(sets)} />

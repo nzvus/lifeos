@@ -89,4 +89,7 @@
    Una tile per il grafico delle barre, una per quella della linea, tre ci sono già per ogni
    legenda… ne basta una.» Built: the cube the one container; the bars and the run line each a
    tile; the key its three tiles; the extra ground of 3c gone. Seen at 360/320.
+   *Then (verbatim):* «spazia meglio, e metti delle griglie sotto a entrambi, non vedi che è fatto
+   male e non si capisce?» Built: the bars on a grid every 16 px (round 14), the run line on
+   quarter lines and a line at each set; its tile 58 px, the line 32 px under the total.
 6. [ ] Archive: the delta merged, the handoff, the retro.
