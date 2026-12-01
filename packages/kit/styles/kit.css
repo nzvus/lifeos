@@ -10825,7 +10825,7 @@ body > .k-page {
    warm-ups stand lower */
 .k-cubesets .rec span {
   right: auto;
-  left: 2px;
+  left: 8px;
 }
 .k-trend .lb.end {
   text-anchor: end;
@@ -10837,12 +10837,24 @@ body > .k-page {
 .k-cubeview {
   box-sizing: border-box;
   height: 191px;
-  padding: 8px;
+}
+/* his 1 Dec: «una tile per il grafico delle barre, una per quella della linea, tre per la
+   legenda… due tile una sopra l'altra non è necessario»: the cube is the one container; the
+   bars and the run line each a tile of their own in it, the key its three tiles */
+.k-cubeview .k-cubesets,
+.k-cuberunline {
   border-radius: 8px;
   background:
     linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent), transparent 55%),
     color-mix(in srgb, var(--ink) 7%, transparent);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.k-cubeview .k-cubesets {
+  padding: 14px 8px 0;
+}
+.k-cuberunline {
+  box-sizing: border-box;
+  padding: 0 8px;
 }
 /* the time chart on the band's own edge, as the cube and the voto (x 5–299): no row padding,
    no rule, no ground of its own (it has its tiles) */

@@ -84,4 +84,9 @@
    row had the band's 6 × 10 px padding and ground: x 15 → 5, as the voto's number), 8 px
    between cube, chart and voto, the run's total «1,7 t ▲ 7 %» in its own band at the line's
    end. Pairs `d-all.png`, `d-cube.png`, `d-trend.png`.
+   *1 Dec, slice 3d, his words (verbatim):* «I due grafici devono essere in tile diverse e
+   separate… stai tileificando troppo, hai messo due tile una sopra l'altra, non è necessario.
+   Una tile per il grafico delle barre, una per quella della linea, tre ci sono già per ogni
+   legenda… ne basta una.» Built: the cube the one container; the bars and the run line each a
+   tile; the key its three tiles; the extra ground of 3c gone. Seen at 360/320.
 6. [ ] Archive: the delta merged, the handoff, the retro.
