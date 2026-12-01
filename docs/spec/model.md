@@ -286,7 +286,10 @@ assunzione is a pasto salvato logged with its dose (FD-64; the `intake_item` fla
   placed parts in the day THEN what is read from their distribution says «non so». — Today:
   partial — the engine is built (`core/engines/signals`: by sum, by reading, by decay, by
   rate, the state); its first readers are the day's steps, the spend by the hour and
-  movimento (`core/energy/day.ts` `daySteps`, `hours.ts` `dayHours`); water, caffeina,
+  movimento (`core/energy/day.ts` `daySteps`, `hours.ts` `dayHours`); digerire is placed after
+  each pasto by its macros (`expenditure/digest.ts`, Q-190) and a passi reading within 15 min of
+  the next is replaced by it (Q-186); asleep, the base runs at 0,95 × BMR and the steps before a reading start at the last waking
+  (the sleep spans read with the day, W-31 slice 2); water, caffeina,
   creatina and the day's kcal curve still have their own formula (steps 5, 7; caffeine's is
   tested equal to the engine's decay); `core/kinds/signals.ts` is read by one test.
 

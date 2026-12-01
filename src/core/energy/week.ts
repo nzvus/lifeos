@@ -88,6 +88,7 @@ export function weekEnergy(
       body: { sex: body.sex, kg, heightCm: body.heightCm, age },
       yesterdayTails: tails,
       eatenKcal: eaten,
+      meals,
     });
     tails = sessions.map((s) => s.tail);
     const m = (r: Range | null) => (r ? (r.low + r.high) / 2 : 0);

@@ -36,6 +36,7 @@ export async function readPricedDay(
     body,
     yesterdayTails: yesterday.sessions.map((x) => x.tail),
     eatenKcal: meals.length ? meals.reduce((a, m) => a + m.kcal, 0) : null,
+    meals,
   });
   return { rows, priced };
 }
