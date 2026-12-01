@@ -193,10 +193,14 @@ export function Nutrients({
       {main && inline && (
         <div
           className={"k-ninline" + (onPick ? " rows" : "")}
-          // in a box's rows (onPick) the columns are the box's three; else the rest share one row
+          // in a box's rows (onPick) the columns are the box's three — two when four tiles are
+          // left, so none sits alone in a row (rule 04); else the rest share one row
           {...(wide.length > 0 && !onPick
             ? { style: { gridTemplateColumns: restCols } }
-            : {})}
+            : onPick &&
+                keys.filter((k) => !wide.includes(k)).length + (salt ? 1 : 0) === 4
+              ? { style: { gridTemplateColumns: "repeat(2, minmax(0, 1fr))" } }
+              : {})}
         >
           {/* the kcal first, a cell like the macros' (his §178): picked, where they come from */}
           {onPick && energy && (
