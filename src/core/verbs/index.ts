@@ -25,6 +25,8 @@ import {
 import { mergeItems, mergePreview } from "../catalog/merge";
 import { nameTooLong } from "../catalog/family";
 import { restoreEntry, trashEntry } from "../entries/write";
+import { detachParent } from "../food/kin";
+import { readRecipeFamily } from "../food/recipes";
 import { ownedBy, type Owner } from "../identity/owner";
 import { catalogType, valuesSchema, type CatalogType, type Verb } from "../kinds/catalog";
 import { BUILTIN_KINDS } from "../kinds/builtins";
@@ -514,13 +516,22 @@ async function remove(
       ),
     )
     .limit(1);
-  const [part] = await db
+  const holders = await db
     .select({ id: catalogParts.itemId })
     .from(catalogParts)
-    .where(and(ownedBy(catalogParts, owner), eq(catalogParts.partItemId, item.id)))
-    .limit(1);
-  if (used.entries + used.lines + used.plans > 0 || child || part)
+    .where(and(ownedBy(catalogParts, owner), eq(catalogParts.partItemId, item.id)));
+  if (used.entries + used.lines + used.plans > 0 || child)
     return refuse("in_use", undefined, "archive");
+  // held as a line by something, and not a pasto (a cibo in a pasto): refused before any change
+  if (holders.length > 0 && !(await readRecipeFamily(db, owner)).family.has(item.id))
+    return refuse("in_use", undefined, "archive");
+  // a pasto that is only others' genitore: each lets it go, its foods their own (W-28, Q-117
+  // (a), his 30 Nov «non riesco… a eliminare… pasti perché entrano in conflitto con i
+  // genitori»); anything else held as a part (a cibo in a pasto) stays refused. Restored, the
+  // pasto comes back without its links: «+ genitore» puts one back.
+  for (const h of holders)
+    if (!(await detachParent(db, owner, h.id, item.id)))
+      return refuse("in_use", undefined, "archive");
   return setState(db, owner, t, item, { deletedAt: new Date() }, "restore");
 }
 

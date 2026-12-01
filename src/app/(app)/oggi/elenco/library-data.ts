@@ -443,6 +443,7 @@ function ingredientsOf(
       id: p.id,
       name: p.name,
       k: p.k,
+      ...(p.stored ? { stored: true } : {}),
       foods: p.foods.flatMap(food),
     })),
     own: g.own.flatMap(food),

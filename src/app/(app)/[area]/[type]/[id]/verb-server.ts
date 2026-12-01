@@ -24,6 +24,7 @@ import {
 import {
   kinAddChild,
   kinAddParent,
+  kinDetach,
   kinStep,
   newPasto,
   pastoFood,
@@ -45,6 +46,7 @@ export const VERB_SERVER = {
     step: kinStep,
     addParent: kinAddParent,
     addChild: kinAddChild,
+    detach: kinDetach,
     food: pastoFood,
     brand: pastoFoodBrand,
   },

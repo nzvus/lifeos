@@ -6,7 +6,13 @@
 import { revalidatePath } from "next/cache";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
-import { addChild, addParent, readRecipeName, setKin } from "@/core/food/kin";
+import {
+  addChild,
+  addParent,
+  detachParent,
+  readRecipeName,
+  setKin,
+} from "@/core/food/kin";
 import {
   createRecipe,
   recipeName,
@@ -35,6 +41,13 @@ export async function kinStep(
 
 export async function kinAddParent(childId: string, parentId: string): Promise<boolean> {
   const ok = await addParent(await getDb(), await requireOwner(), childId, parentId);
+  if (ok) revalidatePath("/", "layout");
+  return ok;
+}
+
+/** A stored genitore let go: its foods become the pasto's own (W-28, Q-117 (a)). */
+export async function kinDetach(childId: string, parentId: string): Promise<boolean> {
+  const ok = await detachParent(await getDb(), await requireOwner(), childId, parentId);
   if (ok) revalidatePath("/", "layout");
   return ok;
 }

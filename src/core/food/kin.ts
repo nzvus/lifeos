@@ -14,6 +14,7 @@ import {
   lineKey,
   MAX_KIN_DEPTH,
   NAME_MAX,
+  type Part,
 } from "../catalog/family";
 import { readRecipeFamily, recipeNameTaken, rewriteParts } from "./recipes";
 
@@ -189,5 +190,38 @@ export async function setKin(
       ...rest,
     ]),
   );
+  return true;
+}
+
+/**
+ * A stored parent let go (his W-28, Q-117 (a), 30 Nov): its line leaves the child and its foods
+ * × k become the child's own, added to the same food where the child had one — the child's foods
+ * unchanged, only the link gone (MOD-23's «never deleted by hand» changed by his pick). False when
+ * the parent is not a stored line of the child.
+ */
+export async function detachParent(
+  db: Db,
+  owner: Owner,
+  childId: string,
+  parentId: string,
+): Promise<boolean> {
+  const f = await readRecipeFamily(db, owner);
+  // only a pasto is a genitore: a cibo held as a line has no foods to give back
+  if (!f.family.has(parentId)) return false;
+  const mine = f.partsOf(childId);
+  const line = mine?.find((p) => p.partItemId === parentId);
+  if (!mine || !line) return false;
+  const k = Number(line.quantity ?? 1);
+  const next: Part[] = mine.filter((p) => p !== line).map((p) => ({ ...p }));
+  for (const food of expandParts(parentId, f.partsOf)) {
+    const q = Number(food.quantity ?? 0) * k;
+    // the same food the child already holds (a food line, not a pasto): one line, summed
+    const had = next.find(
+      (p) => f.partsOf(p.partItemId) === null && lineKey(p) === lineKey(food),
+    );
+    if (had) had.quantity = String(+(Number(had.quantity ?? 0) + q).toFixed(3));
+    else next.push({ ...food, quantity: String(+q.toFixed(3)) });
+  }
+  await db.transaction((tx) => rewriteParts(tx as unknown as Db, owner, childId, next));
   return true;
 }
