@@ -77,7 +77,8 @@ describe("MealBox (PAT-102; his §146: the meal's level only, full bars, arrows)
     );
     expect(html).toContain('class="k-ninline rows"');
     const cells = html.match(/class="k-mcell[^"]*"/g) ?? [];
-    expect(cells[0]).toBe('class="k-mcell kcal"');
+    // the kcal a thin whole row first, as the voto's total (W-40 zone 4)
+    expect(cells[0]).toBe('class="k-mcell kcal wide"');
   });
 
   it("no icon in the head of a list of one type (his §178, VIS-30)", () => {
