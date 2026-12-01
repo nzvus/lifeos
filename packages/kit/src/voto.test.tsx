@@ -127,6 +127,19 @@ describe("Voto — one element for every voto (VIS-113)", () => {
   });
 });
 
+describe("an esercizio's voto: its list alone, the time chart in place of fan and bars (VIS-115)", () => {
+  it("always open, no chart, no view buttons, no strip: the number and the criteria", () => {
+    const h = renderToStaticMarkup(<Voto data={meal} list />);
+    expect(h).toContain("k-voto open");
+    expect(h).not.toContain("k-voto-fan");
+    expect(h).not.toContain("k-voto-bars");
+    expect(h).not.toContain("a ventaglio");
+    expect(h).not.toContain("k-voto-numbtn");
+    expect(h).toContain("k-voto-num");
+    expect(h).toContain("−26");
+  });
+});
+
 describe("one grid for every list of measures (VIS-114)", () => {
   it("the criteria are the k-kcols grid: cells and a numbers column", () => {
     const h = renderToStaticMarkup(<Voto data={sleep} initialOpen />);

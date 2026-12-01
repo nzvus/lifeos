@@ -73,5 +73,9 @@
    as three tiles spread (the refused number tiles removed); «record» moved left (round 16's
    fault). The shut voto's strip drawn at a fixed size (CI's photos caught it mid-measure).
    Seen at 360/320 on his export (Lat pulldown, 7 · 30 · 90); photos `review/2026-12-01/voto/`.
-   **Left:** the fact tiles folded into the cube (Q-160, with the gym's change, W-34).
+   *1 Dec, slice 3b (his «hai buttato le cose dei round?… i voti non erano così»):* the esercizio's
+   box set back to round 17 — its voto the list alone (`Voto list`, `PlanBox votoList`: the time
+   chart stands for fan and bars, Q-169), the fact tiles Andamento · Carico massimo · Record ·
+   Di solito ×3 folded (Q-160 (a)), the dashed line «di solito». Compared side by side with
+   round 17's photo (`review/2026-12-01/voto/cmp-round17-build.png`).
 6. [ ] Archive: the delta merged, the handoff, the retro.

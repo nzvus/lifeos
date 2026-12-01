@@ -369,6 +369,7 @@ export function PlanBox({
   instruments = [],
   onOpened,
   bands = [],
+  votoList = false,
   misure,
   sources,
   halves: boxHalves,
@@ -410,6 +411,8 @@ export function PlanBox({
   factsLabel?: string;
   /** Open, after its facts and above the actions, in order: a thing's own bands (PAT-108). */
   bands?: PlanBand[];
+  /** Its voto as its list alone (VIS-115): a time chart in the box stands for fan and bars. */
+  votoList?: boolean;
 }) {
   // One state for the misure, the voto and the halves (his §170, §172, §191): a misura picked
   // lights the criteria it feeds; a criterion picked lights its misure; the part touched lights
@@ -544,6 +547,7 @@ export function PlanBox({
                 data={headEntry.score}
                 planned={!!headEntry.planned}
                 filter={votoFilter}
+                list={votoList}
               />
             )}
           </div>

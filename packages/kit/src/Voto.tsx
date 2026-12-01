@@ -451,6 +451,7 @@ export function Voto({
   initialOpen = false,
   initialPick = null,
   initialView = "fan",
+  list = false,
 }: {
   data: CriteriaData;
   planned?: boolean;
@@ -461,6 +462,12 @@ export function Voto({
   /** The criterion picked at first (the gallery's photo). */
   initialPick?: string | null;
   initialView?: "fan" | "bars";
+  /**
+   * Its list alone, always open (an esercizio, VIS-115; his Q-169 «quel grafico lo sostituisce
+   * alle barre?» → yes): the thing's time chart stands where fan and bars would; here only the
+   * number with its wave, as tall as the list, and the criteria.
+   */
+  list?: boolean;
 }) {
   const [open, setOpen] = useState(initialOpen);
   const [view, setView] = useState<"fan" | "bars">(initialView);
@@ -473,7 +480,7 @@ export function Voto({
   const value = data.value ?? 0;
   const label = `voto ${data.value ?? "—"} su 100${planned ? ", previsto" : ""}`;
 
-  if (!open) {
+  if (!open && !list) {
     return (
       <div ref={ref} className={"k-voto shut" + (planned ? " planned" : "")}>
         <button
@@ -499,7 +506,7 @@ export function Voto({
     );
   }
 
-  const fan = parts.length >= FAN_FROM;
+  const fan = !list && parts.length >= FAN_FROM;
   const asFan = fan && view === "fan";
   const dimOf = (k: string) =>
     !!(picked && picked !== k) ||
@@ -539,7 +546,7 @@ export function Voto({
       role="group"
       aria-label={label}
     >
-      {asFan ? (
+      {list ? null : asFan ? (
         <Fan parts={parts} picked={picked} compare={data.compare} W={W} onPick={pick} />
       ) : (
         <span className="k-voto-chart">
@@ -566,15 +573,19 @@ export function Voto({
               {FAN_ICON}
             </button>
           )}
-          <button
-            type="button"
-            className="k-voto-numbtn"
-            aria-expanded="true"
-            aria-label={label + ": chiudi"}
-            onClick={() => setOpen(false)}
-          >
+          {list ? (
             <NumberTile value={value} />
-          </button>
+          ) : (
+            <button
+              type="button"
+              className="k-voto-numbtn"
+              aria-expanded="true"
+              aria-label={label + ": chiudi"}
+              onClick={() => setOpen(false)}
+            >
+              <NumberTile value={value} />
+            </button>
+          )}
           {fan && (
             <button
               type="button"
