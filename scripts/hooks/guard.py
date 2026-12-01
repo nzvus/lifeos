@@ -5,6 +5,8 @@
              blocked unless a change folder is open (PRD-41: the spec changes only through one).
   pre-push   PreToolUse Bash: a `git push` is blocked while `docs/spec/map.md` is stale
              (`map.mjs --check`; new files pushed with an old map were red three times).
+             Also any `sed -i` substitution with no line address and no count of exactly 1
+             checked before it (global P-039; 1 Dec it changed two models, `grep -c` said 2).
   post-edit  PostToolUse Edit|Write|MultiEdit: prettier --write, then eslint on the file;
              lint errors go back to Claude (exit 2).
   stop       Stop: a reply that waits for CI is refused once (a push never waits for CI;
@@ -80,8 +82,41 @@ def pre_edit(data: dict) -> int:
 PUSH = re.compile(r"(?:^|[;&|(]|\n)\s*git\s+(?:-C\s+\S+\s+)?push\b")
 
 
+# `sed -i` starting a command; its first argument is the script
+SED = re.compile(
+    r"(?:^|[;&|(]\s*|\bthen\s+)sed\s+((?:-[a-zA-Z]+\s+)*)('([^']*)'|\"([^\"]*)\"|(\S+))", re.M
+)
+# a heredoc's body is text, not commands
+HEREDOC = re.compile(r"<<-?\s*(['\"]?)(\w+)\1[^\n]*\n.*?\n\s*\2\s*(?:\n|$)", re.S)
+# a count compared to exactly one: `[ $(grep -c …) = 1 ]`, `-eq 1` (a bare `grep -c … &&` goes on at 2)
+ONE = re.compile(r"grep -c[^\n]*?\)\"?\s*(?:=|==|-eq)\s*\"?1\"?\s*\]")
+
+
+def unbounded_sed(cmd: str) -> bool:
+    """A `sed -i` substitution with no line address, and no count of exactly 1 checked first."""
+    body = HEREDOC.sub("\n", cmd)
+    if ONE.search(body):
+        return False
+    for m in SED.finditer(body):
+        if "i" not in m.group(1).replace("-", ""):
+            continue
+        script = m.group(3) or m.group(4) or m.group(5) or ""
+        if any(re.match(r"\s*s(\W)", part) for part in re.split(r";\s*", script)):
+            return True
+    return False
+
+
 def pre_push(data: dict) -> int:
-    if not PUSH.search(data.get("tool_input", {}).get("command", "")):
+    command = data.get("tool_input", {}).get("command", "")
+    if unbounded_sed(command):
+        print(
+            "Blocked: `sed -i 's/…/…/'` replaces every match, unseen (1 Dec: two models changed). "
+            "Give it a line address (`345s/…/`), or check `[ $(grep -c '…' f) = 1 ] &&` first, "
+            "or use Edit / a python replace with `assert s.count(old) == 1`.",
+            file=sys.stderr,
+        )
+        return 2
+    if not PUSH.search(command):
         return 0
     if not (ROOT / "scripts/map.mjs").exists():
         return 0

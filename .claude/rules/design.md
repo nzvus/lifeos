@@ -52,6 +52,11 @@ Where a line below disagrees with them, they win (the lines below are 14–20 No
    on the photos at 320 (text cut or spilling, free text outside a tile, repeated info, a mark
    without its word, what breaks an ID above), **fixed** before he sees it; only what cannot
    be fixed without his pick is named (30 Nov: a band shown against its own priority table).
+   A build of a design he approved is first measured against the approved round's photo, not
+   against the spec lines that summarise it: both at the same width side by side, every
+   piece's box from the DOM against the round's edges; each difference fixed, or named with
+   the later answer of his that decided it (1 Dec, twice: «hai buttato le cose dei round?»,
+   «cose disallineate e senza tile… una differenza vera e propria»).
 
 ## What lifeos is
 - One person's app to log and understand the day; everything is a voce in time, judged against

@@ -17,7 +17,9 @@ description: Check a lifeos v2 UI change on the phone before the PR - photos of 
    with the piece (retro 7 Nov: the CI found ⊕'s «Chiudi» after the push).
 3. Photos, dark, at 390, 360 and 320 px: the changed screens and an element crop of each changed
    box (memory «photograph every piece»: crops found defects full pages hid). Save them in the
-   scratchpad and LOOK at each one: overflow inside a box, cut text, targets, contrast.
+   scratchpad and LOOK at each one: overflow inside a box, cut text, targets, contrast. A build
+   of a design he approved: its round's photo beside it at the same width, every box measured
+   in the DOM against it (design.md rule 6; `review/2026-12-01/voto/rects.mjs`).
    **Priority study (VIS-110, his 16 and 21 Nov, mandatory):** for each photo say what comes
    first, what is largest, what is far apart, and why; no action at the end of a list (at its
    head, or on the thing); write the answer in the PR.
