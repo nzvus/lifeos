@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { score, SESSION } from "../judgements";
-import { repDrop, sessionParts, type ScoredExercise } from "./score";
+import { constancy, repDrop, sessionParts, type ScoredExercise } from "./score";
 
 const w = (reps: number, rir: number | null = null) => ({ reps, warmup: false, rir });
 const p = (...reps: number[]) => reps.map((r) => ({ reps: r }));
@@ -80,6 +80,26 @@ describe("a session's parts for the session score", () => {
     expect(sessionParts([leg]).progression).toBe(1);
   });
 
+  it("constancy (costanza, Q-176 (a)): the last 4 weeks against his usual share of the 12 before", () => {
+    const weekly = Array.from({ length: 16 }, (_, k) =>
+      new Date(Date.UTC(2026, 10, 30) - k * 7 * 864e5).toISOString().slice(0, 10),
+    );
+    expect(constancy(weekly, "2026-11-30")).toBe(1);
+    // Every week before (usual 1); 2 of the last 4 → 0.5.
+    expect(constancy([...weekly.slice(0, 2), ...weekly.slice(4)], "2026-11-30")).toBe(
+      0.5,
+    );
+    // Once a fortnight before (6 of 12 = 0.5); 2 of the last 4 is his usual → full.
+    expect(
+      constancy(
+        weekly.filter((_, k) => k % 2 === 0),
+        "2026-11-30",
+      ),
+    ).toBe(1);
+    // A new exercise: nothing in the 12 before, left out.
+    expect(constancy(weekly.slice(0, 3), "2026-11-30")).toBeNull();
+  });
+
   it("leaves out what was not said: no RIR, no timed rest", () => {
     const parts = sessionParts([{ ...curl, done: [w(12), w(11), w(10)] }]);
     // 12 → 10 at no load: a 17 % drop, inside 20 %.
@@ -89,9 +109,10 @@ describe("a session's parts for the session score", () => {
       effort: null,
       rests: null,
       holding: 1,
+      constancy: null,
     });
     const s = score(SESSION, parts);
-    expect(s.missing).toEqual(["effort", "rests"]);
+    expect(s.missing).toEqual(["effort", "rests", "constancy"]);
     expect(s.value).toBe(100);
   });
 });

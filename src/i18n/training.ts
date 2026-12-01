@@ -120,6 +120,7 @@ export const training = {
       effort: "segna il RIR sull’ultima serie di ogni esercizio",
       rests: "tieni le pause vicine a quelle previste",
       holding: "allunga la pausa prima dell’ultima serie",
+      constancy: "rimettilo nella settimana come di solito",
     },
     later: "Dopo",
     skip: "Salta",

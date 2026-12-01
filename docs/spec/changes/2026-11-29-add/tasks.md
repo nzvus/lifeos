@@ -50,4 +50,6 @@
    (`score.ts` `repDrop`, per side; `registry.ts`; words in `present.ts`, `i18n`); tests cite
    MOD-43. Seen on his 30 Nov export by the real code: tenuta on 494 of 545 esercizio-sessions,
    63 below full, none at 0; sforzo graded on 81 of the 122 with a RIR. Costanza parked (Q-176).
+   *1 Dec, Q-176 (a) by his «yc»:* **costanza** against his own rhythm (`constancy`); weights
+   30 · 25 · 15 · 10 · 10 · 10; on his export 16 of 24 esercizi full, 7 below, 1 new.
 6. [ ] Archive: the delta merged, the handoff, the retro.

@@ -9,7 +9,12 @@
 import type { Db } from "@/core/db/db";
 import type { DayItem } from "@/core/day";
 import { score, SESSION, usualBand, type Score } from "@/core/engines/judgements";
-import { learnTiming, sessionParts, type ScoredExercise } from "@/core/engines/training";
+import {
+  constancy,
+  learnTiming,
+  sessionParts,
+  type ScoredExercise,
+} from "@/core/engines/training";
 import type { Owner } from "@/core/identity/owner";
 import { addDays, type IsoDate } from "@/core/engines/time";
 import type { ProposedSet } from "@/core/training/plan";
@@ -195,7 +200,14 @@ export async function readSessionViews(
         c.item ? (history.byExercise.get(c.item.id) ?? []) : [],
       );
       proposed.push(a.proposed);
-      return scoredExercise(c, a, tired).scored;
+      // Costanza (Q-176 (a)): its past days and this one.
+      const days = c.item
+        ? [...(history.byExercise.get(c.item.id) ?? []).map((h) => h.day), s.day]
+        : [];
+      return {
+        ...scoredExercise(c, a, tired).scored,
+        constancy: c.item ? constancy(days, s.day) : null,
+      };
     });
     const sc: Score = score(SESSION, sessionParts(scored), weights["session"]);
     const plain = sessionBox(sc, null, [], true).score;
@@ -259,6 +271,10 @@ export function exerciseVoti(
               })),
               restS: a.afterPairS ?? a.restS,
               rests,
+              constancy: constancy(
+                list.slice(0, i + 1).map((x) => x.day),
+                h.day,
+              ),
             },
           ]),
           weights["session"],

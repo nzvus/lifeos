@@ -170,6 +170,10 @@ export const MODEL_WORDS: Record<string, ModelWords> = {
         name: "Tenuta",
         why: "Ripetizioni tenute dalla prima all’ultima serie allo stesso carico: un calo fino al 20 % è normale.",
       },
+      constancy: {
+        name: "Costanza",
+        why: "Settimane delle ultime 4 con l’esercizio, contro quante di solito nelle 12 prima.",
+      },
     },
   },
   day: {

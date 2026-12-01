@@ -119,13 +119,13 @@ export const SESSION: ScoringModel = {
   id: "session",
   domain: "training",
   version: 2,
-  // v2 (MOD-43, Q-157 (a), Q-170 (a)): every part graded; tenuta added.
+  // v2 (MOD-43, Q-157 (a), Q-170 (a), Q-176 (a)): every part graded; tenuta, costanza added.
   date: "2026-12-01",
   parts: [
     {
       key: "progression",
       ref: ["history"] as const,
-      weight: w(35, 25, 50),
+      weight: w(30, 20, 50),
       why: "e1RM, or reps at the same load, against the last sessions.",
     },
     {
@@ -151,8 +151,15 @@ export const SESSION: ScoringModel = {
       key: "holding",
       // tenuta (Q-170 (a)): the reps kept from the first to the last set at one load
       ref: ["fixed"] as const,
-      weight: w(15, 0, 25),
+      weight: w(10, 0, 25),
       why: "Reps kept across the working sets at one load: a drop up to 20 % is normal.",
+    },
+    {
+      key: "constancy",
+      // costanza (Q-176 (a)): his own rhythm, no planned frequency exists
+      ref: ["history"] as const,
+      weight: w(10, 0, 20),
+      why: "Weeks of the last 4 with the exercise, against his usual share of the 12 before.",
     },
   ],
   sources: ["Schoenfeld 2017", "Helms 2016 (RIR)", "Grgic 2017"],

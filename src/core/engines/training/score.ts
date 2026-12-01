@@ -14,8 +14,12 @@
  *   holding      tenuta (Q-170 (a)): the reps' drop from the first to the last
  *                working set at one load, per side; ≤ 20 % full, 0 at 50 %
  *                (his 30 Nov export: median 11 %, p90 25 %)
+ *   constancy    costanza (Q-176 (a)): the weeks of the last 4 with the exercise
+ *                done, against his usual share of the 12 weeks before; full at
+ *                his usual or above; missing for an exercise with no past
  */
 import { bandScore } from "../judgements";
+import { daysBetween, type IsoDate } from "../time/date";
 import { repsAtLoad, RIR_BAND, vsExpected, type EffortRole } from "./expected";
 
 export type ScoredExercise = {
@@ -31,6 +35,8 @@ export type ScoredExercise = {
   restS: number;
   /** Measured gaps between this exercise's working sets, in seconds. */
   rests: readonly number[];
+  /** Its costanza, from `constancy` (needs its past days); absent = not known. */
+  constancy?: number | null | undefined;
 };
 
 export type SessionParts = {
@@ -39,10 +45,28 @@ export type SessionParts = {
   effort: number | null;
   rests: number | null;
   holding: number | null;
+  constancy: number | null;
 };
 
 const mean = (xs: readonly number[]) =>
   xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
+
+/**
+ * Costanza (Q-176 (a), MOD-43 history reference): `days` the exercise was done (the scored
+ * session's own included), `day` the scored one. Rolling weeks back from `day`: the share of
+ * the last 4 with it, against the share of the 12 before; null when the 12 hold none.
+ */
+export function constancy(days: readonly string[], day: string): number | null {
+  const weeks = new Set(
+    days.flatMap((d) => {
+      const back = daysBetween(d as IsoDate, day as IsoDate);
+      return back >= 0 && back < 16 * 7 ? [Math.floor(back / 7)] : [];
+    }),
+  );
+  const recent = [0, 1, 2, 3].filter((w) => weeks.has(w)).length / 4;
+  const usual = [...weeks].filter((w) => w >= 4).length / 12;
+  return usual > 0 ? Math.min(1, recent / usual) : null;
+}
 
 /** The reps' drop at one load, first → last working set, per side; the load with most sets. */
 export function repDrop(done: ScoredExercise["done"]): number | null {
@@ -94,5 +118,6 @@ export function sessionParts(exercises: readonly ScoredExercise[]): SessionParts
     effort: mean(efforts),
     rests: mean(rests),
     holding: mean(holds),
+    constancy: mean(exercises.flatMap((e) => (e.constancy == null ? [] : [e.constancy]))),
   };
 }
