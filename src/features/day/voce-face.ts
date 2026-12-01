@@ -3,7 +3,8 @@
  * «sono sintomo di qualcosa di più grande?»). `present` still writes a sentence and pills for
  * every type; a voce on the door shows neither: every fact of it is a tile of its box or sits
  * in its panel, said once (rule 03). One rule, no type named:
- * - **a pasto** keeps what its own box reads (its dish from the sentence, its pills);
+ * - **a pasto** keeps its sentence (its dish), no pill: its contesto, stima, origine are tiles
+ *   of its box as every voce's (ATT-144, rule 07; his crop of 1 Dec);
  * - **every other voce**: no sentence, no pill; its head's value is its own, else its grown
  *   value's, else its row's. A previsto's origin is a tile of its action row (`EntryRow`, Q-180).
  * Pure.
@@ -22,9 +23,8 @@ export function voceFace<T extends BoxEntry>(
     head?: string | null;
   },
 ) {
-  const { meta, pills, members, ...bare } = shown;
-  const kept = o.own && !o.dose ? (pills ?? []) : [];
-  const all = kept;
+  // no pill on any voce: each fact is a tile of its box (rule 03)
+  const { meta, pills: _pills, members, ...bare } = shown;
   const value = bare.value || o.dose?.value || o.head || "";
   return {
     ...bare,
@@ -33,6 +33,5 @@ export function voceFace<T extends BoxEntry>(
     ...(members && !o.dose?.facts && !o.dose?.cube ? { members } : {}),
     ...(o.dose ? { gauge: o.dose.gauge } : {}),
     ...(value ? { value } : {}),
-    ...(all.length > 0 ? { pills: all } : {}),
   };
 }

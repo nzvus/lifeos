@@ -18,6 +18,7 @@ import {
   TREE_PROTEIN,
   TREE_VOTO,
   VOTO_SAMPLES,
+  MEAL_PLAN,
   MEAL_SAMPLE,
   MEAL_SCORE,
 } from "./samples";
@@ -41,7 +42,6 @@ import {
   Nutrients,
   type BoxEntry,
 } from "@lifeos/kit";
-import { mealSlots } from "@/features/box/meal";
 import { ActionSample } from "./action-sample";
 import { AndamentoSample } from "./andamento-sample";
 import { EditSections } from "./edit-sections";
@@ -702,9 +702,9 @@ export default async function KitPage({
                 href: "#pasto-box",
               }}
               data={MEAL_SAMPLE}
-              slots={mealSlots({
-                details: { stats: [], lines: [], foot: "aggiunto al volo" },
-              })}
+              // a voce's origine a tile, as every voce's (ATT-144, rule 07)
+              {...MEAL_PLAN}
+              factsLabel="Porridge proteico"
               actions={[
                 // as in the Elenco (§167): «Registra» an icon, then «?», the page last
                 { key: "log", label: "Registra", href: "#pasto-box", icon: "log" },

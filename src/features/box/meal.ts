@@ -4,9 +4,9 @@
  * comes from and his note, as words) and the porzioni where no stepper says them. The cost is
  * level 2 (ATT-11): on its page, not in the box. Shared by the day, a pasto's page and the Elenco.
  */
-import type { BoxDetails, PlanBand, PlanSlot } from "@lifeos/kit";
+import type { BoxDetails, Fact, PlanBand, PlanSlot } from "@lifeos/kit";
 import { common } from "@/i18n/common";
-import { planBox, type At, type Planned } from "./plan";
+import { hands, planBox, type At, type Planned } from "./plan";
 
 type MealGiven = {
   details?: BoxDetails | null | undefined;
@@ -20,18 +20,21 @@ type MealGiven = {
  */
 export function mealPlan(
   type: "meal" | "recipe",
-  { bands, ...given }: MealGiven & { bands?: At<PlanBand>[] },
-): Pick<Planned, "slots" | "bands"> {
+  { bands, facts, ...given }: MealGiven & { bands?: At<PlanBand>[]; facts?: At<Fact>[] },
+): Pick<Planned, "slots" | "bands" | "facts"> {
   return planBox(type, {
-    doors: mealDoors(given),
+    // the day's pasto is a voce: its stima, origine, contesto are tiles, its nota a band
+    // (ATT-144, rule 07), never words in a chip row
+    doors: mealDoors(given, hands(type)["context"] === "words"),
     ...(bands ? { bands } : {}),
+    ...(facts ? { facts } : {}),
   });
 }
 
 /** Its doors alone, as a day's pasto (the gallery's sample, the tests). */
 export const mealSlots = (given: MealGiven): PlanSlot[] => mealPlan("meal", given).slots;
 
-function mealDoors({ details, stepper = false }: MealGiven) {
+function mealDoors({ details, stepper = false }: MealGiven, words$ = true) {
   const d = details ?? { stats: [], lines: [], foot: "" };
   const serving = d.stats.find((s) => s.label === common.slots["servings"]);
   const words = [
@@ -42,7 +45,7 @@ function mealDoors({ details, stepper = false }: MealGiven) {
   ];
   return {
     ...(serving && !stepper ? { servings: { word: serving.value } } : {}),
-    ...(words.length > 0 ? { context: { words } } : {}),
+    ...(words$ && words.length > 0 ? { context: { words } } : {}),
   };
 }
 

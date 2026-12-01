@@ -3,6 +3,8 @@
  * the voto of the Porridge of 9 Nov and his water, his micros of 9 Nov, the same as form items.
  */
 import { criterionNote } from "@/i18n/judgements";
+import { mealPlan } from "@/features/box/meal";
+import { common } from "@/i18n/common";
 import {
   type BoxEntry,
   type FormItem,
@@ -568,3 +570,16 @@ export const BALANCE_PAST: NutrientsData = {
   kcal: { v: 3121, t: 2151, zones: BALANCE_ZONES, spend: { end: 2540, sd: 120 } },
   macros: [],
 };
+
+/** The gallery pasto's slots and tiles: its origine a tile, as every voce's (ATT-144). */
+export const MEAL_PLAN = mealPlan("meal", {
+  details: { stats: [], lines: [], foot: "" },
+  facts: [
+    {
+      slot: "origin",
+      key: "origin",
+      label: common.slots["origin"] ?? "",
+      shown: "aggiunto al volo",
+    },
+  ],
+});

@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
 import type { BoxEntry } from "./Box";
 import { KCAL, MICRO, Nutrients } from "./Nutrients";
 import { energyStrip, type NutrientsData } from "./nutrient-rows";
+import type { Fact } from "./FactRow";
 import { PlanBox, type PlanAction, type PlanBand, type PlanSlot } from "./PlanBox";
 import type { ThingBoxPlace } from "./ThingBox";
 
@@ -23,6 +24,8 @@ export function MealBox({
   slots,
   actions = [],
   bands,
+  facts,
+  factsLabel,
   ingredients,
   words = { foods: "Ingredienti", kinds: "Nutrienti" },
   sources,
@@ -37,6 +40,10 @@ export function MealBox({
   actions?: PlanAction[];
   /** Open, above the actions: its own bands as data (its kin, PAT-103; PAT-108). */
   bands?: PlanBand[];
+  /** Its stima, origine, contesto as tiles, as every voce's (ATT-144). */
+  facts?: Fact[];
+  /** The facts' row's name, for a screen reader. */
+  factsLabel?: string;
   /** The «Ingredienti» band's content (its foods, edited in place, §169); none: no two halves. */
   ingredients?: ReactNode;
   /** The two halves' words, from the caller (PAT-81). */
@@ -54,6 +61,7 @@ export function MealBox({
       misure={{ nutrients: data, byPart: true }}
       {...(sources ? { sources } : {})}
       {...(bands ? { bands } : {})}
+      {...(facts && facts.length > 0 ? { facts, factsLabel: factsLabel ?? "" } : {})}
       {...(ingredients
         ? {
             halves: {
