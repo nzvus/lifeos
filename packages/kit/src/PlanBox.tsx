@@ -577,6 +577,7 @@ export function PlanBox({
               onPick={setChild}
               {...(v.children.onAdd ? { onAdd: v.children.onAdd } : {})}
               words={v.children.words}
+              kind="packs"
             />
           )}
           {/* zones 2 and 3 in one band: the type's bar and the voto in full (his §161, §172) */}
