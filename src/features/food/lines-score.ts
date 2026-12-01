@@ -39,12 +39,15 @@ export const PART_SHORT: Record<string, string> = {
  */
 export const CRITERION_SOURCES: Record<string, string[]> = {
   density: ["protein", "micro", "fiber", "fat"],
-  limits: ["micro", "fat", "carbs"],
+  // sale is a tile of its own since W-40 zone 4
+  limits: ["micro", "fat", "carbs", "salt"],
   portion: ["kcal", "protein", "carbs", "fat", "fiber"],
   carbsQuality: ["carbs", "fiber"],
   fatQuality: ["fat"],
   satiety: ["protein", "fiber"],
   variety: ["kcal"],
+  // valore per euro reads the price: no tile, it lights the confezione and the price line (Q-192)
+  value: ["price"],
 };
 /** Why a criterion does not count for this meal (his 19 Nov: «che significa "senza: …"?»). */
 const MISSING_WHY: Record<string, string> = {

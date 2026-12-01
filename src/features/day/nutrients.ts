@@ -458,7 +458,8 @@ function mealMicros(
   const m = microsOf(dayMicros([food(meal, estimates)]), targets);
   if (m.groups.length === 0) return undefined;
   return {
-    summary: targets ? "stime · su quanto serve al giorno" : m.summary,
+    // the Elenco's own count for the same pasto (Q-192, one truth): «n su m coperti · stime»
+    summary: m.summary,
     groups: m.groups.map((g) => ({
       name: g.name,
       items: g.items.map(({ name, v, t, unit }) => ({ name, v, t, unit })),

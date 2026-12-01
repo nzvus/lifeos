@@ -530,7 +530,12 @@ export function PlanBox({
         {onOpened && <Opened on={onOpened} />}
         {/* The zones in one column, one gap between any two (PAT-102; his §148: bars always had
           nothing between them and what came under). */}
-        <div className="k-zones">
+        <div
+          className="k-zones"
+          // a criterion picked that reads the price (valore) lights the confezione and the
+          // price line (Q-192 (a)): the rows outside the misure say it here
+          {...(crit && sources?.[crit]?.includes("price") ? { "data-lit": "price" } : {})}
+        >
           {/* its marche, then the picked one's confezioni, under the title: every value below hangs on
             them (W-40 zone 1, his 30 Nov «la marca sopra i macro sotto il titolo») */}
           {(vs.length > 0 || onAddVariant) && (

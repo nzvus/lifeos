@@ -466,11 +466,12 @@ describe("a meal's window (L2)", () => {
     expect(m.macros[3]!.extras![0]!.state).toBe("warn");
   });
 
-  it("its micros next to the day's need, not judged", () => {
+  it("its micros counted against the day's need, as the Elenco counts them (Q-192)", () => {
     const m = mealL0(meal, week, new Map([["cod", { k: "300" }]]), null, [
       { micro: "k", value: 3500, unit: "mg", kind: "AI" } as never,
     ])!;
-    expect(m.micros!.summary).toBe("stime · su quanto serve al giorno");
+    // 600 of 3.500 mg of potassio: 0 of 1 covered, the Elenco's own words (one truth)
+    expect(m.micros!.summary).toBe("0 su 1 coperti · stime");
     const k = m.micros!.groups[0]!.items.find((i) => i.name === "Potassio")!;
     expect(k).toEqual({ name: "Potassio", v: 600, t: 3500, unit: "mg" });
   });

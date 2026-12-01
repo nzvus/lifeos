@@ -105,6 +105,10 @@ export function Nutrients({
     fat: limits.find((l) => l.key === "sat"),
   };
   const salt = limits.find((l) => l.key === "salt");
+  // the «—» says «not judged» beside judged tiles; where nothing is judged it says nothing (Q-192)
+  const judged = !!energy?.level || macros.some((m) => m.level);
+  const mark = (level: Parameters<typeof Verdict>[0]["level"]) =>
+    judged ? <Verdict level={level} /> : null;
   // by kinds («Nutrienti» picked, his 1 Dec): the kcal line is the macros' own pieces — each
   // macro its share of the kcal, cut as its tile cuts it, in its colours; by foods, the foods'
   const kcalSegs =
@@ -202,7 +206,7 @@ export function Nutrients({
               editor={editor(KCAL, data.kcal?.v, WORDS.energy)}
               glyph={<Glyph of={{ nutrient: "kcal" }} size="s" />}
               num={<NumUnit v={energy.short} className="b3" />}
-              verdict={<Verdict level={energy.level} />}
+              verdict={mark(energy.level)}
             >
               <More word={energy.level ? HEAT_WORDS[energy.level] : null} />
               <span className="k-track" aria-hidden="true">
@@ -243,7 +247,7 @@ export function Nutrients({
                   )}
                 </>
               }
-              verdict={<Verdict level={m.level} />}
+              verdict={mark(m.level)}
             >
               <More
                 word={m.level ? HEAT_WORDS[m.level] : null}
@@ -264,9 +268,11 @@ export function Nutrients({
             >
               <FitLine className="k-line g1">
                 <Glyph of={{ nutrient: "micro" }} size="s" />
-                <span className="k-num b3">{coverage(micros.summary)}</span>
-                {/* a meal's micros are not judged (FD-35): the dash, as every cell has its mark */}
-                <Verdict level={null} />
+                {/* «1/12 coperti»: never a number without its word (VIS-11, Q-192) */}
+                {coverage(micros.summary) && (
+                  <NumUnit v={coverage(micros.summary) + " coperti"} className="b3" />
+                )}
+                {mark(null)}
               </FitLine>
 
               <span className="k-track" aria-hidden="true">
@@ -279,11 +285,15 @@ export function Nutrients({
           )}
           {/* the sixth cell: sale, a limit, in the row with the macros (W-40 zone 4) */}
           {onPick && salt && (
-            <div className="k-mcell salt" aria-label={salt.aria}>
+            <div
+              className={"k-mcell salt" + state("salt")}
+              style={place("salt")}
+              aria-label={salt.aria}
+            >
               <FitLine className="k-line g1">
                 <Glyph of={{ nutrient: "salt" }} size="s" />
                 <NumUnit v={salt.v + " g"} className="b3" />
-                <Verdict level={null} />
+                {mark(null)}
               </FitLine>
               <span className="k-track" aria-hidden="true">
                 <span
