@@ -10302,6 +10302,20 @@ body > .k-page {
   overflow: hidden;
   filter: drop-shadow(0 4px 8px color-mix(in srgb, black 35%, transparent));
 }
+/* a new reach (another marca picked) moves, never jumps (VIS-90) */
+.k-voto-fan path,
+.k-voto-bars rect {
+  transition:
+    d var(--t-box),
+    y var(--t-box),
+    height var(--t-box);
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-voto-fan path,
+  .k-voto-bars rect {
+    transition: none;
+  }
+}
 .k-voto-fan {
   display: block;
   border-radius: 12px;
@@ -10719,8 +10733,13 @@ body > .k-page {
   border-top: 2px dotted color-mix(in srgb, var(--ink) 40%, transparent);
 }
 /* the voto's comparison key (VIS-113): the hatch where it is higher, the red edge where lower */
+/* 3 px from the chart and the grid, the grid's own gap (VIS-114; his 1 Dec «troppo padding») */
 .k-voto-cmp {
-  margin: 6px 0;
+  margin: -5px 0;
+  gap: 3px;
+}
+.k-voto-cmp > .k-cubekeytile {
+  height: 20px;
 }
 .k-voto-cmp .num {
   flex-grow: 2;
@@ -10728,7 +10747,8 @@ body > .k-page {
   text-overflow: ellipsis;
 }
 .k-voto-cmp .k-cubekeytile > i {
-  height: 10px;
+  width: 14px;
+  height: 8px;
   border: 0;
 }
 .k-voto-cmp .more > i {

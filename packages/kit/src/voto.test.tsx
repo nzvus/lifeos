@@ -111,6 +111,30 @@ describe("Voto — one element for every voto (VIS-113)", () => {
     expect(h.match(/k-voto-morefill/g)).toHaveLength(1);
     expect(h.match(/k-voto-lessfill/g)).toHaveLength(1);
   });
+  it("open, the chart reaches only to the 70 when nothing passes it (Q-177 (a))", () => {
+    const low = [{ key: "a", name: "a", score: 0.3, weight: 1 }];
+    const top = renderToStaticMarkup(<VotoBars parts={low} W={300} H={150} />);
+    expect(top).toMatch(/y1="0\.00"[^>]*k-voto-l70/);
+    // one criterion above 70, or a comparison above it: the whole 0-100 again
+    const high = [...low, { key: "b", name: "b", score: 0.9, weight: 1 }];
+    expect(renderToStaticMarkup(<VotoBars parts={high} W={300} H={150} />)).not.toMatch(
+      /y1="0\.00"[^>]*k-voto-l70/,
+    );
+    expect(
+      renderToStaticMarkup(
+        <VotoBars
+          parts={low}
+          compare={{ label: "x", value: 80, scores: { a: 0.8 } }}
+          W={300}
+          H={150}
+        />,
+      ),
+    ).not.toMatch(/y1="0\.00"[^>]*k-voto-l70/);
+    // the shut strip keeps one scale
+    expect(
+      renderToStaticMarkup(<VotoBars parts={low} W={300} H={150} small />),
+    ).not.toMatch(/y1="0\.00"[^>]*k-voto-l70/);
+  });
   it("a comparison says what it is: its key names the other and its voto (VIS-113, VIS-112)", () => {
     const h = renderToStaticMarkup(
       <Voto

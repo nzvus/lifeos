@@ -163,7 +163,7 @@ mini skyline (`Box.tsx` miniVoto). Kit: `Voto` (VIS-113, VIS-114) built 1 Dec, s
   height = score) and the number tile. **Open**: the chart on top — the **fan** from 5
   criteria (angle = weight, reach = score), else the **bars** (Q-168, his «il fan da solo
   non è bello»); both on one zoom of the scale for every voto — 0–40 the inner quarter,
-  40–70 the next 30 %, 70–100 the outer 45 % (his «equalizzati», Q-173); wedges and bars
+  40–70 the next 30 %, 70–100 the outer 45 % (his «equalizzati», Q-173); open, the chart reaches only to the 70 when nothing (criterion or comparison) passes it, the change animated (Q-177 (a)); the shut strip keeps one scale; wedges and bars
   flat, one gradient, one shadow (0 4 8 px, 35 %); the ottimo line (70) one crisp light
   line, 2 px, over the fill, the 40 a faint dash (Q-173, Q-174); a comparison hatched only
   where higher, its edge alone where lower, said by a key under the chart (VIS-112: «meglio» ·

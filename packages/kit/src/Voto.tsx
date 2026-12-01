@@ -81,6 +81,17 @@ export const zoom = (s: number) =>
     : s < MET
       ? 0.25 + 0.3 * ((s - PART) / (MET - PART))
       : 0.55 + 0.45 * ((s - MET) / (1 - MET));
+/**
+ * How far the open chart reaches (his 1 Dec: «quando il fan ha un diametro più piccolo viene un
+ * po' più zoomato»): to the 70 when nothing — no criterion, no comparison — passes it, else to
+ * 100. The fasce keep their places on the zoom (Q-173); only the empty top is cut.
+ */
+const topOf = (parts: { score: number; k: string }[], c?: CriteriaData["compare"]) =>
+  zoom(
+    Math.max(...parts.map((q) => q.score), ...Object.values(c?.scores ?? {})) > MET
+      ? 1
+      : MET,
+  );
 const band = (s: number) =>
   s >= MET ? "var(--heat-good)" : s >= PART ? "var(--heat-fair)" : "var(--heat-bad)";
 const crit = (i: number) => `var(--crit-${(i % 6) + 1})`;
@@ -197,7 +208,8 @@ function Fan({
   const A1 = Math.PI / 2;
   const P = (r: number, a: number) =>
     [cx + r * Math.sin(a), cy - r * Math.cos(a)] as const;
-  const reach = (s: number) => hole + (R - hole) * zoom(clamp(s));
+  const top = topOf(parts, compare);
+  const reach = (s: number) => hole + (R - hole) * Math.min(1, zoom(clamp(s)) / top);
   const ring = (r0: number, r1: number, a0: number, a1: number) => {
     const [x0, y0] = P(r1, a0);
     const [x1, y1] = P(r1, a1);
@@ -310,7 +322,9 @@ export function VotoBars({
   const id = useId().replace(/:/g, "");
   const parts = raw.map((q, i) => ({ ...q, k: q.key ?? q.name, i }));
   const tot = parts.reduce((s, q) => s + q.weight, 0) || 1;
-  const y = (s: number) => H - H * zoom(clamp(s));
+  // the shut strip keeps one scale for every row (a list reads across); open, the empty top cut
+  const top = small ? 1 : topOf(parts, compare);
+  const y = (s: number) => H - H * Math.min(1, zoom(clamp(s)) / top);
   let x = 0;
   return (
     <svg
