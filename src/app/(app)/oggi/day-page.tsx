@@ -17,6 +17,7 @@ import { readUsualShares } from "@/core/food/portion-read";
 import { dayHero } from "@/features/day/day-hero";
 import { withWhy } from "./elenco/meal-box";
 import { notFound } from "next/navigation";
+import { Fragment } from "react";
 import {
   Box,
   DateNav,
@@ -677,7 +678,7 @@ export async function DayPage({
               macros: <NutrientsL0 data={whole.nutrients} />,
               levelKey: "oggi.giorno.hero",
               levels: [
-                <>
+                <Fragment key="level-1">
                   <Nutrients data={spent || whole.nutrients} part="main" />
                   {thisWeek && targets?.basis?.expenditureKcal !== undefined && (
                     <form action={recomputeTargets} className="k-line end">
@@ -687,8 +688,8 @@ export async function DayPage({
                     </form>
                   )}
                   {score && <Voto data={score} />}
-                </>,
-                <>
+                </Fragment>,
+                <Fragment key="level-2">
                   <Nutrients data={whole.nutrients} part="rest" />
                   <DayEnergy
                     line={line}
@@ -699,7 +700,7 @@ export async function DayPage({
                     wholeCost={wholeCost}
                     creatine={tookCreatine ? null : creatine}
                   />
-                </>,
+                </Fragment>,
               ],
             }}
           />

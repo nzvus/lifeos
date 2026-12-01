@@ -41,7 +41,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
 | `app/(app)/kit/clock-sample.tsx` | 21 | ClockPicker, Field | — | 1 |
-| `app/(app)/oggi/day-page.tsx` | 800 | AreaFilter, Box, DateNav, DayHero, DayHeroLead, Nutrients, NutrientsL0, PageSwipe, PartsBand, Voto | 2 form | 2 |
+| `app/(app)/oggi/day-page.tsx` | 801 | AreaFilter, Box, DateNav, DayHero, DayHeroLead, Nutrients, NutrientsL0, PageSwipe, PartsBand, Voto | 2 form | 2 |
 
 ### features/account (5)
 | component | lines | kit pieces | by hand | routes |
