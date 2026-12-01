@@ -5,6 +5,8 @@
  * for a session with no set yet (a previsto keeps «Inizia»).
  */
 import type { AndamentoData, BoxEntry, CubeData, Fact } from "@lifeos/kit";
+import type { SessionTrend } from "@/features/training/session-score";
+import { training } from "@/i18n/training";
 import type { DayItem } from "@/core/day";
 
 export type Grown = {
@@ -19,7 +21,12 @@ export type Grown = {
   facts?: Fact[];
 };
 
-export function sessionGrown(i: DayItem, cube: CubeData | undefined): Grown | null {
+export function sessionGrown(
+  i: DayItem,
+  cube: CubeData | undefined,
+  /** Its scheda's sessions over time: the chart in place of «Nel tempo» (VIS-115, Q-182 (a)). */
+  trend?: SessionTrend | null,
+): Grown | null {
   const ex = i.children;
   const work = (c: DayItem) => c.sets.filter((s) => !s.warmup);
   if (!cube || ex.length === 0 || !ex.some((c) => work(c).length > 0)) return null;
@@ -29,6 +36,20 @@ export function sessionGrown(i: DayItem, cube: CubeData | undefined): Grown | nu
       share: done.length / ex.length,
       label: done.length + " esercizi su " + ex.length,
     },
-    cube,
+    cube: trend ? { ...cube, trend: trendOf(trend) } : cube,
+  };
+}
+
+/** Volume (dashed, as the esercizio's) · Voto, 7 · 30 · 90 (VIS-115). */
+function trendOf(t: SessionTrend) {
+  const w = training.routine.chart;
+  return {
+    days: t.days,
+    lines: [
+      { key: "volume", name: w.volume, values: t.volume, dashed: true },
+      { key: "voto", name: w.voto, values: t.voto },
+    ],
+    windows: [7, 30, 90],
+    words: { window: training.exercise.box.chart.window, chart: w.name },
   };
 }

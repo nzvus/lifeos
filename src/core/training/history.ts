@@ -42,6 +42,9 @@ export type TrainingHistory = {
   byExercise: Map<string, HistorySession[]>;
   /** Each session's exercises in order, each its sets in order: the person's timing. */
   sessions: TimedSet[][][];
+  /** Each past session's scheda and working sets (all its esercizi): a sessione's time chart
+   * (VIS-115, Q-182 (a)). */
+  past: Map<string, { day: IsoDate; routine: string | null; work: number }>;
 };
 
 type Row = {
@@ -82,7 +85,7 @@ export async function readTrainingHistory(
   except: string | null,
   day: IsoDate,
 ): Promise<TrainingHistory> {
-  const empty: TrainingHistory = { byExercise: new Map(), sessions: [] };
+  const empty: TrainingHistory = { byExercise: new Map(), sessions: [], past: new Map() };
   if (exerciseIds.length === 0) return empty;
   const since = addDays(day, -HISTORY_DAYS);
   const mine = await db
@@ -120,7 +123,7 @@ export async function readTrainingHistory(
       ),
     );
   const childIds = children.map((c) => c.id);
-  const [positions, sets, groups] = await Promise.all([
+  const [positions, sets, groups, parents] = await Promise.all([
     db
       .select({ entryId: entryValues.entryId, num: entryValues.num })
       .from(entryValues)
@@ -154,6 +157,11 @@ export async function readTrainingHistory(
           eq(catalogValues.field, "muscleGroups"),
         ),
       ),
+    // each session's scheda (its time chart, Q-182 (a))
+    db
+      .select({ id: entries.id, itemId: entries.itemId })
+      .from(entries)
+      .where(and(ownedBy(entries, owner), inArray(entries.id, sessionIds))),
   ]);
   const pos = new Map(positions.map((p) => [p.entryId, Number(p.num ?? 0)]));
   // Without a stored place, the order they were added in.
@@ -226,7 +234,17 @@ export async function readTrainingHistory(
       .sort((a, b) => a.position - b.position)
       .map((r) => setsOf.get(r.id) ?? []),
   );
-  return { byExercise, sessions };
+  const routineOf = new Map(parents.map((x) => [x.id, x.itemId]));
+  const past = new Map<string, { day: IsoDate; routine: string | null; work: number }>();
+  for (const r of rows) {
+    const was = past.get(r.parentId);
+    past.set(r.parentId, {
+      day: r.day as IsoDate,
+      routine: routineOf.get(r.parentId) ?? null,
+      work: (was?.work ?? 0) + (work.get(r.id) ?? 0),
+    });
+  }
+  return { byExercise, sessions, past };
 }
 
 /**

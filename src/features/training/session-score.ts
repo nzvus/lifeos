@@ -18,7 +18,7 @@ import {
 import type { Owner } from "@/core/identity/owner";
 import { addDays, type IsoDate } from "@/core/engines/time";
 import type { ProposedSet } from "@/core/training/plan";
-import type { HistorySession } from "@/core/training/history";
+import type { HistorySession, TrainingHistory } from "@/core/training/history";
 import type { WeightBook } from "@/core/account/weights";
 import {
   adviseExercise,
@@ -152,7 +152,11 @@ const adviser =
   };
 
 /** A session as its box draws it: its voto and its cube. */
-export type SessionView = { score: BoxScore | null; cube: CubeData };
+export type SessionView = {
+  score: BoxScore | null;
+  cube: CubeData;
+  trend: SessionTrend | null;
+};
 
 /**
  * Which sessions get their voto and cube: a finished one, and one in progress (begun, not ended —
@@ -226,9 +230,108 @@ export async function readSessionViews(
     out.set(s.id, {
       score: box ?? null,
       cube: sessionCube(s, history, muscles, weeks.get(s.day)!, s.day, proposed),
+      // its scheda's sessions over time, from the same read (Q-182 (a))
+      trend: sessionTrend(history, s.item?.id ?? null, advise, weights, {
+        day: s.day,
+        work: s.children.reduce((n, c) => n + c.sets.filter((t) => !t.warmup).length, 0),
+        voto: box?.value ?? null,
+      }),
     });
   }
   return out;
+}
+
+/**
+ * One esercizio in one of its past sessions, as the session's criteria read it: what the gym
+ * would have proposed from the sessions before, what was done, its rests and costanza. Pure.
+ */
+function scoredAt(
+  ex: string,
+  list: readonly HistorySession[],
+  i: number,
+  adviseFor: (exerciseId: string, before: readonly HistorySession[]) => Advice,
+) {
+  const h = list[i]!;
+  const a = adviseFor(ex, list.slice(0, i));
+  const work = h.sets.filter((t) => !t.warmup);
+  const rests = work.slice(1).flatMap((t, k) => {
+    const prev = work[k]!;
+    if (prev.side && t.side && prev.side !== t.side) return [];
+    return prev.endedAt !== null && t.startedAt !== null
+      ? [(t.startedAt - prev.endedAt) / 1000]
+      : [];
+  });
+  return {
+    work: work.length,
+    input: {
+      role: a.role,
+      proposed: a.proposed,
+      done: h.sets.map((t) => ({
+        reps: t.reps,
+        loadKg: t.loadKg,
+        warmup: t.warmup,
+        rir: t.rir,
+        side: t.side,
+      })),
+      restS: a.afterPairS ?? a.restS,
+      rests,
+      constancy: constancy(
+        list.slice(0, i + 1).map((x) => x.day),
+        h.day,
+      ),
+    },
+  };
+}
+
+/** A sessione's time chart (VIS-115; Q-182 (a), his «yc» 1 Dec). */
+export type SessionTrend = { days: string[]; volume: number[]; voto: (number | null)[] };
+export const SESSION_TREND_DAYS = 90;
+
+/**
+ * A sessione's time chart (VIS-115, Q-182 (a)): its scheda's sessions in the 90 days up to it,
+ * each with its Volume (its working sets, every esercizio of it; TR-25) and its Voto — scored on
+ * the esercizi it shares with this one (the history holds those), the readiness not kept (as
+ * `exerciseVoti`). This one last, its own. Null without a scheda or under two points. Pure.
+ */
+export function sessionTrend(
+  history: Pick<TrainingHistory, "byExercise" | "past">,
+  routine: string | null,
+  adviseFor: (exerciseId: string, before: readonly HistorySession[]) => Advice,
+  weights: WeightBook,
+  now: { day: string; work: number; voto: number | null },
+): SessionTrend | null {
+  if (!routine) return null;
+  const from = addDays(now.day as IsoDate, -SESSION_TREND_DAYS);
+  const mine = [...history.past]
+    .filter(([, p]) => p.routine === routine && p.day > from && p.day < now.day)
+    .sort((a, b) => a[1].day.localeCompare(b[1].day));
+  if (mine.length === 0) return null;
+  const want = new Set(mine.map(([id]) => id));
+  const inputs = new Map<string, ReturnType<typeof scoredAt>["input"][]>();
+  for (const [ex, list] of history.byExercise)
+    list.forEach((h, i) => {
+      if (!want.has(h.sessionId)) return;
+      inputs.set(h.sessionId, [
+        ...(inputs.get(h.sessionId) ?? []),
+        scoredAt(ex, list, i, adviseFor).input,
+      ]);
+    });
+  const votoOf = (id: string) => {
+    const xs = inputs.get(id);
+    if (!xs) return null;
+    const sc = sessionBox(
+      score(SESSION, sessionParts(xs), weights["session"]),
+      null,
+      [],
+      true,
+    ).score;
+    return sc?.value ?? null;
+  };
+  return {
+    days: [...mine.map(([, p]) => p.day), now.day],
+    volume: [...mine.map(([, p]) => p.work), now.work],
+    voto: [...mine.map(([id]) => votoOf(id)), now.voto],
+  };
 }
 
 /**
@@ -246,46 +349,14 @@ export function exerciseVoti(
   const out = new Map<string, { sessionId: string; day: string; score: BoxScore }[]>();
   for (const [ex, list] of byExercise) {
     const rows = list.flatMap((h, i) => {
-      const a = adviseFor(ex, list.slice(0, i));
-      const work = h.sets.filter((t) => !t.warmup);
-      const rests = work.slice(1).flatMap((t, k) => {
-        const prev = work[k]!;
-        if (prev.side && t.side && prev.side !== t.side) return [];
-        return prev.endedAt !== null && t.startedAt !== null
-          ? [(t.startedAt - prev.endedAt) / 1000]
-          : [];
-      });
+      const { input, work } = scoredAt(ex, list, i, adviseFor);
       const sc = sessionBox(
-        score(
-          SESSION,
-          sessionParts([
-            {
-              role: a.role,
-              proposed: a.proposed,
-              done: h.sets.map((t) => ({
-                reps: t.reps,
-                loadKg: t.loadKg,
-                warmup: t.warmup,
-                rir: t.rir,
-                side: t.side,
-              })),
-              restS: a.afterPairS ?? a.restS,
-              rests,
-              constancy: constancy(
-                list.slice(0, i + 1).map((x) => x.day),
-                h.day,
-              ),
-            },
-          ]),
-          weights["session"],
-        ),
+        score(SESSION, sessionParts([input]), weights["session"]),
         null,
         [],
         true,
       ).score;
-      return sc && work.length > 0
-        ? [{ sessionId: h.sessionId, day: h.day, score: sc }]
-        : [];
+      return sc && work > 0 ? [{ sessionId: h.sessionId, day: h.day, score: sc }] : [];
     });
     out.set(ex, rows.reverse());
   }
