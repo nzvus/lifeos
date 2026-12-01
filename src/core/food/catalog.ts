@@ -7,6 +7,7 @@
  * never from values a client sends.
  */
 import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
+import { itemValues } from "../catalog/item-values";
 import type { Db } from "../db/db";
 import {
   catalogItems,
@@ -313,12 +314,19 @@ export type Pack = {
   size: number | null;
   /** The whole pack's price in cents on `day` (his Q-52 (a)): its latest per shop, the median. */
   cents?: number | null;
+  /** Its barcode, when it has one (FD-03: a barcode belongs to the formato). */
+  code?: string;
+  /** Its own values per 100 where its label differs from its marca's (FD-01, Q-153 (a)). */
+  values?: Record<string, number>;
 };
 
 /**
  * Every live format by its product (ADR-0060), in one read for the Elenco's boxes: a marca's
  * packs («500 g», «1 kg»; his §217 «grammi», §221), each with its size when known.
  */
+/** A pack's own facts, not label values: its size, its code, how it is packed. */
+const PACK_FACTS = new Set(["size", "barcode", "shape", "unit", "description", "origin"]);
+
 export async function readPacks(
   db: Db,
   owner: Owner,
@@ -340,21 +348,27 @@ export async function readPacks(
       ),
     );
   if (rows.length === 0) return new Map();
-  const sizes = await db
-    .select({ itemId: catalogValues.itemId, num: catalogValues.num })
-    .from(catalogValues)
-    .where(
-      and(
-        ownedBy(catalogValues, owner),
-        inArray(
-          catalogValues.itemId,
-          rows.map((r) => r.id),
-        ),
-        eq(catalogValues.field, "size"),
-      ),
-    );
+  // its size, its barcode and its own label's numbers in one read (W-40; FD-01, FD-03)
+  const vals = await itemValues(
+    db,
+    owner,
+    rows.map((r) => r.id),
+  );
   const size = new Map(
-    sizes.map((x) => [x.itemId, x.num === null ? null : Number(x.num)]),
+    vals
+      .filter((x) => x.field === "size")
+      .map((x) => [x.itemId, x.num === null ? null : Number(x.num)]),
+  );
+  const own = new Map<string, Record<string, number>>();
+  for (const x of vals)
+    if (!PACK_FACTS.has(x.field) && x.num !== null && Number.isFinite(Number(x.num)))
+      own.set(x.itemId, { ...own.get(x.itemId), [x.field]: Number(x.num) });
+  const code = new Map(
+    vals.flatMap((x) =>
+      x.field === "barcode" && (x.text ?? x.num)
+        ? [[x.itemId, String(x.text ?? x.num)]]
+        : [],
+    ),
   );
   const per100 = day
     ? formatPrices(
@@ -377,6 +391,8 @@ export async function readPacks(
           id: r.id,
           name: r.name,
           size: n,
+          ...(code.get(r.id) ? { code: code.get(r.id)! } : {}),
+          ...(own.get(r.id) ? { values: own.get(r.id)! } : {}),
           ...(per100
             ? { cents: p && n ? Math.round(p.times(n).div(100).toNumber()) : null }
             : {}),

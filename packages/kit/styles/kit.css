@@ -6488,6 +6488,47 @@ html {
   text-align: right;
   cursor: pointer;
 }
+/* W-40 zone 5: the pasto's price at the table's head, a thin whole line holding each row's share;
+   each row's share of it under its grams, a size smaller */
+.k-icost {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 8px;
+  padding: 0 var(--cell-x, 10px);
+  cursor: default;
+}
+.k-icost > .k-track {
+  display: flex;
+  flex: 1 1 40px;
+  min-width: 0;
+  gap: 2px;
+  height: 8px;
+}
+.k-icost .k-seg {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+.k-icost .k-seg.lit {
+  background: var(--ink);
+}
+.k-iqty:has(.k-icostof) {
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+/* grams and share one centred column (his 1 Dec «le percentuali non sembrano centrate») */
+.k-iqty:has(.k-icostof) > .k-iamount {
+  flex: 0 0 auto;
+  justify-content: center;
+  text-align: center;
+}
+.k-icostof {
+  padding: 0 4px;
+  text-align: center;
+  font-size: var(--fs-b4);
+  line-height: var(--lh-b4);
+}
 .k-iamount.fixed {
   display: flex;
   align-items: center;
@@ -6924,7 +6965,8 @@ html {
 .k-box.bands .k-iname,
 .k-box.bands .k-ivoto,
 .k-box.bands .k-iqty,
-.k-box.bands .k-iadd {
+.k-box.bands .k-iadd,
+.k-box.bands .k-icost {
   border: 0;
   border-radius: 8px;
   background-color: var(--tile);
@@ -7115,6 +7157,16 @@ html {
 .k-barrow {
   align-items: stretch;
 }
+/* W-40 zone 7 (his 30 Nov «spaziato male, dimensionato malissimo»): the band is a row like the
+   others — no padding of its own, its edges the box's rows', its field and keys one cell high */
+.k-box.bands .k-zones > .k-barband {
+  padding: 0;
+}
+.k-box.bands .k-barband .k-barrow > *,
+.k-box.bands .k-barband .k-bcode {
+  min-height: var(--cell-h);
+  height: var(--cell-h);
+}
 .k-kinrow.k-barrow > .k-bfield {
   width: auto;
   position: relative;
@@ -7231,6 +7283,29 @@ html {
   background: color-mix(in oklab, var(--kin) 45%, var(--sheet));
   color: var(--ink);
 }
+/* W-40 (his 1 Dec «più sottili… con quella gestione dei colori, palette, sfumature»): the
+   marche and confezioni rows a size thinner, each chip its marca's colour as a stripe */
+.k-box.bands .k-kinrow.variants {
+  --ctl-dense: 28px;
+  --row-h: 28px;
+  --cell-h: 28px;
+}
+.k-box.bands .k-kinrow.variants > * {
+  min-height: 28px;
+  height: 28px;
+  font-size: var(--fs-b3);
+}
+.k-box.bands .k-kinrow.variants > .k-variant {
+  box-shadow: inset 3px 0 0 var(--kin);
+}
+/* «valore» picked (Q-192): what it reads lit — the confezione picked, the price line, and the
+   «Ingredienti» half that holds it — ringed as a lit misura is */
+.k-zones[data-lit="price"] .k-kinrows + .k-kinrows .k-variant.on,
+.k-zones[data-lit="price"] .k-icost,
+.k-zones[data-lit="price"] .k-xorhalf:last-child {
+  outline: 1.5px solid var(--ink);
+  outline-offset: -1.5px;
+}
 .k-box.bands .k-kinrow.variants > .k-variant.on .k-kinmeta {
   color: var(--ink);
 }
@@ -7275,7 +7350,8 @@ html {
 }
 /* a narrow phone: the small tiles beside a wide one keep icon, number and bar; arrows when wide */
 @media (max-width: 360px) {
-  .k-box.bands .k-ninline.rows:has(> .wide) > :not(.wide) .k-verdict {
+  /* the kcal's whole row (W-40 zone 4) is always wide: only another wide tile takes the room */
+  .k-box.bands .k-ninline.rows:has(> .wide:not(.kcal)) > :not(.wide) .k-verdict {
     display: none;
   }
 }
@@ -10322,11 +10398,36 @@ body > .k-page {
   cursor: pointer;
 }
 .k-voto-strip {
+  position: relative;
   flex: 1;
   min-width: 0;
   display: block;
   border-radius: 8px;
   overflow: hidden;
+}
+/* W-40 zone 4: what sits after the slash (zuccheri, saturi) a step quieter than its macro */
+.k-mcell .k-meta > .k-num {
+  color: var(--muted);
+  font-weight: 600;
+}
+/* the shut strip's icons (round 8, his 30 Nov): over each bar's middle, see-through */
+.k-voto-icos {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.k-voto-icos > svg {
+  position: absolute;
+  bottom: 4px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.6;
 }
 .k-voto-strip > svg,
 .k-voto-chart > svg {

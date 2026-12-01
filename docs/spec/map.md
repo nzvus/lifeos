@@ -61,7 +61,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ### features/day (3)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/day/EntryRow.tsx` | 514 | ClockPicker, Find, IngredientTable, MealBox, PlanBox | — | 2 |
+| `features/day/EntryRow.tsx` | 534 | ClockPicker, Find, IngredientTable, MealBox, PlanBox | — | 2 |
 | `features/day/EntrySheet.tsx` | 170 | Field | 2 input, 1 form | 2 |
 | `features/day/WaterRow.tsx` | 222 | Box, PlanBox, Stepper | — | 2 |
 
@@ -87,7 +87,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `features/library/ExerciseForm.tsx` | 90 | Field, PageHeader | 1 form | 5 |
 | `features/library/FoodForm.tsx` | 211 | Field, Glyph, PageHeader | 3 input, 1 form | 5 |
 | `features/library/MakeInPlace.tsx` | 150 | Find, Glyph, ListHead | — | 1 |
-| `features/library/MealIngredients.tsx` | 180 | Find, IngredientTable | — | 1 |
+| `features/library/MealIngredients.tsx` | 201 | Find, IngredientTable | — | 1 |
 | `features/library/PantryActions.tsx` | 56 | ObjectForm, Sheet | — | 2 |
 | `features/library/RouteForm.tsx` | 112 | Field, PageHeader | 1 form | 1 |
 

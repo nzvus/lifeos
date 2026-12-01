@@ -5,7 +5,7 @@
  * or per 100 kcal (v1's metrics). Pure, so the list sorts as you tap.
  */
 import type { Doubt } from "@/core/food/plausible";
-import { F, type BoxDetails, type NutrientsData } from "@lifeos/kit";
+import { F, type BoxDetails, type BoxEntry, type NutrientsData } from "@lifeos/kit";
 import { fold, usualQty, type FoodChoice, type RecipeChoice } from "@/core/food/choices";
 import { standardsByContext } from "@/core/engines/standard";
 import { MEAL_ROLES, type MealRole } from "@/core/kinds/builtins";
@@ -29,6 +29,8 @@ export type Product = {
     cents?: number | null;
     /** Its «Valore per euro», 0–100, from its own price (his Q-55 (a)). */
     value?: number;
+    /** Its barcode (FD-03), shown in the band when it is the one picked (W-40). */
+    code?: string;
   }[];
   name: string;
   uses: number;
@@ -71,7 +73,13 @@ export type FoodView = {
   /** Each marca's own box, by its key (§130). */
   products: Record<
     string,
-    { score?: LibraryRow["score"]; data: NutrientsData; nova?: number }
+    {
+      score?: LibraryRow["score"];
+      data: NutrientsData;
+      nova?: number;
+      /** Its confezioni with their own label values, each judged as its own box (Q-153 (a)). */
+      packs?: Record<string, { score?: LibraryRow["score"]; data: NutrientsData }>;
+    }
   >;
 };
 
@@ -182,6 +190,10 @@ export type MealFood = {
   unit: string;
   /** Its ingrediente's page, when it has one (§241 (g)). */
   href?: string;
+  /** Its price in cents per 100 g or ml: its pack's, else its marca's or cibo's (FD-81). */
+  centsPer100?: number;
+  /** Its cibo's (or marca's) own voto, as the day's rows (Q-184 (a), his 1 Dec). */
+  score?: BoxEntry["score"];
 };
 
 /** One cibo of a pasto, as its row says it. */

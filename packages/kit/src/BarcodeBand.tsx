@@ -21,6 +21,7 @@ export function BarcodeBand({
   onPhoto,
   autoFocus = false,
   field = true,
+  known,
   words,
 }: {
   state: BarcodeState;
@@ -35,9 +36,14 @@ export function BarcodeBand({
   autoFocus?: boolean;
   /** Its own digits field and tiles; off where a row above already has them (the «+» row). */
   field?: boolean;
+  /**
+   * The code of what the box shows (the picked confezione's, FD-03; W-40 zone 7), in the field
+   * from the start; typing replaces it.
+   */
+  known?: string | undefined;
   words: { field: string; camera: string; photo: string };
 }) {
-  const [digits, setDigits] = useState("");
+  const [digits, setDigits] = useState(known ?? "");
   return (
     <div className={"k-barband " + state} role="group" aria-label={words.field}>
       {field && (

@@ -7,6 +7,7 @@
  * route's values copied (a snapshot, ADR-0007). Owned by the owner.
  */
 import { and, count, eq, gte, inArray, isNull } from "drizzle-orm";
+import { itemValues } from "../catalog/item-values";
 import type { Db } from "../db/db";
 import { catalogItems, catalogValues, entries, entryValues } from "../db/schema";
 import { instantAt, localParts, type DayClock, type IsoDate } from "../engines/time";
@@ -135,15 +136,7 @@ export async function readRoutes(db: Db, owner: Owner, since: IsoDate): Promise<
   if (items.length === 0) return [];
   const ids = items.map((i) => i.id);
   const [vals, uses] = await Promise.all([
-    db
-      .select({
-        itemId: catalogValues.itemId,
-        field: catalogValues.field,
-        num: catalogValues.num,
-        text: catalogValues.text,
-      })
-      .from(catalogValues)
-      .where(and(ownedBy(catalogValues, owner), inArray(catalogValues.itemId, ids))),
+    itemValues(db, owner, ids),
     db
       .select({ itemId: entries.itemId, n: count() })
       .from(entries)

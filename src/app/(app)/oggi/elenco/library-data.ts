@@ -158,6 +158,24 @@ export async function readLibrary(
     };
     return Object.fromEntries(Object.entries(raw).map(([f, s]) => [f, originWord(s)]));
   };
+  // a pasto's line: its cibo's (or marca's) own voto, as the day's rows show it (Q-184 (a); his
+  // 1 Dec «quella cosa dei voti in ingredienti anche nell'elenco, al posto delle icone»)
+  const lineScore = (key: string) => {
+    const c = by.get(key);
+    if (!c?.foodId || !refs) return undefined;
+    // the same judge as the cibo's own row (one truth), read here even where the cibi list is not
+    const est = estimatesOf(c, refs);
+    const sc = foodScore(
+      c.per100,
+      est,
+      refs.targets,
+      refs.micros,
+      est?.["group"],
+      weights,
+      refs.valueRef,
+    );
+    return sc ? withWhy(sc) : undefined;
+  };
   // its voto alone: what a shut row and the marca picked first need (§130, W-10)
   const scoreOf = (
     key: string,
@@ -183,16 +201,28 @@ export async function readLibrary(
     values: Record<string, number>,
     id: string | undefined,
     group?: string,
+    /** A confezione's own label values over its marca's (FD-01, Q-153 (a)): drawn and judged. */
+    over?: Record<string, number>,
   ) => {
     const choice = by.get(key);
     const sc = scoreOf(key, values, id, group);
+    const drawn =
+      over && choice
+        ? new Map(by).set(key, {
+            ...choice,
+            per100: {
+              ...choice.per100,
+              ...Object.fromEntries(Object.entries(over).map(([k, v]) => [k, String(v)])),
+            },
+          })
+        : by;
     return {
       ...(sc ? { score: withWhy(sc) } : {}),
       // all a pasto's box shows, per 100 g: micros and limits too (his §217–§218)
       data: refs
         ? linesData(
             [{ key, quantity: "100" }],
-            by,
+            drawn,
             refs,
             originsOf(id, choice?.productId ?? undefined),
           )
@@ -242,11 +272,40 @@ export async function readLibrary(
       // its voto's «valore» from its cheapest priced pack (his Q-55 (a)); each marca read
       // against the best of the others (VIS-113, the W-41 study: «another marca»)
       products: againstBest(
-        (r.products ?? []).map((p) => ({
-          key: p.key,
-          name: p.name,
-          ...judge(p.key, cheapest(p.values, p.id), id, r.of?.["group"]),
-        })),
+        (r.products ?? []).map((p) => {
+          // a confezione with its own label values is its own box when picked (Q-153 (a))
+          const own = (packs.get(p.id ?? "") ?? []).filter((k) => k.values);
+          return {
+            key: p.key,
+            name: p.name,
+            ...judge(p.key, cheapest(p.values, p.id), id, r.of?.["group"]),
+            ...(own.length
+              ? {
+                  packs: Object.fromEntries(
+                    own.map((k) => {
+                      const j = judge(
+                        p.key,
+                        {
+                          ...p.values,
+                          ...k.values,
+                          ...(k.cents && k.size
+                            ? { cents: (k.cents * 100) / k.size }
+                            : {}),
+                        },
+                        id,
+                        r.of?.["group"],
+                        k.values,
+                      );
+                      return [
+                        k.id,
+                        { data: j.data, ...(j.score ? { score: j.score } : {}) },
+                      ];
+                    }),
+                  ),
+                }
+              : {}),
+          };
+        }),
       ),
     } satisfies FoodView;
   };
@@ -318,6 +377,7 @@ export async function readLibrary(
                   k?.parents ?? [],
                   by,
                   packById,
+                  lineScore,
                 ),
               }
             : {}),
@@ -390,11 +450,19 @@ function ingredientsOf(
   parents: readonly KinLink[],
   by: ReadonlyMap<string, FoodChoice>,
   packById: ReadonlyMap<string, Pack> = new Map(),
+  scoreFor?: (key: string) => MealFood["score"],
 ) {
   const g = ingredientGroups(recipe, recipes, parents);
   const food = (x: { key: string; quantity: number; format?: string }): MealFood[] => {
     const f = by.get(x.key);
     const pack = x.format ? packById.get(x.format) : undefined;
+    // its pack's own price when it names one, else FD-81's (W-40 zone 5)
+    const cents =
+      pack?.cents && pack.size
+        ? (pack.cents / pack.size) * 100
+        : f?.per100["cents"]
+          ? Number(f.per100["cents"])
+          : null;
     return f
       ? [
           {
@@ -405,6 +473,8 @@ function ingredientsOf(
             quantity: x.quantity,
             unit: f.unit,
             ...(f.foodId ? { href: inElenco("cibi", f.foodId) } : {}),
+            ...(cents ? { centsPer100: cents } : {}),
+            ...(scoreFor?.(x.key) ? { score: scoreFor(x.key)! } : {}),
           },
         ]
       : [];

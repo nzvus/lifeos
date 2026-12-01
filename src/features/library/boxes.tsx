@@ -39,6 +39,18 @@ const bySlot = (fs: Fact[]): At<Fact>[] =>
 const W = foodWords.brands;
 
 /**
+ * A marca's colour (his 30 Nov «ogni marca ha un colore diverso e ogni confezione è una
+ * gradazione»): the cibo's marche in the order of their ids take the hues far from the macros'
+ * (pink, gold, blue, green) and herb's — coral, cyan, violet — at the identity lightness
+ * (VIS-105), so two marche of one cibo never share one; a confezione a lighter shade.
+ */
+const BRAND_HUES = [30, 200, 295] as const;
+function brandTint(n: number, shade: "marca" | "confezione" = "marca"): string {
+  const hue = BRAND_HUES[n % BRAND_HUES.length]!;
+  return shade === "marca" ? `oklch(0.78 0.112 ${hue})` : `oklch(0.88 0.06 ${hue})`;
+}
+
+/**
  * Its other values as tiles (his §217–§218: all shown, each label value edited in place): the
  * limits, NOVA, its price, its packs, its group.
  */
@@ -64,10 +76,8 @@ function facts(
     shown: v[k] !== undefined ? F.num(v[k], unit) : "—",
     ...(save ? { edit: { value: v[k] ?? 0, save: (n: number) => save(k, n) } } : {}),
   });
+  // zuccheri, saturi and sale sit with the macros now (W-40 zone 4)
   return [
-    label("sugars", W.facts.sugars, "g"),
-    label("saturatedFat", W.facts.sat, "g"),
-    label("salt", W.facts.salt, "g"),
     label("nova", W.facts.nova, ""),
     {
       key: "price",
@@ -422,6 +432,7 @@ export function FoodPlanBox({
           ...(onGroup && r.foodId ? { save: (g: string) => onGroup(r.foodId!, g) } : {}),
         }
       : undefined;
+  const order = ps.map((p) => p.key).sort();
   const variant = (p: Product) => {
     const shown =
       view?.products[p.key] ??
@@ -429,6 +440,7 @@ export function FoodPlanBox({
     return {
       key: p.key,
       label: p.name,
+      tint: brandTint(order.indexOf(p.key)),
       ...(p.perKg !== null ? { meta: F.num(p.perKg, "€") + "/kg" } : {}),
       ...(onRenameBrand && p.id
         ? { onRename: (name: string) => onRenameBrand(p.id!, name) }
@@ -447,25 +459,62 @@ export function FoodPlanBox({
         facts: bySlot([
           ...usualFacts(p.usual, unit, saver("food", r.foodId)),
           ...marked(
-            facts(
-              p.values,
-              p.perKg,
-              saver("product", p.id),
-              p.packs,
-              // the cibo's group in each marca's row too: saved on the cibo (Q-51 (a))
-              groupFact,
-              onPack && p.id
-                ? {
-                    add: (n) => onPack.addPack(p.id!, n, unit),
-                    set: (id, n) => onPack.setPack(id, n, unit),
-                    ...(onPackPrice ? { price: onPackPrice } : {}),
-                  }
-                : undefined,
+            // the confezioni and the price are the row under the marca now (W-40 zone 1)
+            facts(p.values, null, saver("product", p.id), undefined, groupFact).filter(
+              (f) => f.key !== "price",
             ),
             own?.doubts,
           ),
         ]),
       }),
+      // its confezioni, one level down: each its size and its price (W-40 zone 1, Q-153 (a))
+      children: {
+        items: (p.packs ?? []).map((k) => ({
+          key: k.id,
+          label: k.name,
+          tint: brandTint(order.indexOf(p.key), "confezione"),
+          ...(k.code ? { code: k.code } : {}),
+          // held, its price in € (his Q-52 (a)); a pack needs its size first
+          ...(onPackPrice && k.size !== null
+            ? {
+                edit: {
+                  value: k.cents ? k.cents / 100 : 0,
+                  label: W.facts.packPrice(k.name),
+                  save: (n: number) => onPackPrice(k.id, n),
+                },
+              }
+            : {}),
+          ...(k.cents ? { meta: F.num(k.cents / 100, "€") } : {}),
+        })),
+        ...(onPack && p.id
+          ? {
+              onAdd: (name: string) => {
+                const n = Number(name.replace(",", ".").replace(/[^0-9.]/g, ""));
+                return n > 0
+                  ? onPack.addPack(p.id!, n, unit)
+                  : Promise.resolve(W.facts.packNeedsSize);
+              },
+            }
+          : {}),
+        words: { row: W.facts.packs, add: W.facts.newPack, name: W.facts.packSize },
+        // a confezione whose label differs: its own misure and voto when picked (Q-153 (a))
+        ...(view?.products[p.key]?.packs
+          ? {
+              own: Object.fromEntries(
+                Object.entries(view.products[p.key]!.packs!).map(([k, x]) => [
+                  k,
+                  {
+                    misure: misure(x),
+                    head: {
+                      strip: energyStrip(x.data),
+                      ...(x.score ? { score: x.score } : {}),
+                    },
+                  },
+                ]),
+              ),
+            }
+          : {}),
+      },
       ...(shown
         ? {
             halves: halves(

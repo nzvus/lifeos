@@ -10,11 +10,12 @@
  * renames it through `onRename`, Esc puts it back; a tap still picks. The kit knows no type
  * (PAT-81): words and callbacks come from the caller.
  */
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { useFieldSave } from "./field-save";
 import { useHold } from "./hold";
 import { useNaming } from "./ListHead";
 import { Glyph } from "./Glyph";
+import { MisuraNumber } from "./MisuraNumber";
 
 export type VariantTile = {
   key: string;
@@ -22,6 +23,18 @@ export type VariantTile = {
   meta?: string;
   /** A long press renames it: a refusal to show, or null (his §311). */
   onRename?: (name: string) => Promise<string | null>;
+  /**
+   * Its own colour (his 30 Nov and 1 Dec: a colour per marca, a shade of it per confezione):
+   * its stripe, and its fill when on. A CSS colour from the caller (PAT-81).
+   */
+  tint?: string;
+  /**
+   * Held, a number of its own is typed in place of a rename (a confezione's price, his Q-52 (a);
+   * W-40: its tile left the facts row for this chip).
+   */
+  edit?: { value: number; label: string; save: (n: number) => Promise<string | null> };
+  /** Its barcode (a confezione's, FD-03): the box's band shows it when this one is picked. */
+  code?: string;
 };
 
 /** One variant's tile: a tap picks it, a hold renames it (`HoldHead`'s way, his §241 (e)). */
@@ -37,7 +50,9 @@ function VariantChip({
   renameLabel: string;
 }) {
   const [editing, setEditing] = useState(false);
-  const { holding, handlers } = useHold(v.onRename ? () => setEditing(true) : undefined);
+  const { holding, handlers } = useHold(
+    v.onRename || v.edit ? () => setEditing(true) : undefined,
+  );
   const field = useFieldSave({
     value: v.label,
     // an empty name puts the old one back
@@ -45,6 +60,10 @@ function VariantChip({
     save: v.onRename ?? (() => Promise.resolve(null)),
     close: () => setEditing(false),
   });
+  if (editing && v.edit)
+    return (
+      <MisuraNumber {...v.edit} shown={null} open onDone={() => setEditing(false)} />
+    );
   if (editing)
     return (
       <input
@@ -62,11 +81,12 @@ function VariantChip({
       className={
         "k-chip k-hchip k-kin k-variant" +
         (on ? " on" : "") +
-        (v.onRename ? " k-hold" : "") +
+        (v.onRename || v.edit ? " k-hold" : "") +
         (holding ? " holding" : "")
       }
       aria-pressed={on}
       onClick={onPick}
+      {...(v.tint ? { style: { "--kin": v.tint } as CSSProperties } : {})}
       {...handlers}
     >
       <span className="k-kinname">{v.label}</span>

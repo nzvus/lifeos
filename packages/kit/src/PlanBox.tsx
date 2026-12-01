@@ -18,7 +18,7 @@ import { Cube, type CubeData, type CubeHands } from "./Cube";
 import { ChipRow } from "./ChipRow";
 import { Trend, type TrendData } from "./Trend";
 import { Voto } from "./Voto";
-import { KCAL, MICRO, Nutrients } from "./Nutrients";
+import { Nutrients } from "./Nutrients";
 import type { NutrientsData } from "./nutrient-rows";
 import { ThingBox, type ThingBoxPlace } from "./ThingBox";
 import { Box, type BoxDoor, type BoxEntry } from "./Box";
@@ -281,6 +281,8 @@ export type PlanVariant = {
   meta?: string;
   /** A long press on its chip renames it (his §311, PAT-13): a refusal, or null. */
   onRename?: (name: string) => Promise<string | null>;
+  /** Its colour (a marca's, W-40): its chip's stripe and fill. */
+  tint?: string;
   /** What it changes in the head (its number, its voto). */
   head?: Partial<Pick<BoxEntry, "value" | "score" | "meta" | "strip">>;
   slots: PlanSlot[];
@@ -289,6 +291,20 @@ export type PlanVariant = {
   /** Its own facts and halves, in place of the box's when it is the one on (his §218). */
   facts?: Fact[];
   halves?: PlanHalves;
+  /**
+   * Its own children he picks, one level down (a marca's confezioni, W-40 zone 1, Q-153 (a)):
+   * the same row under it, «+» first.
+   */
+  children?: {
+    items: VariantTile[];
+    onAdd?: (name: string) => Promise<string | null>;
+    words: { row: string; add: string; name: string; rename?: string };
+    /**
+     * A child's own box by its key, when it has one (a confezione whose label differs, FD-01,
+     * Q-153 (a)): picked, its misure and its voto take the marca's place.
+     */
+    own?: Record<string, { misure?: PlanMisure; head?: PlanVariant["head"] }>;
+  };
 };
 
 /** A slot drawn as a door, or null when it is a row of names (drawn above the doors). */
@@ -468,8 +484,9 @@ export function PlanBox({
         inline
         {...(m.byPart
           ? {
-              // «Micro» or the kcal picked keep the bars by part; a macro its kinds (§174)
-              by: pickedM && pickedM !== MICRO && pickedM !== KCAL ? "kinds" : "foods",
+              // the halves pick the cut (his 1 Dec): «Nutrienti» on, every bar and the kcal by
+              // kinds; «Ingredienti», by part
+              by: half === "made" ? "kinds" : "foods",
               lit: part,
             }
           : {})}
@@ -483,6 +500,10 @@ export function PlanBox({
   const vs = variants ?? [];
   const [key, setKey] = useState(() => picked ?? vs[0]?.key);
   const v = vs.find((x) => x.key === key);
+  const [child, setChild] = useState<string | undefined>(undefined);
+  const pickedChild =
+    v?.children?.items.find((x) => x.key === child) ?? v?.children?.items[0];
+  const childOwn = pickedChild ? v?.children?.own?.[pickedChild.key] : undefined;
   // The choice is a row of tiles in the box (his §197), the chip «Quaker · 5,90 €/kg ▾» gone.
   const halves = v?.halves ?? boxHalves;
   const facts = v?.facts ?? boxFacts;
@@ -494,7 +515,11 @@ export function PlanBox({
   // No way to its page from the box: everything is in it (his §130, §178: «perché c'è ancora la
   // freccia?»); PAT-101's page icon is gone.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { href, hrefLabel, ...rest } = { ...entry, ...(v?.head ?? {}) };
+  const { href, hrefLabel, ...rest } = {
+    ...entry,
+    ...(v?.head ?? {}),
+    ...(childOwn?.head ?? {}),
+  };
   const headEntry = rest;
   const all: PlanAction[] = [
     ...actions,
@@ -517,10 +542,47 @@ export function PlanBox({
         {onOpened && <Opened on={onOpened} />}
         {/* The zones in one column, one gap between any two (PAT-102; his §148: bars always had
           nothing between them and what came under). */}
-        <div className="k-zones">
+        <div
+          className="k-zones"
+          // a criterion picked that reads the price (valore) lights the confezione and the
+          // price line (Q-192 (a)): the rows outside the misure say it here
+          {...(crit && sources?.[crit]?.includes("price") ? { "data-lit": "price" } : {})}
+        >
+          {/* its marche, then the picked one's confezioni, under the title: every value below hangs on
+            them (W-40 zone 1, his 30 Nov «la marca sopra i macro sotto il titolo») */}
+          {(vs.length > 0 || onAddVariant) && (
+            <VariantRow
+              items={vs.map((x) => ({
+                key: x.key,
+                label: x.label,
+                ...(x.meta ? { meta: x.meta } : {}),
+                ...(x.onRename ? { onRename: x.onRename } : {}),
+                ...(x.tint ? { tint: x.tint } : {}),
+              }))}
+              on={key}
+              onPick={setKey}
+              {...(onAddVariant ? { onAdd: onAddVariant } : {})}
+              words={{
+                row: variantsLabel,
+                add: variantWords?.add ?? "+",
+                name: variantWords?.name ?? "",
+                ...(variantWords?.rename ? { rename: variantWords.rename } : {}),
+              }}
+            />
+          )}
+          {v?.children && (
+            <VariantRow
+              items={v.children.items}
+              on={child ?? v.children.items[0]?.key}
+              onPick={setChild}
+              {...(v.children.onAdd ? { onAdd: v.children.onAdd } : {})}
+              words={v.children.words}
+            />
+          )}
           {/* zones 2 and 3 in one band: the type's bar and the voto in full (his §161, §172) */}
           <div className="k-stack g2 k-bars">
-            {(v?.misure ?? misure) && cells((v?.misure ?? misure)!)}
+            {(childOwn?.misure ?? v?.misure ?? misure) &&
+              cells((childOwn?.misure ?? v?.misure ?? misure)!)}
             {instruments.map((x) =>
               "cube" in x ? (
                 <Cube
@@ -556,32 +618,17 @@ export function PlanBox({
               />
             )}
           </div>
-          {/* a thing's own rows above the actions: its marche (§197), its kin (PAT-103) */}
-          {(vs.length > 0 || onAddVariant) && (
-            <VariantRow
-              items={vs.map((x) => ({
-                key: x.key,
-                label: x.label,
-                ...(x.meta ? { meta: x.meta } : {}),
-                ...(x.onRename ? { onRename: x.onRename } : {}),
-              }))}
-              on={key}
-              onPick={setKey}
-              {...(onAddVariant ? { onAdd: onAddVariant } : {})}
-              words={{
-                row: variantsLabel,
-                add: variantWords?.add ?? "+",
-                name: variantWords?.name ?? "",
-                ...(variantWords?.rename ? { rename: variantWords.rename } : {}),
-              }}
-            />
-          )}
           {facts && <FactRow facts={facts} label={factsLabel} />}
           {bands.map((b) =>
             "kin" in b ? (
               <KinRows key={b.key} {...b.kin} />
             ) : "barcode" in b ? (
-              <BarcodeBand key={b.key} {...b.barcode} />
+              // the picked confezione's code in the field (FD-03, W-40 zone 7); a new pick, a new band
+              <BarcodeBand
+                key={b.key + ":" + (pickedChild?.code ?? "")}
+                {...b.barcode}
+                {...(pickedChild?.code ? { known: pickedChild.code } : {})}
+              />
             ) : "steps" in b ? (
               <ActionRow key={b.key} actions={b.steps} />
             ) : (

@@ -67,8 +67,14 @@ export function MealIngredients({
   const [adding, setAdding] = useState(false);
   const lines = ingredientLines(ingredients);
   const from = (l: Line) => l.parents.reduce((a, p) => a + p.q, 0);
+  // each line's cost in cents, from its price per 100 (W-40 zone 5); null where it has none
+  const costOf = (l: Line) =>
+    l.f.centsPer100 ? ((from(l) + l.own) * l.f.centsPer100) / 100 : null;
+  const priced = lines.reduce((a, l) => a + (costOf(l) ?? 0), 0);
+  const missing = lines.filter((l) => costOf(l) === null).length;
   const rows: IngredientRow[] = lines.map((l) => {
     const total = from(l) + l.own;
+    const c = costOf(l);
     return {
       key: l.f.key,
       name: l.f.name,
@@ -83,6 +89,10 @@ export function MealIngredients({
       })),
       editable: true,
       ...(l.f.href ? { href: l.f.href } : {}),
+      ...(l.f.score ? { score: l.f.score } : {}),
+      ...(c !== null && priced > 0
+        ? { cost: { text: F.num(c / 100, "€"), w: (c / priced) * 100 } }
+        : {}),
     };
   });
   const byKey = new Map(lines.map((l) => [l.f.key, l]));
@@ -149,6 +159,17 @@ export function MealIngredients({
   return (
     <IngredientTable
       rows={rows}
+      {...(priced > 0
+        ? {
+            cost: {
+              text:
+                "≈ " +
+                F.num(Math.round(priced) / 100, "€") +
+                (missing ? " · " + missing + " senza prezzo" : ""),
+              label: "Costo",
+            },
+          }
+        : {})}
       words={{ add: w.add, edit: w.edit, remove: w.swipe, open: w.open }}
       onAdd={() => setAdding((a) => !a)}
       finding={
