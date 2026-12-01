@@ -305,11 +305,6 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
   read, `npm run fill:foods`, the data file; left: the 38 cibi with no generic record (a label
   photo or OFF each), iodine and the protein / carb / fibre kinds (no table has them).*
 
-- **W-10** His 27 Nov, inbox (verbatim): «inoltre l'elenco è molto lento a caricarsi, è
-  normale?» **Joins W-03** («…and slow»). Not normal. Formalized: measure the server time of
-  `/corpo/elenco` and `/oggi/elenco` on his data (`readLibrary` reads every list and the
-  schede, whatever tab is shown); cut what the shown tab does not need; the esercizio's box
-  already reads its cube only on open (§331). No design change: can be done under «yc».
 
 
 - **W-04** His note of 15 Nov, written by him in `RULES_LOG.md` («aggiunto da me»; moved out of
@@ -375,14 +370,14 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 - **W-02** The user, 12 Nov: «lets skip q20». Q-20 (a) (a week of use only) is dropped; the next
   change is money/pantry as ROADMAP «Now» had it (Q-20 (b)). Goes into that change's proposal.
 
-- **W-18** Found by Claude, 28 Nov (kit-shell 4e, `bands.mjs`): Oggi of 10 Nov in the local
-  app logs React's «Each child in a list should have a unique "key" prop» from a **server**
-  component at load, before any tap (memory sibling-keys-unique: such a pair once left a stale
-  copy on screen). Not from the box's bands (the same before the change). To find: which list
-  of the day's page; cheap, no question.
 
 
 ## Waiting for you
+- **W-10** His 27 Nov, inbox (verbatim): «inoltre l'elenco è molto lento a caricarsi, è
+  normale?» **Joins W-03** («…and slow»). Not normal. Formalized: measure the server time of
+  `/corpo/elenco` and `/oggi/elenco` on his data (`readLibrary` reads every list and the
+  schede, whatever tab is shown); cut what the shown tab does not need; the esercizio's box
+  already reads its cube only on open (§331). No design change: can be done under «yc». **Built 27 Nov** (8509b87c: an area's Elenco reads only its shown list; da39a8f8, #403: a cibo's box and an esercizio's voto read on open), the line never moved. **Measured 1 Dec, local, second load (server time):** `/oggi/elenco` 19–45 ms, `/corpo/elenco` 136–202 ms. **Not seen:** production, where each query crosses to Neon — only he can say if it still feels slow.
 
 
 ## Decided by Claude
@@ -549,6 +544,11 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 
 
 ## Done
+- **W-18** Found by Claude, 28 Nov (kit-shell 4e, `bands.mjs`): Oggi of 10 Nov in the local
+  app logs React's «Each child in a list should have a unique "key" prop» from a **server**
+  component at load, before any tap (memory sibling-keys-unique: such a pair once left a stale
+  copy on screen). Not from the box's bands (the same before the change). To find: which list
+  of the day's page; cheap, no question. **Done 1 Dec (PR #439):** the same missing key as W-19 (the day card's levels); 10 Nov checked after the fix: no key warning, 5 boxes opened.
 - **W-19** Found by Claude, 29 Nov (types-left round 1, `door.mjs`): React says «Each child in a list should have a unique "key" prop» on Oggi and the Elenco, before and after the change (so older than it). Memory «sibling keys unique»: a doubled key once left a stale copy on screen. To find which list and fix it, with the day's third box (round 2). **Done 1 Dec («yc», PR #439):** a missing key, not a doubled one, on Oggi only: `day-page.tsx` gave `DayHero` its `levels` as an array of two `<>` fragments; React checks the keys of a JSX array sent from a server page to a client piece. Found by a local patch of React's server warning (it named `Fragment` in `DayPage`; restored after). Now `<Fragment key="level-1">` / `level-2`; no other JSX array prop in `src/` lacks keys (searched). **Seen:** no key warning in the browser or the server log on Oggi (30 Nov, today, boxes opened); the Elenco gave none before either (its boxes not opened by the script).
 - **W-44** *(Claude's note in the inbox, archlinux, 1 Dec; verbatim)* «[archlinux] CI kit-shots red since today evening: «390 /oggi», «320 /oggi» (open 1, open 2): new cases, the baseline only shrinks. Seen on PR #427 (only .claude files, merged by the user's yc) twice, run 46707990512; #426 passed it at 01:13 UTC on the same main code: likely /oggi depends on the time of day. Fix the page or the test, not the baseline.» **Placed:** first in the order — a red result comes before new work (CLAUDE.md); the conformity test (`e2e/layout.spec.ts`, VIS-110, VIS-111, W-12, baseline `e2e/conformity-baseline.json`). **Formalized:** `e2e/layout.spec.ts` and `e2e/setup.ts` fix no clock (grepped: no `clock`, no `setSystemTime`), so /oggi's rail and «adesso» move with the hour. The fix: the clock fixed in the test (Playwright `page.clock`) at one hour, then the defect, if real at that hour, fixed in the page; never the baseline grown. No question.
   **1 Dec, the cause counted in the run's log:** not the hour — the month. The new cases were «dicembre #» and «dicembre · sett. #» against a baseline holding «novembre #»: `clean` in `e2e/layout.ts` turned «1 dic» into «# ‹mese›» but not a month written first in full. Fixed in PR #429: full month names become ‹mese›, the 12 baseline entries renamed, none added. (The «no clock» line above stands, but it was not this.)
