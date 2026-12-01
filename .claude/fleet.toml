@@ -1,4 +1,5 @@
 # This repo's values for fleet's feature contracts (~/Projects/fleet/features, P-017).
+repo = "lifeos"  # fleet P-047: the report hook tags its line to fleet with it
 # His «yc» on Q-28, 24 Nov: fleet's shape — the inbox on Syncthing (P-019), the backlog with the six
 # sections (kept in docs/spec/changes/, beside the change folders, PRD-43), /triage, /autopilot.
 inbox = "~/Syncthing/Inbox/lifeos.md"
@@ -6,6 +7,14 @@ backlog = "docs/spec/changes/BACKLOG.md"
 queue = "ROADMAP «Now» and the open change (`/autopilot`)"
 # CLAUDE.md word budget, warn only (fleet P-037; scripts/check.py keeps its own line budget)
 claude_md_words = { "CLAUDE.md" = 1500 }
+# setup files fleet watches beyond its defaults (CLAUDE.md, .claude/**, scripts/hooks, scripts/check.py, memory; fleet P-047)
+watch = ["docs/runbooks/*.md"]
+
+[features]  # the file(s) that implement each shared feature (fleet P-047)
+inbox = "scripts/hooks/spec_reminder.py"
+backlog = "docs/spec/changes/BACKLOG.md"
+rules-log = [".claude/skills/tune-rules/SKILL.md", "RULES_LOG.md"]
+report-to-fleet = ".claude/hooks/report.py"
 
 [own]
 "skills/triage" = "lifeos triages into the open change's proposal or the backlog's W-nn/Q-nn; big work becomes a change folder through /change (PRD-41, PRD-43)"
