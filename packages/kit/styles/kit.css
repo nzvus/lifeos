@@ -10649,18 +10649,20 @@ body > .k-page {
 .k-cuberunline {
   position: relative;
   display: block;
-  height: 26px;
+  height: 40px;
 }
+/* round 17: the total in a band of its own between the bars' foot and the line, never on either */
 .k-cuberunline > svg {
   display: block;
   width: 100%;
-  height: 100%;
+  height: 26px;
+  margin-top: 14px;
 }
 .k-cuberunline > .tot {
-  /* at the left, where the run is still low: never over its rising end */
+  /* at the run's end, as round 17 drew it */
   position: absolute;
-  left: 2px;
-  top: -2px;
+  right: 10px;
+  top: 0;
   font: 700 12px var(--font-display);
   font-variant-numeric: tabular-nums;
   color: var(--ink);
@@ -10827,4 +10829,31 @@ body > .k-page {
 }
 .k-trend .lb.end {
   text-anchor: end;
+}
+
+/* ---------- round 17, his crops of 1 Dec («cose disallineate e senza tile»), measured on its
+   photo at 360: the cube's view is one ground tile inside the cube, 5 px in, its sets, run and
+   key 8 px inside it (x 10–294, content 18–286); 191 px tall ---------- */
+.k-cubeview {
+  box-sizing: border-box;
+  height: 191px;
+  padding: 8px;
+  border-radius: 8px;
+  background:
+    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent), transparent 55%),
+    color-mix(in srgb, var(--ink) 7%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent);
+}
+/* the time chart on the band's own edge, as the cube and the voto (x 5–299): no row padding,
+   no rule, no ground of its own (it has its tiles) */
+.k-box.bands .k-bars > .k-trend {
+  /* round 17: 8 px from the cube above and the voto below */
+  margin-block: 4px;
+  padding: 0;
+  border-top: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.k-cuberun {
+  grid-template-rows: 40px auto;
 }

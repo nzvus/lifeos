@@ -78,4 +78,10 @@
    chart stands for fan and bars, Q-169), the fact tiles Andamento · Carico massimo · Record ·
    Di solito ×3 folded (Q-160 (a)), the dashed line «di solito». Compared side by side with
    round 17's photo (`review/2026-12-01/voto/cmp-round17-build.png`).
+   *1 Dec, slice 3c (his «cose disallineate e senza tile… una differenza vera e propria»):* every
+   box measured in the DOM (`rects.mjs`) against round 17's photo edges: the cube's view one
+   ground tile (x 10–294, its content 18–286, 191 px), the time chart on the band's edge (its
+   row had the band's 6 × 10 px padding and ground: x 15 → 5, as the voto's number), 8 px
+   between cube, chart and voto, the run's total «1,7 t ▲ 7 %» in its own band at the line's
+   end. Pairs `d-all.png`, `d-cube.png`, `d-trend.png`.
 6. [ ] Archive: the delta merged, the handoff, the retro.

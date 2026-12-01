@@ -342,7 +342,7 @@ function Run({ d, parts }: { d: CubeData; parts: readonly CubePart[] }) {
             {k(done)} <small>{d.words.ton}</small>
             {vs != null && (
               <span className={"s" + tone(vs)}>
-                {F.signed(Math.round(vs * 100), "%")}
+                {(vs >= 0 ? "▲ " : "▼ ") + F.n(Math.abs(Math.round(vs * 100)), 0) + " %"}
               </span>
             )}
           </span>
