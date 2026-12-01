@@ -112,3 +112,11 @@ export function stepsKcal(s: Steps, kg: number): Range {
  * "of which", never added.
  */
 export const TEF_SHARE: Range = { low: 0.08, high: 0.12 };
+
+/**
+ * Asleep, the body spends ≈ its basal rate: the overnight (sleeping) rate ÷ BMR ≈ 0,95 in lean
+ * adults, whole-room calorimetry (EJCN 1999, https://www.nature.com/articles/1600685.pdf; IJO
+ * 2002, https://pubmed.ncbi.nlm.nih.gov/11896493/). The lowest hour runs 10–12 % under BMR: not
+ * drawn, the night is one rate (W-31 slice 2).
+ */
+export const SLEEP_OF_BMR = 0.95;

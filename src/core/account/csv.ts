@@ -7,9 +7,10 @@
  */
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import type { Db } from "../db/db";
-import { entries, entryLines, entryLineValues, entryValues } from "../db/schema";
+import { entries, entryLines, entryValues } from "../db/schema";
 import { localParts } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
+import { lineValues } from "../entries/line-values";
 
 const cell = (v: string) => (/[";\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v);
 const decimal = (v: string) => (/^-?\d+(\.\d+)?$/.test(v) ? v.replace(".", ",") : v);
@@ -121,25 +122,12 @@ export async function readKindTable(
         .where(and(ownedBy(entryLines, owner), inArray(entryLines.entryId, ids)))
         .orderBy(asc(entryLines.position))
     : [];
-  const lv = lines.length
-    ? await db
-        .select({
-          lineId: entryLineValues.lineId,
-          field: entryLineValues.field,
-          num: entryLineValues.num,
-        })
-        .from(entryLineValues)
-        .where(
-          and(
-            ownedBy(entryLineValues, owner),
-            inArray(
-              entryLineValues.lineId,
-              lines.map((l) => l.id),
-            ),
-            inArray(entryLineValues.field, MEAL_NUTRIENTS),
-          ),
-        )
-    : [];
+  const lv = await lineValues(
+    db,
+    owner,
+    lines.map((l) => l.id),
+    MEAL_NUTRIENTS,
+  );
   const per = new Map<string, Record<string, number>>();
   for (const v of lv)
     per.set(v.lineId, { ...per.get(v.lineId), [v.field]: Number(v.num) });

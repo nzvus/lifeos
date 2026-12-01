@@ -5,11 +5,16 @@
  *
  * What is spread, and said as an estimate (count-of-day `tables.md` §7, 3): the base evenly
  * over the 24 hours; the steps between two readings evenly between them; what has no hour (a
- * closing reading, a session with no span, yesterday's tail) evenly over the day.
+ * closing reading, a session with no span, yesterday's tail, a pasto with no hour) evenly over
+ * the day. Digerire follows each pasto along its curve (`tefDone`, Q-190), in 15-minute pieces;
+ * what would fall after the day's end is kept in its last piece, so the day still adds up.
+ * Asleep, the base runs at the night's rate (`SLEEP_OF_BMR`) and the rest of the clock's share
+ * goes to the hours awake; the steps before a reading start at the last waking before it.
  */
 import {
   increments,
   motionSpans,
+  onceEach,
   rateAt,
   readingAt,
   type Motion,
@@ -17,10 +22,13 @@ import {
   type Reading,
   type Span,
 } from "../engines/signals";
-import type { Range } from "../engines/expenditure";
+import { SLEEP_OF_BMR, tefDone, type Range } from "../engines/expenditure";
 import type { PricedDay } from "./day";
 
 const mid = (r: Range | null | undefined) => (r ? (r.low + r.high) / 2 : 0);
+/** Digerire's pieces, and where its curve is taken as ended (97 % done, Westerterp's «≈ 10 h»). */
+const TEF_STEP_MIN = 15;
+const TEF_UNTIL_MIN = 10 * 60;
 
 export type DayHours = {
   frame: Span;
@@ -60,6 +68,16 @@ export function dayHours(
     return s ? [{ ...s, amount: f.steps, burn: f.burn }] : [];
   });
   const inc = increments(read);
+  const asleep = onceEach(
+    d.sleeps.flatMap((s) => {
+      const at = Math.max(frame.at, minuteOf(s.start));
+      const end = Math.min(frame.end, minuteOf(s.end));
+      return end > at ? [{ at, end, amount: 0 }] : [];
+    }),
+  );
+  /** A stretch of steps ending at `m` starts no earlier than the last waking before it. */
+  const awakeFrom = (from: number, m: number) =>
+    Math.max(from, ...asleep.filter((s) => s.end <= m).map((s) => s.end));
 
   // the spend: what has an hour is a part, the rest runs with the clock
   const parts: Part[] = [];
@@ -70,10 +88,25 @@ export function dayHours(
     for (const [i, r] of inc.entries())
       if (r.step > 0)
         parts.push({
-          at: i ? inc[i - 1]!.at : frame.at,
+          at: awakeFrom(i ? inc[i - 1]!.at : frame.at, r.at),
           end: r.at,
           amount: byCadence * k * (r.step / d.steps.total),
         });
+  for (const meal of d.meals) {
+    if (!meal.at) continue;
+    const t0 = minuteOf(meal.at);
+    const amount = mid(meal.tef) * k;
+    if (t0 >= frame.end || amount <= 0) continue;
+    let done = 0;
+    for (let t = Math.max(t0, frame.at); t < frame.end; t += TEF_STEP_MIN) {
+      const end = Math.min(t + TEF_STEP_MIN, frame.end);
+      const last = end >= frame.end || end - t0 >= TEF_UNTIL_MIN;
+      const share = last ? 1 : tefDone((end - t0) / 60);
+      parts.push({ at: t, end, amount: amount * (share - done) });
+      done = share;
+      if (last) break;
+    }
+  }
   const sessions: Span[] = [];
   for (const s of d.sessions) {
     const at = span(s.start, s.end);
@@ -83,7 +116,24 @@ export function dayHours(
   }
   const total = mid(d.prior.total) * k;
   const placedKcal = parts.reduce((a, p) => a + p.amount, 0);
-  const perMinute = Math.max(0, total - placedKcal) / (frame.end - frame.at);
+  // the clock's share: asleep at the night's rate, the rest over the hours awake
+  const left = Math.max(0, total - placedKcal);
+  const sleptMin = asleep.reduce((a, s) => a + s.end - s.at, 0);
+  const awakeMin = frame.end - frame.at - sleptMin;
+  const night = Math.min(left, ((SLEEP_OF_BMR * d.prior.bmr * k) / 1440) * sleptMin);
+  let perMinute = left / (frame.end - frame.at);
+  if (sleptMin > 0 && awakeMin > 0) {
+    perMinute = 0;
+    const day = (left - night) / awakeMin;
+    let t = frame.at;
+    for (const s of asleep) {
+      if (s.at > t) parts.push({ at: t, end: s.at, amount: day * (s.at - t) });
+      parts.push({ at: s.at, end: s.end, amount: (night * (s.end - s.at)) / sleptMin });
+      t = s.end;
+    }
+    if (frame.end > t)
+      parts.push({ at: t, end: frame.end, amount: day * (frame.end - t) });
+  }
 
   return {
     frame,

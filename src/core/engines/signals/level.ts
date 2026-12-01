@@ -107,16 +107,28 @@ export function totalByDay<T extends { day: string; n: number; at?: number | nul
   );
 }
 
-/** The placed readings in time order, each with the step from the one before (his «incrementi»). */
-export function increments(
-  readings: readonly Reading[],
-): { at: number; amount: number; step: number }[] {
+/**
+ * A reading this soon after the one before replaces it: a correction typed late, not a stretch
+ * of walking (his Q-186 (a), 1 Dec; on 30 Nov 13:42 → 13:43).
+ */
+export const REPLACES_WITHIN_MIN = 15;
+
+/**
+ * The placed readings in time order, each with the step from the one before (his «incrementi»);
+ * a reading followed within `REPLACES_WITHIN_MIN` by another is replaced by it and left out.
+ */
+export function increments<R extends Reading>(
+  readings: readonly R[],
+): (R & { at: number; step: number })[] {
   const placed = readings
-    .filter((r): r is { at: number; amount: number } => r.at !== null)
+    .filter((r): r is R & { at: number } => r.at !== null)
     .sort((a, b) => a.at - b.at);
-  return placed.map((r, i) => ({
+  const kept = placed.filter(
+    (r, i) => !(i + 1 < placed.length && placed[i + 1]!.at - r.at < REPLACES_WITHIN_MIN),
+  );
+  return kept.map((r, i) => ({
     ...r,
-    step: Math.max(0, r.amount - (i ? placed[i - 1]!.amount : 0)),
+    step: Math.max(0, r.amount - (i ? kept[i - 1]!.amount : 0)),
   }));
 }
 

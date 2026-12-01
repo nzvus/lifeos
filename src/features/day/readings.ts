@@ -36,9 +36,12 @@ export function dayReadings(items: readonly Voce[]): {
       return r.minute !== null && r.steps !== null;
     })
     .sort((a, b) => a.minute - b.minute);
-  const inc = increments(placed.map((r) => ({ at: r.minute, amount: r.steps })));
+  // a reading replaced by the next (Q-186) says no step of its own
+  const inc = increments(
+    placed.map((r) => ({ id: r.id, at: r.minute, amount: r.steps })),
+  );
   return {
-    stepOf: new Map(placed.slice(1).map((r, i) => [r.id, inc[i + 1]!.step])),
+    stepOf: new Map(inc.slice(1).map((r) => [r.id, r.step])),
     last: placed.at(-1)?.id ?? readings[0]?.id ?? null,
   };
 }

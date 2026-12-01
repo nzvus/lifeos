@@ -4,3 +4,4 @@ export * from "./training";
 export * from "./day";
 export * from "./classes";
 export * from "./acsm";
+export * from "./digest";

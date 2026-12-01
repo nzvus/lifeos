@@ -3,6 +3,7 @@ import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
+import { readEnergyRows } from "../energy/read";
 import { readKindTable } from "./csv";
 
 describe("one kind's entries as a table", () => {
@@ -75,5 +76,34 @@ describe("one kind's entries as a table", () => {
       "372",
       "13.5",
     ]);
+  });
+
+  it("the day's energy reads a meal's macros by line, servings applied (digerire, Q-190)", async () => {
+    const rows = await readEnergyRows(db, a, "2026-10-23", "2026-10-23");
+    // 50 g of Avena × 2 servings: 372 × 0,5 × 2 kcal, 13,5 × 0,5 × 2 g; carbs and fat not given
+    expect(rows.meals).toMatchObject([
+      { kcal: 372, protein: 13.5, carbs: null, fat: null },
+    ]);
+    const b = ownerFromVerifiedSession(
+      await createTestUser(db as never, "b@example.test"),
+    );
+    expect((await readEnergyRows(db, b, "2026-10-23", "2026-10-23")).meals).toEqual([]);
+  });
+
+  it("the night after `to` is read with the day (filed on its wake's day); that day's steps are not", async () => {
+    await db.insert(s.entries).values([
+      {
+        userId: a.id,
+        kind: "sleep",
+        day: "2026-10-24",
+        status: "done",
+        startAt: new Date("2026-10-23T22:30:00Z"),
+        endAt: new Date("2026-10-24T06:00:00Z"),
+      },
+      { userId: a.id, kind: "steps", day: "2026-10-24", status: "done" },
+    ]);
+    const rows = await readEnergyRows(db, a, "2026-10-23", "2026-10-23");
+    expect(rows.sleeps).toMatchObject([{ day: "2026-10-24" }]);
+    expect(rows.steps).toEqual([]);
   });
 });

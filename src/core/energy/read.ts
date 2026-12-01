@@ -13,19 +13,28 @@ import {
   decisions,
   entries,
   entryLines,
-  entryLineValues,
   entryValues,
   settings,
   trainingSets,
 } from "../db/schema";
 import { CARDIO_MET } from "../engines/expenditure";
 import { EATEN_KINDS } from "../kinds";
-import type { IsoDate } from "../engines/time";
+import { addDays, type IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
+import { lineValues } from "../entries/line-values";
 
 export type EnergyRows = {
   /** `at`: its hour, when it has one — a part of «kcal mangiate» by the hour (OBJ-80). */
-  meals: { day: IsoDate; kcal: number; estimated: boolean; at?: Date | null }[];
+  meals: {
+    day: IsoDate;
+    kcal: number;
+    estimated: boolean;
+    at?: Date | null;
+    /** Its grams of each macro (digerire by macro, Q-190); absent where a line has none. */
+    protein?: number | null;
+    carbs?: number | null;
+    fat?: number | null;
+  }[];
   /** Days closed as «ho segnato tutto»; `partial`: closed as «manca qualcosa» (E4 filter.ts). */
   closed: IsoDate[];
   partial: IsoDate[];
@@ -54,6 +63,11 @@ export type EnergyRows = {
     mode: string | null;
     walkingM: number | null;
   }[];
+  /**
+   * Sleep and naps as spans (filed on the wake's day; the night after `to` read too): the base
+   * runs at its night rate inside them, and no step is placed in them (Q-190).
+   */
+  sleeps?: { day: IsoDate; start: Date | null; end: Date | null }[];
   sessions: {
     id: string;
     day: IsoDate;
@@ -84,6 +98,7 @@ export type EnergyRows = {
 const n = (v: string | null | undefined) => (v == null ? null : Number(v));
 const STEPS = "steps";
 const TRIP = "trip";
+const SLEEPS = ["sleep", "nap"] as const;
 
 /** The done entries of a kind (or of several, in one read) in the range, with the values of the fields asked. */
 async function doneWithValues(
@@ -144,6 +159,8 @@ async function doneWithValues(
   return rows.map((r) => ({ ...r, values: byEntry.get(r.id) ?? new Map() }));
 }
 
+const MEAL_FIELDS = ["kcal", "protein", "carbs", "fat"] as const;
+
 async function readMeals(
   db: Db,
   owner: Owner,
@@ -173,35 +190,39 @@ async function readMeals(
         ),
       ),
     );
-  const kcal = lines.length
-    ? await db
-        .select({ lineId: entryLineValues.lineId, num: entryLineValues.num })
-        .from(entryLineValues)
-        .where(
-          and(
-            ownedBy(entryLineValues, owner),
-            eq(entryLineValues.field, "kcal"),
-            inArray(
-              entryLineValues.lineId,
-              lines.map((l) => l.id),
-            ),
-          ),
-        )
-    : [];
-  const per100 = new Map(kcal.map((k) => [k.lineId, Number(k.num)]));
+  const values = await lineValues(
+    db,
+    owner,
+    lines.map((l) => l.id),
+    MEAL_FIELDS,
+  );
+  // per 100 g, by line and field; a meal's total by field, null where no line has it
+  const per100 = new Map(values.map((v) => [v.lineId + " " + v.field, Number(v.num)]));
   const total = new Map<string, number>();
   for (const l of lines)
-    total.set(
-      l.entryId,
-      (total.get(l.entryId) ?? 0) + ((per100.get(l.id) ?? 0) * Number(l.quantity)) / 100,
-    );
-  return meals.map((m) => ({
-    day: m.day,
-    kcal: (total.get(m.id) ?? 0) * (n(m.values.get("servings")?.num) ?? 1),
-    // A meal typed as an estimate (v1's «stima»: confidence 0.6), not weighed.
-    estimated: Number(m.confidence) < 1,
-    at: m.startAt,
-  }));
+    for (const f of MEAL_FIELDS) {
+      const v = per100.get(l.id + " " + f);
+      if (v === undefined) continue;
+      const key = l.entryId + " " + f;
+      total.set(key, (total.get(key) ?? 0) + (v * Number(l.quantity)) / 100);
+    }
+  return meals.map((m) => {
+    const servings = n(m.values.get("servings")?.num) ?? 1;
+    const of = (f: (typeof MEAL_FIELDS)[number]) => {
+      const v = total.get(m.id + " " + f);
+      return v === undefined ? null : v * servings;
+    };
+    return {
+      day: m.day,
+      kcal: of("kcal") ?? 0,
+      // A meal typed as an estimate (v1's «stima»: confidence 0.6), not weighed.
+      estimated: Number(m.confidence) < 1,
+      at: m.startAt,
+      protein: of("protein"),
+      carbs: of("carbs"),
+      fat: of("fat"),
+    };
+  });
 }
 
 async function readSessions(
@@ -343,14 +364,15 @@ export async function readEnergyRows(
       from,
       to,
     ),
-    // passi and tragitti in one read (PRD-31: the page's reads have a ceiling)
+    // passi, tragitti and sleep in one read (PRD-31: the page's reads have a ceiling); the
+    // night after `to` is filed on the next day
     doneWithValues(
       db,
       owner,
-      [STEPS, TRIP],
+      [STEPS, TRIP, ...SLEEPS],
       ["steps", "level", "onFeetH", "mode", "walkingM"],
       from,
-      to,
+      addDays(to, 1),
     ),
     readSessions(db, owner, from, to),
     db
@@ -364,8 +386,9 @@ export async function readEnergyRows(
       .limit(1),
   ]);
   const p = profile[0];
-  const steps = moved.filter((m) => m.kind === STEPS);
-  const trips = moved.filter((m) => m.kind === TRIP);
+  const steps = moved.filter((m) => m.kind === STEPS && m.day <= to);
+  const trips = moved.filter((m) => m.kind === TRIP && m.day <= to);
+  const sleeps = moved.filter((m) => (SLEEPS as readonly string[]).includes(m.kind));
   return {
     meals,
     closed: closed.filter((c) => !isPartial(c.payload)).map((c) => c.day),
@@ -400,6 +423,7 @@ export async function readEnergyRows(
       mode: t.values.get("mode")?.text ?? null,
       walkingM: n(t.values.get("walkingM")?.num),
     })),
+    sleeps: sleeps.map((s) => ({ day: s.day, start: s.startAt, end: s.endAt })),
     sessions,
     profile:
       p && p.sex && p.birthYear && p.heightCm
