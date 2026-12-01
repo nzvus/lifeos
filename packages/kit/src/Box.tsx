@@ -154,32 +154,7 @@ export function Box({
   // its band's colour (the ruler's zones), beside the number and its word.
   // The head's mini voto only while shut: open, the voto is shown in full (his §161).
   const sc = e.score && e.score.parts.length > 0 && !dense && !expanded ? e.score : null;
-  const judged = sc ? F.judge(sc.value ?? undefined) : null;
-  const chip =
-    sc && judged ? (
-      <span
-        className="k-vh"
-        role="img"
-        aria-label={
-          "voto " +
-          (sc.value ?? "") +
-          ", " +
-          SCORE_WORD[judged.level] +
-          ": " +
-          sc.parts.map((q) => q.name + " " + Math.round(q.score * 100)).join(", ")
-        }
-      >
-        <span className="k-vsky" aria-hidden="true">
-          {/* VIS-43 → VIS-113's shut state: the bars strip on the one zoom */}
-          <VotoBars parts={sc.parts} W={60} H={30} small />
-        </span>
-        <span className="n" aria-hidden="true">
-          {/* The number in its band's colour, no word (his 13 and 15 Nov, PAT-98): the
-              word stays in the chip's label for screen readers. */}
-          <b style={{ color: judged.tone }}>{sc.value}</b>
-        </span>
-      </span>
-    ) : null;
+  const chip = sc ? <MiniVoto score={sc} /> : null;
   // No line under the head for the score: «è costata di più» is read from the voto and its
   // rulers (his 15 Nov: «non mi serve, lo posso vedere dai voti»; VIS-43 changed).
   // Open: the voto's criteria as one bar of 100 points (his pick of 19 Nov, VIS-43).
@@ -643,4 +618,34 @@ function Gauge({ g }: { g: NonNullable<BoxEntry["gauge"]> }) {
 
 function HeadValue({ v }: { v: string | undefined }) {
   return v ? <NumUnit v={v} className="d4" /> : null;
+}
+
+/**
+ * A voto small (VIS-43 → VIS-113's shut state): the bars strip on the one zoom and the number in
+ * its band's colour, no word (his 13 and 15 Nov, PAT-98) — the word in the label for a screen
+ * reader. A shut row's in the Elenco and the day; an ingrediente row's in a pasto (Q-184 (a)).
+ */
+export function MiniVoto({ score: sc }: { score: CriteriaData }) {
+  const judged = F.judge(sc.value ?? undefined);
+  return (
+    <span
+      className="k-vh"
+      role="img"
+      aria-label={
+        "voto " +
+        (sc.value ?? "") +
+        ", " +
+        SCORE_WORD[judged.level] +
+        ": " +
+        sc.parts.map((q) => q.name + " " + Math.round(q.score * 100)).join(", ")
+      }
+    >
+      <span className="k-vsky" aria-hidden="true">
+        <VotoBars parts={sc.parts} W={60} H={30} small />
+      </span>
+      <span className="n" aria-hidden="true">
+        <b style={{ color: judged.tone }}>{sc.value}</b>
+      </span>
+    </span>
+  );
 }

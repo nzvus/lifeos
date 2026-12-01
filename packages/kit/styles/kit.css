@@ -6887,12 +6887,34 @@ html {
   border-top: 0;
   border-radius: 8px;
 }
+/* Q-184 (a): an ingrediente row with its cibo's small voto (VIS-43) between name and amount */
+.k-ivoto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+}
+.k-ivoto .k-vh,
+.k-igo .k-vh {
+  gap: 4px;
+}
+.k-ivoto .k-vsky,
+.k-igo .k-vsky {
+  width: 36px;
+  height: 20px;
+}
+.k-igo .k-vh .n b,
+.k-ivoto .k-vh .n b {
+  font-size: var(--fs-b2);
+  line-height: 1;
+}
 .k-box.bands .k-irow {
   gap: var(--gap);
   min-height: var(--cell-h);
   background: var(--sheet);
 }
 .k-box.bands .k-iname,
+.k-box.bands .k-ivoto,
 .k-box.bands .k-iqty,
 .k-box.bands .k-iadd {
   border: 0;
@@ -7568,6 +7590,15 @@ body > .k-page {
    of them down the table (a pasto's ingredienti, an ingrediente's «Usato in») */
 .k-irow.go {
   grid-template-columns: minmax(0, 1fr) 84px 40px;
+}
+.k-itable.voted .k-irow.go {
+  grid-template-columns: minmax(0, 1fr) 84px 62px;
+}
+.k-itable.voted .k-irow {
+  grid-template-columns: minmax(0, 1fr) 84px 62px;
+}
+.k-itable.voted .k-igo {
+  text-decoration: none;
 }
 .k-igo {
   display: flex;

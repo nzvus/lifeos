@@ -81,6 +81,7 @@ import {
   weightOn,
 } from "@/features/day/day-score";
 import {
+  lineScores,
   mealScore,
   nightOf,
   nightWordsOf,
@@ -412,6 +413,10 @@ export async function DayPage({
           undefined,
       ),
       l0,
+      // each ingrediente row its cibo's small voto (Q-184 (a), VIS-43)
+      ...(l0
+        ? { lineScores: lineScores(i, kinds, targets, micros, known.weights, valueRef) }
+        : {}),
       details: hasDetails(d) ? d : null,
       servings: servingsOf(i),
       grown: dose?.at ?? null,

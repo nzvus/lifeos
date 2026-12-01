@@ -5,6 +5,7 @@ import { kindRegistry } from "@/core/kinds";
 import { microTargets } from "@/core/engines/targets";
 import {
   foodScore,
+  lineScores,
   mealScore,
   nightOf,
   nightWordsOf,
@@ -94,6 +95,21 @@ const est = new Map([
     },
   ],
 ]);
+
+// Q-184 (a), VIS-43: each ingrediente row its cibo's voto, the Elenco's own number for it
+describe("lineScores (Q-184 (a))", () => {
+  const micros = microTargets({ sex: "male", age: 24 });
+  it("each line its cibo's voto per 100 kcal, by line id — the same as foodScore", () => {
+    const m = meal([broccoli]);
+    const out = lineScores(m, est, targets, micros);
+    expect(out["b"]?.value).toBe(
+      foodScore(broccoli.values, est.get("f1"), targets, micros)!.value,
+    );
+  });
+  it("no targets, no voto: the line is left out (PRD-22)", () => {
+    expect(lineScores(meal([broccoli]), est, null, micros)).toEqual({});
+  });
+});
 
 describe("a food's score, per 100 kcal (meal-score.md §8)", () => {
   const micros = microTargets({ sex: "male", age: 24 });

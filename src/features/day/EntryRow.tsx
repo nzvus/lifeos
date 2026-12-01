@@ -80,6 +80,8 @@ export function EntryRow({
     grownFacts?: Fact[];
     /** An activity's cube in place of the Andamento (PAT-106, §285). */
     cube?: CubeData | null;
+    /** A pasto's lines' cibo voti, by line id (Q-184 (a), VIS-43). */
+    lineScores?: Record<string, NonNullable<BoxEntry["score"]>>;
   };
   status: Status;
   rail?: boolean;
@@ -335,6 +337,10 @@ export function EntryRow({
                           value: l.edit?.amount ?? 0,
                           unit: l.edit?.unit ?? "",
                           shares: [],
+                          // its cibo's small voto, as the Elenco's shut row (Q-184 (a))
+                          ...(l.edit && entry.lineScores?.[l.edit.id]
+                            ? { score: entry.lineScores[l.edit.id] }
+                            : {}),
                           // typed in place, as in the Elenco (his §261): only this voce changes
                           editable: !!(l.edit && onLine),
                           ...(l.href ? { href: l.href } : {}),
