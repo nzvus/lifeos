@@ -7,6 +7,8 @@
  * out. The first row adds one. The kit knows no type (PAT-81): rows, words and callbacks.
  */
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import type { CriteriaData } from "./Voto";
+import { RowVoto } from "./Box";
 import { ChoiceHold } from "./FactRow";
 import { Glyph } from "./Glyph";
 import { usePartLight } from "./part-light";
@@ -29,6 +31,8 @@ export type IngredientRow = {
   unit: string;
   /** The share of it each parent brings, in %, by the parent's tone (0, 1, 2 …); the rest is own. */
   shares: { tone: number; w: number }[];
+  /** Its cibo's voto, small, as a shut row's (Q-184 (a), VIS-43); none: no cell. */
+  score?: CriteriaData;
   /** Whether its amount can be changed here (a part that is not all its parents'). */
   editable: boolean;
   /**
@@ -86,7 +90,11 @@ export function IngredientTable({
   // a touched or edited ingredient lights its pieces in the box's bars (A4)
   const light = usePartLight();
   return (
-    <div className="k-itable" role="table">
+    // one column for the voti down the table, a row without one keeping its icon (Q-184 (a))
+    <div
+      className={"k-itable" + (rows.some((r) => r.score) ? " voted" : "")}
+      role="table"
+    >
       {onAdd && (
         <button
           type="button"
@@ -235,14 +243,27 @@ function Row({
             <span className="k-iamount fixed">{r.amount}</span>
           )}
         </span>
+        {r.score && !r.href && (
+          <span className="k-ivoto" role="cell">
+            <RowVoto score={r.score} />
+          </span>
+        )}
         {r.href && (
           <a
             className="k-igo"
             role="cell"
             href={r.href}
-            aria-label={words.open ? words.open(r.name) : "Apri " + r.name}
+            aria-label={
+              (words.open ? words.open(r.name) : "Apri " + r.name) +
+              (r.score?.value != null ? ", voto " + r.score.value : "")
+            }
           >
-            <Glyph of={{ place: "libreria" }} decorative />
+            {/* its cibo's voto on the tile that opens it (Q-184 (a)): three columns kept at 320 */}
+            {r.score ? (
+              <RowVoto score={r.score} />
+            ) : (
+              <Glyph of={{ place: "libreria" }} decorative />
+            )}
           </a>
         )}
       </div>

@@ -79,6 +79,7 @@ describe("a session as its cube (PAT-106; MOD-62, TR-21, TR-25)", () => {
       ["row", [hist([{ reps: 10, loadKg: "50" }], "2026-11-01")]],
     ]),
     sessions: [],
+    past: new Map(),
   };
   const muscles = new Map([
     ["bench", ["chest", "triceps"]],
@@ -245,7 +246,7 @@ describe("a set with no load stands by its reps (TR-21, PAT-106; W-34, his 30 No
   );
   const cube = sessionCube(
     item({ children: [raises] }),
-    { byExercise: new Map([["raises", [past]]]), sessions: [] },
+    { byExercise: new Map([["raises", [past]]]), sessions: [], past: new Map() },
     new Map([["raises", ["abs"]]]),
     [],
     "2026-11-30",

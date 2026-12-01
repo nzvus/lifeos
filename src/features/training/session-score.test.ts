@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_TIMING } from "@/core/engines/training";
 import { adviseExercise } from "@/core/training";
 import type { HistorySession, HistorySet } from "@/core/training/history";
-import { exerciseVoti, pastProgressions } from "./session-score";
+import { exerciseVoti, pastProgressions, sessionTrend } from "./session-score";
 
 const set = (reps: number, kg: string): HistorySet => ({
   reps,
@@ -70,5 +70,46 @@ describe("exerciseVoti (A5; Q-57 (a))", () => {
     expect(
       exerciseVoti(new Map([["press", [warm]]]), advise, {} as never).get("press"),
     ).toEqual([]);
+  });
+});
+
+// VIS-115, Q-182 (a): a sessione's time chart, its scheda's sessions, this one last
+describe("sessionTrend (VIS-115; Q-182 (a))", () => {
+  const advise = (_: string, h: readonly HistorySession[]) =>
+    adviseExercise({
+      pattern: "horizontal_press",
+      unilateral: false,
+      history: h,
+      timing: { ...DEFAULT_TIMING, learnt: {} } as never,
+    });
+  const h = ["01", "04", "08"].map((d) => session("2026-11-" + d, [10, 9, 8]));
+  const past = new Map(
+    h.map((x, i) => [
+      x.sessionId,
+      // the second is another scheda's: left out
+      { day: x.day, routine: i === 1 ? "push" : "pull", work: 3 },
+    ]),
+  );
+  const now = { day: "2026-11-12", work: 4, voto: 80 };
+  it("its scheda's sessions only, oldest first, each with its volume and voto; this one last", () => {
+    const t = sessionTrend(
+      { byExercise: new Map([["row", h]]), past },
+      "pull",
+      advise,
+      {} as never,
+      now,
+    )!;
+    expect(t.days).toEqual(["2026-11-01", "2026-11-08", "2026-11-12"]);
+    expect(t.volume).toEqual([3, 3, 4]);
+    expect(t.voto.at(-1)).toBe(80);
+    for (const v of t.voto.slice(0, -1)) expect(v).toBeGreaterThanOrEqual(0);
+  });
+  it("no scheda, or none before it: no chart", () => {
+    expect(
+      sessionTrend({ byExercise: new Map(), past }, null, advise, {} as never, now),
+    ).toBeNull();
+    expect(
+      sessionTrend({ byExercise: new Map(), past }, "legs", advise, {} as never, now),
+    ).toBeNull();
   });
 });

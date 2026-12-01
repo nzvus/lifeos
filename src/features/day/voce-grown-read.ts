@@ -10,7 +10,7 @@ import { readNumbers, type Goal } from "@/core/goals";
 import type { Owner } from "@/core/identity/owner";
 import { rowGrown } from "@/features/box/plan";
 import type { Grown } from "./session-grown";
-import { SPAN, voceGrown } from "./voce-grown";
+import { REACH_DAYS, voceGrown } from "./voce-grown";
 
 export async function readVoceGrown(
   db: Db,
@@ -31,7 +31,15 @@ export async function readVoceGrown(
         async ([kind, field]) =>
           [
             kind,
-            await readNumbers(db, owner, kind, field, addDays(date, -(SPAN - 1)), date),
+            // a reach's chart looks back 90 days (one number a day)
+            await readNumbers(
+              db,
+              owner,
+              kind,
+              field,
+              addDays(date, -(REACH_DAYS - 1)),
+              date,
+            ),
           ] as const,
       ),
     ),

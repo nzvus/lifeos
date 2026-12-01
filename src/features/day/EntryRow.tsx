@@ -19,6 +19,7 @@ import {
   PlanBox,
   type AndamentoData,
   type CubeData,
+  type TrendData,
   type Fact,
   type BoxAct,
   type BoxEntry,
@@ -27,7 +28,14 @@ import {
   type FindItem,
 } from "@lifeos/kit";
 import { mealPlan } from "@/features/box/meal";
-import { grownSlot, hands, planBox, slotOfField, voceType } from "@/features/box/plan";
+import {
+  grownField,
+  grownSlot,
+  hands,
+  planBox,
+  slotOfField,
+  voceType,
+} from "@/features/box/plan";
 import { VOCE } from "@/core/engines/view";
 import { CRITERION_SOURCES } from "@/features/food/lines-score";
 import { common } from "@/i18n/common";
@@ -80,6 +88,10 @@ export function EntryRow({
     grownFacts?: Fact[];
     /** An activity's cube in place of the Andamento (PAT-106, §285). */
     cube?: CubeData | null;
+    /** A reach over time, its goal a band, in place of the Andamento (Q-183 (a)). */
+    trend?: TrendData | null;
+    /** A pasto's lines' cibo voti, by line id (Q-184 (a), VIS-43). */
+    lineScores?: Record<string, NonNullable<BoxEntry["score"]>>;
   };
   status: Status;
   rail?: boolean;
@@ -166,7 +178,11 @@ export function EntryRow({
         ? [{ slot: k, key: k, label: common.slots[k] ?? k, shown: about[k]! }]
         : [],
     ),
-    ...(entry.grownFacts ?? []).map((f) => ({ ...f, slot: f.key })),
+    // its grown value's tiles (a reach's days at the goal, its burn): the value's own slot
+    ...(entry.grownFacts ?? []).map((f) => ({
+      ...f,
+      slot: grownField(type)?.slot ?? f.key,
+    })),
   ];
   // a cucinato's righe behind their door, read only (ATT-70)
   const lines = hands(type)["lines"] === "rows" ? (entry.details?.lines ?? []) : [];
@@ -257,6 +273,7 @@ export function EntryRow({
       onClick: () => onIntent("remove"),
     },
   ];
+  const [open, setOpen] = useState(false);
   // The «× n» pill says what the stepper already says: once only (his §135).
   const shown =
     stepping && entry.pills
@@ -335,6 +352,10 @@ export function EntryRow({
                           value: l.edit?.amount ?? 0,
                           unit: l.edit?.unit ?? "",
                           shares: [],
+                          // its cibo's small voto, as the Elenco's shut row (Q-184 (a))
+                          ...(l.edit && entry.lineScores?.[l.edit.id]
+                            ? { score: entry.lineScores[l.edit.id] }
+                            : {}),
                           // typed in place, as in the Elenco (his §261): only this voce changes
                           editable: !!(l.edit && onLine),
                           ...(l.href ? { href: l.href } : {}),
@@ -388,7 +409,16 @@ export function EntryRow({
             // has one; open, the same line, the tile grown under it, its other values and what
             // every voce has as tiles, one actions row with the tick — no sentence, no page.
             <PlanBox
-              entry={shown}
+              // open, the head drops a value a tile below says and edits: said once (rule 03;
+              // his 1 Dec, the passi's «8.000» twice)
+              entry={
+                open &&
+                shown.value &&
+                facts.some((f) => f.shown === shown.value && "edit" in f)
+                  ? { ...shown, value: "" }
+                  : shown
+              }
+              onOpened={setOpen}
               density="row"
               {...railing}
               acts={acts}
@@ -411,15 +441,23 @@ export function EntryRow({
                   : {}),
                 instruments: entry.cube
                   ? [{ slot: grownSlot(type) ?? "grown", key: "cube", cube: entry.cube }]
-                  : entry.grown
+                  : entry.trend
                     ? [
                         {
                           slot: grownSlot(type) ?? "grown",
-                          key: "grown",
-                          andamento: entry.grown,
+                          key: "trend",
+                          trend: entry.trend,
                         },
                       ]
-                    : [],
+                    : entry.grown
+                      ? [
+                          {
+                            slot: grownSlot(type) ?? "grown",
+                            key: "grown",
+                            andamento: entry.grown,
+                          },
+                        ]
+                      : [],
                 ...(facts.length > 0 ? { facts } : {}),
                 // a diario's title is its nota: said once (rule 3)
                 ...(about?.note && about.note !== entry.title && about.note !== entry.meta

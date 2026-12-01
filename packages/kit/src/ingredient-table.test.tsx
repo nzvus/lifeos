@@ -111,6 +111,46 @@ describe("IngredientTable's open tiles (PAT-30, his §241 (g)): a column of tile
   });
 });
 
+// Q-184 (a), VIS-43: a row's cibo voto, small, on the tile that opens it
+describe("IngredientTable's voti (Q-184 (a))", () => {
+  const row = {
+    key: "a",
+    name: "Carote",
+    amount: "120 g",
+    value: 120,
+    unit: "g",
+    shares: [],
+    editable: false,
+    href: "/cibo/cibo/1",
+  };
+  const score = {
+    value: 70,
+    parts: [{ key: "density", name: "densità", score: 0.7, weight: 1 }],
+  };
+  it("a row with a voto draws a shut row's tile in place of the Elenco's icon; one column for them", () => {
+    const html = renderToStaticMarkup(
+      <IngredientTable
+        words={words}
+        onSet={noop}
+        onRemove={noop}
+        rows={[{ ...row, score } as never, { ...row, key: "b", name: "Brodo" }]}
+      />,
+    );
+    expect(html).toContain("k-itable voted");
+    // the shut row's tile (his 1 Dec): the skyline see-through, its number over it
+    expect(html.match(/k-sky mini/g)).toHaveLength(1);
+    expect(html).toMatch(/class="k-vn"[^>]*>70</);
+    expect(html).toContain("voto 70");
+  });
+  it("no voto on any row: the table as it was", () => {
+    const html = renderToStaticMarkup(
+      <IngredientTable words={words} onSet={noop} onRemove={noop} rows={[row]} />,
+    );
+    expect(html).not.toContain("voted");
+    expect(html).not.toContain("k-vn");
+  });
+});
+
 describe("IngredientTable: a line's marca held is a drop-down (PAT-13, his §311, Q-51 (a))", () => {
   const row = (choose: boolean) => ({
     key: "oats",

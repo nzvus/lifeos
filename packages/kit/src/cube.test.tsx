@@ -70,6 +70,24 @@ describe("Cube (PAT-106)", () => {
     );
   });
 
+  it("with a time chart (VIS-115) never opens on «Nel tempo»: it has no chip then", () => {
+    const trend = {
+      days: ["2026-11-01", "2026-11-08"],
+      lines: [],
+      windows: [90],
+      words: { window: "", chart: "" },
+    };
+    expect(
+      firstCut({
+        parts: [part("a")],
+        groups: [{ name: "petto", sets: 6, band: [10, 20] }],
+        sessions: [],
+        words,
+        trend,
+      }),
+    ).toBe("sets");
+  });
+
   it("an exercise's change is the voto's chevrons, never words (his §289)", () => {
     expect(levelOf({ value: "81 kg", record: true, delta: 2 })).toBe("good");
     expect(levelOf({ value: "81 kg", record: false, delta: 0.4 })).toBe("fair");

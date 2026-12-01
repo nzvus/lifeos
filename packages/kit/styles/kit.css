@@ -6438,7 +6438,8 @@ html {
 .k-irow {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 84px;
+  /* his 1 Dec: «più spazio al nome e meno alla dose» */
+  grid-template-columns: minmax(0, 1fr) 56px;
   align-items: stretch;
   min-height: 40px;
   width: 100%;
@@ -6887,12 +6888,41 @@ html {
   border-top: 0;
   border-radius: 8px;
 }
+/* Q-184 (a), his 1 Dec: an ingrediente row's voto is a shut row's tile — the skyline edge to edge,
+   see-through, its number over it (`RowVoto`); the name takes the room, the amount less */
+.k-ivoto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.k-itable.voted .k-ivoto,
+.k-itable.voted .k-igo {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+}
+.k-itable.voted :is(.k-ivoto, .k-igo) > .k-sky.mini {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  gap: 1px;
+  opacity: 0.45;
+}
+.k-itable.voted :is(.k-ivoto, .k-igo) > .k-vn {
+  position: relative;
+  min-width: 0;
+  text-align: center;
+  text-shadow: 0 0 3px var(--sheet);
+}
 .k-box.bands .k-irow {
   gap: var(--gap);
   min-height: var(--cell-h);
   background: var(--sheet);
 }
 .k-box.bands .k-iname,
+.k-box.bands .k-ivoto,
 .k-box.bands .k-iqty,
 .k-box.bands .k-iadd {
   border: 0;
@@ -7567,7 +7597,14 @@ body > .k-page {
 /* §241 (g): a row with its own page ends in a tile that opens it, the Elenco's icon, one column
    of them down the table (a pasto's ingredienti, an ingrediente's «Usato in») */
 .k-irow.go {
-  grid-template-columns: minmax(0, 1fr) 84px 40px;
+  grid-template-columns: minmax(0, 1fr) 56px 40px;
+}
+.k-itable.voted .k-irow,
+.k-itable.voted .k-irow.go {
+  grid-template-columns: minmax(0, 1fr) 56px 52px;
+}
+.k-itable.voted .k-igo {
+  text-decoration: none;
 }
 .k-igo {
   display: flex;
@@ -10857,6 +10894,17 @@ body > .k-page {
   text-anchor: middle;
 }
 .k-trend g.dim {
+  opacity: 0.15;
+}
+/* a line's target range behind it (Q-183 (a)): its colour, faint, edged */
+.k-trend .band {
+  fill: var(--lc);
+  fill-opacity: 0.12;
+  stroke: var(--lc);
+  stroke-opacity: 0.6;
+  stroke-dasharray: 4 3;
+}
+.k-trend .band.dim {
   opacity: 0.15;
 }
 .k-trend .ln {

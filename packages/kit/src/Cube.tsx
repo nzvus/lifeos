@@ -108,10 +108,11 @@ const yOf = (v: number | null | undefined) =>
 /** Work in thousands, one decimal («4,8»): the unit is the caption's (VIS-11). */
 const k = (w: number) => F.n(w / 1000, 1);
 
-/** The cut that says most today: a record → the exercises; a muscle under its band → time. */
+/** The cut that says most today: a record → the exercises; a muscle under its band → time,
+ * unless a time chart stands for that cut (VIS-115): never a cut with no chip to leave it. */
 export function firstCut(d: CubeData): Cut {
   if (d.parts.some((p) => p.best?.record)) return "parts";
-  if (d.groups.some((g) => g.sets < g.band[0])) return "time";
+  if (!d.trend && d.groups.some((g) => g.sets < g.band[0])) return "time";
   return "sets";
 }
 

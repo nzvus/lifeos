@@ -23,7 +23,7 @@ const aim = (value: number, weekdaysOnly = false) => ({ value, weekdaysOnly });
 const panels = (g: ReturnType<typeof voceGrown>) => g?.at?.levels[0]?.panels ?? [];
 
 describe("a voce grown by its ORCA row (PAT-108; types-left §4, his §273–§280)", () => {
-  it("a reach (passi): the 28 days against his goal, a day lit when it got there", () => {
+  it("a reach (passi): its days over time, his goal its band (Q-183 (a)); the head says the value once", () => {
     const g = voceGrown(
       item("steps", { steps: "9000" }),
       before([12000, 7000, 10000]),
@@ -31,56 +31,40 @@ describe("a voce grown by its ORCA row (PAT-108; types-left §4, his §273–§2
       DAY,
     );
     expect(g?.gauge.share).toBe(0.9);
-    const strip = panels(g).find((p) => p.p === "strip");
-    const cells = strip && "cells" in strip ? strip.cells : [];
-    expect(cells).toHaveLength(SPAN);
-    // the last four days, oldest first: 10000 · 7000 · 12000 · today's 9000
-    expect(cells.slice(-4)).toEqual(["good", "warn", "good", "warn"]);
-    expect(cells.slice(0, SPAN - 4).every((c) => c === "none")).toBe(true);
-    // what is left, never the number the head already says (rule 3)
-    expect(g?.at?.name).toBe("Ne mancano");
+    // no dots, no «Oltre l'obiettivo»: the chart, oldest first, today last
+    expect(g?.at).toBeUndefined();
+    const line = g?.trend?.lines[0];
+    expect(line?.values).toEqual([10000, 7000, 12000, 9000]);
+    expect(g?.trend?.days.at(-1)).toBe(DAY);
+    expect(line?.band).toEqual([10000, 10000]);
+    expect(g?.trend?.windows).toEqual([7, 30, 90]);
   });
 
-  it("its burn is said in its panel, never as a pill (ATT-98, VIS-111)", () => {
-    const facts = (burn: string | null) => {
-      const g = voceGrown(
+  it("its burn is a tile, never a pill (ATT-98, VIS-111); none when the day says none (BD-40)", () => {
+    const facts = (burn: string | null) =>
+      voceGrown(
         item("steps", { steps: "9000" }),
         before([12000, 7000, 10000]),
         aim(10000),
         DAY,
         burn,
-      );
-      const p = panels(g).find((x) => x.p === "facts");
-      return p && "facts" in p ? p.facts : [];
-    };
-    // the number on one line, its unit with its word (VIS-11; 72 px wide at 320)
+      )?.facts ?? [];
     expect(facts("≈ 250\u00a0kcal").at(-1)).toEqual({
-      v: "≈\u00a0250",
-      w: "kcal di dispendio",
+      key: "burn",
+      label: "dispendio",
+      shown: "≈ 250\u00a0kcal",
     });
-    // a reading that does not speak for the day says none (BD-40)
-    expect(facts(null).map((f) => f.w)).not.toContain("kcal di dispendio");
+    expect(facts(null).map((f) => f.key)).not.toContain("burn");
   });
 
-  it("a weekday goal judges its own days only: a Saturday is never amber", () => {
+  it("a weekday goal judges its own days only: a Saturday never counts", () => {
     // 27 Nov 2026 is a Friday; the 21st and 22nd are Saturday and Sunday
     const week = before([9000, 9000, 9000, 9000, 2000, 2000]);
     const g = voceGrown(item("steps", { steps: "9000" }), week, aim(8000, true), DAY);
-    const strip = panels(g).find((p) => p.p === "strip");
-    const cells = strip && "cells" in strip ? strip.cells : [];
-    expect(cells.slice(-7)).toEqual([
-      "none",
-      "none",
-      "good",
-      "good",
-      "good",
-      "good",
-      "good",
-    ]);
-    const facts = panels(g).find((p) => p.p === "facts");
-    expect(facts && "facts" in facts ? facts.facts[1] : null).toEqual({
-      v: "5 su 5",
-      w: "giorni feriali all’obiettivo",
+    expect(g?.facts?.[0]).toEqual({
+      key: "reached",
+      label: "all’obiettivo",
+      shown: "5/5 feriali",
     });
   });
 

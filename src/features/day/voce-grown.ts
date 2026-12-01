@@ -3,15 +3,16 @@
  * 29 Nov on Q-79 (a); the dose's grammar, his §273–§280): for a type with no builder of its own,
  * its value is the first level-0 row that names a stored number, and that row's question picks
  * the panel —
- * - **reach** (passi): shut, the tile filled to the goal whose source is the type; open, the
- *   last 28 days as a strip, a day lit when it reached the goal, and two derived tiles;
+ * - **reach** (passi): shut, the tile filled to the goal whose source is the type; open, its
+ *   time chart over 7 · 30 · 90 days, the goal its band (Q-183 (a), his 1 Dec «non vedi che è
+ *   fatta male?»), and two tiles: the days at the goal (28), the burn;
  * - **trend** (come stai): shut, the tile filled to its scale; open, the 28 days' line over his
  *   own mean (ATT-34: «own 28-day baseline»).
  * Null when the row asks something else, when a reach has no goal, and under four readings in
  * the 28 days (his §307: «only from four data points») — the box then shows its tiles alone.
  * No type is named here (`features.md`): a new type with such a row gets the same.
  */
-import { F, type AndamentoData } from "@lifeos/kit";
+import { F } from "@lifeos/kit";
 import type { DayItem } from "@/core/day";
 import { addDays, isoWeekday, type IsoDate } from "@/core/engines/time";
 import { grownField } from "@/features/box/plan";
@@ -22,6 +23,8 @@ import { FIELDS, keyWords } from "./words";
 export const ENOUGH = 4;
 /** The days a voce's panel looks back over, the day itself included (as a pesata's). */
 export const SPAN = 28;
+/** The days a reach's chart looks back over (VIS-115's 7 · 30 · 90, Q-183 (a)). */
+export const REACH_DAYS = 90;
 
 type Reading = { day: IsoDate; n: number };
 
@@ -76,58 +79,39 @@ export function voceGrown(
     const counts = (d: IsoDate) => !aim!.weekdaysOnly || isoWeekday(d) <= 5;
     const judged = days.filter((d) => byDay.has(d) && counts(d));
     const reached = judged.filter((d) => byDay.get(d)! >= goal).length;
-    const left = goal - now;
-    const own = counts(date);
-    const at: AndamentoData = {
-      fam,
-      // what is left, or how far past: never the number the head already says
-      name: !own ? "Obiettivo" : left > 0 ? "Ne mancano" : "Oltre l’obiettivo",
-      value: F.num(own ? Math.abs(left) : goal, unit),
-      say: own ? "" : "nei giorni feriali",
-      levels: [
-        {
-          name: span,
-          panels: [
-            {
-              p: "strip",
-              cap: span,
-              cells: days.map((d) =>
-                byDay.has(d) && counts(d)
-                  ? byDay.get(d)! >= goal
-                    ? "good"
-                    : "warn"
-                  : "none",
-              ),
-            },
-            {
-              p: "facts",
-              facts: [
-                { v: F.num(Math.round(mean), unit), w: "media" },
-                {
-                  v: reached + " su " + judged.length,
-                  w: (aim!.weekdaysOnly ? "giorni feriali" : "giorni") + " all’obiettivo",
-                },
-                // the number alone on its line (72 px at 320): its unit goes with its word
-                ...(burn
-                  ? [
-                      {
-                        v: burn.replace(/[\s\u00a0]kcal$/, "").replace(/ /g, "\u00a0"),
-                        w: "kcal di dispendio",
-                      },
-                    ]
-                  : []),
-              ],
-            },
-          ],
-        },
-      ],
-    };
+    // his 1 Dec («non vedi che è fatta male?») and Q-183 (a): the reach over time, his goal its
+    // band (the zone of a day reached), 7 · 30 · 90; the head says the value once; what the
+    // chart cannot say stays as tiles — the days at the goal, the burn (ATT-98)
+    const all = new Map(
+      history
+        .filter((r) => r.day > addDays(date, -REACH_DAYS) && r.day <= date)
+        .map((r) => [r.day, r.n]),
+    );
+    all.set(date, now);
+    const tdays = [...all.keys()].sort();
+    const values = tdays.map((d) => all.get(d)!);
     return {
       gauge: {
         share: Math.min(1, now / goal),
         label: "di " + F.num(goal, unit),
       },
-      at,
+      trend: {
+        days: tdays,
+        lines: [
+          // an «at least» goal is a line: a day above it reached it
+          { key: g.key, name: word, values, band: [goal, goal] },
+        ],
+        windows: [7, 30, REACH_DAYS],
+        words: { window: "ultimi {n} giorni", chart: word + " nel tempo" },
+      },
+      facts: [
+        {
+          key: "reached",
+          label: "all’obiettivo",
+          shown: reached + "/" + judged.length + (aim!.weekdaysOnly ? " feriali" : ""),
+        },
+        ...(burn ? [{ key: "burn", label: "dispendio", shown: burn }] : []),
+      ],
     };
   }
 

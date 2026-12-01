@@ -108,6 +108,36 @@ export function foodScore(
   );
 }
 
+/**
+ * Each line's cibo voto (VIS-43, Q-184 (a)): the Elenco's own for that cibo — `foodScore` per 100
+ * kcal, with the line's marca estimates, his weights and «valore per euro» as there (one truth).
+ * By line id; a line with none is left out (PRD-22).
+ */
+export function lineScores(
+  item: DayItem,
+  estimates: ReadonlyMap<string, Record<string, string>>,
+  targets: FoodTargets | null,
+  microTargets: readonly MicroTarget[] | null,
+  weights?: WeightBook,
+  valueRef?: number,
+): Record<string, NonNullable<BoxEntry["score"]>> {
+  return Object.fromEntries(
+    item.lines.flatMap((l) => {
+      const est = lineEstimates(l, estimates);
+      const sc = foodScore(
+        l.values,
+        est,
+        targets,
+        microTargets,
+        est?.["group"],
+        weights,
+        valueRef,
+      );
+      return sc ? [[l.id, sc]] : [];
+    }),
+  );
+}
+
 /** What the weigh-in, sleep and water scores read beyond the day: null when not read. */
 export type ScoreContext = {
   date: IsoDate;

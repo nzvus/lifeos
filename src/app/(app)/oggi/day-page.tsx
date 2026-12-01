@@ -81,6 +81,7 @@ import {
   weightOn,
 } from "@/features/day/day-score";
 import {
+  lineScores,
   mealScore,
   nightOf,
   nightWordsOf,
@@ -395,7 +396,7 @@ export async function DayPage({
       intakeDose(i, ctx) ??
       weighGrown(i, sctx) ??
       sleepGrown(i, items, sctx) ??
-      sessionGrown(i, sessionViews.get(i.id)?.cube);
+      sessionGrown(i, sessionViews.get(i.id)?.cube, sessionViews.get(i.id)?.trend);
     // a builder of its own says its burn in its panel; a row-grown voce in its row's (ATT-98)
     const dose: Grown | null = own ?? rowGrownOf(i, burn);
     return {
@@ -412,10 +413,15 @@ export async function DayPage({
           undefined,
       ),
       l0,
+      // each ingrediente row its cibo's small voto (Q-184 (a), VIS-43)
+      ...(l0
+        ? { lineScores: lineScores(i, kinds, targets, micros, known.weights, valueRef) }
+        : {}),
       details: hasDetails(d) ? d : null,
       servings: servingsOf(i),
       grown: dose?.at ?? null,
       cube: dose?.cube ?? null,
+      trend: dose?.trend ?? null,
       grownFacts: dose?.facts ?? [],
       id: i.id,
       status: i.status,

@@ -14,7 +14,15 @@ export type TrendData = {
   /** One ISO day per point, oldest first. */
   days: string[];
   /** In the order of their colours; null: no value that time. */
-  lines: { key: string; name: string; values: (number | null)[]; dashed?: boolean }[];
+  lines: {
+    key: string;
+    name: string;
+    values: (number | null)[];
+    dashed?: boolean;
+    /** Its target range [lo, hi], drawn behind it and inside its scale (the passi's
+     * 7.000–10.000, Q-183 (a)). */
+    band?: [number, number];
+  }[];
   /** The windows in days, the last the widest (the one shown first). */
   windows: number[];
   /** For a screen reader: «ultimi {n} giorni» ({n} the window), the chart's name. Strings
@@ -110,7 +118,11 @@ export function Trend({ d }: { d: TrendData }) {
     const vs = keep.map((i) => l.values[i] ?? null);
     // its range over all its times, not the window's: a short window zooms the time, never the
     // slope (two points scaled alone are always a full diagonal, one over the other)
-    const real = l.values.filter((v): v is number => v !== null);
+    const real = [
+      ...l.values.filter((v): v is number => v !== null),
+      // its band inside its scale: a target is always seen, never off the chart
+      ...(l.band ?? []),
+    ];
     const lo = Math.min(...real);
     const hi = Math.max(...real);
     const y = (v: number) =>
@@ -129,7 +141,8 @@ export function Trend({ d }: { d: TrendData }) {
       pen = true;
     });
     const lastK = vs.findLastIndex((v) => v !== null);
-    return { l, n, vs, y, path, lastK };
+    const band = l.band ? { top: y(l.band[1]), bottom: y(l.band[0]) } : null;
+    return { l, n, vs, y, path, lastK, band };
   });
   return (
     <div className="k-trend">
@@ -180,6 +193,18 @@ export function Trend({ d }: { d: TrendData }) {
             />
           ))}
           {ground}
+          {lines.map(({ l, n, band }) =>
+            band ? (
+              <rect
+                key={"band" + l.key}
+                className={"band l" + n + (alone && alone !== l.key ? " dim" : "")}
+                x="0"
+                width={CW}
+                y={f2(band.top)}
+                height={f2(Math.max(band.bottom - band.top, 1))}
+              />
+            ) : null,
+          )}
           {lines.map(({ l, n, vs, y, path, lastK }) => (
             <g key={l.key} className={"l" + n + (alone && alone !== l.key ? " dim" : "")}>
               <path d={path} className={"ln" + (l.dashed ? " dashed" : "")} />

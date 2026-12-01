@@ -9,7 +9,15 @@ export { dragShift, lockAxis, type Drag } from "./swipe-axis";
 export { resolveGlyph, type GlyphOf, type IconRegistry } from "./glyph";
 export { ICONS } from "./icons.generated";
 export { Glyph, type GlyphSize } from "./Glyph";
-export { Box, type BoxAct, type BoxBand, type BoxDoor, type BoxEntry } from "./Box";
+export {
+  Box,
+  MiniVoto,
+  RowVoto,
+  type BoxAct,
+  type BoxBand,
+  type BoxDoor,
+  type BoxEntry,
+} from "./Box";
 export { MealBox } from "./MealBox";
 export { ThingBox, type ThingBoxPlace } from "./ThingBox";
 export {

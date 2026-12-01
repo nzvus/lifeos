@@ -33,3 +33,35 @@ describe("Trend — an esercizio's time chart (VIS-115)", () => {
     expect(h).toContain(">nov<");
   });
 });
+
+// Q-183 (a): the passi's 7.000–10.000 behind their line, inside its scale
+describe("Trend — a line's target band (Q-183 (a))", () => {
+  const passi: TrendData = {
+    ...d,
+    lines: [
+      {
+        key: "passi",
+        name: "Passi",
+        values: [12000, 15000, 11000, 13000],
+        band: [7000, 10000],
+      },
+    ],
+  };
+  it("draws the band behind the line, in its colour", () => {
+    const h = renderToStaticMarkup(<Trend d={passi} />);
+    expect(h).toMatch(/<rect class="band l0"/);
+    expect(h.indexOf("band l0")).toBeLessThan(h.indexOf('class="ln'));
+  });
+  it("the band stays on the chart when every value is above it: the scale reaches it", () => {
+    const h = renderToStaticMarkup(<Trend d={passi} />);
+    const [, y, , height] =
+      h.match(
+        /<rect class="band l0" x="0" width="[\d.]+" y="([\d.]+)" (height)="([\d.]+)"/,
+      ) ?? [];
+    expect(Number(y)).toBeGreaterThan(0);
+    expect(Number(height)).toBeGreaterThan(1);
+  });
+  it("no band asked, none drawn", () => {
+    expect(renderToStaticMarkup(<Trend d={d} />)).not.toContain("band");
+  });
+});
