@@ -4,14 +4,12 @@
  * every type; a voce on the door shows neither: every fact of it is a tile of its box or sits
  * in its panel, said once (rule 03). One rule, no type named:
  * - **a pasto** keeps what its own box reads (its dish from the sentence, its pills);
- * - **every other voce**: no sentence, no pill but a previsto's origin (ATT-143, a link that
- *   opens it); its head's value is its own, else its grown value's, else its row's.
+ * - **every other voce**: no sentence, no pill; its head's value is its own, else its grown
+ *   value's, else its row's. A previsto's origin is a tile of its action row (`EntryRow`, Q-180).
  * Pure.
  */
 import type { BoxEntry } from "@lifeos/kit";
 import type { Grown } from "./session-grown";
-
-type Pill = NonNullable<BoxEntry["pills"]>[number];
 
 export function voceFace<T extends BoxEntry>(
   shown: T,
@@ -20,15 +18,13 @@ export function voceFace<T extends BoxEntry>(
     own: boolean;
     /** Its value grown, by its builder or by its row. */
     dose: Grown | null;
-    /** A previsto's origin (`fromTag`). */
-    from: Pill | null;
     /** Its level-0 row's value when nothing else says it (a come stai's «4/5»). */
     head?: string | null;
   },
 ) {
   const { meta, pills, members, ...bare } = shown;
   const kept = o.own && !o.dose ? (pills ?? []) : [];
-  const all = [...kept, ...(o.from ? [o.from] : [])];
+  const all = kept;
   const value = bare.value || o.dose?.value || o.head || "";
   return {
     ...bare,

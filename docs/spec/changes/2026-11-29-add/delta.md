@@ -223,3 +223,13 @@ mini skyline (`Box.tsx` miniVoto). Kit: `Voto` (VIS-113, VIS-114) built 1 Dec, s
 - **The criteria tiles** (`CriteriaTiles`), the separate pick (`CriteriaPick`) and the
   box's mini skyline — VIS-113 in their place.
 - **The cube's «Nel tempo» cut** — VIS-115 (PAT-106 above).
+
+## W-45 — a previsto's origin (his 1 Dec «scritta fantasma», Q-180 (a) by his «yc»)
+
+### MODIFIED
+
+- **PAT-97** (patterns.md §1, Z3) — «each line saying where it comes from (its ritmo as a tag,
+  else «solo questo giorno»)» becomes: **a previsto's ritmo or blocco is the first tile of its
+  action row**, before Fatto · Salta, and opens it; a previsto put by hand says nothing (no
+  free text, VIS-111; nothing said twice, PRD-29). Today: `features/day/from-tag.ts`, the tile
+  in `EntryRow`'s acts; tested in `from-tag.test.ts`.
