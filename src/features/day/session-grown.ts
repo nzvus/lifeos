@@ -4,7 +4,7 @@
  * session's cube (`features/training/session-cube.ts`), its sets and reps drawn in its cuts. Null
  * for a session with no set yet (a previsto keeps «Inizia»).
  */
-import type { AndamentoData, BoxEntry, CubeData, Fact } from "@lifeos/kit";
+import type { AndamentoData, BoxEntry, CubeData, Fact, TrendData } from "@lifeos/kit";
 import type { SessionTrend } from "@/features/training/session-score";
 import { training } from "@/i18n/training";
 import type { DayItem } from "@/core/day";
@@ -17,6 +17,8 @@ export type Grown = {
   at?: AndamentoData;
   /** …or as an activity's cube (PAT-106). */
   cube?: CubeData;
+  /** …or as a reach over time, its goal a band (Q-183 (a)). */
+  trend?: TrendData;
   /** Its members as tiles, under the voto (his §281: one sideways row). */
   facts?: Fact[];
 };

@@ -338,7 +338,7 @@ const doorShape = (d: SlotData): Shape => {
   return k === "nutrients" ? "door" : k;
 };
 const instrumentShape = (i: PlanInstrument): Shape =>
-  "andamento" in i ? "panel" : "cube" in i ? "cube" : "pick";
+  "andamento" in i || "trend" in i ? "panel" : "cube" in i ? "cube" : "pick";
 const bandShape = (b: PlanBand): Shape =>
   "kin" in b ? "kin" : "barcode" in b ? "barcode" : "steps" in b ? "steps" : "note";
 

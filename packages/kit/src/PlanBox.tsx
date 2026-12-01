@@ -16,6 +16,7 @@ import { Andamento, type AndamentoData } from "./Andamento";
 import { Chart, type ChartData } from "./Chart";
 import { Cube, type CubeData, type CubeHands } from "./Cube";
 import { ChipRow } from "./ChipRow";
+import { Trend, type TrendData } from "./Trend";
 import { Voto } from "./Voto";
 import { KCAL, MICRO, Nutrients } from "./Nutrients";
 import type { NutrientsData } from "./nutrient-rows";
@@ -48,6 +49,8 @@ export type PlanSlot =
  */
 export type PlanInstrument = { key: string } & (
   | { andamento: AndamentoData }
+  // a reach over time: the line and its goal's band (VIS-115's chart, Q-183 (a))
+  | { trend: TrendData }
   // the `Cube`'s own props: a live activity follows the pick, takes a tap on a set, rings one
   | ({ cube: CubeData } & CubeHands)
   | {
@@ -528,6 +531,8 @@ export function PlanBox({
                   {...(x.onSet ? { onSet: x.onSet } : {})}
                   {...(x.mark ? { mark: x.mark } : {})}
                 />
+              ) : "trend" in x ? (
+                <Trend key={x.key} d={x.trend} />
               ) : "pick" in x ? (
                 <VariantRow
                   key={x.key}

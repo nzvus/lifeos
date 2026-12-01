@@ -10896,6 +10896,17 @@ body > .k-page {
 .k-trend g.dim {
   opacity: 0.15;
 }
+/* a line's target range behind it (Q-183 (a)): its colour, faint, edged */
+.k-trend .band {
+  fill: var(--lc);
+  fill-opacity: 0.12;
+  stroke: var(--lc);
+  stroke-opacity: 0.6;
+  stroke-dasharray: 4 3;
+}
+.k-trend .band.dim {
+  opacity: 0.15;
+}
 .k-trend .ln {
   fill: none;
   stroke: var(--lc);

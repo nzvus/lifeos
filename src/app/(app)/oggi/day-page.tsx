@@ -421,6 +421,7 @@ export async function DayPage({
       servings: servingsOf(i),
       grown: dose?.at ?? null,
       cube: dose?.cube ?? null,
+      trend: dose?.trend ?? null,
       grownFacts: dose?.facts ?? [],
       id: i.id,
       status: i.status,
