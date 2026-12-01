@@ -21,6 +21,11 @@ export type KinChip = {
   href?: string;
   /** Its multiplier, stepped when the «× k» is opened. */
   step?: { minus: string; plus: string; onMinus: () => void; onPlus: () => void };
+  /**
+   * Not kin yet, offered (his Q-193 (a)): drawn dashed as a previsto (VIS-22), a tap links it —
+   * never linked by itself.
+   */
+  offer?: { label: string; onTake: () => void };
 };
 
 type Side = "parents" | "children";
@@ -56,6 +61,19 @@ export function KinRows({
   const chip = (side: Side, c: KinChip, n = 0) => {
     const id = side + ":" + c.key;
     const editing = open === id && !!c.step;
+    if (c.offer)
+      return (
+        <button
+          key={c.key}
+          type="button"
+          className="k-chip k-hchip k-kin offer"
+          aria-label={c.offer.label}
+          onClick={c.offer.onTake}
+        >
+          <b className="k-num k-kink">{c.k}</b>
+          <span className="k-kinname">{c.name}</span>
+        </button>
+      );
     return (
       <span
         key={c.key}

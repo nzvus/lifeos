@@ -2,11 +2,16 @@
  * features/library/kin.ts — each pasto's parents and children for its box in the Elenco (MOD-23,
  * PAT-103, ADR-0065): the stored parent lines and the ones found from the foods, with names. Pure.
  */
-import { childrenOf, kinship, type Part } from "@/core/catalog/family";
+import { childrenOf, kinship, nearKin, type Part } from "@/core/catalog/family";
 import type { RecipeChoice } from "@/core/food/choices";
 
 export type KinLink = { id: string; name: string; k: number; stored: boolean };
-export type MealKin = { parents: KinLink[]; children: KinLink[] };
+export type MealKin = {
+  parents: KinLink[];
+  children: KinLink[];
+  /** A genitore offered within ±10 %, linked only by his tap (Q-193 (a)). */
+  near?: { id: string; name: string; k: number };
+};
 
 const line = (partItemId: string, quantity: string | number): Part => ({
   partItemId,
@@ -25,6 +30,7 @@ export function pastoKin(recipes: readonly RecipeChoice[]): Map<string, MealKin>
     }));
   const up = kinship(pasti);
   const down = childrenOf(up);
+  const offers = nearKin(pasti, up);
   const name = new Map(recipes.map((r) => [r.recipeId, r.name]));
   const named = (xs: readonly { id: string; k: number; stored: boolean }[] = []) =>
     xs.flatMap((x) => {
@@ -34,7 +40,15 @@ export function pastoKin(recipes: readonly RecipeChoice[]): Map<string, MealKin>
   return new Map(
     pasti.map((p) => [
       p.id,
-      { parents: named(up.get(p.id)), children: named(down.get(p.id)) },
+      {
+        parents: named(up.get(p.id)),
+        children: named(down.get(p.id)),
+        ...(() => {
+          const o = offers.get(p.id);
+          const n = o && name.get(o.id);
+          return o && n ? { near: { id: o.id, name: n, k: o.k } } : {};
+        })(),
+      },
     ]),
   );
 }
@@ -74,9 +88,14 @@ export function ingredientGroups(
     for (const f of foods) left.set(f.key, (left.get(f.key) ?? 0) - f.quantity);
     return [{ id: k.id, name: k.name, k: k.k, stored: k.stored, foods }];
   });
+  // a food a found link brings keeps MOD-23's 2 % as part of the link; under stored genitori
+  // only, whatever is left is the pasto's own and shows (Q-193 (a): 0,2 g of 50 g of avena)
+  const found = new Set(
+    groups.filter((g) => !g.stored).flatMap((g) => g.foods.map((f) => f.key)),
+  );
   const own = recipe.parts.flatMap((p) => {
     const q = left.get(p.key) ?? 0;
-    return q > Number(p.quantity) * 0.02
+    return q > (found.has(p.key) ? Number(p.quantity) * 0.02 : 0.005)
       ? [
           {
             key: p.key,

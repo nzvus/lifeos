@@ -284,3 +284,33 @@ it("a stored parent let go: its foods × k become the child's own, the totals un
   // not a stored parent: nothing to let go
   expect(await detachParent(db, a, child, base)).toBe(false);
 });
+
+it("the genitore offered within ±10 % is linked on his tap, the totals unchanged (Q-193 (a))", async () => {
+  const { linkNear } = await import("./kin");
+  const oat = await item("food", "Avena (Q-193)");
+  const milk = await item("food", "Latte (Q-193)");
+  const whey = await item("food", "Whey (Q-193)");
+  const berry = await item("food", "Mirtilli (Q-193)");
+  const base = await item("recipe", "Porridge (Q-193)");
+  await part(base, 0, oat, "60");
+  await part(base, 1, milk, "250");
+  await part(base, 2, whey, "30");
+  const child = await item("recipe", "Porridge ai mirtilli (Q-193)");
+  await part(child, 0, oat, "52.2");
+  await part(child, 1, milk, "230");
+  await part(child, 2, whey, "27");
+  await part(child, 3, berry, "50");
+  const foods = await readFoodChoices(db, a, "2026-11-21");
+  const read = async () =>
+    (await readRecipeChoices(db, a, "2026-11-21", foods)).find(
+      (r) => r.recipeId === child,
+    )!;
+  const q = (r: Awaited<ReturnType<typeof read>>) =>
+    r.parts.map((p) => [p.key, +Number(p.quantity).toFixed(2)]).sort();
+  const before = await read();
+  expect(await linkNear(db, a, child, oat)).toBe(false); // not the offer
+  expect(await linkNear(db, a, child, base)).toBe(true);
+  const after = await read();
+  expect(after.parents).toEqual([{ id: base, k: 0.87 }]);
+  expect(q(after)).toEqual(q(before));
+});

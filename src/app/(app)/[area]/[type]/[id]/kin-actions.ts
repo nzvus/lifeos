@@ -10,6 +10,7 @@ import {
   addChild,
   addParent,
   detachParent,
+  linkNear,
   readRecipeName,
   setKin,
 } from "@/core/food/kin";
@@ -48,6 +49,13 @@ export async function kinAddParent(childId: string, parentId: string): Promise<b
 /** A stored genitore let go: its foods become the pasto's own (W-28, Q-117 (a)). */
 export async function kinDetach(childId: string, parentId: string): Promise<boolean> {
   const ok = await detachParent(await getDb(), await requireOwner(), childId, parentId);
+  if (ok) revalidatePath("/", "layout");
+  return ok;
+}
+
+/** The genitore offered, linked on his tap (Q-193 (a)); false when it is no longer the offer. */
+export async function kinLinkNear(childId: string, parentId: string): Promise<boolean> {
+  const ok = await linkNear(await getDb(), await requireOwner(), childId, parentId);
   if (ok) revalidatePath("/", "layout");
   return ok;
 }

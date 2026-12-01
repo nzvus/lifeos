@@ -72,6 +72,8 @@ export type VerbServer = {
     addChild: (parentId: string) => Promise<string | null>;
     /** A stored genitore let go, its foods the pasto's own (W-28, Q-117 (a)). */
     detach?: (childId: string, parentId: string) => Promise<boolean>;
+    /** The genitore offered within ±10 %, linked (Q-193 (a)). */
+    linkNear?: (childId: string, parentId: string) => Promise<boolean>;
     /** A food's grams set, added, or taken out (null) in the pasto's box (§169). */
     food: (pastoId: string, key: string, quantity: number | null) => Promise<boolean>;
     /** A food's marca changed in the pasto's box, null = none (his §311, Q-51 (a)). */

@@ -122,7 +122,10 @@ assunzione is a pasto salvato logged with its dose (FD-64; the `intake_item` fla
   its line leaves the child and its foods × k become the child's own, the totals unchanged (his
   W-28, Q-117 (a), 30 Nov; `core/food/kin.ts` `detachParent`). A voce already logged never
   changes (ADR-0007). [his 21 Nov, §157] — Today: letting go built 1 Dec (PR of `w28-detach`);
-  the genitori row offering the nearest pasto that still fits (Q-117 (a), second half) not built.
+  the genitori row offering the nearest pasto that still fits (Q-117 (a), second half): WHEN a
+  live pasto P that is not kin has every food in C at ratios within ±10 % of each other THEN C's
+  genitori row offers P × the smallest ratio, dashed, linked only by his tap, the totals
+  unchanged (Q-193 (a); `core/catalog/family.ts` `nearKin`, `core/food/kin.ts` `linkNear`).
 
 ## 4. Piano: blocks and cycles (replaces «Model»)
 - **MOD-30** A **ritmo** (stored as a `block`; the word «blocco» is off the screens) = what (a
