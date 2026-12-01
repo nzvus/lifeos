@@ -219,6 +219,22 @@ within ±30 % of the planned, 0 at ±80 %; tenuta — drop ≤ 20 % full, 0 at 5
 → 0,83). «Against his own spread» (Q-157's words) waits: E6's proposal is his history already;
 a spread per esercizio is a second step, named here.
 
+## 11. His words of 1 Dec on the old add form (inbox; verbatim, whole)
+- «comunque quando aggiungo qualcosa si apre ancora la schermata di settaggio deprecata, che sia un cibo, un peso, o altro. possiamo tranquillamente toglierla credo dato che ormai qualsiasi tipo puo essere modificato in place. poi comunque dovremo modificare e aggiornare l'aggiunta rendendola graficamente migliroe e usabile, come le altre cose della pagina Oggi ancora vecchie. però penso che per ora possiamo tranquillamente eliminarla no?»
+
+**Read as (Claude).** The «schermata di settaggio» is the form a pick in ⊕ still opens: the
+entry sheet `/aggiungi/[kind]` (`EntrySheet`, peso, acqua, attività…) and the composer
+`/aggiungi/pasto` (`Composer`, a cibo or a pasto). **Placed:** it is this change's task 5
+(round 3 deletes `/aggiungi/pasto`, `/aggiungi/assunzione`, `/aggiungi/attivita`, the
+composer) and PAT-60 «one tap logs with Annulla», built in round 2 (task 4, PAT-109); against
+«Not in this change: sonno and pesata added in place (step 6)» — the peso's form is step 6's.
+**Checked in the code:** the in-place edits exist once a voce is on the day
+(`oggi/[[...day]]/actions.ts`: `setLineQuantity`, `setServings`, `setTime`, `setVoceNum`,
+`setDrinkMl`), but a voce is created without a form only for acqua (`addWater`), an
+assunzione (`logIntake`) and a previsto (`tickPlanned`). Deleting the forms alone, today,
+leaves no way to log a peso or a new pasto. So the deletion goes with the one-tap log of
+every kind: Q-178.
+
 ## Decided by Claude (cheap; undo by writing the other under the line)
 - 1 Dec, slice 3b (his «hai buttato le cose dei round?»): the esercizio's box built as round 17
   and Q-160 (a) — the dashed line «di solito» (my «previsto» withdrawn), the fact tiles folded.
