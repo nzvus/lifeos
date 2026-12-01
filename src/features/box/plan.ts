@@ -94,6 +94,16 @@ const UNDER: Record<string, Record<string, string>> = {
 /** A marca's and a cibo's tiles that no row of theirs names (his §217–§221). */
 const LABEL_TILES = { sugars: "tile", saturatedFat: "tile", salt: "tile" } as const;
 
+/**
+ * What every voce's box hands (OBJ-79): its nota a tile band, stima, origine and contesto
+ * tiles.
+ */
+const EVERY_VOCE: Record<string, Shape> = {
+  note: "note",
+  estimate: "tile",
+  origin: "tile",
+  context: "tile",
+};
 /** What each type's box hands today, by slot key (the voci add their fields: `hands`). */
 const HANDS: Record<string, Record<string, Shape>> = {
   food: {
@@ -130,7 +140,8 @@ const HANDS: Record<string, Record<string, Shape>> = {
   // a percorso: its modo and its numbers, each a tile changed where it is (Q-100 (a))
   route: { mode: "tile", distanceKm: "tile", durationMin: "tile", walkingM: "tile" },
   // the day's pasto: its `Nutrients` are `MealBox`'s own misure
-  meal: { limits: "nutrients", servings: "word", context: "words" },
+  // a pasto is a voce: its nota, stima, origine and contesto as every voce's (ATT-144, rule 07)
+  meal: { limits: "nutrients", servings: "word", ...EVERY_VOCE },
   // the Elenco's pasto
   recipe: { lines: "nutrients", servings: "word", context: "words", kin: "kin" },
   water: { week: "panel", drinks: "steps" },
@@ -144,16 +155,6 @@ const HANDS: Record<string, Record<string, Shape>> = {
   batch: { lines: "rows", cost: "tile" },
   // a type the registry does not hold (his own tracker): each value a tile
   [VOCE]: { field: "tile" },
-};
-/**
- * What every voce's box hands (OBJ-79): its nota a tile band, stima, origine and contesto
- * tiles.
- */
-const EVERY_VOCE: Record<string, Shape> = {
-  note: "note",
-  estimate: "tile",
-  origin: "tile",
-  context: "tile",
 };
 /**
  * The slot a voce's value is under when its tile grows in its box (his §273, §277; Q-33): an

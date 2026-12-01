@@ -94,7 +94,7 @@ describe("a voce's line after its rows (PAT-108, VIS-111)", () => {
     expect(f.gauge).toEqual(dose.gauge);
   });
 
-  it("a pasto keeps what its own box reads: its dish, its pills", () => {
+  it("a pasto keeps its dish, no pill: its contesto is a tile, as every voce's (ATT-144)", () => {
     const meal = item("meal", {
       subcategory: "lunch",
       values: { label: "Pasta al ragù", servings: "1.5" },
@@ -102,7 +102,8 @@ describe("a voce's line after its rows (PAT-108, VIS-111)", () => {
     });
     const f = face(meal, true);
     expect(f.meta).toBe("Pasta al ragù");
-    expect(f.pills?.map((p) => p.t)).toContain("dopo l’allenamento");
+    expect(f).not.toHaveProperty("pills");
+    expect(details(meal).voce.context).toBe("dopo l’allenamento");
   });
 });
 

@@ -61,7 +61,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ### features/day (3)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/day/EntryRow.tsx` | 467 | ClockPicker, Find, IngredientTable, MealBox, PlanBox | — | 2 |
+| `features/day/EntryRow.tsx` | 476 | ClockPicker, Find, IngredientTable, MealBox, PlanBox | — | 2 |
 | `features/day/EntrySheet.tsx` | 170 | Field | 2 input, 1 form | 2 |
 | `features/day/WaterRow.tsx` | 222 | Box, PlanBox, Stepper | — | 2 |
 

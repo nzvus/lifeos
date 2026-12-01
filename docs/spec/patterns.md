@@ -208,9 +208,10 @@ A screen is only a composition of these pieces (PRD-18).
   (`features/box/plan.ts` `planBox`, `HANDS`; kit `PlanBox` `misure` · `instruments` ·
   `facts` · `bands`; the percorso: `features/library/route-box.tsx`, `HANDS.route`); 8
   baseline lines; two holes still take a drawing (`halves.panel`, `MealBox`'s
-  `ingredients`); every voce of the day is on it (`day/voce-grown.ts`), and a voce that is not
-  a pasto shows no sentence and no pill — a previsto's origin alone (ATT-143) — by one rule
-  at the door (`features/day/voce-face.ts`): its contesto is a tile (ATT-144), the passi's
+  `ingredients`); every voce of the day is on it (`day/voce-grown.ts`), and no voce shows a pill (the pasto
+  too since his crop of 1 Dec; a pasto keeps only its dish's sentence) — a previsto's origin
+  alone (ATT-143) — by one rule at the door (`features/day/voce-face.ts`): its contesto, stima
+  and origine are tiles, its nota a band (ATT-144; the pasto through `MealBox` `facts`), the passi's
   burn a fact of their panel (ATT-98), every field a box shows has its word (`day/words.ts`);
   its photos had his word at movimento's stop B (his «yc», 29 Nov); a voce's numbers are
   changed on their tiles (#412); the «scale · flag · note» words are not (BACKLOG «Ready»,

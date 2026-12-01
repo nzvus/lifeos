@@ -303,7 +303,16 @@ export function EntryRow({
                 onTick: () => onIntent(status === "done" ? "planned" : "done"),
               }}
               data={entry.l0}
-              {...mealPlan("meal", { details: entry.details ?? null, stepper: true })}
+              // its stima, origine, contesto as every voce's tiles, its nota a band (ATT-144)
+              {...mealPlan("meal", {
+                details: entry.details ?? null,
+                stepper: true,
+                facts: facts.filter((f) => f.slot in (about ?? {})),
+                ...(about?.note
+                  ? { bands: [{ slot: "note", key: "note", note: { text: about.note } }] }
+                  : {}),
+              })}
+              factsLabel={shown.title}
               // shut, the Elenco's row: its mini voto with the number over it, the kcal with its unit
               density="row"
               {...railing}

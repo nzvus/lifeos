@@ -24,7 +24,8 @@ const BASELINE = join(__dirname, "box-baseline.json");
 
 describe("planBox: the doors (PAT-30, VIS-102)", () => {
   it("keeps the plan's order, not the place's, and labels from i18n", () => {
-    const s = planBox("meal", {
+    // the Elenco's pasto: its context still words (the day's is a voce: tiles, ATT-144)
+    const s = planBox("recipe", {
       doors: { context: { words: ["a"] }, servings: { word: "2" } },
     }).slots;
     expect(s.map((x) => x.key)).toEqual(["servings", "context"]);
