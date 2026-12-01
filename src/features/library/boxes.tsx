@@ -39,6 +39,18 @@ const bySlot = (fs: Fact[]): At<Fact>[] =>
 const W = foodWords.brands;
 
 /**
+ * A marca's colour (his 30 Nov «ogni marca ha un colore diverso e ogni confezione è una
+ * gradazione»): the cibo's marche in the order of their ids take the hues far from the macros'
+ * (pink, gold, blue, green) and herb's — coral, cyan, violet — at the identity lightness
+ * (VIS-105), so two marche of one cibo never share one; a confezione a lighter shade.
+ */
+const BRAND_HUES = [30, 200, 295] as const;
+function brandTint(n: number, shade: "marca" | "confezione" = "marca"): string {
+  const hue = BRAND_HUES[n % BRAND_HUES.length]!;
+  return shade === "marca" ? `oklch(0.78 0.112 ${hue})` : `oklch(0.88 0.06 ${hue})`;
+}
+
+/**
  * Its other values as tiles (his §217–§218: all shown, each label value edited in place): the
  * limits, NOVA, its price, its packs, its group.
  */
@@ -420,6 +432,7 @@ export function FoodPlanBox({
           ...(onGroup && r.foodId ? { save: (g: string) => onGroup(r.foodId!, g) } : {}),
         }
       : undefined;
+  const order = ps.map((p) => p.key).sort();
   const variant = (p: Product) => {
     const shown =
       view?.products[p.key] ??
@@ -427,6 +440,7 @@ export function FoodPlanBox({
     return {
       key: p.key,
       label: p.name,
+      tint: brandTint(order.indexOf(p.key)),
       ...(p.perKg !== null ? { meta: F.num(p.perKg, "€") + "/kg" } : {}),
       ...(onRenameBrand && p.id
         ? { onRename: (name: string) => onRenameBrand(p.id!, name) }
@@ -458,6 +472,7 @@ export function FoodPlanBox({
         items: (p.packs ?? []).map((k) => ({
           key: k.id,
           label: k.name,
+          tint: brandTint(order.indexOf(p.key), "confezione"),
           ...(k.cents ? { meta: F.num(k.cents / 100, "€") } : {}),
         })),
         ...(onPack && p.id

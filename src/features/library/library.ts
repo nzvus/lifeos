@@ -5,7 +5,7 @@
  * or per 100 kcal (v1's metrics). Pure, so the list sorts as you tap.
  */
 import type { Doubt } from "@/core/food/plausible";
-import { F, type BoxDetails, type NutrientsData } from "@lifeos/kit";
+import { F, type BoxDetails, type BoxEntry, type NutrientsData } from "@lifeos/kit";
 import { fold, usualQty, type FoodChoice, type RecipeChoice } from "@/core/food/choices";
 import { standardsByContext } from "@/core/engines/standard";
 import { MEAL_ROLES, type MealRole } from "@/core/kinds/builtins";
@@ -184,6 +184,8 @@ export type MealFood = {
   href?: string;
   /** Its price in cents per 100 g or ml: its pack's, else its marca's or cibo's (FD-81). */
   centsPer100?: number;
+  /** Its cibo's (or marca's) own voto, as the day's rows (Q-184 (a), his 1 Dec). */
+  score?: BoxEntry["score"];
 };
 
 /** One cibo of a pasto, as its row says it. */

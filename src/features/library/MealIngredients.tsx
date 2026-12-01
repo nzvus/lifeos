@@ -89,6 +89,7 @@ export function MealIngredients({
       })),
       editable: true,
       ...(l.f.href ? { href: l.f.href } : {}),
+      ...(l.f.score ? { score: l.f.score } : {}),
       ...(c !== null && priced > 0
         ? { cost: { text: F.num(c / 100, "€"), w: (c / priced) * 100 } }
         : {}),

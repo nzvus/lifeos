@@ -281,6 +281,8 @@ export type PlanVariant = {
   meta?: string;
   /** A long press on its chip renames it (his §311, PAT-13): a refusal, or null. */
   onRename?: (name: string) => Promise<string | null>;
+  /** Its colour (a marca's, W-40): its chip's stripe and fill. */
+  tint?: string;
   /** What it changes in the head (its number, its voto). */
   head?: Partial<Pick<BoxEntry, "value" | "score" | "meta" | "strip">>;
   slots: PlanSlot[];
@@ -477,8 +479,9 @@ export function PlanBox({
         inline
         {...(m.byPart
           ? {
-              // «Micro» or the kcal picked keep the bars by part; a macro its kinds (§174)
-              by: pickedM && pickedM !== MICRO && pickedM !== KCAL ? "kinds" : "foods",
+              // the halves pick the cut (his 1 Dec): «Nutrienti» on, every bar and the kcal by
+              // kinds; «Ingredienti», by part
+              by: half === "made" ? "kinds" : "foods",
               lit: part,
             }
           : {})}
@@ -537,6 +540,7 @@ export function PlanBox({
                 label: x.label,
                 ...(x.meta ? { meta: x.meta } : {}),
                 ...(x.onRename ? { onRename: x.onRename } : {}),
+                ...(x.tint ? { tint: x.tint } : {}),
               }))}
               on={key}
               onPick={setKey}
