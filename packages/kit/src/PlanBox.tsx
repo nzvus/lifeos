@@ -289,6 +289,15 @@ export type PlanVariant = {
   /** Its own facts and halves, in place of the box's when it is the one on (his §218). */
   facts?: Fact[];
   halves?: PlanHalves;
+  /**
+   * Its own children he picks, one level down (a marca's confezioni, W-40 zone 1, Q-153 (a)):
+   * the same row under it, «+» first.
+   */
+  children?: {
+    items: VariantTile[];
+    onAdd?: (name: string) => Promise<string | null>;
+    words: { row: string; add: string; name: string; rename?: string };
+  };
 };
 
 /** A slot drawn as a door, or null when it is a row of names (drawn above the doors). */
@@ -483,6 +492,7 @@ export function PlanBox({
   const vs = variants ?? [];
   const [key, setKey] = useState(() => picked ?? vs[0]?.key);
   const v = vs.find((x) => x.key === key);
+  const [child, setChild] = useState<string | undefined>(undefined);
   // The choice is a row of tiles in the box (his §197), the chip «Quaker · 5,90 €/kg ▾» gone.
   const halves = v?.halves ?? boxHalves;
   const facts = v?.facts ?? boxFacts;
@@ -518,6 +528,36 @@ export function PlanBox({
         {/* The zones in one column, one gap between any two (PAT-102; his §148: bars always had
           nothing between them and what came under). */}
         <div className="k-zones">
+          {/* its marche, then the picked one's confezioni, under the title: every value below hangs on
+            them (W-40 zone 1, his 30 Nov «la marca sopra i macro sotto il titolo») */}
+          {(vs.length > 0 || onAddVariant) && (
+            <VariantRow
+              items={vs.map((x) => ({
+                key: x.key,
+                label: x.label,
+                ...(x.meta ? { meta: x.meta } : {}),
+                ...(x.onRename ? { onRename: x.onRename } : {}),
+              }))}
+              on={key}
+              onPick={setKey}
+              {...(onAddVariant ? { onAdd: onAddVariant } : {})}
+              words={{
+                row: variantsLabel,
+                add: variantWords?.add ?? "+",
+                name: variantWords?.name ?? "",
+                ...(variantWords?.rename ? { rename: variantWords.rename } : {}),
+              }}
+            />
+          )}
+          {v?.children && (
+            <VariantRow
+              items={v.children.items}
+              on={child ?? v.children.items[0]?.key}
+              onPick={setChild}
+              {...(v.children.onAdd ? { onAdd: v.children.onAdd } : {})}
+              words={v.children.words}
+            />
+          )}
           {/* zones 2 and 3 in one band: the type's bar and the voto in full (his §161, §172) */}
           <div className="k-stack g2 k-bars">
             {(v?.misure ?? misure) && cells((v?.misure ?? misure)!)}
@@ -556,26 +596,6 @@ export function PlanBox({
               />
             )}
           </div>
-          {/* a thing's own rows above the actions: its marche (§197), its kin (PAT-103) */}
-          {(vs.length > 0 || onAddVariant) && (
-            <VariantRow
-              items={vs.map((x) => ({
-                key: x.key,
-                label: x.label,
-                ...(x.meta ? { meta: x.meta } : {}),
-                ...(x.onRename ? { onRename: x.onRename } : {}),
-              }))}
-              on={key}
-              onPick={setKey}
-              {...(onAddVariant ? { onAdd: onAddVariant } : {})}
-              words={{
-                row: variantsLabel,
-                add: variantWords?.add ?? "+",
-                name: variantWords?.name ?? "",
-                ...(variantWords?.rename ? { rename: variantWords.rename } : {}),
-              }}
-            />
-          )}
           {facts && <FactRow facts={facts} label={factsLabel} />}
           {bands.map((b) =>
             "kin" in b ? (

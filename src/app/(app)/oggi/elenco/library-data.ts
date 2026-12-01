@@ -395,6 +395,13 @@ function ingredientsOf(
   const food = (x: { key: string; quantity: number; format?: string }): MealFood[] => {
     const f = by.get(x.key);
     const pack = x.format ? packById.get(x.format) : undefined;
+    // its pack's own price when it names one, else FD-81's (W-40 zone 5)
+    const cents =
+      pack?.cents && pack.size
+        ? (pack.cents / pack.size) * 100
+        : f?.per100["cents"]
+          ? Number(f.per100["cents"])
+          : null;
     return f
       ? [
           {
@@ -405,6 +412,7 @@ function ingredientsOf(
             quantity: x.quantity,
             unit: f.unit,
             ...(f.foodId ? { href: inElenco("cibi", f.foodId) } : {}),
+            ...(cents ? { centsPer100: cents } : {}),
           },
         ]
       : [];

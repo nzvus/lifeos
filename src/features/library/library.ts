@@ -182,6 +182,8 @@ export type MealFood = {
   unit: string;
   /** Its ingrediente's page, when it has one (§241 (g)). */
   href?: string;
+  /** Its price in cents per 100 g or ml: its pack's, else its marca's or cibo's (FD-81). */
+  centsPer100?: number;
 };
 
 /** One cibo of a pasto, as its row says it. */

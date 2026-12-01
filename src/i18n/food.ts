@@ -62,6 +62,9 @@ export const food = {
       packValue: (pack: string) => "Valore " + pack,
       outOf100: (n: number) => n + " su 100",
       newPack: "+ Confezione",
+      /** The confezioni's row (W-40 zone 1): its «+» field, and what a new one needs. */
+      packSize: "Grammi della confezione",
+      packNeedsSize: "Scrivi i grammi, per esempio 500.",
       group: "Gruppo",
       /** «Di solito» (PAT-107): his usual quantity; the tile's small label says its source. */
       usual: "Di solito",

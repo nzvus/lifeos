@@ -6488,6 +6488,43 @@ html {
   text-align: right;
   cursor: pointer;
 }
+/* W-40 zone 5: the pasto's price at the table's head, a thin whole line holding each row's share;
+   each row's share of it under its grams, a size smaller */
+.k-icost {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 8px;
+  padding: 0 var(--cell-x, 10px);
+  cursor: default;
+}
+.k-icost > .k-track {
+  display: flex;
+  flex: 1 1 40px;
+  min-width: 0;
+  gap: 2px;
+  height: 8px;
+}
+.k-icost .k-seg {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+.k-icost .k-seg.lit {
+  background: var(--ink);
+}
+.k-iqty:has(.k-icostof) {
+  flex-direction: column;
+  justify-content: center;
+}
+.k-iqty:has(.k-icostof) > .k-iamount {
+  flex: 0 0 auto;
+}
+.k-icostof {
+  padding: 0 var(--cell-x, 10px);
+  text-align: right;
+  font-size: var(--fs-b4);
+  line-height: var(--lh-b4);
+}
 .k-iamount.fixed {
   display: flex;
   align-items: center;
@@ -6924,7 +6961,8 @@ html {
 .k-box.bands .k-iname,
 .k-box.bands .k-ivoto,
 .k-box.bands .k-iqty,
-.k-box.bands .k-iadd {
+.k-box.bands .k-iadd,
+.k-box.bands .k-icost {
   border: 0;
   border-radius: 8px;
   background-color: var(--tile);
@@ -7115,6 +7153,16 @@ html {
 .k-barrow {
   align-items: stretch;
 }
+/* W-40 zone 7 (his 30 Nov «spaziato male, dimensionato malissimo»): the band is a row like the
+   others — no padding of its own, its edges the box's rows', its field and keys one cell high */
+.k-box.bands .k-zones > .k-barband {
+  padding: 0;
+}
+.k-box.bands .k-barband .k-barrow > *,
+.k-box.bands .k-barband .k-bcode {
+  min-height: var(--cell-h);
+  height: var(--cell-h);
+}
 .k-kinrow.k-barrow > .k-bfield {
   width: auto;
   position: relative;
@@ -7275,7 +7323,8 @@ html {
 }
 /* a narrow phone: the small tiles beside a wide one keep icon, number and bar; arrows when wide */
 @media (max-width: 360px) {
-  .k-box.bands .k-ninline.rows:has(> .wide) > :not(.wide) .k-verdict {
+  /* the kcal's whole row (W-40 zone 4) is always wide: only another wide tile takes the room */
+  .k-box.bands .k-ninline.rows:has(> .wide:not(.kcal)) > :not(.wide) .k-verdict {
     display: none;
   }
 }
