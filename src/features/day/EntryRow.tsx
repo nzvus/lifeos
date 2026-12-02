@@ -550,7 +550,9 @@ function asMeal<
   const value = kcal !== undefined ? { value: F.num(Math.round(kcal), "kcal") } : {};
   if (!dish) return { ...e, ...value };
   const { meta: _meta, ...rest } = e;
-  // open, its name goes to that pasto in the Elenco (his §160, §210)
-  const nameHref = "/cibo/elenco?vista=pasti&cerca=" + encodeURIComponent(dish);
+  // open, its name goes to its pasto or its one cibo, by id (`mealHref`, W-50 (1)); else the
+  // name searched in the pasti (his §160, §210)
+  const nameHref =
+    e.nameHref ?? "/cibo/elenco?vista=pasti&cerca=" + encodeURIComponent(dish);
   return { ...rest, title: dish, nameHref, ...value } as T;
 }

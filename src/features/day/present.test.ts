@@ -248,6 +248,39 @@ describe("a day item as a Box", () => {
   });
 });
 
+describe("a meal's name, open, goes to its thing in the Elenco by id (W-50 (1), his §160, §210)", () => {
+  const line = (itemId: string | null, name: string) => ({
+    id: "l" + name,
+    name,
+    itemId,
+    productId: null,
+    quantity: "30",
+    unit: "g",
+    values: { kcal: "400" },
+  });
+  it("one cibo with no pasto: that cibo, not the pasti — by id, as a line keeps its logged name", () => {
+    const e = present(item("meal", { lines: [line("food-1", "Savoiardi Esselunga")] }));
+    expect(e.nameHref).toBe("/cibo/elenco?vista=cibi&apri=food-1");
+  });
+  it("a pasto, even of one line: that pasto by id", () => {
+    const e = present(
+      item("meal", {
+        item: { id: "rec-1", name: "Porridge", drawing: {} },
+        lines: [line("food-1", "Avena")],
+      }),
+    );
+    expect(e.nameHref).toBe("/cibo/elenco?vista=pasti&apri=rec-1");
+  });
+  it("several cibi with no pasto, or a line with no cibo: no id, the name searched as before", () => {
+    expect(
+      present(item("meal", { lines: [line("a", "Pane"), line("b", "Olio")] })).nameHref,
+    ).toBeUndefined();
+    expect(
+      present(item("meal", { lines: [line(null, "Pizza")] })).nameHref,
+    ).toBeUndefined();
+  });
+});
+
 describe("a kind of the person's own on Oggi", () => {
   const mine = kindRegistry([
     {
