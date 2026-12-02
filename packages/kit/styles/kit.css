@@ -12150,3 +12150,128 @@ button.k-ring-sq {
     display: none;
   }
 }
+
+/* MicroSky (W-47 task 7, Q-236 (a)): the micros as one tile of vertical bars (study family C),
+   the row sideways when it does not fit (his «si scorrono orizzontalmente»), tapped the label
+   (family B) under it. Heights and colours come as variables from `micro-sky.ts`. */
+.k-msky {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.k-msky-bars {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 6px 4px;
+  border: 0;
+  border-radius: var(--tile-r);
+  background: var(--tile-bg);
+  color: inherit;
+  font: inherit;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  cursor: pointer;
+}
+.k-msky-bars:focus-visible {
+  outline: 2px solid var(--ink);
+}
+.k-msky-col {
+  /* as the round's photo C: every bar in view at 360; past that the row scrolls (his words) */
+  flex: 1 0 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+}
+.k-msky-bar {
+  position: relative;
+  height: 64px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  overflow: hidden;
+}
+/* the day: 100 % of the need a dashed line at two thirds of the height */
+.k-msky.day .k-msky-bar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--goal) * 100%);
+  border-top: 1px dashed var(--muted);
+}
+.k-msky-bar > .band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--lo) * 100%);
+  height: calc((var(--hi) - var(--lo)) * 100%);
+  background: color-mix(in srgb, var(--heat-good) 22%, transparent);
+}
+.k-msky-bar > .fill {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 0;
+  height: calc(var(--h) * 100%);
+  min-height: 1px;
+  border-radius: 2px;
+  background: var(--c);
+  transition: height var(--t-box);
+}
+/* a limit's week mean (FD-36), a tick over its bar */
+.k-msky-bar > .mean {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--m) * 100%);
+  border-top: 2px solid var(--ink);
+}
+.k-msky-sym {
+  font-size: var(--fs-b4);
+  line-height: 1.1;
+  color: var(--ink);
+  text-align: center;
+  white-space: nowrap;
+}
+/* the label (family B): a tile per micro, two columns where they fit, one at 320 */
+.k-msky-label {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 4px;
+}
+.k-msky-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: var(--tile-r);
+  background: var(--tile-bg);
+  white-space: nowrap;
+}
+.k-msky-row > b {
+  font: 700 var(--fs-b3) var(--font-display);
+  color: var(--ink);
+}
+.k-msky-row > .k-num {
+  color: var(--muted);
+  text-align: right;
+}
+.k-msky-pct {
+  min-width: 34px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.k-msky-pct[style] {
+  color: var(--c);
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-msky-bar > .fill {
+    transition: none;
+  }
+}

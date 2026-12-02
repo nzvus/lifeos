@@ -24,7 +24,6 @@ import {
   DayCard,
   DayHeroLead,
   skyStyle,
-  Nutrients,
   PageSwipe,
   PartsBand,
   weekOf,
@@ -696,8 +695,6 @@ export async function DayPage({
                 </form>
               )
             }
-            // the limits and micros as today's rows until their own slice (Q-233 (a), task 7)
-            rest={<Nutrients data={whole.nutrients} part="rest" />}
           />
         </section>
       )}

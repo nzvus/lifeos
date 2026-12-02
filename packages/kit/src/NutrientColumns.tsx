@@ -123,59 +123,6 @@ export function MacroColumns({
 }
 
 /**
- * The vitamins and minerals as the macros' kinds are (his §176: «coerente con quel che abbiamo
- * fatto»): a section per group, its name on the side; no header line — the «Micro» cell says it.
- */
-export function MicroColumns({
-  micros,
-  limits = [],
-  save,
-}: {
-  save?: Save;
-  micros: NonNullable<ReturnType<typeof nutrientsL1>["micros"]>;
-  /** The limits first, as their own section (his §183: «i limiti? sono nei micro?»). */
-  limits?: ReturnType<typeof nutrientsL1>["limits"];
-}) {
-  return (
-    <div className="k-stack k-kcolumns">
-      <SideColumns
-        side={WORDS.limits}
-        rows={limits.map((l) => ({
-          key: l.key,
-          name: l.name,
-          w: l.w,
-          c: l.color,
-          v: l.v + " / " + l.t,
-        }))}
-      />
-      {micros.groups.map((g) => (
-        <SideColumns
-          key={g.name}
-          side={g.name.toLowerCase()}
-          rows={g.items.map((i) => ({
-            key: i.name,
-            name: i.name,
-            w: i.w,
-            c: i.color,
-            v: i.v,
-            mark: i.mark,
-            origin: i.origin,
-            edit:
-              save && i.key
-                ? {
-                    value: i.raw,
-                    label: i.name,
-                    save: (n: number) => save("micro:" + i.key, n),
-                  }
-                : null,
-          }))}
-        />
-      ))}
-    </div>
-  );
-}
-
-/**
  * The kcal track (VIS-50, VIS-52; W-14): eaten as a ramp through its zones, planned hatched, the
  * spend's band, mark and bracket, the target's mark, the zones ruler. One piece for the day's
  * card and for a pasto's band (PAT-108).

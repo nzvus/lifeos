@@ -177,7 +177,7 @@ the 14 days of cost read on every Oggi visit (13 more days of rows over the same
 - «Ricalcola la settimana» (`recomputeTargets` → `recomputeWeekTargets`) redoes this week's automatic targets (kcal, macros) from today's data; they are otherwise made once, on the week's first open (`ensureWeekTargets`). Live, not deprecated.
 - The band (minimised): its macro bar drew the planned a shade lighter — **fixed 2 Dec** with the ring's bar (the twins of Q-242 (a)), hatched.
 - Planned sessions already add to the consumo (`day-energy.ts`: spread from now to the day's end on «allenamento»), drawn as done: not hatched.
-- The micros: still the old row «Vitamine e minerali n su m» under the limits; the Skyline (Q-236) is task 7.
+- The micros: the skyline built (task 7, 2 Dec), under the rings; the old rows gone.
 
 **The sheet to draw (families for a thin grown tile, each from its source):** A sparkline row (Tufte): the line at the tile's right, 40 px; B kit `Trend` (VIS-115, the esercizio's strip); C kit `Andamento` ground cut to 64 px, its words one line; D bullet chart (Few): now against the goal, the average or full, with zones; E kit `FasciaBar` (VIS-52) with the days as ticks; F a Skyline of the days (VIS-43, his pick for the micros today).
 

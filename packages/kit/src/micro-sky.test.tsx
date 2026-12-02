@@ -1,0 +1,124 @@
+import { describe, expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { MicroSky } from "./MicroSky";
+import { microSky, DAY_SCALE } from "./micro-sky";
+import type { NutrientsData } from "./nutrient-rows";
+
+const micros: NonNullable<NutrientsData["micros"]> = {
+  summary: "1 su 2 coperti · stime",
+  groups: [
+    {
+      name: "Vitamine",
+      items: [{ key: "folate", name: "Folati", v: 150, t: 300, unit: "µg" }],
+    },
+    {
+      name: "Minerali",
+      items: [
+        {
+          key: "fe",
+          name: "Ferro",
+          v: 22,
+          t: 11,
+          unit: "mg",
+          zones: [
+            { from: 0, level: "bad" },
+            { from: 11, level: "good" },
+            { from: 40, level: "bad" },
+          ],
+        },
+        { name: "Iodio", v: 50, t: null, unit: "µg" },
+      ],
+    },
+  ],
+};
+const limits: NonNullable<NutrientsData["limits"]> = [
+  { key: "sugars", v: 40, t: 50 },
+  {
+    key: "salt",
+    v: 3,
+    planned: 1,
+    t: 5,
+    zones: [
+      { from: 0, level: "good" },
+      { from: 5, level: "bad" },
+    ],
+  },
+];
+
+describe("MicroSky: the micros' skyline in every card (VIS-50; Q-236 (a), Q-249 (a))", () => {
+  it("sale in sodium's place, never both (rule 03)", () => {
+    const withNa = {
+      summary: "",
+      groups: [
+        {
+          name: "Minerali",
+          items: [
+            { name: "Sodio", v: 1000, t: 2000, unit: "mg" },
+            { name: "Ferro", v: 5, t: 11, unit: "mg" },
+          ],
+        },
+      ],
+    };
+    expect(microSky(withNa, limits, "day").bars.map((b) => b.sym)).toEqual([
+      "Sale",
+      "Fe",
+    ]);
+    // the week's mean of a limit, a tick in the day (FD-36)
+    const meanL = [{ key: "salt" as const, v: 3, t: 5, mean: 6 }];
+    expect(microSky(withNa, meanL, "day").bars[0]!.mean).toBeCloseTo(6 / 5 / DAY_SCALE);
+    expect(microSky(withNa, meanL, "food").bars[0]!.mean).toBeNull();
+  });
+  it("sale first as the one limit when no sodium is known; zuccheri left to the rings' arcs (rule 03)", () => {
+    const { bars } = microSky(micros, limits, "day");
+    expect(bars.map((b) => b.sym)).toEqual(["Sale", "B9", "Fe", "I"]);
+    expect(bars[0]!.limit).toBe(true);
+    // eaten + planned against the ceiling
+    expect(bars[0]!.share).toBe("80%");
+  });
+  it("a food: each bar its share of the need, capped at the top, no verdict", () => {
+    const { bars, summary } = microSky(micros, undefined, "food");
+    const fe = bars.find((b) => b.sym === "Fe")!;
+    expect(fe.h).toBe(1);
+    expect(fe.share).toBe("200%");
+    expect(fe.level).toBeNull();
+    expect(fe.band).toBeNull();
+    expect(bars.find((b) => b.sym === "B9")!.h).toBe(0.5);
+    expect(summary).toBeNull();
+  });
+  it("the day: the scale to 150 %, the zone's colour, the good zone as a band", () => {
+    const { bars, summary } = microSky(micros, undefined, "day");
+    const fe = bars.find((b) => b.sym === "Fe")!;
+    expect(fe.h).toBeCloseTo(1); // 200 % capped at the scale's 150 %
+    expect(fe.level).toBe("good");
+    expect(fe.color).toBe("var(--heat-good)");
+    expect(fe.band!.lo).toBeCloseTo(1 / DAY_SCALE);
+    expect(fe.band!.hi).toBe(1);
+    expect(bars.find((b) => b.sym === "B9")!.h).toBeCloseTo(0.5 / DAY_SCALE);
+    expect(summary).toBe("1 su 2 coperti · stime");
+  });
+  it("without a target: an empty bar, its amount, no share", () => {
+    const i = microSky(micros, undefined, "food").bars.find((b) => b.sym === "I")!;
+    expect(i.h).toBe(0);
+    expect(i.share).toBeNull();
+    expect(i.amount).toContain("µg");
+  });
+  it("at rest the bars only; the label (Etichetta) open shows name, amount and share", () => {
+    const shut = renderToStaticMarkup(
+      <MicroSky micros={micros} limits={limits} reading="day" />,
+    );
+    expect(shut).toContain("k-msky-bars");
+    expect(shut).toContain('aria-expanded="false"');
+    expect(shut).not.toContain("k-msky-label");
+    expect(shut).toContain("1 su 2 coperti");
+    const open = renderToStaticMarkup(
+      <MicroSky micros={micros} limits={limits} reading="food" open />,
+    );
+    expect(open).toContain("k-msky-label");
+    expect(open).toContain("Ferro");
+    expect(open).toContain("200%");
+    expect(open).toContain("% del fabbisogno");
+  });
+  it("nothing to draw: nothing", () => {
+    expect(renderToStaticMarkup(<MicroSky micros={undefined} reading="day" />)).toBe("");
+  });
+});

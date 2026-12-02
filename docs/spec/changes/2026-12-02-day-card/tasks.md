@@ -32,7 +32,12 @@
    growing (Q-233: weight chart, rows; Q-237's € fill), the goal's pace words.
 5. [ ] The timeline's sonno and creatina boxes.
 6. [ ] Photos 360/320 (30 Nov + a running fixture day) against round 6; `verify`.
-7. [ ] The micros: picked 2 Dec (Q-236): C «Skyline», sideways when it does not fit, tapped B «Etichetta»; replaces the limits/micros rows still under the facts.
+7. [x] The micros (2 Dec, Q-236 (a) + Q-249 (a)): kit `MicroSky` (pure `micro-sky.ts`) on `ChartHead`,
+   in the day card under the rings (round C's place) and in every box's «micro» tab (`Nutrients`
+   focus micro and part «rest»); sale in sodium's place; tapped the label with symbols (round B's
+   look), a cibo's amounts held to edit; `MicroColumns`, the limit rows and the week-mean key gone.
+   Photos `LIFEOS/review/2026-12-02/w47m/` (`shot.mjs`, `vs-round-C-360.png`). At 320 the day's bars
+   scroll 20 px and a food's label is one column inside the box panel's own 320 px scroll.
 8. [ ] Its own change: the absorption model (sources read first).
 
 ## 4d. The chart base (Q-250 (a), his 2 Dec)

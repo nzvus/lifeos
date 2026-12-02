@@ -1,0 +1,178 @@
+/**
+ * micro-sky.ts — what `MicroSky` draws (W-47 task 7; his Q-236 pick of 2 Dec: C «Skyline», the
+ * bars scrolling sideways when they do not fit, tapped B «Etichetta»). Pure: data in, bars out.
+ *
+ * One piece, two readings (rule 01; the W-50 study §3): in a food each bar is its share of the
+ * day's need, in its identity colour (`microShade`), no judgement; in the day the bar is coloured
+ * by its zone, the good zone a faint band behind it, 100 % a dashed line at two thirds of the
+ * height (the scale runs to 150 %). Sale is the one limit drawn here (Q-249 (a)): zuccheri and
+ * saturi are the rings' red arcs, so they are not drawn twice (rule 03).
+ */
+import { F } from "./format";
+import {
+  heatLevel,
+  microShade,
+  type HeatLevel,
+  type NutrientsData,
+} from "./nutrient-rows";
+
+type Micros = NonNullable<NutrientsData["micros"]>;
+type Limits = NonNullable<NutrientsData["limits"]>;
+
+export type SkyReading = "food" | "day";
+
+export type SkyBar = {
+  key: string;
+  /** Its full name, for the label («Magnesio»). */
+  name: string;
+  /** Its symbol under the bar: periodic symbols, label letters (B9 = folati). */
+  sym: string;
+  /** Height of the fill, 0–1 of the scale; 0 without a target. */
+  h: number;
+  /** The good zone, 0–1 of the scale (the day only). */
+  band: { lo: number; hi: number } | null;
+  color: string;
+  /** The day's verdict, null in a food or without zones. */
+  level: HeatLevel | null;
+  /** «475 mg». */
+  amount: string;
+  /** «136%» of the need (of the ceiling for a limit); null without a target. */
+  share: string | null;
+  limit: boolean;
+  /** A limit's week mean up to the day, 0–1 of the scale (FD-36: drawn as a tick). */
+  mean: number | null;
+  /** Where its number comes from («CREA», «tuo»), a cibo's (his §224). */
+  origin: string | null;
+  /** Its field and stored number, for changing it in place (a cibo's, Q-239 (a)). */
+  edit: { key: string; raw: number } | null;
+  aria: string;
+};
+
+const SYM: Record<string, string> = {
+  Folati: "B9",
+  Calcio: "Ca",
+  Ferro: "Fe",
+  Magnesio: "Mg",
+  Potassio: "K",
+  Sodio: "Na",
+  Iodio: "I",
+  Selenio: "Se",
+  Caffeina: "Caf",
+  Creatina: "Cr",
+  Taurina: "Tau",
+};
+const LEVEL_COLOR: Record<HeatLevel, string> = {
+  good: "var(--heat-good)",
+  fair: "var(--heat-fair)",
+  bad: "var(--heat-bad)",
+  danger: "var(--heat-danger)",
+};
+const LEVEL_WORD: Record<HeatLevel, string> = {
+  good: "bene",
+  fair: "quasi",
+  bad: "lontano",
+  danger: "troppo",
+};
+const STATE_LEVEL: Record<string, HeatLevel | null> = {
+  good: "good",
+  warn: "fair",
+  bad: "bad",
+};
+/** The day's scale: 150 % of the need, so the good zone past 100 % is seen (study C). */
+export const DAY_SCALE = 1.5;
+
+const pct = (x: number) => Math.round(x * 100) + "%";
+
+export function microSky(
+  micros: Micros | undefined,
+  limits: Limits | undefined,
+  reading: SkyReading,
+): { bars: SkyBar[]; summary: string | null } {
+  const M = reading === "day" ? DAY_SCALE : 1;
+  const fill = (share: number) => Math.min(share, M) / M;
+  const bars: SkyBar[] = [];
+  // sale, the one limit here (Q-249 (a)), in sodium's place: sodium says the same fact in mg
+  // (rule 03: «Sale 51 %» beside «Sodio 51 %» on his 30 Nov); first when no sodium is known
+  let saltBar: SkyBar | null = null;
+  const salt = limits?.find((l) => l.key === "salt");
+  if (salt && salt.t > 0) {
+    const v = salt.v + (salt.planned ?? 0);
+    const level =
+      reading === "day" && salt.zones?.length ? heatLevel(v, salt.zones) : null;
+    saltBar = {
+      key: "salt",
+      name: "Sale",
+      sym: "Sale",
+      h: fill(v / salt.t),
+      band: reading === "day" ? { lo: 0, hi: 1 / M } : null,
+      color: level ? LEVEL_COLOR[level] : "var(--tomato)",
+      level,
+      amount: F.num(v, "g"),
+      share: pct(v / salt.t),
+      limit: true,
+      mean:
+        reading === "day" && salt.mean !== undefined ? fill(salt.mean / salt.t) : null,
+      origin: null,
+      edit: null,
+      aria:
+        "Sale " +
+        F.num(v, "g") +
+        " su " +
+        F.num(salt.t, "g") +
+        (level ? ", " + LEVEL_WORD[level] : ""),
+    };
+  }
+  micros?.groups.forEach((g, gi) =>
+    g.items.forEach((i, ii) => {
+      const share = i.t ? i.v / i.t : null;
+      const zones = i.zones ?? [];
+      // the day's verdict: its zones, else the state the page judged (creatina, FD-65)
+      const level =
+        reading !== "day"
+          ? null
+          : zones.length
+            ? heatLevel(i.v, zones)
+            : i.state
+              ? (STATE_LEVEL[i.state] ?? null)
+              : null;
+      // the good zone: from its edge to the next zone's (or the scale's end)
+      const good = zones.findIndex((z) => z.level === "good");
+      const band =
+        reading === "day" && i.t && good >= 0
+          ? {
+              lo: fill(zones[good]!.from / i.t),
+              hi: zones[good + 1] ? fill(zones[good + 1]!.from / i.t) : 1,
+            }
+          : null;
+      // a tenth under 10, as the micro rows wrote it: «0,3 mg», never «0 mg» beside «3%»
+      const amount = F.n(i.v, i.v < 10 ? 1 : 0) + "\u00a0" + F.unit(i.unit);
+      bars.push({
+        key: i.key ?? i.name,
+        name: i.name,
+        sym: SYM[i.name] ?? i.name,
+        h: share === null ? 0 : fill(share),
+        band,
+        color: level ? LEVEL_COLOR[level] : microShade(gi, ii, g.items.length),
+        level,
+        amount,
+        share: share === null ? null : pct(share),
+        limit: false,
+        mean: null,
+        origin: i.origin ?? null,
+        edit: i.key ? { key: i.key, raw: i.v } : null,
+        aria:
+          i.name +
+          " " +
+          amount +
+          (i.t ? " su " + F.num(i.t, i.unit) : "") +
+          (level ? ", " + LEVEL_WORD[level] : ""),
+      });
+    }),
+  );
+  if (saltBar) {
+    const na = bars.findIndex((b) => b.name === "Sodio");
+    if (na >= 0) bars[na] = saltBar;
+    else bars.unshift(saltBar);
+  }
+  return { bars, summary: reading === "day" ? (micros?.summary ?? null) : null };
+}

@@ -38,7 +38,7 @@ import {
   MeasureDays,
   MeasureTree,
   MeasureView,
-  Nutrients,
+  MicroSky,
   type BoxEntry,
 } from "@lifeos/kit";
 import { ActionSample } from "./action-sample";
@@ -536,11 +536,12 @@ export default async function KitPage({
         <PickSample />
       </section>
 
-      {/* The micros as macro rows in their group's colours (his 19 Nov «gli stessi criteri delle
-          macro»), on his micros of 9 Nov. */}
+      {/* The micros' skyline (W-47 task 7, Q-236 (a)) on his micros of 9 Nov: the day's reading
+          (zones, the good band, 100 % dashed), then a food's with its label open (Q-239 (a)). */}
       <section className="k-section g2" id="micro" aria-label="I micro">
         <h2>I micro</h2>
-        <Nutrients data={MICROS_9NOV} part="rest" />
+        <MicroSky micros={MICROS_9NOV.micros} limits={MICROS_9NOV.limits} reading="day" />
+        <MicroSky micros={MICROS_9NOV.micros} reading="food" open />
       </section>
 
       <BalanceSample />

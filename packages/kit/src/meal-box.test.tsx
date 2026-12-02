@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { MicroSky } from "./MicroSky";
 import { MealBox } from "./MealBox";
 import { energyL1 } from "./energy-rows";
 import { Nutrients } from "./Nutrients";
@@ -193,19 +194,18 @@ describe("A cibo's micros and kinds in depth (PAT-13, his §224): each origin, e
       ],
     },
   };
-  it("a micro row says its origin; with a save, its number is changed where it is", () => {
+  it("a micro's label says its origin; with a save, its number is changed where it is (Q-239 (a))", () => {
+    // the micro cell picked: the skyline, its label behind a tap (Q-236 (a))
+    expect(
+      renderToStaticMarkup(<Nutrients data={cibo} chips={false} focus="micro" />),
+    ).toContain("k-msky");
     const shown = renderToStaticMarkup(
-      <Nutrients data={cibo} chips={false} focus="micro" />,
+      <MicroSky micros={cibo.micros} reading="food" open />,
     );
     expect(shown).toContain('<span class="k-korigin"> · CREA</span>');
     expect(shown).not.toContain("k-misnum");
     const editable = renderToStaticMarkup(
-      <Nutrients
-        data={cibo}
-        chips={false}
-        focus="micro"
-        edit={{ save: async () => null }}
-      />,
+      <MicroSky micros={cibo.micros} reading="food" open save={async () => null} />,
     );
     expect(editable).toContain('aria-label="Vitamina D: Modifica"');
     // a long press edits it (his §241 (e)): a button that holds, no field until then

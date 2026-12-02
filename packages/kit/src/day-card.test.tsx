@@ -455,6 +455,13 @@ describe("DayCard: the day's card without levels (VIS-70, VIS-75, PRD-23; W-47 t
       { key: "fat", v: 52 },
       { key: "fiber", v: 30 },
     ],
+    limits: [{ key: "salt", v: 4, t: 5 }],
+    micros: {
+      summary: "1 su 1 coperti · stime",
+      groups: [
+        { name: "Minerali", items: [{ name: "Ferro", v: 12, t: 11, unit: "mg" }] },
+      ],
+    },
   };
   const card = (over: Partial<DayCardData> = {}) =>
     renderToStaticMarkup(
@@ -472,10 +479,9 @@ describe("DayCard: the day's card without levels (VIS-70, VIS-75, PRD-23; W-47 t
           ...over,
         }}
         hoursHead={<i className="head" />}
-        rest={<i className="rest" />}
       />,
     );
-  it("round 6's order at rest: head, the bars, the hours open (Q-240 (a)), the rings, the facts, the rest; no levels", () => {
+  it("round 6's order at rest: head, the bars, the hours open (Q-240 (a)), the rings, the micros' skyline (task 7), the facts; no levels", () => {
     const h = card({ weather: { sky: "rain", temp: "7°", word: "Pioggia" }, hours: H });
     const at = (s: string) => h.indexOf(s);
     expect(at("k-dc-head")).toBeGreaterThan(-1);
@@ -483,8 +489,8 @@ describe("DayCard: the day's card without levels (VIS-70, VIS-75, PRD-23; W-47 t
     expect(at("k-dc-hit")).toBeGreaterThan(at("k-wxt"));
     expect(at("k-hours")).toBeGreaterThan(at("k-dc-hit"));
     expect(at("k-rings")).toBeGreaterThan(at("k-hours"));
-    expect(at("k-sfacts")).toBeGreaterThan(at("k-rings"));
-    expect(at('class="rest"')).toBeGreaterThan(at("k-sfacts"));
+    expect(at("k-msky")).toBeGreaterThan(at("k-rings"));
+    expect(at("k-sfacts")).toBeGreaterThan(at("k-msky"));
     // the hours and their head at rest; the bars' tap switches pasti ↔ macro; no level dots
     expect(h).toContain('aria-pressed="false"');
     expect(h).toContain('class="head"');
