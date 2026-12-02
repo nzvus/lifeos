@@ -18,6 +18,7 @@ import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
 import { useHold } from "./hold";
 import { MisuraNumber } from "./MisuraNumber";
+import { StepEnds } from "./Stepper";
 
 export type DockChip = {
   key: string;
@@ -57,6 +58,8 @@ export type DockStepTile = {
   was?: string;
   less?: { aria: string; onClick: () => void };
   more?: { aria: string; onClick: () => void };
+  /** Typed in place (W-48): the number as typed («500», «1:30»), its unit, and what it sets. */
+  typed?: { value: string; unit?: string; onSet: (n: number) => void };
 };
 
 export type DockEdit = {
@@ -182,27 +185,13 @@ export function StepTiles({
             {s.label}
             {s.was && <i className="was">{s.was}</i>}
           </span>
-          <span className="k-step" role="group" aria-label={s.label}>
-            <button
-              type="button"
-              aria-label={s.less?.aria ?? s.label}
-              disabled={!s.less}
-              onClick={s.less?.onClick}
-            >
-              −
-            </button>
-            <span className="v" aria-live="polite">
-              {s.shown}
-            </span>
-            <button
-              type="button"
-              aria-label={s.more?.aria ?? s.label}
-              disabled={!s.more}
-              onClick={s.more?.onClick}
-            >
-              +
-            </button>
-          </span>
+          <StepEnds
+            label={s.label}
+            shown={s.shown}
+            typed={s.typed}
+            less={s.less}
+            more={s.more}
+          />
         </span>
       ))}
     </div>

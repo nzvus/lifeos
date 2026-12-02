@@ -48,6 +48,8 @@ export function mealKin({
           if (x.k > STEP) set(x.k - STEP);
         },
         onPlus: () => set(x.k + STEP),
+        // typed by hand (W-48): any multiplier above 0, to the hundredth
+        onSet: (k: number) => set(Math.round(k * 100) / 100),
       },
     };
   };

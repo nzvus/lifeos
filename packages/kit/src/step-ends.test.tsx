@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { StepEnds, readTyped } from "./Stepper";
+
+const noop = () => {};
+
+describe("readTyped — a number typed his way (W-48)", () => {
+  it("reads his comma, a dot, a unit after it and a clock", () => {
+    expect(readTyped("1,5")).toBe(1.5);
+    expect(readTyped("1.5")).toBe(1.5);
+    expect(readTyped(" 250 ml ")).toBe(250);
+    expect(readTyped("1:30")).toBe(90);
+  });
+  it("is null for nothing, zero, a negative or a word", () => {
+    for (const t of ["", "0", "-2", "abc", "1:75"]) expect(readTyped(t)).toBeNull();
+  });
+});
+
+describe("StepEnds — the one stepper of a tile (W-48, Q-231 (a), PAT-61, PAT-101)", () => {
+  it("− and + are the tile's own ends: plain buttons, never a tile (k-btn) inside", () => {
+    const html = renderToStaticMarkup(
+      <StepEnds
+        label="Porzioni"
+        shown="1,5"
+        prefix="×"
+        less={{ aria: "Meno", onClick: noop }}
+        more={{ aria: "Più", onClick: noop }}
+      />,
+    );
+    expect(html).toContain('class="k-step k-stepends"');
+    expect(html.match(/class="k-stepend"/g)).toHaveLength(2);
+    expect(html).not.toContain("k-btn");
+    expect(html).toContain('<span class="k-steppre" aria-hidden="true">×</span>');
+    expect(html).toContain('<span class="k-stepv">1,5</span>');
+  });
+
+  it("typeable: the number is a decimal field with its unit after it", () => {
+    const html = renderToStaticMarkup(
+      <StepEnds
+        label="Acqua delle 08:10"
+        shown="250 ml"
+        typed={{ value: "250", unit: "ml", onSet: noop }}
+        less={{ aria: "Meno", onClick: noop }}
+        more={{ aria: "Più", onClick: noop }}
+      />,
+    );
+    expect(html).toMatch(
+      /<input class="k-stepv k-steptype" inputMode="decimal"[^>]*value="250"/,
+    );
+    expect(html).toContain('<span class="k-stepunit">ml</span>');
+    expect(html).not.toContain('<span class="k-stepv">');
+  });
+
+  it("an end that cannot go further is drawn disabled", () => {
+    const html = renderToStaticMarkup(
+      <StepEnds label="Acqua" shown="+250 ml" more={{ aria: "Più", onClick: noop }} />,
+    );
+    expect(html).toMatch(
+      /<button type="button" class="k-stepend" aria-label="Acqua" disabled="">−<\/button>/,
+    );
+  });
+});

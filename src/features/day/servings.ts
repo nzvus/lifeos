@@ -15,3 +15,8 @@ export function stepServings(current: string, dir: 1 | -1): string {
   const snapped = Math.round(next / 0.25) * 0.25;
   return String(Math.min(MAX, Math.max(MIN, snapped)));
 }
+
+/** Servings typed by hand (W-48): kept as typed to the hundredth, within ¼ … 20. */
+export function typedServings(n: number): string {
+  return String(Math.min(MAX, Math.max(MIN, Math.round(n * 100) / 100)));
+}

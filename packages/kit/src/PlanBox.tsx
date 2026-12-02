@@ -16,6 +16,7 @@ import { Andamento, type AndamentoData } from "./Andamento";
 import { Chart, type ChartData } from "./Chart";
 import { Cube, type CubeData, type CubeHands } from "./Cube";
 import { ChipRow } from "./ChipRow";
+import { StepEnds } from "./Stepper";
 import { Trend, type TrendData } from "./Trend";
 import { Voto } from "./Voto";
 import { Nutrients } from "./Nutrients";
@@ -129,13 +130,18 @@ export type PlanAction = { key: string; label: string } & (
        */
       icon?: "link" | "why" | "log";
     }
-  | {
-      /** `prefix`: a sign before the number, drawn quieter («×», his §215). */
-      step: { value: string; minus: string; plus: string; prefix?: string };
-      onMinus: () => void;
-      onPlus: () => void;
-    }
+  | StepAction
 );
+
+/** A stepped value of the row (PAT-101): its tile opens into the kit's one stepper (W-48). */
+export type StepAction = {
+  /** `prefix`: a sign before the number, drawn quieter («×», his §215). */
+  step: { value: string; minus: string; plus: string; prefix?: string };
+  onMinus: () => void;
+  onPlus: () => void;
+  /** Typed in place (W-48): the number as typed («1,5», «250»), its unit, and what it sets. */
+  typed?: { value: string; unit?: string; onSet: (n: number) => void };
+};
 
 /** The actions row (PAT-101): sideways, never wrapping; the danger verbs last, as icons. */
 export function ActionRow({ actions }: { actions: PlanAction[] }) {
@@ -210,17 +216,9 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
 
 /**
  * A value he steps (porzioni), drawn as a parent's multiplier (his §163, §203): a bare number
- * that opens in place into − n + (PAT-13), and shuts again on a tap of the number.
+ * that opens in place into − n + (PAT-13; W-48: the number typed), and shuts on a tap outside it.
  */
-function StepTile({
-  a,
-}: {
-  a: { key: string; label: string } & {
-    step: { value: string; minus: string; plus: string; prefix?: string };
-    onMinus: () => void;
-    onPlus: () => void;
-  };
-}) {
+function StepTile({ a }: { a: { key: string; label: string } & StepAction }) {
   const [open, setOpen] = useState(false);
   // the number in the display face, its sign quieter before it (his §215: «fai la tile meglio»)
   const num = (
@@ -233,34 +231,17 @@ function StepTile({
       <span className="k-stepv">{a.step.value}</span>
     </>
   );
+  // opened, the kit's one stepper: − and + the tile's own ends, the number typed (W-48)
   return open ? (
-    <span className="k-line g1 k-step" role="group" aria-label={a.label}>
-      <button
-        type="button"
-        className="k-btn act"
-        aria-label={a.step.minus}
-        onClick={a.onMinus}
-      >
-        −
-      </button>
-      <button
-        type="button"
-        className="k-num"
-        aria-live="polite"
-        aria-expanded
-        onClick={() => setOpen(false)}
-      >
-        {num}
-      </button>
-      <button
-        type="button"
-        className="k-btn act"
-        aria-label={a.step.plus}
-        onClick={a.onPlus}
-      >
-        +
-      </button>
-    </span>
+    <StepEnds
+      label={a.label}
+      shown={a.step.value}
+      prefix={a.step.prefix}
+      typed={a.typed}
+      less={{ aria: a.step.minus, onClick: a.onMinus }}
+      more={{ aria: a.step.plus, onClick: a.onPlus }}
+      onShut={() => setOpen(false)}
+    />
   ) : (
     <button
       type="button"

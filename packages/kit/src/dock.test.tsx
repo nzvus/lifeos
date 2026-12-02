@@ -113,7 +113,9 @@ describe("Dock (PAT-99: what is still worth a tap today, no fixed place; his 29 
     expect(html.indexOf("A ogni tocco")).toBeLessThan(html.indexOf("Fuori dal dock"));
     expect(html.indexOf("Fuori dal dock")).toBeLessThan(html.indexOf("Nel dock"));
     // a step at its end cannot go further
-    expect(html).toMatch(/<button type="button" aria-label="Passi a tocco" disabled="">/);
+    expect(html).toMatch(
+      /<button type="button" class="k-stepend" aria-label="Passi a tocco" disabled="">/,
+    );
     expect(html).toContain('aria-label="Passi a tocco: più 100"');
     // the way out is where the way in was
     expect(html).toContain('aria-pressed="true"');

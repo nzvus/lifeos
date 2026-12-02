@@ -116,7 +116,7 @@ A screen is only a composition of these pieces (PRD-18).
   the actions of its object that `orca/actions.md` places «on its card» as one sideways row (the
   `ChipRow` look, never wrapping, VIS-06), above the choices row (a cibo's marche) and the doors;
   the head keeps at most its one short act (VIS-40). A value he steps (porzioni) is drawn **once**,
-  as its stepper in that row where the place can step it, else as the «× n» pill. A danger
+  as the kit's `StepEnds` in that row (its number typed, W-48) where the place can step it, else as the «× n» pill. A danger
   verb is an icon at the row's end (Elimina = the trash icon, its word the aria-label), never a
   word button. A **voce's** actions touch only that voce (a snapshot, ADR-0007: porzioni, righe,
   ora, salta, elimina, «salva come pasto», «ripeti…»); a **catalog object's** are its life (MOD-20:
@@ -340,7 +340,10 @@ A screen is only a composition of these pieces (PRD-18).
   ciclo che lo tiene è di turno, o con il blocco a cui è legato»), said in words under it («lun,
   mer, ven»); it posts the engine's `Recurrence` as JSON text, checked by the kit and again by
   the registry. Kit ✓ `Recurrence` (in `Field`, `type="recurrence"`; gallery `#ogni-quanto`),
-  the stepper shared as `Stepper`. [Q-15 (a), Q-18 (a), Q-24 (a)]
+  the stepper shared as `Stepper`; a tile's stepper is kit `StepEnds` — − and + the tile's own
+  ends, no frame or tile inside, the number typed in place (his comma, a unit after it, «m:ss»),
+  each place keeping its bounds. [Q-15 (a), Q-18 (a), Q-24 (a); W-48, Q-231 (a)] Today:
+  `packages/kit/src/Stepper.tsx` `StepEnds`, `readTyped`; in `PlanBox`, `KinRows`, `Dock`.
 - **PAT-62** **Composer** for types with lines (pasto, scheda): search + lines + totals +
   sticky «Salva»: the lines, the search under them, the totals, the type's own fields, then
   «Annulla» + «Salva». Kit ✓ `Composer` (`readLines`; the caller's `lines`, a line's `below`,

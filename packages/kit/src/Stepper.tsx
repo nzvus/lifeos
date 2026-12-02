@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useRef, useState } from "react";
 /**
  * Stepper (PAT-61): a number with − / + either side, his decimal comma kept (`stepBy`). The
  * markup of `Field`'s stepper, shared with «Ogni quanto» (Recurrence). Controlled: the caller
@@ -56,5 +57,116 @@ export function Stepper(p: StepperProps) {
         +
       </button>
     </div>
+  );
+}
+
+/**
+ * A typed number, his way (W-48): «1,5» or «1.5», «250 ml» (the unit dropped), «1:30» (minutes
+ * and seconds → 90); null when it is not a number above 0.
+ */
+export function readTyped(text: string): number | null {
+  const t = text.trim().replace(/\s*[a-zà-ü]+$/i, "");
+  const clock = /^(\d+):([0-5]\d)$/.exec(t);
+  const n = clock
+    ? Number(clock[1]) * 60 + Number(clock[2])
+    : Number(t.replace(",", "."));
+  return t && Number.isFinite(n) && n > 0 ? n : null;
+}
+
+export type StepEnd = { aria: string; onClick: () => void };
+
+export type StepEndsProps = {
+  /** The group's name for a screen reader («Porzioni»). */
+  label: string;
+  /** The value as shown when it cannot be typed («+250 ml»). */
+  shown: string;
+  /** A sign before the number, quieter («×», a time). */
+  prefix?: string | undefined;
+  /** Typeable (W-48, «modificare anche la cifra manualmente»): the number as typed, its unit, and
+   * what a typed number sets; the place keeps its own bounds. */
+  typed?:
+    { value: string; unit?: string | undefined; onSet: (n: number) => void } | undefined;
+  /** The ends: none when it cannot go further (drawn, disabled). */
+  less?: StepEnd | undefined;
+  more?: StepEnd | undefined;
+  /** A tap outside the group shuts it (a box's opened step). */
+  onShut?: (() => void) | undefined;
+  className?: string | undefined;
+};
+
+/**
+ * The one stepper of a tile (W-48, Q-231 (a) «Dock», PAT-61, PAT-101): − and + are the tile's own
+ * ends — no frame, no tile inside —, the number between them typed in place. Used by a box's
+ * actions row, the kin rows and the dock; `Stepper` is the same for a form's field.
+ */
+export function StepEnds(p: StepEndsProps) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [draft, setDraft] = useState<string | null>(null);
+  const { onShut } = p;
+  useEffect(() => {
+    if (!onShut) return;
+    const away = (e: PointerEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) onShut();
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [onShut]);
+  const commit = () => {
+    if (draft === null || !p.typed) return;
+    const n = readTyped(draft);
+    setDraft(null);
+    if (n !== null) p.typed.onSet(n);
+  };
+  const end = (e: StepEnd | undefined, sign: string) => (
+    <button
+      type="button"
+      className="k-stepend"
+      aria-label={e?.aria ?? p.label}
+      disabled={!e}
+      onClick={e?.onClick}
+    >
+      {sign}
+    </button>
+  );
+  return (
+    <span
+      ref={ref}
+      className={"k-step k-stepends" + (p.className ? " " + p.className : "")}
+      role="group"
+      aria-label={p.label}
+    >
+      {end(p.less, "−")}
+      <span className="k-num k-stepface" aria-live="polite">
+        {p.prefix && (
+          <span className="k-steppre" aria-hidden="true">
+            {p.prefix}
+          </span>
+        )}
+        {p.typed ? (
+          <input
+            className="k-stepv k-steptype"
+            inputMode="decimal"
+            autoComplete="off"
+            aria-label={p.label}
+            size={Math.max(2, (draft ?? p.typed.value).length)}
+            value={draft ?? p.typed.value}
+            onFocus={(e) => e.currentTarget.select()}
+            onChange={(e) => setDraft(e.target.value)}
+            onBlur={commit}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") e.currentTarget.blur();
+              if (e.key === "Escape") {
+                setDraft(null);
+                onShut?.();
+              }
+            }}
+          />
+        ) : (
+          <span className="k-stepv">{p.shown}</span>
+        )}
+        {p.typed?.unit && <span className="k-stepunit">{p.typed.unit}</span>}
+      </span>
+      {end(p.more, "+")}
+    </span>
   );
 }
