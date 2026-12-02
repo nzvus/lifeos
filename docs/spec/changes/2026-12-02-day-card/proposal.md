@@ -275,3 +275,9 @@ the scroller a plain box around the tap button. Checked with a finger drag (raw 
 `w47m/swipe.mjs`): 360 moves 152 px, 320 the same way; the drag never opens the label, a tap does.
 The old button scrolled too at 320 (same drag): the fault was the fit, not the element.
 
+## 9. His 2 Dec evening (inbox; the part on this card, verbatim — the whole in BACKLOG W-53)
+«Stavo pensando che ai rotori dei macro, quando li clicchi, oltre alle funzionalità di selezione, sia nella cosa del giorno che nelle varie schede di pasti e ingredienti, devi fare una cosa intelligente che sotto compare una griglia. In pasti e ingredienti accade già quando clicchi nutrienti, che ti compare le qualità o i sotto nutrienti di quel macronutriente partizionati in modo giusto, eccetera, con le griglie, le quantità, eccetera. Però mi sa che nella scheda del giorno questo non avviene e invece deve avvenire. Ovviamente per ogni macro è diverso, per le fibre sono tutti i tipi di fibre. Per i grassi non so se solo saturi e insaturi, penso anche altro, tipo l'omega-3, che tra l'altro non abbiamo come obiettivo e dovremmo metterlo, magari come altro range sul rotore, penso, però verde o di un colore diverso, non lo so. O forse no perché sarebbe minuscolo, quindi non si vedrebbe. O forse un pallino, non so. Anche le proteine penso le qualità, i carbo penso anche quelli, insomma quelle cose che abbiamo registrato. Sarebbe bello avere delle icone per ognuno di questi, però non so se ce le abbiamo.»
+**Placed (Claude):** true in the code — `DayCard.tsx` draws a `RingBar` under the ring picked, the
+boxes draw `MacroColumns`. He named the model, so the card reuses `MacroColumns` itself under the
+ring picked (design.md 4, rule 01), with an icon per kind (new: none exists). Omega-3 on the ring:
+Q-258. One round on his 30 Nov before the build (W-53's order).
