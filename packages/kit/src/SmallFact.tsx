@@ -100,7 +100,7 @@ function Shut({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
   return (
     <button
       type="button"
-      className={"k-sfact" + (fill && f.at ? " fill " + f.at.fam : "")}
+      className={"k-sfact" + (fill && f.at && !chart ? " fill " + f.at.fam : "")}
       aria-expanded={false}
       onClick={onTap}
     >
@@ -108,7 +108,9 @@ function Shut({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
         chart ? null : (
           <SleepDial s={f.draw} />
         )
-      ) : f.draw.kind === "none" ? null : (
+      ) : f.draw.kind === "none" || chart ? null : (
+        // with its chart the number and the line say the level: a fill would say it twice and
+        // read as a highlight cut short (his 2 Dec); alone, its level a bar on the tile's floor
         <span
           className="k-sfact-liquid"
           style={{

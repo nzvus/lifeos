@@ -11778,17 +11778,16 @@ button.k-ring-sq {
   flex: none;
 }
 /* creatina: its level a fill from the left, behind the line */
+/* a level on the tile's floor, never a wash over it: a part-filled background reads as a
+   highlight cut short (his 2 Dec «taglia le selezioni») */
 .k-sfact-liquid {
   position: absolute;
   left: 0;
-  top: 0;
   bottom: 0;
+  height: 3px;
   z-index: -1;
-  background: linear-gradient(
-    to right,
-    color-mix(in srgb, var(--fam) 25%, transparent),
-    color-mix(in srgb, var(--fam) 45%, transparent)
-  );
+  border-radius: 0 2px 2px 0;
+  background: var(--fam);
   transition: width var(--t-box) var(--ease);
 }
 .k-sfact-dial {

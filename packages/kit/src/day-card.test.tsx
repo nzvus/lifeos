@@ -308,6 +308,24 @@ describe("A fact shut with its chart (his §8; VIS-43's chip)", () => {
     expect(h).toContain('class="k-sfact-arrow warn"');
     expect(h).not.toContain("<span></span>");
   });
+  it("a level with its chart gets no fill: never a highlight cut short (his 2 Dec)", () => {
+    const f = renderToStaticMarkup(
+      <SmallFacts
+        facts={[
+          {
+            key: "crea",
+            draw: { kind: "fill", level: 0.97 },
+            v: "97 %",
+            w: "",
+            at: { fam: "fam-habit", name: "Creatina", value: "97", say: "", levels: [] },
+            trend,
+          },
+        ]}
+      />,
+    );
+    expect(f).not.toContain("k-sfact-liquid");
+    expect(f).not.toContain("fill fam-habit");
+  });
   it("its chart in the chip: the line broken where a day has none, the band dashed", () => {
     const spark = h.split('class="k-sfact-spark warn"')[1]!;
     expect(spark).toContain('class="bd"');
