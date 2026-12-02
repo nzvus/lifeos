@@ -60,7 +60,7 @@ import {
   SLEEP_KINDS,
   weightProgress,
 } from "@/core/goals";
-import { ensureWeekTargets, mondayOf, plannedSessionCost } from "@/core/energy";
+import { ensureWeekTargets, plannedSessionCost } from "@/core/energy";
 import { burnText, dayNow, rowBurns, tuneOf } from "@/features/day/burn";
 import { planTag, cycleWords, readDayPlans, writeDayPlan } from "@/core/plans";
 import { DayPlanBar } from "@/features/day/DayPlanBar";
@@ -118,7 +118,6 @@ import {
   changeStatus,
   swapTime,
   closeDay,
-  recomputeTargets,
   removeEntry,
   setLineQuantity,
   setVoceNum,
@@ -180,7 +179,6 @@ export async function DayPage({
   const to = [date, week[6]! < today ? week[6]! : today].sort().at(-1)!;
   const scored = week.filter((d) => d <= today);
   // The viewed week's automatic targets, made on its first open (core/energy, dossiers/targets.md).
-  const thisWeek = mondayOf(date) === mondayOf(today);
   // Today's Piano written as previsti on its first read (PL-40): never a day to come or gone.
   if (date === today) await writeDayPlan(db, owner, today, clock);
   // From 13 days before too, in the same read: the day card's cost grown (Q-241 (a), PRD-31)
@@ -682,19 +680,6 @@ export async function DayPage({
               nutrients: whole.nutrients,
               facts,
             }}
-            hoursHead={
-              thisWeek &&
-              targets?.basis?.expenditureKcal !== undefined && (
-                <form action={recomputeTargets} className="k-line end">
-                  <a className="k-btn link" href="/oggi/andamento">
-                    La settimana in Andamento ›
-                  </a>
-                  <button type="submit" className="k-btn link">
-                    Ricalcola la settimana
-                  </button>
-                </form>
-              )
-            }
           />
         </section>
       )}

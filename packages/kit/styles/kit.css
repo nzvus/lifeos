@@ -11736,10 +11736,10 @@ button.k-ring-sq {
 .k-sfacts > .k-sfact-grown {
   flex-basis: 100%;
 }
-/* each as wide as it needs (his Q-252 (a): «non ha senso mantenerle tutte della stessa
-   lunghezza»); two share a row only when both fit */
+/* each the card's whole width (his 2 Dec on the build: «queste si devono adattare a tutta la
+   larghezza»; replaces Q-252 (a)'s «as wide as it needs»), its chart at the row's end */
 .k-sfacts > .k-sfact {
-  flex: 0 1 auto;
+  flex: 1 1 100%;
 }
 .k-sfact > .k-glyph {
   flex: none;
@@ -12189,6 +12189,9 @@ button.k-ring-sq {
 }
 .k-msky-bar {
   position: relative;
+  /* thin bars in their column (his 2 Dec «falle più strette»), the symbol under it keeps the column */
+  align-self: center;
+  width: 10px;
   height: 64px;
   border-radius: 3px;
   background: color-mix(in srgb, var(--ink) 5%, transparent);
@@ -12213,8 +12216,8 @@ button.k-ring-sq {
 }
 .k-msky-bar > .fill {
   position: absolute;
-  left: 2px;
-  right: 2px;
+  left: 0;
+  right: 0;
   bottom: 0;
   height: calc(var(--h) * 100%);
   min-height: 1px;

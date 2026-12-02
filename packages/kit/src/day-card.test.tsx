@@ -478,7 +478,6 @@ describe("DayCard: the day's card without levels (VIS-70, VIS-75, PRD-23; W-47 t
           ],
           ...over,
         }}
-        hoursHead={<i className="head" />}
       />,
     );
   it("round 6's order at rest: head, the bars, the hours open (Q-240 (a)), the rings, the micros' skyline (task 7), the facts; no levels", () => {
@@ -493,7 +492,6 @@ describe("DayCard: the day's card without levels (VIS-70, VIS-75, PRD-23; W-47 t
     expect(at("k-sfacts")).toBeGreaterThan(at("k-msky"));
     // the hours and their head at rest; the bars' tap switches pasti ↔ macro; no level dots
     expect(h).toContain('aria-pressed="false"');
-    expect(h).toContain('class="head"');
     expect(h).not.toContain("k-lv");
     // the weather's clouds behind the whole card
     expect(h).toContain("k-dh-wx rain");
