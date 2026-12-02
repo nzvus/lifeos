@@ -11,6 +11,7 @@
  * now is written there.
  */
 import { useState, type CSSProperties, type ReactNode } from "react";
+import { ChartHead } from "./ChartHead";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
 import { useMorph } from "./MacroBar";
@@ -113,27 +114,40 @@ export function DayHours({
   );
   return (
     <div className="k-hours">
-      <button
-        type="button"
-        className="k-hours-corner"
-        aria-pressed={saldo}
-        aria-label={saldo ? "Saldo: tocca per il ritmo" : "Ritmo: tocca per il saldo"}
-        onClick={() => setSaldo((x) => !x)}
-      >
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          {saldo ? (
-            <>
-              <path d="M2 13 L7 8 L10 9 L14 3" className="in" />
-              <path d="M2 13 L14 6" className="out" />
-            </>
-          ) : (
-            <>
-              <path d="M2 8 C4 2, 6 2, 8 8 S 12 14, 14 8" className="in" />
-              <path d="M2 8 H14" className="out" />
-            </>
-          )}
-        </svg>
-      </button>
+      {/* the time charts' one head (Q-250 (a)): its icon, then its reading as a tile to tap and
+          the curves' «stima»; no value, the bars above say the day's ± (rule 03) */}
+      <ChartHead glyph={{ nutrient: "kcal" }}>
+        <button
+          type="button"
+          className="k-chead-line k-hours-mode"
+          aria-pressed={saldo}
+          aria-label={saldo ? "Saldo: tocca per il ritmo" : "Ritmo: tocca per il saldo"}
+          onClick={() => setSaldo((x) => !x)}
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            {saldo ? (
+              <>
+                <path d="M2 13 L7 8 L10 9 L14 3" className="in" />
+                <path d="M2 13 L14 6" className="out" />
+              </>
+            ) : (
+              <>
+                <path d="M2 8 C4 2, 6 2, 8 8 S 12 14, 14 8" className="in" />
+                <path d="M2 8 H14" className="out" />
+              </>
+            )}
+          </svg>
+          {saldo ? "saldo" : "ritmo"}
+        </button>
+        {/* the eating curves are a sketch until the absorption model (proposal §3 fault 4) */}
+        <span className="k-chead-say">
+          <span>stima</span>
+        </span>
+      </ChartHead>
+      {/* the hours' own line, its icon at its left as every lane's */}
+      <span className="k-hours-ic" aria-hidden="true">
+        <Glyph of={{ ui: "time" }} size="xs" />
+      </span>
       <span className="k-hours-clock" aria-hidden="true">
         {ticks
           .filter((m) => m % 360 === 0)
@@ -143,8 +157,6 @@ export function DayHours({
             </span>
           ))}
       </span>
-      {/* the eating curves are a sketch until the absorption model (proposal §3 fault 4) */}
-      <span className="k-hours-est">stima</span>
       <span className="k-hours-icons" aria-hidden="true">
         <span className="k-hours-ic" style={{ height: AX - GAP / 2 }}>
           <Glyph of={{ fam: "food" }} size="xs" />

@@ -37,5 +37,5 @@
   no other head says it, a tile per line when there are two or more (a tap keeps it alone), the one
   line's tile when there is neither. No legend inside the chart. One kit piece, `ChartHead`;
   `Andamento`'s words are its row over the tile (its line a tile of two lines at most). Today: built
-  in `Trend` (esercizio, sessione, voce, the day card's grown facts) and `Andamento`; `Chart` and
-  `DayHours` next.
+  in `Trend` (esercizio, sessione, voce, the day card's grown facts), `Andamento` and `DayHours`
+  (its reading a tile, «stima» a tile); `Chart` when the tracker page is redone (rule 12).

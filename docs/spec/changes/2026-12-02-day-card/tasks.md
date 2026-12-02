@@ -40,5 +40,6 @@
 - [x] The day card's grown creatina · peso · costo on `Trend` with their value at the head (`creatineTrend`, `weightTrend().trend`, `costTrend` now a Trend; photos `w47b10/fact-*`)
 - [x] The shut tiles as A: number coloured, arrow by it, the chart in a 52×24 chip (VIS-43's size); no «costo», no «scorte · in aumento»; the goal's word the date alone («20 dic»: «entro il» was cut at 320); the word the one part that gives way (photos `w47b10/shut-*`)
 - [x] The head a kit piece, `ChartHead`; `Trend` on it; `Andamento`'s words a row over its tile (icon · value · its line a tile of ≤ 2 lines, its own row when long · the level's dots); sonno's text tile dropped (its words were the head's: rule 03) (photos `w47b10/at-*`)
-- [ ] `Chart` (PAT-53) and `DayHours` onto the same head
+- [x] `DayHours` onto the same head: the kcal icon, «ritmo/saldo» a tile with its drawing and word, «stima» a tile; no value (the bars above say the ±, rule 03); the hours' line its clock icon at its left as every lane (photos `w47b10/hours-*`)
+- [ ] `Chart` (PAT-53): drawn only on the old tracker page (rule 12: not current) — PlanBox's trend door is supplied by no feature; it takes the head when that page is redone
 - [ ] The React «unique key» warning in DayCard on /oggi

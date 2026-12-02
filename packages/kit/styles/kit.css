@@ -11096,14 +11096,18 @@ body > .k-page {
 }
 /* a chart's sentence (Andamento's say): a tile of two lines at most (rule 04), never cut to one */
 .k-chead > .k-chead-say {
-  /* a long line takes a row of its own rather than lose its end */
-  flex: 1 1 180px;
+  /* from its own width: a short word stays on the row, a long line takes a row of its own
+     rather than lose its end */
+  flex: 1 1 auto;
   height: auto;
   min-height: 24px;
   padding: 2px 8px;
   white-space: normal;
   text-align: center;
   line-height: 1.2;
+}
+/* two lines at most (rule 04), the tile centring them */
+.k-chead-say > span {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -11593,8 +11597,11 @@ button.k-ring-sq {
 .k-hours {
   display: grid;
   grid-template-columns: 28px 1fr;
-  grid-template-rows: 20px auto;
+  grid-template-rows: auto 20px auto;
   gap: 4px;
+}
+.k-hours > .k-chead {
+  grid-column: 1 / -1;
 }
 .k-hours-icons {
   display: flex;
@@ -11603,8 +11610,7 @@ button.k-ring-sq {
 }
 .k-hours-ic,
 .k-hours-clock,
-.k-hours-grid,
-.k-hours-corner {
+.k-hours-grid {
   border-radius: 8px;
   background:
     linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent), transparent 55%),
@@ -11630,25 +11636,22 @@ button.k-ring-sq {
   top: 50%;
   transform: translate(-50%, -50%);
 }
-.k-hours-corner {
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  cursor: pointer;
-  color: var(--ink);
+/* the reading's tile keeps its drawing and its word, the «stima» gives way */
+.k-chead > .k-hours-mode {
+  flex: none;
+  padding: 0 8px;
 }
-.k-hours-corner svg {
+.k-hours-mode svg {
   width: 16px;
   height: 16px;
 }
-.k-hours-corner .in {
+.k-hours-mode .in {
   fill: none;
   stroke: var(--moment-breakfast);
   stroke-width: 1.8;
   stroke-linecap: round;
 }
-.k-hours-corner .out {
+.k-hours-mode .out {
   fill: none;
   stroke: var(--ink);
   stroke-width: 1.4;
@@ -11925,17 +11928,6 @@ button.k-ring-sq {
   position: relative;
 }
 /* «stima» a provenance pill (VIS-23), never free text (rule 04) */
-.k-hours-est {
-  position: absolute;
-  right: 6px;
-  top: 30px;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ink) 10%, var(--sheet));
-  font-size: var(--fs-b4);
-  color: var(--muted);
-  pointer-events: none;
-}
 /* a part still to eat: the previsto's hatch over its colour (VIS-22) */
 .k-mbar-part.plan {
   background-image: repeating-linear-gradient(

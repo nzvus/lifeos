@@ -117,7 +117,9 @@ export function Andamento({
         }}
       >
         {d.say && (
-          <span className={"k-chead-say" + (d.tone ? " " + d.tone : "")}>{d.say}</span>
+          <span className={"k-chead-say" + (d.tone ? " " + d.tone : "")}>
+            <span>{d.say}</span>
+          </span>
         )}
         {max > 0 && (
           <span className="k-chead-lv k-lv">

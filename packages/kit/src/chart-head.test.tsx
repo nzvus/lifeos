@@ -45,7 +45,9 @@ describe("Andamento under the one head (Q-250 (a))", () => {
       /^<div class="k-atw fam-drink"><div class="k-chead" aria-hidden="true">/,
     );
     expect(h).toContain('<span class="k-chead-val warn"><b>1,4</b><span>l</span></span>');
-    expect(h).toContain('<span class="k-chead-say warn">1 giorno su 7 al bisogno</span>');
+    expect(h).toContain(
+      '<span class="k-chead-say warn"><span>1 giorno su 7 al bisogno</span></span>',
+    );
     expect(h).toContain("k-chead-lv");
     expect(h).not.toContain("k-at-words");
     // the tile's own tap still says it all, the head is not read twice

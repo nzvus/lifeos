@@ -213,6 +213,8 @@ describe("The day's hours (VIS-64, VIS-103, MOD-65; W-47 round 6, fault 3 and 4)
     const h = renderToStaticMarkup(<DayHours d={H} e={E} />);
     expect(h).toContain("adesso");
     expect(h).toContain('aria-label="Ritmo: tocca per il saldo"');
+    // its reading a tile in the one head, with its word (Q-250 (a))
+    expect(h).toMatch(/class="k-chead"[^]*k-hours-mode[^>]*>[^]*ritmo<\/button>/);
     expect(h).toContain("span fam-sleep");
     expect(
       renderToStaticMarkup(<DayHours d={{ ...H, now: null }} e={E} />),
