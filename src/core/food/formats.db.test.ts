@@ -6,6 +6,7 @@ import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { readFoodChoices, readFoodFormats, readPacks } from "./catalog";
 import { createFormat, joinPack, readFoodByBarcode, setPackSize } from "./edit";
+import { act } from "../verbs";
 
 // objects.md §8 test 4: his Gnocchi Nonna Mia, two formats, two prices per kg.
 describe("a food's formats and their price per kg (ADR-0055, ADR-0060)", () => {
@@ -231,5 +232,21 @@ describe("a food's formats and their price per kg (ADR-0055, ADR-0060)", () => {
     });
     // its size is a fact of the pack, not a value of its label
     expect(p.values).not.toHaveProperty("size");
+  });
+
+  // Q-194 (a): a value typed with a confezione picked is its own label; null removes it
+  it("a confezione's own label value is typed on it and removed again", async () => {
+    const brand = await item("product", "Rana", food);
+    const pack = await item("format", "da cuocere", brand);
+    expect(
+      await act(db, a, "edit", "format", pack, { values: { salt: 0.8 } }),
+    ).toMatchObject({
+      ok: true,
+    });
+    let own = (await readPacks(db, a)).get(brand)?.[0];
+    expect(own?.values).toEqual({ salt: 0.8 });
+    await act(db, a, "edit", "format", pack, { values: { salt: null } });
+    own = (await readPacks(db, a)).get(brand)?.[0];
+    expect(own?.values).toBeUndefined();
   });
 });

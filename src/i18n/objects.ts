@@ -64,6 +64,7 @@ export const objects = {
     cycle: { advance: "Avanza", onSkip: "Se salti", start: "Dal giorno" },
     food: { ...LABEL, dose: "Di solito (tuo)", group: "Gruppo" },
     product: LABEL,
+    format: LABEL,
     route: {
       // one word with the day's tile (`day/words.ts`, the ORCA row «modo»)
       mode: "Modo",

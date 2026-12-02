@@ -274,6 +274,12 @@ Built on branch `w40-build` (stacked on W-28's #436).
   marca», Q-153 (a); on his data Gnocchi › Nonna Mia › gnocchi: sale 0,8, saturi 0,1, voto 46
   against gnocchetti's 44).
 
-### NOT YET
-- Zone 2 (a tag icon for the marca: the icons' source rebuilt); a confezione's own value typed
-  in its box (today a held field saves on the marca).
+- **Zone 2, the icons** (his 30 Nov «un'icona leggermente diversa per il tipo di confezione… per
+  tutti i kit») — the kit's `ui` set: «Marche» a tag, «Confezioni» the box; a row's «+» draws its
+  row's (`VariantRow` `kind`), so every place that shows a marca or a confezione row gets it.
+
+- **FD-01, a confezione's own label typed** (Q-194 (a)) — with a confezione picked, a misura held
+  and typed is that confezione's: saved on it where it differs from the marca's, removed where
+  equal (it follows the marca again; `core/food/pack-label.ts`); a tap on the picked confezione
+  unpicks it and the box shows, and saves, the marca's own. The `format` type declares the
+  label fields.

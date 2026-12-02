@@ -191,6 +191,8 @@ const DECLARED: CatalogTypeInput[] = [
     hue: "food",
     storage: { table: "catalog_items", catalog: "format" },
     family: { rule: "levels", parent: "product" },
+    // its own label, only where it differs from its marca's (Q-153 (a), Q-194 (a))
+    fields: [...LABEL_FIELDS],
     capture: "form",
     verbs: ["create", "edit", "archive", "restore", "delete", "undo"],
     list: { sort: ["name"], search: ["name", "barcode"] },

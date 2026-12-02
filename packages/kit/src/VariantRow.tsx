@@ -101,6 +101,7 @@ export function VariantRow({
   onPick,
   onAdd,
   words,
+  kind = "brands",
 }: {
   items: readonly VariantTile[];
   on: string | undefined;
@@ -109,6 +110,8 @@ export function VariantRow({
   onAdd?: (name: string) => Promise<string | null>;
   /** The row's name, its «+», the name field's placeholder; `rename` names a held tile's field. */
   words: { row: string; add: string; name: string; rename?: string };
+  /** What the row holds, its «+»'s icon: a marca a tag, a confezione the box (W-40 zone 2). */
+  kind?: "brands" | "packs";
 }) {
   const { naming, setNaming, busy, error, setError, make: save } = useNaming(onAdd);
   return (
@@ -139,7 +142,7 @@ export function VariantRow({
               onClick={() => setNaming(true)}
             >
               <Glyph of={{ ui: "add" }} decorative />
-              <Glyph of={{ ui: "brands" }} decorative />
+              <Glyph of={{ ui: kind }} decorative />
               {items.length === 0 && <span>{words.add}</span>}
             </button>
           ))}
