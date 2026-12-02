@@ -11813,10 +11813,10 @@ button.k-ring-sq {
 /* the title takes all the row the weather tile leaves (his 2 Dec: «deve prendere tutto lo spazio
    che può»; rule 04); wrapped, each fills its own row */
 .k-dc-head > .k-dc-title {
-  flex: 1 1 auto;
+  flex: 1000 1 auto;
 }
 .k-dc-head > :not(.k-dc-title) {
-  flex: 0 1 auto;
+  flex: 1 1 auto;
 }
 .k-dc-head > .k-wxt-wrap.open {
   flex-basis: 100%;

@@ -209,3 +209,12 @@ with the numbers turned 90°, numbers in their quality colour. Drawn in ≥ 3 pl
 day card's peso / costo / creatina grown, the esercizio's cube, a pesata's box grown; the shut tiles as A
 with the chart in a chip (the Elenco voto chip, VIS-43), the arrow for the trend, no word the unit says.
 `Chart` and `DayHours` follow after his word on the base (a second step of the same change).
+
+**The round, drawn 2 Dec** (`LIFEOS/review/2026-12-02/w47r8/index.html`, `scratch.diff`; kit `Trend` changed in
+scratch, so every place it is drawn shows it): the base = `Trend` 64 px high (was 112), the value, unit
+and arrow at its top in the quality colour, the legend only for 2+ lines as tiles on the top row (under
+the value when they do not fit), the window chips a 22 px column with the numbers turned 90°. Places: the
+day card's creatina, peso (with the waist), costo grown; the esercizio's cube (Forza · Volume · Voto). The
+shut tiles: A — the number in its colour, the arrow, the chart in a chip as the Elenco voto's; no
+«costo», no «scorte · in aumento»; the goal's date moves to the grown head. Named: the peso's «15» is the
+weigh-ins' count, not days (the drawing's data; the build reads days); sonno keeps its dial and words.
