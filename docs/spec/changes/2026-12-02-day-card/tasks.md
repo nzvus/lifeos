@@ -7,6 +7,16 @@
    `day-hours.ts`; the eaten as logged steps, no absorption curve — §3 fault 4), `RingBar`,
    `SmallFacts` (`SleepDial`, the fill), `WeatherTile` (2 Dec, `day-card.test.tsx`, gallery
    `#giorno-pezzi`; photos `LIFEOS/review/2026-12-02/w47k/`). Not in the card yet: task 4.
+4b. [x] **Redone 2 Dec after the refusal** (proposal §6, Q-240…Q-243 (a)): the hours open at rest,
+   the bars' tap switches «mangiato» pasti ↔ the four macros; each pasto's eating curve back (a gamma
+   curve after a 10-min lag, its time constant from its kcal; «stima» on the chart until the absorption
+   model, fault 4); a planned part hatched (VIS-22) in the eaten bar, the hours and the rings, the ring's
+   number eaten + planned with a small «→» (FD-34); zuccheri on carbs and saturi on fat as a red arc
+   outside the ring, faint to the limit, solid to what is eaten + planned (Q-226); the small facts one thin
+   line each (32 px: icon · number · word, flowing to fill their rows), creatina's fill from the left;
+   grown: the goal = the weigh-in's trend (`weightTrend`, shared) with the waist dashed, the cost = 14
+   days' bars with the mean (`day-cost.ts`), creatina's tank 88 px. No new read (PRD-31: the week's read
+   starts 13 days back, the waist in the weight's read). Photos `LIFEOS/review/2026-12-02/w47t5/`.
 4. [x] The card without levels (2 Dec, his Q-236…Q-239 answer: «non hai applicato le modifiche alla
    scheda del giorno… dove sono?»): kit `DayCard` (round 6's order: head with `WeatherTile`, voto,
    `EnergyBars` → `DayHours` with «La settimana in Andamento ›» and «Ricalcola» at their head, rings →

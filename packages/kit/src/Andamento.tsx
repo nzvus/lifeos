@@ -28,6 +28,9 @@ export type AndamentoPanel =
       goal?: number;
       goalLabel?: string;
       fan?: { steps: number; to: number; spread: number };
+      /** A second measure on its own scale, dashed (the waist beside the weight, his 2 Dec
+       * Q-241 (a)): one value per point of `smooth`, null where not measured. */
+      second?: { values: (number | null)[]; label: string };
     }
   | { p: "tank"; level: number; history: number[]; fullLabel: string }
   | {
@@ -228,6 +231,17 @@ function Panel({ x }: { x: AndamentoPanel }) {
   return null;
 }
 
+/** A second measure's line on its own scale (its min to max, in the panel's middle 60 %), through
+ * its measured points only. */
+function secondPath(vs: (number | null)[], x: (i: number) => number): string {
+  const got = vs.flatMap((v, i) => (v === null ? [] : [[i, v] as const]));
+  if (got.length < 2) return "";
+  const lo = Math.min(...got.map(([, v]) => v));
+  const hi = Math.max(...got.map(([, v]) => v));
+  const y = (v: number) => 80 - ((v - lo) / (hi - lo || 1)) * 60;
+  return curve(got.map(([i, v]) => [x(i), y(v)]));
+}
+
 function Ground({ g }: { g: AndamentoPanel }) {
   if (g.p === "ground") {
     const n = g.smooth.length;
@@ -257,6 +271,7 @@ function Ground({ g }: { g: AndamentoPanel }) {
           )}
           <path className="area" d={`${path} L${lx},100 L0,100 Z`} fill={`url(#${id})`} />
           <path className="line" d={path} />
+          {g.second && <path className="second" d={secondPath(g.second.values, x)} />}
           {g.fan && (
             <>
               <polygon
@@ -269,6 +284,7 @@ function Ground({ g }: { g: AndamentoPanel }) {
           )}
         </svg>
         <span className="now" style={{ left: pct(lx / 100), top: pct(ly / 100) }} />
+        {g.second && <span className="secondlb">{g.second.label}</span>}
         {g.goal !== undefined && g.goalLabel && (
           <span className="goallb" style={{ top: pct(y(g.goal) / 100) }}>
             {g.goalLabel}

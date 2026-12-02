@@ -1,8 +1,10 @@
 /**
  * The day's hours, pure (W-47 round 5–6; VIS-64, VIS-103, MOD-65): sampled every 10 minutes, the
- * consumo's pieces as rates (kcal/h, stacked below the axis) and the eaten as running totals
- * (steps at each pasto's minute: what was logged, no absorption curve until its model lands —
- * proposal §3 fault 4). Totals = parts: the layers stack to the totals at every sample.
+ * consumo's pieces as rates (kcal/h, stacked below the axis) and the eaten as each pasto's energy
+ * arriving over time (his Q-240 (a), 2 Dec: round 6's curve back, a «stima» until the absorption
+ * model lands — proposal §3 fault 4): a 10-minute lag, then a gamma curve whose time constant grows
+ * with the pasto's kcal (≈ 2,5 kcal a minute leaving the stomach, Hunt & Stubbs 1975's order), so a
+ * big meal arrives later and longer. Totals = parts: each pasto's curve reaches its kcal.
  */
 import { MACRO_KEYS } from "./energy";
 
@@ -39,7 +41,24 @@ export function rates(totals: number[], M: number[]): number[] {
   });
 }
 
-export type Meal = { m: number; kcal: number; c: string; mk?: Record<string, number> };
+export type Meal = {
+  m: number;
+  kcal: number;
+  c: string;
+  mk?: Record<string, number>;
+  /** Still to eat: hatched (VIS-22, his Q-242 (a)). */
+  planned?: boolean;
+};
+
+/** The lag before a pasto's energy arrives, minutes. */
+const LAG = 10;
+/** How much of a pasto has arrived by minute `m` (0…1): a gamma(2) curve after the lag. */
+export function arrived(q: Pick<Meal, "m" | "kcal">, m: number): number {
+  const t = m - q.m - LAG;
+  if (t <= 0 || q.kcal <= 0) return 0;
+  const tau = Math.max(25, q.kcal / 5);
+  return 1 - Math.exp(-t / tau) * (1 + t / tau);
+}
 
 /** The eaten as layers of running totals: one per pasto, or one per macro (each pasto's kcal
  * split by its macros' share) with the picked one lit. */
@@ -47,13 +66,14 @@ export function eatenLayers(
   meals: Meal[],
   M: number[],
   macro: string | null,
-): { key: string; c: string; dim: boolean; c2: number[] }[] {
+): { key: string; c: string; dim: boolean; planned: boolean; c2: number[] }[] {
   if (macro === null)
     return meals.map((q, j) => ({
       key: "p" + j,
       c: q.c,
       dim: false,
-      c2: M.map((m) => (m >= q.m ? q.kcal : 0)),
+      planned: !!q.planned,
+      c2: M.map((m) => q.kcal * arrived(q, m)),
     }));
   const share = (q: Meal, k: string) => {
     const tot = Object.values(q.mk ?? {}).reduce((a, b) => a + b, 0);
@@ -62,10 +82,9 @@ export function eatenLayers(
   return MACRO_KEYS.map((k) => ({
     key: k,
     c: `var(--macro-${k})`,
-    dim: macro !== k,
-    c2: M.map((m) =>
-      meals.reduce((a, q) => a + (m >= q.m ? q.kcal * share(q, k) : 0), 0),
-    ),
+    dim: macro !== k && macro !== "all",
+    planned: false,
+    c2: M.map((m) => meals.reduce((a, q) => a + q.kcal * arrived(q, m) * share(q, k), 0)),
   }));
 }
 

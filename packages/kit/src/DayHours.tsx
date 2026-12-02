@@ -70,10 +70,13 @@ export function DayHours({
   const outR = stacked(pc.map((c) => rates(c, M)));
   const layers = eatenLayers(d.meals, M, macro);
   const inS = stacked(layers.map((l) => l.c2));
+  // «ritmo»: the eaten's rates above the axis (kcal/h), stacked as their totals are
+  const inR = stacked(layers.map((l) => rates(l.c2, M)));
   const endIn = inS.at(-1)?.hi.at(-1) ?? 0;
   const endOut = outC.at(-1) ?? 0;
   const sd = e.spend?.sd ?? 0;
-  const maxR = Math.max(...(outR.at(-1)?.hi ?? [0]), 1);
+  const maxR = Math.max(...(outR.at(-1)?.hi ?? [0]), ...(inR.at(-1)?.hi ?? [0]), 1);
+  const Yr = (v: number) => AX - (v / maxR) * (AX - 6);
   const maxC = Math.max(endIn, endOut + sd, 1) * 1.04;
   const Yd = (v: number) => AX + (v / maxR) * (MAIN - AX - 6);
   const Ys = (v: number) => MAIN - 4 - (v / maxC) * (MAIN - 10);
@@ -133,6 +136,8 @@ export function DayHours({
             </span>
           ))}
       </span>
+      {/* the eating curves are a sketch until the absorption model (proposal §3 fault 4) */}
+      <span className="k-hours-est">stima</span>
       <span className="k-hours-icons" aria-hidden="true">
         <span className="k-hours-ic" style={{ height: AX - GAP / 2 }}>
           <Glyph of={{ fam: "food" }} size="xs" />
@@ -162,17 +167,35 @@ export function DayHours({
               className="lane"
             />
           ))}
-          {/* the eaten: flat on the axis in «ritmo», its running totals in «saldo» */}
-          {inS.map((s, j) => (
-            <path
-              key={layers[j]!.key}
-              d={band(
-                s.lo.map((v) => lerp(AX, Ys(v))),
-                s.hi.map((v) => lerp(AX, Ys(v))),
-              )}
-              fill={layers[j]!.dim ? dimmed(layers[j]!.c, 35) : layers[j]!.c}
-            />
-          ))}
+          <defs>
+            <pattern
+              id="k-hours-hatch"
+              width="4"
+              height="4"
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(135)"
+            >
+              <rect width="2" height="4" className="hatch" />
+            </pattern>
+          </defs>
+          {/* the eaten: its rates above the axis in «ritmo», its running totals in «saldo»;
+              a pasto still to eat hatched (VIS-22) */}
+          {inS.map((s, j) => {
+            const shape = band(
+              inR[j]!.lo.map((v, i) => lerp(Yr(v), Ys(s.lo[i]!))),
+              inR[j]!.hi.map((v, i) => lerp(Yr(v), Ys(s.hi[i]!))),
+            );
+            const l = layers[j]!;
+            return (
+              <g key={l.key}>
+                <path
+                  d={shape}
+                  fill={l.dim ? dimmed(l.c, 35) : l.planned ? dimmed(l.c, 45) : l.c}
+                />
+                {l.planned && <path d={shape} fill="url(#k-hours-hatch)" />}
+              </g>
+            );
+          })}
           <g opacity={1 - t}>
             {outR.map((s, j) => (
               <path

@@ -11634,68 +11634,68 @@ button.k-ring-sq {
 }
 
 /* SmallFacts: two small tiles side by side; one grown takes the row, the other under it */
+/* thin lines that take their own width and fill their row (rule 04), never a word cut */
 .k-sfacts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
-.k-sfacts.open {
-  grid-template-columns: 1fr;
+.k-sfacts > * {
+  flex: 1 1 auto;
+}
+.k-sfacts > .k-sfact-grown {
+  flex-basis: 100%;
 }
 .k-sfact {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 8px;
+  display: flex;
   align-items: center;
-  align-content: center;
-  min-height: 60px;
-  padding: 8px 8px 8px 12px;
+  gap: 6px;
+  /* thin (his 2 Dec: «molto molto più sottili»): one line, icon · number · word */
+  min-height: 32px;
+  padding: 4px 8px;
   border: 0;
   border-radius: var(--r-control);
   background: color-mix(in srgb, var(--ink) 6%, transparent);
   color: inherit;
   font: inherit;
   text-align: left;
+  white-space: nowrap;
   cursor: pointer;
 }
 .k-sfact > b {
-  grid-column: 2;
   font-family: var(--font-display);
-  font-size: var(--fs-d4);
+  font-size: var(--fs-b1);
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 .k-sfact > span {
-  grid-column: 2;
   font-size: var(--fs-b4);
   color: var(--muted);
 }
-/* a flex column: its liquid, absolute, fills from the tile's own edges */
-.k-sfact.fill {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
+.k-sfact > .k-glyph {
+  flex: none;
 }
+/* creatina: its level a fill from the left, behind the line */
 .k-sfact-liquid {
   position: absolute;
   left: 0;
-  right: 0;
+  top: 0;
   bottom: 0;
   z-index: -1;
   background: linear-gradient(
-    color-mix(in srgb, var(--fam) 45%, transparent),
-    color-mix(in srgb, var(--fam) 25%, transparent)
+    to right,
+    color-mix(in srgb, var(--fam) 25%, transparent),
+    color-mix(in srgb, var(--fam) 45%, transparent)
   );
-  transition: height var(--t-box) var(--ease);
+  transition: width var(--t-box) var(--ease);
 }
 .k-sfact-dial {
-  grid-row: 1 / 3;
-  width: 40px;
-  height: 40px;
+  flex: none;
+  width: 24px;
+  height: 24px;
 }
 .k-sfact-dial .trk {
   fill: none;
@@ -11731,6 +11731,7 @@ button.k-ring-sq {
 }
 .k-sfact.txt {
   display: flex;
+  white-space: normal;
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
@@ -11843,4 +11844,77 @@ button.k-ring-sq {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+/* the hours: what is still to eat hatched (VIS-22), the eating curves' «stima» word */
+.k-hours .hatch {
+  fill: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.k-hours {
+  position: relative;
+}
+.k-hours-est {
+  position: absolute;
+  right: 6px;
+  top: 30px;
+  font-size: var(--fs-b4);
+  color: var(--muted);
+  pointer-events: none;
+}
+/* a part still to eat: the previsto's hatch over its colour (VIS-22) */
+.k-mbar-part.plan {
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--ink) 45%, transparent) 0 2px,
+    transparent 2px 5px
+  );
+}
+/* the rings: a part still to eat hatched (VIS-22); zuccheri and saturi in red on their ring (Q-243) */
+.k-ring-hatch {
+  fill: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.k-ring-limit {
+  fill: none;
+  stroke: var(--heat-bad);
+  stroke-opacity: 0.3;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.k-ring-limit.on {
+  stroke-opacity: 0.75;
+  stroke-width: 3;
+}
+.k-ring-limit.over {
+  stroke-opacity: 1;
+}
+/* a second measure in a ground (the waist beside the weight): dashed, its word at the top left */
+.k-at .second {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.6;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+}
+.k-at .secondlb {
+  position: absolute;
+  left: 8px;
+  top: 4px;
+  font-size: var(--fs-b4);
+  color: var(--muted);
+}
+/* creatina grown in the day card: its tank thin (his 2 Dec: «anche quando sono molto estese… molto
+   più sottili») */
+.k-sfacts .k-at.g-tank {
+  min-height: 88px;
+}
+/* eaten + planned: a small «→» above the ring's number (FD-34) */
+.k-ring-v.ahead::before {
+  content: "→";
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 26px);
+  transform: translateX(-50%);
+  font-size: var(--fs-b3);
+  font-weight: 600;
+  color: var(--ink);
 }

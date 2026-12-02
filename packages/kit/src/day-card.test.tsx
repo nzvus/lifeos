@@ -9,7 +9,7 @@ import {
   spentParts,
   type EnergyData,
 } from "./energy";
-import { eatenLayers, rates, samples, stacked, valueAt } from "./day-hours";
+import { arrived, eatenLayers, rates, samples, stacked, valueAt } from "./day-hours";
 import { EnergyBars } from "./EnergyBars";
 import { DayHours, type DayHoursData } from "./DayHours";
 import { SmallFacts, type SmallFactData } from "./SmallFact";
@@ -130,6 +130,31 @@ describe("The energy element (PRD-23, MOD-63, MOD-65; W-47 round 6)", () => {
   });
 });
 
+const H: DayHoursData = {
+  from: 0,
+  to: 1440,
+  now: 780,
+  meals: [{ m: 480, kcal: 500, c: "var(--moment-breakfast)" }],
+  pieces: [
+    {
+      key: "base",
+      fam: "body",
+      glyph: { fam: "body" },
+      pts: [
+        [0, 0],
+        [1440, 1700],
+      ],
+    },
+  ],
+  lanes: [
+    {
+      key: "sonno",
+      glyph: { fam: "sleep" },
+      spans: [{ from: 0, to: 420, fam: "sleep" }],
+    },
+  ],
+};
+
 describe("The day's hours (VIS-64, VIS-103, MOD-65; W-47 round 6, fault 3 and 4)", () => {
   const M = samples(0, 1440);
   it("samples every 10 minutes, both ends in; a running total read between its points", () => {
@@ -166,39 +191,23 @@ describe("The day's hours (VIS-64, VIS-103, MOD-65; W-47 round 6, fault 3 and 4)
     s[1]!.hi.forEach((v, i) => expect(v).toBeCloseTo(tot[i]!, 6));
   });
 
-  it("fault 4: the eaten is steps at each pasto's minute — no curve — and by macro adds up", () => {
+  it("Q-240 (a): each pasto arrives over time after a lag, reaching its kcal; by macro adds up", () => {
     const meals = E.pasti.map((p) => ({ m: p.m!, kcal: p.kcal, c: "x", mk: p.mk! }));
     const per = eatenLayers(meals, M, null);
-    expect(per[0]!.c2[M.indexOf(470)]).toBe(0);
-    expect(per[0]!.c2[M.indexOf(480)]).toBe(500);
+    const at = (m: number) => per[0]!.c2[M.indexOf(m)]!;
+    expect(at(480)).toBe(0);
+    expect(at(490)).toBe(0);
+    expect(at(540)).toBeGreaterThan(0);
+    expect(at(540)).toBeLessThan(500);
+    expect(at(1430)).toBeCloseTo(500, 0);
+    expect(arrived({ m: 0, kcal: 1000 }, 300)).toBeGreaterThan(
+      arrived({ m: 0, kcal: 1000 }, 120),
+    );
     const byM = stacked(eatenLayers(meals, M, "fat").map((l) => l.c2));
-    expect(byM.at(-1)!.hi.at(-1)).toBeCloseTo(1900, 6);
+    const whole = stacked(per.map((l) => l.c2));
+    byM.at(-1)!.hi.forEach((v, i) => expect(v).toBeCloseTo(whole.at(-1)!.hi[i]!, 6));
   });
 
-  const H: DayHoursData = {
-    from: 0,
-    to: 1440,
-    now: 780,
-    meals: [{ m: 480, kcal: 500, c: "var(--moment-breakfast)" }],
-    pieces: [
-      {
-        key: "base",
-        fam: "body",
-        glyph: { fam: "body" },
-        pts: [
-          [0, 0],
-          [1440, 1700],
-        ],
-      },
-    ],
-    lanes: [
-      {
-        key: "sonno",
-        glyph: { fam: "sleep" },
-        spans: [{ from: 0, to: 420, fam: "sleep" }],
-      },
-    ],
-  };
   it("a day still going: the balance by now written at «now», a button between ritmo and saldo", () => {
     const h = renderToStaticMarkup(<DayHours d={H} e={E} />);
     expect(h).toContain("adesso");
@@ -207,6 +216,15 @@ describe("The day's hours (VIS-64, VIS-103, MOD-65; W-47 round 6, fault 3 and 4)
     expect(
       renderToStaticMarkup(<DayHours d={{ ...H, now: null }} e={E} />),
     ).not.toContain("adesso");
+  });
+  it("a pasto still to eat is hatched, with the eating curves' «stima» (VIS-22; Q-240, Q-242 (a))", () => {
+    const meals = [
+      ...H.meals,
+      { m: 1200, kcal: 600, c: "var(--moment-dinner)", planned: true },
+    ];
+    const h = renderToStaticMarkup(<DayHours d={{ ...H, meals }} e={E} />);
+    expect(h.match(/url\(#k-hours-hatch\)/g)).toHaveLength(1);
+    expect(h).toContain(">stima<");
   });
 });
 
@@ -235,11 +253,11 @@ describe("Small facts and the weather tile (VIS-70, VIS-75; W-47 round 6, faults
     },
     { key: "crea", draw: { kind: "fill", level: 0.61 }, v: "61 %", w: "scorte", at },
   ];
-  it("at rest: the circle and the fill side by side, each a number and its word", () => {
+  it("at rest: thin lines side by side, the circle and the fill from the left, each a number and its word (Q-241 (a))", () => {
     const h = renderToStaticMarkup(<SmallFacts facts={F} />);
     expect(h).toContain("k-sfact-dial");
     expect(h).toContain("night ok");
-    expect(h).toContain("height:61%");
+    expect(h).toContain("width:61%");
     expect(h).not.toContain("k-sfacts open");
     expect(renderToStaticMarkup(<SmallFacts facts={[]} />)).toBe("");
   });
@@ -320,18 +338,19 @@ describe("DayCard: the day's card without levels (VIS-70, VIS-75, PRD-23; W-47 t
         rest={<i className="rest" />}
       />,
     );
-  it("round 6's order at rest: head, the two bars as one tap, the rings, the facts, the rest; no levels", () => {
-    const h = card({ weather: { sky: "rain", temp: "7°", word: "Pioggia" } });
+  it("round 6's order at rest: head, the bars, the hours open (Q-240 (a)), the rings, the facts, the rest; no levels", () => {
+    const h = card({ weather: { sky: "rain", temp: "7°", word: "Pioggia" }, hours: H });
     const at = (s: string) => h.indexOf(s);
     expect(at("k-dc-head")).toBeGreaterThan(-1);
     expect(at("k-wxt")).toBeGreaterThan(at("k-dc-head"));
     expect(at("k-dc-hit")).toBeGreaterThan(at("k-wxt"));
-    expect(at("k-rings")).toBeGreaterThan(at("k-dc-hit"));
+    expect(at("k-hours")).toBeGreaterThan(at("k-dc-hit"));
+    expect(at("k-rings")).toBeGreaterThan(at("k-hours"));
     expect(at("k-sfacts")).toBeGreaterThan(at("k-rings"));
     expect(at('class="rest"')).toBeGreaterThan(at("k-sfacts"));
-    // the hours and their head only once the bars are tapped; no level dots
-    expect(h).toContain('aria-expanded="false"');
-    expect(h).not.toContain('class="head"');
+    // the hours and their head at rest; the bars' tap switches pasti ↔ macro; no level dots
+    expect(h).toContain('aria-pressed="false"');
+    expect(h).toContain('class="head"');
     expect(h).not.toContain("k-lv");
     // the weather's clouds behind the whole card
     expect(h).toContain("k-dh-wx rain");

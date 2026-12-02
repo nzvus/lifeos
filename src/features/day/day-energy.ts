@@ -151,6 +151,7 @@ export function dayEnergy(a: {
                     kcal: p.kcal,
                     c: p.sub ? `var(--moment-${p.sub})` : a.tone,
                     mk: p.mk ?? {},
+                    ...(p.planned ? { planned: true } : {}),
                   },
                 ]
               : [],

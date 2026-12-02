@@ -48,6 +48,8 @@ export type BarPart = {
   bg: string;
   /** Its icon, drawn when the part is wide enough (≥ 14 px). */
   glyph?: GlyphOf;
+  /** Still to eat: hatched over its colour (VIS-22, his Q-242 (a)). */
+  planned?: boolean;
 };
 
 export type Stretch = { from: number; to: number; bg: string; on?: boolean };
@@ -141,7 +143,8 @@ export function eatenParts(
         from,
         to,
         title: r.k + " " + ten(r.kcal) + " kcal",
-        bg: macro === r.k ? c : dimmed(c),
+        // «all»: every macro lit (the bars tapped, his Q-240 (a)); one picked: it alone
+        bg: macro === r.k || macro === "all" ? c : dimmed(c),
         glyph: { nutrient: r.k },
       };
     });
@@ -154,6 +157,7 @@ export function eatenParts(
       to,
       title: r.name + " " + ten(r.kcal) + " kcal",
       bg: r.planned ? dimmed(c) : c,
+      ...(r.planned ? { planned: true } : {}),
     };
   });
 }

@@ -162,3 +162,8 @@ Then, its own change: the absorption model (fault 4).
 - **Q-241** *(rule 1)* The small tiles: (a) **recommended**: shut, one thin line each (≈ 32 px: icon · number · word), sonno with its small circle, creatina its fill behind the line; grown: sonno as now, peso its weight trend with the waist line, costo its trend per day, creatina its tank · (b) he says.
 - **Q-242** *(rule 1; VIS-22, FD-34)* The planned: (a) **recommended**: every planned part hatched (VIS-22's 135° hatch) in the rings, the eaten bar and the hours; the range judged on eaten + planned with the number «→ 245 g» when something is planned · (b) he says.
 - **Q-243** *(rule 1; Q-226)* Zuccheri and saturi: (a) **recommended**: as Claude answered under Q-226 — a thin red arc outside the ring over that part, from 0 to the limit (WHO ≤ 10 % of kcal each), lit when passed · (b) he says.
+**His answer, 2 Dec:** «yc» — **Taken:** Q-240 (a), Q-241 (a), Q-242 (a), Q-243 (a). Undo: a new answer here; the redo's commits revert with git.
+**Built 2 Dec** (tasks 4b): all four as recommended. Not seen on his data: the planned hatch (30 Nov's
+one planned meal counts as saltato on a past day): seen on the gallery's card at 360 and 320. Named, not
+fixed: tiles under 44 px (32, his «molto molto più sottili» against PRD-12's 44: a named exception to add);
+the 14 days of cost read on every Oggi visit (13 more days of rows over the same statements).

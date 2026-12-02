@@ -56,7 +56,7 @@ import { startGym } from "../palestra/actions";
 import { ADD_ACTS, AddHead, AddHeadTile } from "../aggiungi/add-acts";
 import {
   readGoals,
-  readNumbers,
+  readNumberFields,
   readSpans,
   SLEEP_KINDS,
   weightProgress,
@@ -135,11 +135,11 @@ import {
 import { DayClose } from "@/features/day/DayClose";
 import { AREA_HREF, areaOf, areaOfFam } from "@/features/places";
 import { areaHrefs } from "@/features/area-chips";
-import { costWords, entryCost, sumCosts } from "@/core/food/cost";
+import { costWords } from "@/core/food/cost";
+import { foodCost } from "@/features/day/day-cost";
 import { areaBars } from "@/features/day/area-bars";
 import { readCreatine } from "@/core/food/creatine-read";
 import { usualBedMinute } from "@/core/food/compounds";
-import { isEaten } from "@/core/kinds";
 
 /** A meal's score on its box, when it has one (exactOptionalPropertyTypes: no `score: undefined`). */
 const mealWhy = <S extends { parts: { key?: string; why?: string }[] }>(
@@ -183,8 +183,9 @@ export async function DayPage({
   const thisWeek = mondayOf(date) === mondayOf(today);
   // Today's Piano written as previsti on its first read (PL-40): never a day to come or gone.
   if (date === today) await writeDayPlan(db, owner, today, clock);
-  const [days, micros, plans, , closed] = await Promise.all([
-    loadDays(db, owner, week[0]!, to, known),
+  // From 13 days before too, in the same read: the day card's cost grown (Q-241 (a), PRD-31)
+  const [wide, micros, plans, , closed] = await Promise.all([
+    loadDays(db, owner, [week[0]!, addDays(date, -13)].sort()[0]!, to, known),
     readMicroTargets(db, owner, date),
     readDayPlans(db, owner, week[0]!, week[6]!, today),
     date <= today ? ensureWeekTargets(db, owner, date, clock) : null,
@@ -198,6 +199,7 @@ export async function DayPage({
       ),
     ),
   );
+  const days = wide.filter((d) => d.day >= week[0]!);
   const day = days.find((d) => d.day === date)!;
   const targets = dayTargets.get(date) ?? null;
   const food = area === "oggi" || area === "cibo";
@@ -218,8 +220,16 @@ export async function DayPage({
   // The few rows the scores and the zones read: weigh-ins (the reference
   // weight, the weigh-in's score), the week's nights; goals only for a weigh-in.
   const weighed = items.some((i) => i.kind.key === "weigh_in" && i.status === "done");
-  const [weighings, goals, nights, profile] = await Promise.all([
-    readNumbers(db, owner, "weigh_in", "weightKg", addDays(date, -27), to),
+  const [numbers, goals, nights, profile] = await Promise.all([
+    // the weight, and the waist beside it in the day card's goal grown (Q-241 (a)): one read
+    readNumberFields(
+      db,
+      owner,
+      "weigh_in",
+      ["weightKg", "waistCm"],
+      addDays(date, -27),
+      to,
+    ),
     // The goal's line under the day box needs it on every day up to today.
     weighed || date <= today ? readGoals(db, owner, date) : null,
     // From 14 days before the day too: his usual bedtime (FOOD-40).
@@ -232,6 +242,7 @@ export async function DayPage({
     ),
     date <= today ? readSettings(db, owner) : null,
   ]);
+  const weighings = numbers["weightKg"] ?? [];
   // The week strip names each day by its ciclo's step (PL-33).
   const tags = Object.fromEntries(
     week.flatMap((d) => (planTag(plans.get(d)) ? [[d, planTag(plans.get(d))]] : [])),
@@ -448,22 +459,7 @@ export async function DayPage({
     area === "oggi" || areaOf(i.kind.domain) === area;
   const notWater = (i: (typeof items)[number]) => i.kind.key !== "water" && mine(i);
   // What the day's food costs (dossiers/costs.md §6): eaten apart from planned, always «≈».
-  const costOf = (...status: string[]) =>
-    costWords(
-      sumCosts(
-        items
-          .filter((i) => isEaten(i.kind.key) && status.includes(i.status))
-          .map((i) =>
-            entryCost(
-              i.lines,
-              typeof i.values["servings"] === "string" ? i.values["servings"] : null,
-              typeof i.values["priceCents"] === "string"
-                ? Number(i.values["priceCents"])
-                : null,
-            ),
-          ),
-      ),
-    );
+  const costOf = (...status: string[]) => costWords(foodCost(items, ...status));
   const eatenCost = food ? costOf("done") : null;
   const plannedCost = food ? costOf("planned") : null;
   // With something still planned, the day's end too: «previsto» alone read as a total
@@ -484,9 +480,10 @@ export async function DayPage({
     creatine: creatine ? { level: creatine.stores, at: creatineDose(creatine).at } : null,
     goal:
       progress && goal
-        ? { now: progress.now, target: progress.target, by: goal.by }
+        ? { progress, goal, series, waist: numbers["waistCm"] ?? [] }
         : null,
     cost: wholeCost ?? eatenCost,
+    costDays: food ? wide : [],
   });
   // An entry ticked done from ⊕: its toast on arrival, with «Annulla».
   const { fatto, previsto } = await searchParams;

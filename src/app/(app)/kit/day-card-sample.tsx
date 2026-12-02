@@ -95,6 +95,7 @@ const HOURS: DayHoursData = {
     kcal: p.kcal,
     c: `var(--moment-${p.sub})`,
     mk: p.mk!,
+    ...(p.planned ? { planned: true } : {}),
   })),
   pieces: [
     { key: "base", fam: "body", glyph: { fam: "body" }, pts: run(1690) },
@@ -234,10 +235,23 @@ export function DayCardSample() {
           score: null,
           energy: ENERGY,
           hours: HOURS,
-          nutrients: RINGS_SAMPLE,
+          // zuccheri past their limit, saturi under it: the red arcs (Q-243 (a))
+          nutrients: {
+            ...RINGS_SAMPLE,
+            limits: [
+              { key: "sugars", v: 48, planned: 12, t: 55 },
+              { key: "sat", v: 14, t: 25 },
+            ],
+          },
           facts: [
             ...FACTS,
-            { key: "cost", draw: { kind: "none" }, v: "≈ 4,60 €", w: "costo del giorno" },
+            {
+              key: "cost",
+              draw: { kind: "none" },
+              glyph: { fam: "money" },
+              v: "≈ 4,60 €",
+              w: "costo",
+            },
           ],
         }}
       />

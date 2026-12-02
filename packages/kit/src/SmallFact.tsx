@@ -1,6 +1,7 @@
 "use client";
 /**
- * SmallFact — the day's small facts side by side (W-47 round 6, his 2 Dec): sonno the 24-hour
+ * SmallFact — the day's small facts side by side, each one thin line (his 2 Dec, Q-241 (a): «molto
+ * molto più sottili») (W-47 round 6, his 2 Dec): sonno the 24-hour
  * circle (Apple's sleep clock, his «preferivo il cerchio»), creatina only its fill (his «deve solo
  * dimostrare un riempimento»), each a number and its word. A tap grows one in place: it takes the
  * full row and the other moves under it at full width, never a half-empty row (fault 1). Grown,
@@ -9,6 +10,8 @@
  */
 import { useState } from "react";
 import { Andamento, type AndamentoData } from "./Andamento";
+import { Glyph } from "./Glyph";
+import type { GlyphOf } from "./glyph";
 
 export type FactDraw =
   | {
@@ -28,6 +31,8 @@ export type FactDraw =
 export type SmallFactData = {
   key: string;
   draw: FactDraw;
+  /** Its icon at the line's head (sonno has its dial instead). */
+  glyph?: GlyphOf;
   /** The number and its word, at rest. */
   v: string;
   w: string;
@@ -73,9 +78,11 @@ export function SleepDial({ s }: { s: Extract<FactDraw, { kind: "dial" }> }) {
 function Shut({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
   const fill = f.draw.kind === "fill";
   // nothing to grow into: the tile only says its number and its word
+  const ic = f.glyph && f.draw.kind !== "dial" ? <Glyph of={f.glyph} size="xs" /> : null;
   if (!f.at)
     return (
       <span className="k-sfact">
+        {ic}
         <b>{f.v}</b>
         <span>{f.w}</span>
       </span>
@@ -93,11 +100,12 @@ function Shut({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
         <span
           className="k-sfact-liquid"
           style={{
-            height: Math.round(Math.max(0, Math.min(1, f.draw.level)) * 100) + "%",
+            width: Math.round(Math.max(0, Math.min(1, f.draw.level)) * 100) + "%",
           }}
           aria-hidden="true"
         />
       )}
+      {ic}
       <b>{f.v}</b>
       <span>{f.w}</span>
     </button>

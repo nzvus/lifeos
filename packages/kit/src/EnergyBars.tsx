@@ -57,12 +57,13 @@ export function BarPiece({
       {parts.map((q) => (
         <i
           key={q.key}
-          className="k-mbar-part"
+          className={"k-mbar-part" + (q.planned ? " plan" : "")}
           title={q.title}
           style={{
             left: P(q.from),
             width: `calc(${P(q.to - q.from)} - 1px)`,
-            background: q.bg,
+            // the colour alone, so a planned part's hatch (a background image) shows over it
+            backgroundColor: q.bg,
           }}
         >
           {q.glyph && ((q.to - q.from) / 100) * width >= ICON_MIN_PX && (

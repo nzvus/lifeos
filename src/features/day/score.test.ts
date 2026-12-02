@@ -14,11 +14,13 @@ import {
   waterBox,
   waterGrown,
   weighGrown,
+  weightTrend,
   sleepGrown,
   weighScore,
   type ScoreContext,
 } from "./score";
 import { valueRefOf } from "./value";
+import { addDays } from "@/core/engines/time";
 
 const reg = kindRegistry();
 const item = (kind: string, more: Partial<DayItem> = {}): DayItem =>
@@ -463,6 +465,27 @@ describe("a weigh-in is its instrument (§277; ATT-28/29, VIS-111)", () => {
     // nine weigh-ins in the 28 days, each the mean of its week
     expect(ground.smooth).toHaveLength(9);
     expect(ground.smooth[0]).toBe(75.5);
+  });
+
+  it("the waist, where measured, a dashed second line with its last value (Q-241 (a))", () => {
+    // the trend's own 28 days
+    const days = ctx
+      .weighings!.filter((w) => w.day > addDays(ctx.date, -28) && w.day <= ctx.date)
+      .map((w) => w.day);
+    const waist = [
+      { day: days[0]!, cm: 86 },
+      { day: days.at(-1)!, cm: 84.5 },
+    ];
+    const t = weightTrend(ctx.weighings!, ctx.weightGoal!, ctx.date, waist)!;
+    const ground = t.at.levels[0]!.panels[0]!;
+    if (ground.p !== "ground") throw new Error("no ground");
+    expect(ground.second!.values).toHaveLength(ground.smooth.length);
+    expect(ground.second!.values.filter((v) => v !== null)).toEqual([86, 84.5]);
+    expect(ground.second!.label.replace(/\s/g, " ")).toBe("vita 84,5 cm");
+    expect(
+      weightTrend(ctx.weighings!, ctx.weightGoal!, ctx.date, waist.slice(0, 1))!.at
+        .levels[0]!.panels[0],
+    ).not.toHaveProperty("second");
   });
 
   it("without a goal it stays the box it was", () => {

@@ -602,11 +602,32 @@ export function weighGrown(
   // a weigh-in is the voce that carries a weight (its misura, ATT-28): no type-key compare
   if (num(w.values["weightKg"]) === null || !done(w) || !ctx.weighings || !ctx.weightGoal)
     return null;
-  const p = weightProgress(ctx.weighings, ctx.weightGoal, ctx.date);
-  if (!p || p.done === null) return null;
-  const series = ctx.weighings.filter(
-    (x) => x.day > addDays(ctx.date, -28) && x.day <= ctx.date,
-  );
+  const t = weightTrend(ctx.weighings, ctx.weightGoal, ctx.date);
+  // the box's fill is the way done: without the goal's start it stays the box it was
+  return t && t.done !== null ? t : null;
+}
+
+/**
+ * The weight's 28 days as an instrument: the line (each point the mean of the week before it),
+ * the goal a band, a week ahead a fan, «Trend» and its pace; with `waist`, the waist measured on
+ * those days as a dashed second line (the day card's goal grown, his Q-241 (a)). Shared by a
+ * weigh-in's box and the day card's goal (rule 01: one instrument).
+ */
+export function weightTrend(
+  weighings: NonNullable<ScoreContext["weighings"]>,
+  goal: NonNullable<ScoreContext["weightGoal"]>,
+  date: IsoDate,
+  waist: readonly { day: IsoDate; cm: number }[] = [],
+): {
+  gauge: NonNullable<BoxEntry["gauge"]>;
+  at: AndamentoData;
+  /** The way from the goal's start done, null when its start is not read. */
+  done: number | null;
+} | null {
+  const p = weightProgress(weighings, goal, date);
+  if (!p) return null;
+  const series = weighings.filter((x) => x.day > addDays(date, -28) && x.day <= date);
+  const cm = series.map((x) => waist.find((v) => v.day === x.day)?.cm ?? null);
   const smooth = series.map((x) => {
     const wk = series.filter((y) => y.day > addDays(x.day, -7) && y.day <= x.day);
     return wk.reduce((a, y) => a + y.kg, 0) / wk.length;
@@ -618,10 +639,14 @@ export function weighGrown(
   const ahead = p.now + (p.pace ?? 0);
   const all = [...smooth, p.target, ahead];
   return {
+    done: p.done,
     gauge: {
-      share: p.done,
+      share: p.done ?? 0,
       label:
-        "verso " + F.num(p.target, "kg") + ": " + F.num(Math.round(p.done * 100), "%"),
+        "verso " +
+        F.num(p.target, "kg") +
+        ": " +
+        F.num(Math.round((p.done ?? 0) * 100), "%"),
       ...(p.pace !== null && Math.abs(p.pace) >= 0.05
         ? { trend: p.pace < 0 ? ("down" as const) : ("up" as const) }
         : {}),
@@ -656,6 +681,15 @@ export function weighGrown(
                     hi: Math.max(...all) + 0.4,
                     goal: p.target,
                     goalLabel: F.num(p.target, "kg"),
+                    ...(cm.filter((v) => v !== null).length >= 2
+                      ? {
+                          second: {
+                            values: cm,
+                            label:
+                              "vita " + F.num(cm.filter((v) => v !== null).at(-1)!, "cm"),
+                          },
+                        }
+                      : {}),
                     ...(p.pace !== null
                       ? {
                           fan: {

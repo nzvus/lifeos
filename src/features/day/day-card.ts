@@ -11,9 +11,11 @@ import {
   type DayLane,
   type SmallFactData,
 } from "@lifeos/kit";
-import type { DayItem } from "@/core/day";
+import type { Day, DayItem } from "@/core/day";
+import { costTrend } from "./day-cost";
+import { weightTrend } from "./score";
 import { BED_OK_MG, caffeineLeft } from "@/core/food/compounds";
-import { localParts, type DayClock, type IsoDate } from "@/core/engines/time";
+import { addDays, localParts, type DayClock, type IsoDate } from "@/core/engines/time";
 import { dayNow } from "./burn";
 import { dayEnergy, type EnergyPastoIn } from "./day-energy";
 import type { NutrientsData } from "@lifeos/kit";
@@ -96,8 +98,9 @@ export function smallFactsOf(a: {
   clockOf: (t: Date) => number;
   sleepAt: AndamentoData | null;
   creatine: { level: number; at: AndamentoData } | null;
-  goal: { v: string; w: string } | null;
+  goal: { v: string; w: string; at?: AndamentoData | null } | null;
   cost: string | null;
+  costAt?: AndamentoData | null;
 }): SmallFactData[] {
   const facts: SmallFactData[] = [];
   const n = a.night;
@@ -140,14 +143,31 @@ export function smallFactsOf(a: {
     facts.push({
       key: "crea",
       draw: { kind: "fill", level: a.creatine.level },
+      glyph: { fam: "drink", kind: "supplement" },
       v: Math.round(a.creatine.level * 100) + " %",
       // its trend after «scorte» (round 6), the number is the tile's own
       w: a.creatine.at.say ? "scorte · " + a.creatine.at.say : "scorte",
       at: a.creatine.at,
     });
-  if (a.goal) facts.push({ key: "goal", draw: { kind: "none" }, ...a.goal });
+  // grown, the goal is the weight's trend with the waist, the cost its days (Q-241 (a))
+  if (a.goal)
+    facts.push({
+      key: "goal",
+      draw: { kind: "none" },
+      glyph: { fam: "body", kind: "weight" },
+      v: a.goal.v,
+      w: a.goal.w,
+      ...(a.goal.at ? { at: a.goal.at } : {}),
+    });
   if (a.cost)
-    facts.push({ key: "cost", draw: { kind: "none" }, v: a.cost, w: "costo del giorno" });
+    facts.push({
+      key: "cost",
+      draw: { kind: "none" },
+      glyph: { fam: "money" },
+      v: a.cost,
+      w: "costo",
+      ...(a.costAt ? { at: a.costAt } : {}),
+    });
   return facts;
 }
 
@@ -168,9 +188,18 @@ export function dayCardOf(a: {
   nights: readonly { day: IsoDate; start: Date; end: Date }[];
   sleepAt: AndamentoData | null;
   creatine: { level: number; at: AndamentoData } | null;
-  goal: { now: number; target: number; by: IsoDate | null } | null;
+  /** The weight goal: its progress, the weigh-ins and the waist (grown: their trend, Q-241 (a)). */
+  goal: {
+    progress: { now: number; target: number };
+    goal: { value: number | null; since: IsoDate; by: IsoDate | null };
+    series: readonly { day: IsoDate; kg: number }[];
+    waist: readonly { day: IsoDate; n: number }[];
+  } | null;
   cost: string | null;
+  /** The days loaded around this one: its cost's 14 days, grown (Q-241 (a)). */
+  costDays: readonly Day[];
 }) {
+  const g = a.goal;
   const frameNow = dayNow(0, a.date, a.clock)!;
   const kc = a.byMeal?.kcal;
   const lv = kc?.zones?.length
@@ -200,13 +229,28 @@ export function dayCardOf(a: {
     clockOf: (t) => localParts(t, a.clock.timeZone).minute,
     sleepAt: a.sleepAt,
     creatine: a.creatine,
-    goal: a.goal
+    goal: g
       ? {
-          v: F.n(a.goal.now, 1) + " → " + F.num(a.goal.target, "kg"),
-          w: a.goal.by ? "entro il " + F.date(a.goal.by) : "obiettivo",
+          v: F.n(g.progress.now, 1) + " → " + F.num(g.progress.target, "kg"),
+          w: g.goal.by ? "entro il " + F.date(g.goal.by) : "obiettivo",
+          at:
+            weightTrend(
+              g.series.filter((w) => w.day <= a.date),
+              { value: g.goal.value!, since: g.goal.since, by: g.goal.by },
+              a.date,
+              g.waist.map((w) => ({ day: w.day, cm: w.n })),
+            )?.at ?? null,
         }
       : null,
     cost: a.cost,
+    costAt: a.costDays.length
+      ? costTrend(
+          a.costDays
+            .filter((d) => d.day > addDays(a.date, -14))
+            .map((d) => ({ day: d.day, items: [...d.timed, ...d.untimed] })),
+          a.date,
+        )
+      : null,
   });
   return { card, facts };
 }
