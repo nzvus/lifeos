@@ -583,3 +583,43 @@ export const MEAL_PLAN = mealPlan("meal", {
     },
   ],
 });
+
+const zonesOf = (lo: number, hi: number) => [
+  { from: 0, level: "bad" as const },
+  { from: lo * 0.8, level: "fair" as const },
+  { from: lo, level: "good" as const },
+  { from: hi, level: "fair" as const },
+];
+
+/** A day for `MacroRings`: zones, kinds and a plan (W-46, his 30 Nov's numbers). */
+export const RINGS_SAMPLE = {
+  // the day's kcal for the band's tile: eaten + planned against the target (W-46 round 8)
+  kcal: { v: 1691, planned: 200, t: 2205, zones: zonesOf(1985, 2425) },
+  macros: [
+    {
+      key: "protein" as const,
+      v: 110,
+      planned: 20,
+      zones: zonesOf(123, 169),
+      parts: { high: 72, medium: 30, low: 8 },
+    },
+    {
+      key: "carbs" as const,
+      v: 235,
+      zones: zonesOf(248, 331),
+      parts: { whole: 90, refined: 80, intrinsic: 45, free: 20 },
+    },
+    {
+      key: "fat" as const,
+      v: 52,
+      zones: zonesOf(49, 86),
+      parts: { mufa: 24, pufa6: 8, n3: 2, sfa: 18 },
+    },
+    {
+      key: "fiber" as const,
+      v: 30,
+      zones: zonesOf(31, 60),
+      parts: { insoluble: 18, betaglucan: 6, pectin: 6 },
+    },
+  ],
+};

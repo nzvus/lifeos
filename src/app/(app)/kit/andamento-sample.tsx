@@ -7,7 +7,7 @@ import {
   Andamento,
   Cube,
   DayHero,
-  NutrientsL0,
+  MacroRings,
   PlanBox,
   type CubeData,
   type CubeSet,
@@ -66,7 +66,7 @@ export function AndamentoSample() {
           targetKcal: 2105,
           now: 1200,
           macros: (
-            <NutrientsL0
+            <MacroRings
               data={{
                 macros: [
                   { key: "protein", v: 140, t: 168 },

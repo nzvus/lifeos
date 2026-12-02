@@ -315,38 +315,6 @@ const total = (o: Record<string, number> | undefined) =>
 /** A food chip's swatch: the most energy first, darker (the boards' tones). */
 export const TONES = [1, 0.75, 0.55, 0.38, 0.22];
 
-/**
- * Level L0 (kit.md §4; the boards' `k-l0`): one thin bar per macro in a
- * meal's box, its kinds in their shades, each as a share of the target (the
- * slot's when the plan gives one, else the day's: the page decides); with
- * no target the macros share one scale. No sources, no notes: the box opens
- * for those.
- */
-export function nutrientsL0(d: NutrientsData) {
-  const shared = Math.max(0, ...d.macros.filter((m) => m.t == null).map((m) => m.v)) || 1;
-  return d.macros.map((m) => {
-    const scale = m.t ?? shared;
-    const kinds = KINDS[m.key].filter(([k]) => (m.parts?.[k] ?? 0) > 0);
-    const w = (v: number) => Math.min(100, (v / scale) * 100).toFixed(1) + "%";
-    const segs = kinds.length
-      ? kinds.map(([k, , tone]) => ({ w: w(m.parts![k]!), bg: shade(m.key, tone) }))
-      : m.v > 0
-        ? [{ w: w(m.v), bg: shade(m.key, 1) }]
-        : [];
-    return {
-      key: m.key,
-      // The glance level: whole grams with their unit (content.md, every number its unit).
-      value: F.num(Math.round(m.v), "g"),
-      segs,
-      aria:
-        NAME[m.key] +
-        " " +
-        F.num(m.v, "g") +
-        (m.t == null ? "" : " su " + F.num(m.t, "g") + " dell’obiettivo"),
-    };
-  });
-}
-
 /** `sel`: the food highlighted in a meal's window (L2), by key; null for none. */
 /**
  * `by`: «foods» splits each bar by the foods it came from (the default when there are foods),

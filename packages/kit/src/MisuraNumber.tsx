@@ -78,6 +78,30 @@ export function MisuraNumber({
 }
 
 /**
+ * A misura's tile as a button (a cell, a macro's ring, W-46 Q-213 (a)): a tap is the caller's
+ * (it picks); with an editor, a long press turns its number into a field (`editing`), the tile
+ * then a group, since a field cannot sit in a button.
+ */
+export function useMisuraHold(editor: { value: number } | null) {
+  const [editing, setEditing] = useState(false);
+  const { holding, handlers } = useHold(editor ? () => setEditing(true) : undefined);
+  const button = (
+    className: string,
+    aria: string,
+    pressed?: boolean,
+    onClick?: () => void,
+  ) => ({
+    type: "button" as const,
+    className: className + (editor ? " k-hold" + (holding ? " holding" : "") : ""),
+    "aria-label": aria,
+    ...handlers,
+    ...(onClick ? { onClick } : {}),
+    ...(pressed !== undefined ? { "aria-pressed": pressed } : {}),
+  });
+  return { editing: !!editor && editing, done: () => setEditing(false), button };
+}
+
+/**
  * A misura's cell (his §172, §197): a button that picks it; editable, a long press makes its
  * number a field where it is (his §241 (e)), the cell then a group (a field cannot sit in a button).
  */
@@ -119,19 +143,10 @@ export function MisuraCell({
   verdict: ReactNode;
   children: ReactNode;
 }) {
-  const [editing, setEditing] = useState(false);
-  const { holding, handlers } = useHold(editor ? () => setEditing(true) : undefined);
-  if (!editor || !editing)
+  const hold = useMisuraHold(editor);
+  if (!editor || !hold.editing)
     return (
-      <button
-        type="button"
-        className={className + (editor ? " k-hold" + (holding ? " holding" : "") : "")}
-        style={style}
-        aria-label={aria}
-        {...handlers}
-        {...(onClick ? { onClick } : {})}
-        {...(pressed !== undefined ? { "aria-pressed": pressed } : {})}
-      >
+      <button {...hold.button(className, aria, pressed, onClick)} style={style}>
         <FitLine className="k-line g1">
           {glyph}
           {num}
@@ -144,7 +159,7 @@ export function MisuraCell({
     <div className={className + " editable"} style={style} role="group" aria-label={aria}>
       <FitLine className="k-line g1">
         {glyph}
-        <MisuraNumber {...editor} shown={num} open onDone={() => setEditing(false)} />
+        <MisuraNumber {...editor} shown={num} open onDone={hold.done} />
         {under && (
           <span className="k-meta k-nowrap">
             /{" "}

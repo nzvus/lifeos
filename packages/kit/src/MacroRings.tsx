@@ -1,0 +1,260 @@
+"use client";
+/**
+ * MacroRings — the four macros as four square tiles, a ring in each (W-46, his 2 Dec: Q-208 E with
+ * his changes, round 5b approved by his «yc» on Q-209 (a); VIS-50, VIS-52). In each: the ring its
+ * parts (kinds, or foods / pasti, each lit as the voto's bars, 2,5 px apart), the range a thin green
+ * arc outside, the macro's icon large and translucent behind, the number on it in its zone's
+ * colour, the tile lit from the top in that colour (brighter, the number glowing, when reached);
+ * under each a thin tile with its range. `lit`: one part picked, the rest dimmed. In a box
+ * (Q-213 (a)): a tile tapped picks its macro (`onPick`, its kinds open under), held edits its
+ * number where it is (`editor`, PAT-13). The band's form of the same four: `MacroBar`.
+ */
+import { type CSSProperties, type ReactNode } from "react";
+import { ICONS } from "./icons.generated";
+import { NumUnit } from "./NumUnit";
+import { F } from "./format";
+import { useWidth } from "./width";
+import { MisuraNumber, useMisuraHold } from "./MisuraNumber";
+import type { NutrientsData } from "./nutrient-rows";
+import {
+  GAP_PX,
+  SW,
+  WORD,
+  arcPath,
+  macroRings,
+  partClass,
+  range,
+  type Ring,
+} from "./macro-rings";
+
+/** A nutrient's icon centred at (x, y), `sz` px, from the kit's icon paths. */
+function Ico({
+  k,
+  x,
+  y,
+  sz,
+  c,
+}: {
+  k: string;
+  x: number;
+  y: number;
+  sz: number;
+  c: string;
+}) {
+  const name = (ICONS.nutrients as Record<string, [string, string]>)[k]?.[1];
+  const d = name ? (ICONS.g as Record<string, string>)[name] : undefined;
+  if (!d) return null;
+  const r = (n: number) => Math.round(n * 100) / 100;
+  return (
+    <g transform={`translate(${r(x - sz / 2)} ${r(y - sz / 2)}) scale(${r(sz / 24)})`}>
+      <path
+        d={d}
+        fill="none"
+        stroke={c}
+        strokeWidth={2.2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </g>
+  );
+}
+
+/** Each part's light: deeper inside, brighter outside (the voto's bars, `Voto.tsx` Grads). */
+function Lights({ r, id, c, R }: { r: Ring; id: string; c: number; R: number }) {
+  return (
+    <defs>
+      {r.parts.map((q, j) => (
+        <radialGradient
+          key={j}
+          id={`${id}${j}`}
+          gradientUnits="userSpaceOnUse"
+          cx={c}
+          cy={c}
+          r={R + SW / 2}
+        >
+          <stop offset={(R - SW / 2) / (R + SW / 2)} stopColor={q.c} stopOpacity=".7" />
+          <stop offset="1" stopColor={`color-mix(in srgb,${q.c} 80%,white)`} />
+        </radialGradient>
+      ))}
+    </defs>
+  );
+}
+
+/** A number edited where it is (PAT-13): its value, its name, and how it is saved. */
+export type RingEditor = {
+  value: number;
+  label: string;
+  save: (n: number) => Promise<string | null>;
+} | null;
+
+/**
+ * A ring's square: drawn alone, or in a box a button that picks its macro and, held, turns its
+ * number into a field (`MisuraCell`'s way: a field cannot sit in a button, so the square is then
+ * a group).
+ */
+function Square({
+  className,
+  style,
+  aria,
+  pressed,
+  onClick,
+  editor,
+  art,
+  num,
+}: {
+  className: string;
+  style: CSSProperties;
+  aria: string;
+  pressed?: boolean | undefined;
+  onClick?: (() => void) | undefined;
+  editor: RingEditor;
+  art: ReactNode;
+  num: ReactNode;
+}) {
+  const hold = useMisuraHold(editor);
+  if (editor && hold.editing)
+    return (
+      <div
+        className={className + " editable"}
+        style={style}
+        role="group"
+        aria-label={aria}
+      >
+        {art}
+        <MisuraNumber {...editor} shown={num} open onDone={hold.done} />
+      </div>
+    );
+  if (!onClick && !editor)
+    return (
+      <div className={className} style={style}>
+        {art}
+        {num}
+      </div>
+    );
+  return (
+    <button {...hold.button(className, aria, pressed, onClick)} style={style}>
+      {art}
+      {num}
+    </button>
+  );
+}
+
+export function MacroRings({
+  data,
+  by = "kinds",
+  lit = null,
+  id = "mr",
+  picked,
+  onPick,
+  editor,
+  only = null,
+}: {
+  data: NutrientsData;
+  /** The parts: the macro's kinds, or the foods (a box's ingredienti, the day's pasti). */
+  by?: "kinds" | "foods";
+  /** A part picked (a kind's or a food's key): it stays lit, the rest dimmed. */
+  lit?: string | null;
+  /** Unique on the page: the gradients' ids. */
+  id?: string;
+  /** In a box: the macro picked (its kinds open under), and a tap on a tile picks it. */
+  picked?: string | null;
+  onPick?: (key: string) => void;
+  /** In a box, the misure he edits (a cibo's, a marca's per 100): a tile held edits its number. */
+  editor?: (key: string) => RingEditor;
+  /** The tiles lit beside the voto (its criterion picked, his §189): the others dimmed. */
+  only?: string[] | null;
+}) {
+  const [ref, W] = useWidth(300);
+  const rings = macroRings(data, by, lit);
+  const gap = 4;
+  const cell = Math.max(40, Math.floor((W - gap * (rings.length - 1)) / rings.length));
+  const R = cell / 2 - 10;
+  const c = cell / 2;
+  const cut = GAP_PX / (2 * Math.PI * R);
+  const ranged = rings.some((r) => r.lo != null);
+  return (
+    <div ref={ref} className="k-rings" role="list">
+      {rings.map((r) => {
+        const gid = id + r.key;
+        const aria =
+          WORD[r.key] +
+          " " +
+          F.num(Math.round(r.v), "g") +
+          (r.lo != null ? ", ottimo " + range(r) + " g" : "");
+        const live = !!onPick || !!editor?.(r.key);
+        return (
+          <div
+            key={r.key}
+            className={
+              "k-ring" + (only && !only.includes(r.key) && picked !== r.key ? " dim" : "")
+            }
+            role="listitem"
+            {...(live ? {} : { "aria-label": aria })}
+          >
+            <Square
+              className={"k-ring-sq" + (r.reached ? " ok" : "")}
+              style={{ height: cell, "--band": r.tone, "--mc": r.color } as CSSProperties}
+              aria={aria}
+              pressed={onPick ? picked === r.key : undefined}
+              onClick={onPick ? () => onPick(r.key) : undefined}
+              editor={editor?.(r.key) ?? null}
+              art={
+                <svg width={cell} height={cell} className="k-ring-svg" aria-hidden="true">
+                  <Lights r={r} id={gid} c={c} R={R} />
+                  <Ico
+                    k={r.key}
+                    x={c}
+                    y={c}
+                    sz={R * 1.25}
+                    c={`color-mix(in srgb, ${r.color} 30%, transparent)`}
+                  />
+                  <circle className="k-ring-track" cx={c} cy={c} r={R} strokeWidth={SW} />
+                  {r.lo != null && (
+                    <path
+                      className="k-ring-range"
+                      d={arcPath(
+                        c,
+                        c,
+                        R + SW / 2 + 3,
+                        r.lo / r.scale,
+                        (r.hi ?? r.scale) / r.scale,
+                      )}
+                    />
+                  )}
+                  {r.parts.map((q, j) => (
+                    <path
+                      key={q.key + j}
+                      className={partClass(q)}
+                      d={arcPath(
+                        c,
+                        c,
+                        R,
+                        q.g0 / r.scale + (j ? cut / 2 : 0),
+                        Math.max(q.g0 / r.scale, q.g1 / r.scale - cut / 2),
+                      )}
+                      stroke={`url(#${gid}${j})`}
+                      strokeWidth={SW}
+                    />
+                  ))}
+                </svg>
+              }
+              num={<NumUnit v={F.num(Math.round(r.v), "g")} className="k-ring-v" />}
+            />
+            {/* the range row only where some macro has one: never an empty tile (rule 04) */}
+            {ranged && (
+              <div className="k-ring-rg" aria-hidden="true">
+                {r.lo != null && (
+                  <>
+                    <span>{range(r)}</span>
+                    {/* a no-break space: a flex row trims a plain one */}
+                    <small>{"\u00a0g"}</small>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}

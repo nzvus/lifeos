@@ -22,6 +22,9 @@
 import type { ReactNode } from "react";
 import { nextLevel, useLevel } from "./levels";
 import { skyAt, skyStyle } from "./sky";
+import { KcalTile } from "./KcalTile";
+import { Voto, type CriteriaData } from "./Voto";
+import { heatLevel, type NutrientsData } from "./nutrient-rows";
 
 /** The day drawn from 6:00 to 24:00 (minutes of the logical day). */
 const FROM = 6 * 60;
@@ -40,7 +43,7 @@ export type DayHeroData = {
   targetKcal: number | null;
   /** Now, as a minute of the day; null on another day. */
   now: number | null;
-  /** The four macros (the caller's `NutrientsL0`), and the day's andamenti as tiles. */
+  /** The four macros (the caller's `MacroRings`), and the day's andamenti as tiles. */
   macros?: ReactNode;
   facts?: { v: string; w: string; tone?: "good" | "warn" | "bad"; href?: string }[];
   /** What each level after 0 adds, in order (at most two), and the key that keeps the level. */
@@ -57,18 +60,35 @@ export type DayHeroData = {
 };
 
 /** The hero shrunk to the head of the band at the top: the voto glowing and the kcal. */
+/**
+ * The day's card shrunk, the band's top row (W-46 round 9, approved under Q-214): the pasti's
+ * own shut voto at its small size (bars, their icons, the number tile) and the kcal tile beside
+ * it, one height.
+ */
 export function DayHeroLead({
-  d,
+  score,
+  kcal,
 }: {
-  d: Pick<DayHeroData, "score" | "eaten" | "target">;
+  score: CriteriaData | null;
+  /** The day's kcal: eaten + planned against the target, in its zone's colour (VIS-52). */
+  kcal: NutrientsData["kcal"];
 }) {
+  const eaten = kcal ? kcal.v + (kcal.planned ?? 0) : 0;
+  const level = kcal?.zones?.length
+    ? heatLevel(eaten + (kcal.others ?? 0), kcal.zones)
+    : null;
   return (
     <span className="k-dh-lead">
-      {d.score && <b style={{ color: d.score.tone }}>{d.score.value}</b>}
-      <span>
-        <b>{d.eaten}</b>
-        {d.target && " / " + d.target} kcal
-      </span>
+      {score && score.value !== null && (
+        <span className="k-dh-lead-voto">
+          <Voto data={score} size="s" />
+        </span>
+      )}
+      <KcalTile
+        eaten={eaten}
+        target={kcal?.t ?? null}
+        tone={level ? `var(--heat-${level})` : "var(--ink)"}
+      />
     </span>
   );
 }

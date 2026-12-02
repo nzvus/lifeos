@@ -2,7 +2,9 @@
 /**
  * Nutrients, level L1 (kit.md §4): the boards' markup, drawn from
  * `nutrientsL1` (nutrient-rows.ts). A macro row opens on the box's transition into its kinds,
- * where it came from and its notes. `NutrientsL0`: a meal box's four thin bars.
+ * where it came from and its notes. The four macros at a glance: `MacroRings` — in a box's rows
+ * too (W-46 round 7b, his Q-211, Q-213 (a)): the kcal one thin line under the title, the rings,
+ * then micro, zuccheri, saturi and sale 2 by 2.
  * L2 (a meal's window, `data.foods`): the foods as chips; one tapped is
  * highlighted in every bar and in «da dove», each kind says where it came from.
  * Pass plain data (server pages may render it).
@@ -10,16 +12,11 @@
 import { NumUnit } from "./NumUnit";
 import { useState, type CSSProperties } from "react";
 import { MisuraCell } from "./MisuraNumber";
+import { MacroRings } from "./MacroRings";
 import { Glyph } from "./Glyph";
 import { Verdict } from "./Verdict";
 import { FitLine } from "./FitLine";
-import {
-  HEAT_WORDS,
-  NAME,
-  nutrientsL0,
-  nutrientsL1,
-  type NutrientsData,
-} from "./nutrient-rows";
+import { HEAT_WORDS, NAME, nutrientsL1, type NutrientsData } from "./nutrient-rows";
 import { energyL1 } from "./energy-rows";
 import { Condensed } from "./Condensed";
 import { Fascia } from "./Fascia";
@@ -78,6 +75,8 @@ export function Nutrients({
 }) {
   const main = part !== "rest";
   const rest = part !== "main";
+  // a box's rows (W-46 round 7b): the macros as the rings, the kcal a line over them
+  const rings = inline && !!onPick;
   const [open, setOpen] = useState<string | null>(openFirst ?? null);
   const [sel, setSel] = useState<string | null>(null);
   const { kcal, foods, macros, limits, micros } = nutrientsL1(
@@ -142,6 +141,27 @@ export function Nutrients({
     (cells?.lit && !cells.lit.includes(k) && picked !== k ? " dim" : "");
   const place = (k: string): CSSProperties =>
     wide.includes(k) ? { order: wide.indexOf(k) - 10 } : {};
+  // the kcal first, a cell like the macros' (his §178): picked, where they come from
+  const kcalCell = onPick && energy && (
+    <MisuraCell
+      className={"k-mcell kcal" + state(KCAL)}
+      style={place(KCAL)}
+      pressed={picked === KCAL}
+      aria={energy.aria}
+      onClick={() => onPick(KCAL)}
+      editor={editor(KCAL, data.kcal?.v, WORDS.energy)}
+      glyph={<Glyph of={{ nutrient: "kcal" }} size="s" />}
+      num={<NumUnit v={energy.short} className="b3" />}
+      verdict={mark(energy.level)}
+    >
+      <More word={energy.level ? HEAT_WORDS[energy.level] : null} />
+      <span className="k-track" aria-hidden="true">
+        {kcalSegs.map((x, i) => (
+          <span key={i} className="k-seg" style={{ width: x.w, background: x.bg }} />
+        ))}
+      </span>
+    </MisuraCell>
+  );
   return (
     <div className="k-stack g3">
       {main && kcal && !inline && focus === undefined && (
@@ -190,6 +210,25 @@ export function Nutrients({
           const m = macros.find((x) => x.key === focus);
           return m ? <MacroColumns m={m} save={edit?.save} /> : null;
         })()}
+      {main && rings && kcalCell && <div className="k-nkcal">{kcalCell}</div>}
+      {main && rings && (
+        <MacroRings
+          data={data}
+          by={by}
+          lit={lit ?? null}
+          id={"box" + (by === "kinds" ? "k" : "f")}
+          picked={picked ?? null}
+          onPick={onPick}
+          editor={(k) =>
+            editor(
+              k,
+              data.macros.find((x) => x.key === k)?.v,
+              NAME[k as keyof typeof NAME] ?? k,
+            )
+          }
+          only={cells?.lit ?? null}
+        />
+      )}
       {main && inline && (
         <div
           className={"k-ninline" + (onPick ? " rows" : "")}
@@ -197,37 +236,12 @@ export function Nutrients({
           // left, so none sits alone in a row (rule 04); else the rest share one row
           {...(wide.length > 0 && !onPick
             ? { style: { gridTemplateColumns: restCols } }
-            : onPick &&
-                keys.filter((k) => !wide.includes(k)).length + (salt ? 1 : 0) === 4
+            : rings
               ? { style: { gridTemplateColumns: "repeat(2, minmax(0, 1fr))" } }
               : {})}
         >
-          {/* the kcal first, a cell like the macros' (his §178): picked, where they come from */}
-          {onPick && energy && (
-            <MisuraCell
-              className={"k-mcell kcal" + state(KCAL)}
-              style={place(KCAL)}
-              pressed={picked === KCAL}
-              aria={energy.aria}
-              onClick={() => onPick(KCAL)}
-              editor={editor(KCAL, data.kcal?.v, WORDS.energy)}
-              glyph={<Glyph of={{ nutrient: "kcal" }} size="s" />}
-              num={<NumUnit v={energy.short} className="b3" />}
-              verdict={mark(energy.level)}
-            >
-              <More word={energy.level ? HEAT_WORDS[energy.level] : null} />
-              <span className="k-track" aria-hidden="true">
-                {kcalSegs.map((x, i) => (
-                  <span
-                    key={i}
-                    className="k-seg"
-                    style={{ width: x.w, background: x.bg }}
-                  />
-                ))}
-              </span>
-            </MisuraCell>
-          )}
-          {macros.map((m) => (
+          {!rings && kcalCell}
+          {(rings ? [] : macros).map((m) => (
             <MisuraCell
               key={m.key}
               className={"k-mcell" + state(m.key)}
@@ -300,25 +314,40 @@ export function Nutrients({
               </span>
             </button>
           )}
-          {/* the sixth cell: sale, a limit, in the row with the macros (W-40 zone 4) */}
-          {onPick && salt && (
-            <MisuraCell
-              className={"k-mcell salt" + state("salt")}
-              style={place("salt")}
-              aria={salt.aria}
-              editor={editor("salt", rawLimit("salt"), salt.name)}
-              glyph={<Glyph of={{ nutrient: "salt" }} size="s" />}
-              num={<NumUnit v={salt.v + " g"} className="b3" />}
-              verdict={mark(null)}
-            >
-              <span className="k-track" aria-hidden="true">
-                <span
-                  className="k-seg"
-                  style={{ width: salt.w, background: salt.color }}
-                />
-              </span>
-            </MisuraCell>
-          )}
+          {/* zuccheri, saturi and sale, limits, cells of their own beside micro (W-40 zone 4;
+              round 7b, Q-211 (a): with the rings, zuccheri and saturi leave the macros' «/») */}
+          {onPick &&
+            [under["carbs"], under["fat"], salt].map(
+              (l) =>
+                l && (
+                  <MisuraCell
+                    key={l.key}
+                    className={"k-mcell salt" + state(l.key)}
+                    style={place(l.key)}
+                    aria={l.aria}
+                    editor={
+                      edit
+                        ? {
+                            value: rawLimit(l.key),
+                            label: l.name,
+                            save: (n: number) =>
+                              edit.save(LIMIT_FIELD[l.key] ?? l.key, n),
+                          }
+                        : null
+                    }
+                    glyph={<Glyph of={{ nutrient: l.key }} size="s" />}
+                    num={<NumUnit v={l.v + " g"} className="b3" />}
+                    verdict={mark(null)}
+                  >
+                    <span className="k-track" aria-hidden="true">
+                      <span
+                        className="k-seg"
+                        style={{ width: l.w, background: l.color }}
+                      />
+                    </span>
+                  </MisuraCell>
+                ),
+            )}
         </div>
       )}
       {(main && !inline && focus === undefined ? macros : []).map((m) => {
@@ -477,25 +506,6 @@ export function Nutrients({
           </div>
         </div>
       )}
-    </div>
-  );
-}
-
-/** Level L0: a meal box's four thin bars, its kinds shaded (the boards' `k-l0`). */
-export function NutrientsL0({ data }: { data: NutrientsData }) {
-  return (
-    <div className="k-l0">
-      {nutrientsL0(data).map((m) => (
-        <span key={m.key} className="r" role="img" aria-label={m.aria}>
-          <Glyph of={{ nutrient: m.key }} size="xs" />
-          <span className="k-track">
-            {m.segs.map((s, i) => (
-              <span key={i} className="k-seg" style={{ width: s.w, background: s.bg }} />
-            ))}
-          </span>
-          <span className="k-num b3 k-right">{m.value}</span>
-        </span>
-      ))}
     </div>
   );
 }

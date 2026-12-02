@@ -35,26 +35,35 @@ Where a line below disagrees with them, they win (the lines below are 14–20 No
 3. **«yc» and «ap» never cover a design he has not seen.** Dropping, replacing or redrawing
    anything below is a question to him, with options built from the real pieces (PRD-51). Once a
    screen is shown as photos with a recommendation, «yc» approves it: «ap yc significa che approvo
-   tutto quello che mi hai detto e consigliato» (his words, 14 Nov). A refusal at a stop goes
+   tutto quello che mi hai detto e consigliato» (his words, 14 Nov). It covers only the parts
+   drawn in those photos: each part a question names but no photo drew is drawn first as its own
+   round (2 Dec: the band built under a bare «yc», refused on sight). A refusal at a stop goes
    back to the study with options, never straight to a build (29 Nov, the gym); «stupiscimi»
    after a refusal is still one (W-31, 1 Dec). Once the study is done and he has given his
    direction, the next round is drawn at once — never «wait for another day» («perché continui
    a dire di aspettare che passi la giornata… non c'è motivo», 2 Dec). The item gets
    `**Refused D Mon**` in BACKLOG; the SessionStart note prints the day's refusals.
    A refused round counts: at the second refused round of one element the next reply is a
-   study of the whole (where it sits, its parts, a pick), never another round (W-41, 30 Nov).
+   study of the whole: one sheet of 6–8 different families, each named after its source (a kit
+   piece, a known chart type, a reference he gave), never one more guess; a look he cannot name
+   is asked as a reference (a screenshot) (W-41, 30 Nov; W-46, five refused 2 Dec). A hook
+   repeats it on each of his messages while an item refused today has ≥ 2 refusals
+   (`guard.py prompt`).
    An option touching a shared kit piece is drawn in ≥ 3 of its places, at the kit's own
    sizes — never shrunk by a CSS transform (W-40, 30 Nov).
 4. **Say what a change keeps.** Every proposal lists the IDs below it follows and the ones it
    asks to change. An ID it would break is named, never silently dropped. When he names an
    existing piece as the model («gli stessi criteri delle macro», 19 Nov; «dovrebbe riutilizzare
    i tipi», 29 Nov), the change reuses that piece's own component, never a lookalike, and the
-   proposal says which piece.
+   proposal says which piece. «A better style» with no piece named = the look every box
+   shares (`--vt`/`--vs`), named in the reply; a remark on one part never changes a part he
+   did not name (W-46 round 2b, 2 Dec).
 5. A handoff or a pasted summary is not context: this file and the spec file touched are.
 6. **A critic pass before showing** (his «yc» on Q-47 (b), 25 Nov; his slide «The Ruthless
    Critic»): every design report lists the 5 biggest weaknesses of what it shows, each checked
    on the photos at 320 (text cut or spilling, free text outside a tile, repeated info, a mark
-   without its word, what breaks an ID above), **fixed** before he sees it; only what cannot
+   without its word, what breaks an ID above, `ui-check`'s off-scale spaces and left edges for
+   that screen, every weakness he named in an earlier answer), **fixed** before he sees it; only what cannot
    be fixed without his pick is named (30 Nov: a band shown against its own priority table).
    A build of a design he approved is first measured against the approved round's photo, not
    against the spec lines that summarise it: both at the same width side by side, every

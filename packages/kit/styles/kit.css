@@ -807,17 +807,6 @@ textarea {
   width: var(--tick);
   background: var(--ink);
 }
-.k-l0 {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.k-l0 .r {
-  display: grid;
-  grid-template-columns: 12px minmax(0, 1fr) 44px;
-  align-items: center;
-  gap: 4px;
-}
 .k-ribbon {
   display: flex;
   height: var(--segs);
@@ -5947,7 +5936,8 @@ html {
 /* the gallery's frame for a band: room for it, and a clip so it never sticks over the page */
 .k-bandframe {
   position: relative;
-  min-height: 64px;
+  /* the band's two rows (W-46 round 9): 83 px */
+  min-height: 84px;
   overflow: hidden;
   border-radius: var(--r-card);
 }
@@ -8979,43 +8969,110 @@ body > .k-page {
     var(--sheet);
   border-bottom-color: color-mix(in srgb, var(--sky-b) 30%, transparent);
 }
-.k-band-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.k-band-row > :last-child {
-  flex: 1;
-  min-width: 0;
-}
-.k-band-lead {
+/* the band (W-46 round 9, approved under Q-214): one button, two rows — the card's head shrunk
+   (the pasti's voto small, the kcal tile; one height), then the four macros joined */
+.k-band-in {
   all: unset;
-  flex: 0 0 auto;
-  min-height: 44px;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
   cursor: pointer;
 }
 .k-dh-lead {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  line-height: 1.1;
+  gap: 4px;
+  height: 34px;
 }
-.k-dh-lead > b {
+.k-dh-lead-voto {
+  flex: 0 0 44%;
+  min-width: 0;
+}
+.k-dh-lead-voto > .k-voto.shut {
+  height: 100%;
+}
+.k-voto.shut.s .k-voto-shut {
+  height: 34px;
+  padding: 3px;
+  gap: 4px;
+  cursor: inherit;
+}
+.k-voto.shut.s .k-voto-strip {
+  height: 28px;
+}
+.k-voto.shut.s .k-voto-strip > svg {
+  width: 100%;
+  height: 100%;
+}
+.k-voto.shut.s .k-voto-icos > svg {
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  bottom: 2px;
+  stroke-width: 2.4;
+}
+.k-voto.shut.s .k-voto-num {
+  width: 30px;
+  min-height: 28px;
+  height: 28px;
+  font-size: var(--fs-b3);
+}
+/* KcalTile: the voto's number tile's family, filled to eaten ÷ target with its wave */
+.k-kcaltile {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background:
+    radial-gradient(
+      120% 90% at 50% 0%,
+      color-mix(in srgb, var(--band) 22%, transparent),
+      transparent 70%
+    ),
+    color-mix(in srgb, var(--ink) 7%, transparent);
+  box-shadow: var(--vs);
+}
+.k-kcaltile > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.k-kcaltile .fill {
+  fill: var(--band);
+  fill-opacity: 0.22;
+}
+.k-kcaltile .edge {
+  fill: none;
+  stroke: var(--band);
+  stroke-opacity: 0.8;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.k-kcaltile-v {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.k-kcaltile-v > .k-num {
   font-family: var(--font-display);
-  font-size: var(--fs-d3);
+  font-size: var(--fs-d4);
   font-weight: 700;
-  text-shadow: 0 0 12px currentColor;
+  color: var(--band);
 }
-.k-dh-lead > span {
+.k-kcaltile-t,
+.k-kcaltile-v > small {
   font-size: var(--fs-b4);
   color: var(--muted);
-  white-space: nowrap;
 }
-.k-dh-lead > span b {
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
+.k-kcaltile-t {
+  font-weight: 600;
 }
 @media (prefers-reduced-motion: reduce) {
   .k-dh-level {
@@ -11087,4 +11144,250 @@ body > .k-page {
 }
 .k-cuberun {
   grid-template-rows: 58px auto;
+}
+
+/* MacroRings (W-46, his 2 Dec, round 5b approved): four square tiles in the voto's tile look,
+   a ring in each, the kit's number on it in its zone's colour (--band); a thin range tile under */
+.k-rings {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.k-ring {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.k-ring-sq,
+.k-ring-rg {
+  border-radius: 8px;
+  background:
+    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent), transparent 55%),
+    color-mix(in srgb, var(--ink) 7%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.k-ring-sq {
+  position: relative;
+  background:
+    radial-gradient(
+      120% 90% at 50% 0%,
+      color-mix(in srgb, var(--band) 18%, transparent),
+      transparent 70%
+    ),
+    color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.k-ring-sq.ok {
+  background:
+    radial-gradient(
+      120% 90% at 50% 0%,
+      color-mix(in srgb, var(--band) 30%, transparent),
+      transparent 75%
+    ),
+    color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.k-ring-svg {
+  display: block;
+  overflow: visible;
+}
+.k-ring-track {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.07;
+}
+.k-ring-range {
+  fill: none;
+  stroke: var(--heat-good);
+  stroke-opacity: 0.85;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.k-ring-part {
+  fill: none;
+  stroke-linecap: butt;
+  transition: opacity var(--t-box) var(--ease);
+}
+.k-ring-part.plan {
+  opacity: 0.55;
+}
+.k-ring-part.dim {
+  opacity: 0.2;
+}
+.k-ring-sq > .k-num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-d3);
+  font-weight: 700;
+  color: var(--band);
+}
+.k-ring-sq > .k-num .k-unit {
+  font-size: 0.6em;
+  color: color-mix(in srgb, var(--band) 70%, var(--muted));
+}
+.k-ring-sq.ok > .k-num {
+  text-shadow: 0 0 8px color-mix(in srgb, var(--band) 65%, transparent);
+}
+.k-ring-rg {
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-b4);
+  font-weight: 600;
+  color: color-mix(in srgb, var(--heat-good) 85%, var(--ink));
+  font-variant-numeric: tabular-nums;
+}
+.k-ring-rg small {
+  color: var(--muted);
+  font-size: inherit;
+}
+/* MacroBar: the band's form (W-46 round 9): the four macros joined across the width, each piece
+   its pasti, the rest grey, its icon and number at its end, its zones ruler the bottom 4 px */
+.k-mbar {
+  position: relative;
+  min-width: 0;
+}
+.k-mbar-morph {
+  position: absolute;
+  inset: 0;
+}
+.k-mbar-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  gap: 3px;
+}
+.k-mbar-piece {
+  position: relative;
+  flex: 0 0 auto;
+  height: 24px;
+  padding: 0 4px 4px 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: hidden;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.k-mbar-piece.ok {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent),
+    0 0 8px color-mix(in srgb, var(--band) 45%, transparent);
+}
+/* each part lit from the top as the voto's bars, 1 px apart */
+.k-mbar-part {
+  position: absolute;
+  top: 0;
+  bottom: 4px;
+  filter: saturate(1.3) brightness(1.12);
+  transition: background var(--t-box) var(--ease);
+}
+.k-mbar-part:first-child {
+  border-radius: 5px 0 0 0;
+}
+.k-mbar-part::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    color-mix(in srgb, white 28%, transparent),
+    transparent 55%,
+    color-mix(in srgb, black 18%, transparent)
+  );
+}
+.k-mbar-in {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--fs-b4);
+  font-weight: 700;
+  color: var(--band);
+  font-variant-numeric: tabular-nums;
+  text-shadow:
+    0 0 3px var(--sheet),
+    0 0 2px var(--sheet);
+}
+.k-mbar-in .k-glyph {
+  width: 11px;
+  height: 11px;
+}
+.k-mbar-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  display: flex;
+}
+.k-mbar-strip > i {
+  display: block;
+  height: 100%;
+  opacity: 0.4;
+}
+.k-mbar-strip > i.on {
+  opacity: 1;
+  filter: brightness(1.15);
+}
+/* a ring in a box (W-46 round 7b, Q-213 (a)): a button that picks its macro, held edits it */
+button.k-ring-sq {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.k-ring-sq[aria-pressed="true"] {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent),
+    inset 0 0 0 1.5px var(--mc);
+}
+.k-ring.dim {
+  opacity: 0.45;
+}
+.k-ring-sq > .k-misin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 70%;
+  transform: translate(-50%, -50%);
+}
+/* the box's kcal first, right under the title: one thin line, icon · number · its track */
+.k-box.bands .k-nkcal > .k-mcell {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 32px;
+  padding-block: 4px;
+  padding-inline: 10px;
+  border-radius: 8px;
+}
+.k-nkcal > .k-mcell > .k-line {
+  flex: 0 0 auto;
+}
+.k-nkcal > .k-mcell > .k-track {
+  flex: 1;
+  height: 6px;
+}
+.k-nkcal > .k-mcell .k-more,
+.k-nkcal > .k-mcell .k-help {
+  display: none;
+}
+.k-nkcal,
+.k-nkcal + .k-rings {
+  margin-bottom: 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-ring-part {
+    transition: none;
+  }
 }
