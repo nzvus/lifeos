@@ -101,6 +101,13 @@ describe("MacroRings: the previsto and the limits (VIS-22, FD-34, FD-33; Q-242 (
       null,
     ]);
   });
+  it("a limit's week mean rides with it, for the arc's tick (FD-36, Q-254 (a))", () => {
+    const r = macroRings({
+      ...DAY,
+      limits: [{ key: "sugars", v: 40, t: 50, mean: 62, meanDays: 5 }],
+    });
+    expect(r[1]!.limit).toEqual({ key: "sugars", v: 40, t: 50, mean: 62 });
+  });
 });
 
 describe("MacroBar (VIS-50, VIS-52; W-46 round 9, Q-212, Q-214)", () => {

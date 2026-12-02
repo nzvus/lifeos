@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MicroSky } from "./MicroSky";
+import { MacroRings } from "./MacroRings";
 import { microSky, DAY_SCALE } from "./micro-sky";
 import type { NutrientsData } from "./nutrient-rows";
 
@@ -120,5 +121,20 @@ describe("MicroSky: the micros' skyline in every card (VIS-50; Q-236 (a), Q-249 
   });
   it("nothing to draw: nothing", () => {
     expect(renderToStaticMarkup(<MicroSky micros={undefined} reading="day" />)).toBe("");
+  });
+});
+
+describe("MacroRings: a limit's week mean on its arc (FD-36, Q-254 (a))", () => {
+  it("a tick across the red arc, said in the ring's label", () => {
+    const h = renderToStaticMarkup(
+      <MacroRings
+        data={{
+          macros: [{ key: "carbs", v: 200, t: 300 }],
+          limits: [{ key: "sugars", v: 40, t: 50, mean: 62 }],
+        }}
+      />,
+    );
+    expect(h).toContain("k-ring-mean");
+    expect(h).toContain("media della settimana 62");
   });
 });

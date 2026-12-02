@@ -11965,6 +11965,12 @@ button.k-ring-sq {
 .k-ring-limit.over {
   stroke-opacity: 1;
 }
+/* a limit's week mean (FD-36, Q-254 (a)): a tick across its arc, in ink as on sale's bar */
+.k-ring-mean {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
 /* a second measure in a ground (the waist beside the weight): dashed, its word at the top left */
 .k-at .second {
   fill: none;

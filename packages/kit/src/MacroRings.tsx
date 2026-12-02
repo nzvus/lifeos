@@ -22,6 +22,7 @@ import {
   WORD,
   arcPath,
   macroRings,
+  onRing,
   partClass,
   range,
   type Ring,
@@ -194,7 +195,10 @@ export function MacroRings({
           (r.lo != null ? ", ottimo " + range(r) + " g" : "") +
           (r.ahead > 0 ? ", con il previsto" : "") +
           (r.limit
-            ? `, ${LIMIT_WORD[r.limit.key]} ${F.num(Math.round(r.limit.v), "g")} su ${F.num(Math.round(r.limit.t), "g")}`
+            ? `, ${LIMIT_WORD[r.limit.key]} ${F.num(Math.round(r.limit.v), "g")} su ${F.num(Math.round(r.limit.t), "g")}` +
+              (r.limit.mean !== undefined
+                ? `, media della settimana ${F.num(Math.round(r.limit.mean), "g")}`
+                : "")
             : "");
         const live = !!onPick || !!editor?.(r.key);
         return (
@@ -263,6 +267,22 @@ export function MacroRings({
                           )}
                         />
                       )}
+                      {/* the week's mean (FD-36, Q-254 (a)): a tick across the arc, as on sale's bar */}
+                      {r.limit.mean !== undefined &&
+                        (() => {
+                          const f = Math.min(1, r.limit.mean / r.scale);
+                          const [x0, y0] = onRing(c, c, R + SW / 2, f);
+                          const [x1, y1] = onRing(c, c, R + SW / 2 + 6, f);
+                          return (
+                            <line
+                              className="k-ring-mean"
+                              x1={x0}
+                              y1={y0}
+                              x2={x1}
+                              y2={y1}
+                            />
+                          );
+                        })()}
                     </>
                   )}
                   {r.parts.map((q, j) => {

@@ -32,7 +32,7 @@
   under it: symbol · amount · %, two columns where they fit; a cibo's amounts held to edit there
   (Q-239 (a)), their origin after the symbol. Replaces the micro rows, the three limit rows and
   «media della settimana»: sale keeps its week mean as a tick on its bar (FD-36); zuccheri's and
-  saturi's means are not drawn on the arcs (named, a question). Today:
+  saturi's means a tick across their ring's red arc (Q-254 (a), his 2 Dec «yc»). Today:
   built (`MicroSky`, `micro-sky.ts`, tests `micro-sky.test.tsx`).
 
 - **The energy element** (PRD-23, MOD-63, MOD-65): two bars in the band's macro look (VIS-50's
