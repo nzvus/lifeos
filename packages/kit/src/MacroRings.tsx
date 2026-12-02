@@ -66,8 +66,9 @@ function Ico({
 
 const partClass = (q: RingPart) =>
   "k-ring-part" + (q.dim ? " dim" : "") + (q.planned ? " plan" : "");
+// a floor only (a meal's protein): «≥ 53», never «53–…»
 const range = (r: Ring) =>
-  r.lo == null ? "" : `${F.n(r.lo, 0)}–${r.hi != null ? F.n(r.hi, 0) : "…"}`;
+  r.lo == null ? "" : r.hi != null ? `${F.n(r.lo, 0)}–${F.n(r.hi, 0)}` : `≥ ${F.n(r.lo, 0)}`;
 
 /** Each part's light: deeper inside, brighter outside (the voto's bars, `Voto.tsx` Grads). */
 function Lights({ r, id, c, R }: { r: Ring; id: string; c: number; R: number }) {
