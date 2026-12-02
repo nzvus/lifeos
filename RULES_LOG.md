@@ -5,6 +5,7 @@ Where CLAUDE.md, a rule file (`.claude/rules/`), a skill or a guard misled Claud
 Entry, one line: `- YYYY-MM-DD · <CLAUDE.md|rule|skill|guard> · <what went wrong or was repeated> · evidence: <his words, a review finding, a failed check> · idea: <possible fix>`
 
 ## Open
+- 2026-12-02 · `.claude/rules/design.md` 4 and memory `rule-10-copy-approved-look` · W-46 round 2b: told «i tile devono avere uno stile migliore», Claude picked one look itself (the day card's fact tiles) and dropped the coloured numbers he liked, instead of the look every box shares (the voto's and esercizio's `--vt`/`--vs`); then two more patches · evidence: «lo stile delle tile, perché l'hai cambiato?… pensa e vedi gli stili… delle schede dei pasti e degli esercizi… deve essere tutto uniforme» · idea: «a better style» means the kit's shared tile look (grep `--vt`), named in the reply; a remark on one part never changes another part he did not name.
 - 2 Dec, W-31 round 3 refused («disallineate e spaziate male», «il meteo… pessimo»): the critic pass checked overflow and repeats by script but not alignment and spacing (rule 09 «measured», design.md 6), and left the weather as it was though his 1 Dec words said «vanno rifatte» — a named weakness is still shown. Third refused round of one element.
 
 ## Applied
