@@ -11,9 +11,9 @@ export function RingsSample() {
       <section className="k-section g2" id="anelli" aria-label="Gli anelli dei macro">
         <h2>Gli anelli dei macro</h2>
         <MacroRings data={RINGS_SAMPLE} id="g1" />
-        <span className="k-label">Una parte scelta, le altre spente</span>
+        <h3>Una parte scelta, le altre spente</h3>
         <MacroRings data={RINGS_SAMPLE} lit="high" id="g2" />
-        <span className="k-label">Senza fasce, per ingrediente</span>
+        <h3>Senza fasce, per ingrediente</h3>
         <MacroRings data={MEAL_SAMPLE} by="foods" lit="b" id="g3" />
       </section>
       <section className="k-section g2" id="banda" aria-label="La banda di un intero">
