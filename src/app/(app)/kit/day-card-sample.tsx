@@ -198,8 +198,24 @@ const FACTS: SmallFactData[] = [
     key: "crea",
     draw: { kind: "fill", level: 0.61 },
     v: "61 %",
-    w: "scorte · piene tra 6 giorni",
+    // shut as A (his §8): the arrow and the chip say the trend, no words
+    w: "",
     at: TANK,
+    trend: {
+      days: Array.from({ length: 14 }, (_, k) => "2026-11-" + String(17 + k)),
+      lines: [
+        {
+          key: "scorte",
+          name: "scorte",
+          values: [20, 24, 28, 31, 35, 38, 42, 45, 48, 51, 54, 56, 59, 61],
+          band: [100, 100],
+        },
+      ],
+      windows: [7, 14],
+      words: { window: "ultimi {n} giorni", chart: "Scorte di creatina" },
+      glyph: { fam: "drink", kind: "supplement" },
+      head: { value: "61", unit: "%", arrow: "up", tone: "good" },
+    },
   },
 ];
 
@@ -250,7 +266,7 @@ export function DayCardSample() {
               draw: { kind: "none" },
               glyph: { fam: "money" },
               v: "≈ 4,60 €",
-              w: "costo",
+              w: "",
             },
           ],
         }}

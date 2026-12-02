@@ -146,8 +146,12 @@ export function smallFactsOf(a: {
       draw: { kind: "fill", level: a.creatine.level },
       glyph: { fam: "drink", kind: "supplement" },
       v: Math.round(a.creatine.level * 100) + " %",
-      // its trend after «scorte» (round 6), the number is the tile's own
-      w: a.creatine.at.say ? "scorte · " + a.creatine.at.say : "scorte",
+      // shut as A (his §8): «no scorte · in aumento», the arrow and the chart's chip say it
+      w: a.creatine.trend
+        ? ""
+        : a.creatine.at.say
+          ? "scorte · " + a.creatine.at.say
+          : "scorte",
       at: a.creatine.at,
       ...(a.creatine.trend ? { trend: a.creatine.trend } : {}),
     });
@@ -167,7 +171,8 @@ export function smallFactsOf(a: {
       draw: { kind: "none" },
       glyph: { fam: "money" },
       v: a.cost,
-      w: "costo",
+      // his §8: «non serve la parola costo», the € and the wallet say it
+      w: "",
       ...(a.costTrend ? { trend: a.costTrend } : {}),
     });
   return facts;
@@ -234,7 +239,8 @@ export function dayCardOf(a: {
     goal: g
       ? {
           v: F.n(g.progress.now, 1) + " → " + F.num(g.progress.target, "kg"),
-          w: g.goal.by ? "entro il " + F.date(g.goal.by) : "obiettivo",
+          // the date alone: «→» already says towards, and at 320 «entro il» cut it (2 Dec)
+          w: g.goal.by ? F.date(g.goal.by) : "obiettivo",
           trend:
             weightTrend(
               g.series.filter((w) => w.day <= a.date),

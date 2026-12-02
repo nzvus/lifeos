@@ -11981,3 +11981,58 @@ button.k-ring-sq {
   font-weight: 600;
   color: var(--ink);
 }
+/* a fact shut as A (his §8, Q-250 (a)): the number and its arrow in its quality's colour, its
+   chart in a chip at the right, the Elenco mini voto's size (VIS-43) */
+.k-sfact > b.good,
+.k-sfact-arrow.good {
+  color: var(--herb);
+}
+.k-sfact > b.warn,
+.k-sfact-arrow.warn {
+  color: var(--warn);
+}
+.k-sfact-arrow {
+  font-style: normal;
+  font-weight: 700;
+}
+.k-sfact-spark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 24px;
+  margin-left: auto;
+  border-radius: var(--r-mark);
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.k-sfact-spark svg {
+  overflow: visible;
+}
+.k-sfact-spark path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.k-sfact-spark.good path {
+  stroke: var(--herb);
+}
+.k-sfact-spark.warn path {
+  stroke: var(--warn);
+}
+.k-sfact-spark .bd {
+  stroke: var(--ink);
+  stroke-opacity: 0.45;
+  stroke-dasharray: 2 2;
+}
+/* the word the one part that gives way, never the number, its arrow or its chip (320) */
+.k-sfact > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.k-sfact > b,
+.k-sfact-arrow {
+  flex: none;
+}

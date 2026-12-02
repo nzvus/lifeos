@@ -81,7 +81,7 @@ describe("The day card's pieces (W-47 task 4; PRD-23, MOD-65, VIS-70)", () => {
       clockOf: (t) => ((minuteOf(t) % 1440) + 1440) % 1440,
       sleepAt: ANDAMENTO,
       creatine: { level: 0.97, at: { ...ANDAMENTO, say: "in aumento" } },
-      goal: { v: "76,8 → 72,3 kg", w: "entro il 20 dic" },
+      goal: { v: "76,8 → 72,3 kg", w: "20 dic" },
       cost: "≈ 4,60 €",
     });
     expect(f.map((x) => x.key)).toEqual(["sonno", "crea", "goal", "cost"]);
@@ -93,6 +93,30 @@ describe("The day card's pieces (W-47 task 4; PRD-23, MOD-65, VIS-70)", () => {
     expect(s.text?.lines).toEqual(["00:28–06:44", "di solito 00:33–07:27"]);
     expect(f[1]!.w).toBe("scorte · in aumento");
     expect(f[2]!.at).toBeUndefined();
+    // his §8: no «costo», the € and the wallet say it
+    expect(f[3]!.w).toBe("");
+  });
+
+  it("with its chart, creatina says no words: the arrow and the chip do (his §8)", () => {
+    const trend = {
+      days: ["2026-11-29", "2026-11-30"],
+      lines: [{ key: "scorte", name: "scorte", values: [90, 97] }],
+      windows: [7],
+      words: { window: "", chart: "" },
+      glyph: { fam: "drink" },
+      head: { value: "97", unit: "%", arrow: "up" as const, tone: "good" as const },
+    };
+    const f = smallFactsOf({
+      night: null,
+      nights: [],
+      date: "2026-11-30",
+      clockOf: () => 0,
+      sleepAt: null,
+      creatine: { level: 0.97, at: { ...ANDAMENTO, say: "in aumento" }, trend },
+      goal: null,
+      cost: null,
+    });
+    expect(f[0]).toMatchObject({ key: "crea", w: "", trend });
   });
 
   it("no night, no creatine, no goal, no cost: no facts", () => {

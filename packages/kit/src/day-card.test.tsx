@@ -277,6 +277,41 @@ describe("Small facts and the weather tile (VIS-70, VIS-75; W-47 round 6, faults
   });
 });
 
+// his §8 and Q-250 (a): shut as A — the number and the arrow coloured, the chart in its chip
+describe("A fact shut with its chart (his §8; VIS-43's chip)", () => {
+  const trend = {
+    days: ["2026-11-28", "2026-11-29", "2026-11-30"],
+    lines: [
+      {
+        key: "costo",
+        name: "€",
+        values: [4, null, 5],
+        band: [4.5, 4.5] as [number, number],
+      },
+    ],
+    windows: [7],
+    words: { window: "", chart: "" },
+    glyph: { fam: "money" },
+    head: { value: "≈ 5,00", unit: "€", arrow: "up" as const, tone: "warn" as const },
+  };
+  const h = renderToStaticMarkup(
+    <SmallFacts
+      facts={[{ key: "cost", draw: { kind: "none" }, v: "≈ 5,00 €", w: "", trend }]}
+    />,
+  );
+  it("a button: the number and the arrow in its tone, no empty word", () => {
+    expect(h).toMatch(/<button[^>]*class="k-sfact"/);
+    expect(h).toContain('<b class="warn">≈ 5,00 €</b>');
+    expect(h).toContain('class="k-sfact-arrow warn"');
+    expect(h).not.toContain("<span></span>");
+  });
+  it("its chart in the chip: the line broken where a day has none, the band dashed", () => {
+    const spark = h.split('class="k-sfact-spark warn"')[1]!;
+    expect(spark).toContain('class="bd"');
+    expect(spark.match(/d="([^"]+)"/)![1]!.match(/M/g)).toHaveLength(2);
+  });
+});
+
 describe("RingBar: a ring grown into its bar (VIS-50, VIS-52)", () => {
   const D: NutrientsData = {
     macros: [

@@ -110,9 +110,51 @@ function Shut({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
         />
       )}
       {ic}
-      <b>{f.v}</b>
-      <span>{f.w}</span>
+      {/* shut as A (his §8): the number in its quality's colour, its arrow, the word only
+          when the chart does not say it, the chart in its chip at the right */}
+      <b className={f.trend?.head?.tone ?? undefined}>{f.v}</b>
+      {f.trend?.head?.arrow && (
+        <i className={"k-sfact-arrow " + (f.trend.head.tone ?? "")} aria-hidden="true">
+          {f.trend.head.arrow === "up" ? "↗" : "↘"}
+        </i>
+      )}
+      {f.w && <span>{f.w}</span>}
+      {f.trend && <Spark d={f.trend} />}
     </button>
+  );
+}
+
+/**
+ * A time chart shut (his §8: «i piccoli grafici chiusi in tile come i voti minimizzati
+ * nell'elenco», VIS-43's chip): its first line in its tone and its band, nothing else.
+ */
+function Spark({ d }: { d: TrendData }) {
+  const l = d.lines[0];
+  if (!l) return null;
+  const W = 48;
+  const H = 18;
+  const vs = l.values;
+  const real = [...vs.filter((v): v is number => v !== null), ...(l.band ?? [])];
+  const lo = Math.min(...real);
+  const hi = Math.max(...real);
+  const y = (v: number) => (H - ((v - lo) / (hi - lo || 1)) * H).toFixed(1);
+  const x = (k: number) => ((k / Math.max(vs.length - 1, 1)) * W).toFixed(1);
+  let path = "";
+  let pen = false;
+  vs.forEach((v, k) => {
+    if (v === null) return void (pen = false);
+    path += (pen ? "L" : "M") + x(k) + " " + y(v) + " ";
+    pen = true;
+  });
+  return (
+    <span className={"k-sfact-spark " + (d.head?.tone ?? "")} aria-hidden="true">
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
+        {l.band && (
+          <line x1="0" x2={W} y1={y(l.band[0])} y2={y(l.band[0])} className="bd" />
+        )}
+        <path d={path} />
+      </svg>
+    </span>
   );
 }
 
