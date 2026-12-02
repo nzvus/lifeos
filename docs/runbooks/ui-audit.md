@@ -40,4 +40,5 @@ npm run shots:update    # after a wanted change: rewrite, then LOOK at each imag
 ```
 
 CI runs the same command as the `kit-shots` job of `.github/workflows/ci.yml` (`check` needs
-it); on a failure the diffs are in its `kit-shots` artifact.
+it); on a failure the diffs are in its `kit-shots` artifact. It runs on main and when a PR is
+marked ready (`gh pr ready`), never on a draft's pushes (Q-253 (a)); fix the photos once, then.
