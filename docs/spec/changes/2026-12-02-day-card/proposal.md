@@ -122,6 +122,7 @@ Then, its own change: the absorption model (fault 4).
   action at the head, VIS-110); limits and micros stay as today's rows under the rings until
   task 7 — drawn as photos first, then built · (b) keep the two levels for these four until task
   7, the new pieces at level 0 · (c) he says.
+  **His answer, 2 Dec (verbatim, whole):** «Allora, riguardo alla domanda, your call per ora, anche perché non ci abbiamo pensato ancora, ma come dobbiamo pensarci per i micro, se non l'hai già fatto, per altre cose che si rifletteranno poi sulle schede, perché dobbiamo uniformare, no? Per esempio, ci sono dei problemi che ho evidenziato nelle schede nell'Inbox che potrebbero essere riflessi anche nella scheda del giorno generale. Quindi immagino tu debba fare un triage.» — **Taken (a) by his «your call per ora»**, drawn as photos before it is built; what every card shares is settled with the inbox's card remarks (triage first). Undo: a new answer here (nothing built on it yet).
 - **Q-227** *(rule 1)* This plan as the build: (a) **recommended**: as §3–§4, the absorption model
   its own change after · (b) changes he names.
   **Taken 2 Dec by his «yc» (with Q-228 (a)):** Q-227 (a) — the build as §3–§4, the absorption

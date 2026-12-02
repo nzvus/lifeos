@@ -49,7 +49,7 @@ const arc = (a: number, b: number, r: number) => {
 /** The night on a 24-hour dial: midnight at the top, the usual bed and wake a thin band outside. */
 export function SleepDial({ s }: { s: Extract<FactDraw, { kind: "dial" }> }) {
   return (
-    <svg className="k-fact-dial" viewBox="0 0 44 44" aria-hidden="true">
+    <svg className="k-sfact-dial" viewBox="0 0 44 44" aria-hidden="true">
       <circle cx={C} cy={C} r="15" className="trk" />
       {[0, 360, 720, 1080].map((m) => {
         const [x0, y0] = pt(m, 11);
@@ -72,7 +72,7 @@ function Shut({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
   return (
     <button
       type="button"
-      className={"k-fact" + (fill ? " fill " + f.at.fam : "")}
+      className={"k-sfact" + (fill ? " fill " + f.at.fam : "")}
       aria-expanded={false}
       onClick={onTap}
     >
@@ -80,7 +80,7 @@ function Shut({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
         <SleepDial s={f.draw} />
       ) : (
         <span
-          className="k-fact-liquid"
+          className="k-sfact-liquid"
           style={{
             height: Math.round(Math.max(0, Math.min(1, f.draw.level)) * 100) + "%",
           }}
@@ -97,11 +97,11 @@ function Grown({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
   return (
     // without its text tile, a tap anywhere on it shuts it (round 6)
     <div
-      className={"k-fact-grown" + (f.text ? " with-text" : "")}
+      className={"k-sfact-grown" + (f.text ? " with-text" : "")}
       onClick={f.text ? undefined : onTap}
     >
       {f.text && (
-        <button type="button" className="k-fact txt" aria-expanded={true} onClick={onTap}>
+        <button type="button" className="k-sfact txt" aria-expanded={true} onClick={onTap}>
           <span className="nm">{f.text.name}</span>
           <b>{f.text.value}</b>
           {f.text.lines.map((l) => (
@@ -110,7 +110,7 @@ function Grown({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
         </button>
       )}
       {f.text ? (
-        <Andamento d={f.at} className="k-fact-bands" />
+        <Andamento d={f.at} className="k-sfact-bands" />
       ) : (
         <Andamento d={f.at} wide />
       )}
@@ -126,7 +126,7 @@ export function SmallFacts({ facts }: { facts: SmallFactData[] }) {
   // grown: it first at full width, the others under it at full width
   const rest = facts.filter((f) => f !== grown);
   return (
-    <div className={"k-facts" + (grown ? " open" : "")}>
+    <div className={"k-sfacts" + (grown ? " open" : "")}>
       {grown && <Grown f={grown} onTap={() => tog(grown.key)} />}
       {rest.map((f) => (
         <Shut key={f.key} f={f} onTap={() => tog(f.key)} />

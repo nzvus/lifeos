@@ -236,10 +236,10 @@ describe("Small facts and the weather tile (VIS-70, VIS-75; W-47 round 6, faults
   ];
   it("at rest: the circle and the fill side by side, each a number and its word", () => {
     const h = renderToStaticMarkup(<SmallFacts facts={F} />);
-    expect(h).toContain("k-fact-dial");
+    expect(h).toContain("k-sfact-dial");
     expect(h).toContain("night ok");
     expect(h).toContain("height:61%");
-    expect(h).not.toContain("k-facts open");
+    expect(h).not.toContain("k-sfacts open");
     expect(renderToStaticMarkup(<SmallFacts facts={[]} />)).toBe("");
   });
 

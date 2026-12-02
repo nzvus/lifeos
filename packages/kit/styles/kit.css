@@ -11634,15 +11634,15 @@ button.k-ring-sq {
 }
 
 /* SmallFacts: two small tiles side by side; one grown takes the row, the other under it */
-.k-facts {
+.k-sfacts {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
-.k-facts.open {
+.k-sfacts.open {
   grid-template-columns: 1fr;
 }
-.k-fact {
+.k-sfact {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -11661,26 +11661,26 @@ button.k-ring-sq {
   text-align: left;
   cursor: pointer;
 }
-.k-fact > b {
+.k-sfact > b {
   grid-column: 2;
   font-family: var(--font-display);
   font-size: var(--fs-d4);
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
-.k-fact > span {
+.k-sfact > span {
   grid-column: 2;
   font-size: var(--fs-b4);
   color: var(--muted);
 }
 /* a flex column: its liquid, absolute, fills from the tile's own edges */
-.k-fact.fill {
+.k-sfact.fill {
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
 }
-.k-fact-liquid {
+.k-sfact-liquid {
   position: absolute;
   left: 0;
   right: 0;
@@ -11692,61 +11692,61 @@ button.k-ring-sq {
   );
   transition: height var(--t-box) var(--ease);
 }
-.k-fact-dial {
+.k-sfact-dial {
   grid-row: 1 / 3;
   width: 40px;
   height: 40px;
 }
-.k-fact-dial .trk {
+.k-sfact-dial .trk {
   fill: none;
   stroke: color-mix(in srgb, var(--ink) 12%, transparent);
   stroke-width: 5;
 }
-.k-fact-dial .tick {
+.k-sfact-dial .tick {
   stroke: var(--muted);
   stroke-width: 1;
 }
-.k-fact-dial .usual {
+.k-sfact-dial .usual {
   fill: none;
   stroke: var(--heat-good);
   stroke-width: 2;
   stroke-linecap: round;
 }
-.k-fact-dial .night {
+.k-sfact-dial .night {
   fill: none;
   stroke: var(--heat-fair);
   stroke-width: 5;
   stroke-linecap: round;
 }
-.k-fact-dial .night.ok {
+.k-sfact-dial .night.ok {
   stroke: var(--heat-good);
 }
-.k-fact-grown {
+.k-sfact-grown {
   cursor: pointer;
 }
-.k-fact-grown.with-text {
+.k-sfact-grown.with-text {
   display: grid;
   grid-template-columns: 112px 1fr;
   gap: 8px;
 }
-.k-fact.txt {
+.k-sfact.txt {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
 }
-.k-fact.txt > b {
+.k-sfact.txt > b {
   font-size: var(--fs-b2);
 }
 /* the nights' threads alone, no words: its height its content (fault 1) */
-.k-at.k-fact-bands .k-at-words {
+.k-at.k-sfact-bands .k-at-words {
   display: none;
 }
-.k-at.k-fact-bands.g-threads {
+.k-at.k-sfact-bands.g-threads {
   min-height: 0;
   height: 106px;
 }
-.k-at.k-fact-bands.g-threads .k-at-ground {
+.k-at.k-sfact-bands.g-threads .k-at-ground {
   top: 8px;
 }
 
