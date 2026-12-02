@@ -10,6 +10,11 @@
  * what would fall after the day's end is kept in its last piece, so the day still adds up.
  * Asleep, the base runs at the night's rate (`SLEEP_OF_BMR`) and the rest of the clock's share
  * goes to the hours awake; the steps before a reading start at the last waking before it.
+ *
+ * Each part keeps its piece of the consumo bar (`DayTag`, the day card's fault 3): what has an
+ * hour is its piece's; a piece's share with no hour runs with the clock; the base runs at the
+ * night's rate asleep; «giornata» is the rest of the clock's share. The tags add up to the
+ * total at every minute (totals = parts).
  */
 import {
   increments,
@@ -30,14 +35,18 @@ const mid = (r: Range | null | undefined) => (r ? (r.low + r.high) / 2 : 0);
 const TEF_STEP_MIN = 15;
 const TEF_UNTIL_MIN = 10 * 60;
 
+/** The consumo bar's pieces (`dayPieces`), in its order. */
+export const DAY_TAGS = ["base", "giornata", "passi", "allenamento", "digerire"] as const;
+export type DayTag = (typeof DAY_TAGS)[number];
+
 export type DayHours = {
   frame: Span;
   /** The steps counted by this minute (BD-40: the last reading, the spans on foot). */
   stepsAt: (m: number) => number;
   /** The placed readings with the step from the one before (ATT-159, ATT-160). */
   readings: { at: number; amount: number; step: number }[];
-  /** kcal spent by this minute; at the frame's end it is the day's total (× k). */
-  spentAt: (m: number) => number;
+  /** kcal spent by this minute, or by one piece; at the frame's end the day's total (× k). */
+  spentAt: (m: number, tag?: DayTag) => number;
   /** Every minute where the spend changes pace: the ends of its parts. */
   cuts: number[];
   /** In moto · fermo · non so, in time order (OBJ-48). */
@@ -81,13 +90,21 @@ export function dayHours(
 
   // the spend: what has an hour is a part, the rest runs with the clock
   const parts: Part[] = [];
-  for (const f of foot) if (f.burn) parts.push({ ...f, amount: mid(f.burn) * k });
+  const tagged = Object.fromEntries(DAY_TAGS.map((t) => [t, [] as Part[]])) as Record<
+    DayTag,
+    Part[]
+  >;
+  const place = (tag: DayTag, p: Part) => {
+    parts.push(p);
+    tagged[tag].push(p);
+  };
+  for (const f of foot) if (f.burn) place("passi", { ...f, amount: mid(f.burn) * k });
   const walked = d.steps.spans.reduce((a, f) => a + mid(f.burn), 0);
   const byCadence = Math.max(0, mid(d.prior.steps) - walked);
   if (d.steps.total)
     for (const [i, r] of inc.entries())
       if (r.step > 0)
-        parts.push({
+        place("passi", {
           at: awakeFrom(i ? inc[i - 1]!.at : frame.at, r.at),
           end: r.at,
           amount: byCadence * k * (r.step / d.steps.total),
@@ -102,7 +119,7 @@ export function dayHours(
       const end = Math.min(t + TEF_STEP_MIN, frame.end);
       const last = end >= frame.end || end - t0 >= TEF_UNTIL_MIN;
       const share = last ? 1 : tefDone((end - t0) / 60);
-      parts.push({ at: t, end, amount: amount * (share - done) });
+      place("digerire", { at: t, end, amount: amount * (share - done) });
       done = share;
       if (last) break;
     }
@@ -112,7 +129,7 @@ export function dayHours(
     const at = span(s.start, s.end);
     if (!at) continue;
     sessions.push(at);
-    parts.push({ ...at, amount: mid(s.prior) * k });
+    place("allenamento", { ...at, amount: mid(s.prior) * k });
   }
   const total = mid(d.prior.total) * k;
   const placedKcal = parts.reduce((a, p) => a + p.amount, 0);
@@ -135,11 +152,57 @@ export function dayHours(
       parts.push({ at: t, end: frame.end, amount: day * (frame.end - t) });
   }
 
+  // the clock's share by piece: what each placed piece left without an hour, the base, the rest
+  const placedOf = (t: DayTag) => tagged[t].reduce((a, p) => a + p.amount, 0);
+  const unplaced = {
+    passi: mid(d.prior.steps) * k - placedOf("passi"),
+    digerire: mid(d.prior.tef) * k - placedOf("digerire"),
+    allenamento: mid(d.prior.training) * k - placedOf("allenamento"),
+  };
+  const asleepShare = perMinute === 0 ? night : 0;
+  const share: Record<DayTag, number> = {
+    ...unplaced,
+    base: d.prior.bmr * k - asleepShare,
+    giornata: 0,
+  };
+  share.giornata =
+    left -
+    asleepShare -
+    share.base -
+    unplaced.passi -
+    unplaced.digerire -
+    unplaced.allenamento;
+  const rate: Record<DayTag, number> = { ...share };
+  for (const t of DAY_TAGS) {
+    if (perMinute !== 0 || asleepShare === 0) {
+      rate[t] = share[t] / (frame.end - frame.at);
+      continue;
+    }
+    rate[t] = 0;
+    const awake = share[t] / awakeMin;
+    let t0 = frame.at;
+    for (const s of asleep) {
+      if (s.at > t0) tagged[t].push({ at: t0, end: s.at, amount: awake * (s.at - t0) });
+      if (t === "base")
+        tagged[t].push({
+          at: s.at,
+          end: s.end,
+          amount: (night * (s.end - s.at)) / sleptMin,
+        });
+      t0 = s.end;
+    }
+    if (frame.end > t0)
+      tagged[t].push({ at: t0, end: frame.end, amount: awake * (frame.end - t0) });
+  }
+
   return {
     frame,
     stepsAt: (m) => readingAt(read, foot, m),
     readings: inc,
-    spentAt: (m) => rateAt(perMinute, frame.at, parts, Math.min(m, frame.end)),
+    spentAt: (m, tag) =>
+      tag
+        ? rateAt(rate[tag], frame.at, tagged[tag], Math.min(m, frame.end))
+        : rateAt(perMinute, frame.at, parts, Math.min(m, frame.end)),
     cuts: [...new Set(parts.flatMap((p) => [p.at, p.end ?? p.at]))].sort((a, b) => a - b),
     motion: motionSpans([...sessions, ...foot], read, foot, frame),
     placed: inc.length + sessions.length + foot.length,
