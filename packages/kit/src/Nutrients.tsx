@@ -106,6 +106,12 @@ export function Nutrients({
   const salt = limits.find((l) => l.key === "salt");
   /** A limit's value per 100 as stored, for its field (the rows hold it formatted). */
   const rawLimit = (k: string) => data.limits?.find((l) => l.key === k)?.v ?? 0;
+  // the field a limit's number is saved to: the one it draws (W-52 (1)) — zuccheri named
+  // «liberi» are the carbs' free kind, an estimate, never the label's total sugars
+  const limitField = (k: string) =>
+    k === "sugars" && data.limits?.find((l) => l.key === k)?.name
+      ? "kind:carbs:free"
+      : (LIMIT_FIELD[k] ?? k);
   // the «—» says «not judged» beside judged tiles; where nothing is judged it says nothing (Q-192)
   const judged = !!energy?.level || macros.some((m) => m.level);
   const mark = (level: Parameters<typeof Verdict>[0]["level"]) =>
@@ -231,6 +237,10 @@ export function Nutrients({
               NAME[k as keyof typeof NAME] ?? k,
             )
           }
+          limitEditor={(k) => {
+            const l = limits.find((x) => x.key === k);
+            return l ? editor(limitField(k), rawLimit(k), l.name) : null;
+          }}
           only={cells?.lit ?? null}
         />
       )}
@@ -280,7 +290,7 @@ export function Nutrients({
                       value: rawLimit(under[m.key]!.key),
                       shown: <NumUnit v={under[m.key]!.v + " g"} className="b4" />,
                       label: under[m.key]!.name,
-                      save: (n: number) => edit.save(LIMIT_FIELD[under[m.key]!.key]!, n),
+                      save: (n: number) => edit.save(limitField(under[m.key]!.key), n),
                     }
                   : null
               }
@@ -346,8 +356,7 @@ export function Nutrients({
                         ? {
                             value: rawLimit(l.key),
                             label: l.name,
-                            save: (n: number) =>
-                              edit.save(LIMIT_FIELD[l.key] ?? l.key, n),
+                            save: (n: number) => edit.save(limitField(l.key), n),
                           }
                         : null
                     }

@@ -107,7 +107,7 @@ export function MicroSky({
                     value={b.edit.raw}
                     shown={b.amount}
                     label={b.name}
-                    save={(n) => save("micro:" + b.edit!.key, n)}
+                    save={(n) => save(b.edit!.field, n)}
                   />
                 ) : (
                   b.amount

@@ -521,7 +521,7 @@ export function FoodPlanBox({
               [
                 k.id,
                 {
-                  misure: misure(base, packSaver(k.id, p.values)),
+                  misure: misure(base, packSaver(k.id, p.values, p.id)),
                   ...(x
                     ? {
                         head: {
@@ -551,9 +551,16 @@ export function FoodPlanBox({
   const picked = pickProduct(ps)?.key;
   // a misura's field typed with a confezione picked: its own label, removed where it equals
   // the marca's (Q-194 (a))
-  function packSaver(id: string, marca: Record<string, number>): Save | undefined {
+  function packSaver(
+    id: string,
+    marca: Record<string, number>,
+    marcaId: string | undefined,
+  ): Save | undefined {
     if (!onEdit) return undefined;
     return (key, n) => {
+      // a confezione has no micros or kinds of its own: they are its marca's (W-52 (1))
+      const est = estimate(marcaId, key, n);
+      if (est) return est;
       const field = FIELD[key] ?? key;
       return onEdit("format", id, field, packOwnValue(marca, field, n));
     };
@@ -562,9 +569,17 @@ export function FoodPlanBox({
   function saver(type: string, id: string | undefined): Save | undefined {
     if (!onEdit || !id) return undefined;
     return (key, n) => {
+      // a micro or a kind typed on the skyline or a macro's columns is an estimate (his §224);
+      // sent as a plain field it was dropped unsaid (W-52 (1), found 2 Dec)
+      const est = estimate(id, key, n);
+      if (est) return est;
       // a misura's cell key, or a fact's field as it is
       return onEdit(type, id, FIELD[key] ?? key, n);
     };
+  }
+  function estimate(id: string | undefined, key: string, n: number) {
+    const f = estimateField(key);
+    return f && onEstimate && id ? onEstimate(id, f, n) : null;
   }
   return (
     <PlanBox

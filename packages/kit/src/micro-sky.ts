@@ -43,8 +43,9 @@ export type SkyBar = {
   mean: number | null;
   /** Where its number comes from («CREA», «tuo»), a cibo's (his §224). */
   origin: string | null;
-  /** Its field and stored number, for changing it in place (a cibo's, Q-239 (a)). */
-  edit: { key: string; raw: number } | null;
+  /** Its field («micro:fe», «salt») and stored number, for changing it in place (a cibo's,
+   * Q-239 (a); sale too since W-52 (1)). */
+  edit: { field: string; raw: number } | null;
   aria: string;
 };
 
@@ -113,7 +114,8 @@ export function microSky(
       mean:
         reading === "day" && salt.mean !== undefined ? fill(salt.mean / salt.t) : null,
       origin: null,
-      edit: null,
+      // a cibo's sale per 100 is edited on its bar, as the micros are (W-52 (1), Q-239 (a))
+      edit: { field: "salt", raw: salt.v },
       aria:
         "Sale " +
         F.num(v, "g") +
@@ -159,7 +161,7 @@ export function microSky(
         limit: false,
         mean: null,
         origin: i.origin ?? null,
-        edit: i.key ? { key: i.key, raw: i.v } : null,
+        edit: i.key ? { field: "micro:" + i.key, raw: i.v } : null,
         aria:
           i.name +
           " " +

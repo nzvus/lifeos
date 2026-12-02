@@ -11814,6 +11814,16 @@ button.k-ring-sq {
 .k-ring-limit.over {
   stroke-opacity: 1;
 }
+/* the number lies over the whole square: in a button let the finger reach the arc beneath it */
+button.k-ring-sq > .k-num {
+  pointer-events: none;
+}
+/* a limit's hold target (W-52 (1)): unseen, a finger wide, over its arc */
+.k-ring-limhit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 16;
+}
 /* a limit's week mean (FD-36, Q-254 (a)): a tick across its arc, in ink as on sale's bar */
 .k-ring-mean {
   stroke: var(--ink);
