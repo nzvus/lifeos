@@ -131,12 +131,7 @@ export function smallFactsOf(a: {
       },
       v: F.hm(Math.round(hours * 60)),
       w: "sonno stanotte",
-      // grown: its words at the left (bed–wake, his usual), the nights' threads at the right
-      text: {
-        name: "Sonno",
-        value: F.hm(Math.round(hours * 60)),
-        lines: [a.sleepAt.value, a.sleepAt.say].filter((l): l is string => !!l),
-      },
+      // grown: its words in the head (bed–wake, his usual), the nights' threads under (Q-250 (a))
       at: a.sleepAt,
     });
   }

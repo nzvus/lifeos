@@ -169,7 +169,6 @@ const FACTS: SmallFactData[] = [
     },
     v: "7 h 35",
     w: "sonno stanotte",
-    text: { name: "Sonno", value: "7 h 35", lines: ["23:15 → 6:50", "come al solito"] },
     at: {
       fam: "fam-sleep",
       name: "Sonno",

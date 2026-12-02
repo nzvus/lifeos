@@ -90,7 +90,8 @@ describe("The day card's pieces (W-47 task 4; PRD-23, MOD-65, VIS-70)", () => {
     expect(s.draw).toMatchObject({ kind: "dial", bed: 30, wake: 405, ok: false });
     // beds at 23:30 and 00:30: the band spans midnight, never the whole day
     expect((s.draw as { usualBed: [number, number] }).usualBed).toEqual([1410, 30]);
-    expect(s.text?.lines).toEqual(["00:28–06:44", "di solito 00:33–07:27"]);
+    // its words in the Andamento's head, never a text tile twice (Q-250 (a), rule 03)
+    expect(s).not.toHaveProperty("text");
     expect(f[1]!.w).toBe("scorte · in aumento");
     expect(f[2]!.at).toBeUndefined();
     // his §8: no «costo», the € and the wallet say it

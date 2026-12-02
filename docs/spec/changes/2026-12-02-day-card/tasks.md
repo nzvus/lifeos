@@ -39,5 +39,6 @@
 - [x] `Trend`'s head row: icon tile · value tile · line tiles (2+), or the one line's tile; 64 px; windows turned — esercizio, sessione, voce (photos `w47b10`; the sessione not seen: no session on the local days' lists)
 - [x] The day card's grown creatina · peso · costo on `Trend` with their value at the head (`creatineTrend`, `weightTrend().trend`, `costTrend` now a Trend; photos `w47b10/fact-*`)
 - [x] The shut tiles as A: number coloured, arrow by it, the chart in a 52×24 chip (VIS-43's size); no «costo», no «scorte · in aumento»; the goal's word the date alone («20 dic»: «entro il» was cut at 320); the word the one part that gives way (photos `w47b10/shut-*`)
-- [ ] `Chart` (PAT-53), `Andamento`'s panels, `DayHours` onto the same head
+- [x] The head a kit piece, `ChartHead`; `Trend` on it; `Andamento`'s words a row over its tile (icon · value · its line a tile of ≤ 2 lines, its own row when long · the level's dots); sonno's text tile dropped (its words were the head's: rule 03) (photos `w47b10/at-*`)
+- [ ] `Chart` (PAT-53) and `DayHours` onto the same head
 - [ ] The React «unique key» warning in DayCard on /oggi

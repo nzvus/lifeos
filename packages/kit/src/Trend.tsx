@@ -13,7 +13,7 @@
  * lines, their names, the icon and the words come from the caller.
  */
 import { useState, type ReactNode } from "react";
-import { Glyph } from "./Glyph";
+import { ChartHead, type ChartHeadValue } from "./ChartHead";
 import type { GlyphOf } from "./glyph";
 import { useWidth } from "./width";
 
@@ -38,13 +38,7 @@ export type TrendData = {
   /** The thing's icon, top left in a small tile: everything has one (his 2 Dec). */
   glyph: GlyphOf;
   /** Its value at the head, when no other head says it (rule 03). */
-  head?: {
-    value: string;
-    unit?: string;
-    arrow?: "up" | "down";
-    /** Its quality: the value and its arrow in that colour. */
-    tone?: "good" | "warn";
-  };
+  head?: ChartHeadValue;
 };
 
 const DAY = 864e5;
@@ -166,27 +160,13 @@ export function Trend({ d }: { d: TrendData }) {
   return (
     <div className="k-trend">
       {/* always the row, every chart one look (his 2 Dec «vanno uniformate») */}
-      <div className="k-trendhead" role="group">
-        <span className="k-trendicon">
-          <Glyph of={d.glyph} size="s" />
-        </span>
-        {d.head && (
-          <span className={"k-trendval" + (d.head.tone ? " " + d.head.tone : "")}>
-            <b>{d.head.value}</b>
-            {d.head.unit && <span>{d.head.unit}</span>}
-            {d.head.arrow && (
-              <i aria-label={d.head.arrow === "up" ? "in salita" : "in discesa"}>
-                {d.head.arrow === "up" ? "↗" : "↘"}
-              </i>
-            )}
-          </span>
-        )}
+      <ChartHead glyph={d.glyph} head={d.head}>
         {many &&
           d.lines.map((l, n) => (
             <button
               key={l.key}
               type="button"
-              className={"k-trendline l" + n + (l.dashed ? " dashed" : "")}
+              className={"k-chead-line l" + n + (l.dashed ? " dashed" : "")}
               aria-pressed={alone === l.key}
               onClick={() => setAlone((a) => (a === l.key ? null : l.key))}
             >
@@ -196,12 +176,12 @@ export function Trend({ d }: { d: TrendData }) {
           ))}
         {/* one line and no value: its own tile, the row never only an icon */}
         {!many && !d.head && only && (
-          <span className={"k-trendline l0" + (only.dashed ? " dashed" : "")}>
+          <span className={"k-chead-line l0" + (only.dashed ? " dashed" : "")}>
             <i aria-hidden="true" />
             {only.name}
           </span>
         )}
-      </div>
+      </ChartHead>
       <div className="k-trendwins" role="group">
         {d.windows.map((n) => (
           <button

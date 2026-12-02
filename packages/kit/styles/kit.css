@@ -9406,7 +9406,7 @@ body > .k-page {
   color: var(--warn);
 }
 /* open, the instrument grown in place under the head: one tile across, shorter than a grid's */
-.k-zones > .k-bars > .k-at.k-dose {
+.k-zones > .k-bars > .k-atw > .k-at.k-dose {
   min-height: 96px;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -9460,7 +9460,7 @@ body > .k-page {
   fill: color-mix(in srgb, var(--g) 52%, transparent);
 }
 /* the water grown (§276): words on top, the week's glasses in their own strip under them */
-.k-box.bands .k-bars > .k-at.k-dose.g-glasses {
+.k-box.bands .k-bars > .k-atw > .k-at.k-dose.g-glasses {
   min-height: 0;
   padding-bottom: 56px;
 }
@@ -9475,19 +9475,23 @@ body > .k-page {
   color: var(--warn);
 }
 /* a grown line with nothing under it (a weigh-in, §277): the strip still under the words */
-.k-box.bands .k-bars > .k-at.k-dose.g-ground:not(:has(.k-at-under)) {
+.k-box.bands .k-bars > .k-atw > .k-at.k-dose.g-ground:not(:has(.k-at-under)) {
   padding-bottom: 60px;
 }
-.k-box.bands .k-bars > .k-at.k-dose.g-ground:not(:has(.k-at-under)) .k-at-ground {
+.k-box.bands
+  .k-bars
+  > .k-atw
+  > .k-at.k-dose.g-ground:not(:has(.k-at-under))
+  .k-at-ground {
   top: auto;
   bottom: 6px;
 }
 /* a night grown (§280): the words, then the nights' threads and their hours in a strip under them */
-.k-box.bands .k-bars > .k-at.k-dose.g-threads {
+.k-box.bands .k-bars > .k-atw > .k-at.k-dose.g-threads {
   min-height: 0;
   padding-bottom: 84px;
 }
-.k-box.bands .k-bars > .k-at.k-dose.g-threads .k-at-ground {
+.k-box.bands .k-bars > .k-atw > .k-at.k-dose.g-threads .k-at-ground {
   top: auto;
   bottom: 4px;
   height: 78px;
@@ -11025,20 +11029,22 @@ body > .k-page {
 }
 
 /* ---------- VIS-115: a thing's lines over time, 7 · 30 · 90 at its left ---------- */
-/* Trend's base (his Q-250 (a), 2 Dec): the head row of round-17 tiles over the window column
-   and the chart; the icon's tile as wide as the column under it */
+/* Trend's base (his Q-250 (a), 2 Dec): ChartHead's row over the window column and the chart;
+   the icon's tile as wide as the column under it */
 .k-trend {
   display: grid;
   grid-template-columns: 22px minmax(0, 1fr);
   gap: 4px 6px;
 }
-.k-trendhead {
-  grid-column: 1 / -1;
+.k-chead {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
 }
-.k-trendhead > *,
-.k-trendicon {
+.k-trend > .k-chead {
+  grid-column: 1 / -1;
+}
+.k-chead > * {
   flex: 1 1 0;
   min-width: 0;
   display: flex;
@@ -11055,46 +11061,80 @@ body > .k-page {
   font-size: 11px;
   white-space: nowrap;
 }
-.k-trendhead > .k-trendicon {
+.k-chead > .k-chead-icon {
   flex: none;
   width: 22px;
 }
-.k-trendval {
-  flex-grow: 2 !important;
-  justify-content: flex-start !important;
-  padding: 0 8px !important;
-  overflow: hidden;
+/* the value: never cut, it grows into the row's room (rule 04) */
+.k-chead > .k-chead-val {
+  flex: 2 0 auto;
+  min-width: auto;
+  justify-content: flex-start;
+  padding: 0 8px;
 }
-.k-trendval > b {
+.k-chead-val > b {
   font: 700 var(--fs-b1) var(--font-display);
 }
-.k-trendval > span {
+.k-chead-val > span {
   color: var(--muted);
 }
-.k-trendval > i {
+.k-chead-val > i {
   font-style: normal;
   font-weight: 700;
 }
-.k-trendval.good > b,
-.k-trendval.good > i {
+.k-chead-val.good > b,
+.k-chead-val.good > i {
   color: var(--herb);
 }
-.k-trendval.warn > b,
-.k-trendval.warn > i {
+.k-chead-val.warn > b,
+.k-chead-val.warn > i {
   color: var(--warn);
 }
-.k-trendline {
+.k-chead-val.bad > b,
+.k-chead-val.bad > i {
+  color: var(--tomato);
+}
+/* a chart's sentence (Andamento's say): a tile of two lines at most (rule 04), never cut to one */
+.k-chead > .k-chead-say {
+  /* a long line takes a row of its own rather than lose its end */
+  flex: 1 1 180px;
+  height: auto;
+  min-height: 24px;
+  padding: 2px 8px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.k-chead-say.good {
+  color: var(--herb);
+}
+.k-chead-say.warn {
+  color: var(--warn);
+}
+.k-chead-say.bad {
+  color: var(--tomato);
+}
+.k-chead > .k-chead-lv {
+  flex: none;
+  gap: 3px;
+  padding: 0 6px;
+}
+.k-chead-line {
   cursor: pointer;
 }
-.k-trendline > i {
+.k-chead-line > i {
   width: 16px;
   height: 0;
   border-top: 2px solid var(--lc);
 }
-.k-trendline.dashed > i {
+.k-chead-line.dashed > i {
   border-top-style: dashed;
 }
-.k-trendline[aria-pressed="true"] {
+.k-chead-line[aria-pressed="true"] {
   background: color-mix(in srgb, var(--lc) 30%, transparent);
 }
 .k-trendwins {
@@ -11768,33 +11808,6 @@ button.k-ring-sq {
 .k-sfact-grown {
   cursor: pointer;
 }
-.k-sfact-grown.with-text {
-  display: grid;
-  grid-template-columns: 112px 1fr;
-  gap: 8px;
-}
-.k-sfact.txt {
-  display: flex;
-  white-space: normal;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-}
-.k-sfact.txt > b {
-  font-size: var(--fs-b2);
-}
-/* the nights' threads alone, no words: its height its content (fault 1) */
-.k-at.k-sfact-bands .k-at-words {
-  display: none;
-}
-.k-at.k-sfact-bands.g-threads {
-  min-height: 0;
-  height: 106px;
-}
-.k-at.k-sfact-bands.g-threads .k-at-ground {
-  top: 8px;
-}
-
 /* WeatherTile: the temperature and its word, the sun on its arc inside the tile */
 .k-wxt {
   all: unset;
@@ -12035,4 +12048,29 @@ button.k-ring-sq {
 .k-sfact > b,
 .k-sfact-arrow {
   flex: none;
+}
+/* Andamento under the time charts' one head (Q-250 (a)): the head a row over its tile, as
+   Trend's; the tile below keeps the place and padding each instrument was tuned to */
+.k-atw {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.k-atw.wide {
+  grid-column: 1 / -1;
+}
+.k-atw > .k-at {
+  flex: 1 1 auto;
+}
+/* the dots beside the value, the line after them: when it wraps, the line takes the next row */
+.k-chead > .k-chead-say {
+  order: 2;
+}
+.k-at .k-chead-lv .lvname {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fam);
 }

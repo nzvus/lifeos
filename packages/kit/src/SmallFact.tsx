@@ -5,8 +5,9 @@
  * circle (Apple's sleep clock, his «preferivo il cerchio»), creatina only its fill (his «deve solo
  * dimostrare un riempimento»), each a number and its word. A tap grows one in place: it takes the
  * full row and the other moves under it at full width, never a half-empty row (fault 1). Grown,
- * sonno is its text tile at the left and its nights' threads at the right (the `Andamento` alone,
- * no words); creatina its `Andamento` tank. One piece in the day's card and the timeline (rule 01).
+ * each is a time chart under the one head (Q-250 (a)): sonno its `Andamento` of nights, creatina,
+ * the goal and the cost their `Trend`. Shut with a chart, as A (his §8): the number and its arrow
+ * coloured, the chart in its chip. One piece in the day's card and the timeline (rule 01).
  */
 import { Trend, type TrendData } from "./Trend";
 import { useState } from "react";
@@ -37,8 +38,6 @@ export type SmallFactData = {
   /** The number and its word, at rest. */
   v: string;
   w: string;
-  /** Grown: its words at the left (sonno), and its andamento. */
-  text?: { name: string; value: string; lines: string[] };
   /** Grown: its andamento (sonno, with its words)… */
   at?: AndamentoData;
   /** …or its days on the time charts' one base (creatina, peso, costo; Q-250 (a)). None of
@@ -172,31 +171,10 @@ function Grown({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
       </div>
     );
   if (!f.at) return null;
+  // its words in its head (Q-250 (a)), no text tile of its own: a tap anywhere shuts it
   return (
-    // without its text tile, a tap anywhere on it shuts it (round 6)
-    <div
-      className={"k-sfact-grown" + (f.text ? " with-text" : "")}
-      onClick={f.text ? undefined : onTap}
-    >
-      {f.text && (
-        <button
-          type="button"
-          className="k-sfact txt"
-          aria-expanded={true}
-          onClick={onTap}
-        >
-          <span className="nm">{f.text.name}</span>
-          <b>{f.text.value}</b>
-          {f.text.lines.map((l) => (
-            <span key={l}>{l}</span>
-          ))}
-        </button>
-      )}
-      {f.text ? (
-        <Andamento d={f.at} className="k-sfact-bands" />
-      ) : (
-        <Andamento d={f.at} wide />
-      )}
+    <div className="k-sfact-grown" onClick={onTap}>
+      <Andamento d={f.at} wide />
     </div>
   );
 }

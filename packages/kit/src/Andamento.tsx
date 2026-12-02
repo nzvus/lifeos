@@ -12,10 +12,14 @@
  * - under the words: `bars` (columns against a band or a line, or around zero), `strip` (a
  *   calendar of days, each cell its state), `facts` (tiles of a number and its word — derived
  *   aggregates, never prose).
- * The words are the caller's: its number and the one line its rule picked as notable.
+ * The words are the caller's: its number and the one line its rule picked as notable. They sit
+ * in the time charts' one head (ChartHead, his Q-250 (a)) over the instrument: the icon, the
+ * number, the line in a tile of two lines at most, the level's dots.
  */
 import type { CSSProperties } from "react";
+import { ChartHead } from "./ChartHead";
 import { curve } from "./curve";
+import type { GlyphOf } from "./glyph";
 import { useLevel } from "./levels";
 
 type Tone = "good" | "warn" | "bad";
@@ -68,6 +72,8 @@ export type AndamentoPanel =
 export type AndamentoData = {
   /** Its family's class sets the hue (`fam-body`, `fam-drink`…). */
   fam: string;
+  /** Its icon in the head's small tile (Q-250 (a)); its family's when not given. */
+  glyph?: GlyphOf;
   name: string;
   value: string;
   unit?: string;
@@ -96,58 +102,66 @@ export function Andamento({
   const lv = d.levels[Math.min(level, max)]!;
   const ground = lv.panels.find((x) => GROUNDS.has(x.p));
   const under = lv.panels.filter((x) => !GROUNDS.has(x.p));
+  const wideAt = wide || level > 0;
   return (
-    <div
-      className={
-        "k-at " +
-        d.fam +
-        (ground ? " g-" + ground.p : " bare") +
-        (wide || level > 0 ? " wide" : "") +
-        (className ? " " + className : "")
-      }
-    >
-      <button
-        type="button"
-        className="k-at-hit"
-        onClick={next}
-        aria-label={
-          d.name +
-          ": " +
-          d.value +
-          (d.unit ? " " + d.unit : "") +
-          ", " +
-          d.say +
-          ". " +
-          lv.name +
-          (max > 0 ? ": tocca per " + d.levels[(level + 1) % (max + 1)]!.name : "")
+    // the time charts' one head over its tile, as Trend's (his Q-250 (a)): the icon, the number,
+    // the notable line as a tile of two lines at most, the level's dots
+    <div className={"k-atw " + d.fam + (wideAt ? " wide" : "")}>
+      <ChartHead
+        hidden
+        glyph={d.glyph ?? { fam: d.fam.replace(/^fam-/, "") }}
+        head={{
+          value: d.value,
+          ...(d.unit ? { unit: d.unit } : {}),
+          ...(d.tone ? { tone: d.tone } : {}),
+        }}
+      >
+        {d.say && (
+          <span className={"k-chead-say" + (d.tone ? " " + d.tone : "")}>{d.say}</span>
+        )}
+        {max > 0 && (
+          <span className="k-chead-lv k-lv">
+            {level > 0 && <span className="lvname">{lv.name}</span>}
+            {d.levels.map((_, i) => (
+              <i key={"lv" + i} className={i <= level ? "on" : ""} />
+            ))}
+          </span>
+        )}
+      </ChartHead>
+      <div
+        className={
+          "k-at " +
+          d.fam +
+          (ground ? " g-" + ground.p : " bare") +
+          (wideAt ? " wide" : "") +
+          (className ? " " + className : "")
         }
-      />
-      {ground && <Ground key={"g" + level} g={ground} />}
-      <span className="k-at-words" aria-hidden="true">
-        <span className="k-at-top">
-          <span className="nm">{d.name}</span>
-          {max > 0 && (
-            <span className="k-lv">
-              {d.levels.map((_, i) => (
-                <i key={"lv" + i} className={i <= level ? "on" : ""} />
-              ))}
-            </span>
-          )}
-        </span>
-        <span className="v">
-          <b>{d.value}</b>
-          {d.unit && <span className="u">{d.unit}</span>}
-        </span>
-        <span className={"say" + (d.tone ? " " + d.tone : "")}>{d.say}</span>
-        {level > 0 && <span className="lvname">{lv.name}</span>}
-      </span>
-      {under.length > 0 && (
-        <span className="k-at-under" key={"u" + level} aria-hidden="true">
-          {under.map((x, i) => (
-            <Panel key={x.p + i} x={x} />
-          ))}
-        </span>
-      )}
+      >
+        <button
+          type="button"
+          className="k-at-hit"
+          onClick={next}
+          aria-label={
+            d.name +
+            ": " +
+            d.value +
+            (d.unit ? " " + d.unit : "") +
+            ", " +
+            d.say +
+            ". " +
+            lv.name +
+            (max > 0 ? ": tocca per " + d.levels[(level + 1) % (max + 1)]!.name : "")
+          }
+        />
+        {ground && <Ground key={"g" + level} g={ground} />}
+        {under.length > 0 && (
+          <span className="k-at-under" key={"u" + level} aria-hidden="true">
+            {under.map((x, i) => (
+              <Panel key={x.p + i} x={x} />
+            ))}
+          </span>
+        )}
+      </div>
     </div>
   );
 }
