@@ -5,7 +5,7 @@
  * no longer in the catalog keeps its own snapshot (ADR-0007). Pure.
  */
 import type { CheckedLine } from "../entries";
-import type { FoodChoice } from "./choices";
+import { weighed, type FoodChoice } from "./choices";
 
 export function copyLines(
   lines: readonly {
@@ -29,7 +29,7 @@ export function copyLines(
           name: c.name,
           quantity: l.quantity,
           unit: c.unit,
-          per100: c.per100,
+          per100: weighed(c),
         }
       : {
           itemId: l.itemId,

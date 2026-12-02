@@ -8,7 +8,12 @@
  */
 import type { MacroKey, NutrientsData } from "@lifeos/kit";
 import { F } from "@lifeos/kit";
-import { usualQty, type FoodChoice, type RecipeChoice } from "@/core/food/choices";
+import {
+  usualQty,
+  weighed,
+  type FoodChoice,
+  type RecipeChoice,
+} from "@/core/food/choices";
 import { blockFit } from "@/core/food/score";
 import type { FoodTargets } from "@/core/day";
 import type { MicroTarget } from "@/core/engines/targets";
@@ -62,7 +67,7 @@ export function mealTotals(
   const snap = lines.flatMap((l) => {
     const c = choices.get(l.key);
     const q = quantityOf(l.quantity);
-    return c && q ? [{ quantity: q, values: c.per100 }] : [];
+    return c && q ? [{ quantity: q, values: weighed(c) }] : [];
   });
   return Object.fromEntries(
     Object.entries(lineTotals(snap, quantityOf(servings) ?? "1")).map(([f, v]) => [
@@ -86,7 +91,7 @@ export function mealKinds(
         ? [
             {
               quantity: q,
-              values: c.per100,
+              values: weighed(c),
               ...(c.estimates ? { estimates: c.estimates } : {}),
             },
           ]
@@ -145,7 +150,7 @@ export function mealFoods(
     const one = [
       {
         quantity: q,
-        values: c.per100,
+        values: weighed(c),
         ...(c.estimates ? { estimates: c.estimates } : {}),
       },
     ];
@@ -198,7 +203,7 @@ export function closeTheGap(
   if (!block?.protein) return null;
   const gap = block.protein - (t["protein"] ?? 0);
   if (gap < 3) return { gap: 0, ideas: [] };
-  const per = (c: FoodChoice, f: string) => Number(c.per100[f] ?? 0) / 100;
+  const per = (c: FoodChoice, f: string) => Number(weighed(c)[f] ?? 0) / 100;
   const dense = (c: FoodChoice) =>
     per(c, "kcal") > 0 && per(c, "protein") / per(c, "kcal") >= 0.08;
   const step = (q: number) => Math.max(10, Math.ceil(q / 10) * 10);
@@ -438,7 +443,7 @@ export function composerScore(
       const c = by.get(l.key);
       const q = quantityOf(l.quantity);
       return c && q
-        ? [{ key: l.key, quantity: q, values: c.per100, estimates: c.estimates }]
+        ? [{ key: l.key, quantity: q, values: weighed(c), estimates: c.estimates }]
         : [];
     }),
     servings,

@@ -108,6 +108,8 @@ describe("catalog types in the registry (MOD-01, MOD-02)", () => {
     expect(catalogType("product")!.fields.map((f) => f.key)).toEqual([
       ...SNAPSHOT_FIELDS,
       "cents",
+      // the share eaten of what he weighs (FD-09)
+      "edible",
     ]);
   });
 

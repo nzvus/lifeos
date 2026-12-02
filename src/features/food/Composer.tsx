@@ -35,7 +35,12 @@ import {
   type ComposerLine,
   type NutrientsData,
 } from "@lifeos/kit";
-import { usualQty, type FoodChoice, type RecipeChoice } from "@/core/food/choices";
+import {
+  usualQty,
+  weighed,
+  type FoodChoice,
+  type RecipeChoice,
+} from "@/core/food/choices";
 import type { FoodTargets } from "@/core/day";
 import type { WeightBook } from "@/core/account/weights";
 import type { MicroTarget } from "@/core/engines/targets";
@@ -304,11 +309,11 @@ function Draft({
     encodeURIComponent(backHref.replace("/aggiungi?", "/aggiungi/pasto?"));
   const lineKcal = (c: FoodChoice | undefined, q: string) =>
     c && quantityOf(q)
-      ? (Number(c.per100["kcal"] ?? 0) * Number(quantityOf(q))) / 100
+      ? (Number(weighed(c)["kcal"] ?? 0) * Number(quantityOf(q))) / 100
       : 0;
   const lineProtein = (c: FoodChoice | undefined, q: string) =>
     c && quantityOf(q)
-      ? (Number(c.per100["protein"] ?? 0) * Number(quantityOf(q))) / 100
+      ? (Number(weighed(c)["protein"] ?? 0) * Number(quantityOf(q))) / 100
       : 0;
   // A logged line is a choice of its own (its snapshot); its drawing is its food's in the catalog.
   const drawingOf = (c: FoodChoice | undefined) =>

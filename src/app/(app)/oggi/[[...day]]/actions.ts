@@ -33,6 +33,7 @@ import { logicalDay } from "@/core/engines/time";
 import { recomputeWeekTargets } from "@/core/energy";
 import { kindRegistry } from "@/core/kinds";
 import { readFoodChoices } from "@/core/food/catalog";
+import { weighed } from "@/core/food/choices";
 import { saveDock, type Dock } from "@/core/account/dock";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -126,7 +127,7 @@ export async function addLine(
     name: c.name,
     quantity: String(quantity),
     unit: c.unit,
-    per100: c.per100,
+    per100: weighed(c),
   });
   if (!made) return null;
   revalidatePath("/", "layout");
@@ -323,7 +324,7 @@ export async function logIntake(day: string, foodId: string): Promise<string | n
         name: c.name,
         quantity: c.intake.dose,
         unit: c.unit,
-        per100: c.per100,
+        per100: weighed(c),
       },
     ],
   });

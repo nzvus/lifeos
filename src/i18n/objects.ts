@@ -17,6 +17,7 @@ const LABEL = {
   salt: "Sale",
   nova: "NOVA",
   cents: "Prezzo per 100 (centesimi)",
+  edible: "Parte edibile (%)",
 };
 
 export const objects = {

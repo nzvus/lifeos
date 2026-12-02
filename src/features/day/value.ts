@@ -4,6 +4,8 @@
  */
 import type { FoodTargets } from "@/core/day";
 import type { MicroTarget } from "@/core/engines/targets";
+import { weighed } from "@/core/food/choices";
+import { lineEstimates } from "@/core/food/kinds";
 import { foodParts } from "@/core/food/score";
 import { dailyRefs } from "@/features/food/lines-score";
 
@@ -42,6 +44,7 @@ export function valueRefOf(
     foodId: string | null;
     productId: string | null;
     per100: Record<string, string>;
+    edible?: string;
   }[],
   estimates: ReadonlyMap<string, Record<string, string>>,
   targets: FoodTargets | null,
@@ -50,10 +53,9 @@ export function valueRefOf(
   const xs = foods
     .filter((f) => f.per100["cents"] !== undefined)
     .flatMap((f) => {
-      const own = f.productId ? estimates.get(f.productId) : undefined;
-      const base = f.foodId ? estimates.get(f.foodId) : undefined;
-      const est = own || base ? { ...base, ...own } : undefined;
-      const x = foodPerEuro(f.per100, est, targets, microTargets);
+      // per 100 g as bought: the price's grams, its «parte edibile» applied (FD-09)
+      const est = lineEstimates({ itemId: f.foodId, productId: f.productId }, estimates);
+      const x = foodPerEuro(weighed(f), est, targets, microTargets);
       return x !== undefined && x > 0 ? [x] : [];
     })
     .sort((a, b) => a - b);

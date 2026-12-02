@@ -153,6 +153,7 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
     ["ATT-119", "doubts", 1, "name"],
     ["ATT-149", "packs", 1, "composition"],
     ["ATT-156", "limits", 1, "reach"],
+    ["ATT-161", "edible", 1, "name", "food.edible"],
   ]),
   product: s([
     ["ATT-84", "kcal100", 0, "reach"],
@@ -164,6 +165,7 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
     ["ATT-151", "group", 0, "name"],
     ["ATT-152", "usual", 1, "name"],
     ["ATT-157", "limits", 1, "reach"],
+    ["ATT-162", "edible", 1, "name", "product.edible"],
   ]),
   format: s([
     ["ATT-40", "pricePerKg", 1, "trend"],
