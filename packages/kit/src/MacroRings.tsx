@@ -27,6 +27,8 @@ import {
   type Ring,
 } from "./macro-rings";
 
+const LIMIT_WORD = { sugars: "zuccheri", sat: "saturi" } as const;
+
 /** A nutrient's icon centred at (x, y), `sz` px, from the kit's icon paths. */
 function Ico({
   k,
@@ -76,6 +78,15 @@ function Lights({ r, id, c, R }: { r: Ring; id: string; c: number; R: number }) 
           <stop offset="1" stopColor={`color-mix(in srgb,${q.c} 80%,white)`} />
         </radialGradient>
       ))}
+      <pattern
+        id={`${id}h`}
+        width="4"
+        height="4"
+        patternUnits="userSpaceOnUse"
+        patternTransform="rotate(135)"
+      >
+        <rect width="2" height="4" className="k-ring-hatch" />
+      </pattern>
     </defs>
   );
 }
@@ -180,7 +191,11 @@ export function MacroRings({
           WORD[r.key] +
           " " +
           F.num(Math.round(r.v), "g") +
-          (r.lo != null ? ", ottimo " + range(r) + " g" : "");
+          (r.lo != null ? ", ottimo " + range(r) + " g" : "") +
+          (r.ahead > 0 ? ", con il previsto" : "") +
+          (r.limit
+            ? `, ${LIMIT_WORD[r.limit.key]} ${F.num(Math.round(r.limit.v), "g")} su ${F.num(Math.round(r.limit.t), "g")}`
+            : "");
         const live = !!onPick || !!editor?.(r.key);
         return (
           <div
@@ -221,24 +236,72 @@ export function MacroRings({
                       )}
                     />
                   )}
-                  {r.parts.map((q, j) => (
-                    <path
-                      key={q.key + j}
-                      className={partClass(q)}
-                      d={arcPath(
-                        c,
-                        c,
-                        R,
-                        q.g0 / r.scale + (j ? cut / 2 : 0),
-                        Math.max(q.g0 / r.scale, q.g1 / r.scale - cut / 2),
+                  {r.limit && (
+                    <>
+                      {/* the limit's room, faint, and what is eaten of it, red (Q-243 (a)) */}
+                      <path
+                        className="k-ring-limit"
+                        d={arcPath(
+                          c,
+                          c,
+                          R + SW / 2 + 3,
+                          0,
+                          Math.min(1, r.limit.t / r.scale),
+                        )}
+                      />
+                      {r.limit.v > 0 && (
+                        <path
+                          className={
+                            "k-ring-limit on" + (r.limit.v > r.limit.t ? " over" : "")
+                          }
+                          d={arcPath(
+                            c,
+                            c,
+                            R + SW / 2 + 3,
+                            0,
+                            Math.min(1, r.limit.v / r.scale),
+                          )}
+                        />
                       )}
-                      stroke={`url(#${gid}${j})`}
-                      strokeWidth={SW}
-                    />
-                  ))}
+                    </>
+                  )}
+                  {r.parts.map((q, j) => {
+                    const d = arcPath(
+                      c,
+                      c,
+                      R,
+                      q.g0 / r.scale + (j ? cut / 2 : 0),
+                      Math.max(q.g0 / r.scale, q.g1 / r.scale - cut / 2),
+                    );
+                    return (
+                      <g key={q.key + j}>
+                        <path
+                          className={partClass(q)}
+                          d={d}
+                          stroke={`url(#${gid}${j})`}
+                          strokeWidth={SW}
+                        />
+                        {/* still to eat: the previsto's hatch over it (VIS-22, Q-242 (a)) */}
+                        {q.planned && (
+                          <path
+                            className="k-ring-part hatch"
+                            d={d}
+                            stroke={`url(#${gid}h)`}
+                            strokeWidth={SW}
+                          />
+                        )}
+                      </g>
+                    );
+                  })}
                 </svg>
               }
-              num={<NumUnit v={F.num(Math.round(r.v), "g")} className="k-ring-v" />}
+              num={
+                // with something planned, a small «→» over the number (FD-34, Q-242 (a))
+                <NumUnit
+                  v={F.num(Math.round(r.v), "g")}
+                  className={"k-ring-v" + (r.ahead > 0 ? " ahead" : "")}
+                />
+              }
             />
             {/* the range row only where some macro has one: never an empty tile (rule 04) */}
             {ranged && (

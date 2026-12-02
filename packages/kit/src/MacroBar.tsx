@@ -31,7 +31,7 @@ const PIECE_H = 24;
 const STRIP_H = 4;
 
 /** Animates toward 1 when `open`, toward 0 when not; at once under reduced motion. */
-function useMorph(open: boolean) {
+export function useMorph(open: boolean) {
   const [t, setT] = useState(open ? 1 : 0);
   const tRef = useRef(t);
   useEffect(() => {
@@ -155,11 +155,12 @@ export function MacroBar({
                 {r.parts.map((q, j) => (
                   <i
                     key={q.key + j}
-                    className="k-mbar-part"
+                    // still to eat: the previsto's hatch over its colour (VIS-22, Q-242 (a))
+                    className={"k-mbar-part" + (q.planned ? " plan" : "")}
                     style={{
                       left: Math.round(q.g0 * s.k * 10) / 10,
                       width: Math.max(0, Math.round((q.g1 - q.g0) * s.k * 10) / 10 - 1),
-                      background: partFill(q),
+                      backgroundColor: partFill(q),
                     }}
                   />
                 ))}

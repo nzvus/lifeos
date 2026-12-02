@@ -21,6 +21,10 @@
   /* bars, cells, seams (bars-study §23.3) */
   --r-bar: 2px;
   --r-mark: 4px;
+  /* one look for every small tile — a chart's head, a day's fact (his 2 Dec «tutte le tile lo
+     stesso kit… padding, ombre») */
+  --tile-r: 6px;
+  --tile-bg: color-mix(in srgb, var(--ink) 7%, transparent);
   --r-control: 8px;
   --r-row: 12px;
   --r-card: 16px;
@@ -8614,9 +8618,7 @@ body > .k-page {
 .k-at .axis {
   position: absolute;
   inset: auto 0 2px 0;
-  display: flex;
-  justify-content: space-between;
-  padding: 0 4px;
+  height: 1.3em;
   font-size: var(--fs-b4);
   color: var(--muted);
 }
@@ -9406,7 +9408,7 @@ body > .k-page {
   color: var(--warn);
 }
 /* open, the instrument grown in place under the head: one tile across, shorter than a grid's */
-.k-zones > .k-bars > .k-at.k-dose {
+.k-zones > .k-bars > .k-atw > .k-at.k-dose {
   min-height: 96px;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -9460,7 +9462,7 @@ body > .k-page {
   fill: color-mix(in srgb, var(--g) 52%, transparent);
 }
 /* the water grown (§276): words on top, the week's glasses in their own strip under them */
-.k-box.bands .k-bars > .k-at.k-dose.g-glasses {
+.k-box.bands .k-bars > .k-atw > .k-at.k-dose.g-glasses {
   min-height: 0;
   padding-bottom: 56px;
 }
@@ -9475,19 +9477,23 @@ body > .k-page {
   color: var(--warn);
 }
 /* a grown line with nothing under it (a weigh-in, §277): the strip still under the words */
-.k-box.bands .k-bars > .k-at.k-dose.g-ground:not(:has(.k-at-under)) {
+.k-box.bands .k-bars > .k-atw > .k-at.k-dose.g-ground:not(:has(.k-at-under)) {
   padding-bottom: 60px;
 }
-.k-box.bands .k-bars > .k-at.k-dose.g-ground:not(:has(.k-at-under)) .k-at-ground {
+.k-box.bands
+  .k-bars
+  > .k-atw
+  > .k-at.k-dose.g-ground:not(:has(.k-at-under))
+  .k-at-ground {
   top: auto;
   bottom: 6px;
 }
 /* a night grown (§280): the words, then the nights' threads and their hours in a strip under them */
-.k-box.bands .k-bars > .k-at.k-dose.g-threads {
+.k-box.bands .k-bars > .k-atw > .k-at.k-dose.g-threads {
   min-height: 0;
   padding-bottom: 84px;
 }
-.k-box.bands .k-bars > .k-at.k-dose.g-threads .k-at-ground {
+.k-box.bands .k-bars > .k-atw > .k-at.k-dose.g-threads .k-at-ground {
   top: auto;
   bottom: 4px;
   height: 78px;
@@ -11025,31 +11031,142 @@ body > .k-page {
 }
 
 /* ---------- VIS-115: a thing's lines over time, 7 · 30 · 90 at its left ---------- */
+/* Trend's base (his Q-250 (a), 2 Dec): ChartHead's row over the window column and the chart;
+   the icon's tile as wide as the column under it */
 .k-trend {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 4px 6px;
+}
+.k-chead {
   display: flex;
-  gap: 6px;
-  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.k-trend > .k-chead {
+  grid-column: 1 / -1;
+}
+.k-chead > * {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  /* one height in a row: every tile stretches to the tallest (his 2 Dec «non allineate») */
+  height: auto;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--tile-r);
+  background: var(--tile-bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.k-chead > .k-chead-icon {
+  flex: none;
+  width: 22px;
+}
+/* the value: never cut, it grows into the row's room (rule 04) */
+.k-chead > .k-chead-val {
+  flex: 2 0 auto;
+  min-width: auto;
+  justify-content: flex-start;
+  padding: 0 8px;
+}
+.k-chead-val > b {
+  font: 700 var(--fs-b1) var(--font-display);
+}
+.k-chead-val > span {
+  color: var(--muted);
+}
+.k-chead-val > i {
+  font-style: normal;
+  font-weight: 700;
+}
+.k-chead-val.good > b,
+.k-chead-val.good > i {
+  color: var(--herb);
+}
+.k-chead-val.warn > b,
+.k-chead-val.warn > i {
+  color: var(--warn);
+}
+.k-chead-val.bad > b,
+.k-chead-val.bad > i {
+  color: var(--tomato);
+}
+/* a chart's sentence (Andamento's say): a tile of two lines at most (rule 04), never cut to one */
+.k-chead > .k-chead-say {
+  /* from its own width: a short word stays on the row, a long line takes a row of its own
+     rather than lose its end */
+  flex: 1 1 auto;
+  padding: 2px 8px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.2;
+}
+/* two lines at most (rule 04), the tile centring them */
+.k-chead-say > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.k-chead-say.good {
+  color: var(--herb);
+}
+.k-chead-say.warn {
+  color: var(--warn);
+}
+.k-chead-say.bad {
+  color: var(--tomato);
+}
+.k-chead > .k-chead-lv {
+  flex: none;
+  gap: 3px;
+  padding: 0 6px;
+}
+.k-chead-line {
+  cursor: pointer;
+}
+.k-chead-line > i {
+  width: 16px;
+  height: 0;
+  border-top: 2px solid var(--lc);
+}
+.k-chead-line.dashed > i {
+  border-top-style: dashed;
+}
+.k-chead-line[aria-pressed="true"] {
+  /* a line lit in its colour; a switch with no line (the hours' ritmo · saldo) keeps its tile */
+  background: color-mix(in srgb, var(--lc, var(--ink)) 30%, transparent);
 }
 .k-trendwins {
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
+/* the window numbers turned, read upwards, in the column's width */
 .k-trendwins > .k-chip {
   flex: 1 1 0;
-  width: 34px;
-  min-width: 34px;
+  width: 22px;
+  min-width: 22px;
   height: auto;
+  min-height: 0;
   padding: 0;
   display: grid;
   place-items: center;
-  border-radius: 8px;
-  font: 600 13px var(--font-display);
+  border-radius: 6px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font: 600 11px var(--font-display);
 }
 .k-trendbox {
-  flex: 1;
   min-width: 0;
-  padding: 6px 8px;
+  padding: 4px 6px;
   border-radius: 8px;
   background:
     linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent), transparent 55%),
@@ -11058,32 +11175,6 @@ body > .k-page {
 }
 .k-trendbox > svg {
   display: block;
-}
-.k-trendkey {
-  display: flex;
-  justify-content: space-around;
-  margin-bottom: 4px;
-}
-.k-trendkey > button {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 4px;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: 12px;
-  color: var(--ink);
-  cursor: pointer;
-}
-.k-trendkey > button[aria-pressed="true"] {
-  text-decoration: underline;
-}
-.k-trendkey > button > i {
-  width: 12px;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--lc);
 }
 .k-trend .l0 {
   --lc: var(--muscle-back);
@@ -11441,5 +11532,621 @@ button.k-ring-sq {
 @media (prefers-reduced-motion: reduce) {
   .k-ring-part {
     transition: none;
+  }
+}
+
+/* ---------- The day's card pieces (W-47 round 6; PRD-23, MOD-65, VIS-64, VIS-75, VIS-103) ---------- */
+/* EnergyBars: two bars in the macro bar's piece look, a full row each */
+.k-ebars {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.k-ebar {
+  width: 100%;
+}
+.k-ebar .k-mbar-part {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.k-ebar .k-mbar-in {
+  z-index: 2;
+}
+/* an icon on a coloured part: white, or it vanishes into it */
+.k-ebar-ic {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  color: white;
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.55));
+}
+.k-ebar-ic .k-glyph {
+  width: 11px;
+  height: 11px;
+}
+.k-ebar-sd {
+  font-weight: 500;
+  color: var(--muted);
+}
+.k-ebar-gap {
+  margin-left: 4px;
+}
+.k-ebar-notch {
+  position: absolute;
+  top: 0;
+  bottom: 4px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+  z-index: 1;
+}
+.k-ebar-sofar {
+  position: absolute;
+  top: 8px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--ink);
+  z-index: 1;
+}
+.k-ringbar {
+  min-width: 0;
+}
+
+/* DayHours: cells — icons at the left, the hours on top, the chart, the lanes */
+.k-hours {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  grid-template-rows: auto 20px auto;
+  gap: 4px;
+}
+.k-hours > .k-chead {
+  grid-column: 1 / -1;
+}
+.k-hours-icons {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.k-hours-ic,
+.k-hours-clock,
+.k-hours-grid {
+  border-radius: 8px;
+  background:
+    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent), transparent 55%),
+    color-mix(in srgb, var(--ink) 7%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.k-hours-ic {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.k-hours-ic .k-glyph {
+  width: 13px;
+  height: 13px;
+}
+.k-hours-clock {
+  position: relative;
+  font-size: var(--fs-b4);
+  color: var(--muted);
+}
+.k-hours-clock > span {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+/* the reading's tile keeps its drawing and its word, the «stima» gives way */
+.k-chead > .k-hours-mode {
+  flex: none;
+  padding: 0 8px;
+}
+.k-hours-mode svg {
+  width: 16px;
+  height: 16px;
+}
+.k-hours-mode .in {
+  fill: none;
+  stroke: var(--moment-breakfast);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.k-hours-mode .out {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.4;
+  stroke-dasharray: 2 2;
+}
+.k-hours-grid {
+  position: relative;
+  overflow: hidden;
+}
+.k-hours-grid > svg {
+  display: block;
+}
+.k-hours-grid .grid {
+  stroke: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.k-hours-grid .axis {
+  stroke: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+.k-hours-grid .ahead {
+  opacity: 0.35;
+}
+.k-hours-grid .now {
+  stroke: var(--ink);
+  stroke-dasharray: 2 2;
+}
+.k-hours-grid .meal {
+  stroke: var(--sheet);
+  stroke-width: 1.5;
+}
+.k-hours-grid .lane {
+  fill: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.k-hours-grid .span {
+  fill: var(--fam);
+}
+.k-hours-grid .level {
+  fill: var(--fam);
+  opacity: 0.8;
+}
+.k-hours-grid .mark {
+  stroke: color-mix(in srgb, var(--ink) 50%, transparent);
+  stroke-dasharray: 2 2;
+}
+.k-hours-grid .sd {
+  fill: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.k-hours-grid .spent {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.k-hours-grid .gapl {
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.k-hours-bal {
+  position: absolute;
+  top: 4px;
+  transform: translateX(-50%);
+  font-size: var(--fs-b4);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-shadow:
+    0 0 3px var(--sheet),
+    0 0 2px var(--sheet);
+}
+
+/* SmallFacts: two small tiles side by side; one grown takes the row, the other under it */
+/* thin lines that take their own width and fill their row (rule 04), never a word cut */
+.k-sfacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.k-sfacts > * {
+  flex: 1 1 auto;
+}
+.k-sfacts > .k-sfact-grown {
+  flex-basis: 100%;
+}
+/* each as wide as it needs (his Q-252 (a): «non ha senso mantenerle tutte della stessa
+   lunghezza»); two share a row only when both fit */
+.k-sfacts > .k-sfact {
+  flex: 0 1 auto;
+}
+.k-sfact > .k-glyph {
+  flex: none;
+}
+.k-sfact {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  /* thin (his 2 Dec: «molto molto più sottili», Q-252 (a)): one line, icon · number · word,
+     as wide as it needs, two in a row when both fit */
+  min-height: 28px;
+  padding: 2px 4px 2px 8px;
+  border: 0;
+  border-radius: var(--tile-r);
+  background: var(--tile-bg);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.k-sfact > b {
+  font-family: var(--font-display);
+  font-size: var(--fs-b1);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.k-sfact > span {
+  font-size: var(--fs-b4);
+  color: var(--muted);
+}
+.k-sfact > .k-glyph {
+  flex: none;
+}
+/* creatina: its level a fill from the left, behind the line */
+/* a level on the tile's floor, never a wash over it: a part-filled background reads as a
+   highlight cut short (his 2 Dec «taglia le selezioni») */
+.k-sfact-liquid {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  z-index: -1;
+  border-radius: 0 2px 2px 0;
+  background: var(--fam);
+  transition: width var(--t-box) var(--ease);
+}
+.k-sfact-dial {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+.k-sfact-dial .trk {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 12%, transparent);
+  stroke-width: 5;
+}
+.k-sfact-dial .tick {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+.k-sfact-dial .usual {
+  fill: none;
+  stroke: var(--heat-good);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.k-sfact-dial .night {
+  fill: none;
+  stroke: var(--heat-fair);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.k-sfact-dial .night.ok {
+  stroke: var(--heat-good);
+}
+.k-sfact-grown {
+  cursor: pointer;
+}
+/* WeatherTile: the temperature and its word, the sun on its arc inside the tile */
+.k-wxt {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  column-gap: 8px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, var(--sky-b, var(--ink)) 14%, transparent);
+  box-shadow: inset 2px 0 0
+    color-mix(in srgb, var(--sky-a, var(--muted)) 80%, transparent);
+  cursor: pointer;
+}
+.k-wxt:focus-visible {
+  outline: 2px solid var(--ink);
+}
+.k-wxt > b {
+  font-family: var(--font-display);
+  font-size: var(--fs-d4);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.k-wxt > span {
+  font-size: var(--fs-b4);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.k-wxt-arc {
+  width: 40px;
+  height: 20px;
+}
+.k-wxt-arc .path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 25%, transparent);
+  stroke-dasharray: 2 2;
+}
+.k-wxt-arc .sun {
+  fill: var(--macro-carbs);
+}
+.k-wxt-arc .moon {
+  fill: color-mix(in srgb, var(--ink) 80%, var(--sheet));
+}
+.k-wxt-wrap.open {
+  grid-column: 1 / -1;
+}
+.k-wxt-panel {
+  margin-top: 8px;
+}
+/* The day's card without levels (W-47 task 4): its head, the bars' tap, the hours grown. */
+.k-dc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* the title takes all the row the weather tile leaves (his 2 Dec: «deve prendere tutto lo spazio
+   che può»; rule 04); wrapped, each fills its own row */
+.k-dc-head > .k-dc-title {
+  flex: 1000 1 auto;
+}
+.k-dc-head > :not(.k-dc-title) {
+  flex: 1 1 auto;
+}
+.k-dc-head > .k-wxt-wrap.open {
+  flex-basis: 100%;
+}
+/* the title in its tile, as tall as the weather tile beside it (his Q-246 (a), rule 04) */
+.k-dc-title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  gap: 8px;
+  padding: 0 14px;
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  backdrop-filter: blur(6px);
+  color: var(--muted);
+}
+.k-dc-title > span {
+  font-family: var(--font-display);
+  font-size: var(--fs-d3);
+  font-weight: 700;
+  color: var(--ink);
+}
+.k-dc-hit {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+.k-dc-hit:focus-visible {
+  outline: 2px solid var(--ink);
+  border-radius: var(--r-control);
+}
+.k-dc-hours {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* the hours: what is still to eat hatched (VIS-22), the eating curves' «stima» word */
+.k-hours .hatch {
+  fill: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.k-hours {
+  position: relative;
+}
+/* «stima» a provenance pill (VIS-23), never free text (rule 04) */
+/* a part still to eat: the previsto's hatch over its colour (VIS-22) */
+.k-mbar-part.plan {
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--ink) 45%, transparent) 0 2px,
+    transparent 2px 5px
+  );
+}
+/* the rings: a part still to eat hatched (VIS-22); zuccheri and saturi in red on their ring (Q-243) */
+.k-ring-hatch {
+  fill: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.k-ring-limit {
+  fill: none;
+  stroke: var(--heat-bad);
+  stroke-opacity: 0.3;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.k-ring-limit.on {
+  stroke-opacity: 0.75;
+  stroke-width: 3;
+}
+.k-ring-limit.over {
+  stroke-opacity: 1;
+}
+/* a second measure in a ground (the waist beside the weight): dashed, its word at the top left */
+.k-at .second {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.6;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+}
+.k-at .secondlb {
+  position: absolute;
+  left: 8px;
+  top: 4px;
+  font-size: var(--fs-b4);
+  color: var(--muted);
+}
+/* creatina grown in the day card: its tank thin (his 2 Dec: «anche quando sono molto estese… molto
+   più sottili») */
+.k-sfacts .k-at.g-tank {
+  min-height: 88px;
+}
+/* eaten + planned: a small «→» above the ring's number (FD-34) */
+.k-ring-v.ahead::before {
+  content: "→";
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 26px);
+  transform: translateX(-50%);
+  font-size: var(--fs-b3);
+  font-weight: 600;
+  color: var(--ink);
+}
+/* a fact shut as A (his §8, Q-250 (a)): the number and its arrow in its quality's colour, its
+   chart in a chip at the right, the Elenco mini voto's size (VIS-43) */
+.k-sfact > b.good,
+.k-sfact-arrow.good {
+  color: var(--herb);
+}
+.k-sfact > b.warn,
+.k-sfact-arrow.warn {
+  color: var(--warn);
+}
+.k-sfact-arrow {
+  font-style: normal;
+  font-weight: 700;
+}
+.k-sfact-spark {
+  /* one size in every fact so the charts read alike (Q-252 (a)); the word gives way first */
+  flex: none;
+  box-sizing: border-box;
+  width: 60px;
+  margin-left: auto;
+  display: grid;
+  padding: 3px 5px;
+  height: 20px;
+  margin-left: auto;
+  border-radius: var(--r-mark);
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.k-sfact-spark svg {
+  width: 100%;
+  height: 14px;
+  overflow: visible;
+}
+.k-sfact-spark path,
+.k-sfact-spark line,
+.k-sfact-spark rect {
+  vector-effect: non-scaling-stroke;
+}
+.k-sfact-spark path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.k-sfact-spark.good path {
+  stroke: var(--herb);
+}
+.k-sfact-spark.warn path {
+  stroke: var(--warn);
+}
+.k-sfact-spark .bd {
+  stroke: var(--ink);
+  stroke-opacity: 0.45;
+  stroke-dasharray: 2 2;
+}
+/* the word the one part that gives way, never the number, its arrow or its chip (320) */
+.k-sfact > span:not([class]) {
+  flex: 0 100 auto;
+}
+.k-sfact > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.k-sfact > b,
+.k-sfact-arrow {
+  flex: none;
+}
+/* Andamento under the time charts' one head (Q-250 (a)): the head a row over its tile, as
+   Trend's; the tile below keeps the place and padding each instrument was tuned to */
+.k-atw {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.k-atw.wide {
+  grid-column: 1 / -1;
+}
+.k-atw > .k-at {
+  flex: 1 1 auto;
+}
+/* the dots beside the value, the line after them: when it wraps, the line takes the next row */
+.k-chead > .k-chead-say {
+  order: 2;
+}
+.k-at .k-chead-lv .lvname {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fam);
+}
+
+/* Andamento's tiles no longer hold its words (Q-250 (a)): the space kept for them goes, the
+   instrument takes the tile and the tile shrinks to it (his 2 Dec «spreca tantissimo spazio») */
+.k-atw > .k-at {
+  min-height: 0;
+}
+.k-atw > .k-at.g-ground {
+  min-height: 96px;
+}
+.k-atw > .k-at.g-ground .k-at-ground {
+  top: 6px;
+  bottom: 6px;
+}
+.k-atw > .k-at.g-threads {
+  min-height: 102px;
+}
+.k-atw > .k-at.g-threads .k-at-ground {
+  /* the nights, their usual bands and their hours on one inset, off the tile's edges */
+  left: 8px;
+  right: 8px;
+  top: 6px;
+}
+.k-atw > .k-at.g-threads:has(.k-at-under) .k-at-under {
+  margin-top: 102px;
+}
+/* the glasses close to their tile's edges (his 2 Dec «spaziare di meno ai contorni»): 6 above
+   and at the sides, the day letters under them */
+.k-atw > .k-at.g-glasses,
+.k-box.bands .k-bars > .k-atw > .k-at.k-dose.g-glasses {
+  min-height: 60px;
+  padding-bottom: 0;
+}
+.k-atw > .k-at.g-glasses .glasses {
+  left: 6px;
+  right: 6px;
+  bottom: 18px;
+}
+/* the head's icon as wide as the column under it: the hours' icons */
+.k-hours > .k-chead > .k-chead-icon {
+  width: 28px;
+}
+.k-atw > .k-at.g-tank {
+  min-height: 96px;
+}
+/* each hour label at its place on the nights' window (the window fitted to the nights) */
+.k-at .axis > span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.k-at .axis > span:first-child,
+.k-at .axis > span.end {
+  transform: none;
+}
+/* a word cut to «2…» says nothing (rule 04): where the row has no room (320), a fact with its
+   chart keeps its icon, its number and its chart */
+@media (max-width: 340px) {
+  .k-sfact:has(.k-sfact-spark) > span:not([class]) {
+    display: none;
   }
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { DayItem } from "@/core/day";
 import { kindRegistry } from "@/core/kinds";
 import { F } from "@lifeos/kit";
-import { intakeDose, type CompoundContext } from "./compounds";
+import { creatineTrend, intakeDose, type CompoundContext } from "./compounds";
 
 const reg = kindRegistry();
 const item = (kind: string, lines: DayItem["lines"]): DayItem => ({
@@ -94,5 +94,26 @@ describe("an assunzione's dose is its instrument (§273; Q-33, ATT-64, FD-65, FO
       intakeDose(item("meal", [line("latte", "200", { kcal: "46" })]), c),
     ).toBeNull();
     expect(intakeDose(item("intake", [line("acqua", "200")]), c)).toBeNull();
+  });
+});
+
+describe("Creatine's stores on Trend (Q-250 (a))", () => {
+  const st = {
+    stores: 0.97,
+    trend: "up" as const,
+    sinceDose: 0,
+    history: [0.5, 0.7, 0.9, 0.97],
+  };
+  it("one point a day up to the day, in %, full a band; the stores and their arrow at the head", () => {
+    const t = creatineTrend(st, "2026-11-30");
+    expect(t.days).toEqual(["2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30"]);
+    expect(t.lines[0]!.values).toEqual([50, 70, 90, 97]);
+    expect(t.lines[0]!.band).toEqual([100, 100]);
+    expect(t.head).toEqual({ value: "97", unit: "%", arrow: "up", tone: "good" });
+  });
+  it("running empty is a warning", () => {
+    expect(creatineTrend({ ...st, trend: "empty" }, "2026-11-30").head!.tone).toBe(
+      "warn",
+    );
   });
 });

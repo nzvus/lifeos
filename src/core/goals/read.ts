@@ -73,8 +73,26 @@ export async function readNumbers(
   from: IsoDate,
   to: IsoDate,
 ): Promise<{ day: IsoDate; n: number }[]> {
+  return (await readNumberFields(db, owner, kind, [field], from, to))[field] ?? [];
+}
+
+/** Several numeric fields of a kind's done entries in one read (the weight and the waist of the
+ * weigh-ins: the page's reads only shrink, PRD-31), each field its own list. */
+export async function readNumberFields(
+  db: Db,
+  owner: Owner,
+  kind: string,
+  fields: readonly string[],
+  from: IsoDate,
+  to: IsoDate,
+): Promise<Record<string, { day: IsoDate; n: number }[]>> {
   const rows = await db
-    .select({ day: entries.day, num: entryValues.num, at: entries.startAt })
+    .select({
+      day: entries.day,
+      field: entryValues.field,
+      num: entryValues.num,
+      at: entries.startAt,
+    })
     .from(entries)
     .innerJoin(
       entryValues,
@@ -88,18 +106,23 @@ export async function readNumbers(
         isNull(entries.deletedAt),
         gte(entries.day, from),
         lte(entries.day, to),
-        eq(entryValues.field, field),
+        inArray(entryValues.field, [...fields]),
       ),
     );
-  const read = rows.flatMap((r) =>
-    r.num === null ? [] : [{ day: r.day, n: Number(r.num), at: r.at?.getTime() ?? null }],
+  const fieldsOf = kindRegistry().get(kind).fields;
+  return Object.fromEntries(
+    fields.map((field) => {
+      const read = rows.flatMap((r) =>
+        r.field !== field || r.num === null
+          ? []
+          : [{ day: r.day, n: Number(r.num), at: r.at?.getTime() ?? null }],
+      );
+      const bare = ({ day, n }: (typeof read)[number]) => ({ day, n });
+      // a running total's readings (passi, BD-40) are one number a day: never one row each
+      const running = fieldsOf.some((f) => f.key === field && f.running);
+      return [field, (running ? totalByDay(read) : read).map(bare)];
+    }),
   );
-  const bare = ({ day, n }: (typeof read)[number]) => ({ day, n });
-  // a running total's readings (passi, BD-40) are one number a day: never one row each
-  const running = kindRegistry()
-    .get(kind)
-    .fields.some((f) => f.key === field && f.running);
-  return (running ? totalByDay(read) : read).map(bare);
 }
 
 /** Minutes of a kind's done intervals whose choice field is `text`, from `from` to `to`. */

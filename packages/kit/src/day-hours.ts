@@ -1,0 +1,101 @@
+/**
+ * The day's hours, pure (W-47 round 5–6; VIS-64, VIS-103, MOD-65): sampled every 10 minutes, the
+ * consumo's pieces as rates (kcal/h, stacked below the axis) and the eaten as each pasto's energy
+ * arriving over time (his Q-240 (a), 2 Dec: round 6's curve back, a «stima» until the absorption
+ * model lands — proposal §3 fault 4): a 10-minute lag, then a gamma curve whose time constant grows
+ * with the pasto's kcal (≈ 2,5 kcal a minute leaving the stomach, Hunt & Stubbs 1975's order), so a
+ * big meal arrives later and longer. Totals = parts: each pasto's curve reaches its kcal.
+ */
+import { MACRO_KEYS } from "./energy";
+
+export const STEP_MIN = 10;
+
+/** The minutes sampled, from `from` to `to` (both in). */
+export function samples(from: number, to: number, step = STEP_MIN): number[] {
+  const M: number[] = [];
+  for (let m = from; m < to; m += step) M.push(m);
+  M.push(to);
+  return M;
+}
+
+/** A running total read at minute `m`, straight between its points, flat past its ends. */
+export function valueAt(pts: readonly (readonly [number, number])[], m: number): number {
+  if (pts.length === 0) return 0;
+  if (m <= pts[0]![0]) return pts[0]![1];
+  for (let i = 1; i < pts.length; i++) {
+    const [b, kb] = pts[i]!;
+    if (b >= m) {
+      const [a, ka] = pts[i - 1]!;
+      return ka + ((kb - ka) * (m - a)) / (b - a || 1);
+    }
+  }
+  return pts.at(-1)![1];
+}
+
+/** A running total's rate at each sample, kcal/h (the first sample takes the second's). */
+export function rates(totals: number[], M: number[]): number[] {
+  return totals.map((_, i) => {
+    const j = Math.max(1, i);
+    const dm = M[j]! - M[j - 1]! || 1;
+    return ((totals[j]! - totals[j - 1]!) / dm) * 60;
+  });
+}
+
+export type Meal = {
+  m: number;
+  kcal: number;
+  c: string;
+  mk?: Record<string, number>;
+  /** Still to eat: hatched (VIS-22, his Q-242 (a)). */
+  planned?: boolean;
+};
+
+/** The lag before a pasto's energy arrives, minutes. */
+const LAG = 10;
+/** How much of a pasto has arrived by minute `m` (0…1): a gamma(2) curve after the lag. */
+export function arrived(q: Pick<Meal, "m" | "kcal">, m: number): number {
+  const t = m - q.m - LAG;
+  if (t <= 0 || q.kcal <= 0) return 0;
+  const tau = Math.max(25, q.kcal / 5);
+  return 1 - Math.exp(-t / tau) * (1 + t / tau);
+}
+
+/** The eaten as layers of running totals: one per pasto, or one per macro (each pasto's kcal
+ * split by its macros' share) with the picked one lit. */
+export function eatenLayers(
+  meals: Meal[],
+  M: number[],
+  macro: string | null,
+): { key: string; c: string; dim: boolean; planned: boolean; c2: number[] }[] {
+  if (macro === null)
+    return meals.map((q, j) => ({
+      key: "p" + j,
+      c: q.c,
+      dim: false,
+      planned: !!q.planned,
+      c2: M.map((m) => q.kcal * arrived(q, m)),
+    }));
+  const share = (q: Meal, k: string) => {
+    const tot = Object.values(q.mk ?? {}).reduce((a, b) => a + b, 0);
+    return tot ? (q.mk?.[k] ?? 0) / tot : 0;
+  };
+  return MACRO_KEYS.map((k) => ({
+    key: k,
+    c: `var(--macro-${k})`,
+    dim: macro !== k && macro !== "all",
+    planned: false,
+    c2: M.map((m) => meals.reduce((a, q) => a + q.kcal * arrived(q, m) * share(q, k), 0)),
+  }));
+}
+
+/** Layers stacked from zero: each its low and high edge at every sample. */
+export function stacked(layers: number[][]): { lo: number[]; hi: number[] }[] {
+  const n = layers[0]?.length ?? 0;
+  let acc = Array.from({ length: n }, () => 0);
+  return layers.map((l) => {
+    const lo = acc;
+    const hi = acc.map((a, i) => a + l[i]!);
+    acc = hi;
+    return { lo, hi };
+  });
+}

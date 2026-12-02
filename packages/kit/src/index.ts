@@ -54,6 +54,22 @@ export { fitScale, FIT_FLOOR } from "./fit";
 export { PartsBand } from "./PartsBand";
 export { MacroRings, type RingEditor } from "./MacroRings";
 export { MacroBar } from "./MacroBar";
+export { EnergyBars, BarPiece } from "./EnergyBars";
+export { RingBar } from "./RingBar";
+export { DayHours, type DayHoursData, type DayLane } from "./DayHours";
+export { SmallFacts, SleepDial, type SmallFactData, type FactDraw } from "./SmallFact";
+export { DayCard, type DayCardData } from "./DayCard";
+export { WeatherTile } from "./WeatherTile";
+export {
+  balanceTone,
+  energyGeo,
+  eatenParts,
+  spentParts,
+  eatenStrip,
+  spendStrip,
+  type EnergyData,
+  type EnergyPasto,
+} from "./energy";
 export { KcalTile } from "./KcalTile";
 export { PageSwipe, pageSwipeTo, PAGE_SWIPE_PX } from "./PageSwipe";
 export { type BoxDetails } from "./meal-doors";
@@ -83,6 +99,7 @@ export { Field, type FieldOption, type FieldProps } from "./Field";
 export { KCAL, MICRO, Nutrients } from "./Nutrients";
 export { Voto, VotoBars, type CriteriaData, type CriteriaFilter } from "./Voto";
 export { Trend, type TrendData } from "./Trend";
+export { ChartHead, type ChartHeadValue } from "./ChartHead";
 export { Forms, type FormItem, type FormLook } from "./Forms";
 export { MeasureTree, MeasureDays, type MNode } from "./MeasureTree";
 export { MeasureView, measureLabel, type MeasureViewSpec } from "./MeasureView";

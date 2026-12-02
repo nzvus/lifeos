@@ -76,6 +76,7 @@ describe("Cube (PAT-106)", () => {
       lines: [],
       windows: [90],
       words: { window: "", chart: "" },
+      glyph: { fam: "train" },
     };
     expect(
       firstCut({
@@ -200,6 +201,7 @@ describe("Cube (PAT-106)", () => {
       ],
       windows: [7, 30, 90],
       words: { window: "ultimi {n} giorni", chart: "nel tempo" },
+      glyph: { fam: "train" },
     };
     const html = renderToStaticMarkup(
       <Cube

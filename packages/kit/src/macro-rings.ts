@@ -47,6 +47,17 @@ export type Ring = {
   /** The colour of its state: the zone's, else ink. */
   tone: string;
   color: string;
+  /** Grams still to eat, inside `v` (the number then reads «→», FD-34, his Q-242 (a)). */
+  ahead: number;
+  /** A «less is better» limit drawn on this ring (zuccheri on carbs, saturi on fat; his Q-226,
+   * Q-243 (a)): its grams eaten + planned and its limit. */
+  limit: { key: "sugars" | "sat"; v: number; t: number } | null;
+};
+
+/** Which limit rides on which ring (Q-243 (a)). */
+const LIMIT_ON: Partial<Record<MacroKey, "sugars" | "sat">> = {
+  carbs: "sugars",
+  fat: "sat",
 };
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -125,8 +136,16 @@ export function macroRings(
       reached: level === "good",
       tone: level ? `var(--heat-${level})` : "var(--ink)",
       color: MACRO_COLOR[m.key],
+      ahead: planned,
+      limit: limitOn(d, m.key),
     };
   });
+}
+
+function limitOn(d: NutrientsData, k: MacroKey): Ring["limit"] {
+  const key = LIMIT_ON[k];
+  const l = key && d.limits?.find((x) => x.key === key);
+  return key && l && l.t > 0 ? { key, v: l.v + (l.planned ?? 0), t: l.t } : null;
 }
 
 function sum(m: Record<string, number> | undefined) {

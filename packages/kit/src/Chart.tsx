@@ -100,7 +100,7 @@ export function chartGeometry(type: "trend" | "bars", d: ChartData) {
           }))
         : [],
     aria:
-      d.x.map((t, i) => t + " " + f(d.y[i]!) + " " + d.unit).join(", ") +
+      d.x.map((t, i) => t + " " + f(d.y[i]!) + " " + F.unit(d.unit)).join(", ") +
       (trend ? "; trend da " + f(trend[0]!) + " a " + f(trend[n - 1]!) : ""),
   };
 }

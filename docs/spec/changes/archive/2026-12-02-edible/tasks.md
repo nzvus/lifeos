@@ -6,4 +6,4 @@
 4. [x] The field, ORCA rows, the tile; photo at 360.
 5. [x] `scripts/edible-share.ts`: dry run on the 30 Nov export (2 righe), `--write` on a copy (twice:
    the second writes nothing).
-6. [ ] **His:** `npm run edible:share -- --email <his email>` then `--write`, on production.
+6. [x] **His:** (done 2 Dec: Clementine 77 % + 5 righe; the dry run after #443: «nothing to do») `npm run edible:share -- --email <his email>` then `--write`, on production.

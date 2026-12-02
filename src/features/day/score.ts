@@ -10,6 +10,7 @@
  */
 import { criterionPart } from "@/i18n/judgements";
 import { F, type AndamentoData, type BoxEntry } from "@lifeos/kit";
+import { weightTrend } from "./weight-trend";
 import { dayMinute, type DayItem, type FoodTargets } from "@/core/day";
 import { lineEstimates } from "@/core/food/kinds";
 import {
@@ -602,76 +603,9 @@ export function weighGrown(
   // a weigh-in is the voce that carries a weight (its misura, ATT-28): no type-key compare
   if (num(w.values["weightKg"]) === null || !done(w) || !ctx.weighings || !ctx.weightGoal)
     return null;
-  const p = weightProgress(ctx.weighings, ctx.weightGoal, ctx.date);
-  if (!p || p.done === null) return null;
-  const series = ctx.weighings.filter(
-    (x) => x.day > addDays(ctx.date, -28) && x.day <= ctx.date,
-  );
-  const smooth = series.map((x) => {
-    const wk = series.filter((y) => y.day > addDays(x.day, -7) && y.day <= x.day);
-    return wk.reduce((a, y) => a + y.kg, 0) / wk.length;
-  });
-  const towards =
-    p.pace !== null && Math.abs(p.pace) >= 0.05
-      ? Math.sign(p.pace) === Math.sign(p.target - p.now)
-      : null;
-  const ahead = p.now + (p.pace ?? 0);
-  const all = [...smooth, p.target, ahead];
-  return {
-    gauge: {
-      share: p.done,
-      label:
-        "verso " + F.num(p.target, "kg") + ": " + F.num(Math.round(p.done * 100), "%"),
-      ...(p.pace !== null && Math.abs(p.pace) >= 0.05
-        ? { trend: p.pace < 0 ? ("down" as const) : ("up" as const) }
-        : {}),
-      ...(towards !== null
-        ? { trendTone: towards ? ("good" as const) : ("warn" as const) }
-        : {}),
-    },
-    at: {
-      fam: "fam-body",
-      name: "Trend",
-      value: F.num(p.now),
-      unit: "kg",
-      // the unit once: «vai a +0,13 · ne servono −0,61 kg/sett.»
-      say: [
-        p.pace !== null ? "vai a " + F.signed(p.pace) : null,
-        p.needed !== null ? "ne servono " + F.signed(p.needed) : null,
-      ]
-        .filter(Boolean)
-        .join(" · ")
-        .concat(p.pace !== null || p.needed !== null ? " kg/sett." : ""),
-      ...(p.onTrack === false ? { tone: "warn" as const } : {}),
-      levels: [
-        {
-          name: "28 giorni",
-          panels:
-            smooth.length > 1
-              ? [
-                  {
-                    p: "ground",
-                    smooth,
-                    lo: Math.min(...all) - 0.4,
-                    hi: Math.max(...all) + 0.4,
-                    goal: p.target,
-                    goalLabel: F.num(p.target, "kg"),
-                    ...(p.pace !== null
-                      ? {
-                          fan: {
-                            steps: Math.max(1, Math.round(smooth.length / 4)),
-                            to: ahead,
-                            spread: 0.4,
-                          },
-                        }
-                      : {}),
-                  },
-                ]
-              : [],
-        },
-      ],
-    },
-  };
+  const t = weightTrend(ctx.weighings, ctx.weightGoal, ctx.date);
+  // the box's fill is the way done: without the goal's start it stays the box it was
+  return t && t.done !== null ? t : null;
 }
 
 /**
@@ -702,11 +636,10 @@ export function sleepGrown(
     before.length >= 3
       ? { bed: mean(before.map((x) => x.bed)), wake: mean(before.map((x) => x.wake)) }
       : null;
-  // an 18-hour window that holds every night: from an hour before the earliest bed
-  const from = Math.max(
-    Math.min(Math.floor(Math.min(...nights.map((x) => x.bed))) - 1, 0),
-    Math.ceil(Math.max(...nights.map((x) => x.wake))) - 18,
-  );
+  // the window fitted to the nights (his 2 Dec «solo da 21 fino a 10»): from the 3-hour mark
+  // an hour or more before the earliest bed, to the hour after the latest wake
+  const from = 3 * Math.floor((Math.min(...nights.map((x) => x.bed)) - 1) / 3);
+  const span = Math.ceil(Math.max(...nights.map((x) => x.wake)) + 0.5) - from;
   const clock = (hrs: number) =>
     F.time(Math.round((((hrs * 60 + 1080) % 1440) + 1440) % 1440));
   const at = (d: Date) => F.time(localParts(d, ctx.clock.timeZone).minute);
@@ -739,7 +672,10 @@ export function sleepGrown(
                 wake: (usual ?? nights.at(-1)!).wake - from,
                 spread: usual ? 0.5 : 0,
               },
-              axis: [0, 3, 6, 9, 12, 15, 18].map((k) => clock(from + k).slice(0, 2)),
+              span,
+              axis: Array.from({ length: Math.floor(span / 3) + 1 }, (_, k) =>
+                clock(from + 3 * k).slice(0, 2),
+              ),
             },
           ],
         },

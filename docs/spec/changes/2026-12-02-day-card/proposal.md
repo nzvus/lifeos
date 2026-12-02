@@ -111,8 +111,148 @@ Then, its own change: the absorption model (fault 4).
   - **Zuccheri and saturi:** in the carbs ring their part keeps its place; outside the ring, over that part's arc, a thin red arc from 0 to the limit (WHO free sugars ≤ 10 % of kcal; saturi ≤ 10 %), lit when the part passes it — the green range arc's grammar, in red.
   - W-46 is in a refusal loop (6 rounds): the drawing is a **sheet of families first** (design.md 3): this pick is one family; the others from their sources (a periodic strip, Apple Health's vertical bars, a radar, a bead row, a nutrition label's % column, a heat grid).
 - **Q-228** *(a design he has not seen; rule 1)* The micros: (a) **recommended**: the sheet of 6–8 families drawn in the next session on his 30 Nov, the pick above among them, he points at one · (b) straight to the pick above, drawn · (c) he says.
+- **Q-233** *(a design he has not seen; rule 1; found building task 4, 2 Dec)* The card loses its
+  levels (delta VIS-70), but four things live only there today (`day-page.tsx` 680–708, code
+  opened): the goal line («76,3 → 72,3 kg entro…», `DayEnergy`), the cost («≈ 4,60 €»), the
+  action «Ricalcola la settimana», and the limits and micros (`Nutrients` «main»/«rest», whose
+  new form is task 7's sheet). Round 6 hid them without saying so; nothing he sees may go
+  unasked (design.md «what the real screens hold»). (a) **recommended**: goal and cost join
+  sonno and creatina as two more small facts (same tile, a number and its word; grown: the goal
+  its weight chart, the cost its rows); «Ricalcola» at the head of the hours when grown (an
+  action at the head, VIS-110); limits and micros stay as today's rows under the rings until
+  task 7 — drawn as photos first, then built · (b) keep the two levels for these four until task
+  7, the new pieces at level 0 · (c) he says.
+  **His answer, 2 Dec (verbatim, whole):** «Allora, riguardo alla domanda, your call per ora, anche perché non ci abbiamo pensato ancora, ma come dobbiamo pensarci per i micro, se non l'hai già fatto, per altre cose che si rifletteranno poi sulle schede, perché dobbiamo uniformare, no? Per esempio, ci sono dei problemi che ho evidenziato nelle schede nell'Inbox che potrebbero essere riflessi anche nella scheda del giorno generale. Quindi immagino tu debba fare un triage.» — **Taken (a) by his «your call per ora»**, drawn as photos before it is built; what every card shares is settled with the inbox's card remarks (triage first). Undo: a new answer here (nothing built on it yet).
 - **Q-227** *(rule 1)* This plan as the build: (a) **recommended**: as §3–§4, the absorption model
   its own change after · (b) changes he names.
   **Taken 2 Dec by his «yc» (with Q-228 (a)):** Q-227 (a) — the build as §3–§4, the absorption
   model its own change after; Q-228 (a) — the micros as a sheet of 6–8 families before any pick
   is built. Undo: a new answer here; the build's commits revert with git (branch `w47-day-card`).
+
+## 6. The build refused (2 Dec) — the study
+**His words (verbatim, whole):** «Scusami, che cosa hai fatto? Gli altri grafici dove sono? Sono scomparsi, dove li hai messi? Li hai nascosti. E poi non ci siamo, devi ancora fare le altre cose. Ti ho detto che le tile costo, peso, con le cose e creatina sono troppo grosse e ci sono eccessive. Anche quando sono molto estese puoi farle molto più sottili, non danno tante informazioni, non hanno grafici, quindi puoi farle molto molto più sottili. Il sonno ho capito che deve avere la sua versione più estesa. Ti direi che il peso potresti fare in una sua versione estesa l'andamento, mostrare l'andamento nel tempo di quello e anche una linea per le misure, se c'è. Anche del costo la stessa identica cosa. Quando sono più piccole devono essere molto più cioè devono essere molto piccole. E poi non hai fatto ancora la cosa che ti avevo detto dei range degli zuccheri e dei grassi saturi sulle ruote, cioè sui rotori, fare dei così rossi per quanto riguarda. E poi i previsti non si capiscono bene, non le non hai fatto il creato il pattern dei previsti, non li hai messi. E non si vede tutti i range con tutti i valori poi considerati con i previsti, non li hai messi, non li hai creati. Insomma devi rifare tutte queste cose, rivedi le conversazioni precedenti e anche gli artifact precedenti, avevamo costruito già un bel po' di cose e fatto già considerazioni a riguardo.»
+
+**Why it failed (Claude):** built against round 6's photo alone; his answers after it were not gathered (RULES_LOG, 2 Dec), and the build removed what the old levels showed without asking.
+
+### 6.1 What the card showed before (main, code `DayHero` + levels) and where it is now (`w47-kit`)
+| Before | Now | Lost? |
+|---|---|---|
+| L0 the energy curve through the day (eaten steps, the target's pace line, the planned dashed, now) | gone; the hours chart only on a tap of the bars, and without the eating curves (§3 fault 4: dots until the absorption model) | **yes** — the one chart seen at rest |
+| L0 «1.891 / 2.205 kcal», «89 raggiunto» | the eaten bar's «1.891 −740»; the voto strip «89» | the voto's word |
+| L1 each macro's row with its zones ruler; the kcal bar with the consumo | the rings with their range | the zones' grams on each change |
+| L1 the criteria (`Voto`) | the voto strip at the top | no |
+| L1/L2 zuccheri, saturi, sale; vitamine e minerali | the same rows, under the small tiles | no (to become the Skyline, Q-236) |
+| L2 the energy rows (base, giornata, passi, allenamento, digerire, each with ±) + «La settimana in Andamento ›» | the consumo bar's parts (no ± per part); the link at the hours' head | **the ± per part** |
+| L2 the cost: eaten · still to eat · at the day's end | one number «≈ 4,60 €» | **eaten / planned / end** |
+| L2 the goal: «76,8 → 72,3 kg entro… · vai a … ne servono …» | «76,8 → 72,3 kg / entro il 20 dic» | **the pace** |
+| Round 6 hours: each pasto's eating curve (a sketch) | not drawn (§3 fault 4) | **yes** |
+
+### 6.2 His asks after round 6, still not built (each with where he said it)
+1. Red ranges for zuccheri and saturi on the carbs and fat rings — Q-226's answer («una specie di range rosso sulla partizione degli zuccheri e dei saturi»).
+2. The planned pattern — VIS-22 (outline + hatch; «previsto · fatto · saltato is the box's shape»); today a planned part is only a lighter shade (`energy.ts` 156 `dimmed`, `macro-rings.ts` 108).
+3. The ranges judged with what is planned — FD-34 («a day still going is judged on eaten + planned («→»)»): the rings show eaten + planned as one number, the range does not say «with the planned».
+4. Creatina's tile: «deve solo dimostrare un riempimento… eccessivamente grossa» (round 5); now goal and cost too: «molto molto più sottili».
+5. Grown: sonno its own (as built); peso its trend over time with the waist as a second line when measured; costo its trend over time.
+
+### 6.3 Data checked (his 30 Nov export)
+30 Nov has 1 planned meal (the planned pattern shows there); 40 weigh-ins from 2 Oct to 30 Nov, 33 of them with the waist (the peso tile's two lines); 1.076 logged lines with a priced pack (a cost per day for its trend).
+
+### 6.4 Questions (his)
+- **Q-240** *(rule 1)* The charts at rest: (a) **recommended**: the hours chart open in the card at rest under the two bars (tapping the bars only switches pasti ↔ macro), the eating curves back as round 6 drew them, marked «stima» until the absorption model · (b) as now, the hours on a tap · (c) he says which charts he misses.
+- **Q-241** *(rule 1)* The small tiles: (a) **recommended**: shut, one thin line each (≈ 32 px: icon · number · word), sonno with its small circle, creatina its fill behind the line; grown: sonno as now, peso its weight trend with the waist line, costo its trend per day, creatina its tank · (b) he says.
+- **Q-242** *(rule 1; VIS-22, FD-34)* The planned: (a) **recommended**: every planned part hatched (VIS-22's 135° hatch) in the rings, the eaten bar and the hours; the range judged on eaten + planned with the number «→ 245 g» when something is planned · (b) he says.
+- **Q-243** *(rule 1; Q-226)* Zuccheri and saturi: (a) **recommended**: as Claude answered under Q-226 — a thin red arc outside the ring over that part, from 0 to the limit (WHO ≤ 10 % of kcal each), lit when passed · (b) he says.
+**His answer, 2 Dec:** «yc» — **Taken:** Q-240 (a), Q-241 (a), Q-242 (a), Q-243 (a). Undo: a new answer here; the redo's commits revert with git.
+**Built 2 Dec** (tasks 4b): all four as recommended. Not seen on his data: the planned hatch (30 Nov's
+one planned meal counts as saltato on a past day): seen on the gallery's card at 360 and 320. Named, not
+fixed: tiles under 44 px (32, his «molto molto più sottili» against PRD-12's 44: a named exception to add);
+the 14 days of cost read on every Oggi visit (13 more days of rows over the same statements).
+
+## 7. His word on the redo (2 Dec) — the study
+**His words (verbatim, whole):** «Secondo me, anche da estese, puoi fare le tile molto più sottili riguardo creatina, pesi e costo. A parte che sono fatte male, c'è un sacco di spazio vuoto che non utilizzi. Poi mi piacerebbe che utilizzassi colori anche per le scritte di sonno, creatina e pesi per capire il trend. Il peso e gli altri parametri hanno tutti degli andamenti, quindi devono avere anche loro dei voti, quindi potresti metterli pure a fianco, magari metterli nella parte destra delle tile. Non lo so, come lo faresti? In modo simile a come avviene per... No, però in effetti forse non ha senso perché il voto della giornata si basa anche su questi, quindi non avrebbe senso. Però ci sta avere i voti singoli o no? No, no, vabbè, lasciamo perdere, altrimenti qualsiasi cosa dovrebbe averli. E poi non vedo i micro. Dove sono i micro? Ti mancano quelli. E poi quali altri problemi vedi? Io vedo la settimana in andamento, ricalcola la settimana. A parte che non mi ricordo nemmeno la funzione di quel tasto, non so nemmeno se è deprecata. Poi il giorno con la sua icona in alto a sinistra, anche quello dovrebbe stare in una tile, centrato, bene. Poi cos'altro ti avevo detto? Quali altre criticità trovi? Spero che nella versione minimizzata siano applicati anche i cambiamenti riguardo alle previsioni eccetera. E poi le previsioni riguarderanno anche il consumo, perché se io poi vorrò pianificare delle sessioni varrà anche per quello, no? Ma magari lo vediamo dopo, non lo so.»
+
+**Read as (Claude):** the grown peso, costo and creatina tiles are a third build of one element: a sheet of families first (design.md 3). Dropped by him: a voto per tile («lasciamo perdere»).
+
+**Facts checked:**
+- «Ricalcola la settimana» (`recomputeTargets` → `recomputeWeekTargets`) redoes this week's automatic targets (kcal, macros) from today's data; they are otherwise made once, on the week's first open (`ensureWeekTargets`). Live, not deprecated.
+- The band (minimised): its macro bar drew the planned a shade lighter — **fixed 2 Dec** with the ring's bar (the twins of Q-242 (a)), hatched.
+- Planned sessions already add to the consumo (`day-energy.ts`: spread from now to the day's end on «allenamento»), drawn as done: not hatched.
+- The micros: still the old row «Vitamine e minerali n su m» under the limits; the Skyline (Q-236) is task 7.
+
+**The sheet to draw (families for a thin grown tile, each from its source):** A sparkline row (Tufte): the line at the tile's right, 40 px; B kit `Trend` (VIS-115, the esercizio's strip); C kit `Andamento` ground cut to 64 px, its words one line; D bullet chart (Few): now against the goal, the average or full, with zones; E kit `FasciaBar` (VIS-52) with the days as ticks; F a Skyline of the days (VIS-43, his pick for the micros today).
+
+**Critic (Claude, the redo's photos):** 1 the card at rest is 841 px at 360 (769 before): the hours open and four tile rows; 2 the tiles fall one per row (their words are long) — half-empty rows; 3 the zuccheri and saturi rows repeat the rings' red arcs (rule 03), sale alone has no arc; 4 the title and the weather tile differ in height and look; 5 the trend words are all grey (his point).
+
+### Questions (his)
+- **Q-244** *(rule 1; design.md 3)* The grown tiles: (a) **recommended**: the sheet A–F drawn on his 30 Nov, peso, costo and creatina each in every family, 360 and 320 · (b) he names a reference.
+- **Q-245** *(rule 1)* Trend words in colour: (a) **recommended**: each fact's trend word in its tone (good = herb, against = warn, nothing to say = muted), the tone from its own rule (peso: toward the goal; creatina: rising or full; sonno: ≥ 7 h and near his usual) · (b) he says.
+- **Q-246** *(rule 1)* The title: (a) **recommended**: «Il giorno» with its icon in a tile as tall as the weather tile, both on one row, centred · (b) he says.
+- **Q-247** *(rule 1)* «Ricalcola la settimana»: (a) **recommended**: off the card — the week's targets stay fixed for the week; the button moves to Andamento's week, beside the targets it changes; the card keeps «La settimana in Andamento ›» · (b) recompute on its own at each weigh-in or goal change, no button · (c) as now.
+- **Q-248** *(rule 1; VIS-22, Q-242's twin)* Planned sessions in the consumo: (a) **recommended**: their part in the consumo bar and in the hours hatched, as the food's · (b) later.
+- **Q-249** *(rule 03)* The limits rows: (a) **recommended**: with the Skyline (task 7) the zuccheri and saturi rows go (the arcs say them), sale joins the Skyline as a limit · (b) keep them.
+**His answer, 2 Dec:** «yc» — **Taken:** Q-244…Q-249 (a). Q-245, Q-246, Q-247 drawn with Q-244's sheet before any build (design.md 3); Q-248 built (the hatch he has seen); Q-249 with task 7. Undo: a new answer here.
+
+## 8. His direction on the sheet (2 Dec)
+**His words (verbatim, whole):** «Allora, il titolo deve prendere tutto lo spazio che può, non è che la tile deve essere solo un pezzo. C'è una regola apposita per prendere tutto il spazio in orizzontale per le tile. Per quanto riguarda la A24, la A già è meglio, solo che toglierei le scritte costo perché c'è già l'unità di misura dell'euro, quindi è inutile. Toglierei scorte in aumento, metterei le freccette semplicemente. E i grafici li metterei, rinchiuderei nelle tile, in delle tile, come quando i voti minimizzati nell'elenco, esattamente come quello. Poi da esteso sì, farei tipo la B, però comunque più sottili, ok? Cioè non così. Più sottili, cioè non serve fare e poi ripeti costo e costo, cioè ripeti le leggende più volte, quindi non avrebbe senso. Potresti condensare mettendo, quando sono estesi, in alto la percentuale. Più che altro, secondo me, questo tipo di grafici dovresti uniformarli, perlomeno per la base. Cioè, per esempio, trova ovunque dove sono e cerchiamo di uniformarli perché, per esempio, nella scheda del giorno per i grafici avevo messo sopra le unità di misura. I colori per le leggende e le cose dove le abbiamo messe? Nel caso in cui sono poche, secondo me, possiamo metterle magari sempre in celle tile sul grafico, non so come. E il titolo, la cosa, io guadagnerei spazio mettendolo altrove, cioè o in verticale a sinistra oppure, sì, probabilmente sì. Magari ruoti i numeri, cioè li fai li ruoti a 90° così li metti li metti di lato. E ti avevo detto anche di usare i colori, cioè anche i colori sono indice di qualità, bontà, eccetera, quindi su quei numeri usi proprio dei colori.»
+
+**Read as (Claude):** (1) the title tile grows, the weather tile keeps its size — built 2 Dec (rule 04). (2) Q-244 shut = A: no word where the unit says it («costo»), the trend an arrow (no «scorte · in aumento»), the number in its quality colour (Q-245), the little chart enclosed in a chip tile as the voto's minimised chip in Elenco (VIS-43). (3) Grown = B (kit `Trend`, VIS-115) thinner: the value at the top, no legend repeated, the window chips («14») turned 90° in a thin column at the left, legends as tile cells on the chart when few. (4) **One base for every chart**: units at the top as in the day card's hours, legends as tiles on the chart — first an inventory of every chart, then one base, drawn in ≥ 3 places (design.md 3, a shared kit piece).
+
+**The inventory (grep of the kit and app, 2 Dec, every use):** four pieces draw a measure over time —
+`Chart` (PAT-53: `PlanBox`, Andamento's tracker page), `Trend` (VIS-115, his round 17: `Cube` the
+esercizio, `PlanBox`), `Andamento` (its ground, bars, threads, glasses, tank: `PlanBox` a voce grown —
+pesata, notte, acqua, dose —, `SmallFact`), `DayHours` (the day card). Four looks of one idea (rule 01).
+
+**Plan (Claude), the next round, drawn before any build:** the base = `Trend` (the look he approved,
+rule 10), thinned: the units on top as in the hours (his «sopra le unità di misura»), the value at the
+top, legends as tile cells on the chart only when 2+ lines, the window chips a thin column at the left
+with the numbers turned 90°, numbers in their quality colour. Drawn in ≥ 3 places (design.md 3): the
+day card's peso / costo / creatina grown, the esercizio's cube, a pesata's box grown; the shut tiles as A
+with the chart in a chip (the Elenco voto chip, VIS-43), the arrow for the trend, no word the unit says.
+`Chart` and `DayHours` follow after his word on the base (a second step of the same change).
+
+**The round, drawn 2 Dec** (`LIFEOS/review/2026-12-02/w47r8/index.html`, `scratch.diff`; kit `Trend` changed in
+scratch, so every place it is drawn shows it): the base = `Trend` 64 px high (was 112), the value, unit
+and arrow at its top in the quality colour, the legend only for 2+ lines as tiles on the top row (under
+the value when they do not fit), the window chips a 22 px column with the numbers turned 90°. Places: the
+day card's creatina, peso (with the waist), costo grown; the esercizio's cube (Forza · Volume · Voto). The
+shut tiles: A — the number in its colour, the arrow, the chart in a chip as the Elenco voto's; no
+«costo», no «scorte · in aumento»; the goal's date moves to the grown head. Named: the peso's «15» is the
+weigh-ins' count, not days (the drawing's data; the build reads days); sonno keeps its dial and words.
+
+**His word on the round, 2 Dec (verbatim, whole; five crops: the peso's head with the «peso · vita» pills under it; the cube's «Forza · Volume · Voto» pills; the cube's «fatto · di solito · l'ultima volta» tiles under its chart; «97 % scorte ↗»; «≈ 4,60 € ↘»):** «non mi piace qui» — **Refused 2 Dec** (the chart's head and legends).
+**Read as (Claude):** the value written loose over the chart (free text, rule 04), and two looks of legend in one box (pills on top, the round-17 tiles under the cube) — one thing drawn two ways.
+- **Q-250** *(rule 1; rule 04, rule 10)* The chart's head and legend: (a) **recommended**: one row of equal tiles above the chart, in the look of the cube's round-17 tiles (his approved): the first the value · unit · arrow in its colour, then a tile per line only when 2+ (with its line's mark); the cube's own row the same piece · (b) the value as a tile inside the chart's top-left corner, the legends as the cube's row of tiles under the chart · (c) he shows a reference (a screenshot).
+**His answer, 2 Dec (verbatim, whole):** «Sì, non mi piacciono in generale le parti di sopra. Sono tutte poco uniformi, quindi vanno uniformate. Come vogliamo risolvere?»
+
+**The Q-250 sheet, drawn 2 Dec** (`LIFEOS/review/2026-12-02/w47s9/index.html`, `scratch.diff`, his «YC»): six
+heads on one chart base (Trend 64 px, the window column turned), on his 30 Nov creatina · peso+vita ·
+costo: **A** one row of round-17 tiles above (value tile first, a tile per line only with 2+) —
+recommended; **B** the same row under the chart; **C** the value a tile in the chart's corner, the
+legend under (covers the line); **D** an Elenco box's head (icon · name · value chip); **E** the value a
+tile above, lines labelled at their ends (Tufte); **F** Andamento's words closed in one tile at the left.
+Found on the way: a React «unique key» warning in DayCard's render on /oggi, already on the branch (not
+the sheet's); to find in the build slice.
+**His pick, 2 Dec (verbatim, whole):** «Ok, magari fai A, però in alto a sinistra metti l'icona, perché tutto deve avere un'icona, quindi l'icona di quello. Che ne dici? Ovviamente in una tile piccola.» — **Q-250 (a) + the icon**: the head row = a small square tile with the chart's glyph, the value tile, a tile per line only with 2+.
+
+**His word on the build, 2 Dec (verbatim, whole; six crops: sonno grown, a pesata, acqua, the hours' head, creatina's and the esercizio's icon tile over the window column):** «Non ti rendi conto che ci sono dei problemi. Guarda il sonno: le tile non sono allineate della stessa dimensione e spreca inutilmente tantissimo spazio, quando potresti tranquillamente rimpicciolire tutto. Insomma, è una gestione dello spazio tremenda. Lo stesso per le pesate: è inutile dedicare tutto quello spazio. Vedo anche simili difetti di disallineamento con l'acqua. Insomma, vanno aggiustate queste cose. Anche la cosa del ritmo dopo: vedo che le tile sono disallineate e dimensionate in modo sbagliato. Oppure anche questi angoli qua: vedo che non sono ben allineati. Per il resto, your call.»
+**Read as (Claude):** the head's tiles one height in a row; the icon tile exactly the column under it (width, corners); Andamento's tiles still sized for the words they no longer hold — the instrument fills them, the tile shrinks. Fixed in `ChartHead` and Andamento's sizes (every place), checked by script (rule 09).
+
+**His word on the fix, 2 Dec (verbatim, whole; crops: sonno grown, «saldo», the gallery's «Mangiato per giorno · la linea è il consumo appreso», acqua):** «Sì, secondo me quella del sonno puoi zoomarla più lateralmente, cioè in tutte le sue posizioni puoi zoomarla più lateralmente, cioè mostrare solo da 21 fino a 10. Non lo so, secondo te? Tanto gli altri raggi sono vuoti, quindi si creano dei vuoti ai lati che non hanno senso. Per il resto, perché saldo non ha una tile in questa foto? E poi, per esempio, la scritta "mangiato per giorno" la linea il consumo ha preso, ha senso ancora che ci sia? Perché nel caso almeno c'entra la. Inoltre, per quanto riguarda la questione dell'acqua, potresti tranquillamente spaziare di meno ai contorni della tile di sfondo, perché non ha senso che lasci così tanto spazio. E soprattutto, perché c'è questo carattere strano? Assicurati che tutte le tile abbiano lo stesso kit di caratteri, dei numeri, delle cifre, dei testi, dell'utilizzo dei colori, delle sfumature, dei volumi, dei padding, insomma tutte queste cose, delle ombre. E poi un'altra cosa, quando sono minimizzati non ha senso che siano così stretti, cioè puoi allargarli, intendo i grafici, cioè quando sono minimizzati nelle tiles, puoi tranquillamente allargarli o no? Dimmi tu. E poi vorrei che mettessi anche come per gli altri un'icona per il sonno e semplicemente la ruota la sposti a destra nella tile, in una tile appositamente, oppure non fai la ruota e fai anche lì una specie di grafico, oppure semplicemente solo la prima barra del grafico esteso del sonno, cioè solo quella odierna. Una cosa simile, che ne pensi?»
+**Read as (Claude):** (1) the nights' hours fitted to the data in every place (no empty hours at the sides); (2) «saldo» keeps its tile when pressed; (3) a line is named in the chart's head as a tile, never a caption; (4) acqua's glasses closer to their tile's edge, the unit not a lone «l» that reads as a bar; one look for every head tile, checked by script; (5) the shut facts' small charts take the free width; (6) sonno shut as the others: icon, value, and tonight's night bar (the grown chart's first row) as its small chart. Claude's pick on his «che ne pensi?»: tonight's bar (the same drawing as the grown chart, rule 03 and PAT-102), not the ring.
+
+**His word on the shut facts, 2 Dec (verbatim, whole; crop: sonno's chip, tonight's thread alone):** «Ritengo che le barre siano troppo alte, quindi dovresti restringerle tutte, non ha senso mantenerle tutte della stessa lunghezza. Per quanto riguarda quella del sonno, singola non mi piace. Dovresti mostrare anche i numeri, quindi non ha senso. Come faresti secondo te? Magari riusciresti a mettere più righe riferite anche ai giorni scorsi e anche dei numeri minuscoli per indicare le fasce temporali, però poi non si può fare. Non lo so, tu come faresti?»
+**Read as (Claude):** (1) the four shut facts thinner and each as wide as it needs, not four full rows; (2) sonno's chip refused: a lone thread without its hours says nothing. Fourth refused round of W-47: a study, then his pick (design.md 3).
+
+**The study (Claude, 2 Dec), his «tu come faresti?»** — what a shut fact must say: its number, its own past, at a glance, in a line no taller than its words (rule 04, VIS-43). His idea (several nights with tiny hours) asks 7 threads and labels in a 24 px chip: at 2 px a thread and 7 px type it cannot be read, as he guessed. Six families, each from a source:
+- S1 *the other facts' chip (Trend, VIS-43)*: hours slept per night as a line, last 14, the 7–9 h band dashed; the word «00:28–06:44». One look with creatina, peso, costo.
+- S2 *Andamento's «ore per notte» bars*: 7 thin columns, tonight lit, the band faint; the word the bed–wake.
+- S3 *the day's hours lane (DayHours)*: tonight's bar with «00:28» and «06:44» written at its ends.
+- S4 *the grown threads, shrunk (his idea)*: 4 nights as 3 px threads, «21» and «10» at the ends.
+- S5 *Apple's sleep clock (round 6, his «preferivo il cerchio»)*: the dial in its own small tile at the right.
+- S6 *the grown head*: no chip; «6 h 16 · 00:28–06:44» as number and word.
+- **Q-251** *(rule 1; a design he has not seen: drawn after his word)* Sonno shut: (a) **recommended** S1 — the same chip as the three facts under it (rule 07, rule 10), its past in it, the times as its word · (b) S2 · (c) S3 · (d) S4 · (e) S5 · (f) S6. How to answer: «Q-251 a» (or b…f).
+- **Q-252** *(rule 1)* The facts' size: (a) **recommended** thinner (28 px, the chip 20) and each as wide as it needs, two in a row when both fit (sonno · creatina, then peso, then costo), the chip a fixed 60 px so the charts still read alike · (b) thinner, kept one per row · (c) a 2 × 2 grid of equal halves. How to answer: «Q-252 a» (or b, c).
+**His answer, 2 Dec: «yc»** — Q-251 (a) and Q-252 (a) taken (undo: revert the commit that builds them). Drawn on his days and shown before he sees anything else (design.md 3).
+
+**His word, 2 Dec (verbatim, whole; crop: creatina's tile, its fill short of the right edge):** «Senti, giusto una cosa: non mi piace che quando clicchi, quindi quando c'è la selezione, parte della tile non viene evidenziata. Questa cosa la riscontro spesso, mi capita spesso. Cioè, taglia le selezioni, gli evidenziamenti, oppure li fa male. Insomma, è un po' strano.»
+**Read as (Claude), fixed as a pattern:** a part-filled background reads as a highlight cut short. Scanned every lit thing (pressed, selected, expanded, current, fills) on Oggi, Elenco and the gallery for a clipping parent or a fill short of its tile (`w47b10/lit.mjs`): the only visible one was the facts' fill (4 px short on his day, 51 px in the gallery); the open boxes' head buttons pass their box by 7 px, an invisible hit area only. A level with its chart gets no fill (rule 03); alone, a 3 px bar on the tile's floor.

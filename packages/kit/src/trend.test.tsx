@@ -11,6 +11,7 @@ const d: TrendData = {
   ],
   windows: [7, 30, 90],
   words: { window: "ultimi {n} giorni", chart: "Forza, volume e voto" },
+  glyph: { fam: "train" },
 };
 
 describe("Trend — an esercizio's time chart (VIS-115)", () => {
@@ -31,6 +32,38 @@ describe("Trend — an esercizio's time chart (VIS-115)", () => {
     const h = renderToStaticMarkup(<Trend d={d} />);
     expect(h).toContain(">ott<");
     expect(h).toContain(">nov<");
+  });
+});
+
+// Q-250 (a), his 2 Dec: one row of round-17 tiles over the chart, the icon first in a small tile
+describe("Trend — its head (Q-250 (a))", () => {
+  const head = (h: string) =>
+    h.split('class="k-chead"')[1]?.split("k-trendwins")[0] ?? "";
+  it("the icon, then a tile per line when there are two or more; the windows under it", () => {
+    const h = renderToStaticMarkup(<Trend d={d} />);
+    const row = head(h);
+    expect(row).toContain("k-chead-icon");
+    expect(row.match(/class="k-chead-line/g)).toHaveLength(3);
+    expect(row.indexOf("k-chead-icon")).toBeLessThan(row.indexOf("k-chead-line"));
+    expect(h).not.toContain("k-trendkey");
+  });
+  it("one line and its value: icon · value · unit · arrow in its colour, no line tile", () => {
+    const one: TrendData = {
+      ...d,
+      lines: [d.lines[0]!],
+      head: { value: "72,5", unit: "kg", arrow: "up", tone: "good" },
+    };
+    const row = head(renderToStaticMarkup(<Trend d={one} />));
+    expect(row).toMatch(
+      /class="k-chead-val good"><b>72,5<\/b><span>kg<\/span><i aria-label="in salita">↗<\/i>/,
+    );
+    expect(row).not.toContain("k-chead-line");
+  });
+  it("one line, no value (its head says it): the row still, the icon and that line's tile", () => {
+    const row = head(renderToStaticMarkup(<Trend d={{ ...d, lines: [d.lines[0]!] }} />));
+    expect(row).toMatch(
+      /k-chead-icon.*<span class="k-chead-line l0"><i aria-hidden="true"><\/i>Forza/,
+    );
   });
 });
 

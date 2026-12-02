@@ -12,6 +12,7 @@ import { TimeField } from "./TimeInput";
 import { useState } from "react";
 import { Recurrence } from "./Recurrence";
 import { Stepper } from "./Stepper";
+import { F } from "./format";
 
 export { stepBy } from "./Stepper";
 
@@ -65,7 +66,9 @@ export function Field(p: FieldProps) {
         <label className="k-label" htmlFor={p.type === "scale" ? undefined : id}>
           {p.label}
         </label>
-        {p.unit && p.type !== "stepper" && <span className="k-meta">{p.unit}</span>}
+        {p.unit && p.type !== "stepper" && (
+          <span className="k-meta">{F.unit(p.unit)}</span>
+        )}
       </div>
       {p.type === "stepper" && (
         <Stepper

@@ -16,7 +16,7 @@ const BOARDS: [keyof typeof F, unknown[], unknown][] = [
   ["signed", [-1, "h"], "−1 h"],
   ["approx", [95, "mg"], "≈ 95 mg"],
   ["range", [310, 420, "kcal"], "310–420 kcal"],
-  ["of", [1.25, 2.5, "l"], "1,3 / 2,5 l"],
+  ["of", [1.25, 2.5, "l"], "1,3 / 2,5 L"],
   ["clock", [3725], "1:02:05"],
   ["clock", [95], "1:35"],
   ["hm", [65], "1 h 05"],

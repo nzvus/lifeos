@@ -3,9 +3,46 @@
 0. [x] Study (2 Dec): faults of round 6 → fixes, premises checked (proposal §2–§3).
 1. [x] Delta written (Q-227 (a), 2 Dec); merged into the spec at the archive — (VIS-70 for the card, the energy element, the hours, the small facts, the weather tile).
 2. [x] `dayHours` tagged parts, test «tags add up» (MOD-63, MOD-65).
-3. [ ] Kit pieces + tests + gallery: `EnergyBars`, `DayHours`, `RingBar`, `SmallFact`, the weather tile.
-4. [ ] The card without levels; the band.
+3. [x] Kit pieces + tests + gallery: `EnergyBars` (+ `BarPiece`, pure `energy.ts`), `DayHours` (pure
+   `day-hours.ts`; the eaten as logged steps, no absorption curve — §3 fault 4), `RingBar`,
+   `SmallFacts` (`SleepDial`, the fill), `WeatherTile` (2 Dec, `day-card.test.tsx`, gallery
+   `#giorno-pezzi`; photos `LIFEOS/review/2026-12-02/w47k/`). Not in the card yet: task 4.
+4c. [x] **Q-248 (a), Q-246 (a)** (2 Dec): planned sessions their own piece «Allenamento previsto» after
+   «allenamento», hatched in the consumo bar and the hours (totals = parts); the title in its tile
+   beside the weather's, «stima» a pill (CI's rule-04 check: both were free text). Q-244, Q-245, Q-247
+   drawn (`LIFEOS/review/2026-12-02/w47s7/`, `scratch.diff`), waiting for his pick.
+4b. [x] **Redone 2 Dec after the refusal** (proposal §6, Q-240…Q-243 (a)): the hours open at rest,
+   the bars' tap switches «mangiato» pasti ↔ the four macros; each pasto's eating curve back (a gamma
+   curve after a 10-min lag, its time constant from its kcal; «stima» on the chart until the absorption
+   model, fault 4); a planned part hatched (VIS-22) in the eaten bar, the hours and the rings, the ring's
+   number eaten + planned with a small «→» (FD-34); zuccheri on carbs and saturi on fat as a red arc
+   outside the ring, faint to the limit, solid to what is eaten + planned (Q-226); the small facts one thin
+   line each (32 px: icon · number · word, flowing to fill their rows), creatina's fill from the left;
+   grown: the goal = the weigh-in's trend (`weightTrend`, shared) with the waist dashed, the cost = 14
+   days' bars with the mean (`day-cost.ts`), creatina's tank 88 px. No new read (PRD-31: the week's read
+   starts 13 days back, the waist in the weight's read). Photos `LIFEOS/review/2026-12-02/w47t5/`.
+4. [x] The card without levels (2 Dec, his Q-236…Q-239 answer: «non hai applicato le modifiche alla
+   scheda del giorno… dove sono?»): kit `DayCard` (round 6's order: head with `WeatherTile`, voto,
+   `EnergyBars` → `DayHours` with «La settimana in Andamento ›» and «Ricalcola» at their head, rings →
+   `RingBar`, `SmallFacts`), `features/day/day-card.ts` (pasti, lanes by family, the facts: sonno with
+   his usual band and its text tile, creatina «scorte · trend», goal and cost plain, Q-233 (a)); the
+   caffeine line at EFSA's 50 mg at bed (`BED_OK_MG`, dossier §4); `day-hero.ts`, `DayEnergy.tsx`,
+   `day-curve.ts`, `goal-line.ts` removed (their content is in the pieces). Photos
+   `LIFEOS/review/2026-12-02/w47t4/` against `w47r6`. Not yet: the band (fault 9), goal and cost
+   growing (Q-233: weight chart, rows; Q-237's € fill), the goal's pace words.
 5. [ ] The timeline's sonno and creatina boxes.
 6. [ ] Photos 360/320 (30 Nov + a running fixture day) against round 6; `verify`.
-7. [ ] The micros: the sheet of 6–8 families on his 30 Nov (Q-228 (a)), his pick, then its slice.
+7. [ ] The micros: picked 2 Dec (Q-236): C «Skyline», sideways when it does not fit, tapped B «Etichetta»; replaces the limits/micros rows still under the facts.
 8. [ ] Its own change: the absorption model (sources read first).
+
+## 4d. The chart base (Q-250 (a), his 2 Dec)
+- [x] `Trend`'s head row: icon tile · value tile · line tiles (2+), or the one line's tile; 64 px; windows turned — esercizio, sessione, voce (photos `w47b10`; the sessione not seen: no session on the local days' lists)
+- [x] The day card's grown creatina · peso · costo on `Trend` with their value at the head (`creatineTrend`, `weightTrend().trend`, `costTrend` now a Trend; photos `w47b10/fact-*`)
+- [x] The shut tiles as A: number coloured, arrow by it, the chart in a 52×24 chip (VIS-43's size); no «costo», no «scorte · in aumento»; the goal's word the date alone («20 dic»: «entro il» was cut at 320); the word the one part that gives way (photos `w47b10/shut-*`)
+- [x] The head a kit piece, `ChartHead`; `Trend` on it; `Andamento`'s words a row over its tile (icon · value · its line a tile of ≤ 2 lines, its own row when long · the level's dots); sonno's text tile dropped (its words were the head's: rule 03) (photos `w47b10/at-*`)
+- [x] `DayHours` onto the same head: the kcal icon, «ritmo/saldo» a tile with its drawing and word, «stima» a tile; no value (the bars above say the ±, rule 03); the hours' line its clock icon at its left as every lane (photos `w47b10/hours-*`)
+- [ ] `Chart` (PAT-53): drawn only on the old tracker page (rule 12: not current) — PlanBox's trend door is supplied by no feature; it takes the head when that page is redone
+- [ ] The React «unique key» warning in DayCard on /oggi (dev only). Studied 2 Dec: it goes with `hoursHead` (DayPage's «Ricalcola la settimana» `<form action={recomputeTargets}>` passed to the client card); `hoursHead={null}` removes it, `rest={null}` does not; a key on the form, on its `<a>`/`<button>`, or on both does not. Three tries: parked for a study (the server-action form's serialisation into a client prop; try passing the action and words as data and building the form in a client piece)
+- [x] His 2 Dec on the build: a head's tiles one height (each stretches to the tallest), the icon tile its column's x and width (DayHours 28 px), Andamento's space kept for its old words gone (sonno 210 → 134 px, a pesata 212 → 156) — measured by `w47b10/align.mjs` (0 uneven rows, icon offsets 0) at 320 and 360
+- [x] His 2 Dec second word: the nights' window fitted to the nights (from the 3-hour mark an hour before the earliest bed to the hour after the latest wake: 21–10 on his week), every hour at its place; «saldo» keeps its tile (a switch has no line colour); the gallery's «la linea è il consumo appreso» gone (the line says «consumo 2.220» on itself, rule 03); litres «L» in `F` (a lone «l» reads as a bar), every unit through `F.unit`; the glasses 6 px from their tile's edges; one look for every small tile (`--tile-r`, `--tile-bg`, measured by `w47b10/look.mjs`); the shut charts 35 % of their tile, one column at 320/360/390, the word giving way first and gone at 320 rather than cut; sonno shut as the others: its icon, tonight's thread on the nights' window in its chip (Claude's pick on his «che ne pensi?»)
+- [x] Q-251 (a) and Q-252 (a), his «yc» 2 Dec: sonno shut as the other facts — its icon, the number in its tone, «00:28–06:44» its word, the 14 nights' hours its chip with the 7–9 h band (`nightsSpark`, the night chip gone); the facts 28 px, the chip a fixed 60 × 20, each fact as wide as it needs. Measured on his 30 Nov: 200 · 149 · 246 · 168 px, so none pair at 360 or 390 (Q-252's «two in a row» rested on an unmeasured claim, RULES_LOG); photos `w47b10/q252-own-*`, against full rows `q252-full-*`

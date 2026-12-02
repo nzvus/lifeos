@@ -3,11 +3,18 @@
  * Trend (VIS-115; his Q-169, Q-171…Q-175, the look of round 17): a thing's lines over time
  * together — for an esercizio Forza, Volume and Voto — each in its colour on its own range, on a
  * ground of weekly lines with the months named. At its left 7 · 30 · 90 as a column spanning its
- * height; 7 days draws the week's sessions as points with their dates. Its key is one row spread
- * over the width (VIS-112); a tap on a name keeps that line alone, a second tap brings the rest.
- * The kit knows no type (PAT-81): the lines, their names and the words come from the caller.
+ * height; 7 days draws the week's sessions as points with their dates.
+ * Its head (his Q-250 (a) and his 2 Dec «in alto a sinistra metti l'icona… in una tile piccola»):
+ * one row of the round-17 key tiles over the chart — the thing's icon in a small tile at the left,
+ * its value · unit · arrow in its quality's colour when no other head says it, then a tile per line
+ * only when there are two or more (a tap keeps that line alone, a second brings the rest). One
+ * line and no value: its own tile, so the row is always there, every chart one look. 64 px high
+ * (his §8: thinner), the window numbers turned in a narrow column. The kit knows no type (PAT-81): the
+ * lines, their names, the icon and the words come from the caller.
  */
 import { useState, type ReactNode } from "react";
+import { ChartHead, type ChartHeadValue } from "./ChartHead";
+import type { GlyphOf } from "./glyph";
 import { useWidth } from "./width";
 
 export type TrendData = {
@@ -28,10 +35,14 @@ export type TrendData = {
   /** For a screen reader: «ultimi {n} giorni» ({n} the window), the chart's name. Strings
    * only: a server page passes them to this client piece. */
   words: { window: string; chart: string };
+  /** The thing's icon, top left in a small tile: everything has one (his 2 Dec). */
+  glyph: GlyphOf;
+  /** Its value at the head, when no other head says it (rule 03). */
+  head?: ChartHeadValue;
 };
 
 const DAY = 864e5;
-const H = 112;
+const H = 64;
 const f2 = (x: number) => x.toFixed(2);
 const MONTHS = [
   "gen",
@@ -144,8 +155,33 @@ export function Trend({ d }: { d: TrendData }) {
     const band = l.band ? { top: y(l.band[1]), bottom: y(l.band[0]) } : null;
     return { l, n, vs, y, path, lastK, band };
   });
+  const many = d.lines.length > 1;
+  const only = d.lines[0];
   return (
     <div className="k-trend">
+      {/* always the row, every chart one look (his 2 Dec «vanno uniformate») */}
+      <ChartHead glyph={d.glyph} head={d.head}>
+        {many &&
+          d.lines.map((l, n) => (
+            <button
+              key={l.key}
+              type="button"
+              className={"k-chead-line l" + n + (l.dashed ? " dashed" : "")}
+              aria-pressed={alone === l.key}
+              onClick={() => setAlone((a) => (a === l.key ? null : l.key))}
+            >
+              <i aria-hidden="true" />
+              {l.name}
+            </button>
+          ))}
+        {/* one line and no value: its own tile, the row never only an icon */}
+        {!many && !d.head && only && (
+          <span className={"k-chead-line l0" + (only.dashed ? " dashed" : "")}>
+            <i aria-hidden="true" />
+            {only.name}
+          </span>
+        )}
+      </ChartHead>
       <div className="k-trendwins" role="group">
         {d.windows.map((n) => (
           <button
@@ -161,20 +197,6 @@ export function Trend({ d }: { d: TrendData }) {
         ))}
       </div>
       <div ref={ref} className="k-trendbox">
-        <div className="k-trendkey" role="group">
-          {d.lines.map((l, n) => (
-            <button
-              key={l.key}
-              type="button"
-              className={"l" + n + (l.dashed ? " dashed" : "")}
-              aria-pressed={alone === l.key}
-              onClick={() => setAlone((a) => (a === l.key ? null : l.key))}
-            >
-              <i aria-hidden="true" />
-              {l.name}
-            </button>
-          ))}
-        </div>
         <svg
           width={CW}
           height={H}

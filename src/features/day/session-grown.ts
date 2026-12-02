@@ -38,12 +38,14 @@ export function sessionGrown(
       share: done.length / ex.length,
       label: done.length + " esercizi su " + ex.length,
     },
-    cube: trend ? { ...cube, trend: trendOf(trend) } : cube,
+    cube: trend
+      ? { ...cube, trend: trendOf(trend, { fam: i.family, kind: i.kind.key }) }
+      : cube,
   };
 }
 
 /** Volume (dashed, as the esercizio's) · Voto, 7 · 30 · 90 (VIS-115). */
-function trendOf(t: SessionTrend) {
+function trendOf(t: SessionTrend, glyph: TrendData["glyph"]): TrendData {
   const w = training.routine.chart;
   return {
     days: t.days,
@@ -53,5 +55,6 @@ function trendOf(t: SessionTrend) {
     ],
     windows: [7, 30, 90],
     words: { window: training.exercise.box.chart.window, chart: w.name },
+    glyph,
   };
 }

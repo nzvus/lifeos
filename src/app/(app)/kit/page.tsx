@@ -51,6 +51,7 @@ import { FootSamples } from "./foot-samples";
 import { PickSample } from "./pick-sample";
 import { BalanceSample } from "./balance-sample";
 import { RingsSample } from "./rings-sample";
+import { DayCardSample } from "./day-card-sample";
 import { SwipeSample } from "./swipe-sample";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
@@ -671,6 +672,7 @@ export default async function KitPage({
       </section>
 
       <RingsSample />
+      <DayCardSample />
 
       <SwipeSample />
 

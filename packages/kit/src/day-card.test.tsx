@@ -1,0 +1,499 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import {
+  balanceTone,
+  eatenParts,
+  eatenStrip,
+  energyGeo,
+  spendStrip,
+  spentParts,
+  type EnergyData,
+} from "./energy";
+import { arrived, eatenLayers, rates, samples, stacked, valueAt } from "./day-hours";
+import { EnergyBars } from "./EnergyBars";
+import { DayHours, type DayHoursData } from "./DayHours";
+import { SmallFacts, type SmallFactData } from "./SmallFact";
+import { Andamento, type AndamentoData } from "./Andamento";
+import { WeatherTile } from "./WeatherTile";
+import { RingBar } from "./RingBar";
+import { MacroBar } from "./MacroBar";
+import { DayCard, type DayCardData } from "./DayCard";
+import type { NutrientsData } from "./nutrient-rows";
+
+const E: EnergyData = {
+  pasti: [
+    {
+      key: "a",
+      name: "Colazione",
+      kcal: 500,
+      sub: "breakfast",
+      m: 480,
+      mk: { protein: 100, carbs: 300, fat: 90, fiber: 10 },
+    },
+    {
+      key: "b",
+      name: "Pranzo",
+      kcal: 800,
+      sub: "lunch",
+      m: 780,
+      mk: { protein: 200, carbs: 400, fat: 180, fiber: 20 },
+    },
+    {
+      key: "c",
+      name: "Cena",
+      kcal: 600,
+      sub: "dinner",
+      planned: true,
+      m: 1200,
+      mk: { protein: 150, carbs: 250, fat: 190, fiber: 10 },
+    },
+  ],
+  target: 2100,
+  tone: "var(--heat-good)",
+  spend: { end: 2600, sd: 110, sofar: 1500 },
+  parts: [
+    { key: "base", title: "Base", kcal: 1700, fam: "body", glyph: { fam: "body" } },
+    {
+      key: "giornata",
+      title: "La giornata",
+      kcal: 400,
+      fam: "day",
+      glyph: { fam: "day" },
+    },
+    { key: "passi", title: "Passi", kcal: 300, fam: "habit", glyph: { kind: "steps" } },
+    {
+      key: "allenamento",
+      title: "Allenamento",
+      kcal: 0,
+      fam: "train",
+      glyph: { fam: "train" },
+    },
+    {
+      key: "digerire",
+      title: "Digerire",
+      kcal: 200,
+      fam: "food",
+      glyph: { fam: "food" },
+    },
+  ],
+  range: [300, 800],
+  goal: "cut",
+};
+
+describe("The energy element (PRD-23, MOD-63, MOD-65; W-47 round 6)", () => {
+  it("totals = parts: each bar's parts end where its total does, on one scale", () => {
+    const g = energyGeo(E);
+    const inn = eatenParts(E, g);
+    const out = spentParts(E, g);
+    expect(inn.at(-1)!.to).toBeCloseTo((1900 / g.top) * 100, 6);
+    expect(out.at(-1)!.to).toBeCloseTo((2600 / g.top) * 100, 6);
+    // the longest bar stops short of the scale's end: its number sits on the grey
+    expect(out.at(-1)!.to).toBeLessThan(75);
+    // by macro the four parts still end at the eaten
+    const byM = eatenParts(E, g, "carbs");
+    expect(byM.map((q) => q.key)).toEqual(["protein", "carbs", "fat", "fiber"]);
+    expect(byM.at(-1)!.to).toBeCloseTo((1900 / g.top) * 100, 6);
+    expect(byM.filter((q) => !q.bg.includes("color-mix")).map((q) => q.key)).toEqual([
+      "carbs",
+    ]);
+  });
+
+  it("VIS-22: a planned pasto a step down; FD-21: the balance judged by the goal's range", () => {
+    const g = energyGeo(E);
+    expect(eatenParts(E, g)[2]!.bg).toContain("40%");
+    expect(g.gap).toBe(-700);
+    expect(g.tone).toBe("var(--heat-good)");
+    expect(balanceTone(E, -900)).toBe("var(--heat-fair)");
+    expect(balanceTone(E, 100)).toBe("var(--heat-bad)");
+    expect(balanceTone({ range: null, goal: "cut" }, -500)).toBe("var(--ink)");
+  });
+
+  it("VIS-52: the eaten's ruler is the goal's zones from the consumo, the one it ends in lit", () => {
+    const g = energyGeo(E);
+    const s = eatenStrip(E, g);
+    expect(s.map((z) => z.bg)).toEqual([
+      "var(--heat-fair)",
+      "var(--heat-good)",
+      "var(--heat-fair)",
+      "var(--heat-bad)",
+    ]);
+    expect(s.findIndex((z) => z.on)).toBe(1);
+    expect(spendStrip(E, g).filter((z) => z.on)).toHaveLength(1);
+  });
+
+  it("draws the balance after «mangiato», the ± after «consumato», icons only where they fit", () => {
+    const h = renderToStaticMarkup(<EnergyBars d={E} />);
+    expect(h).toContain("Mangiato 1.900 kcal, −700 sul consumo");
+    expect(h).toContain("±110");
+    expect(h).toContain("k-ebar-notch");
+    expect(h).toContain("k-ebar-sofar");
+    // allenamento has no kcal: no icon on a part of no width
+    expect(h.match(/k-ebar-ic/g)!.length).toBe(4);
+  });
+});
+
+const H: DayHoursData = {
+  from: 0,
+  to: 1440,
+  now: 780,
+  meals: [{ m: 480, kcal: 500, c: "var(--moment-breakfast)" }],
+  pieces: [
+    {
+      key: "base",
+      fam: "body",
+      glyph: { fam: "body" },
+      pts: [
+        [0, 0],
+        [1440, 1700],
+      ],
+    },
+  ],
+  lanes: [
+    {
+      key: "sonno",
+      glyph: { fam: "sleep" },
+      spans: [{ from: 0, to: 420, fam: "sleep" }],
+    },
+  ],
+};
+
+describe("The day's hours (VIS-64, VIS-103, MOD-65; W-47 round 6, fault 3 and 4)", () => {
+  const M = samples(0, 1440);
+  it("samples every 10 minutes, both ends in; a running total read between its points", () => {
+    expect(M[0]).toBe(0);
+    expect(M.at(-1)).toBe(1440);
+    expect(
+      valueAt(
+        [
+          [0, 0],
+          [100, 50],
+        ],
+        50,
+      ),
+    ).toBe(25);
+    expect(
+      valueAt(
+        [
+          [0, 0],
+          [100, 50],
+        ],
+        900,
+      ),
+    ).toBe(50);
+  });
+
+  it("totals = parts: the pieces' rates stack to the total's rate at every sample", () => {
+    const a = M.map((m) => m * 1.2);
+    const b = M.map((m) => (m > 600 ? (m - 600) * 0.5 : 0));
+    const s = stacked([rates(a, M), rates(b, M)]);
+    const tot = rates(
+      M.map((_, i) => a[i]! + b[i]!),
+      M,
+    );
+    s[1]!.hi.forEach((v, i) => expect(v).toBeCloseTo(tot[i]!, 6));
+  });
+
+  it("Q-240 (a): each pasto arrives over time after a lag, reaching its kcal; by macro adds up", () => {
+    const meals = E.pasti.map((p) => ({ m: p.m!, kcal: p.kcal, c: "x", mk: p.mk! }));
+    const per = eatenLayers(meals, M, null);
+    const at = (m: number) => per[0]!.c2[M.indexOf(m)]!;
+    expect(at(480)).toBe(0);
+    expect(at(490)).toBe(0);
+    expect(at(540)).toBeGreaterThan(0);
+    expect(at(540)).toBeLessThan(500);
+    expect(at(1430)).toBeCloseTo(500, 0);
+    expect(arrived({ m: 0, kcal: 1000 }, 300)).toBeGreaterThan(
+      arrived({ m: 0, kcal: 1000 }, 120),
+    );
+    const byM = stacked(eatenLayers(meals, M, "fat").map((l) => l.c2));
+    const whole = stacked(per.map((l) => l.c2));
+    byM.at(-1)!.hi.forEach((v, i) => expect(v).toBeCloseTo(whole.at(-1)!.hi[i]!, 6));
+  });
+
+  it("a day still going: the balance by now written at «now», a button between ritmo and saldo", () => {
+    const h = renderToStaticMarkup(<DayHours d={H} e={E} />);
+    expect(h).toContain("adesso");
+    expect(h).toContain('aria-label="Ritmo: tocca per il saldo"');
+    // its reading a tile in the one head, with its word (Q-250 (a))
+    expect(h).toMatch(/class="k-chead"[^]*k-hours-mode[^>]*>[^]*ritmo<\/button>/);
+    expect(h).toContain("span fam-sleep");
+    expect(
+      renderToStaticMarkup(<DayHours d={{ ...H, now: null }} e={E} />),
+    ).not.toContain("adesso");
+  });
+  it("a pasto still to eat is hatched, with the eating curves' «stima» (VIS-22; Q-240, Q-242 (a))", () => {
+    const meals = [
+      ...H.meals,
+      { m: 1200, kcal: 600, c: "var(--moment-dinner)", planned: true },
+    ];
+    const h = renderToStaticMarkup(<DayHours d={{ ...H, meals }} e={E} />);
+    expect(h.match(/url\(#k-hours-hatch\)/g)).toHaveLength(1);
+    expect(h).toContain(">stima<");
+  });
+});
+
+describe("Small facts and the weather tile (VIS-70, VIS-75; W-47 round 6, faults 1, 2, 6)", () => {
+  const at = {
+    fam: "fam-habit",
+    name: "Creatina",
+    value: "61",
+    say: "",
+    levels: [{ name: "scorte", panels: [] }],
+  };
+  const F: SmallFactData[] = [
+    {
+      key: "sonno",
+      draw: {
+        kind: "dial",
+        bed: 1380,
+        wake: 420,
+        usualBed: [1350, 1410],
+        usualWake: [400, 440],
+        ok: true,
+      },
+      v: "8 h 00",
+      w: "sonno stanotte",
+      at,
+    },
+    { key: "crea", draw: { kind: "fill", level: 0.61 }, v: "61 %", w: "scorte", at },
+  ];
+  it("at rest: thin lines side by side, the circle and the fill from the left, each a number and its word (Q-241 (a))", () => {
+    const h = renderToStaticMarkup(<SmallFacts facts={F} />);
+    expect(h).toContain("k-sfact-dial");
+    expect(h).toContain("night ok");
+    expect(h).toContain("width:61%");
+    expect(h).not.toContain("k-sfacts open");
+    expect(renderToStaticMarkup(<SmallFacts facts={[]} />)).toBe("");
+  });
+
+  it("the sun lives in the weather tile, on its arc; with its levels a tile that opens", () => {
+    const noon = renderToStaticMarkup(
+      <WeatherTile temp="7°" word="Quasi sereno" now={null} />,
+    );
+    expect(noon).toContain('class="sun"');
+    expect(noon).toContain('cx="20"');
+    const night = renderToStaticMarkup(
+      <WeatherTile temp="3°" word="Sereno" now={23 * 60} panel={<i />} />,
+    );
+    expect(night).toContain('class="moon"');
+    expect(night).toContain('aria-expanded="false"');
+  });
+});
+
+// his §8 and Q-250 (a): shut as A — the number and the arrow coloured, the chart in its chip
+describe("A fact shut with its chart (his §8; VIS-43's chip)", () => {
+  const trend = {
+    days: ["2026-11-28", "2026-11-29", "2026-11-30"],
+    lines: [
+      {
+        key: "costo",
+        name: "€",
+        values: [4, null, 5],
+        band: [4.5, 4.5] as [number, number],
+      },
+    ],
+    windows: [7],
+    words: { window: "", chart: "" },
+    glyph: { fam: "money" },
+    head: { value: "≈ 5,00", unit: "€", arrow: "up" as const, tone: "warn" as const },
+  };
+  const h = renderToStaticMarkup(
+    <SmallFacts
+      facts={[{ key: "cost", draw: { kind: "none" }, v: "≈ 5,00 €", w: "", trend }]}
+    />,
+  );
+  it("a button: the number and the arrow in its tone, no empty word", () => {
+    expect(h).toMatch(/<button[^>]*class="k-sfact"/);
+    expect(h).toContain('<b class="warn">≈ 5,00 €</b>');
+    expect(h).toContain('class="k-sfact-arrow warn"');
+    expect(h).not.toContain("<span></span>");
+  });
+  it("a level with its chart gets no fill: never a highlight cut short (his 2 Dec)", () => {
+    const f = renderToStaticMarkup(
+      <SmallFacts
+        facts={[
+          {
+            key: "crea",
+            draw: { kind: "fill", level: 0.97 },
+            v: "97 %",
+            w: "",
+            at: { fam: "fam-habit", name: "Creatina", value: "97", say: "", levels: [] },
+            trend,
+          },
+        ]}
+      />,
+    );
+    expect(f).not.toContain("k-sfact-liquid");
+    expect(f).not.toContain("fill fam-habit");
+  });
+  it("its chart in the chip: the line broken where a day has none, the band dashed", () => {
+    const spark = h.split('class="k-sfact-spark warn"')[1]!;
+    expect(spark).toContain('class="bd"');
+    expect(spark.match(/d="([^"]+)"/)![1]!.match(/M/g)).toHaveLength(2);
+  });
+});
+
+describe("Sonno shut as the others (his Q-251 (a); VIS-43's chip, rule 07)", () => {
+  const at: AndamentoData = {
+    fam: "fam-sleep",
+    name: "Notte",
+    value: "00:28–06:44",
+    say: "",
+    levels: [
+      {
+        name: "8 notti",
+        panels: [
+          {
+            p: "threads",
+            nights: [
+              { bed: 3.5, wake: 10 },
+              { bed: 3.4, wake: 9.7 },
+            ],
+            usual: { bed: 3.5, wake: 10, spread: 0.5 },
+            span: 13,
+            axis: ["21", "00", "03", "06", "09"],
+          },
+        ],
+      },
+    ],
+  };
+  const fact: SmallFactData = {
+    key: "sonno",
+    draw: {
+      kind: "dial",
+      bed: 28,
+      wake: 404,
+      usualBed: null,
+      usualWake: null,
+      ok: false,
+    },
+    glyph: { fam: "sleep" },
+    v: "6 h 16",
+    w: "00:28–06:44",
+    at,
+    spark: {
+      days: ["2026-11-29", "2026-11-30"],
+      lines: [{ key: "ore", name: "ore", values: [7.2, 6.3], band: [7, 9] }],
+      windows: [14],
+      words: { window: "", chart: "" },
+      glyph: { fam: "sleep" },
+      head: { value: "6,3", unit: "h", tone: "warn" },
+    },
+  };
+  const h = renderToStaticMarkup(<SmallFacts facts={[fact]} />);
+  it("its icon, the number in its tone, the times its word, the nights' hours in its chip; no dial", () => {
+    expect(h).toContain("k-glyph");
+    expect(h).not.toContain("k-sfact-dial");
+    expect(h).toContain('<b class="warn">6 h 16</b>');
+    expect(h).toContain("<span>00:28–06:44</span>");
+    expect(h.split('class="k-sfact-spark warn"')[1]).toContain('class="bd"');
+  });
+  it("grown, the hours stand at their place on the fitted window", () => {
+    const g = renderToStaticMarkup(<Andamento d={at} />);
+    // 00 is 3 of 13 hours in, 09 (12 of 13) at its place too, the window's end unlabelled
+    expect(g).toContain('style="left:23.1%">00</span>');
+    expect(g).toContain('style="left:92.3%">09</span>');
+  });
+});
+
+describe("RingBar: a ring grown into its bar (VIS-50, VIS-52)", () => {
+  const D: NutrientsData = {
+    macros: [
+      {
+        key: "protein",
+        v: 110,
+        zones: [
+          { from: 0, level: "fair" },
+          { from: 123, level: "good" },
+          { from: 169, level: "fair" },
+        ],
+      },
+      { key: "carbs", v: 235 },
+      { key: "fat", v: 52 },
+      { key: "fiber", v: 0 },
+    ],
+    foods: [
+      {
+        key: "a",
+        name: "Pranzo",
+        amount: "",
+        kcal: 0,
+        macros: { protein: { high: 110 } },
+      },
+    ],
+  };
+  it("its grams at its end, its zones under it; an unknown macro draws nothing", () => {
+    const h = renderToStaticMarkup(<RingBar data={D} k="protein" />);
+    expect(h).toContain("110");
+    expect(h.match(/k-mbar-strip/g)).toHaveLength(1);
+    expect(renderToStaticMarkup(<RingBar data={D} k="alcol" />)).toBe("");
+  });
+});
+
+describe("The previsto hatched everywhere a part is drawn (VIS-22; Q-242 (a), its twins)", () => {
+  const P: NutrientsData = {
+    macros: [
+      { key: "protein", v: 110, planned: 20 },
+      { key: "carbs", v: 200 },
+      { key: "fat", v: 50 },
+      { key: "fiber", v: 20 },
+    ],
+  };
+  it("the ring grown into its bar and the band's bar", () => {
+    expect(renderToStaticMarkup(<RingBar data={P} k="protein" />)).toContain(
+      "k-mbar-part plan",
+    );
+    expect(renderToStaticMarkup(<MacroBar data={P} />)).toContain("k-mbar-part plan");
+  });
+});
+
+describe("DayCard: the day's card without levels (VIS-70, VIS-75, PRD-23; W-47 task 4)", () => {
+  const D: NutrientsData = {
+    macros: [
+      { key: "protein", v: 110 },
+      { key: "carbs", v: 235 },
+      { key: "fat", v: 52 },
+      { key: "fiber", v: 30 },
+    ],
+  };
+  const card = (over: Partial<DayCardData> = {}) =>
+    renderToStaticMarkup(
+      <DayCard
+        d={{
+          title: "Il giorno",
+          now: null,
+          score: null,
+          energy: E,
+          hours: null,
+          nutrients: D,
+          facts: [
+            { key: "cost", draw: { kind: "none" }, v: "≈ 4,60 €", w: "costo del giorno" },
+          ],
+          ...over,
+        }}
+        hoursHead={<i className="head" />}
+        rest={<i className="rest" />}
+      />,
+    );
+  it("round 6's order at rest: head, the bars, the hours open (Q-240 (a)), the rings, the facts, the rest; no levels", () => {
+    const h = card({ weather: { sky: "rain", temp: "7°", word: "Pioggia" }, hours: H });
+    const at = (s: string) => h.indexOf(s);
+    expect(at("k-dc-head")).toBeGreaterThan(-1);
+    expect(at("k-wxt")).toBeGreaterThan(at("k-dc-head"));
+    expect(at("k-dc-hit")).toBeGreaterThan(at("k-wxt"));
+    expect(at("k-hours")).toBeGreaterThan(at("k-dc-hit"));
+    expect(at("k-rings")).toBeGreaterThan(at("k-hours"));
+    expect(at("k-sfacts")).toBeGreaterThan(at("k-rings"));
+    expect(at('class="rest"')).toBeGreaterThan(at("k-sfacts"));
+    // the hours and their head at rest; the bars' tap switches pasti ↔ macro; no level dots
+    expect(h).toContain('aria-pressed="false"');
+    expect(h).toContain('class="head"');
+    expect(h).not.toContain("k-lv");
+    // the weather's clouds behind the whole card
+    expect(h).toContain("k-dh-wx rain");
+  });
+  it("a fact with nothing to grow into is a plain tile, not a button", () => {
+    const h = card();
+    expect(h).toContain('<span class="k-sfact"><b>≈ 4,60 €</b>');
+  });
+});

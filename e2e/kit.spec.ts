@@ -42,6 +42,7 @@ const SECTIONS = [
   // the four macros as ring tiles (W-46, VIS-50): kinds, a part picked, no zones by foods
   "anelli",
   "banda",
+  "giorno-pezzi",
   // the page swipe (PAT-54, his §267 (e)): dragged to the next day
   "scorri",
   "pasto-box",

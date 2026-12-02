@@ -73,6 +73,36 @@ describe("MacroRings (VIS-50, VIS-52; W-46 Q-209 (a))", () => {
   });
 });
 
+describe("MacroRings: the previsto and the limits (VIS-22, FD-34, FD-33; Q-242 (a), Q-243 (a))", () => {
+  it("planned grams: a hatched part after the eaten, the number eaten + planned, `ahead` said", () => {
+    const p = macroRings(DAY)[0]!;
+    expect(p.ahead).toBe(20);
+    expect(p.v).toBe(130);
+    expect(p.parts.at(-1)).toMatchObject({
+      key: "planned",
+      planned: true,
+      g0: 110,
+      g1: 130,
+    });
+  });
+  it("zuccheri ride on carbs, saturi on fat, with the planned; none on the others", () => {
+    const r = macroRings({
+      ...DAY,
+      limits: [
+        { key: "sugars", v: 40, planned: 15, t: 50 },
+        { key: "sat", v: 12, t: 22 },
+        { key: "salt", v: 3, t: 5 },
+      ],
+    });
+    expect(r.map((x) => x.limit)).toEqual([
+      null,
+      { key: "sugars", v: 55, t: 50 },
+      { key: "sat", v: 12, t: 22 },
+      null,
+    ]);
+  });
+});
+
 describe("MacroBar (VIS-50, VIS-52; W-46 round 9, Q-212, Q-214)", () => {
   it("round 9: each piece as wide as the kcal of its eaten or its range's top; none under 11 %", () => {
     const rings = macroRings(DAY);

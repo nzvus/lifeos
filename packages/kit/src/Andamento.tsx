@@ -12,10 +12,15 @@
  * - under the words: `bars` (columns against a band or a line, or around zero), `strip` (a
  *   calendar of days, each cell its state), `facts` (tiles of a number and its word — derived
  *   aggregates, never prose).
- * The words are the caller's: its number and the one line its rule picked as notable.
+ * The words are the caller's: its number and the one line its rule picked as notable. They sit
+ * in the time charts' one head (ChartHead, his Q-250 (a)) over the instrument: the icon, the
+ * number, the line in a tile of two lines at most, the level's dots.
  */
 import type { CSSProperties } from "react";
+import { ChartHead } from "./ChartHead";
 import { curve } from "./curve";
+import { F } from "./format";
+import type { GlyphOf } from "./glyph";
 import { useLevel } from "./levels";
 
 type Tone = "good" | "warn" | "bad";
@@ -28,6 +33,9 @@ export type AndamentoPanel =
       goal?: number;
       goalLabel?: string;
       fan?: { steps: number; to: number; spread: number };
+      /** A second measure on its own scale, dashed (the waist beside the weight, his 2 Dec
+       * Q-241 (a)): one value per point of `smooth`, null where not measured. */
+      second?: { values: (number | null)[]; label: string };
     }
   | { p: "tank"; level: number; history: number[]; fullLabel: string }
   | {
@@ -41,8 +49,13 @@ export type AndamentoPanel =
     }
   | {
       p: "threads";
+      /** Hours from the window's start (its first label). */
       nights: { bed: number; wake: number }[];
       usual: { bed: number; wake: number; spread: number };
+      /** The window in hours, fitted to the nights (his 2 Dec «solo da 21 fino a 10»); 18 if
+       * not given. */
+      span?: number;
+      /** A label every 3 hours from the window's start. */
       axis: string[];
     }
   | {
@@ -65,6 +78,8 @@ export type AndamentoPanel =
 export type AndamentoData = {
   /** Its family's class sets the hue (`fam-body`, `fam-drink`…). */
   fam: string;
+  /** Its icon in the head's small tile (Q-250 (a)); its family's when not given. */
+  glyph?: GlyphOf;
   name: string;
   value: string;
   unit?: string;
@@ -93,58 +108,68 @@ export function Andamento({
   const lv = d.levels[Math.min(level, max)]!;
   const ground = lv.panels.find((x) => GROUNDS.has(x.p));
   const under = lv.panels.filter((x) => !GROUNDS.has(x.p));
+  const wideAt = wide || level > 0;
   return (
-    <div
-      className={
-        "k-at " +
-        d.fam +
-        (ground ? " g-" + ground.p : " bare") +
-        (wide || level > 0 ? " wide" : "") +
-        (className ? " " + className : "")
-      }
-    >
-      <button
-        type="button"
-        className="k-at-hit"
-        onClick={next}
-        aria-label={
-          d.name +
-          ": " +
-          d.value +
-          (d.unit ? " " + d.unit : "") +
-          ", " +
-          d.say +
-          ". " +
-          lv.name +
-          (max > 0 ? ": tocca per " + d.levels[(level + 1) % (max + 1)]!.name : "")
+    // the time charts' one head over its tile, as Trend's (his Q-250 (a)): the icon, the number,
+    // the notable line as a tile of two lines at most, the level's dots
+    <div className={"k-atw " + d.fam + (wideAt ? " wide" : "")}>
+      <ChartHead
+        hidden
+        glyph={d.glyph ?? { fam: d.fam.replace(/^fam-/, "") }}
+        head={{
+          value: d.value,
+          ...(d.unit ? { unit: d.unit } : {}),
+          ...(d.tone ? { tone: d.tone } : {}),
+        }}
+      >
+        {d.say && (
+          <span className={"k-chead-say" + (d.tone ? " " + d.tone : "")}>
+            <span>{d.say}</span>
+          </span>
+        )}
+        {max > 0 && (
+          <span className="k-chead-lv k-lv">
+            {level > 0 && <span className="lvname">{lv.name}</span>}
+            {d.levels.map((_, i) => (
+              <i key={"lv" + i} className={i <= level ? "on" : ""} />
+            ))}
+          </span>
+        )}
+      </ChartHead>
+      <div
+        className={
+          "k-at " +
+          d.fam +
+          (ground ? " g-" + ground.p : " bare") +
+          (wideAt ? " wide" : "") +
+          (className ? " " + className : "")
         }
-      />
-      {ground && <Ground key={"g" + level} g={ground} />}
-      <span className="k-at-words" aria-hidden="true">
-        <span className="k-at-top">
-          <span className="nm">{d.name}</span>
-          {max > 0 && (
-            <span className="k-lv">
-              {d.levels.map((_, i) => (
-                <i key={"lv" + i} className={i <= level ? "on" : ""} />
-              ))}
-            </span>
-          )}
-        </span>
-        <span className="v">
-          <b>{d.value}</b>
-          {d.unit && <span className="u">{d.unit}</span>}
-        </span>
-        <span className={"say" + (d.tone ? " " + d.tone : "")}>{d.say}</span>
-        {level > 0 && <span className="lvname">{lv.name}</span>}
-      </span>
-      {under.length > 0 && (
-        <span className="k-at-under" key={"u" + level} aria-hidden="true">
-          {under.map((x, i) => (
-            <Panel key={x.p + i} x={x} />
-          ))}
-        </span>
-      )}
+      >
+        <button
+          type="button"
+          className="k-at-hit"
+          onClick={next}
+          aria-label={
+            d.name +
+            ": " +
+            d.value +
+            (d.unit ? " " + F.unit(d.unit) : "") +
+            ", " +
+            d.say +
+            ". " +
+            lv.name +
+            (max > 0 ? ": tocca per " + d.levels[(level + 1) % (max + 1)]!.name : "")
+          }
+        />
+        {ground && <Ground key={"g" + level} g={ground} />}
+        {under.length > 0 && (
+          <span className="k-at-under" key={"u" + level} aria-hidden="true">
+            {under.map((x, i) => (
+              <Panel key={x.p + i} x={x} />
+            ))}
+          </span>
+        )}
+      </div>
     </div>
   );
 }
@@ -228,6 +253,17 @@ function Panel({ x }: { x: AndamentoPanel }) {
   return null;
 }
 
+/** A second measure's line on its own scale (its min to max, in the panel's middle 60 %), through
+ * its measured points only. */
+function secondPath(vs: (number | null)[], x: (i: number) => number): string {
+  const got = vs.flatMap((v, i) => (v === null ? [] : [[i, v] as const]));
+  if (got.length < 2) return "";
+  const lo = Math.min(...got.map(([, v]) => v));
+  const hi = Math.max(...got.map(([, v]) => v));
+  const y = (v: number) => 80 - ((v - lo) / (hi - lo || 1)) * 60;
+  return curve(got.map(([i, v]) => [x(i), y(v)]));
+}
+
 function Ground({ g }: { g: AndamentoPanel }) {
   if (g.p === "ground") {
     const n = g.smooth.length;
@@ -257,6 +293,7 @@ function Ground({ g }: { g: AndamentoPanel }) {
           )}
           <path className="area" d={`${path} L${lx},100 L0,100 Z`} fill={`url(#${id})`} />
           <path className="line" d={path} />
+          {g.second && <path className="second" d={secondPath(g.second.values, x)} />}
           {g.fan && (
             <>
               <polygon
@@ -269,6 +306,7 @@ function Ground({ g }: { g: AndamentoPanel }) {
           )}
         </svg>
         <span className="now" style={{ left: pct(lx / 100), top: pct(ly / 100) }} />
+        {g.second && <span className="secondlb">{g.second.label}</span>}
         {g.goal !== undefined && g.goalLabel && (
           <span className="goallb" style={{ top: pct(y(g.goal) / 100) }}>
             {g.goalLabel}
@@ -333,7 +371,7 @@ function Ground({ g }: { g: AndamentoPanel }) {
       </span>
     );
   if (g.p === "threads") {
-    const X = (h: number) => pct(h / 18);
+    const X = (h: number) => pct(h / (g.span ?? 18));
     return (
       <span className="k-at-ground" aria-hidden="true">
         <span
@@ -356,8 +394,14 @@ function Ground({ g }: { g: AndamentoPanel }) {
           ))}
         </span>
         <span className="axis">
-          {g.axis.map((a) => (
-            <span key={"a" + a}>{a}</span>
+          {g.axis.map((a, k) => (
+            <span
+              key={"a" + a}
+              className={3 * k >= (g.span ?? 18) ? "end" : undefined}
+              style={3 * k >= (g.span ?? 18) ? { right: 0 } : { left: X(3 * k) }}
+            >
+              {a}
+            </span>
           ))}
         </span>
       </span>
