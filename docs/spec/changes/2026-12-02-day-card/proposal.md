@@ -218,3 +218,7 @@ day card's creatina, peso (with the waist), costo grown; the esercizio's cube (F
 shut tiles: A — the number in its colour, the arrow, the chart in a chip as the Elenco voto's; no
 «costo», no «scorte · in aumento»; the goal's date moves to the grown head. Named: the peso's «15» is the
 weigh-ins' count, not days (the drawing's data; the build reads days); sonno keeps its dial and words.
+
+**His word on the round, 2 Dec (verbatim, whole; five crops: the peso's head with the «peso · vita» pills under it; the cube's «Forza · Volume · Voto» pills; the cube's «fatto · di solito · l'ultima volta» tiles under its chart; «97 % scorte ↗»; «≈ 4,60 € ↘»):** «non mi piace qui» — **Refused 2 Dec** (the chart's head and legends).
+**Read as (Claude):** the value written loose over the chart (free text, rule 04), and two looks of legend in one box (pills on top, the round-17 tiles under the cube) — one thing drawn two ways.
+- **Q-250** *(rule 1; rule 04, rule 10)* The chart's head and legend: (a) **recommended**: one row of equal tiles above the chart, in the look of the cube's round-17 tiles (his approved): the first the value · unit · arrow in its colour, then a tile per line only when 2+ (with its line's mark); the cube's own row the same piece · (b) the value as a tile inside the chart's top-left corner, the legends as the cube's row of tiles under the chart · (c) he shows a reference (a screenshot).
