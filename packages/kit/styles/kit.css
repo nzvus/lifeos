@@ -11025,31 +11025,101 @@ body > .k-page {
 }
 
 /* ---------- VIS-115: a thing's lines over time, 7 · 30 · 90 at its left ---------- */
+/* Trend's base (his Q-250 (a), 2 Dec): the head row of round-17 tiles over the window column
+   and the chart; the icon's tile as wide as the column under it */
 .k-trend {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 4px 6px;
+}
+.k-trendhead {
+  grid-column: 1 / -1;
   display: flex;
-  gap: 6px;
-  align-items: stretch;
+  gap: 4px;
+}
+.k-trendhead > *,
+.k-trendicon {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--ink);
+  font: inherit;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.k-trendhead > .k-trendicon {
+  flex: none;
+  width: 22px;
+}
+.k-trendval {
+  flex-grow: 2 !important;
+  justify-content: flex-start !important;
+  padding: 0 8px !important;
+  overflow: hidden;
+}
+.k-trendval > b {
+  font: 700 var(--fs-b1) var(--font-display);
+}
+.k-trendval > span {
+  color: var(--muted);
+}
+.k-trendval > i {
+  font-style: normal;
+  font-weight: 700;
+}
+.k-trendval.good > b,
+.k-trendval.good > i {
+  color: var(--herb);
+}
+.k-trendval.warn > b,
+.k-trendval.warn > i {
+  color: var(--warn);
+}
+.k-trendline {
+  cursor: pointer;
+}
+.k-trendline > i {
+  width: 16px;
+  height: 0;
+  border-top: 2px solid var(--lc);
+}
+.k-trendline.dashed > i {
+  border-top-style: dashed;
+}
+.k-trendline[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--lc) 30%, transparent);
 }
 .k-trendwins {
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
+/* the window numbers turned, read upwards, in the column's width */
 .k-trendwins > .k-chip {
   flex: 1 1 0;
-  width: 34px;
-  min-width: 34px;
+  width: 22px;
+  min-width: 22px;
   height: auto;
+  min-height: 0;
   padding: 0;
   display: grid;
   place-items: center;
-  border-radius: 8px;
-  font: 600 13px var(--font-display);
+  border-radius: 6px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font: 600 11px var(--font-display);
 }
 .k-trendbox {
-  flex: 1;
   min-width: 0;
-  padding: 6px 8px;
+  padding: 4px 6px;
   border-radius: 8px;
   background:
     linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent), transparent 55%),
@@ -11058,32 +11128,6 @@ body > .k-page {
 }
 .k-trendbox > svg {
   display: block;
-}
-.k-trendkey {
-  display: flex;
-  justify-content: space-around;
-  margin-bottom: 4px;
-}
-.k-trendkey > button {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 4px;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: 12px;
-  color: var(--ink);
-  cursor: pointer;
-}
-.k-trendkey > button[aria-pressed="true"] {
-  text-decoration: underline;
-}
-.k-trendkey > button > i {
-  width: 12px;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--lc);
 }
 .k-trend .l0 {
   --lc: var(--muscle-back);

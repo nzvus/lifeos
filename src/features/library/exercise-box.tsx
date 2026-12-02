@@ -34,8 +34,12 @@ type Value = string | number | boolean | null;
 type Save = (key: string, value: Value) => Promise<string | null>;
 const B = training.exercise.box;
 
-/** Its time chart's data with its words (VIS-115): Forza · Volume (dashed) · Voto. */
-function trendOf(t: NonNullable<ExerciseView["trend"]>): TrendData {
+/** Its time chart's data with its words (VIS-115): Forza · Volume (dashed) · Voto; its icon the
+ * esercizio's own (Q-250 (a)). */
+function trendOf(
+  t: NonNullable<ExerciseView["trend"]>,
+  glyph: TrendData["glyph"],
+): TrendData {
   const w = B.chart;
   return {
     days: t.days,
@@ -46,6 +50,7 @@ function trendOf(t: NonNullable<ExerciseView["trend"]>): TrendData {
     ],
     windows: [7, 30, 90],
     words: { window: w.window, chart: w.name },
+    glyph,
   };
 }
 
@@ -225,7 +230,15 @@ export function ExercisePlanBox({
                     ...view.cube,
                     // the dashed line is his usual (PAT-106, Q-160): its «Di solito» tiles folded in
                     words: { ...view.cube.words, plan: B.usual.toLowerCase() },
-                    ...(view.trend ? { trend: trendOf(view.trend) } : {}),
+                    ...(view.trend
+                      ? {
+                          trend: trendOf(view.trend, {
+                            ...entry.of,
+                            fam: entry.fam,
+                            title: entry.title,
+                          }),
+                        }
+                      : {}),
                   },
                   ...(view.start ? { start: view.start } : {}),
                 },

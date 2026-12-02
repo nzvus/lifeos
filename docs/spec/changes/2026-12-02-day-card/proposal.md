@@ -232,3 +232,4 @@ legend under (covers the line); **D** an Elenco box's head (icon · name · valu
 tile above, lines labelled at their ends (Tufte); **F** Andamento's words closed in one tile at the left.
 Found on the way: a React «unique key» warning in DayCard's render on /oggi, already on the branch (not
 the sheet's); to find in the build slice.
+**His pick, 2 Dec (verbatim, whole):** «Ok, magari fai A, però in alto a sinistra metti l'icona, perché tutto deve avere un'icona, quindi l'icona di quello. Che ne dici? Ovviamente in una tile piccola.» — **Q-250 (a) + the icon**: the head row = a small square tile with the chart's glyph, the value tile, a tile per line only with 2+.

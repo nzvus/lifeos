@@ -4,6 +4,7 @@
  * creatine stores modelled. A sample shaped on him, not his live data.
  */
 import {
+  Trend,
   Andamento,
   Cube,
   DayHero,
@@ -531,6 +532,10 @@ export function AndamentoSample() {
           start={CUBE.parts[0]!.key}
         />
       </div>
+      <h3 className="k-label">Un valore nel tempo: la sua testa (Q-250)</h3>
+      <div className="fam-body">
+        <Trend d={WEIGHT} />
+      </div>
     </section>
   );
 }
@@ -554,6 +559,26 @@ const TREND: TrendData = {
   ],
   windows: [7, 30, 90],
   words: { window: "ultimi {n} giorni", chart: "Forza, volume e voto nel tempo" },
+  glyph: { fam: "train", pattern: "pull" },
+};
+
+/** One line with its value at the head (Q-250 (a)): the weight's 14 days and its goal's band. */
+const WEIGHT: TrendData = {
+  days: Array.from({ length: 14 }, (_, k) => "2026-11-" + String(17 + k)),
+  lines: [
+    {
+      key: "peso",
+      name: "peso",
+      values: [
+        72.0, 72.1, 72.1, 72.3, 72.4, 72.6, 72.6, 72.5, 72.4, 72.4, 72.5, 72.6, 72.5,
+        72.5,
+      ],
+    },
+  ],
+  windows: [7, 14],
+  words: { window: "ultimi {n} giorni", chart: "Peso nel tempo" },
+  glyph: { fam: "body", kind: "weight" },
+  head: { value: "72,5 → 76,8", unit: "kg", arrow: "up", tone: "good" },
 };
 
 /** The cube's sample: four exercises with plan, last time, RIR and rests (his §287). */

@@ -30,3 +30,10 @@
   VIS-90, into running totals). Today: built as kit pieces (`EnergyBars`, `DayHours`, `SmallFacts`; gallery `#giorno-pezzi`), not in the card yet.
 - **Small facts**: sonno the 24-hour circle, creatina only its fill, side by side; one piece in the
   card and the timeline. Today: built as kit pieces (`EnergyBars`, `DayHours`, `SmallFacts`; gallery `#giorno-pezzi`), not in the card yet.
+- **A time chart's head** (VIS-115, his Q-250 (a) and 2 Dec «in alto a sinistra metti l'icona…
+  in una tile piccola»): every time chart is the kit `Trend`, 64 px high, its window numbers turned
+  in a narrow column at its left; over it always one row of the round-17 key tiles — the thing's icon
+  in a small tile first (as wide as the column), its value · unit · arrow in its quality's colour when
+  no other head says it, a tile per line when there are two or more (a tap keeps it alone), the one
+  line's tile when there is neither. No legend inside the chart. Today: built in `Trend` (esercizio,
+  sessione, voce); the day card's grown facts, `Chart`, `Andamento` and `DayHours` next.

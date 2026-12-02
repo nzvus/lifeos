@@ -34,3 +34,10 @@
 6. [ ] Photos 360/320 (30 Nov + a running fixture day) against round 6; `verify`.
 7. [ ] The micros: picked 2 Dec (Q-236): C «Skyline», sideways when it does not fit, tapped B «Etichetta»; replaces the limits/micros rows still under the facts.
 8. [ ] Its own change: the absorption model (sources read first).
+
+## 4d. The chart base (Q-250 (a), his 2 Dec)
+- [x] `Trend`'s head row: icon tile · value tile · line tiles (2+), or the one line's tile; 64 px; windows turned — esercizio, sessione, voce (photos `w47b10`; the sessione not seen: no session on the local days' lists)
+- [ ] The day card's grown creatina · peso · costo on `Trend` with their value at the head
+- [ ] The shut tiles as A: number coloured, arrow, the chart in a chip; no «costo», no «scorte · in aumento»
+- [ ] `Chart` (PAT-53), `Andamento`'s panels, `DayHours` onto the same head
+- [ ] The React «unique key» warning in DayCard on /oggi

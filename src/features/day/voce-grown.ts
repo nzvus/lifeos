@@ -103,6 +103,8 @@ export function voceGrown(
         ],
         windows: [7, 30, REACH_DAYS],
         words: { window: "ultimi {n} giorni", chart: word + " nel tempo" },
+        // its icon the voce's own, as its box's head (present.ts; Q-250 (a))
+        glyph: { fam: i.family, kind: i.kind.key, ...i.item?.drawing },
       },
       facts: [
         {
