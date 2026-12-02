@@ -58,6 +58,34 @@ Finding = tuple  # (level, path, line_or_None, message)
 ERR, WARN, INFO = "ERROR", "WARN", "INFO"
 
 
+
+def rests_on(root, path):
+    """A Q-nn shown with its pick says what its options rest on (CLAUDE.md rule 1)."""
+    if not path.exists():
+        return
+    for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        m = re.match(r"\s*- \*\*Q-(\d+)\*\*", line)
+        if m and int(m.group(1)) >= RESTS_ON_FROM and "recommended" in line and "Rests on:" not in line:
+            yield (WARN, str(path.relative_to(root)), i, f"Q-{m.group(1)} says no «Rests on:» (CLAUDE.md rule 1)")
+
+
+def task_slices(path):
+    """(line, text) of each numbered slice of a tasks.md, its wrapped lines joined."""
+    cur = None
+    for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        m = re.match(r"\d+[a-z]?\. (.*)", line)
+        if m:
+            if cur:
+                yield cur
+            cur = [i, m.group(1)]
+        elif cur and line.startswith("   "):
+            cur[1] += " " + line.strip()
+        elif cur:
+            yield cur
+            cur = None
+    if cur:
+        yield cur
+
 def walk(root: Path):
     for p in sorted(root.rglob("*")):
         if any(part in CFG["ignore_dirs"] for part in p.parts):
@@ -301,6 +329,8 @@ ORCA_VALUES = {
 ORCA_REFS = {("relationships", "From"), ("relationships", "To"), ("actions", "Object"),
              ("attributes", "Object")}
 PREMISES_SINCE = "2026-11-29"  # proposals from this day on say what was checked in code and on his export
+RESTS_ON_FROM = 260  # a Q-nn from here on says what its options rest on (CLAUDE.md rule 1; RULES_LOG 2 Dec, Q-230, Q-252)
+PLACES_SINCE = "2026-12-03"  # a done slice says its places, answers and removals (change skill, Apply; 2 Dec, Q-242, W-47)
 CODE_FILE = re.compile(r"`[^`\n]*\.(?:tsx?|mjs|py|sql)(?::\d+)?`")
 METHOD_SINCE = "2026-11-21"  # changes opened from this day on cite zoom and ORCA cells per delta row
 
@@ -388,9 +418,16 @@ def check_orca(root, files):
         m = re.search(r"^## [\d. ]*Premises checked\n(.*?)(?=^## |\Z)", text, re.M | re.S)
         if folder.name[:10] >= PREMISES_SINCE and m and not CODE_FILE.search(m.group(1)):
             yield (WARN, f"{rel}/proposal.md", None, "«Premises checked» cites no code file (change step 4)")
+        yield from rests_on(root, proposal)
+        tasks = folder / "tasks.md"
+        if folder.name[:10] >= PLACES_SINCE and tasks.exists():
+            for i, slice_ in task_slices(tasks):
+                if slice_.startswith("[x]") and "Places:" not in slice_:
+                    yield (WARN, f"{rel}/tasks.md", i, "a done slice without «Places:» (change skill, Apply)")
     # «yc» takes a question shown with its pick unless git cannot undo it (CLAUDE.md rule 1, 29 Nov).
     backlog = changes / "BACKLOG.md"
     if backlog.exists():
+        yield from rests_on(root, backlog)
         on = False
         for i, line in enumerate(backlog.read_text(encoding="utf-8").splitlines(), 1):
             if line.startswith("## "):

@@ -62,6 +62,12 @@ recommendation, at their zoom; go up a zoom when a unification changes a pattern
 
 ## 2. Apply (Deliver → stop B)
 - One branch, one PR for the change (`--base main`); slices in `tasks.md` order, `[x]` when done.
+- **Before a slice's code, its `Places:` line in `tasks.md`** (2 Dec: Q-242 built in 3 of 5
+  places; W-47 built from one round's photo, his later answers left out, old charts removed):
+  (a) the grep of every place the pattern's data is drawn, each built or not; (b) every answer
+  of his on the element after the approved round (grep its whole BACKLOG and proposal block);
+  (c) every piece the slice takes off his screen and where it goes — one no photo showed him
+  is a question first. `check.py` warns on a `[x]` slice without it (changes from 3 Dec).
 - Every built requirement has a test whose name or comment cites its ID (`PAT-21`); `check.py`
   fails a «built» requirement without one (PRD-42).
 - His new words while the change is open go into its `proposal.md` at once (PRD-43).
