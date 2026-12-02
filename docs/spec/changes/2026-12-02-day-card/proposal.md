@@ -223,3 +223,12 @@ weigh-ins' count, not days (the drawing's data; the build reads days); sonno kee
 **Read as (Claude):** the value written loose over the chart (free text, rule 04), and two looks of legend in one box (pills on top, the round-17 tiles under the cube) — one thing drawn two ways.
 - **Q-250** *(rule 1; rule 04, rule 10)* The chart's head and legend: (a) **recommended**: one row of equal tiles above the chart, in the look of the cube's round-17 tiles (his approved): the first the value · unit · arrow in its colour, then a tile per line only when 2+ (with its line's mark); the cube's own row the same piece · (b) the value as a tile inside the chart's top-left corner, the legends as the cube's row of tiles under the chart · (c) he shows a reference (a screenshot).
 **His answer, 2 Dec (verbatim, whole):** «Sì, non mi piacciono in generale le parti di sopra. Sono tutte poco uniformi, quindi vanno uniformate. Come vogliamo risolvere?»
+
+**The Q-250 sheet, drawn 2 Dec** (`LIFEOS/review/2026-12-02/w47s9/index.html`, `scratch.diff`, his «YC»): six
+heads on one chart base (Trend 64 px, the window column turned), on his 30 Nov creatina · peso+vita ·
+costo: **A** one row of round-17 tiles above (value tile first, a tile per line only with 2+) —
+recommended; **B** the same row under the chart; **C** the value a tile in the chart's corner, the
+legend under (covers the line); **D** an Elenco box's head (icon · name · value chip); **E** the value a
+tile above, lines labelled at their ends (Tufte); **F** Andamento's words closed in one tile at the left.
+Found on the way: a React «unique key» warning in DayCard's render on /oggi, already on the branch (not
+the sheet's); to find in the build slice.
