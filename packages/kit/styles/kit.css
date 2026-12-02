@@ -11051,7 +11051,9 @@ body > .k-page {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  height: 24px;
+  /* one height in a row: every tile stretches to the tallest (his 2 Dec «non allineate») */
+  height: auto;
+  min-height: 24px;
   padding: 0;
   border: 0;
   border-radius: 6px;
@@ -11099,8 +11101,6 @@ body > .k-page {
   /* from its own width: a short word stays on the row, a long line takes a row of its own
      rather than lose its end */
   flex: 1 1 auto;
-  height: auto;
-  min-height: 24px;
   padding: 2px 8px;
   white-space: normal;
   text-align: center;
@@ -12065,4 +12065,36 @@ button.k-ring-sq {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--fam);
+}
+
+/* Andamento's tiles no longer hold its words (Q-250 (a)): the space kept for them goes, the
+   instrument takes the tile and the tile shrinks to it (his 2 Dec «spreca tantissimo spazio») */
+.k-atw > .k-at {
+  min-height: 0;
+}
+.k-atw > .k-at.g-ground {
+  min-height: 96px;
+}
+.k-atw > .k-at.g-ground .k-at-ground {
+  top: 6px;
+  bottom: 6px;
+}
+.k-atw > .k-at.g-threads {
+  min-height: 102px;
+}
+.k-atw > .k-at.g-threads .k-at-ground {
+  top: 6px;
+}
+.k-atw > .k-at.g-threads:has(.k-at-under) .k-at-under {
+  margin-top: 102px;
+}
+.k-atw > .k-at.g-glasses {
+  min-height: 72px;
+}
+/* the head's icon as wide as the column under it: the hours' icons */
+.k-hours > .k-chead > .k-chead-icon {
+  width: 28px;
+}
+.k-atw > .k-at.g-tank {
+  min-height: 96px;
 }
