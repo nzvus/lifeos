@@ -15,6 +15,7 @@ import { DayHours, type DayHoursData } from "./DayHours";
 import { SmallFacts, type SmallFactData } from "./SmallFact";
 import { WeatherTile } from "./WeatherTile";
 import { RingBar } from "./RingBar";
+import { MacroBar } from "./MacroBar";
 import { DayCard, type DayCardData } from "./DayCard";
 import type { NutrientsData } from "./nutrient-rows";
 
@@ -307,6 +308,23 @@ describe("RingBar: a ring grown into its bar (VIS-50, VIS-52)", () => {
     expect(h).toContain("110");
     expect(h.match(/k-mbar-strip/g)).toHaveLength(1);
     expect(renderToStaticMarkup(<RingBar data={D} k="alcol" />)).toBe("");
+  });
+});
+
+describe("The previsto hatched everywhere a part is drawn (VIS-22; Q-242 (a), its twins)", () => {
+  const P: NutrientsData = {
+    macros: [
+      { key: "protein", v: 110, planned: 20 },
+      { key: "carbs", v: 200 },
+      { key: "fat", v: 50 },
+      { key: "fiber", v: 20 },
+    ],
+  };
+  it("the ring grown into its bar and the band's bar", () => {
+    expect(renderToStaticMarkup(<RingBar data={P} k="protein" />)).toContain(
+      "k-mbar-part plan",
+    );
+    expect(renderToStaticMarkup(<MacroBar data={P} />)).toContain("k-mbar-part plan");
   });
 });
 

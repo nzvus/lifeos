@@ -167,3 +167,26 @@ Then, its own change: the absorption model (fault 4).
 one planned meal counts as saltato on a past day): seen on the gallery's card at 360 and 320. Named, not
 fixed: tiles under 44 px (32, his «molto molto più sottili» against PRD-12's 44: a named exception to add);
 the 14 days of cost read on every Oggi visit (13 more days of rows over the same statements).
+
+## 7. His word on the redo (2 Dec) — the study
+**His words (verbatim, whole):** «Secondo me, anche da estese, puoi fare le tile molto più sottili riguardo creatina, pesi e costo. A parte che sono fatte male, c'è un sacco di spazio vuoto che non utilizzi. Poi mi piacerebbe che utilizzassi colori anche per le scritte di sonno, creatina e pesi per capire il trend. Il peso e gli altri parametri hanno tutti degli andamenti, quindi devono avere anche loro dei voti, quindi potresti metterli pure a fianco, magari metterli nella parte destra delle tile. Non lo so, come lo faresti? In modo simile a come avviene per... No, però in effetti forse non ha senso perché il voto della giornata si basa anche su questi, quindi non avrebbe senso. Però ci sta avere i voti singoli o no? No, no, vabbè, lasciamo perdere, altrimenti qualsiasi cosa dovrebbe averli. E poi non vedo i micro. Dove sono i micro? Ti mancano quelli. E poi quali altri problemi vedi? Io vedo la settimana in andamento, ricalcola la settimana. A parte che non mi ricordo nemmeno la funzione di quel tasto, non so nemmeno se è deprecata. Poi il giorno con la sua icona in alto a sinistra, anche quello dovrebbe stare in una tile, centrato, bene. Poi cos'altro ti avevo detto? Quali altre criticità trovi? Spero che nella versione minimizzata siano applicati anche i cambiamenti riguardo alle previsioni eccetera. E poi le previsioni riguarderanno anche il consumo, perché se io poi vorrò pianificare delle sessioni varrà anche per quello, no? Ma magari lo vediamo dopo, non lo so.»
+
+**Read as (Claude):** the grown peso, costo and creatina tiles are a third build of one element: a sheet of families first (design.md 3). Dropped by him: a voto per tile («lasciamo perdere»).
+
+**Facts checked:**
+- «Ricalcola la settimana» (`recomputeTargets` → `recomputeWeekTargets`) redoes this week's automatic targets (kcal, macros) from today's data; they are otherwise made once, on the week's first open (`ensureWeekTargets`). Live, not deprecated.
+- The band (minimised): its macro bar drew the planned a shade lighter — **fixed 2 Dec** with the ring's bar (the twins of Q-242 (a)), hatched.
+- Planned sessions already add to the consumo (`day-energy.ts`: spread from now to the day's end on «allenamento»), drawn as done: not hatched.
+- The micros: still the old row «Vitamine e minerali n su m» under the limits; the Skyline (Q-236) is task 7.
+
+**The sheet to draw (families for a thin grown tile, each from its source):** A sparkline row (Tufte): the line at the tile's right, 40 px; B kit `Trend` (VIS-115, the esercizio's strip); C kit `Andamento` ground cut to 64 px, its words one line; D bullet chart (Few): now against the goal, the average or full, with zones; E kit `FasciaBar` (VIS-52) with the days as ticks; F a Skyline of the days (VIS-43, his pick for the micros today).
+
+**Critic (Claude, the redo's photos):** 1 the card at rest is 841 px at 360 (769 before): the hours open and four tile rows; 2 the tiles fall one per row (their words are long) — half-empty rows; 3 the zuccheri and saturi rows repeat the rings' red arcs (rule 03), sale alone has no arc; 4 the title and the weather tile differ in height and look; 5 the trend words are all grey (his point).
+
+### Questions (his)
+- **Q-244** *(rule 1; design.md 3)* The grown tiles: (a) **recommended**: the sheet A–F drawn on his 30 Nov, peso, costo and creatina each in every family, 360 and 320 · (b) he names a reference.
+- **Q-245** *(rule 1)* Trend words in colour: (a) **recommended**: each fact's trend word in its tone (good = herb, against = warn, nothing to say = muted), the tone from its own rule (peso: toward the goal; creatina: rising or full; sonno: ≥ 7 h and near his usual) · (b) he says.
+- **Q-246** *(rule 1)* The title: (a) **recommended**: «Il giorno» with its icon in a tile as tall as the weather tile, both on one row, centred · (b) he says.
+- **Q-247** *(rule 1)* «Ricalcola la settimana»: (a) **recommended**: off the card — the week's targets stay fixed for the week; the button moves to Andamento's week, beside the targets it changes; the card keeps «La settimana in Andamento ›» · (b) recompute on its own at each weigh-in or goal change, no button · (c) as now.
+- **Q-248** *(rule 1; VIS-22, Q-242's twin)* Planned sessions in the consumo: (a) **recommended**: their part in the consumo bar and in the hours hatched, as the food's · (b) later.
+- **Q-249** *(rule 03)* The limits rows: (a) **recommended**: with the Skyline (task 7) the zuccheri and saturi rows go (the arcs say them), sale joins the Skyline as a limit · (b) keep them.

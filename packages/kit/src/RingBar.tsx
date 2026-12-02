@@ -30,6 +30,7 @@ export function RingBar({ data, k }: { data: NutrientsData; k: string }) {
           to: (q.g1 / g) * 100,
           title: q.key,
           bg: q.planned ? dimmed(q.c) : q.c,
+          ...(q.planned ? { planned: true } : {}),
         }))}
         strip={zoneStrip(data.macros[i]?.zones, r.v, g).map((z) => {
           const from = x * 100;

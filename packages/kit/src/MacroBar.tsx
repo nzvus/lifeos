@@ -155,11 +155,12 @@ export function MacroBar({
                 {r.parts.map((q, j) => (
                   <i
                     key={q.key + j}
-                    className="k-mbar-part"
+                    // still to eat: the previsto's hatch over its colour (VIS-22, Q-242 (a))
+                    className={"k-mbar-part" + (q.planned ? " plan" : "")}
                     style={{
                       left: Math.round(q.g0 * s.k * 10) / 10,
                       width: Math.max(0, Math.round((q.g1 - q.g0) * s.k * 10) / 10 - 1),
-                      background: partFill(q),
+                      backgroundColor: partFill(q),
                     }}
                   />
                 ))}
