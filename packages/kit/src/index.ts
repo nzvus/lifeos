@@ -54,6 +54,21 @@ export { fitScale, FIT_FLOOR } from "./fit";
 export { PartsBand } from "./PartsBand";
 export { MacroRings, type RingEditor } from "./MacroRings";
 export { MacroBar } from "./MacroBar";
+export { EnergyBars, BarPiece } from "./EnergyBars";
+export { RingBar } from "./RingBar";
+export { DayHours, type DayHoursData, type DayLane } from "./DayHours";
+export { SmallFacts, SleepDial, type SmallFactData, type FactDraw } from "./SmallFact";
+export { WeatherTile } from "./WeatherTile";
+export {
+  balanceTone,
+  energyGeo,
+  eatenParts,
+  spentParts,
+  eatenStrip,
+  spendStrip,
+  type EnergyData,
+  type EnergyPasto,
+} from "./energy";
 export { KcalTile } from "./KcalTile";
 export { PageSwipe, pageSwipeTo, PAGE_SWIPE_PX } from "./PageSwipe";
 export { type BoxDetails } from "./meal-doors";

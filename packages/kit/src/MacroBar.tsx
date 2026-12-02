@@ -31,7 +31,7 @@ const PIECE_H = 24;
 const STRIP_H = 4;
 
 /** Animates toward 1 when `open`, toward 0 when not; at once under reduced motion. */
-function useMorph(open: boolean) {
+export function useMorph(open: boolean) {
   const [t, setT] = useState(open ? 1 : 0);
   const tRef = useRef(t);
   useEffect(() => {

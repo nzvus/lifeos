@@ -1,0 +1,292 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import {
+  balanceTone,
+  eatenParts,
+  eatenStrip,
+  energyGeo,
+  spendStrip,
+  spentParts,
+  type EnergyData,
+} from "./energy";
+import { eatenLayers, rates, samples, stacked, valueAt } from "./day-hours";
+import { EnergyBars } from "./EnergyBars";
+import { DayHours, type DayHoursData } from "./DayHours";
+import { SmallFacts, type SmallFactData } from "./SmallFact";
+import { WeatherTile } from "./WeatherTile";
+import { RingBar } from "./RingBar";
+import type { NutrientsData } from "./nutrient-rows";
+
+const E: EnergyData = {
+  pasti: [
+    {
+      key: "a",
+      name: "Colazione",
+      kcal: 500,
+      sub: "breakfast",
+      m: 480,
+      mk: { protein: 100, carbs: 300, fat: 90, fiber: 10 },
+    },
+    {
+      key: "b",
+      name: "Pranzo",
+      kcal: 800,
+      sub: "lunch",
+      m: 780,
+      mk: { protein: 200, carbs: 400, fat: 180, fiber: 20 },
+    },
+    {
+      key: "c",
+      name: "Cena",
+      kcal: 600,
+      sub: "dinner",
+      planned: true,
+      m: 1200,
+      mk: { protein: 150, carbs: 250, fat: 190, fiber: 10 },
+    },
+  ],
+  target: 2100,
+  tone: "var(--heat-good)",
+  spend: { end: 2600, sd: 110, sofar: 1500 },
+  parts: [
+    { key: "base", title: "Base", kcal: 1700, fam: "body", glyph: { fam: "body" } },
+    {
+      key: "giornata",
+      title: "La giornata",
+      kcal: 400,
+      fam: "day",
+      glyph: { fam: "day" },
+    },
+    { key: "passi", title: "Passi", kcal: 300, fam: "habit", glyph: { kind: "steps" } },
+    {
+      key: "allenamento",
+      title: "Allenamento",
+      kcal: 0,
+      fam: "train",
+      glyph: { fam: "train" },
+    },
+    {
+      key: "digerire",
+      title: "Digerire",
+      kcal: 200,
+      fam: "food",
+      glyph: { fam: "food" },
+    },
+  ],
+  range: [300, 800],
+  goal: "cut",
+};
+
+describe("The energy element (PRD-23, MOD-63, MOD-65; W-47 round 6)", () => {
+  it("totals = parts: each bar's parts end where its total does, on one scale", () => {
+    const g = energyGeo(E);
+    const inn = eatenParts(E, g);
+    const out = spentParts(E, g);
+    expect(inn.at(-1)!.to).toBeCloseTo((1900 / g.top) * 100, 6);
+    expect(out.at(-1)!.to).toBeCloseTo((2600 / g.top) * 100, 6);
+    // the longest bar stops short of the scale's end: its number sits on the grey
+    expect(out.at(-1)!.to).toBeLessThan(75);
+    // by macro the four parts still end at the eaten
+    const byM = eatenParts(E, g, "carbs");
+    expect(byM.map((q) => q.key)).toEqual(["protein", "carbs", "fat", "fiber"]);
+    expect(byM.at(-1)!.to).toBeCloseTo((1900 / g.top) * 100, 6);
+    expect(byM.filter((q) => !q.bg.includes("color-mix")).map((q) => q.key)).toEqual([
+      "carbs",
+    ]);
+  });
+
+  it("VIS-22: a planned pasto a step down; FD-21: the balance judged by the goal's range", () => {
+    const g = energyGeo(E);
+    expect(eatenParts(E, g)[2]!.bg).toContain("40%");
+    expect(g.gap).toBe(-700);
+    expect(g.tone).toBe("var(--heat-good)");
+    expect(balanceTone(E, -900)).toBe("var(--heat-fair)");
+    expect(balanceTone(E, 100)).toBe("var(--heat-bad)");
+    expect(balanceTone({ range: null, goal: "cut" }, -500)).toBe("var(--ink)");
+  });
+
+  it("VIS-52: the eaten's ruler is the goal's zones from the consumo, the one it ends in lit", () => {
+    const g = energyGeo(E);
+    const s = eatenStrip(E, g);
+    expect(s.map((z) => z.bg)).toEqual([
+      "var(--heat-fair)",
+      "var(--heat-good)",
+      "var(--heat-fair)",
+      "var(--heat-bad)",
+    ]);
+    expect(s.findIndex((z) => z.on)).toBe(1);
+    expect(spendStrip(E, g).filter((z) => z.on)).toHaveLength(1);
+  });
+
+  it("draws the balance after «mangiato», the ± after «consumato», icons only where they fit", () => {
+    const h = renderToStaticMarkup(<EnergyBars d={E} />);
+    expect(h).toContain("Mangiato 1.900 kcal, −700 sul consumo");
+    expect(h).toContain("±110");
+    expect(h).toContain("k-ebar-notch");
+    expect(h).toContain("k-ebar-sofar");
+    // allenamento has no kcal: no icon on a part of no width
+    expect(h.match(/k-ebar-ic/g)!.length).toBe(4);
+  });
+});
+
+describe("The day's hours (VIS-64, VIS-103, MOD-65; W-47 round 6, fault 3 and 4)", () => {
+  const M = samples(0, 1440);
+  it("samples every 10 minutes, both ends in; a running total read between its points", () => {
+    expect(M[0]).toBe(0);
+    expect(M.at(-1)).toBe(1440);
+    expect(
+      valueAt(
+        [
+          [0, 0],
+          [100, 50],
+        ],
+        50,
+      ),
+    ).toBe(25);
+    expect(
+      valueAt(
+        [
+          [0, 0],
+          [100, 50],
+        ],
+        900,
+      ),
+    ).toBe(50);
+  });
+
+  it("totals = parts: the pieces' rates stack to the total's rate at every sample", () => {
+    const a = M.map((m) => m * 1.2);
+    const b = M.map((m) => (m > 600 ? (m - 600) * 0.5 : 0));
+    const s = stacked([rates(a, M), rates(b, M)]);
+    const tot = rates(
+      M.map((_, i) => a[i]! + b[i]!),
+      M,
+    );
+    s[1]!.hi.forEach((v, i) => expect(v).toBeCloseTo(tot[i]!, 6));
+  });
+
+  it("fault 4: the eaten is steps at each pasto's minute — no curve — and by macro adds up", () => {
+    const meals = E.pasti.map((p) => ({ m: p.m!, kcal: p.kcal, c: "x", mk: p.mk! }));
+    const per = eatenLayers(meals, M, null);
+    expect(per[0]!.c2[M.indexOf(470)]).toBe(0);
+    expect(per[0]!.c2[M.indexOf(480)]).toBe(500);
+    const byM = stacked(eatenLayers(meals, M, "fat").map((l) => l.c2));
+    expect(byM.at(-1)!.hi.at(-1)).toBeCloseTo(1900, 6);
+  });
+
+  const H: DayHoursData = {
+    from: 0,
+    to: 1440,
+    now: 780,
+    meals: [{ m: 480, kcal: 500, c: "var(--moment-breakfast)" }],
+    pieces: [
+      {
+        key: "base",
+        fam: "body",
+        glyph: { fam: "body" },
+        pts: [
+          [0, 0],
+          [1440, 1700],
+        ],
+      },
+    ],
+    lanes: [
+      {
+        key: "sonno",
+        glyph: { fam: "sleep" },
+        spans: [{ from: 0, to: 420, fam: "sleep" }],
+      },
+    ],
+  };
+  it("a day still going: the balance by now written at «now», a button between ritmo and saldo", () => {
+    const h = renderToStaticMarkup(<DayHours d={H} e={E} />);
+    expect(h).toContain("adesso");
+    expect(h).toContain('aria-label="Ritmo: tocca per il saldo"');
+    expect(h).toContain("span fam-sleep");
+    expect(
+      renderToStaticMarkup(<DayHours d={{ ...H, now: null }} e={E} />),
+    ).not.toContain("adesso");
+  });
+});
+
+describe("Small facts and the weather tile (VIS-70, VIS-75; W-47 round 6, faults 1, 2, 6)", () => {
+  const at = {
+    fam: "fam-habit",
+    name: "Creatina",
+    value: "61",
+    say: "",
+    levels: [{ name: "scorte", panels: [] }],
+  };
+  const F: SmallFactData[] = [
+    {
+      key: "sonno",
+      draw: {
+        kind: "dial",
+        bed: 1380,
+        wake: 420,
+        usualBed: [1350, 1410],
+        usualWake: [400, 440],
+        ok: true,
+      },
+      v: "8 h 00",
+      w: "sonno stanotte",
+      at,
+    },
+    { key: "crea", draw: { kind: "fill", level: 0.61 }, v: "61 %", w: "scorte", at },
+  ];
+  it("at rest: the circle and the fill side by side, each a number and its word", () => {
+    const h = renderToStaticMarkup(<SmallFacts facts={F} />);
+    expect(h).toContain("k-fact-dial");
+    expect(h).toContain("night ok");
+    expect(h).toContain("height:61%");
+    expect(h).not.toContain("k-facts open");
+    expect(renderToStaticMarkup(<SmallFacts facts={[]} />)).toBe("");
+  });
+
+  it("the sun lives in the weather tile, on its arc; with its levels a tile that opens", () => {
+    const noon = renderToStaticMarkup(
+      <WeatherTile temp="7°" word="Quasi sereno" now={null} />,
+    );
+    expect(noon).toContain('class="sun"');
+    expect(noon).toContain('cx="20"');
+    const night = renderToStaticMarkup(
+      <WeatherTile temp="3°" word="Sereno" now={23 * 60} panel={<i />} />,
+    );
+    expect(night).toContain('class="moon"');
+    expect(night).toContain('aria-expanded="false"');
+  });
+});
+
+describe("RingBar: a ring grown into its bar (VIS-50, VIS-52)", () => {
+  const D: NutrientsData = {
+    macros: [
+      {
+        key: "protein",
+        v: 110,
+        zones: [
+          { from: 0, level: "fair" },
+          { from: 123, level: "good" },
+          { from: 169, level: "fair" },
+        ],
+      },
+      { key: "carbs", v: 235 },
+      { key: "fat", v: 52 },
+      { key: "fiber", v: 0 },
+    ],
+    foods: [
+      {
+        key: "a",
+        name: "Pranzo",
+        amount: "",
+        kcal: 0,
+        macros: { protein: { high: 110 } },
+      },
+    ],
+  };
+  it("its grams at its end, its zones under it; an unknown macro draws nothing", () => {
+    const h = renderToStaticMarkup(<RingBar data={D} k="protein" />);
+    expect(h).toContain("110");
+    expect(h.match(/k-mbar-strip/g)).toHaveLength(1);
+    expect(renderToStaticMarkup(<RingBar data={D} k="alcol" />)).toBe("");
+  });
+});

@@ -1,0 +1,206 @@
+/**
+ * The day's energy element, pure (W-47, the day's card; PRD-23, MOD-63, MOD-65): the two bars'
+ * parts on one scale — «mangiato» by pasto (or by macro when a ring is picked) and «consumato» by
+ * its pieces — and the balance judged by the goal's range (FD-21). Totals = parts: each bar's
+ * parts end where its total does. Drawn by `EnergyBars`; the hours by `DayHours`.
+ */
+import type { GlyphOf } from "./glyph";
+
+export type EnergyPasto = {
+  key: string;
+  name: string;
+  kcal: number;
+  planned?: boolean;
+  /** Its moment (`breakfast`, `lunch`, …): its colour, as on the timeline. */
+  sub?: string | null;
+  /** Its minute on the day's frame. */
+  m?: number | null;
+  /** Its kcal by macro (protein, carbs, fat, fiber). */
+  mk?: Record<string, number>;
+};
+
+export type EnergyData = {
+  /** The pasti, eaten and planned, in time order. */
+  pasti: EnergyPasto[];
+  target: number | null;
+  /** The eaten's zone colour against the target's zones (VIS-52). */
+  tone: string;
+  /** The day's consumo: its end, its ± and what is spent by now (null on a closed day). */
+  spend: { end: number; sd: number; sofar: number | null } | null;
+  /** The consumo's pieces in the bar's order (`DAY_TAGS`), adding up to `spend.end`. */
+  parts: { key: string; title: string; kcal: number; fam: string; glyph: GlyphOf }[];
+  /** The deficit range the goal's pace allows (FD-21), kcal, positive. */
+  range: [number, number] | null;
+  goal: "cut" | "gain" | "keep";
+  /** The kcal zones against the target (VIS-52), used when there is no goal range. */
+  zones?: { from: number; level: string }[];
+};
+
+export const MACRO_KEYS = ["protein", "carbs", "fat", "fiber"] as const;
+
+/** A part of a bar, in % of the scale. */
+export type BarPart = {
+  key: string;
+  from: number;
+  to: number;
+  title: string;
+  /** Its colour: a token, a step down when planned or not picked. */
+  bg: string;
+  /** Its icon, drawn when the part is wide enough (≥ 14 px). */
+  glyph?: GlyphOf;
+};
+
+export type Stretch = { from: number; to: number; bg: string; on?: boolean };
+
+const ten = (n: number) => Math.round(n / 10) * 10;
+const clamp = (v: number) => Math.max(0, Math.min(100, v));
+
+/** The consumo's pieces in their families' colours (kit.css `.fam-*`); base grey. */
+export const PIECE_BG: Record<string, string> = {
+  body: "color-mix(in srgb, var(--muted) 70%, var(--sheet))",
+  day: "color-mix(in srgb, var(--ink) 70%, var(--sheet))",
+  habit: "var(--muscle-legs)",
+  train: "var(--muscle-chest)",
+  food: "var(--moment-lunch)",
+};
+export const pieceBg = (fam: string) =>
+  `color-mix(in srgb, ${PIECE_BG[fam] ?? "var(--muted)"} 80%, var(--sheet))`;
+
+export const dimmed = (c: string, pct = 40) =>
+  `color-mix(in srgb, ${c} ${pct}%, var(--sheet))`;
+
+export type EnergyGeo = {
+  eaten: number;
+  /** The scale's top, kcal: the longest bar stops 28 % short of it, its number on the grey. */
+  top: number;
+  /** The target, in % of the scale. */
+  t: number | null;
+  /** Eaten − consumo, to the ten. */
+  gap: number;
+  tone: string;
+};
+
+/** The real balance judged by the goal's range (FD-21): in it, too deep, or the wrong way. */
+export function balanceTone(d: Pick<EnergyData, "range" | "goal">, gap: number): string {
+  if (!d.range) return "var(--ink)";
+  if (d.goal === "cut") {
+    const deficit = -gap;
+    if (deficit < 0) return "var(--heat-bad)";
+    return deficit >= d.range[0] && deficit <= d.range[1]
+      ? "var(--heat-good)"
+      : "var(--heat-fair)";
+  }
+  if (d.goal === "gain") return gap > 0 ? "var(--heat-good)" : "var(--heat-fair)";
+  return Math.abs(gap) < 200 ? "var(--heat-good)" : "var(--heat-fair)";
+}
+
+export function energyGeo(d: EnergyData): EnergyGeo {
+  const eaten = d.pasti.reduce((a, p) => a + p.kcal, 0);
+  const longest = Math.max(
+    eaten,
+    d.target ?? 0,
+    d.spend ? d.spend.end + d.spend.sd : 0,
+    1,
+  );
+  const top = longest * 1.02 * 1.38;
+  const gap = ten(eaten - (d.spend?.end ?? eaten));
+  return {
+    eaten,
+    top,
+    t: d.target !== null ? (d.target / top) * 100 : null,
+    gap,
+    tone: balanceTone(d, gap),
+  };
+}
+
+/** Lays kcal end to end from zero, in % of `top`. */
+function laid<T extends { kcal: number }>(rows: T[], top: number) {
+  let at = 0;
+  return rows.map((r) => {
+    const from = (at / top) * 100;
+    at += r.kcal;
+    return { r, from, to: (at / top) * 100 };
+  });
+}
+
+/** «Mangiato»'s parts: by pasto in its moment's colour (planned a step down); with a macro picked,
+ * by macro — each its share of the eaten kcal, the picked one lit, the rest a step down. */
+export function eatenParts(
+  d: EnergyData,
+  g: EnergyGeo,
+  macro: string | null = null,
+): BarPart[] {
+  if (macro !== null) {
+    const sums = MACRO_KEYS.map((k) => d.pasti.reduce((a, p) => a + (p.mk?.[k] ?? 0), 0));
+    const tot = sums.reduce((a, b) => a + b, 0) || 1;
+    const rows = MACRO_KEYS.map((k, i) => ({ k, kcal: (sums[i]! / tot) * g.eaten }));
+    return laid(rows, g.top).map(({ r, from, to }) => {
+      const c = `var(--macro-${r.k})`;
+      return {
+        key: r.k,
+        from,
+        to,
+        title: r.k + " " + ten(r.kcal) + " kcal",
+        bg: macro === r.k ? c : dimmed(c),
+        glyph: { nutrient: r.k },
+      };
+    });
+  }
+  return laid(d.pasti, g.top).map(({ r, from, to }) => {
+    const c = r.sub ? `var(--moment-${r.sub})` : d.tone;
+    return {
+      key: r.key,
+      from,
+      to,
+      title: r.name + " " + ten(r.kcal) + " kcal",
+      bg: r.planned ? dimmed(c) : c,
+    };
+  });
+}
+
+/** «Consumato»'s parts: its pieces in their families' colours, each with its icon. */
+export function spentParts(d: EnergyData, g: EnergyGeo): BarPart[] {
+  return laid(d.parts, g.top).map(({ r, from, to }) => ({
+    key: r.key,
+    from,
+    to,
+    title: r.title + " " + ten(r.kcal),
+    bg: pieceBg(r.fam),
+    glyph: r.glyph,
+  }));
+}
+
+/** «Mangiato»'s ruler: the goal's zones measured from today's consumo (FD-21: good = the pace's
+ * deficit), else the target's kcal zones; the stretch the eaten ends in lit. */
+export function eatenStrip(d: EnergyData, g: EnergyGeo): Stretch[] {
+  const cuts =
+    d.spend && d.range
+      ? [
+          { from: 0, level: "fair" },
+          { from: d.spend.end - d.range[1], level: "good" },
+          { from: d.spend.end - d.range[0], level: "fair" },
+          { from: d.spend.end, level: "bad" },
+        ]
+      : (d.zones ?? []);
+  return cuts.map((c, j) => {
+    const to = Math.min(cuts[j + 1]?.from ?? g.top, g.top);
+    return {
+      from: clamp((c.from / g.top) * 100),
+      to: clamp((to / g.top) * 100),
+      bg: `var(--heat-${c.level})`,
+      ...(g.eaten >= c.from && g.eaten < to ? { on: true } : {}),
+    };
+  });
+}
+
+/** «Consumato»'s ruler: its ± lit, the rest grey. */
+export function spendStrip(d: EnergyData, g: EnergyGeo): Stretch[] {
+  if (!d.spend) return [];
+  const lo = clamp(((d.spend.end - d.spend.sd) / g.top) * 100);
+  const hi = clamp(((d.spend.end + d.spend.sd) / g.top) * 100);
+  return [
+    { from: 0, to: lo, bg: "var(--muted)" },
+    { from: lo, to: hi, bg: "var(--ink)", on: true },
+    { from: hi, to: 100, bg: "var(--muted)" },
+  ];
+}

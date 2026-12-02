@@ -1,0 +1,136 @@
+"use client";
+/**
+ * SmallFact — the day's small facts side by side (W-47 round 6, his 2 Dec): sonno the 24-hour
+ * circle (Apple's sleep clock, his «preferivo il cerchio»), creatina only its fill (his «deve solo
+ * dimostrare un riempimento»), each a number and its word. A tap grows one in place: it takes the
+ * full row and the other moves under it at full width, never a half-empty row (fault 1). Grown,
+ * sonno is its text tile at the left and its nights' threads at the right (the `Andamento` alone,
+ * no words); creatina its `Andamento` tank. One piece in the day's card and the timeline (rule 01).
+ */
+import { useState } from "react";
+import { Andamento, type AndamentoData } from "./Andamento";
+
+export type FactDraw =
+  | {
+      kind: "dial";
+      /** Minutes from midnight: the night, and the usual bed and wake (25–75 %). */
+      bed: number;
+      wake: number;
+      usualBed: [number, number] | null;
+      usualWake: [number, number] | null;
+      /** Enough sleep: the night in the good colour. */
+      ok: boolean;
+    }
+  | { kind: "fill"; level: number };
+
+export type SmallFactData = {
+  key: string;
+  draw: FactDraw;
+  /** The number and its word, at rest. */
+  v: string;
+  w: string;
+  /** Grown: its words at the left (sonno), and its andamento. */
+  text?: { name: string; value: string; lines: string[] };
+  at: AndamentoData;
+};
+
+const C = 22;
+const pt = (m: number, r: number) => {
+  const a = (m / 1440) * 2 * Math.PI - Math.PI / 2;
+  return [C + r * Math.cos(a), C + r * Math.sin(a)] as const;
+};
+const arc = (a: number, b: number, r: number) => {
+  const [x0, y0] = pt(a, r);
+  const [x1, y1] = pt(b, r);
+  const big = (((b - a) % 1440) + 1440) % 1440 > 720 ? 1 : 0;
+  return `M${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 ${big} 1 ${x1.toFixed(2)},${y1.toFixed(2)}`;
+};
+
+/** The night on a 24-hour dial: midnight at the top, the usual bed and wake a thin band outside. */
+export function SleepDial({ s }: { s: Extract<FactDraw, { kind: "dial" }> }) {
+  return (
+    <svg className="k-fact-dial" viewBox="0 0 44 44" aria-hidden="true">
+      <circle cx={C} cy={C} r="15" className="trk" />
+      {[0, 360, 720, 1080].map((m) => {
+        const [x0, y0] = pt(m, 11);
+        const [x1, y1] = pt(m, 13);
+        return <line key={m} x1={x0} y1={y0} x2={x1} y2={y1} className="tick" />;
+      })}
+      {s.usualBed && (
+        <path d={arc(s.usualBed[0], s.usualBed[1] + 1, 20)} className="usual" />
+      )}
+      {s.usualWake && (
+        <path d={arc(s.usualWake[0], s.usualWake[1] + 1, 20)} className="usual" />
+      )}
+      <path d={arc(s.bed, s.wake, 15)} className={"night" + (s.ok ? " ok" : "")} />
+    </svg>
+  );
+}
+
+function Shut({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
+  const fill = f.draw.kind === "fill";
+  return (
+    <button
+      type="button"
+      className={"k-fact" + (fill ? " fill " + f.at.fam : "")}
+      aria-expanded={false}
+      onClick={onTap}
+    >
+      {f.draw.kind === "dial" ? (
+        <SleepDial s={f.draw} />
+      ) : (
+        <span
+          className="k-fact-liquid"
+          style={{
+            height: Math.round(Math.max(0, Math.min(1, f.draw.level)) * 100) + "%",
+          }}
+          aria-hidden="true"
+        />
+      )}
+      <b>{f.v}</b>
+      <span>{f.w}</span>
+    </button>
+  );
+}
+
+function Grown({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
+  return (
+    // without its text tile, a tap anywhere on it shuts it (round 6)
+    <div
+      className={"k-fact-grown" + (f.text ? " with-text" : "")}
+      onClick={f.text ? undefined : onTap}
+    >
+      {f.text && (
+        <button type="button" className="k-fact txt" aria-expanded={true} onClick={onTap}>
+          <span className="nm">{f.text.name}</span>
+          <b>{f.text.value}</b>
+          {f.text.lines.map((l) => (
+            <span key={l}>{l}</span>
+          ))}
+        </button>
+      )}
+      {f.text ? (
+        <Andamento d={f.at} className="k-fact-bands" />
+      ) : (
+        <Andamento d={f.at} wide />
+      )}
+    </div>
+  );
+}
+
+export function SmallFacts({ facts }: { facts: SmallFactData[] }) {
+  const [open, setOpen] = useState<string | null>(null);
+  if (facts.length === 0) return null;
+  const tog = (k: string) => setOpen((o) => (o === k ? null : k));
+  const grown = facts.find((f) => f.key === open);
+  // grown: it first at full width, the others under it at full width
+  const rest = facts.filter((f) => f !== grown);
+  return (
+    <div className={"k-facts" + (grown ? " open" : "")}>
+      {grown && <Grown f={grown} onTap={() => tog(grown.key)} />}
+      {rest.map((f) => (
+        <Shut key={f.key} f={f} onTap={() => tog(f.key)} />
+      ))}
+    </div>
+  );
+}

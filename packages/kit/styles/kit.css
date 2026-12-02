@@ -11443,3 +11443,361 @@ button.k-ring-sq {
     transition: none;
   }
 }
+
+/* ---------- The day's card pieces (W-47 round 6; PRD-23, MOD-65, VIS-64, VIS-75, VIS-103) ---------- */
+/* EnergyBars: two bars in the macro bar's piece look, a full row each */
+.k-ebars {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.k-ebar {
+  width: 100%;
+}
+.k-ebar .k-mbar-part {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.k-ebar .k-mbar-in {
+  z-index: 2;
+}
+/* an icon on a coloured part: white, or it vanishes into it */
+.k-ebar-ic {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  color: white;
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.55));
+}
+.k-ebar-ic .k-glyph {
+  width: 11px;
+  height: 11px;
+}
+.k-ebar-sd {
+  font-weight: 500;
+  color: var(--muted);
+}
+.k-ebar-gap {
+  margin-left: 4px;
+}
+.k-ebar-notch {
+  position: absolute;
+  top: 0;
+  bottom: 4px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+  z-index: 1;
+}
+.k-ebar-sofar {
+  position: absolute;
+  top: 8px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--ink);
+  z-index: 1;
+}
+.k-ringbar {
+  min-width: 0;
+}
+
+/* DayHours: cells — icons at the left, the hours on top, the chart, the lanes */
+.k-hours {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  grid-template-rows: 20px auto;
+  gap: 4px;
+}
+.k-hours-icons {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.k-hours-ic,
+.k-hours-clock,
+.k-hours-grid,
+.k-hours-corner {
+  border-radius: 8px;
+  background:
+    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent), transparent 55%),
+    color-mix(in srgb, var(--ink) 7%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.k-hours-ic {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.k-hours-ic .k-glyph {
+  width: 13px;
+  height: 13px;
+}
+.k-hours-clock {
+  position: relative;
+  font-size: var(--fs-b4);
+  color: var(--muted);
+}
+.k-hours-clock > span {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.k-hours-corner {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  color: var(--ink);
+}
+.k-hours-corner svg {
+  width: 16px;
+  height: 16px;
+}
+.k-hours-corner .in {
+  fill: none;
+  stroke: var(--moment-breakfast);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.k-hours-corner .out {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.4;
+  stroke-dasharray: 2 2;
+}
+.k-hours-grid {
+  position: relative;
+  overflow: hidden;
+}
+.k-hours-grid > svg {
+  display: block;
+}
+.k-hours-grid .grid {
+  stroke: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.k-hours-grid .axis {
+  stroke: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+.k-hours-grid .ahead {
+  opacity: 0.35;
+}
+.k-hours-grid .now {
+  stroke: var(--ink);
+  stroke-dasharray: 2 2;
+}
+.k-hours-grid .meal {
+  stroke: var(--sheet);
+  stroke-width: 1.5;
+}
+.k-hours-grid .lane {
+  fill: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.k-hours-grid .span {
+  fill: var(--fam);
+}
+.k-hours-grid .level {
+  fill: var(--fam);
+  opacity: 0.8;
+}
+.k-hours-grid .mark {
+  stroke: color-mix(in srgb, var(--ink) 50%, transparent);
+  stroke-dasharray: 2 2;
+}
+.k-hours-grid .sd {
+  fill: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.k-hours-grid .spent {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.k-hours-grid .gapl {
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.k-hours-bal {
+  position: absolute;
+  top: 4px;
+  transform: translateX(-50%);
+  font-size: var(--fs-b4);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-shadow:
+    0 0 3px var(--sheet),
+    0 0 2px var(--sheet);
+}
+
+/* SmallFacts: two small tiles side by side; one grown takes the row, the other under it */
+.k-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.k-facts.open {
+  grid-template-columns: 1fr;
+}
+.k-fact {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 8px;
+  align-items: center;
+  align-content: center;
+  min-height: 60px;
+  padding: 8px 8px 8px 12px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.k-fact > b {
+  grid-column: 2;
+  font-family: var(--font-display);
+  font-size: var(--fs-d4);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.k-fact > span {
+  grid-column: 2;
+  font-size: var(--fs-b4);
+  color: var(--muted);
+}
+/* a flex column: its liquid, absolute, fills from the tile's own edges */
+.k-fact.fill {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+.k-fact-liquid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  background: linear-gradient(
+    color-mix(in srgb, var(--fam) 45%, transparent),
+    color-mix(in srgb, var(--fam) 25%, transparent)
+  );
+  transition: height var(--t-box) var(--ease);
+}
+.k-fact-dial {
+  grid-row: 1 / 3;
+  width: 40px;
+  height: 40px;
+}
+.k-fact-dial .trk {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 12%, transparent);
+  stroke-width: 5;
+}
+.k-fact-dial .tick {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+.k-fact-dial .usual {
+  fill: none;
+  stroke: var(--heat-good);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.k-fact-dial .night {
+  fill: none;
+  stroke: var(--heat-fair);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.k-fact-dial .night.ok {
+  stroke: var(--heat-good);
+}
+.k-fact-grown {
+  cursor: pointer;
+}
+.k-fact-grown.with-text {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 8px;
+}
+.k-fact.txt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.k-fact.txt > b {
+  font-size: var(--fs-b2);
+}
+/* the nights' threads alone, no words: its height its content (fault 1) */
+.k-at.k-fact-bands .k-at-words {
+  display: none;
+}
+.k-at.k-fact-bands.g-threads {
+  min-height: 0;
+  height: 106px;
+}
+.k-at.k-fact-bands.g-threads .k-at-ground {
+  top: 8px;
+}
+
+/* WeatherTile: the temperature and its word, the sun on its arc inside the tile */
+.k-wxt {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  column-gap: 8px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, var(--sky-b, var(--ink)) 14%, transparent);
+  box-shadow: inset 2px 0 0
+    color-mix(in srgb, var(--sky-a, var(--muted)) 80%, transparent);
+  cursor: pointer;
+}
+.k-wxt:focus-visible {
+  outline: 2px solid var(--ink);
+}
+.k-wxt > b {
+  font-family: var(--font-display);
+  font-size: var(--fs-d4);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.k-wxt > span {
+  font-size: var(--fs-b4);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.k-wxt-arc {
+  width: 40px;
+  height: 20px;
+}
+.k-wxt-arc .path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 25%, transparent);
+  stroke-dasharray: 2 2;
+}
+.k-wxt-arc .sun {
+  fill: var(--macro-carbs);
+}
+.k-wxt-arc .moon {
+  fill: color-mix(in srgb, var(--ink) 80%, var(--sheet));
+}
+.k-wxt-wrap.open {
+  grid-column: 1 / -1;
+}
+.k-wxt-panel {
+  margin-top: 8px;
+}
