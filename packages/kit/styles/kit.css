@@ -12169,7 +12169,8 @@ button.k-ring-sq {
 .k-msky-scroll {
   border-radius: var(--tile-r);
   background: var(--tile-bg);
-  overflow-x: auto;
+  /* sideways only: never up and down (his §241 (b), e2e/layout.spec.ts) */
+  overflow: auto hidden;
   overscroll-behavior-x: contain;
   touch-action: pan-x pan-y;
   scrollbar-width: none;
