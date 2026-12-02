@@ -5,7 +5,7 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **39** · screen components outside the kit: **95** · kit pieces: **92**
+- routes: **39** · screen components outside the kit: **95** · kit pieces: **93**
 - components that take input (a form, a field): **37**
 - components where a quantity, a time or a date is typed: **16**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **18**
@@ -41,7 +41,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
 | `app/(app)/kit/clock-sample.tsx` | 21 | ClockPicker, Field | — | 1 |
-| `app/(app)/oggi/day-page.tsx` | 796 | AreaFilter, Box, DateNav, DayCard, DayHeroLead, Nutrients, PageSwipe, PartsBand | 2 form | 2 |
+| `app/(app)/oggi/day-page.tsx` | 778 | AreaFilter, Box, DateNav, DayCard, DayHeroLead, PageSwipe, PartsBand | 1 form | 2 |
 
 ### features/account (5)
 | component | lines | kit pieces | by hand | routes |
@@ -135,10 +135,10 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `features/account/AuthForm.tsx` | 2 | 0 | 0 | 1 | 1 | 0 |
 | `features/day/EntrySheet.tsx` | 2 | 0 | 0 | 1 | 1 | 0 |
 | `features/library/BarcodeBox.tsx` | 2 | 0 | 0 | 0 | 5 | 2 |
-| `app/(app)/oggi/day-page.tsx` | 0 | 0 | 0 | 2 | 2 | 0 |
 | `features/progress/WeightsForm.tsx` | 1 | 0 | 0 | 1 | 2 | 1 |
 | `features/food/MealWhen.tsx` | 2 | 0 | 0 | 0 | 1 | 0 |
 | `features/training/ActivitySheet.tsx` | 1 | 0 | 0 | 1 | 1 | 0 |
+| `app/(app)/oggi/day-page.tsx` | 0 | 0 | 0 | 1 | 1 | 0 |
 | `features/account/FromV1.tsx` | 1 | 0 | 0 | 0 | 1 | 0 |
 | `features/account/SettingsForm.tsx` | 0 | 0 | 0 | 1 | 1 | 0 |
 | `features/food/IntakeForm.tsx` | 0 | 0 | 0 | 1 | 1 | 0 |
@@ -173,10 +173,10 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Glyph` | 11 | app/(app)/kit/listhead-sample.tsx, features/add/AddHere.tsx, features/day/DayView.tsx … (11) |
 | `Find` | 9 | features/add/AddHere.tsx, features/day/EntryRow.tsx, features/food/FoodSearch.tsx … (9) |
 | `PlanBox` | 9 | app/(app)/[area]/elenco/shelves.tsx, app/(app)/kit/andamento-sample.tsx, features/day/EntryRow.tsx … (9) |
-| `Nutrients` | 7 | app/(app)/[area]/[type]/[id]/food-extra.tsx, app/(app)/kit/balance-sample.tsx, app/(app)/oggi/day-page.tsx … (7) |
 | `AreaFilter` | 6 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (6) |
 | `FactRow` | 5 | app/(app)/kit/choice-sample.tsx, app/(app)/kit/edit-sections.tsx, app/(app)/kit/live-sample.tsx … (5) |
 | `InfoTile` | 5 | app/(app)/kit/edit-sections.tsx, features/library/Library.tsx, features/library/ShelfList.tsx … (5) |
+| `Nutrients` | 5 | app/(app)/[area]/[type]/[id]/food-extra.tsx, app/(app)/kit/balance-sample.tsx, features/food/Composer.tsx … (5) |
 | `Banner` | 4 | features/gallery/Pieces.tsx, features/plan/BlockComposer.tsx, features/plan/CycleComposer.tsx … (4) |
 | `Composer` | 4 | features/gallery/Pieces.tsx, features/plan/BlockComposer.tsx, features/plan/CycleComposer.tsx … (4) |
 | `IngredientTable` | 4 | app/(app)/kit/ingredient-sample.tsx, features/day/EntryRow.tsx, features/library/MealIngredients.tsx … (4) |
@@ -225,6 +225,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `MeasureDays` | 1 | app/(app)/kit/page.tsx |
 | `MeasureTree` | 1 | app/(app)/kit/page.tsx |
 | `MeasureView` | 1 | app/(app)/kit/page.tsx |
+| `MicroSky` | 1 | app/(app)/kit/page.tsx |
 | `NavBar` | 1 | features/shell/AppNav.tsx |
 | `RingBar` | 1 | app/(app)/kit/day-card-sample.tsx |
 | `Sheet` | 1 | features/library/PantryActions.tsx |

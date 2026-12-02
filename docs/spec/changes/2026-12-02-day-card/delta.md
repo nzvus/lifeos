@@ -19,6 +19,22 @@
 
 ## ADDED (IDs given at the archive)
 
+- **The micros' skyline** (VIS-50's micros, his Q-236 (a) and Q-249 (a), 2 Dec: «mi piacciono di
+  più gli Skyline che magari si scorrono orizzontalmente… etichetta quando toccato»): in every card
+  (the day under the rings; a pasto, a voce, a cibo when «micro» is picked) one tile of vertical
+  bars, a symbol under each (A, C, D, B12, B9, Ca, Fe, Mg, K, I, Se, Caf, Cr), on the time charts'
+  head (`ChartHead`: the micro icon, the day's «n su m coperti · stime» or a food's «% del
+  fabbisogno»); thin bars in fixed 28 px columns, so the set runs past the tile and scrolls sideways, the last bar cut at the edge (his 2 Dec «si deve poter scorrere ti ricordo»).
+  A food: each bar its share of the day's need, in its micro's colour (`microShade`), no verdict.
+  The day: the scale to 150 %, 100 % a dashed line, the good zone a faint band, the bar in its
+  zone's colour. **Sale** is the one limit there, in sodium's place (the same fact in mg, rule 03);
+  zuccheri and saturi are the rings' red arcs only. Tapped, the label (family B, «% VNR») grows
+  under it: symbol · amount · %, two columns where they fit; a cibo's amounts held to edit there
+  (Q-239 (a)), their origin after the symbol. Replaces the micro rows, the three limit rows and
+  «media della settimana»: sale keeps its week mean as a tick on its bar (FD-36); zuccheri's and
+  saturi's means a tick across their ring's red arc (Q-254 (a), his 2 Dec «yc»). Today:
+  built (`MicroSky`, `micro-sky.ts`, tests `micro-sky.test.tsx`).
+
 - **The energy element** (PRD-23, MOD-63, MOD-65): two bars in the band's macro look (VIS-50's
   `MacroBar` piece) — «mangiato» by pasto in the moments' colours, by macro when a ring is picked,
   the kcal zones under it; «consumato» by its parts in their families' colours with their icons

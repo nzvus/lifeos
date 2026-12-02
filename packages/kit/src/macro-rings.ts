@@ -51,7 +51,8 @@ export type Ring = {
   ahead: number;
   /** A «less is better» limit drawn on this ring (zuccheri on carbs, saturi on fat; his Q-226,
    * Q-243 (a)): its grams eaten + planned and its limit. */
-  limit: { key: "sugars" | "sat"; v: number; t: number } | null;
+  /** `mean`: the week's mean up to the day (FD-36), drawn as a tick on the arc (Q-254 (a)). */
+  limit: { key: "sugars" | "sat"; v: number; t: number; mean?: number } | null;
 };
 
 /** Which limit rides on which ring (Q-243 (a)). */
@@ -145,7 +146,14 @@ export function macroRings(
 function limitOn(d: NutrientsData, k: MacroKey): Ring["limit"] {
   const key = LIMIT_ON[k];
   const l = key && d.limits?.find((x) => x.key === key);
-  return key && l && l.t > 0 ? { key, v: l.v + (l.planned ?? 0), t: l.t } : null;
+  return key && l && l.t > 0
+    ? {
+        key,
+        v: l.v + (l.planned ?? 0),
+        t: l.t,
+        ...(l.mean !== undefined ? { mean: l.mean } : {}),
+      }
+    : null;
 }
 
 function sum(m: Record<string, number> | undefined) {

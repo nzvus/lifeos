@@ -11736,10 +11736,10 @@ button.k-ring-sq {
 .k-sfacts > .k-sfact-grown {
   flex-basis: 100%;
 }
-/* each as wide as it needs (his Q-252 (a): «non ha senso mantenerle tutte della stessa
-   lunghezza»); two share a row only when both fit */
+/* each the card's whole width (his 2 Dec on the build: «queste si devono adattare a tutta la
+   larghezza»; replaces Q-252 (a)'s «as wide as it needs»), its chart at the row's end */
 .k-sfacts > .k-sfact {
-  flex: 0 1 auto;
+  flex: 1 1 100%;
 }
 .k-sfact > .k-glyph {
   flex: none;
@@ -11965,6 +11965,12 @@ button.k-ring-sq {
 .k-ring-limit.over {
   stroke-opacity: 1;
 }
+/* a limit's week mean (FD-36, Q-254 (a)): a tick across its arc, in ink as on sale's bar */
+.k-ring-mean {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
 /* a second measure in a ground (the waist beside the weight): dashed, its word at the top left */
 .k-at .second {
   fill: none;
@@ -12148,5 +12154,141 @@ button.k-ring-sq {
 @media (max-width: 340px) {
   .k-sfact:has(.k-sfact-spark) > span:not([class]) {
     display: none;
+  }
+}
+
+/* MicroSky (W-47 task 7, Q-236 (a)): the micros as one tile of vertical bars (study family C),
+   the row sideways when it does not fit (his «si scorrono orizzontalmente»), tapped the label
+   (family B) under it. Heights and colours come as variables from `micro-sky.ts`. */
+.k-msky {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.k-msky-scroll {
+  border-radius: var(--tile-r);
+  background: var(--tile-bg);
+  /* sideways only: never up and down (his §241 (b), e2e/layout.spec.ts) */
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  scrollbar-width: none;
+}
+.k-msky-bars {
+  display: flex;
+  gap: 4px;
+  /* as wide as its bars, never narrower than the tile: past the tile the box scrolls */
+  width: max-content;
+  min-width: 100%;
+  min-height: 44px;
+  padding: 8px 6px 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.k-msky-bars:focus-visible {
+  outline: 2px solid var(--ink);
+}
+.k-msky-col {
+  /* a fixed column, the thin bar in it: the set runs past the tile and scrolls sideways, the
+     last bar cut at the edge says so (his 2 Dec «si deve poter scorrere ti ricordo») */
+  flex: 0 0 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+}
+.k-msky-bar {
+  position: relative;
+  /* thin bars in their column (his 2 Dec «falle più strette»), the symbol under it keeps the column */
+  align-self: center;
+  width: 10px;
+  height: 64px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  overflow: hidden;
+}
+/* the day: 100 % of the need a dashed line at two thirds of the height */
+.k-msky.day .k-msky-bar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--goal) * 100%);
+  border-top: 1px dashed var(--muted);
+}
+.k-msky-bar > .band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--lo) * 100%);
+  height: calc((var(--hi) - var(--lo)) * 100%);
+  background: color-mix(in srgb, var(--heat-good) 22%, transparent);
+}
+.k-msky-bar > .fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--h) * 100%);
+  min-height: 1px;
+  border-radius: 2px;
+  background: var(--c);
+  transition: height var(--t-box);
+}
+/* a limit's week mean (FD-36), a tick over its bar */
+.k-msky-bar > .mean {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--m) * 100%);
+  border-top: 2px solid var(--ink);
+}
+.k-msky-sym {
+  font-size: var(--fs-b4);
+  line-height: 1.1;
+  color: var(--ink);
+  text-align: center;
+  white-space: nowrap;
+}
+/* the label (family B): a tile per micro, two columns where they fit, one at 320 */
+.k-msky-label {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 4px;
+}
+.k-msky-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: var(--tile-r);
+  background: var(--tile-bg);
+  white-space: nowrap;
+}
+.k-msky-row > b {
+  font: 700 var(--fs-b3) var(--font-display);
+  color: var(--ink);
+}
+.k-msky-row > .k-num {
+  color: var(--muted);
+  text-align: right;
+}
+.k-msky-pct {
+  min-width: 34px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.k-msky-pct[style] {
+  color: var(--c);
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-msky-bar > .fill {
+    transition: none;
   }
 }

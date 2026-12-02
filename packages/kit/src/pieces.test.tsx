@@ -666,8 +666,9 @@ describe("Nutrients in two halves, for a day's doors (VIS-40, VIS-50)", () => {
     expect(main).toContain("Proteine");
     expect(main).not.toContain("Vitamine e minerali");
     expect(main).not.toContain("k-nlims");
-    expect(rest).toContain("Vitamine e minerali");
-    expect(rest).toContain("k-nlims");
+    // the rest: the micros' skyline with sale (Q-236 (a), Q-249 (a))
+    expect(rest).toContain("6 su 11 coperti");
+    expect(rest).toContain("k-msky");
     expect(rest).not.toContain("Proteine");
   });
 });

@@ -32,7 +32,12 @@
    growing (Q-233: weight chart, rows; Q-237's € fill), the goal's pace words.
 5. [ ] The timeline's sonno and creatina boxes.
 6. [ ] Photos 360/320 (30 Nov + a running fixture day) against round 6; `verify`.
-7. [ ] The micros: picked 2 Dec (Q-236): C «Skyline», sideways when it does not fit, tapped B «Etichetta»; replaces the limits/micros rows still under the facts.
+7. [x] The micros (2 Dec, Q-236 (a) + Q-249 (a)): kit `MicroSky` (pure `micro-sky.ts`) on `ChartHead`,
+   in the day card under the rings (round C's place) and in every box's «micro» tab (`Nutrients`
+   focus micro and part «rest»); sale in sodium's place; tapped the label with symbols (round B's
+   look), a cibo's amounts held to edit; `MicroColumns`, the limit rows and the week-mean key gone.
+   Photos `LIFEOS/review/2026-12-02/w47m/` (`shot.mjs`, `vs-round-C-360.png`). At 320 the day's bars
+   scroll 20 px and a food's label is one column inside the box panel's own 320 px scroll.
 8. [ ] Its own change: the absorption model (sources read first).
 
 ## 4d. The chart base (Q-250 (a), his 2 Dec)
@@ -42,7 +47,7 @@
 - [x] The head a kit piece, `ChartHead`; `Trend` on it; `Andamento`'s words a row over its tile (icon · value · its line a tile of ≤ 2 lines, its own row when long · the level's dots); sonno's text tile dropped (its words were the head's: rule 03) (photos `w47b10/at-*`)
 - [x] `DayHours` onto the same head: the kcal icon, «ritmo/saldo» a tile with its drawing and word, «stima» a tile; no value (the bars above say the ±, rule 03); the hours' line its clock icon at its left as every lane (photos `w47b10/hours-*`)
 - [ ] `Chart` (PAT-53): drawn only on the old tracker page (rule 12: not current) — PlanBox's trend door is supplied by no feature; it takes the head when that page is redone
-- [ ] The React «unique key» warning in DayCard on /oggi (dev only). Studied 2 Dec: it goes with `hoursHead` (DayPage's «Ricalcola la settimana» `<form action={recomputeTargets}>` passed to the client card); `hoursHead={null}` removes it, `rest={null}` does not; a key on the form, on its `<a>`/`<button>`, or on both does not. Three tries: parked for a study (the server-action form's serialisation into a client prop; try passing the action and words as data and building the form in a client piece)
+- [x] The React «unique key» warning in DayCard on /oggi (dev only) — gone with `hoursHead`, removed on his 2 Dec «togli questo». Studied 2 Dec: it goes with `hoursHead` (DayPage's «Ricalcola la settimana» `<form action={recomputeTargets}>` passed to the client card); `hoursHead={null}` removes it, `rest={null}` does not; a key on the form, on its `<a>`/`<button>`, or on both does not. Three tries: parked for a study (the server-action form's serialisation into a client prop; try passing the action and words as data and building the form in a client piece)
 - [x] His 2 Dec on the build: a head's tiles one height (each stretches to the tallest), the icon tile its column's x and width (DayHours 28 px), Andamento's space kept for its old words gone (sonno 210 → 134 px, a pesata 212 → 156) — measured by `w47b10/align.mjs` (0 uneven rows, icon offsets 0) at 320 and 360
 - [x] His 2 Dec second word: the nights' window fitted to the nights (from the 3-hour mark an hour before the earliest bed to the hour after the latest wake: 21–10 on his week), every hour at its place; «saldo» keeps its tile (a switch has no line colour); the gallery's «la linea è il consumo appreso» gone (the line says «consumo 2.220» on itself, rule 03); litres «L» in `F` (a lone «l» reads as a bar), every unit through `F.unit`; the glasses 6 px from their tile's edges; one look for every small tile (`--tile-r`, `--tile-bg`, measured by `w47b10/look.mjs`); the shut charts 35 % of their tile, one column at 320/360/390, the word giving way first and gone at 320 rather than cut; sonno shut as the others: its icon, tonight's thread on the nights' window in its chip (Claude's pick on his «che ne pensi?»)
 - [x] Q-251 (a) and Q-252 (a), his «yc» 2 Dec: sonno shut as the other facts — its icon, the number in its tone, «00:28–06:44» its word, the 14 nights' hours its chip with the 7–9 h band (`nightsSpark`, the night chip gone); the facts 28 px, the chip a fixed 60 × 20, each fact as wide as it needs. Measured on his 30 Nov: 200 · 149 · 246 · 168 px, so none pair at 360 or 390 (Q-252's «two in a row» rested on an unmeasured claim, RULES_LOG); photos `w47b10/q252-own-*`, against full rows `q252-full-*`

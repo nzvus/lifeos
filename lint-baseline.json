@@ -62,7 +62,7 @@
   },
   "src/app/(app)/oggi/day-page.tsx": {
     "lifeos/no-raw-form": {
-      "count": 2
+      "count": 1
     },
     "lifeos/no-type-key-compare": {
       "count": 10

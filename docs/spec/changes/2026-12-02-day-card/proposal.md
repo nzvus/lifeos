@@ -177,7 +177,7 @@ the 14 days of cost read on every Oggi visit (13 more days of rows over the same
 - «Ricalcola la settimana» (`recomputeTargets` → `recomputeWeekTargets`) redoes this week's automatic targets (kcal, macros) from today's data; they are otherwise made once, on the week's first open (`ensureWeekTargets`). Live, not deprecated.
 - The band (minimised): its macro bar drew the planned a shade lighter — **fixed 2 Dec** with the ring's bar (the twins of Q-242 (a)), hatched.
 - Planned sessions already add to the consumo (`day-energy.ts`: spread from now to the day's end on «allenamento»), drawn as done: not hatched.
-- The micros: still the old row «Vitamine e minerali n su m» under the limits; the Skyline (Q-236) is task 7.
+- The micros: the skyline built (task 7, 2 Dec), under the rings; the old rows gone.
 
 **The sheet to draw (families for a thin grown tile, each from its source):** A sparkline row (Tufte): the line at the tile's right, 40 px; B kit `Trend` (VIS-115, the esercizio's strip); C kit `Andamento` ground cut to 64 px, its words one line; D bullet chart (Few): now against the goal, the average or full, with zones; E kit `FasciaBar` (VIS-52) with the days as ticks; F a Skyline of the days (VIS-43, his pick for the micros today).
 
@@ -256,3 +256,22 @@ the sheet's); to find in the build slice.
 
 **His word, 2 Dec (verbatim, whole; crop: creatina's tile, its fill short of the right edge):** «Senti, giusto una cosa: non mi piace che quando clicchi, quindi quando c'è la selezione, parte della tile non viene evidenziata. Questa cosa la riscontro spesso, mi capita spesso. Cioè, taglia le selezioni, gli evidenziamenti, oppure li fa male. Insomma, è un po' strano.»
 **Read as (Claude), fixed as a pattern:** a part-filled background reads as a highlight cut short. Scanned every lit thing (pressed, selected, expanded, current, fills) on Oggi, Elenco and the gallery for a clipping parent or a fill short of its tile (`w47b10/lit.mjs`): the only visible one was the facts' fill (4 px short on his day, 51 px in the gallery); the open boxes' head buttons pass their box by 7 px, an invisible hit area only. A level with its chart gets no fill (rule 03); alone, a 3 px bar on the tile's floor.
+
+## His 2 Dec on the task 7 build (verbatim, whole)
+«falle piu strette, e togli questo» [a photo of «La settimana in Andamento › · Ricalcola la
+settimana»] — «inoltre queste si devbono adattare a tutta la larghezza» [a photo of the four small
+facts]. **Read as (Claude):** the micro bars thinner (10 px in their column, the symbols and the
+label unchanged); the row over the hours gone (DayCard's `hoursHead` removed; the parked React key
+warning of tasks 4d went with it); each small fact the card's whole width, its chart at the end —
+this replaces Q-252 (a)'s «each as wide as it needs». **Done 2 Dec** (#446). Named: «Ricalcola la
+settimana» (`recomputeTargets`) has no button left anywhere; the week's targets are still made by
+`ensureWeekTargets` when the week is read. At 320 the facts' words stay hidden (peso's row needs
+about 290 of 264 px).
+
+**His next word, 2 Dec:** «si deve poter scorrere ti ricordo». **Read as (Claude):** the skyline
+scrolls sideways, as he asked at Q-236; after «falle più strette» every bar fitted at 360, so
+nothing scrolled. **Done:** fixed 28 px columns (the thin bar in each), the row runs past the tile;
+the scroller a plain box around the tap button. Checked with a finger drag (raw touch,
+`w47m/swipe.mjs`): 360 moves 152 px, 320 the same way; the drag never opens the label, a tap does.
+The old button scrolled too at 320 (same drag): the fault was the fit, not the element.
+

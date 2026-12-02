@@ -18,10 +18,10 @@ import { Verdict } from "./Verdict";
 import { FitLine } from "./FitLine";
 import { HEAT_WORDS, NAME, nutrientsL1, type NutrientsData } from "./nutrient-rows";
 import { energyL1 } from "./energy-rows";
-import { Condensed } from "./Condensed";
 import { Fascia } from "./Fascia";
 import { WORDS } from "./words";
-import { EnergyColumns, MacroColumns, MicroColumns } from "./NutrientColumns";
+import { EnergyColumns, MacroColumns } from "./NutrientColumns";
+import { MicroSky } from "./MicroSky";
 
 /**
  * `part`: «main» the kcal, the foods and the four macros; «rest» the limits and the vitamins
@@ -84,7 +84,6 @@ export function Nutrients({
     lit !== undefined ? lit : sel,
     by,
   );
-  const means = limits.some((l) => l.strip?.mean);
   // each cell's number, edited where it is on a long press (his §197, §241 (e)), when the caller lets him
   const editor = (k: string, v: number | undefined, name: string) =>
     edit && v !== undefined
@@ -202,10 +201,16 @@ export function Nutrients({
       )}
       {focus !== undefined &&
         (() => {
+          // a food's micros: its share of the day's need, tapped its label (Q-236 (a))
           if (focus === MICRO)
-            return micros ? (
-              <MicroColumns micros={micros} limits={limits} save={edit?.save} />
-            ) : null;
+            return (
+              <MicroSky
+                micros={data.micros}
+                limits={data.limits}
+                reading="food"
+                save={edit?.save}
+              />
+            );
           if (focus === KCAL) return energy ? <EnergyColumns e={energy} /> : null;
           const m = macros.find((x) => x.key === focus);
           return m ? <MacroColumns m={m} save={edit?.save} /> : null;
@@ -396,115 +401,10 @@ export function Nutrients({
           </div>
         );
       })}
-      {rest && focus === undefined && limits.length > 0 && (
-        <div className="k-grid k-nlims" style={{ "--cols": 3 } as CSSProperties}>
-          {limits.map((l) => (
-            <span key={l.key} className="k-stack g1" role="img" aria-label={l.aria}>
-              {/* Named as the macros are (the developer, 2026-10-25), the numbers under. */}
-              <span className="k-line g1">
-                <Glyph of={{ nutrient: l.key }} size="xs" />
-                <span className="k-label k-nlim">{l.name}</span>
-              </span>
-              <span className="k-line g1">
-                <span className="k-num b2">{l.v}</span>
-                {l.withPlan && <span className="k-num b2 k-plan">→ {l.withPlan}</span>}
-                <span className="k-help">/ {l.t}</span>
-              </span>
-              <span className={"k-bar" + (l.strip ? " zoned" : "")}>
-                <i style={{ width: l.w, background: l.color }} />
-                {l.pw && <i className="p" style={{ left: l.w, width: l.pw }} />}
-                {l.strip && <Fascia strip={l.strip} />}
-                {l.strip?.mean && <b style={{ left: l.strip.mean }} />}
-              </span>
-            </span>
-          ))}
-        </div>
-      )}
-      {rest && focus === undefined && means && (
-        <span className="k-help k-heatkey" aria-hidden="true">
-          <b /> media della settimana
-        </span>
-      )}
-      {rest && focus === undefined && micros && (
-        <div className="k-nrow">
-          <button
-            type="button"
-            className="k-mrow"
-            onClick={() => setOpen(open === "micro" ? null : "micro")}
-            aria-expanded={open === "micro"}
-          >
-            <span className="k-line between">
-              <span className="k-line">
-                <span className="k-micon">
-                  <Glyph of={{ nutrient: "micro" }} size="m" />
-                </span>
-                <span className="k-label">Vitamine e minerali</span>
-              </span>
-              <span className="k-meta">{micros.summary}</span>
-            </span>
-          </button>
-          <div className={"k-reveal" + (open === "micro" ? " on" : "")}>
-            <div>
-              <div className="k-kinds g3 flat">
-                {micros.groups.map((g) => {
-                  // A micro is a macro's row (VIS-50/52, his 19 Nov «gli stessi criteri delle
-                  // macro»): its name and amount / target, the full-width bar in its colour, the
-                  // target's tick, the zones ruler with its amounts, the tip in its zone's colour.
-                  const row = (i: (typeof g.items)[number]) => (
-                    <div
-                      key={i.name}
-                      className="k-mrow k-mmicro"
-                      role="img"
-                      aria-label={i.aria}
-                    >
-                      <span className="k-line between">
-                        <span className="k-label">{i.name}</span>
-                        <span className="k-num b2">
-                          {i.amount}
-                          {i.target && <span className="k-meta"> / {i.target}</span>}
-                        </span>
-                      </span>
-                      <span className={"k-track" + (i.strip ? " zoned" : "")}>
-                        <span
-                          className="k-seg"
-                          style={{ width: i.w, background: i.color }}
-                        />
-                        {i.mark && <span className="k-mark" style={{ left: i.mark }} />}
-                        {i.strip && <Fascia strip={i.strip} />}
-                      </span>
-                    </div>
-                  );
-                  const fine = g.items.filter((i) => i.ok);
-                  return (
-                    <div key={g.name} className="k-stack">
-                      <span className="k-cap">{g.name}</span>
-                      {/* rows for what is not fine; the fine ones on one line (PAT-40, his 19 Nov) */}
-                      {g.items.filter((i) => !i.ok).map(row)}
-                      {fine.length > 0 && (
-                        <Condensed
-                          label={WORDS.fine}
-                          remember={"micro.ok." + g.name}
-                          names={fine.map((i) => (
-                            <>
-                              <span
-                                className="k-cid"
-                                style={{ background: i.color }}
-                                aria-hidden="true"
-                              />{" "}
-                              {i.name}
-                            </>
-                          ))}
-                        >
-                          <div className="k-stack">{fine.map(row)}</div>
-                        </Condensed>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </div>
+      {/* the rest of a whole: vitamins, minerals and sale as one skyline (Q-236 (a), Q-249 (a):
+          zuccheri and saturi are the rings' arcs) */}
+      {rest && focus === undefined && (
+        <MicroSky micros={data.micros} limits={data.limits} reading="day" />
       )}
     </div>
   );
