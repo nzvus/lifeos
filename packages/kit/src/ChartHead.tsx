@@ -6,6 +6,7 @@
  * its sentence, its level, its reading) as children. No state: each chart keeps its own taps.
  */
 import type { ReactNode } from "react";
+import { F } from "./format";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
 
@@ -37,7 +38,7 @@ export function ChartHead({
       {head && (
         <span className={"k-chead-val" + (head.tone ? " " + head.tone : "")}>
           <b>{head.value}</b>
-          {head.unit && <span>{head.unit}</span>}
+          {head.unit && <span>{F.unit(head.unit)}</span>}
           {head.arrow && (
             <i aria-label={head.arrow === "up" ? "in salita" : "in discesa"}>
               {head.arrow === "up" ? "↗" : "↘"}

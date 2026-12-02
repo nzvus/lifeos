@@ -39,3 +39,9 @@
   `Andamento`'s words are its row over the tile (its line a tile of two lines at most). Today: built
   in `Trend` (esercizio, sessione, voce, the day card's grown facts), `Andamento` and `DayHours`
   (its reading a tile, «stima» a tile); `Chart` when the tracker page is redone (rule 12).
+
+- **Units (VIS-11), his 2 Dec:** litres are written «L» everywhere `F` writes a unit (a lone «l» reads
+  as a bar in Barlow); a unit shown alone goes through `F.unit`.
+- **A shut fact (VIS-43's chip), his 2 Dec:** icon · number · arrow · word · its chart in a chip of
+  35 % of the tile, the same in every fact; sonno's chip is tonight's thread on the nights' window
+  (the dial goes where a night chart exists). The nights' window is fitted to the nights shown.

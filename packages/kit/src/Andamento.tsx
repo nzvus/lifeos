@@ -19,6 +19,7 @@
 import type { CSSProperties } from "react";
 import { ChartHead } from "./ChartHead";
 import { curve } from "./curve";
+import { F } from "./format";
 import type { GlyphOf } from "./glyph";
 import { useLevel } from "./levels";
 
@@ -48,8 +49,13 @@ export type AndamentoPanel =
     }
   | {
       p: "threads";
+      /** Hours from the window's start (its first label). */
       nights: { bed: number; wake: number }[];
       usual: { bed: number; wake: number; spread: number };
+      /** The window in hours, fitted to the nights (his 2 Dec «solo da 21 fino a 10»); 18 if
+       * not given. */
+      span?: number;
+      /** A label every 3 hours from the window's start. */
       axis: string[];
     }
   | {
@@ -147,7 +153,7 @@ export function Andamento({
             d.name +
             ": " +
             d.value +
-            (d.unit ? " " + d.unit : "") +
+            (d.unit ? " " + F.unit(d.unit) : "") +
             ", " +
             d.say +
             ". " +
@@ -365,7 +371,7 @@ function Ground({ g }: { g: AndamentoPanel }) {
       </span>
     );
   if (g.p === "threads") {
-    const X = (h: number) => pct(h / 18);
+    const X = (h: number) => pct(h / (g.span ?? 18));
     return (
       <span className="k-at-ground" aria-hidden="true">
         <span
@@ -388,8 +394,14 @@ function Ground({ g }: { g: AndamentoPanel }) {
           ))}
         </span>
         <span className="axis">
-          {g.axis.map((a) => (
-            <span key={"a" + a}>{a}</span>
+          {g.axis.map((a, k) => (
+            <span
+              key={"a" + a}
+              className={3 * k >= (g.span ?? 18) ? "end" : undefined}
+              style={3 * k >= (g.span ?? 18) ? { right: 0 } : { left: X(3 * k) }}
+            >
+              {a}
+            </span>
           ))}
         </span>
       </span>

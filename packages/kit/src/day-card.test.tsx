@@ -13,6 +13,7 @@ import { arrived, eatenLayers, rates, samples, stacked, valueAt } from "./day-ho
 import { EnergyBars } from "./EnergyBars";
 import { DayHours, type DayHoursData } from "./DayHours";
 import { SmallFacts, type SmallFactData } from "./SmallFact";
+import { Andamento, type AndamentoData } from "./Andamento";
 import { WeatherTile } from "./WeatherTile";
 import { RingBar } from "./RingBar";
 import { MacroBar } from "./MacroBar";
@@ -311,6 +312,62 @@ describe("A fact shut with its chart (his §8; VIS-43's chip)", () => {
     const spark = h.split('class="k-sfact-spark warn"')[1]!;
     expect(spark).toContain('class="bd"');
     expect(spark.match(/d="([^"]+)"/)![1]!.match(/M/g)).toHaveLength(2);
+  });
+});
+
+describe("Sonno shut as the others (his 2 Dec; VIS-43's chip, rule 03)", () => {
+  const at: AndamentoData = {
+    fam: "fam-sleep",
+    name: "Notte",
+    value: "00:28–06:44",
+    say: "",
+    levels: [
+      {
+        name: "8 notti",
+        panels: [
+          {
+            p: "threads",
+            nights: [
+              { bed: 3.5, wake: 10 },
+              { bed: 3.4, wake: 9.7 },
+            ],
+            usual: { bed: 3.5, wake: 10, spread: 0.5 },
+            span: 13,
+            axis: ["21", "00", "03", "06", "09"],
+          },
+        ],
+      },
+    ],
+  };
+  const fact: SmallFactData = {
+    key: "sonno",
+    draw: {
+      kind: "dial",
+      bed: 28,
+      wake: 404,
+      usualBed: null,
+      usualWake: null,
+      ok: false,
+    },
+    glyph: { fam: "sleep" },
+    v: "6 h 16",
+    w: "sonno stanotte",
+    at,
+  };
+  const h = renderToStaticMarkup(<SmallFacts facts={[fact]} />);
+  it("its icon at the head, tonight's thread in its chip on the nights' window, no dial", () => {
+    expect(h).toContain("k-glyph");
+    expect(h).not.toContain("k-sfact-dial");
+    const chip = h.split('class="k-sfact-spark night"')[1]!;
+    // tonight is the last night: 3,4 → 9,7 of 13 hours
+    expect(chip).toContain('class="nb" style="left:26.2%;width:48.5%"');
+    expect(chip.match(/class="us"/g)).toHaveLength(2);
+  });
+  it("grown, the hours stand at their place on the fitted window", () => {
+    const g = renderToStaticMarkup(<Andamento d={at} />);
+    // 00 is 3 of 13 hours in, 09 (12 of 13) at its place too, the window's end unlabelled
+    expect(g).toContain('style="left:23.1%">00</span>');
+    expect(g).toContain('style="left:92.3%">09</span>');
   });
 });
 

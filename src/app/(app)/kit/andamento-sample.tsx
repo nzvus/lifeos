@@ -184,7 +184,7 @@ export function AndamentoSample() {
                 panels: [
                   {
                     p: "bars",
-                    cap: "mangiato per giorno · la linea è il consumo appreso",
+                    cap: "mangiato per giorno",
                     values: [
                       1628, 2383, 1894, 4037, 2956, 1535, 2210, 2688, 2767, 3479, 2507,
                       1005, 3478, 2924,

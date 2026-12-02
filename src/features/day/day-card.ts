@@ -129,6 +129,8 @@ export function smallFactsOf(a: {
         usualWake: band(wakes),
         ok: hours >= NEED_H,
       },
+      // its icon at the head as every fact, tonight's thread in its chip (his 2 Dec)
+      glyph: { fam: "sleep" },
       v: F.hm(Math.round(hours * 60)),
       w: "sonno stanotte",
       // grown: its words in the head (bed–wake, his usual), the nights' threads under (Q-250 (a))

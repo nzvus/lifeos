@@ -68,7 +68,10 @@ function n(v: number, d: number, keep = false): string {
     (f && (keep || Number(frac) !== 0) ? "," + f : "")
   );
 }
-const u = (s: string, unit: string) => (unit ? s + NB + unit : s);
+/** A unit as written: a lone lowercase «l» reads as a bar in Barlow, litres are «L» (SI, his 2 Dec
+ * «perché c'è questo carattere strano?»). */
+const shown = (unit: string) => (unit === "l" ? "L" : unit);
+const u = (s: string, unit: string) => (unit ? s + NB + shown(unit) : s);
 const iso = (s: string) => {
   const [y, m, d] = s.split("-").map(Number);
   return new Date(Date.UTC(y!, m! - 1, d!));
@@ -107,13 +110,15 @@ const TONE: Record<State, string> = {
 
 export const F = {
   n: (v: number, d = 1) => n(v, d),
+  /** A unit on its own (a head's unit tile): as F writes it after a number. */
+  unit: shown,
   /** A number to put back in a field: no thousands dot, which a field reads as a decimal. */
   input: (v: number, d = 2) => n(v, d).replace(/\./g, ""),
   num: (v: number, unit = "") => u(n(v, dec(v, unit), unit === "€"), unit),
   signed: (v: number, unit = "") => (v > 0 ? "+" : "") + F.num(v, unit),
   approx: (v: number, unit = "") => "≈" + NB + F.num(v, unit),
   range: (a: number, b: number, unit = "") =>
-    n(a, dec(a, unit)) + "–" + n(b, dec(b, unit)) + (unit ? NB + unit : ""),
+    n(a, dec(a, unit)) + "–" + n(b, dec(b, unit)) + (unit ? NB + shown(unit) : ""),
   of: (v: number, t: number, unit = "") =>
     n(v, dec(v, unit)) + NB + "/" + NB + F.num(t, unit),
   /** Seconds as m:ss or h:mm:ss. */

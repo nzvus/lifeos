@@ -80,8 +80,13 @@ export function SleepDial({ s }: { s: Extract<FactDraw, { kind: "dial" }> }) {
 
 function Shut({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
   const fill = f.draw.kind === "fill";
-  // nothing to grow into: the tile only says its number and its word
-  const ic = f.glyph && f.draw.kind !== "dial" ? <Glyph of={f.glyph} size="xs" /> : null;
+  // tonight on the nights' window, when its grown chart has one (his 2 Dec: the grown chart's
+  // first bar, in its chip, the icon at the head as every fact)
+  const night = nightOf(f);
+  const ic =
+    f.glyph && (f.draw.kind !== "dial" || night) ? (
+      <Glyph of={f.glyph} size="xs" />
+    ) : null;
   if (!f.at && !f.trend)
     return (
       <span className="k-sfact">
@@ -98,7 +103,9 @@ function Shut({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
       onClick={onTap}
     >
       {f.draw.kind === "dial" ? (
-        <SleepDial s={f.draw} />
+        night ? null : (
+          <SleepDial s={f.draw} />
+        )
       ) : f.draw.kind === "none" ? null : (
         <span
           className="k-sfact-liquid"
@@ -119,6 +126,7 @@ function Shut({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
       )}
       {f.w && <span>{f.w}</span>}
       {f.trend && <Spark d={f.trend} />}
+      {night && <NightChip t={night} />}
     </button>
   );
 }
@@ -130,7 +138,7 @@ function Shut({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
 function Spark({ d }: { d: TrendData }) {
   const l = d.lines[0];
   if (!l) return null;
-  const W = 48;
+  const W = 100;
   const H = 18;
   const vs = l.values;
   const real = [...vs.filter((v): v is number => v !== null), ...(l.band ?? [])];
@@ -147,7 +155,7 @@ function Spark({ d }: { d: TrendData }) {
   });
   return (
     <span className={"k-sfact-spark " + (d.head?.tone ?? "")} aria-hidden="true">
-      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
         {l.band && (
           <line x1="0" x2={W} y1={y(l.band[0])} y2={y(l.band[0])} className="bd" />
         )}
@@ -157,6 +165,36 @@ function Spark({ d }: { d: TrendData }) {
   );
 }
 
+type Threads = Extract<
+  AndamentoData["levels"][number]["panels"][number],
+  { p: "threads" }
+>;
+const nightOf = (f: SmallFactData): Threads | null => {
+  for (const lv of f.at?.levels ?? [])
+    for (const p of lv.panels) if (p.p === "threads" && p.nights.length) return p;
+  return null;
+};
+/** Tonight shut: the grown chart's last thread on its window, the usual times faint. */
+function NightChip({ t }: { t: Threads }) {
+  const span = t.span ?? 18;
+  const x = (h: number) => Math.max(0, Math.min(100, (h / span) * 100)).toFixed(1) + "%";
+  const n = t.nights.at(-1)!;
+  return (
+    <span className="k-sfact-spark night" aria-hidden="true">
+      <span className="nt">
+        {t.usual.spread > 0 &&
+          [t.usual.bed, t.usual.wake].map((u) => (
+            <span
+              key={u}
+              className="us"
+              style={{ left: x(u - t.usual.spread), width: x(2 * t.usual.spread) }}
+            />
+          ))}
+        <span className="nb" style={{ left: x(n.bed), width: x(n.wake - n.bed) }} />
+      </span>
+    </span>
+  );
+}
 function Grown({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
   if (f.trend)
     // its chips and line tiles are its own taps; elsewhere a tap shuts it (round 6)

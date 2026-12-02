@@ -636,11 +636,10 @@ export function sleepGrown(
     before.length >= 3
       ? { bed: mean(before.map((x) => x.bed)), wake: mean(before.map((x) => x.wake)) }
       : null;
-  // an 18-hour window that holds every night: from an hour before the earliest bed
-  const from = Math.max(
-    Math.min(Math.floor(Math.min(...nights.map((x) => x.bed))) - 1, 0),
-    Math.ceil(Math.max(...nights.map((x) => x.wake))) - 18,
-  );
+  // the window fitted to the nights (his 2 Dec «solo da 21 fino a 10»): from the 3-hour mark
+  // an hour or more before the earliest bed, to the hour after the latest wake
+  const from = 3 * Math.floor((Math.min(...nights.map((x) => x.bed)) - 1) / 3);
+  const span = Math.ceil(Math.max(...nights.map((x) => x.wake)) + 0.5) - from;
   const clock = (hrs: number) =>
     F.time(Math.round((((hrs * 60 + 1080) % 1440) + 1440) % 1440));
   const at = (d: Date) => F.time(localParts(d, ctx.clock.timeZone).minute);
@@ -673,7 +672,10 @@ export function sleepGrown(
                 wake: (usual ?? nights.at(-1)!).wake - from,
                 spread: usual ? 0.5 : 0,
               },
-              axis: [0, 3, 6, 9, 12, 15, 18].map((k) => clock(from + k).slice(0, 2)),
+              span,
+              axis: Array.from({ length: Math.floor(span / 3) + 1 }, (_, k) =>
+                clock(from + 3 * k).slice(0, 2),
+              ),
             },
           ],
         },

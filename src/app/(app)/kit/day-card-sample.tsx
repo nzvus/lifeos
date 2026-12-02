@@ -167,6 +167,7 @@ const FACTS: SmallFactData[] = [
       usualWake: [390, 430],
       ok: true,
     },
+    glyph: { fam: "sleep" },
     v: "7 h 35",
     w: "sonno stanotte",
     at: {
@@ -186,7 +187,8 @@ const FACTS: SmallFactData[] = [
                 wake: b + 7 + (i % 3) * 0.4,
               })),
               usual: { bed: 5.3, wake: 12.6, spread: 0.4 },
-              axis: ["18", "21", "00", "03", "06", "09", "12"],
+              span: 15,
+              axis: ["18", "21", "00", "03", "06", "09"],
             },
           ],
         },
