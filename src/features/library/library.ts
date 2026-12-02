@@ -6,7 +6,13 @@
  */
 import type { Doubt } from "@/core/food/plausible";
 import { F, type BoxDetails, type BoxEntry, type NutrientsData } from "@lifeos/kit";
-import { fold, usualQty, type FoodChoice, type RecipeChoice } from "@/core/food/choices";
+import {
+  fold,
+  usualQty,
+  weighed,
+  type FoodChoice,
+  type RecipeChoice,
+} from "@/core/food/choices";
 import { standardsByContext } from "@/core/engines/standard";
 import { MEAL_ROLES, type MealRole } from "@/core/kinds/builtins";
 import { lineTotals } from "@/core/food/totals";
@@ -270,7 +276,7 @@ export function foodRows(foods: readonly FoodChoice[]): LibraryRow[] {
         sub:
           own.length === 0 ? "" : own.length === 1 ? "1 marca" : own.length + " marche",
         uses: f.uses + own.reduce((n, p) => n + p.uses, 0),
-        values: nums(f.per100),
+        values: nums(withEdible(f)),
         ...(f.intake ? { intake: true as const } : {}),
         ...usualOf(f),
         ...(own.length
@@ -288,7 +294,7 @@ export function foodRows(foods: readonly FoodChoice[]): LibraryRow[] {
                   uses: p.uses,
                   // cents per 100 g → € per kg
                   perKg: mine && Number.isFinite(c) && c > 0 ? c / 10 : null,
-                  values: nums(p.per100),
+                  values: nums(withEdible(p)),
                   ...usualOf(p),
                 };
               }),
@@ -316,7 +322,7 @@ export function recipeRows(
       };
     const parts = r.parts.flatMap((p) => {
       const f = by.get(p.key);
-      return f ? [{ quantity: p.quantity, values: f.per100, name: f.name }] : [];
+      return f ? [{ quantity: p.quantity, values: weighed(f), name: f.name }] : [];
     });
     return {
       key: r.key,
@@ -436,6 +442,10 @@ export type FoodPage = {
   /** The saved meals with it, and how much of it each has. */
   meals: { id: string; name: string; quantity: string }[];
 };
+
+/** Its values per 100 g eaten with its «parte edibile» beside them, for its tile (FD-09). */
+const withEdible = (c: FoodChoice): Record<string, string> =>
+  c.edible ? { ...c.per100, edible: c.edible } : c.per100;
 
 /** Cents per 100 g/ml → euro per kg/l. */
 export const perKg = (centsPer100: string | undefined | null): number | null =>

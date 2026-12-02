@@ -6,7 +6,7 @@
  * checked as any entry's (core/entries `checkEntry`).
  */
 import type { CheckedLine } from "../entries";
-import type { FoodChoice } from "./choices";
+import { weighed, type FoodChoice } from "./choices";
 import { lineTotals } from "./totals";
 
 export type LineInput = { key: string; quantity: string };
@@ -40,7 +40,8 @@ export function checkMealLines(
         name: c.name,
         quantity: q,
         unit: c.unit,
-        per100: c.per100,
+        // per 100 g as he weighed it (FD-09)
+        per100: weighed(c),
       });
   });
   return Object.keys(at).length > 0 ? { ok: false, at } : { ok: true, lines: out };

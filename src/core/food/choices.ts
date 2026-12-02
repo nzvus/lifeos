@@ -15,6 +15,7 @@ import { brandMean } from "./brands";
 import { intakeOf, type IntakeOf } from "./intake";
 import { COMPOUND_FIELDS } from "./compounds";
 import { PRICE_FIELD } from "./cost";
+import { asWeighed, EDIBLE_FIELD } from "./edible";
 import { FIBRE_TYPES, KIND_FIELDS, lineEstimates } from "./kinds";
 
 /** The values a meal line keeps: the nutrients parity compares, and NOVA. */
@@ -42,7 +43,13 @@ export type FoodChoice = {
   /** The product's name (its brand), when the choice is a product. */
   brand: string | null;
   unit: string;
+  /** Per 100 g (or ml) eaten, as its label or source gives them: what its box shows and edits. */
   per100: Record<string, string>;
+  /**
+   * Its «parte edibile» in % (FD-09): the share eaten of what he weighs, a marca's own over its
+   * cibo's; absent = all of it. A line's values are `weighed(c)`, never `per100` alone.
+   */
+  edible?: string;
   /** The food's estimates per 100 ("fat_mufa", "vitD"): kinds' shares and micros. */
   estimates?: Record<string, string>;
   uses: number;
@@ -62,6 +69,10 @@ export type FoodChoice = {
     uncertain: string[];
   };
 };
+
+/** Its values per 100 g as he weighs it (FD-09): what a line of it is, snapshot and totals. */
+export const weighed = (c: Pick<FoodChoice, "per100" | "edible">): Record<string, string> =>
+  asWeighed(c.per100, c.edible);
 
 /**
  * The quantity a new line of it starts from (MOD-51, Q-50 (a)): his own, else the median of his
@@ -118,6 +129,7 @@ export function foodChoices(
   const stored = new Map<string, Record<string, string | boolean>>();
   const compounds = new Map<string, Record<string, string>>();
   const typed = new Map<string, string>();
+  const edible = new Map<string, string>();
   for (const v of values) {
     if (v.field === "unit" && v.text) unit.set(v.itemId, v.text);
     if (DRAWING.has(v.field) && v.text)
@@ -130,6 +142,7 @@ export function foodChoices(
       per.set(v.itemId, { ...per.get(v.itemId), [v.field]: v.num });
     // its own price, typed (his §221): over what purchases say
     if (v.field === PRICE_FIELD && v.num !== null) typed.set(v.itemId, v.num);
+    if (v.field === EDIBLE_FIELD && v.num !== null) edible.set(v.itemId, v.num);
     if (v.field === "intake" && typeof v.bool === "boolean")
       stored.set(v.itemId, { ...stored.get(v.itemId), intake: v.bool });
     if (v.field === "dose" && v.num !== null)
@@ -162,6 +175,7 @@ export function foodChoices(
       brand: null,
       unit: unit.get(f.id) ?? "g",
       per100: base,
+      ...(edible.has(f.id) ? { edible: edible.get(f.id)! } : {}),
       ...(kinds.has(f.id) ? { estimates: kinds.get(f.id)! } : {}),
       ...(drawing.has(f.id) ? { drawing: drawing.get(f.id)! } : {}),
       uses: u?.uses ?? 0,
@@ -172,7 +186,10 @@ export function foodChoices(
     // An assunzione's dose: his own, else his usual (MOD-51), no longer the last one alone.
     const usual = out[at] ? usualQty(out[at]) : null;
     const intake = intakeOf({
-      ...(compounds.has(f.id) ? { compounds: compounds.get(f.id)! } : {}),
+      // per dose as weighed (FD-09)
+      ...(compounds.has(f.id)
+        ? { compounds: asWeighed(compounds.get(f.id)!, edible.get(f.id)) }
+        : {}),
       stored: stored.get(f.id) ?? {},
       lastQty: usual ? String(usual.value) : null,
     });
@@ -197,6 +214,10 @@ export function foodChoices(
               { [PRICE_FIELD]: prices.get(f.id + ":" + p.id) ?? typed.get(p.id)! }
             : {}),
         },
+        // its own share eaten over its cibo's (FD-09, FD-01)
+        ...(edible.has(p.id) || edible.has(f.id)
+          ? { edible: edible.get(p.id) ?? edible.get(f.id)! }
+          : {}),
         // its own kinds over its cibo's (his §224: a value typed on a marca stays on it)
         ...(kinds.has(f.id) || kinds.has(p.id)
           ? { estimates: { ...kinds.get(f.id), ...kinds.get(p.id) } }

@@ -23,7 +23,8 @@ import { foodPerEuro, valueRefOf } from "@/features/day/value";
 import { againstBest, estimatesOf, linesData, mealBox, withWhy } from "./meal-box";
 import { originWord } from "@/i18n/food";
 import { ingredientGroups, pastoKin, type KinLink } from "@/features/library/kin";
-import type { FoodChoice, RecipeChoice } from "@/core/food/choices";
+import { weighed, type FoodChoice, type RecipeChoice } from "@/core/food/choices";
+import { asWeighed } from "@/core/food/edible";
 import type { MealFood } from "@/features/library/library";
 import { areaSlug, inElenco, typeAtSlug } from "@/core/kinds/catalog";
 import { pageVerbs } from "@/features/objects/present";
@@ -130,8 +131,9 @@ export async function readLibrary(
     const f = by.get(key);
     return ps.map((k) => {
       if (!f || !refs?.valueRef || !k.cents || !k.size) return k;
+      // per 100 g as bought, the price's grams (FD-09)
       const x = foodPerEuro(
-        { ...f.per100, cents: ((k.cents * 100) / k.size).toFixed(2) },
+        { ...weighed(f), cents: ((k.cents * 100) / k.size).toFixed(2) },
         estimatesOf(f, refs),
         refs.targets,
         refs.micros,
@@ -166,7 +168,7 @@ export async function readLibrary(
     // the same judge as the cibo's own row (one truth), read here even where the cibi list is not
     const est = estimatesOf(c, refs);
     const sc = foodScore(
-      c.per100,
+      weighed(c),
       est,
       refs.targets,
       refs.micros,
@@ -186,7 +188,11 @@ export async function readLibrary(
     const choice = by.get(key);
     return scoreFoods && refs && id
       ? foodScore(
-          Object.fromEntries(Object.entries(values).map(([k, v]) => [k, String(v)])),
+          // judged as he weighs it, its price's grams (FD-09); drawn per 100 g eaten
+          asWeighed(
+            Object.fromEntries(Object.entries(values).map(([k, v]) => [k, String(v)])),
+            choice?.edible,
+          ),
           choice ? estimatesOf(choice, refs) : refs.estimates.get(id),
           refs.targets,
           refs.micros,
@@ -206,13 +212,18 @@ export async function readLibrary(
   ) => {
     const choice = by.get(key);
     const sc = scoreOf(key, values, id, group);
+    // per 100 g eaten, as its label says and its tiles edit (FD-09): no share on it here
+    const own = choice && { ...choice };
+    if (own) delete own.edible;
     const drawn =
-      over && choice
+      own && (over || choice?.edible)
         ? new Map(by).set(key, {
-            ...choice,
+            ...own,
             per100: {
-              ...choice.per100,
-              ...Object.fromEntries(Object.entries(over).map(([k, v]) => [k, String(v)])),
+              ...own.per100,
+              ...Object.fromEntries(
+                Object.entries(over ?? {}).map(([k, v]) => [k, String(v)]),
+              ),
             },
           })
         : by;
@@ -225,8 +236,9 @@ export async function readLibrary(
             drawn,
             refs,
             originsOf(id, choice?.productId ?? undefined),
+            true,
           )
-        : mealNutrients(values, mealKinds([{ key, quantity: "100" }], by)),
+        : mealNutrients(values, mealKinds([{ key, quantity: "100" }], drawn)),
       ...(values["nova"] ? { nova: values["nova"] } : {}),
     };
   };

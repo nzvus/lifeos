@@ -9,7 +9,7 @@ import { common } from "@/i18n/common";
 import type { WeightBook } from "@/core/account/weights";
 import type { readMicroTargets } from "@/core/day";
 import type { readTargetsFor } from "@/core/energy";
-import type { FoodChoice, RecipeChoice } from "@/core/food/choices";
+import { weighed, type FoodChoice, type RecipeChoice } from "@/core/food/choices";
 import { costWords, entryCost } from "@/core/food/cost";
 import {
   mealFoods,
@@ -17,6 +17,7 @@ import {
   mealNutrients,
   mealTotals,
 } from "@/features/food/composer";
+import { lineEstimates } from "@/core/food/kinds";
 import { linesScore } from "@/features/food/lines-score";
 import { MODEL_WORDS } from "@/features/progress/models";
 import { mealLimits, microsOf } from "@/features/day/nutrients";
@@ -65,7 +66,7 @@ export function mealBox(
           return {
             key: u.line.key,
             quantity: u.line.quantity,
-            values: pack ? { ...u.food.per100, cents: pack } : u.food.per100,
+            values: pack ? { ...weighed(u.food), cents: pack } : weighed(u.food),
             estimates: estimatesOf(u.food, refs),
           };
         }),
@@ -83,7 +84,7 @@ export function mealBox(
         const pack = u.line.format ? refs.packCents?.get(u.line.format) : undefined;
         return {
           quantity: u.line.quantity,
-          values: pack ? { ...u.food.per100, cents: pack } : u.food.per100,
+          values: pack ? { ...weighed(u.food), cents: pack } : weighed(u.food),
           name: u.food.name,
         };
       }),
@@ -118,10 +119,11 @@ export function mealBox(
 export function estimatesOf(
   f: FoodChoice,
   refs: MealRefs,
+  /** Per 100 g eaten (a cibo's own box), not as weighed (a line of it; FD-09). */
+  eaten = false,
 ): Record<string, string> | undefined {
-  const own = f.productId ? refs.estimates.get(f.productId) : undefined;
-  const base = f.foodId ? refs.estimates.get(f.foodId) : undefined;
-  return own || base ? { ...base, ...own } : undefined;
+  // one merge for every place (lineEstimates)
+  return lineEstimates({ itemId: f.foodId, productId: f.productId }, refs.estimates, eaten);
 }
 
 /** The kit's macro keys → the catalog's («fiber» is «fibre» there). */
@@ -133,6 +135,8 @@ export function linesData(
   refs: MealRefs,
   /** Field → where its number comes from, in his words (a cibo's, his §224). */
   origins?: Record<string, string>,
+  /** A cibo's own box: per 100 g eaten, its label's values (FD-09); its `by` carries no share. */
+  eaten = false,
 ): NutrientsData {
   const used = lines.flatMap((l) => {
     const f = by.get(l.key);
@@ -173,9 +177,9 @@ export function linesData(
           servings: null,
           lines: used.map((u) => ({
             quantity: u.line.quantity,
-            values: u.food.per100,
-            ...(estimatesOf(u.food, refs)
-              ? { estimates: estimatesOf(u.food, refs)! }
+            values: weighed(u.food),
+            ...(estimatesOf(u.food, refs, eaten)
+              ? { estimates: estimatesOf(u.food, refs, eaten)! }
               : {}),
           })),
         },

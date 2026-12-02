@@ -10,6 +10,7 @@
  * rougher estimate than grams, better than none.
  */
 import Big from "big.js";
+import { asWeighed, EDIBLE_FIELD } from "./edible";
 
 export type Macro = "protein" | "carbs" | "fat" | "fibre";
 
@@ -23,17 +24,21 @@ export const KINDS: Record<Macro, readonly string[]> = {
 export const MACROS = Object.keys(KINDS) as Macro[];
 
 /**
- * A line's estimates per 100 (kinds, micros, compounds): its marca's own for each field it has,
+ * A line's estimates per 100 g as weighed (kinds, micros, compounds): its marca's own for each field it has,
  * else its cibo's — a marca stores only its differences (PAT-17); his 26 Nov: a «cotte» marca
  * «così che considero meno vitamine» (R-312). Pure.
  */
 export function lineEstimates(
   l: { itemId: string | null; productId?: string | null },
   estimates: ReadonlyMap<string, Record<string, string>>,
+  eaten = false,
 ): Record<string, string> | undefined {
   const cibo = l.itemId ? estimates.get(l.itemId) : undefined;
   const marca = l.productId ? estimates.get(l.productId) : undefined;
-  return marca ? { ...cibo, ...marca } : cibo;
+  const est = marca ? { ...cibo, ...marca } : cibo;
+  // per 100 g as weighed: its «parte edibile» (FD-09), resolved like any field, marca over cibo;
+  // «eaten»: per 100 g eaten, as its own box shows and edits them
+  return est && (eaten ? est : asWeighed(est, est[EDIBLE_FIELD]));
 }
 export const KIND_FIELDS: readonly string[] = MACROS.flatMap((m) =>
   KINDS[m].map((k) => m + "_" + k),

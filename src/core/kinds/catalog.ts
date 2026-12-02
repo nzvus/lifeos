@@ -147,6 +147,19 @@ const DOSE = { key: "dose", type: "number", min: 0, max: 5000 } as const;
 /** Its food group («veg», «nuts»; the icons' list), held to change in its tile (Q-51 (a)). */
 const GROUP = { key: "group", type: "text", internal: true } as const;
 
+/**
+ * Its «parte edibile»: the share eaten of what he weighs, in % (FD-09; USDA's refuse); absent =
+ * all of it. Its values stay per 100 g eaten; a line's are × this share (`core/food/edible`).
+ */
+const EDIBLE = {
+  key: "edible",
+  type: "number",
+  unit: "%",
+  min: 1,
+  max: 100,
+  question: "name",
+} as const;
+
 const PRICE = {
   key: "cents",
   type: "number",
@@ -164,7 +177,7 @@ const DECLARED: CatalogTypeInput[] = [
     storage: { table: "catalog_items", catalog: "food" },
     family: { rule: "levels", parent: null },
     // DOSE: his own quantity, over the learnt one in every meal (MOD-51, Q-50 (a), PAT-107)
-    fields: [...LABEL_FIELDS, PRICE, DOSE, GROUP],
+    fields: [...LABEL_FIELDS, PRICE, EDIBLE, DOSE, GROUP],
     capture: "form",
     // «Parti da» is absorbed by «+» on its marche (his §217): a new marca from the most used
     verbs: ALL.filter((v) => v !== "startFrom"),
@@ -178,7 +191,7 @@ const DECLARED: CatalogTypeInput[] = [
     hue: "food",
     storage: { table: "catalog_items", catalog: "product" },
     family: { rule: "levels", parent: "food" },
-    fields: [...LABEL_FIELDS, PRICE],
+    fields: [...LABEL_FIELDS, PRICE, EDIBLE],
     capture: "form",
     verbs: ALL,
     list: { sort: ["use", "name"], search: ["name", "brand", "barcode"] },

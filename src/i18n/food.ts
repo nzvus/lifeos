@@ -54,6 +54,8 @@ export const food = {
       salt: "Sale",
       nova: "NOVA",
       price: "€/kg",
+      /** The share eaten of what he weighs (FD-09): «Parte edibile 77 %». */
+      edible: "Parte edibile",
       packs: "Confezioni",
       pack: "Confezione",
       /** A pack's price tile (his Q-52 (a)): «Prezzo 500 g». */

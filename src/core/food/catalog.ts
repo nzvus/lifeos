@@ -32,6 +32,7 @@ import {
   type RecipeChoice,
 } from "./choices";
 import { COMPOUND_FIELDS } from "./compounds";
+import { EDIBLE_FIELD } from "./edible";
 import { INTAKE_FIELDS } from "./intake";
 import { choicePrices, formatPrices, PRICE_FIELD } from "./cost";
 import { FIBRE_TYPES, KIND_FIELDS } from "./kinds";
@@ -117,6 +118,8 @@ export async function readFoodChoices(
             "unit",
             // its own price, typed in place (his §221)
             PRICE_FIELD,
+            // the share eaten of what he weighs (FD-09)
+            EDIBLE_FIELD,
             ...FOOD_DRAWING_FIELDS,
           ]),
         ),
@@ -561,6 +564,8 @@ export async function readFoodEstimates(
     FIBRE_TYPES,
     ...MICRO_FIELDS,
     ...COMPOUND_FIELDS,
+    // the share eaten of what he weighs, so a line's estimates are per 100 g weighed (FD-09)
+    EDIBLE_FIELD,
     // The food's group, for a meal's variety (E7 FOOD v2).
     "group",
   ]);

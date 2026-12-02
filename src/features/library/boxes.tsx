@@ -80,6 +80,8 @@ function facts(
   // zuccheri, saturi and sale sit with the macros now (W-40 zone 4)
   return [
     label("nova", W.facts.nova, ""),
+    // the share eaten of what he weighs (FD-09): «—» is all of it
+    label("edible", W.facts.edible, "%"),
     {
       key: "price",
       label: W.facts.price,

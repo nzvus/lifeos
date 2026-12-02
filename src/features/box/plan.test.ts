@@ -44,6 +44,8 @@ describe("planBox: the doors (PAT-30, VIS-102)", () => {
       // types-left (ATT-149, ATT-156): its confezioni, its limiti per 100
       "packs",
       "limits",
+      // FD-09: its «parte edibile»
+      "edible",
     ]);
   });
 
