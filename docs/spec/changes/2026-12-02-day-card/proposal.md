@@ -191,3 +191,21 @@ the 14 days of cost read on every Oggi visit (13 more days of rows over the same
 - **Q-248** *(rule 1; VIS-22, Q-242's twin)* Planned sessions in the consumo: (a) **recommended**: their part in the consumo bar and in the hours hatched, as the food's · (b) later.
 - **Q-249** *(rule 03)* The limits rows: (a) **recommended**: with the Skyline (task 7) the zuccheri and saturi rows go (the arcs say them), sale joins the Skyline as a limit · (b) keep them.
 **His answer, 2 Dec:** «yc» — **Taken:** Q-244…Q-249 (a). Q-245, Q-246, Q-247 drawn with Q-244's sheet before any build (design.md 3); Q-248 built (the hatch he has seen); Q-249 with task 7. Undo: a new answer here.
+
+## 8. His direction on the sheet (2 Dec)
+**His words (verbatim, whole):** «Allora, il titolo deve prendere tutto lo spazio che può, non è che la tile deve essere solo un pezzo. C'è una regola apposita per prendere tutto il spazio in orizzontale per le tile. Per quanto riguarda la A24, la A già è meglio, solo che toglierei le scritte costo perché c'è già l'unità di misura dell'euro, quindi è inutile. Toglierei scorte in aumento, metterei le freccette semplicemente. E i grafici li metterei, rinchiuderei nelle tile, in delle tile, come quando i voti minimizzati nell'elenco, esattamente come quello. Poi da esteso sì, farei tipo la B, però comunque più sottili, ok? Cioè non così. Più sottili, cioè non serve fare e poi ripeti costo e costo, cioè ripeti le leggende più volte, quindi non avrebbe senso. Potresti condensare mettendo, quando sono estesi, in alto la percentuale. Più che altro, secondo me, questo tipo di grafici dovresti uniformarli, perlomeno per la base. Cioè, per esempio, trova ovunque dove sono e cerchiamo di uniformarli perché, per esempio, nella scheda del giorno per i grafici avevo messo sopra le unità di misura. I colori per le leggende e le cose dove le abbiamo messe? Nel caso in cui sono poche, secondo me, possiamo metterle magari sempre in celle tile sul grafico, non so come. E il titolo, la cosa, io guadagnerei spazio mettendolo altrove, cioè o in verticale a sinistra oppure, sì, probabilmente sì. Magari ruoti i numeri, cioè li fai li ruoti a 90° così li metti li metti di lato. E ti avevo detto anche di usare i colori, cioè anche i colori sono indice di qualità, bontà, eccetera, quindi su quei numeri usi proprio dei colori.»
+
+**Read as (Claude):** (1) the title tile grows, the weather tile keeps its size — built 2 Dec (rule 04). (2) Q-244 shut = A: no word where the unit says it («costo»), the trend an arrow (no «scorte · in aumento»), the number in its quality colour (Q-245), the little chart enclosed in a chip tile as the voto's minimised chip in Elenco (VIS-43). (3) Grown = B (kit `Trend`, VIS-115) thinner: the value at the top, no legend repeated, the window chips («14») turned 90° in a thin column at the left, legends as tile cells on the chart when few. (4) **One base for every chart**: units at the top as in the day card's hours, legends as tiles on the chart — first an inventory of every chart, then one base, drawn in ≥ 3 places (design.md 3, a shared kit piece).
+
+**The inventory (grep of the kit and app, 2 Dec, every use):** four pieces draw a measure over time —
+`Chart` (PAT-53: `PlanBox`, Andamento's tracker page), `Trend` (VIS-115, his round 17: `Cube` the
+esercizio, `PlanBox`), `Andamento` (its ground, bars, threads, glasses, tank: `PlanBox` a voce grown —
+pesata, notte, acqua, dose —, `SmallFact`), `DayHours` (the day card). Four looks of one idea (rule 01).
+
+**Plan (Claude), the next round, drawn before any build:** the base = `Trend` (the look he approved,
+rule 10), thinned: the units on top as in the hours (his «sopra le unità di misura»), the value at the
+top, legends as tile cells on the chart only when 2+ lines, the window chips a thin column at the left
+with the numbers turned 90°, numbers in their quality colour. Drawn in ≥ 3 places (design.md 3): the
+day card's peso / costo / creatina grown, the esercizio's cube, a pesata's box grown; the shut tiles as A
+with the chart in a chip (the Elenco voto chip, VIS-43), the arrow for the trend, no word the unit says.
+`Chart` and `DayHours` follow after his word on the base (a second step of the same change).
