@@ -1,0 +1,24 @@
+# Delta — the day's card (draft: written at the build, his word on Q-227 first)
+
+## MODIFIED
+
+- **VIS-70** (visual.md) «Il giorno (0 four thin bars, 1 every nutrient)» → the day's card has
+  **no levels**: what is tapped grows in place, as in a pasto's box — a ring into its bar, the two
+  energy bars into the hours, sonno into its text and its 8 nights, creatina into its 14 days'
+  tank, the weather tile into its levels; a piece may keep levels of its own. The weather and the
+  week keep VIS-70 as is. [his 2 Dec, round 3: «Togli i layer, semplicemente cosa tocchi si
+  espande, come nelle schede del pasto»] Today: drawn (W-47 rounds 3–6), not built.
+
+## ADDED (IDs given at the archive)
+
+- **The energy element** (PRD-23, MOD-63, MOD-65): two bars in the band's macro look (VIS-50's
+  `MacroBar` piece) — «mangiato» by pasto in the moments' colours, by macro when a ring is picked,
+  the kcal zones under it; «consumato» by its parts in their families' colours with their icons
+  (white, on parts ≥ 14 px), its ± under it; the balance after «mangiato» in its goal zone's
+  colour (W-47 round 2, family 8 «Il righello delle zone»). Today: drawn, not built.
+- **The hours** (VIS-64, VIS-103): cells — icon tiles at the left, the hours a thin tile on top,
+  one tile with eaten above the axis and the consumo below (its parts), then the lanes sonno,
+  movimento, caffè; the corner a button «ritmo» ↔ «saldo» (the same shapes morphed in 0,5 s,
+  VIS-90, into running totals). Today: drawn, not built.
+- **Small facts**: sonno the 24-hour circle, creatina only its fill, side by side; one piece in the
+  card and the timeline. Today: drawn, not built.
