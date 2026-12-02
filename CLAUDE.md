@@ -90,8 +90,8 @@ then code quality, then speed — never speed first.
   once, report WARNs.
 - Done = implemented + tested + docs touched updated + the PR says what to look at first.
 - **Tests and deploys** (23 Oct; CI runs everything, so never twice):
-  - Locally: `npx vitest related --run <touched files>` (kit tests from `packages/kit`),
-    `typecheck` in the touched workspace, `prettier --write` on touched files; full `npm test`,
+  - Locally: `vitest related` + `typecheck` in each touched workspace (the pre-push and Stop
+    guards run them), `prettier --write` on touched files; full `npm test`,
     lint and build run in CI. DB tests only for schema/repository changes; the phone check only
     for new or changed UI. Push when a slice of the change is complete (each push re-runs CI).
   - **Wait for CI in the background** and go on (his 15 Nov); a push never waits for a CI

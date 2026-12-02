@@ -137,6 +137,7 @@ describe("Claude Code hooks (PAT-91)", () => {
     expect(commands("PreToolUse")).toContain('guard.py" pre-push');
     expect(commands("PostToolUse")).toContain('guard.py" post-edit');
     expect(commands("Stop")).toContain('guard.py" stop');
+    expect(commands("UserPromptSubmit")).toContain('guard.py" prompt');
   });
 });
 

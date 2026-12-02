@@ -15,6 +15,11 @@
              for CI; his 15, 17 and 26 Nov; a merge, his 1 Dec). Then `vitest related` on the branch's changed files, then `tsc --noEmit` in each
              touched workspace (typecheck last: vitest does not typecheck). A failure blocks the
              stop once; a state that already passed is not run again.
+             The same tests and typecheck also run before a `git push` (RULES_LOG 2 Dec: a kit
+             test red on CI after `vitest related` ran from the root only; #407 the same way).
+  prompt     UserPromptSubmit: while a BACKLOG item refused today has two refused rounds or
+             more, each of his messages carries a line: the next reply is a study sheet of
+             6–8 families, not one more round (design.md 3; W-46 refused five times, 2 Dec).
 
 The user, 6 Nov: «come ci assicuriamo che ricostruendo… non abbiamo di nuovo lo stesso
 problema?» (PROD-38). Hook input arrives as JSON on stdin (Claude Code hooks).
@@ -143,6 +148,12 @@ def pre_push(data: dict) -> int:
             file=sys.stderr,
         )
         return 2
+    failures = related_checks()
+    if failures:
+        print("Blocked: related tests or typecheck fail in a touched workspace (PAT-91; "
+              "RULES_LOG 2 Dec). Fix, then push.\n\n" + "\n\n".join(failures)[-3000:],
+              file=sys.stderr)
+        return 2
     return 0
 
 
@@ -212,23 +223,18 @@ def last_reply(data: dict) -> str:
     return ""
 
 
-def stop(data: dict) -> int:
-    if not data.get("stop_hook_active") and WAITS_ON_CI.search(last_reply(data)[-800:]):
-        print(json.dumps({"decision": "block", "reason": (
-            "This reply waits for CI or a merge. CI runs in the background, a push never waits "
-            "for its result, and a merge is his (CLAUDE.md; his 15, 17, 26 Nov and 1 Dec): push "
-            "what is done to the session's draft PR and go on. If nothing is left, say so "
-            "without waiting.")}))
-        return 0
+def related_checks() -> list[str]:
+    """`vitest related` then `tsc` in each workspace the branch touches, from that workspace
+    (the kit's suite runs only from `packages/kit`). A state that passed is not run again."""
     files = changed_files()
     if not files:
-        return 0
+        return []
     digest = hashlib.sha256()
     for f in files:
         digest.update(f.encode() + (ROOT / f).read_bytes())
     stamp = STATE / "stop-passed"
     if stamp.exists() and stamp.read_text() == digest.hexdigest():
-        return 0
+        return []
     failures = []
     for ws in WORKSPACES:
         mine = [str(Path(f).relative_to(ws)) for f in files if workspace(f) == ws]
@@ -245,6 +251,56 @@ def stop(data: dict) -> int:
     if not failures:
         STATE.mkdir(parents=True, exist_ok=True)
         stamp.write_text(digest.hexdigest())
+    return failures
+
+
+def refusals(today) -> dict[str, int]:
+    """Items of BACKLOG refused today, with their count of `**Refused D Mon**` marks (any day)."""
+    backlog = ROOT / "docs/spec/changes/BACKLOG.md"
+    if not backlog.exists():
+        return {}
+    mark_today = f"**Refused {today.day} {today.strftime('%b')}**"
+    counts: dict[str, int] = {}
+    hit: set[str] = set()
+    item = None
+    for line in backlog.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^- \*\*(W-\d+)\*\*", line)
+        if m:
+            item = m.group(1)
+        elif not line.startswith(" "):
+            item = None
+        if item:
+            counts[item] = counts.get(item, 0) + len(re.findall(r"\*\*Refused \d+ \w+\*\*", line))
+            if mark_today in line:
+                hit.add(item)
+    return {i: counts[i] for i in sorted(hit) if counts[i] >= 2}
+
+
+def prompt(data: dict) -> int:
+    from datetime import date
+    loops = refusals(date.today())
+    if loops:
+        names = ", ".join(f"{i} ({n} refused rounds)" for i, n in loops.items())
+        print(json.dumps({"hookSpecificOutput": {
+            "hookEventName": "UserPromptSubmit",
+            "additionalContext": (
+                f"REFUSAL LOOP: {names}. For these items the next drawing is a study sheet: "
+                "6–8 different families, each named after its source (a kit piece, a known "
+                "chart type, a reference he gave), never one more round; a look he cannot "
+                "name is asked as a reference (a screenshot). design.md 3.")}}))
+    return 0
+
+
+def stop(data: dict) -> int:
+    if not data.get("stop_hook_active") and WAITS_ON_CI.search(last_reply(data)[-800:]):
+        print(json.dumps({"decision": "block", "reason": (
+            "This reply waits for CI or a merge. CI runs in the background, a push never waits "
+            "for its result, and a merge is his (CLAUDE.md; his 15, 17, 26 Nov and 1 Dec): push "
+            "what is done to the session's draft PR and go on. If nothing is left, say so "
+            "without waiting.")}))
+        return 0
+    failures = related_checks()
+    if not failures:
         return 0
     reason = "Related tests or typecheck fail on the changed files (PAT-91):\n\n" + \
         "\n\n".join(failures)
@@ -257,7 +313,8 @@ def stop(data: dict) -> int:
 
 
 if __name__ == "__main__":
-    handlers = {"pre-edit": pre_edit, "pre-push": pre_push, "post-edit": post_edit, "stop": stop}
+    handlers = {"pre-edit": pre_edit, "pre-push": pre_push, "post-edit": post_edit, "stop": stop,
+                "prompt": prompt}
     if len(sys.argv) != 2 or sys.argv[1] not in handlers:
         sys.exit(f"usage: guard.py {{{'|'.join(handlers)}}}")
     sys.exit(handlers[sys.argv[1]](read_input()))
