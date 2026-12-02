@@ -57,8 +57,14 @@ describe("MealBox (PAT-102; his §146: the meal's level only; W-46 the rings)", 
 
   it("each number in its zone's colour (VIS-52): «ottimo» lit; – where nothing judges the kcal", () => {
     const html = open();
-    expect(html).toMatch(/class="k-ring-sq ok" style="[^"]*--band:var\(--heat-good\)/);
-    expect(html).toMatch(/class="k-ring-sq" style="[^"]*--band:var\(--ink\)/);
+    // each square's own tag, whatever the attributes' order
+    const sq = html.match(/<button[^>]*class="k-ring-sq[^>]*>/g) ?? [];
+    expect(sq).toHaveLength(2);
+    expect(sq[0]).toMatch(
+      /class="k-ring-sq ok"[^>]*--band:var\(--heat-good\)|--band:var\(--heat-good\)[^>]*class="k-ring-sq ok"/,
+    );
+    expect(sq[1]).toMatch(/class="k-ring-sq"/);
+    expect(sq[1]).toContain("--band:var(--ink)");
     expect(html).toContain('class="k-verdict none"');
   });
 
