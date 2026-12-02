@@ -177,6 +177,18 @@ describe("Cube (PAT-106)", () => {
     );
     expect(html.match(/plan only/g)).toHaveLength(2);
   });
+  it("the run's key is three switches (W-54 (3)): each a button that lights its line, none lit at first", () => {
+    const html = renderToStaticMarkup(
+      <Cube d={{ parts: [part("a"), part("b")], groups: [], sessions: [], words }} />,
+    );
+    for (const k of ["done", "plan", "last"])
+      expect(html).toMatch(
+        new RegExp(
+          '<button type="button" class="k-cubekeytile ' + k + '" aria-pressed="false"',
+        ),
+      );
+    expect(html).not.toMatch(/class="k-cube[^"]*run-/);
+  });
   it("nothing done yet: no change is said against the plan or the last time", () => {
     const none = { ...part("a"), sets: [] };
     const html = renderToStaticMarkup(

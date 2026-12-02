@@ -50,6 +50,8 @@ import {
   secondsLeft,
   stepTiles,
   withLast,
+  withShown,
+  type Shown,
 } from "./gym-control";
 import { gymVerbs } from "./gym-keys";
 import { asInput, nextSet, partIndex, partKey } from "./gym-live";
@@ -108,6 +110,11 @@ export function Gym({
   const now = useNow();
   useAwake(live);
   const [busy, setBusy] = useState(false);
+  // Series tapped done, drawn at once while they are saved behind (W-54 (1)): gone when the
+  // page reads them back, or taken back with the refusal's word.
+  const [saving, setSaving] = useState<{ entryId: string; position: number; s: Shown }[]>(
+    [],
+  );
   const [error, setError] = useState<string | null>(null);
   const { say, toast } = useToast();
   // «Finisci» opens the summary; the session ends only from there.
@@ -131,6 +138,14 @@ export function Gym({
   const poi = usePoi({ actions, catalog, say });
 
   const x = exercises[Math.min(at, exercises.length - 1)];
+  // the ones the page has not read back yet
+  const inFlight = saving.filter(
+    (v) =>
+      !exercises
+        .find((e) => e.entryId === v.entryId)
+        ?.done.some((d) => d.position === v.position),
+  );
+  const flying = (e: GymExercise) => inFlight.filter((v) => v.entryId === e.entryId);
   const find = (ref: Ref | null) => {
     const e = ref ? exercises.find((y) => y.entryId === ref.entryId) : undefined;
     const d = e?.done.find((s) => s.position === ref?.position);
@@ -143,7 +158,9 @@ export function Gym({
 
   // The ramp: the proposed one, or the length he stepped to (TR-03).
   const ramps = x ? rampChoices(x.warmups, x.ramps) : [];
-  const warmDone = x ? x.done.filter((d) => d.warmup).length : 0;
+  const warmDone = x
+    ? x.done.filter((d) => d.warmup).length + flying(x).filter((v) => v.s.warmup).length
+    : 0;
   const warmLen = x ? (warmN[x.entryId] ?? x.warmups.length) : 0;
   const ramp = ramps.find((r) => r.length === warmLen) ?? x?.warmups ?? [];
   const warmable = !!x && workDone(x) === 0 && !x.skipped;
@@ -206,26 +223,84 @@ export function Gym({
     setAt(i);
   };
 
-  const tick = async () => {
-    if (!x) return;
-    setBusy(true);
-    setError(null);
+  /** The serie as the keys set it, and when it began; its clock let go. */
+  const taken = (): { startedAt: number | null; input: SetInput } => {
     const startedAt = setStart.current;
     setStart.current = null;
     rememberSet(session.id, null);
-    const input: SetInput = {
-      reps: isTimed || reps === null ? "" : String(reps),
-      loadKg: kg === null ? "" : String(kg),
-      rir: "",
-      durationS: isTimed && dur !== null ? String(dur) : "",
-      warmup: warm,
-      perDumbbell: perDb,
+    return {
+      startedAt,
+      input: {
+        reps: isTimed || reps === null ? "" : String(reps),
+        loadKg: kg === null ? "" : String(kg),
+        rir: "",
+        durationS: isTimed && dur !== null ? String(dur) : "",
+        warmup: warm,
+        perDumbbell: perDb,
+      },
     };
-    const e = again?.e ?? x;
+  };
+  /**
+   * A new serie done (W-54 (1), his 2 Dec «c'è un caricamento… rallenta tutto»): drawn done, the
+   * pausa begun and the next esercizio chosen on the tap; saved behind. A refusal takes it back:
+   * the serie undrawn, the control back on its esercizio, the refusal's word.
+   */
+  const tickNow = async (e: GymExercise) => {
+    setError(null);
+    const { startedAt, input } = taken();
+    // its place: after the saved ones and the ones still being saved
+    const position = [
+      ...e.done.map((d) => d.position),
+      ...flying(e).map((v) => v.position),
+    ].reduce((m, p) => Math.max(m, p + 1), 0);
+    const shown: Shown = {
+      reps: isTimed ? null : reps,
+      kg: kg === null ? null : kg * (perDb ? 2 : 1),
+      warmup: warm,
+    };
+    const from = at;
+    const after = afterSet(exercises, at, warm, session);
+    // the pausa he stepped on this esercizio, before the page reads it back
+    const { next: to, ...rest } =
+      after.seconds === e.restS ? { ...after, seconds: restOf(e) } : after;
+    setSaving((v) => [...v, { entryId: e.entryId, position, s: shown }]);
+    setJust({ entryId: e.entryId, position });
+    if (to === -1) setPhase({ kind: "idle" });
+    else setPhase({ kind: "rest", from: Date.now(), ...rest });
+    if (to !== at && to !== -1) setAt(to);
+    const back = (word: string) => {
+      setSaving((v) =>
+        v.filter((y) => !(y.entryId === e.entryId && y.position === position)),
+      );
+      setJust(null);
+      setAt(from);
+      setPhase({ kind: "idle" });
+      setError(word);
+    };
     try {
-      // a serie done again takes its own place; a new one the next
-      const position =
-        again?.d.position ?? x.done.reduce((m, d) => Math.max(m, d.position + 1), 0);
+      const err = await actions.tick(e.entryId, position, input, { startedAt });
+      if (err) return back(err);
+      say(W.saved(warm) + " · " + e.name, async () => {
+        if (await actions.untick(e.entryId, position)) {
+          setJust(null);
+          setPhase({ kind: "idle" });
+        }
+      });
+    } catch {
+      back(W.notSaved);
+    }
+  };
+  const tick = async () => {
+    if (!x) return;
+    const e = again?.e ?? x;
+    // a new serie is shown done at once and saved behind (W-54 (1)); one done again waits
+    if (!again) return tickNow(e);
+    setBusy(true);
+    setError(null);
+    const { startedAt, input } = taken();
+    try {
+      // a serie done again takes its own place
+      const position = again.d.position;
       const err = await actions.tick(e.entryId, position, input, { startedAt });
       if (err) {
         setError(err);
@@ -233,30 +308,14 @@ export function Gym({
         return;
       }
       setJust({ entryId: e.entryId, position });
-      if (again) {
-        setRedo(null);
-        say(W.saved(warm) + " · " + e.name);
-        setPhase({
-          kind: "rest",
-          from: Date.now(),
-          seconds: restOf(e),
-          words: e.restWords,
-        });
-        return;
-      }
-      const after = afterSet(exercises, at, warm, session);
-      // the pausa he stepped on this esercizio, before the page reads it back
-      const { next: to, ...rest } =
-        after.seconds === x.restS ? { ...after, seconds: restOf(x) } : after;
-      say(W.saved(warm) + " · " + x.name, async () => {
-        if (await actions.untick(x.entryId, position)) {
-          setJust(null);
-          setPhase({ kind: "idle" });
-        }
+      setRedo(null);
+      say(W.saved(warm) + " · " + e.name);
+      setPhase({
+        kind: "rest",
+        from: Date.now(),
+        seconds: restOf(e),
+        words: e.restWords,
       });
-      if (to === -1) setPhase({ kind: "idle" });
-      else setPhase({ kind: "rest", from: Date.now(), ...rest });
-      if (to !== at && to !== -1) setAt(to);
     } catch {
       setError(W.notSaved);
       setPhase({ kind: "idle" });
@@ -469,14 +528,42 @@ export function Gym({
       ? place(fixed)
       : place(again) !== -1
         ? place(again)
-        : x.done.length
+        : x.done.length + flying(x).length
     : -1;
-  const cube = liveCube(
+  // the series being saved, drawn done on their own esercizio (W-54 (1))
+  const saved = exercises.reduce(
+    (c, e, i) =>
+      flying(e).length
+        ? withShown(
+            c,
+            i,
+            e,
+            flying(e).map((v) => v.s),
+            null,
+          )
+        : c,
     session.cube,
+  );
+  // the next column as the keys set it, while he steps them (W-54 (1))
+  const stepped = !past && (mine.reps !== undefined || mine.kg !== undefined);
+  const cube = withShown(
+    liveCube(
+      saved,
+      at,
+      x,
+      live && warmable ? ramp.slice(warmDone) : [],
+      place(again) === -1 ? null : place(again),
+    ),
     at,
     x,
-    live && warmable ? ramp.slice(warmDone) : [],
-    place(again) === -1 ? null : place(again),
+    [],
+    stepped
+      ? {
+          reps: isTimed ? null : reps,
+          kg: kg === null ? null : kg * (perDb ? 2 : 1),
+          warmup: warm,
+        }
+      : null,
   );
   // the «?» is in the advice tile (Q-121 (a)), not a key of its own
   const { how, ...score } = session.entry.score ?? {};

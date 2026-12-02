@@ -7,6 +7,7 @@ import {
   restTile,
   secondsLeft,
   withLast,
+  withShown,
   liveCube,
   lowestAdvice,
   rampChoices,
@@ -192,6 +193,48 @@ describe("the cube with what is to do on it (PAT-106, PAT-63)", () => {
 
   it("nothing to add: the same cube", () => {
     expect(liveCube(cube, 0, ex(), [], null)).toBe(cube);
+  });
+
+  it("W-54 (1): a serie tapped done is drawn done at once, before the page reads it back", () => {
+    const d = withShown(cube, 0, ex(), [{ reps: 9, kg: 30, warmup: false }], null)
+      .parts[0]!;
+    expect(d.sets).toHaveLength(2);
+    expect(nb(d.sets[1]!.label)).toBe("9 × 30 kg");
+    expect(d.sets[1]!.planned).toBeUndefined();
+    // 30 × (1 + 9/30) against the record read back from 10 × 30 kg at 0,8
+    expect(d.sets[1]!.pct).toBeCloseTo((30 * 1.3) / 50, 5);
+    expect(d.sets[1]!.work).toBe(270);
+  });
+
+  it("W-54 (1): the next column follows the keys as he steps them; nothing set, the same cube", () => {
+    const d = withShown(cube, 0, ex(), [], { reps: 12, kg: 32.5, warmup: false })
+      .parts[0]!;
+    expect(nb(d.plan[1]!.label)).toBe("12 × 32,5 kg");
+    expect(d.plan[1]!.pct).toBeCloseTo((32.5 * 1.4) / 50, 5);
+    expect(d.plan[0]).toBe(cube.parts[0]!.plan[0]);
+    expect(withShown(cube, 0, ex(), [], null)).toBe(cube);
+  });
+
+  it("W-54 (1): with no load a serie stands by its reps, as the saved cube draws it (TR-21)", () => {
+    const bare = {
+      ...cube,
+      parts: [
+        {
+          ...cube.parts[0]!,
+          sets: [],
+          plan: [{ work: 6, label: "6", reps: 6, pct: 0.5 }],
+        },
+      ],
+    } as unknown as CubeData;
+    const d = withShown(bare, 0, ex(), [{ reps: 8, kg: null, warmup: false }], null)
+      .parts[0]!;
+    expect(d.sets[0]!.pct).toBeCloseTo(8 / 12, 5);
+  });
+
+  it("W-54 (1): a warm-up to do follows the keys in its own column", () => {
+    const warm = liveCube(cube, 0, ex(), [{ reps: 8, loadKg: "15" }], null);
+    const d = withShown(warm, 0, ex(), [], { reps: 6, kg: 20, warmup: true }).parts[0]!;
+    expect(d.sets[1]).toMatchObject({ warmup: true, planned: true, reps: 6, load: "20" });
   });
 
   it("a warm-up to do is a dashed column before the working sets, its height from its load; the plan keeps step", () => {

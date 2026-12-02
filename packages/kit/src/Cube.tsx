@@ -10,7 +10,14 @@
  * height: nothing grows into a list (his §178, §287); many tiles scroll sideways (his §281).
  * The kit knows no type (PAT-81): parts, groups, words and numbers come from the caller.
  */
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { curve } from "./curve";
 import { F } from "./format";
 import type { HeatLevel } from "./nutrient-rows";
@@ -180,7 +187,17 @@ export type CubeHands = {
   mark?: { part: string; index: number };
 };
 
+/** The run lit from its key (W-54 (3), his 2 Dec «cliccabili per evidenziare tutto sui grafici»):
+ * done, planned or the last time; the others dimmed in every chart of the cube, as the Trend's
+ * keys do (VIS-115). */
+type RunKind = "done" | "plan" | "last";
+const RunLit = createContext<{ lit: RunKind | null; set: (k: RunKind) => void }>({
+  lit: null,
+  set: () => {},
+});
+
 export function Cube({ d, start, onPick, onSet, mark }: { d: CubeData } & CubeHands) {
+  const [run, setRun] = useState<RunKind | null>(null);
   const [cut, setCut] = useState<Cut>(() => (start ? "sets" : firstCut(d)));
   const [lit, setLit] = useState<string | null>(start ?? null);
   const [grp, setGrp] = useState<string | null>(null);
@@ -210,57 +227,63 @@ export function Cube({ d, start, onPick, onSet, mark }: { d: CubeData } & CubeHa
     (c) => (c !== "parts" || d.parts.length > 1) && (c !== "time" || !d.trend),
   );
   const cube = (
-    <div className={"k-cube" + (picked || grp ? " zoom" : "")}>
-      {cuts.length > 1 && (
-        <div className="k-hrow k-cubecuts" role="group">
-          {cuts.map((c) => (
-            <button
-              key={c}
-              type="button"
-              className="k-chip"
-              aria-pressed={cut === c}
-              onClick={() => setCut(c)}
-            >
-              {d.words[c]}
-            </button>
-          ))}
+    <RunLit.Provider
+      value={{ lit: run, set: (k) => setRun((x) => (x === k ? null : k)) }}
+    >
+      <div
+        className={"k-cube" + (picked || grp ? " zoom" : "") + (run ? " run-" + run : "")}
+      >
+        {cuts.length > 1 && (
+          <div className="k-hrow k-cubecuts" role="group">
+            {cuts.map((c) => (
+              <button
+                key={c}
+                type="button"
+                className="k-chip"
+                aria-pressed={cut === c}
+                onClick={() => setCut(c)}
+              >
+                {d.words[c]}
+              </button>
+            ))}
+          </div>
+        )}
+        {/* the view is keyed by what it shows: a pick zooms it in again */}
+        <div className="k-cubeview" key={cut + ":" + (lit ?? grp ?? "")}>
+          {cut === "sets" &&
+            (picked ? (
+              <Focus
+                d={d}
+                p={picked}
+                {...(onSet ? { onSet } : {})}
+                {...(mark?.part === picked.key ? { mark: mark.index } : {})}
+              />
+            ) : (
+              <Sets d={d} on={on} pick={pick} />
+            ))}
+          {cut === "parts" && <Parts d={d} on={on} pick={pick} />}
+          {cut === "time" && <Time d={d} lit={picked} grp={grp} pickGroup={pickGroup} />}
         </div>
-      )}
-      {/* the view is keyed by what it shows: a pick zooms it in again */}
-      <div className="k-cubeview" key={cut + ":" + (lit ?? grp ?? "")}>
-        {cut === "sets" &&
-          (picked ? (
-            <Focus
-              d={d}
-              p={picked}
-              {...(onSet ? { onSet } : {})}
-              {...(mark?.part === picked.key ? { mark: mark.index } : {})}
-            />
-          ) : (
-            <Sets d={d} on={on} pick={pick} />
-          ))}
-        {cut === "parts" && <Parts d={d} on={on} pick={pick} />}
-        {cut === "time" && <Time d={d} lit={picked} grp={grp} pickGroup={pickGroup} />}
-      </div>
-      {/* the legend is the parts themselves, in their colours: a tap zooms onto one; with one
+        {/* the legend is the parts themselves, in their colours: a tap zooms onto one; with one
           part (an esercizio's box) it is the box's own title, so none */}
-      {d.parts.length > 1 && (
-        <div className="k-hrow k-cubelegend" role="group" ref={legend}>
-          {d.parts.map((p) => (
-            <button
-              key={p.key}
-              type="button"
-              className={"k-cubekey" + hue(p.hue)}
-              aria-pressed={lit === p.key}
-              onClick={() => pick(p.key)}
-            >
-              <i aria-hidden="true" />
-              {p.name}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+        {d.parts.length > 1 && (
+          <div className="k-hrow k-cubelegend" role="group" ref={legend}>
+            {d.parts.map((p) => (
+              <button
+                key={p.key}
+                type="button"
+                className={"k-cubekey" + hue(p.hue)}
+                aria-pressed={lit === p.key}
+                onClick={() => pick(p.key)}
+              >
+                <i aria-hidden="true" />
+                {p.name}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </RunLit.Provider>
   );
   return d.trend ? (
     <>
@@ -325,11 +348,12 @@ function Run({ d, parts }: { d: CubeData; parts: readonly CubePart[] }) {
   // nothing done yet: no «−100 %» against a plan that has only begun
   const than = last > 0 ? last : plan;
   const vs = than > 0 && done > 0 ? (done - than) / than : null;
-  const keys = [
+  const keys: { kind: RunKind; word: string }[] = [
     { kind: "done", word: d.words.done },
-    ...(plan > 0 ? [{ kind: "plan", word: d.words.plan }] : []),
-    ...(last > 0 ? [{ kind: "last", word: d.words.last }] : []),
+    ...(plan > 0 ? [{ kind: "plan" as const, word: d.words.plan }] : []),
+    ...(last > 0 ? [{ kind: "last" as const, word: d.words.last }] : []),
   ];
+  const lit = useContext(RunLit);
   return (
     <div className="k-cuberun">
       <span className="k-cuberunline">
@@ -366,10 +390,16 @@ function Run({ d, parts }: { d: CubeData; parts: readonly CubePart[] }) {
       </span>
       <div className="k-cubekeys" role="group">
         {keys.map((x) => (
-          <span key={x.kind} className={"k-cubekeytile " + x.kind}>
+          <button
+            key={x.kind}
+            type="button"
+            className={"k-cubekeytile " + x.kind}
+            aria-pressed={lit.lit === x.kind}
+            onClick={() => lit.set(x.kind)}
+          >
             <i aria-hidden="true" />
             {x.word}
-          </span>
+          </button>
         ))}
       </div>
     </div>

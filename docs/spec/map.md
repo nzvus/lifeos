@@ -119,7 +119,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
 | `features/training/ActivitySheet.tsx` | 130 | Field | 1 input, 1 form | 1 |
-| `features/training/Gym.tsx` | 630 | ActionRow, ClockKey, Confirm, FactRow, Find, LiveFoot, LiveStrip, PlanBox, StepTiles | — | 1 |
+| `features/training/Gym.tsx` | 717 | ActionRow, ClockKey, Confirm, FactRow, Find, LiveFoot, LiveStrip, PlanBox, StepTiles | — | 1 |
 | `features/training/RoutineComposer.tsx` | 121 | Banner, Composer, Field, PageHeader | — | 5 |
 
 ## 3. Controls made by hand

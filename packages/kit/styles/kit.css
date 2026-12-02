@@ -10859,6 +10859,21 @@ body > .k-page {
 .k-cubekeytile.last > i {
   border-top: 2px dotted color-mix(in srgb, var(--ink) 40%, transparent);
 }
+/* a run's key is a switch (W-54 (3)): lit as the Trend's line keys; the other runs dimmed in
+   every chart of the cube, as the Trend dims its lines (VIS-115) */
+button.k-cubekeytile {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.k-cubekeytile[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.k-cube.run-done :is(.plan, .last),
+.k-cube.run-plan :is(.bar, .done, .last),
+.k-cube.run-last :is(.bar, .done, .plan) {
+  opacity: 0.15;
+}
 /* the voto's comparison key (VIS-113): the hatch where it is higher, the red edge where lower */
 /* 3 px from the chart and the grid, the grid's own gap (VIS-114; his 1 Dec «troppo padding») */
 .k-voto-cmp {
