@@ -87,7 +87,9 @@ await p.click("button[type=submit]");
 await p.waitForURL(/oggi/, { timeout: 120000 });
 
 // --pages /a,/b: only these (a round on its own address, `?w50=a`), no lists, no tasks
-const ONLY = arg("--pages") ? process.argv[process.argv.indexOf("--pages") + 1].split(",") : null;
+const ONLY = arg("--pages")
+  ? process.argv[process.argv.indexOf("--pages") + 1].split(",")
+  : null;
 const pages = ONLY ?? [...PAGES];
 for (const [list, sel] of ONLY ? [] : FIRST_OF) {
   await p.goto(BASE + list, { timeout: 120000 });
@@ -253,64 +255,68 @@ for (const entry of pages) {
         if (e.width && e.right > bb.right + 0.5) overflow++;
       }
     }
-    // Siblings (RULES_LOG 2 Dec, three times his «spaziate male»): tiles — boxes with a surface of
-    // their own — stacked in one parent sit at one gap, never overlapping; tiles side by side in
-    // one row share one look (background and shadow). Measured from the DOM, never by eye.
+    // Siblings (RULES_LOG 2 Dec, three times his «spaziate male»): inside a card (any box with a
+    // surface of its own), its tiles — the nearest boxes with a surface — stacked one under the
+    // other sit at one gap, never touching or overlapping; tiles side by side in a row, of one
+    // height, share one look (background and shadow). Measured from the DOM, never by eye.
+    // a surface is a background (a shadow alone, as a trail's ring, is not a tile)
     const surface = (cs) =>
       cs.backgroundImage !== "none" ||
-      !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor) ||
-      cs.boxShadow !== "none";
-    const siblings = [];
+      !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor);
     const label = (el) =>
       (typeof el.className === "string" ? el.className : "").trim().split(/\s+/)[0] ||
       el.tagName.toLowerCase();
-    for (const parent of document.querySelectorAll("main *, .k-page *, .k-sheet *")) {
-      if (parent.closest("svg, .k-chart, .k-sky")) continue;
-      const tiles = [...parent.children]
-        .map((el) => ({ el, cs: getComputedStyle(el), r: el.getBoundingClientRect() }))
-        .filter(
-          (t) =>
-            t.cs.display !== "none" &&
-            t.cs.position !== "absolute" &&
-            t.cs.position !== "fixed" &&
-            t.r.width > 24 &&
-            t.r.height > 16 &&
-            surface(t.cs),
-        );
+    const siblings = [];
+    const all = [...document.querySelectorAll("main *, .k-page *, .k-sheet *")].filter(
+      (el) => !el.closest("svg, .k-chart, .k-sky, .k-glyph"),
+    );
+    const isTile = new Map();
+    for (const el of all) {
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      if (cs.display === "none" || /absolute|fixed/.test(cs.position)) continue;
+      if (r.width > 24 && r.height > 16 && surface(cs)) isTile.set(el, { cs, r });
+    }
+    for (const [card] of isTile) {
+      const tiles = [];
+      for (const [el, t] of isTile) {
+        if (el === card || !card.contains(el)) continue;
+        let up = el.parentElement;
+        while (up && up !== card && !isTile.has(up)) up = up.parentElement;
+        if (up === card) tiles.push({ el, ...t });
+      }
       if (tiles.length < 2) continue;
       const gaps = [];
-      for (const [i, a] of tiles.entries())
-        for (const b of tiles.slice(i + 1)) {
-          const under = b.r.top >= a.r.top + a.r.height / 2;
-          const overlapX =
-            Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 8;
-          const between = tiles.some(
-            (c) =>
-              c !== a &&
-              c !== b &&
-              c.r.top >= a.r.bottom - 1 &&
-              c.r.bottom <= b.r.top + 1,
-          );
-          if (under && overlapX && !between) gaps.push(Math.round(b.r.top - a.r.bottom));
+      for (const a of tiles) {
+        let near = null;
+        for (const b of tiles) {
+          if (b === a || b.r.top < a.r.top + a.r.height / 2) continue;
+          if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) <= 8)
+            continue;
+          if (!near || b.r.top < near.r.top) near = b;
         }
-      const kinds = [...new Set(gaps)];
-      if (gaps.some((g) => g < 0))
-        siblings.push(`overlap ${Math.min(...gaps)} px in ${label(parent)}`);
-      else if (kinds.some((g) => kinds.some((h) => Math.abs(g - h) > 1)))
-        siblings.push(
-          `gaps ${kinds.sort((x, y) => x - y).join("/")} px in ${label(parent)}`,
-        );
+        const g = near ? Math.round(near.r.top - a.r.bottom) : null;
+        if (g !== null && g <= 24) gaps.push(g);
+      }
+      if (gaps.some((g) => g <= 0))
+        siblings.push(`tiles touching (${Math.min(...gaps)} px) in ${label(card)}`);
+      const kinds = [...new Set(gaps.filter((g) => g > 0))].sort((x, y) => x - y);
+      if (kinds.length && kinds.at(-1) - kinds[0] > 1)
+        siblings.push(`gaps ${kinds.join("/")} px in ${label(card)}`);
       const rows = new Map();
       for (const t of tiles) {
-        const k = Math.round(t.r.top);
+        const k = Math.round(t.r.top) + "|" + Math.round(t.r.height / 4);
         if (!rows.has(k)) rows.set(k, new Set());
         rows
           .get(k)
-          .add(t.cs.backgroundImage + "|" + t.cs.backgroundColor + "|" + t.cs.boxShadow);
+          // the recipe (its gradients), not its tint or ring: a lit or picked tile is the same look
+          .add(
+            (t.cs.backgroundImage.match(/[a-z-]+-gradient|url/g) ?? ["flat"]).join(","),
+          );
       }
       for (const looks of rows.values())
         if (looks.size > 1)
-          siblings.push(`${looks.size} looks in one row of ${label(parent)}`);
+          siblings.push(`${looks.size} looks in one row of ${label(card)}`);
     }
     return {
       siblingList: siblings,
