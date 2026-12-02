@@ -42,7 +42,7 @@ import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
 import type { Details } from "./details";
 import { STATUS_LABEL, type Status } from "./filter";
-import { stepServings } from "./servings";
+import { stepServings, typedServings } from "./servings";
 
 export type RowIntent = "done" | "skipped" | "planned" | "remove";
 
@@ -135,6 +135,13 @@ export function EntryRow({
   const serve = (dir: 1 | -1) => {
     if (served === null || !onServings) return;
     const next = stepServings(served, dir);
+    if (next === served) return;
+    setServed(next);
+    onServings(next);
+  };
+  const serveTyped = (n: number) => {
+    if (served === null || !onServings) return;
+    const next = typedServings(n);
     if (next === served) return;
     setServed(next);
     onServings(next);
@@ -262,6 +269,8 @@ export function EntryRow({
             },
             onMinus: () => serve(-1),
             onPlus: () => serve(1),
+            // typed by hand too (W-48)
+            typed: { value: F.input(Number(served), 2), onSet: serveTyped },
           },
         ]
       : []),

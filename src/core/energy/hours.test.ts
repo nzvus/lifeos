@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { priceDay } from "./day";
-import { dayHours } from "./hours";
+import { DAY_TAGS, dayHours } from "./hours";
 
 const DAY = "2026-11-23";
 const midnight = new Date(DAY + "T00:00:00Z").getTime();
@@ -171,5 +171,46 @@ describe("dayHours — the night at its own rate, the steps from waking (MOD-65,
     expect(hrs.cuts).toContain(6 * 60 + 44);
     expect(none.cuts).toContain(240);
     expect(hrs.cuts.filter((c) => c > 240 && c < 6 * 60 + 44)).toEqual([]);
+  });
+
+  it("the consumo's pieces by hour add up to the spend at every minute, each to its piece (fault 3)", () => {
+    for (const r of [
+      rows,
+      {
+        steps: [read(4200, 13), read(11000, 22)],
+        sessions: [session],
+        trips: [walk],
+        sleeps,
+      },
+      { steps: [read(11000)], sessions: [session], trips: [], sleeps: [] },
+    ]) {
+      for (const k of [1, 0.9]) {
+        const d = priceDay(r, DAY, p);
+        const hrs = dayHours(d, minuteOf, frame, k);
+        for (let m = frame.at; m <= frame.end; m += 15) {
+          const sum = DAY_TAGS.reduce((a, t) => a + hrs.spentAt(m, t), 0);
+          expect(sum).toBeCloseTo(hrs.spentAt(m), 6);
+        }
+        const end = (t: (typeof DAY_TAGS)[number]) => hrs.spentAt(frame.end, t);
+        expect(end("base")).toBeCloseTo(d.prior.bmr * k, 6);
+        expect(end("passi")).toBeCloseTo(
+          mid(d.prior.steps ?? { low: 0, high: 0 }) * k,
+          6,
+        );
+        expect(end("allenamento")).toBeCloseTo(mid(d.prior.training) * k, 6);
+        expect(end("digerire")).toBeCloseTo(
+          mid(d.prior.tef ?? { low: 0, high: 0 }) * k,
+          6,
+        );
+        expect(end("giornata")).toBeGreaterThan(0);
+      }
+    }
+    // asleep, only the base runs, at the night's rate
+    const d = priceDay(rows, DAY, p);
+    const hrs = dayHours(d, minuteOf, frame);
+    const hour = (t: (typeof DAY_TAGS)[number]) =>
+      hrs.spentAt(6 * 60, t) - hrs.spentAt(5 * 60, t);
+    expect(hour("base")).toBeCloseTo((0.95 * d.prior.bmr) / 24, 6);
+    expect(hour("giornata")).toBeCloseTo(0, 6);
   });
 });

@@ -117,9 +117,12 @@ export function useDrinkSteps(drinks: Water["drinks"], setMl: Water["setMl"]) {
     timers.current.clear();
     setMlState(new Map());
   }, []);
-  const step = (d: Water["drinks"][number], by: number) => {
+  const step = (d: Water["drinks"][number], by: number) =>
+    setTo(d, (ml.get(d.id) ?? d.ml) + by);
+  /** A drink's ml, stepped or typed (W-48): never under 50, saved when the taps pause. */
+  const setTo = (d: Water["drinks"][number], to: number) => {
     const { id } = d;
-    const n = Math.max(50, (ml.get(id) ?? d.ml) + by);
+    const n = Math.max(50, Math.round(to));
     setMlState((m) => new Map(m).set(id, n));
     const t = timers.current;
     if (t.has(id)) clearTimeout(t.get(id));
@@ -139,6 +142,11 @@ export function useDrinkSteps(drinks: Water["drinks"], setMl: Water["setMl"]) {
     },
     onMinus: () => step(d, -50),
     onPlus: () => step(d, 50),
+    typed: {
+      value: String(ml.get(d.id) ?? d.ml),
+      unit: "ml",
+      onSet: (n: number) => setTo(d, n),
+    },
   }));
   return { steps, onOpened };
 }

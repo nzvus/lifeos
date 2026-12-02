@@ -139,6 +139,12 @@ export function restTile(restS: number, put: (restS: number) => void): DockStepT
     ...(more <= REST_MAX_S
       ? { more: { aria: W.restMore, onClick: () => put(more) } }
       : {}),
+    // typed by hand (W-48): «1:30» or «90», within 15 s … 10 min
+    typed: {
+      value: F.clock(restS),
+      onSet: (s: number) =>
+        put(Math.min(REST_MAX_S, Math.max(REST_STEP_S, Math.round(s)))),
+    },
   };
 }
 
@@ -291,6 +297,11 @@ export function stepTiles(s: {
       ? { less: { aria: W.less(label), onClick: () => s.put(key, value - step) } }
       : {}),
     more: { aria: W.more(label), onClick: () => s.put(key, (value ?? 0) + step) },
+    // typed by hand (W-48): never under its least; the load to the step's precision
+    typed: {
+      value: value === null ? "" : F.input(value, 2),
+      onSet: (n: number) => s.put(key, Math.max(least, Math.round(n / step) * step)),
+    },
   });
   return [
     s.timed

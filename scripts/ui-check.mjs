@@ -8,7 +8,8 @@
 //   --width    the phone's width (390 by default; run 360 and 320 too: memory overflow-per-box)
 //   --crawl    every page the app links to (one per kind of address), not only the list below
 //   --shots    a full-page screenshot of each page into <dir>
-//   --list     names each target under 44 px (page, element, text, size)
+//   --pages    only these paths, comma-separated (a round's address); no tasks
+//   --list     names each target under 44 px and each siblings finding (tile gaps, looks per row)
 //   --save     writes scripts/ui-baseline.json
 //   --compare  exits 1 when a page or task is worse than the baseline
 // Needs the dev server (`npx next dev -p 3200`) and the local
@@ -85,8 +86,12 @@ await p.fill("input[type=password]", PASSWORD);
 await p.click("button[type=submit]");
 await p.waitForURL(/oggi/, { timeout: 120000 });
 
-const pages = [...PAGES];
-for (const [list, sel] of FIRST_OF) {
+// --pages /a,/b: only these (a round on its own address, `?w50=a`), no lists, no tasks
+const ONLY = arg("--pages")
+  ? process.argv[process.argv.indexOf("--pages") + 1].split(",")
+  : null;
+const pages = ONLY ?? [...PAGES];
+for (const [list, sel] of ONLY ? [] : FIRST_OF) {
   await p.goto(BASE + list, { timeout: 120000 });
   const href = await p
     .locator(sel)
@@ -250,7 +255,72 @@ for (const entry of pages) {
         if (e.width && e.right > bb.right + 0.5) overflow++;
       }
     }
+    // Siblings (RULES_LOG 2 Dec, three times his «spaziate male»): inside a card (any box with a
+    // surface of its own), its tiles — the nearest boxes with a surface — stacked one under the
+    // other sit at one gap, never touching or overlapping; tiles side by side in a row, of one
+    // height, share one look (background and shadow). Measured from the DOM, never by eye.
+    // a surface is a background (a shadow alone, as a trail's ring, is not a tile)
+    const surface = (cs) =>
+      cs.backgroundImage !== "none" ||
+      !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor);
+    const label = (el) =>
+      (typeof el.className === "string" ? el.className : "").trim().split(/\s+/)[0] ||
+      el.tagName.toLowerCase();
+    const siblings = [];
+    const all = [...document.querySelectorAll("main *, .k-page *, .k-sheet *")].filter(
+      (el) => !el.closest("svg, .k-chart, .k-sky, .k-glyph"),
+    );
+    const isTile = new Map();
+    for (const el of all) {
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      if (cs.display === "none" || /absolute|fixed/.test(cs.position)) continue;
+      if (r.width > 24 && r.height > 16 && surface(cs)) isTile.set(el, { cs, r });
+    }
+    for (const [card] of isTile) {
+      const tiles = [];
+      for (const [el, t] of isTile) {
+        if (el === card || !card.contains(el)) continue;
+        let up = el.parentElement;
+        while (up && up !== card && !isTile.has(up)) up = up.parentElement;
+        if (up === card) tiles.push({ el, ...t });
+      }
+      if (tiles.length < 2) continue;
+      const gaps = [];
+      for (const a of tiles) {
+        let near = null;
+        for (const b of tiles) {
+          if (b === a || b.r.top < a.r.top + a.r.height / 2) continue;
+          if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) <= 8)
+            continue;
+          if (!near || b.r.top < near.r.top) near = b;
+        }
+        const g = near ? Math.round(near.r.top - a.r.bottom) : null;
+        if (g !== null && g <= 24) gaps.push(g);
+      }
+      if (gaps.some((g) => g <= 0))
+        siblings.push(`tiles touching (${Math.min(...gaps)} px) in ${label(card)}`);
+      const kinds = [...new Set(gaps.filter((g) => g > 0))].sort((x, y) => x - y);
+      if (kinds.length && kinds.at(-1) - kinds[0] > 1)
+        siblings.push(`gaps ${kinds.join("/")} px in ${label(card)}`);
+      const rows = new Map();
+      for (const t of tiles) {
+        const k = Math.round(t.r.top) + "|" + Math.round(t.r.height / 4);
+        if (!rows.has(k)) rows.set(k, new Set());
+        rows
+          .get(k)
+          // the recipe (its gradients), not its tint or ring: a lit or picked tile is the same look
+          .add(
+            (t.cs.backgroundImage.match(/[a-z-]+-gradient|url/g) ?? ["flat"]).join(","),
+          );
+      }
+      for (const looks of rows.values())
+        if (looks.size > 1)
+          siblings.push(`${looks.size} looks in one row of ${label(card)}`);
+    }
     return {
+      siblingList: siblings,
+      siblings: siblings.length,
       overflow,
       targets: targets.length,
       small: small.length,
@@ -297,11 +367,14 @@ for (const entry of pages) {
   delete r.verbForms;
   if (arg("--list")) for (const s of r.smallList) console.log(name + "  " + s);
   delete r.smallList;
+  if (arg("--list"))
+    for (const s of r.siblingList) console.log(name + "  siblings: " + s);
+  delete r.siblingList;
   report.pages[name] = r;
 }
 for (const v of VERBS) report.verbs[v] = forms[v].size;
 
-for (const [task, url, sel] of TASKS) {
+for (const [task, url, sel] of ONLY ? [] : TASKS) {
   await p.goto(BASE + url, { timeout: 120000 });
   await p.waitForTimeout(1500);
   const top = await p
@@ -331,6 +404,10 @@ if (arg("--compare") && fs.existsSync(BASELINE)) {
     if (r.overflow > (o.overflow ?? 0))
       worse.push(
         `${name}: ${r.overflow} things past their box's edge (was ${o.overflow ?? 0})`,
+      );
+    if (o.siblings !== undefined && r.siblings > o.siblings)
+      worse.push(
+        `${name}: ${r.siblings} tile gaps or looks out of line (was ${o.siblings})`,
       );
     if (o.edges !== undefined && r.edges > o.edges)
       worse.push(`${name}: text starts on ${r.edges} left edges (was ${o.edges})`);

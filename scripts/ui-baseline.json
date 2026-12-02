@@ -7,7 +7,8 @@
       "primary": 2,
       "longLists": 0,
       "offScale": 12,
-      "edges": 52
+      "edges": 52,
+      "siblings": 1
     },
     "/aggiungi": {
       "overflow": 0,
@@ -16,7 +17,8 @@
       "primary": 0,
       "longLists": 0,
       "offScale": 2,
-      "edges": 5
+      "edges": 5,
+      "siblings": 0
     },
     "/aggiungi/pasto": {
       "overflow": 0,
@@ -25,7 +27,8 @@
       "primary": 1,
       "longLists": 0,
       "offScale": 4,
-      "edges": 27
+      "edges": 27,
+      "siblings": 0
     },
     "/aggiungi/attivita": {
       "overflow": 0,
@@ -34,7 +37,8 @@
       "primary": 1,
       "longLists": 0,
       "offScale": 0,
-      "edges": 5
+      "edges": 5,
+      "siblings": 0
     },
     "/oggi/piano": {
       "overflow": 0,
@@ -43,7 +47,8 @@
       "primary": 1,
       "longLists": 0,
       "offScale": 2,
-      "edges": 43
+      "edges": 43,
+      "siblings": 0
     },
     "/oggi/andamento": {
       "overflow": 0,
@@ -52,7 +57,8 @@
       "primary": 1,
       "longLists": 0,
       "offScale": 7,
-      "edges": 55
+      "edges": 55,
+      "siblings": 1
     },
     "/corpo": {
       "overflow": 0,
@@ -61,7 +67,8 @@
       "primary": 1,
       "longLists": 0,
       "offScale": 1,
-      "edges": 35
+      "edges": 35,
+      "siblings": 0
     },
     "/cibo": {
       "overflow": 0,
@@ -70,7 +77,8 @@
       "primary": 1,
       "longLists": 0,
       "offScale": 7,
-      "edges": 50
+      "edges": 50,
+      "siblings": 1
     },
     "/corpo/andamento": {
       "overflow": 0,
@@ -79,7 +87,8 @@
       "primary": 1,
       "longLists": 0,
       "offScale": 2,
-      "edges": 9
+      "edges": 9,
+      "siblings": 0
     },
     "/palestra": {
       "overflow": 0,
@@ -88,7 +97,8 @@
       "primary": 0,
       "longLists": 1,
       "offScale": 2,
-      "edges": 5
+      "edges": 5,
+      "siblings": 0
     },
     "/impostazioni": {
       "overflow": 0,
@@ -97,7 +107,8 @@
       "primary": 1,
       "longLists": 0,
       "offScale": 2,
-      "edges": 10
+      "edges": 10,
+      "siblings": 0
     },
     "/libreria/cibo/:id": {
       "overflow": 0,
@@ -106,7 +117,8 @@
       "primary": 1,
       "longLists": 0,
       "offScale": 3,
-      "edges": 18
+      "edges": 18,
+      "siblings": 0
     },
     "/libreria/esercizio/:id": {
       "overflow": 0,
@@ -115,7 +127,8 @@
       "primary": 0,
       "longLists": 0,
       "offScale": 0,
-      "edges": 3
+      "edges": 3,
+      "siblings": 0
     }
   },
   "verbs": {

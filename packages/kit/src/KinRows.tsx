@@ -10,6 +10,7 @@
 import { useState } from "react";
 import { Find, type FindItem } from "./Find";
 import { Glyph } from "./Glyph";
+import { StepEnds } from "./Stepper";
 
 export type KinChip = {
   key: string;
@@ -20,7 +21,14 @@ export type KinChip = {
   onGo?: () => void;
   href?: string;
   /** Its multiplier, stepped when the «× k» is opened. */
-  step?: { minus: string; plus: string; onMinus: () => void; onPlus: () => void };
+  step?: {
+    minus: string;
+    plus: string;
+    onMinus: () => void;
+    onPlus: () => void;
+    /** Typed in place (W-48): the multiplier set to a number. */
+    onSet?: (k: number) => void;
+  };
   /**
    * Not kin yet, offered (his Q-193 (a)): drawn dashed as a previsto (VIS-22), a tap links it —
    * never linked by itself.
@@ -84,33 +92,15 @@ export function KinRows({
         }
       >
         {editing ? (
-          <span className="k-line g1 k-step" role="group" aria-label={words.edit(c.name)}>
-            <button
-              type="button"
-              className="k-btn act"
-              aria-label={c.step!.minus}
-              onClick={c.step!.onMinus}
-            >
-              −
-            </button>
-            <button
-              type="button"
-              className="k-num k-kink"
-              aria-expanded
-              aria-label={words.edit(c.name)}
-              onClick={() => setOpen(null)}
-            >
-              {c.k}
-            </button>
-            <button
-              type="button"
-              className="k-btn act"
-              aria-label={c.step!.plus}
-              onClick={c.step!.onPlus}
-            >
-              +
-            </button>
-          </span>
+          // the kit's one stepper (W-48): − and + the chip's own ends, the multiplier typed
+          <StepEnds
+            label={words.edit(c.name)}
+            shown={c.k}
+            {...(c.step!.onSet ? { typed: { value: c.k, onSet: c.step!.onSet } } : {})}
+            less={{ aria: c.step!.minus, onClick: c.step!.onMinus }}
+            more={{ aria: c.step!.plus, onClick: c.step!.onPlus }}
+            onShut={() => setOpen(null)}
+          />
         ) : c.step ? (
           <button
             type="button"

@@ -1,4 +1,4 @@
-# Delta — the day's card (draft: written at the build, his word on Q-227 first)
+# Delta — the day's card (Q-227 (a) by his «yc», 2 Dec; merged into the spec at the archive)
 
 ## MODIFIED
 
@@ -8,6 +8,14 @@
   tank, the weather tile into its levels; a piece may keep levels of its own. The weather and the
   week keep VIS-70 as is. [his 2 Dec, round 3: «Togli i layer, semplicemente cosa tocchi si
   espande, come nelle schede del pasto»] Today: drawn (W-47 rounds 3–6), not built.
+
+- **MOD-65** (model.md) adds: a signal that grows *by rate* keeps each part's **piece** (the
+  kcal spese: base, giornata, passi, allenamento, digerire — the consumo bar's pieces); a piece's
+  share with no hour runs with the clock, the base at the night's rate asleep, «giornata» the
+  rest; WHEN the level is read by piece THEN the pieces add up to the level at every minute, and
+  each to its piece of the bar at the frame's end. [fault 3: «the consumo by hour a total»]
+  Today: built (`core/energy/hours.ts` `spentAt(m, tag)`, `DAY_TAGS`; test «the consumo's pieces
+  by hour add up»).
 
 ## ADDED (IDs given at the archive)
 

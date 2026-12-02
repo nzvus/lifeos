@@ -276,12 +276,32 @@ export function DayDock({
           // a step's tile only for a thing that is in the dock
           ...(inside.includes(DOCK_STEPS)
             ? [
-                tile(
-                  "steps",
-                  W.stepsStep,
-                  "+" + F.num(mine.step.steps, ""),
-                  STEPS_STEP.by,
-                ),
+                {
+                  ...tile(
+                    "steps",
+                    W.stepsStep,
+                    "+" + F.num(mine.step.steps, ""),
+                    STEPS_STEP.by,
+                  ),
+                  // typed by hand (W-48): by hundreds, 100 … 5 000; the water's two glasses are not typed
+                  typed: {
+                    value: String(mine.step.steps),
+                    onSet: (n: number) =>
+                      keep({
+                        ...mine,
+                        step: {
+                          ...mine.step,
+                          steps: Math.min(
+                            STEPS_STEP.max,
+                            Math.max(
+                              STEPS_STEP.min,
+                              Math.round(n / STEPS_STEP.by) * STEPS_STEP.by,
+                            ),
+                          ),
+                        },
+                      }),
+                  },
+                },
               ]
             : []),
           ...(inside.includes(DOCK_WATER)

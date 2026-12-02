@@ -113,3 +113,6 @@ Then, its own change: the absorption model (fault 4).
 - **Q-228** *(a design he has not seen; rule 1)* The micros: (a) **recommended**: the sheet of 6–8 families drawn in the next session on his 30 Nov, the pick above among them, he points at one · (b) straight to the pick above, drawn · (c) he says.
 - **Q-227** *(rule 1)* This plan as the build: (a) **recommended**: as §3–§4, the absorption model
   its own change after · (b) changes he names.
+  **Taken 2 Dec by his «yc» (with Q-228 (a)):** Q-227 (a) — the build as §3–§4, the absorption
+  model its own change after; Q-228 (a) — the micros as a sheet of 6–8 families before any pick
+  is built. Undo: a new answer here; the build's commits revert with git (branch `w47-day-card`).

@@ -123,7 +123,14 @@ export {
   type Recurrence as RecurrenceValue,
   type RecurrenceKind,
 } from "./recurrence";
-export { Stepper, stepBy } from "./Stepper";
+export {
+  Stepper,
+  StepEnds,
+  readTyped,
+  stepBy,
+  type StepEnd,
+  type StepEndsProps,
+} from "./Stepper";
 export { InPlace } from "./InPlace";
 export { MergeSheet } from "./MergeSheet";
 export { Elenco, type ElencoRow, type ElencoSection } from "./Elenco";

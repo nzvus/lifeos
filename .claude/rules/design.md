@@ -62,8 +62,8 @@ Where a line below disagrees with them, they win (the lines below are 14–20 No
 6. **A critic pass before showing** (his «yc» on Q-47 (b), 25 Nov; his slide «The Ruthless
    Critic»): every design report lists the 5 biggest weaknesses of what it shows, each checked
    on the photos at 320 (text cut or spilling, free text outside a tile, repeated info, a mark
-   without its word, what breaks an ID above, `ui-check`'s off-scale spaces and left edges for
-   that screen, every weakness he named in an earlier answer), **fixed** before he sees it; only what cannot
+   without its word, what breaks an ID above, `ui-check`'s off-scale spaces, left edges and
+   siblings (tiles touching, uneven gaps, two looks in a row; `--pages` for a round's address) for that screen, every weakness he named in an earlier answer), **fixed** before he sees it; only what cannot
    be fixed without his pick is named (30 Nov: a band shown against its own priority table).
    A build of a design he approved is first measured against the approved round's photo, not
    against the spec lines that summarise it: both at the same width side by side, every

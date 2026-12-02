@@ -1272,6 +1272,58 @@ textarea {
 .k-actrow .k-step .k-btn.act {
   color: var(--muted);
 }
+/* the one stepper of a tile (W-48, Q-231 (a) «Dock»): − and + are the tile's own ends — no
+   frame, no tile inside —, the number typed in place between them */
+.k-stepends > .k-stepend {
+  color: var(--muted);
+}
+.k-stepends > .k-stepend:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+/* 40 drawn, touched at 48 by the ends' ::before (PRD-12): the row fits 320 better than the old 32 + tiles */
+.k-actrow .k-stepends {
+  grid-template-columns: 40px auto 40px;
+}
+/* in a box's row the ends meet the tile's edges: no cell padding inside it */
+.k-box.bands .k-zones > .k-actrow > .k-stepends,
+.k-box.bands .k-kinrow > .k-kin > .k-stepends {
+  padding: 0;
+}
+.k-stepface {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+}
+.k-steptype {
+  all: unset;
+  width: auto;
+  min-width: 2ch;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: var(--fs-d3);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  caret-color: var(--focus);
+}
+.k-steptype:focus {
+  box-shadow: 0 2px 0 var(--focus);
+}
+.k-steptype::selection {
+  background: color-mix(in srgb, var(--focus) 35%, transparent);
+}
+.k-stepunit {
+  font-size: var(--fs-b3);
+  color: var(--muted);
+}
+.k-kin .k-stepends > .k-stepend,
+.k-kin .k-stepface :is(.k-stepv, .k-steptype) {
+  color: var(--kin);
+  font-size: var(--ctl-fs);
+}
 .k-step.big {
   height: 52px;
   grid-template-columns: 52px minmax(0, 1fr) 52px;
