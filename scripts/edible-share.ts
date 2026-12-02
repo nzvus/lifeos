@@ -13,6 +13,7 @@ import { createDb, createLocalDb } from "../src/core/db/client";
 import {
   catalogItems,
   catalogValues,
+  entries,
   entryLines,
   entryLineValues,
 } from "../src/core/db/schema";
@@ -147,8 +148,12 @@ const values = named.length
   : [];
 const rawLines = named.length
   ? await db
-      .select({ id: entryLines.id, itemId: entryLines.itemId })
+      .select({ id: entryLines.id, itemId: entryLines.itemId, day: entries.day })
       .from(entryLines)
+      .innerJoin(
+        entries,
+        and(eq(entries.id, entryLines.entryId), eq(entries.userId, entryLines.userId)),
+      )
       .where(and(ownedBy(entryLines, owner), inArray(entryLines.itemId, named)))
   : [];
 const lineValues = rawLines.length
@@ -171,7 +176,7 @@ const lineValues = rawLines.length
   : [];
 const lines = linesOf(rawLines, lineValues);
 const r = plan(items, values, lines);
-show(r, lines, new Map());
+show(r, lines, new Map(rawLines.map((l) => [l.id, String(l.day)])));
 if (!write || r.set.length + r.weigh.length === 0) {
   console.log(
     r.set.length + r.weigh.length
