@@ -128,3 +128,37 @@ Then, its own change: the absorption model (fault 4).
   **Taken 2 Dec by his «yc» (with Q-228 (a)):** Q-227 (a) — the build as §3–§4, the absorption
   model its own change after; Q-228 (a) — the micros as a sheet of 6–8 families before any pick
   is built. Undo: a new answer here; the build's commits revert with git (branch `w47-day-card`).
+
+## 6. The build refused (2 Dec) — the study
+**His words (verbatim, whole):** «Scusami, che cosa hai fatto? Gli altri grafici dove sono? Sono scomparsi, dove li hai messi? Li hai nascosti. E poi non ci siamo, devi ancora fare le altre cose. Ti ho detto che le tile costo, peso, con le cose e creatina sono troppo grosse e ci sono eccessive. Anche quando sono molto estese puoi farle molto più sottili, non danno tante informazioni, non hanno grafici, quindi puoi farle molto molto più sottili. Il sonno ho capito che deve avere la sua versione più estesa. Ti direi che il peso potresti fare in una sua versione estesa l'andamento, mostrare l'andamento nel tempo di quello e anche una linea per le misure, se c'è. Anche del costo la stessa identica cosa. Quando sono più piccole devono essere molto più cioè devono essere molto piccole. E poi non hai fatto ancora la cosa che ti avevo detto dei range degli zuccheri e dei grassi saturi sulle ruote, cioè sui rotori, fare dei così rossi per quanto riguarda. E poi i previsti non si capiscono bene, non le non hai fatto il creato il pattern dei previsti, non li hai messi. E non si vede tutti i range con tutti i valori poi considerati con i previsti, non li hai messi, non li hai creati. Insomma devi rifare tutte queste cose, rivedi le conversazioni precedenti e anche gli artifact precedenti, avevamo costruito già un bel po' di cose e fatto già considerazioni a riguardo.»
+
+**Why it failed (Claude):** built against round 6's photo alone; his answers after it were not gathered (RULES_LOG, 2 Dec), and the build removed what the old levels showed without asking.
+
+### 6.1 What the card showed before (main, code `DayHero` + levels) and where it is now (`w47-kit`)
+| Before | Now | Lost? |
+|---|---|---|
+| L0 the energy curve through the day (eaten steps, the target's pace line, the planned dashed, now) | gone; the hours chart only on a tap of the bars, and without the eating curves (§3 fault 4: dots until the absorption model) | **yes** — the one chart seen at rest |
+| L0 «1.891 / 2.205 kcal», «89 raggiunto» | the eaten bar's «1.891 −740»; the voto strip «89» | the voto's word |
+| L1 each macro's row with its zones ruler; the kcal bar with the consumo | the rings with their range | the zones' grams on each change |
+| L1 the criteria (`Voto`) | the voto strip at the top | no |
+| L1/L2 zuccheri, saturi, sale; vitamine e minerali | the same rows, under the small tiles | no (to become the Skyline, Q-236) |
+| L2 the energy rows (base, giornata, passi, allenamento, digerire, each with ±) + «La settimana in Andamento ›» | the consumo bar's parts (no ± per part); the link at the hours' head | **the ± per part** |
+| L2 the cost: eaten · still to eat · at the day's end | one number «≈ 4,60 €» | **eaten / planned / end** |
+| L2 the goal: «76,8 → 72,3 kg entro… · vai a … ne servono …» | «76,8 → 72,3 kg / entro il 20 dic» | **the pace** |
+| Round 6 hours: each pasto's eating curve (a sketch) | not drawn (§3 fault 4) | **yes** |
+
+### 6.2 His asks after round 6, still not built (each with where he said it)
+1. Red ranges for zuccheri and saturi on the carbs and fat rings — Q-226's answer («una specie di range rosso sulla partizione degli zuccheri e dei saturi»).
+2. The planned pattern — VIS-22 (outline + hatch; «previsto · fatto · saltato is the box's shape»); today a planned part is only a lighter shade (`energy.ts` 156 `dimmed`, `macro-rings.ts` 108).
+3. The ranges judged with what is planned — FD-34 («a day still going is judged on eaten + planned («→»)»): the rings show eaten + planned as one number, the range does not say «with the planned».
+4. Creatina's tile: «deve solo dimostrare un riempimento… eccessivamente grossa» (round 5); now goal and cost too: «molto molto più sottili».
+5. Grown: sonno its own (as built); peso its trend over time with the waist as a second line when measured; costo its trend over time.
+
+### 6.3 Data checked (his 30 Nov export)
+30 Nov has 1 planned meal (the planned pattern shows there); 40 weigh-ins from 2 Oct to 30 Nov, 33 of them with the waist (the peso tile's two lines); 1.076 logged lines with a priced pack (a cost per day for its trend).
+
+### 6.4 Questions (his)
+- **Q-240** *(rule 1)* The charts at rest: (a) **recommended**: the hours chart open in the card at rest under the two bars (tapping the bars only switches pasti ↔ macro), the eating curves back as round 6 drew them, marked «stima» until the absorption model · (b) as now, the hours on a tap · (c) he says which charts he misses.
+- **Q-241** *(rule 1)* The small tiles: (a) **recommended**: shut, one thin line each (≈ 32 px: icon · number · word), sonno with its small circle, creatina its fill behind the line; grown: sonno as now, peso its weight trend with the waist line, costo its trend per day, creatina its tank · (b) he says.
+- **Q-242** *(rule 1; VIS-22, FD-34)* The planned: (a) **recommended**: every planned part hatched (VIS-22's 135° hatch) in the rings, the eaten bar and the hours; the range judged on eaten + planned with the number «→ 245 g» when something is planned · (b) he says.
+- **Q-243** *(rule 1; Q-226)* Zuccheri and saturi: (a) **recommended**: as Claude answered under Q-226 — a thin red arc outside the ring over that part, from 0 to the limit (WHO ≤ 10 % of kcal each), lit when passed · (b) he says.
