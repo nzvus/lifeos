@@ -14,7 +14,7 @@ import { RINGS_SAMPLE } from "./samples";
  * bars, by pasto and with a macro picked; a ring grown into its bar; the hours of a day still
  * going; sonno and creatina small; the weather tile with its sun. Fixed numbers, his day's shape.
  */
-const ENERGY: EnergyData = {
+export const ENERGY: EnergyData = {
   pasti: [
     {
       key: "a",

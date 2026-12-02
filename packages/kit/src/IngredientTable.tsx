@@ -11,7 +11,7 @@ import type { CriteriaData } from "./Voto";
 import { RowVoto } from "./Box";
 import { ChoiceHold } from "./FactRow";
 import { Glyph } from "./Glyph";
-import { usePartLight } from "./part-light";
+import { PRICE_LIT, usePartLight } from "./part-light";
 import { dragShift, type Drag } from "./swipe-axis";
 
 export type IngredientRow = {
@@ -33,7 +33,8 @@ export type IngredientRow = {
   shares: { tone: number; w: number }[];
   /** Its cibo's voto, small, as a shut row's (Q-184 (a), VIS-43); none: no cell. */
   score?: CriteriaData;
-  /** What it costs in the pasto («0,48 €») and its share of the pasto's price, % (W-40 zone 5). */
+  /** What it costs in the pasto («0,48 €») and its share of the price, % — the € tile on fills
+   * its cell by it (Q-237 (a)). */
   cost?: { text: string; w: number };
   /** Whether its amount can be changed here (a part that is not all its parents'). */
   editable: boolean;
@@ -68,6 +69,12 @@ export function shareBackground(shares: IngredientRow["shares"]): string | undef
   return `linear-gradient(to right, ${stops.join(", ")}, transparent ${at.toFixed(1)}%)`;
 }
 
+/** The name cell's background for its share of the price (Q-237 (a)): the price colour, the rest plain. */
+export function priceBackground(w: number): string {
+  const at = Math.max(0, Math.min(100, w)).toFixed(1);
+  return `linear-gradient(to right, var(--price-fill) ${at}%, transparent ${at}%)`;
+}
+
 export function IngredientTable({
   rows,
   onSet,
@@ -75,7 +82,6 @@ export function IngredientTable({
   onAdd,
   finding,
   words,
-  cost,
 }: {
   rows: IngredientRow[];
   onSet: (key: string, value: number) => void;
@@ -88,11 +94,6 @@ export function IngredientTable({
    */
   finding?: ReactNode;
   words: Words;
-  /**
-   * The pasto's price as a thin whole line at the head, its parts the rows' shares (W-40 zone 5:
-   * his 30 Nov «quando viene cliccato il tasto ingredienti… le percentuali del prezzo»).
-   */
-  cost?: { text: string; label: string };
 }) {
   const [editing, setEditing] = useState<string | null>(null);
   // a touched or edited ingredient lights its pieces in the box's bars (A4)
@@ -115,29 +116,13 @@ export function IngredientTable({
         </button>
       )}
       {finding && <div className="k-findwin">{finding}</div>}
-      {cost && (
-        <div className="k-irow k-icost" aria-label={cost.label}>
-          <span className="k-num b3 k-nowrap">{cost.text}</span>
-          <span className="k-track" aria-hidden="true">
-            {rows.map((r) =>
-              r.cost ? (
-                <span
-                  key={r.key}
-                  className={"k-seg" + (light?.lit === r.key ? " lit" : "")}
-                  // its share of the line, the gaps taken out of the whole (never past the edge)
-                  style={{ flex: r.cost.w + " 1 0" }}
-                />
-              ) : null,
-            )}
-          </span>
-        </div>
-      )}
       {rows.map((r) => (
         <Row
           key={r.key}
           r={r}
           editing={editing === r.key}
           lit={light?.lit === r.key}
+          priced={light?.lit === PRICE_LIT}
           onLight={() => light?.set(light.lit === r.key ? null : r.key)}
           onEdit={(on) => {
             setEditing(on ? r.key : null);
@@ -156,6 +141,7 @@ function Row({
   r,
   editing,
   lit,
+  priced,
   onLight,
   onEdit,
   onSet,
@@ -166,6 +152,8 @@ function Row({
   editing: boolean;
   /** Its pieces lit in the box's bars (A4). */
   lit: boolean;
+  /** The box's € tile on: its cell filled by its share of the price (Q-237 (a)). */
+  priced: boolean;
   onLight: () => void;
   onEdit: (on: boolean) => void;
   onSet: (v: number) => void;
@@ -180,7 +168,12 @@ function Row({
     const v = Number(raw.replace(",", ".").trim());
     if (Number.isFinite(v) && v > 0 && v !== r.value) onSet(v);
   };
-  const bg = shareBackground(r.shares);
+  // the € tile on: its share of the price in the price colour, in place of its genitori's
+  const bg = priced
+    ? r.cost
+      ? priceBackground(r.cost.w)
+      : undefined
+    : shareBackground(r.shares);
   const style: CSSProperties = dx ? { transform: `translateX(${dx}px)` } : {};
   return (
     <div className={"k-iswipe" + (lit ? " lit" : "")} role="row">
@@ -266,11 +259,6 @@ function Row({
             </button>
           ) : (
             <span className="k-iamount fixed">{r.amount}</span>
-          )}
-          {r.cost && !editing && (
-            <span className="k-meta k-nowrap k-icostof" aria-label={r.cost.text}>
-              {Math.round(r.cost.w)} %
-            </span>
           )}
         </span>
         {r.score && !r.href && (

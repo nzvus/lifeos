@@ -1,40 +1,36 @@
 "use client";
 /**
  * A whole's band at the top of the page (his 21 Nov, §146, §150): once its own card has scrolled
- * above the screen, the whole shrinks to one row of four full bars — the meal box's look, each
- * part a piece of each bar (since W-46, 2 Dec: one `MacroBar`, the four joined) — and lights the
- * part whose box is nearest the top under it (the boxes say their key with `data-part`). A tap
- * goes back to the card. It takes no room in the
- * page: a sticky line of no height holds it (the backdrop's way). The kit knows no type (PAT-81).
- * With `lead` and `sky` it is the whole's own card shrunk (his §267 (c), «quando scorre deve
- * rimanere in alto»): the card's sky behind it and its head (the voto, the kcal) over the bar —
- * one piece that stays on top, not a second one.
+ * above the screen, the card's two energy bars — eaten with its balance, and consumo — stay at the
+ * top (his 2 Dec, Q-257: «metti solo le due barre… e togli il resto»), the pasto whose box is
+ * nearest the top under it lit in the eaten bar (the boxes say their key with `data-part`). It is
+ * there at once, nothing moves (his 2 Dec «togliamo le animazioni»). A tap goes back to the card.
+ * It takes no room in the page: a sticky line of no height holds it (the backdrop's way). With
+ * `sky` the card's sky is behind it, so it reads as the same piece (his §267 (c)). The kit knows
+ * no type (PAT-81).
  */
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { MacroBar } from "./MacroBar";
-import type { NutrientsData } from "./nutrient-rows";
+import { useEffect, useState, type CSSProperties } from "react";
+import { EnergyBars } from "./EnergyBars";
+import type { EnergyData } from "./energy";
 
-/** The band's height under which a part counts as «at the top» (px; two rows since W-46 round 9:
- * 83 px measured at 360 and 320). */
-const BAND = 84;
+/** The band's height under which a part counts as «at the top» (px: the two bars, 52 + 16). */
+const BAND = 68;
 
 export function PartsBand({
-  data,
+  energy,
   anchor,
   label,
   startShown = false,
-  lead,
   sky,
 }: {
-  data: NutrientsData;
+  /** The card's two bars' data (`EnergyBars`). */
+  energy: EnergyData;
   /** The id of the whole's own card: the band shows once it is above the screen. */
   anchor: string;
   /** What the band is, for a screen reader («Il giorno»). */
   label: string;
   /** Shown from the start (the gallery's photo), before any scroll. */
   startShown?: boolean;
-  /** The card's head, shrunk (`DayHeroLead`), the row over the bar. */
-  lead?: ReactNode;
   /** The card's sky (`skyStyle`), so the band reads as the same piece. */
   sky?: CSSProperties;
 }) {
@@ -78,17 +74,13 @@ export function PartsBand({
         aria-hidden={!shown}
         {...(shown ? {} : { inert: true })}
       >
-        {/* one button, the whole band: a tap goes back to the card (two rows, W-46 round 9: the
-            card's head shrunk, then the four macros joined across the width, each pasto a part,
-            the one in view lit; the bar unrolls from four rings as the band comes, Q-208 (5)) */}
         <button
           type="button"
           className="k-band-in"
           onClick={back}
           aria-label={label + ": torna alla scheda"}
         >
-          {lead}
-          <MacroBar data={data} by="foods" lit={lit} open={shown} />
+          <EnergyBars d={energy} lit={lit} />
         </button>
       </div>
     </div>

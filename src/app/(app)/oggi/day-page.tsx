@@ -22,7 +22,6 @@ import {
   DateNav,
   F,
   DayCard,
-  DayHeroLead,
   skyStyle,
   PageSwipe,
   PartsBand,
@@ -683,14 +682,13 @@ export async function DayPage({
           />
         </section>
       )}
-      {food && whole && (
-        // Scrolled past, the day shrinks to a band at the top: each meal a part, the one in view
-        // lit (his §146, §150).
+      {food && whole && card?.e && (
+        // Scrolled past, the card's two bars stay at the top, the pasto in view lit (his §146,
+        // §150; his 2 Dec, Q-257)
         <PartsBand
-          data={byMeal!}
+          energy={card.e}
           anchor="oggi-giorno"
           label="Il giorno"
-          lead={<DayHeroLead score={score ?? null} kcal={whole.nutrients.kcal} />}
           sky={skyStyle(nowMinute)}
         />
       )}

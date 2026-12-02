@@ -495,14 +495,7 @@ export function Voto({
   initialPick = null,
   initialView = "fan",
   list = false,
-  size,
 }: {
-  /**
-   * «s»: the shut voto smaller and still, the same element (the day's band, his 2 Dec under
-   * Q-212: «una versione identica, semplicemente più piccola, di quella che sta sui pasti»); the
-   * band itself is the button.
-   */
-  size?: "s";
   data: CriteriaData;
   planned?: boolean;
   /** The pasto's link with its misure (PlanBox); none: the voto keeps its own pick. */
@@ -530,24 +523,15 @@ export function Voto({
   const value = data.value ?? 0;
   const label = `voto ${data.value ?? "—"} su 100${planned ? ", previsto" : ""}`;
 
-  if ((!open && !list) || size) {
-    // small, it never opens: a span, so it may sit in the band's own button
-    const Shut = size ? "span" : "button";
+  if (!open && !list) {
     return (
-      <div
-        ref={ref}
-        className={"k-voto shut" + (planned ? " planned" : "") + (size ? " " + size : "")}
-      >
-        <Shut
-          {...(size
-            ? { className: "k-voto-shut", role: "img", "aria-label": label }
-            : {
-                type: "button" as const,
-                className: "k-voto-shut",
-                "aria-expanded": false,
-                "aria-label": label + ": apri i criteri",
-                onClick: () => setOpen(true),
-              })}
+      <div ref={ref} className={"k-voto shut" + (planned ? " planned" : "")}>
+        <button
+          type="button"
+          className="k-voto-shut"
+          aria-expanded={false}
+          aria-label={label + ": apri i criteri"}
+          onClick={() => setOpen(true)}
         >
           <span className="k-voto-strip">
             <VotoBars
@@ -583,8 +567,8 @@ export function Voto({
               })()}
             </span>
           </span>
-          <NumberTile value={value} big={!size} />
-        </Shut>
+          <NumberTile value={value} big />
+        </button>
       </div>
     );
   }

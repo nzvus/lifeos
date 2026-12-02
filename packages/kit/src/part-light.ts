@@ -10,4 +10,7 @@ export type PartLight = { lit: string | null; set: (key: string | null) => void 
 
 export const PartLightContext = createContext<PartLight | null>(null);
 
+/** The box's € tile on (Q-237 (a)): its parts lit by their share of the price, not one part. */
+export const PRICE_LIT = ":price";
+
 export const usePartLight = () => useContext(PartLightContext);

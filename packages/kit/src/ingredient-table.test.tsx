@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { IngredientTable, shareBackground } from "./IngredientTable";
+import { IngredientTable, priceBackground, shareBackground } from "./IngredientTable";
+import { PartLightContext, PRICE_LIT } from "./part-light";
 
 const words = { add: "Aggiungi", edit: (n: string) => "Quanto " + n, remove: "Togli" };
 const noop = () => {};
@@ -185,5 +186,45 @@ describe("IngredientTable: a line's marca held is a drop-down (PAT-13, his §311
     );
     expect(draw(false)).not.toContain("k-hold");
     expect(draw(false)).toContain('<span class="k-meta k-clip">Quaker</span>');
+  });
+});
+
+describe("IngredientTable with the box's € tile on (Q-237 (a), W-40, FD-81)", () => {
+  const row = (key: string, w?: number) => ({
+    key,
+    name: key,
+    amount: "10 g",
+    value: 10,
+    unit: "g",
+    shares: [{ tone: 0, w: 50 }],
+    editable: true,
+    ...(w !== undefined ? { cost: { text: "0,10 €", w } } : {}),
+  });
+  const table = (lit: string | null) =>
+    renderToStaticMarkup(
+      <PartLightContext.Provider value={{ lit, set: () => {} }}>
+        <IngredientTable
+          words={words}
+          onSet={noop}
+          onRemove={noop}
+          rows={[row("a", 40), row("b")]}
+        />
+      </PartLightContext.Provider>,
+    );
+  it("each line's cell filled by its share of the price, in the price colour, in place of its genitori's", () => {
+    expect(priceBackground(40)).toBe(
+      "linear-gradient(to right, var(--price-fill) 40.0%, transparent 40.0%)",
+    );
+    const on = table(PRICE_LIT);
+    expect(on).toContain("var(--price-fill) 40.0%");
+    // a line with no price: no fill, never its genitori's while the price is on
+    expect(on).not.toContain("--kin-t0");
+  });
+  it("off: the genitori's fill; no price line at the head, no «%» under the grams (the fill says it)", () => {
+    const off = table(null);
+    expect(off).toContain("--kin-t0");
+    expect(off).not.toContain("--price-fill");
+    expect(off).not.toContain("k-icost");
+    expect(off).not.toMatch(/\d+ %/);
   });
 });

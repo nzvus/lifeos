@@ -234,7 +234,18 @@ export function Nutrients({
           only={cells?.lit ?? null}
         />
       )}
-      {main && inline && (
+      {/* his 2 Dec «uniformare… micro e limiti»: with the rings, a box draws the day's skyline
+          (vitamins, minerals, sale) in place of the micro tile and the three limit tiles —
+          zuccheri and saturi are already the rings' arcs (rule 03) */}
+      {main && inline && onPick && rings && (
+        <MicroSky
+          micros={data.micros}
+          limits={data.limits}
+          reading="food"
+          save={edit?.save}
+        />
+      )}
+      {main && inline && !(onPick && rings) && (
         <div
           className={"k-ninline" + (onPick ? " rows" : "")}
           // in a box's rows (onPick) the columns are the box's three — two when four tiles are

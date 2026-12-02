@@ -170,16 +170,19 @@ export function EntryRow({
   // nota a band
   const about = entry.details?.voce;
   const facts = [
-    ...(entry.details?.stats ?? []).map((x) => ({
-      // his own tracker's values go under the bare voce's one slot
-      slot: type === VOCE ? "field" : slotOfField(type, x.key),
-      key: x.label,
-      label: x.label,
-      shown: x.value,
-      ...(x.num !== undefined && onField
-        ? { edit: { value: x.num, save: (n: number) => onField(x.key, x.label, n) } }
-        : {}),
-    })),
+    // its cost is the € tile (Q-237 (a), his 2 Dec «deve essere anche nella timeline"), not a fact
+    ...(entry.details?.stats ?? [])
+      .filter((x) => x.key !== "cost")
+      .map((x) => ({
+        // his own tracker's values go under the bare voce's one slot
+        slot: type === VOCE ? "field" : slotOfField(type, x.key),
+        key: x.label,
+        label: x.label,
+        shown: x.value,
+        ...(x.num !== undefined && onField
+          ? { edit: { value: x.num, save: (n: number) => onField(x.key, x.label, n) } }
+          : {}),
+      })),
     ...(["estimate", "origin", "context"] as const).flatMap((k) =>
       about?.[k]
         ? [{ slot: k, key: k, label: common.slots[k] ?? k, shown: about[k]! }]
@@ -348,16 +351,23 @@ export function EntryRow({
               // ingredients as the second half — read only here until a voce's lines change in
               // place (ADR-0007)
               sources={CRITERION_SOURCES}
+              {...(() => {
+                const c = entry.details?.stats.find((s) => s.key === "cost");
+                return c
+                  ? {
+                      price: {
+                        v: c.value,
+                        w: "",
+                        shares: (entry.details?.lines ?? []).map((l) => l.cents ?? 0),
+                      },
+                    }
+                  : {};
+              })()}
               {...(entry.details?.lines.length
                 ? {
                     words: food.meal.views,
                     ingredients: (
                       <IngredientTable
-                        // the pasto's price at the head, each line's share (W-40 zone 5)
-                        {...(() => {
-                          const c = entry.details.stats.find((s) => s.key === "cost");
-                          return c ? { cost: { text: c.value, label: c.label } } : {};
-                        })()}
                         rows={entry.details.lines.map((l, i) => ({
                           key: l.edit?.id ?? l.label + ":" + i,
                           name: l.label,
@@ -448,6 +458,10 @@ export function EntryRow({
                   : shown
               }
               onOpened={setOpen}
+              {...(() => {
+                const c = entry.details?.stats.find((s) => s.key === "cost");
+                return c ? { price: { v: c.value, w: "" } } : {};
+              })()}
               density="row"
               {...railing}
               acts={acts}

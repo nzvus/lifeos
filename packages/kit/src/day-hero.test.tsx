@@ -1,7 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { DayHero, DayHeroLead } from "./DayHero";
-import { PartsBand } from "./PartsBand";
+import { DayHero } from "./DayHero";
 
 describe("DayHero: the day's card as its instrument (VIS-61, MOD-56 frame day; §264)", () => {
   const d = {
@@ -44,47 +43,6 @@ describe("DayHero: the day's card as its instrument (VIS-61, MOD-56 frame day; �
     expect(h).not.toContain("macro e criteri</p>");
     // without levels: no button, no dots
     expect(renderToStaticMarkup(<DayHero d={d} />)).not.toContain("k-dh-tap");
-  });
-  it("lives on in the band at the top (§267 (c), W-46 round 9): the pasti's voto small and the kcal tile", () => {
-    const score = {
-      value: 86,
-      parts: [{ name: "Proteine", score: 0.9, weight: 1, icon: "protein" }],
-      missing: [],
-    };
-    const lead = (
-      <DayHeroLead
-        score={score}
-        kcal={{
-          v: 1100,
-          planned: 200,
-          t: 2100,
-          zones: [
-            { from: 0, level: "fair" },
-            { from: 1800, level: "good" },
-          ],
-        }}
-      />
-    );
-    const h = renderToStaticMarkup(lead);
-    // the voto's own shut element, small and still (no button inside the band's button)
-    expect(h).toContain('class="k-voto shut s"');
-    expect(h).not.toContain("<button");
-    // eaten + planned against the target, in the zone it is in
-    expect(h).toMatch(/1\.300.*\/ 2\.100.*kcal/);
-    expect(h).toContain("--band:var(--heat-fair)");
-    const band = renderToStaticMarkup(
-      <PartsBand
-        data={{ foods: [], macros: [{ key: "protein" as const, v: 80, t: 160 }] }}
-        anchor="x"
-        label="Il giorno"
-        lead={lead}
-        sky={{ ["--sky-a" as string]: "red" }}
-      />,
-    );
-    expect(band).toContain("k-band sky");
-    // one button, the whole band
-    expect(band.match(/<button/g)).toHaveLength(1);
-    expect(band).toContain("k-dh-lead");
   });
   it("wears the forecast in its sky (VIS-75, §267 (f)): rain falls, the sun dims; a tile opens the weather", () => {
     const h = renderToStaticMarkup(

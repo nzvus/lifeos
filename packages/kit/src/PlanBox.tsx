@@ -25,7 +25,8 @@ import { ThingBox, type ThingBoxPlace } from "./ThingBox";
 import { Box, type BoxDoor, type BoxEntry } from "./Box";
 import { List } from "./List";
 import { Glyph } from "./Glyph";
-import { PartLightContext } from "./part-light";
+import { PartLightContext, PRICE_LIT } from "./part-light";
+import { SmallFacts } from "./SmallFact";
 import { VariantRow, type VariantTile } from "./VariantRow";
 import { FactRow, type Fact } from "./FactRow";
 import { BarcodeBand } from "./BarcodeBand";
@@ -266,6 +267,8 @@ export type PlanVariant = {
   tint?: string;
   /** What it changes in the head (its number, its voto). */
   head?: Partial<Pick<BoxEntry, "value" | "score" | "meta" | "strip">>;
+  /** Its own € tile (a marca's price for his usual amount, Q-237 (a)); wins over the box's. */
+  price?: { v: string; w: string };
   slots: PlanSlot[];
   /** Its own misure, linked like the box's (§197: a marca's, edited in place); wins over both. */
   misure?: PlanMisure;
@@ -375,8 +378,14 @@ export function PlanBox({
   halves: boxHalves,
   facts: boxFacts,
   factsLabel = "",
+  price,
   ...place
 }: ThingBoxPlace & {
+  /**
+   * Its price, one € tile in every card (Q-237 (a), W-40): tapped, its parts fill by their share
+   * of it (`parts`: the «Ingredienti» half opens), or the marca and confezione that make it light.
+   */
+  price?: { v: string; w: string; parts?: boolean; shares?: number[] };
   entry: BoxEntry;
   /** In the plan's order; a slot with no data is left out by the caller (PRD-22). */
   slots?: PlanSlot[];
@@ -421,6 +430,7 @@ export function PlanBox({
   const [crit, setCrit] = useState<string | null>(null);
   const [part, setPart] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  const priceOn = part === PRICE_LIT;
   const fed =
     pickedM && sources
       ? Object.keys(sources).filter((c) => sources[c]!.includes(pickedM))
@@ -530,7 +540,9 @@ export function PlanBox({
           className="k-zones"
           // a criterion picked that reads the price (valore) lights the confezione and the
           // price line (Q-192 (a)): the rows outside the misure say it here
-          {...(crit && sources?.[crit]?.includes("price") ? { "data-lit": "price" } : {})}
+          {...((crit && sources?.[crit]?.includes("price")) || priceOn
+            ? { "data-lit": "price" }
+            : {})}
         >
           {/* its marche, then the picked one's confezioni, under the title: every value below hangs on
             them (W-40 zone 1, his 30 Nov «la marca sopra i macro sotto il titolo») */}
@@ -603,6 +615,30 @@ export function PlanBox({
               />
             )}
           </div>
+          {(v?.price ?? price) && (
+            <SmallFacts
+              facts={[
+                {
+                  key: "price",
+                  draw: { kind: "none" },
+                  glyph: { fam: "money" },
+                  v: (v?.price ?? price)!.v,
+                  w: (v?.price ?? price)!.w,
+                  ...(price?.shares ? { parts: price.shares } : {}),
+                  press: {
+                    on: priceOn,
+                    set: (on) => {
+                      setPart(on ? PRICE_LIT : null);
+                      if (on && price?.parts) {
+                        setPickedM(null);
+                        setOpen(true);
+                      }
+                    },
+                  },
+                },
+              ]}
+            />
+          )}
           {facts && <FactRow facts={facts} label={factsLabel} />}
           {bands.map((b) =>
             "kin" in b ? (

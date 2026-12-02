@@ -8,7 +8,7 @@
  * amount and % of the need (% VNR, Reg. 1169/2011); in a cibo its amount is edited there on a
  * long press (Q-239 (a), `MisuraNumber`). The readings are `micro-sky.ts`'s.
  */
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ChartHead } from "./ChartHead";
 import { MisuraNumber } from "./MisuraNumber";
 import { microSky, DAY_SCALE, type SkyReading } from "./micro-sky";
@@ -30,6 +30,25 @@ export function MicroSky({
   open?: boolean;
 }) {
   const [open, setOpen] = useState(openFirst);
+  // more to see sideways: the edge fades (his 2 Dec «poco spazio qui al lato? o perché si può
+  // scorrere?»: a cut bar flush with the edge read as missing padding)
+  const box = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const look = () => setMore(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+    look();
+    el.addEventListener("scroll", look, { passive: true });
+    // laid out late (a box opening): look again when its size settles
+    const ro = new ResizeObserver(look);
+    ro.observe(el);
+    if (el.firstElementChild) ro.observe(el.firstElementChild);
+    return () => {
+      el.removeEventListener("scroll", look);
+      ro.disconnect();
+    };
+  }, []);
   const { bars, summary } = microSky(micros, limits, reading);
   if (bars.length === 0) return null;
   const day = reading === "day";
@@ -42,7 +61,7 @@ export function MicroSky({
       </ChartHead>
       {/* the scroller is a plain box: a button does not scroll on touch (his 2 Dec «si deve poter
           scorrere»); the button inside it is the tap that opens the label */}
-      <div className="k-msky-scroll">
+      <div className={"k-msky-scroll" + (more ? " more" : "")} ref={box}>
         <button
           type="button"
           className="k-msky-bars"
