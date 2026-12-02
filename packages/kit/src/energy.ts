@@ -28,7 +28,15 @@ export type EnergyData = {
   /** The day's consumo: its end, its ± and what is spent by now (null on a closed day). */
   spend: { end: number; sd: number; sofar: number | null } | null;
   /** The consumo's pieces in the bar's order (`DAY_TAGS`), adding up to `spend.end`. */
-  parts: { key: string; title: string; kcal: number; fam: string; glyph: GlyphOf }[];
+  parts: {
+    key: string;
+    title: string;
+    kcal: number;
+    fam: string;
+    glyph: GlyphOf;
+    /** A session still to do: hatched (VIS-22, Q-248 (a)). */
+    planned?: boolean;
+  }[];
   /** The deficit range the goal's pace allows (FD-21), kcal, positive. */
   range: [number, number] | null;
   goal: "cut" | "gain" | "keep";
@@ -171,6 +179,7 @@ export function spentParts(d: EnergyData, g: EnergyGeo): BarPart[] {
     title: r.title + " " + ten(r.kcal),
     bg: pieceBg(r.fam),
     glyph: r.glyph,
+    ...(r.planned ? { planned: true } : {}),
   }));
 }
 

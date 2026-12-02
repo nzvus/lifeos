@@ -64,7 +64,7 @@ describe("dayEnergy — the day card's energy (PRD-23, MOD-63, MOD-65; W-47 task
     );
   });
 
-  it("a session still planned adds to «allenamento» from now to the day's end, as daySpend counts it", () => {
+  it("a session still planned is its own hatched part after «allenamento», from now to the day's end (Q-248 (a))", () => {
     const planned = { count: 1, prior: r(300, 400) };
     const { e, hours } = dayEnergy({
       ...base,
@@ -72,10 +72,15 @@ describe("dayEnergy — the day card's energy (PRD-23, MOD-63, MOD-65; W-47 task
       now: clock(720),
       frameNow: clock(720),
     });
+    // totals = parts, as daySpend counts it
     expect(e.parts.reduce((a, p) => a + p.kcal, 0)).toBeCloseTo(e.spend!.end, 4);
-    const train = hours!.pieces.find((p) => p.key === "allenamento")!.pts;
-    const before = train.find(([m]) => m === 720)![1];
-    expect(train.at(-1)![1] - before).toBeGreaterThan(349);
+    const keys = e.parts.map((p) => p.key);
+    expect(keys[keys.indexOf("allenamento") + 1]).toBe("allenamento-previsto");
+    const plan = e.parts.find((p) => p.planned)!;
+    expect(plan.kcal).toBeGreaterThan(349);
+    const pts = hours!.pieces.find((p) => p.planned)!.pts;
+    expect(pts.find(([m]) => m === 720)![1]).toBe(0);
+    expect(pts.at(-1)![1]).toBeCloseTo(plan.kcal, 6);
   });
 
   it("each pasto at its minute with its kcal split by macro; planned kept; meals only where timed", () => {

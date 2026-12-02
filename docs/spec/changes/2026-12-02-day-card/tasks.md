@@ -7,6 +7,10 @@
    `day-hours.ts`; the eaten as logged steps, no absorption curve — §3 fault 4), `RingBar`,
    `SmallFacts` (`SleepDial`, the fill), `WeatherTile` (2 Dec, `day-card.test.tsx`, gallery
    `#giorno-pezzi`; photos `LIFEOS/review/2026-12-02/w47k/`). Not in the card yet: task 4.
+4c. [x] **Q-248 (a), Q-246 (a)** (2 Dec): planned sessions their own piece «Allenamento previsto» after
+   «allenamento», hatched in the consumo bar and the hours (totals = parts); the title in its tile
+   beside the weather's, «stima» a pill (CI's rule-04 check: both were free text). Q-244, Q-245, Q-247
+   drawn (`LIFEOS/review/2026-12-02/w47s7/`, `scratch.diff`), waiting for his pick.
 4b. [x] **Redone 2 Dec after the refusal** (proposal §6, Q-240…Q-243 (a)): the hours open at rest,
    the bars' tap switches «mangiato» pasti ↔ the four macros; each pasto's eating curve back (a gamma
    curve after a 10-min lag, its time constant from its kcal; «stima» on the chart until the absorption

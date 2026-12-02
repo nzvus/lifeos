@@ -35,7 +35,14 @@ export type DayHoursData = {
   now: number | null;
   meals: Meal[];
   /** The consumo's pieces, in the bar's order: each its running total by minute. */
-  pieces: { key: string; fam: string; glyph: GlyphOf; pts: [number, number][] }[];
+  /** `planned`: a session still to do, hatched (VIS-22, his Q-248 (a)). */
+  pieces: {
+    key: string;
+    fam: string;
+    glyph: GlyphOf;
+    pts: [number, number][];
+    planned?: boolean;
+  }[];
   lanes: DayLane[];
 };
 
@@ -213,6 +220,17 @@ export function DayHours({
                   className="ahead"
                 />
               ))}
+            {/* a session still to do: its rate hatched over its colour (Q-248 (a)) */}
+            {outR.map(
+              (s, j) =>
+                d.pieces[j]!.planned && (
+                  <path
+                    key={"h" + d.pieces[j]!.key}
+                    d={band(s.lo.map(Yd), s.hi.map(Yd))}
+                    fill="url(#k-hours-hatch)"
+                  />
+                ),
+            )}
             <line x1="0" x2={W} y1={AX} y2={AX} className="axis" />
             {d.meals.map((q, j) => (
               <circle key={j} cx={X(q.m)} cy={AX} r="2.5" fill={q.c} className="meal" />

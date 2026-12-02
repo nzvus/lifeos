@@ -66,19 +66,30 @@ function piecesOf(
   const fr = frameNow.frame;
   const h = dayHours(priced, frameNow.minuteOf, fr, tune?.k ?? 1);
   const from = now ? Math.min(Math.max(now.minute, fr.at), fr.end) : fr.end;
-  return DAY_TAGS.map((t) => {
+  const pieces: DayHoursData["pieces"] = DAY_TAGS.map((t) => {
     const pts: [number, number][] = [];
-    for (let m = fr.at; m <= fr.end; m += STEP) {
-      // planned sessions: spread from now to the day's end on «allenamento»
-      const ahead =
-        t === "allenamento" && extra > 0 && m > from
-          ? (extra * (m - from)) / (fr.end - from || 1)
-          : 0;
-      pts.push([m, h.spentAt(m, t) + ahead]);
-    }
+    for (let m = fr.at; m <= fr.end; m += STEP) pts.push([m, h.spentAt(m, t)]);
     return { key: t, ...PIECE[t], pts };
   });
+  // planned sessions: their own piece after «allenamento», spread from now to the day's end and
+  // hatched as a previsto (VIS-22, his Q-248 (a)); totals = parts as before
+  if (extra > 0) {
+    const pts: [number, number][] = [];
+    for (let m = fr.at; m <= fr.end; m += STEP)
+      pts.push([m, m > from ? (extra * (m - from)) / (fr.end - from || 1) : 0]);
+    const at = pieces.findIndex((p) => p.key === "allenamento");
+    pieces.splice(at + 1, 0, {
+      key: PLANNED_KEY,
+      ...PIECE.allenamento,
+      pts,
+      planned: true,
+    });
+  }
+  return pieces;
 }
+
+/** The planned sessions' piece: its key, beside the day's tags. */
+const PLANNED_KEY = "allenamento-previsto";
 
 export function dayEnergy(a: {
   pasti: EnergyPastoIn[];
@@ -129,10 +140,11 @@ export function dayEnergy(a: {
     spend,
     parts: pieces.map((p) => ({
       key: p.key,
-      title: PIECE[p.key as DayTag].title,
+      title: p.planned ? "Allenamento previsto" : PIECE[p.key as DayTag].title,
       kcal: p.pts.at(-1)?.[1] ?? 0,
       fam: p.fam,
       glyph: p.glyph,
+      ...(p.planned ? { planned: true } : {}),
     })),
     zones: a.kcal?.zones ?? [],
     ...goalOf(a.targets?.basis),
