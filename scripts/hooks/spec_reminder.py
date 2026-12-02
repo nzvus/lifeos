@@ -55,7 +55,37 @@ reading = (
 RULES_LOG = ROOT / "RULES_LOG.md"
 rules = RULES_LOG.read_text(encoding="utf-8").splitlines() if RULES_LOG.exists() else []
 rules_open = [l for l in section(rules, "Open") if l.startswith("- ")]
-answers = [l for l in section(backlog, "Needs your answer") if re.match(r"^- \*\*(Q|W)-\d+\*\* ", l)]
+# Open questions, not items (RULES_LOG 2 Dec: the old count took 3 settled W items as «due»): a
+# `**Q-nnn**` bullet in BACKLOG's live sections or an open change's proposal, with no settling
+# line after it inside its item, and no «Q-nnn (x)» taken or answered anywhere.
+SETTLED = re.compile(r"his answer|his word|taken|took|refused|answered|withdrawn|dropped|parked"
+                     r"|no question open|his «yc»|by his yc", re.I)
+QLINE = re.compile(r"^\s*- \*\*(Q-\d+)\*\*")
+
+
+def open_questions(lines: list[str]) -> list[str]:
+    out = []
+    for i, l in enumerate(lines):
+        m = QLINE.match(l)
+        if not m:
+            continue
+        j = i + 1
+        while j < len(lines) and not lines[j].startswith(("- ", "#")):
+            j += 1
+        if not SETTLED.search("\n".join(lines[i:j])):
+            out.append(m.group(1))
+    return out
+
+
+_qtext = section(backlog, "Needs your answer", "Ready, in order", "Waiting for you")
+answers = open_questions(_qtext)
+for _c in open_changes:
+    _p = CHANGES / _c / "proposal.md"
+    _lines = _p.read_text(encoding="utf-8").splitlines() if _p.exists() else []
+    _qtext += _lines
+    answers += open_questions(_lines)
+answers = [q for q in dict.fromkeys(answers)
+           if not any(re.search(re.escape(q) + r" \([a-z]\)", l) and SETTLED.search(l) for l in _qtext)]
 # Refused today (RULES_LOG 1 Dec, W-31 twice): a study first, never straight to a drawing; once
 # the study is done and he gave a direction, the next round goes on the same day (his 2 Dec;
 # design.md rule 3). The item carries the fixed mark `**Refused D Mon**`.
@@ -78,7 +108,7 @@ due = [
     *([f"DUE: /triage — {len(inbox_open)} open inbox line(s)"] if inbox_open else []),
     *([f"DUE: /tune-rules — {len(rules_open)} open entries in RULES_LOG.md (two alike are enough)"]
       if len(rules_open) >= 2 else []),
-    *([f"DUE: his answer on {len(answers)} question(s) — name the one that blocks most, with your pick"]
+    *([f"DUE: his answer on {', '.join(answers)} — open each, write it out whole with your pick"]
       if answers else []),
 ]
 

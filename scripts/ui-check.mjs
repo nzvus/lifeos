@@ -8,7 +8,8 @@
 //   --width    the phone's width (390 by default; run 360 and 320 too: memory overflow-per-box)
 //   --crawl    every page the app links to (one per kind of address), not only the list below
 //   --shots    a full-page screenshot of each page into <dir>
-//   --list     names each target under 44 px (page, element, text, size)
+//   --pages    only these paths, comma-separated (a round's address); no tasks
+//   --list     names each target under 44 px and each siblings finding (tile gaps, looks per row)
 //   --save     writes scripts/ui-baseline.json
 //   --compare  exits 1 when a page or task is worse than the baseline
 // Needs the dev server (`npx next dev -p 3200`) and the local
@@ -85,8 +86,10 @@ await p.fill("input[type=password]", PASSWORD);
 await p.click("button[type=submit]");
 await p.waitForURL(/oggi/, { timeout: 120000 });
 
-const pages = [...PAGES];
-for (const [list, sel] of FIRST_OF) {
+// --pages /a,/b: only these (a round on its own address, `?w50=a`), no lists, no tasks
+const ONLY = arg("--pages") ? process.argv[process.argv.indexOf("--pages") + 1].split(",") : null;
+const pages = ONLY ?? [...PAGES];
+for (const [list, sel] of ONLY ? [] : FIRST_OF) {
   await p.goto(BASE + list, { timeout: 120000 });
   const href = await p
     .locator(sel)
@@ -250,7 +253,68 @@ for (const entry of pages) {
         if (e.width && e.right > bb.right + 0.5) overflow++;
       }
     }
+    // Siblings (RULES_LOG 2 Dec, three times his «spaziate male»): tiles — boxes with a surface of
+    // their own — stacked in one parent sit at one gap, never overlapping; tiles side by side in
+    // one row share one look (background and shadow). Measured from the DOM, never by eye.
+    const surface = (cs) =>
+      cs.backgroundImage !== "none" ||
+      !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor) ||
+      cs.boxShadow !== "none";
+    const siblings = [];
+    const label = (el) =>
+      (typeof el.className === "string" ? el.className : "").trim().split(/\s+/)[0] ||
+      el.tagName.toLowerCase();
+    for (const parent of document.querySelectorAll("main *, .k-page *, .k-sheet *")) {
+      if (parent.closest("svg, .k-chart, .k-sky")) continue;
+      const tiles = [...parent.children]
+        .map((el) => ({ el, cs: getComputedStyle(el), r: el.getBoundingClientRect() }))
+        .filter(
+          (t) =>
+            t.cs.display !== "none" &&
+            t.cs.position !== "absolute" &&
+            t.cs.position !== "fixed" &&
+            t.r.width > 24 &&
+            t.r.height > 16 &&
+            surface(t.cs),
+        );
+      if (tiles.length < 2) continue;
+      const gaps = [];
+      for (const [i, a] of tiles.entries())
+        for (const b of tiles.slice(i + 1)) {
+          const under = b.r.top >= a.r.top + a.r.height / 2;
+          const overlapX =
+            Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 8;
+          const between = tiles.some(
+            (c) =>
+              c !== a &&
+              c !== b &&
+              c.r.top >= a.r.bottom - 1 &&
+              c.r.bottom <= b.r.top + 1,
+          );
+          if (under && overlapX && !between) gaps.push(Math.round(b.r.top - a.r.bottom));
+        }
+      const kinds = [...new Set(gaps)];
+      if (gaps.some((g) => g < 0))
+        siblings.push(`overlap ${Math.min(...gaps)} px in ${label(parent)}`);
+      else if (kinds.some((g) => kinds.some((h) => Math.abs(g - h) > 1)))
+        siblings.push(
+          `gaps ${kinds.sort((x, y) => x - y).join("/")} px in ${label(parent)}`,
+        );
+      const rows = new Map();
+      for (const t of tiles) {
+        const k = Math.round(t.r.top);
+        if (!rows.has(k)) rows.set(k, new Set());
+        rows
+          .get(k)
+          .add(t.cs.backgroundImage + "|" + t.cs.backgroundColor + "|" + t.cs.boxShadow);
+      }
+      for (const looks of rows.values())
+        if (looks.size > 1)
+          siblings.push(`${looks.size} looks in one row of ${label(parent)}`);
+    }
     return {
+      siblingList: siblings,
+      siblings: siblings.length,
       overflow,
       targets: targets.length,
       small: small.length,
@@ -297,11 +361,14 @@ for (const entry of pages) {
   delete r.verbForms;
   if (arg("--list")) for (const s of r.smallList) console.log(name + "  " + s);
   delete r.smallList;
+  if (arg("--list"))
+    for (const s of r.siblingList) console.log(name + "  siblings: " + s);
+  delete r.siblingList;
   report.pages[name] = r;
 }
 for (const v of VERBS) report.verbs[v] = forms[v].size;
 
-for (const [task, url, sel] of TASKS) {
+for (const [task, url, sel] of ONLY ? [] : TASKS) {
   await p.goto(BASE + url, { timeout: 120000 });
   await p.waitForTimeout(1500);
   const top = await p
@@ -331,6 +398,10 @@ if (arg("--compare") && fs.existsSync(BASELINE)) {
     if (r.overflow > (o.overflow ?? 0))
       worse.push(
         `${name}: ${r.overflow} things past their box's edge (was ${o.overflow ?? 0})`,
+      );
+    if (o.siblings !== undefined && r.siblings > o.siblings)
+      worse.push(
+        `${name}: ${r.siblings} tile gaps or looks out of line (was ${o.siblings})`,
       );
     if (o.edges !== undefined && r.edges > o.edges)
       worse.push(`${name}: text starts on ${r.edges} left edges (was ${o.edges})`);
