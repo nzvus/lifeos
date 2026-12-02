@@ -111,6 +111,17 @@ Then, its own change: the absorption model (fault 4).
   - **Zuccheri and saturi:** in the carbs ring their part keeps its place; outside the ring, over that part's arc, a thin red arc from 0 to the limit (WHO free sugars ≤ 10 % of kcal; saturi ≤ 10 %), lit when the part passes it — the green range arc's grammar, in red.
   - W-46 is in a refusal loop (6 rounds): the drawing is a **sheet of families first** (design.md 3): this pick is one family; the others from their sources (a periodic strip, Apple Health's vertical bars, a radar, a bead row, a nutrition label's % column, a heat grid).
 - **Q-228** *(a design he has not seen; rule 1)* The micros: (a) **recommended**: the sheet of 6–8 families drawn in the next session on his 30 Nov, the pick above among them, he points at one · (b) straight to the pick above, drawn · (c) he says.
+- **Q-233** *(a design he has not seen; rule 1; found building task 4, 2 Dec)* The card loses its
+  levels (delta VIS-70), but four things live only there today (`day-page.tsx` 680–708, code
+  opened): the goal line («76,3 → 72,3 kg entro…», `DayEnergy`), the cost («≈ 4,60 €»), the
+  action «Ricalcola la settimana», and the limits and micros (`Nutrients` «main»/«rest», whose
+  new form is task 7's sheet). Round 6 hid them without saying so; nothing he sees may go
+  unasked (design.md «what the real screens hold»). (a) **recommended**: goal and cost join
+  sonno and creatina as two more small facts (same tile, a number and its word; grown: the goal
+  its weight chart, the cost its rows); «Ricalcola» at the head of the hours when grown (an
+  action at the head, VIS-110); limits and micros stay as today's rows under the rings until
+  task 7 — drawn as photos first, then built · (b) keep the two levels for these four until task
+  7, the new pieces at level 0 · (c) he says.
 - **Q-227** *(rule 1)* This plan as the build: (a) **recommended**: as §3–§4, the absorption model
   its own change after · (b) changes he names.
   **Taken 2 Dec by his «yc» (with Q-228 (a)):** Q-227 (a) — the build as §3–§4, the absorption
