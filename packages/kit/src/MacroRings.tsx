@@ -111,6 +111,7 @@ export function MacroRings({
   const R = cell / 2 - 10;
   const c = cell / 2;
   const cut = GAP_PX / (2 * Math.PI * R);
+  const ranged = rings.some((r) => r.lo != null);
   return (
     <div ref={ref} className="k-rings" role="list">
       {rings.map((r) => {
@@ -171,14 +172,17 @@ export function MacroRings({
               </svg>
               <NumUnit v={F.num(Math.round(r.v), "g")} className="k-ring-v" />
             </div>
-            <div className="k-ring-rg" aria-hidden="true">
-              {r.lo != null && (
-                <>
-                  <span>{range(r)}</span>
-                  <small>{" "}g</small>
-                </>
-              )}
-            </div>
+            {/* the range row only where some macro has one: never an empty tile (rule 04) */}
+            {ranged && (
+              <div className="k-ring-rg" aria-hidden="true">
+                {r.lo != null && (
+                  <>
+                    <span>{range(r)}</span>
+                    <small>{" "}g</small>
+                  </>
+                )}
+              </div>
+            )}
           </div>
         );
       })}

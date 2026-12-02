@@ -49,3 +49,6 @@ VIS-52, VIS-90; kit `Nutrients.tsx` (`NutrientsL0`, the box's inline cells), `nu
 ## Decided by Claude (cheap; undo by writing the other under the line)
 - Numbers under the band's bar in equal columns, not under each slot (fibre's slot is ~6 px at 360).
 - The planned grams a lighter part after the eaten ones (the ring's hatch, VIS-50).
+- *«ap yc», 2 Dec:* the band refused → round 6 drawn as scratch (A, B, C), Q-210 with B as the pick;
+  nothing built on it. The rings' range row dropped where no macro has a range (an empty tile, rule 04;
+  undo: revert the `ranged` lines in `MacroRings.tsx`). Gallery photos «banda» taken from CI's run.
