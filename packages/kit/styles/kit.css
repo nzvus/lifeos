@@ -12166,28 +12166,35 @@ button.k-ring-sq {
   gap: 4px;
   min-width: 0;
 }
+.k-msky-scroll {
+  border-radius: var(--tile-r);
+  background: var(--tile-bg);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  scrollbar-width: none;
+}
 .k-msky-bars {
   display: flex;
   gap: 4px;
-  width: 100%;
+  /* as wide as its bars, never narrower than the tile: past the tile the box scrolls */
+  width: max-content;
+  min-width: 100%;
   min-height: 44px;
   padding: 8px 6px 4px;
   border: 0;
-  border-radius: var(--tile-r);
-  background: var(--tile-bg);
+  background: none;
   color: inherit;
   font: inherit;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
   cursor: pointer;
 }
 .k-msky-bars:focus-visible {
   outline: 2px solid var(--ink);
 }
 .k-msky-col {
-  /* as the round's photo C: every bar in view at 360; past that the row scrolls (his words) */
-  flex: 1 0 15px;
+  /* a fixed column, the thin bar in it: the set runs past the tile and scrolls sideways, the
+     last bar cut at the edge says so (his 2 Dec «si deve poter scorrere ti ricordo») */
+  flex: 0 0 28px;
   display: flex;
   flex-direction: column;
   align-items: stretch;

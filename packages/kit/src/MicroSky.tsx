@@ -40,35 +40,39 @@ export function MicroSky({
           <span>{summary ?? "% del fabbisogno"}</span>
         </span>
       </ChartHead>
-      <button
-        type="button"
-        className="k-msky-bars"
-        aria-expanded={open}
-        aria-label={(open ? "Chiudi" : "Apri") + " l'etichetta dei micro"}
-        onClick={() => setOpen((x) => !x)}
-        style={{ "--goal": 1 / DAY_SCALE } as CSSProperties}
-      >
-        {bars.map((b) => (
-          <span key={b.key} className="k-msky-col" role="img" aria-label={b.aria}>
-            <span className="k-msky-bar">
-              {b.band && (
+      {/* the scroller is a plain box: a button does not scroll on touch (his 2 Dec «si deve poter
+          scorrere»); the button inside it is the tap that opens the label */}
+      <div className="k-msky-scroll">
+        <button
+          type="button"
+          className="k-msky-bars"
+          aria-expanded={open}
+          aria-label={(open ? "Chiudi" : "Apri") + " l'etichetta dei micro"}
+          onClick={() => setOpen((x) => !x)}
+          style={{ "--goal": 1 / DAY_SCALE } as CSSProperties}
+        >
+          {bars.map((b) => (
+            <span key={b.key} className="k-msky-col" role="img" aria-label={b.aria}>
+              <span className="k-msky-bar">
+                {b.band && (
+                  <i
+                    className="band"
+                    style={{ "--lo": b.band.lo, "--hi": b.band.hi } as CSSProperties}
+                  />
+                )}
+                {b.mean !== null && (
+                  <i className="mean" style={{ "--m": b.mean } as CSSProperties} />
+                )}
                 <i
-                  className="band"
-                  style={{ "--lo": b.band.lo, "--hi": b.band.hi } as CSSProperties}
+                  className={"fill" + (b.limit ? " limit" : "")}
+                  style={{ "--h": b.h, "--c": b.color } as CSSProperties}
                 />
-              )}
-              {b.mean !== null && (
-                <i className="mean" style={{ "--m": b.mean } as CSSProperties} />
-              )}
-              <i
-                className={"fill" + (b.limit ? " limit" : "")}
-                style={{ "--h": b.h, "--c": b.color } as CSSProperties}
-              />
+              </span>
+              <span className="k-msky-sym">{b.sym}</span>
             </span>
-            <span className="k-msky-sym">{b.sym}</span>
-          </span>
-        ))}
-      </button>
+          ))}
+        </button>
+      </div>
       {open && (
         <div className="k-msky-label">
           {bars.map((b) => (

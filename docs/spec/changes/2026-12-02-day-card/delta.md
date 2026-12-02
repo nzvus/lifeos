@@ -24,7 +24,7 @@
   (the day under the rings; a pasto, a voce, a cibo when «micro» is picked) one tile of vertical
   bars, a symbol under each (A, C, D, B12, B9, Ca, Fe, Mg, K, I, Se, Caf, Cr), on the time charts'
   head (`ChartHead`: the micro icon, the day's «n su m coperti · stime» or a food's «% del
-  fabbisogno»); the row scrolls sideways when the bars do not fit (all in view at 360 on his 30 Nov).
+  fabbisogno»); thin bars in fixed 28 px columns, so the set runs past the tile and scrolls sideways, the last bar cut at the edge (his 2 Dec «si deve poter scorrere ti ricordo»).
   A food: each bar its share of the day's need, in its micro's colour (`microShade`), no verdict.
   The day: the scale to 150 %, 100 % a dashed line, the good zone a faint band, the bar in its
   zone's colour. **Sale** is the one limit there, in sodium's place (the same fact in mg, rule 03);

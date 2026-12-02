@@ -268,3 +268,10 @@ settimana» (`recomputeTargets`) has no button left anywhere; the week's targets
 `ensureWeekTargets` when the week is read. At 320 the facts' words stay hidden (peso's row needs
 about 290 of 264 px).
 
+**His next word, 2 Dec:** «si deve poter scorrere ti ricordo». **Read as (Claude):** the skyline
+scrolls sideways, as he asked at Q-236; after «falle più strette» every bar fitted at 360, so
+nothing scrolled. **Done:** fixed 28 px columns (the thin bar in each), the row runs past the tile;
+the scroller a plain box around the tap button. Checked with a finger drag (raw touch,
+`w47m/swipe.mjs`): 360 moves 152 px, 320 the same way; the drag never opens the label, a tap does.
+The old button scrolled too at 320 (same drag): the fault was the fit, not the element.
+
