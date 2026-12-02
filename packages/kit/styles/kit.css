@@ -11810,6 +11810,10 @@ button.k-ring-sq {
   flex-wrap: wrap;
   gap: 8px;
 }
+/* the title and the weather tiles fill their row, side by side or one under the other (rule 04) */
+.k-dc-head > * {
+  flex: 1 1 auto;
+}
 .k-dc-head > .k-wxt-wrap.open {
   flex-basis: 100%;
 }
