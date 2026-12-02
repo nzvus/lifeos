@@ -24,12 +24,14 @@ describe("PartsBand (PAT-102; his §146, §150: the day shrunk to a band at the 
     expect(html).toContain('aria-hidden="true"');
   });
 
-  it("shown, one row of full bars like a meal's, each part a piece", () => {
+  it("shown, the macros joined in one bar (W-46), each pasto a piece, a tap back to the card", () => {
     const html = renderToStaticMarkup(
       <PartsBand data={data} anchor="x" label="Il giorno" startShown />,
     );
     expect(html).toContain('class="k-band on"');
     expect(html).toContain('aria-label="Il giorno"');
-    expect(html.match(/class="k-seg"/g)).toHaveLength(2);
+    expect(html.match(/class="k-mbar"/g)).toHaveLength(1);
+    expect(html.match(/class="k-ring-part"/g)).toHaveLength(2);
+    expect(html).toContain('aria-label="Il giorno: torna alla scheda"');
   });
 });

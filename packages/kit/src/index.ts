@@ -52,6 +52,7 @@ export { Verdict } from "./Verdict";
 export { FitLine } from "./FitLine";
 export { fitScale, FIT_FLOOR } from "./fit";
 export { PartsBand } from "./PartsBand";
+export { MacroBar, MacroRings } from "./MacroRings";
 export { PageSwipe, pageSwipeTo, PAGE_SWIPE_PX } from "./PageSwipe";
 export { type BoxDetails } from "./meal-doors";
 export { PageHeader } from "./PageHeader";
@@ -77,7 +78,7 @@ export {
   type CubeGroup,
 } from "./Cube";
 export { Field, type FieldOption, type FieldProps } from "./Field";
-export { KCAL, MICRO, Nutrients, NutrientsL0 } from "./Nutrients";
+export { KCAL, MICRO, Nutrients } from "./Nutrients";
 export { Voto, VotoBars, type CriteriaData, type CriteriaFilter } from "./Voto";
 export { Trend, type TrendData } from "./Trend";
 export { Forms, type FormItem, type FormLook } from "./Forms";
@@ -85,7 +86,6 @@ export { MeasureTree, MeasureDays, type MNode } from "./MeasureTree";
 export { MeasureView, measureLabel, type MeasureViewSpec } from "./MeasureView";
 export { DoneCells, DoneDay, type DoneState } from "./Done";
 export {
-  nutrientsL0,
   energyStrip,
   nutrientsL1,
   heatLevel,

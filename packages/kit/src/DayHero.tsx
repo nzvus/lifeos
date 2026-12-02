@@ -40,7 +40,7 @@ export type DayHeroData = {
   targetKcal: number | null;
   /** Now, as a minute of the day; null on another day. */
   now: number | null;
-  /** The four macros (the caller's `NutrientsL0`), and the day's andamenti as tiles. */
+  /** The four macros (the caller's `MacroRings`), and the day's andamenti as tiles. */
   macros?: ReactNode;
   facts?: { v: string; w: string; tone?: "good" | "warn" | "bad"; href?: string }[];
   /** What each level after 0 adds, in order (at most two), and the key that keeps the level. */

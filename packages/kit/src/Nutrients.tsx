@@ -2,7 +2,7 @@
 /**
  * Nutrients, level L1 (kit.md §4): the boards' markup, drawn from
  * `nutrientsL1` (nutrient-rows.ts). A macro row opens on the box's transition into its kinds,
- * where it came from and its notes. `NutrientsL0`: a meal box's four thin bars.
+ * where it came from and its notes. The four macros at a glance: `MacroRings`.
  * L2 (a meal's window, `data.foods`): the foods as chips; one tapped is
  * highlighted in every bar and in «da dove», each kind says where it came from.
  * Pass plain data (server pages may render it).
@@ -13,13 +13,7 @@ import { MisuraCell } from "./MisuraNumber";
 import { Glyph } from "./Glyph";
 import { Verdict } from "./Verdict";
 import { FitLine } from "./FitLine";
-import {
-  HEAT_WORDS,
-  NAME,
-  nutrientsL0,
-  nutrientsL1,
-  type NutrientsData,
-} from "./nutrient-rows";
+import { HEAT_WORDS, NAME, nutrientsL1, type NutrientsData } from "./nutrient-rows";
 import { energyL1 } from "./energy-rows";
 import { Condensed } from "./Condensed";
 import { Fascia } from "./Fascia";
@@ -477,25 +471,6 @@ export function Nutrients({
           </div>
         </div>
       )}
-    </div>
-  );
-}
-
-/** Level L0: a meal box's four thin bars, its kinds shaded (the boards' `k-l0`). */
-export function NutrientsL0({ data }: { data: NutrientsData }) {
-  return (
-    <div className="k-l0">
-      {nutrientsL0(data).map((m) => (
-        <span key={m.key} className="r" role="img" aria-label={m.aria}>
-          <Glyph of={{ nutrient: m.key }} size="xs" />
-          <span className="k-track">
-            {m.segs.map((s, i) => (
-              <span key={i} className="k-seg" style={{ width: s.w, background: s.bg }} />
-            ))}
-          </span>
-          <span className="k-num b3 k-right">{m.value}</span>
-        </span>
-      ))}
     </div>
   );
 }

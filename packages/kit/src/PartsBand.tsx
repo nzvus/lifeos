@@ -2,7 +2,7 @@
 /**
  * A whole's band at the top of the page (his 21 Nov, §146, §150): once its own card has scrolled
  * above the screen, the whole shrinks to one row of four full bars — the meal box's look, each
- * part a piece of each bar — and lights the part whose box is nearest the top under it (the
+ * part a piece of each bar (since W-46, 2 Dec: one `MacroBar`, the four joined) — and lights the part whose box is nearest the top under it (the
  * boxes say their key with `data-part`). A tap goes back to the card. It takes no room in the
  * page: a sticky line of no height holds it (the backdrop's way). The kit knows no type (PAT-81).
  * With `lead` and `sky` it is the whole's own card shrunk (his §267 (c), «quando scorre deve
@@ -10,7 +10,7 @@
  * one piece that stays on top, not a second one.
  */
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { Nutrients } from "./Nutrients";
+import { MacroBar } from "./MacroRings";
 import type { NutrientsData } from "./nutrient-rows";
 
 /** The band's height under which a part counts as «at the top» (px). */
@@ -76,30 +76,23 @@ export function PartsBand({
         aria-hidden={!shown}
         {...(shown ? {} : { inert: true })}
       >
-        {lead ? (
-          <div className="k-band-row">
+        <div className="k-band-row">
+          {lead && (
             <button type="button" className="k-band-lead" onClick={back}>
               {lead}
             </button>
-            <Nutrients
-              data={data}
-              part="main"
-              chips={false}
-              inline
-              lit={lit}
-              onTap={back}
-            />
-          </div>
-        ) : (
-          <Nutrients
-            data={data}
-            part="main"
-            chips={false}
-            inline
-            lit={lit}
-            onTap={back}
-          />
-        )}
+          )}
+          {/* the four macros joined in one bar, each pasto a part, the one in view lit; the
+              bar unrolls from four rings as the band comes (W-46, his Q-208 (4)–(5)) */}
+          <button
+            type="button"
+            className="k-band-bar"
+            onClick={back}
+            aria-label={label + ": torna alla scheda"}
+          >
+            <MacroBar data={data} by="foods" lit={lit} open={shown} />
+          </button>
+        </div>
       </div>
     </div>
   );

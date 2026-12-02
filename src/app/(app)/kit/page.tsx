@@ -33,7 +33,6 @@ import {
   Glyph,
   List,
   MealBox,
-  PartsBand,
   PlanBox,
   Forms,
   MeasureDays,
@@ -51,6 +50,7 @@ import { KinSample } from "./kin-sample";
 import { FootSamples } from "./foot-samples";
 import { PickSample } from "./pick-sample";
 import { BalanceSample } from "./balance-sample";
+import { RingsSample } from "./rings-sample";
 import { SwipeSample } from "./swipe-sample";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
@@ -670,18 +670,7 @@ export default async function KitPage({
         <KinSample />
       </section>
 
-      <section className="k-section g2" id="banda" aria-label="La banda di un intero">
-        <h2>La banda di un intero</h2>
-        {/* Clipped in a frame: in the gallery it never sticks over the other pieces. */}
-        <div className="k-bandframe">
-          <PartsBand
-            data={MEAL_SAMPLE}
-            anchor="banda-nessuna"
-            label="Il giorno"
-            startShown
-          />
-        </div>
-      </section>
+      <RingsSample />
 
       <SwipeSample />
 

@@ -807,17 +807,6 @@ textarea {
   width: var(--tick);
   background: var(--ink);
 }
-.k-l0 {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.k-l0 .r {
-  display: grid;
-  grid-template-columns: 12px minmax(0, 1fr) 44px;
-  align-items: center;
-  gap: 4px;
-}
 .k-ribbon {
   display: flex;
   height: var(--segs);
@@ -8988,6 +8977,13 @@ body > .k-page {
   flex: 1;
   min-width: 0;
 }
+.k-band-bar {
+  all: unset;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
 .k-band-lead {
   all: unset;
   flex: 0 0 auto;
@@ -11087,4 +11083,136 @@ body > .k-page {
 }
 .k-cuberun {
   grid-template-rows: 58px auto;
+}
+
+/* MacroRings (W-46, his 2 Dec, round 5b approved): four square tiles in the voto's tile look,
+   a ring in each, the kit's number on it in its zone's colour (--band); a thin range tile under */
+.k-rings {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.k-ring {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.k-ring-sq,
+.k-ring-rg {
+  border-radius: 8px;
+  background:
+    linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent), transparent 55%),
+    color-mix(in srgb, var(--ink) 7%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.k-ring-sq {
+  position: relative;
+  background:
+    radial-gradient(
+      120% 90% at 50% 0%,
+      color-mix(in srgb, var(--band) 18%, transparent),
+      transparent 70%
+    ),
+    color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.k-ring-sq.ok {
+  background:
+    radial-gradient(
+      120% 90% at 50% 0%,
+      color-mix(in srgb, var(--band) 30%, transparent),
+      transparent 75%
+    ),
+    color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.k-ring-svg {
+  display: block;
+  overflow: visible;
+}
+.k-ring-track {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.07;
+}
+.k-ring-range {
+  fill: none;
+  stroke: var(--heat-good);
+  stroke-opacity: 0.85;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.k-ring-part {
+  fill: none;
+  stroke-linecap: butt;
+  transition: opacity var(--t-box) var(--ease);
+}
+.k-ring-part.plan {
+  opacity: 0.55;
+}
+.k-ring-part.dim {
+  opacity: 0.2;
+}
+.k-ring-sq > .k-num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-d3);
+  font-weight: 700;
+  color: var(--band);
+}
+.k-ring-sq > .k-num .k-unit {
+  font-size: 0.6em;
+  color: color-mix(in srgb, var(--band) 70%, var(--muted));
+}
+.k-ring-sq.ok > .k-num {
+  text-shadow: 0 0 8px color-mix(in srgb, var(--band) 65%, transparent);
+}
+.k-ring-rg {
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-b4);
+  font-weight: 600;
+  color: color-mix(in srgb, var(--heat-good) 85%, var(--ink));
+  font-variant-numeric: tabular-nums;
+}
+.k-ring-rg small {
+  color: var(--muted);
+  font-size: inherit;
+}
+/* MacroBar: the band's form, the rings unrolled into one bar (his Q-208 (4)–(5)) */
+.k-mbar {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.k-mbar-nums {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.k-mbar-n {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: var(--fs-b4);
+  font-weight: 700;
+  color: var(--band);
+  font-variant-numeric: tabular-nums;
+}
+.k-mbar-n > .k-num {
+  color: inherit;
+}
+.k-mbar-n .k-unit {
+  color: color-mix(in srgb, var(--band) 70%, var(--muted));
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-ring-part {
+    transition: none;
+  }
 }

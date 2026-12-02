@@ -27,7 +27,7 @@ import {
   DayHeroLead,
   skyStyle,
   Nutrients,
-  NutrientsL0,
+  MacroRings,
   PageSwipe,
   PartsBand,
   weekOf,
@@ -675,7 +675,7 @@ export async function DayPage({
                   ),
                 },
               }),
-              macros: <NutrientsL0 data={whole.nutrients} />,
+              macros: <MacroRings data={whole.nutrients} id="giorno" />,
               levelKey: "oggi.giorno.hero",
               levels: [
                 <Fragment key="level-1">

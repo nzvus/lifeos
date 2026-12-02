@@ -39,6 +39,8 @@ const SECTIONS = [
   "dock",
   // a live activity's control (PAT-63, his §16): the strip, the foot in each state, the clock key
   "live",
+  // the four macros as ring tiles (W-46, VIS-50): kinds, a part picked, no zones by foods
+  "anelli",
   "banda",
   // the page swipe (PAT-54, his §267 (e)): dragged to the next day
   "scorri",
