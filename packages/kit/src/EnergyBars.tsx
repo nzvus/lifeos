@@ -57,7 +57,7 @@ export function BarPiece({
       {parts.map((q) => (
         <i
           key={q.key}
-          className={"k-mbar-part" + (q.planned ? " plan" : "")}
+          className={"k-mbar-part" + (q.planned ? " plan" : "") + (q.dim ? " dim" : "")}
           title={q.title}
           style={{
             left: P(q.from),
@@ -91,18 +91,25 @@ export function BarPiece({
 export function EnergyBars({
   d,
   macro = null,
+  lit = null,
 }: {
   d: EnergyData;
   /** A ring picked: «mangiato» by macro, that one lit. */
   macro?: string | null;
+  /** A pasto lit (the band's, the one in view, his §150): the other pasti dimmed (A4). */
+  lit?: string | null;
 }) {
   const [ref, W] = useWidth(312);
   const g = energyGeo(d);
   const sp = d.spend;
+  const on = macro === null && !!lit && d.pasti.some((p) => p.key === lit);
   return (
     <div ref={ref} className="k-ebars">
       <BarPiece
-        parts={eatenParts(d, g, macro)}
+        parts={eatenParts(d, g, macro).map((q) =>
+          // a voce in view that is not a pasto of the bar (a piatto still to log) dims nothing
+          on && q.key !== lit ? { ...q, dim: true } : q,
+        )}
         strip={eatenStrip(d, g)}
         tone={d.tone}
         width={W}

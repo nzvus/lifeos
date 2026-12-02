@@ -14,7 +14,7 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import { ChartHead } from "./ChartHead";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
-import { useMorph } from "./MacroBar";
+import { useMorph } from "./morph";
 import { useWidth } from "./width";
 import { balanceTone, pieceBg, dimmed, type EnergyData } from "./energy";
 import { eatenLayers, rates, samples, stacked, valueAt, type Meal } from "./day-hours";

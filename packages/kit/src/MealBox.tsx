@@ -29,8 +29,11 @@ export function MealBox({
   ingredients,
   words = { foods: "Ingredienti", kinds: "Nutrienti" },
   sources,
+  price,
   ...place
 }: ThingBoxPlace & {
+  /** Its € tile (Q-237 (a)): tapped, the «Ingredienti» half opens, each filled by its share. */
+  price?: { v: string; w: string; shares?: number[] };
   entry: BoxEntry;
   /** The meal's nutrients, each ingredient a part (`foods`), each macro with its zones. */
   data: NutrientsData;
@@ -60,6 +63,7 @@ export function MealBox({
       // every place picks its misure, with or without its ingredients (his §199)
       misure={{ nutrients: data, byPart: true }}
       {...(sources ? { sources } : {})}
+      {...(price ? { price: { ...price, parts: !!ingredients } } : {})}
       {...(bands ? { bands } : {})}
       {...(facts && facts.length > 0 ? { facts, factsLabel: factsLabel ?? "" } : {})}
       {...(ingredients

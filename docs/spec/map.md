@@ -5,12 +5,12 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **39** · screen components outside the kit: **95** · kit pieces: **93**
+- routes: **39** · screen components outside the kit: **95** · kit pieces: **90**
 - components that take input (a form, a field): **37**
 - components where a quantity, a time or a date is typed: **16**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **18**
 - components with an inline `style`: **7**
-- kit pieces no screen uses: **21** · components no route reaches: **0**
+- kit pieces no screen uses: **19** · components no route reaches: **0**
 
 ## 1. Where a quantity, a time or a date is typed
 One row per component. The target is one way to type each of them (VIS-86, PAT-13, PAT-61).
@@ -41,7 +41,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
 | `app/(app)/kit/clock-sample.tsx` | 21 | ClockPicker, Field | — | 1 |
-| `app/(app)/oggi/day-page.tsx` | 778 | AreaFilter, Box, DateNav, DayCard, DayHeroLead, PageSwipe, PartsBand | 1 form | 2 |
+| `app/(app)/oggi/day-page.tsx` | 776 | AreaFilter, Box, DateNav, DayCard, PageSwipe, PartsBand | 1 form | 2 |
 
 ### features/account (5)
 | component | lines | kit pieces | by hand | routes |
@@ -61,7 +61,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ### features/day (3)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/day/EntryRow.tsx` | 543 | ClockPicker, Find, IngredientTable, MealBox, PlanBox | — | 2 |
+| `features/day/EntryRow.tsx` | 557 | ClockPicker, Find, IngredientTable, MealBox, PlanBox | — | 2 |
 | `features/day/EntrySheet.tsx` | 170 | Field | 2 input, 1 form | 2 |
 | `features/day/WaterRow.tsx` | 230 | Box, PlanBox, Stepper | — | 2 |
 
@@ -87,7 +87,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `features/library/ExerciseForm.tsx` | 90 | Field, PageHeader | 1 form | 5 |
 | `features/library/FoodForm.tsx` | 211 | Field, Glyph, PageHeader | 3 input, 1 form | 5 |
 | `features/library/MakeInPlace.tsx` | 150 | Find, Glyph, ListHead | — | 1 |
-| `features/library/MealIngredients.tsx` | 201 | Find, IngredientTable | — | 1 |
+| `features/library/MealIngredients.tsx` | 206 | Find, IngredientTable | — | 1 |
 | `features/library/PantryActions.tsx` | 56 | ObjectForm, Sheet | — | 2 |
 | `features/library/RouteForm.tsx` | 112 | Field, PageHeader | 1 form | 1 |
 
@@ -193,7 +193,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `ClockPicker` | 2 | app/(app)/kit/clock-sample.tsx, features/day/EntryRow.tsx |
 | `Confirm` | 2 | features/gallery/Pieces.tsx, features/training/Gym.tsx |
 | `DayCard` | 2 | app/(app)/kit/day-card-sample.tsx, app/(app)/oggi/day-page.tsx |
-| `DayHeroLead` | 2 | app/(app)/kit/rings-sample.tsx, app/(app)/oggi/day-page.tsx |
 | `DayPart` | 2 | features/day/Timeline.tsx, app/(app)/kit/page.tsx |
 | `Dock` | 2 | app/(app)/kit/dock-sample.tsx, features/day/DayDock.tsx |
 | `Elenco` | 2 | app/(app)/[area]/piano/piano-list.tsx, features/gallery/Pieces.tsx |
@@ -245,8 +244,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `DoneDay` | 0 | **no screen** (inside the kit only, or unused) |
 | `Fascia` | 0 | **no screen** (inside the kit only, or unused) |
 | `FitLine` | 0 | **no screen** (inside the kit only, or unused) |
-| `KcalTile` | 0 | **no screen** (inside the kit only, or unused) |
-| `MacroBar` | 0 | **no screen** (inside the kit only, or unused) |
 | `MiniVoto` | 0 | **no screen** (inside the kit only, or unused) |
 | `Recurrence` | 0 | **no screen** (inside the kit only, or unused) |
 | `RowVoto` | 0 | **no screen** (inside the kit only, or unused) |

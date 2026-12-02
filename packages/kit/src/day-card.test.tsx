@@ -16,7 +16,6 @@ import { SmallFacts, type SmallFactData } from "./SmallFact";
 import { Andamento, type AndamentoData } from "./Andamento";
 import { WeatherTile } from "./WeatherTile";
 import { RingBar } from "./RingBar";
-import { MacroBar } from "./MacroBar";
 import { DayCard, type DayCardData } from "./DayCard";
 import type { NutrientsData } from "./nutrient-rows";
 
@@ -266,6 +265,30 @@ describe("Small facts and the weather tile (VIS-70, VIS-75; W-47 round 6, faults
     expect(renderToStaticMarkup(<SmallFacts facts={[]} />)).toBe("");
   });
 
+  it("the € tile (Q-237 (a), Q-256 (b)): a switch, the number at the left, the parts' split line filling the rest", () => {
+    const price = (on: boolean, parts?: number[]): SmallFactData => ({
+      key: "price",
+      draw: { kind: "none" },
+      glyph: { fam: "money" },
+      v: "≈ 2,40 €",
+      w: "",
+      ...(parts ? { parts } : {}),
+      press: { on, set: () => {} },
+    });
+    const off = renderToStaticMarkup(
+      <SmallFacts facts={[price(false, [120, 60, 60])]} />,
+    );
+    expect(off).toMatch(/<button[^>]*class="k-sfact"[^>]*aria-pressed="false"/);
+    expect(off.match(/<i style="flex-grow:\d+"/g)).toHaveLength(3);
+    expect(
+      renderToStaticMarkup(<SmallFacts facts={[price(true, [120, 60])]} />),
+    ).toContain('class="k-sfact on"');
+    // one part only: no line (a whole split in one says nothing)
+    expect(
+      renderToStaticMarkup(<SmallFacts facts={[price(false, [120])]} />),
+    ).not.toContain("k-sfact-split");
+  });
+
   it("the sun lives in the weather tile, on its arc; with its levels a tile that opens", () => {
     const noon = renderToStaticMarkup(
       <WeatherTile temp="7°" word="Quasi sereno" now={null} />,
@@ -439,11 +462,10 @@ describe("The previsto hatched everywhere a part is drawn (VIS-22; Q-242 (a), it
       { key: "fiber", v: 20 },
     ],
   };
-  it("the ring grown into its bar and the band's bar", () => {
+  it("the ring grown into its bar", () => {
     expect(renderToStaticMarkup(<RingBar data={P} k="protein" />)).toContain(
       "k-mbar-part plan",
     );
-    expect(renderToStaticMarkup(<MacroBar data={P} />)).toContain("k-mbar-part plan");
   });
 });
 

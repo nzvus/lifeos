@@ -77,11 +77,11 @@ describe("MealBox (PAT-102; his §146: the meal's level only; W-46 the rings)", 
     expect(html).not.toContain('class="k-go"');
   });
 
-  it("with its two halves, the kcal is a cell first, then the macros, in rows of three (§178)", () => {
+  it("with its two halves, the kcal is a cell first, then the rings; no grid of tiles under them (his 2 Dec)", () => {
     const html = renderToStaticMarkup(
       <MealBox entry={entry} data={data} slots={[]} startOpen ingredients={<i />} />,
     );
-    expect(html).toContain('class="k-ninline rows"');
+    expect(html).not.toContain("k-ninline");
     const cells = html.match(/class="k-mcell[^"]*"/g) ?? [];
     // the kcal a thin whole row first, as the voto's total (W-40 zone 4)
     expect(cells[0]).toBe('class="k-mcell kcal wide"');
@@ -145,9 +145,12 @@ describe("A box's misure (W-46 round 7b, Q-211, Q-213 (a); VIS-50, PAT-13)", () 
     expect(html).toMatch(/<button[^>]*class="k-ring-sq[^"]*"[^>]*aria-pressed="true"/);
     expect(html.match(/aria-pressed="false"/g)?.length).toBeGreaterThan(0);
   });
-  it("zuccheri, saturi and sale are cells of their own, no «/» under a macro", () => {
+  it("as the day's card (his 2 Dec «uniformare… micro e limiti»): zuccheri and saturi only the rings' arcs, sale in the micros' skyline — no limit tile, nothing twice (rule 03)", () => {
     const html = head({});
-    expect(html.match(/class="k-mcell salt/g)).toHaveLength(3);
+    expect(html).not.toContain("k-mcell salt");
+    expect(html).not.toContain("k-mcell micro");
+    expect(html).toContain('class="k-msky"');
+    expect(html).toContain(">Sale<");
     expect(html).not.toContain('k-meta k-nowrap">/');
   });
   it("held, a ring edits its number where it is (only when the box lets him)", () => {

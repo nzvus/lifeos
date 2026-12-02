@@ -40,6 +40,27 @@ export function ingredientLines(g: Groups): Line[] {
   return [...by.values()];
 }
 
+/** A pasto's price from its lines (W-40 zone 5): «≈ 1,20 €», and how many lines have none. */
+/** A line's total: what its genitori bring and its own. */
+const totalOf = (l: Line) => l.parents.reduce((a, p) => a + p.q, 0) + l.own;
+/** A line's cost in cents, from its price per 100 (W-40 zone 5); null where it has none. */
+const lineCents = (l: Line) =>
+  l.f.centsPer100 ? (totalOf(l) * l.f.centsPer100) / 100 : null;
+
+export function mealPrice(
+  ingredients: Groups,
+): { v: string; w: string; shares: number[] } | null {
+  const cs = ingredientLines(ingredients).map(lineCents);
+  const priced = cs.reduce<number>((a, c) => a + (c ?? 0), 0);
+  if (priced <= 0) return null;
+  const missing = cs.filter((c) => c === null).length;
+  return {
+    v: "≈ " + F.num(Math.round(priced) / 100, "€"),
+    w: missing ? missing + " senza prezzo" : "",
+    shares: cs.map((c) => c ?? 0),
+  };
+}
+
 export function MealIngredients({
   id,
   ingredients,
@@ -66,15 +87,10 @@ export function MealIngredients({
 }) {
   const [adding, setAdding] = useState(false);
   const lines = ingredientLines(ingredients);
-  const from = (l: Line) => l.parents.reduce((a, p) => a + p.q, 0);
-  // each line's cost in cents, from its price per 100 (W-40 zone 5); null where it has none
-  const costOf = (l: Line) =>
-    l.f.centsPer100 ? ((from(l) + l.own) * l.f.centsPer100) / 100 : null;
-  const priced = lines.reduce((a, l) => a + (costOf(l) ?? 0), 0);
-  const missing = lines.filter((l) => costOf(l) === null).length;
+  const priced = lines.reduce((a, l) => a + (lineCents(l) ?? 0), 0);
   const rows: IngredientRow[] = lines.map((l) => {
-    const total = from(l) + l.own;
-    const c = costOf(l);
+    const total = totalOf(l);
+    const c = lineCents(l);
     return {
       key: l.f.key,
       name: l.f.name,
@@ -100,7 +116,7 @@ export function MealIngredients({
   // only found by MOD-23's rule is not a line: its share is in the pasto's own line)
   const fromStored = (l: Line) =>
     l.parents.filter((p) => p.stored).reduce((a, p) => a + p.q, 0);
-  const storedNow = (l: Line) => l.own + from(l) - fromStored(l);
+  const storedNow = (l: Line) => totalOf(l) - fromStored(l);
   /**
    * A food set to a total (0: taken out). Under what its stored genitori bring, they are let go
    * first — their foods become the pasto's own, the link ends (his W-28, Q-117 (a), 30 Nov) —
@@ -159,17 +175,6 @@ export function MealIngredients({
   return (
     <IngredientTable
       rows={rows}
-      {...(priced > 0
-        ? {
-            cost: {
-              text:
-                "≈ " +
-                F.num(Math.round(priced) / 100, "€") +
-                (missing ? " · " + missing + " senza prezzo" : ""),
-              label: "Costo",
-            },
-          }
-        : {})}
       words={{ add: w.add, edit: w.edit, remove: w.swipe, open: w.open }}
       onAdd={() => setAdding((a) => !a)}
       finding={

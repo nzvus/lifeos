@@ -446,6 +446,15 @@ export function FoodPlanBox({
       label: p.name,
       tint: brandTint(order.indexOf(p.key)),
       ...(p.perKg !== null ? { meta: F.num(p.perKg, "€") + "/kg" } : {}),
+      // its € tile (Q-237 (a)): what his usual amount of this marca costs
+      ...(p.perKg !== null && p.usual
+        ? {
+            price: {
+              v: "≈ " + F.num(Math.round((p.usual.value * p.perKg) / 10) / 100, "€"),
+              w: F.num(p.usual.value, unit),
+            },
+          }
+        : {}),
       ...(onRenameBrand && p.id
         ? { onRename: (name: string) => onRenameBrand(p.id!, name) }
         : {}),
@@ -570,6 +579,15 @@ export function FoodPlanBox({
         strip: r.food.strip,
       }}
       actions={actions}
+      // its € tile (Q-237 (a)): what his usual amount costs, its marca and confezione lit on tap
+      {...(cents && r.usual
+        ? {
+            price: {
+              v: "≈ " + F.num(Math.round((r.usual.value * cents) / 100) / 100, "€"),
+              w: F.num(r.usual.value, unit),
+            },
+          }
+        : {})}
       // everything by slot key, through the one door (PAT-108, Q-75 (a))
       {...planBox("food", {
         misure: own

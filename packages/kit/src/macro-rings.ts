@@ -1,16 +1,13 @@
 /**
- * macro-rings.ts — what `MacroRings` and `MacroBar` draw (W-46, his 2 Dec, Q-208 E, Q-209 (a);
- * VIS-50, VIS-52): data in, rings and the band's bar out. Pure, so it is tested without a browser.
+ * macro-rings.ts — what `MacroRings` draws (W-46, his 2 Dec, Q-208 E, Q-209 (a); VIS-50,
+ * VIS-52): data in, rings out. Pure, so it is tested without a browser.
  *
  * A ring per macro: its parts along it (by kinds, or by foods / pasti), what is planned after them
  * a lighter part, the range («ottimo», the good zone) a thin arc outside, the number in its zone's
- * colour. The band's bar: the four macros joined, each piece as wide as its kcal (`bandSlots`),
- * the parts filling it, its zones ruler its bottom strip (`zoneStrip`).
- * The morph between them maps a gram to both places and moves each point from one to the other.
+ * colour. A ring grown into its bar (`RingBar`) has its zones ruler as its bottom strip (`zoneStrip`).
  */
 import { F } from "./format";
 import {
-  KCAL_PER_G,
   KINDS,
   MACRO_COLOR,
   heatLevel,
@@ -160,45 +157,6 @@ function sum(m: Record<string, number> | undefined) {
   return Object.values(m ?? {}).reduce((a, v) => a + v, 0);
 }
 
-export type Slot = {
-  key: MacroKey;
-  /** Left edge and width in px. */
-  x: number;
-  w: number;
-  /** Grams the piece spans: the eaten or the range's top, whichever is more, with a margin. */
-  g: number;
-  /** px per gram inside the piece. */
-  k: number;
-};
-
-/** No piece narrower than this share of the bar, so its icon and number fit (fibre's grams). */
-export const MIN_SHARE = 0.11;
-
-/**
- * The band's bar (W-46 round 9, his 2 Dec photo of A, approved under Q-214): the four macros
- * joined, each piece as wide as the kcal of its eaten or of its range's top, whichever is more,
- * with 4 % to spare; a piece under `MIN_SHARE` is held there and the others share the rest by
- * kcal (the scale bends only for it, fibre). `gap` px between pieces, `W` px in all.
- */
-export function bandSlots(rings: readonly Ring[], W: number, gap = 3): Slot[] {
-  const grams = rings.map((r) => Math.max(r.v, r.hi ?? r.lo ?? r.v) * 1.04 || 1);
-  const kcal = rings.map((r, i) => grams[i]! * KCAL_PER_G[r.key]);
-  const total = kcal.reduce((a, x) => a + x, 0) || 1;
-  const raw = kcal.map((x) => x / total);
-  const small = raw.map((x) => x < MIN_SHARE);
-  const held = small.filter(Boolean).length * MIN_SHARE;
-  const rest = raw.reduce((a, x, i) => a + (small[i] ? 0 : x), 0) || 1;
-  const share = raw.map((x, i) => (small[i] ? MIN_SHARE : (x / rest) * (1 - held)));
-  const free = Math.max(0, W - gap * (rings.length - 1));
-  let x = 0;
-  return rings.map((r, i) => {
-    const w = share[i]! * free;
-    const s = { key: r.key, x: r2(x), w: r2(w), g: r2(grams[i]!), k: w / grams[i]! };
-    x += w + gap;
-    return s;
-  });
-}
-
 export type Stretch = {
   /** Share of the piece, 0–1. */
   w: number;
@@ -246,36 +204,6 @@ export function arcPath(cx: number, cy: number, R: number, a: number, b: number)
 /** Smooth both ways (the kit's `--ease` is an ease-out; this one reads well in reverse too). */
 export const ease = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-
-/**
- * One part between its ring (t 0) and its stretch of the bar (t 1): points along it, each moved
- * from where its gram is on the ring to where it is on the bar. `cut` px are left at each end
- * (the gap between parts). Returns a polyline path.
- */
-export function morphPath(
-  g0: number,
-  g1: number,
-  ring: { cx: number; cy: number; R: number; scale: number },
-  bar: { x: number; y: number; k: number },
-  t: number,
-  cut = 0,
-  n = 16,
-) {
-  const e = ease(Math.min(1, Math.max(0, t)));
-  const turnPx = 2 * Math.PI * ring.R;
-  const pts: string[] = [];
-  for (let i = 0; i < n; i++) {
-    const u = i / (n - 1);
-    const g = g0 + (g1 - g0) * u;
-    const f = Math.min(g / ring.scale, 0.9999);
-    // the cut, as a fraction on the ring and as px on the bar
-    const fc = f + (cut / turnPx) * (i === 0 ? 1 : i === n - 1 ? -1 : 0);
-    const [rx, ry] = onRing(ring.cx, ring.cy, ring.R, fc);
-    const bx = bar.x + g * bar.k + cut * (i === 0 ? 1 : i === n - 1 ? -1 : 0);
-    pts.push(`${r2(rx + (bx - rx) * e)} ${r2(ry + (bar.y - ry) * e)}`);
-  }
-  return "M" + pts.join(" L");
-}
 
 /** The ring's stroke and the gap between parts (px). */
 export const SW = 7;

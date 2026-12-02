@@ -23,7 +23,7 @@ import { food } from "@/i18n/food";
 import { FoodPlanBox } from "./boxes";
 import { ExercisePlanBox } from "./exercise-box";
 import { mealKin } from "./meal-kin";
-import { MealIngredients } from "./MealIngredients";
+import { MealIngredients, mealPrice } from "./MealIngredients";
 import { MakeInPlace } from "./MakeInPlace";
 import { mealPlan } from "@/features/box/meal";
 import { at } from "@/features/box/plan";
@@ -229,6 +229,10 @@ function List({
                 // No foods as a sentence under its name: the bar shows them (his §157, VIS-106).
                 entry={row(tab, r, value(r), false)}
                 data={r.meal.data}
+                {...(() => {
+                  const pr = r.meal.ingredients && mealPrice(r.meal.ingredients);
+                  return pr ? { price: pr } : {};
+                })()}
                 // «Registra» an icon beside «?» and the trash; «Cambia i cibi» and «Parti da» gone:
                 // its foods change in place, a copy is «+ figlio» (his §167, ADR-0065).
                 actions={[

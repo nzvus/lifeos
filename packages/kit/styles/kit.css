@@ -6534,47 +6534,6 @@ html {
   text-align: right;
   cursor: pointer;
 }
-/* W-40 zone 5: the pasto's price at the table's head, a thin whole line holding each row's share;
-   each row's share of it under its grams, a size smaller */
-.k-icost {
-  display: flex;
-  box-sizing: border-box;
-  align-items: center;
-  gap: 8px;
-  padding: 0 var(--cell-x, 10px);
-  cursor: default;
-}
-.k-icost > .k-track {
-  display: flex;
-  flex: 1 1 40px;
-  min-width: 0;
-  gap: 2px;
-  height: 8px;
-}
-.k-icost .k-seg {
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--ink) 45%, transparent);
-}
-.k-icost .k-seg.lit {
-  background: var(--ink);
-}
-.k-iqty:has(.k-icostof) {
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-/* grams and share one centred column (his 1 Dec «le percentuali non sembrano centrate») */
-.k-iqty:has(.k-icostof) > .k-iamount {
-  flex: 0 0 auto;
-  justify-content: center;
-  text-align: center;
-}
-.k-icostof {
-  padding: 0 4px;
-  text-align: center;
-  font-size: var(--fs-b4);
-  line-height: var(--lh-b4);
-}
 .k-iamount.fixed {
   display: flex;
   align-items: center;
@@ -7011,8 +6970,7 @@ html {
 .k-box.bands .k-iname,
 .k-box.bands .k-ivoto,
 .k-box.bands .k-iqty,
-.k-box.bands .k-iadd,
-.k-box.bands .k-icost {
+.k-box.bands .k-iadd {
   border: 0;
   border-radius: 8px;
   background-color: var(--tile);
@@ -7354,10 +7312,11 @@ html {
 .k-box.bands .k-zones .k-kinrow > .k-kin.offer .k-kink {
   color: var(--muted);
 }
-/* «valore» picked (Q-192): what it reads lit — the confezione picked, the price line, and the
-   «Ingredienti» half that holds it — ringed as a lit misura is */
+/* «valore» picked (Q-192), or the € tile on (Q-237 (a)): what makes the price lit — the
+   confezione picked, the € tile, and the «Ingredienti» half that holds the parts — ringed as a lit
+   misura is */
 .k-zones[data-lit="price"] .k-kinrows + .k-kinrows .k-variant.on,
-.k-zones[data-lit="price"] .k-icost,
+.k-zones[data-lit="price"] > .k-sfacts > .k-sfact,
 .k-zones[data-lit="price"] .k-xorhalf:last-child {
   outline: 1.5px solid var(--ink);
   outline-offset: -1.5px;
@@ -9023,8 +8982,8 @@ body > .k-page {
     var(--sheet);
   border-bottom-color: color-mix(in srgb, var(--sky-b) 30%, transparent);
 }
-/* the band (W-46 round 9, approved under Q-214): one button, two rows — the card's head shrunk
-   (the pasti's voto small, the kcal tile; one height), then the four macros joined */
+/* the band: one button, the card's two bars (his 2 Dec, Q-257; was W-46 round 9's head and
+   macros) */
 .k-band-in {
   all: unset;
   display: flex;
@@ -9032,101 +8991,6 @@ body > .k-page {
   gap: 4px;
   width: 100%;
   cursor: pointer;
-}
-.k-dh-lead {
-  display: flex;
-  gap: 4px;
-  height: 34px;
-}
-.k-dh-lead-voto {
-  flex: 0 0 44%;
-  min-width: 0;
-}
-.k-dh-lead-voto > .k-voto.shut {
-  height: 100%;
-}
-.k-voto.shut.s .k-voto-shut {
-  height: 34px;
-  padding: 3px;
-  gap: 4px;
-  cursor: inherit;
-}
-.k-voto.shut.s .k-voto-strip {
-  height: 28px;
-}
-.k-voto.shut.s .k-voto-strip > svg {
-  width: 100%;
-  height: 100%;
-}
-.k-voto.shut.s .k-voto-icos > svg {
-  width: 10px;
-  height: 10px;
-  margin-left: -5px;
-  bottom: 2px;
-  stroke-width: 2.4;
-}
-.k-voto.shut.s .k-voto-num {
-  width: 30px;
-  min-height: 28px;
-  height: 28px;
-  font-size: var(--fs-b3);
-}
-/* KcalTile: the voto's number tile's family, filled to eaten ÷ target with its wave */
-.k-kcaltile {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  display: grid;
-  place-items: center;
-  border-radius: 8px;
-  background:
-    radial-gradient(
-      120% 90% at 50% 0%,
-      color-mix(in srgb, var(--band) 22%, transparent),
-      transparent 70%
-    ),
-    color-mix(in srgb, var(--ink) 7%, transparent);
-  box-shadow: var(--vs);
-}
-.k-kcaltile > svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.k-kcaltile .fill {
-  fill: var(--band);
-  fill-opacity: 0.22;
-}
-.k-kcaltile .edge {
-  fill: none;
-  stroke: var(--band);
-  stroke-opacity: 0.8;
-  stroke-width: 1.5;
-  vector-effect: non-scaling-stroke;
-}
-.k-kcaltile-v {
-  position: relative;
-  display: flex;
-  align-items: baseline;
-  gap: 3px;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.k-kcaltile-v > .k-num {
-  font-family: var(--font-display);
-  font-size: var(--fs-d4);
-  font-weight: 700;
-  color: var(--band);
-}
-.k-kcaltile-t,
-.k-kcaltile-v > small {
-  font-size: var(--fs-b4);
-  color: var(--muted);
-}
-.k-kcaltile-t {
-  font-weight: 600;
 }
 @media (prefers-reduced-motion: reduce) {
   .k-dh-level {
@@ -11387,23 +11251,8 @@ body > .k-page {
   color: var(--muted);
   font-size: inherit;
 }
-/* MacroBar: the band's form (W-46 round 9): the four macros joined across the width, each piece
-   its pasti, the rest grey, its icon and number at its end, its zones ruler the bottom 4 px */
-.k-mbar {
-  position: relative;
-  min-width: 0;
-}
-.k-mbar-morph {
-  position: absolute;
-  inset: 0;
-}
-.k-mbar-row {
-  position: absolute;
-  left: 0;
-  right: 0;
-  display: flex;
-  gap: 3px;
-}
+/* the macro bar's piece (W-46 round 9), now worn by `RingBar` and `EnergyBars`: its parts, the
+   rest grey, its icon and number at its end, its zones ruler the bottom 4 px */
 .k-mbar-piece {
   position: relative;
   flex: 0 0 auto;
@@ -12177,7 +12026,8 @@ button.k-ring-sq {
 }
 .k-msky-bars {
   display: flex;
-  gap: 4px;
+  /* his 2 Dec «troppo spazio tra le barre dei micro»: 2 px between columns (was 4) */
+  gap: 2px;
   /* as wide as its bars, never narrower than the tile: past the tile the box scrolls */
   width: max-content;
   min-width: 100%;
@@ -12194,8 +12044,9 @@ button.k-ring-sq {
 }
 .k-msky-col {
   /* a fixed column, the thin bar in it: the set runs past the tile and scrolls sideways, the
-     last bar cut at the edge says so (his 2 Dec «si deve poter scorrere ti ricordo») */
-  flex: 0 0 28px;
+     last bar cut at the edge says so (his 2 Dec «si deve poter scorrere ti ricordo»); 20 px, as
+     wide as the widest symbol («Sale» 21 px), his 2 Dec «troppo spazio tra le barre» (was 28) */
+  flex: 0 0 20px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -12291,4 +12142,56 @@ button.k-ring-sq {
   .k-msky-bar > .fill {
     transition: none;
   }
+}
+
+/* Q-237 (a): the € tile — the day's small fact, in every card; on, the parts' share of the price */
+:root {
+  --price-fill: color-mix(in oklab, var(--price) 45%, transparent);
+}
+.k-sfact.on > b {
+  color: var(--price);
+}
+/* in a box the € tile is a zone of its own: the zones' gap only, the box's full width */
+.k-box.bands .k-zones > .k-sfacts {
+  padding: 0;
+}
+/* thin, the day card's own 28 px (his 2 Dec «più sottile»): one piece, one size (rule 07) */
+.k-box.bands .k-zones > .k-sfacts > .k-sfact {
+  padding: 0 var(--cell-x);
+}
+
+/* the band (his 2 Dec, Q-257: the card's two bars only): there at once, nothing slides in
+   («togliamo le animazioni»); the same room above and below */
+.k-band {
+  padding: var(--sp-2) var(--sp-4);
+  transition: none;
+}
+/* the band's pasto in view (his §150): the other pasti dimmed, as a lit part in a box (A4) */
+.k-ebar .k-mbar-part.dim {
+  opacity: 0.35;
+}
+
+/* his 2 Dec: more to see sideways, the skyline's edge fades (a cut bar flush with the edge read
+   as missing padding); scrolled to the end, the last bar has its padding */
+.k-msky-scroll.more {
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, black calc(100% - 28px), transparent);
+}
+
+/* the € tile in a box (Q-237 (a), Q-256 (b)): the number at the left, the parts' share of the
+   price a thin split line filling the rest, as the day's costo has its chart */
+.k-sfact-split {
+  flex: 1 1 auto;
+  display: flex;
+  gap: 2px;
+  height: 6px;
+  margin-left: 6px;
+}
+.k-sfact-split > i {
+  flex-basis: 0;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--price) 70%, transparent);
+}
+.k-sfact-split > i:nth-child(even) {
+  background: color-mix(in srgb, var(--price) 40%, transparent);
 }

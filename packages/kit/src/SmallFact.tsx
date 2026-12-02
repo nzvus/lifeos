@@ -45,6 +45,10 @@ export type SmallFactData = {
   trend?: TrendData;
   /** Shut only: its chip when it grows into an andamento (sonno's nights, his Q-251 (a)). */
   spark?: TrendData;
+  /** No chart: a switch of its box (the € tile, Q-237 (a)): on, it lights what makes it. */
+  press?: { on: boolean; set: (on: boolean) => void };
+  /** Its parts' shares, a thin split line filling the rest of the tile (look B, his 2 Dec). */
+  parts?: number[];
 };
 
 const C = 22;
@@ -88,6 +92,26 @@ function Shut({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
     f.glyph && (f.draw.kind !== "dial" || chart) ? (
       <Glyph of={f.glyph} size="xs" />
     ) : null;
+  if (f.press && !f.at && !f.trend)
+    return (
+      <button
+        type="button"
+        className={"k-sfact" + (f.press.on ? " on" : "")}
+        aria-pressed={f.press.on}
+        onClick={() => f.press!.set(!f.press!.on)}
+      >
+        {ic}
+        <b>{f.v}</b>
+        {f.w && <span>{f.w}</span>}
+        {f.parts && f.parts.length > 1 && (
+          <span className="k-sfact-split" aria-hidden="true">
+            {f.parts.map((w, i) => (
+              <i key={i} style={{ flexGrow: w }} />
+            ))}
+          </span>
+        )}
+      </button>
+    );
   if (!f.at && !f.trend)
     return (
       <span className="k-sfact">

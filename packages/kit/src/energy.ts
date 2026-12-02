@@ -58,6 +58,8 @@ export type BarPart = {
   glyph?: GlyphOf;
   /** Still to eat: hatched over its colour (VIS-22, his Q-242 (a)). */
   planned?: boolean;
+  /** Another part is lit (the band's pasto in view): this one dimmed (A4). */
+  dim?: boolean;
 };
 
 export type Stretch = { from: number; to: number; bg: string; on?: boolean };
