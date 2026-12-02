@@ -89,6 +89,35 @@ function quantile(xs: number[], f: number): number {
   return v[Math.min(v.length - 1, Math.floor(f * (v.length - 1) + 0.5))]!;
 }
 
+/** Sonno shut (his Q-251 (a)): the hours of each of the 14 nights to the day, a gap where none,
+ * the need's band (7–9 h) dashed — the same chip as creatina, the goal and the cost. */
+function nightsSpark(
+  nights: readonly { day: IsoDate; start: Date; end: Date }[],
+  date: IsoDate,
+  tonight: number,
+): TrendData {
+  const days = Array.from({ length: 14 }, (_, k) => addDays(date, k - 13));
+  const h = (x: { start: Date; end: Date }) =>
+    (x.end.getTime() - x.start.getTime()) / 3_600_000;
+  const values = days.map((d) => {
+    if (d === date) return tonight;
+    const x = nights.find((y) => y.day === d && h(y) >= 3);
+    return x ? Math.round(h(x) * 100) / 100 : null;
+  });
+  return {
+    days,
+    lines: [{ key: "ore", name: "ore", values, band: [NEED_H, NEED_H + 2] }],
+    windows: [14],
+    words: { window: "", chart: "" },
+    glyph: { fam: "sleep" },
+    head: {
+      value: F.n(tonight, 1),
+      unit: "h",
+      ...(tonight >= NEED_H ? { tone: "good" as const } : { tone: "warn" as const }),
+    },
+  };
+}
+
 /** The small facts, in round 6's order: sonno, creatina, then the goal and the cost. */
 export function smallFactsOf(a: {
   night: DayItem | null;
@@ -129,10 +158,12 @@ export function smallFactsOf(a: {
         usualWake: band(wakes),
         ok: hours >= NEED_H,
       },
-      // its icon at the head as every fact, tonight's thread in its chip (his 2 Dec)
+      // its icon at the head as every fact; shut, the hours of its nights as the other facts'
+      // chip, the times its word (his Q-251 (a))
       glyph: { fam: "sleep" },
       v: F.hm(Math.round(hours * 60)),
-      w: "sonno stanotte",
+      w: F.time(a.clockOf(n.start)) + "–" + F.time(a.clockOf(n.end)),
+      spark: nightsSpark(a.nights, a.date, hours),
       // grown: its words in the head (bed–wake, his usual), the nights' threads under (Q-250 (a))
       at: a.sleepAt,
     });

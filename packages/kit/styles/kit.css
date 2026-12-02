@@ -11733,10 +11733,13 @@ button.k-ring-sq {
 .k-sfacts > * {
   flex: 1 1 auto;
 }
-.k-sfacts > .k-sfact-grown,
-.k-sfacts > .k-sfact:has(.k-sfact-spark) {
-  /* a fact with its chart is a line of its own, at every width: its chart in one column */
+.k-sfacts > .k-sfact-grown {
   flex-basis: 100%;
+}
+/* each as wide as it needs (his Q-252 (a): «non ha senso mantenerle tutte della stessa
+   lunghezza»); two share a row only when both fit */
+.k-sfacts > .k-sfact {
+  flex: 0 1 auto;
 }
 .k-sfact > .k-glyph {
   flex: none;
@@ -11748,9 +11751,10 @@ button.k-ring-sq {
   display: flex;
   align-items: center;
   gap: 6px;
-  /* thin (his 2 Dec: «molto molto più sottili»): one line, icon · number · word */
-  min-height: 32px;
-  padding: 4px 8px;
+  /* thin (his 2 Dec: «molto molto più sottili», Q-252 (a)): one line, icon · number · word,
+     as wide as it needs, two in a row when both fit */
+  min-height: 28px;
+  padding: 2px 4px 2px 8px;
   border: 0;
   border-radius: var(--tile-r);
   background: var(--tile-bg);
@@ -12009,49 +12013,27 @@ button.k-ring-sq {
   font-weight: 700;
 }
 .k-sfact-spark {
-  /* wide (his 2 Dec «puoi allargarli»), the same share in every fact so the charts stand in one
-     column; the word gives way first, then the chart, never under 52 */
-  flex: 0 1 35%;
-  min-width: 52px;
+  /* one size in every fact so the charts read alike (Q-252 (a)); the word gives way first */
+  flex: none;
+  box-sizing: border-box;
+  width: 60px;
   margin-left: auto;
   display: grid;
-  padding: 3px 6px;
-  height: 24px;
+  padding: 3px 5px;
+  height: 20px;
   margin-left: auto;
   border-radius: var(--r-mark);
   background: color-mix(in srgb, var(--ink) 9%, transparent);
 }
 .k-sfact-spark svg {
   width: 100%;
-  height: 18px;
+  height: 14px;
   overflow: visible;
 }
 .k-sfact-spark path,
 .k-sfact-spark line,
 .k-sfact-spark rect {
   vector-effect: non-scaling-stroke;
-}
-/* tonight: the grown chart's last thread, the same gradient, on the same window */
-.k-sfact-spark.night .nt {
-  position: relative;
-  width: 100%;
-  height: 18px;
-}
-.k-sfact-spark.night .us,
-.k-sfact-spark.night .nb {
-  position: absolute;
-}
-.k-sfact-spark.night .us {
-  top: 0;
-  bottom: 0;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--ink) 12%, transparent);
-}
-.k-sfact-spark.night .nb {
-  top: 7px;
-  height: 4px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--moment-dinner), var(--moment-breakfast));
 }
 .k-sfact-spark path {
   fill: none;

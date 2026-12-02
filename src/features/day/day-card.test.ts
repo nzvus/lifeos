@@ -92,6 +92,13 @@ describe("The day card's pieces (W-47 task 4; PRD-23, MOD-65, VIS-70)", () => {
     expect((s.draw as { usualBed: [number, number] }).usualBed).toEqual([1410, 30]);
     // its words in the Andamento's head, never a text tile twice (Q-250 (a), rule 03)
     expect(s).not.toHaveProperty("text");
+    // shut (Q-251 (a)): the times its word, the 14 nights' hours its chip, tonight last
+    expect(s.w).toBe("00:30–06:45");
+    const ore = s.spark!.lines[0]!.values;
+    expect(ore).toHaveLength(14);
+    expect(ore.at(-1)).toBeCloseTo(6.25);
+    expect(ore.filter((v) => v !== null)).toHaveLength(6);
+    expect(s.spark!.lines[0]!.band).toEqual([7, 9]);
     expect(f[1]!.w).toBe("scorte · in aumento");
     expect(f[2]!.at).toBeUndefined();
     // his §8: no «costo», the € and the wallet say it

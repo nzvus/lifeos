@@ -252,3 +252,4 @@ the sheet's); to find in the build slice.
 - S6 *the grown head*: no chip; «6 h 16 · 00:28–06:44» as number and word.
 - **Q-251** *(rule 1; a design he has not seen: drawn after his word)* Sonno shut: (a) **recommended** S1 — the same chip as the three facts under it (rule 07, rule 10), its past in it, the times as its word · (b) S2 · (c) S3 · (d) S4 · (e) S5 · (f) S6. How to answer: «Q-251 a» (or b…f).
 - **Q-252** *(rule 1)* The facts' size: (a) **recommended** thinner (28 px, the chip 20) and each as wide as it needs, two in a row when both fit (sonno · creatina, then peso, then costo), the chip a fixed 60 px so the charts still read alike · (b) thinner, kept one per row · (c) a 2 × 2 grid of equal halves. How to answer: «Q-252 a» (or b, c).
+**His answer, 2 Dec: «yc»** — Q-251 (a) and Q-252 (a) taken (undo: revert the commit that builds them). Drawn on his days and shown before he sees anything else (design.md 3).

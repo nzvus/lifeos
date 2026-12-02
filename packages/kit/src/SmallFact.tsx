@@ -43,6 +43,8 @@ export type SmallFactData = {
   /** …or its days on the time charts' one base (creatina, peso, costo; Q-250 (a)). None of
    * the two, it does not grow. */
   trend?: TrendData;
+  /** Shut only: its chip when it grows into an andamento (sonno's nights, his Q-251 (a)). */
+  spark?: TrendData;
 };
 
 const C = 22;
@@ -80,11 +82,10 @@ export function SleepDial({ s }: { s: Extract<FactDraw, { kind: "dial" }> }) {
 
 function Shut({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
   const fill = f.draw.kind === "fill";
-  // tonight on the nights' window, when its grown chart has one (his 2 Dec: the grown chart's
-  // first bar, in its chip, the icon at the head as every fact)
-  const night = nightOf(f);
+  // its chip: its trend's, or its own when it grows into an andamento (sonno, his Q-251 (a))
+  const chart = f.trend ?? f.spark;
   const ic =
-    f.glyph && (f.draw.kind !== "dial" || night) ? (
+    f.glyph && (f.draw.kind !== "dial" || chart) ? (
       <Glyph of={f.glyph} size="xs" />
     ) : null;
   if (!f.at && !f.trend)
@@ -95,6 +96,7 @@ function Shut({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
         <span>{f.w}</span>
       </span>
     );
+  const head = chart?.head;
   return (
     <button
       type="button"
@@ -103,7 +105,7 @@ function Shut({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
       onClick={onTap}
     >
       {f.draw.kind === "dial" ? (
-        night ? null : (
+        chart ? null : (
           <SleepDial s={f.draw} />
         )
       ) : f.draw.kind === "none" ? null : (
@@ -118,19 +120,17 @@ function Shut({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
       {ic}
       {/* shut as A (his §8): the number in its quality's colour, its arrow, the word only
           when the chart does not say it, the chart in its chip at the right */}
-      <b className={f.trend?.head?.tone ?? undefined}>{f.v}</b>
-      {f.trend?.head?.arrow && (
-        <i className={"k-sfact-arrow " + (f.trend.head.tone ?? "")} aria-hidden="true">
-          {f.trend.head.arrow === "up" ? "↗" : "↘"}
+      <b className={head?.tone ?? undefined}>{f.v}</b>
+      {head?.arrow && (
+        <i className={"k-sfact-arrow " + (head.tone ?? "")} aria-hidden="true">
+          {head.arrow === "up" ? "↗" : "↘"}
         </i>
       )}
       {f.w && <span>{f.w}</span>}
-      {f.trend && <Spark d={f.trend} />}
-      {night && <NightChip t={night} />}
+      {chart && <Spark d={chart} />}
     </button>
   );
 }
-
 /**
  * A time chart shut (his §8: «i piccoli grafici chiusi in tile come i voti minimizzati
  * nell'elenco», VIS-43's chip): its first line in its tone and its band, nothing else.
@@ -165,36 +165,6 @@ function Spark({ d }: { d: TrendData }) {
   );
 }
 
-type Threads = Extract<
-  AndamentoData["levels"][number]["panels"][number],
-  { p: "threads" }
->;
-const nightOf = (f: SmallFactData): Threads | null => {
-  for (const lv of f.at?.levels ?? [])
-    for (const p of lv.panels) if (p.p === "threads" && p.nights.length) return p;
-  return null;
-};
-/** Tonight shut: the grown chart's last thread on its window, the usual times faint. */
-function NightChip({ t }: { t: Threads }) {
-  const span = t.span ?? 18;
-  const x = (h: number) => Math.max(0, Math.min(100, (h / span) * 100)).toFixed(1) + "%";
-  const n = t.nights.at(-1)!;
-  return (
-    <span className="k-sfact-spark night" aria-hidden="true">
-      <span className="nt">
-        {t.usual.spread > 0 &&
-          [t.usual.bed, t.usual.wake].map((u) => (
-            <span
-              key={u}
-              className="us"
-              style={{ left: x(u - t.usual.spread), width: x(2 * t.usual.spread) }}
-            />
-          ))}
-        <span className="nb" style={{ left: x(n.bed), width: x(n.wake - n.bed) }} />
-      </span>
-    </span>
-  );
-}
 function Grown({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
   if (f.trend)
     // its chips and line tiles are its own taps; elsewhere a tap shuts it (round 6)

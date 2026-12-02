@@ -315,7 +315,7 @@ describe("A fact shut with its chart (his §8; VIS-43's chip)", () => {
   });
 });
 
-describe("Sonno shut as the others (his 2 Dec; VIS-43's chip, rule 03)", () => {
+describe("Sonno shut as the others (his Q-251 (a); VIS-43's chip, rule 07)", () => {
   const at: AndamentoData = {
     fam: "fam-sleep",
     name: "Notte",
@@ -351,17 +351,24 @@ describe("Sonno shut as the others (his 2 Dec; VIS-43's chip, rule 03)", () => {
     },
     glyph: { fam: "sleep" },
     v: "6 h 16",
-    w: "sonno stanotte",
+    w: "00:28–06:44",
     at,
+    spark: {
+      days: ["2026-11-29", "2026-11-30"],
+      lines: [{ key: "ore", name: "ore", values: [7.2, 6.3], band: [7, 9] }],
+      windows: [14],
+      words: { window: "", chart: "" },
+      glyph: { fam: "sleep" },
+      head: { value: "6,3", unit: "h", tone: "warn" },
+    },
   };
   const h = renderToStaticMarkup(<SmallFacts facts={[fact]} />);
-  it("its icon at the head, tonight's thread in its chip on the nights' window, no dial", () => {
+  it("its icon, the number in its tone, the times its word, the nights' hours in its chip; no dial", () => {
     expect(h).toContain("k-glyph");
     expect(h).not.toContain("k-sfact-dial");
-    const chip = h.split('class="k-sfact-spark night"')[1]!;
-    // tonight is the last night: 3,4 → 9,7 of 13 hours
-    expect(chip).toContain('class="nb" style="left:26.2%;width:48.5%"');
-    expect(chip.match(/class="us"/g)).toHaveLength(2);
+    expect(h).toContain('<b class="warn">6 h 16</b>');
+    expect(h).toContain("<span>00:28–06:44</span>");
+    expect(h.split('class="k-sfact-spark warn"')[1]).toContain('class="bd"');
   });
   it("grown, the hours stand at their place on the fitted window", () => {
     const g = renderToStaticMarkup(<Andamento d={at} />);

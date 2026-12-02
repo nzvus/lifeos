@@ -169,7 +169,29 @@ const FACTS: SmallFactData[] = [
     },
     glyph: { fam: "sleep" },
     v: "7 h 35",
-    w: "sonno stanotte",
+    w: "23:15–06:50",
+    spark: {
+      days: [
+        "2026-11-25",
+        "2026-11-26",
+        "2026-11-27",
+        "2026-11-28",
+        "2026-11-29",
+        "2026-11-30",
+      ],
+      lines: [
+        {
+          key: "ore",
+          name: "ore",
+          values: [6.8, 7.4, null, 6.2, 7.9, 7.6],
+          band: [7, 9],
+        },
+      ],
+      windows: [14],
+      words: { window: "", chart: "" },
+      glyph: { fam: "sleep" },
+      head: { value: "7,6", unit: "h", tone: "good" },
+    },
     at: {
       fam: "fam-sleep",
       name: "Sonno",
