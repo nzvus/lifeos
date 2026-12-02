@@ -8,6 +8,7 @@
  * sonno is its text tile at the left and its nights' threads at the right (the `Andamento` alone,
  * no words); creatina its `Andamento` tank. One piece in the day's card and the timeline (rule 01).
  */
+import { Trend, type TrendData } from "./Trend";
 import { useState } from "react";
 import { Andamento, type AndamentoData } from "./Andamento";
 import { Glyph } from "./Glyph";
@@ -38,8 +39,11 @@ export type SmallFactData = {
   w: string;
   /** Grown: its words at the left (sonno), and its andamento. */
   text?: { name: string; value: string; lines: string[] };
-  /** Grown: its andamento; none, it does not grow. */
+  /** Grown: its andamento (sonno, with its words)… */
   at?: AndamentoData;
+  /** …or its days on the time charts' one base (creatina, peso, costo; Q-250 (a)). None of
+   * the two, it does not grow. */
+  trend?: TrendData;
 };
 
 const C = 22;
@@ -79,7 +83,7 @@ function Shut({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
   const fill = f.draw.kind === "fill";
   // nothing to grow into: the tile only says its number and its word
   const ic = f.glyph && f.draw.kind !== "dial" ? <Glyph of={f.glyph} size="xs" /> : null;
-  if (!f.at)
+  if (!f.at && !f.trend)
     return (
       <span className="k-sfact">
         {ic}
@@ -90,7 +94,7 @@ function Shut({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
   return (
     <button
       type="button"
-      className={"k-sfact" + (fill ? " fill " + f.at.fam : "")}
+      className={"k-sfact" + (fill && f.at ? " fill " + f.at.fam : "")}
       aria-expanded={false}
       onClick={onTap}
     >
@@ -113,6 +117,18 @@ function Shut({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
 }
 
 function Grown({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
+  if (f.trend)
+    // its chips and line tiles are its own taps; elsewhere a tap shuts it (round 6)
+    return (
+      <div
+        className="k-sfact-grown"
+        onClick={(e) => {
+          if (!(e.target as Element).closest("button")) onTap();
+        }}
+      >
+        <Trend d={f.trend} />
+      </div>
+    );
   if (!f.at) return null;
   return (
     // without its text tile, a tap anywhere on it shuts it (round 6)
@@ -147,7 +163,7 @@ export function SmallFacts({ facts }: { facts: SmallFactData[] }) {
   const [open, setOpen] = useState<string | null>(null);
   if (facts.length === 0) return null;
   const tog = (k: string) => setOpen((o) => (o === k ? null : k));
-  const grown = facts.find((f) => f.key === open && f.at);
+  const grown = facts.find((f) => f.key === open && (f.at || f.trend));
   // grown: it first at full width, the others under it at full width
   const rest = facts.filter((f) => f !== grown);
   return (

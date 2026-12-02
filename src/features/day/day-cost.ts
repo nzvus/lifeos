@@ -3,7 +3,7 @@
  * cost grown, his Q-241 (a), 2 Dec: «del costo la stessa identica cosa» — its andamento over time).
  * Eaten apart from planned, always «≈»; a day with nothing priced is a gap, never a zero.
  */
-import { F, type AndamentoData } from "@lifeos/kit";
+import { F, type TrendData } from "@lifeos/kit";
 import type { DayItem } from "@/core/day";
 import { isEaten } from "@/core/kinds";
 import { entryCost, sumCosts, type Cost } from "@/core/food/cost";
@@ -31,13 +31,15 @@ const euros = (c: Cost): number | null =>
   c.pricedKcal.eq(0) && c.cents.eq(0) ? null : Number(c.cents) / 100;
 
 /**
- * The cost's trend: a bar per day (the days before, then this one with its planned), the mean of
- * the priced days a line across. Null with fewer than 3 priced days (nothing to read).
+ * The cost's days on the time charts' one base (Trend, his Q-250 (a)): a line of the days before,
+ * then this one with its planned; a day with nothing priced a gap, never a zero; the mean of the
+ * priced days its band. At the head the day's cost, «≈» to 10 cents as the tile says it, its arrow
+ * against the mean, warn when 10 % over it. Null with fewer than 3 priced days (nothing to read).
  */
 export function costTrend(
   days: readonly { day: IsoDate; items: readonly DayItem[] }[],
   date: IsoDate,
-): AndamentoData | null {
+): TrendData | null {
   const rows = days
     .filter((d) => d.day <= date)
     .map((d) => ({
@@ -49,38 +51,26 @@ export function costTrend(
   const mean = got.reduce((a, v) => a + v, 0) / got.length;
   const today = rows.find((r) => r.day === date)?.eur ?? null;
   return {
-    fam: "fam-money",
-    name: "Costo",
-    // to 10 cents, as the tile says it (costWords)
-    value:
-      today === null
-        ? "—"
-        : "≈ " +
-          (Math.round(today * 10) / 10).toLocaleString("it-IT", {
-            minimumFractionDigits: 2,
-          }),
-    unit: "€",
-    say: "media " + F.n(mean, 2) + " € in " + got.length + " giorni",
-    levels: [
-      {
-        name: "giorni",
-        panels: [
-          {
-            p: "bars",
-            cap: "€ al giorno, " + rows.length + " giorni",
-            values: rows.map((r) => r.eur ?? 0),
-            // the day of the month at the ends and on a month's first: one short word each
-            labels: rows.map((r, i) =>
-              i === 0 || i === rows.length - 1 || r.day.endsWith("-01")
-                ? String(Number(r.day.slice(8)))
-                : "",
-            ),
-            line: { v: mean, label: "media" },
-            lo: 0,
-            hi: Math.max(...got, mean) * 1.1,
-          },
-        ],
-      },
+    days: rows.map((r) => r.day),
+    lines: [
+      { key: "costo", name: "€", values: rows.map((r) => r.eur), band: [mean, mean] },
     ],
+    windows: [7, 14],
+    words: { window: "ultimi {n} giorni", chart: "Costo, media " + F.n(mean, 2) + " €" },
+    glyph: { fam: "money" },
+    ...(today !== null
+      ? {
+          head: {
+            value:
+              "≈ " +
+              (Math.round(today * 10) / 10).toLocaleString("it-IT", {
+                minimumFractionDigits: 2,
+              }),
+            unit: "€",
+            arrow: today > mean ? ("up" as const) : ("down" as const),
+            tone: today > mean * 1.1 ? ("warn" as const) : ("good" as const),
+          },
+        }
+      : {}),
   };
 }

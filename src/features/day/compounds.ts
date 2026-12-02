@@ -27,8 +27,9 @@ import {
 import { creatineWords, type CreatineState } from "@/core/food/creatine";
 import { caffeineBedRange, levelAt, LEVEL_WORDS } from "@/core/engines/targets";
 import { lineTotals } from "@/core/food/totals";
+import { addDays, type IsoDate } from "@/core/engines/time";
 import { isEaten } from "@/core/kinds";
-import type { AndamentoData } from "@lifeos/kit";
+import type { AndamentoData, TrendData } from "@lifeos/kit";
 
 export type CompoundContext = {
   compounds: ReadonlyMap<string, Record<string, string>>;
@@ -205,6 +206,34 @@ export function creatineDose(st: CreatineState): IntakeDose {
           ],
         },
       ],
+    },
+  };
+}
+
+/**
+ * Creatine's stores on the time charts' one base (Trend, Q-250 (a)): its 14 days, full a band; at
+ * the head the stores, the arrow today against yesterday, warn when they run empty.
+ */
+export function creatineTrend(st: CreatineState, date: IsoDate): TrendData {
+  const n = st.history.length;
+  return {
+    days: st.history.map((_, k) => addDays(date, k - (n - 1))),
+    lines: [
+      {
+        key: "scorte",
+        name: "scorte",
+        values: st.history.map((v) => v * 100),
+        band: [100, 100],
+      },
+    ],
+    windows: [7, n],
+    words: { window: "ultimi {n} giorni", chart: "Scorte di creatina" },
+    glyph: { fam: "drink", kind: "supplement" },
+    head: {
+      value: String(Math.round(st.stores * 100)),
+      unit: "%",
+      ...(st.trend === "up" || st.trend === "down" ? { arrow: st.trend } : {}),
+      tone: st.trend === "empty" || st.trend === "down" ? "warn" : "good",
     },
   };
 }

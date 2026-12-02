@@ -22,22 +22,24 @@ describe("The day's cost and its days (Q-241 (a); dossiers/costs.md §6)", () =>
       Number(foodCost(items, "done").cents),
     );
   });
-  it("a bar per day, today with its planned, a day with nothing priced a gap; the mean a line", () => {
+  it("one line of its days on Trend (Q-250 (a)): today with its planned, an unpriced day a gap; the mean a band", () => {
     const days = [
       { day: "2026-11-27" as const, items: [meal("done")] },
       { day: "2026-11-28" as const, items: [] },
       { day: "2026-11-29" as const, items: [meal("done")] },
       { day: "2026-11-30" as const, items: [meal("done"), meal("planned")] },
     ];
-    const at = costTrend(days, "2026-11-30")!;
-    const bars = at.levels[0]!.panels[0]!;
-    expect(bars.p).toBe("bars");
-    if (bars.p !== "bars") return;
-    expect(bars.values).toHaveLength(4);
-    expect(bars.values[1]).toBe(0);
-    expect(bars.values[3]).toBeCloseTo(2 * bars.values[0]!, 6);
+    const t = costTrend(days, "2026-11-30")!;
+    const v = t.lines[0]!.values;
+    expect(t.days).toEqual(days.map((d) => d.day));
+    expect(v).toHaveLength(4);
+    expect(v[1]).toBeNull();
+    expect(v[3]).toBeCloseTo(2 * v[0]!, 6);
     // the mean of the three priced days, not of four
-    expect(bars.line!.v).toBeCloseTo((bars.values[0]! * 4) / 3, 6);
+    expect(t.lines[0]!.band![0]).toBeCloseTo((v[0]! * 4) / 3, 6);
+    expect(t.glyph).toEqual({ fam: "money" });
+    expect(t.head).toMatchObject({ unit: "€", arrow: "up", tone: "warn" });
+    expect(t.head!.value).toMatch(/^≈ \d+,\d0$/);
     expect(costTrend(days.slice(0, 2), "2026-11-30")).toBeNull();
   });
 });

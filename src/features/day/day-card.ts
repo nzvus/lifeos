@@ -8,12 +8,13 @@ import {
   F,
   heatLevel,
   type AndamentoData,
+  type TrendData,
   type DayLane,
   type SmallFactData,
 } from "@lifeos/kit";
 import type { Day, DayItem } from "@/core/day";
 import { costTrend } from "./day-cost";
-import { weightTrend } from "./score";
+import { weightTrend } from "./weight-trend";
 import { BED_OK_MG, caffeineLeft } from "@/core/food/compounds";
 import { addDays, localParts, type DayClock, type IsoDate } from "@/core/engines/time";
 import { dayNow } from "./burn";
@@ -97,10 +98,10 @@ export function smallFactsOf(a: {
   /** Minute of the day on a 24-hour clock in his zone. */
   clockOf: (t: Date) => number;
   sleepAt: AndamentoData | null;
-  creatine: { level: number; at: AndamentoData } | null;
-  goal: { v: string; w: string; at?: AndamentoData | null } | null;
+  creatine: { level: number; at: AndamentoData; trend?: TrendData } | null;
+  goal: { v: string; w: string; trend?: TrendData | null } | null;
   cost: string | null;
-  costAt?: AndamentoData | null;
+  costTrend?: TrendData | null;
 }): SmallFactData[] {
   const facts: SmallFactData[] = [];
   const n = a.night;
@@ -148,6 +149,7 @@ export function smallFactsOf(a: {
       // its trend after «scorte» (round 6), the number is the tile's own
       w: a.creatine.at.say ? "scorte · " + a.creatine.at.say : "scorte",
       at: a.creatine.at,
+      ...(a.creatine.trend ? { trend: a.creatine.trend } : {}),
     });
   // grown, the goal is the weight's trend with the waist, the cost its days (Q-241 (a))
   if (a.goal)
@@ -157,7 +159,7 @@ export function smallFactsOf(a: {
       glyph: { fam: "body", kind: "weight" },
       v: a.goal.v,
       w: a.goal.w,
-      ...(a.goal.at ? { at: a.goal.at } : {}),
+      ...(a.goal.trend ? { trend: a.goal.trend } : {}),
     });
   if (a.cost)
     facts.push({
@@ -166,7 +168,7 @@ export function smallFactsOf(a: {
       glyph: { fam: "money" },
       v: a.cost,
       w: "costo",
-      ...(a.costAt ? { at: a.costAt } : {}),
+      ...(a.costTrend ? { trend: a.costTrend } : {}),
     });
   return facts;
 }
@@ -187,7 +189,7 @@ export function dayCardOf(a: {
   night: DayItem | null;
   nights: readonly { day: IsoDate; start: Date; end: Date }[];
   sleepAt: AndamentoData | null;
-  creatine: { level: number; at: AndamentoData } | null;
+  creatine: { level: number; at: AndamentoData; trend?: TrendData } | null;
   /** The weight goal: its progress, the weigh-ins and the waist (grown: their trend, Q-241 (a)). */
   goal: {
     progress: { now: number; target: number };
@@ -233,17 +235,17 @@ export function dayCardOf(a: {
       ? {
           v: F.n(g.progress.now, 1) + " → " + F.num(g.progress.target, "kg"),
           w: g.goal.by ? "entro il " + F.date(g.goal.by) : "obiettivo",
-          at:
+          trend:
             weightTrend(
               g.series.filter((w) => w.day <= a.date),
               { value: g.goal.value!, since: g.goal.since, by: g.goal.by },
               a.date,
               g.waist.map((w) => ({ day: w.day, cm: w.n })),
-            )?.at ?? null,
+            )?.trend ?? null,
         }
       : null,
     cost: a.cost,
-    costAt: a.costDays.length
+    costTrend: a.costDays.length
       ? costTrend(
           a.costDays
             .filter((d) => d.day > addDays(a.date, -14))

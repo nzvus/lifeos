@@ -14,11 +14,11 @@ import {
   waterBox,
   waterGrown,
   weighGrown,
-  weightTrend,
   sleepGrown,
   weighScore,
   type ScoreContext,
 } from "./score";
+import { weightTrend } from "./weight-trend";
 import { valueRefOf } from "./value";
 import { addDays } from "@/core/engines/time";
 
@@ -486,6 +486,25 @@ describe("a weigh-in is its instrument (§277; ATT-28/29, VIS-111)", () => {
       weightTrend(ctx.weighings!, ctx.weightGoal!, ctx.date, waist.slice(0, 1))!.at
         .levels[0]!.panels[0],
     ).not.toHaveProperty("second");
+  });
+
+  it("on Trend (Q-250 (a)): peso with the goal a band, vita dashed, now → goal at the head", () => {
+    const days = ctx
+      .weighings!.filter((w) => w.day > addDays(ctx.date, -28) && w.day <= ctx.date)
+      .map((w) => w.day);
+    const waist = [
+      { day: days[0]!, cm: 86 },
+      { day: days.at(-1)!, cm: 84.5 },
+    ];
+    const t = weightTrend(ctx.weighings!, ctx.weightGoal!, ctx.date, waist)!;
+    const tr = t.trend!;
+    expect(tr.days).toEqual(days);
+    expect(tr.lines.map((l) => l.key)).toEqual(["peso", "vita"]);
+    expect(tr.lines[1]!.dashed).toBe(true);
+    expect(tr.lines[0]!.band).toEqual([ctx.weightGoal!.value, ctx.weightGoal!.value]);
+    expect(tr.head!.value).toMatch(/^\d+,\d → \d+,\d$/);
+    expect(tr.head!.unit).toBe("kg");
+    expect(tr.glyph).toEqual({ fam: "body", kind: "weight" });
   });
 
   it("without a goal it stays the box it was", () => {

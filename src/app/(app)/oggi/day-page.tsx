@@ -103,6 +103,7 @@ import {
   caffeineDoses,
   intakeDose,
   creatineDose,
+  creatineTrend,
   withCompounds,
   type CompoundContext,
 } from "@/features/day/compounds";
@@ -477,7 +478,13 @@ export async function DayPage({
     night,
     nights,
     sleepAt: night ? (sleepGrown(night, items, sctx)?.at ?? null) : null,
-    creatine: creatine ? { level: creatine.stores, at: creatineDose(creatine).at } : null,
+    creatine: creatine
+      ? {
+          level: creatine.stores,
+          at: creatineDose(creatine).at,
+          trend: creatineTrend(creatine, date),
+        }
+      : null,
     goal:
       progress && goal
         ? { progress, goal, series, waist: numbers["waistCm"] ?? [] }
