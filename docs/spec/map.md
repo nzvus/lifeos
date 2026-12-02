@@ -5,12 +5,12 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **39** · screen components outside the kit: **95** · kit pieces: **81**
+- routes: **39** · screen components outside the kit: **95** · kit pieces: **82**
 - components that take input (a form, a field): **37**
 - components where a quantity, a time or a date is typed: **16**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **18**
 - components with an inline `style`: **7**
-- kit pieces no screen uses: **17** · components no route reaches: **0**
+- kit pieces no screen uses: **18** · components no route reaches: **0**
 
 ## 1. Where a quantity, a time or a date is typed
 One row per component. The target is one way to type each of them (VIS-86, PAT-13, PAT-61).
@@ -194,6 +194,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `ClockPicker` | 2 | app/(app)/kit/clock-sample.tsx, features/day/EntryRow.tsx |
 | `Confirm` | 2 | features/gallery/Pieces.tsx, features/training/Gym.tsx |
 | `DayHero` | 2 | app/(app)/kit/andamento-sample.tsx, app/(app)/oggi/day-page.tsx |
+| `DayHeroLead` | 2 | app/(app)/kit/rings-sample.tsx, app/(app)/oggi/day-page.tsx |
 | `DayPart` | 2 | features/day/Timeline.tsx, app/(app)/kit/page.tsx |
 | `Dock` | 2 | app/(app)/kit/dock-sample.tsx, features/day/DayDock.tsx |
 | `Elenco` | 2 | app/(app)/[area]/piano/piano-list.tsx, features/gallery/Pieces.tsx |
@@ -214,7 +215,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `ContextLine` | 1 | features/gallery/Pieces.tsx |
 | `Cube` | 1 | app/(app)/kit/andamento-sample.tsx |
 | `DateNav` | 1 | app/(app)/oggi/day-page.tsx |
-| `DayHeroLead` | 1 | app/(app)/oggi/day-page.tsx |
 | `EntryHeader` | 1 | features/gallery/Pieces.tsx |
 | `FasciaBar` | 1 | features/gallery/Pieces.tsx |
 | `Forms` | 1 | app/(app)/kit/page.tsx |
@@ -235,6 +235,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `DoneDay` | 0 | **no screen** (inside the kit only, or unused) |
 | `Fascia` | 0 | **no screen** (inside the kit only, or unused) |
 | `FitLine` | 0 | **no screen** (inside the kit only, or unused) |
+| `KcalTile` | 0 | **no screen** (inside the kit only, or unused) |
 | `MacroBar` | 0 | **no screen** (inside the kit only, or unused) |
 | `MiniVoto` | 0 | **no screen** (inside the kit only, or unused) |
 | `Recurrence` | 0 | **no screen** (inside the kit only, or unused) |

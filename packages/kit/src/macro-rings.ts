@@ -4,10 +4,11 @@
  *
  * A ring per macro: its parts along it (by kinds, or by foods / pasti), what is planned after them
  * a lighter part, the range («ottimo», the good zone) a thin arc outside, the number in its zone's
- * colour. The band's bar: the four macros joined, each slot as wide as its kcal (grams × kcal per
- * gram), so one pixel is the same kcal in every slot; the parts and the range on that scale.
+ * colour. The band's bar: the four macros joined, each piece as wide as its kcal (`bandSlots`),
+ * the parts filling it, its zones ruler its bottom strip (`zoneStrip`).
  * The morph between them maps a gram to both places and moves each point from one to the other.
  */
+import { F } from "./format";
 import {
   KCAL_PER_G,
   KINDS,
@@ -137,25 +138,66 @@ export type Slot = {
   /** Left edge and width in px. */
   x: number;
   w: number;
-  /** px per gram: the same kcal per px in every slot. */
+  /** Grams the piece spans: the eaten or the range's top, whichever is more, with a margin. */
+  g: number;
+  /** px per gram inside the piece. */
   k: number;
 };
 
+/** No piece narrower than this share of the bar, so its icon and number fit (fibre's grams). */
+export const MIN_SHARE = 0.11;
+
 /**
- * The band's bar: each macro a slot as wide as the kcal of its grams or of its range's top,
- * whichever is more (room to see what is left), `gap` px between slots, `W` px in all.
+ * The band's bar (W-46 round 9, his 2 Dec photo of A, approved under Q-214): the four macros
+ * joined, each piece as wide as the kcal of its eaten or of its range's top, whichever is more,
+ * with 4 % to spare; a piece under `MIN_SHARE` is held there and the others share the rest by
+ * kcal (the scale bends only for it, fibre). `gap` px between pieces, `W` px in all.
  */
-export function barSlots(rings: readonly Ring[], W: number, gap = 4): Slot[] {
-  const room = rings.map((r) => Math.max(r.v, r.hi ?? r.lo ?? 0) * KCAL_PER_G[r.key]);
-  const total = room.reduce((a, x) => a + x, 0) || 1;
+export function bandSlots(rings: readonly Ring[], W: number, gap = 3): Slot[] {
+  const grams = rings.map((r) => Math.max(r.v, r.hi ?? r.lo ?? r.v) * 1.04 || 1);
+  const kcal = rings.map((r, i) => grams[i]! * KCAL_PER_G[r.key]);
+  const total = kcal.reduce((a, x) => a + x, 0) || 1;
+  const raw = kcal.map((x) => x / total);
+  const small = raw.map((x) => x < MIN_SHARE);
+  const held = small.filter(Boolean).length * MIN_SHARE;
+  const rest = raw.reduce((a, x, i) => a + (small[i] ? 0 : x), 0) || 1;
+  const share = raw.map((x, i) => (small[i] ? MIN_SHARE : (x / rest) * (1 - held)));
   const free = Math.max(0, W - gap * (rings.length - 1));
   let x = 0;
   return rings.map((r, i) => {
-    const w = (room[i]! / total) * free;
-    const grams = room[i]! / KCAL_PER_G[r.key];
-    const s = { key: r.key, x: r2(x), w: r2(w), k: grams > 0 ? w / grams : 0 };
+    const w = share[i]! * free;
+    const s = { key: r.key, x: r2(x), w: r2(w), g: r2(grams[i]!), k: w / grams[i]! };
     x += w + gap;
     return s;
+  });
+}
+
+export type Stretch = {
+  /** Share of the piece, 0–1. */
+  w: number;
+  level: HeatLevel;
+  /** The value is in this stretch: drawn bright. */
+  on: boolean;
+};
+
+/**
+ * A piece's zones ruler (VIS-52) as its bottom strip (his 2 Dec on Q-212: «più attaccate alla
+ * tile, più uniformi, non barre staccate»): the piece's own scale split where the zones change,
+ * each stretch its zone; the one the value is in `on`. Zones past the piece's end are cut.
+ */
+export function zoneStrip(
+  zones: readonly { from: number; level: HeatLevel }[] | undefined,
+  v: number,
+  g: number,
+): Stretch[] {
+  const z = (zones ?? []).filter((q) => q.from < g);
+  return z.map((q, j) => {
+    const to = Math.min(z[j + 1]?.from ?? g, g);
+    return {
+      w: r2((to - q.from) / g),
+      level: q.level,
+      on: v >= q.from && (v < to || j === z.length - 1),
+    };
   });
 }
 
@@ -207,3 +249,25 @@ export function morphPath(
   }
   return "M" + pts.join(" L");
 }
+
+/** The ring's stroke and the gap between parts (px). */
+export const SW = 7;
+export const GAP_PX = 2.5;
+
+export const WORD = {
+  protein: "Proteine",
+  carbs: "Carboidrati",
+  fat: "Grassi",
+  fiber: "Fibre",
+};
+
+export const partClass = (q: RingPart) =>
+  "k-ring-part" + (q.dim ? " dim" : "") + (q.planned ? " plan" : "");
+
+/** A ring's range in words; a floor only (a meal's protein): «≥ 53», never «53–…». */
+export const range = (r: Ring) =>
+  r.lo == null
+    ? ""
+    : r.hi != null
+      ? `${F.n(r.lo, 0)}–${F.n(r.hi, 0)}`
+      : `≥ ${F.n(r.lo, 0)}`;

@@ -713,7 +713,7 @@ export async function DayPage({
           data={dayByMeal(whole.nutrients, items, kinds, (i) => present(i).title)}
           anchor="oggi-giorno"
           label="Il giorno"
-          lead={<DayHeroLead d={hero} />}
+          lead={<DayHeroLead score={score ?? null} kcal={whole.nutrients.kcal} />}
           sky={skyStyle(nowMinute)}
         />
       )}

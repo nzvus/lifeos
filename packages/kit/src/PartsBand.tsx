@@ -2,19 +2,21 @@
 /**
  * A whole's band at the top of the page (his 21 Nov, §146, §150): once its own card has scrolled
  * above the screen, the whole shrinks to one row of four full bars — the meal box's look, each
- * part a piece of each bar (since W-46, 2 Dec: one `MacroBar`, the four joined) — and lights the part whose box is nearest the top under it (the
- * boxes say their key with `data-part`). A tap goes back to the card. It takes no room in the
+ * part a piece of each bar (since W-46, 2 Dec: one `MacroBar`, the four joined) — and lights the
+ * part whose box is nearest the top under it (the boxes say their key with `data-part`). A tap
+ * goes back to the card. It takes no room in the
  * page: a sticky line of no height holds it (the backdrop's way). The kit knows no type (PAT-81).
  * With `lead` and `sky` it is the whole's own card shrunk (his §267 (c), «quando scorre deve
- * rimanere in alto»): the card's sky behind it and its head (the voto, the kcal) before the bars —
+ * rimanere in alto»): the card's sky behind it and its head (the voto, the kcal) over the bar —
  * one piece that stays on top, not a second one.
  */
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { MacroBar } from "./MacroRings";
+import { MacroBar } from "./MacroBar";
 import type { NutrientsData } from "./nutrient-rows";
 
-/** The band's height under which a part counts as «at the top» (px). */
-const BAND = 64;
+/** The band's height under which a part counts as «at the top» (px; two rows since W-46 round 9:
+ * 83 px measured at 360 and 320). */
+const BAND = 84;
 
 export function PartsBand({
   data,
@@ -31,7 +33,7 @@ export function PartsBand({
   label: string;
   /** Shown from the start (the gallery's photo), before any scroll. */
   startShown?: boolean;
-  /** The card's head, shrunk (`DayHeroLead`), before the bars. */
+  /** The card's head, shrunk (`DayHeroLead`), the row over the bar. */
   lead?: ReactNode;
   /** The card's sky (`skyStyle`), so the band reads as the same piece. */
   sky?: CSSProperties;
@@ -76,23 +78,18 @@ export function PartsBand({
         aria-hidden={!shown}
         {...(shown ? {} : { inert: true })}
       >
-        <div className="k-band-row">
-          {lead && (
-            <button type="button" className="k-band-lead" onClick={back}>
-              {lead}
-            </button>
-          )}
-          {/* the four macros joined in one bar, each pasto a part, the one in view lit; the
-              bar unrolls from four rings as the band comes (W-46, his Q-208 (4)–(5)) */}
-          <button
-            type="button"
-            className="k-band-bar"
-            onClick={back}
-            aria-label={label + ": torna alla scheda"}
-          >
-            <MacroBar data={data} by="foods" lit={lit} open={shown} />
-          </button>
-        </div>
+        {/* one button, the whole band: a tap goes back to the card (two rows, W-46 round 9: the
+            card's head shrunk, then the four macros joined across the width, each pasto a part,
+            the one in view lit; the bar unrolls from four rings as the band comes, Q-208 (5)) */}
+        <button
+          type="button"
+          className="k-band-in"
+          onClick={back}
+          aria-label={label + ": torna alla scheda"}
+        >
+          {lead}
+          <MacroBar data={data} by="foods" lit={lit} open={shown} />
+        </button>
       </div>
     </div>
   );

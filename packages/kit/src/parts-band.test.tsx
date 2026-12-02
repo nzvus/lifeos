@@ -22,6 +22,9 @@ describe("PartsBand (PAT-102; his §146, §150: the day shrunk to a band at the 
     expect(html).toContain('class="k-bandline"');
     expect(html).toContain('class="k-band"');
     expect(html).toContain('aria-hidden="true"');
+    // rolled up: the four rings, not the bar
+    expect(html).toContain("k-mbar-morph");
+    expect(html).not.toContain("k-mbar-part");
   });
 
   it("shown, the macros joined in one bar (W-46), each pasto a piece, a tap back to the card", () => {
@@ -31,7 +34,9 @@ describe("PartsBand (PAT-102; his §146, §150: the day shrunk to a band at the 
     expect(html).toContain('class="k-band on"');
     expect(html).toContain('aria-label="Il giorno"');
     expect(html.match(/class="k-mbar"/g)).toHaveLength(1);
-    expect(html.match(/class="k-ring-part"/g)).toHaveLength(2);
+    // shown at once (the gallery): the bar itself, no rings left mid-morph
+    expect(html.match(/class="k-mbar-part"/g)).toHaveLength(2);
+    expect(html).not.toContain("k-mbar-morph");
     expect(html).toContain('aria-label="Il giorno: torna alla scheda"');
   });
 });

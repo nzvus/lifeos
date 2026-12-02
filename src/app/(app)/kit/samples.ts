@@ -593,6 +593,8 @@ const zonesOf = (lo: number, hi: number) => [
 
 /** A day for `MacroRings`: zones, kinds and a plan (W-46, his 30 Nov's numbers). */
 export const RINGS_SAMPLE = {
+  // the day's kcal for the band's tile: eaten + planned against the target (W-46 round 8)
+  kcal: { v: 1691, planned: 200, t: 2205, zones: zonesOf(1985, 2425) },
   macros: [
     {
       key: "protein" as const,

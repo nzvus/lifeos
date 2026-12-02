@@ -52,3 +52,8 @@ VIS-52, VIS-90; kit `Nutrients.tsx` (`NutrientsL0`, the box's inline cells), `nu
 - *«ap yc», 2 Dec:* the band refused → round 6 drawn as scratch (A, B, C), Q-210 with B as the pick;
   nothing built on it. The rings' range row dropped where no macro has a range (an empty tile, rule 04;
   undo: revert the `ranged` lines in `MacroRings.tsx`). Gallery photos «banda» taken from CI's run.
+- *Build of rounds 7b and 9, 2 Dec:* `MacroBar` its own file, `useMisuraHold` shared by a cell and
+  a ring (the copy jscpd found); `DayHeroLead` derives the kcal tile from `NutrientsData` (the day
+  page stays at 800 lines); the gallery's band shows its head (frame 84 px). The bar's parts are
+  HTML pieces over the rings' SVG morph, which fades out over its last third (undo: the old
+  SVG-only `MacroBar` in git).

@@ -33,33 +33,32 @@ const entry = { fam: "food", title: "Porridge", value: "310 kcal" };
 const open = () =>
   renderToStaticMarkup(<MealBox entry={entry} data={data} slots={[]} startOpen />);
 
-describe("MealBox (PAT-102; his §146: the meal's level only, full bars, arrows)", () => {
+describe("MealBox (PAT-102; his §146: the meal's level only; W-46 the rings)", () => {
   it("shut it is a row with its strip: no bars", () => {
     const shut = renderToStaticMarkup(<MealBox entry={entry} data={data} slots={[]} />);
     expect(shut).toContain("Porridge");
     expect(shut).not.toContain("k-mcell");
   });
 
-  it("open: the macros on one row, once, no energy line (the head says it)", () => {
+  it("open: the macros as rings on one row, once, no energy line (the head says it; W-46)", () => {
     const html = open();
-    expect(html.match(/class="k-mcell"/g)).toHaveLength(2);
+    expect(html.match(/class="k-ring"/g)).toHaveLength(2);
     expect(html).not.toContain('class="k-mrow"');
     expect(html).not.toContain("2.000");
   });
 
-  it("each bar is full: its parts' proportions only, no target mark, no ruler", () => {
+  it("each ring: its parts fill the eaten in order; the range arc only where a zone judges it", () => {
     const html = open();
-    const a = html.indexOf('class="k-mcell"');
-    const cell = html.slice(a, html.indexOf('class="k-mcell"', a + 1));
-    const widths = [...cell.matchAll(/width:([\d.]+)%/g)].map((m) => Number(m[1]));
-    expect(widths.reduce((x, y) => x + y, 0)).toBeCloseTo(100, 0);
-    expect(cell).not.toContain("k-mark");
-    expect(cell).not.toContain("k-zrule");
+    // protein 17 g: Fiocchi 8 + Latte 9, two parts; carbs two parts; one range (protein ≥ 15)
+    expect(html.match(/class="k-ring-part"/g)).toHaveLength(4);
+    expect(html.match(/class="k-ring-range"/g)).toHaveLength(1);
+    expect(html).toContain("≥ 15");
   });
 
-  it("each number has its verdict's arrow: ⇈ «ottimo»; – where nothing judges it", () => {
+  it("each number in its zone's colour (VIS-52): «ottimo» lit; – where nothing judges the kcal", () => {
     const html = open();
-    expect(html).toContain('class="k-verdict good" role="img" aria-label="ottimo"');
+    expect(html).toMatch(/class="k-ring-sq ok" style="[^"]*--band:var\(--heat-good\)/);
+    expect(html).toMatch(/class="k-ring-sq" style="[^"]*--band:var\(--ink\)/);
     expect(html).toContain('class="k-verdict none"');
   });
 
@@ -107,22 +106,46 @@ describe("MealBox shut (VIS-43, his §185): the voto's number over its own mini 
   });
 });
 
-describe("Nutrients' misure (PAT-105, his §184, §219): a picked one says its share, no name", () => {
-  it("each misura carries its word and share of the kcal, never its name (the icon says it)", () => {
-    const html = renderToStaticMarkup(
+describe("A box's misure (W-46 round 7b, Q-211, Q-213 (a); VIS-50, PAT-13)", () => {
+  const head = (props: { picked?: string | null; edit?: boolean }) =>
+    renderToStaticMarkup(
       <Nutrients
-        data={data}
+        data={{
+          ...data,
+          limits: [
+            { key: "sugars", v: 6.7, t: 50 },
+            { key: "sat", v: 3.9, t: 20 },
+            { key: "salt", v: 0.3, t: 5 },
+          ],
+        }}
         part="main"
         chips={false}
         inline
-        picked="protein"
+        picked={props.picked ?? null}
         onPick={() => {}}
+        {...(props.edit ? { edit: { save: async () => null } } : {})}
       />,
     );
-    expect(html).toContain('class="k-mcell picked wide"');
-    expect(html).not.toContain("k-mname");
+  it("the kcal first, one line; then the macros as rings, never as cells; no name (the icon says it)", () => {
+    const html = head({});
+    expect(html.indexOf("k-nkcal")).toBeLessThan(html.indexOf("k-rings"));
+    expect(html.match(/class="k-ring"/g)).toHaveLength(2);
+    expect(html).not.toMatch(/class="k-mcell[^"]*"[^>]*aria-label="Proteine/);
     expect(html).not.toContain(">Proteine<");
-    expect(html).toMatch(/\d+ % kcal/);
+  });
+  it("a ring tapped picks its macro (pressed), the others not", () => {
+    const html = head({ picked: "protein" });
+    expect(html).toMatch(/<button[^>]*class="k-ring-sq[^"]*"[^>]*aria-pressed="true"/);
+    expect(html.match(/aria-pressed="false"/g)?.length).toBeGreaterThan(0);
+  });
+  it("zuccheri, saturi and sale are cells of their own, no «/» under a macro", () => {
+    const html = head({});
+    expect(html.match(/class="k-mcell salt/g)).toHaveLength(3);
+    expect(html).not.toContain('k-meta k-nowrap">/');
+  });
+  it("held, a ring edits its number where it is (only when the box lets him)", () => {
+    expect(head({ edit: true })).toMatch(/<button[^>]*class="k-ring-sq[^"]*k-hold/);
+    expect(head({})).not.toMatch(/class="k-ring-sq[^"]*k-hold/);
   });
 });
 

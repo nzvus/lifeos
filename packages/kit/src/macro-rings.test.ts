@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barSlots, macroRings, morphPath, onRing } from "./macro-rings";
+import { bandSlots, macroRings, morphPath, onRing, zoneStrip } from "./macro-rings";
 import type { NutrientsData } from "./nutrient-rows";
 
 const zones = (lo: number, hi: number) => [
@@ -73,17 +73,37 @@ describe("MacroRings (VIS-50, VIS-52; W-46 Q-209 (a))", () => {
   });
 });
 
-describe("MacroBar (VIS-50; W-46 Q-208 (4)–(5))", () => {
-  it("each slot as wide as its kcal: one px is the same kcal in every slot", () => {
+describe("MacroBar (VIS-50, VIS-52; W-46 round 9, Q-212, Q-214)", () => {
+  it("round 9: each piece as wide as the kcal of its eaten or its range's top; none under 11 %", () => {
     const rings = macroRings(DAY);
-    const s = barSlots(rings, 304, 4);
-    // room in kcal: protein max(130,169)×4, carbs 331×4, fat 86×9, fibre 0
-    const kcalPerPx = (i: number, g: number, kpg: number) => (g * kpg) / s[i]!.w;
-    expect(kcalPerPx(0, 169, 4)).toBeCloseTo(kcalPerPx(1, 331, 4), 1);
-    expect(kcalPerPx(0, 169, 4)).toBeCloseTo(kcalPerPx(2, 86, 9), 1);
-    expect(s[3]!.w).toBe(0);
-    // the slots and their gaps fill the width
-    expect(s[2]!.x + s[2]!.w).toBeCloseTo(304 - 4, 0);
+    const s = bandSlots(rings, 309, 3);
+    // spans in grams, 4 % to spare: protein max(130,169), carbs 331, fat 86; fibre empty → 1 g
+    expect(s.map((x) => x.g)).toEqual([175.76, 344.24, 89.44, 1]);
+    // fibre is held at 11 % of the 300 px free; the others share the rest by kcal
+    expect(s[3]!.w).toBe(33);
+    const kcalPerPx = (i: number, kpg: number) => (s[i]!.g * kpg) / s[i]!.w;
+    expect(kcalPerPx(0, 4)).toBeCloseTo(kcalPerPx(1, 4), 2);
+    expect(kcalPerPx(0, 4)).toBeCloseTo(kcalPerPx(2, 9), 2);
+    // the pieces and their gaps fill the width (rounded to 0,01 px); px per gram inside each
+    expect(s[3]!.x + s[3]!.w).toBeCloseTo(309, 2);
+    expect(s[1]!.k * s[1]!.g).toBeCloseTo(s[1]!.w, 2);
+  });
+
+  it("VIS-52: the zones ruler is the piece's bottom strip, the stretch the value is in on", () => {
+    // carbs: 235 g in a piece of 344 g, zones 0 fair · 248 good · 331 fair
+    const z = zoneStrip(DAY.macros[1]!.zones, 235, 344);
+    expect(z.map((x) => [x.level, x.on])).toEqual([
+      ["fair", true],
+      ["good", false],
+      ["fair", false],
+    ]);
+    expect(z.reduce((a, x) => a + x.w, 0)).toBeCloseTo(1, 2);
+    // a zone past the piece's end is cut; the last stretch holds a value past every edge
+    expect(zoneStrip(DAY.macros[1]!.zones, 400, 300).map((x) => x.on)).toEqual([
+      false,
+      true,
+    ]);
+    expect(zoneStrip(undefined, 10, 20)).toEqual([]);
   });
 
   it("the morph starts on the ring and ends on the bar", () => {
