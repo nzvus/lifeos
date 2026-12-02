@@ -15,6 +15,7 @@ import { DayHours, type DayHoursData } from "./DayHours";
 import { SmallFacts, type SmallFactData } from "./SmallFact";
 import { WeatherTile } from "./WeatherTile";
 import { RingBar } from "./RingBar";
+import { DayCard, type DayCardData } from "./DayCard";
 import type { NutrientsData } from "./nutrient-rows";
 
 const E: EnergyData = {
@@ -288,5 +289,55 @@ describe("RingBar: a ring grown into its bar (VIS-50, VIS-52)", () => {
     expect(h).toContain("110");
     expect(h.match(/k-mbar-strip/g)).toHaveLength(1);
     expect(renderToStaticMarkup(<RingBar data={D} k="alcol" />)).toBe("");
+  });
+});
+
+describe("DayCard: the day's card without levels (VIS-70, VIS-75, PRD-23; W-47 task 4)", () => {
+  const D: NutrientsData = {
+    macros: [
+      { key: "protein", v: 110 },
+      { key: "carbs", v: 235 },
+      { key: "fat", v: 52 },
+      { key: "fiber", v: 30 },
+    ],
+  };
+  const card = (over: Partial<DayCardData> = {}) =>
+    renderToStaticMarkup(
+      <DayCard
+        d={{
+          title: "Il giorno",
+          now: null,
+          score: null,
+          energy: E,
+          hours: null,
+          nutrients: D,
+          facts: [
+            { key: "cost", draw: { kind: "none" }, v: "≈ 4,60 €", w: "costo del giorno" },
+          ],
+          ...over,
+        }}
+        hoursHead={<i className="head" />}
+        rest={<i className="rest" />}
+      />,
+    );
+  it("round 6's order at rest: head, the two bars as one tap, the rings, the facts, the rest; no levels", () => {
+    const h = card({ weather: { sky: "rain", temp: "7°", word: "Pioggia" } });
+    const at = (s: string) => h.indexOf(s);
+    expect(at("k-dc-head")).toBeGreaterThan(-1);
+    expect(at("k-wxt")).toBeGreaterThan(at("k-dc-head"));
+    expect(at("k-dc-hit")).toBeGreaterThan(at("k-wxt"));
+    expect(at("k-rings")).toBeGreaterThan(at("k-dc-hit"));
+    expect(at("k-sfacts")).toBeGreaterThan(at("k-rings"));
+    expect(at('class="rest"')).toBeGreaterThan(at("k-sfacts"));
+    // the hours and their head only once the bars are tapped; no level dots
+    expect(h).toContain('aria-expanded="false"');
+    expect(h).not.toContain('class="head"');
+    expect(h).not.toContain("k-lv");
+    // the weather's clouds behind the whole card
+    expect(h).toContain("k-dh-wx rain");
+  });
+  it("a fact with nothing to grow into is a plain tile, not a button", () => {
+    const h = card();
+    expect(h).toContain('<span class="k-sfact"><b>≈ 4,60 €</b>');
   });
 });

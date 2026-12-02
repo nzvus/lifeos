@@ -7,10 +7,16 @@
    `day-hours.ts`; the eaten as logged steps, no absorption curve — §3 fault 4), `RingBar`,
    `SmallFacts` (`SleepDial`, the fill), `WeatherTile` (2 Dec, `day-card.test.tsx`, gallery
    `#giorno-pezzi`; photos `LIFEOS/review/2026-12-02/w47k/`). Not in the card yet: task 4.
-4. [ ] The card without levels; the band. Its data built: `features/day/day-energy.ts` (`dayEnergy`: the
-   bar's pieces = the hours' `DAY_TAGS` at the day's end; planned sessions on «allenamento»), tested.
-   Waits on Q-233 (where the levels' cost, goal line and «Ricalcola la settimana» go).
+4. [x] The card without levels (2 Dec, his Q-236…Q-239 answer: «non hai applicato le modifiche alla
+   scheda del giorno… dove sono?»): kit `DayCard` (round 6's order: head with `WeatherTile`, voto,
+   `EnergyBars` → `DayHours` with «La settimana in Andamento ›» and «Ricalcola» at their head, rings →
+   `RingBar`, `SmallFacts`), `features/day/day-card.ts` (pasti, lanes by family, the facts: sonno with
+   his usual band and its text tile, creatina «scorte · trend», goal and cost plain, Q-233 (a)); the
+   caffeine line at EFSA's 50 mg at bed (`BED_OK_MG`, dossier §4); `day-hero.ts`, `DayEnergy.tsx`,
+   `day-curve.ts`, `goal-line.ts` removed (their content is in the pieces). Photos
+   `LIFEOS/review/2026-12-02/w47t4/` against `w47r6`. Not yet: the band (fault 9), goal and cost
+   growing (Q-233: weight chart, rows; Q-237's € fill), the goal's pace words.
 5. [ ] The timeline's sonno and creatina boxes.
 6. [ ] Photos 360/320 (30 Nov + a running fixture day) against round 6; `verify`.
-7. [ ] The micros: the sheet of 6–8 families on his 30 Nov (Q-228 (a)), his pick, then its slice.
+7. [ ] The micros: picked 2 Dec (Q-236): C «Skyline», sideways when it does not fit, tapped B «Etichetta»; replaces the limits/micros rows still under the facts.
 8. [ ] Its own change: the absorption model (sources read first).

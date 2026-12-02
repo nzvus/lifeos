@@ -1,4 +1,11 @@
-import { DayHours, EnergyBars, RingBar, SmallFacts, WeatherTile } from "@lifeos/kit";
+import {
+  DayCard,
+  DayHours,
+  EnergyBars,
+  RingBar,
+  SmallFacts,
+  WeatherTile,
+} from "@lifeos/kit";
 import type { DayHoursData, EnergyData, SmallFactData } from "@lifeos/kit";
 import { RINGS_SAMPLE } from "./samples";
 
@@ -218,6 +225,22 @@ export function DayCardSample() {
       <DayHours d={HOURS} e={ENERGY} />
       <h3>Sonno e creatina</h3>
       <SmallFacts facts={FACTS} />
+      <h3>La scheda intera, senza livelli</h3>
+      <DayCard
+        d={{
+          title: "Il giorno",
+          now: 13 * 60,
+          weather: { sky: "partly", temp: "7°", word: "Quasi sereno" },
+          score: null,
+          energy: ENERGY,
+          hours: HOURS,
+          nutrients: RINGS_SAMPLE,
+          facts: [
+            ...FACTS,
+            { key: "cost", draw: { kind: "none" }, v: "≈ 4,60 €", w: "costo del giorno" },
+          ],
+        }}
+      />
     </section>
   );
 }

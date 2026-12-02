@@ -21,7 +21,9 @@ export type FactDraw =
       /** Enough sleep: the night in the good colour. */
       ok: boolean;
     }
-  | { kind: "fill"; level: number };
+  | { kind: "fill"; level: number }
+  /** A number and its word only (the goal, the cost: Q-233 (a)). */
+  | { kind: "none" };
 
 export type SmallFactData = {
   key: string;
@@ -31,7 +33,8 @@ export type SmallFactData = {
   w: string;
   /** Grown: its words at the left (sonno), and its andamento. */
   text?: { name: string; value: string; lines: string[] };
-  at: AndamentoData;
+  /** Grown: its andamento; none, it does not grow. */
+  at?: AndamentoData;
 };
 
 const C = 22;
@@ -69,6 +72,14 @@ export function SleepDial({ s }: { s: Extract<FactDraw, { kind: "dial" }> }) {
 
 function Shut({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
   const fill = f.draw.kind === "fill";
+  // nothing to grow into: the tile only says its number and its word
+  if (!f.at)
+    return (
+      <span className="k-sfact">
+        <b>{f.v}</b>
+        <span>{f.w}</span>
+      </span>
+    );
   return (
     <button
       type="button"
@@ -78,7 +89,7 @@ function Shut({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
     >
       {f.draw.kind === "dial" ? (
         <SleepDial s={f.draw} />
-      ) : (
+      ) : f.draw.kind === "none" ? null : (
         <span
           className="k-sfact-liquid"
           style={{
@@ -94,6 +105,7 @@ function Shut({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
 }
 
 function Grown({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
+  if (!f.at) return null;
   return (
     // without its text tile, a tap anywhere on it shuts it (round 6)
     <div
@@ -101,7 +113,12 @@ function Grown({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
       onClick={f.text ? undefined : onTap}
     >
       {f.text && (
-        <button type="button" className="k-sfact txt" aria-expanded={true} onClick={onTap}>
+        <button
+          type="button"
+          className="k-sfact txt"
+          aria-expanded={true}
+          onClick={onTap}
+        >
           <span className="nm">{f.text.name}</span>
           <b>{f.text.value}</b>
           {f.text.lines.map((l) => (
@@ -122,7 +139,7 @@ export function SmallFacts({ facts }: { facts: SmallFactData[] }) {
   const [open, setOpen] = useState<string | null>(null);
   if (facts.length === 0) return null;
   const tog = (k: string) => setOpen((o) => (o === k ? null : k));
-  const grown = facts.find((f) => f.key === open);
+  const grown = facts.find((f) => f.key === open && f.at);
   // grown: it first at full width, the others under it at full width
   const rest = facts.filter((f) => f !== grown);
   return (

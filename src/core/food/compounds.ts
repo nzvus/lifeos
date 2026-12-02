@@ -49,6 +49,8 @@ export const LAST_COFFEE_H = 9;
 export const LAST_STRONG_H = 13;
 /** A dose above this is judged as a pre-workout's (the 13-hour rule). */
 export const STRONG_MG = 150;
+/** Caffeine still in body at bedtime that leaves sleep alone (EFSA; dossiers/compounds.md §4: < 50 good). */
+export const BED_OK_MG = 50;
 /** EFSA 2015: a day and one dose for healthy adults. */
 export const DAY_MAX_MG = 400;
 export const DOSE_MAX_MG = 200;

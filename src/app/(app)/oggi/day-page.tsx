@@ -14,20 +14,17 @@
  */
 import { mealPortion } from "@/core/food/portion-day";
 import { readUsualShares } from "@/core/food/portion-read";
-import { dayHero } from "@/features/day/day-hero";
+import { dayCardOf } from "@/features/day/day-card";
 import { withWhy } from "./elenco/meal-box";
 import { notFound } from "next/navigation";
-import { Fragment } from "react";
 import {
   Box,
   DateNav,
   F,
-  Voto,
-  DayHero,
+  DayCard,
   DayHeroLead,
   skyStyle,
   Nutrients,
-  MacroRings,
   PageSwipe,
   PartsBand,
   weekOf,
@@ -65,7 +62,7 @@ import {
   weightProgress,
 } from "@/core/goals";
 import { ensureWeekTargets, mondayOf, plannedSessionCost } from "@/core/energy";
-import { burnText, dayNow, rowBurns, tuneOf, withSpend } from "@/features/day/burn";
+import { burnText, dayNow, rowBurns, tuneOf } from "@/features/day/burn";
 import { planTag, cycleWords, readDayPlans, writeDayPlan } from "@/core/plans";
 import { DayPlanBar } from "@/features/day/DayPlanBar";
 import { planRows } from "./plan-rows";
@@ -95,7 +92,6 @@ import {
   type ScoreContext,
 } from "@/features/day/score";
 import { choiceIds, valueRefOf } from "@/features/day/value";
-import { DayEnergy } from "@/features/day/DayEnergy";
 import { readPricedDay } from "@/features/day/priced";
 import { weekRhythm } from "@/features/day/rhythm";
 import { sessionGrown, type Grown } from "@/features/day/session-grown";
@@ -105,8 +101,8 @@ import { voceFace } from "@/features/day/voce-face";
 import { rowValue } from "@/features/day/voce-grown";
 import {
   caffeineDoses,
-  compoundsOf,
   intakeDose,
+  creatineDose,
   withCompounds,
   type CompoundContext,
 } from "@/features/day/compounds";
@@ -137,7 +133,6 @@ import {
   saveDockPins,
 } from "./[[...day]]/actions";
 import { DayClose } from "@/features/day/DayClose";
-import { goalLine } from "@/features/day/goal-line";
 import { AREA_HREF, areaOf, areaOfFam } from "@/features/places";
 import { areaHrefs } from "@/features/area-chips";
 import { costWords, entryCost, sumCosts } from "@/core/food/cost";
@@ -286,11 +281,9 @@ export async function DayPage({
   const whole = boxes.get(date) ?? null;
   // The day's spend on its kcal bar, as the balance (his W-14, Q-61 (a); bars-study §22.1).
   const at = dayNow(nowMinute, date, clock);
-  const spent = whole && withSpend(whole.nutrients, priced, at, plannedBurn, tune);
   const progress = goal
     ? weightProgress(series, { value: goal.value!, since: goal.since, by: goal.by }, date)
     : null;
-  const line = progress ? goalLine(progress, goal!.by) : null;
   const sctx: ScoreContext = {
     date,
     clock,
@@ -303,10 +296,6 @@ export async function DayPage({
   };
   // The creatine stores every day once taken in the window (FOOD-40): one narrow read.
   const creatine = await readCreatine(db, owner, date);
-  // A day with a dose says it on the dose's row; the others in «Il giorno».
-  const tookCreatine = items.some(
-    (i) => i.status === "done" && compoundsOf(i, kinds).creatine > 0,
-  );
   // Bedtime: the evening's sleep when logged on this day, else his usual (the
   // median of the 14 nights before, FOOD-40), else 23:30.
   const sleep = items.find(
@@ -480,17 +469,24 @@ export async function DayPage({
   // With something still planned, the day's end too: «previsto» alone read as a total
   // lower than what was already spent (his screenshot, 3 Nov).
   const wholeCost = food && plannedCost ? costOf("done", "planned") : null;
-  const hero = dayHero({
+  // The day's card (W-47 task 4): the two energy bars and their hours, the small facts.
+  const byMeal =
+    whole && dayByMeal(whole.nutrients, items, kinds, (i) => present(i).title);
+  const { card, facts } = dayCardOf({
+    byMeal: food ? byMeal : null,
     items,
     date,
     clock,
-    score,
-    targets,
-    nowMinute,
-    priced,
-    tune,
+    energy: { priced, now: at, planned: plannedBurn, tune, targets, doses: ctx.doses },
     night,
-    creatine,
+    nights,
+    sleepAt: night ? (sleepGrown(night, items, sctx)?.at ?? null) : null,
+    creatine: creatine ? { level: creatine.stores, at: creatineDose(creatine).at } : null,
+    goal:
+      progress && goal
+        ? { now: progress.now, target: progress.target, by: goal.by }
+        : null,
+    cost: wholeCost ?? eatenCost,
   });
   // An entry ticked done from ⊕: its toast on arrival, with «Annulla».
   const { fatto, previsto } = await searchParams;
@@ -659,50 +655,45 @@ export async function DayPage({
       )}
       {food && whole && (
         <section className="k-block g3" aria-label="Il giorno" id="oggi-giorno">
-          {/* the day's card as its own instrument (his §264, inbox 24 Nov), with levels (his §267
-              (b), VIS-70): 0 the hero · 1 the macros with their zones, the criteria · 2 every
-              nutrient, the energy, the cost; the old «Nutrienti e dettagli» box is gone into them */}
-          <DayHero
+          {/* the day's card without levels (W-47 task 4; his round 3): what is tapped grows in
+              place; the old levels' goal and cost are small facts, «Ricalcola» at the hours' head
+              (Q-233 (a)) */}
+          <DayCard
             d={{
-              ...hero,
-              ...(weather && {
-                weather: {
-                  sky: skyOf(weather.w.code).icon,
-                  temp: weather.w.nowC === null ? "–" : Math.round(weather.w.nowC) + "°",
-                  word: skyOf(weather.w.code).word || weather.p.name,
-                  panel: (
-                    <WeatherCard w={weather.w} place={weather.p.name} hour={wxHour} />
-                  ),
-                },
-              }),
-              macros: <MacroRings data={whole.nutrients} id="giorno" />,
-              levelKey: "oggi.giorno.hero",
-              levels: [
-                <Fragment key="level-1">
-                  <Nutrients data={spent || whole.nutrients} part="main" />
-                  {thisWeek && targets?.basis?.expenditureKcal !== undefined && (
-                    <form action={recomputeTargets} className="k-line end">
-                      <button type="submit" className="k-btn link">
-                        Ricalcola la settimana
-                      </button>
-                    </form>
-                  )}
-                  {score && <Voto data={score} />}
-                </Fragment>,
-                <Fragment key="level-2">
-                  <Nutrients data={whole.nutrients} part="rest" />
-                  <DayEnergy
-                    line={line}
-                    priced={priced}
-                    tune={tune}
-                    eatenCost={eatenCost}
-                    plannedCost={plannedCost}
-                    wholeCost={wholeCost}
-                    creatine={tookCreatine ? null : creatine}
-                  />
-                </Fragment>,
-              ],
+              title: "Il giorno",
+              now: nowMinute,
+              weather: weather
+                ? {
+                    sky: skyOf(weather.w.code).icon,
+                    temp:
+                      weather.w.nowC === null ? "–" : Math.round(weather.w.nowC) + "°",
+                    word: skyOf(weather.w.code).word || weather.p.name,
+                    panel: (
+                      <WeatherCard w={weather.w} place={weather.p.name} hour={wxHour} />
+                    ),
+                  }
+                : undefined,
+              score: score ?? null,
+              energy: card?.e ?? null,
+              hours: card?.hours ?? null,
+              nutrients: whole.nutrients,
+              facts,
             }}
+            hoursHead={
+              thisWeek &&
+              targets?.basis?.expenditureKcal !== undefined && (
+                <form action={recomputeTargets} className="k-line end">
+                  <a className="k-btn link" href="/oggi/andamento">
+                    La settimana in Andamento ›
+                  </a>
+                  <button type="submit" className="k-btn link">
+                    Ricalcola la settimana
+                  </button>
+                </form>
+              )
+            }
+            // the limits and micros as today's rows until their own slice (Q-233 (a), task 7)
+            rest={<Nutrients data={whole.nutrients} part="rest" />}
           />
         </section>
       )}
@@ -710,7 +701,7 @@ export async function DayPage({
         // Scrolled past, the day shrinks to a band at the top: each meal a part, the one in view
         // lit (his §146, §150).
         <PartsBand
-          data={dayByMeal(whole.nutrients, items, kinds, (i) => present(i).title)}
+          data={byMeal!}
           anchor="oggi-giorno"
           label="Il giorno"
           lead={<DayHeroLead score={score ?? null} kcal={whole.nutrients.kcal} />}

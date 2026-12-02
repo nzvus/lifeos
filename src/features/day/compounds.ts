@@ -17,6 +17,7 @@ const LEVEL_STATE = { good: "good", fair: "warn", bad: "bad", danger: "danger" }
 import { F, type BoxEntry } from "@lifeos/kit";
 import type { DayItem } from "@/core/day";
 import {
+  BED_OK_MG,
   caffeineLeft,
   DAY_MAX_MG,
   DOSE_MAX_MG,
@@ -174,7 +175,7 @@ export function intakeDose(i: DayItem, ctx: CompoundContext): IntakeDose | null 
   return null;
 }
 
-function creatineDose(st: CreatineState): IntakeDose {
+export function creatineDose(st: CreatineState): IntakeDose {
   const words = creatineWords(st);
   // the stores' number is the tank's; its say is only the trend (each fact once)
   const say = words
@@ -273,7 +274,7 @@ function caffeineDose(mg: number, ctx: CompoundContext): IntakeDose {
               smooth,
               lo: 0,
               hi: Math.max(peak * 1.1, 110),
-              goal: 50,
+              goal: BED_OK_MG,
               goalLabel: "a letto < 50",
             },
             {

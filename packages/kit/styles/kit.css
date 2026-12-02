@@ -11801,3 +11801,46 @@ button.k-ring-sq {
 .k-wxt-panel {
   margin-top: 8px;
 }
+/* The day's card without levels (W-47 task 4): its head, the bars' tap, the hours grown. */
+.k-dc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.k-dc-head > .k-wxt-wrap.open {
+  flex-basis: 100%;
+}
+.k-dc-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+.k-dc-title > span {
+  font-family: var(--font-display);
+  font-size: var(--fs-d3);
+  font-weight: 700;
+  color: var(--ink);
+}
+.k-dc-hit {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+.k-dc-hit:focus-visible {
+  outline: 2px solid var(--ink);
+  border-radius: var(--r-control);
+}
+.k-dc-hours {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

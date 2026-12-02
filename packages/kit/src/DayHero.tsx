@@ -110,6 +110,22 @@ const WX_LAYERS: Record<
 
 const LEVEL_WORDS = ["il giorno", "macro e criteri", "tutti i nutrienti e l'energia"];
 
+/** The forecast's drawing behind a whole card: clouds, rain, snow, fog, a flash (VIS-75). */
+export function WeatherSky({
+  sky,
+}: {
+  sky: NonNullable<DayHeroData["weather"]>["sky"] | undefined;
+}) {
+  if (!sky || sky === "sun") return null;
+  return (
+    <span className={"k-dh-wx " + sky} aria-hidden="true">
+      {WX_LAYERS[sky].map((c) => (
+        <i key={c} className={c} />
+      ))}
+    </span>
+  );
+}
+
 export function DayHero({ d }: { d: DayHeroData }) {
   const max = Math.min(d.levels?.length ?? 0, 2);
   const [level, next] = useLevel(d.levelKey ?? "dayhero", max, 0);
@@ -213,13 +229,7 @@ export function DayHero({ d }: { d: DayHeroData }) {
   );
   return (
     <div className={"k-dh lv" + level} style={skyStyle(d.now)}>
-      {wx && wx.sky !== "sun" && (
-        <span className={"k-dh-wx " + wx.sky} aria-hidden="true">
-          {WX_LAYERS[wx.sky].map((c) => (
-            <i key={c} className={c} />
-          ))}
-        </span>
-      )}
+      <WeatherSky sky={wx?.sky} />
       {max > 0 ? (
         <button
           type="button"
