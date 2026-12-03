@@ -312,6 +312,9 @@ for (const entry of pages) {
         siblings.push(`gaps ${kinds.join("/")} px in ${label(card)}`);
       const rows = new Map();
       for (const t of tiles) {
+        // a value tile coloured by its own meaning (the voto's number, VIS-113) is not a second
+        // look beside neutral tiles (his «yc» on Q-261 (a), 3 Dec)
+        if (t.el.classList.contains("k-voto-num")) continue;
         const k = Math.round(t.r.top) + "|" + Math.round(t.r.height / 4);
         if (!rows.has(k)) rows.set(k, new Set());
         rows
