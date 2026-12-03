@@ -493,6 +493,9 @@ only once it reaches its zone, a limit once over); `mealL0` sets it when some ri
 «≥», once per row; judged on the day only once met); `mealMicros` sets it when a riga's cibo does not
 carry the micro (`review/2026-12-03/q283/`, `scratch.diff`). **His «yc»: built** (0 px from the round;
 62 of his 344 pasti with micros get a floor).
+**Q-278 round, 3 Dec (his «go Q-278 round»): not drawn, its premise failed** (Q-284). His export
+has 3 blocchi, all schede: 0 Piano pasto rows. On today a pasto blocco is already a previsto voce
+with its tick (`writeDayPlan`), but a saved estimate; on a day to come a tick cannot log (`future`).
 
 **Taps (his most added, proposal §2):** a pasto salvato today 3 taps and 2 page loads → «+», the
 pasto: 2 taps, 0 loads, its box open to change (66 of 110 were changed); an assunzione and the
