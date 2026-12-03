@@ -35,6 +35,9 @@ type Store = {
   drop: (ids: readonly string[]) => void;
   /** The page's toast: a pick's «Annulla» outlives the add that made it («×» shuts the add). */
   say: (text: string, undo?: () => unknown) => void;
+  /** The voce whose box opens when the rail draws it (a stima just made, Q-277 (a)). */
+  opened: string | null;
+  open: (id: string | null) => void;
 };
 
 const Ctx = createContext<Store | null>(null);
@@ -66,9 +69,10 @@ export function PendingVoci({ children }: { children: ReactNode }) {
     [],
   );
   const { say, toast } = useToast();
+  const [opened, open] = useState<string | null>(null);
   const store = useMemo(
-    () => ({ list, put, settle, drop, say }),
-    [list, put, settle, drop, say],
+    () => ({ list, put, settle, drop, say, opened, open }),
+    [list, put, settle, drop, say, opened],
   );
   return (
     <Ctx.Provider value={store}>

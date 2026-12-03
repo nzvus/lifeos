@@ -67,6 +67,14 @@ export function mainField(kind: Kind): string | null {
   return (nums.find((f) => f.required) ?? nums[0])?.key ?? null;
 }
 
+/** The spot's minute: its own, else now on today, else none (a day gone). */
+const spotMinute = (ask: { day: IsoDate; minute: number | null }, ctx: LogContext) =>
+  ask.minute !== null
+    ? ask.minute
+    : ask.day === ctx.today
+      ? dayMinute(ctx.now, ask.day, ctx.clock)
+      : null;
+
 const numText = (n: number) => String(Math.round(n * 1000) / 1000);
 
 export async function logThing(
@@ -79,12 +87,7 @@ export async function logThing(
   if (ask.amount !== undefined && !(Number.isFinite(ask.amount) && ask.amount > 0))
     return no("invalid");
   const kinds = ctx.kinds ?? kindRegistry();
-  const startMin =
-    ask.minute !== null
-      ? ask.minute
-      : ask.day === ctx.today
-        ? dayMinute(ctx.now, ask.day, ctx.clock)
-        : null;
+  const startMin = spotMinute(ask, ctx);
   const [what, id] = splitKey(ask.key);
   if (what === "kind") {
     if (!kinds.has(id)) return no("unknown");
@@ -261,7 +264,7 @@ async function write(
   values: Record<string, string>,
   ctx: LogContext,
   lines?: NonNullable<Parameters<typeof createEntry>[2]["lines"]>,
-  of?: { itemId: string; confidence?: string },
+  of?: { itemId?: string; confidence?: string },
 ): Promise<Logged> {
   // MOD-15: at the spot's minute — now or before is fatto, later today previsto (PAT-60)
   const later =
@@ -298,6 +301,36 @@ async function write(
     kind: kind.key,
     undo: { verb: "trash", type: kind.key, id, payload: {} },
   };
+}
+
+/**
+ * An unknown thing named in the add (FD-92, PAT-60 «an unknown thing becomes a stima object at
+ * once»; Q-277 (a)): a pasto «stima» at the spot's minute, one riga of that name with no value
+ * yet (100 g, nothing per 100: unknown, never 0, FOOD-41), at the estimate's confidence. Its box
+ * then takes the kcal or its righe.
+ */
+export async function logStima(
+  db: Db,
+  owner: Owner,
+  ask: { name: string; day: IsoDate; minute: number | null },
+  ctx: LogContext,
+): Promise<Logged> {
+  const name = ask.name.trim();
+  if (!name || name.length > 120) return no("invalid");
+  if (ask.day > ctx.today) return no("future");
+  const kinds = ctx.kinds ?? kindRegistry();
+  const startMin = spotMinute(ask, ctx);
+  return write(
+    db,
+    owner,
+    kinds.get("meal"),
+    ask.day,
+    startMin,
+    { estimated: "true" },
+    ctx,
+    [{ itemId: null, productId: null, name, quantity: "100", unit: "g", per100: {} }],
+    { confidence: ESTIMATE_CONFIDENCE },
+  );
 }
 
 /** The values of his last done voce of the kind, as typed text: what one tap repeats. */

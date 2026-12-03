@@ -14,6 +14,7 @@ import { dayMinute, setClosure, type Closure } from "@/core/day";
 import {
   restoreEntry,
   setEntryNum,
+  setStimaNum,
   setEntryLineQuantity,
   addEntryLine,
   removeEntryLine,
@@ -32,7 +33,14 @@ import { logicalDay } from "@/core/engines/time";
 import { recomputeWeekTargets } from "@/core/energy";
 import { lineOnBrand, readFoodChoices, readRecipeChoices } from "@/core/food/catalog";
 import { weighed, type FoodChoice } from "@/core/food/choices";
-import { itemKey, kindKey, logThing, type LogAsk, type Logged } from "@/core/things";
+import {
+  itemKey,
+  kindKey,
+  logStima,
+  logThing,
+  type LogAsk,
+  type Logged,
+} from "@/core/things";
 import type { Picked } from "@/features/add/things-view";
 import { saveDock, type Dock } from "@/core/account/dock";
 
@@ -337,7 +345,10 @@ export async function setVoceNum(
 ): Promise<number | null | undefined> {
   if (!UUID.test(id) || typeof field !== "string" || typeof value !== "number")
     return undefined;
-  const was = await setEntryNum(await getDb(), await requireOwner(), id, field, value);
+  // a stima's label number (`stima:kcal`) is its one riga's (FD-92, Q-277 (a))
+  const was = field.startsWith("stima:")
+    ? await setStimaNum(await getDb(), await requireOwner(), id, field.slice(6), value)
+    : await setEntryNum(await getDb(), await requireOwner(), id, field, value);
   if (was !== undefined) revalidatePath("/", "layout");
   return was;
 }
@@ -399,6 +410,31 @@ export async function logPick(
   if (minute !== null && !(Number.isInteger(minute) && minute >= 0 && minute < 2880))
     return { refused: "invalid" };
   const r = await logged({ key, day, minute });
+  return r.ok ? { id: r.id } : { refused: r.refused };
+}
+
+/**
+ * «+» in the add with a name typed (Q-277 (a), FD-92): a pasto «stima» of that name at the
+ * spot's minute, its id for «Annulla» and for its box to open.
+ */
+export async function makeStima(
+  name: string,
+  day: string,
+  minute: number | null,
+): Promise<Picked> {
+  if (typeof name !== "string" || !ISO.test(day)) return { refused: "unknown" };
+  if (minute !== null && !(Number.isInteger(minute) && minute >= 0 && minute < 2880))
+    return { refused: "invalid" };
+  const at = await loggingDay(day);
+  if (!at) return { refused: "future" };
+  const { owner, db, clock, now, today } = at;
+  const r = await logStima(
+    db,
+    owner,
+    { name, day, minute },
+    { clock, now, today, choices: [] },
+  );
+  if (r.ok) revalidatePath("/", "layout");
   return r.ok ? { id: r.id } : { refused: r.refused };
 }
 

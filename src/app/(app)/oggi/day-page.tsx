@@ -45,6 +45,7 @@ import { dockLeft, usualADay } from "@/core/account/dock";
 import { readPlace } from "@/core/account/place";
 import { weatherChips } from "@/app/_server/weather";
 import { WeatherCard } from "@/features/day/WeatherCard";
+import { stimaWaits } from "@/features/day/details";
 import { skyOf } from "@/core/engines/environment";
 import { DayDock } from "@/features/day/DayDock";
 import { PendingVoci } from "@/features/add/pending";
@@ -372,7 +373,9 @@ export async function DayPage({
     // its ranges in its day and their score (FD-55): the chevrons and «porzione» read the same
     const kg = weightOn(series, date);
     const mp = mealPortion(i, items, targets, kg, usual, nowMinute);
-    const l0 = mealL0(i, targets, kinds, kg, micros, mp);
+    // a stima is the pasto's box once kcal and its three macros are typed: before, an unknown
+    // would be drawn as 0 and judged (FOOD-41; Q-277 (a))
+    const l0 = stimaWaits(i) ? null : mealL0(i, targets, kinds, kg, micros, mp);
     // Its foods with amounts, kcal and cost: a meal shows them behind its «Cibi» door.
     const made = stepOf.get(i.id);
     // a reading's step from the one before, a tile in its box (ATT-160)

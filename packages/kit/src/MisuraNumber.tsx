@@ -69,7 +69,7 @@ export function MisuraNumber({
     <input
       className="k-misin"
       inputMode="decimal"
-      defaultValue={F.input(value, 1)}
+      defaultValue={Number.isFinite(value) ? F.input(value, 1) : ""}
       aria-label={aria}
       {...field}
       autoFocus={!still}

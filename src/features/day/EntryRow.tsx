@@ -64,10 +64,21 @@ export type RowIntent = "done" | "skipped" | "planned" | "remove";
 
 const REMOVE_AT = 0.35;
 
+/** A stima's misure, as its toast names them (Q-277 (a)). */
+const STIMA_WORDS: Record<string, string> = {
+  kcal: "Kcal",
+  protein: "Proteine",
+  carbs: "Carboidrati",
+  fat: "Grassi",
+  fiber: "Fibre",
+  salt: "Sale",
+};
+
 export function EntryRow({
   entry,
   status,
   rail = true,
+  startOpen = false,
   mode = "compact",
   onRail,
   onIntent,
@@ -114,6 +125,8 @@ export function EntryRow({
   };
   status: Status;
   rail?: boolean;
+  /** Open when first drawn: a stima just made in the add (Q-277 (a)). */
+  startOpen?: boolean;
   mode?: "compact" | "times";
   onRail?: () => void;
   onIntent: (intent: RowIntent) => void;
@@ -195,6 +208,7 @@ export function EntryRow({
   const railing = {
     rail,
     mode,
+    ...(startOpen ? { startOpen } : {}),
     ...(onRail ? { onRail } : {}),
     ...(onTime && rail ? { onTime: () => setTiming((t) => !t) } : {}),
   };
@@ -244,12 +258,26 @@ export function EntryRow({
       .filter((x) => x.key !== "cost")
       .map((x) => ({
         // his own tracker's values go under the bare voce's one slot
-        slot: type === VOCE ? "field" : slotOfField(type, x.key),
+        slot:
+          type === VOCE
+            ? "field"
+            : x.key.startsWith("stima:")
+              ? "label"
+              : slotOfField(type, x.key),
         key: x.label,
         label: x.label,
         shown: x.value,
         ...(x.num !== undefined && onField
-          ? { edit: { value: x.num, save: (n: number) => onField(x.key, x.label, n) } }
+          ? {
+              edit: {
+                value: x.num,
+                save: (n: number) => onField(x.key, x.label, n),
+                // a stima just made: its kcal is the field to type first (Q-277 (a))
+                ...(startOpen && x.key === "stima:kcal" && Number.isNaN(x.num)
+                  ? { open: true }
+                  : {}),
+              },
+            }
           : {}),
       })),
     ...(["estimate", "origin", "context"] as const).flatMap((k) =>
@@ -411,6 +439,17 @@ export function EntryRow({
                   : {}),
               })}
               factsLabel={shown.title}
+              // a stima's numbers typed in its misure (FD-92, Q-277 (a)): its one riga's
+              {...(onField && facts.some((f) => f.slot === "label")
+                ? {
+                    save: (k: string, n: number) =>
+                      onField(
+                        "stima:" + (k === "fiber" ? "fibre" : k),
+                        STIMA_WORDS[k] ?? k,
+                        n,
+                      ),
+                  }
+                : {})}
               // shut, the Elenco's row: its mini voto with the number over it, the kcal with its unit
               density="row"
               {...railing}
@@ -551,7 +590,9 @@ export function EntryRow({
               entry={
                 open &&
                 shown.value &&
-                facts.some((f) => f.shown === shown.value && "edit" in f)
+                (facts.some((f) => f.shown === shown.value && "edit" in f) ||
+                  // a stima's kcal: its tile below says it and takes it (rule 03)
+                  facts.some((f) => f.slot === "label"))
                   ? { ...shown, value: "" }
                   : shown
               }

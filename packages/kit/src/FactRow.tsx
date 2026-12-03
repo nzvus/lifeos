@@ -16,7 +16,13 @@ export type Fact = {
   /** As shown («6,8 g», «2,90 €/kg», «—» when unknown). */
   shown: string;
   /** Changed in place: its number and its save (a refusal, or null). */
-  edit?: { value: number; save: (value: number) => Promise<string | null> };
+  edit?: {
+    /** NaN: not known yet, the field starts empty. */
+    value: number;
+    save: (value: number) => Promise<string | null>;
+    /** Already a field: the number to type first (a stima just made, Q-277 (a)). */
+    open?: boolean;
+  };
   /**
    * A choice changed in place (his Q-51 (a), §311): held, the tile's value is the drop-down
    * (`.k-select`, VIS-85: a list he extends is a drop-down) where it was; a pick saves.
@@ -52,6 +58,7 @@ export function FactRow({ facts, label }: { facts: readonly Fact[]; label: strin
               shown={<span className="k-factv">{f.shown}</span>}
               label={f.label}
               save={f.edit.save}
+              {...(f.edit.open ? { open: true } : {})}
             />
           ) : (
             <span className="k-factv">{f.shown}</span>

@@ -658,7 +658,7 @@ async function lockedLine(tx: Tx, owner: Owner, id: string, lineId: string) {
 }
 
 /** A live voce's type, its row locked for the change that follows; undefined when not his. */
-async function lockedKind(tx: Tx, owner: Owner, id: string): Promise<string | undefined> {
+export async function lockedKind(tx: Tx, owner: Owner, id: string) {
   const [row] = await tx
     .select({ kind: entries.kind })
     .from(entries)

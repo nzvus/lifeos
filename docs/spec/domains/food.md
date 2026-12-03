@@ -240,8 +240,8 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   reading (PRD-27, c10, x01). [HOME-06, FOOD-39] — Today: built.
 - **FD-92** Stima: a meal's totals with every label field (kcal, protein, carbs, sugars, fat, saturated,
   fibre, salt) and servings, confidence 0.6, one 100 g line, optional «Quanto hai pagato?»; an unknown thing
-  becomes an ingrediente «stima» at once (PAT-60, MOD-14). [FOOD-22, FOOD-32, FOOD-41, n01] — Today: partial (fields
-  built; saved to the catalog by hand, not at once).
+  becomes a stima at once (PAT-60, MOD-14). [FOOD-22, FOOD-32, FOOD-41, n01] — Today: partial (a name in the
+  add is a pasto «stima», kcal and macros typed in its box, Q-277 (a); the rest only in the old form).
 - **FD-93** «× porzioni» multiplies every line (PAT-31); editing a logged meal's lines is a local copy
   marked as changed (MOD-11); composer search most eaten first with the last quantity (MOD-51); saved meals
   point at ingredienti with an optional preferred product; a voce keeps the product and formato used. [FOOD-20,

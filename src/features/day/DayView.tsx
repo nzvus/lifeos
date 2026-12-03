@@ -552,12 +552,15 @@ export function DayView({
                   <Box entry={r} mode={mode} onRail={onRail} />
                 ) : (
                   <EntryRow
+                    // drawn again, open, once it is the stima just made (Q-277 (a))
+                    key={r.id + (pending?.opened === r.id ? ":open" : "")}
                     entry={r}
                     status={r.status}
                     mode={mode}
                     onRail={onRail}
                     onIntent={(i) => act(r, i)}
                     onServings={(v) => serve(r, v)}
+                    startOpen={pending?.opened === r.id}
                     {...lineEdits(r)}
                   />
                 )
@@ -571,12 +574,13 @@ export function DayView({
               <span className="k-meta">Senza orario</span>
               {shownUntimed.map((e) => (
                 <EntryRow
-                  key={e.id}
+                  key={e.id + (pending?.opened === e.id ? ":open" : "")}
                   entry={e}
                   status={e.status}
                   rail={false}
                   onIntent={(i) => act(e, i)}
                   onServings={(v) => serve(e, v)}
+                  startOpen={pending?.opened === e.id}
                   {...lineEdits(e)}
                 />
               ))}

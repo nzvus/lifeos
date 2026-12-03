@@ -474,6 +474,10 @@ code kept as `scratch.diff`): `logStima` (one riga, no cibo, confidence 0.6, at 
 kcal, proteine, carboidrati, grassi are tiles typed in place (`setStimaNum`, slot `label`), the
 kcal a field at once; with all four it is the pasto's box (`stimaWaits`), misure typed in place
 (MealBox `save`). Before: «+» left for `/aggiungi`, the name lost. Asked: Q-280, Q-281.
+**His «yc» 3 Dec: Q-277 built as drawn** (`core/entries/stima.ts` `setStimaNum`, `logStima`,
+`stimaWaits` and the head read a stima through `typedEstimate`, no type-key compare; tests in
+`log.db.test.ts`, `details.test.ts`). The build's photos at 320 equal the round's (0 px differ).
+Q-280 (a), Q-281 (a) taken: drawn next as one round.
 
 **Taps (his most added, proposal §2):** a pasto salvato today 3 taps and 2 page loads → «+», the
 pasto: 2 taps, 0 loads, its box open to change (66 of 110 were changed); an assunzione and the

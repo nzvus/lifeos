@@ -30,8 +30,11 @@ export function MealBox({
   words = { foods: "Ingredienti", kinds: "Nutrienti" },
   sources,
   price,
+  save,
   ...place
 }: ThingBoxPlace & {
+  /** Its misure typed in place (PAT-13; a pasto «stima», FD-92): keyed as the cells. */
+  save?: (key: string, value: number) => Promise<string | null>;
   /** Its € tile (Q-237 (a)): tapped, the «Ingredienti» half opens, each filled by its share. */
   price?: { v: string; w: string; shares?: number[] };
   entry: BoxEntry;
@@ -61,7 +64,7 @@ export function MealBox({
       slots={slots}
       actions={actions}
       // every place picks its misure, with or without its ingredients (his §199)
-      misure={{ nutrients: data, byPart: true }}
+      misure={{ nutrients: data, byPart: true, ...(save ? { save } : {}) }}
       {...(sources ? { sources } : {})}
       {...(price ? { price: { ...price, parts: !!ingredients } } : {})}
       {...(bands ? { bands } : {})}

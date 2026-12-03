@@ -10,6 +10,7 @@ import { enterable } from "@/core/entries/check";
 import { isEaten } from "@/core/kinds";
 import { inElenco } from "@/core/kinds/catalog";
 import { lineTotals } from "@/core/food/totals";
+import { typedEstimate } from "@/core/food/meal";
 import { ACTIVITY, MEAL_ROLE_WORDS, NAMES, TAGS } from "./words";
 import { MODE_WORDS } from "@/features/movement-words";
 
@@ -101,6 +102,9 @@ function value(i: DayItem): string {
     case "batch": {
       const servings = typeof v["servings"] === "string" ? v["servings"] : null;
       const kcal = lineTotals(i.lines, servings)["kcal"];
+      // a stima's amount is a placeholder (100 g of its totals): its kcal or nothing (FD-92)
+      if (typedEstimate(v, i.lines))
+        return kcal === undefined ? "" : F.n(Number(kcal), 0);
       // Something with no energy (coffee, creatine, water) says how much, not "0".
       if ((kcal === undefined || Number(kcal) === 0) && i.lines.length === 1) {
         const l = i.lines[0]!;

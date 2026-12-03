@@ -5,7 +5,8 @@
  * ranked «Adesso» for the spot's minute on the phone (`rankNow`, PAT-42) and searched there
  * (PAT-41). A pick logs by the one verb (`logPick` → `logThing`, PAT-60): the toast says it
  * with «Annulla»; one a tap cannot log (no value yet, a sonno) opens its form, as before.
- * «+» goes where a new thing is made today (`/aggiungi`), until «+ Nuovo» makes it in place.
+ * «+» with a name typed logs a pasto «stima» of that name at once, its box open (FD-92, Q-277 (a),
+ * drawn first as a round); with no `make`, it goes where a new thing is made today (`/aggiungi`).
  */
 import { useMemo, useTransition } from "react";
 import { AddTile, Box, useToast, type AddResult } from "@lifeos/kit";
@@ -17,6 +18,8 @@ import type { AddThing, Picked } from "./things-view";
 export type AddPick = {
   pick: (key: string, day: string, minute: number | null) => Promise<Picked>;
   remove: (id: string) => Promise<boolean>;
+  /** «+» with a name: a pasto «stima» at the spot's minute (Q-277 (a)). */
+  make?: (name: string, day: string, minute: number | null) => Promise<Picked>;
 };
 
 export function AddThings({
@@ -78,6 +81,20 @@ export function AddThings({
       else say(W.inPlace.failed);
     });
   };
+  const make = acts.make
+    ? async (name: string) => {
+        const p = await acts.make!(name, day, at).catch(() => null);
+        const id = p && "id" in p ? p.id : null;
+        if (!id) return W.inPlace.failed;
+        pending?.open(id);
+        say(name + " · " + W.inPlace.logged, async () => {
+          pending?.drop([id]);
+          return acts.remove(id);
+        });
+        onClose?.();
+        return null;
+      }
+    : undefined;
   return (
     <>
       <AddTile
@@ -85,7 +102,7 @@ export function AddThings({
         types={types}
         onPick={pick}
         busy={busy}
-        makeHref={"/aggiungi?giorno=" + day}
+        {...(make ? { onMake: make } : { makeHref: "/aggiungi?giorno=" + day })}
         words={{
           add: W.inPlace.title,
           search: W.search.label(things.length),

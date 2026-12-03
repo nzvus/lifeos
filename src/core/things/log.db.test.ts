@@ -8,7 +8,8 @@ import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { createRoute } from "../movement/routes";
 import { createExercise } from "../training/write";
 import { undo } from "../verbs";
-import { logThing, type LogContext } from "./log";
+import { setStimaNum } from "../entries/stima";
+import { logStima, logThing, type LogContext } from "./log";
 
 const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };
 const now = new Date("2026-12-03T09:00:00Z"); // 10:00 in Rome
@@ -310,5 +311,68 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
       ok: false,
       refused: "invalid",
     });
+  });
+
+  it("«+» with a name logs a pasto «stima»: one riga, no cibo, nothing known yet (FD-92, Q-277 (a))", async () => {
+    const r = await logStima(
+      db,
+      a,
+      { name: " 30 Tarallini ", day: "2026-12-03", minute: null },
+      ctx,
+    );
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const [e] = await db.select().from(s.entries).where(eq(s.entries.id, r.id));
+    expect(e).toMatchObject({ kind: "meal", status: "done", confidence: "0.60" });
+    const lines = await db
+      .select()
+      .from(s.entryLines)
+      .where(eq(s.entryLines.entryId, r.id));
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatchObject({
+      name: "30 Tarallini",
+      itemId: null,
+      quantity: "100.00",
+    });
+    const vals = await db
+      .select()
+      .from(s.entryLineValues)
+      .where(eq(s.entryLineValues.lineId, lines[0]!.id));
+    expect(vals).toEqual([]); // unknown, never 0 (FOOD-41)
+    expect(
+      (await logStima(db, a, { name: "  ", day: "2026-12-03", minute: null }, ctx)).ok,
+    ).toBe(false);
+    expect(
+      (await logStima(db, a, { name: "x", day: "2026-12-04", minute: null }, ctx)).ok,
+    ).toBe(false);
+  });
+
+  it("a stima's numbers are typed on its one riga, «Annulla» gets what it held; not his: refused", async () => {
+    const r = await logStima(
+      db,
+      a,
+      { name: "Lasagna", day: "2026-12-03", minute: 780 },
+      ctx,
+    );
+    if (!r.ok) throw new Error("not logged");
+    expect(await setStimaNum(db, a, r.id, "kcal", 450)).toBeNull();
+    expect(await setStimaNum(db, a, r.id, "kcal", 500)).toBe(450);
+    expect(await setStimaNum(db, a, r.id, "protein", 9)).toBeNull();
+    expect(await setStimaNum(db, a, r.id, "kcal", null)).toBe(500);
+    expect(await setStimaNum(db, a, r.id, "kcal", -1)).toBeUndefined();
+    expect(await setStimaNum(db, a, r.id, "caffeine", 1)).toBeUndefined();
+    const b = ownerFromVerifiedSession(
+      await createTestUser(db as never, "b@example.test"),
+    );
+    expect(await setStimaNum(db, b, r.id, "kcal", 300)).toBeUndefined();
+    // a pasto of cibi is not a stima: its righe are never rewritten here
+    const noc = await logThing(
+      db,
+      a,
+      { key: "item:" + noci, day: "2026-12-03", minute: null },
+      ctx,
+    );
+    if (!noc.ok) throw new Error("not logged");
+    expect(await setStimaNum(db, a, noc.id, "kcal", 300)).toBeUndefined();
   });
 });
