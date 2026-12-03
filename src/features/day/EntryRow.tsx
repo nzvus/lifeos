@@ -27,7 +27,7 @@ import {
   type NutrientsData,
   type PlanAction,
 } from "@lifeos/kit";
-import { LINE_TYPES, rankNow, type Thing } from "@/core/things/things";
+import { LINE_TYPES, rankNow, thingFacts, type Thing } from "@/core/things/things";
 import { mealPlan } from "@/features/box/meal";
 import {
   grownField,
@@ -529,6 +529,11 @@ export function EntryRow({
                                 id: t.key,
                                 name: t.name,
                                 type: t.type,
+                                ...thingFacts(
+                                  t,
+                                  rankAt ??
+                                    new Date().getHours() * 60 + new Date().getMinutes(),
+                                ),
                                 thing: t,
                                 // the riga's own row, not a box in the box (VIS-04): Q-272 (a)
                                 node: (
@@ -543,6 +548,7 @@ export function EntryRow({
                               types={LINE_TYPES.filter((k) =>
                                 cibi.some((t) => t.type === k),
                               ).map((k) => ({ key: k, label: addWords.types[k] }))}
+                              sorts={add.sorts}
                               onPick={(r) => {
                                 setAdding(false);
                                 onAddLine(r.thing.id, r.name);

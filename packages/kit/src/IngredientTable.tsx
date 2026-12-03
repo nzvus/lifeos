@@ -6,9 +6,10 @@
  * +, the cell never widens); Enter or leaving saves, Esc puts it back. A row swiped left is taken
  * out. The first row adds one. The kit knows no type (PAT-81): rows, words and callbacks.
  */
-import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { CriteriaData } from "./Voto";
 import { RowVoto } from "./Box";
+import { ChoiceList } from "./ChoiceList";
 import { ChoiceHold } from "./FactRow";
 import { Glyph } from "./Glyph";
 import { PRICE_LIT, usePartLight } from "./part-light";
@@ -24,6 +25,8 @@ export type IngredientRow = {
     options: readonly { value: string; label: string }[];
     save: (value: string) => Promise<string | null>;
     label: string;
+    /** Already open (the gallery's held state). */
+    open?: boolean;
   };
   /** Its amount as shown («120 g»), its number and unit for the field. */
   amount: string;
@@ -161,6 +164,9 @@ function Row({
   words: Words;
 }) {
   const [dx, setDx] = useState(0);
+  // its marca's drop-down open under the whole riga (PAT-111), never inside its name cell
+  const [choosing, setChoosing] = useState(!!r.metaChoose?.open);
+  const shut = useCallback(() => setChoosing(false), []);
   // where the finger landed, and the axis once it is clear: a scroll never moves the row (his §241 (b))
   const start = useRef<Drag | null>(null);
   const commit = (raw: string) => {
@@ -224,6 +230,7 @@ function Row({
                 shown={r.meta}
                 choose={r.metaChoose}
                 face="k-meta k-clip"
+                onOpen={() => setChoosing(true)}
               />
             ) : (
               <span className="k-meta k-clip">{r.meta}</span>
@@ -286,6 +293,15 @@ function Row({
           </a>
         )}
       </div>
+      {choosing && r.metaChoose && (
+        <ChoiceList
+          label={r.metaChoose.label}
+          value={r.metaChoose.value}
+          options={r.metaChoose.options}
+          save={r.metaChoose.save}
+          onShut={shut}
+        />
+      )}
     </div>
   );
 }

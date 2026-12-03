@@ -10,7 +10,7 @@
  */
 import { useMemo, useTransition } from "react";
 import { AddTile, Box, useToast, type AddResult } from "@lifeos/kit";
-import { rankNow } from "@/core/things/things";
+import { rankNow, thingFacts } from "@/core/things/things";
 import { add as W } from "@/i18n/add";
 import { usePending } from "./pending";
 import type { AddThing, Picked } from "./things-view";
@@ -54,6 +54,7 @@ export function AddThings({
         name: t.name,
         ...(t.aliases ? { aliases: t.aliases } : {}),
         type: t.type,
+        ...thingFacts(t, rankAt, pins),
         thing: t,
         node: <Box entry={t.entry} density="row" rail={false} />,
       })),
@@ -100,6 +101,7 @@ export function AddThings({
       <AddTile
         results={results}
         types={types}
+        sorts={W.sorts}
         onPick={pick}
         busy={busy}
         {...(make ? { onMake: make } : {})}

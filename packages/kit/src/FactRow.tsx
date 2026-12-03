@@ -78,18 +78,25 @@ export function ChoiceHold({
   shown,
   choose,
   face = "k-factv",
+  onOpen,
 }: {
   label: string;
   shown: string;
   choose: NonNullable<Fact["choose"]>;
   face?: string;
+  /**
+   * The hold opens the kit's own drop-down where the caller puts it (PAT-111: under its riga);
+   * none: the system list in its place.
+   */
+  onOpen?: () => void;
 }) {
-  const [editing, setEditing] = useState(!!choose.open);
+  const [editing, setEditing] = useState(!!choose.open && !onOpen);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // opened by his hold (not drawn open, the gallery's): then focused and brought into view
   const held = useRef(false);
   const { holding, handlers } = useHold(() => {
+    if (onOpen) return onOpen();
     held.current = true;
     setEditing(true);
   });
@@ -110,6 +117,7 @@ export function ChoiceHold({
         // the keyboard's Enter is an edit too (detail 0), a finger's tap is not
         onClick={(e) => {
           if (e.detail !== 0) return;
+          if (onOpen) return onOpen();
           held.current = true;
           setEditing(true);
         }}
