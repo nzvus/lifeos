@@ -14,7 +14,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { F, type BoxEntry } from "@lifeos/kit";
+import { F, useToast, type BoxEntry } from "@lifeos/kit";
 
 export type PendingVoce = {
   /** Its own key until the server gives the voce's id. */
@@ -32,6 +32,8 @@ type Store = {
   /** The server's id for it, or null: refused, taken away. */
   settle: (tmp: string, id: string | null) => void;
   drop: (ids: readonly string[]) => void;
+  /** The page's toast: a pick's «Annulla» outlives the add that made it («×» shuts the add). */
+  say: (text: string, undo?: () => unknown) => void;
 };
 
 const Ctx = createContext<Store | null>(null);
@@ -62,8 +64,17 @@ export function PendingVoci({ children }: { children: ReactNode }) {
       ),
     [],
   );
-  const store = useMemo(() => ({ list, put, settle, drop }), [list, put, settle, drop]);
-  return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
+  const { say, toast } = useToast();
+  const store = useMemo(
+    () => ({ list, put, settle, drop, say }),
+    [list, put, settle, drop, say],
+  );
+  return (
+    <Ctx.Provider value={store}>
+      {children}
+      {toast}
+    </Ctx.Provider>
+  );
 }
 
 /** The page's pending voci; null outside a page that keeps them (the add then just waits). */

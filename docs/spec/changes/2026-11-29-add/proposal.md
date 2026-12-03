@@ -404,6 +404,14 @@ glyph and colour, «15 g»), then the voce's (the pasto's, «99 kcal», voto 68)
 two looks for one voce (rule 07); and «×» on the add right after a pick drops its «Annulla» (the
 toast lives in the add; from S4a). Not ahead: an empty day (no rail is drawn until the server's).
 
+**Stop B shown, 3 Dec** (`LIFEOS/review/2026-12-03/stopB/index.html`; the add at the day's head
+and in an empty time, before (main) | after, 390 · 360 · 320; the voce drawn at the tap). Fixed
+before showing: «×» right after a pick dropped «Annulla» — the toast is now the page's
+(`PendingVoci` `say`), checked shut | «Annulla» | the voce gone. His to answer: Q-269 (what a row
+says, so the drawn box is the voce's), Q-270 (the «5 su 28 giorni» line gone), Q-271 («peso»
+finds «Pesata»). Not in these photos, their own round after his word (design.md 3): `AddTile`
+in a pasto's righe and in the dock open (S5).
+
 **Taps (his most added, proposal §2):** a pasto salvato today 3 taps and 2 page loads → «+», the
 pasto: 2 taps, 0 loads, its box open to change (66 of 110 were changed); an assunzione and the
 water stay 1 tap (dock); a peso today opens the form page → «+», «Peso», the box open on its

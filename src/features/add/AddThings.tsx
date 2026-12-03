@@ -40,8 +40,10 @@ export function AddThings({
   onClose?: () => void;
 }) {
   const [busy, start] = useTransition();
-  const { say, toast } = useToast();
+  const own = useToast();
   const pending = usePending();
+  // the page's toast when it keeps one: «Annulla» stays after «×» shuts the add
+  const say = pending?.say ?? own.say;
   const results = useMemo(
     () =>
       rankNow(things, rankAt, pins).map((t) => ({
@@ -92,7 +94,7 @@ export function AddThings({
         }}
         {...(onClose ? { onClose } : { defaultOpen: true })}
       />
-      {toast}
+      {pending ? null : own.toast}
     </>
   );
 }
