@@ -115,7 +115,16 @@ describe("what an open box shows", () => {
       href: "/cibo/elenco?vista=cibi&apri=g",
       value: "300 g · 450 kcal",
       // typed in place on the timeline (his §261): its line, the amount as shown, its unit
-      edit: { id: d.lines[0]!.edit!.id, amount: 300, unit: "g", servings: 1 },
+      // and its cibo, marca and pack: the «marca · confezione» drop-down (Q-238 (a))
+      edit: {
+        id: d.lines[0]!.edit!.id,
+        amount: 300,
+        unit: "g",
+        servings: 1,
+        item: "g",
+        product: null,
+        pack: null,
+      },
     });
     expect(plain(d.foot)).toBe("stima (affidabilità 60 %) · al ristorante");
   });

@@ -49,6 +49,8 @@ export type CheckedLine = {
   /** The food; null on a converted line whose food was never known. */
   itemId: string | null;
   productId: string | null;
+  /** Its pack, when one was picked (Q-238 (a)); absent on most lines. */
+  formatId?: string | null;
   name: string;
   quantity: string;
   unit: string;
