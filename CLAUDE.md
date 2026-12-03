@@ -31,7 +31,9 @@ then code quality, then speed — never speed first.
    it, model and pattern included; never his data, a migration, a remote, a design he has not
    seen; after «ap», «procedi senza di me»: an open question, and go on with work needing no
    pick). Only these get an ADR (`docs/decisions/`, template `0000-template.md`, Q-22 (a)); cheap
-   ones: decide, one line where it belongs (proposal, PR).
+   ones: decide, one line where it belongs (proposal, PR). Every Q-nn's options say **Rests on:**
+   what was opened or counted for their claims on his data, the code or a layout (the function or
+   table, the export count, the px measured on his day; Q-230, Q-252; `check.py` from Q-260).
 2. **Explain proportionally to reversibility, not novelty.** Big decision → full trade-offs; a
    small library → 2–3 sentences; deep-dive only if asked.
 3. **Small steps, few PRs.** A commit is one reviewable slice; after each step: what was done,

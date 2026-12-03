@@ -9,7 +9,9 @@
 //   --crawl    every page the app links to (one per kind of address), not only the list below
 //   --shots    a full-page screenshot of each page into <dir>
 //   --pages    only these paths, comma-separated (a round's address); no tasks
-//   --list     names each target under 44 px and each siblings finding (tile gaps, looks per row)
+//   --list     names each target under 44 px and each siblings finding (tile gaps, looks and
+//              heights per row, a column's edges, an empty hole in a tile)
+//   --band     the empty band, px tall, that names a tile (24 by default)
 //   --save     writes scripts/ui-baseline.json
 //   --compare  exits 1 when a page or task is worse than the baseline
 // Needs the dev server (`npx next dev -p 3200`) and the local
@@ -24,6 +26,10 @@ const BASE = process.argv.includes("--base")
 const W = process.argv.includes("--width")
   ? Number(process.argv[process.argv.indexOf("--width") + 1])
   : 390;
+// an empty hole this tall inside an instrument's tile is named (RULES_LOG 2 Dec)
+const BAND_PX = process.argv.includes("--band")
+  ? Number(process.argv[process.argv.indexOf("--band") + 1])
+  : 24;
 const BASELINE = new URL("./ui-baseline.json", import.meta.url);
 const EMAIL = process.env.UI_CHECK_EMAIL ?? "agent-preview@example.invalid";
 const PASSWORD = process.env.UI_CHECK_PASSWORD ?? "preview-password-123";
@@ -152,6 +158,7 @@ for (const entry of pages) {
   const [name, url] = entry.includes("@") ? entry.split("@") : [entry, entry];
   await p.goto(BASE + url, { timeout: 120000 });
   await p.waitForTimeout(1500);
+  await p.evaluate((b) => (window.BAND_PX = b), BAND_PX);
   const r = await p.evaluate((VERBS) => {
     const visible = (el) => {
       const s = getComputedStyle(el);
@@ -317,6 +324,80 @@ for (const entry of pages) {
       for (const looks of rows.values())
         if (looks.size > 1)
           siblings.push(`${looks.size} looks in one row of ${label(card)}`);
+      // side by side (tops within 2 px, not overlapping): one height (RULES_LOG 2 Dec, ChartHead)
+      const side = (a, b) =>
+        Math.abs(a.r.top - b.r.top) <= 2 &&
+        (a.r.right <= b.r.left + 1 || b.r.right <= a.r.left + 1);
+      const heights = new Set();
+      for (const a of tiles)
+        for (const b of tiles)
+          if (a !== b && side(a, b) && Math.abs(a.r.height - b.r.height) > 1)
+            heights.add([a.r.height, b.r.height].map(Math.round).sort().join("/"));
+      if (heights.size)
+        siblings.push(
+          `heights ${[...heights].join(", ")} px in one row of ${label(card)}`,
+        );
+      // one under the other, nearly on one column: the same left edge and width
+      const cols = new Set();
+      for (const a of tiles)
+        for (const b of tiles) {
+          if (b.r.top < a.r.bottom - 1 || b.r.top - a.r.bottom > 24) continue;
+          const dl = Math.abs(a.r.left - b.r.left);
+          const dr = Math.abs(a.r.right - b.r.right);
+          if ((dl > 1 && dl <= 12 && dr <= 12) || (dl <= 1 && dr > 1 && dr <= 12))
+            cols.add(Math.round(Math.max(dl, dr)));
+        }
+      if (cols.size)
+        siblings.push(`column off ${[...cols].join("/")} px in ${label(card)}`);
+    }
+    // an empty band in a tile that holds an instrument or several facts («troppi spazi inutili»,
+    // 1 Dec; ChartHead, 2 Dec): its content box sampled every 4 px; a band is a run of rows
+    // with nothing drawn — a text line, an svg, image or canvas, or an inner tile.
+    // Controls (buttons, links, chips) and one-word tiles are not instruments: skipped.
+    for (const [el, t] of isTile) {
+      if (el.matches("button, a, label, [role=button], .k-chip, .k-btn")) continue;
+      const cs = t.cs;
+      const x0 = t.r.left + parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth);
+      const x1 =
+        t.r.right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth);
+      const y0 = t.r.top + parseFloat(cs.paddingTop) + parseFloat(cs.borderTopWidth);
+      const y1 =
+        t.r.bottom - parseFloat(cs.paddingBottom) - parseFloat(cs.borderBottomWidth);
+      if (x1 - x0 < 96 || y1 - y0 < 40) continue;
+      const drawn = [];
+      const walk = document.createTreeWalker(
+        el,
+        NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
+      );
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        if (n.nodeType === 3) {
+          if (!n.textContent.trim() || n.parentElement.closest("svg")) continue;
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          drawn.push(...range.getClientRects());
+        } else if (/^(svg|img|canvas|video|input)$/i.test(n.tagName) || isTile.has(n))
+          drawn.push(n.getBoundingClientRect());
+      }
+      if (drawn.length < 2) continue;
+      // a hole: an empty run with something drawn on both sides (a short row's
+      // empty end, or a box's gap between its lines, is not one)
+      const band = (lo, hi, on) => {
+        let run = 0;
+        let best = 0;
+        let seen = false;
+        for (let v = lo + 2; v < hi; v += 4) {
+          if (!drawn.some(on(v))) run += 4;
+          else {
+            if (seen) best = Math.max(best, run);
+            seen = true;
+            run = 0;
+          }
+        }
+        return best;
+      };
+      const rows = band(y0, y1, (y) => (d) => y >= d.top && y <= d.bottom);
+      const size = `${label(el)} ${Math.round(t.r.width)}×${Math.round(t.r.height)}`;
+      if (rows >= window.BAND_PX) siblings.push(`empty band ${rows} px tall in ${size}`);
     }
     return {
       siblingList: siblings,

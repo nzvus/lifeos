@@ -63,13 +63,15 @@ Where a line below disagrees with them, they win (the lines below are 14–20 No
    Critic»): every design report lists the 5 biggest weaknesses of what it shows, each checked
    on the photos at 320 (text cut or spilling, free text outside a tile, repeated info, a mark
    without its word, what breaks an ID above, `ui-check`'s off-scale spaces, left edges and
-   siblings (tiles touching, uneven gaps, two looks in a row; `--pages` for a round's address) for that screen, every weakness he named in an earlier answer), **fixed** before he sees it; only what cannot
+   siblings (tiles touching, uneven gaps, two looks in a row, heights in a row, a column's
+   edges, a tile mostly empty; `--pages` for a round's address) for that screen, every weakness he named in an earlier answer), **fixed** before he sees it; only what cannot
    be fixed without his pick is named (30 Nov: a band shown against its own priority table).
    A build of a design he approved is first measured against the approved round's photo, not
    against the spec lines that summarise it: both at the same width side by side, every
    piece's box from the DOM against the round's edges; each difference fixed, or named with
    the later answer of his that decided it (1 Dec, twice: «hai buttato le cose dei round?»,
-   «cose disallineate e senza tile… una differenza vera e propria»).
+   «cose disallineate e senza tile… una differenza vera e propria»). What the build must reach
+   and what it removes is its `Places:` line first (`change` skill, Apply; 2 Dec, W-47).
 
 ## What lifeos is
 - One person's app to log and understand the day; everything is a voce in time, judged against
