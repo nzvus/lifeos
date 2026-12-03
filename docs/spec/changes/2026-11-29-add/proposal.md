@@ -380,7 +380,9 @@ today as previsto (MOD-15). Deleted: `AddPanel`, `add-view.ts`, `ADD_ACTS` (no c
 Acqua, three pasti salvati, Noci, Creatina, Caffè, Sonno; «acqua» picked: the day's acqua
 1,8 → 2,3 L, «Annulla» → 1,8 (photos `LIFEOS/review/2026-12-03/add/`). **For stop B:** a
 kind's row has no amount (its «Di solito»: to read with the things); «acqua» finds his
-ingrediente «Acqua» too (his data). **Cost:** /oggi 54 → 58 reads, over its ceiling: Q-266.
+ingrediente «Acqua» too (his data). **Cost, paid (his «yc» on Q-266 (b)):** the week's targets
+in one read instead of one per day (14 statements → 2), so /oggi 54 → 39 reads with the add's
+things; his 30 Nov and 26 Nov: Oggi's text identical before | after (`text.mjs`).
 
 **Taps (his most added, proposal §2):** a pasto salvato today 3 taps and 2 page loads → «+», the
 pasto: 2 taps, 0 loads, its box open to change (66 of 110 were changed); an assunzione and the

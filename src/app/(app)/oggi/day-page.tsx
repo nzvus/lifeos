@@ -36,7 +36,7 @@ import {
   dayMinute,
   loadDays,
   readClosure,
-  readDayTargets,
+  readRangeTargets,
   readMicroTargets,
 } from "@/core/day";
 import { addDays, instantAt, localParts, logicalDay } from "@/core/engines/time";
@@ -195,14 +195,10 @@ export async function DayPage({
     date <= today ? ensureWeekTargets(db, owner, date, clock) : null,
     date <= today ? readClosure(db, owner, date) : null,
   ]);
-  // Each day's targets: its own decision, else the week's with the food goals (PL-61).
-  const dayTargets = new Map(
-    await Promise.all(
-      [...new Set([...scored, date])].map(
-        async (d) => [d, await readDayTargets(db, owner, d)] as const,
-      ),
-    ),
-  );
+  // Each day's targets: its own decision, else the week's with the food goals (PL-61); the
+  // week in one read, not one per day (Q-266 (b): 14 statements were 2)
+  const shown = [...scored, date].sort();
+  const dayTargets = await readRangeTargets(db, owner, shown[0]!, shown.at(-1)!);
   const days = wide.filter((d) => d.day >= week[0]!);
   const day = days.find((d) => d.day === date)!;
   const targets = dayTargets.get(date) ?? null;
