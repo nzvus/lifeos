@@ -484,6 +484,9 @@ carries the field; a stima's riga reads «stima», its amount not typed (`review
 `scratch.diff`). Asked: Q-282 (a misura some righe lack).
 **His «yc» 3 Dec: Q-280, Q-281 built as drawn** (0 px from the round at 320; tests in `macro-rings.test.ts`,
 `nutrients.test.ts`, `details.test.ts`). Q-282 (a) taken: drawn next as its own round.
+**Q-282 round, 3 Dec (his «go»):** kit macros and limits take `atLeast` (a floor: «≥ n g», judged
+only once it reaches its zone, a limit once over); `mealL0` sets it when some righe lack the field
+(`review/2026-12-03/q282/`, `scratch.diff`). The twin in the micros' sky asked as Q-283.
 
 **Taps (his most added, proposal §2):** a pasto salvato today 3 taps and 2 page loads → «+», the
 pasto: 2 taps, 0 loads, its box open to change (66 of 110 were changed); an assunzione and the
