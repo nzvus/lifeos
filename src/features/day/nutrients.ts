@@ -457,12 +457,21 @@ function mealMicros(
   if (estimates.size === 0) return undefined;
   const m = microsOf(dayMicros([food(meal, estimates)]), targets);
   if (m.groups.length === 0) return undefined;
+  const lacks = (k: string | undefined) =>
+    !!k && meal.lines.some((l) => lineEstimates(l, estimates)?.[k] === undefined);
   return {
     // the Elenco's own count for the same pasto (Q-192, one truth): «n su m coperti · stime»
     summary: m.summary,
     groups: m.groups.map((g) => ({
       name: g.name,
-      items: g.items.map(({ name, v, t, unit }) => ({ name, v, t, unit })),
+      items: g.items.map(({ name, v, t, unit }) => ({
+        name,
+        v,
+        t,
+        unit,
+        // a riga whose cibo does not carry it (a stima carries none): a floor (Q-283 (a))
+        ...(lacks(MICRO_KEY.get(name)) ? { atLeast: true } : {}),
+      })),
     })),
   };
 }
@@ -591,6 +600,10 @@ const MICRO_GROUPS: [string, [Micro, string][]][] = [
     ],
   ],
 ];
+/** A micro's word (the sky's name) → its field. */
+const MICRO_KEY = new Map(
+  MICRO_GROUPS.flatMap(([, list]) => list.map(([m, label]) => [label, m] as const)),
+);
 const MICRO_UNIT: Record<Micro, string> = {
   vitA: "µg",
   vitC: "mg",

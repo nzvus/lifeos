@@ -146,3 +146,41 @@ describe("MacroRings: a limit's week mean on its arc (FD-36, Q-254 (a))", () => 
     expect(h).toContain("media della settimana 62");
   });
 });
+
+describe("microSky: a floor, some righe lack it (Q-283 (a))", () => {
+  const one = (v: number, atLeast: boolean) =>
+    microSky(
+      {
+        summary: "",
+        groups: [
+          {
+            name: "Minerali",
+            items: [
+              {
+                name: "Magnesio",
+                v,
+                t: 100,
+                unit: "mg",
+                zones: [
+                  { from: 0, level: "fair" as const },
+                  { from: 100, level: "good" as const },
+                ],
+                atLeast,
+              },
+            ],
+          },
+        ],
+      },
+      undefined,
+      "day",
+    ).bars[0]!;
+  it("says «≥» once, on its amount, and is judged only once met", () => {
+    expect(one(40, true)).toMatchObject({
+      amount: "≥\u00a040\u00a0mg",
+      share: "40%",
+      level: null,
+    });
+    expect(one(120, true).level).toBe("good");
+    expect(one(40, false).amount.startsWith("≥")).toBe(false);
+  });
+});

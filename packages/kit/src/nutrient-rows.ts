@@ -108,6 +108,8 @@ export type NutrientsData = {
         zones?: HeatZone[];
         /** Where its number comes from («CREA», «tuo»). */
         origin?: string;
+        /** Some righe lack it: a floor, «≥», judged only once met (Q-283 (a)). */
+        atLeast?: boolean;
       }[];
     }[];
   };

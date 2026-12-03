@@ -523,7 +523,22 @@ describe("a meal's window (L2)", () => {
     // 600 of 3.500 mg of potassio: 0 of 1 covered, the Elenco's own words (one truth)
     expect(m.micros!.summary).toBe("0 su 1 coperti · stime");
     const k = m.micros!.groups[0]!.items.find((i) => i.name === "Potassio")!;
-    expect(k).toEqual({ name: "Potassio", v: 600, t: 3500, unit: "mg" });
+    // the pasta carries no potassio: 600 mg is the cod's alone, a floor (Q-283 (a))
+    expect(k).toEqual({ name: "Potassio", v: 600, t: 3500, unit: "mg", atLeast: true });
+  });
+
+  it("a micro some righe's cibi lack is a floor (Q-283 (a)): a stima carries none", () => {
+    const stima = {
+      ...line("Tarallini", "100", { kcal: "450", protein: "9", carbs: "54", fat: "21" }),
+      itemId: null,
+    };
+    const both = item("meal", { lines: [...meal.lines, stima] });
+    const m = mealL0(both, week, new Map([["cod", { k: "300" }]]), null, [
+      { micro: "k", value: 3500, unit: "mg", kind: "AI" } as never,
+    ])!;
+    expect(m.micros!.groups[0]!.items.find((i) => i.name === "Potassio")).toMatchObject({
+      atLeast: true,
+    });
   });
 });
 

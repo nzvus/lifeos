@@ -49,7 +49,14 @@ export type Ring = {
   /** A «less is better» limit drawn on this ring (zuccheri on carbs, saturi on fat; his Q-226,
    * Q-243 (a)): its grams eaten + planned and its limit. */
   /** `mean`: the week's mean up to the day (FD-36), drawn as a tick on the arc (Q-254 (a)). */
-  limit: { key: "sugars" | "sat"; v: number; t: number; mean?: number } | null;
+  limit: {
+    key: "sugars" | "sat";
+    v: number;
+    t: number;
+    mean?: number;
+    /** Some righe lack it: a floor (Q-283 (a)). */
+    atLeast?: boolean;
+  } | null;
   /** No riga carries it: «—», an empty ring, no verdict (FOOD-41, Q-280 (a)). */
   unknown: boolean;
   /** Some righe lack it: «≥ v» (Q-282 (a)). */
@@ -181,6 +188,7 @@ function limitOn(d: NutrientsData, k: MacroKey): Ring["limit"] {
         v: l.v + (l.planned ?? 0),
         t: l.t,
         ...(l.mean !== undefined ? { mean: l.mean } : {}),
+        ...(l.atLeast ? { atLeast: true } : {}),
       }
     : null;
 }

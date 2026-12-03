@@ -222,7 +222,7 @@ export function MacroRings({
           (r.lo != null ? ", ottimo " + range(r) + " g" : "") +
           (r.ahead > 0 ? ", con il previsto" : "") +
           (r.limit
-            ? `, ${LIMIT_WORD[r.limit.key]} ${F.num(Math.round(r.limit.v), "g")} su ${F.num(Math.round(r.limit.t), "g")}` +
+            ? `, ${LIMIT_WORD[r.limit.key]} ${r.limit.atLeast ? "almeno " : ""}${F.num(Math.round(r.limit.v), "g")} su ${F.num(Math.round(r.limit.t), "g")}` +
               (r.limit.mean !== undefined
                 ? `, media della settimana ${F.num(Math.round(r.limit.mean), "g")}`
                 : "")
