@@ -330,6 +330,14 @@ assunzioni 41/50, sessioni 8/13, passi 5/9, pasti 70/132 (75/132 among cibi and 
 tragitti 0/7 (two days, none before). A pasto is the weak one: the add opens with its search,
 and at stop B the replay is shown again on the built add.
 
+**S2a built, 3 Dec:** `core/things/log.ts` `logThing(key, day, minute, amount?)` — a kind
+logged by itself (its last values, the amount on its main number: acqua, peso, passi), an
+assunzione at its dose, a cibo alone as a pasto of one riga at his «Di solito»; the undo is the
+verbs' trash (PAT-21). `addWater` and `logIntake` now call it (the dock's taps). Test
+`log.db.test.ts` (PAT-60, ACT-01, ACT-08, ACT-09). Not seen on the phone yet. **Left for S2b:** a
+pasto salvato (its righe at «Di solito»), a percorso (`tripNow`'s rule), a scheda (the gym's
+start), a sonno (a span: last night's hours?), `logSteps`, `tickPlanned`; then the forms' callers.
+
 **Taps (his most added, proposal §2):** a pasto salvato today 3 taps and 2 page loads → «+», the
 pasto: 2 taps, 0 loads, its box open to change (66 of 110 were changed); an assunzione and the
 water stay 1 tap (dock); a peso today opens the form page → «+», «Peso», the box open on its

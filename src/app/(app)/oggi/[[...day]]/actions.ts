@@ -35,7 +35,8 @@ import { logicalDay } from "@/core/engines/time";
 import { recomputeWeekTargets } from "@/core/energy";
 import { kindRegistry } from "@/core/kinds";
 import { lineOnBrand, readFoodChoices } from "@/core/food/catalog";
-import { weighed } from "@/core/food/choices";
+import { weighed, type FoodChoice } from "@/core/food/choices";
+import { itemKey, kindKey, logThing, type LogAsk } from "@/core/things";
 import { saveDock, type Dock } from "@/core/account/dock";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -336,11 +337,7 @@ async function quickEntry(day: string, kind: string, values: Record<string, stri
  */
 export async function addWater(day: string, ml: 250 | 500): Promise<string | null> {
   if (!ISO.test(day) || (ml !== 250 && ml !== 500)) return null;
-  const q = await quickEntry(day, "water", { ml: String(ml) });
-  if (!q) return null;
-  const id = await createEntry(q.db, q.owner, q.entry);
-  revalidatePath("/", "layout");
-  return id;
+  return logHere({ key: kindKey("water"), day, minute: null, amount: ml });
 }
 
 /** A drink's ml changed from the water's box (MOD-11; his 15 Nov «modificare le quantità»). */
@@ -378,26 +375,30 @@ export async function setVoceNum(
  */
 export async function logIntake(day: string, foodId: string): Promise<string | null> {
   if (!ISO.test(day) || !UUID.test(foodId)) return null;
-  const q = await quickEntry(day, "intake", {});
-  if (!q) return null;
-  const { db, owner } = q;
-  const c = (await readFoodChoices(db, owner, q.today)).find((x) => x.key === foodId);
-  if (!c?.intake) return null;
-  const id = await createEntry(db, owner, {
-    ...q.entry,
-    lines: [
-      {
-        itemId: c.foodId,
-        productId: null,
-        name: c.name,
-        quantity: c.intake.dose,
-        unit: c.unit,
-        per100: weighed(c),
-      },
-    ],
-  });
+  return logHere({ key: itemKey(foodId), day, minute: null }, (c) =>
+    c.some((x) => x.key === foodId && x.intake),
+  );
+}
+
+/**
+ * One thing logged by the one verb (`core/things` `logThing`, PAT-60, Q-264 (a)): its id for
+ * «Annulla», null when refused. `only`: a check on his cibi before it writes.
+ */
+async function logHere(
+  ask: LogAsk,
+  only?: (choices: readonly FoodChoice[]) => boolean,
+): Promise<string | null> {
+  const at = await loggingDay(ask.day);
+  if (!at) return null;
+  const { owner, db, clock, now, today } = at;
+  const choices = ask.key.startsWith("item:")
+    ? await readFoodChoices(db, owner, today)
+    : [];
+  if (only && !only(choices)) return null;
+  const r = await logThing(db, owner, ask, { clock, now, today, choices });
+  if (!r.ok) return null;
   revalidatePath("/", "layout");
-  return id;
+  return r.id;
 }
 
 /** «Ricalcola»: this week's automatic targets made again (core/energy; a v1 check-in stays). */
