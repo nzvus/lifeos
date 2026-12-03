@@ -12,9 +12,6 @@ import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { dayMinute, setClosure, type Closure } from "@/core/day";
 import {
-  checkEntry,
-  readingOf,
-  createEntry,
   restoreEntry,
   setEntryNum,
   setEntryLineQuantity,
@@ -33,7 +30,6 @@ import {
 } from "@/core/entries";
 import { logicalDay } from "@/core/engines/time";
 import { recomputeWeekTargets } from "@/core/energy";
-import { kindRegistry } from "@/core/kinds";
 import { lineOnBrand, readFoodChoices, readRecipeChoices } from "@/core/food/catalog";
 import { weighed, type FoodChoice } from "@/core/food/choices";
 import { itemKey, kindKey, logThing, type LogAsk } from "@/core/things";
@@ -309,29 +305,6 @@ async function loggingDay(day: string) {
 }
 
 /**
- * A quick voce of a kind on that day, done: at this minute today, with no hour on a day gone.
- * Checked by core; null when the day is to come or the values are refused.
- */
-async function quickEntry(day: string, kind: string, values: Record<string, string>) {
-  const at = await loggingDay(day);
-  if (!at) return null;
-  const { owner, db, clock, now, today } = at;
-  const checked = checkEntry(
-    kindRegistry().get(kind),
-    {
-      day,
-      status: "done",
-      startMin: day === today ? dayMinute(now, day, clock) : null,
-      endMin: null,
-      values,
-      note: "",
-    },
-    clock,
-  );
-  return checked.ok ? { owner, db, today, entry: checked.entry } : null;
-}
-
-/**
  * «+250 ml», «+500 ml» (kinds.md: water is quick): a water entry, now today, else the day only.
  * Answers its id, for the toast's «Annulla» (his 15 Nov: no «Ancora +500?»); null when none.
  */
@@ -430,19 +403,17 @@ export async function logSteps(
   total: number,
 ): Promise<{ id: string; was?: number | null } | null> {
   if (!ISO.test(day) || !Number.isInteger(total)) return null;
-  const q = await quickEntry(day, "steps", { steps: String(total) });
-  if (!q) return null;
-  const { db, owner } = q;
-  // a reading is the count at its minute: a second tap in the same minute, or a new count on a
-  // day gone (no minute: the closing one), replaces what that reading held
-  const same = await readingOf(db, owner, "steps", day, q.entry.startAt);
-  if (same) {
-    const was = await setEntryNum(db, owner, same, "steps", total);
-    if (was === undefined) return null;
-    revalidatePath("/", "layout");
-    return { id: same, was };
-  }
-  const id = await createEntry(db, owner, q.entry);
+  const at = await loggingDay(day);
+  if (!at) return null;
+  const { owner, db, clock, now, today } = at;
+  // the one verb (`core/things`, PAT-60): the reading of this minute, or the day's closing one
+  const r = await logThing(
+    db,
+    owner,
+    { key: kindKey("steps"), day, minute: null, amount: total },
+    { clock, now, today, choices: [] },
+  );
+  if (!r.ok) return null;
   revalidatePath("/", "layout");
-  return { id };
+  return r.undo === null ? { id: r.id, was: r.was } : { id: r.id };
 }

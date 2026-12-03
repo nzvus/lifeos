@@ -10,13 +10,16 @@
  * main number), an assunzione (its dose), a cibo alone (a pasto of one riga at his «Di solito»),
  * a pasto salvato (its righe at their saved amounts, the amount its porzioni; a saved estimate
  * its totals), a percorso (its tragitto, or its corsa: `tripNow`'s rule, ACT-18, TRAIN-37).
- * Not yet (refused `not_yet`): a scheda, a kind spanning time (sonno).
+ * A count that runs through the day (passi, ACT-19) is a reading: the amount is the count now,
+ * and a second reading at the same minute replaces the first (its undo then puts back `was`).
+ * Not here: a sonno (refused `not_yet`: added in place in step 6, «Not in this change»), a
+ * scheda (the gym's start, until its redo, W-34), a previsto ticked (its status, not a new voce).
  */
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { entries, entryValues } from "../db/schema";
 import { checkEntry } from "../entries/check";
-import { createEntry } from "../entries/write";
+import { createEntry, readingOf, setEntryNum } from "../entries/write";
 import { usualQty, weighed, type FoodChoice, type RecipeChoice } from "../food/choices";
 import { checkMealLines, ESTIMATE_CONFIDENCE } from "../food/meal";
 import { addDays, type DayClock, type IsoDate } from "../engines/time";
@@ -40,7 +43,10 @@ export type LogAsk = {
 export type LogRefusal = "unknown" | "future" | "needs_value" | "invalid" | "not_yet";
 
 export type Logged =
-  { ok: true; id: string; kind: string; undo: Undo } | { ok: false; refused: LogRefusal };
+  | { ok: true; id: string; kind: string; undo: Undo }
+  /** A reading that replaced the one at its minute: `was` is what it held, for «Annulla». */
+  | { ok: true; id: string; kind: string; undo: null; was: number | null }
+  | { ok: false; refused: LogRefusal };
 
 export type LogContext = {
   clock: DayClock;
@@ -212,8 +218,11 @@ async function logKind(
   // a kind made of righe or children is logged from its things; one spanning time waits
   if (kind.composite || kind.child) return no("unknown");
   if (kind.shape === "interval") return no("not_yet");
-  const values = await lastValues(db, owner, kind.key);
   const main = mainField(kind);
+  const running = kind.fields.some((f) => f.key === main && f.running);
+  // a running count is never repeated: it is what he reads now
+  if (running && ask.amount === undefined) return no("needs_value");
+  const values = running ? {} : await lastValues(db, owner, kind.key);
   if (ask.amount !== undefined) {
     if (!main) return no("invalid");
     values[main] = numText(ask.amount);
@@ -240,6 +249,18 @@ async function write(
     ctx.now,
   );
   if (!checked.ok) return no("invalid");
+  const main = mainField(kind);
+  if (!lines && main && kind.fields.some((f) => f.key === main && f.running)) {
+    // a reading is the count at its minute: a second one at the same minute (or on a day gone,
+    // with no minute: the closing one) replaces what that reading held
+    const same = await readingOf(db, owner, kind.key, day, checked.entry.startAt);
+    if (same) {
+      const was = await setEntryNum(db, owner, same, main, Number(values[main]));
+      return was === undefined
+        ? no("invalid")
+        : { ok: true, id: same, kind: kind.key, undo: null, was };
+    }
+  }
   const id = await createEntry(db, owner, {
     ...checked.entry,
     ...(lines ? { lines } : {}),

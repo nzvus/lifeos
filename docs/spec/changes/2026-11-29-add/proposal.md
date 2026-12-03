@@ -343,8 +343,18 @@ with it, the amount typed = its porzioni; a saved stima its totals at confidence
 and a percorso (`tripNow`'s rule moved into core: a tragitto from the spot's minute or ending
 now; a run's percorso a corsa, TRAIN-37). `tripNow` now calls it. One change in behaviour: a
 percorso on a day to come is refused (`future`), as every thing (before it was logged «fatto»).
-Tests in `log.db.test.ts`. **Left:** a scheda (the gym's start), a sonno (a span), `logSteps`
-(a reading that replaces the minute's), `tickPlanned` (a previsto ticked, not a new voce).
+Tests in `log.db.test.ts`.
+
+**S2b, part 2, built 3 Dec:** passi through the verb — a count that runs through the day is a
+reading (the amount is the count now, never repeated from the last); a second one at the same
+minute replaces it and answers `was` for «Annulla» (ACT-19, BD-40). `logSteps` calls it, its
+own helper deleted. One change: a count of 0 is refused, as every amount ≤ 0. **Not in the verb,
+by Claude (undo: write the other here):** a sonno stays refused — «Sonno and pesata added in
+place» is step 6, «Not in this change» below; a scheda stays the gym's start until its redo
+(W-34, his directions Q-259); `tickPlanned` ticks a voce that exists (a status, `changeStatus`),
+not a thing logged. So S2 is done: 4 of the 9 actions call `logThing` (`addWater`,
+`logIntake`, `tripNow`, `logSteps`); `tickPlanned` stays a status; `saveActivity`,
+`newIntake` and the two forms (`saveMeal`, `saveEntry`) go when S5–S6 swap their callers.
 
 **Taps (his most added, proposal §2):** a pasto salvato today 3 taps and 2 page loads → «+», the
 pasto: 2 taps, 0 loads, its box open to change (66 of 110 were changed); an assunzione and the

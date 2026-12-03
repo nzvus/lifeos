@@ -97,7 +97,7 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
     );
     if (!again.ok) throw new Error(again.refused);
     expect((await voce(again.id)).values.map((v) => Number(v.num))).toEqual([330]);
-    expect((await undo(db, a, again.undo)).ok).toBe(true);
+    expect((await undo(db, a, again.undo!)).ok).toBe(true);
     expect((await voce(again.id)).e.deletedAt).not.toBeNull();
   });
 
@@ -255,7 +255,26 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
     if (!c.ok) throw new Error(c.refused);
     expect(c.kind).toBe("session");
     expect((await voce(c.id)).e.endAt?.toISOString()).toBe(now.toISOString());
-    expect((await undo(db, a, c.undo)).ok).toBe(true);
+    expect((await undo(db, a, c.undo!)).ok).toBe(true);
+  });
+
+  it("passi: a reading; at the same minute it replaces the count, «Annulla» has what it held", async () => {
+    const ask = { key: "kind:steps", day: "2026-12-03", minute: 9 * 60 };
+    expect(await logThing(db, a, ask, ctx)).toEqual({
+      ok: false,
+      refused: "needs_value",
+    });
+    const one = await logThing(db, a, { ...ask, amount: 4200 }, ctx);
+    if (!one.ok) throw new Error(one.refused);
+    expect(one.undo?.verb).toBe("trash");
+    const two = await logThing(db, a, { ...ask, amount: 5100 }, ctx);
+    expect(two).toEqual({ ok: true, id: one.id, kind: "steps", undo: null, was: 4200 });
+    expect((await voce(one.id)).values.map((v) => [v.field, Number(v.num)])).toEqual([
+      ["steps", 5100],
+    ]);
+    const later = await logThing(db, a, { ...ask, minute: 12 * 60, amount: 8000 }, ctx);
+    if (!later.ok) throw new Error(later.refused);
+    expect(later.id).not.toBe(one.id);
   });
 
   it("refuses a day to come, an unknown thing, a bad amount", async () => {
