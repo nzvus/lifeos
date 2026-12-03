@@ -154,6 +154,38 @@ phone, with no read (PAT-40: «a tap asks the server nothing»).
   change (W-24 at step 9, as placed on 29 Nov) · (c) a filter chip «Preferiti» instead of a key.
 **How to answer:** «Q-286 a, Q-287 a, …» or «yc» (takes every (a)).
 
+## 9. His word on stop A (3 Dec, «yc» after «Ricapitolami… a cosa serve questo studio»)
+Takes every (a): **Q-286 (a)** one kit `Collection`, one band (filters, then sort keys) — the
+direction only: the look is his at stop B, photos in ≥ 3 places before any swap; **Q-287 (a)** one
+engine, the kit's matcher everywhere (the Elenco too), one «Adesso» ± 90 min, the dead copies
+deleted; **Q-288 (a)** sort and filter chips kept per collection in his settings, search and «+10»
+fresh; **Q-289 (a)** one «preferito» per thing. Undo: write (b) or (c) under this line before the
+slice that builds it; after it, `git revert` that slice.
+
+**Decided by Claude while writing the delta (cheap; undo by writing the other here):**
+- *Where the engine lives:* the kit, not `core/` — ADR-0002 lets the kit be used by every layer
+  but core, and the matcher is the kit's (`find.ts`). So `packages/kit/src/collection.ts` (pure,
+  knows no type: match, filter, order, cap over rows that carry their facts) and `core/` gives
+  each thing its facts (uses, days near now, preferito, its numbers) — `core/things` as today.
+  The proposal's «`core/collection`» (§6 B) reads «kit `collection.ts` + `core/things`».
+- *Preferiti and the dock (Q-289):* the preferiti are one list in his settings' prefs (`fav`, no
+  migration); every thing in the dock is a preferito, but a preferito is not put in the dock —
+  the dock keeps its own rule (PAT-99: what is worth a tap today). So the dock does not grow.
+- *Kept per collection (Q-288):* prefs key `lists.<place>` = { sort, way, chips }; a place that
+  never had one opens on its preset.
+
+## 10. His words, 3 Dec (chat, while the delta was written; verbatim, whole)
+«Magari si può applicare lo stesso anche ai dropdown che si creano quando selezioni le marche nei
+pasti. Vorrei che fossero nello stile dell'app, non renderizzati a caso con librerie standard.»
+**Read as (Claude):** a choice is a small collection: no system drop-down anywhere; the options
+are the app's chips, in place. **Counted (grep `<select`, 3 Dec):** 7 native drop-downs — kit
+`FactRow` `ChoiceHold` (a held tile: a riga's marca in a pasto, `IngredientTable` `metaChoose` from
+`EntryRow` and `MealIngredients`; an esercizio's, a percorso's and the gym's choices, a ciclo's
+step), kit `Field` (every `ObjectForm` choice), kit `Recurrence`, `LinePicks` (the composer's
+marca), `MovementForm`, `TrackerForm`, Profilo. Against nothing: PAT-42 «never a drop-down», rule 05
+«no pop-up». **Decided by Claude** (it follows Q-286 (a), his look at stop B): PAT-111 below; the
+held tile opens the collection's band under it, in place. Undo: write «keep the system list» here.
+
 ## 8. Not in this change
 The rail (time), the charts' series, a voto's criteria, the forms (Q-178), the gym's screen
 (W-34), Andamento and Obiettivi's pinned series (step 9; they read the preferito once built).
