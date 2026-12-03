@@ -1,0 +1,165 @@
+# One collection — W-58, W-59 (study, 3 Dec)
+
+**Zoom:** Z2 (the system: the registry's `list` row of MOD-01 grows into a type's *collection*, read
+by one engine in `core/`) then Z3 (PAT-40 list, PAT-41 search, PAT-42 sort, PAT-95 filter chips,
+PAT-109 add: one kit piece). No new object.
+**ORCA cells:** ACT-48 (OBJ-73 filter: area chips, each list by its type's sort keys) — from the
+Elenco to every collection of things; MOD-01's `list` row (row, meta, value, sort keys, search keys)
+gains filters, «Adesso» and the cap. No new object, relationship or attribute.
+**Premises checked:** §3.
+
+## Why (the user's words)
+**W-59** (his 3 Dec, chat; whole in BACKLOG): «Vorrei tipizzare, astrarre e uniformare tutto, sia a
+livello di design che di codice, in modo che appaia sempre più o meno uguale. Non so se questo va
+fatto quando rifacciamo proprio tutte le pagine, dato che questo magari tocca anche i filtri, le
+selezioni e gli ordinamenti nelle ricerche, oltre che nel cap, negli elenchi e negli scorrimenti. Che
+dici tu? Cos'altro tra l'altro potrebbe toccare? Cosa non ho considerato? Come potremmo applicare
+questa cosa in modo più pervasivo?»
+**W-58** (his 3 Dec; whole in BACKLOG): «…ogni elenco deve essere cappato… Vale per le tile quando si
+ricerca dentro le tile… deve essere abbinato allo scorrimento… ogni volta che c'è uno scorrimento
+deve essere applicato un cap o una cosa simile. e viceversa.»
+**Already decided:** his «yc» 3 Dec on **Q-268 (a)** (a change of its own after the add's stop B; the
+registry declares each type's collection, one engine in core, one kit piece, one «at this hour», a
+guard with a baseline that only shrinks; each place swapped as a pattern, photographed in ≥ 3
+places) and on **Q-267 (a)** (a cap with every scroll and the other way round: sideways rows of his
+things 6 then «+n»; `.k-xorpanel` stops scrolling; fixed rows stay; a test fails a piece that maps
+his things into a scrolling row or window without the cap).
+**Older words it must keep:** W-24 (29 Nov) «personalizzare un minimo la visualizzazione… nei
+preferiti… mostrare in default i preferiti… toccherebbe tutto immagino, anche ordinamento»; W-26
+(29 Nov) «Dovrebbe riutilizzare i tipi, essere uniformato»; §239 «"ordina per" e la tendina
+dovrebbero essere tiles sulla stessa fascia»; W-21 «sia in modo crescente che decrescente»; W-08
+«l'ordinamento per uso e voto dovrebbero sempre esserci».
+
+## 1. Reading list (read 3 Dec)
+BACKLOG W-58, W-59, Q-267, Q-268, W-24, W-26, W-50, the order's step 5 and 9; `changes/2026-11-29-add/
+proposal.md` §12 (the 11 copies, S1–S6); patterns.md §1 (PAT-01…03, PAT-95, PAT-97), §4 (PAT-40…43),
+PAT-99, PAT-100, PAT-109; model.md MOD-01, MOD-02, MOD-51; `orca/actions.md` ACT-01, ACT-48;
+`.claude/rules/design.md` headings 0–6; skill `change`. Code opened: kit `List`, `Find`, `find.ts`,
+`SortChips`, `ListHead`, `AddTile`; `core/kinds/catalog.ts` (`list`), `core/things/things.ts`
+(`rankNow`, `NEAR_MIN`), `core/food/usual.ts`, `core/food/choices.ts` (`searchRecipes`),
+`features/library/library.ts` (`listRows`), `use-sort.ts`. Grepped: every `<List`, `<Find`,
+`<SortChips`, `<ListHead`, `<AddTile`, `<AreaFilter`, `filters=`, `types=`, `hours`, `fold(`,
+`matchScore`, `localeCompare`, `pins`. Not read: `visual.md`, `kit.md` (before stop B's photos).
+
+## 2. Counted (3 Dec, on `add-round2`; grep, not memory)
+| Facet (his word) | The rule today | Where it is done | Copies |
+|---|---|---|---|
+| **Ricerca** — the matcher | PAT-41 «Every search is `Find`: one matcher (accents, aliases, typos)» | kit `find.ts` (`Find`, `AddTile`); and own matchers, plain «contains every word», no typo, no alias: the Elenco's `listRows`, `choices.ts` ×2, `FoodSearch` (brand), `LinePicks` (brand) | **6 matchers**, 5 against PAT-41 — the Elenco's search, the most used, among them |
+| **Ricerca** — what is searched | MOD-01 `list.search` keys (name, aliases, brand, barcode) declared for 9 types | read by **nobody** (grep `list.search`: 0 readers) | the declaration is dead |
+| **Ordinamenti** | PAT-42 the type's `list.sort` keys as one band | `useSort` + `SortChips` in the Elenco only (`Library`, `ShelfList`, `RouteShelf`); every other list in its caller's own order | 1 place sorts by the registry; 34 files call `localeCompare` (not each a list: not sorted one by one) |
+| **«Adesso»** (at this hour) | PAT-41 «di solito a quest'ora»; MOD-51 | `core/things` `rankNow` ± 90 min (the add, `EntryRow`); kit `find.ts` `usesAtHour` ± 1 h — **no caller fills `hours`**, so it never acts; `core/food/usual.ts` `usualAt` ± 90 min — **no caller** outside its tests | 1 live, 1 inert, 1 dead (the 3 Dec count said 4 ways: `features/add/rank.ts` is gone) |
+| **Preferiti** | W-24 (Claude's reading: one flag read everywhere) | the dock's pins (`dock-row.ts`), read by the add's «Adesso»; the Elenco none | 1 of 3 places |
+| **Filtri / selezioni** | PAT-95 area chips; PAT-43 types | `AreaFilter` (6 places), Oggi's kind chips (`DayView`), `AddTile` type chips (2 callers); `Find`'s `filters` — **no caller** but the gallery | 3 chip rows of the same look (`k-chip k-hchip`, `on`), 3 codes |
+| **Testa** (search + «+») | VIS-110, W-21 | kit `ListHead`: the Elenco (`Library`, `ShelfList`, `MakeInPlace`) and `AddTile` | already one ✓ |
+| **Riga** (the closed thing) | PAT-30, PAT-108 | `planBox` | already one ✓ |
+| **Cap** | PAT-40 10 then «+10» | `List`: 18 files; `Find` and `AddTile` draw it | up and down ✓; sideways none (W-58 item 3) |
+| **Scorrimenti** | Q-267 (a) | 16 `overflow: auto/scroll` rules in `kit.css` (W-58 item 2–3) | 1 window without its cap (`.k-xorpanel`), 3 sideways rows of his things without one |
+| **Stato** (what he picked, kept?) | VIS-70 «its state kept per piece»; PAT-95 «WHEN he changes place THEN the chip stays» | the sort is React state (`useSort`): **lost on leaving the page**; the area chip kept | 1 of 2 kept |
+| **Search-and-add** | PAT-109 | `AddTile` 2, `Find` 11 (7 app, 4 kit), `ListHead` 3 | 3 pieces for one job |
+
+His things (30 Nov export, §12 item 7): 121 cibi, 19 pasti salvati, 9 schede, 5 percorsi, 68
+esercizi, the kinds — small enough that every collection is filtered, sorted and capped on the
+phone, with no read (PAT-40: «a tap asks the server nothing»).
+
+## 3. Premises checked
+- «Built already?» — `packages/kit/src/ListHead.tsx` and `src/features/box/plan.ts` (`planBox`)
+  are one each (opened, grepped): not rebuilt, composed.
+  `List`'s cap is built; the sideways cap is not (W-58 item 3, `k-hrow` users opened).
+- The 3 Dec count «at this hour computed 4 ways» is **corrected**: 1 live, 1 inert, 1 dead (row
+  «Adesso» above; `usualAt`, `readUsualMeals` grepped: imported by tests only).
+- `list.search` and `Find`'s `filters`: declared, read by nothing (grep above).
+- New words grepped in product.md §3: «collezione» is not there and is **not** proposed as a word
+  he sees — the piece has no name on screen; in code it is `Collection` (one name, GLOSSARY).
+- On his data: nothing in this change writes or migrates it; the preferito flag (Q-289) would be
+  a setting, like the dock's pins, no migration.
+
+## 4. Conflicts between his older and newer words (and the spec)
+1. PAT-41 «every search is `Find`» vs the Elenco's own matcher (`listRows`): the code broke the
+   rule; W-59 is the rule kept. → the Elenco takes the one matcher (Q-287).
+2. PAT-41 «di solito a quest'ora» (± 1 h, inert) vs MOD-51's replay (± 90 min, `rankNow`): one goes
+   (Q-287: ± 90, the replayed one).
+3. W-24 «visualizzazione con tendina nascosta» vs PAT-42 «never a drop-down»: settled 29 Nov
+   (no drop-down); the preferiti are a sort key, not a menu (Q-289).
+4. PAT-40 «no cap» (it meant: no server limit) vs Q-267 (a) «a cap with every scroll»: not a
+   conflict — the delta rewrites the line so the word «cap» means one thing.
+5. §239 «"ordina per" e la tendina sulla stessa fascia» vs `AddTile` drawing its type chips as a
+   second band under the head: Q-286 puts filter and sort on one band.
+
+## 5. His four questions, answered
+- **«Va fatto quando rifacciamo tutte le pagine?»** No — his «yc» on Q-268 (a): before them, so
+  each page redo only composes it; each redo then carries no list risk of its own.
+- **«Cos'altro potrebbe toccare?»** Beyond filters, sort, cap, scroll: the **matcher** (6 today),
+  **what is searched** (brand, barcode, aliases: declared, unread), **«Adesso»** (3 codes), the
+  **preferiti** (W-24: today only the dock knows them), the **testa** with «+ Nuovo» (one already),
+  «nothing found» and the empty list (`InfoTile` in the add; each other place its own), the
+  **children** under a parent (marche under a cibo, PAT-43), «Archiviati».
+- **«Cosa non ho considerato?»** (1) *Memory*: a sort he picks is lost when he leaves the page,
+  the area chip is kept — the same choice should behave the same way. (2) *The search is not
+  the same search*: in the Elenco «brocoli» finds nothing, in the add it finds «Broccoli» (typo
+  forgiven); an alias works in one and not the other. (3) *The order is not the same order*: the
+  Elenco opens on «Uso», the add on «Adesso», a composer on its own; a thing he uses at 7 is first
+  in one and tenth in another. (4) *Not every list is a list of things*: the rail (time), the
+  charts' series and a voto's criteria are ordered by what they are, not sorted — they stay out
+  (§7 «Not in this change»), or the rule would bend them.
+- **«Come applicarlo in modo più pervasivo?»** The same three-layer move already made for the box
+  (`planBox`) and the voto (`Voto`): **declared once** in the registry → **one engine** in `core/`
+  → **one kit piece** → a **guard** with a baseline that only shrinks, so a new copy fails CI. A
+  place is then a *preset* of a type's collection (which types, which filter on, which sort
+  first), as PAT-03 already says of the places themselves. Next candidates by the same move,
+  counted elsewhere: the forms (Q-178: deleted as each kind gets its one-tap log), the charts'
+  base (W-47 §8).
+
+## 6. The plan (Claude's pick; each block a question of §7)
+- **A — the declaration** (registry, MOD-01 `list`): per type `search` keys (read at last),
+  `sort` keys (+ «Adesso» for every type he logs), `filters` (the chips it offers: its area, its
+  types, its own facets — e.g. «in casa» for the Dispensa), `children` (nested under a parent).
+- **B — one engine** `core/collection` (pure, on the phone): match (the kit's one matcher, over
+  the declared keys) → filter (the chips on) → order («Adesso» ± 90 min, «Uso», preferiti first
+  when on, then each type's keys, both ways, a row with no value last) → cap (10, «+10»; sideways
+  6, «+n»). `listRows`, `searchRecipes`, the `FoodSearch` / `LinePicks` matchers, `usual.ts`,
+  `usesAtHour` deleted.
+- **C — one kit piece** `Collection`, composed of what exists: `ListHead` (search, «+», a
+  caller's tile) → **one band**: the filter chips, then the sort keys (§239) → the rows (`List`,
+  each the type's closed box) → «nothing found» as a tile. `Find`, `AddTile`'s inside, the
+  Elenco's head become it; `SortChips` and the type chips become the band.
+- **D — the places as presets**: the Elenco (by area: «Uso» first), the add on Oggi and in a
+  pasto's righe («Adesso» first, the types as chips), the composers and the gym's add, the
+  kin rows, «Unisci». Each swapped as a pattern, photographed in ≥ 3 places (stop B).
+- **E — the guard**: a lint rule fails a screen that sorts or filters his things itself, or
+  maps them into a scrolling row without the cap; a baseline that only shrinks.
+
+## 7. Questions for stop A (also in BACKLOG «Needs your answer»)
+- **Q-286** *(a pattern, rule 1; design he has not seen — the photos come at stop B; Rests on: §2
+  «Filtri», «Ordinamenti», «Search-and-add»; `AddTile.tsx` 131, `SortChips.tsx`, §239)* The
+  piece: (a) **recommended**: one kit piece `Collection` = the head (`ListHead`) · **one band**
+  with the filter chips first, then the sort keys · the rows (10, «+10») — `Find`, `AddTile`'s
+  inside and the Elenco's head become it · (b) the same, but filters and sort on two bands (as
+  the add draws them today: clearer, one row taller) · (c) keep the pieces apart, unify only the
+  engine (no look changes; the three heads stay three).
+- **Q-287** *(architecture, rule 1; Rests on: §2 «Ricerca», «Adesso»; `listRows`, `find.ts`,
+  `rankNow` opened)* One engine: (a) **recommended**: `core/collection` — the kit's matcher
+  (typos, aliases) over each type's declared `search` keys everywhere, the Elenco's included; one
+  «Adesso» (± 90 min, the one replayed on his export), a sort key of every type he logs; the
+  inert and dead copies deleted · (b) the same, but the Elenco keeps its plain «contains» search
+  (no typo forgiven: fewer surprises in a long list) · (c) only delete the dead code, leave the
+  matchers.
+- **Q-288** *(a pattern, rule 1; Rests on: §2 «Stato»; `use-sort.ts`, PAT-95)* What he picked,
+  kept: (a) **recommended**: the sort and the filter chips are kept per collection in his
+  settings (like the area chip and the dock), the search and the «+10» start fresh each time ·
+  (b) nothing kept (as the sort today) · (c) everything kept, the search too.
+- **Q-289** *(a pattern, rule 1; Rests on: W-24 counted on his 27 Nov export — the top 10 cibi
+  56,7 % of his righe; `dock-row.ts` pins)* Preferiti: (a) **recommended**: one «preferito» per
+  thing, the dock's pins made the same flag; first in «Adesso» and a sort key «Preferiti» in
+  every collection (first when he has any), set by the hold every action uses · (b) not in this
+  change (W-24 at step 9, as placed on 29 Nov) · (c) a filter chip «Preferiti» instead of a key.
+**How to answer:** «Q-286 a, Q-287 a, …» or «yc» (takes every (a)).
+
+## 8. Not in this change
+The rail (time), the charts' series, a voto's criteria, the forms (Q-178), the gym's screen
+(W-34), Andamento and Obiettivi's pinned series (step 9; they read the preferito once built).
+
+## Stop
+- **Stop A:** his word on Q-286…Q-289 and the picture `LIFEOS/review/2026-12-03/one-collection/
+  index.html` (blocks A–E). Then `delta.md` written whole and `tasks.md` cut by layer.
+- **Stop B:** `Collection` in ≥ 3 places (the Elenco's cibi, the add on Oggi, a pasto's righe) on
+  his 30 Nov, 390 · 360 · 320, before | after; then every place swapped.
