@@ -71,6 +71,8 @@ export type NutrientsData = {
     partZones?: Record<string, HeatZone[]>;
     /** Kind → where its number comes from («CREA», «tuo»): a cibo's, his §224. */
     origins?: Record<string, string>;
+    /** No riga carries it: drawn «—», empty and unjudged — unknown, never 0 (FOOD-41, Q-280 (a)). */
+    unknown?: boolean;
   }[];
   /** `name` replaces the key's (free sugars when the kinds tell them apart). */
   limits?: {
@@ -83,6 +85,8 @@ export type NutrientsData = {
     mean?: number;
     meanDays?: number;
     planned?: number;
+    /** No riga carries it: drawn «—», empty and unjudged — unknown, never 0 (FOOD-41, Q-280 (a)). */
+    unknown?: boolean;
   }[];
   /** Vitamins and minerals, grouped; the page judges each (a state), the kit draws it. */
   micros?: {
@@ -552,6 +556,21 @@ export function nutrientsL1(
 
   // A limit with zones is its strip, running to twice the limit so its zones show past it.
   const limits = (d.limits ?? []).map((l) => {
+    if (l.unknown)
+      return {
+        key: l.key,
+        name: l.name ?? LIMIT[l.key],
+        v: "—",
+        withPlan: null,
+        t: F.num(l.t, "g"),
+        w: "0%",
+        pw: null,
+        color: "var(--ink)",
+        strip: null,
+        word: null,
+        state: null,
+        aria: (l.name ?? LIMIT[l.key]) + " non noto",
+      };
     const planned = l.planned ?? 0;
     const scale = l.zones?.length ? Math.max((l.v + planned) * 1.05, l.t * 2) : l.t;
     const h = heat(l.v, l.zones, scale, planned, l.mean);

@@ -254,6 +254,34 @@ describe("a meal's thin bars (L0)", () => {
     expect(mealL0(item("meal", { lines: [salty] }), null)!.limits).toBeUndefined();
   });
 
+  it("a misura no riga carries is unknown, never 0: drawn «—», unjudged (FOOD-41, Q-280 (a))", () => {
+    const waffle = line("Waffle", "100", {
+      kcal: "500",
+      protein: "6",
+      carbs: "60",
+      fat: "25",
+    });
+    const m = mealL0(item("meal", { lines: [waffle] }), week)!;
+    expect(m.macros.find((x) => x.key === "fiber")).toMatchObject({ unknown: true });
+    expect(m.macros.find((x) => x.key === "protein")!.unknown).toBeUndefined();
+    expect(m.limits?.filter((l) => l.unknown).map((l) => l.key)).toEqual([
+      "sugars",
+      "sat",
+      "salt",
+    ]);
+    // a 0 typed is known: drawn and judged as 0
+    const typed = line("Riso", "100", {
+      kcal: "350",
+      protein: "7",
+      carbs: "78",
+      fat: "1",
+      fibre: "0",
+    });
+    expect(
+      mealL0(item("meal", { lines: [typed] }), week)!.macros[3]!.unknown,
+    ).toBeUndefined();
+  });
+
   it("nothing to draw for a coffee, nor for what is not a meal", () => {
     expect(
       mealL0(item("meal", { lines: [line("Caffè", "30", { kcal: "2" })] }), week),

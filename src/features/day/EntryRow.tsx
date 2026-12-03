@@ -489,7 +489,7 @@ export function EntryRow({
                             ? { score: entry.lineScores[l.edit.id] }
                             : {}),
                           // typed in place, as in the Elenco (his §261): only this voce changes
-                          editable: !!(l.edit && onLine),
+                          editable: !!(l.edit && onLine && !l.edit.stima),
                           // its «marca · confezione», changed in place as in the Elenco (Q-238 (a))
                           ...brandChoice(l),
                           ...(l.href ? { href: l.href } : {}),

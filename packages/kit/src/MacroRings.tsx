@@ -216,7 +216,7 @@ export function MacroRings({
         const aria =
           WORD[r.key] +
           " " +
-          F.num(Math.round(r.v), "g") +
+          (r.unknown ? "non noto" : F.num(Math.round(r.v), "g")) +
           (r.lo != null ? ", ottimo " + range(r) + " g" : "") +
           (r.ahead > 0 ? ", con il previsto" : "") +
           (r.limit
@@ -360,7 +360,7 @@ export function MacroRings({
               num={
                 // with something planned, a small «→» over the number (FD-34, Q-242 (a))
                 <NumUnit
-                  v={F.num(Math.round(r.v), "g")}
+                  v={r.unknown ? "—" : F.num(Math.round(r.v), "g")}
                   className={"k-ring-v" + (r.ahead > 0 ? " ahead" : "")}
                 />
               }

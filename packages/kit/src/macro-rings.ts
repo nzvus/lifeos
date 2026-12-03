@@ -50,6 +50,8 @@ export type Ring = {
    * Q-243 (a)): its grams eaten + planned and its limit. */
   /** `mean`: the week's mean up to the day (FD-36), drawn as a tick on the arc (Q-254 (a)). */
   limit: { key: "sugars" | "sat"; v: number; t: number; mean?: number } | null;
+  /** No riga carries it: «—», an empty ring, no verdict (FOOD-41, Q-280 (a)). */
+  unknown: boolean;
 };
 
 /** Which limit rides on which ring (Q-243 (a)). */
@@ -69,6 +71,27 @@ export function macroRings(
   lit: string | null = null,
 ): Ring[] {
   return d.macros.map((m) => {
+    if (m.unknown) {
+      const z = m.zones ?? [];
+      const gi = z.findIndex((q) => q.level === "good");
+      const lo = gi >= 0 ? z[gi]!.from : null;
+      const hi = gi >= 0 ? (z[gi + 1]?.from ?? null) : null;
+      return {
+        key: m.key,
+        v: 0,
+        lo,
+        hi,
+        scale: r2((hi ?? m.t ?? 1) * 1.15) || 1,
+        parts: [],
+        level: null,
+        reached: false,
+        tone: "var(--ink)",
+        color: MACRO_COLOR[m.key],
+        ahead: 0,
+        limit: limitOn(d, m.key),
+        unknown: true,
+      };
+    }
     const planned = m.planned ?? 0;
     const v = m.v + planned;
     const z = m.zones ?? [];
@@ -136,6 +159,7 @@ export function macroRings(
       color: MACRO_COLOR[m.key],
       ahead: planned,
       limit: limitOn(d, m.key),
+      unknown: false,
     };
   });
 }
@@ -143,7 +167,7 @@ export function macroRings(
 function limitOn(d: NutrientsData, k: MacroKey): Ring["limit"] {
   const key = LIMIT_ON[k];
   const l = key && d.limits?.find((x) => x.key === key);
-  return key && l && l.t > 0
+  return key && l && l.t > 0 && !l.unknown
     ? {
         key,
         v: l.v + (l.planned ?? 0),

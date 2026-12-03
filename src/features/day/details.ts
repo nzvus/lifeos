@@ -35,6 +35,8 @@ export type Details = {
       amount: number;
       unit: string;
       servings: number;
+      /** A stima's riga (Q-281 (a)): its amount is not typed, it reads «stima». */
+      stima?: boolean;
       /** Its cibo, marca and pack, for the «marca · confezione» drop-down (Q-238 (a)). */
       item: string | null;
       product: string | null;
@@ -140,13 +142,18 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
       typeof i.values["servings"] === "string" ? i.values["servings"] : null;
     // «senza prezzo» only in a meal where something has a price: else it would be every line.
     const anyPrice = entryCost(i.lines, servings).pricedKcal.gt(0);
+    const guessed = i.values["estimated"] === true;
     for (const l of foods ? i.lines : []) {
       const kcal = lineTotals([l], servings)["kcal"];
+      // a stima's riga: its 100 g holds the typed totals, an amount nobody weighed (Q-281 (a))
+      const stima = guessed && l.itemId === null;
       const lineCost = entryCost([l], servings);
       lines.push({
         label: l.name || "Senza nome",
         value:
-          F.num(Number(l.quantity) * Number(servings ?? "1"), l.unit) +
+          (stima
+            ? "stima"
+            : F.num(Number(l.quantity) * Number(servings ?? "1"), l.unit)) +
           (kcal !== undefined && Number(kcal) > 0
             ? " · " + F.n(Number(kcal), 0) + " kcal"
             : "") +
@@ -170,6 +177,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
           item: l.itemId,
           product: l.productId,
           pack: l.formatId ?? null,
+          ...(stima ? { stima: true } : {}),
         },
       });
     }

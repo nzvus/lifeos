@@ -482,6 +482,8 @@ Q-280 (a), Q-281 (a) taken: drawn next as one round.
 `unknown` (a ring «—», empty, unjudged; no limit tick; sale no mark); `mealL0` sets it when no riga
 carries the field; a stima's riga reads «stima», its amount not typed (`review/2026-12-03/q280/`,
 `scratch.diff`). Asked: Q-282 (a misura some righe lack).
+**His «yc» 3 Dec: Q-280, Q-281 built as drawn** (0 px from the round at 320; tests in `macro-rings.test.ts`,
+`nutrients.test.ts`, `details.test.ts`). Q-282 (a) taken: drawn next as its own round.
 
 **Taps (his most added, proposal §2):** a pasto salvato today 3 taps and 2 page loads → «+», the
 pasto: 2 taps, 0 loads, its box open to change (66 of 110 were changed); an assunzione and the

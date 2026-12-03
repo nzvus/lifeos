@@ -104,12 +104,13 @@ export function microSky(
       key: "salt",
       name: "Sale",
       sym: "Sale",
-      h: fill(v / salt.t),
+      // unknown: no mark at all, not a red 0 (FOOD-41, Q-280 (a))
+      h: salt.unknown ? 0 : fill(v / salt.t),
       band: reading === "day" ? { lo: 0, hi: 1 / M } : null,
-      color: level ? LEVEL_COLOR[level] : "var(--tomato)",
+      color: salt.unknown ? "transparent" : level ? LEVEL_COLOR[level] : "var(--tomato)",
       level,
-      amount: F.num(v, "g"),
-      share: pct(v / salt.t),
+      amount: salt.unknown ? "—" : F.num(v, "g"),
+      share: salt.unknown ? "—" : pct(v / salt.t),
       limit: true,
       mean:
         reading === "day" && salt.mean !== undefined ? fill(salt.mean / salt.t) : null,
@@ -118,7 +119,7 @@ export function microSky(
       edit: { field: "salt", raw: salt.v },
       aria:
         "Sale " +
-        F.num(v, "g") +
+        (salt.unknown ? "non noto" : F.num(v, "g")) +
         " su " +
         F.num(salt.t, "g") +
         (level ? ", " + LEVEL_WORD[level] : ""),
