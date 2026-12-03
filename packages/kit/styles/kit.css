@@ -6978,33 +6978,45 @@ html {
 .k-box.bands .k-iadd {
   min-height: var(--cell-h);
 }
-.k-box.bands .k-kcolumns {
+.k-box.bands .k-kcolumns,
+.k-dc .k-kcolumns {
   gap: var(--gap);
 }
-.k-box.bands .k-kcols {
+.k-box.bands .k-kcols,
+.k-dc .k-kcols {
   gap: var(--gap);
 }
-.k-box.bands .k-kcols + .k-kcols {
+.k-box.bands .k-kcols + .k-kcols,
+.k-dc .k-kcols + .k-kcols {
   border-top: 0;
 }
 .k-box.bands .k-kside,
 .k-box.bands .k-kcells > *,
-.k-box.bands .k-knums > * {
+.k-box.bands .k-knums > *,
+.k-dc .k-kside,
+.k-dc .k-kcells > *,
+.k-dc .k-knums > * {
   border: 0;
   border-radius: 8px;
   background: var(--tile);
 }
 .k-box.bands .k-kcells,
-.k-box.bands .k-knums {
+.k-box.bands .k-knums,
+.k-dc .k-kcells,
+.k-dc .k-knums {
   gap: var(--gap);
   border: 0;
 }
 .k-box.bands .k-kcell,
-.k-box.bands .k-knums > * {
+.k-box.bands .k-knums > *,
+.k-dc .k-kcell,
+.k-dc .k-knums > * {
   height: var(--cell-h);
 }
 .k-box.bands .k-kcell + .k-kcell,
-.k-box.bands .k-knums > * + * {
+.k-box.bands .k-knums > * + *,
+.k-dc .k-kcell + .k-kcell,
+.k-dc .k-knums > * + * {
   border-top: 0;
 }
 /* the side label centred both ways in its tile (his §176) */
@@ -7434,7 +7446,9 @@ html {
   min-height: var(--row-h);
 }
 .k-box.bands .k-kcell,
-.k-box.bands .k-knums > * {
+.k-box.bands .k-knums > *,
+.k-dc .k-kcell,
+.k-dc .k-knums > * {
   height: var(--row-h);
 }
 .k-box.bands .k-head > .k-hright {
@@ -8760,7 +8774,8 @@ body > .k-page {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  /* one gap between tiles, every side (his 3 Dec: «il padding deve essere coerente tra tutte le tile») */
+  gap: 4px;
   padding: 12px;
   border-radius: 16px;
   background:
@@ -10376,13 +10391,12 @@ body > .k-page {
 .k-voto-shut {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   width: 100%;
-  padding: 6px;
+  padding: 0;
   border: 0;
-  border-radius: 8px;
-  background: var(--vt);
-  box-shadow: var(--vs);
+  /* no ground under the two tiles (his W-53: «togliere la tile di sotto che… le lega insieme»; VIS-04) */
+  background: none;
   color: inherit;
   cursor: pointer;
 }
@@ -10392,6 +10406,8 @@ body > .k-page {
   min-width: 0;
   display: block;
   border-radius: 8px;
+  background: var(--vt);
+  box-shadow: var(--vs);
   overflow: hidden;
 }
 /* W-40 zone 4: what sits after the slash (zuccheri, saturi) a step quieter than its macro */
@@ -10598,9 +10614,7 @@ body > .k-page {
   flex: 1;
   min-width: 0;
   box-sizing: border-box;
-  padding: 6px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  /* no ground under the criteria's tiles: one level (his W-53 «ovunque sia»; VIS-04) */
   /* up and down only, past 5 rows; it keeps its scroll from the page's (VIS-113) */
   overflow: hidden auto;
   overscroll-behavior-y: contain;
@@ -10739,31 +10753,42 @@ body > .k-page {
 /* ---------- VIS-114: one grid for every list of measures — rows 28 px, names 11 px over a 3 px
    bar, gaps 3 px, the numbers 13 px centred both ways, the side label 20 px (Q-171, Q-173) ---------- */
 .k-box.bands .k-kcell,
-.k-box.bands .k-knums > * {
+.k-box.bands .k-knums > *,
+.k-dc .k-kcell,
+.k-dc .k-knums > * {
   height: 28px;
   padding: 0 6px;
 }
 .k-box.bands .k-kcells,
 .k-box.bands .k-knums,
 .k-box.bands .k-kcols,
-.k-box.bands .k-kcolumns {
+.k-box.bands .k-kcolumns,
+.k-dc .k-kcells,
+.k-dc .k-knums,
+.k-dc .k-kcols,
+.k-dc .k-kcolumns {
   gap: 3px;
 }
-.k-box.bands .k-kcell .k-kname {
+.k-box.bands .k-kcell .k-kname,
+.k-dc .k-kcell .k-kname {
   font-size: 11px;
   line-height: 13px;
 }
-.k-box.bands .k-kcell .k-bar {
+.k-box.bands .k-kcell .k-bar,
+.k-dc .k-kcell .k-bar {
   height: 3px;
   margin-top: 2px;
 }
-.k-box.bands .k-knums .k-num {
+.k-box.bands .k-knums .k-num,
+.k-dc .k-knums .k-num {
   font-size: 13px;
 }
-.k-box.bands .k-kcols:not([aria-label="criteri"]) {
+.k-box.bands .k-kcols:not([aria-label="criteri"]),
+.k-dc .k-kcols:not([aria-label="criteri"]) {
   grid-template-columns: 20px minmax(0, 1fr) 56px;
 }
-.k-box.bands .k-kside {
+.k-box.bands .k-kside,
+.k-dc .k-kside {
   font-size: 11px;
 }
 /* the shut rows' strip (VIS-43 → VIS-113): the bars drawn to the chip's size */
@@ -11181,7 +11206,7 @@ button.k-cubekeytile {
 .k-ring {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
 }
 .k-ring-sq,
@@ -11394,7 +11419,7 @@ button.k-ring-sq {
 }
 .k-nkcal,
 .k-nkcal + .k-rings {
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
 @media (prefers-reduced-motion: reduce) {
   .k-ring-part {
@@ -11595,7 +11620,7 @@ button.k-ring-sq {
 .k-sfacts {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px;
 }
 .k-sfacts > * {
   flex: 1 1 auto;
@@ -11746,7 +11771,7 @@ button.k-ring-sq {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px;
 }
 /* the title takes all the row the weather tile leaves (his 2 Dec: «deve prendere tutto lo spazio
    che può»; rule 04); wrapped, each fills its own row */
@@ -11792,6 +11817,23 @@ button.k-ring-sq {
 .k-dc-hit:focus-visible {
   outline: 2px solid var(--ink);
   border-radius: var(--r-control);
+}
+/* a ring picked: its kinds, the boxes' own grid (W-53 (1)), on the card's tile ground */
+.k-dc .k-kcolumns {
+  --tile: color-mix(in srgb, var(--ink) 6%, transparent);
+  --gap: 4px;
+  --cell-h: 36px;
+  --row-h: 30px;
+  /* six rows, then it scrolls up and down in place (his 3 Dec «potremmo mettere uno scorrimento»),
+     as the voto's criteria do (VIS-113) */
+  max-height: calc(6 * var(--row-h) + 5 * var(--gap));
+  overflow: hidden auto;
+  overscroll-behavior-y: contain;
+}
+/* a kind's icon before its name (W-53 (3)), in every grid */
+.k-kcell .k-kname > .k-glyph {
+  margin-right: 4px;
+  vertical-align: -2px;
 }
 .k-dc-hours {
   display: flex;

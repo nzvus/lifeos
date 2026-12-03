@@ -3,6 +3,7 @@
  * The «Nutrienti» half's columns of a box (his §172–§174): a macro's kinds and sources, the
  * micros, the energy's pieces — moved out of `Nutrients.tsx` unchanged (its size, W-40).
  */
+import { Glyph } from "./Glyph";
 import { MisuraNumber } from "./MisuraNumber";
 import { nutrientsL1 } from "./nutrient-rows";
 import { energyL1 } from "./energy-rows";
@@ -24,6 +25,10 @@ type ColumnRow = {
   dim?: boolean;
   /** Its need's tick on the bar (a micro's target), when it has one. */
   mark?: string | null;
+  /** A judged kind's good zone, its edges as ticks (a floor, a cap, or both). */
+  marks?: string[];
+  /** Its icon (a macro's kind, W-53 (3)): `icons.json` nutrients «macro:kind». */
+  icon?: string | undefined;
   /** Where its number comes from, small after its name (his §224). */
   origin?: string | undefined;
   /** Its number changed where it is (a cibo's, his §224). */
@@ -51,12 +56,16 @@ function SideColumns({ side, rows }: { side: string; rows: ColumnRow[] }) {
         {rows.map((r) => (
           <div key={r.key} className={"k-kcell" + (r.dim ? " dim" : "")}>
             <span className="k-kname k-clip">
+              {r.icon && <Glyph of={{ nutrient: r.icon }} size="xs" />}
               {r.name}
               {r.origin && <span className="k-korigin"> · {r.origin}</span>}
             </span>
             <span className="k-bar">
               <i style={{ width: r.w, background: r.c }} />
               {r.mark && <span className="k-mark" style={{ left: r.mark }} />}
+              {r.marks?.map((x) => (
+                <span key={x} className="k-mark" style={{ left: x }} />
+              ))}
             </span>
           </div>
         ))}
@@ -97,6 +106,8 @@ export function MacroColumns({
           c: k.fill,
           v: k.v,
           origin: k.origin,
+          icon: k.key !== "none" ? m.key + ":" + k.key : undefined,
+          marks: k.marks,
           edit:
             save && k.key !== "none"
               ? {

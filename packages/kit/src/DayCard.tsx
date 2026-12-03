@@ -17,13 +17,14 @@ import type { EnergyData } from "./energy";
 import { Glyph } from "./Glyph";
 import { MacroRings } from "./MacroRings";
 import { MicroSky } from "./MicroSky";
+import { MacroColumns } from "./NutrientColumns";
 import { RingBar } from "./RingBar";
 import { SmallFacts, type SmallFactData } from "./SmallFact";
 import { WeatherTile } from "./WeatherTile";
 import { Voto, type CriteriaData } from "./Voto";
 import { skyStyle } from "./sky";
 import { WeatherSky, type DayHeroData } from "./DayHero";
-import type { NutrientsData } from "./nutrient-rows";
+import { nutrientsL1, type NutrientsData } from "./nutrient-rows";
 
 export type DayCardData = {
   title: string;
@@ -80,9 +81,17 @@ export function DayCard({ d }: { d: DayCardData }) {
         onPick={(k) => setPick((p) => (p === k ? null : k))}
       />
       {pick && <RingBar data={d.nutrients} k={pick} />}
+      {/* its kinds and where it came from, the boxes' own grid (his W-53: «nella scheda del giorno
+        questo non avviene e invece deve avvenire»; design.md 4) */}
+      {pick && <PickedKinds data={d.nutrients} k={pick} />}
       {/* the micros and sale under the rings, as the study's round drew them (Q-236 (a), Q-249 (a)) */}
       <MicroSky micros={d.nutrients.micros} limits={d.nutrients.limits} reading="day" />
       <SmallFacts facts={d.facts} />
     </div>
   );
+}
+
+function PickedKinds({ data, k }: { data: NutrientsData; k: string }) {
+  const m = nutrientsL1(data).macros.find((x) => x.key === k);
+  return m ? <MacroColumns m={m} /> : null;
 }
