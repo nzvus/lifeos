@@ -183,8 +183,11 @@ are the app's chips, in place. **Counted (grep `<select`, 3 Dec):** 7 native dro
 `EntryRow` and `MealIngredients`; an esercizio's, a percorso's and the gym's choices, a ciclo's
 step), kit `Field` (every `ObjectForm` choice), kit `Recurrence`, `LinePicks` (the composer's
 marca), `MovementForm`, `TrackerForm`, Profilo. Against nothing: PAT-42 «never a drop-down», rule 05
-«no pop-up». **Decided by Claude** (it follows Q-286 (a), his look at stop B): PAT-111 below; the
-held tile opens the collection's band under it, in place. Undo: write «keep the system list» here.
+«no pop-up». **Decided by Claude** (it follows Q-286 (a), his look at stop B): PAT-111 in the delta.
+**Conflict found and settled (3 Dec):** VIS-85, his 15 Nov «tendine per scelte che si possono
+espandere», «never a row of chips that breaks the layout» — so not chips: the kit's own drop-down,
+a column of the app's tiles opened in place under the field (10, «+10», search past 10). Both his
+words kept: a drop-down (15 Nov), in the app's style (3 Dec). Undo: write «keep the system list» here.
 
 ## 8. Not in this change
 The rail (time), the charts' series, a voto's criteria, the forms (Q-178), the gym's screen

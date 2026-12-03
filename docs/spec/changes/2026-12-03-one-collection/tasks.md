@@ -2,13 +2,16 @@
 
 1. [x] Stop A: his «yc» on Q-286…Q-289 (proposal §9).
    Places: none (a decision, no code).
-2. [ ] **Engine** kit `collection.ts` (pure, knows no type): match (`find.ts`'s matcher over the
+2. [x] **Engine** kit `collection.ts` (pure, knows no type): match (`find.ts`'s matcher over the
    given fields), filter (chips), order (keys both ways, «Adesso», preferiti, empty last), cap
    (10 / «+10»; 6 / «+n» sideways). Tests cite MOD-66, PAT-40, PAT-41, PAT-42.
    Places: (a) every matcher and ranker today — kit `find.ts` (`find`, `usesAtHour`), `AddTile`
    `addResults`, `features/library/library.ts` `listRows`, `core/food/choices.ts` (×2),
    `FoodSearch`, `LinePicks`, `core/things` `rankNow`, `core/food/usual.ts`; none swapped in this
    slice. (b) his answers: Q-267 (a), Q-286…Q-289 (a). (c) nothing leaves his screen.
+   Done 3 Dec: `packages/kit/src/collection.ts`; parity with `listRows` (7 keys × 2 ways) and
+   `rankNow` (20 random rounds) in `features/library/collection-parity.test.ts`; a broken preferiti
+   order makes it fail (checked).
 3. [ ] **Declarations**: `catalog.ts` `list` gains `filters`, «adesso» and «fav» keys; `search`
    read at last; `core/things` gives each thing its search fields and numbers; preferiti in prefs
    (`fav`), seeded with the dock's pins. Tests cite MOD-66, MOD-67.

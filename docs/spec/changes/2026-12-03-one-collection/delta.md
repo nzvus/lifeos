@@ -25,13 +25,14 @@
   for that place in his settings (`lists.<place>`); the search and the «+10» start fresh.
   [W-59, §239, Q-286 (a), Q-288 (a)]
 
-- **PAT-111** (patterns.md §4; Z3) **No system drop-down: a choice is a collection.** WHEN a
+- **PAT-111** (patterns.md §4; Z3) **No system drop-down: a choice is the app's own.** WHEN a
   value is chosen among options (a riga's marca in a pasto, a field's choice in a form, an
-  esercizio's or a percorso's choice, how often) THEN the options are PAT-110's band, opened in
-  place right under the held tile or the field: the app's chips, the current one on, 6 then
-  «+n», the search at the head when there are more than 10; a tap saves (PAT-13's toast) and
-  shuts it; Esc or a tap outside shuts it unchanged. No `<select>` in the app (a lint rule).
-  [his 3 Dec «nello stile dell'app, non renderizzati a caso con librerie standard»]
+  esercizio's or a percorso's choice, how often) THEN a tap or hold on the field opens, in place
+  right under it, a column of the app's tiles (PAT-110's rows): the current one marked, 10 then
+  «+10», the search at the head when there are more than 10; a tap saves (PAT-13's toast) and
+  shuts it; Esc or a tap outside shuts it unchanged. A short fixed choice (≤ 4) stays segmented
+  (VIS-85). No `<select>` in the app (a lint rule). [his 3 Dec «nello stile dell'app, non
+  renderizzati a caso con librerie standard»; VIS-85's drop-down kept]
 
 ## MODIFIED
 
@@ -55,6 +56,11 @@
   type «Voto», every type he logs «Adesso», every collection «Preferiti» when he has any.
 - **PAT-109** (Z3) `AddTile` shut is a «+» tile at the head of what it adds to; tapped, it opens in
   place into the `Collection` (PAT-110) preset «Adesso», its types as filter chips.
+
+- **VIS-85** (visual.md; Z3) «…a choice that can grow (a list he extends: steps, groups,
+  categories) is always a drop-down, never a row of chips that breaks the layout» → «…is always a
+  drop-down — **the kit's own (PAT-111), never the system's `<select>`** — never a row of chips
+  that breaks the layout». The rest of VIS-85 unchanged. [his 15 Nov and 3 Dec]
 
 ## REMOVED
 

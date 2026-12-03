@@ -118,6 +118,21 @@ export {
 } from "./nutrient-rows";
 export { WORDS } from "./words";
 export { fold, find, matchScore, distance, usesAtHour, type Findable } from "./find";
+export {
+  collect,
+  compareOn,
+  matchOf,
+  capOf,
+  firstWay,
+  ADESSO,
+  USE,
+  NAME,
+  FAV,
+  SIDE_WINDOW,
+  SIDE_STEP,
+  type CollectionRow,
+  type Way,
+} from "./collection";
 export { Find, type FindItem } from "./Find";
 export { TOAST_MS, toastReducer, type ToastData } from "./toast";
 export { Toast, useToast } from "./Toast";
