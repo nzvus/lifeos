@@ -8774,7 +8774,8 @@ body > .k-page {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  /* one gap between tiles, every side (his 3 Dec: «il padding deve essere coerente tra tutte le tile») */
+  gap: 4px;
   padding: 12px;
   border-radius: 16px;
   background:
@@ -10390,7 +10391,7 @@ body > .k-page {
 .k-voto-shut {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   width: 100%;
   padding: 0;
   border: 0;
@@ -11205,7 +11206,7 @@ button.k-cubekeytile {
 .k-ring {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
 }
 .k-ring-sq,
@@ -11418,7 +11419,7 @@ button.k-ring-sq {
 }
 .k-nkcal,
 .k-nkcal + .k-rings {
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
 @media (prefers-reduced-motion: reduce) {
   .k-ring-part {
@@ -11619,7 +11620,7 @@ button.k-ring-sq {
 .k-sfacts {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px;
 }
 .k-sfacts > * {
   flex: 1 1 auto;
@@ -11770,7 +11771,7 @@ button.k-ring-sq {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px;
 }
 /* the title takes all the row the weather tile leaves (his 2 Dec: «deve prendere tutto lo spazio
    che può»; rule 04); wrapped, each fills its own row */
@@ -11823,6 +11824,11 @@ button.k-ring-sq {
   --gap: 4px;
   --cell-h: 36px;
   --row-h: 30px;
+  /* six rows, then it scrolls up and down in place (his 3 Dec «potremmo mettere uno scorrimento»),
+     as the voto's criteria do (VIS-113) */
+  max-height: calc(6 * var(--row-h) + 5 * var(--gap));
+  overflow: hidden auto;
+  overscroll-behavior-y: contain;
 }
 /* a kind's icon before its name (W-53 (3)), in every grid */
 .k-kcell .k-kname > .k-glyph {

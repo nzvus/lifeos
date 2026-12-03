@@ -25,6 +25,8 @@ type ColumnRow = {
   dim?: boolean;
   /** Its need's tick on the bar (a micro's target), when it has one. */
   mark?: string | null;
+  /** A judged kind's good zone, its edges as ticks (a floor, a cap, or both). */
+  marks?: string[];
   /** Its icon (a macro's kind, W-53 (3)): `icons.json` nutrients «macro:kind». */
   icon?: string | undefined;
   /** Where its number comes from, small after its name (his §224). */
@@ -61,6 +63,9 @@ function SideColumns({ side, rows }: { side: string; rows: ColumnRow[] }) {
             <span className="k-bar">
               <i style={{ width: r.w, background: r.c }} />
               {r.mark && <span className="k-mark" style={{ left: r.mark }} />}
+              {r.marks?.map((x) => (
+                <span key={x} className="k-mark" style={{ left: x }} />
+              ))}
             </span>
           </div>
         ))}
@@ -102,7 +107,7 @@ export function MacroColumns({
           v: k.v,
           origin: k.origin,
           icon: k.key !== "none" ? m.key + ":" + k.key : undefined,
-          mark: k.mark,
+          marks: k.marks,
           edit:
             save && k.key !== "none"
               ? {

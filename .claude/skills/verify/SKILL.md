@@ -31,7 +31,7 @@ description: Check a lifeos v2 UI change on the phone before the PR - photos of 
    sheets first, one line each on what to look at, then `xdg-open` it. A path in the reply is
    not enough. Local file only, never published. A new sight (stop B) is never one crop: the
    whole box before | after, one line «look at…», and first the critic pass's own list of
-   defects (design.md rule 6; his 28 Nov: «cosa mi dovrebbe significare questa foto?»).
+   defects, each with its resolution (fixed: how, or options and a pick; design.md rule 6; his 28 Nov: «cosa mi dovrebbe significare questa foto?»).
    Every photo says which part is new and which is an old piece left as it was, with the
    step that redoes it; a page the change does not touch is not shown, a touched one is
    cropped to what changed (29 Nov, W-22: he answered on old rows shown with no mark).

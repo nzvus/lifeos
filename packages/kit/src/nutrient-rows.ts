@@ -479,7 +479,7 @@ export function nutrientsL1(
             c: shade(m.key, tone),
             fill: shade(m.key, tone),
             w: pct(v, scale),
-            mark: null,
+            marks: [] as string[],
             strip: null,
             word: null,
             state: null,
@@ -500,7 +500,13 @@ export function nutrientsL1(
           w: pct(v, own),
           // its good zone's edge as a tick (a floor: omega-3; a cap: saturi), the grid's way of
           // a target (Q-258 (a): its range in the grid; the ruler does not fit a 36 px row)
-          mark: i >= 0 ? pct(edge, own) : null,
+          // a band (omega-6) both its edges
+          marks:
+            i < 0
+              ? []
+              : [zones[i]!.from > 0 ? zones[i]!.from : null, zones[i + 1]?.from ?? null]
+                  .filter((x): x is number => x !== null)
+                  .map((x) => pct(x, own)),
           ...h,
         };
       }),
