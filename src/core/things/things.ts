@@ -12,8 +12,11 @@ import type { IsoDate } from "../engines/time";
 /** What it is, for the words and the glyph: the catalog's type, or a kind logged by itself. */
 export type ThingType = "food" | "intake" | "recipe" | "routine" | "route" | "kind";
 
-/** One logging of a thing: its day and the local clock minute (0–1439). */
-export type Use = { key: string; day: IsoDate; minute: number };
+/**
+ * One logging of a thing: its day and the local clock minute (0–1439); a kind logged by
+ * itself, its main number (`readUses`).
+ */
+export type Use = { key: string; day: IsoDate; minute: number; value?: number };
 
 export type Thing = {
   /** «item:<id>» or «kind:<key>»: the same key in the add, the dock and the Elenco. */
@@ -100,4 +103,17 @@ export function rankNow<T extends Pick<Thing, "key" | "name" | "uses">>(
         a.t.name.localeCompare(b.t.name, "it"),
     )
     .map((x) => x.t);
+}
+
+/** A kind's newest number in the window read: what one tap logs again (`logThing`). */
+export function lastNumbers(uses: readonly Use[]): Map<string, number> {
+  const newest = new Map<string, Use>();
+  for (const u of uses) {
+    const was = newest.get(u.key);
+    if (!was || u.day > was.day || (u.day === was.day && u.minute > was.minute))
+      newest.set(u.key, u);
+  }
+  const out = new Map<string, number>();
+  for (const [k, u] of newest) if (u.value !== undefined) out.set(k, u.value);
+  return out;
 }

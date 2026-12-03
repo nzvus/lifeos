@@ -15,7 +15,8 @@ import { readRecipeChoices } from "@/core/food/catalog";
 import { usualQty, type FoodChoice } from "@/core/food/choices";
 import type { Owner } from "@/core/identity/owner";
 import { readRoutes } from "@/core/movement/routes";
-import { buildThings, itemKey, kindKey, readUses } from "@/core/things";
+import { buildThings, itemKey, kindKey, lastNumbers, readUses } from "@/core/things";
+import { tapField } from "@/core/things/uses";
 import { kindRows } from "@/features/day/entry-form";
 import { doseWords } from "@/features/day/intake-words";
 import { MODE_WORDS } from "@/features/movement-words";
@@ -51,11 +52,13 @@ async function readThingsOf(
   at: { day: IsoDate; choices: readonly FoodChoice[] },
   { kinds, clock, today }: Awaited<ReturnType<typeof addContext>>,
 ): Promise<AddThing[]> {
-  const [recipes, routes, uses] = await Promise.all([
+  // read to today: today's voci give a kind's newest number, never «Adesso»'s days (the replay)
+  const [recipes, routes, read] = await Promise.all([
     readRecipeChoices(db, owner, today, at.choices),
     readRoutes(db, owner, addDays(today, -90)),
-    readUses(db, owner, addDays(today, -USE_DAYS), addDays(today, -1), clock),
+    readUses(db, owner, addDays(today, -USE_DAYS), today, clock),
   ]);
+  const uses = read.filter((u) => u.day < today);
   // a cibo itself, not one of its marche
   const foods = at.choices.filter((c) => c.foodId && c.key === c.foodId);
   const alone = kinds.filter((k) => !k.composite && !k.child);
@@ -89,8 +92,16 @@ async function readThingsOf(
       value:
         r.durationMin !== null ? F.num(r.durationMin, "min") : (MODE_WORDS[r.mode] ?? ""),
     });
+  const tap = lastNumbers(read);
   for (const k of kindRows(alone, (key) => `/aggiungi/${key}?giorno=${at.day}`)) {
-    entries.set("kind:" + k.key, k.entry);
+    const n = tap.get("kind:" + k.key);
+    const kind = alone.find((x) => x.key === k.key)!;
+    const unit = kind.fields.find((f) => f.key === tapField(kind))?.unit;
+    // what one tap logs again (`logThing`), as every other row says its amount (PAT-107)
+    entries.set(
+      "kind:" + k.key,
+      n === undefined ? k.entry : { ...k.entry, value: F.num(n, unit) },
+    );
     hrefs.set("kind:" + k.key, k.href);
   }
   const things = buildThings({

@@ -5,22 +5,53 @@
  * of a saved item (a pasto salvato, a scheda, a percorso) is that item's; a voce made of righe
  * (a pasto, an assunzione) with no item of its own is its one riga's cibo, and a voce of several
  * righe is no single thing's; a voce of any other top kind is its kind's (acqua, peso, passi).
+ * A voce of a kind logged by itself carries its main number (what one tap logs again, `logThing`:
+ * acqua's ml, the peso's kg), joined in the same read; a running count (passi) and a span do not.
  * Narrow columns only (Neon bills the bytes).
  */
-import { and, eq, gte, inArray, isNotNull, isNull, lte } from "drizzle-orm";
+import {
+  and,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lte,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 import type { Db } from "../db/db";
-import { entries, entryLines } from "../db/schema";
+import { entries, entryLines, entryValues } from "../db/schema";
 import { clockMin } from "../engines/planning";
 import type { DayClock, IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 import { dayMinute } from "../day/timeline";
-import { kindRegistry, type KindRegistry } from "../kinds";
+import { kindRegistry, type Kind, type KindRegistry } from "../kinds";
+import { mainField } from "./log";
 import { itemKey, kindKey, type Use } from "./things";
 
 /** A voce made of righe (a pasto, an assunzione), as the registry declares it. */
 const hasLines = (k: {
   composite?: { lines: string } | { children: string } | undefined;
 }) => !!k.composite && "lines" in k.composite;
+
+/** The number one tap logs again for a kind logged by itself (`logKind`'s rule), or none. */
+export function tapField(k: Kind): string | null {
+  if (k.composite || k.child || k.shape === "interval") return null;
+  const main = mainField(k);
+  return main && !k.fields.some((f) => f.key === main && f.running) ? main : null;
+}
+
+/** `CASE kind WHEN 'water' THEN 'ml' … END`: each voce's main field, one join row at most. */
+function mainOf(kinds: KindRegistry): SQL | null {
+  const whens = kinds.all.flatMap((k) => {
+    const f = tapField(k);
+    return f ? [sql` when ${k.key} then ${f}`] : [];
+  });
+  return whens.length === 0
+    ? null
+    : sql`case ${entries.kind}${sql.join(whens, sql``)} end`;
+}
 
 export async function readUses(
   db: Db,
@@ -30,6 +61,7 @@ export async function readUses(
   clock: DayClock,
   kinds: KindRegistry = kindRegistry(),
 ): Promise<Use[]> {
+  const main = mainOf(kinds);
   const voci = await db
     .select({
       id: entries.id,
@@ -37,8 +69,17 @@ export async function readUses(
       itemId: entries.itemId,
       day: entries.day,
       startAt: entries.startAt,
+      num: entryValues.num,
     })
     .from(entries)
+    .leftJoin(
+      entryValues,
+      and(
+        eq(entryValues.entryId, entries.id),
+        ownedBy(entryValues, owner),
+        main ? eq(entryValues.field, main) : sql`false`,
+      ),
+    )
     .where(
       and(
         ownedBy(entries, owner),
@@ -87,7 +128,11 @@ export async function readUses(
       continue;
     }
     if (k.composite) continue;
-    out.push({ key: kindKey(v.kind), ...at });
+    out.push({
+      key: kindKey(v.kind),
+      ...at,
+      ...(v.num !== null ? { value: Number(v.num) } : {}),
+    });
   }
   return out;
 }

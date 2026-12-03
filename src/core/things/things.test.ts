@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildThings, daysOf, itemKey, kindKey, rankNow } from "./things";
+import { buildThings, daysOf, itemKey, kindKey, lastNumbers, rankNow } from "./things";
 
 const things = buildThings({
   items: [
@@ -66,5 +66,19 @@ describe("«Adesso» (PAT-42)", () => {
     expect(
       rankNow(things, 7 * 60, ["item:creatina", "item:noci"]).map((t) => t.name),
     ).toEqual(["Creatina", "Noci", "Porridge", "Peso"]);
+  });
+});
+
+describe("lastNumbers: what one tap logs again, on a kind's row (PAT-107, PAT-60)", () => {
+  it("the newest voce's number, today's included; a newest one with none gives none", () => {
+    const n = lastNumbers([
+      { key: kindKey("water"), day: "2026-11-29", minute: 600, value: 500 },
+      { key: kindKey("water"), day: "2026-11-30", minute: 480, value: 300 },
+      { key: kindKey("water"), day: "2026-11-30", minute: 420, value: 750 },
+      { key: kindKey("weigh_in"), day: "2026-11-28", minute: 400, value: 76.4 },
+      { key: kindKey("weigh_in"), day: "2026-11-30", minute: 400 },
+      { key: itemKey("noci"), day: "2026-11-30", minute: 960 },
+    ]);
+    expect([...n]).toEqual([[kindKey("water"), 300]]);
   });
 });

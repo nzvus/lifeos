@@ -384,6 +384,12 @@ ingrediente «Acqua» too (his data). **Cost, paid (his «yc» on Q-266 (b)):** 
 in one read instead of one per day (14 statements → 2), so /oggi 54 → 39 reads with the add's
 things; his 30 Nov and 26 Nov: Oggi's text identical before | after (`text.mjs`).
 
+**A kind's amount on its row, built 3 Dec (PAT-107):** a kind logged by itself says what one tap
+logs again — its newest main number (acqua «250 ml», pesata «77 kg» on his 30 Nov, as his export's
+last voci), joined in the uses read (`readUses` now reads to today; «Adesso» still counts only the
+days before), so /oggi stays at 39 reads. Passi (a reading) and the spans (sonno) say none: a tap
+never repeats them. Found: «peso» does not find «Pesata» (the search reads names only) — for stop B.
+
 **Taps (his most added, proposal §2):** a pasto salvato today 3 taps and 2 page loads → «+», the
 pasto: 2 taps, 0 loads, its box open to change (66 of 110 were changed); an assunzione and the
 water stay 1 tap (dock); a peso today opens the form page → «+», «Peso», the box open on its
