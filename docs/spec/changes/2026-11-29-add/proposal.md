@@ -478,6 +478,10 @@ kcal a field at once; with all four it is the pasto's box (`stimaWaits`), misure
 `stimaWaits` and the head read a stima through `typedEstimate`, no type-key compare; tests in
 `log.db.test.ts`, `details.test.ts`). The build's photos at 320 equal the round's (0 px differ).
 Q-280 (a), Q-281 (a) taken: drawn next as one round.
+**Q-280 + Q-281 round, 3 Dec (his «go Q-280 round»):** kit `NutrientsData` macros and limits take
+`unknown` (a ring «—», empty, unjudged; no limit tick; sale no mark); `mealL0` sets it when no riga
+carries the field; a stima's riga reads «stima», its amount not typed (`review/2026-12-03/q280/`,
+`scratch.diff`). Asked: Q-282 (a misura some righe lack).
 
 **Taps (his most added, proposal §2):** a pasto salvato today 3 taps and 2 page loads → «+», the
 pasto: 2 taps, 0 loads, its box open to change (66 of 110 were changed); an assunzione and the
