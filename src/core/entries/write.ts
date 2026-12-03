@@ -36,10 +36,7 @@ export function statusAt<S extends "planned" | "done" | "skipped">(
   return stateAt(status, startAt, slackMin, now);
 }
 
-/**
- * Writes a checked entry typed by the person, with its lines and their snapshot; returns its id.
- * `now`: the clock its state is judged by (MOD-15) — the caller's, so a test's fixed hour holds.
- */
+/** Writes a checked entry with its lines and their snapshot, its state judged at `now`; its id. */
 export async function createEntry(
   db: Db,
   owner: Owner,
