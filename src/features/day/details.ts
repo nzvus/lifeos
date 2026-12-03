@@ -10,6 +10,7 @@ import { common } from "@/i18n/common";
 import type { DayItem } from "@/core/day";
 import { costWords, entryCost } from "@/core/food/cost";
 import { lineTotals } from "@/core/food/totals";
+import { typedEstimate } from "@/core/food/meal";
 import { CHOICES, FIELDS, keyWords, TAGS } from "./words";
 import { inElenco, isEaten } from "@/core/kinds";
 import { HEADLINE, SHOWN_ELSEWHERE } from "@/features/box/plan";
@@ -34,6 +35,8 @@ export type Details = {
       amount: number;
       unit: string;
       servings: number;
+      /** A stima's riga (Q-281 (a)): its amount is not typed, it reads «stima». */
+      stima?: boolean;
       /** Its cibo, marca and pack, for the «marca · confezione» drop-down (Q-238 (a)). */
       item: string | null;
       product: string | null;
@@ -102,6 +105,17 @@ function fieldValue(i: DayItem, key: string, v: unknown): string | null {
   return typeof v === "string" ? v : null;
 }
 
+/** A pasto «stima» (FD-92) still missing its kcal or a macro: its numbers wait as tiles. */
+export function stimaWaits(i: DayItem): boolean {
+  const typed = typedEstimate(i.values, i.lines);
+  return (
+    !!typed &&
+    ["kcal", "protein", "carbs", "fat"].some(
+      (f) => typed.totals[f as "kcal"] === undefined,
+    )
+  );
+}
+
 /** `foods: false`: a meal's foods are shown elsewhere (its window's chips, L2). */
 export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}): Details {
   const stats: Details["stats"] = [];
@@ -128,13 +142,18 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
       typeof i.values["servings"] === "string" ? i.values["servings"] : null;
     // «senza prezzo» only in a meal where something has a price: else it would be every line.
     const anyPrice = entryCost(i.lines, servings).pricedKcal.gt(0);
+    const guessed = i.values["estimated"] === true;
     for (const l of foods ? i.lines : []) {
       const kcal = lineTotals([l], servings)["kcal"];
+      // a stima's riga: its 100 g holds the typed totals, an amount nobody weighed (Q-281 (a))
+      const stima = guessed && l.itemId === null;
       const lineCost = entryCost([l], servings);
       lines.push({
         label: l.name || "Senza nome",
         value:
-          F.num(Number(l.quantity) * Number(servings ?? "1"), l.unit) +
+          (stima
+            ? "stima"
+            : F.num(Number(l.quantity) * Number(servings ?? "1"), l.unit)) +
           (kcal !== undefined && Number(kcal) > 0
             ? " · " + F.n(Number(kcal), 0) + " kcal"
             : "") +
@@ -158,6 +177,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
           item: l.itemId,
           product: l.productId,
           pack: l.formatId ?? null,
+          ...(stima ? { stima: true } : {}),
         },
       });
     }
@@ -170,6 +190,27 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
         label: common.slots["servings"] ?? "",
         value: F.n(Number(servings), 2),
       });
+  }
+
+  // a pasto «stima» of one riga with no cibo (FD-92, Q-277 (a)): its label numbers, each a tile
+  // typed where it is (PAT-13), «—» while unknown, kcal first
+  const typed = typedEstimate(i.values, i.lines);
+  if (typed) {
+    const sums = typed.totals;
+    for (const [f, label, unit] of [
+      ["kcal", "Kcal", "kcal"],
+      ["protein", "Proteine", "g"],
+      ["carbs", "Carboidrati", "g"],
+      ["fat", "Grassi", "g"],
+    ] as const) {
+      const v = sums[f];
+      stats.push({
+        key: "stima:" + f,
+        label,
+        value: v !== undefined ? F.num(Number(v), unit) : "—",
+        num: v !== undefined ? Number(v) : NaN,
+      });
+    }
   }
 
   if (i.kind.key === "session")

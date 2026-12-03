@@ -537,3 +537,13 @@ describe("the day's balance on the kcal bar (W-14, Q-61 (a); bars-study §22.1; 
     ).toBeNull();
   });
 });
+
+describe("a limit some righe lack (Q-282 (a))", () => {
+  it("says «≥» and is judged only once already over", () => {
+    const l1 = (v: number) =>
+      rows({ macros: [], limits: [{ key: "salt", v, t: 5, atLeast: true }] }).limits[0]!;
+    expect(l1(2).v.startsWith("≥\u00a0")).toBe(true);
+    expect(l1(2).color).toBe("var(--ink)");
+    expect(l1(6).color).not.toBe("var(--ink)");
+  });
+});

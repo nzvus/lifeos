@@ -65,7 +65,7 @@ export default async function EntryPage({
       day={day}
       dayLabel={day === today ? "oggi" : F.Day(day)}
       initial={initial}
-      closeHref={`/aggiungi?giorno=${day}`}
+      closeHref={`/oggi/${day}`}
       action={saveEntry}
       boundaryMin={clock.boundaryMin}
       nowMin={day === today ? dayMinute(new Date(), day, clock) : null}

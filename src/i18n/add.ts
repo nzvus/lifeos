@@ -1,3 +1,5 @@
+import { common } from "./common";
+
 /** The words of adding (PAT-10, PAT-81): the old Aggiungi page and the add in place (Q-58 (a)). */
 export const add = {
   search: {
@@ -12,5 +14,17 @@ export const add = {
     all: "Tutti i tipi",
     trip: "tragitto",
     failed: "Non è stato salvato. Riprova.",
+    logged: "aggiunto",
+    name: "Nome del nuovo",
+    // the Elenco's own words for an empty search: one phrase for one idea (Q-274 (a))
+    none: common.list.none,
+    /** The type chips (PAT-43), the glossary's words (product.md §3). */
+    types: {
+      food: "Ingredienti",
+      intake: "Assunzioni",
+      recipe: "Pasti salvati",
+      route: "Percorsi",
+      kind: "Voci",
+    },
   },
 } as const;

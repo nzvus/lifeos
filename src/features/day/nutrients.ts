@@ -457,12 +457,21 @@ function mealMicros(
   if (estimates.size === 0) return undefined;
   const m = microsOf(dayMicros([food(meal, estimates)]), targets);
   if (m.groups.length === 0) return undefined;
+  const lacks = (k: string | undefined) =>
+    !!k && meal.lines.some((l) => lineEstimates(l, estimates)?.[k] === undefined);
   return {
     // the Elenco's own count for the same pasto (Q-192, one truth): «n su m coperti · stime»
     summary: m.summary,
     groups: m.groups.map((g) => ({
       name: g.name,
-      items: g.items.map(({ name, v, t, unit }) => ({ name, v, t, unit })),
+      items: g.items.map(({ name, v, t, unit }) => ({
+        name,
+        v,
+        t,
+        unit,
+        // a riga whose cibo does not carry it (a stima carries none): a floor (Q-283 (a))
+        ...(lacks(MICRO_KEY.get(name)) ? { atLeast: true } : {}),
+      })),
     })),
   };
 }
@@ -488,8 +497,17 @@ export function mealL0(
   part: { portion: Portion; got: Record<keyof Portion["ranges"], number> } | null = null,
 ): NutrientsData | null {
   if (meal.kind.key !== "meal") return null;
-  const v = (f: string) => Number(lineTotals(meal.lines, servingsOf(meal))[f] ?? 0);
+  const sums = lineTotals(meal.lines, servingsOf(meal));
+  const v = (f: string) => Number(sums[f] ?? 0);
   if (MACROS.every(([, f]) => v(f) === 0)) return null;
+  // a misura no riga carries is unknown, never 0: drawn «—», unjudged (FOOD-41, Q-280 (a))
+  const unknown = (f: string) =>
+    sums[f] === undefined
+      ? { unknown: true }
+      : // some righe carry it, some do not: the sum is a floor (Q-282 (a))
+        meal.lines.some((l) => l.values[f] === undefined)
+        ? { atLeast: true }
+        : {};
   // The meal's own kinds, eaten or planned (dayFood's are only what was eaten).
   const kinds = macroKinds(
     meal.lines.map((l) => {
@@ -509,7 +527,9 @@ export function mealL0(
     const others = part ? part.got[f] - v(f) : 0;
     return others > 0.5 ? { others } : {};
   };
-  const limits = mealLimits(v, known ? (kinds.carbs["free"] ?? 0) : null, targets);
+  const limits = mealLimits(v, known ? (kinds.carbs["free"] ?? 0) : null, targets).map(
+    (l) => ({ ...l, ...unknown(LIMIT_FIELD[l.key]) }),
+  );
   const NOTE = {
     protein: () => leucineNote(kinds.protein),
     carbs: () => carbsNote(kinds.carbs),
@@ -532,6 +552,7 @@ export function mealL0(
           ? mealProteinZones(weightKg)
           : share(key, weightKg, dayKcal, v("kcal"))),
       ...(known ? NOTE[f]() : {}),
+      ...unknown(f),
     })),
     ...(micros ? { micros } : {}),
     ...(limits.length ? { limits } : {}),
@@ -579,6 +600,10 @@ const MICRO_GROUPS: [string, [Micro, string][]][] = [
     ],
   ],
 ];
+/** A micro's word (the sky's name) → its field. */
+const MICRO_KEY = new Map(
+  MICRO_GROUPS.flatMap(([, list]) => list.map(([m, label]) => [label, m] as const)),
+);
 const MICRO_UNIT: Record<Micro, string> = {
   vitA: "µg",
   vitC: "mg",
@@ -695,6 +720,9 @@ export function dayByMeal(
  * sugars from the kinds when known (else total sugars), saturated fat, salt. None without the
  * day's kcal. One rule for a meal on the day and a pasto in the Elenco (his §183, «limiti»).
  */
+/** A limit's field in the righe. */
+const LIMIT_FIELD = { sugars: "sugars", sat: "saturatedFat", salt: "salt" } as const;
+
 export function mealLimits(
   v: (field: string) => number,
   freeSugars: number | null,

@@ -16,9 +16,11 @@ now; the spec's 84 «formato» are renamed when this delta is merged (task 6).
   with the result tiles under it — each result the type's own closed box (PAT-30), the
   type chips above them when more than one type can come (PAT-43), sorted «Adesso» first
   (PAT-42); the last result «+ Nuovo …» makes the thing in place (PAT-11). A tap on a
-  result adds it (PAT-60). The same piece in the Elenco's head, the dock open (PAT-99), a
+  result adds it (PAT-60); inside a box (a pasto's righe) a result is the riga's own row, name
+  · kcal, not a box in a box (his «yc» on Q-272 (a), VIS-04). The same piece in the Elenco's head, the dock open (PAT-99), a
   pasto's righe, a marca's confezioni, and the gym's row of esercizi when its change comes
-  (W-34). [his §8; Q-130 (a), Q-131 (a)] Kit: ✗ (round 2, the gallery first).
+  (W-34). [his §8; Q-130 (a), Q-131 (a)] Kit: ◐ `AddTile` on Oggi (an empty time, the dock open,
+  a pasto's righe; 3 Dec); the Elenco's head is the same `ListHead`, the add drawn in its look (Q-274 (a)); a marca's confezioni and the gym still to swap.
 - **ATT-161** | OBJ-22 | presa a dosi, la dose e il suo nome («1 capsula · 7,2 g», «3,4 g») |
   food.intake, food.dose, food.doseName | done, amount | yes/no, name | word | 0 | — | ◐ |
   FD-64, his «yc» on Q-132 (a) and Q-145 (a) — a tile on the ingrediente's box: the mark,
@@ -283,3 +285,22 @@ Built on branch `w40-build` (stacked on W-28's #436).
   equal (it follows the marca again; `core/food/pack-label.ts`); a tap on the picked confezione
   unpicks it and the box shows, and saves, the marca's own. The `format` type declares the
   label fields.
+
+## Stop B — his «yc» on Q-269 (a), Q-270 (a), Q-271 (a), 3 Dec
+
+Written from the stop B page `LIFEOS/review/2026-12-03/stopB/index.html` and his «yc» (BACKLOG
+W-57). Built on `add-round2` (#453).
+
+### MODIFIED
+
+- **MOD-01** — a type declares, beside its name, **his other words for it** (`aliases`, at most
+  eight), searched with the name by the one search (PAT-41); the pesata: «peso» (product.md §3:
+  «Peso» the measure's name). WHEN he types «peso» in the add THEN the pesata is among the
+  results.
+- **PAT-109** — a row of the add says **what its voce will say**: a cibo and a pasto salvato the
+  kcal of what one tap writes (its righe, `foodTap`, the same totals the voce reads), an
+  assunzione its dose, a kind its last number; no line under it (the order «Adesso» says why,
+  Q-270 (a)). The box drawn at the tap is the voce's own (its kind's glyph, its role from the
+  hour); only what the server computes (the voto, the macro strip) comes after. WHEN a pick of
+  Noci is drawn THEN its box shows the same glyph, time and «99 kcal» as the server's voce.
+

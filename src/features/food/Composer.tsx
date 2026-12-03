@@ -92,7 +92,7 @@ export function Composer({
   extraChoices = [],
   initialLines = [],
   title = "Pasto",
-  backLabel = "Aggiungi",
+  backLabel = "Oggi",
   day,
   dayLabel,
   dayNutrients,
@@ -304,9 +304,7 @@ function Draft({
       : null;
   // The meal's score as it is built (E7 FOOD; Oggi scores the logged meal the same way).
   const score = estimate || !refs ? undefined : composerScore(lines, by, servings, refs);
-  const scanHref =
-    "/cibo/cibo/nuovo?torna=" +
-    encodeURIComponent(backHref.replace("/aggiungi?", "/aggiungi/pasto?"));
+  const scanHref = "/cibo/cibo/nuovo?torna=" + encodeURIComponent(backHref);
   const lineKcal = (c: FoodChoice | undefined, q: string) =>
     c && quantityOf(q)
       ? (Number(weighed(c)["kcal"] ?? 0) * Number(quantityOf(q))) / 100
@@ -575,7 +573,7 @@ function Draft({
                 "/cibo/cibo/nuovo?nome=" +
                 encodeURIComponent(name) +
                 "&torna=" +
-                encodeURIComponent(backHref.replace("/aggiungi?", "/aggiungi/pasto?"))
+                encodeURIComponent(backHref)
               }
             />
           )

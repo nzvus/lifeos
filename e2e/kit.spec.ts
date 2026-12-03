@@ -31,6 +31,8 @@ const SECTIONS = [
   "codice",
   // a list's head (VIS-110, his §233): its search, «+», a camera
   "nuovo",
+  // the add tile (PAT-109): shut, and open with its chips and results
+  "aggiungi-tile",
   // a long list (PAT-40, his §239): ten rows, then «+4»
   "lista",
   // kinship rows (PAT-103)

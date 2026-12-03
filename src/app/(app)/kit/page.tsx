@@ -46,6 +46,7 @@ import { AndamentoSample } from "./andamento-sample";
 import { EditSections } from "./edit-sections";
 import { BarcodeSample } from "./barcode-sample";
 import { ListHeadSample } from "./listhead-sample";
+import { AddTileSection } from "./addtile-sample";
 import { KinSample } from "./kin-sample";
 import { FootSamples } from "./foot-samples";
 import { PickSample } from "./pick-sample";
@@ -365,7 +366,7 @@ export default async function KitPage({
         <EmptyTime
           minutes={150}
           label="2 h 30 senza niente"
-          href="/aggiungi"
+          href="/oggi"
           what="+ Merenda"
         />
         <DayPart name="Sera" when="dalle 19:00" />
@@ -655,6 +656,8 @@ export default async function KitPage({
         <h2>La testa di un elenco</h2>
         <ListHeadSample />
       </section>
+
+      <AddTileSection />
 
       <section className="k-section g2" id="lista" aria-label="Un elenco lungo">
         <h2>Un elenco lungo (PAT-40)</h2>

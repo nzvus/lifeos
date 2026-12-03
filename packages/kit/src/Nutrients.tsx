@@ -361,7 +361,7 @@ export function Nutrients({
                         : null
                     }
                     glyph={<Glyph of={{ nutrient: l.key }} size="s" />}
-                    num={<NumUnit v={l.v + " g"} className="b3" />}
+                    num={<NumUnit v={l.v === "—" ? l.v : l.v + " g"} className="b3" />}
                     verdict={mark(null)}
                   >
                     <span className="k-track" aria-hidden="true">

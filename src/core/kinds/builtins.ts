@@ -218,6 +218,8 @@ export const BUILTIN_KINDS: readonly KindInput[] = [
   // Body.
   {
     key: "weigh_in",
+    // product.md §3: a weighing is «pesata», «Peso» the measure he says (Q-271 (a))
+    aliases: ["peso"],
     family: "body",
     class: "measurement",
     domain: "body",

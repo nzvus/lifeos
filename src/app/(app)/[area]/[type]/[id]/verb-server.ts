@@ -31,6 +31,7 @@ import {
   pastoFood,
   pastoFoodBrand,
 } from "./kin-actions";
+import { logNow, removeEntry } from "@/app/(app)/oggi/[[...day]]/actions";
 import { exerciseView } from "./exercise-view";
 import { foodView } from "./food-view";
 
@@ -52,6 +53,7 @@ export const VERB_SERVER = {
     food: pastoFood,
     brand: pastoFoodBrand,
   },
+  log: { now: logNow, remove: removeEntry },
   make: { cibo: newCibo, ciboFromCode: newCiboFromCode, pasto: newPasto },
   brand: {
     add: addBrand,

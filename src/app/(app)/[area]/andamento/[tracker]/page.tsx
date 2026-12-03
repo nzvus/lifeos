@@ -205,7 +205,7 @@ export default async function TrackerPage({
           // The chart's place stays, said in words (UI-101): an empty period draws nothing.
           <p className="k-empty k-meta">
             Nessun valore in questi giorni: il grafico compare con il primo.{" "}
-            <a className="k-link" href={"/aggiungi?area=" + home}>
+            <a className="k-link" href="/oggi">
               Aggiungi
             </a>
           </p>

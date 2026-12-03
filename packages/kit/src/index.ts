@@ -40,12 +40,14 @@ export {
   StepTiles,
   type DockChip,
   type DockEdit,
+  type DockAdd,
   type DockStepTile,
   type DockThing,
 } from "./Dock";
 export { BarcodeBand, type BarcodeState } from "./BarcodeBand";
 export { InfoTile, type InfoTileData } from "./InfoTile";
 export { ListHead } from "./ListHead";
+export { AddTile, addResults, type AddResult } from "./AddTile";
 export { KinRows, type KinChip, type KinWords } from "./KinRows";
 export { IngredientTable, shareBackground, type IngredientRow } from "./IngredientTable";
 export { Verdict } from "./Verdict";

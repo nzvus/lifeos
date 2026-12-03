@@ -9,7 +9,7 @@
  */
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
-  Find,
+  AddTile,
   F,
   ClockPicker,
   IngredientTable,
@@ -26,8 +26,8 @@ import {
   type BoxEntry,
   type NutrientsData,
   type PlanAction,
-  type FindItem,
 } from "@lifeos/kit";
+import { LINE_TYPES, rankNow, type Thing } from "@/core/things/things";
 import { mealPlan } from "@/features/box/meal";
 import {
   grownField,
@@ -41,6 +41,9 @@ import { VOCE } from "@/core/engines/view";
 import { CRITERION_SOURCES } from "@/features/food/lines-score";
 import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
+import { add } from "@/i18n/add";
+
+const addWords = add.inPlace;
 import type { Details } from "./details";
 import { STATUS_LABEL, type Status } from "./filter";
 import { stepServings, typedServings } from "./servings";
@@ -61,10 +64,21 @@ export type RowIntent = "done" | "skipped" | "planned" | "remove";
 
 const REMOVE_AT = 0.35;
 
+/** A stima's misure, as its toast names them (Q-277 (a)). */
+const STIMA_WORDS: Record<string, string> = {
+  kcal: "Kcal",
+  protein: "Proteine",
+  carbs: "Carboidrati",
+  fat: "Grassi",
+  fiber: "Fibre",
+  salt: "Sale",
+};
+
 export function EntryRow({
   entry,
   status,
   rail = true,
+  startOpen = false,
   mode = "compact",
   onRail,
   onIntent,
@@ -75,6 +89,7 @@ export function EntryRow({
   onAddLine,
   onRemoveLine,
   cibi = [],
+  rankAt,
   brands = {},
   onBrand,
 }: {
@@ -110,6 +125,8 @@ export function EntryRow({
   };
   status: Status;
   rail?: boolean;
+  /** Open when first drawn: a stima just made in the add (Q-277 (a)). */
+  startOpen?: boolean;
   mode?: "compact" | "times";
   onRail?: () => void;
   onIntent: (intent: RowIntent) => void;
@@ -130,8 +147,15 @@ export function EntryRow({
   /** A cibo added from the open box's search, a line taken out by a swipe (his §261). */
   onAddLine?: (key: string, name: string) => void;
   onRemoveLine?: (lineId: string, name: string) => void;
-  /** The cibi to search when adding one. */
-  cibi?: readonly FindItem[];
+  /**
+   * The cibi a riga is added from: each with its closed box, ranked «Adesso» here (PAT-109,
+   * PAT-42) — the add's own rows, so a pasto's righe add as Oggi's head does (S5).
+   */
+  cibi?: readonly (Pick<Thing, "key" | "id" | "name" | "type" | "uses"> & {
+    entry: BoxEntry;
+  })[];
+  /** The minute its cibi are ranked for: its own time; none, now. */
+  rankAt?: number;
   /** Each cibo's marche and packs; a line on another (Q-238 (a)): answers a refusal, or null. */
   brands?: Brands;
   onBrand?: (
@@ -184,6 +208,7 @@ export function EntryRow({
   const railing = {
     rail,
     mode,
+    ...(startOpen ? { startOpen } : {}),
     ...(onRail ? { onRail } : {}),
     ...(onTime && rail ? { onTime: () => setTiming((t) => !t) } : {}),
   };
@@ -233,12 +258,26 @@ export function EntryRow({
       .filter((x) => x.key !== "cost")
       .map((x) => ({
         // his own tracker's values go under the bare voce's one slot
-        slot: type === VOCE ? "field" : slotOfField(type, x.key),
+        slot:
+          type === VOCE
+            ? "field"
+            : x.key.startsWith("stima:")
+              ? "label"
+              : slotOfField(type, x.key),
         key: x.label,
         label: x.label,
         shown: x.value,
         ...(x.num !== undefined && onField
-          ? { edit: { value: x.num, save: (n: number) => onField(x.key, x.label, n) } }
+          ? {
+              edit: {
+                value: x.num,
+                save: (n: number) => onField(x.key, x.label, n),
+                // a stima just made: its kcal is the field to type first (Q-277 (a))
+                ...(startOpen && x.key === "stima:kcal" && Number.isNaN(x.num)
+                  ? { open: true }
+                  : {}),
+              },
+            }
           : {}),
       })),
     ...(["estimate", "origin", "context"] as const).flatMap((k) =>
@@ -400,6 +439,17 @@ export function EntryRow({
                   : {}),
               })}
               factsLabel={shown.title}
+              // a stima's numbers typed in its misure (FD-92, Q-277 (a)): its one riga's
+              {...(onField && facts.some((f) => f.slot === "label")
+                ? {
+                    save: (k: string, n: number) =>
+                      onField(
+                        "stima:" + (k === "fiber" ? "fibre" : k),
+                        STIMA_WORDS[k] ?? k,
+                        n,
+                      ),
+                  }
+                : {})}
               // shut, the Elenco's row: its mini voto with the number over it, the kcal with its unit
               density="row"
               {...railing}
@@ -439,7 +489,7 @@ export function EntryRow({
                             ? { score: entry.lineScores[l.edit.id] }
                             : {}),
                           // typed in place, as in the Elenco (his §261): only this voce changes
-                          editable: !!(l.edit && onLine),
+                          editable: !!(l.edit && onLine && !l.edit.stima),
                           // its «marca · confezione», changed in place as in the Elenco (Q-238 (a))
                           ...brandChoice(l),
                           ...(l.href ? { href: l.href } : {}),
@@ -470,16 +520,43 @@ export function EntryRow({
                         finding={
                           adding &&
                           onAddLine && (
-                            <Find
-                              items={cibi}
-                              label={food.meal.ingredients.find}
-                              hour={new Date().getHours()}
-                              all
-                              autoFocus
-                              onPick={(x) => {
+                            <AddTile
+                              results={rankNow(
+                                cibi,
+                                rankAt ??
+                                  new Date().getHours() * 60 + new Date().getMinutes(),
+                              ).map((t) => ({
+                                id: t.key,
+                                name: t.name,
+                                type: t.type,
+                                thing: t,
+                                // the riga's own row, not a box in the box (VIS-04): Q-272 (a)
+                                node: (
+                                  <span className="k-findrow">
+                                    <span className="k-title">{t.name}</span>
+                                    {t.entry.value && (
+                                      <span className="k-meta">{t.entry.value}</span>
+                                    )}
+                                  </span>
+                                ),
+                              }))}
+                              types={LINE_TYPES.filter((k) =>
+                                cibi.some((t) => t.type === k),
+                              ).map((k) => ({ key: k, label: addWords.types[k] }))}
+                              onPick={(r) => {
                                 setAdding(false);
-                                onAddLine(x.id, x.name);
+                                onAddLine(r.thing.id, r.name);
                               }}
+                              words={{
+                                add: food.meal.ingredients.add,
+                                search: food.meal.ingredients.find,
+                                name: addWords.name,
+                                close: addWords.close,
+                                none: addWords.none,
+                              }}
+                              onClose={() => setAdding(false)}
+                              // a new cibo is made in the Elenco's cibi (its head makes in place)
+                              makeHref="/cibo/elenco?vista=cibi"
                             />
                           )
                         }
@@ -513,7 +590,9 @@ export function EntryRow({
               entry={
                 open &&
                 shown.value &&
-                facts.some((f) => f.shown === shown.value && "edit" in f)
+                (facts.some((f) => f.shown === shown.value && "edit" in f) ||
+                  // a stima's kcal: its tile below says it and takes it (rule 03)
+                  facts.some((f) => f.slot === "label"))
                   ? { ...shown, value: "" }
                   : shown
               }

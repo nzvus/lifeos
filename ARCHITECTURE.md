@@ -20,7 +20,7 @@ git history, its export files still load through `core/convert` (DT-40).
   `features/places.ts`), with a chip only where it has a type to show
   (`features/area-chips.ts`). What he does not use is **put away** in the registry (`away`
   on a kind or a catalog type: money, pantry, his own trackers…): kept, offered nowhere. No ⊕: adding is in place on Oggi
-  (`features/add/AddHere`, PAT-100). A thing is one Box, drawn from data through one door
+  (`features/add/AddThings` in the dock open, an empty time and a pasto's righe; PAT-100, PAT-109). A thing is one Box, drawn from data through one door
   (`features/box` `planBox`, PAT-108), the same on Oggi and in the Elenco; a voce is opened
   and edited there, never on a page of its own.
 - **Old and new together (29 Nov):** 5 pages are current (Oggi, an area's Oggi, the two
@@ -45,7 +45,8 @@ src/
                   the Elenco, money, objects, plan, progress, shell, training,
                   gallery = /kit); box/ = `planBox`, the one door to a thing's box
   core/           no framework: db/ (schema, client, test-db), identity/ (Owner, ownedBy),
-                  kinds/ (types, catalog.ts MOD-01), verbs/ (act + undo, PAT-24), entries/,
+                  kinds/ (types, catalog.ts MOD-01), things/ (one list of what
+                  he can add, «Adesso», PAT-109), verbs/ (act + undo, PAT-24), entries/,
                   day/, food/, training/, plans/, goals/, quality/, energy/, movement/,
                   pantry/, money/, catalog/, account/ (export, CSV), convert/ (v1 files
                   -> v2), auth/, health.ts, engines/ (pure: targets, judgements, energy,

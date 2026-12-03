@@ -143,7 +143,8 @@ const HANDS: Record<string, Record<string, Shape>> = {
   route: { mode: "tile", distanceKm: "tile", durationMin: "tile", walkingM: "tile" },
   // the day's pasto: its `Nutrients` are `MealBox`'s own misure
   // a pasto is a voce: its nota, stima, origine and contesto as every voce's (ATT-144, rule 07)
-  meal: { limits: "nutrients", servings: "word", ...EVERY_VOCE },
+  // `label`: a stima's typed numbers, each a tile (FD-92, Q-277 (a))
+  meal: { limits: "nutrients", servings: "word", label: "tile", ...EVERY_VOCE },
   // the Elenco's pasto
   recipe: { lines: "nutrients", servings: "word", context: "words", kin: "kin" },
   water: { week: "panel", drinks: "steps" },

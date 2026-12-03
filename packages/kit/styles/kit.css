@@ -4956,6 +4956,28 @@ button.k-link {
   margin-inline-end: 16px;
   color: var(--herb);
 }
+/* the dock open (Q-131 (a)): its «+» held at the strip's head as the edit's chip at its end;
+   the add opens above the strip, ten rows then «+10» (PAT-40), its own scroll past the screen */
+.k-dockbar > .k-dockadd {
+  flex: none;
+  align-self: stretch;
+  margin-block: 8px;
+  margin-inline-start: 16px;
+  aspect-ratio: 1;
+  /* the same dashed «+» as every list's head (`.k-listhead`) */
+  --kin: var(--hairline);
+  color: var(--ink);
+}
+.k-dockbar > .k-dockadd + .k-dockrow {
+  padding-inline-start: 8px;
+}
+.k-dockwin {
+  max-height: 60dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--hairline);
+}
 /* the rows the edit adds above the strip: 44 from one to the next, so no touch covers another */
 .k-dock.editing {
   /* its tiles' shade, the one of every tile (§281) */
@@ -7648,6 +7670,11 @@ a.k-head.k-namego {
   min-height: var(--cell-h);
   margin: 0;
   border-radius: var(--r-control);
+}
+/* the add shut (PAT-109): its «+» alone fills the row, as «+10» spans its list (rule 04) */
+.k-listhead > .k-hrow > .k-kinadd.k-addshut {
+  flex: 1 1 auto;
+  width: auto;
 }
 .k-listhead > .k-hrow > .k-kinnew {
   flex: 1 1 auto;

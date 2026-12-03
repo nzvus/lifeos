@@ -28,7 +28,9 @@ import {
   type Dock as DockPrefs,
   type DockStep,
 } from "@/core/account/dock-row";
+import { AddThings } from "@/features/add/AddThings";
 import { common } from "@/i18n/common";
+import { add as AW } from "@/i18n/add";
 
 const W = common.dock;
 
@@ -54,8 +56,11 @@ export function DayDock({
   steps,
   water,
   actions,
+  add,
 }: {
   day: string;
+  /** The add the dock is, open (PAT-99, Q-131 (a)): the things the page brought (Q-265 (a)). */
+  add?: Omit<Parameters<typeof AddThings>[0], "onClose">;
   /** What is still worth a tap today, in order: ids of «assunzioni», the passi, the water. */
   row: readonly string[];
   /** The same before anything left: what is in his dock (the edit lists it whole). */
@@ -82,6 +87,7 @@ export function DayDock({
   const { say, toast } = useToast();
   const [busy, setBusy] = useState<string | null>(null);
   const [edit, setEdit] = useState(false);
+  const [adding, setAdding] = useState(false);
   const [mine, setMine] = useState(dock);
   // his row while he edits: what he sees is his last tap, never a save still on its way
   const [order, setOrder] = useState<string[] | null>(null);
@@ -265,6 +271,17 @@ export function DayDock({
     <Dock
       label={W.title}
       chips={chips}
+      {...(add
+        ? {
+            add: {
+              label: AW.inPlace.title,
+              close: AW.inPlace.close,
+              on: adding,
+              onToggle: () => setAdding((a) => !a),
+              panel: <AddThings {...add} onClose={() => setAdding(false)} />,
+            },
+          }
+        : {})}
       edit={{
         label: W.edit,
         done: common.verbs.done,

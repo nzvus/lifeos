@@ -128,3 +128,37 @@ describe("zoneStrip (VIS-52; W-46 round 9)", () => {
     expect(zoneStrip(undefined, 10, 20)).toEqual([]);
   });
 });
+
+describe("MacroRings: a misura nobody typed (FOOD-41, Q-280 (a))", () => {
+  it("an unknown macro is an empty ring with no verdict; its target stays; an unknown limit leaves", () => {
+    const d: NutrientsData = {
+      macros: [
+        { key: "carbs", v: 54, zones: zones(47, 62) },
+        { key: "fiber", v: 0, zones: zones(6, 12), unknown: true },
+      ],
+      limits: [{ key: "sugars", v: 0, t: 50, unknown: true }],
+    };
+    const [carbs, fibre] = macroRings(d);
+    expect(fibre).toMatchObject({
+      unknown: true,
+      v: 0,
+      parts: [],
+      level: null,
+      reached: false,
+      lo: 6,
+      hi: 12,
+    });
+    expect(carbs).toMatchObject({ unknown: false, limit: null });
+  });
+});
+
+describe("MacroRings: a floor, some righe lack it (Q-282 (a))", () => {
+  it("judged only once it already reaches its good zone", () => {
+    const ring = (v: number) =>
+      macroRings({
+        macros: [{ key: "fiber", v, zones: zones(6, 12), atLeast: true }],
+      })[0]!;
+    expect(ring(3)).toMatchObject({ atLeast: true, level: null, reached: false });
+    expect(ring(7)).toMatchObject({ atLeast: true, level: "good", reached: true });
+  });
+});

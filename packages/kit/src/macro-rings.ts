@@ -49,7 +49,18 @@ export type Ring = {
   /** A «less is better» limit drawn on this ring (zuccheri on carbs, saturi on fat; his Q-226,
    * Q-243 (a)): its grams eaten + planned and its limit. */
   /** `mean`: the week's mean up to the day (FD-36), drawn as a tick on the arc (Q-254 (a)). */
-  limit: { key: "sugars" | "sat"; v: number; t: number; mean?: number } | null;
+  limit: {
+    key: "sugars" | "sat";
+    v: number;
+    t: number;
+    mean?: number;
+    /** Some righe lack it: a floor (Q-283 (a)). */
+    atLeast?: boolean;
+  } | null;
+  /** No riga carries it: «—», an empty ring, no verdict (FOOD-41, Q-280 (a)). */
+  unknown: boolean;
+  /** Some righe lack it: «≥ v» (Q-282 (a)). */
+  atLeast: boolean;
 };
 
 /** Which limit rides on which ring (Q-243 (a)). */
@@ -69,6 +80,28 @@ export function macroRings(
   lit: string | null = null,
 ): Ring[] {
   return d.macros.map((m) => {
+    if (m.unknown) {
+      const z = m.zones ?? [];
+      const gi = z.findIndex((q) => q.level === "good");
+      const lo = gi >= 0 ? z[gi]!.from : null;
+      const hi = gi >= 0 ? (z[gi + 1]?.from ?? null) : null;
+      return {
+        key: m.key,
+        v: 0,
+        lo,
+        hi,
+        scale: r2((hi ?? m.t ?? 1) * 1.15) || 1,
+        parts: [],
+        level: null,
+        reached: false,
+        tone: "var(--ink)",
+        color: MACRO_COLOR[m.key],
+        ahead: 0,
+        limit: limitOn(d, m.key),
+        unknown: true,
+        atLeast: false,
+      };
+    }
     const planned = m.planned ?? 0;
     const v = m.v + planned;
     const z = m.zones ?? [];
@@ -76,7 +109,11 @@ export function macroRings(
     const lo = gi >= 0 ? z[gi]!.from : null;
     const hi = gi >= 0 ? (z[gi + 1]?.from ?? null) : null;
     const scale = Math.max(v * 1.05, (hi ?? m.t ?? v) * 1.15) || 1;
-    const level = z.length ? heatLevel(v + (m.others ?? 0), z) : null;
+    // a floor is judged only once it already reaches the good zone: below, the rest may (Q-282 (a))
+    const level =
+      z.length && !(m.atLeast && (lo === null || v + (m.others ?? 0) < lo))
+        ? heatLevel(v + (m.others ?? 0), z)
+        : null;
     const pieces: Omit<RingPart, "g0" | "g1">[] = [];
     const grams: number[] = [];
     const foods = (d.foods ?? []).filter((f) => sum(f.macros[m.key]) > 0);
@@ -136,6 +173,8 @@ export function macroRings(
       color: MACRO_COLOR[m.key],
       ahead: planned,
       limit: limitOn(d, m.key),
+      unknown: false,
+      atLeast: !!m.atLeast,
     };
   });
 }
@@ -143,12 +182,13 @@ export function macroRings(
 function limitOn(d: NutrientsData, k: MacroKey): Ring["limit"] {
   const key = LIMIT_ON[k];
   const l = key && d.limits?.find((x) => x.key === key);
-  return key && l && l.t > 0
+  return key && l && l.t > 0 && !l.unknown
     ? {
         key,
         v: l.v + (l.planned ?? 0),
         t: l.t,
         ...(l.mean !== undefined ? { mean: l.mean } : {}),
+        ...(l.atLeast ? { atLeast: true } : {}),
       }
     : null;
 }

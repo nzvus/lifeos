@@ -12,11 +12,9 @@ import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { dayMinute, setClosure, type Closure } from "@/core/day";
 import {
-  checkEntry,
-  readingOf,
-  createEntry,
   restoreEntry,
   setEntryNum,
+  setStimaNum,
   setEntryLineQuantity,
   addEntryLine,
   removeEntryLine,
@@ -33,9 +31,17 @@ import {
 } from "@/core/entries";
 import { logicalDay } from "@/core/engines/time";
 import { recomputeWeekTargets } from "@/core/energy";
-import { kindRegistry } from "@/core/kinds";
-import { lineOnBrand, readFoodChoices } from "@/core/food/catalog";
-import { weighed } from "@/core/food/choices";
+import { lineOnBrand, readFoodChoices, readRecipeChoices } from "@/core/food/catalog";
+import { weighed, type FoodChoice } from "@/core/food/choices";
+import {
+  itemKey,
+  kindKey,
+  logStima,
+  logThing,
+  type LogAsk,
+  type Logged,
+} from "@/core/things";
+import type { Picked } from "@/features/add/things-view";
 import { saveDock, type Dock } from "@/core/account/dock";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -308,39 +314,12 @@ async function loggingDay(day: string) {
 }
 
 /**
- * A quick voce of a kind on that day, done: at this minute today, with no hour on a day gone.
- * Checked by core; null when the day is to come or the values are refused.
- */
-async function quickEntry(day: string, kind: string, values: Record<string, string>) {
-  const at = await loggingDay(day);
-  if (!at) return null;
-  const { owner, db, clock, now, today } = at;
-  const checked = checkEntry(
-    kindRegistry().get(kind),
-    {
-      day,
-      status: "done",
-      startMin: day === today ? dayMinute(now, day, clock) : null,
-      endMin: null,
-      values,
-      note: "",
-    },
-    clock,
-  );
-  return checked.ok ? { owner, db, today, entry: checked.entry } : null;
-}
-
-/**
  * «+250 ml», «+500 ml» (kinds.md: water is quick): a water entry, now today, else the day only.
  * Answers its id, for the toast's «Annulla» (his 15 Nov: no «Ancora +500?»); null when none.
  */
 export async function addWater(day: string, ml: 250 | 500): Promise<string | null> {
   if (!ISO.test(day) || (ml !== 250 && ml !== 500)) return null;
-  const q = await quickEntry(day, "water", { ml: String(ml) });
-  if (!q) return null;
-  const id = await createEntry(q.db, q.owner, q.entry);
-  revalidatePath("/", "layout");
-  return id;
+  return logHere({ key: kindKey("water"), day, minute: null, amount: ml });
 }
 
 /** A drink's ml changed from the water's box (MOD-11; his 15 Nov «modificare le quantità»). */
@@ -366,7 +345,10 @@ export async function setVoceNum(
 ): Promise<number | null | undefined> {
   if (!UUID.test(id) || typeof field !== "string" || typeof value !== "number")
     return undefined;
-  const was = await setEntryNum(await getDb(), await requireOwner(), id, field, value);
+  // a stima's label number (`stima:kcal`) is its one riga's (FD-92, Q-277 (a))
+  const was = field.startsWith("stima:")
+    ? await setStimaNum(await getDb(), await requireOwner(), id, field.slice(6), value)
+    : await setEntryNum(await getDb(), await requireOwner(), id, field, value);
   if (was !== undefined) revalidatePath("/", "layout");
   return was;
 }
@@ -378,26 +360,91 @@ export async function setVoceNum(
  */
 export async function logIntake(day: string, foodId: string): Promise<string | null> {
   if (!ISO.test(day) || !UUID.test(foodId)) return null;
-  const q = await quickEntry(day, "intake", {});
-  if (!q) return null;
-  const { db, owner } = q;
-  const c = (await readFoodChoices(db, owner, q.today)).find((x) => x.key === foodId);
-  if (!c?.intake) return null;
-  const id = await createEntry(db, owner, {
-    ...q.entry,
-    lines: [
-      {
-        itemId: c.foodId,
-        productId: null,
-        name: c.name,
-        quantity: c.intake.dose,
-        unit: c.unit,
-        per100: weighed(c),
-      },
-    ],
-  });
-  revalidatePath("/", "layout");
-  return id;
+  return logHere({ key: itemKey(foodId), day, minute: null }, (c) =>
+    c.some((x) => x.key === foodId && x.intake),
+  );
+}
+
+/**
+ * One thing logged by the one verb (`core/things` `logThing`, PAT-60, Q-264 (a)): its id for
+ * «Annulla», null when refused. `only`: a check on his cibi before it writes.
+ */
+async function logHere(
+  ask: LogAsk,
+  only?: (choices: readonly FoodChoice[]) => boolean,
+): Promise<string | null> {
+  const r = await logged(ask, only);
+  return r.ok ? r.id : null;
+}
+
+async function logged(
+  ask: LogAsk,
+  only?: (choices: readonly FoodChoice[]) => boolean,
+): Promise<Logged> {
+  const at = await loggingDay(ask.day);
+  if (!at) return { ok: false, refused: "future" };
+  const { owner, db, clock, now, today } = at;
+  const item = ask.key.startsWith("item:");
+  const choices = item ? await readFoodChoices(db, owner, today) : [];
+  if (only && !only(choices)) return { ok: false, refused: "unknown" };
+  const recipes = item ? await readRecipeChoices(db, owner, today, choices) : [];
+  const r = await logThing(db, owner, ask, { clock, now, today, choices, recipes });
+  if (r.ok) revalidatePath("/", "layout");
+  return r;
+}
+
+const THING = /^(item:[0-9a-f-]{36}|kind:[a-z_]{1,40})$/i;
+
+/**
+ * A pick in the add (PAT-109, PAT-60; Q-265 (a)): the thing logged by the one verb at the spot's
+ * minute (none: now), its id for «Annulla», or why not — the add then opens its form.
+ */
+export async function logPick(
+  key: string,
+  day: string,
+  minute: number | null,
+): Promise<Picked> {
+  if (typeof key !== "string" || !THING.test(key) || !ISO.test(day))
+    return { refused: "unknown" };
+  // the day's minute: past 24:00 for the night (`dayMinute`)
+  if (minute !== null && !(Number.isInteger(minute) && minute >= 0 && minute < 2880))
+    return { refused: "invalid" };
+  const r = await logged({ key, day, minute });
+  return r.ok ? { id: r.id } : { refused: r.refused };
+}
+
+/**
+ * «+» in the add with a name typed (Q-277 (a), FD-92): a pasto «stima» of that name at the
+ * spot's minute, its id for «Annulla» and for its box to open.
+ */
+export async function makeStima(
+  name: string,
+  day: string,
+  minute: number | null,
+): Promise<Picked> {
+  if (typeof name !== "string" || !ISO.test(day)) return { refused: "unknown" };
+  if (minute !== null && !(Number.isInteger(minute) && minute >= 0 && minute < 2880))
+    return { refused: "invalid" };
+  const at = await loggingDay(day);
+  if (!at) return { refused: "future" };
+  const { owner, db, clock, now, today } = at;
+  const r = await logStima(
+    db,
+    owner,
+    { name, day, minute },
+    { clock, now, today, choices: [] },
+  );
+  if (r.ok) revalidatePath("/", "layout");
+  return r.ok ? { id: r.id } : { refused: r.refused };
+}
+
+/**
+ * A thing logged now, today, from a page with no day of its own (the Elenco's «Registra» on a
+ * pasto salvato): the one verb (PAT-60, Q-178 (a)); «Annulla» is `removeEntry`.
+ */
+export async function logNow(key: string): Promise<Picked> {
+  const { clock } = await ownerClock();
+  return logPick(key, logicalDay(new Date(), clock), null);
 }
 
 /** «Ricalcola»: this week's automatic targets made again (core/energy; a v1 check-in stays). */
@@ -429,19 +476,17 @@ export async function logSteps(
   total: number,
 ): Promise<{ id: string; was?: number | null } | null> {
   if (!ISO.test(day) || !Number.isInteger(total)) return null;
-  const q = await quickEntry(day, "steps", { steps: String(total) });
-  if (!q) return null;
-  const { db, owner } = q;
-  // a reading is the count at its minute: a second tap in the same minute, or a new count on a
-  // day gone (no minute: the closing one), replaces what that reading held
-  const same = await readingOf(db, owner, "steps", day, q.entry.startAt);
-  if (same) {
-    const was = await setEntryNum(db, owner, same, "steps", total);
-    if (was === undefined) return null;
-    revalidatePath("/", "layout");
-    return { id: same, was };
-  }
-  const id = await createEntry(db, owner, q.entry);
+  const at = await loggingDay(day);
+  if (!at) return null;
+  const { owner, db, clock, now, today } = at;
+  // the one verb (`core/things`, PAT-60): the reading of this minute, or the day's closing one
+  const r = await logThing(
+    db,
+    owner,
+    { key: kindKey("steps"), day, minute: null, amount: total },
+    { clock, now, today, choices: [] },
+  );
+  if (!r.ok) return null;
   revalidatePath("/", "layout");
-  return { id };
+  return r.undo === null ? { id: r.id, was: r.was } : { id: r.id };
 }

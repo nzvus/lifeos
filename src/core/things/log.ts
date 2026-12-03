@@ -1,0 +1,377 @@
+/**
+ * core/things/log.ts — one verb to log any thing (PAT-60 «one way, for every type»; Q-264 (a),
+ * his W-57; Q-178 (a): each kind logged in one tap before its form goes). A pick becomes a voce
+ * at once — done now, or at the minute of the spot it came from (MOD-15 decides fatto or
+ * previsto) — with what he usually takes (MOD-51, PAT-107), or the amount he typed. Its undo is
+ * the verbs' own (PAT-21: «Annulla» trashes it). Before it, each type had its own server action
+ * (`addWater`, `logIntake`, …: proposal §12).
+ *
+ * Built so far: a kind logged by itself (acqua, peso, passi: its last values, the amount on its
+ * main number), an assunzione (its dose), a cibo alone (a pasto of one riga at his «Di solito»),
+ * a pasto salvato (its righe at their saved amounts, the amount its porzioni; a saved estimate
+ * its totals), a percorso (its tragitto, or its corsa: `tripNow`'s rule, ACT-18, TRAIN-37).
+ * A count that runs through the day (passi, ACT-19) is a reading: the amount is the count now,
+ * and a second reading at the same minute replaces the first (its undo then puts back `was`).
+ * Not here: a sonno (refused `not_yet`: added in place in step 6, «Not in this change»), a
+ * scheda (the gym's start, until its redo, W-34), a previsto ticked (its status, not a new voce).
+ */
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import type { Db } from "../db/db";
+import { entries, entryValues } from "../db/schema";
+import { checkEntry, type CheckedLine } from "../entries/check";
+import { createEntry, readingOf, setEntryNum } from "../entries/write";
+import { usualQty, weighed, type FoodChoice, type RecipeChoice } from "../food/choices";
+import { checkMealLines, ESTIMATE_CONFIDENCE } from "../food/meal";
+import { addDays, type DayClock, type IsoDate } from "../engines/time";
+import { logTrip, readRoutes, tripEnd } from "../movement/routes";
+import { logActivity, readExercises } from "../training";
+import { ownedBy, type Owner } from "../identity/owner";
+import { kindRegistry, type Kind, type KindRegistry } from "../kinds";
+import { dayMinute } from "../day/timeline";
+import type { Undo } from "../verbs";
+
+export type LogAsk = {
+  /** The thing's key (`core/things`): «item:<id>» or «kind:<key>». */
+  key: string;
+  day: IsoDate;
+  /** The local clock minute of the spot; null: now on today, no hour on a day gone. */
+  minute: number | null;
+  /** What he typed on its chip or tile (PAT-107); none: what he usually takes. */
+  amount?: number;
+};
+
+export type LogRefusal = "unknown" | "future" | "needs_value" | "invalid" | "not_yet";
+
+export type Logged =
+  | { ok: true; id: string; kind: string; undo: Undo }
+  /** A reading that replaced the one at its minute: `was` is what it held, for «Annulla». */
+  | { ok: true; id: string; kind: string; undo: null; was: number | null }
+  | { ok: false; refused: LogRefusal };
+
+export type LogContext = {
+  clock: DayClock;
+  now: Date;
+  today: IsoDate;
+  /** His cibi as the composer reads them (`readFoodChoices`), for an «item:» of food. */
+  choices: readonly FoodChoice[];
+  /** His pasti salvati (`readRecipeChoices`), for an «item:» that is one. */
+  recipes?: readonly RecipeChoice[];
+  kinds?: KindRegistry;
+};
+
+const no = (refused: LogRefusal): Logged => ({ ok: false, refused });
+
+/** The number a kind's amount sets: its required number, else its first number. */
+export function mainField(kind: Kind): string | null {
+  const nums = kind.fields.filter((f) => f.type === "number" || f.type === "integer");
+  return (nums.find((f) => f.required) ?? nums[0])?.key ?? null;
+}
+
+/** The spot's minute: its own, else now on today, else none (a day gone). */
+const spotMinute = (ask: { day: IsoDate; minute: number | null }, ctx: LogContext) =>
+  ask.minute !== null
+    ? ask.minute
+    : ask.day === ctx.today
+      ? dayMinute(ctx.now, ask.day, ctx.clock)
+      : null;
+
+const numText = (n: number) => String(Math.round(n * 1000) / 1000);
+
+export async function logThing(
+  db: Db,
+  owner: Owner,
+  ask: LogAsk,
+  ctx: LogContext,
+): Promise<Logged> {
+  if (ask.day > ctx.today) return no("future");
+  if (ask.amount !== undefined && !(Number.isFinite(ask.amount) && ask.amount > 0))
+    return no("invalid");
+  const kinds = ctx.kinds ?? kindRegistry();
+  const startMin = spotMinute(ask, ctx);
+  const [what, id] = splitKey(ask.key);
+  if (what === "kind") {
+    if (!kinds.has(id)) return no("unknown");
+    return logKind(db, owner, kinds.get(id), ask, startMin, ctx);
+  }
+  if (what !== "item") return no("unknown");
+  const tap = foodTap(id, ctx.choices, ctx.recipes ?? [], ask.amount);
+  if (tap === null) return logRoute(db, owner, id, ask, ctx);
+  if (typeof tap === "string") return no(tap);
+  return write(
+    db,
+    owner,
+    kinds.get(tap.kind),
+    ask.day,
+    startMin,
+    tap.values,
+    ctx,
+    tap.lines,
+    tap.of,
+  );
+}
+
+/** What one tap on a cibo or a pasto salvato writes; null: neither (a percorso, or unknown). */
+export type FoodTap = {
+  kind: "meal" | "intake";
+  values: Record<string, string>;
+  lines: CheckedLine[];
+  of?: { itemId: string; confidence?: string };
+};
+
+/**
+ * The righe one tap writes (pure; the verb writes them, the add's row says their kcal, Q-269
+ * (a)): an assunzione at its dose, a cibo alone a pasto of one riga at his «Di solito»; a pasto
+ * salvato its righe at the amounts saved with it, × the porzioni typed (none: one), a saved
+ * estimate its typed totals, one riga at the estimate's confidence (FOOD-41).
+ */
+export function foodTap(
+  id: string,
+  choices: readonly FoodChoice[],
+  recipes: readonly RecipeChoice[],
+  amount?: number,
+): FoodTap | LogRefusal | null {
+  const r = recipes.find((x) => x.recipeId === id);
+  if (r) {
+    const servings = amount === undefined || amount === 1 ? "" : numText(amount);
+    if (r.estimate)
+      return {
+        kind: "meal",
+        values: { servings, estimated: "true" },
+        lines: [
+          {
+            itemId: null,
+            productId: null,
+            name: r.name,
+            quantity: "100",
+            unit: "g",
+            per100: r.estimate,
+          },
+        ],
+        of: { itemId: r.recipeId, confidence: ESTIMATE_CONFIDENCE },
+      };
+    const checked = checkMealLines(
+      r.parts.map((p) => ({ key: p.key, quantity: p.quantity })),
+      new Map(choices.map((x) => [x.key, x])),
+    );
+    if (!checked.ok) return "invalid";
+    return {
+      kind: "meal",
+      values: { servings },
+      lines: checked.lines,
+      of: { itemId: r.recipeId },
+    };
+  }
+  const c = choices.find((x) => x.key === id && x.foodId === id);
+  if (!c) return null;
+  const intake = !!c.intake;
+  const quantity = amount ?? (intake ? Number(c.intake!.dose) : usualQty(c)?.value);
+  if (quantity === undefined || !(quantity > 0)) return "needs_value";
+  return {
+    kind: intake ? "intake" : "meal",
+    values: {},
+    lines: [
+      {
+        itemId: c.foodId,
+        productId: null,
+        name: c.name,
+        quantity: numText(quantity),
+        unit: c.unit,
+        per100: weighed(c),
+      },
+    ],
+  };
+}
+
+/**
+ * A percorso: its tragitto, ending now or lasting from the spot's minute (BD-43); a run's
+ * percorso is a corsa on it, never a tragitto too (TRAIN-37, ADR-0060). Unknown: refused.
+ */
+async function logRoute(
+  db: Db,
+  owner: Owner,
+  id: string,
+  ask: LogAsk,
+  ctx: LogContext,
+): Promise<Logged> {
+  const route = (await readRoutes(db, owner, addDays(ctx.today, -90))).find(
+    (r) => r.id === id,
+  );
+  if (!route) return no("not_yet");
+  const run =
+    route.mode === "run"
+      ? (await readExercises(db, owner)).find((e) =>
+          ["corsa", "run"].includes(e.name.trim().toLowerCase()),
+        )
+      : undefined;
+  const minutes = route.durationMin ?? (run ? 30 : 15);
+  const end = tripEnd({
+    day: ask.day,
+    today: ctx.today,
+    at: ask.minute,
+    minutes,
+    now: ctx.now,
+    clock: ctx.clock,
+  });
+  const voce = run
+    ? await logActivity(db, owner, {
+        day: ask.day,
+        exerciseId: run.id,
+        label: run.name,
+        end,
+        activity: { minutes, km: route.distanceKm, rpe: null },
+        routeId: route.id,
+      })
+    : await logTrip(db, owner, route, ask.day, end, minutes);
+  const kind = run ? "session" : "trip";
+  return {
+    ok: true,
+    id: voce,
+    kind,
+    undo: { verb: "trash", type: kind, id: voce, payload: {} },
+  };
+}
+
+async function logKind(
+  db: Db,
+  owner: Owner,
+  kind: Kind,
+  ask: LogAsk,
+  startMin: number | null,
+  ctx: LogContext,
+): Promise<Logged> {
+  // a kind made of righe or children is logged from its things; one spanning time waits
+  if (kind.composite || kind.child) return no("unknown");
+  if (kind.shape === "interval") return no("not_yet");
+  const main = mainField(kind);
+  const running = kind.fields.some((f) => f.key === main && f.running);
+  // a running count is never repeated: it is what he reads now
+  if (running && ask.amount === undefined) return no("needs_value");
+  const values = running ? {} : await lastValues(db, owner, kind.key);
+  if (ask.amount !== undefined) {
+    if (!main) return no("invalid");
+    values[main] = numText(ask.amount);
+  }
+  if (main && values[main] === undefined) return no("needs_value");
+  return write(db, owner, kind, ask.day, startMin, values, ctx);
+}
+
+async function write(
+  db: Db,
+  owner: Owner,
+  kind: Kind,
+  day: IsoDate,
+  startMin: number | null,
+  values: Record<string, string>,
+  ctx: LogContext,
+  lines?: NonNullable<Parameters<typeof createEntry>[2]["lines"]>,
+  of?: { itemId?: string; confidence?: string },
+): Promise<Logged> {
+  // MOD-15: at the spot's minute — now or before is fatto, later today previsto (PAT-60)
+  const later =
+    startMin !== null &&
+    day === ctx.today &&
+    startMin > dayMinute(ctx.now, day, ctx.clock);
+  const checked = checkEntry(
+    kind,
+    { day, status: later ? "planned" : "done", startMin, endMin: null, values, note: "" },
+    ctx.clock,
+    ctx.now,
+  );
+  if (!checked.ok) return no("invalid");
+  const main = mainField(kind);
+  if (!lines && main && kind.fields.some((f) => f.key === main && f.running)) {
+    // a reading is the count at its minute: a second one at the same minute (or on a day gone,
+    // with no minute: the closing one) replaces what that reading held
+    const same = await readingOf(db, owner, kind.key, day, checked.entry.startAt);
+    if (same) {
+      const was = await setEntryNum(db, owner, same, main, Number(values[main]));
+      return was === undefined
+        ? no("invalid")
+        : { ok: true, id: same, kind: kind.key, undo: null, was };
+    }
+  }
+  const id = await createEntry(
+    db,
+    owner,
+    { ...checked.entry, ...(lines ? { lines } : {}), ...(of ?? {}) },
+    ctx.now,
+  );
+  return {
+    ok: true,
+    id,
+    kind: kind.key,
+    undo: { verb: "trash", type: kind.key, id, payload: {} },
+  };
+}
+
+/**
+ * An unknown thing named in the add (FD-92, PAT-60 «an unknown thing becomes a stima object at
+ * once»; Q-277 (a)): a pasto «stima» at the spot's minute, one riga of that name with no value
+ * yet (100 g, nothing per 100: unknown, never 0, FOOD-41), at the estimate's confidence. Its box
+ * then takes the kcal or its righe.
+ */
+export async function logStima(
+  db: Db,
+  owner: Owner,
+  ask: { name: string; day: IsoDate; minute: number | null },
+  ctx: LogContext,
+): Promise<Logged> {
+  const name = ask.name.trim();
+  if (!name || name.length > 120) return no("invalid");
+  if (ask.day > ctx.today) return no("future");
+  const kinds = ctx.kinds ?? kindRegistry();
+  const startMin = spotMinute(ask, ctx);
+  return write(
+    db,
+    owner,
+    kinds.get("meal"),
+    ask.day,
+    startMin,
+    { estimated: "true" },
+    ctx,
+    [{ itemId: null, productId: null, name, quantity: "100", unit: "g", per100: {} }],
+    { confidence: ESTIMATE_CONFIDENCE },
+  );
+}
+
+/** The values of his last done voce of the kind, as typed text: what one tap repeats. */
+async function lastValues(
+  db: Db,
+  owner: Owner,
+  kind: string,
+): Promise<Record<string, string>> {
+  const [last] = await db
+    .select({ id: entries.id })
+    .from(entries)
+    .where(
+      and(
+        ownedBy(entries, owner),
+        eq(entries.kind, kind),
+        eq(entries.status, "done"),
+        isNull(entries.deletedAt),
+      ),
+    )
+    .orderBy(desc(entries.startAt), desc(entries.createdAt))
+    .limit(1);
+  if (!last) return {};
+  const rows = await db
+    .select({
+      field: entryValues.field,
+      num: entryValues.num,
+      text: entryValues.text,
+      bool: entryValues.bool,
+    })
+    .from(entryValues)
+    .where(and(ownedBy(entryValues, owner), inArray(entryValues.entryId, [last.id])));
+  const out: Record<string, string> = {};
+  for (const r of rows) {
+    const v = r.num ?? r.text ?? (r.bool === null ? null : String(r.bool));
+    if (v !== null) out[r.field] = String(v);
+  }
+  return out;
+}
+
+const splitKey = (key: string): [string, string] => {
+  const i = key.indexOf(":");
+  return i < 0 ? ["", ""] : [key.slice(0, i), key.slice(i + 1)];
+};

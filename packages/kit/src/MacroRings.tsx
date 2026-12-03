@@ -216,11 +216,13 @@ export function MacroRings({
         const aria =
           WORD[r.key] +
           " " +
-          F.num(Math.round(r.v), "g") +
+          (r.unknown
+            ? "non noto"
+            : (r.atLeast ? "almeno " : "") + F.num(Math.round(r.v), "g")) +
           (r.lo != null ? ", ottimo " + range(r) + " g" : "") +
           (r.ahead > 0 ? ", con il previsto" : "") +
           (r.limit
-            ? `, ${LIMIT_WORD[r.limit.key]} ${F.num(Math.round(r.limit.v), "g")} su ${F.num(Math.round(r.limit.t), "g")}` +
+            ? `, ${LIMIT_WORD[r.limit.key]} ${r.limit.atLeast ? "almeno " : ""}${F.num(Math.round(r.limit.v), "g")} su ${F.num(Math.round(r.limit.t), "g")}` +
               (r.limit.mean !== undefined
                 ? `, media della settimana ${F.num(Math.round(r.limit.mean), "g")}`
                 : "")
@@ -360,7 +362,11 @@ export function MacroRings({
               num={
                 // with something planned, a small «→» over the number (FD-34, Q-242 (a))
                 <NumUnit
-                  v={F.num(Math.round(r.v), "g")}
+                  v={
+                    r.unknown
+                      ? "—"
+                      : (r.atLeast ? "≥\u00a0" : "") + F.num(Math.round(r.v), "g")
+                  }
                   className={"k-ring-v" + (r.ahead > 0 ? " ahead" : "")}
                 />
               }

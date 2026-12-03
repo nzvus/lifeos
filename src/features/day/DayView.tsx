@@ -10,7 +10,6 @@
  * «Annulla» (content.md §4). A removed row leaves at once and comes back if
  * the server says no.
  */
-import type { FindItem } from "@lifeos/kit";
 import type { CheckedLine, LineBrand } from "@/core/entries";
 import { food } from "@/i18n/food";
 import { useEffect, useRef, useState } from "react";
@@ -40,8 +39,8 @@ import { Timeline, type Part } from "./Timeline";
 import { mealRoleAt, type RoleBounds } from "@/core/kinds/registry";
 import { MEAL_ROLE_WORDS } from "./words";
 import { WaterRow, type Water } from "./WaterRow";
-import { AddPanel } from "@/features/add/AddHere";
-import type { AddActs } from "@/features/add/view";
+import { AddThings } from "@/features/add/AddThings";
+import { pendingRows, usePending } from "@/features/add/pending";
 
 type Row = BoxEntry & {
   id: string;
@@ -126,10 +125,10 @@ export function DayView({
   brands = {},
   add,
 }: {
-  /** The add in place on an empty time (Q-58 (a)): the page's actions. */
-  add?: AddActs;
-  /** The cibi to add to a voce from its open box (his §261). */
-  cibi?: readonly FindItem[];
+  /** The add in place on an empty time (Q-58 (a)): the things the page brought (Q-265 (a)). */
+  add?: Omit<Parameters<typeof AddThings>[0], "onClose" | "rankAt" | "at">;
+  /** The cibi to add to a voce from its open box (his §261), with their closed boxes (S5). */
+  cibi?: Parameters<typeof EntryRow>[0]["cibi"];
   /** Each cibo's marche and their packs, by cibo id: a line's drop-down (Q-238 (a)). */
   brands?: Brands;
   rows: (Row & { minute: number })[];
@@ -153,8 +152,24 @@ export function DayView({
   };
 }) {
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
-  const rows = allRows.filter((r) => !gone.has(r.id));
-  const untimed = allUntimed.filter((r) => !gone.has(r.id));
+  // a pick's voce drawn before the server answers, until its row is here (Q-265 (a), PAT-60)
+  const pending = usePending();
+  const have = new Set([...allRows, ...allUntimed].map((r) => r.id));
+  const early = pendingRows(
+    pending?.list ?? [],
+    clock?.date ?? "",
+    clock?.gone ? null : (now?.minute ?? null),
+    have,
+    (m) => (clock ? mealRoleAt(m, clock.roleBounds) : ""),
+  );
+  useEffect(() => {
+    const arrived = (pending?.list ?? []).flatMap((p) =>
+      p.id && have.has(p.id) ? [p.id] : [],
+    );
+    if (arrived.length) pending!.drop(arrived);
+  });
+  const rows = [...allRows, ...early.timed].filter((r) => !gone.has(r.id));
+  const untimed = [...allUntimed, ...early.untimed].filter((r) => !gone.has(r.id));
   const [toast, setToast] = useState<Toast | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const say = (t: Toast) => {
@@ -285,8 +300,10 @@ export function DayView({
     return null;
   };
   // what an open voce changes in place, the same on the timed and the untimed rows
-  const lineEdits = (r: Row) => ({
+  const lineEdits = (r: Row & { minute?: number }) => ({
     cibi,
+    // its cibi ranked for its own time, an untimed voce for now
+    ...(r.minute !== undefined ? { rankAt: r.minute % 1440 } : {}),
     ...(actions.addLine && actions.removeLine
       ? {
           onAddLine: (k: string, n: string) => addTo(r, k, n),
@@ -435,30 +452,18 @@ export function DayView({
     { name: "Sera", from: clock.roleBounds.dinnerFrom, to: 1440 },
     { name: "Notte", from: 1440, to: 1440 + clock.boundaryMin },
   ];
+  // every gap opens the add, ranked and logged at its minute (PAT-109, Q-178 (a)); its word
+  // names the meal not eaten yet («+ Pranzo»), else «+ aggiungi»
   const gap =
     clock &&
+    add &&
     ((from: number, to: number) => {
       const mid = from + Math.round((to - from) / 2);
       const role = mealRoleAt(mid % 1440, clock.roleBounds);
-      const st = clock.gone || !now || to <= now.minute ? "prima" : "previsto";
-      return clock.roles.includes(role)
-        ? {
-            what: "+ aggiungi",
-            ...(add
-              ? {
-                  panel: (
-                    <AddPanel
-                      acts={add}
-                      asked={{ giorno: clock.date, stato: st, ora: F.time(mid % 1440) }}
-                    />
-                  ),
-                }
-              : { href: `/aggiungi?giorno=${clock.date}&stato=${st}` }),
-          }
-        : {
-            href: `/aggiungi/pasto?giorno=${clock.date}&ruolo=${role}&ora=${F.time(mid)}&stato=${st}`,
-            what: "+ " + MEAL_ROLE_WORDS[role],
-          };
+      return {
+        what: clock.roles.includes(role) ? "+ aggiungi" : "+ " + MEAL_ROLE_WORDS[role],
+        panel: <AddThings {...add} rankAt={mid % 1440} at={mid} />,
+      };
     });
   const chips = offered.fam.length + offered.status.length > 0;
   // A day to come shows its parts even empty, each offering what to plan (PAT-97, his O7).
@@ -547,12 +552,15 @@ export function DayView({
                   <Box entry={r} mode={mode} onRail={onRail} />
                 ) : (
                   <EntryRow
+                    // drawn again, open, once it is the stima just made (Q-277 (a))
+                    key={r.id + (pending?.opened === r.id ? ":open" : "")}
                     entry={r}
                     status={r.status}
                     mode={mode}
                     onRail={onRail}
                     onIntent={(i) => act(r, i)}
                     onServings={(v) => serve(r, v)}
+                    startOpen={pending?.opened === r.id}
                     {...lineEdits(r)}
                   />
                 )
@@ -566,12 +574,13 @@ export function DayView({
               <span className="k-meta">Senza orario</span>
               {shownUntimed.map((e) => (
                 <EntryRow
-                  key={e.id}
+                  key={e.id + (pending?.opened === e.id ? ":open" : "")}
                   entry={e}
                   status={e.status}
                   rail={false}
                   onIntent={(i) => act(e, i)}
                   onServings={(v) => serve(e, v)}
+                  startOpen={pending?.opened === e.id}
                   {...lineEdits(e)}
                 />
               ))}

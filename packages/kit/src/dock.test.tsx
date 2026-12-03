@@ -24,6 +24,28 @@ const chips: DockChip[] = [
 ];
 
 describe("Dock (PAT-99: what is still worth a tap today, no fixed place; his 29 Nov)", () => {
+  it("the dock open (Q-131 (a), PAT-109): its «+» at the strip's head, the add above the strip", () => {
+    const add = {
+      label: "Aggiungi",
+      close: "Chiudi",
+      onToggle: tap,
+      panel: <p>the add</p>,
+    };
+    const shut = renderToStaticMarkup(
+      <Dock label="Al volo" chips={chips} add={{ ...add, on: false }} />,
+    );
+    expect(shut).toContain('aria-label="Aggiungi"');
+    expect(shut).toContain('aria-expanded="false"');
+    expect(shut).not.toContain("the add");
+    // at the head (VIS-110): before the first chip
+    expect(shut.indexOf("k-dockadd")).toBeLessThan(shut.indexOf("Caffè"));
+    const open = renderToStaticMarkup(
+      <Dock label="Al volo" chips={chips} add={{ ...add, on: true }} />,
+    );
+    expect(open).toContain('aria-label="Chiudi"');
+    expect(open.indexOf("the add")).toBeLessThan(open.indexOf("k-dockbar"));
+  });
+
   it("one chip per thing in the order given, each its name and what a tap adds", () => {
     const html = renderToStaticMarkup(<Dock label="Al volo" chips={chips} />);
     expect(html).toContain('aria-label="Al volo"');

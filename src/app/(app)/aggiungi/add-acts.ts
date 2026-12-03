@@ -1,21 +1,10 @@
 /**
  * The add in place's server actions, in one object a page hands to `features/add` (Q-58 (a);
- * a feature never imports `app/`): read the rows on open, tick a previsto, pour water, start a
- * scheda, log a tragitto along a percorso (ACT-18) and take it back.
+ * a feature never imports `app/`): a pick logged by the one verb (`logPick`, PAT-60) and its
+ * «Annulla». Nothing is read on open any more (Q-265 (a)): the things come with the page.
  */
-import type { AddActs } from "@/features/add/view";
-import { startGym } from "../palestra/actions";
-import { addView } from "./add-view";
-import { removeEntry } from "../oggi/[[...day]]/actions";
-import { tickPlanned, tripNow, waterNow } from "./rank-actions";
+import { logPick, makeStima, removeEntry } from "../oggi/[[...day]]/actions";
+import type { AddPick } from "@/features/add/AddThings";
 
-export const ADD_ACTS: AddActs = {
-  view: addView,
-  tick: tickPlanned,
-  water: waterNow,
-  gym: startGym,
-  trip: tripNow,
-  remove: removeEntry,
-};
-
-export { AddHead, AddHeadTile } from "@/features/add/AddHere";
+/** The instant add's pick (Q-265 (a)): the one verb, and «Annulla». */
+export const ADD_PICK: AddPick = { pick: logPick, remove: removeEntry, make: makeStima };

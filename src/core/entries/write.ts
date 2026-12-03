@@ -36,11 +36,12 @@ export function statusAt<S extends "planned" | "done" | "skipped">(
   return stateAt(status, startAt, slackMin, now);
 }
 
-/** Writes a checked entry typed by the person, with its lines and their snapshot; returns its id. */
+/** Writes a checked entry with its lines and their snapshot, its state judged at `now`; its id. */
 export async function createEntry(
   db: Db,
   owner: Owner,
   e: CheckedEntry,
+  now: Date = new Date(),
 ): Promise<string> {
   // A voce a ritmo writes (blockId) keeps its previsto: only what he typed takes its state from
   // the time.
@@ -52,8 +53,7 @@ export async function createEntry(
         userId: owner.id,
         kind: e.kind,
         day: e.day,
-        status:
-          slack === null ? e.status : statusAt(e.status, e.startAt, undefined, slack),
+        status: slack === null ? e.status : statusAt(e.status, e.startAt, now, slack),
         startAt: e.startAt,
         endAt: e.endAt,
         note: e.note,
@@ -658,7 +658,7 @@ async function lockedLine(tx: Tx, owner: Owner, id: string, lineId: string) {
 }
 
 /** A live voce's type, its row locked for the change that follows; undefined when not his. */
-async function lockedKind(tx: Tx, owner: Owner, id: string): Promise<string | undefined> {
+export async function lockedKind(tx: Tx, owner: Owner, id: string) {
   const [row] = await tx
     .select({ kind: entries.kind })
     .from(entries)

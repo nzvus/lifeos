@@ -65,8 +65,8 @@ export function FoodForm({
           label:
             !isNew || productOf
               ? "Ingrediente"
-              : backHref.startsWith("/aggiungi")
-                ? "Pasto"
+              : backHref.startsWith("/oggi")
+                ? "Oggi"
                 : "Libreria",
           href: backHref,
         }}

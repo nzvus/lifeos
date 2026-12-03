@@ -37,7 +37,6 @@ const PASSWORD = process.env.UI_CHECK_PASSWORD ?? "preview-password-123";
 /** The places and their main screens; object pages are found from their lists. */
 const PAGES = [
   "/oggi",
-  "/aggiungi",
   "/aggiungi/pasto",
   "/aggiungi/attivita",
   "/oggi/piano",
@@ -63,12 +62,6 @@ const FIRST_OF = [
 /** Daily tasks (the study's most frequent): the page and the control that starts each. */
 const TASKS = [
   ["acqua", "/oggi", "button[aria-label*='500 ml']"],
-  [
-    "pasto",
-    "/aggiungi",
-    "section[aria-label='Per te'] a, section[aria-label='Per te'] button",
-  ],
-  ["peso", "/aggiungi", "a[href*='/aggiungi/weigh_in']"],
   ["palestra", "/palestra", "button.k-pick"],
   ["fatto", "/oggi", "button[aria-label$='segna fatto']"],
 ];

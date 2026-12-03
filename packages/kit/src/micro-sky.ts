@@ -104,12 +104,13 @@ export function microSky(
       key: "salt",
       name: "Sale",
       sym: "Sale",
-      h: fill(v / salt.t),
+      // unknown: no mark at all, not a red 0 (FOOD-41, Q-280 (a))
+      h: salt.unknown ? 0 : fill(v / salt.t),
       band: reading === "day" ? { lo: 0, hi: 1 / M } : null,
-      color: level ? LEVEL_COLOR[level] : "var(--tomato)",
+      color: salt.unknown ? "transparent" : level ? LEVEL_COLOR[level] : "var(--tomato)",
       level,
-      amount: F.num(v, "g"),
-      share: pct(v / salt.t),
+      amount: salt.unknown ? "—" : (salt.atLeast ? "≥\u00a0" : "") + F.num(v, "g"),
+      share: salt.unknown ? "—" : pct(v / salt.t),
       limit: true,
       mean:
         reading === "day" && salt.mean !== undefined ? fill(salt.mean / salt.t) : null,
@@ -118,7 +119,7 @@ export function microSky(
       edit: { field: "salt", raw: salt.v },
       aria:
         "Sale " +
-        F.num(v, "g") +
+        (salt.unknown ? "non noto" : F.num(v, "g")) +
         " su " +
         F.num(salt.t, "g") +
         (level ? ", " + LEVEL_WORD[level] : ""),
@@ -130,7 +131,7 @@ export function microSky(
       const zones = i.zones ?? [];
       // the day's verdict: its zones, else the state the page judged (creatina, FD-65)
       const level =
-        reading !== "day"
+        reading !== "day" || (i.atLeast && (share ?? 0) < 1)
           ? null
           : zones.length
             ? heatLevel(i.v, zones)
@@ -147,7 +148,9 @@ export function microSky(
             }
           : null;
       // a tenth under 10, as the micro rows wrote it: «0,3 mg», never «0 mg» beside «3%»
-      const amount = F.n(i.v, i.v < 10 ? 1 : 0) + "\u00a0" + F.unit(i.unit);
+      // a floor (some righe lack it) says so on its numbers (Q-283 (a))
+      const floor = i.atLeast ? "≥\u00a0" : "";
+      const amount = floor + F.n(i.v, i.v < 10 ? 1 : 0) + "\u00a0" + F.unit(i.unit);
       bars.push({
         key: i.key ?? i.name,
         name: i.name,
@@ -157,6 +160,7 @@ export function microSky(
         color: level ? LEVEL_COLOR[level] : microShade(gi, ii, g.items.length),
         level,
         amount,
+        // «≥» once, on its amount: the share follows it (rule 03)
         share: share === null ? null : pct(share),
         limit: false,
         mean: null,

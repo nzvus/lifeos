@@ -1,9 +1,9 @@
 /**
  * features/day/block-items.ts — what the Piano still plans on a day (PL-40; change
  * 2026-11-07-piano): each blocco or ciclo step `core/plans` `dayBlocks` left (not yet covered by
- * a voce) as a previsto row «dal piano», each opening the flow that makes its voce — a pasto's
- * composer with it and its time, the gym for a scheda, a type's sheet with its category and
- * time, else the object's page. Today only from an hour ago on: a breakfast missed at 21:00 is
+ * a voce) as a previsto row «dal piano», each opening the flow that makes its voce — the gym
+ * for a scheda, a type's sheet with its category and time — else the object's page: a pasto's
+ * (on today a pasto blocco is already a previsto with its tick, `writeDayPlan`; his Q-284 (a)). Today only from an hour ago on: a breakfast missed at 21:00 is
  * not a plan any more; one with no time stays, at the end of the day (PL-12). Pure.
  */
 import { F, readRecurrence, recurrenceText, type BoxEntry } from "@lifeos/kit";
@@ -20,8 +20,6 @@ const LOG_FLOW: Record<
   string,
   (p: { day: string; id: string; at: string | null }) => string
 > = {
-  meal: ({ day, id, at }) =>
-    "/aggiungi/pasto?giorno=" + day + "&pasto=" + id + (at ? "&ora=" + at : ""),
   session: () => "/palestra",
 };
 

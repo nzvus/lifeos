@@ -121,7 +121,8 @@ export type PlanAction = { key: string; label: string } & (
        * A verb drawn as its icon in its own colour, with the row's other icons (§172: «Unisci»);
        * «done» the tick that marks it fatto, on when `pressed` (an assunzione's, §273).
        */
-      icon?: "merge" | "done";
+      // «log» the pasto salvato's «Registra», logged in place (PAT-60), the same icon as its link was
+      icon?: "merge" | "done" | "log";
     }
   | {
       href: string;

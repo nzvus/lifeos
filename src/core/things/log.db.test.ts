@@ -1,0 +1,378 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { and, eq } from "drizzle-orm";
+import type { Db } from "../db/db";
+import * as s from "../db/schema";
+import { createTestDb, createTestUser } from "../db/test-db";
+import type { FoodChoice } from "../food/choices";
+import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
+import { createRoute } from "../movement/routes";
+import { createExercise } from "../training/write";
+import { undo } from "../verbs";
+import { setStimaNum } from "../entries/stima";
+import { logStima, logThing, type LogContext } from "./log";
+
+const clock = { timeZone: "Europe/Rome", boundaryMin: 240 };
+const now = new Date("2026-12-03T09:00:00Z"); // 10:00 in Rome
+
+describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", () => {
+  let db: Db;
+  let close: () => Promise<void>;
+  let a: Owner;
+  let ctx: LogContext;
+  let noci: string;
+  let creatina: string;
+  beforeAll(async () => {
+    const t = await createTestDb();
+    db = t.db as unknown as Db;
+    close = t.close;
+    a = ownerFromVerifiedSession(await createTestUser(t.db, "a@example.test"));
+    const [n, c] = await db
+      .insert(s.catalogItems)
+      .values([
+        { userId: a.id, catalog: "food", name: "Noci" },
+        { userId: a.id, catalog: "food", name: "Creatina" },
+      ])
+      .returning({ id: s.catalogItems.id });
+    noci = n!.id;
+    creatina = c!.id;
+    const choice = (id: string, name: string, more: Partial<FoodChoice>): FoodChoice => ({
+      key: id,
+      foodId: id,
+      productId: null,
+      name,
+      brand: null,
+      unit: "g",
+      per100: { kcal: "650" },
+      uses: 3,
+      lastQty: null,
+      ...more,
+    });
+    ctx = {
+      clock,
+      now,
+      today: "2026-12-03",
+      choices: [
+        choice(noci, "Noci", { set: 15 }),
+        choice(creatina, "Creatina", {
+          intake: { dose: "3.4", doseName: null, chosen: true },
+        }),
+      ],
+    };
+  });
+  afterAll(() => close());
+
+  const voce = async (id: string) => {
+    const [e] = await db
+      .select()
+      .from(s.entries)
+      .where(and(eq(s.entries.id, id), eq(s.entries.userId, a.id)));
+    const lines = await db
+      .select()
+      .from(s.entryLines)
+      .where(eq(s.entryLines.entryId, id));
+    const values = await db
+      .select()
+      .from(s.entryValues)
+      .where(eq(s.entryValues.entryId, id));
+    return { e: e!, lines, values };
+  };
+
+  it("a kind: the amount typed, then one tap repeats it; «Annulla» trashes it", async () => {
+    const first = await logThing(
+      db,
+      a,
+      { key: "kind:water", day: "2026-12-03", minute: null, amount: 330 },
+      ctx,
+    );
+    expect(first.ok).toBe(true);
+    if (!first.ok) return;
+    const w = await voce(first.id);
+    expect(w.e.kind).toBe("water");
+    expect(w.e.status).toBe("done");
+    expect(w.values.map((v) => [v.field, Number(v.num)])).toEqual([["ml", 330]]);
+    const again = await logThing(
+      db,
+      a,
+      { key: "kind:water", day: "2026-12-03", minute: 9 * 60 },
+      ctx,
+    );
+    if (!again.ok) throw new Error(again.refused);
+    expect((await voce(again.id)).values.map((v) => Number(v.num))).toEqual([330]);
+    expect((await undo(db, a, again.undo!)).ok).toBe(true);
+    expect((await voce(again.id)).e.deletedAt).not.toBeNull();
+  });
+
+  it("a kind with no last value asks for it in its box; a sleep waits", async () => {
+    expect(
+      await logThing(
+        db,
+        a,
+        { key: "kind:weigh_in", day: "2026-12-03", minute: null },
+        ctx,
+      ),
+    ).toEqual({ ok: false, refused: "needs_value" });
+    const p = await logThing(
+      db,
+      a,
+      { key: "kind:weigh_in", day: "2026-12-03", minute: null, amount: 74.6 },
+      ctx,
+    );
+    if (!p.ok) throw new Error(p.refused);
+    expect((await voce(p.id)).values.map((v) => [v.field, Number(v.num)])).toEqual([
+      ["weightKg", 74.6],
+    ]);
+    expect(
+      await logThing(db, a, { key: "kind:sleep", day: "2026-12-03", minute: null }, ctx),
+    ).toEqual({ ok: false, refused: "not_yet" });
+  });
+
+  it("an assunzione at its dose, a cibo alone a pasto of one riga at his «Di solito»", async () => {
+    const c = await logThing(
+      db,
+      a,
+      { key: "item:" + creatina, day: "2026-12-03", minute: null },
+      ctx,
+    );
+    if (!c.ok) throw new Error(c.refused);
+    const cv = await voce(c.id);
+    expect(cv.e.kind).toBe("intake");
+    expect(cv.lines.map((l) => [l.itemId, Number(l.quantity)])).toEqual([
+      [creatina, 3.4],
+    ]);
+    const n = await logThing(
+      db,
+      a,
+      { key: "item:" + noci, day: "2026-12-02", minute: 16 * 60 },
+      ctx,
+    );
+    if (!n.ok) throw new Error(n.refused);
+    const nv = await voce(n.id);
+    expect(nv.e.kind).toBe("meal");
+    expect(nv.e.day).toBe("2026-12-02");
+    expect(nv.lines.map((l) => [l.name, Number(l.quantity), l.unit])).toEqual([
+      ["Noci", 15, "g"],
+    ]);
+  });
+
+  it("a pasto salvato: its righe as saved, × the porzioni typed; a stima its totals", async () => {
+    const recipes = [
+      {
+        key: "recipe:r1",
+        recipeId: noci,
+        name: "Spuntino",
+        parts: [
+          { key: noci, quantity: "20" },
+          { key: creatina, quantity: "3" },
+        ],
+        uses: 4,
+      },
+      {
+        key: "recipe:r2",
+        recipeId: creatina,
+        name: "Pizza",
+        parts: [],
+        uses: 1,
+        estimate: { kcal: "800", protein: "30" },
+      },
+    ];
+    const r = await logThing(
+      db,
+      a,
+      { key: "item:" + noci, day: "2026-12-03", minute: 11 * 60, amount: 2 },
+      { ...ctx, recipes },
+    );
+    if (!r.ok) throw new Error(r.refused);
+    const rv = await voce(r.id);
+    expect(rv.e.kind).toBe("meal");
+    expect(rv.e.itemId).toBe(noci);
+    expect(rv.lines.map((l) => [l.name, Number(l.quantity)])).toEqual([
+      ["Noci", 20],
+      ["Creatina", 3],
+    ]);
+    expect(rv.values.map((v) => [v.field, Number(v.num)])).toEqual([["servings", 2]]);
+    const p = await logThing(
+      db,
+      a,
+      { key: "item:" + creatina, day: "2026-12-03", minute: null },
+      { ...ctx, recipes },
+    );
+    if (!p.ok) throw new Error(p.refused);
+    const pv = await voce(p.id);
+    expect(Number(pv.e.confidence)).toBe(0.6);
+    expect(pv.lines.map((l) => [l.name, Number(l.quantity)])).toEqual([["Pizza", 100]]);
+    const kcal = await db
+      .select({ num: s.entryLineValues.num })
+      .from(s.entryLineValues)
+      .where(
+        and(
+          eq(s.entryLineValues.lineId, pv.lines[0]!.id),
+          eq(s.entryLineValues.field, "kcal"),
+        ),
+      );
+    expect(kcal.map((k) => Number(k.num))).toEqual([800]);
+  });
+
+  it("a percorso: its tragitto from the spot's minute; a run's is a corsa", async () => {
+    const walk = await createRoute(db, a, {
+      name: "Casa → palestra",
+      mode: "walk",
+      distanceKm: 1.4,
+      durationMin: 18,
+      walkingM: 1400,
+      mapsUrl: null,
+    });
+    const run = await createRoute(db, a, {
+      name: "Giro del parco",
+      mode: "run",
+      distanceKm: 5,
+      durationMin: null,
+      walkingM: null,
+      mapsUrl: null,
+    });
+    expect(
+      await createExercise(db, a, "Corsa", {
+        pattern: null,
+        equipment: null,
+        sides: "both",
+      }),
+    ).not.toBe("taken");
+    const t = await logThing(
+      db,
+      a,
+      { key: "item:" + walk, day: "2026-12-03", minute: 8 * 60 },
+      ctx,
+    );
+    if (!t.ok) throw new Error(t.refused);
+    const tv = await voce(t.id);
+    expect([tv.e.kind, tv.e.itemId]).toEqual(["trip", walk]);
+    expect(tv.e.startAt?.toISOString()).toBe("2026-12-03T07:00:00.000Z");
+    expect(tv.e.endAt?.toISOString()).toBe("2026-12-03T07:18:00.000Z");
+    const c = await logThing(
+      db,
+      a,
+      { key: "item:" + run, day: "2026-12-03", minute: null },
+      ctx,
+    );
+    if (!c.ok) throw new Error(c.refused);
+    expect(c.kind).toBe("session");
+    expect((await voce(c.id)).e.endAt?.toISOString()).toBe(now.toISOString());
+    expect((await undo(db, a, c.undo!)).ok).toBe(true);
+  });
+
+  it("passi: a reading; at the same minute it replaces the count, «Annulla» has what it held", async () => {
+    const ask = { key: "kind:steps", day: "2026-12-03", minute: 9 * 60 };
+    expect(await logThing(db, a, ask, ctx)).toEqual({
+      ok: false,
+      refused: "needs_value",
+    });
+    const one = await logThing(db, a, { ...ask, amount: 4200 }, ctx);
+    if (!one.ok) throw new Error(one.refused);
+    expect(one.undo?.verb).toBe("trash");
+    const two = await logThing(db, a, { ...ask, amount: 5100 }, ctx);
+    expect(two).toEqual({ ok: true, id: one.id, kind: "steps", undo: null, was: 4200 });
+    expect((await voce(one.id)).values.map((v) => [v.field, Number(v.num)])).toEqual([
+      ["steps", 5100],
+    ]);
+    const later = await logThing(db, a, { ...ask, minute: 12 * 60, amount: 8000 }, ctx);
+    if (!later.ok) throw new Error(later.refused);
+    expect(later.id).not.toBe(one.id);
+  });
+
+  it("a spot later today is previsto, now or before fatto (MOD-15, PAT-60)", async () => {
+    const later = await logThing(
+      db,
+      a,
+      { key: "item:" + creatina, day: "2026-12-03", minute: 20 * 60 },
+      ctx,
+    );
+    if (!later.ok) throw new Error(later.refused);
+    expect((await voce(later.id)).e.status).toBe("planned");
+    const before = await logThing(
+      db,
+      a,
+      { key: "item:" + creatina, day: "2026-12-03", minute: 8 * 60 },
+      ctx,
+    );
+    if (!before.ok) throw new Error(before.refused);
+    expect((await voce(before.id)).e.status).toBe("done");
+  });
+
+  it("refuses a day to come, an unknown thing, a bad amount", async () => {
+    const ask = { key: "kind:water", day: "2026-12-03", minute: null };
+    expect(await logThing(db, a, { ...ask, day: "2026-12-04" }, ctx)).toEqual({
+      ok: false,
+      refused: "future",
+    });
+    expect(await logThing(db, a, { ...ask, key: "kind:nope" }, ctx)).toEqual({
+      ok: false,
+      refused: "unknown",
+    });
+    expect(await logThing(db, a, { ...ask, amount: -1 }, ctx)).toEqual({
+      ok: false,
+      refused: "invalid",
+    });
+  });
+
+  it("«+» with a name logs a pasto «stima»: one riga, no cibo, nothing known yet (FD-92, Q-277 (a))", async () => {
+    const r = await logStima(
+      db,
+      a,
+      { name: " 30 Tarallini ", day: "2026-12-03", minute: null },
+      ctx,
+    );
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const [e] = await db.select().from(s.entries).where(eq(s.entries.id, r.id));
+    expect(e).toMatchObject({ kind: "meal", status: "done", confidence: "0.60" });
+    const lines = await db
+      .select()
+      .from(s.entryLines)
+      .where(eq(s.entryLines.entryId, r.id));
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatchObject({
+      name: "30 Tarallini",
+      itemId: null,
+      quantity: "100.00",
+    });
+    const vals = await db
+      .select()
+      .from(s.entryLineValues)
+      .where(eq(s.entryLineValues.lineId, lines[0]!.id));
+    expect(vals).toEqual([]); // unknown, never 0 (FOOD-41)
+    expect(
+      (await logStima(db, a, { name: "  ", day: "2026-12-03", minute: null }, ctx)).ok,
+    ).toBe(false);
+    expect(
+      (await logStima(db, a, { name: "x", day: "2026-12-04", minute: null }, ctx)).ok,
+    ).toBe(false);
+  });
+
+  it("a stima's numbers are typed on its one riga, «Annulla» gets what it held; not his: refused", async () => {
+    const r = await logStima(
+      db,
+      a,
+      { name: "Lasagna", day: "2026-12-03", minute: 780 },
+      ctx,
+    );
+    if (!r.ok) throw new Error("not logged");
+    expect(await setStimaNum(db, a, r.id, "kcal", 450)).toBeNull();
+    expect(await setStimaNum(db, a, r.id, "kcal", 500)).toBe(450);
+    expect(await setStimaNum(db, a, r.id, "protein", 9)).toBeNull();
+    expect(await setStimaNum(db, a, r.id, "kcal", null)).toBe(500);
+    expect(await setStimaNum(db, a, r.id, "kcal", -1)).toBeUndefined();
+    expect(await setStimaNum(db, a, r.id, "caffeine", 1)).toBeUndefined();
+    const b = ownerFromVerifiedSession(
+      await createTestUser(db as never, "b@example.test"),
+    );
+    expect(await setStimaNum(db, b, r.id, "kcal", 300)).toBeUndefined();
+    // a pasto of cibi is not a stima: its righe are never rewritten here
+    const noc = await logThing(
+      db,
+      a,
+      { key: "item:" + noci, day: "2026-12-03", minute: null },
+      ctx,
+    );
+    if (!noc.ok) throw new Error("not logged");
+    expect(await setStimaNum(db, a, noc.id, "kcal", 300)).toBeUndefined();
+  });
+});
