@@ -5,7 +5,7 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **37** · screen components outside the kit: **97** · kit pieces: **91**
+- routes: **37** · screen components outside the kit: **99** · kit pieces: **93**
 - components that take input (a form, a field): **34**
 - components where a quantity, a time or a date is typed: **16**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **18**
@@ -159,7 +159,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ## 4. The kit's pieces and who uses them
 | piece | used by (files) | where |
 |---|---|---|
-| `Box` | 27 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (27) |
+| `Box` | 28 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (28) |
 | `PageHeader` | 26 | app/(app)/[area]/[type]/[id]/new-forms.tsx, app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx … (26) |
 | `Field` | 18 | app/(app)/kit/clock-sample.tsx, features/account/SettingsForm.tsx, features/account/ThemePicker.tsx … (18) |
 | `List` | 12 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (12) |
@@ -204,6 +204,8 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Unknown` | 2 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx |
 | `Andamento` | 1 | app/(app)/kit/andamento-sample.tsx |
 | `Capture` | 1 | features/gallery/Pieces.tsx |
+| `ChoiceList` | 1 | app/(app)/kit/choicelist-sample.tsx |
+| `Collection` | 1 | app/(app)/kit/collection-sample.tsx |
 | `ContextLine` | 1 | features/gallery/Pieces.tsx |
 | `Cube` | 1 | app/(app)/kit/andamento-sample.tsx |
 | `DateNav` | 1 | app/(app)/oggi/day-page.tsx |
@@ -276,7 +278,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/aggiungi/attivita` | vecchia | — | 1 | 1 |
 | `/aggiungi/pasto` | vecchia | the composer | 5 | 5 |
 | `/aggiungi/spesa` | vecchia | — | 1 | 1 |
-| `/kit` | — | the gallery (PAT-94) | 20 | 2 |
+| `/kit` | — | the gallery (PAT-94) | 22 | 2 |
 | `/kit/oggetto` | — | the gallery | 1 | 0 |
 | `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 11 | 2 |
 | `/oggi/[type]/[id]` | in parte | as /[area]/[type]/[id] | 34 | 16 |

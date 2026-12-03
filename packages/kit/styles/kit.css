@@ -4605,6 +4605,23 @@ button.k-link {
 /* List (PAT-40, his §239): «+10» at the end, a tile like the head's, a full 44 px target
    (PRD-12): the only control a list ends with; as wide as the list (his W-09, 27 Nov: «dovrebbe
    prendere tutto lo schermo in larghezza»; W-12: a tile alone takes the whole row). */
+/* the kit's own drop-down (PAT-111): a column of tiles under its field, as wide as it */
+.k-chip.k-choiceopt {
+  width: 100%;
+  height: auto;
+  min-height: var(--touch);
+  justify-content: flex-start;
+  text-align: left;
+}
+.k-choicesub {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-weight: 500;
+}
+/* on the marked tile (ink on light) its price keeps the tile's ink */
+.k-chip.on .k-choicesub {
+  color: inherit;
+}
 .k-listnext {
   align-self: stretch;
   height: var(--touch);

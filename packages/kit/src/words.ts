@@ -28,6 +28,7 @@ export const WORDS = {
   missing: "Manca",
   showNext: (n: number, rest: number) => `Mostra altri ${n} (ne restano ${rest})`,
   noMatch: "Nessun risultato",
+  choiceSearch: (what: string) => `Cerca: ${what.toLowerCase()}`,
   sortBy: "Ordina per",
   sortWay: { down: "dal più alto", up: "dal più basso" },
   refresh: "Aggiorna ai valori attuali",

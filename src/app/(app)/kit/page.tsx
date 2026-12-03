@@ -47,6 +47,8 @@ import { EditSections } from "./edit-sections";
 import { BarcodeSample } from "./barcode-sample";
 import { ListHeadSample } from "./listhead-sample";
 import { AddTileSection } from "./addtile-sample";
+import { CollectionSection } from "./collection-sample";
+import { ChoiceListSection } from "./choicelist-sample";
 import { KinSample } from "./kin-sample";
 import { FootSamples } from "./foot-samples";
 import { PickSample } from "./pick-sample";
@@ -658,6 +660,10 @@ export default async function KitPage({
       </section>
 
       <AddTileSection />
+
+      <CollectionSection />
+
+      <ChoiceListSection />
 
       <section className="k-section g2" id="lista" aria-label="Un elenco lungo">
         <h2>Un elenco lungo (PAT-40)</h2>
