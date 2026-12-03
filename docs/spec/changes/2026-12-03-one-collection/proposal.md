@@ -198,6 +198,25 @@ marca's tiles 44 px, the current marked. Fixed before showing: the list was insi
 swipe (the «Togli» underlay would span it). Not a defect: a «saltato» pasto is faded whole, its
 drop-down too. Asked: **Q-290** (BACKLOG) — with filters first the key on is off the band at 360.
 
+**His «yc», 3 Dec, on stop B → Q-290 (a)** (the sort keys first on the band, a thin line, then the
+filter chips) and the four places as drawn (head, band, drop-down under the riga). Undo: write (b)
+or (c) here before slice 6; after it, `git revert` the slice. The rows' look is not in it: §12.
+
+## 12. His words after stop B (3 Dec, chat, with his «yc»; verbatim, whole) — W-60
+«Ma perché darai la possibilità di selezionare anche marche senza confezioni? Non dovremmo non farlo. Tu dici perché magari alcune marche non hanno necessariamente confezioni. Magari questo non dovremmo permetterlo, o sbaglio? Tutte le marche hanno delle confezioni, o no? E in questo caso ti direi nel database di riempire. Se non hai idea vai un po' a caso con valori standard e metti dei prezzi eccetera. Ecco, vorrei che però cioè nelle ricerche, tipo quando si ricercano esercizi nella barra del giorno, esercizi, pasti, ingredienti, sessioni, perché non far usare le stesse tile che sono nell'elenco, ovvero con icona, nome, voto? Cose così, cioè magari per i pasti anche la tile delle calorie per 100 grammi, perché no? Cioè come quando selezioni calorie dall'elenco per il filtro. Una cosa del genere. Poi sì, ovviamente ci sono Ecco, magari tipo per le altre cose tipo sonno, passi, mostri il voto dell'andamento, quello che comparirebbe del Non lo so, sempre la tile di voto che compare a destra quando le tile dei tipi sono minimizzate, no? Quello intendo. E lo stesso dovrebbe accadere penso nella ricerca all'interno delle tile delle timeline, tipo quando aggiungo degli ingredienti e li cerco. Perché non far apparire le tile allo stesso modo? Sempre con lo stesso stile, no? E lo stesso vale anche per le confezioni, le marche. Cioè ogni confezione ha un suo voto, no? Perché non far apparire la cosa del voto e anche il prezzo? Perché non far apparire quelle insieme al nome e tailificarle con lo stesso design, magari uno simile, o magari usando i colori di quella marca, di quella confezione in quel prodotto? Insomma cose così, no? Perché non si riprendono e uniformano queste cose in questo modo? Che altro? Che altro ti verrebbe in mente a proposito?»
+**Read as (Claude):** (1) a thing's row is one, the Elenco's, in every search (the add on Oggi, a
+pasto's righe, the gym's add): icon · name · the number of the key on (kcal per 100 g on «Kcal») ·
+voto; a kind (sonno, passi, acqua) shows the voto its shut box shows on Oggi. (2) A marca is chosen
+with its confezione: no bare marca in the drop-down, and each confezione a tile of the same look,
+with its voto and its price. (3) Every marca gets its confezione, the missing ones filled in his
+data. (4) «Che altro?»: answered in the reply and in Q-291…Q-293.
+**Counted on his 30 Nov export (`lifeos-2026-11-30-2046.json`, live rows):** 102 marche, 94 with ≥ 1 confezione; the 8 without are all «Cotti» (5), «Cotte» (2), «Cotta» (1) — the cooked state of 9 cibi saved as a marca, not a brand (3 righe use one). 15 marche are named «marca non indicata». 97 confezioni: 8 with no price, 3 with no size (named «confezione»), 64 with a `shape`, 18 with a barcode. 1 764 righe have a marca; **688 have a marca and no confezione**: 626 of them a marca with exactly one confezione, 62 a marca with two or more. Rows today: the add on Oggi draws the closed `Box` (icon · name · what a tap logs), no voto; a pasto's search the riga's row (name · kcal, his Q-272 (a)); the Elenco the type's box (voto per 100 kcal, the number of the key on); `ChoiceList` a bare tile (name, price).
+**Conflicts:** his Q-272 (a) (3 Dec: inside a pasto a result is the riga's own row, VIS-04 no card
+in a card) — kept by Q-291 (a): the same facts in the riga's own cells, not a box. His «vai un po'
+a caso con valori standard» vs PRD-22 (never invent data) and his 30 Nov «complete every field,
+sources named» — Q-293 (a) fills from a source, «stima» with its source when none. «I colori di quella
+marca»: no brand colour is stored anywhere (PRD-22) — Q-292 (a) draws the confezione's `shape`.
+
 ## 8. Not in this change
 The rail (time), the charts' series, a voto's criteria, the forms (Q-178), the gym's screen
 (W-34), Andamento and Obiettivi's pinned series (step 9; they read the preferito once built).
