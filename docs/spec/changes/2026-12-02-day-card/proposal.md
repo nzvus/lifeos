@@ -305,3 +305,4 @@ among them) and `sources`: `MacroColumns` reads them as they are — no new data
    in the day, a pasto, an esercizio.
 4. The tile levels counted by script (a `--vt` ground inside another) in the day's card, a pasto, a
    cibo, an esercizio; the nested ones named.
+**His word, 3 Dec: «yc»** — the round approved as drawn, Q-260 (a) (the day's grid keeps «da dove»). Built in #451.
