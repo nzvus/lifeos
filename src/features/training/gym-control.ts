@@ -317,3 +317,85 @@ export function stepTiles(s: {
     ),
   ];
 }
+
+/** A serie as he set it on the keys: reps (or null), the whole load in kg (or null). */
+export type Shown = { reps: number | null; kg: number | null; warmup: boolean };
+
+/** A column's height read back from the part's proposed sets (e1RM against its record). */
+function refOf(p: CubeData["parts"][number], x: GymExercise): number | null {
+  const q = x.proposed[0];
+  const shown = p.plan.find((s) => !s.warmup && s.pct != null && s.pct > 0);
+  const top = heightOf(q?.reps ?? null, q?.loadKg != null ? Number(q.loadKg) : null);
+  return top !== null && shown?.pct ? top / shown.pct : null;
+}
+
+/** With no load, a column stands by its reps (TR-21, `session-cube.ts` `bareOf`): read back
+ * from a set of the part already drawn with reps and a height. */
+function bareRefOf(p: CubeData["parts"][number]): number | null {
+  const seen = [...p.sets, ...p.plan].find(
+    (s) => !s.warmup && !s.load && s.reps && s.pct != null && s.pct > 0,
+  );
+  return seen ? seen.reps! / seen.pct! : null;
+}
+
+const asSet = (
+  s: Shown,
+  ref: number | null,
+  planned: boolean,
+  bare: number | null = null,
+): CubeSet => {
+  const e = s.kg === null ? null : heightOf(s.reps, s.kg);
+  return {
+    work: s.kg !== null && s.reps !== null ? s.kg * s.reps : (s.reps ?? 0),
+    label:
+      s.kg !== null ? (s.reps ?? "") + " × " + F.num(s.kg, "kg") : String(s.reps ?? ""),
+    ...(s.kg !== null ? { load: F.n(s.kg, 1) } : {}),
+    pct:
+      e !== null
+        ? ref !== null
+          ? e / ref
+          : null
+        : bare !== null && s.reps !== null
+          ? s.reps / bare
+          : null,
+    reps: s.reps,
+    ...(s.warmup ? { warmup: true } : {}),
+    ...(planned ? { planned: true } : {}),
+  };
+};
+
+/**
+ * What he sees before the server answers (W-54 (1), his 2 Dec «i grafici devono essere dinamici
+ * e modificarsi istantaneamente… c'è un caricamento… rallenta tutto»): the series tapped done,
+ * drawn done at once while they are saved behind; and the next column as the keys set it now.
+ * Pure: the cube, the part, its esercizio, those series, the next one as set (or null).
+ */
+export function withShown(
+  cube: CubeData,
+  part: number,
+  x: GymExercise | undefined,
+  done: readonly Shown[],
+  next: Shown | null,
+): CubeData {
+  const p = cube.parts[part];
+  if (!p || !x || (done.length === 0 && next === null)) return cube;
+  const ref = refOf(p, x);
+  const bare = bareRefOf(p);
+  const sets = [...p.sets, ...done.map((s) => asSet(s, ref, false, bare))];
+  let plan = p.plan;
+  let shownSets = sets;
+  if (next) {
+    // the first column still to do: a warm-up to do among the sets, else the plan's next
+    const w = sets.findIndex((s) => s.planned && s.warmup);
+    if (w >= 0)
+      shownSets = sets.map((s, i) =>
+        i === w ? asSet({ ...next, warmup: true }, ref, true, bare) : s,
+      );
+    else if (plan[sets.length])
+      plan = plan.map((s, i) => (i === sets.length ? asSet(next, ref, false, bare) : s));
+  }
+  return {
+    ...cube,
+    parts: cube.parts.map((o, i) => (i !== part ? o : { ...o, sets: shownSets, plan })),
+  };
+}

@@ -10834,9 +10834,11 @@ body > .k-page {
   display: flex;
   gap: 4px;
 }
+/* each tile as wide as its word, the rest of the row shared out: three equal tiles cannot hold
+   «l'ultima volta» at 320 (3 × 87 px in 253), it spilled and widened the page */
 .k-cubekeytile {
-  flex: 1 1 0;
-  min-width: 0;
+  flex: 1 1 auto;
+  min-width: max-content;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -10858,6 +10860,22 @@ body > .k-page {
 }
 .k-cubekeytile.last > i {
   border-top: 2px dotted color-mix(in srgb, var(--ink) 40%, transparent);
+}
+/* a run's key is a switch (W-54 (3)): lit as the Trend's line keys; the other runs dimmed in
+   every chart of the cube, as the Trend dims its lines (VIS-115) */
+button.k-cubekeytile {
+  padding: 0;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.k-cubekeytile[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.k-cube.run-done :is(.plan, .last),
+.k-cube.run-plan :is(.bar, .done, .last),
+.k-cube.run-last :is(.bar, .done, .plan) {
+  opacity: 0.15;
 }
 /* the voto's comparison key (VIS-113): the hatch where it is higher, the red edge where lower */
 /* 3 px from the chart and the grid, the grid's own gap (VIS-114; his 1 Dec «troppo padding») */
@@ -11813,6 +11831,16 @@ button.k-ring-sq {
 }
 .k-ring-limit.over {
   stroke-opacity: 1;
+}
+/* the number lies over the whole square: in a button let the finger reach the arc beneath it */
+button.k-ring-sq > .k-num {
+  pointer-events: none;
+}
+/* a limit's hold target (W-52 (1)): unseen, a finger wide, over its arc */
+.k-ring-limhit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 16;
 }
 /* a limit's week mean (FD-36, Q-254 (a)): a tick across its arc, in ink as on sale's bar */
 .k-ring-mean {

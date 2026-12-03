@@ -76,6 +76,14 @@ describe("MicroSky: the micros' skyline in every card (VIS-50; Q-236 (a), Q-249 
     // eaten + planned against the ceiling
     expect(bars[0]!.share).toBe("80%");
   });
+  it("a cibo's sale edited on its bar, as the micros (W-52 (1), Q-239 (a)): each bar names its field", () => {
+    const { bars } = microSky(micros, [{ key: "salt" as const, v: 1.2, t: 5 }], "food");
+    expect(bars[0]!.edit).toEqual({ field: "salt", raw: 1.2 });
+    expect(bars.find((b) => b.sym === "Fe")!.edit).toEqual({
+      field: "micro:fe",
+      raw: 22,
+    });
+  });
   it("a food: each bar its share of the need, capped at the top, no verdict", () => {
     const { bars, summary } = microSky(micros, undefined, "food");
     const fe = bars.find((b) => b.sym === "Fe")!;

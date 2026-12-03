@@ -8,6 +8,7 @@ import { F, type BoxEntry, type GlyphOf } from "@lifeos/kit";
 import type { DayItem } from "@/core/day";
 import { enterable } from "@/core/entries/check";
 import { isEaten } from "@/core/kinds";
+import { inElenco } from "@/core/kinds/catalog";
 import { lineTotals } from "@/core/food/totals";
 import { ACTIVITY, MEAL_ROLE_WORDS, NAMES, TAGS } from "./words";
 import { MODE_WORDS } from "@/features/movement-words";
@@ -28,6 +29,22 @@ function mealContents(i: DayItem): string {
       .filter(Boolean)
       .join(", ")
   );
+}
+
+/**
+ * Where a meal's name goes when its box is open (his §160, §210; W-50 (1)): its pasto, or the one
+ * cibo it is, open in the Elenco by id (`inElenco`: a line keeps the name it was logged with);
+ * else the name searched in the pasti, as before. On his 30 Nov export: 75 meals are one cibo
+ * with no pasto (14 named otherwise than their cibo), 16 a pasto of one line; every item of a
+ * kind of food lines is a pasto (259 meals, 4 batches).
+ */
+export function mealHref(i: DayItem): { nameHref?: string } {
+  // a kind of food lines (the registry's `composite.lines`, MOD-02): its item is a pasto
+  if (!(i.kind.composite && "lines" in i.kind.composite)) return {};
+  if (i.item) return { nameHref: inElenco("pasti", i.item.id) };
+  const only = i.lines.length === 1 ? i.lines[0]! : null;
+  if (only?.itemId) return { nameHref: inElenco("cibi", only.itemId) };
+  return {};
 }
 
 /** A meal with no energy (one line: a coffee, creatine): a drink or a supplement, named as itself. */
@@ -256,6 +273,7 @@ export function present(i: DayItem): BoxEntry {
     faded: i.status === "skipped",
     pills,
     members,
+    ...mealHref(i),
     // A session opens gym mode, a meal its composer, a plain kind its sheet; others come later.
     ...(i.kind.key === "session"
       ? { href: "/corpo/sessione/" + i.id, hrefLabel: "Apri in palestra " + title(i) }

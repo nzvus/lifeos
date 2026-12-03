@@ -153,6 +153,11 @@ describe("A box's misure (W-46 round 7b, Q-211, Q-213 (a); VIS-50, PAT-13)", () 
     expect(html).toContain(">Sale<");
     expect(html).not.toContain('k-meta k-nowrap">/');
   });
+  it("held from the red arc, a ring edits its limit (W-52 (1)): zuccheri on carbs, only when the box lets him", () => {
+    // the fixture draws protein and carbs: saturi (on fat) has no ring here
+    expect(head({ edit: true })).toContain('data-limit="sugars"');
+    expect(head({})).not.toContain("data-limit");
+  });
   it("held, a ring edits its number where it is (only when the box lets him)", () => {
     expect(head({ edit: true })).toMatch(/<button[^>]*class="k-ring-sq[^"]*k-hold/);
     expect(head({})).not.toMatch(/class="k-ring-sq[^"]*k-hold/);

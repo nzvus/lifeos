@@ -7,9 +7,10 @@
  * colour, the tile lit from the top in that colour (brighter, the number glowing, when reached);
  * under each a thin tile with its range. `lit`: one part picked, the rest dimmed. In a box
  * (Q-213 (a)): a tile tapped picks its macro (`onPick`, its kinds open under), held edits its
- * number where it is (`editor`, PAT-13). The band's form of the same four: `MacroBar`.
+ * number where it is (`editor`, PAT-13); a hold that starts on the red arc edits that limit
+ * (zuccheri, saturi; `limitEditor`, W-52 (1), Q-239 (a): every value edited where it is drawn).
  */
-import { type CSSProperties, type ReactNode } from "react";
+import { useRef, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { ICONS } from "./icons.generated";
 import { NumUnit } from "./NumUnit";
 import { F } from "./format";
@@ -102,7 +103,7 @@ export type RingEditor = {
 /**
  * A ring's square: drawn alone, or in a box a button that picks its macro and, held, turns its
  * number into a field (`MisuraCell`'s way: a field cannot sit in a button, so the square is then
- * a group).
+ * a group). Held from the red arc (`[data-limit]`), the field is the limit's.
  */
 function Square({
   className,
@@ -111,6 +112,7 @@ function Square({
   pressed,
   onClick,
   editor,
+  limitEditor,
   art,
   num,
 }: {
@@ -120,11 +122,15 @@ function Square({
   pressed?: boolean | undefined;
   onClick?: (() => void) | undefined;
   editor: RingEditor;
+  limitEditor: RingEditor;
   art: ReactNode;
   num: ReactNode;
 }) {
-  const hold = useMisuraHold(editor);
-  if (editor && hold.editing)
+  // which number the hold edits: where the finger landed (the arc, or anywhere else)
+  const onArc = useRef(false);
+  const hold = useMisuraHold(editor ?? limitEditor);
+  const target = onArc.current && limitEditor ? limitEditor : (editor ?? limitEditor);
+  if (target && hold.editing)
     return (
       <div
         className={className + " editable"}
@@ -133,18 +139,34 @@ function Square({
         aria-label={aria}
       >
         {art}
-        <MisuraNumber {...editor} shown={num} open onDone={hold.done} />
+        <MisuraNumber
+          {...target}
+          shown={num}
+          open
+          onDone={() => {
+            onArc.current = false;
+            hold.done();
+          }}
+        />
       </div>
     );
-  if (!onClick && !editor)
+  if (!onClick && !editor && !limitEditor)
     return (
       <div className={className} style={style}>
         {art}
         {num}
       </div>
     );
+  const b = hold.button(className, aria, pressed, onClick);
   return (
-    <button {...hold.button(className, aria, pressed, onClick)} style={style}>
+    <button
+      {...b}
+      onPointerDown={(e: PointerEvent) => {
+        onArc.current = !!(e.target as Element).closest?.("[data-limit]");
+        b.onPointerDown?.(e);
+      }}
+      style={style}
+    >
       {art}
       {num}
     </button>
@@ -159,6 +181,7 @@ export function MacroRings({
   picked,
   onPick,
   editor,
+  limitEditor,
   only = null,
 }: {
   data: NutrientsData;
@@ -173,6 +196,8 @@ export function MacroRings({
   onPick?: (key: string) => void;
   /** In a box, the misure he edits (a cibo's, a marca's per 100): a tile held edits its number. */
   editor?: (key: string) => RingEditor;
+  /** In a box, the limit riding a ring (zuccheri, saturi per 100): held from its red arc. */
+  limitEditor?: (key: "sugars" | "sat") => RingEditor;
   /** The tiles lit beside the voto (its criterion picked, his §189): the others dimmed. */
   only?: string[] | null;
 }) {
@@ -200,7 +225,8 @@ export function MacroRings({
                 ? `, media della settimana ${F.num(Math.round(r.limit.mean), "g")}`
                 : "")
             : "");
-        const live = !!onPick || !!editor?.(r.key);
+        const limEd = r.limit && limitEditor ? limitEditor(r.limit.key) : null;
+        const live = !!onPick || !!editor?.(r.key) || !!limEd;
         return (
           <div
             key={r.key}
@@ -217,6 +243,7 @@ export function MacroRings({
               pressed={onPick ? picked === r.key : undefined}
               onClick={onPick ? () => onPick(r.key) : undefined}
               editor={editor?.(r.key) ?? null}
+              limitEditor={limEd}
               art={
                 <svg width={cell} height={cell} className="k-ring-svg" aria-hidden="true">
                   <Lights r={r} id={gid} c={c} R={R} />
@@ -264,6 +291,21 @@ export function MacroRings({
                             R + SW / 2 + 3,
                             0,
                             Math.min(1, r.limit.v / r.scale),
+                          )}
+                        />
+                      )}
+                      {/* held from here, the limit is edited (W-52 (1)): a finger-wide,
+                          unseen stroke over the arc's whole room */}
+                      {limEd && (
+                        <path
+                          className="k-ring-limhit"
+                          data-limit={r.limit.key}
+                          d={arcPath(
+                            c,
+                            c,
+                            R + SW / 2 + 3,
+                            0,
+                            Math.max(0.25, Math.min(1, r.limit.t / r.scale)),
                           )}
                         />
                       )}
