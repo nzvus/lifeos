@@ -86,6 +86,33 @@ for _c in open_changes:
     answers += open_questions(_lines)
 answers = [q for q in dict.fromkeys(answers)
            if not any(re.search(re.escape(q) + r" \([a-z]\)", l) and SETTLED.search(l) for l in _qtext)]
+# Answers given for a group (3 Dec: 17 settled questions printed as due): an answer bullet whose
+# bold head names its questions and a date follows («- **Q-129…Q-136** — 29 Nov, his «yc»…»,
+# «- **Q-75** — 28 Nov, his fourth «yc»»), or a range or list taken on a settling line
+# («**Taken:** Q-244…Q-249 (a)»). Only the head or the taken range counts, never a question
+# merely named on a settling line («Q-142 (his data) stays asked»).
+_ID = r"Q-\d+(?:\s*(?:…|\.\.\.|–|,)\s*Q-\d+)*"
+_HEAD = re.compile(r"^\s*- \*\*(" + _ID + r")\*\* — \d+ \w+")
+_TAKEN = re.compile(r"(" + _ID + r") \([a-z]\)")
+
+
+def _ids(group: str) -> set[str]:
+    """«Q-129…Q-136» and «Q-139, Q-140» as the questions they name."""
+    out: set[str] = set()
+    for a, sep, b in re.findall(r"Q-(\d+)(?:\s*(…|\.\.\.|–)\s*Q-(\d+))?", group):
+        out |= {f"Q-{n}" for n in range(int(a), int(b) + 1)} if sep else {f"Q-{a}"}
+    return out
+
+
+_settled: set[str] = set()
+for _l in _qtext:
+    _m = _HEAD.match(_l)
+    if _m:
+        _settled |= _ids(_m.group(1))
+    if SETTLED.search(_l):
+        for _g in _TAKEN.findall(_l):
+            _settled |= _ids(_g)
+answers = [q for q in answers if q not in _settled]
 # Refused today (RULES_LOG 1 Dec, W-31 twice): a study first, never straight to a drawing; once
 # the study is done and he gave a direction, the next round goes on the same day (his 2 Dec;
 # design.md rule 3). The item carries the fixed mark `**Refused D Mon**`.
