@@ -429,6 +429,12 @@ minute, not the clock's. Then S6.
 **His «yc» on Q-272 (a), Q-273 (a), 3 Dec, built:** the riga's row inside a pasto (as drawn), ranked
 at the pasto's minute; the «+» beside the date deleted (`AddHere.tsx`), the dock's «+» the one door.
 Seen on his 30 Nov (BACKLOG, with the undo). Next: S6, the forms deleted (Q-178 (a)).
+**S5's rest, the Elenco's head, read 3 Dec (his «go add S5 rest»):** opened `Library.tsx`,
+`ShelfList.tsx`, `MakeInPlace.tsx` against `AddTile.tsx` — the Elenco's heads are already kit
+`ListHead` and `List`, the same head the add opens to; the rest is what a list needs (always open,
+the sort band, a tap opens the box, `listRows`' filter, `MakeInPlace`'s checks). A swap by name
+would give `AddTile` six knobs. Two looks differ: gaps 12 | 8 px, «nothing found» a tile | a line.
+Nothing built: his to answer, Q-274 (BACKLOG).
 
 **Taps (his most added, proposal §2):** a pasto salvato today 3 taps and 2 page loads → «+», the
 pasto: 2 taps, 0 loads, its box open to change (66 of 110 were changed); an assunzione and the
