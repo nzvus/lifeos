@@ -481,6 +481,8 @@ its `tasks.md` is history. The W-nn below join the group they belong to.
 
 
 
+- **W-55** His 3 Dec (verbatim): «Tra l'altro non so nemmeno se le stime sono implementate e se con tutti i valori, perché vorrei inserire tutti i valori e potenzialmente anche i miei micronutrienti e cos'altro e da dove derivano?» — said while logging 3 Sweetburger panini from a chatbot's ranges. **Today (read in code):** «Stima a mano» (Aggiungi › Pasto, `EstimateFields.tsx`, `ESTIMATE_FIELDS` in `core/food/meal.ts`) takes 8 totals only — kcal, proteine, carboidrati, zuccheri, grassi, saturi, fibre, sale — one number each (no range), confidence fixed at 0,6, no source, no micros; the day's micros miss that pasto unsaid. **Read as (Claude):** an estimate should carry every field a cibo has (kinds, micros), each as a range with where it comes from (PRD-22, «most scientific model»: ranges as bands), and the day should say what it lacks. Joins Q-39 (the stima in one tap) and W-21 (8). Not built; a study first.
+
 ## Waiting for you
 - **W-10** His 27 Nov, inbox (verbatim): «inoltre l'elenco è molto lento a caricarsi, è
   normale?» **Joins W-03** («…and slow»). Not normal. Formalized: measure the server time of
