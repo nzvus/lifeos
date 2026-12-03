@@ -85,6 +85,11 @@ export type VerbServer = {
     ) => Promise<boolean>;
   };
   /** A cibo's marche from its box (his §197): «+» makes one from the most used (`fromId`). */
+  /** A thing logged now from its box (a pasto salvato's «Registra», PAT-60); «Annulla» removes it. */
+  log?: {
+    now: (key: string) => Promise<{ id: string } | { refused: string }>;
+    remove: (id: string) => Promise<boolean>;
+  };
   /** A cibo or a pasto made in place in the Elenco (his §226–§228, K2): its name, or why not. */
   make?: {
     cibo: (

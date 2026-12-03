@@ -402,6 +402,15 @@ export async function logPick(
   return r.ok ? { id: r.id } : { refused: r.refused };
 }
 
+/**
+ * A thing logged now, today, from a page with no day of its own (the Elenco's «Registra» on a
+ * pasto salvato): the one verb (PAT-60, Q-178 (a)); «Annulla» is `removeEntry`.
+ */
+export async function logNow(key: string): Promise<Picked> {
+  const { clock } = await ownerClock();
+  return logPick(key, logicalDay(new Date(), clock), null);
+}
+
 /** «Ricalcola»: this week's automatic targets made again (core/energy; a v1 check-in stays). */
 export async function recomputeTargets(): Promise<void> {
   const owner = await requireOwner();

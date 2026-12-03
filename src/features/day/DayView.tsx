@@ -452,26 +452,18 @@ export function DayView({
     { name: "Sera", from: clock.roleBounds.dinnerFrom, to: 1440 },
     { name: "Notte", from: 1440, to: 1440 + clock.boundaryMin },
   ];
+  // every gap opens the add, ranked and logged at its minute (PAT-109, Q-178 (a)); its word
+  // names the meal not eaten yet («+ Pranzo»), else «+ aggiungi»
   const gap =
     clock &&
+    add &&
     ((from: number, to: number) => {
       const mid = from + Math.round((to - from) / 2);
       const role = mealRoleAt(mid % 1440, clock.roleBounds);
-      const st = clock.gone || !now || to <= now.minute ? "prima" : "previsto";
-      return clock.roles.includes(role)
-        ? {
-            what: "+ aggiungi",
-            ...(add
-              ? {
-                  // ranked and logged at the empty time's minute
-                  panel: <AddThings {...add} rankAt={mid % 1440} at={mid} />,
-                }
-              : { href: `/aggiungi?giorno=${clock.date}&stato=${st}` }),
-          }
-        : {
-            href: `/aggiungi/pasto?giorno=${clock.date}&ruolo=${role}&ora=${F.time(mid)}&stato=${st}`,
-            what: "+ " + MEAL_ROLE_WORDS[role],
-          };
+      return {
+        what: clock.roles.includes(role) ? "+ aggiungi" : "+ " + MEAL_ROLE_WORDS[role],
+        panel: <AddThings {...add} rankAt={mid % 1440} at={mid} />,
+      };
     });
   const chips = offered.fam.length + offered.status.length > 0;
   // A day to come shows its parts even empty, each offering what to plan (PAT-97, his O7).

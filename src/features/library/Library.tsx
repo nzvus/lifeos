@@ -19,6 +19,7 @@ import {
 } from "@lifeos/kit";
 import { useObjectVerbs, type VerbServer } from "@/features/objects/use-object-verbs";
 import { common } from "@/i18n/common";
+import { add } from "@/i18n/add";
 import { food } from "@/i18n/food";
 import { FoodPlanBox } from "./boxes";
 import { ExercisePlanBox } from "./exercise-box";
@@ -175,6 +176,19 @@ function List({
     m.meal ? [{ id: m.meal.id, name: m.name, uses: m.uses }] : [],
   );
   const value = (r: LibraryRow): string | null => headValue(r, sort, tab);
+  const logAction = (id: string, name: string): PlanAction => ({
+    key: "log",
+    label: w.log,
+    icon: "log",
+    onClick: () =>
+      void server
+        .log!.now("item:" + id)
+        .then((p) =>
+          "id" in p
+            ? verbs.say(name + " · " + add.inPlace.logged, () => server.log!.remove(p.id))
+            : verbs.say(add.inPlace.failed),
+        ),
+  });
   // Each box's actions row (PAT-101): its object's verbs (MOD-20), «Altro» gone.
   const acts = (r: LibraryRow): PlanAction[] => {
     const o = r.obj;
@@ -236,12 +250,8 @@ function List({
                 // «Registra» an icon beside «?» and the trash; «Cambia i cibi» and «Parti da» gone:
                 // its foods change in place, a copy is «+ figlio» (his §167, ADR-0065).
                 actions={[
-                  {
-                    key: "log",
-                    label: w.log,
-                    href: "/aggiungi/pasto?pasto=" + r.meal.id,
-                    icon: "log",
-                  },
+                  // logged now in one tap, «Annulla» in the toast (PAT-60, Q-178 (a)): no form
+                  ...(server.log ? [logAction(r.meal.id, r.name)] : []),
                   // a child is «+ figlio» now (ADR-0065)
                   ...acts(r).filter((a) => a.key !== "startFrom"),
                 ]}

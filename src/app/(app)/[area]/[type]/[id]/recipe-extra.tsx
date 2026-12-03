@@ -18,6 +18,7 @@ import {
   readRecipeChoices,
 } from "@/core/food/catalog";
 import { mealPage } from "@/features/library/library";
+import { LogRecipe } from "./log-recipe";
 import { mealCost, mealPlan } from "@/features/box/meal";
 import { food } from "@/i18n/food";
 import { mealBox } from "../../../oggi/elenco/meal-box";
@@ -73,9 +74,7 @@ export const recipeExtra: Build = async (db, owner, id) => {
         )}
         {page.estimate && <p className="k-help">{w.estimate}</p>}
         <div className="k-line g2 wrap">
-          <a className="k-btn primary" href={"/aggiungi/pasto?pasto=" + id}>
-            {w.log}
-          </a>
+          <LogRecipe id={id} label={w.log} />
           <a className="k-btn secondary" href={"/cibo/pasto/" + id + "/componi"}>
             {page.estimate ? w.composeEstimate : w.compose}
           </a>

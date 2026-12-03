@@ -24,6 +24,7 @@ import type { MealState } from "@/features/food/Composer";
 import { parseLines, RECIPE_WORDS } from "@/features/food/composer";
 import { formLines } from "../../../aggiungi/pasto/meal-input";
 import { readRecipeName } from "@/core/food/kin";
+import { logNow } from "@/app/(app)/oggi/[[...day]]/actions";
 
 const NO_FOOD = "Aggiungi almeno un ingrediente, o scrivi una stima.";
 
@@ -88,4 +89,14 @@ export async function replaceSaved(
   if (done === "empty") return r.again({ lines: NO_FOOD });
   revalidatePath("/", "layout");
   redirect("/cibo/pasto/" + id);
+}
+
+/**
+ * «Registra» on a pasto salvato's page: logged now by the one verb (PAT-60, Q-178 (a)), then Oggi,
+ * whose `?fatto` toast says it with «Annulla» (capture.md §6); refused, its page again.
+ */
+export async function logRecipeNow(id: string): Promise<void> {
+  // the key checked by `logPick` (an item id or refused)
+  const p = await logNow("item:" + id);
+  redirect("id" in p ? "/oggi?fatto=" + p.id : "/cibo/pasto/" + id);
 }

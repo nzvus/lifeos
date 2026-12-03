@@ -437,6 +437,35 @@ would give `AddTile` six knobs. Two looks differ: gaps 12 | 8 px, «nothing foun
 Nothing built: his to answer, Q-274 (BACKLOG). **His «yc» → Q-274 (a), built:** the add in the
 Elenco's look (12 px, «nothing found» its tile and words); S5 done. Next: S6.
 
+**S6, planned 3 Dec (his «go S6»): every door into the old forms, counted.** Reading list: Q-178
+(a) and §11 (his 1 Dec words); PAT-60, PAT-100, rule 05; `logThing` (its refusals); grep of
+`"/aggiungi` and `"/voce/` in `src` (tests left out), each caller opened. **The premise of Q-178 (a)
+— «each kind gets its one-tap log» — holds for most doors, not all:**
+
+| Door (file) | Opens | Replaced today? |
+|---|---|---|
+| «Registra» on a pasto salvato (`Library.tsx`, `recipe-extra.tsx`) | `/aggiungi/pasto` (Composer) | yes: `logThing`, toast «Annulla» (PAT-60) |
+| A gap in a role not eaten yet, «+ Pranzo» (`DayView.tsx`) | `/aggiungi/pasto` | yes: the add at that minute, as a gap in an eaten role |
+| A gap with no add (`DayView.tsx`) | `/aggiungi` | dead: Oggi always passes the add |
+| A pasto the Piano plans (`block-items.ts` `LOG_FLOW.meal`) | `/aggiungi/pasto` | **no**: its row is a link; a tap that logs is a new look — Q-278 |
+| Palestra's «‹ Aggiungi», a tracker's empty «Aggiungi», the gallery sample | `/aggiungi` | yes: back to Oggi / Oggi |
+| Sonno, a kind with no value yet, a Piano block of a kind (`add-things.ts`, `block-items.ts`) | `/aggiungi/<kind>` (EntrySheet) | **no**: `logThing` refuses them — Q-275 |
+| A voce changed from Andamento, Qualità, Soldi, the water row, «Modifica» (11 links) | `/voce/<id>` (EntrySheet, Composer, MovementForm) | **no**: Oggi opens no box by address — Q-276 |
+| «+» in the add, the name typed (`AddThings.tsx` `makeHref`) | `/aggiungi` (CaptureSheet) | **no**: «+ Nuovo» in place (FD-92) not built — Q-277 |
+| Soldi's spesa, Assunzioni's «+», attività | MovementForm, IntakeForm, ActivitySheet | not Q-178's forms: they stay |
+
+**Plan:** **S6a now** (no new look; PAT-60 and stop B's add, both his): the «yes» rows rerouted.
+`/aggiungi/pasto` and the food `Composer` stay while the Piano's row and `/voce/<id>` open them;
+`EntrySheet` while sonno does. **S6b after Q-275…Q-278:** the rest deleted (keep
+`aggiungi/pasto/meal-input.ts`: the pasto salvato's page imports it), then `reads-baseline` and
+`lint-baseline` lowered.
+**S6a built, 3 Dec:** «Registra» on a pasto salvato logs it now (`logNow` → `logThing`; the
+Elenco's box says «Porridge Proteico · aggiunto · Annulla», its page goes to Oggi's `?fatto` toast);
+every gap opens the add at its minute, its word still the meal not eaten («+ Spuntino»); Palestra's
+«‹» and a tracker's empty «Aggiungi» go to Oggi. **Seen locally, 360:** Registra → Oggi 0 → 1
+Porridge Proteico; again then «Annulla» → 1 → 1; 30 Nov's «+ Spuntino» opens the add, 10 rows, no
+link to `/aggiungi` left on that day. Kit: `PlanAction`'s «log» icon allowed on a button (same look).
+
 **Taps (his most added, proposal §2):** a pasto salvato today 3 taps and 2 page loads → «+», the
 pasto: 2 taps, 0 loads, its box open to change (66 of 110 were changed); an assunzione and the
 water stay 1 tap (dock); a peso today opens the form page → «+», «Peso», the box open on its

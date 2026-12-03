@@ -22,7 +22,7 @@ export default async function GymStartPage() {
       <PageHeader
         title="Allenamento"
         context="si inizia adesso"
-        back={{ label: "Aggiungi", href: "/aggiungi?giorno=" + today }}
+        back={{ label: "Oggi", href: "/oggi" }}
         of={{ fam: "train", kind: "session" }}
       />
       <section className="k-section g2" aria-label="Scegli la scheda">
