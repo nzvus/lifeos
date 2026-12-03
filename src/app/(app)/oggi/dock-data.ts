@@ -9,6 +9,7 @@ import { addDays, type IsoDate } from "@/core/engines/time";
 import { readIntakeDays } from "@/core/food/catalog";
 import type { FoodChoice } from "@/core/food/choices";
 import type { Owner } from "@/core/identity/owner";
+import { isLine } from "@/core/things";
 import { doseWords } from "@/features/day/intake-words";
 import { ADD_PICK } from "../aggiungi/add-acts";
 import { readAddThings } from "./add-things";
@@ -65,9 +66,7 @@ export async function readDayDock(
     day: date,
     acts: ADD_PICK,
   };
-  // the cibi a voce's open box adds from (his §261)
-  const cibi = choices.flatMap((c) =>
-    c.foodId && !c.productId ? [{ id: c.key, name: c.name, uses: c.uses }] : [],
-  );
+  // the cibi a voce's open box adds from (his §261): the add's own rows (PAT-109, S5)
+  const cibi = adds.things.filter(isLine);
   return { dock, intakeDays, intakes, whole, adds, cibi };
 }

@@ -416,6 +416,17 @@ in a pasto's righe and in the dock open (S5).
 voce's kcal, the drawn box is the voce's, «peso» finds the pesata. Next: S5's round (the add in a
 pasto's righe and in the dock open), drawn first as photos.
 
+**S5's round, drawn 3 Dec** (`LIFEOS/review/2026-12-03/s5/index.html`; his 30 Nov, 390 · 360 · 320,
+before | after): the kit `AddTile` in a pasto's righe (under «Aggiungi un ingrediente», in place of
+`Find`: search, the type chips Ingredienti · Assunzioni, the cibi ranked «Adesso», a tap adds the
+riga as before) and in the dock open (kit `Dock` `add`: a dashed «+» held at the strip's head,
+VIS-110, the mirror of «Modifica»; the add opens above the strip, its own scroll at 60 dvh). The
+cibi come with the page (the add's own rows, `dock-data.ts`), no read. Fixed before showing: the
+dock's «+» had no frame (an empty `--kin`); the pasto's «+» did nothing (now the Elenco's cibi).
+His to answer: Q-272 (inside a box, a result as the riga's row, not a box in a box — both drawn),
+Q-273 (the head's «+» goes, Q-131 (a)). Left for the build: the pasto's results ranked for its own
+minute, not the clock's. Then S6.
+
 **Taps (his most added, proposal §2):** a pasto salvato today 3 taps and 2 page loads → «+», the
 pasto: 2 taps, 0 loads, its box open to change (66 of 110 were changed); an assunzione and the
 water stay 1 tap (dock); a peso today opens the form page → «+», «Peso», the box open on its

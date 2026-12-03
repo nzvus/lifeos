@@ -40,6 +40,7 @@ export {
   StepTiles,
   type DockChip,
   type DockEdit,
+  type DockAdd,
   type DockStepTile,
   type DockThing,
 } from "./Dock";

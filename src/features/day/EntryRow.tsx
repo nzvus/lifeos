@@ -9,7 +9,7 @@
  */
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
-  Find,
+  AddTile,
   F,
   ClockPicker,
   IngredientTable,
@@ -26,8 +26,8 @@ import {
   type BoxEntry,
   type NutrientsData,
   type PlanAction,
-  type FindItem,
 } from "@lifeos/kit";
+import { LINE_TYPES, rankNow, type Thing } from "@/core/things/things";
 import { mealPlan } from "@/features/box/meal";
 import {
   grownField,
@@ -41,6 +41,9 @@ import { VOCE } from "@/core/engines/view";
 import { CRITERION_SOURCES } from "@/features/food/lines-score";
 import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
+import { add } from "@/i18n/add";
+
+const addWords = add.inPlace;
 import type { Details } from "./details";
 import { STATUS_LABEL, type Status } from "./filter";
 import { stepServings, typedServings } from "./servings";
@@ -130,8 +133,13 @@ export function EntryRow({
   /** A cibo added from the open box's search, a line taken out by a swipe (his §261). */
   onAddLine?: (key: string, name: string) => void;
   onRemoveLine?: (lineId: string, name: string) => void;
-  /** The cibi to search when adding one. */
-  cibi?: readonly FindItem[];
+  /**
+   * The cibi a riga is added from: each with its closed box, ranked «Adesso» here (PAT-109,
+   * PAT-42) — the add's own rows, so a pasto's righe add as Oggi's head does (S5).
+   */
+  cibi?: readonly (Pick<Thing, "key" | "id" | "name" | "type" | "uses"> & {
+    entry: BoxEntry;
+  })[];
   /** Each cibo's marche and packs; a line on another (Q-238 (a)): answers a refusal, or null. */
   brands?: Brands;
   onBrand?: (
@@ -470,16 +478,42 @@ export function EntryRow({
                         finding={
                           adding &&
                           onAddLine && (
-                            <Find
-                              items={cibi}
-                              label={food.meal.ingredients.find}
-                              hour={new Date().getHours()}
-                              all
-                              autoFocus
-                              onPick={(x) => {
+                            <AddTile
+                              results={rankNow(
+                                cibi,
+                                new Date().getHours() * 60 + new Date().getMinutes(),
+                              ).map((t) => ({
+                                id: t.key,
+                                name: t.name,
+                                type: t.type,
+                                thing: t,
+                                // the riga's own row, not a box in the box (VIS-04): Q-272 (a)
+                                node: (
+                                  <span className="k-findrow">
+                                    <span className="k-title">{t.name}</span>
+                                    {t.entry.value && (
+                                      <span className="k-meta">{t.entry.value}</span>
+                                    )}
+                                  </span>
+                                ),
+                              }))}
+                              types={LINE_TYPES.filter((k) =>
+                                cibi.some((t) => t.type === k),
+                              ).map((k) => ({ key: k, label: addWords.types[k] }))}
+                              onPick={(r) => {
                                 setAdding(false);
-                                onAddLine(x.id, x.name);
+                                onAddLine(r.thing.id, r.name);
                               }}
+                              words={{
+                                add: food.meal.ingredients.add,
+                                search: food.meal.ingredients.find,
+                                name: addWords.name,
+                                close: addWords.close,
+                                none: addWords.none,
+                              }}
+                              onClose={() => setAdding(false)}
+                              // a new cibo is made in the Elenco's cibi (its head makes in place)
+                              makeHref="/cibo/elenco?vista=cibi"
                             />
                           )
                         }

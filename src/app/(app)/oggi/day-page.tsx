@@ -761,8 +761,7 @@ export async function DayPage({
             <DayClose closed={closed} close={closeDay.bind(null, date)} />
           )}
         </section>
-        {/* The dock (PAT-99): the water's steps and his pins, stuck above the bar on every scroll
-          position; the water's own box is in the day's times (it was at the top since P4). */}
+        {/* The dock (PAT-99), stuck above the bar; open, the add (Q-131 (a)) */}
         {dock && (
           <DayDock
             day={date}
@@ -776,6 +775,7 @@ export async function DayPage({
             dock={dock}
             steps={priced?.steps.total ?? null}
             water={!!water}
+            add={{ ...adds, at: null }}
             actions={{
               logIntake,
               logSteps,

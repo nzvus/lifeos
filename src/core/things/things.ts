@@ -12,6 +12,12 @@ import type { IsoDate } from "../engines/time";
 /** What it is, for the words and the glyph: the catalog's type, or a kind logged by itself. */
 export type ThingType = "food" | "intake" | "recipe" | "routine" | "route" | "kind";
 
+/** What can be a riga of a pasto: a cibo, or one taken at a dose (his §261; S5). Declared
+ *  once, as `EATEN_KINDS` (MOD-02), never compared where it is used. */
+export const LINE_TYPES = ["food", "intake"] as const satisfies readonly ThingType[];
+export const isLine = (t: Pick<Thing, "type">) =>
+  (LINE_TYPES as readonly ThingType[]).includes(t.type);
+
 /**
  * One logging of a thing: its day and the local clock minute (0–1439); a kind logged by
  * itself, its main number (`readUses`).

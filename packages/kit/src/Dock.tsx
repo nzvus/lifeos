@@ -225,10 +225,26 @@ function Above({ edit }: { edit: DockEdit }) {
   );
 }
 
+/**
+ * The dock open (PAT-99, PAT-109; Q-131 (a): «the dock and the "+" one piece at two levels»):
+ * its «+» is held at the strip's head, outside the sideways row (VIS-110), as the edit's chip
+ * at its end; a tap opens the add above the strip, the strip stays put; «×» there shuts it.
+ */
+export type DockAdd = {
+  /** «Aggiungi», and «Chiudi l'aggiunta» while open. */
+  label: string;
+  close: string;
+  on: boolean;
+  onToggle: () => void;
+  /** The add, the caller's (`AddTile` over its things). */
+  panel: ReactNode;
+};
+
 export function Dock({
   label,
   chips,
   edit,
+  add,
   children,
 }: {
   /** The strip's name for a screen reader («Al volo»). */
@@ -236,6 +252,8 @@ export function Dock({
   chips: readonly DockChip[];
   /** What he edits, in place: the strip turns into its own edit. */
   edit?: DockEdit;
+  /** Its «+»: the add, opened above the strip (Q-131 (a)). */
+  add?: DockAdd;
   /** What belongs to the strip and is drawn outside its row: the toast. */
   children?: ReactNode;
 }) {
@@ -245,7 +263,19 @@ export function Dock({
     <div className={"k-dock" + (on ? " editing" : "")} aria-label={label}>
       {children}
       {edit && on && <Above edit={edit} />}
+      {add?.on && !on && <div className="k-dockwin">{add.panel}</div>}
       <div className="k-dockbar">
+        {add && !on && (
+          <button
+            type="button"
+            className="k-chip k-hchip k-kinadd k-dockadd"
+            aria-label={add.on ? add.close : add.label}
+            aria-expanded={add.on}
+            onClick={add.onToggle}
+          >
+            <Glyph of={{ ui: add.on ? "close" : "add" }} decorative />
+          </button>
+        )}
         {edit && on ? (
           <div className="k-dockrow" role="group" aria-label={edit.words.inside}>
             {edit.inside.map((t, i) => (

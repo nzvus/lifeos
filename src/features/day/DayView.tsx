@@ -10,7 +10,6 @@
  * «Annulla» (content.md §4). A removed row leaves at once and comes back if
  * the server says no.
  */
-import type { FindItem } from "@lifeos/kit";
 import type { CheckedLine, LineBrand } from "@/core/entries";
 import { food } from "@/i18n/food";
 import { useEffect, useRef, useState } from "react";
@@ -128,8 +127,8 @@ export function DayView({
 }: {
   /** The add in place on an empty time (Q-58 (a)): the things the page brought (Q-265 (a)). */
   add?: Omit<Parameters<typeof AddThings>[0], "onClose" | "rankAt" | "at">;
-  /** The cibi to add to a voce from its open box (his §261). */
-  cibi?: readonly FindItem[];
+  /** The cibi to add to a voce from its open box (his §261), with their closed boxes (S5). */
+  cibi?: Parameters<typeof EntryRow>[0]["cibi"];
   /** Each cibo's marche and their packs, by cibo id: a line's drop-down (Q-238 (a)). */
   brands?: Brands;
   rows: (Row & { minute: number })[];
