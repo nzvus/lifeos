@@ -182,117 +182,120 @@ function Row({
     : shareBackground(r.shares);
   const style: CSSProperties = dx ? { transform: `translateX(${dx}px)` } : {};
   return (
-    <div className={"k-iswipe" + (lit ? " lit" : "")} role="row">
-      {r.editable && (
-        <span className="k-iunder" aria-hidden="true">
-          {words.remove}
-        </span>
-      )}
-      <div
-        className={"k-irow" + (r.href ? " go" : "")}
-        style={style}
-        onPointerDown={(e) => {
-          if (r.editable && !editing) {
-            start.current = { x: e.clientX, y: e.clientY, axis: null };
-            // a row's swipe is its own: never the voce's around it (on the day, his §261)
-            e.stopPropagation();
-          }
-        }}
-        onPointerMove={(e) => {
-          if (start.current) e.stopPropagation();
-          const x = dragShift(start.current, e);
-          if (x !== null) setDx(x);
-        }}
-        onPointerUp={(e) => {
-          if (start.current) e.stopPropagation();
-          if (start.current?.axis === "h" && dx < -72) onRemove();
-          start.current = null;
-          setDx(0);
-        }}
-        onPointerCancel={() => {
-          start.current = null;
-          setDx(0);
-        }}
-      >
-        <span
-          // a marca under the name, a second small line (Q-262 (a), rule 04): both read whole
-          className={"k-iname" + (r.meta ? " two" : "")}
-          role="cell"
-          aria-pressed={lit}
-          onClick={onLight}
-          {...(bg ? { style: { background: bg } } : {})}
-        >
-          <span className="k-clip">{r.name}</span>
-          {r.meta &&
-            (r.metaChoose ? (
-              <ChoiceHold
-                label={r.metaChoose.label}
-                shown={r.meta}
-                choose={r.metaChoose}
-                face="k-meta k-clip"
-                onOpen={() => setChoosing(true)}
-              />
-            ) : (
-              <span className="k-meta k-clip">{r.meta}</span>
-            ))}
-        </span>
-        <span className="k-iqty" role="cell">
-          {editing ? (
-            <input
-              className="k-iinput"
-              type="text"
-              inputMode="decimal"
-              aria-label={words.edit(r.name)}
-              defaultValue={String(r.value).replace(".", ",")}
-              autoFocus
-              // only the typing cursor, at the end (his §174: «la barretta di default»)
-              onFocus={(e) => {
-                const n = e.currentTarget.value.length;
-                e.currentTarget.setSelectionRange(n, n);
-              }}
-              onBlur={(e) => commit(e.currentTarget.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") commit(e.currentTarget.value);
-                if (e.key === "Escape") onEdit(false);
-              }}
-            />
-          ) : r.editable ? (
-            <button
-              type="button"
-              className="k-iamount"
-              aria-label={words.edit(r.name)}
-              onClick={() => onEdit(true)}
-            >
-              {r.amount}
-            </button>
-          ) : (
-            <span className="k-iamount fixed">{r.amount}</span>
-          )}
-        </span>
-        {r.score && !r.href && (
-          <span className="k-ivoto" role="cell">
-            <RowVoto score={r.score} />
+    <>
+      <div className={"k-iswipe" + (lit ? " lit" : "")} role="row">
+        {r.editable && (
+          <span className="k-iunder" aria-hidden="true">
+            {words.remove}
           </span>
         )}
-        {r.href && (
-          <a
-            className="k-igo"
-            role="cell"
-            href={r.href}
-            aria-label={
-              (words.open ? words.open(r.name) : "Apri " + r.name) +
-              (r.score?.value != null ? ", voto " + r.score.value : "")
+        <div
+          className={"k-irow" + (r.href ? " go" : "")}
+          style={style}
+          onPointerDown={(e) => {
+            if (r.editable && !editing) {
+              start.current = { x: e.clientX, y: e.clientY, axis: null };
+              // a row's swipe is its own: never the voce's around it (on the day, his §261)
+              e.stopPropagation();
             }
+          }}
+          onPointerMove={(e) => {
+            if (start.current) e.stopPropagation();
+            const x = dragShift(start.current, e);
+            if (x !== null) setDx(x);
+          }}
+          onPointerUp={(e) => {
+            if (start.current) e.stopPropagation();
+            if (start.current?.axis === "h" && dx < -72) onRemove();
+            start.current = null;
+            setDx(0);
+          }}
+          onPointerCancel={() => {
+            start.current = null;
+            setDx(0);
+          }}
+        >
+          <span
+            // a marca under the name, a second small line (Q-262 (a), rule 04): both read whole
+            className={"k-iname" + (r.meta ? " two" : "")}
+            role="cell"
+            aria-pressed={lit}
+            onClick={onLight}
+            {...(bg ? { style: { background: bg } } : {})}
           >
-            {/* its cibo's voto on the tile that opens it (Q-184 (a)): three columns kept at 320 */}
-            {r.score ? (
-              <RowVoto score={r.score} />
+            <span className="k-clip">{r.name}</span>
+            {r.meta &&
+              (r.metaChoose ? (
+                <ChoiceHold
+                  label={r.metaChoose.label}
+                  shown={r.meta}
+                  choose={r.metaChoose}
+                  face="k-meta k-clip"
+                  onOpen={() => setChoosing(true)}
+                />
+              ) : (
+                <span className="k-meta k-clip">{r.meta}</span>
+              ))}
+          </span>
+          <span className="k-iqty" role="cell">
+            {editing ? (
+              <input
+                className="k-iinput"
+                type="text"
+                inputMode="decimal"
+                aria-label={words.edit(r.name)}
+                defaultValue={String(r.value).replace(".", ",")}
+                autoFocus
+                // only the typing cursor, at the end (his §174: «la barretta di default»)
+                onFocus={(e) => {
+                  const n = e.currentTarget.value.length;
+                  e.currentTarget.setSelectionRange(n, n);
+                }}
+                onBlur={(e) => commit(e.currentTarget.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") commit(e.currentTarget.value);
+                  if (e.key === "Escape") onEdit(false);
+                }}
+              />
+            ) : r.editable ? (
+              <button
+                type="button"
+                className="k-iamount"
+                aria-label={words.edit(r.name)}
+                onClick={() => onEdit(true)}
+              >
+                {r.amount}
+              </button>
             ) : (
-              <Glyph of={{ place: "libreria" }} decorative />
+              <span className="k-iamount fixed">{r.amount}</span>
             )}
-          </a>
-        )}
+          </span>
+          {r.score && !r.href && (
+            <span className="k-ivoto" role="cell">
+              <RowVoto score={r.score} />
+            </span>
+          )}
+          {r.href && (
+            <a
+              className="k-igo"
+              role="cell"
+              href={r.href}
+              aria-label={
+                (words.open ? words.open(r.name) : "Apri " + r.name) +
+                (r.score?.value != null ? ", voto " + r.score.value : "")
+              }
+            >
+              {/* its cibo's voto on the tile that opens it (Q-184 (a)): three columns kept at 320 */}
+              {r.score ? (
+                <RowVoto score={r.score} />
+              ) : (
+                <Glyph of={{ place: "libreria" }} decorative />
+              )}
+            </a>
+          )}
+        </div>
       </div>
+      {/* under the riga, outside its swipe: the «Togli» underlay stays the row's height */}
       {choosing && r.metaChoose && (
         <ChoiceList
           label={r.metaChoose.label}
@@ -302,6 +305,6 @@ function Row({
           onShut={shut}
         />
       )}
-    </div>
+    </>
   );
 }

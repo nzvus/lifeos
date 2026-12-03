@@ -29,9 +29,9 @@ import { mealPlan } from "@/features/box/meal";
 import { at } from "@/features/box/plan";
 import { catalogType } from "@/core/kinds/catalog";
 import {
-  firstDir,
+  firstPick,
   headValue,
-  sortValue,
+  collectionRows,
   SORTS,
   type LibraryRow,
   type SortKey,
@@ -151,11 +151,7 @@ function List({
   };
   // the type's declared keys (MOD-66); the pick held here: each row's number says the key on
   const keys = catalogType(TABS[tab].type)!.list.sort;
-  const [pick, setPick] = useState<CollectionPick>({
-    sort: keys[0]!,
-    way: firstDir(keys[0]!),
-    chips: [],
-  });
+  const [pick, setPick] = useState<CollectionPick>(() => firstPick(keys));
   const sort = pick.sort as SortKey;
   // what «+ Aggiungi un ingrediente» searches (§169): the cibi and their marche, most used first
   const cibi = lists.foods.map((f) => ({ id: f.key, name: f.name, uses: f.uses }));
@@ -357,14 +353,7 @@ function List({
   return (
     <section className="k-section g3" aria-label="Catalogo">
       <Collection
-        rows={lists[tab].map((r) => ({
-          id: r.key,
-          name: r.name,
-          words: [r.sub, r.also ?? ""].filter(Boolean),
-          uses: r.uses,
-          values: Object.fromEntries(keys.map((k) => [k, sortValue(r, k)])),
-          node: nodeOf(r),
-        }))}
+        rows={collectionRows(lists[tab], keys, nodeOf)}
         sorts={keys.map((k) => ({ key: k, label: SORTS[k] }))}
         preset={{ sort: keys[0]! }}
         picked={pick}
