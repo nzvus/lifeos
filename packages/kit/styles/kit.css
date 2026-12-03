@@ -10834,9 +10834,11 @@ body > .k-page {
   display: flex;
   gap: 4px;
 }
+/* each tile as wide as its word, the rest of the row shared out: three equal tiles cannot hold
+   «l'ultima volta» at 320 (3 × 87 px in 253), it spilled and widened the page */
 .k-cubekeytile {
-  flex: 1 1 0;
-  min-width: 0;
+  flex: 1 1 auto;
+  min-width: max-content;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -10862,6 +10864,7 @@ body > .k-page {
 /* a run's key is a switch (W-54 (3)): lit as the Trend's line keys; the other runs dimmed in
    every chart of the cube, as the Trend dims its lines (VIS-115) */
 button.k-cubekeytile {
+  padding: 0;
   border: 0;
   font: inherit;
   cursor: pointer;
