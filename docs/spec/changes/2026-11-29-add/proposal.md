@@ -235,6 +235,96 @@ assunzione (`logIntake`) and a previsto (`tickPlanned`). Deleting the forms alon
 leaves no way to log a peso or a new pasto. So the deletion goes with the one-tap log of
 every kind: Q-178.
 
+## 12. Round 2, planned 3 Dec — one add for every type, and is a refactor due first?
+**His words (3 Dec, «go add round 2», with this pasted; verbatim, whole):** «Leggi tutto nel
+backlog, o meglio, leggi tutti i file a cui il backlog ti rimanda che riguardano tutti i commenti e
+i feedback che ho fatto a riguardo e pensa a come dovremmo fare dati tutti i cambiamenti che abbiamo
+fatto fino ad ora. Considerando che deve essere un'interfaccia universale per tutti i tipi, valuta
+se dobbiamo prima, anche a livello di codice o comunque generalizzare e astrarre meglio tutti i tipi
+adesso che li abbiamo fatti singolarmente e praticamente tutti, credo. Fare un kit e quindi
+generalizzare di più e astrarre meglio. Vedere cosa aggiustare magari di ognuno per poter uniformare
+meglio tutto se ritieni necessario e utile. Se ritieni che vada fatto qualche refactoring per
+uniformare meglio anche a livello di struttura, proprio di modularità, tutto questo, in modo poi da
+poter creare questa interfaccia universale che si apre per aggiungere on place. Questo deve essere
+veloce, istantaneo, senza attese.»
+**Read as (Claude):** before drawing the add, check whether the code has one idea of «a thing you
+can add» or one per type; make it one where it is not (rule 01), as a kit piece and core pieces, so
+the add is one piece in every place; and the add must answer at once (no load, no page).
+
+**Reading list (read 3 Dec):** this proposal whole; delta (PAT-109, PAT-10, PAT-60, PAT-99,
+PAT-100, PAT-42, FD-64, FD-01, ACT-01…51); tasks 3–5; BACKLOG W-16, W-23, W-26, W-27, W-28, W-42,
+Q-178 (a), Q-137; `design.md` 0–6, `kit.md`, `features.md`; ARCHITECTURE.md; code
+`features/add/{AddHere,view,search}`, `aggiungi/add-data.ts` (head), `oggi/[[...day]]/actions.ts`
+(the log actions), `core/verbs` (exports), `core/kinds/registry.ts`, `features/box/plan.ts`
+(exports), `features/library/Library.tsx`, `[area]/elenco/shelves.tsx`, `DayDock.tsx` (head); his
+30 Nov export (counted below). Not read: `visual.md`, `orca/attributes.md`, kit `Dock.tsx`,
+`ListHead`, `SortChips` (before the kit piece, slice 3).
+
+**Lines it rests on:** PAT-109 «one kit piece for every add… the same piece in the Elenco's head,
+the dock open, a pasto's righe, a marca's confezioni, and the gym's row»; PAT-60 «One way, for
+every type: a pick → the voce is on the rail at once… its own box open there»; PAT-99 «the dock is
+the add, shut»; Q-178 (a) «the old forms deleted in round 2's PR, as each kind gets its one-tap
+log»; features.md «a shape used a third time becomes a kit piece… Verbs go through `core/verbs`»;
+CLAUDE.md «the kit is extracted from the app, never built speculatively».
+
+**What the code has today (counted 3 Dec, not from memory):**
+1. *The box is already one:* `planBox` (PAT-108) draws every thing's box on Oggi and in the
+   Elenco. Nothing to do there.
+2. *«A thing you can add» is read three ways:* the Elenco (`shelves.tsx`, 8 branches by shelf,
+   four readers: `Library`, `RouteShelf`, `ShelfList`, pantry), the add (`readAdd`: its own
+   targets, ranks and «Tutti i tipi»), the dock (`dock-row`, its own row). Three lists of the
+   same things, each with its own rank.
+3. *Logging is one action per type:* `addWater`, `logIntake`, `logSteps`, `tickPlanned`,
+   `tripNow`, `saveActivity`, `newIntake`, plus two forms (`saveMeal` via the composer, `saveEntry`
+   via `EntrySheet`) — 9 ways,
+   none in `core/verbs`, so none has the verbs' undo.
+4. *Search-and-add is copied 11 times:* `AddHere`, `Library`/`ShelfList` (`ListHead` +
+   `MakeInPlace`), `MealIngredients`, `EntryRow` (a line added), `FoodSearch`, `Gym`,
+   `BlockComposer`, `CycleComposer`, kit `KinRows`, `MergeSheet`, `Composer`.
+5. *Type-key comparisons outside core:* 75 in `features/` and `app/` (grep `(type|kind|tab|shelf)
+   === "`, tests left out; 23 of them in `lint-baseline.json`).
+6. *Why it waits:* the add reads its rows only when opened (`acts.view` → `readAdd`, which loads
+   7 days), shows a skeleton, then most rows are links to a page. Nothing in the app is drawn
+   before the server answers (no optimistic update anywhere: grepped).
+7. *His things (30 Nov export, live, top level):* 121 cibi, 19 pasti salvati, 9 schede, 5
+   percorsi, 68 esercizi, plus the kinds (peso, sonno, acqua, passi…): about 170 to add from
+   without the esercizi — small enough to come with the page and be searched on the phone.
+
+**Plan (Claude's pick, Q-264 and Q-265):** not a refactor of every type (the box is already one),
+but the three seams the add needs, each extracted from the copies above, each tested, no look
+changed until slice 4:
+- **S1 one list of things** (core): `readThings(owner, day)` — every thing that can be added or
+  listed, with its type, glyph, area, uses in 30 days, the hours he logs it, its «Di solito»
+  amount, preferito. The add, the dock and (next) the Elenco read it; `readAdd`'s targets and the
+  dock's row go. Test: on PGlite the same rows as the Elenco's lists today.
+- **S2 one verb `log`** (core/verbs, PAT-24): `log(thing, at, amount?)` → a voce, with the verbs'
+  undo («Annulla»); how each type becomes a voce declared once in the registry (cibo → pasto of
+  one riga; pasto salvato → its righe at «Di solito»; ingrediente presa a dosi → assunzione at its
+  dose; percorso → tragitto; scheda → sessione started; acqua, passi, peso, sonno → the voce at
+  his last value, its box open to change). The 9 actions above become callers or go. Tests cite
+  PAT-60, ACT-01, ACT-08, ACT-09.
+- **S3 the kit piece `AddTile`** (PAT-109), extracted from the 11 copies: shut a «+» tile; open a
+  search tile, the type chips when more than one type can come, results as each type's own closed
+  box sorted «Adesso», «+ Nuovo …» last; the gallery entry and its test. No caller swapped yet.
+- **S4 instant** (Q-265): the things come with the page (no fetch on open, no skeleton); the
+  search runs on the phone (`Find`); a pick draws the voce on the rail at once with its box open,
+  the server writes behind it; a refusal takes it back with a toast. Measured: ms from tap to the
+  voce drawn, before | after, on his 30 Nov locally.
+- **Stop B, the look:** `AddTile` in Oggi (the day's head, an empty time), in a pasto's righe and
+  in the dock open, photos on his 30 Nov at 390 · 360 · 320, before | after, the critic pass.
+  His word, then:
+- **S5** every copy swapped (Oggi, the Elenco's head, a pasto's righe, the dock; the gym and the
+  plan's composers when their changes come: W-34, step 8); **S6** the forms deleted (Q-178 (a):
+  `EntrySheet`, `Composer`, `/aggiungi/*`), `reads-baseline` and `lint-baseline` lowered.
+- *Each type's own fix found on the way:* the assunzione's box still draws four macro bars at 0 g
+  and its dose not first (task 3's «left»): the dose tile first, the bars gone; the type-key
+  comparisons S1–S2 make needless are removed in the file they touch (baselines only shrink).
+
+**Taps (his most added, proposal §2):** a pasto salvato today 3 taps and 2 page loads → «+», the
+pasto: 2 taps, 0 loads, its box open to change (66 of 110 were changed); an assunzione and the
+water stay 1 tap (dock); a peso today opens the form page → «+», «Peso», the box open on its
+last value: 2 taps and the number. To count again on the build (stop B).
+
 ## Decided by Claude (cheap; undo by writing the other under the line)
 - 1 Dec, slice 3b (his «hai buttato le cose dei round?»): the esercizio's box built as round 17
   and Q-160 (a) — the dashed line «di solito» (my «previsto» withdrawn), the fact tiles folded.
