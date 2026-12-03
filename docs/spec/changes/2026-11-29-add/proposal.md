@@ -356,6 +356,17 @@ not a thing logged. So S2 is done: 4 of the 9 actions call `logThing` (`addWater
 `logIntake`, `tripNow`, `logSteps`); `tickPlanned` stays a status; `saveActivity`,
 `newIntake` and the two forms (`saveMeal`, `saveEntry`) go when S5–S6 swap their callers.
 
+**S3 built, 3 Dec:** kit `AddTile` (PAT-109), extracted, no new look: shut, the list head's own
+dashed «+» square (`k-listhead`); open, `ListHead` itself (the search, «+» that makes what is
+typed, «×» that shuts), the type chips in the `SortChips` band when more than one type can
+come, then the caller's closed boxes in the caller's order («Adesso»), the best match first
+when typed (`find.ts`'s `matchScore`), ten then «+10» (`List`). Pure part `addResults`; test
+`add-tile.test.tsx`; gallery `#aggiungi-tile`, photos at 390 and 320 (CI). No kit.css change.
+**Decided by Claude (cheap; undo: a «+ Nuovo …» box after the results in `AddTile`):** «+
+Nuovo» sits in the head, not as «the last result» as PAT-109's line says — VIS-110 and rule 05
+put no action at a list's end, and every list's head already makes there (W-21). To show at
+stop B.
+
 **Taps (his most added, proposal §2):** a pasto salvato today 3 taps and 2 page loads → «+», the
 pasto: 2 taps, 0 loads, its box open to change (66 of 110 were changed); an assunzione and the
 water stay 1 tap (dock); a peso today opens the form page → «+», «Peso», the box open on its
