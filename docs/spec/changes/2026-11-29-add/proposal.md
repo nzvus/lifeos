@@ -465,6 +465,9 @@ every gap opens the add at its minute, its word still the meal not eaten («+ Sp
 «‹» and a tracker's empty «Aggiungi» go to Oggi. **Seen locally, 360:** Registra → Oggi 0 → 1
 Porridge Proteico; again then «Annulla» → 1 → 1; 30 Nov's «+ Spuntino» opens the add, 10 rows, no
 link to `/aggiungi` left on that day. Kit: `PlanAction`'s «log» icon allowed on a button (same look).
+**His «yc» on Q-275…Q-278 (a), 3 Dec.** Q-276 (a) not built: its premise failed (Q-279) — the day box
+changes numbers, time, righe and delete only; `/voce/<id>` is the only place for a pesata's yes/no,
+a sonno's times, a spesa's shop, a drink's delete. Q-277, Q-278: a round of photos first.
 
 **Taps (his most added, proposal §2):** a pasto salvato today 3 taps and 2 page loads → «+», the
 pasto: 2 taps, 0 loads, its box open to change (66 of 110 were changed); an assunzione and the
