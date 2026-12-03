@@ -144,6 +144,8 @@ export const kindSchema = z
     key,
     /** The person's own name for it (a user kind: the row's `name`). */
     name: z.string().min(1).max(40).optional(),
+    /** His other words for it, searched with its name (Q-271 (a): «peso» finds the pesata). */
+    aliases: z.array(z.string().min(1).max(40)).max(8).optional(),
     family: z.enum(FAMILIES),
     /** What it is (MOD-57); a built-in says it, a tracker takes its family's. */
     class: z.enum(CLASSES).optional(),

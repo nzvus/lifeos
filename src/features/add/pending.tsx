@@ -23,7 +23,8 @@ export type PendingVoce = {
   day: string;
   /** The spot's minute; null: now on today, no hour on a day gone. */
   minute: number | null;
-  entry: BoxEntry;
+  /** The voce's closed line; `byHour`: its role (sub) is the hour's (a pasto, Q-269 (a)). */
+  entry: BoxEntry & { byHour?: boolean };
 };
 
 type Store = {
@@ -89,6 +90,8 @@ export function pendingRows(
   day: string,
   now: number | null,
   have: ReadonlySet<string>,
+  /** The role of a minute (the meal roles' bounds), for a voce whose role is the hour's. */
+  roleAt: (minute: number) => string = () => "",
 ): {
   timed: (BoxEntry & { id: string; status: "done" | "planned"; minute: number })[];
   untimed: (BoxEntry & { id: string; status: "done" })[];
@@ -99,10 +102,12 @@ export function pendingRows(
     if (p.day !== day || (p.id && have.has(p.id))) continue;
     const id = p.id ?? p.tmp;
     const minute = p.minute ?? now;
-    if (minute === null) untimed.push({ ...p.entry, id, status: "done" as const });
+    const { byHour, ...entry } = p.entry;
+    if (minute === null) untimed.push({ ...entry, id, status: "done" as const });
     else
       timed.push({
-        ...p.entry,
+        ...entry,
+        ...(byHour && roleAt(minute % 1440) ? { sub: roleAt(minute % 1440) } : {}),
         id,
         minute,
         // the rail's time, as the server's row says it

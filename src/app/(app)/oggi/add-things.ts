@@ -15,7 +15,16 @@ import { readRecipeChoices } from "@/core/food/catalog";
 import { usualQty, type FoodChoice } from "@/core/food/choices";
 import type { Owner } from "@/core/identity/owner";
 import { readRoutes } from "@/core/movement/routes";
-import { buildThings, itemKey, kindKey, lastNumbers, readUses } from "@/core/things";
+import {
+  buildThings,
+  foodTap,
+  itemKey,
+  kindKey,
+  lastNumbers,
+  readUses,
+} from "@/core/things";
+import { lineTotals } from "@/core/food/totals";
+import { kindRegistry } from "@/core/kinds";
 import { tapField } from "@/core/things/uses";
 import { kindRows } from "@/features/day/entry-form";
 import { doseWords } from "@/features/day/intake-words";
@@ -64,17 +73,44 @@ async function readThingsOf(
   const alone = kinds.filter((k) => !k.composite && !k.child);
   const entries = new Map<string, AddThing["entry"]>();
   const hrefs = new Map<string, string>();
+  const voci = new Map<string, NonNullable<AddThing["voce"]>>();
+  // what one tap writes says its kcal, as the voce will (Q-269 (a)); the box drawn at the tap
+  // is the voce's own: its kind's glyph, its role from the hour where the registry says so
+  const eaten = (id: string, title: string) => {
+    const tap = foodTap(id, at.choices, recipes);
+    if (tap === null || typeof tap === "string") return null;
+    const kcal = Number(
+      lineTotals(
+        tap.lines.map((l) => ({ quantity: l.quantity, values: l.per100 })),
+        tap.values["servings"] || null,
+      )["kcal"],
+    );
+    if (!(kcal > 0)) return null;
+    const value = F.num(Math.round(kcal), "kcal");
+    const kind = kindRegistry().get(tap.kind);
+    voci.set("item:" + id, {
+      fam: "food",
+      of: { kind: tap.kind },
+      title,
+      value,
+      byHour: typeof kind.subcategory === "object",
+    });
+    return value;
+  };
   for (const c of foods) {
     const usual = usualQty(c);
+    const kcal = c.intake ? null : eaten(c.foodId!, c.name);
     entries.set("item:" + c.foodId, {
       fam: "food",
       of: c.drawing ?? { kind: c.intake ? "intake" : "meal" },
       title: c.name,
       ...(c.intake
         ? { value: doseWords(c.intake.dose, c.unit, c.intake.doseName) }
-        : usual
-          ? { value: F.num(usual.value, c.unit) }
-          : {}),
+        : kcal
+          ? { value: kcal }
+          : usual
+            ? { value: F.num(usual.value, c.unit) }
+            : {}),
     });
   }
   for (const r of recipes)
@@ -82,7 +118,7 @@ async function readThingsOf(
       fam: "food",
       of: { kind: "meal" },
       title: r.name,
-      value: "× 1",
+      value: eaten(r.recipeId, r.name) ?? "× 1",
     });
   for (const r of routes)
     entries.set("item:" + r.id, {
@@ -93,6 +129,7 @@ async function readThingsOf(
         r.durationMin !== null ? F.num(r.durationMin, "min") : (MODE_WORDS[r.mode] ?? ""),
     });
   const tap = lastNumbers(read);
+  const aliasesOf = new Map(alone.map((k) => ["kind:" + k.key, k.aliases ?? []]));
   for (const k of kindRows(alone, (key) => `/aggiungi/${key}?giorno=${at.day}`)) {
     const n = tap.get("kind:" + k.key);
     const kind = alone.find((x) => x.key === k.key)!;
@@ -121,6 +158,11 @@ async function readThingsOf(
     ...t,
     entry: entries.get(t.key)!,
     ...(hrefs.has(t.key) ? { href: hrefs.get(t.key)! } : {}),
+    ...(voci.has(t.key) ? { voce: voci.get(t.key)! } : {}),
+    // a kind's other words, searched with its name (Q-271 (a))
+    ...((aliasesOf.get(t.key)?.length ?? 0) > 0
+      ? { aliases: aliasesOf.get(t.key)! }
+      : {}),
     ahead: t.type !== "kind" || (tap.has(t.key) && t.key !== kindKey(DOCK_WATER)),
   }));
 }

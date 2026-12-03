@@ -412,6 +412,10 @@ says, so the drawn box is the voce's), Q-270 (the «5 su 28 giorni» line gone),
 finds «Pesata»). Not in these photos, their own round after his word (design.md 3): `AddTile`
 in a pasto's righe and in the dock open (S5).
 
+**His «yc» on Q-269 (a), Q-270 (a), Q-271 (a), built 3 Dec** (delta «Stop B»): the rows say the
+voce's kcal, the drawn box is the voce's, «peso» finds the pesata. Next: S5's round (the add in a
+pasto's righe and in the dock open), drawn first as photos.
+
 **Taps (his most added, proposal §2):** a pasto salvato today 3 taps and 2 page loads → «+», the
 pasto: 2 taps, 0 loads, its box open to change (66 of 110 were changed); an assunzione and the
 water stay 1 tap (dock); a peso today opens the form page → «+», «Peso», the box open on its

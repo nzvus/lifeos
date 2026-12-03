@@ -13,6 +13,11 @@ export type AddThing = Thing & {
   /** Its voce drawn on the rail before the server answers (`PendingVoci`): false for the
    *  acqua (it folds into the day's one acqua box) and a kind with no number yet (refused). */
   ahead: boolean;
+  /** The voce one tap makes, as the rail will draw it (Q-269 (a)); none: its row's box.
+   *  `byHour`: its role is the hour's (the registry's subcategory by field, a pasto). */
+  voce?: BoxEntry & { byHour?: boolean };
+  /** His other words for it (a kind's registry `aliases`), searched with its name. */
+  aliases?: string[];
 };
 
 /** What a pick answers: the voce's id for «Annulla», or why not, the form to open then. */

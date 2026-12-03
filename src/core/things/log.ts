@@ -18,7 +18,7 @@
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { entries, entryValues } from "../db/schema";
-import { checkEntry } from "../entries/check";
+import { checkEntry, type CheckedLine } from "../entries/check";
 import { createEntry, readingOf, setEntryNum } from "../entries/write";
 import { usualQty, weighed, type FoodChoice, type RecipeChoice } from "../food/choices";
 import { checkMealLines, ESTIMATE_CONFIDENCE } from "../food/meal";
@@ -91,71 +91,92 @@ export async function logThing(
     return logKind(db, owner, kinds.get(id), ask, startMin, ctx);
   }
   if (what !== "item") return no("unknown");
-  const r = ctx.recipes?.find((x) => x.recipeId === id);
-  if (r) return logRecipe(db, owner, r, ask, startMin, ctx, kinds);
-  const c = ctx.choices.find((x) => x.key === id && x.foodId === id);
-  if (!c) return logRoute(db, owner, id, ask, ctx);
-  const intake = !!c.intake;
-  const quantity = ask.amount ?? (intake ? Number(c.intake!.dose) : usualQty(c)?.value);
-  if (quantity === undefined || !(quantity > 0)) return no("needs_value");
-  const kind = kinds.get(intake ? "intake" : "meal");
-  return write(db, owner, kind, ask.day, startMin, {}, ctx, [
-    {
-      itemId: c.foodId,
-      productId: null,
-      name: c.name,
-      quantity: numText(quantity),
-      unit: c.unit,
-      per100: weighed(c),
-    },
-  ]);
+  const tap = foodTap(id, ctx.choices, ctx.recipes ?? [], ask.amount);
+  if (tap === null) return logRoute(db, owner, id, ask, ctx);
+  if (typeof tap === "string") return no(tap);
+  return write(
+    db,
+    owner,
+    kinds.get(tap.kind),
+    ask.day,
+    startMin,
+    tap.values,
+    ctx,
+    tap.lines,
+    tap.of,
+  );
 }
 
+/** What one tap on a cibo or a pasto salvato writes; null: neither (a percorso, or unknown). */
+export type FoodTap = {
+  kind: "meal" | "intake";
+  values: Record<string, string>;
+  lines: CheckedLine[];
+  of?: { itemId: string; confidence?: string };
+};
+
 /**
- * A pasto salvato: its righe at the amounts saved with it, × the porzioni typed (none: one); a
- * saved estimate is its typed totals, one riga at the estimate's confidence (FOOD-41).
+ * The righe one tap writes (pure; the verb writes them, the add's row says their kcal, Q-269
+ * (a)): an assunzione at its dose, a cibo alone a pasto of one riga at his «Di solito»; a pasto
+ * salvato its righe at the amounts saved with it, × the porzioni typed (none: one), a saved
+ * estimate its typed totals, one riga at the estimate's confidence (FOOD-41).
  */
-async function logRecipe(
-  db: Db,
-  owner: Owner,
-  r: RecipeChoice,
-  ask: LogAsk,
-  startMin: number | null,
-  ctx: LogContext,
-  kinds: KindRegistry,
-): Promise<Logged> {
-  const servings =
-    ask.amount === undefined || ask.amount === 1 ? "" : numText(ask.amount);
-  const kind = kinds.get("meal");
-  if (r.estimate) {
-    const line = {
-      itemId: null,
-      productId: null,
-      name: r.name,
-      quantity: "100",
-      unit: "g",
-      per100: r.estimate,
-    };
-    return write(
-      db,
-      owner,
-      kind,
-      ask.day,
-      startMin,
-      { servings, estimated: "true" },
-      ctx,
-      [line],
-      { itemId: r.recipeId, confidence: ESTIMATE_CONFIDENCE },
+export function foodTap(
+  id: string,
+  choices: readonly FoodChoice[],
+  recipes: readonly RecipeChoice[],
+  amount?: number,
+): FoodTap | LogRefusal | null {
+  const r = recipes.find((x) => x.recipeId === id);
+  if (r) {
+    const servings = amount === undefined || amount === 1 ? "" : numText(amount);
+    if (r.estimate)
+      return {
+        kind: "meal",
+        values: { servings, estimated: "true" },
+        lines: [
+          {
+            itemId: null,
+            productId: null,
+            name: r.name,
+            quantity: "100",
+            unit: "g",
+            per100: r.estimate,
+          },
+        ],
+        of: { itemId: r.recipeId, confidence: ESTIMATE_CONFIDENCE },
+      };
+    const checked = checkMealLines(
+      r.parts.map((p) => ({ key: p.key, quantity: p.quantity })),
+      new Map(choices.map((x) => [x.key, x])),
     );
+    if (!checked.ok) return "invalid";
+    return {
+      kind: "meal",
+      values: { servings },
+      lines: checked.lines,
+      of: { itemId: r.recipeId },
+    };
   }
-  const checked = checkMealLines(
-    r.parts.map((p) => ({ key: p.key, quantity: p.quantity })),
-    new Map(ctx.choices.map((x) => [x.key, x])),
-  );
-  if (!checked.ok) return no("invalid");
-  return write(db, owner, kind, ask.day, startMin, { servings }, ctx, checked.lines, {
-    itemId: r.recipeId,
-  });
+  const c = choices.find((x) => x.key === id && x.foodId === id);
+  if (!c) return null;
+  const intake = !!c.intake;
+  const quantity = amount ?? (intake ? Number(c.intake!.dose) : usualQty(c)?.value);
+  if (quantity === undefined || !(quantity > 0)) return "needs_value";
+  return {
+    kind: intake ? "intake" : "meal",
+    values: {},
+    lines: [
+      {
+        itemId: c.foodId,
+        productId: null,
+        name: c.name,
+        quantity: numText(quantity),
+        unit: c.unit,
+        per100: weighed(c),
+      },
+    ],
+  };
 }
 
 /**

@@ -284,3 +284,22 @@ Built on branch `w40-build` (stacked on W-28's #436).
   equal (it follows the marca again; `core/food/pack-label.ts`); a tap on the picked confezione
   unpicks it and the box shows, and saves, the marca's own. The `format` type declares the
   label fields.
+
+## Stop B — his «yc» on Q-269 (a), Q-270 (a), Q-271 (a), 3 Dec
+
+Written from the stop B page `LIFEOS/review/2026-12-03/stopB/index.html` and his «yc» (BACKLOG
+W-57). Built on `add-round2` (#453).
+
+### MODIFIED
+
+- **MOD-01** — a type declares, beside its name, **his other words for it** (`aliases`, at most
+  eight), searched with the name by the one search (PAT-41); the pesata: «peso» (product.md §3:
+  «Peso» the measure's name). WHEN he types «peso» in the add THEN the pesata is among the
+  results.
+- **PAT-109** — a row of the add says **what its voce will say**: a cibo and a pasto salvato the
+  kcal of what one tap writes (its righe, `foodTap`, the same totals the voce reads), an
+  assunzione its dose, a kind its last number; no line under it (the order «Adesso» says why,
+  Q-270 (a)). The box drawn at the tap is the voce's own (its kind's glyph, its role from the
+  hour); only what the server computes (the voto, the macro strip) comes after. WHEN a pick of
+  Noci is drawn THEN its box shows the same glyph, time and «99 kcal» as the server's voce.
+

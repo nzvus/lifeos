@@ -161,6 +161,7 @@ export function DayView({
     clock?.date ?? "",
     clock?.gone ? null : (now?.minute ?? null),
     have,
+    (m) => (clock ? mealRoleAt(m, clock.roleBounds) : ""),
   );
   useEffect(() => {
     const arrived = (pending?.list ?? []).flatMap((p) =>

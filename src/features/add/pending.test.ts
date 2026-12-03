@@ -37,4 +37,14 @@ describe("a pick's voce on the rail before the server answers (Q-265 (a), PAT-60
       pendingRows(list, "2026-12-03", 990, new Set()).timed.map((x) => x.id),
     ).toEqual(["e1"]);
   });
+  it("a pasto drawn ahead takes the hour's role, as the server's voce (Q-269 (a))", () => {
+    const pasto = v({
+      minute: 1000,
+      entry: { fam: "food", of: { kind: "meal" }, title: "Noci", byHour: true },
+    });
+    const [row] = pendingRows([pasto], "2026-12-03", 1020, new Set(), (m) =>
+      m >= 960 ? "snack" : "lunch",
+    ).timed;
+    expect([row!.sub, "byHour" in row!]).toEqual(["snack", false]);
+  });
 });

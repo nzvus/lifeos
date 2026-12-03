@@ -49,6 +49,7 @@ export function AddThings({
       rankNow(things, rankAt, pins).map((t) => ({
         id: t.key,
         name: t.name,
+        ...(t.aliases ? { aliases: t.aliases } : {}),
         type: t.type,
         thing: t,
         node: <Box entry={t.entry} density="row" rail={false} />,
@@ -62,7 +63,7 @@ export function AddThings({
     // drawn at once, before the transition: the rail has it in the tap's frame (Q-265 (a))
     const tmp =
       pending && r.thing.ahead
-        ? pending.put({ day, minute: at, entry: r.thing.entry })
+        ? pending.put({ day, minute: at, entry: r.thing.voce ?? r.thing.entry })
         : null;
     start(async () => {
       const p = await acts.pick(r.thing.key, day, at).catch(() => null);
