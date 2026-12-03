@@ -209,7 +209,8 @@ function Row({
         }}
       >
         <span
-          className="k-iname"
+          // a marca under the name, a second small line (Q-262 (a), rule 04): both read whole
+          className={"k-iname" + (r.meta ? " two" : "")}
           role="cell"
           aria-pressed={lit}
           onClick={onLight}

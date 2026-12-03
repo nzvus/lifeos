@@ -7435,6 +7435,34 @@ html {
   flex: 1 1 auto;
   min-width: 0;
 }
+/* Q-262 (a): a line with its marca draws it on a second small line under the name, in the same
+   tile (rule 04: two lines at most) — at 320 one line cut both («Fiocchi …» «L..»); the row 40 px */
+.k-iname.two {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  padding-block: 2px;
+}
+.k-iname.two > * {
+  max-width: 100%;
+}
+.k-iname.two > .k-misnum {
+  flex: 0 0 auto;
+}
+.k-iname.two > .k-factsel {
+  flex: 0 0 auto;
+  width: 100%;
+}
+.k-iname.two :is(.k-meta, .k-factsel) {
+  font-size: var(--fs-b3);
+  line-height: 1.15;
+}
+.k-iname.two > .k-clip {
+  line-height: 1.2;
+}
+.k-box.bands .k-irow:has(> .k-iname.two) {
+  min-height: 40px;
+}
 /* ---------- §197: thinner rows in the kin, the ingredients and the Nutrienti columns; the head's
    value a small tile, its unit a size smaller («kcal/100» a small fraction) ---------- */
 .k-box.bands {
