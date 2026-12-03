@@ -242,9 +242,14 @@ async function write(
   lines?: NonNullable<Parameters<typeof createEntry>[2]["lines"]>,
   of?: { itemId: string; confidence?: string },
 ): Promise<Logged> {
+  // MOD-15: at the spot's minute — now or before is fatto, later today previsto (PAT-60)
+  const later =
+    startMin !== null &&
+    day === ctx.today &&
+    startMin > dayMinute(ctx.now, day, ctx.clock);
   const checked = checkEntry(
     kind,
-    { day, status: "done", startMin, endMin: null, values, note: "" },
+    { day, status: later ? "planned" : "done", startMin, endMin: null, values, note: "" },
     ctx.clock,
     ctx.now,
   );

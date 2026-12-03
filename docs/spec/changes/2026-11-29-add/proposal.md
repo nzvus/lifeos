@@ -367,6 +367,21 @@ Nuovo» sits in the head, not as «the last result» as PAT-109's line says — 
 put no action at a list's end, and every list's head already makes there (W-21). To show at
 stop B.
 
+**S4a built, 3 Dec (Q-265 (a)), not pushed — waits on Q-266:** Oggi's page brings the things
+(`oggi/add-things.ts` `readAddThings`, read with the dock: «the dock is the add, shut», PAT-99):
+cibi, assunzioni, pasti salvati, percorsi and the kinds logged by themselves, each with its
+closed box's line and 28 days of uses; the schede stay in «Allenati». `features/add/AddThings`
+draws the kit `AddTile` over them, ranked «Adesso» on the phone (`rankNow`, the dock's pins as
+preferiti), at the day's head (under the header, the «+» beside the date) and in each empty
+time of the rail (ranked and logged at its minute). A pick is `logPick` → `logThing`; refused
+(no value yet, a sonno) it opens the kind's form as before. `logThing` now writes a spot later
+today as previsto (MOD-15). Deleted: `AddPanel`, `add-view.ts`, `ADD_ACTS` (no caller).
+**Seen on his 30 Nov, local, 360:** opens in 120–131 ms with no read (dev server); first 8:
+Acqua, three pasti salvati, Noci, Creatina, Caffè, Sonno; «acqua» picked: the day's acqua
+1,8 → 2,3 L, «Annulla» → 1,8 (photos `LIFEOS/review/2026-12-03/add/`). **For stop B:** a
+kind's row has no amount (its «Di solito»: to read with the things); «acqua» finds his
+ingrediente «Acqua» too (his data). **Cost:** /oggi 54 → 58 reads, over its ceiling: Q-266.
+
 **Taps (his most added, proposal §2):** a pasto salvato today 3 taps and 2 page loads → «+», the
 pasto: 2 taps, 0 loads, its box open to change (66 of 110 were changed); an assunzione and the
 water stay 1 tap (dock); a peso today opens the form page → «+», «Peso», the box open on its

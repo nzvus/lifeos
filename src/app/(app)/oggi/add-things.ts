@@ -1,0 +1,114 @@
+/**
+ * What the add offers on Oggi, read with the page (Q-265 (a), his W-57: «veloce, istantaneo,
+ * senza attese»; before it the add read its rows on open, `add-view.ts`): every thing he can
+ * add — his cibi, assunzioni, pasti salvati, percorsi and the kinds logged by themselves —
+ * with its uses in the 28 days before today, for «Adesso» ranked on the phone (`rankNow`), and
+ * its closed box's line with what one tap logs (MOD-51, PAT-107). The schede stay in
+ * «Allenati» on Oggi, not here (no repeats). Server only.
+ */
+import "server-only";
+import { F } from "@lifeos/kit";
+import type { Db } from "@/core/db/db";
+import { DOCK_STEPS, DOCK_WATER } from "@/core/account/dock-row";
+import { addDays, localParts, type IsoDate } from "@/core/engines/time";
+import { readRecipeChoices } from "@/core/food/catalog";
+import { usualQty, type FoodChoice } from "@/core/food/choices";
+import type { Owner } from "@/core/identity/owner";
+import { readRoutes } from "@/core/movement/routes";
+import { buildThings, itemKey, kindKey, readUses } from "@/core/things";
+import { kindRows } from "@/features/day/entry-form";
+import { doseWords } from "@/features/day/intake-words";
+import { MODE_WORDS } from "@/features/movement-words";
+import type { AddThing } from "@/features/add/things-view";
+import { addContext } from "../aggiungi/kinds";
+
+/** The window «Adesso» reads (the replay of 3 Dec, proposal §12). */
+const USE_DAYS = 28;
+
+/** His dock pins (PAT-99) as thing keys: his preferiti, first in «Adesso» (PAT-42). */
+const pinKey = (pin: string) =>
+  (pin === DOCK_STEPS || pin === DOCK_WATER ? kindKey : itemKey)(pin);
+
+export async function readAddThings(
+  db: Db,
+  owner: Owner,
+  day: IsoDate,
+  choices: readonly FoodChoice[],
+  pins: readonly string[],
+): Promise<{ things: AddThing[]; pins: string[]; rankAt: number }> {
+  const ctx = await addContext(db, owner, day);
+  const things = await readThingsOf(db, owner, { day, choices }, ctx);
+  return {
+    things,
+    pins: pins.map(pinKey),
+    rankAt: localParts(new Date(), ctx.clock.timeZone).minute,
+  };
+}
+
+async function readThingsOf(
+  db: Db,
+  owner: Owner,
+  at: { day: IsoDate; choices: readonly FoodChoice[] },
+  { kinds, clock, today }: Awaited<ReturnType<typeof addContext>>,
+): Promise<AddThing[]> {
+  const [recipes, routes, uses] = await Promise.all([
+    readRecipeChoices(db, owner, today, at.choices),
+    readRoutes(db, owner, addDays(today, -90)),
+    readUses(db, owner, addDays(today, -USE_DAYS), addDays(today, -1), clock),
+  ]);
+  // a cibo itself, not one of its marche
+  const foods = at.choices.filter((c) => c.foodId && c.key === c.foodId);
+  const alone = kinds.filter((k) => !k.composite && !k.child);
+  const entries = new Map<string, AddThing["entry"]>();
+  const hrefs = new Map<string, string>();
+  for (const c of foods) {
+    const usual = usualQty(c);
+    entries.set("item:" + c.foodId, {
+      fam: "food",
+      of: c.drawing ?? { kind: c.intake ? "intake" : "meal" },
+      title: c.name,
+      ...(c.intake
+        ? { value: doseWords(c.intake.dose, c.unit, c.intake.doseName) }
+        : usual
+          ? { value: F.num(usual.value, c.unit) }
+          : {}),
+    });
+  }
+  for (const r of recipes)
+    entries.set("item:" + r.recipeId, {
+      fam: "food",
+      of: { kind: "meal" },
+      title: r.name,
+      value: "× 1",
+    });
+  for (const r of routes)
+    entries.set("item:" + r.id, {
+      fam: "train",
+      of: { kind: "trip", sub: r.mode },
+      title: r.name,
+      value:
+        r.durationMin !== null ? F.num(r.durationMin, "min") : (MODE_WORDS[r.mode] ?? ""),
+    });
+  for (const k of kindRows(alone, (key) => `/aggiungi/${key}?giorno=${at.day}`)) {
+    entries.set("kind:" + k.key, k.entry);
+    hrefs.set("kind:" + k.key, k.href);
+  }
+  const things = buildThings({
+    items: [
+      ...foods.map((c) => ({
+        id: c.foodId!,
+        name: c.name,
+        type: c.intake ? ("intake" as const) : ("food" as const),
+      })),
+      ...recipes.map((r) => ({ id: r.recipeId, name: r.name, type: "recipe" as const })),
+      ...routes.map((r) => ({ id: r.id, name: r.name, type: "route" as const })),
+    ],
+    kinds: alone.map((k) => ({ key: k.key, name: entries.get("kind:" + k.key)!.title })),
+    uses,
+  });
+  return things.map((t) => ({
+    ...t,
+    entry: entries.get(t.key)!,
+    ...(hrefs.has(t.key) ? { href: hrefs.get(t.key)! } : {}),
+  }));
+}

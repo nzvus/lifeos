@@ -86,6 +86,21 @@ describe("AddTile (PAT-109: one add tile for every add)", () => {
     expect(html.indexOf("k-kinadd", first)).toBe(-1);
   });
 
+  it("opened by the caller's tile: open at once, no «×» of its own; «+» a link when not in place", () => {
+    const html = renderToStaticMarkup(
+      <AddTile
+        results={things}
+        onPick={noop}
+        words={words}
+        onClose={noop}
+        makeHref="/aggiungi"
+      />,
+    );
+    expect(html).toContain("<b>Creatina</b>");
+    expect(html).not.toContain('aria-label="Chiudi"');
+    expect(html).toContain('href="/aggiungi"');
+  });
+
   it("one type only: no chips", () => {
     const html = renderToStaticMarkup(
       <AddTile

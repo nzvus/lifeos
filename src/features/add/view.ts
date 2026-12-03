@@ -29,20 +29,3 @@ export type AddView = {
   /** «Nuovo ingrediente · esercizio · tracker», for what the search does not find. */
   make: AddDoor[];
 };
-
-/** The one-tap rows' server actions, passed by the page (a feature never imports `app/`). */
-export type AddActs = {
-  view: (asked: {
-    giorno?: string;
-    stato?: string;
-    area?: string;
-    ora?: string;
-  }) => Promise<AddView>;
-  tick: (id: string, day: string, today: boolean) => Promise<void>;
-  water: (day: string, ml: 250 | 500, today: boolean) => Promise<void>;
-  gym: (routineId: string) => Promise<void>;
-  /** A tragitto along a percorso (ACT-18): its id, null when refused; the day redraws. */
-  trip: (routeId: string, day: string, at: number | null) => Promise<string | null>;
-  /** «Annulla» of what a tap logged. */
-  remove: (id: string) => Promise<boolean>;
-};

@@ -51,6 +51,8 @@ export function AddTile<T extends AddResult>({
   words,
   defaultOpen = false,
   busy = false,
+  onClose,
+  makeHref,
 }: {
   /** Every thing that can be added here, in the caller's order (its «Adesso»). */
   results: readonly T[];
@@ -66,8 +68,15 @@ export function AddTile<T extends AddResult>({
   defaultOpen?: boolean;
   /** A pick on its way: the results wait. */
   busy?: boolean;
+  /**
+   * Opened by the caller's own tile elsewhere (the day's «+» beside its date): the piece is
+   * always open, has no «×» of its own, and the caller's tile shuts it (it unmounts it).
+   */
+  onClose?: () => void;
+  /** Where a new one is made, when not in place: «+» is then a link (`ListHead`'s `addHref`). */
+  makeHref?: string;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const [open, setOpen] = useState(defaultOpen || onClose !== undefined);
   const [query, setQuery] = useState("");
   const [type, setType] = useState<string | null>(null);
   // shut: the same «+» tile as every list's head, in its row (VIS-110)
@@ -99,17 +108,20 @@ export function AddTile<T extends AddResult>({
         query={query}
         onQuery={setQuery}
         {...(onMake ? { onMake: (name: string) => onMake(name, type) } : {})}
+        {...(makeHref !== undefined && !onMake ? { addHref: makeHref } : {})}
         words={{ search: words.search, add: words.add, name: words.name }}
         tiles={
-          <button
-            type="button"
-            className="k-chip k-hchip"
-            aria-label={words.close}
-            aria-expanded={true}
-            onClick={shut}
-          >
-            <Glyph of={{ ui: "close" }} decorative />
-          </button>
+          onClose ? undefined : (
+            <button
+              type="button"
+              className="k-chip k-hchip"
+              aria-label={words.close}
+              aria-expanded={true}
+              onClick={shut}
+            >
+              <Glyph of={{ ui: "close" }} decorative />
+            </button>
+          )
         }
       />
       {types.length > 1 && (

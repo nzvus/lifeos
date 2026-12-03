@@ -10,20 +10,24 @@ import { readIntakeDays } from "@/core/food/catalog";
 import type { FoodChoice } from "@/core/food/choices";
 import type { Owner } from "@/core/identity/owner";
 import { doseWords } from "@/features/day/intake-words";
+import { ADD_PICK } from "../aggiungi/add-acts";
+import { readAddThings } from "./add-things";
 
 export async function readDayDock(
   db: Db,
   owner: Owner,
   at: {
     today: IsoDate;
-    /** The day is today or before: a future day has no dock. */
-    past: boolean;
+    /** The day shown: the add logs on it. */
+    date: IsoDate;
     food: boolean;
     area: string | undefined;
     choices: FoodChoice[];
   },
 ) {
-  const { today, past, food, area, choices } = at;
+  const { today, date, food, area, choices } = at;
+  // the day is today or before: a future day has no dock
+  const past = date <= today;
   // «Al volo» (FOOD-44): his most used «assunzioni», one tap each, on Oggi and Cibo.
   const intakeDays =
     food && past ? await readIntakeDays(db, owner, addDays(today, -28)) : null;
@@ -55,5 +59,15 @@ export async function readDayDock(
     dock?.off ?? [],
     // an area's Diario holds its own things only: the passi are not Cibo's
   ).filter((id) => id !== DOCK_STEPS || area !== "cibo");
-  return { dock, intakeDays, intakes, whole };
+  // the add, the dock open (PAT-99, Q-265 (a)): its things come with the page
+  const adds = {
+    ...(await readAddThings(db, owner, date, choices, dock?.pins ?? [])),
+    day: date,
+    acts: ADD_PICK,
+  };
+  // the cibi a voce's open box adds from (his §261)
+  const cibi = choices.flatMap((c) =>
+    c.foodId && !c.productId ? [{ id: c.key, name: c.name, uses: c.uses }] : [],
+  );
+  return { dock, intakeDays, intakes, whole, adds, cibi };
 }

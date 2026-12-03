@@ -5,12 +5,12 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **39** · screen components outside the kit: **96** · kit pieces: **91**
-- components that take input (a form, a field): **37**
+- routes: **39** · screen components outside the kit: **97** · kit pieces: **91**
+- components that take input (a form, a field): **36**
 - components where a quantity, a time or a date is typed: **16**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **18**
 - components with an inline `style`: **7**
-- kit pieces no screen uses: **19** · components no route reaches: **0**
+- kit pieces no screen uses: **19** · components no route reaches: **1**
 
 ## 1. Where a quantity, a time or a date is typed
 One row per component. The target is one way to type each of them (VIS-86, PAT-13, PAT-61).
@@ -41,7 +41,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
 | `app/(app)/kit/clock-sample.tsx` | 21 | ClockPicker, Field | — | 1 |
-| `app/(app)/oggi/day-page.tsx` | 801 | AreaFilter, Box, DateNav, DayCard, PageSwipe, PartsBand | 1 form | 2 |
+| `app/(app)/oggi/day-page.tsx` | 800 | AreaFilter, Box, DateNav, DayCard, PageSwipe, PartsBand | 1 form | 2 |
 
 ### features/account (5)
 | component | lines | kit pieces | by hand | routes |
@@ -52,10 +52,9 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `features/account/ThemePicker.tsx` | 56 | Field | — | 1 |
 | `features/account/TrackerForm.tsx` | 156 | Field | 4 input, 1 select, 1 form | 5 |
 
-### features/add (2)
+### features/add (1)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/add/AddHere.tsx` | 181 | Box, Find, Glyph | — | 2 |
 | `features/add/CaptureSheet.tsx` | 49 | Capture | — | 1 |
 
 ### features/day (3)
@@ -149,11 +148,11 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `features/day/DayView.tsx` | 0 | 0 | 0 | 0 | 6 | 0 |
 | `features/day/DayClose.tsx` | 0 | 0 | 0 | 0 | 4 | 0 |
 | `features/training/FinishSheet.tsx` | 0 | 0 | 0 | 0 | 4 | 1 |
-| `features/add/AddHere.tsx` | 0 | 0 | 0 | 0 | 3 | 0 |
 | `features/day/DayPlanBar.tsx` | 0 | 0 | 0 | 0 | 2 | 3 |
 | `features/day/WeatherCard.tsx` | 0 | 0 | 0 | 0 | 2 | 2 |
 | `app/(app)/kit/listhead-sample.tsx` | 0 | 0 | 0 | 0 | 1 | 0 |
 | `features/account/SignOut.tsx` | 0 | 0 | 0 | 0 | 1 | 0 |
+| `features/add/AddHere.tsx` | 0 | 0 | 0 | 0 | 1 | 0 |
 | `features/day/OpenBox.tsx` | 0 | 0 | 0 | 0 | 1 | 0 |
 | `features/day/Timeline.tsx` | 0 | 0 | 0 | 0 | 1 | 0 |
 | `features/library/MakeInPlace.tsx` | 0 | 0 | 0 | 0 | 1 | 0 |
@@ -171,8 +170,8 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Field` | 18 | app/(app)/kit/clock-sample.tsx, features/account/SettingsForm.tsx, features/account/ThemePicker.tsx … (18) |
 | `List` | 12 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (12) |
 | `Glyph` | 11 | app/(app)/kit/listhead-sample.tsx, features/add/AddHere.tsx, features/day/DayView.tsx … (11) |
-| `Find` | 9 | features/add/AddHere.tsx, features/day/EntryRow.tsx, features/food/FoodSearch.tsx … (9) |
 | `PlanBox` | 9 | app/(app)/[area]/elenco/shelves.tsx, app/(app)/kit/andamento-sample.tsx, features/day/EntryRow.tsx … (9) |
+| `Find` | 8 | features/day/EntryRow.tsx, features/food/FoodSearch.tsx, features/gallery/Pieces.tsx … (8) |
 | `AreaFilter` | 6 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (6) |
 | `FactRow` | 5 | app/(app)/kit/choice-sample.tsx, app/(app)/kit/edit-sections.tsx, app/(app)/kit/live-sample.tsx … (5) |
 | `InfoTile` | 5 | app/(app)/kit/edit-sections.tsx, features/library/Library.tsx, features/library/ShelfList.tsx … (5) |
@@ -186,6 +185,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `ObjectActions` | 3 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx, features/objects/ObjectView.tsx |
 | `ObjectForm` | 3 | features/gallery/Pieces.tsx, features/library/PantryActions.tsx, features/objects/NewObjectForm.tsx |
 | `SortChips` | 3 | features/gallery/Pieces.tsx, features/library/Library.tsx, features/library/ShelfList.tsx |
+| `AddTile` | 2 | app/(app)/kit/addtile-sample.tsx, features/add/AddThings.tsx |
 | `BarcodeBand` | 2 | app/(app)/kit/barcode-sample.tsx, features/library/code-band.tsx |
 | `Capture` | 2 | features/add/CaptureSheet.tsx, features/gallery/Pieces.tsx |
 | `Chart` | 2 | app/(app)/[area]/andamento/[tracker]/page.tsx, app/(app)/kit/page.tsx |
@@ -209,7 +209,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `RangeNav` | 2 | app/(app)/[area]/andamento/[tracker]/page.tsx, app/(app)/oggi/andamento/page.tsx |
 | `StepTiles` | 2 | app/(app)/kit/live-sample.tsx, features/training/Gym.tsx |
 | `Unknown` | 2 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx |
-| `AddTile` | 1 | app/(app)/kit/addtile-sample.tsx |
 | `Andamento` | 1 | app/(app)/kit/andamento-sample.tsx |
 | `ContextLine` | 1 | features/gallery/Pieces.tsx |
 | `Cube` | 1 | app/(app)/kit/andamento-sample.tsx |
@@ -266,7 +265,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/` | — | redirect | 0 | 0 |
 | `/(.)aggiungi` | — | slot of ⊕'s sheet | 0 | 0 |
 | `/[...rest]` | — | slot | 0 | 0 |
-| `/[area]/[[...day]]` | rifinita | Oggi of an area; his «vanno bene» 20 Nov; H3 sonno · pesata · acqua still to do | 10 | 4 |
+| `/[area]/[[...day]]` | rifinita | Oggi of an area; his «vanno bene» 20 Nov; H3 sonno · pesata · acqua still to do | 10 | 3 |
 | `/[area]/[type]/[id]` | in parte | the ingrediente's and pasto's box redone (#374, #378); other types old | 33 | 16 |
 | `/[area]/[type]/[id]/componi` | vecchia | the composer of 12 Nov | 20 | 13 |
 | `/[area]/andamento` | vecchia | — | 2 | 0 |
@@ -287,7 +286,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/aggiungi/spesa` | vecchia | — | 1 | 1 |
 | `/kit` | — | the gallery (PAT-94) | 20 | 2 |
 | `/kit/oggetto` | — | the gallery | 1 | 0 |
-| `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 10 | 4 |
+| `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 10 | 3 |
 | `/oggi/[type]/[id]` | in parte | as /[area]/[type]/[id] | 33 | 16 |
 | `/oggi/[type]/[id]/componi` | vecchia | the composer | 20 | 13 |
 | `/oggi/andamento` | vecchia | — | 1 | 0 |
@@ -308,4 +307,4 @@ Pages: **5** rifinite · **2** in parte · **23** vecchie.
 ## 6. Components no route reaches
 Candidates to delete, each to be checked (a test, the gallery or a dynamic import may still use it).
 
-None.
+- `features/add/AddHere.tsx` (61 lines)

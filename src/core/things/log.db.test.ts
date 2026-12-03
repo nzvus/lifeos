@@ -277,6 +277,25 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
     expect(later.id).not.toBe(one.id);
   });
 
+  it("a spot later today is previsto, now or before fatto (MOD-15, PAT-60)", async () => {
+    const later = await logThing(
+      db,
+      a,
+      { key: "item:" + creatina, day: "2026-12-03", minute: 20 * 60 },
+      ctx,
+    );
+    if (!later.ok) throw new Error(later.refused);
+    expect((await voce(later.id)).e.status).toBe("planned");
+    const before = await logThing(
+      db,
+      a,
+      { key: "item:" + creatina, day: "2026-12-03", minute: 8 * 60 },
+      ctx,
+    );
+    if (!before.ok) throw new Error(before.refused);
+    expect((await voce(before.id)).e.status).toBe("done");
+  });
+
   it("refuses a day to come, an unknown thing, a bad amount", async () => {
     const ask = { key: "kind:water", day: "2026-12-03", minute: null };
     expect(await logThing(db, a, { ...ask, day: "2026-12-04" }, ctx)).toEqual({

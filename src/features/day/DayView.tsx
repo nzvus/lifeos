@@ -40,8 +40,7 @@ import { Timeline, type Part } from "./Timeline";
 import { mealRoleAt, type RoleBounds } from "@/core/kinds/registry";
 import { MEAL_ROLE_WORDS } from "./words";
 import { WaterRow, type Water } from "./WaterRow";
-import { AddPanel } from "@/features/add/AddHere";
-import type { AddActs } from "@/features/add/view";
+import { AddThings } from "@/features/add/AddThings";
 
 type Row = BoxEntry & {
   id: string;
@@ -126,8 +125,8 @@ export function DayView({
   brands = {},
   add,
 }: {
-  /** The add in place on an empty time (Q-58 (a)): the page's actions. */
-  add?: AddActs;
+  /** The add in place on an empty time (Q-58 (a)): the things the page brought (Q-265 (a)). */
+  add?: Omit<Parameters<typeof AddThings>[0], "onClose" | "rankAt" | "at">;
   /** The cibi to add to a voce from its open box (his §261). */
   cibi?: readonly FindItem[];
   /** Each cibo's marche and their packs, by cibo id: a line's drop-down (Q-238 (a)). */
@@ -446,12 +445,8 @@ export function DayView({
             what: "+ aggiungi",
             ...(add
               ? {
-                  panel: (
-                    <AddPanel
-                      acts={add}
-                      asked={{ giorno: clock.date, stato: st, ora: F.time(mid % 1440) }}
-                    />
-                  ),
+                  // ranked and logged at the empty time's minute
+                  panel: <AddThings {...add} rankAt={mid % 1440} at={mid} />,
                 }
               : { href: `/aggiungi?giorno=${clock.date}&stato=${st}` }),
           }

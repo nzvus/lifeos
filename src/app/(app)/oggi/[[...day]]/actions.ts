@@ -32,7 +32,8 @@ import { logicalDay } from "@/core/engines/time";
 import { recomputeWeekTargets } from "@/core/energy";
 import { lineOnBrand, readFoodChoices, readRecipeChoices } from "@/core/food/catalog";
 import { weighed, type FoodChoice } from "@/core/food/choices";
-import { itemKey, kindKey, logThing, type LogAsk } from "@/core/things";
+import { itemKey, kindKey, logThing, type LogAsk, type Logged } from "@/core/things";
+import type { Picked } from "@/features/add/things-view";
 import { saveDock, type Dock } from "@/core/account/dock";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -361,17 +362,44 @@ async function logHere(
   ask: LogAsk,
   only?: (choices: readonly FoodChoice[]) => boolean,
 ): Promise<string | null> {
+  const r = await logged(ask, only);
+  return r.ok ? r.id : null;
+}
+
+async function logged(
+  ask: LogAsk,
+  only?: (choices: readonly FoodChoice[]) => boolean,
+): Promise<Logged> {
   const at = await loggingDay(ask.day);
-  if (!at) return null;
+  if (!at) return { ok: false, refused: "future" };
   const { owner, db, clock, now, today } = at;
   const item = ask.key.startsWith("item:");
   const choices = item ? await readFoodChoices(db, owner, today) : [];
-  if (only && !only(choices)) return null;
+  if (only && !only(choices)) return { ok: false, refused: "unknown" };
   const recipes = item ? await readRecipeChoices(db, owner, today, choices) : [];
   const r = await logThing(db, owner, ask, { clock, now, today, choices, recipes });
-  if (!r.ok) return null;
-  revalidatePath("/", "layout");
-  return r.id;
+  if (r.ok) revalidatePath("/", "layout");
+  return r;
+}
+
+const THING = /^(item:[0-9a-f-]{36}|kind:[a-z_]{1,40})$/i;
+
+/**
+ * A pick in the add (PAT-109, PAT-60; Q-265 (a)): the thing logged by the one verb at the spot's
+ * minute (none: now), its id for «Annulla», or why not — the add then opens its form.
+ */
+export async function logPick(
+  key: string,
+  day: string,
+  minute: number | null,
+): Promise<Picked> {
+  if (typeof key !== "string" || !THING.test(key) || !ISO.test(day))
+    return { refused: "unknown" };
+  // the day's minute: past 24:00 for the night (`dayMinute`)
+  if (minute !== null && !(Number.isInteger(minute) && minute >= 0 && minute < 2880))
+    return { refused: "invalid" };
+  const r = await logged({ key, day, minute });
+  return r.ok ? { id: r.id } : { refused: r.refused };
 }
 
 /** «Ricalcola»: this week's automatic targets made again (core/energy; a v1 check-in stays). */

@@ -12,5 +12,16 @@ export const add = {
     all: "Tutti i tipi",
     trip: "tragitto",
     failed: "Non è stato salvato. Riprova.",
+    logged: "aggiunto",
+    name: "Nome del nuovo",
+    none: "Niente con questo nome",
+    /** The type chips (PAT-43), the glossary's words (product.md §3). */
+    types: {
+      food: "Ingredienti",
+      intake: "Assunzioni",
+      recipe: "Pasti salvati",
+      route: "Percorsi",
+      kind: "Voci",
+    },
   },
 } as const;

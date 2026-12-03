@@ -51,7 +51,7 @@ import { common } from "@/i18n/common";
 import { dayReadings, withStep } from "@/features/day/readings";
 import { takenOn } from "@/core/food/taken";
 import { startGym } from "../palestra/actions";
-import { ADD_ACTS, AddHead, AddHeadTile } from "../aggiungi/add-acts";
+import { AddHead, AddHeadTile } from "../aggiungi/add-acts";
 import {
   readGoals,
   readNumberFields,
@@ -516,16 +516,15 @@ export async function DayPage({
   const untimed = day.untimed.filter(notWater).map(row);
   const drinks = items.filter((i) => i.kind.key === "water" && i.status === "done");
   const lastDrink = Math.max(-1, ...drinks.map((i) => i.minute ?? -1));
-  // the dock (PAT-99): what it holds whole; what is done for the day leaves it below
+  // the dock (PAT-99) and the add it is, shut (Q-265 (a)); what is done for the day leaves it
   const {
     dock,
     intakeDays,
     intakes,
     whole: dockWhole,
-  } = await readDayDock(db, owner, { today, past: date <= today, food, area, choices });
-  const cibi = choices.flatMap((c) =>
-    c.foodId && !c.productId ? [{ id: c.key, name: c.name, uses: c.uses }] : [],
-  );
+    adds,
+    cibi,
+  } = await readDayDock(db, owner, { today, date, food, area, choices });
   // the marche and packs of the cibi on this day's lines: each line's drop-down (Q-238 (a))
   const onDay = new Set(items.flatMap((i) => i.lines.flatMap((l) => l.itemId ?? [])));
   const marche = choices.filter((c) => c.productId && c.foodId && onDay.has(c.foodId));
@@ -599,7 +598,7 @@ export async function DayPage({
   return (
     <main className="k-page has-bd">
       {/* The day is the title, «+» beside it adds in place (Q-58 (a)); an area: its chips (PAT-95) */}
-      <AddHead acts={ADD_ACTS} asked={{ giorno: date, ...(area !== "oggi" && { area }) }}>
+      <AddHead add={{ ...adds, at: null }}>
         <section className="k-block g3 k-top">
           <DateNav
             day={date}
@@ -719,7 +718,7 @@ export async function DayPage({
           <p className="k-empty k-meta">Niente in questa giornata.</p>
         ) : (
           <DayView
-            add={ADD_ACTS}
+            add={adds}
             actions={{
               changeStatus,
               swapTime,
