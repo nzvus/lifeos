@@ -20,7 +20,7 @@ now; the spec's 84 «formato» are renamed when this delta is merged (task 6).
   · kcal, not a box in a box (his «yc» on Q-272 (a), VIS-04). The same piece in the Elenco's head, the dock open (PAT-99), a
   pasto's righe, a marca's confezioni, and the gym's row of esercizi when its change comes
   (W-34). [his §8; Q-130 (a), Q-131 (a)] Kit: ◐ `AddTile` on Oggi (an empty time, the dock open,
-  a pasto's righe; 3 Dec); the Elenco's head, a marca's confezioni and the gym still to swap.
+  a pasto's righe; 3 Dec); the Elenco's head is the same `ListHead`, the add drawn in its look (Q-274 (a)); a marca's confezioni and the gym still to swap.
 - **ATT-161** | OBJ-22 | presa a dosi, la dose e il suo nome («1 capsula · 7,2 g», «3,4 g») |
   food.intake, food.dose, food.doseName | done, amount | yes/no, name | word | 0 | — | ◐ |
   FD-64, his «yc» on Q-132 (a) and Q-145 (a) — a tile on the ingrediente's box: the mark,

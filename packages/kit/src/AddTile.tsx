@@ -10,11 +10,14 @@
  * the caller's (PAT-60: it logs). «+ Nuovo» sits at the head, not as the last result: no action
  * at a list's end (VIS-110), as every list's head (W-21). The kit knows no type (PAT-81): the
  * results, the chips, the words and the calls are the caller's. Extracted from the add on Oggi
- * (`AddPanel`), the Elenco's heads (`ListHead`, `SortChips`) and `Find` (proposal §12, S3).
+ * (`AddPanel`), the Elenco's heads (`ListHead`, `SortChips`) and `Find` (proposal §12, S3). Its
+ * look is the Elenco's list (his «yc» on Q-274 (a)): 12 px between head, chips and results, and
+ * «nothing found» a tile (rule 04); the Elenco keeps its own head, the same `ListHead`.
  */
 import { useState, type ReactNode } from "react";
 import { fold, matchScore, type Findable } from "./find";
 import { Glyph } from "./Glyph";
+import { InfoTile } from "./InfoTile";
 import { List } from "./List";
 import { ListHead } from "./ListHead";
 
@@ -103,7 +106,7 @@ export function AddTile<T extends AddResult>({
     setType(null);
   };
   return (
-    <section className="k-stack g2 k-addtile" aria-label={words.add}>
+    <section className="k-stack g3 k-addtile" aria-label={words.add}>
       <ListHead
         query={query}
         onQuery={setQuery}
@@ -140,7 +143,7 @@ export function AddTile<T extends AddResult>({
         </div>
       )}
       {shown.length === 0 ? (
-        <p className="k-meta">{words.none}</p>
+        <InfoTile text={words.none} />
       ) : (
         <List key={query + "|" + (type ?? "")} label={words.add}>
           {shown.map((r) => (

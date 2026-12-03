@@ -113,4 +113,12 @@ describe("AddTile (PAT-109: one add tile for every add)", () => {
     );
     expect(html).not.toContain(">Cibi<");
   });
+
+  it("nothing found: a tile, as the Elenco's list, 12 px between parts (Q-274 (a), rule 04)", () => {
+    const html = renderToStaticMarkup(
+      <AddTile results={[]} onPick={noop} words={words} defaultOpen />,
+    );
+    expect(html).toContain('<p class="k-infotile">Niente</p>');
+    expect(html).toContain('class="k-stack g3 k-addtile"');
+  });
 });

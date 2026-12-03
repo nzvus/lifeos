@@ -10,7 +10,7 @@ const WORDS = {
   search: "Cerca tra 5 cose",
   name: "Nome del nuovo",
   close: "Chiudi",
-  none: "Niente con questo nome",
+  none: "Nessun risultato con queste parole.",
 };
 const TYPES = [
   { key: "intake", label: "Assunzioni" },

@@ -434,7 +434,8 @@ Seen on his 30 Nov (BACKLOG, with the undo). Next: S6, the forms deleted (Q-178 
 `ListHead` and `List`, the same head the add opens to; the rest is what a list needs (always open,
 the sort band, a tap opens the box, `listRows`' filter, `MakeInPlace`'s checks). A swap by name
 would give `AddTile` six knobs. Two looks differ: gaps 12 | 8 px, «nothing found» a tile | a line.
-Nothing built: his to answer, Q-274 (BACKLOG).
+Nothing built: his to answer, Q-274 (BACKLOG). **His «yc» → Q-274 (a), built:** the add in the
+Elenco's look (12 px, «nothing found» its tile and words); S5 done. Next: S6.
 
 **Taps (his most added, proposal §2):** a pasto salvato today 3 taps and 2 page loads → «+», the
 pasto: 2 taps, 0 loads, its box open to change (66 of 110 were changed); an assunzione and the
