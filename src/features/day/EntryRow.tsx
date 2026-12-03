@@ -78,6 +78,7 @@ export function EntryRow({
   onAddLine,
   onRemoveLine,
   cibi = [],
+  rankAt,
   brands = {},
   onBrand,
 }: {
@@ -140,6 +141,8 @@ export function EntryRow({
   cibi?: readonly (Pick<Thing, "key" | "id" | "name" | "type" | "uses"> & {
     entry: BoxEntry;
   })[];
+  /** The minute its cibi are ranked for: its own time; none, now. */
+  rankAt?: number;
   /** Each cibo's marche and packs; a line on another (Q-238 (a)): answers a refusal, or null. */
   brands?: Brands;
   onBrand?: (
@@ -481,7 +484,8 @@ export function EntryRow({
                             <AddTile
                               results={rankNow(
                                 cibi,
-                                new Date().getHours() * 60 + new Date().getMinutes(),
+                                rankAt ??
+                                  new Date().getHours() * 60 + new Date().getMinutes(),
                               ).map((t) => ({
                                 id: t.key,
                                 name: t.name,

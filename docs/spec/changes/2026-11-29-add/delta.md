@@ -16,10 +16,11 @@ now; the spec's 84 «formato» are renamed when this delta is merged (task 6).
   with the result tiles under it — each result the type's own closed box (PAT-30), the
   type chips above them when more than one type can come (PAT-43), sorted «Adesso» first
   (PAT-42); the last result «+ Nuovo …» makes the thing in place (PAT-11). A tap on a
-  result adds it (PAT-60). The same piece in the Elenco's head, the dock open (PAT-99), a
+  result adds it (PAT-60); inside a box (a pasto's righe) a result is the riga's own row, name
+  · kcal, not a box in a box (his «yc» on Q-272 (a), VIS-04). The same piece in the Elenco's head, the dock open (PAT-99), a
   pasto's righe, a marca's confezioni, and the gym's row of esercizi when its change comes
-  (W-34). [his §8; Q-130 (a), Q-131 (a)] Kit: ◐ `AddTile` in the gallery (S3, 3 Dec), no
-  caller yet (S5).
+  (W-34). [his §8; Q-130 (a), Q-131 (a)] Kit: ◐ `AddTile` on Oggi (an empty time, the dock open,
+  a pasto's righe; 3 Dec); the Elenco's head, a marca's confezioni and the gym still to swap.
 - **ATT-161** | OBJ-22 | presa a dosi, la dose e il suo nome («1 capsula · 7,2 g», «3,4 g») |
   food.intake, food.dose, food.doseName | done, amount | yes/no, name | word | 0 | — | ◐ |
   FD-64, his «yc» on Q-132 (a) and Q-145 (a) — a tile on the ingrediente's box: the mark,

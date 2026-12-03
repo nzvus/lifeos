@@ -20,7 +20,7 @@ git history, its export files still load through `core/convert` (DT-40).
   `features/places.ts`), with a chip only where it has a type to show
   (`features/area-chips.ts`). What he does not use is **put away** in the registry (`away`
   on a kind or a catalog type: money, pantry, his own trackers…): kept, offered nowhere. No ⊕: adding is in place on Oggi
-  (`features/add/AddHere`, PAT-100). A thing is one Box, drawn from data through one door
+  (`features/add/AddThings` in the dock open, an empty time and a pasto's righe; PAT-100, PAT-109). A thing is one Box, drawn from data through one door
   (`features/box` `planBox`, PAT-108), the same on Oggi and in the Elenco; a voce is opened
   and edited there, never on a page of its own.
 - **Old and new together (29 Nov):** 5 pages are current (Oggi, an area's Oggi, the two

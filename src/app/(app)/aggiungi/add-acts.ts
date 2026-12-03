@@ -8,5 +8,3 @@ import type { AddPick } from "@/features/add/AddThings";
 
 /** The instant add's pick (Q-265 (a)): the one verb, and «Annulla». */
 export const ADD_PICK: AddPick = { pick: logPick, remove: removeEntry };
-
-export { AddHead, AddHeadTile } from "@/features/add/AddHere";

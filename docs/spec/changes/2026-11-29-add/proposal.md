@@ -426,6 +426,9 @@ dock's «+» had no frame (an empty `--kin`); the pasto's «+» did nothing (now
 His to answer: Q-272 (inside a box, a result as the riga's row, not a box in a box — both drawn),
 Q-273 (the head's «+» goes, Q-131 (a)). Left for the build: the pasto's results ranked for its own
 minute, not the clock's. Then S6.
+**His «yc» on Q-272 (a), Q-273 (a), 3 Dec, built:** the riga's row inside a pasto (as drawn), ranked
+at the pasto's minute; the «+» beside the date deleted (`AddHere.tsx`), the dock's «+» the one door.
+Seen on his 30 Nov (BACKLOG, with the undo). Next: S6, the forms deleted (Q-178 (a)).
 
 **Taps (his most added, proposal §2):** a pasto salvato today 3 taps and 2 page loads → «+», the
 pasto: 2 taps, 0 loads, its box open to change (66 of 110 were changed); an assunzione and the

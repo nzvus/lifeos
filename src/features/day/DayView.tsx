@@ -300,8 +300,10 @@ export function DayView({
     return null;
   };
   // what an open voce changes in place, the same on the timed and the untimed rows
-  const lineEdits = (r: Row) => ({
+  const lineEdits = (r: Row & { minute?: number }) => ({
     cibi,
+    // its cibi ranked for its own time, an untimed voce for now
+    ...(r.minute !== undefined ? { rankAt: r.minute % 1440 } : {}),
     ...(actions.addLine && actions.removeLine
       ? {
           onAddLine: (k: string, n: string) => addTo(r, k, n),
