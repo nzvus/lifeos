@@ -18,6 +18,9 @@
    (`fav`), seeded with the dock's pins. Tests cite MOD-66, MOD-67.
 4. [x] **Kit `Collection`** (head · one band · rows), gallery entry `/kit` and its photo; no caller
    swapped. Test cites PAT-110. *(+ PAT-111's piece, so stop B can show a marca held.)*
+   Places: (a) composed from `ListHead`, `SortChips`'s band, `AddTile`'s chips and results, `List`,
+   `InfoTile`; `ChoiceList` for the 7 `<select>`; none swapped here. (b) his Q-286 (a), Q-288 (a),
+   his 3 Dec on PAT-111. (c) nothing leaves his screen (gallery only).
    Done 3 Dec: `packages/kit/src/Collection.tsx` (`pickSort`, `pickChip`: chips of one `group`
    are one choice, the others add up; `picked`/`onPicked` for Q-288's kept picks) and
    `ChoiceList.tsx` (PAT-111: a column of 44 px tiles, the current one marked, 10 then «+10»,
@@ -27,7 +30,7 @@
    128 px tall), options 32 px (now 44), the price on the marked tile (now its ink).
    **For stop B (not fixed, his pick Q-286 (a) put filters first):** at 320 with 3 filter chips
    the sort key that is on starts at the band's edge, half hidden.
-5. [ ] **Stop B**: `Collection` in the Elenco's cibi, the add on Oggi, a pasto's righe and a riga's marca held (PAT-111), on his
+5. [ ] *(photos shown 3 Dec, proposal §11; waits for his word and Q-290)* **Stop B**: `Collection` in the Elenco's cibi, the add on Oggi, a pasto's righe and a riga's marca held (PAT-111), on his
    30 Nov, 390 · 360 · 320, before | after; his word.
 6. [ ] Every place swapped (`Find`, `AddTile`'s inside, the Elenco's head, `KinRows`, `MergeSheet`,
    the composers, the gym's add); the 7 `<select>` (PAT-111); kept picks (`lists.<place>`); the dead copies deleted; Q-267 (a)'s

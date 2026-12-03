@@ -189,6 +189,15 @@ espandere», «never a row of chips that breaks the layout» — so not chips: t
 a column of the app's tiles opened in place under the field (10, «+10», search past 10). Both his
 words kept: a drop-down (15 Nov), in the app's style (3 Dec). Undo: write «keep the system list» here.
 
+## 11. Stop B (3 Dec, his «go»): the four places on his 30 Nov
+Built on branch `one-collection-stopb` (shown, not merged): the Elenco's list, the add on Oggi and
+in a pasto's righe on `Collection`; a riga's marca held opens `ChoiceList` under the riga. Photos
+before | after at 390 · 360 · 320: `LIFEOS/review/2026-12-03/slice4/index.html`. Seen: «brocoli»
+finds «Broccoli surgelati» (before: nothing); the add's «Adesso» order the same row for row; the
+marca's tiles 44 px, the current marked. Fixed before showing: the list was inside the riga's
+swipe (the «Togli» underlay would span it). Not a defect: a «saltato» pasto is faded whole, its
+drop-down too. Asked: **Q-290** (BACKLOG) — with filters first the key on is off the band at 360.
+
 ## 8. Not in this change
 The rail (time), the charts' series, a voto's criteria, the forms (Q-178), the gym's screen
 (W-34), Andamento and Obiettivi's pinned series (step 9; they read the preferito once built).
