@@ -468,6 +468,12 @@ link to `/aggiungi` left on that day. Kit: `PlanAction`'s «log» icon allowed o
 **His «yc» on Q-275…Q-278 (a), 3 Dec.** Q-276 (a) not built: its premise failed (Q-279) — the day box
 changes numbers, time, righe and delete only; `/voce/<id>` is the only place for a pesata's yes/no,
 a sonno's times, a spesa's shop, a drink's delete. Q-277, Q-278: a round of photos first.
+**Q-277 round, 3 Dec (his «go Q-277 round»):** drawn on the real app (`review/2026-12-03/q277/`,
+code kept as `scratch.diff`): `logStima` (one riga, no cibo, confidence 0.6, at the spot's minute),
+`makeStima` wired to `AddTile`'s `onMake`; the new voce's box opens (pending `open`); a stima's
+kcal, proteine, carboidrati, grassi are tiles typed in place (`setStimaNum`, slot `label`), the
+kcal a field at once; with all four it is the pasto's box (`stimaWaits`), misure typed in place
+(MealBox `save`). Before: «+» left for `/aggiungi`, the name lost. Asked: Q-280, Q-281.
 
 **Taps (his most added, proposal §2):** a pasto salvato today 3 taps and 2 page loads → «+», the
 pasto: 2 taps, 0 loads, its box open to change (66 of 110 were changed); an assunzione and the
