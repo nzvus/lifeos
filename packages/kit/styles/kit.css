@@ -7671,6 +7671,11 @@ a.k-head.k-namego {
   margin: 0;
   border-radius: var(--r-control);
 }
+/* the add shut (PAT-109): its «+» alone fills the row, as «+10» spans its list (rule 04) */
+.k-listhead > .k-hrow > .k-kinadd.k-addshut {
+  flex: 1 1 auto;
+  width: auto;
+}
 .k-listhead > .k-hrow > .k-kinnew {
   flex: 1 1 auto;
   min-width: 0;
