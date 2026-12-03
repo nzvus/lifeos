@@ -10,16 +10,6 @@
       "edges": 52,
       "siblings": 1
     },
-    "/aggiungi": {
-      "overflow": 0,
-      "targets": 34,
-      "small": 0,
-      "primary": 0,
-      "longLists": 0,
-      "offScale": 2,
-      "edges": 5,
-      "siblings": 0
-    },
     "/aggiungi/pasto": {
       "overflow": 0,
       "targets": 35,
@@ -142,8 +132,6 @@
   },
   "tasks": {
     "acqua": 0,
-    "pasto": 0,
-    "peso": 0,
     "palestra": 0,
     "fatto": null
   }

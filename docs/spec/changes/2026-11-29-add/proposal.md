@@ -497,6 +497,28 @@ carry the micro (`review/2026-12-03/q283/`, `scratch.diff`). **His «yc»: built
 has 3 blocchi, all schede: 0 Piano pasto rows. On today a pasto blocco is already a previsto voce
 with its tick (`writeDayPlan`), but a saved estimate; on a day to come a tick cannot log (`future`).
 **His «yc» on Q-284 (a), built:** no tick; the row opens its pasto salvato's page, `LOG_FLOW.meal` gone. Next: S6b.
+**S6b, planned 3 Dec (his «go S6b»).** Read: Q-279 (a); `kindRegistry().all` printed (each kind's
+fields); `setEntryNum` (the box takes number, integer, scale only), `EntrySheet` (it also edits the
+note); his export (14 of 833 voci have a note; 0 voci of his own kinds); grep of `"/aggiungi`,
+`"/voce/` and the importers of each file under `aggiungi/`. **Found:** (1) Q-279 (a) moves almost
+nothing: only measurements, stock_count, nap, chore, journal have no field the box cannot change,
+and every voce has a note no box changes (a journal *is* its note); his data has 2 journal voci and
+none of the rest — asked as Q-285, nothing built for `?apri=`. (2) The old Aggiungi page (`/aggiungi`,
+`CaptureSheet`, intercepted over every page by `@capture`) has no door left but the back links of the
+forms that stay and the gallery's sample: `AddThings`' fallback to it is dead (the dock always gives
+`make`, `ADD_PICK`). Each thing it offers has another door: a pasto, a cibo, an assunzione, water,
+a kind (the dock's add; a refused kind its `/aggiungi/<kind>`), a sessione (Palestra), a spesa
+(Soldi «+ Spesa»), a new cibo or esercizio (the Elenco's «+»), a previsto (its box's tick).
+**Plan, slice S6b-1 (no new look; Q-178 (a)):** delete `aggiungi/page.tsx`, its `loading.tsx`,
+`add-data.ts`, `rank-actions.ts`, the `@capture` slot, `features/add` `CaptureSheet`, `view`,
+`search`, `rank` and their tests; the forms' «‹» go to Oggi's day; the gallery sample to Oggi;
+`ui-check` drops `/aggiungi`. Kept: `/aggiungi/<kind>` (Q-275 (a)), `/aggiungi/pasto` and the food
+`Composer` (the voce page opens a meal there, Q-279), the assunzione, attività and spesa forms.
+**S6b-1 built, 3 Dec:** the old page, its slot and its pieces deleted (13 files); the forms' «‹» say
+«Oggi» and go to the day; `ui-check` drops `/aggiungi` and its two tasks (pasto, peso: both now the
+dock's); `lint-baseline` −11 (no-type-key-compare 10, no-raw-form 1); an old `/aggiungi?giorno=` address
+goes to that day (a 6-line redirect). **Seen locally, 360:** Oggi as before; `/aggiungi?giorno=2026-11-30`
+→ `/oggi/2026-11-30`; assunzione, attività, spesa, pasto, sonno each go back to the day (clicked once). Waiting: Q-285. Then: the forms left go in step 6.
 
 **Taps (his most added, proposal §2):** a pasto salvato today 3 taps and 2 page loads → «+», the
 pasto: 2 taps, 0 loads, its box open to change (66 of 110 were changed); an assunzione and the

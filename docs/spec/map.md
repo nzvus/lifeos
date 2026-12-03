@@ -5,8 +5,8 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **39** · screen components outside the kit: **98** · kit pieces: **91**
-- components that take input (a form, a field): **35**
+- routes: **37** · screen components outside the kit: **97** · kit pieces: **91**
+- components that take input (a form, a field): **34**
 - components where a quantity, a time or a date is typed: **16**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **18**
 - components with an inline `style`: **7**
@@ -52,11 +52,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `features/account/ThemePicker.tsx` | 56 | Field | — | 1 |
 | `features/account/TrackerForm.tsx` | 156 | Field | 4 input, 1 select, 1 form | 5 |
 
-### features/add (1)
-| component | lines | kit pieces | by hand | routes |
-|---|---|---|---|---|
-| `features/add/CaptureSheet.tsx` | 49 | Capture | — | 1 |
-
 ### features/day (2)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
@@ -66,7 +61,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ### features/food (6)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/food/Composer.tsx` | 751 | Box, Field, Nutrients, PageHeader | 6 input | 7 |
+| `features/food/Composer.tsx` | 749 | Box, Field, Nutrients, PageHeader | 6 input | 7 |
 | `features/food/EstimateFields.tsx` | 81 | Field | — | 7 |
 | `features/food/FoodSearch.tsx` | 137 | Find, Glyph | — | 7 |
 | `features/food/IntakeForm.tsx` | 124 | Field, PageHeader | 1 form | 1 |
@@ -164,7 +159,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ## 4. The kit's pieces and who uses them
 | piece | used by (files) | where |
 |---|---|---|
-| `Box` | 28 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (28) |
+| `Box` | 27 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (27) |
 | `PageHeader` | 26 | app/(app)/[area]/[type]/[id]/new-forms.tsx, app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx … (26) |
 | `Field` | 18 | app/(app)/kit/clock-sample.tsx, features/account/SettingsForm.tsx, features/account/ThemePicker.tsx … (18) |
 | `List` | 12 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (12) |
@@ -186,7 +181,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `ObjectForm` | 3 | features/gallery/Pieces.tsx, features/library/PantryActions.tsx, features/objects/NewObjectForm.tsx |
 | `SortChips` | 3 | features/gallery/Pieces.tsx, features/library/Library.tsx, features/library/ShelfList.tsx |
 | `BarcodeBand` | 2 | app/(app)/kit/barcode-sample.tsx, features/library/code-band.tsx |
-| `Capture` | 2 | features/add/CaptureSheet.tsx, features/gallery/Pieces.tsx |
 | `Chart` | 2 | app/(app)/[area]/andamento/[tracker]/page.tsx, app/(app)/kit/page.tsx |
 | `ClockKey` | 2 | app/(app)/kit/live-sample.tsx, features/training/Gym.tsx |
 | `ClockPicker` | 2 | app/(app)/kit/clock-sample.tsx, features/day/EntryRow.tsx |
@@ -209,6 +203,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `StepTiles` | 2 | app/(app)/kit/live-sample.tsx, features/training/Gym.tsx |
 | `Unknown` | 2 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx |
 | `Andamento` | 1 | app/(app)/kit/andamento-sample.tsx |
+| `Capture` | 1 | features/gallery/Pieces.tsx |
 | `ContextLine` | 1 | features/gallery/Pieces.tsx |
 | `Cube` | 1 | app/(app)/kit/andamento-sample.tsx |
 | `DateNav` | 1 | app/(app)/oggi/day-page.tsx |
@@ -262,8 +257,6 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | route | state | note | screen files reached | of which take input |
 |---|---|---|---|---|
 | `/` | — | redirect | 0 | 0 |
-| `/(.)aggiungi` | — | slot of ⊕'s sheet | 0 | 0 |
-| `/[...rest]` | — | slot | 0 | 0 |
 | `/[area]/[[...day]]` | rifinita | Oggi of an area; his «vanno bene» 20 Nov; H3 sonno · pesata · acqua still to do | 11 | 2 |
 | `/[area]/[type]/[id]` | in parte | the ingrediente's and pasto's box redone (#374, #378); other types old | 34 | 16 |
 | `/[area]/[type]/[id]/componi` | vecchia | the composer of 12 Nov | 20 | 13 |
@@ -276,7 +269,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/[area]/percorso/nuovo` | ? | — | 1 | 1 |
 | `/[area]/piano` | vecchia | Piano = a day of Oggi in the future (§32) | 1 | 0 |
 | `/[area]/sessione/[id]` | vecchia | the gym running; tasks E (§59) | 2 | 1 |
-| `/aggiungi` | vecchia | ⊕'s sheet; PAT-60 one grammar not yet | 1 | 1 |
+| `/aggiungi` | vecchia | ⊕'s sheet; PAT-60 one grammar not yet | 0 | 0 |
 | `/aggiungi/[kind]` | vecchia | — | 1 | 1 |
 | `/aggiungi/assunzione` | vecchia | the assunzioni: talk first (§236) | 0 | 0 |
 | `/aggiungi/assunzione/nuova` | vecchia | §236 | 1 | 1 |

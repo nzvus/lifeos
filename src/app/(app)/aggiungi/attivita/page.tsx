@@ -28,7 +28,7 @@ export default async function ActivityPage({
     choices.find((c) => c.name.toLowerCase() === "corsa") ??
     choices[0];
   const now = F.time(localParts(new Date(), clock.timeZone).minute);
-  const back = "/aggiungi?giorno=" + day;
+  const back = "/oggi/" + day;
   return (
     <main className="k-page">
       <ActivitySheet

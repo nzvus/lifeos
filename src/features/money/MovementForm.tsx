@@ -18,7 +18,7 @@ export function MovementForm({
   categories,
   initial,
   backHref,
-  backLabel = "Aggiungi",
+  backLabel = "Oggi",
   action,
   remove,
 }: {

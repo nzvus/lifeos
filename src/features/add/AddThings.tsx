@@ -6,7 +6,7 @@
  * (PAT-41). A pick logs by the one verb (`logPick` → `logThing`, PAT-60): the toast says it
  * with «Annulla»; one a tap cannot log (no value yet, a sonno) opens its form, as before.
  * «+» with a name typed logs a pasto «stima» of that name at once, its box open (FD-92, Q-277 (a),
- * drawn first as a round); with no `make`, it goes where a new thing is made today (`/aggiungi`).
+ * drawn first as a round); with no `make`, no «+».
  */
 import { useMemo, useTransition } from "react";
 import { AddTile, Box, useToast, type AddResult } from "@lifeos/kit";
@@ -102,7 +102,7 @@ export function AddThings({
         types={types}
         onPick={pick}
         busy={busy}
-        {...(make ? { onMake: make } : { makeHref: "/aggiungi?giorno=" + day })}
+        {...(make ? { onMake: make } : {})}
         words={{
           add: W.inPlace.title,
           search: W.search.label(things.length),

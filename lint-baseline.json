@@ -22,19 +22,9 @@
       "count": 1
     }
   },
-  "src/app/(app)/aggiungi/add-data.ts": {
-    "lifeos/no-type-key-compare": {
-      "count": 10
-    }
-  },
   "src/app/(app)/aggiungi/assunzione/page.tsx": {
     "lifeos/no-raw-form": {
       "count": 2
-    }
-  },
-  "src/app/(app)/aggiungi/page.tsx": {
-    "lifeos/no-raw-form": {
-      "count": 1
     }
   },
   "src/app/(app)/aggiungi/pasto/page.tsx": {

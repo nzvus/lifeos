@@ -170,7 +170,7 @@ export default async function MealPage({
             }
           : {}),
       }}
-      backHref={`/aggiungi?giorno=${day}`}
+      backHref={`/oggi/${day}`}
       action={saveMeal}
     />
   );

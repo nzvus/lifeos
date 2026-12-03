@@ -34,7 +34,7 @@ export default async function MovementPage({
           ? { start: F.time(localParts(new Date(), clock.timeZone).minute) }
           : {}),
       }}
-      backHref={"/aggiungi?giorno=" + day}
+      backHref={"/oggi/" + day}
       action={saveMovement}
     />
   );

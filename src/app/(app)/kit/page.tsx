@@ -366,7 +366,7 @@ export default async function KitPage({
         <EmptyTime
           minutes={150}
           label="2 h 30 senza niente"
-          href="/aggiungi"
+          href="/oggi"
           what="+ Merenda"
         />
         <DayPart name="Sera" when="dalle 19:00" />

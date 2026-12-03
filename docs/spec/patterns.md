@@ -14,7 +14,8 @@ A screen is only a composition of these pieces (PRD-18).
   §112–§113). WHEN a sticky «Salva» is on the page (PAT-14, PAT-61) THEN it sits just above the
   bar. One exception: a running sessione (Palestra) is full screen, left with «Finisci» or «‹ Oggi».
   On desktop the bar is a side rail, same five, same order. Kit: `NavBar` ✓ (five places, no ⊕
-  since Q-58 (a), 27 Nov; the old `/aggiungi` pages wait for Q-59).
+  since Q-58 (a), 27 Nov; the old Aggiungi page `/aggiungi` deleted 3 Dec, S6b; its forms left wait
+  for step 6, Q-275, Q-285).
 - **PAT-02** Every sub-page header: «‹ parent» naming the parent, title, one-line meta.
   One prop name (`back`). Kit: `PageHeader` ✓ (4 prop names today).
 - **PAT-03** A place is a **preset** of the two spaces (PRD-16) answering one question over every
@@ -301,8 +302,8 @@ A screen is only a composition of these pieces (PRD-18).
   Previsto · Prima». A riga is added at the end of its card's righe, an object at the end of its
   list in Elenco, a new kind of thing at the end of the search's results («Nuovo tipo», MOD-01). An
   unknown thing becomes a stima object at once (FD-92). [his 20 Nov «on place negli stessi posti in
-  cui si visualizza… togliessimo quell'orribile bottone +», reframe §15] Kit: `Capture` and
-  `/aggiungi` to remove ✗ (Deliver ④).
+  cui si visualizza… togliessimo quell'orribile bottone +», reframe §15] Kit: `/aggiungi`
+  (`CaptureSheet`) removed ✓ 3 Dec (S6b); its kind forms stay for sonno and a first value (Q-275 (a)).
 - **PAT-99** **The dock («Al volo») is what is still worth a tap today** (his 29 Nov: «il dock
   va completamente ripensato e deve essere modificabile e personalizzabile… una specie di
   consiglio»): one strip stuck above the bar on Oggi, a chip for each thing — an assunzione at

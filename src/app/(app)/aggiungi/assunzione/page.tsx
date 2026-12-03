@@ -33,7 +33,7 @@ export default async function IntakePage({
       <PageHeader
         title="Assunzione"
         context={(day === today ? "oggi" : F.Day(day)) + " · adesso, un tocco"}
-        back={{ label: "Aggiungi", href: "/aggiungi?giorno=" + day }}
+        back={{ label: "Oggi", href: "/oggi/" + day }}
         of={{ fam: "drink", kind: "supplement" }}
       />
       <section className="k-section g2" aria-label="Le tue assunzioni">
