@@ -47,6 +47,7 @@ import { weatherChips } from "@/app/_server/weather";
 import { WeatherCard } from "@/features/day/WeatherCard";
 import { skyOf } from "@/core/engines/environment";
 import { DayDock } from "@/features/day/DayDock";
+import { PendingVoci } from "@/features/add/pending";
 import { common } from "@/i18n/common";
 import { dayReadings, withStep } from "@/features/day/readings";
 import { takenOn } from "@/core/food/taken";
@@ -593,203 +594,207 @@ export async function DayPage({
 
   return (
     <main className="k-page has-bd">
-      {/* The day is the title, «+» beside it adds in place (Q-58 (a)); an area: its chips (PAT-95) */}
-      <AddHead add={{ ...adds, at: null }}>
-        <section className="k-block g3 k-top">
-          <DateNav
-            day={date}
-            today={today}
-            hrefBase={AREA_HREF[area] + "/"}
-            // Every day opens here, a day to come too (his «yc» on §38, 1A): Piano holds
-            // only what repeats.
-            scores={scores}
-            tags={tags}
-            bars={areaBars(bars, area)}
-            levelKey="oggi.settimana"
-            rhythm={weekRhythm(days, (d) => ({ ...sctx, date: d, now: null }), clock)}
-            nowMinute={nowMinute}
-            page={{
-              of: { place: "oggi" },
-              add: <AddHeadTile />,
-              context: area === "oggi" ? cycleLine : "",
-              extra: area === "oggi" && (
-                <DayPlanBar
-                  steps={(plans.get(date)?.cycles ?? [])
-                    .filter((c) => !c.rest)
-                    .map((c) => ({
-                      cycleId: c.cycleId,
-                      label: c.label,
-                      skipped: c.skipped,
-                    }))}
-                  skip={skipStep.bind(null, date)}
-                />
-              ),
-            }}
-            // the weather lives in the day's card (his §267 (f)); an area keeps its filter
-            under={
-              area === "oggi" ? (
-                // a day without the card (no food yet) keeps the weather here: nothing is lost
-                !(food && whole) &&
-                weather && (
-                  <WeatherCard w={weather.w} place={weather.p.name} hour={wxHour} />
+      <PendingVoci>
+        {/* The day is the title, «+» beside it adds in place (Q-58 (a)); an area: its chips (PAT-95) */}
+        <AddHead add={{ ...adds, at: null }}>
+          <section className="k-block g3 k-top">
+            <DateNav
+              day={date}
+              today={today}
+              hrefBase={AREA_HREF[area] + "/"}
+              // Every day opens here, a day to come too (his «yc» on §38, 1A): Piano holds
+              // only what repeats.
+              scores={scores}
+              tags={tags}
+              bars={areaBars(bars, area)}
+              levelKey="oggi.settimana"
+              rhythm={weekRhythm(days, (d) => ({ ...sctx, date: d, now: null }), clock)}
+              nowMinute={nowMinute}
+              page={{
+                of: { place: "oggi" },
+                add: <AddHeadTile />,
+                context: area === "oggi" ? cycleLine : "",
+                extra: area === "oggi" && (
+                  <DayPlanBar
+                    steps={(plans.get(date)?.cycles ?? [])
+                      .filter((c) => !c.rest)
+                      .map((c) => ({
+                        cycleId: c.cycleId,
+                        label: c.label,
+                        skipped: c.skipped,
+                      }))}
+                    skip={skipStep.bind(null, date)}
+                  />
+                ),
+              }}
+              // the weather lives in the day's card (his §267 (f)); an area keeps its filter
+              under={
+                area === "oggi" ? (
+                  // a day without the card (no food yet) keeps the weather here: nothing is lost
+                  !(food && whole) &&
+                  weather && (
+                    <WeatherCard w={weather.w} place={weather.p.name} hour={wxHour} />
+                  )
+                ) : (
+                  <AreaFilter
+                    area={area}
+                    hrefs={areaHrefs("", date === today ? "" : "/" + date)}
+                  />
                 )
-              ) : (
-                <AreaFilter
-                  area={area}
-                  hrefs={areaHrefs("", date === today ? "" : "/" + date)}
-                />
-              )
-            }
-          />
-        </section>
-      </AddHead>
-      {routines.length > 0 && (
-        <section className="k-section g2" aria-label="Allenati">
-          <h2>Allenati</h2>
-          {routines.map((r) => (
-            <form key={r.id} action={startGym.bind(null, r.id)}>
-              <button type="submit" className="k-pick">
-                <Box
-                  density="row"
-                  rail={false}
-                  entry={{
-                    fam: "train",
-                    of: { kind: "session" },
-                    title: r.name,
-                    meta:
-                      F.plural(r.exercises.length, "esercizio", "esercizi") +
-                      (r.uses ? " · " + r.uses + " volte in 90 giorni" : "") +
-                      " · inizia adesso",
-                  }}
-                />
-              </button>
-            </form>
-          ))}
-          <a className="k-link" href="/palestra">
-            Altre schede ›
-          </a>
-        </section>
-      )}
-      {food && whole && (
-        <section className="k-block g3" aria-label="Il giorno" id="oggi-giorno">
-          {/* the day's card without levels (W-47 task 4; his round 3): what is tapped grows in
+              }
+            />
+          </section>
+        </AddHead>
+        {routines.length > 0 && (
+          <section className="k-section g2" aria-label="Allenati">
+            <h2>Allenati</h2>
+            {routines.map((r) => (
+              <form key={r.id} action={startGym.bind(null, r.id)}>
+                <button type="submit" className="k-pick">
+                  <Box
+                    density="row"
+                    rail={false}
+                    entry={{
+                      fam: "train",
+                      of: { kind: "session" },
+                      title: r.name,
+                      meta:
+                        F.plural(r.exercises.length, "esercizio", "esercizi") +
+                        (r.uses ? " · " + r.uses + " volte in 90 giorni" : "") +
+                        " · inizia adesso",
+                    }}
+                  />
+                </button>
+              </form>
+            ))}
+            <a className="k-link" href="/palestra">
+              Altre schede ›
+            </a>
+          </section>
+        )}
+        {food && whole && (
+          <section className="k-block g3" aria-label="Il giorno" id="oggi-giorno">
+            {/* the day's card without levels (W-47 task 4; his round 3): what is tapped grows in
               place; the old levels' goal and cost are small facts, «Ricalcola» at the hours' head
               (Q-233 (a)) */}
-          <DayCard
-            d={{
-              title: "Il giorno",
-              now: nowMinute,
-              weather: weather
-                ? {
-                    sky: skyOf(weather.w.code).icon,
-                    temp:
-                      weather.w.nowC === null ? "–" : Math.round(weather.w.nowC) + "°",
-                    word: skyOf(weather.w.code).word || weather.p.name,
-                    panel: (
-                      <WeatherCard w={weather.w} place={weather.p.name} hour={wxHour} />
-                    ),
-                  }
-                : undefined,
-              score: score ?? null,
-              energy: card?.e ?? null,
-              hours: card?.hours ?? null,
-              nutrients: whole.nutrients,
-              facts,
-            }}
+            <DayCard
+              d={{
+                title: "Il giorno",
+                now: nowMinute,
+                weather: weather
+                  ? {
+                      sky: skyOf(weather.w.code).icon,
+                      temp:
+                        weather.w.nowC === null ? "–" : Math.round(weather.w.nowC) + "°",
+                      word: skyOf(weather.w.code).word || weather.p.name,
+                      panel: (
+                        <WeatherCard w={weather.w} place={weather.p.name} hour={wxHour} />
+                      ),
+                    }
+                  : undefined,
+                score: score ?? null,
+                energy: card?.e ?? null,
+                hours: card?.hours ?? null,
+                nutrients: whole.nutrients,
+                facts,
+              }}
+            />
+          </section>
+        )}
+        {food && whole && card?.e && (
+          // Scrolled past, the card's two bars stay at the top, the pasto in view lit (his §146,
+          // §150; his 2 Dec, Q-257)
+          <PartsBand
+            energy={card.e}
+            anchor="oggi-giorno"
+            label="Il giorno"
+            sky={skyStyle(nowMinute)}
           />
+        )}
+        <section className="k-section g3" aria-label="La giornata">
+          {empty && date <= today ? (
+            <p className="k-empty k-meta">Niente in questa giornata.</p>
+          ) : (
+            <DayView
+              add={adds}
+              actions={{
+                changeStatus,
+                swapTime,
+                removeEntry,
+                setLineQuantity,
+                setVoceNum,
+                addLine,
+                removeLine,
+                restoreLine,
+                setLineBrand,
+                putLineBrand,
+                setServings,
+                setTime,
+                bringBack,
+                removePlanned,
+                bringBackAll,
+              }}
+              water={water}
+              cibi={cibi}
+              brands={brands}
+              fromPlan={planned}
+              arrived={arrived}
+              rows={rows}
+              untimed={untimed}
+              now={
+                nowMinute === null
+                  ? null
+                  : { minute: nowMinute, label: F.time(nowMinute) }
+              }
+              clock={{
+                date,
+                gone: date < today,
+                boundaryMin: clock.boundaryMin,
+                roleBounds: known.roleBounds,
+                roles: items
+                  .filter((i) => i.kind.key === "meal" && i.status !== "skipped")
+                  .map((i) => String(i.values["role"] ?? i.subcategory ?? "")),
+              }}
+            />
+          )}
+          {area === "oggi" && date <= today && (
+            <DayClose closed={closed} close={closeDay.bind(null, date)} />
+          )}
         </section>
-      )}
-      {food && whole && card?.e && (
-        // Scrolled past, the card's two bars stay at the top, the pasto in view lit (his §146,
-        // §150; his 2 Dec, Q-257)
-        <PartsBand
-          energy={card.e}
-          anchor="oggi-giorno"
-          label="Il giorno"
-          sky={skyStyle(nowMinute)}
-        />
-      )}
-      <section className="k-section g3" aria-label="La giornata">
-        {empty && date <= today ? (
-          <p className="k-empty k-meta">Niente in questa giornata.</p>
-        ) : (
-          <DayView
-            add={adds}
+        {/* The dock (PAT-99): the water's steps and his pins, stuck above the bar on every scroll
+          position; the water's own box is in the day's times (it was at the top since P4). */}
+        {dock && (
+          <DayDock
+            day={date}
+            row={dockLeft(dockWhole, {
+              taken: takenToday,
+              usual: usualADay(intakeDays ?? []),
+              water: water ? { drunk: waterNow.drunk, need: waterNow.need } : null,
+            })}
+            whole={dockWhole}
+            all={intakes}
+            dock={dock}
+            steps={priced?.steps.total ?? null}
+            water={!!water}
             actions={{
-              changeStatus,
-              swapTime,
-              removeEntry,
-              setLineQuantity,
-              setVoceNum,
-              addLine,
-              removeLine,
-              restoreLine,
-              setLineBrand,
-              putLineBrand,
-              setServings,
-              setTime,
-              bringBack,
-              removePlanned,
-              bringBackAll,
-            }}
-            water={water}
-            cibi={cibi}
-            brands={brands}
-            fromPlan={planned}
-            arrived={arrived}
-            rows={rows}
-            untimed={untimed}
-            now={
-              nowMinute === null ? null : { minute: nowMinute, label: F.time(nowMinute) }
-            }
-            clock={{
-              date,
-              gone: date < today,
-              boundaryMin: clock.boundaryMin,
-              roleBounds: known.roleBounds,
-              roles: items
-                .filter((i) => i.kind.key === "meal" && i.status !== "skipped")
-                .map((i) => String(i.values["role"] ?? i.subcategory ?? "")),
+              logIntake,
+              logSteps,
+              addWater: addWater.bind(null, date),
+              remove: removeEntry,
+              setNum: setVoceNum,
+              save: saveDockPins,
             }}
           />
         )}
-        {area === "oggi" && date <= today && (
-          <DayClose closed={closed} close={closeDay.bind(null, date)} />
-        )}
-      </section>
-      {/* The dock (PAT-99): the water's steps and his pins, stuck above the bar on every scroll
-          position; the water's own box is in the day's times (it was at the top since P4). */}
-      {dock && (
-        <DayDock
-          day={date}
-          row={dockLeft(dockWhole, {
-            taken: takenToday,
-            usual: usualADay(intakeDays ?? []),
-            water: water ? { drunk: waterNow.drunk, need: waterNow.need } : null,
-          })}
-          whole={dockWhole}
-          all={intakes}
-          dock={dock}
-          steps={priced?.steps.total ?? null}
-          water={!!water}
-          actions={{
-            logIntake,
-            logSteps,
-            addWater: addWater.bind(null, date),
-            remove: removeEntry,
-            setNum: setVoceNum,
-            save: saveDockPins,
-          }}
-        />
-      )}
-      {/* a sideways swipe anywhere goes to the day before or after (his §267 (e), PAT-54);
+        {/* a sideways swipe anywhere goes to the day before or after (his §267 (e), PAT-54);
           last, so it never sits between two cards (VIS-04) */}
-      <PageSwipe
-        prev={AREA_HREF[area] + "/" + addDays(date, -1)}
-        next={AREA_HREF[area] + "/" + addDays(date, 1)}
-        prevLabel={F.dayShort(addDays(date, -1))}
-        nextLabel={F.dayShort(addDays(date, 1))}
-      />
+        <PageSwipe
+          prev={AREA_HREF[area] + "/" + addDays(date, -1)}
+          next={AREA_HREF[area] + "/" + addDays(date, 1)}
+          prevLabel={F.dayShort(addDays(date, -1))}
+          nextLabel={F.dayShort(addDays(date, 1))}
+        />
+      </PendingVoci>
     </main>
   );
 }

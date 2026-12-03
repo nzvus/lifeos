@@ -1,0 +1,103 @@
+"use client";
+/**
+ * The voce drawn before the server answers (Q-265 (a), PAT-60 «a pick → the voce is on the rail
+ * at once»; his W-57: «veloce, istantaneo, senza attese»). A pick puts the thing's own closed box
+ * on the rail at its minute; the server's voce takes its place when the page comes back with it;
+ * a refusal takes it away. Before it the rail waited for the write and the page's read
+ * (618–712 ms locally on his 3 Dec, proposal §12). Kept in the page, read by the add and the rail.
+ */
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+import { F, type BoxEntry } from "@lifeos/kit";
+
+export type PendingVoce = {
+  /** Its own key until the server gives the voce's id. */
+  tmp: string;
+  id?: string;
+  day: string;
+  /** The spot's minute; null: now on today, no hour on a day gone. */
+  minute: number | null;
+  entry: BoxEntry;
+};
+
+type Store = {
+  list: readonly PendingVoce[];
+  put: (p: Omit<PendingVoce, "tmp">) => string;
+  /** The server's id for it, or null: refused, taken away. */
+  settle: (tmp: string, id: string | null) => void;
+  drop: (ids: readonly string[]) => void;
+};
+
+const Ctx = createContext<Store | null>(null);
+let seq = 0;
+
+export function PendingVoci({ children }: { children: ReactNode }) {
+  const [list, setList] = useState<readonly PendingVoce[]>([]);
+  const put = useCallback((p: Omit<PendingVoce, "tmp">) => {
+    const tmp = "pending:" + ++seq;
+    setList((l) => [...l, { ...p, tmp }]);
+    return tmp;
+  }, []);
+  const settle = useCallback(
+    (tmp: string, id: string | null) =>
+      setList((l) =>
+        id === null
+          ? l.filter((p) => p.tmp !== tmp)
+          : l.map((p) => (p.tmp === tmp ? { ...p, id } : p)),
+      ),
+    [],
+  );
+  const drop = useCallback(
+    (ids: readonly string[]) =>
+      setList((l) =>
+        l.some((p) => p.id && ids.includes(p.id))
+          ? l.filter((p) => !(p.id && ids.includes(p.id)))
+          : l,
+      ),
+    [],
+  );
+  const store = useMemo(() => ({ list, put, settle, drop }), [list, put, settle, drop]);
+  return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
+}
+
+/** The page's pending voci; null outside a page that keeps them (the add then just waits). */
+export const usePending = () => useContext(Ctx);
+
+/**
+ * The pending voci of a day as the rail's rows: at their minute (none: now, or untimed on a day
+ * gone), fatto up to now and previsto later (MOD-15), never one the server's rows already hold.
+ */
+export function pendingRows(
+  list: readonly PendingVoce[],
+  day: string,
+  now: number | null,
+  have: ReadonlySet<string>,
+): {
+  timed: (BoxEntry & { id: string; status: "done" | "planned"; minute: number })[];
+  untimed: (BoxEntry & { id: string; status: "done" })[];
+} {
+  const timed = [];
+  const untimed = [];
+  for (const p of list) {
+    if (p.day !== day || (p.id && have.has(p.id))) continue;
+    const id = p.id ?? p.tmp;
+    const minute = p.minute ?? now;
+    if (minute === null) untimed.push({ ...p.entry, id, status: "done" as const });
+    else
+      timed.push({
+        ...p.entry,
+        id,
+        minute,
+        // the rail's time, as the server's row says it
+        time: F.time(minute % 1440),
+        status: now !== null && minute > now ? ("planned" as const) : ("done" as const),
+      });
+  }
+  return { timed, untimed };
+}

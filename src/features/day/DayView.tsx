@@ -41,6 +41,7 @@ import { mealRoleAt, type RoleBounds } from "@/core/kinds/registry";
 import { MEAL_ROLE_WORDS } from "./words";
 import { WaterRow, type Water } from "./WaterRow";
 import { AddThings } from "@/features/add/AddThings";
+import { pendingRows, usePending } from "@/features/add/pending";
 
 type Row = BoxEntry & {
   id: string;
@@ -152,8 +153,23 @@ export function DayView({
   };
 }) {
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
-  const rows = allRows.filter((r) => !gone.has(r.id));
-  const untimed = allUntimed.filter((r) => !gone.has(r.id));
+  // a pick's voce drawn before the server answers, until its row is here (Q-265 (a), PAT-60)
+  const pending = usePending();
+  const have = new Set([...allRows, ...allUntimed].map((r) => r.id));
+  const early = pendingRows(
+    pending?.list ?? [],
+    clock?.date ?? "",
+    clock?.gone ? null : (now?.minute ?? null),
+    have,
+  );
+  useEffect(() => {
+    const arrived = (pending?.list ?? []).flatMap((p) =>
+      p.id && have.has(p.id) ? [p.id] : [],
+    );
+    if (arrived.length) pending!.drop(arrived);
+  });
+  const rows = [...allRows, ...early.timed].filter((r) => !gone.has(r.id));
+  const untimed = [...allUntimed, ...early.untimed].filter((r) => !gone.has(r.id));
   const [toast, setToast] = useState<Toast | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const say = (t: Toast) => {

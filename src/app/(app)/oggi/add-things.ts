@@ -121,5 +121,6 @@ async function readThingsOf(
     ...t,
     entry: entries.get(t.key)!,
     ...(hrefs.has(t.key) ? { href: hrefs.get(t.key)! } : {}),
+    ahead: t.type !== "kind" || (tap.has(t.key) && t.key !== kindKey(DOCK_WATER)),
   }));
 }

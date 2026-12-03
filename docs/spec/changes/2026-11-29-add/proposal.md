@@ -390,6 +390,20 @@ last voci), joined in the uses read (`readUses` now reads to today; «Adesso» s
 days before), so /oggi stays at 39 reads. Passi (a reading) and the spans (sonno) say none: a tap
 never repeats them. Found: «peso» does not find «Pesata» (the search reads names only) — for stop B.
 
+**S4b built, 3 Dec (Q-265 (a), PAT-60):** a pick draws its voce on the rail in the tap's frame
+(`features/add/pending.tsx` `PendingVoci`, kept by Oggi's page, read by the add and the rail), at
+its minute with its time, fatto up to now and previsto later (MOD-15); the server's row takes its
+place when it comes, «Annulla» or a refusal takes it away. Not drawn ahead: the acqua (it folds
+into the day's one acqua box; the dock's +250 already answers at once) and a kind with no number
+yet (it may be refused). **Measured on his data, local, 360, today:** tap → voce on the rail,
+Noci 618–712 ms before (5 runs: 712, 618, 656, 629, 644) → 66–71 ms after; Porridge Proteico
+628–686 → 74–84 ms. Checked: one box at once, still one when the server's arrives, none after
+«Annulla» (`twice.mjs`, `ms.mjs` in `LIFEOS/review/2026-12-03/add/`). Test `pending.test.ts`.
+**For stop B (the look, his to see):** the box drawn ahead is the add row's own (the cibo's
+glyph and colour, «15 g»), then the voce's (the pasto's, «99 kcal», voto 68) about 0,6 s later —
+two looks for one voce (rule 07); and «×» on the add right after a pick drops its «Annulla» (the
+toast lives in the add; from S4a). Not ahead: an empty day (no rail is drawn until the server's).
+
 **Taps (his most added, proposal §2):** a pasto salvato today 3 taps and 2 page loads → «+», the
 pasto: 2 taps, 0 loads, its box open to change (66 of 110 were changed); an assunzione and the
 water stay 1 tap (dock); a peso today opens the form page → «+», «Peso», the box open on its

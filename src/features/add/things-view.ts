@@ -10,6 +10,9 @@ export type AddThing = Thing & {
   entry: BoxEntry;
   /** Its form, when a tap is refused (no value yet, a sonno): today's door. */
   href?: string;
+  /** Its voce drawn on the rail before the server answers (`PendingVoci`): false for the
+   *  acqua (it folds into the day's one acqua box) and a kind with no number yet (refused). */
+  ahead: boolean;
 };
 
 /** What a pick answers: the voce's id for «Annulla», or why not, the form to open then. */

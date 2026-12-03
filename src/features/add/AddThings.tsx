@@ -11,6 +11,7 @@ import { useMemo, useTransition } from "react";
 import { AddTile, Box, useToast, type AddResult } from "@lifeos/kit";
 import { rankNow } from "@/core/things/things";
 import { add as W } from "@/i18n/add";
+import { usePending } from "./pending";
 import type { AddThing, Picked } from "./things-view";
 
 export type AddPick = {
@@ -40,6 +41,7 @@ export function AddThings({
 }) {
   const [busy, start] = useTransition();
   const { say, toast } = useToast();
+  const pending = usePending();
   const results = useMemo(
     () =>
       rankNow(things, rankAt, pins).map((t) => ({
@@ -54,13 +56,25 @@ export function AddThings({
   const types = (Object.keys(W.inPlace.types) as (keyof typeof W.inPlace.types)[])
     .filter((k) => things.some((t) => t.type === k))
     .map((k) => ({ key: k, label: W.inPlace.types[k] }));
-  const pick = (r: AddResult & { thing: AddThing }) =>
+  const pick = (r: AddResult & { thing: AddThing }) => {
+    // drawn at once, before the transition: the rail has it in the tap's frame (Q-265 (a))
+    const tmp =
+      pending && r.thing.ahead
+        ? pending.put({ day, minute: at, entry: r.thing.entry })
+        : null;
     start(async () => {
       const p = await acts.pick(r.thing.key, day, at).catch(() => null);
-      if (p && "id" in p) say(r.name + " · " + W.inPlace.logged, () => acts.remove(p.id));
+      const id = p && "id" in p ? p.id : null;
+      if (tmp) pending!.settle(tmp, id);
+      if (id)
+        say(r.name + " · " + W.inPlace.logged, async () => {
+          pending?.drop([id]);
+          return acts.remove(id);
+        });
       else if (r.thing.href) window.location.assign(r.thing.href);
       else say(W.inPlace.failed);
     });
+  };
   return (
     <>
       <AddTile
