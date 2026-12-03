@@ -281,3 +281,27 @@ The old button scrolled too at 320 (same drag): the fault was the fit, not the e
 boxes draw `MacroColumns`. He named the model, so the card reuses `MacroColumns` itself under the
 ring picked (design.md 4, rule 01), with an icon per kind (new: none exists). Omega-3 on the ring:
 Q-258. One round on his 30 Nov before the build (W-53's order).
+
+## 10. W-53's round (3 Dec) — the plan
+**Reading list (read):** BACKLOG W-53 (whole), Q-258 (a), Q-259 (a); §9 above; design.md 1–6;
+VIS-04, VIS-113/114; kit `DayCard.tsx`, `RingBar.tsx`, `NutrientColumns.tsx` (`MacroColumns`),
+`Nutrients.tsx` 200–223, `nutrient-rows.ts` `nutrientsL1`/`KINDS`, `Voto.tsx` 526–571, kit.css
+`.k-voto-shut`; features `day/nutrients.ts` `presentDay`; `boards-tools/icons.json` + `icons_build.py`;
+memories local-signed-in-screenshots, fewer-photos, generated-files-edit-the-source.
+**Lines it rests on:** W-53 «In pasti e ingredienti accade già… Però mi sa che nella scheda del
+giorno questo non avviene e invece deve avvenire»; design.md 4 «the change reuses that piece's own
+component, never a lookalike»; VIS-04 «No card in a card»; W-53 «fare semplicemente due tile
+affiancate, quella con le barre e quella col voto… togliere la tile di sotto»; Q-258 (a).
+**Checked:** `presentDay` already gives the day's macros `parts`, `partZones` (omega-3's range
+among them) and `sources`: `MacroColumns` reads them as they are — no new data.
+**The round (Claude's picks), drawn on his 30 Nov, 360/320, before | after:**
+1. The ring tapped: `RingBar` stays (the pasti, by time), `MacroColumns` under it (the kinds with
+   their ranges, «da dove» by cibo) — not twice (rule 03): the bar splits by pasto, the grid by kind and cibo.
+2. An icon per kind (18, Tabler, by the food the kind comes from: uovo, legumi, cereali; grano,
+   baguette, mela, lecca-lecca; avocado, noci, pesce, formaggio, biscotto; foglia, riso, avena,
+   ciliegia, pianta, germoglio), in `icons.json` `nutrients` as «macro:kind», drawn in the grid's
+   name cell: in the day's card and in every box (one piece, ≥ 3 places).
+3. The voto shut: its ground (`.k-voto-shut`'s `--vt`) moves to the strip; two tiles side by side,
+   in the day, a pasto, an esercizio.
+4. The tile levels counted by script (a `--vt` ground inside another) in the day's card, a pasto, a
+   cibo, an esercizio; the nested ones named.

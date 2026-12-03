@@ -70,7 +70,6 @@ export const FAN_FROM = 5;
 const ROWS = 5;
 const ROW_H = 28;
 const GAP = 3;
-const PAD = 6;
 const TONES = [1, 0.75, 0.55, 0.38, 0.22];
 
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
@@ -581,7 +580,8 @@ export function Voto({
   const rows = [...parts].sort((a, b) => lostOf(b) - lostOf(a));
   const n = rows.length + data.missing.length;
   const vis = Math.min(ROWS, n);
-  const gridH = vis * ROW_H + (vis - 1) * GAP + 2 * PAD;
+  // no ground, no padding around the criteria (W-53, VIS-04): the rows alone
+  const gridH = vis * ROW_H + (vis - 1) * GAP;
   const pq = parts.find((q) => q.k === picked);
   const tones = (q: Part) => {
     const pieces = q.split
