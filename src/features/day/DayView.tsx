@@ -11,7 +11,8 @@
  * the server says no.
  */
 import type { FindItem } from "@lifeos/kit";
-import type { CheckedLine } from "@/core/entries";
+import type { CheckedLine, LineBrand } from "@/core/entries";
+import { food } from "@/i18n/food";
 import { useEffect, useRef, useState } from "react";
 import {
   Box,
@@ -23,7 +24,7 @@ import {
   type NutrientsData,
 } from "@lifeos/kit";
 import type { PlanRow } from "./block-items";
-import { EntryRow, type RowIntent } from "./EntryRow";
+import { EntryRow, type Brands, type RowIntent } from "./EntryRow";
 import {
   NONE,
   STATUS_LABEL,
@@ -81,6 +82,14 @@ export type DayActions = {
     lineId: string,
     quantity: number,
   ) => Promise<number | null>;
+  /** A line on another marca and pack (Q-238 (a)): answers it as it was, for «Annulla». */
+  setLineBrand?: (
+    id: string,
+    lineId: string,
+    key: string,
+    format: string | null,
+  ) => Promise<LineBrand | null>;
+  putLineBrand?: (id: string, lineId: string, line: LineBrand) => Promise<boolean>;
   /** One stored number of a voce changed on its tile (his §311): answers the one it had. */
   setVoceNum?: (
     id: string,
@@ -114,12 +123,15 @@ export function DayView({
   arrived = null,
   clock,
   cibi = [],
+  brands = {},
   add,
 }: {
   /** The add in place on an empty time (Q-58 (a)): the page's actions. */
   add?: AddActs;
   /** The cibi to add to a voce from its open box (his §261). */
   cibi?: readonly FindItem[];
+  /** Each cibo's marche and their packs, by cibo id: a line's drop-down (Q-238 (a)). */
+  brands?: Brands;
   rows: (Row & { minute: number })[];
   untimed: Row[];
   now: { minute: number; label: string } | null;
@@ -254,6 +266,50 @@ export function DayView({
       failed();
     }
   };
+  // A line on another marca and pack (Q-238 (a)): saved, «Annulla» puts back the line it was.
+  const rebrand = async (
+    r: Row,
+    lineId: string,
+    name: string,
+    key: string,
+    format: string | null,
+    label: string,
+  ): Promise<string | null> => {
+    if (!actions.setLineBrand || !actions.putLineBrand) return null;
+    const was = await actions.setLineBrand(r.id, lineId, key, format).catch(() => null);
+    if (was === null) return food.brands.gone;
+    say({
+      text: "«" + name + "»: " + label,
+      undo: () => actions.putLineBrand!(r.id, lineId, was),
+    });
+    return null;
+  };
+  // what an open voce changes in place, the same on the timed and the untimed rows
+  const lineEdits = (r: Row) => ({
+    cibi,
+    ...(actions.addLine && actions.removeLine
+      ? {
+          onAddLine: (k: string, n: string) => addTo(r, k, n),
+          onRemoveLine: (l: string, n: string) => takeOut(r, l, n),
+        }
+      : {}),
+    ...(actions.setLineQuantity
+      ? {
+          onLine: (l: string, n: string, q: number, t: string) => reline(r, l, n, q, t),
+        }
+      : {}),
+    ...(actions.setLineBrand && actions.putLineBrand
+      ? {
+          brands,
+          onBrand: (l: string, n: string, k: string, f: string | null, w: string) =>
+            rebrand(r, l, n, k, f, w),
+        }
+      : {}),
+    ...(actions.setTime ? { onTime: (t: string | null) => retime(r, t) } : {}),
+    ...(actions.setVoceNum
+      ? { onField: (f: string, l: string, n: number) => refield(r, f, l, n) }
+      : {}),
+  });
   // A stored number changed on its tile (his §311): saved, «Annulla» puts back the one it had.
   const refield = async (r: Row, field: string, label: string, value: number) => {
     const before = await actions.setVoceNum!(r.id, field, value).catch(() => undefined);
@@ -497,28 +553,7 @@ export function DayView({
                     onRail={onRail}
                     onIntent={(i) => act(r, i)}
                     onServings={(v) => serve(r, v)}
-                    cibi={cibi}
-                    {...(actions.addLine && actions.removeLine
-                      ? {
-                          onAddLine: (k: string, n: string) => addTo(r, k, n),
-                          onRemoveLine: (l: string, n: string) => takeOut(r, l, n),
-                        }
-                      : {})}
-                    {...(actions.setLineQuantity
-                      ? {
-                          onLine: (l: string, n: string, q: number, t: string) =>
-                            reline(r, l, n, q, t),
-                        }
-                      : {})}
-                    {...(actions.setTime
-                      ? { onTime: (t: string | null) => retime(r, t) }
-                      : {})}
-                    {...(actions.setVoceNum
-                      ? {
-                          onField: (f: string, l: string, n: number) =>
-                            refield(r, f, l, n),
-                        }
-                      : {})}
+                    {...lineEdits(r)}
                   />
                 )
               }
@@ -537,27 +572,7 @@ export function DayView({
                   rail={false}
                   onIntent={(i) => act(e, i)}
                   onServings={(v) => serve(e, v)}
-                  cibi={cibi}
-                  {...(actions.addLine && actions.removeLine
-                    ? {
-                        onAddLine: (k: string, n: string) => addTo(e, k, n),
-                        onRemoveLine: (l: string, n: string) => takeOut(e, l, n),
-                      }
-                    : {})}
-                  {...(actions.setLineQuantity
-                    ? {
-                        onLine: (l: string, n: string, q: number, t: string) =>
-                          reline(e, l, n, q, t),
-                      }
-                    : {})}
-                  {...(actions.setTime
-                    ? { onTime: (t: string | null) => retime(e, t) }
-                    : {})}
-                  {...(actions.setVoceNum
-                    ? {
-                        onField: (f: string, l: string, n: number) => refield(e, f, l, n),
-                      }
-                    : {})}
+                  {...lineEdits(e)}
                 />
               ))}
             </section>

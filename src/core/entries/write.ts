@@ -441,6 +441,7 @@ async function writeLines(
           position: from + i,
           itemId: l.itemId,
           productId: l.productId,
+          formatId: l.formatId ?? null,
           name: l.name,
           quantity: l.quantity,
           unit: l.unit,
@@ -488,6 +489,26 @@ export async function addEntryLine(
 }
 
 /**
+ * A line of a live eaten voce, its voce locked, with its snapshot per 100 (ADR-0007), and the
+ * filters to take both away; undefined when not his or not eaten. Reads only.
+ */
+async function lineAndSnapshot(tx: Tx, owner: Owner, id: string, lineId: string) {
+  const where = await lockedLine(tx, owner, id, lineId);
+  if (!where) return undefined;
+  const [l] = await tx.select().from(entryLines).where(where);
+  if (!l) return undefined;
+  const values = and(ownedBy(entryLineValues, owner), eq(entryLineValues.lineId, lineId));
+  const rows = await tx
+    .select({ field: entryLineValues.field, num: entryLineValues.num })
+    .from(entryLineValues)
+    .where(values);
+  const per100 = Object.fromEntries(
+    rows.flatMap((v) => (v.num === null ? [] : [[v.field, String(Number(v.num))]])),
+  );
+  return { l, where, values, per100 };
+}
+
+/**
  * A line taken out of a live eaten voce (his §261). Answers the line as it was, its own snapshot
  * included, so «Annulla» puts back exactly that (`addEntryLine`); undefined when nothing changed.
  */
@@ -498,27 +519,67 @@ export async function removeEntryLine(
   lineId: string,
 ): Promise<CheckedLine | undefined> {
   return db.transaction(async (tx) => {
-    const where = await lockedLine(tx, owner, id, lineId);
-    if (!where) return undefined;
-    const [l] = await tx.select().from(entryLines).where(where);
-    if (!l) return undefined;
-    const values = await tx
-      .select({ field: entryLineValues.field, num: entryLineValues.num })
-      .from(entryLineValues)
-      .where(and(ownedBy(entryLineValues, owner), eq(entryLineValues.lineId, lineId)));
-    await tx
-      .delete(entryLineValues)
-      .where(and(ownedBy(entryLineValues, owner), eq(entryLineValues.lineId, lineId)));
-    await tx.delete(entryLines).where(where);
+    const got = await lineAndSnapshot(tx, owner, id, lineId);
+    if (!got) return undefined;
+    const { l, per100 } = got;
+    await tx.delete(entryLineValues).where(got.values);
+    await tx.delete(entryLines).where(got.where);
     return {
       itemId: l.itemId,
       productId: l.productId,
+      ...(l.formatId ? { formatId: l.formatId } : {}),
       name: l.name,
       quantity: String(Number(l.quantity)),
       unit: l.unit,
-      per100: Object.fromEntries(
-        values.flatMap((v) => (v.num === null ? [] : [[v.field, String(Number(v.num))]])),
-      ),
+      per100,
+    };
+  });
+}
+
+/** What a line is on its marca: its ids, name, unit and snapshot per 100 (ADR-0007). */
+export type LineBrand = {
+  itemId: string;
+  productId: string | null;
+  formatId: string | null;
+  name: string;
+  unit: string;
+  per100: Record<string, string>;
+};
+
+/**
+ * A line of a live eaten voce moved to another marca and pack of the same cibo (Q-238 (a)): its
+ * ids, name, unit and its whole snapshot replaced by `to`'s, its quantity and place kept; only
+ * this voce changes. Answers what it was, for «Annulla» (the same call with it); undefined when
+ * not his, not eaten, or `to` is another cibo.
+ */
+export async function setEntryLineBrand(
+  db: Db,
+  owner: Owner,
+  id: string,
+  lineId: string,
+  to: LineBrand,
+): Promise<LineBrand | undefined> {
+  return db.transaction(async (tx) => {
+    const got = await lineAndSnapshot(tx, owner, id, lineId);
+    if (!got || got.l.itemId !== to.itemId) return undefined;
+    const { l, per100 } = got;
+    const { productId, formatId, name, unit } = to;
+    await tx.update(entryLines).set({ productId, formatId, name, unit }).where(got.where);
+    await tx.delete(entryLineValues).where(got.values);
+    const snapshot = Object.entries(to.per100).map(([field, num]) => ({
+      userId: owner.id,
+      lineId,
+      field,
+      num,
+    }));
+    if (snapshot.length > 0) await tx.insert(entryLineValues).values(snapshot);
+    return {
+      itemId: to.itemId,
+      productId: l.productId,
+      formatId: l.formatId,
+      name: l.name,
+      unit: l.unit,
+      per100,
     };
   });
 }

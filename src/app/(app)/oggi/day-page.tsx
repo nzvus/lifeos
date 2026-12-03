@@ -67,7 +67,12 @@ import { planRows } from "./plan-rows";
 import { readDayDock } from "./dock-data";
 import { skipStep } from "./[[...day]]/plan-actions";
 import { readExercises, readRoutines } from "@/core/training";
-import { readFoodChoices, readFoodEstimates } from "@/core/food/catalog";
+import {
+  readFoodChoices,
+  readFoodEstimates,
+  readPacks,
+  type Pack,
+} from "@/core/food/catalog";
 import { dayByMeal, foodIds, mealL0 } from "@/features/day/nutrients";
 import {
   dayScore,
@@ -123,6 +128,8 @@ import {
   addLine,
   removeLine,
   restoreLine,
+  setLineBrand,
+  putLineBrand,
   setServings,
   setTime,
   logIntake,
@@ -519,6 +526,21 @@ export async function DayPage({
   const cibi = choices.flatMap((c) =>
     c.foodId && !c.productId ? [{ id: c.key, name: c.name, uses: c.uses }] : [],
   );
+  // the marche and packs of the cibi on this day's lines: each line's drop-down (Q-238 (a))
+  const onDay = new Set(items.flatMap((i) => i.lines.flatMap((l) => l.itemId ?? [])));
+  const marche = choices.filter((c) => c.productId && c.foodId && onDay.has(c.foodId));
+  const packs =
+    marche.length > 0 ? await readPacks(db, owner) : new Map<string, Pack[]>();
+  const brands: Record<
+    string,
+    { id: string; name: string; packs: { id: string; name: string }[] }[]
+  > = {};
+  for (const c of marche)
+    (brands[c.foodId!] ??= []).push({
+      id: c.productId!,
+      name: c.brand ?? c.name,
+      packs: (packs.get(c.productId!) ?? []).map((k) => ({ id: k.id, name: k.name })),
+    });
   // the water's value is its instrument, grown into the week's glasses when open (§276)
   const waterAt =
     date <= today && food
@@ -707,6 +729,8 @@ export async function DayPage({
               addLine,
               removeLine,
               restoreLine,
+              setLineBrand,
+              putLineBrand,
               setServings,
               setTime,
               bringBack,
@@ -715,6 +739,7 @@ export async function DayPage({
             }}
             water={water}
             cibi={cibi}
+            brands={brands}
             fromPlan={planned}
             arrived={arrived}
             rows={rows}

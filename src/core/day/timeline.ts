@@ -35,6 +35,8 @@ export type DayLine = {
   name: string;
   itemId: string | null;
   productId: string | null;
+  /** Its pack, when one was picked (Q-238 (a)). */
+  formatId?: string | null;
   quantity: string;
   unit: string;
   /** The snapshot per 100 (ADR-0007): field → exact number. */
@@ -145,6 +147,7 @@ export function composeDay(rows: DayRows, registry: KindRegistry): Day {
           name: l.name,
           itemId: l.itemId,
           productId: l.productId,
+          formatId: l.formatId,
           quantity: l.quantity,
           unit: l.unit,
           values: Object.fromEntries(

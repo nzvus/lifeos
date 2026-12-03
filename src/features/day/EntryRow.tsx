@@ -13,6 +13,7 @@ import {
   F,
   ClockPicker,
   IngredientTable,
+  type IngredientRow,
   dragShift,
   type Drag,
   MealBox,
@@ -44,6 +45,18 @@ import type { Details } from "./details";
 import { STATUS_LABEL, type Status } from "./filter";
 import { stepServings, typedServings } from "./servings";
 
+/** Each cibo's marche and their packs, by cibo id (Q-238 (a)): a line's drop-down. */
+export type Brands = Readonly<
+  Record<
+    string,
+    readonly {
+      id: string;
+      name: string;
+      packs: readonly { id: string; name: string }[];
+    }[]
+  >
+>;
+
 export type RowIntent = "done" | "skipped" | "planned" | "remove";
 
 const REMOVE_AT = 0.35;
@@ -62,6 +75,8 @@ export function EntryRow({
   onAddLine,
   onRemoveLine,
   cibi = [],
+  brands = {},
+  onBrand,
 }: {
   /** `l0`: a meal's thin macro bars (the boards' L0); `details`: what the open box shows. */
   entry: BoxEntry & {
@@ -117,9 +132,52 @@ export function EntryRow({
   onRemoveLine?: (lineId: string, name: string) => void;
   /** The cibi to search when adding one. */
   cibi?: readonly FindItem[];
+  /** Each cibo's marche and packs; a line on another (Q-238 (a)): answers a refusal, or null. */
+  brands?: Brands;
+  onBrand?: (
+    lineId: string,
+    name: string,
+    key: string,
+    format: string | null,
+    label: string,
+  ) => Promise<string | null>;
 }) {
   // the search that adds a cibo to this voce, opened from the table's first row (his §261)
   const [adding, setAdding] = useState(false);
+  // a line's «marca · confezione» drop-down, the Elenco's own (his §311, Q-53 (a); Q-238 (a)):
+  // «product|pack», none for «Nessuna marca»; only this voce's line changes
+  const brandChoice = (l: Details["lines"][number]): Partial<IngredientRow> => {
+    const e = l.edit;
+    const ms = e?.item ? (brands[e.item] ?? []) : [];
+    if (!e?.item || !onBrand || ms.length === 0) return {};
+    const cibo = e.item;
+    const pick = (p: string | null, f: string | null) => (p ?? "") + "|" + (f ?? "");
+    const options = [
+      { value: pick(null, null), label: food.meal.ingredients.noBrand },
+      ...ms.flatMap((m) => [
+        { value: pick(m.id, null), label: m.name },
+        ...m.packs.map((k) => ({
+          value: pick(m.id, k.id),
+          label: m.name + " · " + k.name,
+        })),
+      ]),
+    ];
+    const value = pick(e.product, e.pack);
+    return {
+      meta:
+        options.find((o) => o.value === value)?.label ?? food.meal.ingredients.noBrand,
+      metaChoose: {
+        label: food.meal.ingredients.brand(l.label),
+        value,
+        options,
+        save: (v) => {
+          const [p, f] = v.split("|");
+          const label = options.find((o) => o.value === v)?.label ?? "";
+          return onBrand(e.id, l.label, p ? cibo + ":" + p : cibo, f || null, label);
+        },
+      },
+    };
+  };
   // the clock under the voce, opened from the rail's time (his §244)
   const [timing, setTiming] = useState(false);
   // the rail, the same on both boxes: its mode, and a tap on its time opens the clock (VIS-60)
@@ -382,6 +440,8 @@ export function EntryRow({
                             : {}),
                           // typed in place, as in the Elenco (his §261): only this voce changes
                           editable: !!(l.edit && onLine),
+                          // its «marca · confezione», changed in place as in the Elenco (Q-238 (a))
+                          ...brandChoice(l),
                           ...(l.href ? { href: l.href } : {}),
                           ...(l.cents !== undefined &&
                           entry.details!.lines.some((x) => x.cents)

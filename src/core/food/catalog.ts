@@ -30,6 +30,7 @@ import {
   USE_DAYS,
   type FoodChoice,
   type RecipeChoice,
+  weighed,
 } from "./choices";
 import { COMPOUND_FIELDS } from "./compounds";
 import { EDIBLE_FIELD } from "./edible";
@@ -633,4 +634,49 @@ export async function readIntakeUses(
   for (const d of await readIntakeDays(db, owner, since))
     uses.set(d.itemId, (uses.get(d.itemId) ?? 0) + d.n);
   return uses;
+}
+
+/**
+ * A logged line moved to another marca and pack of its cibo (Q-238 (a), his W-50 «modificare le
+ * marche e le confezioni… per i cibi inseriti nella timeline»): what the line becomes — its ids, the
+ * name and unit of the choice, and the snapshot it carries from now (ADR-0007): the choice's values
+ * per 100 as weighed (FD-09), the pack's own label values over them (FD-01) and the pack's own price
+ * on `day` when it has purchases (FD-82); else the marca's. Null when the key or pack is not his
+ * live one, or a pack is named without its marca.
+ */
+export async function lineOnBrand(
+  db: Db,
+  owner: Owner,
+  day: IsoDate,
+  key: string,
+  format: string | null,
+): Promise<{
+  itemId: string;
+  productId: string | null;
+  formatId: string | null;
+  name: string;
+  unit: string;
+  per100: Record<string, string>;
+} | null> {
+  const c = (await readFoodChoices(db, owner, day)).find((x) => x.key === key);
+  if (!c || !c.foodId) return null;
+  const per100: Record<string, string> = { ...c.per100 };
+  if (format !== null) {
+    if (!c.productId) return null;
+    const pack = (await readPacks(db, owner))
+      .get(c.productId)
+      ?.find((p) => p.id === format);
+    if (!pack) return null;
+    for (const [f, v] of Object.entries(pack.values ?? {})) per100[f] = String(v);
+    const price = formatPrices(await purchasesOf(db, owner, [format]), day).get(format);
+    if (price) per100[PRICE_FIELD] = price.toFixed(2);
+  }
+  return {
+    itemId: c.foodId,
+    productId: c.productId,
+    formatId: format,
+    name: c.name,
+    unit: c.unit,
+    per100: weighed({ per100, ...(c.edible ? { edible: c.edible } : {}) }),
+  };
 }

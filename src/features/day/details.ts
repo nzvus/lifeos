@@ -29,7 +29,16 @@ export type Details = {
     value: string;
     href?: string;
     /** An eaten voce's line: its id, its amount as shown (× porzioni) and unit — typed in place. */
-    edit?: { id: string; amount: number; unit: string; servings: number };
+    edit?: {
+      id: string;
+      amount: number;
+      unit: string;
+      servings: number;
+      /** Its cibo, marca and pack, for the «marca · confezione» drop-down (Q-238 (a)). */
+      item: string | null;
+      product: string | null;
+      pack: string | null;
+    };
     /** Its cost in cents (× porzioni), when priced: its share of the pasto's (W-40 zone 5). */
     cents?: number;
   }[];
@@ -146,6 +155,9 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
           amount: +(Number(l.quantity) * Number(servings ?? "1")).toFixed(1),
           unit: l.unit,
           servings: Number(servings ?? "1"),
+          item: l.itemId,
+          product: l.productId,
+          pack: l.formatId ?? null,
         },
       });
     }

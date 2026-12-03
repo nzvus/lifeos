@@ -28,11 +28,13 @@ import {
   trashEntry,
   trashPlanned,
   type Status,
+  setEntryLineBrand,
+  type LineBrand,
 } from "@/core/entries";
 import { logicalDay } from "@/core/engines/time";
 import { recomputeWeekTargets } from "@/core/energy";
 import { kindRegistry } from "@/core/kinds";
-import { readFoodChoices } from "@/core/food/catalog";
+import { lineOnBrand, readFoodChoices } from "@/core/food/catalog";
 import { weighed } from "@/core/food/choices";
 import { saveDock, type Dock } from "@/core/account/dock";
 
@@ -147,23 +149,89 @@ export async function removeLine(
 }
 
 const NUM = /^-?\d{1,7}(\.\d{1,6})?$/;
+/** A line sent back for «Annulla»: what every kind of it shares, checked field by field. */
+const lineOk = (l: {
+  productId: string | null;
+  name: string;
+  unit: string;
+  per100: Record<string, string>;
+}) =>
+  l !== null &&
+  typeof l === "object" &&
+  (l.productId === null || UUID.test(l.productId)) &&
+  typeof l.name === "string" &&
+  l.name.length <= 200 &&
+  typeof l.unit === "string" &&
+  l.unit.length <= 12 &&
+  typeof l.per100 === "object" &&
+  l.per100 !== null &&
+  Object.entries(l.per100).every(
+    ([k, v]) => /^[A-Za-z0-9_]{1,40}$/.test(k) && NUM.test(v),
+  );
+/**
+ * A line of a voce on another marca and pack of its cibo (Q-238 (a); his W-50 «modificare le
+ * marche e le confezioni… per i cibi inseriti nella timeline»): `key` the cibo or «cibo:marca»,
+ * `format` its pack or none. Only this voce changes; its values and price are the new marca's
+ * today (ADR-0007, FD-82). Answers the line as it was, for «Annulla» (`putLineBrand`); null if not.
+ */
+export async function setLineBrand(
+  id: string,
+  lineId: string,
+  key: string,
+  format: string | null,
+): Promise<LineBrand | null> {
+  const ids = key.split(":");
+  if (
+    !UUID.test(id) ||
+    !UUID.test(lineId) ||
+    ids.length > 2 ||
+    !ids.every((x) => UUID.test(x)) ||
+    (format !== null && !UUID.test(format))
+  )
+    return null;
+  const { clock } = await ownerClock();
+  const db = await getDb();
+  const owner = await requireOwner();
+  const to = await lineOnBrand(db, owner, logicalDay(new Date(), clock), key, format);
+  if (!to) return null;
+  const was = await setEntryLineBrand(db, owner, id, lineId, to);
+  if (!was) return null;
+  revalidatePath("/", "layout");
+  return was;
+}
+
+/** «Annulla» of a marca changed: the line as it was, checked field by field before it goes back. */
+export async function putLineBrand(
+  id: string,
+  lineId: string,
+  l: LineBrand,
+): Promise<boolean> {
+  const ok =
+    UUID.test(id) &&
+    UUID.test(lineId) &&
+    lineOk(l) &&
+    UUID.test(l.itemId) &&
+    (l.formatId === null || UUID.test(l.formatId));
+  if (!ok) return false;
+  const back = await setEntryLineBrand(
+    await getDb(),
+    await requireOwner(),
+    id,
+    lineId,
+    l,
+  );
+  if (back) revalidatePath("/", "layout");
+  return !!back;
+}
+
 /** «Annulla» of a removed line: the line it answered, checked field by field before it goes back. */
 export async function restoreLine(id: string, l: CheckedLine): Promise<boolean> {
   const ok =
     UUID.test(id) &&
-    l !== null &&
-    typeof l === "object" &&
+    lineOk(l) &&
     (l.itemId === null || UUID.test(l.itemId)) &&
-    (l.productId === null || UUID.test(l.productId)) &&
-    typeof l.name === "string" &&
-    l.name.length <= 200 &&
-    NUM.test(l.quantity) &&
-    typeof l.unit === "string" &&
-    l.unit.length <= 12 &&
-    typeof l.per100 === "object" &&
-    Object.entries(l.per100).every(
-      ([k, v]) => /^[A-Za-z0-9_]{1,40}$/.test(k) && NUM.test(v),
-    );
+    (l.formatId === undefined || l.formatId === null || UUID.test(l.formatId)) &&
+    NUM.test(l.quantity);
   if (!ok) return false;
   const made = await addEntryLine(await getDb(), await requireOwner(), id, l);
   if (made) revalidatePath("/", "layout");
