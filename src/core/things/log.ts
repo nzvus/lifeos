@@ -290,11 +290,12 @@ async function write(
         : { ok: true, id: same, kind: kind.key, undo: null, was };
     }
   }
-  const id = await createEntry(db, owner, {
-    ...checked.entry,
-    ...(lines ? { lines } : {}),
-    ...(of ?? {}),
-  });
+  const id = await createEntry(
+    db,
+    owner,
+    { ...checked.entry, ...(lines ? { lines } : {}), ...(of ?? {}) },
+    ctx.now,
+  );
   return {
     ok: true,
     id,

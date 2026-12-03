@@ -518,7 +518,9 @@ a kind (the dock's add; a refused kind its `/aggiungi/<kind>`), a sessione (Pale
 «Oggi» and go to the day; `ui-check` drops `/aggiungi` and its two tasks (pasto, peso: both now the
 dock's); `lint-baseline` −11 (no-type-key-compare 10, no-raw-form 1); an old `/aggiungi?giorno=` address
 goes to that day (a 6-line redirect). **Seen locally, 360:** Oggi as before; `/aggiungi?giorno=2026-11-30`
-→ `/oggi/2026-11-30`; assunzione, attività, spesa, pasto, sonno each go back to the day (clicked once). Waiting: Q-285. Then: the forms left go in step 6.
+→ `/oggi/2026-11-30`; assunzione, attività, spesa, pasto, sonno each go back to the day (clicked once).
+Found on the push (20:07): `createEntry` judged a voce's state by the real clock, not the verb's
+`now`; `log.db.test.ts` failed after 20:00 Rome. Fixed: it takes the caller's `now` (production unchanged). Waiting: Q-285. Then: the forms left go in step 6.
 
 **Taps (his most added, proposal §2):** a pasto salvato today 3 taps and 2 page loads → «+», the
 pasto: 2 taps, 0 loads, its box open to change (66 of 110 were changed); an assunzione and the
