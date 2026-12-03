@@ -211,6 +211,12 @@ with its confezione: no bare marca in the drop-down, and each confezione a tile 
 with its voto and its price. (3) Every marca gets its confezione, the missing ones filled in his
 data. (4) «Che altro?»: answered in the reply and in Q-291…Q-293.
 **Counted on his 30 Nov export (`lifeos-2026-11-30-2046.json`, live rows):** 102 marche, 94 with ≥ 1 confezione; the 8 without are all «Cotti» (5), «Cotte» (2), «Cotta» (1) — the cooked state of 9 cibi saved as a marca, not a brand (3 righe use one). 15 marche are named «marca non indicata». 97 confezioni: 8 with no price, 3 with no size (named «confezione»), 64 with a `shape`, 18 with a barcode. 1 764 righe have a marca; **688 have a marca and no confezione**: 626 of them a marca with exactly one confezione, 62 a marca with two or more. Rows today: the add on Oggi draws the closed `Box` (icon · name · what a tap logs), no voto; a pasto's search the riga's row (name · kcal, his Q-272 (a)); the Elenco the type's box (voto per 100 kcal, the number of the key on); `ChoiceList` a bare tile (name, price).
+**His next words, 3 Dec (chat; verbatim, whole):** «Ecco, per esempio dovrebbe esserci una versione
+cotta di ogni confezione di alimenti che abbiamo creato da cotti.» **Read as (Claude):** cooked is
+not a marca: every confezione of those cibi comes in a cooked version too. **Counted:** each of the
+8 «Cott*» marche holds the cibo's cooked values per 100 g (kcal, macros, micros) on 9 cibi
+(Carote, Broccoli, Lamponi, Mirtilli, Frutti di bosco surgelati, Zucchine, Carciofi, Cipolla,
+Patate); only Carote's has a confezione (800 g); no cooked/raw weight ratio is stored → Q-294.
 **Conflicts:** his Q-272 (a) (3 Dec: inside a pasto a result is the riga's own row, VIS-04 no card
 in a card) — kept by Q-291 (a): the same facts in the riga's own cells, not a box. His «vai un po'
 a caso con valori standard» vs PRD-22 (never invent data) and his 30 Nov «complete every field,
