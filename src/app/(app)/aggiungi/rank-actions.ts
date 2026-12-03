@@ -10,9 +10,8 @@ import { redirect } from "next/navigation";
 import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
-import { addDays, logicalDay } from "@/core/engines/time";
-import { logTrip, readRoutes, tripEnd } from "@/core/movement/routes";
-import { logActivity, readExercises } from "@/core/training";
+import { logicalDay } from "@/core/engines/time";
+import { itemKey, logThing } from "@/core/things";
 import { addWater, changeStatus } from "../oggi/[[...day]]/actions";
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -54,31 +53,17 @@ export async function tripNow(
   const owner = await requireOwner();
   const db = await getDb();
   const { clock } = await ownerClock();
-  const today = logicalDay(new Date(), clock);
-  const route = (await readRoutes(db, owner, addDays(today, -90))).find(
-    (r) => r.id === routeId,
+  const now = new Date();
+  const today = logicalDay(now, clock);
+  // the one verb (`core/things`, PAT-60): a tragitto, or a corsa on a run's percorso
+  const r = await logThing(
+    db,
+    owner,
+    { key: itemKey(routeId), day, minute: at },
+    { clock, now, today, choices: [] },
   );
-  if (!route) return null;
-  // A run along a route is an activity on that route, not a trip (TRAIN-37, ADR-0060):
-  // one entry, its km from the route, its energy by ACSM like any run; never twice.
-  const run =
-    route.mode === "run"
-      ? (await readExercises(db, owner)).find((e) =>
-          ["corsa", "run"].includes(e.name.trim().toLowerCase()),
-        )
-      : undefined;
-  const minutes = route.durationMin ?? (run ? 30 : 15);
-  const end = tripEnd({ day, today, at, minutes, now: new Date(), clock });
-  const id = run
-    ? await logActivity(db, owner, {
-        day,
-        exerciseId: run.id,
-        label: run.name,
-        end,
-        activity: { minutes, km: route.distanceKm, rpe: null },
-        routeId: route.id,
-      })
-    : await logTrip(db, owner, route, day, end, minutes);
+  if (!r.ok) return null;
+  const id = r.id;
   revalidatePath("/", "layout");
   return id;
 }

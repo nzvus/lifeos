@@ -7,16 +7,21 @@
  * (`addWater`, `logIntake`, …: proposal §12).
  *
  * Built so far: a kind logged by itself (acqua, peso, passi: its last values, the amount on its
- * main number), an assunzione (its dose), a cibo alone (a pasto of one riga at his «Di solito»).
- * Not yet (refused `not_yet`): a pasto salvato, a percorso, a scheda, a kind spanning time (sonno).
+ * main number), an assunzione (its dose), a cibo alone (a pasto of one riga at his «Di solito»),
+ * a pasto salvato (its righe at their saved amounts, the amount its porzioni; a saved estimate
+ * its totals), a percorso (its tragitto, or its corsa: `tripNow`'s rule, ACT-18, TRAIN-37).
+ * Not yet (refused `not_yet`): a scheda, a kind spanning time (sonno).
  */
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { entries, entryValues } from "../db/schema";
 import { checkEntry } from "../entries/check";
 import { createEntry } from "../entries/write";
-import { usualQty, weighed, type FoodChoice } from "../food/choices";
-import type { DayClock, IsoDate } from "../engines/time";
+import { usualQty, weighed, type FoodChoice, type RecipeChoice } from "../food/choices";
+import { checkMealLines, ESTIMATE_CONFIDENCE } from "../food/meal";
+import { addDays, type DayClock, type IsoDate } from "../engines/time";
+import { logTrip, readRoutes, tripEnd } from "../movement/routes";
+import { logActivity, readExercises } from "../training";
 import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry, type Kind, type KindRegistry } from "../kinds";
 import { dayMinute } from "../day/timeline";
@@ -43,6 +48,8 @@ export type LogContext = {
   today: IsoDate;
   /** His cibi as the composer reads them (`readFoodChoices`), for an «item:» of food. */
   choices: readonly FoodChoice[];
+  /** His pasti salvati (`readRecipeChoices`), for an «item:» that is one. */
+  recipes?: readonly RecipeChoice[];
   kinds?: KindRegistry;
 };
 
@@ -78,8 +85,10 @@ export async function logThing(
     return logKind(db, owner, kinds.get(id), ask, startMin, ctx);
   }
   if (what !== "item") return no("unknown");
+  const r = ctx.recipes?.find((x) => x.recipeId === id);
+  if (r) return logRecipe(db, owner, r, ask, startMin, ctx, kinds);
   const c = ctx.choices.find((x) => x.key === id && x.foodId === id);
-  if (!c) return no("not_yet");
+  if (!c) return logRoute(db, owner, id, ask, ctx);
   const intake = !!c.intake;
   const quantity = ask.amount ?? (intake ? Number(c.intake!.dose) : usualQty(c)?.value);
   if (quantity === undefined || !(quantity > 0)) return no("needs_value");
@@ -94,6 +103,102 @@ export async function logThing(
       per100: weighed(c),
     },
   ]);
+}
+
+/**
+ * A pasto salvato: its righe at the amounts saved with it, × the porzioni typed (none: one); a
+ * saved estimate is its typed totals, one riga at the estimate's confidence (FOOD-41).
+ */
+async function logRecipe(
+  db: Db,
+  owner: Owner,
+  r: RecipeChoice,
+  ask: LogAsk,
+  startMin: number | null,
+  ctx: LogContext,
+  kinds: KindRegistry,
+): Promise<Logged> {
+  const servings =
+    ask.amount === undefined || ask.amount === 1 ? "" : numText(ask.amount);
+  const kind = kinds.get("meal");
+  if (r.estimate) {
+    const line = {
+      itemId: null,
+      productId: null,
+      name: r.name,
+      quantity: "100",
+      unit: "g",
+      per100: r.estimate,
+    };
+    return write(
+      db,
+      owner,
+      kind,
+      ask.day,
+      startMin,
+      { servings, estimated: "true" },
+      ctx,
+      [line],
+      { itemId: r.recipeId, confidence: ESTIMATE_CONFIDENCE },
+    );
+  }
+  const checked = checkMealLines(
+    r.parts.map((p) => ({ key: p.key, quantity: p.quantity })),
+    new Map(ctx.choices.map((x) => [x.key, x])),
+  );
+  if (!checked.ok) return no("invalid");
+  return write(db, owner, kind, ask.day, startMin, { servings }, ctx, checked.lines, {
+    itemId: r.recipeId,
+  });
+}
+
+/**
+ * A percorso: its tragitto, ending now or lasting from the spot's minute (BD-43); a run's
+ * percorso is a corsa on it, never a tragitto too (TRAIN-37, ADR-0060). Unknown: refused.
+ */
+async function logRoute(
+  db: Db,
+  owner: Owner,
+  id: string,
+  ask: LogAsk,
+  ctx: LogContext,
+): Promise<Logged> {
+  const route = (await readRoutes(db, owner, addDays(ctx.today, -90))).find(
+    (r) => r.id === id,
+  );
+  if (!route) return no("not_yet");
+  const run =
+    route.mode === "run"
+      ? (await readExercises(db, owner)).find((e) =>
+          ["corsa", "run"].includes(e.name.trim().toLowerCase()),
+        )
+      : undefined;
+  const minutes = route.durationMin ?? (run ? 30 : 15);
+  const end = tripEnd({
+    day: ask.day,
+    today: ctx.today,
+    at: ask.minute,
+    minutes,
+    now: ctx.now,
+    clock: ctx.clock,
+  });
+  const voce = run
+    ? await logActivity(db, owner, {
+        day: ask.day,
+        exerciseId: run.id,
+        label: run.name,
+        end,
+        activity: { minutes, km: route.distanceKm, rpe: null },
+        routeId: route.id,
+      })
+    : await logTrip(db, owner, route, ask.day, end, minutes);
+  const kind = run ? "session" : "trip";
+  return {
+    ok: true,
+    id: voce,
+    kind,
+    undo: { verb: "trash", type: kind, id: voce, payload: {} },
+  };
 }
 
 async function logKind(
@@ -126,6 +231,7 @@ async function write(
   values: Record<string, string>,
   ctx: LogContext,
   lines?: NonNullable<Parameters<typeof createEntry>[2]["lines"]>,
+  of?: { itemId: string; confidence?: string },
 ): Promise<Logged> {
   const checked = checkEntry(
     kind,
@@ -137,6 +243,7 @@ async function write(
   const id = await createEntry(db, owner, {
     ...checked.entry,
     ...(lines ? { lines } : {}),
+    ...(of ?? {}),
   });
   return {
     ok: true,

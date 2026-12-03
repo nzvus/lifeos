@@ -5,6 +5,8 @@ import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import type { FoodChoice } from "../food/choices";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
+import { createRoute } from "../movement/routes";
+import { createExercise } from "../training/write";
 import { undo } from "../verbs";
 import { logThing, type LogContext } from "./log";
 
@@ -149,6 +151,111 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
     expect(nv.lines.map((l) => [l.name, Number(l.quantity), l.unit])).toEqual([
       ["Noci", 15, "g"],
     ]);
+  });
+
+  it("a pasto salvato: its righe as saved, × the porzioni typed; a stima its totals", async () => {
+    const recipes = [
+      {
+        key: "recipe:r1",
+        recipeId: noci,
+        name: "Spuntino",
+        parts: [
+          { key: noci, quantity: "20" },
+          { key: creatina, quantity: "3" },
+        ],
+        uses: 4,
+      },
+      {
+        key: "recipe:r2",
+        recipeId: creatina,
+        name: "Pizza",
+        parts: [],
+        uses: 1,
+        estimate: { kcal: "800", protein: "30" },
+      },
+    ];
+    const r = await logThing(
+      db,
+      a,
+      { key: "item:" + noci, day: "2026-12-03", minute: 11 * 60, amount: 2 },
+      { ...ctx, recipes },
+    );
+    if (!r.ok) throw new Error(r.refused);
+    const rv = await voce(r.id);
+    expect(rv.e.kind).toBe("meal");
+    expect(rv.e.itemId).toBe(noci);
+    expect(rv.lines.map((l) => [l.name, Number(l.quantity)])).toEqual([
+      ["Noci", 20],
+      ["Creatina", 3],
+    ]);
+    expect(rv.values.map((v) => [v.field, Number(v.num)])).toEqual([["servings", 2]]);
+    const p = await logThing(
+      db,
+      a,
+      { key: "item:" + creatina, day: "2026-12-03", minute: null },
+      { ...ctx, recipes },
+    );
+    if (!p.ok) throw new Error(p.refused);
+    const pv = await voce(p.id);
+    expect(Number(pv.e.confidence)).toBe(0.6);
+    expect(pv.lines.map((l) => [l.name, Number(l.quantity)])).toEqual([["Pizza", 100]]);
+    const kcal = await db
+      .select({ num: s.entryLineValues.num })
+      .from(s.entryLineValues)
+      .where(
+        and(
+          eq(s.entryLineValues.lineId, pv.lines[0]!.id),
+          eq(s.entryLineValues.field, "kcal"),
+        ),
+      );
+    expect(kcal.map((k) => Number(k.num))).toEqual([800]);
+  });
+
+  it("a percorso: its tragitto from the spot's minute; a run's is a corsa", async () => {
+    const walk = await createRoute(db, a, {
+      name: "Casa → palestra",
+      mode: "walk",
+      distanceKm: 1.4,
+      durationMin: 18,
+      walkingM: 1400,
+      mapsUrl: null,
+    });
+    const run = await createRoute(db, a, {
+      name: "Giro del parco",
+      mode: "run",
+      distanceKm: 5,
+      durationMin: null,
+      walkingM: null,
+      mapsUrl: null,
+    });
+    expect(
+      await createExercise(db, a, "Corsa", {
+        pattern: null,
+        equipment: null,
+        sides: "both",
+      }),
+    ).not.toBe("taken");
+    const t = await logThing(
+      db,
+      a,
+      { key: "item:" + walk, day: "2026-12-03", minute: 8 * 60 },
+      ctx,
+    );
+    if (!t.ok) throw new Error(t.refused);
+    const tv = await voce(t.id);
+    expect([tv.e.kind, tv.e.itemId]).toEqual(["trip", walk]);
+    expect(tv.e.startAt?.toISOString()).toBe("2026-12-03T07:00:00.000Z");
+    expect(tv.e.endAt?.toISOString()).toBe("2026-12-03T07:18:00.000Z");
+    const c = await logThing(
+      db,
+      a,
+      { key: "item:" + run, day: "2026-12-03", minute: null },
+      ctx,
+    );
+    if (!c.ok) throw new Error(c.refused);
+    expect(c.kind).toBe("session");
+    expect((await voce(c.id)).e.endAt?.toISOString()).toBe(now.toISOString());
+    expect((await undo(db, a, c.undo)).ok).toBe(true);
   });
 
   it("refuses a day to come, an unknown thing, a bad amount", async () => {

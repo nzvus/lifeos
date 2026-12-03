@@ -34,7 +34,7 @@ import {
 import { logicalDay } from "@/core/engines/time";
 import { recomputeWeekTargets } from "@/core/energy";
 import { kindRegistry } from "@/core/kinds";
-import { lineOnBrand, readFoodChoices } from "@/core/food/catalog";
+import { lineOnBrand, readFoodChoices, readRecipeChoices } from "@/core/food/catalog";
 import { weighed, type FoodChoice } from "@/core/food/choices";
 import { itemKey, kindKey, logThing, type LogAsk } from "@/core/things";
 import { saveDock, type Dock } from "@/core/account/dock";
@@ -391,11 +391,11 @@ async function logHere(
   const at = await loggingDay(ask.day);
   if (!at) return null;
   const { owner, db, clock, now, today } = at;
-  const choices = ask.key.startsWith("item:")
-    ? await readFoodChoices(db, owner, today)
-    : [];
+  const item = ask.key.startsWith("item:");
+  const choices = item ? await readFoodChoices(db, owner, today) : [];
   if (only && !only(choices)) return null;
-  const r = await logThing(db, owner, ask, { clock, now, today, choices });
+  const recipes = item ? await readRecipeChoices(db, owner, today, choices) : [];
+  const r = await logThing(db, owner, ask, { clock, now, today, choices, recipes });
   if (!r.ok) return null;
   revalidatePath("/", "layout");
   return r.id;

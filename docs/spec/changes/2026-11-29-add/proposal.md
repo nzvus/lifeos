@@ -338,6 +338,14 @@ verbs' trash (PAT-21). `addWater` and `logIntake` now call it (the dock's taps).
 pasto salvato (its righe at «Di solito»), a percorso (`tripNow`'s rule), a scheda (the gym's
 start), a sonno (a span: last night's hours?), `logSteps`, `tickPlanned`; then the forms' callers.
 
+**S2b, part 1, built 3 Dec:** `logThing` logs a pasto salvato (its righe at the amounts saved
+with it, the amount typed = its porzioni; a saved stima its totals at confidence 0,60, FOOD-41)
+and a percorso (`tripNow`'s rule moved into core: a tragitto from the spot's minute or ending
+now; a run's percorso a corsa, TRAIN-37). `tripNow` now calls it. One change in behaviour: a
+percorso on a day to come is refused (`future`), as every thing (before it was logged «fatto»).
+Tests in `log.db.test.ts`. **Left:** a scheda (the gym's start), a sonno (a span), `logSteps`
+(a reading that replaces the minute's), `tickPlanned` (a previsto ticked, not a new voce).
+
 **Taps (his most added, proposal §2):** a pasto salvato today 3 taps and 2 page loads → «+», the
 pasto: 2 taps, 0 loads, its box open to change (66 of 110 were changed); an assunzione and the
 water stay 1 tap (dock); a peso today opens the form page → «+», «Peso», the box open on its
