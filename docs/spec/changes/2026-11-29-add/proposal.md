@@ -320,6 +320,16 @@ changed until slice 4:
   and its dose not first (task 3's «left»): the dose tile first, the bars gone; the type-key
   comparisons S1–S2 make needless are removed in the file they touch (baselines only shrink).
 
+**S1 built, 3 Dec (his «yc» on Q-264 (a), Q-265 (a)):** `core/things` — `buildThings`, `rankNow`
+(«Adesso»: preferiti, days within ± 90 min, days, name), `readUses` (a voce given to its item, its
+one riga's cibo, or its kind, read from the registry). Tests `things.test.ts`,
+`uses.db.test.ts`. Not wired yet (S4–S5). **Replayed on his 30 Nov export** (each voce of 2–29
+Nov, ranked among all his things by the 28 days before it, at its minute; script
+`replay-things.ts`, scratchpad): in the first 8 — peso 13/13, sonno 17/18, acqua 87/95,
+assunzioni 41/50, sessioni 8/13, passi 5/9, pasti 70/132 (75/132 among cibi and pasti only),
+tragitti 0/7 (two days, none before). A pasto is the weak one: the add opens with its search,
+and at stop B the replay is shown again on the built add.
+
 **Taps (his most added, proposal §2):** a pasto salvato today 3 taps and 2 page loads → «+», the
 pasto: 2 taps, 0 loads, its box open to change (66 of 110 were changed); an assunzione and the
 water stay 1 tap (dock); a peso today opens the form page → «+», «Peso», the box open on its

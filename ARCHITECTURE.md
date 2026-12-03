@@ -45,7 +45,8 @@ src/
                   the Elenco, money, objects, plan, progress, shell, training,
                   gallery = /kit); box/ = `planBox`, the one door to a thing's box
   core/           no framework: db/ (schema, client, test-db), identity/ (Owner, ownedBy),
-                  kinds/ (types, catalog.ts MOD-01), verbs/ (act + undo, PAT-24), entries/,
+                  kinds/ (types, catalog.ts MOD-01), things/ (one list of what
+                  he can add, «Adesso», PAT-109), verbs/ (act + undo, PAT-24), entries/,
                   day/, food/, training/, plans/, goals/, quality/, energy/, movement/,
                   pantry/, money/, catalog/, account/ (export, CSV), convert/ (v1 files
                   -> v2), auth/, health.ts, engines/ (pure: targets, judgements, energy,
