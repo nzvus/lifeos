@@ -151,3 +151,14 @@ describe("MacroRings: a misura nobody typed (FOOD-41, Q-280 (a))", () => {
     expect(carbs).toMatchObject({ unknown: false, limit: null });
   });
 });
+
+describe("MacroRings: a floor, some righe lack it (Q-282 (a))", () => {
+  it("judged only once it already reaches its good zone", () => {
+    const ring = (v: number) =>
+      macroRings({
+        macros: [{ key: "fiber", v, zones: zones(6, 12), atLeast: true }],
+      })[0]!;
+    expect(ring(3)).toMatchObject({ atLeast: true, level: null, reached: false });
+    expect(ring(7)).toMatchObject({ atLeast: true, level: "good", reached: true });
+  });
+});

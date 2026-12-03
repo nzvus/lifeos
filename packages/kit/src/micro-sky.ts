@@ -109,7 +109,7 @@ export function microSky(
       band: reading === "day" ? { lo: 0, hi: 1 / M } : null,
       color: salt.unknown ? "transparent" : level ? LEVEL_COLOR[level] : "var(--tomato)",
       level,
-      amount: salt.unknown ? "—" : F.num(v, "g"),
+      amount: salt.unknown ? "—" : (salt.atLeast ? "≥\u00a0" : "") + F.num(v, "g"),
       share: salt.unknown ? "—" : pct(v / salt.t),
       limit: true,
       mean:

@@ -73,6 +73,8 @@ export type NutrientsData = {
     origins?: Record<string, string>;
     /** No riga carries it: drawn «—», empty and unjudged — unknown, never 0 (FOOD-41, Q-280 (a)). */
     unknown?: boolean;
+    /** Some righe lack it: what is known is a floor, «≥ n», judged only once past its mark (Q-282 (a)). */
+    atLeast?: boolean;
   }[];
   /** `name` replaces the key's (free sugars when the kinds tell them apart). */
   limits?: {
@@ -87,6 +89,8 @@ export type NutrientsData = {
     planned?: number;
     /** No riga carries it: drawn «—», empty and unjudged — unknown, never 0 (FOOD-41, Q-280 (a)). */
     unknown?: boolean;
+    /** Some righe lack it: what is known is a floor, «≥ n», judged only once past its mark (Q-282 (a)). */
+    atLeast?: boolean;
   }[];
   /** Vitamins and minerals, grouped; the page judges each (a state), the kit draws it. */
   micros?: {
@@ -573,11 +577,15 @@ export function nutrientsL1(
       };
     const planned = l.planned ?? 0;
     const scale = l.zones?.length ? Math.max((l.v + planned) * 1.05, l.t * 2) : l.t;
-    const h = heat(l.v, l.zones, scale, planned, l.mean);
+    // a floor (some righe lack it) is judged only once it is already over (Q-282 (a))
+    const open = l.atLeast && l.v + planned <= l.t;
+    const h = open
+      ? { strip: null, word: null, state: null }
+      : heat(l.v, l.zones, scale, planned, l.mean);
     return {
       key: l.key,
       name: l.name ?? LIMIT[l.key],
-      v: g(l.v),
+      v: (l.atLeast ? "≥\u00a0" : "") + g(l.v),
       withPlan: planned ? g(l.v + planned) : null,
       t: F.num(l.t, "g"),
       w: Math.min(100, (l.v / scale) * 100).toFixed(0) + "%",
@@ -589,7 +597,7 @@ export function nutrientsL1(
               (planned / scale) * 100,
             ).toFixed(0) + "%"
           : null,
-      color: F.tone(h.state ?? F.cap(l.v, l.t)),
+      color: open ? "var(--ink)" : F.tone(h.state ?? F.cap(l.v, l.t)),
       strip: h.strip,
       word: h.word,
       state: h.state,

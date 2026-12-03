@@ -282,6 +282,28 @@ describe("a meal's thin bars (L0)", () => {
     ).toBeUndefined();
   });
 
+  it("a misura some righe lack is a floor (Q-282 (a)); every riga carrying it is not", () => {
+    const stima = line("Tarallini", "100", {
+      kcal: "450",
+      protein: "9",
+      carbs: "54",
+      fat: "21",
+    });
+    const noci = line("Noci", "15", {
+      kcal: "650",
+      protein: "15",
+      carbs: "14",
+      fat: "65",
+      fibre: "7",
+      salt: "0.1",
+    });
+    const m = mealL0(item("meal", { lines: [stima, noci] }), week)!;
+    expect(m.macros.find((x) => x.key === "fiber")).toMatchObject({ atLeast: true });
+    expect(m.macros.find((x) => x.key === "protein")!.atLeast).toBeUndefined();
+    expect(m.limits?.find((l) => l.key === "salt")).toMatchObject({ atLeast: true });
+    expect(m.limits?.find((l) => l.key === "sugars")).toMatchObject({ unknown: true });
+  });
+
   it("nothing to draw for a coffee, nor for what is not a meal", () => {
     expect(
       mealL0(item("meal", { lines: [line("Caffè", "30", { kcal: "2" })] }), week),

@@ -29,7 +29,7 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   **source** (food group, then the food) opens under the bar. The share no estimate covers is «senza stima».
   [FOOD-07, FOOD-28, FOOD-11] — Today: built.
 - **FD-06** An empty field is unknown, never 0 (OFF's empty values too); unknowns are left out and named,
-  never summed as 0. [FOOD-25, FOOD-41, PRD-22] — Today: built (a pasto's box: «—», unjudged, Q-280 (a)).
+  never summed as 0. [FOOD-25, FOOD-41, PRD-22] — Today: built (a pasto's box: «—»; some righe: «≥», Q-280, Q-282).
 - **FD-07** Snapshot specifics (MOD-11, ADR-0007): a food line copies the resolved values, compounds and
   `cents` (price per 100 g/ml on the day eaten). Sodium = salt ÷ 2.5 (EU label rule). [FOOD-26, ranges §4,
   costs §4] — Today: built (#318 for `cents`).

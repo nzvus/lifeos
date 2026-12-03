@@ -52,6 +52,8 @@ export type Ring = {
   limit: { key: "sugars" | "sat"; v: number; t: number; mean?: number } | null;
   /** No riga carries it: «—», an empty ring, no verdict (FOOD-41, Q-280 (a)). */
   unknown: boolean;
+  /** Some righe lack it: «≥ v» (Q-282 (a)). */
+  atLeast: boolean;
 };
 
 /** Which limit rides on which ring (Q-243 (a)). */
@@ -90,6 +92,7 @@ export function macroRings(
         ahead: 0,
         limit: limitOn(d, m.key),
         unknown: true,
+        atLeast: false,
       };
     }
     const planned = m.planned ?? 0;
@@ -99,7 +102,11 @@ export function macroRings(
     const lo = gi >= 0 ? z[gi]!.from : null;
     const hi = gi >= 0 ? (z[gi + 1]?.from ?? null) : null;
     const scale = Math.max(v * 1.05, (hi ?? m.t ?? v) * 1.15) || 1;
-    const level = z.length ? heatLevel(v + (m.others ?? 0), z) : null;
+    // a floor is judged only once it already reaches the good zone: below, the rest may (Q-282 (a))
+    const level =
+      z.length && !(m.atLeast && (lo === null || v + (m.others ?? 0) < lo))
+        ? heatLevel(v + (m.others ?? 0), z)
+        : null;
     const pieces: Omit<RingPart, "g0" | "g1">[] = [];
     const grams: number[] = [];
     const foods = (d.foods ?? []).filter((f) => sum(f.macros[m.key]) > 0);
@@ -160,6 +167,7 @@ export function macroRings(
       ahead: planned,
       limit: limitOn(d, m.key),
       unknown: false,
+      atLeast: !!m.atLeast,
     };
   });
 }

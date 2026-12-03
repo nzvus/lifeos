@@ -492,7 +492,13 @@ export function mealL0(
   const v = (f: string) => Number(sums[f] ?? 0);
   if (MACROS.every(([, f]) => v(f) === 0)) return null;
   // a misura no riga carries is unknown, never 0: drawn «—», unjudged (FOOD-41, Q-280 (a))
-  const unknown = (f: string) => (sums[f] === undefined ? { unknown: true } : {});
+  const unknown = (f: string) =>
+    sums[f] === undefined
+      ? { unknown: true }
+      : // some righe carry it, some do not: the sum is a floor (Q-282 (a))
+        meal.lines.some((l) => l.values[f] === undefined)
+        ? { atLeast: true }
+        : {};
   // The meal's own kinds, eaten or planned (dayFood's are only what was eaten).
   const kinds = macroKinds(
     meal.lines.map((l) => {
