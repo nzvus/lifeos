@@ -12,7 +12,8 @@
    Done 3 Dec: `packages/kit/src/collection.ts`; parity with `listRows` (7 keys × 2 ways) and
    `rankNow` (20 random rounds) in `features/library/collection-parity.test.ts`; a broken preferiti
    order makes it fail (checked).
-3. [ ] **Declarations**: `catalog.ts` `list` gains `filters`, «adesso» and «fav» keys; `search`
+3. [ ] *(built with slice 5's places, not before: «adesso» and «fav» in `list.sort` would change the
+   Elenco's band unseen; Claude, 3 Dec)* **Declarations**: `catalog.ts` `list` gains `filters`, «adesso» and «fav» keys; `search`
    read at last; `core/things` gives each thing its search fields and numbers; preferiti in prefs
    (`fav`), seeded with the dock's pins. Tests cite MOD-66, MOD-67.
 4. [ ] **Kit `Collection`** (head · one band · rows), gallery entry `/kit` and its photo; no caller
