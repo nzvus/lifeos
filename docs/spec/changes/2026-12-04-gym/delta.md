@@ -14,8 +14,16 @@
   never as an error); one band for every esercizio. A serie is **lenta** WHEN over 10 s a rep, **più
   veloce del solito** WHEN its seconds a rep are under 70 % of his median on that esercizio
   (≥ 5 serie); per side on a one-side esercizio; slower than usual gets no mark.
+- **TR-64** (domains/training.md §3; Z4, an attribute of OBJ-27, computed) **Fermo** [Q-358 (a),
+  W-104; no study defines a stall]: WHEN an esercizio's best e1RM (TR-21, ≤ 10 reps) and its reps
+  at its top load have not risen in its last 4 sessioni THEN its box shows «fermo da n», with the
+  cause when known (a step over 10 % of the load, TR-30; a lighter last set, Q-344 (a)).
 
 ## MODIFIED
+- **TR-30, the step** [Q-357 (a), W-104; ACSM 2009 +2–10 % a step; Reynolds 2006]: WHEN the next
+  step is over 10 % of the load THEN the load stays until every working set reaches the range's
+  top + 3, and then only the first set steps up (the others follow at their own top); the box
+  names it («il carico sale del 50 %: prima più ripetizioni»).
 - **TR-62, round 2** [Q-355 (a); no study gives a setup, rest is timed last rep → first rep]: the
   setup is the **last seconds of the pausa**, not added after it: WHEN the pausa reaches its length
   − setup THEN a buzz «in posizione»; WHEN it reaches its length THEN a buzz «via» and the serie's
