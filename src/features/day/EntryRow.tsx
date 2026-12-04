@@ -26,6 +26,8 @@ import {
   type BoxEntry,
   type NutrientsData,
   type PlanAction,
+  RowVoto,
+  type ChoiceOption,
 } from "@lifeos/kit";
 import { LINE_TYPES, rankNow, thingFacts, type Thing } from "@/core/things/things";
 import { mealPlan } from "@/features/box/meal";
@@ -55,7 +57,10 @@ export type Brands = Readonly<
     readonly {
       id: string;
       name: string;
-      packs: readonly { id: string; name: string }[];
+      /** Its voto per 100 kcal, as its box in the Elenco (Q-292 (a)). */
+      score?: NonNullable<BoxEntry["score"]>;
+      /** Each confezione with its price in cents and its size, when known. */
+      packs: readonly { id: string; name: string; cents?: number; size?: number }[];
     }[]
   >
 >;
@@ -176,17 +181,46 @@ export function EntryRow({
     if (!e?.item || !onBrand || ms.length === 0) return {};
     const cibo = e.item;
     const pick = (p: string | null, f: string | null) => (p ?? "") + "|" + (f ?? "");
-    const options = [
+    const value = pick(e.product, e.pack);
+    // Q-292 (a): only marca · confezione, each its price and its marca's voto; a bare marca
+    // only where it is this riga's own (what he logged is never hidden, proposal §13)
+    const options: ChoiceOption[] = [
       { value: pick(null, null), label: food.meal.ingredients.noBrand },
       ...ms.flatMap((m) => [
-        { value: pick(m.id, null), label: m.name },
-        ...m.packs.map((k) => ({
-          value: pick(m.id, k.id),
-          label: m.name + " · " + k.name,
-        })),
+        ...(pick(m.id, null) === value
+          ? [
+              {
+                value,
+                label: m.name,
+                glyph: { ui: "brands" },
+                ...(m.score ? { score: m.score } : {}),
+              },
+            ]
+          : []),
+        ...m.packs.map((k) => {
+          // € a kg (or a l): cents per gram × 1000 / 100
+          const perKg = k.cents && k.size ? (k.cents * 10) / k.size : null;
+          return {
+            value: pick(m.id, k.id),
+            label: m.name + " · " + k.name,
+            // the marca on the first line, the confezione with its price on the second (rule 04)
+            head: m.name,
+            sub:
+              k.name +
+              (k.cents ? " · " + F.num(k.cents / 100, "€") : "") +
+              (perKg === null
+                ? ""
+                : " · " + F.num(perKg, "€") + "/" + (e.unit === "ml" ? "l" : "kg")),
+            glyph: { ui: "packs" },
+            ...(m.score ? { score: m.score } : {}),
+            values: {
+              perKg: perKg,
+              voto: m.score?.value ?? null,
+            },
+          };
+        }),
       ]),
     ];
-    const value = pick(e.product, e.pack);
     return {
       meta:
         options.find((o) => o.value === value)?.label ?? food.meal.ingredients.noBrand,
@@ -194,6 +228,10 @@ export function EntryRow({
         label: food.meal.ingredients.brand(l.label),
         value,
         options,
+        sorts: [
+          { key: "voto", label: food.meal.ingredients.brandSorts.voto },
+          { key: "perKg", label: food.meal.ingredients.brandSorts.perKg, way: "up" },
+        ],
         save: (v) => {
           const [p, f] = v.split("|");
           const label = options.find((o) => o.value === v)?.label ?? "";
@@ -537,11 +575,24 @@ export function EntryRow({
                                 thing: t,
                                 // the riga's own row, not a box in the box (VIS-04): Q-272 (a)
                                 node: (
-                                  <span className="k-findrow">
-                                    <span className="k-title">{t.name}</span>
-                                    {t.entry.value && (
-                                      <span className="k-meta">{t.entry.value}</span>
-                                    )}
+                                  // the riga's own cells (Q-291 (a), Q-272 (a)): name · what a tap
+                                  // adds · voto, as the riga it becomes — no box in the box
+                                  <span className="k-itable voted" role="table">
+                                    <span className="k-irow" role="row">
+                                      <span className="k-iname" role="cell">
+                                        <span className="k-clip">{t.name}</span>
+                                      </span>
+                                      <span className="k-iqty" role="cell">
+                                        <span className="k-iamount fixed">
+                                          {t.entry.value ?? ""}
+                                        </span>
+                                      </span>
+                                      <span className="k-ivoto" role="cell">
+                                        {t.entry.score && (
+                                          <RowVoto score={t.entry.score} />
+                                        )}
+                                      </span>
+                                    </span>
                                   </span>
                                 ),
                               }))}

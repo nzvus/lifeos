@@ -9,7 +9,7 @@
 import { useCallback, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { CriteriaData } from "./Voto";
 import { RowVoto } from "./Box";
-import { ChoiceList } from "./ChoiceList";
+import { ChoiceList, type ChoiceOption, type ChoiceSort } from "./ChoiceList";
 import { ChoiceHold } from "./FactRow";
 import { Glyph } from "./Glyph";
 import { PRICE_LIT, usePartLight } from "./part-light";
@@ -22,7 +22,9 @@ export type IngredientRow = {
   /** Its marca changed by a hold on it (his §311, Q-51 (a)): the drop-down of its cibo's marche. */
   metaChoose?: {
     value: string;
-    options: readonly { value: string; label: string }[];
+    options: readonly ChoiceOption[];
+    /** The drop-down's own band (Q-292 (a): €/kg, voto). */
+    sorts?: readonly ChoiceSort[];
     save: (value: string) => Promise<string | null>;
     label: string;
     /** Already open (the gallery's held state). */
@@ -302,6 +304,7 @@ function Row({
           value={r.metaChoose.value}
           options={r.metaChoose.options}
           save={r.metaChoose.save}
+          {...(r.metaChoose.sorts ? { sorts: r.metaChoose.sorts } : {})}
           onShut={shut}
         />
       )}

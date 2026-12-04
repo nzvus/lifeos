@@ -13,6 +13,7 @@ import { isLine } from "@/core/things";
 import { doseWords } from "@/features/day/intake-words";
 import { ADD_PICK } from "../aggiungi/add-acts";
 import { readAddThings } from "./add-things";
+import type { MealRefs } from "./elenco/meal-box";
 
 export async function readDayDock(
   db: Db,
@@ -24,9 +25,11 @@ export async function readDayDock(
     food: boolean;
     area: string | undefined;
     choices: FoodChoice[];
+    /** What the day judges its righe with: the add's rows judged the same (Q-291 (a)). */
+    judge?: MealRefs;
   },
 ) {
-  const { today, date, food, area, choices } = at;
+  const { today, date, food, area, choices, judge } = at;
   // the day is today or before: a future day has no dock
   const past = date <= today;
   // «Al volo» (FOOD-44): his most used «assunzioni», one tap each, on Oggi and Cibo.
@@ -62,7 +65,7 @@ export async function readDayDock(
   ).filter((id) => id !== DOCK_STEPS || area !== "cibo");
   // the add, the dock open (PAT-99, Q-265 (a)): its things come with the page
   const adds = {
-    ...(await readAddThings(db, owner, date, choices, dock?.pins ?? [])),
+    ...(await readAddThings(db, owner, date, choices, dock?.pins ?? [], judge)),
     day: date,
     acts: ADD_PICK,
   };

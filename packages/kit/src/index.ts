@@ -133,7 +133,13 @@ export {
   type CollectionRow,
   type Way,
 } from "./collection";
-export { ChoiceList, choiceRows, CHOICE_SEARCH_FROM } from "./ChoiceList";
+export {
+  ChoiceList,
+  choiceRows,
+  CHOICE_SEARCH_FROM,
+  type ChoiceOption,
+  type ChoiceSort,
+} from "./ChoiceList";
 export {
   Collection,
   pickChip,
