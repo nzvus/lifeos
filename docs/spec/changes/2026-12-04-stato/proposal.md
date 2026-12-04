@@ -176,4 +176,21 @@ in gruppi that take a stato 42 right (miss: «farro alla mediterranea»); tuned 
 number — on his 30 Nov (Patate), photos `LIFEOS/review/2026-12-04/stato/index.html`. Round only: the
 pick is held in `EntryRow`, not saved; the voto does not follow it yet.
 
-## Questions — in BACKLOG «Needs your answer»: Q-323 (Q-303, Q-304 answered).
+## 8. His answer on the round (4 Dec) — Q-323 replaced
+- **W-83** (4 Dec, chat; verbatim, whole): «Il voto cambia molto perché va a modificare le qualità dell'alimento, quindi cambia anche il voto. Su questo, in teoria, poi dovremo anche valutare se aggiungere altri criteri o modificare e aggiustare dei criteri per adattarsi a questo cambiamento, intendo i criteri di valutazione in generale nei cibi. Per quanto riguarda invece la buccia oppure la parte edibile, come la consideriamo? Perché tu adesso hai messo solo metodi di cottura, ma non hai messo non so. Dobbiamo tenere conto del cambiamento del voto, dell'acqua e dei micronutrienti. Possiamo utilizzare contemporaneamente più design, come il riempimento dello sfondo, delle barre, il colore del testo, il colore del contorno, il pattern o qualche icona, senza però sprecare ulteriore spazio, quindi in modo compatto. Proponimi vari stili e diverse combinazioni. Poi, tra l'altro, per quanto riguarda le cose sbucciate, va controllato se effettivamente quei macro si riferiscono all'alimento sbucciato o meno, oppure se si riferiscono al peso della parte edibile. Tipo, se io prendo la costata e prendo le macro della costata, considera anche il peso medio dell'osso? Nel peso medio considera l'osso? Insomma, vanno pensate queste cose meglio. Per quanto riguarda i dati di contesto, anche questo giro ne hai raccolto tantissimo e in fretta. Sei al 67%, non so se te ne rendi conto. È strano perché io vedo 226.000 token rispetto a 1 milione di contesto. Qual è il criterio? Perché compatti costantemente? Forse c'è un bug nella barra e sono io a vedere male?»
+- **Read as (Claude):** (1) the voto, the water and the micros follow the stato (the voto is the
+  food's, so a stato changes it); later, maybe the food criteria themselves adjusted (a study, with
+  W-25); (2) preparazione stati — sbucciato, disossato, the edible part — beside the cotture, and
+  first a check of what each source's values are per: the edible part or the weight as bought
+  (bone, peel); (3) no single look: several channels at once (ground fill, bars, text colour,
+  border, pattern, icon), compact — a sheet of styles and combinations, each named by what it
+  says. Q-323 closed by these words (no pick of a, b, c).
+- **The next round** (design.md 3: a sheet of families, each named): 6–8 combinations, in the
+  same place (Patate's marca held, 30 Nov), the voto beside each tile recomputed with the stato,
+  and «Sbucciato» drawn. **Before it, checked on sources, not memory:** (i) CREA's tables give
+  values per 100 g of edible part with a «parte edibile» column; USDA SR per edible portion with
+  «refuse %» (his Clementine: SR28 refuse 23 %, export of 4 Dec); EU Reg. 1169/2011 labels per
+  100 g as sold — to open and quote, and the costata (bone) found in CREA and USDA; (ii) the
+  water: USDA yields (`yields-meat.pdf`, `ah102.txt`) read for the weight a stato leaves.
+
+## Questions — none open; the next round answers W-83.
