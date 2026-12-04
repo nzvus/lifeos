@@ -342,3 +342,143 @@ describe("data repair Q-302 (a), Q-317, Q-311 (a): a marca · confezione where i
     expect(new Set(prices.map((p) => p.day)).size).toBe(prices.length);
   });
 });
+
+const STATI = repair("0014_data_repair_stati");
+
+describe("data repair FD-96, Q-331 (a), Q-332 (a), Q-329 (a): cooked folded into the cottura stati", () => {
+  let t: Awaited<ReturnType<typeof createTestDb>>;
+  let user: string;
+  beforeAll(async () => {
+    t = await createTestDb();
+    user = await createTestUser(t.db, "st@example.test");
+  });
+  afterAll(() => t.close());
+
+  const run = async () => {
+    for (const q of STATI) await t.client.exec(q);
+  };
+  const item = async (name: string) =>
+    (
+      await t.db
+        .insert(s.catalogItems)
+        .values({ userId: user, catalog: "food", name })
+        .returning({ id: s.catalogItems.id })
+    )[0]!.id;
+  const r6 = (row: string, pct: number) =>
+    "its cibo's own value (estimate: valori tipici di composizione ) × USDA retention factors R6 " +
+    row +
+    " " +
+    pct +
+    "%";
+
+  it("his shapes: the R6 row's % as the cibo's own factor, the riga's cottura, the tag gone; twice = once", async () => {
+    const patate = await item("Patate");
+    const cipolla = await item("Cipolla");
+    const misurato = await item("Ceci misurati");
+    const BOIL = "3308 «POTATOES,BOILED(PARED)DRAIN»";
+    await t.db.insert(s.catalogValues).values([
+      { userId: user, itemId: patate, field: "vitC", num: "20" },
+      {
+        userId: user,
+        itemId: patate,
+        field: "cooked.vitC",
+        num: "15",
+        source: r6(BOIL, 75),
+      },
+      {
+        userId: user,
+        itemId: patate,
+        field: "cooked.na",
+        num: "5",
+        source: r6(BOIL, 100),
+      },
+      { userId: user, itemId: patate, field: "cooked.kcal", num: "77", source: "typed" },
+      { userId: user, itemId: patate, field: "edible", num: "83" },
+      { userId: user, itemId: patate, field: "fibreTypes", text: "resistant_starch" },
+      {
+        userId: user,
+        itemId: cipolla,
+        field: "cooked.folate",
+        num: "7",
+        source: r6("3460 «VEG,ROOTS,ETC,SAUTEED»", 70),
+      },
+      // measured, no R6 row named: kept as it is, never lost
+      {
+        userId: user,
+        itemId: misurato,
+        field: "cooked.kcal",
+        num: "120",
+        source: "typed",
+      },
+      {
+        userId: user,
+        itemId: misurato,
+        field: "fibreTypes",
+        text: "resistant_starch,gos",
+      },
+    ]);
+    const [e] = await t.db
+      .insert(s.entries)
+      .values({ userId: user, kind: "meal", day: "2026-11-30", status: "done" })
+      .returning({ id: s.entries.id });
+    const riga = async (itemId: string, position: number) =>
+      (
+        await t.db
+          .insert(s.entryLines)
+          .values({
+            userId: user,
+            entryId: e!.id,
+            position,
+            itemId,
+            name: "x",
+            quantity: "60",
+            unit: "g",
+          })
+          .returning({ id: s.entryLines.id })
+      )[0]!.id;
+    const p = await riga(patate, 0);
+    const m = await riga(misurato, 1);
+    for (const lineId of [p, m])
+      await t.db.insert(s.entryLineValues).values([
+        { userId: user, lineId, field: "cooked", num: "1" },
+        { userId: user, lineId, field: "kcal", num: "77" },
+      ]);
+    await run();
+    await run();
+    const cat = async (id: string) =>
+      Object.fromEntries(
+        (
+          await t.db.select().from(s.catalogValues).where(eq(s.catalogValues.itemId, id))
+        ).map((v) => [v.field, v.num === null ? v.text : Number(v.num)]),
+      );
+    const lv = async (id: string) =>
+      Object.fromEntries(
+        (
+          await t.db
+            .select()
+            .from(s.entryLineValues)
+            .where(eq(s.entryLineValues.lineId, id))
+        ).map((v) => [v.field, Number(v.num)]),
+      );
+    // 75 % kept: its own factor, sourced; 100 % is the gruppo's anyway; cooked.* gone
+    expect(await cat(patate)).toEqual({ vitC: 20, edible: 83, "stato.lessato.vitC": 75 });
+    const [src] = await t.db
+      .select({ source: s.catalogValues.source })
+      .from(s.catalogValues)
+      .where(eq(s.catalogValues.field, "stato.lessato.vitC"));
+    expect(src!.source).toBe("USDA R6 3308 «POTATOES,BOILED(PARED)DRAIN»");
+    expect(await cat(cipolla)).toEqual({ "stato.inPadella.folate": 70 });
+    // the riga: its cottura and its share, its numbers as they were
+    expect(await lv(p)).toEqual({
+      "stato.lessato": 1,
+      "stato.parteEdibile": 83,
+      kcal: 77,
+    });
+    // no R6 row: nothing moved, nothing deleted; the tag with others stays
+    expect(await cat(misurato)).toEqual({
+      "cooked.kcal": 120,
+      fibreTypes: "resistant_starch,gos",
+    });
+    expect(await lv(m)).toEqual({ cooked: 1, kcal: 77 });
+  });
+});

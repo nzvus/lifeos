@@ -87,7 +87,7 @@ export type DayActions = {
     lineId: string,
     key: string,
     format: string | null,
-    cooked?: boolean,
+    stati?: readonly string[] | null,
   ) => Promise<LineBrand | null>;
   putLineBrand?: (id: string, lineId: string, line: LineBrand) => Promise<boolean>;
   /** One stored number of a voce changed on its tile (his §311): answers the one it had. */
@@ -289,12 +289,12 @@ export function DayView({
     name: string,
     key: string,
     format: string | null,
-    cooked: boolean,
+    stati: readonly string[] | null,
     label: string,
   ): Promise<string | null> => {
     if (!actions.setLineBrand || !actions.putLineBrand) return null;
     const was = await actions
-      .setLineBrand(r.id, lineId, key, format, cooked)
+      .setLineBrand(r.id, lineId, key, format, stati)
       .catch(() => null);
     if (was === null) return food.brands.gone;
     say({
@@ -327,9 +327,9 @@ export function DayView({
             n: string,
             k: string,
             f: string | null,
-            c: boolean,
+            s: readonly string[] | null,
             w: string,
-          ) => rebrand(r, l, n, k, f, c, w),
+          ) => rebrand(r, l, n, k, f, s, w),
         }
       : {}),
     ...(actions.setTime ? { onTime: (t: string | null) => retime(r, t) } : {}),

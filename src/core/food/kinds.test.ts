@@ -71,3 +71,28 @@ describe("a line's estimates: its marca's own first, else its cibo's (PAT-17, R-
     expect(lineEstimates({ itemId: null }, est)).toBeUndefined();
   });
 });
+
+// Q-332 (a), Q-331 (a): a riga's saved stati apply to what is read from its cibo (micros)
+describe("a line's estimates with its saved stati (FD-96)", () => {
+  const patate = { group: "tubers", vitC: "20", folate: "10", edible: "83" };
+
+  it("a riga logged before the stati: the share applies, as FD-09 always did", () => {
+    const est = lineEstimates({ itemId: "p", values: {} }, new Map([["p", patate]]));
+    expect(Number(est!["vitC"])).toBeCloseTo(16.6, 4);
+  });
+
+  it("peeled and boiled: the share, then the gruppo's retention (tubers lessato C 75 %)", () => {
+    const values = { "stato.parteEdibile": "83", "stato.lessato": "1" };
+    const est = lineEstimates({ itemId: "p", values }, new Map([["p", patate]]));
+    expect(Number(est!["vitC"])).toBeCloseTo(20 * 0.83 * 0.75, 4);
+  });
+
+  it("the cibo's own factor wins over its gruppo's; the share off keeps all", () => {
+    const own = { ...patate, "stato.lessato.vitC": "50" };
+    const values = { "stato.parteEdibile": "100", "stato.lessato": "1" };
+    const est = lineEstimates({ itemId: "p", values }, new Map([["p", own]]));
+    expect(Number(est!["vitC"])).toBeCloseTo(10, 4);
+    // folate: no own factor, the gruppo's 75 %
+    expect(Number(est!["folate"])).toBeCloseTo(7.5, 4);
+  });
+});

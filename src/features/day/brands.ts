@@ -2,17 +2,10 @@
 import type { BoxEntry } from "@lifeos/kit";
 import type { StatiOf } from "./stati-row";
 
-type Score = NonNullable<BoxEntry["score"]>;
-
 export type Brands = Readonly<
   Record<
     string,
     {
-      /**
-       * The cibo has its values cooked (FD-95): each choice offered cooked too, with the cibo's
-       * cooked voto and its cooked/raw weight ratio, when known.
-       */
-      cooked?: { ratio?: number; score?: Score };
       /** Its stati (change 2026-12-04-stato §3b, round). */
       stati?: StatiOf;
       marche: readonly {

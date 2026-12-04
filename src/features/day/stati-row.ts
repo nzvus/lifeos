@@ -120,11 +120,36 @@ export function statiTiles(
   };
 }
 
-/** Each riga's stati held by the voce (round: not saved), as `StatoTiles` props by line. */
+/**
+ * Each riga's stati as `StatoTiles` props by line: the riga's saved ones (none saved: the cibo's
+ * default), a tap shown at once and saved (Q-332 (a)); a refusal puts back what was there.
+ */
 export function useStatiRows() {
   const [stati, setStati] = useState<Record<string, readonly string[]>>({});
-  return (lineId: string, name: string, st: StatiOf) =>
-    statiTiles(name, st, stati[lineId] ?? st.on ?? [], (on) =>
-      setStati((all) => ({ ...all, [lineId]: on })),
-    );
+  return (
+    lineId: string,
+    name: string,
+    st: StatiOf,
+    saved: readonly string[] | undefined,
+    save: (on: readonly string[], said: string) => Promise<string | null>,
+  ) => {
+    const was = stati[lineId] ?? saved ?? st.on ?? [];
+    return statiTiles(name, st, was, (on) => {
+      setStati((all) => ({ ...all, [lineId]: on }));
+      const w = food.meal.ingredients.stati;
+      const said =
+        on.length === 0
+          ? w.none
+          : on
+              .map((k) => {
+                const o = st.options.find((x) => x.key === k);
+                const d = o?.key === "parteEdibile" ? (o.refuse ?? "sbucciato") : k;
+                return w.names[d as keyof typeof w.names];
+              })
+              .join(" · ");
+      void save(on, said).then((refused) => {
+        if (refused !== null) setStati((all) => ({ ...all, [lineId]: was }));
+      });
+    });
+  };
 }

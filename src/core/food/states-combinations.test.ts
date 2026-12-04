@@ -55,7 +55,7 @@ const every = GROUPS.flatMap((group) =>
 const all = every.filter((c) => c.ok);
 const has = (pick: readonly Stato[], g: string) => pick.some((s) => s.group === g);
 
-describe("every combination of stati (W-86, §17)", () => {
+describe("every combination of stati (FD-96, W-86, §17)", () => {
   it("covers chains of three and four, and refuses some", () => {
     expect(all.filter((c) => c.pick.length >= 3).length).toBeGreaterThan(10);
     expect(all.some((c) => c.pick.length === 4)).toBe(true);

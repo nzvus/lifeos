@@ -34,7 +34,7 @@
   (VIS-85). No `<select>` in the app (a lint rule). [his 3 Dec «nello stile dell'app, non
   renderizzati a caso con librerie standard»; VIS-85's drop-down kept]
 
-- **FD-95** (domains/food.md; Z2; MOD-22, FD-01, FD-03) **Cooked is a state of the cibo.** A cibo
+- **FD-95** *(folded into FD-96 by Q-331 (a), 4 Dec: stato delta)* (domains/food.md; Z2; MOD-22, FD-01, FD-03) **Cooked is a state of the cibo.** A cibo
   may carry its cooked values per 100 g once (each with source and confidence, MOD-12) and its
   cooked/raw weight ratio (sourced; «stima» with its source when none, PRD-22). WHEN it has them
   THEN every confezione of every marca of that cibo is offered twice in a riga's choice: «Lidl ·

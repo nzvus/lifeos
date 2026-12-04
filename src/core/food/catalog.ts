@@ -36,7 +36,7 @@ import {
 import { acrossBrands } from "./across-brands";
 import { COMPOUND_FIELDS } from "./compounds";
 import { EDIBLE_FIELD } from "./edible";
-import { COOKED_FIELD, COOKED_RATIO, cookedFields, cookedPer100 } from "./cooked";
+import { eatenWith, OWN_FACTOR_FIELDS, startFromName } from "./states";
 import { INTAKE_FIELDS } from "./intake";
 import { choicePrices, formatPrices, PRICE_FIELD } from "./cost";
 import { FIBRE_TYPES, KIND_FIELDS } from "./kinds";
@@ -123,6 +123,10 @@ export async function readFoodChoices(
         num: catalogValues.num,
         text: catalogValues.text,
         bool: catalogValues.bool,
+        // the source only where it is shown: a cibo's own factors (Q-331 (a)); none elsewhere
+        source: sql<
+          string | null
+        >`case when ${catalogValues.field} like 'stato.%' then ${catalogValues.source} end`,
       })
       .from(catalogValues)
       .where(
@@ -144,9 +148,8 @@ export async function readFoodChoices(
             // the share eaten of what he weighs (FD-09)
             EDIBLE_FIELD,
             ...FOOD_DRAWING_FIELDS,
-            // its values cooked and its cooked/raw weight (FD-95)
-            ...cookedFields(SNAPSHOT_FIELDS),
-            COOKED_RATIO,
+            // its own factors per stato (Q-331 (a): FD-95 folded)
+            ...OWN_FACTOR_FIELDS,
           ]),
         ),
       ),
@@ -602,6 +605,8 @@ export async function readFoodEstimates(
     EDIBLE_FIELD,
     // The food's group, for a meal's variety (E7 FOOD v2).
     "group",
+    // its own factors per stato, for a riga's saved stati (Q-331 (a), Q-332 (a))
+    ...OWN_FACTOR_FIELDS,
   ]);
   for (const r of rows) {
     const v = r.field === FIBRE_TYPES || r.field === "group" ? r.text : r.num;
@@ -686,9 +691,10 @@ export function packed(
  * marche e le confezioni… per i cibi inseriti nella timeline»): what the line becomes — its ids, the
  * name and unit of the choice, and the snapshot it carries from now (ADR-0007): the choice's values
  * per 100 as weighed (FD-09), the pack's own label values over them (FD-01) and the pack's own price
- * on `day` when it has purchases (FD-82); else the marca's. `cooked` (FD-95): the cibo's values
- * cooked instead, the rest over its cooked/raw weight, and «cooked» = 1. Null when the key or pack
- * is not his live one, a pack is named without its marca, or the cibo has no cooked values.
+ * on `day` when it has purchases (FD-82); else the marca's. `stati` (Q-332 (a)): the values as
+ * eaten after them, each stato a number of the riga; null: as weighed (FD-09), as before the stati.
+ * Null when the key or pack is not his live one, a pack is named without its marca, or the chain
+ * does not allow the pick on this cibo.
  */
 export async function lineOnBrand(
   db: Db,
@@ -696,7 +702,7 @@ export async function lineOnBrand(
   day: IsoDate,
   key: string,
   format: string | null,
-  cooked = false,
+  stati: readonly string[] | null = null,
 ): Promise<{
   itemId: string;
   productId: string | null;
@@ -708,8 +714,7 @@ export async function lineOnBrand(
   const choices = await readFoodChoices(db, owner, day);
   const c = choices.find((x) => x.key === key);
   if (!c || !c.foodId) return null;
-  const done = cooked ? choices.find((x) => x.key === c.foodId)?.cooked : undefined;
-  if (cooked && !done) return null;
+  const cibo = choices.find((x) => x.key === c.foodId);
   let per100: Record<string, string> = { ...c.per100 };
   if (format !== null) {
     if (!c.productId) return null;
@@ -723,20 +728,26 @@ export async function lineOnBrand(
       formatPrices(await purchasesOf(db, owner, [format]), day).get(format),
     );
   }
+  const eaten =
+    stati === null
+      ? null
+      : eatenWith(
+          per100,
+          {
+            group: c.drawing?.["group"] ?? cibo?.drawing?.["group"],
+            edible: c.edible ?? null,
+            start: startFromName(cibo?.name ?? c.name) ?? "crudo",
+            own: cibo?.own,
+          },
+          stati,
+        );
+  if (stati !== null && !eaten) return null;
   return {
     itemId: c.foodId,
     productId: c.productId,
     formatId: format,
     name: c.name,
     unit: c.unit,
-    per100: done
-      ? {
-          ...weighed({
-            per100: cookedPer100(per100, done.per100, done.ratio),
-            ...(c.edible ? { edible: c.edible } : {}),
-          }),
-          [COOKED_FIELD]: "1",
-        }
-      : weighed({ per100, ...(c.edible ? { edible: c.edible } : {}) }),
+    per100: eaten ?? weighed({ per100, ...(c.edible ? { edible: c.edible } : {}) }),
   };
 }

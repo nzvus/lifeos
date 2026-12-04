@@ -19,7 +19,7 @@ import { COMPOUND_FIELDS } from "./compounds";
 import { PRICE_FIELD } from "./cost";
 import { asWeighed, EDIBLE_FIELD } from "./edible";
 import { FIBRE_TYPES, KIND_FIELDS, lineEstimates } from "./kinds";
-import { COOKED_RATIO, cookedOf } from "./cooked";
+import { ownFactorOf, type OwnFactors } from "./states";
 
 /** The values a meal line keeps: the nutrients parity compares, and NOVA. */
 export const SNAPSHOT_FIELDS = [
@@ -67,11 +67,8 @@ export type FoodChoice = {
   drawing?: Record<string, string>;
   /** An «assunzione» (FOOD-44): what one tap logs; only on the food's own choice. */
   intake?: IntakeOf;
-  /**
-   * Its values per 100 g cooked and its cooked/raw weight ratio, when it has them (FD-95): only
-   * on the food's own choice; every marca's confezione is then offered cooked too.
-   */
-  cooked?: { per100: Record<string, string>; ratio?: string };
+  /** Its own factors per stato (Q-331 (a), FD-95 folded): only on the food's own choice. */
+  own?: OwnFactors;
   /** A food with brands, no brand chosen (ADR-0060): its values are their weighted mean. */
   brands?: {
     count: number;
@@ -114,6 +111,8 @@ export type ValueRow = {
   num: string | null;
   text: string | null;
   bool?: boolean | null;
+  /** Only for a cibo's own factors (`stato.*`). */
+  source?: string | null;
 };
 export type UseRow = {
   itemId: string;
@@ -161,13 +160,25 @@ export function foodChoices(
   const compounds = new Map<string, Record<string, string>>();
   const typed = new Map<string, string>();
   const edible = new Map<string, string>();
-  const cooked = new Map<string, Record<string, string>>();
-  const ratio = new Map<string, string>();
+  const own = new Map<
+    string,
+    Record<string, { kept: Record<string, number>; source?: string }>
+  >();
   for (const v of values) {
-    const c = cookedOf(v.field);
-    if (c && FIELDS.has(c) && v.num !== null)
-      cooked.set(v.itemId, { ...cooked.get(v.itemId), [c]: v.num });
-    if (v.field === COOKED_RATIO && v.num !== null) ratio.set(v.itemId, v.num);
+    const o = ownFactorOf(v.field);
+    if (o && v.num !== null) {
+      const by = own.get(v.itemId) ?? {};
+      const [key, micro] = o;
+      by[key] = {
+        kept: { ...by[key]?.kept, [micro]: Number(v.num) },
+        ...(v.source
+          ? { source: v.source }
+          : by[key]?.source
+            ? { source: by[key]!.source! }
+            : {}),
+      };
+      own.set(v.itemId, by);
+    }
     if (v.field === "unit" && v.text) unit.set(v.itemId, v.text);
     if (DRAWING.has(v.field) && v.text)
       drawing.set(v.itemId, { ...drawing.get(v.itemId), [v.field]: v.text });
@@ -220,14 +231,7 @@ export function foodChoices(
       lastQty: u?.lastQty ?? null,
       ...(u?.recent ? { recent: u.recent } : {}),
       ...(dose(f.id) ? { set: dose(f.id)! } : {}),
-      ...(cooked.has(f.id)
-        ? {
-            cooked: {
-              per100: cooked.get(f.id)!,
-              ...(ratio.has(f.id) ? { ratio: ratio.get(f.id)! } : {}),
-            },
-          }
-        : {}),
+      ...(own.has(f.id) ? { own: own.get(f.id)! } : {}),
     });
     // An assunzione's dose: his own, else his usual (MOD-51), no longer the last one alone.
     const usual = out[at] ? usualQty(out[at]) : null;

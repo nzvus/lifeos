@@ -471,4 +471,32 @@ So the premise of (a) fails on his data: parked, not in PR #470. → Q-327.
   storage, FD-95's per-cibo factors (`stato.<key>.<field>` catalog values from `cooked.*`, source
   the R6 row), the righe, `cooked.*` removed. Undo: split them again.
 
-## Questions — Q-332 (how a riga keeps its stati; BACKLOG «Needs your answer»).
+## 21. Q-332 (a) by his «yc» (4 Dec): the picks saved, FD-95 folded, the old cooking removed
+- **His word:** «yc» (4 Dec, chat), on Q-332 shown with (a) recommended.
+- **Built (FD-96):** a tap on a stato saves the riga (`setLineBrand` with its stati, the toast with
+  «Annulla»): its snapshot as eaten after them (`eatenWith`), each stato a number («stato.lessato» = 1,
+  the parte edibile its share, 100 when off); a marca changed keeps them. Micros are read from the cibo
+  on each view, so `lineEstimates` applies the riga's saved stati too (`statiOfLine`); the resistant
+  starch is in the snapshot's fibre, split there by the kinds' shares. A cibo's own factors
+  («stato.<key>.<micro>», source its R6 row) win over its gruppo's (`withOwn`); its source shows in
+  the «cos'è». Removed: `core/food/cooked.ts` and its test, `cooked` in `choices.ts`, `catalog.ts`
+  (147, 735), `day-brands.ts`, `details.ts`, `DayView.tsx`, `EntryRow.tsx` (the «Cotto ·» twins),
+  `brands.ts`, the word «Cotto» — the 8 doors §18 counted, each swapped (grep: no caller left).
+- **Migration 0014** (data only, idempotent): each `cooked.<micro>`'s R6 % → `stato.<key>.<micro>`
+  (STEWED, BOILED, BLD → lessato; SAUTEED, STIR FRY → in padella; STEAMED → al vapore; 100 % not
+  written); each `cooked = 1` riga → its cottura (and its share when its cibo has one); `cooked`,
+  `cooked.*`, `cookedRatio` deleted; Q-329's tag (`fibreTypes = resistant_starch` alone) deleted. A
+  cibo with no R6 row named keeps everything (no loss).
+- **Dry run on his 4 Dec export** (`LIFEOS/review/2026-12-04/stati-migration/`, loaded with main's
+  code, then migrated): `cooked.*` 171 → 0 on 9 cibi; own factors 0 → 48 on the 9 (Patate lessato C
+  75, Folati 75…; Cipolla and Zucchine in padella); righe `cooked` 10 → 0, `stato.*` 0 → 10 (all
+  Carote, lessato); the tag 3 → 0; catalog values 5923 − 171 + 48 − 3 = 5797 ✓; a second run: the same.
+  **Correction to §18:** Zucchine's row is «STIR FRY» → in padella, not al vapore.
+- **Seen** (local, his 30 Nov, `chain/saved.mjs`): Carote opens with «Lessato» on (from 0014); a tap on
+  «Al vapore» saves («Carote: Al vapore · Annulla»), kept after a reload; no «Cotto ·» tile.
+- **Critic:** (1) the toast names the stati, not what changed (the «cos'è» does); (2) a pasto's
+  ingredients in the Elenco take no stati yet (W-71's third place; Q-330's round); (3) the start
+  is the cibo's (from its name), the same for each of its marche, so a marca change never breaks the
+  chain; (4) In frigo's voto, as §20.
+
+## Questions — none open in this change.

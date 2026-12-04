@@ -172,14 +172,14 @@ export const food = {
       /** A line's marca held (his §311, Q-51 (a)): its field's name, and «none». */
       brand: (name: string) => "Marca di " + name,
       noBrand: "Nessuna marca",
-      /** A choice eaten cooked (FD-95): first, so a cut name still shows it, «Cotto · 800 g · Lidl». */
-      cooked: "Cotto",
       /** The marca drop-down's band (Q-292 (a)). */
       brandSorts: { perKg: "€/kg", voto: "Voto" },
       /** A riga's stati (change 2026-12-04-stato §3b, round 3): the row's name, each stato's name
        *  and «cos'è» by its drawing key (the parte edibile named by its refuse, Q-325 (a)), the micros. */
       stati: {
         label: (name: string) => "Stato di " + name,
+        /** The toast when the last stato is cleared. */
+        none: "come comprato",
         names: {
           lessato: "Lessato",
           alVapore: "Al vapore",
