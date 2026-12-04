@@ -12,8 +12,6 @@
  * dossiers/ranges.md). The week is read once, up to today: each day's
  * score is computed from it, never stored.
  */
-import { kindKey } from "@/core/things";
-import { DOCK_WATER } from "@/core/account/dock-row";
 import { mealPortion } from "@/core/food/portion-day";
 import { readUsualShares } from "@/core/food/portion-read";
 import { dayCardOf } from "@/features/day/day-card";
@@ -70,12 +68,7 @@ import { planRows } from "./plan-rows";
 import { readDayDock } from "./dock-data";
 import { skipStep } from "./[[...day]]/plan-actions";
 import { readExercises, readRoutines } from "@/core/training";
-import {
-  readFoodChoices,
-  readFoodEstimates,
-  readPacks,
-  type Pack,
-} from "@/core/food/catalog";
+import { readFoodChoices, readFoodEstimates } from "@/core/food/catalog";
 import { dayByMeal, foodIds, mealL0 } from "@/features/day/nutrients";
 import {
   dayScore,
@@ -85,7 +78,6 @@ import {
   weightOn,
 } from "@/features/day/day-score";
 import {
-  foodScore,
   lineScores,
   mealScore,
   nightOf,
@@ -118,9 +110,8 @@ import { details, hasDetails } from "@/features/day/details";
 import { isRunning, present, servingsOf } from "@/features/day/present";
 import { readSessionViews } from "@/features/training/session-score";
 import { DayView } from "@/features/day/DayView";
-import type { Brands } from "@/features/day/EntryRow";
-import { weighed as asBought } from "@/core/food/choices";
-import { lineEstimates } from "@/core/food/kinds";
+import { readDayBrands } from "./day-brands";
+import { withKindVoti } from "./add-voti";
 import {
   addWater,
   setDrinkMl,
@@ -521,6 +512,8 @@ export async function DayPage({
   const untimed = day.untimed.filter(notWater).map(row);
   const drinks = items.filter((i) => i.kind.key === "water" && i.status === "done");
   const lastDrink = Math.max(-1, ...drinks.map((i) => i.minute ?? -1));
+  // what the day judges its righe with: the add and the marche judged the same (Q-291 (a))
+  const judge = { targets, micros, estimates: kinds, valueRef, weights: known.weights };
   // the dock (PAT-99) and the add it is, shut (Q-265 (a)); what is done for the day leaves it
   const {
     dock,
@@ -535,53 +528,12 @@ export async function DayPage({
     food,
     area,
     choices,
-    judge: { targets, micros, estimates: kinds, valueRef, weights: known.weights },
+    judge,
   });
-  // a kind's row in the add: the voto its shut box shows on the day (Q-291 (a): sonno, peso)
-  const kindVoti = new Map(
-    items.flatMap((i) => {
-      const sc = weighScore(i, items, sctx) ?? sleepScore(i, items, sctx);
-      return sc ? [[kindKey(i.kind.key), sc] as const] : [];
-    }),
-  );
-  // the acqua's: the day's one acqua box (its glasses folded into it)
-  const waterVoto = waterOf(items, sctx).box.score;
-  if (waterVoto) kindVoti.set(kindKey(DOCK_WATER), waterVoto);
-  adds.things = adds.things.map((t) =>
-    kindVoti.has(t.key) && !t.entry.score
-      ? { ...t, entry: { ...t.entry, score: kindVoti.get(t.key)! } }
-      : t,
-  );
+  // a kind's row in the add: the voto its shut box shows on the day (Q-291 (a))
+  adds.things = withKindVoti(adds.things, items, sctx);
   // the marche and packs of the cibi on this day's lines: each line's drop-down (Q-238 (a))
-  const onDay = new Set(items.flatMap((i) => i.lines.flatMap((l) => l.itemId ?? [])));
-  const marche = choices.filter((c) => c.productId && c.foodId && onDay.has(c.foodId));
-  const packs =
-    marche.length > 0 ? await readPacks(db, owner, date) : new Map<string, Pack[]>();
-  const brands: Record<string, Brands[string][number][]> = {};
-  for (const c of marche) {
-    // its voto as its box in the Elenco: the same judge, per 100 kcal (Q-292 (a))
-    const est = lineEstimates({ itemId: c.foodId, productId: c.productId }, kinds);
-    const score = foodScore(
-      asBought(c),
-      est,
-      targets,
-      micros,
-      est?.["group"],
-      known.weights,
-      valueRef,
-    );
-    (brands[c.foodId!] ??= []).push({
-      id: c.productId!,
-      name: c.brand ?? c.name,
-      ...(score ? { score } : {}),
-      packs: (packs.get(c.productId!) ?? []).map((k) => ({
-        id: k.id,
-        name: k.name,
-        ...(k.cents ? { cents: k.cents } : {}),
-        ...(k.size ? { size: k.size } : {}),
-      })),
-    });
-  }
+  const brands = await readDayBrands(db, owner, date, items, choices, judge);
   // the water's value is its instrument, grown into the week's glasses when open (§276)
   const waterAt =
     date <= today && food
