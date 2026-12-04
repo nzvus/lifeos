@@ -6983,6 +6983,11 @@ html {
   background: transparent !important;
   border-radius: 0;
 }
+/* its Nutrienti in the box's one gap (his 4 Dec on Q-319, «errore di spaziamento»: the picked
+   macro's «cos'è» stood 12 px over its kinds, every other tile 4) */
+.k-box.bands .k-xorpanel > .k-stack {
+  gap: var(--gap);
+}
 /* the ingredients table and the Nutrienti / Micro columns: tiles, one gap */
 .k-box.bands .k-itable {
   gap: var(--gap);
@@ -12323,6 +12328,7 @@ button.k-ring-sq > .k-num {
   grid-column: 1 / -1;
 }
 .k-msky-row {
+  position: relative;
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: baseline;
@@ -12331,6 +12337,17 @@ button.k-ring-sq > .k-num {
   border-radius: var(--tile-r);
   background: var(--tile-bg);
   white-space: nowrap;
+}
+/* the whole line is the tap for its «cos'è» (Q-319: the symbol alone was 6 × 14 px); an amount
+   that can be changed (a cibo's) stays above it for its long press */
+.k-msky-name::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.k-msky-row > .k-num:has(button) {
+  position: relative;
+  z-index: 1;
 }
 .k-msky-row > .k-msky-name {
   padding: 0;

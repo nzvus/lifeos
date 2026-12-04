@@ -152,5 +152,7 @@ as `about.ts` names them); a piece asks by `<family>:<key>` (PAT-81: the kit kno
 Places drawn: a picked macro's (and the kcal's) «Nutrienti» panel; the micro label's rows (a
 micro's key now reaches the label everywhere, not only in a cibo); the cibo's «Gruppo» fact.
 Photos: `LIFEOS/review/2026-12-04/about/index.html`.
+**Q-319 (a), his «yc» 4 Dec**, with his «errore di spaziamento»: inside a box's panel the Nutrients
+stack takes the box's one gap (4), not the page's (12); a micro's whole line is its tap.
 
 ## Questions — in BACKLOG «Needs your answer»: Q-303, Q-304 (Q-301 folded into Q-303).

@@ -1,6 +1,9 @@
 "use client";
-/** Q-51 (a): a choice tile, shut and held (the drop-down where its value was). */
-import { FactRow } from "@lifeos/kit";
+/**
+ * Q-51 (a): a choice tile, shut and held (the drop-down where its value was); Q-319 (a): tapped,
+ * its «cos'è» under the row (the app's words, `AboutWords` in the layout).
+ */
+import { AboutTile, FactRow } from "@lifeos/kit";
 
 const groups = [
   { value: "veg", label: "Verdura" },
@@ -34,6 +37,7 @@ export function ChoiceSample() {
             ]}
           />
         ))}
+        <AboutTile of="group:veg" title="Verdura" />
       </div>
     </div>
   );

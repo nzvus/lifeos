@@ -10,7 +10,7 @@ file counts it. A row here is a fact about the code, not a decision; the target 
 - components where a quantity, a time or a date is typed: **16**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **18**
 - components with an inline `style`: **7**
-- kit pieces no screen uses: **20** · components no route reaches: **0**
+- kit pieces no screen uses: **19** · components no route reaches: **0**
 
 ## 1. Where a quantity, a time or a date is typed
 One row per component. The target is one way to type each of them (VIS-86, PAT-13, PAT-61).
@@ -203,6 +203,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `ShutBox` | 2 | app/(app)/kit/addtile-sample.tsx, features/add/AddThings.tsx |
 | `StepTiles` | 2 | app/(app)/kit/live-sample.tsx, features/training/Gym.tsx |
 | `Unknown` | 2 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx |
+| `AboutTile` | 1 | app/(app)/kit/choice-sample.tsx |
 | `AboutWords` | 1 | app/(app)/layout.tsx |
 | `Andamento` | 1 | app/(app)/kit/andamento-sample.tsx |
 | `Capture` | 1 | features/gallery/Pieces.tsx |
@@ -236,7 +237,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Voto` | 1 | app/(app)/kit/pick-sample.tsx |
 | `WeatherTile` | 1 | app/(app)/kit/day-card-sample.tsx |
 | `Why` | 1 | features/gallery/Pieces.tsx |
-| `AboutTile` | 0 | **no screen** (inside the kit only, or unused) |
 | `BarPiece` | 0 | **no screen** (inside the kit only, or unused) |
 | `ChartHead` | 0 | **no screen** (inside the kit only, or unused) |
 | `ChipRow` | 0 | **no screen** (inside the kit only, or unused) |
