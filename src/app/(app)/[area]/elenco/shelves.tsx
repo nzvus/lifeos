@@ -12,7 +12,8 @@ import { RememberArea } from "@/features/library/RememberArea";
 import { ShelfList } from "@/features/library/ShelfList";
 import { planBox } from "@/features/box/plan";
 import { readNotTwins } from "@/core/account/not-twins";
-import { readExercises, readRoutines } from "@/core/training";
+import { disusedTraining, readExercises, readRoutines } from "@/core/training";
+import { disusedIds } from "@/core/catalog/disused";
 import { training } from "@/i18n/training";
 import { readFoodChoices } from "@/core/food/catalog";
 import { exerciseTwins, twinPairs } from "@/features/library/twins";
@@ -116,11 +117,24 @@ export async function AreaShelves({
     const foods = await readPantry(db, owner, today, now);
     body = <Pantry foods={foods} />;
   } else if (shelf === "schede") {
-    const routines = await readRoutines(db, owner, today, await readExercises(db, owner));
-    body = <Routines routines={routines} />;
+    const exercises = await readExercises(db, owner);
+    const routines = await readRoutines(db, owner, today, exercises);
+    body = (
+      <Routines
+        routines={routines}
+        // what he hardly trains, under «Disusati» (MOD-20, W-78)
+        away={disusedTraining(exercises, routines, today)}
+      />
+    );
   } else if (shelf === "percorsi") {
     const routes = await readRoutes(db, owner, addDays(today, -90));
-    body = <RouteShelf routes={routes} server={VERB_SERVER} />;
+    body = (
+      <RouteShelf
+        routes={routes}
+        away={[...disusedIds(routes, today)]}
+        server={VERB_SERVER}
+      />
+    );
   } else {
     const lib = await readLibrary(
       db,
@@ -231,7 +245,14 @@ function Pantry({ foods }: { foods: PantryFood[] }) {
 }
 
 /** «Schede» (PAT-43, PAT-11; change 2026-11-07-exercise-scheda): the most used first. */
-function Routines({ routines }: { routines: Awaited<ReturnType<typeof readRoutines>> }) {
+function Routines({
+  routines,
+  away,
+}: {
+  routines: Awaited<ReturnType<typeof readRoutines>>;
+  /** The ids of the disusate (MOD-20). */
+  away: ReadonlySet<string>;
+}) {
   const w = training.routine;
   return (
     <ShelfList
@@ -242,6 +263,7 @@ function Routines({ routines }: { routines: Awaited<ReturnType<typeof readRoutin
         key: r.id,
         name: r.name,
         uses: r.uses,
+        ...(away.has(r.id) ? { disused: true as const } : {}),
         // found by its esercizi too
         also: r.exercises.map((x) => x.name).join(" "),
         node: (

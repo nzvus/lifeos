@@ -27,6 +27,19 @@
    first (Q-312), a pair per family: preferito and disusato (W-79).
    - [x] the round drawn and shown (proposal §4, 4 Dec): 8 families on his rows at 360, the
      hand's two tiles; asked Q-313 (the rule by use), Q-314 (the pair). **Places:** none built.
+   - [x] «disusato» for esercizi, schede, percorsi (proposal §6, 4 Dec): each type's life on
+     the read it has (`core/catalog/uses.ts`, `readExercises`), `core/training/disused.ts`,
+     tests citing MOD-20. **Places:** (a) every place an esercizio, a scheda or a percorso is
+     listed for picking — the Elenco's Esercizi (`Library.tsx`): built; its Schede and Percorsi
+     (`ShelfList.tsx`, now a caller of kit `Collection`): built; the add on Oggi
+     (`AddThings.tsx`): built; the day's «Allenati» (the two schede trained most,
+     `day-page.tsx` 581: by use, a disusata never reaches it): unchanged; the gym's start page
+     (`/palestra`), a sessione's «Aggiungi esercizio», a scheda's composer
+     (`RoutineComposer.tsx`), `/aggiungi/attivita` (old pages: W-34, W-42, slice 6): untouched;
+     «Unisci» and the doppioni (by name): unchanged. (b) his answers: W-78 («a tutti gli
+     oggetti… anche riguardo il corpo»), Q-310 (a), W-65's keep as its twin. (c) taken off his
+     screen: the disusati rows of the three first lists (45 esercizi, 6 schede, 2 percorsi on
+     his export), under the chip and the search; `use-sort.ts` (dead).
    - [ ] his «yc» 4 Dec → Q-313 (a) the 5 most used per type, Q-314 (a) family H and the two
      tiles (W-81): the mark as a kit piece on the row (the Elenco, the add, a choice),
      the two tiles on the open box, «preferito» in `core/catalog/disused.ts` by Q-313's answer.

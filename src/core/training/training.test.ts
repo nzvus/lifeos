@@ -108,6 +108,8 @@ describe("a session in gym mode", () => {
         id: push,
         name: "Push",
         uses: 0,
+        // its life rides on the same read (MOD-20): never trained, made today
+        life: { uses: 0, last: null, made: expect.any(String) },
         exercises: [
           { exerciseId: bench, name: "Panca piana" },
           { exerciseId: curl, name: "Curl con manubri" },

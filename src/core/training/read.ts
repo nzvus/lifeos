@@ -5,7 +5,7 @@
  * the sets of its last two sessions done before a given one, for E6's
  * progression. All owned by the owner.
  */
-import { and, desc, eq, gte, inArray, isNull, ne, sql } from "drizzle-orm";
+import { and, desc, eq, exists, inArray, isNull, ne, sql } from "drizzle-orm";
 import type { Db } from "../db/db";
 import {
   catalogItems,
@@ -22,6 +22,8 @@ import {
   type Sides,
 } from "../engines/training";
 import { addDays, type IsoDate } from "../engines/time";
+import type { Life } from "../catalog/disused";
+import { lifeFrom, readItemUses } from "../catalog/uses";
 import { ownedBy, type Owner } from "../identity/owner";
 import { ALIASES } from "../catalog/merge";
 
@@ -49,6 +51,9 @@ export type ExerciseChoice = {
   guide: string | null;
   /** The names of exercises merged into it («Unisci»): the searches find it by them. */
   aliases: string[];
+  /** Its life in his log — the sessions it was trained in, the newest's day, the day it was
+   * made (MOD-20 «disusato»). */
+  life: Life;
 };
 
 export type RoutineChoice = {
@@ -56,6 +61,8 @@ export type RoutineChoice = {
   name: string;
   uses: number;
   exercises: { exerciseId: string; name: string }[];
+  /** Its life in his log — its sessions ever, the newest's day, the day it was made (MOD-20). */
+  life: Life;
 };
 
 const USE_DAYS = 90;
@@ -64,9 +71,47 @@ const numOf = (n: string | null | undefined) =>
 
 /** The owner's live exercises with what gym mode needs of them, by name. */
 export async function readExercises(db: Db, owner: Owner): Promise<ExerciseChoice[]> {
+  // its whole life rides on this read (MOD-20 «disusato», W-78): a session it was trained in is
+  // a done one with a work set, as its log counts them (`readExerciseLog`)
+  const lived = db
+    .select({
+      itemId: entries.itemId,
+      uses: sql<number>`count(*)::int`.as("life_uses"),
+      last: sql<string | null>`max(${entries.day})::text`.as("life_last"),
+    })
+    .from(entries)
+    .where(
+      and(
+        ownedBy(entries, owner),
+        eq(entries.kind, "session_exercise"),
+        eq(entries.status, "done"),
+        isNull(entries.deletedAt),
+        exists(
+          db
+            .select({ one: sql`1` })
+            .from(trainingSets)
+            .where(
+              and(
+                eq(trainingSets.entryId, entries.id),
+                eq(trainingSets.done, true),
+                eq(trainingSets.warmup, false),
+              ),
+            ),
+        ),
+      ),
+    )
+    .groupBy(entries.itemId)
+    .as("lived");
   const items = await db
-    .select({ id: catalogItems.id, name: catalogItems.name })
+    .select({
+      id: catalogItems.id,
+      name: catalogItems.name,
+      createdAt: catalogItems.createdAt,
+      uses: lived.uses,
+      last: lived.last,
+    })
     .from(catalogItems)
+    .leftJoin(lived, eq(lived.itemId, catalogItems.id))
     .where(
       and(
         ownedBy(catalogItems, owner),
@@ -131,6 +176,7 @@ export async function readExercises(db: Db, owner: Owner): Promise<ExerciseChoic
       guide: v(i.id, "guide")?.text?.trim() || null,
       // The names of exercises merged into it («Unisci»): the search finds it by them too.
       aliases: (v(i.id, ALIASES)?.text ?? "").split("\n").filter(Boolean),
+      life: lifeFrom({ all: i.uses ?? 0, last: i.last }, i.createdAt),
     }))
     .sort((a, b) => a.name.localeCompare(b.name, "it"));
 }
@@ -143,7 +189,11 @@ export async function readRoutines(
   exercises: readonly ExerciseChoice[],
 ): Promise<RoutineChoice[]> {
   const routines = await db
-    .select({ id: catalogItems.id, name: catalogItems.name })
+    .select({
+      id: catalogItems.id,
+      name: catalogItems.name,
+      createdAt: catalogItems.createdAt,
+    })
     .from(catalogItems)
     .where(
       and(
@@ -164,28 +214,17 @@ export async function readRoutines(
       })
       .from(catalogParts)
       .where(and(ownedBy(catalogParts, owner), inArray(catalogParts.itemId, ids))),
-    db
-      .select({ itemId: entries.itemId, n: sql<number>`count(*)::int` })
-      .from(entries)
-      .where(
-        and(
-          ownedBy(entries, owner),
-          eq(entries.kind, "session"),
-          eq(entries.status, "done"),
-          isNull(entries.deletedAt),
-          inArray(entries.itemId, ids),
-          gte(entries.day, addDays(today, -USE_DAYS)),
-        ),
-      )
-      .groupBy(entries.itemId),
+    // the sessions in the window; its whole life on the same read (MOD-20 «disusato»)
+    readItemUses(db, owner, "session", ids, addDays(today, -USE_DAYS)),
   ]);
   const name = new Map(exercises.map((e) => [e.id, e.name]));
-  const used = new Map(uses.flatMap((u) => (u.itemId ? [[u.itemId, u.n] as const] : [])));
+  const used = new Map(uses.flatMap((u) => (u.itemId ? [[u.itemId, u] as const] : [])));
   return routines
     .map((r) => ({
       id: r.id,
       name: r.name,
-      uses: used.get(r.id) ?? 0,
+      uses: used.get(r.id)?.uses ?? 0,
+      life: lifeFrom(used.get(r.id), r.createdAt),
       exercises: parts
         .filter((p) => p.itemId === r.id && name.has(p.partItemId))
         .sort((a, b) => a.position - b.position)

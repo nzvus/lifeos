@@ -1,6 +1,6 @@
 # Change 2026-12-04-food-data — Cibi: i dati (macro session 1)
 
-**Status:** §1 built and merged (#456, 4 Dec); §4 the marks' round shown, his word due (Q-313, Q-314). Branch `preferiti`.
+**Status:** §1 built and merged (#456, 4 Dec); §4 the marks' round answered (Q-313 (a), Q-314 (a), W-81); §5 merged (#457); §6 built 4 Dec. Branch `disusati-corpo`.
 **Zoom:** Z3 (a pattern: a collection's chip that sets its rows apart, PAT-110) and Z4 (an
 attribute computed on read: a catalog thing's «disusato», MOD-20).
 **ORCA cells:** attributes of Ingrediente, Marca, Formato, Pasto salvato — «disusato» (derived,
@@ -306,6 +306,72 @@ old drop-down still lists «Nessuna marca» first until slice 6 swaps it (sessio
 (6) righe already logged are not touched: that is task 5's migration, his «migrate v2».
 **Named for task 5:** his W-78 «gnocchi… quelli da 1 kg» is not what «used most» gives today
 (Nonna Mia · gnocchetti): the migration's letters settle it, then the default follows his use.
+
+## §6 W-78 (3) — «disusato» for esercizi, schede, percorsi (4 Dec, `ap`, the third run)
+**Reading list (searched, all read):** §1 (the rule, its «Decided by Claude»), §3 (W-78 whole),
+§4 (the counts) above; delta MOD-20, PAT-110; `one-collection/tasks.md` 6 («every place
+swapped… the Elenco's head»); `core/catalog/disused.ts`, `core/food/disused.ts`, `catalog.ts`
+(the life on the uses read); `core/training/read.ts`, `log.ts`, `history.ts`
+(`HISTORY_DAYS`), `core/movement/routes.ts`; `oggi/elenco/library-data.ts`, `oggi/add-things.ts`,
+`[area]/elenco/shelves.tsx`, `features/library/ShelfList.tsx`, `RouteShelf.tsx`,
+`exercise-rows.ts`, kit `Collection.tsx`, `collection.ts`; `reads.db.test.ts`,
+`reads-baseline.json`; `preferiti/keep.py` on his export; memories `reads-by-text`,
+`pixel-compare-before-after`, `lint-before-push`.
+
+**The lines it rests on.** His W-78: «i disusati e i preferiti deve essere applicato a tutti gli
+oggetti nell'elenco, anche riguardo il corpo». Q-310 (a): the chip as built, first on the band.
+MOD-20: «computed on read, nothing written». §1: «No new read: the all-time count and the last
+day ride on the two reads that count the uses». W-65: «lascia… gli ingredienti dei pasti».
+PAT-110: «one piece for every list of his things… A place is a preset of it».
+
+**Found in the code, a premise that did not hold:** the Elenco's Schede and Percorsi were not
+the one collection — `ShelfList` drew its own head and `SortChips` over `listRows`, with no
+chips, so «the chip as built» had nowhere to go there. **Options:** (1) a second «apart» rule
+inside `ShelfList` — a copy of the engine's (against MOD-66, rule 01); (2) **picked:**
+`ShelfList` becomes a caller of kit `Collection` (one-collection task 6: «every place swapped»,
+his «yc» on round 2), proven to change no pixel but the chip; (3) leave schede and percorsi
+out — against his «a tutti gli oggetti».
+
+**Built** (tasks.md 3b, with its Places): the one use read `core/catalog/uses.ts`
+(`readItemUses`: the uses from a day on, every use ever, the newest's day; `lifeFrom`) — a
+pasto's, a scheda's and a percorso's reads call it, no read added; an esercizio's life as two
+columns of `readExercises`' own select (its done sessions with a work set, as
+`readExerciseLog` counts them); `core/catalog/disused.ts` `disusedIds` (any type);
+`core/training/disused.ts` `disusedTraining`; the rows marked in `library-data.ts` (esercizi),
+`add-things.ts` (esercizi, schede, percorsi) and `shelves.tsx` (schede, percorsi);
+`ShelfList` on `Collection`; `use-sort.ts` deleted (no caller left). Reads: `/oggi` 39,
+`/cibo/elenco` 19, `/corpo/elenco` 6, as before; cpd 487, as before.
+
+**Seen on his 30 Nov export in the local app, today 4 Dec, at 360 and 320**
+(`LIFEOS/review/2026-12-04/disusati-corpo/`: `shelf.mjs`, `count.mjs`): Esercizi 23 in the
+first list, **45** under «Disusati» (68; as `keep.py` counted); Schede 3 (Pull, Push, Legs) and
+**6**; Percorsi 3 and **2** (the two «Comitato», never taken, made 3 Nov); «squat» typed finds
+«Squat con bilanciere» and the other three; the add on Oggi under «Disusati»: 51 allenamenti
+(45 + 6), 2 percorsi. The swap, pixel by pixel (before | after, 360): Schede and Percorsi
+differ only in the band's row (the chip) and in the rows that left; the head and the three
+rows that stay are equal; Esercizi only in the band's row. **Not seen:** production (the PR is
+a draft until the end of the run).
+
+**Decided by Claude (cheap; undo: revert the commit):** (1) an esercizio's use = a done
+session with a work set of it (a warm-up alone is not one — the log's own rule); (2) *kept*: an
+esercizio of a scheda that is not itself disusata (W-65's twin; 0 cases on his export today:
+the three schede he trains hold only esercizi he does), and his preferiti (the dock's pins, in
+the add); (3) a scheda of a live ciclo is **not** kept by that: it would cost a read, and on his
+export the ciclo's three schede (Legs, Pull, Push) are not disusate by their own use (PRD-02) —
+undo: pass the ciclo's schede as `keep`; (4) a percorso's life counts its previsti too, as its
+90-day count always did; (5) the search of Schede and Percorsi is now the collection's matcher
+(PAT-41), as every other list.
+
+**Critic pass (design.md rule 6), each with its resolution:** (1) Esercizi's first list drops
+from 68 to 23 rows with no word saying 45 are apart — the chip «Disusati» says it, first on the
+band (Q-310 (a)); left; (2) under «Disusati» every scheda reads «0 volte» (rule 03) — left, as
+§1's point (2): the key is his pick; (3) at 320 the band of Esercizi holds four tiles
+(«Disusati · Uso ↓ · Voto · Nome») and scrolls sideways, «Nome» partly out — PAT-110's «never
+wraps», the same as the cibi's band he approved (Q-310 (a)); (4) the gym's own lists (the
+start page's schede, a sessione's «Aggiungi esercizio», a scheda's composer) still show all 68
+— named in Places: they wait for the gym's redo (W-34) and slice 6; (5) Legs (4 sessions, the
+last on 20 Oct) is not disusata though he has not trained it in 45 days — the rule's «≤ 2
+uses»: right by Q-300 (a), and his hand will set it (W-80).
 
 ## Not in this change (yet)
 Q-302 (a) the gaps' migration (its own §, his «migrate v2»); the delete list (his numbers).

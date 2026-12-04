@@ -7,7 +7,10 @@
   read, nothing written: WHEN a thing was never used and was made ≥ 30 days ago, or was used ≤ 2
   times and not in the last 60 days, THEN it is disusato — unless it is an ingredient of a live
   pasto salvato or one of his preferiti; logged once more, it is no longer. The thresholds are
-  one constant (`core/catalog/disused.ts`).» [W-63, Q-300 (a), W-65]
+  one constant (`core/catalog/disused.ts`).» [W-63, Q-300 (a), W-65] **For every type of the
+  Elenco** [W-78]: an esercizio's use is a done session with a work set of it, a scheda's a
+  done session, a percorso's a tragitto; an esercizio of a scheda that is not itself disusata
+  is kept, as a pasto's ingredient is.
 - **PAT-110** (patterns.md §4; Z3) the band's filters: «…the filters first, a thin line, then the
   sort keys…» gains: «A filter can set its rows **apart**: WHEN it is off THEN its rows are out
   of the list unless the search matches their name; WHEN it is on THEN only they are shown.

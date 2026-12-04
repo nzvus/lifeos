@@ -34,6 +34,19 @@ export function disused(life: Life, today: IsoDate, kept = false): boolean {
   );
 }
 
+/** The ids of the things that are disusati on `today`; `keep` names those kept whatever their use. */
+export function disusedIds(
+  things: readonly { id: string; life?: Life }[],
+  today: IsoDate,
+  keep: ReadonlySet<string> = new Set(),
+): Set<string> {
+  return new Set(
+    things.flatMap((t) =>
+      t.life && disused(t.life, today, keep.has(t.id)) ? [t.id] : [],
+    ),
+  );
+}
+
 /** Several lives as one (a cibo with its marche): the uses added, the newest use, the oldest made. */
 export function lifeOf(lives: readonly Life[]): Life | undefined {
   const [first, ...rest] = lives;

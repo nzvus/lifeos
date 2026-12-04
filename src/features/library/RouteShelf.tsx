@@ -15,9 +15,12 @@ const NEW = "/corpo/percorso/nuovo";
 
 export function RouteShelf({
   routes,
+  away = [],
   server,
 }: {
   routes: readonly RouteRow[];
+  /** The ids of the disusati (MOD-20, W-78): under «Disusati», found by their name. */
+  away?: readonly string[];
   /** The verbs' server side (server actions from the page). */
   server: VerbServer;
 }) {
@@ -32,6 +35,7 @@ export function RouteShelf({
           key: r.id,
           name: r.name,
           uses: r.uses,
+          ...(away.includes(r.id) ? { disused: true as const } : {}),
           node: (
             <RoutePlanBox
               r={r}
