@@ -130,5 +130,6 @@ joins his export of 30 Nov, every row read): 264 things declared, 178 he uses, 3
 9/0, voci 11/0, gruppi 17/0 (word and icon only), misure 8/0, base values 9/0, macro kinds 16/0,
 micro 12/0, composti 2/0, schemi 21/0, attrezzi 5/0, muscoli 17/0, other fields 45/4; stati none.
 Found with it: 105 of his 155 cibi store `water` per 100 g, read by nothing (→ §3c). The order: Q-316.
+**Q-316 (a), his «yc» 4 Dec:** the test and the first 60 texts (18 gruppi, 42 nutrients) built; 152 left in the baseline.
 
 ## Questions — in BACKLOG «Needs your answer»: Q-303, Q-304 (Q-301 folded into Q-303).
