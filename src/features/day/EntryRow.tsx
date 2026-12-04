@@ -30,6 +30,7 @@ import {
   type ChoiceOption,
   brandTint,
 } from "@lifeos/kit";
+import { disusedChips, disusedFilter } from "@/core/catalog/disused";
 import { LINE_TYPES, rankNow, thingFacts, type Thing } from "@/core/things/things";
 import { mealPlan } from "@/features/box/meal";
 import {
@@ -166,7 +167,7 @@ export function EntryRow({
    * The cibi a riga is added from: each with its closed box, ranked «Adesso» here (PAT-109,
    * PAT-42) — the add's own rows, so a pasto's righe add as Oggi's head does (S5).
    */
-  cibi?: readonly (Pick<Thing, "key" | "id" | "name" | "type" | "uses"> & {
+  cibi?: readonly (Pick<Thing, "key" | "id" | "name" | "type" | "uses" | "disused"> & {
     entry: BoxEntry;
   })[];
   /** The minute its cibi are ranked for: its own time; none, now. */
@@ -607,6 +608,7 @@ export function EntryRow({
                                 id: t.key,
                                 name: t.name,
                                 type: t.type,
+                                ...disusedChips(t),
                                 ...thingFacts(
                                   t,
                                   rankAt ??
@@ -639,6 +641,8 @@ export function EntryRow({
                               types={LINE_TYPES.filter((k) =>
                                 cibi.some((t) => t.type === k),
                               ).map((k) => ({ key: k, label: addWords.types[k] }))}
+                              // what he hardly uses, out until this is on (MOD-20, Q-300 (a))
+                              filters={disusedFilter(cibi, common.list.disused)}
                               sorts={add.sorts}
                               onPick={(r) => {
                                 setAdding(false);

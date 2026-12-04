@@ -13,6 +13,7 @@ import type { Db } from "@/core/db/db";
 import { DOCK_STEPS, DOCK_WATER } from "@/core/account/dock-row";
 import { addDays, localParts, type IsoDate } from "@/core/engines/time";
 import { readRecipeChoices } from "@/core/food/catalog";
+import { disusedFood } from "@/core/food/disused";
 import { usualQty, weighed, type FoodChoice } from "@/core/food/choices";
 import type { Owner } from "@/core/identity/owner";
 import { readRoutes } from "@/core/movement/routes";
@@ -56,7 +57,7 @@ export async function readAddThings(
   judge?: MealRefs,
 ): Promise<{ things: AddThing[]; pins: string[]; rankAt: number }> {
   const ctx = await addContext(db, owner, day);
-  const things = await readThingsOf(db, owner, { day, choices, judge }, ctx);
+  const things = await readThingsOf(db, owner, { day, choices, judge, pins }, ctx);
   return {
     things,
     pins: pins.map(pinKey),
@@ -67,7 +68,13 @@ export async function readAddThings(
 async function readThingsOf(
   db: Db,
   owner: Owner,
-  at: { day: IsoDate; choices: readonly FoodChoice[]; judge?: MealRefs | undefined },
+  at: {
+    day: IsoDate;
+    choices: readonly FoodChoice[];
+    judge?: MealRefs | undefined;
+    /** His preferiti, as item ids: never disusati (MOD-20). */
+    pins?: readonly string[];
+  },
   { kinds, clock, today }: Awaited<ReturnType<typeof addContext>>,
 ): Promise<AddThing[]> {
   // read to today: today's voci give a kind's newest number, never «Adesso»'s days (the replay)
@@ -205,6 +212,9 @@ async function readThingsOf(
       ...(score ? { score } : {}),
     });
   }
+  // what he hardly uses, set apart under «Disusati» (MOD-20, Q-300 (a)); nothing written
+  const away = disusedFood(at.choices, recipes, today, at.pins);
+  const gone = (key: string) => (away.has(key) ? { disused: true as const } : {});
   const tap = lastNumbers(read);
   const aliasesOf = new Map(alone.map((k) => ["kind:" + k.key, k.aliases ?? []]));
   for (const k of kindRows(alone, (key) => `/aggiungi/${key}?giorno=${at.day}`)) {
@@ -224,8 +234,14 @@ async function readThingsOf(
         id: c.foodId!,
         name: c.name,
         type: c.intake ? ("intake" as const) : ("food" as const),
+        ...gone(c.key),
       })),
-      ...recipes.map((r) => ({ id: r.recipeId, name: r.name, type: "recipe" as const })),
+      ...recipes.map((r) => ({
+        id: r.recipeId,
+        name: r.name,
+        type: "recipe" as const,
+        ...gone(r.key),
+      })),
       ...routes.map((r) => ({ id: r.id, name: r.name, type: "route" as const })),
       ...train.routines.map((r) => ({
         id: r.id,

@@ -24,6 +24,7 @@ import { againstBest, estimatesOf, linesData, mealBox, withWhy } from "./meal-bo
 import { originWord } from "@/i18n/food";
 import { ingredientGroups, pastoKin, type KinLink } from "@/features/library/kin";
 import { weighed, type FoodChoice, type RecipeChoice } from "@/core/food/choices";
+import { disusedFood } from "@/core/food/disused";
 import { asWeighed } from "@/core/food/edible";
 import type { MealFood } from "@/features/library/library";
 import { areaSlug, inElenco, typeAtSlug } from "@/core/kinds/catalog";
@@ -423,10 +424,14 @@ export async function readLibrary(
         return v.length && r.exercise ? { ...r, score: v[0]!.score } : r;
       })
     : exercise;
+  // what he hardly uses, set apart under «Disusati» (MOD-20, Q-300 (a)); nothing written
+  const away = disusedFood(foods, recipes, today);
+  const apart = <R extends LibraryRow>(rows: R[]) =>
+    rows.map((r) => (away.has(r.key) ? { ...r, disused: true as const } : r));
   return {
     lists: {
-      foods: withObjects(food),
-      meals: withObjects(meal),
+      foods: withObjects(apart(food)),
+      meals: withObjects(apart(meal)),
       exercises: withObjects(judged),
     } satisfies Record<LibraryView, unknown>,
     opened: null as FoodView | null,

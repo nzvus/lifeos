@@ -77,6 +77,32 @@ describe("collection: one engine for every list of his things (MOD-66)", () => {
     expect(ids(collect(rows, { chips: ["food", "in casa"], sort: "use" }))).toBe("e");
   });
 
+  it("PAT-110: a chip's rows set apart are out until it is on or the search names them", () => {
+    const old: CollectionRow[] = [
+      ...rows,
+      {
+        id: "f",
+        name: "Cumino",
+        type: "food",
+        chips: ["old"],
+        words: ["spezia"],
+        uses: 0,
+      },
+    ];
+    const apart = ["old"];
+    // off: out of the list, whatever the other chips
+    expect(ids(collect(old, { sort: "name", apart }))).toBe("cadeb");
+    expect(ids(collect(old, { chips: ["food"], sort: "name", apart }))).toBe("cade");
+    // on: only they are shown
+    expect(ids(collect(old, { chips: ["old"], sort: "name", apart }))).toBe("f");
+    // the search finds it by its name (accents and a typo as everywhere), not by its other words
+    expect(ids(collect(old, { query: "cum", sort: "name", apart }))).toBe("f");
+    expect(ids(collect(old, { query: "cumimo", sort: "name", apart }))).toBe("f");
+    expect(ids(collect(old, { query: "spezia", sort: "name", apart }))).toBe("");
+    // a list that sets nothing apart shows it as any row
+    expect(ids(collect(old, { sort: "name" }))).toBe("cadfeb");
+  });
+
   it("PAT-40: 10 then «+10» down, 6 then «+n» along (W-58, Q-267 (a))", () => {
     expect(capOf(25, 0)).toEqual({ shown: 10, rest: 15, next: 10 });
     expect(capOf(9, 0, "side")).toEqual({ shown: 6, rest: 3, next: 3 });

@@ -10,7 +10,9 @@
  */
 import { useMemo, useTransition } from "react";
 import { AddTile, ShutBox, useToast, type AddResult } from "@lifeos/kit";
+import { disusedChips, disusedFilter } from "@/core/catalog/disused";
 import { isTraining, rankNow, thingFacts } from "@/core/things/things";
+import { common } from "@/i18n/common";
 import { add as W } from "@/i18n/add";
 import { usePending } from "./pending";
 import type { AddThing, Picked } from "./things-view";
@@ -61,6 +63,7 @@ export function AddThings({
         name: t.name,
         ...(t.aliases ? { aliases: t.aliases } : {}),
         type: chipOf(t),
+        ...disusedChips(t),
         ...thingFacts(t, rankAt, pins),
         thing: t,
         // the Elenco's shut row (Q-291 (a), his 4 Dec «usa lo stesso codice»): the kit's one
@@ -119,6 +122,8 @@ export function AddThings({
       <AddTile
         results={results}
         types={types}
+        // what he hardly uses, out until this is on or the search names it (MOD-20)
+        filters={disusedFilter(things, common.list.disused)}
         sorts={W.sorts}
         onPick={pick}
         busy={busy}

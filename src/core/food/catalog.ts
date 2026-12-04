@@ -17,7 +17,13 @@ import {
   entryLines,
   priceObservations,
 } from "../db/schema";
-import { addDays, localParts, type DayClock, type IsoDate } from "../engines/time";
+import {
+  addDays,
+  formatDate,
+  localParts,
+  type DayClock,
+  type IsoDate,
+} from "../engines/time";
 import type { Use } from "../engines/standard";
 import { readClock } from "../day/read";
 import { mealRoleAt, type MealRole, type RoleBounds } from "../kinds";
@@ -81,6 +87,7 @@ export async function readFoodChoices(
       catalog: catalogItems.catalog,
       name: catalogItems.name,
       parentId: catalogItems.parentId,
+      createdAt: catalogItems.createdAt,
     })
     .from(catalogItems)
     .where(
@@ -94,6 +101,9 @@ export async function readFoodChoices(
     // Products keep the order they were made in: «the first inserted» breaks a tie (§130).
     .orderBy(asc(catalogItems.createdAt), asc(catalogItems.id));
   if (items.length === 0) return [];
+  // the uses count in the window; its whole life rides on the same read (MOD-20 «disusato»)
+  const recently = sql`${entries.day} >= ${addDays(today, -days)}`;
+  const newestFirst = sql`order by ${entries.day} desc, ${entries.startAt} desc nulls last`;
   const [values, uses, prices] = await Promise.all([
     db
       .select({
@@ -133,18 +143,20 @@ export async function readFoodChoices(
       .select({
         itemId: entryLines.itemId,
         productId: entryLines.productId,
-        uses: sql<number>`count(*)::int`,
+        uses: sql<number>`(count(*) filter (where ${recently}))::int`,
+        all: sql<number>`count(*)::int`,
+        last: sql<string | null>`max(${entries.day})::text`,
         lastQty: sql<
           string | null
-        >`(array_agg(${entryLines.quantity}::text order by ${entries.day} desc, ${entries.startAt} desc nulls last))[1]`,
+        >`(array_agg(${entryLines.quantity}::text ${newestFirst}) filter (where ${recently}))[1]`,
         // The newest uses with their time, for the standard (MOD-51, Q-50 (a)): 24 rows cover
         // the last 8 of a role for anything eaten at more than one meal.
         recentQty: sql<
           (string | null)[]
-        >`(array_agg(${entryLines.quantity}::text order by ${entries.day} desc, ${entries.startAt} desc nulls last))[1:${RECENT}]`,
+        >`(array_agg(${entryLines.quantity}::text ${newestFirst}) filter (where ${recently}))[1:${RECENT}]`,
         recentAt: sql<
           (string | number | null)[]
-        >`(array_agg(extract(epoch from ${entries.startAt})::bigint order by ${entries.day} desc, ${entries.startAt} desc nulls last))[1:${RECENT}]`,
+        >`(array_agg(extract(epoch from ${entries.startAt})::bigint ${newestFirst}) filter (where ${recently}))[1:${RECENT}]`,
       })
       .from(entryLines)
       .innerJoin(
@@ -158,11 +170,10 @@ export async function readFoodChoices(
           inArray(entries.kind, ["meal", "intake"]),
           eq(entries.status, "done"),
           isNull(entries.deletedAt),
-          gte(entries.day, addDays(today, -days)),
         ),
       )
       .groupBy(entryLines.itemId, entryLines.productId)
-      .orderBy(desc(sql`count(*)`)),
+      .orderBy(desc(sql`count(*) filter (where ${recently})`)),
     readChoicePrices(db, owner, today, items),
   ]);
   const { clock, roleBounds } = await readClock(db, owner);
@@ -176,7 +187,10 @@ export async function readFoodChoices(
             {
               ...u,
               itemId: u.itemId,
-              recent: recentUses(recentQty, recentAt, clock, roleBounds),
+              // used only before the window: as never used there, as before its life was read
+              ...(u.uses > 0
+                ? { recent: recentUses(recentQty, recentAt, clock, roleBounds) }
+                : {}),
             },
           ],
     ),
@@ -425,6 +439,7 @@ export async function readRecipeChoices(
       name: catalogItems.name,
       parentId: catalogItems.parentId,
       archivedAt: catalogItems.archivedAt,
+      createdAt: catalogItems.createdAt,
     })
     .from(catalogItems)
     .where(
@@ -449,7 +464,13 @@ export async function readRecipeChoices(
       .from(catalogParts)
       .where(and(ownedBy(catalogParts, owner), inArray(catalogParts.itemId, ids))),
     db
-      .select({ itemId: entries.itemId, uses: sql<number>`count(*)::int` })
+      .select({
+        itemId: entries.itemId,
+        // the uses in the window; its whole life on the same read (MOD-20 «disusato»)
+        uses: sql<number>`(count(*) filter (where ${entries.day} >= ${addDays(today, -days)}))::int`,
+        all: sql<number>`count(*)::int`,
+        last: sql<string | null>`max(${entries.day})::text`,
+      })
       .from(entries)
       .where(
         and(
@@ -458,7 +479,6 @@ export async function readRecipeChoices(
           eq(entries.status, "done"),
           isNull(entries.deletedAt),
           inArray(entries.itemId, ids),
-          gte(entries.day, addDays(today, -days)),
         ),
       )
       .groupBy(entries.itemId),
@@ -502,9 +522,21 @@ export async function readRecipeChoices(
   return recipeChoices(
     recipes,
     resolved,
-    new Map(uses.flatMap((u) => (u.itemId ? [[u.itemId, u.uses] as const] : []))),
+    // used only before the window: as never used there, as before its life was read
+    new Map(
+      uses.flatMap((u) => (u.itemId && u.uses > 0 ? [[u.itemId, u.uses] as const] : [])),
+    ),
     foods,
     savedEstimates(values),
+    new Map(
+      recipes.map((r) => {
+        const u = uses.find((x) => x.itemId === r.id);
+        return [
+          r.id,
+          { uses: u?.all ?? 0, last: u?.last ?? null, made: formatDate(r.createdAt) },
+        ] as const;
+      }),
+    ),
   ).map((c) => {
     const parents = stored(c.recipeId);
     return parents.length > 0 ? { ...c, parents } : c;

@@ -43,6 +43,8 @@ export type Thing = {
   name: string;
   /** Each time he logged it in the window read, newest first. */
   uses: { day: IsoDate; minute: number }[];
+  /** He hardly uses it (MOD-20): set apart in a collection, never written. */
+  disused?: true;
 };
 
 export const itemKey = (id: string) => "item:" + id;
@@ -50,7 +52,12 @@ export const kindKey = (key: string) => "kind:" + key;
 
 /** The things, each with its uses; a thing never logged is kept, with none. */
 export function buildThings(input: {
-  items: readonly { id: string; name: string; type: Exclude<ThingType, "kind"> }[];
+  items: readonly {
+    id: string;
+    name: string;
+    type: Exclude<ThingType, "kind">;
+    disused?: true;
+  }[];
   kinds: readonly { key: string; name: string }[];
   uses: readonly Use[];
 }): Thing[] {
@@ -68,6 +75,7 @@ export function buildThings(input: {
       id: i.id,
       name: i.name,
       uses: newest(itemKey(i.id)),
+      ...(i.disused ? { disused: true as const } : {}),
     })),
     ...input.kinds.map((k) => ({
       key: kindKey(k.key),

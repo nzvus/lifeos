@@ -4,6 +4,7 @@
  * a row searched by its words and sorted by use, name, or a nutrient alone
  * or per 100 kcal (v1's metrics). Pure, so the list sorts as you tap.
  */
+import { disusedChips } from "@/core/catalog/disused";
 import type { Doubt } from "@/core/food/plausible";
 import { F, type BoxDetails, type BoxEntry, type NutrientsData } from "@lifeos/kit";
 import {
@@ -159,6 +160,8 @@ export type LibraryRow = {
   products?: Product[];
   /** A cibo: shut, its strip per 100 g (his §236); open, `FoodView`, read then (W-10). */
   food?: { strip: { w: number; c: string }[] };
+  /** He hardly uses it (MOD-20, Q-300 (a)): under «Disusati», found by its name. */
+  disused?: true;
   /** Its object, for the verbs of its box's actions row (PAT-101, MOD-20). */
   obj?: { type: string; id: string; verbs: string[]; newHref: string; typeName: string };
   /** A saved pasto: what its box holds when it opens in place (PAT-43), from the page. */
@@ -337,7 +340,7 @@ export function recipeRows(
 
 /** What a list sorts and searches: a row of any type has a name and a use; the rest when it has it. */
 export type SortRow = Pick<LibraryRow, "name" | "uses"> &
-  Partial<Pick<LibraryRow, "sub" | "also" | "values" | "score">>;
+  Partial<Pick<LibraryRow, "sub" | "also" | "values" | "score" | "disused">>;
 
 /** The sort's number for a row; null when the row has no value for it. */
 export function sortValue(r: SortRow, s: SortKey): number | null {
@@ -409,6 +412,7 @@ export function collectionRows<R extends SortRow & { key: string }, N>(
     name: r.name,
     words: [r.sub ?? "", r.also ?? ""].filter(Boolean),
     uses: r.uses,
+    ...disusedChips(r),
     values: Object.fromEntries(keys.map((k) => [k, sortValue(r, k)])),
     node: nodeOf(r),
   }));

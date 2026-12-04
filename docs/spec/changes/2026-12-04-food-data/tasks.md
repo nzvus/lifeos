@@ -1,0 +1,34 @@
+# Tasks — 2026-12-04-food-data
+
+1. [x] Q-300 (a), ingredienti and pasti salvati: the rule (`core/catalog/disused.ts`, tests citing
+   MOD-20), the all-time count on the two use reads (DB tests), the engine's «apart» chip
+   (`collection.ts`, `Collection.tsx`, `AddTile.tsx`, tests citing PAT-110), the Elenco and the add.
+   **Places:** (a) every place a cibo or a pasto is listed for picking — the Elenco's lists
+   (`Library.tsx`: Ingredienti, Assunzioni, Pasti salvati): to build; the add on Oggi
+   (`AddThings.tsx`): to build; a pasto's «+ Aggiungi un ingrediente» (`MealIngredients.tsx`, a
+   search only: nothing listed before typing — unchanged, found by name as the rule says); a
+   riga's add on the day (`EntryRow.tsx` 602, `rankNow` over the same things: to build with the
+   add's things); «Unisci» and kin rows (by name: unchanged); the old `/aggiungi/pasto` composer
+   (obsolete page, W-42: untouched). (b) his answers after Q-300: W-65 («lascia gli ingredienti
+   dei pasti»), W-68 (rare precooked things join the delete list) — both kept. (c) taken off his
+   screen: the disusati rows of the first list (64 cibi, 3 pasti on his export); they go under
+   the chip «Disusati» and the search.
+2. [x] ~~The same for marche and confezioni~~ — **dropped, counted first** (4 Dec,
+   `LIFEOS/review/2026-12-04/disusati/brands.py` on his 30 Nov export): 4 of his 121 cibi have two
+   marche or more; a disusata marca would shorten a choice in 2 cibi (Macinato misto, Patate), a
+   disusata confezione in 1 marca (Sale); the other disusate marche and confezioni belong to
+   disusati cibi and leave with them. No structure for a case his data does not have (PRD-02);
+   his delete list (W-65) removes them for real. Undo: a row's chip in `ChoiceList` (`collect`
+   already sets apart). **Places:** none — nothing built, nothing taken off his screen.
+3. [x] Stop B: his «Per il resto, ok. Your call» (W-78) → Q-310 (a), the chip as built.
+   **Places:** none more — task 1's.
+3b. [ ] W-78: «disusato» for every type of the Elenco (esercizi, schede, percorsi: their uses are
+   sessions and tragitti), «preferito» its twin, both thresholds in Impostazioni; the mark's round
+   first (Q-312), a pair per family: preferito and disusato (W-79).
+4. [ ] Q-302 (a), the code: a new riga and a pasto's new ingredient start on the marca ·
+   confezione he used most (`foodTap` logs `productId: null` today, `core/things/log.ts` 164–182).
+3c. [ ] W-80: his own choice per thing (preferito · disusato · none) wins over the rule; the
+   hold sets it; a column — in task 5's migration.
+5. [ ] Q-302 (a) with Q-311: one migration (the gaps, the receipts' prices), dry-run on his newest
+   export, its own PR, he runs «migrate v2».
+6. [ ] Archive: the delta into `model.md`, `patterns.md`, `product.md`.

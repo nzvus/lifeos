@@ -84,6 +84,21 @@ describe("Collection (PAT-110: one piece for every list of his things)", () => {
     );
   });
 
+  it("a chip set apart: its rows out until it is on, then only they (PAT-110, MOD-20)", () => {
+    const old = { ...row(13, "food", 0), chips: ["old"] };
+    const withOld = {
+      rows: [...rows, old],
+      chips: [...chips, { key: "old", label: "Disusati", apart: true as const }],
+      preset: { sort: "name" },
+    };
+    const off = html(withOld);
+    expect(off).toContain("Disusati");
+    expect(off).not.toContain("Cosa 13");
+    const on = html({ ...withOld, picked: { sort: "name", way: "up", chips: ["old"] } });
+    expect(on).toContain("Cosa 13");
+    expect(on).not.toContain("Cosa 01");
+  });
+
   it("one key or none: no sort chips; no chips and no keys: no band", () => {
     expect(html({ sorts: [sorts[0]!] })).not.toContain("Uso ↓");
     expect(html({ sorts: [], chips: [] })).not.toContain("k-sortband");

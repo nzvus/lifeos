@@ -1,0 +1,199 @@
+# Change 2026-12-04-food-data — Cibi: i dati (macro session 1)
+
+**Status:** building §1 (Q-300 (a)). Branch `disusati`.
+**Zoom:** Z3 (a pattern: a collection's chip that sets its rows apart, PAT-110) and Z4 (an
+attribute computed on read: a catalog thing's «disusato», MOD-20).
+**ORCA cells:** attributes of Ingrediente, Marca, Formato, Pasto salvato — «disusato» (derived,
+never stored); no new object, relationship or action.
+**Premises checked:** «the Elenco and the add are one collection» — `packages/kit/src/collection.ts`
+`collect`, called by `Collection.tsx` 133 (the Elenco: `Library.tsx` 355; the add: `AddTile.tsx`
+123) and `ChoiceList.tsx` 61; «uses are read in a window» — `core/food/catalog.ts`
+`readFoodChoices` (`gte(entries.day, addDays(today, -days))`, 30 in the Elenco, 90 elsewhere), so
+«never used» cannot be read from `uses` as it is; «the pasti are read wherever the cibi are» —
+`library-data.ts` 79–84, `add-things.ts` 75; «disusato» grepped in `src`, `packages`,
+`product.md`: 0, a new word; the counts below run on his 30 Nov export
+(`LIFEOS/review/2026-12-04/disusati/rule.py`).
+
+## Reading list (searched 4 Dec, all read)
+BACKLOG W-63, Q-300 with his answer, W-65, W-66, W-68, Q-302, the session table; `model.md` MOD-20;
+`changes/2026-12-03-one-collection/delta.md` PAT-110, PAT-111, PAT-42; `.claude/rules/design.md`
+(rules 0, 3, 6), `features.md`, `kit.md`; code `core/catalog/archive.ts`, `core/food/catalog.ts`
+(`readFoodChoices`, `readRecipeChoices`), `core/food/choices.ts`, `core/things/things.ts`,
+`oggi/add-things.ts`, `oggi/elenco/library-data.ts`, `features/library/Library.tsx`, `library.ts`,
+`features/add/AddThings.tsx`, kit `collection.ts`, `Collection.tsx`, `AddTile.tsx`,
+`ChoiceList.tsx`; `reads.db.test.ts` and `reads-baseline.json`; his export of 30 Nov; the page
+`LIFEOS/review/2026-12-04/disusati/` (`list.py`).
+
+## Why (the user's words)
+- W-63 (4 Dec, chat; verbatim, whole): «Si... senti, robe come i muffin, e altre cose che ho usato
+  quasi per nulla, puoi eliminarle dal db... o per lo meno dall elenco, cosi come marche e
+  confezioni che ho usato pochissimo e o molto tempo fa»
+- Q-300 (a), his answer 4 Dec (verbatim): «300 a» — «disusato» computed on read, nothing written:
+  «a thing never used and made ≥ 30 days ago, or used ≤ 2 times with none in 60 days, leaves the
+  Elenco's list and the add, found only by its name in a search or under a filter «Disusati»; it
+  comes back by itself once logged; the thresholds one constant».
+- W-65 (4 Dec): «Magari lascia le le gli ingredienti dei pasti.»
+
+## §1 Q-300 (a) — «disusato» on read. The plan (4 Dec, `ap`)
+**The lines it rests on.** MOD-20: «archivia · ripristina · elimina (only if unused, else archive).
+Archived = out of pickers, kept in history» — «disusato» is a third, softer state: nothing written,
+so nothing to restore. PAT-110: «one band of chips… the filters first, a thin line, then the sort
+keys» and «A place is a preset of it» — the filter «Disusati» is a chip of that band, no new
+piece. `collection.ts`: «A row is in when every chip on is its type or one of its chips».
+
+**Options weighed.** (1) the rule in each caller (the Elenco filters its rows, the add its
+things): two copies, and the search would not find them — against «one engine» (MOD-66, rule 01).
+(2) **Picked:** the rule once in `core/catalog` (pure, type-blind), the fact on each row as a
+chip, and the engine knows a chip can set its rows **apart**: out unless the chip is on or the
+search names them. Every collection gets it; a caller only declares the chip. (3) archive them
+(Q-300 (b)): refused by his answer.
+
+**Counted on his 30 Nov export, the rule as of 4 Dec:** cibi 64 of 121 leave the first list (60
+never used, 4 rare; 2 more are never used but in a pasto salvato: kept); pasti salvati 3 of 19
+(«GP melone», «GP nocciola», «GP panna»); marche 28 + rare, confezioni 33 + 4.
+
+**Decided by Claude (each with its undo):**
+- *The types:* ingredienti (and assunzioni) and pasti salvati, in the Elenco and the add.
+  Marche and confezioni inside a cibo's box and a riga's choice: **not built, counted first**
+  (tasks.md 2): on his export a disusata marca would shorten 2 choices, a confezione 1. Esercizi, schede and percorsi **not**: his words
+  are on food, session 1 is «Cibi: i dati», 44 of his 68 esercizi were never done and the gym waits
+  for his directions (session 7). Undo: add the type's rows to `disusedKeys` in its reader.
+- *Kept, never disusato:* an ingredient of a live pasto salvato (his W-65), one of his preferiti
+  (a dock pin is his explicit will). Undo: drop the `kept` argument.
+- *«None in 60 days»* = the last use is 60 days old or more; *«made»* = the day it was created.
+- *«Found only by its name»* = the search matches its name (the matcher's 2 or more), not its
+  other words (a marca under it, a name merged in).
+- *The chip is drawn only where a list has a disusato* (rule 03: no chip for nothing), last of
+  the filters.
+- *No new read:* the all-time count and the last day ride on the two reads that count the uses
+  (`count(*) filter (where day ≥ …)` keeps the windowed number as it was). The ceilings stay.
+- *A sixth change folder* while Q-309 is open: the session table says «one row = one zone = one
+  change when it starts». Undo: fold it where Q-309's answer says.
+
+**Built 4 Dec (task 1; `ap`):** the rule `core/catalog/disused.ts` (`DISUSED`, `disused`,
+`lifeOf`), which of his cibi and pasti `core/food/disused.ts` (`disusedFood`); the life (uses
+ever, newest day, day made) on the two reads that count the uses — `/oggi` 39 and `/cibo/elenco`
+19 reads, as before; the kit engine's chip set apart (`collection.ts` `collect` `apart`,
+`Collection` chip `apart`, `AddTile` `filters`); the Elenco's lists, the add on Oggi and a riga's
+add carry «Disusati». **Seen** on his 30 Nov export in the local app, today 4 Dec, at 360 and 320
+(`LIFEOS/review/2026-12-04/disusati/see.mjs`, `q300-*.png`): Ingredienti 57 in the first list, 64
+under «Disusati» (121 in all); Pasti salvati 14 and 5 (GP melone, nocciola, panna never logged; GP
+burro d'arachidi and GP pistacchio once, over 60 days ago; «Gelato Proteico», never logged, stays:
+it is a line of its figli); «cumino» typed finds Cumino; Esercizi: no chip, 68 rows as before;
+the add's band ends its filters with «Disusati». **Not seen:** production (the PR is a draft).
+**Critic pass (design.md rule 6), each with its resolution:** (1) «Disusati» is the band's first
+chip (PAT-110: «the filters first») though it is the one he will use least, and at 320 it pushes
+«Kcal» out of sight → Q-310; (2) under «Disusati» sorted by «Uso» every row says «0 volte» (rule
+03) — left: the key is his pick and «Nome» is one tap away; (3) a disusato found by the search
+carries no mark saying so — left: it needs none, logged once it is back (a mark would be a word
+for a state that ends by itself); (4) the Elenco does not read his preferiti, so a preferito
+never logged would be disusato there and not in the add — named, no case on his data (his
+30 Nov export holds no pin: `settings.prefs.dock` is null); fixed with the first read that brings the pins to the Elenco; (5) the
+add's «Cerca tra 230 cose» still counts the disusati — right: the search finds them.
+
+## §2 W-77 — his receipts (4 Dec)
+- **W-77** *(his 4 Dec, chat, while Q-300 was being built; verbatim, whole)* «comunque ho scaricato
+  molti scontini lidl e esselunga.» **Read as (Claude):** the receipts the backlog waited for
+  («Waiting for you: his Lidl Plus receipts», W-66, W-68) are on disk. **Placed:** session 1; joins
+  W-66 («cerca di incrociare i dati con quello che trovi in quei supermercati»), W-68 (only what
+  he eats often: Capsula Lavazza, Tahina, Star brodo, Italiamo passata) and Q-302 (a) («their
+  confezione from his receipts when one matches»). **Found on disk, 4 Dec:** 27 images named
+  `YYYY.MM.DD_<number>.png` — 26 in `~/Syncthing/` itself (1 Aug – 22 Nov; two are copies «(1)»)
+  and 1 in `~/Syncthing/Inbox/` (29 Nov) — and 2 small PDFs `2026-12-04_11-05*.pdf`. Not read yet.
+  **Formalized:** read every receipt once into one table (day, shop, line, price, quantity),
+  kept beside his exports, never in the repo; match its lines to his cibi's marche and
+  confezioni (name, price, size); what matches gives a price observation with its day and shop
+  — written to his data only by a migration he runs (Q-302 (a)), never guessed (PRD-22).
+
+**Read 4 Dec (`ap`; nothing written to his data, nothing in the repo):** the 27 images are 25
+Lidl receipts (Matera 1–22 Aug, Milano 31 Aug – 29 Nov; two files are second copies) and the PDF
+one Esselunga receipt (10 Nov, the two PDFs are the same). Read by OCR (`tesseract`, the one
+language installed reads them) and `pdftotext`; **every receipt's lines add up to its own total**
+(26 of 26; 4 slips of the OCR read on the image and corrected, named in `parse.py`): 266 lines,
+763,93 €. Kept beside his exports, `LIFEOS/receipts/`: `receipts.json` (day, shop, line, price,
+pieces, per kg), `ocr/` (the text down to the total — no payment slip), the tools (`ocr.py`,
+`parse.py`, `match.py`). **Matched to his 30 Nov export** (`match.py`, each pair read by Claude on
+both lists, `matches.json`): 141 lines are 42 of his things (40 with a confezione): the price is
+the app's on 20, changed on 13, new on 3 (Passata Italiamo Ciliegino 0,89–0,99 €, Gran Brodo Star
+2,49 €, Gusto Pronto farro 1,89 €), differs by over 30 % on 4 (gnocchetti 0,79 against 1,20 €;
+Coca-Cola Zero, Yogurt greco, Doppio concentrato: likely another pack), and 2 cibi have no
+confezione to hold it (the wings, the sformato); 39 lines have more than one answer (12
+questions on the page, A–L); 39 lines are food not in his Elenco (36 names); 32 are not food.
+**Not found in any receipt:** Capsula Caffè Lavazza, Tahina (W-68's other two). A size is on
+no receipt line but where the name says it («PATATE 4KG»): the receipts give prices and days,
+not the missing sizes. His page: `LIFEOS/review/2026-12-04/receipts/index.html`. Asked: Q-311.
+Product.md §4 «Receipt reading: not now» stands: this is one reading outside the app.
+
+## §3 W-78 — his answers on the receipts, and «preferiti» (4 Dec)
+- **W-78** *(his 4 Dec, chat, after the run's report; verbatim, whole)* «Allora, per quanto riguarda le righe con più di una risposta: / - Le uova, prendi quelle più costose. / - Il tonno, prendi quello al naturale, senza olio, della Lidl. / - Il cioccolato fondente, prendi quello al 50% tutto. / - Per quanto riguarda gli gnocchi, prendi quelli da 1 kg grossi che costano 1 euro. / - I filetti di merluzzo, cerca di minimizzare le voci nell'elenco, di eliminarle e di insomma, tanto. / - Per i savoia, allora, alle volte la Lidl fa le versioni XXL delle marche che ci sono già, quindi confezioni più grosse a prezzo un po' minore. E quindi vale per i savoia, vale alle volte per i macinati, per esempio, o per le carote. / - Carote senza peso, alle volte le prendo quasi sempre in confezioni già fatte. / - Macinato, fammi vedere. Sì, macinato. / - La Coca-Cola Zero senza caffeina, prendi quella più costosa, anche la Coca Zero normale. / - Il pesto, tendenzialmente quasi sempre sì, ogni tanto quando compro alla Lidl prendo quello della Lidl, ma dovrebbe essere uguale. / - La crema alle nocciole è quella di Esselunga che costa leggermente di meno di quella che si vende un po' ovunque invece, che non mi ricordo come si chiama. Quella della stessa marca di tre cioccolata, non mi ricordo, vabbè, lasciamo perdere. / - Gli altri cibi non nell'elenco, lasciali perdere. Per quanto riguarda i disusati, a questo punto aggiungiamo anche un'altra cosa simile che sono i preferiti, che sostanzialmente sono lo stesso ma all'opposto, e quello invece ha priorità rispetto alla visualizzazione dei filtri. I loro settaggi devono essere configurabili dalle impostazioni. E come lo facciamo? Magari mettiamo una piccola stella o un segnalibro su determinati elementi. Questo può applicarsi a tutto, cioè i disusati e i preferiti deve essere applicato a tutti gli oggetti nell'elenco, anche riguardo il corpo. Magari mettiamo tipo un segnalibro o una di quelle icone in alto a sinistra, in alto a destra, non lo so, dove lo faresti? Provami i vari design. Magari non necessariamente un segnalibro, però penso che vorrei una cosa che non occupi spazio, una cosa sopra il design attuale, non che crei altro ingombro. E come dovremmo pensarla? Credo ci sia nel backlog un riferimento a questa cosa già. Per il resto, ok. Your call.»
+  **Read as (Claude), the receipts' letters** (`matches.json` `ask`, the page's A–L):
+  A uova — the other egg lines are his «Uova»; its price is the dearest seen (2,49 €) ·
+  B tonno — the Lidl can «al naturale» is his tonno: its marca becomes «Lidl», price 1,49 € a can;
+  the can's drained grams are on no receipt: read from the label or Lidl's page with its source
+  before any write (PRD-22) · C cioccolato — every «CIOCC. FONDENTE» line is the **50 %**
+  (0,85 € newest; 1,29 € in August) · D gnocchi — the 1 kg ones at about 1 €: the 1,39 € line of
+  31 Aug writes no price · E merluzzo — no new confezione, the three lines dropped; fewer voci,
+  not more (the other merluzzo things join his delete list) · F passate — not answered: nothing
+  written · G, H carote, savoiardi, macinati — Lidl sells an **XXL** of a marca already there
+  (bigger, a little cheaper): a second confezione «XXL» of the same marca; «CAROTE» 1,19 € is the
+  1.250 g pack (same price as «CAROTE XXL 1250G»), «CAROTE SFUSE» stays per kg; the Savoiardi
+  XXL's grams from the label first · I macinato misto — yes, «carne italiana · 500 g» ·
+  J Coca-Cola — one «Coca-Cola Zero», with or without caffeine, at the dearest price seen ·
+  K pesto — yes: Esselunga's is the one he nearly always buys, a marca «Esselunga» of «Pesto
+  alla genovese» with Lidl's values («dovrebbe essere uguale») · L crema di nocciole — yes, it is
+  Esselunga's: the marca named, 4,69 € · the food not in his Elenco: left.
+  **«Per il resto, ok. Your call» → Q-310 (a), Q-311 (a)** (the chip first on the band, as built;
+  every recognized line a price with its day and shop, in Q-302 (a)'s one migration — still
+  dry-run first, still his «migrate v2»). Undo: write (b) or (c) in BACKLOG before the migration.
+  **Read as, the new ask:** (1) **preferiti** are the disusati's opposite — things he uses most —
+  and come **before** the filters in what a list shows; (2) both rules' settings (the thresholds)
+  are his to set in Impostazioni; (3) both apply to **every** object of the Elenco, Corpo too
+  (esercizi, schede, percorsi) — against Claude's pick in §1 («Esercizi, schede and percorsi
+  not»), which his word overrides; (4) a preferito carries a **mark on the thing** that takes no
+  room — a small star, a bookmark, an icon on a corner, over the look as it is; (5) «provami i
+  vari design». **Placed:** joins W-24 and Q-289 (a) (3 Dec: «one flag, the dock's pins made it;
+  first in «Adesso», a sort key «Preferiti» everywhere») and MOD-67 (`one-collection` delta: «WHEN
+  he holds a thing and taps «Preferito»… come first in «Adesso»») — there a preferito is **set by
+  him**; here he says «lo stesso ma all'opposto», so also **found by use**. Both can hold: one
+  mark, set by his hold or reached by use (asked: Q-312). Session 4 holds MOD-67's build; the
+  rule and its settings are this session's. **Formalized:** MOD-20's «disusato» gets its twin
+  «preferito» in the same file and constant (`core/catalog/disused.ts`), both for every catalog
+  type; a row's corner mark as a kit piece; the thresholds in Impostazioni. **A look he has not
+  seen:** the mark is drawn first as one round on his data — the Elenco's row of a cibo, a pasto,
+  an esercizio at 360, 6–8 families side by side (corner star, bookmark tab, a rim, a dot on the
+  icon, the name's weight…), each named after its source — then his word, then the build.
+
+- **W-79** *(his 4 Dec, chat, after W-78 was read back; verbatim, whole)* «A questo punto
+  aggiungiamo una cosa simile anche ai disusasti per simmetria, oppure un altro tipo di tag di
+  design, oppure lo applichiamo al design stesso.»
+  **Read as (Claude):** a disusato shows on the thing too, as the preferito does — a twin mark,
+  another kind of tag, or the row's own look saying it. It overrides §1's critic point («a
+  disusato found by search has no mark»: left). **Placed:** joins W-78 and Q-312, one round for
+  both states. **Formalized:** the round (tasks.md 3b) draws each family as a pair — preferito
+  and disusato on the same rows — and one family is «the design itself» (the disusato's row
+  dimmed, no mark added: Claude's pick, a second corner mark would compete with the preferito's
+  and VIS-20 «never colour alone» is kept by the chip's word). Nothing built before his word.
+
+- **W-80** *(his 4 Dec, chat, after W-79; verbatim, whole)* «Ovviamente per ogni cosa devo poter
+  decidere manualmente se aggiungere nei preferiti o togliere, così come aggiungere o togliere
+  dai bis usati. Quindi deve esserci anche la cosa manuale oltre che automatica. per il resto yc»
+  **Read as (Claude):** on every thing, his hand puts it in or takes it out of preferiti and of
+  disusati («bis usati» = disusati, a dictation slip); the rule by use stays beside it.
+  **«per il resto yc» → Q-312 (a).** **Formalized (decided by Claude, under his «yc»):** each
+  thing holds one stored choice of his, three values — preferito · disusato · none — and none
+  means «as the rule says»; his choice always wins over the rule, both ways (a thing he took out
+  of disusati stays out however little he uses it; one he took out of preferiti is not put back
+  by use). One value, not two flags: a thing is never both. Set by the hold on the thing
+  (MOD-67's «Preferito», with its twin «Disusato» and «Come da uso»). This changes Q-300 (a)'s
+  «nothing written»: the rule is still computed on read, his choice is a column — a migration,
+  its own PR, never auto-merged, he runs «migrate v2». Undo: before the migration, write the
+  other reading here; after, the column is dropped by a second migration (no logged data in it
+  but his marks). The hold's look and the marks are the round's (tasks.md 3b): not built
+  before he has seen them.
+
+## Not in this change (yet)
+Q-302 (a) the gaps' migration (its own §, his «migrate v2»); the delete list (his numbers).
+
+## Stop
+No stop A (his «300 a» is the answer). Stop B: the Elenco and the add at 360 with the chip, shown
+as photos before | after on his data; the PR stays a draft until then (design.md rule 3).
