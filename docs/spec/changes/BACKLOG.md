@@ -316,6 +316,7 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Done
 Everything closed up to the sweep of 4 Dec is in `archive/BACKLOG-done-2026-12-04.md`, whole and word for word: the 51 blocks the sweep closed (each with a last line «Sweep 4 Dec — closed, …»: the reason and the evidence) and the older answers and runs. Search both files for an id (`grep -rn "W-41" docs/spec/changes/BACKLOG.md docs/spec/changes/archive/BACKLOG-done-*.md`). Below: what was closed on 4 Dec before the sweep — the answers sessions 1–5 are built from.
+His notes outside the repo, as folded in (`check.py` reads this line): considerations.txt 3e04d80f865a — folded 25 Nov (file of 16 Nov; the record of each fold is in the archive's last lines).
 
 - **W-76** *(his 4 Dec, chat; verbatim, whole)* «Sì, vabbè, dipende. Non so se questa è la strada corretta, dimmi tu se è buona. / Più che altro a questo punto aggiungere un comando che lo fa o accorparlo al triage, il che avrebbe senso perché determinate cose non è che vanno spostate semplicemente nel backlog, ma vanno messe nel posto giusto e eventualmente in backlog riformulato secondo le nuove esigenze.» **Read in the skill:** `/triage` already has his 27 Nov rule (raw → placed → formalized) but runs only on the inbox; what he says in chat goes straight into BACKLOG, never placed (this chat: W-64…W-76 all so); and nothing sweeps the old items. → Q-307.
   Went 4 Dec: Q-307 (a), built the same day (`.claude/skills/triage/SKILL.md`).
