@@ -569,6 +569,18 @@ a look he has not seen (task 3b's last box); the stored choice is made with them
 table** (safe in any merge order, memory `migration-merge-order`), not a column on
 `catalog_items`. Undo: write «column in 0013» here before «migrate v2».
 
+**The receipts' letters, added to 0013 (his «yc», 4 Dec; W-78 as read in §3):** A the 2,49 € egg
+line → Uova · Naturelle · 300 g; C the ten «CIOCC. FONDENTE» days → the 50 % (1,29 € in Aug–Sep,
+0,85 € since 25 Sep); G «CAROTE» 1,19 € on 19 Nov → the 1.250 g pack; I 4,99 € on 4 Nov →
+«carne italiana» 500 g; J the caffeine-free Coca-Cola Zero, 1,95 € at Esselunga on 10 Nov → his
+1,5 l (the two Lidl prices 2,49 and 3,69 € stay out: over 30 % from the app's, likely another
+pack — Q-311 (a)); L the crema's marca «marca non indicata» → «Esselunga», 4,69 € on 10 Nov
+(«marca non indicata» is only a default name in the code, `brand-of.ts`: nothing reads it).
+Not written: B, H, K — no grams for the can, the XXL, the pesto (BACKLOG «Waiting for you»); D,
+E, F — nothing to write. **Dry-run again** (same export, `q302/dry-apply.ts`), twice: prices
+93 → 214 (106 + 15; the letters' confezioni +16, one of them Uova's 4 Nov price from part 3), the
+crema's marca «Esselunga», every other count as above; the second run changed nothing.
+
 ## Not in this change (yet)
 Q-302 (a) the gaps' migration (its own §, his «migrate v2»); the delete list (his numbers).
 

@@ -135,8 +135,8 @@ Nothing open (4 Dec).
 ## Waiting for you
 - **His directions for the gym** (Q-259 (a), his «yc» 2 Dec): what he wants of the gym's tile and the sessione, written in the inbox; session 7 starts from them.
 - **His delete list** (4 Dec): the numbers on `LIFEOS/review/2026-12-04/disusati/index.html`.
-- **Capsula Lavazza and Tahina** (4 Dec, W-77): on no receipt — another shop's receipt, or their price typed on their confezione. The letters A–L are answered (W-78) but F, the other passate.
-- **A fresh export** (4 Dec): the newest is 30 Nov, before 0012 ran; the dry-run of Q-302 (a) + Q-311 (a)'s migration needs one (Profilo › Esporta, into `LIFEOS/exports/v2/`).
+- **Capsula Lavazza and Tahina** (4 Dec, W-77): on no receipt — another shop's receipt, or their price typed on their confezione. The letters A–L: written by 0013 where they name an existing confezione (A, C, G, I, J, L); F not answered.
+- **Three labels' grams** (4 Dec, W-78 B, H, K; PRD-22: a price needs its confezione's size): the Lidl «Tonno naturale MSC» can (1,49 €: drained grams), the «Savoiardi XXL» (1,59 €), the Esselunga «Pesto genovese» (2,24 €). Each becomes a confezione with its price in a later migration; written on the label, or typed on the confezione in the app.
 
 ## Decided by Claude
 

@@ -257,6 +257,19 @@ describe("data repair Q-302 (a), Q-317, Q-311 (a): a marca · confezione where i
     const ll = await item("product", "Lidl", latte);
     const l1 = await item("format", "1 l", ll, "24ad909b-1cd5-5ec3-a326-7ba1ac8f6ed1");
 
+    // W-78 (L): the crema's marca is Esselunga's, renamed by its id
+    const crema = await item("food", "Crema 100% nocciole");
+    const cremaM = await item(
+      "product",
+      "marca non indicata",
+      crema,
+      "773b0a6a-c05c-5861-bab1-c4b3a10ad43e",
+    );
+    const otherM = await item(
+      "product",
+      "marca non indicata",
+      await item("food", "Pistacchi"),
+    );
     const e = await voce();
     await riga(e, pollo, aia, aia1);
     await riga(e, gnocchi, nonna, gA);
@@ -306,6 +319,16 @@ describe("data repair Q-302 (a), Q-317, Q-311 (a): a marca · confezione where i
       { preferredProduct: lidl, preferredFormat: l500 },
       { preferredProduct: nonna, preferredFormat: gB },
       {},
+    ]);
+
+    const names = await t.db
+      .select({ id: s.catalogItems.id, name: s.catalogItems.name })
+      .from(s.catalogItems)
+      .where(eq(s.catalogItems.userId, user));
+    const nameOf = new Map(names.map((n) => [n.id, n.name]));
+    expect([nameOf.get(cremaM), nameOf.get(otherM)]).toEqual([
+      "Esselunga",
+      "marca non indicata",
     ]);
 
     const prices = await t.db
