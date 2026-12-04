@@ -13,7 +13,7 @@ session and joins the older item on the same subject (`/triage`); `/triage tutto
 file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
-Nothing open (4 Dec).
+- **Q-320** *(a design he has not seen, rule 1; Rests on: the round's photos on his 30 Nov, `LIFEOS/review/2026-12-04/kinds/index.html` (`round.mjs`, measured by `round-lib.mjs`: no finding from the taps); the 18 kinds the kit draws (`nutrient-rows.ts` `KINDS`) each matched to its text by `about.test.ts`)* A macro's kinds say what they are, as Q-319 (a) said they would: **a tap on a kind's row (qualità alta, amidi integrali, omega-3…) rings it and shows its «cos'è» under the kinds' section, in the kind's shade; a second tap on the text shows it whole with its source.** One piece (`MacroColumns`), so the same in a pasto's «Nutrienti» and in the day card. (a) **recommended**: take it as drawn · (b) the text under the tapped row itself, splitting the section (closer, but the columns break in two) · (c) something else, in your words. Named, with Claude's pick: in the day card's six-row window a tapped row near the top scrolls out when its text comes in — pick: leave it, the text names the kind; nothing shows a row can be tapped — pick: leave it (as Q-318, Q-319). **How to answer:** «Q-320 a» (or b, c) or «yc».
 
 ## Ready, in order
 

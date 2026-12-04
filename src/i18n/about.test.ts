@@ -10,8 +10,8 @@ import { KINDS } from "@/core/food/kinds";
 import { COMPOUND_FIELDS } from "@/core/food/compounds";
 import { MICROS } from "@/core/engines/targets/micros";
 import { EQUIPMENT, GUIDES, MUSCLES, SIDES } from "@/core/engines/training";
-import { ICONS } from "@lifeos/kit";
-import { ABOUT } from "./about";
+import { ICONS, MACRO_KINDS } from "@lifeos/kit";
+import { ABOUT, ABOUT_FOR_KIT } from "./about";
 import { MODEL_WORDS } from "./judgements";
 import { plan } from "./plan";
 import baseline from "./about-baseline.json";
@@ -102,6 +102,15 @@ describe("the «cos'è» texts (Q-304 (a))", () => {
       // two lines shut at 360 px, the whole on a second tap (Q-235 (a)): kept short
       expect(a.what.length + a.touches.length, k).toBeLessThanOrEqual(240);
     }
+  });
+
+  it("each kind the kit's macro columns draw finds its text under the key it asks", () => {
+    // `MacroColumns` asks «nutrient:<macro>_<kind>» in the kit's names (fiber, not fibre)
+    const asked = Object.entries(MACRO_KINDS).flatMap(([m, kinds]) =>
+      kinds.filter(([k]) => k !== "none").map(([k]) => "nutrient:" + m + "_" + k),
+    );
+    expect(asked.length).toBe(18);
+    expect(asked.filter((k) => !ABOUT_FOR_KIT[k])).toEqual([]);
   });
 
   it("each declared thing without a text is in the baseline, and the baseline only shrinks", () => {

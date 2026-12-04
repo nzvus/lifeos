@@ -19,12 +19,49 @@ export function siblingsInPage(bandPx = 24) {
   const all = [...document.querySelectorAll("main *, .k-page *, .k-sheet *")].filter(
     (el) => !el.closest("svg, .k-chart, .k-sky, .k-glyph"),
   );
+  // a tile is measured by what its scrollers let show (4 Dec: rows a box's panel hides below
+  // its fold read as «touching» «Ripristina» under it); one they hide whole is not measured
+  const clips = new Map();
+  const clipOf = (el) => {
+    const up = el.parentElement;
+    if (!up || up === document.body) return null;
+    if (clips.has(up)) return clips.get(up);
+    let c = clipOf(up);
+    const cs = getComputedStyle(up);
+    if (cs.overflowX !== "visible" || cs.overflowY !== "visible") {
+      const r = up.getBoundingClientRect();
+      c = c
+        ? {
+            top: Math.max(c.top, r.top),
+            bottom: Math.min(c.bottom, r.bottom),
+            left: Math.max(c.left, r.left),
+            right: Math.min(c.right, r.right),
+          }
+        : { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
+    }
+    clips.set(up, c);
+    return c;
+  };
+  const shown = (el, r) => {
+    const c = clipOf(el);
+    if (!c) return r;
+    const top = Math.max(r.top, c.top);
+    const bottom = Math.min(r.bottom, c.bottom);
+    const left = Math.max(r.left, c.left);
+    const right = Math.min(r.right, c.right);
+    return { top, bottom, left, right, width: right - left, height: bottom - top };
+  };
   const isTile = new Map();
   for (const el of all) {
     const cs = getComputedStyle(el);
-    const r = el.getBoundingClientRect();
     if (cs.display === "none" || /absolute|fixed/.test(cs.position)) continue;
-    if (r.width > 24 && r.height > 16 && surface(cs)) isTile.set(el, { cs, r });
+    const whole = el.getBoundingClientRect();
+    if (!(whole.width > 24 && whole.height > 16 && surface(cs))) continue;
+    const r = shown(el, whole);
+    if (r.width <= 0 || r.height <= 0) continue;
+    // cut by a scroller: it still stands between its neighbours, its own gaps are not judged
+    const cut = r.height < whole.height - 1 || r.width < whole.width - 1;
+    isTile.set(el, { cs, r, cut });
   }
   for (const [card] of isTile) {
     const tiles = [];
@@ -43,7 +80,7 @@ export function siblingsInPage(bandPx = 24) {
         if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) <= 8) continue;
         if (!near || b.r.top < near.r.top) near = b;
       }
-      const g = near ? Math.round(near.r.top - a.r.bottom) : null;
+      const g = near && !a.cut && !near.cut ? Math.round(near.r.top - a.r.bottom) : null;
       if (g !== null && g <= 24) gaps.push(g);
     }
     if (gaps.some((g) => g <= 0))
@@ -73,7 +110,13 @@ export function siblingsInPage(bandPx = 24) {
     const heights = new Set();
     for (const a of tiles)
       for (const b of tiles)
-        if (a !== b && side(a, b) && Math.abs(a.r.height - b.r.height) > 1)
+        if (
+          a !== b &&
+          !a.cut &&
+          !b.cut &&
+          side(a, b) &&
+          Math.abs(a.r.height - b.r.height) > 1
+        )
           heights.add([a.r.height, b.r.height].map(Math.round).sort().join("/"));
     if (heights.size)
       siblings.push(`heights ${[...heights].join(", ")} px in one row of ${label(card)}`);
@@ -81,7 +124,8 @@ export function siblingsInPage(bandPx = 24) {
     const cols = new Set();
     for (const a of tiles)
       for (const b of tiles) {
-        if (b.r.top < a.r.bottom - 1 || b.r.top - a.r.bottom > 24) continue;
+        if (a.cut || b.cut || b.r.top < a.r.bottom - 1 || b.r.top - a.r.bottom > 24)
+          continue;
         const dl = Math.abs(a.r.left - b.r.left);
         const dr = Math.abs(a.r.right - b.r.right);
         if ((dl > 1 && dl <= 12 && dr <= 12) || (dl <= 1 && dr > 1 && dr <= 12))
@@ -95,7 +139,7 @@ export function siblingsInPage(bandPx = 24) {
   // with nothing drawn — a text line, an svg, image or canvas, or an inner tile.
   // Controls (buttons, links, chips) and one-word tiles are not instruments: skipped.
   for (const [el, t] of isTile) {
-    if (el.matches("button, a, label, [role=button], .k-chip, .k-btn")) continue;
+    if (t.cut || el.matches("button, a, label, [role=button], .k-chip, .k-btn")) continue;
     const cs = t.cs;
     const x0 = t.r.left + parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth);
     const x1 = t.r.right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth);
