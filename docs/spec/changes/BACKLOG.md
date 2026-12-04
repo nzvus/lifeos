@@ -13,6 +13,7 @@ session and joins the older item on the same subject (`/triage`); `/triage tutto
 file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
+- **Q-339** *(4 Dec; a design he has not seen, rule 1; Rests on: the round's photos `LIFEOS/review/2026-12-04/q339/index.html` (his 30 Nov «Purè e Ragù», 360 and 320; In frigo → 487 → 479 kcal, Patate's own row on; no new page finding); stato §29, W-88 (3))* **The pasto's keeping row.** Under the pasto's title, the same stati tiles as a riga's, only In frigo, In freezer, Scaldato; a tap sets it on each riga that can take it (here Patate), each riga's row shows it. (a) **recommended**: as shown, and each tile also carries the pasto's voto after its tap (as a riga's tiles do); then the PR is finished · (b) as shown, no voto on the pasto's tiles · (c) as (a), but the row only inside «Ingredienti», not under the title. **How to answer:** «Q-339 a» (or b, c).
 
 ## Ready, in order
 

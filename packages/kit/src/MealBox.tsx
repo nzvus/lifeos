@@ -6,7 +6,7 @@
  * full, showing only the proportions of its parts (its ingredients, or its kinds), each number
  * with its verdict's arrow; then one row of actions (PAT-101), then its other slots.
  */
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import type { BoxEntry } from "./Box";
 import { KCAL, MICRO, Nutrients } from "./Nutrients";
 import { energyStrip, type NutrientsData } from "./nutrient-rows";
@@ -31,8 +31,11 @@ export function MealBox({
   sources,
   price,
   save,
+  stati,
   ...place
 }: ThingBoxPlace & {
+  /** A pasto's keeping row (stato §29): the `PlanBox` stati slot, the same tiles as a riga's. */
+  stati?: ComponentProps<typeof PlanBox>["stati"];
   /** Its misure typed in place (PAT-13; a pasto «stima», FD-92): keyed as the cells. */
   save?: (key: string, value: number) => Promise<string | null>;
   /** Its € tile (Q-237 (a)): tapped, the «Ingredienti» half opens, each filled by its share. */
@@ -68,6 +71,7 @@ export function MealBox({
       {...(sources ? { sources } : {})}
       {...(price ? { price: { ...price, parts: !!ingredients } } : {})}
       {...(bands ? { bands } : {})}
+      {...(stati ? { stati } : {})}
       {...(facts && facts.length > 0 ? { facts, factsLabel: factsLabel ?? "" } : {})}
       {...(ingredients
         ? {

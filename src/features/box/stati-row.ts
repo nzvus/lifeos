@@ -153,7 +153,7 @@ export function statiTiles(
  */
 export function useStatiRows() {
   const [stati, setStati] = useState<Record<string, readonly string[]>>({});
-  return (
+  const row = (
     lineId: string,
     name: string,
     st: StatiOf,
@@ -179,6 +179,116 @@ export function useStatiRows() {
       });
     });
   };
+  /**
+   * A pasto's keeping row (stato §29, W-88 (3)): only the stati of keeping and warming; a tap
+   * sets the stato on each riga that can take it (totals = parts), the righe's own rows at once.
+   */
+  const keeping = (name: string, lines: readonly KeepLine[]) => {
+    const cur = (l: KeepLine) => stati[l.lineId] ?? l.saved ?? l.st.on ?? [];
+    const tiles = keepingTiles(
+      name,
+      lines.map((l) => ({ ...l, on: cur(l) })),
+    );
+    if (!tiles) return null;
+    return {
+      ...tiles,
+      onToggle: (key: string) => {
+        const next = keepingTap(
+          lines.map((l) => ({ ...l, on: cur(l) })),
+          key,
+          tiles.value.includes(key),
+        );
+        if (next.length === 0) return;
+        setStati((all) => ({
+          ...all,
+          ...Object.fromEntries(next.map((n) => [n.line.lineId, n.on])),
+        }));
+        // one after another: each riga its own save, as its own row's tap (quiet)
+        void next.reduce(
+          (p, n) =>
+            p.then(() =>
+              n.line.save(n.on, "").then((refused) => {
+                if (refused !== null)
+                  setStati((all) => ({ ...all, [n.line.lineId]: n.line.on }));
+              }),
+            ),
+          Promise.resolve(),
+        );
+      },
+    };
+  };
+  return Object.assign(row, { keeping });
+}
+
+/** A riga under a pasto's keeping row: its stati, its saved pick, its save. */
+export type KeepLine = {
+  lineId: string;
+  label: string;
+  st: StatiOf;
+  saved: readonly string[] | undefined;
+  save: (on: readonly string[], said: string) => Promise<string | null>;
+};
+
+const KEEPING: readonly StateGroup[] = ["conservazione", "riscaldamento"];
+
+/** Whether a riga with pick `on` has `key` on, or can take it (the chain's rule). */
+function takes(l: KeepLine & { on: readonly string[] }, key: string): boolean {
+  const o = l.st.options.find((x) => x.key === key);
+  return !!o && (l.on.includes(key) || offered(l.on, o, l.st.options, l.st.start));
+}
+
+/**
+ * A pasto's keeping tiles from its righe (stato §29): each keeping stato some riga can take; on
+ * when every riga that can take it has it. Its «cos'è» names the righe it goes on. Pure.
+ */
+export function keepingTiles(
+  name: string,
+  lines: readonly (KeepLine & { on: readonly string[] })[],
+) {
+  const w = food.meal.ingredients.stati;
+  const keys: { key: StatoKey; group: StateGroup }[] = [];
+  for (const l of lines)
+    for (const o of l.st.options)
+      if (KEEPING.includes(o.group) && !keys.some((k) => k.key === o.key))
+        keys.push({ key: o.key, group: o.group });
+  keys.sort((a, b) => KEEPING.indexOf(a.group) - KEEPING.indexOf(b.group));
+  const options: StatoOption[] = keys.flatMap(({ key, group }) => {
+    const on = lines.filter((l) => takes(l, key));
+    if (on.length === 0) return [];
+    return [
+      {
+        key,
+        label: w.names[key as keyof typeof w.names],
+        group,
+        drawing: key,
+        touches: [],
+        // the righe first: the «cos'è» shows one line until tapped (design.md 6, stato §29)
+        about: {
+          what:
+            w.onLines(on.map((l) => l.label)) + " " + w.what[key as keyof typeof w.what],
+          touches: "",
+        },
+      },
+    ];
+  });
+  if (options.length === 0) return null;
+  const value = options
+    .filter((o) => lines.every((l) => !takes(l, o.key) || l.on.includes(o.key)))
+    .map((o) => o.key);
+  return { label: w.label(name), options, value };
+}
+
+/** A tap on a pasto's keeping stato: each riga it changes, and its new pick (the chain's rule). */
+export function keepingTap(
+  lines: readonly (KeepLine & { on: readonly string[] })[],
+  key: string,
+  wasOn: boolean,
+) {
+  return lines.flatMap((l) =>
+    takes(l, key) && l.on.includes(key) === wasOn
+      ? [{ line: l, on: toggled(l.on, key, l.st.options, l.st.start) }]
+      : [],
+  );
 }
 
 /** A band in words, as the micro columns show it beside a factor («0,25–0,75», «7 cibi»). */

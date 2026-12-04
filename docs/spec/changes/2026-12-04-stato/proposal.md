@@ -679,4 +679,33 @@ So the premise of (a) fails on his data: parked, not in PR #470. → Q-327.
   the stato is lit; (3) the pasto's keeping row (In frigo on a pasto, W-88 (3)) is not built —
   parked to its own change, named in the handoff.
 
-## Questions — none open in this change (Q-338 answered).
+## 29. The pasto's keeping row (4 Dec; task 10, W-88 (3)) → Q-339
+- **His word for it** (W-88, §15): «Forse sarebbe più semplice consentire solo pochi stati ai pasti,
+  ovvero quelli che riguardano la conservazione e non la cottura»; W-93 (§25): «La modifica non deve
+  avvenire dai pasti, deve avvenire solo quella generale del pasto». §17: «a stato on a pasto goes
+  on each part (totals = parts)». His word on §26: «Ogni volta che stai per creare una tile, pensa
+  prima: esiste già da qualche altra parte…?» (memory reused-piece-same-look).
+- **Plan, built for the photos (Claude's picks):** no new piece — the `PlanBox` `stati` slot (the
+  cibo's, §26) on the pasto's `MealBox`, the same `StatoTiles`. Its tiles: the stati of keeping and
+  warming (conservazione, riscaldamento) some riga can take by the chain (`offered`); on when every
+  riga that can take it has it. A tap sets it on each such riga (`toggled`, so In freezer replaces
+  In frigo, and Scaldato goes when its conservazione goes), each saved as its own row's tap
+  (`onBrand`, quiet, one after another); each riga's own row shows it at once (one state,
+  `useStatiRows().keeping`). Its «cos'è» names the righe first («Vale per Patate. Cotto, poi…»).
+  No tile fill (a pasto's righe change different things); no voto yet (Q-339). Raw righe are not
+  touched (no conservazione without a cottura, W-86).
+- **Seen** (`LIFEOS/review/2026-12-04/q339/index.html`, `r7.mjs <w>`, his 30 Nov «Purè e Ragù»,
+  360 and 320): the row «In frigo · Scaldato» under the title; In frigo → «Vale per Patate»,
+  487 → 479 kcal, carbs 55 → 52 g, fibre 7 → 11 g (Patate's own 10 % in the local data:
+  271 g × ≈45 g starch × 10 % ≈ 4,5 g, 2 kcal a gram); Patate's own row «In frigo» on; a second tap
+  puts it back. Scaldato before any tap reaches «Doppio concentrato» (bought cooked,
+  `scald.mjs`). Page findings: the 5 the page had without the row (`base.mjs`, stashed), none new.
+- **Critic:** (1) the tiles carry no voto (a riga's do) — Q-339; (2) one tap = one save per riga
+  reached, one after another (here 1; a pasto of 6 cooked righe, 6) — kept for the round; one
+  server call if he finds it slow; (3) a pasto with some righe kept and some not shows the tile off,
+  and a tap sets it on the rest — kept (the tile says «all of them»); (4) Scaldato on «Doppio
+  concentrato» alone is true by the chain (bought cooked) — kept; (5) the «cos'è» shows one line
+  until tapped — fixed: the righe it reaches first.
+
+## Questions
+- **Q-339** (§29) — open; in BACKLOG «Needs your answer».
