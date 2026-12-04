@@ -228,3 +228,34 @@ describe("Cube (PAT-106)", () => {
     expect(html).toContain("k-trend");
   });
 });
+
+describe("Cube, live (PAT-63, Q-363 (a), Q-364 (a))", () => {
+  const d = {
+    parts: [part("a"), part("b")],
+    groups: [],
+    sessions: [{ work: 500, today: true }],
+    words,
+  };
+  it("puts the parts' row first, the add at its head, each chip with its done share", () => {
+    const html = renderToStaticMarkup(
+      <Cube
+        d={d}
+        live={{ shares: { a: 0.5, b: 0 }, add: { label: "Aggiungi", onClick: () => {} } }}
+      />,
+    );
+    expect(html).toContain("k-cube live");
+    expect(html.indexOf("k-cubelegend")).toBeLessThan(html.indexOf("k-cubecuts"));
+    expect(html).toMatch(
+      /k-cubelegend[^>]*><button[^>]*class="k-cubekey add"[^>]*aria-label="Aggiungi"/,
+    );
+    expect(html).toContain("--v:50%");
+  });
+  it("shows a held chip's verbs in the row's place", () => {
+    const html = renderToStaticMarkup(
+      <Cube d={d} live={{ shares: {}, held: <button type="button">Cambia</button> }} />,
+    );
+    expect(html).toContain("k-cubelegend held");
+    expect(html).toContain("Cambia");
+    expect(html).not.toMatch(/class="k-cubekey[ "]/);
+  });
+});

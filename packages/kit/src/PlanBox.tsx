@@ -602,6 +602,7 @@ export function PlanBox({
                   {...(x.onPick ? { onPick: x.onPick } : {})}
                   {...(x.onSet ? { onSet: x.onSet } : {})}
                   {...(x.mark ? { mark: x.mark } : {})}
+                  {...(x.live ? { live: x.live } : {})}
                 />
               ) : "trend" in x ? (
                 <Trend key={x.key} d={x.trend} />

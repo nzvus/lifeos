@@ -5,7 +5,7 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **37** · screen components outside the kit: **101** · kit pieces: **98**
+- routes: **37** · screen components outside the kit: **102** · kit pieces: **98**
 - components that take input (a form, a field): **34**
 - components where a quantity, a time or a date is typed: **16**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **18**
@@ -112,7 +112,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
 | `features/training/ActivitySheet.tsx` | 130 | Field | 1 input, 1 form | 1 |
-| `features/training/Gym.tsx` | 770 | ActionRow, ClockKey, Confirm, FactRow, Find, LiveFoot, LiveStrip, PlanBox, StepTiles | — | 1 |
+| `features/training/Gym.tsx` | 799 | ActionRow, ClockKey, Confirm, FactRow, Find, LiveFoot, LiveStrip, PlanBox, StepTiles | — | 1 |
 | `features/training/RoutineComposer.tsx` | 121 | Banner, Composer, Field, PageHeader | — | 5 |
 
 ## 3. Controls made by hand
@@ -169,12 +169,12 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `AreaFilter` | 6 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (6) |
 | `FactRow` | 5 | app/(app)/kit/choice-sample.tsx, app/(app)/kit/edit-sections.tsx, app/(app)/kit/live-sample.tsx … (5) |
 | `Nutrients` | 5 | app/(app)/[area]/[type]/[id]/food-extra.tsx, app/(app)/kit/balance-sample.tsx, features/food/Composer.tsx … (5) |
+| `ActionRow` | 4 | app/(app)/kit/action-sample.tsx, app/(app)/kit/live-sample.tsx, features/training/Gym.tsx … (4) |
 | `Banner` | 4 | features/gallery/Pieces.tsx, features/plan/BlockComposer.tsx, features/plan/CycleComposer.tsx … (4) |
 | `Composer` | 4 | features/gallery/Pieces.tsx, features/plan/BlockComposer.tsx, features/plan/CycleComposer.tsx … (4) |
 | `InfoTile` | 4 | app/(app)/kit/edit-sections.tsx, features/library/boxes.tsx, features/library/exercise-box.tsx … (4) |
 | `IngredientTable` | 4 | app/(app)/kit/ingredient-sample.tsx, features/day/EntryRow.tsx, features/library/MealIngredients.tsx … (4) |
 | `MealBox` | 4 | app/(app)/[area]/[type]/[id]/recipe-extra.tsx, features/day/EntryRow.tsx, features/library/Library.tsx … (4) |
-| `ActionRow` | 3 | app/(app)/kit/action-sample.tsx, app/(app)/kit/live-sample.tsx, features/training/Gym.tsx |
 | `AddTile` | 3 | app/(app)/kit/addtile-sample.tsx, features/add/AddThings.tsx, features/day/EntryRow.tsx |
 | `Collection` | 3 | app/(app)/kit/collection-sample.tsx, features/library/Library.tsx, features/library/ShelfList.tsx |
 | `ListHead` | 3 | app/(app)/kit/listhead-sample.tsx, features/library/Library.tsx, features/library/MakeInPlace.tsx |
@@ -275,7 +275,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/[area]/elenco/doppioni` | vecchia | — | 0 | 0 |
 | `/[area]/percorso/nuovo` | ? | — | 1 | 1 |
 | `/[area]/piano` | vecchia | Piano = a day of Oggi in the future (§32) | 1 | 0 |
-| `/[area]/sessione/[id]` | vecchia | the gym running; tasks E (§59) | 2 | 1 |
+| `/[area]/sessione/[id]` | vecchia | the gym running; tasks E (§59) | 3 | 1 |
 | `/aggiungi` | vecchia | ⊕'s sheet; PAT-60 one grammar not yet | 0 | 0 |
 | `/aggiungi/[kind]` | vecchia | — | 1 | 1 |
 | `/aggiungi/assunzione` | vecchia | the assunzioni: talk first (§236) | 0 | 0 |

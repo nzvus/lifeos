@@ -59,6 +59,19 @@
   B, W-106]: an open box of **every** type has one soft halo of its hue under it (`0 6px 18px -12px`,
   35 %), kept by the silhouettes' own rims (cibo's rims append it); the live gym has none (it is no
   box, W-105). — Built 5 Dec: `kit.css` `.k-box` `--halo`, `.k-box.is-open`, the four food rims.
+- **PAT-63, the live screen, round 3** [W-105, his «ok» on Q-363 (a), Q-364 (a), Q-365 (a), 5 Dec;
+  the usability study `LIFEOS/review/2026-12-05/usability/`]: **one level** — the sessione's box draws
+  no frame, halo, ground, drawing or head on the live page, nor the section its panel (the strip
+  says the name and the time); **the esercizi's row on top** of the cube, the add (＋) at its head,
+  each chip with its done share as a line in its muscle's colour — the strip's segments go (said
+  once, rule 03); **a chip held** (½ s) shows its verbs in the row's place — Cambia · Salta ·
+  Dopo · Chiudi — and the foot keeps the ramp and the trash; **RIR** asked in every working serie's
+  pausa; **a past serie lit** says its hour on the key («Fatto · 07:12»); the week's «da
+  aggiungere» only once the session is over. — Built 5 Dec: kit `CubeKeys` (`Cube` `live`), the
+  `.k-page:has(> .k-livefoot)` rules; `gym-row.tsx` `liveRow`, `gym-keys.ts` `chipVerbs`,
+  `gym-control.ts` `hourOf`; tests cite PAT-63, Q-363, Q-364. **Not yet:** «Sposta» (a reorder
+  needs a write), a pausa chart in the empty foot of the cube (W-105 «più grafici… sulle pause»),
+  the e1RM tile before the first working serie, warm-ups counted on the strip.
 - **TR-12** (Z5) after a warm-up set, before the first work set: his median (≥ 5), else **60 s**,
   within **60–120 s** [Q-353 (a); the studies used 60–120 s]; between exercises as today.
 - **TR-21, round 2** [Q-356 (a); Reynolds 2006, Mayhew 2008]: e1RM from serie of **1–10 reps**; a

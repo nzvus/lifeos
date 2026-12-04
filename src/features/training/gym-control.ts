@@ -138,6 +138,12 @@ export function setupEnd(phase: Phase, now: number): number | null {
   return now >= end ? end : null;
 }
 
+/** An instant (epoch ms) as the hour on his clock, «07:12» (W-105: a past serie by its hour). */
+export function hourOf(ms: number): string {
+  const d = new Date(ms);
+  return F.time(d.getHours() * 60 + d.getMinutes());
+}
+
 /** A serie's stored end (TR-62): his tap less the setup's seconds — the time to reach the phone
  * — never before a second after its start. */
 export function serieEnd(tap: number, setupS: number, startedAt: number | null): number {

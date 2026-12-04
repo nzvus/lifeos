@@ -17,7 +17,7 @@ import {
   rampStep,
   stepTiles,
 } from "./gym-control";
-import { gymVerbs } from "./gym-keys";
+import { chipVerbs, gymVerbs } from "./gym-keys";
 import type { DoneSet, GymExercise } from "./gym-types";
 
 const nb = (s: string) => s.replace(/ /g, " ");
@@ -296,10 +296,6 @@ describe("the rare verbs by state (PAT-63, TR-07, ACT-15)", () => {
     take: () => {},
     cancel: () => {},
     warm: () => {},
-    later: () => {},
-    skip: () => {},
-    swap: () => {},
-    add: () => {},
     remove: () => {},
   };
   const base = {
@@ -308,23 +304,29 @@ describe("the rare verbs by state (PAT-63, TR-07, ACT-15)", () => {
     running: false,
     fixed: false,
     again: false,
-    x: ex(),
-    after: ex({ entryId: "n" }),
-    finding: null as "add" | "swap" | null,
     warm: { more: 1 as number | null, less: null as number | null },
     on,
   };
   const keys = (c: Partial<typeof base>) => gymVerbs({ ...base, ...c }).map((a) => a.key);
-  it("an esercizio not begun: the ramp, later, skip, change, add; the trash last", () => {
-    expect(keys({})).toEqual(["warm+", "later", "skip", "swap", "add", "remove"]);
+  it("an esercizio not begun: the ramp; the trash last — later, skip, change, add are on the row (Q-364 (a))", () => {
+    expect(keys({})).toEqual(["warm+", "remove"]);
     // with a set saved in the session, no trash beside the keys (VIS-110)
     expect(
       keys({
         empty: false,
-        x: ex({ done: [set(0, 10, "30")] }),
         warm: { more: null, less: null },
       }),
-    ).toEqual(["add"]);
+    ).toEqual([]);
+  });
+  it("a chip held: change and skip before its first serie, «Dopo» with one after, «Chiudi» (Q-364 (a))", () => {
+    const o = { later: () => {}, skip: () => {}, swap: () => {}, close: () => {} };
+    const k = (x: GymExercise, after?: GymExercise) =>
+      chipVerbs({ x, after, on: o }).map((a) => a.key);
+    expect(k(ex(), ex({ entryId: "n" }))).toEqual(["swap", "skip", "later", "close"]);
+    expect(k(ex({ done: [set(0, 10, "30")] }))).toEqual(["close"]);
+    expect(
+      chipVerbs({ x: ex({ skipped: true }), after: undefined, on: o })[1]!.label,
+    ).toBe("Rimetti");
   });
   it("a past serie lit: «Rifai» and «Togli» — «Rifai» never while another serie runs", () => {
     expect(keys({ fixed: true })).toEqual(["redo", "take"]);

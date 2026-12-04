@@ -95,6 +95,7 @@ export {
   type CubePart,
   type CubeSet,
   type CubeGroup,
+  type CubeHands,
 } from "./Cube";
 export { Field, type FieldOption, type FieldProps } from "./Field";
 export { KCAL, MICRO, Nutrients } from "./Nutrients";

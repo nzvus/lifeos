@@ -45,6 +45,7 @@ import {
   liveCube,
   lowestAdvice,
   rampChoices,
+  hourOf,
   rampStep,
   restTile,
   secondsLeft,
@@ -57,6 +58,7 @@ import {
   type Shown,
 } from "./gym-control";
 import { gymVerbs } from "./gym-keys";
+import { liveRow } from "./gym-row";
 import { asInput, nextSet, partIndex, partKey } from "./gym-live";
 import { afterSet, recallSet, rememberSet, restAfterLast, workDone } from "./gym-parts";
 import { readyFact, rirFact } from "./gym-tiles";
@@ -134,6 +136,8 @@ export function Gym({
   // The lit serie's numbers as he changed them, for that serie only.
   const [typed, setTyped] = useState<Typed>({ key: "" });
   const [finding, setFinding] = useState<"add" | "swap" | null>(null);
+  // An esercizio's chip held (Q-364 (a)): its verbs in the row's place.
+  const [held, setHeld] = useState(false);
   // The pausa's length as he stepped it, by esercizio (Q-123 (a)): shown at once, saved on it.
   const [restBy, setRestBy] = useState<Record<string, number>>({});
   const restOf = (e: GymExercise) => restBy[e.entryId] ?? e.restS;
@@ -469,10 +473,7 @@ export function Gym({
         : [rirFact(fixed.e, fixed.d, change)]
       : again || phase.kind === "set"
         ? []
-        : phase.kind === "rest" &&
-            done &&
-            !done.d.warmup &&
-            workDone(done.e) >= done.e.proposed.length
+        : phase.kind === "rest" && done && !done.d.warmup
           ? [rirFact(done.e, done.d, change)]
           : exercises.every((e) => e.done.length === 0)
             ? [
@@ -499,7 +500,11 @@ export function Gym({
         },
       }
     : fixed
-      ? { label: W.fixed, onClick: () => setFix(null) }
+      ? {
+          // a past serie says it is past: its hour on the key (W-105, Claude's list 1)
+          label: fixed.d.endedAt !== null ? W.fixedAt(hourOf(fixed.d.endedAt)) : W.fixed,
+          onClick: () => setFix(null),
+        }
       : phase.kind === "setup"
         ? { label: W.go, onClick: () => run(Date.now()) }
         : phase.kind === "set"
@@ -514,15 +519,28 @@ export function Gym({
               }
             : { label: W.add, onClick: openFind };
 
+  // later, skip and change: on the chip held now (Q-364 (a)); each closes the held row
+  const later = () => {
+    setHeld(false);
+    if (after) goTo(exercises.indexOf(after));
+  };
+  const skip = async () => {
+    setHeld(false);
+    if (!x) return;
+    const to = after ? exercises.indexOf(after) : -1;
+    if ((await poi.skip(x, !x.skipped)) && !x.skipped && to !== -1) goTo(to);
+  };
+  const swap = () => {
+    setHeld(false);
+    poi.setSwapping(finding === "swap" ? null : (x ?? null));
+    setFinding(finding === "swap" ? null : "swap");
+  };
   const verbs = gymVerbs({
     live,
     empty: exercises.every((e) => e.done.length === 0),
     running: phase.kind === "set",
     fixed: !!fixed,
     again: !!again,
-    x,
-    after,
-    finding,
     warm: warmable
       ? {
           more: rampStep(ramps, ramp.length, 1, warmDone),
@@ -549,17 +567,6 @@ export function Gym({
         setPhase(rest ? { kind: "rest", ...rest } : { kind: "idle" });
       },
       warm: (n: number) => x && setWarmN({ ...warmN, [x.entryId]: n }),
-      later: () => after && goTo(exercises.indexOf(after)),
-      skip: async () => {
-        if (!x) return;
-        const to = after ? exercises.indexOf(after) : -1;
-        if ((await poi.skip(x, !x.skipped)) && !x.skipped && to !== -1) goTo(to);
-      },
-      swap: () => {
-        poi.setSwapping(finding === "swap" ? null : (x ?? null));
-        setFinding(finding === "swap" ? null : "swap");
-      },
-      add: openFind,
       remove: () => setRemoving(true),
     },
   });
@@ -620,9 +627,11 @@ export function Gym({
   );
   // the «?» is in the advice tile (Q-121 (a)), not a key of its own
   const { how, ...score } = session.entry.score ?? {};
+  // the week's «da aggiungere» is for the end, not while he trains (W-105, Claude's list 4):
+  // live, only the voto's lowest criterion once there is a voto (Q-121 (a))
   const advice = session.entry.score
     ? lowestAdvice(session.entry.score.parts, session.toAdd)
-    : session.toAdd[0]
+    : !live && session.toAdd[0]
       ? { title: W.adviceAdd, text: session.toAdd[0] }
       : null;
   const idleFacts = !live || exercises.every((e) => e.done.length === 0);
@@ -633,7 +642,7 @@ export function Gym({
         <LiveStrip
           label={W.session}
           count={{ label: W.count, shown: W.countOf(adv.made, adv.total) }}
-          parts={adv.parts}
+          parts={[]}
           {...(live ? { out: { label: W.finish, onClick: () => setEnding(true) } } : {})}
           {...(live && nowPart?.groups[0]
             ? {
@@ -671,6 +680,26 @@ export function Gym({
                   ? { mark: { part: partKey(x, at), index: lit } }
                   : {}),
                 onPick: (k: string | null) => k !== null && goTo(partIndex(k)),
+                ...(live
+                  ? {
+                      live: liveRow({
+                        exercises,
+                        shares: adv.parts.map((p) => p.done),
+                        add: openFind,
+                        hold: (k) => {
+                          goTo(partIndex(k));
+                          setHeld(true);
+                        },
+                        held: held && x ? { x, after } : null,
+                        on: {
+                          later,
+                          skip: () => void skip(),
+                          swap,
+                          close: () => setHeld(false),
+                        },
+                      }),
+                    }
+                  : {}),
                 onSet: (part: string, i: number) => {
                   const e = exercises[partIndex(part)];
                   const d = e?.done[i];

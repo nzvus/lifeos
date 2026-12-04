@@ -9974,6 +9974,50 @@ body > .k-page {
 .k-cubekey[aria-pressed="true"] i {
   background: var(--paper);
 }
+/* a live activity (PAT-63, Q-363 (a), his W-101): the row first; each chip carries its done
+   share as a line in its colour (once: the strip's segments are gone); the add at its head; a
+   chip held shows its verbs in the row's place (Q-364 (a)) — so no text is selected by a hold */
+.k-cube.live .k-cubekey {
+  min-height: 36px;
+  background-image: linear-gradient(var(--mu), var(--mu));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: var(--v, 0%) 3px;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.k-cube.live .k-cubekey[aria-pressed="true"] {
+  background-image: linear-gradient(var(--paper), var(--paper));
+}
+.k-cubekey.add {
+  justify-content: center;
+  min-width: 44px;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  font-family: var(--font-display);
+  font-size: var(--fs-b2);
+}
+.k-cubelegend.held .k-btn {
+  flex: none;
+}
+/* the live page is one level (his W-105, 5 Dec: «avere un'altra tile sotto è completamente
+   inutile, deve essere tutto sullo stesso livello»): the sessione's box draws no frame, halo,
+   ground, drawing or head — the strip over it says the name and the time */
+.k-page:has(> .k-livefoot) > .k-section {
+  background: none;
+  box-shadow: none;
+}
+.k-page:has(> .k-livefoot) .k-shape {
+  filter: none;
+}
+.k-page:has(> .k-livefoot) .k-box {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.k-page:has(> .k-livefoot) .k-box > .k-top,
+.k-page:has(> .k-livefoot) .k-box .k-artclip {
+  display: none;
+}
 .k-cubeset {
   display: flex;
   flex: none;
