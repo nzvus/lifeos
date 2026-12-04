@@ -228,4 +228,34 @@ share eaten scales everything alike, so per 100 kcal it changes nothing — the 
 same band on every tile; a change of 1 reads only as a number. Water's band shows only where
 Tabella C has the gruppo.
 
-## Questions — Q-324 (BACKLOG).
+## 10. His answer on round 2 (4 Dec) — Q-324 answered «F, with changes»
+- **W-84** (4 Dec, chat; verbatim, whole): «Allora, io ti direi tutto, però certe cose non vanno bene. Ad esempio, "crudo" non ha senso metterlo, basta non selezionare o deselezionare i metodi di cottura. Inoltre, togliamo il fatto che non è simile agli altri perché è decentrato rispetto agli altri perché non ha la barra, quindi non mi piace. E poi c'è tutto, cosa può esserci oltre che sbucciato eccetera? Essiccato, cos'altro ci può essere? Congelato, queste cose, quali altre cose? Cercale. E poi non mi dispiacerebbe avere sullo sfondo di ognuno magari il loro disegnino, che dici? Un loro disegnino sullo sfondo. E poi cos'è che indicherebbero con le barre? Non ho capito. Non è molto intuitivo, sinceramente. Per quanto riguarda quello che dici riguardo alle ossa. Non sussistono perché non è compreso nella parte edibile. Non capisco quale sia il problema che ti poni, solo perché ti ho fatto l'esempio adesso vuoi separarlo? Ma che senso ha? Perché negli standard non sono riportate cose del genere?»
+- **Read as (Claude):** look F («tutto»), changed: (1) no «Crudo» tile — no cottura picked is the raw
+  state; the start stays as data (già cotto still offers only «scaldato»), corrected in the cibo's box
+  (§3b), never a tile in the row; (2) every tile alike (Crudo was off-centre with no bar); (3) the other
+  preparazioni, searched in the standards; (4) each stato's drawing in its tile's background; (5) the
+  bars unclear — each band was one nutrient lost, as long as the loss: not readable without a key;
+  (6) the bone is the parte edibile, nothing apart: **he is right** — CREA and USDA give one share
+  (USDA's «refuse» names what it is: bone, peel, seeds), so one preparazione stato, not «Disossato»
+  beside «Sbucciato». My «set by hand» meant only that the cibo needs its share filled, as FD-09 says.
+- **The standards' list (searched 4 Dec):** EFSA FoodEx2, facet F28 «Process» (ZB MED OLS, FoodEx2
+  maintenance 2021), the branches a person can do at home between buying and eating: «Removal of
+  external layer» A07LC (peeling; FoodEx2's own example «clementine peeled»); «Drying (dehydration)»
+  A07KG, «Semi-drying» A07KL; «Freezing» A07KQ (under «Lowering temperature» A07KN); «Soaking» A07MS,
+  «Reconstitution from… dehydrated form» A07MR; «Marinating» A07JT; «Smoking» A07JV, «Preserving with
+  salt» A07JP; «Fermentation» A0CQZ; «Juicing» A07LN, «Pulping / mashing» A0C6N, «Grinding» A07LA,
+  slicing, dicing, grating (A07KS); «Blanching» A07GF; «Washing» A07JG. **Draining** is not an F28
+  process (only in food names); USDA R6 has it in its rows («drained», 260 rows) and «frozen», «dried».
+  No «thawing» term exists. Cutting, grating, grinding, washing change no value per 100 g: no stato.
+- **On his data** (export 4 Dec, names read): fruit to peel 3 fresh (Clementine — the only cibo with a
+  share, 77 % —, Melone, Prugne); things in tins or oil 3 (2 «Ceci lessati», «Tonno al naturale,
+  sgocciolato»: their labels are per drained weight already); bought frozen 6 (a start, not a stato);
+  dried legumes to soak 0; dried, smoked, fermented, marinated at home 0.
+- **The tile, round 3 (his direction, no question):** no start tile; each stato its Tabler drawing in
+  the background, faint (lessato `droplets`, al vapore `steam`, al forno `flame`, in padella
+  `egg-fried`, fritto `flame`?, alla griglia `grill`, scaldato `microwave`, parte edibile `lemon`,
+  congelato `snowflake`, essiccato `sun`, ammollato `bucket-droplet`, frullato `blender`); fill + border
+  + the voto (F) without the bars; what each stato changes, in words, in its «cos'è» under the row on a
+  tap (Q-319 (a), one rule for every explained thing). → Q-325 for the list.
+
+## Questions — Q-325 (BACKLOG).
