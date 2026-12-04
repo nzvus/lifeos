@@ -4,7 +4,7 @@
  * Read by «Come valutiamo» and by every voto's open tiles (his §298: «selezione con annessa
  * descrizione del criterio»). The numbers are the registry's (`core/engines/judgements`).
  */
-import { refOf, type Reference } from "@/core/engines/judgements";
+import { REGISTRY, refOf, type Reference } from "@/core/engines/judgements";
 
 /**
  * What a criterion is judged against, in his words (MOD-43, his Q-49 (a) and §298: every voto's
@@ -239,13 +239,23 @@ export const CRITERION_ICONS: Record<string, string> = {
 export function criterionNote(
   model: string,
   key: string,
-): { why?: string; against?: string; refs?: readonly string[]; icon?: string } {
+): {
+  why?: string;
+  against?: string;
+  refs?: readonly string[];
+  icon?: string;
+  place?: number;
+} {
   const why = MODEL_WORDS[model]?.parts[key]?.why;
+  // its place in the model: its colour, the same in the voto and on «Come valutiamo» (Q-318 (a))
+  const place =
+    REGISTRY.find((m) => m.id === model)?.parts.findIndex((q) => q.key === key) ?? -1;
   const ref = refOf(model, key);
   const icon = CRITERION_ICONS[key];
   return {
     ...(why ? { why } : {}),
     ...(icon ? { icon } : {}),
+    ...(place >= 0 ? { place } : {}),
     ...(ref
       ? { against: ref.map((r) => REFERENCE_WORDS[r].line).join(" · "), refs: ref }
       : {}),

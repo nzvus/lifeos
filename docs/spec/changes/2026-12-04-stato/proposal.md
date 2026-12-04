@@ -140,6 +140,7 @@ source in place (rule 05), a tap folds it; its «?» opens «Come valutiamo» at
 whole from the start (W-51: «che si vedesse tutto il testo»; rule 04's two lines lifted there, named
 in the code). The tile's off-scale values moved to the scale (padding and gap 12, title 14, source
 12: `ui-check` 8 shapes off the scale on the two pages, as on main). The `about.ts` texts (§4) will
-show in this tile. His word: Q-318.
+show in this tile. His word: Q-318 (a), «yc» 4 Dec; with it a criterion's colour is its place in
+its model (`criterionNote` `place`), the same in the voto and on «Come valutiamo».
 
 ## Questions — in BACKLOG «Needs your answer»: Q-303, Q-304 (Q-301 folded into Q-303).

@@ -30,6 +30,9 @@ export type CriteriaData = {
     key?: string;
     /** A short name for its row (§189: «densità»). */
     short?: string;
+    /** Its place in its model, for its colour: the same on «Come valutiamo» when a criterion
+     * is missing here (Q-318 (a)); none: its place in this list. */
+    place?: number;
     /** Its icon in the kit's registry («nmicro»), drawn in its sector and its row. */
     icon?: string;
     score: number;
@@ -136,14 +139,12 @@ function Icon({
 
 function Grads({
   id,
-  n,
   radial,
   cx = 0,
   cy = 0,
   r = 0,
 }: {
   id: string;
-  n: number;
   radial: boolean;
   cx?: number;
   cy?: number;
@@ -151,7 +152,8 @@ function Grads({
 }) {
   return (
     <>
-      {Array.from({ length: Math.min(n, 6) }, (_, i) =>
+      {/* all six: a criterion's colour is its place in its model, past this list's length */}
+      {Array.from({ length: 6 }, (_, i) =>
         radial ? (
           <radialGradient
             key={i}
@@ -234,7 +236,7 @@ function Fan({
       aria-hidden="true"
     >
       <defs>
-        <Grads id={id} n={parts.length} radial cx={cx} cy={cy} r={R} />
+        <Grads id={id} radial cx={cx} cy={cy} r={R} />
       </defs>
       {FASCE.map(([lo, hi, c]) => (
         <path
@@ -320,7 +322,7 @@ export function VotoBars({
   small?: boolean;
 }) {
   const id = useId().replace(/:/g, "");
-  const parts = raw.map((q, i) => ({ ...q, k: q.key ?? q.name, i }));
+  const parts = raw.map((q, i) => ({ ...q, k: q.key ?? q.name, i: q.place ?? i }));
   const tot = parts.reduce((s, q) => s + q.weight, 0) || 1;
   // the shut strip keeps one scale for every row (a list reads across); open, the empty top cut
   const top = small ? 1 : topOf(parts, compare);
@@ -336,7 +338,7 @@ export function VotoBars({
       aria-hidden="true"
     >
       <defs>
-        <Grads id={id} n={parts.length} radial={false} />
+        <Grads id={id} radial={false} />
       </defs>
       {FASCE.map(([lo, hi, c]) => (
         <rect
@@ -519,7 +521,11 @@ export function Voto({
   const picked = filter ? filter.picked : own;
   const pick = (k: string) =>
     filter ? filter.onPick(k) : setOwn((p) => (p === k ? null : k));
-  const parts: Part[] = data.parts.map((q, i) => ({ ...q, k: q.key ?? q.name, i }));
+  const parts: Part[] = data.parts.map((q, i) => ({
+    ...q,
+    k: q.key ?? q.name,
+    i: q.place ?? i,
+  }));
   const value = data.value ?? 0;
   const label = `voto ${data.value ?? "—"} su 100${planned ? ", previsto" : ""}`;
 
@@ -558,7 +564,9 @@ export function Voto({
                     <svg
                       key={(q.key ?? q.name) + i}
                       viewBox="0 0 24 24"
-                      style={{ left: mid + "%", "--c": crit(i) } as CSSProperties}
+                      style={
+                        { left: mid + "%", "--c": crit(q.place ?? i) } as CSSProperties
+                      }
                     >
                       <path d={d} />
                     </svg>
