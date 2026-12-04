@@ -1,7 +1,11 @@
 // Q-303 (a): a cibo's stati — the weight typed as bought, the micros × the retention kept.
 import { describe, expect, it } from "vitest";
 import {
+  allowed,
   applyStati,
+  BANDS,
+  pickKey,
+  picksOf,
   preparazioniFor,
   RETAINED,
   startFromName,
@@ -110,5 +114,43 @@ describe("the stati (Q-303 (a))", () => {
     expect(startFromName("Zucchine fresche")).toBe("crudo");
     expect(startFromName("Biscotti ai cereali")).toBeNull();
     expect(startFromName("Ricotta")).toBeNull();
+  });
+});
+
+describe("Q-330's round (stato §22)", () => {
+  it("each median sits inside its band, which has a row for each micro", () => {
+    for (const s of STATI)
+      for (const [g, row] of Object.entries(s.kept)) {
+        const b = BANDS[s.key]?.[g];
+        if (!b) continue;
+        row.forEach((v, i) => {
+          expect(b.lo[i]! <= b.hi[i]!).toBe(true);
+          // the medians were rounded to 5 by hand: within 5 of the band
+          expect(v >= b.lo[i]! - 5 && v <= b.hi[i]! + 5).toBe(true);
+        });
+      }
+  });
+
+  it("a touch carries its band: Patate lessate's C 25–75 % over 7 cibi; In frigo's share 4.3–7", () => {
+    expect(touches(stato("lessato"), "tubers").find((t) => t.field === "vitC")).toEqual({
+      field: "vitC",
+      kept: 75,
+      band: { lo: 25, hi: 75, n: 7 },
+    });
+    expect(touches(stato("inFrigo"), "tubers")).toEqual([
+      { field: "resistant", kept: 4.3, band: { lo: 4.3, hi: 7 } },
+    ]);
+  });
+
+  it("every pick the chain allows, each once, none it refuses", () => {
+    const opts = statiFor("tubers", "crudo");
+    const picks = picksOf(opts, "crudo");
+    expect(picks[0]).toEqual([]);
+    for (const p of picks) expect(allowed(p, "crudo")).toBe(true);
+    const keys = picks.map((p) => pickKey(p.map((s) => s.key)));
+    expect(new Set(keys).size).toBe(keys.length);
+    // Lessato → In frigo → Scaldato is one; In frigo alone is not
+    expect(keys).toContain(pickKey(["scaldato", "inFrigo", "lessato"]));
+    expect(keys).not.toContain(pickKey(["inFrigo"]));
   });
 });

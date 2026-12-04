@@ -223,6 +223,32 @@ export const food = {
         resistantKept: (pct: number) =>
           "dell'amido resistente nato al freddo ne resta il " + pct + " %",
         water: (g: number) => "acqua " + (g > 0 ? "+" : "−") + Math.abs(g) + " g",
+        /** A factor's tile (Q-330 (a), stato §22): its name, the factor, where it comes from. */
+        factor: {
+          weight: "Peso",
+          all: "Parte edibile",
+          resistant: "Amido resistente",
+          resistantKept: "Amido res. resta",
+          /** «×0,75». */
+          times: (kept: number) =>
+            "×" + (kept / 100).toLocaleString("it-IT", { minimumFractionDigits: 2 }),
+          pct: (kept: number) => kept.toLocaleString("it-IT") + " %",
+          /** The studies' band, lowest–highest («0,25–0,75», «4,3–7 %»); one value: how many foods gave it. */
+          band: (lo: string, hi: string, unit: string, n?: number) =>
+            lo !== hi
+              ? lo + "–" + hi + unit
+              : n === undefined
+                ? lo + unit
+                : n + (n === 1 ? " cibo" : " cibi"),
+          crea: "CREA, mediana",
+          cibo: "dato del cibo",
+          own: (source: string) => "tuo · fonte " + source,
+          refused: "Un numero sopra zero",
+          /** What the resistant starch moves, read-only: derived from its share. */
+          moves: { carbs: "Carboidrati", fibre: "Fibra", kcal: "kcal" },
+          /** Each move's note: how it follows from the share, never the same line thrice (rule 03). */
+          why: { carbs: "su 100 g", fibre: "come amido res.", kcal: "2 a grammo" },
+        },
         micro: {
           vitA: "A",
           vitC: "C",

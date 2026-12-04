@@ -12,6 +12,7 @@ import { useState, type CSSProperties } from "react";
 import { F } from "./format";
 import { Glyph } from "./Glyph";
 import { InfoTile } from "./InfoTile";
+import { FactRow, type Fact } from "./FactRow";
 
 export type StatoTouch = {
   /** The thing it changes («vitC») and its colour family. */
@@ -28,10 +29,15 @@ export type StatoOption = {
   /** Its drawing's key (`ICONS.stati`): the stato, or the parte edibile's refuse. */
   drawing: string;
   touches: readonly StatoTouch[];
-  /** The cibo's voto with this stato (W-83 (1)). */
+  /** The cibo's voto after a tap on it: the whole pick (W-83 (1), stato §22). */
   voto?: number;
   /** Its «cos'è»: what it is, what it changes on this cibo (a sentence, the app's words), the source. */
   about?: { what: string; touches: string; source?: string };
+  /**
+   * Each value it changes as a fact tile in its «cos'è», in place of the sentence (Q-330 (a), stato
+   * §22): the factor, the studies' band under it, his own typed by a hold.
+   */
+  factors?: readonly Fact[];
 };
 
 export function StatoTiles({
@@ -95,12 +101,18 @@ export function StatoTiles({
       {shown?.about && (
         <InfoTile
           title={shown.label}
-          text={shown.about.what + " " + shown.about.touches}
+          // the factors' tiles say what it changes: the sentence only without them (rule 03)
+          text={
+            shown.about.what + (shown.factors?.length ? "" : " " + shown.about.touches)
+          }
           explain={{
             ...(shown.voto !== undefined ? { tone: F.judge(shown.voto).tone } : {}),
             ...(shown.about.source ? { source: shown.about.source } : {}),
           }}
         />
+      )}
+      {shown?.factors && shown.factors.length > 0 && (
+        <FactRow facts={shown.factors} label={shown.label} />
       )}
     </>
   );

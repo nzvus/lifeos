@@ -21,6 +21,8 @@ export type Fact = {
     /** NaN: not known yet, the field starts empty. */
     value: number;
     save: (value: number) => Promise<string | null>;
+    /** Decimals the field starts with (default 1; a factor: 2). */
+    digits?: number;
     /** Already a field: the number to type first (a stima just made, Q-277 (a)). */
     open?: boolean;
   };
@@ -40,6 +42,8 @@ export type Fact = {
      */
     none?: string;
   };
+  /** Under the value, quieter: where it comes from («0,25–0,75 · 7 cibi», «tuo · fonte ×0,75»; Q-330 (a)). */
+  note?: string;
   /** It does not sit with the others: outlined «da controllare» (FD-08); the reason is the caller's tile. */
   doubt?: boolean;
   /**
@@ -78,10 +82,12 @@ export function FactRow({ facts, label }: { facts: readonly Fact[]; label: strin
               label={f.label}
               save={f.edit.save}
               {...(f.edit.open ? { open: true } : {})}
+              {...(f.edit.digits !== undefined ? { digits: f.edit.digits } : {})}
             />
           ) : (
             <span className="k-factv">{f.shown}</span>
           )}
+          {f.note && <span className="k-factnote">{f.note}</span>}
         </span>
       ))}
     </div>

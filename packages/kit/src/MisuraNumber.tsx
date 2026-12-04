@@ -19,6 +19,7 @@ export function MisuraNumber({
   label,
   save,
   open = false,
+  digits = 1,
   still = false,
   onDone,
 }: {
@@ -28,6 +29,8 @@ export function MisuraNumber({
   /** Its name for a screen reader («Proteine»). */
   label: string;
   save: (value: number) => Promise<string | null>;
+  /** Decimals the field starts with (a factor «0,75»: 2). */
+  digits?: number;
   /** Already a field (its cell was held, `MisuraCell`); `onDone` when it shuts. */
   open?: boolean;
   /** Drawn open for a photo (the gallery): it never takes the focus, so the page stays put. */
@@ -69,7 +72,7 @@ export function MisuraNumber({
     <input
       className="k-misin"
       inputMode="decimal"
-      defaultValue={Number.isFinite(value) ? F.input(value, 1) : ""}
+      defaultValue={Number.isFinite(value) ? F.input(value, digits) : ""}
       aria-label={aria}
       {...field}
       autoFocus={!still}

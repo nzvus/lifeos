@@ -9,8 +9,9 @@ import { readPacks, type Pack } from "@/core/food/catalog";
 import { weighed as asBought, type FoodChoice } from "@/core/food/choices";
 import { lineEstimates } from "@/core/food/kinds";
 import {
-  allowed,
   applyStati,
+  pickKey,
+  picksOf,
   preparazioniFor,
   startFromName,
   statiFor,
@@ -68,27 +69,32 @@ export async function readDayBrands(
     // voto it leaves (W-83 (1)) — the share alone is judged as today (FD-09 applies it already)
     const prep = preparazioniFor(group, c.edible ? Number(c.edible) : null);
     // its own factors over its gruppo's (Q-331 (a))
-    const options = [
+    const all = [
       ...prep,
       ...(group ? withOwn(statiFor(group, start), group, c.own) : []),
-    ].map((s) => {
-      // a stato that needs another first (in frigo: a cottura) has no voto alone
-      const score =
-        s.share !== undefined
-          ? judge(c, c.per100)
-          : allowed([s], start)
-            ? judge(c, c.per100, [s])
-            : null;
-      return {
-        key: s.key,
-        group: s.group,
-        from: s.from,
-        ...(s.refuse ? { refuse: s.refuse } : {}),
-        touches: touches(s, group!),
-        source: s.source,
-        ...(score?.value != null ? { voto: score.value } : {}),
-      };
-    });
+    ];
+    const options = all.map((s) => ({
+      key: s.key,
+      group: s.group,
+      from: s.from,
+      ...(s.refuse ? { refuse: s.refuse } : {}),
+      touches: touches(s, group!),
+      // what the resistant starch moves, per 100 g as bought (his note on Q-330: «anche calorie»)
+      ...(s.rsShare?.[group!] !== undefined ? { moves: moves(c.per100, group!, s) } : {}),
+      source: s.source,
+    }));
+    // the voto of every pick the chain allows (stato §22, Q-330's round): a tile shows the voto
+    // the cibo has after its tap, the whole pick judged (In frigo after Lessato has one); the
+    // share is judged as today (FD-09 applies it already)
+    const votoOf: Record<string, number> = {};
+    for (const pick of picksOf(all, start)) {
+      const v = judge(
+        c,
+        c.per100,
+        pick.filter((s) => s.share === undefined),
+      )?.value;
+      if (v != null) votoOf[pickKey(pick.map((s) => s.key))] = v;
+    }
     const base = options.length > 0 ? judge(c, c.per100) : null;
     if (options.length > 0)
       brands[c.key] = {
@@ -98,6 +104,7 @@ export async function readDayBrands(
           guessed: named === null,
           options,
           on: prep.map((s) => s.key),
+          votoOf,
           ...(base?.value != null ? { voto: base.value } : {}),
         },
       };
@@ -117,6 +124,17 @@ export async function readDayBrands(
     });
   }
   return brands;
+}
+
+/** The macros a stato moves on 100 g as bought: carbs, fibre, kcal, each its change (Q-330 (a)). */
+function moves(per100: Record<string, string>, group: string, s: Stato) {
+  const after = applyStati(per100, group, [s]);
+  return (["carbs", "fibre", "kcal"] as const).flatMap((f) => {
+    const d = Number(after[f]) - Number(per100[f]);
+    return Number.isFinite(d) && d !== 0
+      ? [{ field: f, by: Math.round(d * 10) / 10 }]
+      : [];
+  });
 }
 
 type Stati = NonNullable<Brands[string]["stati"]>;

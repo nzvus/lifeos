@@ -13,6 +13,8 @@
  */
 import Big from "big.js";
 import { asWeighed } from "./edible";
+import { BANDS } from "./states-bands.generated";
+export { BANDS, type Band } from "./states-bands.generated";
 
 /** What a label's values per 100 g are of (§3b): the marca · confezione's, the cibo's default. */
 export const STARTS = ["crudo", "secco", "surgelato", "giàCotto"] as const;
@@ -254,6 +256,14 @@ export const STATI: readonly Stato[] = [
   },
 ];
 
+/** The resistant starch's share, its band over the studies (§16): rice 3.6–5.0 % in frigo, potatoes 4.3–7.0 %. */
+const RS_BANDS: Readonly<
+  Record<string, Readonly<Record<string, readonly [number, number]>>>
+> = {
+  inFrigo: { tubers: [4.3, 7.0], grains_refined: [3.6, 5.0] },
+  inFreezer: { grains_refined: [7.9, 7.9] },
+};
+
 const COOKING = new Set<string>(["cottura"]);
 
 /**
@@ -307,6 +317,19 @@ export function toggled(
   return next;
 }
 
+/** A pick's key, its stati by key in any order: the same pick, the same key. */
+export const pickKey = (keys: readonly string[]): string => [...keys].sort().join(",");
+
+/** Every pick the chain allows on a cibo bought as `start`, the empty one first: one stato or none per group. */
+export function picksOf<S extends Link>(options: readonly S[], start: Start): S[][] {
+  let picks: S[][] = [[]];
+  for (const g of GROUP_ORDER) {
+    const of = options.filter((o) => o.group === g);
+    picks = picks.flatMap((p) => [p, ...of.map((o) => [...p, o])]);
+  }
+  return picks.filter((p) => allowed(p, start));
+}
+
 /** Whether `o` can join the pick `on` (by key) on a cibo bought as `start`, replacing its group's. */
 export function offered(
   on: readonly string[],
@@ -328,17 +351,42 @@ export function statiFor(group: string | null | undefined, start: Start): Stato[
 export type Touched = Retained | "weight" | "all" | "resistant" | "resistantKept";
 
 /** What a stato does to a cibo of this gruppo: each micro it changes, with the % kept (< 100 only), and the weight. */
-export function touches(s: Stato, group: string): { field: Touched; kept: number }[] {
+export type Touch = {
+  field: Touched;
+  kept: number;
+  /** The studies' band of `kept` (Q-330 (a)): lowest, highest, and how many foods measured it. */
+  band?: { lo: number; hi: number; n?: number };
+};
+
+export function touches(s: Stato, group: string): Touch[] {
   if (s.share !== undefined) return [{ field: "all", kept: s.share }];
   const row = s.kept[group];
   if (!row) return [];
   const w = s.yieldG?.[group];
+  const b = BANDS[s.key]?.[group];
+  const rs = RS_BANDS[s.key]?.[group];
   return [
-    ...RETAINED.flatMap((field, i) => (row[i]! < 100 ? [{ field, kept: row[i]! }] : [])),
+    ...RETAINED.flatMap((field, i) =>
+      row[i]! < 100
+        ? [
+            {
+              field,
+              kept: row[i]!,
+              ...(b ? { band: { lo: b.lo[i]!, hi: b.hi[i]!, n: b.n } } : {}),
+            },
+          ]
+        : [],
+    ),
     ...(w !== undefined && w !== 100 ? [{ field: "weight" as const, kept: w }] : []),
     // «kept» here: the % of the starch that turns resistant; the % of that gain warming leaves
     ...(s.rsShare?.[group]
-      ? [{ field: "resistant" as const, kept: s.rsShare[group]! }]
+      ? [
+          {
+            field: "resistant" as const,
+            kept: s.rsShare[group]!,
+            ...(rs ? { band: { lo: rs[0], hi: rs[1] } } : {}),
+          },
+        ]
       : []),
     ...(s.rsKept?.[group] !== undefined && s.rsKept[group] !== 100
       ? [{ field: "resistantKept" as const, kept: s.rsKept[group]! }]

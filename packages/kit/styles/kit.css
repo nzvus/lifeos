@@ -7377,6 +7377,13 @@ button.k-kname::after {
   font-size: var(--ctl-fs);
   white-space: nowrap;
 }
+/* where a fact's value comes from, under it (Q-330 (a): a factor's band, «tuo · fonte …») */
+.k-factnote {
+  font-size: var(--fs-b3);
+  line-height: 1.1;
+  color: var(--muted);
+  white-space: nowrap;
+}
 /* the marca on in the box's hue, as its head (his §197); the others the plain tile */
 .k-box.bands .k-kinrow.variants > .k-variant.on {
   background: color-mix(in oklab, var(--kin) 45%, var(--sheet));
