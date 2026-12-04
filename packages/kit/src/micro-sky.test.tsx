@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MicroSky } from "./MicroSky";
+import { PartLightContext } from "./part-light";
 import { MacroRings } from "./MacroRings";
 import { microSky, DAY_SCALE } from "./micro-sky";
+import { withMoves } from "./nutrient-rows";
 import type { NutrientsData } from "./nutrient-rows";
 
 const micros: NonNullable<NutrientsData["micros"]> = {
@@ -130,6 +132,62 @@ describe("MicroSky: the micros' skyline in every card (VIS-50; Q-236 (a), Q-249 
   it("nothing to draw: nothing", () => {
     expect(renderToStaticMarkup(<MicroSky micros={undefined} reading="day" />)).toBe("");
   });
+  it("a lit ingredient with its stati (Q-334 A): its own amounts, its factor beside them, the dashed top", () => {
+    const foods = [
+      {
+        key: "l1",
+        name: "Patate",
+        amount: "271 g",
+        kcal: 200,
+        macros: {},
+        micros: { folate: 44, fe: 0 },
+      },
+    ];
+    const html = renderToStaticMarkup(
+      <PartLightContext.Provider
+        value={{
+          lit: "l1",
+          set: () => {},
+          factors: { of: "l1", by: { folate: { kept: 75, band: "0,65–0,90" } } },
+          setFactors: () => {},
+        }}
+      >
+        <MicroSky micros={micros} reading="food" open foods={foods} />
+      </PartLightContext.Provider>,
+    );
+    expect(html).toContain("44");
+    expect(html).not.toContain("Ferro"); // none of it in this food: no cell
+    expect(html).toContain("×0,75");
+    // in a pasto only shown: no field, no dotted line (W-93)
+    expect(html).not.toContain("k-misnum");
+    expect(html).toContain('class="was"');
+    expect(html).toContain("Patate · come mangiato");
+  });
+  it("a cibo's own box lit by one stato (Q-336 (a)): every micro scaled, its factor held to type", () => {
+    const html = renderToStaticMarkup(
+      <PartLightContext.Provider
+        value={{
+          lit: null,
+          set: () => {},
+          factors: {
+            of: "self",
+            self: "Patate · Lessato",
+            by: { folate: { kept: 50, own: true } },
+            save: () => Promise.resolve(null),
+          },
+          setFactors: () => {},
+        }}
+      >
+        <MicroSky micros={micros} reading="food" open />
+      </PartLightContext.Provider>,
+    );
+    expect(html).toContain("Patate · Lessato");
+    expect(html).toContain("75"); // folate 150 × 0,50
+    expect(html).toContain("Ferro"); // the whole is the part: every cell stays
+    expect(html).toContain("×0,50");
+    expect(html).toContain("k-misnum"); // on the cibo, a hold types it (W-93)
+    expect(html).toContain("factor own");
+  });
 });
 
 describe("MacroRings: a limit's week mean on its arc (FD-36, Q-254 (a))", () => {
@@ -182,5 +240,33 @@ describe("microSky: a floor, some righe lack it (Q-283 (a))", () => {
     });
     expect(one(120, true).level).toBe("good");
     expect(one(40, false).amount.startsWith("≥")).toBe(false);
+  });
+});
+
+describe("withMoves: a cibo's macros after a stato that moves starch (Q-337 (a), stato §16)", () => {
+  it("carbs lose the grams from their starch, fibre gains them as resistant starch, kcal 2 a gram", () => {
+    const d = withMoves(
+      {
+        kcal: { v: 88 },
+        macros: [
+          { key: "carbs", v: 18, parts: { refined: 17.1, intrinsic: 0.9 } },
+          { key: "fiber", v: 1.6, parts: { none: 1.6 } },
+        ],
+      },
+      [
+        { field: "carbs", by: -0.8 },
+        { field: "fibre", by: 0.8 },
+        { field: "kcal", by: -1.6 },
+      ],
+      "4,3 % dell'amido",
+    );
+    expect(d.kcal?.v).toBeCloseTo(86.4);
+    const [carbs, fibre] = d.macros;
+    expect(carbs?.v).toBeCloseTo(17.2);
+    expect(carbs?.parts?.["refined"]).toBeCloseTo(16.3);
+    expect(carbs?.parts?.["intrinsic"]).toBe(0.9);
+    expect(fibre?.v).toBeCloseTo(2.4);
+    expect(fibre?.parts).toEqual({ none: 1.6, resistant: 0.8 });
+    expect(fibre?.origins?.["resistant"]).toBe("4,3 % dell'amido");
   });
 });

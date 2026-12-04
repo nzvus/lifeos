@@ -25,13 +25,14 @@ import { ThingBox, type ThingBoxPlace } from "./ThingBox";
 import { Box, type BoxDoor, type BoxEntry } from "./Box";
 import { List } from "./List";
 import { Glyph } from "./Glyph";
-import { PartLightContext, PRICE_LIT } from "./part-light";
+import { PartLightContext, PRICE_LIT, type LitFactors } from "./part-light";
 import { SmallFacts } from "./SmallFact";
 import { VariantRow, type VariantTile } from "./VariantRow";
 import { FactRow, type Fact } from "./FactRow";
 import { BarcodeBand } from "./BarcodeBand";
 import { InfoTile, type InfoTileData } from "./InfoTile";
 import { KinRows } from "./KinRows";
+import { StatoTiles } from "./StatoTiles";
 import { WORDS } from "./words";
 import type { ReactNode } from "react";
 
@@ -363,6 +364,7 @@ export type PlanHalves = {
 
 export function PlanBox({
   entry,
+  stati,
   slots = [],
   variants,
   picked,
@@ -423,6 +425,11 @@ export function PlanBox({
   bands?: PlanBand[];
   /** Its voto as its list alone (VIS-115): a time chart in the box stands for fan and bars. */
   votoList?: boolean;
+  /**
+   * A cibo's stati, under its marche and confezioni as on a riga (W-71; Q-336 (a)): one lit at a
+   * time, its factors in the box's micro columns (`lit`), a hold there types the cibo's own.
+   */
+  stati?: ComponentProps<typeof StatoTiles> & { lit: LitFactors | null };
 }) {
   // One state for the misure, the voto and the halves (his §170, §172, §191): a misura picked
   // lights the criteria it feeds; a criterion picked lights its misure; the part touched lights
@@ -430,6 +437,8 @@ export function PlanBox({
   const [pickedM, setPickedM] = useState<string | null>(null);
   const [crit, setCrit] = useState<string | null>(null);
   const [part, setPart] = useState<string | null>(null);
+  // the lit part's stati as factors, published by its stati row (Q-334 A)
+  const [factors, setFactors] = useState<LitFactors | null>(null);
   const [open, setOpen] = useState(false);
   const priceOn = part === PRICE_LIT;
   const fed =
@@ -532,7 +541,9 @@ export function PlanBox({
   ];
   const rows = shown.flatMap((s) => ("words" in s && s.words.length > 0 ? [s] : []));
   return (
-    <PartLightContext.Provider value={{ lit: part, set: setPart }}>
+    <PartLightContext.Provider
+      value={{ lit: part, set: setPart, factors: stati?.lit ?? factors, setFactors }}
+    >
       <ThingBox {...place} entry={headEntry} doors={doors} votoElsewhere bands>
         {onOpened && <Opened on={onOpened} />}
         {/* The zones in one column, one gap between any two (PAT-102; his §148: bars always had
@@ -577,6 +588,7 @@ export function PlanBox({
               kind="packs"
             />
           )}
+          {stati && <StatoTiles {...stati} />}
           {/* zones 2 and 3 in one band: the type's bar and the voto in full (his §161, §172) */}
           <div className="k-stack g2 k-bars">
             {(childOwn?.misure ?? v?.misure ?? misure) &&

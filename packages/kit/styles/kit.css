@@ -6146,6 +6146,19 @@ html {
   font-family: var(--font-display);
   font-size: var(--ctl-fs);
 }
+/* W-92: a field opened by a hold takes exactly the number's box — the tile never grows; its edge
+   drawn inside (a shadow, not a border), the number in its own face and size */
+.k-misin.fit {
+  box-sizing: border-box;
+  width: max(var(--mw), 3ch);
+  height: var(--mh);
+  min-height: 0;
+  padding: 0 2px;
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--ink);
+  font: inherit;
+  text-align: inherit;
+}
 .k-misin[aria-invalid="true"] {
   border-color: var(--tomato);
 }
@@ -6617,14 +6630,15 @@ html {
   white-space: nowrap;
 }
 /* names and doors are cells too, no frames of their own */
-.k-box.bands .k-zones > .k-hrow:not(.k-actrow),
+/* not a cibo's stati row (Q-336 (a)): the same tiles as on a riga, wherever it sits (rule 07) */
+.k-box.bands .k-zones > .k-hrow:not(.k-actrow, .k-statorow),
 .k-box.bands .k-doorbar .k-doors {
   display: flex;
   gap: 0;
   padding: 0;
   margin: 0;
 }
-.k-box.bands .k-zones > .k-hrow:not(.k-actrow) > *,
+.k-box.bands .k-zones > .k-hrow:not(.k-actrow, .k-statorow) > *,
 .k-box.bands .k-doorbar .k-doors > * {
   flex: 1 0 auto;
   justify-content: center;
@@ -6636,7 +6650,7 @@ html {
   background: transparent;
   animation: none;
 }
-.k-box.bands .k-zones > .k-hrow:not(.k-actrow) > * + *,
+.k-box.bands .k-zones > .k-hrow:not(.k-actrow, .k-statorow) > * + *,
 .k-box.bands .k-doorbar .k-doors > * + * {
   border-left: 1.2px solid var(--line);
 }
@@ -6657,7 +6671,7 @@ html {
 }
 .k-box.bands .k-zones > :is(.k-actrow, .k-xor) > *,
 .k-box.bands .k-kinrow > *,
-.k-box.bands .k-zones > .k-hrow:not(.k-actrow) > *,
+.k-box.bands .k-zones > .k-hrow:not(.k-actrow, .k-statorow) > *,
 .k-box.bands .k-doorbar .k-doors > * {
   text-align: center;
 }
@@ -6908,17 +6922,17 @@ button.k-kname::after {
 }
 /* every row of cells: lower tiles, one gap */
 .k-box.bands :is(.k-actrow, .k-xor, .k-kinrow) > *,
-.k-box.bands .k-zones > .k-hrow:not(.k-actrow) > *,
+.k-box.bands .k-zones > .k-hrow:not(.k-actrow, .k-statorow) > *,
 .k-box.bands .k-doorbar .k-doors > * {
   min-height: var(--cell-h);
   border-radius: 8px;
   background: var(--tile);
 }
-.k-box.bands .k-zones > .k-hrow:not(.k-actrow),
+.k-box.bands .k-zones > .k-hrow:not(.k-actrow, .k-statorow),
 .k-box.bands .k-doorbar .k-doors {
   gap: var(--gap);
 }
-.k-box.bands .k-zones > .k-hrow:not(.k-actrow) > * + *,
+.k-box.bands .k-zones > .k-hrow:not(.k-actrow, .k-statorow) > * + *,
 .k-box.bands .k-doorbar .k-doors > * + * {
   border-left: 0;
 }
@@ -7375,6 +7389,13 @@ button.k-kname::after {
 .k-factv {
   font-family: var(--font-display);
   font-size: var(--ctl-fs);
+  white-space: nowrap;
+}
+/* where a fact's value comes from, under it (Q-330 (a): a factor's band, «tuo · fonte …») */
+.k-factnote {
+  font-size: var(--fs-b3);
+  line-height: 1.1;
+  color: var(--muted);
   white-space: nowrap;
 }
 /* the marca on in the box's hue, as its head (his §197); the others the plain tile */
@@ -12340,12 +12361,17 @@ button.k-ring-sq > .k-num {
 /* the label (family B): a tile per micro, two columns where they fit, one at 320 */
 .k-msky-label {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  /* two a line from 320 (W-92: no space spent — one a line doubled its height) */
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
   /* a micro's «cos'è» spans the label under its line: the line's other micro fills in first */
   grid-auto-flow: dense;
   gap: 4px;
 }
 .k-msky-label > .k-infotile {
+  grid-column: 1 / -1;
+}
+/* a lone last cell fills its line (rule 04: a tile fills its row) */
+.k-msky-label > .k-msky-row:last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }
 .k-msky-row {
@@ -12391,10 +12417,41 @@ button.k-ring-sq > .k-num {
 .k-msky-pct {
   min-width: 34px;
   text-align: right;
+  font: 700 var(--fs-b2) var(--font-display);
   font-variant-numeric: tabular-nums;
 }
 .k-msky-pct[style] {
   color: var(--c);
+}
+/* Q-334 A: what the lit ingredient's stati took off, its height as bought dashed in its colour */
+.k-msky-bar > .was {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--w) * 100%);
+  border: 1px dashed var(--c);
+  border-radius: 2px;
+}
+/* W-93: the share and the factor in the body's size, not the display's (too big beside the amount) */
+/* a cibo's own factor (Q-336 (a)): held to type it, in the micro's colour; his own underlined
+   solid; while its field is open its band in the amount's place */
+.k-msky-pct.factor .k-misnum {
+  color: inherit;
+}
+.k-msky-band {
+  display: none;
+  color: var(--muted);
+}
+.k-msky-row:has(.k-misin) .k-msky-band {
+  display: inline;
+}
+.k-msky-row:has(.k-misin) .k-msky-band ~ * {
+  display: none;
+}
+.k-msky-pct.factor.own,
+.k-korigin.own .k-misnum {
+  text-decoration: underline;
 }
 @media (prefers-reduced-motion: reduce) {
   .k-msky-bar > .fill {
@@ -12500,6 +12557,10 @@ button.k-ring-sq > .k-num {
    voto in the voto's band (--vtone) */
 .k-statorow {
   padding-block: 2px;
+}
+/* a cibo's own box (Q-336 (a)): one of its rows, flush with the marche above and the bars below */
+.k-box.bands .k-zones > .k-statorow {
+  padding: 0;
 }
 /* three classes: `.k-box.bands .k-chip` (a box's own chip ground) must not cover the fill */
 .k-statorow > .k-stato.k-hchip {

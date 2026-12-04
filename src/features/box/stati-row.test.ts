@@ -1,0 +1,92 @@
+// The stati row's words (change 2026-12-04-stato round 3, W-84, Q-325 (a)): one parte edibile named
+// by its refuse, and what each stato changes said in a sentence.
+import { describe, expect, it } from "vitest";
+import { preparazioniFor, STATI, touches } from "@/core/food/states";
+import { factorsBy } from "@lifeos/kit";
+import { changesOf, statiTiles, type StatiOf } from "./stati-row";
+
+const lessato = STATI.find((s) => s.key === "lessato")!;
+const opt = (s: typeof lessato, group: string) => ({
+  key: s.key,
+  group: s.group,
+  from: s.from,
+  ...(s.refuse ? { refuse: s.refuse } : {}),
+  touches: touches(s, group),
+  source: s.source,
+});
+
+describe("stati row", () => {
+  it("says what a cottura changes per 100 g as bought: each micro lost, and the water", () => {
+    const t = changesOf(opt(lessato, "meat"));
+    expect(t).toContain("A −25 %");
+    expect(t).toContain("acqua −24 g"); // CREA Tabella C, meat lessato 76 g
+  });
+
+  it("says the parte edibile as the share counted, named by the refuse", () => {
+    const peel = preparazioniFor("tubers", 83)[0]!;
+    expect(changesOf(opt(peel, "tubers"))).toBe(
+      "Conta solo la parte edibile: 83 % di quel che pesi, in ogni valore.",
+    );
+    const st: StatiOf = {
+      start: "crudo",
+      guessed: false,
+      options: [opt(preparazioniFor("meat", 84)[0]!, "meat")],
+    };
+    const p = statiTiles("Costata", st, [], () => {});
+    expect(p.options[0]).toMatchObject({
+      key: "parteEdibile",
+      label: "Senza osso",
+      drawing: "senzaOsso",
+    });
+  });
+  it("a cibo's own box (Q-336 (a)): each stato alone, one at a time, no parte edibile", () => {
+    const st: StatiOf = {
+      start: "crudo",
+      guessed: false,
+      options: [
+        ...preparazioniFor("tubers", 83).map((s) => opt(s, "tubers")),
+        ...STATI.filter((s) => s.key === "lessato" || s.key === "inFrigo").map((s) =>
+          opt(s, "tubers"),
+        ),
+      ],
+    };
+    let now: readonly string[] = [];
+    const t = statiTiles("Patate", st, ["lessato"], (on) => (now = on), true);
+    // In frigo shown alone too: on the cibo it is a lens, not a pick
+    expect(t.options.map((o) => o.key)).toEqual(["lessato", "inFrigo"]);
+    t.onToggle("inFrigo");
+    expect(now).toEqual(["inFrigo"]);
+    t.onToggle("lessato");
+    expect(now).toEqual([]);
+  });
+});
+
+describe("the factors in the micro columns (Q-334 A)", () => {
+  const opt = (key: string, touches: { key: string; kept: number; band?: string }[]) => ({
+    key,
+    label: key,
+    group: key,
+    drawing: key,
+    touches: touches.map((t) => ({ ...t, family: "vit" as const })),
+  });
+  const options = [
+    opt("lessato", [
+      { key: "vitC", kept: 75, band: "0,25–0,75" },
+      { key: "weight", kept: 93 },
+    ]),
+    opt("scaldato", [{ key: "vitC", kept: 95 }]),
+  ];
+  it("one stato: its factor and band; the weight is not a micro", () => {
+    expect(factorsBy(options, ["lessato"])).toEqual({
+      vitC: { kept: 75, band: "0,25–0,75" },
+    });
+  });
+  it("two stati on one micro: the product of their shares, no single band", () => {
+    expect(factorsBy(options, ["lessato", "scaldato"])).toEqual({ vitC: { kept: 71.3 } });
+  });
+  it("his own over it, marked", () => {
+    expect(factorsBy(options, ["lessato"], { vitC: 60 })).toEqual({
+      vitC: { kept: 60, own: true, band: "0,25–0,75" },
+    });
+  });
+});

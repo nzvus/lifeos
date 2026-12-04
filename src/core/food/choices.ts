@@ -19,7 +19,7 @@ import { COMPOUND_FIELDS } from "./compounds";
 import { PRICE_FIELD } from "./cost";
 import { asWeighed, EDIBLE_FIELD } from "./edible";
 import { FIBRE_TYPES, KIND_FIELDS, lineEstimates } from "./kinds";
-import { ownFactorOf, type OwnFactors } from "./states";
+import { ownFactorOf, RS_OWN, type OwnFactors } from "./states";
 
 /** The values a meal line keeps: the nutrients parity compares, and NOVA. */
 export const SNAPSHOT_FIELDS = [
@@ -162,15 +162,21 @@ export function foodChoices(
   const edible = new Map<string, string>();
   const own = new Map<
     string,
-    Record<string, { kept: Record<string, number>; source?: string }>
+    Record<string, { kept: Record<string, number>; rs?: number; source?: string }>
   >();
   for (const v of values) {
     const o = ownFactorOf(v.field);
     if (o && v.num !== null) {
       const by = own.get(v.itemId) ?? {};
       const [key, micro] = o;
+      // his share of resistant starch apart from the micros' kept (Q-338 (a))
+      const rs = micro === RS_OWN ? Number(v.num) : by[key]?.rs;
       by[key] = {
-        kept: { ...by[key]?.kept, [micro]: Number(v.num) },
+        kept: {
+          ...by[key]?.kept,
+          ...(micro === RS_OWN ? {} : { [micro]: Number(v.num) }),
+        },
+        ...(rs !== undefined ? { rs } : {}),
         ...(v.source
           ? { source: v.source }
           : by[key]?.source

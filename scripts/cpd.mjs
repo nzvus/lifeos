@@ -20,7 +20,7 @@ execFileSync(
     "--format",
     "typescript,tsx",
     "--ignore",
-    "**/*.test.ts,**/*.test.tsx,**/icons.generated.ts",
+    "**/*.test.ts,**/*.test.tsx,**/*.generated.ts",
     "--reporters",
     "json",
     "--output",

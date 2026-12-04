@@ -25,7 +25,10 @@ import {
   energyStrip,
   brandTint,
   SHUT_ROW,
+  factorsBy,
 } from "@lifeos/kit";
+import { RS_OWN, STATO_PREFIX } from "@/core/food/states";
+import { statiTiles, type StatiOf } from "@/features/box/stati-row";
 import { planBox, type At } from "@/features/box/plan";
 import { useCodeBand, type BarcodeAnswer } from "./code-band";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
@@ -266,6 +269,57 @@ function halves(
       ),
   };
 }
+/**
+ * A cibo's stati in its own box (Q-336 (a); W-93: «per i singoli ingredienti la modifica deve
+ * avvenire solo nei singoli ingredienti»): one stato at a time lights the micro columns as eaten
+ * after it, its factor beside each micro; a hold types the cibo's own, for every pasto using it
+ * (a marca's stati are its cibo's).
+ */
+function useCiboStati(
+  name: string,
+  st: StatiOf | undefined,
+  save: (stato: string, micro: string, kept: number) => Promise<string | null> | null,
+) {
+  const [on, setOn] = useState<readonly string[]>([]);
+  if (!st) return null;
+  const tiles = statiTiles(name, st, on, setOn, true);
+  const key = on[0];
+  const o = st.options.find((x) => x.key === key);
+  // his own for this cibo, marked (underlined) beside the micro
+  const own = Object.fromEntries(
+    (o?.touches ?? []).flatMap((t) => (t.own ? [[t.field, t.kept]] : [])),
+  );
+  const rs = o?.touches.find((t) => t.field === "resistant");
+  const lit =
+    key && o
+      ? {
+          of: "self",
+          self: W.stati.asEaten(
+            name,
+            tiles.options.find((x) => x.key === key)?.label ?? key,
+          ),
+          by: factorsBy(tiles.options, on, own),
+          // the grams it moves (resistant starch: carbs → fibre, kcal), its share of the starch
+          // beside the fibre's kind (Q-337 (a), stato §16)
+          ...(o.moves?.length ? { moves: o.moves } : {}),
+          ...(rs
+            ? {
+                movesNote: W.stati.ofStarch(rs.kept),
+                // held, his own share for this cibo (Q-338 (a)); the micros' way, on the cibo
+                share: {
+                  kept: rs.kept,
+                  ...(rs.own ? { own: true } : {}),
+                  save: (pct: number) => save(key, RS_OWN, pct) ?? Promise.resolve(null),
+                },
+              }
+            : {}),
+          save: (micro: string, kept: number) =>
+            save(key, micro, kept) ?? Promise.resolve(null),
+        }
+      : null;
+  return { ...tiles, columns: true, lit };
+}
+
 /** While the box reads its bars (PAT-71): the kit draws a shimmer of what comes. */
 const waiting = { waiting: true } as const;
 
@@ -419,6 +473,11 @@ export function FoodPlanBox({
   );
   const own = view?.food;
   const unit = r.unit === "ml" ? "ml" : "g";
+  const stati = useCiboStati(r.name, own?.stati, (stato, micro, kept) =>
+    onEstimate && r.foodId
+      ? onEstimate(r.foodId, STATO_PREFIX + stato + "." + micro, kept)
+      : null,
+  );
   const group = r.of?.["group"];
   const groupWord = group ? ICONS.foodGroups[group]?.[0] : undefined;
   const cents = r.values["cents"];
@@ -578,6 +637,7 @@ export function FoodPlanBox({
   return (
     <PlanBox
       {...SHUT_ROW}
+      {...(stati ? { stati } : {})}
       {...(startOpen ? { startOpen } : {})}
       {...(onRename ? { onRename } : {})}
       // shut, the pasto's strip per 100 g: the macros split by kind (his §236)

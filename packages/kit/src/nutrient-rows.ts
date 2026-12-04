@@ -43,6 +43,8 @@ export type NutrientsData = {
     score?: number;
     /** Macro → kind → grams; a key outside the macro's kinds («all») is drawn in its own colour. */
     macros: Partial<Record<MacroKey, Record<string, number>>>;
+    /** Its micros as eaten, by field («vitC» → mg), in the units of `micros`' items (Q-334 A). */
+    micros?: Record<string, number>;
   }[];
   kcal?: {
     v: number;
@@ -324,6 +326,55 @@ const total = (o: Record<string, number> | undefined) =>
   Object.values(o ?? {}).reduce((a, v) => a + v, 0);
 /** A food chip's swatch: the most energy first, darker (the boards' tones). */
 export const TONES = [1, 0.75, 0.55, 0.38, 0.22];
+
+/**
+ * A cibo's misure after a stato that moves grams (resistant starch, stato §16; Q-337 (a)): carbs
+ * lose them from their starch (whole, refined, unsplit, in proportion), fibre gains them as its
+ * «amido resistente» with `note` beside it (the share of the starch), kcal 2 a gram. Pure.
+ */
+export function withMoves(
+  d: NutrientsData,
+  moves: readonly { field: "carbs" | "fibre" | "kcal"; by: number }[],
+  note?: string,
+): NutrientsData {
+  const by = (f: string) => moves.find((m) => m.field === f)?.by ?? 0;
+  const starch = ["whole", "refined", "none"];
+  return {
+    ...d,
+    ...(d.kcal ? { kcal: { ...d.kcal, v: Math.max(0, d.kcal.v + by("kcal")) } } : {}),
+    macros: d.macros.map((m) => {
+      if (m.key === "carbs" && by("carbs")) {
+        const v = Math.max(0, m.v + by("carbs"));
+        const parts = m.parts;
+        const s = parts ? starch.reduce((a, k) => a + (parts[k] ?? 0), 0) : 0;
+        return {
+          ...m,
+          v,
+          ...(parts && s > 0
+            ? {
+                parts: Object.fromEntries(
+                  Object.entries(parts).map(([k, g]) => [
+                    k,
+                    starch.includes(k) ? Math.max(0, g * (1 + by("carbs") / s)) : g,
+                  ]),
+                ),
+              }
+            : {}),
+        };
+      }
+      if (m.key === "fiber" && by("fibre")) {
+        const parts = m.parts ?? (m.v > 0 ? { none: m.v } : {});
+        return {
+          ...m,
+          v: m.v + by("fibre"),
+          parts: { ...parts, resistant: (parts["resistant"] ?? 0) + by("fibre") },
+          ...(note ? { origins: { ...m.origins, resistant: note } } : {}),
+        };
+      }
+      return m;
+    }),
+  };
+}
 
 /** `sel`: the food highlighted in a meal's window (L2), by key; null for none. */
 /**

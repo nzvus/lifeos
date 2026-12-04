@@ -4,6 +4,7 @@
  * a row searched by its words and sorted by use, name, or a nutrient alone
  * or per 100 kcal (v1's metrics). Pure, so the list sorts as you tap.
  */
+import type { StatiOf } from "@/features/box/stati-row";
 import { disusedChips } from "@/core/catalog/disused";
 import type { Doubt } from "@/core/food/plausible";
 import { F, type BoxDetails, type BoxEntry, type NutrientsData } from "@lifeos/kit";
@@ -76,6 +77,8 @@ export type FoodView = {
     usedIn?: { key: string; name: string; quantity: number; href: string }[];
     /** Values that cannot sit together, marked «da controllare» (FD-08). */
     doubts?: Doubt[];
+    /** Its stati, each with its factors: a tap shows one, a hold sets its own (Q-336 (a)). */
+    stati?: StatiOf;
   };
   /** Each marca's own box, by its key (§130). */
   products: Record<

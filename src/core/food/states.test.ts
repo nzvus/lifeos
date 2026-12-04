@@ -1,7 +1,14 @@
 // Q-303 (a): a cibo's stati — the weight typed as bought, the micros × the retention kept.
 import { describe, expect, it } from "vitest";
 import {
+  allowed,
   applyStati,
+  OWN_FACTOR_FIELDS,
+  ownOf,
+  withOwn,
+  BANDS,
+  pickKey,
+  picksOf,
   preparazioniFor,
   RETAINED,
   startFromName,
@@ -110,5 +117,62 @@ describe("the stati (Q-303 (a))", () => {
     expect(startFromName("Zucchine fresche")).toBe("crudo");
     expect(startFromName("Biscotti ai cereali")).toBeNull();
     expect(startFromName("Ricotta")).toBeNull();
+  });
+});
+
+describe("Q-330's round (stato §22)", () => {
+  it("each median sits inside its band, which has a row for each micro", () => {
+    for (const s of STATI)
+      for (const [g, row] of Object.entries(s.kept)) {
+        const b = BANDS[s.key]?.[g];
+        if (!b) continue;
+        row.forEach((v, i) => {
+          expect(b.lo[i]! <= b.hi[i]!).toBe(true);
+          // the medians were rounded to 5 by hand: within 5 of the band
+          expect(v >= b.lo[i]! - 5 && v <= b.hi[i]! + 5).toBe(true);
+        });
+      }
+  });
+
+  it("a touch carries its band: Patate lessate's C 25–75 % over 7 cibi; In frigo's share 4.3–7", () => {
+    expect(touches(stato("lessato"), "tubers").find((t) => t.field === "vitC")).toEqual({
+      field: "vitC",
+      kept: 75,
+      band: { lo: 25, hi: 75, n: 7 },
+    });
+    expect(touches(stato("inFrigo"), "tubers")).toEqual([
+      { field: "resistant", kept: 4.3, band: { lo: 4.3, hi: 7 } },
+    ]);
+  });
+
+  it("every pick the chain allows, each once, none it refuses", () => {
+    const opts = statiFor("tubers", "crudo");
+    const picks = picksOf(opts, "crudo");
+    expect(picks[0]).toEqual([]);
+    for (const p of picks) expect(allowed(p, "crudo")).toBe(true);
+    const keys = picks.map((p) => pickKey(p.map((s) => s.key)));
+    expect(new Set(keys).size).toBe(keys.length);
+    // Lessato → In frigo → Scaldato is one; In frigo alone is not
+    expect(keys).toContain(pickKey(["scaldato", "inFrigo", "lessato"]));
+    expect(keys).not.toContain(pickKey(["inFrigo"]));
+  });
+});
+
+describe("a cibo's own share of resistant starch (Q-338 (a))", () => {
+  it("read from «stato.inFrigo.rs», it replaces the gruppo's share in what the stato moves", () => {
+    const own = ownOf({ "stato.inFrigo.rs": "10", "stato.lessato.vitC": "60" });
+    expect(own).toEqual({
+      inFrigo: { kept: {}, rs: 10 },
+      lessato: { kept: { vitC: 60 } },
+    });
+    const frigo = STATI.filter((s) => s.key === "inFrigo");
+    const per100 = { carbs: "18", sugars: "0.9", fibre: "1.6", kcal: "88" };
+    const gruppo = applyStati(per100, "tubers", frigo);
+    const his = applyStati(per100, "tubers", withOwn(frigo, "tubers", own));
+    // 17.1 g of starch: 4.3 % by the gruppo, 10 % by his
+    expect(Number(gruppo["fibre"])).toBeCloseTo(1.6 + 0.7353);
+    expect(Number(his["fibre"])).toBeCloseTo(1.6 + 1.71);
+    expect(OWN_FACTOR_FIELDS).toContain("stato.inFrigo.rs");
+    expect(OWN_FACTOR_FIELDS).not.toContain("stato.lessato.rs");
   });
 });

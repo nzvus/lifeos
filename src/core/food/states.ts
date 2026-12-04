@@ -13,6 +13,8 @@
  */
 import Big from "big.js";
 import { asWeighed } from "./edible";
+import { BANDS } from "./states-bands.generated";
+export { BANDS, type Band } from "./states-bands.generated";
 
 /** What a label's values per 100 g are of (§3b): the marca · confezione's, the cibo's default. */
 export const STARTS = ["crudo", "secco", "surgelato", "giàCotto"] as const;
@@ -254,6 +256,14 @@ export const STATI: readonly Stato[] = [
   },
 ];
 
+/** The resistant starch's share, its band over the studies (§16): rice 3.6–5.0 % in frigo, potatoes 4.3–7.0 %. */
+const RS_BANDS: Readonly<
+  Record<string, Readonly<Record<string, readonly [number, number]>>>
+> = {
+  inFrigo: { tubers: [4.3, 7.0], grains_refined: [3.6, 5.0] },
+  inFreezer: { grains_refined: [7.9, 7.9] },
+};
+
 const COOKING = new Set<string>(["cottura"]);
 
 /**
@@ -307,6 +317,19 @@ export function toggled(
   return next;
 }
 
+/** A pick's key, its stati by key in any order: the same pick, the same key. */
+export const pickKey = (keys: readonly string[]): string => [...keys].sort().join(",");
+
+/** Every pick the chain allows on a cibo bought as `start`, the empty one first: one stato or none per group. */
+export function picksOf<S extends Link>(options: readonly S[], start: Start): S[][] {
+  let picks: S[][] = [[]];
+  for (const g of GROUP_ORDER) {
+    const of = options.filter((o) => o.group === g);
+    picks = picks.flatMap((p) => [p, ...of.map((o) => [...p, o])]);
+  }
+  return picks.filter((p) => allowed(p, start));
+}
+
 /** Whether `o` can join the pick `on` (by key) on a cibo bought as `start`, replacing its group's. */
 export function offered(
   on: readonly string[],
@@ -328,17 +351,42 @@ export function statiFor(group: string | null | undefined, start: Start): Stato[
 export type Touched = Retained | "weight" | "all" | "resistant" | "resistantKept";
 
 /** What a stato does to a cibo of this gruppo: each micro it changes, with the % kept (< 100 only), and the weight. */
-export function touches(s: Stato, group: string): { field: Touched; kept: number }[] {
+export type Touch = {
+  field: Touched;
+  kept: number;
+  /** The studies' band of `kept` (Q-330 (a)): lowest, highest, and how many foods measured it. */
+  band?: { lo: number; hi: number; n?: number };
+};
+
+export function touches(s: Stato, group: string): Touch[] {
   if (s.share !== undefined) return [{ field: "all", kept: s.share }];
   const row = s.kept[group];
   if (!row) return [];
   const w = s.yieldG?.[group];
+  const b = BANDS[s.key]?.[group];
+  const rs = RS_BANDS[s.key]?.[group];
   return [
-    ...RETAINED.flatMap((field, i) => (row[i]! < 100 ? [{ field, kept: row[i]! }] : [])),
+    ...RETAINED.flatMap((field, i) =>
+      row[i]! < 100
+        ? [
+            {
+              field,
+              kept: row[i]!,
+              ...(b ? { band: { lo: b.lo[i]!, hi: b.hi[i]!, n: b.n } } : {}),
+            },
+          ]
+        : [],
+    ),
     ...(w !== undefined && w !== 100 ? [{ field: "weight" as const, kept: w }] : []),
     // «kept» here: the % of the starch that turns resistant; the % of that gain warming leaves
     ...(s.rsShare?.[group]
-      ? [{ field: "resistant" as const, kept: s.rsShare[group]! }]
+      ? [
+          {
+            field: "resistant" as const,
+            kept: s.rsShare[group]!,
+            ...(rs ? { band: { lo: rs[0], hi: rs[1] } } : {}),
+          },
+        ]
       : []),
     ...(s.rsKept?.[group] !== undefined && s.rsKept[group] !== 100
       ? [{ field: "resistantKept" as const, kept: s.rsKept[group]! }]
@@ -468,21 +516,28 @@ export { startFromName } from "./start-name";
  * its source — measured or read for this cibo, so it wins over its gruppo's median (MOD-12).
  */
 export const STATO_PREFIX = "stato.";
+/** A cibo's own share of resistant starch for a stato: «stato.inFrigo.rs» (% of the starch). */
+export const RS_OWN = "rs";
 /** Every catalog field a cibo's own factors may use. */
-export const OWN_FACTOR_FIELDS: readonly string[] = STATI.flatMap((s) =>
-  RETAINED.map((m) => STATO_PREFIX + s.key + "." + m),
-);
+export const OWN_FACTOR_FIELDS: readonly string[] = STATI.flatMap((s) => [
+  ...RETAINED.map((m) => STATO_PREFIX + s.key + "." + m),
+  // its share of the starch turned resistant, where the stato makes some (Q-338 (a))
+  ...(s.rsShare ? [STATO_PREFIX + s.key + "." + RS_OWN] : []),
+]);
 /** A catalog field «stato.lessato.vitC» → [«lessato», «vitC»]; null for any other. */
-export function ownFactorOf(field: string): [string, Retained] | null {
+export function ownFactorOf(field: string): [string, Retained | typeof RS_OWN] | null {
   if (!field.startsWith(STATO_PREFIX)) return null;
   const [key, micro] = field.slice(STATO_PREFIX.length).split(".");
-  return key && micro && (RETAINED as readonly string[]).includes(micro)
-    ? [key, micro as Retained]
+  return key && micro && ([...RETAINED, RS_OWN] as readonly string[]).includes(micro)
+    ? [key, micro as Retained | typeof RS_OWN]
     : null;
 }
 /** By stato key: % kept per micro, and the source that says so. */
 export type OwnFactors = Readonly<
-  Record<string, { kept: Partial<Record<Retained, number>>; source?: string }>
+  Record<
+    string,
+    { kept: Partial<Record<Retained, number>>; rs?: number; source?: string }
+  >
 >;
 
 /** The stati with this cibo's own factors over its gruppo's row (a micro it has none for keeps the gruppo's). */
@@ -500,6 +555,10 @@ export function withOwn(
     return {
       ...s,
       kept: { ...s.kept, [group]: kept },
+      // his share of the starch turned resistant, where the gruppo has one (Q-338 (a))
+      ...(o.rs !== undefined && s.rsShare?.[group] !== undefined
+        ? { rsShare: { ...s.rsShare, [group]: o.rs } }
+        : {}),
       source: o.source ?? s.source,
     };
   });
@@ -565,11 +624,14 @@ export function eatenWith(
 
 /** A cibo's own factors from its catalog fields («stato.lessato.vitC» = 40), by stato key. */
 export function ownOf(values: Readonly<Record<string, string>>): OwnFactors | undefined {
-  const out: Record<string, { kept: Partial<Record<Retained, number>> }> = {};
+  const out: Record<string, { kept: Partial<Record<Retained, number>>; rs?: number }> =
+    {};
   for (const [f, v] of Object.entries(values)) {
     const o = ownFactorOf(f);
     if (!o || !Number.isFinite(Number(v))) continue;
-    (out[o[0]] ??= { kept: {} }).kept[o[1]] = Number(v);
+    const x = (out[o[0]] ??= { kept: {} });
+    if (o[1] === RS_OWN) x.rs = Number(v);
+    else x.kept[o[1]] = Number(v);
   }
   return Object.keys(out).length > 0 ? out : undefined;
 }

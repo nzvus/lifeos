@@ -3,6 +3,7 @@
  * The «Nutrienti» half's columns of a box (his §172–§174): a macro's kinds and sources, the
  * micros, the energy's pieces — moved out of `Nutrients.tsx` unchanged (its size, W-40).
  */
+import { usePartLight } from "./part-light";
 import { useEffect, useRef, useState } from "react";
 import { AboutTile } from "./About";
 import { Glyph } from "./Glyph";
@@ -35,6 +36,13 @@ type ColumnRow = {
   about?: string | undefined;
   /** Where its number comes from, small after its name (his §224). */
   origin?: string | undefined;
+  /** The note held to type a number in it (a cibo's share of resistant starch, Q-338 (a)). */
+  originEdit?: {
+    value: number;
+    label: string;
+    own?: boolean | undefined;
+    save: (n: number) => Promise<string | null>;
+  } | null;
   /** Its number changed where it is (a cibo's, his §224). */
   edit?: {
     value: number;
@@ -51,7 +59,19 @@ function Name({ r }: { r: ColumnRow }) {
     <>
       {r.icon && <Glyph of={{ nutrient: r.icon }} size="xs" />}
       {r.name}
-      {r.origin && <span className="k-korigin"> · {r.origin}</span>}
+      {r.originEdit ? (
+        <span className={"k-korigin" + (r.originEdit.own ? " own" : "")}>
+          {" · "}
+          <MisuraNumber
+            value={r.originEdit.value}
+            shown={r.origin}
+            label={r.originEdit.label}
+            save={r.originEdit.save}
+          />
+        </span>
+      ) : (
+        r.origin && <span className="k-korigin"> · {r.origin}</span>
+      )}
     </>
   );
 }
@@ -82,7 +102,8 @@ function SideColumns({ side, rows }: { side: string; rows: ColumnRow[] }) {
               className={"k-kcell" + (r.dim ? " dim" : "") + (r === opened ? " on" : "")}
             >
               {/* a kind's whole cell is the tap for its «cos'è» (Q-304 (a), as a micro's line) */}
-              {r.about ? (
+              {/* a note held to type: the name is plain while it is (no field in a button) */}
+              {r.about && !r.originEdit ? (
                 <button
                   type="button"
                   className="k-kname k-clip"
@@ -134,6 +155,8 @@ export function MacroColumns({
   m: ReturnType<typeof nutrientsL1>["macros"][number];
   save?: Save;
 }) {
+  // a cibo's box lit by a stato that moves starch: its share held to type (Q-338 (a))
+  const share = usePartLight()?.factors?.share;
   return (
     <div className="k-stack k-kcolumns">
       <SideColumns
@@ -145,6 +168,15 @@ export function MacroColumns({
           c: k.fill,
           v: k.v,
           origin: k.origin,
+          originEdit:
+            m.key === "fiber" && k.key === "resistant" && share?.save
+              ? {
+                  value: share.kept,
+                  label: k.name + ": % dell'amido",
+                  own: share.own,
+                  save: share.save,
+                }
+              : null,
           icon: k.key !== "none" ? m.key + ":" + k.key : undefined,
           about: k.key !== "none" ? "nutrient:" + m.key + "_" + k.key : undefined,
           marks: k.marks,

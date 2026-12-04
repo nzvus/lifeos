@@ -106,6 +106,23 @@ describe("a food's editor", () => {
     expect((await readFoodEstimates(db, a, [m.id])).get(m.id)?.["vitD"]).toBeUndefined();
   });
 
+  it("a cibo's own factor per stato (Q-336 (a)): on the cibo only, % kept in range", async () => {
+    expect(await setEstimate(db, a, oats, "stato.lessato.vitC", "60")).toEqual({
+      num: null,
+      source: null,
+      confidence: null,
+    });
+    expect(
+      (await readFoodEstimates(db, a, [oats])).get(oats)?.["stato.lessato.vitC"],
+    ).toBe("60.0000");
+    const m = await createProduct(db, a, oats, "Coop", {});
+    if (typeof m !== "object") throw new Error("not made");
+    // a marca's stati are its cibo's
+    expect(await setEstimate(db, a, m.id, "stato.lessato.vitC", "60")).toBe("gone");
+    expect(await setEstimate(db, a, oats, "stato.lessato.vitC", "0")).toBe("field");
+    expect(await setEstimate(db, a, oats, "stato.lessato.kcal", "50")).toBe("field");
+  });
+
   it("keeps the barcode a food came from, and finds it again (the owner's only)", async () => {
     const made = await createFood(
       db,

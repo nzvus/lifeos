@@ -21,6 +21,7 @@ import { readTargetsFor } from "@/core/energy";
 import { foodScore } from "@/features/day/score";
 import { foodPerEuro, valueRefOf } from "@/features/day/value";
 import { againstBest, estimatesOf, linesData, mealBox, withWhy } from "./meal-box";
+import { ciboStati } from "../day-brands";
 import { originWord } from "@/i18n/food";
 import { ingredientGroups, pastoKin, type KinLink } from "@/features/library/kin";
 import { weighed, type FoodChoice, type RecipeChoice } from "@/core/food/choices";
@@ -272,6 +273,8 @@ export async function readLibrary(
     const used = usedIn(r.key);
     // its values that cannot sit together, label and estimates (FD-08, his §227 (2))
     const choice = by.get(r.key);
+    // its stati, as a riga's on the day (one builder, Q-336 (a))
+    const stati = choice && refs ? ciboStati(choice, refs) : null;
     const odd = doubts(
       Object.fromEntries(
         Object.entries({ ...choice?.per100, ...choice?.estimates })
@@ -285,6 +288,7 @@ export async function readLibrary(
         ...(own.nova ? { nova: own.nova } : {}),
         ...(used.length ? { usedIn: used } : {}),
         ...(odd.length ? { doubts: odd } : {}),
+        ...(stati ? { stati } : {}),
       },
       // its voto's «valore» from its cheapest priced pack (his Q-55 (a)); each marca read
       // against the best of the others (VIS-113, the W-41 study: «another marca»)

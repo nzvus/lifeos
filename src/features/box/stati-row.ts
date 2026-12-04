@@ -8,6 +8,7 @@ import { food } from "@/i18n/food";
 import { useState } from "react";
 import {
   offered,
+  pickKey,
   toggled,
   type Refuse,
   type Start,
@@ -28,9 +29,15 @@ export type StatiOf = {
     from: readonly Start[];
     /** The parte edibile's refuse, its name. */
     refuse?: Refuse;
-    touches: readonly { field: Touched; kept: number }[];
-    /** The cibo's voto with this stato alone (W-83 (1)). */
-    voto?: number;
+    touches: readonly {
+      field: Touched;
+      kept: number;
+      band?: { lo: number; hi: number; n?: number };
+      /** His own for this cibo (`stato.<key>.<micro>`), not its gruppo's. */
+      own?: true;
+    }[];
+    /** What it moves on 100 g as bought, derived from its factor: carbs, fibre, kcal (Q-330 (a)). */
+    moves?: readonly { field: "carbs" | "fibre" | "kcal"; by: number }[];
     /** The table's rows behind it. */
     source?: string;
   }[];
@@ -38,6 +45,8 @@ export type StatiOf = {
   on?: readonly StatoKey[];
   /** The cibo's voto as bought. */
   voto?: number;
+  /** The cibo's voto by pick (`pickKey`): every pick the chain allows (stato §22). */
+  votoOf?: Readonly<Record<string, number>>;
 };
 
 const MINERALS = new Set(["ca", "fe", "mg", "k", "na"]);
@@ -77,14 +86,28 @@ export function statiTiles(
   st: StatiOf,
   on: readonly string[],
   set: (on: readonly string[]) => void,
+  /**
+   * A cibo's own box (Q-336 (a)): each stato alone, one at a time, to see and set its own
+   * factors — not a pick (no chain, no parte edibile: its share is a fact tile there).
+   */
+  lens = false,
 ) {
   const w = food.meal.ingredients.stati;
   // only what the pick allows (no conservazione before a cottura: W-86's rule), and what is on
-  const shown = st.options.filter(
-    (o) => on.includes(o.key) || offered(on, o, st.options, st.start),
-  );
+  const shown = lens
+    ? st.options.filter((o) => o.key !== "parteEdibile")
+    : st.options.filter(
+        (o) => on.includes(o.key) || offered(on, o, st.options, st.start),
+      );
   const options: StatoOption[] = shown.map((o) => {
     const drawing = o.key === "parteEdibile" ? (o.refuse ?? "sbucciato") : o.key;
+    // the voto it leaves: on, the pick as it is; off, the pick after its tap (stato §22)
+    const after = lens
+      ? [o.key]
+      : on.includes(o.key)
+        ? on
+        : toggled(on, o.key, st.options, st.start);
+    const voto = st.votoOf?.[pickKey(after)];
     return {
       key: o.key,
       label: w.names[drawing],
@@ -99,10 +122,11 @@ export function statiTiles(
                 key: t.field,
                 family: familyOf(t.field),
                 kept: t.kept,
+                ...(t.band ? { band: bandWords(t.band) } : {}),
               },
             ],
       ),
-      ...(o.voto !== undefined ? { voto: o.voto } : {}),
+      ...(voto !== undefined ? { voto } : {}),
       about: {
         what: w.what[drawing],
         touches: changesOf(o),
@@ -116,7 +140,10 @@ export function statiTiles(
     value: on,
     // one per group: a tap sets it and clears its group's other, a second tap clears it; what
     // the new pick no longer allows goes with it
-    onToggle: (key: string) => set(toggled(on, key, st.options, st.start)),
+    onToggle: (key: string) =>
+      set(
+        lens ? (on.includes(key) ? [] : [key]) : toggled(on, key, st.options, st.start),
+      ),
   };
 }
 
@@ -152,4 +179,11 @@ export function useStatiRows() {
       });
     });
   };
+}
+
+/** A band in words, as the micro columns show it beside a factor («0,25–0,75», «7 cibi»). */
+export function bandWords(b: { lo: number; hi: number; n?: number }): string {
+  const f = food.meal.ingredients.stati.factor;
+  const bare = (k: number) => f.times(k).slice(1);
+  return f.band(bare(b.lo), bare(b.hi), "", b.n);
 }

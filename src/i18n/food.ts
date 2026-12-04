@@ -39,6 +39,12 @@ export const food = {
   },
   brands: {
     title: "Marche",
+    /** A cibo's micro columns lit by one stato (Q-336 (a)): «Patate · Lessato», per 100 g as bought. */
+    stati: {
+      asEaten: (name: string, stato: string) => name + " · " + stato,
+      /** Beside the fibre's «amido resistente» (Q-337 (a)): the share of the starch moved. */
+      ofStarch: (pct: number) => pct.toLocaleString("it-IT") + " % dell'amido",
+    },
     none: "Nessuna marca: si registra l’ingrediente.",
     list: "Le marche",
     add: "+ Marca",
@@ -223,6 +229,19 @@ export const food = {
         resistantKept: (pct: number) =>
           "dell'amido resistente nato al freddo ne resta il " + pct + " %",
         water: (g: number) => "acqua " + (g > 0 ? "+" : "−") + Math.abs(g) + " g",
+        /** A factor in the micro columns (Q-334 A, stato §24): «×0,75», the studies' band. */
+        factor: {
+          /** «×0,75». */
+          times: (kept: number) =>
+            "×" + (kept / 100).toLocaleString("it-IT", { minimumFractionDigits: 2 }),
+          /** The studies' band, lowest–highest («0,25–0,75», «4,3–7 %»); one value: how many foods gave it. */
+          band: (lo: string, hi: string, unit: string, n?: number) =>
+            lo !== hi
+              ? lo + "–" + hi + unit
+              : n === undefined
+                ? lo + unit
+                : n + (n === 1 ? " cibo" : " cibi"),
+        },
         micro: {
           vitA: "A",
           vitC: "C",

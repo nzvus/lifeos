@@ -14,6 +14,7 @@ import { AboutTile } from "./About";
 import { MisuraNumber } from "./MisuraNumber";
 import { microSky, DAY_SCALE, type SkyReading } from "./micro-sky";
 import type { NutrientsData } from "./nutrient-rows";
+import { usePartLight } from "./part-light";
 
 export function MicroSky({
   micros,
@@ -21,6 +22,7 @@ export function MicroSky({
   reading,
   save,
   open: openFirst = false,
+  foods,
 }: {
   micros: NutrientsData["micros"];
   limits?: NutrientsData["limits"];
@@ -29,6 +31,11 @@ export function MicroSky({
   save?: ((key: string, value: number) => Promise<string | null>) | undefined;
   /** The label open from the start (the gallery). */
   open?: boolean;
+  /**
+   * The box's foods with their micros: the one lit with its stati on is shown alone, each bar's
+   * dashed top what its stati took off, its factor beside its amount (Q-334 A).
+   */
+  foods?: NutrientsData["foods"];
 }) {
   const [open, setOpen] = useState(openFirst);
   // more to see sideways: the edge fades (his 2 Dec «poco spazio qui al lato? o perché si può
@@ -51,14 +58,42 @@ export function MicroSky({
     };
   }, []);
   const [about, setAbout] = useState<string | null>(null);
-  const { bars, summary } = microSky(micros, limits, reading);
+  // the lit ingredient with its stati: its own micros, its factors (Q-334 A)
+  const lit = usePartLight()?.factors ?? null;
+  const food = lit ? foods?.find((f) => f.key === lit.of && f.micros) : undefined;
+  // a cibo's own box lit by a stato: the whole is the part, each micro scaled (Q-336 (a))
+  const self = !food && lit?.self ? lit : null;
+  const shown = food
+    ? alone(micros, limits, food.micros!)
+    : self
+      ? scaled(micros, limits, self.by)
+      : { micros, limits };
+  const { bars, summary } = microSky(shown.micros, shown.limits, reading);
+  // a bar's factor: sale follows sodium («na»)
+  // none where it has none of it: a factor of nothing says nothing
+  const factorOf = (key: string) => {
+    const b = bars.find((x) => x.key === key);
+    // «0 g» shown: nothing to keep
+    return (food || self) &&
+      lit &&
+      b &&
+      b.h > 0 &&
+      !/^(≥\u00a0)?0(\u00a0|\s|$)/.test(b.amount)
+      ? (lit.by[key === "salt" ? "na" : key] ?? null)
+      : null;
+  };
   if (bars.length === 0) return null;
   const day = reading === "day";
   return (
     <div className={"k-msky" + (day ? " day" : "")}>
       <ChartHead glyph={{ nutrient: "micro" }}>
         <span className="k-chead-say">
-          <span>{summary ?? "% del fabbisogno"}</span>
+          {/* lit: whose columns these are (W-93: «riguardano solo l'elemento selezionato… o tutto il pasto?») */}
+          <span>
+            {food
+              ? food.name + " · come mangiato"
+              : (self?.self ?? summary ?? "% del fabbisogno")}
+          </span>
         </span>
       </ChartHead>
       {/* the scroller is a plain box: a button does not scroll on touch (his 2 Dec «si deve poter
@@ -75,6 +110,18 @@ export function MicroSky({
           {bars.map((b) => (
             <span key={b.key} className="k-msky-col" role="img" aria-label={b.aria}>
               <span className="k-msky-bar">
+                {factorOf(b.key) && (
+                  // what its stati took off: the height as bought, dashed (Q-334 A)
+                  <i
+                    className="was"
+                    style={
+                      {
+                        "--w": Math.min(1, b.h / (factorOf(b.key)!.kept / 100)),
+                        "--c": b.color,
+                      } as CSSProperties
+                    }
+                  />
+                )}
                 {b.band && (
                   <i
                     className="band"
@@ -111,7 +158,13 @@ export function MicroSky({
                 {b.origin && <span className="k-korigin"> · {b.origin}</span>}
               </button>
               <span className="k-num b3">
-                {save && b.edit ? (
+                {/* a factor's band, in the amount's place while its field is open: the range
+                    shown when he sets it, no new space (Q-334 A; on the cibo only, W-93) */}
+                {lit?.save && factorOf(b.key)?.band && (
+                  <span className="k-msky-band">{factorOf(b.key)!.band}</span>
+                )}
+                {/* lit by a stato the amount is as eaten: the label's amount is held unlit */}
+                {save && b.edit && !self ? (
                   <MisuraNumber
                     value={b.edit.raw}
                     shown={b.amount}
@@ -119,15 +172,44 @@ export function MicroSky({
                     save={(n) => save(b.edit!.field, n)}
                   />
                 ) : (
-                  b.amount
+                  <span>{b.amount}</span>
                 )}
               </span>
-              <b
-                className={"k-msky-pct" + (b.level ? " " + b.level : "")}
-                style={day && b.level ? ({ "--c": b.color } as CSSProperties) : undefined}
-              >
-                {b.share ?? "—"}
-              </b>
+              {factorOf(b.key) ? (
+                // its factor in the share's place (the bar says the share), in the micro's
+                // colour; in a pasto only shown — a food's own are changed on the food (W-93)
+                <b
+                  className={"k-msky-pct factor" + (factorOf(b.key)!.own ? " own" : "")}
+                  style={{ "--c": b.color } as CSSProperties}
+                >
+                  {lit?.save ? (
+                    // on the cibo's own box a hold types its own (Q-336 (a))
+                    <MisuraNumber
+                      value={factorOf(b.key)!.kept / 100}
+                      digits={2}
+                      shown={times(factorOf(b.key)!.kept)}
+                      label={b.name + ": fattore"}
+                      save={(n) =>
+                        lit.save!(
+                          b.key === "salt" ? "na" : b.key,
+                          Math.round(n * 1000) / 10,
+                        )
+                      }
+                    />
+                  ) : (
+                    times(factorOf(b.key)!.kept)
+                  )}
+                </b>
+              ) : (
+                <b
+                  className={"k-msky-pct" + (b.level ? " " + b.level : "")}
+                  style={
+                    day && b.level ? ({ "--c": b.color } as CSSProperties) : undefined
+                  }
+                >
+                  {b.share ?? "—"}
+                </b>
+              )}
             </span>,
             // its «cos'è» under its line of the label, across it; its text names it (no title)
             ...(about === b.key
@@ -144,4 +226,70 @@ export function MicroSky({
       )}
     </div>
   );
+}
+
+/** «×0,75». */
+const times = (kept: number) =>
+  "×" +
+  (kept / 100).toLocaleString("it-IT", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+/** The whole's micros after its stati: each scaled by what they keep of it; sale by sodium's. */
+function scaled(
+  micros: NutrientsData["micros"],
+  limits: NutrientsData["limits"],
+  by: Readonly<Record<string, { kept: number }>>,
+): { micros: NutrientsData["micros"]; limits: NutrientsData["limits"] } {
+  const k = (key: string) => (by[key]?.kept ?? 100) / 100;
+  return {
+    micros: micros && {
+      ...micros,
+      groups: micros.groups.map((g) => ({
+        ...g,
+        items: g.items.map((i) => (i.key && by[i.key] ? { ...i, v: i.v * k(i.key) } : i)),
+      })),
+    },
+    limits: limits?.map((l) =>
+      l.key === "salt" && by["na"] ? { ...l, v: l.v * k("na") } : l,
+    ),
+  };
+}
+
+/** The micros of one food (its amounts as eaten), in the groups and targets of the whole; sale from its sodium. */
+function alone(
+  micros: NutrientsData["micros"],
+  limits: NutrientsData["limits"],
+  own: Record<string, number>,
+): { micros: NutrientsData["micros"]; limits: NutrientsData["limits"] } {
+  return {
+    micros: micros && {
+      ...micros,
+      groups: micros.groups
+        .map((g) => ({
+          ...g,
+          items: g.items.flatMap((i) =>
+            // none of it in this food: no cell (a lit potato has no vitamin D)
+            i.key && (own[i.key] ?? 0) > 0
+              ? [{ ...i, v: own[i.key]!, atLeast: false }]
+              : [],
+          ),
+        }))
+        .filter((g) => g.items.length > 0),
+    },
+    // sale = sodium × 2,5 (Reg. UE 1169/2011)
+    limits: limits?.flatMap((l) =>
+      l.key === "salt" && own["na"] !== undefined
+        ? [
+            {
+              key: l.key,
+              ...(l.name ? { name: l.name } : {}),
+              t: l.t,
+              v: (own["na"] * 2.5) / 1000,
+            },
+          ]
+        : [],
+    ),
+  };
 }

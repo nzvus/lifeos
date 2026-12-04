@@ -441,6 +441,14 @@ function mealFoods(
         fat: whole(k.fat),
         fiber: whole(k.fibre),
       },
+      // its micros as eaten (after its stati): the box's micro columns show it when it is lit (Q-334 A)
+      ...(est
+        ? {
+            micros: dayMicros([
+              { servings, lines: [{ ...l, estimates: est }] },
+            ]) as Record<string, number>,
+          }
+        : {}),
     };
   });
 }

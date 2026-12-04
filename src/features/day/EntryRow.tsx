@@ -31,7 +31,7 @@ import {
   brandTint,
 } from "@lifeos/kit";
 import { disusedChips, disusedFilter } from "@/core/catalog/disused";
-import { useStatiRows } from "./stati-row";
+import { useStatiRows } from "@/features/box/stati-row";
 import type { Brands } from "./brands";
 import { LINE_TYPES, rankNow, thingFacts, type Thing } from "@/core/things/things";
 import { mealPlan } from "@/features/box/meal";
@@ -164,6 +164,8 @@ export function EntryRow({
     /** Its stati (Q-332 (a)); null: as weighed. */
     stati: readonly string[] | null,
     label: string,
+    /** A stato's tap: saved with no toast — the tile says it, a second tap undoes it (stato §26). */
+    quiet?: boolean,
   ) => Promise<string | null>;
 }) {
   // the search that adds a cibo to this voce, opened from the table's first row (his §261)
@@ -243,7 +245,7 @@ export function EntryRow({
         ...(b?.stati
           ? {
               stati: statiRow(e.id, l.label, b.stati, e.stati, (on, said) =>
-                onBrand(e.id, l.label, key(e.product), e.pack, on, said),
+                onBrand(e.id, l.label, key(e.product), e.pack, on, said, true),
               ),
             }
           : {}),
