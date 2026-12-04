@@ -7,6 +7,7 @@ import "server-only";
 import type { Db } from "@/core/db/db";
 import { readPacks, type Pack } from "@/core/food/catalog";
 import { weighed as asBought, type FoodChoice } from "@/core/food/choices";
+import { cookedPer100 } from "@/core/food/cooked";
 import { lineEstimates } from "@/core/food/kinds";
 import type { Owner } from "@/core/identity/owner";
 import type { IsoDate } from "@/core/engines/time";
@@ -22,16 +23,17 @@ export async function readDayBrands(
   items: readonly { lines: readonly { itemId: string | null }[] }[],
   choices: readonly FoodChoice[],
   j: MealRefs,
-): Promise<Record<string, Brands[string][number][]>> {
+): Promise<Record<string, Brands[string]>> {
   const onDay = new Set(items.flatMap((i) => i.lines.flatMap((l) => l.itemId ?? [])));
   const marche = choices.filter((c) => c.productId && c.foodId && onDay.has(c.foodId));
+  // the cibi with their values cooked (FD-95): every choice offered cooked too
+  const cooked = choices.filter((c) => c.cooked && !c.productId && onDay.has(c.key));
   const packs =
     marche.length > 0 ? await readPacks(db, owner, date) : new Map<string, Pack[]>();
-  const brands: Record<string, Brands[string][number][]> = {};
-  for (const c of marche) {
+  const judge = (c: FoodChoice, per100: Record<string, string>) => {
     const est = lineEstimates({ itemId: c.foodId, productId: c.productId }, j.estimates);
-    const score = foodScore(
-      asBought(c),
+    return foodScore(
+      asBought({ ...c, per100 }),
       est,
       j.targets,
       j.micros,
@@ -39,7 +41,20 @@ export async function readDayBrands(
       j.weights,
       j.valueRef,
     );
-    (brands[c.foodId!] ??= []).push({
+  };
+  const brands: Record<string, { cooked?: Cooked; marche: Marca[] }> = {};
+  for (const c of cooked) {
+    const ratio = Number(c.cooked!.ratio);
+    // judged as eaten cooked, with the cibo's own price over the weight
+    const score = judge(c, cookedPer100(c.per100, c.cooked!.per100, c.cooked!.ratio));
+    brands[c.key] = {
+      cooked: { ...(ratio > 0 ? { ratio } : {}), ...(score ? { score } : {}) },
+      marche: [],
+    };
+  }
+  for (const c of marche) {
+    const score = judge(c, c.per100);
+    (brands[c.foodId!] ??= { marche: [] }).marche.push({
       id: c.productId!,
       name: c.brand ?? c.name,
       ...(score ? { score } : {}),
@@ -53,3 +68,6 @@ export async function readDayBrands(
   }
   return brands;
 }
+
+type Cooked = NonNullable<Brands[string]["cooked"]>;
+type Marca = Brands[string]["marche"][number];

@@ -34,6 +34,7 @@ import {
 } from "./choices";
 import { COMPOUND_FIELDS } from "./compounds";
 import { EDIBLE_FIELD } from "./edible";
+import { COOKED_FIELD, COOKED_RATIO, cookedFields, cookedPer100 } from "./cooked";
 import { INTAKE_FIELDS } from "./intake";
 import { choicePrices, formatPrices, PRICE_FIELD } from "./cost";
 import { FIBRE_TYPES, KIND_FIELDS } from "./kinds";
@@ -122,6 +123,9 @@ export async function readFoodChoices(
             // the share eaten of what he weighs (FD-09)
             EDIBLE_FIELD,
             ...FOOD_DRAWING_FIELDS,
+            // its values cooked and its cooked/raw weight (FD-95)
+            ...cookedFields(SNAPSHOT_FIELDS),
+            COOKED_RATIO,
           ]),
         ),
       ),
@@ -641,8 +645,9 @@ export async function readIntakeUses(
  * marche e le confezioni… per i cibi inseriti nella timeline»): what the line becomes — its ids, the
  * name and unit of the choice, and the snapshot it carries from now (ADR-0007): the choice's values
  * per 100 as weighed (FD-09), the pack's own label values over them (FD-01) and the pack's own price
- * on `day` when it has purchases (FD-82); else the marca's. Null when the key or pack is not his
- * live one, or a pack is named without its marca.
+ * on `day` when it has purchases (FD-82); else the marca's. `cooked` (FD-95): the cibo's values
+ * cooked instead, the rest over its cooked/raw weight, and «cooked» = 1. Null when the key or pack
+ * is not his live one, a pack is named without its marca, or the cibo has no cooked values.
  */
 export async function lineOnBrand(
   db: Db,
@@ -650,6 +655,7 @@ export async function lineOnBrand(
   day: IsoDate,
   key: string,
   format: string | null,
+  cooked = false,
 ): Promise<{
   itemId: string;
   productId: string | null;
@@ -658,8 +664,11 @@ export async function lineOnBrand(
   unit: string;
   per100: Record<string, string>;
 } | null> {
-  const c = (await readFoodChoices(db, owner, day)).find((x) => x.key === key);
+  const choices = await readFoodChoices(db, owner, day);
+  const c = choices.find((x) => x.key === key);
   if (!c || !c.foodId) return null;
+  const done = cooked ? choices.find((x) => x.key === c.foodId)?.cooked : undefined;
+  if (cooked && !done) return null;
   const per100: Record<string, string> = { ...c.per100 };
   if (format !== null) {
     if (!c.productId) return null;
@@ -677,6 +686,14 @@ export async function lineOnBrand(
     formatId: format,
     name: c.name,
     unit: c.unit,
-    per100: weighed({ per100, ...(c.edible ? { edible: c.edible } : {}) }),
+    per100: done
+      ? {
+          ...weighed({
+            per100: cookedPer100(per100, done.per100, done.ratio),
+            ...(c.edible ? { edible: c.edible } : {}),
+          }),
+          [COOKED_FIELD]: "1",
+        }
+      : weighed({ per100, ...(c.edible ? { edible: c.edible } : {}) }),
   };
 }

@@ -10,6 +10,7 @@ import { common } from "@/i18n/common";
 import type { DayItem } from "@/core/day";
 import { costWords, entryCost } from "@/core/food/cost";
 import { lineTotals } from "@/core/food/totals";
+import { COOKED_FIELD } from "@/core/food/cooked";
 import { typedEstimate } from "@/core/food/meal";
 import { CHOICES, FIELDS, keyWords, TAGS } from "./words";
 import { inElenco, isEaten } from "@/core/kinds";
@@ -41,6 +42,8 @@ export type Details = {
       item: string | null;
       product: string | null;
       pack: string | null;
+      /** Eaten cooked (FD-95): its cibo's cooked values. */
+      cooked?: boolean;
     };
     /** Its cost in cents (× porzioni), when priced: its share of the pasto's (W-40 zone 5). */
     cents?: number;
@@ -177,6 +180,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
           item: l.itemId,
           product: l.productId,
           pack: l.formatId ?? null,
+          ...(Number(l.values[COOKED_FIELD]) === 1 ? { cooked: true } : {}),
           ...(stima ? { stima: true } : {}),
         },
       });

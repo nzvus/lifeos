@@ -110,4 +110,29 @@ describe("a logged line moved to a marca and a pack (Q-238 (a))", () => {
       await setEntryLineBrand(db, a, id, lineId, { ...to, itemId: lidl }),
     ).toBeUndefined();
   });
+
+  // FD-95, Q-297 (a): cooked is the cibo's state, read from its «cooked.*» values
+  it("eaten cooked: the cibo's cooked values, the price over the weight, «cooked» = 1", async () => {
+    const key = oats + ":" + lidl;
+    // no cooked values: no cooked choice
+    expect(await lineOnBrand(db, a, "2026-11-30", key, pack, true)).toBeNull();
+    await value(oats, "cooked.kcal", "150");
+    await value(oats, "cooked.protein", "5");
+    // no ratio: the price stays missing, never the raw one (PRD-22)
+    const noRatio = (await lineOnBrand(db, a, "2026-11-30", key, pack, true))!;
+    expect(
+      Object.fromEntries(Object.entries(noRatio.per100).map(([f, v]) => [f, Number(v)])),
+    ).toEqual({ kcal: 150, protein: 5, cooked: 1 });
+    await value(oats, "cookedRatio", "2.5");
+    const to = (await lineOnBrand(db, a, "2026-11-30", key, pack, true))!;
+    expect(to).toMatchObject({ itemId: oats, productId: lidl, formatId: pack });
+    // the pack's raw label (14 g) does not apply cooked; 22 cents a 100 g raw → 8,8 cooked
+    expect(Number(to.per100["protein"])).toBe(5);
+    expect(Number(to.per100["cents"])).toBe(8.8);
+    expect(to.per100["cooked"]).toBe("1");
+    // the raw choice is as it was
+    const raw = (await lineOnBrand(db, a, "2026-11-30", key, pack))!;
+    expect(raw.per100["cooked"]).toBeUndefined();
+    expect(Number(raw.per100["kcal"])).toBe(372);
+  });
 });

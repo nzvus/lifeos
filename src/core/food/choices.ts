@@ -17,6 +17,7 @@ import { COMPOUND_FIELDS } from "./compounds";
 import { PRICE_FIELD } from "./cost";
 import { asWeighed, EDIBLE_FIELD } from "./edible";
 import { FIBRE_TYPES, KIND_FIELDS, lineEstimates } from "./kinds";
+import { COOKED_RATIO, cookedOf } from "./cooked";
 
 /** The values a meal line keeps: the nutrients parity compares, and NOVA. */
 export const SNAPSHOT_FIELDS = [
@@ -62,6 +63,11 @@ export type FoodChoice = {
   drawing?: Record<string, string>;
   /** An «assunzione» (FOOD-44): what one tap logs; only on the food's own choice. */
   intake?: IntakeOf;
+  /**
+   * Its values per 100 g cooked and its cooked/raw weight ratio, when it has them (FD-95): only
+   * on the food's own choice; every marca's confezione is then offered cooked too.
+   */
+  cooked?: { per100: Record<string, string>; ratio?: string };
   /** A food with brands, no brand chosen (ADR-0060): its values are their weighted mean. */
   brands?: {
     count: number;
@@ -71,8 +77,9 @@ export type FoodChoice = {
 };
 
 /** Its values per 100 g as he weighs it (FD-09): what a line of it is, snapshot and totals. */
-export const weighed = (c: Pick<FoodChoice, "per100" | "edible">): Record<string, string> =>
-  asWeighed(c.per100, c.edible);
+export const weighed = (
+  c: Pick<FoodChoice, "per100" | "edible">,
+): Record<string, string> => asWeighed(c.per100, c.edible);
 
 /**
  * The quantity a new line of it starts from (MOD-51, Q-50 (a)): his own, else the median of his
@@ -130,7 +137,13 @@ export function foodChoices(
   const compounds = new Map<string, Record<string, string>>();
   const typed = new Map<string, string>();
   const edible = new Map<string, string>();
+  const cooked = new Map<string, Record<string, string>>();
+  const ratio = new Map<string, string>();
   for (const v of values) {
+    const c = cookedOf(v.field);
+    if (c && FIELDS.has(c) && v.num !== null)
+      cooked.set(v.itemId, { ...cooked.get(v.itemId), [c]: v.num });
+    if (v.field === COOKED_RATIO && v.num !== null) ratio.set(v.itemId, v.num);
     if (v.field === "unit" && v.text) unit.set(v.itemId, v.text);
     if (DRAWING.has(v.field) && v.text)
       drawing.set(v.itemId, { ...drawing.get(v.itemId), [v.field]: v.text });
@@ -182,6 +195,14 @@ export function foodChoices(
       lastQty: u?.lastQty ?? null,
       ...(u?.recent ? { recent: u.recent } : {}),
       ...(dose(f.id) ? { set: dose(f.id)! } : {}),
+      ...(cooked.has(f.id)
+        ? {
+            cooked: {
+              per100: cooked.get(f.id)!,
+              ...(ratio.has(f.id) ? { ratio: ratio.get(f.id)! } : {}),
+            },
+          }
+        : {}),
     });
     // An assunzione's dose: his own, else his usual (MOD-51), no longer the last one alone.
     const usual = out[at] ? usualQty(out[at]) : null;
