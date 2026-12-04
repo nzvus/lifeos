@@ -13,6 +13,16 @@
   of the list unless the search matches their name; WHEN it is on THEN only they are shown.
   «Disusati» is the one today (MOD-20), drawn last of the filters and only where a list has
   one.» [Q-300 (a)]
+- **PAT-111, where a line starts** (patterns.md §4; Z3; FD-03) gains: «WHEN a new riga is made —
+  a cibo tapped in the add, a riga added to a voce, a pasto salvato logged, a pasto's new
+  ingredient — and it names no marca, or a marca and no confezione, THEN it starts on the marca
+  he used most (in the days uses count, then ever, then the first made) and on that marca's
+  confezione by the same rule, with that confezione's own label and price in its snapshot
+  (FD-01, FD-82, ADR-0007); what he named is kept. A cibo with no marca stays on itself.
+  «Nessuna marca» is never where a line starts, only where he puts it.» [W-65, Q-302 (a)]
+- **MOD-51** (model.md; Z4, «Di solito» of a cibo) gains: «A cibo's standard reads all its
+  lines, whatever their marca: the marca is where a line starts, not another thing with its own
+  habit.» [Q-302 (a): before, only its lines with no marca were read]
 
 ## ADDED
 - product.md §3, a word: | a thing he hardly uses, hidden but not archived | **disusato** |

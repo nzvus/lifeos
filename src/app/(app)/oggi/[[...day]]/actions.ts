@@ -32,6 +32,7 @@ import {
 import { logicalDay } from "@/core/engines/time";
 import { recomputeWeekTargets } from "@/core/energy";
 import { lineOnBrand, readFoodChoices, readRecipeChoices } from "@/core/food/catalog";
+import { onUsualBrand } from "@/core/food/usual-brand";
 import { weighed, type FoodChoice } from "@/core/food/choices";
 import {
   itemKey,
@@ -125,18 +126,28 @@ export async function addLine(
   const { clock } = await ownerClock();
   const db = await getDb();
   const owner = await requireOwner();
-  const c = (await readFoodChoices(db, owner, logicalDay(new Date(), clock))).find(
-    (x) => x.key === key,
-  );
+  const today = logicalDay(new Date(), clock);
+  const choices = await readFoodChoices(db, owner, today);
+  const c = choices.find((x) => x.key === key);
   if (!c) return null;
-  const made = await addEntryLine(db, owner, id, {
-    itemId: c.foodId,
-    productId: c.productId,
-    name: c.name,
-    quantity: String(quantity),
-    unit: c.unit,
-    per100: weighed(c),
-  });
+  // a new riga starts on the marca · confezione he uses most (Q-302 (a))
+  const [line] = await onUsualBrand(
+    db,
+    owner,
+    today,
+    [
+      {
+        itemId: c.foodId,
+        productId: c.productId,
+        name: c.name,
+        quantity: String(quantity),
+        unit: c.unit,
+        per100: weighed(c),
+      },
+    ],
+    choices,
+  );
+  const made = await addEntryLine(db, owner, id, line!);
   if (!made) return null;
   revalidatePath("/", "layout");
   return made;

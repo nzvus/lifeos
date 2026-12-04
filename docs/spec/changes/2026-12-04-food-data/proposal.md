@@ -1,6 +1,6 @@
 # Change 2026-12-04-food-data — Cibi: i dati (macro session 1)
 
-**Status:** building §1 (Q-300 (a)). Branch `disusati`.
+**Status:** §1 built and merged (#456, 4 Dec); §4 the marks' round shown, his word due (Q-313, Q-314). Branch `preferiti`.
 **Zoom:** Z3 (a pattern: a collection's chip that sets its rows apart, PAT-110) and Z4 (an
 attribute computed on read: a catalog thing's «disusato», MOD-20).
 **ORCA cells:** attributes of Ingrediente, Marca, Formato, Pasto salvato — «disusato» (derived,
@@ -190,6 +190,122 @@ Product.md §4 «Receipt reading: not now» stands: this is one reading outside 
   other reading here; after, the column is dropped by a second migration (no logged data in it
   but his marks). The hold's look and the marks are the round's (tasks.md 3b): not built
   before he has seen them.
+
+## §4 The marks' round — preferito and disusato on the thing (4 Dec, `ap`)
+**Reading list (searched, all read):** §3 above (W-78, W-79, W-80, whole); BACKLOG Q-312 with his
+«yc»; `2026-12-03-one-collection/delta.md` MOD-66, MOD-67, PAT-41, PAT-42, PAT-110 (the rows);
+`2026-11-29-add/delta.md` 30–38 (ACT-50, the word «preferito»); archive W-24, Q-289, Q-135;
+PAT-99, PAT-13; design.md rules 0, 1, 3, 4, 6, VIS-20, VIS-21, VIS-22, VIS-41, VIS-85, VIS-110;
+memories rule-02…05, rule-07, rule-10, `no-second-bar-in-a-box`, `photograph-every-piece`,
+`fewer-photos`; kit `ThingBox.tsx` (`SHUT_ROW`), `Glyph.tsx` (its corner mark `k-tool`), `kit.css`
+(`.k-shape`, `.k-shape.planned`, `.k-tool`), `collection.ts` (`setApart`, `FAV`); `core/catalog/
+disused.ts`, `core/food/disused.ts`, `core/things/things.ts` (`rankNow`, `thingFacts`); his export
+of 30 Nov; the earlier round's way (`review/2026-12-02/w48/shot.mjs`).
+
+**The lines it rests on.** His W-78: «una piccola stella o un segnalibro… in alto a sinistra, in
+alto a destra… una cosa che non occupi spazio, una cosa sopra il design attuale, non che crei
+altro ingombro… Provami i vari design»; W-79: «una cosa simile anche ai disusati per simmetria,
+oppure un altro tipo di tag di design, oppure lo applichiamo al design stesso»; W-80: «per ogni
+cosa devo poter decidere manualmente se aggiungere nei preferiti o togliere». Q-312 (a): «the
+mark drawn first as a round of 6–8 families on his rows (cibo, pasto, esercizio at 360), each
+family a pair». design.md 3: «one sheet of 6–8 different families, each named after its source»;
+1: «the real app… shown as photos of the real screen… with his data». VIS-22: «Previsto · fatto ·
+saltato is the box's shape: outline + hatch» (so a faint rim already means «previsto»).
+VIS-21: the dot is a voto's mark (so no dot family). `Glyph`: the icon's corner mark sits
+bottom-right (`.k-tool`), counted on his three lists: 0 of 57 + 14 + 68 rows carry one today.
+
+**Counted on his export** (`LIFEOS/review/2026-12-04/preferiti/count.py`, `keep.py`; today =
+30 Nov): by Q-312 (a)'s rule (logged on 8 days or more of the last 28) the preferiti are 19 of
+121 cibi, 4 of 19 pasti, **2 of 68 esercizi, 0 of 9 schede**, 0 percorsi — a gym thing comes
+round every 4–5 days (14 session days in 28; 9 esercizi stand at 7 days). And the Elenco's
+first list of cibi («Uso ↓», 10 rows) would carry the mark on **10 of 10** rows. The rule as
+written fits neither end → Q-313. Disusati beyond food, by §1's rule: 45 of 68 esercizi (44
+never used, the seed of 2 Oct), 6 of 9 schede, 0 of 5 percorsi.
+
+**The round** (his page `LIFEOS/review/2026-12-04/preferiti/index.html`; tools beside it:
+`round.mjs` draws each family on the live rows by CSS and one small element, the repo untouched,
+`hand.mjs`, `sheet.py`, `tool.mjs`): eight families, each a pair, on his real rows at 360 —
+Ingredienti (search «cioccolato»), Pasti salvati («g»), Esercizi («leg»), the one place a
+preferito and a disusato meet (a search by name). A star on the icon's free corner · B bookmark
+ribbon · C folded corner · D a notch on the left edge · E the rim · F the icon tile filled · G
+the name's weight · H star for the preferito, the row dimmed for the disusato (Claude's pick,
+as §3 said). Measured in every family at 360 and 320: rows as high as today (56 and 46 px), the
+name tile where it was; only G moves a name's cut. His hand (W-80): two tiles on the open
+box's own actions row (star · struck eye, before unisci · ? · elimina), lit when the thing is
+in that state; five tiles in the row, 56 × 36 at 360, 48 × 36 at 320, nothing scrolls.
+
+**The critic pass, each with what was done:** (1) 8 of 28 marks every row of the first list →
+Q-313; (2) it marks 2 esercizi and no scheda → Q-313; (3) H's dimmed row greyed the voto —
+fixed: the voto keeps its colour; (4) the star first made a row 15 px higher — fixed, measured
+again; (5) «taking out» by hand had no value to live in (below). Named per family on the page:
+E's faint rim is the «previsto» look (VIS-22), C sits on the voto's tile, F outweighs the voto
+(VIS-110), G cuts the name sooner, A's struck eye is hard to read at 10 px.
+
+**Decided by Claude (cheap, each undone by writing the other reading here before the
+migration):** his stored choice has three values — preferito · disusato · **normale** — and no
+value means «as the rule says»: W-80's «togliere» («one he took out of preferiti is not put
+back by use») needs a value of its own, which «none = as the rule says» could not hold. The
+dot family is not drawn (VIS-21: a dot is a voto's mark; the herb dot is «edited», VIS-86).
+The mark in the add on Oggi and in a marca · confezione choice is not photographed in this
+round: the same row (PAT-110), shot there with the build.
+
+**Asked:** Q-313 (who is a preferito by use: the 5 most used of each type · 8 of 28 as written
+· no mark by use) and Q-314 (the pair: H · his letters · none, with a reference). Nothing is
+built before his word (design.md 3).
+
+## §5 Q-302 (a), the code — a new riga starts on his usual marca · confezione (4 Dec, `ap`)
+**Reading list (searched, all read):** BACKLOG Q-302 with W-65, W-66, W-68, Q-293, Q-298, Q-311;
+§1–§3 above and tasks.md; `2026-12-03-one-collection/delta.md` PAT-111 («a marca's options»: «a
+bare marca is never offered»), FD-95; code `core/things/log.ts` (`logThing`, `foodTap`),
+`core/food/catalog.ts` (`readFoodChoices`, `readPacks`, `lineOnBrand`), `choices.ts`
+(`foodChoices`, `usualQty`, `recipeChoices`), `meal.ts` (`checkMealLines`), `recipes.ts`
+(`setRecipeFood`, `setRecipeFoodBrand`), `entries/check.ts` (`CheckedLine`), `oggi/[[...day]]/
+actions.ts` (`addLine`, `setLineBrand`), `kin-actions.ts` (`pastoFood`, `newPasto`),
+`MealIngredients.tsx` (`brandChoice`), `DayView.tsx` 356; tests `line-brand.db.test.ts`,
+`log.db.test.ts`; his export of 30 Nov; memories `check-premise-on-export`, `shown-value-is-rounded`.
+
+**The lines it rests on.** W-65: «deve essere impossibile poter utilizzare degli ingredienti
+senza selezionare di default almeno una confezione e quindi una marca. Rendiamolo possibile,
+però… evitiamo di farlo». Q-302 (a): «the add and a pasto's new ingredient preselect the marca ·
+confezione he used most (else the only one), «Nessuna marca» last, never preselected
+(PAT-111)». In the code: `foodTap` wrote `productId: null` for a cibo alone; a pasto's riga
+took its ingredient's marca but **dropped its confezione** (`r.parts.map(p => ({ key,
+quantity }))`: `format` not passed); `setRecipeFood` wrote a new ingredient as the key said.
+
+**Counted on his export** (`LIFEOS/review/2026-12-04/q302/usual.py`): of 121 cibi, 37 have no
+marca (they stay on the cibo); 70 have one marca with one confezione; 6 + 1 are settled by
+«used most», 2 by the confezione used most, 1 marca has no confezione; **4 have two marche and
+none ever used** (Macinato misto, Cuori di carciofo, Mirtilli surgelati, Noci) — there the
+first made is taken. And a premise that did not hold: a cibo's «Di solito» (`usualQty`) read
+**only its lines with no marca** — once new righe go on a marca it would stop learning, and
+task 5's migration (236 righe moved onto a marca) would empty it. Read over all its lines
+instead: 100 of 121 cibi unchanged, 6 change (Latte 70 → 275 ml, Cacao 10 → 8, Crema di
+nocciole 15 → 10, Gallette 48 → 25, Marmellata 30 → 40, Mozzarella proteica 75 → 50 g), 15
+that had none get one.
+
+**Built** (no screen changed; tasks.md 4 with its Places): `core/food/usual-brand.ts` —
+`usualBrand` (pure), `readPackUses`, `readUsualBrand`, `onUsualBrand`; `logThing`, `addLine`,
+`setRecipeFood` call it; `foodTap` carries a part's pack; `packed` is the one snapshot of a
+choice on a pack (`lineOnBrand` uses it too); `readPacks` in the order made; `LINE_VOCE`,
+`USED_IN` the one join of a use (cpd 508 → 487).
+
+**Seen on his data** (the local app with his export, `q302/see.mjs`, `voce.mjs`): «Fiocchi
+d'avena» tapped in the add → its riga «500 g · Lidl», 60 g, a cost; «Carote» → «800 g · marca
+non indicata» (its most used of two confezioni) — both as `usual.py` said; the two test voci
+deleted after. **Not seen:** a pasto's new ingredient and a pasto logged, on the screen (covered
+by the DB test `usual-brand.db.test.ts` only).
+
+**Decided by Claude (cheap; undo: revert the commit):** (1) «used most» = most lines in the 90
+days the app counts uses in, then ever, then the first made (§130's tie) — recent habit before
+old habit (his tonno moved to Lidl); (2) a cibo with marche and none used still starts on one
+(the first made): W-65's «impossibile… senza»; (3) a marca he named is kept, only its
+confezione is filled; a confezione named by a pasto's ingredient is kept; (4) the default is
+applied where the line is written (the server), so no row or choice on a screen changes — the
+old drop-down still lists «Nessuna marca» first until slice 6 swaps it (session 4, PAT-111);
+(5) «Di solito» over all a cibo's lines (MOD-51 in the delta), the six changes above;
+(6) righe already logged are not touched: that is task 5's migration, his «migrate v2».
+**Named for task 5:** his W-78 «gnocchi… quelli da 1 kg» is not what «used most» gives today
+(Nonna Mia · gnocchetti): the migration's letters settle it, then the default follows his use.
 
 ## Not in this change (yet)
 Q-302 (a) the gaps' migration (its own §, his «migrate v2»); the delete list (his numbers).

@@ -25,8 +25,20 @@
 3b. [ ] W-78: «disusato» for every type of the Elenco (esercizi, schede, percorsi: their uses are
    sessions and tragitti), «preferito» its twin, both thresholds in Impostazioni; the mark's round
    first (Q-312), a pair per family: preferito and disusato (W-79).
-4. [ ] Q-302 (a), the code: a new riga and a pasto's new ingredient start on the marca ·
-   confezione he used most (`foodTap` logs `productId: null` today, `core/things/log.ts` 164–182).
+   - [x] the round drawn and shown (proposal §4, 4 Dec): 8 families on his rows at 360, the
+     hand's two tiles; asked Q-313 (the rule by use), Q-314 (the pair). **Places:** none built.
+   - [ ] after his word: the mark as a kit piece on the row (the Elenco, the add, a choice),
+     the two tiles on the open box, «preferito» in `core/catalog/disused.ts` by Q-313's answer.
+4. [x] Q-302 (a), the code (proposal §5, 4 Dec): a new riga and a pasto's new ingredient start
+   on the marca · confezione he used most (`core/food/usual-brand.ts`; tests citing Q-302,
+   PAT-111, MOD-51). **Places:** every door a new riga comes in by — a cibo or an assunzione
+   tapped in the add and the dock (`logThing`): built; a riga added to a voce on the day
+   (`addLine`): built; a pasto salvato logged (`foodTap`: its ingredient's confezione was
+   dropped): built; a pasto's new ingredient and a new pasto's first cibo (`pastoFood`,
+   `newPasto`): built; «Annulla» of a removed riga (`restoreLine`: the riga as it was) and a
+   marca changed by hand (`setLineBrand`): his pick, unchanged; a «stima» (no cibo):
+   unchanged; the old composer and `/aggiungi/*` (obsolete, W-42): untouched. Taken off his
+   screen: nothing.
 3c. [ ] W-80: his own choice per thing (preferito · disusato · none) wins over the rule; the
    hold sets it; a column — in task 5's migration.
 5. [ ] Q-302 (a) with Q-311: one migration (the gaps, the receipts' prices), dry-run on his newest

@@ -38,6 +38,7 @@ import {
   type RecipeChoice,
   weighed,
 } from "./choices";
+import { acrossBrands } from "./across-brands";
 import { COMPOUND_FIELDS } from "./compounds";
 import { EDIBLE_FIELD } from "./edible";
 import { COOKED_FIELD, COOKED_RATIO, cookedFields, cookedPer100 } from "./cooked";
@@ -50,6 +51,21 @@ import { MICRO_FIELDS } from "./micros";
 import { ESTIMATE_MARK } from "./recipes";
 
 const RECENT = 24;
+
+/** A line with its voce: the join every count of a cibo's use makes. */
+export const LINE_VOCE = and(
+  eq(entries.id, entryLines.entryId),
+  eq(entries.userId, entryLines.userId),
+);
+/**
+ * The voci whose lines count as a use: meals and «assunzioni» (FOOD-44: a coffee's last dose is
+ * its last capsule), done, not trashed.
+ */
+export const USED_IN = and(
+  inArray(entries.kind, ["meal", "intake"]),
+  eq(entries.status, "done"),
+  isNull(entries.deletedAt),
+);
 
 /** Each use's quantity with its meal's role from its local time (`mealRoleAt`), newest first. */
 function recentUses(
@@ -159,43 +175,44 @@ export async function readFoodChoices(
         >`(array_agg(extract(epoch from ${entries.startAt})::bigint ${newestFirst}) filter (where ${recently}))[1:${RECENT}]`,
       })
       .from(entryLines)
-      .innerJoin(
-        entries,
-        and(eq(entries.id, entryLines.entryId), eq(entries.userId, entryLines.userId)),
-      )
-      .where(
-        and(
-          ownedBy(entryLines, owner),
-          // Meals and «assunzioni» (FOOD-44): a coffee's last dose is its last capsule.
-          inArray(entries.kind, ["meal", "intake"]),
-          eq(entries.status, "done"),
-          isNull(entries.deletedAt),
-        ),
-      )
+      .innerJoin(entries, LINE_VOCE)
+      .where(and(ownedBy(entryLines, owner), USED_IN))
       .groupBy(entryLines.itemId, entryLines.productId)
       .orderBy(desc(sql`count(*) filter (where ${recently})`)),
     readChoicePrices(db, owner, today, items),
   ]);
   const { clock, roleBounds } = await readClock(db, owner);
-  return foodChoices(
-    items,
-    values,
-    uses.flatMap(({ recentQty, recentAt, ...u }) =>
-      u.itemId === null
-        ? []
-        : [
-            {
-              ...u,
-              itemId: u.itemId,
-              // used only before the window: as never used there, as before its life was read
-              ...(u.uses > 0
-                ? { recent: recentUses(recentQty, recentAt, clock, roleBounds) }
-                : {}),
-            },
-          ],
-    ),
-    prices,
-  );
+  const whole = acrossBrands(uses, RECENT);
+  const rows = uses.flatMap(({ recentQty, recentAt, ...u }) => {
+    if (u.itemId === null) return [];
+    const all = u.productId === null ? whole.get(u.itemId) : undefined;
+    if (all) whole.delete(u.itemId);
+    return [
+      {
+        ...u,
+        itemId: u.itemId,
+        ...(all ? { lastQty: all.qty[0] ?? u.lastQty } : {}),
+        // used only before the window: as never used there, as before its life was read
+        ...(all
+          ? { recent: recentUses(all.qty, all.at, clock, roleBounds) }
+          : u.uses > 0
+            ? { recent: recentUses(recentQty, recentAt, clock, roleBounds) }
+            : {}),
+      },
+    ];
+  });
+  // a cibo logged only on its marche: its own row has no line, its «Di solito» has them all
+  for (const [itemId, all] of whole)
+    rows.push({
+      itemId,
+      productId: null,
+      uses: 0,
+      all: 0,
+      last: null,
+      lastQty: all.qty[0] ?? null,
+      recent: recentUses(all.qty, all.at, clock, roleBounds),
+    });
+  return foodChoices(items, values, rows, prices);
 }
 
 /**
@@ -313,7 +330,7 @@ export async function readFoodFormats(
 }
 
 /** These packs' purchases, as `formatPrices` reads them (core/food/cost). */
-const purchasesOf = (db: Db, owner: Owner, ids: readonly string[]) =>
+export const purchasesOf = (db: Db, owner: Owner, ids: readonly string[]) =>
   db
     .select({
       formatId: priceObservations.formatId,
@@ -368,7 +385,9 @@ export async function readPacks(
         eq(catalogItems.catalog, "format"),
         isNull(catalogItems.deletedAt),
       ),
-    );
+    )
+    // in the order made, as the marche: «the first inserted» breaks a tie (§130, Q-302 (a))
+    .orderBy(asc(catalogItems.createdAt), asc(catalogItems.id));
   if (rows.length === 0) return new Map();
   // its size, its barcode and its own label's numbers in one read (W-40; FD-01, FD-03)
   const vals = await itemValues(
@@ -641,10 +660,7 @@ export async function readIntakeDays(
   const rows = await db
     .select({ itemId: entryLines.itemId, day: entries.day, n: times })
     .from(entryLines)
-    .innerJoin(
-      entries,
-      and(eq(entries.id, entryLines.entryId), eq(entries.userId, entryLines.userId)),
-    )
+    .innerJoin(entries, LINE_VOCE)
     .where(
       and(
         ownedBy(entryLines, owner),
@@ -670,6 +686,21 @@ export async function readIntakeUses(
   for (const d of await readIntakeDays(db, owner, since))
     uses.set(d.itemId, (uses.get(d.itemId) ?? 0) + d.n);
   return uses;
+}
+
+/**
+ * A choice's values per 100 on one of its packs: the pack's own label over the marca's (FD-01)
+ * and the pack's own price when it has purchases (FD-82); with no pack, the choice's own.
+ */
+export function packed(
+  c: Pick<FoodChoice, "per100">,
+  pack?: Pick<Pack, "values">,
+  price?: { toFixed: (digits: number) => string },
+): Record<string, string> {
+  const per100: Record<string, string> = { ...c.per100 };
+  for (const [f, v] of Object.entries(pack?.values ?? {})) per100[f] = String(v);
+  if (pack && price) per100[PRICE_FIELD] = price.toFixed(2);
+  return per100;
 }
 
 /**
@@ -701,16 +732,18 @@ export async function lineOnBrand(
   if (!c || !c.foodId) return null;
   const done = cooked ? choices.find((x) => x.key === c.foodId)?.cooked : undefined;
   if (cooked && !done) return null;
-  const per100: Record<string, string> = { ...c.per100 };
+  let per100: Record<string, string> = { ...c.per100 };
   if (format !== null) {
     if (!c.productId) return null;
     const pack = (await readPacks(db, owner))
       .get(c.productId)
       ?.find((p) => p.id === format);
     if (!pack) return null;
-    for (const [f, v] of Object.entries(pack.values ?? {})) per100[f] = String(v);
-    const price = formatPrices(await purchasesOf(db, owner, [format]), day).get(format);
-    if (price) per100[PRICE_FIELD] = price.toFixed(2);
+    per100 = packed(
+      c,
+      pack,
+      formatPrices(await purchasesOf(db, owner, [format]), day).get(format),
+    );
   }
   return {
     itemId: c.foodId,
