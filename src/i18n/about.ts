@@ -1,0 +1,278 @@
+/**
+ * i18n/about.ts — what each declared thing is and what it changes in the app, said once (Q-304 (a),
+ * Q-316 (a); change 2026-12-04-stato §4): «cos'è · cosa tocca». One entry per thing the code
+ * declares — a food gruppo, a nutrient, later the stati, the esercizio values, the tipi and voci —
+ * keyed `<family>:<key>`. `about.test.ts` lists every declared thing; one with no text stands in
+ * `about-baseline.json`, which only shrinks. The voto criteria are said in `judgements.ts`.
+ * `touches` names only what the code reads (checked 4 Dec: `core/food/score.ts`,
+ * `features/day/score.ts`, `features/day/nutrients.ts`, `core/day/read.ts`).
+ */
+export type About = {
+  /** Cos'è: one sentence. */
+  what: string;
+  /** Cosa tocca: where the app uses it. */
+  touches: string;
+  /** Where the words come from. */
+  source?: string;
+};
+
+/** A gruppo picks the cibo's drawing (`DRAWING_FIELDS`) and counts in a pasto's «Varietà». */
+const GROUP_TOUCHES =
+  "Il disegno del cibo e la «Varietà» del pasto, quando porta almeno il 10 % delle sue kcal.";
+const FOODEX2 = "EFSA FoodEx2, livello 1, raggruppato";
+const group = (what: string, touches = GROUP_TOUCHES): About => ({
+  what,
+  touches,
+  source: FOODEX2,
+});
+
+const GROUPS: Record<string, About> = {
+  meat: group("Carni di animali terrestri, fresche o lavorate, salumi compresi."),
+  fish: group("Pesci, molluschi e crostacei, freschi, surgelati o in scatola."),
+  eggs: group("Uova, e i piatti in cui l'uovo è l'ingrediente principale."),
+  dairy: group("Latte, yogurt, formaggi e gli altri derivati del latte."),
+  legumes: group(
+    "Semi secchi di leguminose: ceci, fagioli, lenticchie, piselli; la soia a parte.",
+  ),
+  soy: group("Soia e i suoi derivati: tofu, tempeh, bevanda di soia."),
+  grains_whole: group(
+    "Cereali con tutto il chicco, crusca e germe: pasta e pane integrali, avena, riso integrale.",
+  ),
+  grains_refined: group(
+    "Cereali senza crusca e germe: pasta, pane e riso bianchi, farina 00.",
+  ),
+  tubers: group("Patate e gli altri tuberi ricchi di amido."),
+  veg: group("Ortaggi, verdure a foglia e funghi."),
+  fruit: group("Frutta fresca, surgelata o essiccata."),
+  nuts: group(
+    "Frutta a guscio e semi oleosi, e le loro creme: noci, mandorle, arachidi, sesamo.",
+  ),
+  oils: group("Oli, burro e gli altri grassi da condimento."),
+  sweets: group("Zucchero, miele, dolciumi, biscotti e dolci."),
+  drinks: group("Bevande: acqua, caffè, tè, succhi, bibite."),
+  supplements: group("Integratori: proteine in polvere, creatina, vitamine in dose."),
+  herbs: group(
+    "Erbe aromatiche e spezie, in piccole quantità.",
+    "Il disegno del cibo; da solo non ha un voto. Nella «Varietà» conta solo oltre il 10 % delle kcal.",
+  ),
+  sauces: group("Salse e condimenti pronti: passata, pesto, maionese, ketchup."),
+};
+
+const LABEL = "Reg. UE 1169/2011 (etichetta)";
+const DAY_BAR = "la sua barra nel giorno";
+
+const BASE: Record<string, About> = {
+  kcal: {
+    what: "L'energia, per 100 g.",
+    touches:
+      "La «Porzione» del pasto e il bersaglio del giorno; il voto misura tutto il resto ogni 100 kcal.",
+    source: LABEL,
+  },
+  protein: {
+    what: "Le proteine, per 100 g.",
+    touches: `«Densità di nutrienti» (pesate per qualità), «Sazietà», «Porzione», ${DAY_BAR}.`,
+    source: "FAO 2013 (DIAAS)",
+  },
+  carbs: {
+    what: "I carboidrati disponibili, per 100 g: la fibra è a parte.",
+    touches: `«Qualità dei carboidrati» (grammi per grammo di fibra), ${DAY_BAR}.`,
+    source: LABEL,
+  },
+  sugars: {
+    what: "Tutti gli zuccheri, per 100 g: liberi e naturali insieme.",
+    touches:
+      "La sua barra nel giorno; il voto conta solo i liberi (i tipi dei carboidrati).",
+    source: LABEL,
+  },
+  fat: {
+    what: "I grassi totali, per 100 g.",
+    touches: `«Qualità dei grassi» (dai suoi tipi), ${DAY_BAR}.`,
+    source: LABEL,
+  },
+  saturatedFat: {
+    what: "I grassi saturi, per 100 g.",
+    touches: `«Limiti rispettati» del pasto, ${DAY_BAR}.`,
+    source: "OMS 2023: meno del 10 % delle kcal",
+  },
+  fibre: {
+    what: "La fibra alimentare, per 100 g.",
+    touches: `«Densità di nutrienti», «Sazietà», «Qualità dei carboidrati», ${DAY_BAR}.`,
+    source: "EFSA 2010: 25 g al giorno",
+  },
+  salt: {
+    what: "Il sale, per 100 g: il sodio per 2,5.",
+    touches: `«Limiti rispettati» del pasto (come sodio), ${DAY_BAR}.`,
+    source: "OMS 2012: meno di 5 g al giorno",
+  },
+  nova: {
+    what: "Quanto è trasformato: da 1, non trasformato, a 4, ultra-trasformato.",
+    touches: "Si vede accanto al pasto; non conta nel voto.",
+    source: "Monteiro 2019 (NOVA)",
+  },
+};
+
+const FAO = "FAO 2013 (DIAAS)";
+const CARBS_Q = "«Qualità dei carboidrati»";
+const FAT_Q = "«Qualità dei grassi»: insaturi contro saturi, almeno 2 a 1";
+const FIBRE_PART = "Una parte della barra della fibra del giorno.";
+
+const KINDS: Record<string, About> = {
+  protein_high: {
+    what: "Proteine di qualità alta, DIAAS 100 o più: uova, latte, carne, pesce.",
+    touches: "Contano per intero nella «Densità di nutrienti».",
+    source: FAO,
+  },
+  protein_medium: {
+    what: "Proteine di qualità media, DIAAS 75–99: soia, ceci, piselli.",
+    touches: "Contano all'80 % nella «Densità di nutrienti».",
+    source: FAO,
+  },
+  protein_low: {
+    what: "Proteine di qualità bassa, DIAAS sotto 75: cereali, frutta secca.",
+    touches: "Contano al 60 % nella «Densità di nutrienti».",
+    source: FAO,
+  },
+  carbs_whole: {
+    what: "Amidi di cereali integrali e di cibi non raffinati.",
+    touches: `${CARBS_Q}: la parte buona, piena da tre quarti dei carboidrati.`,
+    source: "kinds.md; FoodEx2",
+  },
+  carbs_refined: {
+    what: "Amidi di cereali raffinati: pane, pasta, riso bianchi.",
+    touches: `${CARBS_Q}: abbassano la parte buona.`,
+    source: "kinds.md; FoodEx2",
+  },
+  carbs_intrinsic: {
+    what: "Zuccheri dentro il cibo intero: frutta, verdura, e quelli del latte.",
+    touches: `${CARBS_Q}: contano come parte buona; non sono un limite.`,
+    source: "OMS 2015",
+  },
+  carbs_free: {
+    what: "Zuccheri liberi: quelli aggiunti, più miele, sciroppi e succhi.",
+    touches: "«Limiti rispettati»: meno del 10 % delle kcal del giorno.",
+    source: "OMS 2015",
+  },
+  fat_mufa: {
+    what: "Grassi monoinsaturi: olio d'oliva, avocado, frutta secca.",
+    touches: FAT_Q + ".",
+    source: "AHA",
+  },
+  fat_pufa6: {
+    what: "Grassi polinsaturi omega-6: oli di semi, noci.",
+    touches: FAT_Q + "; una sua fascia nel giorno.",
+    source: "AHA; EFSA 2010",
+  },
+  fat_n3: {
+    what: "Omega-3: ALA da semi e noci, EPA e DHA dal pesce.",
+    touches: `«Densità di nutrienti», ${FAT_Q}; una sua fascia nel giorno.`,
+    source: "EFSA 2010: ALA 0,5 % delle kcal",
+  },
+  fat_sfa: {
+    what: "Grassi saturi, come tipo dei grassi.",
+    touches: FAT_Q + ": il lato da tenere basso.",
+    source: "AHA",
+  },
+  fat_trans: {
+    what: "Grassi trans: industriali, da oli parzialmente idrogenati, e naturali di latte e carne.",
+    touches: "«Limiti rispettati»; una sua fascia nel giorno: il meno possibile.",
+    source: "OMS 2023: sotto l'1 % delle kcal",
+  },
+  fibre_insoluble: {
+    what: "Fibra insolubile: crusca, bucce, verdure. Dà volume, regola l'intestino.",
+    touches: FIBRE_PART,
+    source: "EFSA 2010",
+  },
+  fibre_resistant: {
+    what: "Amido resistente: arriva al colon; pasta e patate cotte e raffreddate, legumi.",
+    touches: FIBRE_PART,
+    source: "EFSA 2010",
+  },
+  fibre_betaglucan: {
+    what: "Beta-glucani: fibra solubile di avena e orzo; abbassa il colesterolo LDL.",
+    touches: FIBRE_PART,
+    source: "EFSA 2011: 3 g al giorno",
+  },
+  fibre_pectin: {
+    what: "Pectina: fibra solubile della frutta, mele e agrumi; forma un gel.",
+    touches: FIBRE_PART,
+    source: "EFSA 2010",
+  },
+  fibre_inulin: {
+    what: "Inulina e FOS: fibra prebiotica di cicoria, carciofi, cipolla.",
+    touches:
+      "Una parte della barra della fibra; una sua fascia nel giorno, perché troppa gonfia.",
+    source: "EFSA 2010",
+  },
+  fibre_gos: {
+    what: "GOS, galatto-oligosaccaridi: fibra prebiotica dei legumi.",
+    touches: FIBRE_PART,
+    source: "EFSA 2010",
+  },
+};
+
+const DRV = "EFSA, valori di riferimento (DRV)";
+/** `DENSITY_MICROS` in `core/food/score.ts`: they count in the voto as well as in the day. */
+const DENSE = "«Densità di nutrienti» del pasto e il cielo dei micro del giorno.";
+const SKY = "Il cielo dei micro del giorno.";
+const micro = (what: string, touches = DENSE): About => ({ what, touches, source: DRV });
+
+const MICROS: Record<string, About> = {
+  vitA: micro(
+    "Vitamina A: vista, pelle, difese. Fegato, latticini; carote e verdure arancioni.",
+  ),
+  vitC: micro(
+    "Vitamina C: difese, collagene, aiuta il ferro dei vegetali. Agrumi, peperoni, kiwi; la cottura ne toglie.",
+  ),
+  vitD: micro(
+    "Vitamina D: ossa e muscoli. Viene soprattutto dal sole; nel cibo, pesce grasso e uova.",
+  ),
+  b12: micro("Vitamina B12: sangue e nervi. Solo da cibi animali o integratori.", SKY),
+  folate: micro("Folati (B9): la formazione delle cellule. Verdure a foglia, legumi."),
+  ca: micro("Calcio: ossa e muscoli. Latticini, acque calciche, verdure a foglia."),
+  fe: micro("Ferro: porta l'ossigeno. Carne, legumi; dai vegetali se ne assorbe meno."),
+  mg: micro(
+    "Magnesio: muscoli, nervi, energia. Frutta secca, cereali integrali, legumi.",
+  ),
+  k: micro("Potassio: pressione e muscoli. Patate, legumi, frutta, verdura."),
+  na: micro(
+    "Sodio: l'equilibrio dei liquidi. Quasi tutto viene dal sale.",
+    "Il cielo dei micro del giorno; nel voto del pasto il sodio si legge dal sale.",
+  ),
+  i: micro("Iodio: la tiroide. Sale iodato, pesce, latticini.", SKY),
+  se: micro(
+    "Selenio: difese antiossidanti, tiroide. Pesce, uova, noci del Brasile.",
+    SKY,
+  ),
+};
+
+const COMPOUNDS: Record<string, About> = {
+  caffeine: {
+    what: "Caffeina, per 100 g: caffè, tè, energy drink.",
+    touches:
+      "La sua barra nel giorno: al massimo 400 mg al giorno e 200 mg per volta; l'ultima dose lontana dal sonno.",
+    source: "EFSA 2015; Gardiner 2023",
+  },
+  creatine: {
+    what: "Creatina, per 100 g: integratore, carne, pesce.",
+    touches:
+      "Le riserve del muscolo giorno per giorno: piene in 3–4 settimane a 3–5 g al giorno.",
+    source: "Hultman 1996; ISSN 2017",
+  },
+  taurine: {
+    what: "Taurina, per 100 g: energy drink, carne, pesce.",
+    touches: "La sua barra nel giorno: al massimo 3 g al giorno.",
+    source: "Shao e Hathcock 2008; EFSA 2009",
+  },
+};
+
+const keyed = (family: string, texts: Record<string, About>) =>
+  Object.entries(texts).map(([k, a]) => [family + ":" + k, a] as const);
+
+/** Every text, by `<family>:<key>`. */
+export const ABOUT: Readonly<Record<string, About>> = Object.fromEntries([
+  ...keyed("group", GROUPS),
+  ...keyed("nutrient", { ...BASE, ...KINDS, ...MICROS, ...COMPOUNDS }),
+]);
+
+export const aboutOf = (family: string, key: string): About | undefined =>
+  ABOUT[family + ":" + key];
