@@ -28,6 +28,7 @@ import {
   type PlanAction,
   RowVoto,
   type ChoiceOption,
+  brandTint,
 } from "@lifeos/kit";
 import { LINE_TYPES, rankNow, thingFacts, type Thing } from "@/core/things/things";
 import { mealPlan } from "@/features/box/meal";
@@ -182,17 +183,24 @@ export function EntryRow({
     const cibo = e.item;
     const pick = (p: string | null, f: string | null) => (p ?? "") + "|" + (f ?? "");
     const value = pick(e.product, e.pack);
-    // Q-292 (a): only marca · confezione, each its price and its marca's voto; a bare marca
-    // only where it is this riga's own (what he logged is never hidden, proposal §13)
+    // Q-292 (a): only marca · confezione, each the Elenco's own tile (its marca's colour, a
+    // lighter shade per confezione, the order of the marche's ids as there) with its price and its
+    // marca's voto; a bare marca only where it is this riga's own (proposal §13)
+    const order = ms.map((m) => m.id).sort();
     const options: ChoiceOption[] = [
-      { value: pick(null, null), label: food.meal.ingredients.noBrand },
+      // the cibo's own values: the same tile, no marca's colour
+      {
+        value: pick(null, null),
+        label: food.meal.ingredients.noBrand,
+        tint: "var(--muted)",
+      },
       ...ms.flatMap((m) => [
         ...(pick(m.id, null) === value
           ? [
               {
                 value,
                 label: m.name,
-                glyph: { ui: "brands" },
+                tint: brandTint(order.indexOf(m.id)),
                 ...(m.score ? { score: m.score } : {}),
               },
             ]
@@ -202,21 +210,21 @@ export function EntryRow({
           const perKg = k.cents && k.size ? (k.cents * 10) / k.size : null;
           return {
             value: pick(m.id, k.id),
-            label: m.name + " · " + k.name,
-            // the marca on the first line, the confezione with its price on the second (rule 04)
-            head: m.name,
-            sub:
-              k.name +
-              (k.cents ? " · " + F.num(k.cents / 100, "€") : "") +
-              (perKg === null
-                ? ""
-                : " · " + F.num(perKg, "€") + "/" + (e.unit === "ml" ? "l" : "kg")),
-            glyph: { ui: "packs" },
+            // the size first: a cut name still tells two confezioni apart
+            label: k.name + " · " + m.name,
+            tint: brandTint(order.indexOf(m.id), "confezione"),
+            ...(k.cents || perKg !== null
+              ? {
+                  sub: [
+                    ...(k.cents ? [F.num(k.cents / 100, "€")] : []),
+                    ...(perKg === null
+                      ? []
+                      : [F.num(perKg, "€") + "/" + (e.unit === "ml" ? "l" : "kg")]),
+                  ].join(" · "),
+                }
+              : {}),
             ...(m.score ? { score: m.score } : {}),
-            values: {
-              perKg: perKg,
-              voto: m.score?.value ?? null,
-            },
+            values: { perKg, voto: m.score?.value ?? null },
           };
         }),
       ]),

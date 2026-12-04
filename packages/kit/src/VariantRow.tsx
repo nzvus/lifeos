@@ -38,7 +38,7 @@ export type VariantTile = {
 };
 
 /** One variant's tile: a tap picks it, a hold renames it (`HoldHead`'s way, his §241 (e)). */
-function VariantChip({
+export function VariantChip({
   v,
   on,
   onPick,
@@ -47,7 +47,7 @@ function VariantChip({
   v: VariantTile;
   on: boolean;
   onPick: () => void;
-  renameLabel: string;
+  renameLabel?: string;
 }) {
   const [editing, setEditing] = useState(false);
   const { holding, handlers } = useHold(
@@ -70,7 +70,7 @@ function VariantChip({
         className="k-kinnew k-variantname"
         type="text"
         defaultValue={v.label}
-        aria-label={renameLabel}
+        aria-label={renameLabel ?? v.label}
         onFocus={(e) => e.currentTarget.select()}
         {...field}
       />

@@ -56,7 +56,11 @@ export function AddThings({
         type: t.type,
         ...thingFacts(t, rankAt, pins),
         thing: t,
-        node: <Box entry={t.entry} density="row" rail={false} />,
+        // the Elenco's shut row (Q-291 (a), his 4 Dec «usa lo stesso codice»): the props
+        // `PlanBox` gives its `ThingBox` shut — bands, the icon tile — with no toggle: a tap logs
+        node: (
+          <Box entry={t.entry} density="row" rail={false} lead="shut" bands doors={[]} />
+        ),
       })),
     [things, rankAt, pins],
   );

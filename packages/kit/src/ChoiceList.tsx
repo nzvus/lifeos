@@ -13,18 +13,19 @@ import { RowVoto } from "./Box";
 import { collect, type Way } from "./collection";
 import { pickSort } from "./Collection";
 import type { FieldOption } from "./Field";
-import { Glyph } from "./Glyph";
-import type { GlyphOf } from "./glyph";
 import { List } from "./List";
+import { VariantChip } from "./VariantRow";
 import type { CriteriaData } from "./Voto";
 import { WORDS } from "./words";
 
 /** An option as the app's tile (Q-292 (a)): its icon, its word, its price, its voto. */
 export type ChoiceOption = FieldOption & {
-  glyph?: GlyphOf;
-  /** Its tile's first line when not its whole label (a marca over «800 g · 1,12 €»). */
-  head?: string;
-  /** Its voto, drawn small at the tile's end as a riga's (VIS-43). */
+  /**
+   * Its marca's colour (`brandTint`): drawn as the Elenco's own marca / confezione tile
+   * (`VariantChip`, his 4 Dec «perché non usi lo stesso codice?»), its `sub` the tile's meta.
+   */
+  tint?: string;
+  /** Its voto, in the riga's own voto cell beside the tile (Q-184 (a), his «B» 4 Dec). */
   score?: CriteriaData;
   /** Its numbers for the band's keys (€/kg, voto); null when it has none: last. */
   values?: Readonly<Record<string, number | null>>;
@@ -164,6 +165,23 @@ export function ChoiceList({
       <List key={query + "|" + by?.sort + by?.way} label={label} gap={1}>
         {rows.map((o) => {
           const on = o.value === value;
+          if (o.tint)
+            // the Elenco's tile, then the riga's voto cell: two pieces he approved, no lookalike
+            return (
+              <span key={o.value} className="k-itable voted k-kinrow variants k-choicerow">
+                <VariantChip
+                  v={{
+                    key: o.value,
+                    label: o.label,
+                    tint: o.tint,
+                    ...(o.sub ? { meta: o.sub } : {}),
+                  }}
+                  on={on}
+                  onPick={() => void pick(o.value)}
+                />
+                <span className="k-ivoto">{o.score && <RowVoto score={o.score} />}</span>
+              </span>
+            );
           return (
             <button
               key={o.value}
@@ -173,25 +191,8 @@ export function ChoiceList({
               disabled={busy}
               onClick={() => void pick(o.value)}
             >
-              {o.glyph && <Glyph of={o.glyph} decorative />}
-              {o.glyph || o.score ? (
-                // a thing's tile (Q-292 (a)): its name, its price a second line under it
-                <span className="k-choicetext">
-                  <span className="k-choicename">{o.head ?? o.label}</span>
-                  {o.sub && <span className="k-choicesub">{o.sub}</span>}
-                </span>
-              ) : (
-                <>
-                  {o.label}
-                  {o.sub && <span className="k-choicesub">{o.sub}</span>}
-                </>
-              )}
-              {o.score && (
-                // the riga's voto cell (Q-184 (a)): the skyline behind, its number over it
-                <span className="k-choicevoto">
-                  <RowVoto score={o.score} />
-                </span>
-              )}
+              {o.label}
+              {o.sub && <span className="k-choicesub">{o.sub}</span>}
             </button>
           );
         })}

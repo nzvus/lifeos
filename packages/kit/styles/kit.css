@@ -4618,44 +4618,23 @@ button.k-link {
   color: var(--muted);
   font-weight: 500;
 }
-/* Q-292 (a): a thing's tile — icon · name over its price · voto */
-.k-choicetext {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
+/* a marca's option (his 4 Dec): the Elenco's tile (`VariantChip`) and the riga's voto cell, one row */
+.k-itable.k-choicerow {
+  flex-direction: row;
+  gap: var(--space-row);
+  align-items: stretch;
+}
+/* one column of tiles: every tile the same width, every voto in one 52 px column (the riga's) */
+.k-box.bands .k-kinrow.variants.k-choicerow > .k-variant,
+.k-kinrow.variants.k-choicerow > .k-variant {
+  flex: 1 1 0;
   min-width: 0;
-  gap: 2px;
-  padding-block: var(--sp-1);
 }
-.k-choicetext > .k-choicesub {
-  margin-inline-start: 0;
-  font-family: var(--font-body);
-  font-size: var(--fs-b2);
-  line-height: var(--lh-b2);
-}
-.k-choicevoto {
-  position: relative;
-  flex: none;
-  align-self: stretch;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.k-box.bands .k-kinrow.variants.k-choicerow > .k-ivoto,
+.k-kinrow.variants.k-choicerow > .k-ivoto {
+  flex: 0 0 52px;
   width: 52px;
-  margin-block: calc(-1 * var(--sp-1));
-  overflow: hidden;
   border-radius: var(--r-control);
-}
-.k-choicevoto > .k-sky.mini {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  gap: 1px;
-  opacity: 0.45;
-}
-.k-choicevoto > .k-vn {
-  position: relative;
-  text-shadow: 0 0 3px var(--sheet);
 }
 /* on the marked tile (ink on light) its price keeps the tile's ink */
 .k-chip.on .k-choicesub {

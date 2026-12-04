@@ -239,6 +239,17 @@ Taken as written in BACKLOG («Done», 4 Dec); **Q-293 stays asked** (his data: 
   goes into Q-293's migration, run by his «migrate v2», dumped first.
 Undo: write (b) or (c) under this line before the slice that builds it; after, `git revert` it.
 
+**His words on round W-60, 4 Dec (chat; verbatim, whole):** «ancora...ma sono diversi, non sono come
+nell'elenco... perché non usi lo stesso codice?» · «non vedi che é completamente diverso?» · «allora,
+va bene B». **Refused 4 Dec:** A (the add's rows) and C (the marca's tiles) — drawn with the plain
+`Box` and a lookalike tile, not the Elenco's own piece. **Approved:** B (a pasto's search in the
+riga's three cells). **Read as (Claude):** the Elenco draws a cibo with `FoodPlanBox`, a pasto with
+`MealBox`, both the kit's `PlanBox` shut (tiles: icon · name · the key's number · voto, the macro
+bar under it); the round drew `Box` (a flat line). The cause: a lookalike built instead of the
+piece he named (design.md 4: «reuses that piece's own component, never a lookalike»). Next: A
+redrawn with the Elenco's own row code, shared by both places; C with the Elenco's marca and
+confezione tiles.
+
 ## 8. Not in this change
 The rail (time), the charts' series, a voto's criteria, the forms (Q-178), the gym's screen
 (W-34), Andamento and Obiettivi's pinned series (step 9; they read the preferito once built).
