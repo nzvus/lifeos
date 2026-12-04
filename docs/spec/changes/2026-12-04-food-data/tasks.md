@@ -70,7 +70,13 @@
    unchanged; the old composer and `/aggiungi/*` (obsolete, W-42): untouched. Taken off his
    screen: nothing.
 3c. [ ] W-80: his own choice per thing (preferito · disusato · none) wins over the rule; the
-   hold sets it; a column — in task 5's migration.
+   hold sets it; a new table with the hold's tiles, after their round (proposal §8), not 0013.
 5. [ ] Q-302 (a) with Q-311: one migration (the gaps, the receipts' prices), dry-run on his newest
    export, its own PR, he runs «migrate v2».
+   - [x] the premise recounted (proposal §8, 4 Dec): definitions written in `q302/gaps.py`; on
+     the 4 Dec export 72 pasto ingredients and 280 righe filled, the rest named; asked Q-317.
+   - [x] the SQL and its dry-run (proposal §8): `drizzle/0013_data_repair_gaps.sql`, the fills,
+     Q-317 (a) (a), 106 receipt prices; test in `data-repair.test.ts`.
+   - [x] the receipts' letters (W-78) that name an existing confezione: A, C, G, I, J, L (§8).
+   - [ ] his «migrate v2»; then B, H, K when their grams are known (a later migration).
 6. [ ] Archive: the delta into `model.md`, `patterns.md`, `product.md`.

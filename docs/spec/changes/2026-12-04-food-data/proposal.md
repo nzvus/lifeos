@@ -508,6 +508,79 @@ change is undone by typing the old number; (4) the page shows the section betwee
 tipi» and «Il tempo», far from the Elenco it changes — left: his words asked for Impostazioni;
 (5) a window over 28 days makes the star slower to follow a new habit — his to choose.
 
+## §8 Q-302 (a), the gaps' premise recounted (4 Dec, «yc»)
+
+**Why:** the handoff's step 1: W-65's counts were made inline (30 Nov export) and the saved
+`gaps.py` did not give them back (93 · 77 against 65 · 51). Recounted with written definitions
+before any SQL (memory `check-premise-on-export`). Tools: `LIFEOS/review/2026-12-04/q302/gaps.py`
+(the old one kept as `gaps-v1.py`), `variants.py` (which definition gives which number).
+
+**Where W-65's numbers came from:** live pasti only give 65 ingredients (49 without a
+confezione, W-65 said 51); the righe without a marca are 332 (W-65: 236 + 17 + 82 = 335). The
+small gaps were not chased further: the definitions below are settled on purpose instead.
+
+**Definitions (Claude's, «yc»; undo: change them in `gaps.py` before the SQL):**
+- *pasti*: every pasto not deleted, **live and archived** (an archived one can come back:
+  `disusati/list.py`'s rule); its cibo not deleted.
+- *righe*: every riga of a voce not deleted, done and planned, of a cibo not deleted.
+- *one answer* (filled): the cibo's only live marca, or the only one he ever used (done righe);
+  then the confezione the same way under it; a marca with no confezione is filled alone.
+  Two used, or several and none used: **his pick**, never guessed (Q-302 (a)).
+
+**Counted on his 4 Dec export** (`lifeos-2026-12-04-1357.json`, every row read):
+- pasto ingredients: 93, 77 without a confezione — **72 filled**, 5 left: 3 Gnocchi di patate
+  (Nonna Mia: «gnocchetti» 500 g used 15 times, «gnocchi» 1 kg 13 times), Tahina in «Purè»
+  and Acqua in «Lamponi, biscotti» (archived), both with no marca (W-68: Tahina waits for its
+  price; Acqua stays without, Q-302 (a)).
+- righe without a marca: 379 (all done) — **280 filled** (236 only marca + only confezione,
+  29 only confezione used, 15 only marca used), 99 left: Capsula Lavazza 35, Acqua 32, Tahina
+  12 (no marca: Lavazza and Tahina wait for his prices, W-66, W-68), Noci 12, Gnocchi 3, and
+  4 rare ones on the delete list (W-68: wings 2, mozzarella, sformato, filone).
+- **Noci, settled by his receipts:** two marche, neither ever picked (Fruttabella 500 g,
+  Alesto 200 g); his receipts show «NOCI SGUSCIATE» 2,65 € at Lidl Milano on 19 and 29 Nov,
+  matched to Alesto 200 g (`receipts/matches.json`); his 12 righe run from 20 Nov to 3 Dec,
+  all after the first purchase → Q-317's pick.
+
+**Asked:** Q-317 (the Noci and the Gnocchi, the only picks left). Next: the SQL (the 352 fills,
+Q-311's prices, task 3c's column), a dry-run on the 4 Dec export, its own PR, his «migrate v2».
+
+**His «yc» → Q-317 (a) (a).** Checked against W-78 (D) («prendi quelli da 1 kg grossi»): that
+answer named the confezione of the receipts' «GNOCCHI» lines (about 1 €), not his righe; his
+receipts of Oct–Nov hold 18 packs of «gnocchetti» and 2 of the 1 kg, and the 3 righe (7, 21, 24
+Nov) all follow a «gnocchetti» purchase — the pick stands.
+
+**Built 4 Dec: `drizzle/0013_data_repair_gaps.sql`** (data only, idempotent; test in
+`core/db/data-repair.test.ts` citing Q-302, Q-317, Q-311). **Dry-run on his 4 Dec export**
+(loaded with main's code in a worktree, then only 0013 applied, as «migrate v2» will; loader kept as
+`q302/dry-load.ts`), run twice, the second changing nothing: righe without a marca 379 → 84
+(Lavazza 35, Acqua 32, Tahina 12, the 5 rare ones: exactly those left on purpose); pasto
+ingredients without a confezione 77 → 2 (Tahina, Acqua); prices 93 → 199 (106 new; 12 already
+stored the same day at the same price); riga values 24.563 → 24.563 (no number of his days moves).
+**Caught by the dry-run:** Nonna Mia has 40 righe without a confezione, not 3 — the older ones
+0012 left on purpose (both confezioni used then); the first SQL would have set all 40 to
+«gnocchetti»; it now touches only the righe this migration gives a marca.
+**Not in it, and why:** the prices of Passata Italiamo (8) and Gusto Pronto farro (1) — their
+confezione has no size, so a price per 100 g cannot be read (PRD-22: the grams from the label
+first); the receipts' letters that make or rename things (B Lidl tonno, G/H the XXL confezioni,
+K Esselunga pesto, L the crema's marca) and those that pick a price among several (A, C, D, I, J)
+— the next slice of this PR, each from W-78's answer; the 4 «da controllare» (Q-311 (a)).
+**W-80's column (task 3c), decided by Claude («yc»):** not in this migration. His hand's tiles are
+a look he has not seen (task 3b's last box); the stored choice is made with them, as a **new
+table** (safe in any merge order, memory `migration-merge-order`), not a column on
+`catalog_items`. Undo: write «column in 0013» here before «migrate v2».
+
+**The receipts' letters, added to 0013 (his «yc», 4 Dec; W-78 as read in §3):** A the 2,49 € egg
+line → Uova · Naturelle · 300 g; C the ten «CIOCC. FONDENTE» days → the 50 % (1,29 € in Aug–Sep,
+0,85 € since 25 Sep); G «CAROTE» 1,19 € on 19 Nov → the 1.250 g pack; I 4,99 € on 4 Nov →
+«carne italiana» 500 g; J the caffeine-free Coca-Cola Zero, 1,95 € at Esselunga on 10 Nov → his
+1,5 l (the two Lidl prices 2,49 and 3,69 € stay out: over 30 % from the app's, likely another
+pack — Q-311 (a)); L the crema's marca «marca non indicata» → «Esselunga», 4,69 € on 10 Nov
+(«marca non indicata» is only a default name in the code, `brand-of.ts`: nothing reads it).
+Not written: B, H, K — no grams for the can, the XXL, the pesto (BACKLOG «Waiting for you»); D,
+E, F — nothing to write. **Dry-run again** (same export, `q302/dry-apply.ts`), twice: prices
+93 → 214 (106 + 15; the letters' confezioni +16, one of them Uova's 4 Nov price from part 3), the
+crema's marca «Esselunga», every other count as above; the second run changed nothing.
+
 ## Not in this change (yet)
 Q-302 (a) the gaps' migration (its own §, his «migrate v2»); the delete list (his numbers).
 
