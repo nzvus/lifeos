@@ -78,5 +78,8 @@
    - [x] the SQL and its dry-run (proposal §8): `drizzle/0013_data_repair_gaps.sql`, the fills,
      Q-317 (a) (a), 106 receipt prices; test in `data-repair.test.ts`.
    - [x] the receipts' letters (W-78) that name an existing confezione: A, C, G, I, J, L (§8).
-   - [ ] his «migrate v2»; then B, H, K when their grams are known (a later migration).
+   - [x] his «migrate v2» (4 Dec, run 47342584654, backup first), #463 merged; **seen** on his
+     14:22 export: righe without marca 84, pasto ingredients without confezione 2, prices 214,
+     the crema's marca «Esselunga».
+   - [ ] B, H, K when their grams are known (a later migration).
 6. [ ] Archive: the delta into `model.md`, `patterns.md`, `product.md`.
