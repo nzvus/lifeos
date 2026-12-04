@@ -111,6 +111,20 @@ export function rankNow<T extends Pick<Thing, "key" | "name" | "uses">>(
     .map((x) => x.t);
 }
 
+/**
+ * A thing's facts for the one collection (MOD-66): its uses, its days near `minute` and at all,
+ * its place among his preferiti — what `rankNow` orders by, given to the kit's engine.
+ */
+export function thingFacts(
+  t: Pick<Thing, "key" | "uses">,
+  minute: number,
+  pins: readonly string[] = [],
+) {
+  const d = daysOf(t, minute);
+  const fav = pins.indexOf(t.key);
+  return { uses: t.uses.length, near: d.near, days: d.all, ...(fav >= 0 ? { fav } : {}) };
+}
+
 /** A kind's newest number in the window read: what one tap logs again (`logThing`). */
 export function lastNumbers(uses: readonly Use[]): Map<string, number> {
   const newest = new Map<string, Use>();

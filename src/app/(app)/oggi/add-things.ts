@@ -7,12 +7,12 @@
  * «Allenati» on Oggi, not here (no repeats). Server only.
  */
 import "server-only";
-import { F } from "@lifeos/kit";
+import { energyStrip, F } from "@lifeos/kit";
 import type { Db } from "@/core/db/db";
 import { DOCK_STEPS, DOCK_WATER } from "@/core/account/dock-row";
 import { addDays, localParts, type IsoDate } from "@/core/engines/time";
 import { readRecipeChoices } from "@/core/food/catalog";
-import { usualQty, type FoodChoice } from "@/core/food/choices";
+import { usualQty, weighed, type FoodChoice } from "@/core/food/choices";
 import type { Owner } from "@/core/identity/owner";
 import { readRoutes } from "@/core/movement/routes";
 import {
@@ -30,7 +30,9 @@ import { kindRows } from "@/features/day/entry-form";
 import { doseWords } from "@/features/day/intake-words";
 import { MODE_WORDS } from "@/features/movement-words";
 import type { AddThing } from "@/features/add/things-view";
+import { foodScore } from "@/features/day/score";
 import { addContext } from "../aggiungi/kinds";
+import { estimatesOf, linesData, mealBox, type MealRefs } from "./elenco/meal-box";
 
 /** The window «Adesso» reads (the replay of 3 Dec, proposal §12). */
 const USE_DAYS = 28;
@@ -45,9 +47,12 @@ export async function readAddThings(
   day: IsoDate,
   choices: readonly FoodChoice[],
   pins: readonly string[],
+  /** What the day page read to judge its righe: each cibo and pasto judged as in the Elenco
+   *  (Q-291 (a), round: no read of its own). */
+  judge?: MealRefs,
 ): Promise<{ things: AddThing[]; pins: string[]; rankAt: number }> {
   const ctx = await addContext(db, owner, day);
-  const things = await readThingsOf(db, owner, { day, choices }, ctx);
+  const things = await readThingsOf(db, owner, { day, choices, judge }, ctx);
   return {
     things,
     pins: pins.map(pinKey),
@@ -58,7 +63,7 @@ export async function readAddThings(
 async function readThingsOf(
   db: Db,
   owner: Owner,
-  at: { day: IsoDate; choices: readonly FoodChoice[] },
+  at: { day: IsoDate; choices: readonly FoodChoice[]; judge?: MealRefs | undefined },
   { kinds, clock, today }: Awaited<ReturnType<typeof addContext>>,
 ): Promise<AddThing[]> {
   // read to today: today's voci give a kind's newest number, never «Adesso»'s days (the replay)
@@ -97,8 +102,42 @@ async function readThingsOf(
     });
     return value;
   };
+  // the Elenco's voto: a cibo per 100 kcal, a pasto per porzione (Q-291 (a); one judge)
+  const j = at.judge;
+  const by = new Map(at.choices.map((c) => [c.key, c]));
+  const foodVoto = (c: FoodChoice) => {
+    if (!j) return undefined;
+    const est = estimatesOf(c, j);
+    return foodScore(
+      weighed(c),
+      est,
+      j.targets,
+      j.micros,
+      est?.["group"],
+      j.weights,
+      j.valueRef,
+    );
+  };
+  // shut, the Elenco's strip per 100 g eaten (library-data `judge`: its label's values, no share)
+  const stripOf = (c: FoodChoice) => {
+    if (!j) return undefined;
+    const own = { ...c };
+    delete own.edible;
+    const s = energyStrip(
+      linesData(
+        [{ key: c.key, quantity: "100" }],
+        new Map(by).set(c.key, own),
+        j,
+        undefined,
+        true,
+      ),
+    );
+    return s.length > 0 ? s : undefined;
+  };
   for (const c of foods) {
     const usual = usualQty(c);
+    const score = foodVoto(c);
+    const strip = c.intake ? undefined : stripOf(c);
     const kcal = c.intake ? null : eaten(c.foodId!, c.name);
     entries.set("item:" + c.foodId, {
       fam: "food",
@@ -111,15 +150,24 @@ async function readThingsOf(
           : usual
             ? { value: F.num(usual.value, c.unit) }
             : {}),
+      ...(score ? { score } : {}),
+      ...(strip ? { strip } : {}),
     });
   }
-  for (const r of recipes)
+  for (const r of recipes) {
+    const box = j ? mealBox(r, by, j) : undefined;
+    const score = box?.score;
+    // shut, the pasto's strip as its MealBox draws it
+    const strip = box ? energyStrip(box.data) : [];
     entries.set("item:" + r.recipeId, {
       fam: "food",
       of: { kind: "meal" },
       title: r.name,
       value: eaten(r.recipeId, r.name) ?? "× 1",
+      ...(score ? { score } : {}),
+      ...(strip.length > 0 ? { strip } : {}),
     });
+  }
   for (const r of routes)
     entries.set("item:" + r.id, {
       fam: "train",

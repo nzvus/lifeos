@@ -6,6 +6,12 @@ export const add = {
     section: "Cerca",
     label: (n: number) => `Cerca tra ${n} cose`,
   },
+  /** The add's sort keys on its band (PAT-110): «Adesso» first. */
+  sorts: [
+    { key: "adesso", label: "Adesso" },
+    { key: "use", label: "Uso" },
+    { key: "name", label: "Nome" },
+  ],
   inPlace: {
     title: "Aggiungi",
     close: "Chiudi l’aggiunta",

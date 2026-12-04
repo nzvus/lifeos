@@ -33,7 +33,7 @@ export {
   type PlanVariant,
 } from "./PlanBox";
 export { ChipRow, type ChipItem } from "./ChipRow";
-export { VariantRow, type VariantTile } from "./VariantRow";
+export { VariantChip, VariantRow, type VariantTile } from "./VariantRow";
 export { FactRow, type Fact } from "./FactRow";
 export {
   Dock,
@@ -133,7 +133,13 @@ export {
   type CollectionRow,
   type Way,
 } from "./collection";
-export { ChoiceList, choiceRows, CHOICE_SEARCH_FROM } from "./ChoiceList";
+export {
+  ChoiceList,
+  choiceRows,
+  CHOICE_SEARCH_FROM,
+  type ChoiceOption,
+  type ChoiceSort,
+} from "./ChoiceList";
 export {
   Collection,
   pickChip,
@@ -197,3 +203,4 @@ export { Why } from "./Why";
 export { Unknown } from "./Unknown";
 export { TimeField } from "./TimeInput";
 export { ClockPicker, dialPick, parseClock, type ClockWords } from "./ClockPicker";
+export { brandTint } from "./brand-tint";

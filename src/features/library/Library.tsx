@@ -10,11 +10,10 @@ import { CRITERION_SOURCES } from "@/features/food/lines-score";
 import { useState } from "react";
 import {
   Box,
-  InfoTile,
-  List as KitList,
+  Collection,
   ListHead,
   MealBox,
-  SortChips,
+  type CollectionPick,
   type PlanAction,
 } from "@lifeos/kit";
 import { useObjectVerbs, type VerbServer } from "@/features/objects/use-object-verbs";
@@ -29,8 +28,14 @@ import { MakeInPlace } from "./MakeInPlace";
 import { mealPlan } from "@/features/box/meal";
 import { at } from "@/features/box/plan";
 import { catalogType } from "@/core/kinds/catalog";
-import { headValue, listRows, type LibraryRow } from "./library";
-import { useSort } from "./use-sort";
+import {
+  firstPick,
+  headValue,
+  collectionRows,
+  SORTS,
+  type LibraryRow,
+  type SortKey,
+} from "./library";
 
 const w = food.meal;
 const W = common.list;
@@ -144,9 +149,10 @@ function List({
     setOpenName(name);
     setQuery(name);
   };
-  const s = useSort(catalogType(TABS[tab].type)!.list.sort);
-  const sort = s.sort;
-  const rows = listRows(lists[tab], query, sort, s.dir);
+  // the type's declared keys (MOD-66); the pick held here: each row's number says the key on
+  const keys = catalogType(TABS[tab].type)!.list.sort;
+  const [pick, setPick] = useState<CollectionPick>(() => firstPick(keys));
+  const sort = pick.sort as SortKey;
   // what «+ Aggiungi un ingrediente» searches (§169): the cibi and their marche, most used first
   const cibi = lists.foods.map((f) => ({ id: f.key, name: f.name, uses: f.uses }));
   // each cibo's marche, for a pasto line's marca held (his §311, Q-51 (a))
@@ -198,191 +204,195 @@ function List({
     );
     return verbs.actions({ ...o, title: r.name, others }, o.verbs);
   };
+  // each row its type's own closed box (PAT-30)
+  const nodeOf = (r: LibraryRow) =>
+    r.meal ? (
+      // A pasto opens in place (PAT-43): the one meal box; its page from the doors' row.
+      <MealBox
+        key={r.key}
+        {...opened(r)}
+        density="row"
+        // a list of one type: no icon in the head (his §178, VIS-30)
+        lead="shut"
+        // the filter between the misure and the voto (his §181, §189)
+        sources={CRITERION_SOURCES}
+        // No foods as a sentence under its name: the bar shows them (his §157, VIS-106).
+        entry={row(tab, r, value(r), false)}
+        data={r.meal.data}
+        {...(() => {
+          const pr = r.meal.ingredients && mealPrice(r.meal.ingredients);
+          return pr ? { price: pr } : {};
+        })()}
+        // «Registra» an icon beside «?» and the trash; «Cambia i cibi» and «Parti da» gone:
+        // its foods change in place, a copy is «+ figlio» (his §167, ADR-0065).
+        actions={[
+          // logged now in one tap, «Annulla» in the toast (PAT-60, Q-178 (a)): no form
+          ...(server.log ? [logAction(r.meal.id, r.name)] : []),
+          // a child is «+ figlio» now (ADR-0065)
+          ...acts(r).filter((a) => a.key !== "startFrom"),
+        ]}
+        words={w.views}
+        {...(server.kin && r.meal.ingredients
+          ? {
+              ingredients: (
+                <MealIngredients
+                  id={r.meal.id}
+                  ingredients={r.meal.ingredients}
+                  cibi={cibi}
+                  server={server.kin}
+                  brandsOf={brandsOf}
+                  said={(undo) => verbs.say(common.states.saved, undo)}
+                />
+              ),
+            }
+          : {})}
+        // its doors and its kin as data, through the one door (PAT-103, PAT-108)
+        {...mealPlan("recipe", {
+          details: r.meal.details,
+          ...(server.kin && !r.meal.estimate
+            ? {
+                bands: at("kin", [
+                  mealKin({
+                    id: r.meal.id,
+                    kin: r.meal.kin,
+                    pasti,
+                    server: server.kin,
+                    onChild: setQuery,
+                    onGo: (name) => {
+                      setQuery(name);
+                      document
+                        .querySelector(
+                          '.k-section[aria-label="Catalogo"] input[type="search"]',
+                        )
+                        ?.scrollIntoView({ block: "start", behavior: "smooth" });
+                    },
+                  }),
+                ]),
+              }
+            : {}),
+        })}
+      />
+    ) : r.exercise ? (
+      // An esercizio opens in place (PAT-30 level 1, Deliver ③): facts, e1RM trend.
+      <ExercisePlanBox
+        key={r.key}
+        {...(r.obj && verbs.rename
+          ? {
+              onRename: (name: string) => verbs.rename!(r.obj!.type, r.obj!.id, name),
+            }
+          : {})}
+        {...(r.obj && verbs.editValue
+          ? {
+              onEdit: (key: string, v: string | number | boolean | null) =>
+                verbs.editValue!(r.obj!.type, r.obj!.id, key, v),
+            }
+          : {})}
+        {...(server.exercise && r.obj
+          ? {
+              onOpen: (sessionId?: string) => server.exercise!.view(r.obj!.id, sessionId),
+            }
+          : {})}
+        r={{ ...r, exercise: r.exercise }}
+        // «ultima …» is its picked session now (VIS-111, his §329): never twice
+        entry={row(tab, r, value(r), false)}
+        actions={acts(r)}
+      />
+    ) : r.food ? (
+      // A cibo opens in place too (PAT-30 level 1, Deliver ③); its marche redraw it (§130).
+      <FoodPlanBox
+        key={r.key}
+        {...opened(r)}
+        r={{ ...r, food: r.food }}
+        {...(server.food && r.foodId
+          ? { onOpen: () => server.food!.view(r.foodId!) }
+          : {})}
+        {...(stamp ? { stamp } : {})}
+        entry={row(tab, r, value(r), !r.products)}
+        value={(values) => value({ ...r, values })}
+        actions={acts(r)}
+        sources={CRITERION_SOURCES}
+        {...(server.brand
+          ? {
+              onAddBrand: server.brand.add,
+              onPack: server.brand,
+              onCode: server.brand,
+            }
+          : {})}
+        {...(verbs.editValue ? { onEdit: verbs.editValue } : {})}
+        {...(verbs.rename
+          ? {
+              onRenameBrand: (id: string, name: string) =>
+                verbs.rename!("product", id, name),
+            }
+          : {})}
+        {...(server.brand?.packPrice
+          ? {
+              onPackPrice: async (formatId: string, euros: number) => {
+                const r = await server.brand!.packPrice!(formatId, euros);
+                if ("refused" in r) return r.refused;
+                // «Annulla»: what that day had, or none
+                verbs.say(
+                  common.states.saved,
+                  () => void server.brand!.packPrice!(formatId, (r.before ?? 0) / 100),
+                );
+                return null;
+              },
+            }
+          : {})}
+        {...(verbs.editValue
+          ? {
+              onGroup: (id: string, g: string) =>
+                verbs.editValue!("food", id, "group", g),
+            }
+          : {})}
+        {...(verbs.editEstimate ? { onEstimate: verbs.editEstimate } : {})}
+      />
+    ) : (
+      <Box key={r.key} density="row" rail={false} entry={row(tab, r, value(r))} />
+    );
   return (
     <section className="k-section g3" aria-label="Catalogo">
-      {server.make && (tab === "foods" || tab === "meals") ? (
-        // the list's actions at its head, with its search (VIS-110, his §233)
-        <MakeInPlace
-          key={"make-" + tab}
-          kind={tab === "foods" ? "cibo" : "pasto"}
-          make={server.make}
-          {...(server.brand ? { lookup: server.brand.lookup } : {})}
-          query={query}
-          onQuery={setQuery}
-          search={W.search}
-          cibi={cibi}
-          onMade={made}
-        />
-      ) : (
-        // not made in place yet (an esercizio): the same head, «+» opens where one is made
-        <ListHead
-          query={query}
-          onQuery={setQuery}
-          addHref={NEW_HREF[tab]}
-          words={{ search: W.search, add: NEW_WORD[tab], name: NEW_WORD[tab] }}
-        />
-      )}
-      {/* the type's keys, one band of tiles, each both ways (PAT-42, his §239, W-21) */}
-      <SortChips {...s.band} />
-      {rows.length === 0 ? (
-        <InfoTile text={query ? W.none : W.empty} />
-      ) : (
-        // 10 rows, then «+10» at the end (PAT-40, his §239); a new search or sort starts again.
-        <KitList key={sort + s.dir + query} label={TABS[tab].label}>
-          {rows.map((r) =>
-            r.meal ? (
-              // A pasto opens in place (PAT-43): the one meal box; its page from the doors' row.
-              <MealBox
-                key={r.key}
-                {...opened(r)}
-                density="row"
-                // a list of one type: no icon in the head (his §178, VIS-30)
-                lead="shut"
-                // the filter between the misure and the voto (his §181, §189)
-                sources={CRITERION_SOURCES}
-                // No foods as a sentence under its name: the bar shows them (his §157, VIS-106).
-                entry={row(tab, r, value(r), false)}
-                data={r.meal.data}
-                {...(() => {
-                  const pr = r.meal.ingredients && mealPrice(r.meal.ingredients);
-                  return pr ? { price: pr } : {};
-                })()}
-                // «Registra» an icon beside «?» and the trash; «Cambia i cibi» and «Parti da» gone:
-                // its foods change in place, a copy is «+ figlio» (his §167, ADR-0065).
-                actions={[
-                  // logged now in one tap, «Annulla» in the toast (PAT-60, Q-178 (a)): no form
-                  ...(server.log ? [logAction(r.meal.id, r.name)] : []),
-                  // a child is «+ figlio» now (ADR-0065)
-                  ...acts(r).filter((a) => a.key !== "startFrom"),
-                ]}
-                words={w.views}
-                {...(server.kin && r.meal.ingredients
-                  ? {
-                      ingredients: (
-                        <MealIngredients
-                          id={r.meal.id}
-                          ingredients={r.meal.ingredients}
-                          cibi={cibi}
-                          server={server.kin}
-                          brandsOf={brandsOf}
-                          said={(undo) => verbs.say(common.states.saved, undo)}
-                        />
-                      ),
-                    }
-                  : {})}
-                // its doors and its kin as data, through the one door (PAT-103, PAT-108)
-                {...mealPlan("recipe", {
-                  details: r.meal.details,
-                  ...(server.kin && !r.meal.estimate
-                    ? {
-                        bands: at("kin", [
-                          mealKin({
-                            id: r.meal.id,
-                            kin: r.meal.kin,
-                            pasti,
-                            server: server.kin,
-                            onChild: setQuery,
-                            onGo: (name) => {
-                              setQuery(name);
-                              document
-                                .querySelector(
-                                  '.k-section[aria-label="Catalogo"] input[type="search"]',
-                                )
-                                ?.scrollIntoView({ block: "start", behavior: "smooth" });
-                            },
-                          }),
-                        ]),
-                      }
-                    : {}),
-                })}
-              />
-            ) : r.exercise ? (
-              // An esercizio opens in place (PAT-30 level 1, Deliver ③): facts, e1RM trend.
-              <ExercisePlanBox
-                key={r.key}
-                {...(r.obj && verbs.rename
-                  ? {
-                      onRename: (name: string) =>
-                        verbs.rename!(r.obj!.type, r.obj!.id, name),
-                    }
-                  : {})}
-                {...(r.obj && verbs.editValue
-                  ? {
-                      onEdit: (key: string, v: string | number | boolean | null) =>
-                        verbs.editValue!(r.obj!.type, r.obj!.id, key, v),
-                    }
-                  : {})}
-                {...(server.exercise && r.obj
-                  ? {
-                      onOpen: (sessionId?: string) =>
-                        server.exercise!.view(r.obj!.id, sessionId),
-                    }
-                  : {})}
-                r={{ ...r, exercise: r.exercise }}
-                // «ultima …» is its picked session now (VIS-111, his §329): never twice
-                entry={row(tab, r, value(r), false)}
-                actions={acts(r)}
-              />
-            ) : r.food ? (
-              // A cibo opens in place too (PAT-30 level 1, Deliver ③); its marche redraw it (§130).
-              <FoodPlanBox
-                key={r.key}
-                {...opened(r)}
-                r={{ ...r, food: r.food }}
-                {...(server.food && r.foodId
-                  ? { onOpen: () => server.food!.view(r.foodId!) }
-                  : {})}
-                {...(stamp ? { stamp } : {})}
-                entry={row(tab, r, value(r), !r.products)}
-                value={(values) => value({ ...r, values })}
-                actions={acts(r)}
-                sources={CRITERION_SOURCES}
-                {...(server.brand
-                  ? {
-                      onAddBrand: server.brand.add,
-                      onPack: server.brand,
-                      onCode: server.brand,
-                    }
-                  : {})}
-                {...(verbs.editValue ? { onEdit: verbs.editValue } : {})}
-                {...(verbs.rename
-                  ? {
-                      onRenameBrand: (id: string, name: string) =>
-                        verbs.rename!("product", id, name),
-                    }
-                  : {})}
-                {...(server.brand?.packPrice
-                  ? {
-                      onPackPrice: async (formatId: string, euros: number) => {
-                        const r = await server.brand!.packPrice!(formatId, euros);
-                        if ("refused" in r) return r.refused;
-                        // «Annulla»: what that day had, or none
-                        verbs.say(
-                          common.states.saved,
-                          () =>
-                            void server.brand!.packPrice!(
-                              formatId,
-                              (r.before ?? 0) / 100,
-                            ),
-                        );
-                        return null;
-                      },
-                    }
-                  : {})}
-                {...(verbs.editValue
-                  ? {
-                      onGroup: (id: string, g: string) =>
-                        verbs.editValue!("food", id, "group", g),
-                    }
-                  : {})}
-                {...(verbs.editEstimate ? { onEstimate: verbs.editEstimate } : {})}
-              />
-            ) : (
-              <Box key={r.key} density="row" rail={false} entry={row(tab, r, value(r))} />
-            ),
-          )}
-        </KitList>
-      )}
+      <Collection
+        rows={collectionRows(lists[tab], keys, nodeOf)}
+        sorts={keys.map((k) => ({ key: k, label: SORTS[k] }))}
+        preset={{ sort: keys[0]! }}
+        picked={pick}
+        onPicked={setPick}
+        query={query}
+        onQuery={setQuery}
+        head={({ query, onQuery: setQuery }) =>
+          server.make && (tab === "foods" || tab === "meals") ? (
+            // the list's actions at its head, with its search (VIS-110, his §233)
+            <MakeInPlace
+              key={"make-" + tab}
+              kind={tab === "foods" ? "cibo" : "pasto"}
+              make={server.make}
+              {...(server.brand ? { lookup: server.brand.lookup } : {})}
+              query={query}
+              onQuery={setQuery}
+              search={W.search}
+              cibi={cibi}
+              onMade={made}
+            />
+          ) : (
+            // not made in place yet (an esercizio): the same head, «+» opens where one is made
+            <ListHead
+              query={query}
+              onQuery={setQuery}
+              addHref={NEW_HREF[tab]}
+              words={{ search: W.search, add: NEW_WORD[tab], name: NEW_WORD[tab] }}
+            />
+          )
+        }
+        words={{
+          search: W.search,
+          add: NEW_WORD[tab],
+          name: NEW_WORD[tab],
+          rows: TABS[tab].label,
+          none: W.none,
+          empty: W.empty,
+        }}
+      />
       {verbs.sheet}
       {verbs.toast}
     </section>

@@ -10,7 +10,7 @@
  */
 import { useMemo, useTransition } from "react";
 import { AddTile, Box, useToast, type AddResult } from "@lifeos/kit";
-import { rankNow } from "@/core/things/things";
+import { rankNow, thingFacts } from "@/core/things/things";
 import { add as W } from "@/i18n/add";
 import { usePending } from "./pending";
 import type { AddThing, Picked } from "./things-view";
@@ -54,8 +54,13 @@ export function AddThings({
         name: t.name,
         ...(t.aliases ? { aliases: t.aliases } : {}),
         type: t.type,
+        ...thingFacts(t, rankAt, pins),
         thing: t,
-        node: <Box entry={t.entry} density="row" rail={false} />,
+        // the Elenco's shut row (Q-291 (a), his 4 Dec «usa lo stesso codice»): the props
+        // `PlanBox` gives its `ThingBox` shut — bands, the icon tile — with no toggle: a tap logs
+        node: (
+          <Box entry={t.entry} density="row" rail={false} lead="shut" bands doors={[]} />
+        ),
       })),
     [things, rankAt, pins],
   );
@@ -100,6 +105,7 @@ export function AddThings({
       <AddTile
         results={results}
         types={types}
+        sorts={W.sorts}
         onPick={pick}
         busy={busy}
         {...(make ? { onMake: make } : {})}

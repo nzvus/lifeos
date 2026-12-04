@@ -66,6 +66,9 @@ export function Collection<T extends CollectionItem>({
   addHref,
   tiles,
   band,
+  head,
+  query: held,
+  onQuery,
   words,
 }: {
   /** Every thing of the collection, with its facts (`core/things`). */
@@ -92,10 +95,31 @@ export function Collection<T extends CollectionItem>({
   tiles?: ReactNode;
   /** A band under the head (the barcode's answer). */
   band?: ReactNode;
+  /**
+   * The place's own head in place of `ListHead` (the Elenco's, with its barcode): it is given the
+   * search, held here or by the caller (`query` + `onQuery`).
+   */
+  head?: (q: { query: string; onQuery: (q: string) => void }) => ReactNode;
+  /** The search, held by the caller (a row opened by name, his §210); none: held here. */
+  query?: string;
+  onQuery?: (q: string) => void;
   /** The search's, «+»'s, the name's, what the rows are, nothing found. */
-  words: { search: string; add: string; name: string; rows: string; none: string };
+  words: {
+    search: string;
+    add: string;
+    name: string;
+    rows: string;
+    none: string;
+    /** The collection has none at all (nothing typed); none: `none`. */
+    empty?: string;
+  };
 }) {
-  const [query, setQuery] = useState("");
+  const [ownQuery, setOwnQ] = useState("");
+  const query = held ?? ownQuery;
+  const setQuery = (q: string) => {
+    setOwnQ(q);
+    onQuery?.(q);
+  };
   const [own, setOwn] = useState<CollectionPick>(() => ({
     sort: preset.sort,
     way: preset.way ?? firstWay(preset.sort),
@@ -115,15 +139,19 @@ export function Collection<T extends CollectionItem>({
   const keys = sorts.length > 1 ? sorts : [];
   return (
     <section className="k-stack g3 k-collection" aria-label={words.rows}>
-      <ListHead
-        query={query}
-        onQuery={setQuery}
-        {...(onMake ? { onMake } : {})}
-        {...(addHref !== undefined && !onMake ? { addHref } : {})}
-        tiles={tiles}
-        band={band}
-        words={{ search: words.search, add: words.add, name: words.name }}
-      />
+      {head ? (
+        head({ query, onQuery: setQuery })
+      ) : (
+        <ListHead
+          query={query}
+          onQuery={setQuery}
+          {...(onMake ? { onMake } : {})}
+          {...(addHref !== undefined && !onMake ? { addHref } : {})}
+          tiles={tiles}
+          band={band}
+          words={{ search: words.search, add: words.add, name: words.name }}
+        />
+      )}
       {(chips.length > 0 || keys.length > 0) && (
         <div className="k-hrow k-sortband" role="group" aria-label={WORDS.sortBy}>
           {chips.map((c) => {
@@ -164,7 +192,7 @@ export function Collection<T extends CollectionItem>({
         </div>
       )}
       {shown.length === 0 ? (
-        <InfoTile text={words.none} />
+        <InfoTile text={!query.trim() && words.empty ? words.empty : words.none} />
       ) : (
         <List
           key={query + "|" + pick.sort + pick.way + "|" + pick.chips.join(",")}

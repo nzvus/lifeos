@@ -15,18 +15,21 @@
  * «nothing found» a tile (rule 04); the Elenco keeps its own head, the same `ListHead`.
  */
 import { useState, type ReactNode } from "react";
+import { Collection } from "./Collection";
+import type { CollectionRow } from "./collection";
 import { fold, matchScore, type Findable } from "./find";
 import { Glyph } from "./Glyph";
-import { InfoTile } from "./InfoTile";
-import { List } from "./List";
-import { ListHead } from "./ListHead";
 
-export type AddResult = Findable & {
-  /** The type it is, for the chips («food», «kind»). */
-  type: string;
-  /** Its own closed box, drawn by the caller. */
-  node: ReactNode;
-};
+export type AddResult = Findable &
+  Pick<CollectionRow, "uses" | "near" | "days" | "fav" | "values"> & {
+    /** The type it is, for the chips («food», «kind»). */
+    type: string;
+    /** Its own closed box, drawn by the caller. */
+    node: ReactNode;
+  };
+
+/** The caller's own order, as a key the band does not show (no `sorts` given). */
+const ORDER = "order";
 
 /**
  * The results shown: of the type picked, those the search matches; nothing typed, all of them in
@@ -56,7 +59,13 @@ export function AddTile<T extends AddResult>({
   busy = false,
   onClose,
   makeHref,
+  sorts = [],
 }: {
+  /**
+   * The sort keys on the band after the type chips (PAT-110: «Adesso», «Uso», «Nome»), the first
+   * on; the results then carry their facts. None: the caller's order.
+   */
+  sorts?: readonly { key: string; label: string }[];
   /** Every thing that can be added here, in the caller's order (its «Adesso»). */
   results: readonly T[];
   /** The type chips: shown only when more than one type can come. */
@@ -80,7 +89,6 @@ export function AddTile<T extends AddResult>({
   makeHref?: string;
 }) {
   const [open, setOpen] = useState(defaultOpen || onClose !== undefined);
-  const [query, setQuery] = useState("");
   const [type, setType] = useState<string | null>(null);
   // shut: the same «+» tile as every list's head, in its row (VIS-110)
   if (!open)
@@ -99,20 +107,29 @@ export function AddTile<T extends AddResult>({
         </div>
       </div>
     );
-  const shown = addResults(results, query, type);
   const shut = () => {
     setOpen(false);
-    setQuery("");
     setType(null);
   };
+  const n = results.length;
+  const rows = results.map((r, i) => ({
+    ...r,
+    words: r.aliases ?? [],
+    values: { ...r.values, [ORDER]: n - i },
+  }));
+  const chips = types.length > 1 ? types.map((t) => ({ ...t, group: "type" })) : [];
   return (
-    <section className="k-stack g3 k-addtile" aria-label={words.add}>
-      <ListHead
-        query={query}
-        onQuery={setQuery}
+    <div className="k-addtile">
+      <Collection
+        rows={rows}
+        chips={chips}
+        sorts={sorts}
+        preset={{ sort: sorts[0]?.key ?? ORDER }}
+        onPicked={(p) => setType(p.chips[0] ?? null)}
+        onPick={(r) => onPick(r as unknown as T)}
+        busy={busy}
         {...(onMake ? { onMake: (name: string) => onMake(name, type) } : {})}
         {...(makeHref !== undefined && !onMake ? { addHref: makeHref } : {})}
-        words={{ search: words.search, add: words.add, name: words.name }}
         tiles={
           onClose ? undefined : (
             <button
@@ -126,39 +143,14 @@ export function AddTile<T extends AddResult>({
             </button>
           )
         }
+        words={{
+          search: words.search,
+          add: words.add,
+          name: words.name,
+          rows: words.add,
+          none: words.none,
+        }}
       />
-      {types.length > 1 && (
-        <div className="k-hrow k-sortband" role="group" aria-label={words.search}>
-          {types.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              className={"k-chip k-hchip" + (type === t.key ? " on" : "")}
-              aria-pressed={type === t.key}
-              onClick={() => setType(type === t.key ? null : t.key)}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-      )}
-      {shown.length === 0 ? (
-        <InfoTile text={words.none} />
-      ) : (
-        <List key={query + "|" + (type ?? "")} label={words.add}>
-          {shown.map((r) => (
-            <button
-              key={r.id}
-              type="button"
-              className="k-pick"
-              disabled={busy}
-              onClick={() => onPick(r)}
-            >
-              {r.node}
-            </button>
-          ))}
-        </List>
-      )}
-    </section>
+    </div>
   );
 }
