@@ -15,7 +15,9 @@ What is open:
 ## Steps
 1. **Read first**: the handoff's `## READ FIRST`, `.claude/rules/design.md`, the open change's
    proposal (its last §) and `docs/spec/changes/BACKLOG.md`. Quote back the lines you use.
-   Then, **for each job**, CLAUDE.md «Context, then plan, then work»: its reading list
+   Then, **for each job**, decided or open (CLAUDE.md «Read first», Q-322 (a)): a decided job
+   reads its IDs' paragraphs and the files it touches; an open one CLAUDE.md «Context, then
+   plan, then work»: its reading list
    (searched: his § words, backlog items, studies, ORCA, IDs, domain file, the page, his
    export), all of it read, a plan in the proposal quoting it — before any code.
 2. **The jobs**, in this order: a red CI or an open PR's review first; then his newest words

@@ -10,9 +10,9 @@
 **Lint/format:** `npm run lint` (ADR-0002 boundaries, PAT-90 fitness rules with `lint-baseline.json`, jscpd PRD-53), `npm run typecheck`, `npm run format`; kit photos `npm run shots` (PAT-94). Baselines only shrink.
 **Schema change:** edit `src/core/db/schema/*` → `npm run db:generate` → read the SQL in `drizzle/` → commit. Log entries are snapshots (ADR-0007, proposed).
 
-**Read first, every session:** `~/.claude/plans/handoff-lifeos.md` (its `## READ FIRST`), `docs/spec/product.md`, `model.md`, `patterns.md` (ADR-0061), and the `domains/` or `visual.md` file you touch; quote back the lines you use before proposing anything. The spec's own rules (IDs, his words at once, change folders, `check.py`): `.claude/rules/spec.md` and the SessionStart hook. Cite the IDs you follow in every PR («Spec: PAT-13»).
-**Context, then plan, then work — every topic** (his 21 and 27 Nov, three times): (1) a
-**reading list** for the topic, searched, not only the handoff's (grep the proposal, BACKLOG,
+**Read first, every session:** `~/.claude/plans/handoff-lifeos.md` (its `## READ FIRST`); then by **what the step leaves undecided** (Q-322 (a), his W-78), one line at the head of its plan: **decided** (every choice it needs is an ID: a pattern, type, approved look, model) → the files touched and the paragraphs of those IDs, found by a grep in `docs/spec` and BACKLOG (one truth per decision, PRD-36: the grep finds where else it is said); **open** (a choice no ID settles: a new pattern, model, word, screen, a migration, a refused round; or a gap a decided step finds) → also `docs/spec/product.md`, `model.md`, `patterns.md` (ADR-0061) and the `domains/` or `visual.md` file you touch, whole; quote back the lines you use before proposing anything. The spec's own rules (IDs, his words at once, change folders, `check.py`): `.claude/rules/spec.md` and the SessionStart hook. Cite the IDs you follow in every PR («Spec: PAT-13»).
+**Context, then plan, then work — every open topic** (his 21 and 27 Nov, three times; a decided
+step reads as above, Q-322 (a)): (1) a **reading list** for the topic, searched, not only the handoff's (grep the proposal, BACKLOG,
 studies, ORCA, IDs, `RULES_LOG.md`, memory, the page, his export) — written at the head of the
 plan; (2) read it all, as much as it takes; (3) a **plan** in the open change's proposal: the
 lines it rests on quoted, the options weighed against all of it, the one most coherent with
