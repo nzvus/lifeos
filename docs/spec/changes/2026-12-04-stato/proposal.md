@@ -84,6 +84,14 @@ for the day he weighs something already cooked.
   marca and confezione inherits them; a riga starts from them, changed in its choice («Cotto ·»
   tiles, FD-95, become these). In the Elenco: the cibo's box shows «come comprato» and its usual
   stati as tiles, each changeable, each with its «cos'è» (Q-304).
+- **W-71** (4 Dec, chat; verbatim, whole): «Dobbiamo permettere la visualizzazione sia nell'elenco,
+  ma anche nella selezione dei pasti o nella timeline quando seleziono una marca. Devo anche poter
+  selezionare lo stato o gli stati.» → the stati are picked in **one place, the same piece**,
+  wherever a marca · confezione is picked: a riga in the timeline, an ingredient of a pasto in the
+  Elenco (`MealIngredients`, today with no stato at all), the cibo's own box. The marca's drop-down
+  gets a second row of tiles under the marca · confezione ones: the stati that apply (by group,
+  the current ones marked); a tap sets or clears one; «Cotto ·» tiles go away. A pasto's ingredient
+  keeps its stati as a default, so a riga logged from it starts with them.
 - **Design:** drawn as a round on his 30 Nov (rule 1, design.md) once Q-303 is answered: a cibo
   with no stato, one già cotto (Ceci lessati), one with two (Patate sbucciate al forno).
 
