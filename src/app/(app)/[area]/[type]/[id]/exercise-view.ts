@@ -32,7 +32,7 @@ export async function exerciseView(
   const read = await readEntryWithDays(db, owner, id, { known });
   if (!read) return null;
   const [views, voti] = await Promise.all([
-    readSessionViews(db, owner, [read.item], known.weights),
+    readSessionViews(db, owner, [read.item], known),
     // the whole catalog, as the row's: its timing is learned from every esercizio (one truth)
     readExercises(db, owner).then((all) =>
       readExerciseVoti(
@@ -41,6 +41,7 @@ export async function exerciseView(
         all,
         logicalDay(new Date(), known.clock),
         known.weights,
+        known.rack,
       ),
     ),
   ]);

@@ -28,6 +28,8 @@ import { ownedBy, type Owner } from "../identity/owner";
 import { DEFAULT_ROLE_BOUNDS, type RoleBounds, type UserKindRow } from "../kinds";
 import { weightsOf, type WeightBook } from "../account/weights";
 import { useRuleOf, type UseRule } from "../catalog/disused";
+import { rackOf } from "../account/rack";
+import type { Rack } from "../engines/training/equipment";
 
 /** A day's rows leave out their owner: it is the reader, and its id on every row was transfer. */
 type Own<T> = Omit<T, "userId">;
@@ -93,6 +95,7 @@ export async function readClock(
   weights: WeightBook;
   timing: Timing;
   use: UseRule;
+  rack: Rack | null;
 }> {
   const [set] = await db
     .select({
@@ -111,6 +114,8 @@ export async function readClock(
     timing: timingOf(set?.prefs),
     // His numbers of «preferito» and «disusato» (Q-315 (a)).
     use: useRuleOf(set?.prefs),
+    // His gym's dumbbells (Q-361 (a)).
+    rack: rackOf(set?.prefs),
   };
 }
 

@@ -3,6 +3,7 @@
  * for an area's Elenco (its shelves only, map D): foods scored per 100 kcal
  * against today's targets only when their list is shown. Server only.
  */
+import type { Rack } from "@/core/engines/training";
 import { doubts } from "@/core/food/plausible";
 import { energyStrip, F } from "@lifeos/kit";
 import type { requireOwner } from "@/app/_server/owner";
@@ -79,6 +80,8 @@ export async function readLibrary(
   open?: string,
   /** His numbers of «preferito» and «disusato» (Q-315 (a)); unset, the defaults. */
   use: UseRule = USE_RULE,
+  /** His gym's dumbbells (Q-361 (a)), for the esercizi's voti; unset, the usual rack. */
+  rack: Rack | null = null,
 ) {
   const needFoods = only !== "exercises";
   const needExercises = !only || only === "exercises";
@@ -425,7 +428,7 @@ export async function readLibrary(
   // one truth for both; W-10: each session's voto with its «Perché?» was 61 % of the list)
   const voti =
     scoreExercises && weights
-      ? await readExerciseVoti(db, owner, exercises, today, weights)
+      ? await readExerciseVoti(db, owner, exercises, today, weights, rack)
       : null;
   const judged = voti
     ? exercise.map((r) => {

@@ -7,6 +7,7 @@
  * (Q-296 (a), his W-61): each the Elenco's row, ranked with the rest; a tap starts the session.
  * Server only.
  */
+import type { Rack } from "@/core/engines/training";
 import "server-only";
 import { energyStrip, F } from "@lifeos/kit";
 import type { Db } from "@/core/db/db";
@@ -82,14 +83,14 @@ async function readThingsOf(
     /** His preferiti, as item ids: never disusati (MOD-20). */
     pins?: readonly string[];
   },
-  { kinds, clock, today, use }: Awaited<ReturnType<typeof addContext>>,
+  { kinds, clock, today, use, rack }: Awaited<ReturnType<typeof addContext>>,
 ): Promise<AddThing[]> {
   // read to today: today's voci give a kind's newest number, never «Adesso»'s days (the replay)
   const [recipes, routes, read, train] = await Promise.all([
     readRecipeChoices(db, owner, today, at.choices),
     readRoutes(db, owner, addDays(today, -90), today),
     readUses(db, owner, addDays(today, -USE_DAYS), today, clock),
-    readTraining(db, owner, today, at.judge?.weights),
+    readTraining(db, owner, today, at.judge?.weights, rack),
   ]);
   // a scheda's uses are its sessions (`readUses`); an esercizio's, the sessions it was done in
   const uses = [...read, ...exerciseUses(train.history, today, clock.timeZone)].filter(
@@ -315,12 +316,13 @@ async function readTraining(
   owner: Owner,
   today: IsoDate,
   weights: MealRefs["weights"],
+  rack: Rack | null,
 ) {
   const exercises = await readExercises(db, owner, today);
   const [routines, judged] = await Promise.all([
     readRoutines(db, owner, today, exercises),
     weights
-      ? readExerciseJudged(db, owner, exercises, today, weights)
+      ? readExerciseJudged(db, owner, exercises, today, weights, rack)
       : readTrainingHistory(
           db,
           owner,

@@ -20,6 +20,7 @@ import { addDays, type IsoDate } from "@/core/engines/time";
 import type { ProposedSet } from "@/core/training/plan";
 import type { HistorySession, TrainingHistory } from "@/core/training/history";
 import type { WeightBook } from "@/core/account/weights";
+import type { Rack } from "@/core/engines/training";
 import {
   adviseExercise,
   readExercises,
@@ -123,9 +124,9 @@ export async function readSessionScores(
   db: Db,
   owner: Owner,
   sessions: readonly (DayItem & { day: string })[],
-  weights: WeightBook,
+  known: { weights: WeightBook; rack: Rack | null },
 ): Promise<Map<string, NonNullable<ReturnType<typeof sessionBox>["score"]>>> {
-  const views = await readSessionViews(db, owner, sessions, weights);
+  const views = await readSessionViews(db, owner, sessions, known);
   return new Map(
     [...views].flatMap(([id, v]) => (v.score ? [[id, v.score] as const] : [])),
   );
@@ -138,13 +139,14 @@ const adviser =
   (
     byId: ReadonlyMap<string, Awaited<ReturnType<typeof readExercises>>[number]>,
     timing: ReturnType<typeof learnTiming>,
+    rack: Rack | null,
   ) =>
   (id: string | undefined, h: readonly HistorySession[]) => {
     const e = id ? byId.get(id) : undefined;
     return adviseExercise({
       pattern: e?.pattern ?? null,
       unilateral: e?.unilateral ?? false,
-      step: stepOf(e?.name ?? "", e, h),
+      step: stepOf(e?.name ?? "", e, h, rack),
       history: h,
       timing,
       settings: { restS: e?.restS ?? undefined, setupS: e?.setupS ?? undefined },
@@ -180,8 +182,10 @@ export async function readSessionViews(
   db: Db,
   owner: Owner,
   sessions: readonly (DayItem & { day: string })[],
-  weights: WeightBook,
+  /** What the day's clock read with the settings: his weights and his rack (Q-361 (a)). */
+  known: { weights: WeightBook; rack: Rack | null },
 ): Promise<Map<string, SessionView>> {
+  const { weights, rack } = known;
   const out = new Map<string, SessionView>();
   const done = sessions.filter(drawnAsCube);
   if (done.length === 0) return out;
@@ -197,7 +201,7 @@ export async function readSessionViews(
     const tired = readiness !== null && readiness <= 2;
     // Every exercise, as the gym counts them (a skipped one lowers the volume).
     const proposed: ProposedSet[][] = [];
-    const advise = adviser(byId, timing);
+    const advise = adviser(byId, timing, rack);
     const scored = s.children.map((c) => {
       const a = advise(
         c.item?.id,
@@ -371,8 +375,9 @@ export async function readExerciseVoti(
   catalog: Awaited<ReturnType<typeof readExercises>>,
   today: string,
   weights: WeightBook,
+  rack: Rack | null,
 ): Promise<ReturnType<typeof exerciseVoti>> {
-  return (await readExerciseJudged(db, owner, catalog, today, weights)).voti;
+  return (await readExerciseJudged(db, owner, catalog, today, weights, rack)).voti;
 }
 
 /** The same read, with the history it judged (the add on Oggi: each esercizio's sessions are
@@ -383,6 +388,7 @@ export async function readExerciseJudged(
   catalog: Awaited<ReturnType<typeof readExercises>>,
   today: string,
   weights: WeightBook,
+  rack: Rack | null,
 ): Promise<{ history: TrainingHistory; voti: ReturnType<typeof exerciseVoti> }> {
   const byId = new Map(catalog.map((e) => [e.id, e]));
   const day = addDays(today as IsoDate, 1);
@@ -390,6 +396,6 @@ export async function readExerciseJudged(
   const timing = learnTiming(history.sessions);
   return {
     history,
-    voti: exerciseVoti(history.byExercise, adviser(byId, timing), weights),
+    voti: exerciseVoti(history.byExercise, adviser(byId, timing, rack), weights),
   };
 }

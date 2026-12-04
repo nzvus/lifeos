@@ -15,6 +15,11 @@
 --    in each hand → 35 per manubrio; the Bulgarian split squat's «8», «9 totale» were one
 --    dumbbell's kg, two held → 16, 18 per manubrio (12 serie of 4 done sessioni, and 12 in 3
 --    deleted plans, fixed alike). On his 4 Dec export: 15 serie done, 27 rows in all.
+--    Q-362 (a) (his «yc» 4 Dec): the Incline db press's one serie «34 totale» of 4 Oct was a pair
+--    of 17,5 (his rack has no 17) → 35.
+-- 3. Q-361 (a) (his «yc» 4 Dec): his rack in `settings.prefs.rack`, kg each, as he said it: 2–10,
+--    12,5, 14, 15, 17,5, 20, 22,5, 25, 27,5 (beyond, the step keeps the last gap). Only on the
+--    account that owns his Incline db press, only where no rack is set.
 INSERT INTO "catalog_values" ("user_id", "item_id", "field", "num", "text", "source")
 SELECT i."user_id", i."id", v."field", v."num", v."text", 'typed'
 FROM (VALUES
@@ -81,3 +86,17 @@ FROM "entries" e
 WHERE e."id" = s."entry_id" AND e."user_id" = s."user_id"
   AND e."item_id" = 'a98696cb-e18b-4566-9f44-a77192db39d6'
   AND s."load_kg" IN (8, 9) AND s."load_entry" = 'total';
+--> statement-breakpoint
+UPDATE "training_sets" s
+SET "load_kg" = 35
+FROM "entries" e
+WHERE e."id" = s."entry_id" AND e."user_id" = s."user_id"
+  AND e."item_id" = '08707eac-95d8-44d1-88e1-c9bf71871e3e' AND e."day" = '2026-10-04'
+  AND s."load_kg" = 34 AND s."load_entry" = 'total';
+--> statement-breakpoint
+UPDATE "settings" st
+SET "prefs" = jsonb_set(coalesce(st."prefs", '{}'::jsonb), '{rack}',
+  '[2, 3, 4, 5, 6, 7, 8, 9, 10, 12.5, 14, 15, 17.5, 20, 22.5, 25, 27.5]'::jsonb)
+FROM "catalog_items" i
+WHERE i."id" = '08707eac-95d8-44d1-88e1-c9bf71871e3e' AND st."user_id" = i."user_id"
+  AND NOT (coalesce(st."prefs", '{}'::jsonb) ? 'rack');

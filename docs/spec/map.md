@@ -48,7 +48,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 |---|---|---|---|---|
 | `features/account/AuthForm.tsx` | 77 | — | 2 input, 1 form | 2 |
 | `features/account/FromV1.tsx` | 134 | — | 1 input | 1 |
-| `features/account/SettingsForm.tsx` | 194 | Field | 1 form | 1 |
+| `features/account/SettingsForm.tsx` | 214 | Field | 1 form | 1 |
 | `features/account/ThemePicker.tsx` | 56 | Field | — | 1 |
 | `features/account/TrackerForm.tsx` | 156 | Field | 4 input, 1 select, 1 form | 5 |
 

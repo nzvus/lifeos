@@ -5,7 +5,7 @@
  * the step of its load stepper. Numbers through `F` (content.md).
  */
 import { criterionPart } from "@/i18n/judgements";
-import { learnStep, stepFor, type Equipment } from "@/core/engines/training";
+import { learnStep, stepFor, type Equipment, type Rack } from "@/core/engines/training";
 import { F, type BoxEntry, type Fact } from "@lifeos/kit";
 import { training } from "@/i18n/training";
 import { e1rm, type LastSet, type Role, type Trend } from "@/core/engines/training";
@@ -50,13 +50,14 @@ export function timed(pattern: string | null): boolean {
 
 /**
  * One tap of load for an exercise (TR-02, target.md §7.4): his own step, else the step his past
- * working loads show (`history`), else its equipment — with no equipment set, dumbbells are
+ * working loads show (`history`), else its equipment (dumbbells by his `rack`, Q-361 (a)) — with no equipment set, dumbbells are
  * still read from its name («Curl manubri»).
  */
 export function stepOf(
   name: string,
   e: { equipment: Equipment | null; loadStepKg: number | null } | undefined,
   history?: readonly { sets: readonly { warmup: boolean; loadKg: string | null }[] }[],
+  rack?: Rack | null,
 ): (kg: number) => number {
   const equipment = e?.equipment ?? (usesDumbbells(name, null) ? "dumbbell" : null);
   const learntStepKg = history
@@ -69,7 +70,7 @@ export function stepOf(
       )
     : null;
   return (kg) =>
-    stepFor({ equipment, loadStepKg: e?.loadStepKg ?? null, learntStepKg }, kg);
+    stepFor({ equipment, loadStepKg: e?.loadStepKg ?? null, learntStepKg }, kg, rack);
 }
 
 /** Whether an exercise is done with dumbbells, from its equipment or its name. */

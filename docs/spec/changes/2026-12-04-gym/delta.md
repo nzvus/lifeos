@@ -19,7 +19,24 @@
   at its top load have not risen in its last 4 sessioni THEN its box shows «fermo da n», with the
   cause when known (a step over 10 % of the load, TR-30; a lighter last set, Q-344 (a)).
 
+- **ORCA rows** (merge into `orca/attributes.md` when each is built: that table must equal the
+  code, `view/box.test.ts`, `view/questions.test.ts`; moved here 4 Dec, CI red since round 1):
+
+| ID | Object | Attribute | Field | Reading | Question | Instrument | Level | References | Data | Source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ATT-163 | OBJ-07 | zavorra (kg aggiunti, corpo libero) | training_sets.load_kg | amount | name | word | 1 | record | ✗ | TR-01, TR-21; Q-348 (a); 0 of 126 body-weight serie on his 4 Dec export |
+| ATT-164 | OBJ-07 | lato (sx · dx) | training_sets.side | category | composition | parts | 1 | — | ✗ | TR-13; Q-141 (a), Q-350 (a); 0 of 1.236 serie |
+| ATT-165 | OBJ-27 | setup (secondi) | exercise.setupS | amount | rhythm | rail | 1 | — | ◐ | TR-62; Q-140 (a), Q-351 (a); 3 of 70 set |
+| ATT-166 | OBJ-27 | tipo (carico · corpo libero · a tempo · cardio) | exercise.kind | category | name | word | 1 | — | ◐ | TR-01; Q-349 (a); strength 50, bodyweight 9, cardio 11 |
+
 ## MODIFIED
+- **TR-02, dumbbells** [Q-361 (a), his «yc» 4 Dec; his rack 4 Dec: «da 2 a 10, poi ci sono i 12 e
+  mezzo, i 14, i 15, i 17 e mezzo, poi i 20 e poi a scalare… 22 e mezzo, 25, 27 e mezzo»]: WHEN his
+  rack is set (Impostazioni «Manubri», kg each, `settings.prefs.rack`) THEN a dumbbell esercizio
+  steps to the next dumbbell he has, up and down (the gap of the rack's interval, × 2 on the total;
+  beyond the list its last gap); unset, the usual rack as today. An esercizio's own «Salto di
+  carico» still wins. — Built 4 Dec (`equipment.ts` `rackStep`, `parseRack`; `core/account/rack.ts`;
+  read with the day's clock, no read added); his rack and Q-359's attrezzi written by migration 0015.
 - **TR-30, the step** [Q-357 (a), W-104; ACSM 2009 +2–10 % a step; Reynolds 2006]: WHEN the next
   step is over 10 % of the load THEN the load stays until every working set reaches the range's
   top + 3, and then only the first set steps up (the others follow at their own top); the box

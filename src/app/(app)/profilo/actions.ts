@@ -9,6 +9,7 @@ import { redirect } from "next/navigation";
 import { savePlace } from "@/core/account/place";
 import { saveTiming } from "@/core/account/timing";
 import { checkUseRule, saveUseRule } from "@/core/account/use-rule";
+import { saveRack } from "@/core/account/rack";
 import { USE_RANGE, type UseRule } from "@/core/catalog/disused";
 import { SLACK_RANGE, type PastPlanned } from "@/core/entries/timing";
 import { geocodeUrl, readGeocode } from "@/core/engines/environment";
@@ -81,6 +82,25 @@ export async function saveUseRuleForm(
     return { errors, values: form, saved: false, n: prev.n + 1 };
   }
   await saveUseRule(await getDb(), owner, checked.rule);
+  revalidatePath("/", "layout");
+  return { errors: {}, values: form, saved: true, n: prev.n + 1 };
+}
+
+/** «Manubri»: his gym's dumbbells (Q-361 (a)); empty takes them out. */
+export async function saveRackForm(
+  prev: SettingsState,
+  data: FormData,
+): Promise<SettingsState> {
+  const owner = await requireOwner();
+  const form = formOf(data);
+  const ok = await saveRack(await getDb(), owner, (form["rack"] ?? "").slice(0, 400));
+  if (!ok)
+    return {
+      errors: { rack: "I kg separati da spazi, per esempio 2–10 12,5 15." },
+      values: form,
+      saved: false,
+      n: prev.n + 1,
+    };
   revalidatePath("/", "layout");
   return { errors: {}, values: form, saved: true, n: prev.n + 1 };
 }
