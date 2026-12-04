@@ -161,7 +161,8 @@ export function EntryRow({
     name: string,
     key: string,
     format: string | null,
-    cooked: boolean,
+    /** Its stati (Q-332 (a)); null: as weighed. */
+    stati: readonly string[] | null,
     label: string,
   ) => Promise<string | null>;
 }) {
@@ -173,15 +174,14 @@ export function EntryRow({
     const e = l.edit;
     const b = e?.item ? brands[e.item] : undefined;
     const ms = b?.marche ?? [];
-    if (!e?.item || !onBrand || (ms.length === 0 && !b?.cooked && !b?.stati)) return {};
+    if (!e?.item || !onBrand || (ms.length === 0 && !b?.stati)) return {};
     const cibo = e.item;
-    // «product|pack|c», «c» when eaten cooked (FD-95)
-    const pick = (p: string | null, f: string | null, c = false) =>
-      (p ?? "") + "|" + (f ?? "") + "|" + (c ? "c" : "");
-    const value = pick(e.product, e.pack, e.cooked === true);
+    // «product|pack»
+    const pick = (p: string | null, f: string | null) => (p ?? "") + "|" + (f ?? "");
+    const value = pick(e.product, e.pack);
+    const key = (p: string | null) => (p ? cibo + ":" + p : cibo);
     const per = e.unit === "ml" ? "l" : "kg";
-    // one tile, and its cooked twin when the cibo has its values cooked (FD-95): «Cotto ·» first
-    // (a cut name still shows it), the cibo's cooked voto, its € a kg over the cooked/raw weight (none without it)
+    // one tile: its price, € a kg, its marca's voto
     const tile = (
       p: string | null,
       f: string | null,
@@ -191,21 +191,15 @@ export function EntryRow({
       cents?: number,
       perKg: number | null = null,
     ): ChoiceOption[] =>
-      // with its stati (change 2026-12-04-stato §3b) the «Cotto ·» twins go
-      [false, ...(b?.cooked && !b.stati ? [true] : [])].map((c) => {
-        const kg = !c
-          ? perKg
-          : perKg !== null && b?.cooked?.ratio
-            ? perKg / b.cooked.ratio
-            : null;
-        const voto = c ? b?.cooked?.score : score;
+      [perKg].map((kg) => {
+        const voto = score;
         const sub = [
           ...(cents ? [F.num(cents / 100, "€")] : []),
           ...(kg === null ? [] : [F.num(kg, "€") + "/" + per]),
         ].join(" · ");
         return {
-          value: pick(p, f, c),
-          label: c ? food.meal.ingredients.cooked + " · " + label : label,
+          value: pick(p, f),
+          label,
           tint,
           ...(sub ? { sub } : {}),
           ...(voto ? { score: voto } : {}),
@@ -245,27 +239,35 @@ export function EntryRow({
         label: food.meal.ingredients.brand(l.label),
         value,
         options,
-        ...(b?.stati ? { stati: statiRow(e.id, l.label, b.stati) } : {}),
+        // a tap saves the riga as eaten after its stati, on the marca it has (Q-332 (a))
+        ...(b?.stati
+          ? {
+              stati: statiRow(e.id, l.label, b.stati, e.stati, (on, said) =>
+                onBrand(e.id, l.label, key(e.product), e.pack, on, said),
+              ),
+            }
+          : {}),
         sorts: [
           { key: "voto", label: food.meal.ingredients.brandSorts.voto },
           { key: "perKg", label: food.meal.ingredients.brandSorts.perKg, way: "up" },
         ],
         save: (v) => {
-          const [p, f, c] = v.split("|");
+          const [p, f] = v.split("|");
           const label = options.find((o) => o.value === v)?.label ?? "";
+          // its stati go with it to the new marca
           return onBrand(
             e.id,
             l.label,
-            p ? cibo + ":" + p : cibo,
+            key(p || null),
             f || null,
-            c === "c",
+            e.stati ?? null,
             label,
           );
         },
       },
     };
   };
-  // each riga's stati, held here for the round (change 2026-12-04-stato §3b): not saved yet
+  // each riga's stati: shown at once, saved by a tap (Q-332 (a))
   const statiRow = useStatiRows();
   // the clock under the voce, opened from the rail's time (his §244)
   const [timing, setTiming] = useState(false);

@@ -196,8 +196,8 @@ export async function setLineBrand(
   lineId: string,
   key: string,
   format: string | null,
-  /** Eaten cooked (FD-95): the cibo's cooked values. */
-  cooked = false,
+  /** Its stati (Q-332 (a)): the values as eaten after them; null keeps them as weighed. */
+  stati: readonly string[] | null = null,
 ): Promise<LineBrand | null> {
   const ids = key.split(":");
   if (
@@ -205,7 +205,11 @@ export async function setLineBrand(
     !UUID.test(lineId) ||
     ids.length > 2 ||
     !ids.every((x) => UUID.test(x)) ||
-    (format !== null && !UUID.test(format))
+    (format !== null && !UUID.test(format)) ||
+    (stati !== null &&
+      (!Array.isArray(stati) ||
+        stati.length > 4 ||
+        !stati.every((k) => typeof k === "string" && /^[A-Za-z]{1,20}$/.test(k))))
   )
     return null;
   const { clock } = await ownerClock();
@@ -217,7 +221,7 @@ export async function setLineBrand(
     logicalDay(new Date(), clock),
     key,
     format,
-    cooked === true,
+    stati,
   );
   if (!to) return null;
   const was = await setEntryLineBrand(db, owner, id, lineId, to);

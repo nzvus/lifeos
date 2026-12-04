@@ -11,6 +11,7 @@
  */
 import Big from "big.js";
 import { asWeighed, EDIBLE_FIELD } from "./edible";
+import { applyStati, hasLineStati, ownOf, statiOfLine } from "./states";
 
 export type Macro = "protein" | "carbs" | "fat" | "fibre";
 
@@ -29,7 +30,12 @@ export const MACROS = Object.keys(KINDS) as Macro[];
  * «così che considero meno vitamine» (R-312). Pure.
  */
 export function lineEstimates(
-  l: { itemId: string | null; productId?: string | null },
+  l: {
+    itemId: string | null;
+    productId?: string | null;
+    /** The riga's snapshot: its saved stati (Q-332 (a)) apply to what is read from its cibo. */
+    values?: Readonly<Record<string, string>>;
+  },
   estimates: ReadonlyMap<string, Record<string, string>>,
   eaten = false,
 ): Record<string, string> | undefined {
@@ -38,7 +44,16 @@ export function lineEstimates(
   const est = marca ? { ...cibo, ...marca } : cibo;
   // per 100 g as weighed: its «parte edibile» (FD-09), resolved like any field, marca over cibo;
   // «eaten»: per 100 g eaten, as its own box shows and edits them
-  return est && (eaten ? est : asWeighed(est, est[EDIBLE_FIELD]));
+  if (!est || eaten) return est;
+  // a riga with its stati: as eaten after them — the share it keeps, the micros each keeps; the
+  // resistant starch is in its snapshot's fibre, split here by the kinds' shares
+  if (l.values && hasLineStati(l.values))
+    return applyStati(
+      est,
+      est["group"] ?? "-",
+      statiOfLine(l.values, est["group"], ownOf(est)),
+    );
+  return asWeighed(est, est[EDIBLE_FIELD]);
 }
 export const KIND_FIELDS: readonly string[] = MACROS.flatMap((m) =>
   KINDS[m].map((k) => m + "_" + k),

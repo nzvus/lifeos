@@ -462,3 +462,131 @@ export function applyStati<T extends Record<string, string>>(
 }
 
 export { startFromName } from "./start-name";
+
+/**
+ * A cibo's own factors (Q-331 (a), stato §18: FD-95 folded): «stato.<key>.<micro>» = % kept, with
+ * its source — measured or read for this cibo, so it wins over its gruppo's median (MOD-12).
+ */
+export const STATO_PREFIX = "stato.";
+/** Every catalog field a cibo's own factors may use. */
+export const OWN_FACTOR_FIELDS: readonly string[] = STATI.flatMap((s) =>
+  RETAINED.map((m) => STATO_PREFIX + s.key + "." + m),
+);
+/** A catalog field «stato.lessato.vitC» → [«lessato», «vitC»]; null for any other. */
+export function ownFactorOf(field: string): [string, Retained] | null {
+  if (!field.startsWith(STATO_PREFIX)) return null;
+  const [key, micro] = field.slice(STATO_PREFIX.length).split(".");
+  return key && micro && (RETAINED as readonly string[]).includes(micro)
+    ? [key, micro as Retained]
+    : null;
+}
+/** By stato key: % kept per micro, and the source that says so. */
+export type OwnFactors = Readonly<
+  Record<string, { kept: Partial<Record<Retained, number>>; source?: string }>
+>;
+
+/** The stati with this cibo's own factors over its gruppo's row (a micro it has none for keeps the gruppo's). */
+export function withOwn(
+  stati: readonly Stato[],
+  group: string,
+  own: OwnFactors | undefined,
+): Stato[] {
+  if (!own) return [...stati];
+  return stati.map((s) => {
+    const o = own[s.key];
+    const row = s.kept[group];
+    if (!o || !row) return s;
+    const kept = RETAINED.map((m, i) => o.kept[m] ?? row[i]!) as unknown as Row;
+    return {
+      ...s,
+      kept: { ...s.kept, [group]: kept },
+      source: o.source ?? s.source,
+    };
+  });
+}
+
+/**
+ * A riga's stati (Q-332 (a)): each a number among its values — «stato.<key>» = 1; the parte
+ * edibile its share eaten in % (100: weighed as eaten, the share off). A riga with none was logged
+ * before the stati: the parte edibile on, as FD-09 always applied it.
+ */
+export function lineStati(values: Readonly<Record<string, string>>): string[] {
+  return Object.entries(values).flatMap(([f, v]) =>
+    f.startsWith(STATO_PREFIX) &&
+    !f.slice(STATO_PREFIX.length).includes(".") &&
+    !(f === STATO_PREFIX + "parteEdibile" && Number(v) >= 100)
+      ? [f.slice(STATO_PREFIX.length)]
+      : [],
+  );
+}
+
+/** Whether a riga carries its stati (logged or changed since Q-332 (a)). */
+export const hasLineStati = (values: Readonly<Record<string, string>>) =>
+  Object.keys(values).some(
+    (f) => f.startsWith(STATO_PREFIX) && !f.slice(STATO_PREFIX.length).includes("."),
+  );
+
+/**
+ * A cibo's values per 100 g eaten (with its marca's and confezione's) → a riga's snapshot as eaten
+ * after `pick` (keys), and the pick as its numbers (Q-332 (a)). Null when the pick is not one the
+ * chain allows on this cibo.
+ */
+export function eatenWith(
+  per100: Readonly<Record<string, string>>,
+  cibo: {
+    group?: string | undefined;
+    edible?: string | null | undefined;
+    start: Start;
+    own?: OwnFactors | undefined;
+  },
+  pick: readonly string[],
+): Record<string, string> | null {
+  const group = cibo.group ?? null;
+  const prep = preparazioniFor(group, cibo.edible ? Number(cibo.edible) : null);
+  const options = [
+    ...prep,
+    ...(group ? withOwn(statiFor(group, cibo.start), group, cibo.own) : []),
+  ];
+  const chosen = pick.map((k) => options.find((o) => o.key === k));
+  if (chosen.some((s) => !s)) return null;
+  const stati = chosen as Stato[];
+  if (!allowed(stati, cibo.start)) return null;
+  const out: Record<string, string> = {
+    // no gruppo: no cottura is offered, the parte edibile still applies
+    ...applyStati(per100, group ?? "-", stati),
+  };
+  for (const s of stati)
+    out[STATO_PREFIX + s.key] = s.share !== undefined ? String(s.share) : "1";
+  // the share off: said, so a riga with stati is never read as one logged before them
+  if (prep.length > 0 && !pick.includes("parteEdibile"))
+    out[STATO_PREFIX + "parteEdibile"] = "100";
+  return out;
+}
+
+/** A cibo's own factors from its catalog fields («stato.lessato.vitC» = 40), by stato key. */
+export function ownOf(values: Readonly<Record<string, string>>): OwnFactors | undefined {
+  const out: Record<string, { kept: Partial<Record<Retained, number>> }> = {};
+  for (const [f, v] of Object.entries(values)) {
+    const o = ownFactorOf(f);
+    if (!o || !Number.isFinite(Number(v))) continue;
+    (out[o[0]] ??= { kept: {} }).kept[o[1]] = Number(v);
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
+/**
+ * A riga's saved stati as stati (Q-332 (a)), for what is read from its cibo on each view (micros,
+ * kinds): the parte edibile with the share the riga keeps, the rest the cibo's gruppo's, its own
+ * factors first. The chain was checked when it was saved.
+ */
+export function statiOfLine(
+  values: Readonly<Record<string, string>>,
+  group: string | null | undefined,
+  own: OwnFactors | undefined,
+): Stato[] {
+  const keys = lineStati(values);
+  const share = Number(values[STATO_PREFIX + "parteEdibile"]);
+  const prep = keys.includes("parteEdibile") ? preparazioniFor(group, share) : [];
+  const rest = STATI.filter((s) => keys.includes(s.key));
+  return [...prep, ...(group ? withOwn(rest, group, own) : [])];
+}
