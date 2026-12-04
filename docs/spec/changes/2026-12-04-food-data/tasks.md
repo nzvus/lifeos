@@ -66,4 +66,7 @@
    hold sets it; a column — in task 5's migration.
 5. [ ] Q-302 (a) with Q-311: one migration (the gaps, the receipts' prices), dry-run on his newest
    export, its own PR, he runs «migrate v2».
+   - [x] the premise recounted (proposal §8, 4 Dec): definitions written in `q302/gaps.py`; on
+     the 4 Dec export 72 pasto ingredients and 280 righe filled, the rest named; asked Q-317.
+   - [ ] the SQL, the dry-run, the PR (with Q-317's answer).
 6. [ ] Archive: the delta into `model.md`, `patterns.md`, `product.md`.

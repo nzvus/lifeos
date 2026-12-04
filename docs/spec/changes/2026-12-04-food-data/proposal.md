@@ -455,6 +455,42 @@ reason; (5) the numbers 5 · 28 · 2 and 30 · 2 · 60 cannot be set by him yet 
 round's `hand-360.png`) need W-80's column: with task 5's migration, its own PR. *The numbers
 in Impostazioni* — Q-315.
 
+## §8 Q-302 (a), the gaps' premise recounted (4 Dec, «yc»)
+
+**Why:** the handoff's step 1: W-65's counts were made inline (30 Nov export) and the saved
+`gaps.py` did not give them back (93 · 77 against 65 · 51). Recounted with written definitions
+before any SQL (memory `check-premise-on-export`). Tools: `LIFEOS/review/2026-12-04/q302/gaps.py`
+(the old one kept as `gaps-v1.py`), `variants.py` (which definition gives which number).
+
+**Where W-65's numbers came from:** live pasti only give 65 ingredients (49 without a
+confezione, W-65 said 51); the righe without a marca are 332 (W-65: 236 + 17 + 82 = 335). The
+small gaps were not chased further: the definitions below are settled on purpose instead.
+
+**Definitions (Claude's, «yc»; undo: change them in `gaps.py` before the SQL):**
+- *pasti*: every pasto not deleted, **live and archived** (an archived one can come back:
+  `disusati/list.py`'s rule); its cibo not deleted.
+- *righe*: every riga of a voce not deleted, done and planned, of a cibo not deleted.
+- *one answer* (filled): the cibo's only live marca, or the only one he ever used (done righe);
+  then the confezione the same way under it; a marca with no confezione is filled alone.
+  Two used, or several and none used: **his pick**, never guessed (Q-302 (a)).
+
+**Counted on his 4 Dec export** (`lifeos-2026-12-04-1357.json`, every row read):
+- pasto ingredients: 93, 77 without a confezione — **72 filled**, 5 left: 3 Gnocchi di patate
+  (Nonna Mia: «gnocchetti» 500 g used 15 times, «gnocchi» 1 kg 13 times), Tahina in «Purè»
+  and Acqua in «Lamponi, biscotti» (archived), both with no marca (W-68: Tahina waits for its
+  price; Acqua stays without, Q-302 (a)).
+- righe without a marca: 379 (all done) — **280 filled** (236 only marca + only confezione,
+  29 only confezione used, 15 only marca used), 99 left: Capsula Lavazza 35, Acqua 32, Tahina
+  12 (no marca: Lavazza and Tahina wait for his prices, W-66, W-68), Noci 12, Gnocchi 3, and
+  4 rare ones on the delete list (W-68: wings 2, mozzarella, sformato, filone).
+- **Noci, settled by his receipts:** two marche, neither ever picked (Fruttabella 500 g,
+  Alesto 200 g); his receipts show «NOCI SGUSCIATE» 2,65 € at Lidl Milano on 19 and 29 Nov,
+  matched to Alesto 200 g (`receipts/matches.json`); his 12 righe run from 20 Nov to 3 Dec,
+  all after the first purchase → Q-317's pick.
+
+**Asked:** Q-317 (the Noci and the Gnocchi, the only picks left). Next: the SQL (the 352 fills,
+Q-311's prices, task 3c's column), a dry-run on the 4 Dec export, its own PR, his «migrate v2».
+
 ## Not in this change (yet)
 Q-302 (a) the gaps' migration (its own §, his «migrate v2»); the delete list (his numbers).
 
