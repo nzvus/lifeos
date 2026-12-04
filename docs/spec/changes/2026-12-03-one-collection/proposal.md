@@ -352,6 +352,7 @@ tiles looked the same (seen, `LIFEOS/review/2026-12-04/fd95/`). **Seen** on a co
 0012 run: Carote's riga reads «Cotto · Nessuna marca»; a tap on «Cotto · 800 g · marca non indicata»
 saved it, toast with «Annulla». His carote have no `cookedRatio`: their cooked € a kg is missing.
 **Named, not done:** a pasto salvato's righe (`MealIngredients` `brandChoice`) have no cooked state.
+**Migrated 4 Dec:** he ran «migrate v2» (run 47303373468: 0012 applied, backup kept 90 days); #454 merged, its ready run green (kit-shots included). His data after it: not seen yet (he looks at 30 Nov's Carote).
 
 ## 8. Not in this change
 The rail (time), the charts' series, a voto's criteria, the forms (Q-178), the gym's screen
