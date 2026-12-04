@@ -97,7 +97,7 @@ export function AddTile<T extends AddResult>({
         <div className="k-hrow">
           <button
             type="button"
-            className="k-chip k-hchip k-kinadd"
+            className="k-chip k-hchip k-kinadd k-addshut"
             aria-label={words.add}
             aria-expanded={false}
             onClick={() => setOpen(true)}

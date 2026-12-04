@@ -34,6 +34,14 @@
   (VIS-85). No `<select>` in the app (a lint rule). [his 3 Dec «nello stile dell'app, non
   renderizzati a caso con librerie standard»; VIS-85's drop-down kept]
 
+- **FD-95** (domains/food.md; Z2; MOD-22, FD-01, FD-03) **Cooked is a state of the cibo.** A cibo
+  may carry its cooked values per 100 g once (each with source and confidence, MOD-12) and its
+  cooked/raw weight ratio (sourced; «stima» with its source when none, PRD-22). WHEN it has them
+  THEN every confezione of every marca of that cibo is offered twice in a riga's choice: «Lidl ·
+  750 g» and «Lidl · 750 g · cotto»; the cooked one reads the cooked values, its price per kg
+  through the ratio. A cooked state is never a marca. [his 3 Dec «una versione cotta di ogni
+  confezione», Q-294 (a)]
+
 ## MODIFIED
 
 - **PAT-40** (Z3) Every list is `List`: its first 10 rows, then a «+10» tile as wide as the list
@@ -57,6 +65,18 @@
 - **PAT-109** (Z3) `AddTile` shut is a «+» tile at the head of what it adds to; tapped, it opens in
   place into the `Collection` (PAT-110) preset «Adesso», its types as filter chips.
 
+- **FD-03** (domains/food.md; Z2) «…no formats in meals (x06); a cooked version stays a marca «Cotte»
+  (Q-153 (a))» → «…no formats in meals (x06); a cooked version is the cibo's state (FD-95), never a
+  marca». [Q-294 (a)]
+- **PAT-110, the rows** (Z3; his «yc» on Q-291 (a), 4 Dec): «the rows, each the type's own closed box»
+  → «the rows, each the Elenco's row of its type: icon · name · the number of the key on («Adesso»:
+  what a tap logs; «Uso»: n volte; «Kcal»: kcal per 100 g) · voto; a kind its shut box's voto (sonno,
+  passi, acqua); inside a pasto the same facts in the riga's own cells, never a box in the box
+  (Q-272 (a))».
+- **PAT-111, a marca's options** (Z3; his «yc» on Q-292 (a), 4 Dec): a riga's marca is chosen with its
+  confezione: each option a tile marca · confezione, its icon by the confezione's `shape`, its price
+  (€ a confezione, € a kg) and its marca's voto; the choice's own band sorts by €/kg or voto; a bare
+  marca is never offered.
 - **VIS-85** (visual.md; Z3) «…a choice that can grow (a list he extends: steps, groups,
   categories) is always a drop-down, never a row of chips that breaks the layout» → «…is always a
   drop-down — **the kit's own (PAT-111), never the system's `<select>`** — never a row of chips
