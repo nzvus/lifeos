@@ -30,6 +30,15 @@ retention tables' content (USDA release 6) is **not yet read**: the build's firs
   dei cibi, degli alimenti, magari spiegare quando si tocca quella tile, insomma cose così. Di
   cos'altro manca tra l'altro le tile informative? Dobbiamo vedere anche la copertura riguardo quello.»
 
+- W-70 (4 Dec, chat; verbatim, whole): «Un ingrediente può avere anche due stati e può essere
+  applicato a qualsiasi cosa, a qualsiasi confezione di qualsiasi marca. Dobbiamo permettere la
+  visualizzazione sia nell'elenco, quindi con quelle opzioni. Immagino che ogni ingrediente debba
+  avere il suo default di tutte le opzioni e quindi debba essere anche modificabile. Però come
+  facciamo? Determinate cose sono già cotte, quindi se le cuoci non è che cambiano. Quindi come fai
+  quando le compili a dire qual è il loro stato preconfigurato? Se non hanno uno stato, se hanno più
+  stati, come facciamo? Ovviamente dobbiamo creare tutto il design di questa cosa pensando anche a
+  questo.»
+
 ## 1. Read (4 Dec)
 `core/food/edible.ts` (`asWeighed`: every nutrient × the share eaten; never price, NOVA);
 `core/food/cooked.ts` (`cookedPer100`: the cibo's own cooked values, the rest ÷ the cooked/raw
@@ -59,6 +68,24 @@ for the day he weighs something already cooked.
   per 100 g raw × each stato's factor per nutrient; the shown cooked weight = raw × the yield.
   The parte edibile is a stato (the share eaten) — FD-09 and FD-95 become one rule.
 - Each stato shows, as tiles, what it touches: «Vitamina C 75 %», «Grassi 90 %», «Peso 75 %».
+
+## 3b. W-70: the starting state, defaults, two stati (Claude's pick, part of Q-303 (a))
+- **Come comprato** (the starting state): what a label's values per 100 g are of — crudo, secco,
+  già cotto, surgelato, con buccia. It belongs to the **marca · confezione** (its label: Lidl's
+  ceci secchi and a tin of ceci lessati can be two marche of «Ceci»), the cibo's as its default.
+  Filled when made: from the name and Open Food Facts' categories («lessati», «precotto», «in
+  scatola» → già cotto; legumes and pasta sold dry → secco), else «crudo», shown as a tile he can
+  change; a thing with none is «come comprato» = the label as it is.
+- **A stato declares what it starts from**: «lessato» from crudo or secco; a thing già cotto is never
+  offered «lessato» (cooking it again is not that change), only what applies to it («scaldato»,
+  «scolato»). Two stati: one per **group** (preparazione: sbucciato, scolato; cottura: one method),
+  so «sbucciato + al forno» yes, «lessato + al forno» no.
+- **Defaults**: each cibo has its usual stati (his own, else the ones he logged most), every
+  marca and confezione inherits them; a riga starts from them, changed in its choice («Cotto ·»
+  tiles, FD-95, become these). In the Elenco: the cibo's box shows «come comprato» and its usual
+  stati as tiles, each changeable, each with its «cos'è» (Q-304).
+- **Design:** drawn as a round on his 30 Nov (rule 1, design.md) once Q-303 is answered: a cibo
+  with no stato, one già cotto (Ceci lessati), one with two (Patate sbucciate al forno).
 
 ## 4. The info tiles → Q-304
 Today only the voto is explained («Come valutiamo», the `?` on a tile). He asks a tile for each
