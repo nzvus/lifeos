@@ -303,4 +303,22 @@ Folati −20 %». Page findings 11 a photo, the same shut and open (round 2: 12,
 not the row's); patate al forno shows no water (Tabella C's «arrosto» 65 g is not in `yieldG` for
 tubers: oil added, §9); «Congelato» waits for Q-326.
 
-## Questions — Q-326 (BACKLOG).
+## 13. Q-326 (a) by his «yc» (4 Dec): «Raffreddato» built, then parked
+**Sources read** (Europe PMC abstracts; PubMed refuses scripts): Sonia et al. 2015 (PMID 26693746),
+white rice «0.64 g/100 g, 1.30 g/100 g, and 1.65 g/100 g» fresh, 10 h at room temperature, 24 h at
+4 °C then reheated; Raatz et al. 2016 (PMID 27132853) abstract: «chilled potatoes had more RS than
+either hot or reheated», no numbers — hot 3.00, chilled 4.27, reheated 3.45 g/100 g only as
+reported by others, basis not said, the paper not open; Yadav 2009 (PMID 19562607): three autoclave
+cycles, dry basis (legumes 4.18 → 8.16 %), not one cooling.
+**Built** (branch `stato-raffreddato`, ea605ad0, tested): a stato «dopo» multiplying the cibo's own
+`fibre_resistant` by a ratio (the basis cancels): rice ×2.58 (grains_refined), potatoes ×1.15
+(tubers), the reheated value, the lower; the gain leaves `carbs` for `fibre`, kcal −2 a gram (EU
+1169/2011 Annex XIV); only for a cibo bought cooked — a raw value is raw starch, and what cooking
+does to it is not sourced.
+**On his export (4 Dec, every tubers and grains cibo):** offered on 6 — Filone rustico, Gallette di
+mais, Pan bauletto, Pane grattugiato, Pane rustico, Sformato di patate — 5 of them breads, where
+rice's ratio does not apply; it changes 1 (Pane grattugiato, the only one with an amount, 0.9 g).
+Gnocchi and Patate start «crudo» and carry the tag, no amount; his rice and pasta are bought dry.
+So the premise of (a) fails on his data: parked, not in PR #470. → Q-327.
+
+## Questions — Q-327 (BACKLOG).
