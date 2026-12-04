@@ -742,6 +742,14 @@ So the premise of (a) fails on his data: parked, not in PR #470. → Q-327.
   Patate only and raises the pasto's fibre; a tile on shows the pasto as it is; Scaldato then reaches
   Patate, keeping 35 % of the gain); PR #474 ready, merged when `check` is green (no migration).
 
+## 32. /tune-rules (4 Dec, his «yc»): a twin found — the cibo's box had In frigo, Scaldato with no voto
+- The new gallery compare (`round-lib` `piecesOff`, design.md 4) on its first run, today's code:
+  Patate's own box in Elenco «In frigo» and «Scaldato» «no --vtone, no .k-statovoto» — a lens on a
+  raw cibo reads each stato alone, and In frigo alone is no pick the chain allows, so no voto was
+  judged. The same remark as W-94 («uniformali»), so fixed in the same run: `ciboStati` judges each
+  stato alone too (the label as if cooked, §27 (3)). Seen (`q336/r4.mjs 360`): «In frigo 68»,
+  «Scaldato 65», no «one piece» line at 360 and 320.
+
 ## Questions
 - **Q-339** (§29) — **Refused 4 Dec** (W-94), replaced by Q-340.
 - **Q-340** (§30) — answered 4 Dec by his «yc»: (a) (§31).

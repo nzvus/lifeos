@@ -31,7 +31,6 @@ import {
   F,
   Field,
   Glyph,
-  List,
   MealBox,
   PlanBox,
   Forms,
@@ -49,6 +48,8 @@ import { ListHeadSample } from "./listhead-sample";
 import { AddTileSection } from "./addtile-sample";
 import { CollectionSection } from "./collection-sample";
 import { ChoiceListSection } from "./choicelist-sample";
+import { StatiSection } from "./stati-sample";
+import { ListSection } from "./list-sample";
 import { KinSample } from "./kin-sample";
 import { FootSamples } from "./foot-samples";
 import { PickSample } from "./pick-sample";
@@ -665,16 +666,9 @@ export default async function KitPage({
 
       <ChoiceListSection />
 
-      <section className="k-section g2" id="lista" aria-label="Un elenco lungo">
-        <h2>Un elenco lungo (PAT-40)</h2>
-        <List label="Pesate">
-          {Array.from({ length: 14 }, (_, i) => (
-            <p key={i} className="k-infotile">
-              {"Pesata " + (i + 1)}
-            </p>
-          ))}
-        </List>
-      </section>
+      <StatiSection />
+
+      <ListSection />
 
       <section className="k-section g2" id="kin" aria-label="Genitori e figli">
         <h2>Genitori e figli</h2>

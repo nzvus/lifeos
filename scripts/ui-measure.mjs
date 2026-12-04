@@ -184,3 +184,84 @@ export function siblingsInPage(bandPx = 24) {
   }
   return siblings;
 }
+
+// One piece, one look (RULES_LOG 4 Dec, twice: the stati tiles reused in the cibo's box lost
+// their fill and border to a box rule; on the pasto they came with no fill and no voto in their
+// data): each piece of a sideways row (`.k-hrow > *`), as its look's marks — its height, border,
+// whether it has a ground, the custom properties it is given (its fill, its voto's colour) and
+// the kit parts inside it (its voto, its drawing). `round-lib` reads them in the `/kit` gallery
+// once and compares every piece on a round's screen with the gallery's same piece.
+export function piecesInPage() {
+  const key = (el) =>
+    (typeof el.className === "string" ? el.className : "")
+      .split(/\s+/)
+      .filter((c) => c.startsWith("k-"))
+      .sort()
+      .join(".");
+  // like with like: the piece, its row, and whether a box's rows hold it (rule 07 gives a box's
+  // rows their own look on purpose; a row of its own, as the stati's, keeps the piece's)
+  const where = (el) =>
+    key(el) +
+    "|" +
+    key(el.parentElement)
+      .split(".")
+      .filter((c) => c !== "k-hrow")
+      .join(".") +
+    (el.closest(".k-zones") ? "|box" : "") +
+    // a pressed piece (a done tick, a stato on) against a pressed one
+    (el.getAttribute("aria-pressed") === "true" ? "|on" : "");
+  return [...document.querySelectorAll(".k-hrow > *")]
+    .filter((el) => key(el) && el.getBoundingClientRect().height > 0)
+    .map((el) => {
+      const cs = getComputedStyle(el);
+      const vars = [];
+      for (let i = 0; i < el.style.length; i++)
+        if (el.style[i].startsWith("--")) vars.push(el.style[i]);
+      const kids = new Set();
+      for (const k of el.querySelectorAll("*")) {
+        const c = typeof k.className === "string" ? k.className.split(/\s+/)[0] : "";
+        if (c.startsWith("k-")) kids.add(c);
+      }
+      return {
+        key: where(el),
+        text: (el.innerText || "").replace(/\s+/g, " ").trim().slice(0, 24),
+        h: Math.round(el.getBoundingClientRect().height),
+        bw: cs.borderTopWidth,
+        ground: cs.backgroundImage !== "none" ? "image" : cs.backgroundColor,
+        vars: vars.sort(),
+        kids: [...kids].sort(),
+      };
+    });
+}
+
+/**
+ * A screen's pieces against the gallery's (`piecesInPage` both): a piece the gallery has is
+ * covered when one of its gallery looks has its height (± 1 px), its border, a ground of the same
+ * kind, and no mark the screen's lacks; else one line, what it lacks. Node side, pure.
+ */
+export function piecesOff(screen, gallery) {
+  const byKey = new Map();
+  for (const g of gallery) byKey.set(g.key, [...(byKey.get(g.key) ?? []), g]);
+  const kind = (g) =>
+    g === "image" ? "image" : /rgba\(0, 0, 0, 0\)/.test(g) ? "none" : "colour";
+  const out = [];
+  for (const s of screen) {
+    const looks = byKey.get(s.key);
+    if (!looks) continue;
+    const gaps = looks.map((g) => [
+      ...(Math.abs(g.h - s.h) > 1 ? [`height ${s.h} (gallery ${g.h})`] : []),
+      ...(g.bw !== s.bw ? [`border ${s.bw} (gallery ${g.bw})`] : []),
+      ...(kind(g.ground) !== kind(s.ground)
+        ? [`ground ${kind(s.ground)} (gallery ${kind(g.ground)})`]
+        : []),
+      ...g.vars.filter((v) => !s.vars.includes(v)).map((v) => `no ${v}`),
+      ...g.kids.filter((k) => !s.kids.includes(k)).map((k) => `no .${k}`),
+    ]);
+    const best = gaps.reduce((a, b) => (b.length < a.length ? b : a));
+    if (best.length > 0)
+      out.push(
+        `one piece, two looks: .${s.key.split("|")[0].split(".").pop()} «${s.text}» ${best.join(", ")}`,
+      );
+  }
+  return [...new Set(out)];
+}
