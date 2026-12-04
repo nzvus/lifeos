@@ -327,6 +327,21 @@ price's source is decided below.
 price stays missing (the box shows it missing) rather than a number with no source (PRD-22); the
 sizes from the label or the shop's page the same way; Muffins' 0 g counted as a missing size.
 
+**His «yc», 4 Dec → Q-297 (a), Q-298 (a). Built: `drizzle/0012_data_repair_packs.sql`** (data only, no
+schema change; branch `one-collection-packs`, on `one-collection`). **Dry-run on his 30 Nov export**
+(loaded with main's code, then 0012 alone, memory dry-run-migration-on-export): righe with a marca and
+no confezione 688 → 40 (the Nonna Mia gnocchi only); Carote non indicata «800 g» 7 → 29; «Cott*»
+marche live 9 → 0, 171 values become «cooked.<field>» on 9 cibi, sources kept; the 3 Carote righe
+marked `cooked` = 1, 37 kcal per 100 g kept; his kcal over all righe 596 497.438 before and after;
+10 items marked deleted (9 marche, 1 confezione), none erased; a second run changes nothing. Test:
+`data-repair.test.ts` («cooked onto its cibo…»). `lineTotals` sums every field of a riga; a riga's
+pack price and size are already such fields and every reader picks its own, so `cooked` needs no
+change there. **The 8 prices and 4 sizes:** no shop page or Open Prices row gives any of the 8 at an
+Italian shop (searched 4 Dec: Open Food Facts by barcode, Open Prices, the web); Open Food Facts gives
+Muffins Vale «92.5 oz» (≈ 2.6 kg, not a muffin pack). By the rule above they stay missing; his label
+or receipt fills them. **Order:** 0012 hides the «Cott*» marche, so it joins #454 only with FD-95's
+code (the «· cotto» choice reading `cooked.*`); then he runs «migrate v2» on the branch, then the merge.
+
 ## 8. Not in this change
 The rail (time), the charts' series, a voto's criteria, the forms (Q-178), the gym's screen
 (W-34), Andamento and Obiettivi's pinned series (step 9; they read the preferito once built).
