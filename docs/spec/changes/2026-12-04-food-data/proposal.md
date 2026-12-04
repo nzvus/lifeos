@@ -53,9 +53,9 @@ never used, 4 rare; 2 more are never used but in a pasto salvato: kept); pasti s
 («GP melone», «GP nocciola», «GP panna»); marche 28 + rare, confezioni 33 + 4.
 
 **Decided by Claude (each with its undo):**
-- *The types:* ingredienti (and assunzioni) and pasti salvati now, in the Elenco and the add;
-  marche and confezioni inside a cibo's box and a riga's choice in the next slice (the same rule,
-  the same engine: `ChoiceList` calls `collect`). Esercizi, schede and percorsi **not**: his words
+- *The types:* ingredienti (and assunzioni) and pasti salvati, in the Elenco and the add.
+  Marche and confezioni inside a cibo's box and a riga's choice: **not built, counted first**
+  (tasks.md 2): on his export a disusata marca would shorten 2 choices, a confezione 1. Esercizi, schede and percorsi **not**: his words
   are on food, session 1 is «Cibi: i dati», 44 of his 68 esercizi were never done and the gym waits
   for his directions (session 7). Undo: add the type's rows to `disusedKeys` in its reader.
 - *Kept, never disusato:* an ingredient of a live pasto salvato (his W-65), one of his preferiti

@@ -13,7 +13,16 @@
    dei pasti»), W-68 (rare precooked things join the delete list) — both kept. (c) taken off his
    screen: the disusati rows of the first list (64 cibi, 3 pasti on his export); they go under
    the chip «Disusati» and the search.
-2. [ ] The same for marche and confezioni: a cibo's box and a riga's choice (`ChoiceList`).
-3. [ ] Stop B: photos before | after at 360 on his data.
-4. [ ] Q-302 (a): the gaps' migration (its own §; dry-run on his newest export; he runs «migrate v2»).
-5. [ ] Archive: the delta into `model.md`, `patterns.md`, `product.md`.
+2. [x] ~~The same for marche and confezioni~~ — **dropped, counted first** (4 Dec,
+   `LIFEOS/review/2026-12-04/disusati/brands.py` on his 30 Nov export): 4 of his 121 cibi have two
+   marche or more; a disusata marca would shorten a choice in 2 cibi (Macinato misto, Patate), a
+   disusata confezione in 1 marca (Sale); the other disusate marche and confezioni belong to
+   disusati cibi and leave with them. No structure for a case his data does not have (PRD-02);
+   his delete list (W-65) removes them for real. Undo: a row's chip in `ChoiceList` (`collect`
+   already sets apart). **Places:** none — nothing built, nothing taken off his screen.
+3. [ ] Stop B: his word on the photos (`LIFEOS/review/2026-12-04/disusati/q300.html`) and Q-310.
+4. [ ] Q-302 (a), the code: a new riga and a pasto's new ingredient start on the marca ·
+   confezione he used most (`foodTap` logs `productId: null` today, `core/things/log.ts` 164–182).
+5. [ ] Q-302 (a) with Q-311: one migration (the gaps, the receipts' prices), dry-run on his newest
+   export, its own PR, he runs «migrate v2».
+6. [ ] Archive: the delta into `model.md`, `patterns.md`, `product.md`.
