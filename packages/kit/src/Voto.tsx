@@ -15,6 +15,7 @@
 import { useId, useState, type CSSProperties } from "react";
 import { ICONS } from "./icons.generated";
 import { useWidth } from "./width";
+import { InfoTile } from "./InfoTile";
 import { F, MET as MET100, PART as PART100 } from "./format";
 
 /** The fasce on 0–1, the scale every score here is on. */
@@ -747,24 +748,29 @@ export function Voto({
         </div>
       </div>
       {pq && (
-        // its «Come valutiamo» in place (PAT-51): two lines, «?» opens the page
-        <div className="k-voto-why" style={{ "--id": crit(pq.i) } as CSSProperties}>
-          <div className="txt">
-            <p className="hd">
-              {pq.name}{" "}
-              <span>
-                · {F.n(pq.weight * 100 * pq.score, 0)} su {F.n(pq.weight * 100, 0)}
-                {pq.against ? " · " + pq.against : ""}
-              </span>
-            </p>
-            {pq.why && <p className="ln">{pq.why}</p>}
-          </div>
-          {data.how && (
-            <a className="k-chip k-voto-q" href={data.how} aria-label="Come valutiamo">
-              ?
-            </a>
-          )}
-        </div>
+        // its «Come valutiamo» in place (PAT-51; Q-235 (a)): one line, a tap shows it whole, «?»
+        // opens the page at this criterion
+        <InfoTile
+          key={pq.k}
+          title={pq.name}
+          note={
+            "· " +
+            F.n(pq.weight * 100 * pq.score, 0) +
+            " su " +
+            F.n(pq.weight * 100, 0) +
+            (pq.against ? " · " + pq.against : "")
+          }
+          text={pq.why ?? ""}
+          explain={{ tone: crit(pq.i) }}
+          {...(data.how
+            ? {
+                why: {
+                  href: data.how + "#c-" + pq.k,
+                  label: "Come valutiamo: " + pq.name,
+                },
+              }
+            : {})}
+        />
       )}
     </div>
   );

@@ -132,4 +132,14 @@ micro 12/0, composti 2/0, schemi 21/0, attrezzi 5/0, muscoli 17/0, other fields 
 Found with it: 105 of his 155 cibi store `water` per 100 g, read by nothing (→ §3c). The order: Q-316.
 **Q-316 (a), his «yc» 4 Dec:** the test and the first 60 texts (18 gruppi, 42 nutrients) built; 152 left in the baseline.
 
+## 5. W-51 / Q-235 (a): the explained fact's tile (round, 4 Dec)
+One kit piece for every explained fact: `InfoTile` with `explain` takes the look approved on the
+voto's picked criterion (W-41) — shut, the title and one line; a tap shows the whole text and its
+source in place (rule 05), a tap folds it; its «?» opens «Come valutiamo» at the criterion
+(`#c-<key>`, ringed by `:target`). On «Come valutiamo» each criterion's text is the same tile,
+whole from the start (W-51: «che si vedesse tutto il testo»; rule 04's two lines lifted there, named
+in the code). The tile's off-scale values moved to the scale (padding and gap 12, title 14, source
+12: `ui-check` 8 shapes off the scale on the two pages, as on main). The `about.ts` texts (§4) will
+show in this tile. His word: Q-318.
+
 ## Questions — in BACKLOG «Needs your answer»: Q-303, Q-304 (Q-301 folded into Q-303).

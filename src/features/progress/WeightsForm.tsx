@@ -7,7 +7,7 @@
  * its minimum.
  */
 import { useState } from "react";
-import { F, Glyph, type GlyphOf } from "@lifeos/kit";
+import { F, Glyph, InfoTile, type GlyphOf } from "@lifeos/kit";
 
 export type WeightPart = {
   key: string;
@@ -42,8 +42,9 @@ export function WeightsForm({
   const changed = parts.some((p) => w[p.key] !== p.value);
   return (
     <form action={save} className="k-stack g3">
-      {parts.map((p) => (
-        <div key={p.key} className="k-field k-stack g1">
+      {parts.map((p, i) => (
+        // its own part, where a voto's «?» leads (`#c-<key>`; Q-304 (a), W-51)
+        <div key={p.key} id={"c-" + p.key} className="k-field k-stack g1 k-crit">
           <div className="k-line between">
             <label className="k-label k-line g1" htmlFor={"w-" + p.key}>
               <Glyph of={of} size="s" />
@@ -78,7 +79,11 @@ export function WeightsForm({
               }
             />
           </div>
-          <span className="k-body">{p.why}</span>
+          {/* the same tile as in the voto, shown whole here (W-51: «si vedesse tutto il testo») */}
+          <InfoTile
+            text={p.why}
+            explain={{ tone: `var(--crit-${(i % 6) + 1})`, open: true }}
+          />
           {p.now != null && (
             <span className="k-help">
               Voto ora: <span className="k-num">{Math.round(p.now * 100)}</span>

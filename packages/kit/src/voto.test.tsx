@@ -85,7 +85,10 @@ describe("Voto — one element for every voto (VIS-113)", () => {
     expect(h.match(/class="k-kcell dim"/g)).toHaveLength(5);
     expect(h).toContain("Fibra per grammo di carboidrati.");
     expect(h).toContain("rispetto a una regola fissa");
-    expect(h).toContain('href="/oggi/andamento/come-valutiamo?modello=food"');
+    // the «?» opens the page at this criterion's own part (Q-304 (a))
+    expect(h).toContain(
+      'href="/oggi/andamento/come-valutiamo?modello=food#c-carbsQuality"',
+    );
   });
   it("its bar split by part (MOD-61, VIS-107): the lit part stays, the other dims", () => {
     const h = renderToStaticMarkup(
