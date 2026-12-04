@@ -76,7 +76,9 @@ export function learnRamp(
       : byLength.get(length);
   if (!best || best.length < MIN_RAMPS) return null;
   return best[0]!.map((_, k) => ({
-    pct: Math.round(median(best.map((r) => r[k]!.pct)) * 100) / 100,
+    // Exact, never rounded (R-291 (b), 4 Dec): 50 ÷ 60 kept as 0,83 gave 49,8 kg, rounded down
+    // to 45 — his 30 · 40 · 50 before 60 kg was proposed 30 · 40 · 45 on every Push since 3 Nov.
+    pct: median(best.map((r) => r[k]!.pct)),
     reps: Math.max(1, Math.round(median(best.map((r) => r[k]!.reps)))),
   }));
 }
@@ -154,7 +156,8 @@ export function rampSets(
 ): WarmupSet[] {
   const out: WarmupSet[] = [];
   for (const s of steps) {
-    const loadKg = Math.floor((workKg * s.pct) / step) * step;
+    // Down to the step; the tolerance keeps float noise (39,999… kg) on its own step.
+    const loadKg = Math.floor((workKg * s.pct) / step + 1e-6) * step;
     // Never empty, never the work load itself, never twice the same load.
     if (loadKg <= 0 || loadKg >= workKg || out.some((o) => o.loadKg === loadKg)) continue;
     out.push({ reps: s.reps, loadKg: Math.round(loadKg * 100) / 100 });

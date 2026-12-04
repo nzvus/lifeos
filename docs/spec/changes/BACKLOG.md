@@ -14,6 +14,8 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
 
+- **Q-344** — session 7, under R-291: does a lighter last set stop the load going up?
+
 ## Ready, in order
 
 **The macro sessions** (his 4 Dec, W-75: «macro sessioni che riguardano tanti piccoli cambiamenti ma su zone comuni»; rewritten whole by each `/triage tutto`). One row = one zone = one change when it starts. The order keeps R-4 Dec for 1–5; then the steps of 29 Nov (the gym, misure, the Piano, Andamento), but the day's card, begun 2 Dec at his word, goes before the gym, which waits for his directions.
@@ -97,6 +99,8 @@ Done 4 Dec: W-51 built (PR #465); the texts' order goes on in `2026-12-04-stato`
   export into the local account first (`docs/runbooks/setup.md`), then the proposals replayed
   session by session against what he did.
   **Sweep 4 Dec — stays:** (a) and the first part of (b) built (#387, #389; Q-48 answered 25 Nov); left: the proposals replayed session by session on a fresh export — session 7.
+  **Replayed 4 Dec** (his export `v2/lifeos-2026-12-04-2207.json`, 43 sessioni; script and tables `LIFEOS/review/2026-12-04/replay/`, never in the repo). Each proposal from the sessions before it, against what he did. **Found and fixed (TR-03, branch `gym-replay`):** his learnt ramp's % was rounded to two decimals before use — 50 ÷ 60 kept as 0,83, × 60 = 49,8, rounded down to the 5 kg step = 45: his chest press ramp 30 · 40 · 50 was proposed 30 · 40 · 45 on every Push since 3 Nov, and the shoulder press's 15 · 20 · 25 before 30 kg lost its third set (24,9 → 20, a repeat). Now exact (`warmups.ts` `learnRamp`, `rampSets` with a float tolerance), a test from his numbers: whole ramps as he does them 4 → 10 of 28, single steps 64 % → 71 %; one ramp lost (25 Nov, he did two of three). Undo: revert the commit. **Checked, no fault:** the warm-ups land on the exercises he warms up (TR-03's habit; the 29 Nov script had left `habit` out); since 25 Nov 83 % of his sets were at the proposed load (62 % before); the sets proposed 2+ reps over what he did (21 % of 117) are almost all his last time + 1 on the weakest set and a day one rep under it, the spread TR-31 accepts; the «Impostata» rests (90 s on six esercizi, 60 s on two) are his own, set with the pausa key (TR-07), and he rests 95–145 s on them. **One rule choice found → Q-344.**
+  - **Q-344** *(a rule of progress, TR-30: rule 1)* His chest press has been at 60 kg since 23 Sep; on 28 Nov and 2 Dec he did 60 × 12 · 60 × 10 and then a lighter last set, 55 × 9. The range is 6–10, so the two heavy sets were at or over the top, but TR-30 raises the load only when **every** set was at one load: the lighter last set holds it (3 times in 124 sessioni with a lighter last set, all on this esercizio). Should a lighter last set count? (a) **recommended**: no — when the last set is lighter than the ones before it, the heavier sets alone decide; they go up one step and the lighter set stays lighter (after 2 Dec: 65 kg on the first two sets, 55 kg on the last, the reps from the rule; replayed on his export first, then built with a test) · (b) leave it as it is: he raises the load himself when he wants. Answer «Q-344 a» or «Q-344 b».
 
 ### Session 8 · Riposo e misure, i vecchi moduli
 
