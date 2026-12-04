@@ -3,6 +3,8 @@
  * The «Nutrienti» half's columns of a box (his §172–§174): a macro's kinds and sources, the
  * micros, the energy's pieces — moved out of `Nutrients.tsx` unchanged (its size, W-40).
  */
+import { useEffect, useRef, useState } from "react";
+import { AboutTile } from "./About";
 import { Glyph } from "./Glyph";
 import { MisuraNumber } from "./MisuraNumber";
 import { nutrientsL1 } from "./nutrient-rows";
@@ -29,6 +31,8 @@ type ColumnRow = {
   marks?: string[];
   /** Its icon (a macro's kind, W-53 (3)): `icons.json` nutrients «macro:kind». */
   icon?: string | undefined;
+  /** Its «cos'è» key (`<family>:<key>`): a tap on the cell shows the text under the section. */
+  about?: string | undefined;
   /** Where its number comes from, small after its name (his §224). */
   origin?: string | undefined;
   /** Its number changed where it is (a cibo's, his §224). */
@@ -41,49 +45,84 @@ type ColumnRow = {
 /** The focus views' save, keyed «kind:<macro>:<kind>» or «micro:<field>» (the caller maps). */
 type Save = ((key: string, value: number) => Promise<string | null>) | undefined;
 
+/** A row's name: its icon, the name, where its number comes from. */
+function Name({ r }: { r: ColumnRow }) {
+  return (
+    <>
+      {r.icon && <Glyph of={{ nutrient: r.icon }} size="xs" />}
+      {r.name}
+      {r.origin && <span className="k-korigin"> · {r.origin}</span>}
+    </>
+  );
+}
+
 /**
  * One section of a band in three vertical tiles (his §174, §176): its label turned on its side,
  * the rows (name and bar), the numbers (read only). A macro's kinds, «da dove», a micros' group.
  */
 function SideColumns({ side, rows }: { side: string; rows: ColumnRow[] }) {
+  const [about, setAbout] = useState<string | null>(null);
   if (rows.length === 0) return null;
+  const opened = rows.find((r) => r.about && r.key === about);
+  const cols = useRef<HTMLDivElement>(null);
+  // in the day card's scroller the text can open below its fold: bring it in (nearest, no jump)
+  useEffect(() => {
+    if (about) cols.current?.nextElementSibling?.scrollIntoView?.({ block: "nearest" });
+  }, [about]);
   return (
-    <div className="k-kcols" role="group" aria-label={side}>
-      <span className="k-kside">
-        <span>{side}</span>
-      </span>
-      <div className="k-kcells">
-        {rows.map((r) => (
-          <div key={r.key} className={"k-kcell" + (r.dim ? " dim" : "")}>
-            <span className="k-kname k-clip">
-              {r.icon && <Glyph of={{ nutrient: r.icon }} size="xs" />}
-              {r.name}
-              {r.origin && <span className="k-korigin"> · {r.origin}</span>}
-            </span>
-            <span className="k-bar">
-              <i style={{ width: r.w, background: r.c }} />
-              {r.mark && <span className="k-mark" style={{ left: r.mark }} />}
-              {r.marks?.map((x) => (
-                <span key={x} className="k-mark" style={{ left: x }} />
-              ))}
-            </span>
-          </div>
-        ))}
+    <>
+      <div className="k-kcols" role="group" aria-label={side} ref={cols}>
+        <span className="k-kside">
+          <span>{side}</span>
+        </span>
+        <div className="k-kcells">
+          {rows.map((r) => (
+            <div
+              key={r.key}
+              className={"k-kcell" + (r.dim ? " dim" : "") + (r === opened ? " on" : "")}
+            >
+              {/* a kind's whole cell is the tap for its «cos'è» (Q-304 (a), as a micro's line) */}
+              {r.about ? (
+                <button
+                  type="button"
+                  className="k-kname k-clip"
+                  aria-expanded={r === opened}
+                  onClick={() => setAbout((k) => (k === r.key ? null : r.key))}
+                >
+                  <Name r={r} />
+                </button>
+              ) : (
+                <span className="k-kname k-clip">
+                  <Name r={r} />
+                </span>
+              )}
+              <span className="k-bar">
+                <i style={{ width: r.w, background: r.c }} />
+                {r.mark && <span className="k-mark" style={{ left: r.mark }} />}
+                {r.marks?.map((x) => (
+                  <span key={x} className="k-mark" style={{ left: x }} />
+                ))}
+              </span>
+            </div>
+          ))}
+        </div>
+        <div className="k-knums">
+          {rows.map((r) =>
+            r.edit ? (
+              <span key={r.key} className="k-num b3">
+                <MisuraNumber {...r.edit} shown={r.v} />
+              </span>
+            ) : (
+              <span key={r.key} className="k-num b3">
+                {r.v}
+              </span>
+            ),
+          )}
+        </div>
       </div>
-      <div className="k-knums">
-        {rows.map((r) =>
-          r.edit ? (
-            <span key={r.key} className="k-num b3">
-              <MisuraNumber {...r.edit} shown={r.v} />
-            </span>
-          ) : (
-            <span key={r.key} className="k-num b3">
-              {r.v}
-            </span>
-          ),
-        )}
-      </div>
-    </div>
+      {/* the tapped kind's text under its section, across it; the text names it (no title) */}
+      {opened?.about && <AboutTile of={opened.about} tone={opened.c} />}
+    </>
   );
 }
 
@@ -107,6 +146,7 @@ export function MacroColumns({
           v: k.v,
           origin: k.origin,
           icon: k.key !== "none" ? m.key + ":" + k.key : undefined,
+          about: k.key !== "none" ? "nutrient:" + m.key + "_" + k.key : undefined,
           marks: k.marks,
           edit:
             save && k.key !== "none"

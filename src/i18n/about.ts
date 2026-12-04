@@ -106,7 +106,7 @@ const BASE: Record<string, About> = {
   },
   nova: {
     what: "Quanto è trasformato: da 1, non trasformato, a 4, ultra-trasformato.",
-    touches: "Si vede accanto al pasto; non conta nel voto.",
+    touches: "niente: si vede accanto al pasto, fuori dal voto.",
     source: "Monteiro 2019 (NOVA)",
   },
 };
@@ -119,17 +119,17 @@ const FIBRE_PART = "Una parte della barra della fibra del giorno.";
 const KINDS: Record<string, About> = {
   protein_high: {
     what: "Proteine di qualità alta, DIAAS 100 o più: uova, latte, carne, pesce.",
-    touches: "Contano per intero nella «Densità di nutrienti».",
+    touches: "«Densità di nutrienti», per intero.",
     source: FAO,
   },
   protein_medium: {
     what: "Proteine di qualità media, DIAAS 75–99: soia, ceci, piselli.",
-    touches: "Contano all'80 % nella «Densità di nutrienti».",
+    touches: "«Densità di nutrienti», all'80 %.",
     source: FAO,
   },
   protein_low: {
     what: "Proteine di qualità bassa, DIAAS sotto 75: cereali, frutta secca.",
-    touches: "Contano al 60 % nella «Densità di nutrienti».",
+    touches: "«Densità di nutrienti», al 60 %.",
     source: FAO,
   },
   carbs_whole: {
@@ -279,15 +279,22 @@ export const aboutOf = (family: string, key: string): About | undefined =>
 
 /**
  * The texts as the kit's pieces ask for them (`AboutWords`): the kit names two nutrients its own
- * way («fiber», «sat»; `nutrient-rows.ts`), so they are given under both keys.
+ * way («fiber», «sat»; `nutrient-rows.ts`), and a fibre's kinds «fiber_<kind>», so they are given
+ * under both keys.
  */
 const KIT_NAMES: Record<string, string> = { fiber: "fibre", sat: "saturatedFat" };
+const kitKey = (ours: string): string | undefined => {
+  const [head, ...kind] = ours.split("_");
+  const kit = Object.entries(KIT_NAMES).find(([, o]) => o === head)?.[0];
+  return kit ? [kit, ...kind].join("_") : undefined;
+};
 export const ABOUT_FOR_KIT: Readonly<Record<string, About>> = {
   ...ABOUT,
   ...Object.fromEntries(
-    Object.entries(KIT_NAMES).flatMap(([kit, ours]) => {
-      const a = ABOUT["nutrient:" + ours];
-      return a ? [["nutrient:" + kit, a] as const] : [];
+    Object.entries(ABOUT).flatMap(([k, a]) => {
+      const [family, key] = k.split(":") as [string, string];
+      const kit = family === "nutrient" ? kitKey(key) : undefined;
+      return kit ? [["nutrient:" + kit, a] as const] : [];
     }),
   ),
 };

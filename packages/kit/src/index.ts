@@ -111,6 +111,7 @@ export {
   nutrientsL1,
   heatLevel,
   HEAT_WORDS,
+  KINDS as MACRO_KINDS,
   type HeatLevel,
   type HeatZone,
   type LimitKey,
