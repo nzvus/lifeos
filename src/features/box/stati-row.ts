@@ -7,7 +7,7 @@ import type { StatoOption, StatoTouch } from "@lifeos/kit";
 import { food } from "@/i18n/food";
 import { useState } from "react";
 import {
-  keepingKeys,
+  keepingAll,
   keepingNext,
   keepingOn,
   keepTakes,
@@ -257,7 +257,28 @@ export function keepingTiles(
 ) {
   const w = food.meal.ingredients.stati;
   const rows = lines.map(riga);
-  const options: StatoOption[] = keepingKeys(rows).map(({ key, group }) => {
+  const all = keepingAll(rows);
+  const options: StatoOption[] = all.map(({ link: { key, group }, takes }) => {
+    if (!takes) {
+      // Q-343 (a): dimmed, its «cos'è» says what comes first (a cottura; Scaldato: a keeping)
+      const has = lines.filter((l) => l.st.options.some((x) => x.key === key));
+      const keeps = group === "riscaldamento" && all.some((k) => k.takes);
+      return {
+        key,
+        label: w.names[key as keyof typeof w.names],
+        group,
+        drawing: key,
+        touches: has.flatMap((l) => {
+          const o = l.st.options.find((x) => x.key === key);
+          return o ? tileTouches(o) : [];
+        }),
+        off: true,
+        about: {
+          what: keeps ? w.first.conservazione : w.first.cottura,
+          touches: "",
+        },
+      };
+    }
     const reached = lines.filter((l) => keepTakes(riga(l), key));
     const voto = voti[key];
     return {

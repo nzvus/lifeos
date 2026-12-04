@@ -41,6 +41,9 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   label rounding is allowed on each sum. NOVA and each value's own maximum stay hard limits (`checkFood`). | his §227
   (2), his pick §228 «Save, mark it», 21 Nov; Atwater factors (FAO 2003, fibre 2 kcal/g, Reg. 1169/2011 Annex XIV)
 - **FD-09** Parte edibile: a cibo's or marca's share eaten of what he weighs, % with its source; values stay per 100 g eaten, a line's are × it (never price, NOVA). | Q-232 (a), `archive/2026-12-02-edible`
+- **FD-96** **A riga's stati, «come comprato → come mangiato»** (Q-303 (a), Q-332 (a); Z2; MOD-12, FD-09). One per group, in his order: preparazione (FD-09's share) → cottura (lessato, vapore, forno, padella, fritto, griglia) → conservazione (frigo, freezer) → scaldato; the start as bought guessed from the name, else «crudo».
+  WHEN a pick has a cottura on a cibo bought cooked, a conservazione with nothing cooked, or scaldato with no conservazione THEN it is refused. A cottura keeps each micro by USDA R6 for the gruppo, or the cibo's own `stato.<key>.<micro>`; its water by CREA Tabella C; a conservazione moves a share of the starch to fibre («amido resistente», 2 kcal/g, EU 1169/2011), the gruppo's or his own `stato.<key>.rs` (numbers and sources in `core/food/states.ts`).
+  A riga's snapshot is as eaten after its stati, each a number of the riga; one with none keeps the share only. FD-95 folded here (migration 0014). Shown by PAT-113. [`archive/2026-12-04-stato`] — Today: built.
 
 ## 2. Meals in time
 - **FD-10** Role from the time when not chosen: pranzo from 11:00, spuntino from 15:00, cena from 18:30,
@@ -247,11 +250,7 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   point at ingredienti with an optional preferred product; a voce keeps the product and formato used. [FOOD-20,
   FOOD-27, FOOD-31, FOOD-47, ADR-0055] — Today: built.
 
-- **FD-94** v1's meal ratings, free tags and food origin are kept as data (imported:
-  `rating:<factor>` on pasti, `tags` on voci, `origin` on ingredienti), never deleted; they come back in
-  phase 4 as generic fields of the pasto and ingrediente types (a voto 1–5, an etichetta, a choice), no
-  screen of their own. Fibre tolerance that grows with habit: not now. [FOOD-11, FOOD-14, FOOD-24;
-  his pick 6 Nov] — Today: data imported, no UI.
+- **FD-94** v1's meal ratings, tags and food origin are kept as data (`rating:<factor>`, `tags`, `origin`), never deleted; back in phase 4 as generic fields, no screen of their own. Fibre tolerance by habit: not now. [FOOD-11, FOOD-14, FOOD-24; 6 Nov] — Today: data imported, no UI.
 
 ## 11. Not now (his answers, 6 Nov; product.md §4)
 Mean across brands, formats inside meals (x06) · macros judged by origin or absorption beyond

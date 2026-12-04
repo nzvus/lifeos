@@ -92,7 +92,7 @@ function said(key: string): boolean {
   return false;
 }
 
-describe("the «cos'è» texts (Q-304 (a))", () => {
+describe("the «cos'è» texts (Q-304 (a), PAT-112)", () => {
   it("every text belongs to a declared thing, says both halves, and keeps to a tile", () => {
     const all = new Set(declared());
     for (const [k, a] of Object.entries(ABOUT)) {

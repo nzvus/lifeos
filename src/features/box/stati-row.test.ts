@@ -98,7 +98,7 @@ describe("the factors in the micro columns (Q-334 A)", () => {
   });
 });
 
-describe("a pasto's keeping row (stato §29, W-88 (3))", () => {
+describe("a pasto's keeping row (stato §29, W-88 (3), PAT-113)", () => {
   const of = (group: string): StatiOf => ({
     start: "crudo",
     guessed: false,
@@ -113,13 +113,25 @@ describe("a pasto's keeping row (stato §29, W-88 (3))", () => {
     on,
   });
 
-  it("offers only the keeping stati a riga can take, and names the righe", () => {
+  it("names the righe a takeable stato goes on; the rest dimmed, saying what comes first (Q-343 (a))", () => {
     const lines = [line("Patate", "tubers", ["lessato"]), line("Pomodori", "veg", [])];
     const t = keepingTiles("Pranzo", lines)!;
     // Scaldato needs a conservazione first (the chain); raw Pomodori take neither
-    expect(t.options.map((o) => o.key)).toEqual(["inFrigo"]);
+    expect(t.options.map((o) => [o.key, !!o.off])).toEqual([
+      ["inFrigo", false],
+      ["scaldato", true],
+    ]);
     expect(t.options[0]!.about!.what).toMatch(/^Vale per Patate\. Cotto, poi/);
+    expect(t.options[1]!.about!.what).toBe("Prima scegli In frigo o In freezer.");
     expect(t.value).toEqual([]);
+  });
+
+  it("is shown on a pasto with nothing cooked, every tile dimmed (Q-343 (a), PAT-113)", () => {
+    const t = keepingTiles("Pranzo", [line("Patate", "tubers", [])])!;
+    expect(t.options.length).toBeGreaterThan(0);
+    expect(t.options.every((o) => o.off)).toBe(true);
+    expect(t.options[0]!.about!.what).toBe("Prima scegli una cottura su una riga.");
+    expect(t.options.every((o) => o.voto === undefined)).toBe(true);
   });
 
   it("a tap sets it on each riga that can take it, a second clears it there (totals = parts)", () => {
@@ -131,7 +143,10 @@ describe("a pasto's keeping row (stato §29, W-88 (3))", () => {
     const after = [line("Patate", "tubers", ["lessato", "inFrigo"]), lines[1]!];
     const t = keepingTiles("Pranzo", after)!;
     expect(t.value).toEqual(["inFrigo"]);
-    expect(t.options.map((o) => o.key)).toEqual(["inFrigo", "scaldato"]);
+    expect(t.options.filter((o) => !o.off).map((o) => o.key)).toEqual([
+      "inFrigo",
+      "scaldato",
+    ]);
     // off: Scaldato goes with it (no conservazione, no warming of a fresh cottura)
     expect(keepingTap(after, "inFrigo").map((n) => n.on)).toEqual([["lessato"]]);
   });
