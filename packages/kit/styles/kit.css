@@ -2998,6 +2998,10 @@ span.k-head {
   max-height: none;
   flex: 0 1 auto;
   min-height: 0;
+  /* as wide as the page's column (on the PC, his phone's 360 px: Q-342 (a)) */
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
 }
 .k-sbody {
   display: flex;
