@@ -66,6 +66,7 @@
   --stato-min: var(--micro-min);
   --stato-water: #6fbde8;
   --stato-all: var(--muted);
+  --stato-fibre: var(--macro-fiber);
 }
 :root {
   --space-unit: 4px;

@@ -438,6 +438,8 @@ export const ICONS: IconRegistry = {
     scaldato: ["Scaldato", "microwave"],
     sbucciato: ["Sbucciato", "lemon"],
     senzaOsso: ["Senza osso", "bone"],
+    inFrigo: ["In frigo", "fridge"],
+    inFreezer: ["In freezer", "snowflake"],
   },
   g: {
     "adjustments-horizontal":
@@ -569,6 +571,8 @@ export const ICONS: IconRegistry = {
     flask:
       "M9 3l6 0M10 9l4 0M10 3v6l-4 11a.7 .7 0 0 0 .5 1h11a.7 .7 0 0 0 .5 -1l-4 -11v-6",
     fly: "M12 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM3 7c2 3 5 4 7 4M21 7c-2 3-5 4-7 4M10 11h4v10h-4ZM2 5v4M22 5v4",
+    fridge:
+      "M5 3m0 2a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2zM5 10h14M9 13v3M9 6v1",
     "git-branch":
       "M7 18m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M7 6m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M17 6m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M7 8l0 8M9 18h6a2 2 0 0 0 2 -2v-5M14 14l3 -3l3 3",
     grain:

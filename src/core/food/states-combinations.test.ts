@@ -1,14 +1,19 @@
 // W-86 (his 4 Dec: «testare non solo i singoli ma anche tutte le varie combinazioni… o impedire
-// alcune che sono concettualmente impossibili»): every combination the row can make, for every
-// gruppo, start and parte edibile, applied to a cibo — and the impossible ones refused.
+// alcune che sono concettualmente impossibili»): every combination the chain can make (§17:
+// prima → cottura → conservazione → riscaldamento), for every gruppo, start and parte edibile,
+// applied to a cibo — and the impossible ones refused by one rule, `allowed`.
 import { describe, expect, it } from "vitest";
 import {
+  allowed,
   applyStati,
+  offered,
   preparazioniFor,
+  RESISTANT_FIELD,
   RETAINED,
   STARTS,
   STATI,
   statiFor,
+  toggled,
   type Stato,
 } from "./states";
 import { PRICE_FIELD } from "./cost";
@@ -26,8 +31,9 @@ const cibo: Record<string, string> = {
   nova: "1",
   ...Object.fromEntries(RETAINED.map((m) => [m, "10"])),
 };
+const stato = (k: string) => STATI.find((s) => s.key === k)!;
 
-/** Every pick the row allows: at most one per group (the toggle's rule), none included. */
+/** Every pick of at most one stato per group, none included; `allowed` sorts them. */
 function picks(options: readonly Stato[]): Stato[][] {
   const byGroup = new Map<string, Stato[]>();
   for (const o of options) byGroup.set(o.group, [...(byGroup.get(o.group) ?? []), o]);
@@ -37,27 +43,39 @@ function picks(options: readonly Stato[]): Stato[][] {
   return out;
 }
 
-const all = GROUPS.flatMap((group) =>
+const every = GROUPS.flatMap((group) =>
   STARTS.flatMap((start) =>
     [null, 83].flatMap((edible) =>
       picks([...preparazioniFor(group, edible), ...statiFor(group, start)]).map(
-        (pick) => ({
-          group,
-          start,
-          edible,
-          pick,
-        }),
+        (pick) => ({ group, start, edible, pick, ok: allowed(pick, start) }),
       ),
     ),
   ),
 );
+const all = every.filter((c) => c.ok);
+const has = (pick: readonly Stato[], g: string) => pick.some((s) => s.group === g);
 
-describe("every combination of stati (W-86)", () => {
-  it("covers more than the single stati", () => {
-    expect(all.filter((c) => c.pick.length === 2).length).toBeGreaterThan(20);
+describe("every combination of stati (W-86, §17)", () => {
+  it("covers chains of three and four, and refuses some", () => {
+    expect(all.filter((c) => c.pick.length >= 3).length).toBeGreaterThan(10);
+    expect(all.some((c) => c.pick.length === 4)).toBe(true);
+    expect(every.length - all.length).toBeGreaterThan(20);
   });
 
-  it("each gives finite, non-negative values; never more of a nutrient than bought, water aside", () => {
+  it("refuses the impossible, by one rule", () => {
+    for (const { start, pick, ok } of every) {
+      const cooked = start === "giàCotto" || has(pick, "cottura");
+      const bad =
+        (start === "giàCotto" && has(pick, "cottura")) ||
+        (has(pick, "conservazione") && !cooked) ||
+        (has(pick, "riscaldamento") &&
+          start !== "giàCotto" &&
+          !has(pick, "conservazione"));
+      expect(ok, `${start} ${pick.map((s) => s.key)}`).toBe(!bad);
+    }
+  });
+
+  it("each gives finite, non-negative values; no nutrient more than bought but the fibre the starch gives", () => {
     for (const { group, pick } of all) {
       const out = applyStati(cibo, group, pick);
       for (const [f, v] of Object.entries(out)) {
@@ -66,34 +84,111 @@ describe("every combination of stati (W-86)", () => {
           Number.isFinite(n) && n >= 0,
           `${group} ${pick.map((s) => s.key)} ${f}=${v}`,
         ).toBe(true);
-        if (f !== "water") expect(n).toBeLessThanOrEqual(Number(cibo[f]));
+        if (f !== "water" && f !== "fibre")
+          expect(n).toBeLessThanOrEqual(Number(cibo[f]));
       }
-      // the price and NOVA are of what was bought, whatever is done to it
+      // what the fibre gains the carbs lose, at 2 kcal a gram less (EU 1169 Annex XIV); the share
+      // eaten scales all three alike
+      const scale = Number(out.protein) / Number(cibo.protein);
+      const gain = Number(out.fibre) - Number(cibo.fibre) * scale;
+      expect(gain).toBeGreaterThanOrEqual(-1e-9);
+      expect(Number(out.carbs)).toBeCloseTo(Number(cibo.carbs) * scale - gain, 3);
+      expect(Number(out.kcal)).toBeCloseTo(Number(cibo.kcal) * scale - 2 * gain, 3);
+      if (!has(pick, "conservazione")) expect(gain).toBeCloseTo(0, 9);
       expect([out[PRICE_FIELD], out.nova]).toEqual([cibo[PRICE_FIELD], cibo.nova]);
     }
   });
 
   it("the tap order changes nothing: they apply in the order he does them", () => {
-    for (const { group, pick } of all.filter((c) => c.pick.length === 2))
+    for (const { group, pick } of all.filter((c) => c.pick.length >= 2))
       expect(applyStati(cibo, group, [...pick].reverse())).toEqual(
         applyStati(cibo, group, pick),
       );
   });
 
   it("peeled then cooked: the water a cottura moves is of the part eaten (83 g of 100)", () => {
-    const peel = preparazioniFor("tubers", 83);
-    const lessato = STATI.find((s) => s.key === "lessato")!;
-    const out = applyStati(cibo, "tubers", [...peel, lessato]);
+    const out = applyStati(cibo, "tubers", [
+      ...preparazioniFor("tubers", 83),
+      stato("lessato"),
+    ]);
     // 75 × 0.83 = 62.25 g; lessato tubers 93 g of 100 eaten: −7 × 0.83 = −5.81
     expect(Number(out.water)).toBeCloseTo(62.25 - 5.81, 4);
   });
 
-  it("refuses the impossible: no cottura on a cibo bought cooked, «scaldato» only on one", () => {
-    for (const group of GROUPS) {
-      const cooked = statiFor(group, "giàCotto").map((s) => s.key);
-      expect(cooked.every((k) => k === "scaldato")).toBe(true);
-      for (const start of ["crudo", "secco", "surgelato"] as const)
-        expect(statiFor(group, start).some((s) => s.key === "scaldato")).toBe(false);
-    }
+  it("a tap that breaks the chain takes what depended on it, and only what may join is offered", () => {
+    const opts = [...preparazioniFor("tubers", 83), ...statiFor("tubers", "crudo")];
+    let on = toggled([], "lessato", opts, "crudo");
+    on = toggled(on, "inFrigo", opts, "crudo");
+    on = toggled(on, "scaldato", opts, "crudo");
+    expect(on).toEqual(["lessato", "inFrigo", "scaldato"]);
+    expect(toggled(on, "lessato", opts, "crudo")).toEqual([]);
+    expect(toggled(on, "alForno", opts, "crudo")).toEqual([
+      "alForno",
+      "inFrigo",
+      "scaldato",
+    ]);
+    // before a cottura, neither the fridge nor the warming may join
+    const may = (pick: string[]) =>
+      opts.filter((o) => offered(pick, o, opts, "crudo")).map((o) => o.key);
+    expect(may([])).not.toContain("inFrigo");
+    expect(may([])).not.toContain("scaldato");
+    expect(may(["lessato"])).toContain("inFrigo");
+    expect(may(["lessato"])).not.toContain("scaldato");
+    expect(may(["lessato", "inFrigo"])).toContain("scaldato");
+  });
+});
+
+describe("resistant starch on cooling (§16, Q-328 (a))", () => {
+  const patate = { kcal: "77", carbs: "17.5", sugars: "0.8", fibre: "2.1", water: "79" };
+
+  it("potatoes in the fridge: 4.3 % of the starch (carbs − sugars) moves to the fibre", () => {
+    const out = applyStati(patate, "tubers", [stato("lessato"), stato("inFrigo")]);
+    const gain = (17.5 - 0.8) * 0.043; // 0.7181 g
+    expect(Number(out.carbs)).toBeCloseTo(17.5 - gain, 4);
+    expect(Number(out.fibre)).toBeCloseTo(2.1 + gain, 4);
+    expect(Number(out.kcal)).toBeCloseTo(77 - 2 * gain, 4);
+  });
+
+  it("warmed after the fridge, potatoes keep 35 % of the gain (Raatz 2016)", () => {
+    const out = applyStati(patate, "tubers", [
+      stato("lessato"),
+      stato("inFrigo"),
+      stato("scaldato"),
+    ]);
+    const gain = (17.5 - 0.8) * 0.043 * 0.35;
+    expect(Number(out.fibre)).toBeCloseTo(2.1 + gain, 4);
+    expect(Number(out.carbs)).toBeCloseTo(17.5 - gain, 4);
+  });
+
+  it("the freezer only where measured: rice's gruppo, not potatoes", () => {
+    expect(statiFor("grains_refined", "giàCotto").map((s) => s.key)).toContain(
+      "inFreezer",
+    );
+    expect(statiFor("tubers", "giàCotto").map((s) => s.key)).not.toContain("inFreezer");
+    expect(statiFor("veg", "giàCotto").map((s) => s.key)).not.toContain("inFrigo");
+  });
+
+  it("joins «fibre_resistant» only on a cibo whose fibre has its kinds in grams (W-87)", () => {
+    const pick = [stato("inFrigo")];
+    // estimates carry no carbs: the label's are the basis
+    const plain = applyStati({ vitC: "5" }, "grains_refined", pick, {
+      carbs: "41",
+      sugars: "4.7",
+    });
+    expect(plain).toEqual({ vitC: "5" });
+    const kinds = applyStati(
+      { fibre_insoluble: "2", [RESISTANT_FIELD]: "0.9" },
+      "grains_refined",
+      pick,
+      { carbs: "67.5", sugars: "6.2" },
+    );
+    expect(Number(kinds[RESISTANT_FIELD])).toBeCloseTo(0.9 + (67.5 - 6.2) * 0.05, 4);
+    expect(kinds).not.toHaveProperty("carbs");
+  });
+
+  it("no sugars value, no gain: the starch is not known (PRD-22)", () => {
+    const { sugars: _, ...noSugars } = patate;
+    const out = applyStati(noSugars, "tubers", [stato("lessato"), stato("inFrigo")]);
+    expect(out.carbs).toBe("17.5");
   });
 });

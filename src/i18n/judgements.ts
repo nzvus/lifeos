@@ -40,7 +40,7 @@ export const MODEL_WORDS: Record<string, ModelWords> = {
     fam: "food",
     sub: "dinner",
     intro:
-      "Ogni 100 kcal: quanto nutre, quanto rispetta i limiti, quanto costa; nel giorno, quanto è giusta la sua porzione. NOVA (quanto è trasformato) resta visibile accanto al pasto, ma non conta: il voto misura già ciò che contiene.",
+      "Ogni 100 kcal: quanto nutre, quanto rispetta i limiti, quanto costa; nel giorno, quanto è giusta la sua porzione. NOVA (quanto è trasformato) resta visibile accanto al pasto, ma non conta: il voto misura già ciò che contiene. Giudica il cibo come lo mangi, dopo i suoi stati: cotto, sbucciato, tenuto in frigo.",
     parts: {
       density: {
         name: "Densità di nutrienti",
@@ -60,7 +60,7 @@ export const MODEL_WORDS: Record<string, ModelWords> = {
       },
       carbsQuality: {
         name: "Qualità dei carboidrati",
-        why: "Quanti carboidrati vengono da cibi integrali o interi, e quanti grammi di carboidrati per grammo di fibra: 10 a 1 o meglio.",
+        why: "Quanti carboidrati vengono da cibi integrali o interi, e quanti grammi di carboidrati per grammo di fibra (amido resistente compreso): 10 a 1 o meglio.",
       },
       fatQuality: {
         name: "Qualità dei grassi",
@@ -68,7 +68,7 @@ export const MODEL_WORDS: Record<string, ModelWords> = {
       },
       satiety: {
         name: "Sazietà",
-        why: "Proteine e fibra ogni 100 kcal: quanto il pasto tiene lontana la fame.",
+        why: "Proteine e fibra (amido resistente compreso) ogni 100 kcal: quanto il pasto tiene lontana la fame.",
       },
       variety: {
         name: "Varietà",

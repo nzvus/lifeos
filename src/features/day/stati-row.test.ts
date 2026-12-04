@@ -8,6 +8,7 @@ const lessato = STATI.find((s) => s.key === "lessato")!;
 const opt = (s: typeof lessato, group: string) => ({
   key: s.key,
   group: s.group,
+  from: s.from,
   ...(s.refuse ? { refuse: s.refuse } : {}),
   touches: touches(s, group),
   source: s.source,

@@ -10,6 +10,7 @@ import { weighed as asBought, type FoodChoice } from "@/core/food/choices";
 import { cookedPer100 } from "@/core/food/cooked";
 import { lineEstimates } from "@/core/food/kinds";
 import {
+  allowed,
   applyStati,
   preparazioniFor,
   startFromName,
@@ -46,7 +47,7 @@ export async function readDayBrands(
     const est0 = lineEstimates({ itemId: c.foodId, productId: c.productId }, j.estimates);
     const group = c.drawing?.["group"];
     // a stato changes the values the voto reads: the label's and the estimated micros (W-83 (1))
-    const est = est0 && stati.length ? applyStati(est0, group, stati) : est0;
+    const est = est0 && stati.length ? applyStati(est0, group, stati, per100) : est0;
     return foodScore(
       asBought({ ...c, per100: applyStati(per100, group, stati) }),
       est,
@@ -69,10 +70,17 @@ export async function readDayBrands(
     // voto it leaves (W-83 (1)) — the share alone is judged as today (FD-09 applies it already)
     const prep = preparazioniFor(group, c.edible ? Number(c.edible) : null);
     const options = [...prep, ...statiFor(group, start)].map((s) => {
-      const score = s.share === undefined ? judge(c, c.per100, [s]) : judge(c, c.per100);
+      // a stato that needs another first (in frigo: a cottura) has no voto alone
+      const score =
+        s.share !== undefined
+          ? judge(c, c.per100)
+          : allowed([s], start)
+            ? judge(c, c.per100, [s])
+            : null;
       return {
         key: s.key,
         group: s.group,
+        from: s.from,
         ...(s.refuse ? { refuse: s.refuse } : {}),
         touches: touches(s, group!),
         source: s.source,
