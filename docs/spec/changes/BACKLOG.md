@@ -13,6 +13,7 @@ session and joins the older item on the same subject (`/triage`); `/triage tutto
 file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
+- **W-95** *(his 4 Dec, chat, during the stato change's retro; verbatim, whole)* «Dici che sarebbe utile magari anche tenere conto dei token, del tempo speso e di tutte queste altre statistiche nella retro e in queste cose per feedback e altre robe.» → **Q-341** *(a skill change, rule 1; Rests on: the session transcripts `~/.claude/projects/-home-nzvus-Projects-lifeos/*.jsonl` carry each reply's `usage` (input, cache write, cache read, output tokens), `model` and timestamps — counted for 4 Dec: 22 sessions, 5 499 model calls (Opus 4 472, Fable 1 027), output 4,3 M, cache write 11,2 M, cache read 1 006 M, 12,7 active hours (gaps over 10 min left out); `gh`: 22 PRs merged, 139 CI runs; the transcripts do not name the change, so a split by change goes by each PR's first commit → merge)* **Numbers in the retro.** (a) **recommended**: a script `scripts/retro-stats.py <from> <to>` printing them for the change's dates, split by PR times, with rounds and refusals from the backlog's «Refused» marks and production builds; the `retro` skill gets one «Cost» line using them, compared with the last retro · (b) as (a), whole days only, no split by change · (c) not added; the numbers only when he asks. **How to answer:** «Q-341 a» (or b, c).
 
 ## Ready, in order
 
