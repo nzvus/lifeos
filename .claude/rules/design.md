@@ -54,10 +54,12 @@ Where a line below disagrees with them, they win (the lines below are 14–20 No
 4. **Say what a change keeps.** Every proposal lists the IDs below it follows and the ones it
    asks to change. An ID it would break is named, never silently dropped. When he names an
    existing piece as the model («gli stessi criteri delle macro», 19 Nov; «dovrebbe riutilizzare
-   i tipi», 29 Nov), the change reuses that piece's own component, never a lookalike, and the
-   proposal says which piece. «A better style» with no piece named = the look every box
-   shares (`--vt`/`--vs`), named in the reply; a remark on one part never changes a part he
-   did not name (W-46 round 2b, 2 Dec).
+   i tipi», 29 Nov), the change reuses that piece's own component **with all its marks** (fill,
+   voto, border, height, icon) on every option, never a lookalike and never a bare copy; the
+   proposal says which piece, and the round's photos are compared with its `/kit` gallery entry
+   by `round-lib` (`piecesOff`: «one piece, two looks», never «known»; 4 Dec twice, W-94).
+   «A better style» with no piece named = the look every box shares (`--vt`/`--vs`), named in
+   the reply; a remark on one part never changes a part he did not name (W-46 round 2b, 2 Dec).
 5. A handoff or a pasted summary is not context: this file and the spec file touched are.
 6. **A critic pass before showing** (his «yc» on Q-47 (b), 25 Nov; his slide «The Ruthless
    Critic»): every design report lists the 5 biggest weaknesses of what it shows, each checked

@@ -37,6 +37,7 @@ const SECTIONS = [
   "collezione",
   // the kit's own drop-down (PAT-111): a riga's marca, the search, ten then «+3»
   "tendina",
+  "stato",
   // a long list (PAT-40, his §239): ten rows, then «+4»
   "lista",
   // kinship rows (PAT-103)

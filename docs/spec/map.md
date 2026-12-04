@@ -5,12 +5,12 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **37** · screen components outside the kit: **99** · kit pieces: **98**
+- routes: **37** · screen components outside the kit: **101** · kit pieces: **98**
 - components that take input (a form, a field): **34**
 - components where a quantity, a time or a date is typed: **16**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **18**
 - components with an inline `style`: **7**
-- kit pieces no screen uses: **20** · components no route reaches: **0**
+- kit pieces no screen uses: **19** · components no route reaches: **0**
 
 ## 1. Where a quantity, a time or a date is typed
 One row per component. The target is one way to type each of them (VIS-86, PAT-13, PAT-61).
@@ -164,7 +164,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Field` | 18 | app/(app)/kit/clock-sample.tsx, features/account/SettingsForm.tsx, features/account/ThemePicker.tsx … (18) |
 | `List` | 11 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (11) |
 | `Glyph` | 10 | app/(app)/kit/listhead-sample.tsx, features/day/DayView.tsx, features/day/Timeline.tsx … (10) |
-| `PlanBox` | 9 | app/(app)/[area]/elenco/shelves.tsx, app/(app)/kit/andamento-sample.tsx, features/day/EntryRow.tsx … (9) |
+| `PlanBox` | 10 | app/(app)/[area]/elenco/shelves.tsx, app/(app)/kit/andamento-sample.tsx, app/(app)/kit/stati-sample.tsx … (10) |
 | `Find` | 7 | features/food/FoodSearch.tsx, features/gallery/Pieces.tsx, features/library/MakeInPlace.tsx … (7) |
 | `AreaFilter` | 6 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (6) |
 | `FactRow` | 5 | app/(app)/kit/choice-sample.tsx, app/(app)/kit/edit-sections.tsx, app/(app)/kit/live-sample.tsx … (5) |
@@ -230,6 +230,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `SidewaysWheel` | 1 | app/(app)/layout.tsx |
 | `SmallFacts` | 1 | app/(app)/kit/day-card-sample.tsx |
 | `SortChips` | 1 | features/gallery/Pieces.tsx |
+| `StatoTiles` | 1 | app/(app)/kit/stati-sample.tsx |
 | `Stepper` | 1 | features/day/WaterRow.tsx |
 | `ThingBox` | 1 | app/(app)/kit/rename-sample.tsx |
 | `Timer` | 1 | features/gallery/Pieces.tsx |
@@ -248,7 +249,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Recurrence` | 0 | **no screen** (inside the kit only, or unused) |
 | `SheetInline` | 0 | **no screen** (inside the kit only, or unused) |
 | `SleepDial` | 0 | **no screen** (inside the kit only, or unused) |
-| `StatoTiles` | 0 | **no screen** (inside the kit only, or unused) |
 | `StepEnds` | 0 | **no screen** (inside the kit only, or unused) |
 | `Swipe` | 0 | **no screen** (inside the kit only, or unused) |
 | `TimeField` | 0 | **no screen** (inside the kit only, or unused) |
@@ -283,7 +283,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/aggiungi/attivita` | vecchia | — | 1 | 1 |
 | `/aggiungi/pasto` | vecchia | the composer | 5 | 5 |
 | `/aggiungi/spesa` | vecchia | — | 1 | 1 |
-| `/kit` | — | the gallery (PAT-94) | 22 | 2 |
+| `/kit` | — | the gallery (PAT-94) | 24 | 2 |
 | `/kit/oggetto` | — | the gallery | 1 | 0 |
 | `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 11 | 2 |
 | `/oggi/[type]/[id]` | in parte | as /[area]/[type]/[id] | 34 | 16 |

@@ -140,6 +140,15 @@ export function ciboStati(c: FoodChoice, j: MealRefs): Stati | null {
     )?.value;
     if (v != null) votoOf[pickKey(pick.map((s) => s.key))] = v;
   }
+  // the cibo's own box reads each stato alone (a lens, Q-336 (a)): its voto too, also where the
+  // chain needs a cottura first (In frigo on raw Patate: the label as if cooked, §27) — one look
+  // for every tile (W-94)
+  for (const s of all) {
+    const k = pickKey([s.key]);
+    if (votoOf[k] !== undefined || s.share !== undefined) continue;
+    const v = judge(c, c.per100, [s])?.value;
+    if (v != null) votoOf[k] = v;
+  }
   const base = judge(c, c.per100);
   return {
     start,
