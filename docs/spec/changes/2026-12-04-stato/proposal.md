@@ -471,4 +471,4 @@ So the premise of (a) fails on his data: parked, not in PR #470. → Q-327.
   storage, FD-95's per-cibo factors (`stato.<key>.<field>` catalog values from `cooked.*`, source
   the R6 row), the righe, `cooked.*` removed. Undo: split them again.
 
-## Questions — none open in this change.
+## Questions — Q-332 (how a riga keeps its stati; BACKLOG «Needs your answer»).

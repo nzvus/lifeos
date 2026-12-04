@@ -14,7 +14,7 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
 
-
+- **Q-332** *(the data model, rule 1; Rests on: `entry_line_values` holds numbers only (`core/db/schema/facts.ts` 190–196); FD-95 today writes a cooked riga's values as eaten plus `cooked = 1` (`core/food/catalog.ts` 733–739); ADR-0007 (a riga is a snapshot); his 4 Dec export: 10 righe with `cooked = 1`)* How a riga keeps the stati he picks (stato proposal §20, tasks 9). (a) **recommended**: **like FD-95 today**: picking stati rewrites the riga's values to the food as eaten (after the stati), and each stato is a number on the riga (`stato.lessato = 1`; the parte edibile its share), so the row shows what is on and a later change of a factor never rewrites a past day; no new column, one data migration for the 10 old righe · (b) the riga keeps the values as bought and its stati, the values as eaten computed on each read: a factor changed later changes past days · (c) as (a), with the stati in a new text column on `entry_lines` (a schema change). **How to answer:** «Q-332 a» (or b, c) or «yc».
 
 ## Ready, in order
 
