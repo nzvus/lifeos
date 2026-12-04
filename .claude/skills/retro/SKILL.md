@@ -9,6 +9,11 @@ description: Close a sprint - review outcomes against criteria, extract lessons,
 2. **Review against criteria:** for each slice and the review criteria —
    met / partially / missed, with evidence (tests, working demo). Be honest,
    not congratulatory.
+   **Cost** (Q-341 (a)): run `python3 scripts/retro-stats.py <first day> <last day>`
+   for the change's days; write one line in the retro — model calls, output and cache
+   read tokens, active hours, PRs, CI runs, production builds, rounds turned down — and
+   the same numbers of the last retro beside them (from its `## Done` entry), with the
+   change's own PRs from the «per PR» list.
 3. **Interview (one question at a time):**
    - What was the hardest moment and what did it teach you?
    - Where did the human/AI collaboration work badly? (too much generated
