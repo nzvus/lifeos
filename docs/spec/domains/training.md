@@ -124,7 +124,10 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
 - **TR-26** **Context** (MOD-53, MOD-60 windows): night ended ≤ 18 h before; kcal 24 h and
   carbs 3 h before (a meal with no time counts at noon of its day, as FD-60; his §241 (a)); coffees 3 h before; creatine days ≥ 3 g in 28 (or stores); readiness 1–5 if
   typed; «oggi 3°, di solito 1°»; rest vs planned. One line «Prima: …» beside, no number
-  changed. [TRAIN-31, TRAIN-15, c02, tr §4; Grgic 2018, ISSN 2017, Craven 2022] — Today:
+  changed — kept by his «yc» on Q-346 (a), 4 Dec: each effect is at most one rep (sleep
+  restriction −2,9 % strength, Craven 2022; caffeine +0,2 SD, Grgic 2018), inside his own
+  spread of one rep from one time to the next (sd 1,2 on 624 serie); the study's number
+  beside its tile is drawn in the gym's round (W-103), not before. [TRAIN-31, TRAIN-15, c02, tr §4; Grgic 2018, ISSN 2017, Craven 2022] — Today:
   partial (`context.ts` built; `orderNote` adds «−3 % atteso», to remove).
 
 ## 4. Advice (the training parameters of MOD-51 and MOD-52)
