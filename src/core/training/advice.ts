@@ -18,6 +18,7 @@
  */
 import {
   adaptRest,
+  backOff,
   exerciseTrend,
   expectedSetS,
   learntDrop,
@@ -103,12 +104,17 @@ export function adviseExercise(p: {
       plan.reason === "hold_effort")
       ? asLastTime(last, before, range[1], plan.reason !== "hold_effort")
       : null;
-  const proposal = kept ?? plan.sets;
+  // A step up after a back-off (Q-344 (a)): the heavier sets go up, the lighter ones stay as
+  // he did them, at the end.
+  const tail =
+    plan.reason === "add_load" && last ? backOff(last.filter((s) => !s.warmup)) : [];
+  const proposal =
+    kept ??
+    (tail.length ? plan.sets.slice(0, plan.sets.length - tail.length) : plan.sets);
   // A session cut short does not lower the next one: as many sets as the more of the last two.
-  const most = Math.max(
-    0,
-    ...h.slice(-2).map((x) => x.sets.filter((y) => !y.warmup).length),
-  );
+  const most =
+    Math.max(0, ...h.slice(-2).map((x) => x.sets.filter((y) => !y.warmup).length)) -
+    tail.length;
   const base =
     proposal.length > 0 && proposal.length < most
       ? [
@@ -141,9 +147,10 @@ export function adviseExercise(p: {
     firstReps !== null
       ? Math.max(0, Math.min(range[0] - lastReps, range[1] - firstReps))
       : 0;
-  const proposed = dropped.map((s) =>
-    s.reps === null ? s : { ...s, reps: s.reps + lift },
-  );
+  const proposed = [
+    ...dropped.map((s) => (s.reps === null ? s : { ...s, reps: s.reps + lift })),
+    ...tail.map((s) => ({ reps: s.reps, loadKg: s.loadKg, durationS: null })),
+  ];
   const role: Role = guideOf(p.pattern)?.role ?? "compound";
 
   // This exercise's measured rests: between working sets, not from one side to the other.

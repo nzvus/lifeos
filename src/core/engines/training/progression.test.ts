@@ -41,12 +41,13 @@ describe("nextTarget: double progression on the first set (TR-30, fixed 17 Nov)"
       reps: [8, 12],
       loadKg: "42.5",
     });
-    // A set at a lighter load is not «every set»: the load holds.
+    // A lighter LAST set after two heavier ones is a back-off: the heavier sets decide
+    // (Q-344 (a), 4 Dec; it held the load before). A lighter set first still holds it.
     expect(nextTarget(pull, [set(12, "40"), set(12, "40"), set(12, "35")])).toMatchObject(
-      {
-        reason: "hold",
-        loadKg: "40",
-      },
+      { reason: "add_load", loadKg: "42.5" },
+    );
+    expect(nextTarget(pull, [set(12, "35"), set(12, "40"), set(12, "40")])).toMatchObject(
+      { reason: "hold" },
     );
   });
   it("only the first set at the top: the load holds, twice or once (TR-30, Q-103)", () => {

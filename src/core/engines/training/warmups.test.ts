@@ -42,12 +42,34 @@ describe("warm-ups (session.md §5.1)", () => {
   ];
 
   it("learns the person's ramp: the usual number of sets, median % and reps", () => {
-    expect(learnRamp(his)).toEqual([
-      { pct: 0.5, reps: 8 },
-      { pct: 0.67, reps: 5 },
-      { pct: 0.83, reps: 3 },
-    ]);
+    const r = learnRamp(his)!;
+    expect(r.map((x) => x.reps)).toEqual([8, 5, 3]);
+    expect(r.map((x) => x.pct)).toEqual([0.5, 2 / 3, 5 / 6]);
     expect(learnRamp(his.slice(0, 4))).toBeNull();
+  });
+
+  // R-291 (b), TR-03, replay of 4 Dec: the median % was rounded to 0,83, so 0,83 × 60 = 49,8
+  // rounded down to 45 — his chest press ramp 30 · 40 · 50 came out 30 · 40 · 45 on every Push
+  // since 3 Nov, and the shoulder press's 15 · 20 · 25 before 30 kg lost its third set (24,9 → 20,
+  // a repeat). Kept exact: 6 of his ramps more as he does them, 1 less (10 of 28, was 4).
+  it("his own ramp gives back his own loads: 30 · 40 · 50 before 60, 15 · 20 · 25 before 30", () => {
+    const five = (work: number, kg: [number, number, number]) =>
+      Array.from({ length: 5 }, () =>
+        ramp(work, [
+          [8, kg[0]],
+          [5, kg[1]],
+          [3, kg[2]],
+        ]),
+      );
+    const chest = learnRamp(five(60, [30, 40, 50]))!;
+    const at = (workKg: number, r: typeof chest) =>
+      warmupSets({ workKg, step: 5, ramp: r, opens: true, heaviestToday: null }).map(
+        (w) => w.loadKg,
+      );
+    expect(at(60, chest)).toEqual([30, 40, 50]);
+    expect(at(30, learnRamp(five(30, [15, 20, 25]))!)).toEqual([15, 20, 25]);
+    // float noise stays on its step: 2/3 × 60 is 40, not 35
+    expect(at(60, [{ pct: 2 / 3, reps: 5 }])).toEqual([40]);
   });
 
   it("27 Oct chest press, first, 10 × 60 kg with his ramp → 30, 40, 47,5 kg", () => {
