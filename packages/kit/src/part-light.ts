@@ -19,6 +19,12 @@ export type LitFactors = {
    * the head says this.
    */
   self?: string;
+  /**
+   * What the stato moves on 100 g (resistant starch: carbs → fibre, kcal; stato §16), and the
+   * share of the starch it moves, in words: the box's macros drawn after it (Q-337 (a)).
+   */
+  moves?: readonly { field: "carbs" | "fibre" | "kcal"; by: number }[];
+  movesNote?: string;
   /** A cibo's own factor typed, % kept of a micro (only on the cibo, W-93); a refusal or null. */
   save?: (micro: string, kept: number) => Promise<string | null>;
 };

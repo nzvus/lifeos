@@ -12,6 +12,7 @@
 import { NumUnit } from "./NumUnit";
 import { useState, type CSSProperties } from "react";
 import { MisuraCell } from "./MisuraNumber";
+import { usePartLight } from "./part-light";
 import { MacroRings } from "./MacroRings";
 import { Glyph } from "./Glyph";
 import { Verdict } from "./Verdict";
@@ -21,6 +22,7 @@ import {
   MACRO_COLOR,
   NAME,
   nutrientsL1,
+  withMoves,
   type NutrientsData,
 } from "./nutrient-rows";
 import { AboutTile } from "./About";
@@ -35,7 +37,7 @@ import { MicroSky } from "./MicroSky";
  * and minerals (a day that keeps them behind a door, VIS-40); «all» by default.
  */
 export function Nutrients({
-  data,
+  data: given,
   part = "all",
   lit,
   chips = true,
@@ -45,7 +47,7 @@ export function Nutrients({
   focus,
   picked,
   onPick,
-  edit,
+  edit: editGiven,
   cells,
   openFirst,
 }: {
@@ -80,6 +82,12 @@ export function Nutrients({
    */
   edit?: { save: (key: string, value: number) => Promise<string | null> };
 }) {
+  // a cibo's own box lit by a stato that moves grams: its macros as after it (Q-337 (a)); its
+  // label's numbers are held unlit only (as the micros' amounts)
+  const lit0 = usePartLight()?.factors;
+  const moved = lit0?.self && lit0.moves?.length ? lit0 : null;
+  const data = moved ? withMoves(given, moved.moves!, moved.movesNote) : given;
+  const edit = moved ? undefined : editGiven;
   const main = part !== "rest";
   const rest = part !== "main";
   // a box's rows (W-46 round 7b): the macros as the rings, the kcal a line over them

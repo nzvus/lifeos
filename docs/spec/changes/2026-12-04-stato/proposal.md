@@ -642,4 +642,24 @@ So the premise of (a) fails on his data: parked, not in PR #470. → Q-327.
   the fill gradient, 32 px — the same; edges 33–327 at 360, 33–287 at 320, gaps 4/4.
   `RULES_LOG` Open (rule 4's third case), memory reused-piece-same-look.
 
-## Questions — Q-337 (BACKLOG).
+## 27. «Your call» on Q-337 (4 Dec): the macros after a stato
+- **His word** (4 Dec, chat; verbatim, whole): «Ti direi che a 320 sborda un po' dalla tile, l'evidenziamento eccetera. Però diciamo che il 3/20 non lo utilizzo, quindi sti cazzi. Probabilmente ci sono molti controlli che non ti ho detto di fare meglio sul rendering perché non entrano, son brutti, ma sti cazzi. Ti direi anche di abbandonare completamente la creazione del 3/20, però dai, continuiamo a farla. Per il resto, your call, continuiamo.»
+- **Read as (Claude):** «your call» = Q-337 (a) (logged; undo: revert the round's commit). 320:
+  a spill of the highlight at 320 seen by him — **parked** by his word (he does not use 320); the
+  320 photos stay (rule 09 unchanged, his «continuiamo a farla»).
+- **Built (the macros the same way, Q-335 (a)'s plan):** no new piece. `LitFactors.moves` (the
+  stato's `moves`, stato §16) and `movesNote`; `Nutrients` reads the box's light as `MicroSky`
+  does and draws a cibo's macros after the lit stato (`withMoves`, kit `nutrient-rows`): carbs lose
+  the grams from their starch kinds in proportion, fibre gains them as its own kind «amido
+  resistente» with «4,3 % dell'amido» beside it (its `origins` note), kcal 2 a gram; the label's
+  numbers not held while it is lit (as the micros' amounts).
+- **Seen** (`LIFEOS/review/2026-12-04/q337/index.html`, `r5.mjs <w>`, Patate, 360 and 320): In
+  frigo: 88 → 87 kcal, carbs 18 → 17 g; Fibre: «amido resistente · 4,3 % dell'amido 0,8» +
+  «senza stima 1,6»; Carboidrati: «amidi raffinati e tuberi» 17,1 → 16,3, fruit sugars 0,9 kept;
+  no page finding.
+- **Critic:** (1) the fibre ring says 2 g before and after (1,6 → 2,4 rounds to whole grams) —
+  the rows say it; kept; (2) the share is shown, not typed yet: his own share would be a new own
+  field (`stato.<key>.rs`) — Q-338; (3) on the cibo In frigo reads the label as if cooked (a lens:
+  what the stato does to it); (4) the 320 spill, parked (his word).
+
+## Questions — Q-338 (BACKLOG).

@@ -289,6 +289,7 @@ function useCiboStati(
   const own = Object.fromEntries(
     (o?.touches ?? []).flatMap((t) => (t.own ? [[t.field, t.kept]] : [])),
   );
+  const rs = o?.touches.find((t) => t.field === "resistant");
   const lit =
     key && o
       ? {
@@ -298,6 +299,10 @@ function useCiboStati(
             tiles.options.find((x) => x.key === key)?.label ?? key,
           ),
           by: factorsBy(tiles.options, on, own),
+          // the grams it moves (resistant starch: carbs → fibre, kcal), its share of the starch
+          // beside the fibre's kind (Q-337 (a), stato §16)
+          ...(o.moves?.length ? { moves: o.moves } : {}),
+          ...(rs ? { movesNote: W.stati.ofStarch(rs.kept) } : {}),
           save: (micro: string, kept: number) =>
             save(key, micro, kept) ?? Promise.resolve(null),
         }
