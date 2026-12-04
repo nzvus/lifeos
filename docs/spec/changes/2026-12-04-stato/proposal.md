@@ -321,4 +321,32 @@ rice's ratio does not apply; it changes 1 (Pane grattugiato, the only one with a
 Gnocchi and Patate start «crudo» and carry the tag, no amount; his rice and pasta are bought dry.
 So the premise of (a) fails on his data: parked, not in PR #470. → Q-327.
 
-## Questions — Q-327 (BACKLOG).
+## 14. W-86 (4 Dec): resistant starch from the starch; every combination; frozen vs cooled
+- **W-86** (4 Dec, chat; verbatim, whole): «Dipende dal tipo di carboidrato, perché solo gli amidi diventano resistant starch. Abbiamo già dei dati sulla percentuale di carboidrati che sono di quel livello qualitativo, quindi potremmo farlo. E tra l'altro quello influenza anche la sazietà, l'assorbimento e altre cose utili. Senti, non mi dispiacerebbe fare più ricerca su sta cosa per implementare la cosa del resistant starch, perché è molto positivo e dovrebbe impattare sui voti, perché è molto positiva come cosa. E poi ti chiederei di testare non solo i singoli ma anche tutte le varie combinazioni, se possibile, o impedire alcune che sono concettualmente impossibili. E se quello che ti dicevo prima ha senso, cioè congelato prima e dopo, se congelato quindi è diverso da raffreddato, immagino di sì, e poi riscaldato, che significa? Avrebbe senso? Forse no.»
+- **Read as (Claude):** (1) resistant starch from the cibo's **starch**, not its own RS amount; (2) more
+  research, and it should move the voto; (3) every combination tested, the impossible ones refused;
+  (4) frozen ≠ cooled? and «riscaldato» after it.
+- **Checked on his export (4 Dec):** starch = carbs − sugars (EU carbs exclude fibre) — all **15** of
+  his starchy cibi have both (Patate 17.5 g, Gnocchi 32.7, Ceci lessati 13.8, Pane rustico 36.3…).
+  So (1) works where the RS amount did not (1 of 15). **The voto already rises:** `core/food/score.ts`
+  judges fibre per 100 kcal and carbs per gram of fibre; RS counts as fibre (EU 1169 Annex I), so
+  moving grams from carbs to fibre lifts it with no new rule.
+- **Searched (4 Dec, abstracts and reviews; full texts not opened):** fridge vs freezer — cooked rice
+  stored at 4 °C retrogrades more than at −18 °C (crystallinity 12.1 → 17.2 % in 7 days, PMC13163673;
+  digestion rate −32 % at 4 °C vs −17 % frozen at −80 °C), and fast freezing at −18 °C «retards
+  retrogradation» (freezing-rates study); popular reports say the opposite — **so cooled ≠ frozen**,
+  frozen makes less. Frozen **before** cooking makes none: RS3 forms only from cooked (gelatinised)
+  starch. **Reheated after cooling** is real (leftovers): potatoes chilled 4.27 → reheated 3.45 g/100 g,
+  above hot 3.00 (Raatz 2016, second-hand); rice reheated kept 1.65. Potatoes fresh 0.82 % → cooled
+  1.60 % (Englyst method, ileostomy study, via a review, PMC3823506). Pasta, bread: no primary number
+  found. **Voto:** RS lowers the glucose after a meal (meta-analysis, acute −0.65, 14 studies, BJN);
+  satiety and energy intake «inconsistent» (systematic review) — so no extra weight beyond fibre.
+- **Built now (no choice needed):** every combination the row allows tested — 405 (9 gruppi × 4
+  starts × with/without a parte edibile: 72 none, 234 single, 99 pairs; `states-combinations.test.ts`):
+  finite, non-negative, never more than bought (water aside), price and NOVA kept, the impossible
+  refused (no cottura on a cibo bought cooked; «scaldato» only on one). **It found a bug:** peeled then
+  cooked, the cottura's water was added per 100 g eaten to values per 100 g weighed (Patate: 1/0.83
+  too much), and the result hung on the tap order — `applyStati` now applies in his order (prima, then
+  the cottura) and scales the water by the share eaten.
+
+## Questions — Q-328 (BACKLOG).

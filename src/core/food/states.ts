@@ -17,7 +17,9 @@ import { asWeighed } from "./edible";
 export const STARTS = ["crudo", "secco", "surgelato", "giàCotto"] as const;
 export type Start = (typeof STARTS)[number];
 
-export type StateGroup = "preparazione" | "cottura";
+/** In the order he does them: before cooking, then the cooking. */
+export const GROUP_ORDER = ["preparazione", "cottura"] as const;
+export type StateGroup = (typeof GROUP_ORDER)[number];
 
 /** The micros the retention table gives (USDA nutrient numbers 392, 401, 417, 418, 301, 303, 304, 306, 307). */
 export const RETAINED = [
@@ -259,12 +261,19 @@ export function applyStati<T extends Record<string, string>>(
 ): T {
   if (!group || stati.length === 0) return per100;
   const out: Record<string, string> = { ...per100 };
-  for (const s of stati) {
+  // in the order he does them, whatever order they were tapped (W-86: every combination tested)
+  const ordered = [...stati].sort(
+    (a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group),
+  );
+  // the share of what is weighed that is eaten, so far: a yield is per 100 g eaten (CREA, p. edibile)
+  let eaten = new Big(1);
+  for (const s of ordered) {
     if (s.share !== undefined) {
       Object.assign(out, asWeighed(out, s.share));
+      eaten = eaten.times(s.share).div(100);
       continue;
     }
-    // water through the weight (CREA Tabella C): grams lost or taken up are water
+    // water through the weight (CREA Tabella C, per 100 g edible): grams lost or taken up are water
     const w = s.yieldG?.[group];
     const water = out["water"];
     if (
@@ -273,7 +282,7 @@ export function applyStati<T extends Record<string, string>>(
       water !== "" &&
       Number.isFinite(Number(water))
     ) {
-      const v = new Big(water).plus(w - 100);
+      const v = new Big(water).plus(eaten.times(w - 100));
       out["water"] = (v.lt(0) ? new Big(0) : v).round(4).toString();
     }
     for (const { field, kept } of touches(s, group)) {
