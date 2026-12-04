@@ -33,6 +33,9 @@ import {
 } from "@/core/training";
 import type { Db } from "@/core/db/db";
 import type { Owner } from "@/core/identity/owner";
+import { add } from "@/i18n/add";
+
+const NOT_YOURS = add.inPlace.startGone;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const WORDS: Record<SetError, string> = {
@@ -63,6 +66,35 @@ export async function startGym(routineId: string): Promise<void> {
   });
   revalidatePath("/", "layout");
   redirect("/corpo/sessione/" + id);
+}
+
+/**
+ * The add's tap on a scheda or an esercizio (Q-296 (a), his W-61): a scheda starts its session
+ * (as `startGym`), an esercizio a session of that one esercizio; then the gym opens. The key
+ * is the add's («item:<id>»), checked to be his own scheda or esercizio; else the refusal.
+ */
+export async function startThing(key: string): Promise<string | null> {
+  const id = key.startsWith("item:") ? key.slice(5) : "";
+  if (!UUID.test(id)) return NOT_YOURS;
+  const owner = await requireOwner();
+  const db = await getDb();
+  const { clock } = await ownerClock();
+  const now = new Date();
+  const today = logicalDay(now, clock);
+  const exercises = await readExercises(db, owner);
+  const routine = (await readRoutines(db, owner, today, exercises)).find(
+    (r) => r.id === id,
+  );
+  const exercise = routine ? undefined : exercises.find((x) => x.id === id);
+  if (!routine && !exercise) return NOT_YOURS;
+  const session = await startSession(db, owner, {
+    day: today,
+    startAt: now,
+    routineId: routine?.id ?? null,
+    exerciseIds: routine ? routine.exercises.map((e) => e.exerciseId) : [id],
+  });
+  revalidatePath("/", "layout");
+  redirect("/corpo/sessione/" + session);
 }
 
 const GONE = "Questa serie non c’è più.";

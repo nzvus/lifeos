@@ -18,6 +18,9 @@ export type AddThing = Thing & {
   voce?: BoxEntry & { byHour?: boolean };
   /** His other words for it (a kind's registry `aliases`), searched with its name. */
   aliases?: string[];
+  /** A tap starts its session and opens the gym, never logs (a scheda, an esercizio;
+   *  Q-296 (a)). */
+  starts?: true;
 };
 
 /** What a pick answers: the voce's id for «Annulla», or why not, the form to open then. */

@@ -10,7 +10,7 @@
  */
 import { useMemo, useTransition } from "react";
 import { AddTile, ShutBox, useToast, type AddResult } from "@lifeos/kit";
-import { rankNow, thingFacts } from "@/core/things/things";
+import { isTraining, rankNow, thingFacts } from "@/core/things/things";
 import { add as W } from "@/i18n/add";
 import { usePending } from "./pending";
 import type { AddThing, Picked } from "./things-view";
@@ -20,7 +20,14 @@ export type AddPick = {
   remove: (id: string) => Promise<boolean>;
   /** «+» with a name: a pasto «stima» at the spot's minute (Q-277 (a)). */
   make?: (name: string, day: string, minute: number | null) => Promise<Picked>;
+  /** A scheda or an esercizio: its session starts and the gym opens; a refusal, else it goes
+   *  (Q-296 (a)). */
+  start?: (key: string) => Promise<string | null>;
 };
+
+/** A thing's filter chip: its type, the schede and esercizi one, «Allenamenti» (Q-296 (a)). */
+const TRAIN_CHIP = "train";
+const chipOf = (t: AddThing) => (isTraining(t) ? TRAIN_CHIP : t.type);
 
 export function AddThings({
   things,
@@ -53,7 +60,7 @@ export function AddThings({
         id: t.key,
         name: t.name,
         ...(t.aliases ? { aliases: t.aliases } : {}),
-        type: t.type,
+        type: chipOf(t),
         ...thingFacts(t, rankAt, pins),
         thing: t,
         // the Elenco's shut row (Q-291 (a), his 4 Dec «usa lo stesso codice»): the kit's one
@@ -63,9 +70,18 @@ export function AddThings({
     [things, rankAt, pins],
   );
   const types = (Object.keys(W.inPlace.types) as (keyof typeof W.inPlace.types)[])
-    .filter((k) => things.some((t) => t.type === k))
+    .filter((k) => things.some((t) => chipOf(t) === k))
     .map((k) => ({ key: k, label: W.inPlace.types[k] }));
   const pick = (r: AddResult & { thing: AddThing }) => {
+    // a scheda or an esercizio: the session starts, the server opens the gym (Q-296 (a))
+    if (r.thing.starts && acts.start) {
+      const go = acts.start;
+      start(async () => {
+        const no = await go(r.thing.key);
+        if (no) say(no);
+      });
+      return;
+    }
     // drawn at once, before the transition: the rail has it in the tap's frame (Q-265 (a))
     const tmp =
       pending && r.thing.ahead
