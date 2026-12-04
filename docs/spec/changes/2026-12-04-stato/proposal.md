@@ -349,4 +349,18 @@ So the premise of (a) fails on his data: parked, not in PR #470. → Q-327.
   too much), and the result hung on the tap order — `applyStati` now applies in his order (prima, then
   the cottura) and scales the water by the share eaten.
 
-## Questions — Q-328 (BACKLOG).
+## 15. W-87, W-88 (4 Dec): the tag on raw cibi; factors shown and set in place; stati on pasti
+- **W-87** (4 Dec, chat; verbatim, whole): «Quindi attualmente abbiamo hardcodato le resistant starch anche in alimenti/ingredienti crudi solo perché io poi li preparavo sempre così. Allora vuol dire che dobbiamo riaggiustarli appositamente, o sbaglio?»
+- **Checked:** no amount was invented; «Patate», «Gnocchi di patate», «Gnocchi di patate freschi (Nonna
+  Mia)» carry v1's tag `fibreTypes = resistant_starch` and no kinds, so `macroKinds` (`kinds.ts`)
+  splits **all** their fibre as «resistant» (1.6, 1.3, 1.3 g) — the fibre's kinds shown
+  (`features/day/nutrients.ts`, `core/food/day.ts`); the voto uses the total fibre and the protein's
+  kinds only (`score.ts` 156–169), so it is not touched. Raw potato fibre is not that starch. Hummus
+  0.6 g and Pane grattugiato 0.9 g are estimates of the food as bought: kept. → Q-329.
+- **W-88** (4 Dec, chat; verbatim, whole): «Senti, però il problema è che nei pasti, quando creo i pasti e seleziono gli ingredienti, devo selezionare determinate cose. Nell'elenco degli ingredienti io devo poter settare anche i fattori di ogni singolo stato, cioè poterli modificare, perché dipendono, non me li puoi fare tu di volta in volta, devo poterli settare io, non possono essere nascosti. Quindi magari o con la selezione, quando seleziono in generale, mi si visualizzano su tutte le possibili tutti i nutrienti macro e micro. Mi si apre una piccola casella di percentuale in più o di fattore eccetera che riguarda quella singola cosa e mentre nella timeline è solo in visualizzazione o nei pasti è solo in visualizzazione, anzi nei pasti non si vedrebbe o sì, nei pasti magari è solo in visualizzazione e magari non in percentuale, ma in somma di qualcosa, non lo so, o magari semplicemente niente. Ecco, invece nell'elenco degli ingredienti mi comparirebbe una tabella che deve essere modificabile in place, quindi non è che mi compare tutta un'altra zona nuova per i fattori, ma proprio in place dove stanno già i numeri. Che dici? Richiederebbe tanto più spazio e disordinerebbe tutto? Spero di no, perché altrimenti dovremmo fare una zona apposita per tutti i fattori, il che magari potrebbe essere più semplice e più comodo, può essere. Però sarebbe ripetitivo perché magari poi dovremmo creare di nuovo tutte le tabelle apposite per ogni fattore e magari indicare a cosa si riferisce tramite gli stili, i colori, le icone, il che sarebbe ripetitivo perché ce l'abbiamo già da altre parti e vedremo anche il dinamismo di come cambiano le cose eccetera, quindi sarebbe più semplice immagino. E per quanto riguarda invece la questione dei pasti, raffreddato, riscaldato, congelato, cioè raffreddato in freezer o in frigo eccetera, queste cose riguardano anche i pasti, ma probabilmente anche altre cose, tipo alcuni pasti magari sono composti semplicemente da ingredienti crudi e io poi li cuocio o no, o magari evitiamo semplicemente perché potrei creare composizione, cioè pasti di elementi singoli cotti. Forse sarebbe più semplice consentire solo pochi stati ai pasti, ovvero quelli che riguardano la conservazione e non la cottura. Non saprei. Tu che dici?»
+- **Read as (Claude):** (1) every factor a stato applies visible and settable by him, never hidden;
+  (2) set in place, on the numbers of the ingredient list, not a zone apart (rule 03, rule 05);
+  view only in the pasto and the timeline; (3) a pasto takes only the stati of keeping (frigo,
+  freezer, scaldato), the cottura stays on each ingredient. → Q-330, then a round (a screen for doing).
+
+## Questions — Q-328, Q-329, Q-330 (BACKLOG).
