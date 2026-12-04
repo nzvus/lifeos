@@ -372,9 +372,24 @@ export async function readExerciseVoti(
   today: string,
   weights: WeightBook,
 ): Promise<ReturnType<typeof exerciseVoti>> {
+  return (await readExerciseJudged(db, owner, catalog, today, weights)).voti;
+}
+
+/** The same read, with the history it judged (the add on Oggi: each esercizio's sessions are
+ * its uses for «Adesso», Q-296 (a)): one read for both. */
+export async function readExerciseJudged(
+  db: Db,
+  owner: Owner,
+  catalog: Awaited<ReturnType<typeof readExercises>>,
+  today: string,
+  weights: WeightBook,
+): Promise<{ history: TrainingHistory; voti: ReturnType<typeof exerciseVoti> }> {
   const byId = new Map(catalog.map((e) => [e.id, e]));
   const day = addDays(today as IsoDate, 1);
   const history = await readTrainingHistory(db, owner, [...byId.keys()], null, day);
   const timing = learnTiming(history.sessions);
-  return exerciseVoti(history.byExercise, adviser(byId, timing), weights);
+  return {
+    history,
+    voti: exerciseVoti(history.byExercise, adviser(byId, timing), weights),
+  };
 }

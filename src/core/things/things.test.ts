@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { buildThings, daysOf, itemKey, kindKey, lastNumbers, rankNow } from "./things";
+import {
+  buildThings,
+  daysOf,
+  isLine,
+  isTraining,
+  itemKey,
+  kindKey,
+  lastNumbers,
+  rankNow,
+} from "./things";
 
 const things = buildThings({
   items: [
@@ -80,5 +89,35 @@ describe("lastNumbers: what one tap logs again, on a kind's row (PAT-107, PAT-60
       { key: itemKey("noci"), day: "2026-11-30", minute: 960 },
     ]);
     expect([...n]).toEqual([[kindKey("water"), 300]]);
+  });
+});
+
+describe("the schede and esercizi in the add (Q-296 (a), PAT-109, MOD-51)", () => {
+  const things = buildThings({
+    items: [
+      { id: "f", name: "Avena", type: "food" },
+      { id: "r", name: "Push", type: "routine" },
+      { id: "x", name: "Pulley row", type: "exercise" },
+    ],
+    kinds: [],
+    uses: [
+      { key: itemKey("r"), day: "2026-11-28", minute: 18 * 60 },
+      { key: itemKey("r"), day: "2026-11-25", minute: 18 * 60 + 30 },
+      { key: itemKey("x"), day: "2026-11-27", minute: 18 * 60 },
+      // a session with no clock time: counted in its days, never near now
+      { key: itemKey("x"), day: "2026-11-24", minute: NaN },
+    ],
+  });
+  it("a scheda and an esercizio are things, one chip apart from the righe", () => {
+    expect(things.filter(isTraining).map((t) => t.name)).toEqual(["Push", "Pulley row"]);
+    expect(things.filter(isLine).map((t) => t.name)).toEqual(["Avena"]);
+  });
+  it("ranked «Adesso» with the rest: at 18:00 the scheda, then the esercizio, then the cibo", () => {
+    expect(rankNow(things, 18 * 60).map((t) => t.name)).toEqual([
+      "Push",
+      "Pulley row",
+      "Avena",
+    ]);
+    expect(daysOf(things[2]!, 18 * 60)).toEqual({ all: 2, near: 1 });
   });
 });

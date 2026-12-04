@@ -3,8 +3,9 @@
  * senza attese»; before it the add read its rows on open, `add-view.ts`): every thing he can
  * add — his cibi, assunzioni, pasti salvati, percorsi and the kinds logged by themselves —
  * with its uses in the 28 days before today, for «Adesso» ranked on the phone (`rankNow`), and
- * its closed box's line with what one tap logs (MOD-51, PAT-107). The schede stay in
- * «Allenati» on Oggi, not here (no repeats). Server only.
+ * its closed box's line with what one tap logs (MOD-51, PAT-107). His schede and esercizi too
+ * (Q-296 (a), his W-61): each the Elenco's row, ranked with the rest; a tap starts the session.
+ * Server only.
  */
 import "server-only";
 import { energyStrip, F } from "@lifeos/kit";
@@ -15,9 +16,11 @@ import { readRecipeChoices } from "@/core/food/catalog";
 import { usualQty, weighed, type FoodChoice } from "@/core/food/choices";
 import type { Owner } from "@/core/identity/owner";
 import { readRoutes } from "@/core/movement/routes";
+import { readExercises, readRoutines, readTrainingHistory } from "@/core/training";
 import {
   buildThings,
   foodTap,
+  type Use,
   itemKey,
   kindKey,
   lastNumbers,
@@ -31,6 +34,7 @@ import { doseWords } from "@/features/day/intake-words";
 import { MODE_WORDS } from "@/features/movement-words";
 import type { AddThing } from "@/features/add/things-view";
 import { foodScore } from "@/features/day/score";
+import { readExerciseJudged } from "@/features/training/session-score";
 import { addContext } from "../aggiungi/kinds";
 import { estimatesOf, linesData, mealBox, type MealRefs } from "./elenco/meal-box";
 
@@ -67,12 +71,16 @@ async function readThingsOf(
   { kinds, clock, today }: Awaited<ReturnType<typeof addContext>>,
 ): Promise<AddThing[]> {
   // read to today: today's voci give a kind's newest number, never «Adesso»'s days (the replay)
-  const [recipes, routes, read] = await Promise.all([
+  const [recipes, routes, read, train] = await Promise.all([
     readRecipeChoices(db, owner, today, at.choices),
     readRoutes(db, owner, addDays(today, -90)),
     readUses(db, owner, addDays(today, -USE_DAYS), today, clock),
+    readTraining(db, owner, today, at.judge?.weights),
   ]);
-  const uses = read.filter((u) => u.day < today);
+  // a scheda's uses are its sessions (`readUses`); an esercizio's, the sessions it was done in
+  const uses = [...read, ...exerciseUses(train.history, today, clock.timeZone)].filter(
+    (u) => u.day < today,
+  );
   // a cibo itself, not one of its marche
   const foods = at.choices.filter((c) => c.foodId && c.key === c.foodId);
   const alone = kinds.filter((k) => !k.composite && !k.child);
@@ -176,6 +184,27 @@ async function readThingsOf(
       value:
         r.durationMin !== null ? F.num(r.durationMin, "min") : (MODE_WORDS[r.mode] ?? ""),
     });
+  // the Elenco's rows (`Routines`, the esercizi's `row`): a scheda says what a tap starts, an
+  // esercizio only its voto, its last session's (his 27 Nov: no number of its own)
+  for (const r of train.routines)
+    entries.set("item:" + r.id, {
+      fam: "train",
+      of: { kind: "session" },
+      title: r.name,
+      value: F.plural(r.exercises.length, "esercizio", "esercizi"),
+    });
+  for (const x of train.exercises) {
+    const score = train.voti?.get(x.id)?.[0]?.score;
+    entries.set("item:" + x.id, {
+      fam: "train",
+      of: {
+        ...(x.pattern ? { pattern: x.pattern } : {}),
+        ...(x.equipment ? { equipment: x.equipment } : {}),
+      },
+      title: x.name,
+      ...(score ? { score } : {}),
+    });
+  }
   const tap = lastNumbers(read);
   const aliasesOf = new Map(alone.map((k) => ["kind:" + k.key, k.aliases ?? []]));
   for (const k of kindRows(alone, (key) => `/aggiungi/${key}?giorno=${at.day}`)) {
@@ -198,10 +227,23 @@ async function readThingsOf(
       })),
       ...recipes.map((r) => ({ id: r.recipeId, name: r.name, type: "recipe" as const })),
       ...routes.map((r) => ({ id: r.id, name: r.name, type: "route" as const })),
+      ...train.routines.map((r) => ({
+        id: r.id,
+        name: r.name,
+        type: "routine" as const,
+      })),
+      ...train.exercises.map((x) => ({
+        id: x.id,
+        name: x.name,
+        type: "exercise" as const,
+      })),
     ],
     kinds: alone.map((k) => ({ key: k.key, name: entries.get("kind:" + k.key)!.title })),
     uses,
   });
+  const starts = new Set(
+    [...train.routines, ...train.exercises].map((x) => itemKey(x.id)),
+  );
   return things.map((t) => ({
     ...t,
     entry: entries.get(t.key)!,
@@ -211,6 +253,58 @@ async function readThingsOf(
     ...((aliasesOf.get(t.key)?.length ?? 0) > 0
       ? { aliases: aliasesOf.get(t.key)! }
       : {}),
-    ahead: t.type !== "kind" || (tap.has(t.key) && t.key !== kindKey(DOCK_WATER)),
+    // a scheda or an esercizio starts its session: nothing drawn on the rail before
+    ...(starts.has(t.key) ? { starts: true as const } : {}),
+    ahead:
+      !starts.has(t.key) &&
+      (t.type !== "kind" || (tap.has(t.key) && t.key !== kindKey(DOCK_WATER))),
   }));
+}
+
+/**
+ * His schede and esercizi (Q-296 (a)): the Elenco's reads — the esercizi, the schede with
+ * their esercizi, and each esercizio's sessions judged (its voto shut, `readExerciseJudged`).
+ */
+async function readTraining(
+  db: Db,
+  owner: Owner,
+  today: IsoDate,
+  weights: MealRefs["weights"],
+) {
+  const exercises = await readExercises(db, owner);
+  const [routines, judged] = await Promise.all([
+    readRoutines(db, owner, today, exercises),
+    weights
+      ? readExerciseJudged(db, owner, exercises, today, weights)
+      : readTrainingHistory(
+          db,
+          owner,
+          exercises.map((x) => x.id),
+          null,
+          addDays(today, 1),
+        ).then((history) => ({ history, voti: null })),
+  ]);
+  return { exercises, routines, ...judged };
+}
+
+/** Each esercizio's sessions as its uses (MOD-51): the day, and the minute its first set
+ * began; a session with no time is counted in its days, never as «near» now (NaN). */
+function exerciseUses(
+  history: Awaited<ReturnType<typeof readTrainingHistory>>,
+  today: IsoDate,
+  timeZone: string,
+): Use[] {
+  const from = addDays(today, -USE_DAYS);
+  return [...history.byExercise].flatMap(([id, sessions]) =>
+    sessions
+      .filter((s) => s.day >= from)
+      .map((s) => {
+        const t = s.sets.find((x) => x.startedAt !== null)?.startedAt;
+        return {
+          key: itemKey(id),
+          day: s.day,
+          minute: t ? localParts(new Date(t), timeZone).minute : NaN,
+        };
+      }),
+  );
 }
