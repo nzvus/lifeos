@@ -45,6 +45,13 @@
   setup is the **last seconds of the pausa**, not added after it: WHEN the pausa reaches its length
   − setup THEN a buzz «in posizione»; WHEN it reaches its length THEN a buzz «via» and the serie's
   clock starts (or at his tap, if earlier). The pausa he steps is the whole gap.
+- **TR-62, round 3** [his W-105, 5 Dec, his own words over Q-355 (a): «quando finisce la pausa
+  premo parti e c'è qualche secondo iniziale per settarmi… che in realtà mi conta anche alla fine
+  della serie per poter cliccare fine serie»]: WHEN the pausa is over THEN the key says «Parti»;
+  WHEN he taps it THEN the esercizio's setup counts down (5 s where he set none, − / + kept for
+  that esercizio), one buzz «via», and the serie's clock starts. WHEN he taps «Serie fatta» THEN the
+  serie's stored end is the tap minus the same setup seconds (the time to reach the phone), never
+  before its start. Round 2's «setup inside the pausa's last seconds» goes. Undo: this line.
 - **TR-12** (Z5) after a warm-up set, before the first work set: his median (≥ 5), else **60 s**,
   within **60–120 s** [Q-353 (a); the studies used 60–120 s]; between exercises as today.
 - **TR-21, round 2** [Q-356 (a); Reynolds 2006, Mayhew 2008]: e1RM from serie of **1–10 reps**; a
