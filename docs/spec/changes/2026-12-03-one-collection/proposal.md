@@ -363,3 +363,18 @@ The rail (time), the charts' series, a voto's criteria, the forms (Q-178), the g
   index.html` (blocks A–E). Then `delta.md` written whole and `tasks.md` cut by layer.
 - **Stop B:** `Collection` in ≥ 3 places (the Elenco's cibi, the add on Oggi, a pasto's righe) on
   his 30 Nov, 390 · 360 · 320, before | after; then every place swapped.
+
+## W-96 (his 4 Dec, inbox): how many, on the selectors; the «preferiti» filter
+- **His words** (4 Dec, inbox; verbatim, whole): «Vorrei essere in grado di vedere le quantità degli oggetti negli elenchi, cioè quanti sono, per estendere. Potremmo mettere un numero nelle selezioni in alto, nelle tile di selezione in alto, che indica quanti sono. Lo stesso varrebbe poi anche per disusati e preferiti. Tra l'altro non vedo il selettore dei preferiti, ci dovrebbe essere, no? Quello che mi visualizza solo i preferiti. O dici di no? Vabbè. O questo oppure lo mettiamo in fondo quando c'è il più, però quello non c'è necessariamente, solo quando l'elenco si fa tanto lungo, il che non sarebbe nemmeno una cosa così grave, dato che probabilmente mi serve sapere solo il numero quando è grande, non lo so. Va bene.»
+- **Placed:** this change (session 4): the Collection's head is where its chips live (`ShelfList`,
+  `Library`, the add: `disusedFilter`, PAT-42). Joins food-data W-78 / W-80 (the «preferito» mark,
+  Q-313 (a)).
+- **Checked:** the chips carry no count; the only mark filter is «disusati» (`disusedFilter`,
+  `core/catalog/disused.ts:108`) — a «preferiti» filter does not exist, though the mark does
+  (`thingMark`, `preferredIds`). «Mostra altri (n)» (PAT-40) already says how many are left at the
+  list's end, only when it is long — his second option, half there.
+- **Formalized (Claude's pick, a round first: a shared kit piece, design.md 1–3):** each chip of
+  the head says how many it leaves («Cibi 112», «Disusati 9», «Preferiti 14»), the number in the
+  chip's own tile (rule 03: said once, where the choice is); a «Preferiti» chip beside «Disusati»
+  wherever a list has a preferito (as `disusedFilter` does for disusati). Places: the Elenco's
+  tabs, the add on Oggi, a pasto's righe search. Order: after slice 6's swap (one head first).
