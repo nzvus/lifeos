@@ -1,0 +1,9 @@
+# Tasks — 2026-12-04-gym
+
+1. [ ] Round 1's reads (no screen): the tipo «a tempo» in the Elenco's choice; the zavorra and body
+   weight in `e1rm` (tests citing TR-21); two side rows read as one serie (tests citing TR-13);
+   docs: TR-01, TR-13, TR-21 «Today».
+2. [ ] Round 2 (step 2): the references per tipo and reps — pausa band, warm-up preset, pace —
+   sourced, his median inside; one verdict rule. Stop A on its table.
+3. [ ] The screen (step 3) after his directions (W-101) and a usability study; TR-62's clock and
+   TR-13's sides built with it. Stop B: his rehearsal on his phone.

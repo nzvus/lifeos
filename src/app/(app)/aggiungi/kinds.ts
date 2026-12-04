@@ -1,4 +1,5 @@
 import { ownerClock } from "@/app/_server/clock";
+import type { Rack } from "@/core/engines/training";
 import type { UseRule } from "@/core/catalog/disused";
 import type { Timing } from "@/core/entries/timing";
 /**
@@ -28,10 +29,12 @@ export async function addContext(
   roleBounds: RoleBounds;
   timing: Timing;
   use: UseRule;
+  /** His gym's dumbbells (Q-361 (a)). */
+  rack: Rack | null;
   today: IsoDate;
   day: IsoDate;
 }> {
-  const [{ clock, roleBounds, timing, use }, rows] = await Promise.all([
+  const [{ clock, roleBounds, timing, use, rack }, rows] = await Promise.all([
     ownerClock(),
     readUserKinds(db, owner),
   ]);
@@ -41,5 +44,5 @@ export async function addContext(
   const away = new Set(all.filter((k) => k.away).map((k) => k.key));
   const today = logicalDay(new Date(), clock);
   const day = typeof giorno === "string" && ISO.test(giorno) ? giorno : today;
-  return { kinds, away, clock, roleBounds, timing, use, today, day };
+  return { kinds, away, clock, roleBounds, timing, use, rack, today, day };
 }

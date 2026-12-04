@@ -30,7 +30,7 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   its last four times. An exercise with fewer past times: a ramp when no exercise done
   before it today had its primary muscle group as primary, and its first work load ≥ 2 ×
   the load step; once he did it four times his habit decides alone, wherever the exercise
-  comes in the session (`rampHabit`). The ramp is his own when ≥ 5 past ramps of the same length exist (median %
+  comes in the session (`rampHabit`). The ramp is his own when ≥ 5 past ramps of the same length exist, pooled from every esercizio (Q-347 (a): on his data it matched his ramps better than one per esercizio, 10 against 9 of 27) (median %
   of the first work load and median reps per step), else 50 % × 8, 80 % × 3. Loads round
   down to the step; never 0, never the work load, never twice the same. The «serie di
   avvicinamento» follows the same test of his last four times. **He grows or shrinks the

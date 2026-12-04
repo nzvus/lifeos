@@ -139,7 +139,7 @@ export default async function GymPage({
     const p = e?.pattern ?? null;
     const h = c.item ? (history.byExercise.get(c.item.id) ?? []) : [];
     const dumbbells = usesDumbbells(c.item?.name ?? "", e?.equipment ?? null);
-    const step = stepOf(c.item?.name ?? "", e, h);
+    const step = stepOf(c.item?.name ?? "", e, h, known.rack);
     const a = adviseExercise({
       pattern: p,
       unilateral: e?.unilateral ?? false,

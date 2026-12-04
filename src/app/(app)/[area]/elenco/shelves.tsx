@@ -98,7 +98,7 @@ export async function AreaShelves({
   const shelf: Shelf = (shelves.find((s) => s.key === vista) ?? shelves[0]!).key;
   const owner = await requireOwner();
   const db = await getDb();
-  const { clock, weights, use } = await ownerClock();
+  const { clock, weights, use, rack } = await ownerClock();
   const today = logicalDay(new Date(), clock);
   const href = (k: Shelf) =>
     AREA_HREF[area] + "/elenco" + (k === shelves[0]!.key ? "" : "?vista=" + k);
@@ -155,6 +155,7 @@ export async function AreaShelves({
       READ[LIST[shelf]],
       undefined,
       use,
+      rack,
     );
     // gone or archived: the list as it is, nothing open
     const found = open ? nameOfId(lib.lists[READ[LIST[shelf]]], open) : find;

@@ -13,11 +13,17 @@ import { readSettingsCounts } from "@/core/account/counts";
 import { readSettings } from "@/core/account/settings";
 import { readDayTargets } from "@/core/day";
 import { logicalDay } from "@/core/engines/time";
-import { SettingsForm, UseRuleForm } from "@/features/account/SettingsForm";
+import { RackForm, SettingsForm, UseRuleForm } from "@/features/account/SettingsForm";
 import { SignOut } from "@/features/account/SignOut";
 import { FromV1 } from "@/features/account/FromV1";
 import { ThemePicker } from "@/features/account/ThemePicker";
-import { savePlaceForm, saveSettingsForm, saveUseRuleForm } from "./actions";
+import {
+  savePlaceForm,
+  saveRackForm,
+  saveSettingsForm,
+  saveUseRuleForm,
+} from "./actions";
+import { rackText } from "@/core/engines/training";
 import { ownerClock } from "@/app/_server/clock";
 import { readPlace } from "@/core/account/place";
 import { readUserKinds } from "@/core/day";
@@ -65,7 +71,7 @@ export default async function SettingsPage({
     boundaryMin: s.boundaryMin,
   });
   // the timing and his numbers of «preferito» and «disusato» come with the day's clock
-  const [counts, targets, place, { timing, use }] = await Promise.all([
+  const [counts, targets, place, { timing, use, rack }] = await Promise.all([
     readSettingsCounts(db, owner, new Date()),
     readDayTargets(db, owner, today),
     readPlace(db, owner),
@@ -198,6 +204,13 @@ export default async function SettingsPage({
             Fatto: {place.name}.
           </p>
         )}
+      </Section>
+      <Section
+        name="Manubri"
+        of={{ fam: "train", kind: "session" }}
+        help="I manubri della tua palestra, kg ciascuno: il passo propone il prossimo che hai. «2–10» vuol dire ogni kg."
+      >
+        <RackForm action={saveRackForm} initial={{ rack: rack ? rackText(rack) : "" }} />
       </Section>
       <Section name="Aspetto" of={{ ui: "theme" }}>
         <ThemePicker />

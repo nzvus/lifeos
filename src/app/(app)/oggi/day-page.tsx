@@ -216,7 +216,7 @@ export async function DayPage({
     db,
     owner,
     items.filter((i) => i.kind.key === "session").map((i) => ({ ...i, day: date })),
-    known.weights,
+    known,
   );
   // The few rows the scores and the zones read: weigh-ins (the reference
   // weight, the weigh-in's score), the week's nights; goals only for a weigh-in.

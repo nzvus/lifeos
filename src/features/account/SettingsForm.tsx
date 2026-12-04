@@ -107,6 +107,26 @@ export function UseRuleForm(p: FormProps) {
   );
 }
 
+/** His gym's dumbbells, kg each (Q-361 (a)): one text, «2–10» every kg. */
+export function RackForm(p: FormProps) {
+  return (
+    <Saved
+      {...p}
+      fields={(v, e) => (
+        <Field
+          name="rack"
+          label="I tuoi manubri"
+          unit="kg"
+          type="text"
+          defaultValue={v["rack"] ?? ""}
+          placeholder="per esempio: 2–10 12,5 15 17,5 20"
+          error={e["rack"]}
+        />
+      )}
+    />
+  );
+}
+
 export function SettingsForm(p: FormProps) {
   return <Saved {...p} fields={(v, e) => <SettingsFields v={v} e={e} />} />;
 }

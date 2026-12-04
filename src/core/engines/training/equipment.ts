@@ -88,8 +88,61 @@ export function learnStep(loads: readonly number[]): number | null {
 }
 
 /**
+ * His gym's dumbbells, kg each, sorted (Q-361 (a), his 4 Dec: «da 2 a 10, poi ci sono i 12 e
+ * mezzo, i 14, i 15, i 17 e mezzo, poi i 20 e poi a scalare… 22 e mezzo, 25, 27 e mezzo»).
+ */
+export type Rack = readonly number[];
+
+/** A rack typed as text: numbers apart by spaces, «;» or «, »; «2-10» every kg between. */
+export function parseRack(text: string): Rack | null {
+  const out: number[] = [];
+  for (const raw of text.split(/[\s;]+|,\s+/).filter(Boolean)) {
+    const t = raw.replace(/,/g, ".");
+    const range = /^(\d+(?:\.\d+)?)[-–](\d+(?:\.\d+)?)$/.exec(t);
+    if (range) {
+      const [a, b] = [Number(range[1]), Number(range[2])];
+      if (!(a < b) || b - a > 100) return null;
+      for (let x = a; x <= b + 1e-9; x += 1) out.push(Math.round(x * 100) / 100);
+    } else if (/^\d+(?:\.\d+)?$/.test(t)) out.push(Number(t));
+    else return null;
+  }
+  const kg = [...new Set(out.filter((x) => x > 0 && x <= 200))].sort((a, b) => a - b);
+  return kg.length >= 2 ? kg : null;
+}
+
+/** The rack as he would type it: runs of whole kg as «2–10», the rest one by one. */
+export function rackText(rack: Rack): string {
+  const parts: string[] = [];
+  const it = (x: number) => String(x).replace(".", ",");
+  for (let i = 0; i < rack.length;) {
+    let j = i;
+    while (
+      j + 1 < rack.length &&
+      Number.isInteger(rack[j]!) &&
+      rack[j + 1] === rack[j]! + 1
+    )
+      j++;
+    parts.push(j - i >= 2 ? `${it(rack[i]!)}–${it(rack[j]!)}` : it(rack[i]!));
+    i = j - i >= 2 ? j + 1 : i + 1;
+  }
+  return parts.join(" ");
+}
+
+/**
+ * A pair's step on the stored total from his rack (Q-361 (a)): the gap of the rack's interval
+ * the dumbbell falls in, twice — so up from 17,5 a dumbbell gives 20, down from 17,5 gives 15
+ * (`n − step(n − ε)`, as `progress` asks). Outside the rack: the rack's nearest gap.
+ */
+export function rackStep(rack: Rack, totalKg: number): number {
+  const per = totalKg / 2;
+  let i = rack.findIndex((x) => x > per + 1e-9);
+  if (i <= 0) i = i === 0 ? 1 : rack.length - 1;
+  return Math.round((rack[i]! - rack[i - 1]!) * 2 * 100) / 100;
+}
+
+/**
  * One tap of load on the stored total (§7.4 q2): his own step for this exercise wins; else
- * dumbbells by the rack's pairs; else the step his history shows (`learnStep`); else by its
+ * dumbbells by his rack (Q-361 (a)), else the usual rack's pairs; else the step his history shows (`learnStep`); else by its
  * equipment — a machine's stack 5 kg, cables 2,5 kg, a barbell or anything else as TR-02
  * (2,5 kg from 20 kg, else 1 kg).
  */
@@ -100,9 +153,10 @@ export function stepFor(
     learntStepKg?: number | null | undefined;
   },
   kg: number,
+  rack?: Rack | null,
 ): number {
   if (e.loadStepKg && e.loadStepKg > 0) return e.loadStepKg;
-  if (e.equipment === "dumbbell") return dumbbellStep(kg);
+  if (e.equipment === "dumbbell") return rack ? rackStep(rack, kg) : dumbbellStep(kg);
   if (e.learntStepKg && e.learntStepKg > 0) return e.learntStepKg;
   if (e.equipment === "machine") return 5;
   if (e.equipment === "cable") return 2.5;
