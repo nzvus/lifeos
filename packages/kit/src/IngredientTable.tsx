@@ -180,16 +180,10 @@ function Row({
   const light = usePartLight();
   const publish = light?.setFactors;
   const st = r.metaChoose?.stati;
-  const sig = lit && st ? JSON.stringify(factorsBy(st.options, st.value, st.own)) : null;
-  const onFactor = useRef(st?.onFactor);
-  onFactor.current = st?.onFactor;
+  const sig = lit && st ? JSON.stringify(factorsBy(st.options, st.value)) : null;
   useEffect(() => {
     if (!sig || !publish) return;
-    publish({
-      of: r.key,
-      by: JSON.parse(sig),
-      save: (f, k) => onFactor.current?.(f, k) ?? Promise.resolve(null),
-    });
+    publish({ of: r.key, by: JSON.parse(sig) });
     return () => publish(null);
   }, [sig, publish, r.key]);
   // its marca's drop-down open under the whole riga (PAT-111), never inside its name cell

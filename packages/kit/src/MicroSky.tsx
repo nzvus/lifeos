@@ -78,7 +78,10 @@ export function MicroSky({
     <div className={"k-msky" + (day ? " day" : "")}>
       <ChartHead glyph={{ nutrient: "micro" }}>
         <span className="k-chead-say">
-          <span>{summary ?? "% del fabbisogno"}</span>
+          {/* lit: whose columns these are (W-93: «riguardano solo l'elemento selezionato… o tutto il pasto?») */}
+          <span>
+            {food ? food.name + " · come mangiato" : (summary ?? "% del fabbisogno")}
+          </span>
         </span>
       </ChartHead>
       {/* the scroller is a plain box: a button does not scroll on touch (his 2 Dec «si deve poter
@@ -143,11 +146,6 @@ export function MicroSky({
                 {b.origin && <span className="k-korigin"> · {b.origin}</span>}
               </button>
               <span className="k-num b3">
-                {/* a factor's band, in the amount's place while its field is open: the range
-                    shown when he sets it, no new space (Q-334 A) */}
-                {factorOf(b.key)?.band && (
-                  <span className="k-msky-band">{factorOf(b.key)!.band}</span>
-                )}
                 {save && b.edit ? (
                   <MisuraNumber
                     value={b.edit.raw}
@@ -160,29 +158,17 @@ export function MicroSky({
                 )}
               </span>
               {factorOf(b.key) ? (
-                // its factor in place of the share (the bar says the share): his own by a hold
+                // its factor in the share's place (the bar says the share), in the micro's
+                // colour; in a pasto only shown — a food's own are changed on the food (W-93)
                 <b
-                  className={"k-msky-pct factor" + (factorOf(b.key)!.own ? " own" : "")}
+                  className="k-msky-pct factor"
                   style={{ "--c": b.color } as CSSProperties}
                 >
-                  <MisuraNumber
-                    value={factorOf(b.key)!.kept / 100}
-                    digits={2}
-                    shown={
-                      "×" +
-                      (factorOf(b.key)!.kept / 100).toLocaleString("it-IT", {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      })
-                    }
-                    label={b.name + ": fattore"}
-                    save={(n) =>
-                      lit?.save?.(
-                        b.key === "salt" ? "na" : b.key,
-                        Math.round(n * 1000) / 10,
-                      ) ?? Promise.resolve(null)
-                    }
-                  />
+                  {"×" +
+                    (factorOf(b.key)!.kept / 100).toLocaleString("it-IT", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}
                 </b>
               ) : (
                 <b

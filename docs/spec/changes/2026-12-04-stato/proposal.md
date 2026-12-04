@@ -581,4 +581,24 @@ So the premise of (a) fails on his data: parked, not in PR #470. → Q-327.
   «0 g», no factor (a factor of nothing says nothing); (5) the other hold-opened fields (a cibo's
   amounts in its Etichetta, the gym's facts) take the new fit unphotographed — photos in the build.
 
-## Questions — Q-335 (BACKLOG).
+## 25. His word on round 2 (4 Dec): view only in the pasto, edits on the food; smaller numbers
+- **W-93** (4 Dec, chat; verbatim, whole): «È un po' complesso perché i micronutrienti indicati riguardano solo l'elemento selezionato e quindi anche i fattori, oppure tutto il pasto? Ci sono sia gli estratti dei pasti che gli estratti dei singoli ingredienti dei pasti, quindi deve funzionare tramite selezione e la visualizzazione e la modifica devono essere molto intelligenti. La modifica non deve avvenire dai pasti, deve avvenire solo quella generale del pasto, mentre per i singoli ingredienti la modifica deve avvenire solo nei singoli ingredienti. Per quanto riguarda la visualizzazione, sì, quella può avvenire per singoli ingredienti e anche nei pasti, però solo tramite visualizzazione, quindi semplicemente devi togliere la dotted line sotto e evitare che si possa modificare. E poi ti direi anche di diminuire il carattere, mi sembra un po' troppo grosso. È vero che poi entreremmo probabilmente in conflitto con l'uniformità generale perché probabilmente gli elementi di modifica hanno tutti lo stesso carattere e stessa dimensione minima, non lo so. Però come vedi è un po' troppo grosso, quindi non saprei. Quali altri problemi ritrovi, pensi? Perché ci sono le percentuali anche nella day card? Ah, vabbè, non riguardano, non so cosa riguardano. Vabbè, semplicemente rispetto al fabbisogno giornaliero. Ecco, anche lì dovrebbero essere un po' più piccole secondo me i font, delle percentuali intendo.»
+- **Read as (Claude):** (1) a pasto shows a lit ingredient's factors **only to see** (no dotted line,
+  no hold); in a pasto only the pasto's own stati are changed (its keeping row, a later round);
+  (2) an ingredient's factors are changed **only on the ingredient** — the cibo's own factors
+  (`stato.<key>.<micro>`, `withOwn`, Q-331 (a)), not the riga: this replaces Q-330 (a)'s «your change
+  stays on that riga»; (3) the factor and the Etichetta's % (the day card too) smaller.
+- **Done (round 3):** the factor plain text in `MicroSky`; the riga-level own factors removed
+  (`useStatiRows`, `onFactor`, `LitFactors.save`, the band while typing); `.k-msky-pct` 14 px (was
+  the display size; every Etichetta: the pasto's, the cibo's, the day card's); the head says whose
+  columns they are («Patate · come mangiato»); sale under a gram two decimals («0,04 g», was «0 g»
+  beside «1%»). Kept: `MisuraNumber`'s field in the number's box (W-92). Seen: `q330/r3/index.html`,
+  360 and 320; no Etichetta cell spills (day card 14, Patate 9); page findings as before plus the toast.
+- **Critic (his «quali altri problemi?»):** (1) in a lit Etichetta one column holds factors (×0,75)
+  and shares (2%) — told apart by «×» and the micro's colour; kept; (2) on his phone the stati row
+  and the columns are not on screen together — Q-336 (b); (3) the save toast covers the box's lower
+  rows 5 s after each tap (every save) — a later fix, named; (4) the macros not drawn yet — the
+  next round; (5) where the food's own factors are changed is not drawn — the next round (the
+  cibo's box in Elenco: its stati row and its Etichetta, a hold types its factor).
+
+## Questions — Q-336 (BACKLOG).

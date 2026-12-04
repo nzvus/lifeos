@@ -47,9 +47,6 @@ export type StatiOf = {
   votoOf?: Readonly<Record<string, number>>;
 };
 
-/** His factors typed on a riga, % kept by field (Q-334 A; saved after his word on the round). */
-export type OwnFactors = Readonly<Record<string, number>>;
-
 const MINERALS = new Set(["ca", "fe", "mg", "k", "na"]);
 const familyOf = (f: Touched) =>
   f === "weight"
@@ -87,8 +84,6 @@ export function statiTiles(
   st: StatiOf,
   on: readonly string[],
   set: (on: readonly string[]) => void,
-  own: OwnFactors = {},
-  setOwn?: (field: string, kept: number) => Promise<string | null>,
 ) {
   const w = food.meal.ingredients.stati;
   // only what the pick allows (no conservazione before a cottura: W-86's rule), and what is on
@@ -133,8 +128,6 @@ export function statiTiles(
     // one per group: a tap sets it and clears its group's other, a second tap clears it; what
     // the new pick no longer allows goes with it
     onToggle: (key: string) => set(toggled(on, key, st.options, st.start)),
-    own,
-    ...(setOwn ? { onFactor: setOwn } : {}),
   };
 }
 
@@ -144,8 +137,6 @@ export function statiTiles(
  */
 export function useStatiRows() {
   const [stati, setStati] = useState<Record<string, readonly string[]>>({});
-  // his factors by riga (Q-330's round: shown, not saved until his word)
-  const [own, setOwn] = useState<Record<string, OwnFactors>>({});
   return (
     lineId: string,
     name: string,
@@ -154,34 +145,23 @@ export function useStatiRows() {
     save: (on: readonly string[], said: string) => Promise<string | null>,
   ) => {
     const was = stati[lineId] ?? saved ?? st.on ?? [];
-    return statiTiles(
-      name,
-      st,
-      was,
-      (on) => {
-        setStati((all) => ({ ...all, [lineId]: on }));
-        const w = food.meal.ingredients.stati;
-        const said =
-          on.length === 0
-            ? w.none
-            : on
-                .map((k) => {
-                  const o = st.options.find((x) => x.key === k);
-                  const d = o?.key === "parteEdibile" ? (o.refuse ?? "sbucciato") : k;
-                  return w.names[d as keyof typeof w.names];
-                })
-                .join(" · ");
-        void save(on, said).then((refused) => {
-          if (refused !== null) setStati((all) => ({ ...all, [lineId]: was }));
-        });
-      },
-      own[lineId] ?? {},
-      async (field, kept) => {
-        if (!(kept > 0)) return food.meal.ingredients.stati.factor.refused;
-        setOwn((all) => ({ ...all, [lineId]: { ...all[lineId], [field]: kept } }));
-        return null;
-      },
-    );
+    return statiTiles(name, st, was, (on) => {
+      setStati((all) => ({ ...all, [lineId]: on }));
+      const w = food.meal.ingredients.stati;
+      const said =
+        on.length === 0
+          ? w.none
+          : on
+              .map((k) => {
+                const o = st.options.find((x) => x.key === k);
+                const d = o?.key === "parteEdibile" ? (o.refuse ?? "sbucciato") : k;
+                return w.names[d as keyof typeof w.names];
+              })
+              .join(" · ");
+      void save(on, said).then((refused) => {
+        if (refused !== null) setStati((all) => ({ ...all, [lineId]: was }));
+      });
+    });
   };
 }
 

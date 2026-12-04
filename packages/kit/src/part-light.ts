@@ -14,8 +14,6 @@ export type LitFactors = {
   /** The part they are of. */
   of: string;
   by: Readonly<Record<string, { kept: number; own?: boolean; band?: string }>>;
-  /** His own typed, % kept of a field; a refusal or null. */
-  save?: (field: string, kept: number) => Promise<string | null>;
 };
 
 export type PartLight = {

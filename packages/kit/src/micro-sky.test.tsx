@@ -157,8 +157,10 @@ describe("MicroSky: the micros' skyline in every card (VIS-50; Q-236 (a), Q-249 
     expect(html).toContain("44");
     expect(html).not.toContain("Ferro"); // none of it in this food: no cell
     expect(html).toContain("×0,75");
-    expect(html).toContain("0,65–0,90"); // the band, shown only while its field is open
+    // in a pasto only shown: no field, no dotted line (W-93)
+    expect(html).not.toContain("k-misnum");
     expect(html).toContain('class="was"');
+    expect(html).toContain("Patate · come mangiato");
   });
 });
 

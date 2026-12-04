@@ -12416,6 +12416,7 @@ button.k-ring-sq > .k-num {
 .k-msky-pct {
   min-width: 34px;
   text-align: right;
+  font: 700 var(--fs-b2) var(--font-display);
   font-variant-numeric: tabular-nums;
 }
 .k-msky-pct[style] {
@@ -12431,23 +12432,7 @@ button.k-ring-sq > .k-num {
   border: 1px dashed var(--c);
   border-radius: 2px;
 }
-/* its factor in place of the share, in the micro's colour; his own underlined solid */
-.k-msky-pct.factor .k-misnum {
-  color: inherit;
-}
-.k-msky-band {
-  display: none;
-  color: var(--muted);
-}
-.k-msky-row:has(.k-misin) .k-msky-band {
-  display: inline;
-}
-.k-msky-row:has(.k-misin) .k-msky-band ~ * {
-  display: none;
-}
-.k-msky-pct.factor.own {
-  text-decoration: underline;
-}
+/* W-93: the share and the factor in the body's size, not the display's (too big beside the amount) */
 @media (prefers-reduced-motion: reduce) {
   .k-msky-bar > .fill {
     transition: none;

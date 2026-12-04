@@ -52,10 +52,6 @@ export function StatoTiles({
   onToggle: (key: string) => void;
   /** The part it is of (the riga's key): its factors go to the box's micro columns (Q-334 A). */
   part?: string;
-  /** His own factors on this riga, % kept by field. */
-  own?: Readonly<Record<string, number>>;
-  /** His factor typed in the micro columns: a refusal or null. */
-  onFactor?: (field: string, kept: number) => Promise<string | null>;
 }) {
   // its riga, lit, gives the box its factors (`IngredientTable`, Q-334 A): the sentence goes
   const light = usePartLight();
