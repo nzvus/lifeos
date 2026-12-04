@@ -12449,7 +12449,8 @@ button.k-ring-sq > .k-num {
 .k-msky-row:has(.k-misin) .k-msky-band ~ * {
   display: none;
 }
-.k-msky-pct.factor.own {
+.k-msky-pct.factor.own,
+.k-korigin.own .k-misnum {
   text-decoration: underline;
 }
 @media (prefers-reduced-motion: reduce) {

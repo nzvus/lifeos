@@ -516,21 +516,28 @@ export { startFromName } from "./start-name";
  * its source — measured or read for this cibo, so it wins over its gruppo's median (MOD-12).
  */
 export const STATO_PREFIX = "stato.";
+/** A cibo's own share of resistant starch for a stato: «stato.inFrigo.rs» (% of the starch). */
+export const RS_OWN = "rs";
 /** Every catalog field a cibo's own factors may use. */
-export const OWN_FACTOR_FIELDS: readonly string[] = STATI.flatMap((s) =>
-  RETAINED.map((m) => STATO_PREFIX + s.key + "." + m),
-);
+export const OWN_FACTOR_FIELDS: readonly string[] = STATI.flatMap((s) => [
+  ...RETAINED.map((m) => STATO_PREFIX + s.key + "." + m),
+  // its share of the starch turned resistant, where the stato makes some (Q-338 (a))
+  ...(s.rsShare ? [STATO_PREFIX + s.key + "." + RS_OWN] : []),
+]);
 /** A catalog field «stato.lessato.vitC» → [«lessato», «vitC»]; null for any other. */
-export function ownFactorOf(field: string): [string, Retained] | null {
+export function ownFactorOf(field: string): [string, Retained | typeof RS_OWN] | null {
   if (!field.startsWith(STATO_PREFIX)) return null;
   const [key, micro] = field.slice(STATO_PREFIX.length).split(".");
-  return key && micro && (RETAINED as readonly string[]).includes(micro)
-    ? [key, micro as Retained]
+  return key && micro && ([...RETAINED, RS_OWN] as readonly string[]).includes(micro)
+    ? [key, micro as Retained | typeof RS_OWN]
     : null;
 }
 /** By stato key: % kept per micro, and the source that says so. */
 export type OwnFactors = Readonly<
-  Record<string, { kept: Partial<Record<Retained, number>>; source?: string }>
+  Record<
+    string,
+    { kept: Partial<Record<Retained, number>>; rs?: number; source?: string }
+  >
 >;
 
 /** The stati with this cibo's own factors over its gruppo's row (a micro it has none for keeps the gruppo's). */
@@ -548,6 +555,10 @@ export function withOwn(
     return {
       ...s,
       kept: { ...s.kept, [group]: kept },
+      // his share of the starch turned resistant, where the gruppo has one (Q-338 (a))
+      ...(o.rs !== undefined && s.rsShare?.[group] !== undefined
+        ? { rsShare: { ...s.rsShare, [group]: o.rs } }
+        : {}),
       source: o.source ?? s.source,
     };
   });
@@ -613,11 +624,14 @@ export function eatenWith(
 
 /** A cibo's own factors from its catalog fields («stato.lessato.vitC» = 40), by stato key. */
 export function ownOf(values: Readonly<Record<string, string>>): OwnFactors | undefined {
-  const out: Record<string, { kept: Partial<Record<Retained, number>> }> = {};
+  const out: Record<string, { kept: Partial<Record<Retained, number>>; rs?: number }> =
+    {};
   for (const [f, v] of Object.entries(values)) {
     const o = ownFactorOf(f);
     if (!o || !Number.isFinite(Number(v))) continue;
-    (out[o[0]] ??= { kept: {} }).kept[o[1]] = Number(v);
+    const x = (out[o[0]] ??= { kept: {} });
+    if (o[1] === RS_OWN) x.rs = Number(v);
+    else x.kept[o[1]] = Number(v);
   }
   return Object.keys(out).length > 0 ? out : undefined;
 }

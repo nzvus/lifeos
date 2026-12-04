@@ -662,4 +662,21 @@ So the premise of (a) fails on his data: parked, not in PR #470. → Q-327.
   field (`stato.<key>.rs`) — Q-338; (3) on the cibo In frigo reads the label as if cooked (a lens:
   what the stato does to it); (4) the 320 spill, parked (his word).
 
-## Questions — Q-338 (BACKLOG).
+## 28. Q-338 (a) by his «yc» (4 Dec): his own share of resistant starch
+- **His word:** «yc» (4 Dec, chat), on Q-338 shown with (a) recommended. Undo: revert the commit.
+- **Built:** a cibo's own share per stato, `stato.<key>.rs` (% of the starch; `RS_OWN`), among
+  `OWN_FACTOR_FIELDS` only for the stati that make some (In frigo, In freezer); read by `ownOf` and
+  `choices` beside the micros' kept; `withOwn` puts it in place of the gruppo's `rsShare`, so the
+  cibo's box, a riga's snapshot (`eatenWith`) and a pasto's reads (`statiOfLine`) all use it. In the
+  box, fibre's «amido resistente · 4,3 % dell'amido» is held to type it (`ColumnRow.originEdit`,
+  `MisuraNumber` in the note); his own underlined. While it can be typed, that row's name is plain
+  (no field inside the «cos'è» button); unlit, its «cos'è» is back.
+- **Seen** (`LIFEOS/review/2026-12-04/q337/`, `r6.mjs <w> [save]`, Patate, In frigo, 360 and 320):
+  the field 79 × 14 in the note's place; 10 typed, reload → «10 % dell'amido 1,8», `own`; the box
+  85 kcal, carbs 16 g, fibre 3 g; no page finding. Local preview data keeps Patate's 10 %.
+- **Critic:** (1) the field is 14 px tall (the note's size, W-92: a field never resizes its tile) —
+  a small target; the hold starts on the whole note; (2) the row's «cos'è» is not reachable while
+  the stato is lit; (3) the pasto's keeping row (In frigo on a pasto, W-88 (3)) is not built —
+  parked to its own change, named in the handoff.
+
+## Questions — none open in this change (Q-338 answered).

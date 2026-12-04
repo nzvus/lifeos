@@ -27,7 +27,7 @@ import {
   SHUT_ROW,
   factorsBy,
 } from "@lifeos/kit";
-import { STATO_PREFIX } from "@/core/food/states";
+import { RS_OWN, STATO_PREFIX } from "@/core/food/states";
 import { statiTiles, type StatiOf } from "@/features/box/stati-row";
 import { planBox, type At } from "@/features/box/plan";
 import { useCodeBand, type BarcodeAnswer } from "./code-band";
@@ -302,7 +302,17 @@ function useCiboStati(
           // the grams it moves (resistant starch: carbs → fibre, kcal), its share of the starch
           // beside the fibre's kind (Q-337 (a), stato §16)
           ...(o.moves?.length ? { moves: o.moves } : {}),
-          ...(rs ? { movesNote: W.stati.ofStarch(rs.kept) } : {}),
+          ...(rs
+            ? {
+                movesNote: W.stati.ofStarch(rs.kept),
+                // held, his own share for this cibo (Q-338 (a)); the micros' way, on the cibo
+                share: {
+                  kept: rs.kept,
+                  ...(rs.own ? { own: true } : {}),
+                  save: (pct: number) => save(key, RS_OWN, pct) ?? Promise.resolve(null),
+                },
+              }
+            : {}),
           save: (micro: string, kept: number) =>
             save(key, micro, kept) ?? Promise.resolve(null),
         }

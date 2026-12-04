@@ -25,6 +25,8 @@ export type LitFactors = {
    */
   moves?: readonly { field: "carbs" | "fibre" | "kcal"; by: number }[];
   movesNote?: string;
+  /** That share, % of the starch: his own marked, held to type on the cibo (Q-338 (a)). */
+  share?: { kept: number; own?: boolean; save?: (pct: number) => Promise<string | null> };
   /** A cibo's own factor typed, % kept of a micro (only on the cibo, W-93); a refusal or null. */
   save?: (micro: string, kept: number) => Promise<string | null>;
 };

@@ -3,6 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   allowed,
   applyStati,
+  OWN_FACTOR_FIELDS,
+  ownOf,
+  withOwn,
   BANDS,
   pickKey,
   picksOf,
@@ -152,5 +155,24 @@ describe("Q-330's round (stato §22)", () => {
     // Lessato → In frigo → Scaldato is one; In frigo alone is not
     expect(keys).toContain(pickKey(["scaldato", "inFrigo", "lessato"]));
     expect(keys).not.toContain(pickKey(["inFrigo"]));
+  });
+});
+
+describe("a cibo's own share of resistant starch (Q-338 (a))", () => {
+  it("read from «stato.inFrigo.rs», it replaces the gruppo's share in what the stato moves", () => {
+    const own = ownOf({ "stato.inFrigo.rs": "10", "stato.lessato.vitC": "60" });
+    expect(own).toEqual({
+      inFrigo: { kept: {}, rs: 10 },
+      lessato: { kept: { vitC: 60 } },
+    });
+    const frigo = STATI.filter((s) => s.key === "inFrigo");
+    const per100 = { carbs: "18", sugars: "0.9", fibre: "1.6", kcal: "88" };
+    const gruppo = applyStati(per100, "tubers", frigo);
+    const his = applyStati(per100, "tubers", withOwn(frigo, "tubers", own));
+    // 17.1 g of starch: 4.3 % by the gruppo, 10 % by his
+    expect(Number(gruppo["fibre"])).toBeCloseTo(1.6 + 0.7353);
+    expect(Number(his["fibre"])).toBeCloseTo(1.6 + 1.71);
+    expect(OWN_FACTOR_FIELDS).toContain("stato.inFrigo.rs");
+    expect(OWN_FACTOR_FIELDS).not.toContain("stato.lessato.rs");
   });
 });

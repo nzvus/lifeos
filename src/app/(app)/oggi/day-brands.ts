@@ -110,7 +110,9 @@ export function ciboStati(c: FoodChoice, j: MealRefs): Stati | null {
     ...(s.refuse ? { refuse: s.refuse } : {}),
     // his own factors marked: the cibo's box underlines them (Q-336 (a))
     touches: touches(s, group!).map((t) =>
-      c.own?.[s.key]?.kept[t.field as Retained] !== undefined
+      (t.field === "resistant"
+        ? c.own?.[s.key]?.rs
+        : c.own?.[s.key]?.kept[t.field as Retained]) !== undefined
         ? { ...t, own: true as const }
         : t,
     ),
