@@ -300,6 +300,33 @@ their values, the schede's parts and uses, 120 days of sets for each esercizio's
 (the week's targets, each day's, the weigh-in's line) — now once, shared (`readGoalRows` passed to
 `ensureWeekTargets` and `readRangeTargets`): 41 → 39. Left: the rest of task 6.
 
+## 14. Q-293 + Q-294's migration: the premise checked on his 30 Nov export (4 Dec, before any SQL)
+**Reading list (read):** BACKLOG Q-293 (his «Yc anche per 293»), Q-294; §12–§13; delta FD-95, FD-03;
+FD-08; memories dry-run-migration-on-export, check-premise-on-export, drizzle-drop-order,
+migration-merge-order; schema `catalog_items`, `catalog_values` (field · num/text · source ·
+confidence), `price_observations` (source only `receipt | manual | import`), `entry_lines`
+(`product_id`, `format_id`), `entry_line_values` (each riga's numbers kept at logging, ADR-0007).
+**Counted (python over `tables`, every row):**
+- 688 righe with a marca and no confezione: 626 on a marca with one confezione (as §12), 62 on **2
+  marche only**: «Gnocchi di patate · Nonna Mia» 40 righe — its two confezioni are two shapes,
+  «gnocchi» used 24 times, «gnocchetti» 22 (a near tie, two different things); «Carote · marca non
+  indicata» 22 righe — «800 g» used 7 times, «1.250 g» never.
+- 8 confezioni with no price: Muffins Vale, Oats instant Prozis, Waffle Sondey, Panettone Favorina,
+  Gran Brodo Star, Amido di riso, Farro Gusto Pronto, Passata Italiamo; 3 with no size (Panettone,
+  Farro, Passata, named «confezione») — as §12. **Missed by §12:** «Muffins · Vale» has size **0 g**.
+- **9** «Cott*» marche (§12 said 8), on 9 cibi; only «Carote · Cotte» is used: 3 righe, none with a
+  confezione; it also holds a confezione «800 g» with 1 price. A riga keeps its own numbers, so
+  moving the marca changes no logged kcal or price.
+**What the plan lacks (no place to store it today):** (1) a riga eaten cooked (the 3 Carote righe,
+and every new one) — `entry_lines` has no state; (2) «da controllare» on a riga — FD-08's mark is
+computed from a value's numbers, never stored, so a guessed confezione could not be marked; (3) a
+price «stima» — `price_observations.source` allows no estimate. → Q-297, Q-298 (BACKLOG); the
+price's source is decided below.
+**Decided by Claude** (cheap, undo: write the other here): a price found on a shop's page is stored as
+`import`, its shop named, the page's address in the migration's comment; when none is found, the
+price stays missing (the box shows it missing) rather than a number with no source (PRD-22); the
+sizes from the label or the shop's page the same way; Muffins' 0 g counted as a missing size.
+
 ## 8. Not in this change
 The rail (time), the charts' series, a voto's criteria, the forms (Q-178), the gym's screen
 (W-34), Andamento and Obiettivi's pinned series (step 9; they read the preferito once built).
