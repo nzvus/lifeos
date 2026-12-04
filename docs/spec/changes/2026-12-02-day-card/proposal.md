@@ -306,3 +306,25 @@ among them) and `sources`: `MacroColumns` reads them as they are — no new data
 4. The tile levels counted by script (a `--vt` ground inside another) in the day's card, a pasto, a
    cibo, an esercizio; the nested ones named.
 **His word, 3 Dec: «yc»** — the round approved as drawn, Q-260 (a) (the day's grid keeps «da dove»). Built in #451.
+
+## 11. His 4 Dec inbox: the voto's bars, the weather, the card redone in the app's style (W-97, W-98, W-99)
+- **W-97** (verbatim, whole): «Le visualizzazioni delle tile di voto sono un po' rotte. Ci sono troppi spazi e padding tra le barre e sono formattate male. Dovresti avvicinarle di più e soprattutto allargarle. Inoltre, non voglio che ci sia spazio sullo sfondo. Controlla i padding e come vengono formattate con la larghezza, diventano un po' strane. Questo accade anche nei vari livelli di minimizzazione e non, cambiano stile quando selezioni il grafico a barre alla massima estensione. È un po' strano.» Photos: `LIFEOS/review/2026-12-04/triage/image-5.png`, `image-6.png` (the
+  day card, two levels), `image-7.png` (a pasto's box).
+- **W-98** (verbatim, whole): «Comunque è un po' strano quello che succede con il meteo nella scheda del giorno che è formattato male. A parte che non dovrebbe permettermi di aprirlo solo tramite i puntini, ma cliccando tutta la scheda. E poi formatta male quella scheda del giorno, sarà che anche il design non è coerente, poi il padding è tutto sbagliato, insomma va rivisto.» Photos: `LIFEOS/review/2026-12-04/triage/image-2.png`, `image-3.png`,
+  `image-4.png` (the card closed, the weather at level 1 and 2).
+- **W-99** (verbatim, whole): «In realtà, se proprio devo dirti, va rivista un po' tutta la scheda del giorno perché avevamo usato questo tema per farlo un po' in trasparenza, opacizzato per le animazioni del meteo, ma credo che adesso sia meglio non fare una cosa del genere, ma conformarci e uniformarci allo stile generale dell'app e quindi così tutte le tile eccetera. Poi magari studiamo meglio anche padding, misure e tutte queste robe e facciamo anche uno studio di priorità perché non viene denotato bene né il voto né il deficit rispetto al consumo effettivo e rispetto al deficit previsto dal piano, deficit o surplus ovviamente, né altri valori che magari vorrei evidenziare di più, magari quelli critici e cose così.»
+- **Read as (Claude):** W-97 is the kit `Voto`'s bars (VIS-115), in every box, not only the card:
+  gaps and inner padding too wide, bars too narrow, the tile's ground showing around them, and a
+  different look at each level of the card (a pattern change, design.md 4: drawn in ≥ 3 places).
+  W-98: the weather twice (a small «3° Sereno» tile and the weather band under it), opened only
+  by its dots — the whole band should open it (VIS-70's levels on a tap of the piece). W-99 asks
+  the whole card again: the translucent, frosted ground made for the weather's animations goes
+  (**against** the card's earlier look, VIS-75 / §7–§8 of this proposal: his later words win),
+  the card takes the tiles every box has; then a **priority study** (design.md 0, VIS-110): what
+  comes first — the voto, the balance against what he really burnt and against the plan's
+  deficit or surplus, the critical values — measured paddings and sizes.
+- **Formalized:** one study of the card, as W-41 and W-46 taught (usability study first, memory
+  usability-study-before-a-screen): what he reads on it and in which order, counted on his days;
+  W-97 and W-98 are parts of it, drawn in the same round (the voto's bars also in a pasto and a
+  cibo box, rule 07). No build before his word on the study. Joins W-47 (the chart base, §6–§8),
+  W-31 (the weather). Order: session 6's next step.
