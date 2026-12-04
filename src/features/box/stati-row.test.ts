@@ -1,9 +1,16 @@
 // The stati row's words (change 2026-12-04-stato round 3, W-84, Q-325 (a)): one parte edibile named
 // by its refuse, and what each stato changes said in a sentence.
 import { describe, expect, it } from "vitest";
-import { preparazioniFor, STATI, touches } from "@/core/food/states";
+import { preparazioniFor, STATI, statiFor, touches } from "@/core/food/states";
 import { factorsBy } from "@lifeos/kit";
-import { changesOf, statiTiles, type StatiOf } from "./stati-row";
+import {
+  changesOf,
+  keepingTap,
+  tileTouches,
+  keepingTiles,
+  statiTiles,
+  type StatiOf,
+} from "./stati-row";
 
 const lessato = STATI.find((s) => s.key === "lessato")!;
 const opt = (s: typeof lessato, group: string) => ({
@@ -88,5 +95,63 @@ describe("the factors in the micro columns (Q-334 A)", () => {
     expect(factorsBy(options, ["lessato"], { vitC: 60 })).toEqual({
       vitC: { kept: 60, own: true, band: "0,25–0,75" },
     });
+  });
+});
+
+describe("a pasto's keeping row (stato §29, W-88 (3))", () => {
+  const of = (group: string): StatiOf => ({
+    start: "crudo",
+    guessed: false,
+    options: statiFor(group, "crudo").map((s) => opt(s, group)),
+  });
+  const line = (label: string, group: string, on: readonly string[]) => ({
+    lineId: label,
+    label,
+    st: of(group),
+    saved: on,
+    save: async () => null,
+    on,
+  });
+
+  it("offers only the keeping stati a riga can take, and names the righe", () => {
+    const lines = [line("Patate", "tubers", ["lessato"]), line("Pomodori", "veg", [])];
+    const t = keepingTiles("Pranzo", lines)!;
+    // Scaldato needs a conservazione first (the chain); raw Pomodori take neither
+    expect(t.options.map((o) => o.key)).toEqual(["inFrigo"]);
+    expect(t.options[0]!.about!.what).toMatch(/^Vale per Patate\. Cotto, poi/);
+    expect(t.value).toEqual([]);
+  });
+
+  it("a tap sets it on each riga that can take it, a second clears it there (totals = parts)", () => {
+    const lines = [line("Patate", "tubers", ["lessato"]), line("Pomodori", "veg", [])];
+    const set = keepingTap(lines, "inFrigo");
+    expect(set.map((n) => [n.line.label, n.on])).toEqual([
+      ["Patate", ["lessato", "inFrigo"]],
+    ]);
+    const after = [line("Patate", "tubers", ["lessato", "inFrigo"]), lines[1]!];
+    const t = keepingTiles("Pranzo", after)!;
+    expect(t.value).toEqual(["inFrigo"]);
+    expect(t.options.map((o) => o.key)).toEqual(["inFrigo", "scaldato"]);
+    // off: Scaldato goes with it (no conservazione, no warming of a fresh cottura)
+    expect(keepingTap(after, "inFrigo").map((n) => n.on)).toEqual([["lessato"]]);
+  });
+
+  it("is on only when every riga that can take it has it", () => {
+    const lines = [
+      line("Patate", "tubers", ["lessato", "inFrigo"]),
+      line("Riso", "grains_refined", ["lessato"]),
+    ];
+    const t = keepingTiles("Pranzo", lines)!;
+    expect(t.value).toEqual([]);
+    expect(keepingTap(lines, "inFrigo").map((n) => n.line.label)).toEqual(["Riso"]);
+  });
+});
+
+describe("one look for every stato (his 4 Dec «uniformali»)", () => {
+  it("In frigo fills as the cotture do: the starch that stays starch, in the fibre's colour", () => {
+    const frigo = STATI.find((s) => s.key === "inFrigo")!;
+    expect(tileTouches(opt(frigo, "tubers"))).toEqual([
+      { key: "resistant", family: "fibre", kept: 95.7 },
+    ]);
   });
 });

@@ -3,10 +3,14 @@
  * the catalogue, each stato's drawing and «cos'è» (what it changes on this cibo, its source), each
  * micro's family for its colour, one stato per group. Pure.
  */
-import type { StatoOption } from "@lifeos/kit";
+import type { StatoOption, StatoTouch } from "@lifeos/kit";
 import { food } from "@/i18n/food";
 import { useState } from "react";
 import {
+  keepingKeys,
+  keepingNext,
+  keepingOn,
+  keepTakes,
   offered,
   pickKey,
   toggled,
@@ -14,6 +18,7 @@ import {
   type Start,
   type StateGroup,
   type StatoKey,
+  type KeepRiga,
   type Touched,
 } from "@/core/food/states";
 
@@ -81,6 +86,24 @@ export function changesOf(o: Option): string {
   );
 }
 
+/**
+ * A stato's tile marks (one look for every stato, his 4 Dec «uniformali»): each thing it changes
+ * and what is kept of it; the resistant starch as the starch that stays starch, in the fibre's
+ * colour (a share of it turns to fibre), so In frigo and In freezer fill as the cotture do.
+ */
+export function tileTouches(o: Option): StatoTouch[] {
+  return o.touches.map((t) =>
+    t.field === "resistant"
+      ? { key: t.field, family: "fibre" as const, kept: 100 - t.kept }
+      : {
+          key: t.field,
+          family: familyOf(t.field),
+          kept: t.kept,
+          ...(t.band ? { band: bandWords(t.band) } : {}),
+        },
+  );
+}
+
 export function statiTiles(
   name: string,
   st: StatiOf,
@@ -113,19 +136,7 @@ export function statiTiles(
       label: w.names[drawing],
       group: o.group,
       drawing,
-      // the resistant starch's share is a gain, said in words: not a fill
-      touches: o.touches.flatMap((t) =>
-        t.field === "resistant"
-          ? []
-          : [
-              {
-                key: t.field,
-                family: familyOf(t.field),
-                kept: t.kept,
-                ...(t.band ? { band: bandWords(t.band) } : {}),
-              },
-            ],
-      ),
+      touches: tileTouches(o),
       ...(voto !== undefined ? { voto } : {}),
       about: {
         what: w.what[drawing],
@@ -153,7 +164,7 @@ export function statiTiles(
  */
 export function useStatiRows() {
   const [stati, setStati] = useState<Record<string, readonly string[]>>({});
-  return (
+  const row = (
     lineId: string,
     name: string,
     st: StatiOf,
@@ -179,6 +190,111 @@ export function useStatiRows() {
       });
     });
   };
+  /**
+   * A pasto's keeping row (stato §29, W-88 (3)): only the stati of keeping and warming; a tap
+   * sets the stato on each riga that can take it (totals = parts), the righe's own rows at once.
+   */
+  const keeping = (
+    name: string,
+    lines: readonly KeepLine[],
+    voti?: Readonly<Record<string, number>>,
+  ) => {
+    const cur = (l: KeepLine) => stati[l.lineId] ?? l.saved ?? l.st.on ?? [];
+    const now = () => lines.map((l) => ({ ...l, on: cur(l) }));
+    const tiles = keepingTiles(name, now(), voti);
+    if (!tiles) return null;
+    return {
+      ...tiles,
+      onToggle: (key: string) => {
+        const next = keepingTap(now(), key);
+        if (next.length === 0) return;
+        setStati((all) => ({
+          ...all,
+          ...Object.fromEntries(next.map((n) => [n.line.lineId, n.on])),
+        }));
+        // one after another: each riga its own save, as its own row's tap (quiet)
+        void next.reduce(
+          (p, n) =>
+            p.then(() =>
+              n.line.save(n.on, "").then((refused) => {
+                if (refused !== null)
+                  setStati((all) => ({ ...all, [n.line.lineId]: n.line.on }));
+              }),
+            ),
+          Promise.resolve(),
+        );
+      },
+    };
+  };
+  return Object.assign(row, { keeping });
+}
+
+/** A riga under a pasto's keeping row: its stati, its saved pick, its save. */
+export type KeepLine = {
+  lineId: string;
+  label: string;
+  st: StatiOf;
+  saved: readonly string[] | undefined;
+  save: (on: readonly string[], said: string) => Promise<string | null>;
+};
+
+const riga = (l: KeepLine & { on: readonly string[] }): KeepRiga => ({
+  options: l.st.options,
+  start: l.st.start,
+  on: l.on,
+});
+
+/**
+ * A pasto's keeping tiles from its righe (stato §29): each keeping stato some riga can take, on
+ * when every riga that can take it has it (`keepingOn`), the same tile as a riga's (his 4 Dec):
+ * filled by what it changes most on the righe it reaches, the pasto's voto after its tap
+ * (`voti`, by stato). Its «cos'è» names those righe first. Pure.
+ */
+export function keepingTiles(
+  name: string,
+  lines: readonly (KeepLine & { on: readonly string[] })[],
+  voti: Readonly<Record<string, number>> = {},
+) {
+  const w = food.meal.ingredients.stati;
+  const rows = lines.map(riga);
+  const options: StatoOption[] = keepingKeys(rows).map(({ key, group }) => {
+    const reached = lines.filter((l) => keepTakes(riga(l), key));
+    const voto = voti[key];
+    return {
+      key,
+      label: w.names[key as keyof typeof w.names],
+      group,
+      drawing: key,
+      touches: reached.flatMap((l) => {
+        const o = l.st.options.find((x) => x.key === key);
+        return o ? tileTouches(o) : [];
+      }),
+      ...(voto !== undefined ? { voto } : {}),
+      // the righe first: the «cos'è» shows one line until tapped (design.md 6, stato §29)
+      about: {
+        what:
+          w.onLines(reached.map((l) => l.label)) +
+          " " +
+          w.what[key as keyof typeof w.what],
+        touches: "",
+      },
+    };
+  });
+  if (options.length === 0) return null;
+  const value = options.filter((o) => keepingOn(rows, o.key)).map((o) => o.key);
+  return { label: w.label(name), options, value };
+}
+
+/** A tap on a pasto's keeping stato: each riga it changes, and its new pick (the chain's rule). */
+export function keepingTap(
+  lines: readonly (KeepLine & { on: readonly string[] })[],
+  key: string,
+) {
+  const next = keepingNext(lines.map(riga), key);
+  return lines.flatMap((l, i) => {
+    const on = next[i];
+    return on ? [{ line: l, on }] : [];
+  });
 }
 
 /** A band in words, as the micro columns show it beside a factor («0,25–0,75», «7 cibi»). */

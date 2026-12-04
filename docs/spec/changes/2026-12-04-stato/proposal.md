@@ -679,4 +679,69 @@ So the premise of (a) fails on his data: parked, not in PR #470. → Q-327.
   the stato is lit; (3) the pasto's keeping row (In frigo on a pasto, W-88 (3)) is not built —
   parked to its own change, named in the handoff.
 
-## Questions — none open in this change (Q-338 answered).
+## 29. The pasto's keeping row (4 Dec; task 10, W-88 (3)) → Q-339
+- **His word for it** (W-88, §15): «Forse sarebbe più semplice consentire solo pochi stati ai pasti,
+  ovvero quelli che riguardano la conservazione e non la cottura»; W-93 (§25): «La modifica non deve
+  avvenire dai pasti, deve avvenire solo quella generale del pasto». §17: «a stato on a pasto goes
+  on each part (totals = parts)». His word on §26: «Ogni volta che stai per creare una tile, pensa
+  prima: esiste già da qualche altra parte…?» (memory reused-piece-same-look).
+- **Plan, built for the photos (Claude's picks):** no new piece — the `PlanBox` `stati` slot (the
+  cibo's, §26) on the pasto's `MealBox`, the same `StatoTiles`. Its tiles: the stati of keeping and
+  warming (conservazione, riscaldamento) some riga can take by the chain (`offered`); on when every
+  riga that can take it has it. A tap sets it on each such riga (`toggled`, so In freezer replaces
+  In frigo, and Scaldato goes when its conservazione goes), each saved as its own row's tap
+  (`onBrand`, quiet, one after another); each riga's own row shows it at once (one state,
+  `useStatiRows().keeping`). Its «cos'è» names the righe first («Vale per Patate. Cotto, poi…»).
+  No tile fill (a pasto's righe change different things); no voto yet (Q-339). Raw righe are not
+  touched (no conservazione without a cottura, W-86).
+- **Seen** (`LIFEOS/review/2026-12-04/q339/index.html`, `r7.mjs <w>`, his 30 Nov «Purè e Ragù»,
+  360 and 320): the row «In frigo · Scaldato» under the title; In frigo → «Vale per Patate»,
+  487 → 479 kcal, carbs 55 → 52 g, fibre 7 → 11 g (Patate's own 10 % in the local data:
+  271 g × ≈45 g starch × 10 % ≈ 4,5 g, 2 kcal a gram); Patate's own row «In frigo» on; a second tap
+  puts it back. Scaldato before any tap reaches «Doppio concentrato» (bought cooked,
+  `scald.mjs`). Page findings: the 5 the page had without the row (`base.mjs`, stashed), none new.
+- **Critic:** (1) the tiles carry no voto (a riga's do) — Q-339; (2) one tap = one save per riga
+  reached, one after another (here 1; a pasto of 6 cooked righe, 6) — kept for the round; one
+  server call if he finds it slow; (3) a pasto with some righe kept and some not shows the tile off,
+  and a tap sets it on the rest — kept (the tile says «all of them»); (4) Scaldato on «Doppio
+  concentrato» alone is true by the chain (bought cooked) — kept; (5) the «cos'è» shows one line
+  until tapped — fixed: the righe it reaches first.
+
+## 30. His word on §29 (4 Dec): refused — one look for every stato, the pasto's too
+- **W-94** (4 Dec, chat; verbatim, whole): «Ancora una volta non hai utilizzato i design che ti avevo detto. Perché non utilizzi sempre gli stessi design anche per frigo e scaldato? Non ha senso. Se non esistono, creali e uniformali a quelli delle altre stati e usali anche per i pasti.»
+- **Read as (Claude):** a stato tile has three marks — its fill (`--kept`, what is kept of what it
+  changes most, in that thing's colour), its voto's border and number (`--vtone`) — and §29's
+  pasto tiles had none; In frigo and In freezer had no fill anywhere (their resistant starch was
+  «a gain, said in words: not a fill», `statiTiles`). The cause is the data each tile gets, not the
+  piece (`StatoTiles` was reused): every stato gets every mark, wherever it is.
+- **Built:** `tileTouches` (`stati-row.ts`) — one mapping for every tile: the resistant starch fills
+  as the starch that stays starch (100 − share), in the fibre's colour (Patate In frigo: 95,7 %;
+  his own 10 % in the local data: 90 %). The pasto's tiles: the fill of what the stato changes on
+  the righe it reaches (the worst kept, as a riga's), and the pasto's voto after its tap —
+  `keepingVoti` (`day-brands.ts`): each riga reached read again as eaten after its new pick (its
+  snapshot scaled by what the pick changes, `eatenWith` before and after; its `stato.*` said, so the
+  micros follow by `lineEstimates`), the pasto judged by `mealScore`; a tile on shows the pasto as
+  it is (as a riga's on tile, §22). The keeping rule moved to `core/food/states.ts` (`keepTakes`,
+  `keepingKeys`, `keepingOn`, `keepingNext`): one rule for the client's taps and the server's voti.
+- **Seen** (`q339/index.html`, `r7.mjs <w>`, 360 and 320): the pasto 59; «In frigo 61» fill 90 %
+  fibre, «Scaldato 59» fill 95 % vitamins (Doppio concentrato), both border in the voto's band,
+  32 px as a riga's; In frigo on → «In frigo 61 ON», Scaldato now 59 with fill 35 % (the starch
+  gained that warming leaves on Patate); Patate's own row: «In frigo 66 ON» with its fill, beside
+  Fritto 67, Alla griglia 67 — one look. Page findings: the pasto's photos the 5 the page had
+  before; Patate's opened row adds 3 («2 looks in one row» ×2, gaps 4/6/8) — not compared with main.
+- **Critic:** (1) the fill of In frigo is nearly full (90–96 %): it says «most of the starch stays»,
+  as Lessato's 75 % says «three quarters of the C stays» — kept, one meaning for every fill; Q-340 (b)
+  if he wants the share drawn instead; (2) the pasto's tile takes its fill from one riga when one is
+  reached (Patate), the worst of them when several — kept (a riga's rule); (3) Patate's opened row's
+  3 findings: the on tiles' ink look beside the off tiles' voto look is the approved «on» (two looks
+  on purpose) — not checked against main; (4) one tap, one save per riga (§29 (2)), kept.
+
+## 31. Q-340 (a) by his «yc» (4 Dec): the PR finished
+- **His word:** «yc» (4 Dec, chat), on Q-340 shown with (a) recommended. Undo: revert #474's commits.
+- **Done:** `keepingVoti` tested on a fixture (`day-brands.test.ts`: In frigo reaches the cooked
+  Patate only and raises the pasto's fibre; a tile on shows the pasto as it is; Scaldato then reaches
+  Patate, keeping 35 % of the gain); PR #474 ready, merged when `check` is green (no migration).
+
+## Questions
+- **Q-339** (§29) — **Refused 4 Dec** (W-94), replaced by Q-340.
+- **Q-340** (§30) — answered 4 Dec by his «yc»: (a) (§31).

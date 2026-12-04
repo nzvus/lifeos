@@ -111,7 +111,10 @@ export function StatoTiles({
           title={shown.label}
           // the box's micro columns say what it changes beside each micro: the sentence only
           // where no box shows them (rule 03; Q-334 A)
-          text={shown.about.what + (published ? "" : " " + shown.about.touches)}
+          text={
+            shown.about.what +
+            (published || !shown.about.touches ? "" : " " + shown.about.touches)
+          }
           explain={{
             ...(shown.voto !== undefined ? { tone: F.judge(shown.voto).tone } : {}),
             ...(shown.about.source ? { source: shown.about.source } : {}),
