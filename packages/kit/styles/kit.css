@@ -353,7 +353,8 @@ textarea {
   border-radius: var(--r);
   box-shadow:
     inset 0 0 0 3px var(--sheet),
-    inset 0 0 0 4.5px color-mix(in srgb, var(--fam) 30%, transparent);
+    inset 0 0 0 4.5px color-mix(in srgb, var(--fam) 30%, transparent),
+    var(--halo);
 }
 .k-box.food.breakfast {
   border-radius: var(--r-mark) var(--r-mark) var(--r-wide) var(--r-wide);
@@ -371,7 +372,8 @@ textarea {
     inset 0 0 0 3px var(--sheet),
     inset 0 0 0 4.5px color-mix(in srgb, var(--fam) 30%, transparent),
     inset 0 0 0 7px var(--sheet),
-    inset 0 0 0 8px color-mix(in srgb, var(--fam) 18%, transparent);
+    inset 0 0 0 8px color-mix(in srgb, var(--fam) 18%, transparent),
+    var(--halo);
 }
 .k-box.train {
   border-radius: var(--r);
@@ -7630,13 +7632,16 @@ button.k-kname::after {
   padding: 5px;
 }
 .k-box.bands.food {
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fam) 30%, transparent);
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--fam) 30%, transparent),
+    var(--halo);
 }
 .k-box.bands.food.dinner {
   box-shadow:
     inset 0 0 0 1.5px color-mix(in srgb, var(--fam) 30%, transparent),
     inset 0 0 0 2.5px var(--sheet),
-    inset 0 0 0 3.5px color-mix(in srgb, var(--fam) 18%, transparent);
+    inset 0 0 0 3.5px color-mix(in srgb, var(--fam) 18%, transparent),
+    var(--halo);
 }
 .k-box.bands > .k-top {
   padding: 0 0 var(--gap);
@@ -8772,12 +8777,17 @@ body > .k-page {
     inset 0 0 0 1px color-mix(in srgb, var(--fam, var(--ink)) 13%, transparent),
     inset 0 1px 0 color-mix(in srgb, var(--ink) 7%, transparent);
 }
-/* an open box rises: a halo of its hue under it */
+/* an open box rises: a soft halo of its hue under it (Q-366 (a), W-106: «meno»), on every type —
+   `--halo` is appended by the food boxes' own rims too, so no type loses it */
+.k-box {
+  --halo: 0 0 transparent;
+}
 .k-box.is-open {
+  --halo: 0 6px 18px -12px color-mix(in srgb, var(--fam, var(--ink)) 35%, transparent);
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--fam, var(--ink)) 32%, transparent),
     inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent),
-    0 10px 28px -14px color-mix(in srgb, var(--fam, var(--ink)) 60%, transparent);
+    var(--halo);
 }
 /* every tile of a banded box: lit from above, a fine highlight on its top edge */
 .k-box.bands > .k-top > .k-lead,

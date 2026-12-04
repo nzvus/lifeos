@@ -52,6 +52,10 @@
   that esercizio), one buzz «via», and the serie's clock starts. WHEN he taps «Serie fatta» THEN the
   serie's stored end is the tap minus the same setup seconds (the time to reach the phone), never
   before its start. Round 2's «setup inside the pausa's last seconds» goes. Undo: this line.
+- **VIS-41, the open box** [Q-366 (a), his «yc» 5 Dec on the photos `LIFEOS/review/2026-12-05/glow/`
+  B, W-106]: an open box of **every** type has one soft halo of its hue under it (`0 6px 18px -12px`,
+  35 %), kept by the silhouettes' own rims (cibo's rims append it); the live gym has none (it is no
+  box, W-105). — Built 5 Dec: `kit.css` `.k-box` `--halo`, `.k-box.is-open`, the four food rims.
 - **TR-12** (Z5) after a warm-up set, before the first work set: his median (≥ 5), else **60 s**,
   within **60–120 s** [Q-353 (a); the studies used 60–120 s]; between exercises as today.
 - **TR-21, round 2** [Q-356 (a); Reynolds 2006, Mayhew 2008]: e1RM from serie of **1–10 reps**; a
