@@ -51,7 +51,14 @@
      the old pages (W-34, W-42): untouched. (b) his answers: W-78, W-79, Q-313 (a), Q-314 (a).
      (c) taken off his screen: nothing.
    - [ ] his hand (W-80): the two tiles on the open box — with task 3c's column (task 5's
-     migration); the numbers in Impostazioni — Q-315.
+     migration).
+   - [x] the numbers in Impostazioni — his «yc» 4 Dec → Q-315 (a), built 4 Dec (proposal §8):
+     `settings.prefs.use`, read with the day's clock (`readClock`), `core/account/use-rule.ts`
+     (tests citing MOD-20, Q-315), the section «Preferiti e disusati» on `/profilo`.
+     **Places:** (a) every reader of the two rules — the Elenco's lists (`library-data.ts`),
+     its Schede and Percorsi (`shelves.tsx`), the add (`add-things.ts`): all three take his
+     numbers; no other caller (grep `disusedIds|preferredIds|disusedFood|disusedTraining|
+     preferredFood`). (b) his answers: W-78, Q-315 (a). (c) taken off his screen: nothing.
 4. [x] Q-302 (a), the code (proposal §5, 4 Dec): a new riga and a pasto's new ingredient start
    on the marca · confezione he used most (`core/food/usual-brand.ts`; tests citing Q-302,
    PAT-111, MOD-51). **Places:** every door a new riga comes in by — a cibo or an assunzione

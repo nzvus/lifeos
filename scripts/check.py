@@ -290,13 +290,16 @@ def check_spec(root, files):
             if not (folder / need).exists():
                 yield (ERR, str(folder.relative_to(root)), None, f"a change needs {need}")
     # the user's notes (outside the repo, so only where they exist): a changed file must be folded in
-    inbox = (root / INBOX).read_text(encoding="utf-8") if (root / INBOX).exists() else ""
+    # the record is read in the live file and in the archive of «Done» (4 Dec: the sweep moved it there
+    # and the check warned on a note untouched since 16 Nov; RULES_LOG)
+    records = [root / INBOX, *sorted((root / SPEC / "changes/archive").glob("BACKLOG-done-*.md"))]
+    inbox = "\n".join(f.read_text(encoding="utf-8") for f in records if f.exists())
     for note in sorted(NOTES_DIR.glob("considerations*")) if NOTES_DIR.exists() else []:
         digest = __import__("hashlib").sha256(note.read_bytes()).hexdigest()[:12]
         if f"{note.name} {digest}" not in inbox:
             yield (WARN, INBOX, None,
                    f"{note.name} changed since it was folded in (sha {digest}): add its new points "
-                   f"to the backlog, then update its line under «Done»")
+                   f"to the backlog, then write its new record line in BACKLOG.md")
 
 
 # The method (ADR-0064): the ORCA tables in docs/spec/orca/ have a fixed schema; a change says its

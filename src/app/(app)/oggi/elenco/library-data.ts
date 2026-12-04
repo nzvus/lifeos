@@ -24,7 +24,7 @@ import { againstBest, estimatesOf, linesData, mealBox, withWhy } from "./meal-bo
 import { originWord } from "@/i18n/food";
 import { ingredientGroups, pastoKin, type KinLink } from "@/features/library/kin";
 import { weighed, type FoodChoice, type RecipeChoice } from "@/core/food/choices";
-import { markedBy, preferredIds } from "@/core/catalog/disused";
+import { markedBy, preferredIds, USE_RULE, type UseRule } from "@/core/catalog/disused";
 import { disusedFood, preferredFood } from "@/core/food/disused";
 import { asWeighed } from "@/core/food/edible";
 import type { MealFood } from "@/features/library/library";
@@ -76,6 +76,8 @@ export async function readLibrary(
    * doubts, and each marca's box; the list itself sends only what a shut row draws.
    */
   open?: string,
+  /** His numbers of «preferito» and «disusato» (Q-315 (a)); unset, the defaults. */
+  use: UseRule = USE_RULE,
 ) {
   const needFoods = only !== "exercises";
   const needExercises = !only || only === "exercises";
@@ -430,13 +432,16 @@ export async function readLibrary(
   // what he hardly uses, set apart under «Disusati» (MOD-20, Q-300 (a)); nothing written
   // — the gym's types too (his W-78), each by its own life
   const away = new Set([
-    ...disusedFood(foods, recipes, today),
-    ...disusedTraining(exercises, routines, today),
+    ...disusedFood(foods, recipes, today, [], use),
+    ...disusedTraining(exercises, routines, today, [], use),
   ]);
   // — and his preferiti by use, the five of each type (Q-313 (a)): a star on the row
   const marked = markedBy(
     away,
-    new Set([...preferredFood(foods, recipes), ...preferredIds(exercises)]),
+    new Set([
+      ...preferredFood(foods, recipes, today, use),
+      ...preferredIds(exercises, today, use),
+    ]),
   );
   const apart = <R extends LibraryRow>(rows: R[]) =>
     rows.map((r) => ({ ...r, ...marked(r.key) }));

@@ -5,7 +5,14 @@
  * ingredienti dei pasti»), a pasto that is a line of another (MOD-23), and what the caller
  * names (his preferiti). Pure; nothing is written.
  */
-import { disused, lifeOf, preferredIds, type Life } from "../catalog/disused";
+import {
+  disused,
+  lifeOf,
+  preferredIds,
+  USE_RULE,
+  type Life,
+  type UseRule,
+} from "../catalog/disused";
 import type { IsoDate } from "../engines/time";
 import type { FoodChoice, RecipeChoice } from "./choices";
 
@@ -26,13 +33,19 @@ function foodLives(foods: readonly Lived[]): Map<string, Life[]> {
 export function preferredFood(
   foods: readonly Lived[],
   recipes: readonly Pick<RecipeChoice, "key" | "life">[],
+  today: IsoDate,
+  rule: UseRule = USE_RULE,
 ): Set<string> {
   return new Set([
     ...preferredIds(
       [...foodLives(foods)].map(([id, own]) => ({ id, life: lifeOf(own)! })),
+      today,
+      rule,
     ),
     ...preferredIds(
       recipes.map((r) => ({ id: r.key, ...(r.life ? { life: r.life } : {}) })),
+      today,
+      rule,
     ),
   ]);
 }
@@ -47,6 +60,7 @@ export function disusedFood(
   today: IsoDate,
   /** Ids kept whatever their use (his preferiti). */
   keep: readonly string[] = [],
+  rule: UseRule = USE_RULE,
 ): Set<string> {
   const kept = new Set(keep);
   for (const r of recipes) {
@@ -57,8 +71,8 @@ export function disusedFood(
   const lives = foodLives(foods);
   const out = new Set<string>();
   for (const [id, own] of lives)
-    if (disused(lifeOf(own)!, today, kept.has(id))) out.add(id);
+    if (disused(lifeOf(own)!, today, kept.has(id), rule)) out.add(id);
   for (const r of recipes)
-    if (r.life && disused(r.life, today, kept.has(r.recipeId))) out.add(r.key);
+    if (r.life && disused(r.life, today, kept.has(r.recipeId), rule)) out.add(r.key);
   return out;
 }

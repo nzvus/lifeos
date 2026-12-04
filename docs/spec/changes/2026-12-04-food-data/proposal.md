@@ -453,7 +453,60 @@ reason; (5) the numbers 5 · 28 · 2 and 30 · 2 · 60 cannot be set by him yet 
 
 **Not built, and why:** *his hand* — the two tiles on the open box (star · struck eye, the
 round's `hand-360.png`) need W-80's column: with task 5's migration, its own PR. *The numbers
-in Impostazioni* — Q-315.
+in Impostazioni* — built, §8.
+
+## §8 His numbers in Impostazioni — Q-315 (a) (4 Dec, his «yc» after the third run)
+**His words:** «yc» on Q-315, shown whole with its pick (a): «now, as one small section
+«Preferiti e disusati» on the Impostazioni page as it is (five numbers, each changed in place,
+kept in his settings — no migration); the page's redo later moves it as it is».
+
+**Reading list (searched, all read):** §7 (the rule, its decisions); his W-78 («I loro
+settaggi devono essere configurabili dalle impostazioni»); `core/catalog/disused.ts` and every
+caller of it (grep, 3 pages' readers); `core/entries/timing.ts` + `core/account/timing.ts`
+(the one setting already kept in `prefs`: the model); `core/day/read.ts` `readClock` and
+`app/_server/clock.ts` (the settings read every page makes once); `src/app/(app)/profilo/`
+(page, actions), `features/account/SettingsForm.tsx`; kit `Field` (stepper);
+`reads-baseline.json`; `.claude/rules/features.md` (no new raw form, the baseline only shrinks).
+
+**The lines it rests on.** `clock.ts`: «pages and the core readers they call share it instead
+of reading the settings again (2026-10-24…)» — so the numbers ride on `readClock`, no read
+added. `timing.ts`: «Kept in `settings.prefs.timing`, so they need no column; read with
+defaults». PRD-55 (an old page is never patched) — his answer (a) is the one exception, for
+this section only.
+
+**Built:** `UseRule` (top · days · neverDays · rareUses · rareDays), `USE_RULE` the defaults,
+`USE_RANGE`, `useRuleOf(prefs)` in `core/catalog/disused.ts`; `disused`, `disusedIds`,
+`preferredIds`, `disusedFood`, `preferredFood`, `disusedTraining` take the rule; `readClock`
+gives `use`; `core/account/use-rule.ts` (`checkUseRule`, `saveUseRule`) on a shared
+`core/account/prefs.ts` `savePref` (the timing's save uses it too); the section on `/profilo`
+(`UseRuleForm`, the page's own form shell shared with `SettingsForm`; five kit steppers,
+«Salva»). The readers collect a thing's days over the widest window a rule may ask (90 days)
+and the rule cuts them to his: a number changed needs no other read.
+
+**Seen** (the local app on his export, today 4 Dec, 360; `LIFEOS/review/2026-12-04/
+impostazioni/set.mjs`, `section-360.png`): the section opens on 5 · 28 · 30 · 2 · 60; saved as
+3 preferiti in 7 days, the cibi's stars go from five (Latte, Pesto, Cipolla, Cioccolato
+fondente 50 %, Creatina) to three (Latte, Capsula Caffè Lavazza, Creatina); «mai usato» 7
+days saved; «99» preferiti is refused with its range in words; the defaults saved back, the
+five stars are back. Reads: `/oggi` 39, `/cibo/elenco` 19, `/corpo/elenco` 6, as before.
+**Not seen:** production; his phone; 320 (the section is the page's own fields).
+
+**Decided by Claude (cheap; undo: revert the commit):** (1) *five numbers, not six*: «two
+days at least» stays fixed (one day is no habit; Q-313 (a)'s own words); (2) *the ranges*:
+0–20 preferiti (0 = no star), 7–90 days for the window, 7–365 for the two «disusato» days,
+0–20 uses; (3) *one «Salva» for the five*, as every field of this page — «each changed in
+place» waits for the page's redo (PRD-55: the old page gets no new pattern); (4) *an empty
+field takes its default*; (5) `formOf` moved to `app/_server/form.ts`, shared by this page's
+and a voce's actions (the duplicate count stays at its baseline).
+
+**Critic pass, each with its resolution:** (1) the section has help lines under its fields —
+free text (rule 04): the old page's form as it is, redone whole with the page (session 8);
+left; (2) «Usato poco: al massimo» and «…e non negli ultimi» are one condition in two fields,
+read only together — the second's help says so; a look for the redo; (3) nothing shows how
+many things a change moves before he saves — left: he sees it in the Elenco at once, and a
+change is undone by typing the old number; (4) the page shows the section between «Tracker e
+tipi» and «Il tempo», far from the Elenco it changes — left: his words asked for Impostazioni;
+(5) a window over 28 days makes the star slower to follow a new habit — his to choose.
 
 ## Not in this change (yet)
 Q-302 (a) the gaps' migration (its own §, his «migrate v2»); the delete list (his numbers).

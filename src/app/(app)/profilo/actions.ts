@@ -1,12 +1,15 @@
 "use server";
 /** Saving the settings (V-14): the session's owner, the form checked by core, then saved. */
 import { revalidatePath } from "next/cache";
+import { formOf } from "@/app/_server/form";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { checkSettings, saveSettings, type SettingsInput } from "@/core/account/settings";
 import { redirect } from "next/navigation";
 import { savePlace } from "@/core/account/place";
 import { saveTiming } from "@/core/account/timing";
+import { checkUseRule, saveUseRule } from "@/core/account/use-rule";
+import { USE_RANGE, type UseRule } from "@/core/catalog/disused";
 import { SLACK_RANGE, type PastPlanned } from "@/core/entries/timing";
 import { geocodeUrl, readGeocode } from "@/core/engines/environment";
 import type { SettingsState } from "@/features/account/SettingsForm";
@@ -30,8 +33,7 @@ export async function saveSettingsForm(
   data: FormData,
 ): Promise<SettingsState> {
   const owner = await requireOwner();
-  const form: Record<string, string> = {};
-  for (const [k, v] of data.entries()) if (typeof v === "string") form[k] = v;
+  const form = formOf(data);
   const checked = checkSettings(
     {
       sex: form["sex"] ?? "",
@@ -60,6 +62,25 @@ export async function saveSettingsForm(
     slackMin: slack,
     pastPlanned: form["pastPlanned"] as PastPlanned,
   });
+  revalidatePath("/", "layout");
+  return { errors: {}, values: form, saved: true, n: prev.n + 1 };
+}
+
+/** «Preferiti e disusati»: his five numbers (MOD-20; Q-315 (a)), checked by core, then saved. */
+export async function saveUseRuleForm(
+  prev: SettingsState,
+  data: FormData,
+): Promise<SettingsState> {
+  const owner = await requireOwner();
+  const form = formOf(data);
+  const checked = checkUseRule(form);
+  if (!checked.ok) {
+    const errors: Record<string, string> = {};
+    for (const k of Object.keys(checked.errors) as (keyof UseRule)[])
+      errors[k] = `Un numero intero, da ${USE_RANGE[k].min} a ${USE_RANGE[k].max}.`;
+    return { errors, values: form, saved: false, n: prev.n + 1 };
+  }
+  await saveUseRule(await getDb(), owner, checked.rule);
   revalidatePath("/", "layout");
   return { errors: {}, values: form, saved: true, n: prev.n + 1 };
 }
