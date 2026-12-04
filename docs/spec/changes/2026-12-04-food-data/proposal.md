@@ -174,6 +174,23 @@ Product.md §4 «Receipt reading: not now» stands: this is one reading outside 
   dimmed, no mark added: Claude's pick, a second corner mark would compete with the preferito's
   and VIS-20 «never colour alone» is kept by the chip's word). Nothing built before his word.
 
+- **W-80** *(his 4 Dec, chat, after W-79; verbatim, whole)* «Ovviamente per ogni cosa devo poter
+  decidere manualmente se aggiungere nei preferiti o togliere, così come aggiungere o togliere
+  dai bis usati. Quindi deve esserci anche la cosa manuale oltre che automatica. per il resto yc»
+  **Read as (Claude):** on every thing, his hand puts it in or takes it out of preferiti and of
+  disusati («bis usati» = disusati, a dictation slip); the rule by use stays beside it.
+  **«per il resto yc» → Q-312 (a).** **Formalized (decided by Claude, under his «yc»):** each
+  thing holds one stored choice of his, three values — preferito · disusato · none — and none
+  means «as the rule says»; his choice always wins over the rule, both ways (a thing he took out
+  of disusati stays out however little he uses it; one he took out of preferiti is not put back
+  by use). One value, not two flags: a thing is never both. Set by the hold on the thing
+  (MOD-67's «Preferito», with its twin «Disusato» and «Come da uso»). This changes Q-300 (a)'s
+  «nothing written»: the rule is still computed on read, his choice is a column — a migration,
+  its own PR, never auto-merged, he runs «migrate v2». Undo: before the migration, write the
+  other reading here; after, the column is dropped by a second migration (no logged data in it
+  but his marks). The hold's look and the marks are the round's (tasks.md 3b): not built
+  before he has seen them.
+
 ## Not in this change (yet)
 Q-302 (a) the gaps' migration (its own §, his «migrate v2»); the delete list (his numbers).
 

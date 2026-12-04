@@ -27,6 +27,8 @@
    first (Q-312), a pair per family: preferito and disusato (W-79).
 4. [ ] Q-302 (a), the code: a new riga and a pasto's new ingredient start on the marca ·
    confezione he used most (`foodTap` logs `productId: null` today, `core/things/log.ts` 164–182).
+3c. [ ] W-80: his own choice per thing (preferito · disusato · none) wins over the rule; the
+   hold sets it; a column — in task 5's migration.
 5. [ ] Q-302 (a) with Q-311: one migration (the gaps, the receipts' prices), dry-run on his newest
    export, its own PR, he runs «migrate v2».
 6. [ ] Archive: the delta into `model.md`, `patterns.md`, `product.md`.
