@@ -95,6 +95,26 @@ for the day he weighs something already cooked.
 - **Design:** drawn as a round on his 30 Nov (rule 1, design.md) once Q-303 is answered: a cibo
   with no stato, one già cotto (Ceci lessati), one with two (Patate sbucciate al forno).
 
+## 3c. W-72 (1)–(3): the guess, the tiles' look, water (Claude's pick)
+- **The starting state is guessed from three sources, the strongest first, never from a whole
+  dictionary:** (i) Open Food Facts' categories for a barcode (a shared taxonomy in many languages:
+  «en:canned-chickpeas», «en:dried-pastas»); (ii) **the numbers themselves** — a reference table gives
+  each food raw and cooked (CREA, USDA: pasta secca ~360 kcal and ~10 g water, cotta ~150 kcal and
+  ~60 g), so a cibo's kcal and water per 100 g say which it is closest to; (iii) a short list of
+  word stems in Italian and English («lessat», «cott», «precott», «secc», «surgel», «in scatola»,
+  «boiled», «cooked», «dried», «canned», «frozen») — tens, not thousands, in the kit's one matcher
+  (PAT-41, accents folded). The guess is shown as a «stima» tile he changes (PRD-22); measured on his
+  150 cibi before it is trusted.
+- **The tiles' look:** each thing a stato can change has its channel colour already in the app (the
+  macros' colours, micros, kcal); a stato tile carries a strip of those colours, one band per thing it
+  changes, long as the change (Vitamina C −25 % a short band in its colour); weight and water get
+  their own colours; the info text (Q-304) says it in words. Drawn in the round, not decided here.
+- **Water in food:** feasible and well sourced — CREA and USDA give water g/100 g for every food;
+  EFSA counts ~20 % of a day's water from food. Each cibo gets «acqua» per 100 g (sourced); cooking
+  changes it through the weight (what a pan loses is almost all water: lost weight = lost water;
+  pasta gains it); the day's water = drinks + food. An «absorption factor» per food: the evidence
+  is thin (food water is absorbed about as drink water) — not modelled until a source says otherwise.
+
 ## 4. The info tiles → Q-304
 Today only the voto is explained («Come valutiamo», the `?` on a tile). He asks a tile for each
 stato, each gruppo, «and what else is missing». Plan: every type and every value kind carries
