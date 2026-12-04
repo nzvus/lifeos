@@ -105,6 +105,25 @@ add's «Cerca tra 230 cose» still counts the disusati — right: the search fin
   confezioni (name, price, size); what matches gives a price observation with its day and shop
   — written to his data only by a migration he runs (Q-302 (a)), never guessed (PRD-22).
 
+**Read 4 Dec (`ap`; nothing written to his data, nothing in the repo):** the 27 images are 25
+Lidl receipts (Matera 1–22 Aug, Milano 31 Aug – 29 Nov; two files are second copies) and the PDF
+one Esselunga receipt (10 Nov, the two PDFs are the same). Read by OCR (`tesseract`, the one
+language installed reads them) and `pdftotext`; **every receipt's lines add up to its own total**
+(26 of 26; 4 slips of the OCR read on the image and corrected, named in `parse.py`): 266 lines,
+763,93 €. Kept beside his exports, `LIFEOS/receipts/`: `receipts.json` (day, shop, line, price,
+pieces, per kg), `ocr/` (the text down to the total — no payment slip), the tools (`ocr.py`,
+`parse.py`, `match.py`). **Matched to his 30 Nov export** (`match.py`, each pair read by Claude on
+both lists, `matches.json`): 141 lines are 42 of his things (40 with a confezione): the price is
+the app's on 20, changed on 13, new on 3 (Passata Italiamo Ciliegino 0,89–0,99 €, Gran Brodo Star
+2,49 €, Gusto Pronto farro 1,89 €), differs by over 30 % on 4 (gnocchetti 0,79 against 1,20 €;
+Coca-Cola Zero, Yogurt greco, Doppio concentrato: likely another pack), and 2 cibi have no
+confezione to hold it (the wings, the sformato); 39 lines have more than one answer (12
+questions on the page, A–L); 39 lines are food not in his Elenco (36 names); 32 are not food.
+**Not found in any receipt:** Capsula Caffè Lavazza, Tahina (W-68's other two). A size is on
+no receipt line but where the name says it («PATATE 4KG»): the receipts give prices and days,
+not the missing sizes. His page: `LIFEOS/review/2026-12-04/receipts/index.html`. Asked: Q-311.
+Product.md §4 «Receipt reading: not now» stands: this is one reading outside the app.
+
 ## Not in this change (yet)
 Q-302 (a) the gaps' migration (its own §, his «migrate v2»); the delete list (his numbers).
 
