@@ -16,7 +16,7 @@ import { InfoTile } from "./InfoTile";
 export type StatoTouch = {
   /** The thing it changes («vitC») and its colour family. */
   key: string;
-  family: "vit" | "min" | "water" | "all";
+  family: "vit" | "min" | "water" | "fibre" | "all";
   /** % kept, < 100. */
   kept: number;
 };

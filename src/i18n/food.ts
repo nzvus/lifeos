@@ -188,6 +188,8 @@ export const food = {
           fritto: "Fritto",
           allaGriglia: "Alla griglia",
           scaldato: "Scaldato",
+          inFrigo: "In frigo",
+          inFreezer: "In freezer",
           sbucciato: "Sbucciato",
           senzaOsso: "Senza osso",
         },
@@ -199,7 +201,11 @@ export const food = {
           inPadella: "Cotto in padella, saltato.",
           fritto: "Cotto nell'olio caldo, senza impanatura.",
           allaGriglia: "Cotto alla griglia, vicino alla fiamma.",
-          scaldato: "Già cotto, riscaldato.",
+          scaldato: "Riscaldato: già cotto, o cotto e poi tenuto in frigo o in freezer.",
+          inFrigo:
+            "Cotto, poi tenuto in frigo almeno un giorno: parte dell'amido diventa resistente, conta come fibra.",
+          inFreezer:
+            "Cotto, poi congelato: parte dell'amido diventa resistente, conta come fibra.",
           sbucciato: "Pesato con la buccia, mangiato senza.",
           senzaOsso: "Pesato con l'osso, mangiato senza.",
         },
@@ -210,6 +216,12 @@ export const food = {
             : "Non cambia i valori che conosciamo.",
         share: (pct: number) =>
           "Conta solo la parte edibile: " + pct + " % di quel che pesi, in ogni valore.",
+        resistant: (pct: number) =>
+          "amido resistente: il " +
+          pct.toLocaleString("it-IT") +
+          " % dell'amido passa dai carboidrati alla fibra (−2 kcal a grammo)",
+        resistantKept: (pct: number) =>
+          "dell'amido resistente nato al freddo ne resta il " + pct + " %",
         water: (g: number) => "acqua " + (g > 0 ? "+" : "−") + Math.abs(g) + " g",
         micro: {
           vitA: "A",

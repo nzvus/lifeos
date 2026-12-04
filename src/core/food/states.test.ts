@@ -21,9 +21,13 @@ describe("the stati (Q-303 (a))", () => {
       }
   });
 
-  it("a cottura starts from crudo, secco or surgelato; già cotto is only «scaldato»", () => {
+  it("a cottura starts from crudo, secco or surgelato; già cotto takes no cottura", () => {
     expect(statiFor("legumes", "giàCotto").map((s) => s.key)).toEqual(["scaldato"]);
-    expect(statiFor("legumes", "secco").map((s) => s.key)).toEqual(["lessato"]);
+    // scaldato is offered with some pick (after a conservazione): `allowed` decides the pick
+    expect(statiFor("legumes", "secco").map((s) => s.key)).toEqual([
+      "lessato",
+      "scaldato",
+    ]);
     expect(statiFor("tubers", "crudo").map((s) => s.key)).toContain("alForno");
     expect(statiFor(null, "crudo")).toEqual([]);
   });

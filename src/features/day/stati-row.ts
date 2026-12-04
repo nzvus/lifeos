@@ -6,7 +6,15 @@
 import type { StatoOption } from "@lifeos/kit";
 import { food } from "@/i18n/food";
 import { useState } from "react";
-import type { Refuse, Start, StatoKey, Touched } from "@/core/food/states";
+import {
+  offered,
+  toggled,
+  type Refuse,
+  type Start,
+  type StateGroup,
+  type StatoKey,
+  type Touched,
+} from "@/core/food/states";
 
 /** A cibo's stati on the day: the start as bought (data, no tile: W-84) and those that apply. */
 export type StatiOf = {
@@ -15,7 +23,9 @@ export type StatiOf = {
   guessed: boolean;
   options: readonly {
     key: StatoKey;
-    group: string;
+    group: StateGroup;
+    /** The starts it takes (the chain's rule, `allowed`). */
+    from: readonly Start[];
     /** The parte edibile's refuse, its name. */
     refuse?: Refuse;
     touches: readonly { field: Touched; kept: number }[];
@@ -32,11 +42,19 @@ export type StatiOf = {
 
 const MINERALS = new Set(["ca", "fe", "mg", "k", "na"]);
 const familyOf = (f: Touched) =>
-  f === "weight" ? "water" : f === "all" ? "all" : MINERALS.has(f) ? "min" : "vit";
+  f === "weight"
+    ? "water"
+    : f === "all"
+      ? "all"
+      : f === "resistantKept"
+        ? "fibre"
+        : MINERALS.has(f)
+          ? "min"
+          : "vit";
 
 type Option = StatiOf["options"][number];
 
-/** What a stato changes on this cibo, in words: the share eaten, or each micro and the water. */
+/** What a stato changes on this cibo, in words: the share eaten, or each micro, the water, the resistant starch. */
 export function changesOf(o: Option): string {
   const w = food.meal.ingredients.stati;
   const all = o.touches.find((t) => t.field === "all");
@@ -45,7 +63,11 @@ export function changesOf(o: Option): string {
     o.touches.map((t) =>
       t.field === "weight"
         ? w.water(t.kept - 100)
-        : w.micro[t.field as keyof typeof w.micro] + " −" + (100 - t.kept) + " %",
+        : t.field === "resistant"
+          ? w.resistant(t.kept)
+          : t.field === "resistantKept"
+            ? w.resistantKept(t.kept)
+            : w.micro[t.field as keyof typeof w.micro] + " −" + (100 - t.kept) + " %",
     ),
   );
 }
@@ -57,19 +79,29 @@ export function statiTiles(
   set: (on: readonly string[]) => void,
 ) {
   const w = food.meal.ingredients.stati;
-  const groupOf = (k: string) => st.options.find((o) => o.key === k)?.group;
-  const options: StatoOption[] = st.options.map((o) => {
+  // only what the pick allows (no conservazione before a cottura: W-86's rule), and what is on
+  const shown = st.options.filter(
+    (o) => on.includes(o.key) || offered(on, o, st.options, st.start),
+  );
+  const options: StatoOption[] = shown.map((o) => {
     const drawing = o.key === "parteEdibile" ? (o.refuse ?? "sbucciato") : o.key;
     return {
       key: o.key,
       label: w.names[drawing],
       group: o.group,
       drawing,
-      touches: o.touches.map((t) => ({
-        key: t.field,
-        family: familyOf(t.field),
-        kept: t.kept,
-      })),
+      // the resistant starch's share is a gain, said in words: not a fill
+      touches: o.touches.flatMap((t) =>
+        t.field === "resistant"
+          ? []
+          : [
+              {
+                key: t.field,
+                family: familyOf(t.field),
+                kept: t.kept,
+              },
+            ],
+      ),
       ...(o.voto !== undefined ? { voto: o.voto } : {}),
       about: {
         what: w.what[drawing],
@@ -82,11 +114,9 @@ export function statiTiles(
     label: w.label(name),
     options,
     value: on,
-    // one per group: a tap sets it and clears its group's other, a second tap clears it
-    onToggle: (key: string) => {
-      const rest = on.filter((k) => groupOf(k) !== groupOf(key));
-      set(on.includes(key) ? rest : [...rest, key]);
-    },
+    // one per group: a tap sets it and clears its group's other, a second tap clears it; what
+    // the new pick no longer allows goes with it
+    onToggle: (key: string) => set(toggled(on, key, st.options, st.start)),
   };
 }
 

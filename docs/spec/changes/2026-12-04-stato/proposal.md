@@ -435,4 +435,40 @@ So the premise of (a) fails on his data: parked, not in PR #470. → Q-327.
 - **W-91** (4 Dec, chat; verbatim, whole): «round 3 ok, yc go on». Round 3's look approved
   (`stato3/index.html`); #470 marked ready and auto-merged (rule 6); the chain build (§17's order, step 2) starts.
 
-## Questions — none open in this change.
+## 20. The chain build, slice 1 (4 Dec, §17 step 2; decided: §16, §17, Q-328 (a))
+- **Built** (`core/food/states.ts`): four groups in his order — preparazione → cottura →
+  conservazione (`inFrigo`, `inFreezer`) → riscaldamento (`scaldato`, no longer a cottura). One rule,
+  `allowed(pick, start)`: one stato per group; no cottura on a cibo bought cooked; a conservazione
+  only on cooked food; scaldato on a cibo bought cooked, or after a cottura only with a conservazione.
+  `toggled` (a tap that breaks the chain takes what depended on it) and `offered` (the row shows only
+  what may join) read it; the row grows as he picks (Lessato → In frigo → Scaldato).
+- **Resistant starch** (§16's rule): gain = (carbs − sugars) × share — tubers 4.3 % in frigo; the
+  gruppo `grains_refined` rice's 5.0 % in frigo, 7.9 % in freezer (its only measured food; potatoes
+  no freezer); carbs − gain, fibre + gain, kcal − 2 × gain; `fibre_resistant` + gain only on a cibo
+  whose fibre has its kinds in grams; scaldato after it keeps 35 % on tubers, all on rice. No sugars
+  value → no gain (PRD-22). Tested on every combination (`states-combinations.test.ts`: the refusals
+  checked against the rule, carbs + fibre conserved, 2 kcal a gram).
+- **Texts:** the stati's «cos'è»; Come valutiamo's food intro («Giudica il cibo come lo mangi, dopo i
+  suoi stati») and «(amido resistente compreso)» in Qualità dei carboidrati and Sazietà. Drawings:
+  In frigo `fridge`, In freezer `snowflake` (`icons.json`, «raffreddato» replaced).
+- **Dropped, with its reason — §17's «kinds remainder → nessuno»:** counted on the 4 Dec export
+  (every cibo with kinds): protein 95, carbs 94 (one over: Cuori di carciofo 7.8 of 3.0), fibre 40
+  equal; fat 85 equal, 17 over, **12 short** (not 7) — and short is the norm for fat: its kinds are
+  fatty acids, and total fat also holds glycerol (fatty-acid factors ≈ 0.72–0.96 by food, lowest in
+  cereals: Filone rustico 6.09 of 7.8 g). «Nessuno» for the rest would call most fatty cibi partly
+  unknown; the share split stays. Two look like gaps in the data, not glycerol: Alesto (9.9 of
+  69.1 g), Teriyaki (0.4 of 2.4 g) — fixed at their next edit. Undo: write the remainder back.
+- **Seen** (`LIFEOS/review/2026-12-04/chain/`, `chain.mjs <w>`, Patate on his 30 Nov, 360 and 320):
+  row 36 px, sideways; shut 5 tiles → Lessato 6 (In frigo) → In frigo 7 (Scaldato); Lessato off → 5.
+  Page findings 8 a photo, the same shut as open (none from the row).
+- **Critic:** (1) In frigo and Scaldato show no voto: alone they are not allowed, and the voto per
+  stato judges one stato (W-83 (1)) — fixed in Q-330's round, where the pick is judged whole;
+  (2) Scaldato's fill (35 %) says the starch kept, not a micro: the «cos'è» says it; (3) bread,
+  gallette and rice starch get rice's numbers by gruppo (no study of theirs; rice is the gruppo's
+  only measure), named in the source; (4) the picks are not saved yet (step 5).
+- **Order changed (Claude, cheap):** step 3 (each `cooked = 1` riga → its cottura) needs a riga to
+  hold a stato, which is step 5 (the picks saved): the two become one migration PR — the picks'
+  storage, FD-95's per-cibo factors (`stato.<key>.<field>` catalog values from `cooked.*`, source
+  the R6 row), the righe, `cooked.*` removed. Undo: split them again.
+
+## Questions — Q-332 (how a riga keeps its stati; BACKLOG «Needs your answer»).

@@ -5,10 +5,11 @@
  * in a pan changes no nutrient of those grams (100 g of raw chicken has the protein of the ~75 g
  * it becomes): only what cooking destroys or drains does — each micro's **retention** (USDA Table
  * of Nutrient Retention Factors, release 6, 2007: the median of its rows for the cibo's gruppo
- * and the method; `LIFEOS/review/2026-12-04/stato/retention.py`). A stato belongs to a group
- * (preparazione, cottura): one per group, two at most. A cottura starts from crudo, secco or
- * surgelato, never from già cotto (cooking it again is not that change): già cotto offers only
- * «scaldato». Pure.
+ * and the method; `LIFEOS/review/2026-12-04/stato/retention.py`). One chain, «come comprato →
+ * come mangiato» (§17): prima (the parte edibile) → cottura → conservazione (in frigo, in freezer)
+ * → riscaldamento (scaldato), one stato per group. A cottura starts from crudo, secco or surgelato,
+ * never from già cotto; conservazione and scaldato only on cooked food (`allowed`). Cooled cooked
+ * starch turns partly resistant (§16): a share of the starch leaves the carbs for the fibre. Pure.
  */
 import Big from "big.js";
 import { asWeighed } from "./edible";
@@ -17,8 +18,13 @@ import { asWeighed } from "./edible";
 export const STARTS = ["crudo", "secco", "surgelato", "giàCotto"] as const;
 export type Start = (typeof STARTS)[number];
 
-/** In the order he does them: before cooking, then the cooking. */
-export const GROUP_ORDER = ["preparazione", "cottura"] as const;
+/** In the order he does them: before cooking, the cooking, the keeping, the warming (§17). */
+export const GROUP_ORDER = [
+  "preparazione",
+  "cottura",
+  "conservazione",
+  "riscaldamento",
+] as const;
 export type StateGroup = (typeof GROUP_ORDER)[number];
 
 /** The micros the retention table gives (USDA nutrient numbers 392, 401, 417, 418, 301, 303, 304, 306, 307). */
@@ -56,6 +62,8 @@ export type StatoKey =
   | "fritto"
   | "allaGriglia"
   | "scaldato"
+  | "inFrigo"
+  | "inFreezer"
   | "parteEdibile";
 
 /** What the parte edibile takes off, its name on the tile (Q-325 (a): one stato, named by the refuse). */
@@ -80,7 +88,26 @@ export type Stato = {
    * leave the same solids), the weight gained (pasta, dry legumes) is water taken up. None: not known.
    */
   yieldG?: Readonly<Record<string, number>>;
+  /**
+   * Resistant starch formed on cooling, in % of the starch (carbs − sugars) as the values stand
+   * (§16, Q-328 (a)), by gruppo: offered only where a study measured a food of the gruppo.
+   */
+  rsShare?: Readonly<Record<string, number>>;
+  /** Warmed after cooling: % of the resistant starch gained that stays (§16), by gruppo. */
+  rsKept?: Readonly<Record<string, number>>;
 };
+
+/** The catalog field of resistant starch, a kind of fibre (`kinds.ts` «resistant»). */
+export const RESISTANT_FIELD = "fibre_resistant";
+/** The fibre's kinds as catalog fields: a cibo carrying one has its fibre split in grams. */
+const FIBRE_KIND_FIELDS = [
+  "fibre_insoluble",
+  RESISTANT_FIELD,
+  "fibre_betaglucan",
+  "fibre_pectin",
+  "fibre_inulin",
+  "fibre_gos",
+];
 
 const RAW: readonly Start[] = ["crudo", "secco", "surgelato"];
 const CREA =
@@ -90,6 +117,11 @@ const USDA =
 
 // grains = pasta and rice rows (USDA group 20), for both grains_whole and grains_refined
 const grains = (r: Row) => ({ grains_whole: r, grains_refined: r });
+/** A row that keeps every micro: a stato that changes only the starch. */
+const ALL: Row = [100, 100, 100, 100, 100, 100, 100, 100, 100];
+const RS_SOURCE =
+  "Riso: Siminiuc et al. 2026, Foods 15:1472 (Englyst), 1,78 → 2,96–3,37 % a 4 °C, 3,98 % a −18 °C, sull'amido del riso cotto (USDA SR 168878); " +
+  "patate: 0,82 → 1,60 % (Englyst, via PMC3823506) sull'amido della patata lessa (USDA SR 170440); kcal: Reg. UE 1169/2011, all. XIV";
 
 /** The built-in stati of cottura (`retention.py`'s output, 4 Dec; W/ drippings, water used, coatings left out). */
 export const STATI: readonly Stato[] = [
@@ -183,10 +215,32 @@ export const STATI: readonly Stato[] = [
     },
   },
   {
+    // §16: rice 5.0 % of its starch (band 3.6–5.0), potatoes 4.3 % (band 4.3–7.0); the gruppo
+    // grains_refined carries rice's number (its only measured food: pasta and bread have none)
+    key: "inFrigo",
+    group: "conservazione",
+    from: STARTS,
+    source: RS_SOURCE,
+    kept: { tubers: ALL, grains_refined: ALL },
+    rsShare: { tubers: 4.3, grains_refined: 5.0 },
+  },
+  {
+    // §16: rice 7.9 % after 90 days at −18 °C; potatoes: no number, not offered
+    key: "inFreezer",
+    group: "conservazione",
+    from: STARTS,
+    source: RS_SOURCE,
+    kept: { grains_refined: ALL },
+    rsShare: { grains_refined: 7.9 },
+  },
+  {
     key: "scaldato",
-    group: "cottura",
-    from: ["giàCotto"],
-    source: USDA + " «reheated» del gruppo",
+    group: "riscaldamento",
+    from: STARTS,
+    source:
+      USDA +
+      " «reheated» del gruppo · amido resistente dopo il frigo: patate ne resta il 35 % (Raatz et al. 2016, 3,00 → 4,27 → 3,45 g/100 g), riso tutto (Sonia et al. 2015)",
+    rsKept: { tubers: 35, grains_refined: 100 },
     kept: {
       veg: [100, 95, 95, 100, 100, 100, 100, 100, 100],
       tubers: [100, 95, 95, 100, 100, 100, 100, 100, 100],
@@ -200,14 +254,78 @@ export const STATI: readonly Stato[] = [
   },
 ];
 
-/** The stati a cibo of this gruppo, bought as `start`, may take: its gruppo has a row and the start fits. */
+const COOKING = new Set<string>(["cottura"]);
+
+/**
+ * Whether a pick is possible on a cibo bought as `start` (W-86: the impossible refused, one rule):
+ * one stato per group; a cottura only on a cibo not bought cooked; a conservazione only on cooked
+ * food (bought cooked, or a cottura in the pick); scaldato on a cibo bought cooked, or after a
+ * cottura only with a conservazione (cooked, kept, then warmed).
+ */
+/** What the chain's rule reads of a stato: its key, group and the starts it takes. */
+export type Link = Pick<Stato, "key" | "group" | "from">;
+
+export function allowed(pick: readonly Link[], start: Start): boolean {
+  const groups = pick.map((s) => s.group);
+  if (new Set(groups).size !== groups.length) return false;
+  if (!pick.every((s) => s.from.includes(start))) return false;
+  const cooked = start === "giàCotto" || groups.some((g) => COOKING.has(g));
+  if (groups.includes("conservazione") && !cooked) return false;
+  if (
+    groups.includes("riscaldamento") &&
+    start !== "giàCotto" &&
+    !groups.includes("conservazione")
+  )
+    return false;
+  return true;
+}
+
+/**
+ * A tap on `key` among `options` (by key): it sets the stato, clearing its group's other, or
+ * clears it; then the later stati the new pick no longer allows go (no cottura: no conservazione).
+ */
+export function toggled(
+  on: readonly string[],
+  key: string,
+  options: readonly Link[],
+  start: Start,
+): string[] {
+  const of = (k: string) => options.find((o) => o.key === k);
+  const group = of(key)?.group;
+  const rest = on.filter((k) => of(k) && of(k)!.group !== group);
+  let next = on.includes(key) ? rest : [...rest, key];
+  const byOrder = (k: string) => GROUP_ORDER.indexOf(of(k)!.group);
+  next.sort((a, b) => byOrder(a) - byOrder(b));
+  while (
+    next.length > 0 &&
+    !allowed(
+      next.map((k) => of(k)!),
+      start,
+    )
+  )
+    next = next.slice(0, -1);
+  return next;
+}
+
+/** Whether `o` can join the pick `on` (by key) on a cibo bought as `start`, replacing its group's. */
+export function offered(
+  on: readonly string[],
+  o: Link,
+  options: readonly Link[],
+  start: Start,
+): boolean {
+  const pick = options.filter((s) => on.includes(s.key) && s.group !== o.group);
+  return allowed([...pick, o], start);
+}
+
+/** The stati a cibo of this gruppo, bought as `start`, may take with some pick: its gruppo has a row and the start fits. */
 export function statiFor(group: string | null | undefined, start: Start): Stato[] {
   if (!group) return [];
   return STATI.filter((s) => s.from.includes(start) && group in s.kept);
 }
 
 /** A thing a stato changes: a retained micro, the weight (cooked grams per 100), or every value (the share eaten). */
-export type Touched = Retained | "weight" | "all";
+export type Touched = Retained | "weight" | "all" | "resistant" | "resistantKept";
 
 /** What a stato does to a cibo of this gruppo: each micro it changes, with the % kept (< 100 only), and the weight. */
 export function touches(s: Stato, group: string): { field: Touched; kept: number }[] {
@@ -218,6 +336,13 @@ export function touches(s: Stato, group: string): { field: Touched; kept: number
   return [
     ...RETAINED.flatMap((field, i) => (row[i]! < 100 ? [{ field, kept: row[i]! }] : [])),
     ...(w !== undefined && w !== 100 ? [{ field: "weight" as const, kept: w }] : []),
+    // «kept» here: the % of the starch that turns resistant; the % of that gain warming leaves
+    ...(s.rsShare?.[group]
+      ? [{ field: "resistant" as const, kept: s.rsShare[group]! }]
+      : []),
+    ...(s.rsKept?.[group] !== undefined && s.rsKept[group] !== 100
+      ? [{ field: "resistantKept" as const, kept: s.rsKept[group]! }]
+      : []),
   ];
 }
 
@@ -250,17 +375,47 @@ export function preparazioniFor(
 
 /**
  * Values per 100 g as bought → per 100 g as eaten after `stati`: each retained micro × the %
- * kept by each stato in turn; every other value (kcal, macros, price, NOVA, the micros the table
- * does not give: vitamin D, iodine, selenium) as it is. A stato with no row for the gruppo
- * changes nothing (it is not offered, `statiFor`).
+ * kept by each stato in turn; on cooling, a share of the starch (carbs − sugars) leaves the carbs
+ * for the fibre, 2 kcal a gram less (EU 1169/2011 Annex XIV), and joins «fibre_resistant» only on a
+ * cibo whose fibre has its kinds in grams (on one with none, a lone kind would claim all its fibre:
+ * W-87's cause); warming keeps a share of that gain. Every other value (price, NOVA, the micros the
+ * table does not give) as it is. A stato with no row for the gruppo changes nothing.
+ * `basis`: values that hold the carbs and sugars when `per100` does not (a cibo's estimates).
  */
 export function applyStati<T extends Record<string, string>>(
   per100: T,
   group: string | null | undefined,
   stati: readonly Stato[],
+  basis?: Readonly<Record<string, string>>,
 ): T {
   if (!group || stati.length === 0) return per100;
   const out: Record<string, string> = { ...per100 };
+  // the starch read from the basis, carried through the chain, dropped at the end
+  const borrowed = (["carbs", "sugars"] as const).filter(
+    (f) => out[f] === undefined && basis?.[f] !== undefined,
+  );
+  for (const f of borrowed) out[f] = basis![f]!;
+  const num = (f: string) => {
+    const v = out[f];
+    return v !== undefined && v !== "" && Number.isFinite(Number(v)) ? new Big(v) : null;
+  };
+  const hasKinds = FIBRE_KIND_FIELDS.some((f) => num(f)?.gt(0));
+  // grams of resistant starch moved so far (per 100 g as bought)
+  let gained = new Big(0);
+  const move = (g: Big) => {
+    const carbs = num("carbs")!;
+    out["carbs"] = carbs.minus(g).round(4).toString();
+    for (const [f, k] of [
+      ["fibre", 1],
+      [RESISTANT_FIELD, 1],
+      ["kcal", -2],
+    ] as const) {
+      const v = num(f);
+      if (v === null || (f === RESISTANT_FIELD && !hasKinds)) continue;
+      out[f] = v.plus(g.times(k)).round(4).toString();
+    }
+    gained = gained.plus(g);
+  };
   // in the order he does them, whatever order they were tapped (W-86: every combination tested)
   const ordered = [...stati].sort(
     (a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group),
@@ -285,37 +440,25 @@ export function applyStati<T extends Record<string, string>>(
       const v = new Big(water).plus(eaten.times(w - 100));
       out["water"] = (v.lt(0) ? new Big(0) : v).round(4).toString();
     }
+    const share = s.rsShare?.[group];
+    const carbs = num("carbs");
+    const sugars = num("sugars");
+    if (share !== undefined && carbs !== null && sugars !== null) {
+      const starch = carbs.minus(sugars);
+      if (starch.gt(0)) move(starch.times(share).div(100));
+    }
+    const rsKept = s.rsKept?.[group];
+    if (rsKept !== undefined && gained.gt(0) && num("carbs") !== null)
+      move(gained.times(rsKept - 100).div(100));
     for (const { field, kept } of touches(s, group)) {
-      if (field === "weight" || field === "all") continue;
+      if (!RETAINED.includes(field as Retained)) continue;
       const v = out[field];
       if (v === undefined || v === "" || !Number.isFinite(Number(v))) continue;
       out[field] = new Big(v).times(kept).div(100).round(4).toString();
     }
   }
+  for (const f of borrowed) delete out[f];
   return out as T;
 }
 
-/**
- * The start guessed from the name (§3c (iii)): a short list of stems, Italian and English, the
- * strongest first; null when none says it (the caller then reads the numbers, §3c (ii), else
- * «crudo»). Accents are folded first (PAT-41's rule).
- */
-const STEMS: readonly [RegExp, Start][] = [
-  [
-    /\b(lessat|bollit|cott|precott|grigliat|arrost|in scatola|al naturale|boiled|cooked|canned|roasted)/,
-    "giàCotto",
-  ],
-  // things sold ready: baked, canned, cooked sauces and dishes (his 155 cibi, 4 Dec)
-  [/\b(pane|pan |filone|gallett|sformat|hummus|concentrat|tonno)/, "giàCotto"],
-  [/\b(surgelat|congelat|frozen)/, "surgelato"],
-  [
-    /\b(secc|disidratat|essiccat|fiocchi(?! di latte)|farin|semol|amido|crusca|dried|dry|oats|flour)/,
-    "secco",
-  ],
-  [/\b(crud|fresc|raw|fresh)/, "crudo"],
-];
-
-export function startFromName(name: string): Start | null {
-  const n = name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-  return STEMS.find(([rx]) => rx.test(n))?.[1] ?? null;
-}
+export { startFromName } from "./start-name";
