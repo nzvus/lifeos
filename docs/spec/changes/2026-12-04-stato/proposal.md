@@ -335,7 +335,7 @@ So the premise of (a) fails on his data: parked, not in PR #470. → Q-327.
   stored at 4 °C retrogrades more than at −18 °C (crystallinity 12.1 → 17.2 % in 7 days, PMC13163673;
   digestion rate −32 % at 4 °C vs −17 % frozen at −80 °C), and fast freezing at −18 °C «retards
   retrogradation» (freezing-rates study); popular reports say the opposite — **so cooled ≠ frozen**,
-  frozen makes less. Frozen **before** cooking makes none: RS3 forms only from cooked (gelatinised)
+  ~~frozen makes less~~ **corrected in §16: the full text measuring RS itself finds the freezer higher**. Frozen **before** cooking makes none: RS3 forms only from cooked (gelatinised)
   starch. **Reheated after cooling** is real (leftovers): potatoes chilled 4.27 → reheated 3.45 g/100 g,
   above hot 3.00 (Raatz 2016, second-hand); rice reheated kept 1.65. Potatoes fresh 0.82 % → cooled
   1.60 % (Englyst method, ileostomy study, via a review, PMC3823506). Pasta, bread: no primary number
@@ -363,4 +363,58 @@ So the premise of (a) fails on his data: parked, not in PR #470. → Q-327.
   view only in the pasto and the timeline; (3) a pasto takes only the stati of keeping (frigo,
   freezer, scaldato), the cottura stays on each ingredient. → Q-330, then a round (a screen for doing).
 
-## Questions — Q-328, Q-329, Q-330 (BACKLOG).
+## 16. Q-328 (a): the numbers, from the full texts (4 Dec)
+- **Siminiuc et al. 2026, Foods 15:1472 (PMC13163673), full text read** (Englyst method, round-grain
+  white rice, per 100 g as eaten): fresh «approximately 1.78%»; 12 h at 20 °C «3.35%»; «Under
+  refrigeration conditions (4 °C), RS values remained within a relatively narrow range of approximately
+  2.96–3.37%» (24–120 h); «In the case of freezing (−18 °C), the highest RS values were recorded…
+  a maximum of 3.98% after 2160 h» (90 days). **Correction:** §14's «frozen makes less» came from
+  a search summary of crystallinity and digestion speed, not of RS; RS itself is higher frozen.
+- **Starch of the cooked food** (USDA SR Legacy, FDC API): rice, white, long-grain, cooked (168878):
+  carbs by difference 28.2 g, fibre 0.4 → starch + sugars 27.8 g; potatoes boiled, flesh (170440):
+  20.0 − 1.8 = 18.2 g.
+- **As a share of the starch** (the basis cancels; computed): rice fridge (3.17 − 1.78) / 27.8 =
+  **5.0 %** (Sonia 2015, 24 h at 4 °C and reheated: 1.01 / 27.8 = 3.6 %; band 3.6–5.0); rice freezer
+  (3.98 − 1.78) / 27.8 = **7.9 %** (90 days; 30–60 days lower, figure only); potatoes fridge 0.78 /
+  18.2 = **4.3 %** (fresh 0.82 → cooled 1.60, Englyst method via PMC3823506; Raatz 2016, second-hand,
+  3.00 → 4.27: 7.0 % if as eaten; band 4.3–7.0); potatoes freezer: no number — not offered.
+  Reheated after cooling: potatoes keep (3.45 − 3.00) / (4.27 − 3.00) = **35 %** of the gain (Raatz,
+  second-hand); rice keeps it (Sonia: reheated still +1.01 g).
+- **The rule:** gain = starch (carbs − sugars, as the values stand) × the share; carbs − gain, fibre
+  + gain, kcal − 2 × gain (EU 1169/2011 Annex XIV); `fibre_resistant` + gain only on a cibo that has
+  its fibre's kinds (they are grams: on one with none, a lone kind would claim all its fibre — W-87's
+  cause). Only after a cottura or on a cibo bought cooked (RS3 forms from cooked starch).
+
+## 17. His 4 Dec «valuta come va modificato il piano… uniformare… generalizzare» — the review
+- **His words** (4 Dec, chat; verbatim, whole): «Si, valuta come va modificato il piano e se va modificato qualcosa di quello che abbiamo già fatto, come le informazioni su come valutiamo, i design o determinate funzionalità. Dobbiamo capire se possiamo uniformare di più e generalizzare altri comportamenti che magari abbiamo tralasciato. secondo te?» (W-89)
+- **Read:** this proposal §3b («FD-09 and FD-95 become one rule»), FD-95 (one-collection delta, line
+  37) and `core/food/cooked.ts`, `kinds.ts`, `score.ts`, `judgements.ts` (the criteria's texts), his
+  export (kinds counted: partial only for fat, 7 cibi).
+- **One model — «come comprato → come mangiato»** (rule 01): an ordered chain, prima (parte edibile)
+  → cottura → conservazione (In frigo | In freezer) → Scaldato; each step a factor per value with a
+  sourced default and its band, his override in place (Q-330). Today four things say parts of it:
+  (1) FD-09's share — already a stato, its factor the cibo's own field; (2) the cottura stati —
+  derived from raw; (3) **FD-95 «Cotto»** — the cibo's *measured* cooked values and ratio, offered as
+  a second copy of every confezione («Lidl · Cotto») — **a twin of the cottura stato**; (4) the
+  conservation stati (§16). **Change to what is built:** FD-95 folds into the cottura: a cibo with
+  measured cooked values uses them as that cottura's factors (measured beats derived, MOD-12), and the
+  second copy of each confezione goes → Q-331.
+- **One pattern for a number he can override** (Q-330): a derived number shown with its source and
+  band, set in place where the number is — the stato's factor, and the same for any estimate.
+- **Compositions:** a stato on a pasto goes on each part (totals = parts); the same for any
+  composition (a pasto saved as a piatto).
+- **Come valutiamo:** the voto judges the food **as eaten** — after its stati; one sentence in its
+  intro; «Sazietà» and «Qualità dei carboidrati» read fibre, which now gains the resistant starch:
+  their texts say «fibra (amido resistente compreso)». No new criterion (satiety evidence mixed, §14).
+- **Kinds are grams** (Hummus 4.8 + 0.6 + 0.6 = 6.0 g of fibre): `macroKinds` splits by proportion,
+  so a partial set claims the whole macro; the remainder should go to «nessuno» — counted: fat on 7
+  cibi (Filone rustico 6.1 of 7.8 g…), none elsewhere. Small fix, decided (the fat-quality voto of
+  those 7 moves), undo by revert.
+- **Left for later, named:** food's water in the day's water (W-72 (3); the stati already compute it).
+- **The plan, revised (this change's order):** (1) his word on round 3 → #470 merged; (2) **one build
+  of the chain**: FD-95 folded (Q-331), In frigo / In freezer / Scaldato by §16, the kinds remainder,
+  the impossible combinations refused by one rule (`allowed`), all combinations tested; Come valutiamo's
+  and the stati's texts in the same slice; (3) Q-329's data repair (dry-run, his «migrate v2»); (4)
+  Q-330's round: the factor in place, the pasto's keeping row; (5) the picks saved (a migration).
+
+## Questions — Q-331 (BACKLOG).
