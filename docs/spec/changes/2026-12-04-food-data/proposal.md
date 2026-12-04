@@ -433,7 +433,12 @@ photo of the round drew an order (design.md 3); undo: give the row its `fav` pla
 critic point 4), and W-80's column is where his hand will live — one truth then, not a star in
 the add and none in the Elenco; (5) *a disusato's box open* reads at full strength, only the
 shut row is dimmed; the star shows where the icon tile shows (shut, in the Elenco); (6) *a
-marca · confezione choice* carries no mark: tasks.md 2 dropped their «disusato», counted.
+marca · confezione choice* carries no mark: tasks.md 2 dropped their «disusato», counted;
+(7) *the free-text measure skips `.k-sr`* (`e2e/layout.ts` `FREE_OK`): CI's conformity test
+named the mark's word («, preferito») as free text, though it is clipped to 1 px and never on
+the screen; VIS-111 is about what he sees. Found red in CI on the first push (only
+`kit.spec.ts` had been run here, not `layout.spec.ts`); the whole suite passes now, 16 of 16;
+undo: take `.k-sr` out of `FREE_OK`.
 
 **Critic pass (design.md rule 6), each with its resolution:** (1) under «Uso ↓» the first rows
 of a list are its preferiti, so the star repeats the order there (rule 03) — named in the
