@@ -544,4 +544,16 @@ So the premise of (a) fails on his data: parked, not in PR #470. → Q-327.
   (4 px measured), not located. (5) A riga with no band (Peso: CREA's median alone) says its
   source in place of a band.
 
-## Questions — Q-333 (BACKLOG).
+## 23. His word on the round (4 Dec): refused — the factors go in the micro columns
+- **W-92** (4 Dec, chat; verbatim, whole): «No, ma non era quello che intendevo. Noi abbiamo già le colonne dei micro che mostrano le loro quantità. Perché non far estendere quella parte dei micro e far apparire i fattori lì, a fianco a ogni micro a cui si riferisce? Lo stesso vale per i nutrienti, fare una cosa simile. Così non mi fa impazzire, è un po' bruttino e poi senza colori, senza uniformità, è meno comprensibile, senza icone, senza disegni. Poi è grosso, occupa ulteriore spazio e io vorrei evitare di occupare ulteriore spazio.Cioè è tremendo che quando provo a modificare il fattore diventa anche più grosso e rompe la grafica. Orribile, questa cosa non dovrebbe mai accadere.Comunque mi sembra di notare delle inconsistenze nelle spaziature. Non so se sono volute o altro, ma vabbè.»
+- **Read as (Claude):** (1) no new row: each factor beside the micro it changes, in the box's micro
+  columns (`MicroSky`: the bars, and the «Etichetta» they open — symbol · amount · % of need), with
+  their colours and drawings; (2) the same for the macros (the Nutrienti rows); (3) a field never
+  changes a tile's size — anywhere (`MisuraNumber`; a rule, not this spot); (4) the spacing measured
+  and made even. §22's `FactRow` in the «cos'è» goes; the bands, `picksOf`, the voto after the tap,
+  `moves` stay (data, not look).
+- **Study** (the base photographed: `q330/study/`, Patate on his 30 Nov): the Etichetta is a grid of
+  12 cells (2 a line at 360), the pasto's totals; lighting a riga (A4, `part-light`) lights its share
+  in the box's bars but not in the Etichetta. → Q-334.
+
+## Questions — Q-334 (BACKLOG).
