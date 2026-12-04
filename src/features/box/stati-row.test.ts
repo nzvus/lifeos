@@ -39,6 +39,26 @@ describe("stati row", () => {
       drawing: "senzaOsso",
     });
   });
+  it("a cibo's own box (Q-336 (a)): each stato alone, one at a time, no parte edibile", () => {
+    const st: StatiOf = {
+      start: "crudo",
+      guessed: false,
+      options: [
+        ...preparazioniFor("tubers", 83).map((s) => opt(s, "tubers")),
+        ...STATI.filter((s) => s.key === "lessato" || s.key === "inFrigo").map((s) =>
+          opt(s, "tubers"),
+        ),
+      ],
+    };
+    let now: readonly string[] = [];
+    const t = statiTiles("Patate", st, ["lessato"], (on) => (now = on), true);
+    // In frigo shown alone too: on the cibo it is a lens, not a pick
+    expect(t.options.map((o) => o.key)).toEqual(["lessato", "inFrigo"]);
+    t.onToggle("inFrigo");
+    expect(now).toEqual(["inFrigo"]);
+    t.onToggle("lessato");
+    expect(now).toEqual([]);
+  });
 });
 
 describe("the factors in the micro columns (Q-334 A)", () => {

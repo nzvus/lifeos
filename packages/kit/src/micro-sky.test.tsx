@@ -162,6 +162,31 @@ describe("MicroSky: the micros' skyline in every card (VIS-50; Q-236 (a), Q-249 
     expect(html).toContain('class="was"');
     expect(html).toContain("Patate · come mangiato");
   });
+  it("a cibo's own box lit by one stato (Q-336 (a)): every micro scaled, its factor held to type", () => {
+    const html = renderToStaticMarkup(
+      <PartLightContext.Provider
+        value={{
+          lit: null,
+          set: () => {},
+          factors: {
+            of: "self",
+            self: "Patate · Lessato",
+            by: { folate: { kept: 50, own: true } },
+            save: () => Promise.resolve(null),
+          },
+          setFactors: () => {},
+        }}
+      >
+        <MicroSky micros={micros} reading="food" open />
+      </PartLightContext.Provider>,
+    );
+    expect(html).toContain("Patate · Lessato");
+    expect(html).toContain("75"); // folate 150 × 0,50
+    expect(html).toContain("Ferro"); // the whole is the part: every cell stays
+    expect(html).toContain("×0,50");
+    expect(html).toContain("k-misnum"); // on the cibo, a hold types it (W-93)
+    expect(html).toContain("factor own");
+  });
 });
 
 describe("MacroRings: a limit's week mean on its arc (FD-36, Q-254 (a))", () => {

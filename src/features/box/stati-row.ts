@@ -33,6 +33,8 @@ export type StatiOf = {
       field: Touched;
       kept: number;
       band?: { lo: number; hi: number; n?: number };
+      /** His own for this cibo (`stato.<key>.<micro>`), not its gruppo's. */
+      own?: true;
     }[];
     /** What it moves on 100 g as bought, derived from its factor: carbs, fibre, kcal (Q-330 (a)). */
     moves?: readonly { field: "carbs" | "fibre" | "kcal"; by: number }[];
@@ -84,16 +86,27 @@ export function statiTiles(
   st: StatiOf,
   on: readonly string[],
   set: (on: readonly string[]) => void,
+  /**
+   * A cibo's own box (Q-336 (a)): each stato alone, one at a time, to see and set its own
+   * factors — not a pick (no chain, no parte edibile: its share is a fact tile there).
+   */
+  lens = false,
 ) {
   const w = food.meal.ingredients.stati;
   // only what the pick allows (no conservazione before a cottura: W-86's rule), and what is on
-  const shown = st.options.filter(
-    (o) => on.includes(o.key) || offered(on, o, st.options, st.start),
-  );
+  const shown = lens
+    ? st.options.filter((o) => o.key !== "parteEdibile")
+    : st.options.filter(
+        (o) => on.includes(o.key) || offered(on, o, st.options, st.start),
+      );
   const options: StatoOption[] = shown.map((o) => {
     const drawing = o.key === "parteEdibile" ? (o.refuse ?? "sbucciato") : o.key;
     // the voto it leaves: on, the pick as it is; off, the pick after its tap (stato §22)
-    const after = on.includes(o.key) ? on : toggled(on, o.key, st.options, st.start);
+    const after = lens
+      ? [o.key]
+      : on.includes(o.key)
+        ? on
+        : toggled(on, o.key, st.options, st.start);
     const voto = st.votoOf?.[pickKey(after)];
     return {
       key: o.key,
@@ -127,7 +140,10 @@ export function statiTiles(
     value: on,
     // one per group: a tap sets it and clears its group's other, a second tap clears it; what
     // the new pick no longer allows goes with it
-    onToggle: (key: string) => set(toggled(on, key, st.options, st.start)),
+    onToggle: (key: string) =>
+      set(
+        lens ? (on.includes(key) ? [] : [key]) : toggled(on, key, st.options, st.start),
+      ),
   };
 }
 

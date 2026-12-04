@@ -32,6 +32,7 @@ import { FactRow, type Fact } from "./FactRow";
 import { BarcodeBand } from "./BarcodeBand";
 import { InfoTile, type InfoTileData } from "./InfoTile";
 import { KinRows } from "./KinRows";
+import { StatoTiles } from "./StatoTiles";
 import { WORDS } from "./words";
 import type { ReactNode } from "react";
 
@@ -363,6 +364,7 @@ export type PlanHalves = {
 
 export function PlanBox({
   entry,
+  stati,
   slots = [],
   variants,
   picked,
@@ -423,6 +425,11 @@ export function PlanBox({
   bands?: PlanBand[];
   /** Its voto as its list alone (VIS-115): a time chart in the box stands for fan and bars. */
   votoList?: boolean;
+  /**
+   * A cibo's stati, under its marche and confezioni as on a riga (W-71; Q-336 (a)): one lit at a
+   * time, its factors in the box's micro columns (`lit`), a hold there types the cibo's own.
+   */
+  stati?: ComponentProps<typeof StatoTiles> & { lit: LitFactors | null };
 }) {
   // One state for the misure, the voto and the halves (his §170, §172, §191): a misura picked
   // lights the criteria it feeds; a criterion picked lights its misure; the part touched lights
@@ -534,7 +541,9 @@ export function PlanBox({
   ];
   const rows = shown.flatMap((s) => ("words" in s && s.words.length > 0 ? [s] : []));
   return (
-    <PartLightContext.Provider value={{ lit: part, set: setPart, factors, setFactors }}>
+    <PartLightContext.Provider
+      value={{ lit: part, set: setPart, factors: stati?.lit ?? factors, setFactors }}
+    >
       <ThingBox {...place} entry={headEntry} doors={doors} votoElsewhere bands>
         {onOpened && <Opened on={onOpened} />}
         {/* The zones in one column, one gap between any two (PAT-102; his §148: bars always had
@@ -579,6 +588,7 @@ export function PlanBox({
               kind="packs"
             />
           )}
+          {stati && <StatoTiles {...stati} />}
           {/* zones 2 and 3 in one band: the type's bar and the voto in full (his §161, §172) */}
           <div className="k-stack g2 k-bars">
             {(childOwn?.misure ?? v?.misure ?? misure) &&

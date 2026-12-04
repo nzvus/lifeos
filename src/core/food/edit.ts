@@ -13,6 +13,7 @@ import { LABEL_FIELDS } from "../kinds/catalog";
 import { SNAPSHOT_FIELDS } from "./choices";
 import { KIND_FIELDS } from "./kinds";
 import { MICRO_FIELDS } from "./micros";
+import { OWN_FACTOR_FIELDS } from "./states";
 
 /** The fields a cibo or a marca carries as estimates per 100: kinds and micros (his §224). */
 const ESTIMATE_FIELDS = new Set<string>([...KIND_FIELDS, ...MICRO_FIELDS]);
@@ -203,7 +204,10 @@ export async function setEstimate(
   num: string | null,
   as: { source: string; confidence: string } = { source: "typed", confidence: "1" },
 ): Promise<EstimateBefore | "gone" | "field"> {
-  if (!ESTIMATE_FIELDS.has(field)) return "field";
+  // a cibo's own factor per stato (Q-336 (a)): % kept, on the cibo only (its marche read it)
+  const factor = OWN_FACTOR_FIELDS.includes(field);
+  if (!ESTIMATE_FIELDS.has(field) && !factor) return "field";
+  if (factor && num !== null && !(Number(num) > 0 && Number(num) <= 200)) return "field";
   return db.transaction(async (tx) => {
     const [item] = await tx
       .select({ id: catalogItems.id })
@@ -212,7 +216,7 @@ export async function setEstimate(
         and(
           ownedBy(catalogItems, owner),
           eq(catalogItems.id, itemId),
-          inArray(catalogItems.catalog, ["food", "product"]),
+          inArray(catalogItems.catalog, factor ? ["food"] : ["food", "product"]),
           isNull(catalogItems.deletedAt),
         ),
       );

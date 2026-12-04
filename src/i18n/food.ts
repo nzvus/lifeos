@@ -39,6 +39,8 @@ export const food = {
   },
   brands: {
     title: "Marche",
+    /** A cibo's micro columns lit by one stato (Q-336 (a)): «Patate · Lessato», per 100 g as bought. */
+    stati: { asEaten: (name: string, stato: string) => name + " · " + stato },
     none: "Nessuna marca: si registra l’ingrediente.",
     list: "Le marche",
     add: "+ Marca",

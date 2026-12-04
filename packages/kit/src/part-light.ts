@@ -14,6 +14,13 @@ export type LitFactors = {
   /** The part they are of. */
   of: string;
   by: Readonly<Record<string, { kept: number; own?: boolean; band?: string }>>;
+  /**
+   * The whole box is the part (a cibo's own box, Q-336 (a)): its columns scaled by the factors,
+   * the head says this.
+   */
+  self?: string;
+  /** A cibo's own factor typed, % kept of a micro (only on the cibo, W-93); a refusal or null. */
+  save?: (micro: string, kept: number) => Promise<string | null>;
 };
 
 export type PartLight = {

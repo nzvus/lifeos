@@ -43,6 +43,7 @@ export function StatoTiles({
   value,
   onToggle,
   part,
+  columns,
 }: {
   /** What the row is («Stato di Patate»), for screen readers. */
   label: string;
@@ -52,10 +53,12 @@ export function StatoTiles({
   onToggle: (key: string) => void;
   /** The part it is of (the riga's key): its factors go to the box's micro columns (Q-334 A). */
   part?: string;
+  /** Its factors shown in the box's micro columns without a riga (a cibo's own box, Q-336 (a)). */
+  columns?: boolean;
 }) {
   // its riga, lit, gives the box its factors (`IngredientTable`, Q-334 A): the sentence goes
   const light = usePartLight();
-  const published = !!(part && light?.setFactors);
+  const published = columns ?? !!(part && light?.setFactors);
   // the stato last set by a tap: its «cos'è» shows under the row while it is on
   const [said, setSaid] = useState<string | null>(null);
   const shown = options.find((o) => o.key === said && value.includes(o.key));

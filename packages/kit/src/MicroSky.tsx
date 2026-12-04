@@ -61,14 +61,24 @@ export function MicroSky({
   // the lit ingredient with its stati: its own micros, its factors (Q-334 A)
   const lit = usePartLight()?.factors ?? null;
   const food = lit ? foods?.find((f) => f.key === lit.of && f.micros) : undefined;
-  const shown = food ? alone(micros, limits, food.micros!) : { micros, limits };
+  // a cibo's own box lit by a stato: the whole is the part, each micro scaled (Q-336 (a))
+  const self = !food && lit?.self ? lit : null;
+  const shown = food
+    ? alone(micros, limits, food.micros!)
+    : self
+      ? scaled(micros, limits, self.by)
+      : { micros, limits };
   const { bars, summary } = microSky(shown.micros, shown.limits, reading);
   // a bar's factor: sale follows sodium («na»)
   // none where it has none of it: a factor of nothing says nothing
   const factorOf = (key: string) => {
     const b = bars.find((x) => x.key === key);
     // «0 g» shown: nothing to keep
-    return food && lit && b && b.h > 0 && !/^(≥\u00a0)?0(\u00a0|\s|$)/.test(b.amount)
+    return (food || self) &&
+      lit &&
+      b &&
+      b.h > 0 &&
+      !/^(≥\u00a0)?0(\u00a0|\s|$)/.test(b.amount)
       ? (lit.by[key === "salt" ? "na" : key] ?? null)
       : null;
   };
@@ -80,7 +90,9 @@ export function MicroSky({
         <span className="k-chead-say">
           {/* lit: whose columns these are (W-93: «riguardano solo l'elemento selezionato… o tutto il pasto?») */}
           <span>
-            {food ? food.name + " · come mangiato" : (summary ?? "% del fabbisogno")}
+            {food
+              ? food.name + " · come mangiato"
+              : (self?.self ?? summary ?? "% del fabbisogno")}
           </span>
         </span>
       </ChartHead>
@@ -146,7 +158,13 @@ export function MicroSky({
                 {b.origin && <span className="k-korigin"> · {b.origin}</span>}
               </button>
               <span className="k-num b3">
-                {save && b.edit ? (
+                {/* a factor's band, in the amount's place while its field is open: the range
+                    shown when he sets it, no new space (Q-334 A; on the cibo only, W-93) */}
+                {lit?.save && factorOf(b.key)?.band && (
+                  <span className="k-msky-band">{factorOf(b.key)!.band}</span>
+                )}
+                {/* lit by a stato the amount is as eaten: the label's amount is held unlit */}
+                {save && b.edit && !self ? (
                   <MisuraNumber
                     value={b.edit.raw}
                     shown={b.amount}
@@ -161,14 +179,26 @@ export function MicroSky({
                 // its factor in the share's place (the bar says the share), in the micro's
                 // colour; in a pasto only shown — a food's own are changed on the food (W-93)
                 <b
-                  className="k-msky-pct factor"
+                  className={"k-msky-pct factor" + (factorOf(b.key)!.own ? " own" : "")}
                   style={{ "--c": b.color } as CSSProperties}
                 >
-                  {"×" +
-                    (factorOf(b.key)!.kept / 100).toLocaleString("it-IT", {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}
+                  {lit?.save ? (
+                    // on the cibo's own box a hold types its own (Q-336 (a))
+                    <MisuraNumber
+                      value={factorOf(b.key)!.kept / 100}
+                      digits={2}
+                      shown={times(factorOf(b.key)!.kept)}
+                      label={b.name + ": fattore"}
+                      save={(n) =>
+                        lit.save!(
+                          b.key === "salt" ? "na" : b.key,
+                          Math.round(n * 1000) / 10,
+                        )
+                      }
+                    />
+                  ) : (
+                    times(factorOf(b.key)!.kept)
+                  )}
                 </b>
               ) : (
                 <b
@@ -196,6 +226,35 @@ export function MicroSky({
       )}
     </div>
   );
+}
+
+/** «×0,75». */
+const times = (kept: number) =>
+  "×" +
+  (kept / 100).toLocaleString("it-IT", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+/** The whole's micros after its stati: each scaled by what they keep of it; sale by sodium's. */
+function scaled(
+  micros: NutrientsData["micros"],
+  limits: NutrientsData["limits"],
+  by: Readonly<Record<string, { kept: number }>>,
+): { micros: NutrientsData["micros"]; limits: NutrientsData["limits"] } {
+  const k = (key: string) => (by[key]?.kept ?? 100) / 100;
+  return {
+    micros: micros && {
+      ...micros,
+      groups: micros.groups.map((g) => ({
+        ...g,
+        items: g.items.map((i) => (i.key && by[i.key] ? { ...i, v: i.v * k(i.key) } : i)),
+      })),
+    },
+    limits: limits?.map((l) =>
+      l.key === "salt" && by["na"] ? { ...l, v: l.v * k("na") } : l,
+    ),
+  };
 }
 
 /** The micros of one food (its amounts as eaten), in the groups and targets of the whole; sale from its sodium. */

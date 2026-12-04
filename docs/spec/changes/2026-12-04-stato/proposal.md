@@ -601,4 +601,37 @@ So the premise of (a) fails on his data: parked, not in PR #470. → Q-327.
   next round; (5) where the food's own factors are changed is not drawn — the next round (the
   cibo's box in Elenco: its stati row and its Etichetta, a hold types its factor).
 
-## Questions — Q-336 (BACKLOG).
+## 26. Q-336 (a) and his «yc» on §25's critic (4 Dec): the cibo's own box
+- **His word** (4 Dec, chat; verbatim, whole): «Q-336 a e yc per i punti critici che hai trovato. procedi»
+- **Read as (Claude):** (a) = round 3 kept as shown, and now the food's box in Elenco: its stati
+  row and its Etichetta, a hold types the cibo's own factor. «yc» on §25's critic = each pick
+  taken: (1) one column for factors and shares, kept; (2) not taken (he chose (a), not (b));
+  (3) the toast after a stato tap — removed (below); (4) the macros — the next round, as picked;
+  (5) = this round. Undo: revert this round's commit.
+- **Built (Claude's picks, logged):** the cibo's stati come from one builder, `ciboStati`
+  (`day-brands.ts`), the riga's and the Elenco's (`library-data` `boxOf` → `FoodView.food.stati`);
+  `stati-row.ts` moved to `features/box` (shared by day and library, no cross-slice import).
+  PlanBox takes a `stati` slot, drawn under marche · confezioni as on a riga (W-71, rule 07),
+  whose `lit` factors it puts in the box's light. On the cibo the row is a **lens, not a pick**
+  (`statiTiles(…, lens)`): one stato at a time, every stato of its gruppo (In frigo too, the chain
+  is a riga's), no Parte edibile (its fact tile is there). A tap: the micro columns are the cibo
+  per 100 g after that stato («Patate · Lessato»; `MicroSky` `scaled`), each factor beside its
+  micro; a hold types it (`MisuraNumber`, the band in the amount's place while typing, his own
+  underlined) and saves `stato.<key>.<micro>` on the cibo (`setEstimate`, a cibo only, 0 < % ≤
+  200); its marche read it. The label's amounts are not held while a stato is lit (they are as
+  eaten then). In a pasto still only shown (W-93).
+- **Critic (3) done:** a stato tap on a riga saves with no toast (`rebrand` `quiet`): the tile
+  says it, a second tap undoes it; a marca pick keeps its toast.
+- **Seen** (`LIFEOS/review/2026-12-04/q336/index.html`, `r4.mjs <w> [save]`, Patate, 360 and 320):
+  the row «Lessato 63 · Al forno 64 · Fritto 64 · Alla griglia 64 · In frigo · Scaldato»;
+  Lessato lit: C 14 mg ×0,75 · B9 20 µg ×0,75 · Ca, Fe, Mg ×0,95 · K ×0,90 · Sale ×0,95; C's
+  field 145 × 26 (360), 125 × 26 (320), the band «0,25–0,75»; no new page finding. Saved:
+  ×0,60 typed, reload → «C 11 mg ×0,60», `factor own`; put back to 0,75 (local preview data).
+  Toast: Patate's Lessato tapped on his 30 Nov, no `.k-toast`.
+- **Critic:** (1) the box's voto stays as bought (65) while a stato is lit; the tile says the
+  voto after it (63) — kept: the box is the cibo as bought; (2) In frigo, Scaldato on Patate
+  change no micro: a tap lights nothing beside the head — they change the starch (the macros'
+  round); (3) a value typed equal to the gruppo's stays as his own (underlined) — kept: his word;
+  (4) the macros not drawn yet — the next round (§25 (4)).
+
+## Questions — Q-337 (BACKLOG).

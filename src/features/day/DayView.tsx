@@ -291,12 +291,16 @@ export function DayView({
     format: string | null,
     stati: readonly string[] | null,
     label: string,
+    quiet = false,
   ): Promise<string | null> => {
     if (!actions.setLineBrand || !actions.putLineBrand) return null;
     const was = await actions
       .setLineBrand(r.id, lineId, key, format, stati)
       .catch(() => null);
     if (was === null) return food.brands.gone;
+    // a stato's tap: the tile says it, a second tap undoes it; a toast over the box's rows for
+    // 5 s after each tap said it twice (stato §25 critic (3), rule 03)
+    if (quiet) return null;
     say({
       text: "«" + name + "»: " + label,
       undo: () => actions.putLineBrand!(r.id, lineId, was),
@@ -329,7 +333,8 @@ export function DayView({
             f: string | null,
             s: readonly string[] | null,
             w: string,
-          ) => rebrand(r, l, n, k, f, s, w),
+            q?: boolean,
+          ) => rebrand(r, l, n, k, f, s, w, q),
         }
       : {}),
     ...(actions.setTime ? { onTime: (t: string | null) => retime(r, t) } : {}),

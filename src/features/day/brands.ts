@@ -1,6 +1,6 @@
 /** Each cibo's marche, packs and stati on a day's righe, by cibo id (Q-238 (a)): a line's drop-down. */
 import type { BoxEntry } from "@lifeos/kit";
-import type { StatiOf } from "./stati-row";
+import type { StatiOf } from "@/features/box/stati-row";
 
 export type Brands = Readonly<
   Record<
