@@ -60,52 +60,19 @@ reading = (
 RULES_LOG = ROOT / "RULES_LOG.md"
 rules = RULES_LOG.read_text(encoding="utf-8").splitlines() if RULES_LOG.exists() else []
 rules_open = [l for l in section(rules, "Open") if l.startswith("- ")]
-# Open questions, not items (RULES_LOG 2 Dec: the old count took 3 settled W items as «due»): a
-# `**Q-nnn**` bullet in BACKLOG's live sections or an open change's proposal, with no settling
-# line after it inside its item, and no «Q-nnn (x)» taken or answered anywhere.
+# Open questions (/tune-rules 4 Dec, two misfires: Q-263 hidden by a later «his «yc»», Q-341 by a
+# «Refused» in its own text, and a «→ **Q-341**» inside a W line not seen). Asked: every bold
+# `**Q-nnn**` in BACKLOG's live sections and the open proposals, wherever on the line. Settled
+# only by one fixed mark naming it: «**Answered D Mon:** Q-nnn (x)», «**Parked D Mon:** Q-nnn»,
+# «**Refused D Mon**» on its own line. Lines under «Done» and in its archive keep the old reading
+# (loose words), so the past is not rewritten.
+ASKED = re.compile(r"\*\*(Q-\d+)\*\*")
+MARK = re.compile(r"\*\*(?:Answered|Parked|Refused) \d+ \w+:?\*\*:?(.*)")
 SETTLED = re.compile(r"his answer|his word|taken|took|refused|answered|withdrawn|dropped|parked"
                      r"|no question open|his «yc»|by his yc", re.I)
-QLINE = re.compile(r"^\s*- \*\*(Q-\d+)\*\*")
-
-
-def open_questions(lines: list[str]) -> list[str]:
-    out = []
-    for i, l in enumerate(lines):
-        m = QLINE.match(l)
-        if not m:
-            continue
-        j = i + 1
-        while j < len(lines) and not lines[j].startswith(("- ", "#")):
-            j += 1
-        if not SETTLED.search("\n".join(lines[i:j])):
-            out.append(m.group(1))
-    return out
-
-
-# Asked: the questions of the live sections and the open proposals. Settled: an answer line
-# anywhere — under «Done» and in the archive of «Done» too (4 Dec: the answer lines had to stay
-# under «Needs your answer» to be seen, so answered items never left it; W-75).
-_done_files = sorted(CHANGES.glob("archive/BACKLOG-done-*.md")) if CHANGES.exists() else []
-_qtext = backlog + [l for f in _done_files for l in f.read_text(encoding="utf-8").splitlines()]
-# One section at a time: a question that ends its section must not read on into the next one
-# (4 Dec: Q-309, last under «Needs your answer», took «answered» from the table under «Ready»).
-answers = [q for name in ("Needs your answer", "Ready, in order", "Waiting for you")
-           for q in open_questions(section(backlog, name))]
-for _c in open_changes:
-    _p = CHANGES / _c / "proposal.md"
-    _lines = _p.read_text(encoding="utf-8").splitlines() if _p.exists() else []
-    _qtext += _lines
-    answers += open_questions(_lines)
-answers = [q for q in dict.fromkeys(answers)
-           if not any(re.search(re.escape(q) + r" \([a-z]\)", l) and SETTLED.search(l) for l in _qtext)]
-# Answers given for a group (3 Dec: 17 settled questions printed as due): an answer bullet whose
-# bold head names its questions and a date follows («- **Q-129…Q-136** — 29 Nov, his «yc»…»,
-# «- **Q-75** — 28 Nov, his fourth «yc»»), or a range or list taken on a settling line
-# («**Taken:** Q-244…Q-249 (a)»). Only the head or the taken range counts, never a question
-# merely named on a settling line («Q-142 (his data) stays asked»).
 _ID = r"Q-\d+(?:\s*(?:…|\.\.\.|–|,)\s*Q-\d+)*"
 _HEAD = re.compile(r"^\s*- \*\*(" + _ID + r")\*\* — \d+ \w+")
-_TAKEN = re.compile(r"(" + _ID + r") \([a-z]\)")
+_TAKEN = re.compile(r"(" + _ID + r")(?: \([a-z]\))?")
 
 
 def _ids(group: str) -> set[str]:
@@ -116,13 +83,25 @@ def _ids(group: str) -> set[str]:
     return out
 
 
+_live = [l for name in ("Needs your answer", "Ready, in order", "Waiting for you")
+         for l in section(backlog, name)]
+_props = [l for c in open_changes if (CHANGES / c / "proposal.md").exists()
+          for l in (CHANGES / c / "proposal.md").read_text(encoding="utf-8").splitlines()]
+answers = list(dict.fromkeys(q for l in _live + _props for q in ASKED.findall(l)))
 _settled: set[str] = set()
-for _l in _qtext:
+for _l in backlog + _props:
+    _m = MARK.search(_l)
+    if _m:
+        for _g in _TAKEN.findall(_m.group(1)):
+            _settled |= _ids(_g)
+_done_files = sorted(CHANGES.glob("archive/BACKLOG-done-*.md")) if CHANGES.exists() else []
+_old = section(backlog, "Done") + [l for f in _done_files for l in f.read_text(encoding="utf-8").splitlines()]
+for _l in _old:
     _m = _HEAD.match(_l)
     if _m:
         _settled |= _ids(_m.group(1))
     if SETTLED.search(_l):
-        for _g in _TAKEN.findall(_l):
+        for _g in re.findall("(" + _ID + r") \([a-z]\)", _l):
             _settled |= _ids(_g)
 answers = [q for q in answers if q not in _settled]
 # Refused today (RULES_LOG 1 Dec, W-31 twice): a study first, never straight to a drawing; once
