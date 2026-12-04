@@ -544,6 +544,31 @@ small gaps were not chased further: the definitions below are settled on purpose
 **Asked:** Q-317 (the Noci and the Gnocchi, the only picks left). Next: the SQL (the 352 fills,
 Q-311's prices, task 3c's column), a dry-run on the 4 Dec export, its own PR, his «migrate v2».
 
+**His «yc» → Q-317 (a) (a).** Checked against W-78 (D) («prendi quelli da 1 kg grossi»): that
+answer named the confezione of the receipts' «GNOCCHI» lines (about 1 €), not his righe; his
+receipts of Oct–Nov hold 18 packs of «gnocchetti» and 2 of the 1 kg, and the 3 righe (7, 21, 24
+Nov) all follow a «gnocchetti» purchase — the pick stands.
+
+**Built 4 Dec: `drizzle/0013_data_repair_gaps.sql`** (data only, idempotent; test in
+`core/db/data-repair.test.ts` citing Q-302, Q-317, Q-311). **Dry-run on his 4 Dec export**
+(loaded with main's code in a worktree, then only 0013 applied, as «migrate v2» will; loader kept as
+`q302/dry-load.ts`), run twice, the second changing nothing: righe without a marca 379 → 84
+(Lavazza 35, Acqua 32, Tahina 12, the 5 rare ones: exactly those left on purpose); pasto
+ingredients without a confezione 77 → 2 (Tahina, Acqua); prices 93 → 199 (106 new; 12 already
+stored the same day at the same price); riga values 24.563 → 24.563 (no number of his days moves).
+**Caught by the dry-run:** Nonna Mia has 40 righe without a confezione, not 3 — the older ones
+0012 left on purpose (both confezioni used then); the first SQL would have set all 40 to
+«gnocchetti»; it now touches only the righe this migration gives a marca.
+**Not in it, and why:** the prices of Passata Italiamo (8) and Gusto Pronto farro (1) — their
+confezione has no size, so a price per 100 g cannot be read (PRD-22: the grams from the label
+first); the receipts' letters that make or rename things (B Lidl tonno, G/H the XXL confezioni,
+K Esselunga pesto, L the crema's marca) and those that pick a price among several (A, C, D, I, J)
+— the next slice of this PR, each from W-78's answer; the 4 «da controllare» (Q-311 (a)).
+**W-80's column (task 3c), decided by Claude («yc»):** not in this migration. His hand's tiles are
+a look he has not seen (task 3b's last box); the stored choice is made with them, as a **new
+table** (safe in any merge order, memory `migration-merge-order`), not a column on
+`catalog_items`. Undo: write «column in 0013» here before «migrate v2».
+
 ## Not in this change (yet)
 Q-302 (a) the gaps' migration (its own §, his «migrate v2»); the delete list (his numbers).
 
