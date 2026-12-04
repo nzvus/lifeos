@@ -121,6 +121,39 @@ describe("what gym mode proposes for an exercise", () => {
     ]);
   });
 
+  it("his Q-344 (a): heavier sets at the top before a lighter last set → they step up (TR-30)", () => {
+    // His chest press, 28 Nov and 2 Dec: 60 × 12 · 60 × 10 · 55 × 9, range 6–10. The lighter
+    // last set held the load at 60 kg since 23 Sep; now the heavier two go up one machine step
+    // (5 kg), the last at the bottom of the range, and his 55 × 9 stays as he did it.
+    const his = [...sets("60", [12, 10]), ...sets("55", [9])];
+    const a = adviseExercise({
+      pattern: "horizontal_press",
+      unilateral: false,
+      step: () => 5,
+      history: [session("2026-11-28", his), session("2026-12-02", his)],
+      timing,
+    });
+    expect(a.proposed.map((s) => [s.reps, s.loadKg])).toEqual([
+      [8, "65"],
+      [6, "65"],
+      [9, "55"],
+    ]);
+  });
+
+  it("Q-344 (a) holds only with two heavier sets first, all at the top", () => {
+    const hold = (s: HistorySet[]) =>
+      adviseExercise({
+        pattern: "horizontal_press",
+        unilateral: false,
+        step: () => 5,
+        history: [session("2026-12-02", s)],
+        timing,
+      }).proposed.reduce((m, x) => Math.max(m, Number(x.loadKg)), 0);
+    expect(hold([...sets("60", [12, 9]), ...sets("55", [9])])).toBe(60); // 9 under the top
+    expect(hold([...sets("60", [12]), ...sets("55", [10, 10])])).toBe(60); // one heavier set
+    expect(hold([...sets("55", [10]), ...sets("60", [10, 10])])).toBe(60); // lighter first
+  });
+
   it("rests from its own measured rests (80 s), within the floor, with their source", () => {
     const a = adviseExercise({
       pattern: "horizontal_press",

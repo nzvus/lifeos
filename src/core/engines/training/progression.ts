@@ -136,6 +136,21 @@ function tooHard(guide: Guide, work: readonly LastSet[]): boolean {
 
 const round2 = (x: number) => Math.round(x * 100) / 100;
 
+/**
+ * The lighter sets at the end of a session (a back-off), when at least two heavier sets come
+ * first at one load: the heavier ones alone decide the step up (TR-30, his «yc» on Q-344 (a),
+ * 4 Dec: chest press 60 × 12 · 60 × 10 · 55 × 9 held at 60 kg since 23 Sep). None otherwise.
+ */
+export function backOff(work: readonly LastSet[]): LastSet[] {
+  const kg = (s: LastSet) => (s.loadKg === null ? null : Number(s.loadKg));
+  if (work.length < 3 || work.some((s) => kg(s) === null)) return [];
+  const top = kg(work[0]!)!;
+  const heavy = work.findIndex((s) => kg(s) !== top);
+  if (heavy < 2) return [];
+  const tail = work.slice(heavy);
+  return tail.every((s) => kg(s)! < top) ? tail : [];
+}
+
 export function nextTarget(
   guide: Guide,
   last: readonly LastSet[] | undefined,
@@ -180,7 +195,9 @@ export function nextTarget(
   // Up when every working set of the last session was at one load and reached the top of the
   // range (TR-30, Q-103 (a), 29 Nov; by replay on his 29 sessions: the rule before — first set
   // at the top and none under the range, twice — asked for more load 18 times, he took it 5).
-  const ready = reps.length === work.length && weakest >= hi;
+  const ready =
+    (reps.length === work.length || reps.length === work.length - backOff(work).length) &&
+    weakest >= hi;
   const aim = (): [number, number] => [Math.min(hi, Math.max(lo, first + 1)), hi];
   const why = (): "hold" | "add_reps" =>
     first < lo || first >= hi ? "hold" : "add_reps";
