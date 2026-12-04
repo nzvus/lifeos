@@ -258,4 +258,30 @@ Tabella C has the gruppo.
   + the voto (F) without the bars; what each stato changes, in words, in its «cos'è» under the row on a
   tap (Q-319 (a), one rule for every explained thing). → Q-325 for the list.
 
-## Questions — Q-325 (BACKLOG).
+
+## 11. Q-325 by his «yc», and W-85 on freezing (4 Dec)
+- **Q-325 (a)** by his «yc» (4 Dec): «Parte edibile» now, one stato named by what the cibo loses
+  («Sbucciato», «Senza osso»); **«Congelato» held** for Q-326, since W-85 changes what it means.
+  Undo: `git revert` of the round-3 commit.
+- **W-85** (4 Dec, chat; verbatim, whole): «Senti, ma se tipo alcuni pasti invece poi li congelo, che succede? Il congelamento fa anche altri effetti, tipo la cosa dell'amido resistente, no? C'è anche quella roba, che tra l'altro forse abbiamo hardcodato in certe cose, o sbaglio? È un po' curioso perché forse negli gnocchi abbiamo... non lo so, dimmi tu. Quindi questo vuol dire che si dovrebbe applicare tutto questo anche ai pasti? O come funziona? Vedo che devo poter comunque inserire più stadi per ingrediente, o nessuno. Uso congelato come congelato da pre-cottura o post-cottura? C'è differenza? Immagino di sì. Non lo so. Fai delle ricerche a riguardo se ti servono. Perché se non cambia posso semplicemente mettere congelato anche prima della cottura e poi se congelo anche qualcosa che da crudo non era stato congelato è uguale. Oppure magari cucino qualcosa che era già precotto e congelato e poi... oppure era congelato, insomma.»
+- **Read as (Claude):** (1) a pasto he cooks and freezes: do the stati go on the pasto? (2) cooling
+  makes resistant starch: is it in the model, or hardcoded (gnocchi)? (3) more stati per
+  ingredient, or none; (4) frozen before or after cooking: is there a difference?
+- **Checked:** (2) nothing in the code moves resistant starch: it is a fibre kind
+  (`core/food/kinds.ts` «resistant»), stored per cibo. His export 4 Dec: «Gnocchi di patate»,
+  «Gnocchi di patate freschi (Nonna Mia)», «Patate» carry the tag `fibreTypes = resistant_starch`
+  (v1); «Hummus» 0.6 g and «Pane grattugiato» 0.9 g carry an amount (an estimate). So his memory
+  is right: it is data, not a rule. (3) none is the default today; one per group, two groups.
+- **Searched (4 Dec, abstracts through a web search, full texts not opened):** cooling cooked
+  starch makes resistant starch: white rice 0.64 g/100 g fresh, 1.30 after 10 h at room
+  temperature, 1.65 after 24 h at 4 °C and reheated (Sonia et al. 2015, PubMed 26693746); chilled
+  and reheated potato meals 73–85 % more RS than fresh, in vitro (Proc Nutr Soc 2020 abstract);
+  repeated heating and cooling raises it in cereals, legumes, tubers (PubMed 19562607). No source
+  found for the freezer apart from the fridge. Freezing itself costs few vitamins ("minimal losses",
+  UC review; broccoli 60 days at −18 °C: the loss is from blanching, PubMed 17995854); USDA R6
+  has one row for freezing alone, «FRUITS, FROZEN» (vitamin C 70 %, folate 95 %, K 90 %).
+- **So, before or after cooking:** before, freezing changes almost nothing that is sourced (fruit's
+  vitamin C), and the cottura after it counts as from raw; after, it is a cooked food cooled, then
+  «scaldato»: the cooling is what makes resistant starch, in starchy gruppi. → Q-326.
+
+## Questions — Q-326 (BACKLOG).
