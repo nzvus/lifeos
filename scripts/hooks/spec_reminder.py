@@ -29,6 +29,10 @@ def section(lines: list[str], *names: str) -> list[str]:
 backlog = BACKLOG.read_text(encoding="utf-8").splitlines() if BACKLOG.exists() else []
 open_items = [l[2:] for l in section(backlog, "Needs your answer", "Ready, in order")
               if re.match(r"^- \*\*(Q|W)-\d+\*\* ", l)]
+# The sweep is due past this many items under «Needs your answer» (his 4 Dec, W-75: «il numero…
+# aumenta»; Q-307 (a)): `/triage tutto` groups by macro session and closes what is obsolete.
+SWEEP_OVER = 30
+to_answer = [l for l in section(backlog, "Needs your answer") if re.match(r"^- \*\*(Q|W)-\d+\*\* ", l)]
 inbox = INBOX.read_text(encoding="utf-8").splitlines() if INBOX.exists() else []
 inbox_open = [l for l in section(inbox, "Open") if l.startswith("- ")]
 open_changes = sorted(p.name for p in CHANGES.iterdir() if p.is_dir() and p.name != "archive") if CHANGES.exists() else []
@@ -133,6 +137,8 @@ due = [
     *([f"REFUSED TODAY: {', '.join(sorted(refused_today))} — a study first; after the study and his direction, draw at once (no waiting a day)"]
       if refused_today else []),
     *([f"DUE: /triage — {len(inbox_open)} open inbox line(s)"] if inbox_open else []),
+    *([f"DUE: /triage tutto — {len(to_answer)} items under «Needs your answer» (over {SWEEP_OVER}): "
+       "the sweep by macro session; his words to type: «triage tutto»"] if len(to_answer) > SWEEP_OVER else []),
     *([f"DUE: /tune-rules — {len(rules_open)} open entries in RULES_LOG.md (two alike are enough)"]
       if len(rules_open) >= 2 else []),
     *([f"DUE: his answer on {', '.join(answers)} — open each, write it out whole with your pick"]
@@ -160,7 +166,8 @@ text = [
     "SPEC FIRST: read docs/spec/product.md, model.md, patterns.md (and the domains/ file you touch) "
     "before any design or code; cite the requirement IDs you follow (PRD-, MOD-, PAT-, VIS-, FD-, TR-, BD-, PL-, DT-). "
     "Every request or opinion of the user goes at once, in his words, into the open change's proposal.md "
-    "or docs/spec/changes/BACKLOG.md. A spec change is a folder in docs/spec/changes/ (proposal, delta, tasks).",
+    "or docs/spec/changes/BACKLOG.md — chat words too, and never only stored: placed in their macro session and "
+    "formalized in the same commit (the `/triage` skill's three steps). A spec change is a folder in docs/spec/changes/ (proposal, delta, tasks).",
     f"Open change: {', '.join(open_changes) if open_changes else 'none'}",
     *due,
     *([f"INBOX: {len(inbox_open)} open line(s) in ~/Syncthing/Inbox/lifeos.md — offer /triage:",

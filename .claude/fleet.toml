@@ -17,4 +17,4 @@ rules-log = [".claude/skills/tune-rules/SKILL.md", "RULES_LOG.md"]
 report-to-fleet = ".claude/hooks/report.py"
 
 [own]
-"skills/triage" = "lifeos triages into the open change's proposal or the backlog's W-nn/Q-nn; big work becomes a change folder through /change (PRD-41, PRD-43)"
+"skills/triage" = "lifeos triages into the open change's proposal or the backlog's W-nn/Q-nn; big work becomes a change folder through /change (PRD-41, PRD-43); chat words go through the same raw → placed → formalized steps, items are grouped in macro sessions by zone, and `/triage tutto` sweeps the whole backlog, due past 30 items to answer (his «yc» on Q-307 (a), 4 Dec; `sweep-check.py` proves no head and no quote is lost)"
