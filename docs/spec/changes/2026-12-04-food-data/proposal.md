@@ -1,6 +1,6 @@
 # Change 2026-12-04-food-data — Cibi: i dati (macro session 1)
 
-**Status:** building §1 (Q-300 (a)). Branch `disusati`.
+**Status:** §1 built and merged (#456, 4 Dec); §4 the marks' round shown, his word due (Q-313, Q-314). Branch `preferiti`.
 **Zoom:** Z3 (a pattern: a collection's chip that sets its rows apart, PAT-110) and Z4 (an
 attribute computed on read: a catalog thing's «disusato», MOD-20).
 **ORCA cells:** attributes of Ingrediente, Marca, Formato, Pasto salvato — «disusato» (derived,
@@ -190,6 +190,68 @@ Product.md §4 «Receipt reading: not now» stands: this is one reading outside 
   other reading here; after, the column is dropped by a second migration (no logged data in it
   but his marks). The hold's look and the marks are the round's (tasks.md 3b): not built
   before he has seen them.
+
+## §4 The marks' round — preferito and disusato on the thing (4 Dec, `ap`)
+**Reading list (searched, all read):** §3 above (W-78, W-79, W-80, whole); BACKLOG Q-312 with his
+«yc»; `2026-12-03-one-collection/delta.md` MOD-66, MOD-67, PAT-41, PAT-42, PAT-110 (the rows);
+`2026-11-29-add/delta.md` 30–38 (ACT-50, the word «preferito»); archive W-24, Q-289, Q-135;
+PAT-99, PAT-13; design.md rules 0, 1, 3, 4, 6, VIS-20, VIS-21, VIS-22, VIS-41, VIS-85, VIS-110;
+memories rule-02…05, rule-07, rule-10, `no-second-bar-in-a-box`, `photograph-every-piece`,
+`fewer-photos`; kit `ThingBox.tsx` (`SHUT_ROW`), `Glyph.tsx` (its corner mark `k-tool`), `kit.css`
+(`.k-shape`, `.k-shape.planned`, `.k-tool`), `collection.ts` (`setApart`, `FAV`); `core/catalog/
+disused.ts`, `core/food/disused.ts`, `core/things/things.ts` (`rankNow`, `thingFacts`); his export
+of 30 Nov; the earlier round's way (`review/2026-12-02/w48/shot.mjs`).
+
+**The lines it rests on.** His W-78: «una piccola stella o un segnalibro… in alto a sinistra, in
+alto a destra… una cosa che non occupi spazio, una cosa sopra il design attuale, non che crei
+altro ingombro… Provami i vari design»; W-79: «una cosa simile anche ai disusati per simmetria,
+oppure un altro tipo di tag di design, oppure lo applichiamo al design stesso»; W-80: «per ogni
+cosa devo poter decidere manualmente se aggiungere nei preferiti o togliere». Q-312 (a): «the
+mark drawn first as a round of 6–8 families on his rows (cibo, pasto, esercizio at 360), each
+family a pair». design.md 3: «one sheet of 6–8 different families, each named after its source»;
+1: «the real app… shown as photos of the real screen… with his data». VIS-22: «Previsto · fatto ·
+saltato is the box's shape: outline + hatch» (so a faint rim already means «previsto»).
+VIS-21: the dot is a voto's mark (so no dot family). `Glyph`: the icon's corner mark sits
+bottom-right (`.k-tool`), counted on his three lists: 0 of 57 + 14 + 68 rows carry one today.
+
+**Counted on his export** (`LIFEOS/review/2026-12-04/preferiti/count.py`, `keep.py`; today =
+30 Nov): by Q-312 (a)'s rule (logged on 8 days or more of the last 28) the preferiti are 19 of
+121 cibi, 4 of 19 pasti, **2 of 68 esercizi, 0 of 9 schede**, 0 percorsi — a gym thing comes
+round every 4–5 days (14 session days in 28; 9 esercizi stand at 7 days). And the Elenco's
+first list of cibi («Uso ↓», 10 rows) would carry the mark on **10 of 10** rows. The rule as
+written fits neither end → Q-313. Disusati beyond food, by §1's rule: 45 of 68 esercizi (44
+never used, the seed of 2 Oct), 6 of 9 schede, 0 of 5 percorsi.
+
+**The round** (his page `LIFEOS/review/2026-12-04/preferiti/index.html`; tools beside it:
+`round.mjs` draws each family on the live rows by CSS and one small element, the repo untouched,
+`hand.mjs`, `sheet.py`, `tool.mjs`): eight families, each a pair, on his real rows at 360 —
+Ingredienti (search «cioccolato»), Pasti salvati («g»), Esercizi («leg»), the one place a
+preferito and a disusato meet (a search by name). A star on the icon's free corner · B bookmark
+ribbon · C folded corner · D a notch on the left edge · E the rim · F the icon tile filled · G
+the name's weight · H star for the preferito, the row dimmed for the disusato (Claude's pick,
+as §3 said). Measured in every family at 360 and 320: rows as high as today (56 and 46 px), the
+name tile where it was; only G moves a name's cut. His hand (W-80): two tiles on the open
+box's own actions row (star · struck eye, before unisci · ? · elimina), lit when the thing is
+in that state; five tiles in the row, 56 × 36 at 360, 48 × 36 at 320, nothing scrolls.
+
+**The critic pass, each with what was done:** (1) 8 of 28 marks every row of the first list →
+Q-313; (2) it marks 2 esercizi and no scheda → Q-313; (3) H's dimmed row greyed the voto —
+fixed: the voto keeps its colour; (4) the star first made a row 15 px higher — fixed, measured
+again; (5) «taking out» by hand had no value to live in (below). Named per family on the page:
+E's faint rim is the «previsto» look (VIS-22), C sits on the voto's tile, F outweighs the voto
+(VIS-110), G cuts the name sooner, A's struck eye is hard to read at 10 px.
+
+**Decided by Claude (cheap, each undone by writing the other reading here before the
+migration):** his stored choice has three values — preferito · disusato · **normale** — and no
+value means «as the rule says»: W-80's «togliere» («one he took out of preferiti is not put
+back by use») needs a value of its own, which «none = as the rule says» could not hold. The
+dot family is not drawn (VIS-21: a dot is a voto's mark; the herb dot is «edited», VIS-86).
+The mark in the add on Oggi and in a marca · confezione choice is not photographed in this
+round: the same row (PAT-110), shot there with the build.
+
+**Asked:** Q-313 (who is a preferito by use: the 5 most used of each type · 8 of 28 as written
+· no mark by use) and Q-314 (the pair: H · his letters · none, with a reference). Nothing is
+built before his word (design.md 3).
 
 ## Not in this change (yet)
 Q-302 (a) the gaps' migration (its own §, his «migrate v2»); the delete list (his numbers).

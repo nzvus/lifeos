@@ -25,6 +25,10 @@
 3b. [ ] W-78: «disusato» for every type of the Elenco (esercizi, schede, percorsi: their uses are
    sessions and tragitti), «preferito» its twin, both thresholds in Impostazioni; the mark's round
    first (Q-312), a pair per family: preferito and disusato (W-79).
+   - [x] the round drawn and shown (proposal §4, 4 Dec): 8 families on his rows at 360, the
+     hand's two tiles; asked Q-313 (the rule by use), Q-314 (the pair). **Places:** none built.
+   - [ ] after his word: the mark as a kit piece on the row (the Elenco, the add, a choice),
+     the two tiles on the open box, «preferito» in `core/catalog/disused.ts` by Q-313's answer.
 4. [ ] Q-302 (a), the code: a new riga and a pasto's new ingredient start on the marca ·
    confezione he used most (`foodTap` logs `productId: null` today, `core/things/log.ts` 164–182).
 3c. [ ] W-80: his own choice per thing (preferito · disusato · none) wins over the rule; the
