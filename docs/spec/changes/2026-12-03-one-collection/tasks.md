@@ -32,6 +32,9 @@
    the sort key that is on starts at the band's edge, half hidden.
 5. [ ] *(photos shown 3 Dec, proposal §11; waits for his word and Q-290)* **Stop B**: `Collection` in the Elenco's cibi, the add on Oggi, a pasto's righe and a riga's marca held (PAT-111), on his
    30 Nov, 390 · 360 · 320, before | after; his word.
+5b. [ ] *(his «yc ap» 4 Dec on Q-291, Q-292, Q-294 (a); proposal §13)* **Round W-60** drawn on
+   `one-collection-round` (the add's rows with their voto, a pasto's search in the riga's cells, the
+   marca's confezione tiles); waits for his word and Q-295. Q-294's code with Q-293's migration.
 6. [ ] Every place swapped (`Find`, `AddTile`'s inside, the Elenco's head, `KinRows`, `MergeSheet`,
    the composers, the gym's add); the 7 `<select>` (PAT-111); kept picks (`lists.<place>`); the dead copies deleted; Q-267 (a)'s
    sideways cap and `.k-xorpanel`; the lint rule and its baseline.

@@ -239,6 +239,27 @@ Taken as written in BACKLOG («Done», 4 Dec); **Q-293 stays asked** (his data: 
   goes into Q-293's migration, run by his «migrate v2», dumped first.
 Undo: write (b) or (c) under this line before the slice that builds it; after, `git revert` it.
 
+**Round W-60, drawn 4 Dec** (branch `one-collection-round` = stop B + this round; pushed, no PR; page
+`LIFEOS/review/2026-12-04/w60/index.html`: stop B | the round at 390 · 360 · 320; script `w60.mjs`).
+A — the add on Oggi: each row the Elenco's box with its voto: a cibo per 100 kcal, a pasto per porzione
+(the same judges, `foodScore` and `mealBox`, fed what the day page already reads: no read of their own),
+Pesata 54, Sonno 80, Acqua 63 (their box's voto on the day). B — adding to a pasto: the riga's own
+three cells (name · what a tap adds · voto; `k-itable voted`). C — a riga's marca held: only marca ·
+confezione tiles, the marca on line 1, «800 g · 1,12 € · 1,40 €/kg» on line 2, the marca's voto in the
+riga's 52 px cell; its band «Voto ↓ · €/kg». Seen: «Broccoli surgelati 42 kcal 98», «Cotte · 800 g
+1,12 € · 1,40 €/kg 69». Fixed before showing: «0 €/kg» (divided twice), the search rows centred in a
+frame (now the riga's cells), the voto squeezing the name to 3 lines, Acqua without its voto.
+**Premise failed (counted on his export):** a confezione's `shape` is a yes/no flag (60 no, 4 yes),
+no container kind — no icon «by shape» can be drawn. **Decided by Claude** (cheap; undo: the line in
+`EntryRow.tsx` `brandChoice`): every confezione tile takes the Elenco's confezione icon (his Zone 2
+«yc», 1 Dec); the band opens on «Voto ↓», «€/kg» starts from the lowest; «Nessuna marca» has no
+number, so it is last (PAT-42); € a kg written as the cibo's page does (`F.num(x, "€") + "/kg"`).
+**Named, not fixed:** (1) at 320 the price line wraps once (Q-295); (2) the pasto box's «Ripristina»
+covers the drop-down's last tile while it scrolls — already at stop B; (3) a pasto's voto here reads
+no confezione's price («valore per euro»), the Elenco's does — one judge to share at the build;
+(4) the marche's prices cost the day page one read (purchases) when a riga has a marca; (5)
+«Cotte» stays a marca until Q-293's migration (Q-294 (a)); passi, percorsi and assunzioni have no voto.
+
 ## 8. Not in this change
 The rail (time), the charts' series, a voto's criteria, the forms (Q-178), the gym's screen
 (W-34), Andamento and Obiettivi's pinned series (step 9; they read the preferito once built).
