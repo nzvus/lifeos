@@ -157,3 +157,7 @@
 | ATT-160 | OBJ-09 | incremento dalla lettura prima | — | amount | name | word | 1 | — | ○ | his W-20 «mostrarli come incrementi», 29 Nov; MOD-65 `increments`; no day of his holds two readings yet (27 Nov export) |
 | ATT-161 | OBJ-22 | parte edibile (%) | food.edible | amount | name | word | 1 | — | ○ | FD-09; his W-49 (2 Dec), Q-232 (a): weighed with what is not eaten; source USDA SR «refuse»; a number on its tile, changed where it is (as ATT-118, R8) |
 | ATT-162 | OBJ-23 | parte edibile (%) | product.edible | amount | name | word | 1 | — | ○ | FD-09; as ATT-161, a marca's own over its cibo's (FD-01) |
+| ATT-163 | OBJ-07 | zavorra (kg aggiunti, corpo libero) | training_sets.load_kg | amount | name | word | 1 | record | ✗ | TR-01, TR-21; Q-348 (a); 0 of 126 body-weight serie on his 4 Dec export |
+| ATT-164 | OBJ-07 | lato (sx · dx) | training_sets.side | category | composition | parts | 1 | — | ✗ | TR-13; Q-141 (a), Q-350 (a); 0 of 1.236 serie |
+| ATT-165 | OBJ-27 | setup (secondi) | exercise.setupS | amount | rhythm | rail | 1 | — | ◐ | TR-62; Q-140 (a), Q-351 (a); 3 of 70 set |
+| ATT-166 | OBJ-27 | tipo (carico · corpo libero · a tempo · cardio) | exercise.kind | category | name | word | 1 | — | ◐ | TR-01; Q-349 (a); strength 50, bodyweight 9, cardio 11 |
