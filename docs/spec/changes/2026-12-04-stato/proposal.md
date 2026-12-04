@@ -109,6 +109,9 @@ for the day he weighs something already cooked.
   macros' colours, micros, kcal); a stato tile carries a strip of those colours, one band per thing it
   changes, long as the change (Vitamina C −25 % a short band in its colour); weight and water get
   their own colours; the info text (Q-304) says it in words. Drawn in the round, not decided here.
+  **His W-73:** several designs proposed (bars, fills, the % each touches), as small as possible;
+  shown open where he makes a pasto and picks a marca, folded elsewhere; a pasto's ingredient shows
+  its stati only by a mark that takes no room (a tint behind, a border, a pattern, a small icon).
 - **Water in food:** feasible and well sourced — CREA and USDA give water g/100 g for every food;
   EFSA counts ~20 % of a day's water from food. Each cibo gets «acqua» per 100 g (sourced); cooking
   changes it through the weight (what a pan loses is almost all water: lost weight = lost water;
