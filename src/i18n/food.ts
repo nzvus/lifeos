@@ -176,6 +176,53 @@ export const food = {
       cooked: "Cotto",
       /** The marca drop-down's band (Q-292 (a)). */
       brandSorts: { perKg: "€/kg", voto: "Voto" },
+      /** A riga's stati (change 2026-12-04-stato §3b, round 3): the row's name, each stato's name
+       *  and «cos'è» by its drawing key (the parte edibile named by its refuse, Q-325 (a)), the micros. */
+      stati: {
+        label: (name: string) => "Stato di " + name,
+        names: {
+          lessato: "Lessato",
+          alVapore: "Al vapore",
+          alForno: "Al forno",
+          inPadella: "In padella",
+          fritto: "Fritto",
+          allaGriglia: "Alla griglia",
+          scaldato: "Scaldato",
+          sbucciato: "Sbucciato",
+          senzaOsso: "Senza osso",
+        },
+        what: {
+          lessato:
+            "Cotto in acqua e scolato: parte di vitamine e minerali resta nell'acqua.",
+          alVapore: "Cotto nel vapore, senza toccare l'acqua.",
+          alForno: "Cotto in forno, a calore secco.",
+          inPadella: "Cotto in padella, saltato.",
+          fritto: "Cotto nell'olio caldo, senza impanatura.",
+          allaGriglia: "Cotto alla griglia, vicino alla fiamma.",
+          scaldato: "Già cotto, riscaldato.",
+          sbucciato: "Pesato con la buccia, mangiato senza.",
+          senzaOsso: "Pesato con l'osso, mangiato senza.",
+        },
+        /** What it changes on this cibo, per 100 g as bought. */
+        changes: (parts: readonly string[]) =>
+          parts.length
+            ? "Cambia, su 100 g come comprato: " + parts.join(", ") + "."
+            : "Non cambia i valori che conosciamo.",
+        share: (pct: number) =>
+          "Conta solo la parte edibile: " + pct + " % di quel che pesi, in ogni valore.",
+        water: (g: number) => "acqua " + (g > 0 ? "+" : "−") + Math.abs(g) + " g",
+        micro: {
+          vitA: "A",
+          vitC: "C",
+          folate: "Folati",
+          b12: "B12",
+          ca: "Ca",
+          fe: "Fe",
+          mg: "Mg",
+          k: "K",
+          na: "Na",
+        },
+      },
     },
     // Kinship rows (PAT-103, his §157).
     kin: {

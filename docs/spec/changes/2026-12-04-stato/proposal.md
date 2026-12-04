@@ -159,4 +159,280 @@ is its tap; the cell takes the micro line's ring and its text shows under the ki
 kind's shade (the kit asks `nutrient:<macro>_<kind>`, `ABOUT_FOR_KIT` names fibre's kinds both
 ways). Four texts rewritten to read after «Conta in:». Photos `LIFEOS/review/2026-12-04/kinds/` → **Q-320 (a), his «yc» 4 Dec**.
 
-## Questions — in BACKLOG «Needs your answer»: Q-303, Q-304 (Q-301 folded into Q-303).
+## 7. The stati's first round (4 Dec) → Q-323
+Plan's head: **open** (a new look; the whole list read: product, model, patterns, domains/food.md).
+Rests on: FD-09 «values stay per 100 g eaten, a line's are × it (never price, NOVA)»; §2 «the weight
+factor (yield) changes **no nutrient**»; §3b «The marca's drop-down gets a second row of tiles under the
+marca · confezione ones… «Cotto ·» tiles go away»; W-73 «il più compatto e piccolo possibile».
+**Read:** USDA Retention Factors R6 (`retn06.txt`, 7 018 rows): vitamins and minerals only — no macro,
+no vitamin D, iodine, selenium; by USDA group × method, so a built-in stato's factors are **per gruppo**
+(`core/food/states.ts` `STATI`, the medians of `LIFEOS/review/2026-12-04/stato/retention.py`); a
+gruppo with no row is not offered the stato. His 9 cibi with `cooked.*` (0012) used the same table, one
+row each (Patate vitC 75 % = the tubers' median). Fat lost from meat and the weight factor come from
+USDA's yields (meat 2012, AH-102 1975; downloaded, OCR'd, not yet read): not in this round.
+**The start guessed** (§3c (iii)): `startFromName`, ~30 stems; on his 155 cibi 42 named, and of the 43
+in gruppi that take a stato 42 right (miss: «farro alla mediterranea»); tuned on the same cibi.
+**Drawn:** kit `StatoTiles` under `ChoiceList` (the riga's marca hold), three looks — strip, fill,
+number — on his 30 Nov (Patate), photos `LIFEOS/review/2026-12-04/stato/index.html`. Round only: the
+pick is held in `EntryRow`, not saved; the voto does not follow it yet.
+
+## 8. His answer on the round (4 Dec) — Q-323 replaced
+- **W-83** (4 Dec, chat; verbatim, whole): «Il voto cambia molto perché va a modificare le qualità dell'alimento, quindi cambia anche il voto. Su questo, in teoria, poi dovremo anche valutare se aggiungere altri criteri o modificare e aggiustare dei criteri per adattarsi a questo cambiamento, intendo i criteri di valutazione in generale nei cibi. Per quanto riguarda invece la buccia oppure la parte edibile, come la consideriamo? Perché tu adesso hai messo solo metodi di cottura, ma non hai messo non so. Dobbiamo tenere conto del cambiamento del voto, dell'acqua e dei micronutrienti. Possiamo utilizzare contemporaneamente più design, come il riempimento dello sfondo, delle barre, il colore del testo, il colore del contorno, il pattern o qualche icona, senza però sprecare ulteriore spazio, quindi in modo compatto. Proponimi vari stili e diverse combinazioni. Poi, tra l'altro, per quanto riguarda le cose sbucciate, va controllato se effettivamente quei macro si riferiscono all'alimento sbucciato o meno, oppure se si riferiscono al peso della parte edibile. Tipo, se io prendo la costata e prendo le macro della costata, considera anche il peso medio dell'osso? Nel peso medio considera l'osso? Insomma, vanno pensate queste cose meglio. Per quanto riguarda i dati di contesto, anche questo giro ne hai raccolto tantissimo e in fretta. Sei al 67%, non so se te ne rendi conto. È strano perché io vedo 226.000 token rispetto a 1 milione di contesto. Qual è il criterio? Perché compatti costantemente? Forse c'è un bug nella barra e sono io a vedere male?»
+- **Read as (Claude):** (1) the voto, the water and the micros follow the stato (the voto is the
+  food's, so a stato changes it); later, maybe the food criteria themselves adjusted (a study, with
+  W-25); (2) preparazione stati — sbucciato, disossato, the edible part — beside the cotture, and
+  first a check of what each source's values are per: the edible part or the weight as bought
+  (bone, peel); (3) no single look: several channels at once (ground fill, bars, text colour,
+  border, pattern, icon), compact — a sheet of styles and combinations, each named by what it
+  says. Q-323 closed by these words (no pick of a, b, c).
+- **The next round** (design.md 3: a sheet of families, each named): 6–8 combinations, in the
+  same place (Patate's marca held, 30 Nov), the voto beside each tile recomputed with the stato,
+  and «Sbucciato» drawn. **Before it, checked on sources, not memory:** (i) CREA's tables give
+  values per 100 g of edible part with a «parte edibile» column; USDA SR per edible portion with
+  «refuse %» (his Clementine: SR28 refuse 23 %, export of 4 Dec); EU Reg. 1169/2011 labels per
+  100 g as sold — to open and quote, and the costata (bone) found in CREA and USDA; (ii) the
+  water: USDA yields (`yields-meat.pdf`, `ah102.txt`) read for the weight a stato leaves.
+
+## 9. The second round (4 Dec) → Q-324
+Plan's head: **open** (a look, W-83). **Sources, opened and quoted** (`LIFEOS/review/2026-12-04/stato/sources/`):
+- **CREA** (alimentinutrizione.it, «Presentazione dati», Dec 2019): «I dati vengono presentati sia per
+  100g di parte edibile (percentuale dell'alimento che viene effettivamente consumata dopo aver
+  allontanato lo scarto)». «Patate, crude» (006500): parte edibile 83 %, acqua 80.6 g; «Bovino adulto o
+  vitellone, costata, crudo» (101150): parte edibile **100 %** — CREA's costata is the muscle, no bone.
+- **USDA SR28** (`sr28_doc.pdf`): refuse is «inedible material (for example, seeds, bone, and skin)…
+  expressed as a percentage of the total weight of the item as purchased»; nutrients are «per 100 g of
+  the edible portion». «Beef, rib, whole (ribs 6-12)… raw»: refuse **16 % «Bone»**; Clementines 23 %
+  «Peel and seeds»; Potatoes 25 % «Parings and trimmings»; Bananas 36 % «Skin».
+- **EU 1169/2011** Art. 31(3): the declaration is «for the food as sold»; 31(2) allows «after
+  preparation» with instructions. A label is per 100 g of what is in the pack.
+- **His costata answered:** a table's values (CREA, USDA) are per 100 g of meat without bone; a
+  costata weighed with its bone has ~16 % bone (USDA), so its riga needs the parte edibile (FD-09),
+  else the day counts the bone as meat. A label of a packed bone-in cut is per 100 g as sold (bone
+  in): its share stays 100 %.
+- **Water: CREA Tabella C** «Peso cotto (g) di 100g di alimento crudo (p. edibile)… Yield Factor»: the
+  weight a cottura leaves, by food. The lost weight is water: CREA's patate 80.6 g water raw; 100 g in
+  padella → 64 g with the same 19.4 g of solids, 70 % water (CREA «arrosto» 65 g, oil added).
+**Built (round):** `states.ts` — each cottura's grams per gruppo (`yieldG`, Tabella C medians:
+lessato veg 90, tubers 93, legumes 247, meat 76, fish 86, grains 236; al forno meat 67, fish 74; in
+padella veg 46, tubers 64, meat 91; alla griglia meat 88, fish 69; none known for fritto, scaldato),
+water per 100 g as bought = water + (grams − 100), never below 0; `preparazioniFor` — «Sbucciato»
+(or «Disossato» for meat, fish) is FD-09's share, offered only to a cibo with a parte edibile, on by
+default (FD-09 applies it today); off = weighed already peeled, or the peel eaten. Each tile carries
+the cibo's voto with that stato (`day-brands.ts`: label and estimated micros through `applyStati`).
+Six looks (A–F, kit.css «stato looks»), photos `LIFEOS/review/2026-12-04/stato2/index.html`
+(`round2.mjs`; Patate's 83 % set in the **local** database only). Measured: the row 36 px tall,
+sideways (536 px in 278), the same at 320; the page findings are the first round's (12 a photo,
+alike in every look: not the row).
+**Critic:** the voto moves 1–2 points (65 → 63 lessato): a cottura touches micros only, and the
+share eaten scales everything alike, so per 100 kcal it changes nothing — the voto's colour is the
+same band on every tile; a change of 1 reads only as a number. Water's band shows only where
+Tabella C has the gruppo.
+
+## 10. His answer on round 2 (4 Dec) — Q-324 answered «F, with changes»
+- **W-84** (4 Dec, chat; verbatim, whole): «Allora, io ti direi tutto, però certe cose non vanno bene. Ad esempio, "crudo" non ha senso metterlo, basta non selezionare o deselezionare i metodi di cottura. Inoltre, togliamo il fatto che non è simile agli altri perché è decentrato rispetto agli altri perché non ha la barra, quindi non mi piace. E poi c'è tutto, cosa può esserci oltre che sbucciato eccetera? Essiccato, cos'altro ci può essere? Congelato, queste cose, quali altre cose? Cercale. E poi non mi dispiacerebbe avere sullo sfondo di ognuno magari il loro disegnino, che dici? Un loro disegnino sullo sfondo. E poi cos'è che indicherebbero con le barre? Non ho capito. Non è molto intuitivo, sinceramente. Per quanto riguarda quello che dici riguardo alle ossa. Non sussistono perché non è compreso nella parte edibile. Non capisco quale sia il problema che ti poni, solo perché ti ho fatto l'esempio adesso vuoi separarlo? Ma che senso ha? Perché negli standard non sono riportate cose del genere?»
+- **Read as (Claude):** look F («tutto»), changed: (1) no «Crudo» tile — no cottura picked is the raw
+  state; the start stays as data (già cotto still offers only «scaldato»), corrected in the cibo's box
+  (§3b), never a tile in the row; (2) every tile alike (Crudo was off-centre with no bar); (3) the other
+  preparazioni, searched in the standards; (4) each stato's drawing in its tile's background; (5) the
+  bars unclear — each band was one nutrient lost, as long as the loss: not readable without a key;
+  (6) the bone is the parte edibile, nothing apart: **he is right** — CREA and USDA give one share
+  (USDA's «refuse» names what it is: bone, peel, seeds), so one preparazione stato, not «Disossato»
+  beside «Sbucciato». My «set by hand» meant only that the cibo needs its share filled, as FD-09 says.
+- **The standards' list (searched 4 Dec):** EFSA FoodEx2, facet F28 «Process» (ZB MED OLS, FoodEx2
+  maintenance 2021), the branches a person can do at home between buying and eating: «Removal of
+  external layer» A07LC (peeling; FoodEx2's own example «clementine peeled»); «Drying (dehydration)»
+  A07KG, «Semi-drying» A07KL; «Freezing» A07KQ (under «Lowering temperature» A07KN); «Soaking» A07MS,
+  «Reconstitution from… dehydrated form» A07MR; «Marinating» A07JT; «Smoking» A07JV, «Preserving with
+  salt» A07JP; «Fermentation» A0CQZ; «Juicing» A07LN, «Pulping / mashing» A0C6N, «Grinding» A07LA,
+  slicing, dicing, grating (A07KS); «Blanching» A07GF; «Washing» A07JG. **Draining** is not an F28
+  process (only in food names); USDA R6 has it in its rows («drained», 260 rows) and «frozen», «dried».
+  No «thawing» term exists. Cutting, grating, grinding, washing change no value per 100 g: no stato.
+- **On his data** (export 4 Dec, names read): fruit to peel 3 fresh (Clementine — the only cibo with a
+  share, 77 % —, Melone, Prugne); things in tins or oil 3 (2 «Ceci lessati», «Tonno al naturale,
+  sgocciolato»: their labels are per drained weight already); bought frozen 6 (a start, not a stato);
+  dried legumes to soak 0; dried, smoked, fermented, marinated at home 0.
+- **The tile, round 3 (his direction, no question):** no start tile; each stato its Tabler drawing in
+  the background, faint (lessato `droplets`, al vapore `steam`, al forno `flame`, in padella
+  `egg-fried`, fritto `flame`?, alla griglia `grill`, scaldato `microwave`, parte edibile `lemon`,
+  congelato `snowflake`, essiccato `sun`, ammollato `bucket-droplet`, frullato `blender`); fill + border
+  + the voto (F) without the bars; what each stato changes, in words, in its «cos'è» under the row on a
+  tap (Q-319 (a), one rule for every explained thing). → Q-325 for the list.
+
+
+## 11. Q-325 by his «yc», and W-85 on freezing (4 Dec)
+- **Q-325 (a)** by his «yc» (4 Dec): «Parte edibile» now, one stato named by what the cibo loses
+  («Sbucciato», «Senza osso»); **«Congelato» held** for Q-326, since W-85 changes what it means.
+  Undo: `git revert` of the round-3 commit.
+- **W-85** (4 Dec, chat; verbatim, whole): «Senti, ma se tipo alcuni pasti invece poi li congelo, che succede? Il congelamento fa anche altri effetti, tipo la cosa dell'amido resistente, no? C'è anche quella roba, che tra l'altro forse abbiamo hardcodato in certe cose, o sbaglio? È un po' curioso perché forse negli gnocchi abbiamo... non lo so, dimmi tu. Quindi questo vuol dire che si dovrebbe applicare tutto questo anche ai pasti? O come funziona? Vedo che devo poter comunque inserire più stadi per ingrediente, o nessuno. Uso congelato come congelato da pre-cottura o post-cottura? C'è differenza? Immagino di sì. Non lo so. Fai delle ricerche a riguardo se ti servono. Perché se non cambia posso semplicemente mettere congelato anche prima della cottura e poi se congelo anche qualcosa che da crudo non era stato congelato è uguale. Oppure magari cucino qualcosa che era già precotto e congelato e poi... oppure era congelato, insomma.»
+- **Read as (Claude):** (1) a pasto he cooks and freezes: do the stati go on the pasto? (2) cooling
+  makes resistant starch: is it in the model, or hardcoded (gnocchi)? (3) more stati per
+  ingredient, or none; (4) frozen before or after cooking: is there a difference?
+- **Checked:** (2) nothing in the code moves resistant starch: it is a fibre kind
+  (`core/food/kinds.ts` «resistant»), stored per cibo. His export 4 Dec: «Gnocchi di patate»,
+  «Gnocchi di patate freschi (Nonna Mia)», «Patate» carry the tag `fibreTypes = resistant_starch`
+  (v1); «Hummus» 0.6 g and «Pane grattugiato» 0.9 g carry an amount (an estimate). So his memory
+  is right: it is data, not a rule. (3) none is the default today; one per group, two groups.
+- **Searched (4 Dec, abstracts through a web search, full texts not opened):** cooling cooked
+  starch makes resistant starch: white rice 0.64 g/100 g fresh, 1.30 after 10 h at room
+  temperature, 1.65 after 24 h at 4 °C and reheated (Sonia et al. 2015, PubMed 26693746); chilled
+  and reheated potato meals 73–85 % more RS than fresh, in vitro (Proc Nutr Soc 2020 abstract);
+  repeated heating and cooling raises it in cereals, legumes, tubers (PubMed 19562607). No source
+  found for the freezer apart from the fridge. Freezing itself costs few vitamins ("minimal losses",
+  UC review; broccoli 60 days at −18 °C: the loss is from blanching, PubMed 17995854); USDA R6
+  has one row for freezing alone, «FRUITS, FROZEN» (vitamin C 70 %, folate 95 %, K 90 %).
+- **So, before or after cooking:** before, freezing changes almost nothing that is sourced (fruit's
+  vitamin C), and the cottura after it counts as from raw; after, it is a cooked food cooled, then
+  «scaldato»: the cooling is what makes resistant starch, in starchy gruppi. → Q-326.
+
+## 12. The third round (4 Dec, built from W-84 and Q-325 (a))
+Plan's head: **decided** (W-84's direction, Q-325 (a), Q-319 (a) for the text in place).
+**Built:** kit `StatoTiles` — no start tile (the start stays data in `StatiOf`), no bars, no number;
+every tile alike: its Tabler drawing faint behind the word (`Glyph` `stato`, table `stati` in
+`boards-tools/icons.json`, the build script reads it: lessato `soup`, al vapore `steam`, al forno
+`temperature`, in padella `egg-fried`, fritto `flame`, alla griglia `grill`, scaldato `microwave`,
+sbucciato `lemon`, senza osso `bone`), the fill to what is kept of the thing it changes most, border
+and voto in the voto's band; a tap that sets a stato shows its «cos'è» under the row (`InfoTile`
+`explain`: what it is, what it changes on this cibo per 100 g as bought, the source on a second
+tap). `preparazioniFor` → one key `parteEdibile`, `refuse` «sbucciato» or «senzaOsso» (meat, fish).
+Looks A–E removed with the strip (his «tutto» picked F; undo: revert). The fill needed three classes:
+`.k-box.bands .k-chip` paints every chip's ground in a box.
+**Seen** (`LIFEOS/review/2026-12-04/stato3/index.html`, `round3.mjs`, Patate on his 30 Nov): row 36 px,
+tiles 32 px, sideways at 360 and 320; «Al forno»: «Cambia, su 100 g come comprato: A −5 %, C −20 %,
+Folati −20 %». Page findings 11 a photo, the same shut and open (round 2: 12, the start tile gone).
+**Critic:** the page's sticky «Ripristina» foot covers the source line until he scrolls (the foot's,
+not the row's); patate al forno shows no water (Tabella C's «arrosto» 65 g is not in `yieldG` for
+tubers: oil added, §9); «Congelato» waits for Q-326.
+
+## 13. Q-326 (a) by his «yc» (4 Dec): «Raffreddato» built, then parked
+**Sources read** (Europe PMC abstracts; PubMed refuses scripts): Sonia et al. 2015 (PMID 26693746),
+white rice «0.64 g/100 g, 1.30 g/100 g, and 1.65 g/100 g» fresh, 10 h at room temperature, 24 h at
+4 °C then reheated; Raatz et al. 2016 (PMID 27132853) abstract: «chilled potatoes had more RS than
+either hot or reheated», no numbers — hot 3.00, chilled 4.27, reheated 3.45 g/100 g only as
+reported by others, basis not said, the paper not open; Yadav 2009 (PMID 19562607): three autoclave
+cycles, dry basis (legumes 4.18 → 8.16 %), not one cooling.
+**Built** (branch `stato-raffreddato`, ea605ad0, tested): a stato «dopo» multiplying the cibo's own
+`fibre_resistant` by a ratio (the basis cancels): rice ×2.58 (grains_refined), potatoes ×1.15
+(tubers), the reheated value, the lower; the gain leaves `carbs` for `fibre`, kcal −2 a gram (EU
+1169/2011 Annex XIV); only for a cibo bought cooked — a raw value is raw starch, and what cooking
+does to it is not sourced.
+**On his export (4 Dec, every tubers and grains cibo):** offered on 6 — Filone rustico, Gallette di
+mais, Pan bauletto, Pane grattugiato, Pane rustico, Sformato di patate — 5 of them breads, where
+rice's ratio does not apply; it changes 1 (Pane grattugiato, the only one with an amount, 0.9 g).
+Gnocchi and Patate start «crudo» and carry the tag, no amount; his rice and pasta are bought dry.
+So the premise of (a) fails on his data: parked, not in PR #470. → Q-327.
+
+## 14. W-86 (4 Dec): resistant starch from the starch; every combination; frozen vs cooled
+- **W-86** (4 Dec, chat; verbatim, whole): «Dipende dal tipo di carboidrato, perché solo gli amidi diventano resistant starch. Abbiamo già dei dati sulla percentuale di carboidrati che sono di quel livello qualitativo, quindi potremmo farlo. E tra l'altro quello influenza anche la sazietà, l'assorbimento e altre cose utili. Senti, non mi dispiacerebbe fare più ricerca su sta cosa per implementare la cosa del resistant starch, perché è molto positivo e dovrebbe impattare sui voti, perché è molto positiva come cosa. E poi ti chiederei di testare non solo i singoli ma anche tutte le varie combinazioni, se possibile, o impedire alcune che sono concettualmente impossibili. E se quello che ti dicevo prima ha senso, cioè congelato prima e dopo, se congelato quindi è diverso da raffreddato, immagino di sì, e poi riscaldato, che significa? Avrebbe senso? Forse no.»
+- **Read as (Claude):** (1) resistant starch from the cibo's **starch**, not its own RS amount; (2) more
+  research, and it should move the voto; (3) every combination tested, the impossible ones refused;
+  (4) frozen ≠ cooled? and «riscaldato» after it.
+- **Checked on his export (4 Dec):** starch = carbs − sugars (EU carbs exclude fibre) — all **15** of
+  his starchy cibi have both (Patate 17.5 g, Gnocchi 32.7, Ceci lessati 13.8, Pane rustico 36.3…).
+  So (1) works where the RS amount did not (1 of 15). **The voto already rises:** `core/food/score.ts`
+  judges fibre per 100 kcal and carbs per gram of fibre; RS counts as fibre (EU 1169 Annex I), so
+  moving grams from carbs to fibre lifts it with no new rule.
+- **Searched (4 Dec, abstracts and reviews; full texts not opened):** fridge vs freezer — cooked rice
+  stored at 4 °C retrogrades more than at −18 °C (crystallinity 12.1 → 17.2 % in 7 days, PMC13163673;
+  digestion rate −32 % at 4 °C vs −17 % frozen at −80 °C), and fast freezing at −18 °C «retards
+  retrogradation» (freezing-rates study); popular reports say the opposite — **so cooled ≠ frozen**,
+  ~~frozen makes less~~ **corrected in §16: the full text measuring RS itself finds the freezer higher**. Frozen **before** cooking makes none: RS3 forms only from cooked (gelatinised)
+  starch. **Reheated after cooling** is real (leftovers): potatoes chilled 4.27 → reheated 3.45 g/100 g,
+  above hot 3.00 (Raatz 2016, second-hand); rice reheated kept 1.65. Potatoes fresh 0.82 % → cooled
+  1.60 % (Englyst method, ileostomy study, via a review, PMC3823506). Pasta, bread: no primary number
+  found. **Voto:** RS lowers the glucose after a meal (meta-analysis, acute −0.65, 14 studies, BJN);
+  satiety and energy intake «inconsistent» (systematic review) — so no extra weight beyond fibre.
+- **Built now (no choice needed):** every combination the row allows tested — 405 (9 gruppi × 4
+  starts × with/without a parte edibile: 72 none, 234 single, 99 pairs; `states-combinations.test.ts`):
+  finite, non-negative, never more than bought (water aside), price and NOVA kept, the impossible
+  refused (no cottura on a cibo bought cooked; «scaldato» only on one). **It found a bug:** peeled then
+  cooked, the cottura's water was added per 100 g eaten to values per 100 g weighed (Patate: 1/0.83
+  too much), and the result hung on the tap order — `applyStati` now applies in his order (prima, then
+  the cottura) and scales the water by the share eaten.
+
+## 15. W-87, W-88 (4 Dec): the tag on raw cibi; factors shown and set in place; stati on pasti
+- **W-87** (4 Dec, chat; verbatim, whole): «Quindi attualmente abbiamo hardcodato le resistant starch anche in alimenti/ingredienti crudi solo perché io poi li preparavo sempre così. Allora vuol dire che dobbiamo riaggiustarli appositamente, o sbaglio?»
+- **Checked:** no amount was invented; «Patate», «Gnocchi di patate», «Gnocchi di patate freschi (Nonna
+  Mia)» carry v1's tag `fibreTypes = resistant_starch` and no kinds, so `macroKinds` (`kinds.ts`)
+  splits **all** their fibre as «resistant» (1.6, 1.3, 1.3 g) — the fibre's kinds shown
+  (`features/day/nutrients.ts`, `core/food/day.ts`); the voto uses the total fibre and the protein's
+  kinds only (`score.ts` 156–169), so it is not touched. Raw potato fibre is not that starch. Hummus
+  0.6 g and Pane grattugiato 0.9 g are estimates of the food as bought: kept. → Q-329.
+- **W-88** (4 Dec, chat; verbatim, whole): «Senti, però il problema è che nei pasti, quando creo i pasti e seleziono gli ingredienti, devo selezionare determinate cose. Nell'elenco degli ingredienti io devo poter settare anche i fattori di ogni singolo stato, cioè poterli modificare, perché dipendono, non me li puoi fare tu di volta in volta, devo poterli settare io, non possono essere nascosti. Quindi magari o con la selezione, quando seleziono in generale, mi si visualizzano su tutte le possibili tutti i nutrienti macro e micro. Mi si apre una piccola casella di percentuale in più o di fattore eccetera che riguarda quella singola cosa e mentre nella timeline è solo in visualizzazione o nei pasti è solo in visualizzazione, anzi nei pasti non si vedrebbe o sì, nei pasti magari è solo in visualizzazione e magari non in percentuale, ma in somma di qualcosa, non lo so, o magari semplicemente niente. Ecco, invece nell'elenco degli ingredienti mi comparirebbe una tabella che deve essere modificabile in place, quindi non è che mi compare tutta un'altra zona nuova per i fattori, ma proprio in place dove stanno già i numeri. Che dici? Richiederebbe tanto più spazio e disordinerebbe tutto? Spero di no, perché altrimenti dovremmo fare una zona apposita per tutti i fattori, il che magari potrebbe essere più semplice e più comodo, può essere. Però sarebbe ripetitivo perché magari poi dovremmo creare di nuovo tutte le tabelle apposite per ogni fattore e magari indicare a cosa si riferisce tramite gli stili, i colori, le icone, il che sarebbe ripetitivo perché ce l'abbiamo già da altre parti e vedremo anche il dinamismo di come cambiano le cose eccetera, quindi sarebbe più semplice immagino. E per quanto riguarda invece la questione dei pasti, raffreddato, riscaldato, congelato, cioè raffreddato in freezer o in frigo eccetera, queste cose riguardano anche i pasti, ma probabilmente anche altre cose, tipo alcuni pasti magari sono composti semplicemente da ingredienti crudi e io poi li cuocio o no, o magari evitiamo semplicemente perché potrei creare composizione, cioè pasti di elementi singoli cotti. Forse sarebbe più semplice consentire solo pochi stati ai pasti, ovvero quelli che riguardano la conservazione e non la cottura. Non saprei. Tu che dici?»
+- **Read as (Claude):** (1) every factor a stato applies visible and settable by him, never hidden;
+  (2) set in place, on the numbers of the ingredient list, not a zone apart (rule 03, rule 05);
+  view only in the pasto and the timeline; (3) a pasto takes only the stati of keeping (frigo,
+  freezer, scaldato), the cottura stays on each ingredient. → Q-330, then a round (a screen for doing).
+
+## 16. Q-328 (a): the numbers, from the full texts (4 Dec)
+- **Siminiuc et al. 2026, Foods 15:1472 (PMC13163673), full text read** (Englyst method, round-grain
+  white rice, per 100 g as eaten): fresh «approximately 1.78%»; 12 h at 20 °C «3.35%»; «Under
+  refrigeration conditions (4 °C), RS values remained within a relatively narrow range of approximately
+  2.96–3.37%» (24–120 h); «In the case of freezing (−18 °C), the highest RS values were recorded…
+  a maximum of 3.98% after 2160 h» (90 days). **Correction:** §14's «frozen makes less» came from
+  a search summary of crystallinity and digestion speed, not of RS; RS itself is higher frozen.
+- **Starch of the cooked food** (USDA SR Legacy, FDC API): rice, white, long-grain, cooked (168878):
+  carbs by difference 28.2 g, fibre 0.4 → starch + sugars 27.8 g; potatoes boiled, flesh (170440):
+  20.0 − 1.8 = 18.2 g.
+- **As a share of the starch** (the basis cancels; computed): rice fridge (3.17 − 1.78) / 27.8 =
+  **5.0 %** (Sonia 2015, 24 h at 4 °C and reheated: 1.01 / 27.8 = 3.6 %; band 3.6–5.0); rice freezer
+  (3.98 − 1.78) / 27.8 = **7.9 %** (90 days; 30–60 days lower, figure only); potatoes fridge 0.78 /
+  18.2 = **4.3 %** (fresh 0.82 → cooled 1.60, Englyst method via PMC3823506; Raatz 2016, second-hand,
+  3.00 → 4.27: 7.0 % if as eaten; band 4.3–7.0); potatoes freezer: no number — not offered.
+  Reheated after cooling: potatoes keep (3.45 − 3.00) / (4.27 − 3.00) = **35 %** of the gain (Raatz,
+  second-hand); rice keeps it (Sonia: reheated still +1.01 g).
+- **The rule:** gain = starch (carbs − sugars, as the values stand) × the share; carbs − gain, fibre
+  + gain, kcal − 2 × gain (EU 1169/2011 Annex XIV); `fibre_resistant` + gain only on a cibo that has
+  its fibre's kinds (they are grams: on one with none, a lone kind would claim all its fibre — W-87's
+  cause). Only after a cottura or on a cibo bought cooked (RS3 forms from cooked starch).
+
+## 17. His 4 Dec «valuta come va modificato il piano… uniformare… generalizzare» — the review
+- **His words** (4 Dec, chat; verbatim, whole): «Si, valuta come va modificato il piano e se va modificato qualcosa di quello che abbiamo già fatto, come le informazioni su come valutiamo, i design o determinate funzionalità. Dobbiamo capire se possiamo uniformare di più e generalizzare altri comportamenti che magari abbiamo tralasciato. secondo te?» (W-89)
+- **Read:** this proposal §3b («FD-09 and FD-95 become one rule»), FD-95 (one-collection delta, line
+  37) and `core/food/cooked.ts`, `kinds.ts`, `score.ts`, `judgements.ts` (the criteria's texts), his
+  export (kinds counted: partial only for fat, 7 cibi).
+- **One model — «come comprato → come mangiato»** (rule 01): an ordered chain, prima (parte edibile)
+  → cottura → conservazione (In frigo | In freezer) → Scaldato; each step a factor per value with a
+  sourced default and its band, his override in place (Q-330). Today four things say parts of it:
+  (1) FD-09's share — already a stato, its factor the cibo's own field; (2) the cottura stati —
+  derived from raw; (3) **FD-95 «Cotto»** — the cibo's *measured* cooked values and ratio, offered as
+  a second copy of every confezione («Lidl · Cotto») — **a twin of the cottura stato**; (4) the
+  conservation stati (§16). **Change to what is built:** FD-95 folds into the cottura: a cibo with
+  measured cooked values uses them as that cottura's factors (measured beats derived, MOD-12), and the
+  second copy of each confezione goes → Q-331.
+- **One pattern for a number he can override** (Q-330): a derived number shown with its source and
+  band, set in place where the number is — the stato's factor, and the same for any estimate.
+- **Compositions:** a stato on a pasto goes on each part (totals = parts); the same for any
+  composition (a pasto saved as a piatto).
+- **Come valutiamo:** the voto judges the food **as eaten** — after its stati; one sentence in its
+  intro; «Sazietà» and «Qualità dei carboidrati» read fibre, which now gains the resistant starch:
+  their texts say «fibra (amido resistente compreso)». No new criterion (satiety evidence mixed, §14).
+- **Kinds are grams** (Hummus 4.8 + 0.6 + 0.6 = 6.0 g of fibre): `macroKinds` splits by proportion,
+  so a partial set claims the whole macro; the remainder should go to «nessuno» — counted: fat on 7
+  cibi (Filone rustico 6.1 of 7.8 g…), none elsewhere. Small fix, decided (the fat-quality voto of
+  those 7 moves), undo by revert.
+- **Left for later, named:** food's water in the day's water (W-72 (3); the stati already compute it).
+- **The plan, revised (this change's order):** (1) his word on round 3 → #470 merged; (2) **one build
+  of the chain**: FD-95 folded (Q-331), In frigo / In freezer / Scaldato by §16, the kinds remainder,
+  the impossible combinations refused by one rule (`allowed`), all combinations tested; Come valutiamo's
+  and the stati's texts in the same slice; (3) Q-329's data repair (dry-run, his «migrate v2»); (4)
+  Q-330's round: the factor in place, the pasto's keeping row; (5) the picks saved (a migration).
+
+## 18. Q-331 (a) by his word (4 Dec): FD-95 folded, the old cooking removed — the coverage count
+- **W-90** (4 Dec, chat; verbatim, whole): «Sì, allora, semplicemente your call, nel senso che le cose deprecate che si riferivano alla cottura precedente vanno eliminate e bisogna applicare i nuovi stati, semplicemente questo. Quindi ok.»
+- **Doors into FD-95 (code, counted):** `core/food/cooked.ts`, `choices.ts`, `catalog.ts` (147, 735),
+  `app/(app)/oggi/day-brands.ts`, `features/day/details.ts`, `DayView.tsx`, `EntryRow.tsx`, `brands.ts`.
+- **His data (export 4 Dec):** 9 cibi carry `cooked.*` (19 fields each, no `cookedRatio`): Carote,
+  Patate, Broccoli surgelati, Cuori di carciofo surgelati, Cipolla, Zucchine fresche, Lamponi, Mirtilli,
+  Frutti di bosco surgelati; 10 riga values `cooked = 1`. **None is measured:** each source is the raw
+  value × one USDA R6 row, named — «BLD, DRAIND» (Carote), «POTATOES, BOI» (Patate), «VEG, OTHER, CKD»
+  (Broccoli, Carciofi) → lessato; «VEG, OTHER, ST» (Zucchine) → al vapore; «VEG, ROOTS, SAU» (Cipolla)
+  → in padella; «FRUITS, FRESH…» (the berries: the row read whole at the fold).
+- **So the fold loses nothing:** each becomes that cibo's own factors for its cottura (finer than the
+  gruppo's median — Q-330's override, per cibo); each `cooked = 1` riga gets that cottura; then the
+  `cooked.*` fields, the «· Cotto» copies and `cooked.ts` go (a data migration: dry-run, his «migrate v2»).
+
+## 19. His word on round 3 (4 Dec)
+- **W-91** (4 Dec, chat; verbatim, whole): «round 3 ok, yc go on». Round 3's look approved
+  (`stato3/index.html`); #470 marked ready and auto-merged (rule 6); the chain build (§17's order, step 2) starts.
+
+## Questions — none open in this change.

@@ -31,6 +31,8 @@ import {
   brandTint,
 } from "@lifeos/kit";
 import { disusedChips, disusedFilter } from "@/core/catalog/disused";
+import { useStatiRows } from "./stati-row";
+import type { Brands } from "./brands";
 import { LINE_TYPES, rankNow, thingFacts, type Thing } from "@/core/things/things";
 import { mealPlan } from "@/features/box/meal";
 import {
@@ -52,29 +54,9 @@ import type { Details } from "./details";
 import { STATUS_LABEL, type Status } from "./filter";
 import { stepServings, typedServings } from "./servings";
 
-/** Each cibo's marche and their packs, by cibo id (Q-238 (a)): a line's drop-down. */
 type Score = NonNullable<BoxEntry["score"]>;
 
-export type Brands = Readonly<
-  Record<
-    string,
-    {
-      /**
-       * The cibo has its values cooked (FD-95): each choice offered cooked too, with the cibo's
-       * cooked voto and its cooked/raw weight ratio, when known.
-       */
-      cooked?: { ratio?: number; score?: Score };
-      marche: readonly {
-        id: string;
-        name: string;
-        /** Its voto per 100 kcal, as its box in the Elenco (Q-292 (a)). */
-        score?: NonNullable<BoxEntry["score"]>;
-        /** Each confezione with its price in cents and its size, when known. */
-        packs: readonly { id: string; name: string; cents?: number; size?: number }[];
-      }[];
-    }
-  >
->;
+export type { Brands } from "./brands";
 
 export type RowIntent = "done" | "skipped" | "planned" | "remove";
 
@@ -191,7 +173,7 @@ export function EntryRow({
     const e = l.edit;
     const b = e?.item ? brands[e.item] : undefined;
     const ms = b?.marche ?? [];
-    if (!e?.item || !onBrand || (ms.length === 0 && !b?.cooked)) return {};
+    if (!e?.item || !onBrand || (ms.length === 0 && !b?.cooked && !b?.stati)) return {};
     const cibo = e.item;
     // «product|pack|c», «c» when eaten cooked (FD-95)
     const pick = (p: string | null, f: string | null, c = false) =>
@@ -209,7 +191,8 @@ export function EntryRow({
       cents?: number,
       perKg: number | null = null,
     ): ChoiceOption[] =>
-      [false, ...(b?.cooked ? [true] : [])].map((c) => {
+      // with its stati (change 2026-12-04-stato §3b) the «Cotto ·» twins go
+      [false, ...(b?.cooked && !b.stati ? [true] : [])].map((c) => {
         const kg = !c
           ? perKg
           : perKg !== null && b?.cooked?.ratio
@@ -262,6 +245,7 @@ export function EntryRow({
         label: food.meal.ingredients.brand(l.label),
         value,
         options,
+        ...(b?.stati ? { stati: statiRow(e.id, l.label, b.stati) } : {}),
         sorts: [
           { key: "voto", label: food.meal.ingredients.brandSorts.voto },
           { key: "perKg", label: food.meal.ingredients.brandSorts.perKg, way: "up" },
@@ -281,6 +265,8 @@ export function EntryRow({
       },
     };
   };
+  // each riga's stati, held here for the round (change 2026-12-04-stato §3b): not saved yet
+  const statiRow = useStatiRows();
   // the clock under the voce, opened from the rail's time (his §244)
   const [timing, setTiming] = useState(false);
   // the rail, the same on both boxes: its mode, and a tap on its time opens the clock (VIS-60)

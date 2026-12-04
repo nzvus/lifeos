@@ -12493,3 +12493,52 @@ button.k-ring-sq > .k-num {
   opacity: 0.45;
   filter: saturate(0.3);
 }
+
+/* a riga's stati (change 2026-12-04-stato §3b, round 3 — his W-84 on look F): under its marca ·
+   confezione tiles; every tile alike: its drawing faint behind the word, the ground filled to what
+   is kept of the thing it changes most (--kept, in that thing's colour --tone), the border and the
+   voto in the voto's band (--vtone) */
+.k-statorow {
+  padding-block: 2px;
+}
+/* three classes: `.k-box.bands .k-chip` (a box's own chip ground) must not cover the fill */
+.k-statorow > .k-stato.k-hchip {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding-inline: 10px;
+  border-color: var(--vtone, var(--line));
+  background-image: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--tone, transparent) 28%, transparent) var(--kept, 0%),
+    transparent var(--kept, 0%)
+  );
+}
+.k-statodraw {
+  position: absolute;
+  inset-block: 0;
+  right: -4px;
+  z-index: -1;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  opacity: 0.22;
+  pointer-events: none;
+}
+.k-statoname {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+/* the cibo's voto with this stato (W-83 (1)) */
+.k-statovoto {
+  color: var(--vtone, var(--muted));
+  font-variant-numeric: tabular-nums;
+}
+/* on: the marca tile's own «on» (outlined in ink, a faint ground), so its marks stay seen */
+.k-stato.k-hchip.on {
+  border-color: var(--ink);
+  background-color: color-mix(in oklab, var(--ink) 12%, transparent);
+  color: var(--ink);
+  box-shadow: none;
+}
