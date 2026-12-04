@@ -27,7 +27,8 @@
    first (Q-312), a pair per family: preferito and disusato (W-79).
    - [x] the round drawn and shown (proposal §4, 4 Dec): 8 families on his rows at 360, the
      hand's two tiles; asked Q-313 (the rule by use), Q-314 (the pair). **Places:** none built.
-   - [ ] after his word: the mark as a kit piece on the row (the Elenco, the add, a choice),
+   - [ ] his «yc» 4 Dec → Q-313 (a) the 5 most used per type, Q-314 (a) family H and the two
+     tiles (W-81): the mark as a kit piece on the row (the Elenco, the add, a choice),
      the two tiles on the open box, «preferito» in `core/catalog/disused.ts` by Q-313's answer.
 4. [x] Q-302 (a), the code (proposal §5, 4 Dec): a new riga and a pasto's new ingredient start
    on the marca · confezione he used most (`core/food/usual-brand.ts`; tests citing Q-302,
