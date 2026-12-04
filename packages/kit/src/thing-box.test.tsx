@@ -60,7 +60,8 @@ describe("ShutBox and SHUT_ROW (PAT-109, PAT-110 the rows: one shut row for the 
     score: {
       value: 70,
       label: "buono",
-      parts: [{ key: "x", label: "Densità", value: 70, weight: 1 }],
+      parts: [{ key: "density", name: "Densità", score: 70, weight: 1 }],
+      missing: [],
     },
   };
   // the classes a box draws, in order: what the eye sees (the title's button is the place's tap)
