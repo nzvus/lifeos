@@ -373,6 +373,83 @@ start page's schede, a sessione's «Aggiungi esercizio», a scheda's composer) s
 last on 20 Oct) is not disusata though he has not trained it in 45 days — the rule's «≤ 2
 uses»: right by Q-300 (a), and his hand will set it (W-80).
 
+## §7 The marks built — a preferito's star, a disusato's dimmed row (4 Dec, `ap`, the third run)
+**Reading list (searched, all read):** §3 (W-78, W-79, W-80), §4 (the round, its critic pass),
+BACKLOG Q-312, Q-313, Q-314 whole with W-81 (his «yc»); `one-collection/delta.md` MOD-66, MOD-67,
+PAT-110; `add/delta.md` (the word «preferito», ACT-50); design.md rules 3, 4, 6, VIS-20, VIS-21,
+VIS-22; the round's photos `preferiti/fam-h-360.png`, `h-cibi-360.png`, `h-pasti-360.png`,
+`h-esercizi-360.png` and its drawing `round.mjs` (family H's CSS); kit `Box.tsx` (the head, the
+icon tile), `ThingBox.tsx` (`SHUT_ROW`, `ShutBox`), `Glyph.tsx` (`k-tool`), `kit.css`
+(`.k-shape`, `.k-lead`, `.k-artclip`), `collection.ts` (`FAV`, `compareOn`); `core/things/
+things.ts` (`rankNow`, `thingFacts`); `features/library/Library.tsx` (`row`), `route-box.tsx`,
+`shelves.tsx`, `add-things.ts`; memories `build-against-the-round-photo`,
+`kit-css-change-checklist`, `kit-shots-noise`, `photograph-every-piece`.
+
+**The lines it rests on.** Q-313 (a): «the 5 most used of each type in the last 28 days (by
+the days he logged it, 2 at least…)… the all-time count breaks the tie». Q-314 (a): «family H —
+a star on the icon's free corner for the preferito, the row dimmed (its voto still in colour)
+for the disusato». His W-78: «una cosa che non occupi spazio, una cosa sopra il design
+attuale». design.md 6: «A build of a design he approved is first measured against the approved
+round's photo… every piece's box from the DOM against the round's edges». design.md 3: «yc…
+covers only the parts drawn in those photos».
+
+**Built** (tasks.md 3b, with its Places): the rule `core/catalog/disused.ts` (`PREFERRED` =
+5 · 28 days · 2 days at least, `preferredIds`, `preferredFrom`; a `Life` says the days of the
+window, a cibo's marche joined, never counted twice); the days ride on the reads there are
+(`recentDays`: one more column on the cibi's lines read, on `readItemUses`, on `readExercises`'
+own select) — `/oggi` 39, `/cibo/elenco` 19, `/corpo/elenco` 6 reads, as before;
+`core/food/disused.ts` `preferredFood`; the kit `Box` entry's `mark` (`fav`: `.k-favmark`, the
+kit's own star «Preferito» on the icon tile's corner; `away`: the shut row dimmed) with its
+word for a screen reader; the rows of the Elenco's five lists and of the add carry it
+(`thingMark`); the gallery's `#collezione` shows both, its two CI photos rewritten (the other
+sections pass as they were).
+
+**Measured against the round's photo, 360** (`LIFEOS/review/2026-12-04/disusati-corpo/`:
+`mark.mjs`, `build-h-360.png`; the round's `h-*-360.png`): the star's box 15 × 15 at 31, 1 of
+its row's box, as the round drew it, at 360 and 320 and on every list; rows 56 and 46 px high,
+as today. Pixel by pixel: **cibi, 0 pixels differ** from the round's photo; pasti differ only
+by the fifth star («Gnocchi al tonno»: Q-313 (a) came after the round) and below the last row
+(the page's bar); esercizi only in the band (the chip «Disusati», §6). Two differences found
+and fixed on the way: the star first sat on the row's right edge (the icon tile is not the
+row's anchor), then under the corner drawing's layer (it is now beside the tile, over it).
+**Who carries the star, against a count made apart from the app** (`fav.py` on his export,
+today 4 Dec): cibi Latte, Creatina, Pesto, Cipolla, Cioccolato fondente 50 % · pasti Porridge,
+Preworkout Savoiardi, Merluzzo, Gnocchi alla sorrentina, Gnocchi al tonno · esercizi Hanging
+folded legs raises, Upper abdominal machine, Cable biceps curl, Cable triceps pushdown, Incline
+db press · schede Pull, Push · percorsi none — the same rows on the screen, all five lists.
+Q-313's own line named «Crema di nocciole» fifth among the cibi and «Casa-Uni» among the
+percorsi: counted on 30 Nov; by 4 Dec, with no day logged after the export, the window moved
+(Casa-Uni: one day left of the 28). `ui-check` at 390: the same totals as before the marks (567
+targets, 25 under 44 px, 143 shapes); at 320 on the five lists: only the head's own 36 px tiles,
+none from a mark. **Not seen:** production; his phone.
+
+**Decided by Claude (cheap; undo: revert the commit):** (1) *the window* is the last 28 days
+with today among them; (2) *assunzioni count among the cibi* (Q-313's own five name Creatina);
+(3) *the order is not touched*: a preferito by use is already at the head under «Uso», and
+under «Nome», «Voto», «Kcal» the key he tapped wins — «first in every list» (Q-312 (a)) is
+kept for the ones his hand sets (MOD-67, W-80's column), where an order of his own exists; no
+photo of the round drew an order (design.md 3); undo: give the row its `fav` place in
+`collectionRows`; (4) *the dock's pins* give no star yet: the Elenco does not read them (§1's
+critic point 4), and W-80's column is where his hand will live — one truth then, not a star in
+the add and none in the Elenco; (5) *a disusato's box open* reads at full strength, only the
+shut row is dimmed; the star shows where the icon tile shows (shut, in the Elenco); (6) *a
+marca · confezione choice* carries no mark: tasks.md 2 dropped their «disusato», counted.
+
+**Critic pass (design.md rule 6), each with its resolution:** (1) under «Uso ↓» the first rows
+of a list are its preferiti, so the star repeats the order there (rule 03) — named in the
+round, his Q-313 (a) took it; the star earns its place under the other keys and in a search;
+left; (2) nine esercizi are level for the last three places (6 days, 20 sessions ever each; `fav.py`):
+the name breaks it, so «Cable biceps curl», «Cable triceps pushdown» and «Incline db press»
+have the star and the six others do not — Q-313 (a)'s named limit
+(«in the gym his hand counts more»): W-80; (3) a dimmed row says «disusato» by look alone; its
+word is the chip's and, for a screen reader, in the row (VIS-20) — fixed: the word added;
+(4) the star's reason («by use») is said nowhere — left: the «n volte» tile beside it is the
+reason; (5) the numbers 5 · 28 · 2 and 30 · 2 · 60 cannot be set by him yet → Q-315.
+
+**Not built, and why:** *his hand* — the two tiles on the open box (star · struck eye, the
+round's `hand-360.png`) need W-80's column: with task 5's migration, its own PR. *The numbers
+in Impostazioni* — Q-315.
+
 ## Not in this change (yet)
 Q-302 (a) the gaps' migration (its own §, his «migrate v2»); the delete list (his numbers).
 

@@ -40,9 +40,18 @@
      oggetti… anche riguardo il corpo»), Q-310 (a), W-65's keep as its twin. (c) taken off his
      screen: the disusati rows of the three first lists (45 esercizi, 6 schede, 2 percorsi on
      his export), under the chip and the search; `use-sort.ts` (dead).
-   - [ ] his «yc» 4 Dec → Q-313 (a) the 5 most used per type, Q-314 (a) family H and the two
-     tiles (W-81): the mark as a kit piece on the row (the Elenco, the add, a choice),
-     the two tiles on the open box, «preferito» in `core/catalog/disused.ts` by Q-313's answer.
+   - [x] his «yc» 4 Dec → Q-313 (a), Q-314 (a) (W-81), built 4 Dec (proposal §7): «preferito»
+     by use in `core/catalog/disused.ts` (tests citing MOD-20, Q-313), the mark on the kit
+     `Box` entry (tests citing PAT-110, VIS-20), measured against the round's photo.
+     **Places:** (a) every row of his things in a list — the Elenco's Ingredienti, Assunzioni,
+     Pasti salvati, Esercizi (`Library.tsx` `row`): built; its Schede (`shelves.tsx`) and
+     Percorsi (`route-box.tsx`): built; the add on Oggi and a riga's add (`add-things.ts`, one
+     list of things): built; a marca · confezione choice (`ChoiceList`): no mark, tasks.md 2
+     dropped their «disusato»; the dock (PAT-99, its own rule): unchanged; the gym's lists and
+     the old pages (W-34, W-42): untouched. (b) his answers: W-78, W-79, Q-313 (a), Q-314 (a).
+     (c) taken off his screen: nothing.
+   - [ ] his hand (W-80): the two tiles on the open box — with task 3c's column (task 5's
+     migration); the numbers in Impostazioni — Q-315.
 4. [x] Q-302 (a), the code (proposal §5, 4 Dec): a new riga and a pasto's new ingredient start
    on the marca · confezione he used most (`core/food/usual-brand.ts`; tests citing Q-302,
    PAT-111, MOD-51). **Places:** every door a new riga comes in by — a cibo or an assunzione

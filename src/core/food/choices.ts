@@ -124,6 +124,8 @@ export type UseRow = {
   /** Its uses ever and the newest's day, whatever the window `uses` counts. */
   all?: number;
   last?: string | null;
+  /** The days of the preferito's window he logged it on (MOD-20). */
+  days?: string[] | null;
 };
 
 export const USE_DAYS = 90;
@@ -136,6 +138,7 @@ const lived = (i: ItemRow, u: UseRow | undefined): { life?: Life } =>
           uses: u?.all ?? u?.uses ?? 0,
           last: u?.last ?? null,
           made: formatDate(i.createdAt),
+          recent: u?.days ?? [],
         },
       }
     : {};

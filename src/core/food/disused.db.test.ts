@@ -4,7 +4,7 @@ import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { readFoodChoices, readRecipeChoices } from "./catalog";
-import { disusedFood } from "./disused";
+import { disusedFood, preferredFood } from "./disused";
 
 /** A thing's life read with its uses (MOD-20 «disusato», Q-300 (a)): no read of its own. */
 describe("a cibo's and a pasto's life rides on the read of their uses (MOD-20)", () => {
@@ -100,12 +100,29 @@ describe("a cibo's and a pasto's life rides on the read of their uses (MOD-20)",
       foods.find((f) => f.name === name && f.brand === brand)!;
     // 30 days: 20 Nov, 1 Dec, 3 Dec
     expect(of("Avena").uses).toBe(3);
-    expect(of("Avena").life).toEqual({ uses: 5, last: "2026-12-03", made: "2026-09-29" });
+    // its days in the preferito's window (from 7 Nov), read with the same rows
+    const recent = ["2026-11-20", "2026-12-01", "2026-12-03"];
+    expect(of("Avena").life).toEqual({
+      uses: 5,
+      last: "2026-12-03",
+      made: "2026-09-29",
+      recent,
+    });
     // used only before the window: as never used there (no quantity, no recent), yet alive
     const lidl = of("Tahina", "Lidl");
     expect([lidl.uses, lidl.lastQty, lidl.recent]).toEqual([0, null, undefined]);
-    expect(lidl.life).toEqual({ uses: 1, last: "2026-09-29", made: "2026-09-29" });
-    expect(of("Cumino").life).toEqual({ uses: 0, last: null, made: "2026-09-29" });
+    expect(lidl.life).toEqual({
+      uses: 1,
+      last: "2026-09-29",
+      made: "2026-09-29",
+      recent: [],
+    });
+    expect(of("Cumino").life).toEqual({
+      uses: 0,
+      last: null,
+      made: "2026-09-29",
+      recent: [],
+    });
   });
 
   it("disusati on 4 Dec: the rare and the never used, not the new, not a pasto's part", async () => {
@@ -113,7 +130,16 @@ describe("a cibo's and a pasto's life rides on the read of their uses (MOD-20)",
     const recipes = await readRecipeChoices(db, a, TODAY, foods, 30);
     const porridge = recipes.find((r) => r.name === "Porridge")!;
     expect(porridge.uses).toBe(3);
-    expect(porridge.life).toEqual({ uses: 5, last: "2026-12-03", made: "2026-09-29" });
+    expect(porridge.life).toEqual({
+      uses: 5,
+      last: "2026-12-03",
+      made: "2026-09-29",
+      recent: ["2026-11-20", "2026-12-01", "2026-12-03"],
+    });
+    // his preferiti by use (Q-313 (a)): logged on two days or more of the last 28
+    expect(preferredFood(foods, recipes)).toEqual(
+      new Set([ids["Avena"], "recipe:" + ids["Porridge"]]),
+    );
     // Tahina: once, 66 days ago · GP melone: never logged · Cumino: never used but GP melone's
     // part (W-65) · Zenzero: never used, made 14 days ago
     expect(disusedFood(foods, recipes, TODAY)).toEqual(

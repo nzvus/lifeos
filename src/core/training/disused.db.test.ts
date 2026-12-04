@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { disusedIds } from "../catalog/disused";
+import { disusedIds, preferredIds } from "../catalog/disused";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
@@ -106,6 +106,14 @@ describe("an esercizio's, a scheda's, a percorso's life rides on its own read (M
     expect(life("Plank")).toEqual({ uses: 0, last: null, made: "2026-10-02" });
     expect(life("Squat")).toEqual({ uses: 0, last: null, made: "2026-10-02" });
     expect((await readExercises(db, b))[0]!.life.uses).toBe(1);
+    // a list's reader gives the day: the preferito's days ride on the same read
+    const listed = await readExercises(db, a, TODAY);
+    expect(listed.find((x) => x.name === "Pulley row")!.life.recent).toEqual([
+      "2026-11-20",
+      "2026-11-25",
+      "2026-11-30",
+    ]);
+    expect([...preferredIds(listed)]).toEqual([ids["Pulley row"]]);
   });
 
   it("a scheda's 90 days stay as they were; its life counts every session", async () => {
@@ -113,7 +121,14 @@ describe("an esercizio's, a scheda's, a percorso's life rides on its own read (M
     const pull = routines.find((r) => r.name === "Pull")!;
     // five sessions ever (the loose one too), four in the 90 days
     expect(pull.uses).toBe(4);
-    expect(pull.life).toEqual({ uses: 5, last: "2026-11-30", made: "2026-10-02" });
+    expect(pull.life).toEqual({
+      uses: 5,
+      last: "2026-11-30",
+      made: "2026-10-02",
+      // its days in the preferito's window: two sessions on 30 Nov are one day
+      recent: ["2026-11-20", "2026-11-25", "2026-11-30"],
+    });
+    expect([...preferredIds(routines)]).toEqual([pull.id]);
     expect(routines.find((r) => r.name === "Lower")!.life.uses).toBe(0);
   });
 
@@ -122,6 +137,10 @@ describe("an esercizio's, a scheda's, a percorso's life rides on its own read (M
     const casa = routes.find((r) => r.name === "Casa-Uni")!;
     expect(casa.uses).toBe(1);
     expect(casa.life).toEqual({ uses: 2, last: "2026-11-30", made: "2026-10-02" });
+    const listed = await readRoutes(db, a, "2026-09-05", TODAY);
+    expect(listed.find((r) => r.name === "Casa-Uni")!.life.recent).toEqual([
+      "2026-11-30",
+    ]);
     expect([...disusedIds(routes, TODAY)]).toEqual([ids["Casa-Comitato"]]);
     expect(await readRoutes(db, b, "2026-09-05")).toEqual([]);
   });

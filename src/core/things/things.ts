@@ -45,6 +45,8 @@ export type Thing = {
   uses: { day: IsoDate; minute: number }[];
   /** He hardly uses it (MOD-20): set apart in a collection, never written. */
   disused?: true;
+  /** One of his preferiti by use (MOD-20, Q-313 (a)): a star on its row. */
+  fav?: true;
 };
 
 export const itemKey = (id: string) => "item:" + id;
@@ -57,6 +59,7 @@ export function buildThings(input: {
     name: string;
     type: Exclude<ThingType, "kind">;
     disused?: true;
+    fav?: true;
   }[];
   kinds: readonly { key: string; name: string }[];
   uses: readonly Use[];
@@ -76,6 +79,7 @@ export function buildThings(input: {
       name: i.name,
       uses: newest(itemKey(i.id)),
       ...(i.disused ? { disused: true as const } : {}),
+      ...(i.fav ? { fav: true as const } : {}),
     })),
     ...input.kinds.map((k) => ({
       key: kindKey(k.key),

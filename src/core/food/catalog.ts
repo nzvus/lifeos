@@ -8,7 +8,7 @@
  */
 import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { itemValues } from "../catalog/item-values";
-import { lifeFrom, readItemUses } from "../catalog/uses";
+import { lifeFrom, readItemUses, recentDays } from "../catalog/uses";
 import type { Db } from "../db/db";
 import {
   catalogItems,
@@ -157,6 +157,8 @@ export async function readFoodChoices(
         uses: sql<number>`(count(*) filter (where ${recently}))::int`,
         all: sql<number>`count(*)::int`,
         last: sql<string | null>`max(${entries.day})::text`,
+        // the days of the preferito's window he logged it on (MOD-20, Q-313 (a))
+        days: recentDays(today),
         lastQty: sql<
           string | null
         >`(array_agg(${entryLines.quantity}::text ${newestFirst}) filter (where ${recently}))[1]`,
@@ -204,6 +206,7 @@ export async function readFoodChoices(
       uses: 0,
       all: 0,
       last: null,
+      days: null,
       lastQty: all.qty[0] ?? null,
       recent: recentUses(all.qty, all.at, clock, roleBounds),
     });
@@ -478,7 +481,7 @@ export async function readRecipeChoices(
       .from(catalogParts)
       .where(and(ownedBy(catalogParts, owner), inArray(catalogParts.itemId, ids))),
     // the uses in the window; its whole life on the same read (MOD-20 «disusato»)
-    readItemUses(db, owner, "meal", ids, addDays(today, -days)),
+    readItemUses(db, owner, "meal", ids, addDays(today, -days), { today }),
     db
       .select({
         itemId: catalogValues.itemId,

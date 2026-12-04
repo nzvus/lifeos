@@ -127,7 +127,13 @@ export async function createRoute(
 }
 
 /** The owner's live routes, most used in the last 90 days first. */
-export async function readRoutes(db: Db, owner: Owner, since: IsoDate): Promise<Route[]> {
+export async function readRoutes(
+  db: Db,
+  owner: Owner,
+  since: IsoDate,
+  /** Given, each life says the days of the preferito's window too (a list's reader). */
+  today?: IsoDate,
+): Promise<Route[]> {
   const items = await db
     .select({
       id: catalogItems.id,
@@ -149,7 +155,10 @@ export async function readRoutes(db: Db, owner: Owner, since: IsoDate): Promise<
     itemValues(db, owner, ids),
     // the tragitti from `since`, previsti too as before; its whole life on the same read
     // (MOD-20 «disusato»)
-    readItemUses(db, owner, "trip", ids, since, false),
+    readItemUses(db, owner, "trip", ids, since, {
+      done: false,
+      ...(today ? { today } : {}),
+    }),
   ]);
   const v = (id: string, f: string) => vals.find((x) => x.itemId === id && x.field === f);
   const n = (id: string, f: string) => {

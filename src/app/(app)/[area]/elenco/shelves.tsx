@@ -13,7 +13,8 @@ import { ShelfList } from "@/features/library/ShelfList";
 import { planBox } from "@/features/box/plan";
 import { readNotTwins } from "@/core/account/not-twins";
 import { disusedTraining, readExercises, readRoutines } from "@/core/training";
-import { disusedIds } from "@/core/catalog/disused";
+import { common } from "@/i18n/common";
+import { disusedIds, markedBy, preferredIds, thingMark } from "@/core/catalog/disused";
 import { training } from "@/i18n/training";
 import { readFoodChoices } from "@/core/food/catalog";
 import { exerciseTwins, twinPairs } from "@/features/library/twins";
@@ -122,16 +123,20 @@ export async function AreaShelves({
     body = (
       <Routines
         routines={routines}
-        // what he hardly trains, under «Disusati» (MOD-20, W-78)
-        away={disusedTraining(exercises, routines, today)}
+        // what he hardly trains, under «Disusati»; his five most trained, a star (MOD-20, W-78)
+        marked={markedBy(
+          disusedTraining(exercises, routines, today),
+          preferredIds(routines),
+        )}
       />
     );
   } else if (shelf === "percorsi") {
-    const routes = await readRoutes(db, owner, addDays(today, -90));
+    const routes = await readRoutes(db, owner, addDays(today, -90), today);
     body = (
       <RouteShelf
         routes={routes}
         away={[...disusedIds(routes, today)]}
+        favs={[...preferredIds(routes)]}
         server={VERB_SERVER}
       />
     );
@@ -247,11 +252,11 @@ function Pantry({ foods }: { foods: PantryFood[] }) {
 /** «Schede» (PAT-43, PAT-11; change 2026-11-07-exercise-scheda): the most used first. */
 function Routines({
   routines,
-  away,
+  marked,
 }: {
   routines: Awaited<ReturnType<typeof readRoutines>>;
-  /** The ids of the disusate (MOD-20). */
-  away: ReadonlySet<string>;
+  /** Each scheda's flags: disusata, or one of his preferiti (MOD-20). */
+  marked: ReturnType<typeof markedBy>;
 }) {
   const w = training.routine;
   return (
@@ -263,7 +268,7 @@ function Routines({
         key: r.id,
         name: r.name,
         uses: r.uses,
-        ...(away.has(r.id) ? { disused: true as const } : {}),
+        ...marked(r.id),
         // found by its esercizi too
         also: r.exercises.map((x) => x.name).join(" "),
         node: (
@@ -281,6 +286,7 @@ function Routines({
               // «n volte in 90 giorni»); its esercizi are the row it opens to
               value: F.plural(r.uses, "volta", "volte"),
               href: "/corpo/scheda/" + r.id,
+              ...thingMark(marked(r.id), common.list.mark),
             }}
           />
         ),

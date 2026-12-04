@@ -5,7 +5,9 @@
  * (PAT-13, PAT-21). «+» still opens the old page: adding is redone whole in step 5 (his W-26).
  */
 import { useObjectVerbs, type VerbServer } from "@/features/objects/use-object-verbs";
+import { markedBy, thingMark } from "@/core/catalog/disused";
 import { catalogType } from "@/core/kinds/catalog";
+import { common } from "@/i18n/common";
 import { pageVerbs } from "@/features/objects/present";
 import { RoutePlanBox, type RouteRow } from "./route-box";
 import { ShelfList } from "./ShelfList";
@@ -16,15 +18,19 @@ const NEW = "/corpo/percorso/nuovo";
 export function RouteShelf({
   routes,
   away = [],
+  favs = [],
   server,
 }: {
   routes: readonly RouteRow[];
   /** The ids of the disusati (MOD-20, W-78): under «Disusati», found by their name. */
   away?: readonly string[];
+  /** The ids of his preferiti by use (Q-313 (a)): a star on the row. */
+  favs?: readonly string[];
   /** The verbs' server side (server actions from the page). */
   server: VerbServer;
 }) {
   const verbs = useObjectVerbs(server);
+  const marked = markedBy(new Set(away), new Set(favs));
   return (
     <>
       <ShelfList
@@ -35,10 +41,11 @@ export function RouteShelf({
           key: r.id,
           name: r.name,
           uses: r.uses,
-          ...(away.includes(r.id) ? { disused: true as const } : {}),
+          ...marked(r.id),
           node: (
             <RoutePlanBox
               r={r}
+              mark={thingMark(marked(r.id), common.list.mark)}
               actions={verbs.actions(
                 {
                   type: TYPE.key,

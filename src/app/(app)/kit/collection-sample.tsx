@@ -1,7 +1,8 @@
 "use client";
 /**
  * The collection in the gallery (PAT-110): the head, one band (the types, a thin line, the sort
- * keys, «Uso ↓» on), then 12 rows — ten, then «+2»; a long name at 320. Another shows the
+ * keys, «Uso ↓» on), then 12 rows — ten, then «+2»; a long name at 320; the first row a
+ * preferito (its star), the tenth a disusato (dimmed): a row's two marks (Q-314 (a)). Another shows the
  * preset «Adesso» with a tap per row (the add), two chips on (one type, «In casa»).
  */
 import { Box, Collection, type BoxEntry, type CollectionItem } from "@lifeos/kit";
@@ -44,6 +45,11 @@ const ROWS: CollectionItem[] = THINGS.map(([name, type, uses, kcal, chips], i) =
     of: { kind: "meal" },
     title: name,
     value: kcal + " kcal",
+    ...(i === 0
+      ? { mark: "fav" as const, markLabel: "preferito" }
+      : i === 9
+        ? { mark: "away" as const, markLabel: "disusato" }
+        : {}),
   };
   return {
     id: String(i),

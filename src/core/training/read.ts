@@ -23,7 +23,7 @@ import {
 } from "../engines/training";
 import { addDays, type IsoDate } from "../engines/time";
 import type { Life } from "../catalog/disused";
-import { lifeFrom, readItemUses } from "../catalog/uses";
+import { lifeFrom, readItemUses, recentDays } from "../catalog/uses";
 import { ownedBy, type Owner } from "../identity/owner";
 import { ALIASES } from "../catalog/merge";
 
@@ -70,7 +70,12 @@ const numOf = (n: string | null | undefined) =>
   n === null || n === undefined ? null : Number(n);
 
 /** The owner's live exercises with what gym mode needs of them, by name. */
-export async function readExercises(db: Db, owner: Owner): Promise<ExerciseChoice[]> {
+export async function readExercises(
+  db: Db,
+  owner: Owner,
+  /** Given, each life says the days of the preferito's window too (a list's reader). */
+  today?: IsoDate,
+): Promise<ExerciseChoice[]> {
   // its whole life rides on this read (MOD-20 «disusato», W-78): a session it was trained in is
   // a done one with a work set, as its log counts them (`readExerciseLog`)
   const lived = db
@@ -78,6 +83,7 @@ export async function readExercises(db: Db, owner: Owner): Promise<ExerciseChoic
       itemId: entries.itemId,
       uses: sql<number>`count(*)::int`.as("life_uses"),
       last: sql<string | null>`max(${entries.day})::text`.as("life_last"),
+      ...(today ? { recent: recentDays(today).as("life_recent") } : {}),
     })
     .from(entries)
     .where(
@@ -109,6 +115,7 @@ export async function readExercises(db: Db, owner: Owner): Promise<ExerciseChoic
       createdAt: catalogItems.createdAt,
       uses: lived.uses,
       last: lived.last,
+      ...(lived.recent ? { recent: lived.recent } : {}),
     })
     .from(catalogItems)
     .leftJoin(lived, eq(lived.itemId, catalogItems.id))
@@ -176,7 +183,14 @@ export async function readExercises(db: Db, owner: Owner): Promise<ExerciseChoic
       guide: v(i.id, "guide")?.text?.trim() || null,
       // The names of exercises merged into it («Unisci»): the search finds it by them too.
       aliases: (v(i.id, ALIASES)?.text ?? "").split("\n").filter(Boolean),
-      life: lifeFrom({ all: i.uses ?? 0, last: i.last }, i.createdAt),
+      life: lifeFrom(
+        {
+          all: i.uses ?? 0,
+          last: i.last,
+          ...(today ? { recent: i.recent ?? [] } : {}),
+        },
+        i.createdAt,
+      ),
     }))
     .sort((a, b) => a.name.localeCompare(b.name, "it"));
 }
@@ -215,7 +229,7 @@ export async function readRoutines(
       .from(catalogParts)
       .where(and(ownedBy(catalogParts, owner), inArray(catalogParts.itemId, ids))),
     // the sessions in the window; its whole life on the same read (MOD-20 «disusato»)
-    readItemUses(db, owner, "session", ids, addDays(today, -USE_DAYS)),
+    readItemUses(db, owner, "session", ids, addDays(today, -USE_DAYS), { today }),
   ]);
   const name = new Map(exercises.map((e) => [e.id, e.name]));
   const used = new Map(uses.flatMap((u) => (u.itemId ? [[u.itemId, u] as const] : [])));

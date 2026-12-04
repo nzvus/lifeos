@@ -9,7 +9,7 @@ import type { Db } from "../db/db";
 import { entries } from "../db/schema";
 import { formatDate, type IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
-import type { Life } from "./disused";
+import { preferredFrom, type Life } from "./disused";
 
 export type ItemUses = {
   itemId: string | null;
@@ -18,7 +18,15 @@ export type ItemUses = {
   /** Every use ever, and the newest's day. */
   all: number;
   last: string | null;
+  /** The days he logged it in the preferito's window (MOD-20), when `today` was given. */
+  recent?: string[] | null;
 };
+
+/** The days of the preferito's window a thing was logged on, as a column of a use read. */
+export const recentDays = (today: IsoDate) =>
+  sql<
+    string[] | null
+  >`array_agg(distinct ${entries.day}::text) filter (where ${entries.day} >= ${preferredFrom(today)})`;
 
 /** Per item, the voci of `kind` that name it; `done`: only those he did (not a previsto). */
 export function readItemUses(
@@ -27,14 +35,17 @@ export function readItemUses(
   kind: string,
   ids: readonly string[],
   since: IsoDate,
-  done = true,
+  /** `today`: the preferito's days are read too; `done` false: his previsti count. */
+  opts: { today?: IsoDate; done?: boolean } = {},
 ): Promise<ItemUses[]> {
+  const done = opts.done ?? true;
   return db
     .select({
       itemId: entries.itemId,
       uses: sql<number>`(count(*) filter (where ${entries.day} >= ${since}))::int`,
       all: sql<number>`count(*)::int`,
       last: sql<string | null>`max(${entries.day})::text`,
+      ...(opts.today ? { recent: recentDays(opts.today) } : {}),
     })
     .from(entries)
     .where(
@@ -51,6 +62,11 @@ export function readItemUses(
 
 /** A thing's life from its use row and the day it was made. */
 export const lifeFrom = (
-  u: Pick<ItemUses, "all" | "last"> | undefined,
+  u: Pick<ItemUses, "all" | "last" | "recent"> | undefined,
   createdAt: Date,
-): Life => ({ uses: u?.all ?? 0, last: u?.last ?? null, made: formatDate(createdAt) });
+): Life => ({
+  uses: u?.all ?? 0,
+  last: u?.last ?? null,
+  made: formatDate(createdAt),
+  ...(u && u.recent !== undefined ? { recent: u.recent ?? [] } : {}),
+});

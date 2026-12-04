@@ -24,7 +24,8 @@ import { againstBest, estimatesOf, linesData, mealBox, withWhy } from "./meal-bo
 import { originWord } from "@/i18n/food";
 import { ingredientGroups, pastoKin, type KinLink } from "@/features/library/kin";
 import { weighed, type FoodChoice, type RecipeChoice } from "@/core/food/choices";
-import { disusedFood } from "@/core/food/disused";
+import { markedBy, preferredIds } from "@/core/catalog/disused";
+import { disusedFood, preferredFood } from "@/core/food/disused";
 import { asWeighed } from "@/core/food/edible";
 import type { MealFood } from "@/features/library/library";
 import { areaSlug, inElenco, typeAtSlug } from "@/core/kinds/catalog";
@@ -83,7 +84,7 @@ export async function readLibrary(
     needFoods
       ? readRecipeChoices(db, owner, today, foods, ELENCO_USE_DAYS)
       : Promise.resolve([] as RecipeChoice[]),
-    needExercises ? readExercises(db, owner) : Promise.resolve([]),
+    needExercises ? readExercises(db, owner, today) : Promise.resolve([]),
     needExercises
       ? readExerciseLog(db, owner)
       : Promise.resolve(new Map<string, ExerciseSession[]>()),
@@ -432,8 +433,13 @@ export async function readLibrary(
     ...disusedFood(foods, recipes, today),
     ...disusedTraining(exercises, routines, today),
   ]);
+  // — and his preferiti by use, the five of each type (Q-313 (a)): a star on the row
+  const marked = markedBy(
+    away,
+    new Set([...preferredFood(foods, recipes), ...preferredIds(exercises)]),
+  );
   const apart = <R extends LibraryRow>(rows: R[]) =>
-    rows.map((r) => (away.has(r.key) ? { ...r, disused: true as const } : r));
+    rows.map((r) => ({ ...r, ...marked(r.key) }));
   return {
     lists: {
       foods: withObjects(apart(food)),

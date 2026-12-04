@@ -5,7 +5,14 @@
  * tile changed where it is (PAT-13, his §311: held, a drop-down or a number), then one actions
  * row with its map. No sentence (VIS-111).
  */
-import { F, PlanBox, SHUT_ROW, type Fact, type PlanAction } from "@lifeos/kit";
+import {
+  F,
+  PlanBox,
+  SHUT_ROW,
+  type BoxEntry,
+  type Fact,
+  type PlanAction,
+} from "@lifeos/kit";
 import { at, planBox } from "@/features/box/plan";
 import { MODE_WORDS } from "@/features/movement-words";
 import { objects } from "@/i18n/objects";
@@ -58,6 +65,7 @@ export function RoutePlanBox({
   actions,
   onEdit,
   onRename,
+  mark,
 }: {
   r: RouteRow;
   /** Its verbs (PAT-101); its map is added here, first. */
@@ -66,6 +74,8 @@ export function RoutePlanBox({
   onEdit?: Save;
   /** A long press on the title renames it: a refusal, or null. */
   onRename?: (name: string) => Promise<string | null>;
+  /** Its mark in the list (Q-314 (a)). */
+  mark?: Pick<BoxEntry, "mark" | "markLabel">;
 }) {
   const facts = routeFacts(r, onEdit);
   return (
@@ -78,6 +88,7 @@ export function RoutePlanBox({
         title: r.name,
         // the uses as the value, as a scheda's and an esercizio's (his §346)
         value: F.plural(r.uses, "volta", "volte"),
+        ...mark,
       }}
       actions={[
         ...(r.mapsUrl

@@ -27,6 +27,15 @@
   lines, whatever their marca: the marca is where a line starts, not another thing with its own
   habit.» [Q-302 (a): before, only its lines with no marca were read]
 
+- **MOD-20** gains its twin, never stored either: «**Preferito by use** = WHEN a thing is among
+  the five of its type he logged on the most days of the last 28 (two days at least; level, the
+  one used more ever) THEN it is one of his preferiti; the numbers are one constant
+  (`core/catalog/disused.ts`). A thing is never both.» [W-78, Q-313 (a)]
+- **PAT-110** (the rows) gains: «A row says what the thing is in his use, taking no room: a
+  preferito carries a star on its icon tile's free corner; a disusato's shut row is dimmed, its
+  voto still in colour; each said in words to a screen reader (VIS-20).» [W-78, W-79,
+  Q-314 (a)]
+
 ## ADDED
 - product.md §3, a word: | a thing he hardly uses, hidden but not archived | **disusato** |
   «una cosa che non usi quasi mai» | nascosto, vecchio | [Q-300 (a), his «300 a» 4 Dec]
