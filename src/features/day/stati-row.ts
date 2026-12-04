@@ -32,11 +32,19 @@ export type StatiOf = {
 
 const MINERALS = new Set(["ca", "fe", "mg", "k", "na"]);
 const familyOf = (f: Touched) =>
-  f === "weight" ? "water" : f === "all" ? "all" : MINERALS.has(f) ? "min" : "vit";
+  f === "weight"
+    ? "water"
+    : f === "all"
+      ? "all"
+      : f === "resistant"
+        ? "fibre"
+        : MINERALS.has(f)
+          ? "min"
+          : "vit";
 
 type Option = StatiOf["options"][number];
 
-/** What a stato changes on this cibo, in words: the share eaten, or each micro and the water. */
+/** What a stato changes on this cibo, in words: the share eaten, or each micro, the water, the resistant starch. */
 export function changesOf(o: Option): string {
   const w = food.meal.ingredients.stati;
   const all = o.touches.find((t) => t.field === "all");
@@ -45,7 +53,9 @@ export function changesOf(o: Option): string {
     o.touches.map((t) =>
       t.field === "weight"
         ? w.water(t.kept - 100)
-        : w.micro[t.field as keyof typeof w.micro] + " −" + (100 - t.kept) + " %",
+        : t.field === "resistant"
+          ? w.resistant(t.kept / 100)
+          : w.micro[t.field as keyof typeof w.micro] + " −" + (100 - t.kept) + " %",
     ),
   );
 }

@@ -17,7 +17,8 @@ import { asWeighed } from "./edible";
 export const STARTS = ["crudo", "secco", "surgelato", "giàCotto"] as const;
 export type Start = (typeof STARTS)[number];
 
-export type StateGroup = "preparazione" | "cottura";
+/** In the order he does them (Q-326 (a)): before cooking, the cooking, after it. */
+export type StateGroup = "preparazione" | "cottura" | "dopo";
 
 /** The micros the retention table gives (USDA nutrient numbers 392, 401, 417, 418, 301, 303, 304, 306, 307). */
 export const RETAINED = [
@@ -54,6 +55,7 @@ export type StatoKey =
   | "fritto"
   | "allaGriglia"
   | "scaldato"
+  | "raffreddato"
   | "parteEdibile";
 
 /** What the parte edibile takes off, its name on the tile (Q-325 (a): one stato, named by the refuse). */
@@ -78,7 +80,15 @@ export type Stato = {
    * leave the same solids), the weight gained (pasta, dry legumes) is water taken up. None: not known.
    */
   yieldG?: Readonly<Record<string, number>>;
+  /**
+   * Resistant starch after cooling, as a multiple of the cibo's own (Q-326 (a)): a ratio, so the
+   * basis of the study (dry or as eaten) cancels. The grams gained leave the carbs for the fibre.
+   */
+  rsRatio?: Readonly<Record<string, number>>;
 };
+
+/** The catalog field of resistant starch, a kind of fibre (`kinds.ts` «resistant»). */
+export const RESISTANT_FIELD = "fibre_resistant";
 
 const RAW: readonly Start[] = ["crudo", "secco", "surgelato"];
 const CREA =
@@ -196,6 +206,26 @@ export const STATI: readonly Stato[] = [
       ...grains([100, 95, 95, 100, 100, 100, 100, 100, 100]),
     },
   },
+  {
+    // cooled after cooking, fridge or freezer alike, eaten cold or warmed (Q-326 (a), W-85): the
+    // reheated value, the lower one, so the estimate stays on the safe side. Only where a study
+    // measured it: white rice (Sonia 2015: 0.64 → 1.65 g/100 g, 24 h at 4 °C then reheated) and
+    // potatoes (Raatz 2016, as reported: hot 3.00 → reheated 3.45 g/100 g; its table not opened).
+    // Legumes: only three autoclave cycles measured (Yadav 2009), not one cooling — not offered.
+    // The ratio is of a cooked value: a raw cibo's figure is its raw starch, and what cooking does
+    // to it is not sourced here — so only a cibo bought cooked (già cotto) is offered it.
+    key: "raffreddato",
+    group: "dopo",
+    from: ["giàCotto"],
+    source:
+      "Riso: Sonia et al. 2015, Asia Pac J Clin Nutr (PMID 26693746), 0,64 → 1,65 g/100 g; " +
+      "patate: Raatz et al. 2016, Food Chem (PMID 27132853), 3,00 → 3,45 g/100 g; kcal: Reg. UE 1169/2011, all. XIV",
+    kept: {
+      tubers: [100, 100, 100, 100, 100, 100, 100, 100, 100],
+      grains_refined: [100, 100, 100, 100, 100, 100, 100, 100, 100],
+    },
+    rsRatio: { tubers: 1.15, grains_refined: 2.58 },
+  },
 ];
 
 /** The stati a cibo of this gruppo, bought as `start`, may take: its gruppo has a row and the start fits. */
@@ -205,7 +235,7 @@ export function statiFor(group: string | null | undefined, start: Start): Stato[
 }
 
 /** A thing a stato changes: a retained micro, the weight (cooked grams per 100), or every value (the share eaten). */
-export type Touched = Retained | "weight" | "all";
+export type Touched = Retained | "weight" | "all" | "resistant";
 
 /** What a stato does to a cibo of this gruppo: each micro it changes, with the % kept (< 100 only), and the weight. */
 export function touches(s: Stato, group: string): { field: Touched; kept: number }[] {
@@ -216,6 +246,9 @@ export function touches(s: Stato, group: string): { field: Touched; kept: number
   return [
     ...RETAINED.flatMap((field, i) => (row[i]! < 100 ? [{ field, kept: row[i]! }] : [])),
     ...(w !== undefined && w !== 100 ? [{ field: "weight" as const, kept: w }] : []),
+    ...(s.rsRatio?.[group]
+      ? [{ field: "resistant" as const, kept: Math.round(s.rsRatio[group]! * 100) }]
+      : []),
   ];
 }
 
@@ -276,8 +309,22 @@ export function applyStati<T extends Record<string, string>>(
       const v = new Big(water).plus(w - 100);
       out["water"] = (v.lt(0) ? new Big(0) : v).round(4).toString();
     }
+    // resistant starch gained on cooling leaves the carbs for the fibre: kcal 4 → 2 a gram (EU 1169 XIV)
+    const r = s.rsRatio?.[group];
+    const rs = out[RESISTANT_FIELD];
+    if (r !== undefined && rs !== undefined && rs !== "" && Number.isFinite(Number(rs))) {
+      const carbs = new Big(out["carbs"] || "0");
+      const want = new Big(rs).times(r - 1);
+      const gain = want.gt(carbs) ? carbs : want;
+      out[RESISTANT_FIELD] = new Big(rs).plus(gain).round(4).toString();
+      out["carbs"] = carbs.minus(gain).round(4).toString();
+      if (out["fibre"] !== undefined && out["fibre"] !== "")
+        out["fibre"] = new Big(out["fibre"]).plus(gain).round(4).toString();
+      if (out["kcal"] !== undefined && out["kcal"] !== "")
+        out["kcal"] = new Big(out["kcal"]).minus(gain.times(2)).round(4).toString();
+    }
     for (const { field, kept } of touches(s, group)) {
-      if (field === "weight" || field === "all") continue;
+      if (field === "weight" || field === "all" || field === "resistant") continue;
       const v = out[field];
       if (v === undefined || v === "" || !Number.isFinite(Number(v))) continue;
       out[field] = new Big(v).times(kept).div(100).round(4).toString();

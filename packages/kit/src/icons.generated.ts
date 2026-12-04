@@ -438,6 +438,7 @@ export const ICONS: IconRegistry = {
     scaldato: ["Scaldato", "microwave"],
     sbucciato: ["Sbucciato", "lemon"],
     senzaOsso: ["Senza osso", "bone"],
+    raffreddato: ["Raffreddato", "snowflake"],
   },
   g: {
     "adjustments-horizontal":

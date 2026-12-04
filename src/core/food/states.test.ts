@@ -108,3 +108,43 @@ describe("the stati (Q-303 (a))", () => {
     expect(startFromName("Ricotta")).toBeNull();
   });
 });
+
+describe("raffreddato (Q-326 (a), W-85)", () => {
+  const riso = {
+    kcal: "130",
+    carbs: "28",
+    fibre: "0.4",
+    fibre_resistant: "0.64",
+    vitC: "0",
+  };
+
+  it("multiplies the cibo's own resistant starch; the gain leaves the carbs for the fibre, 2 kcal a gram less", () => {
+    const out = applyStati(riso, "grains_refined", [stato("raffreddato")]);
+    // Sonia 2015: 0.64 → 1.65 g/100 g (×2.58)
+    expect(Number(out.fibre_resistant)).toBeCloseTo(1.6512, 4);
+    expect(Number(out.carbs)).toBeCloseTo(28 - 1.0112, 4);
+    expect(Number(out.fibre)).toBeCloseTo(0.4 + 1.0112, 4);
+    expect(Number(out.kcal)).toBeCloseTo(130 - 2 * 1.0112, 4);
+  });
+
+  it("changes nothing on a cibo with no resistant starch value", () => {
+    const { fibre_resistant: _, ...plain } = riso;
+    expect(applyStati(plain, "grains_refined", [stato("raffreddato")])).toEqual(plain);
+  });
+
+  it("is offered only where a study measured one cooling: potatoes and white rice, not legumes", () => {
+    const has = (g: string) =>
+      statiFor(g, "giàCotto").some((s) => s.key === "raffreddato");
+    expect([has("tubers"), has("grains_refined"), has("legumes"), has("veg")]).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ]);
+    // a raw value is raw starch: the ratio is of a cooked one
+    expect(statiFor("tubers", "crudo").some((s) => s.key === "raffreddato")).toBe(false);
+    expect(touches(stato("raffreddato"), "tubers")).toEqual([
+      { field: "resistant", kept: 115 },
+    ]);
+  });
+});

@@ -188,6 +188,7 @@ export const food = {
           fritto: "Fritto",
           allaGriglia: "Alla griglia",
           scaldato: "Scaldato",
+          raffreddato: "Raffreddato",
           sbucciato: "Sbucciato",
           senzaOsso: "Senza osso",
         },
@@ -200,6 +201,8 @@ export const food = {
           fritto: "Cotto nell'olio caldo, senza impanatura.",
           allaGriglia: "Cotto alla griglia, vicino alla fiamma.",
           scaldato: "Già cotto, riscaldato.",
+          raffreddato:
+            "Cotto, poi raffreddato in frigo o in freezer, mangiato freddo o riscaldato: parte dell'amido diventa resistente.",
           sbucciato: "Pesato con la buccia, mangiato senza.",
           senzaOsso: "Pesato con l'osso, mangiato senza.",
         },
@@ -210,6 +213,10 @@ export const food = {
             : "Non cambia i valori che conosciamo.",
         share: (pct: number) =>
           "Conta solo la parte edibile: " + pct + " % di quel che pesi, in ogni valore.",
+        resistant: (x: number) =>
+          "amido resistente ×" +
+          x.toLocaleString("it-IT") +
+          " (dai carboidrati alla fibra, −2 kcal a grammo; solo se il cibo ne ha il valore)",
         water: (g: number) => "acqua " + (g > 0 ? "+" : "−") + Math.abs(g) + " g",
         micro: {
           vitA: "A",
