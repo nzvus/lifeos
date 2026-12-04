@@ -81,8 +81,15 @@ def open_questions(lines: list[str]) -> list[str]:
     return out
 
 
-_qtext = section(backlog, "Needs your answer", "Ready, in order", "Waiting for you")
-answers = open_questions(_qtext)
+# Asked: the questions of the live sections and the open proposals. Settled: an answer line
+# anywhere — under «Done» and in the archive of «Done» too (4 Dec: the answer lines had to stay
+# under «Needs your answer» to be seen, so answered items never left it; W-75).
+_done_files = sorted(CHANGES.glob("archive/BACKLOG-done-*.md")) if CHANGES.exists() else []
+_qtext = backlog + [l for f in _done_files for l in f.read_text(encoding="utf-8").splitlines()]
+# One section at a time: a question that ends its section must not read on into the next one
+# (4 Dec: Q-309, last under «Needs your answer», took «answered» from the table under «Ready»).
+answers = [q for name in ("Needs your answer", "Ready, in order", "Waiting for you")
+           for q in open_questions(section(backlog, name))]
 for _c in open_changes:
     _p = CHANGES / _c / "proposal.md"
     _lines = _p.read_text(encoding="utf-8").splitlines() if _p.exists() else []

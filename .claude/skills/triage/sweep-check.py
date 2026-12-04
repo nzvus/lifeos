@@ -3,9 +3,9 @@
 
 Compares docs/spec/changes/BACKLOG.md as it is now with a git revision (default HEAD):
 - every item head (`- **Q-12**`, `- **W-7**`) of the old file is still a head in the new one
-  (open, or under «Done» with where it went): ids stay, an item is closed, never deleted;
+  (open, under «Done», or in `archive/BACKLOG-done-*.md`): ids stay, an item is closed, never deleted;
 - every «quote» of 40 characters or more in the old file is in the new one word for word,
-  there or in an open change's proposal (his words moved into a session's change);
+  there, in the archive of «Done», or in an open change's proposal (his words moved there);
 - the counts per section, before and after.
 Exit 1 on a lost head or quote. Usage: sweep-check.py [revision]
 """
@@ -40,9 +40,13 @@ def flat(text: str) -> str:
 rev = sys.argv[1] if len(sys.argv) > 1 else "HEAD"
 old = subprocess.run(["git", "show", f"{rev}:{REL}"], capture_output=True, text=True, cwd=ROOT, check=True).stdout
 new = (ROOT / REL).read_text(encoding="utf-8")
-around = new + "".join(p.read_text(encoding="utf-8") for p in (ROOT / "docs/spec/changes").glob("*/proposal.md"))
+CH = ROOT / "docs/spec/changes"
+done = "".join(p.read_text(encoding="utf-8") for p in sorted(CH.glob("archive/BACKLOG-done-*.md")))
+around = new + done + "".join(p.read_text(encoding="utf-8") for p in CH.glob("*/proposal.md"))
 
 old_heads, new_heads = heads(old), heads(new)
+for h in heads(done):  # closed and moved to the archive file: still a head, under «Done»
+    new_heads.setdefault(h, "Done (archive)")
 lost_heads = sorted(set(old_heads) - set(new_heads), key=lambda i: (i[0], int(i[2:])))
 new_flat = flat(around)
 lost_quotes = [q for q in dict.fromkeys(QUOTE.findall(flat(old))) if q not in new_flat]

@@ -100,12 +100,19 @@ reads and decides; nothing here is handed to a cheaper model.
    (the R- lines); a move is said with its reason.
 4. **Contradictions**: both sides quoted with dates, in the report; settled by his later words
    or one Q-nn each.
-5. **Check**: `python3 .claude/skills/triage/sweep-check.py` — every head that was there is
-   still a head (open or «Done»), every «quote» of his is still there word for word, the
-   counts before and after. `python3 scripts/check.py`.
-6. **Show him one table** (a page opened in his browser, `LIFEOS/review/<date>/sweep/`): the
+5. **«Done» to the archive**: the blocks the sweep closed, and what was under «Done» before
+   it, move whole to `docs/spec/changes/archive/BACKLOG-done-<date>.md`; the live file keeps
+   what is open and the answers the next sessions are built from.
+6. **Check**: `python3 .claude/skills/triage/sweep-check.py` — every head that was there is
+   still a head (open, «Done» or the archive), every «quote» of his is still there word for
+   word, the counts before and after. `python3 scripts/check.py`. Then run
+   `scripts/hooks/spec_reminder.py`: its «DUE: his answer on …» must name exactly the open
+   questions (the note reads words like «answered», «parked», «his word» near a Q-nn as
+   settled: an open question's own text avoids them).
+7. **Show him one table** (a page opened in his browser, `LIFEOS/review/<date>/sweep/`): the
    counts before → after, the sessions with their items and order, every closure with its
    reason, every merge, every contradiction, the «Still wanted?» rows with the picks. One
-   commit; `yc` takes the picks; git undoes any closure.
+   commit; `yc` takes the picks; git undoes any closure. The first sweep's tool, to reuse:
+   `LIFEOS/review/2026-12-04/sweep/rebuild.py` (one verdict per block, fails on a block with none).
 
 Last step, always: if a rule misled you, one line under «Open» in `RULES_LOG.md`.
