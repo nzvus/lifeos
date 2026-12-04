@@ -431,4 +431,8 @@ So the premise of (a) fails on his data: parked, not in PR #470. → Q-327.
   gruppo's median — Q-330's override, per cibo); each `cooked = 1` riga gets that cottura; then the
   `cooked.*` fields, the «· Cotto» copies and `cooked.ts` go (a data migration: dry-run, his «migrate v2»).
 
-## Questions — none open in this change (round 3: his look).
+## 19. His word on round 3 (4 Dec)
+- **W-91** (4 Dec, chat; verbatim, whole): «round 3 ok, yc go on». Round 3's look approved
+  (`stato3/index.html`); #470 marked ready and auto-merged (rule 6); the chain build (§17's order, step 2) starts.
+
+## Questions — none open in this change.
