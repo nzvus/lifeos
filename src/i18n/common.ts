@@ -28,6 +28,8 @@ export const common = {
     search: "Cerca",
     none: "Nessun risultato con queste parole.",
     empty: "Ancora niente qui.",
+    /** The filter of what he hardly uses (MOD-20, Q-300 (a)): out of the list until it is on. */
+    disused: "Disusati",
   },
   /** The dock, «Al volo» (PAT-99): its chips' words and what he edits. */
   dock: {

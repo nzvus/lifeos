@@ -157,6 +157,8 @@ describe("a saved estimate (a meal out kept in the library)", () => {
         name: "Menu hamburger",
         parts: [],
         uses: 0,
+        // its life, read with its uses (MOD-20 «disusato»): never logged, made today
+        life: { uses: 0, last: null, made: expect.any(String) },
         estimate: { kcal: "1250.0000", protein: "45.0000", fat: "60.0000" },
       },
     ]);

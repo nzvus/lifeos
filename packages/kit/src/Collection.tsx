@@ -24,8 +24,11 @@ export type CollectionItem = CollectionRow & {
   node: ReactNode;
 };
 
-/** A filter chip; chips of one `group` are one choice (a type), the others add up («in casa»). */
-export type CollectionChip = { key: string; label: string; group?: string };
+/**
+ * A filter chip; chips of one `group` are one choice (a type), the others add up («in casa»).
+ * `apart`: its rows are out of the list until it is on or the search names them («Disusati»).
+ */
+export type CollectionChip = { key: string; label: string; group?: string; apart?: true };
 
 /** What he picked on a collection: the sort key, its way, the chips on. */
 export type CollectionPick = { sort: string; way: Way; chips: readonly string[] };
@@ -135,6 +138,7 @@ export function Collection<T extends CollectionItem>({
     chips: pick.chips,
     sort: pick.sort,
     way: pick.way,
+    apart: chips.filter((c) => c.apart).map((c) => c.key),
   });
   const keys = sorts.length > 1 ? sorts : [];
   return (

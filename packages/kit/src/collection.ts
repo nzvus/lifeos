@@ -87,17 +87,46 @@ export function matchOf(query: string, row: CollectionRow): number {
 const inChips = (row: CollectionRow, on: readonly string[]) =>
   on.every((c) => row.type === c || (row.chips ?? []).includes(c));
 
+/** A match by the row's own name (`matchOf`'s 2 and more), not by its other words. */
+const BY_NAME = 2;
+
+/**
+ * Is a row set apart (PAT-110: a chip like «Disusati») out of the list? Out while its chip is
+ * off, unless the search matches its name.
+ */
+function setApart(
+  row: CollectionRow,
+  apart: readonly string[],
+  on: readonly string[],
+  query: string,
+): boolean {
+  const mine = apart.filter((c) => (row.chips ?? []).includes(c));
+  if (mine.length === 0 || mine.some((c) => on.includes(c))) return false;
+  return !(fold(query) && matchOf(query, { ...row, words: [] }) >= BY_NAME);
+}
+
 /**
  * The rows shown, in order: those in the chips on that the search matches, the best match first
- * when something is typed, then by the key and its way.
+ * when something is typed, then by the key and its way. A row of an `apart` chip is out until
+ * that chip is on or the search names it.
  */
 export function collect<R extends CollectionRow>(
   rows: readonly R[],
-  opts: { query?: string; chips?: readonly string[]; sort: string; way?: Way },
+  opts: {
+    query?: string;
+    chips?: readonly string[];
+    sort: string;
+    way?: Way;
+    /** The chips whose rows are set apart (PAT-110). */
+    apart?: readonly string[];
+  },
 ): R[] {
   const by = compareOn(opts.sort, opts.way);
+  const on = opts.chips ?? [];
+  const apart = opts.apart ?? [];
   return rows
-    .filter((r) => inChips(r, opts.chips ?? []))
+    .filter((r) => inChips(r, on))
+    .filter((r) => !setApart(r, apart, on, opts.query ?? ""))
     .map((r) => ({ r, m: matchOf(opts.query ?? "", r) }))
     .filter((x) => x.m > 0)
     .sort((a, b) => b.m - a.m || by(a.r, b.r))

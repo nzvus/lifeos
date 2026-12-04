@@ -9,7 +9,9 @@
  * a product's or else its food's) rides in `per100` as `cents`, so a logged
  * line keeps it in its snapshot (dossiers/costs.md §4). `catalog.ts` reads them.
  */
+import type { Life } from "../catalog/disused";
 import { standardOf, type Standard, type Use } from "../engines/standard";
+import { formatDate } from "../engines/time";
 import type { MealRole } from "../kinds";
 import { brandMean } from "./brands";
 import { intakeOf, type IntakeOf } from "./intake";
@@ -54,6 +56,8 @@ export type FoodChoice = {
   /** The food's estimates per 100 ("fat_mufa", "vitD"): kinds' shares and micros. */
   estimates?: Record<string, string>;
   uses: number;
+  /** Its own life in his log — uses ever, the newest's day, the day it was made (MOD-20). */
+  life?: Life;
   lastQty: string | null;
   /** His newest uses (≤ 24) with their meal's role, for the standard (MOD-51, PAT-107). */
   recent?: Use<MealRole>[];
@@ -101,6 +105,8 @@ export type ItemRow = {
   catalog: string;
   name: string;
   parentId: string | null;
+  /** When it was made: with its uses ever, its life (MOD-20 «disusato»). */
+  createdAt?: Date;
 };
 export type ValueRow = {
   itemId: string;
@@ -115,9 +121,24 @@ export type UseRow = {
   uses: number;
   lastQty: string | null;
   recent?: Use<MealRole>[];
+  /** Its uses ever and the newest's day, whatever the window `uses` counts. */
+  all?: number;
+  last?: string | null;
 };
 
 export const USE_DAYS = 90;
+
+/** An item's life from its row and its use row; none when the reader gave no day it was made. */
+const lived = (i: ItemRow, u: UseRow | undefined): { life?: Life } =>
+  i.createdAt
+    ? {
+        life: {
+          uses: u?.all ?? u?.uses ?? 0,
+          last: u?.last ?? null,
+          made: formatDate(i.createdAt),
+        },
+      }
+    : {};
 const FIELDS = new Set<string>(SNAPSHOT_FIELDS);
 const KIND = new Set<string>(KIND_FIELDS);
 
@@ -192,6 +213,7 @@ export function foodChoices(
       ...(kinds.has(f.id) ? { estimates: kinds.get(f.id)! } : {}),
       ...(drawing.has(f.id) ? { drawing: drawing.get(f.id)! } : {}),
       uses: u?.uses ?? 0,
+      ...lived(f, u),
       lastQty: u?.lastQty ?? null,
       ...(u?.recent ? { recent: u.recent } : {}),
       ...(dose(f.id) ? { set: dose(f.id)! } : {}),
@@ -245,6 +267,7 @@ export function foodChoices(
           : {}),
         ...(drawing.has(f.id) ? { drawing: drawing.get(f.id)! } : {}),
         uses: pu?.uses ?? 0,
+        ...lived(p, pu),
         lastQty: pu?.lastQty ?? null,
         ...(pu?.recent ? { recent: pu.recent } : {}),
         ...(dose(f.id) ? { set: dose(f.id)! } : {}),
@@ -336,6 +359,8 @@ export type RecipeChoice = {
   /** Each food, its quantity, and the pack named on it (his Q-53 (a)). */
   parts: { key: string; quantity: string; format?: string }[];
   uses: number;
+  /** Its life in his log — uses ever, the newest's day, the day it was made (MOD-20). */
+  life?: Life;
   /** A saved estimate's typed totals (it has no parts); absent for a recipe of foods. */
   estimate?: Record<string, string>;
   /** Its parents stored as its lines, each × k (MOD-23, ADR-0065); its parts are expanded. */
@@ -362,6 +387,8 @@ export function recipeChoices(
   uses: ReadonlyMap<string, number>,
   foods: readonly FoodChoice[],
   estimates: ReadonlyMap<string, Record<string, string>> = new Map(),
+  /** Each recipe's life, when the reader counted it (MOD-20 «disusato»). */
+  lives: ReadonlyMap<string, Life> = new Map(),
 ): RecipeChoice[] {
   const known = new Set(foods.map((f) => f.key));
   return recipes
@@ -396,6 +423,7 @@ export function recipeChoices(
             : [];
         }),
       uses: uses.get(r.id) ?? 0,
+      ...(lives.has(r.id) ? { life: lives.get(r.id)! } : {}),
       ...(estimates.has(r.id) ? { estimate: estimates.get(r.id)! } : {}),
     }))
     .filter((r) => r.parts.length > 0 || r.estimate !== undefined)

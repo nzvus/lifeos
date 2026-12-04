@@ -15,13 +15,13 @@
  * «nothing found» a tile (rule 04); the Elenco keeps its own head, the same `ListHead`.
  */
 import { useState, type ReactNode } from "react";
-import { Collection } from "./Collection";
+import { Collection, type CollectionChip } from "./Collection";
 import type { CollectionRow } from "./collection";
 import { fold, matchScore, type Findable } from "./find";
 import { Glyph } from "./Glyph";
 
 export type AddResult = Findable &
-  Pick<CollectionRow, "uses" | "near" | "days" | "fav" | "values"> & {
+  Pick<CollectionRow, "uses" | "near" | "days" | "fav" | "values" | "chips"> & {
     /** The type it is, for the chips («food», «kind»). */
     type: string;
     /** Its own closed box, drawn by the caller. */
@@ -52,6 +52,7 @@ export function addResults<T extends AddResult>(
 export function AddTile<T extends AddResult>({
   results,
   types = [],
+  filters = [],
   onPick,
   onMake,
   words,
@@ -70,6 +71,8 @@ export function AddTile<T extends AddResult>({
   results: readonly T[];
   /** The type chips: shown only when more than one type can come. */
   types?: readonly { key: string; label: string }[];
+  /** The band's other filters, after the types (PAT-110: «Disusati», its rows set apart). */
+  filters?: readonly CollectionChip[];
   /** A result tapped: the caller adds it. */
   onPick: (r: T) => void;
   /** «+»: makes a new one with the name typed; a refusal, null when made, false to stay open. */
@@ -117,7 +120,10 @@ export function AddTile<T extends AddResult>({
     words: r.aliases ?? [],
     values: { ...r.values, [ORDER]: n - i },
   }));
-  const chips = types.length > 1 ? types.map((t) => ({ ...t, group: "type" })) : [];
+  const chips: CollectionChip[] = [
+    ...(types.length > 1 ? types.map((t) => ({ ...t, group: "type" })) : []),
+    ...filters,
+  ];
   return (
     <div className="k-addtile">
       <Collection
@@ -125,7 +131,7 @@ export function AddTile<T extends AddResult>({
         chips={chips}
         sorts={sorts}
         preset={{ sort: sorts[0]?.key ?? ORDER }}
-        onPicked={(p) => setType(p.chips[0] ?? null)}
+        onPicked={(p) => setType(types.find((t) => p.chips.includes(t.key))?.key ?? null)}
         onPick={(r) => onPick(r as unknown as T)}
         busy={busy}
         {...(onMake ? { onMake: (name: string) => onMake(name, type) } : {})}

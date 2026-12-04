@@ -29,6 +29,7 @@ import { MakeInPlace } from "./MakeInPlace";
 import { mealPlan } from "@/features/box/meal";
 import { at } from "@/features/box/plan";
 import { catalogType } from "@/core/kinds/catalog";
+import { disusedFilter } from "@/core/catalog/disused";
 import {
   firstPick,
   headValue,
@@ -354,6 +355,8 @@ function List({
     <section className="k-section g3" aria-label="Catalogo">
       <Collection
         rows={collectionRows(lists[tab], keys, nodeOf)}
+        // what he hardly uses, out until this is on or the search names it (MOD-20, Q-300 (a))
+        chips={disusedFilter(lists[tab], W.disused)}
         sorts={keys.map((k) => ({ key: k, label: SORTS[k] }))}
         preset={{ sort: keys[0]! }}
         picked={pick}
