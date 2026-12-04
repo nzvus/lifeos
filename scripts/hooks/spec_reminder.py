@@ -32,6 +32,7 @@ open_items = [l[2:] for l in section(backlog, "Needs your answer", "Ready, in or
 # The sweep is due past this many items under «Needs your answer» (his 4 Dec, W-75: «il numero…
 # aumenta»; Q-307 (a)): `/triage tutto` groups by macro session and closes what is obsolete.
 SWEEP_OVER = 30
+HEAD = 160
 to_answer = [l for l in section(backlog, "Needs your answer") if re.match(r"^- \*\*(Q|W)-\d+\*\* ", l)]
 inbox = INBOX.read_text(encoding="utf-8").splitlines() if INBOX.exists() else []
 inbox_open = [l for l in section(inbox, "Open") if l.startswith("- ")]
@@ -179,8 +180,10 @@ text = [
     *due,
     *([f"INBOX: {len(inbox_open)} open line(s) in ~/Syncthing/Inbox/lifeos.md — offer /triage:",
        *[f"  {l}" for l in inbox_open]] if inbox_open else []),
-    f"Backlog ({len(open_items)} open, never pick silently):",
-    *[f"  {c}" for c in open_items],
+    # each item by its ID and its head, the whole read in BACKLOG when the topic touches it
+    # (his «yc» on Q-321 (a), 4 Dec: the items whole were 94 % of a 25 KB note)
+    f"Backlog ({len(open_items)} open, never pick silently; whole in BACKLOG.md):",
+    *[f"  {c[:HEAD]}…" if len(c) > HEAD else f"  {c}" for c in open_items],
     *reading,
 ]
 print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart",
