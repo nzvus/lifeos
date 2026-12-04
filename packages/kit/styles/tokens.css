@@ -58,6 +58,9 @@
   /* kinship rows (PAT-103): the same L and C, their own hues */
   --kin-parent: #c9a5f0;
   --kin-child: #4dceca;
+  /* a stato's strip (change 2026-12-04-stato, round): vitamins, minerals; same L and C */
+  --micro-vit: #c2a7f5;
+  --micro-min: #4bcdd4;
 }
 :root {
   --space-unit: 4px;

@@ -29,6 +29,8 @@ export type IngredientRow = {
     label: string;
     /** Already open (the gallery's held state). */
     open?: boolean;
+    /** Its stati, under the tiles (change 2026-12-04-stato §3b). */
+    stati?: Parameters<typeof ChoiceList>[0]["stati"];
   };
   /** Its amount as shown («120 g»), its number and unit for the field. */
   amount: string;
@@ -305,6 +307,7 @@ function Row({
           options={r.metaChoose.options}
           save={r.metaChoose.save}
           {...(r.metaChoose.sorts ? { sorts: r.metaChoose.sorts } : {})}
+          {...(r.metaChoose.stati ? { stati: r.metaChoose.stati } : {})}
           onShut={shut}
         />
       )}

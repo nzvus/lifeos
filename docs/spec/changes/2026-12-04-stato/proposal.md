@@ -159,4 +159,21 @@ is its tap; the cell takes the micro line's ring and its text shows under the ki
 kind's shade (the kit asks `nutrient:<macro>_<kind>`, `ABOUT_FOR_KIT` names fibre's kinds both
 ways). Four texts rewritten to read after «Conta in:». Photos `LIFEOS/review/2026-12-04/kinds/` → **Q-320 (a), his «yc» 4 Dec**.
 
-## Questions — in BACKLOG «Needs your answer»: Q-303, Q-304 (Q-301 folded into Q-303).
+## 7. The stati's first round (4 Dec) → Q-323
+Plan's head: **open** (a new look; the whole list read: product, model, patterns, domains/food.md).
+Rests on: FD-09 «values stay per 100 g eaten, a line's are × it (never price, NOVA)»; §2 «the weight
+factor (yield) changes **no nutrient**»; §3b «The marca's drop-down gets a second row of tiles under the
+marca · confezione ones… «Cotto ·» tiles go away»; W-73 «il più compatto e piccolo possibile».
+**Read:** USDA Retention Factors R6 (`retn06.txt`, 7 018 rows): vitamins and minerals only — no macro,
+no vitamin D, iodine, selenium; by USDA group × method, so a built-in stato's factors are **per gruppo**
+(`core/food/states.ts` `STATI`, the medians of `LIFEOS/review/2026-12-04/stato/retention.py`); a
+gruppo with no row is not offered the stato. His 9 cibi with `cooked.*` (0012) used the same table, one
+row each (Patate vitC 75 % = the tubers' median). Fat lost from meat and the weight factor come from
+USDA's yields (meat 2012, AH-102 1975; downloaded, OCR'd, not yet read): not in this round.
+**The start guessed** (§3c (iii)): `startFromName`, ~30 stems; on his 155 cibi 42 named, and of the 43
+in gruppi that take a stato 42 right (miss: «farro alla mediterranea»); tuned on the same cibi.
+**Drawn:** kit `StatoTiles` under `ChoiceList` (the riga's marca hold), three looks — strip, fill,
+number — on his 30 Nov (Patate), photos `LIFEOS/review/2026-12-04/stato/index.html`. Round only: the
+pick is held in `EntryRow`, not saved; the voto does not follow it yet.
+
+## Questions — in BACKLOG «Needs your answer»: Q-323 (Q-303, Q-304 answered).

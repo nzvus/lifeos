@@ -15,6 +15,7 @@ import { pickSort } from "./Collection";
 import type { FieldOption } from "./Field";
 import { List } from "./List";
 import { VariantChip } from "./VariantRow";
+import { StatoTiles } from "./StatoTiles";
 import type { CriteriaData } from "./Voto";
 import { WORDS } from "./words";
 
@@ -73,6 +74,7 @@ export function ChoiceList({
   save,
   onShut,
   sorts = [],
+  stati,
 }: {
   /** What is chosen («Marca»), for screen readers and the search. */
   label: string;
@@ -86,6 +88,8 @@ export function ChoiceList({
   save: (value: string) => Promise<string | null>;
   /** Shut: after a pick, on Esc, on a tap outside. */
   onShut: () => void;
+  /** The riga's stati, a row under the tiles (change 2026-12-04-stato §3b). */
+  stati?: Parameters<typeof StatoTiles>[0];
 }) {
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
@@ -168,7 +172,10 @@ export function ChoiceList({
           if (o.tint)
             // the Elenco's tile, then the riga's voto cell: two pieces he approved, no lookalike
             return (
-              <span key={o.value} className="k-itable voted k-kinrow variants k-choicerow">
+              <span
+                key={o.value}
+                className="k-itable voted k-kinrow variants k-choicerow"
+              >
                 <VariantChip
                   v={{
                     key: o.value,
@@ -197,6 +204,7 @@ export function ChoiceList({
           );
         })}
       </List>
+      {stati && <StatoTiles {...stati} />}
       {error && (
         <p className="k-kinerr" role="alert">
           {error}

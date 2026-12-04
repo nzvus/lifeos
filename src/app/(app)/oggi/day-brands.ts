@@ -9,6 +9,7 @@ import { readPacks, type Pack } from "@/core/food/catalog";
 import { weighed as asBought, type FoodChoice } from "@/core/food/choices";
 import { cookedPer100 } from "@/core/food/cooked";
 import { lineEstimates } from "@/core/food/kinds";
+import { startFromName, statiFor, touches } from "@/core/food/states";
 import type { Owner } from "@/core/identity/owner";
 import type { IsoDate } from "@/core/engines/time";
 import { foodScore } from "@/features/day/score";
@@ -42,12 +43,28 @@ export async function readDayBrands(
       j.valueRef,
     );
   };
-  const brands: Record<string, { cooked?: Cooked; marche: Marca[] }> = {};
+  const brands: Record<string, { cooked?: Cooked; marche: Marca[]; stati?: Stati }> = {};
+  // each cibo's stati (change 2026-12-04-stato §3b, round): its start guessed from the name,
+  // else «crudo»; the stati its gruppo and start take, each with what it changes
+  for (const c of choices) {
+    if (c.productId || !onDay.has(c.key)) continue;
+    const group = c.drawing?.["group"];
+    const named = startFromName(c.name);
+    const start = named ?? "crudo";
+    const options = statiFor(group, start).map((s) => ({
+      key: s.key,
+      group: s.group,
+      touches: touches(s, group!),
+    }));
+    if (options.length > 0)
+      brands[c.key] = { marche: [], stati: { start, guessed: named === null, options } };
+  }
   for (const c of cooked) {
     const ratio = Number(c.cooked!.ratio);
     // judged as eaten cooked, with the cibo's own price over the weight
     const score = judge(c, cookedPer100(c.per100, c.cooked!.per100, c.cooked!.ratio));
     brands[c.key] = {
+      ...brands[c.key],
       cooked: { ...(ratio > 0 ? { ratio } : {}), ...(score ? { score } : {}) },
       marche: [],
     };
@@ -70,4 +87,5 @@ export async function readDayBrands(
 }
 
 type Cooked = NonNullable<Brands[string]["cooked"]>;
+type Stati = NonNullable<Brands[string]["stati"]>;
 type Marca = Brands[string]["marche"][number];

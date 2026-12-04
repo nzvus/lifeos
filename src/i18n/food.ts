@@ -176,6 +176,36 @@ export const food = {
       cooked: "Cotto",
       /** The marca drop-down's band (Q-292 (a)). */
       brandSorts: { perKg: "€/kg", voto: "Voto" },
+      /** A riga's stati (change 2026-12-04-stato §3b, round): the row's name, the starts, the stati. */
+      stati: {
+        label: (name: string) => "Stato di " + name,
+        starts: {
+          crudo: "Crudo",
+          secco: "Secco",
+          surgelato: "Surgelato",
+          giàCotto: "Già cotto",
+        },
+        names: {
+          lessato: "Lessato",
+          alVapore: "Al vapore",
+          alForno: "Al forno",
+          inPadella: "In padella",
+          fritto: "Fritto",
+          allaGriglia: "Alla griglia",
+          scaldato: "Scaldato",
+        },
+        micro: {
+          vitA: "A",
+          vitC: "C",
+          folate: "Folati",
+          b12: "B12",
+          ca: "Ca",
+          fe: "Fe",
+          mg: "Mg",
+          k: "K",
+          na: "Na",
+        },
+      },
     },
     // Kinship rows (PAT-103, his §157).
     kin: {

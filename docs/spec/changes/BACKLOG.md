@@ -13,7 +13,7 @@ session and joins the older item on the same subject (`/triage`); `/triage tutto
 file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
-Nothing open (4 Dec).
+- **Q-323** *(a design he has not seen, rule 1; Rests on: the round's photos on his 30 Nov, `LIFEOS/review/2026-12-04/stato/index.html` (`round.mjs`); the factors from USDA R6 `retn06.txt` by `retention.py`; the guess measured on his 155 cibi of the 4 Dec export, `guess-155.txt`)* A riga's stati, under its marca · confezione tiles when he holds its marca: first how it was bought («Crudo», dashed = guessed), then the stati that apply; a tap sets one, one cottura at a time; the «Cotto ·» tiles go. Which look for a stato's tile: (a) **recommended**: **strip** — under the word one thin band per thing it changes, as long as the loss, violet vitamins, cyan minerals: smallest, and it shows everything it touches; the picked stato's «cos'è» (what it changes in words, its source) shows under the row, as Q-319 · (b) **fill** — the tile's ground filled to what is kept of the thing it changes most: one thing only · (c) **number** — the biggest loss written under the word («C −20 %»): clearest, but two lines and one thing · (d) something else, in your words. **How to answer:** «Q-323 a» (or b, c, d) or «yc».
 
 ## Ready, in order
 
