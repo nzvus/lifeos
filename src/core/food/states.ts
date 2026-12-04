@@ -54,8 +54,10 @@ export type StatoKey =
   | "fritto"
   | "allaGriglia"
   | "scaldato"
-  | "sbucciato"
-  | "disossato";
+  | "parteEdibile";
+
+/** What the parte edibile takes off, its name on the tile (Q-325 (a): one stato, named by the refuse). */
+export type Refuse = "sbucciato" | "senzaOsso";
 
 export type Stato = {
   key: StatoKey;
@@ -66,6 +68,8 @@ export type Stato = {
   kept: Readonly<Record<string, Row>>;
   /** A preparazione's share eaten of what is weighed, in % (FD-09): every value × it. */
   share?: number;
+  /** The parte edibile's name, by what is taken off. */
+  refuse?: Refuse;
   /** The table's rows behind it, for its «Perché?». */
   source: string;
   /**
@@ -216,8 +220,8 @@ export function touches(s: Stato, group: string): { field: Touched; kept: number
 }
 
 /**
- * The stati of preparazione (W-83 (2), FD-09): what he takes off after weighing — the peel, the
- * bone. Its share is the cibo's «parte edibile» (FD-09: values are per 100 g eaten, CREA and USDA
+ * The stati of preparazione (W-83 (2), FD-09; one stato, his W-84 and Q-325 (a)): what he takes
+ * off after weighing — the peel, the bone: CREA and USDA give one share, the refuse. Its share is the cibo's «parte edibile» (FD-09: values are per 100 g eaten, CREA and USDA
  * SR alike; a costata with its bone weighs ~16 % more, USDA SR28 «Beef, rib, whole», refuse 16 %
  * «Bone»), so it is offered only to a cibo that has one; on by default, as FD-09 applies it today.
  * Off: he weighed it already peeled, or ate the peel.
@@ -230,7 +234,8 @@ export function preparazioniFor(
   const bone = group === "meat" || group === "fish";
   return [
     {
-      key: bone ? "disossato" : "sbucciato",
+      key: "parteEdibile",
+      refuse: bone ? "senzaOsso" : "sbucciato",
       group: "preparazione",
       from: STARTS,
       kept: {},

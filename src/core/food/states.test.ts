@@ -84,8 +84,13 @@ describe("the stati (Q-303 (a))", () => {
     expect(preparazioniFor("fruit", null)).toEqual([]);
     expect(preparazioniFor("fruit", 100)).toEqual([]);
     const [peel] = preparazioniFor("fruit", 77);
-    expect(peel!.key).toBe("sbucciato");
-    expect(preparazioniFor("meat", 84)[0]!.key).toBe("disossato");
+    expect(peel!.key).toBe("parteEdibile");
+    expect(peel!.refuse).toBe("sbucciato");
+    // one stato for peel and bone (his W-84): only its name follows the refuse
+    expect(preparazioniFor("meat", 84)[0]).toMatchObject({
+      key: "parteEdibile",
+      refuse: "senzaOsso",
+    });
     // every value × the share, never the price nor NOVA
     const out = applyStati({ kcal: "100", vitC: "50", cents: "30", nova: "1" }, "fruit", [
       peel!,

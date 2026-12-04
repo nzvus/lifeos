@@ -107,6 +107,9 @@ def check_lengths(root, files):
         n = len(lines)
         rel = p.relative_to(root).as_posix()
         if p.suffix in CFG["source_exts"]:
+            # a generated file (icons.generated.ts) is data rewritten whole by its builder: no refactor applies
+            if ".generated." in p.name:
+                continue
             if n > CFG["source_error_lines"]:
                 yield (ERR, rel, None,
                        f"{n} lines (> {CFG['source_error_lines']}): split this file")

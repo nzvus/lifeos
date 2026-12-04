@@ -73,7 +73,9 @@ export async function readDayBrands(
       return {
         key: s.key,
         group: s.group,
+        ...(s.refuse ? { refuse: s.refuse } : {}),
         touches: touches(s, group!),
+        source: s.source,
         ...(score?.value != null ? { voto: score.value } : {}),
       };
     });

@@ -284,4 +284,23 @@ Tabella C has the gruppo.
   vitamin C), and the cottura after it counts as from raw; after, it is a cooked food cooled, then
   «scaldato»: the cooling is what makes resistant starch, in starchy gruppi. → Q-326.
 
+## 12. The third round (4 Dec, built from W-84 and Q-325 (a))
+Plan's head: **decided** (W-84's direction, Q-325 (a), Q-319 (a) for the text in place).
+**Built:** kit `StatoTiles` — no start tile (the start stays data in `StatiOf`), no bars, no number;
+every tile alike: its Tabler drawing faint behind the word (`Glyph` `stato`, table `stati` in
+`boards-tools/icons.json`, the build script reads it: lessato `soup`, al vapore `steam`, al forno
+`temperature`, in padella `egg-fried`, fritto `flame`, alla griglia `grill`, scaldato `microwave`,
+sbucciato `lemon`, senza osso `bone`), the fill to what is kept of the thing it changes most, border
+and voto in the voto's band; a tap that sets a stato shows its «cos'è» under the row (`InfoTile`
+`explain`: what it is, what it changes on this cibo per 100 g as bought, the source on a second
+tap). `preparazioniFor` → one key `parteEdibile`, `refuse` «sbucciato» or «senzaOsso» (meat, fish).
+Looks A–E removed with the strip (his «tutto» picked F; undo: revert). The fill needed three classes:
+`.k-box.bands .k-chip` paints every chip's ground in a box.
+**Seen** (`LIFEOS/review/2026-12-04/stato3/index.html`, `round3.mjs`, Patate on his 30 Nov): row 36 px,
+tiles 32 px, sideways at 360 and 320; «Al forno»: «Cambia, su 100 g come comprato: A −5 %, C −20 %,
+Folati −20 %». Page findings 11 a photo, the same shut and open (round 2: 12, the start tile gone).
+**Critic:** the page's sticky «Ripristina» foot covers the source line until he scrolls (the foot's,
+not the row's); patate al forno shows no water (Tabella C's «arrosto» 65 g is not in `yieldG` for
+tubers: oil added, §9); «Congelato» waits for Q-326.
+
 ## Questions — Q-326 (BACKLOG).
