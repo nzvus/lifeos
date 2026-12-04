@@ -8,6 +8,7 @@
  */
 import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { itemValues } from "../catalog/item-values";
+import { lifeFrom, readItemUses, recentDays } from "../catalog/uses";
 import type { Db } from "../db/db";
 import {
   catalogItems,
@@ -17,13 +18,7 @@ import {
   entryLines,
   priceObservations,
 } from "../db/schema";
-import {
-  addDays,
-  formatDate,
-  localParts,
-  type DayClock,
-  type IsoDate,
-} from "../engines/time";
+import { addDays, localParts, type DayClock, type IsoDate } from "../engines/time";
 import type { Use } from "../engines/standard";
 import { readClock } from "../day/read";
 import { mealRoleAt, type MealRole, type RoleBounds } from "../kinds";
@@ -162,6 +157,8 @@ export async function readFoodChoices(
         uses: sql<number>`(count(*) filter (where ${recently}))::int`,
         all: sql<number>`count(*)::int`,
         last: sql<string | null>`max(${entries.day})::text`,
+        // the days of the preferito's window he logged it on (MOD-20, Q-313 (a))
+        days: recentDays(today),
         lastQty: sql<
           string | null
         >`(array_agg(${entryLines.quantity}::text ${newestFirst}) filter (where ${recently}))[1]`,
@@ -209,6 +206,7 @@ export async function readFoodChoices(
       uses: 0,
       all: 0,
       last: null,
+      days: null,
       lastQty: all.qty[0] ?? null,
       recent: recentUses(all.qty, all.at, clock, roleBounds),
     });
@@ -482,25 +480,8 @@ export async function readRecipeChoices(
       })
       .from(catalogParts)
       .where(and(ownedBy(catalogParts, owner), inArray(catalogParts.itemId, ids))),
-    db
-      .select({
-        itemId: entries.itemId,
-        // the uses in the window; its whole life on the same read (MOD-20 «disusato»)
-        uses: sql<number>`(count(*) filter (where ${entries.day} >= ${addDays(today, -days)}))::int`,
-        all: sql<number>`count(*)::int`,
-        last: sql<string | null>`max(${entries.day})::text`,
-      })
-      .from(entries)
-      .where(
-        and(
-          ownedBy(entries, owner),
-          eq(entries.kind, "meal"),
-          eq(entries.status, "done"),
-          isNull(entries.deletedAt),
-          inArray(entries.itemId, ids),
-        ),
-      )
-      .groupBy(entries.itemId),
+    // the uses in the window; its whole life on the same read (MOD-20 «disusato»)
+    readItemUses(db, owner, "meal", ids, addDays(today, -days), { today }),
     db
       .select({
         itemId: catalogValues.itemId,
@@ -550,10 +531,7 @@ export async function readRecipeChoices(
     new Map(
       recipes.map((r) => {
         const u = uses.find((x) => x.itemId === r.id);
-        return [
-          r.id,
-          { uses: u?.all ?? 0, last: u?.last ?? null, made: formatDate(r.createdAt) },
-        ] as const;
+        return [r.id, lifeFrom(u, r.createdAt)] as const;
       }),
     ),
   ).map((c) => {

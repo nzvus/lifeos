@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { disused, DISUSED, lifeOf, type Life } from "./disused";
+import {
+  disused,
+  DISUSED,
+  lifeOf,
+  PREFERRED,
+  preferredFrom,
+  preferredIds,
+  type Life,
+} from "./disused";
 
 const TODAY = "2026-12-04";
 const life = (uses: number, last: string | null, made: string): Life => ({
@@ -44,5 +52,65 @@ describe("disusato, computed on read (MOD-20, Q-300 (a))", () => {
       ]),
     ).toEqual(life(3, "2026-11-20", "2026-10-01"));
     expect(lifeOf([])).toBeUndefined();
+  });
+});
+
+describe("preferito by use, computed on read (MOD-20, Q-313 (a))", () => {
+  const TODAY = "2026-12-04";
+  const days = (n: number) =>
+    Array.from({ length: n }, (_, i) => `2026-11-${String(30 - i).padStart(2, "0")}`);
+  const thing = (id: string, n: number, uses = n) => ({
+    id,
+    life: { uses, last: "2026-11-30", made: "2026-09-29", recent: days(n) },
+  });
+
+  it("the window is the last 28 days, today among them", () => {
+    expect(PREFERRED).toEqual({ top: 5, days: 28, minDays: 2 });
+    expect(preferredFrom(TODAY)).toBe("2026-11-07");
+  });
+
+  it("the five logged on the most days; one day is not enough", () => {
+    const out = preferredIds([
+      thing("a", 12),
+      thing("b", 9),
+      thing("c", 8),
+      thing("d", 7),
+      thing("e", 6),
+      thing("f", 5),
+      thing("once", 1),
+    ]);
+    expect([...out]).toEqual(["a", "b", "c", "d", "e"]);
+    expect(preferredIds([thing("once", 1), { id: "unread" }]).size).toBe(0);
+  });
+
+  it("level at the last place: the one used more ever (the gym's esercizi at 7 days)", () => {
+    const out = preferredIds([
+      thing("a", 12),
+      thing("b", 8),
+      thing("row", 7, 20),
+      thing("press", 7, 31),
+      thing("curl", 7, 25),
+      thing("fly", 7, 9),
+    ]);
+    expect([...out]).toEqual(["a", "b", "press", "curl", "row"]);
+  });
+
+  it("a cibo's marche make one life: their days joined, never counted twice", () => {
+    const one = lifeOf([
+      {
+        uses: 3,
+        last: "2026-11-30",
+        made: "2026-09-29",
+        recent: ["2026-11-29", "2026-11-30"],
+      },
+      {
+        uses: 2,
+        last: "2026-11-30",
+        made: "2026-10-05",
+        recent: ["2026-11-30", "2026-11-20"],
+      },
+    ])!;
+    expect([...one.recent!].sort()).toEqual(["2026-11-20", "2026-11-29", "2026-11-30"]);
+    expect(one.uses).toBe(5);
   });
 });

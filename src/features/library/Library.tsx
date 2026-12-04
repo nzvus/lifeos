@@ -29,7 +29,7 @@ import { MakeInPlace } from "./MakeInPlace";
 import { mealPlan } from "@/features/box/meal";
 import { at } from "@/features/box/plan";
 import { catalogType } from "@/core/kinds/catalog";
-import { disusedFilter } from "@/core/catalog/disused";
+import { disusedFilter, thingMark } from "@/core/catalog/disused";
 import {
   firstPick,
   headValue,
@@ -116,6 +116,8 @@ function row(tab: Tab, r: LibraryRow, value: string | null, sub = true) {
     ...(value === null ? {} : { value }),
     ...(r.href ? { href: r.href } : {}),
     ...(r.score ? { score: r.score } : {}),
+    // a preferito's star, a disusato's dimmed row (Q-314 (a))
+    ...thingMark(r, common.list.mark),
   };
 }
 

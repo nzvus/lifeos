@@ -6,11 +6,13 @@
  * entry of kind `trip` «of» its route, with its own start and end and the
  * route's values copied (a snapshot, ADR-0007). Owned by the owner.
  */
-import { and, count, eq, gte, inArray, isNull } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { itemValues } from "../catalog/item-values";
 import type { Db } from "../db/db";
 import { catalogItems, catalogValues, entries, entryValues } from "../db/schema";
 import { instantAt, localParts, type DayClock, type IsoDate } from "../engines/time";
+import type { Life } from "../catalog/disused";
+import { lifeFrom, readItemUses } from "../catalog/uses";
 import { ownedBy, type Owner } from "../identity/owner";
 
 export const MODES = ["walk", "run", "bike", "bus", "train", "car", "mixed"] as const;
@@ -26,6 +28,8 @@ export type Route = {
   mapsUrl: string | null;
   /** Trips along it in the last 90 days. */
   uses: number;
+  /** Its life in his log — its tragitti ever, the newest's day, the day it was made (MOD-20). */
+  life: Life;
 };
 
 export type RouteInput = {
@@ -48,7 +52,9 @@ const num = (s: string) => {
 /** Pure: the typed route checked; a Maps link only from Google Maps. */
 export function checkRoute(
   i: RouteInput,
-): { ok: true; route: Omit<Route, "id" | "uses"> } | { ok: false; errors: RouteError[] } {
+):
+  | { ok: true; route: Omit<Route, "id" | "uses" | "life"> }
+  | { ok: false; errors: RouteError[] } {
   const errors: RouteError[] = [];
   const name = i.name.trim().replace(/\s+/g, " ");
   if (name.length < 2 || name.length > 60) errors.push("name");
@@ -87,7 +93,7 @@ export function checkRoute(
 export async function createRoute(
   db: Db,
   owner: Owner,
-  r: Omit<Route, "id" | "uses">,
+  r: Omit<Route, "id" | "uses" | "life">,
 ): Promise<string | "taken"> {
   return db.transaction(async (tx) => {
     // A live route of the same name is refused by the catalog's unique name: «taken».
@@ -121,9 +127,19 @@ export async function createRoute(
 }
 
 /** The owner's live routes, most used in the last 90 days first. */
-export async function readRoutes(db: Db, owner: Owner, since: IsoDate): Promise<Route[]> {
+export async function readRoutes(
+  db: Db,
+  owner: Owner,
+  since: IsoDate,
+  /** Given, each life says the days of the preferito's window too (a list's reader). */
+  today?: IsoDate,
+): Promise<Route[]> {
   const items = await db
-    .select({ id: catalogItems.id, name: catalogItems.name })
+    .select({
+      id: catalogItems.id,
+      name: catalogItems.name,
+      createdAt: catalogItems.createdAt,
+    })
     .from(catalogItems)
     .where(
       and(
@@ -137,25 +153,19 @@ export async function readRoutes(db: Db, owner: Owner, since: IsoDate): Promise<
   const ids = items.map((i) => i.id);
   const [vals, uses] = await Promise.all([
     itemValues(db, owner, ids),
-    db
-      .select({ itemId: entries.itemId, n: count() })
-      .from(entries)
-      .where(
-        and(
-          ownedBy(entries, owner),
-          eq(entries.kind, "trip"),
-          isNull(entries.deletedAt),
-          gte(entries.day, since),
-          inArray(entries.itemId, ids),
-        ),
-      )
-      .groupBy(entries.itemId),
+    // the tragitti from `since`, previsti too as before; its whole life on the same read
+    // (MOD-20 «disusato»)
+    readItemUses(db, owner, "trip", ids, since, {
+      done: false,
+      ...(today ? { today } : {}),
+    }),
   ]);
   const v = (id: string, f: string) => vals.find((x) => x.itemId === id && x.field === f);
   const n = (id: string, f: string) => {
     const x = v(id, f)?.num;
     return x == null ? null : Number(x);
   };
+  const used = new Map(uses.map((u) => [u.itemId, u]));
   return items
     .map((i) => ({
       id: i.id,
@@ -165,7 +175,8 @@ export async function readRoutes(db: Db, owner: Owner, since: IsoDate): Promise<
       durationMin: n(i.id, "durationMin"),
       walkingM: n(i.id, "walkingM"),
       mapsUrl: v(i.id, "mapsUrl")?.text ?? null,
-      uses: uses.find((u) => u.itemId === i.id)?.n ?? 0,
+      uses: used.get(i.id)?.uses ?? 0,
+      life: lifeFrom(used.get(i.id), i.createdAt),
     }))
     .sort((a, b) => b.uses - a.uses || a.name.localeCompare(b.name, "it"));
 }

@@ -13,11 +13,18 @@ import type { Db } from "@/core/db/db";
 import { DOCK_STEPS, DOCK_WATER } from "@/core/account/dock-row";
 import { addDays, localParts, type IsoDate } from "@/core/engines/time";
 import { readRecipeChoices } from "@/core/food/catalog";
-import { disusedFood } from "@/core/food/disused";
+import { disusedIds, markedBy, preferredIds, thingMark } from "@/core/catalog/disused";
+import { disusedFood, preferredFood } from "@/core/food/disused";
+import { common } from "@/i18n/common";
 import { usualQty, weighed, type FoodChoice } from "@/core/food/choices";
 import type { Owner } from "@/core/identity/owner";
 import { readRoutes } from "@/core/movement/routes";
-import { readExercises, readRoutines, readTrainingHistory } from "@/core/training";
+import {
+  disusedTraining,
+  readExercises,
+  readRoutines,
+  readTrainingHistory,
+} from "@/core/training";
 import {
   buildThings,
   foodTap,
@@ -80,7 +87,7 @@ async function readThingsOf(
   // read to today: today's voci give a kind's newest number, never «Adesso»'s days (the replay)
   const [recipes, routes, read, train] = await Promise.all([
     readRecipeChoices(db, owner, today, at.choices),
-    readRoutes(db, owner, addDays(today, -90)),
+    readRoutes(db, owner, addDays(today, -90), today),
     readUses(db, owner, addDays(today, -USE_DAYS), today, clock),
     readTraining(db, owner, today, at.judge?.weights),
   ]);
@@ -213,8 +220,22 @@ async function readThingsOf(
     });
   }
   // what he hardly uses, set apart under «Disusati» (MOD-20, Q-300 (a)); nothing written
-  const away = disusedFood(at.choices, recipes, today, at.pins);
-  const gone = (key: string) => (away.has(key) ? { disused: true as const } : {});
+  // — every type of the Elenco, the gym's and his percorsi too (his W-78)
+  const away = new Set([
+    ...disusedFood(at.choices, recipes, today, at.pins),
+    ...disusedTraining(train.exercises, train.routines, today, at.pins),
+    ...disusedIds(routes, today, new Set(at.pins)),
+  ]);
+  // — and his preferiti by use, the five of each type (Q-313 (a)): a star on the row
+  const gone = markedBy(
+    away,
+    new Set([
+      ...preferredFood(at.choices, recipes),
+      ...preferredIds(train.exercises),
+      ...preferredIds(train.routines),
+      ...preferredIds(routes),
+    ]),
+  );
   const tap = lastNumbers(read);
   const aliasesOf = new Map(alone.map((k) => ["kind:" + k.key, k.aliases ?? []]));
   for (const k of kindRows(alone, (key) => `/aggiungi/${key}?giorno=${at.day}`)) {
@@ -242,16 +263,23 @@ async function readThingsOf(
         type: "recipe" as const,
         ...gone(r.key),
       })),
-      ...routes.map((r) => ({ id: r.id, name: r.name, type: "route" as const })),
+      ...routes.map((r) => ({
+        id: r.id,
+        name: r.name,
+        type: "route" as const,
+        ...gone(r.id),
+      })),
       ...train.routines.map((r) => ({
         id: r.id,
         name: r.name,
         type: "routine" as const,
+        ...gone(r.id),
       })),
       ...train.exercises.map((x) => ({
         id: x.id,
         name: x.name,
         type: "exercise" as const,
+        ...gone(x.id),
       })),
     ],
     kinds: alone.map((k) => ({ key: k.key, name: entries.get("kind:" + k.key)!.title })),
@@ -262,7 +290,8 @@ async function readThingsOf(
   );
   return things.map((t) => ({
     ...t,
-    entry: entries.get(t.key)!,
+    // a preferito's star, a disusato's dimmed row, as in the Elenco (Q-314 (a))
+    entry: { ...entries.get(t.key)!, ...thingMark(t, common.list.mark) },
     ...(hrefs.has(t.key) ? { href: hrefs.get(t.key)! } : {}),
     ...(voci.has(t.key) ? { voce: voci.get(t.key)! } : {}),
     // a kind's other words, searched with its name (Q-271 (a))
@@ -287,7 +316,7 @@ async function readTraining(
   today: IsoDate,
   weights: MealRefs["weights"],
 ) {
-  const exercises = await readExercises(db, owner);
+  const exercises = await readExercises(db, owner, today);
   const [routines, judged] = await Promise.all([
     readRoutines(db, owner, today, exercises),
     weights

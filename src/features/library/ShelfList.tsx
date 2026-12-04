@@ -1,15 +1,16 @@
 "use client";
 /**
- * A list of the Elenco whose rows the page drew (schede, percorsi): the same head as every other
- * list — the search with «+» beside it (kit `ListHead`, VIS-110), the sort band under it (PAT-42)
- * — then the rows in the sort's order (PAT-40). His W-21: «l'aggiunta e la barra di selezione
- * devono essere uniformate nel design tra tutte le sottopagine dell'elenco».
+ * A list of the Elenco whose rows the page drew (schede, percorsi): the one collection every
+ * other list is (kit `Collection`, PAT-110) — the search with «+» beside it (VIS-110), one band
+ * with the filter «Disusati» where a row has it (MOD-20, his W-78) and the sort keys (PAT-42),
+ * then the rows in order (PAT-40). His W-21: «l'aggiunta e la barra di selezione devono essere
+ * uniformate nel design tra tutte le sottopagine dell'elenco».
  */
-import { Fragment, useState, type ReactNode } from "react";
-import { InfoTile, List, ListHead, SortChips } from "@lifeos/kit";
+import type { ReactNode } from "react";
+import { Collection } from "@lifeos/kit";
+import { disusedFilter } from "@/core/catalog/disused";
 import { common } from "@/i18n/common";
-import { listRows, type SortKey, type SortRow } from "./library";
-import { useSort } from "./use-sort";
+import { collectionRows, SORTS, type SortKey, type SortRow } from "./library";
 
 export function ShelfList({
   label,
@@ -25,27 +26,24 @@ export function ShelfList({
   add: { label: string; href: string };
 }) {
   const W = common.list;
-  const [query, setQuery] = useState("");
-  const s = useSort(sorts);
-  const shown = listRows(rows, query, s.sort, s.dir);
   return (
     <section className="k-section g3" aria-label={label}>
-      <ListHead
-        query={query}
-        onQuery={setQuery}
+      <Collection
+        rows={collectionRows(rows, sorts, (r) => r.node)}
+        // what he hardly uses, out until this is on or the search names it (MOD-20)
+        chips={disusedFilter(rows, W.disused)}
+        sorts={sorts.map((k) => ({ key: k, label: SORTS[k] }))}
+        preset={{ sort: sorts[0]! }}
         addHref={add.href}
-        words={{ search: W.search, add: add.label, name: add.label }}
+        words={{
+          search: W.search,
+          add: add.label,
+          name: add.label,
+          rows: label,
+          none: W.none,
+          empty: W.empty,
+        }}
       />
-      <SortChips {...s.band} />
-      {shown.length === 0 ? (
-        <InfoTile text={query ? W.none : W.empty} />
-      ) : (
-        <List key={s.sort + s.dir + query} label={label}>
-          {shown.map((r) => (
-            <Fragment key={r.key}>{r.node}</Fragment>
-          ))}
-        </List>
-      )}
     </section>
   );
 }

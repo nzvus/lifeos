@@ -7,7 +7,10 @@
   read, nothing written: WHEN a thing was never used and was made ≥ 30 days ago, or was used ≤ 2
   times and not in the last 60 days, THEN it is disusato — unless it is an ingredient of a live
   pasto salvato or one of his preferiti; logged once more, it is no longer. The thresholds are
-  one constant (`core/catalog/disused.ts`).» [W-63, Q-300 (a), W-65]
+  one constant (`core/catalog/disused.ts`).» [W-63, Q-300 (a), W-65] **For every type of the
+  Elenco** [W-78]: an esercizio's use is a done session with a work set of it, a scheda's a
+  done session, a percorso's a tragitto; an esercizio of a scheda that is not itself disusata
+  is kept, as a pasto's ingredient is.
 - **PAT-110** (patterns.md §4; Z3) the band's filters: «…the filters first, a thin line, then the
   sort keys…» gains: «A filter can set its rows **apart**: WHEN it is off THEN its rows are out
   of the list unless the search matches their name; WHEN it is on THEN only they are shown.
@@ -23,6 +26,15 @@
 - **MOD-51** (model.md; Z4, «Di solito» of a cibo) gains: «A cibo's standard reads all its
   lines, whatever their marca: the marca is where a line starts, not another thing with its own
   habit.» [Q-302 (a): before, only its lines with no marca were read]
+
+- **MOD-20** gains its twin, never stored either: «**Preferito by use** = WHEN a thing is among
+  the five of its type he logged on the most days of the last 28 (two days at least; level, the
+  one used more ever) THEN it is one of his preferiti; the numbers are one constant
+  (`core/catalog/disused.ts`). A thing is never both.» [W-78, Q-313 (a)]
+- **PAT-110** (the rows) gains: «A row says what the thing is in his use, taking no room: a
+  preferito carries a star on its icon tile's free corner; a disusato's shut row is dimmed, its
+  voto still in colour; each said in words to a screen reader (VIS-20).» [W-78, W-79,
+  Q-314 (a)]
 
 ## ADDED
 - product.md §3, a word: | a thing he hardly uses, hidden but not archived | **disusato** |

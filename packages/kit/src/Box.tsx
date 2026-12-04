@@ -31,6 +31,13 @@ export type BoxEntry = {
   time?: string;
   planned?: boolean;
   faded?: boolean;
+  /**
+   * Its mark in a list (PAT-110, his W-78, W-79; Q-314 (a)): `fav`, a star on the icon's free
+   * corner, taking no room; `away`, the shut row dimmed, its voto still in colour. The words
+   * are the caller's (`markLabel`): never a mark alone (VIS-20).
+   */
+  mark?: "fav" | "away";
+  markLabel?: string;
   /** `href`: a pill that opens something (a ritmo's tag, proposal §32). */
   pills?: { t: string; state?: State; of?: GlyphOf; href?: string }[];
   /** A full-width strip of shares (muscles, water): width in %, colour token. */
@@ -186,6 +193,7 @@ export function Box({
     <>
       <span className={"k-hlead" + (badge ? " badged" : "")}>
         <span className="k-label k-title">{e.title}</span>
+        {e.mark && e.markLabel && <span className="k-sr">, {e.markLabel}</span>}
       </span>
       <span className={"k-hright" + (e.gauge && !expanded ? " k-gauge" : "")}>
         {e.gauge && !expanded && <Gauge g={e.gauge} />}
@@ -249,6 +257,7 @@ export function Box({
         (mode === "times" ? " times" : "") +
         (e.planned ? " planned" : "") +
         (e.faded ? " faded" : "") +
+        (e.mark === "away" && !expanded ? " away" : "") +
         (dense ? " dense" : "") +
         (rail ? "" : " norail")
       }
@@ -366,6 +375,12 @@ export function Box({
                     <Glyph of={of} size="s" />
                   </span>
                 )}
+              </span>
+            )}
+            {/* beside the icon tile, not in it: the tile's layer is under the corner drawing */}
+            {(lead === "shut" ? !expanded : lead) && e.mark === "fav" && (
+              <span className="k-favmark" aria-hidden="true">
+                <Glyph of={{ ui: "star" }} size="xs" />
               </span>
             )}
             <div className="k-line g1">

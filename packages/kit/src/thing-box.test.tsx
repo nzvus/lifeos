@@ -73,3 +73,38 @@ describe("ShutBox and SHUT_ROW (PAT-109, PAT-110 the rows: one shut row for the 
     expect(classes(shut)).toBe(classes(elenco));
   });
 });
+
+describe("a row's mark in a list (PAT-110, MOD-20; Q-314 (a): a star, a dimmed row)", () => {
+  const entry = { fam: "food", of: { kind: "meal" }, title: "Porridge proteico" };
+  const shut = (mark?: "fav" | "away", markLabel?: string) =>
+    renderToStaticMarkup(
+      <ShutBox
+        entry={{
+          ...entry,
+          ...(mark ? { mark } : {}),
+          ...(markLabel ? { markLabel } : {}),
+        }}
+      />,
+    );
+  it("no mark: neither the star nor the dimmed row", () => {
+    expect(shut()).not.toMatch(/k-favmark|k-row[^"]* away/);
+  });
+  it("a preferito: one star beside the icon tile, said in words too (VIS-20)", () => {
+    const html = shut("fav", "preferito");
+    expect(html.match(/class="k-favmark"/g)).toHaveLength(1);
+    expect(html).toContain('<span class="k-sr">, preferito</span>');
+    expect(html).not.toMatch(/k-row[^"]* away/);
+  });
+  it("a disusato: the shut row dimmed, no star, said in words too", () => {
+    const html = shut("away", "disusato");
+    expect(html).toMatch(/class="k-row[^"]* away[^"]*"/);
+    expect(html).not.toContain("k-favmark");
+    expect(html).toContain('<span class="k-sr">, disusato</span>');
+  });
+  it("open, a disusato reads at full strength: only the shut row is dimmed", () => {
+    const html = renderToStaticMarkup(
+      <ThingBox entry={{ ...entry, mark: "away" }} doors={[]} startOpen {...SHUT_ROW} />,
+    );
+    expect(html).not.toMatch(/k-row[^"]* away/);
+  });
+});

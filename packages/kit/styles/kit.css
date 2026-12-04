@@ -12355,3 +12355,43 @@ button.k-ring-sq > .k-num {
 .k-sfact-split > i:nth-child(even) {
   background: color-mix(in srgb, var(--price) 40%, transparent);
 }
+
+/* ---------- a thing's mark in a list (PAT-110; his W-78 «una cosa che non occupi spazio, una
+   cosa sopra il design attuale», W-79; Q-314 (a), family H): a preferito's star on the icon
+   tile's free corner (the tool mark sits bottom-right), no room taken; a disusato's row
+   dimmed while shut — its frame fainter, its icon, name and strip greyed, its voto in colour ---------- */
+.k-favmark {
+  position: absolute;
+  /* on the icon tile's top right corner, 5 px out */
+  left: calc(var(--indent) - 18px);
+  top: -4px;
+  /* over the box's corner drawing (`.k-artclip`, 3) */
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--sheet);
+  color: var(--ink);
+  pointer-events: none;
+}
+.k-box.bands > .k-top > .k-favmark {
+  left: calc(var(--cell-h) - 10px);
+}
+.k-favmark .k-glyph svg {
+  width: 10px;
+  height: 10px;
+  fill: currentColor;
+  stroke-width: 2.6;
+}
+.k-row.away > .k-shape {
+  filter: drop-shadow(1px 0 0 color-mix(in srgb, var(--fam) 35%, transparent))
+    drop-shadow(-1px 0 0 color-mix(in srgb, var(--fam) 35%, transparent))
+    drop-shadow(0 1px 0 color-mix(in srgb, var(--fam) 35%, transparent))
+    drop-shadow(0 -1px 0 color-mix(in srgb, var(--fam) 35%, transparent));
+}
+.k-row.away :is(.k-lead, .k-head, .k-ribbon, .k-artclip) {
+  opacity: 0.45;
+  filter: saturate(0.3);
+}

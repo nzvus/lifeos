@@ -326,8 +326,9 @@ export function measureConformity() {
   // an instrument's own labels (the week strip, the month, the time rail), a number (VIS-11: an
   // instrument's value, a voto) and what is hidden. A link or a button is a tile only when it has its own surface (painted):
   // a plain link with a sentence is free text (the goal line, 27 Nov), and so is a box's meta line
+  // `.k-sr`: words only a screen reader hears (clipped to 1 px), never on the screen (VIS-20)
   const FREE_OK =
-    "h1, h2, h3, input, select, textarea, label, summary, svg, [aria-hidden=true], .k-vh, .k-ph, .k-nav, .k-dock, .k-fab, .k-title, .k-hright, .k-dh-words, .k-sheet, .k-toastbar, .k-backdrop, .k-art, .k-week, .k-month, .k-rail, .k-num, .k-vn";
+    "h1, h2, h3, input, select, textarea, label, summary, svg, [aria-hidden=true], .k-sr, .k-vh, .k-ph, .k-nav, .k-dock, .k-fab, .k-title, .k-hright, .k-dh-words, .k-sheet, .k-toastbar, .k-backdrop, .k-art, .k-week, .k-month, .k-rail, .k-num, .k-vn";
   const scrolls = (e: Element) => {
     const cs = getComputedStyle(e);
     return ["auto", "scroll"].includes(cs.overflowX) && e.scrollWidth > e.clientWidth + 1;

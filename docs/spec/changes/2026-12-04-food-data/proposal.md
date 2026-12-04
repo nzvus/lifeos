@@ -1,6 +1,6 @@
 # Change 2026-12-04-food-data — Cibi: i dati (macro session 1)
 
-**Status:** §1 built and merged (#456, 4 Dec); §4 the marks' round shown, his word due (Q-313, Q-314). Branch `preferiti`.
+**Status:** §1 built and merged (#456, 4 Dec); §4 the marks' round answered (Q-313 (a), Q-314 (a), W-81); §5 merged (#457); §6 built 4 Dec. Branch `disusati-corpo`.
 **Zoom:** Z3 (a pattern: a collection's chip that sets its rows apart, PAT-110) and Z4 (an
 attribute computed on read: a catalog thing's «disusato», MOD-20).
 **ORCA cells:** attributes of Ingrediente, Marca, Formato, Pasto salvato — «disusato» (derived,
@@ -306,6 +306,154 @@ old drop-down still lists «Nessuna marca» first until slice 6 swaps it (sessio
 (6) righe already logged are not touched: that is task 5's migration, his «migrate v2».
 **Named for task 5:** his W-78 «gnocchi… quelli da 1 kg» is not what «used most» gives today
 (Nonna Mia · gnocchetti): the migration's letters settle it, then the default follows his use.
+
+## §6 W-78 (3) — «disusato» for esercizi, schede, percorsi (4 Dec, `ap`, the third run)
+**Reading list (searched, all read):** §1 (the rule, its «Decided by Claude»), §3 (W-78 whole),
+§4 (the counts) above; delta MOD-20, PAT-110; `one-collection/tasks.md` 6 («every place
+swapped… the Elenco's head»); `core/catalog/disused.ts`, `core/food/disused.ts`, `catalog.ts`
+(the life on the uses read); `core/training/read.ts`, `log.ts`, `history.ts`
+(`HISTORY_DAYS`), `core/movement/routes.ts`; `oggi/elenco/library-data.ts`, `oggi/add-things.ts`,
+`[area]/elenco/shelves.tsx`, `features/library/ShelfList.tsx`, `RouteShelf.tsx`,
+`exercise-rows.ts`, kit `Collection.tsx`, `collection.ts`; `reads.db.test.ts`,
+`reads-baseline.json`; `preferiti/keep.py` on his export; memories `reads-by-text`,
+`pixel-compare-before-after`, `lint-before-push`.
+
+**The lines it rests on.** His W-78: «i disusati e i preferiti deve essere applicato a tutti gli
+oggetti nell'elenco, anche riguardo il corpo». Q-310 (a): the chip as built, first on the band.
+MOD-20: «computed on read, nothing written». §1: «No new read: the all-time count and the last
+day ride on the two reads that count the uses». W-65: «lascia… gli ingredienti dei pasti».
+PAT-110: «one piece for every list of his things… A place is a preset of it».
+
+**Found in the code, a premise that did not hold:** the Elenco's Schede and Percorsi were not
+the one collection — `ShelfList` drew its own head and `SortChips` over `listRows`, with no
+chips, so «the chip as built» had nowhere to go there. **Options:** (1) a second «apart» rule
+inside `ShelfList` — a copy of the engine's (against MOD-66, rule 01); (2) **picked:**
+`ShelfList` becomes a caller of kit `Collection` (one-collection task 6: «every place swapped»,
+his «yc» on round 2), proven to change no pixel but the chip; (3) leave schede and percorsi
+out — against his «a tutti gli oggetti».
+
+**Built** (tasks.md 3b, with its Places): the one use read `core/catalog/uses.ts`
+(`readItemUses`: the uses from a day on, every use ever, the newest's day; `lifeFrom`) — a
+pasto's, a scheda's and a percorso's reads call it, no read added; an esercizio's life as two
+columns of `readExercises`' own select (its done sessions with a work set, as
+`readExerciseLog` counts them); `core/catalog/disused.ts` `disusedIds` (any type);
+`core/training/disused.ts` `disusedTraining`; the rows marked in `library-data.ts` (esercizi),
+`add-things.ts` (esercizi, schede, percorsi) and `shelves.tsx` (schede, percorsi);
+`ShelfList` on `Collection`; `use-sort.ts` deleted (no caller left). Reads: `/oggi` 39,
+`/cibo/elenco` 19, `/corpo/elenco` 6, as before; cpd 487, as before.
+
+**Seen on his 30 Nov export in the local app, today 4 Dec, at 360 and 320**
+(`LIFEOS/review/2026-12-04/disusati-corpo/`: `shelf.mjs`, `count.mjs`): Esercizi 23 in the
+first list, **45** under «Disusati» (68; as `keep.py` counted); Schede 3 (Pull, Push, Legs) and
+**6**; Percorsi 3 and **2** (the two «Comitato», never taken, made 3 Nov); «squat» typed finds
+«Squat con bilanciere» and the other three; the add on Oggi under «Disusati»: 51 allenamenti
+(45 + 6), 2 percorsi. The swap, pixel by pixel (before | after, 360): Schede and Percorsi
+differ only in the band's row (the chip) and in the rows that left; the head and the three
+rows that stay are equal; Esercizi only in the band's row. **Not seen:** production (the PR is
+a draft until the end of the run).
+
+**Decided by Claude (cheap; undo: revert the commit):** (1) an esercizio's use = a done
+session with a work set of it (a warm-up alone is not one — the log's own rule); (2) *kept*: an
+esercizio of a scheda that is not itself disusata (W-65's twin; 0 cases on his export today:
+the three schede he trains hold only esercizi he does), and his preferiti (the dock's pins, in
+the add); (3) a scheda of a live ciclo is **not** kept by that: it would cost a read, and on his
+export the ciclo's three schede (Legs, Pull, Push) are not disusate by their own use (PRD-02) —
+undo: pass the ciclo's schede as `keep`; (4) a percorso's life counts its previsti too, as its
+90-day count always did; (5) the search of Schede and Percorsi is now the collection's matcher
+(PAT-41), as every other list.
+
+**Critic pass (design.md rule 6), each with its resolution:** (1) Esercizi's first list drops
+from 68 to 23 rows with no word saying 45 are apart — the chip «Disusati» says it, first on the
+band (Q-310 (a)); left; (2) under «Disusati» every scheda reads «0 volte» (rule 03) — left, as
+§1's point (2): the key is his pick; (3) at 320 the band of Esercizi holds four tiles
+(«Disusati · Uso ↓ · Voto · Nome») and scrolls sideways, «Nome» partly out — PAT-110's «never
+wraps», the same as the cibi's band he approved (Q-310 (a)); (4) the gym's own lists (the
+start page's schede, a sessione's «Aggiungi esercizio», a scheda's composer) still show all 68
+— named in Places: they wait for the gym's redo (W-34) and slice 6; (5) Legs (4 sessions, the
+last on 20 Oct) is not disusata though he has not trained it in 45 days — the rule's «≤ 2
+uses»: right by Q-300 (a), and his hand will set it (W-80).
+
+## §7 The marks built — a preferito's star, a disusato's dimmed row (4 Dec, `ap`, the third run)
+**Reading list (searched, all read):** §3 (W-78, W-79, W-80), §4 (the round, its critic pass),
+BACKLOG Q-312, Q-313, Q-314 whole with W-81 (his «yc»); `one-collection/delta.md` MOD-66, MOD-67,
+PAT-110; `add/delta.md` (the word «preferito», ACT-50); design.md rules 3, 4, 6, VIS-20, VIS-21,
+VIS-22; the round's photos `preferiti/fam-h-360.png`, `h-cibi-360.png`, `h-pasti-360.png`,
+`h-esercizi-360.png` and its drawing `round.mjs` (family H's CSS); kit `Box.tsx` (the head, the
+icon tile), `ThingBox.tsx` (`SHUT_ROW`, `ShutBox`), `Glyph.tsx` (`k-tool`), `kit.css`
+(`.k-shape`, `.k-lead`, `.k-artclip`), `collection.ts` (`FAV`, `compareOn`); `core/things/
+things.ts` (`rankNow`, `thingFacts`); `features/library/Library.tsx` (`row`), `route-box.tsx`,
+`shelves.tsx`, `add-things.ts`; memories `build-against-the-round-photo`,
+`kit-css-change-checklist`, `kit-shots-noise`, `photograph-every-piece`.
+
+**The lines it rests on.** Q-313 (a): «the 5 most used of each type in the last 28 days (by
+the days he logged it, 2 at least…)… the all-time count breaks the tie». Q-314 (a): «family H —
+a star on the icon's free corner for the preferito, the row dimmed (its voto still in colour)
+for the disusato». His W-78: «una cosa che non occupi spazio, una cosa sopra il design
+attuale». design.md 6: «A build of a design he approved is first measured against the approved
+round's photo… every piece's box from the DOM against the round's edges». design.md 3: «yc…
+covers only the parts drawn in those photos».
+
+**Built** (tasks.md 3b, with its Places): the rule `core/catalog/disused.ts` (`PREFERRED` =
+5 · 28 days · 2 days at least, `preferredIds`, `preferredFrom`; a `Life` says the days of the
+window, a cibo's marche joined, never counted twice); the days ride on the reads there are
+(`recentDays`: one more column on the cibi's lines read, on `readItemUses`, on `readExercises`'
+own select) — `/oggi` 39, `/cibo/elenco` 19, `/corpo/elenco` 6 reads, as before;
+`core/food/disused.ts` `preferredFood`; the kit `Box` entry's `mark` (`fav`: `.k-favmark`, the
+kit's own star «Preferito» on the icon tile's corner; `away`: the shut row dimmed) with its
+word for a screen reader; the rows of the Elenco's five lists and of the add carry it
+(`thingMark`); the gallery's `#collezione` shows both, its two CI photos rewritten (the other
+sections pass as they were).
+
+**Measured against the round's photo, 360** (`LIFEOS/review/2026-12-04/disusati-corpo/`:
+`mark.mjs`, `build-h-360.png`; the round's `h-*-360.png`): the star's box 15 × 15 at 31, 1 of
+its row's box, as the round drew it, at 360 and 320 and on every list; rows 56 and 46 px high,
+as today. Pixel by pixel: **cibi, 0 pixels differ** from the round's photo; pasti differ only
+by the fifth star («Gnocchi al tonno»: Q-313 (a) came after the round) and below the last row
+(the page's bar); esercizi only in the band (the chip «Disusati», §6). Two differences found
+and fixed on the way: the star first sat on the row's right edge (the icon tile is not the
+row's anchor), then under the corner drawing's layer (it is now beside the tile, over it).
+**Who carries the star, against a count made apart from the app** (`fav.py` on his export,
+today 4 Dec): cibi Latte, Creatina, Pesto, Cipolla, Cioccolato fondente 50 % · pasti Porridge,
+Preworkout Savoiardi, Merluzzo, Gnocchi alla sorrentina, Gnocchi al tonno · esercizi Hanging
+folded legs raises, Upper abdominal machine, Cable biceps curl, Cable triceps pushdown, Incline
+db press · schede Pull, Push · percorsi none — the same rows on the screen, all five lists.
+Q-313's own line named «Crema di nocciole» fifth among the cibi and «Casa-Uni» among the
+percorsi: counted on 30 Nov; by 4 Dec, with no day logged after the export, the window moved
+(Casa-Uni: one day left of the 28). `ui-check` at 390: the same totals as before the marks (567
+targets, 25 under 44 px, 143 shapes); at 320 on the five lists: only the head's own 36 px tiles,
+none from a mark. **Not seen:** production; his phone.
+
+**Decided by Claude (cheap; undo: revert the commit):** (1) *the window* is the last 28 days
+with today among them; (2) *assunzioni count among the cibi* (Q-313's own five name Creatina);
+(3) *the order is not touched*: a preferito by use is already at the head under «Uso», and
+under «Nome», «Voto», «Kcal» the key he tapped wins — «first in every list» (Q-312 (a)) is
+kept for the ones his hand sets (MOD-67, W-80's column), where an order of his own exists; no
+photo of the round drew an order (design.md 3); undo: give the row its `fav` place in
+`collectionRows`; (4) *the dock's pins* give no star yet: the Elenco does not read them (§1's
+critic point 4), and W-80's column is where his hand will live — one truth then, not a star in
+the add and none in the Elenco; (5) *a disusato's box open* reads at full strength, only the
+shut row is dimmed; the star shows where the icon tile shows (shut, in the Elenco); (6) *a
+marca · confezione choice* carries no mark: tasks.md 2 dropped their «disusato», counted;
+(7) *the free-text measure skips `.k-sr`* (`e2e/layout.ts` `FREE_OK`): CI's conformity test
+named the mark's word («, preferito») as free text, though it is clipped to 1 px and never on
+the screen; VIS-111 is about what he sees. Found red in CI on the first push (only
+`kit.spec.ts` had been run here, not `layout.spec.ts`); the whole suite passes now, 16 of 16;
+undo: take `.k-sr` out of `FREE_OK`.
+
+**Critic pass (design.md rule 6), each with its resolution:** (1) under «Uso ↓» the first rows
+of a list are its preferiti, so the star repeats the order there (rule 03) — named in the
+round, his Q-313 (a) took it; the star earns its place under the other keys and in a search;
+left; (2) nine esercizi are level for the last three places (6 days, 20 sessions ever each; `fav.py`):
+the name breaks it, so «Cable biceps curl», «Cable triceps pushdown» and «Incline db press»
+have the star and the six others do not — Q-313 (a)'s named limit
+(«in the gym his hand counts more»): W-80; (3) a dimmed row says «disusato» by look alone; its
+word is the chip's and, for a screen reader, in the row (VIS-20) — fixed: the word added;
+(4) the star's reason («by use») is said nowhere — left: the «n volte» tile beside it is the
+reason; (5) the numbers 5 · 28 · 2 and 30 · 2 · 60 cannot be set by him yet → Q-315.
+
+**Not built, and why:** *his hand* — the two tiles on the open box (star · struck eye, the
+round's `hand-360.png`) need W-80's column: with task 5's migration, its own PR. *The numbers
+in Impostazioni* — Q-315.
 
 ## Not in this change (yet)
 Q-302 (a) the gaps' migration (its own §, his «migrate v2»); the delete list (his numbers).

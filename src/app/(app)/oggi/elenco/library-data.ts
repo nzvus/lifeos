@@ -24,7 +24,8 @@ import { againstBest, estimatesOf, linesData, mealBox, withWhy } from "./meal-bo
 import { originWord } from "@/i18n/food";
 import { ingredientGroups, pastoKin, type KinLink } from "@/features/library/kin";
 import { weighed, type FoodChoice, type RecipeChoice } from "@/core/food/choices";
-import { disusedFood } from "@/core/food/disused";
+import { markedBy, preferredIds } from "@/core/catalog/disused";
+import { disusedFood, preferredFood } from "@/core/food/disused";
 import { asWeighed } from "@/core/food/edible";
 import type { MealFood } from "@/features/library/library";
 import { areaSlug, inElenco, typeAtSlug } from "@/core/kinds/catalog";
@@ -36,6 +37,7 @@ import { readExerciseVoti } from "@/features/training/session-score";
 import { mealKinds, mealNutrients } from "@/features/food/composer";
 import {
   readExerciseLog,
+  disusedTraining,
   readExercises,
   readRoutines,
   type ExerciseSession,
@@ -82,7 +84,7 @@ export async function readLibrary(
     needFoods
       ? readRecipeChoices(db, owner, today, foods, ELENCO_USE_DAYS)
       : Promise.resolve([] as RecipeChoice[]),
-    needExercises ? readExercises(db, owner) : Promise.resolve([]),
+    needExercises ? readExercises(db, owner, today) : Promise.resolve([]),
     needExercises
       ? readExerciseLog(db, owner)
       : Promise.resolve(new Map<string, ExerciseSession[]>()),
@@ -398,6 +400,8 @@ export async function readLibrary(
       };
     },
   );
+  // the schede each esercizio is in (REL-22), for its box — and what keeps it in the list
+  const routines = needExercises ? await readRoutines(db, owner, today, exercises) : [];
   const exercise = exerciseRows(
     // its muscles in words for its tiles (ATT-44)
     exercises.map((x) => ({ ...x, muscles: x.muscles.map((m) => MUSCLE_WORDS[m] ?? m) })),
@@ -407,8 +411,7 @@ export async function readLibrary(
       ...(x.pattern ? [PATTERN_WORDS[x.pattern] ?? x.pattern] : []),
       ...(x.equipment ? [EQUIPMENT_WORDS[x.equipment] ?? x.equipment] : []),
     ],
-    // the schede each esercizio is in (REL-22), for its box
-    needExercises ? await readRoutines(db, owner, today, exercises) : [],
+    routines,
     // «Più usati»: its sessions in the last 30 days, as the cibi (§241 (k))
     addDays(today, -ELENCO_USE_DAYS),
   );
@@ -425,14 +428,23 @@ export async function readLibrary(
       })
     : exercise;
   // what he hardly uses, set apart under «Disusati» (MOD-20, Q-300 (a)); nothing written
-  const away = disusedFood(foods, recipes, today);
+  // — the gym's types too (his W-78), each by its own life
+  const away = new Set([
+    ...disusedFood(foods, recipes, today),
+    ...disusedTraining(exercises, routines, today),
+  ]);
+  // — and his preferiti by use, the five of each type (Q-313 (a)): a star on the row
+  const marked = markedBy(
+    away,
+    new Set([...preferredFood(foods, recipes), ...preferredIds(exercises)]),
+  );
   const apart = <R extends LibraryRow>(rows: R[]) =>
-    rows.map((r) => (away.has(r.key) ? { ...r, disused: true as const } : r));
+    rows.map((r) => ({ ...r, ...marked(r.key) }));
   return {
     lists: {
       foods: withObjects(apart(food)),
       meals: withObjects(apart(meal)),
-      exercises: withObjects(judged),
+      exercises: withObjects(apart(judged)),
     } satisfies Record<LibraryView, unknown>,
     opened: null as FoodView | null,
   };

@@ -13,7 +13,7 @@ session and joins the older item on the same subject (`/triage`); `/triage tutto
 file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
-Nothing open (4 Dec).
+- **Q-315** *(a place for a setting, rule 1 and PRD-55; Rests on: `core/catalog/disused.ts` — `DISUSED` 30 · 2 · 60 and `PREFERRED` 5 · 28 · 2 are constants today; `src/app/(app)/profilo/page.tsx` — Impostazioni is one of the old pages, not among the three he called current on 20 Nov (design.md «Current»); his W-78: «I loro settaggi devono essere configurabili dalle impostazioni»)* Where he sets the numbers of «preferito» and «disusato» (how many preferiti per type, over how many days; after how many days a thing never used is disusato): (a) **recommended**: now, as one small section «Preferiti e disusati» on the Impostazioni page as it is (five numbers, each changed in place, kept in his settings — no migration); the page's redo later moves it as it is · (b) wait for Impostazioni's redo (session 8); until then the numbers stay 5 · 28 and 30 · 60 · (c) in the Elenco itself, behind the gear at its head. **How to answer:** «Q-315 a» (or b, c) or «yc».
 
 ## Ready, in order
 
@@ -21,7 +21,7 @@ Nothing open (4 Dec).
 
 | # | Macro session (zone) | Change folder | Open here | Carried in by name | Waits for |
 |---|---|---|---|---|---|
-| 1 | **Cibi: i dati** — disusati, marca · confezione always, prices | `2026-12-04-food-data` (branch `disusati`) | Q-300 (a) «disusato» on read (built, §1) · **W-77** his receipts, read (§2) · **W-78** his answers, «preferiti» and both rules for every type (§3, Q-312) · **W-79** a disusato shows on the thing too (§3, the same round) · **W-80** both set and unset by hand (§3) · the marks' round shown 4 Dec (§4): **Q-313**, **Q-314** · Q-302 (a): the code built 4 Dec (§5), the gaps' migration left · W-63, W-66, W-68 (under «Done», answered) | Q-308 (4) | his «migrate v2» after the dry-run; his delete list |
+| 1 | **Cibi: i dati** — disusati, marca · confezione always, prices | `2026-12-04-food-data` (branch `disusati`) | Q-300 (a) «disusato» on read (built, §1) · **W-77** his receipts, read (§2) · **W-78** his answers, «preferiti» and both rules for every type (§3, Q-312) · **W-79** a disusato shows on the thing too (§3, the same round) · **W-80** both set and unset by hand (§3) · the marks' round shown 4 Dec (§4), built 4 Dec (§6 «disusato» for the gym's types and percorsi, §7 the star and the dimmed row) · **Q-315** the numbers in Impostazioni · Q-302 (a): the code built 4 Dec (§5), the gaps' migration left · W-63, W-66, W-68 (under «Done», answered) | Q-308 (4) | his «migrate v2» after the dry-run; his delete list |
 | 2 | **Le tile «?» e Come valutiamo** | `2026-12-04-stato` task 3 for the count, then its own | Q-304 (a) the coverage count, the «?» to its own part · **W-51** (Q-235 (a): the whole text on a second tap) | — | the count shown to him |
 | 3 | **Cibi: gli stati** — cooking, the edible part, «come comprato» | `2026-12-04-stato` | Q-303 (a) the round on his 30 Nov · **W-72** (1)–(3) · W-64, W-65, W-67, W-70, W-71, W-73 (in its proposal) | — | his word on the round |
 | 4 | **L'aggiunta e le collezioni** | `2026-11-29-add` (tasks 3, 4, 5, 6) · `2026-12-03-one-collection` (tasks 3, 5, 6) | Q-305 (a) a barcode in the add · slice 6's rest (every place swapped, the 7 `<select>`, kept picks, Q-267 (a)'s guard) · the add's round 1 (the model: W-27, W-23) and round 3 (W-33 the run) | W-24 «preferito» (Q-289 (a)) · W-57's left · W-26, W-16 | — |
@@ -139,6 +139,10 @@ Nothing open (4 Dec).
 - **A fresh export** (4 Dec): the newest is 30 Nov, before 0012 ran; the dry-run of Q-302 (a) + Q-311 (a)'s migration needs one (Profilo › Esporta, into `LIFEOS/exports/v2/`).
 
 ## Decided by Claude
+
+- **4 Dec, `ap` (the third run): the marks built** (change `2026-12-04-food-data` §7, six decisions, undo: revert the commit): the window is the last 28 days with today; assunzioni count among the cibi; the order is not touched by a preferito by use («first in every list» kept for the ones his hand sets, W-80); the dock's pins give no star until W-80's column; a disusato's box open reads at full strength; no mark in a marca · confezione choice. Measured against the round's photo at 360: the cibi 0 pixels apart. His hand's two tiles wait for the migration; the numbers in Impostazioni: Q-315.
+
+- **4 Dec, `ap` (the third run): «disusato» for esercizi, schede, percorsi** (change `2026-12-04-food-data` §6, five decisions, undo: revert the commit): an esercizio's use = a done session with a work set of it; kept whatever their use: an esercizio of a scheda that is not itself disusata (W-65's twin), his preferiti; a scheda of a live ciclo is not kept by that (a read more, no case on his export); a percorso's previsti count; the Elenco's Schede and Percorsi are now the one collection (`ShelfList` on kit `Collection`, one-collection task 6), no pixel changed but the chip. Seen on his export in the local app: 45 of 68 esercizi, 6 of 9 schede, 2 of 5 percorsi under «Disusati».
 
 - **4 Dec, `ap` (the second run): Q-302 (a)'s code** (change `2026-12-04-food-data` §5, six decisions with their undo — revert the commit): «used most» = in the 90 days uses count, then ever, then the first made; a cibo with marche and none used still starts on one; what he named is kept; applied on the server, no screen changed; a cibo's «Di solito» reads all its lines whatever their marca (6 of 121 cibi change, 15 get one: the list in §5); righe already logged untouched (task 5). Seen on his export in the local app: Fiocchi → «500 g · Lidl», Carote → «800 g · marca non indicata».
 

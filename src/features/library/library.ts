@@ -162,6 +162,8 @@ export type LibraryRow = {
   food?: { strip: { w: number; c: string }[] };
   /** He hardly uses it (MOD-20, Q-300 (a)): under «Disusati», found by its name. */
   disused?: true;
+  /** One of his preferiti by use (MOD-20, Q-313 (a)): a star on its row. */
+  fav?: true;
   /** Its object, for the verbs of its box's actions row (PAT-101, MOD-20). */
   obj?: { type: string; id: string; verbs: string[]; newHref: string; typeName: string };
   /** A saved pasto: what its box holds when it opens in place (PAT-43), from the page. */
