@@ -12,7 +12,7 @@ import { useState, type CSSProperties } from "react";
 import { F } from "./format";
 import { Glyph } from "./Glyph";
 import { InfoTile } from "./InfoTile";
-import { FactRow, type Fact } from "./FactRow";
+import { usePartLight } from "./part-light";
 
 export type StatoTouch = {
   /** The thing it changes («vitC») and its colour family. */
@@ -20,6 +20,8 @@ export type StatoTouch = {
   family: "vit" | "min" | "water" | "fibre" | "all";
   /** % kept, < 100. */
   kept: number;
+  /** The studies' band, in words («0,25–0,75»; Q-334 A). */
+  band?: string;
 };
 
 export type StatoOption = {
@@ -33,11 +35,6 @@ export type StatoOption = {
   voto?: number;
   /** Its «cos'è»: what it is, what it changes on this cibo (a sentence, the app's words), the source. */
   about?: { what: string; touches: string; source?: string };
-  /**
-   * Each value it changes as a fact tile in its «cos'è», in place of the sentence (Q-330 (a), stato
-   * §22): the factor, the studies' band under it, his own typed by a hold.
-   */
-  factors?: readonly Fact[];
 };
 
 export function StatoTiles({
@@ -45,6 +42,7 @@ export function StatoTiles({
   options,
   value,
   onToggle,
+  part,
 }: {
   /** What the row is («Stato di Patate»), for screen readers. */
   label: string;
@@ -52,7 +50,16 @@ export function StatoTiles({
   /** The stati on. */
   value: readonly string[];
   onToggle: (key: string) => void;
+  /** The part it is of (the riga's key): its factors go to the box's micro columns (Q-334 A). */
+  part?: string;
+  /** His own factors on this riga, % kept by field. */
+  own?: Readonly<Record<string, number>>;
+  /** His factor typed in the micro columns: a refusal or null. */
+  onFactor?: (field: string, kept: number) => Promise<string | null>;
 }) {
+  // its riga, lit, gives the box its factors (`IngredientTable`, Q-334 A): the sentence goes
+  const light = usePartLight();
+  const published = !!(part && light?.setFactors);
   // the stato last set by a tap: its «cos'è» shows under the row while it is on
   const [said, setSaid] = useState<string | null>(null);
   const shown = options.find((o) => o.key === said && value.includes(o.key));
@@ -74,6 +81,8 @@ export function StatoTiles({
               onClick={() => {
                 setSaid(on ? null : o.key);
                 onToggle(o.key);
+                // its ingredient lit: the box's columns show it with its factors (Q-334 A)
+                if (part) light?.set(part);
               }}
               style={
                 {
@@ -101,19 +110,48 @@ export function StatoTiles({
       {shown?.about && (
         <InfoTile
           title={shown.label}
-          // the factors' tiles say what it changes: the sentence only without them (rule 03)
-          text={
-            shown.about.what + (shown.factors?.length ? "" : " " + shown.about.touches)
-          }
+          // the box's micro columns say what it changes beside each micro: the sentence only
+          // where no box shows them (rule 03; Q-334 A)
+          text={shown.about.what + (published ? "" : " " + shown.about.touches)}
           explain={{
             ...(shown.voto !== undefined ? { tone: F.judge(shown.voto).tone } : {}),
             ...(shown.about.source ? { source: shown.about.source } : {}),
           }}
         />
       )}
-      {shown?.factors && shown.factors.length > 0 && (
-        <FactRow facts={shown.factors} label={shown.label} />
-      )}
     </>
   );
+}
+
+/** The fields a micro column shows (the share eaten, the weight and the starch are not micros). */
+const NOT_MICRO = new Set(["all", "weight", "resistant", "resistantKept"]);
+
+/**
+ * What the stati on keep of each micro, together (the product of their shares), his own over it;
+ * the band when one stato alone changes it. Pure.
+ */
+export function factorsBy(
+  options: readonly StatoOption[],
+  on: readonly string[],
+  own: Readonly<Record<string, number>> = {},
+): Record<string, { kept: number; own?: boolean; band?: string }> {
+  const by: Record<string, { kept: number; n: number; band?: string }> = {};
+  for (const o of options)
+    if (on.includes(o.key))
+      for (const t of o.touches) {
+        if (NOT_MICRO.has(t.key)) continue;
+        const was = by[t.key];
+        by[t.key] = was
+          ? { kept: (was.kept * t.kept) / 100, n: was.n + 1 }
+          : { kept: t.kept, n: 1, ...(t.band ? { band: t.band } : {}) };
+      }
+  const out: Record<string, { kept: number; own?: boolean; band?: string }> = {};
+  for (const [k, v] of Object.entries(by))
+    out[k] = {
+      kept: Math.round(v.kept * 10) / 10,
+      ...(v.n === 1 && v.band ? { band: v.band } : {}),
+    };
+  for (const [k, kept] of Object.entries(own))
+    if (out[k]) out[k] = { ...out[k], kept, own: true };
+  return out;
 }

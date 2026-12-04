@@ -556,4 +556,29 @@ So the premise of (a) fails on his data: parked, not in PR #470. → Q-327.
   12 cells (2 a line at 360), the pasto's totals; lighting a riga (A4, `part-light`) lights its share
   in the box's bars but not in the Etichetta. → Q-334.
 
-## Questions — Q-334 (BACKLOG).
+## 24. Q-334 A by his «yc» (4 Dec): the round of the micro columns
+- **His word:** «yc» (4 Dec, chat), on Q-334 shown with (A) recommended. Undo: revert the round's
+  commit. It picks what to draw; the look is his at this round's stop (design.md 3).
+- **Built for the photos:** `NutrientsData.foods[].micros` (each riga's micros as eaten, after its
+  saved stati; `mealFoods`); `part-light` carries `LitFactors` (the box holds them, `PlanBox`); the
+  lit riga publishes its stati's factors (`IngredientTable` → `factorsBy` in `StatoTiles`: one stato
+  its band, two on one micro their product), open list or not; `MicroSky` with a lit food shows it
+  alone (no cell for a micro it has none of; sale from its sodium), a dashed top on each bar (its
+  height as bought = eaten ÷ factor), the factor in the share's place in the micro's colour, a hold
+  types his own; while the field is open the band shows in the amount's place. `MisuraNumber`'s
+  field takes the number's measured box (`.k-misin.fit`): every hold-opened field, everywhere. The
+  Etichetta two a line from 320 (`minmax(104px)`; measured: no cell spills, his pasto and Patate),
+  a lone last cell fills its line. §22's `FactRow` in the «cos'è» removed; its sentence of changes
+  goes when the box shows the factors (rule 03). His factor still on screen only (not saved/applied).
+- **Seen** (`q330/r2/index.html`, `r2.mjs <w>`, Patate on his 30 Nov, 360 and 320): the Etichetta
+  9 cells (C 32 mg ×0,75 · B9 44 µg ×0,75 · Ca, Fe, Mg ×0,95 · K ×0,90 · Sale 0 g · I · Se); C's cell
+  131 × 28 (360) and 111 × 28 (320) before, with its field, after; the day card's Etichetta 14 cells,
+  none spilling, unchanged. Page findings: the same as the unlit Etichetta's, plus the save toast.
+- **Critic:** (1) the macros (In frigo: carbs → fibre) are not drawn yet — the next round, the
+  Nutrienti rows; (2) the Etichetta sits at the box's top, the stati row low in it: after a tap the
+  dashed tops are out of view at 649 px (his phone) — fixed? no: Q-335 (b); (3) the toast covers the
+  box's lower rows for 5 s after each stato tap (every save, not this round); (4) Sale on Patate:
+  «0 g», no factor (a factor of nothing says nothing); (5) the other hold-opened fields (a cibo's
+  amounts in its Etichetta, the gym's facts) take the new fit unphotographed — photos in the build.
+
+## Questions — Q-335 (BACKLOG).

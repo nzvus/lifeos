@@ -222,6 +222,7 @@ export function Nutrients({
                 limits={data.limits}
                 reading="food"
                 save={edit?.save}
+                foods={data.foods}
               />
             );
           // the picked misura says what it is first (Q-304 (a)), as the voto's picked criterion
@@ -276,6 +277,7 @@ export function Nutrients({
           limits={data.limits}
           reading="food"
           save={edit?.save}
+          foods={data.foods}
         />
       )}
       {main && inline && !(onPick && rings) && (

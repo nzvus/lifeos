@@ -3,7 +3,7 @@
  * the catalogue, each stato's drawing and «cos'è» (what it changes on this cibo, its source), each
  * micro's family for its colour, one stato per group. Pure.
  */
-import type { Fact, StatoOption } from "@lifeos/kit";
+import type { StatoOption } from "@lifeos/kit";
 import { food } from "@/i18n/food";
 import { useState } from "react";
 import {
@@ -47,58 +47,8 @@ export type StatiOf = {
   votoOf?: Readonly<Record<string, number>>;
 };
 
-/** His factors typed on a riga, by «stato:field», in % kept (Q-330 (a); saved after his word). */
+/** His factors typed on a riga, % kept by field (Q-334 A; saved after his word on the round). */
 export type OwnFactors = Readonly<Record<string, number>>;
-
-/** A stato's factors as fact tiles (Q-330 (a), stato §22): the factor, its band under it, his own by a hold. */
-export function factorsOf(
-  o: Option,
-  own: OwnFactors,
-  set: (field: string, kept: number) => Promise<string | null>,
-): Fact[] {
-  const f = food.meal.ingredients.stati.factor;
-  const w = food.meal.ingredients.stati;
-  const pctLike = (t: Touched) => t === "resistant" || t === "resistantKept";
-  const moved: Fact[] = (o.moves ?? []).map((m) => ({
-    key: m.field,
-    label: f.moves[m.field],
-    shown:
-      (m.by > 0 ? "+" : "−") +
-      Math.abs(m.by).toLocaleString("it-IT") +
-      (m.field === "kcal" ? "" : " g"),
-    note: f.why[m.field],
-  }));
-  return [
-    ...o.touches.map((t) => {
-      const fmt = (k: number) => (pctLike(t.field) ? f.pct(k) : f.times(k));
-      const mine = own[o.key + ":" + t.field];
-      const bare = (k: number) =>
-        pctLike(t.field) ? k.toLocaleString("it-IT") : fmt(k).slice(1);
-      const source = t.band
-        ? f.band(bare(t.band.lo), bare(t.band.hi), pctLike(t.field) ? " %" : "", t.band.n)
-        : t.field === "weight"
-          ? f.crea
-          : f.cibo;
-      return {
-        key: t.field,
-        label:
-          t.field === "weight" || t.field === "all" || pctLike(t.field)
-            ? f[t.field as "weight" | "all" | "resistant" | "resistantKept"]
-            : w.micro[t.field as keyof typeof w.micro],
-        shown: fmt(mine ?? t.kept),
-        note: mine !== undefined ? f.own(fmt(t.kept)) : source,
-        edit: {
-          // typed as he reads it: the factor (0,7), or the % for the starch
-          value: pctLike(t.field) ? (mine ?? t.kept) : (mine ?? t.kept) / 100,
-          digits: pctLike(t.field) ? 1 : 2,
-          save: (v: number) =>
-            set(t.field, pctLike(t.field) ? v : Math.round(v * 1000) / 10),
-        },
-      };
-    }),
-    ...moved,
-  ];
-}
 
 const MINERALS = new Set(["ca", "fe", "mg", "k", "na"]);
 const familyOf = (f: Touched) =>
@@ -138,7 +88,7 @@ export function statiTiles(
   on: readonly string[],
   set: (on: readonly string[]) => void,
   own: OwnFactors = {},
-  setOwn?: (key: string, field: string, kept: number) => Promise<string | null>,
+  setOwn?: (field: string, kept: number) => Promise<string | null>,
 ) {
   const w = food.meal.ingredients.stati;
   // only what the pick allows (no conservazione before a cottura: W-86's rule), and what is on
@@ -164,13 +114,11 @@ export function statiTiles(
                 key: t.field,
                 family: familyOf(t.field),
                 kept: t.kept,
+                ...(t.band ? { band: bandWords(t.band) } : {}),
               },
             ],
       ),
       ...(voto !== undefined ? { voto } : {}),
-      ...(setOwn
-        ? { factors: factorsOf(o, own, (field, kept) => setOwn(o.key, field, kept)) }
-        : {}),
       about: {
         what: w.what[drawing],
         touches: changesOf(o),
@@ -185,6 +133,8 @@ export function statiTiles(
     // one per group: a tap sets it and clears its group's other, a second tap clears it; what
     // the new pick no longer allows goes with it
     onToggle: (key: string) => set(toggled(on, key, st.options, st.start)),
+    own,
+    ...(setOwn ? { onFactor: setOwn } : {}),
   };
 }
 
@@ -226,14 +176,18 @@ export function useStatiRows() {
         });
       },
       own[lineId] ?? {},
-      async (key, field, kept) => {
+      async (field, kept) => {
         if (!(kept > 0)) return food.meal.ingredients.stati.factor.refused;
-        setOwn((all) => ({
-          ...all,
-          [lineId]: { ...all[lineId], [key + ":" + field]: kept },
-        }));
+        setOwn((all) => ({ ...all, [lineId]: { ...all[lineId], [field]: kept } }));
         return null;
       },
     );
   };
+}
+
+/** A band in words, as the micro columns show it beside a factor («0,25–0,75», «7 cibi»). */
+export function bandWords(b: { lo: number; hi: number; n?: number }): string {
+  const f = food.meal.ingredients.stati.factor;
+  const bare = (k: number) => f.times(k).slice(1);
+  return f.band(bare(b.lo), bare(b.hi), "", b.n);
 }

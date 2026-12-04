@@ -2,7 +2,8 @@
 // by its refuse, and what each stato changes said in a sentence.
 import { describe, expect, it } from "vitest";
 import { preparazioniFor, STATI, touches } from "@/core/food/states";
-import { changesOf, factorsOf, statiTiles, type StatiOf } from "./stati-row";
+import { factorsBy } from "@lifeos/kit";
+import { changesOf, statiTiles, type StatiOf } from "./stati-row";
 
 const lessato = STATI.find((s) => s.key === "lessato")!;
 const opt = (s: typeof lessato, group: string) => ({
@@ -40,31 +41,32 @@ describe("stati row", () => {
   });
 });
 
-describe("the factors in place (Q-330 (a), stato §22)", () => {
-  const o = {
-    key: "lessato" as const,
-    group: "cottura" as const,
-    from: ["crudo" as const],
-    touches: [
-      { field: "vitC" as const, kept: 75, band: { lo: 25, hi: 75, n: 7 } },
-      { field: "ca" as const, kept: 95, band: { lo: 95, hi: 95, n: 7 } },
-      { field: "weight" as const, kept: 93 },
-    ],
-    moves: [{ field: "kcal" as const, by: -1.5 }],
-  };
-  const save = async () => null;
-  it("each value: the factor, the band under it (one value: how many foods), the derived read-only", () => {
-    const f = factorsOf(o, {}, save);
-    expect(f.map((x) => [x.label, x.shown, x.note, !!x.edit])).toEqual([
-      ["C", "×0,75", "0,25–0,75", true],
-      ["Ca", "×0,95", "7 cibi", true],
-      ["Peso", "×0,93", "CREA, mediana", true],
-      ["kcal", "−1,5", "2 a grammo", false],
-    ]);
-    expect(f[0]!.edit!.value).toBe(0.75);
+describe("the factors in the micro columns (Q-334 A)", () => {
+  const opt = (key: string, touches: { key: string; kept: number; band?: string }[]) => ({
+    key,
+    label: key,
+    group: key,
+    drawing: key,
+    touches: touches.map((t) => ({ ...t, family: "vit" as const })),
   });
-  it("his own factor shows with the source's beside it", () => {
-    const [c] = factorsOf(o, { "lessato:vitC": 60 }, save);
-    expect([c!.shown, c!.note]).toEqual(["×0,60", "tuo · fonte ×0,75"]);
+  const options = [
+    opt("lessato", [
+      { key: "vitC", kept: 75, band: "0,25–0,75" },
+      { key: "weight", kept: 93 },
+    ]),
+    opt("scaldato", [{ key: "vitC", kept: 95 }]),
+  ];
+  it("one stato: its factor and band; the weight is not a micro", () => {
+    expect(factorsBy(options, ["lessato"])).toEqual({
+      vitC: { kept: 75, band: "0,25–0,75" },
+    });
+  });
+  it("two stati on one micro: the product of their shares, no single band", () => {
+    expect(factorsBy(options, ["lessato", "scaldato"])).toEqual({ vitC: { kept: 71.3 } });
+  });
+  it("his own over it, marked", () => {
+    expect(factorsBy(options, ["lessato"], { vitC: 60 })).toEqual({
+      vitC: { kept: 60, own: true, band: "0,25–0,75" },
+    });
   });
 });

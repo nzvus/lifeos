@@ -6,11 +6,19 @@
  * +, the cell never widens); Enter or leaving saves, Esc puts it back. A row swiped left is taken
  * out. The first row adds one. The kit knows no type (PAT-81): rows, words and callbacks.
  */
-import { useCallback, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import type { CriteriaData } from "./Voto";
 import { RowVoto } from "./Box";
 import { ChoiceList, type ChoiceOption, type ChoiceSort } from "./ChoiceList";
 import { ChoiceHold } from "./FactRow";
+import { factorsBy } from "./StatoTiles";
 import { Glyph } from "./Glyph";
 import { PRICE_LIT, usePartLight } from "./part-light";
 import { dragShift, type Drag } from "./swipe-axis";
@@ -168,6 +176,22 @@ function Row({
   words: Words;
 }) {
   const [dx, setDx] = useState(0);
+  // lit, its stati's factors go to the box's micro columns, open list or not (Q-334 A)
+  const light = usePartLight();
+  const publish = light?.setFactors;
+  const st = r.metaChoose?.stati;
+  const sig = lit && st ? JSON.stringify(factorsBy(st.options, st.value, st.own)) : null;
+  const onFactor = useRef(st?.onFactor);
+  onFactor.current = st?.onFactor;
+  useEffect(() => {
+    if (!sig || !publish) return;
+    publish({
+      of: r.key,
+      by: JSON.parse(sig),
+      save: (f, k) => onFactor.current?.(f, k) ?? Promise.resolve(null),
+    });
+    return () => publish(null);
+  }, [sig, publish, r.key]);
   // its marca's drop-down open under the whole riga (PAT-111), never inside its name cell
   const [choosing, setChoosing] = useState(!!r.metaChoose?.open);
   const shut = useCallback(() => setChoosing(false), []);
@@ -307,7 +331,10 @@ function Row({
           options={r.metaChoose.options}
           save={r.metaChoose.save}
           {...(r.metaChoose.sorts ? { sorts: r.metaChoose.sorts } : {})}
-          {...(r.metaChoose.stati ? { stati: r.metaChoose.stati } : {})}
+          // its key: its stati light it, their factors in the box's micro columns (Q-334 A)
+          {...(r.metaChoose.stati
+            ? { stati: { ...r.metaChoose.stati, part: r.key } }
+            : {})}
           onShut={shut}
         />
       )}

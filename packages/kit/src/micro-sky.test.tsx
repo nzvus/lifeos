@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MicroSky } from "./MicroSky";
+import { PartLightContext } from "./part-light";
 import { MacroRings } from "./MacroRings";
 import { microSky, DAY_SCALE } from "./micro-sky";
 import type { NutrientsData } from "./nutrient-rows";
@@ -129,6 +130,35 @@ describe("MicroSky: the micros' skyline in every card (VIS-50; Q-236 (a), Q-249 
   });
   it("nothing to draw: nothing", () => {
     expect(renderToStaticMarkup(<MicroSky micros={undefined} reading="day" />)).toBe("");
+  });
+  it("a lit ingredient with its stati (Q-334 A): its own amounts, its factor beside them, the dashed top", () => {
+    const foods = [
+      {
+        key: "l1",
+        name: "Patate",
+        amount: "271 g",
+        kcal: 200,
+        macros: {},
+        micros: { folate: 44, fe: 0 },
+      },
+    ];
+    const html = renderToStaticMarkup(
+      <PartLightContext.Provider
+        value={{
+          lit: "l1",
+          set: () => {},
+          factors: { of: "l1", by: { folate: { kept: 75, band: "0,65–0,90" } } },
+          setFactors: () => {},
+        }}
+      >
+        <MicroSky micros={micros} reading="food" open foods={foods} />
+      </PartLightContext.Provider>,
+    );
+    expect(html).toContain("44");
+    expect(html).not.toContain("Ferro"); // none of it in this food: no cell
+    expect(html).toContain("×0,75");
+    expect(html).toContain("0,65–0,90"); // the band, shown only while its field is open
+    expect(html).toContain('class="was"');
   });
 });
 

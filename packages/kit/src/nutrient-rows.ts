@@ -43,6 +43,8 @@ export type NutrientsData = {
     score?: number;
     /** Macro → kind → grams; a key outside the macro's kinds («all») is drawn in its own colour. */
     macros: Partial<Record<MacroKey, Record<string, number>>>;
+    /** Its micros as eaten, by field («vitC» → mg), in the units of `micros`' items (Q-334 A). */
+    micros?: Record<string, number>;
   }[];
   kcal?: {
     v: number;

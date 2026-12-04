@@ -6,7 +6,7 @@
  * a refusal (kept in the field, marked) or null; Esc puts it back. The caller says «Salvato ·
  * Annulla» (PAT-21). Like the ingredients' amounts in `IngredientTable`.
  */
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { FitLine } from "./FitLine";
 import { useFieldSave } from "./field-save";
 import { useHold } from "./hold";
@@ -38,7 +38,13 @@ export function MisuraNumber({
   onDone?: () => void;
 }) {
   const [editing, setEditingRaw] = useState(open);
+  // the number's own box, measured as it turns into a field: the field takes exactly it, so the
+  // tile never changes size (his W-92: «non dovrebbe mai accadere»)
+  const shownBox = useRef<HTMLButtonElement>(null);
+  const [box, setBox] = useState<{ w: number; h: number } | null>(null);
   const setEditing = (on: boolean) => {
+    const r = shownBox.current?.getBoundingClientRect();
+    if (on && r) setBox({ w: r.width, h: r.height });
     setEditingRaw(on);
     if (!on) onDone?.();
   };
@@ -58,6 +64,7 @@ export function MisuraNumber({
   if (!editing)
     return (
       <button
+        ref={shownBox}
         type="button"
         className={"k-misnum k-hold" + (holding ? " holding" : "")}
         aria-label={aria}
@@ -70,7 +77,10 @@ export function MisuraNumber({
     );
   return (
     <input
-      className="k-misin"
+      className={"k-misin" + (box ? " fit" : "")}
+      {...(box
+        ? { style: { "--mw": box.w + "px", "--mh": box.h + "px" } as CSSProperties }
+        : {})}
       inputMode="decimal"
       defaultValue={Number.isFinite(value) ? F.input(value, digits) : ""}
       aria-label={aria}

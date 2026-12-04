@@ -6,7 +6,24 @@
  */
 import { createContext, useContext } from "react";
 
-export type PartLight = { lit: string | null; set: (key: string | null) => void };
+/**
+ * The stati of the part lit, as factors per micro (Q-334 A): what its stati keep of each (a share,
+ * all its stati together), his own marked; the box's micro columns show them beside each amount.
+ */
+export type LitFactors = {
+  /** The part they are of. */
+  of: string;
+  by: Readonly<Record<string, { kept: number; own?: boolean; band?: string }>>;
+  /** His own typed, % kept of a field; a refusal or null. */
+  save?: (field: string, kept: number) => Promise<string | null>;
+};
+
+export type PartLight = {
+  lit: string | null;
+  set: (key: string | null) => void;
+  factors?: LitFactors | null;
+  setFactors?: (f: LitFactors | null) => void;
+};
 
 export const PartLightContext = createContext<PartLight | null>(null);
 

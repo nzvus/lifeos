@@ -6146,6 +6146,19 @@ html {
   font-family: var(--font-display);
   font-size: var(--ctl-fs);
 }
+/* W-92: a field opened by a hold takes exactly the number's box — the tile never grows; its edge
+   drawn inside (a shadow, not a border), the number in its own face and size */
+.k-misin.fit {
+  box-sizing: border-box;
+  width: max(var(--mw), 3ch);
+  height: var(--mh);
+  min-height: 0;
+  padding: 0 2px;
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--ink);
+  font: inherit;
+  text-align: inherit;
+}
 .k-misin[aria-invalid="true"] {
   border-color: var(--tomato);
 }
@@ -12347,12 +12360,17 @@ button.k-ring-sq > .k-num {
 /* the label (family B): a tile per micro, two columns where they fit, one at 320 */
 .k-msky-label {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  /* two a line from 320 (W-92: no space spent — one a line doubled its height) */
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
   /* a micro's «cos'è» spans the label under its line: the line's other micro fills in first */
   grid-auto-flow: dense;
   gap: 4px;
 }
 .k-msky-label > .k-infotile {
+  grid-column: 1 / -1;
+}
+/* a lone last cell fills its line (rule 04: a tile fills its row) */
+.k-msky-label > .k-msky-row:last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }
 .k-msky-row {
@@ -12402,6 +12420,33 @@ button.k-ring-sq > .k-num {
 }
 .k-msky-pct[style] {
   color: var(--c);
+}
+/* Q-334 A: what the lit ingredient's stati took off, its height as bought dashed in its colour */
+.k-msky-bar > .was {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--w) * 100%);
+  border: 1px dashed var(--c);
+  border-radius: 2px;
+}
+/* its factor in place of the share, in the micro's colour; his own underlined solid */
+.k-msky-pct.factor .k-misnum {
+  color: inherit;
+}
+.k-msky-band {
+  display: none;
+  color: var(--muted);
+}
+.k-msky-row:has(.k-misin) .k-msky-band {
+  display: inline;
+}
+.k-msky-row:has(.k-misin) .k-msky-band ~ * {
+  display: none;
+}
+.k-msky-pct.factor.own {
+  text-decoration: underline;
 }
 @media (prefers-reduced-motion: reduce) {
   .k-msky-bar > .fill {
