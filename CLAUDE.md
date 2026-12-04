@@ -42,11 +42,16 @@ then code quality, then speed — never speed first.
    handling) — briefly, unprompted.
 5. **Teach through review.** His code: what's good, what's risky, one thing to learn; never
    rewritten unless asked.
-6. **Claude ships PRs, he merges** (retros of 29 Sep – 2 Oct): one branch and one **draft** PR
-   per session (`gh pr create --draft`, a guard), every slice pushed to it, marked ready
-   (`gh pr ready`) once at the end or when he asks — one merge, one production build (his 1 Dec);
-   each PR says what to look at first; no reply waits on a merge (the `stop` guard); the PRs awaiting review are listed, check questions only
-   when he asks. UI changes pass the `verify` skill before the PR (photos 390/360/320,
+6. **Claude ships and merges PRs** (retros of 29 Sep – 2 Oct; his 3 Dec «se tu puoi mergiare le
+   PR… fallo»): one branch and one **draft** PR per session (`gh pr create --draft`, a guard), every
+   slice pushed to it, marked ready (`gh pr ready`) once at the end or when he asks, then
+   `gh pr merge <n> --auto --merge`: GitHub merges it when `check` is green (protect-main's required
+   check), nothing polls — one merge, one production build (his 1 Dec; Vercel 100 a day). **Never
+   auto-merged:** a PR with a migration (`drizzle/`; merged after his «migrate v2», memory
+   migration-merge-order) or a design he has not approved (it stays a draft). A PR based on
+   another's branch (stacked) is retargeted to main by GitHub when the one below merges. After a
+   merge, each pushed commit checked in main; each PR says what to look at first; no reply waits
+   on a merge (the `stop` guard); check questions only when he asks. UI changes pass the `verify` skill before the PR (photos 390/360/320,
    `scripts/ui-check.mjs`, `docs/runbooks/ui-audit.md`).
 
 ## Working agreements (his standing rules — follow them without being asked)
