@@ -22,6 +22,7 @@ import { checkEntry, type CheckedLine } from "../entries/check";
 import { createEntry, readingOf, setEntryNum } from "../entries/write";
 import { usualQty, weighed, type FoodChoice, type RecipeChoice } from "../food/choices";
 import { checkMealLines, ESTIMATE_CONFIDENCE } from "../food/meal";
+import { onUsualBrand } from "../food/usual-brand";
 import { addDays, type DayClock, type IsoDate } from "../engines/time";
 import { logTrip, readRoutes, tripEnd } from "../movement/routes";
 import { logActivity, readExercises } from "../training";
@@ -105,7 +106,8 @@ export async function logThing(
     startMin,
     tap.values,
     ctx,
-    tap.lines,
+    // a new riga starts on the marca · confezione he uses most (Q-302 (a))
+    await onUsualBrand(db, owner, ctx.today, tap.lines, ctx.choices),
     tap.of,
   );
 }
@@ -157,7 +159,11 @@ export function foodTap(
     return {
       kind: "meal",
       values: { servings },
-      lines: checked.lines,
+      // each riga on the pack its ingredient names (Q-302 (a)); the rest: `onUsualBrand`
+      lines: checked.lines.map((l, i) => {
+        const pack = r.parts[i]?.format;
+        return pack ? { ...l, formatId: pack } : l;
+      }),
       of: { itemId: r.recipeId },
     };
   }

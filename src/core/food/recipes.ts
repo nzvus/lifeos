@@ -356,6 +356,14 @@ export async function setRecipeFood(
   id: string,
   key: string,
   quantity: number | null,
+  /**
+   * Where a new ingredient starts (Q-302 (a), `readUsualBrand`): the cibo's usual marca and
+   * pack, or the named marca's pack. None given, or none found: as the key says.
+   */
+  usual?: (
+    food: string,
+    product?: string,
+  ) => Promise<{ product: string; format: string | null } | null>,
 ): Promise<boolean> {
   const { family, partsOf } = await readRecipeFamily(db, owner);
   const mine = partsOf(id);
@@ -372,16 +380,22 @@ export async function setRecipeFood(
     if (at < 0) return false;
     next = mine.filter((_, i) => i !== at);
   } else if (at >= 0) next = mine.map((p, i) => (i === at ? { ...p, quantity: q } : p));
-  else
+  else {
+    const to = (await usual?.(food, product)) ?? null;
+    const marca = to?.product ?? product;
     next = [
       ...mine,
       {
         partItemId: food,
         quantity: q,
         unit: null,
-        defaults: product ? { preferredProduct: product } : {},
+        defaults: {
+          ...(marca ? { preferredProduct: marca } : {}),
+          ...(to?.format ? { preferredFormat: to.format } : {}),
+        },
       },
     ];
+  }
   await writeOwnParts(db, owner, id, next);
   return true;
 }

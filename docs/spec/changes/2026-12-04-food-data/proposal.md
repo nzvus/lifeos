@@ -253,6 +253,60 @@ round: the same row (PAT-110), shot there with the build.
 · no mark by use) and Q-314 (the pair: H · his letters · none, with a reference). Nothing is
 built before his word (design.md 3).
 
+## §5 Q-302 (a), the code — a new riga starts on his usual marca · confezione (4 Dec, `ap`)
+**Reading list (searched, all read):** BACKLOG Q-302 with W-65, W-66, W-68, Q-293, Q-298, Q-311;
+§1–§3 above and tasks.md; `2026-12-03-one-collection/delta.md` PAT-111 («a marca's options»: «a
+bare marca is never offered»), FD-95; code `core/things/log.ts` (`logThing`, `foodTap`),
+`core/food/catalog.ts` (`readFoodChoices`, `readPacks`, `lineOnBrand`), `choices.ts`
+(`foodChoices`, `usualQty`, `recipeChoices`), `meal.ts` (`checkMealLines`), `recipes.ts`
+(`setRecipeFood`, `setRecipeFoodBrand`), `entries/check.ts` (`CheckedLine`), `oggi/[[...day]]/
+actions.ts` (`addLine`, `setLineBrand`), `kin-actions.ts` (`pastoFood`, `newPasto`),
+`MealIngredients.tsx` (`brandChoice`), `DayView.tsx` 356; tests `line-brand.db.test.ts`,
+`log.db.test.ts`; his export of 30 Nov; memories `check-premise-on-export`, `shown-value-is-rounded`.
+
+**The lines it rests on.** W-65: «deve essere impossibile poter utilizzare degli ingredienti
+senza selezionare di default almeno una confezione e quindi una marca. Rendiamolo possibile,
+però… evitiamo di farlo». Q-302 (a): «the add and a pasto's new ingredient preselect the marca ·
+confezione he used most (else the only one), «Nessuna marca» last, never preselected
+(PAT-111)». In the code: `foodTap` wrote `productId: null` for a cibo alone; a pasto's riga
+took its ingredient's marca but **dropped its confezione** (`r.parts.map(p => ({ key,
+quantity }))`: `format` not passed); `setRecipeFood` wrote a new ingredient as the key said.
+
+**Counted on his export** (`LIFEOS/review/2026-12-04/q302/usual.py`): of 121 cibi, 37 have no
+marca (they stay on the cibo); 70 have one marca with one confezione; 6 + 1 are settled by
+«used most», 2 by the confezione used most, 1 marca has no confezione; **4 have two marche and
+none ever used** (Macinato misto, Cuori di carciofo, Mirtilli surgelati, Noci) — there the
+first made is taken. And a premise that did not hold: a cibo's «Di solito» (`usualQty`) read
+**only its lines with no marca** — once new righe go on a marca it would stop learning, and
+task 5's migration (236 righe moved onto a marca) would empty it. Read over all its lines
+instead: 100 of 121 cibi unchanged, 6 change (Latte 70 → 275 ml, Cacao 10 → 8, Crema di
+nocciole 15 → 10, Gallette 48 → 25, Marmellata 30 → 40, Mozzarella proteica 75 → 50 g), 15
+that had none get one.
+
+**Built** (no screen changed; tasks.md 4 with its Places): `core/food/usual-brand.ts` —
+`usualBrand` (pure), `readPackUses`, `readUsualBrand`, `onUsualBrand`; `logThing`, `addLine`,
+`setRecipeFood` call it; `foodTap` carries a part's pack; `packed` is the one snapshot of a
+choice on a pack (`lineOnBrand` uses it too); `readPacks` in the order made; `LINE_VOCE`,
+`USED_IN` the one join of a use (cpd 508 → 487).
+
+**Seen on his data** (the local app with his export, `q302/see.mjs`, `voce.mjs`): «Fiocchi
+d'avena» tapped in the add → its riga «500 g · Lidl», 60 g, a cost; «Carote» → «800 g · marca
+non indicata» (its most used of two confezioni) — both as `usual.py` said; the two test voci
+deleted after. **Not seen:** a pasto's new ingredient and a pasto logged, on the screen (covered
+by the DB test `usual-brand.db.test.ts` only).
+
+**Decided by Claude (cheap; undo: revert the commit):** (1) «used most» = most lines in the 90
+days the app counts uses in, then ever, then the first made (§130's tie) — recent habit before
+old habit (his tonno moved to Lidl); (2) a cibo with marche and none used still starts on one
+(the first made): W-65's «impossibile… senza»; (3) a marca he named is kept, only its
+confezione is filled; a confezione named by a pasto's ingredient is kept; (4) the default is
+applied where the line is written (the server), so no row or choice on a screen changes — the
+old drop-down still lists «Nessuna marca» first until slice 6 swaps it (session 4, PAT-111);
+(5) «Di solito» over all a cibo's lines (MOD-51 in the delta), the six changes above;
+(6) righe already logged are not touched: that is task 5's migration, his «migrate v2».
+**Named for task 5:** his W-78 «gnocchi… quelli da 1 kg» is not what «used most» gives today
+(Nonna Mia · gnocchetti): the migration's letters settle it, then the default follows his use.
+
 ## Not in this change (yet)
 Q-302 (a) the gaps' migration (its own §, his «migrate v2»); the delete list (his numbers).
 

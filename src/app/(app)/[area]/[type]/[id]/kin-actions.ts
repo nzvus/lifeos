@@ -22,6 +22,9 @@ import {
   setRecipeFoodBrand,
 } from "@/core/food/recipes";
 import { readFoodChoices } from "@/core/food/catalog";
+import { readUsualBrand } from "@/core/food/usual-brand";
+import type { Db } from "@/core/db/db";
+import type { Owner } from "@/core/identity/owner";
 import { ownerClock } from "@/app/_server/clock";
 import { logicalDay } from "@/core/engines/time";
 import { RECIPE_WORDS } from "@/features/food/composer";
@@ -76,9 +79,19 @@ export async function pastoFood(
   key: string,
   quantity: number | null,
 ): Promise<boolean> {
-  const ok = await setRecipeFood(await getDb(), await requireOwner(), id, key, quantity);
+  const db = await getDb();
+  const owner = await requireOwner();
+  const ok = await setRecipeFood(db, owner, id, key, quantity, await usualOf(db, owner));
   if (ok) revalidatePath("/", "layout");
   return ok;
+}
+
+/** Where a pasto's new ingredient starts: his usual marca · confezione today (Q-302 (a)). */
+async function usualOf(db: Db, owner: Owner) {
+  const { clock } = await ownerClock();
+  const today = logicalDay(new Date(), clock);
+  return (food: string, product?: string) =>
+    readUsualBrand(db, owner, today, food, product);
 }
 
 /** A pasto's food on another of its marche, or none (his §311, Q-51 (a)); false when not. */
@@ -118,7 +131,7 @@ export async function newPasto(
   const foods = await readFoodChoices(db, owner, logicalDay(new Date(), clock));
   if (!foods.some((f) => f.key === firstKey)) return { refused: food.make.foodGone };
   const id = await createRecipe(db, owner, n.name, []);
-  await setRecipeFood(db, owner, id, firstKey, FIRST_GRAMS);
+  await setRecipeFood(db, owner, id, firstKey, FIRST_GRAMS, await usualOf(db, owner));
   revalidatePath("/", "layout");
   return { made: n.name };
 }
