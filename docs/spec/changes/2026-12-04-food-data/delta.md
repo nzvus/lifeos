@@ -27,17 +27,17 @@
   lines, whatever their marca: the marca is where a line starts, not another thing with its own
   habit.» [Q-302 (a): before, only its lines with no marca were read]
 
-- **MOD-20** gains its twin, never stored either: «**Preferito by use** = WHEN a thing is among
+- **MOD-20** (Z2) gains its twin, never stored either: «**Preferito by use** = WHEN a thing is among
   the five of its type he logged on the most days of the last 28 (two days at least; level, the
   one used more ever) THEN it is one of his preferiti; the numbers are one constant
   (`core/catalog/disused.ts`). A thing is never both.» [W-78, Q-313 (a)]
-- **MOD-20** gains, for both: «The five numbers (how many preferiti a type has, over how many
+- **MOD-20** (Z2) gains, for both: «The five numbers (how many preferiti a type has, over how many
   days; a thing never used is disusato after how many days; used at most how many times and
   not in how many days) are his to set in Impostazioni, kept in his settings; unset or out of
   range, each is its default (5 · 28 · 30 · 2 · 60). Changing one changes every list at once,
   the past too: nothing is stored on a thing.» [W-78 «I loro settaggi devono essere
   configurabili dalle impostazioni», Q-315 (a)]
-- **PAT-110** (the rows) gains: «A row says what the thing is in his use, taking no room: a
+- **PAT-110** (Z2) (the rows) gains: «A row says what the thing is in his use, taking no room: a
   preferito carries a star on its icon tile's free corner; a disusato's shut row is dimmed, its
   voto still in colour; each said in words to a screen reader (VIS-20).» [W-78, W-79,
   Q-314 (a)]

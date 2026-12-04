@@ -98,7 +98,7 @@ describe("the factors in the micro columns (Q-334 A)", () => {
   });
 });
 
-describe("a pasto's keeping row (stato §29, W-88 (3))", () => {
+describe("a pasto's keeping row (stato §29, W-88 (3), PAT-113)", () => {
   const of = (group: string): StatiOf => ({
     start: "crudo",
     guessed: false,

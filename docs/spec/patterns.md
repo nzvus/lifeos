@@ -217,6 +217,19 @@ A screen is only a composition of these pieces (PRD-18).
   its photos had his word at movimento's stop B (his «yc», 29 Nov); a voce's numbers are
   changed on their tiles (#412); the «scale · flag · note» words are not (BACKLOG «Ready»,
   step 5).
+- **PAT-113** **A stato tile, one look everywhere** (his W-94 «Perché non utilizzi sempre gli stessi
+  design… usali anche per i pasti», 4 Dec; Q-340 (a)). Every stato (FD-96) is one `StatoTiles` tile
+  with three marks, from one mapping (`tileTouches`): its fill, what is kept of the thing it changes
+  most, in that thing's colour (Lessato's Vitamina C 75 %; a conservazione the starch that stays
+  starch, in the fibre's colour); its border and number, the voto of the thing after it. The same
+  tile in three places, under marche · confezioni (PlanBox's `stati` slot, PAT-108): on a riga a
+  pick, one per group, a tap saves with no toast and a second tap undoes it; on a cibo's box in the
+  Elenco a lens, one stato at a time, the micro columns and macros then shown after it, a factor or
+  his own resistant share held to type it; on a pasto's box the keeping row, the conservazione and
+  riscaldamento stati the chain lets some riga take, on when every such riga has it, a tap setting
+  it on each (totals = parts), its voto the pasto read again after it. WHEN a stato tile is drawn
+  with no fill or no voto THEN the gallery compare (`round-lib` `piecesOff`) names it.
+  [stato change §26–§32, archive] — Today: built.
 
 ## 4. Lists and search
 - **PAT-40** Every list is `List`: 8 rows, then the rest on one line that names every item («e
@@ -420,6 +433,15 @@ A screen is only a composition of these pieces (PRD-18).
 - **PAT-81** Words from the glossary (product.md §3); buttons say the verb; destructive verbs
   name what they destroy; «tu», no exclamation marks. Every UI string lives in one catalogue per
   area (`i18n/`), never inline; the glossary test reads the catalogue (his pick 6 Nov, DT-61). [content §2]
+- **PAT-112** **One text per declared thing, «cos'è · cosa tocca»** (Q-304 (a), Q-316 (a), 4 Dec). Every
+  thing the code declares — a tipo, a voce, a gruppo, a nutrient, a stato, an esercizio value, a choice,
+  a field — has one text, said once, sourced: in `i18n/about.ts`, the voto criteria in `judgements.ts`,
+  a stato's in `i18n/food.ts` beside its drawing; `touches` names only what the code reads. A test
+  lists every declared thing; one with no text stands in `about-baseline.json`, which only shrinks.
+  It is shown in place by the kit `About` (`AboutTile`, W-51's `InfoTile` `explain`): a second tap
+  gives the whole text, never a pop-up (PAT-100). [stato change §4–§6, archive] — Today: built for
+  gruppi, nutrients, the macros' kinds, the stati; the rest in the baseline (esercizio values with
+  the gym's redo).
 
 ## 9. The checks (each fails a PR; their baselines of 6 Nov may only shrink)
 - **PAT-90** Lint (`eslint/fitness.mjs`) fails a screen (`app/`, `features/`) with

@@ -1,10 +1,9 @@
 # Delta — 2026-12-04-stato (written after his answers to Q-303, Q-304)
 
-Nothing yet: the requirements (a new FD for the stato, FD-09 and FD-95 modified, a PAT for the info
-tiles) are written once he has answered.
+Merged 4 Dec at the archive: PAT-112 → patterns.md §8, PAT-113 → §3, FD-96 → domains/food.md §1.
 
 ## ADDED (Q-304 (a), Q-316 (a); his «yc», 4 Dec)
-- **PAT (info texts)** Every thing the code declares — a tipo, a voce, a gruppo, a nutrient, a stato, an
+- **PAT-112 (info texts)** Every thing the code declares — a tipo, a voce, a gruppo, a nutrient, a stato, an
   esercizio value, a choice, a field — has one «cos'è · cosa tocca» text, said once in `i18n/about.ts`
   (the voto criteria in `judgements.ts`), sourced; `touches` names only what the code reads. A test lists
   every declared thing; one with no text stands in a baseline that only shrinks. Its tile: W-51's round.
@@ -24,6 +23,12 @@ tiles) are written once he has answered.
   the riga («stato.<key>» = 1; the parte edibile its share, 100 when off); what is read from its cibo
   (micros) applies the same stati. A riga with none was logged before them: the share applies.
   [W-70, W-86, W-90, Q-332 (a)]
+
+## ADDED (Q-336 (a), Q-337, Q-338 (a), W-94, Q-340 (a); built 4 Dec, proposal §26–§32)
+- **FD-96, grown:** a cibo's own factor per stato and micro, and his own resistant share
+  («stato.<key>.rs»), typed on the cibo's box; the macros after a conservazione shown there.
+- **PAT-113** One look for every stato tile (fill, voto border and number, from `tileTouches`) on a
+  riga (a pick), a cibo's box (a lens) and a pasto's box (the keeping row, a tap on each riga).
 
 ## MODIFIED
 - **FD-95** (one-collection delta line 37; Z2) **folded into FD-96** (Q-331 (a), his W-90): no cooked
