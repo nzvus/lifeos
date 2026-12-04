@@ -260,6 +260,28 @@ no confezione's price («valore per euro»), the Elenco's does — one judge to 
 (4) the marche's prices cost the day page one read (purchases) when a riga has a marca; (5)
 «Cotte» stays a marca until Q-293's migration (Q-294 (a)); passi, percorsi and assunzioni have no voto.
 
+**His words on round W-60, 4 Dec (chat; verbatim, whole):** «ancora...ma sono diversi, non sono come
+nell'elenco... perché non usi lo stesso codice?» · «non vedi che é completamente diverso?» · «allora,
+va bene B». **Refused 4 Dec:** A (the add's rows) and C (the marca's tiles) — drawn with the plain
+`Box` and a lookalike tile, not the Elenco's own piece. **Approved:** B (a pasto's search in the
+riga's three cells). **Read as (Claude):** the Elenco draws a cibo with `FoodPlanBox`, a pasto with
+`MealBox`, both the kit's `PlanBox` shut (tiles: icon · name · the key's number · voto, the macro
+bar under it); the round drew `Box` (a flat line). The cause: a lookalike built instead of the
+piece he named (design.md 4: «reuses that piece's own component, never a lookalike»). Next: A
+redrawn with the Elenco's own row code, shared by both places; C with the Elenco's marca and
+confezione tiles.
+**Round 2, drawn 4 Dec** (`one-collection-round`, page `LIFEOS/review/2026-12-04/w60/index.html` top):
+A — the add's row is the Elenco's shut box: the same `Box` props `PlanBox` gives its `ThingBox`
+(`bands`, `lead="shut"`, `doors`), the strip from the same functions (`energyStrip` over `linesData`,
+`mealBox`); measured on Savoiardi at 360, Elenco | add: the same tiles, voto cell and strip — only the
+width (the place) and the number differ (Elenco «Uso» 31 volte, the add «Adesso» 189 kcal). C — each
+option the Elenco's own tile (`VariantChip`, now exported; `brandTint` moved into the kit, one truth for
+both slices), its price beside the name, then B's voto cell; one 52 px voto column, nothing past the
+box at 320. **Decided by Claude** (undo: the line in `brandChoice`): the size first in the label
+(«800 g · Cotte»), so a name cut at 320 still tells two confezioni apart; «Nessuna marca» the same
+tile in the muted ink. **For the build:** one kit export for the shut row, so the add and
+`PlanBox` cannot drift (today the add repeats `PlanBox`'s four props).
+
 ## 8. Not in this change
 The rail (time), the charts' series, a voto's criteria, the forms (Q-178), the gym's screen
 (W-34), Andamento and Obiettivi's pinned series (step 9; they read the preferito once built).
