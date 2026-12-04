@@ -5,7 +5,7 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **37** · screen components outside the kit: **99** · kit pieces: **94**
+- routes: **37** · screen components outside the kit: **99** · kit pieces: **95**
 - components that take input (a form, a field): **34**
 - components where a quantity, a time or a date is typed: **16**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **18**
@@ -159,7 +159,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ## 4. The kit's pieces and who uses them
 | piece | used by (files) | where |
 |---|---|---|
-| `Box` | 28 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (28) |
+| `Box` | 26 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (26) |
 | `PageHeader` | 26 | app/(app)/[area]/[type]/[id]/new-forms.tsx, app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx … (26) |
 | `Field` | 18 | app/(app)/kit/clock-sample.tsx, features/account/SettingsForm.tsx, features/account/ThemePicker.tsx … (18) |
 | `List` | 12 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (12) |
@@ -200,6 +200,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `PageSwipe` | 2 | app/(app)/kit/swipe-sample.tsx, app/(app)/oggi/day-page.tsx |
 | `PartsBand` | 2 | app/(app)/kit/rings-sample.tsx, app/(app)/oggi/day-page.tsx |
 | `RangeNav` | 2 | app/(app)/[area]/andamento/[tracker]/page.tsx, app/(app)/oggi/andamento/page.tsx |
+| `ShutBox` | 2 | app/(app)/kit/addtile-sample.tsx, features/add/AddThings.tsx |
 | `SortChips` | 2 | features/gallery/Pieces.tsx, features/library/ShelfList.tsx |
 | `StepTiles` | 2 | app/(app)/kit/live-sample.tsx, features/training/Gym.tsx |
 | `Unknown` | 2 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx |

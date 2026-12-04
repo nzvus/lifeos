@@ -15,6 +15,7 @@ import {
   type Fact,
   type PlanAction,
   type TrendData,
+  SHUT_ROW,
 } from "@lifeos/kit";
 import { useEffect, useState } from "react";
 import { at, planBox } from "@/features/box/plan";
@@ -182,8 +183,7 @@ export function ExercisePlanBox({
     : { ...head, ...(value ? { value } : {}), ...(score ? { score } : {}) };
   return (
     <PlanBox
-      density="row"
-      lead="shut"
+      {...SHUT_ROW}
       // its voto under the time chart: the list alone (VIS-115, round 17)
       votoList
       {...(onRename ? { onRename } : {})}

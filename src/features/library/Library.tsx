@@ -15,6 +15,7 @@ import {
   MealBox,
   type CollectionPick,
   type PlanAction,
+  SHUT_ROW,
 } from "@lifeos/kit";
 import { useObjectVerbs, type VerbServer } from "@/features/objects/use-object-verbs";
 import { common } from "@/i18n/common";
@@ -211,9 +212,8 @@ function List({
       <MealBox
         key={r.key}
         {...opened(r)}
-        density="row"
-        // a list of one type: no icon in the head (his §178, VIS-30)
-        lead="shut"
+        // the Elenco's row (PAT-110): a list of one type, no icon in the head open (his §178, VIS-30)
+        {...SHUT_ROW}
         // the filter between the misure and the voto (his §181, §189)
         sources={CRITERION_SOURCES}
         // No foods as a sentence under its name: the bar shows them (his §157, VIS-106).

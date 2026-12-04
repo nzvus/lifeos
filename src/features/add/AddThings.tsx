@@ -9,7 +9,7 @@
  * drawn first as a round); with no `make`, no «+».
  */
 import { useMemo, useTransition } from "react";
-import { AddTile, Box, useToast, type AddResult } from "@lifeos/kit";
+import { AddTile, ShutBox, useToast, type AddResult } from "@lifeos/kit";
 import { rankNow, thingFacts } from "@/core/things/things";
 import { add as W } from "@/i18n/add";
 import { usePending } from "./pending";
@@ -56,11 +56,9 @@ export function AddThings({
         type: t.type,
         ...thingFacts(t, rankAt, pins),
         thing: t,
-        // the Elenco's shut row (Q-291 (a), his 4 Dec «usa lo stesso codice»): the props
-        // `PlanBox` gives its `ThingBox` shut — bands, the icon tile — with no toggle: a tap logs
-        node: (
-          <Box entry={t.entry} density="row" rail={false} lead="shut" bands doors={[]} />
-        ),
+        // the Elenco's shut row (Q-291 (a), his 4 Dec «usa lo stesso codice»): the kit's one
+        // `ShutBox`, at the Elenco's `SHUT_ROW`, with no toggle: a tap logs
+        node: <ShutBox entry={t.entry} />,
       })),
     [things, rankAt, pins],
   );

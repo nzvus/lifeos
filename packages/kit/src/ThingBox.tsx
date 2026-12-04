@@ -32,6 +32,25 @@ export type ThingBoxPlace = {
   onTime?: () => void;
 };
 
+/**
+ * The Elenco's row (PAT-110 the rows, his 4 Dec «perché non usi lo stesso codice?»): where a
+ * list's `PlanBox` sits. One truth for the Elenco's boxes and `ShutBox`, so the two cannot drift.
+ */
+export const SHUT_ROW = {
+  density: "row",
+  rail: false,
+  lead: "shut",
+} as const satisfies ThingBoxPlace;
+
+/**
+ * A thing drawn as the Elenco's row shut (PAT-109, PAT-110; Q-291 (a)): what `PlanBox` gives
+ * its `Box` at `SHUT_ROW` — in bands, the icon tile, the voto in its cell — with no doors and no
+ * toggle: the place takes the tap (the add logs it).
+ */
+export function ShutBox({ entry }: { entry: BoxEntry }) {
+  return <Box entry={entry} {...SHUT_ROW} bands doors={[]} />;
+}
+
 export function ThingBox({
   entry,
   doors,

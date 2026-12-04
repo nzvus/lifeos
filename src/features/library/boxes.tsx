@@ -24,6 +24,7 @@ import {
   type PlanHalves,
   energyStrip,
   brandTint,
+  SHUT_ROW,
 } from "@lifeos/kit";
 import { planBox, type At } from "@/features/box/plan";
 import { useCodeBand, type BarcodeAnswer } from "./code-band";
@@ -572,8 +573,7 @@ export function FoodPlanBox({
   }
   return (
     <PlanBox
-      density="row"
-      lead="shut"
+      {...SHUT_ROW}
       {...(startOpen ? { startOpen } : {})}
       {...(onRename ? { onRename } : {})}
       // shut, the pasto's strip per 100 g: the macros split by kind (his §236)

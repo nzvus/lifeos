@@ -19,7 +19,7 @@ export {
   type BoxEntry,
 } from "./Box";
 export { MealBox } from "./MealBox";
-export { ThingBox, type ThingBoxPlace } from "./ThingBox";
+export { ShutBox, SHUT_ROW, ThingBox, type ThingBoxPlace } from "./ThingBox";
 export {
   ActionRow,
   PlanBox,

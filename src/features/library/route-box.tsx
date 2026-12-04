@@ -5,7 +5,7 @@
  * tile changed where it is (PAT-13, his §311: held, a drop-down or a number), then one actions
  * row with its map. No sentence (VIS-111).
  */
-import { F, PlanBox, type Fact, type PlanAction } from "@lifeos/kit";
+import { F, PlanBox, SHUT_ROW, type Fact, type PlanAction } from "@lifeos/kit";
 import { at, planBox } from "@/features/box/plan";
 import { MODE_WORDS } from "@/features/movement-words";
 import { objects } from "@/i18n/objects";
@@ -70,8 +70,7 @@ export function RoutePlanBox({
   const facts = routeFacts(r, onEdit);
   return (
     <PlanBox
-      density="row"
-      lead="shut"
+      {...SHUT_ROW}
       {...(onRename ? { onRename } : {})}
       entry={{
         fam: "train",
