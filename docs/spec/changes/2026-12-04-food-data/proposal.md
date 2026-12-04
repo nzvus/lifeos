@@ -163,6 +163,17 @@ Product.md §4 «Receipt reading: not now» stands: this is one reading outside 
   an esercizio at 360, 6–8 families side by side (corner star, bookmark tab, a rim, a dot on the
   icon, the name's weight…), each named after its source — then his word, then the build.
 
+- **W-79** *(his 4 Dec, chat, after W-78 was read back; verbatim, whole)* «A questo punto
+  aggiungiamo una cosa simile anche ai disusasti per simmetria, oppure un altro tipo di tag di
+  design, oppure lo applichiamo al design stesso.»
+  **Read as (Claude):** a disusato shows on the thing too, as the preferito does — a twin mark,
+  another kind of tag, or the row's own look saying it. It overrides §1's critic point («a
+  disusato found by search has no mark»: left). **Placed:** joins W-78 and Q-312, one round for
+  both states. **Formalized:** the round (tasks.md 3b) draws each family as a pair — preferito
+  and disusato on the same rows — and one family is «the design itself» (the disusato's row
+  dimmed, no mark added: Claude's pick, a second corner mark would compete with the preferito's
+  and VIS-20 «never colour alone» is kept by the chip's word). Nothing built before his word.
+
 ## Not in this change (yet)
 Q-302 (a) the gaps' migration (its own §, his «migrate v2»); the delete list (his numbers).
 
