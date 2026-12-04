@@ -8,6 +8,7 @@
  */
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { formOf } from "@/app/_server/form";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { dayMinute } from "@/core/day";
@@ -30,12 +31,6 @@ import {
 } from "../../aggiungi/pasto/meal-input";
 
 const GONE = "Questa voce non c’è più: forse è stata eliminata.";
-
-function formOf(data: FormData): Record<string, string> {
-  const form: Record<string, string> = {};
-  for (const [k, v] of data.entries()) if (typeof v === "string") form[k] = v;
-  return form;
-}
 
 function backTo(day: string, today: string): never {
   revalidatePath("/", "layout");

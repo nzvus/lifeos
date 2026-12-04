@@ -98,7 +98,7 @@ export async function AreaShelves({
   const shelf: Shelf = (shelves.find((s) => s.key === vista) ?? shelves[0]!).key;
   const owner = await requireOwner();
   const db = await getDb();
-  const { clock, weights } = await ownerClock();
+  const { clock, weights, use } = await ownerClock();
   const today = logicalDay(new Date(), clock);
   const href = (k: Shelf) =>
     AREA_HREF[area] + "/elenco" + (k === shelves[0]!.key ? "" : "?vista=" + k);
@@ -125,8 +125,8 @@ export async function AreaShelves({
         routines={routines}
         // what he hardly trains, under «Disusati»; his five most trained, a star (MOD-20, W-78)
         marked={markedBy(
-          disusedTraining(exercises, routines, today),
-          preferredIds(routines),
+          disusedTraining(exercises, routines, today, [], use),
+          preferredIds(routines, today, use),
         )}
       />
     );
@@ -135,8 +135,8 @@ export async function AreaShelves({
     body = (
       <RouteShelf
         routes={routes}
-        away={[...disusedIds(routes, today)]}
-        favs={[...preferredIds(routes)]}
+        away={[...disusedIds(routes, today, new Set(), use)]}
+        favs={[...preferredIds(routes, today, use)]}
         server={VERB_SERVER}
       />
     );
@@ -153,6 +153,8 @@ export async function AreaShelves({
       shelf === "esercizi",
       // only the shown list is read and sent (W-10)
       READ[LIST[shelf]],
+      undefined,
+      use,
     );
     // gone or archived: the list as it is, nothing open
     const found = open ? nameOfId(lib.lists[READ[LIST[shelf]]], open) : find;

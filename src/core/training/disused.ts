@@ -6,7 +6,7 @@
  * itself disusata (the twin of his W-65: «lascia… gli ingredienti dei pasti»), and what the
  * caller names (his preferiti). Pure; nothing is written.
  */
-import { disusedIds } from "../catalog/disused";
+import { disusedIds, USE_RULE, type UseRule } from "../catalog/disused";
 import type { IsoDate } from "../engines/time";
 import type { ExerciseChoice, RoutineChoice } from "./read";
 
@@ -17,10 +17,11 @@ export function disusedTraining(
   today: IsoDate,
   /** Ids kept whatever their use (his preferiti). */
   keep: readonly string[] = [],
+  rule: UseRule = USE_RULE,
 ): Set<string> {
   const kept = new Set(keep);
-  const schede = disusedIds(routines, today, kept);
+  const schede = disusedIds(routines, today, kept, rule);
   for (const r of routines)
     if (!schede.has(r.id)) for (const x of r.exercises) kept.add(x.exerciseId);
-  return new Set([...schede, ...disusedIds(exercises, today, kept)]);
+  return new Set([...schede, ...disusedIds(exercises, today, kept, rule)]);
 }

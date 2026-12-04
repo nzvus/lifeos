@@ -82,7 +82,7 @@ async function readThingsOf(
     /** His preferiti, as item ids: never disusati (MOD-20). */
     pins?: readonly string[];
   },
-  { kinds, clock, today }: Awaited<ReturnType<typeof addContext>>,
+  { kinds, clock, today, use }: Awaited<ReturnType<typeof addContext>>,
 ): Promise<AddThing[]> {
   // read to today: today's voci give a kind's newest number, never «Adesso»'s days (the replay)
   const [recipes, routes, read, train] = await Promise.all([
@@ -222,18 +222,18 @@ async function readThingsOf(
   // what he hardly uses, set apart under «Disusati» (MOD-20, Q-300 (a)); nothing written
   // — every type of the Elenco, the gym's and his percorsi too (his W-78)
   const away = new Set([
-    ...disusedFood(at.choices, recipes, today, at.pins),
-    ...disusedTraining(train.exercises, train.routines, today, at.pins),
-    ...disusedIds(routes, today, new Set(at.pins)),
+    ...disusedFood(at.choices, recipes, today, at.pins, use),
+    ...disusedTraining(train.exercises, train.routines, today, at.pins, use),
+    ...disusedIds(routes, today, new Set(at.pins), use),
   ]);
   // — and his preferiti by use, the five of each type (Q-313 (a)): a star on the row
   const gone = markedBy(
     away,
     new Set([
-      ...preferredFood(at.choices, recipes),
-      ...preferredIds(train.exercises),
-      ...preferredIds(train.routines),
-      ...preferredIds(routes),
+      ...preferredFood(at.choices, recipes, today, use),
+      ...preferredIds(train.exercises, today, use),
+      ...preferredIds(train.routines, today, use),
+      ...preferredIds(routes, today, use),
     ]),
   );
   const tap = lastNumbers(read);
