@@ -417,4 +417,18 @@ So the premise of (a) fails on his data: parked, not in PR #470. → Q-327.
   and the stati's texts in the same slice; (3) Q-329's data repair (dry-run, his «migrate v2»); (4)
   Q-330's round: the factor in place, the pasto's keeping row; (5) the picks saved (a migration).
 
-## Questions — Q-331 (BACKLOG).
+## 18. Q-331 (a) by his word (4 Dec): FD-95 folded, the old cooking removed — the coverage count
+- **W-90** (4 Dec, chat; verbatim, whole): «Sì, allora, semplicemente your call, nel senso che le cose deprecate che si riferivano alla cottura precedente vanno eliminate e bisogna applicare i nuovi stati, semplicemente questo. Quindi ok.»
+- **Doors into FD-95 (code, counted):** `core/food/cooked.ts`, `choices.ts`, `catalog.ts` (147, 735),
+  `app/(app)/oggi/day-brands.ts`, `features/day/details.ts`, `DayView.tsx`, `EntryRow.tsx`, `brands.ts`.
+- **His data (export 4 Dec):** 9 cibi carry `cooked.*` (19 fields each, no `cookedRatio`): Carote,
+  Patate, Broccoli surgelati, Cuori di carciofo surgelati, Cipolla, Zucchine fresche, Lamponi, Mirtilli,
+  Frutti di bosco surgelati; 10 riga values `cooked = 1`. **None is measured:** each source is the raw
+  value × one USDA R6 row, named — «BLD, DRAIND» (Carote), «POTATOES, BOI» (Patate), «VEG, OTHER, CKD»
+  (Broccoli, Carciofi) → lessato; «VEG, OTHER, ST» (Zucchine) → al vapore; «VEG, ROOTS, SAU» (Cipolla)
+  → in padella; «FRUITS, FRESH…» (the berries: the row read whole at the fold).
+- **So the fold loses nothing:** each becomes that cibo's own factors for its cottura (finer than the
+  gruppo's median — Q-330's override, per cibo); each `cooked = 1` riga gets that cottura; then the
+  `cooked.*` fields, the «· Cotto» copies and `cooked.ts` go (a data migration: dry-run, his «migrate v2»).
+
+## Questions — none open in this change (round 3: his look).
