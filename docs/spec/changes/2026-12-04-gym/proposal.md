@@ -40,6 +40,13 @@ two sides · warm-up · cardio; the setup before every serie. No migration (page
 The references and the verdict (step 2); the screen (step 3); the alerts (step 4); W-54 (4)(5).
 Open facts of his: «Cable lateral raise» one side at a time?; the Alzate laterali's «20/10 totale».
 
+## Round 2 — the references (gym study §H step 2), 4 Dec
+Done as a deep-research (his fleet inbox, 4 Dec: a web study uses the deep-research skill):
+report `LIFEOS/review/2026-12-04/refs/reports/Gym training reference values.md`, drawn on his
+export: `LIFEOS/review/2026-12-04/step2/index.html`. Questions Q-352…Q-356 (BACKLOG session 7).
+**Conflict named:** round 1's TR-62 (setup after the pausa, his Q-140 (a)) against the studies
+(the setup is inside the measured rest) → Q-355.
+
 ## Stop
 Round 1: stop A passed (his «yc» on the picture, 4 Dec). Its build waits for the screen's round
 (step 3), with whose stop B it is seen. Round 2 (step 2): stop A on its table.
