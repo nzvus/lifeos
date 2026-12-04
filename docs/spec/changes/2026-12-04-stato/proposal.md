@@ -736,6 +736,12 @@ So the premise of (a) fails on his data: parked, not in PR #470. → Q-327.
   3 findings: the on tiles' ink look beside the off tiles' voto look is the approved «on» (two looks
   on purpose) — not checked against main; (4) one tap, one save per riga (§29 (2)), kept.
 
+## 31. Q-340 (a) by his «yc» (4 Dec): the PR finished
+- **His word:** «yc» (4 Dec, chat), on Q-340 shown with (a) recommended. Undo: revert #474's commits.
+- **Done:** `keepingVoti` tested on a fixture (`day-brands.test.ts`: In frigo reaches the cooked
+  Patate only and raises the pasto's fibre; a tile on shows the pasto as it is; Scaldato then reaches
+  Patate, keeping 35 % of the gain); PR #474 ready, merged when `check` is green (no migration).
+
 ## Questions
 - **Q-339** (§29) — **Refused 4 Dec** (W-94), replaced by Q-340.
-- **Q-340** (§30) — open; in BACKLOG «Needs your answer».
+- **Q-340** (§30) — answered 4 Dec by his «yc»: (a) (§31).
