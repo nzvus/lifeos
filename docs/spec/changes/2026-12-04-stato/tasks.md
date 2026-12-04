@@ -3,6 +3,7 @@
 1. [ ] His answers to Q-303, Q-304.
 2. [~] Read USDA's retention factors (release 6) and yields; the stati built in, each sourced. 4 Dec: retention read, `core/food/states.ts` (proposal §7); yields downloaded, not read.
 2b. [ ] The round of the stato tile (§7) → Q-323; then the mark on a pasto's ingredient, the cibo's box, the weight.
+2c. [~] Second round (§9, W-83): sources quoted; yields and water, «Sbucciato»/«Disossato», the voto per stato, six looks → Q-324.
 3. [x] The coverage count (4 Dec): 176 used things with no text; page `LIFEOS/review/2026-12-04/coverage/`; the order → Q-316.
 4. [ ] The delta; then the slices.
 5. [x] Q-316 (a), 4 Dec: the texts' test (`src/i18n/about.test.ts`, baseline `about-baseline.json`, only shrinking) and the texts of the 18 gruppi and 42 nutrients (`src/i18n/about.ts`).

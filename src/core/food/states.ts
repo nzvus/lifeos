@@ -11,6 +11,7 @@
  * «scaldato». Pure.
  */
 import Big from "big.js";
+import { asWeighed } from "./edible";
 
 /** What a label's values per 100 g are of (§3b): the marca · confezione's, the cibo's default. */
 export const STARTS = ["crudo", "secco", "surgelato", "giàCotto"] as const;
@@ -52,7 +53,9 @@ export type StatoKey =
   | "inPadella"
   | "fritto"
   | "allaGriglia"
-  | "scaldato";
+  | "scaldato"
+  | "sbucciato"
+  | "disossato";
 
 export type Stato = {
   key: StatoKey;
@@ -61,11 +64,21 @@ export type Stato = {
   from: readonly Start[];
   /** % kept per micro, by the cibo's gruppo; a gruppo with no row is not offered this stato. */
   kept: Readonly<Record<string, Row>>;
+  /** A preparazione's share eaten of what is weighed, in % (FD-09): every value × it. */
+  share?: number;
   /** The table's rows behind it, for its «Perché?». */
   source: string;
+  /**
+   * Grams cooked from 100 g as bought, by gruppo (CREA, Tabella C «Variazioni in peso», the median
+   * of the gruppo's rows): the weight lost is water (CREA's patate: raw 80.6 g water, a pan's 64 g
+   * leave the same solids), the weight gained (pasta, dry legumes) is water taken up. None: not known.
+   */
+  yieldG?: Readonly<Record<string, number>>;
 };
 
 const RAW: readonly Start[] = ["crudo", "secco", "surgelato"];
+const CREA =
+  " · peso: CREA, Tabelle di composizione, Tabella C (2019), mediana del gruppo";
 const USDA =
   "USDA, Table of Nutrient Retention Factors, release 6 (2007): mediana delle righe";
 
@@ -78,7 +91,16 @@ export const STATI: readonly Stato[] = [
     key: "lessato",
     group: "cottura",
     from: RAW,
-    source: USDA + " «boiled, drained» e «simmered» del gruppo",
+    source: USDA + " «boiled, drained» e «simmered» del gruppo" + CREA,
+    yieldG: {
+      veg: 90,
+      tubers: 93,
+      legumes: 247,
+      meat: 76,
+      fish: 86,
+      grains_whole: 236,
+      grains_refined: 236,
+    },
     kept: {
       veg: [90, 70, 68, 100, 95, 95, 95, 90, 95],
       tubers: [100, 75, 75, 100, 95, 95, 95, 90, 95],
@@ -93,7 +115,8 @@ export const STATI: readonly Stato[] = [
     key: "alVapore",
     group: "cottura",
     from: RAW,
-    source: USDA + " «steamed» del gruppo",
+    source: USDA + " «steamed» del gruppo" + CREA,
+    yieldG: { veg: 92 },
     kept: {
       veg: [92, 80, 82, 100, 100, 100, 100, 100, 100],
       fish: [90, 80, 75, 90, 100, 90, 100, 90, 100],
@@ -103,7 +126,8 @@ export const STATI: readonly Stato[] = [
     key: "alForno",
     group: "cottura",
     from: RAW,
-    source: USDA + " «baked» e «roasted» del gruppo",
+    source: USDA + " «baked» e «roasted» del gruppo" + CREA,
+    yieldG: { meat: 67, fish: 74, veg: 96 },
     kept: {
       veg: [95, 75, 80, 100, 100, 100, 100, 100, 100],
       tubers: [95, 80, 80, 100, 100, 100, 100, 100, 100],
@@ -118,7 +142,8 @@ export const STATI: readonly Stato[] = [
     key: "inPadella",
     group: "cottura",
     from: RAW,
-    source: USDA + " «sautéed» e «stir fry» del gruppo",
+    source: USDA + " «sautéed» e «stir fry» del gruppo" + CREA,
+    yieldG: { veg: 46, tubers: 64, meat: 91 },
     kept: {
       veg: [85, 75, 70, 100, 100, 100, 100, 100, 100],
       meat: [80, 70, 60, 82, 92, 82, 85, 90, 85],
@@ -142,7 +167,8 @@ export const STATI: readonly Stato[] = [
     key: "allaGriglia",
     group: "cottura",
     from: RAW,
-    source: USDA + " «broiled» del gruppo",
+    source: USDA + " «broiled» del gruppo" + CREA,
+    yieldG: { meat: 88, fish: 69 },
     kept: {
       tubers: [100, 85, 95, 100, 100, 100, 100, 100, 100],
       meat: [75, 80, 80, 80, 95, 92, 85, 85, 85],
@@ -174,13 +200,45 @@ export function statiFor(group: string | null | undefined, start: Start): Stato[
   return STATI.filter((s) => s.from.includes(start) && group in s.kept);
 }
 
-/** What a stato does to a cibo of this gruppo: each micro it changes, with the % kept (< 100 only). */
-export function touches(s: Stato, group: string): { field: Retained; kept: number }[] {
+/** A thing a stato changes: a retained micro, the weight (cooked grams per 100), or every value (the share eaten). */
+export type Touched = Retained | "weight" | "all";
+
+/** What a stato does to a cibo of this gruppo: each micro it changes, with the % kept (< 100 only), and the weight. */
+export function touches(s: Stato, group: string): { field: Touched; kept: number }[] {
+  if (s.share !== undefined) return [{ field: "all", kept: s.share }];
   const row = s.kept[group];
   if (!row) return [];
-  return RETAINED.flatMap((field, i) =>
-    row[i]! < 100 ? [{ field, kept: row[i]! }] : [],
-  );
+  const w = s.yieldG?.[group];
+  return [
+    ...RETAINED.flatMap((field, i) => (row[i]! < 100 ? [{ field, kept: row[i]! }] : [])),
+    ...(w !== undefined && w !== 100 ? [{ field: "weight" as const, kept: w }] : []),
+  ];
+}
+
+/**
+ * The stati of preparazione (W-83 (2), FD-09): what he takes off after weighing — the peel, the
+ * bone. Its share is the cibo's «parte edibile» (FD-09: values are per 100 g eaten, CREA and USDA
+ * SR alike; a costata with its bone weighs ~16 % more, USDA SR28 «Beef, rib, whole», refuse 16 %
+ * «Bone»), so it is offered only to a cibo that has one; on by default, as FD-09 applies it today.
+ * Off: he weighed it already peeled, or ate the peel.
+ */
+export function preparazioniFor(
+  group: string | null | undefined,
+  edible: number | null,
+): Stato[] {
+  if (edible === null || !(edible > 0 && edible < 100)) return [];
+  const bone = group === "meat" || group === "fish";
+  return [
+    {
+      key: bone ? "disossato" : "sbucciato",
+      group: "preparazione",
+      from: STARTS,
+      kept: {},
+      share: edible,
+      source:
+        "La parte edibile del cibo (FD-09): CREA «per 100 g di parte edibile»; USDA SR «refuse»",
+    },
+  ];
 }
 
 /**
@@ -196,12 +254,30 @@ export function applyStati<T extends Record<string, string>>(
 ): T {
   if (!group || stati.length === 0) return per100;
   const out: Record<string, string> = { ...per100 };
-  for (const s of stati)
+  for (const s of stati) {
+    if (s.share !== undefined) {
+      Object.assign(out, asWeighed(out, s.share));
+      continue;
+    }
+    // water through the weight (CREA Tabella C): grams lost or taken up are water
+    const w = s.yieldG?.[group];
+    const water = out["water"];
+    if (
+      w !== undefined &&
+      water !== undefined &&
+      water !== "" &&
+      Number.isFinite(Number(water))
+    ) {
+      const v = new Big(water).plus(w - 100);
+      out["water"] = (v.lt(0) ? new Big(0) : v).round(4).toString();
+    }
     for (const { field, kept } of touches(s, group)) {
+      if (field === "weight" || field === "all") continue;
       const v = out[field];
       if (v === undefined || v === "" || !Number.isFinite(Number(v))) continue;
       out[field] = new Big(v).times(kept).div(100).round(4).toString();
     }
+  }
   return out as T;
 }
 

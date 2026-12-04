@@ -5,7 +5,7 @@
 import type { StatoOption } from "@lifeos/kit";
 import { food } from "@/i18n/food";
 import { useState } from "react";
-import type { Retained, Start, StatoKey } from "@/core/food/states";
+import type { Start, StatoKey, Touched } from "@/core/food/states";
 
 /** A cibo's stati on the day: the start as bought and those that apply. */
 export type StatiOf = {
@@ -15,11 +15,19 @@ export type StatiOf = {
   options: readonly {
     key: StatoKey;
     group: string;
-    touches: readonly { field: Retained; kept: number }[];
+    touches: readonly { field: Touched; kept: number }[];
+    /** The cibo's voto with this stato alone (W-83 (1)). */
+    voto?: number;
   }[];
+  /** The stati on by default (the preparazione: FD-09 applies the share today). */
+  on?: readonly StatoKey[];
+  /** The cibo's voto as bought. */
+  voto?: number;
 };
 
 const MINERALS = new Set(["ca", "fe", "mg", "k", "na"]);
+const familyOf = (f: Touched) =>
+  f === "weight" ? "water" : f === "all" ? "all" : MINERALS.has(f) ? "min" : "vit";
 
 export function statiTiles(
   name: string,
@@ -36,13 +44,18 @@ export function statiTiles(
     touches: o.touches.map((t) => ({
       key: t.field,
       label: w.micro[t.field],
-      family: MINERALS.has(t.field) ? "min" : "vit",
+      family: familyOf(t.field),
       kept: t.kept,
     })),
+    ...(o.voto !== undefined ? { voto: o.voto } : {}),
   }));
   return {
     label: w.label(name),
-    start: { label: w.starts[st.start], guessed: st.guessed },
+    start: {
+      label: w.starts[st.start],
+      guessed: st.guessed,
+      ...(st.voto !== undefined ? { voto: st.voto } : {}),
+    },
     options,
     value: on,
     // one per group: a tap sets it and clears its group's other, a second tap clears it
@@ -57,7 +70,7 @@ export function statiTiles(
 export function useStatiRows() {
   const [stati, setStati] = useState<Record<string, readonly string[]>>({});
   return (lineId: string, name: string, st: StatiOf) =>
-    statiTiles(name, st, stati[lineId] ?? [], (on) =>
+    statiTiles(name, st, stati[lineId] ?? st.on ?? [], (on) =>
       setStati((all) => ({ ...all, [lineId]: on })),
     );
 }

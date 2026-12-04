@@ -193,6 +193,8 @@ export const food = {
           fritto: "Fritto",
           allaGriglia: "Alla griglia",
           scaldato: "Scaldato",
+          sbucciato: "Sbucciato",
+          disossato: "Disossato",
         },
         micro: {
           vitA: "A",
@@ -204,6 +206,8 @@ export const food = {
           mg: "Mg",
           k: "K",
           na: "Na",
+          weight: "Acqua",
+          all: "Tutto",
         },
       },
     },

@@ -9,7 +9,14 @@ import { readPacks, type Pack } from "@/core/food/catalog";
 import { weighed as asBought, type FoodChoice } from "@/core/food/choices";
 import { cookedPer100 } from "@/core/food/cooked";
 import { lineEstimates } from "@/core/food/kinds";
-import { startFromName, statiFor, touches } from "@/core/food/states";
+import {
+  applyStati,
+  preparazioniFor,
+  startFromName,
+  statiFor,
+  touches,
+  type Stato,
+} from "@/core/food/states";
 import type { Owner } from "@/core/identity/owner";
 import type { IsoDate } from "@/core/engines/time";
 import { foodScore } from "@/features/day/score";
@@ -31,10 +38,17 @@ export async function readDayBrands(
   const cooked = choices.filter((c) => c.cooked && !c.productId && onDay.has(c.key));
   const packs =
     marche.length > 0 ? await readPacks(db, owner, date) : new Map<string, Pack[]>();
-  const judge = (c: FoodChoice, per100: Record<string, string>) => {
-    const est = lineEstimates({ itemId: c.foodId, productId: c.productId }, j.estimates);
+  const judge = (
+    c: FoodChoice,
+    per100: Record<string, string>,
+    stati: readonly Stato[] = [],
+  ) => {
+    const est0 = lineEstimates({ itemId: c.foodId, productId: c.productId }, j.estimates);
+    const group = c.drawing?.["group"];
+    // a stato changes the values the voto reads: the label's and the estimated micros (W-83 (1))
+    const est = est0 && stati.length ? applyStati(est0, group, stati) : est0;
     return foodScore(
-      asBought({ ...c, per100 }),
+      asBought({ ...c, per100: applyStati(per100, group, stati) }),
       est,
       j.targets,
       j.micros,
@@ -51,13 +65,30 @@ export async function readDayBrands(
     const group = c.drawing?.["group"];
     const named = startFromName(c.name);
     const start = named ?? "crudo";
-    const options = statiFor(group, start).map((s) => ({
-      key: s.key,
-      group: s.group,
-      touches: touches(s, group!),
-    }));
+    // the preparazione (peel, bone: FD-09's share, W-83 (2)) first, then the cotture; each with the
+    // voto it leaves (W-83 (1)) — the share alone is judged as today (FD-09 applies it already)
+    const prep = preparazioniFor(group, c.edible ? Number(c.edible) : null);
+    const options = [...prep, ...statiFor(group, start)].map((s) => {
+      const score = s.share === undefined ? judge(c, c.per100, [s]) : judge(c, c.per100);
+      return {
+        key: s.key,
+        group: s.group,
+        touches: touches(s, group!),
+        ...(score?.value != null ? { voto: score.value } : {}),
+      };
+    });
+    const base = options.length > 0 ? judge(c, c.per100) : null;
     if (options.length > 0)
-      brands[c.key] = { marche: [], stati: { start, guessed: named === null, options } };
+      brands[c.key] = {
+        marche: [],
+        stati: {
+          start,
+          guessed: named === null,
+          options,
+          on: prep.map((s) => s.key),
+          ...(base?.value != null ? { voto: base.value } : {}),
+        },
+      };
   }
   for (const c of cooked) {
     const ratio = Number(c.cooked!.ratio);

@@ -8,14 +8,18 @@
  * strip — under the word, one band per thing it changes, in that thing's colour, as long as the
  * loss; fill — the tile's ground filled to what is kept of the thing it changes most; num — the
  * biggest loss written («C −25 %»). Round only: the look he picks stays, the other two go.
+ * Second round (his W-83: «più design contemporaneamente… senza sprecare spazio»): each tile also
+ * carries the cibo's voto with that stato (`--vtone`, its band's colour), and the looks combine
+ * channels — see kit.css «stato looks», each named by what it says.
  */
 import type { CSSProperties } from "react";
+import { F } from "./format";
 
 export type StatoTouch = {
   /** The thing it changes («vitC»), its short word («C») and its colour family. */
   key: string;
   label: string;
-  family: "vit" | "min";
+  family: "vit" | "min" | "water" | "all";
   /** % kept, < 100. */
   kept: number;
 };
@@ -25,7 +29,12 @@ export type StatoOption = {
   label: string;
   group: string;
   touches: readonly StatoTouch[];
+  /** The cibo's voto with this stato (W-83 (1)). */
+  voto?: number;
 };
+
+const vstyle = (voto: number | undefined) =>
+  voto === undefined ? {} : { "--vtone": F.judge(voto).tone };
 
 export function StatoTiles({
   label,
@@ -37,7 +46,7 @@ export function StatoTiles({
   /** What the row is («Stato di Patate»), for screen readers. */
   label: string;
   /** The start as bought, its word, and whether it is guessed (a stima). */
-  start: { label: string; guessed: boolean };
+  start: { label: string; guessed: boolean; voto?: number };
   options: readonly StatoOption[];
   /** The stati on. */
   value: readonly string[];
@@ -47,8 +56,12 @@ export function StatoTiles({
     <div className="k-hrow k-statorow" role="group" aria-label={label}>
       <span
         className={"k-chip k-hchip static k-statostart" + (start.guessed ? " stima" : "")}
+        style={vstyle(start.voto) as CSSProperties}
       >
-        {start.label}
+        <span className="k-statoname">
+          {start.label}
+          {start.voto !== undefined && <b className="k-statovoto">{start.voto}</b>}
+        </span>
       </span>
       {options.map((o) => {
         const on = value.includes(o.key);
@@ -64,18 +77,25 @@ export function StatoTiles({
             aria-pressed={on}
             onClick={() => onToggle(o.key)}
             style={
-              worst
-                ? ({
-                    "--kept": worst.kept + "%",
-                    "--tone": `var(--micro-${worst.family})`,
-                  } as CSSProperties)
-                : undefined
+              {
+                ...(worst
+                  ? {
+                      "--kept": Math.min(worst.kept, 100) + "%",
+                      "--tone": `var(--stato-${worst.family})`,
+                    }
+                  : {}),
+                ...vstyle(o.voto),
+              } as CSSProperties
             }
           >
-            <span className="k-statoname">{o.label}</span>
+            <span className="k-statoname">
+              {o.label}
+              {o.voto !== undefined && <b className="k-statovoto">{o.voto}</b>}
+            </span>
             {worst && (
               <span className="k-statonum">
-                {worst.label} −{100 - worst.kept}%
+                {worst.label} {worst.kept > 100 ? "+" : "−"}
+                {Math.abs(100 - worst.kept)}%
               </span>
             )}
             {o.touches.length > 0 && (
@@ -84,7 +104,9 @@ export function StatoTiles({
                   <i
                     key={t.key}
                     className={"k-statoband " + t.family}
-                    style={{ "--lost": 100 - t.kept } as CSSProperties}
+                    style={
+                      { "--lost": Math.min(Math.abs(100 - t.kept), 100) } as CSSProperties
+                    }
                   />
                 ))}
               </span>

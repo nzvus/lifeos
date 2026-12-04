@@ -1,6 +1,14 @@
 // Q-303 (a): a cibo's stati — the weight typed as bought, the micros × the retention kept.
 import { describe, expect, it } from "vitest";
-import { applyStati, RETAINED, startFromName, STATI, statiFor, touches } from "./states";
+import {
+  applyStati,
+  preparazioniFor,
+  RETAINED,
+  startFromName,
+  STATI,
+  statiFor,
+  touches,
+} from "./states";
 
 const stato = (k: string) => STATI.find((s) => s.key === k)!;
 
@@ -51,6 +59,39 @@ describe("the stati (Q-303 (a))", () => {
       "vitC",
       "folate",
     ]);
+  });
+
+  it("water follows the weight (CREA Tabella C): lost grams are water, taken up too (W-83)", () => {
+    // patate lessate 93 g from 100: 80.6 g water → 73.6; dry pasta 236 g: 10 → 146
+    expect(
+      applyStati({ water: "80.6", kcal: "84" }, "tubers", [stato("lessato")]),
+    ).toEqual({
+      water: "73.6",
+      kcal: "84",
+    });
+    expect(applyStati({ water: "10" }, "grains_refined", [stato("lessato")]).water).toBe(
+      "146",
+    );
+    expect(applyStati({ water: "60" }, "veg", [stato("inPadella")]).water).toBe("6");
+    expect(applyStati({ water: "30" }, "veg", [stato("inPadella")]).water).toBe("0");
+    expect(touches(stato("lessato"), "tubers").at(-1)).toEqual({
+      field: "weight",
+      kept: 93,
+    });
+  });
+
+  it("peel and bone are the cibo's parte edibile (FD-09), offered only with one", () => {
+    expect(preparazioniFor("fruit", null)).toEqual([]);
+    expect(preparazioniFor("fruit", 100)).toEqual([]);
+    const [peel] = preparazioniFor("fruit", 77);
+    expect(peel!.key).toBe("sbucciato");
+    expect(preparazioniFor("meat", 84)[0]!.key).toBe("disossato");
+    // every value × the share, never the price nor NOVA
+    const out = applyStati({ kcal: "100", vitC: "50", cents: "30", nova: "1" }, "fruit", [
+      peel!,
+    ]);
+    expect(out).toEqual({ kcal: "77", vitC: "38.5", cents: "30", nova: "1" });
+    expect(touches(peel!, "fruit")).toEqual([{ field: "all", kept: 77 }]);
   });
 
   it("guesses the start from a few stems, accents folded", () => {

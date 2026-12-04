@@ -12502,12 +12502,24 @@ button.k-ring-sq > .k-num {
   border-style: dashed;
   color: var(--muted);
 }
-.k-stato.k-hchip {
+.k-stato.k-hchip,
+.k-statostart.k-hchip {
   position: relative;
   flex-direction: column;
   justify-content: center;
   gap: 2px;
   padding-inline: 10px;
+}
+.k-statoname {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+/* the cibo's voto with this stato (W-83 (1)): hidden unless a look shows it */
+.k-statovoto {
+  display: none;
+  color: var(--vtone, var(--muted));
+  font-variant-numeric: tabular-nums;
 }
 .k-stato .k-statonum {
   display: none;
@@ -12515,9 +12527,9 @@ button.k-ring-sq > .k-num {
   font-size: var(--fs-b3);
   line-height: 1;
 }
-/* strip: one band per thing changed, as long as its loss (a −25 % is 25 % of the strip) */
+/* strip: one band per thing changed, as long as its change (a −25 % is 25 % of the strip) */
 .k-statostrip {
-  display: flex;
+  display: none;
   gap: 2px;
   width: 100%;
   height: 3px;
@@ -12525,33 +12537,74 @@ button.k-ring-sq > .k-num {
 .k-statoband {
   flex: 0 0 calc(var(--lost) * 1%);
   border-radius: 2px;
-}
-.k-statoband.vit {
-  background: var(--micro-vit);
+  background: var(--stato-vit);
 }
 .k-statoband.min {
-  background: var(--micro-min);
+  background: var(--stato-min);
 }
-/* fill: the ground filled to what is kept of the thing it changes most */
-[data-stato-look="fill"] .k-stato.k-hchip {
-  background: linear-gradient(
-    to right,
-    color-mix(in oklab, var(--tone) 28%, transparent) var(--kept),
-    transparent var(--kept)
-  );
+.k-statoband.water {
+  background: var(--stato-water);
 }
-[data-stato-look="fill"] .k-statostrip,
-[data-stato-look="num"] .k-statostrip {
-  display: none;
+.k-statoband.all {
+  background: var(--stato-all);
 }
-/* num: the biggest loss in words */
-[data-stato-look="num"] .k-stato .k-statonum {
-  display: block;
-}
-/* on: the marca tile's own «on» (outlined in ink, a faint ground), so its strip or fill stays seen */
+/* on: the marca tile's own «on» (outlined in ink, a faint ground), so its marks stay seen */
 .k-stato.k-hchip.on {
   border-color: var(--ink);
   background-color: color-mix(in oklab, var(--ink) 12%, transparent);
   color: var(--ink);
   box-shadow: none;
 }
+
+/* stato looks, second round (his W-83): each combines channels in the same tile, no extra room.
+   Channels: strip (what it changes, how much) · fill (the worst thing's share kept) · pattern
+   (the share lost, hatched) · text colour (the voto's band) · border (the voto's band) · number. */
+/* A «barre + voto»: the strip, and the voto after the word in its band's colour */
+[data-stato-look="A"] .k-statostrip,
+[data-stato-look="F"] .k-statostrip,
+[data-stato-look="C"] .k-statostrip {
+  display: flex;
+}
+[data-stato-look="A"] .k-statovoto,
+[data-stato-look="D"] .k-statovoto,
+[data-stato-look="E"] .k-statovoto,
+[data-stato-look="F"] .k-statovoto {
+  display: inline;
+}
+/* B «riempimento + bordo»: the ground filled to what is kept, the border in the voto's band */
+[data-stato-look="B"] .k-stato.k-hchip,
+[data-stato-look="F"] .k-stato.k-hchip {
+  background-image: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--tone) 28%, transparent) var(--kept),
+    transparent var(--kept)
+  );
+}
+[data-stato-look="B"] .k-hchip.k-stato,
+[data-stato-look="B"] .k-hchip.k-statostart,
+[data-stato-look="F"] .k-hchip.k-stato,
+[data-stato-look="F"] .k-hchip.k-statostart {
+  border-color: var(--vtone, var(--line));
+}
+/* C «barre + parola colorata»: the strip, the word itself in the voto's band */
+[data-stato-look="C"] .k-statoname,
+[data-stato-look="E"] .k-statoname {
+  color: var(--vtone, inherit);
+}
+/* D «tratteggio + voto»: the share lost hatched at the tile's end, in the worst thing's colour */
+[data-stato-look="D"] .k-stato.k-hchip {
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--tone) 45%, transparent) 0 2px,
+    transparent 2px 5px
+  );
+  background-size: calc(100% - var(--kept)) 100%;
+  background-position: right;
+  background-repeat: no-repeat;
+}
+/* E «numero + parola colorata»: the biggest change written under, the word in the voto's band,
+   the voto after it */
+[data-stato-look="E"] .k-stato .k-statonum {
+  display: block;
+}
+/* F «tutto»: strip, fill, the border and the voto — the densest */

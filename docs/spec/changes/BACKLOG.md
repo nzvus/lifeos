@@ -13,7 +13,8 @@ session and joins the older item on the same subject (`/triage`); `/triage tutto
 file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
-Nothing open (4 Dec).
+- **Q-324** *(a design he has not seen, rule 1; Rests on: the round's photos on his 30 Nov, `LIFEOS/review/2026-12-04/stato2/index.html` (`round2.mjs`), the row measured 36 px at 360 and 320; the voti from `foodScore` through `applyStati`; the sources in stato proposal §9 — CREA «per 100g di parte edibile», USDA SR28 refuse, CREA Tabella C)* His W-83 drawn: each stato tile shows the cibo's **voto with that stato** (Crudo 65 → Lessato 63, Al forno 64), the **water** through the weight (CREA's grams after cooking), and **«Sbucciato»** (or «Disossato») as the parte edibile, on by default. Six combined looks, each one line high except E: (a) **recommended**: **A «barre + voto»** — the bands under the word (every thing it changes: violet vitamins, cyan minerals, blue water, grey «tutto»), the voto after the word in its band's colour: the only look that shows every change and a 1–2 point move, in the least room · (b) B «riempimento + bordo» · (c) C «barre + parola colorata» · (d) D «tratteggio + voto» · (e) E «numero + parola colorata» (two lines) · (f) F «tutto» · (g) a mix, in your words. Named, with Claude's pick: the voto's colour is the same band on every tile (the changes are small) — pick: keep the number, no «−2»; the water's blue is a new colour (`--stato-water`) — pick: keep it until water has a colour in the day; a costata with bone needs its parte edibile (USDA: 16 % bone), set by hand on the cibo — pick: so, no guess. **How to answer:** «Q-324 a» (or b…g) or «yc».
+
 
 ## Ready, in order
 

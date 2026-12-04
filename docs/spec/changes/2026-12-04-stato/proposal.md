@@ -193,4 +193,39 @@ pick is held in `EntryRow`, not saved; the voto does not follow it yet.
   100 g as sold — to open and quote, and the costata (bone) found in CREA and USDA; (ii) the
   water: USDA yields (`yields-meat.pdf`, `ah102.txt`) read for the weight a stato leaves.
 
-## Questions — none open; the next round answers W-83.
+## 9. The second round (4 Dec) → Q-324
+Plan's head: **open** (a look, W-83). **Sources, opened and quoted** (`LIFEOS/review/2026-12-04/stato/sources/`):
+- **CREA** (alimentinutrizione.it, «Presentazione dati», Dec 2019): «I dati vengono presentati sia per
+  100g di parte edibile (percentuale dell'alimento che viene effettivamente consumata dopo aver
+  allontanato lo scarto)». «Patate, crude» (006500): parte edibile 83 %, acqua 80.6 g; «Bovino adulto o
+  vitellone, costata, crudo» (101150): parte edibile **100 %** — CREA's costata is the muscle, no bone.
+- **USDA SR28** (`sr28_doc.pdf`): refuse is «inedible material (for example, seeds, bone, and skin)…
+  expressed as a percentage of the total weight of the item as purchased»; nutrients are «per 100 g of
+  the edible portion». «Beef, rib, whole (ribs 6-12)… raw»: refuse **16 % «Bone»**; Clementines 23 %
+  «Peel and seeds»; Potatoes 25 % «Parings and trimmings»; Bananas 36 % «Skin».
+- **EU 1169/2011** Art. 31(3): the declaration is «for the food as sold»; 31(2) allows «after
+  preparation» with instructions. A label is per 100 g of what is in the pack.
+- **His costata answered:** a table's values (CREA, USDA) are per 100 g of meat without bone; a
+  costata weighed with its bone has ~16 % bone (USDA), so its riga needs the parte edibile (FD-09),
+  else the day counts the bone as meat. A label of a packed bone-in cut is per 100 g as sold (bone
+  in): its share stays 100 %.
+- **Water: CREA Tabella C** «Peso cotto (g) di 100g di alimento crudo (p. edibile)… Yield Factor»: the
+  weight a cottura leaves, by food. The lost weight is water: CREA's patate 80.6 g water raw; 100 g in
+  padella → 64 g with the same 19.4 g of solids, 70 % water (CREA «arrosto» 65 g, oil added).
+**Built (round):** `states.ts` — each cottura's grams per gruppo (`yieldG`, Tabella C medians:
+lessato veg 90, tubers 93, legumes 247, meat 76, fish 86, grains 236; al forno meat 67, fish 74; in
+padella veg 46, tubers 64, meat 91; alla griglia meat 88, fish 69; none known for fritto, scaldato),
+water per 100 g as bought = water + (grams − 100), never below 0; `preparazioniFor` — «Sbucciato»
+(or «Disossato» for meat, fish) is FD-09's share, offered only to a cibo with a parte edibile, on by
+default (FD-09 applies it today); off = weighed already peeled, or the peel eaten. Each tile carries
+the cibo's voto with that stato (`day-brands.ts`: label and estimated micros through `applyStati`).
+Six looks (A–F, kit.css «stato looks»), photos `LIFEOS/review/2026-12-04/stato2/index.html`
+(`round2.mjs`; Patate's 83 % set in the **local** database only). Measured: the row 36 px tall,
+sideways (536 px in 278), the same at 320; the page findings are the first round's (12 a photo,
+alike in every look: not the row).
+**Critic:** the voto moves 1–2 points (65 → 63 lessato): a cottura touches micros only, and the
+share eaten scales everything alike, so per 100 kcal it changes nothing — the voto's colour is the
+same band on every tile; a change of 1 reads only as a number. Water's band shows only where
+Tabella C has the gruppo.
+
+## Questions — Q-324 (BACKLOG).
