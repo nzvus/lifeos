@@ -52,6 +52,9 @@
   that esercizio), one buzz «via», and the serie's clock starts. WHEN he taps «Serie fatta» THEN the
   serie's stored end is the tap minus the same setup seconds (the time to reach the phone), never
   before its start. Round 2's «setup inside the pausa's last seconds» goes. Undo: this line.
+  — Built 5 Dec: `gym-control.ts` `setupEnd`, `serieEnd`, `setupTile` (tests cite TR-62); `Gym.tsx` the
+  `setup` phase («Via» and its countdown, the tile in place of the pausa's), the pausa counted from the
+  stored end; `tickSet` `endedAt`; `setupGym`. Seen on the local app: «Via 0:04» → 6 s → «Serie fatta».
 - **VIS-41, the open box** [Q-366 (a), his «yc» 5 Dec on the photos `LIFEOS/review/2026-12-05/glow/`
   B, W-106]: an open box of **every** type has one soft halo of its hue under it (`0 6px 18px -12px`,
   35 %), kept by the silhouettes' own rims (cibo's rims append it); the live gym has none (it is no

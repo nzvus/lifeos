@@ -47,6 +47,8 @@ export type GymExercise = {
   /** Unilateral: one side's seconds and the change between sides. */
   sideS: number | null;
   betweenS: number | null;
+  /** The seconds to get in place, counted after «Parti» and taken off the serie's end (TR-62). */
+  setupS: number;
   done: DoneSet[];
 };
 export type GymActions = {
@@ -55,7 +57,7 @@ export type GymActions = {
     entryId: string,
     position: number,
     input: SetInput,
-    timing?: { startedAt?: number | null },
+    timing?: { startedAt?: number | null; endedAt?: number | null },
   ) => Promise<string | null>;
   /** Changes a saved set's numbers, its times kept (ACT-13). */
   change: (entryId: string, position: number, input: SetInput) => Promise<string | null>;
@@ -75,10 +77,14 @@ export type GymActions = {
   readiness: (sessionId: string, value: number | null) => Promise<boolean>;
   /** An esercizio's own rest, in seconds, kept for it (TR-07, Q-123 (a)). */
   rest: (exerciseId: string, restS: number) => Promise<boolean>;
+  /** An esercizio's own setup seconds, stepped on the screen (TR-62): kept for it. */
+  setup: (exerciseId: string, setupS: number) => Promise<boolean>;
 };
 
 /** TR-07: before or between (idle), a serie running, a pausa. */
 export type Phase =
   | { kind: "idle" }
   | { kind: "set"; from: number }
+  /** The seconds to get in place after «Parti», before the serie's clock (TR-62). */
+  | { kind: "setup"; from: number; seconds: number }
   | { kind: "rest"; from: number; seconds: number; words: string };

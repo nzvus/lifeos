@@ -89,6 +89,7 @@ export function restCue(p: {
 type Clocked =
   | { kind: "idle" }
   | { kind: "set"; from: number }
+  | { kind: "setup"; from: number; seconds: number }
   | { kind: "rest"; from: number; seconds: number };
 
 /**

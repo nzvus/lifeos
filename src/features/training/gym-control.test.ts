@@ -6,6 +6,9 @@ import {
   keyTone,
   restTile,
   secondsLeft,
+  serieEnd,
+  setupEnd,
+  setupTile,
   withLast,
   withShown,
   liveCube,
@@ -52,6 +55,7 @@ const ex = (over: Partial<GymExercise> = {}): GymExercise => ({
   restWords: "tua media",
   sideS: null,
   betweenS: null,
+  setupS: 5,
   done: [],
   ...over,
 });
@@ -392,5 +396,31 @@ describe("the look of the control (PAT-63, TR-07; his §20, Q-123 (a), Q-125 (1)
     // the pausa he stepped on an esercizio
     expect(secondsLeft([begun], t, () => 130)).toBe(51 + 130);
     expect(secondsLeft([], t)).toBe(0);
+  });
+});
+
+describe("the setup after «Parti» (TR-62; his W-105, 5 Dec)", () => {
+  const setup = { kind: "setup" as const, from: 10_000, seconds: 5 };
+  it("counts down on the key, in the work's colour, filling as it goes", () => {
+    expect(keyClock(setup, 2)).toEqual({ clock: "0:03", share: 0.4 });
+    expect(keyTone(setup, 2)).toBe("work");
+  });
+  it("hands over to the serie at its end, the serie's clock from that instant", () => {
+    expect(setupEnd(setup, 14_999)).toBeNull();
+    expect(setupEnd(setup, 15_400)).toBe(15_000);
+    expect(setupEnd({ kind: "idle" }, 99_000)).toBeNull();
+  });
+  it("takes the same seconds off the serie's end, never before a second after its start", () => {
+    expect(serieEnd(60_000, 5, 20_000)).toBe(55_000);
+    expect(serieEnd(22_000, 5, 20_000)).toBe(21_000);
+    expect(serieEnd(60_000, 0, null)).toBe(60_000);
+  });
+  it("is stepped a second a tap, 0 to 60 s, with no − at 0", () => {
+    const put: number[] = [];
+    const t = setupTile(0, (v) => put.push(v));
+    expect(t.less).toBeUndefined();
+    t.more!.onClick();
+    expect(put).toEqual([1]);
+    expect(setupTile(60, () => {}).more).toBeUndefined();
   });
 });

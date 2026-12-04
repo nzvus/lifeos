@@ -39,6 +39,7 @@ const ex = (over: Partial<GymExercise> = {}): GymExercise => ({
   restWords: "tua media",
   sideS: null,
   betweenS: null,
+  setupS: 5,
   done: [],
   ...over,
 });

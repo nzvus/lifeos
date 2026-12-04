@@ -58,6 +58,7 @@ import {
   removeGym,
   readinessGym,
   restGym,
+  setupGym,
   tickSet,
   untickSet,
 } from "../../../palestra/actions";
@@ -215,6 +216,7 @@ export default async function GymPage({
         (a.afterPairS !== null ? " · dopo i due lati" : ""),
       sideS: a.sideS,
       betweenS: a.betweenS,
+      setupS: a.setupS,
       done: c.sets.map((s, k) => {
         // The rest before it: from the previous set's end to its start, when both were timed.
         const prev = c.sets[k - 1];
@@ -338,6 +340,7 @@ export default async function GymPage({
         remove: removeGym.bind(null, session.day),
         readiness: readinessGym,
         rest: restGym,
+        setup: setupGym,
       }}
     />
   );
