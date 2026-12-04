@@ -27,6 +27,7 @@ import {
 import { ownedBy, type Owner } from "../identity/owner";
 import { DEFAULT_ROLE_BOUNDS, type RoleBounds, type UserKindRow } from "../kinds";
 import { weightsOf, type WeightBook } from "../account/weights";
+import { useRuleOf, type UseRule } from "../catalog/disused";
 
 /** A day's rows leave out their owner: it is the reader, and its id on every row was transfer. */
 type Own<T> = Omit<T, "userId">;
@@ -91,6 +92,7 @@ export async function readClock(
   roleBounds: RoleBounds;
   weights: WeightBook;
   timing: Timing;
+  use: UseRule;
 }> {
   const [set] = await db
     .select({
@@ -107,6 +109,8 @@ export async function readClock(
     weights: weightsOf(set?.prefs ?? {}),
     // The slack and what a past previsto becomes (reframe §11).
     timing: timingOf(set?.prefs),
+    // His numbers of «preferito» and «disusato» (Q-315 (a)).
+    use: useRuleOf(set?.prefs),
   };
 }
 

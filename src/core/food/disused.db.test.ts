@@ -100,8 +100,9 @@ describe("a cibo's and a pasto's life rides on the read of their uses (MOD-20)",
       foods.find((f) => f.name === name && f.brand === brand)!;
     // 30 days: 20 Nov, 1 Dec, 3 Dec
     expect(of("Avena").uses).toBe(3);
-    // its days in the preferito's window (from 7 Nov), read with the same rows
-    const recent = ["2026-11-20", "2026-12-01", "2026-12-03"];
+    // its days in the widest window a rule may ask (90 days, from 6 Sep), read with the same
+    // rows; `preferredIds` cuts them to his number (Q-315 (a))
+    const recent = ["2026-10-01", "2026-11-01", "2026-11-20", "2026-12-01", "2026-12-03"];
     expect(of("Avena").life).toEqual({
       uses: 5,
       last: "2026-12-03",
@@ -115,7 +116,8 @@ describe("a cibo's and a pasto's life rides on the read of their uses (MOD-20)",
       uses: 1,
       last: "2026-09-29",
       made: "2026-09-29",
-      recent: [],
+      // 66 days ago: inside the widest window, outside his 28
+      recent: ["2026-09-29"],
     });
     expect(of("Cumino").life).toEqual({
       uses: 0,
@@ -134,10 +136,10 @@ describe("a cibo's and a pasto's life rides on the read of their uses (MOD-20)",
       uses: 5,
       last: "2026-12-03",
       made: "2026-09-29",
-      recent: ["2026-11-20", "2026-12-01", "2026-12-03"],
+      recent: ["2026-10-01", "2026-11-01", "2026-11-20", "2026-12-01", "2026-12-03"],
     });
     // his preferiti by use (Q-313 (a)): logged on two days or more of the last 28
-    expect(preferredFood(foods, recipes)).toEqual(
+    expect(preferredFood(foods, recipes, TODAY)).toEqual(
       new Set([ids["Avena"], "recipe:" + ids["Porridge"]]),
     );
     // Tahina: once, 66 days ago · GP melone: never logged · Cumino: never used but GP melone's

@@ -3,7 +3,7 @@
  * a line of why — Account (who is signed in, «Esci»), Corpo e giornata
  * (sex, birth year, height, time zone, when the day starts; what today's
  * targets are and where they come from), Tracker e tipi (your kinds, the
- * foods), Aspetto, I tuoi dati (export, the trash with its count).
+ * foods), Preferiti e disusati (his five numbers, Q-315 (a)), Aspetto, I tuoi dati (export, the trash with its count).
  */
 import { Box, F, Glyph, PageHeader, type GlyphOf } from "@lifeos/kit";
 import type { ReactNode } from "react";
@@ -13,13 +13,13 @@ import { readSettingsCounts } from "@/core/account/counts";
 import { readSettings } from "@/core/account/settings";
 import { readDayTargets } from "@/core/day";
 import { logicalDay } from "@/core/engines/time";
-import { SettingsForm } from "@/features/account/SettingsForm";
+import { SettingsForm, UseRuleForm } from "@/features/account/SettingsForm";
 import { SignOut } from "@/features/account/SignOut";
 import { FromV1 } from "@/features/account/FromV1";
 import { ThemePicker } from "@/features/account/ThemePicker";
-import { savePlaceForm, saveSettingsForm } from "./actions";
+import { savePlaceForm, saveSettingsForm, saveUseRuleForm } from "./actions";
+import { ownerClock } from "@/app/_server/clock";
 import { readPlace } from "@/core/account/place";
-import { readTiming } from "@/core/account/timing";
 import { readUserKinds } from "@/core/day";
 import { offered } from "@/core/entries";
 import { kindRegistry } from "@/core/kinds";
@@ -64,11 +64,12 @@ export default async function SettingsPage({
     timeZone: s.timeZone,
     boundaryMin: s.boundaryMin,
   });
-  const [counts, targets, place, timing] = await Promise.all([
+  // the timing and his numbers of «preferito» and «disusato» come with the day's clock
+  const [counts, targets, place, { timing, use }] = await Promise.all([
     readSettingsCounts(db, owner, new Date()),
     readDayTargets(db, owner, today),
     readPlace(db, owner),
-    readTiming(db, owner),
+    ownerClock(),
   ]);
   // «Un foglio per tipo»: the specialised kinds, then those ⊕ enters (the person's own too).
   const userKinds = (await readUserKinds(db, owner)).filter((k) => !k.archivedAt);
@@ -155,6 +156,18 @@ export default async function SettingsPage({
             href: "/oggi/elenco#tracker",
             hrefLabel: "I tuoi tracker, e uno nuovo",
           }}
+        />
+      </Section>
+      <Section
+        name="Preferiti e disusati"
+        of={{ ui: "star" }}
+        help="La stella e la riga spenta nell’Elenco si calcolano dall’uso, con questi numeri."
+      >
+        <UseRuleForm
+          action={saveUseRuleForm}
+          initial={Object.fromEntries(
+            Object.entries(use).map(([k, n]) => [k, String(n)]),
+          )}
         />
       </Section>
       <Section

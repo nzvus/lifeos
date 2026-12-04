@@ -3,9 +3,10 @@
  * Settings (V-14), first part: the profile E5 and E4 read (sex, birth year,
  * height) and the day's clock (time zone, when the day starts), saved by the
  * server action the page passes; «Salvato» when it is. Errors in words by
- * field; what was typed is kept.
+ * field; what was typed is kept. `UseRuleForm` is its twin for his numbers of «preferito» and
+ * «disusato» (MOD-20; his W-78, Q-315 (a)): the same shell, five numbers.
  */
-import { useActionState } from "react";
+import { useActionState, type ReactNode } from "react";
 import { Field } from "@lifeos/kit";
 
 export type SettingsState = {
@@ -15,12 +16,18 @@ export type SettingsState = {
   n: number;
 };
 
-export function SettingsForm({
-  initial,
-  action,
-}: {
+type FormProps = {
   initial: Record<string, string>;
   action: (s: SettingsState, d: FormData) => Promise<SettingsState>;
+};
+
+/** The shell both forms share: the fields from what was typed and its errors, «Salva», «Salvato». */
+function Saved({
+  initial,
+  action,
+  fields,
+}: FormProps & {
+  fields: (v: Record<string, string>, e: Record<string, string>) => ReactNode;
 }) {
   const [state, submit, pending] = useActionState(action, {
     errors: {},
@@ -28,10 +35,91 @@ export function SettingsForm({
     saved: false,
     n: 0,
   });
-  const v = state.values;
-  const e = state.errors;
   return (
     <form key={state.n} action={submit} className="k-stack g4">
+      {fields(state.values, state.errors)}
+      <div className="k-line g3">
+        <button type="submit" className="k-btn primary" aria-busy={pending}>
+          Salva
+        </button>
+        {state.saved && (
+          <span className="k-meta" role="status">
+            Salvato
+          </span>
+        )}
+      </div>
+    </form>
+  );
+}
+
+const USE_FIELDS = [
+  {
+    name: "top",
+    label: "Preferiti per tipo",
+    step: 1,
+    help: "Quanti hanno la stella in ogni elenco: i più usati. 0 = nessuno.",
+  },
+  {
+    name: "days",
+    label: "Contati negli ultimi",
+    unit: "giorni",
+    step: 7,
+    help: "I giorni in cui guardiamo quanto spesso l’hai messo.",
+  },
+  {
+    name: "neverDays",
+    label: "Mai usato: disusato dopo",
+    unit: "giorni",
+    step: 5,
+    help: "Una cosa creata e mai messa in un giorno.",
+  },
+  {
+    name: "rareUses",
+    label: "Usato poco: al massimo",
+    unit: "volte",
+    step: 1,
+  },
+  {
+    name: "rareDays",
+    label: "…e non negli ultimi",
+    unit: "giorni",
+    step: 5,
+    help: "Usato poche volte e non da questi giorni: disusato. Torna da solo quando lo rimetti.",
+  },
+] as const;
+
+export function UseRuleForm(p: FormProps) {
+  return (
+    <Saved
+      {...p}
+      fields={(v, e) =>
+        USE_FIELDS.map((f) => (
+          <Field
+            key={f.name}
+            {...f}
+            type="stepper"
+            defaultValue={v[f.name] ?? ""}
+            error={e[f.name]}
+          />
+        ))
+      }
+    />
+  );
+}
+
+export function SettingsForm(p: FormProps) {
+  return <Saved {...p} fields={(v, e) => <SettingsFields v={v} e={e} />} />;
+}
+
+function SettingsFields({
+  v,
+  e,
+}: {
+  v: Record<string, string>;
+  e: Record<string, string>;
+}) {
+  return (
+    <>
       <Field
         name="sex"
         label="Sesso"
@@ -100,16 +188,6 @@ export function SettingsForm({
         ]}
         help="Cosa diventa quando la sua giornata è finita."
       />
-      <div className="k-line g3">
-        <button type="submit" className="k-btn primary" aria-busy={pending}>
-          Salva
-        </button>
-        {state.saved && (
-          <span className="k-meta" role="status">
-            Salvato
-          </span>
-        )}
-      </div>
-    </form>
+    </>
   );
 }

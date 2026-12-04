@@ -1,4 +1,5 @@
 import { ownerClock } from "@/app/_server/clock";
+import type { UseRule } from "@/core/catalog/disused";
 import type { Timing } from "@/core/entries/timing";
 /**
  * The kinds adding offers this person (V-02): the built-ins and their own kinds that are
@@ -26,10 +27,11 @@ export async function addContext(
   clock: DayClock;
   roleBounds: RoleBounds;
   timing: Timing;
+  use: UseRule;
   today: IsoDate;
   day: IsoDate;
 }> {
-  const [{ clock, roleBounds, timing }, rows] = await Promise.all([
+  const [{ clock, roleBounds, timing, use }, rows] = await Promise.all([
     ownerClock(),
     readUserKinds(db, owner),
   ]);
@@ -39,5 +41,5 @@ export async function addContext(
   const away = new Set(all.filter((k) => k.away).map((k) => k.key));
   const today = logicalDay(new Date(), clock);
   const day = typeof giorno === "string" && ISO.test(giorno) ? giorno : today;
-  return { kinds, away, clock, roleBounds, timing, today, day };
+  return { kinds, away, clock, roleBounds, timing, use, today, day };
 }

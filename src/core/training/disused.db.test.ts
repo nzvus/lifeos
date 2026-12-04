@@ -113,7 +113,7 @@ describe("an esercizio's, a scheda's, a percorso's life rides on its own read (M
       "2026-11-25",
       "2026-11-30",
     ]);
-    expect([...preferredIds(listed)]).toEqual([ids["Pulley row"]]);
+    expect([...preferredIds(listed, TODAY)]).toEqual([ids["Pulley row"]]);
   });
 
   it("a scheda's 90 days stay as they were; its life counts every session", async () => {
@@ -128,7 +128,7 @@ describe("an esercizio's, a scheda's, a percorso's life rides on its own read (M
       // its days in the preferito's window: two sessions on 30 Nov are one day
       recent: ["2026-11-20", "2026-11-25", "2026-11-30"],
     });
-    expect([...preferredIds(routines)]).toEqual([pull.id]);
+    expect([...preferredIds(routines, TODAY)]).toEqual([pull.id]);
     expect(routines.find((r) => r.name === "Lower")!.life.uses).toBe(0);
   });
 
