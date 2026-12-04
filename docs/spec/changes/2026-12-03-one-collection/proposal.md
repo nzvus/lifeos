@@ -223,6 +223,22 @@ a caso con valori standard» vs PRD-22 (never invent data) and his 30 Nov «comp
 sources named» — Q-293 (a) fills from a source, «stima» with its source when none. «I colori di quella
 marca»: no brand colour is stored anywhere (PRD-22) — Q-292 (a) draws the confezione's `shape`.
 
+## 13. His «yc ap», 4 Dec (a new chat, no other word) → Q-291, Q-292, Q-294 (a)
+Taken as written in BACKLOG («Done», 4 Dec); **Q-293 stays asked** (his data: «yc» never takes it).
+- **Q-291 (a)** one row for a thing in every search — the Elenco's (icon · name · the number of the
+  key on · voto; a kind its shut box's voto); inside a pasto the same facts in the riga's own cells
+  (Q-272 (a) kept). A look he has not seen: **drawn as a round on his 30 Nov first**, then built in
+  slice 6 (delta PAT-110 «the rows»).
+- **Q-292 (a)** the marca's drop-down holds only marca · confezione tiles (icon by `shape`, € a
+  confezione and € a kg, the marca's voto), its own band (€/kg, voto); no bare marca. Drawn in the
+  same round (delta PAT-111). **Decided by Claude** (cheap, undo: write the other here): until
+  Q-293 fills them, a riga whose marca has no confezione shows its marca as the marked tile, so
+  what he logged is never hidden; it is not offered to others.
+- **Q-294 (a)** cooked is a state of the cibo, stored once (delta FD-95, FD-03 modified). The code
+  and schema come with their slice; **moving the 8 «Cott*» marche onto their cibi is his data** — it
+  goes into Q-293's migration, run by his «migrate v2», dumped first.
+Undo: write (b) or (c) under this line before the slice that builds it; after, `git revert` it.
+
 ## 8. Not in this change
 The rail (time), the charts' series, a voto's criteria, the forms (Q-178), the gym's screen
 (W-34), Andamento and Obiettivi's pinned series (step 9; they read the preferito once built).
