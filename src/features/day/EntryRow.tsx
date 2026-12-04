@@ -120,6 +120,8 @@ export function EntryRow({
     trend?: TrendData | null;
     /** A pasto's lines' cibo voti, by line id (Q-184 (a), VIS-43). */
     lineScores?: Record<string, NonNullable<BoxEntry["score"]>>;
+    /** A pasto's voto after a tap on each keeping stato (stato §29). */
+    keepVoti?: Readonly<Record<string, number>>;
   };
   status: Status;
   rail?: boolean;
@@ -505,6 +507,7 @@ export function EntryRow({
                   ? statiRow.keeping(
                       shown.title,
                       keepLines(entry.details?.lines ?? [], brands, onBrand),
+                      entry.keepVoti,
                     )
                   : null;
                 return row ? { stati: { ...row, lit: null } } : {};

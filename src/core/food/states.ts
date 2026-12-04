@@ -652,3 +652,47 @@ export function statiOfLine(
   const rest = STATI.filter((s) => keys.includes(s.key));
   return [...prep, ...(group ? withOwn(rest, group, own) : [])];
 }
+
+/** The groups a pasto takes as a whole (W-88 (3), stato §29): the keeping and the warming. */
+export const KEEPING: readonly StateGroup[] = ["conservazione", "riscaldamento"];
+
+/** A riga under a pasto's keeping row: its stati (the chain's links), how it was bought, its pick. */
+export type KeepRiga = { options: readonly Link[]; start: Start; on: readonly string[] };
+
+/** Whether a riga has `key` on, or can take it by the chain's rule. */
+export function keepTakes(l: KeepRiga, key: string): boolean {
+  const o = l.options.find((x) => x.key === key);
+  return !!o && (l.on.includes(key) || offered(l.on, o, l.options, l.start));
+}
+
+/** The keeping stati some riga of a pasto can take, in the chain's order (stato §29). */
+export function keepingKeys(lines: readonly KeepRiga[]): Link[] {
+  const keys: Link[] = [];
+  for (const l of lines)
+    for (const o of l.options)
+      if (KEEPING.includes(o.group) && !keys.some((k) => k.key === o.key)) keys.push(o);
+  return keys
+    .filter((k) => lines.some((l) => keepTakes(l, k.key)))
+    .sort((a, b) => KEEPING.indexOf(a.group) - KEEPING.indexOf(b.group));
+}
+
+/** A pasto's keeping stato is on when every riga that can take it has it. */
+export const keepingOn = (lines: readonly KeepRiga[], key: string): boolean =>
+  lines.some((l) => keepTakes(l, key)) &&
+  lines.every((l) => !keepTakes(l, key) || l.on.includes(key));
+
+/**
+ * A tap on a pasto's keeping stato: each riga's new pick, or null where it does not change
+ * (on: cleared where it is; off: set where it can be). Totals = parts (stato §17).
+ */
+export function keepingNext(
+  lines: readonly KeepRiga[],
+  key: string,
+): (string[] | null)[] {
+  const wasOn = keepingOn(lines, key);
+  return lines.map((l) =>
+    keepTakes(l, key) && l.on.includes(key) === wasOn
+      ? toggled(l.on, key, l.options, l.start)
+      : null,
+  );
+}

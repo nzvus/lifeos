@@ -6,6 +6,7 @@ import { factorsBy } from "@lifeos/kit";
 import {
   changesOf,
   keepingTap,
+  tileTouches,
   keepingTiles,
   statiTiles,
   type StatiOf,
@@ -123,7 +124,7 @@ describe("a pasto's keeping row (stato §29, W-88 (3))", () => {
 
   it("a tap sets it on each riga that can take it, a second clears it there (totals = parts)", () => {
     const lines = [line("Patate", "tubers", ["lessato"]), line("Pomodori", "veg", [])];
-    const set = keepingTap(lines, "inFrigo", false);
+    const set = keepingTap(lines, "inFrigo");
     expect(set.map((n) => [n.line.label, n.on])).toEqual([
       ["Patate", ["lessato", "inFrigo"]],
     ]);
@@ -132,7 +133,7 @@ describe("a pasto's keeping row (stato §29, W-88 (3))", () => {
     expect(t.value).toEqual(["inFrigo"]);
     expect(t.options.map((o) => o.key)).toEqual(["inFrigo", "scaldato"]);
     // off: Scaldato goes with it (no conservazione, no warming of a fresh cottura)
-    expect(keepingTap(after, "inFrigo", true).map((n) => n.on)).toEqual([["lessato"]]);
+    expect(keepingTap(after, "inFrigo").map((n) => n.on)).toEqual([["lessato"]]);
   });
 
   it("is on only when every riga that can take it has it", () => {
@@ -142,8 +143,15 @@ describe("a pasto's keeping row (stato §29, W-88 (3))", () => {
     ];
     const t = keepingTiles("Pranzo", lines)!;
     expect(t.value).toEqual([]);
-    expect(keepingTap(lines, "inFrigo", false).map((n) => n.line.label)).toEqual([
-      "Riso",
+    expect(keepingTap(lines, "inFrigo").map((n) => n.line.label)).toEqual(["Riso"]);
+  });
+});
+
+describe("one look for every stato (his 4 Dec «uniformali»)", () => {
+  it("In frigo fills as the cotture do: the starch that stays starch, in the fibre's colour", () => {
+    const frigo = STATI.find((s) => s.key === "inFrigo")!;
+    expect(tileTouches(opt(frigo, "tubers"))).toEqual([
+      { key: "resistant", family: "fibre", kept: 95.7 },
     ]);
   });
 });

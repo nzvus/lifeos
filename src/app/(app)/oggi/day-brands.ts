@@ -10,6 +10,12 @@ import { weighed as asBought, type FoodChoice } from "@/core/food/choices";
 import { lineEstimates } from "@/core/food/kinds";
 import {
   applyStati,
+  eatenWith,
+  hasLineStati,
+  keepingKeys,
+  keepingNext,
+  keepingOn,
+  lineStati,
   pickKey,
   picksOf,
   preparazioniFor,
@@ -17,9 +23,12 @@ import {
   statiFor,
   touches,
   withOwn,
+  STATO_PREFIX,
+  type KeepRiga,
   type Retained,
   type Stato,
 } from "@/core/food/states";
+import type { DayItem } from "@/core/day/timeline";
 import type { Owner } from "@/core/identity/owner";
 import type { IsoDate } from "@/core/engines/time";
 import { foodScore } from "@/features/day/score";
@@ -155,3 +164,102 @@ function moves(per100: Record<string, string>, group: string, s: Stato) {
 
 type Stati = NonNullable<Brands[string]["stati"]>;
 type Marca = Brands[string]["marche"][number];
+
+/**
+ * A pasto's voto after a tap on each of its keeping stati (stato §29, his 4 Dec «uniformali»: its
+ * tiles carry a voto as a riga's do): each riga the tap reaches (`keepingNext`) is read again as
+ * eaten after its new pick — its snapshot scaled by what the pick changes on its cibo, its stati
+ * said — and the pasto is judged by `score`. Undefined: no keeping stato on it.
+ */
+export function keepingVoti(
+  i: DayItem,
+  choices: readonly FoodChoice[],
+  score: (i: DayItem) => number | undefined,
+): Record<string, number> | undefined {
+  const of = (key: string) => choices.find((x) => x.key === key);
+  const rows = i.lines.flatMap((l) => {
+    const c = l.itemId
+      ? of(l.productId ? l.itemId + ":" + l.productId : l.itemId)
+      : undefined;
+    const cibo = c?.foodId ? of(c.foodId) : undefined;
+    if (!c || !cibo) return [];
+    const group = c.drawing?.["group"] ?? cibo.drawing?.["group"];
+    const start = startFromName(cibo.name) ?? "crudo";
+    const edible = c.edible ?? null;
+    const prep = preparazioniFor(group, edible ? Number(edible) : null);
+    const options = [
+      ...prep,
+      ...(group ? withOwn(statiFor(group, start), group, cibo.own) : []),
+    ];
+    const on = hasLineStati(l.values) ? lineStati(l.values) : prep.map((s) => s.key);
+    const info = { group, edible, start, own: cibo.own };
+    return [{ l, c, info, riga: { options, start, on } satisfies KeepRiga }];
+  });
+  const keys = keepingKeys(rows.map((r) => r.riga));
+  if (keys.length === 0) return undefined;
+  const out: Record<string, number> = {};
+  for (const k of keys) {
+    // on: the pasto as it is, as a riga's tile on shows its pick (stato §22)
+    if (
+      keepingOn(
+        rows.map((r) => r.riga),
+        k.key,
+      )
+    ) {
+      const v = score(i);
+      if (v !== undefined) out[k.key] = v;
+      continue;
+    }
+    const next = keepingNext(
+      rows.map((r) => r.riga),
+      k.key,
+    );
+    const moved = new Map(
+      rows.flatMap((r, n) => {
+        const pick = next[n];
+        if (!pick) return [];
+        const was = eatenWith(r.c.per100, r.info, r.riga.on);
+        const now = eatenWith(r.c.per100, r.info, pick);
+        return was && now ? [[r.l.id, rescaled(r.l.values, was, now)] as const] : [];
+      }),
+    );
+    const v = score({
+      ...i,
+      lines: i.lines.map((l) =>
+        moved.has(l.id) ? { ...l, values: moved.get(l.id)! } : l,
+      ),
+    });
+    if (v !== undefined) out[k.key] = v;
+  }
+  return out;
+}
+
+/** A riga's snapshot after a new pick: each number scaled by what the pick changes, its stati said. */
+function rescaled(
+  values: Readonly<Record<string, string>>,
+  was: Readonly<Record<string, string>>,
+  now: Readonly<Record<string, string>>,
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [f, v] of Object.entries(values)) {
+    if (f.startsWith(STATO_PREFIX)) continue;
+    const a = Number(was[f]);
+    const b = Number(now[f]);
+    out[f] =
+      Number.isFinite(a) && Number.isFinite(b) && a !== 0
+        ? String((Number(v) * b) / a)
+        : v;
+  }
+  for (const [f, v] of Object.entries(now)) if (f.startsWith(STATO_PREFIX)) out[f] = v;
+  return out;
+}
+
+/** A pasto's row field (`keepVoti`) when it has keeping stati; none for anything else. */
+export function keepVotiOf(
+  i: DayItem | null | false,
+  choices: readonly FoodChoice[],
+  score: (i: DayItem) => { value?: number | null } | undefined,
+): { keepVoti?: Record<string, number> } {
+  const v = i ? keepingVoti(i, choices, (x) => score(x)?.value ?? undefined) : undefined;
+  return v ? { keepVoti: v } : {};
+}

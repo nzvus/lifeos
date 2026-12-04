@@ -707,5 +707,35 @@ So the premise of (a) fails on his data: parked, not in PR #470. → Q-327.
   concentrato» alone is true by the chain (bought cooked) — kept; (5) the «cos'è» shows one line
   until tapped — fixed: the righe it reaches first.
 
+## 30. His word on §29 (4 Dec): refused — one look for every stato, the pasto's too
+- **W-94** (4 Dec, chat; verbatim, whole): «Ancora una volta non hai utilizzato i design che ti avevo detto. Perché non utilizzi sempre gli stessi design anche per frigo e scaldato? Non ha senso. Se non esistono, creali e uniformali a quelli delle altre stati e usali anche per i pasti.»
+- **Read as (Claude):** a stato tile has three marks — its fill (`--kept`, what is kept of what it
+  changes most, in that thing's colour), its voto's border and number (`--vtone`) — and §29's
+  pasto tiles had none; In frigo and In freezer had no fill anywhere (their resistant starch was
+  «a gain, said in words: not a fill», `statiTiles`). The cause is the data each tile gets, not the
+  piece (`StatoTiles` was reused): every stato gets every mark, wherever it is.
+- **Built:** `tileTouches` (`stati-row.ts`) — one mapping for every tile: the resistant starch fills
+  as the starch that stays starch (100 − share), in the fibre's colour (Patate In frigo: 95,7 %;
+  his own 10 % in the local data: 90 %). The pasto's tiles: the fill of what the stato changes on
+  the righe it reaches (the worst kept, as a riga's), and the pasto's voto after its tap —
+  `keepingVoti` (`day-brands.ts`): each riga reached read again as eaten after its new pick (its
+  snapshot scaled by what the pick changes, `eatenWith` before and after; its `stato.*` said, so the
+  micros follow by `lineEstimates`), the pasto judged by `mealScore`; a tile on shows the pasto as
+  it is (as a riga's on tile, §22). The keeping rule moved to `core/food/states.ts` (`keepTakes`,
+  `keepingKeys`, `keepingOn`, `keepingNext`): one rule for the client's taps and the server's voti.
+- **Seen** (`q339/index.html`, `r7.mjs <w>`, 360 and 320): the pasto 59; «In frigo 61» fill 90 %
+  fibre, «Scaldato 59» fill 95 % vitamins (Doppio concentrato), both border in the voto's band,
+  32 px as a riga's; In frigo on → «In frigo 61 ON», Scaldato now 59 with fill 35 % (the starch
+  gained that warming leaves on Patate); Patate's own row: «In frigo 66 ON» with its fill, beside
+  Fritto 67, Alla griglia 67 — one look. Page findings: the pasto's photos the 5 the page had
+  before; Patate's opened row adds 3 («2 looks in one row» ×2, gaps 4/6/8) — not compared with main.
+- **Critic:** (1) the fill of In frigo is nearly full (90–96 %): it says «most of the starch stays»,
+  as Lessato's 75 % says «three quarters of the C stays» — kept, one meaning for every fill; Q-340 (b)
+  if he wants the share drawn instead; (2) the pasto's tile takes its fill from one riga when one is
+  reached (Patate), the worst of them when several — kept (a riga's rule); (3) Patate's opened row's
+  3 findings: the on tiles' ink look beside the off tiles' voto look is the approved «on» (two looks
+  on purpose) — not checked against main; (4) one tap, one save per riga (§29 (2)), kept.
+
 ## Questions
-- **Q-339** (§29) — open; in BACKLOG «Needs your answer».
+- **Q-339** (§29) — **Refused 4 Dec** (W-94), replaced by Q-340.
+- **Q-340** (§30) — open; in BACKLOG «Needs your answer».

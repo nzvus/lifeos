@@ -111,7 +111,7 @@ import { details, hasDetails } from "@/features/day/details";
 import { isRunning, present, servingsOf } from "@/features/day/present";
 import { readSessionViews } from "@/features/training/session-score";
 import { DayView } from "@/features/day/DayView";
-import { readDayBrands } from "./day-brands";
+import { keepVotiOf, readDayBrands } from "./day-brands";
 import { withKindVoti } from "./add-voti";
 import {
   addWater,
@@ -421,6 +421,9 @@ export async function DayPage({
       ...(l0
         ? { lineScores: lineScores(i, kinds, targets, micros, known.weights, valueRef) }
         : {}),
+      ...keepVotiOf(l0 && i, choices, (x) =>
+        mealScore(x, targets, kinds, micros, mp?.score, known.weights, valueRef),
+      ),
       details: hasDetails(d) ? d : null,
       servings: servingsOf(i),
       grown: dose?.at ?? null,
