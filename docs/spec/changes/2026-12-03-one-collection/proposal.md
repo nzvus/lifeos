@@ -282,6 +282,10 @@ box at 320. **Decided by Claude** (undo: the line in `brandChoice`): the size fi
 tile in the muted ink. **For the build:** one kit export for the shut row, so the add and
 `PlanBox` cannot drift (today the add repeats `PlanBox`'s four props).
 
+**His «yc», 4 Dec, on round 2** (seen on his phone: `same-360.png`, `r2-add-360.png`, `r2-marca-360.png`,
+`r2-marca-320.png`): A and C as drawn — slice 6 builds them. Undo: write (b) here before slice 6;
+after, `git revert` the slice.
+
 ## 8. Not in this change
 The rail (time), the charts' series, a voto's criteria, the forms (Q-178), the gym's screen
 (W-34), Andamento and Obiettivi's pinned series (step 9; they read the preferito once built).
