@@ -1,0 +1,128 @@
+# Change 2026-12-04-stato — a cibo's stati (cooked, peeled…) and the info tiles
+
+**Status:** asked (Q-303, Q-304). Branch `gaps-and-stato`, draft #455.
+**Zoom:** Z2 (the model: a new type «stato», FD-09 and FD-95 merged) and Z3 (a pattern: the info tiles).
+**ORCA cells:** objects Cibo, Riga, Stato (new); Cibo → Stato (its own numbers), Riga → Stato (many);
+Stato's attributes (method, weight factor, factor per nutrient, source); action «crea stato».
+**Premises checked:** «he weighs raw» — his words (W-67); «weight lost changes no nutrient» — the
+arithmetic of §2; «cooked micros read raw today» — `lineEstimates` read, no `cooked` there; the
+retention tables' content (USDA release 6) is **not yet read**: the build's first step.
+
+## Why (the user's words)
+- W-64 (4 Dec): «Si puo unificare il comportamento della cottura e della "parte non edibile"?… degli
+  specie di tag che alterano le info di un nutriente a seconde del fattore del tag?»
+- W-65 (4 Dec): «la cottura modifica anche alcuni valori dei micronutrienti… vitamine… termolabili».
+- W-67 (4 Dec, chat; verbatim, whole): «Allora, per quanto riguarda sempre lo stato, il punto è che
+  magari possiamo fare diversi tag. Oltre alle varie cotture, potremmo considerare anche le parti
+  edibili. Inoltre, io tendenzialmente peso tutto da crudo, ma ovviamente molte cose da cotte, a
+  seconda di come le cuoci, perdono molto del peso. Non le voglio ripesare così quando le inserisco.
+  Facciamo che automaticamente i macro indicati riguardano comunque il peso da crudo, oppure diciamo
+  che il peso è da crudo, ma magari io inserisco il peso da crudo, però viene automaticamente scalato
+  a seconda dello stato. Come facciamo? Quindi che sia parte non edibile oppure eccetera, cose così.
+  Poi ovviamente ogni tipo di stato, a seconda del tipo, può avere i suoi valori che magari vanno a
+  toccare determinate parti, scalare solo determinate parti in modo diverso. Quindi deve essere anche
+  modificabile e settabile, magari creare uno stato custom. Possiamo renderlo possibile. E quindi
+  come facciamo che automaticamente gli stati si comportano in questo modo, cioè che non sei tu a
+  settare il loro peso, ma tu setti il peso da crudo e poi lui fa automaticamente i suoi calcoli?
+  Che ne dici? Però dobbiamo metterlo, magari mettiamo anche queste funzionalità anche con una tile
+  informativa che informa di questa cosa insieme alle altre. Per ogni stato ci deve essere una tile
+  che spiega che cosa significa e cosa va a toccare, come di altre cose tra l'altro, tipo i gruppi
+  dei cibi, degli alimenti, magari spiegare quando si tocca quella tile, insomma cose così. Di
+  cos'altro manca tra l'altro le tile informative? Dobbiamo vedere anche la copertura riguardo quello.»
+
+- W-70 (4 Dec, chat; verbatim, whole): «Un ingrediente può avere anche due stati e può essere
+  applicato a qualsiasi cosa, a qualsiasi confezione di qualsiasi marca. Dobbiamo permettere la
+  visualizzazione sia nell'elenco, quindi con quelle opzioni. Immagino che ogni ingrediente debba
+  avere il suo default di tutte le opzioni e quindi debba essere anche modificabile. Però come
+  facciamo? Determinate cose sono già cotte, quindi se le cuoci non è che cambiano. Quindi come fai
+  quando le compili a dire qual è il loro stato preconfigurato? Se non hanno uno stato, se hanno più
+  stati, come facciamo? Ovviamente dobbiamo creare tutto il design di questa cosa pensando anche a
+  questo.»
+
+## 1. Read (4 Dec)
+`core/food/edible.ts` (`asWeighed`: every nutrient × the share eaten; never price, NOVA);
+`core/food/cooked.ts` (`cookedPer100`: the cibo's own cooked values, the rest ÷ the cooked/raw
+weight); FD-09, FD-95; `lineEstimates` (a riga's micros read the cibo's estimates: nothing reads
+`cooked` there — a cooked riga's vitamins are the raw ones today); kit `InfoTile` (VIS-111; `why`
+links to «Come valutiamo»), used in 6 files; «Come valutiamo» explains the voto (model, criteria,
+sources) only. His 30 Nov export: 0 cibi with `edible`; states kept as separate cibi («Ceci lessati»
+×2, «Petto di pollo, crudo»); 9 cibi with cooked values after 0012.
+
+## 2. The key fact (checked by the arithmetic, not a source)
+He weighs raw. Water lost in the pan changes the **weight**, not the protein in it: 100 g of raw
+chicken has the same protein as the ~75 g it becomes. So with the raw weight typed, the weight
+factor (yield) changes **no nutrient**; only what cooking destroys or drains does — the
+**retention** of each nutrient (vitamin C, B1, folate drop; fat drips from meat; minerals go into
+boiling water). The yield is still useful: to show «≈ 75 g cotto» and the price a kg cooked, and
+for the day he weighs something already cooked.
+
+## 3. The plan (Claude's pick) → Q-303
+- **Stato** is a type of thing in the Elenco (MOD-02), like a gruppo: a name, its **method**
+  (lessato, al forno, in padella, al vapore, sbucciato…), its **weight factor** and its **factor per
+  nutrient** (100 % when it changes nothing), each with its source. Built-in ones from USDA's
+  Table of Nutrient Retention Factors (release 6, by nutrient and method) and USDA's food yields;
+  he edits them and makes his own.
+- **A cibo** may give a stato its own numbers (pasta's yield is not chicken's; a label's cooked
+  values win) — the 0012 `cooked.*` values become the cibo's numbers for «cotto».
+- **A riga** keeps its raw weight and its stati (several: «sbucciato + lessato»); its numbers =
+  per 100 g raw × each stato's factor per nutrient; the shown cooked weight = raw × the yield.
+  The parte edibile is a stato (the share eaten) — FD-09 and FD-95 become one rule.
+- Each stato shows, as tiles, what it touches: «Vitamina C 75 %», «Grassi 90 %», «Peso 75 %».
+
+## 3b. W-70: the starting state, defaults, two stati (Claude's pick, part of Q-303 (a))
+- **Come comprato** (the starting state): what a label's values per 100 g are of — crudo, secco,
+  già cotto, surgelato, con buccia. It belongs to the **marca · confezione** (its label: Lidl's
+  ceci secchi and a tin of ceci lessati can be two marche of «Ceci»), the cibo's as its default.
+  Filled when made: from the name and Open Food Facts' categories («lessati», «precotto», «in
+  scatola» → già cotto; legumes and pasta sold dry → secco), else «crudo», shown as a tile he can
+  change; a thing with none is «come comprato» = the label as it is.
+- **A stato declares what it starts from**: «lessato» from crudo or secco; a thing già cotto is never
+  offered «lessato» (cooking it again is not that change), only what applies to it («scaldato»,
+  «scolato»). Two stati: one per **group** (preparazione: sbucciato, scolato; cottura: one method),
+  so «sbucciato + al forno» yes, «lessato + al forno» no.
+- **Defaults**: each cibo has its usual stati (his own, else the ones he logged most), every
+  marca and confezione inherits them; a riga starts from them, changed in its choice («Cotto ·»
+  tiles, FD-95, become these). In the Elenco: the cibo's box shows «come comprato» and its usual
+  stati as tiles, each changeable, each with its «cos'è» (Q-304).
+- **W-71** (4 Dec, chat; verbatim, whole): «Dobbiamo permettere la visualizzazione sia nell'elenco,
+  ma anche nella selezione dei pasti o nella timeline quando seleziono una marca. Devo anche poter
+  selezionare lo stato o gli stati.» → the stati are picked in **one place, the same piece**,
+  wherever a marca · confezione is picked: a riga in the timeline, an ingredient of a pasto in the
+  Elenco (`MealIngredients`, today with no stato at all), the cibo's own box. The marca's drop-down
+  gets a second row of tiles under the marca · confezione ones: the stati that apply (by group,
+  the current ones marked); a tap sets or clears one; «Cotto ·» tiles go away. A pasto's ingredient
+  keeps its stati as a default, so a riga logged from it starts with them.
+- **Design:** drawn as a round on his 30 Nov (rule 1, design.md) once Q-303 is answered: a cibo
+  with no stato, one già cotto (Ceci lessati), one with two (Patate sbucciate al forno).
+
+## 3c. W-72 (1)–(3): the guess, the tiles' look, water (Claude's pick)
+- **The starting state is guessed from three sources, the strongest first, never from a whole
+  dictionary:** (i) Open Food Facts' categories for a barcode (a shared taxonomy in many languages:
+  «en:canned-chickpeas», «en:dried-pastas»); (ii) **the numbers themselves** — a reference table gives
+  each food raw and cooked (CREA, USDA: pasta secca ~360 kcal and ~10 g water, cotta ~150 kcal and
+  ~60 g), so a cibo's kcal and water per 100 g say which it is closest to; (iii) a short list of
+  word stems in Italian and English («lessat», «cott», «precott», «secc», «surgel», «in scatola»,
+  «boiled», «cooked», «dried», «canned», «frozen») — tens, not thousands, in the kit's one matcher
+  (PAT-41, accents folded). The guess is shown as a «stima» tile he changes (PRD-22); measured on his
+  150 cibi before it is trusted.
+- **The tiles' look:** each thing a stato can change has its channel colour already in the app (the
+  macros' colours, micros, kcal); a stato tile carries a strip of those colours, one band per thing it
+  changes, long as the change (Vitamina C −25 % a short band in its colour); weight and water get
+  their own colours; the info text (Q-304) says it in words. Drawn in the round, not decided here.
+  **His W-73:** several designs proposed (bars, fills, the % each touches), as small as possible;
+  shown open where he makes a pasto and picks a marca, folded elsewhere; a pasto's ingredient shows
+  its stati only by a mark that takes no room (a tint behind, a border, a pattern, a small icon).
+- **Water in food:** feasible and well sourced — CREA and USDA give water g/100 g for every food;
+  EFSA counts ~20 % of a day's water from food. Each cibo gets «acqua» per 100 g (sourced); cooking
+  changes it through the weight (what a pan loses is almost all water: lost weight = lost water;
+  pasta gains it); the day's water = drinks + food. An «absorption factor» per food: the evidence
+  is thin (food water is absorbed about as drink water) — not modelled until a source says otherwise.
+
+## 4. The info tiles → Q-304
+Today only the voto is explained («Come valutiamo», the `?` on a tile). He asks a tile for each
+stato, each gruppo, «and what else is missing». Plan: every type and every value kind carries
+a short text «cos'è · cosa tocca» declared once with it (like its fields, MOD-66); one kit piece
+shows it in place when its tile is tapped (rule 05: no pop-up); a test lists every type, gruppo,
+stato and misura with no text — the coverage, counted before any build and failing CI for a new one.
+
+## Questions — in BACKLOG «Needs your answer»: Q-303, Q-304 (Q-301 folded into Q-303).

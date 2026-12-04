@@ -1,46 +1,118 @@
 ---
 name: triage
-description: Move what the user wrote under "Open" in lifeos's inbox (~/Syncthing/Inbox/lifeos.md) into the open change's proposal or docs/spec/changes/BACKLOG.md, quoting their words, with a question where it is unclear and a counter-proposal where another way is better. Use when the session-start note shows open inbox lines and the user agrees, or when they say "triage".
+description: Put what the user said (the inbox ~/Syncthing/Inbox/lifeos.md, or his words in the chat) in its right place in lifeos - the macro session it belongs to, the older item it joins, rewritten for the new need - and, with "tutto", sweep the whole backlog (group by zone, close obsolete items, merge twins, show contradictions). Use when the session-start note shows open inbox lines or «DUE: /triage tutto», when his chat words enter the backlog, or when he says "triage" or "triage tutto".
 effort: medium
 ---
 
-# Triage the inbox (lifeos)
+# Triage (lifeos): place it, never only store it
+
+Asked for: `$ARGUMENTS` (empty = the new words; `tutto` = the sweep, below).
 
 The inbox's open lines:
 !`sed -n '/^## Open/,/^## Done/p' ~/Syncthing/Inbox/lifeos.md 2>/dev/null`
 
-Fleet's `/triage`, with lifeos's spec process (PRD-41, PRD-43; his «yc» on Q-28, 24 Nov):
+Fleet's `/triage`, with lifeos's spec process (PRD-41, PRD-43; his «yc» on Q-28, 24 Nov, and on
+Q-307 (a), 4 Dec).
 
 **His rule, 27 Nov (verbatim):** «ogni volta che viene aggiunto qualcosa al backlog, va visto
 dove metterlo, perché magari si riferisce a qualche cambiamento gia in coda, o che comunque
 sarebbe meglio accorpare a qualcosa. poi va formalizzato, fatto uno studio, dopo aver messo le
 mie parole "crude" nel backlog, va formalizzato e preso nell'intero contesto dell'app e di tutti
 i cambiamenti che voglio apportare di modo da non andare a caso e che sia tutto fatto con
-criterio». So every item goes through three steps, never only the first:
-- **raw**: his words verbatim in the backlog, at once;
-- **placed**: grep the backlog, the open change (proposal, tasks, delta) and the spec (IDs) for
-  the same subject; join it to the item or change it belongs to, and name each link
-  («joins R-267 (h)», «against VIS-110»);
-- **formalized**: a short study in the whole app's context — which IDs, patterns, places and
-  queued changes it touches, what it conflicts with, where it falls in the order — written in
-  the item (or a study file when long), with a Q-nn only for what he must pick, its **Rests on:**
-  as CLAUDE.md rule 1 says (a claim on his data counted on his newest export: 27 Nov, Q-63,
-  memory check-premise-on-export). A cause (of a failure, a
-  bug) is checked the same way before it is written, a CI failure's from `gh run view
-  --log-failed`; a cause the inbox line itself guesses counts as a claim (1 Dec, W-44; fleet P-050).
+criterio».
+**His 4 Dec (W-75, W-76, verbatim):** «determinati cambiamenti sono macro cambiamenti, cioè macro
+sessioni che riguardano tanti piccoli cambiamenti ma su zone comuni… alcune sono un po'
+deprecate, sono molto vecchie»; «determinate cose non è che vanno spostate semplicemente nel
+backlog, ma vanno messe nel posto giusto e eventualmente in backlog riformulato secondo le nuove
+esigenze».
 
-1. Split each line into single ideas; join an idea to an existing item when it is the same subject.
-2. Where it goes:
-   - it belongs to the open change (`docs/spec/changes/<open>/`): a new § at the end of its
-     `proposal.md`, his words verbatim with the date;
-   - else `docs/spec/changes/BACKLOG.md`: **«Ready, in order»** as a W-nn (can be done as
-     written; big work later becomes a change folder through `/change`), **«Needs your answer»**
-     as a Q-nn (one or two questions, options, the recommended one first), or **«Proposed
-     differently»** (the aim is good, another way is better: say which and why). Never drop an
-     idea silently.
-3. Move each line from "Open" to "Done" in the inbox with the date and where it went (`→ §245`,
-   `→ W-07`). A `[host]` tag stays with the item when it is for one machine only. Check: every
-   line he wrote is found, word for word, in its new place.
-4. Report in a few lines; ask the open questions (`yc` takes the recommendations).
+So the backlog is not a pile with one item per remark. Its unit is the **macro session**: one
+zone of the app (the gym, the day card, the Elenco and the add, food data, stati, the phone…),
+all its small changes together, done as one change. The sessions, their order and their items
+are the table at the head of BACKLOG «Ready, in order»; a session that has started is a change
+folder (`/change`), one not started is a row of that table.
+
+## Every item: raw → placed → formalized (inbox **and** chat)
+
+The same three steps for an inbox line and for what he says in the chat (a remark, a refusal,
+an answer that says more than its letter). Never only the first; in the same commit.
+
+- **raw**: his words verbatim, with the date, written at once — before any work on them.
+- **placed**: first grep the session table, the backlog, the open changes (proposal, tasks,
+  delta) and the spec (IDs) for the same subject. Then one of, in this order:
+  1. its session has a change folder → a new § at the end of that `proposal.md`;
+  2. an open item has the same subject → his words go **under that item**, dated, and the
+     item's reading is **rewritten** for the need as it is now (what the new words change,
+     drop or add) — no new ID. His older words stay, word for word;
+  3. a new subject of a known session → a new W-nn or Q-nn, added to the session's row;
+  4. no session fits → a new row in the table, said in the report (a new zone is rare).
+  Name each link («joins W-34», «against VIS-110»). Then ask of what it touched: **does it make
+  an older item obsolete, or contradict one?** Obsolete → closed (below). Contradiction → both
+  sides quoted with their dates; his later words win when they speak of the same thing, else
+  one Q-nn.
+- **formalized**: a short study in the whole app's context — which IDs, patterns, places and
+  queued changes it touches, what it conflicts with, where it falls in the session's order —
+  written in the item (or a study file when long), with a Q-nn only for what he must pick, its
+  **Rests on:** as CLAUDE.md rule 1 says (a claim on his data counted on his newest export:
+  27 Nov, Q-63, memory check-premise-on-export). A cause (of a failure, a bug) is checked the
+  same way before it is written, a CI failure's from `gh run view --log-failed`; a cause the
+  line itself guesses counts as a claim (1 Dec, W-44; fleet P-050).
+
+Kinds, as before: a **W-nn** under «Ready, in order» (can be done as written), a **Q-nn** under
+«Needs your answer» (one or two questions, options, the recommended one first), or **«Proposed
+differently»** (the aim is good, another way is better: say which and why). Never drop an idea
+silently. An answered item leaves «Needs your answer» in the commit of its answer (memory
+answered-items-leave-needs).
+
+**Closing an item** (it goes under «Done»: the date, the reason, the evidence; never deleted):
+- *built* — the code, a test or a merged PR does it (opened or grepped, named);
+- *superseded* — later words of his, or a later answer, on the same thing (quoted);
+- *gone* — its page or piece no longer exists or is to be redone whole (rule 12; then its
+  words are carried into the redo's session as input, not kept as a job);
+- *joined* — a twin: «→ joined W-nn», his words moved under the one that stays (the older ID).
+Old is a reason to check, never a reason to close. Not built, not superseded, only old and
+unsure → it stays, on the **«Still wanted?»** list: one Q-nn, one row per item with the pick,
+never one question each.
+
+## The inbox (no argument)
+
+1. Split each line into single ideas; each goes through the three steps above.
+2. Move each line from "Open" to "Done" in the inbox with the date and where it went (`→ §245`,
+   `→ W-07`). A `[host]` tag stays with the item when it is for one machine only.
+3. Check: `python3 .claude/skills/triage/sweep-check.py` (no head lost, no quote of his lost);
+   every line he wrote is found, word for word, in its new place.
+4. Report in a few lines, by session; ask the open questions whole (`yc` takes the picks).
+
+## The sweep: `/triage tutto`
+
+Due when the session-start note says so (more than 30 items under «Needs your answer»), after a
+change is archived, or when he asks. A judgment job (memory model-per-step): the main session
+reads and decides; nothing here is handed to a cheaper model.
+
+1. **Read it all**: BACKLOG whole, each open change's proposal (its last §§) and tasks, the
+   handoff. Before any edit, the counts per section (the check prints them).
+2. **Each open item, one verdict**, checked not guessed (the function opened, the PR looked up,
+   his later words found): *stays* in session S · *closed* (built, superseded, gone, joined) ·
+   *still wanted?*. Answered questions go to «Done» first — they are the easy half.
+3. **The session table** at the head of «Ready, in order», rewritten whole: one row per macro
+   session — the zone, its change folder or «not started», its items (IDs), what it waits for
+   (him, another session), its place in the order. The order keeps every order he already gave
+   (the R- lines); a move is said with its reason.
+4. **Contradictions**: both sides quoted with dates, in the report; settled by his later words
+   or one Q-nn each.
+5. **«Done» to the archive**: the blocks the sweep closed, and what was under «Done» before
+   it, move whole to `docs/spec/changes/archive/BACKLOG-done-<date>.md`; the live file keeps
+   what is open and the answers the next sessions are built from.
+6. **Check**: `python3 .claude/skills/triage/sweep-check.py` — every head that was there is
+   still a head (open, «Done» or the archive), every «quote» of his is still there word for
+   word, the counts before and after. `python3 scripts/check.py`. Then run
+   `scripts/hooks/spec_reminder.py`: its «DUE: his answer on …» must name exactly the open
+   questions (the note reads words like «answered», «parked», «his word» near a Q-nn as
+   settled: an open question's own text avoids them).
+7. **Show him one table** (a page opened in his browser, `LIFEOS/review/<date>/sweep/`): the
+   counts before → after, the sessions with their items and order, every closure with its
+   reason, every merge, every contradiction, the «Still wanted?» rows with the picks. One
+   commit; `yc` takes the picks; git undoes any closure. The first sweep's tool, to reuse:
+   `LIFEOS/review/2026-12-04/sweep/rebuild.py` (one verdict per block, fails on a block with none).
 
 Last step, always: if a rule misled you, one line under «Open» in `RULES_LOG.md`.

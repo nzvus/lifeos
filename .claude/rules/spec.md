@@ -11,7 +11,9 @@ paths:
   blocks it otherwise). One change open at a time.
 - His words go in at once, quoted with the date: in the open change's `proposal.md`, else in
   `changes/BACKLOG.md` (W-nn words, Q-nn questions only he settles; answered or moved = «Done»
-  with the date). His loose notes: `~/Syncthing/Inbox/lifeos.md`, moved by `/triage`.
+  with the date). His loose notes: `~/Syncthing/Inbox/lifeos.md`, moved by `/triage`. Inbox or
+  chat, an item is never only stored: raw → placed in its macro session → formalized, as the
+  `triage` skill says (Q-307 (a)); `/triage tutto` sweeps the whole backlog.
 - «Built» = a test cites the ID (PRD-42); an ID in `docs/spec/untested.txt` is a debt that may
   only shrink. «Today:» lines say what the code does now, with paths.
 - `python3 scripts/check.py` after every edit: duplicate IDs, uncited ADRs, incomplete changes.

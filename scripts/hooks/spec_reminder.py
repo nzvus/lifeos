@@ -29,6 +29,10 @@ def section(lines: list[str], *names: str) -> list[str]:
 backlog = BACKLOG.read_text(encoding="utf-8").splitlines() if BACKLOG.exists() else []
 open_items = [l[2:] for l in section(backlog, "Needs your answer", "Ready, in order")
               if re.match(r"^- \*\*(Q|W)-\d+\*\* ", l)]
+# The sweep is due past this many items under «Needs your answer» (his 4 Dec, W-75: «il numero…
+# aumenta»; Q-307 (a)): `/triage tutto` groups by macro session and closes what is obsolete.
+SWEEP_OVER = 30
+to_answer = [l for l in section(backlog, "Needs your answer") if re.match(r"^- \*\*(Q|W)-\d+\*\* ", l)]
 inbox = INBOX.read_text(encoding="utf-8").splitlines() if INBOX.exists() else []
 inbox_open = [l for l in section(inbox, "Open") if l.startswith("- ")]
 open_changes = sorted(p.name for p in CHANGES.iterdir() if p.is_dir() and p.name != "archive") if CHANGES.exists() else []
@@ -77,8 +81,15 @@ def open_questions(lines: list[str]) -> list[str]:
     return out
 
 
-_qtext = section(backlog, "Needs your answer", "Ready, in order", "Waiting for you")
-answers = open_questions(_qtext)
+# Asked: the questions of the live sections and the open proposals. Settled: an answer line
+# anywhere — under «Done» and in the archive of «Done» too (4 Dec: the answer lines had to stay
+# under «Needs your answer» to be seen, so answered items never left it; W-75).
+_done_files = sorted(CHANGES.glob("archive/BACKLOG-done-*.md")) if CHANGES.exists() else []
+_qtext = backlog + [l for f in _done_files for l in f.read_text(encoding="utf-8").splitlines()]
+# One section at a time: a question that ends its section must not read on into the next one
+# (4 Dec: Q-309, last under «Needs your answer», took «answered» from the table under «Ready»).
+answers = [q for name in ("Needs your answer", "Ready, in order", "Waiting for you")
+           for q in open_questions(section(backlog, name))]
 for _c in open_changes:
     _p = CHANGES / _c / "proposal.md"
     _lines = _p.read_text(encoding="utf-8").splitlines() if _p.exists() else []
@@ -133,6 +144,8 @@ due = [
     *([f"REFUSED TODAY: {', '.join(sorted(refused_today))} — a study first; after the study and his direction, draw at once (no waiting a day)"]
       if refused_today else []),
     *([f"DUE: /triage — {len(inbox_open)} open inbox line(s)"] if inbox_open else []),
+    *([f"DUE: /triage tutto — {len(to_answer)} items under «Needs your answer» (over {SWEEP_OVER}): "
+       "the sweep by macro session; his words to type: «triage tutto»"] if len(to_answer) > SWEEP_OVER else []),
     *([f"DUE: /tune-rules — {len(rules_open)} open entries in RULES_LOG.md (two alike are enough)"]
       if len(rules_open) >= 2 else []),
     *([f"DUE: his answer on {', '.join(answers)} — open each, write it out whole with your pick"]
@@ -160,7 +173,8 @@ text = [
     "SPEC FIRST: read docs/spec/product.md, model.md, patterns.md (and the domains/ file you touch) "
     "before any design or code; cite the requirement IDs you follow (PRD-, MOD-, PAT-, VIS-, FD-, TR-, BD-, PL-, DT-). "
     "Every request or opinion of the user goes at once, in his words, into the open change's proposal.md "
-    "or docs/spec/changes/BACKLOG.md. A spec change is a folder in docs/spec/changes/ (proposal, delta, tasks).",
+    "or docs/spec/changes/BACKLOG.md — chat words too, and never only stored: placed in their macro session and "
+    "formalized in the same commit (the `/triage` skill's three steps). A spec change is a folder in docs/spec/changes/ (proposal, delta, tasks).",
     f"Open change: {', '.join(open_changes) if open_changes else 'none'}",
     *due,
     *([f"INBOX: {len(inbox_open)} open line(s) in ~/Syncthing/Inbox/lifeos.md — offer /triage:",

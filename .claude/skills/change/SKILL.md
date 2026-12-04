@@ -13,7 +13,8 @@ One change open at a time; the spec (`docs/spec/` outside `changes/`) is edited 
 is open (the `pre-edit` hook blocks it otherwise).
 
 ## 0. Triage (every request of his, before anything else)
-1. His words go in at once: the open change's `proposal.md`, else `changes/BACKLOG.md` (PRD-43).
+1. His words go in at once: the open change's `proposal.md`, else `changes/BACKLOG.md` (PRD-43),
+   placed and formalized as the `triage` skill says (its macro session, the older item it joins).
 2. Name the **zoom** — the highest level it changes: Z1 purpose `product.md` · Z2 system
    `product.md` map + `model.md` layers · Z3 patterns `patterns.md` + `visual.md` · Z4 objects
    `docs/spec/orca/` · Z5 details `domains/`. A detail that contradicts a level above goes up.
