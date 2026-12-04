@@ -295,8 +295,10 @@ differ (`LIFEOS/review/2026-12-04/slice6/pure-*.png`). **Q-296 (a)** built on `o
 session — seen locally: «Pulley row» opened the gym, «serie 0 di 3»; photos `slice6/train-add-*.png`,
 `same-scheda-360.png`, `same-esercizio-360.png`), **not merged:** /oggi's reads ceiling (39) fails at
 41 on the empty account; on his data the add would read about 11 statements more (the esercizi and
-their values, the schede's parts and uses, 120 days of sets for each esercizio's voto). Left: that
-pick, then the rest of task 6.
+their values, the schede's parts and uses, 120 days of sets for each esercizio's voto).
+**Merged 4 Dec** (Claude's pick, BACKLOG Q-296): the ceiling kept; /oggi read his goal rows 3 times
+(the week's targets, each day's, the weigh-in's line) — now once, shared (`readGoalRows` passed to
+`ensureWeekTargets` and `readRangeTargets`): 41 → 39. Left: the rest of task 6.
 
 ## 8. Not in this change
 The rail (time), the charts' series, a voto's criteria, the forms (Q-178), the gym's screen

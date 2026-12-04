@@ -185,8 +185,8 @@ export async function DayPage({
   const scored = week.filter((d) => d <= today);
   // The viewed week's automatic targets, made on its first open (core/energy, dossiers/targets.md).
   // Today's Piano written as previsti on its first read (PL-40): never a day to come or gone.
+  // His goal rows read once, for the week's targets, each day's and the weigh-in's (PRD-31).
   if (date === today) await writeDayPlan(db, owner, today, clock);
-  // his goal rows, read once for the week's targets, each day's and the weigh-in's line (PRD-31)
   const goalRows = readGoalRows(db, owner);
   // From 13 days before too, in the same read: the day card's cost grown (Q-241 (a), PRD-31)
   const [wide, micros, plans, , closed] = await Promise.all([
@@ -198,14 +198,8 @@ export async function DayPage({
   ]);
   // Each day's targets: its own decision, else the week's with the food goals (PL-61); the
   // week in one read, not one per day (Q-266 (b): 14 statements were 2)
-  const shown = [...scored, date].sort();
-  const dayTargets = await readRangeTargets(
-    db,
-    owner,
-    shown[0]!,
-    shown.at(-1)!,
-    goalRows,
-  );
+  const span = [...scored, date].sort();
+  const dayTargets = await readRangeTargets(db, owner, span[0]!, span.at(-1)!, goalRows);
   const days = wide.filter((d) => d.day >= week[0]!);
   const day = days.find((d) => d.day === date)!;
   const targets = dayTargets.get(date) ?? null;

@@ -39,9 +39,8 @@
 6. [ ] **Part 1 done 4 Dec:** the round merged (stop B's swaps + round W-60 2); one kit shut row,
    `SHUT_ROW` + `ShutBox` (`ThingBox.tsx`), used by the Elenco's boxes and the add — pure, 0 pixels
    differ at 360 on the Elenco's cibi, pasti, esercizi, percorsi and the add; tests
-   `thing-box.test.tsx` (class for class), `features/add/shut-row.test.ts`. **Q-296 (a)** built on
-   branch `one-collection-q296` (not merged here): /oggi reads 41 > its ceiling 39 — waits for a
-   pick (proposal §13, «Slice 6 part 1»).
+   `thing-box.test.tsx` (class for class), `features/add/shut-row.test.ts`. **Q-296 (a)** merged 4 Dec: the
+   add's schede and esercizi, paid by reading /oggi's goal rows once (41 → 39, the ceiling kept).
    The rest: every place swapped (`Find`, `AddTile`'s inside, the Elenco's head, `KinRows`, `MergeSheet`,
    the composers, the gym's add); the 7 `<select>` (PAT-111); kept picks (`lists.<place>`); the dead copies deleted; Q-267 (a)'s
    sideways cap and `.k-xorpanel`; the lint rule and its baseline.
