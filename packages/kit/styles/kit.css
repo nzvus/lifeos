@@ -6630,14 +6630,15 @@ html {
   white-space: nowrap;
 }
 /* names and doors are cells too, no frames of their own */
-.k-box.bands .k-zones > .k-hrow:not(.k-actrow),
+/* not a cibo's stati row (Q-336 (a)): the same tiles as on a riga, wherever it sits (rule 07) */
+.k-box.bands .k-zones > .k-hrow:not(.k-actrow, .k-statorow),
 .k-box.bands .k-doorbar .k-doors {
   display: flex;
   gap: 0;
   padding: 0;
   margin: 0;
 }
-.k-box.bands .k-zones > .k-hrow:not(.k-actrow) > *,
+.k-box.bands .k-zones > .k-hrow:not(.k-actrow, .k-statorow) > *,
 .k-box.bands .k-doorbar .k-doors > * {
   flex: 1 0 auto;
   justify-content: center;
@@ -6649,7 +6650,7 @@ html {
   background: transparent;
   animation: none;
 }
-.k-box.bands .k-zones > .k-hrow:not(.k-actrow) > * + *,
+.k-box.bands .k-zones > .k-hrow:not(.k-actrow, .k-statorow) > * + *,
 .k-box.bands .k-doorbar .k-doors > * + * {
   border-left: 1.2px solid var(--line);
 }
@@ -6670,7 +6671,7 @@ html {
 }
 .k-box.bands .k-zones > :is(.k-actrow, .k-xor) > *,
 .k-box.bands .k-kinrow > *,
-.k-box.bands .k-zones > .k-hrow:not(.k-actrow) > *,
+.k-box.bands .k-zones > .k-hrow:not(.k-actrow, .k-statorow) > *,
 .k-box.bands .k-doorbar .k-doors > * {
   text-align: center;
 }
@@ -6921,17 +6922,17 @@ button.k-kname::after {
 }
 /* every row of cells: lower tiles, one gap */
 .k-box.bands :is(.k-actrow, .k-xor, .k-kinrow) > *,
-.k-box.bands .k-zones > .k-hrow:not(.k-actrow) > *,
+.k-box.bands .k-zones > .k-hrow:not(.k-actrow, .k-statorow) > *,
 .k-box.bands .k-doorbar .k-doors > * {
   min-height: var(--cell-h);
   border-radius: 8px;
   background: var(--tile);
 }
-.k-box.bands .k-zones > .k-hrow:not(.k-actrow),
+.k-box.bands .k-zones > .k-hrow:not(.k-actrow, .k-statorow),
 .k-box.bands .k-doorbar .k-doors {
   gap: var(--gap);
 }
-.k-box.bands .k-zones > .k-hrow:not(.k-actrow) > * + *,
+.k-box.bands .k-zones > .k-hrow:not(.k-actrow, .k-statorow) > * + *,
 .k-box.bands .k-doorbar .k-doors > * + * {
   border-left: 0;
 }
@@ -12555,6 +12556,10 @@ button.k-ring-sq > .k-num {
    voto in the voto's band (--vtone) */
 .k-statorow {
   padding-block: 2px;
+}
+/* a cibo's own box (Q-336 (a)): one of its rows, flush with the marche above and the bars below */
+.k-box.bands .k-zones > .k-statorow {
+  padding: 0;
 }
 /* three classes: `.k-box.bands .k-chip` (a box's own chip ground) must not cover the fill */
 .k-statorow > .k-stato.k-hchip {

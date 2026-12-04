@@ -634,4 +634,12 @@ So the premise of (a) fails on his data: parked, not in PR #470. → Q-327.
   round); (3) a value typed equal to the gruppo's stays as his own (underlined) — kept: his word;
   (4) the macros not drawn yet — the next round (§25 (4)).
 
+- **His word on it** (4 Dec, chat; verbatim, whole): «Però scusami, non mi pare che tu stia utilizzando lo stesso stile delle tile degli stati che abbiamo usato nei pasti. Erano tanto carini con tutti quegli stili, perché non utilizzi lo stesso elemento? Ogni volta che stai per creare una tile, pensa prima: esiste già da qualche altra parte rispetto a questo argomento? Vale la pena riutilizzarlo? È una regola che dovrebbe essere ovvia, scontata. Per il resto va bene, cambia giusto quello e dovrebbe andare tutto bene.»
+- **Fixed (the cause):** the component was `StatoTiles` already; the box's rule for its own rows
+  (`.k-zones > .k-hrow:not(.k-actrow) > *`, seven copies in kit.css) took the tiles' fill, voto
+  border and height. The stati row is out of it (`:not(.k-actrow, .k-statorow)`), and flush with
+  the box's rows. Measured against the pasto's row (Patate, Al forno): border rgb(236,166,107),
+  the fill gradient, 32 px — the same; edges 33–327 at 360, 33–287 at 320, gaps 4/4.
+  `RULES_LOG` Open (rule 4's third case), memory reused-piece-same-look.
+
 ## Questions — Q-337 (BACKLOG).
