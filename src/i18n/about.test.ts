@@ -1,0 +1,118 @@
+// The «cos'è» coverage (Q-304 (a), Q-316 (a)): every thing the code declares has a text in
+// `about.ts` (the voto criteria in `judgements.ts`, four plan fields in `plan.ts`), or stands in
+// `about-baseline.json`, which only shrinks: a new thing with no text fails here.
+import fs from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { BLOCK_WHEN, CATALOG_TYPES, ROUTE_MODES } from "@/core/kinds/catalog";
+import { BUILTIN_KINDS, MEAL_ROLES } from "@/core/kinds/builtins";
+import { KINDS } from "@/core/food/kinds";
+import { COMPOUND_FIELDS } from "@/core/food/compounds";
+import { MICROS } from "@/core/engines/targets/micros";
+import { EQUIPMENT, GUIDES, MUSCLES, SIDES } from "@/core/engines/training";
+import { ICONS } from "@lifeos/kit";
+import { ABOUT } from "./about";
+import { MODEL_WORDS } from "./judgements";
+import { plan } from "./plan";
+import baseline from "./about-baseline.json";
+
+/** The food fields every cibo carries (catalog.ts `LABEL_FIELDS`, and NOVA). */
+const BASE = [
+  "kcal",
+  "protein",
+  "carbs",
+  "sugars",
+  "fat",
+  "saturatedFat",
+  "fibre",
+  "salt",
+  "nova",
+];
+/** The body's measures: the weigh-in's and the measurements' fields. */
+const MEASURES = new Set(["weigh_in", "measurements"]);
+
+/** Every declared thing, by `<family>:<key>`; put-away types and voci are not offered (MOD-02). */
+function declared(): string[] {
+  const out: string[] = [];
+  const add = (family: string, keys: readonly string[]) =>
+    out.push(...keys.map((k) => family + ":" + k));
+  const types = CATALOG_TYPES.filter((t) => !t.away);
+  const kinds = BUILTIN_KINDS.filter((k) => !k.away);
+  add(
+    "type",
+    types.map((t) => t.key),
+  );
+  add(
+    "kind",
+    kinds.map((k) => k.key),
+  );
+  add("group", Object.keys(ICONS.foodGroups));
+  add("nutrient", [
+    ...BASE,
+    ...Object.entries(KINDS).flatMap(([m, ks]) => ks.map((k) => m + "_" + k)),
+    ...MICROS,
+    ...COMPOUND_FIELDS,
+  ]);
+  add("pattern", Object.keys(GUIDES));
+  add("equipment", EQUIPMENT);
+  add("sides", SIDES);
+  add("muscle", MUSCLES);
+  add("role", MEAL_ROLES);
+  add("routeMode", ROUTE_MODES);
+  add("blockWhen", BLOCK_WHEN);
+  const named = new Set(BASE);
+  for (const k of kinds)
+    for (const f of k.fields ?? [])
+      if (!f.internal && !named.has(f.key))
+        out.push((MEASURES.has(k.key) ? "measure:" : "field:" + k.key + ".") + f.key);
+  for (const t of types)
+    for (const f of t.fields)
+      if (!f.internal && !named.has(f.key)) out.push("field:" + t.key + "." + f.key);
+  for (const [m, w] of Object.entries(MODEL_WORDS))
+    for (const p of Object.keys(w.parts)) out.push("criterion:" + m + "." + p);
+  return [...new Set(out)].sort();
+}
+
+/** The texts said elsewhere: a criterion's `why`, plan's `help` on a cycle's and a blocco's fields. */
+function said(key: string): boolean {
+  if (ABOUT[key]) return true;
+  const [family, rest = ""] = key.split(":") as [string, string];
+  if (family === "criterion") {
+    const [m, p] = rest.split(".") as [string, string];
+    return Boolean(MODEL_WORDS[m]?.parts[p]?.why);
+  }
+  if (family === "field") {
+    const [owner, f] = rest.split(".") as [string, string];
+    const help: Record<string, Record<string, string>> = {
+      cycle: plan.cycle.help,
+      block: plan.block.help,
+    };
+    return Boolean(help[owner]?.[f]);
+  }
+  return false;
+}
+
+describe("the «cos'è» texts (Q-304 (a))", () => {
+  it("every text belongs to a declared thing, says both halves, and keeps to a tile", () => {
+    const all = new Set(declared());
+    for (const [k, a] of Object.entries(ABOUT)) {
+      expect(all.has(k), k).toBe(true);
+      expect(a.what.trim(), k).not.toBe("");
+      expect(a.touches.trim(), k).not.toBe("");
+      // two lines shut at 360 px, the whole on a second tap (Q-235 (a)): kept short
+      expect(a.what.length + a.touches.length, k).toBeLessThanOrEqual(240);
+    }
+  });
+
+  it("each declared thing without a text is in the baseline, and the baseline only shrinks", () => {
+    const missing = declared().filter((k) => !said(k));
+    // On a failure: a new thing → write its text in about.ts; a text written →
+    // ABOUT_SAVE=1 npx vitest run src/i18n/about.test.ts
+    if (process.env.ABOUT_SAVE)
+      fs.writeFileSync(
+        path.join(import.meta.dirname, "about-baseline.json"),
+        JSON.stringify(missing, null, 2) + "\n",
+      );
+    else expect(missing).toEqual(baseline);
+  });
+});
