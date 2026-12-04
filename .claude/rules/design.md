@@ -64,7 +64,7 @@ Where a line below disagrees with them, they win (the lines below are 14–20 No
    on the photos at 320 (text cut or spilling, free text outside a tile, repeated info, a mark
    without its word, what breaks an ID above, `ui-check`'s off-scale spaces, left edges and
    siblings (tiles touching, uneven gaps, two looks in a row, heights in a row, a column's
-   edges, a tile mostly empty; `--pages` for a round's address) for that screen, every weakness he named in an earlier answer), **fixed** before he sees it; each weakness the report still lists carries its resolution: «fixed: how», or its options with Claude's pick as a Q-nn — never a bare list (his 3 Dec: «quando mostri i punti critici, non proponi mai delle soluzioni… che fai alla fine tu? Ignori semplicemente?»); only what cannot
+   edges, a tile mostly empty; a round's photos taken with `scripts/round-lib.mjs` `open` + `shoot`, which measure each state after its taps and print only what the page did not already have — `ui-check --pages` cannot reach a state behind a tap, 4 Dec, Q-319) for that screen, every weakness he named in an earlier answer), **fixed** before he sees it; each weakness the report still lists carries its resolution: «fixed: how», or its options with Claude's pick as a Q-nn — never a bare list (his 3 Dec: «quando mostri i punti critici, non proponi mai delle soluzioni… che fai alla fine tu? Ignori semplicemente?»); only what cannot
    be fixed without his pick is named (30 Nov: a band shown against its own priority table).
    A build of a design he approved is first measured against the approved round's photo, not
    against the spec lines that summarise it: both at the same width side by side, every

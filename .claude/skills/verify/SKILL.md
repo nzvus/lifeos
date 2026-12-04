@@ -28,6 +28,8 @@ description: Check a lifeos v2 UI change on the phone before the PR - photos of 
    changed, one width per run (each under 10 min; 4 Dec: both widths ran past it). `--list` names
    targets under 44 px. `--compare` is trusted only once W-30 rebuilds the baseline (it is older
    than /cibo and /corpo/andamento). A new failure is fixed, not added to `scripts/ui-baseline.json`.
+   A state behind a tap (a box opened, a tile tapped) is measured by the round's own script with
+   `scripts/round-lib.mjs` (`open`, then `shoot` before each photo), never by `--pages` alone.
 5. In the PR: what was photographed, what to look at first, and the photos' path if he asked.
 6. **Open it in his browser, every time** (his words 14 Nov, repeated 15 Nov «you did not write
    down that rule apparently»): write `index.html` beside the photos (`LIFEOS/review/<date>/…`),
