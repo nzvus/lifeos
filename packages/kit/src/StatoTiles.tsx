@@ -33,6 +33,8 @@ export type StatoOption = {
   touches: readonly StatoTouch[];
   /** The cibo's voto after a tap on it: the whole pick (W-83 (1), stato §22). */
   voto?: number;
+  /** Not takeable yet (Q-343 (a)): dimmed; a tap shows only its «cos'è», which says what comes first. */
+  off?: boolean;
   /** Its «cos'è»: what it is, what it changes on this cibo (a sentence, the app's words), the source. */
   about?: { what: string; touches: string; source?: string };
 };
@@ -61,7 +63,7 @@ export function StatoTiles({
   const published = columns ?? !!(part && light?.setFactors);
   // the stato last set by a tap: its «cos'è» shows under the row while it is on
   const [said, setSaid] = useState<string | null>(null);
-  const shown = options.find((o) => o.key === said && value.includes(o.key));
+  const shown = options.find((o) => o.key === said && (o.off || value.includes(o.key)));
   return (
     <>
       <div className="k-hrow k-statorow" role="group" aria-label={label}>
@@ -77,7 +79,11 @@ export function StatoTiles({
               type="button"
               className={"k-chip k-hchip k-stato" + (on ? " on" : "")}
               aria-pressed={on}
+              // the kit's one disabled look (dimmed, no fill); a tap still says why
+              aria-disabled={o.off || undefined}
               onClick={() => {
+                // dimmed: its «cos'è» only, a second tap hides it
+                if (o.off) return setSaid(said === o.key ? null : o.key);
                 setSaid(on ? null : o.key);
                 onToggle(o.key);
                 // its ingredient lit: the box's columns show it with its factors (Q-334 A)

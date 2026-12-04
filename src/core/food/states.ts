@@ -665,16 +665,23 @@ export function keepTakes(l: KeepRiga, key: string): boolean {
   return !!o && (l.on.includes(key) || offered(l.on, o, l.options, l.start));
 }
 
-/** The keeping stati some riga of a pasto can take, in the chain's order (stato §29). */
-export function keepingKeys(lines: readonly KeepRiga[]): Link[] {
+/**
+ * Every keeping stato some riga of a pasto has among its stati, in the chain's order, each with
+ * whether a riga can take it now (Q-343 (a): the row on every pasto, the rest dimmed).
+ */
+export function keepingAll(lines: readonly KeepRiga[]): { link: Link; takes: boolean }[] {
   const keys: Link[] = [];
   for (const l of lines)
     for (const o of l.options)
       if (KEEPING.includes(o.group) && !keys.some((k) => k.key === o.key)) keys.push(o);
   return keys
-    .filter((k) => lines.some((l) => keepTakes(l, k.key)))
-    .sort((a, b) => KEEPING.indexOf(a.group) - KEEPING.indexOf(b.group));
+    .sort((a, b) => KEEPING.indexOf(a.group) - KEEPING.indexOf(b.group))
+    .map((link) => ({ link, takes: lines.some((l) => keepTakes(l, link.key)) }));
 }
+
+/** The keeping stati some riga of a pasto can take, in the chain's order (stato §29). */
+export const keepingKeys = (lines: readonly KeepRiga[]): Link[] =>
+  keepingAll(lines).flatMap((k) => (k.takes ? [k.link] : []));
 
 /** A pasto's keeping stato is on when every riga that can take it has it. */
 export const keepingOn = (lines: readonly KeepRiga[], key: string): boolean =>
