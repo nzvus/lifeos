@@ -8,7 +8,7 @@ paths:
 - Three horizontal files (`product`, `model`, `patterns`) + `domains/` (rules, formulas) +
   `visual.md`. A rule lives in one file with its ID; elsewhere it is cited by ID, never copied.
 - Outside `changes/` the spec is edited only while a change is open (`change` skill; the hook
-  blocks it otherwise). One change open at a time.
+  blocks it otherwise). One change per macro session (BACKLOG's table), one being built at a time (Q-309 (a), 4 Dec).
 - His words go in at once, quoted with the date: in the open change's `proposal.md`, else in
   `changes/BACKLOG.md` (W-nn words, Q-nn questions only he settles; answered or moved = «Done»
   with the date). His loose notes: `~/Syncthing/Inbox/lifeos.md`, moved by `/triage`. Inbox or
