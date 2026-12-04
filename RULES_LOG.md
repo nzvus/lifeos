@@ -5,6 +5,7 @@ Where CLAUDE.md, a rule file (`.claude/rules/`), a skill or a guard misled Claud
 Entry, one line: `- YYYY-MM-DD · <CLAUDE.md|rule|skill|guard> · <what went wrong or was repeated> · evidence: <his words, a review finding, a failed check> · idea: <possible fix>`
 
 ## Open
+- 2026-12-05 · design.md rule 4 + rule 6 · a gym round built from a study's options (W-105) went to him without its pieces set beside the approved ones; the critic pass listed missing features, not looks (tiles not filling, mixed borders and shades, no icons or fills, a 2 Dec remark W-54 (4) still open) · evidence: W-107 «non stai usando la regola delle tile che si estendono… Non puoi prendere spunto da quelli dell'app attuali? Cioè, ti devo dire tutto?… Non ti avevo detto… che sono poco distinguibili» · idea: a guard on a round: `round-lib` `piecesOff` must run against the approved pieces and print every open remark of his on the pieces touched (grep BACKLOG by kit file) before photos are shown.
 - 2026-12-04 · skill change (propose round) + SessionStart note · round 1 of the gym change wrote unbuilt ATT-163…166 into `orca/attributes.md`, which tests require to equal the code; #481's `test` stayed red three pushes, and the next session started new work without reading the PR's checks · evidence: `view/box.test.ts`, `view/questions.test.ts` red on #481 since 1e7eee0e · idea: the change skill says ORCA rows go in the delta until built; the SessionStart note prints the open PR's red checks first.
 
 ## Applied
