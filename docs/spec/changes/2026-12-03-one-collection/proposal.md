@@ -342,6 +342,17 @@ Muffins Vale «92.5 oz» (≈ 2.6 kg, not a muffin pack). By the rule above they
 or receipt fills them. **Order:** 0012 hides the «Cott*» marche, so it joins #454 only with FD-95's
 code (the «· cotto» choice reading `cooked.*`); then he runs «migrate v2» on the branch, then the merge.
 
+**FD-95 built, 4 Dec** (`one-collection`, then `one-collection-packs` merged in): the cibo's `cooked.<field>`
+and `cookedRatio` read with its other values (no new read); a riga's choice offers each tile twice
+when its cibo has them — «Cotto · 800 g · marca», the cibo's cooked values, the pack's price, € a kg
+over the ratio (none without it, PRD-22), the cibo's voto judged on its cooked values; the riga saves
+`cooked` = 1 (`lineOnBrand(…, cooked)`, `core/food/cooked.ts`). **Decided by Claude** (undo: the
+label line in `EntryRow.tsx` `tile`): «Cotto ·» first — after the name it was cut at 360 and the two
+tiles looked the same (seen, `LIFEOS/review/2026-12-04/fd95/`). **Seen** on a copy of his 30 Nov with
+0012 run: Carote's riga reads «Cotto · Nessuna marca»; a tap on «Cotto · 800 g · marca non indicata»
+saved it, toast with «Annulla». His carote have no `cookedRatio`: their cooked € a kg is missing.
+**Named, not done:** a pasto salvato's righe (`MealIngredients` `brandChoice`) have no cooked state.
+
 ## 8. Not in this change
 The rail (time), the charts' series, a voto's criteria, the forms (Q-178), the gym's screen
 (W-34), Andamento and Obiettivi's pinned series (step 9; they read the preferito once built).

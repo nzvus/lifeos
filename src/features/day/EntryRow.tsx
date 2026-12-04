@@ -197,8 +197,8 @@ export function EntryRow({
       (p ?? "") + "|" + (f ?? "") + "|" + (c ? "c" : "");
     const value = pick(e.product, e.pack, e.cooked === true);
     const per = e.unit === "ml" ? "l" : "kg";
-    // one tile, and its cooked twin when the cibo has its values cooked (FD-95): «· cotto» after
-    // its name, the cibo's cooked voto, its € a kg over the cooked/raw weight (none without it)
+    // one tile, and its cooked twin when the cibo has its values cooked (FD-95): «Cotto ·» first
+    // (a cut name still shows it), the cibo's cooked voto, its € a kg over the cooked/raw weight (none without it)
     const tile = (
       p: string | null,
       f: string | null,
@@ -221,7 +221,7 @@ export function EntryRow({
         ].join(" · ");
         return {
           value: pick(p, f, c),
-          label: c ? label + " · " + food.meal.ingredients.cooked : label,
+          label: c ? food.meal.ingredients.cooked + " · " + label : label,
           tint,
           ...(sub ? { sub } : {}),
           ...(voto ? { score: voto } : {}),

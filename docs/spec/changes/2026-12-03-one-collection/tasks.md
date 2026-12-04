@@ -44,3 +44,6 @@
    The rest: every place swapped (`Find`, `AddTile`'s inside, the Elenco's head, `KinRows`, `MergeSheet`,
    the composers, the gym's add); the 7 `<select>` (PAT-111); kept picks (`lists.<place>`); the dead copies deleted; Q-267 (a)'s
    sideways cap and `.k-xorpanel`; the lint rule and its baseline.
+6a. [x] *(Q-294 (a), Q-297 (a))* **FD-95 built 4 Dec:** a riga's choice offers each tile cooked
+   («Cotto · 800 g · marca», the cibo's `cooked.*`), the riga keeps `cooked` = 1; tests
+   `cooked.test.ts`, `line-brand.db.test.ts`; `one-collection-packs` (0012) merged in. Left: «migrate v2».
