@@ -113,7 +113,7 @@ for the day he weighs something already cooked.
   shown open where he makes a pasto and picks a marca, folded elsewhere; a pasto's ingredient shows
   its stati only by a mark that takes no room (a tint behind, a border, a pattern, a small icon).
 - **Water in food:** feasible and well sourced — CREA and USDA give water g/100 g for every food;
-  EFSA counts ~20 % of a day's water from food. Each cibo gets «acqua» per 100 g (sourced); cooking
+  EFSA counts ~20 % of a day's water from food. 105 of his 155 cibi already store «acqua» per 100 g (an estimate, CREA, CIQUAL, USDA; read by nothing yet): it becomes a declared field, the other 50 filled (sourced); cooking
   changes it through the weight (what a pan loses is almost all water: lost weight = lost water;
   pasta gains it); the day's water = drinks + food. An «absorption factor» per food: the evidence
   is thin (food water is absorbed about as drink water) — not modelled until a source says otherwise.
@@ -124,5 +124,11 @@ stato, each gruppo, «and what else is missing». Plan: every type and every val
 a short text «cos'è · cosa tocca» declared once with it (like its fields, MOD-66); one kit piece
 shows it in place when its tile is tapped (rule 05: no pop-up); a test lists every type, gruppo,
 stato and misura with no text — the coverage, counted before any build and failing CI for a new one.
+**Counted 4 Dec** (`LIFEOS/review/2026-12-04/coverage/`: `count.test.ts.txt` reads the code, `build.py`
+joins his export of 30 Nov, every row read): 264 things declared, 178 he uses, 32 with a text (the
+28 voto criteria; plan's `help` on 4 fields), 176 used with none. By family, used/with text: tipi
+9/0, voci 11/0, gruppi 17/0 (word and icon only), misure 8/0, base values 9/0, macro kinds 16/0,
+micro 12/0, composti 2/0, schemi 21/0, attrezzi 5/0, muscoli 17/0, other fields 45/4; stati none.
+Found with it: 105 of his 155 cibi store `water` per 100 g, read by nothing (→ §3c). The order: Q-316.
 
 ## Questions — in BACKLOG «Needs your answer»: Q-303, Q-304 (Q-301 folded into Q-303).
