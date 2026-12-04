@@ -144,6 +144,10 @@ function facts(
             key: "group",
             label: W.facts.group,
             shown: group.word,
+            // a tap says what the gruppo is and what it changes (Q-304 (a))
+            ...(group.key
+              ? { about: { of: "group:" + group.key, title: group.word } }
+              : {}),
             ...(group.save
               ? {
                   choose: {

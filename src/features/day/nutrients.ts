@@ -464,13 +464,14 @@ function mealMicros(
     summary: m.summary,
     groups: m.groups.map((g) => ({
       name: g.name,
-      items: g.items.map(({ name, v, t, unit }) => ({
+      items: g.items.map(({ key, name, v, t, unit }) => ({
+        ...(key ? { key } : {}),
         name,
         v,
         t,
         unit,
         // a riga whose cibo does not carry it (a stima carries none): a floor (Q-283 (a))
-        ...(lacks(MICRO_KEY.get(name)) ? { atLeast: true } : {}),
+        ...(lacks(key ?? MICRO_KEY.get(name)) ? { atLeast: true } : {}),
       })),
     })),
   };
@@ -640,9 +641,8 @@ export function microsOf(
       const v = eaten[m];
       if (v === undefined) return [];
       const t = by.get(m);
-      const own = origins
-        ? { key: m, ...(origins[m] ? { origin: origins[m] } : {}) }
-        : {};
+      // its field always: its «cos'è» is read by it (Q-304 (a)); changed in place only where a save is given
+      const own = { key: m, ...(origins?.[m] ? { origin: origins[m] } : {}) };
       if (!t) return [{ ...own, name: label, v, t: null, unit: MICRO_UNIT[m] }];
       const s = microState(v, t);
       judged++;

@@ -12315,7 +12315,12 @@ button.k-ring-sq > .k-num {
 .k-msky-label {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  /* a micro's «cos'è» spans the label under its line: the line's other micro fills in first */
+  grid-auto-flow: dense;
   gap: 4px;
+}
+.k-msky-label > .k-infotile {
+  grid-column: 1 / -1;
 }
 .k-msky-row {
   display: grid;
@@ -12327,9 +12332,18 @@ button.k-ring-sq > .k-num {
   background: var(--tile-bg);
   white-space: nowrap;
 }
-.k-msky-row > b {
+.k-msky-row > .k-msky-name {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
   font: 700 var(--fs-b3) var(--font-display);
   color: var(--ink);
+}
+/* the micro whose «cos'è» is open under the label (Q-304 (a)) */
+.k-msky-row.on,
+.k-fact.on {
+  box-shadow: inset 0 0 0 1px var(--ink);
 }
 .k-msky-row > .k-num {
   color: var(--muted);

@@ -1,0 +1,54 @@
+"use client";
+/**
+ * About — what a thing is and what it changes, shown in place on a tap of its tile (Q-304 (a),
+ * Q-316 (a); change 2026-12-04-stato §4, task 6). The words are the app's (PAT-81: the kit knows
+ * no type), given once to the whole page by `AboutWords`, keyed `<family>:<key>` («group:meat»,
+ * «nutrient:protein»); a piece asks for its key. One look: the explained fact's tile (`InfoTile`
+ * `explain`, W-51) — shut, the name and one line; tapped, the whole text and its source.
+ */
+import { createContext, useContext, type ReactNode } from "react";
+import { InfoTile } from "./InfoTile";
+import { WORDS } from "./words";
+
+export type AboutText = { what: string; touches: string; source?: string };
+
+const Words = createContext<Readonly<Record<string, AboutText>>>({});
+
+export function AboutWords({
+  words,
+  children,
+}: {
+  words: Readonly<Record<string, AboutText>>;
+  children: ReactNode;
+}) {
+  return <Words.Provider value={words}>{children}</Words.Provider>;
+}
+
+/** The text of `<family>:<key>`, if the app gave one. */
+export function useAbout(of: string | undefined): AboutText | undefined {
+  const words = useContext(Words);
+  return of ? words[of] : undefined;
+}
+
+/** A thing's «cos'è · cosa tocca» as the explained fact's tile; nothing when it has no text. */
+export function AboutTile({
+  of,
+  title,
+  tone,
+}: {
+  of: string;
+  /** None when the text names it already («Vitamina C: …»). */
+  title?: string;
+  tone?: string;
+}) {
+  const a = useAbout(of);
+  if (!a) return null;
+  return (
+    <InfoTile
+      key={of}
+      {...(title ? { title } : {})}
+      text={a.what + " " + WORDS.touches + ": " + a.touches}
+      explain={{ ...(tone ? { tone } : {}), ...(a.source ? { source: a.source } : {}) }}
+    />
+  );
+}

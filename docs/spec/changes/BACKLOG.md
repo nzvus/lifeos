@@ -13,7 +13,7 @@ session and joins the older item on the same subject (`/triage`); `/triage tutto
 file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
-Nothing open (4 Dec).
+- **Q-319** *(a design he has not seen, rule 1; Rests on: the round's photos on his 30 Nov, `LIFEOS/review/2026-12-04/about/index.html` (`round.mjs`); heights from the DOM; the texts `src/i18n/about.ts`, keys read against `MICRO_GROUPS`, `MACRO_COLOR`, icons.json `foodGroups`)* The «cos'è» of gruppi and nutrients (Q-304 (a), Q-316 (a), stato task 6), one rule for every place: **a tap on a thing's tile shows its «cos'è» right under it, in the criterion's tile (Q-318); a hold still changes it.** Drawn in three places: (A) a pasto's «Nutrienti» with a macro picked — the panel starts with the macro's text (49 px shut, 97 whole at 360); (B) the micro label — a tap on «C» rings the row and puts «Vitamina C: …» under its line, across the label, no title (the text names it); (C) the Elenco cibo's «Gruppo» tile — the gruppo's text under the facts row. (a) **recommended**: take it as drawn; then the macros' kinds get the same in a round of their own · (b) the text always shown under the thing, no tap (more room, nothing hidden) · (c) something else, in your words. Named, with Claude's pick: nothing shows a tile can be tapped — pick: leave it (as Q-318); a gruppo has no colour, its strip is grey — pick: grey until the model gives gruppi a colour; `ui-check` not run on these pages yet — before the merge. **How to answer:** «Q-319 a» (or b, c) or «yc».
 
 ## Ready, in order
 

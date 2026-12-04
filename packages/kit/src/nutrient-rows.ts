@@ -98,7 +98,7 @@ export type NutrientsData = {
     groups: {
       name: string;
       items: {
-        /** Its field («vitD»), for changing it in place (his §224). */
+        /** Its field («vitD»): its «cos'è» (Q-304 (a)), and changed in place where a save is given (his §224). */
         key?: string;
         name: string;
         v: number;

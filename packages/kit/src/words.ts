@@ -4,6 +4,8 @@
  * test reads this file too, so no «Not» word of product.md §3 reaches a piece.
  */
 export const WORDS = {
+  /** An about text: before what it changes in the app («cosa tocca», Q-304 (a)). */
+  touches: "Conta in",
   /** The vitamins-and-minerals cell among the macros (his §174). */
   micro: "Micro",
   /** «Nutrienti» band: the side labels (his §174). */
