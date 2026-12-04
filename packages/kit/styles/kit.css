@@ -10468,11 +10468,15 @@ body > .k-page {
 }
 
 /* ---------- VIS-113: the voto element, one for every voto (W-41, round 17) ---------- */
-.k-voto {
+/* the voto's tile ground, also an explained fact's wherever it stands (Come valutiamo) */
+.k-voto,
+.k-infotile.explain {
   --vt:
     linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent), transparent 55%),
     color-mix(in srgb, var(--ink) 7%, transparent);
   --vs: inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.k-voto {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -10780,39 +10784,55 @@ body > .k-page {
 .k-voto-pts.dim {
   opacity: 0.5;
 }
-/* a criterion picked: its «Come valutiamo» in place, two lines, «?» a full-height strip (PAT-51) */
-.k-voto-why {
+/* an explained fact (InfoTile `explain`; Q-235 (a), W-51): the look approved on the voto's picked
+   criterion (W-41) — its colour a strip on the left, the title a line, the text one line; a tap
+   shows it whole in place, its source under it; «?» a full-height strip to «Come valutiamo» */
+.k-infotile.explain {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   align-items: stretch;
   overflow: hidden;
-  padding: 0 0 0 10px;
+  min-height: 0;
+  padding: 0 0 0 12px;
   border-radius: 8px;
   background: var(--vt);
   box-shadow:
-    inset 3px 0 0 var(--id),
+    inset 3px 0 0 var(--id, var(--muted)),
     var(--vs);
+  color: var(--ink);
 }
-.k-voto-why > .txt {
+.k-infotile.explain > .txt {
   flex: 1;
   min-width: 0;
-  padding: 8px 0;
-}
-.k-voto-why .hd {
+  display: flex;
+  flex-direction: column;
   margin: 0;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+.k-infotile.explain > button.txt {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.k-infotile.explain .hd {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--ink);
 }
-.k-voto-why .hd > span {
+.k-infotile.explain .hd > span {
   font-weight: 400;
   color: var(--muted);
+  /* cut by its line's «…» on purpose (the title's), not a spill */
+  text-overflow: ellipsis;
 }
-.k-voto-why .ln {
-  margin: 0;
+.k-infotile.explain .ln {
   font-size: 12px;
   line-height: 16px;
   color: var(--ink);
@@ -10822,7 +10842,24 @@ body > .k-page {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.k-voto-q {
+/* whole: every line of it and the title unclipped (his 3 Dec: «fino a mostrare il testo completo») */
+.k-infotile.explain.whole .hd {
+  white-space: normal;
+}
+.k-infotile.explain.whole .ln {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+.k-infotile.explain .ln:empty {
+  display: none;
+}
+.k-infotile.explain .src {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+.k-infoq {
   flex: 0 0 40px;
   width: 40px;
   min-width: 40px;
@@ -10833,6 +10870,14 @@ body > .k-page {
   border-radius: 0 8px 8px 0;
   font: 600 16px var(--font-body);
   text-decoration: none;
+}
+/* the criterion «?» led to, on «Come valutiamo»: under the page's band, lit a moment */
+.k-crit {
+  scroll-margin-top: 96px;
+  border-radius: 8px;
+}
+.k-crit:target {
+  box-shadow: 0 0 0 2px var(--ink);
 }
 .k-voto.planned .k-voto-strip,
 .k-voto.planned .k-voto-chart,
