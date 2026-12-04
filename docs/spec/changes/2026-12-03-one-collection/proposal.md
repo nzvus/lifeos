@@ -286,6 +286,18 @@ tile in the muted ink. **For the build:** one kit export for the shut row, so th
 `r2-marca-320.png`): A and C as drawn — slice 6 builds them. Undo: write (b) here before slice 6;
 after, `git revert` the slice.
 
+**Slice 6 part 1 built, 4 Dec** (branch `one-collection`): the round merged in; one kit export for the
+shut row — `SHUT_ROW` (density row, no rail, icon shut) and `ShutBox` (`ThingBox.tsx`): the Elenco's
+`FoodPlanBox`, `MealBox`, `ExercisePlanBox`, `RouteBox` sit at `SHUT_ROW`, the add draws `ShutBox`.
+Measured: the Elenco's cibi, pasti, esercizi, percorsi and the add at 360 before | after, 0 pixels
+differ (`LIFEOS/review/2026-12-04/slice6/pure-*.png`). **Q-296 (a)** built on `one-collection-q296`
+(the add reads his schede and esercizi, each the Elenco's row; chip «Allenamenti»; a tap starts the
+session — seen locally: «Pulley row» opened the gym, «serie 0 di 3»; photos `slice6/train-add-*.png`,
+`same-scheda-360.png`, `same-esercizio-360.png`), **not merged:** /oggi's reads ceiling (39) fails at
+41 on the empty account; on his data the add would read about 11 statements more (the esercizi and
+their values, the schede's parts and uses, 120 days of sets for each esercizio's voto). Left: that
+pick, then the rest of task 6.
+
 ## 8. Not in this change
 The rail (time), the charts' series, a voto's criteria, the forms (Q-178), the gym's screen
 (W-34), Andamento and Obiettivi's pinned series (step 9; they read the preferito once built).

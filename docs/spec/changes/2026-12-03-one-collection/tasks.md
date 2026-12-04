@@ -32,9 +32,16 @@
    the sort key that is on starts at the band's edge, half hidden.
 5. [ ] *(photos shown 3 Dec, proposal §11; waits for his word and Q-290)* **Stop B**: `Collection` in the Elenco's cibi, the add on Oggi, a pasto's righe and a riga's marca held (PAT-111), on his
    30 Nov, 390 · 360 · 320, before | after; his word.
-5b. [ ] *(his «yc ap» 4 Dec on Q-291, Q-292, Q-294 (a); proposal §13)* **Round W-60** drawn on
+5b. [x] *(his «yc ap» 4 Dec on Q-291, Q-292, Q-294 (a); proposal §13)* **Round W-60** drawn on
    `one-collection-round` (the add's rows with their voto, a pasto's search in the riga's cells, the
-   marca's confezione tiles); waits for his word and Q-295. Q-294's code with Q-293's migration.
-6. [ ] Every place swapped (`Find`, `AddTile`'s inside, the Elenco's head, `KinRows`, `MergeSheet`,
+   marca's confezione tiles). Round 1 refused (A, C), round 2 approved 4 Dec («yc»); merged into
+   `one-collection` 4 Dec. Q-294's code with Q-293's migration.
+6. [ ] **Part 1 done 4 Dec:** the round merged (stop B's swaps + round W-60 2); one kit shut row,
+   `SHUT_ROW` + `ShutBox` (`ThingBox.tsx`), used by the Elenco's boxes and the add — pure, 0 pixels
+   differ at 360 on the Elenco's cibi, pasti, esercizi, percorsi and the add; tests
+   `thing-box.test.tsx` (class for class), `features/add/shut-row.test.ts`. **Q-296 (a)** built on
+   branch `one-collection-q296` (not merged here): /oggi reads 41 > its ceiling 39 — waits for a
+   pick (proposal §13, «Slice 6 part 1»).
+   The rest: every place swapped (`Find`, `AddTile`'s inside, the Elenco's head, `KinRows`, `MergeSheet`,
    the composers, the gym's add); the 7 `<select>` (PAT-111); kept picks (`lists.<place>`); the dead copies deleted; Q-267 (a)'s
    sideways cap and `.k-xorpanel`; the lint rule and its baseline.
