@@ -157,6 +157,6 @@ stack takes the box's one gap (4), not the page's (12); a micro's whole line is 
 The macros' kinds (Q-319 (a)'s «then the kinds», round 4 Dec): a kind's whole cell in `MacroColumns`
 is its tap; the cell takes the micro line's ring and its text shows under the kinds' section, in the
 kind's shade (the kit asks `nutrient:<macro>_<kind>`, `ABOUT_FOR_KIT` names fibre's kinds both
-ways). Four texts rewritten to read after «Conta in:». Photos `LIFEOS/review/2026-12-04/kinds/` → Q-320.
+ways). Four texts rewritten to read after «Conta in:». Photos `LIFEOS/review/2026-12-04/kinds/` → **Q-320 (a), his «yc» 4 Dec**.
 
-## Questions — in BACKLOG «Needs your answer»: Q-303, Q-304 (Q-301 folded into Q-303), Q-320.
+## Questions — in BACKLOG «Needs your answer»: Q-303, Q-304 (Q-301 folded into Q-303).
