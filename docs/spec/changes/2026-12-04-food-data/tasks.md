@@ -20,7 +20,11 @@
    disusati cibi and leave with them. No structure for a case his data does not have (PRD-02);
    his delete list (W-65) removes them for real. Undo: a row's chip in `ChoiceList` (`collect`
    already sets apart). **Places:** none — nothing built, nothing taken off his screen.
-3. [ ] Stop B: his word on the photos (`LIFEOS/review/2026-12-04/disusati/q300.html`) and Q-310.
+3. [x] Stop B: his «Per il resto, ok. Your call» (W-78) → Q-310 (a), the chip as built.
+   **Places:** none more — task 1's.
+3b. [ ] W-78: «disusato» for every type of the Elenco (esercizi, schede, percorsi: their uses are
+   sessions and tragitti), «preferito» its twin, both thresholds in Impostazioni; the mark's round
+   first (Q-312).
 4. [ ] Q-302 (a), the code: a new riga and a pasto's new ingredient start on the marca ·
    confezione he used most (`foodTap` logs `productId: null` today, `core/things/log.ts` 164–182).
 5. [ ] Q-302 (a) with Q-311: one migration (the gaps, the receipts' prices), dry-run on his newest

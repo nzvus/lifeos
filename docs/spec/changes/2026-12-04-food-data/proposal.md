@@ -124,6 +124,45 @@ no receipt line but where the name says it («PATATE 4KG»): the receipts give p
 not the missing sizes. His page: `LIFEOS/review/2026-12-04/receipts/index.html`. Asked: Q-311.
 Product.md §4 «Receipt reading: not now» stands: this is one reading outside the app.
 
+## §3 W-78 — his answers on the receipts, and «preferiti» (4 Dec)
+- **W-78** *(his 4 Dec, chat, after the run's report; verbatim, whole)* «Allora, per quanto riguarda le righe con più di una risposta: / - Le uova, prendi quelle più costose. / - Il tonno, prendi quello al naturale, senza olio, della Lidl. / - Il cioccolato fondente, prendi quello al 50% tutto. / - Per quanto riguarda gli gnocchi, prendi quelli da 1 kg grossi che costano 1 euro. / - I filetti di merluzzo, cerca di minimizzare le voci nell'elenco, di eliminarle e di insomma, tanto. / - Per i savoia, allora, alle volte la Lidl fa le versioni XXL delle marche che ci sono già, quindi confezioni più grosse a prezzo un po' minore. E quindi vale per i savoia, vale alle volte per i macinati, per esempio, o per le carote. / - Carote senza peso, alle volte le prendo quasi sempre in confezioni già fatte. / - Macinato, fammi vedere. Sì, macinato. / - La Coca-Cola Zero senza caffeina, prendi quella più costosa, anche la Coca Zero normale. / - Il pesto, tendenzialmente quasi sempre sì, ogni tanto quando compro alla Lidl prendo quello della Lidl, ma dovrebbe essere uguale. / - La crema alle nocciole è quella di Esselunga che costa leggermente di meno di quella che si vende un po' ovunque invece, che non mi ricordo come si chiama. Quella della stessa marca di tre cioccolata, non mi ricordo, vabbè, lasciamo perdere. / - Gli altri cibi non nell'elenco, lasciali perdere. Per quanto riguarda i disusati, a questo punto aggiungiamo anche un'altra cosa simile che sono i preferiti, che sostanzialmente sono lo stesso ma all'opposto, e quello invece ha priorità rispetto alla visualizzazione dei filtri. I loro settaggi devono essere configurabili dalle impostazioni. E come lo facciamo? Magari mettiamo una piccola stella o un segnalibro su determinati elementi. Questo può applicarsi a tutto, cioè i disusati e i preferiti deve essere applicato a tutti gli oggetti nell'elenco, anche riguardo il corpo. Magari mettiamo tipo un segnalibro o una di quelle icone in alto a sinistra, in alto a destra, non lo so, dove lo faresti? Provami i vari design. Magari non necessariamente un segnalibro, però penso che vorrei una cosa che non occupi spazio, una cosa sopra il design attuale, non che crei altro ingombro. E come dovremmo pensarla? Credo ci sia nel backlog un riferimento a questa cosa già. Per il resto, ok. Your call.»
+  **Read as (Claude), the receipts' letters** (`matches.json` `ask`, the page's A–L):
+  A uova — the other egg lines are his «Uova»; its price is the dearest seen (2,49 €) ·
+  B tonno — the Lidl can «al naturale» is his tonno: its marca becomes «Lidl», price 1,49 € a can;
+  the can's drained grams are on no receipt: read from the label or Lidl's page with its source
+  before any write (PRD-22) · C cioccolato — every «CIOCC. FONDENTE» line is the **50 %**
+  (0,85 € newest; 1,29 € in August) · D gnocchi — the 1 kg ones at about 1 €: the 1,39 € line of
+  31 Aug writes no price · E merluzzo — no new confezione, the three lines dropped; fewer voci,
+  not more (the other merluzzo things join his delete list) · F passate — not answered: nothing
+  written · G, H carote, savoiardi, macinati — Lidl sells an **XXL** of a marca already there
+  (bigger, a little cheaper): a second confezione «XXL» of the same marca; «CAROTE» 1,19 € is the
+  1.250 g pack (same price as «CAROTE XXL 1250G»), «CAROTE SFUSE» stays per kg; the Savoiardi
+  XXL's grams from the label first · I macinato misto — yes, «carne italiana · 500 g» ·
+  J Coca-Cola — one «Coca-Cola Zero», with or without caffeine, at the dearest price seen ·
+  K pesto — yes: Esselunga's is the one he nearly always buys, a marca «Esselunga» of «Pesto
+  alla genovese» with Lidl's values («dovrebbe essere uguale») · L crema di nocciole — yes, it is
+  Esselunga's: the marca named, 4,69 € · the food not in his Elenco: left.
+  **«Per il resto, ok. Your call» → Q-310 (a), Q-311 (a)** (the chip first on the band, as built;
+  every recognized line a price with its day and shop, in Q-302 (a)'s one migration — still
+  dry-run first, still his «migrate v2»). Undo: write (b) or (c) in BACKLOG before the migration.
+  **Read as, the new ask:** (1) **preferiti** are the disusati's opposite — things he uses most —
+  and come **before** the filters in what a list shows; (2) both rules' settings (the thresholds)
+  are his to set in Impostazioni; (3) both apply to **every** object of the Elenco, Corpo too
+  (esercizi, schede, percorsi) — against Claude's pick in §1 («Esercizi, schede and percorsi
+  not»), which his word overrides; (4) a preferito carries a **mark on the thing** that takes no
+  room — a small star, a bookmark, an icon on a corner, over the look as it is; (5) «provami i
+  vari design». **Placed:** joins W-24 and Q-289 (a) (3 Dec: «one flag, the dock's pins made it;
+  first in «Adesso», a sort key «Preferiti» everywhere») and MOD-67 (`one-collection` delta: «WHEN
+  he holds a thing and taps «Preferito»… come first in «Adesso»») — there a preferito is **set by
+  him**; here he says «lo stesso ma all'opposto», so also **found by use**. Both can hold: one
+  mark, set by his hold or reached by use (asked: Q-312). Session 4 holds MOD-67's build; the
+  rule and its settings are this session's. **Formalized:** MOD-20's «disusato» gets its twin
+  «preferito» in the same file and constant (`core/catalog/disused.ts`), both for every catalog
+  type; a row's corner mark as a kit piece; the thresholds in Impostazioni. **A look he has not
+  seen:** the mark is drawn first as one round on his data — the Elenco's row of a cibo, a pasto,
+  an esercizio at 360, 6–8 families side by side (corner star, bookmark tab, a rim, a dot on the
+  icon, the name's weight…), each named after its source — then his word, then the build.
+
 ## Not in this change (yet)
 Q-302 (a) the gaps' migration (its own §, his «migrate v2»); the delete list (his numbers).
 
