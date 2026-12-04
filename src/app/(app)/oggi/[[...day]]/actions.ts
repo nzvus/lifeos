@@ -185,6 +185,8 @@ export async function setLineBrand(
   lineId: string,
   key: string,
   format: string | null,
+  /** Eaten cooked (FD-95): the cibo's cooked values. */
+  cooked = false,
 ): Promise<LineBrand | null> {
   const ids = key.split(":");
   if (
@@ -198,7 +200,14 @@ export async function setLineBrand(
   const { clock } = await ownerClock();
   const db = await getDb();
   const owner = await requireOwner();
-  const to = await lineOnBrand(db, owner, logicalDay(new Date(), clock), key, format);
+  const to = await lineOnBrand(
+    db,
+    owner,
+    logicalDay(new Date(), clock),
+    key,
+    format,
+    cooked === true,
+  );
   if (!to) return null;
   const was = await setEntryLineBrand(db, owner, id, lineId, to);
   if (!was) return null;

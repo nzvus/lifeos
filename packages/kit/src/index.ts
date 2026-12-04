@@ -19,7 +19,7 @@ export {
   type BoxEntry,
 } from "./Box";
 export { MealBox } from "./MealBox";
-export { ThingBox, type ThingBoxPlace } from "./ThingBox";
+export { ShutBox, SHUT_ROW, ThingBox, type ThingBoxPlace } from "./ThingBox";
 export {
   ActionRow,
   PlanBox,
@@ -33,7 +33,7 @@ export {
   type PlanVariant,
 } from "./PlanBox";
 export { ChipRow, type ChipItem } from "./ChipRow";
-export { VariantRow, type VariantTile } from "./VariantRow";
+export { VariantChip, VariantRow, type VariantTile } from "./VariantRow";
 export { FactRow, type Fact } from "./FactRow";
 export {
   Dock,
@@ -118,6 +118,36 @@ export {
 } from "./nutrient-rows";
 export { WORDS } from "./words";
 export { fold, find, matchScore, distance, usesAtHour, type Findable } from "./find";
+export {
+  collect,
+  compareOn,
+  matchOf,
+  capOf,
+  firstWay,
+  ADESSO,
+  USE,
+  NAME,
+  FAV,
+  SIDE_WINDOW,
+  SIDE_STEP,
+  type CollectionRow,
+  type Way,
+} from "./collection";
+export {
+  ChoiceList,
+  choiceRows,
+  CHOICE_SEARCH_FROM,
+  type ChoiceOption,
+  type ChoiceSort,
+} from "./ChoiceList";
+export {
+  Collection,
+  pickChip,
+  pickSort,
+  type CollectionItem,
+  type CollectionChip,
+  type CollectionPick,
+} from "./Collection";
 export { Find, type FindItem } from "./Find";
 export { TOAST_MS, toastReducer, type ToastData } from "./toast";
 export { Toast, useToast } from "./Toast";
@@ -173,3 +203,4 @@ export { Why } from "./Why";
 export { Unknown } from "./Unknown";
 export { TimeField } from "./TimeInput";
 export { ClockPicker, dialPick, parseClock, type ClockWords } from "./ClockPicker";
+export { brandTint } from "./brand-tint";

@@ -388,6 +388,32 @@ export function headValue(
  * crescente che decrescente»). Whatever the way: the name typed exactly comes first, a row with
  * no value for the key last, and equal rows go by name.
  */
+/** A list's pick before he taps: its type's first key, that key's first way, no chip on. */
+export const firstPick = (keys: readonly SortKey[]) => ({
+  sort: keys[0]! as string,
+  way: firstDir(keys[0]!),
+  chips: [] as string[],
+});
+
+/**
+ * The Elenco's rows for the one collection (MOD-66): searched by their name, what the line
+ * shows (marche, foods) and the names merged in; their number for each declared key.
+ */
+export function collectionRows<R extends SortRow & { key: string }, N>(
+  rows: readonly R[],
+  keys: readonly SortKey[],
+  nodeOf: (r: R) => N,
+) {
+  return rows.map((r) => ({
+    id: r.key,
+    name: r.name,
+    words: [r.sub ?? "", r.also ?? ""].filter(Boolean),
+    uses: r.uses,
+    values: Object.fromEntries(keys.map((k) => [k, sortValue(r, k)])),
+    node: nodeOf(r),
+  }));
+}
+
 export function listRows<R extends SortRow>(
   rows: readonly R[],
   query: string,

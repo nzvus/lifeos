@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ThingBox } from "./ThingBox";
+import { PlanBox } from "./PlanBox";
+import { SHUT_ROW, ShutBox, ThingBox } from "./ThingBox";
 
 const entry = {
   fam: "food",
@@ -47,5 +48,28 @@ describe("ThingBox (PAT-30: the row, open in place, the page are one Box)", () =
     expect(row.indexOf("NOVA")).toBeLessThan(row.indexOf("k-doorsep"));
     expect(row.indexOf("k-doorsep")).toBeLessThan(row.indexOf("Registra"));
     expect(html).toContain('class="k-doorbar"');
+  });
+});
+
+describe("ShutBox and SHUT_ROW (PAT-109, PAT-110 the rows: one shut row for the Elenco and the add)", () => {
+  const judged = {
+    fam: "food",
+    of: { kind: "meal" },
+    title: "Porridge proteico",
+    value: "448 kcal",
+    score: {
+      value: 70,
+      label: "buono",
+      parts: [{ key: "density", name: "Densità", score: 70, weight: 1 }],
+      missing: [],
+    },
+  };
+  // the classes a box draws, in order: what the eye sees (the title's button is the place's tap)
+  const classes = (html: string) =>
+    [...html.matchAll(/class="([^"]*)"/g)].map((m) => m[1]).join(" | ");
+  it("draws what the Elenco's PlanBox draws shut, class for class", () => {
+    const shut = renderToStaticMarkup(<ShutBox entry={judged} />);
+    const elenco = renderToStaticMarkup(<PlanBox {...SHUT_ROW} entry={judged} />);
+    expect(classes(shut)).toBe(classes(elenco));
   });
 });

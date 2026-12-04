@@ -3,20 +3,30 @@
  * «un'interfaccia universale per tutti i tipi… generalizzare e astrarre meglio»). Before it the
  * Elenco, the add and the dock each read and ranked the same things their own way (change
  * `2026-11-29-add` proposal §12). A thing is a catalog item (a cibo, an assunzione, a pasto
- * salvato, a scheda, a percorso) or a kind logged by itself (acqua, peso, sonno, passi); each
+ * salvato, a scheda, an esercizio, a percorso) or a kind logged by itself (acqua, peso, sonno, passi); each
  * carries the days and the minutes he logged it. «Adesso» ranks them for a minute of the day.
  * Pure.
  */
 import type { IsoDate } from "../engines/time";
 
 /** What it is, for the words and the glyph: the catalog's type, or a kind logged by itself. */
-export type ThingType = "food" | "intake" | "recipe" | "routine" | "route" | "kind";
+export type ThingType =
+  "food" | "intake" | "recipe" | "routine" | "exercise" | "route" | "kind";
 
 /** What can be a riga of a pasto: a cibo, or one taken at a dose (his §261; S5). Declared
  *  once, as `EATEN_KINDS` (MOD-02), never compared where it is used. */
 export const LINE_TYPES = ["food", "intake"] as const satisfies readonly ThingType[];
 export const isLine = (t: Pick<Thing, "type">) =>
   (LINE_TYPES as readonly ThingType[]).includes(t.type);
+
+/** What a tap starts as a session rather than logs (Q-296 (a)): a scheda, an esercizio; one
+ *  filter chip, «Allenamenti». Declared once, never compared where it is used (MOD-02). */
+export const TRAIN_TYPES = [
+  "routine",
+  "exercise",
+] as const satisfies readonly ThingType[];
+export const isTraining = (t: Pick<Thing, "type">) =>
+  (TRAIN_TYPES as readonly ThingType[]).includes(t.type);
 
 /**
  * One logging of a thing: its day and the local clock minute (0–1439); a kind logged by
@@ -109,6 +119,20 @@ export function rankNow<T extends Pick<Thing, "key" | "name" | "uses">>(
         a.t.name.localeCompare(b.t.name, "it"),
     )
     .map((x) => x.t);
+}
+
+/**
+ * A thing's facts for the one collection (MOD-66): its uses, its days near `minute` and at all,
+ * its place among his preferiti — what `rankNow` orders by, given to the kit's engine.
+ */
+export function thingFacts(
+  t: Pick<Thing, "key" | "uses">,
+  minute: number,
+  pins: readonly string[] = [],
+) {
+  const d = daysOf(t, minute);
+  const fav = pins.indexOf(t.key);
+  return { uses: t.uses.length, near: d.near, days: d.all, ...(fav >= 0 ? { fav } : {}) };
 }
 
 /** A kind's newest number in the window read: what one tap logs again (`logThing`). */

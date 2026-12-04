@@ -26,8 +26,11 @@ import {
   type BoxEntry,
   type NutrientsData,
   type PlanAction,
+  RowVoto,
+  type ChoiceOption,
+  brandTint,
 } from "@lifeos/kit";
-import { LINE_TYPES, rankNow, type Thing } from "@/core/things/things";
+import { LINE_TYPES, rankNow, thingFacts, type Thing } from "@/core/things/things";
 import { mealPlan } from "@/features/box/meal";
 import {
   grownField,
@@ -49,14 +52,26 @@ import { STATUS_LABEL, type Status } from "./filter";
 import { stepServings, typedServings } from "./servings";
 
 /** Each cibo's marche and their packs, by cibo id (Q-238 (a)): a line's drop-down. */
+type Score = NonNullable<BoxEntry["score"]>;
+
 export type Brands = Readonly<
   Record<
     string,
-    readonly {
-      id: string;
-      name: string;
-      packs: readonly { id: string; name: string }[];
-    }[]
+    {
+      /**
+       * The cibo has its values cooked (FD-95): each choice offered cooked too, with the cibo's
+       * cooked voto and its cooked/raw weight ratio, when known.
+       */
+      cooked?: { ratio?: number; score?: Score };
+      marche: readonly {
+        id: string;
+        name: string;
+        /** Its voto per 100 kcal, as its box in the Elenco (Q-292 (a)). */
+        score?: NonNullable<BoxEntry["score"]>;
+        /** Each confezione with its price in cents and its size, when known. */
+        packs: readonly { id: string; name: string; cents?: number; size?: number }[];
+      }[];
+    }
   >
 >;
 
@@ -163,6 +178,7 @@ export function EntryRow({
     name: string,
     key: string,
     format: string | null,
+    cooked: boolean,
     label: string,
   ) => Promise<string | null>;
 }) {
@@ -172,21 +188,72 @@ export function EntryRow({
   // «product|pack», none for «Nessuna marca»; only this voce's line changes
   const brandChoice = (l: Details["lines"][number]): Partial<IngredientRow> => {
     const e = l.edit;
-    const ms = e?.item ? (brands[e.item] ?? []) : [];
-    if (!e?.item || !onBrand || ms.length === 0) return {};
+    const b = e?.item ? brands[e.item] : undefined;
+    const ms = b?.marche ?? [];
+    if (!e?.item || !onBrand || (ms.length === 0 && !b?.cooked)) return {};
     const cibo = e.item;
-    const pick = (p: string | null, f: string | null) => (p ?? "") + "|" + (f ?? "");
-    const options = [
-      { value: pick(null, null), label: food.meal.ingredients.noBrand },
+    // «product|pack|c», «c» when eaten cooked (FD-95)
+    const pick = (p: string | null, f: string | null, c = false) =>
+      (p ?? "") + "|" + (f ?? "") + "|" + (c ? "c" : "");
+    const value = pick(e.product, e.pack, e.cooked === true);
+    const per = e.unit === "ml" ? "l" : "kg";
+    // one tile, and its cooked twin when the cibo has its values cooked (FD-95): «Cotto ·» first
+    // (a cut name still shows it), the cibo's cooked voto, its € a kg over the cooked/raw weight (none without it)
+    const tile = (
+      p: string | null,
+      f: string | null,
+      label: string,
+      tint: string,
+      score: Score | undefined,
+      cents?: number,
+      perKg: number | null = null,
+    ): ChoiceOption[] =>
+      [false, ...(b?.cooked ? [true] : [])].map((c) => {
+        const kg = !c
+          ? perKg
+          : perKg !== null && b?.cooked?.ratio
+            ? perKg / b.cooked.ratio
+            : null;
+        const voto = c ? b?.cooked?.score : score;
+        const sub = [
+          ...(cents ? [F.num(cents / 100, "€")] : []),
+          ...(kg === null ? [] : [F.num(kg, "€") + "/" + per]),
+        ].join(" · ");
+        return {
+          value: pick(p, f, c),
+          label: c ? food.meal.ingredients.cooked + " · " + label : label,
+          tint,
+          ...(sub ? { sub } : {}),
+          ...(voto ? { score: voto } : {}),
+          ...(f ? { values: { perKg: kg, voto: voto?.value ?? null } } : {}),
+        };
+      });
+    // Q-292 (a): only marca · confezione, each the Elenco's own tile (its marca's colour, a
+    // lighter shade per confezione, the order of the marche's ids as there) with its price and its
+    // marca's voto; a bare marca only where it is this riga's own (proposal §13)
+    const order = ms.map((m) => m.id).sort();
+    const options: ChoiceOption[] = [
+      // the cibo's own values: the same tile, no marca's colour
+      ...tile(null, null, food.meal.ingredients.noBrand, "var(--muted)", undefined),
       ...ms.flatMap((m) => [
-        { value: pick(m.id, null), label: m.name },
-        ...m.packs.map((k) => ({
-          value: pick(m.id, k.id),
-          label: m.name + " · " + k.name,
-        })),
+        ...tile(m.id, null, m.name, brandTint(order.indexOf(m.id)), m.score).filter(
+          (o) => o.value === value,
+        ),
+        // the size first: a cut name still tells two confezioni apart; € a kg (or a l): cents
+        // per gram × 1000 / 100
+        ...m.packs.flatMap((k) =>
+          tile(
+            m.id,
+            k.id,
+            k.name + " · " + m.name,
+            brandTint(order.indexOf(m.id), "confezione"),
+            m.score,
+            k.cents,
+            k.cents && k.size ? (k.cents * 10) / k.size : null,
+          ),
+        ),
       ]),
     ];
-    const value = pick(e.product, e.pack);
     return {
       meta:
         options.find((o) => o.value === value)?.label ?? food.meal.ingredients.noBrand,
@@ -194,10 +261,21 @@ export function EntryRow({
         label: food.meal.ingredients.brand(l.label),
         value,
         options,
+        sorts: [
+          { key: "voto", label: food.meal.ingredients.brandSorts.voto },
+          { key: "perKg", label: food.meal.ingredients.brandSorts.perKg, way: "up" },
+        ],
         save: (v) => {
-          const [p, f] = v.split("|");
+          const [p, f, c] = v.split("|");
           const label = options.find((o) => o.value === v)?.label ?? "";
-          return onBrand(e.id, l.label, p ? cibo + ":" + p : cibo, f || null, label);
+          return onBrand(
+            e.id,
+            l.label,
+            p ? cibo + ":" + p : cibo,
+            f || null,
+            c === "c",
+            label,
+          );
         },
       },
     };
@@ -529,20 +607,39 @@ export function EntryRow({
                                 id: t.key,
                                 name: t.name,
                                 type: t.type,
+                                ...thingFacts(
+                                  t,
+                                  rankAt ??
+                                    new Date().getHours() * 60 + new Date().getMinutes(),
+                                ),
                                 thing: t,
                                 // the riga's own row, not a box in the box (VIS-04): Q-272 (a)
                                 node: (
-                                  <span className="k-findrow">
-                                    <span className="k-title">{t.name}</span>
-                                    {t.entry.value && (
-                                      <span className="k-meta">{t.entry.value}</span>
-                                    )}
+                                  // the riga's own cells (Q-291 (a), Q-272 (a)): name · what a tap
+                                  // adds · voto, as the riga it becomes — no box in the box
+                                  <span className="k-itable voted" role="table">
+                                    <span className="k-irow" role="row">
+                                      <span className="k-iname" role="cell">
+                                        <span className="k-clip">{t.name}</span>
+                                      </span>
+                                      <span className="k-iqty" role="cell">
+                                        <span className="k-iamount fixed">
+                                          {t.entry.value ?? ""}
+                                        </span>
+                                      </span>
+                                      <span className="k-ivoto" role="cell">
+                                        {t.entry.score && (
+                                          <RowVoto score={t.entry.score} />
+                                        )}
+                                      </span>
+                                    </span>
                                   </span>
                                 ),
                               }))}
                               types={LINE_TYPES.filter((k) =>
                                 cibi.some((t) => t.type === k),
                               ).map((k) => ({ key: k, label: addWords.types[k] }))}
+                              sorts={add.sorts}
                               onPick={(r) => {
                                 setAdding(false);
                                 onAddLine(r.thing.id, r.name);

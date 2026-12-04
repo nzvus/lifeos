@@ -172,6 +172,10 @@ export const food = {
       /** A line's marca held (his §311, Q-51 (a)): its field's name, and «none». */
       brand: (name: string) => "Marca di " + name,
       noBrand: "Nessuna marca",
+      /** A choice eaten cooked (FD-95): first, so a cut name still shows it, «Cotto · 800 g · Lidl». */
+      cooked: "Cotto",
+      /** The marca drop-down's band (Q-292 (a)). */
+      brandSorts: { perKg: "€/kg", voto: "Voto" },
     },
     // Kinship rows (PAT-103, his §157).
     kin: {

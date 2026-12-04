@@ -54,7 +54,8 @@ import { dayReadings, withStep } from "@/features/day/readings";
 import { takenOn } from "@/core/food/taken";
 import { startGym } from "../palestra/actions";
 import {
-  readGoals,
+  inForce,
+  readGoalRows,
   readNumberFields,
   readSpans,
   SLEEP_KINDS,
@@ -68,12 +69,7 @@ import { planRows } from "./plan-rows";
 import { readDayDock } from "./dock-data";
 import { skipStep } from "./[[...day]]/plan-actions";
 import { readExercises, readRoutines } from "@/core/training";
-import {
-  readFoodChoices,
-  readFoodEstimates,
-  readPacks,
-  type Pack,
-} from "@/core/food/catalog";
+import { readFoodChoices, readFoodEstimates } from "@/core/food/catalog";
 import { dayByMeal, foodIds, mealL0 } from "@/features/day/nutrients";
 import {
   dayScore,
@@ -115,6 +111,8 @@ import { details, hasDetails } from "@/features/day/details";
 import { isRunning, present, servingsOf } from "@/features/day/present";
 import { readSessionViews } from "@/features/training/session-score";
 import { DayView } from "@/features/day/DayView";
+import { readDayBrands } from "./day-brands";
+import { withKindVoti } from "./add-voti";
 import {
   addWater,
   setDrinkMl,
@@ -187,19 +185,21 @@ export async function DayPage({
   const scored = week.filter((d) => d <= today);
   // The viewed week's automatic targets, made on its first open (core/energy, dossiers/targets.md).
   // Today's Piano written as previsti on its first read (PL-40): never a day to come or gone.
+  // His goal rows read once, for the week's targets, each day's and the weigh-in's (PRD-31).
   if (date === today) await writeDayPlan(db, owner, today, clock);
+  const goalRows = readGoalRows(db, owner);
   // From 13 days before too, in the same read: the day card's cost grown (Q-241 (a), PRD-31)
   const [wide, micros, plans, , closed] = await Promise.all([
     loadDays(db, owner, [week[0]!, addDays(date, -13)].sort()[0]!, to, known),
     readMicroTargets(db, owner, date),
     readDayPlans(db, owner, week[0]!, week[6]!, today),
-    date <= today ? ensureWeekTargets(db, owner, date, clock) : null,
+    date <= today ? ensureWeekTargets(db, owner, date, clock, goalRows) : null,
     date <= today ? readClosure(db, owner, date) : null,
   ]);
   // Each day's targets: its own decision, else the week's with the food goals (PL-61); the
   // week in one read, not one per day (Q-266 (b): 14 statements were 2)
-  const shown = [...scored, date].sort();
-  const dayTargets = await readRangeTargets(db, owner, shown[0]!, shown.at(-1)!);
+  const span = [...scored, date].sort();
+  const dayTargets = await readRangeTargets(db, owner, span[0]!, span.at(-1)!, goalRows);
   const days = wide.filter((d) => d.day >= week[0]!);
   const day = days.find((d) => d.day === date)!;
   const targets = dayTargets.get(date) ?? null;
@@ -232,7 +232,7 @@ export async function DayPage({
       to,
     ),
     // The goal's line under the day box needs it on every day up to today.
-    weighed || date <= today ? readGoals(db, owner, date) : null,
+    weighed || date <= today ? goalRows.then((rows) => inForce(rows, date)) : null,
     // From 14 days before the day too: his usual bedtime (FOOD-40).
     readSpans(
       db,
@@ -515,6 +515,8 @@ export async function DayPage({
   const untimed = day.untimed.filter(notWater).map(row);
   const drinks = items.filter((i) => i.kind.key === "water" && i.status === "done");
   const lastDrink = Math.max(-1, ...drinks.map((i) => i.minute ?? -1));
+  // what the day judges its righe with: the add and the marche judged the same (Q-291 (a))
+  const judge = { targets, micros, estimates: kinds, valueRef, weights: known.weights };
   // the dock (PAT-99) and the add it is, shut (Q-265 (a)); what is done for the day leaves it
   const {
     dock,
@@ -523,22 +525,18 @@ export async function DayPage({
     whole: dockWhole,
     adds,
     cibi,
-  } = await readDayDock(db, owner, { today, date, food, area, choices });
+  } = await readDayDock(db, owner, {
+    today,
+    date,
+    food,
+    area,
+    choices,
+    judge,
+  });
+  // a kind's row in the add: the voto its shut box shows on the day (Q-291 (a))
+  adds.things = withKindVoti(adds.things, items, sctx);
   // the marche and packs of the cibi on this day's lines: each line's drop-down (Q-238 (a))
-  const onDay = new Set(items.flatMap((i) => i.lines.flatMap((l) => l.itemId ?? [])));
-  const marche = choices.filter((c) => c.productId && c.foodId && onDay.has(c.foodId));
-  const packs =
-    marche.length > 0 ? await readPacks(db, owner) : new Map<string, Pack[]>();
-  const brands: Record<
-    string,
-    { id: string; name: string; packs: { id: string; name: string }[] }[]
-  > = {};
-  for (const c of marche)
-    (brands[c.foodId!] ??= []).push({
-      id: c.productId!,
-      name: c.brand ?? c.name,
-      packs: (packs.get(c.productId!) ?? []).map((k) => ({ id: k.id, name: k.name })),
-    });
+  const brands = await readDayBrands(db, owner, date, items, choices, judge);
   // the water's value is its instrument, grown into the week's glasses when open (§276)
   const waterAt =
     date <= today && food

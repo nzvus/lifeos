@@ -6,9 +6,10 @@
  * +, the cell never widens); Enter or leaving saves, Esc puts it back. A row swiped left is taken
  * out. The first row adds one. The kit knows no type (PAT-81): rows, words and callbacks.
  */
-import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { CriteriaData } from "./Voto";
 import { RowVoto } from "./Box";
+import { ChoiceList, type ChoiceOption, type ChoiceSort } from "./ChoiceList";
 import { ChoiceHold } from "./FactRow";
 import { Glyph } from "./Glyph";
 import { PRICE_LIT, usePartLight } from "./part-light";
@@ -21,9 +22,13 @@ export type IngredientRow = {
   /** Its marca changed by a hold on it (his §311, Q-51 (a)): the drop-down of its cibo's marche. */
   metaChoose?: {
     value: string;
-    options: readonly { value: string; label: string }[];
+    options: readonly ChoiceOption[];
+    /** The drop-down's own band (Q-292 (a): €/kg, voto). */
+    sorts?: readonly ChoiceSort[];
     save: (value: string) => Promise<string | null>;
     label: string;
+    /** Already open (the gallery's held state). */
+    open?: boolean;
   };
   /** Its amount as shown («120 g»), its number and unit for the field. */
   amount: string;
@@ -161,6 +166,9 @@ function Row({
   words: Words;
 }) {
   const [dx, setDx] = useState(0);
+  // its marca's drop-down open under the whole riga (PAT-111), never inside its name cell
+  const [choosing, setChoosing] = useState(!!r.metaChoose?.open);
+  const shut = useCallback(() => setChoosing(false), []);
   // where the finger landed, and the axis once it is clear: a scroll never moves the row (his §241 (b))
   const start = useRef<Drag | null>(null);
   const commit = (raw: string) => {
@@ -176,116 +184,130 @@ function Row({
     : shareBackground(r.shares);
   const style: CSSProperties = dx ? { transform: `translateX(${dx}px)` } : {};
   return (
-    <div className={"k-iswipe" + (lit ? " lit" : "")} role="row">
-      {r.editable && (
-        <span className="k-iunder" aria-hidden="true">
-          {words.remove}
-        </span>
-      )}
-      <div
-        className={"k-irow" + (r.href ? " go" : "")}
-        style={style}
-        onPointerDown={(e) => {
-          if (r.editable && !editing) {
-            start.current = { x: e.clientX, y: e.clientY, axis: null };
-            // a row's swipe is its own: never the voce's around it (on the day, his §261)
-            e.stopPropagation();
-          }
-        }}
-        onPointerMove={(e) => {
-          if (start.current) e.stopPropagation();
-          const x = dragShift(start.current, e);
-          if (x !== null) setDx(x);
-        }}
-        onPointerUp={(e) => {
-          if (start.current) e.stopPropagation();
-          if (start.current?.axis === "h" && dx < -72) onRemove();
-          start.current = null;
-          setDx(0);
-        }}
-        onPointerCancel={() => {
-          start.current = null;
-          setDx(0);
-        }}
-      >
-        <span
-          // a marca under the name, a second small line (Q-262 (a), rule 04): both read whole
-          className={"k-iname" + (r.meta ? " two" : "")}
-          role="cell"
-          aria-pressed={lit}
-          onClick={onLight}
-          {...(bg ? { style: { background: bg } } : {})}
-        >
-          <span className="k-clip">{r.name}</span>
-          {r.meta &&
-            (r.metaChoose ? (
-              <ChoiceHold
-                label={r.metaChoose.label}
-                shown={r.meta}
-                choose={r.metaChoose}
-                face="k-meta k-clip"
-              />
-            ) : (
-              <span className="k-meta k-clip">{r.meta}</span>
-            ))}
-        </span>
-        <span className="k-iqty" role="cell">
-          {editing ? (
-            <input
-              className="k-iinput"
-              type="text"
-              inputMode="decimal"
-              aria-label={words.edit(r.name)}
-              defaultValue={String(r.value).replace(".", ",")}
-              autoFocus
-              // only the typing cursor, at the end (his §174: «la barretta di default»)
-              onFocus={(e) => {
-                const n = e.currentTarget.value.length;
-                e.currentTarget.setSelectionRange(n, n);
-              }}
-              onBlur={(e) => commit(e.currentTarget.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") commit(e.currentTarget.value);
-                if (e.key === "Escape") onEdit(false);
-              }}
-            />
-          ) : r.editable ? (
-            <button
-              type="button"
-              className="k-iamount"
-              aria-label={words.edit(r.name)}
-              onClick={() => onEdit(true)}
-            >
-              {r.amount}
-            </button>
-          ) : (
-            <span className="k-iamount fixed">{r.amount}</span>
-          )}
-        </span>
-        {r.score && !r.href && (
-          <span className="k-ivoto" role="cell">
-            <RowVoto score={r.score} />
+    <>
+      <div className={"k-iswipe" + (lit ? " lit" : "")} role="row">
+        {r.editable && (
+          <span className="k-iunder" aria-hidden="true">
+            {words.remove}
           </span>
         )}
-        {r.href && (
-          <a
-            className="k-igo"
-            role="cell"
-            href={r.href}
-            aria-label={
-              (words.open ? words.open(r.name) : "Apri " + r.name) +
-              (r.score?.value != null ? ", voto " + r.score.value : "")
+        <div
+          className={"k-irow" + (r.href ? " go" : "")}
+          style={style}
+          onPointerDown={(e) => {
+            if (r.editable && !editing) {
+              start.current = { x: e.clientX, y: e.clientY, axis: null };
+              // a row's swipe is its own: never the voce's around it (on the day, his §261)
+              e.stopPropagation();
             }
+          }}
+          onPointerMove={(e) => {
+            if (start.current) e.stopPropagation();
+            const x = dragShift(start.current, e);
+            if (x !== null) setDx(x);
+          }}
+          onPointerUp={(e) => {
+            if (start.current) e.stopPropagation();
+            if (start.current?.axis === "h" && dx < -72) onRemove();
+            start.current = null;
+            setDx(0);
+          }}
+          onPointerCancel={() => {
+            start.current = null;
+            setDx(0);
+          }}
+        >
+          <span
+            // a marca under the name, a second small line (Q-262 (a), rule 04): both read whole
+            className={"k-iname" + (r.meta ? " two" : "")}
+            role="cell"
+            aria-pressed={lit}
+            onClick={onLight}
+            {...(bg ? { style: { background: bg } } : {})}
           >
-            {/* its cibo's voto on the tile that opens it (Q-184 (a)): three columns kept at 320 */}
-            {r.score ? (
-              <RowVoto score={r.score} />
+            <span className="k-clip">{r.name}</span>
+            {r.meta &&
+              (r.metaChoose ? (
+                <ChoiceHold
+                  label={r.metaChoose.label}
+                  shown={r.meta}
+                  choose={r.metaChoose}
+                  face="k-meta k-clip"
+                  onOpen={() => setChoosing(true)}
+                />
+              ) : (
+                <span className="k-meta k-clip">{r.meta}</span>
+              ))}
+          </span>
+          <span className="k-iqty" role="cell">
+            {editing ? (
+              <input
+                className="k-iinput"
+                type="text"
+                inputMode="decimal"
+                aria-label={words.edit(r.name)}
+                defaultValue={String(r.value).replace(".", ",")}
+                autoFocus
+                // only the typing cursor, at the end (his §174: «la barretta di default»)
+                onFocus={(e) => {
+                  const n = e.currentTarget.value.length;
+                  e.currentTarget.setSelectionRange(n, n);
+                }}
+                onBlur={(e) => commit(e.currentTarget.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") commit(e.currentTarget.value);
+                  if (e.key === "Escape") onEdit(false);
+                }}
+              />
+            ) : r.editable ? (
+              <button
+                type="button"
+                className="k-iamount"
+                aria-label={words.edit(r.name)}
+                onClick={() => onEdit(true)}
+              >
+                {r.amount}
+              </button>
             ) : (
-              <Glyph of={{ place: "libreria" }} decorative />
+              <span className="k-iamount fixed">{r.amount}</span>
             )}
-          </a>
-        )}
+          </span>
+          {r.score && !r.href && (
+            <span className="k-ivoto" role="cell">
+              <RowVoto score={r.score} />
+            </span>
+          )}
+          {r.href && (
+            <a
+              className="k-igo"
+              role="cell"
+              href={r.href}
+              aria-label={
+                (words.open ? words.open(r.name) : "Apri " + r.name) +
+                (r.score?.value != null ? ", voto " + r.score.value : "")
+              }
+            >
+              {/* its cibo's voto on the tile that opens it (Q-184 (a)): three columns kept at 320 */}
+              {r.score ? (
+                <RowVoto score={r.score} />
+              ) : (
+                <Glyph of={{ place: "libreria" }} decorative />
+              )}
+            </a>
+          )}
+        </div>
       </div>
-    </div>
+      {/* under the riga, outside its swipe: the «Togli» underlay stays the row's height */}
+      {choosing && r.metaChoose && (
+        <ChoiceList
+          label={r.metaChoose.label}
+          value={r.metaChoose.value}
+          options={r.metaChoose.options}
+          save={r.metaChoose.save}
+          {...(r.metaChoose.sorts ? { sorts: r.metaChoose.sorts } : {})}
+          onShut={shut}
+        />
+      )}
+    </>
   );
 }

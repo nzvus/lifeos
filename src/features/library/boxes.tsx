@@ -23,6 +23,8 @@ import {
   type PlanAction,
   type PlanHalves,
   energyStrip,
+  brandTint,
+  SHUT_ROW,
 } from "@lifeos/kit";
 import { planBox, type At } from "@/features/box/plan";
 import { useCodeBand, type BarcodeAnswer } from "./code-band";
@@ -38,18 +40,6 @@ type Used = NonNullable<FoodView["food"]["usedIn"]>;
 const bySlot = (fs: Fact[]): At<Fact>[] =>
   fs.map((f) => ({ ...f, slot: f.key.split(":")[0]! }));
 const W = foodWords.brands;
-
-/**
- * A marca's colour (his 30 Nov «ogni marca ha un colore diverso e ogni confezione è una
- * gradazione»): the cibo's marche in the order of their ids take the hues far from the macros'
- * (pink, gold, blue, green) and herb's — coral, cyan, violet — at the identity lightness
- * (VIS-105), so two marche of one cibo never share one; a confezione a lighter shade.
- */
-const BRAND_HUES = [30, 200, 295] as const;
-function brandTint(n: number, shade: "marca" | "confezione" = "marca"): string {
-  const hue = BRAND_HUES[n % BRAND_HUES.length]!;
-  return shade === "marca" ? `oklch(0.78 0.112 ${hue})` : `oklch(0.88 0.06 ${hue})`;
-}
 
 /**
  * Its other values as tiles (his §217–§218: all shown, each label value edited in place): the
@@ -583,8 +573,7 @@ export function FoodPlanBox({
   }
   return (
     <PlanBox
-      density="row"
-      lead="shut"
+      {...SHUT_ROW}
       {...(startOpen ? { startOpen } : {})}
       {...(onRename ? { onRename } : {})}
       // shut, the pasto's strip per 100 g: the macros split by kind (his §236)

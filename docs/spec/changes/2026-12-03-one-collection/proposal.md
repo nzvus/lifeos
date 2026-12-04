@@ -154,6 +154,205 @@ phone, with no read (PAT-40: «a tap asks the server nothing»).
   change (W-24 at step 9, as placed on 29 Nov) · (c) a filter chip «Preferiti» instead of a key.
 **How to answer:** «Q-286 a, Q-287 a, …» or «yc» (takes every (a)).
 
+## 9. His word on stop A (3 Dec, «yc» after «Ricapitolami… a cosa serve questo studio»)
+Takes every (a): **Q-286 (a)** one kit `Collection`, one band (filters, then sort keys) — the
+direction only: the look is his at stop B, photos in ≥ 3 places before any swap; **Q-287 (a)** one
+engine, the kit's matcher everywhere (the Elenco too), one «Adesso» ± 90 min, the dead copies
+deleted; **Q-288 (a)** sort and filter chips kept per collection in his settings, search and «+10»
+fresh; **Q-289 (a)** one «preferito» per thing. Undo: write (b) or (c) under this line before the
+slice that builds it; after it, `git revert` that slice.
+
+**Decided by Claude while writing the delta (cheap; undo by writing the other here):**
+- *Where the engine lives:* the kit, not `core/` — ADR-0002 lets the kit be used by every layer
+  but core, and the matcher is the kit's (`find.ts`). So `packages/kit/src/collection.ts` (pure,
+  knows no type: match, filter, order, cap over rows that carry their facts) and `core/` gives
+  each thing its facts (uses, days near now, preferito, its numbers) — `core/things` as today.
+  The proposal's «`core/collection`» (§6 B) reads «kit `collection.ts` + `core/things`».
+- *Preferiti and the dock (Q-289):* the preferiti are one list in his settings' prefs (`fav`, no
+  migration); every thing in the dock is a preferito, but a preferito is not put in the dock —
+  the dock keeps its own rule (PAT-99: what is worth a tap today). So the dock does not grow.
+- *Kept per collection (Q-288):* prefs key `lists.<place>` = { sort, way, chips }; a place that
+  never had one opens on its preset.
+
+## 10. His words, 3 Dec (chat, while the delta was written; verbatim, whole)
+«Magari si può applicare lo stesso anche ai dropdown che si creano quando selezioni le marche nei
+pasti. Vorrei che fossero nello stile dell'app, non renderizzati a caso con librerie standard.»
+**Read as (Claude):** a choice is a small collection: no system drop-down anywhere; the options
+are the app's chips, in place. **Counted (grep `<select`, 3 Dec):** 7 native drop-downs — kit
+`FactRow` `ChoiceHold` (a held tile: a riga's marca in a pasto, `IngredientTable` `metaChoose` from
+`EntryRow` and `MealIngredients`; an esercizio's, a percorso's and the gym's choices, a ciclo's
+step), kit `Field` (every `ObjectForm` choice), kit `Recurrence`, `LinePicks` (the composer's
+marca), `MovementForm`, `TrackerForm`, Profilo. Against nothing: PAT-42 «never a drop-down», rule 05
+«no pop-up». **Decided by Claude** (it follows Q-286 (a), his look at stop B): PAT-111 in the delta.
+**Conflict found and settled (3 Dec):** VIS-85, his 15 Nov «tendine per scelte che si possono
+espandere», «never a row of chips that breaks the layout» — so not chips: the kit's own drop-down,
+a column of the app's tiles opened in place under the field (10, «+10», search past 10). Both his
+words kept: a drop-down (15 Nov), in the app's style (3 Dec). Undo: write «keep the system list» here.
+
+## 11. Stop B (3 Dec, his «go»): the four places on his 30 Nov
+Built on branch `one-collection-stopb` (shown, not merged): the Elenco's list, the add on Oggi and
+in a pasto's righe on `Collection`; a riga's marca held opens `ChoiceList` under the riga. Photos
+before | after at 390 · 360 · 320: `LIFEOS/review/2026-12-03/slice4/index.html`. Seen: «brocoli»
+finds «Broccoli surgelati» (before: nothing); the add's «Adesso» order the same row for row; the
+marca's tiles 44 px, the current marked. Fixed before showing: the list was inside the riga's
+swipe (the «Togli» underlay would span it). Not a defect: a «saltato» pasto is faded whole, its
+drop-down too. Asked: **Q-290** (BACKLOG) — with filters first the key on is off the band at 360.
+
+**His «yc», 3 Dec, on stop B → Q-290 (a)** (the sort keys first on the band, a thin line, then the
+filter chips) and the four places as drawn (head, band, drop-down under the riga). Undo: write (b)
+or (c) here before slice 6; after it, `git revert` the slice. The rows' look is not in it: §12.
+
+## 12. His words after stop B (3 Dec, chat, with his «yc»; verbatim, whole) — W-60
+«Ma perché darai la possibilità di selezionare anche marche senza confezioni? Non dovremmo non farlo. Tu dici perché magari alcune marche non hanno necessariamente confezioni. Magari questo non dovremmo permetterlo, o sbaglio? Tutte le marche hanno delle confezioni, o no? E in questo caso ti direi nel database di riempire. Se non hai idea vai un po' a caso con valori standard e metti dei prezzi eccetera. Ecco, vorrei che però cioè nelle ricerche, tipo quando si ricercano esercizi nella barra del giorno, esercizi, pasti, ingredienti, sessioni, perché non far usare le stesse tile che sono nell'elenco, ovvero con icona, nome, voto? Cose così, cioè magari per i pasti anche la tile delle calorie per 100 grammi, perché no? Cioè come quando selezioni calorie dall'elenco per il filtro. Una cosa del genere. Poi sì, ovviamente ci sono Ecco, magari tipo per le altre cose tipo sonno, passi, mostri il voto dell'andamento, quello che comparirebbe del Non lo so, sempre la tile di voto che compare a destra quando le tile dei tipi sono minimizzate, no? Quello intendo. E lo stesso dovrebbe accadere penso nella ricerca all'interno delle tile delle timeline, tipo quando aggiungo degli ingredienti e li cerco. Perché non far apparire le tile allo stesso modo? Sempre con lo stesso stile, no? E lo stesso vale anche per le confezioni, le marche. Cioè ogni confezione ha un suo voto, no? Perché non far apparire la cosa del voto e anche il prezzo? Perché non far apparire quelle insieme al nome e tailificarle con lo stesso design, magari uno simile, o magari usando i colori di quella marca, di quella confezione in quel prodotto? Insomma cose così, no? Perché non si riprendono e uniformano queste cose in questo modo? Che altro? Che altro ti verrebbe in mente a proposito?»
+**Read as (Claude):** (1) a thing's row is one, the Elenco's, in every search (the add on Oggi, a
+pasto's righe, the gym's add): icon · name · the number of the key on (kcal per 100 g on «Kcal») ·
+voto; a kind (sonno, passi, acqua) shows the voto its shut box shows on Oggi. (2) A marca is chosen
+with its confezione: no bare marca in the drop-down, and each confezione a tile of the same look,
+with its voto and its price. (3) Every marca gets its confezione, the missing ones filled in his
+data. (4) «Che altro?»: answered in the reply and in Q-291…Q-293.
+**Counted on his 30 Nov export (`lifeos-2026-11-30-2046.json`, live rows):** 102 marche, 94 with ≥ 1 confezione; the 8 without are all «Cotti» (5), «Cotte» (2), «Cotta» (1) — the cooked state of 9 cibi saved as a marca, not a brand (3 righe use one). 15 marche are named «marca non indicata». 97 confezioni: 8 with no price, 3 with no size (named «confezione»), 64 with a `shape`, 18 with a barcode. 1 764 righe have a marca; **688 have a marca and no confezione**: 626 of them a marca with exactly one confezione, 62 a marca with two or more. Rows today: the add on Oggi draws the closed `Box` (icon · name · what a tap logs), no voto; a pasto's search the riga's row (name · kcal, his Q-272 (a)); the Elenco the type's box (voto per 100 kcal, the number of the key on); `ChoiceList` a bare tile (name, price).
+**His next words, 3 Dec (chat; verbatim, whole):** «Ecco, per esempio dovrebbe esserci una versione
+cotta di ogni confezione di alimenti che abbiamo creato da cotti.» **Read as (Claude):** cooked is
+not a marca: every confezione of those cibi comes in a cooked version too. **Counted:** each of the
+8 «Cott*» marche holds the cibo's cooked values per 100 g (kcal, macros, micros) on 9 cibi
+(Carote, Broccoli, Lamponi, Mirtilli, Frutti di bosco surgelati, Zucchine, Carciofi, Cipolla,
+Patate); only Carote's has a confezione (800 g); no cooked/raw weight ratio is stored → Q-294.
+**Conflicts:** his Q-272 (a) (3 Dec: inside a pasto a result is the riga's own row, VIS-04 no card
+in a card) — kept by Q-291 (a): the same facts in the riga's own cells, not a box. His «vai un po'
+a caso con valori standard» vs PRD-22 (never invent data) and his 30 Nov «complete every field,
+sources named» — Q-293 (a) fills from a source, «stima» with its source when none. «I colori di quella
+marca»: no brand colour is stored anywhere (PRD-22) — Q-292 (a) draws the confezione's `shape`.
+
+## 13. His «yc ap», 4 Dec (a new chat, no other word) → Q-291, Q-292, Q-294 (a)
+Taken as written in BACKLOG («Done», 4 Dec); **Q-293 stays asked** (his data: «yc» never takes it).
+- **Q-291 (a)** one row for a thing in every search — the Elenco's (icon · name · the number of the
+  key on · voto; a kind its shut box's voto); inside a pasto the same facts in the riga's own cells
+  (Q-272 (a) kept). A look he has not seen: **drawn as a round on his 30 Nov first**, then built in
+  slice 6 (delta PAT-110 «the rows»).
+- **Q-292 (a)** the marca's drop-down holds only marca · confezione tiles (icon by `shape`, € a
+  confezione and € a kg, the marca's voto), its own band (€/kg, voto); no bare marca. Drawn in the
+  same round (delta PAT-111). **Decided by Claude** (cheap, undo: write the other here): until
+  Q-293 fills them, a riga whose marca has no confezione shows its marca as the marked tile, so
+  what he logged is never hidden; it is not offered to others.
+- **Q-294 (a)** cooked is a state of the cibo, stored once (delta FD-95, FD-03 modified). The code
+  and schema come with their slice; **moving the 8 «Cott*» marche onto their cibi is his data** — it
+  goes into Q-293's migration, run by his «migrate v2», dumped first.
+Undo: write (b) or (c) under this line before the slice that builds it; after, `git revert` it.
+
+**Round W-60, drawn 4 Dec** (branch `one-collection-round` = stop B + this round; pushed, no PR; page
+`LIFEOS/review/2026-12-04/w60/index.html`: stop B | the round at 390 · 360 · 320; script `w60.mjs`).
+A — the add on Oggi: each row the Elenco's box with its voto: a cibo per 100 kcal, a pasto per porzione
+(the same judges, `foodScore` and `mealBox`, fed what the day page already reads: no read of their own),
+Pesata 54, Sonno 80, Acqua 63 (their box's voto on the day). B — adding to a pasto: the riga's own
+three cells (name · what a tap adds · voto; `k-itable voted`). C — a riga's marca held: only marca ·
+confezione tiles, the marca on line 1, «800 g · 1,12 € · 1,40 €/kg» on line 2, the marca's voto in the
+riga's 52 px cell; its band «Voto ↓ · €/kg». Seen: «Broccoli surgelati 42 kcal 98», «Cotte · 800 g
+1,12 € · 1,40 €/kg 69». Fixed before showing: «0 €/kg» (divided twice), the search rows centred in a
+frame (now the riga's cells), the voto squeezing the name to 3 lines, Acqua without its voto.
+**Premise failed (counted on his export):** a confezione's `shape` is a yes/no flag (60 no, 4 yes),
+no container kind — no icon «by shape» can be drawn. **Decided by Claude** (cheap; undo: the line in
+`EntryRow.tsx` `brandChoice`): every confezione tile takes the Elenco's confezione icon (his Zone 2
+«yc», 1 Dec); the band opens on «Voto ↓», «€/kg» starts from the lowest; «Nessuna marca» has no
+number, so it is last (PAT-42); € a kg written as the cibo's page does (`F.num(x, "€") + "/kg"`).
+**Named, not fixed:** (1) at 320 the price line wraps once (Q-295); (2) the pasto box's «Ripristina»
+covers the drop-down's last tile while it scrolls — already at stop B; (3) a pasto's voto here reads
+no confezione's price («valore per euro»), the Elenco's does — one judge to share at the build;
+(4) the marche's prices cost the day page one read (purchases) when a riga has a marca; (5)
+«Cotte» stays a marca until Q-293's migration (Q-294 (a)); passi, percorsi and assunzioni have no voto.
+
+**His words on round W-60, 4 Dec (chat; verbatim, whole):** «ancora...ma sono diversi, non sono come
+nell'elenco... perché non usi lo stesso codice?» · «non vedi che é completamente diverso?» · «allora,
+va bene B». **Refused 4 Dec:** A (the add's rows) and C (the marca's tiles) — drawn with the plain
+`Box` and a lookalike tile, not the Elenco's own piece. **Approved:** B (a pasto's search in the
+riga's three cells). **Read as (Claude):** the Elenco draws a cibo with `FoodPlanBox`, a pasto with
+`MealBox`, both the kit's `PlanBox` shut (tiles: icon · name · the key's number · voto, the macro
+bar under it); the round drew `Box` (a flat line). The cause: a lookalike built instead of the
+piece he named (design.md 4: «reuses that piece's own component, never a lookalike»). Next: A
+redrawn with the Elenco's own row code, shared by both places; C with the Elenco's marca and
+confezione tiles.
+**Round 2, drawn 4 Dec** (`one-collection-round`, page `LIFEOS/review/2026-12-04/w60/index.html` top):
+A — the add's row is the Elenco's shut box: the same `Box` props `PlanBox` gives its `ThingBox`
+(`bands`, `lead="shut"`, `doors`), the strip from the same functions (`energyStrip` over `linesData`,
+`mealBox`); measured on Savoiardi at 360, Elenco | add: the same tiles, voto cell and strip — only the
+width (the place) and the number differ (Elenco «Uso» 31 volte, the add «Adesso» 189 kcal). C — each
+option the Elenco's own tile (`VariantChip`, now exported; `brandTint` moved into the kit, one truth for
+both slices), its price beside the name, then B's voto cell; one 52 px voto column, nothing past the
+box at 320. **Decided by Claude** (undo: the line in `brandChoice`): the size first in the label
+(«800 g · Cotte»), so a name cut at 320 still tells two confezioni apart; «Nessuna marca» the same
+tile in the muted ink. **For the build:** one kit export for the shut row, so the add and
+`PlanBox` cannot drift (today the add repeats `PlanBox`'s four props).
+
+**His «yc», 4 Dec, on round 2** (seen on his phone: `same-360.png`, `r2-add-360.png`, `r2-marca-360.png`,
+`r2-marca-320.png`): A and C as drawn — slice 6 builds them. Undo: write (b) here before slice 6;
+after, `git revert` the slice.
+
+**Slice 6 part 1 built, 4 Dec** (branch `one-collection`): the round merged in; one kit export for the
+shut row — `SHUT_ROW` (density row, no rail, icon shut) and `ShutBox` (`ThingBox.tsx`): the Elenco's
+`FoodPlanBox`, `MealBox`, `ExercisePlanBox`, `RouteBox` sit at `SHUT_ROW`, the add draws `ShutBox`.
+Measured: the Elenco's cibi, pasti, esercizi, percorsi and the add at 360 before | after, 0 pixels
+differ (`LIFEOS/review/2026-12-04/slice6/pure-*.png`). **Q-296 (a)** built on `one-collection-q296`
+(the add reads his schede and esercizi, each the Elenco's row; chip «Allenamenti»; a tap starts the
+session — seen locally: «Pulley row» opened the gym, «serie 0 di 3»; photos `slice6/train-add-*.png`,
+`same-scheda-360.png`, `same-esercizio-360.png`), **not merged:** /oggi's reads ceiling (39) fails at
+41 on the empty account; on his data the add would read about 11 statements more (the esercizi and
+their values, the schede's parts and uses, 120 days of sets for each esercizio's voto).
+**Merged 4 Dec** (Claude's pick, BACKLOG Q-296): the ceiling kept; /oggi read his goal rows 3 times
+(the week's targets, each day's, the weigh-in's line) — now once, shared (`readGoalRows` passed to
+`ensureWeekTargets` and `readRangeTargets`): 41 → 39. Left: the rest of task 6.
+
+## 14. Q-293 + Q-294's migration: the premise checked on his 30 Nov export (4 Dec, before any SQL)
+**Reading list (read):** BACKLOG Q-293 (his «Yc anche per 293»), Q-294; §12–§13; delta FD-95, FD-03;
+FD-08; memories dry-run-migration-on-export, check-premise-on-export, drizzle-drop-order,
+migration-merge-order; schema `catalog_items`, `catalog_values` (field · num/text · source ·
+confidence), `price_observations` (source only `receipt | manual | import`), `entry_lines`
+(`product_id`, `format_id`), `entry_line_values` (each riga's numbers kept at logging, ADR-0007).
+**Counted (python over `tables`, every row):**
+- 688 righe with a marca and no confezione: 626 on a marca with one confezione (as §12), 62 on **2
+  marche only**: «Gnocchi di patate · Nonna Mia» 40 righe — its two confezioni are two shapes,
+  «gnocchi» used 24 times, «gnocchetti» 22 (a near tie, two different things); «Carote · marca non
+  indicata» 22 righe — «800 g» used 7 times, «1.250 g» never.
+- 8 confezioni with no price: Muffins Vale, Oats instant Prozis, Waffle Sondey, Panettone Favorina,
+  Gran Brodo Star, Amido di riso, Farro Gusto Pronto, Passata Italiamo; 3 with no size (Panettone,
+  Farro, Passata, named «confezione») — as §12. **Missed by §12:** «Muffins · Vale» has size **0 g**.
+- **9** «Cott*» marche (§12 said 8), on 9 cibi; only «Carote · Cotte» is used: 3 righe, none with a
+  confezione; it also holds a confezione «800 g» with 1 price. A riga keeps its own numbers, so
+  moving the marca changes no logged kcal or price.
+**What the plan lacks (no place to store it today):** (1) a riga eaten cooked (the 3 Carote righe,
+and every new one) — `entry_lines` has no state; (2) «da controllare» on a riga — FD-08's mark is
+computed from a value's numbers, never stored, so a guessed confezione could not be marked; (3) a
+price «stima» — `price_observations.source` allows no estimate. → Q-297, Q-298 (BACKLOG); the
+price's source is decided below.
+**Decided by Claude** (cheap, undo: write the other here): a price found on a shop's page is stored as
+`import`, its shop named, the page's address in the migration's comment; when none is found, the
+price stays missing (the box shows it missing) rather than a number with no source (PRD-22); the
+sizes from the label or the shop's page the same way; Muffins' 0 g counted as a missing size.
+
+**His «yc», 4 Dec → Q-297 (a), Q-298 (a). Built: `drizzle/0012_data_repair_packs.sql`** (data only, no
+schema change; branch `one-collection-packs`, on `one-collection`). **Dry-run on his 30 Nov export**
+(loaded with main's code, then 0012 alone, memory dry-run-migration-on-export): righe with a marca and
+no confezione 688 → 40 (the Nonna Mia gnocchi only); Carote non indicata «800 g» 7 → 29; «Cott*»
+marche live 9 → 0, 171 values become «cooked.<field>» on 9 cibi, sources kept; the 3 Carote righe
+marked `cooked` = 1, 37 kcal per 100 g kept; his kcal over all righe 596 497.438 before and after;
+10 items marked deleted (9 marche, 1 confezione), none erased; a second run changes nothing. Test:
+`data-repair.test.ts` («cooked onto its cibo…»). `lineTotals` sums every field of a riga; a riga's
+pack price and size are already such fields and every reader picks its own, so `cooked` needs no
+change there. **The 8 prices and 4 sizes:** no shop page or Open Prices row gives any of the 8 at an
+Italian shop (searched 4 Dec: Open Food Facts by barcode, Open Prices, the web); Open Food Facts gives
+Muffins Vale «92.5 oz» (≈ 2.6 kg, not a muffin pack). By the rule above they stay missing; his label
+or receipt fills them. **Order:** 0012 hides the «Cott*» marche, so it joins #454 only with FD-95's
+code (the «· cotto» choice reading `cooked.*`); then he runs «migrate v2» on the branch, then the merge.
+
+**FD-95 built, 4 Dec** (`one-collection`, then `one-collection-packs` merged in): the cibo's `cooked.<field>`
+and `cookedRatio` read with its other values (no new read); a riga's choice offers each tile twice
+when its cibo has them — «Cotto · 800 g · marca», the cibo's cooked values, the pack's price, € a kg
+over the ratio (none without it, PRD-22), the cibo's voto judged on its cooked values; the riga saves
+`cooked` = 1 (`lineOnBrand(…, cooked)`, `core/food/cooked.ts`). **Decided by Claude** (undo: the
+label line in `EntryRow.tsx` `tile`): «Cotto ·» first — after the name it was cut at 360 and the two
+tiles looked the same (seen, `LIFEOS/review/2026-12-04/fd95/`). **Seen** on a copy of his 30 Nov with
+0012 run: Carote's riga reads «Cotto · Nessuna marca»; a tap on «Cotto · 800 g · marca non indicata»
+saved it, toast with «Annulla». His carote have no `cookedRatio`: their cooked € a kg is missing.
+**Named, not done:** a pasto salvato's righe (`MealIngredients` `brandChoice`) have no cooked state.
+
 ## 8. Not in this change
 The rail (time), the charts' series, a voto's criteria, the forms (Q-178), the gym's screen
 (W-34), Andamento and Obiettivi's pinned series (step 9; they read the preferito once built).

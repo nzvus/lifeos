@@ -33,6 +33,10 @@ const SECTIONS = [
   "nuovo",
   // the add tile (PAT-109): shut, and open with its chips and results
   "aggiungi-tile",
+  // a collection (PAT-110): head, one band (types | sort keys), ten rows then «+2»
+  "collezione",
+  // the kit's own drop-down (PAT-111): a riga's marca, the search, ten then «+3»
+  "tendina",
   // a long list (PAT-40, his §239): ten rows, then «+4»
   "lista",
   // kinship rows (PAT-103)

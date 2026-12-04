@@ -1,0 +1,207 @@
+"use client";
+/**
+ * ChoiceList (PAT-111; his 3 Dec «nello stile dell'app, non renderizzati a caso con librerie
+ * standard», VIS-85's drop-down kept): the kit's own drop-down. Opened in place right under its
+ * field, a column of the app's tiles — the current one marked, 10 then «+10» (PAT-40), the search
+ * at the head when there are more than 10 (the one matcher, PAT-41). A tap saves (the caller's
+ * toast, PAT-13) and shuts it; a refusal stays under it; Esc or a tap outside shuts it unchanged.
+ * Replaces, as callers move onto it, every `<select>` (FactRow's `ChoiceHold`, `Field`,
+ * `Recurrence`, `LinePicks`, the forms). The kit knows no type (PAT-81).
+ */
+import { useEffect, useRef, useState } from "react";
+import { RowVoto } from "./Box";
+import { collect, type Way } from "./collection";
+import { pickSort } from "./Collection";
+import type { FieldOption } from "./Field";
+import { List } from "./List";
+import { VariantChip } from "./VariantRow";
+import type { CriteriaData } from "./Voto";
+import { WORDS } from "./words";
+
+/** An option as the app's tile (Q-292 (a)): its icon, its word, its price, its voto. */
+export type ChoiceOption = FieldOption & {
+  /**
+   * Its marca's colour (`brandTint`): drawn as the Elenco's own marca / confezione tile
+   * (`VariantChip`, his 4 Dec «perché non usi lo stesso codice?»), its `sub` the tile's meta.
+   */
+  tint?: string;
+  /** Its voto, in the riga's own voto cell beside the tile (Q-184 (a), his «B» 4 Dec). */
+  score?: CriteriaData;
+  /** Its numbers for the band's keys (€/kg, voto); null when it has none: last. */
+  values?: Readonly<Record<string, number | null>>;
+};
+
+/** A key of the choice's own band, with the way it starts (PAT-42: a price from the lowest). */
+export type ChoiceSort = { key: string; label: string; way?: Way };
+
+const ARROW: Record<Way, string> = { down: "↓", up: "↑" };
+
+/** Past this many options, a search at the head (PAT-111). */
+export const CHOICE_SEARCH_FROM = 10;
+
+/** The options shown: the «none» first, then those the search matches, in the caller's order. Pure. */
+export function choiceRows<O extends ChoiceOption>(
+  options: readonly O[],
+  query: string,
+  none?: string,
+  /** A key of the band on, and its way; none: the caller's order. */
+  by?: { sort: string; way: Way },
+): O[] {
+  const all = [
+    ...(none !== undefined ? [{ value: "", label: none } as O] : []),
+    ...options,
+  ].map((o, i) => ({
+    id: o.value,
+    name: o.label,
+    uses: -i,
+    ...(o.values ? { values: o.values } : {}),
+    o,
+  }));
+  // the caller's order kept («use» counts down the index); typed, the best match first
+  return collect(all, {
+    query,
+    sort: by?.sort ?? "use",
+    ...(by ? { way: by.way } : {}),
+  }).map((r) => r.o);
+}
+
+export function ChoiceList({
+  label,
+  value,
+  options,
+  none,
+  save,
+  onShut,
+  sorts = [],
+}: {
+  /** What is chosen («Marca»), for screen readers and the search. */
+  label: string;
+  value: string;
+  options: readonly ChoiceOption[];
+  /** A choice that may be not set: its word, first. */
+  none?: string;
+  /** Its own band of sort keys (Q-292 (a)), the first on; none or one: no band. */
+  sorts?: readonly ChoiceSort[];
+  /** A pick: a refusal to show, null when saved. */
+  save: (value: string) => Promise<string | null>;
+  /** Shut: after a pick, on Esc, on a tap outside. */
+  onShut: () => void;
+}) {
+  const [query, setQuery] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const first = sorts[0];
+  const [by, setBy] = useState(
+    first ? { sort: first.key, way: first.way ?? ("down" as Way) } : undefined,
+  );
+  const keys = sorts.length > 1 ? sorts : [];
+  const box = useRef<HTMLDivElement>(null);
+  // a tap outside shuts it unchanged
+  useEffect(() => {
+    const out = (e: PointerEvent) => {
+      if (box.current && !box.current.contains(e.target as Node)) onShut();
+    };
+    document.addEventListener("pointerdown", out);
+    return () => document.removeEventListener("pointerdown", out);
+  }, [onShut]);
+  const pick = async (v: string) => {
+    if (busy) return;
+    if (v === value) return onShut();
+    setBusy(true);
+    const refused = await save(v);
+    setBusy(false);
+    setError(refused);
+    if (!refused) onShut();
+  };
+  const rows = choiceRows(options, query, none, by);
+  return (
+    <div
+      ref={box}
+      className="k-stack g1 k-choicelist"
+      role="group"
+      aria-label={label}
+      onKeyDown={(e) => e.key === "Escape" && onShut()}
+    >
+      {options.length > CHOICE_SEARCH_FROM && (
+        <div className="k-listhead">
+          <div className="k-hrow">
+            <input
+              className="k-kinnew"
+              type="search"
+              value={query}
+              placeholder={WORDS.choiceSearch(label)}
+              aria-label={WORDS.choiceSearch(label)}
+              autoComplete="off"
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+        </div>
+      )}
+      {keys.length > 0 && by && (
+        <div className="k-hrow k-sortband" role="group" aria-label={WORDS.sortBy}>
+          {keys.map((k) => {
+            const on = k.key === by.sort;
+            return (
+              <button
+                key={k.key}
+                type="button"
+                className={"k-chip k-hchip" + (on ? " on" : "")}
+                aria-pressed={on}
+                onClick={() =>
+                  setBy(
+                    on
+                      ? pickSort({ ...by, chips: [] }, k.key)
+                      : { sort: k.key, way: k.way ?? "down" },
+                  )
+                }
+              >
+                {k.label}
+                {on ? " " + ARROW[by.way] : ""}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <List key={query + "|" + by?.sort + by?.way} label={label} gap={1}>
+        {rows.map((o) => {
+          const on = o.value === value;
+          if (o.tint)
+            // the Elenco's tile, then the riga's voto cell: two pieces he approved, no lookalike
+            return (
+              <span key={o.value} className="k-itable voted k-kinrow variants k-choicerow">
+                <VariantChip
+                  v={{
+                    key: o.value,
+                    label: o.label,
+                    tint: o.tint,
+                    ...(o.sub ? { meta: o.sub } : {}),
+                  }}
+                  on={on}
+                  onPick={() => void pick(o.value)}
+                />
+                <span className="k-ivoto">{o.score && <RowVoto score={o.score} />}</span>
+              </span>
+            );
+          return (
+            <button
+              key={o.value}
+              type="button"
+              className={"k-chip k-hchip k-choiceopt" + (on ? " on" : "")}
+              aria-pressed={on}
+              disabled={busy}
+              onClick={() => void pick(o.value)}
+            >
+              {o.label}
+              {o.sub && <span className="k-choicesub">{o.sub}</span>}
+            </button>
+          );
+        })}
+      </List>
+      {error && (
+        <p className="k-kinerr" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}

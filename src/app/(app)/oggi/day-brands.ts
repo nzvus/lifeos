@@ -1,0 +1,73 @@
+/**
+ * The marche and packs of the cibi on a day's righe (Q-238 (a)): each riga's drop-down, each
+ * marca judged as its box in the Elenco — the same judge, per 100 kcal (Q-292 (a), PAT-111).
+ * Out of `day-page.tsx` (check.py: ≤ 800 lines). Server only.
+ */
+import "server-only";
+import type { Db } from "@/core/db/db";
+import { readPacks, type Pack } from "@/core/food/catalog";
+import { weighed as asBought, type FoodChoice } from "@/core/food/choices";
+import { cookedPer100 } from "@/core/food/cooked";
+import { lineEstimates } from "@/core/food/kinds";
+import type { Owner } from "@/core/identity/owner";
+import type { IsoDate } from "@/core/engines/time";
+import { foodScore } from "@/features/day/score";
+import type { Brands } from "@/features/day/EntryRow";
+import type { MealRefs } from "./elenco/meal-box";
+
+export async function readDayBrands(
+  db: Db,
+  owner: Owner,
+  date: IsoDate,
+  /** The day's voci: the cibi on their righe. */
+  items: readonly { lines: readonly { itemId: string | null }[] }[],
+  choices: readonly FoodChoice[],
+  j: MealRefs,
+): Promise<Record<string, Brands[string]>> {
+  const onDay = new Set(items.flatMap((i) => i.lines.flatMap((l) => l.itemId ?? [])));
+  const marche = choices.filter((c) => c.productId && c.foodId && onDay.has(c.foodId));
+  // the cibi with their values cooked (FD-95): every choice offered cooked too
+  const cooked = choices.filter((c) => c.cooked && !c.productId && onDay.has(c.key));
+  const packs =
+    marche.length > 0 ? await readPacks(db, owner, date) : new Map<string, Pack[]>();
+  const judge = (c: FoodChoice, per100: Record<string, string>) => {
+    const est = lineEstimates({ itemId: c.foodId, productId: c.productId }, j.estimates);
+    return foodScore(
+      asBought({ ...c, per100 }),
+      est,
+      j.targets,
+      j.micros,
+      est?.["group"],
+      j.weights,
+      j.valueRef,
+    );
+  };
+  const brands: Record<string, { cooked?: Cooked; marche: Marca[] }> = {};
+  for (const c of cooked) {
+    const ratio = Number(c.cooked!.ratio);
+    // judged as eaten cooked, with the cibo's own price over the weight
+    const score = judge(c, cookedPer100(c.per100, c.cooked!.per100, c.cooked!.ratio));
+    brands[c.key] = {
+      cooked: { ...(ratio > 0 ? { ratio } : {}), ...(score ? { score } : {}) },
+      marche: [],
+    };
+  }
+  for (const c of marche) {
+    const score = judge(c, c.per100);
+    (brands[c.foodId!] ??= { marche: [] }).marche.push({
+      id: c.productId!,
+      name: c.brand ?? c.name,
+      ...(score ? { score } : {}),
+      packs: (packs.get(c.productId!) ?? []).map((k) => ({
+        id: k.id,
+        name: k.name,
+        ...(k.cents ? { cents: k.cents } : {}),
+        ...(k.size ? { size: k.size } : {}),
+      })),
+    });
+  }
+  return brands;
+}
+
+type Cooked = NonNullable<Brands[string]["cooked"]>;
+type Marca = Brands[string]["marche"][number];

@@ -3,7 +3,7 @@
  * The add tile in the gallery (PAT-109): shut, a «+»; open, the head, the type chips and the
  * results, each its own closed box, in «Adesso» order; a long name at 320.
  */
-import { AddTile, Box, type AddResult, type BoxEntry } from "@lifeos/kit";
+import { AddTile, ShutBox, type AddResult, type BoxEntry } from "@lifeos/kit";
 
 const WORDS = {
   add: "Aggiungi",
@@ -50,7 +50,8 @@ const RESULTS: AddResult[] = ENTRIES.map(([id, type, entry]) => ({
   id,
   type,
   name: entry.title,
-  node: <Box entry={entry} density="row" rail={false} />,
+  // the add's row is the Elenco's shut row (PAT-110 the rows): the kit's one `ShutBox`
+  node: <ShutBox entry={entry} />,
 }));
 const noop = () => {};
 

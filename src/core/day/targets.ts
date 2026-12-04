@@ -19,7 +19,13 @@ import { decisions, settings } from "../db/schema";
 import { addDays, type IsoDate } from "../engines/time";
 import { dayMaxima, microTargets, type MicroTarget } from "../engines/targets";
 import { ownedBy, type Owner } from "../identity/owner";
-import { foodParams, inForce, readGoalRows, type FoodParams } from "../goals";
+import {
+  foodParams,
+  inForce,
+  readGoalRows,
+  type FoodParams,
+  type GoalRow,
+} from "../goals";
 
 export type FoodTargets = {
   /** Which decision they come from: the day's own or the week's. */
@@ -230,8 +236,10 @@ export async function readRangeTargets(
   owner: Owner,
   from: IsoDate,
   to: IsoDate,
+  // the page's own read of the goal rows, when it has one (one read, not two: PRD-31)
+  goalRows?: Promise<GoalRow[]>,
 ): Promise<Map<IsoDate, FoodTargets | null>> {
-  const goals = readGoalRows(db, owner);
+  const goals = goalRows ?? readGoalRows(db, owner);
   const rows = await db
     .select({ kind: decisions.kind, day: decisions.day, payload: decisions.payload })
     .from(decisions)

@@ -4,7 +4,14 @@
  * «Annulla». Nothing is read on open any more (Q-265 (a)): the things come with the page.
  */
 import { logPick, makeStima, removeEntry } from "../oggi/[[...day]]/actions";
+import { startThing } from "../palestra/actions";
 import type { AddPick } from "@/features/add/AddThings";
 
 /** The instant add's pick (Q-265 (a)): the one verb, and «Annulla». */
-export const ADD_PICK: AddPick = { pick: logPick, remove: removeEntry, make: makeStima };
+export const ADD_PICK: AddPick = {
+  pick: logPick,
+  remove: removeEntry,
+  make: makeStima,
+  // a scheda or an esercizio: its session starts, the gym opens (Q-296 (a))
+  start: startThing,
+};

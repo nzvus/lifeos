@@ -6,6 +6,12 @@ export const add = {
     section: "Cerca",
     label: (n: number) => `Cerca tra ${n} cose`,
   },
+  /** The add's sort keys on its band (PAT-110): «Adesso» first. */
+  sorts: [
+    { key: "adesso", label: "Adesso" },
+    { key: "use", label: "Uso" },
+    { key: "name", label: "Nome" },
+  ],
   inPlace: {
     title: "Aggiungi",
     close: "Chiudi l’aggiunta",
@@ -14,6 +20,8 @@ export const add = {
     all: "Tutti i tipi",
     trip: "tragitto",
     failed: "Non è stato salvato. Riprova.",
+    /** A scheda or an esercizio tapped that is gone (Q-296 (a)). */
+    startGone: "Questa scheda o questo esercizio non c’è più.",
     logged: "aggiunto",
     name: "Nome del nuovo",
     // the Elenco's own words for an empty search: one phrase for one idea (Q-274 (a))
@@ -24,6 +32,8 @@ export const add = {
       intake: "Assunzioni",
       recipe: "Pasti salvati",
       route: "Percorsi",
+      // a scheda and an esercizio: a tap starts the session (Q-296 (a))
+      train: "Allenamenti",
       kind: "Voci",
     },
   },

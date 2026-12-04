@@ -14,7 +14,7 @@ import { decisions } from "../db/schema";
 import type { GoalKind } from "../engines/targets";
 import { addDays, isoWeekday, type DayClock, type IsoDate } from "../engines/time";
 import { readDayTargets, type FoodTargets } from "../day/targets";
-import { readGoals } from "../goals/read";
+import { inForce, readGoalRows, type GoalRow } from "../goals/read";
 import { ownedBy, type Owner } from "../identity/owner";
 import { readEnergyRows } from "./read";
 import { WINDOW_DAYS, weekEnergy, type WeekEnergy, type WeekGoal } from "./week";
@@ -39,8 +39,13 @@ async function weekRow(db: Db, owner: Owner, monday: IsoDate) {
 }
 
 /** The weight goal in force on Monday, as E5's pace reads it; null without one. */
-async function weekGoal(db: Db, owner: Owner, monday: IsoDate): Promise<WeekGoal | null> {
-  const g = (await readGoals(db, owner, monday)).find(
+async function weekGoal(
+  db: Db,
+  owner: Owner,
+  monday: IsoDate,
+  goalRows?: Promise<GoalRow[]>,
+): Promise<WeekGoal | null> {
+  const g = inForce(await (goalRows ?? readGoalRows(db, owner)), monday).find(
     (x) => x.source === "weight" && x.target === "reach" && x.value !== null,
   );
   if (!g) return null;
@@ -58,6 +63,8 @@ export async function ensureWeekTargets(
   owner: Owner,
   day: IsoDate,
   clock: DayClock,
+  // the page's own read of the goal rows, when it has one (PRD-31)
+  goalRows?: Promise<GoalRow[]>,
 ): Promise<WeekEnergy | Record<string, unknown> | null> {
   const monday = mondayOf(day);
   const existing = await weekRow(db, owner, monday);
@@ -66,7 +73,7 @@ export async function ensureWeekTargets(
   const from = addDays(monday, -WINDOW_DAYS);
   const [rows, goal] = await Promise.all([
     readEnergyRows(db, owner, from, to),
-    weekGoal(db, owner, monday),
+    weekGoal(db, owner, monday, goalRows),
   ]);
   const energy = weekEnergy(rows, { from, to, today: monday, clock, goal });
   if (!energy) return null;
