@@ -143,4 +143,16 @@ in the code). The tile's off-scale values moved to the scale (padding and gap 12
 show in this tile. His word: Q-318 (a), «yc» 4 Dec; with it a criterion's colour is its place in
 its model (`criterionNote` `place`), the same in the voto and on «Come valutiamo».
 
+## 6. The texts shown in place (round, 4 Dec) → Q-319
+One rule for every place (Q-304 (a): «shows it in place on a tap of its tile»): a tap on a thing's
+tile shows its «cos'è · cosa tocca» right under it, in the explained fact's tile (§5); a hold
+still changes the value (`useHold` swallows the click after a hold). The words are given once to
+the page (kit `AboutWords` in the app layout, `ABOUT_FOR_KIT`: the kit's «fiber» and «sat» named
+as `about.ts` names them); a piece asks by `<family>:<key>` (PAT-81: the kit knows no type).
+Places drawn: a picked macro's (and the kcal's) «Nutrienti» panel; the micro label's rows (a
+micro's key now reaches the label everywhere, not only in a cibo); the cibo's «Gruppo» fact.
+Photos: `LIFEOS/review/2026-12-04/about/index.html`.
+**Q-319 (a), his «yc» 4 Dec**, with his «errore di spaziamento»: inside a box's panel the Nutrients
+stack takes the box's one gap (4), not the page's (12); a micro's whole line is its tap.
+
 ## Questions — in BACKLOG «Needs your answer»: Q-303, Q-304 (Q-301 folded into Q-303).

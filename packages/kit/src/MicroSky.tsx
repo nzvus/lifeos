@@ -10,6 +10,7 @@
  */
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ChartHead } from "./ChartHead";
+import { AboutTile } from "./About";
 import { MisuraNumber } from "./MisuraNumber";
 import { microSky, DAY_SCALE, type SkyReading } from "./micro-sky";
 import type { NutrientsData } from "./nutrient-rows";
@@ -49,6 +50,7 @@ export function MicroSky({
       ro.disconnect();
     };
   }, []);
+  const [about, setAbout] = useState<string | null>(null);
   const { bars, summary } = microSky(micros, limits, reading);
   if (bars.length === 0) return null;
   const day = reading === "day";
@@ -94,13 +96,20 @@ export function MicroSky({
       </div>
       {open && (
         <div className="k-msky-label">
-          {bars.map((b) => (
-            <span key={b.key} className="k-msky-row">
-              {/* the symbols, as the round's photo B drew them; the name is its label */}
-              <b aria-label={b.name}>
+          {bars.flatMap((b) => [
+            <span key={b.key} className={"k-msky-row" + (about === b.key ? " on" : "")}>
+              {/* the symbols, as the round's photo B drew them; the name is its label; a tap
+                  says what it is under the label (Q-304 (a)), a long press on the amount edits */}
+              <button
+                type="button"
+                className="k-msky-name"
+                aria-label={b.name}
+                aria-expanded={about === b.key}
+                onClick={() => setAbout((k) => (k === b.key ? null : b.key))}
+              >
                 {b.sym}
                 {b.origin && <span className="k-korigin"> · {b.origin}</span>}
-              </b>
+              </button>
               <span className="k-num b3">
                 {save && b.edit ? (
                   <MisuraNumber
@@ -119,8 +128,18 @@ export function MicroSky({
               >
                 {b.share ?? "—"}
               </b>
-            </span>
-          ))}
+            </span>,
+            // its «cos'è» under its line of the label, across it; its text names it (no title)
+            ...(about === b.key
+              ? [
+                  <AboutTile
+                    key={"about:" + b.key}
+                    of={"nutrient:" + b.key}
+                    tone={b.color}
+                  />,
+                ]
+              : []),
+          ])}
         </div>
       )}
     </div>

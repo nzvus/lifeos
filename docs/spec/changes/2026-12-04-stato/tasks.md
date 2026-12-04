@@ -6,4 +6,5 @@
 4. [ ] The delta; then the slices.
 5. [x] Q-316 (a), 4 Dec: the texts' test (`src/i18n/about.test.ts`, baseline `about-baseline.json`, only shrinking) and the texts of the 18 gruppi and 42 nutrients (`src/i18n/about.ts`).
 6. [ ] The texts in Q-316 (a)'s order: the stati with them; the esercizio values with the gym redo; tipi and voci; a field only when its name does not say it.
+   Gruppi and nutrients shown (4 Dec, round, branch `about-in-place`): kit `About` (`AboutWords` once in the app layout, `AboutTile`), in the picked macro's panel, the micro label, the cibo's «Gruppo» fact → Q-319 (a), his «yc» 4 Dec with the gap fix; PR #466. Left: the macros' kinds (a round), the stati with their build.
 7. [x] W-51 / Q-235 (a): the tile that shows a text in place (a round first), the «?» to the criterion's own part. Round drawn 4 Dec (`InfoTile` `explain`, branch `info-tile-open`); Q-318 (a) by his «yc», with the colour from the model's order (`place`); PR #465. Places: a voto's picked criterion (every voto: pasto, giorno, sessione, pesata, sonno, acqua), «Come valutiamo»'s criteria; removes `.k-voto-why`.

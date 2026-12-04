@@ -276,3 +276,18 @@ export const ABOUT: Readonly<Record<string, About>> = Object.fromEntries([
 
 export const aboutOf = (family: string, key: string): About | undefined =>
   ABOUT[family + ":" + key];
+
+/**
+ * The texts as the kit's pieces ask for them (`AboutWords`): the kit names two nutrients its own
+ * way («fiber», «sat»; `nutrient-rows.ts`), so they are given under both keys.
+ */
+const KIT_NAMES: Record<string, string> = { fiber: "fibre", sat: "saturatedFat" };
+export const ABOUT_FOR_KIT: Readonly<Record<string, About>> = {
+  ...ABOUT,
+  ...Object.fromEntries(
+    Object.entries(KIT_NAMES).flatMap(([kit, ours]) => {
+      const a = ABOUT["nutrient:" + ours];
+      return a ? [["nutrient:" + kit, a] as const] : [];
+    }),
+  ),
+};

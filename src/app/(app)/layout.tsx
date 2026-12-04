@@ -3,13 +3,15 @@
  * Pages never mount them; which addresses show them is `features/shell/nav.ts`.
  */
 import { Suspense, type ReactNode } from "react";
-import { SidewaysWheel } from "@lifeos/kit";
+import { AboutWords, SidewaysWheel } from "@lifeos/kit";
+import { ABOUT_FOR_KIT } from "@/i18n/about";
 import { AppNav } from "@/features/shell/AppNav";
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <div className="k-shell">
-      {children}
+      {/* every piece's «cos'è», given once to the page (Q-304 (a)) */}
+      <AboutWords words={ABOUT_FOR_KIT}>{children}</AboutWords>
       {/* with a mouse, the wheel moves the sideways row it starts on (W-15) */}
       <SidewaysWheel />
       <Suspense fallback={null}>

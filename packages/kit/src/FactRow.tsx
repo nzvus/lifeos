@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FieldOption } from "./Field";
 import { useHold } from "./hold";
 import { MisuraNumber } from "./MisuraNumber";
+import { AboutTile } from "./About";
 
 export type Fact = {
   key: string;
@@ -41,14 +42,32 @@ export type Fact = {
   };
   /** It does not sit with the others: outlined «da controllare» (FD-08); the reason is the caller's tile. */
   doubt?: boolean;
+  /**
+   * Its value's «cos'è» (`AboutWords`' key, «group:meat»; Q-304 (a)): a tap on the tile shows it
+   * under the row, a tap again folds it; a hold still changes the value.
+   */
+  about?: { of: string; title: string };
 };
 
 export function FactRow({ facts, label }: { facts: readonly Fact[]; label: string }) {
+  const [about, setAbout] = useState<string | null>(null);
   if (facts.length === 0) return null;
-  return (
+  const open = facts.find((f) => f.key === about)?.about;
+  const row = (
     <div className="k-hrow k-kinrow k-facts" role="group" aria-label={label}>
       {facts.map((f) => (
-        <span key={f.key} className={"k-fact" + (f.doubt ? " doubt" : "")}>
+        <span
+          key={f.key}
+          className={
+            "k-fact" +
+            (f.doubt ? " doubt" : "") +
+            (f.about && about === f.key ? " on" : "")
+          }
+          // a tap on a tile with a «cos'è» (a hold is swallowed by `useHold` before it gets here)
+          {...(f.about
+            ? { onClick: () => setAbout((k) => (k === f.key ? null : f.key)) }
+            : {})}
+        >
           <span className="k-factlabel">{f.label}</span>
           {f.choose ? (
             <ChoiceHold label={f.label} shown={f.shown} choose={f.choose} />
@@ -66,6 +85,14 @@ export function FactRow({ facts, label }: { facts: readonly Fact[]; label: strin
         </span>
       ))}
     </div>
+  );
+  return open ? (
+    <>
+      {row}
+      <AboutTile of={open.of} title={open.title} />
+    </>
+  ) : (
+    row
   );
 }
 

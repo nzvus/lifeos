@@ -16,7 +16,14 @@ import { MacroRings } from "./MacroRings";
 import { Glyph } from "./Glyph";
 import { Verdict } from "./Verdict";
 import { FitLine } from "./FitLine";
-import { HEAT_WORDS, NAME, nutrientsL1, type NutrientsData } from "./nutrient-rows";
+import {
+  HEAT_WORDS,
+  MACRO_COLOR,
+  NAME,
+  nutrientsL1,
+  type NutrientsData,
+} from "./nutrient-rows";
+import { AboutTile } from "./About";
 import { energyL1 } from "./energy-rows";
 import { Fascia } from "./Fascia";
 import { WORDS } from "./words";
@@ -217,9 +224,25 @@ export function Nutrients({
                 save={edit?.save}
               />
             );
-          if (focus === KCAL) return energy ? <EnergyColumns e={energy} /> : null;
+          // the picked misura says what it is first (Q-304 (a)), as the voto's picked criterion
+          if (focus === KCAL)
+            return energy ? (
+              <>
+                <AboutTile of={"nutrient:" + KCAL} title="Kcal" />
+                <EnergyColumns e={energy} />
+              </>
+            ) : null;
           const m = macros.find((x) => x.key === focus);
-          return m ? <MacroColumns m={m} save={edit?.save} /> : null;
+          return m ? (
+            <>
+              <AboutTile
+                of={"nutrient:" + m.key}
+                title={NAME[m.key]}
+                tone={MACRO_COLOR[m.key]}
+              />
+              <MacroColumns m={m} save={edit?.save} />
+            </>
+          ) : null;
         })()}
       {main && rings && kcalCell && <div className="k-nkcal">{kcalCell}</div>}
       {main && rings && (

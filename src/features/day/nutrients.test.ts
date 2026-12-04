@@ -208,6 +208,7 @@ describe("the day's vitamins and minerals", () => {
     const m = microsOf({ k: 3000 }, null);
     expect(m.summary).toBe("stime · per gli obiettivi servono sesso ed età");
     expect(m.groups[0]!.items[0]).toEqual({
+      key: "k",
       name: "Potassio",
       v: 3000,
       t: null,
@@ -524,7 +525,14 @@ describe("a meal's window (L2)", () => {
     expect(m.micros!.summary).toBe("0 su 1 coperti · stime");
     const k = m.micros!.groups[0]!.items.find((i) => i.name === "Potassio")!;
     // the pasta carries no potassio: 600 mg is the cod's alone, a floor (Q-283 (a))
-    expect(k).toEqual({ name: "Potassio", v: 600, t: 3500, unit: "mg", atLeast: true });
+    expect(k).toEqual({
+      key: "k",
+      name: "Potassio",
+      v: 600,
+      t: 3500,
+      unit: "mg",
+      atLeast: true,
+    });
   });
 
   it("a micro some righe's cibi lack is a floor (Q-283 (a)): a stima carries none", () => {
