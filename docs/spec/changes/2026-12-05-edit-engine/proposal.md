@@ -467,3 +467,28 @@ reads its confezione (`expandParts`: one line per cibo and marca, MOD-23 — unt
 **Named, not fixed:** the old composer page of a saved pasto (`replaceRecipe`) writes its lines again without their
 confezione — and now without their preset: an obsolete page (rule 12), under W-122's table; the add's row of a pasto
 says its kcal as weighed (`foodTap` is pure, the preset applies when it is written).
+
+## Q-410 (a) slices 3–4 built: the Elenco reads the pasto after its stati; the row under its riga (5 Dec night, `ap`; `LIFEOS/review/2026-12-05/preset/`: `built.mjs`, `measures-360.txt`, `measures-320.txt`)
+**Decided step** (the plan; PAT-113 «one look everywhere», PAT-13's addition Q-411 A, W-10 «read on open»).
+**Slice 3:** `choices.ts` `presetChoices` — a part with a preset reads its choice per 100 g as eaten after its stati
+(the share inside, each stato a number, as a day's riga); `mealBox` reads through it (totals, kinds, micros, voto,
+cost: totals = parts), `estimatesOf` hands the choice's values so `lineEstimates` reads the micros after them; each
+riga's own voto in the band the same (`lineScore`). Test (`meal-box.test.ts`): patate lessate then in frigo — carbs
+down, fibre up by the same grams, 2 kcal a gram less; the share applied once; a riga's own pick and a refused one
+change nothing.
+**Slice 4:** `MealIngredients` hands each own riga the day's row (`useStatiRows`, `statiTiles`: the same tiles, the
+same chain) inside Q-411 A's frame; the cibi's stati are read when the righe open (`pasto-stati.ts` `pastoStati`,
+by cibo, `ciboStati` — never with the list, W-10); a tap saves on the pasto (`kin-actions.ts` `pastoFoodStati`, no
+toast, a second tap undoes it); a riga with no marca now opens its row too when its cibo has stati, as on the day.
+A genitore's riga has no row (MOD-23).
+**Seen** on the local app, his 5 Dec export, 360 and 320 — the Elenco's «Merluzzo al sugo con ceci e carote», Carote:
+five stati (62–70 × 28 px), no voto number, the frame 2 px; «Lessato» tapped: the riga's voto 70 → 69, its «cos'è»
+under the row; after a reload still on, 69; the pasto logged with it («Registra»): on Oggi its Carote riga 69,
+«Lessato» on; put back: 70, the head as before; the test voce taken off the local day.
+**Critic pass, each with its way out:** (1) the rows still scroll (360: choices 127 px, stati 47 px past; 320: 167
+and 87) — W-147's round, next, as planned; (2) `round-lib`: «.k-stato height 28 (gallery 32)» — the delta's rule
+under a riga (Q-411 A), known; (3) the stati arrive a moment after the row opens (one read when the righe mount:
+choices, packs, the judge's refs) — its time not measured: to measure with W-10; a way out if slow: only the
+pasto's cibi judged; (4) the pasto's own voto in its head is not said in words to the script (not checked by
+number here: the riga's is; the box test checks the values); (5) the keeping row of a saved pasto (W-102) is still
+only on Oggi — the plan's «asked after (4) is seen»: Q-412.

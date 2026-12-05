@@ -5,37 +5,21 @@
  * box offers them (`readAddThings`, PAT-109), judged as the Elenco judges (`readJudgeRefs`,
  * Q-291 (a)). One-collection tasks 6b.
  */
-import { ownerClock } from "@/app/_server/clock";
-import { requireOwner } from "@/app/_server/owner";
-import { getDb } from "@/app/_server/runtime";
-import { logicalDay } from "@/core/engines/time";
-import { readFoodChoices, readPacks } from "@/core/food/catalog";
 import { isLine } from "@/core/things/things";
 import type { LineCibo } from "@/features/add/LineAdd";
 import { readAddThings } from "../../../oggi/add-things";
-import { readJudgeRefs } from "../../../oggi/elenco/library-data";
+import { readCibiOnOpen } from "./elenco-read";
 
 export async function lineCibi(): Promise<{ cibi: LineCibo[]; rankAt: number }> {
-  const owner = await requireOwner();
-  const db = await getDb();
-  const { clock, weights } = await ownerClock();
-  const today = logicalDay(new Date(), clock);
-  const [choices, packs] = await Promise.all([
-    readFoodChoices(db, owner, today),
-    readPacks(db, owner, today),
-  ]);
-  const packById = new Map([...packs.values()].flat().map((p) => [p.id, p]));
-  const judge = await readJudgeRefs(
+  const { db, owner, today, choices, judge } = await readCibiOnOpen();
+  const { things, rankAt } = await readAddThings(
     db,
     owner,
     today,
-    clock,
-    weights,
     choices,
-    packById,
-    false,
+    [],
+    await judge(),
   );
-  const { things, rankAt } = await readAddThings(db, owner, today, choices, [], judge);
   return {
     cibi: things.filter(isLine).map(({ key, id, name, type, uses, disused, entry }) => ({
       key,

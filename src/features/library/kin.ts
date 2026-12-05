@@ -53,7 +53,13 @@ export function pastoKin(recipes: readonly RecipeChoice[]): Map<string, MealKin>
   );
 }
 
-export type IngredientLine = { key: string; quantity: number; format?: string };
+export type IngredientLine = {
+  key: string;
+  quantity: number;
+  format?: string;
+  /** Its preset stati (Q-410 (a)). */
+  stati?: string[];
+};
 export type IngredientGroups = {
   /** Each parent (stored or found) with the foods that come from it, × its multiplier. */
   parents: {
@@ -84,6 +90,7 @@ export function ingredientGroups(
     const foods = parent.parts.map((p) => ({
       key: p.key,
       quantity: +(Number(p.quantity) * k.k).toFixed(1),
+      ...(p.stati ? { stati: p.stati } : {}),
     }));
     for (const f of foods) left.set(f.key, (left.get(f.key) ?? 0) - f.quantity);
     return [{ id: k.id, name: k.name, k: k.k, stored: k.stored, foods }];
@@ -101,6 +108,7 @@ export function ingredientGroups(
             key: p.key,
             quantity: +q.toFixed(1),
             ...(p.format ? { format: p.format } : {}),
+            ...(p.stati ? { stati: p.stati } : {}),
           },
         ]
       : [];

@@ -11,7 +11,7 @@ import type { Owner } from "../identity/owner";
 import type { Part } from "../catalog/family";
 import { readFoodChoices } from "./catalog";
 import { statiCibo } from "./choices";
-import { readRecipeFamily, rewriteParts } from "./recipes";
+import { ownLines, rewriteParts } from "./recipes";
 import { eatenWith, pickKey, preparazioniFor, PRESET_FIELD } from "./states";
 
 /**
@@ -30,10 +30,9 @@ export async function setRecipeFoodStati(
   key: string,
   stati: readonly string[],
 ): Promise<boolean> {
-  const { family, partsOf } = await readRecipeFamily(db, owner);
-  const mine = partsOf(id);
-  const [food, product] = key.split(":") as [string, string | undefined];
-  if (!mine || family.has(food)) return false;
+  const own = await ownLines(db, owner, id, key);
+  if (!own) return false;
+  const { mine, food, product } = own;
   const brandOf = (p: Part) =>
     (p.defaults["preferredProduct"] as string | undefined) ?? null;
   const at = mine.findIndex(

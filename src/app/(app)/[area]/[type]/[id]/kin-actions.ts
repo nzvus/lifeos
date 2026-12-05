@@ -22,6 +22,7 @@ import {
   setRecipeFoodBrand,
 } from "@/core/food/recipes";
 import { readFoodChoices } from "@/core/food/catalog";
+import { setRecipeFoodStati } from "@/core/food/preset";
 import { readUsualBrand } from "@/core/food/usual-brand";
 import type { Db } from "@/core/db/db";
 import type { Owner } from "@/core/identity/owner";
@@ -108,6 +109,42 @@ export async function pastoFoodBrand(
     key,
     product,
     format,
+  );
+  if (ok) revalidatePath("/", "layout");
+  return ok;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * A pasto's riga's preset stati (Q-410 (a); his W-146 «presettare i loro stati»): the pick's keys
+ * on its own line, by the day's own rule (FD-96); a day's riga then starts as eaten after them.
+ * False when the pick is refused or the line is not the pasto's own.
+ */
+export async function pastoFoodStati(
+  id: string,
+  key: string,
+  stati: readonly string[],
+): Promise<boolean> {
+  const ids = typeof key === "string" ? key.split(":") : [];
+  if (
+    !UUID.test(id) ||
+    ids.length < 1 ||
+    ids.length > 2 ||
+    !ids.every((x) => UUID.test(x)) ||
+    !Array.isArray(stati) ||
+    stati.length > 4 ||
+    !stati.every((k) => typeof k === "string" && /^[A-Za-z]{1,20}$/.test(k))
+  )
+    return false;
+  const { clock } = await ownerClock();
+  const ok = await setRecipeFoodStati(
+    await getDb(),
+    await requireOwner(),
+    logicalDay(new Date(), clock),
+    id,
+    key,
+    stati,
   );
   if (ok) revalidatePath("/", "layout");
   return ok;

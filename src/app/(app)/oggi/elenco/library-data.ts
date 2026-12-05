@@ -480,7 +480,12 @@ function ingredientsOf(
   scoreFor?: (key: string) => MealFood["score"],
 ) {
   const g = ingredientGroups(recipe, recipes, parents);
-  const food = (x: { key: string; quantity: number; format?: string }): MealFood[] => {
+  const food = (x: {
+    key: string;
+    quantity: number;
+    format?: string;
+    stati?: string[];
+  }): MealFood[] => {
     const f = by.get(x.key);
     const pack = x.format ? packById.get(x.format) : undefined;
     // its pack's own price when it names one, else FD-81's (W-40 zone 5)
@@ -502,6 +507,7 @@ function ingredientsOf(
             ...(f.foodId ? { href: inElenco("cibi", f.foodId) } : {}),
             ...(cents ? { centsPer100: cents } : {}),
             ...(scoreFor?.(x.key) ? { score: scoreFor(x.key)! } : {}),
+            ...(x.stati ? { stati: x.stati } : {}),
           },
         ]
       : [];
