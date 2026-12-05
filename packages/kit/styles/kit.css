@@ -5019,6 +5019,13 @@ button.k-link {
   padding: 8px 16px;
   border-bottom: 1px solid var(--hairline);
 }
+/* sunk after a pick (Q-382 (a)): only its search row, the page behind it free to show the voce */
+.k-dockwin.low {
+  overflow: hidden;
+}
+.k-dockwin.low .k-collection > :not(:first-child) {
+  display: none;
+}
 /* the rows the edit adds above the strip: 44 from one to the next, so no touch covers another */
 .k-dock.editing {
   /* its tiles' shade, the one of every tile (§281) */

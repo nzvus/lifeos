@@ -235,6 +235,12 @@ export type DockAdd = {
   label: string;
   close: string;
   on: boolean;
+  /**
+   * Sunk to its search row after a pick (his W-119, Q-382 (a)): the page behind shows the new
+   * voce; «+» (or the search touched) raises it again — `onToggle`, which the caller reads as
+   * «raise» while it is low.
+   */
+  low?: boolean;
   onToggle: () => void;
   /** The add, the caller's (`AddTile` over its things). */
   panel: ReactNode;
@@ -263,17 +269,28 @@ export function Dock({
     <div className={"k-dock" + (on ? " editing" : "")} aria-label={label}>
       {children}
       {edit && on && <Above edit={edit} />}
-      {add?.on && !on && <div className="k-dockwin">{add.panel}</div>}
+      {add?.on && !on && (
+        <div
+          className={"k-dockwin" + (add.low ? " low" : "")}
+          // sunk, its head is what shows: the results scrolled back under it
+          ref={(el) => {
+            if (el && add.low) el.scrollTop = 0;
+          }}
+          {...(add.low ? { onFocusCapture: add.onToggle } : {})}
+        >
+          {add.panel}
+        </div>
+      )}
       <div className="k-dockbar">
         {add && !on && (
           <button
             type="button"
             className="k-chip k-hchip k-kinadd k-dockadd"
-            aria-label={add.on ? add.close : add.label}
-            aria-expanded={add.on}
+            aria-label={add.on && !add.low ? add.close : add.label}
+            aria-expanded={add.on && !add.low}
             onClick={add.onToggle}
           >
-            <Glyph of={{ ui: add.on ? "close" : "add" }} decorative />
+            <Glyph of={{ ui: add.on && !add.low ? "close" : "add" }} decorative />
           </button>
         )}
         {edit && on ? (

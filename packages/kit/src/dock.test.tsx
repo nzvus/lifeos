@@ -46,6 +46,27 @@ describe("Dock (PAT-99: what is still worth a tap today, no fixed place; his 29 
     expect(open.indexOf("the add")).toBeLessThan(open.indexOf("k-dockbar"));
   });
 
+  it("sunk after a pick (Q-382 (a)): the add stays, low, and «+» raises it", () => {
+    const low = renderToStaticMarkup(
+      <Dock
+        label="Al volo"
+        chips={chips}
+        add={{
+          label: "Aggiungi",
+          close: "Chiudi",
+          onToggle: tap,
+          panel: <p>the add</p>,
+          on: true,
+          low: true,
+        }}
+      />,
+    );
+    expect(low).toContain("k-dockwin low");
+    expect(low).toContain("the add");
+    expect(low).toContain('aria-label="Aggiungi"');
+    expect(low).toContain('aria-expanded="false"');
+  });
+
   it("one chip per thing in the order given, each its name and what a tap adds", () => {
     const html = renderToStaticMarkup(<Dock label="Al volo" chips={chips} />);
     expect(html).toContain('aria-label="Al volo"');
