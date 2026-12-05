@@ -9,8 +9,13 @@
  * can change is `.k-editable` — a small corner in its own colour, nothing else; a tap on it
  * changes it; while it is changed the tile's own edge is drawn 2 px inside (kit.css). Its «cos'è»
  * is then on the hold (W-124).
+ *
+ * A choice of more than four (PAT-13 R5; Q-393 (a), his «yc» 5 Dec; his W-128: «le tendine…
+ * rompono molto vari design»): tapped, the row itself becomes the choices as tiles — its own tile
+ * pinned at the row's left, the one on with the changing edge; a tap picks and the row comes
+ * back, where it was. No drop-down, nothing above or below moves (R1).
  */
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { FieldOption } from "./Field";
 import { useHold } from "./hold";
 import { MisuraNumber } from "./MisuraNumber";
@@ -34,14 +39,14 @@ export type Fact = {
     open?: boolean;
   };
   /**
-   * A choice changed in place (his Q-51 (a), §311): held, the tile's value is the drop-down
-   * (`.k-select`, VIS-85: a list he extends is a drop-down) where it was; a pick saves.
+   * A choice changed in place (his Q-51 (a), §311): up to four states a tap goes to the next
+   * (W-124); more, a tap turns the row into its choices (R5); a pick saves.
    */
   choose?: {
     value: string;
     options: readonly FieldOption[];
     save: (value: string) => Promise<string | null>;
-    /** Already the drop-down (the gallery's held state). */
+    /** Already the row of choices (the gallery's open state; more than four only). */
     open?: boolean;
     /**
      * A choice that may be not set (his §315): its word, the list's first choice; a pick saves
@@ -67,10 +72,76 @@ export type Fact = {
 
 export function FactRow({ facts, label }: { facts: readonly Fact[]; label: string }) {
   const [about, setAbout] = useState<string | null>(null);
+  // the long choice whose row of choices is shown (R5)
+  const [choosing, setChoosing] = useState<string | null>(
+    () => facts.find((f) => f.choose?.open && !cycles(f.choose))?.key ?? null,
+  );
+  const box = useRef<HTMLDivElement>(null);
+  // where the row was, and how high, before it became the choices: it comes back there (R1)
+  const was = useRef<{ left: number; high: number } | null>(null);
+  const [high, setHigh] = useState<number | null>(null);
+  const picking = facts.find((f) => f.key === choosing && f.choose);
+  const on = !!picking;
+  const shut = () => setChoosing(null);
+  useLayoutEffect(() => {
+    const r = box.current;
+    if (!r) return;
+    if (!on) {
+      if (was.current) r.scrollLeft = was.current.left;
+      was.current = null;
+      return;
+    }
+    // the one on in view: the choice before it whole beside the pinned tile (there are more)
+    // when both fit, else the one on beside it
+    const pin = r.querySelector<HTMLElement>(".k-factopen");
+    const cur = r.querySelector<HTMLElement>(".k-choice.on");
+    const prev = cur?.previousElementSibling;
+    if (pin && cur) {
+      const gap = parseFloat(getComputedStyle(r).columnGap) || 0;
+      const from = pin.getBoundingClientRect().right + gap;
+      const c = cur.getBoundingClientRect();
+      const lead =
+        prev instanceof HTMLElement && prev !== pin
+          ? c.left - prev.getBoundingClientRect().left
+          : 0;
+      const fits = from + lead + c.width <= r.getBoundingClientRect().right;
+      r.scrollLeft = Math.max(0, r.scrollLeft + c.left - from - (fits ? lead : 0));
+    }
+    // opened by his hand (not drawn open, the gallery's): the keyboard goes on from the one on
+    if (was.current) (cur ?? pin)?.focus({ preventScroll: true });
+  }, [on]);
+  // a tap outside the row shuts it unchanged
+  useEffect(() => {
+    if (!on) return;
+    const out = (e: PointerEvent) => {
+      if (box.current && !box.current.contains(e.target as Node)) setChoosing(null);
+    };
+    document.addEventListener("pointerdown", out);
+    return () => document.removeEventListener("pointerdown", out);
+  }, [on]);
   if (facts.length === 0) return null;
   const open = facts.find((f) => f.key === about)?.about;
-  const row = (
-    <div className="k-hrow k-kinrow k-facts" role="group" aria-label={label}>
+  const openChoices = (key: string) => {
+    const r = box.current;
+    if (r) {
+      was.current = { left: r.scrollLeft, high: r.getBoundingClientRect().height };
+      setHigh(was.current.high);
+    }
+    setChoosing(key);
+  };
+  const row = picking ? (
+    <div
+      ref={box}
+      className="k-hrow k-kinrow k-facts choosing"
+      role="group"
+      aria-label={label}
+      {...(high ? { style: { "--rh": high + "px" } as CSSProperties } : {})}
+      onKeyDown={(e) => e.key === "Escape" && shut()}
+    >
+      <Choices fact={picking} onShut={shut} />
+    </div>
+  ) : (
+    <div ref={box} className="k-hrow k-kinrow k-facts" role="group" aria-label={label}>
       {facts.map((f) => (
         <span
           key={f.key}
@@ -78,9 +149,7 @@ export function FactRow({ facts, label }: { facts: readonly Fact[]; label: strin
             "k-fact" +
             (f.edit || f.choose ? " k-editable" : "") +
             (f.doubt ? " doubt" : "") +
-            (f.drawn
-              ? " drawn fam-" + f.drawn.fam + (f.drawn.quiet ? " quiet" : "")
-              : "") +
+            drawnClass(f) +
             (f.about && about === f.key ? " on" : "")
           }
           // a tap on a tile with a «cos'è»; a tile whose tap changes it gives its «cos'è» on the
@@ -101,6 +170,7 @@ export function FactRow({ facts, label }: { facts: readonly Fact[]; label: strin
               shown={f.shown}
               choose={f.choose}
               tap
+              {...(cycles(f.choose) ? {} : { onOpen: () => openChoices(f.key) })}
               {...(f.about
                 ? { onHold: () => setAbout((k) => (k === f.key ? null : f.key)) }
                 : {})}
@@ -152,11 +222,72 @@ export function cycles(choose: NonNullable<Fact["choose"]>): boolean {
   return statesOf(choose).length <= 4;
 }
 
+/** The classes of a tile's drawing behind (W-125 A). */
+function drawnClass(f: Fact): string {
+  return f.drawn ? " drawn fam-" + f.drawn.fam + (f.drawn.quiet ? " quiet" : "") : "";
+}
+
 /**
- * A choice shown as words (Q-51 (a)): a hold, the drop-down in its place; a pick saves, leaving
- * shuts. Up to four states (`cycles`, W-124): a tap saves the next one, the hold is `onHold`'s.
- * A fact's value, or an ingredient's marca (`face` its words' class). `tap` (R6, a fact's tile):
- * the tap opens the drop-down too, as high as the word it replaces (R1), the hold is `onHold`'s.
+ * A long choice's row of choices (R5): its own tile first, pinned, a tap on it shuts the row
+ * unchanged; then every choice a tile, the one on marked; a tap saves and shuts, a refusal
+ * stays on the pinned tile (its edge tomato, its words the title).
+ */
+function Choices({ fact: f, onShut }: { fact: Fact; onShut: () => void }) {
+  const choose = f.choose!;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const pick = async (v: string) => {
+    if (busy) return;
+    if (v === choose.value) return onShut();
+    setBusy(true);
+    const refused = await choose.save(v);
+    setBusy(false);
+    setError(refused);
+    if (!refused) onShut();
+  };
+  return (
+    <>
+      <button
+        type="button"
+        className={"k-fact k-factopen" + drawnClass(f)}
+        aria-expanded
+        aria-label={f.label + ": " + f.shown}
+        aria-invalid={!!error}
+        {...(error ? { title: error } : {})}
+        onClick={onShut}
+      >
+        {f.drawn && (
+          <span className="k-factart" aria-hidden>
+            <Glyph of={f.drawn.glyph} size="l" />
+          </span>
+        )}
+        <span className="k-factlabel">{f.label}</span>
+        <span className="k-factv">{f.shown}</span>
+      </button>
+      {[
+        ...(choose.none !== undefined ? [{ value: "", label: choose.none }] : []),
+        ...choose.options,
+      ].map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          className={"k-fact k-choice" + (o.value === choose.value ? " on" : "")}
+          aria-pressed={o.value === choose.value}
+          disabled={busy}
+          onClick={() => void pick(o.value)}
+        >
+          <span className="k-factv">{o.label}</span>
+        </button>
+      ))}
+    </>
+  );
+}
+
+/**
+ * A choice shown as words (Q-51 (a)). Up to four states (`cycles`, W-124): a tap saves the next
+ * one, the hold is `onHold`'s. More: `onOpen` shows its choices where the caller puts them — a
+ * fact's tile on its tap (`tap`, R6: its row of choices, R5), an ingredient's marca on its hold
+ * (`face` its words' class; the list under its riga, PAT-111).
  */
 export function ChoiceHold({
   label,
@@ -171,41 +302,18 @@ export function ChoiceHold({
   shown: string;
   choose: NonNullable<Fact["choose"]>;
   face?: string;
-  /**
-   * The hold opens the kit's own drop-down where the caller puts it (PAT-111: under its riga);
-   * none: the system list in its place.
-   */
+  /** More than four states: the caller shows the choices (a row of tiles, the kit's list). */
   onOpen?: () => void;
   /** A tile that changes on its tap: what its hold does (its «cos'è», W-124). */
   onHold?: () => void;
-  /** A long list opens on a tap, not a hold (a fact's tile, R6). */
+  /** A long choice opens on a tap, not a hold (a fact's tile, R6). */
   tap?: boolean;
 }) {
   const tap = !onOpen && cycles(choose);
-  const [editing, setEditing] = useState(!!choose.open && !onOpen && !tap);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const flip = useHold(tap || byTap ? onHold : undefined);
-  // opened by his hand (not drawn open, the gallery's): then focused and brought into view
-  const held = useRef(false);
-  // the word's own height, measured as it turns into the drop-down: the tile never grows (R1)
-  const word = useRef<HTMLButtonElement>(null);
-  const [high, setHigh] = useState<number | null>(null);
-  const openList = () => {
-    if (onOpen) return onOpen();
-    held.current = true;
-    const r = word.current?.getBoundingClientRect();
-    if (byTap && r) setHigh(r.height);
-    setEditing(true);
-  };
-  const { holding, handlers } = useHold(byTap ? undefined : openList);
-  const sel = useRef<HTMLSelectElement>(null);
-  // a tile at the end of a sideways row: the drop-down comes whole into view
-  useEffect(() => {
-    if (!editing || !held.current) return;
-    sel.current?.focus();
-    sel.current?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-  }, [editing]);
+  const { holding, handlers } = useHold(byTap ? undefined : onOpen);
   if (tap) {
     const states = statesOf(choose);
     const next = states[(states.indexOf(choose.value) + 1) % states.length]!;
@@ -229,54 +337,22 @@ export function ChoiceHold({
       </button>
     );
   }
-  if (!editing)
-    return (
-      <button
-        ref={word}
-        type="button"
-        className={
-          byTap
-            ? "k-misnum k-tap" +
-              (onHold ? " k-hold" : "") +
-              (flip.holding ? " holding" : "")
-            : "k-misnum k-hold" + (holding ? " holding" : "")
-        }
-        aria-label={label + ": " + shown}
-        {...(byTap ? flip.handlers : handlers)}
-        // held: the keyboard's Enter is an edit too (detail 0), a finger's tap is not
-        onClick={(e) => (byTap || e.detail === 0) && openList()}
-      >
-        <span className={face}>{shown}</span>
-      </button>
-    );
   return (
-    <select
-      ref={sel}
-      className="k-select k-factsel"
-      {...(high ? { style: { "--mh": high + "px" } as CSSProperties } : {})}
-      aria-label={label}
-      aria-invalid={!!error}
-      {...(error ? { title: error } : {})}
-      disabled={busy}
-      defaultValue={choose.value}
-      onChange={async (e) => {
-        const v = e.currentTarget.value;
-        if (v === choose.value) return setEditing(false);
-        setBusy(true);
-        const refused = await choose.save(v);
-        setBusy(false);
-        setError(refused);
-        if (!refused) setEditing(false);
-      }}
-      onBlur={() => !busy && setEditing(false)}
-      onKeyDown={(e) => e.key === "Escape" && setEditing(false)}
+    <button
+      type="button"
+      className={
+        byTap
+          ? "k-misnum k-tap" +
+            (onHold ? " k-hold" : "") +
+            (flip.holding ? " holding" : "")
+          : "k-misnum k-hold" + (holding ? " holding" : "")
+      }
+      aria-label={label + ": " + shown}
+      {...(byTap ? flip.handlers : handlers)}
+      // held: the keyboard's Enter is an edit too (detail 0), a finger's tap is not
+      onClick={(e) => (byTap || e.detail === 0) && onOpen?.()}
     >
-      {choose.none !== undefined && <option value="">{choose.none}</option>}
-      {choose.options.map((o) => (
-        <option key={o.value} value={o.value}>
-          {o.label}
-        </option>
-      ))}
-    </select>
+      <span className={face}>{shown}</span>
+    </button>
   );
 }

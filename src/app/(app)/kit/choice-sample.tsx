@@ -1,6 +1,6 @@
 "use client";
 /**
- * Q-51 (a): a choice tile, shut and open (the drop-down where its value was); Q-319 (a): its
+ * Q-51 (a): a choice tile, shut and open (PAT-13 R5: its row turned into the choices); Q-319 (a): its
  * «cos'è» under the row (the app's words, `AboutWords` in the layout). PAT-13 R4, R6: a tile he
  * can change has the corner and changes on a tap («Gruppo», «Peso»).
  */
@@ -10,7 +10,7 @@ const groups = [
   { value: "veg", label: "Verdura" },
   { value: "fruit", label: "Frutta" },
   { value: "nuts", label: "Frutta secca e semi" },
-  // more than four, so its tap is the drop-down (W-124: four or fewer go to the next on a tap)
+  // more than four, so its tap is the row of choices (W-124: four or fewer go to the next on a tap)
   { value: "grain", label: "Cereali" },
   { value: "dairy", label: "Latticini" },
 ];
