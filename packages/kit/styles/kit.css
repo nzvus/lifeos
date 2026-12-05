@@ -7292,6 +7292,34 @@ button.k-kname::after {
   border-radius: 8px;
   background: var(--vtile);
 }
+/* W-125 A (his 5 Dec, W-127): a field's drawing faint behind its tile, the ground washed in its
+   family's colour; fainter when the field says «no» or is not set */
+.k-box.bands .k-kinrow.k-facts > .k-fact.drawn,
+.k-fact.drawn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: color-mix(in srgb, var(--fam) 22%, var(--vtile));
+}
+.k-factart {
+  position: absolute;
+  right: -6px;
+  bottom: -8px;
+  z-index: -1;
+  color: var(--fam);
+  opacity: 0.35;
+  pointer-events: none;
+}
+.k-factart svg {
+  width: 40px;
+  height: 40px;
+}
+.k-fact.drawn.quiet > .k-factart {
+  opacity: 0.15;
+}
+.k-fact.fam-water {
+  --fam: var(--stato-water);
+}
 /* the barcode band (his §226): the digits field the row's width with its spinner inside, the
    camera and photo tiles beside it; found green, nothing found red */
 .k-barrow {

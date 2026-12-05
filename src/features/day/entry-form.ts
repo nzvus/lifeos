@@ -36,6 +36,8 @@ const STEP: Record<string, number> = {
 };
 // Steps' «level» is no longer asked (movement.md §4, activity.md §4): old values stay.
 const HIDDEN = new Set(["sleep.bedAt", "sleep.wakeAt", "steps.level"]);
+/** A field no longer asked (its old values stay): no sheet field, no empty tile. */
+export const notAsked = (kind: string, field: string) => HIDDEN.has(kind + "." + field);
 const SPAN: Record<string, [string, string]> = { sleep: ["A letto", "Sveglia"] };
 /** Fields asked under «Altre misure», closed: a weighing is its weight first. */
 const MORE: Record<string, ReadonlySet<string>> = {
@@ -104,9 +106,7 @@ export type EntryForm = {
 
 export function entryForm(kind: Kind): EntryForm {
   const span = kind.shape === "interval";
-  const asked = kind.fields.filter(
-    (f) => f.type !== "ref" && !HIDDEN.has(kind.key + "." + f.key),
-  );
+  const asked = kind.fields.filter((f) => f.type !== "ref" && !notAsked(kind.key, f.key));
   const more = MORE[kind.key] ?? new Set<string>();
   return {
     kind: kind.key,

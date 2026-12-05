@@ -1,3 +1,4 @@
+import { F } from "@lifeos/kit";
 import { describe, expect, it } from "vitest";
 import type { DayItem } from "@/core/day";
 import { kindRegistry } from "@/core/kinds";
@@ -80,27 +81,50 @@ describe("what an open box shows", () => {
     expect(d.lines.map((l) => l.label)).not.toContain("Orario");
   });
 
-  it("a weigh-in: its fields as tiles, in words", () => {
+  it("a weigh-in: every field it asks a tile, in its order, an empty one «—» (Q-387 (a))", () => {
     const d = details(item("weigh_in", { values: { weightKg: "75.6", fasted: true } }));
     // The weight is the box's own number: first, with its number — open, its tile is where
-    // he changes it (R7, his §311). The field’s key: the slot its tile goes under (PAT-108).
-    expect(plain(d.stats)).toEqual([
-      { key: "weightKg", label: "Peso", value: "75,6 kg", num: 75.6 },
-      // a yes/no changed on its tile too (Q-386 (a), Q-51 (a))
-      {
-        key: "fasted",
-        label: "A digiuno",
-        value: "sì",
-        choice: {
-          value: "true",
-          options: [
-            { value: "true", label: "sì" },
-            { value: "false", label: "no" },
-          ],
-          bool: true,
-        },
-      },
+    // he changes it (R7, his §311); then the type's fields in order, set or not.
+    expect(d.stats.map((x) => [x.key, x.value])).toEqual([
+      ["weightKg", F.num(75.6, "kg")],
+      ["bodyFatPct", "—"],
+      ["waistCm", "—"],
+      ["hipCm", "—"],
+      ["neckCm", "—"],
+      ["abdomenCm", "—"],
+      ["fasted", "sì"],
+      ["afterToilet", "—"],
+      ["afterTraining", "—"],
     ]);
+    const by = (k: string) => d.stats.find((x) => x.key === k)!;
+    expect(by("weightKg").num).toBe(75.6);
+    // an empty number is typed where it is, starting empty
+    expect(Number.isNaN(by("waistCm").num)).toBe(true);
+    // a yes/no changes on its tap (W-124); not set, «—» first (Q-387 (a))
+    expect(plain(by("fasted").choice)).toEqual({
+      value: "true",
+      options: [
+        { value: "true", label: "sì" },
+        { value: "false", label: "no" },
+      ],
+      bool: true,
+    });
+    expect(by("afterToilet").choice).toMatchObject({
+      value: "",
+      unset: true,
+      bool: true,
+    });
+    // its drawing behind, its family's colour; fainter when «no» or not set (W-125 A)
+    expect(by("fasted").drawn).toEqual({ field: "fasted", fam: "food", quiet: false });
+    expect(by("afterTraining").drawn).toEqual({
+      field: "afterTraining",
+      fam: "train",
+      quiet: true,
+    });
+  });
+
+  it("a voce with its own pieces gets no empty tiles: a sessione, a movimento", () => {
+    expect(details(item("session", {})).stats.filter((x) => x.value === "—")).toEqual([]);
   });
 
   it("a session: each exercise with its working sets, warm-ups left out", () => {

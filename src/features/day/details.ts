@@ -15,6 +15,7 @@ import { typedEstimate } from "@/core/food/meal";
 import { CHOICES, FIELDS, keyWords, TAGS } from "./words";
 import { inElenco, isEaten } from "@/core/kinds";
 import { HEADLINE, SHOWN_ELSEWHERE } from "@/features/box/plan";
+import { notAsked } from "./entry-form";
 
 export type Details = {
   /** `key`: the field it is, or «cost», «servings» — the slot its tile goes under (PAT-108). */
@@ -33,7 +34,11 @@ export type Details = {
       value: string;
       options: { value: string; label: string }[];
       bool: boolean;
+      /** Not set yet: «—» first, a tap sets it (Q-387 (a)). */
+      unset?: boolean;
     };
+    /** Its drawing behind and its family's colour (W-125 A); `quiet` when «no» or not set. */
+    drawn?: { field: string; fam: string; quiet: boolean };
   }[];
   /** `href`: the food open in the Elenco (his §241 (g), §369). */
   lines: {
@@ -119,15 +124,36 @@ function fieldValue(i: DayItem, key: string, v: unknown): string | null {
   return typeof v === "string" ? v : null;
 }
 
+/**
+ * Kinds whose fields are not tiles of their box: a sessione, its esercizi, a movimento (their own
+ * pieces), a batch (its righe). Every other voce shows every field it asks (Q-387 (a)).
+ */
+const WITH_OWN_FORM = new Set(["session", "session_exercise", "movement", "batch"]);
+
+/** A field drawn behind its tile, in its family's colour (W-125 A; the kit's `fields` icons). */
+const FIELD_FAM: Record<string, string> = {
+  weightKg: "body",
+  bodyFatPct: "body",
+  waistCm: "body",
+  hipCm: "body",
+  neckCm: "body",
+  abdomenCm: "body",
+  fasted: "food",
+  afterToilet: "water",
+  afterTraining: "train",
+};
+
 /** A yes/no or a choice as a tile's drop-down (Q-51 (a)): its value and its options, in his words. */
 function choiceOf(
   f: DayItem["kind"]["fields"][number],
   v: unknown,
 ): { choice?: NonNullable<Details["stats"][number]["choice"]> } {
+  const unset = v === undefined ? { unset: true } : {};
   if (f.type === "boolean")
     return {
       choice: {
-        value: String(v === true || v === "true"),
+        ...unset,
+        value: v === undefined ? "" : String(v === true || v === "true"),
         options: [
           { value: "true", label: "sì" },
           { value: "false", label: "no" },
@@ -138,7 +164,8 @@ function choiceOf(
   if (f.type === "choice" && f.choices)
     return {
       choice: {
-        value: String(v),
+        ...unset,
+        value: v === undefined ? "" : String(v),
         options: f.choices.map((c) => ({ value: c, label: CHOICES[f.key]?.[c] ?? c })),
         bool: false,
       },
@@ -177,6 +204,29 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
         ...(n !== null ? { num: n } : {}),
         ...(f ? choiceOf(f, v) : {}),
       });
+  }
+
+  if (!WITH_OWN_FORM.has(i.kind.key) && !isEaten(i.kind.key)) {
+    for (const f of i.kind.fields) {
+      if (f.key in i.values || SHOWN_ELSEWHERE.has(f.key) || notAsked(i.kind.key, f.key))
+        continue;
+      if (!["number", "integer", "scale", "boolean", "choice"].includes(f.type)) continue;
+      stats.push({
+        key: f.key,
+        label: FIELDS[f.key] ?? f.label ?? keyWords(f.key),
+        value: "—",
+        ...(EDITED.has(f.type) ? { num: NaN } : {}),
+        ...choiceOf(f, undefined),
+      });
+    }
+    // in the type's order, its own number first (as the round drew it, W-125)
+    const at = (k: string) =>
+      HEADLINE[i.kind.key] === k ? -1 : i.kind.fields.findIndex((f) => f.key === k) >>> 0;
+    stats.sort((a, b) => at(a.key) - at(b.key));
+  }
+  for (const x of stats) {
+    const fam = FIELD_FAM[x.key];
+    if (fam) x.drawn = { field: x.key, fam, quiet: x.value === "no" || x.value === "—" };
   }
 
   if (isEaten(i.kind.key) || i.kind.key === "batch") {

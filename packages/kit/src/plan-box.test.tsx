@@ -483,6 +483,29 @@ describe("FactRow: up to four states, a tap goes to the next (his W-124)", () =>
   });
 });
 
+describe("FactRow: a field's drawing behind its tile (his W-125 A)", () => {
+  it("drawn: its family's colour class, the drawing behind, fainter when quiet", () => {
+    const html = renderToStaticMarkup(
+      <FactRow
+        label="Pesata"
+        facts={[
+          {
+            key: "fasted",
+            label: "A digiuno",
+            shown: "no",
+            drawn: { glyph: { field: "fasted" }, fam: "food", quiet: true },
+          },
+          { key: "nova", label: "NOVA", shown: "1" },
+        ]}
+      />,
+    );
+    expect(html).toContain('class="k-fact drawn fam-food quiet"');
+    expect(html).toMatch(/<span class="k-factart" aria-hidden="true"><span[^>]*k-glyph/);
+    // a plain fact stays plain
+    expect(html).toContain('<span class="k-fact"><span class="k-factlabel">NOVA');
+  });
+});
+
 describe("PlanBox instruments (PAT-108): a slot is its instrument's approved piece", () => {
   const tank: AndamentoData = {
     fam: "fam-habit",

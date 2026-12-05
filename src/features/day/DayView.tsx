@@ -349,7 +349,8 @@ export function DayView({
       : {}),
     ...(actions.setVoceChoice
       ? {
-          onChoice: (f: string, l: string, v: string | boolean) => rechoose(r, f, l, v),
+          onChoice: (f: string, l: string, v: string | boolean | null) =>
+            rechoose(r, f, l, v),
         }
       : {}),
   });
@@ -370,7 +371,7 @@ export function DayView({
     r: Row,
     field: string,
     label: string,
-    value: string | boolean,
+    value: string | boolean | null,
   ) => {
     const before = await actions.setVoceChoice!(r.id, field, value).catch(
       () => undefined,

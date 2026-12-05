@@ -10,6 +10,8 @@ import type { FieldOption } from "./Field";
 import { useHold } from "./hold";
 import { MisuraNumber } from "./MisuraNumber";
 import { AboutTile } from "./About";
+import { Glyph } from "./Glyph";
+import type { GlyphOf } from "./glyph";
 
 export type Fact = {
   key: string;
@@ -51,6 +53,11 @@ export type Fact = {
    * under the row, a tap again folds it; a hold still changes the value.
    */
   about?: { of: string; title: string };
+  /**
+   * Its drawing behind, faint, and its ground washed in its family's colour (his W-125 A, W-127:
+   * «i disegni in trasparenza e colorare tutta la tile»); `fam` a family class (`fam-food`).
+   */
+  drawn?: { glyph: GlyphOf; fam: string; quiet?: boolean };
 };
 
 export function FactRow({ facts, label }: { facts: readonly Fact[]; label: string }) {
@@ -65,6 +72,9 @@ export function FactRow({ facts, label }: { facts: readonly Fact[]; label: strin
           className={
             "k-fact" +
             (f.doubt ? " doubt" : "") +
+            (f.drawn
+              ? " drawn fam-" + f.drawn.fam + (f.drawn.quiet ? " quiet" : "")
+              : "") +
             (f.about && about === f.key ? " on" : "")
           }
           // a tap on a tile with a «cos'è» (a hold is swallowed by `useHold` before it gets here);
@@ -73,6 +83,11 @@ export function FactRow({ facts, label }: { facts: readonly Fact[]; label: strin
             ? { onClick: () => setAbout((k) => (k === f.key ? null : f.key)) }
             : {})}
         >
+          {f.drawn && (
+            <span className="k-factart" aria-hidden>
+              <Glyph of={f.drawn.glyph} size="l" />
+            </span>
+          )}
           <span className="k-factlabel">{f.label}</span>
           {f.choose ? (
             <ChoiceHold

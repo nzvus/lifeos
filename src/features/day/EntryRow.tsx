@@ -145,7 +145,7 @@ export function EntryRow({
   onChoice?: (
     field: string,
     label: string,
-    value: string | boolean,
+    value: string | boolean | null,
   ) => Promise<string | null>;
   /** A cibo added from the open box's search, a line taken out by a swipe (his §261). */
   onAddLine?: (key: string, name: string) => void;
@@ -348,8 +348,24 @@ export function EntryRow({
               choose: {
                 value: x.choice.value,
                 options: x.choice.options,
+                // not set yet: «—» first, a tap sets it (Q-387 (a))
+                ...(x.choice.unset ? { none: "—" } : {}),
                 save: (v: string) =>
-                  onChoice(x.key, x.label, x.choice!.bool ? v === "true" : v),
+                  onChoice(
+                    x.key,
+                    x.label,
+                    v === "" ? null : x.choice!.bool ? v === "true" : v,
+                  ),
+              },
+            }
+          : {}),
+        // its drawing behind, its family's colour (W-125 A)
+        ...(x.drawn
+          ? {
+              drawn: {
+                glyph: { field: x.drawn.field },
+                fam: x.drawn.fam,
+                quiet: x.drawn.quiet,
               },
             }
           : {}),

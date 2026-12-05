@@ -443,6 +443,17 @@ export const ICONS: IconRegistry = {
     inFrigo: ["In frigo", "fridge"],
     inFreezer: ["In freezer", "snowflake"],
   },
+  fields: {
+    weightKg: ["Peso", "scale-outline"],
+    bodyFatPct: ["Massa grassa", "percentage"],
+    waistCm: ["Vita", "ruler-measure"],
+    hipCm: ["Fianchi", "ruler-measure"],
+    neckCm: ["Collo", "ruler-measure"],
+    abdomenCm: ["Addome", "ruler-measure"],
+    fasted: ["A digiuno", "tools-kitchen-2-off"],
+    afterToilet: ["Dopo il bagno", "toilet-paper"],
+    afterTraining: ["Dopo l'allenamento", "barbell"],
+  },
   g: {
     "adjustments-horizontal":
       "M14 6m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M4 6l8 0M16 6l4 0M8 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M4 12l2 0M10 12l10 0M17 18m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M4 18l11 0M19 18l1 0",
@@ -673,6 +684,8 @@ export const ICONS: IconRegistry = {
       "M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4M13.5 6.5l4 4M16 19h6M19 16v6",
     pepper:
       "M13 11c0 2.21 -2.239 4 -5 4s-5 -1.79 -5 -4a8 8 0 1 0 16 0a3 3 0 0 0 -6 0M16 8c0 -2 2 -4 4 -4",
+    percentage:
+      "M17 17m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M7 7m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M6 18l12 -12",
     pill: "M4.5 12.5l8 -8a4.94 4.94 0 0 1 7 7l-8 8a4.94 4.94 0 0 1 -7 -7M8.5 8.5l7 7",
     pizza:
       "M12 21.5c-3.04 0 -5.952 -.714 -8.5 -1.983l8.5 -16.517l8.5 16.517a19.09 19.09 0 0 1 -8.5 1.983zM5.38 15.866a14.94 14.94 0 0 0 6.815 1.634a14.944 14.944 0 0 0 6.502 -1.479M13 11.01v-.01M11 14v-.01",
@@ -748,8 +761,12 @@ export const ICONS: IconRegistry = {
     template:
       "M4 4m0 1a1 1 0 0 1 1 -1h14a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1zM4 12m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1zM14 12l6 0M14 16l6 0M14 20l6 0",
     thrust: "M2 21h20M4 21v-5l5-3 7 1 4 7M9 13V8M5 8h8M3 10a2 2 0 1 0 0-4",
+    "toilet-paper":
+      "M6 10m-3 0a3 7 0 1 0 6 0a3 7 0 1 0 -6 0M21 10c0 -3.866 -1.343 -7 -3 -7M6 3h12M21 10v10l-3 -1l-3 2l-3 -3l-3 2v-10M6 10h.01",
     "tools-kitchen-2":
       "M19 3v12h-5c-.023 -3.681 .184 -7.406 5 -12zm0 12v6h-1v-3m-10 -14v17m-3 -17v3a3 3 0 1 0 6 0v-3",
+    "tools-kitchen-2-off":
+      "M14.386 10.409c.53 -2.28 1.766 -4.692 4.614 -7.409v12m-4 0h-1c0 -.313 0 -.627 0 -.941M19 19v2h-1v-3M8 8v13M5 5v2a3 3 0 0 0 4.546 2.572m1.454 -2.572v-3M3 3l18 18",
     trash:
       "M4 7l16 0M10 11l0 6M14 11l0 6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3",
     treadmill:
