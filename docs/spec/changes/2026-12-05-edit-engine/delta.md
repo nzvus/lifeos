@@ -63,6 +63,19 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   the lowest. **Changes PAT-113:** a stato's tile keeps its fill and its border in the voto's colour, the voto's number
   goes (said to a screen reader), in every place. Today: built (`.k-iriga`, `ChoiceList` `row`, `StatoTiles`).
 
+- **FD-96, addition — a preset on a saved pasto's riga** (domains/food.md; Q-410 (a), his «yc per il resto», 5 Dec
+  night; his W-146 «anche nei pasti nell'elenco, dovrei poter presettare i loro stati, le catene di stati»). A saved
+  pasto's own riga keeps a pick of stati beside its marca and confezione (`catalog_parts.defaults.stati`: no column),
+  set by the chain's own rule; a genitore's food is set in the genitore (MOD-23). WHEN the pasto is put on a day — a
+  tap or the Piano, one way — THEN each riga starts as eaten after its preset, each stato a number of the riga, on
+  the pack it names, else his usual marca · confezione (Q-302 (a)); a day's riga changed after is its own, and a
+  pasto changed after leaves the days as they are (ADR-0007). WHEN the pick is the one a riga has by itself (its
+  parte edibile only) THEN nothing is kept; WHEN the chain no longer allows a preset on its cibo THEN the riga is
+  written as weighed. The pasto's values, voto and each riga's voto in the Elenco read after them (totals = parts).
+  Shown by PAT-113: the day's own row under the riga, in the Elenco, read when the righe open. Today: built
+  (`core/food/preset.ts`, `meal.ts` `recipeLines`, `usual-brand.ts` `onUsualBrand`, `choices.ts` `presetChoices`,
+  `MealIngredients`, `pasto-stati.ts`).
+
 ## Still to draw
 - The mark on the gym's serie (a sessione made for it, with its slice); a tile's «cos'è» where a tap
   now changes (the gym: W-131's study).

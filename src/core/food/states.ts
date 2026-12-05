@@ -622,6 +622,20 @@ export function eatenWith(
   return out;
 }
 
+/**
+ * A saved pasto's riga's preset stati (Q-410 (a), FD-96): the pick's keys under `stati` in the
+ * part's `defaults`, beside its marca and confezione. Undefined: none set — the riga as weighed.
+ */
+export const PRESET_FIELD = "stati";
+export function presetStati(
+  defaults: Readonly<Record<string, unknown>>,
+): string[] | undefined {
+  const x = defaults[PRESET_FIELD];
+  return Array.isArray(x) && x.every((k) => typeof k === "string")
+    ? (x as string[])
+    : undefined;
+}
+
 /** A cibo's own factors from its catalog fields («stato.lessato.vitC» = 40), by stato key. */
 export function ownOf(values: Readonly<Record<string, string>>): OwnFactors | undefined {
   const out: Record<string, { kept: Partial<Record<Retained, number>>; rs?: number }> =

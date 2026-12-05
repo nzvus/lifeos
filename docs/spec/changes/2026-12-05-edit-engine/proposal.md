@@ -442,3 +442,80 @@ righe follow MOD-23 as its marca does. No SQL migration (a key in a jsonb); his 
 at 320, so every stato is in view; the one that is on keeps its name. A choice's words shortened where all the
 choices are one marca. Both gestures drawn (a tap picks · a tap grows), on three places.
 
+
+## Q-410 (a) slices 1–2 built: the preset in the core, a pasto on a day as eaten after it (5 Dec night, `ap`; `core/food/preset.db.test.ts`)
+**Decided step** (the plan above; FD-96, MOD-23, ADR-0007, Q-302 (a)). **Built:** `core/food/preset.ts`
+`setRecipeFoodStati(today, id, key, stati)` — the pick on the pasto's own line, `defaults.stati`, checked by the day's
+own rule (`eatenWith`); `states.ts` `presetStati`; `recipeChoices` hands each part its `stati`; `choices.ts`
+`statiCibo` (what the chain reads of a choice: `lineOnBrand` reads it too, its copy gone). The day: `meal.ts`
+`recipeLines` (a pasto as righe, pure: the pack each names, each one's preset) and `onUsualBrand(…, stati)` (the
+snapshot as eaten after them, on the marca and pack the riga lands on) — the one way for a tap (`things/log.ts`) and
+for the Piano (`plans/write-day.ts`).
+**Tested** (PGlite, the real migrations): set and read back beside the marca, the marca changed after; refused — a
+conservazione with nothing cooked, a key that is no stato, two of one group, a line the pasto has not, another user's
+pasto (and his read of it: none); a genitore's food not set from the figlio, the figlio reading the genitore's preset;
+a tap: «stato.lessato» = 1, the share said, carbs → fibre and −2 kcal a gram after «in frigo»; a riga with none as
+weighed, no «stato.» number; the riga logged before unchanged by a later change of the pasto; the Piano's previsto
+the same. 256 tests of `core/food`, `things`, `plans` pass.
+**Decided by Claude** (each: undo = the line named): (1) the pick a riga has by itself — only its parte edibile, or
+nothing — is no preset: the key goes, the riga is written as weighed, as today (`preset.ts`, `usual`); (2) the Piano's
+previsto now starts on the pack its ingredient names, else his usual marca · confezione, as a tap already did (Q-302
+(a): «a new riga starts on the marca · confezione he uses most» — before, `write-day.ts` wrote the marca only); (3) a
+preset the chain no longer allows on its cibo (its gruppo or marca changed after) is left out when the pasto is
+logged: the riga as weighed, never a refused tap (`onUsualBrand`); (4) a figlio reads its genitore's preset as it
+reads its confezione (`expandParts`: one line per cibo and marca, MOD-23 — untouched).
+**Named, not fixed:** the old composer page of a saved pasto (`replaceRecipe`) writes its lines again without their
+confezione — and now without their preset: an obsolete page (rule 12), under W-122's table; the add's row of a pasto
+says its kcal as weighed (`foodTap` is pure, the preset applies when it is written).
+
+## Q-410 (a) slices 3–4 built: the Elenco reads the pasto after its stati; the row under its riga (5 Dec night, `ap`; `LIFEOS/review/2026-12-05/preset/`: `built.mjs`, `measures-360.txt`, `measures-320.txt`)
+**Decided step** (the plan; PAT-113 «one look everywhere», PAT-13's addition Q-411 A, W-10 «read on open»).
+**Slice 3:** `choices.ts` `presetChoices` — a part with a preset reads its choice per 100 g as eaten after its stati
+(the share inside, each stato a number, as a day's riga); `mealBox` reads through it (totals, kinds, micros, voto,
+cost: totals = parts), `estimatesOf` hands the choice's values so `lineEstimates` reads the micros after them; each
+riga's own voto in the band the same (`lineScore`). Test (`meal-box.test.ts`): patate lessate then in frigo — carbs
+down, fibre up by the same grams, 2 kcal a gram less; the share applied once; a riga's own pick and a refused one
+change nothing.
+**Slice 4:** `MealIngredients` hands each own riga the day's row (`useStatiRows`, `statiTiles`: the same tiles, the
+same chain) inside Q-411 A's frame; the cibi's stati are read when the righe open (`pasto-stati.ts` `pastoStati`,
+by cibo, `ciboStati` — never with the list, W-10); a tap saves on the pasto (`kin-actions.ts` `pastoFoodStati`, no
+toast, a second tap undoes it); a riga with no marca now opens its row too when its cibo has stati, as on the day.
+A genitore's riga has no row (MOD-23).
+**Seen** on the local app, his 5 Dec export, 360 and 320 — the Elenco's «Merluzzo al sugo con ceci e carote», Carote:
+five stati (62–70 × 28 px), no voto number, the frame 2 px; «Lessato» tapped: the riga's voto 70 → 69, its «cos'è»
+under the row; after a reload still on, 69; the pasto logged with it («Registra»): on Oggi its Carote riga 69,
+«Lessato» on; put back: 70, the head as before; the test voce taken off the local day.
+**Critic pass, each with its way out:** (1) the rows still scroll (360: choices 127 px, stati 47 px past; 320: 167
+and 87) — W-147's round, next, as planned; (2) `round-lib`: «.k-stato height 28 (gallery 32)» — the delta's rule
+under a riga (Q-411 A), known; (3) the stati arrive a moment after the row opens (one read when the righe mount:
+choices, packs, the judge's refs) — its time not measured: to measure with W-10; a way out if slow: only the
+pasto's cibi judged; (4) the pasto's own voto in its head is not said in words to the script (not checked by
+number here: the riga's is; the box test checks the values); (5) the keeping row of a saved pasto (W-102) is still
+only on Oggi — the plan's «asked after (4) is seen»: Q-412.
+
+## W-147's round: the stati as squares that grow (5 Dec night, `ap`; `LIFEOS/review/2026-12-05/squares/`: `draw.mjs`, `page.py`, `index.html`, `measures-360.txt`, `measures-320.txt`)
+**His words** whole in BACKLOG under W-146 (second block) and W-147: «semplici tile quadrate che contengono solo icone… quando
+toccate si estendono in quelle attuali. però la visualizzazione è sempre minimizzata… si estendono leggermente
+proporzionalmente»; «sullo sfondo si accumulano i disegni di quegli stati»; «richiedono tanti passaggi».
+**Open step. Read:** W-147 (its «Against»: PAT-113 «a tap saves… a second tap undoes it»), W-141, W-72 (3), W-127
+(«i disegni in trasparenza»), W-145, PAT-113, PAT-13's addition (Q-411 A), VIS-111, design.md 3 (a shared piece in
+≥ 3 places, the kit's own sizes), `StatoTiles.tsx` (`said`: the «cos'è» of the last tapped), kit.css `.k-stato`,
+`.k-statorow`, `.k-choicelist.row > .k-statorow`.
+**Drawn** (design.md 1: the real page, the app's pieces, CSS only; nothing built) on three places — a riga on Oggi
+(his 30 Nov Carote, Lessato on; Patate, Sbucciato + Lessato on), a pasto's keeping row («Purè e Ragù»), a cibo's
+lens in the Elenco (Patate) — at 360 and 320: S1 all squares, S2 the one on with its name, S3 a tap grows a tile
+not yet on, S4 the drawings of the stati that are on in the name's tile; and once, a riga's choices with the one on
+whole and the others short.
+**Measured:** today Carote's five scroll 75 px (115 at 320), Patate's six 147 (187), the lens 113 (153); as squares
+none scrolls — Carote 5 × 50 px (5 × 42), Patate 6 × 41 (6 × 34), the lens 6 × 46 (6 × 39), 28 high under a riga, 32
+in a box. S2: one on fits everywhere; two on (Patate) are 39 px past at 320. The keeping row (two tiles, 258 in 266;
+218 in 226) fits with its names today: unchanged — squares only where the names do not fit. The choices: 155 px past
+→ 39.
+**Critic pass, each with its way out** (on the sheet): a drawing alone does not name a stato — the gesture's trade
+(Q-413); on / off weak at this size — a stronger ground in the build, and Q-414 (a); the open tile + five squares
+5 px past at 320 — its padding 6 px there; B does not fit with two on — named; a long name under the drawings — the
+ellipsis before them.
+**Asks to change:** PAT-113 «a tap saves… a second tap undoes it» — with Q-413 (A) a tap on a stato that is on
+first opens it, the second undoes it; with (C) every pick takes two taps. **Q-413** (the gesture: A a tap picks and
+opens the one tapped · B the ones on keep their name · C the first tap opens, the second picks), pick A; **Q-414**
+(the drawings of the stati on, in the name's tile), pick (a). The choices and the sort keys: W-145's round, next.

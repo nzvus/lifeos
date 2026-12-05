@@ -1,5 +1,6 @@
 "use client";
 import type { LineCibo } from "@/features/add/LineAdd";
+import type { StatiOf } from "@/features/box/stati-row";
 import type { BarcodeAnswer } from "@/features/library/code-band";
 import type { FoodView } from "@/features/library/library";
 /**
@@ -89,6 +90,10 @@ export type VerbServer = {
       product: string | null,
       format?: string | null,
     ) => Promise<boolean>;
+    /** A riga's preset stati set in the pasto's box, the pick's keys (Q-410 (a)); false: refused. */
+    stati?: (pastoId: string, key: string, stati: readonly string[]) => Promise<boolean>;
+    /** Each of the pasto's cibi with its stati, by cibo, read when its righe open (W-10). */
+    statiOf?: (pastoId: string) => Promise<Record<string, StatiOf>>;
   };
   /** A cibo's marche from its box (his §197): «+» makes one from the most used (`fromId`). */
   /** A thing logged now from its box (a pasto salvato's «Registra», PAT-60); «Annulla» removes it. */

@@ -19,7 +19,15 @@ import { COMPOUND_FIELDS } from "./compounds";
 import { PRICE_FIELD } from "./cost";
 import { asWeighed, EDIBLE_FIELD } from "./edible";
 import { FIBRE_TYPES, KIND_FIELDS, lineEstimates } from "./kinds";
-import { ownFactorOf, RS_OWN, type OwnFactors } from "./states";
+import {
+  eatenWith,
+  ownFactorOf,
+  presetStati,
+  RS_OWN,
+  startFromName,
+  type OwnFactors,
+  type Start,
+} from "./states";
 
 /** The values a meal line keeps: the nutrients parity compares, and NOVA. */
 export const SNAPSHOT_FIELDS = [
@@ -370,7 +378,13 @@ export type RecipeChoice = {
   recipeId: string;
   name: string;
   /** Each food, its quantity, and the pack named on it (his Q-53 (a)). */
-  parts: { key: string; quantity: string; format?: string }[];
+  parts: {
+    key: string;
+    quantity: string;
+    format?: string;
+    /** Its preset stati (Q-410 (a)): a day's riga starts as eaten after them. */
+    stati?: string[];
+  }[];
   uses: number;
   /** Its life in his log — uses ever, the newest's day, the day it was made (MOD-20). */
   life?: Life;
@@ -423,6 +437,7 @@ export function recipeChoices(
                 ? p.partItemId
                 : null;
           const pack = p.defaults["preferredFormat"];
+          const stati = presetStati(p.defaults);
           return key
             ? [
                 {
@@ -431,6 +446,7 @@ export function recipeChoices(
                   ...(typeof pack === "string" && key === withProduct
                     ? { format: pack }
                     : {}),
+                  ...(stati ? { stati } : {}),
                 },
               ]
             : [];
@@ -441,6 +457,56 @@ export function recipeChoices(
     }))
     .filter((r) => r.parts.length > 0 || r.estimate !== undefined)
     .sort((a, b) => a.name.localeCompare(b.name, "it"));
+}
+
+/**
+ * What the stati's chain reads of a choice (FD-96): its gruppo and share (a marca's own over its
+ * cibo's), how the cibo is bought — said by its name, else «crudo» — and the cibo's own factors.
+ */
+export function statiCibo(
+  c: Pick<FoodChoice, "name" | "drawing" | "edible">,
+  cibo?: Pick<FoodChoice, "name" | "drawing" | "own">,
+): {
+  group: string | undefined;
+  edible: string | null;
+  start: Start;
+  own: OwnFactors | undefined;
+} {
+  return {
+    group: c.drawing?.["group"] ?? cibo?.drawing?.["group"],
+    edible: c.edible ?? null,
+    start: startFromName(cibo?.name ?? c.name) ?? "crudo",
+    own: cibo?.own,
+  };
+}
+
+/**
+ * A pasto's choices as its righe are eaten (pure; Q-410 (a): «the pasto's voto and values in the
+ * Elenco read after them»): each part with a preset reads its choice per 100 g as eaten after its
+ * stati — the share inside, so no parte edibile left to apply, each stato a number as on a day's
+ * riga (`lineEstimates` then reads its micros after them). The other choices as they are; a
+ * preset the chain no longer allows is left out, as when the pasto is logged. Totals = parts.
+ */
+export function presetChoices(
+  parts: RecipeChoice["parts"],
+  by: ReadonlyMap<string, FoodChoice>,
+): ReadonlyMap<string, FoodChoice> {
+  if (!parts.some((p) => p.stati)) return by;
+  const out = new Map(by);
+  for (const p of parts) {
+    const c = by.get(p.key);
+    if (!p.stati || !c) continue;
+    const eaten = eatenWith(
+      c.per100,
+      statiCibo(c, c.foodId ? by.get(c.foodId) : undefined),
+      p.stati,
+    );
+    if (!eaten) continue;
+    const { edible: _share, ...rest } = c;
+    void _share;
+    out.set(p.key, { ...rest, per100: eaten });
+  }
+  return out;
 }
 
 /** Pure: the recipes whose name holds every word typed, most used first; none typed, the most used. */

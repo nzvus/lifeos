@@ -208,6 +208,8 @@ export type MealFood = {
   centsPer100?: number;
   /** Its cibo's (or marca's) own voto, as the day's rows (Q-184 (a), his 1 Dec). */
   score?: BoxEntry["score"];
+  /** Its preset stati, the pick's keys (Q-410 (a)); none: the riga as weighed. */
+  stati?: string[];
 };
 
 /** One cibo of a pasto, as its row says it. */

@@ -30,6 +30,7 @@ import {
   type MealRefs,
 } from "./meal-box";
 import { ciboStati } from "../day-brands";
+import { presetChoices } from "@/core/food/choices";
 import { originWord } from "@/i18n/food";
 import { ingredientGroups, pastoKin, type KinLink } from "@/features/library/kin";
 import { weighed, type FoodChoice, type RecipeChoice } from "@/core/food/choices";
@@ -149,8 +150,8 @@ export async function readLibrary(
   };
   // a pasto's line: its cibo's (or marca's) own voto, as the day's rows show it (Q-184 (a); his
   // 1 Dec «quella cosa dei voti in ingredienti anche nell'elenco, al posto delle icone»)
-  const lineScore = (key: string) => {
-    const c = by.get(key);
+  const lineScore = (key: string, from: ReadonlyMap<string, FoodChoice> = by) => {
+    const c = from.get(key);
     if (!c?.foodId || !refs) return undefined;
     // the same judge as the cibo's own row (one truth), read here even where the cibi list is not
     const est = estimatesOf(c, refs);
@@ -379,7 +380,11 @@ export async function readLibrary(
                   k?.parents ?? [],
                   by,
                   packById,
-                  lineScore,
+                  // each riga's voto after its preset stati, as its day's riga (Q-410 (a))
+                  (
+                    (eaten) => (key: string) =>
+                      lineScore(key, eaten)
+                  )(presetChoices(recipe.parts, by)),
                 ),
               }
             : {}),
@@ -475,7 +480,12 @@ function ingredientsOf(
   scoreFor?: (key: string) => MealFood["score"],
 ) {
   const g = ingredientGroups(recipe, recipes, parents);
-  const food = (x: { key: string; quantity: number; format?: string }): MealFood[] => {
+  const food = (x: {
+    key: string;
+    quantity: number;
+    format?: string;
+    stati?: string[];
+  }): MealFood[] => {
     const f = by.get(x.key);
     const pack = x.format ? packById.get(x.format) : undefined;
     // its pack's own price when it names one, else FD-81's (W-40 zone 5)
@@ -497,6 +507,7 @@ function ingredientsOf(
             ...(f.foodId ? { href: inElenco("cibi", f.foodId) } : {}),
             ...(cents ? { centsPer100: cents } : {}),
             ...(scoreFor?.(x.key) ? { score: scoreFor(x.key)! } : {}),
+            ...(x.stati ? { stati: x.stati } : {}),
           },
         ]
       : [];

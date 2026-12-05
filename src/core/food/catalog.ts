@@ -28,6 +28,7 @@ import {
   foodChoices,
   recipeChoices,
   SNAPSHOT_FIELDS,
+  statiCibo,
   USE_DAYS,
   type FoodChoice,
   type RecipeChoice,
@@ -36,7 +37,7 @@ import {
 import { acrossBrands } from "./across-brands";
 import { COMPOUND_FIELDS } from "./compounds";
 import { EDIBLE_FIELD } from "./edible";
-import { eatenWith, OWN_FACTOR_FIELDS, startFromName } from "./states";
+import { eatenWith, OWN_FACTOR_FIELDS } from "./states";
 import { INTAKE_FIELDS } from "./intake";
 import { choicePrices, formatPrices, PRICE_FIELD } from "./cost";
 import { FIBRE_TYPES, KIND_FIELDS } from "./kinds";
@@ -728,19 +729,7 @@ export async function lineOnBrand(
       formatPrices(await purchasesOf(db, owner, [format]), day).get(format),
     );
   }
-  const eaten =
-    stati === null
-      ? null
-      : eatenWith(
-          per100,
-          {
-            group: c.drawing?.["group"] ?? cibo?.drawing?.["group"],
-            edible: c.edible ?? null,
-            start: startFromName(cibo?.name ?? c.name) ?? "crudo",
-            own: cibo?.own,
-          },
-          stati,
-        );
+  const eaten = stati === null ? null : eatenWith(per100, statiCibo(c, cibo), stati);
   if (stati !== null && !eaten) return null;
   return {
     itemId: c.foodId,

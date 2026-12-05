@@ -77,3 +77,49 @@ describe("each marca read against the best of the others (VIS-113)", () => {
     expect(r["a"]!.score).not.toHaveProperty("compare");
   });
 });
+
+// Q-410 (a), FD-96: the Elenco reads a saved pasto after each riga's preset stati (totals = parts)
+describe("a pasto read after its righe's preset stati (Q-410 (a), FD-96)", () => {
+  const patate: FoodChoice = {
+    key: "p",
+    foodId: "p",
+    productId: null,
+    name: "Patate",
+    brand: null,
+    unit: "g",
+    per100: { kcal: "80", protein: "2", carbs: "18", sugars: "1", fat: "0", fibre: "2" },
+    edible: "80",
+    drawing: { group: "tubers" },
+    uses: 0,
+    lastQty: null,
+  };
+  const by = new Map([[patate.key, patate]]);
+  const refs = { targets: null, micros: [], estimates: new Map() };
+  const box = (stati?: string[]) =>
+    mealBox(
+      {
+        key: "recipe:b",
+        recipeId: "b",
+        name: "Purè",
+        parts: [{ key: "p", quantity: "200", ...(stati ? { stati } : {}) }],
+        uses: 0,
+      } satisfies RecipeChoice,
+      by,
+      refs as never,
+    ).data;
+  const grams = (d: ReturnType<typeof box>, key: string) =>
+    d.macros.find((m) => m.key === key)!.v;
+  it("cooked then kept cold: starch to fibre, fewer kcal; the share still applied once", () => {
+    const raw = box();
+    const kept = box(["parteEdibile", "lessato", "inFrigo"]);
+    // as weighed: 200 g × 80 % eaten × 18 g / 100
+    expect(grams(raw, "carbs")).toBeCloseTo(28.8, 3);
+    const moved = grams(raw, "carbs") - grams(kept, "carbs");
+    expect(moved).toBeGreaterThan(0);
+    expect(grams(kept, "fiber")).toBeCloseTo(grams(raw, "fiber") + moved, 3);
+    expect(raw.foods![0]!.kcal - kept.foods![0]!.kcal).toBeCloseTo(2 * moved, 3);
+    // the pick a riga has by itself changes nothing; one the chain refuses is left out
+    expect(box(["parteEdibile"])).toEqual(raw);
+    expect(box(["inFrigo"])).toEqual(raw);
+  });
+});

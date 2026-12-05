@@ -7,7 +7,7 @@
  * below it); a row swiped left takes its own part out. The first row turns the band into a search
  * of the cibi; a pick adds 100 g.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { F, IngredientTable, type IngredientRow } from "@lifeos/kit";
 import {
   marcaOf,
@@ -16,6 +16,7 @@ import {
   marcaSorts,
   type MarcaChoices,
 } from "@/features/box/marca-choice";
+import { useStatiRows, type StatiOf } from "@/features/box/stati-row";
 import { LineAddRead, type ReadLines } from "@/features/add/LineAdd";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food } from "@/i18n/food";
@@ -89,6 +90,23 @@ export function MealIngredients({
 }) {
   const [adding, setAdding] = useState(false);
   const lines = ingredientLines(ingredients);
+  // its own righe's cibi with their stati, read when the righe open (Q-410 (a); W-10) — and
+  // again when a cibo joins or leaves
+  const [statiOf, setStatiOf] = useState<Record<string, StatiOf>>({});
+  const readStati = server.stati ? server.statiOf : undefined;
+  const cibi = lines
+    .flatMap((l) => (l.parents.length === 0 ? [l.f.key.split(":")[0]] : []))
+    .join(",");
+  useEffect(() => {
+    if (!readStati || !cibi) return;
+    let live = true;
+    void readStati(id).then((s) => live && setStatiOf(s));
+    return () => {
+      live = false;
+    };
+  }, [id, cibi, readStati]);
+  // each riga's preset: shown at once, saved by a tap, as a day's riga (PAT-113)
+  const statiRow = useStatiRows();
   const priced = lines.reduce((a, l) => a + (lineCents(l) ?? 0), 0);
   const rows: IngredientRow[] = lines.map((l) => {
     const total = totalOf(l);
@@ -143,9 +161,11 @@ export function MealIngredients({
   // its own line on another of its cibo's marche, or none; a parent's line changes in the parent
   function brandChoice(l: Line): Partial<IngredientRow> {
     const [cibo, product] = l.f.key.split(":") as [string, string | undefined];
-    const b = brandsOf?.get(cibo);
+    const b = brandsOf?.get(cibo) ?? { marche: [] };
     const brand = server.brand;
-    if (!brand || !b || b.marche.length === 0 || l.parents.length > 0) return {};
+    const setStati = server.stati;
+    const st = setStati ? statiOf[cibo] : undefined;
+    if (!brand || (b.marche.length === 0 && !st) || l.parents.length > 0) return {};
     const was = l.f.pack?.id ?? null;
     const value = marcaPick(product ?? null, was);
     // the day's own tiles, by the day's own builder (W-146: one code in both places)
@@ -156,6 +176,15 @@ export function MealIngredients({
         label: w.brand(l.f.name),
         value,
         options,
+        // its preset stati under the choices, the day's own row: a tap saves it on the pasto's
+        // line with no toast, a second tap undoes it (Q-410 (a), PAT-113)
+        ...(st && setStati
+          ? {
+              stati: statiRow(l.f.key, l.f.name, st, l.f.stati, async (on) =>
+                (await setStati(id, l.f.key, on)) ? null : food.brands.gone,
+              ),
+            }
+          : {}),
         sorts: marcaSorts(),
         save: async (v) => {
           const { product: p, pack: f } = marcaOf(v);

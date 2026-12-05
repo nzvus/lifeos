@@ -6,7 +6,7 @@
  * checked as any entry's (core/entries `checkEntry`).
  */
 import type { CheckedLine } from "../entries";
-import { weighed, type FoodChoice } from "./choices";
+import { weighed, type FoodChoice, type RecipeChoice } from "./choices";
 import { lineTotals } from "./totals";
 
 export type LineInput = { key: string; quantity: string };
@@ -45,6 +45,30 @@ export function checkMealLines(
       });
   });
   return Object.keys(at).length > 0 ? { ok: false, at } : { ok: true, lines: out };
+}
+
+/**
+ * A pasto salvato as a day's righe (pure; the one way for a tap and for the Piano, Q-410 (a)):
+ * each at its saved amount, on the pack its ingredient names (Q-302 (a)), and beside them each
+ * riga's preset stati — the writer (`onUsualBrand`) turns its snapshot into «as eaten after
+ * them» (FD-96). Null when a part is no longer a valid line.
+ */
+export function recipeLines(
+  r: Pick<RecipeChoice, "parts">,
+  choices: ReadonlyMap<string, FoodChoice>,
+): { lines: CheckedLine[]; stati: (readonly string[] | undefined)[] } | null {
+  const checked = checkMealLines(
+    r.parts.map((p) => ({ key: p.key, quantity: p.quantity })),
+    choices,
+  );
+  if (!checked.ok) return null;
+  return {
+    lines: checked.lines.map((l, i) => {
+      const pack = r.parts[i]?.format;
+      return pack ? { ...l, formatId: pack } : l;
+    }),
+    stati: r.parts.map((p) => p.stati),
+  };
 }
 
 /** The totals a person may type for a meal they cannot compose (migration.md "estimated"). */

@@ -344,6 +344,23 @@ async function writeOwnParts(
 }
 
 /**
+ * A pasto's own lines and the cibo and marca a choice's key names (`food` or `food:product`);
+ * null when the pasto is not a live one of the owner, or the key names a pasto (a genitore's
+ * line: changed in the genitore, MOD-23).
+ */
+export async function ownLines(
+  db: Db,
+  owner: Owner,
+  id: string,
+  key: string,
+): Promise<{ mine: Part[]; food: string; product: string | undefined } | null> {
+  const { family, partsOf } = await readRecipeFamily(db, owner);
+  const mine = partsOf(id);
+  const [food, product] = key.split(":") as [string, string | undefined];
+  return !mine || family.has(food) ? null : { mine, food, product };
+}
+
+/**
  * A pasto's food changed in place (his §169: «le quantità devono poter essere modificate… in
  * place»): `key` is the choice's key (`food` or `food:product`); a quantity sets it (adding the food
  * when it has none), null takes it out. A food that comes from a parent line is not its own: its
@@ -365,10 +382,9 @@ export async function setRecipeFood(
     product?: string,
   ) => Promise<{ product: string; format: string | null } | null>,
 ): Promise<boolean> {
-  const { family, partsOf } = await readRecipeFamily(db, owner);
-  const mine = partsOf(id);
-  const [food, product] = key.split(":") as [string, string | undefined];
-  if (!mine || family.has(food)) return false;
+  const own = await ownLines(db, owner, id, key);
+  if (!own) return false;
+  const { mine, food, product } = own;
   if (quantity !== null && !(quantity > 0 && quantity <= 5000)) return false;
   const at = mine.findIndex(
     (p) =>
@@ -439,10 +455,9 @@ export async function setRecipeFoodBrand(
   /** Its pack of that marca too (his Q-53 (a)); null: none named. */
   format: string | null = null,
 ): Promise<boolean> {
-  const { family, partsOf } = await readRecipeFamily(db, owner);
-  const mine = partsOf(id);
-  const [food, from] = key.split(":") as [string, string | undefined];
-  if (!mine || family.has(food) || (format !== null && product === null)) return false;
+  const own = await ownLines(db, owner, id, key);
+  if (!own || (format !== null && product === null)) return false;
+  const { mine, food, product: from } = own;
   const brandOf = (p: Part) =>
     (p.defaults["preferredProduct"] as string | undefined) ?? null;
   const packOf = (p: Part) =>

@@ -21,7 +21,7 @@ import { entries, entryValues } from "../db/schema";
 import { checkEntry, type CheckedLine } from "../entries/check";
 import { createEntry, readingOf, setEntryNum } from "../entries/write";
 import { usualQty, weighed, type FoodChoice, type RecipeChoice } from "../food/choices";
-import { checkMealLines, ESTIMATE_CONFIDENCE } from "../food/meal";
+import { ESTIMATE_CONFIDENCE, recipeLines } from "../food/meal";
 import { onUsualBrand } from "../food/usual-brand";
 import { addDays, type DayClock, type IsoDate } from "../engines/time";
 import { logTrip, readRoutes, tripEnd } from "../movement/routes";
@@ -106,8 +106,9 @@ export async function logThing(
     startMin,
     tap.values,
     ctx,
-    // a new riga starts on the marca · confezione he uses most (Q-302 (a))
-    await onUsualBrand(db, owner, ctx.today, tap.lines, ctx.choices),
+    // a new riga starts on the marca · confezione he uses most (Q-302 (a)), a pasto's as
+    // eaten after its preset stati (Q-410 (a))
+    await onUsualBrand(db, owner, ctx.today, tap.lines, ctx.choices, tap.stati),
     tap.of,
   );
 }
@@ -117,6 +118,8 @@ export type FoodTap = {
   kind: "meal" | "intake";
   values: Record<string, string>;
   lines: CheckedLine[];
+  /** A pasto's righe's preset stati, by line (Q-410 (a)); the lines here are as weighed. */
+  stati?: (readonly string[] | undefined)[];
   of?: { itemId: string; confidence?: string };
 };
 
@@ -151,19 +154,14 @@ export function foodTap(
         ],
         of: { itemId: r.recipeId, confidence: ESTIMATE_CONFIDENCE },
       };
-    const checked = checkMealLines(
-      r.parts.map((p) => ({ key: p.key, quantity: p.quantity })),
-      new Map(choices.map((x) => [x.key, x])),
-    );
-    if (!checked.ok) return "invalid";
+    // each riga on the pack its ingredient names (Q-302 (a)); the rest: `onUsualBrand`
+    const righe = recipeLines(r, new Map(choices.map((x) => [x.key, x])));
+    if (!righe) return "invalid";
     return {
       kind: "meal",
       values: { servings },
-      // each riga on the pack its ingredient names (Q-302 (a)); the rest: `onUsualBrand`
-      lines: checked.lines.map((l, i) => {
-        const pack = r.parts[i]?.format;
-        return pack ? { ...l, formatId: pack } : l;
-      }),
+      lines: righe.lines,
+      ...(righe.stati.some((x) => x) ? { stati: righe.stati } : {}),
       of: { itemId: r.recipeId },
     };
   }
