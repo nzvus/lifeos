@@ -86,7 +86,10 @@ export type AndamentoData = {
   /** The one notable line (its rule's pick). */
   say: string;
   tone?: Tone;
-  /** Level 0 first; each a cut of the same measure. */
+  /** The level its value is of (0–1): the value's tile is its bar (W-120). */
+  fill?: number;
+  /** Level 0 first; each a cut of the same measure. None: only its head, nothing grows (W-120:
+   *  creatina's stores, «togliamo completamente quella grossa»). */
   levels: { name: string; panels: AndamentoPanel[] }[];
 };
 
@@ -104,8 +107,27 @@ export function Andamento({
   className?: string;
 }) {
   const max = d.levels.length - 1;
-  const [level, next] = useLevel("andamento." + d.name, max, 0);
-  const lv = d.levels[Math.min(level, max)]!;
+  const [level, next] = useLevel("andamento." + d.name, Math.max(max, 0), 0);
+  const head = {
+    value: d.value,
+    ...(d.unit ? { unit: d.unit } : {}),
+    ...(d.tone ? { tone: d.tone } : {}),
+    ...(d.fill !== undefined ? { fill: d.fill } : {}),
+  };
+  const lv = d.levels[Math.min(level, max)];
+  // no level: its head alone, read as it is (no tap grows it)
+  if (!lv)
+    return (
+      <div className={"k-atw " + d.fam + (wide ? " wide" : "")}>
+        <ChartHead glyph={d.glyph ?? { fam: d.fam.replace(/^fam-/, "") }} head={head}>
+          {d.say && (
+            <span className={"k-chead-say" + (d.tone ? " " + d.tone : "")}>
+              <span>{d.say}</span>
+            </span>
+          )}
+        </ChartHead>
+      </div>
+    );
   const ground = lv.panels.find((x) => GROUNDS.has(x.p));
   const under = lv.panels.filter((x) => !GROUNDS.has(x.p));
   const wideAt = wide || level > 0;
@@ -116,11 +138,7 @@ export function Andamento({
       <ChartHead
         hidden
         glyph={d.glyph ?? { fam: d.fam.replace(/^fam-/, "") }}
-        head={{
-          value: d.value,
-          ...(d.unit ? { unit: d.unit } : {}),
-          ...(d.tone ? { tone: d.tone } : {}),
-        }}
+        head={head}
       >
         {d.say && (
           <span className={"k-chead-say" + (d.tone ? " " + d.tone : "")}>

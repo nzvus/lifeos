@@ -93,6 +93,9 @@ export function siblingsInPage(bandPx = 24) {
       // a value tile coloured by its own meaning (the voto's number, VIS-113) is not a second
       // look beside neutral tiles (his «yc» on Q-261 (a), 3 Dec)
       if (t.el.classList.contains("k-voto-num")) continue;
+      // nor a lit act or chip (`.on`): the one filled primary, chips ink when on (VIS-85) — its
+      // state, not a second look (the box's «✓» lit beside «× 1» and the bin, W-120)
+      if (t.el.classList.contains("on")) continue;
       const k = Math.round(t.r.top) + "|" + Math.round(t.r.height / 4);
       if (!rows.has(k)) rows.set(k, new Set());
       rows

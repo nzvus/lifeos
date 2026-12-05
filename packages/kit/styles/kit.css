@@ -6450,10 +6450,11 @@ html {
 .k-box .k-collection {
   gap: var(--sp-1);
 }
-/* its rows as tall as their tiles: the field's row no taller than the field, the chips' band with no
-   padding above and below — else 4 px read 8 and 6 between the tiles (measured, Q-384) */
-.k-box .k-collection > .k-listhead > .k-hrow,
-.k-box .k-collection > .k-sortband {
+/* every list's rows as tall as their tiles: the field's row no taller than the field, the chips'
+   band with no padding above and below — else its gap reads 4 more and 2 more between the tiles:
+   4 px read 8 and 6 in a box (Q-384), 12 read 16 and 14 in the Elenco and the add (W-120) */
+.k-collection > .k-listhead > .k-hrow,
+.k-collection > .k-sortband {
   min-height: 0;
   padding-block: 0;
 }
@@ -11244,6 +11245,12 @@ button.k-cubekeytile {
   min-width: auto;
   justify-content: flex-start;
   padding: 0 8px;
+}
+/* the value as a bar (W-120): the day card's liquid on the tile's floor (SmallFact) */
+.k-chead-val.fill {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
 }
 .k-chead-val > b {
   font: 700 var(--fs-b1) var(--font-display);

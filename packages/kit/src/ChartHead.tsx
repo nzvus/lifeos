@@ -16,6 +16,11 @@ export type ChartHeadValue = {
   arrow?: "up" | "down";
   /** Its quality: the value and its arrow in that colour. */
   tone?: "good" | "warn" | "bad";
+  /**
+   * A level (0–1) the value is of (creatina's stores): the tile is its bar, the day card's
+   * liquid on its floor (`SmallFact`, his 2 Dec «deve solo dimostrare un riempimento»; W-120).
+   */
+  fill?: number;
 };
 
 export function ChartHead({
@@ -36,13 +41,28 @@ export function ChartHead({
         <Glyph of={glyph} size="s" />
       </span>
       {head && (
-        <span className={"k-chead-val" + (head.tone ? " " + head.tone : "")}>
+        <span
+          className={
+            "k-chead-val" +
+            (head.tone ? " " + head.tone : "") +
+            (head.fill !== undefined ? " fill" : "")
+          }
+        >
           <b>{head.value}</b>
           {head.unit && <span>{F.unit(head.unit)}</span>}
           {head.arrow && (
             <i aria-label={head.arrow === "up" ? "in salita" : "in discesa"}>
               {head.arrow === "up" ? "↗" : "↘"}
             </i>
+          )}
+          {head.fill !== undefined && (
+            <span
+              className="k-sfact-liquid"
+              style={{
+                width: Math.round(Math.max(0, Math.min(1, head.fill)) * 100) + "%",
+              }}
+              aria-hidden="true"
+            />
           )}
         </span>
       )}
