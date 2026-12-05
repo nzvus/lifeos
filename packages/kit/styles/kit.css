@@ -9732,8 +9732,10 @@ body > .k-page {
   position: relative;
   display: flex;
   align-items: flex-end;
-  /* every exercise fits the tile: the columns give way before the row scrolls (§287, 320 px) */
-  flex: 0 1 auto;
+  /* every exercise fits the tile: the columns give way before the row scrolls (§287, 320 px);
+     the parts fill the row — never empty space at its right (his 5 Dec) */
+  flex: 1 1 auto;
+  justify-content: center;
   min-width: 0;
   padding: 0 1px;
   border: 0;
@@ -9744,7 +9746,11 @@ body > .k-page {
 }
 .k-cubepart .col {
   position: relative;
-  flex: 0 1 var(--w, 8px);
+  /* a width, not a basis: a shrinking basis counts as nothing in its part's own width, so every
+     column fell to 3 px and its reps were not said */
+  flex: 1 1 auto;
+  width: var(--w, 8px);
+  max-width: calc(var(--w, 8px) * 2);
   min-width: 3px;
   height: 100%;
   margin-left: var(--gap, 2px);

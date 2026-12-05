@@ -226,7 +226,7 @@ const MICROS: Record<string, About> = {
     "Vitamina C: difese, collagene, aiuta il ferro dei vegetali. Agrumi, peperoni, kiwi; la cottura ne toglie.",
   ),
   vitD: micro(
-    "Vitamina D: ossa e muscoli. Viene soprattutto dal sole; nel cibo, pesce grasso e uova.",
+    "Vitamina D: ossa e muscoli. Viene soprattutto dal sole; nel cibo, pesce grasso e uova. Qui conta solo il cibo, il sole no: per questo non entra tra i «coperti».",
   ),
   b12: micro("Vitamina B12: sangue e nervi. Solo da cibi animali o integratori.", SKY),
   folate: micro("Folati (B9): la formazione delle cellule. Verdure a foglia, legumi."),

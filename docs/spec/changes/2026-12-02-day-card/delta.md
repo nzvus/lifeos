@@ -2,6 +2,13 @@
 
 ## MODIFIED
 
+- **FD-40** (domains/food.md) «vitamin D «dal cibo; il sole non è contato»» → and so **never
+  counted among the day's «coperti»**: shown with its bar, its «cos'è» says why. «Today: built (AR
+  only for A, C, folate, Ca, Fe)» → the row's colour, short of its target, is its zone's: under
+  an AI «ok», a PRI pessimo only under its AR (the code gave pessimo under half of any target).
+  [his 5 Dec, W-143: «ha senso mostrare la vitamina D? Mica si ingerisce… È sempre bassissima»;
+  Q-408 (a)] Today: built (`NOT_COUNTED`, `microsOf`; test «short of an AI is never pessimo»).
+
 - **PAT-106** (patterns.md) adds: **a sessione not fatto with no working serie yet** (put ahead by
   the Piano, or begun and left) opens as the same cube — every serie the gym proposes for today
   dashed («planned hatched»), the last time behind, the record above; no voto; its head says the
