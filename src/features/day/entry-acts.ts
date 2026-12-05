@@ -7,7 +7,8 @@
  * its own (`entryActs`), parked (Q-401): a logged voce whose box does all its old page did, the
  * page's «Ripeti nel Piano» (PL-44; Q-387 (a)).
  */
-import type { BoxAct, RailKey } from "@lifeos/kit";
+import type { BoxAct, PlanAction, RailKey } from "@lifeos/kit";
+import { common } from "@/i18n/common";
 import { plan } from "@/i18n/plan";
 import type { Details } from "./details";
 import type { Status } from "./filter";
@@ -67,4 +68,14 @@ export function railKey(
     label: "segna fatto",
     onClick: () => onIntent("done"),
   };
+}
+
+/** Its nota as a key of the actions row, typed there (PAT-13 R9, Q-392 (a)); no save: no key. */
+export function noteAct(
+  text: string,
+  save: ((note: string) => Promise<string | null>) | undefined,
+): PlanAction[] {
+  return save
+    ? [{ key: "note", label: common.slots["note"]!, note: { text, save } }]
+    : [];
 }

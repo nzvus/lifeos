@@ -43,7 +43,7 @@ import { CRITERION_SOURCES } from "@/features/food/lines-score";
 import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
 
-import { entryActs, railKey } from "./entry-acts";
+import { entryActs, noteAct, railKey } from "./entry-acts";
 import { useVoceClock } from "./voce-clock";
 import type { Details } from "./details";
 import { STATUS_LABEL, type Status } from "./filter";
@@ -334,16 +334,18 @@ export function EntryRow({
   // what every voce has (OBJ-79), each its own tile (VIS-111): stima, origine, contesto; its
   // nota a band
   const about = entry.details?.voce;
-  // its nota's band: typed in place on a voce whose box does its old page's work (Q-387 (a)),
-  // even empty; never when it is the title (a faccenda's); open, the meta that only says it again
-  // goes (rule 03)
-  const editsNote = !!onNote && !!entry.details?.inPlace;
+  // its nota: on a voce whose box does its old page's work (Q-387 (a)) a key in the actions row,
+  // typed there (PAT-13 R9, Q-392 (a); his W-134), even empty; elsewhere, written, a band to
+  // read; never when it is the title (a faccenda's); open, the meta that only says it again goes
+  // (rule 03)
+  const editsNote = !!onNote && !!entry.details?.inPlace && about?.note !== entry.title;
   const noteBand =
+    !editsNote &&
     about?.note !== entry.title &&
-    (editsNote || (!!about?.note && about.note !== entry.meta));
+    !!about?.note &&
+    about.note !== entry.meta;
   const noteSaid =
     editsNote &&
-    noteBand &&
     !!about?.note &&
     !!entry.meta &&
     about.note.startsWith(entry.meta.replace(/…$/, ""));
@@ -729,12 +731,7 @@ export function EntryRow({
                         {
                           slot: "note",
                           key: "note",
-                          note: {
-                            text: about?.note ?? "",
-                            ...(onNote && entry.details?.inPlace
-                              ? { edit: { label: common.slots["note"]!, save: onNote } }
-                              : {}),
-                          },
+                          note: { text: about?.note ?? "" },
                         },
                       ],
                     }
@@ -743,6 +740,7 @@ export function EntryRow({
               {...(facts.length > 0 ? { factsLabel: entry.title } : {})}
               actions={[
                 ...actions,
+                ...noteAct(about?.note ?? "", editsNote ? onNote : undefined),
                 // a fatto's way back; a previsto's key is on its rail, a sessione's too (Q-405 (a))
                 ...(rkey ? [] : [null]).map(() => ({
                   key: "tick",

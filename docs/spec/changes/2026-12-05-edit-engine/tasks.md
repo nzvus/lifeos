@@ -15,4 +15,6 @@
 7. [ ] Step 5: kit `Editable` and its editors, every place moved; `edit-baseline.json` to empty.
    Slice 1 built 5 Dec: `.k-editable` on `FactRow` (R3, R4, R6), baseline 3 → 2 a width.
    Places: (a) every `FactRow` tile with `edit` or `choose` (the pesata's nine, a cibo's facts, an esercizio's; one piece, so every caller); not moved: `MisuraCell`, `MacroRings`, `MicroSky`, `NutrientColumns`, `IngredientTable`, `VariantRow`, `Dock`, `Stepper`, `HoldHead` — each its slice; (b) —; (c) nothing leaves his screen.
-   Next slices: R9 the nota as a key (takes out the refused band, W-134); R5 the row of choices; R8 «↺»; the other pieces; R7 one toast.
+   Slice 2 built 5 Dec: R9 the nota as a key of `ActionRow` (the refused band gone, W-134), baseline 2 → 1 a width.
+   Places: (a) every voce whose box does its page's work (`inPlace`: water, pesata, misure, come stai, diario, faccenda — one `EntryRow` branch); a nota on another voce stays a band to read; (b) —; (c) nothing leaves his screen.
+   Next slices: R5 the row of choices; R8 «↺»; the other pieces; a name (+2 px); R7 one toast.

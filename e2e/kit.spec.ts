@@ -32,6 +32,8 @@ const SECTIONS = [
   // the values, one «da controllare» (FD-08)
   "da-controllare",
   "scelta",
+  // a voce's nota as a key of the actions row, empty and written (PAT-13 R9, Q-392 (a))
+  "nota",
   // the barcode band (his §226): asking, found, nothing found
   "codice",
   // a list's head (VIS-110, his §233): its search, «+», a camera

@@ -221,3 +221,25 @@ dashed; Peso tapped on its label → the field; box 263 → 263, tiles the same;
 tile, edge and corner; the one difference is the nota's band, still there (R9, the next slice).
 **Not in this slice:** the pieces whose tap already picks (a misura's cell, a ring) — the gym's and the cell's
 «cos'è» wait for W-131's study; the dock, the stepper, an ingredient's row: each its slice.
+
+## Step 5 slice 2, built (5 Dec; `LIFEOS/review/2026-12-05/cella/`: `nota.mjs`, `measures-nota-360.txt`, `measures-nota-320.txt`)
+**Decided step** (Q-392 (a), his «yc»; R9): read `delta.md`, W-134, the sheet's photos `B-1`, `B-3`, `B-4`,
+`PlanBox.tsx` `ActionRow`, `InfoTile.tsx`, `InPlace.tsx`, `EntryRow.tsx` (the nota's band), `field-save.ts`.
+**Built:** `ActionRow` takes a `note` action — a key after «?» and before the bin, its icon faint while empty;
+written, the key takes the row's free width with its words (cut with a fade) and the icon keys beside it are
+44 px; tapped, the same row is the field (icon, words, the tile's 2 px edge), Enter or leaving saves, Esc puts
+back; the day's toast «Nota salvata · Annulla» as before. The band he refused is gone: `InfoTile` `edit`,
+`InPlace` `rest` and their CSS removed; a new `ui` icon `note` (icons.json, rebuilt).
+**Measured** on his 28 Nov pesata: the box 263 → 223 px (the band's row gone); empty → typing → written →
+emptied: 223 → 223 at 360 and 320, every row's top and height the same; keys 64 × 36 each empty, 44 · 44 ·
+122 · 44 written at 360 (82 at 320: «bilancia» and a fade). `e2e/edit.spec.ts`: the nota's +50 px gone, baseline
+2 → 1 a width (a name's +2 px left); the gallery's `#nota` now photographed (PAT-94).
+**Beside the sheet:** `n1`, `n3`, `n2` against `families/B-1`, `B-3`, `B-4` at 360 — the same keys, order and
+field. Differences: the written key is 122 px here, 196 on the sheet (the sheet's icon keys were 52, here 44
+as its critic pass asked — fixed there: «the three keys beside it go to 44 px»).
+**Critic pass:** (1) at 320 the written nota shows 8 letters — a tap shows it whole in the field; rolling
+(VIS-10) not built, the kit has no rolling line: with R7's slice, or Q-392 (b) if he wants the words whole;
+(2) the empty key says «nota» only by its icon — its name is in the aria-label, as «?» and the bin; (3) fixed:
+the gallery sample had no ground (no family colour on its box); (4) a nota on a voce with its own page (a
+pasto) is still a band to read — moved with that page's redo (PRD-55); (5) `round-lib` «one piece, two looks:
+.k-btn ground» is the gallery's bare `ActionSample` against a box's keys, there before this slice.

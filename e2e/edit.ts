@@ -15,7 +15,7 @@ export async function measureEdits() {
   const HOLD =
     ".k-misnum.k-hold:not(.k-tap), .k-head.k-hold, .k-steptap.k-hold, .k-dockchip.k-hold, .k-variant.k-hold";
   // `.k-tap`: a fact's tile, changed on its tap (R6)
-  const TAP = "button.k-infotile.edit, button.k-iamount, button.k-misnum.k-tap";
+  const TAP = "button.k-btn.act.icon.note, button.k-iamount, button.k-misnum.k-tap";
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
   const shown = (e: Element) => {
     const r = e.getBoundingClientRect();

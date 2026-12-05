@@ -14,8 +14,8 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   pushing nothing above it, scrolling nothing by itself. [his W-134: «si rompe tutto lo spazio e il
   design e il padding e questa cosa non va mai bene quando si interagisce… regola ferrea… quel
   glow… regola di uniformità e conformità»] Today: R1 and R2 measured in CI on the gallery's
-  editors (`e2e/edit.spec.ts`), two offenders in its baseline (the nota +50 px, a name +2 px;
-  the drop-down's +5 px gone with slice 1); R7 not built (three wordings: proposal, step 1).
+  editors (`e2e/edit.spec.ts`), one offender in its baseline (a name +2 px; the drop-down's
+  +5 px gone with slice 1, the nota's +50 px with slice 2); R7 not built (three wordings: proposal, step 1).
 
 - **PAT-13** (patterns.md, Z2 and Z3; ACT «modifica» on every stored ATT) also adds, after his pick on the families' sheet (Q-391 (B), Q-392 (a), Q-393 (a); his «yc»
   5 Dec; photos `LIFEOS/review/2026-12-05/families/`) — **one way to change a value**: WHEN a tile shows
@@ -32,7 +32,9 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   `.k-editable` — the corner, a tap on the whole tile, the tile's 2 px edge; a number, a yes/no, a
   long choice; its «cos'è» on the hold, W-124), seen beside the sheet at
   `LIFEOS/review/2026-12-05/cella/`; a long choice is still the drop-down, as high as its word
-  (R5 not built); R9 not built; the other pieces (a misura's cell, a ring, the micros, an
+  (R5 not built); R9 built (slice 2, 5 Dec: `ActionRow` `note` — the key, the row as the field;
+  its words cut with a fade at the key's end, not rolling: the kit has no rolling line yet; the
+  band `InfoTile` `edit` and `InPlace` `rest` removed); the other pieces (a misura's cell, a ring, the micros, an
   ingredient's amount and marca, the dock, a stepper) still hold and keep the dashed line.
 
 - **PAT-13** (patterns.md, Z2 and Z3; ACT «modifica» on every stored ATT) also adds, after the second
