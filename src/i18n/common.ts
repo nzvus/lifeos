@@ -86,6 +86,7 @@ export const common = {
     // what every voce has (OBJ-79): its tiles' names
     estimate: "Stima",
     origin: "Origine",
+    note: "Nota",
   } as Record<string, string>,
   states: {
     saved: "Salvato",

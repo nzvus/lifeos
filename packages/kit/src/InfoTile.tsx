@@ -14,9 +14,14 @@
  * estende… fino a mostrare il testo completo»), a tap again folds it; the «?» a full-height strip
  * on the right, to its own part of «Come valutiamo». `explain.open`: shown whole from the start
  * (on «Come valutiamo» itself), with no fold.
+ *
+ * `edit`: its text is his and changed where it is (a voce's nota, Q-387 (a), PAT-13): the same
+ * tile is the target, a tap gives the kit's text field, leaving it saves (`InPlace`); empty, it
+ * reads «Nota: —» (its label, then «—»).
  */
 import { useState, type CSSProperties } from "react";
 import { Glyph } from "./Glyph";
+import { InPlace } from "./InPlace";
 
 export type InfoTileData = {
   text: string;
@@ -28,10 +33,43 @@ export type InfoTileData = {
   note?: string;
   /** An explained fact: its colour, its source, shown whole from the start. */
   explain?: { tone?: string; source?: string; open?: boolean };
+  /** His text, typed in place: its label, and the save that answers a refusal or null. */
+  edit?: { label: string; save: (text: string) => Promise<string | null> };
 };
 
 export function InfoTile(d: InfoTileData) {
-  return d.explain ? <Explained {...d} explain={d.explain} /> : <Plain {...d} />;
+  return d.explain ? (
+    <Explained {...d} explain={d.explain} />
+  ) : d.edit ? (
+    <Edited {...d} edit={d.edit} />
+  ) : (
+    <Plain {...d} />
+  );
+}
+
+function Edited({
+  text,
+  edit,
+}: InfoTileData & { edit: NonNullable<InfoTileData["edit"]> }) {
+  return (
+    <InPlace
+      spec={{ key: "text", label: edit.label, type: "text" }}
+      value={text || null}
+      shown={text}
+      onSave={(v) => edit.save(String(v ?? ""))}
+      rest={(open) => (
+        <button type="button" className="k-infotile edit" onClick={open}>
+          {text || (
+            // empty: its name and «—», the form of a titled tile (Q-387 (a))
+            <span>
+              <b>{edit.label}</b>
+              {": —"}
+            </span>
+          )}
+        </button>
+      )}
+    />
+  );
 }
 
 function Plain({ text, title, doubt, why }: InfoTileData) {

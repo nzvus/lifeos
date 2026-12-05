@@ -4836,6 +4836,7 @@ button.k-link {
 }
 .k-inplace.editing {
   display: block;
+  box-sizing: border-box;
   padding: var(--space-row) 0;
 }
 .k-inplace:focus-visible {
@@ -6205,6 +6206,17 @@ html {
 }
 .k-kinerr {
   color: var(--tomato);
+}
+/* his text typed in place (a voce's nota, Q-387 (a), PAT-13): the same tile, the whole target */
+button.k-infotile.edit {
+  width: 100%;
+  border: 0;
+  font: inherit;
+  font-size: var(--fs-b3);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: text;
+  -webkit-tap-highlight-color: transparent;
 }
 /* where a line comes from: a small «?» at the tile's end (Q-121 (a)), touched at 44 */
 .k-infotile > .k-infowhy {

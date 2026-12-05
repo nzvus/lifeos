@@ -3,9 +3,11 @@
  * InPlace (PAT-13): a value that becomes editable where it is. At rest, one row — its label and
  * its value — that is the whole target; tapped, the kit's `Field` for its type. Leaving the field
  * (or Enter) saves through `onSave`, which answers an error to show or null; Esc puts it back.
- * No `/modifica` page. The caller shows the toast «Salvato · Annulla» (PAT-21).
+ * No `/modifica` page. The caller shows the toast «Salvato · Annulla» (PAT-21). `rest`: a piece
+ * that keeps its own look at rest (a nota's `InfoTile`, Q-387 (a)) draws itself, its tap opening
+ * the field.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Field } from "./Field";
 import { formFields, type FormFieldSpec, type FormValue } from "./form";
 import { inPlaceCommit } from "./inplace";
@@ -16,6 +18,7 @@ export function InPlace({
   shown,
   onSave,
   initiallyEditing = false,
+  rest,
 }: {
   spec: FormFieldSpec;
   value: FormValue;
@@ -24,6 +27,8 @@ export function InPlace({
   onSave: (value: FormValue) => Promise<string | null>;
   /** Open from the start (the gallery's photos). */
   initiallyEditing?: boolean;
+  /** Its look at rest, given the tap that opens the field. */
+  rest?: (open: () => void) => ReactNode;
 }) {
   const [editing, setEditing] = useState(initiallyEditing);
   const [error, setError] = useState<string | null>(null);
@@ -51,6 +56,7 @@ export function InPlace({
     if (refused) setError(refused);
     else close();
   };
+  if (!editing && rest) return rest(() => setEditing(true));
   if (!editing)
     return (
       <button type="button" className="k-inplace" onClick={() => setEditing(true)}>

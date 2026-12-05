@@ -20,6 +20,7 @@ import {
   addEntryLine,
   removeEntryLine,
   setEntryChoice,
+  setEntryNote,
   setEntryNum,
   setEntryStatus,
   setEntryTime,
@@ -208,6 +209,8 @@ describe("writing an entry", () => {
     expect(await setEntryNum(db, a, id, "ml", 6000)).toBeUndefined();
     expect(await setEntryNum(db, a, id, "ml", 2.5)).toBeUndefined();
     expect(await setEntryNum(db, a, id, "nope", 10)).toBeUndefined();
+    // a number its type requires is never taken away
+    expect(await setEntryNum(db, a, id, "ml", null)).toBeUndefined();
     expect(await ml()).toBe(300);
   });
 
@@ -227,6 +230,10 @@ describe("writing an entry", () => {
     expect(await setEntryNum(db, a, id, "mood", 2.5)).toBeUndefined();
     expect(await setEntryNum(db, b, id, "mood", 1)).toBeUndefined();
     expect(await mood()).toBe(5);
+    // null takes a number away (the «Annulla» of a first save, Q-387 (a))
+    expect(await setEntryNum(db, a, id, "mood", null)).toBe(5);
+    expect((await readEntry(db, a, id))?.values["mood"]).toBeUndefined();
+    expect(await setEntryNum(db, b, id, "mood", null)).toBeUndefined();
   });
 
   it("Q-386 (a), Q-51 (a): a yes/no and a choice changed on their tiles — only their type, only by the owner", async () => {
@@ -265,6 +272,26 @@ describe("writing an entry", () => {
     expect(await setEntryChoice(db, a, cid, "moment", "evening")).toBe("morning");
     expect(await setEntryChoice(db, a, cid, "moment", "noon")).toBeUndefined();
     expect((await readEntry(db, a, cid))?.values["moment"]).toBe("evening");
+  });
+
+  it("Q-387 (a): the nota typed in its band — trimmed, taken away by empty, only by the owner", async () => {
+    const w = checkEntry(
+      reg.get("weigh_in"),
+      input({ startMin: 7 * 60, values: { weightKg: "80" }, note: "dopo la corsa" }),
+      { timeZone: "Europe/Rome", boundaryMin: 240 },
+    );
+    if (!w.ok) throw new Error("expected a valid entry");
+    const id = await createEntry(db, a, w.entry);
+    const note = async () => (await readEntry(db, a, id))?.note;
+    expect(await setEntryNote(db, a, id, "  a digiuno  ")).toBe("dopo la corsa");
+    expect(await note()).toBe("a digiuno");
+    // not his, too long: nothing changes
+    expect(await setEntryNote(db, b, id, "x")).toBeUndefined();
+    expect(await setEntryNote(db, a, id, "x".repeat(2001))).toBeUndefined();
+    expect(await note()).toBe("a digiuno");
+    // «Annulla» of a nota that was not there: empty
+    expect(await setEntryNote(db, a, id, "")).toBe("a digiuno");
+    expect(await note()).toBe("");
   });
 
   it("MOD-15: the time decides — after now + 20 min previsto, at now or before fatto; saltato stays", async () => {

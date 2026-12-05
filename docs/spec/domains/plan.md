@@ -115,7 +115,8 @@ proposal after a month of the simple Piano in use (PRD §4).
 - **PL-44** **Ripeti** on any logged voce opens a new blocco with its object, time and weekday
   prefilled (PAT-22). «Salva come modello» for a whole day goes with day models. [plan.md §6,
   PLAN-07, MOD-14] — Today: built («Ripeti nel Piano» on a logged voce's page opens «Nuovo blocco»
-  prefilled, `?voce=`, `blockSeedOf`; the words *decided by Claude*).
+  prefilled, `?voce=`, `blockSeedOf`; the words *decided by Claude*); since 5 Dec also an action tile
+  in the open box of a voce whose box does all its page did (`entry-acts.ts`, Q-387 (a)).
 
 ## 6. Proposals from history (the «intelligente» part)
 - **PL-50** The proposal engine (MOD-34, MOD-51) proposes a blocco when the same object (or

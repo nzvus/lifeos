@@ -13,6 +13,7 @@ import { lineTotals } from "@/core/food/totals";
 import { typedEstimate } from "@/core/food/meal";
 import { ACTIVITY, MEAL_ROLE_WORDS, NAMES, TAGS } from "./words";
 import { MODE_WORDS } from "@/features/movement-words";
+import { boxDoesAll } from "./details";
 
 const num = (v: unknown) => (typeof v === "string" && v !== "" ? Number(v) : null);
 const short = (s: string, max = 80) => (s.length > max ? s.slice(0, max - 1) + "…" : s);
@@ -281,7 +282,10 @@ export function present(i: DayItem): BoxEntry {
     // A session opens gym mode, a meal its composer, a plain kind its sheet; others come later.
     ...(i.kind.key === "session"
       ? { href: "/corpo/sessione/" + i.id, hrefLabel: "Apri in palestra " + title(i) }
-      : isEaten(i.kind.key) || i.kind.key === "movement" || enterable(i.kind)
+      : // its box does all the page did: no link (Q-387 (a)); a faccenda named by its nota keeps it
+        isEaten(i.kind.key) ||
+          i.kind.key === "movement" ||
+          (enterable(i.kind) && !(boxDoesAll(i) && title(i) !== i.note))
         ? { href: "/voce/" + i.id, hrefLabel: "Modifica " + title(i) }
         : {}),
   };

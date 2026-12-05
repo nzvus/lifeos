@@ -12,7 +12,7 @@ import { entries, entryLines, entryLineValues, entryValues } from "../db/schema"
 import { ownedBy, type Owner } from "../identity/owner";
 import { instantAt, localParts, type DayClock, type IsoDate } from "../engines/time";
 import { isEaten, kindRegistry } from "../kinds";
-import type { CheckedEntry, CheckedLine } from "./check";
+import { NOTE_MAX, type CheckedEntry, type CheckedLine } from "./check";
 import { readTiming } from "../account/timing";
 import { stateAt, TIMING_DEFAULTS } from "./timing";
 import { lockedKind, replaceNum } from "./values";
@@ -351,6 +351,34 @@ export async function moveEntry(
     )
     .returning({ id: entries.id });
   return rows.length > 0;
+}
+
+/**
+ * A live voce's nota typed in its band (PAT-13; Q-387 (a): the old page's last doors move into the
+ * box). Trimmed; "" takes it away; longer than `NOTE_MAX` refused. Answers the nota it had ("" for
+ * none), for «Annulla»; undefined when nothing changed (not his, no such voce, too long).
+ */
+export async function setEntryNote(
+  db: Db,
+  owner: Owner,
+  id: string,
+  note: string,
+): Promise<string | undefined> {
+  const text = note.trim();
+  if (text.length > NOTE_MAX) return undefined;
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .select({ note: entries.note })
+      .from(entries)
+      .where(and(ownedBy(entries, owner), eq(entries.id, id), isNull(entries.deletedAt)))
+      .for("update");
+    if (!row) return undefined;
+    await tx
+      .update(entries)
+      .set({ note: text })
+      .where(and(ownedBy(entries, owner), eq(entries.id, id)));
+    return row.note;
+  });
 }
 
 /**

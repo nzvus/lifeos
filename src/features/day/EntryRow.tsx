@@ -21,7 +21,6 @@ import {
   type CubeData,
   type TrendData,
   type Fact,
-  type BoxAct,
   type BoxEntry,
   type NutrientsData,
   type PlanAction,
@@ -46,6 +45,7 @@ import { CRITERION_SOURCES } from "@/features/food/lines-score";
 import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
 
+import { entryActs } from "./entry-acts";
 import type { Details } from "./details";
 import { STATUS_LABEL, type Status } from "./filter";
 import { stepServings, typedServings } from "./servings";
@@ -81,6 +81,7 @@ export function EntryRow({
   onLine,
   onField,
   onChoice,
+  onNote,
   onAddLine,
   onRemoveLine,
   cibi = [],
@@ -147,6 +148,8 @@ export function EntryRow({
     label: string,
     value: string | boolean | null,
   ) => Promise<string | null>;
+  /** Its nota typed in its band (Q-387 (a)): a refusal, or null. */
+  onNote?: (note: string) => Promise<string | null>;
   /** A cibo added from the open box's search, a line taken out by a swipe (his §261). */
   onAddLine?: (key: string, name: string) => void;
   onRemoveLine?: (lineId: string, name: string) => void;
@@ -316,6 +319,19 @@ export function EntryRow({
   // what every voce has (OBJ-79), each its own tile (VIS-111): stima, origine, contesto; its
   // nota a band
   const about = entry.details?.voce;
+  // its nota's band: typed in place on a voce whose box does its old page's work (Q-387 (a)),
+  // even empty; never when it is the title (a faccenda's); open, the meta that only says it again
+  // goes (rule 03)
+  const editsNote = !!onNote && !!entry.details?.inPlace;
+  const noteBand =
+    about?.note !== entry.title &&
+    (editsNote || (!!about?.note && about.note !== entry.meta));
+  const noteSaid =
+    editsNote &&
+    noteBand &&
+    !!about?.note &&
+    !!entry.meta &&
+    about.note.startsWith(entry.meta.replace(/…$/, ""));
   const facts = [
     // its cost is the € tile (Q-237 (a), his 2 Dec «deve essere anche nella timeline"), not a fact
     ...(entry.details?.stats ?? [])
@@ -383,63 +399,8 @@ export function EntryRow({
   ];
   // a cucinato's righe behind their door, read only (ATT-70)
   const lines = hands(type)["lines"] === "rows" ? (entry.details?.lines ?? []) : [];
-  // where a previsto comes from opens it, first in its row (PAT-97; his 1 Dec, Q-180 (a))
-  const origin: BoxAct[] =
-    status === "planned" && entry.origin
-      ? [
-          {
-            label: entry.origin.t,
-            aria: entry.title + ": " + entry.origin.t,
-            onClick: () => window.location.assign(entry.origin!.href),
-          },
-        ]
-      : [];
-  const acts: BoxAct[] = [
-    ...origin,
-    ...(status === "planned" && entry.running && entry.href
-      ? [
-          {
-            label: "Riprendi",
-            aria: entry.title + ": riprendi in palestra",
-            onClick: () => window.location.assign(entry.href!),
-          },
-        ]
-      : status === "planned" && entry.session && entry.href
-        ? [
-            {
-              label: "Inizia",
-              aria: entry.title + ": inizia in palestra",
-              onClick: () => window.location.assign(entry.href!),
-            },
-            {
-              label: "Salta",
-              aria: entry.title + ": salta",
-              onClick: () => onIntent("skipped"),
-            },
-          ]
-        : status === "planned"
-          ? [
-              {
-                label: "Fatto",
-                aria: entry.title + ": segna fatto",
-                onClick: () => onIntent("done"),
-              },
-              {
-                label: "Salta",
-                aria: entry.title + ": salta",
-                onClick: () => onIntent("skipped"),
-              },
-            ]
-          : status === "skipped"
-            ? [
-                {
-                  label: "Ripristina",
-                  aria: entry.title + ": rimetti tra i previsti",
-                  onClick: () => onIntent("planned"),
-                },
-              ]
-            : []),
-  ];
+  // its own actions by its state, first in the action row (`entry-acts`)
+  const acts = entryActs(entry, status, onIntent);
 
   // Opened, the meal's actions row (PAT-101, ACT-03, ACT-49): the porzioni once, as a stepper,
   // and the trash at its end; deleting is also a swipe to the left (FOOD-47).
@@ -695,8 +656,10 @@ export function EntryRow({
                 (facts.some((f) => f.shown === shown.value && "edit" in f) ||
                   // a stima's kcal: its tile below says it and takes it (rule 03)
                   facts.some((f) => f.slot === "label"))
-                  ? { ...shown, value: "" }
-                  : shown
+                  ? { ...shown, value: "", ...(noteSaid ? { meta: "" } : {}) }
+                  : open && noteSaid
+                    ? { ...shown, meta: "" }
+                    : shown
               }
               onOpened={setOpen}
               {...(() => {
@@ -744,8 +707,21 @@ export function EntryRow({
                       : [],
                 ...(facts.length > 0 ? { facts } : {}),
                 // a diario's title is its nota: said once (rule 3)
-                ...(about?.note && about.note !== entry.title && about.note !== entry.meta
-                  ? { bands: [{ slot: "note", key: "note", note: { text: about.note } }] }
+                ...(noteBand
+                  ? {
+                      bands: [
+                        {
+                          slot: "note",
+                          key: "note",
+                          note: {
+                            text: about?.note ?? "",
+                            ...(onNote && entry.details?.inPlace
+                              ? { edit: { label: common.slots["note"]!, save: onNote } }
+                              : {}),
+                          },
+                        },
+                      ],
+                    }
                   : {}),
               })}
               {...(facts.length > 0 ? { factsLabel: entry.title } : {})}

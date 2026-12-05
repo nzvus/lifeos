@@ -1,6 +1,6 @@
 /**
  * What the day's voci do in place (`DayView` `actions`): the server actions a box calls — its
- * status, time, numbers, yes/no and choices (Q-386 (a)), lines, brands — in one object.
+ * status, time, numbers, yes/no and choices (Q-386 (a)), nota (Q-387 (a)), lines, brands — in one object.
  */
 import {
   changeStatus,
@@ -9,6 +9,7 @@ import {
   setLineQuantity,
   setVoceNum,
   setVoceChoice,
+  setVoceNote,
   addLine,
   removeLine,
   restoreLine,
@@ -28,6 +29,7 @@ export const dayActions = {
   setLineQuantity,
   setVoceNum,
   setVoceChoice,
+  setVoceNote,
   addLine,
   removeLine,
   restoreLine,
