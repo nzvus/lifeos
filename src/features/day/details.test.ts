@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { DayItem } from "@/core/day";
 import { kindRegistry } from "@/core/kinds";
 import { caffeineLeft } from "@/core/food/compounds";
-import { details, stimaWaits } from "./details";
+import { boxDoesAll, details, stimaWaits } from "./details";
 import { caffeineDoses, withCompounds, type CompoundContext } from "./compounds";
 import { present } from "./present";
 
@@ -330,5 +330,24 @@ describe("a pasto «stima» typed in its box (FD-92, Q-277 (a))", () => {
     expect(stimaWaits(item("meal", { lines: [line("Noci", "n", "15", "650")] }))).toBe(
       false,
     );
+  });
+});
+
+describe("Q-387 (a): the link to the old page goes where the box does all it did", () => {
+  it("water, pesata, misure, come stai, diario: every field a tile — no link, «Ripeti» in the box", () => {
+    for (const k of ["water", "weigh_in", "measurements", "checkin", "journal"]) {
+      expect(boxDoesAll(item(k)), k).toBe(true);
+      expect(present(item(k)).href, k).toBeUndefined();
+    }
+  });
+  it("not yet: a duration (passi), a ref (attività, lettura), two times (sonno, pisolino), a pasto", () => {
+    for (const k of ["steps", "activity", "reading", "sleep", "nap", "meal"]) {
+      expect(boxDoesAll(item(k)), k).toBe(false);
+      expect(present(item(k)).href, k).toBe("/voce/x");
+    }
+  });
+  it("a faccenda named by its nota keeps its link (the band would say its title again)", () => {
+    expect(present(item("chore")).href).toBeUndefined();
+    expect(present(item("chore", { note: "Lavatrice" })).href).toBe("/voce/x");
   });
 });

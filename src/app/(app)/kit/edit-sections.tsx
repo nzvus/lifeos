@@ -1,12 +1,13 @@
 /**
  * The gallery's pieces for changing things in place (his §241, §244): the clock, a title renamed
- * by a long press, the values with one «da controllare» (FD-08), the ingredients table. Each section is photographed in CI
+ * by a long press, the values with one «da controllare» (FD-08), the nota (not photographed: refused, W-134), the ingredients table. Each section is photographed in CI
  * (e2e/kit.spec.ts, PAT-94).
  */
 import { FactRow, InfoTile } from "@lifeos/kit";
 import { ClockSample } from "./clock-sample";
 import { ChoiceSample } from "./choice-sample";
 import { IngredientSample } from "./ingredient-sample";
+import { NotaSample } from "./nota-sample";
 import { RenameSample } from "./rename-sample";
 
 export function EditSections() {
@@ -53,10 +54,15 @@ export function EditSections() {
       <section
         className="k-section g2"
         id="scelta"
-        aria-label="Una scelta tenendo premuto"
+        aria-label="Una scelta e un numero con un tocco"
       >
-        <h2>Una scelta tenendo premuto</h2>
+        <h2>Una scelta e un numero con un tocco</h2>
         <ChoiceSample />
+      </section>
+
+      <section className="k-section g2" id="nota" aria-label="La nota scritta sul posto">
+        <h2>La nota scritta sul posto</h2>
+        <NotaSample />
       </section>
 
       <section className="k-section g2" id="ingredienti" aria-label="Gli ingredienti">

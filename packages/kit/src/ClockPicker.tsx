@@ -59,8 +59,8 @@ export function ClockPicker({
   /** «HH:MM», or null for none (it starts at the hour of now). */
   value: string | null;
   onSave: (time: string) => void;
-  /** «Senza orario»: the time taken away. */
-  onClear: () => void;
+  /** «Senza orario»: the time taken away. None where a time must stay (a span's end). */
+  onClear?: () => void;
   onCancel: () => void;
   words?: ClockWords;
   /** Opened by a tap: scrolled into view whole. false where it is drawn open (the gallery). */
@@ -186,15 +186,17 @@ export function ClockPicker({
         >
           <Glyph of={{ ui: "done" }} decorative />
         </button>
-        <button
-          type="button"
-          className="k-btn act icon danger"
-          aria-label={words.clear}
-          title={words.clear}
-          onClick={onClear}
-        >
-          <Glyph of={{ ui: "delete" }} decorative />
-        </button>
+        {onClear && (
+          <button
+            type="button"
+            className="k-btn act icon danger"
+            aria-label={words.clear}
+            title={words.clear}
+            onClick={onClear}
+          >
+            <Glyph of={{ ui: "delete" }} decorative />
+          </button>
+        )}
         <button
           type="button"
           className="k-btn act icon"

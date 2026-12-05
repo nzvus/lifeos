@@ -1,11 +1,9 @@
 "use client";
 /**
- * One entry on the day (V-01 rows): its Box, with «Fatto» and «Salta» when
- * it is planned and «Ripristina» when it was skipped; swiped left past a
- * third of its width, or Delete pressed on it, it goes to the trash. The
- * gesture locks to the axis it starts on, so the page still scrolls.
- * What happens next (the server, the toast's Undo) is the day's: this
- * component only says which.
+ * One entry on the day (V-01 rows): its Box, a previsto's key a ring on its rail (PAT-15); swiped
+ * left past a third of its width, or Delete pressed on it, it goes to the trash. The gesture locks
+ * to the axis it starts on, so the page still scrolls. What happens next (the server, the toast's
+ * Undo) is the day's: this component only says which.
  */
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
@@ -21,7 +19,6 @@ import {
   type CubeData,
   type TrendData,
   type Fact,
-  type BoxAct,
   type BoxEntry,
   type NutrientsData,
   type PlanAction,
@@ -46,6 +43,8 @@ import { CRITERION_SOURCES } from "@/features/food/lines-score";
 import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
 
+import { entryActs, noteAct, railKey } from "./entry-acts";
+import { useVoceClock } from "./voce-clock";
 import type { Details } from "./details";
 import { STATUS_LABEL, type Status } from "./filter";
 import { stepServings, typedServings } from "./servings";
@@ -78,9 +77,11 @@ export function EntryRow({
   onIntent,
   onServings,
   onTime,
+  onEnd,
   onLine,
   onField,
   onChoice,
+  onNote,
   onAddLine,
   onRemoveLine,
   cibi = [],
@@ -135,6 +136,11 @@ export function EntryRow({
    */
   onTime?: (time: string | null) => void;
   /**
+   * One end of its span changed on its open box (a sonno's bed or wake, Q-387 (a)): a tap on
+   * that time opens the rail's clock under the voce; «HH:MM», saved by the day.
+   */
+  onEnd?: (end: "start" | "end", time: string) => void;
+  /**
    * An ingredient's amount typed in the open box (his §261, as in the Elenco): its line, its name,
    * the line's new quantity (the typed amount ÷ porzioni) and the amount as shown; saved by the day.
    */
@@ -147,6 +153,8 @@ export function EntryRow({
     label: string,
     value: string | boolean | null,
   ) => Promise<string | null>;
+  /** Its nota typed in its band (Q-387 (a)): a refusal, or null. */
+  onNote?: (note: string) => Promise<string | null>;
   /** A cibo added from the open box's search, a line taken out by a swipe (his §261). */
   onAddLine?: (key: string, name: string) => void;
   onRemoveLine?: (lineId: string, name: string) => void;
@@ -266,15 +274,23 @@ export function EntryRow({
   };
   // each riga's stati: shown at once, saved by a tap (Q-332 (a))
   const statiRow = useStatiRows();
-  // the clock under the voce, opened from the rail's time (his §244)
-  const [timing, setTiming] = useState(false);
+  // the clock under the voce: the rail's time or one end of its span (Q-387 (a))
+  const { clockOf, setClock, toggle, grown, clockAt } = useVoceClock(
+    entry.grown,
+    entry.time ?? null,
+    !!onEnd,
+  );
   // the rail, the same on both boxes: its mode, and a tap on its time opens the clock (VIS-60)
+  // a previsto's one key, on its rail and on a slide to the right (PAT-15)
+  const rkey = railKey(entry, status, onIntent);
+  const flip = () => onIntent(status === "done" ? "planned" : "done");
   const railing = {
     rail,
     mode,
     ...(startOpen ? { startOpen } : {}),
     ...(onRail ? { onRail } : {}),
-    ...(onTime && rail ? { onTime: () => setTiming((t) => !t) } : {}),
+    ...(onTime && rail ? { onTime: () => toggle("time") } : {}),
+    ...(rkey && rail ? { railKey: rkey } : {}),
   };
   // Shown at once, the server's value when it comes back (optimistic, UI-59).
   const [served, setServed] = useState(entry.servings ?? null);
@@ -302,20 +318,37 @@ export function EntryRow({
     width.current = e.currentTarget.offsetWidth || 1;
   };
   const move = (e: PointerEvent<HTMLDivElement>) => {
-    const x = dragShift(drag.current, e);
+    // a previsto slides to the right too: its rail's key (PAT-15)
+    const x = dragShift(drag.current, e, !!rkey);
     if (x !== null) setDx(x);
   };
   const up = () => {
-    const removing = drag.current?.axis === "h" && dx < -width.current * REMOVE_AT;
+    const far = drag.current?.axis === "h" ? dx / width.current : 0;
     drag.current = null;
     setDx(0);
-    if (removing) onIntent("remove");
+    if (far < -REMOVE_AT) onIntent("remove");
+    else if (far > REMOVE_AT) rkey?.onClick();
   };
 
   const type = voceType(entry.type);
   // what every voce has (OBJ-79), each its own tile (VIS-111): stima, origine, contesto; its
   // nota a band
   const about = entry.details?.voce;
+  // its nota: on a voce whose box does its old page's work (Q-387 (a)) a key in the actions row,
+  // typed there (PAT-13 R9, Q-392 (a); his W-134), even empty; elsewhere, written, a band to
+  // read; never when it is the title (a faccenda's); open, the meta that only says it again goes
+  // (rule 03)
+  const editsNote = !!onNote && !!entry.details?.inPlace && about?.note !== entry.title;
+  const noteBand =
+    !editsNote &&
+    about?.note !== entry.title &&
+    !!about?.note &&
+    about.note !== entry.meta;
+  const noteSaid =
+    editsNote &&
+    !!about?.note &&
+    !!entry.meta &&
+    about.note.startsWith(entry.meta.replace(/…$/, ""));
   const facts = [
     // its cost is the € tile (Q-237 (a), his 2 Dec «deve essere anche nella timeline"), not a fact
     ...(entry.details?.stats ?? [])
@@ -383,63 +416,8 @@ export function EntryRow({
   ];
   // a cucinato's righe behind their door, read only (ATT-70)
   const lines = hands(type)["lines"] === "rows" ? (entry.details?.lines ?? []) : [];
-  // where a previsto comes from opens it, first in its row (PAT-97; his 1 Dec, Q-180 (a))
-  const origin: BoxAct[] =
-    status === "planned" && entry.origin
-      ? [
-          {
-            label: entry.origin.t,
-            aria: entry.title + ": " + entry.origin.t,
-            onClick: () => window.location.assign(entry.origin!.href),
-          },
-        ]
-      : [];
-  const acts: BoxAct[] = [
-    ...origin,
-    ...(status === "planned" && entry.running && entry.href
-      ? [
-          {
-            label: "Riprendi",
-            aria: entry.title + ": riprendi in palestra",
-            onClick: () => window.location.assign(entry.href!),
-          },
-        ]
-      : status === "planned" && entry.session && entry.href
-        ? [
-            {
-              label: "Inizia",
-              aria: entry.title + ": inizia in palestra",
-              onClick: () => window.location.assign(entry.href!),
-            },
-            {
-              label: "Salta",
-              aria: entry.title + ": salta",
-              onClick: () => onIntent("skipped"),
-            },
-          ]
-        : status === "planned"
-          ? [
-              {
-                label: "Fatto",
-                aria: entry.title + ": segna fatto",
-                onClick: () => onIntent("done"),
-              },
-              {
-                label: "Salta",
-                aria: entry.title + ": salta",
-                onClick: () => onIntent("skipped"),
-              },
-            ]
-          : status === "skipped"
-            ? [
-                {
-                  label: "Ripristina",
-                  aria: entry.title + ": rimetti tra i previsti",
-                  onClick: () => onIntent("planned"),
-                },
-              ]
-            : []),
-  ];
+  // its own actions by its state, first in the action row (`entry-acts`)
+  const acts = entryActs(entry, status, onIntent);
 
   // Opened, the meal's actions row (PAT-101, ACT-03, ACT-49): the porzioni once, as a stepper,
   // and the trash at its end; deleting is also a swipe to the left (FOOD-47).
@@ -528,8 +506,8 @@ export function EntryRow({
         onPointerUp={up}
         onPointerCancel={up}
       >
-        <span className="under" aria-hidden="true">
-          Elimina
+        <span className={"under" + (dx > 0 ? " act" : "")} aria-hidden="true">
+          {dx > 0 ? rkey?.word : "Elimina"}
         </span>
         <div
           className="over"
@@ -545,7 +523,8 @@ export function EntryRow({
                 label: shown.title,
                 done: status === "done",
                 tick: status === "done" ? STATUS_LABEL.planned : STATUS_LABEL.done,
-                onTick: () => onIntent(status === "done" ? "planned" : "done"),
+                // a previsto's key is the ring on its rail, said once (Q-404 (a), rule 03)
+                ...(rkey ? {} : { onTick: flip }),
               }}
               data={entry.l0}
               // its stima, origine, contesto as every voce's tiles, its nota a band (ATT-144)
@@ -695,8 +674,10 @@ export function EntryRow({
                 (facts.some((f) => f.shown === shown.value && "edit" in f) ||
                   // a stima's kcal: its tile below says it and takes it (rule 03)
                   facts.some((f) => f.slot === "label"))
-                  ? { ...shown, value: "" }
-                  : shown
+                  ? { ...shown, value: "", ...(noteSaid ? { meta: "" } : {}) }
+                  : open && noteSaid
+                    ? { ...shown, meta: "" }
+                    : shown
               }
               onOpened={setOpen}
               {...(() => {
@@ -738,44 +719,62 @@ export function EntryRow({
                           {
                             slot: grownSlot(type) ?? "grown",
                             key: "grown",
-                            andamento: entry.grown,
+                            andamento: grown!,
                           },
                         ]
                       : [],
                 ...(facts.length > 0 ? { facts } : {}),
                 // a diario's title is its nota: said once (rule 3)
-                ...(about?.note && about.note !== entry.title && about.note !== entry.meta
-                  ? { bands: [{ slot: "note", key: "note", note: { text: about.note } }] }
+                ...(noteBand
+                  ? {
+                      bands: [
+                        {
+                          slot: "note",
+                          key: "note",
+                          note: { text: about?.note ?? "" },
+                        },
+                      ],
+                    }
                   : {}),
               })}
               {...(facts.length > 0 ? { factsLabel: entry.title } : {})}
               actions={[
                 ...actions,
-                {
+                ...noteAct(about?.note ?? "", editsNote ? onNote : undefined),
+                // a fatto's way back; a previsto's key is on its rail, a sessione's too (Q-405 (a))
+                ...(rkey ? [] : [null]).map(() => ({
                   key: "tick",
                   label: status === "done" ? STATUS_LABEL.planned : STATUS_LABEL.done,
                   icon: "done" as const,
                   pressed: status === "done",
-                  onClick: () => onIntent(status === "done" ? "planned" : "done"),
-                },
+                  onClick: flip,
+                })),
               ]}
             />
           )}
         </div>
       </div>
-      {timing && onTime && (
+      {clockOf && (clockOf === "time" ? onTime : onEnd) && (
         <div className={"k-railed" + (mode === "times" ? " wide" : "")}>
           <ClockPicker
-            value={entry.time ?? null}
+            key={clockOf}
+            value={clockAt}
             onSave={(t) => {
-              setTiming(false);
-              if (t !== entry.time) onTime(t);
+              setClock(null);
+              if (t === clockAt) return;
+              if (clockOf === "time") onTime!(t);
+              else onEnd!(clockOf, t);
             }}
-            onClear={() => {
-              setTiming(false);
-              if (entry.time) onTime(null);
-            }}
-            onCancel={() => setTiming(false)}
+            // a span's end must stay: no «Senza orario» there
+            {...(clockOf === "time"
+              ? {
+                  onClear: () => {
+                    setClock(null);
+                    if (entry.time) onTime!(null);
+                  },
+                }
+              : {})}
+            onCancel={() => setClock(null)}
           />
         </div>
       )}

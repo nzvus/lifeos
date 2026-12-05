@@ -1,0 +1,20 @@
+# Tasks — 2026-12-05-edit-engine
+
+1. [x] Step 1: every editor photographed at 360 at rest · being changed · saved, its box measured
+   (`round-lib`), on Oggi, the Elenco and the gym (the code count is in the proposal).
+   Places: (a) 16 editors A–Q, the proposal's table; `VariantRow`, `MacroRings` not driven (same hook as A, N); (b) —; (c) nothing leaves his screen.
+2. [x] Step 2: his remarks on edits gathered into rules (proposal «Step 2»: R1…R11, each with his words and what breaks it).
+   Places: (a) the proposal's table, column «Broken today by»; (b) W-123…W-134 read whole; (c) nothing leaves his screen.
+3. [x] Step 3: PAT-13's rules in `delta.md`; `e2e/edit.spec.ts` + `e2e/edit.ts` measure every editor of the
+   gallery before and during (R1, R2), baseline `e2e/edit-baseline.json` (3 cases a width); the nota's sample in the gallery (`#nota`).
+   Places: (a) the gallery's 11 editors; not reached there: the clock, the dock's «Modifica», a page that scrolls; (b) —; (c) nothing leaves his screen.
+4. [ ] Step 4a: the edit families (6–8, each mark · gesture · changing · save, in ≥ 3 places) → his pick.
+   Picked 5 Dec (Q-391 (B), Q-392 (a), Q-393 (a), his «yc»); the second sheet («↺», a name, the dock) drawn, Q-394, Q-395 due. Places: (a) seven families A–G × the pesata (number, nota), the Cipolla («Gruppo»), the colazione (porzioni), 360 and 320; not drawn: the gym's serie, the dock, a name, «↺»; (b) the proposal's critic pass; (c) nothing leaves his screen.
+5. [ ] Step 4b: the clock's families in ≥ 3 places → his pick.
+6. [ ] Step 4c: the hours engine (his export per type, `deep-research`, the model drawn on one of his days) → his pick.
+7. [ ] Step 5: kit `Editable` and its editors, every place moved; `edit-baseline.json` to empty.
+   Slice 1 built 5 Dec: `.k-editable` on `FactRow` (R3, R4, R6), baseline 3 → 2 a width.
+   Places: (a) every `FactRow` tile with `edit` or `choose` (the pesata's nine, a cibo's facts, an esercizio's; one piece, so every caller); not moved: `MisuraCell`, `MacroRings`, `MicroSky`, `NutrientColumns`, `IngredientTable`, `VariantRow`, `Dock`, `Stepper`, `HoldHead` — each its slice; (b) —; (c) nothing leaves his screen.
+   Slice 2 built 5 Dec: R9 the nota as a key of `ActionRow` (the refused band gone, W-134), baseline 2 → 1 a width.
+   Places: (a) every voce whose box does its page's work (`inPlace`: water, pesata, misure, come stai, diario, faccenda — one `EntryRow` branch); a nota on another voce stays a band to read; (b) —; (c) nothing leaves his screen.
+   Next slices: R5 the row of choices; R8 «↺»; the other pieces; a name (+2 px); R7 one toast.

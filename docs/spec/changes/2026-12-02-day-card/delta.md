@@ -2,6 +2,22 @@
 
 ## MODIFIED
 
+- **FD-40** (domains/food.md) «vitamin D «dal cibo; il sole non è contato»» → and so **never
+  counted among the day's «coperti»**: shown with its bar, its «cos'è» says why. «Today: built (AR
+  only for A, C, folate, Ca, Fe)» → the row's colour, short of its target, is its zone's: under
+  an AI «ok», a PRI pessimo only under its AR (the code gave pessimo under half of any target).
+  [his 5 Dec, W-143: «ha senso mostrare la vitamina D? Mica si ingerisce… È sempre bassissima»;
+  Q-408 (a)] Today: built (`NOT_COUNTED`, `microsOf`; test «short of an AI is never pessimo»).
+
+- **PAT-106** (patterns.md) adds: **a sessione not fatto with no working serie yet** (put ahead by
+  the Piano, or begun and left) opens as the same cube — every serie the gym proposes for today
+  dashed («planned hatched»), the last time behind, the record above; no voto; its head says the
+  expected minutes («≈ 53 min», the gym's own count of the time left); its «Volume · Voto» has no
+  point for today until a working serie is done. One box for every state: the bars fill as he
+  trains. [his 5 Dec, W-139: «dovrebbe mostrare la scheda vera del giorno, non questa roba»;
+  Q-407 (a)] Today: built (`drawnAsScheda`; tests «which sessions open as their scheda of the
+  day», «a scheda of the day, no working serie yet»).
+
 - **VIS-06** (visual.md, Z1) «with a mouse only the sideways rows show a thin one» → **no scrollbar,
   with a mouse either**: the wheel moves the sideways row it turns on (`SidewaysWheel`, as is) and every
   sideways row (doors, chips, the dock, tabs, the find bar) fades at the edge where more waits.
@@ -22,6 +38,10 @@
   each to its piece of the bar at the frame's end. [fault 3: «the consumo by hour a total»]
   Today: built (`core/energy/hours.ts` `spentAt(m, tag)`, `DAY_TAGS`; test «the consumo's pieces
   by hour add up»).
+
+- **PAT-15** *(Z3; ACT rows of a voce's status; his 5 Dec W-137, W-138, Q-396 (b) + (c), Q-397 (a), Q-398 (a), Q-399 (a))* **Fatto / Inizia, on the rail.** A box's size never depends on its state: no keys row (his «tile fantasma»). WHEN a voce is previsto THEN its one key is a ring on its rail's bar under the hour, its mark saying what a tap does — a tick marks it fatto (time = now, MOD-13; toast with «Annulla», PAT-74), a play starts or resumes a sessione; a slide of the box to the right does the same, as the slide to the left deletes. No «Salta»: not doing it is deleting it; «saltato» is only what a past previsto never done becomes (MOD-15), with «Ripristina». Kit: `Box` `railKey`, `dragShift` `both`. The same rule on the keys left (his «yc» 5 Dec, Q-402…Q-406 (a)): a previsto pasto's band has no tick and a previsto sessione's open row no ✓ (the ring says it; a sessione is fatto only through the gym); a key that waits (the water's steps while a tap is saved) stays in place, dimmed; where a previsto comes from is drawn when the first ritmo writes a voce. Today: built (`entry-acts.ts` `railKey`, `EntryRow.tsx`, `WaterRow.tsx`, kit `BoxBand` `onTick?`, `BoxAct`/`PlanAction` `disabled`; tests `entry-acts.test.ts`, `rail-key.test.tsx`); «Ripeti nel Piano» keeps its row (**Parked 5 Dec:** Q-401); the strip under a sessione not fatto: W-139's round.
+- **MOD-15** changes *(his 5 Dec W-139, Q-406 (a))*: a past previsto never done no longer turns saltato by itself — it stays previsto until he ticks or deletes it; the setting is «da confermare» (default) · «confermato». «Saltato» stays a stored status (MOD-10) nothing sets today, kept for the day a ritmo counts its times. Today: built (`core/entries/timing.ts` `pastState`, `PAST_PLANNED`; tests `timing.test.ts`, `timing-read.test.ts`).
+- **VIS-60** adds *(Z3; his 5 Dec)*: a previsto's rail has two zones — the hour opens the clock, the ring (18 px, dashed, in the voce's colour, 7 px out into the page's margin; its zone 36 px wide, from under the hour to the row's end, never over the box) is its key; with «Orari» on, the type's own dashed ring is the key, a 12 px mark on its edge. Both zones are under 44 px: named exceptions (PRD-12), the slide being the wide way. «Sotto l'ora» (a bare ✓ in the rail's column) **Refused 5 Dec**.
 
 ## ADDED (IDs given at the archive)
 

@@ -328,3 +328,167 @@ among them) and `sources`: `MacroColumns` reads them as they are — no new data
   W-97 and W-98 are parts of it, drawn in the same round (the voto's bars also in a pasto and a
   cibo box, rule 07). No build before his word on the study. Joins W-47 (the chart base, §6–§8),
   W-31 (the weather). Order: session 6's next step.
+
+## 12. His 5 Dec: no «Fatto · Salta» on a previsto, the tick on the rail (W-137) — the round
+His words: BACKLOG W-137 (verbatim, whole). **Step: open** (a pattern on every previsto voce; Z3).
+**Reading list (read):** BACKLOG W-137; PAT-15, PAT-74, PAT-97; VIS-22, VIS-60, VIS-61 (the
+pasto's band tick), VIS-62; MOD-10…15; `features/day/entry-acts.ts`, `EntryRow.tsx` (acts, the
+band's `onTick`, the `tick` key), `voce-face.ts`, `present.ts`, `DayPlanBar.tsx` (a ciclo's step
+skipped: another thing, untouched); `core/entries/timing.ts`, `write.ts` (`setEntryStatus`); kit
+`Box.tsx` (`.k-rail`), `kit.css` (`.k-rail`, `.k-row.planned`); `design.md` 3–6; his export of 5 Dec.
+**Lines it rests on:** VIS-22 «Previsto · fatto · saltato is the box's shape, never an icon»;
+VIS-60 «it gains space, never takes it» and «a tap on a voce's rail opens its clock under it»;
+MOD-13 «"Fatto" on a previsto voce sets its time to now»; MOD-15 «a past previsto never done
+follows a setting: saltato (default)»; PAT-74 «after "Fatto"… "tieni le 20:00" puts the planned
+time back».
+**Premises checked:**
+- *Counted on `lifeos-2026-12-05.json` (top-level entries, 1,258; script in the chat's run):*
+  status `skipped` 5 in all (4 typed, 1 import), **all 5 deleted afterwards**; 0 saltato alive.
+  Typed previsti deleted while `planned`: 30 (22 pasti, 7 sessioni, 1 pesata; 26 on their own
+  day). Typed voci born ≥ 20 min ahead and fatto today: 71 (65 pasti). `blockId` set on 0 voci:
+  no ritmo writes a voce yet, so no ritmo's count changes. One import left `planned` (21 Oct).
+- *The code, opened:* `entryActs` gives a previsto «Fatto» + «Salta» (a sessione «Inizia» +
+  «Salta», a running one «Riprendi»), a saltato «Ripristina»; `EntryRow` adds a second tick (the
+  pasto's band `onTick`, every other voce's `tick` key in its actions row); `pastState` makes a
+  past `planned` saltato on read, by the setting — «saltato» does not need the key; a trashed
+  voce of a blocco is not written again (`facts.ts`, the «never twice» index, PL-40).
+- *Measured on his 28 Nov at 360* (`LIFEOS/review/2026-12-05/tick/`, `geo.mjs`, `sheet.mjs`):
+  the rail 20 px wide, 8 px free each side; the hour's text 12 × 27 from its top; the keys row
+  32 px: a shut creatina 78 → 46 px without it, the colazione 88 → 56, the open creatina 202 → 166.
+**In every option:** the «Fatto · Salta» row and the previsto's ✓ key and band tick go (rule 03:
+the rail says it); a sessione keeps «Inizia»/«Riprendi» (a door, not a state); «saltato» stays
+as the past previsto's derived state with «Ripristina»; a fatto box is unchanged; the toast of
+PAT-74 unchanged.
+**The sheet** (`LIFEOS/review/2026-12-05/tick/index.html`; three previsti — creatina, pasto,
+sessione — 360 and 320; drawn by CSS on the real page, nothing built):
+- **Q-396** *(the look; Rests on: the measures above, `kit.css` `.k-rail`)* Where the tick is:
+  (a) **recommended:** «Sotto l'ora» — a see-through ✓, 16 px, in the rail's column under the
+  hour, in the voce's colour: his own words, room empty today, the same place at every height;
+  (b) «Il nodo sulla barra» — the ✓ in a dashed ring on the bar (a timeline's node), 18 px, 7 px
+  out into the page's margin: reads more as a key, a new shape on the rail; (c) «Lo scorrimento»
+  — nothing drawn, a slide to the right is fatto as the left one deletes: no room and no clash,
+  but nothing says it is there and an open box's tile rows also slide sideways.
+- **Q-397** *(the touch; Rests on: `Box.tsx` — the rail is one button, `onTime`; zones measured
+  36 × 28 and 36 × 18…50)* What a tap on a previsto's rail does: (a) **recommended:** two zones —
+  the hour opens the clock (VIS-60 kept), the ✓ marks it fatto; both under 44 px (a named
+  exception, PRD-12), a wrong tap cheap (the clock shuts, the toast has «Annulla»); (b) the
+  whole rail marks it fatto (36 × 46 at least); a previsto's hour then changes only with «Orari»
+  on — VIS-60's tap changes for previsti. With «Orari» on, in both: the dashed icon ring is the
+  tick, the hour the clock.
+**Critic pass (design.md 6):** 1 the ✓ zone is 18 px high on a shut one-line box — Q-397 names
+it; 2 A's ✓ is a mark without a word — its word is the rail button's label (`aria-label`) and the
+toast «Fatto»; 3 in «Orari» Push's own icon tile is empty today (not this round's; named);
+4 no way back from fatto on the rail — the open fatto box keeps its ✓ key, unchanged;
+5 PAT-15's row («taps the pill») is rewritten by the delta once he picks. `round-lib`: siblings
+none at 360 and 320.
+**Stop:** his pick on Q-396 and Q-397; then the delta (PAT-15, VIS-22, VIS-60 rewritten), the
+build with its `Places:` line.
+
+## 13. His 5 Dec answer on §12 and the «tile fantasma» (W-138) — the second sheet
+His words: BACKLOG W-138 (verbatim, whole). **Answered:** Q-396 — compact (b) the ring on the bar
+and (c) the slide, both; «Orari» as drawn; (a) «Sotto l'ora» **Refused 5 Dec**.
+**Premises checked** (the kit `Box`'s `acts`, every caller opened): eight keys come and go with a
+box's state, all in `Box.tsx` `.k-acts` (32 px + its gap) — `entry-acts.ts`: the previsto's origin,
+«Fatto», «Salta», «Inizia», «Riprendi», «Ripristina», «Ripeti nel Piano»; `WaterRow.tsx`: its step
+keys while `busy`. `ThisTime.tsx`'s one key is always there (not a ghost).
+**The sheet** (`LIFEOS/review/2026-12-05/tick/index2.html`, `sheet2.mjs`, 360 and 320, siblings
+none): the ring's mark says what its tap does — ✓ fatto, ▶ «Inizia»/«Riprendi»; the slide to the
+right does the same; no keys row on a previsto (78 → 46, 88 → 56, 78 → 46 px). Q-397 (zones, with
+the ring: hour 36 × 28, ring 36 × 18 on a one-line box), **Q-398** (the play: in the ring, or by
+the minutes — the tile 77 → 97 px), **Q-399** (the rule for all eight ghost keys, or only the
+four drawn): whole in BACKLOG W-137, W-138.
+**Critic pass:** 1 the ring's zone is 18 px high — the slide is the comfortable way, said on the
+sheet; 2 ▶ and ✓ are marks without a word — the rail button's label and the toast say it; 3 a
+sessione marked fatto without the gym has no key under (a) — its open box's ✓ key stays for
+that (not drawn: named for the third sheet); 4 the slide is invisible — the ring is its visible
+twin; 5 four ghost keys not drawn — Q-399.
+**Stop:** his word on Q-397, Q-398, Q-399; then the delta and the build.
+
+## 14. The third sheet: the ghost keys left (W-138, Q-399 (a)) — the round
+His words: BACKLOG W-138 (verbatim, whole). **Step: open** (drawn before any is built, Q-399 (a)).
+**Reading list (read):** §12–§13; BACKLOG W-137, W-138; delta PAT-15, VIS-60; `entry-acts.ts`,
+`from-tag.ts`, `EntryRow.tsx` (the band's `onTick`, the open row's `tick` key), `WaterRow.tsx`
+(`busy`), kit `Box.tsx` (`.k-acts`, `.k-doorbar`, `.k-moment`, `railKey`), `kit.css` `.k-railkey`;
+`tick/sheet2.mjs`, `setup.mjs`; `design.md` 3, 4, 6; his export of 5 Dec.
+**Lines it rests on:** PAT-15 (delta) «A box's size never depends on its state: no keys row… a
+state's key is a ring on its rail's bar»; Q-399 (a) «a mark on the rail or an icon key in the open
+box's own row»; §12 «In every option: … the previsto's ✓ key and band tick go (rule 03)»; PRD-02
+«a domain without data gets no new structure»; `EntryRow.tsx` «A session: begun in gym mode
+(«Inizia»), never ticked done with no set».
+**Premises checked:**
+- *Counted on `lifeos-2026-12-05.json`:* `blockId` set on 0 of 1,895 voci — no previsto shows an
+  origin today; 54 sessioni fatte alive (32 import, 22 typed), 0 with no serie.
+- *The code, opened:* a saltato's «Ripristina» and a fatto's «Ripeti nel Piano» are `entryActs`
+  words: shut, the `Box` `.k-acts` row; open, a `.k-doorbar` row of their own. The water's steps
+  are in its open actions row and leave it while `busy`. A pasto's band always holds its tick;
+  a plain voce's open row holds one only when it is not a previsto.
+- *Measured on the local copy of his 28 and 30 Nov* (`LIFEOS/review/2026-12-05/ghost/`,
+  `measures-*-360.txt`): a saltato 78 → 46 px without its row (the pasto 88 → 56; open, the
+  creatina 202 → 162, Push 154 → 114); the pesata 78 → 46 shut, 264 → 224 open, its four keys 64 px
+  (54 at 320); the water's «?» 86 → 266 px while saving; the band's word 194 → 230 px.
+**The sheet** (`…/ghost/index.html`, `sheet3.mjs`; CSS and cloned nodes on the real page):
+Q-400 «Ripristina» (the ring with «↺» and the slide, or an icon key open), Q-401 «Ripeti nel
+Piano» (an icon key in the open row, or as today), Q-402 the origin (wait for a real ritmo, or a
+link key now), Q-403 the water's steps while saving (dimmed in place, or as today), Q-404 the
+pasto's band tick (gone while previsto, or always), Q-405 a sessione's ✓ (gone, or kept) — whole
+in BACKLOG W-138; (a) recommended in each.
+**Critic pass (design.md 6):** 1 «↺» and the repeat mark are marks without a word — fixed: the
+key's label (`aria-label`), the slide's word «Ripristina» under the box, the toast; for the origin
+an icon cannot name its ritmo — Q-402 (a) waits. 2 Q-405 (a) leaves the bin alone in its row
+(266 px, a wide delete) — named on the sheet; fix at the build: the row's keys keep their width
+(Q-405's own line then). 3 Q-404 (a) makes the band's ✓ come with fatto: the word tile changes
+width (194 ↔ 230), never the box's height — the rule's letter holds; (b) is there for it.
+4 the water's dimmed keys and the saving state are drawn by hand (the moment is too short for a
+photo) — said on the sheet. 5 `round-lib` findings: «column off 9 px» only on the (b) options'
+cloned keys (an artefact of the clone); the page's own, not this round's: «empty band 40 px» on
+30 Nov, «+250/+500 no glyph», the band's «2 looks in one row», a `.k-fact` 42 px against the
+gallery's 40 on the open pesata — named for the build's verify.
+**Stop:** his word on Q-400…Q-405; then the delta (PAT-15's «Today» line) and the build.
+
+## 15. His 5 Dec on the third sheet: «a cosa serve saltato?», the strip under a sessione (W-139)
+His words: BACKLOG W-139 (verbatim, whole). **Checked** (whole there): «saltato» is what a past
+previsto becomes by a setting (`timing.ts` `pastState`); nothing of his uses it (5 `skipped` ever,
+0 alive; no ritmo writes a voce) — **Q-406**: it stays previsto until ticked or deleted (a,
+recommended), as today (b), or leaves by itself (c); Q-400 waits on it.
+**Parked 5 Dec:** Q-401 («per ora lascio»). The strip of exercise drawings under a sessione that is not fatto
+(`drawnAsCube` false → `voce-face.ts` `members`) is a ghost row §14 missed and an older look: a
+round of its own, next — a previsto sessione's open box as its scheda of the day (PAT-106).
+
+## 16. W-139 (2): a sessione not fatto, open — the round (5 Dec)
+Read: BACKLOG W-139; §15; PAT-106, PAT-63, PAT-108, PAT-15, MOD-62, TR-30, TR-31, TR-37; `session-cube.ts`, `session-grown.ts`, `session-score.ts`, `voce-face.ts`, `present.ts` `members`, `AddThings.tsx`, `GymK.tsx`; his 5 Dec export. **Counted:** 0 previsto sessioni alive; a scheda picked in the add starts at once (Q-296 (a)); a begun sessione with no serie shows only its head and the bin (86 px); the strip shows only esercizi with a serie. Sheet: `LIFEOS/review/2026-12-05/scheda/index.html`, three forms on his Push; **Q-407** in BACKLOG (pick: a). Nothing built: `proto-A.patch` beside the sheet. Named, not fixed: the fatto box's chart rows measure a spill at 320; a fatto sessione's lit ✓ still puts it back to previsto.
+**Built 5 Dec, Q-407 (a) by his «407 yc»:** the fatto box's own cube with every proposed serie dashed (`session-score.ts` `drawnAsScheda`: not fatto, its esercizi, no working serie — put ahead, or begun and left), no voto, the head «≈ 53 min» (the gym's own count, `gym-control.ts` `secondsLeft`, now shared), and «Volume · Voto» without a point for today until a working serie is done (`sessionTrend`). Compared with the round's photo at 360 (`scheda/built-push-360.png` | `A-push-360.png`): the same box, 503 px; the two differences are the sheet's own fixes 2 and 3. The EntryRow line of `proto-A.patch` was form C's and is not in the build.
+
+## 17. His 5 Dec inbox: the previsto in the micros and the voti, a legend, the card and its band redone (W-142); vitamin D and the limits (W-143)
+- **W-142** (verbatim, whole): «Alcuni valori, tipo quelli nelle barre dei micronutrienti, non tengono conto delle cose previste, il che non è una gran cosa. Inoltre, probabilmente ci dovrebbe essere un po' più una legenda anche nella scheda del giorno. In realtà la scheda del giorno voglio rifarla graficamente, te l'ho detto più volte, perché almeno il suo stile è perfetto. Le tile all'interno vanno più o meno bene, magari dovremmo adattarle poi, magari aggiungere qualche tipo di animazione, qualche cosa carina, qualche minimizzazione in più perché è un po' troppo grossa, qualche priorità visiva e ingrandimento di certe cose. Poi c'era, ti ricordi, la cosa del meteo che non andava bene. Insomma, un po' di cose. Per il resto, sì, poi tra l'altro anche la barra di sopra, ti ho sempre detto che va modificata completamente, quella che compare come versione minimizzata nella scheda del giorno. Per il resto, anche tipo i voti non tengono conto delle cose previste e dovrebbero, no? Quindi dobbiamo aggiornare il design per tutte queste cose senza aggiungere tile, a parte forse per la legenda, ma più o meno. Più che altro linee su grafici o forme o pattern o stili su grafici eccetera. E questo estensivamente e coerentemente in tutto il resto.»
+- **W-143** (verbatim, whole): «Senti, ma ha senso mostrare la vitamina D? Mica si ingerisce, quella si assorbe col sole, che senso ha metterla? È sempre bassissima, quindi non ha senso. Piuttosto dovremmo mettere altri altri micronutrienti e altri limiti, se si può. Io, per esempio, la caffeina la metterei anche tra i micronutrienti, tu invece non l'hai messa. Ah no, sì sta, caffeina, ok. Però non viene messa come limiti, o sbaglio? Cioè, non viene, né il sale né la caffeina si capiscono che rispetto agli altri sono dei limiti invece di... vabbè.»
+- **Checked (code opened, his 5 Dec export counted):** the micros' bars read only what is fatto
+  (`nutrients.ts` `dayMicros(meals.filter(status === "done"))`, and `withOthers` for the composti),
+  while the macros already draw the previsto hatched (`dayFood` → `eaten` + `planned`, VIS-50
+  «planned hatched»): his remark is true. The voti: the pasti's parts skip a previsto
+  (`day-score.ts` `proteinSpreadPart`: `status !== "done"`); each part of the day's voto is still to
+  list at the study. Vitamin D: on the 60 days over 1,200 kcal the food's vitamin D (the catalog's
+  values × the righe, a rough count: no stato, ml as g) has a median of 3.4 µg against the AI of
+  15; 1 day reaches 15, 4 reach 7.5 — so the row is red nearly every day. And FD-40 says «an
+  AI-only nutrient is never pessimo», but `microsOf` gives «bad» under half of any target, the AI
+  too (`nutrients.ts`: `v >= t.value / 2 ? "warn" : "bad"`): **the spec and the code disagree**, for
+  D, E, K, iodio, selenio. Sodium: 42 of those 60 days pass 5 g of salt (2 g of sodium, FD-40's
+  upper aim); it is judged as a limit (`microState` `kind === "safe"`) but drawn as every other
+  row. Caffeina is in «Composti» with its day limit of 400 mg and zones (`compoundItems`, FD-65).
+- **Read as (Claude):** W-142 is five things on one card: (1) what is previsto counts in the
+  micros' bars and in the voti, drawn as the macros draw it (hatched on top of the fatto, VIS-22),
+  the same in every chart of the app — a pattern, not this card only; (2) a legend on the card;
+  (3) the card redone graphically: smaller, more levels of minimizzazione, a visual priority, some
+  things larger, maybe motion — **joins W-99** (the app's tiles, the priority study), the tiles
+  inside mostly stay; (4) the weather — **joins W-98**; (5) the sticky band on top (the card's
+  small form, `PartsBand`; memory barra-in-alto-is-the-band) redone whole. His frame: no new
+  tiles but perhaps the legend — lines, shapes, patterns and styles on the charts. W-143: (1) is
+  vitamin D worth showing, since the sun makes it — Q-408; (2) a limit (sale, caffeina) must read
+  as a limit at a glance, unlike a target to reach (VIS-50's row has one look for both); (3) more
+  micros and more limits «se si può» — which ones his foods carry is counted at the study.
+- **Formalized:** all of it is §11's study of the card (W-97…W-99), now with two patterns added
+  to draw in ≥ 3 places (design.md 4): «the previsto in a chart» (micros, voto, kcal, each box
+  that has a bar) and «a limit against a target» (the micros' row, the composti, the kcal's
+  zones). The model's side (a voto that counts the previsto: MOD-43; FD-40's AI rule; FD-41's
+  coverage with planned foods) is a delta at that study, not before. Nothing built on the card
+  until his word on the study (memory usability-study-before-a-screen). Order: session 6's next
+  step, unchanged.

@@ -119,6 +119,12 @@ export function microTargets(p: {
 export type MicroState = "short" | "met" | "over";
 
 /**
+ * Micros the body mostly makes itself: the food's share is shown, never counted among the day's
+ * «coperti» (vitamin D — the sun is not logged; FD-40, his Q-408 (a)).
+ */
+export const NOT_COUNTED: ReadonlySet<Micro> = new Set<Micro>(["vitD"]);
+
+/**
  * Where a day's (or a week's mean) intake stands. Sodium is an upper aim: met at or under it.
  * The others are met from their value; over only past an upper level whose scope is the total.
  */

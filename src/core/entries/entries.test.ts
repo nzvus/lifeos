@@ -20,9 +20,11 @@ import {
   addEntryLine,
   removeEntryLine,
   setEntryChoice,
+  setEntryNote,
   setEntryNum,
   setEntryStatus,
   setEntryTime,
+  setEntryEnd,
   statusAt,
   swapPlannedStart,
   linkEntryItem,
@@ -208,6 +210,8 @@ describe("writing an entry", () => {
     expect(await setEntryNum(db, a, id, "ml", 6000)).toBeUndefined();
     expect(await setEntryNum(db, a, id, "ml", 2.5)).toBeUndefined();
     expect(await setEntryNum(db, a, id, "nope", 10)).toBeUndefined();
+    // a number its type requires is never taken away
+    expect(await setEntryNum(db, a, id, "ml", null)).toBeUndefined();
     expect(await ml()).toBe(300);
   });
 
@@ -227,6 +231,10 @@ describe("writing an entry", () => {
     expect(await setEntryNum(db, a, id, "mood", 2.5)).toBeUndefined();
     expect(await setEntryNum(db, b, id, "mood", 1)).toBeUndefined();
     expect(await mood()).toBe(5);
+    // null takes a number away (the «Annulla» of a first save, Q-387 (a))
+    expect(await setEntryNum(db, a, id, "mood", null)).toBe(5);
+    expect((await readEntry(db, a, id))?.values["mood"]).toBeUndefined();
+    expect(await setEntryNum(db, b, id, "mood", null)).toBeUndefined();
   });
 
   it("Q-386 (a), Q-51 (a): a yes/no and a choice changed on their tiles — only their type, only by the owner", async () => {
@@ -265,6 +273,26 @@ describe("writing an entry", () => {
     expect(await setEntryChoice(db, a, cid, "moment", "evening")).toBe("morning");
     expect(await setEntryChoice(db, a, cid, "moment", "noon")).toBeUndefined();
     expect((await readEntry(db, a, cid))?.values["moment"]).toBe("evening");
+  });
+
+  it("Q-387 (a): the nota typed in its band — trimmed, taken away by empty, only by the owner", async () => {
+    const w = checkEntry(
+      reg.get("weigh_in"),
+      input({ startMin: 7 * 60, values: { weightKg: "80" }, note: "dopo la corsa" }),
+      { timeZone: "Europe/Rome", boundaryMin: 240 },
+    );
+    if (!w.ok) throw new Error("expected a valid entry");
+    const id = await createEntry(db, a, w.entry);
+    const note = async () => (await readEntry(db, a, id))?.note;
+    expect(await setEntryNote(db, a, id, "  a digiuno  ")).toBe("dopo la corsa");
+    expect(await note()).toBe("a digiuno");
+    // not his, too long: nothing changes
+    expect(await setEntryNote(db, b, id, "x")).toBeUndefined();
+    expect(await setEntryNote(db, a, id, "x".repeat(2001))).toBeUndefined();
+    expect(await note()).toBe("a digiuno");
+    // «Annulla» of a nota that was not there: empty
+    expect(await setEntryNote(db, a, id, "")).toBe("a digiuno");
+    expect(await note()).toBe("");
   });
 
   it("MOD-15: the time decides — after now + 20 min previsto, at now or before fatto; saltato stays", async () => {
@@ -450,6 +478,38 @@ describe("writing an entry", () => {
     expect(await statusOn(a, id)).toBe("planned");
     expect(await setEntryTime(db, b, id, 700, rome)).toBeUndefined();
     expect(await setEntryTime(db, a, id, 1440, rome)).toBeUndefined();
+  });
+
+  it("sets a night's bed or wake against its other end, answering the old one (Q-387 (a))", async () => {
+    const night = checkEntry(
+      reg.get("sleep"),
+      input({ day: "2026-11-28", startMin: 43, endMin: 8 * 60 + 44 }),
+      rome,
+    );
+    if (!night.ok) throw new Error("not checked");
+    const id = await createEntry(db, a, night.entry);
+    const span = async () => {
+      const [r] = await db
+        .select({ s: s.entries.startAt, e: s.entries.endAt, d: s.entries.day })
+        .from(s.entries)
+        .where(eq(s.entries.id, id));
+      return [r!.s!.toISOString(), r!.e!.toISOString(), r!.d];
+    };
+    // a bed before midnight: the evening before, not the evening of its day
+    expect(await setEntryEnd(db, a, id, "start", 23 * 60 + 30, rome)).toBe(43);
+    expect(await span()).toEqual([
+      "2026-11-27T22:30:00.000Z",
+      "2026-11-28T07:44:00.000Z",
+      "2026-11-28",
+    ]);
+    expect(await setEntryEnd(db, a, id, "end", 6 * 60 + 25, rome)).toBe(8 * 60 + 44);
+    expect((await span())[1]).toBe("2026-11-28T05:25:00.000Z");
+    // «Annulla»: the old minute back
+    expect(await setEntryEnd(db, a, id, "start", 43, rome)).toBe(23 * 60 + 30);
+    expect((await span())[0]).toBe("2026-11-27T23:43:00.000Z");
+    expect(await setEntryEnd(db, b, id, "end", 400, rome)).toBeUndefined();
+    expect(await setEntryEnd(db, a, id, "end", 1440, rome)).toBeUndefined();
+    expect(await setEntryEnd(db, a, await planned(a), "end", 400, rome)).toBeUndefined();
   });
 
   it("never changes another person's entry", async () => {

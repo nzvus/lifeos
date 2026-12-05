@@ -4,8 +4,13 @@
  * modificare i suoi dati, e per farlo devi mostrarli»): a thing's other values as one sideways row
  * of tiles in its box — its name small above, its value — each one he can change edited where it
  * is (`MisuraNumber`). The kit knows no type (PAT-81): labels, values and saves from the caller.
+ *
+ * One way to change a value (PAT-13 R3, R4, R6; Q-391 (B) «La cella», his «yc» 5 Dec): a tile he
+ * can change is `.k-editable` — a small corner in its own colour, nothing else; a tap on it
+ * changes it; while it is changed the tile's own edge is drawn 2 px inside (kit.css). Its «cos'è»
+ * is then on the hold (W-124).
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { FieldOption } from "./Field";
 import { useHold } from "./hold";
 import { MisuraNumber } from "./MisuraNumber";
@@ -71,15 +76,16 @@ export function FactRow({ facts, label }: { facts: readonly Fact[]; label: strin
           key={f.key}
           className={
             "k-fact" +
+            (f.edit || f.choose ? " k-editable" : "") +
             (f.doubt ? " doubt" : "") +
             (f.drawn
               ? " drawn fam-" + f.drawn.fam + (f.drawn.quiet ? " quiet" : "")
               : "") +
             (f.about && about === f.key ? " on" : "")
           }
-          // a tap on a tile with a «cos'è» (a hold is swallowed by `useHold` before it gets here);
-          // a tile whose tap changes it gives its «cos'è» on the hold (W-124)
-          {...(f.about && !(f.choose && cycles(f.choose))
+          // a tap on a tile with a «cos'è»; a tile whose tap changes it gives its «cos'è» on the
+          // hold (W-124, R6)
+          {...(f.about && !f.choose && !f.edit
             ? { onClick: () => setAbout((k) => (k === f.key ? null : f.key)) }
             : {})}
         >
@@ -94,6 +100,7 @@ export function FactRow({ facts, label }: { facts: readonly Fact[]; label: strin
               label={f.label}
               shown={f.shown}
               choose={f.choose}
+              tap
               {...(f.about
                 ? { onHold: () => setAbout((k) => (k === f.key ? null : f.key)) }
                 : {})}
@@ -104,6 +111,10 @@ export function FactRow({ facts, label }: { facts: readonly Fact[]; label: strin
               shown={<span className="k-factv">{f.shown}</span>}
               label={f.label}
               save={f.edit.save}
+              tap
+              {...(f.about
+                ? { onHold: () => setAbout((k) => (k === f.key ? null : f.key)) }
+                : {})}
               {...(f.edit.open ? { open: true } : {})}
               {...(f.edit.digits !== undefined ? { digits: f.edit.digits } : {})}
             />
@@ -144,13 +155,15 @@ export function cycles(choose: NonNullable<Fact["choose"]>): boolean {
 /**
  * A choice shown as words (Q-51 (a)): a hold, the drop-down in its place; a pick saves, leaving
  * shuts. Up to four states (`cycles`, W-124): a tap saves the next one, the hold is `onHold`'s.
- * A fact's value, or an ingredient's marca (`face` its words' class).
+ * A fact's value, or an ingredient's marca (`face` its words' class). `tap` (R6, a fact's tile):
+ * the tap opens the drop-down too, as high as the word it replaces (R1), the hold is `onHold`'s.
  */
 export function ChoiceHold({
   label,
   shown,
   choose,
   face = "k-factv",
+  tap: byTap = false,
   onOpen,
   onHold,
 }: {
@@ -165,19 +178,27 @@ export function ChoiceHold({
   onOpen?: () => void;
   /** A tile that changes on its tap: what its hold does (its «cos'è», W-124). */
   onHold?: () => void;
+  /** A long list opens on a tap, not a hold (a fact's tile, R6). */
+  tap?: boolean;
 }) {
   const tap = !onOpen && cycles(choose);
   const [editing, setEditing] = useState(!!choose.open && !onOpen && !tap);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const flip = useHold(tap ? onHold : undefined);
-  // opened by his hold (not drawn open, the gallery's): then focused and brought into view
+  const flip = useHold(tap || byTap ? onHold : undefined);
+  // opened by his hand (not drawn open, the gallery's): then focused and brought into view
   const held = useRef(false);
-  const { holding, handlers } = useHold(() => {
+  // the word's own height, measured as it turns into the drop-down: the tile never grows (R1)
+  const word = useRef<HTMLButtonElement>(null);
+  const [high, setHigh] = useState<number | null>(null);
+  const openList = () => {
     if (onOpen) return onOpen();
     held.current = true;
+    const r = word.current?.getBoundingClientRect();
+    if (byTap && r) setHigh(r.height);
     setEditing(true);
-  });
+  };
+  const { holding, handlers } = useHold(byTap ? undefined : openList);
   const sel = useRef<HTMLSelectElement>(null);
   // a tile at the end of a sideways row: the drop-down comes whole into view
   useEffect(() => {
@@ -211,17 +232,19 @@ export function ChoiceHold({
   if (!editing)
     return (
       <button
+        ref={word}
         type="button"
-        className={"k-misnum k-hold" + (holding ? " holding" : "")}
+        className={
+          byTap
+            ? "k-misnum k-tap" +
+              (onHold ? " k-hold" : "") +
+              (flip.holding ? " holding" : "")
+            : "k-misnum k-hold" + (holding ? " holding" : "")
+        }
         aria-label={label + ": " + shown}
-        {...handlers}
-        // the keyboard's Enter is an edit too (detail 0), a finger's tap is not
-        onClick={(e) => {
-          if (e.detail !== 0) return;
-          if (onOpen) return onOpen();
-          held.current = true;
-          setEditing(true);
-        }}
+        {...(byTap ? flip.handlers : handlers)}
+        // held: the keyboard's Enter is an edit too (detail 0), a finger's tap is not
+        onClick={(e) => (byTap || e.detail === 0) && openList()}
       >
         <span className={face}>{shown}</span>
       </button>
@@ -230,6 +253,7 @@ export function ChoiceHold({
     <select
       ref={sel}
       className="k-select k-factsel"
+      {...(high ? { style: { "--mh": high + "px" } as CSSProperties } : {})}
       aria-label={label}
       aria-invalid={!!error}
       {...(error ? { title: error } : {})}

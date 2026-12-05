@@ -525,9 +525,34 @@ def check_answer_marks(root, files):
                            "an answer mark names its question: «**Answered 5 Dec:** Q-nn (a)» (spec.md; the start note reads only that)")
 
 
+SETTLES = re.compile(r"\*\*(?:Answered|Parked|Refused) \d+ \w+:?\*\*:?\s*(Q-\d+)")
+
+
+def check_needs_settled(root, files):
+    """An item under «Needs your answer» whose questions are all settled, or that is built,
+    moves in the same commit (P-035; RULES_LOG 4 and 5 Dec)."""
+    path = root / SPEC / "changes" / "BACKLOG.md"
+    if not path.exists():
+        return
+    rel, on, items = str(path.relative_to(root)), False, []
+    for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if line.startswith("## "):
+            on = line[3:].strip() == "Needs your answer"
+        elif on and line.startswith("- "):
+            items.append([i, line])
+        elif on and items:
+            items[-1][1] += "\n" + line
+    for i, text in items:
+        asked = set(re.findall(r"\*\*(Q-\d+)\*\*", text))
+        if re.search(r"\*\*Built\b", text):
+            yield (WARN, rel, i, "a built item under «Needs your answer»: move it to «Done» (P-035)")
+        elif asked and asked <= set(SETTLES.findall(text)):
+            yield (WARN, rel, i, "every question here is settled: move the item to «Ready» or «Done» (P-035)")
+
+
 CHECKS = [check_lengths, check_conflicts_and_empty, check_placeholders,
           check_adrs, check_md_links, check_skills, check_todos, check_spec,
-          check_built_needs_a_test, check_orca, check_answer_marks]
+          check_built_needs_a_test, check_orca, check_answer_marks, check_needs_settled]
 
 
 # -------------------------------- runner --------------------------------------

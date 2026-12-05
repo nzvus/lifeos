@@ -92,18 +92,21 @@ function fieldOf(kind: string, field: string) {
  * The field must be a number of the voce's built-in type and within its bounds (the registry,
  * never a type named here; his own trackers would pass their kinds). Answers the value it had,
  * for «Annulla» (null: it had none); undefined when nothing changed (not his, not that field, out of bounds).
+ * `value` null takes the number away (the «Annulla» of a first save), unless the type requires it.
  */
 export async function setEntryNum(
   db: Db,
   owner: Owner,
   id: string,
   field: string,
-  value: number,
+  value: number | null,
 ): Promise<number | null | undefined> {
   const fits = (kind: string) => {
     const f = fieldOf(kind, field);
     if (!f || (f.type !== "integer" && f.type !== "number" && f.type !== "scale"))
       return false;
+    // null takes it away: «Annulla» of a first save (Q-387 (a)), never a field it must have
+    if (value === null) return !f.required;
     if (!Number.isFinite(value) || (f.type !== "number" && !Number.isInteger(value)))
       return false;
     // a scale goes from 1 to its top (a come stai's umore, 1…5)

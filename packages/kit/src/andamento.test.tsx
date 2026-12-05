@@ -29,6 +29,32 @@ describe("Andamento: the tile is the instrument, with levels (VIS-70, VIS-102, V
     expect(h).not.toContain("k-at-facts");
   });
 
+  it("its value in parts (a night's bed and wake, Q-387 (a)): each tapped part a button, read; untapped, plain", () => {
+    const night = {
+      ...d,
+      value: "00:43–08:44",
+      parts: [
+        { text: "00:43", label: "A letto", onTap: () => {} },
+        { text: "08:44", label: "Sveglia", onTap: () => {} },
+      ],
+    };
+    const h = renderToStaticMarkup(<Andamento d={night} />);
+    expect(h).toContain('aria-label="A letto 00:43"');
+    expect(h).toContain('aria-label="Sveglia 08:44"');
+    expect(h).not.toContain('class="k-chead" aria-hidden');
+    const read = renderToStaticMarkup(
+      <Andamento
+        d={{
+          ...night,
+          parts: night.parts.map((p) => ({ text: p.text, label: p.label })),
+        }}
+      />,
+    );
+    expect(read).not.toContain('<button type="button" class="k-misnum"');
+    expect(read).toContain("08:44");
+    expect(read).toContain('class="k-chead" aria-hidden="true"');
+  });
+
   it("no level (W-120): its head alone, the value's tile its bar, nothing to tap", () => {
     const h = renderToStaticMarkup(<Andamento d={{ ...d, fill: 0.61, levels: [] }} />);
     expect(h).toContain("k-chead-val fill");

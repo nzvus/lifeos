@@ -57,3 +57,35 @@ measured at 360 × 649, the standards (Hevy), three places for the esercizi's ro
 pieces moved (`options-side.png`). Questions Q-363…Q-365 (BACKLOG session 7). Nothing built;
 the screen's build waits for his answers, then stop A on real pieces at 360 × 705, stop B his
 rehearsal. Branch `gym-screen`.
+
+## Round 4 — his first session on round K, 5 Dec
+His notes at the gym, 11:57–12:40: BACKLOG **W-129** (verbatim, whole, read one by one). It
+answers round 1's open fact: the Cable lateral raise is done one side at a time, one serie a side,
+alternating (12, 11, 10 at 10 kg) — Q-350 (a) is the build it waits for. Order: the defects first
+(the setup, RIR, a tap that hides the clock, the bars, the sides, delete), checked on his next
+export; then the serie's verbs; then the looks as rounds; the model items as questions.
+
+## Round 5 — his 5 Dec evening on the chart: inside and outside, the space at its right, bars that say nothing (W-144)
+**W-144** (his 5 Dec evening, chat, with two crops of the open Push — the dashed serie under «record»; verbatim, whole): «Quando vediamo la sezione della palestra, non ha senso che alcune cose si vedano solo dall'esterno e dentro no, come questi grafici macro. O facciamo in modo che da dentro si possano fare come gli OLAP, cambiare grado, livello di visualizzazione delle cose e cambiare taglio.
+
+  Inoltre, non vedi che c'è spazio ogni volta a destra? Non ha senso che ci sia spazio a destra del grafico. Poi non si capisce molto da queste righe il progresso e le cose. Da ste barre non si capisce niente. Comunque per il resto your call.»
+- **Read as (Claude):** (1) the gym («dentro») and the sessione's box on the day («fuori») do not
+  show the same things: the wide charts (the box's «Volume · Voto» over 7 · 30 · 90, its cuts) are
+  only outside; either they are inside too, or the chart inside is a true OLAP — its level and its
+  cut changed in place (PAT-106 already names five cuts: Le serie · Per esercizio · Per muscolo ·
+  Nel tempo · Confronta; the box draws two and the trend, round K's card its own views: to count,
+  cut by cut, place by place). (2) Empty space at the chart's right, every time. (3) **Refused
+  5 Dec:** «Le serie» as thin bars — the progress is not read from them (his W-129 already asked
+  about the bars). The second remark on this piece: the next step is a study, one sheet of 6–8
+  families for «a sessione's serie and their progress», each named after its source, drawn on his
+  Push in the box and in the gym — never one more guess (design.md 3).
+- **Checked and fixed 5 Dec (2):** measured on his Push at 360 px, the 29 columns were 3 px each
+  and left 37–47 px empty at the right (8 at the left); at 320 they happened to fit. Cause, in
+  `kit.css`: `.k-cubepart .col` had its width as a shrinking flex basis, which counts as nothing
+  in its part's own width — so every column fell to its 3 px floor and **the reps were never said
+  by the width** (PAT-106 «length = load × reps»). Now the width is a width, the parts fill the
+  row and centre their columns: 8 px each side at 360 and 320, columns 3–5 px by their reps
+  (`LIFEOS/review/2026-12-05/scheda/space.mjs`, `before-space-360.png` | `built-push-360.png`).
+  The kit's photos pass unchanged. The same piece in the esercizio's box and in the gym.
+- **Not built:** (1) and (3) — the study above; nothing more on the bars before his word on it.
+

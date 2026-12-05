@@ -18,6 +18,7 @@ import {
 import type { Owner } from "@/core/identity/owner";
 import { addDays, type IsoDate } from "@/core/engines/time";
 import { sizeSets, type ProposedSet } from "@/core/training/plan";
+import { secondsLeft } from "./gym-control";
 import type { HistorySession, TrainingHistory } from "@/core/training/history";
 import type { WeightBook } from "@/core/account/weights";
 import type { Rack } from "@/core/engines/training";
@@ -165,7 +166,11 @@ export type SessionView = {
   score: BoxScore | null;
   cube: CubeData;
   trend: SessionTrend | null;
+  /** A scheda of the day's expected minutes, as the gym counts the time left (Q-407 (a)). */
+  minutes: number | null;
 };
+
+const isSession = (s: DayItem) => s.kind.key === "session";
 
 /**
  * Which sessions get their voto and cube: a finished one, and one in progress (begun, not ended —
@@ -175,9 +180,20 @@ export type SessionView = {
 export function drawnAsCube(s: DayItem): boolean {
   const going = s.status === "planned" && s.start !== null && s.end === null;
   return (
-    s.kind.key === "session" &&
+    isSession(s) &&
     (s.status === "done" || going) &&
     s.children.some((c) => c.sets.some((t) => !t.warmup))
+  );
+}
+
+/**
+ * A sessione not fatto with no working serie yet (put by the Piano, or begun and left): open, it
+ * is the fatto box's own chart with every proposed serie dashed — its scheda of the day (PAT-106;
+ * his W-139 «la scheda vera del giorno», Q-407 (a)).
+ */
+export function drawnAsScheda(s: DayItem): boolean {
+  return (
+    isSession(s) && s.status === "planned" && s.children.length > 0 && !drawnAsCube(s)
   );
 }
 
@@ -194,7 +210,7 @@ export async function readSessionViews(
 ): Promise<Map<string, SessionView>> {
   const { weights, rack } = known;
   const out = new Map<string, SessionView>();
-  const done = sessions.filter(drawnAsCube);
+  const done = sessions.filter((s) => drawnAsCube(s) || drawnAsScheda(s));
   if (done.length === 0) return out;
   const catalog = await readExercises(db, owner);
   const byId = new Map(catalog.map((e) => [e.id, e]));
@@ -209,18 +225,27 @@ export async function readSessionViews(
     // Every exercise, as the gym counts them (a skipped one lowers the volume).
     const proposed: ProposedSet[][] = [];
     const advise = adviser(byId, timing, rack);
+    // each esercizio as the gym's clock counts it: the time a scheda of the day will take
+    const todo: Parameters<typeof secondsLeft>[0][number][] = [];
     const scored = s.children.map((c) => {
       const a = advise(
         c.item?.id,
         c.item ? (history.byExercise.get(c.item.id) ?? []) : [],
       );
+      const made = scoredExercise(c, a, tired);
       proposed.push(a.proposed);
+      todo.push({
+        skipped: c.status === "skipped",
+        proposed: made.proposed,
+        done: c.sets,
+        restS: made.scored.restS,
+      });
       // Costanza (Q-176 (a)): its past days and this one.
       const days = c.item
         ? [...(history.byExercise.get(c.item.id) ?? []).map((h) => h.day), s.day]
         : [];
       return {
-        ...scoredExercise(c, a, tired).scored,
+        ...made.scored,
         constancy: c.item ? constancy(days, s.day) : null,
       };
     });
@@ -239,9 +264,10 @@ export async function readSessionViews(
         : plain;
     if (!weeks.has(s.day)) weeks.set(s.day, await readWeekWork(db, owner, s.day));
     out.set(s.id, {
-      score: box ?? null,
+      score: drawnAsScheda(s) ? null : (box ?? null),
       cube: sessionCube(s, history, muscles, weeks.get(s.day)!, s.day, proposed),
       // its scheda's sessions over time, from the same read (Q-182 (a))
+      minutes: drawnAsScheda(s) ? Math.round(secondsLeft(todo, timing) / 60) : null,
       trend: sessionTrend(history, s.item?.id ?? null, advise, weights, {
         day: s.day,
         work: s.children.reduce((n, c) => n + c.sets.filter((t) => !t.warmup).length, 0),
@@ -302,7 +328,9 @@ export const SESSION_TREND_DAYS = 90;
  * A sessione's time chart (VIS-115, Q-182 (a)): its scheda's sessions in the 90 days up to it,
  * each with its Volume (its working sets, every esercizio of it; TR-25) and its Voto — scored on
  * the esercizi it shares with this one (the history holds those), the readiness not kept (as
- * `exerciseVoti`). This one last, its own. Null without a scheda or under two points. Pure.
+ * `exerciseVoti`). This one last, its own — once it holds a working serie: before, it has no
+ * point (a scheda of the day is not a sessione of zero, Q-407 (a)). Null without a scheda or
+ * under two points. Pure.
  */
 export function sessionTrend(
   history: Pick<TrainingHistory, "byExercise" | "past">,
@@ -316,7 +344,8 @@ export function sessionTrend(
   const mine = [...history.past]
     .filter(([, p]) => p.routine === routine && p.day > from && p.day < now.day)
     .sort((a, b) => a[1].day.localeCompare(b[1].day));
-  if (mine.length === 0) return null;
+  const own = now.work > 0;
+  if (mine.length < (own ? 1 : 2)) return null;
   const want = new Set(mine.map(([id]) => id));
   const inputs = new Map<string, ReturnType<typeof scoredAt>["input"][]>();
   for (const [ex, list] of history.byExercise)
@@ -339,9 +368,9 @@ export function sessionTrend(
     return sc?.value ?? null;
   };
   return {
-    days: [...mine.map(([, p]) => p.day), now.day],
-    volume: [...mine.map(([, p]) => p.work), now.work],
-    voto: [...mine.map(([id]) => votoOf(id)), now.voto],
+    days: [...mine.map(([, p]) => p.day), ...(own ? [now.day] : [])],
+    volume: [...mine.map(([, p]) => p.work), ...(own ? [now.work] : [])],
+    voto: [...mine.map(([id]) => votoOf(id)), ...(own ? [now.voto] : [])],
   };
 }
 

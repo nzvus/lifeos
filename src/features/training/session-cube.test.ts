@@ -3,7 +3,7 @@ import type { DayItem } from "@/core/day";
 import { kindRegistry } from "@/core/kinds";
 import type { TrainingHistory } from "@/core/training/history";
 import { cubeOfExercise, sessionCube, WEEK_BAND } from "./session-cube";
-import { drawnAsCube } from "./session-score";
+import { drawnAsCube, drawnAsScheda } from "./session-score";
 
 const reg = kindRegistry();
 const item = (more: Partial<DayItem>): DayItem => ({
@@ -171,6 +171,30 @@ describe("which sessions are drawn as their box with a cube (R-291 (a), his 25 N
     expect(drawnAsCube(item({ status: "planned", children: [ex] }))).toBe(false);
     const warm = item({ ...ex, sets: [set(10, "20", { warmup: true })] });
     expect(drawnAsCube(item({ status: "done", children: [warm] }))).toBe(false);
+  });
+});
+
+describe("which sessions open as their scheda of the day (Q-407 (a), PAT-106; his W-139)", () => {
+  const bare = item({ id: "e", item: { id: "bench", name: "Panca" } as DayItem["item"] });
+  const at = new Date("2026-12-05T07:00:00Z");
+  it("one not fatto with its esercizi and no working serie: put ahead, or begun and left", () => {
+    expect(drawnAsScheda(item({ status: "planned", children: [bare] }))).toBe(true);
+    expect(
+      drawnAsScheda(item({ status: "planned", start: at, end: null, children: [bare] })),
+    ).toBe(true);
+    // only warm-ups so far: still its scheda
+    const warm = item({ ...bare, sets: [set(10, "20", { warmup: true })] });
+    expect(
+      drawnAsScheda(item({ status: "planned", start: at, end: null, children: [warm] })),
+    ).toBe(true);
+  });
+  it("never one with a working serie (its cube), a fatto one, or one with no esercizio", () => {
+    const done = item({ ...bare, sets: [set(8, "60")] });
+    expect(
+      drawnAsScheda(item({ status: "planned", start: at, end: null, children: [done] })),
+    ).toBe(false);
+    expect(drawnAsScheda(item({ status: "done", children: [bare] }))).toBe(false);
+    expect(drawnAsScheda(item({ status: "planned", children: [] }))).toBe(false);
   });
 });
 

@@ -388,7 +388,12 @@ export async function DayPage({
       intakeDose(i, ctx) ??
       weighGrown(i, sctx) ??
       sleepGrown(i, items, sctx) ??
-      sessionGrown(i, sessionViews.get(i.id)?.cube, sessionViews.get(i.id)?.trend);
+      sessionGrown(
+        i,
+        sessionViews.get(i.id)?.cube,
+        sessionViews.get(i.id)?.trend,
+        sessionViews.get(i.id)?.minutes,
+      );
     // a builder of its own says its burn in its panel; a row-grown voce in its row's (ATT-98)
     const dose: Grown | null = own ?? rowGrownOf(i, burn);
     return {

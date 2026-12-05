@@ -21,6 +21,11 @@ export type ChartHeadValue = {
    * liquid on its floor (`SmallFact`, his 2 Dec «deve solo dimostrare un riempimento»; W-120).
    */
   fill?: number;
+  /**
+   * The value in parts, each changed by its own tap (a night's «00:43–08:44», Q-387 (a)); a part
+   * with no tap is read only.
+   */
+  parts?: { text: string; label: string; onTap?: () => void }[];
 };
 
 export function ChartHead({
@@ -48,7 +53,27 @@ export function ChartHead({
             (head.fill !== undefined ? " fill" : "")
           }
         >
-          <b>{head.value}</b>
+          <b>
+            {head.parts
+              ? head.parts.map((p, i) => (
+                  <span key={p.label}>
+                    {i > 0 && "–"}
+                    {p.onTap ? (
+                      <button
+                        type="button"
+                        className="k-misnum"
+                        aria-label={p.label + " " + p.text}
+                        onClick={p.onTap}
+                      >
+                        {p.text}
+                      </button>
+                    ) : (
+                      p.text
+                    )}
+                  </span>
+                ))
+              : head.value}
+          </b>
           {head.unit && <span>{F.unit(head.unit)}</span>}
           {head.arrow && (
             <i aria-label={head.arrow === "up" ? "in salita" : "in discesa"}>

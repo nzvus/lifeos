@@ -5,6 +5,10 @@
  * with its value — a tap is the tile's own (it picks); Enter or leaving saves through `save`, which answers
  * a refusal (kept in the field, marked) or null; Esc puts it back. The caller says «Salvato ·
  * Annulla» (PAT-21). Like the ingredients' amounts in `IngredientTable`.
+ *
+ * `tap` (PAT-13 R6, Q-391 (B); his W-123: «se tocco troppo non mi fa modificare»): in a tile
+ * whose tap picks nothing (`.k-editable`, a fact's tile) the tap itself opens the field, and a
+ * hold is the caller's (`onHold`: its «cos'è», W-124).
  */
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { FitLine } from "./FitLine";
@@ -21,6 +25,8 @@ export function MisuraNumber({
   open = false,
   digits = 1,
   still = false,
+  tap = false,
+  onHold,
   onDone,
 }: {
   value: number;
@@ -35,6 +41,10 @@ export function MisuraNumber({
   open?: boolean;
   /** Drawn open for a photo (the gallery): it never takes the focus, so the page stays put. */
   still?: boolean;
+  /** A tap opens the field (a tile that picks nothing); else a hold does. */
+  tap?: boolean;
+  /** With `tap`: what a hold does (the tile's «cos'è»). */
+  onHold?: () => void;
   onDone?: () => void;
 }) {
   const [editing, setEditingRaw] = useState(open);
@@ -48,7 +58,7 @@ export function MisuraNumber({
     setEditingRaw(on);
     if (!on) onDone?.();
   };
-  const { holding, handlers } = useHold(() => setEditing(true));
+  const { holding, handlers } = useHold(tap ? onHold : () => setEditing(true));
   const field = useFieldSave({
     value,
     parse: (raw) => {
@@ -66,11 +76,16 @@ export function MisuraNumber({
       <button
         ref={shownBox}
         type="button"
-        className={"k-misnum k-hold" + (holding ? " holding" : "")}
+        className={
+          "k-misnum" +
+          (tap ? " k-tap" : "") +
+          (!tap || onHold ? " k-hold" : "") +
+          (holding ? " holding" : "")
+        }
         aria-label={aria}
         {...handlers}
-        // a finger's tap is not an edit (it would be a pick); the keyboard's Enter is (detail 0)
-        onClick={(e) => e.detail === 0 && setEditing(true)}
+        // held: a finger's tap is not an edit (it would be a pick); the keyboard's Enter is (detail 0)
+        onClick={(e) => (tap || e.detail === 0) && setEditing(true)}
       >
         {shown}
       </button>

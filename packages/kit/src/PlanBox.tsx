@@ -34,6 +34,7 @@ import { InfoTile, type InfoTileData } from "./InfoTile";
 import { KinRows } from "./KinRows";
 import { StatoTiles } from "./StatoTiles";
 import { WORDS } from "./words";
+import { useFieldSave } from "./field-save";
 import type { ReactNode } from "react";
 
 type Base = { key: string; label: string };
@@ -116,6 +117,8 @@ export type PlanAction = { key: string; label: string } & (
       onClick: () => void;
       aria?: string;
       danger?: "delete";
+      /** It waits (a tap being saved): in place, dimmed, not tappable — never gone (PAT-15). */
+      disabled?: boolean;
       /** A mode he switches (the bar's «Ingredienti» · «Nutrienti»): a chip, on or off. */
       pressed?: boolean;
       /**
@@ -135,8 +138,20 @@ export type PlanAction = { key: string; label: string } & (
        */
       icon?: "link" | "why" | "log";
     }
+  | NoteAction
   | StepAction
 );
+
+/**
+ * His own words on the thing (a voce's nota; PAT-13 R9, Q-392 (a); his W-134: «una piccola tile
+ * con icona vicino punto interrogativo e cestino… se la tocchi si estende in una tile in cui
+ * scrivi in place»): a key beside «?» and the bin, faint while empty, showing its words once
+ * written (cut by its width); tapped, the actions row itself is the field, the row's own height
+ * — nothing moves, no word appears (R1, R2). `label` its name for a screen reader.
+ */
+export type NoteAction = {
+  note: { text: string; save: (text: string) => Promise<string | null> };
+};
 
 /** A stepped value of the row (PAT-101): its tile opens into the kit's one stepper (W-48). */
 export type StepAction = {
@@ -154,20 +169,42 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
   const danger = (a: PlanAction) => "danger" in a && !!a.danger;
   const icon = (a: PlanAction) => "icon" in a && !!a.icon;
   const page = (a: PlanAction) => "icon" in a && a.icon === "link";
-  // the words first; then the icons — registra, «?», the trash — and the page last (§167)
+  const noted = (a: PlanAction) => "note" in a;
+  // the words first; then the icons — registra, «?», the nota, the trash — and the page last (§167)
   const ordered = [
-    ...actions.filter((a) => !danger(a) && !icon(a)),
+    ...actions.filter((a) => !danger(a) && !icon(a) && !noted(a)),
     ...actions.filter((a) => icon(a) && !page(a)),
+    ...actions.filter(noted),
     ...actions.filter(danger),
     ...actions.filter(page),
   ];
   const opened = actions.find((a) => "opened" in a && a.opened);
+  const [noting, setNoting] = useState(false);
+  const nota = actions.find((a) => "note" in a);
+  // the same row, so nothing above or below it is drawn anew (R1)
+  const typing = noting && nota && "note" in nota ? nota : null;
   return (
     <>
-      <div className="k-hrow k-actrow" role="group" aria-label={WORDS.actions}>
-        {ordered.map((a) =>
+      <div
+        className={"k-hrow k-actrow" + (typing ? " noting" : "")}
+        role="group"
+        aria-label={WORDS.actions}
+      >
+        {typing && <NoteField a={typing} close={() => setNoting(false)} />}
+        {(typing ? [] : ordered).map((a) =>
           "step" in a ? (
             <StepTile key={a.key} a={a} />
+          ) : "note" in a ? (
+            <button
+              key={a.key}
+              type="button"
+              className={"k-btn act icon note" + (a.note.text ? " written" : "")}
+              aria-label={a.label + (a.note.text ? ": " + a.note.text : "")}
+              onClick={() => setNoting(true)}
+            >
+              <Glyph of={{ ui: "note" }} decorative />
+              {a.note.text && <span className="k-notewords">{a.note.text}</span>}
+            </button>
           ) : "href" in a && a.icon ? (
             <a
               key={a.key}
@@ -211,6 +248,7 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
               className={a.pressed === undefined ? "k-btn act" : "k-chip"}
               {...(a.pressed === undefined ? {} : { "aria-pressed": a.pressed })}
               {...(a.aria ? { "aria-label": a.aria } : {})}
+              disabled={a.disabled}
               onClick={a.onClick}
             >
               {a.label}
@@ -218,8 +256,37 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
           ),
         )}
       </div>
-      {opened && "opened" in opened && opened.opened}
+      {!typing && opened && "opened" in opened && opened.opened}
     </>
+  );
+}
+
+/** The actions row as the nota's field (R9): its icon, the words typed; leaving or Enter saves. */
+function NoteField({
+  a,
+  close,
+}: {
+  a: { label: string } & NoteAction;
+  close: () => void;
+}) {
+  const field = useFieldSave({
+    value: a.note.text,
+    parse: (raw) => ({ ok: raw.trim() }),
+    save: a.note.save,
+    close,
+  });
+  return (
+    <label className="k-notefield">
+      <Glyph of={{ ui: "note" }} decorative />
+      <input
+        className="k-noteinput"
+        type="text"
+        defaultValue={a.note.text}
+        aria-label={a.label}
+        enterKeyHint="done"
+        {...field}
+      />
+    </label>
   );
 }
 

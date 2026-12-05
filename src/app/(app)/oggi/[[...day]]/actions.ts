@@ -14,6 +14,7 @@ import { dayMinute, setClosure, type Closure } from "@/core/day";
 import {
   restoreEntry,
   setEntryChoice,
+  setEntryNote,
   setEntryNum,
   setStimaNum,
   setEntryLineQuantity,
@@ -23,6 +24,7 @@ import {
   setEntryServings,
   setEntryStatus,
   setEntryTime,
+  setEntryEnd,
   swapPlannedStart,
   trashEntry,
   trashPlanned,
@@ -284,6 +286,30 @@ export async function setTime(
   return was;
 }
 
+/**
+ * One end of a voce's span typed on its open box (a sonno's bed or wake, Q-387 (a)): its wall
+ * minute, placed against the other end. Answers the minute it had for «Annulla»; undefined if
+ * not saved.
+ */
+export async function setEnd(
+  id: string,
+  end: "start" | "end",
+  minute: number,
+): Promise<number | undefined> {
+  if (!UUID.test(id) || (end !== "start" && end !== "end")) return undefined;
+  const { clock } = await ownerClock();
+  const was = await setEntryEnd(
+    await getDb(),
+    await requireOwner(),
+    id,
+    end,
+    minute,
+    clock,
+  );
+  if (was !== undefined) revalidatePath("/", "layout");
+  return was;
+}
+
 export async function removeEntry(id: string): Promise<boolean> {
   if (!UUID.test(id)) return false;
   const done = await trashEntry(await getDb(), await requireOwner(), id);
@@ -366,14 +392,32 @@ export async function setDrinkMl(
 export async function setVoceNum(
   id: string,
   field: string,
-  value: number,
+  value: number | null,
 ): Promise<number | null | undefined> {
-  if (!UUID.test(id) || typeof field !== "string" || typeof value !== "number")
+  if (
+    !UUID.test(id) ||
+    typeof field !== "string" ||
+    !(value === null || typeof value === "number")
+  )
     return undefined;
-  // a stima's label number (`stima:kcal`) is its one riga's (FD-92, Q-277 (a))
+  // a stima's label number (`stima:kcal`) is its one riga's (FD-92, Q-277 (a)); null takes a
+  // number away, the «Annulla» of its first save (Q-387 (a)) — not a stima's
   const was = field.startsWith("stima:")
-    ? await setStimaNum(await getDb(), await requireOwner(), id, field.slice(6), value)
+    ? value === null
+      ? undefined
+      : await setStimaNum(await getDb(), await requireOwner(), id, field.slice(6), value)
     : await setEntryNum(await getDb(), await requireOwner(), id, field, value);
+  if (was !== undefined) revalidatePath("/", "layout");
+  return was;
+}
+
+/**
+ * A voce's nota typed in its band (PAT-13; Q-387 (a): the old page's doors move into the box);
+ * "" takes it away. Answers the nota it had ("" none), undefined if not saved.
+ */
+export async function setVoceNote(id: string, note: string): Promise<string | undefined> {
+  if (!UUID.test(id) || typeof note !== "string") return undefined;
+  const was = await setEntryNote(await getDb(), await requireOwner(), id, note);
   if (was !== undefined) revalidatePath("/", "layout");
   return was;
 }

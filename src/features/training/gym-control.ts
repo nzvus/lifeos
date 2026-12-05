@@ -200,10 +200,17 @@ export function restTile(restS: number, put: (restS: number) => void): DockStepT
  * still to do — its reps at his own seconds a rep (or its seconds) and the pausa after it —
  * and the change of esercizio between the ones with work left. Warm-ups are not counted.
  */
-export function secondsLeft(
-  exercises: readonly GymExercise[],
+export function secondsLeft<
+  E extends {
+    skipped: boolean;
+    proposed: readonly { reps: number | null; durationS: number | null }[];
+    done: readonly { warmup: boolean }[];
+    restS: number;
+  },
+>(
+  exercises: readonly E[],
   t: { secPerRep: number; transitionS: number },
-  restOf: (e: GymExercise) => number = (e) => e.restS,
+  restOf: (e: E) => number = (e) => e.restS,
 ): number {
   let total = 0;
   let open = 0;

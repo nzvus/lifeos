@@ -383,6 +383,7 @@ export const ICONS: IconRegistry = {
   },
   controls: {
     back: ["Indietro", "chevron-left"],
+    start: ["Inizia", "player-play"],
     more: ["Altro", "dots"],
     search: ["Cerca", "search"],
     close: ["Chiudi", "x"],
@@ -419,6 +420,7 @@ export const ICONS: IconRegistry = {
     merge: ["Unisci", "arrow-merge"],
     save: ["Salva", "device-floppy"],
     reserve: ["Riserva", "battery-2"],
+    note: ["Nota", "note"],
   },
   sections: {
     identity: ["Nome e codici", "barcode"],
@@ -664,6 +666,7 @@ export const ICONS: IconRegistry = {
       "M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5z",
     nmicro:
       "M12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3ZM20.2 20.2c2-2 0-7.4-4.5-11.9S5.8 1.8 3.8 3.8s0 7.4 4.5 11.9 9.9 6.5 11.9 4.5ZM15.7 15.7c4.5-4.5 6.5-9.9 4.5-11.9s-7.4 0-11.9 4.5-6.5 9.9-4.5 11.9 7.4 0 11.9-4.5Z",
+    note: "M13 20l7 -7M13 20v-6a1 1 0 0 1 1 -1h6v-7a2 2 0 0 0 -2 -2h-12a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7",
     notes:
       "M5 3m0 2a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2zM9 7l6 0M9 11l6 0M9 15l4 0",
     nprotein:
@@ -694,6 +697,7 @@ export const ICONS: IconRegistry = {
       "M7 15h10v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-4zM12 9a6 6 0 0 0 -6 -6h-3v2a6 6 0 0 0 6 6h3M12 11a6 6 0 0 1 6 -6h3v1a6 6 0 0 1 -6 6h-3M12 15l0 -6",
     "plant-2":
       "M2 9a10 10 0 1 0 20 0M12 19a10 10 0 0 1 10 -10M2 9a10 10 0 0 1 10 10M12 4a9.7 9.7 0 0 1 2.99 7.5M9.01 11.5a9.7 9.7 0 0 1 2.99 -7.5",
+    "player-play": "M7 4v16l13 -8z",
     plus: "M12 5l0 14M5 12l14 0",
     potato:
       "M6 7c2-3 7-4 11-2s4 7 2 11-7 5-11 3-6-8-2-12ZM9 10h.01M14 9h.01M12 14h.01M16 14h.01",

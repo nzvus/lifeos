@@ -19,13 +19,19 @@ describe("the time decides the state (MOD-15)", () => {
   });
 
   it("a past previsto follows his setting once its day is over; today's stays previsto", () => {
-    expect(pastState("planned", "2026-11-19", "2026-11-20", "skipped")).toBe("skipped");
     expect(pastState("planned", "2026-11-19", "2026-11-20", "confirmed")).toBe("done");
     expect(pastState("planned", "2026-11-19", "2026-11-20", "unconfirmed")).toBe(
       "planned",
     );
-    expect(pastState("planned", "2026-11-20", "2026-11-20", "skipped")).toBe("planned");
-    expect(pastState("done", "2026-11-19", "2026-11-20", "skipped")).toBe("done");
+    expect(pastState("planned", "2026-11-20", "2026-11-20", "confirmed")).toBe("planned");
+    expect(pastState("done", "2026-11-19", "2026-11-20", "unconfirmed")).toBe("done");
+    // it never turns saltato by itself; a stored «skipped» choice reads as the default (Q-406 (a))
+    expect(pastState("skipped", "2026-11-19", "2026-11-20", "unconfirmed")).toBe(
+      "skipped",
+    );
+    expect(timingOf({ timing: { pastPlanned: "skipped" } }).pastPlanned).toBe(
+      "unconfirmed",
+    );
   });
 
   it("the settings default to 20 minutes and saltato; out-of-range values fall back", () => {

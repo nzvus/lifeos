@@ -302,9 +302,37 @@ describe("A stepped value's tile (PAT-101; his §215: «× n», the tile drawn b
   });
 });
 
+describe("ActionRow: a voce's nota as a key (PAT-13 R9, Q-392 (a); his W-134)", () => {
+  const row = async (text: string) => {
+    const { ActionRow } = await import("./PlanBox");
+    return renderToStaticMarkup(
+      <ActionRow
+        actions={[
+          { key: "del", label: "Elimina", danger: "delete", onClick: () => {} },
+          { key: "note", label: "Nota", note: { text, save: async () => null } },
+          { key: "why", label: "Come valutiamo", icon: "why", href: "/come" },
+        ]}
+      />,
+    );
+  };
+  it("empty: an icon key between «?» and the bin, no word, no field", async () => {
+    const html = await row("");
+    expect(html).toMatch(/class="k-btn act icon note"[^>]*aria-label="Nota"/);
+    expect(html).not.toContain("k-notewords");
+    expect(html).not.toContain("<input");
+    expect(html.indexOf("icon why")).toBeLessThan(html.indexOf("icon note"));
+    expect(html.indexOf("icon note")).toBeLessThan(html.indexOf("icon danger"));
+  });
+  it("written: the key shows its words", async () => {
+    const html = await row("bilancia nuova");
+    expect(html).toContain('class="k-btn act icon note written"');
+    expect(html).toContain('<span class="k-notewords">bilancia nuova</span>');
+  });
+});
+
 describe("FactRow (PAT-30, PAT-13; his §218: a marca's values shown, and changed where they are)", () => {
   const save = async () => null;
-  it("each value a tile, its name small above; the ones he changes are a dashed number", async () => {
+  it("each value a tile, its name small above; the ones he changes carry the corner and open on a tap (R4, R6)", async () => {
     const { FactRow } = await import("./FactRow");
     const html = renderToStaticMarkup(
       <FactRow
@@ -315,8 +343,9 @@ describe("FactRow (PAT-30, PAT-13; his §218: a marca's values shown, and change
         ]}
       />,
     );
-    expect(html.match(/class="k-fact"/g)).toHaveLength(2);
-    expect(html).toContain('aria-label="Sale: Modifica"');
+    expect(html.match(/class="k-fact( k-editable)?"/g)).toHaveLength(2);
+    expect(html.match(/class="k-fact k-editable"/g)).toHaveLength(1);
+    expect(html).toMatch(/class="k-misnum k-tap"[^>]*aria-label="Sale: Modifica"/);
     expect(html).not.toContain('aria-label="€/kg: Modifica"');
   });
   it("a marca on shows its own values, not the cibo's", () => {
@@ -420,9 +449,11 @@ describe("FactRow: a choice held is a drop-down in place (PAT-13, VIS-85; his Q-
     shown: "Verdura",
     choose: { value: "veg", options: groups, save: async () => null, open },
   });
-  it("shut: its word in a tile that holds, no drop-down", () => {
+  it("shut: its word in a tile with the corner, changed on a tap, no drop-down (R4, R6)", () => {
     const html = renderToStaticMarkup(<FactRow label="Valori" facts={[fact(false)]} />);
-    expect(html).toContain("k-misnum k-hold");
+    expect(html).toMatch(/class="k-fact k-editable"/);
+    expect(html).toContain('class="k-misnum k-tap"');
+    expect(html).not.toContain("k-hold");
     expect(html).toContain("Verdura");
     expect(html).not.toContain("<select");
   });

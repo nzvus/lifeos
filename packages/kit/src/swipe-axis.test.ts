@@ -42,4 +42,9 @@ describe("dragShift: one move of a row's swipe", () => {
     expect(m.captured).toEqual([7]);
     expect(dragShift(d, ev(130, 104).e)).toBe(0);
   });
+  it("PAT-15: a previsto's row slides to the right too", () => {
+    const d = { x: 100, y: 100, axis: null };
+    expect(dragShift(d, ev(140, 104).e, true)).toBe(40);
+    expect(dragShift(d, ev(60, 104).e, true)).toBe(-40);
+  });
 });

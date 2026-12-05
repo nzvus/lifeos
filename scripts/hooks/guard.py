@@ -3,7 +3,7 @@
 
   pre-edit   PreToolUse Edit|Write|MultiEdit: an edit under docs/spec/ (except changes/) is
              blocked unless a change folder is open (PRD-41: the spec changes only through one).
-  pre-push   PreToolUse Bash: a `git push` is blocked while `docs/spec/map.md` is stale
+  pre-push   PreToolUse Bash: a `git push` is blocked while `docs/spec/map.md` is stale or check.py has errors
              (`map.mjs --check`; new files pushed with an old map were red three times).
              Also any `sed -i` substitution with no line address and no count of exactly 1
              checked before it (global P-039; 1 Dec it changed two models, `grep -c` said 2).
@@ -147,6 +147,13 @@ def pre_push(data: dict) -> int:
             f"commit it, then push.\n{out[-500:]}",
             file=sys.stderr,
         )
+        return 2
+    code, out = run(["python3", "scripts/check.py"], ROOT, timeout=60)
+    if code != 0:
+        errors = [line for line in out.splitlines() if line.startswith("[ERROR")]
+        print("Blocked: check.py has errors (#491 went red on a 803-line file; RULES_LOG 5 Dec). "
+              "Fix, then push.\n" + "\n".join(errors or out.splitlines()[-5:])[-2000:],
+              file=sys.stderr)
         return 2
     failures = related_checks()
     if failures:

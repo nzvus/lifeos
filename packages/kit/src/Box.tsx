@@ -69,7 +69,13 @@ export type BoxEntry = {
 };
 
 /** A box's band (his §205): its moment's word and a tick, over the head when open. */
-export type BoxBand = { label: string; done: boolean; tick: string; onTick: () => void };
+export type BoxBand = {
+  label: string;
+  done: boolean;
+  tick: string;
+  /** None: no tick tile, the word takes its room (a previsto's key is on its rail, PAT-15). */
+  onTick?: () => void;
+};
 
 /** A door of an open Box: a chip that shows one panel, one open at a time («Oggi a livelli»). */
 export type BoxDoor = {
@@ -80,11 +86,20 @@ export type BoxDoor = {
   panel?: ReactNode;
 };
 
+/**
+ * A previsto's one key, on its rail (PAT-15, VIS-60; his 5 Dec «tile fantasma»): a ring on the
+ * bar under the hour, its mark saying what the tap does — a tick marks it fatto, a play starts
+ * it. It takes no room and changes no tile; with «Orari» on it is the type's own dashed ring.
+ */
+export type RailKey = { mark: "tick" | "play"; label: string; onClick: () => void };
+
 export type BoxAct = {
   label: string;
   aria?: string;
   onClick: () => void;
   danger?: boolean;
+  /** It waits (a tap being saved): in place, dimmed, not tappable — never gone (PAT-15). */
+  disabled?: boolean;
 };
 
 export function Box({
@@ -108,6 +123,7 @@ export function Box({
   onRename,
   renameLabel = "Nome",
   onTime,
+  railKey,
 }: {
   entry: BoxEntry;
   density?: "card" | "row";
@@ -152,6 +168,8 @@ export function Box({
    * lateralmente nella timeline»): the caller opens its clock; wins over `onRail` (VIS-60).
    */
   onTime?: () => void;
+  /** A previsto's key on its rail: tick or play (PAT-15). */
+  railKey?: RailKey;
 }) {
   const levels = doors !== undefined;
   const shut = levels && !expanded;
@@ -225,6 +243,7 @@ export function Box({
       type="button"
       className={"k-btn act" + (a.danger ? " danger" : "")}
       aria-label={a.aria ?? a.label}
+      disabled={a.disabled}
       onClick={a.onClick}
     >
       {a.label}
@@ -262,6 +281,18 @@ export function Box({
         (rail ? "" : " norail")
       }
     >
+      {rail && railKey && (
+        <button
+          type="button"
+          className={"k-railkey " + railKey.mark}
+          aria-label={e.title + ": " + railKey.label}
+          onClick={railKey.onClick}
+        >
+          <span className="ring">
+            <Glyph of={{ ui: railKey.mark === "play" ? "start" : "done" }} decorative />
+          </span>
+        </button>
+      )}
       {rail && (
         <button
           type="button"
@@ -350,15 +381,17 @@ export function Box({
                   <span className="k-mtile k-label">{boxBand.label}</span>
                 </>
               )}
-              <button
-                type="button"
-                className={"k-mtile k-tick" + (boxBand.done ? " on" : "")}
-                aria-pressed={boxBand.done}
-                aria-label={boxBand.tick}
-                onClick={boxBand.onTick}
-              >
-                <Glyph of={{ ui: "done" }} decorative />
-              </button>
+              {boxBand.onTick && (
+                <button
+                  type="button"
+                  className={"k-mtile k-tick" + (boxBand.done ? " on" : "")}
+                  aria-pressed={boxBand.done}
+                  aria-label={boxBand.tick}
+                  onClick={boxBand.onTick}
+                >
+                  <Glyph of={{ ui: "done" }} decorative />
+                </button>
+              )}
             </div>
           )}
           <div className={"k-top" + (badge ? " badged" : "")}>

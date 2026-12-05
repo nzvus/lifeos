@@ -71,6 +71,12 @@ export type DayActions = {
   swapTime?: (id: string) => Promise<string | null>;
   /** A voce's time from the timeline (his §241 (j)): answers the minute it had, for «Annulla». */
   setTime?: (id: string, minute: number | null) => Promise<number | null | undefined>;
+  /** One end of a span (a sonno's bed or wake, Q-387 (a)): answers the minute it had. */
+  setEnd?: (
+    id: string,
+    end: "start" | "end",
+    minute: number,
+  ) => Promise<number | undefined>;
   /** One ingredient's quantity typed in its open box (his §261): answers the one it had. */
   /** A cibo added to a voce, a line taken out and put back (his §261). */
   addLine?: (id: string, key: string, quantity?: number) => Promise<string | null>;
@@ -94,8 +100,10 @@ export type DayActions = {
   setVoceNum?: (
     id: string,
     field: string,
-    value: number,
+    value: number | null,
   ) => Promise<number | null | undefined>;
+  /** A voce's nota typed in its band (Q-387 (a)): answers the one it had ("" none). */
+  setVoceNote?: (id: string, note: string) => Promise<string | undefined>;
   /** A yes/no or a choice of a voce changed on its tile (Q-386 (a)): answers the one it had. */
   setVoceChoice?: (
     id: string,
@@ -344,6 +352,9 @@ export function DayView({
         }
       : {}),
     ...(actions.setTime ? { onTime: (t: string | null) => retime(r, t) } : {}),
+    ...(actions.setEnd
+      ? { onEnd: (e: "start" | "end", t: string) => reend(r, e, t) }
+      : {}),
     ...(actions.setVoceNum
       ? { onField: (f: string, l: string, n: number) => refield(r, f, l, n) }
       : {}),
@@ -353,14 +364,23 @@ export function DayView({
             rechoose(r, f, l, v),
         }
       : {}),
+    ...(actions.setVoceNote ? { onNote: (t: string) => renote(r, t) } : {}),
   });
-  // A stored number changed on its tile (his §311): saved, «Annulla» puts back the one it had.
+  // Its nota typed in its band (Q-387 (a)): saved, «Annulla» puts back the one it had.
+  const renote = async (r: Row, note: string) => {
+    const before = await actions.setVoceNote!(r.id, note).catch(() => undefined);
+    if (before === undefined) return "Non salvato";
+    say({ text: "«Nota» salvata", undo: () => actions.setVoceNote!(r.id, before) });
+    return null;
+  };
+  // A stored number changed on its tile (his §311): saved, «Annulla» puts back the one it had,
+  // or takes away a first one (Q-387 (a)) — a stima's has no undo there
   const refield = async (r: Row, field: string, label: string, value: number) => {
     const before = await actions.setVoceNum!(r.id, field, value).catch(() => undefined);
     if (before === undefined) return "Non salvato";
     say({
       text: "«" + label + "» salvato",
-      ...(before !== null
+      ...(before !== null || !field.startsWith("stima:")
         ? { undo: () => actions.setVoceNum!(r.id, field, before) }
         : {}),
     });
@@ -421,6 +441,27 @@ export function DayView({
       say({
         text: "«" + r.title + "» " + (time ? "alle " + time : "senza orario"),
         undo: () => actions.setTime!(r.id, before),
+      });
+    } catch {
+      failed();
+    }
+  };
+  // One end of a span from its open box (Q-387 (a)): saved, «Annulla» puts the old one back.
+  const reend = async (r: Row, end: "start" | "end", time: string) => {
+    if (!actions.setEnd) return;
+    const minute = Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+    try {
+      const before = await actions.setEnd(r.id, end, minute);
+      if (before === undefined) return failed();
+      say({
+        text:
+          "«" +
+          r.title +
+          "» " +
+          (end === "start" ? "a letto" : "sveglia") +
+          " alle " +
+          time,
+        undo: () => actions.setEnd!(r.id, end, before),
       });
     } catch {
       failed();
@@ -506,7 +547,10 @@ export function DayView({
       const role = mealRoleAt(mid % 1440, clock.roleBounds);
       return {
         what: clock.roles.includes(role) ? "+ aggiungi" : "+ " + MEAL_ROLE_WORDS[role],
-        panel: <AddThings {...add} rankAt={mid % 1440} at={mid} />,
+        // its «×» shuts the row's add whole: no «+» tile left under «+ aggiungi» (W-140)
+        panel: (shut: () => void) => (
+          <AddThings {...add} rankAt={mid % 1440} at={mid} onShut={shut} />
+        ),
       };
     });
   const chips = offered.fam.length + offered.status.length > 0;

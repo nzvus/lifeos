@@ -54,7 +54,7 @@ export function Timeline<R extends BoxEntry & { minute: number }>({
   gap?: (
     from: number,
     to: number,
-  ) => { what: string } & ({ href: string } | { panel: ReactNode });
+  ) => { what: string } & ({ href: string } | { panel: (shut: () => void) => ReactNode });
   /** A closed part's words («3 voci · 1.016 kcal») and icons, from its rows. */
   sum?: (rows: R[]) => { text: string; icons: GlyphOf[] };
   /** What shares the first line with «Orari» (the day's filters): one line, not two. */
@@ -117,7 +117,8 @@ export function Timeline<R extends BoxEntry & { minute: number }>({
           : { open, onOpen: () => setAdding(open ? null : key) })}
       />,
     );
-    if (open && "panel" in g) out.push(<div key={key + ":add"}>{g.panel}</div>);
+    if (open && "panel" in g)
+      out.push(<div key={key + ":add"}>{g.panel(() => setAdding(null))}</div>);
   };
   // Parts already passed with nothing in them, one after the other, make one band.
   let blank: Part[] = [];

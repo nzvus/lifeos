@@ -186,9 +186,24 @@ describe("the day as a Box with Nutrients L1", () => {
 describe("the day's vitamins and minerals", () => {
   const targets = microTargets({ sex: "male", age: 30 });
 
+  it("short of an AI is never pessimo; a PRI is pessimo only under its AR (FD-40, Q-408 (a))", () => {
+    const state = (eaten: Parameters<typeof microsOf>[0]) =>
+      microsOf(eaten, targets).groups[0]!.items[0]!.state;
+    // AI: vitamin D 15 µg, selenio 70 µg — a trace is still «ok»
+    expect(state({ vitD: 1 })).toBe("warn");
+    expect(state({ se: 10 })).toBe("warn");
+    // PRI with an AR: ferro 11 mg, AR 6
+    expect(state({ fe: 5 })).toBe("bad");
+    expect(state({ fe: 7 })).toBe("warn");
+    expect(state({ fe: 12 })).toBe("good");
+    // over an upper level that judges the day's food: still bad
+    expect(state({ vitD: 120 })).toBe("bad");
+  });
+
   it("shows only what some food carried, judged against E5's targets", () => {
     const m = microsOf({ ca: 1180, fe: 4, vitD: 9, na: 2600 }, targets);
-    expect(m.summary).toBe("1 su 4 coperti · stime");
+    // vitamin D is shown, never counted: the sun is not logged (Q-408 (a), FD-40)
+    expect(m.summary).toBe("1 su 3 coperti · stime");
     expect(
       m.groups.map((g) => [g.name, g.items.map((i) => [i.name, i.t, i.state])]),
     ).toEqual([

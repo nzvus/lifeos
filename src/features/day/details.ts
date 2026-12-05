@@ -70,6 +70,11 @@ export type Details = {
    * («80 %»), its origine when it says something, its contesto (ATT-144: «prima dell’allenamento»).
    */
   voce: { note?: string; estimate?: string; origin?: string; context?: string };
+  /**
+   * Its box does all its old page did (Q-387 (a)): every field a tile, the nota a band — not a
+   * sessione, an esercizio, a movimento, a batch or a pasto (their own pieces).
+   */
+  inPlace: boolean;
 };
 
 /**
@@ -143,6 +148,29 @@ const FIELD_FAM: Record<string, string> = {
   afterTraining: "train",
 };
 
+/** The field types its box shows as tiles and changes where they are (Q-387 (a)). */
+const IN_BOX = ["number", "integer", "scale", "boolean", "choice"];
+
+/**
+ * Its box does all its old page `/voce/<id>` did (Q-387 (a); memory delete-needs-coverage-count):
+ * a voce whose fields are all tiles, with no two times (a sonno's, a pisolino's span) — counted
+ * 5 Dec: water, pesata, misure, come stai, diario, faccenda; not yet the passi (a duration), an
+ * attività or a lettura (a ref), sonno, pisolino. Then its link to the page goes.
+ */
+export function boxDoesAll(i: DayItem): boolean {
+  return (
+    !WITH_OWN_FORM.has(i.kind.key) &&
+    !isEaten(i.kind.key) &&
+    i.kind.shape !== "interval" &&
+    i.kind.fields.every(
+      (f) =>
+        SHOWN_ELSEWHERE.has(f.key) ||
+        notAsked(i.kind.key, f.key) ||
+        IN_BOX.includes(f.type),
+    )
+  );
+}
+
 /** A yes/no or a choice as a tile's drop-down (Q-51 (a)): its value and its options, in his words. */
 function choiceOf(
   f: DayItem["kind"]["fields"][number],
@@ -210,7 +238,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
     for (const f of i.kind.fields) {
       if (f.key in i.values || SHOWN_ELSEWHERE.has(f.key) || notAsked(i.kind.key, f.key))
         continue;
-      if (!["number", "integer", "scale", "boolean", "choice"].includes(f.type)) continue;
+      if (!IN_BOX.includes(f.type)) continue;
       stats.push({
         key: f.key,
         label: FIELDS[f.key] ?? f.label ?? keyWords(f.key),
@@ -334,7 +362,13 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
       ? { context: i.tags.map((t) => TAGS[t] ?? t).join(" · ") }
       : {}),
   };
-  return { stats, lines, foot, voce };
+  return {
+    stats,
+    lines,
+    foot,
+    voce,
+    inPlace: !WITH_OWN_FORM.has(i.kind.key) && !isEaten(i.kind.key),
+  };
 }
 
 export const hasDetails = (d: Details) =>

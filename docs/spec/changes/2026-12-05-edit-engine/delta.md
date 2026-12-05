@@ -1,0 +1,58 @@
+# Delta — 2026-12-05-edit-engine
+
+The rules of every edit (step 3; his W-134, W-126, W-128, W-124, W-123, 5 Dec). The look, the
+gesture and the clock are written here after his pick on the sheets (step 4); the hours model too.
+
+## MODIFIED
+
+- **PAT-13** (patterns.md, Z2; ACT «modifica» on every stored ATT) adds — **every edit in a tile**:
+  WHEN a value is changed where it is THEN (R1) its tile, its box and the page keep their place and
+  size — the field is the value's own place; (R2) no word appears that was not there; (R3) «being
+  changed» has one look everywhere, the tile's own, never a glow; (R7) leaving or Enter saves, Esc
+  puts back, one toast «… salvato · Annulla» (PAT-21). Only a thing opened *to write or to choose*
+  (a nota, a list of more than four, the clock) may take room: as a tile of its row's own grid,
+  pushing nothing above it, scrolling nothing by itself. [his W-134: «si rompe tutto lo spazio e il
+  design e il padding e questa cosa non va mai bene quando si interagisce… regola ferrea… quel
+  glow… regola di uniformità e conformità»] Today: R1 and R2 measured in CI on the gallery's
+  editors (`e2e/edit.spec.ts`), one offender in its baseline (a name +2 px; the drop-down's
+  +5 px gone with slice 1, the nota's +50 px with slice 2); R7 not built (three wordings: proposal, step 1).
+
+- **PAT-13** (patterns.md, Z2 and Z3; ACT «modifica» on every stored ATT) also adds, after his pick on the families' sheet (Q-391 (B), Q-392 (a), Q-393 (a); his «yc»
+  5 Dec; photos `LIFEOS/review/2026-12-05/families/`) — **one way to change a value**: WHEN a tile shows
+  a value he can change THEN (R4) its mark is a small corner in the tile's own colour, top right, and
+  nothing else — no dashed line, no word, no icon; (R6) a **tap** on the tile changes it, never a hold;
+  (R3) while it is changed the tile's own edge is drawn 2 px inside in that colour, the field has no rim
+  of its own. (R5) A choice of more than four is not a drop-down: WHEN it is tapped THEN its row becomes
+  the choices as tiles, its own tile pinned at the row's left, the one on with the changing edge; a tap
+  picks and the row comes back. (R9) **A voce's nota** is a key in the actions row beside «?» and the
+  bin, faint while empty, showing its words once written (cut by its width, rolling, VIS-10); WHEN it
+  is tapped THEN the actions row itself is the field, the row's own height. Changes: PAT-13's «held to
+  the drop-down» and «a hold types» (§241 (e)); VIS-85 «else drop-down» and `Field` `grows`; PAT-108
+  «its nota a band». Today: R4, R6 and R3 built on a fact's tile (step 5 slice 1, 5 Dec: `FactRow`
+  `.k-editable` — the corner, a tap on the whole tile, the tile's 2 px edge; a number, a yes/no, a
+  long choice; its «cos'è» on the hold, W-124), seen beside the sheet at
+  `LIFEOS/review/2026-12-05/cella/`; a long choice is still the drop-down, as high as its word
+  (R5 not built); R9 built (slice 2, 5 Dec: `ActionRow` `note` — the key, the row as the field;
+  its words cut with «…» at the key's end, so they roll (`RollText`, VIS-10); the
+  band `InfoTile` `edit` and `InPlace` `rest` removed); the other pieces (a misura's cell, a ring, the micros, an
+  ingredient's amount and marca, the dock, a stepper) still hold and keep the dashed line.
+
+- **PAT-13** (patterns.md, Z2 and Z3; ACT «modifica» on every stored ATT) also adds, after the second
+  sheet (Q-394 (c), his W-136; Q-395 (a); his «your call» 5 Dec; photos `LIFEOS/review/2026-12-05/families2/`):
+  (R8) WHEN a tile shows a value he set where the app has an advised one THEN a «↺» sits in the tile's
+  lower left corner, at rest, the tile's size unchanged, and a tap on it puts the advised value back
+  with the toast's «Annulla» [his «il coso per il reset in basso a sinistra nella tile, senza
+  aumentarla di dimensione»]; its target on a narrow tile is under 44 px, a named exception of PRD-12
+  [his «un po' difficile toccarlo, però vabbè»]. (R6) A **name** is the one value still changed on a
+  hold — a head's tap opens and closes its box (PAT-12) — its field with the tile's own edge; no key
+  for it [his «non mi va di usare la pencil… fuorviante»]. WHEN an open box on the day shows its icon
+  THEN a tap on the icon goes to the thing in the Elenco (PAT-104 gains the icon). The dock's passi:
+  the chip adds, a count tile with the corner types the total (W-123; built with PAT-99's redo).
+  Changes VIS-86's «herb dot + ↺». Today: not built; drawn only.
+
+## Still to draw
+- The mark on the gym's serie (a sessione made for it, with its slice); a tile's «cos'è» where a tap
+  now changes (the gym: W-131's study).
+
+## To write after his pick (steps 4b, 4c)
+- R10 the clock (VIS-86, VIS-60) and the hours model (model.md).

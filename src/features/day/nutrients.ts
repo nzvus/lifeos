@@ -28,8 +28,10 @@ import {
   carbsRange,
   fatRange,
   fibreRange,
+  levelAt,
   microRange,
   microState,
+  NOT_COUNTED,
   proteinRange,
   kcalRange,
   saltRange,
@@ -652,11 +654,20 @@ export function microsOf(
       // its field always: its «cos'è» is read by it (Q-304 (a)); changed in place only where a save is given
       const own = { key: m, ...(origins?.[m] ? { origin: origins[m] } : {}) };
       if (!t) return [{ ...own, name: label, v, t: null, unit: MICRO_UNIT[m] }];
+      const range = microRange(t);
       const s = microState(v, t);
-      judged++;
-      if (s === "met") met++;
+      if (!NOT_COUNTED.has(m)) {
+        judged++;
+        if (s === "met") met++;
+      }
+      // short of its target, the row's colour is its zone's (FD-40): under an AI «ok», never
+      // pessimo; a PRI pessimo only under its AR
       const state: State =
-        s === "met" ? "good" : s === "over" ? "bad" : v >= t.value / 2 ? "warn" : "bad";
+        s === "met"
+          ? "good"
+          : s === "over" || levelAt(v, range) === "bad"
+            ? "bad"
+            : "warn";
       return [
         {
           ...own,
@@ -665,7 +676,7 @@ export function microsOf(
           t: t.value,
           unit: t.unit,
           state,
-          zones: microRange(t).zones,
+          zones: range.zones,
         },
       ];
     }),

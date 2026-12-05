@@ -36,7 +36,7 @@ describe("his numbers of «preferito» and «disusato» (MOD-20, Q-315 (a))", ()
     expect(await readTiming(db, a)).toEqual({ slackMin: 10, pastPlanned: "confirmed" });
     expect((await readClock(db, b)).use).toEqual(USE_RULE);
     // and the timing saved after keeps his numbers
-    await saveTiming(db, a, { slackMin: 15, pastPlanned: "skipped" });
+    await saveTiming(db, a, { slackMin: 15, pastPlanned: "unconfirmed" });
     expect((await readClock(db, a)).use).toEqual(mine);
   });
 

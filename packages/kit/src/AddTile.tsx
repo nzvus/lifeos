@@ -59,6 +59,7 @@ export function AddTile<T extends AddResult>({
   defaultOpen = false,
   busy = false,
   onClose,
+  onShut,
   makeHref,
   sorts = [],
 }: {
@@ -88,6 +89,11 @@ export function AddTile<T extends AddResult>({
    * always open, has no «×» of its own, and the caller's tile shuts it (it unmounts it).
    */
   onClose?: () => void;
+  /**
+   * Under a caller's row that stays on the page (an empty time's «+ aggiungi»): its own «×»
+   * tells the caller, which takes the piece away — no «+» tile left beside that row (W-140).
+   */
+  onShut?: () => void;
   /** Where a new one is made, when not in place: «+» is then a link (`ListHead`'s `addHref`). */
   makeHref?: string;
 }) {
@@ -113,6 +119,7 @@ export function AddTile<T extends AddResult>({
   const shut = () => {
     setOpen(false);
     setType(null);
+    onShut?.();
   };
   const n = results.length;
   const rows = results.map((r, i) => ({

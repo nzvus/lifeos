@@ -109,6 +109,26 @@ describe("sessionTrend (VIS-115; Q-182 (a))", () => {
     expect(t.voto.at(-1)).toBe(80);
     for (const v of t.voto.slice(0, -1)) expect(v).toBeGreaterThanOrEqual(0);
   });
+  it("a scheda of the day, no working serie yet: no point for today (Q-407 (a), PAT-106)", () => {
+    const by = { byExercise: new Map([["row", h]]), past };
+    const t = sessionTrend(by, "pull", advise, {} as never, {
+      ...now,
+      work: 0,
+      voto: null,
+    })!;
+    expect(t.days).toEqual(["2026-11-01", "2026-11-08"]);
+    expect(t.volume).toEqual([3, 3]);
+    expect(t.voto).toHaveLength(2);
+    // one past sessione alone is one point: no chart
+    const one = new Map([...past].slice(0, 1));
+    expect(
+      sessionTrend({ ...by, past: one }, "pull", advise, {} as never, {
+        ...now,
+        work: 0,
+        voto: null,
+      }),
+    ).toBeNull();
+  });
   it("no scheda, or none before it: no chart", () => {
     expect(
       sessionTrend({ byExercise: new Map(), past }, null, advise, {} as never, now),
