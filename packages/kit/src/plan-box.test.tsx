@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ActionRow, PlanBox, slotDoor, type PlanSlot } from "./PlanBox";
-import { FactRow } from "./FactRow";
+import { cycles, FactRow } from "./FactRow";
 import { Andamento, type AndamentoData } from "./Andamento";
 import { Nutrients } from "./Nutrients";
 import { Cube, type CubeData } from "./Cube";
@@ -406,9 +406,13 @@ describe("FactRow «da controllare» (FD-08, his §227 (2)): saved, outlined, ne
 });
 
 describe("FactRow: a choice held is a drop-down in place (PAT-13, VIS-85; his Q-51 (a))", () => {
+  // more than four: the drop-down (W-124)
   const groups = [
     { value: "veg", label: "Verdura" },
     { value: "nuts", label: "Frutta secca" },
+    { value: "fruit", label: "Frutta" },
+    { value: "grain", label: "Cereali" },
+    { value: "dairy", label: "Latticini" },
   ];
   const fact = (open: boolean) => ({
     key: "group",
@@ -440,6 +444,42 @@ describe("FactRow: a choice held is a drop-down in place (PAT-13, VIS-85; his Q-
     expect(html).toMatch(
       /<select[^>]*>(<!-- -->)?<option value="" selected="">—<\/option><option value="veg">/,
     );
+  });
+});
+
+describe("FactRow: up to four states, a tap goes to the next (his W-124)", () => {
+  const yesNo = [
+    { value: "true", label: "sì" },
+    { value: "false", label: "no" },
+  ];
+  it("a yes/no, and up to four with «—», change on a tap; five keep the drop-down", () => {
+    const opt = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({ value: "v" + i, label: "v" + i }));
+    expect(cycles({ value: "true", options: yesNo, save: async () => null })).toBe(true);
+    expect(
+      cycles({ value: "", options: opt(3), none: "—", save: async () => null }),
+    ).toBe(true);
+    expect(
+      cycles({ value: "v0", options: opt(4), none: "—", save: async () => null }),
+    ).toBe(false);
+    expect(cycles({ value: "v0", options: opt(5), save: async () => null })).toBe(false);
+  });
+  it("never a drop-down, even drawn held: its word in a tile", () => {
+    const html = renderToStaticMarkup(
+      <FactRow
+        label="Valori"
+        facts={[
+          {
+            key: "fasted",
+            label: "A digiuno",
+            shown: "sì",
+            choose: { value: "true", options: yesNo, save: async () => null, open: true },
+          },
+        ]}
+      />,
+    );
+    expect(html).toContain("k-misnum k-hold");
+    expect(html).not.toContain("<select");
   });
 });
 

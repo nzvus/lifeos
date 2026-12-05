@@ -9,6 +9,9 @@ const groups = [
   { value: "veg", label: "Verdura" },
   { value: "fruit", label: "Frutta" },
   { value: "nuts", label: "Frutta secca e semi" },
+  // more than four, so its hold is the drop-down (W-124: four or fewer change on a tap)
+  { value: "grain", label: "Cereali" },
+  { value: "dairy", label: "Latticini" },
 ];
 const save = async () => null;
 
