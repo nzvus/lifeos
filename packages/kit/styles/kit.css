@@ -12950,6 +12950,8 @@ button.k-ring-sq > .k-num {
   bottom: 0;
   left: 22%;
   height: var(--h);
+  /* its load written over it: 20 px kept above the tallest */
+  max-height: calc(100% - 20px);
   border-radius: 5px;
 }
 .k-liveserie .bar > i.last {
