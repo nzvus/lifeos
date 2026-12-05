@@ -6438,6 +6438,18 @@ html {
   padding: 6px var(--cell-x);
   border-top: 1.2px solid var(--line);
 }
+/* an add inside a box (a pasto's righe, «+ genitore», «Unisci»): the box's own 4 px between its
+   search, chips and results, not the list's 12 (his «yc» on Q-384 (a), rule 07, rule 09) */
+.k-box .k-collection {
+  gap: var(--sp-1);
+}
+/* its rows as tall as their tiles: the field's row no taller than the field, the chips' band with no
+   padding above and below — else 4 px read 8 and 6 between the tiles (measured, Q-384) */
+.k-box .k-collection > .k-listhead > .k-hrow,
+.k-box .k-collection > .k-sortband {
+  min-height: 0;
+  padding-block: 0;
+}
 .k-box.bands .k-zones > .k-bars:empty {
   display: none;
 }
