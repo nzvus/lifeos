@@ -183,6 +183,10 @@ function Row({
   const publish = light?.setFactors;
   const st = r.metaChoose?.stati;
   const sig = lit && st ? JSON.stringify(factorsBy(st.options, st.value)) : null;
+  // the drawings of its stati on, first in its second line, open or shut (Q-414, his W-148)
+  const marks = st
+    ? st.options.filter((o) => st.value.includes(o.key)).map((o) => o.drawing)
+    : [];
   useEffect(() => {
     if (!sig || !publish) return;
     publish({ of: r.key, by: JSON.parse(sig) });
@@ -258,7 +262,9 @@ function Row({
           <span
             // a marca under the name, a second small line (Q-262 (a), rule 04): both read whole
             className={
-              "k-iname" + (r.meta ? " two" : "") + (r.metaChoose ? " k-editable" : "")
+              "k-iname" +
+              (r.meta || marks.length > 0 ? " two" : "") +
+              (r.metaChoose ? " k-editable" : "")
             }
             role="cell"
             aria-pressed={lit}
@@ -271,7 +277,18 @@ function Row({
             {...(bg ? { style: { background: bg } } : {})}
           >
             <span className="k-clip">{r.name}</span>
-            {r.meta && <span className="k-meta k-clip">{r.meta}</span>}
+            {(r.meta || marks.length > 0) && (
+              <span className="k-meta k-clip">
+                {marks.length > 0 && (
+                  <span className="k-metadraw" aria-hidden>
+                    {marks.map((d) => (
+                      <Glyph key={d} of={{ stato: d }} size="xs" />
+                    ))}
+                  </span>
+                )}
+                {r.meta}
+              </span>
+            )}
           </span>
           <span className="k-iqty" role="cell">
             {editing ? (

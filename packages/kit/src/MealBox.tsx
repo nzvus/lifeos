@@ -32,10 +32,13 @@ export function MealBox({
   price,
   save,
   stati,
+  onOpened,
   ...place
 }: ThingBoxPlace & {
   /** A pasto's keeping row (stato §29): the `PlanBox` stati slot, the same tiles as a riga's. */
   stati?: ComponentProps<typeof PlanBox>["stati"];
+  /** Told when it opens and shuts: what it shows only open is read then (W-10). */
+  onOpened?: (open: boolean) => void;
   /** Its misure typed in place (PAT-13; a pasto «stima», FD-92): keyed as the cells. */
   save?: (key: string, value: number) => Promise<string | null>;
   /** Its € tile (Q-237 (a)): tapped, the «Ingredienti» half opens, each filled by its share. */
@@ -72,6 +75,7 @@ export function MealBox({
       {...(price ? { price: { ...price, parts: !!ingredients } } : {})}
       {...(bands ? { bands } : {})}
       {...(stati ? { stati } : {})}
+      {...(onOpened ? { onOpened } : {})}
       {...(facts && facts.length > 0 ? { facts, factsLabel: factsLabel ?? "" } : {})}
       {...(ingredients
         ? {

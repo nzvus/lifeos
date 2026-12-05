@@ -12939,6 +12939,56 @@ button.k-ring-sq > .k-num {
   color: var(--ink);
   box-shadow: none;
 }
+/* off faint, on whole (Q-415 N1, his W-148 «indicherei un po meglio… quali sono on e quali off»);
+   never in a lens (nothing is picked there), never over the kit's disabled look */
+.k-statorow:not(.lens) > .k-stato.k-hchip:not(.on, [aria-disabled="true"]) {
+  opacity: 0.42;
+}
+.k-statorow:not(.lens) > .k-stato.k-hchip.on {
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+/* more than three: squares sharing the row, the drawing alone; the one last tapped open with its
+   name (his W-147; Q-413 (A)) — the row never scrolls (320: six in 226 px) */
+.k-hrow.k-statorow.sq {
+  overflow: hidden;
+  gap: 4px;
+}
+.k-hrow.k-statorow.sq > .k-stato.k-hchip {
+  flex: 1 1 28px;
+  min-width: 28px;
+  padding-inline: 0;
+  justify-content: center;
+}
+.k-hrow.k-statorow.sq > .k-stato.k-hchip.open {
+  flex: 0 0 auto;
+  padding-inline: 8px;
+}
+.k-statorow.sq > .k-stato:not(.open) > .k-statoname {
+  display: none;
+}
+.k-statorow.sq > .k-stato:not(.open) > .k-statodraw {
+  position: static;
+  color: var(--ink);
+  opacity: 0.92;
+}
+.k-statorow.sq > .k-stato:not(.open) > .k-statodraw svg {
+  width: 20px;
+  height: 20px;
+}
+/* a riga's stati on, drawn first in its second line, open or shut (Q-414, his W-148) */
+.k-metadraw {
+  display: inline-flex;
+  gap: 3px;
+  margin-right: 6px;
+  vertical-align: -2px;
+  color: var(--ink);
+}
+/* the riga being changed: its name lit in the frame's colour (his W-148 «un glow uguale al contorno») */
+.k-iriga.choosing .k-iname > .k-clip:first-child {
+  text-shadow:
+    0 0 7px var(--fam, var(--ink)),
+    0 0 2px var(--fam, var(--ink));
+}
 
 /* ---------- PAT-63, round K (his W-107…W-113, 5 Dec): the live screen at one level ---------- */
 /* judged colours: how a done thing went (heat good · fair · bad) */

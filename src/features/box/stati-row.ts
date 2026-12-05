@@ -153,6 +153,7 @@ export function statiTiles(
     label: w.label(name),
     options,
     value: on,
+    ...(lens ? { lens: true } : {}),
     // one per group: a tap sets it and clears its group's other, a second tap clears it; what
     // the new pick no longer allows goes with it
     onToggle: (key: string) =>
