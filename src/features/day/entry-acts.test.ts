@@ -6,12 +6,12 @@ const voce = { id: "v1", title: "Creatina" };
 const origin = { t: "solo questo giorno", href: "/oggi/blocco/b1" };
 
 describe("a voce's keys by its state (PAT-15)", () => {
-  it("a previsto: no key in its row but where it comes from; a tick on its rail marks it fatto", () => {
+  it("a previsto: no key in its row, not even where it comes from (Q-402 (a)); a tick on its rail marks it fatto", () => {
     const said: string[] = [];
     expect(entryActs(voce, "planned", () => {})).toEqual([]);
     expect(
       entryActs({ ...voce, origin }, "planned", () => {}).map((a) => a.label),
-    ).toEqual(["solo questo giorno"]);
+    ).toEqual([]);
     const key = railKey(voce, "planned", (s) => said.push(s))!;
     expect([key.mark, key.word]).toEqual(["tick", "Fatto"]);
     key.onClick();
@@ -29,13 +29,11 @@ describe("a voce's keys by its state (PAT-15)", () => {
       word: "Riprendi",
     });
   });
-  it("no «Salta» anywhere; a fatto and a saltato have no rail key; a saltato keeps «Ripristina»", () => {
+  it("no «Salta» anywhere; a fatto and a saltato have no rail key; a saltato has no «Ripristina» (Q-406 (a))", () => {
     for (const st of ["planned", "done", "skipped"] as const)
       expect(entryActs(voce, st, () => {}).map((a) => a.label)).not.toContain("Salta");
     expect(railKey(voce, "done", () => {})).toBeNull();
     expect(railKey(voce, "skipped", () => {})).toBeNull();
-    expect(entryActs(voce, "skipped", () => {}).map((a) => a.label)).toEqual([
-      "Ripristina",
-    ]);
+    expect(entryActs(voce, "skipped", () => {})).toEqual([]);
   });
 });

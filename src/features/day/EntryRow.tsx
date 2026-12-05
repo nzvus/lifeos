@@ -1,11 +1,9 @@
 "use client";
 /**
- * One entry on the day (V-01 rows): its Box, with «Fatto» and «Salta» when
- * it is planned and «Ripristina» when it was skipped; swiped left past a
- * third of its width, or Delete pressed on it, it goes to the trash. The
- * gesture locks to the axis it starts on, so the page still scrolls.
- * What happens next (the server, the toast's Undo) is the day's: this
- * component only says which.
+ * One entry on the day (V-01 rows): its Box, a previsto's key a ring on its rail (PAT-15); swiped
+ * left past a third of its width, or Delete pressed on it, it goes to the trash. The gesture locks
+ * to the axis it starts on, so the page still scrolls. What happens next (the server, the toast's
+ * Undo) is the day's: this component only says which.
  */
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
@@ -285,6 +283,7 @@ export function EntryRow({
   // the rail, the same on both boxes: its mode, and a tap on its time opens the clock (VIS-60)
   // a previsto's one key, on its rail and on a slide to the right (PAT-15)
   const rkey = railKey(entry, status, onIntent);
+  const flip = () => onIntent(status === "done" ? "planned" : "done");
   const railing = {
     rail,
     mode,
@@ -522,7 +521,8 @@ export function EntryRow({
                 label: shown.title,
                 done: status === "done",
                 tick: status === "done" ? STATUS_LABEL.planned : STATUS_LABEL.done,
-                onTick: () => onIntent(status === "done" ? "planned" : "done"),
+                // a previsto's key is the ring on its rail, said once (Q-404 (a), rule 03)
+                ...(rkey ? {} : { onTick: flip }),
               }}
               data={entry.l0}
               // its stima, origine, contesto as every voce's tiles, its nota a band (ATT-144)
@@ -743,13 +743,13 @@ export function EntryRow({
               {...(facts.length > 0 ? { factsLabel: entry.title } : {})}
               actions={[
                 ...actions,
-                // a previsto's tick is on its rail (PAT-15); a sessione's «fatto» stays here
-                ...(rkey?.mark === "tick" ? [] : [null]).map(() => ({
+                // a fatto's way back; a previsto's key is on its rail, a sessione's too (Q-405 (a))
+                ...(rkey ? [] : [null]).map(() => ({
                   key: "tick",
                   label: status === "done" ? STATUS_LABEL.planned : STATUS_LABEL.done,
                   icon: "done" as const,
                   pressed: status === "done",
-                  onClick: () => onIntent(status === "done" ? "planned" : "done"),
+                  onClick: flip,
                 })),
               ]}
             />

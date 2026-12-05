@@ -196,16 +196,14 @@ export function WaterRow({
                 : [],
           })}
           onOpened={stepped.onOpened}
-          actions={
-            busy
-              ? []
-              : steps.map((a) => ({
-                  key: a.label,
-                  label: a.label,
-                  aria: a.aria,
-                  onClick: a.onClick,
-                }))
-          }
+          // while a tap is saved they stay in place, dimmed (Q-403 (a): no «tile fantasma»)
+          actions={steps.map((a) => ({
+            key: a.label,
+            label: a.label,
+            aria: a.aria,
+            onClick: a.onClick,
+            disabled: busy,
+          }))}
         />
         {toast}
       </>
@@ -217,7 +215,7 @@ export function WaterRow({
         mode={mode}
         rail={rail}
         {...(onRail ? { onRail } : {})}
-        acts={busy ? [] : steps}
+        acts={steps.map((a) => ({ ...a, disabled: busy }))}
         expanded={open}
         onToggle={() => setOpen(!open)}
       >

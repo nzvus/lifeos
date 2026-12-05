@@ -3,13 +3,15 @@
  * che si mette in un orario successivo a tot minuti è obbligatoriamente pianificato, qualcosa che
  * si mette prima o adesso è sempre già fatto»). Two settings in `settings.prefs.timing`: the
  * slack that still counts as «adesso» (20 minutes by default), and what a previsto becomes once
- * its day is over without being done (saltato by default · da confermare · confermato). Pure.
+ * its day is over without being done: still previsto until he ticks or deletes it («da
+ * confermare», the default), or fatto at its time («confermato»). It no longer turns saltato by
+ * itself (his 5 Dec W-139, Q-406 (a)): a stored «skipped» choice reads as the default. Pure.
  */
-export const PAST_PLANNED = ["skipped", "unconfirmed", "confirmed"] as const;
+export const PAST_PLANNED = ["unconfirmed", "confirmed"] as const;
 export type PastPlanned = (typeof PAST_PLANNED)[number];
 export type Timing = { slackMin: number; pastPlanned: PastPlanned };
 
-export const TIMING_DEFAULTS: Timing = { slackMin: 20, pastPlanned: "skipped" };
+export const TIMING_DEFAULTS: Timing = { slackMin: 20, pastPlanned: "unconfirmed" };
 export const SLACK_RANGE = { min: 0, max: 240 } as const;
 
 /** The person's timing from `settings.prefs`, defaults for what is unset or out of range. */
@@ -45,8 +47,8 @@ export function stateAt(
 }
 
 /**
- * What a previsto shows once its day is over and it was never done (reframe §11): saltato, or
- * fatto at its planned time («confermato»), or still previsto («da confermare»). Derived when the
+ * What a previsto shows once its day is over and it was never done (reframe §11; Q-406 (a)): still
+ * previsto («da confermare»), or fatto at its planned time («confermato»). Derived when the
  * day is read, never stored: changing the setting changes the past days too.
  */
 export function pastState(
@@ -56,7 +58,7 @@ export function pastState(
   policy: PastPlanned,
 ): Status {
   if (status !== "planned" || day >= today) return status;
-  return policy === "skipped" ? "skipped" : policy === "confirmed" ? "done" : "planned";
+  return policy === "confirmed" ? "done" : "planned";
 }
 
 /** Minutes past local midnight of an instant, in a time zone. */

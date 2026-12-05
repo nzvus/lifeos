@@ -39,9 +39,9 @@ describe("a past previsto, as his setting says (MOD-15)", () => {
   const shown = async () =>
     (await readDay(db, a, "2026-10-16")).entries.find((e) => e.id === id)?.status;
 
-  it("defaults: 20 minutes, and saltato", async () => {
+  it("defaults: 20 minutes, and still previsto — never saltato by itself (Q-406 (a))", async () => {
     expect(await readTiming(db, a)).toEqual(TIMING_DEFAULTS);
-    expect(await shown()).toBe("skipped");
+    expect(await shown()).toBe("planned");
   });
 
   it("confermato shows it fatto, da confermare leaves it previsto; the row never changes", async () => {

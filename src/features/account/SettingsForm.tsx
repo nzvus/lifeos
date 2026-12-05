@@ -200,9 +200,8 @@ function SettingsFields({
         label="Un previsto non fatto"
         type="choice"
         required
-        defaultValue={v["pastPlanned"] ?? "skipped"}
+        defaultValue={v["pastPlanned"] ?? "unconfirmed"}
         options={[
-          { value: "skipped", label: "Saltato" },
           { value: "unconfirmed", label: "Da confermare" },
           { value: "confirmed", label: "Confermato" },
         ]}

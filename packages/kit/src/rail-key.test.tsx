@@ -28,4 +28,25 @@ describe("Box: a previsto's key on its rail (PAT-15, VIS-60; his 5 Dec)", () => 
     ).not.toContain("k-railkey");
     expect(renderToStaticMarkup(<Box entry={entry} />)).not.toContain("k-railkey");
   });
+  it("its open band has no second tick (Q-404 (a)); a fatto's band keeps its own", () => {
+    const band = { label: "Colazione", done: false, tick: "Fatto" };
+    const open = (b: typeof band & { onTick?: () => void }) =>
+      renderToStaticMarkup(<Box entry={entry} expanded onToggle={() => {}} band={b} />);
+    expect(open(band)).toContain("k-moment");
+    expect(open(band)).not.toContain("k-tick");
+    expect(open({ ...band, done: true, onTick() {} })).toContain("k-mtile k-tick on");
+  });
+  it("a key that waits stays in its row, not tappable (Q-403 (a))", () => {
+    const html = renderToStaticMarkup(
+      <Box
+        entry={{ fam: "drink", title: "Acqua" }}
+        acts={[
+          { label: "+250", onClick() {}, disabled: true },
+          { label: "+500", onClick() {}, disabled: true },
+        ]}
+      />,
+    );
+    expect(html.match(/disabled=""/g)).toHaveLength(2);
+    expect(html).toContain("+250");
+  });
 });

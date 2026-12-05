@@ -69,7 +69,13 @@ export type BoxEntry = {
 };
 
 /** A box's band (his §205): its moment's word and a tick, over the head when open. */
-export type BoxBand = { label: string; done: boolean; tick: string; onTick: () => void };
+export type BoxBand = {
+  label: string;
+  done: boolean;
+  tick: string;
+  /** None: no tick tile, the word takes its room (a previsto's key is on its rail, PAT-15). */
+  onTick?: () => void;
+};
 
 /** A door of an open Box: a chip that shows one panel, one open at a time («Oggi a livelli»). */
 export type BoxDoor = {
@@ -92,6 +98,8 @@ export type BoxAct = {
   aria?: string;
   onClick: () => void;
   danger?: boolean;
+  /** It waits (a tap being saved): in place, dimmed, not tappable — never gone (PAT-15). */
+  disabled?: boolean;
 };
 
 export function Box({
@@ -235,6 +243,7 @@ export function Box({
       type="button"
       className={"k-btn act" + (a.danger ? " danger" : "")}
       aria-label={a.aria ?? a.label}
+      disabled={a.disabled}
       onClick={a.onClick}
     >
       {a.label}
@@ -372,15 +381,17 @@ export function Box({
                   <span className="k-mtile k-label">{boxBand.label}</span>
                 </>
               )}
-              <button
-                type="button"
-                className={"k-mtile k-tick" + (boxBand.done ? " on" : "")}
-                aria-pressed={boxBand.done}
-                aria-label={boxBand.tick}
-                onClick={boxBand.onTick}
-              >
-                <Glyph of={{ ui: "done" }} decorative />
-              </button>
+              {boxBand.onTick && (
+                <button
+                  type="button"
+                  className={"k-mtile k-tick" + (boxBand.done ? " on" : "")}
+                  aria-pressed={boxBand.done}
+                  aria-label={boxBand.tick}
+                  onClick={boxBand.onTick}
+                >
+                  <Glyph of={{ ui: "done" }} decorative />
+                </button>
+              )}
             </div>
           )}
           <div className={"k-top" + (badge ? " badged" : "")}>

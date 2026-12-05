@@ -116,6 +116,8 @@ export type PlanAction = { key: string; label: string } & (
       onClick: () => void;
       aria?: string;
       danger?: "delete";
+      /** It waits (a tap being saved): in place, dimmed, not tappable — never gone (PAT-15). */
+      disabled?: boolean;
       /** A mode he switches (the bar's «Ingredienti» · «Nutrienti»): a chip, on or off. */
       pressed?: boolean;
       /**
@@ -211,6 +213,7 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
               className={a.pressed === undefined ? "k-btn act" : "k-chip"}
               {...(a.pressed === undefined ? {} : { "aria-pressed": a.pressed })}
               {...(a.aria ? { "aria-label": a.aria } : {})}
+              disabled={a.disabled}
               onClick={a.onClick}
             >
               {a.label}
