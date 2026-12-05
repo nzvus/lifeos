@@ -138,6 +138,22 @@ export function setupEnd(phase: Phase, now: number): number | null {
   return now >= end ? end : null;
 }
 
+/**
+ * One side at a time (TR-13; his W-129 (16), 5 Dec: «faccio una serie per lato alternando»): which
+ * side a running serie is on — 1, the change between them (0), 2 — by his taps, never by a guess
+ * of how long a side takes: «Serie fatta» ends the first side, the change counts down, the second
+ * side runs, a second tap ends the serie. Null: not a serie of two sides, or its first setup.
+ */
+export function sideStage(
+  unilateral: boolean,
+  phase: Phase["kind"],
+  firstDone: boolean,
+): 0 | 1 | 2 | null {
+  if (!unilateral || (phase !== "set" && phase !== "setup")) return null;
+  if (!firstDone) return phase === "set" ? 1 : null;
+  return phase === "setup" ? 0 : 2;
+}
+
 /** An instant (epoch ms) as the hour on his clock, «07:12» (W-105: a past serie by its hour). */
 export function hourOf(ms: number): string {
   const d = new Date(ms);
@@ -453,3 +469,18 @@ export function withShown(
     parts: cube.parts.map((o, i) => (i !== part ? o : { ...o, sets: shownSets, plan })),
   };
 }
+
+/** The last serie that ended, across the esercizi: after a reload the rest is rebuilt from it. */
+export function lastEndedOf(exercises: readonly GymExercise[]) {
+  return exercises
+    .flatMap((e) => e.done.map((d) => ({ e, d })))
+    .reduce<{ e: GymExercise; d: GymExercise["done"][number] } | null>(
+      (m, s) => (s.d.endedAt !== null && s.d.endedAt > (m?.d.endedAt ?? 0) ? s : m),
+      null,
+    );
+}
+
+/** The next working serie's place among his last time's (§20); −1: a warm-up, or none. */
+export const lastIndex = (
+  next: { warmup: boolean; n: number } | null | undefined,
+): number => (next && !next.warmup ? next.n - 1 : -1);
