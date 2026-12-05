@@ -345,3 +345,14 @@ effects (decided 1); (4) the sort keys' size everywhere: W-145, its own round; (
 keeps its `<select>` (an obsolete page, PRD-55).
 
 **His words on the built photos, 5 Dec night (chat; verbatim, whole) — W-146:** «perché non vedo sempre i voti? egli stati?» Checked and fixed in part the same night: «Nessuna marca» carries the cibo's own voto on Oggi (`readDayBrands`, `Brands` `score`); the Elenco's tiles carry their price (`brandsOf` with cents and size). Left, in BACKLOG W-146: a marca's voto in the Elenco's pasti (a read), the stati on a saved pasto's righe (a model question). Seen at 360: «Nessuna marca 62»; «800 g · marca non indicata 1,36 € · 1,70 €/kg».
+
+## His 5 Dec night, after #494: a pasto's riga, the same in the Elenco and on the day (W-146, W-147, Q-410)
+**His words** whole in BACKLOG under W-146 («perché non lo fai esattamente uguale alla timeline? dovrebbe no? unifica il
+codice e i comportamenti di tutto»; «dov'è la regola che deve prendere tutto lo spazio in larghezza proporzionalmente?»).
+**Decided step** (PAT-111, PAT-113 «one look everywhere», VIS-111 «A tile fills its row or fits the tiles beside it»):
+read `EntryRow.tsx` `brandChoice`, `MealIngredients.tsx` `brandChoice`, `day/brands.ts`, `Library.tsx` `brandsOf`,
+`ChoiceList.tsx`, kit.css `.k-choicerow`. **Slice 5:** (1) one builder of a riga's marca · confezione tiles for both
+places (the two copies go); (2) the Elenco's tiles carry each marca's voto and «Nessuna marca» the cibo's (W-146's
+leftover); (3) the row of choices fills its width, each tile growing by its share, still one sideways row when they
+do not fit. **Open, not in this slice:** Q-410 (where a preset stato lives) and W-147 (the stato's square tile: a
+round first).
