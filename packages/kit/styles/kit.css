@@ -5209,7 +5209,10 @@ button.k-link {
   .k-doors,
   .k-hrow,
   .k-tlhead > .k-chips,
-  .k-livekeys {
+  .k-livekeys,
+  .k-dockrow,
+  .k-tabs,
+  .k-findbar {
     animation: k-doors-edge linear both;
     animation-timeline: scroll(self inline);
   }
@@ -5890,33 +5893,14 @@ html {
   color: var(--muted);
 }
 
-/* ---------- scrollbars (his 20 Nov, proposal §128): none on a phone; with a mouse only the
-   sideways ones, since the wheel and the touchpad scroll down without a bar ---------- */
+/* ---------- scrollbars (his 20 Nov, proposal §128; his 5 Dec, W-135): none, with a mouse too —
+   the wheel moves the sideways row it turns on (`SidewaysWheel`) and the row's edges fade where
+   more is waiting ---------- */
 * {
   scrollbar-width: none;
 }
 *::-webkit-scrollbar {
   display: none;
-}
-@media (pointer: fine) {
-  .k-doors,
-  .k-hrow,
-  .k-tabs,
-  .k-findbar,
-  .k-dockrow,
-  .k-tlhead > .k-chips {
-    scrollbar-width: thin;
-    scrollbar-color: var(--hairline) transparent;
-  }
-  .k-doors::-webkit-scrollbar,
-  .k-hrow::-webkit-scrollbar,
-  .k-tabs::-webkit-scrollbar,
-  .k-findbar::-webkit-scrollbar,
-  .k-dockrow::-webkit-scrollbar,
-  .k-tlhead > .k-chips::-webkit-scrollbar {
-    display: block;
-    height: 6px;
-  }
 }
 
 /* a macro's name and numbers: one line, drawn smaller when too narrow (FitLine, VIS-108) */
