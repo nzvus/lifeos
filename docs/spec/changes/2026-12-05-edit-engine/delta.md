@@ -30,9 +30,22 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   the drop-down» and «a hold types» (§241 (e)); VIS-85 «else drop-down» and `Field` `grows`; PAT-108
   «its nota a band». Today: not built (step 5); drawn only.
 
-## To write after his word on the second sheet
-- R6's other door for a tile's «cos'è» (W-131) · R8 «↺» (VIS-86, W-129 (14)) · the mark on the gym's
-  serie, the dock's chips and a name.
+- **PAT-13** (patterns.md, Z2 and Z3; ACT «modifica» on every stored ATT) also adds, after the second
+  sheet (Q-394 (c), his W-136; Q-395 (a); his «your call» 5 Dec; photos `LIFEOS/review/2026-12-05/families2/`):
+  (R8) WHEN a tile shows a value he set where the app has an advised one THEN a «↺» sits in the tile's
+  lower left corner, at rest, the tile's size unchanged, and a tap on it puts the advised value back
+  with the toast's «Annulla» [his «il coso per il reset in basso a sinistra nella tile, senza
+  aumentarla di dimensione»]; its target on a narrow tile is under 44 px, a named exception of PRD-12
+  [his «un po' difficile toccarlo, però vabbè»]. (R6) A **name** is the one value still changed on a
+  hold — a head's tap opens and closes its box (PAT-12) — its field with the tile's own edge; no key
+  for it [his «non mi va di usare la pencil… fuorviante»]. WHEN an open box on the day shows its icon
+  THEN a tap on the icon goes to the thing in the Elenco (PAT-104 gains the icon). The dock's passi:
+  the chip adds, a count tile with the corner types the total (W-123; built with PAT-99's redo).
+  Changes VIS-86's «herb dot + ↺». Today: not built; drawn only.
+
+## Still to draw
+- The mark on the gym's serie (a sessione made for it, with its slice); a tile's «cos'è» where a tap
+  now changes (the gym: W-131's study).
 
 ## To write after his pick (steps 4b, 4c)
 - R10 the clock (VIS-86, VIS-60) and the hours model (model.md).
