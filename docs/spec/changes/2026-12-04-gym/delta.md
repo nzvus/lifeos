@@ -135,7 +135,7 @@
   each result the esercizio's own closed box (`ShutBox`: icon, name, its last session's voto), his most
   used first — never `Find`'s plain rows; the time chart's **Voto line** drawn (each session's voto,
   read as the Elenco reads it, `readExerciseJudged`). — Built 5 Dec: kit `LiveSerie` `icon`;
-  `GymK.tsx` `GymAdd`; the sessione page reads `readExerciseJudged`; photos `build/sheet8.png`.
+  `GymK.tsx` `GymAdd`; the sessione page reads `readExerciseJudged`; photos `build/sheet8.png`. Its window leaves room for the boxes' rims (his «ai bordi»: they were cut at both sides; `h2edge.png`, 360 and 320).
 - **PAT-41, to change (W-117, his «va uniformato tutto»)**: every search a person sees is `AddTile`'s
   (PAT-109: its results the caller's own closed boxes); `Find` stays only as the matcher (`find.ts`), its
   rows go. Today 10 places still draw `Find`'s rows: MakeInPlace, MealIngredients, BlockComposer,

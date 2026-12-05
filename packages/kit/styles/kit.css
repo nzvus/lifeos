@@ -12708,6 +12708,9 @@ button.k-ring-sq > .k-num {
 .k-liveadd {
   flex: 0 1 auto;
   max-height: 46%;
+  /* a box's rims and halo stand outside it: room for them, or the window cuts them (his «ai bordi») */
+  margin: -6px -8px;
+  padding: 6px 8px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
