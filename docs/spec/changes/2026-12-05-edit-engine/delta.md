@@ -17,8 +17,22 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   editors (`e2e/edit.spec.ts`), three offenders in its baseline (the nota +50 px, the drop-down
   +5 px, a name +2 px); R3 and R7 not built (six looks, three wordings: proposal, step 1).
 
-## To write after his pick (step 4)
-- R4 the mark of an editable value (the dashed line goes, W-126) · R5 the list of more than four
-  (the native drop-down goes, W-128; VIS-85 «else drop-down» changes) · R6 the gesture (PAT-13's
-  «taps» against §241 (e)'s hold; W-123) · R8 «↺» on every setting (VIS-86, W-129 (14)) · R9 the
-  nota's levels · R10 the clock (VIS-86, VIS-60) and the hours model (model.md).
+- **PAT-13** also adds, after his pick on the families' sheet (Q-391 (B), Q-392 (a), Q-393 (a); his «yc»
+  5 Dec; photos `LIFEOS/review/2026-12-05/families/`) — **one way to change a value**: WHEN a tile shows
+  a value he can change THEN (R4) its mark is a small corner in the tile's own colour, top right, and
+  nothing else — no dashed line, no word, no icon; (R6) a **tap** on the tile changes it, never a hold;
+  (R3) while it is changed the tile's own edge is drawn 2 px inside in that colour, the field has no rim
+  of its own. (R5) A choice of more than four is not a drop-down: WHEN it is tapped THEN its row becomes
+  the choices as tiles, its own tile pinned at the row's left, the one on with the changing edge; a tap
+  picks and the row comes back. (R9) **A voce's nota** is a key in the actions row beside «?» and the
+  bin, faint while empty, showing its words once written (cut by its width, rolling, VIS-10); WHEN it
+  is tapped THEN the actions row itself is the field, the row's own height. Changes: PAT-13's «held to
+  the drop-down» and «a hold types» (§241 (e)); VIS-85 «else drop-down» and `Field` `grows`; PAT-108
+  «its nota a band». Today: not built (step 5); drawn only.
+
+## To write after his word on the second sheet
+- R6's other door for a tile's «cos'è» (W-131) · R8 «↺» (VIS-86, W-129 (14)) · the mark on the gym's
+  serie, the dock's chips and a name.
+
+## To write after his pick (steps 4b, 4c)
+- R10 the clock (VIS-86, VIS-60) and the hours model (model.md).

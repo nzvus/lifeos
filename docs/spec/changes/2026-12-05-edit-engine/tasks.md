@@ -9,7 +9,7 @@
    gallery before and during (R1, R2), baseline `e2e/edit-baseline.json` (3 cases a width); the nota's sample in the gallery (`#nota`).
    Places: (a) the gallery's 11 editors; not reached there: the clock, the dock's «Modifica», a page that scrolls; (b) —; (c) nothing leaves his screen.
 4. [ ] Step 4a: the edit families (6–8, each mark · gesture · changing · save, in ≥ 3 places) → his pick.
-   Drawn 5 Dec, his pick due (Q-391…Q-393). Places: (a) seven families A–G × the pesata (number, nota), the Cipolla («Gruppo»), the colazione (porzioni), 360 and 320; not drawn: the gym's serie, the dock, a name, «↺»; (b) the proposal's critic pass; (c) nothing leaves his screen.
+   Picked 5 Dec (Q-391 (B), Q-392 (a), Q-393 (a), his «yc»); the second sheet («↺», a name, the dock) drawn, Q-394, Q-395 due. Places: (a) seven families A–G × the pesata (number, nota), the Cipolla («Gruppo»), the colazione (porzioni), 360 and 320; not drawn: the gym's serie, the dock, a name, «↺»; (b) the proposal's critic pass; (c) nothing leaves his screen.
 5. [ ] Step 4b: the clock's families in ≥ 3 places → his pick.
 6. [ ] Step 4c: the hours engine (his export per type, `deep-research`, the model drawn on one of his days) → his pick.
 7. [ ] Step 5: kit `Editable` and its editors, every place moved; `edit-baseline.json` to empty.

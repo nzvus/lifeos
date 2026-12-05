@@ -1,6 +1,6 @@
 # Change 2026-12-05-edit-engine — every edit in a tile, the clock inside it (macro session 12)
 
-**Status:** a study (Q-390 (a), his «yc» 5 Dec; Q-389 (a) folded in). The plan revised 5 Dec; steps 1–3 done (below, `delta.md`, `e2e/edit.spec.ts`); step 4a drawn 5 Dec (below): his pick is due (Q-391, Q-392, Q-393). Nothing built before his pick on a sheet (step 5).
+**Status:** a study (Q-390 (a), his «yc» 5 Dec; Q-389 (a) folded in). The plan revised 5 Dec; steps 1–3 done (below, `delta.md`, `e2e/edit.spec.ts`); step 4a picked 5 Dec: Q-391 (B), Q-392 (a), Q-393 (a) by his «yc»; its second sheet drawn, his word due (Q-394, Q-395). Nothing built before his pick on a sheet (step 5).
 **Zoom:** Z2 (patterns: PAT-13 Modifica and the editors) and Z3 (kit pieces); the hours engine
 (step 4) a model, Z5. **ORCA cells:** the action «modifica» on every object's attributes — which
 cells, at step 2. **Premises checked:** «the nota is used mostly at the gym» — his export of 5 Dec,
@@ -162,3 +162,24 @@ live sessione locally rewrites its end (step 1's slip); the dock's chips; a name
 same on a drawn tile, a plain one and a stepper; while changing it is the tile's own edge in the tile's own
 colour (R3 «il design della tile»), and it takes no look that already means something (A, E, F reuse the
 «cos'è» rim). Second: D's lit tile as the changing look on B's mark, if he wants it louder.
+
+## Step 4a, his pick and the second sheet (5 Dec; `LIFEOS/review/2026-12-05/families2/`: `second.mjs`, `page.py`, `index.html`, `measures-*.txt`)
+**His «yc», 5 Dec** on the three questions shown with their picks: Q-391 (B) La cella, Q-392 (a), Q-393 (a) —
+written as PAT-13's addition in `delta.md`. It covers what the first sheet drew (design.md 3); what it left
+out is drawn here with B, on the Elenco's Cipolla and his 28 Nov, 360 and 320:
+- **«↺» (R8)** → Q-394: (a) the tile's name line reads «↺ 3,6 g» while the value is changed · (b) the emptied
+  field shows the advised value faint. Box 683 → 683, tile 86 → 86 px in both (the width locked, as the build must).
+- **A name (R6)** → Q-395: a head's tap opens its box (PAT-12), so (a) the name keeps its hold, or (b) a pencil
+  key in the open box's actions row (four keys 71 px at 360, 61 at 320); the field has the tile's own edge, no
+  rim of its own (today: a 1 px 60 % inset rim, measured), box 56 → 56.
+- **The dock's passi** (decided under W-123, shown only): the chip adds, a count tile with the corner types the
+  total (53 × 32 drawn, touched at 44); the dock 49 → 49. Built with Q-385 (a)'s redo. Seen: at 320 the water's
+  chip leaves the view until the row is slid.
+**Found:** a tap on a number's tile does nothing today (the pesata's Peso: no text changes, box 264 → 264), so
+R6's tap takes nothing away there; a choice keeps its «cos'è» on the hold (W-124); the gym's serie swaps (a tap
+types, the «cos'è» moves: W-131's study). **Not drawn:** the gym's serie — the stepper of the first sheet's
+porzioni; photographed on a local sessione made for it when its slice is built, shown before it merges.
+**Critic pass:** (1) (a)'s «↺» hides the tile's name while typing — named in Q-394; (2) fixed: the name's edge
+drawn square over the voto chip; (3) fixed: the dock's count tile took the chip's «on» look; (4) the held
+name's text starts at the field's edge, its first letter cut at 320 — today's own, fixed at the build by the
+field's padding; (5) a tile whose width was not locked shrank 86 → 52 px with «↺» — the build locks it (R1).
