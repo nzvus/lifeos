@@ -17,6 +17,8 @@
  */
 import type { CSSProperties, ReactNode } from "react";
 import { StepTiles, type DockStepTile } from "./Dock";
+import { Glyph } from "./Glyph";
+import type { GlyphOf } from "./glyph";
 
 export type LivePart = {
   key: string;
@@ -41,27 +43,28 @@ export function LiveStrip({
   /** The strip's name for a screen reader («La sessione»). */
   label: string;
   /** How far, in words: its name above («serie»), its value («10 di 27»). */
-  count: { label: string; shown: string };
+  /** None: the head names the thing itself (W-116, `LiveHead` `name`). */
+  count?: { label: string; shown: string } | undefined;
   parts: readonly LivePart[];
   /** The way out («Finisci»); none once it is over. */
-  out?: { label: string; onClick: () => void };
+  out?: { label: string; onClick: () => void; icon?: GlyphOf };
   /** Under the segments: the part of now by name, in its colour (so the colours explain
    * themselves, one at a time), and the time left as written («≈ 13 min»). */
   note?: { hue?: string; name: string; left?: string };
 }) {
   return (
     <div className="k-livestrip" role="group" aria-label={label}>
-      <span className="k-livecount">
-        <span className="k-factlabel">{count.label}</span>
-        <span className="k-factv">{count.shown}</span>
-      </span>
+      {count && (
+        <span className="k-livecount">
+          <span className="k-factlabel">{count.label}</span>
+          <span className="k-factv">{count.shown}</span>
+        </span>
+      )}
       <span
         className={"k-liveadv" + (note ? " noted" : "")}
         role="img"
         aria-label={
-          count.label +
-          " " +
-          count.shown +
+          (count ? count.label + " " + count.shown : label) +
           (note ? ", " + note.name + (note.left ? ", " + note.left : "") : "")
         }
       >
@@ -93,8 +96,14 @@ export function LiveStrip({
         )}
       </span>
       {out && (
-        <button type="button" className="k-btn act" onClick={out.onClick}>
-          {out.label}
+        <button
+          type="button"
+          className={"k-btn act" + (out.icon ? " k-liveout" : "")}
+          onClick={out.onClick}
+          {...(out.icon ? { "aria-label": out.label, title: out.label } : {})}
+        >
+          {/* the way out as its icon alone, set apart (W-115: «una icona di salvataggio») */}
+          {out.icon ? <Glyph of={out.icon} size="m" /> : out.label}
         </button>
       )}
     </div>

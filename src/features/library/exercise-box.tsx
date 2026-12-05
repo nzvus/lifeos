@@ -14,7 +14,6 @@ import {
   type BoxEntry,
   type Fact,
   type PlanAction,
-  type TrendData,
   SHUT_ROW,
 } from "@lifeos/kit";
 import { useEffect, useState } from "react";
@@ -28,32 +27,13 @@ import {
   training,
 } from "@/i18n/training";
 import { food as foodWords } from "@/i18n/food";
+import { trendData as trendOf } from "@/features/training/exercise-trend";
 import type { LibraryRow } from "./library";
 
 type Exercise = NonNullable<LibraryRow["exercise"]>;
 type Value = string | number | boolean | null;
 type Save = (key: string, value: Value) => Promise<string | null>;
 const B = training.exercise.box;
-
-/** Its time chart's data with its words (VIS-115): Forza · Volume (dashed) · Voto; its icon the
- * esercizio's own (Q-250 (a)). */
-function trendOf(
-  t: NonNullable<ExerciseView["trend"]>,
-  glyph: TrendData["glyph"],
-): TrendData {
-  const w = B.chart;
-  return {
-    days: t.days,
-    lines: [
-      { key: "forza", name: w.forza, values: t.forza },
-      { key: "volume", name: w.volume, values: t.volume, dashed: true },
-      { key: "voto", name: w.voto, values: t.voto },
-    ],
-    windows: [7, 30, 90],
-    words: { window: w.window, chart: w.name },
-    glyph,
-  };
-}
 
 const options = (w: Record<string, string>) =>
   Object.entries(w).map(([value, label]) => ({ value, label }));
@@ -74,6 +54,10 @@ export function exerciseFacts(x: NonNullable<Exercise["set"]>, save?: Save): Fac
     key,
     label: W[key],
     shown: x[key] ? head(words[x[key]!] ?? x[key]!) : "—",
+    // a tap says what it is and what it changes, as a cibo's gruppo (Q-375 (a), PAT-112)
+    ...(x[key]
+      ? { about: { of: key + ":" + x[key], title: head(words[x[key]!] ?? x[key]!) } }
+      : {}),
     ...(save
       ? {
           choose: {
@@ -98,9 +82,10 @@ export function exerciseFacts(x: NonNullable<Exercise["set"]>, save?: Save): Fac
     choice("equipment", EQUIPMENT_WORDS),
     choice("sides", SIDES_WORDS),
     ...muscles.map((m, i) => ({
-      key: "m:" + m,
+      key: "m:" + m.key,
       label: i === 0 ? B.muscle : B.also,
-      shown: m,
+      shown: m.word,
+      about: { of: "muscle:" + m.key, title: m.word },
     })),
     num("loadStepKg", "kg"),
     num("restS", "s"),

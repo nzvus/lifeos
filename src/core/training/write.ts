@@ -292,6 +292,34 @@ export async function removeSet(
   return gone.length > 0;
 }
 
+/** How many serie he does today of a session's exercise (1–10, Q-379 (a)); null: the proposed ones. */
+export async function setExerciseSets(
+  db: Db,
+  owner: Owner,
+  exerciseEntryId: string,
+  value: number | null,
+): Promise<boolean> {
+  const x = await liveEntry(db, owner, exerciseEntryId, "session_exercise");
+  if (!x) return false;
+  if (value === null) {
+    await db
+      .delete(entryValues)
+      .where(
+        and(
+          ownedBy(entryValues, owner),
+          eq(entryValues.entryId, exerciseEntryId),
+          eq(entryValues.field, "sets"),
+        ),
+      );
+    return true;
+  }
+  if (!Number.isInteger(value) || value < 1 || value > 10) return false;
+  await db.transaction((tx) =>
+    setValue(tx, owner, exerciseEntryId, "sets", String(value)),
+  );
+  return true;
+}
+
 /** How ready the person feels at the start (1–5), on the session; null clears it. */
 export async function setReadiness(
   db: Db,

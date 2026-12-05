@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_TIMING } from "@/core/engines/training";
 import { adviseExercise } from "@/core/training";
 import type { HistorySession, HistorySet } from "@/core/training/history";
-import { exerciseVoti, pastProgressions, sessionTrend } from "./session-score";
+import {
+  exerciseVoti,
+  pastProgressions,
+  scoredExercise,
+  sessionTrend,
+} from "./session-score";
 
 const set = (reps: number, kg: string): HistorySet => ({
   reps,
@@ -111,5 +116,38 @@ describe("sessionTrend (VIS-115; Q-182 (a))", () => {
     expect(
       sessionTrend({ byExercise: new Map(), past }, "legs", advise, {} as never, now),
     ).toBeNull();
+  });
+});
+
+describe("the serie he set for today (Q-379 (a), PAT-63)", () => {
+  const three = [9, 10, 11].map((reps) => ({ reps, loadKg: "30", durationS: null }));
+  const a = {
+    proposed: three,
+    role: "compound",
+    restS: 90,
+    afterPairS: null,
+  } as unknown as Parameters<typeof scoredExercise>[1];
+  const item = (values: Record<string, string>, done: number) =>
+    ({
+      values,
+      sets: Array.from({ length: done }, () => ({
+        reps: 10,
+        loadKg: "30",
+        warmup: false,
+        rir: null,
+        side: null,
+        startedAt: null,
+        endedAt: null,
+      })),
+    }) as unknown as Parameters<typeof scoredExercise>[0];
+  it("the voto counts against his count, not the proposed one", () => {
+    expect(scoredExercise(item({ sets: "2" }, 2), a, false).proposed).toHaveLength(2);
+    expect(scoredExercise(item({ sets: "4" }, 0), a, false).proposed).toHaveLength(4);
+    expect(scoredExercise(item({}, 0), a, false).proposed).toHaveLength(3);
+  });
+  it("his count wins over a tired day's one fewer; never under what is done", () => {
+    expect(scoredExercise(item({ sets: "3" }, 0), a, true).proposed).toHaveLength(3);
+    expect(scoredExercise(item({}, 0), a, true).proposed).toHaveLength(2);
+    expect(scoredExercise(item({ sets: "1" }, 2), a, false).proposed).toHaveLength(2);
   });
 });

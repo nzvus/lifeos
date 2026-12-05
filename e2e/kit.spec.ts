@@ -2,6 +2,11 @@
 // compared with the committed images. A changed piece shows here before it reaches a screen.
 import { expect, test } from "@playwright/test";
 
+// A line too long for its tile rolls by script (`RollText`, W-114), which Playwright's own
+// animation stop does not reach: the photos are taken with reduced motion, where it stays still
+// with its «…» — else a photo catches it mid-roll (5 Dec, `kin` and `pasto-box`).
+test.use({ reducedMotion: "reduce" });
+
 const SECTIONS = [
   "cerca",
   "bilancio",
@@ -46,6 +51,8 @@ const SECTIONS = [
   "dock",
   // a live activity's control (PAT-63, his §16): the strip, the foot in each state, the clock key
   "live",
+  // the live screen of round K (PAT-63, W-111…W-113): head, chips, the two views, the foot
+  "dal-vivo",
   // the four macros as ring tiles (W-46, VIS-50): kinds, a part picked, no zones by foods
   "anelli",
   "banda",

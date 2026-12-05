@@ -13,11 +13,11 @@
 import {
   createContext,
   useContext,
-  useEffect,
-  useRef,
   useState,
   type CSSProperties,
+  type ReactNode,
 } from "react";
+import { CubeKeys } from "./CubeKeys";
 import { curve } from "./curve";
 import { F } from "./format";
 import type { HeatLevel } from "./nutrient-rows";
@@ -185,6 +185,21 @@ export type CubeHands = {
    * key and the set's place among its sets, done and to do.
    */
   mark?: { part: string; index: number };
+  /**
+   * A live activity (PAT-63, his W-101 «dovrebbero stare in alto e… più evidenziate», Q-363 (a)):
+   * the parts' row first, over the cuts, each chip with its done share as a line in its colour
+   * (the strip's segments said it before: once, rule 03), and its own verbs.
+   */
+  live?: {
+    /** Each part's done share (0–1), by key. */
+    shares: Record<string, number>;
+    /** The add, at the row's head (VIS-110: never at a list's end). */
+    add?: { label: string; onClick: () => void };
+    /** A chip held (Q-364 (a)): its verbs then take the row's place, given as `held`. */
+    onHold?: (key: string) => void;
+    /** The verbs of the held chip, in place of the row (rule 05: no pop-up). */
+    held?: ReactNode;
+  };
 };
 
 /** The run lit from its key (W-54 (3), his 2 Dec «cliccabili per evidenziare tutto sui grafici»):
@@ -196,7 +211,14 @@ const RunLit = createContext<{ lit: RunKind | null; set: (k: RunKind) => void }>
   set: () => {},
 });
 
-export function Cube({ d, start, onPick, onSet, mark }: { d: CubeData } & CubeHands) {
+export function Cube({
+  d,
+  start,
+  onPick,
+  onSet,
+  mark,
+  live,
+}: { d: CubeData } & CubeHands) {
   const [run, setRun] = useState<RunKind | null>(null);
   const [cut, setCut] = useState<Cut>(() => (start ? "sets" : firstCut(d)));
   const [lit, setLit] = useState<string | null>(start ?? null);
@@ -212,27 +234,27 @@ export function Cube({ d, start, onPick, onSet, mark }: { d: CubeData } & CubeHa
   };
   const on = (p: CubePart) => lit === null || lit === p.key;
   const picked = d.parts.find((p) => p.key === lit);
-  // the legend follows the pick: its chip is brought into view, the page never moved
-  const legend = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const row = legend.current;
-    const key = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (row && key)
-      row.scrollLeft =
-        key.offsetLeft - row.offsetLeft - (row.clientWidth - key.offsetWidth) / 2;
-  }, [lit]);
   // one part (an esercizio's box): «Per esercizio» would say nothing new; a time chart under
   // it: «Nel tempo» would repeat it (rule 03, PAT-106); one cut left: no chips at all
   const cuts = CUTS.filter(
     (c) => (c !== "parts" || d.parts.length > 1) && (c !== "time" || !d.trend),
+  );
+  const keys = d.parts.length > 1 && (
+    <CubeKeys parts={d.parts} lit={lit} pick={pick} {...(live ? { live } : {})} />
   );
   const cube = (
     <RunLit.Provider
       value={{ lit: run, set: (k) => setRun((x) => (x === k ? null : k)) }}
     >
       <div
-        className={"k-cube" + (picked || grp ? " zoom" : "") + (run ? " run-" + run : "")}
+        className={
+          "k-cube" +
+          (picked || grp ? " zoom" : "") +
+          (run ? " run-" + run : "") +
+          (live ? " live" : "")
+        }
       >
+        {live && keys}
         {cuts.length > 1 && (
           <div className="k-hrow k-cubecuts" role="group">
             {cuts.map((c) => (
@@ -265,23 +287,9 @@ export function Cube({ d, start, onPick, onSet, mark }: { d: CubeData } & CubeHa
           {cut === "time" && <Time d={d} lit={picked} grp={grp} pickGroup={pickGroup} />}
         </div>
         {/* the legend is the parts themselves, in their colours: a tap zooms onto one; with one
-          part (an esercizio's box) it is the box's own title, so none */}
-        {d.parts.length > 1 && (
-          <div className="k-hrow k-cubelegend" role="group" ref={legend}>
-            {d.parts.map((p) => (
-              <button
-                key={p.key}
-                type="button"
-                className={"k-cubekey" + hue(p.hue)}
-                aria-pressed={lit === p.key}
-                onClick={() => pick(p.key)}
-              >
-                <i aria-hidden="true" />
-                {p.name}
-              </button>
-            ))}
-          </div>
-        )}
+          part (an esercizio's box) it is the box's own title, so none; a live activity has it
+          first */}
+        {!live && keys}
       </div>
     </RunLit.Provider>
   );

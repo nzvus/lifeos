@@ -95,6 +95,8 @@ export const FIELDS: Record<string, string> = {
   muscleGroups: "Muscoli",
   position: "Posizione",
   restS: "Recupero",
+  // the serie he set for today on a session's esercizio (Q-379 (a))
+  sets: "Serie",
   bedAt: "A letto",
   wakeAt: "Sveglia",
   packages: "Confezioni",

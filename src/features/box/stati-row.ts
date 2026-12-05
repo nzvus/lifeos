@@ -22,6 +22,9 @@ import {
   type Touched,
 } from "@/core/food/states";
 
+/** A stato changes the cibo's values, which every criterion of the Pasto reads: its «?» (W-116). */
+const STATI_HOW = "/oggi/andamento/come-valutiamo?modello=food";
+
 /** A cibo's stati on the day: the start as bought (data, no tile: W-84) and those that apply. */
 export type StatiOf = {
   start: Start;
@@ -139,6 +142,7 @@ export function statiTiles(
       touches: tileTouches(o),
       ...(voto !== undefined ? { voto } : {}),
       about: {
+        how: STATI_HOW,
         what: w.what[drawing],
         touches: changesOf(o),
         ...(o.source ? { source: o.source } : {}),
@@ -274,6 +278,7 @@ export function keepingTiles(
         }),
         off: true,
         about: {
+          how: STATI_HOW,
           what: keeps ? w.first.conservazione : w.first.cottura,
           touches: "",
         },
@@ -293,6 +298,7 @@ export function keepingTiles(
       ...(voto !== undefined ? { voto } : {}),
       // the righe first: the «cos'è» shows one line until tapped (design.md 6, stato §29)
       about: {
+        how: STATI_HOW,
         what:
           w.onLines(reached.map((l) => l.label)) +
           " " +

@@ -49,7 +49,7 @@ export function advance(
   };
 }
 
-type Ramp = readonly { reps: number; loadKg: string }[];
+export type Ramp = readonly { reps: number; loadKg: string }[];
 
 /**
  * The ramps he can step through (Q-112 (a): one warm-up at a time), shortest first, one per
@@ -90,6 +90,12 @@ export function keyClock(
 ): { clock?: string; share: number } {
   if (phase.kind === "set") return { clock: clock(elapsedS), share: 1 };
   if (phase.kind === "idle") return { share: 1 };
+  // the setup counts down to «via» and fills as it goes (TR-62)
+  if (phase.kind === "setup")
+    return {
+      clock: clock(Math.max(0, phase.seconds - elapsedS)),
+      share: Math.min(1, elapsedS / Math.max(1, phase.seconds)),
+    };
   return elapsedS > phase.seconds
     ? { clock: "+" + clock(elapsedS - phase.seconds), share: 1 }
     : {
@@ -102,7 +108,7 @@ export function keyClock(
  * colour while a serie runs, green (none) when a tap starts — before a serie, and from the
  * instant the pausa is over. */
 export function keyTone(phase: Phase, elapsedS: number): "wait" | "work" | undefined {
-  if (phase.kind === "set") return "work";
+  if (phase.kind === "set" || phase.kind === "setup") return "work";
   return phase.kind === "rest" && elapsedS <= phase.seconds ? "wait" : undefined;
 }
 
@@ -119,6 +125,47 @@ export function withLast(
     kg: last.loadKg === null ? null : F.n(Number(last.loadKg) / (perDb ? 2 : 1), 1),
   };
   return steps.map((s) => (was[s.key] ? { ...s, was: was[s.key]! } : s));
+}
+
+/**
+ * TR-62 (his W-105, 5 Dec: «quando finisce la pausa premo parti e c'è qualche secondo iniziale
+ * per settarmi… che in realtà mi conta anche alla fine della serie»): the setup over, the serie
+ * runs from its end; the instant it ended, or null while it still counts.
+ */
+export function setupEnd(phase: Phase, now: number): number | null {
+  if (phase.kind !== "setup") return null;
+  const end = phase.from + phase.seconds * 1000;
+  return now >= end ? end : null;
+}
+
+/** An instant (epoch ms) as the hour on his clock, «07:12» (W-105: a past serie by its hour). */
+export function hourOf(ms: number): string {
+  const d = new Date(ms);
+  return F.time(d.getHours() * 60 + d.getMinutes());
+}
+
+/** A serie's stored end (TR-62): his tap less the setup's seconds — the time to reach the phone
+ * — never before a second after its start. */
+export function serieEnd(tap: number, setupS: number, startedAt: number | null): number {
+  const end = tap - setupS * 1000;
+  return startedAt === null ? end : Math.max(startedAt + 1000, end);
+}
+
+const SETUP_MAX_S = 60;
+
+/** The setup's length as a step tile while it runs (TR-62): a second a tap, 0 … 60 s. */
+export function setupTile(setupS: number, put: (setupS: number) => void): DockStepTile {
+  return {
+    key: "setup",
+    label: W.setup,
+    shown: F.num(setupS, "s"),
+    ...(setupS > 0
+      ? { less: { aria: W.setupLess, onClick: () => put(setupS - 1) } }
+      : {}),
+    ...(setupS < SETUP_MAX_S
+      ? { more: { aria: W.setupMore, onClick: () => put(setupS + 1) } }
+      : {}),
+  };
 }
 
 export const REST_STEP_S = 15;

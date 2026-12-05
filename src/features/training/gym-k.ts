@@ -1,0 +1,203 @@
+/**
+ * Round K's data (PAT-63; his W-107…W-113, 5 Dec): what the live screen's kit pieces draw, read
+ * from the live cube and the esercizi. Pure.
+ * - Each serie done is judged against its plan, each pausa against the esercizio's (W-108 (6)):
+ *   the round's rules, kept here as constants (Claude's, 5 Dec; undo: change `JUDGE`).
+ * - The muscles' week is never red while the week runs (FD-34): in its range green, over it
+ *   yellow, under it grey with today's planned serie hatched after it.
+ */
+import {
+  F,
+  type CubeData,
+  type CubeSet,
+  type Judged,
+  type LiveBar,
+  type LiveChip,
+} from "@lifeos/kit";
+import { training } from "@/i18n/training";
+
+const W = training.gym;
+
+/** A serie: reps met → good, one short → fair, more → bad. A pausa: within 20 % of the planned
+ * one good, within 40 % fair, else bad. A tonnage against the last time's: as much → good, 90 %
+ * → fair, less → bad. */
+export const JUDGE = {
+  repsShort: 1,
+  restGood: 0.2,
+  restFair: 0.4,
+  tonFair: 0.9,
+} as const;
+
+export function serieJudged(
+  reps: number | null | undefined,
+  plan: number | null | undefined,
+): Judged | undefined {
+  if (reps == null || plan == null) return undefined;
+  return reps >= plan ? "good" : reps >= plan - JUDGE.repsShort ? "fair" : "bad";
+}
+
+export function restJudged(restS: number, planS: number): Judged {
+  const r = Math.abs(restS / Math.max(planS, 1) - 1);
+  return r <= JUDGE.restGood ? "good" : r <= JUDGE.restFair ? "fair" : "bad";
+}
+
+export function tonJudged(done: number, was: number): Judged | undefined {
+  if (done <= 0 || was <= 0) return undefined;
+  return done >= was ? "good" : done >= JUDGE.tonFair * was ? "fair" : "bad";
+}
+
+/** A set's height: its load, else its reps (a bare one), else its work. */
+const size = (s: CubeSet | undefined) => {
+  if (!s) return 0;
+  const kg = Number(String(s.load ?? "").replace(",", "."));
+  return kg > 0 ? kg : (s.reps ?? s.work);
+};
+const tons = (xs: readonly CubeSet[]) =>
+  xs.reduce((a, x) => a + (x.warmup || x.planned ? 0 : x.work), 0) / 1000;
+
+type Part = CubeData["parts"][number];
+
+/** A part's columns as the cube draws them (PAT-106): its sets (done, or warm-ups and a «Rifai»
+ * to do), then its planned working serie past them, each with the plan and the last time beside. */
+export function columns(p: Part) {
+  const extra = p.plan
+    .slice(p.sets.length)
+    .filter((x) => !x.warmup && x.work > 0)
+    .map((x) => ({ ...x, planned: true }));
+  return [...p.sets, ...extra].map((s, i) => ({
+    s,
+    plan: i < p.sets.length ? p.plan[i] : s,
+    last: p.last[i]?.work || p.last[i]?.load ? p.last[i] : undefined,
+  }));
+}
+
+/** The marks of an esercizio's chip: a warm-up small, a done serie in its judged colour. */
+export function chipMarks(p: Part) {
+  return columns(p).map(({ s, plan }) => ({
+    ...(s.warmup ? { warmup: true } : {}),
+    ...(s.planned
+      ? {}
+      : { done: s.warmup ? (true as const) : (serieJudged(s.reps, plan?.reps) ?? true) }),
+  }));
+}
+
+/** The esercizi's row: each chip its name, its colour, its marks; a skipped one off. */
+export function liveChips(
+  cube: CubeData,
+  exercises: readonly { skipped: boolean }[],
+): LiveChip[] {
+  return cube.parts.map((q, i) => ({
+    key: q.key,
+    name: q.name,
+    ...(q.hue ? { hue: q.hue } : {}),
+    marks: chipMarks(q),
+    ...(exercises[i]?.skipped ? { off: true } : {}),
+  }));
+}
+
+/** The lit esercizio's serie as bars, each with the pausa before it. */
+export function serieBars(
+  p: Part,
+  /** The pausa planned after a working serie and after a warm-up. */
+  rest: { work: number; warm: number },
+): LiveBar[] {
+  const cols = columns(p);
+  const warm = cols.filter((c) => c.s.warmup).length;
+  const work = cols.length - warm;
+  const top = Math.max(...cols.map((c) => Math.max(size(c.s), size(c.last))), 1) * 1.12;
+  const planRest = (i: number) => (cols[i - 1]?.s.warmup ? rest.warm : rest.work);
+  // a pausa against twice the longest planned one: a long break fills its block, never
+  // squashing the others (TR-18 flags a break over 3 × the planned)
+  const gapTop = 2 * Math.max(...cols.map((_, i) => (i ? planRest(i) : 0)), 60);
+  let w = 0;
+  let k = 0;
+  return cols.map(({ s, plan, last }, i) => {
+    const done = !s.planned;
+    const r = done && s.restS != null ? s.restS : null;
+    const gapS = r ?? planRest(i);
+    const j = done && !s.warmup ? serieJudged(s.reps, plan?.reps) : undefined;
+    const nth = s.warmup ? W.warm(++w, warm) : W.set(++k, work);
+    return {
+      ...(s.load ? { top: s.load } : {}),
+      ...(s.reps != null ? { foot: String(s.reps) } : {}),
+      size: size(s) / top,
+      ...(last ? { last: size(last) / top } : {}),
+      done,
+      ...(j ? { judged: j } : {}),
+      ...(s.warmup ? { warmup: true } : {}),
+      ...(i > 0
+        ? {
+            gap: {
+              size: Math.min(gapS / gapTop, 1),
+              shown: F.n(Math.round(gapS / 6) / 10, 1) + W.minutes,
+              done: r !== null,
+              ...(r !== null ? { judged: restJudged(r, planRest(i)) } : {}),
+            },
+          }
+        : {}),
+      aria: nth + ": " + s.label + (done ? "" : ", " + W.toDo),
+    };
+  });
+}
+
+/** The sessione view's three blocks (W-112, W-113). */
+export function sessionView(cube: CubeData) {
+  const hueOf = new Map(cube.parts.map((p) => [p.key, p.hue]));
+  // today's column read live: what is done now
+  const todayWork = cube.parts.reduce((a, p) => a + tons(p.sets) * 1000, 0);
+  const ss = cube.sessions
+    .slice(-10)
+    .map((s) => (s.today ? { ...s, work: Math.max(s.work, todayWork) } : s));
+  const top = Math.max(...ss.map((s) => s.work), 1);
+  const cols = ss.map((s) => {
+    const parts = Object.entries(s.parts ?? {}).filter(([, w]) => w > 0);
+    const all = parts.reduce((a, [, w]) => a + w, 0) || 1;
+    return {
+      size: s.work / top,
+      ...(s.today ? { now: true } : {}),
+      parts: parts.map(([k, w]) => ({
+        ...(hueOf.get(k) ? { hue: hueOf.get(k)! } : {}),
+        share: w / all,
+      })),
+    };
+  });
+  const before = ss.filter((s) => !s.today).at(-1)?.work ?? 0;
+  // the muscles this sessione trains, then the others
+  const mine = new Set(cube.parts.map((p) => p.groups[0]));
+  const planned = (g: string) =>
+    cube.parts
+      .filter((p) => p.groups[0] === g)
+      .reduce(
+        (a, p) => a + columns(p).filter(({ s }) => s.planned && !s.warmup).length,
+        0,
+      );
+  const groups = [...cube.groups]
+    .sort((a, b) => Number(mine.has(b.name)) - Number(mine.has(a.name)))
+    // four rows fit his phone's card (W-113's critic, 360 × 649)
+    .slice(0, 4);
+  const gtop =
+    Math.max(...groups.map((g) => Math.max(g.sets + planned(g.name), g.band[1])), 1) *
+    1.05;
+  const rows = groups.map((g) => {
+    const j: Judged | undefined =
+      g.sets > g.band[1] ? "fair" : g.sets >= g.band[0] ? "good" : undefined;
+    return {
+      key: g.name,
+      name: g.name,
+      ...(g.hue ? { hue: g.hue } : {}),
+      value: g.sets,
+      plan: planned(g.name),
+      band: g.band,
+      top: gtop,
+      ...(j ? { judged: j } : {}),
+    };
+  });
+  const tiles = cube.parts.slice(0, 8).map((p) => {
+    const done = tons(p.sets);
+    const plan = tons(columns(p).map(({ s }) => ({ ...s, planned: false })));
+    const was = tons(p.last);
+    const j = tonJudged(done, was);
+    return { key: p.key, part: p, done, plan, was, ...(j ? { judged: j } : {}) };
+  });
+  return { cols, before: before / 1000, rows, tiles };
+}

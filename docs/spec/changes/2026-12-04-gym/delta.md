@@ -45,6 +45,129 @@
   setup is the **last seconds of the pausa**, not added after it: WHEN the pausa reaches its length
   − setup THEN a buzz «in posizione»; WHEN it reaches its length THEN a buzz «via» and the serie's
   clock starts (or at his tap, if earlier). The pausa he steps is the whole gap.
+- **TR-62, round 3** [his W-105, 5 Dec, his own words over Q-355 (a): «quando finisce la pausa
+  premo parti e c'è qualche secondo iniziale per settarmi… che in realtà mi conta anche alla fine
+  della serie per poter cliccare fine serie»]: WHEN the pausa is over THEN the key says «Parti»;
+  WHEN he taps it THEN the esercizio's setup counts down (5 s where he set none, − / + kept for
+  that esercizio), one buzz «via», and the serie's clock starts. WHEN he taps «Serie fatta» THEN the
+  serie's stored end is the tap minus the same setup seconds (the time to reach the phone), never
+  before its start. Round 2's «setup inside the pausa's last seconds» goes. Undo: this line.
+  — Built 5 Dec: `gym-control.ts` `setupEnd`, `serieEnd`, `setupTile` (tests cite TR-62); `Gym.tsx` the
+  `setup` phase («Via» and its countdown, the tile in place of the pausa's), the pausa counted from the
+  stored end; `tickSet` `endedAt`; `setupGym`. Seen on the local app: «Via 0:04» → 6 s → «Serie fatta».
+- **VIS-41, the open box** [Q-366 (a), his «yc» 5 Dec on the photos `LIFEOS/review/2026-12-05/glow/`
+  B, W-106]: an open box of **every** type has one soft halo of its hue under it (`0 6px 18px -12px`,
+  35 %), kept by the silhouettes' own rims (cibo's rims append it); the live gym has none (it is no
+  box, W-105). — Built 5 Dec: `kit.css` `.k-box` `--halo`, `.k-box.is-open`, the four food rims.
+- **PAT-63, the live screen, round 3** [W-105, his «ok» on Q-363 (a), Q-364 (a), Q-365 (a), 5 Dec;
+  the usability study `LIFEOS/review/2026-12-05/usability/`]: **one level** — the sessione's box draws
+  no frame, halo, ground, drawing or head on the live page, nor the section its panel (the strip
+  says the name and the time); **the esercizi's row on top** of the cube, the add (＋) at its head,
+  each chip with its done share as a line in its muscle's colour — the strip's segments go (said
+  once, rule 03); **a chip held** (½ s) shows its verbs in the row's place — Cambia · Salta ·
+  Dopo · Chiudi — and the foot keeps the ramp and the trash; **RIR** asked in every working serie's
+  pausa; **a past serie lit** says its hour on the key («Fatto · 07:12»); the week's «da
+  aggiungere» only once the session is over. — Built 5 Dec: kit `CubeKeys` (`Cube` `live`), the
+  `.k-page:has(> .k-livefoot)` rules; `gym-row.tsx` `liveRow`, `gym-keys.ts` `chipVerbs`,
+  `gym-control.ts` `hourOf`; tests cite PAT-63, Q-363, Q-364. **Not yet:** «Sposta» (a reorder
+  needs a write), a pausa chart in the empty foot of the cube (W-105 «più grafici… sulle pause»),
+  the e1RM tile before the first working serie, warm-ups counted on the strip.
+- **PAT-63, the live screen, round K** [W-107…W-113, his «mi piace» on Q-373 (a), Q-370 (a) by
+  «yc», 5 Dec; photos `LIFEOS/review/2026-12-05/study/FK1-360.png`, `FK2-360.png`, `FK4-360.png`]:
+  replaces round 3's layout. **No box**: the whole screen (fixed, the nav hidden), four parts 6 px
+  apart. **The head**, 44 high: the row's own voto tile (the shut-row voto, his §234; 60 px, 48 at
+  ≤ 360), the strip («Pull · n di N», a segment per esercizio, the muscle of now and the time left),
+  «Finisci» as a tile; a tap on the voto takes it out of the head and opens it below, small (skyline
+  46 px), the card then keeping only the serie. **The esercizi's row**: the add at its head, each chip
+  its name over a mark per serie — a warm-up small, a done serie filled in its judged colour, one to
+  do a ring — on its muscle's colour, the lit one ringed, a skipped one faint and hatched; the row
+  fades at its edge; a chip held (½ s) shows its verbs in the row's place (Cambia · Salta · Dopo, the
+  ramp, the trash, Chiudi). **The card**, on the lit muscle's colour, two views a tap apart (two dots,
+  VIS-70): (1) the lit esercizio's serie as bars — done solid in its judged colour, to do outline +
+  hatch (VIS-22), the last time a grey bar beside (W-54 (4)) — with **the pausa before each as a
+  block**, judged too, the legend in three tiles, then the esercizio's time chart (VIS-115, Forza ·
+  Volume, 30 · 90 days); (2) the sessione in tiles (W-113): its scheda's sessions as stacked cells
+  (today live, ringed), the muscles' week (four rows: name · bar with its range and today's planned
+  hatched · «n+m»; never red while the week runs, FD-34), the esercizi's tonnage against the last
+  time. **The foot**: one-line tiles, − and + round at the ends, icon · number · word in the middle;
+  rip and kg on the muscle's colour, pausa and «in posizione» on the tile's; what is asked (RIR, how
+  he feels) takes the «in posizione» tile's place; the key 52 high under them, «Rifai» · «Togli» or
+  «Annulla» beside it only while they apply. **The judging rules** (Claude's, 5 Dec; undo: `gym-k.ts`
+  `JUDGE`): a serie against its plan (met · one short · more), a pausa against the planned one (±20 %
+  · ±40 % · more), a tonnage against the last time (as much · 90 % · less). — Built 5 Dec: kit
+  `LiveRun.tsx` (`LiveHead`, `LiveChips`, `LiveViews`, `LiveSerie`, `LiveKeys`, `LiveSteps`,
+  `BlockHead`, `StackCells`, `BandRows`, `PairTiles`), `hold-away.ts`, `StepEnds` `lead`/`word`,
+  `Voto` `onShut`; `GymK.tsx`, `gym-k.ts`, `GymDone.tsx` (the sessione over keeps its box: no round
+  drew it); `gym-row.tsx` gone (the chips replace it); tests cite PAT-63; gallery `#dal-vivo`. Seen on
+  the local app at 360 and 320 (`LIFEOS/review/2026-12-05/build/`). **Not yet:** the Voto line of the
+  time chart (needs each session's voto read on the page: reads), a short word per muscle (names cut
+  at 88 px), records as a mark on a bar, a «Pausa» line in the chart, what came before the session
+  (ATT-144) while live.
+- **PAT-63 round K, the foot and the way out** [W-115, his 5 Dec on the build's photos]: each foot tile
+  is − · its number big (display font) over its icon, centred and faint · +; no word in the tile. A tap
+  on the number opens its «cos'è» (PAT-112, the kit `AboutTile`) under the tiles, the tile ringed; a tap
+  again folds it; a hold types the number (the fact tiles' way, FactRow). RIR the same, its number as
+  big, without the dashed «editable» line. «Finisci» is the save icon alone, its tile in the key's
+  green (tint and rim), as wide as it is high. — Built 5 Dec: kit `StepEnds` `tap`/`on` (the `word`
+  gone), `LiveSteps` `about`, `LiveStrip` `out.icon`, icon `save` (device-floppy, `icons.json`);
+  texts `serie:reps`, `serie:load`, `serie:rir`, `field:session_exercise.restS`,
+  `field:exercise.setupS` in `i18n/about.ts` (the baseline 2 shorter); photos `build/sheet5.png`,
+  `e2crop.png`, `e5crop.png`; a hold typed 10 and saved, checked on the local app.
+- **PAT-63 round K, W-116** [his 5 Dec on the W-115 photos]: **the head** is the scheda's name alone in a
+  tile at the far left («Pull»), the voto to its right, then the strip (segments, the muscle of now, the
+  time left), then the save; «n di N» gone (the segments say how far). **The chips' dots** centred in
+  their tile. **The foot's numbers** see-through (72 %) over their icon (34 %). **What is asked is a step
+  tile like the others** — RIR (icon battery, 0 … 4, «4+» kept as the most), «come ti senti» (icon
+  mood-smile, 1 … 5): «—» until said, + gives the least, − from the least back to «—», a hold types;
+  a tile alone in its row takes the row. **The «+»** opens the app's one in-place search window (PAT-41,
+  `.k-findwin`, as «Aggiungi un ingrediente»): only esercizi, his most used first, each row its name
+  and its first two muscles; while it is open the card keeps only the serie (the voto open's rule).
+  **Every «cos'è» tile ends with its «?»** (InfoTile `why`, W-41's look) to the criterion of «Come
+  valutiamo» that reads it: an about text names it (`judged`), else its family's (a gruppo → Varietà, a
+  nutrient → Obiettivi del giorno); a stato → the Pasto's page. — Built 5 Dec: kit `LiveHead` `name`,
+  `LiveStrip` `count` optional, `LiveSteps` without `ask`, `AboutTile` and `StatoTiles` `how`; icon
+  `reserve` (battery-2); `gym-tiles.ts` `rirStep`, `readyStep`; texts `session:readiness`; the test «every
+  text has its «?»» (`about.test.ts`); gallery `scelta`, `dal-vivo`; photos `build/sheet6.png`,
+  `sheet7.png`, `g5crop.png`.
+- **PAT-63 round K, W-117** [his 5 Dec]: the head's name tile is **the save tile's mirror** (its rim,
+  tint and colour) at the other end, as wide as its name; **the lit esercizio's icon** large and faint
+  behind its serie (12 %); **the «+»** is the app's one add, `AddTile` (PAT-109) — the search in place,
+  each result the esercizio's own closed box (`ShutBox`: icon, name, its last session's voto), his most
+  used first — never `Find`'s plain rows; the time chart's **Voto line** drawn (each session's voto,
+  read as the Elenco reads it, `readExerciseJudged`). — Built 5 Dec: kit `LiveSerie` `icon`;
+  `GymK.tsx` `GymAdd`; the sessione page reads `readExerciseJudged`; photos `build/sheet8.png`. Its window leaves room for the boxes' rims (his «ai bordi»: they were cut at both sides; `h2edge.png`, 360 and 320).
+- **PAT-41, to change (W-117, his «va uniformato tutto»)**: every search a person sees is `AddTile`'s
+  (PAT-109: its results the caller's own closed boxes); `Find` stays only as the matcher (`find.ts`), its
+  rows go. Today 10 places still draw `Find`'s rows: MakeInPlace, MealIngredients, BlockComposer,
+  CycleComposer, FoodSearch, kit Composer, Capture, KinRows, MergeSheet, the gallery — the next
+  change's sweep (handoff).
+- **PAT-112, the «cos'è» everywhere (Q-375 (a), his «yc» 5 Dec night)**: a tile that shows a declared
+  thing opens its «cos'è» on a tap, a hold edits — one rule for the app. Written first: the esercizio's
+  21 movimenti, 17 muscoli, 5 attrezzi, 3 lati (`i18n/about.ts`, each family's «cosa tocca» from the code
+  that reads it; sources NSCA 2016, Gray's 2020); the Elenco's esercizio tiles ask them, as a cibo's
+  gruppo (muscles now carry their key beside the word). Baseline 150 → 104. Then the chart's parts
+  (family `chart`, 9 texts): the legend's three tiles (`LiveKeys` `about`), the trend's line keys (`Trend`
+  line `about`: the tap that shows a line alone says what it is), the second view's three heads
+  (`BlockHead` `about`); photos `counts/dsheet.png`. Next: the baseline area by area. Photo `LIFEOS/review/2026-12-05/about/A2-360.png`.
+- **PAT-63 round K, the foot's counts (Q-376 (a), his «yc» 5 Dec)**: while no serie runs, the lit
+  esercizio's **serie** (stack icon, «− 3 +»: + repeats the last one to do, − takes the last one to do,
+  never under those done) and, before its first serie, its **riscaldamento** (flame, only the ramp
+  lengths it has) are step tiles in the foot, in the place of «in posizione» (which shows while a serie
+  runs); the held chip's «+ / − Riscaldamento» go. Both held on the screen only, like the ramp before
+  (a reload gives the proposed ones back); the voto's «volume» still counts against the proposed serie →
+  Q-379. **Q-379 (a), his 5 Dec night:** the serie count is saved on the session's esercizio, field
+  `sets` (1–10) of the `session_exercise` kind — an `entry_values` row, **no migration**; `scoredExercise`
+  sizes the proposed serie by it (`sizeSets`, over a tired day's one fewer, never under those done), so
+  the screen and the voto's «volume» read the same count. Seen: kept after a reload (`counts/keep.mjs`);
+  the voto's change proven by tests only (a running sessione judges its current esercizio on the serie
+  reached). Photos `LIFEOS/review/2026-12-05/counts/` (C1 begun, C2 not begun at 320, C3 after + and +).
+- **VIS-10, changed (W-114 taken in W-117, his «scorre il testo perennemente in loop»)**: a line too
+  long for its tile capped in width never ends in «…»: it rolls — rests 1,5 s, slides to its end at
+  30 px/s, rests, slides back, for ever (kit `RollText`, mounted once by the shell; it finds every line
+  cut by a `text-overflow: ellipsis` rule, so a new piece rolls with no change). Its ends fade 6 px where
+  it has no ground of its own. Under reduced motion nothing moves and the «…» stays. Seen 5 Dec on the
+  gym's chips and muscle line and Oggi's dock name (`LIFEOS/review/2026-12-05/roll/sheet.png`).
+- **VIS-90, changed (same)**: «nothing on its own clock» save one: a rolling line (VIS-10).
 - **TR-12** (Z5) after a warm-up set, before the first work set: his median (≥ 5), else **60 s**,
   within **60–120 s** [Q-353 (a); the studies used 60–120 s]; between exercises as today.
 - **TR-21, round 2** [Q-356 (a); Reynolds 2006, Mayhew 2008]: e1RM from serie of **1–10 reps**; a

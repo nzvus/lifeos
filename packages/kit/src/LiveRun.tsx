@@ -1,0 +1,584 @@
+"use client";
+/**
+ * A live activity's screen, round K (PAT-63; his W-107…W-113, 5 Dec, «mi piace»; photos
+ * `LIFEOS/review/2026-12-05/study/FK1-360.png`, `FK2-360.png`, `FK4-360.png`). One level, no box:
+ * - `LiveHead`: the row's voto tile (the shut-row voto of every box, his §234) beside the
+ *   `LiveStrip`, all 44 high; a tap on the voto takes it out of the head and opens it below.
+ * - `LiveChips`: the parts in one sideways row that fades at its edge, the add at its head; each
+ *   chip its name over a mark per step — a warm-up small, a done one filled in its judged colour,
+ *   one to do a ring; a part left out faint and hatched. A hold shows its verbs in the row's place.
+ * - `LiveViews`: the card under them, its views one tap apart, two dots in its corner (VIS-70).
+ * - `LiveSerie` + `LiveKeys`: the lit part's steps as bars — done solid in its judged colour,
+ *   to do outline + hatch (VIS-22), the last time a grey bar beside (W-54 (4)) — and the wait
+ *   before each as a block between them, judged too; the legend in three tiles.
+ * - `LiveSteps`: the foot, every tile one line — − at one end, + at the other, the icon, the
+ *   number and its word in the middle; the part's numbers on its colour; the key under them.
+ * - `BlockHead`, `StackCells`, `BandRows`, `PairTiles`: the second view, every fact a tile (W-113).
+ * The kit knows no type (PAT-81): words, numbers, hues, icons and taps are the caller's.
+ */
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { AboutTile } from "./About";
+import { RowVoto } from "./Box";
+import { Glyph } from "./Glyph";
+import type { GlyphOf } from "./glyph";
+import { useHoldAway } from "./hold-away";
+import { StepEnds } from "./Stepper";
+import type { DockStepTile } from "./Dock";
+import { Voto, type CriteriaData } from "./Voto";
+
+/** How a done thing went against what it was meant to be (heat good · fair · bad). */
+export type Judged = "good" | "fair" | "bad";
+
+const mu = (h?: string) => (h ? " mu-" + h : "");
+const pct = (v: number) => Math.round(Math.min(Math.max(v, 0), 1) * 1000) / 10 + "%";
+const judged = (j?: Judged) => (j ? " j-" + j : "");
+
+/* ---------- the head ---------- */
+
+export function LiveHead({
+  name,
+  score,
+  votoLabel,
+  children,
+}: {
+  /** The thing's name alone, a tile at the far left, the voto after it (W-116: «Pull»). */
+  name?: string | undefined;
+  /** The voto so far; none: the strip alone. */
+  score?: CriteriaData | undefined;
+  /** «Il voto: aprilo». */
+  votoLabel: string;
+  /** The `LiveStrip`. */
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const shut = !open && !!score;
+  return (
+    <>
+      <div className="k-livehead">
+        {name && <span className="k-livename">{name}</span>}
+        {shut && (
+          <button
+            type="button"
+            className="k-livevoto"
+            aria-label={votoLabel}
+            aria-expanded={false}
+            onClick={() => setOpen(true)}
+          >
+            <RowVoto score={score} />
+          </button>
+        )}
+        {children}
+      </div>
+      {open && score && (
+        <div className="k-livevotoopen">
+          <Voto data={score} initialOpen onShut={() => setOpen(false)} />
+        </div>
+      )}
+    </>
+  );
+}
+
+/* ---------- the parts' row ---------- */
+
+export type LiveMark = { warmup?: boolean; done?: Judged | true };
+
+export type LiveChip = {
+  key: string;
+  name: string;
+  hue?: string;
+  marks: readonly LiveMark[];
+  /** Left out today: faint and hatched, its marks dashes. */
+  off?: boolean;
+};
+
+export function LiveChips({
+  label,
+  chips,
+  lit,
+  pick,
+  add,
+  onHold,
+  held,
+}: {
+  label: string;
+  chips: readonly LiveChip[];
+  lit: string | null;
+  pick: (key: string) => void;
+  add?: { label: string; onClick: () => void };
+  /** A chip held (½ s): the caller shows its verbs as `held`. */
+  onHold?: (key: string) => void;
+  /** The verbs of the chip held, in the row's place. */
+  held?: ReactNode;
+}) {
+  const row = useRef<HTMLDivElement>(null);
+  const hold = useHoldAway(onHold);
+  // the lit chip brought into view, the least scroll, the page never moved
+  useEffect(() => {
+    const r = row.current;
+    const k = r?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!r || !k) return;
+    const left = k.offsetLeft - r.offsetLeft;
+    const right = left + k.offsetWidth;
+    // the row fades over its last 28 px: a chip under the fade is not in view
+    if (left < r.scrollLeft) r.scrollLeft = Math.max(0, left - 50);
+    else if (right > r.scrollLeft + r.clientWidth - 28)
+      r.scrollLeft = right - r.clientWidth + 28;
+  }, [lit]);
+  if (held)
+    return (
+      <div className="k-livechips held" role="group" aria-label={label}>
+        {held}
+      </div>
+    );
+  return (
+    <div className="k-livechips" role="group" aria-label={label} ref={row}>
+      {add && (
+        <button
+          type="button"
+          className="k-livechip add"
+          aria-label={add.label}
+          onClick={add.onClick}
+        >
+          <Glyph of={{ ui: "add" }} size="m" />
+        </button>
+      )}
+      {chips.map((c) => (
+        <button
+          key={c.key}
+          type="button"
+          className={"k-livechip" + mu(c.hue) + (c.off ? " off" : "")}
+          aria-pressed={lit === c.key}
+          {...hold.on(c.key)}
+          onClick={() => {
+            if (!hold.wasHeld()) pick(c.key);
+          }}
+        >
+          <span className="n">{c.name}</span>
+          <span className="marks" aria-hidden="true">
+            {c.marks.map((m, i) => (
+              <i
+                key={i}
+                className={
+                  (m.warmup ? "w" : "") +
+                  (m.done ? " d" + (m.done === true ? "" : judged(m.done)) : "")
+                }
+              />
+            ))}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* ---------- the card and its views ---------- */
+
+export function LiveViews({
+  hue,
+  label,
+  views,
+}: {
+  /** The lit part's colour: the card's ground. */
+  hue?: string | undefined;
+  /** «Vista successiva». */
+  label: string;
+  views: readonly ReactNode[];
+}) {
+  const [v, setV] = useState(0);
+  const at = Math.min(v, views.length - 1);
+  return (
+    <div className={"k-liveviews" + mu(hue)}>
+      {views.length > 1 && (
+        <button
+          type="button"
+          className="k-livedots"
+          aria-label={label}
+          onClick={() => setV((at + 1) % views.length)}
+        >
+          {views.map((_, i) => (
+            <i key={i} className={i === at ? "on" : ""} />
+          ))}
+        </button>
+      )}
+      {views[at]}
+    </div>
+  );
+}
+
+/* ---------- the lit part's steps ---------- */
+
+export type LiveBar = {
+  /** Written over the bar (the load) and at its foot (the reps). */
+  top?: string;
+  foot?: string;
+  /** Its height against the chart's top (0–1); the last time's beside it. */
+  size: number;
+  last?: number;
+  /** Done (solid, in its judged colour) or to do (outline + hatch). */
+  done: boolean;
+  judged?: Judged;
+  warmup?: boolean;
+  /** The wait before it, as its own block: height 0–1, as written, judged; to do: hatched. */
+  gap?: { size: number; shown: string; judged?: Judged; done: boolean };
+  /** Said whole for a screen reader («serie 2: 11 × 40 kg, fatta»). */
+  aria: string;
+};
+
+export function LiveSerie({
+  label,
+  bars,
+  lit,
+  onPick,
+  icon,
+}: {
+  label: string;
+  bars: readonly LiveBar[];
+  /** The thing's own icon, drawn large and faint behind the bars (W-117). */
+  icon?: GlyphOf | undefined;
+  /** The bar the keys act on: ringed. */
+  lit: number;
+  onPick?: (i: number) => void;
+}) {
+  return (
+    <div className="k-liveserie" role="group" aria-label={label}>
+      {icon && (
+        <span className="k-liveseriebg" aria-hidden="true">
+          <Glyph of={icon} size="l" decorative />
+        </span>
+      )}
+      {bars.map((b, i) => (
+        <div key={i} className={"col" + (b.gap ? " gapped" : "")}>
+          {b.gap && (
+            <span
+              className={"gap" + (b.gap.done ? judged(b.gap.judged) : " plan")}
+              style={{ "--h": pct(b.gap.size) } as CSSProperties}
+              aria-hidden="true"
+            >
+              <b>{b.gap.shown}</b>
+            </span>
+          )}
+          <button
+            type="button"
+            className={"bar" + (i === lit ? " lit" : "")}
+            aria-label={b.aria}
+            aria-pressed={i === lit}
+            onClick={() => onPick?.(i)}
+          >
+            {b.last !== undefined && (
+              <i className="last" style={{ "--h": pct(b.last) } as CSSProperties} />
+            )}
+            <i
+              className={
+                (b.done ? "done" + judged(b.judged) : "plan") + (b.warmup ? " wu" : "")
+              }
+              style={{ "--h": pct(b.size) } as CSSProperties}
+            >
+              {b.top && <em>{b.top}</em>}
+              {b.foot && <u>{b.foot}</u>}
+            </i>
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** The marks' legend: done (in the three judged colours) · to do · the last time. */
+export function LiveKeys({
+  done,
+  plan,
+  last,
+  about,
+}: {
+  done: string;
+  plan: string;
+  last: string;
+  /** Each mark's «cos'è» (`AboutWords`' keys): a tap shows it under the legend, a tap again
+   * folds it (PAT-112, Q-375 (a)). */
+  about?: { done: string; plan: string; last: string };
+}) {
+  const [open, setOpen] = useState<"done" | "plan" | "last" | null>(null);
+  const words = { done, plan, last };
+  const marks = {
+    done: (
+      <>
+        <i className="m done j-good" />
+        <i className="m done j-fair" />
+        <i className="m done j-bad" />
+      </>
+    ),
+    plan: <i className="m plan" />,
+    last: <i className="m last" />,
+  };
+  const keys = ["done", "plan", "last"] as const;
+  return (
+    <>
+      <div className="k-livekeys3">
+        {keys.map((k) =>
+          about ? (
+            <button
+              key={k}
+              type="button"
+              aria-pressed={open === k}
+              onClick={() => setOpen((o) => (o === k ? null : k))}
+            >
+              {marks[k]}
+              {words[k]}
+            </button>
+          ) : (
+            <span key={k}>
+              {marks[k]}
+              {words[k]}
+            </span>
+          ),
+        )}
+      </div>
+      {about && open && (
+        <div className="k-liveabout">
+          <AboutTile of={about[open]} title={words[open]} />
+        </div>
+      )}
+    </>
+  );
+}
+
+/* ---------- the foot ---------- */
+
+export type LiveStep = DockStepTile & {
+  /** Its icon, by name (icons.json). */
+  icon: string;
+  /** On the lit part's colour (the part's own numbers); else the tile's ground (the times). */
+  part?: boolean;
+  /** Its «cos'è» (`AboutWords`' key): a tap on the number shows it under the tiles, a hold types. */
+  about?: string;
+};
+
+export function LiveSteps({
+  label,
+  hue,
+  steps,
+  children,
+}: {
+  label: string;
+  hue?: string | undefined;
+  steps: readonly LiveStep[];
+  /** The key, under the tiles, as wide as them. */
+  children: ReactNode;
+}) {
+  // a tap on a tile's number: its «cos'è» under the tiles, a tap again folds it (PAT-112, W-115)
+  const [about, setAbout] = useState<string | null>(null);
+  const open = steps.find((s) => s.key === about);
+  return (
+    <div className={"k-livesteps" + mu(hue)} role="group" aria-label={label}>
+      {steps.map((s) => (
+        <span key={s.key} className={"k-livestep" + (s.part ? " part" : "")}>
+          <StepEnds
+            label={s.label}
+            shown={s.shown}
+            typed={s.typed}
+            less={s.less}
+            more={s.more}
+            lead={<Glyph of={{ icon: s.icon }} size="m" />}
+            {...(s.about
+              ? {
+                  tap: () => setAbout((k) => (k === s.key ? null : s.key)),
+                  on: about === s.key,
+                }
+              : {})}
+          />
+        </span>
+      ))}
+      {open?.about && (
+        <div className="k-liveabout">
+          <AboutTile of={open.about} title={open.label} />
+        </div>
+      )}
+      <div className="k-livekeyrow">{children}</div>
+    </div>
+  );
+}
+
+/* ---------- the second view: every fact a tile (W-113) ---------- */
+
+/** A block's head, three tiles: icon · name · what its numbers are. */
+export function BlockHead({
+  icon,
+  name,
+  unit,
+  about,
+}: {
+  icon: GlyphOf;
+  name: string;
+  unit: string;
+  /** Its «cos'è» (`AboutWords`' key): a tap on the head shows it under it (PAT-112, Q-375 (a)). */
+  about?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const inside = (
+    <>
+      <span className="i">
+        <Glyph of={icon} size="s" />
+      </span>
+      <span className="n">{name}</span>
+      <span className="u">{unit}</span>
+    </>
+  );
+  if (!about) return <div className="k-blockhead">{inside}</div>;
+  return (
+    <>
+      <button
+        type="button"
+        className="k-blockhead"
+        aria-pressed={open}
+        onClick={() => setOpen((o) => !o)}
+      >
+        {inside}
+      </button>
+      {open && (
+        <div className="k-liveabout">
+          <AboutTile of={about} title={name} />
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Columns in cells, each stacked by its parts' colours; the one of now ringed. */
+export function StackCells({
+  label,
+  cols,
+}: {
+  label: string;
+  cols: readonly {
+    size: number;
+    now?: boolean;
+    parts: { hue?: string; share: number }[];
+  }[];
+}) {
+  return (
+    <div className="k-stackcells" role="img" aria-label={label}>
+      {cols.map((c, i) => (
+        <span key={i} className={"cell" + (c.now ? " now" : "")}>
+          <span className="col" style={{ "--h": pct(c.size) } as CSSProperties}>
+            {c.parts.map((p, j) => (
+              <i
+                key={j}
+                className={mu(p.hue).trim()}
+                style={{ "--g": p.share } as CSSProperties}
+              />
+            ))}
+          </span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** Each thing three tiles: its name on its colour · its bar against a range, what is still
+ * planned hatched after it · its number, the planned «+n» small. Judged only when `judged`. */
+export function BandRows({
+  rows,
+}: {
+  rows: readonly {
+    key: string;
+    name: string;
+    hue?: string;
+    value: number;
+    plan: number;
+    band: [number, number];
+    top: number;
+    judged?: Judged;
+  }[];
+}) {
+  return (
+    <div className="k-bandrows">
+      {rows.map((r) => (
+        <div key={r.key} className={"row" + mu(r.hue)}>
+          <span className="n">{r.name}</span>
+          <span className="t" aria-hidden="true">
+            <i
+              className="band"
+              style={
+                {
+                  "--l": pct(r.band[0] / r.top),
+                  "--w": pct((r.band[1] - r.band[0]) / r.top),
+                } as CSSProperties
+              }
+            />
+            <i
+              className={"bar" + judged(r.judged)}
+              style={{ "--w": pct(r.value / r.top) } as CSSProperties}
+            />
+            {r.plan > 0 && (
+              <i
+                className="pl"
+                style={
+                  {
+                    "--l": pct(r.value / r.top),
+                    "--w": pct(r.plan / r.top),
+                  } as CSSProperties
+                }
+              />
+            )}
+          </span>
+          <span className={"v" + judged(r.judged)}>
+            <b>{r.value}</b>
+            {r.plan > 0 && <small>+{r.plan}</small>}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** A tile per thing: its icon, the last time (grey) beside today (planned hatched, filled as
+ * far as done, in its judged colour), today's number under. */
+export function PairTiles({
+  tiles,
+}: {
+  tiles: readonly {
+    key: string;
+    icon: GlyphOf;
+    hue?: string;
+    was: number;
+    plan: number;
+    done: number;
+    judged?: Judged;
+    shown: string;
+    off?: boolean;
+    aria: string;
+  }[];
+}) {
+  const top = Math.max(...tiles.map((t) => Math.max(t.was, t.plan, t.done)), 1e-9);
+  return (
+    <div className="k-pairtiles">
+      {tiles.map((t) => (
+        <span
+          key={t.key}
+          className={"tile" + mu(t.hue) + (t.off ? " off" : "")}
+          role="img"
+          aria-label={t.aria}
+        >
+          <Glyph of={t.icon} size="s" />
+          <span className="bars">
+            <i className="was" style={{ "--h": pct(t.was / top) } as CSSProperties} />
+            <i
+              className="plan"
+              style={{ "--h": pct(Math.max(t.plan, t.done) / top) } as CSSProperties}
+            >
+              <i
+                className={"done" + judged(t.judged)}
+                style={
+                  {
+                    "--h": pct(t.done / Math.max(t.plan, t.done, 1e-9)),
+                  } as CSSProperties
+                }
+              />
+            </i>
+          </span>
+          <b className={judged(t.judged).trim()}>{t.shown}</b>
+        </span>
+      ))}
+    </div>
+  );
+}

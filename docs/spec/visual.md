@@ -44,7 +44,7 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
 ## 2. Type and numbers
 - **VIS-10** Barlow for text, Barlow Condensed for titles and numbers; `--fs-d1…d4` 30/24/19/16,
   `--fs-b1…b3` 16/14/12, `--fs-hero` 40; 14 meta, 12 help/marks/axes, nothing under 12; a title gives
-  way with an ellipsis, never under 4 em. [UI-19, S3, L4, UI-84, UI-89] — Today: built in tokens; partial
+  way, never under 4 em; a line too long for its tile rolls in a loop, never «…» (delta W-117). [UI-19, S3, L4, UI-84, UI-89] — Today: built in tokens; partial
   in pages.
 - **VIS-11** A number's look (all through `F`, PAT-50): decimal comma, thousands dot, «−»; decimals by
   unit (kg 1, g 1 under 100 else 0, kcal 0, € 2); non-breaking space before the unit; «103 / 159 g»; +
@@ -245,7 +245,7 @@ with meaning, one datum one form, kit only). Fold table: `audit-2026-11/fold-ui-
   picker. A voce's time has no tile in its actions row.
 
 ## 12. Motion
-- **VIS-90** One timing `--t-box` ≈ 0.5 s on `--ease` for every open and close, nothing on its own clock;
+- **VIS-90** One timing `--t-box` ≈ 0.5 s on `--ease` for every open and close, nothing on its own clock but a rolling line (VIS-10);
   motion explains (bars grow, accordions open, the rail widens, drawings turn in once);
   `prefers-reduced-motion`: off or a switch. [UI-28, UI-50, S17] — Today: built.
 

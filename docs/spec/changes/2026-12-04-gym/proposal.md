@@ -50,3 +50,10 @@ export: `LIFEOS/review/2026-12-04/step2/index.html`. Questions Q-352…Q-356 (BA
 ## Stop
 Round 1: stop A passed (his «yc» on the picture, 4 Dec). Its build waits for the screen's round
 (step 3), with whose stop B it is seen. Round 2 (step 2): stop A on its table.
+
+## Round 3 — the usability study (gym study §H step 3), 5 Dec
+Page `LIFEOS/review/2026-12-05/usability/index.html`: tasks counted on his 4 Dec export, taps
+measured at 360 × 649, the standards (Hevy), three places for the esercizi's row as today's
+pieces moved (`options-side.png`). Questions Q-363…Q-365 (BACKLOG session 7). Nothing built;
+the screen's build waits for his answers, then stop A on real pieces at 360 × 705, stop B his
+rehearsal. Branch `gym-screen`.

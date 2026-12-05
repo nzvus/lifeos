@@ -1,0 +1,248 @@
+"use client";
+/**
+ * The live gym's round K (PAT-63; his W-111…W-113, photos `LIFEOS/review/2026-12-05/study/FK1`,
+ * `FK2`, `FK4`): the head, the card with its two views, the foot's tiles — composed from the kit,
+ * read from the live cube. Gym.tsx keeps the clock and the taps; split from it.
+ */
+import { Fragment } from "react";
+import {
+  BandRows,
+  BlockHead,
+  AddTile,
+  F,
+  LiveHead,
+  LiveKeys,
+  LiveSerie,
+  LiveStrip,
+  LiveViews,
+  PairTiles,
+  ShutBox,
+  StackCells,
+  Trend,
+  type BoxEntry,
+  type CubeData,
+  type DockStepTile,
+  type LivePart,
+  type LiveStep,
+} from "@lifeos/kit";
+import { add } from "@/i18n/add";
+import { training } from "@/i18n/training";
+import { trendData } from "./exercise-trend";
+import { serieBars, sessionView } from "./gym-k";
+import type { GymExercise } from "./gym-types";
+
+const W = training.gym;
+
+/** The head (W-116): the scheda's name alone, the row's voto tile, a segment per esercizio, the
+ * save that finishes. «n di N» gone: the segments say how far. */
+export function GymHead({
+  entry,
+  parts,
+  note,
+  onFinish,
+}: {
+  entry: BoxEntry;
+  parts: LivePart[];
+  note: { hue?: string; name: string; left: string } | null;
+  onFinish: () => void;
+}) {
+  const { how: _how, ...score } = entry.score ?? {};
+  return (
+    <LiveHead
+      name={entry.title}
+      score={entry.score ? (score as typeof entry.score) : undefined}
+      votoLabel={W.votoOpen}
+    >
+      <LiveStrip
+        label={W.session}
+        parts={parts}
+        out={{ label: W.finish, onClick: onFinish, icon: { ui: "save" } }}
+        {...(note ? { note } : {})}
+      />
+    </LiveHead>
+  );
+}
+
+/** The card: the lit esercizio's serie, the legend and its time chart; a tap, the sessione. */
+export function GymCard({
+  cube,
+  at,
+  x,
+  exercises,
+  title,
+  lit,
+  rest,
+  onPick,
+}: {
+  cube: CubeData;
+  at: number;
+  x: GymExercise | undefined;
+  exercises: readonly GymExercise[];
+  title: string;
+  lit: number;
+  rest: { work: number; warm: number };
+  onPick: (i: number) => void;
+}) {
+  const p = cube.parts[at];
+  const view = sessionView(cube);
+  const trend = x?.trend ? trendData(x.trend, { fam: "train", ...x.of }) : null;
+  return (
+    <LiveViews
+      hue={p?.hue}
+      label={W.nextView}
+      views={[
+        <Fragment key="serie">
+          {p && (
+            <LiveSerie
+              label={W.bars}
+              bars={serieBars(p, rest)}
+              {...(x ? { icon: { fam: "train", ...x.of } } : {})}
+              lit={lit}
+              onPick={onPick}
+            />
+          )}
+          <LiveKeys
+            done={cube.words.done}
+            plan={cube.words.plan}
+            last={cube.words.last}
+            about={{ done: "chart:done", plan: "chart:plan", last: "chart:last" }}
+          />
+          {trend && (
+            <Trend
+              d={{
+                ...trend,
+                // a line with no value draws nothing: no key for it (rule 03)
+                lines: trend.lines
+                  .filter((l) => l.values.some((v) => v !== null))
+                  .map((l) => ({ ...l, about: "chart:" + l.key })),
+                windows: [30, 90],
+              }}
+            />
+          )}
+        </Fragment>,
+        <Fragment key="sessione">
+          <BlockHead
+            icon={{ icon: "chart-donut" }}
+            name={W.sessions(title)}
+            unit={W.tonLast(F.n(view.before, 1))}
+            about="chart:sessions"
+          />
+          <StackCells label={W.sessions(title)} cols={view.cols} />
+          <BlockHead
+            icon={{ icon: "target" }}
+            name={W.week}
+            unit={W.weekUnit}
+            about="chart:week"
+          />
+          <BandRows rows={view.rows} />
+          <BlockHead
+            icon={{ icon: "barbell" }}
+            name={W.today}
+            unit={W.todayUnit}
+            about="chart:today"
+          />
+          <PairTiles
+            tiles={view.tiles.map((t, i) => ({
+              key: t.key,
+              icon: { fam: "train", ...(exercises[i]?.of ?? {}) },
+              ...(t.part.hue ? { hue: t.part.hue } : {}),
+              was: t.was,
+              plan: t.plan,
+              done: t.done,
+              ...(t.judged ? { judged: t.judged } : {}),
+              shown: F.n(t.done || t.plan, 1),
+              ...(exercises[i]?.skipped ? { off: true } : {}),
+              aria: t.part.name + ": " + F.num(t.done, "t"),
+            }))}
+          />
+        </Fragment>,
+      ]}
+    />
+  );
+}
+
+const ICON: Record<string, string> = {
+  reps: "refresh",
+  dur: "clock",
+  kg: "barbell",
+  rest: "clock",
+  setup: "body-scan",
+};
+/** Each tile's «cos'è» (i18n/about.ts, PAT-112): the tile says only its icon and number (W-115). */
+const ABOUT: Record<string, string> = {
+  reps: "serie:reps",
+  kg: "serie:load",
+  rest: "field:session_exercise.restS",
+  setup: "field:exercise.setupS",
+};
+
+/** The foot's tiles (W-111, W-115): the serie's numbers on the muscle's ground, then the times
+ * on the tile's; each its icon faint behind its number, no word — a tap says what it is. */
+export function footSteps(
+  serie: readonly DockStepTile[],
+  times: readonly DockStepTile[],
+  /** What is asked (RIR, how he feels): already with its icon and «cos'è» (W-116). */
+  asked: readonly LiveStep[] = [],
+): LiveStep[] {
+  return [
+    ...serie.map((t) => ({
+      ...t,
+      shown: t.shown.replace(/\s(kg|s)$/, ""),
+      icon: ICON[t.key] ?? "refresh",
+      part: true,
+    })),
+    ...times.map((t) => ({ ...t, icon: ICON[t.key] ?? "clock" })),
+  ]
+    .map((t): LiveStep => {
+      const about = ABOUT[t.key];
+      return about ? { ...t, about } : t;
+    })
+    .concat(asked);
+}
+
+/** The «+» and «Cambia» (W-117): the app's one add (`AddTile`, PAT-109) — as Oggi's and the
+ * Elenco's: the search in place, each result the esercizio's own closed box (`ShutBox`), his
+ * most used first; only esercizi. The chip «+» opens it and shuts it (`onClose`). */
+export function GymAdd({
+  catalog,
+  label,
+  onPick,
+  onClose,
+}: {
+  catalog: readonly {
+    id: string;
+    name: string;
+    aliases?: string[];
+    uses?: number;
+    entry: BoxEntry;
+  }[];
+  label: string;
+  onPick: (id: string) => void;
+  onClose: () => void;
+}) {
+  const results = [...catalog]
+    .sort((a, b) => (b.uses ?? 0) - (a.uses ?? 0))
+    .map((c) => ({
+      id: c.id,
+      name: c.name,
+      ...(c.aliases ? { aliases: c.aliases } : {}),
+      type: "exercise",
+      node: <ShutBox entry={c.entry} />,
+    }));
+  return (
+    <div className="k-liveadd">
+      <AddTile
+        results={results}
+        onPick={(r) => onPick(r.id)}
+        onClose={onClose}
+        words={{
+          add: add.inPlace.title,
+          search: label,
+          name: add.inPlace.name,
+          close: add.inPlace.close,
+          none: add.inPlace.none,
+        }}
+      />
+    </div>
+  );
+}

@@ -4,6 +4,7 @@
  */
 import type { ProposedSet } from "@/core/training/plan";
 import type { SetInput } from "@/core/training/write";
+import type { ExerciseTrend } from "./exercise-trend";
 
 export type DoneSet = {
   position: number;
@@ -47,6 +48,10 @@ export type GymExercise = {
   /** Unilateral: one side's seconds and the change between sides. */
   sideS: number | null;
   betweenS: number | null;
+  /** The seconds to get in place, counted after «Parti» and taken off the serie's end (TR-62). */
+  setupS: number;
+  /** Its time chart (VIS-115): Forza · Volume over its last 90 days, under its serie (W-111). */
+  trend?: ExerciseTrend | null;
   done: DoneSet[];
 };
 export type GymActions = {
@@ -55,7 +60,7 @@ export type GymActions = {
     entryId: string,
     position: number,
     input: SetInput,
-    timing?: { startedAt?: number | null },
+    timing?: { startedAt?: number | null; endedAt?: number | null },
   ) => Promise<string | null>;
   /** Changes a saved set's numbers, its times kept (ACT-13). */
   change: (entryId: string, position: number, input: SetInput) => Promise<string | null>;
@@ -73,12 +78,18 @@ export type GymActions = {
   /** «Elimina la sessione»: to the trash. */
   remove: (sessionId: string) => Promise<void>;
   readiness: (sessionId: string, value: number | null) => Promise<boolean>;
+  /** How many serie of a session's esercizio today (Q-379 (a)); the voto counts them. */
+  sets: (exerciseEntryId: string, value: number | null) => Promise<boolean>;
   /** An esercizio's own rest, in seconds, kept for it (TR-07, Q-123 (a)). */
   rest: (exerciseId: string, restS: number) => Promise<boolean>;
+  /** An esercizio's own setup seconds, stepped on the screen (TR-62): kept for it. */
+  setup: (exerciseId: string, setupS: number) => Promise<boolean>;
 };
 
 /** TR-07: before or between (idle), a serie running, a pausa. */
 export type Phase =
   | { kind: "idle" }
   | { kind: "set"; from: number }
+  /** The seconds to get in place after «Parti», before the serie's clock (TR-62). */
+  | { kind: "setup"; from: number; seconds: number }
   | { kind: "rest"; from: number; seconds: number; words: string };

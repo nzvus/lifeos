@@ -4,7 +4,9 @@
  * its Volume (working sets of it in the 7 days ending that day, TR-25: sets per week, never
  * tonnage) and its Voto (that session's, one truth with the row's). Pure.
  */
+import type { TrendData } from "@lifeos/kit";
 import type { ExerciseSession } from "@/core/training";
+import { training } from "@/i18n/training";
 
 export type ExerciseTrend = {
   days: string[];
@@ -39,5 +41,22 @@ export function exerciseTrend(
         .reduce((n, o) => n + o.sets.length, 0);
     }),
     voto: shown.map((s) => (s.sessionId ? (voti.get(s.sessionId) ?? null) : null)),
+  };
+}
+
+/** Its time chart's data with its words (VIS-115): Forza · Volume (dashed) · Voto; its icon the
+ * esercizio's own (Q-250 (a)). */
+export function trendData(t: ExerciseTrend, glyph: TrendData["glyph"]): TrendData {
+  const w = training.exercise.box.chart;
+  return {
+    days: t.days,
+    lines: [
+      { key: "forza", name: w.forza, values: t.forza },
+      { key: "volume", name: w.volume, values: t.volume, dashed: true },
+      { key: "voto", name: w.voto, values: t.voto },
+    ],
+    windows: [7, 30, 90],
+    words: { window: w.window, chart: w.name },
+    glyph,
   };
 }

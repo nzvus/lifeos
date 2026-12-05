@@ -44,6 +44,22 @@
    The rest: every place swapped (`Find`, `AddTile`'s inside, the Elenco's head, `KinRows`, `MergeSheet`,
    the composers, the gym's add); the 7 `<select>` (PAT-111); kept picks (`lists.<place>`); the dead copies deleted; Q-267 (a)'s
    sideways cap and `.k-xorpanel`; the lint rule and its baseline.
+6b. [ ] **Sweep A, plan (5 Dec; W-117 «va uniformato tutto», PAT-109, delta «PAT-41, to change»).**
+   **Places:** of the 10 `<Find>` places, 4 are on current pages (PRD-55: Oggi, Elenco) and are swapped
+   to `AddTile`: (1) `MealIngredients` — a pasto's righe in the Elenco: results the riga's own cells,
+   the same node Oggi's `EntryRow` draws (Q-291 (a), Q-272 (a)), lifted into one shared piece, not
+   copied; its cibi read as the add reads them (`rankNow`, `thingFacts`, voto) — **read when the add
+   opens** (a server read, as `foodView` on a box's open; memory read-on-open-stamp), because the pasti
+   shelf does not judge its cibi (`library-data.ts` l. 346, `scoreFoods` false, W-10) and a riga
+   without its voto would be one piece with two looks; (2) `MakeInPlace` — a
+   new pasto's first cibo, the same as (1); (3) kit `KinRows` — «+ genitore»: each candidate the
+   caller's `ShutBox`; (4) kit `MergeSheet` — «Unisci»'s pick: each the type's `ShutBox` (the sheet
+   itself is a pop-up against rule 05: a question after the swap, not in it). **Not swapped,
+   by PRD-55:** `Composer`, `FoodSearch`, `BlockComposer`, `CycleComposer` (only on obsolete pages:
+   voce, aggiungi/pasto, recipe/block/cycle/routine forms) — their `Find` rows go when each page is
+   redone whole; `Capture` is drawn only by the gallery: deleted after a door count (memory
+   delete-needs-coverage-count). PAT-41 rewritten: `Find` = the matcher (`find.ts`); its rows live
+   only on those obsolete pages. Photos of each place before | after on his 4 Dec export, 360 + 320.
 6a. [x] *(Q-294 (a), Q-297 (a))* **FD-95 built 4 Dec:** a riga's choice offers each tile cooked
    («Cotto · 800 g · marca», the cibo's `cooked.*`), the riga keeps `cooked` = 1; tests
    `cooked.test.ts`, `line-brand.db.test.ts`; `one-collection-packs` (0012) merged in. Left: «migrate v2».

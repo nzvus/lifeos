@@ -14,6 +14,8 @@ export type About = {
   touches: string;
   /** Where the words come from. */
   source?: string;
+  /** The voto's criterion that reads it, «model.part»: its tile's «?» (W-116); else its family's. */
+  judged?: string;
 };
 
 /** A gruppo picks the cibo's drawing (`DRAWING_FIELDS`) and counts in a pasto's «Varietà». */
@@ -265,6 +267,277 @@ const COMPOUNDS: Record<string, About> = {
   },
 };
 
+/**
+ * A serie's values and its times (the live gym's foot, W-115): what reads them checked 5 Dec —
+ * `core/engines/training/score.ts` (progressi, recuperi, sforzo), `progression.ts`,
+ * `engines/expenditure/training.ts`, `features/training/gym-k.ts`, `gym-control.ts` `serieEnd`.
+ */
+const SERIE: Record<string, About> = {
+  reps: {
+    judged: "session.progression",
+    what: "Le ripetizioni di una serie: quante volte alzi il carico senza fermarti.",
+    touches:
+      "La forza stimata (fino a 10 ripetizioni), il volume, la serie giudicata contro il piano e i «progressi» del voto.",
+    source: "Epley 1985; Reynolds 2006",
+  },
+  load: {
+    judged: "session.progression",
+    what: "Il carico della serie, in kg.",
+    touches:
+      "La forza stimata, il volume (carico × ripetizioni), le tonnellate contro l'ultima volta e il carico proposto la prossima.",
+  },
+  rir: {
+    judged: "session.effort",
+    what: "Ripetizioni in riserva: quante ne avresti fatte ancora prima di cedere; 0 è il cedimento.",
+    touches:
+      "Lo «sforzo» del voto, il carico proposto la prossima volta e le kcal della sessione.",
+    source: "Zourdos 2016; Helms 2016",
+  },
+  // the foot's counts (Q-376 (a)); read in Gym.tsx (`withSets`, the ramp); the serie saved on the
+  // session's esercizio, `scoredExercise` sizes the proposed ones by it (Q-379 (a))
+  count: {
+    judged: "session.volume",
+    what: "Quante serie di questo esercizio fai oggi: + ne aggiunge una, − toglie l'ultima da fare.",
+    touches:
+      "Le serie da fare nel grafico e sulla tile, e il «volume» del voto: conta le serie fatte contro queste (90–120 %).",
+  },
+  warmups: {
+    judged: "session.volume",
+    what: "Le serie leggere prima della prima serie vera, più pesanti una dopo l'altra.",
+    touches:
+      "I carichi del riscaldamento proposti e le loro pause; non contano nel «volume» del voto.",
+  },
+};
+
+const TIMES: Record<string, About> = {
+  "session_exercise.restS": {
+    judged: "session.rests",
+    what: "La pausa prevista prima di ogni serie di questo esercizio, oggi.",
+    touches:
+      "Il conto alla rovescia della pausa, il blocco della pausa nel grafico e i «recuperi» del voto (entro ±30 %).",
+  },
+  "session_exercise.sets": {
+    judged: "session.volume",
+    what: "Le serie di questo esercizio che fai oggi, quando non sono quelle proposte.",
+    touches:
+      "Le serie da fare nella sessione e il «volume» del voto, che conta le fatte contro queste.",
+  },
+  "exercise.setupS": {
+    judged: "session.rests",
+    what: "I secondi tra il tuo tocco e la serie: arrivare al telefono, mettersi in posizione.",
+    touches: "L'ora di fine salvata per ogni serie, e quindi le pause misurate.",
+  },
+};
+
+const SESSION: Record<string, About> = {
+  readiness: {
+    judged: "session.volume",
+    what: "Come ti senti prima della prima serie, da 1 (a pezzi) a 5 (al top).",
+    touches:
+      "Con 1 o 2 il «volume» del voto chiede una serie in meno per esercizio: un giorno stanco non è punito.",
+  },
+};
+
+/**
+ * The esercizio's own things (Q-375 (a): the gym's first): what reads them checked 5 Dec —
+ * pattern: `progression.ts` `GUIDES` (reps, serie, pausa, warm-ups, how it grows),
+ * `expenditure/classes.ts` (the kcal), the drawing (`gym-types` `of`); muscle: the part's name in
+ * the sessione's chart (`session-cube`), `history.ts` hard serie before for the same muscles (the
+ * force's trend, `trend.ts`), `sets.ts` the load ×3 check; equipment: `equipment.ts` `stepFor` (one
+ * tap of load), the drawing; sides: `equipment.ts` `SIDES`, `advice.ts` `unilateralRests`.
+ */
+const PATTERN_TOUCHES =
+  "Le ripetizioni, le serie e la pausa proposte, se cresce a carico, ripetizioni o tempo, il riscaldamento, le kcal della sessione e il disegno dell'esercizio.";
+const NSCA = "NSCA, Essentials of Strength Training and Conditioning, 4ª ed. (2016)";
+const pattern = (what: string): About => ({
+  judged: "session.progression",
+  what,
+  touches: PATTERN_TOUCHES,
+  source: NSCA,
+});
+
+const PATTERNS: Record<string, About> = {
+  horizontal_press: pattern(
+    "Spingi il peso via dal petto, in avanti: panca piana, chest press, piegamenti.",
+  ),
+  vertical_press: pattern("Spingi il peso sopra la testa: lento avanti, shoulder press."),
+  horizontal_pull: pattern(
+    "Tiri il peso verso il busto, in orizzontale: rematori, pulley.",
+  ),
+  vertical_pull: pattern("Tiri dall'alto verso il petto: trazioni, lat machine."),
+  squat: pattern(
+    "Pieghi anche e ginocchia insieme con il busto dritto: squat, goblet squat.",
+  ),
+  leg_press: pattern("Spingi una pedana con le gambe, la schiena appoggiata: leg press."),
+  lunge: pattern("Una gamba avanti e scendi: affondi, split squat, step-up."),
+  hinge: pattern(
+    "Pieghi le anche, schiena dritta e ginocchia quasi ferme: stacchi, hip thrust.",
+  ),
+  fly: pattern("Chiudi le braccia tese davanti al petto: croci, pec deck."),
+  rear_fly: pattern(
+    "Apri le braccia tese all'indietro: croci inverse, reverse pec deck.",
+  ),
+  lateral_raise: pattern("Alzi le braccia di lato fino alle spalle: alzate laterali."),
+  curl: pattern("Pieghi il gomito portando il peso verso la spalla: curl."),
+  triceps_extension: pattern(
+    "Distendi il gomito contro il peso: pushdown, french press.",
+  ),
+  leg_curl: pattern("Pieghi il ginocchio contro il peso, gamba dietro: leg curl."),
+  leg_extension: pattern("Distendi il ginocchio contro il peso, seduto: leg extension."),
+  calf_raise: pattern("Sali sulle punte contro il peso: calf raise."),
+  crunch: pattern(
+    "Avvicini il petto al bacino arrotolando la schiena: crunch, macchina addominali.",
+  ),
+  leg_raise: pattern("Alzi le gambe verso il petto: leg raise, appeso o a terra."),
+  plank: pattern(
+    "Tieni il corpo dritto e fermo sugli avambracci: plank; si misura in secondi.",
+  ),
+  run: pattern("Corsa, all'aperto o sul tapis roulant; si misura in minuti."),
+  bike: pattern("Bici o cyclette; si misura in minuti."),
+};
+
+const MUSCLE_TOUCHES =
+  "Il nome della parte nel grafico della sessione; le serie dure fatte prima per gli stessi muscoli pesano nella tendenza della forza.";
+const muscle = (what: string): About => ({
+  judged: "session.progression",
+  what,
+  touches: MUSCLE_TOUCHES,
+  source: "Gray's Anatomy, 42ª ed. (2020)",
+});
+
+const MUSCLES: Record<string, About> = {
+  chest: muscle("Il gran pettorale: porta il braccio avanti e verso il centro."),
+  front_delts: muscle("Il deltoide anteriore: alza il braccio davanti a te."),
+  side_delts: muscle(
+    "Il deltoide laterale: alza il braccio di lato; fa le spalle larghe.",
+  ),
+  rear_delts: muscle("Il deltoide posteriore: porta il braccio indietro."),
+  triceps: muscle("Il tricipite, dietro il braccio: distende il gomito."),
+  biceps: muscle(
+    "Il bicipite, davanti al braccio: piega il gomito e gira il palmo in su.",
+  ),
+  forearms: muscle(
+    "Gli avambracci: chiudono la mano e muovono il polso; tengono la presa.",
+  ),
+  lats: muscle("Il gran dorsale: tira il braccio giù e indietro; fa la schiena larga."),
+  upper_back: muscle(
+    "Trapezio e romboidi, tra le scapole: avvicinano e abbassano le scapole.",
+  ),
+  lower_back: muscle("Gli erettori della colonna, in basso: tengono la schiena dritta."),
+  abs: muscle("Il retto dell'addome: avvicina il petto al bacino."),
+  obliques: muscle("Gli obliqui, sui fianchi: ruotano e piegano il busto di lato."),
+  glutes: muscle("I glutei: distendono l'anca, come quando ti alzi."),
+  quads: muscle("Il quadricipite, davanti alla coscia: distende il ginocchio."),
+  hamstrings: muscle(
+    "I femorali, dietro la coscia: piegano il ginocchio e distendono l'anca.",
+  ),
+  adductors: muscle("Gli adduttori, all'interno della coscia: chiudono le gambe."),
+  calves: muscle("I polpacci: ti portano sulle punte."),
+};
+
+const EQUIPMENT_TOUCHES =
+  "Di quanto cambia il carico a ogni tocco di − e +, e il disegno dell'esercizio.";
+const equipment = (what: string, touches = EQUIPMENT_TOUCHES): About => ({
+  judged: "session.progression",
+  what,
+  touches,
+});
+
+const EQUIPMENTS: Record<string, About> = {
+  barbell: equipment(
+    "Il bilanciere, con i dischi: carichi il totale.",
+    "Di base il carico cresce di 2,5 kg dai 20 kg in su, di 1 kg sotto, se non ne hai segnato un altro; e il disegno dell'esercizio.",
+  ),
+  dumbbell: equipment(
+    "I manubri, uno per mano: il carico è quello di uno.",
+    "Il carico sale al manubrio dopo: quello della tua rastrelliera se l'hai segnata, se no 1 kg sotto i 10 kg e 2 kg da lì; e il disegno.",
+  ),
+  cable: equipment(
+    "Il cavo con la carrucola e il pacco pesi.",
+    "Di base il carico cresce di 2,5 kg a tocco, se non ne hai segnato o imparato un altro; e il disegno dell'esercizio.",
+  ),
+  machine: equipment(
+    "Una macchina guidata con il pacco pesi o i dischi.",
+    "Di base il carico cresce di 5 kg a tocco, se non ne hai segnato o imparato un altro; e il disegno dell'esercizio.",
+  ),
+  bodyweight: equipment("Il tuo peso, senza attrezzi o con un peso in più."),
+};
+
+const SIDES_TOUCHES =
+  "Solo «un lato alla volta» cambia la sessione: il tempo della serie conta i due lati, con la pausa tra un lato e l'altro.";
+const sides = (what: string): About => ({
+  judged: "session.rests",
+  what,
+  touches: SIDES_TOUCHES,
+});
+
+const SIDES: Record<string, About> = {
+  both: sides("I due lati lavorano insieme: una serie è un'unica volta."),
+  one_at_a_time: sides("Un lato alla volta: ogni lato fa la sua serie, poi l'altro."),
+  per_side: sides("Insieme, ma scrivi il carico di un lato: il totale è il doppio."),
+};
+
+/**
+ * The live gym's chart, its parts (Q-375 (a)): read 5 Dec — `gym-k.ts` (`JUDGE`: reps, pausa,
+ * tonnellate; `sessionView`), `session-cube.ts` (`WEEK_BAND` 10–20), `exercise-trend.ts` (Forza =
+ * best e1RM, Volume = serie in 7 giorni), `core/training/plan.ts` (proposed from the last time).
+ */
+const CHART: Record<string, About> = {
+  done: {
+    judged: "session.progression",
+    what: "Una serie fatta: verde con le ripetizioni previste, gialla con una in meno, rossa con di più in meno.",
+    touches:
+      "Il colore delle barre; un blocco di pausa è verde entro il 20 % della prevista, giallo entro il 40 %.",
+  },
+  plan: {
+    judged: "session.volume",
+    what: "Una serie ancora da fare, con il carico e le ripetizioni proposte: bordo e righe.",
+    touches:
+      "Il tempo che resta nella testa, e il «volume» del voto che conta le serie fatte contro le previste.",
+  },
+  last: {
+    judged: "session.progression",
+    what: "La stessa serie l'ultima volta, grigia accanto a quella di oggi.",
+    touches: "Il carico e le ripetizioni proposti oggi partono dall'ultima volta.",
+  },
+  forza: {
+    judged: "session.progression",
+    what: "La forza stimata di ogni sessione: il massimo su una ripetizione (e1RM) dalla tua serie migliore.",
+    touches: "La linea Forza e la tendenza della forza dell'esercizio.",
+    source: "Epley 1985",
+  },
+  volume: {
+    judged: "session.volume",
+    what: "Le serie di questo esercizio nei 7 giorni fino a quella sessione.",
+    touches:
+      "Solo la linea tratteggiata: il voto conta le serie della sessione, non della settimana.",
+    source: "Schoenfeld 2017",
+  },
+  voto: {
+    judged: "session.progression",
+    what: "Il voto di quella sessione, da 0 a 100, lo stesso della sua riga.",
+    touches: "La linea Voto; i criteri e il loro peso sono in «Come valutiamo».",
+  },
+  sessions: {
+    judged: "session.volume",
+    what: "Le ultime 10 sessioni della scheda: ogni colonna alta quanto il lavoro, divisa per esercizio.",
+    touches:
+      "Il numero accanto è il lavoro dell'ultima volta in tonnellate; la colonna di oggi cresce serie dopo serie.",
+  },
+  week: {
+    judged: "session.volume",
+    what: "Le serie per muscolo questa settimana, contro la fascia di 10–20.",
+    touches:
+      "Verde nella fascia, giallo sopra, grigio sotto con le serie previste oggi a righe; mai rosso finché la settimana corre.",
+    source: "Schoenfeld 2017",
+  },
+  today: {
+    judged: "session.progression",
+    what: "Le tonnellate di ogni esercizio oggi, contro l'ultima volta.",
+    touches: "Verdi se pari o più dell'ultima volta, gialle dal 90 %, rosse sotto.",
+  },
+};
+
 const keyed = (family: string, texts: Record<string, About>) =>
   Object.entries(texts).map(([k, a]) => [family + ":" + k, a] as const);
 
@@ -272,6 +545,14 @@ const keyed = (family: string, texts: Record<string, About>) =>
 export const ABOUT: Readonly<Record<string, About>> = Object.fromEntries([
   ...keyed("group", GROUPS),
   ...keyed("nutrient", { ...BASE, ...KINDS, ...MICROS, ...COMPOUNDS }),
+  ...keyed("serie", SERIE),
+  ...keyed("pattern", PATTERNS),
+  ...keyed("muscle", MUSCLES),
+  ...keyed("equipment", EQUIPMENTS),
+  ...keyed("sides", SIDES),
+  ...keyed("chart", CHART),
+  ...keyed("session", SESSION),
+  ...keyed("field", TIMES),
 ]);
 
 export const aboutOf = (family: string, key: string): About | undefined =>
@@ -288,13 +569,28 @@ const kitKey = (ours: string): string | undefined => {
   const kit = Object.entries(KIT_NAMES).find(([, o]) => o === head)?.[0];
   return kit ? [kit, ...kind].join("_") : undefined;
 };
-export const ABOUT_FOR_KIT: Readonly<Record<string, About>> = {
-  ...ABOUT,
+/** A family's criterion when its text names none (W-116): where its «?» leads. */
+const FAMILY_JUDGED: Record<string, string> = {
+  group: "food.variety",
+  nutrient: "day.dayTargets",
+};
+/** «model.part» → its place on «Come valutiamo» (the criterion's anchor, `WeightsForm`). */
+const howOf = (judged: string): string => {
+  const [model, part] = judged.split(".") as [string, string];
+  return "/oggi/andamento/come-valutiamo?modello=" + model + "#c-" + part;
+};
+const withHow = (key: string, a: About): About & { how?: string } => {
+  const judged = a.judged ?? FAMILY_JUDGED[key.split(":")[0]!];
+  return judged ? { ...a, how: howOf(judged) } : a;
+};
+
+export const ABOUT_FOR_KIT: Readonly<Record<string, About & { how?: string }>> = {
+  ...Object.fromEntries(Object.entries(ABOUT).map(([k, a]) => [k, withHow(k, a)])),
   ...Object.fromEntries(
     Object.entries(ABOUT).flatMap(([k, a]) => {
       const [family, key] = k.split(":") as [string, string];
       const kit = family === "nutrient" ? kitKey(key) : undefined;
-      return kit ? [["nutrient:" + kit, a] as const] : [];
+      return kit ? [["nutrient:" + kit, withHow(k, a)] as const] : [];
     }),
   ),
 };

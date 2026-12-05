@@ -84,6 +84,7 @@ export { skyAt, skyStyle } from "./sky";
 export { RangeNav, type RangePreset } from "./RangeNav";
 export { Swipe } from "./Swipe";
 export { SidewaysWheel, wheelSideways, WHEEL_TURN_MS } from "./SidewaysWheel";
+export { RollText, rollAt, ROLL_SPEED, ROLL_REST } from "./RollText";
 export { List } from "./List";
 export { listWindow, LIST_WINDOW } from "./list";
 export { Chart, chartGeometry, type ChartData } from "./Chart";
@@ -95,6 +96,7 @@ export {
   type CubePart,
   type CubeSet,
   type CubeGroup,
+  type CubeHands,
 } from "./Cube";
 export { Field, type FieldOption, type FieldProps } from "./Field";
 export { KCAL, MICRO, Nutrients } from "./Nutrients";
@@ -187,6 +189,23 @@ export { Elenco, type ElencoRow, type ElencoSection } from "./Elenco";
 export { Composer, type ComposerLine } from "./Composer";
 export { Timer } from "./Timer";
 export { ClockKey, LiveFoot, LiveStrip, type LivePart } from "./Live";
+export {
+  BandRows,
+  BlockHead,
+  LiveChips,
+  LiveHead,
+  LiveKeys,
+  LiveSerie,
+  LiveSteps,
+  LiveViews,
+  PairTiles,
+  StackCells,
+  type Judged,
+  type LiveBar,
+  type LiveChip,
+  type LiveMark,
+  type LiveStep,
+} from "./LiveRun";
 export { timerClock, type TimerClock, type TimerPhase } from "./timer";
 export { Capture, captureIdle, type CaptureItem } from "./Capture";
 export { Fascia, FasciaBar, Judge, scoreFascia, type FasciaRuler } from "./Fascia";

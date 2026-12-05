@@ -36,6 +36,8 @@ import {
   sessionContext,
 } from "@/core/training";
 import { Gym, type GymExercise } from "@/features/training/Gym";
+import { exerciseTrend } from "@/features/training/exercise-trend";
+import { bestE1rm } from "@/core/training/log";
 import { loadKey } from "@/features/training/gym-live";
 import { sessionCube } from "@/features/training/session-cube";
 import { scoredExercise } from "@/features/training/session-score";
@@ -57,11 +59,14 @@ import {
   saveRoutineGym,
   removeGym,
   readinessGym,
+  setsGym,
   restGym,
+  setupGym,
   tickSet,
   untickSet,
 } from "../../../palestra/actions";
 import { readCreatine } from "@/core/food/creatine-read";
+import { readExerciseJudged } from "@/features/training/session-score";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -85,10 +90,13 @@ export default async function GymPage({
   if (!session || session.kind.key !== "session") notFound();
   const byId = new Map(catalog.map((e) => [e.id, e]));
   const ids = session.children.flatMap((c) => (c.item ? [c.item.id] : []));
-  const [history, week, routines] = await Promise.all([
+  const [history, week, routines, judged] = await Promise.all([
     readTrainingHistory(db, owner, ids, id, session.day),
     readWeekWork(db, owner, session.day),
     session.item ? readRoutines(db, owner, session.day, catalog) : Promise.resolve([]),
+    // each esercizio's sessions judged, as the Elenco reads them: the «+»'s rows with their voto
+    // (W-117: the add's own boxes) and the time chart's Voto line (VIS-115)
+    readExerciseJudged(db, owner, catalog, session.day, known.weights, known.rack),
   ]);
   // «Salva nella routine» only when today's exercises or order differ from it.
   const own = routines.find((r) => r.id === session.item?.id);
@@ -215,6 +223,20 @@ export default async function GymPage({
         (a.afterPairS !== null ? " · dopo i due lati" : ""),
       sideS: a.sideS,
       betweenS: a.betweenS,
+      setupS: a.setupS,
+      // its time chart (VIS-115, W-111): the 90 days before today, warm-ups left out
+      trend: exerciseTrend(
+        h.map((x) => {
+          const sets = x.sets.filter((t) => !t.warmup);
+          return { day: x.day, sessionId: x.sessionId, sets, best: bestE1rm(sets) };
+        }),
+        new Map(
+          (c.item ? (judged.voti.get(c.item.id) ?? []) : []).map((x) => [
+            x.sessionId,
+            x.score.value ?? null,
+          ]),
+        ),
+      ),
       done: c.sets.map((s, k) => {
         // The rest before it: from the previous set's end to its start, when both were timed.
         const prev = c.sets[k - 1];
@@ -324,7 +346,26 @@ export default async function GymPage({
         routine,
       }}
       exercises={exercises}
-      catalog={catalog.map((e) => ({ id: e.id, name: e.name, aliases: e.aliases }))}
+      // the «+»'s rows: each esercizio's own closed box, as the Elenco and Oggi's add draw it
+      // (W-117, PAT-109): its icon, its name, its last session's voto; his most used first
+      catalog={catalog.map((e) => {
+        const score = judged.voti.get(e.id)?.[0]?.score;
+        return {
+          id: e.id,
+          name: e.name,
+          aliases: e.aliases,
+          uses: e.life.uses,
+          entry: {
+            fam: "train",
+            of: {
+              ...(e.pattern ? { pattern: e.pattern } : {}),
+              ...(e.equipment ? { equipment: e.equipment } : {}),
+            },
+            title: e.name,
+            ...(score ? { score } : {}),
+          },
+        };
+      })}
       actions={{
         tick: tickSet,
         change: changeGymSet,
@@ -337,7 +378,9 @@ export default async function GymPage({
         saveRoutine: saveRoutineGym,
         remove: removeGym.bind(null, session.day),
         readiness: readinessGym,
+        sets: setsGym,
         rest: restGym,
+        setup: setupGym,
       }}
     />
   );

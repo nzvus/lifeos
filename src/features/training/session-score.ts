@@ -17,7 +17,7 @@ import {
 } from "@/core/engines/training";
 import type { Owner } from "@/core/identity/owner";
 import { addDays, type IsoDate } from "@/core/engines/time";
-import type { ProposedSet } from "@/core/training/plan";
+import { sizeSets, type ProposedSet } from "@/core/training/plan";
 import type { HistorySession, TrainingHistory } from "@/core/training/history";
 import type { WeightBook } from "@/core/account/weights";
 import type { Rack } from "@/core/engines/training";
@@ -40,7 +40,14 @@ export function scoredExercise(
   tired: boolean,
 ): { proposed: Advice["proposed"]; scored: ScoredExercise } {
   // Readiness 1–2 (v1 ADR-0049): the same load, one set fewer.
-  const proposed = tired && a.proposed.length > 1 ? a.proposed.slice(0, -1) : a.proposed;
+  const fewer = tired && a.proposed.length > 1 ? a.proposed.slice(0, -1) : a.proposed;
+  // the serie he set for today win over both (Q-379 (a))
+  const set = Number(c.values["sets"] ?? NaN);
+  const proposed = sizeSets(
+    fewer,
+    Number.isInteger(set) ? set : null,
+    c.sets.filter((s) => !s.warmup).length,
+  );
   // This session's measured rests between working sets (not from one side to the other).
   const work = c.sets.filter((s) => !s.warmup);
   const rests = work.slice(1).flatMap((s, i) => {

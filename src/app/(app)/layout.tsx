@@ -3,7 +3,7 @@
  * Pages never mount them; which addresses show them is `features/shell/nav.ts`.
  */
 import { Suspense, type ReactNode } from "react";
-import { AboutWords, SidewaysWheel } from "@lifeos/kit";
+import { AboutWords, RollText, SidewaysWheel } from "@lifeos/kit";
 import { ABOUT_FOR_KIT } from "@/i18n/about";
 import { AppNav } from "@/features/shell/AppNav";
 
@@ -14,6 +14,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       <AboutWords words={ABOUT_FOR_KIT}>{children}</AboutWords>
       {/* with a mouse, the wheel moves the sideways row it starts on (W-15) */}
       <SidewaysWheel />
+      {/* a line too long for its tile rolls in a loop instead of «…» (W-114, W-117) */}
+      <RollText />
       <Suspense fallback={null}>
         <AppNav />
       </Suspense>

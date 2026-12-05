@@ -448,6 +448,8 @@ export function measureConformity() {
     if (!t.width) continue;
     // an ellipsis is a cut on purpose (a long name on one line), not a spill
     if (getComputedStyle(el).textOverflow === "ellipsis") continue;
+    // a line that rolls (RollText) is moved on purpose, its ends hidden by its own tile
+    if (el.closest("[data-roll]")) continue;
     let s: Element | null = el;
     let scroller = false;
     while (s && s !== main) {

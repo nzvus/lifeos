@@ -25,6 +25,7 @@ import {
   removeSet,
   saveExerciseSettings,
   saveSet,
+  setExerciseSets,
   setReadiness,
   startSession,
   type CheckedSet,
@@ -124,19 +125,27 @@ async function writeSet(
   return saved ? null : GONE;
 }
 
-/** Saves a set. `timing.startedAt` is when it began (epoch ms: his tap on the set, TR-07). */
+/** Saves a set. `timing.startedAt` is when it began (epoch ms: the end of his setup, TR-07,
+ * TR-62); `timing.endedAt` when it ended (his tap less the setup's seconds, TR-62): never before
+ * its start nor after now. */
 export async function tickSet(
   entryId: string,
   position: number,
   input: SetInput,
-  timing: { startedAt?: number | null } = {},
+  timing: { startedAt?: number | null; endedAt?: number | null } = {},
 ): Promise<string | null> {
-  const startedAt =
-    typeof timing.startedAt === "number" && Number.isFinite(timing.startedAt)
-      ? new Date(timing.startedAt)
-      : null;
+  const ms = (v: number | null | undefined) =>
+    typeof v === "number" && Number.isFinite(v) ? v : null;
+  const from = ms(timing.startedAt);
+  const now = Date.now();
+  const to = ms(timing.endedAt);
+  // a second after its start at least, so the start is kept (`saveSet` keeps a start before the end)
+  const end =
+    to === null ? now : Math.min(now, Math.max(from === null ? to : from + 1000, to));
   return writeSet(entryId, position, input, (db, owner, set) =>
-    saveSet(db, owner, entryId, position, set, new Date(), { startedAt }),
+    saveSet(db, owner, entryId, position, set, new Date(end), {
+      startedAt: from === null ? null : new Date(from),
+    }),
   );
 }
 
@@ -182,6 +191,14 @@ export async function readinessGym(
   return done;
 }
 
+/** How many serie of a session's esercizio today (Q-379 (a)): saved, the voto counts them. */
+export async function setsGym(entryId: string, value: number | null): Promise<boolean> {
+  if (!UUID.test(entryId)) return false;
+  const done = await setExerciseSets(await getDb(), await requireOwner(), entryId, value);
+  revalidatePath("/corpo/sessione", "layout");
+  return done;
+}
+
 /** An esercizio's own rest, changed from the gym (TR-07, Q-123 (a)): kept for that esercizio. */
 export async function restGym(exerciseId: string, restS: number): Promise<boolean> {
   if (!UUID.test(exerciseId)) return false;
@@ -191,6 +208,21 @@ export async function restGym(exerciseId: string, restS: number): Promise<boolea
     exerciseId,
     {
       restS,
+    },
+  );
+  revalidatePath("/corpo/sessione", "layout");
+  return done;
+}
+
+/** An esercizio's own setup seconds, stepped from the gym (TR-62): kept for that esercizio. */
+export async function setupGym(exerciseId: string, setupS: number): Promise<boolean> {
+  if (!UUID.test(exerciseId)) return false;
+  const done = await saveExerciseSettings(
+    await getDb(),
+    await requireOwner(),
+    exerciseId,
+    {
+      setupS,
     },
   );
   revalidatePath("/corpo/sessione", "layout");
