@@ -381,6 +381,27 @@ export async function setEntryNote(
   });
 }
 
+const wallMinute = (m: number) => Number.isInteger(m) && m >= 0 && m < 1440;
+
+/** A live entry's day, times and status, locked for the change (the owner's, else none). */
+async function timesOf(
+  tx: Parameters<Parameters<Db["transaction"]>[0]>[0],
+  owner: Owner,
+  id: string,
+) {
+  const [row] = await tx
+    .select({
+      day: entries.day,
+      startAt: entries.startAt,
+      endAt: entries.endAt,
+      status: entries.status,
+    })
+    .from(entries)
+    .where(and(ownedBy(entries, owner), eq(entries.id, id), isNull(entries.deletedAt)))
+    .for("update");
+  return row;
+}
+
 /**
  * A live voce at another minute of its own day (his §241 (j): «nella timeline devi avere modo di
  * modificare l'orario»; ACT on OBJ voce, PAT-13), `minute` its wall clock 0…1439, or with no
@@ -396,19 +417,9 @@ export async function setEntryTime(
   clock: DayClock,
   now: Date = new Date(),
 ): Promise<number | null | undefined> {
-  if (minute !== null && !(Number.isInteger(minute) && minute >= 0 && minute < 1440))
-    return undefined;
+  if (minute !== null && !wallMinute(minute)) return undefined;
   return db.transaction(async (tx) => {
-    const [row] = await tx
-      .select({
-        day: entries.day,
-        startAt: entries.startAt,
-        endAt: entries.endAt,
-        status: entries.status,
-      })
-      .from(entries)
-      .where(and(ownedBy(entries, owner), eq(entries.id, id), isNull(entries.deletedAt)))
-      .for("update");
+    const row = await timesOf(tx, owner, id);
     if (!row) return undefined;
     const day = row.day as IsoDate;
     // a wall time before the day's boundary is the night after (a DayMin past 1440)
@@ -424,6 +435,39 @@ export async function setEntryTime(
       .set({ startAt, endAt, status: statusAt(row.status, startAt, now) })
       .where(and(ownedBy(entries, owner), eq(entries.id, id)));
     return row.startAt ? localParts(row.startAt, clock.timeZone).minute : null;
+  });
+}
+
+/**
+ * One end of a span (a sonno's bed or wake, Q-387 (a) «sleep's times as the rail's time»): its
+ * wall-clock minute (0…1439) placed against the other end — a bed the latest instant before the
+ * wake, a wake the first after the bed — so a span is always under a day and a night crosses
+ * midnight by itself. Its day stays. Answers the minute it had, for «Annulla»; undefined when
+ * it is not a live span of the owner's or the minute is not one.
+ */
+export async function setEntryEnd(
+  db: Db,
+  owner: Owner,
+  id: string,
+  end: "start" | "end",
+  minute: number,
+  clock: DayClock,
+): Promise<number | undefined> {
+  if (!wallMinute(minute)) return undefined;
+  return db.transaction(async (tx) => {
+    const row = await timesOf(tx, owner, id);
+    if (!row?.startAt || !row.endAt) return undefined;
+    const other = (end === "start" ? row.endAt : row.startAt).getTime();
+    const at = [-2, -1, 0, 1, 2]
+      .map((k) => instantAt(row.day as IsoDate, minute + 1440 * k, clock).getTime())
+      .filter((t) => (end === "start" ? t < other : t > other));
+    if (at.length === 0) return undefined;
+    const t = new Date(end === "start" ? Math.max(...at) : Math.min(...at));
+    await tx
+      .update(entries)
+      .set(end === "start" ? { startAt: t } : { endAt: t })
+      .where(and(ownedBy(entries, owner), eq(entries.id, id)));
+    return localParts(end === "start" ? row.startAt : row.endAt, clock.timeZone).minute;
   });
 }
 

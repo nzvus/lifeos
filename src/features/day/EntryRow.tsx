@@ -46,6 +46,7 @@ import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
 
 import { entryActs } from "./entry-acts";
+import { useVoceClock } from "./voce-clock";
 import type { Details } from "./details";
 import { STATUS_LABEL, type Status } from "./filter";
 import { stepServings, typedServings } from "./servings";
@@ -78,6 +79,7 @@ export function EntryRow({
   onIntent,
   onServings,
   onTime,
+  onEnd,
   onLine,
   onField,
   onChoice,
@@ -135,6 +137,11 @@ export function EntryRow({
    * voce; «HH:MM», or null for none; saved by the day.
    */
   onTime?: (time: string | null) => void;
+  /**
+   * One end of its span changed on its open box (a sonno's bed or wake, Q-387 (a)): a tap on
+   * that time opens the rail's clock under the voce; «HH:MM», saved by the day.
+   */
+  onEnd?: (end: "start" | "end", time: string) => void;
   /**
    * An ingredient's amount typed in the open box (his §261, as in the Elenco): its line, its name,
    * the line's new quantity (the typed amount ÷ porzioni) and the amount as shown; saved by the day.
@@ -269,15 +276,19 @@ export function EntryRow({
   };
   // each riga's stati: shown at once, saved by a tap (Q-332 (a))
   const statiRow = useStatiRows();
-  // the clock under the voce, opened from the rail's time (his §244)
-  const [timing, setTiming] = useState(false);
+  // the clock under the voce: the rail's time or one end of its span (Q-387 (a))
+  const { clockOf, setClock, toggle, grown, clockAt } = useVoceClock(
+    entry.grown,
+    entry.time ?? null,
+    !!onEnd,
+  );
   // the rail, the same on both boxes: its mode, and a tap on its time opens the clock (VIS-60)
   const railing = {
     rail,
     mode,
     ...(startOpen ? { startOpen } : {}),
     ...(onRail ? { onRail } : {}),
-    ...(onTime && rail ? { onTime: () => setTiming((t) => !t) } : {}),
+    ...(onTime && rail ? { onTime: () => toggle("time") } : {}),
   };
   // Shown at once, the server's value when it comes back (optimistic, UI-59).
   const [served, setServed] = useState(entry.servings ?? null);
@@ -701,7 +712,7 @@ export function EntryRow({
                           {
                             slot: grownSlot(type) ?? "grown",
                             key: "grown",
-                            andamento: entry.grown,
+                            andamento: grown!,
                           },
                         ]
                       : [],
@@ -739,19 +750,27 @@ export function EntryRow({
           )}
         </div>
       </div>
-      {timing && onTime && (
+      {clockOf && (clockOf === "time" ? onTime : onEnd) && (
         <div className={"k-railed" + (mode === "times" ? " wide" : "")}>
           <ClockPicker
-            value={entry.time ?? null}
+            key={clockOf}
+            value={clockAt}
             onSave={(t) => {
-              setTiming(false);
-              if (t !== entry.time) onTime(t);
+              setClock(null);
+              if (t === clockAt) return;
+              if (clockOf === "time") onTime!(t);
+              else onEnd!(clockOf, t);
             }}
-            onClear={() => {
-              setTiming(false);
-              if (entry.time) onTime(null);
-            }}
-            onCancel={() => setTiming(false)}
+            // a span's end must stay: no «Senza orario» there
+            {...(clockOf === "time"
+              ? {
+                  onClear: () => {
+                    setClock(null);
+                    if (entry.time) onTime!(null);
+                  },
+                }
+              : {})}
+            onCancel={() => setClock(null)}
           />
         </div>
       )}

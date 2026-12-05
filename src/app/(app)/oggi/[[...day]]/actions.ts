@@ -24,6 +24,7 @@ import {
   setEntryServings,
   setEntryStatus,
   setEntryTime,
+  setEntryEnd,
   swapPlannedStart,
   trashEntry,
   trashPlanned,
@@ -281,6 +282,30 @@ export async function setTime(
   if (!UUID.test(id)) return undefined;
   const { clock } = await ownerClock();
   const was = await setEntryTime(await getDb(), await requireOwner(), id, minute, clock);
+  if (was !== undefined) revalidatePath("/", "layout");
+  return was;
+}
+
+/**
+ * One end of a voce's span typed on its open box (a sonno's bed or wake, Q-387 (a)): its wall
+ * minute, placed against the other end. Answers the minute it had for «Annulla»; undefined if
+ * not saved.
+ */
+export async function setEnd(
+  id: string,
+  end: "start" | "end",
+  minute: number,
+): Promise<number | undefined> {
+  if (!UUID.test(id) || (end !== "start" && end !== "end")) return undefined;
+  const { clock } = await ownerClock();
+  const was = await setEntryEnd(
+    await getDb(),
+    await requireOwner(),
+    id,
+    end,
+    minute,
+    clock,
+  );
   if (was !== undefined) revalidatePath("/", "layout");
   return was;
 }

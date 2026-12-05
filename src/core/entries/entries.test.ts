@@ -24,6 +24,7 @@ import {
   setEntryNum,
   setEntryStatus,
   setEntryTime,
+  setEntryEnd,
   statusAt,
   swapPlannedStart,
   linkEntryItem,
@@ -477,6 +478,38 @@ describe("writing an entry", () => {
     expect(await statusOn(a, id)).toBe("planned");
     expect(await setEntryTime(db, b, id, 700, rome)).toBeUndefined();
     expect(await setEntryTime(db, a, id, 1440, rome)).toBeUndefined();
+  });
+
+  it("sets a night's bed or wake against its other end, answering the old one (Q-387 (a))", async () => {
+    const night = checkEntry(
+      reg.get("sleep"),
+      input({ day: "2026-11-28", startMin: 43, endMin: 8 * 60 + 44 }),
+      rome,
+    );
+    if (!night.ok) throw new Error("not checked");
+    const id = await createEntry(db, a, night.entry);
+    const span = async () => {
+      const [r] = await db
+        .select({ s: s.entries.startAt, e: s.entries.endAt, d: s.entries.day })
+        .from(s.entries)
+        .where(eq(s.entries.id, id));
+      return [r!.s!.toISOString(), r!.e!.toISOString(), r!.d];
+    };
+    // a bed before midnight: the evening before, not the evening of its day
+    expect(await setEntryEnd(db, a, id, "start", 23 * 60 + 30, rome)).toBe(43);
+    expect(await span()).toEqual([
+      "2026-11-27T22:30:00.000Z",
+      "2026-11-28T07:44:00.000Z",
+      "2026-11-28",
+    ]);
+    expect(await setEntryEnd(db, a, id, "end", 6 * 60 + 25, rome)).toBe(8 * 60 + 44);
+    expect((await span())[1]).toBe("2026-11-28T05:25:00.000Z");
+    // «Annulla»: the old minute back
+    expect(await setEntryEnd(db, a, id, "start", 43, rome)).toBe(23 * 60 + 30);
+    expect((await span())[0]).toBe("2026-11-27T23:43:00.000Z");
+    expect(await setEntryEnd(db, b, id, "end", 400, rome)).toBeUndefined();
+    expect(await setEntryEnd(db, a, id, "end", 1440, rome)).toBeUndefined();
+    expect(await setEntryEnd(db, a, await planned(a), "end", 400, rome)).toBeUndefined();
   });
 
   it("never changes another person's entry", async () => {

@@ -17,7 +17,7 @@
  * number, the line in a tile of two lines at most, the level's dots.
  */
 import type { CSSProperties } from "react";
-import { ChartHead } from "./ChartHead";
+import { ChartHead, type ChartHeadValue } from "./ChartHead";
 import { curve } from "./curve";
 import { F } from "./format";
 import type { GlyphOf } from "./glyph";
@@ -88,6 +88,8 @@ export type AndamentoData = {
   tone?: Tone;
   /** The level its value is of (0–1): the value's tile is its bar (W-120). */
   fill?: number;
+  /** Its value in parts, each changed by a tap (a night's bed and wake, Q-387 (a)). */
+  parts?: ChartHeadValue["parts"];
   /** Level 0 first; each a cut of the same measure. None: only its head, nothing grows (W-120:
    *  creatina's stores, «togliamo completamente quella grossa»). */
   levels: { name: string; panels: AndamentoPanel[] }[];
@@ -113,7 +115,10 @@ export function Andamento({
     ...(d.unit ? { unit: d.unit } : {}),
     ...(d.tone ? { tone: d.tone } : {}),
     ...(d.fill !== undefined ? { fill: d.fill } : {}),
+    ...(d.parts ? { parts: d.parts } : {}),
   };
+  // a part changed by a tap is read and reached, not hidden under the chart's own target
+  const tapped = !!d.parts?.some((p) => p.onTap);
   const lv = d.levels[Math.min(level, max)];
   // no level: its head alone, read as it is (no tap grows it)
   if (!lv)
@@ -136,7 +141,7 @@ export function Andamento({
     // the notable line as a tile of two lines at most, the level's dots
     <div className={"k-atw " + d.fam + (wideAt ? " wide" : "")}>
       <ChartHead
-        hidden
+        hidden={!tapped}
         glyph={d.glyph ?? { fam: d.fam.replace(/^fam-/, "") }}
         head={head}
       >

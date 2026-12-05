@@ -654,6 +654,15 @@ export function sleepGrown(
       fam: "fam-sleep",
       name: "Notte",
       value: at(n.bed) + "–" + at(n.wake),
+      // one piece: its bed and wake are the voce's two ends, each changed on its box (Q-387 (a))
+      ...(n.pieces === 1
+        ? {
+            parts: [
+              { text: at(n.bed), label: "A letto" },
+              { text: at(n.wake), label: "Sveglia" },
+            ],
+          }
+        : {}),
       say: [
         usual ? "di solito " + clock(usual.bed) + "–" + clock(usual.wake) : null,
         awake,

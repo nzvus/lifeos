@@ -71,6 +71,12 @@ export type DayActions = {
   swapTime?: (id: string) => Promise<string | null>;
   /** A voce's time from the timeline (his §241 (j)): answers the minute it had, for «Annulla». */
   setTime?: (id: string, minute: number | null) => Promise<number | null | undefined>;
+  /** One end of a span (a sonno's bed or wake, Q-387 (a)): answers the minute it had. */
+  setEnd?: (
+    id: string,
+    end: "start" | "end",
+    minute: number,
+  ) => Promise<number | undefined>;
   /** One ingredient's quantity typed in its open box (his §261): answers the one it had. */
   /** A cibo added to a voce, a line taken out and put back (his §261). */
   addLine?: (id: string, key: string, quantity?: number) => Promise<string | null>;
@@ -346,6 +352,9 @@ export function DayView({
         }
       : {}),
     ...(actions.setTime ? { onTime: (t: string | null) => retime(r, t) } : {}),
+    ...(actions.setEnd
+      ? { onEnd: (e: "start" | "end", t: string) => reend(r, e, t) }
+      : {}),
     ...(actions.setVoceNum
       ? { onField: (f: string, l: string, n: number) => refield(r, f, l, n) }
       : {}),
@@ -432,6 +441,27 @@ export function DayView({
       say({
         text: "«" + r.title + "» " + (time ? "alle " + time : "senza orario"),
         undo: () => actions.setTime!(r.id, before),
+      });
+    } catch {
+      failed();
+    }
+  };
+  // One end of a span from its open box (Q-387 (a)): saved, «Annulla» puts the old one back.
+  const reend = async (r: Row, end: "start" | "end", time: string) => {
+    if (!actions.setEnd) return;
+    const minute = Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+    try {
+      const before = await actions.setEnd(r.id, end, minute);
+      if (before === undefined) return failed();
+      say({
+        text:
+          "«" +
+          r.title +
+          "» " +
+          (end === "start" ? "a letto" : "sveglia") +
+          " alle " +
+          time,
+        undo: () => actions.setEnd!(r.id, end, before),
       });
     } catch {
       failed();
