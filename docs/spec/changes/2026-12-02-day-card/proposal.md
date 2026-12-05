@@ -444,3 +444,12 @@ cloned keys (an artefact of the clone); the page's own, not this round's: «empt
 30 Nov, «+250/+500 no glyph», the band's «2 looks in one row», a `.k-fact` 42 px against the
 gallery's 40 on the open pesata — named for the build's verify.
 **Stop:** his word on Q-400…Q-405; then the delta (PAT-15's «Today» line) and the build.
+
+## 15. His 5 Dec on the third sheet: «a cosa serve saltato?», the strip under a sessione (W-139)
+His words: BACKLOG W-139 (verbatim, whole). **Checked** (whole there): «saltato» is what a past
+previsto becomes by a setting (`timing.ts` `pastState`); nothing of his uses it (5 `skipped` ever,
+0 alive; no ritmo writes a voce) — **Q-406**: it stays previsto until ticked or deleted (a,
+recommended), as today (b), or leaves by itself (c); Q-400 waits on it.
+**Parked 5 Dec:** Q-401 («per ora lascio»). The strip of exercise drawings under a sessione that is not fatto
+(`drawnAsCube` false → `voce-face.ts` `members`) is a ghost row §14 missed and an older look: a
+round of its own, next — a previsto sessione's open box as its scheda of the day (PAT-106).

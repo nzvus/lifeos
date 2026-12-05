@@ -5,6 +5,7 @@ Where CLAUDE.md, a rule file (`.claude/rules/`), a skill or a guard misled Claud
 Entry, one line: `- YYYY-MM-DD · <CLAUDE.md|rule|skill|guard> · <what went wrong or was repeated> · evidence: <his words, a review finding, a failed check> · idea: <possible fix>`
 
 ## Open
+- 2026-12-05 · global CLAUDE.md «check every case a claim covers, not a sample» + design.md 6 · the W-138 count of «ghost» rows took only the callers of `Box` `acts`; a row that comes and goes by another path (the `members` strip of a sessione with no cube, `voce-face.ts`) was on three of the sheet's own photos and not seen · evidence: his «sei completamente cieco alla riga fantasma che si crea sotto le sessioni» (W-139) · idea: a count of state-dependent rows is made on the screen (each type's box open in each state, its rows diffed by `round-lib`), not from one prop's callers
 - 2026-12-05 · design.md 4 (reuse the piece he names) + memory newest-piece-not-spec-words · the gym's «+» reused `Find` from PAT-41's words («every search is `Find`»), but Oggi and the Elenco had moved to `AddTile` (PAT-109) · evidence: W-117 «perché tu mi fai quella deprecata?… va uniformato tutto» · idea: before reusing a piece for a job, grep which piece Oggi and the Elenco use for it today; a spec line that names a replaced piece is fixed with it (one occurrence; logged at /tune-rules 5 Dec, from the handoff). · watched (/tune-rules 5 Dec, his «yc»): one case, not serious — no rule change; PAT-41's stale line is fixed in `2026-12-03-one-collection` (proposal 77); a second case brings it back
 
 ## Applied
