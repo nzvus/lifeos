@@ -199,6 +199,11 @@ A migration's rehearsal therefore needs its branch named `*-preview`
 docs-only pushes. Undo: drop the `git` block. Checked after the first push: a
 branch push makes no deployment, a `main` push does.
 
+The same night the developer's «Redeploy» was canceled in 1 s: a redeploy
+rebuilds the same commit, so the ignore script's diff was empty and it skipped.
+The script now builds production when the commit is the last deployment's
+(a redeploy). Undo: drop that `if` in `scripts/vercel-ignore.sh`.
+
 ## What I learned
 
 Drafted by the agent from this session, pending the developer's edit.
