@@ -456,3 +456,38 @@ round of its own, next — a previsto sessione's open box as its scheda of the d
 
 ## 16. W-139 (2): a sessione not fatto, open — the round (5 Dec)
 Read: BACKLOG W-139; §15; PAT-106, PAT-63, PAT-108, PAT-15, MOD-62, TR-30, TR-31, TR-37; `session-cube.ts`, `session-grown.ts`, `session-score.ts`, `voce-face.ts`, `present.ts` `members`, `AddThings.tsx`, `GymK.tsx`; his 5 Dec export. **Counted:** 0 previsto sessioni alive; a scheda picked in the add starts at once (Q-296 (a)); a begun sessione with no serie shows only its head and the bin (86 px); the strip shows only esercizi with a serie. Sheet: `LIFEOS/review/2026-12-05/scheda/index.html`, three forms on his Push; **Q-407** in BACKLOG (pick: a). Nothing built: `proto-A.patch` beside the sheet. Named, not fixed: the fatto box's chart rows measure a spill at 320; a fatto sessione's lit ✓ still puts it back to previsto.
+
+## 17. His 5 Dec inbox: the previsto in the micros and the voti, a legend, the card and its band redone (W-142); vitamin D and the limits (W-143)
+- **W-142** (verbatim, whole): «Alcuni valori, tipo quelli nelle barre dei micronutrienti, non tengono conto delle cose previste, il che non è una gran cosa. Inoltre, probabilmente ci dovrebbe essere un po' più una legenda anche nella scheda del giorno. In realtà la scheda del giorno voglio rifarla graficamente, te l'ho detto più volte, perché almeno il suo stile è perfetto. Le tile all'interno vanno più o meno bene, magari dovremmo adattarle poi, magari aggiungere qualche tipo di animazione, qualche cosa carina, qualche minimizzazione in più perché è un po' troppo grossa, qualche priorità visiva e ingrandimento di certe cose. Poi c'era, ti ricordi, la cosa del meteo che non andava bene. Insomma, un po' di cose. Per il resto, sì, poi tra l'altro anche la barra di sopra, ti ho sempre detto che va modificata completamente, quella che compare come versione minimizzata nella scheda del giorno. Per il resto, anche tipo i voti non tengono conto delle cose previste e dovrebbero, no? Quindi dobbiamo aggiornare il design per tutte queste cose senza aggiungere tile, a parte forse per la legenda, ma più o meno. Più che altro linee su grafici o forme o pattern o stili su grafici eccetera. E questo estensivamente e coerentemente in tutto il resto.»
+- **W-143** (verbatim, whole): «Senti, ma ha senso mostrare la vitamina D? Mica si ingerisce, quella si assorbe col sole, che senso ha metterla? È sempre bassissima, quindi non ha senso. Piuttosto dovremmo mettere altri altri micronutrienti e altri limiti, se si può. Io, per esempio, la caffeina la metterei anche tra i micronutrienti, tu invece non l'hai messa. Ah no, sì sta, caffeina, ok. Però non viene messa come limiti, o sbaglio? Cioè, non viene, né il sale né la caffeina si capiscono che rispetto agli altri sono dei limiti invece di... vabbè.»
+- **Checked (code opened, his 5 Dec export counted):** the micros' bars read only what is fatto
+  (`nutrients.ts` `dayMicros(meals.filter(status === "done"))`, and `withOthers` for the composti),
+  while the macros already draw the previsto hatched (`dayFood` → `eaten` + `planned`, VIS-50
+  «planned hatched»): his remark is true. The voti: the pasti's parts skip a previsto
+  (`day-score.ts` `proteinSpreadPart`: `status !== "done"`); each part of the day's voto is still to
+  list at the study. Vitamin D: on the 60 days over 1,200 kcal the food's vitamin D (the catalog's
+  values × the righe, a rough count: no stato, ml as g) has a median of 3.4 µg against the AI of
+  15; 1 day reaches 15, 4 reach 7.5 — so the row is red nearly every day. And FD-40 says «an
+  AI-only nutrient is never pessimo», but `microsOf` gives «bad» under half of any target, the AI
+  too (`nutrients.ts`: `v >= t.value / 2 ? "warn" : "bad"`): **the spec and the code disagree**, for
+  D, E, K, iodio, selenio. Sodium: 42 of those 60 days pass 5 g of salt (2 g of sodium, FD-40's
+  upper aim); it is judged as a limit (`microState` `kind === "safe"`) but drawn as every other
+  row. Caffeina is in «Composti» with its day limit of 400 mg and zones (`compoundItems`, FD-65).
+- **Read as (Claude):** W-142 is five things on one card: (1) what is previsto counts in the
+  micros' bars and in the voti, drawn as the macros draw it (hatched on top of the fatto, VIS-22),
+  the same in every chart of the app — a pattern, not this card only; (2) a legend on the card;
+  (3) the card redone graphically: smaller, more levels of minimizzazione, a visual priority, some
+  things larger, maybe motion — **joins W-99** (the app's tiles, the priority study), the tiles
+  inside mostly stay; (4) the weather — **joins W-98**; (5) the sticky band on top (the card's
+  small form, `PartsBand`; memory barra-in-alto-is-the-band) redone whole. His frame: no new
+  tiles but perhaps the legend — lines, shapes, patterns and styles on the charts. W-143: (1) is
+  vitamin D worth showing, since the sun makes it — Q-408; (2) a limit (sale, caffeina) must read
+  as a limit at a glance, unlike a target to reach (VIS-50's row has one look for both); (3) more
+  micros and more limits «se si può» — which ones his foods carry is counted at the study.
+- **Formalized:** all of it is §11's study of the card (W-97…W-99), now with two patterns added
+  to draw in ≥ 3 places (design.md 4): «the previsto in a chart» (micros, voto, kcal, each box
+  that has a bar) and «a limit against a target» (the micros' row, the composti, the kcal's
+  zones). The model's side (a voto that counts the previsto: MOD-43; FD-40's AI rule; FD-41's
+  coverage with planned foods) is a delta at that study, not before. Nothing built on the card
+  until his word on the study (memory usability-study-before-a-screen). Order: session 6's next
+  step, unchanged.
