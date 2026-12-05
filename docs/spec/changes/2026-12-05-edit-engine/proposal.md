@@ -344,3 +344,4 @@ edge — it scrolls into view; (3) the corner sits on the name's tile, whose tap
 effects (decided 1); (4) the sort keys' size everywhere: W-145, its own round; (5) the composer's `LinePicks`
 keeps its `<select>` (an obsolete page, PRD-55).
 
+**His words on the built photos, 5 Dec night (chat; verbatim, whole) — W-146:** «perché non vedo sempre i voti? egli stati?» Checked and fixed in part the same night: «Nessuna marca» carries the cibo's own voto on Oggi (`readDayBrands`, `Brands` `score`); the Elenco's tiles carry their price (`brandsOf` with cents and size). Left, in BACKLOG W-146: a marca's voto in the Elenco's pasti (a read), the stati on a saved pasto's righe (a model question). Seen at 360: «Nessuna marca 62»; «800 g · marca non indicata 1,36 € · 1,70 €/kg».

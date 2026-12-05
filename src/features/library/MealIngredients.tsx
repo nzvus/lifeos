@@ -82,7 +82,8 @@ export function MealIngredients({
     readonly {
       id: string;
       name: string;
-      packs?: readonly { id: string; name: string }[];
+      /** Each confezione, with its price in cents and its size when known (W-146). */
+      packs?: readonly { id: string; name: string; cents?: number; size?: number }[];
     }[]
   >;
   server: NonNullable<VerbServer["kin"]>;
@@ -163,11 +164,25 @@ export function MealIngredients({
             tint: brandTint(order.indexOf(m.id)),
           },
         ].filter((o) => o.value === value),
-        ...(m.packs ?? []).map((k) => ({
-          value: pick(m.id, k.id),
-          label: k.name + " · " + m.name,
-          tint: brandTint(order.indexOf(m.id), "confezione"),
-        })),
+        ...(m.packs ?? []).map((k) => {
+          // its price and € a kg (or a l), as its tile on the day (Q-292 (a))
+          const sub = [
+            ...(k.cents ? [F.num(k.cents / 100, "€")] : []),
+            ...(k.cents && k.size
+              ? [
+                  F.num((k.cents * 10) / k.size, "€") +
+                    "/" +
+                    (l.f.unit === "ml" ? "l" : "kg"),
+                ]
+              : []),
+          ].join(" · ");
+          return {
+            value: pick(m.id, k.id),
+            label: k.name + " · " + m.name,
+            tint: brandTint(order.indexOf(m.id), "confezione"),
+            ...(sub ? { sub } : {}),
+          };
+        }),
       ]),
       { value: pick(null, null), label: w.noBrand, tint: "var(--muted)" },
     ];

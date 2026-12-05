@@ -9,6 +9,8 @@ export type Brands = Readonly<
     {
       /** Its stati (change 2026-12-04-stato §3b, round). */
       stati?: StatiOf;
+      /** The cibo's own voto per 100 kcal: «Nessuna marca»'s tile (his W-146, 5 Dec). */
+      score?: NonNullable<BoxEntry["score"]>;
       marche: readonly {
         id: string;
         name: string;
