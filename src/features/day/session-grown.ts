@@ -1,10 +1,18 @@
 /**
  * A session as its instrument (his §272–§285; target §8.4 (5), PAT-106, MOD-62): shut, the
  * minutes' tile filled to the exercises done of those it holds; open, the fill grown below as the
- * session's cube (`features/training/session-cube.ts`), its sets and reps drawn in its cuts. Null
- * for a session with no set yet (a previsto keeps «Inizia»).
+ * session's cube (`features/training/session-cube.ts`), its sets and reps drawn in its cuts. A
+ * sessione not fatto with no serie yet draws the same cube, every proposed serie dashed, and says
+ * its expected minutes in the head (Q-407 (a)). Null for a fatto one with no working set.
  */
-import type { AndamentoData, BoxEntry, CubeData, Fact, TrendData } from "@lifeos/kit";
+import {
+  F,
+  type AndamentoData,
+  type BoxEntry,
+  type CubeData,
+  type Fact,
+  type TrendData,
+} from "@lifeos/kit";
 import type { SessionTrend } from "@/features/training/session-score";
 import { training } from "@/i18n/training";
 import type { DayItem } from "@/core/day";
@@ -28,16 +36,20 @@ export function sessionGrown(
   cube: CubeData | undefined,
   /** Its scheda's sessions over time: the chart in place of «Nel tempo» (VIS-115, Q-182 (a)). */
   trend?: SessionTrend | null,
+  /** A scheda of the day's expected minutes (`readSessionViews`). */
+  minutes?: number | null,
 ): Grown | null {
   const ex = i.children;
   const work = (c: DayItem) => c.sets.filter((s) => !s.warmup);
-  if (!cube || ex.length === 0 || !ex.some((c) => work(c).length > 0)) return null;
+  if (!cube || ex.length === 0) return null;
+  if (i.status !== "planned" && !ex.some((c) => work(c).length > 0)) return null;
   const done = ex.filter((c) => work(c).length > 0);
   return {
     gauge: {
       share: done.length / ex.length,
       label: done.length + " esercizi su " + ex.length,
     },
+    ...(minutes ? { value: training.gym.left(F.num(minutes, "min")) } : {}),
     cube: trend
       ? { ...cube, trend: trendOf(trend, { fam: i.family, kind: i.kind.key }) }
       : cube,

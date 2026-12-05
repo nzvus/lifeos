@@ -2,6 +2,15 @@
 
 ## MODIFIED
 
+- **PAT-106** (patterns.md) adds: **a sessione not fatto with no working serie yet** (put ahead by
+  the Piano, or begun and left) opens as the same cube — every serie the gym proposes for today
+  dashed («planned hatched»), the last time behind, the record above; no voto; its head says the
+  expected minutes («≈ 53 min», the gym's own count of the time left); its «Volume · Voto» has no
+  point for today until a working serie is done. One box for every state: the bars fill as he
+  trains. [his 5 Dec, W-139: «dovrebbe mostrare la scheda vera del giorno, non questa roba»;
+  Q-407 (a)] Today: built (`drawnAsScheda`; tests «which sessions open as their scheda of the
+  day», «a scheda of the day, no working serie yet»).
+
 - **VIS-06** (visual.md, Z1) «with a mouse only the sideways rows show a thin one» → **no scrollbar,
   with a mouse either**: the wheel moves the sideways row it turns on (`SidewaysWheel`, as is) and every
   sideways row (doors, chips, the dock, tabs, the find bar) fades at the edge where more waits.
