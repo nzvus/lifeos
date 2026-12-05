@@ -48,7 +48,7 @@ import {
 } from "./gym-control";
 import { chipVerbs, gymVerbs } from "./gym-keys";
 import { liveChips } from "./gym-k";
-import { footSteps, GymCard, GymFind, GymHead } from "./GymK";
+import { footSteps, GymAdd, GymCard, GymHead } from "./GymK";
 import { asInput, nextSet, partIndex, partKey } from "./gym-live";
 import { afterSet, recallSet, rememberSet, restAfterLast, workDone } from "./gym-parts";
 import { readyStep, rirStep, type AskStep } from "./gym-tiles";
@@ -93,12 +93,13 @@ export function Gym({
   };
   exercises: GymExercise[];
   /** The person's exercises; `aliases`: names merged into one («Unisci»), found too. */
+  /** His esercizi, each with its closed box (the «+»'s rows, W-117). */
   catalog: {
     id: string;
     name: string;
     aliases?: string[];
     uses?: number;
-    meta?: string;
+    entry: BoxEntry;
   }[];
   actions: GymActions;
 }) {
@@ -705,8 +706,9 @@ export function Gym({
               : {})}
           />
           {finding && (
-            <GymFind
+            <GymAdd
               catalog={catalog}
+              onClose={() => setFinding(null)}
               label={
                 finding === "swap" && poi.swapping
                   ? W.findSwap(poi.swapping.name)

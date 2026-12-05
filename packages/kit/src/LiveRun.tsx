@@ -229,15 +229,23 @@ export function LiveSerie({
   bars,
   lit,
   onPick,
+  icon,
 }: {
   label: string;
   bars: readonly LiveBar[];
+  /** The thing's own icon, drawn large and faint behind the bars (W-117). */
+  icon?: GlyphOf | undefined;
   /** The bar the keys act on: ringed. */
   lit: number;
   onPick?: (i: number) => void;
 }) {
   return (
     <div className="k-liveserie" role="group" aria-label={label}>
+      {icon && (
+        <span className="k-liveseriebg" aria-hidden="true">
+          <Glyph of={icon} size="l" decorative />
+        </span>
+      )}
       {bars.map((b, i) => (
         <div key={i} className={"col" + (b.gap ? " gapped" : "")}>
           {b.gap && (

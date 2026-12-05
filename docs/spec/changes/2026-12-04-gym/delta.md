@@ -129,6 +129,18 @@
   `reserve` (battery-2); `gym-tiles.ts` `rirStep`, `readyStep`; texts `session:readiness`; the test «every
   text has its «?»» (`about.test.ts`); gallery `scelta`, `dal-vivo`; photos `build/sheet6.png`,
   `sheet7.png`, `g5crop.png`.
+- **PAT-63 round K, W-117** [his 5 Dec]: the head's name tile is **the save tile's mirror** (its rim,
+  tint and colour) at the other end, as wide as its name; **the lit esercizio's icon** large and faint
+  behind its serie (12 %); **the «+»** is the app's one add, `AddTile` (PAT-109) — the search in place,
+  each result the esercizio's own closed box (`ShutBox`: icon, name, its last session's voto), his most
+  used first — never `Find`'s plain rows; the time chart's **Voto line** drawn (each session's voto,
+  read as the Elenco reads it, `readExerciseJudged`). — Built 5 Dec: kit `LiveSerie` `icon`;
+  `GymK.tsx` `GymAdd`; the sessione page reads `readExerciseJudged`; photos `build/sheet8.png`.
+- **PAT-41, to change (W-117, his «va uniformato tutto»)**: every search a person sees is `AddTile`'s
+  (PAT-109: its results the caller's own closed boxes); `Find` stays only as the matcher (`find.ts`), its
+  rows go. Today 10 places still draw `Find`'s rows: MakeInPlace, MealIngredients, BlockComposer,
+  CycleComposer, FoodSearch, kit Composer, Capture, KinRows, MergeSheet, the gallery — the next
+  change's sweep (handoff).
 - **TR-12** (Z5) after a warm-up set, before the first work set: his median (≥ 5), else **60 s**,
   within **60–120 s** [Q-353 (a); the studies used 60–120 s]; between exercises as today.
 - **TR-21, round 2** [Q-356 (a); Reynolds 2006, Mayhew 2008]: e1RM from serie of **1–10 reps**; a

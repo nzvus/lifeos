@@ -12687,6 +12687,8 @@ button.k-ring-sq > .k-num {
   min-width: 0;
   gap: 6px;
 }
+/* the name: the save tile's mirror at the other end — its rim, tint and colour — as wide as
+   its name (W-117) */
 .k-livename {
   display: flex;
   flex: none;
@@ -12694,11 +12696,21 @@ button.k-ring-sq > .k-num {
   height: var(--touch);
   padding: 0 12px;
   border-radius: var(--r-control);
-  background: var(--tile-bg);
+  color: var(--heat-good);
+  background: color-mix(in srgb, var(--heat-good) 18%, var(--paper));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--heat-good) 55%, transparent);
   font-family: var(--font-display);
   font-size: var(--fs-d3);
   font-weight: 600;
   white-space: nowrap;
+}
+/* the «+»'s add in the live screen: its own height, its results scrolling inside (W-117) */
+.k-liveadd {
+  flex: 0 1 auto;
+  max-height: 46%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
 }
 .k-livehead :is(.k-livecount, .k-liveadv) {
   height: var(--touch);
@@ -12902,12 +12914,31 @@ button.k-ring-sq > .k-num {
 }
 /* the steps as bars, the wait between them as blocks (W-107 (8)) */
 .k-liveserie {
+  position: relative;
   display: flex;
   flex: 1 1 auto;
   align-items: flex-end;
   gap: 2px;
   min-height: 90px;
   padding-top: 18px;
+}
+/* the esercizio's icon, large and faint behind its bars (W-117) */
+.k-liveseriebg {
+  position: absolute;
+  inset: 18px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.12;
+  pointer-events: none;
+}
+.k-liveseriebg > .k-glyph {
+  display: flex;
+  height: 82%;
+}
+.k-liveseriebg svg {
+  width: auto;
+  height: 100%;
 }
 .k-liveserie > .col {
   display: flex;
@@ -13387,12 +13418,12 @@ button.k-ring-sq > .k-num {
   min-width: 0;
 }
 /* the voto open (FK4): the card keeps the serie only, smaller */
-.k-liverun:has(:is(.k-livevotoopen, .k-findwin))
+.k-liverun:has(:is(.k-livevotoopen, .k-liveadd))
   .k-liveviews
   :is(.k-trend, .k-livekeys3) {
   display: none;
 }
-.k-liverun:has(:is(.k-livevotoopen, .k-findwin)) .k-liveserie {
+.k-liverun:has(:is(.k-livevotoopen, .k-liveadd)) .k-liveserie {
   min-height: 40px;
 }
 .k-liveviews {

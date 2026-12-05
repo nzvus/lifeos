@@ -8,23 +8,24 @@ import { Fragment } from "react";
 import {
   BandRows,
   BlockHead,
+  AddTile,
   F,
-  Find,
   LiveHead,
   LiveKeys,
   LiveSerie,
   LiveStrip,
   LiveViews,
   PairTiles,
+  ShutBox,
   StackCells,
   Trend,
   type BoxEntry,
   type CubeData,
   type DockStepTile,
-  type FindItem,
   type LivePart,
   type LiveStep,
 } from "@lifeos/kit";
+import { add } from "@/i18n/add";
 import { training } from "@/i18n/training";
 import { trendData } from "./exercise-trend";
 import { serieBars, sessionView } from "./gym-k";
@@ -95,6 +96,7 @@ export function GymCard({
             <LiveSerie
               label={W.bars}
               bars={serieBars(p, rest)}
+              {...(x ? { icon: { fam: "train", ...x.of } } : {})}
               lit={lit}
               onPick={onPick}
             />
@@ -184,25 +186,48 @@ export function footSteps(
     .concat(asked);
 }
 
-/** The «+» and «Cambia» search (W-116 (7)): the app's one in-place search window (PAT-41,
- * `.k-findwin`, as «Aggiungi un ingrediente»), only esercizi, his most used first. */
-export function GymFind({
+/** The «+» and «Cambia» (W-117): the app's one add (`AddTile`, PAT-109) — as Oggi's and the
+ * Elenco's: the search in place, each result the esercizio's own closed box (`ShutBox`), his
+ * most used first; only esercizi. The chip «+» opens it and shuts it (`onClose`). */
+export function GymAdd({
   catalog,
   label,
   onPick,
+  onClose,
 }: {
-  catalog: readonly FindItem[];
+  catalog: readonly {
+    id: string;
+    name: string;
+    aliases?: string[];
+    uses?: number;
+    entry: BoxEntry;
+  }[];
   label: string;
   onPick: (id: string) => void;
+  onClose: () => void;
 }) {
+  const results = [...catalog]
+    .sort((a, b) => (b.uses ?? 0) - (a.uses ?? 0))
+    .map((c) => ({
+      id: c.id,
+      name: c.name,
+      ...(c.aliases ? { aliases: c.aliases } : {}),
+      type: "exercise",
+      node: <ShutBox entry={c.entry} />,
+    }));
   return (
-    <div className="k-findwin">
-      <Find
-        items={catalog}
-        label={label}
-        hour={new Date().getHours()}
-        autoFocus
-        onPick={(c) => onPick(c.id)}
+    <div className="k-liveadd">
+      <AddTile
+        results={results}
+        onPick={(r) => onPick(r.id)}
+        onClose={onClose}
+        words={{
+          add: add.inPlace.title,
+          search: label,
+          name: add.inPlace.name,
+          close: add.inPlace.close,
+          none: add.inPlace.none,
+        }}
       />
     </div>
   );
