@@ -21,4 +21,6 @@
    Places: (a) every `FactRow` tile whose `choose` has more than four states (one piece, so every caller) — opened: a cibo's «Gruppo», an esercizio's «Movimento»; through the same piece, not opened: an esercizio's «Attrezzo», a percorso's mode, a voce's choice field; not moved: a riga's marca (`ChoiceList`), `Field`, `Recurrence`, `LinePicks`, the forms; (b) the proposal's critic pass; (c) nothing leaves his screen.
    Slice 4 built 5 Dec: a riga's marca · confezione, one row under it (Q-409 (c), C2).
    Places: (a) every `IngredientTable` riga with `metaChoose` — a pasto's righe on Oggi (`EntryRow`), a saved pasto's in the Elenco (`MealIngredients`); not moved: the composer's `LinePicks`; a riga with stati not seen; (b) the proposal's critic pass; (c) nothing leaves his screen.
+   Slice 5 built 5 Dec night: one builder for a riga's marca tiles (`marca-choice.ts`), the marca's voto in the Elenco's pasti, the row filled (W-146).
+   Places: (a) every `IngredientTable` riga with `metaChoose` — Oggi (`EntryRow`), the Elenco's saved pasti (`MealIngredients`); not reached: a riga's stati in the Elenco (Q-410), the composer's `LinePicks` (PRD-55); (b) the proposal's critic pass; (c) nothing leaves his screen.
    Next slices: the sort keys' size (W-145, its own round); R8 «↺»; the other pieces; a name (+2 px); R7 one toast.

@@ -4712,13 +4712,16 @@ button.k-link {
   gap: var(--gap, 4px);
   overflow-x: auto;
 }
+/* the row fills its width (VIS-111; his 5 Dec «prendere tutto lo spazio in larghezza
+   proporzionalmente»): what is left is shared out among the tiles, never under their words — past
+   the width it is one sideways row still */
 .k-choices > .k-choicerow,
 .k-choices > .k-choiceopt {
-  flex: 0 0 auto;
+  flex: 1 0 auto;
   width: auto;
 }
 .k-box.bands .k-choices > .k-kinrow.variants.k-choicerow > .k-variant {
-  flex: 0 0 auto;
+  flex: 1 0 auto;
 }
 .k-choices > .k-choicerow > .k-ivoto:empty {
   display: none;

@@ -22,10 +22,14 @@ import {
   type BoxEntry,
   type NutrientsData,
   type PlanAction,
-  type ChoiceOption,
-  brandTint,
 } from "@lifeos/kit";
 import { useStatiRows } from "@/features/box/stati-row";
+import {
+  marcaOf,
+  marcaOptions,
+  marcaPick,
+  marcaSorts,
+} from "@/features/box/marca-choice";
 import { keepLines, type Brands, type OnBrand } from "./brands";
 import type { Thing } from "@/core/things/things";
 import { mealPlan } from "@/features/box/meal";
@@ -48,8 +52,6 @@ import { useVoceClock } from "./voce-clock";
 import type { Details } from "./details";
 import { STATUS_LABEL, type Status } from "./filter";
 import { stepServings, typedServings } from "./servings";
-
-type Score = NonNullable<BoxEntry["score"]>;
 
 export type { Brands } from "./brands";
 
@@ -181,62 +183,11 @@ export function EntryRow({
     const ms = b?.marche ?? [];
     if (!e?.item || !onBrand || (ms.length === 0 && !b?.stati)) return {};
     const cibo = e.item;
-    // «product|pack»
-    const pick = (p: string | null, f: string | null) => (p ?? "") + "|" + (f ?? "");
-    const value = pick(e.product, e.pack);
+    const value = marcaPick(e.product, e.pack);
     const key = (p: string | null) => (p ? cibo + ":" + p : cibo);
-    const per = e.unit === "ml" ? "l" : "kg";
-    // one tile: its price, € a kg, its marca's voto
-    const tile = (
-      p: string | null,
-      f: string | null,
-      label: string,
-      tint: string,
-      score: Score | undefined,
-      cents?: number,
-      perKg: number | null = null,
-    ): ChoiceOption[] =>
-      [perKg].map((kg) => {
-        const voto = score;
-        const sub = [
-          ...(cents ? [F.num(cents / 100, "€")] : []),
-          ...(kg === null ? [] : [F.num(kg, "€") + "/" + per]),
-        ].join(" · ");
-        return {
-          value: pick(p, f),
-          label,
-          tint,
-          ...(sub ? { sub } : {}),
-          ...(voto ? { score: voto } : {}),
-          ...(f ? { values: { perKg: kg, voto: voto?.value ?? null } } : {}),
-        };
-      });
-    // Q-292 (a): only marca · confezione, each the Elenco's own tile (its marca's colour, a
-    // lighter shade per confezione, the order of the marche's ids as there) with its price and its
-    // marca's voto; a bare marca only where it is this riga's own (proposal §13)
-    const order = ms.map((m) => m.id).sort();
-    const options: ChoiceOption[] = [
-      // the cibo's own values: the same tile, no marca's colour
-      ...tile(null, null, food.meal.ingredients.noBrand, "var(--muted)", b?.score),
-      ...ms.flatMap((m) => [
-        ...tile(m.id, null, m.name, brandTint(order.indexOf(m.id)), m.score).filter(
-          (o) => o.value === value,
-        ),
-        // the size first: a cut name still tells two confezioni apart; € a kg (or a l): cents
-        // per gram × 1000 / 100
-        ...m.packs.flatMap((k) =>
-          tile(
-            m.id,
-            k.id,
-            k.name + " · " + m.name,
-            brandTint(order.indexOf(m.id), "confezione"),
-            m.score,
-            k.cents,
-            k.cents && k.size ? (k.cents * 10) / k.size : null,
-          ),
-        ),
-      ]),
-    ];
+    // Q-292 (a): only marca · confezione, each the Elenco's own tile; one builder with a saved
+    // pasto's riga in the Elenco (W-146)
+    const options = marcaOptions({ ...b, marche: ms }, value, e.unit);
     return {
       meta:
         options.find((o) => o.value === value)?.label ?? food.meal.ingredients.noBrand,
@@ -252,22 +203,12 @@ export function EntryRow({
               ),
             }
           : {}),
-        sorts: [
-          { key: "voto", label: food.meal.ingredients.brandSorts.voto },
-          { key: "perKg", label: food.meal.ingredients.brandSorts.perKg, way: "up" },
-        ],
+        sorts: marcaSorts(),
         save: (v) => {
-          const [p, f] = v.split("|");
+          const to = marcaOf(v);
           const label = options.find((o) => o.value === v)?.label ?? "";
           // its stati go with it to the new marca
-          return onBrand(
-            e.id,
-            l.label,
-            key(p || null),
-            f || null,
-            e.stati ?? null,
-            label,
-          );
+          return onBrand(e.id, l.label, key(to.product), to.pack, e.stati ?? null, label);
         },
       },
     };
