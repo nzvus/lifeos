@@ -89,3 +89,25 @@ export; then the serie's verbs; then the looks as rounds; the model items as que
   The kit's photos pass unchanged. The same piece in the esercizio's box and in the gym.
 - **Not built:** (1) and (3) — the study above; nothing more on the bars before his word on it.
 
+
+## Round 6 — one side at a time by his taps (W-129 (16)), 5 Dec night, before his 6 Dec session
+**His words** (W-129, whole in BACKLOG): «Gli es asimmetrici sono completamente rotti e impossibili da gestire e
+settare e modificare / Io fsccio una serie per lato alternando / Non 3 serie e poi 3 serie… ho dovuto abbandonare il
+monitoraggio per i cable lateral raise»; 5 Dec night: «passiamo alla palestra, perlomeno a giustustare le cose con
+priorità… domani devo andare». **Decided step** (TR-13, Q-350 (a), answered 4 Dec): read TR-13, TR-62, `Gym.tsx`
+`tick`, `start`, `run`, `taken`, `use-gym.ts` `useSide`, `advice.ts` (`sideS`, `betweenS`).
+**Found:** on an esercizio «Un lato alla volta» the side shown («lato 1 · cambia lato · lato 2») was a guess —
+the clock against the seconds a side took before (`useSide`): a side shorter or longer than that, and the screen said
+the wrong side; nothing he tapped moved it.
+**Built — TR-13's gesture** (the serie still one row, as it was stored before; the two rows sx · dx and their reads
+are task 3's rest): «Serie fatta» ends the first side, the change counts down (`betweenS`, else the setup), «via»,
+the second side's clock runs, a second tap ends the serie — stored from the first side's start to the second tap
+(`firstFrom`), the pausa after it as before. `gym-control.ts` `sideStage` (test cites TR-13); the guess is gone
+(`useSide` no longer reads the seconds).
+**Seen** (local, his Pull of 30 Nov, Lat pulldown set to «Un lato alla volta», 360 × 649;
+`LIFEOS/review/2026-12-05/sides/clock.mjs`): Via 0:05…0:00 → «Serie fatta · lato 1» 0:00…0:04 → tap → «Via · cambia
+lato» 0:05…0:00 → «Serie fatta · lato 2» → tap → the pausa (1:25). Put back to «Insieme».
+**Named, not fixed:** a reload between the two sides shows «lato 1» again (the stage is on the phone's memory only);
+the reps of the second side are not asked apart; a warm-up serie takes the two taps too. The other defects of W-129
+(the setup not always changed (1), the RIR of the last serie (3), a bar tapped hiding the clock (4), pauses with no
+bar (8), almost nothing deleted (17)) are not touched in this step.

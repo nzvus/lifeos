@@ -40,6 +40,9 @@ import {
   serieEnd,
   setupEnd,
   setupTile,
+  sideStage,
+  lastEndedOf,
+  lastIndex,
   stepTiles,
   withLast,
   withShown,
@@ -142,6 +145,7 @@ export function Gym({
   const [setupBy, setSetupBy] = useState<Record<string, number>>({});
   const setupOf = (e: GymExercise) => setupBy[e.entryId] ?? e.setupS;
   const setStart = useRef<number | null>(null);
+  const firstFrom = useRef<number | null>(null);
   const poi = usePoi({ actions, catalog, say });
 
   const x = exercises[Math.min(at, exercises.length - 1)];
@@ -196,26 +200,29 @@ export function Gym({
   const dur = mine.dur ?? base.dur;
   const kg = mine.kg ?? (base.kg != null ? Number(base.kg) / (perDb ? 2 : 1) : null);
   const warm = again ? again.d.warmup : !!next?.warmup;
-
-  // A set's clock: kept on the phone too, so a reload or a killed tab resumes it.
+  // A set's clock (one side at a time: `firstFrom`, `sideStage`): kept on the phone too, so a reload or a killed tab resumes it.
   const run = (from: number) => {
     if (!x) return;
     setStart.current = from;
-    rememberSet(session.id, { entryId: x.entryId, from });
+    rememberSet(session.id, { entryId: x.entryId, from: firstFrom.current ?? from });
     setPhase({ kind: "set", from });
   };
   // «Parti» (TR-62, his W-105): the setup counts down first; the serie's clock starts at its
   // end, kept on the phone as the serie's start — a reload in the setup finds it again.
+  const count = (seconds: number) => {
+    const now = Date.now();
+    if (!x || seconds <= 0) return run(now);
+    const from = now + seconds * 1000;
+    setStart.current = from;
+    rememberSet(session.id, { entryId: x.entryId, from: firstFrom.current ?? from });
+    setPhase({ kind: "setup", from: now, seconds });
+  };
   const start = () => {
     if (!x || !live) return;
-    const now = Date.now();
-    const seconds = setupOf(x);
+    firstFrom.current = null;
     setFix(null);
     setFinding(null);
-    if (seconds <= 0) return run(now);
-    setStart.current = now + seconds * 1000;
-    rememberSet(session.id, { entryId: x.entryId, from: now + seconds * 1000 });
-    setPhase({ kind: "setup", from: now, seconds });
+    count(setupOf(x));
   };
   // On opening: a set begun before a reload goes on; else the rest after the last saved set.
   useEffect(() => {
@@ -252,7 +259,8 @@ export function Gym({
   const taken = (
     e: GymExercise,
   ): { startedAt: number | null; endedAt: number; input: SetInput } => {
-    const startedAt = setStart.current;
+    const startedAt = firstFrom.current ?? setStart.current;
+    firstFrom.current = null;
     setStart.current = null;
     rememberSet(session.id, null);
     return {
@@ -321,6 +329,10 @@ export function Gym({
   const tick = async () => {
     if (!x) return;
     const e = again?.e ?? x;
+    if (!again && x.unilateral && phase.kind === "set" && firstFrom.current === null) {
+      firstFrom.current = setStart.current ?? phase.from;
+      return count(Math.max(0, x.betweenS ?? setupOf(x)));
+    }
     // a new serie is shown done at once and saved behind (W-54 (1)); one done again waits
     if (!again) return tickNow(e);
     setBusy(true);
@@ -362,7 +374,8 @@ export function Gym({
     // the clock drives it: only the instant matters
   }, [via]);
   const alive = useKeepAlive(live, phase, elapsed);
-  const side = useSide(phase, elapsed, x, alive);
+  useSide(phase, elapsed, undefined, alive);
+  const side = sideStage(!!x?.unilateral, phase.kind, firstFrom.current !== null);
 
   const change = (e: GymExercise, d: DoneSet, input: SetInput) =>
     actions.change(e.entryId, d.position, input);
@@ -411,13 +424,7 @@ export function Gym({
       : "";
   const after = exercises.find((e, i) => i > at && open(e));
   // the last time beside each number: that working serie of his last time (§20)
-  const li = past
-    ? past.d.warmup
-      ? -1
-      : nth(past) - 1
-    : next && !next.warmup
-      ? next.n - 1
-      : -1;
+  const li = past ? (past.d.warmup ? -1 : nth(past) - 1) : lastIndex(next);
   const shownSteps = withLast(
     steps,
     li >= 0 ? (past?.e ?? x)?.lastSets[li] : undefined,
@@ -447,12 +454,7 @@ export function Gym({
   };
   const nowPart = session.cube.parts[at];
   // after a reload: the last serie that ended, as the rest is rebuilt from it
-  const lastEnded = exercises
-    .flatMap((e) => e.done.map((d) => ({ e, d })))
-    .reduce<{ e: GymExercise; d: DoneSet } | null>(
-      (m, s) => (s.d.endedAt !== null && s.d.endedAt > (m?.d.endedAt ?? 0) ? s : m),
-      null,
-    );
+  const lastEnded = lastEndedOf(exercises);
   const done = find(just) ?? lastEnded;
 
   // What is asked beside the key, a tile (TR-32, TR-33, W-116): `askedSteps`.

@@ -7,3 +7,4 @@
    sourced, his median inside; one verdict rule. Stop A on its table.
 3. [ ] The screen (step 3) after his directions (W-101) and a usability study; TR-62's clock and
    TR-13's sides built with it. Stop B: his rehearsal on his phone.
+   Built 5 Dec night (round 6): TR-13's gesture — the side follows his taps (`sideStage`, `Gym.tsx` `tick`); still to build: two rows sx · dx and their reads.

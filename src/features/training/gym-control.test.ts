@@ -477,3 +477,17 @@ describe("what the foot asks (PAT-63, TR-32, TR-33)", () => {
     expect(keys({ live: false })).toEqual([]);
   });
 });
+
+describe("one side at a time: the side follows his taps (W-129, 16)", () => {
+  it("first side while the serie runs, the change in the setup after it, then the second side", async () => {
+    const { sideStage } = await import("./gym-control");
+    // the setup before the first side: no side yet
+    expect(sideStage(true, "setup", false)).toBeNull();
+    expect(sideStage(true, "set", false)).toBe(1);
+    expect(sideStage(true, "setup", true)).toBe(0);
+    expect(sideStage(true, "set", true)).toBe(2);
+    // a pausa, and an esercizio of both sides together: none
+    expect(sideStage(true, "rest", true)).toBeNull();
+    expect(sideStage(false, "set", false)).toBeNull();
+  });
+});
