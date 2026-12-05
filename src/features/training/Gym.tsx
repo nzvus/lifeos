@@ -52,7 +52,7 @@ import { asInput, nextSet, partIndex, partKey } from "./gym-live";
 import { afterSet, recallSet, rememberSet, restAfterLast, workDone } from "./gym-parts";
 import { askedSteps, footCounts, useSets, type AskStep } from "./gym-tiles";
 import { timed } from "./present";
-import { signal, useAwake, useNow, useSide } from "./use-gym";
+import { signal, useAwake, useKeepAlive, useNow, useSide } from "./use-gym";
 import { usePoi } from "./use-poi";
 import type { DoneSet, GymActions, GymExercise, Phase } from "./gym-types";
 
@@ -361,7 +361,13 @@ export function Gym({
     run(via);
     // the clock drives it: only the instant matters
   }, [via]);
-  const side = useSide(phase, elapsed, x);
+  const alive = useKeepAlive(
+    live,
+    phase.kind === "rest"
+      ? { left: phase.seconds - elapsed, seconds: phase.seconds }
+      : null,
+  );
+  const side = useSide(phase, elapsed, x, alive);
 
   const change = (e: GymExercise, d: DoneSet, input: SetInput) =>
     actions.change(e.entryId, d.position, input);
