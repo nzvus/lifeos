@@ -54,7 +54,7 @@ export function GymHead({
         label={W.session}
         count={{ label: entry.title, shown: count }}
         parts={parts}
-        out={{ label: W.finish, onClick: onFinish }}
+        out={{ label: W.finish, onClick: onFinish, icon: { ui: "save" } }}
         {...(note ? { note } : {})}
       />
     </LiveHead>
@@ -151,10 +151,16 @@ const ICON: Record<string, string> = {
   rest: "clock",
   setup: "body-scan",
 };
-const WORD: Record<string, string> = { reps: W.repsShort, kg: "kg", dur: "s" };
+/** Each tile's «cos'è» (i18n/about.ts, PAT-112): the tile says only its icon and number (W-115). */
+const ABOUT: Record<string, string> = {
+  reps: "serie:reps",
+  kg: "serie:load",
+  rest: "field:session_exercise.restS",
+  setup: "field:exercise.setupS",
+};
 
-/** The foot's tiles (W-111): the serie's numbers on the muscle's ground, each with its icon and
- * its unit under it («40» over «kg»), then the times on the tile's. */
+/** The foot's tiles (W-111, W-115): the serie's numbers on the muscle's ground, then the times
+ * on the tile's; each its icon faint behind its number, no word — a tap says what it is. */
 export function footSteps(
   serie: readonly DockStepTile[],
   times: readonly DockStepTile[],
@@ -163,10 +169,12 @@ export function footSteps(
     ...serie.map((t) => ({
       ...t,
       shown: t.shown.replace(/\s(kg|s)$/, ""),
-      label: WORD[t.key] ?? t.label,
       icon: ICON[t.key] ?? "refresh",
       part: true,
     })),
     ...times.map((t) => ({ ...t, icon: ICON[t.key] ?? "clock" })),
-  ];
+  ].map((t): LiveStep => {
+    const about = ABOUT[t.key];
+    return about ? { ...t, about } : t;
+  });
 }

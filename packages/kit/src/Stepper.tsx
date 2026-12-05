@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useHold } from "./hold";
 /**
  * Stepper (PAT-61): a number with − / + either side, his decimal comma kept (`stepBy`). The
  * markup of `Field`'s stepper, shared with «Ogni quanto» (Recurrence). Controlled: the caller
@@ -92,9 +93,14 @@ export type StepEndsProps = {
   /** A tap outside the group shuts it (a box's opened step). */
   onShut?: (() => void) | undefined;
   className?: string | undefined;
-  /** An icon before the number, and a word under it (the live foot's tiles, PAT-63). */
+  /** An icon behind the number, centred and faint (the live foot's tiles, PAT-63, W-115). */
   lead?: ReactNode;
-  word?: string | undefined;
+  /**
+   * A tap on the number does this (the live foot: its «cos'è» under the tiles, PAT-112) and a
+   * hold types it (`typed`), as a fact tile does (FactRow); `on` while what it opened shows.
+   */
+  tap?: (() => void) | undefined;
+  on?: boolean | undefined;
 };
 
 /**
@@ -105,6 +111,11 @@ export type StepEndsProps = {
 export function StepEnds(p: StepEndsProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const [draft, setDraft] = useState<string | null>(null);
+  // with a tap of its own the number is typed only after a hold (W-115)
+  const [typing, setTyping] = useState(false);
+  const { holding, handlers } = useHold(
+    p.tap && p.typed ? () => setTyping(true) : undefined,
+  );
   const { onShut } = p;
   useEffect(() => {
     if (!onShut) return;
@@ -115,6 +126,7 @@ export function StepEnds(p: StepEndsProps) {
     return () => document.removeEventListener("pointerdown", away);
   }, [onShut]);
   const commit = () => {
+    setTyping(false);
     if (draft === null || !p.typed) return;
     const n = readTyped(draft);
     setDraft(null);
@@ -150,12 +162,27 @@ export function StepEnds(p: StepEndsProps) {
             {p.prefix}
           </span>
         )}
-        {p.typed ? (
+        {p.tap && !typing ? (
+          <button
+            type="button"
+            className={
+              "k-stepv k-steptap k-hold" +
+              (holding ? " holding" : "") +
+              (p.on ? " on" : "")
+            }
+            aria-expanded={!!p.on}
+            onClick={p.tap}
+            {...handlers}
+          >
+            {p.shown}
+          </button>
+        ) : p.typed ? (
           <input
             className="k-stepv k-steptype"
             inputMode="decimal"
             autoComplete="off"
             aria-label={p.label}
+            autoFocus={typing}
             size={Math.max(2, (draft ?? p.typed.value).length)}
             value={draft ?? p.typed.value}
             onFocus={(e) => e.currentTarget.select()}
@@ -172,11 +199,8 @@ export function StepEnds(p: StepEndsProps) {
         ) : (
           <span className="k-stepv">{p.shown}</span>
         )}
-        {p.typed?.unit && <span className="k-stepunit">{p.typed.unit}</span>}
-        {p.word && (
-          <span className="k-stepword" aria-hidden="true">
-            {p.word}
-          </span>
+        {p.typed?.unit && !(p.tap && !typing) && (
+          <span className="k-stepunit">{p.typed.unit}</span>
         )}
       </span>
       {end(p.more, "+")}

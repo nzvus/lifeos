@@ -417,6 +417,7 @@ export const ICONS: IconRegistry = {
     why: ["Come valutiamo", "question-mark"],
     log: ["Registra", "calendar-plus"],
     merge: ["Unisci", "arrow-merge"],
+    save: ["Salva", "device-floppy"],
   },
   sections: {
     identity: ["Nome e codici", "barcode"],
@@ -544,6 +545,8 @@ export const ICONS: IconRegistry = {
       "M12 6m-8 0a8 3 0 1 0 16 0a8 3 0 1 0 -16 0M4 6v6a8 3 0 0 0 16 0v-6M4 12v6a8 3 0 0 0 16 0v-6",
     "database-export":
       "M4 6c0 1.657 3.582 3 8 3s8 -1.343 8 -3s-3.582 -3 -8 -3s-8 1.343 -8 3M4 6v6c0 1.657 3.582 3 8 3c1.118 0 2.183 -.086 3.15 -.241M20 12v-6M4 12v6c0 1.657 3.582 3 8 3c.157 0 .312 -.002 .466 -.005M16 19h6M19 16l3 3l-3 3",
+    "device-floppy":
+      "M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2M12 14m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M14 4l0 4l-6 0l0 -4",
     dip: "M3 10h6M15 10h6M8 10v12M16 10v12M12 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM10 10v7M14 10v7M10 17h4",
     dots: "M5 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M19 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0",
     droplet:

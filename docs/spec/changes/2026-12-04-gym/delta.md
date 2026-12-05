@@ -103,6 +103,16 @@
   time chart (needs each session's voto read on the page: reads), a short word per muscle (names cut
   at 88 px), records as a mark on a bar, a «Pausa» line in the chart, what came before the session
   (ATT-144) while live.
+- **PAT-63 round K, the foot and the way out** [W-115, his 5 Dec on the build's photos]: each foot tile
+  is − · its number big (display font) over its icon, centred and faint · +; no word in the tile. A tap
+  on the number opens its «cos'è» (PAT-112, the kit `AboutTile`) under the tiles, the tile ringed; a tap
+  again folds it; a hold types the number (the fact tiles' way, FactRow). RIR the same, its number as
+  big, without the dashed «editable» line. «Finisci» is the save icon alone, its tile in the key's
+  green (tint and rim), as wide as it is high. — Built 5 Dec: kit `StepEnds` `tap`/`on` (the `word`
+  gone), `LiveSteps` `about`, `LiveStrip` `out.icon`, icon `save` (device-floppy, `icons.json`);
+  texts `serie:reps`, `serie:load`, `serie:rir`, `field:session_exercise.restS`,
+  `field:exercise.setupS` in `i18n/about.ts` (the baseline 2 shorter); photos `build/sheet5.png`,
+  `e2crop.png`, `e5crop.png`; a hold typed 10 and saved, checked on the local app.
 - **TR-12** (Z5) after a warm-up set, before the first work set: his median (≥ 5), else **60 s**,
   within **60–120 s** [Q-353 (a); the studies used 60–120 s]; between exercises as today.
 - **TR-21, round 2** [Q-356 (a); Reynolds 2006, Mayhew 2008]: e1RM from serie of **1–10 reps**; a

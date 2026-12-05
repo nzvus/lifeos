@@ -265,6 +265,43 @@ const COMPOUNDS: Record<string, About> = {
   },
 };
 
+/**
+ * A serie's values and its times (the live gym's foot, W-115): what reads them checked 5 Dec —
+ * `core/engines/training/score.ts` (progressi, recuperi, sforzo), `progression.ts`,
+ * `engines/expenditure/training.ts`, `features/training/gym-k.ts`, `gym-control.ts` `serieEnd`.
+ */
+const SERIE: Record<string, About> = {
+  reps: {
+    what: "Le ripetizioni di una serie: quante volte alzi il carico senza fermarti.",
+    touches:
+      "La forza stimata (fino a 10 ripetizioni), il volume, la serie giudicata contro il piano e i «progressi» del voto.",
+    source: "Epley 1985; Reynolds 2006",
+  },
+  load: {
+    what: "Il carico della serie, in kg.",
+    touches:
+      "La forza stimata, il volume (carico × ripetizioni), le tonnellate contro l'ultima volta e il carico proposto la prossima.",
+  },
+  rir: {
+    what: "Ripetizioni in riserva: quante ne avresti fatte ancora prima di cedere; 0 è il cedimento.",
+    touches:
+      "Lo «sforzo» del voto, il carico proposto la prossima volta e le kcal della sessione.",
+    source: "Zourdos 2016; Helms 2016",
+  },
+};
+
+const TIMES: Record<string, About> = {
+  "session_exercise.restS": {
+    what: "La pausa prevista prima di ogni serie di questo esercizio, oggi.",
+    touches:
+      "Il conto alla rovescia della pausa, il blocco della pausa nel grafico e i «recuperi» del voto (entro ±30 %).",
+  },
+  "exercise.setupS": {
+    what: "I secondi tra il tuo tocco e la serie: arrivare al telefono, mettersi in posizione.",
+    touches: "L'ora di fine salvata per ogni serie, e quindi le pause misurate.",
+  },
+};
+
 const keyed = (family: string, texts: Record<string, About>) =>
   Object.entries(texts).map(([k, a]) => [family + ":" + k, a] as const);
 
@@ -272,6 +309,8 @@ const keyed = (family: string, texts: Record<string, About>) =>
 export const ABOUT: Readonly<Record<string, About>> = Object.fromEntries([
   ...keyed("group", GROUPS),
   ...keyed("nutrient", { ...BASE, ...KINDS, ...MICROS, ...COMPOUNDS }),
+  ...keyed("serie", SERIE),
+  ...keyed("field", TIMES),
 ]);
 
 export const aboutOf = (family: string, key: string): About | undefined =>

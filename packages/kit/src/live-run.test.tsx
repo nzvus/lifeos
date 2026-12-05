@@ -121,19 +121,30 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
     expect(html).not.toContain("due");
   });
 
-  it("the foot: icon, number and its word in one tile; what is asked a tile; the key under", () => {
+  it("the foot: icon behind a number, no word, a tap for its «cos'è» (W-115); what is asked a tile; the key under", () => {
     const html = renderToStaticMarkup(
       <LiveSteps
         label="serie 3 di 3"
         hue="back"
-        steps={[{ key: "reps", label: "rip", shown: "11", icon: "refresh", part: true }]}
+        steps={[
+          {
+            key: "reps",
+            label: "rip",
+            shown: "11",
+            icon: "refresh",
+            part: true,
+            about: "serie:reps",
+          },
+        ]}
         ask={<i>RIR</i>}
       >
         <button type="button">Serie 3</button>
       </LiveSteps>,
     );
     expect(html).toContain("k-livestep part");
-    expect(html).toContain("k-stepword");
+    expect(html).not.toContain("k-stepword");
+    expect(html).toContain("k-steptap");
+    expect(html).toContain('aria-expanded="false"');
     expect(html).toContain("k-liveask");
     expect(html).toContain("k-livekeyrow");
   });

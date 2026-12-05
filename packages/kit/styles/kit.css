@@ -12705,6 +12705,14 @@ button.k-ring-sq > .k-num {
   padding: 0 12px;
   border-radius: var(--r-control);
 }
+/* the way out as a save icon, set apart in the «done» green, the key's own (W-115) */
+.k-livehead .k-livestrip > .k-btn.k-liveout {
+  width: var(--touch);
+  padding: 0;
+  color: var(--heat-good);
+  background: color-mix(in srgb, var(--heat-good) 18%, var(--paper));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--heat-good) 55%, transparent);
+}
 .k-livevoto {
   position: relative;
   display: flex;
@@ -13065,36 +13073,60 @@ button.k-ring-sq > .k-num {
   color: var(--ink);
   background: color-mix(in srgb, var(--ink) 9%, transparent);
 }
+/* the number big, its icon faint behind it, centred; no word (W-115) */
 .k-livestep .k-stepface {
-  display: grid;
-  grid-template-columns: auto auto;
-  grid-template-rows: auto auto;
+  position: relative;
+  display: flex;
   align-items: center;
   justify-content: center;
-  column-gap: 6px;
+  height: 100%;
 }
 .k-livestep .k-steplead {
+  position: absolute;
+  inset: 0;
   display: flex;
-  grid-row: 1 / 3;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.16;
+  pointer-events: none;
   color: var(--muted);
+}
+.k-livestep .k-steplead svg {
+  width: 44px;
+  height: 44px;
 }
 .k-livestep.part .k-steplead {
   color: color-mix(in srgb, var(--mu, var(--muted)) 70%, var(--ink));
 }
 .k-livestep .k-stepface :is(.k-stepv, .k-steptype) {
-  font-family: var(--font-body);
-  font-size: var(--fs-d3);
-  font-weight: 400;
+  position: relative;
+  font-family: var(--font-display);
+  font-size: var(--fs-d2);
+  font-weight: 600;
   line-height: 1;
-  text-align: left;
+  color: var(--ink);
 }
-.k-livestep .k-stepword {
-  font-family: var(--font-body);
-  font-weight: 400;
-  font-size: var(--fs-b4);
-  line-height: 1.1;
-  white-space: nowrap;
-  color: var(--muted);
+.k-livestep .k-steptap {
+  height: 100%;
+  min-width: var(--touch);
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: none;
+}
+.k-livestep .k-steptap.holding {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+/* its «cos'è» open: the tile ringed once (the focus ring is that ring), the text under the tiles */
+/* a finger's tap; the keyboard keeps its ring (:focus-visible) */
+.k-livestep > .k-step:has(.k-steptap):not(:has(:focus-visible)):focus-within {
+  outline: none;
+}
+.k-livestep:has(.k-steptap.on) > .k-step {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.k-liveabout {
+  grid-column: 1 / -1;
 }
 .k-livekeyrow {
   display: flex;
@@ -13381,7 +13413,14 @@ button.k-ring-sq > .k-num {
 }
 .k-liveask .k-factv,
 .k-liveask .k-choicehold {
-  font-size: var(--fs-d3);
+  font-family: var(--font-display);
+  font-size: var(--fs-d2);
+  font-weight: 600;
+  line-height: 1;
+}
+/* as the foot's other numbers: no dashed «editable» line, a hold edits all of them (W-115) */
+.k-liveask .k-misnum {
+  border-bottom: 0;
 }
 /* the serie outside the live screen (a gallery, a sheet): no height to take, its own */
 .k-liveviews:not(.k-liverun .k-liveviews) .k-liveserie {

@@ -17,6 +17,7 @@
  * The kit knows no type (PAT-81): words, numbers, hues, icons and taps are the caller's.
  */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { AboutTile } from "./About";
 import { RowVoto } from "./Box";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
@@ -307,6 +308,8 @@ export type LiveStep = DockStepTile & {
   icon: string;
   /** On the lit part's colour (the part's own numbers); else the tile's ground (the times). */
   part?: boolean;
+  /** Its «cos'è» (`AboutWords`' key): a tap on the number shows it under the tiles, a hold types. */
+  about?: string;
 };
 
 export function LiveSteps({
@@ -324,6 +327,9 @@ export function LiveSteps({
   /** The key, under the tiles, as wide as them. */
   children: ReactNode;
 }) {
+  // a tap on a tile's number: its «cos'è» under the tiles, a tap again folds it (PAT-112, W-115)
+  const [about, setAbout] = useState<string | null>(null);
+  const open = steps.find((s) => s.key === about);
   return (
     <div className={"k-livesteps" + mu(hue)} role="group" aria-label={label}>
       {steps.map((s) => (
@@ -334,12 +340,22 @@ export function LiveSteps({
             typed={s.typed}
             less={s.less}
             more={s.more}
-            lead={<Glyph of={{ icon: s.icon }} size="s" />}
-            word={s.label}
+            lead={<Glyph of={{ icon: s.icon }} size="m" />}
+            {...(s.about
+              ? {
+                  tap: () => setAbout((k) => (k === s.key ? null : s.key)),
+                  on: about === s.key,
+                }
+              : {})}
           />
         </span>
       ))}
       {ask && <span className="k-livestep k-liveask">{ask}</span>}
+      {open?.about && (
+        <div className="k-liveabout">
+          <AboutTile of={open.about} title={open.label} />
+        </div>
+      )}
       <div className="k-livekeyrow">{children}</div>
     </div>
   );

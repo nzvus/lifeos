@@ -52,7 +52,7 @@ export function LiveRunSample() {
             { key: "d", hue: "arms", size: 3, done: 0, off: true },
           ]}
           note={{ hue: "back", name: "parte alta della schiena", left: "≈ 24 min" }}
-          out={{ label: "Finisci", onClick: none }}
+          out={{ label: "Finisci", onClick: none, icon: { ui: "save" } }}
         />
       </LiveHead>
       <LiveChips
@@ -233,6 +233,7 @@ export function LiveRunSample() {
             shown: String(reps),
             icon: "refresh",
             part: true,
+            about: "serie:reps",
             less: { aria: "ripetizioni: meno", onClick: () => setReps(reps - 1) },
             more: { aria: "ripetizioni: più", onClick: () => setReps(reps + 1) },
           },
@@ -242,10 +243,17 @@ export function LiveRunSample() {
             shown: F.n(kg, 1),
             icon: "barbell",
             part: true,
+            about: "serie:load",
             less: { aria: "carico: meno", onClick: () => setKg(kg - 2.5) },
             more: { aria: "carico: più", onClick: () => setKg(kg + 2.5) },
           },
-          { key: "rest", label: "pausa", shown: "1:30", icon: "clock" },
+          {
+            key: "rest",
+            label: "pausa",
+            shown: "1:30",
+            icon: "clock",
+            about: "field:session_exercise.restS",
+          },
           { key: "setup", label: "in posizione", shown: "5 s", icon: "body-scan" },
         ]}
       >

@@ -60,6 +60,8 @@ function declared(): string[] {
   add("role", MEAL_ROLES);
   add("routeMode", ROUTE_MODES);
   add("blockWhen", BLOCK_WHEN);
+  // a serie's values: the columns reps, load_kg, rir of `core/db/schema/facts.ts` (W-115)
+  add("serie", ["reps", "load", "rir"]);
   const named = new Set(BASE);
   for (const k of kinds)
     for (const f of k.fields ?? [])

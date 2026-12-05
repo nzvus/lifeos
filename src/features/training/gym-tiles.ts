@@ -29,6 +29,8 @@ export const rirFact = (e: GymExercise, d: DoneSet, change: Change): Fact => ({
     none: W.rirNone,
     save: (v) => change(e, d, asInput(d, { rir: v })),
   },
+  // a tap says what RIR is (PAT-112, W-115), a hold picks
+  about: { of: "serie:rir", title: W.rir },
 });
 
 /** «come ti senti»: one tile before the first set (ATT-20, TR-33), a choice he may leave unset. */
