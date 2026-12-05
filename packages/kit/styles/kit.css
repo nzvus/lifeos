@@ -6496,8 +6496,8 @@ html {
   overflow: hidden;
   font-size: var(--fs-b3);
   white-space: nowrap;
-  -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent);
-  mask-image: linear-gradient(90deg, #000 80%, transparent);
+  /* cut with «…», so it rolls like every cut line (RollText, VIS-10; PAT-13 R9) */
+  text-overflow: ellipsis;
 }
 .k-box.bands .k-zones > .k-actrow:has(> .note.written) > .k-btn.act.icon:not(.note) {
   flex: 0 0 var(--touch);

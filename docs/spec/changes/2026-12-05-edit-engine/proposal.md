@@ -238,7 +238,8 @@ emptied: 223 → 223 at 360 and 320, every row's top and height the same; keys 6
 field. Differences: the written key is 122 px here, 196 on the sheet (the sheet's icon keys were 52, here 44
 as its critic pass asked — fixed there: «the three keys beside it go to 44 px»).
 **Critic pass:** (1) at 320 the written nota shows 8 letters — a tap shows it whole in the field; rolling
-(VIS-10) not built, the kit has no rolling line: with R7's slice, or Q-392 (b) if he wants the words whole;
+(VIS-10) — fixed 5 Dec night: the kit's `RollText` rolls every line cut with «…», the words now end so (my «no
+rolling line» was wrong; the fade of their own read as a spill, #490's `kit-shots` red);
 (2) the empty key says «nota» only by its icon — its name is in the aria-label, as «?» and the bin; (3) fixed:
 the gallery sample had no ground (no family colour on its box); (4) a nota on a voce with its own page (a
 pasto) is still a band to read — moved with that page's redo (PRD-55); (5) `round-lib` «one piece, two looks:

@@ -33,7 +33,7 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   long choice; its «cos'è» on the hold, W-124), seen beside the sheet at
   `LIFEOS/review/2026-12-05/cella/`; a long choice is still the drop-down, as high as its word
   (R5 not built); R9 built (slice 2, 5 Dec: `ActionRow` `note` — the key, the row as the field;
-  its words cut with a fade at the key's end, not rolling: the kit has no rolling line yet; the
+  its words cut with «…» at the key's end, so they roll (`RollText`, VIS-10); the
   band `InfoTile` `edit` and `InPlace` `rest` removed); the other pieces (a misura's cell, a ring, the micros, an
   ingredient's amount and marca, the dock, a stepper) still hold and keep the dashed line.
 
