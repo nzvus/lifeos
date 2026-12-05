@@ -57,3 +57,11 @@ measured at 360 × 649, the standards (Hevy), three places for the esercizi's ro
 pieces moved (`options-side.png`). Questions Q-363…Q-365 (BACKLOG session 7). Nothing built;
 the screen's build waits for his answers, then stop A on real pieces at 360 × 705, stop B his
 rehearsal. Branch `gym-screen`.
+
+## Round 4 — his first session on round K, 5 Dec
+His notes at the gym, 11:57–12:40: BACKLOG **W-129** (verbatim, whole, read one by one). It
+answers round 1's open fact: the Cable lateral raise is done one side at a time, one serie a side,
+alternating (12, 11, 10 at 10 kg) — Q-350 (a) is the build it waits for. Order: the defects first
+(the setup, RIR, a tap that hides the clock, the bars, the sides, delete), checked on his next
+export; then the serie's verbs; then the looks as rounds; the model items as questions.
+
