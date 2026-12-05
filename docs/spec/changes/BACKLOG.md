@@ -13,6 +13,9 @@ session and joins the older item on the same subject (`/triage`); `/triage tutto
 file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
+- **Sweep A** (W-117 «va uniformato tutto»; one-collection tasks 6b). **Built 5 Dec:** places 1–2 — a pasto's «+ ingrediente» and a new pasto's first cibo in the Elenco now use Oggi's riga add (`LineAdd`), with each cibo's kcal and voto, read when it opens; Oggi 0 pixels changed. Photos `LIFEOS/review/2026-12-05/sweep/` (`before-elenco-add-360.png` | `after-elenco-add-360.png`). Found, already there before (same on Oggi before and after): the add window's rows 4/6/8 px apart (`k-findwin`) → fixed with places 3–4.
+  - **Q-380** *(a look; Rests on: `meal-kin.ts` — «+ genitore»'s candidates are pasti, `{id, name, uses}`; the band is inside the pasto's box, where Q-272 (a) allows no box, only a row; `LINE_TYPES` has no pasto, so no row for a pasto is decided)* In a pasto's «+ genitore», each other pasto offered is: (a) **recommended:** the riga's own cells — name · kcal a porzione · voto, as the ingredients' add right above it · (b) the kin chip it becomes («1 · Porridge Proteico») · (c) its closed box anyway, a box in the box. Answer «Q-380 a/b/c»; the photos of your pick come before the merge.
+  - **Q-381** *(a pattern, rule 05; Rests on: `MergeSheet.tsx` is a `Sheet` (a pop-up); its candidates are `{id, name}` from three callers — `Library`, `RouteShelf`, `ObjectView`, the last on an obsolete page)* «Unisci» on a box: (a) **recommended:** in place — the box's «Unisci» opens the add tile under its actions row, each other thing of its type its closed box; picked, the box says what moves and asks «Unisci» / «Annulla» in place; no sheet · (b) keep the sheet, only its list becomes closed boxes. Answer «Q-381 a/b».
 
 ## Ready, in order
 
