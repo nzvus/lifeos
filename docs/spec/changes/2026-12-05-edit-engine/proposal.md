@@ -1,6 +1,6 @@
 # Change 2026-12-05-edit-engine — every edit in a tile, the clock inside it (macro session 12)
 
-**Status:** a study (Q-390 (a), his «yc» 5 Dec; Q-389 (a) folded in). The plan revised 5 Dec; steps 1–3 done (below, `delta.md`, `e2e/edit.spec.ts`); next: step 4a, the edit families. Nothing built before his pick on a sheet (step 5).
+**Status:** a study (Q-390 (a), his «yc» 5 Dec; Q-389 (a) folded in). The plan revised 5 Dec; steps 1–3 done (below, `delta.md`, `e2e/edit.spec.ts`); step 4a drawn 5 Dec (below): his pick is due (Q-391, Q-392, Q-393). Nothing built before his pick on a sheet (step 5).
 **Zoom:** Z2 (patterns: PAT-13 Modifica and the editors) and Z3 (kit pieces); the hours engine
 (step 4) a model, Z5. **ORCA cells:** the action «modifica» on every object's attributes — which
 cells, at step 2. **Premises checked:** «the nota is used mostly at the gym» — his export of 5 Dec,
@@ -116,3 +116,49 @@ gesture, so the pick settles it too — no separate question.
 
 **His use, export of 5 Dec:** 24 of 1,326 voci have a nota (10 esercizi, 8 sessioni, 2 passi,
 2 movimenti, 2 diari).
+
+## Step 4a, the edit families (5 Dec; `LIFEOS/review/2026-12-05/families/`: `families.mjs`, `page.py`, `index.html`, `measures-360.txt`, `measures-320.txt`)
+**Read for it:** this proposal, `delta.md`; BACKLOG W-123, W-124, W-126…W-129, W-131, W-133, W-134; `patterns.md`,
+`visual.md`, `product.md` whole; `design.md`; `kit.css` (`.k-misnum`, `.k-misin.fit`, `.k-fact`, `.k-fact.on`,
+`StepEnds`, `.k-hold`); step 1's scripts. Not read: `model.md` (4a holds no model; 4c will).
+**Lines it rests on:** R1–R9 above; design.md 3 «one sheet of 6–8 different families, each named after its
+source… drawn in ≥ 3 of its places, at the kit's own sizes»; W-124 «se tocchi la tile si cambia lo stato»;
+W-123 «se tocco troppo non mi fa modificare»; W-134 «una piccola tile con icona vicino punto interrogativo e
+cestino… se la tocchi si estende in una tile in cui scrivi in place».
+**Drawn** on the real pages (his 28 Nov pesata and colazione, the Elenco's Cipolla) at 360 and 320, by CSS and
+appended tiles only, the number typed in the app's real field and cancelled; nothing saved, no code changed.
+| | Family | Its source | Mark at rest | Gesture | While changing | Weakness (seen or measured) |
+|---|---|---|---|---|---|---|
+| A | Il campo | kit `Field` (VIS-86) | a dark well around the value | tap | the well's 1 px ink rim | the ink rim is already «its cos'è is open» (`.k-fact.on`); nine wells heavy |
+| B | La cella | a spreadsheet's cell | a 9 px corner in the tile's colour | tap | the tile's edge, 2 px inset, its colour | the corner is quiet on a faint tile |
+| C | Il chip | VIS-85 «chips ink when on» | a 1 px outline in the tile's colour | tap | the tile turns ink, text dark | nine outlines; the drawing hidden while typing |
+| D | La tile accesa | W-125 A, PAT-105's picked misura | the value in the tile's colour | tap | the tile lit in its colour, the number bold | colour alone (VIS-20), numbers not ink (VIS-03); 4.3:1 on the pesata's tile (measured on the photo; the kit asks 4.5) |
+| E | La matita | the phones' «edit» pencil | a 9 px pencil in the corner | tap | today's rim, the pencil a green tick | the pencil is 2 px over the label on 7 of the pesata's 9 tiles (label ends 10 px from the edge, measured) |
+| F | Modifica | the dock's «Modifica» (PAT-99) | none; a pencil key in the actions row | the key, then tap | wells (as A) while the key is on | two taps; five keys: a written nota has no room for its words at 360 |
+| G | Il passo | kit `StepEnds` (W-48) | − and + as the ends of every number tile | tap an end, or the number | `StepEnds`' 2 px line under the number | +32 px a number tile (about 2.3 tiles in view, not 3.4); a choice has no mark |
+**The same in every family** (so the pick is only the look): the dashed line gone (R4); a tap, the hold gone
+(R6; F: its key first) — a tile's «cos'è» then needs another door, W-131's study; ≤ 4 states a tap (R5, built);
+leaving or Enter saves, one toast (R7). **The nota** (R9, R1): a key in the actions row beside «?» and the bin
+(empty: faint; written: the key grows along the row with its words); tapped, the row itself is the field —
+36 px, the row's own height. **A list of more than four** (R5, R1): the facts row becomes the choices, the open
+tile pinned at its left (opaque), the choices sliding under it, the one on marked with the family's look.
+**Measured** (`measures-*.txt`): box height and each row's top before and during — Peso typed, the nota
+written, the nota typed, porzioni open, «Gruppo» open: 0 px in every family at both widths (38 lines a width);
+today's drop-down +5 px. `round-lib`'s findings are the drawn pieces' own (a choice tile has no label, an
+appended key no `.k-glyph`): expected of a drawing, gone with real kit pieces.
+**Critic pass** (design.md 6, on the 360 and 320 sheets): (1) the written nota shows ~13 letters at 360 and 4
+at 320 («bila») — at the build it rolls (VIS-10) and the three keys beside it go to 44 px; if he wants the
+words whole at rest, Q-392 (b); (2) porzioni open pushes its row's keys sideways (the bin leaves the view) in
+every family — today's own behaviour, a row that scrolls, not the box; fixed at the build by `StepEnds` taking
+the «× 1» key's own width; (3) fixed: the box photographed under the page's sticky band; (4) fixed: the
+pinned «Gruppo» tile see-through over the choices, and the row's edge fade over it; (5) fixed: the nota's
+field centred, and 12 px taller (a rule of mine wrapped it).
+**Not drawn** (drawn with the picked family before any build, one small sheet): the gym's serie — opening a
+live sessione locally rewrites its end (step 1's slip); the dock's chips; a name (N); «↺» (R8). The clock: 4b.
+**Follows:** PAT-13 (in place), PRD-11, PRD-29, VIS-109, VIS-111, rule 05, R1–R9. **Asks to change:** PAT-13's
+«held» for a number and a long list (→ a tap); VIS-85 «else drop-down» (→ the row of choices); PAT-108's nota
+«a band» (→ a key); D alone would also change VIS-03.
+**Claude's pick: B** — the only mark that touches neither the text nor the tile's width nor its drawing, the
+same on a drawn tile, a plain one and a stepper; while changing it is the tile's own edge in the tile's own
+colour (R3 «il design della tile»), and it takes no look that already means something (A, E, F reuse the
+«cos'è» rim). Second: D's lit tile as the changing look on B's mark, if he wants it louder.
