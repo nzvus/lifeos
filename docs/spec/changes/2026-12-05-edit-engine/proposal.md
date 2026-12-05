@@ -492,3 +492,30 @@ choices, packs, the judge's refs) — its time not measured: to measure with W-1
 pasto's cibi judged; (4) the pasto's own voto in its head is not said in words to the script (not checked by
 number here: the riga's is; the box test checks the values); (5) the keeping row of a saved pasto (W-102) is still
 only on Oggi — the plan's «asked after (4) is seen»: Q-412.
+
+## W-147's round: the stati as squares that grow (5 Dec night, `ap`; `LIFEOS/review/2026-12-05/squares/`: `draw.mjs`, `page.py`, `index.html`, `measures-360.txt`, `measures-320.txt`)
+**His words** whole in BACKLOG under W-146 (second block) and W-147: «semplici tile quadrate che contengono solo icone… quando
+toccate si estendono in quelle attuali. però la visualizzazione è sempre minimizzata… si estendono leggermente
+proporzionalmente»; «sullo sfondo si accumulano i disegni di quegli stati»; «richiedono tanti passaggi».
+**Open step. Read:** W-147 (its «Against»: PAT-113 «a tap saves… a second tap undoes it»), W-141, W-72 (3), W-127
+(«i disegni in trasparenza»), W-145, PAT-113, PAT-13's addition (Q-411 A), VIS-111, design.md 3 (a shared piece in
+≥ 3 places, the kit's own sizes), `StatoTiles.tsx` (`said`: the «cos'è» of the last tapped), kit.css `.k-stato`,
+`.k-statorow`, `.k-choicelist.row > .k-statorow`.
+**Drawn** (design.md 1: the real page, the app's pieces, CSS only; nothing built) on three places — a riga on Oggi
+(his 30 Nov Carote, Lessato on; Patate, Sbucciato + Lessato on), a pasto's keeping row («Purè e Ragù»), a cibo's
+lens in the Elenco (Patate) — at 360 and 320: S1 all squares, S2 the one on with its name, S3 a tap grows a tile
+not yet on, S4 the drawings of the stati that are on in the name's tile; and once, a riga's choices with the one on
+whole and the others short.
+**Measured:** today Carote's five scroll 75 px (115 at 320), Patate's six 147 (187), the lens 113 (153); as squares
+none scrolls — Carote 5 × 50 px (5 × 42), Patate 6 × 41 (6 × 34), the lens 6 × 46 (6 × 39), 28 high under a riga, 32
+in a box. S2: one on fits everywhere; two on (Patate) are 39 px past at 320. The keeping row (two tiles, 258 in 266;
+218 in 226) fits with its names today: unchanged — squares only where the names do not fit. The choices: 155 px past
+→ 39.
+**Critic pass, each with its way out** (on the sheet): a drawing alone does not name a stato — the gesture's trade
+(Q-413); on / off weak at this size — a stronger ground in the build, and Q-414 (a); the open tile + five squares
+5 px past at 320 — its padding 6 px there; B does not fit with two on — named; a long name under the drawings — the
+ellipsis before them.
+**Asks to change:** PAT-113 «a tap saves… a second tap undoes it» — with Q-413 (A) a tap on a stato that is on
+first opens it, the second undoes it; with (C) every pick takes two taps. **Q-413** (the gesture: A a tap picks and
+opens the one tapped · B the ones on keep their name · C the first tap opens, the second picks), pick A; **Q-414**
+(the drawings of the stati on, in the name's tile), pick (a). The choices and the sort keys: W-145's round, next.
