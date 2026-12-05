@@ -416,3 +416,29 @@ ingredienti sample (not in a box) shows the frame in ink and cut at its sides: o
 **Decided by Claude** (undo: the line): the voto's number leaves a stato in every place, not only under a riga
 (PAT-113 «one look everywhere»); the order by € a kg.
 
+## Q-410 (a), the plan: a preset stato on a saved pasto's riga (his «yc per il resto», 5 Dec night; not built)
+**Open step. Read** (5 Dec night): FD-96, PAT-113, MOD-23; `core/food/recipes.ts` `setRecipeFood`,
+`setRecipeFoodBrand` (a part's `defaults`: `preferredProduct`, `preferredFormat`); `core/food/choices.ts`
+`recipeChoices` (a part → `{ key, quantity, format }`); `core/things/log.ts` (a tap: `checkMealLines`, then each
+riga's pack) and `core/plans/write-day.ts` (a previsto's righe: `checkMealLines`) — the two places a pasto becomes a
+day's righe, both «as weighed»; `core/food/catalog.ts` `lineOnBrand` (a day's riga as eaten after its stati:
+`eatenWith`); `core/food/states.ts` `lineStati`, `toggled`, `offered`; `app/(app)/oggi/day-brands.ts` `ciboStati`;
+`features/box/stati-row.ts` `useStatiRows`; `features/library/MealIngredients.tsx`; `elenco/meal-box.ts` `mealBox`.
+**The lines it rests on:** FD-96 «One per group… WHEN a pick has a cottura on a cibo bought cooked, a conservazione
+with nothing cooked, or scaldato with no conservazione THEN it is refused… A riga's snapshot is as eaten after its
+stati, each a number of the riga»; ADR-0007 a logged riga is a snapshot; MOD-23 a genitore's food changes in the
+genitore; Q-410 (a) «a pasto put on a day starts each riga with them, and a day's riga changed after is its own».
+**Slices, in order, each with its test:** (1) core: `setRecipeFoodStati(id, key, stati)` writes `defaults.stati` on
+the pasto's own line, refused by the chain's own rule (a DB test: set, read back, a refused pick, a genitore's line
+untouched); `recipeChoices` gives each part its `stati`. (2) the day: one helper that turns a part's riga into «as
+eaten after its stati» (`eatenWith`, the stati as its numbers), used by `log.ts` and `write-day.ts` — a pasto with a
+lessato riga put on a day gives that riga «stato.lessato» = 1 and the values after it; a part with none is as today
+(a test on both paths, and the cross-user read). (3) the Elenco reads the pasto after its stati (its values, voto and
+price by `mealBox`: totals = parts). (4) the screen: `MealIngredients` hands each riga its cibo's `StatiOf` and a
+`kin.stati` action; the row is the day's own (`useStatiRows`), inside the frame of Q-411 A; photos at 360 and 320.
+**Not in it:** a pasto's keeping row in the Elenco (W-102: on Oggi only) — asked after (4) is seen; a figlio's
+righe follow MOD-23 as its marca does. No SQL migration (a key in a jsonb); his data is not rewritten.
+**Then W-147's round** (the rows that still scroll): the stati as squares — 6 × 28 + 5 × 4 = 188 px in a row of 226
+at 320, so every stato is in view; the one that is on keeps its name. A choice's words shortened where all the
+choices are one marca. Both gestures drawn (a tap picks · a tap grows), on three places.
+
