@@ -7801,7 +7801,9 @@ a.k-head.k-namego {
   .k-cubesets,
   .k-fillrow,
   .k-tlhead > .k-chips,
-  .k-livekeys
+  .k-livekeys,
+  .k-livechips,
+  .k-at-facts
 ) {
   overflow-y: hidden;
   overscroll-behavior: none;

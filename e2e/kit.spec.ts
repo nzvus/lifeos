@@ -2,6 +2,11 @@
 // compared with the committed images. A changed piece shows here before it reaches a screen.
 import { expect, test } from "@playwright/test";
 
+// A line too long for its tile rolls by script (`RollText`, W-114), which Playwright's own
+// animation stop does not reach: the photos are taken with reduced motion, where it stays still
+// with its «…» — else a photo catches it mid-roll (5 Dec, `kin` and `pasto-box`).
+test.use({ reducedMotion: "reduce" });
+
 const SECTIONS = [
   "cerca",
   "bilancio",
