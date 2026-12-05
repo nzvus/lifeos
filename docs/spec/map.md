@@ -175,7 +175,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `InfoTile` | 4 | app/(app)/kit/edit-sections.tsx, features/library/boxes.tsx, features/library/exercise-box.tsx … (4) |
 | `IngredientTable` | 4 | app/(app)/kit/ingredient-sample.tsx, features/day/EntryRow.tsx, features/library/MealIngredients.tsx … (4) |
 | `LiveStrip` | 4 | app/(app)/kit/live-run-sample.tsx, app/(app)/kit/live-sample.tsx, features/training/GymDone.tsx … (4) |
-| `MealBox` | 4 | app/(app)/[area]/[type]/[id]/recipe-extra.tsx, features/day/EntryRow.tsx, features/library/Library.tsx … (4) |
+| `MealBox` | 4 | app/(app)/[area]/[type]/[id]/recipe-extra.tsx, features/day/EntryRow.tsx, features/library/MealIngredients.tsx … (4) |
 | `Collection` | 3 | app/(app)/kit/collection-sample.tsx, features/library/Library.tsx, features/library/ShelfList.tsx |
 | `ListHead` | 3 | app/(app)/kit/listhead-sample.tsx, features/library/Library.tsx, features/library/MakeInPlace.tsx |
 | `ObjectActions` | 3 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx, features/objects/ObjectView.tsx |

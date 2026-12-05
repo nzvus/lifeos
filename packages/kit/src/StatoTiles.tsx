@@ -7,6 +7,10 @@
  * the word (`Glyph` `stato`), the ground filled to what is kept of the thing it changes most, the
  * border and the voto in the voto's band (W-83 (1)). What a stato changes is said in words, in its
  * «cos'è» under the row, when a tap sets it (Q-319 (a): one look for every explained thing).
+ * More than three (a riga's cotture, a cibo's): squares that share the row, only the drawing — never
+ * a row that scrolls; the one last tapped is open, its name on it (his W-147; Q-413 (A)): a tap on a
+ * square that is off sets it and opens it, on one that is on only opens it, a second tap clears it.
+ * Off is faint, on whole (Q-415 N1, his W-148) — but in a lens, where nothing is picked.
  */
 import { useState, type CSSProperties } from "react";
 import { F } from "./format";
@@ -48,6 +52,7 @@ export function StatoTiles({
   onToggle,
   part,
   columns,
+  lens,
 }: {
   /** What the row is («Stato di Patate»), for screen readers. */
   label: string;
@@ -59,6 +64,8 @@ export function StatoTiles({
   part?: string;
   /** Its factors shown in the box's micro columns without a riga (a cibo's own box, Q-336 (a)). */
   columns?: boolean;
+  /** A lens (a cibo's own box): each stato only looked at, none picked — none faint. */
+  lens?: boolean;
 }) {
   // its riga, lit, gives the box its factors (`IngredientTable`, Q-334 A): the sentence goes
   const light = usePartLight();
@@ -66,9 +73,15 @@ export function StatoTiles({
   // the stato last set by a tap: its «cos'è» shows under the row while it is on
   const [said, setSaid] = useState<string | null>(null);
   const shown = options.find((o) => o.key === said && (o.off || value.includes(o.key)));
+  // the names of more than three do not fit a phone's row (320: six tiles in 226 px)
+  const squares = options.length > 3;
   return (
     <>
-      <div className="k-hrow k-statorow" role="group" aria-label={label}>
+      <div
+        className={"k-hrow k-statorow" + (squares ? " sq" : "") + (lens ? " lens" : "")}
+        role="group"
+        aria-label={label}
+      >
         {options.map((o) => {
           const on = value.includes(o.key);
           const worst = o.touches.reduce<StatoTouch | null>(
@@ -79,17 +92,21 @@ export function StatoTiles({
             <button
               key={o.key}
               type="button"
-              className={"k-chip k-hchip k-stato" + (on ? " on" : "")}
+              className={
+                "k-chip k-hchip k-stato" +
+                (on ? " on" : "") +
+                (squares && shown?.key === o.key ? " open" : "")
+              }
               aria-pressed={on}
-              // its voto is the border's colour; said in words for a screen reader
-              {...(o.voto !== undefined
-                ? { "aria-label": o.label + ", voto " + o.voto }
-                : {})}
+              // a square shows no name, its voto is the border's colour: both said in words
+              aria-label={o.label + (o.voto !== undefined ? ", voto " + o.voto : "")}
               // the kit's one disabled look (dimmed, no fill); a tap still says why
               aria-disabled={o.off || undefined}
               onClick={() => {
                 // dimmed: its «cos'è» only, a second tap hides it
                 if (o.off) return setSaid(said === o.key ? null : o.key);
+                // a square that is on, not open: the tap opens it, nothing changes (Q-413 (A))
+                if (squares && on && said !== o.key) return setSaid(o.key);
                 setSaid(on ? null : o.key);
                 onToggle(o.key);
                 // its ingredient lit: the box's columns show it with its factors (Q-334 A)

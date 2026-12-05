@@ -94,6 +94,11 @@ export type VerbServer = {
     stati?: (pastoId: string, key: string, stati: readonly string[]) => Promise<boolean>;
     /** Each of the pasto's cibi with its stati, by cibo, read when its righe open (W-10). */
     statiOf?: (pastoId: string) => Promise<Record<string, StatiOf>>;
+    /** Its voto after a tap on each keeping stato, over its own righe (Q-412 (a)). */
+    keepVoti?: (
+      pastoId: string,
+      own: readonly string[],
+    ) => Promise<Record<string, number>>;
   };
   /** A cibo's marche from its box (his §197): «+» makes one from the most used (`fromId`). */
   /** A thing logged now from its box (a pasto salvato's «Registra», PAT-60); «Annulla» removes it. */

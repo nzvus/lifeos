@@ -519,3 +519,39 @@ ellipsis before them.
 first opens it, the second undoes it; with (C) every pick takes two taps. **Q-413** (the gesture: A a tap picks and
 opens the one tapped · B the ones on keep their name · C the first tap opens, the second picks), pick A; **Q-414**
 (the drawings of the stati on, in the name's tile), pick (a). The choices and the sort keys: W-145's round, next.
+
+## His answers on the squares (W-148), round 2, and the build (5 Dec night; `LIFEOS/review/2026-12-05/squares/index2.html`, `squares-built/`, `keeping/`)
+**His words** whole in BACKLOG W-148: «yc, solo che indicherei un po meglio visivamente quali sono on e quali off… i disegni
+stanno nella stessa riga di testo con la poszione e marca… la riga di testo scorre… il nome sopra… un glow uguale al
+contorno»; then, on round 2: «è anche abbastanza forte il glow… mi sta bene… i disegni, non è molto importante
+l'ordine… come vuoi tu. va bene, yc». **Answered:** Q-413 (A), Q-412 (a), Q-414 (a) changed by him, Q-415 (N1).
+**Round 2 drawn** (`draw2.mjs`, `page2.py`; his 30 Nov Patate and Carote at 360 and 320): on / off as N1 opacity (off
+42 %, on whole with the light edge) · N2 ink · N3 opacity + glow; the drawings first in the riga's second line; the
+name's glow in the frame's colour. His pick: N1, the glow as drawn, the order mine (first: last, the «…» cuts them).
+**Built, one branch (`stati-squares`):**
+- **The squares** — kit `StatoTiles`: more than three stati are squares that share the row (class `sq`), the drawing
+  alone, each named for a screen reader; the one last tapped is open with its name and its «cos'è»; a tap on a square
+  that is off sets it and opens it, on one that is on only opens it, a second tap clears it (PAT-113 changed, in the
+  delta). Off 42 %, on whole (`.k-statorow:not(.lens)`); a lens (a cibo's own box, `lens`) dims none.
+- **The drawings in the line, the glow** — kit `IngredientTable`: a riga's stati on drawn first in its second line
+  (`.k-metadraw`, 12 px), open or shut; the name's `text-shadow` in `--fam` while its frame is open.
+- **Q-412 (a)** — `PastoBox` (`features/library/MealIngredients.tsx`): a saved pasto's box holds its cibi's stati (read
+  when the box opens, W-10) and one `useStatiRows` for its keeping row (the box's `stati` slot, as on a day) and its
+  righe's rows; `pastoKeepVoti` (`pasto-stati.ts`): the pasto's voto after a tap on each keeping stato, over its own
+  righe, judged by `mealBox`. Kit `MealBox` passes `onOpened`.
+**Seen** (local app, his 5 Dec export; `squares-built/measures-360.txt`, `-320.txt`, `keeping/measures-360.txt`):
+Carote 5 squares × 50 px (42 at 320), Patate 6 × 41 (34), no row scrolls; open «Lessato» 58 px + squares 48 / 38
+(Patate 38 / 30); a tap on one that is on leaves the voto (69 → 69), on one that is off sets it (Carote «Al vapore»,
+voto 70) and Lessato tapped back gives 69; Patate shut says its two drawings; the lens dims none; «Merluzzo al sugo…»
+in the Elenco: its keeping row «Scaldato» (voto 62, 294 px of 304, first in the box as on a day), tapped: on, kept
+after a reload, put back (voto 63). Against round 2's photo at 360: the same widths (58 + 38), the same edge.
+**Decided by Claude** (each: undo = revert its lines): (1) squares when a row has more than three stati — a pasto's
+keeping row (at most three) keeps its names, as the sheet said («squares only where the names do not fit»);
+(2) N1 also on the keeping row (one look for a stato's tile, PAT-113; his «far valere il tutto anche altrove»), never
+over the kit's disabled look; (3) at rest no tile is open (the sheet's «all squares»); (4) the drawings first.
+**Critic pass:** a square's width at 320 with six stati is 30 px, 28 high (under PRD-12's 44: the riga's row was 28
+high already, Q-411 A) — named, his phone is 360 (38 px); the second line with drawings is longer (Carote 149 px in
+130) and rolls by the standing rule, not checked in motion here — to look at on his phone; a riga in a figlio that comes
+from its genitore shows no drawings (its stati are the genitore's, MOD-23) — named; `pastoKeepVoti` has no test of its
+own (a server action over `mealBox` and `keepingNext`, each tested) — named as a debt.
+**Not built, a study first:** his pasted note (W-148 (4)) — one rule for every in-place opening.

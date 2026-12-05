@@ -32,7 +32,7 @@ import {
   pastoFoodBrand,
   pastoFoodStati,
 } from "./kin-actions";
-import { pastoStati } from "./pasto-stati";
+import { pastoKeepVoti, pastoStati } from "./pasto-stati";
 import { logNow, removeEntry } from "@/app/(app)/oggi/[[...day]]/actions";
 import { exerciseView } from "./exercise-view";
 import { foodView } from "./food-view";
@@ -57,6 +57,7 @@ export const VERB_SERVER = {
     brand: pastoFoodBrand,
     stati: pastoFoodStati,
     statiOf: pastoStati,
+    keepVoti: pastoKeepVoti,
   },
   log: { now: logNow, remove: removeEntry },
   make: { cibo: newCibo, ciboFromCode: newCiboFromCode, pasto: newPasto },

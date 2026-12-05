@@ -12,7 +12,6 @@ import {
   Box,
   Collection,
   ListHead,
-  MealBox,
   ShutBox,
   energyStrip,
   type CollectionPick,
@@ -26,7 +25,7 @@ import { food } from "@/i18n/food";
 import { FoodPlanBox } from "./boxes";
 import { ExercisePlanBox } from "./exercise-box";
 import { mealKin } from "./meal-kin";
-import { MealIngredients, mealPrice } from "./MealIngredients";
+import { PastoBox, mealPrice } from "./MealIngredients";
 import { LineCells } from "@/features/add/LineAdd";
 import { MakeInPlace } from "./MakeInPlace";
 import { mealPlan } from "@/features/box/meal";
@@ -266,8 +265,12 @@ function List({
   const nodeOf = (r: LibraryRow) =>
     r.meal ? (
       // A pasto opens in place (PAT-43): the one meal box; its page from the doors' row.
-      <MealBox
+      <PastoBox
         key={r.key}
+        id={r.meal.id}
+        name={r.name}
+        groups={r.meal.ingredients}
+        server={server.kin}
         {...opened(r)}
         // the Elenco's row (PAT-110): a list of one type, no icon in the head open (his §178, VIS-30)
         {...SHUT_ROW}
@@ -289,18 +292,14 @@ function List({
           ...acts(r).filter((a) => a.key !== "startFrom"),
         ]}
         words={w.views}
-        {...(server.kin && r.meal.ingredients
+        {...(server.kin
           ? {
-              ingredients: (
-                <MealIngredients
-                  id={r.meal.id}
-                  ingredients={r.meal.ingredients}
-                  readCibi={server.food?.lines}
-                  server={server.kin}
-                  brandsOf={brandsOf}
-                  said={(undo) => verbs.say(common.states.saved, undo)}
-                />
-              ),
+              table: {
+                readCibi: server.food?.lines,
+                server: server.kin,
+                brandsOf,
+                said: (undo) => verbs.say(common.states.saved, undo),
+              },
             }
           : {})}
         // its doors and its kin as data, through the one door (PAT-103, PAT-108)
