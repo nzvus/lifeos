@@ -1,6 +1,6 @@
 # Change 2026-12-05-edit-engine — every edit in a tile, the clock inside it (macro session 12)
 
-**Status:** a study (Q-390 (a), his «yc» 5 Dec; Q-389 (a) folded in). Step 1 done but for four places (the code count and the photos below); next: step 2. Nothing built before his pick on the sheet (step 5).
+**Status:** a study (Q-390 (a), his «yc» 5 Dec; Q-389 (a) folded in). The plan revised 5 Dec; steps 1–3 done (below, `delta.md`, `e2e/edit.spec.ts`); next: step 4a, the edit families. Nothing built before his pick on a sheet (step 5).
 **Zoom:** Z2 (patterns: PAT-13 Modifica and the editors) and Z3 (kit pieces); the hours engine
 (step 4) a model, Z5. **ORCA cells:** the action «modifica» on every object's attributes — which
 cells, at step 2. **Premises checked:** «the nota is used mostly at the gym» — his export of 5 Dec,
@@ -14,16 +14,30 @@ troppo semplice… range di fasce orarie migliori… o piu probabili… un motor
 VIS-60, VIS-85, VIS-86; `design.md` rules 3–6; memories no-active-motion-on-touch,
 reused-piece-same-look, factors-in-existing-columns, objectform-in-page, flex-trims-unit-space.
 
-## The steps (Q-390 (a))
-1. Every editable thing in every place: counted in code (below), then photographed at 360 —
-   at rest · being changed · saved — with its box measured in each state (`round-lib`).
-2. His remarks on edits gathered into rules (the box never moves or grows a label; one «being
-   changed» look, no glow; one save and «Annulla»; a nota's levels: an icon tile → grown).
-3. The rules as one pattern in `patterns.md`, and a CI check measuring a tile before and during.
-4. A sheet of 6–8 families for «being changed», each in ≥ 3 places; the clock's families; the
-   hours engine (Q-389: his export per type, the science by `deep-research`, the model drawn on
-   one of his days: his usual · the advised · what the day holds · now).
-5. His pick → one kit engine (`Editable` and its editors), every place moved to it.
+## The plan, revised 5 Dec (his «revisiona il piano, aggiustalo, miglioralo, e eseguilo»)
+What the first plan (Q-390 (a)) lacked, each found while doing step 1:
+- **The gesture was not in it.** PAT-13's row says «taps a value»; the kit types on a long press in
+  7 pieces (`useHold`: `MisuraNumber`, `FactRow`, `HoldHead`, `VariantRow`, `MacroRings`, `Stepper`, `Dock`;
+  his «yc» on §241 (e), 23 Nov) and on a tap in the others (the nota, a riga's amount, the barcode, a time, a choice); W-123: «se tocco troppo non mi fa
+  modificare, se tocco troppo poco mi clicca e basta… incomprensibile». A family is now a whole
+  way to edit — the mark at rest, the gesture, the look while changing, the save — never a look alone.
+- **Step 4 held three studies in one line.** Split: 4a the edit families, 4b the clock, 4c the hours
+  engine (a model: its own export count, sources, drawing). His pick closes each; 4c never blocks 4a.
+- **The marks at rest were not counted** (W-126 asked «vedere come si applicano ovunque»): step 1 now counts them.
+- **No way to know when «every place moved» is true.** The check of step 3 lists today's offenders
+  in a baseline that only shrinks; step 5 is done when it is empty.
+- **Left out on purpose:** the 14 app files with their own `<input>` (obsolete pages, PRD-55: redone
+  whole, then on the engine); the toasts' own design (W-130) and the «cos'è» tiles (W-131): their study.
+The steps:
+1. **Count and photograph** (done, below): every editor in code, then at 360 at rest · being changed · saved, box and field measured.
+2. **His words into rules** (done, below), each rule with the words it rests on and what breaks it today.
+3. **The rules as a pattern** (`delta.md`) **and a check** (`e2e/edit.spec.ts`: every editor of the `/kit`
+   gallery driven, its tile and box measured before and during; today's offenders in a baseline).
+4. **The sheets, his pick after each:** (a) 6–8 edit families, each a whole way (mark · gesture ·
+   changing · save), drawn with the real kit in ≥ 3 places (a pesata's tiles, a cibo's facts, the gym's
+   serie, the nota); (b) the clock's families in ≥ 3 places (a night's ends, the rail, the gym's pausa);
+   (c) the hours engine: his export per type, the science by `deep-research`, the model drawn on one of his days.
+5. **Build** after his pick: kit `Editable` and its editors, places moved slice by slice, the baseline of step 3 to empty.
 
 ## Step 1, the code count (5 Dec; grep of `packages/kit/src` and `src`, tests and gallery out)
 Kit pieces that take input, by the kind of editor (23 files):
@@ -40,26 +54,65 @@ Kit pieces that take input, by the kind of editor (23 files):
 App files still with their own `<input>`/`<select>`: `profilo/page.tsx`, `TrackerForm`, `EntrySheet`,
 `Composer` (food), `MealWhen`, `FoodForm`, `MovementForm`, `ActivitySheet`, `BarcodeBox`,
 `WeightsForm`, `AuthForm`, `FromV1`, `doppioni/page.tsx`, `LinePicks` — most on obsolete pages.
-## Step 1, the photos (5 Dec; local preview account at 360, `LIFEOS/review/2026-12-05/edits/`: `edits.mjs`, `gym.mjs`, `run.txt`, `sheet-1.png`, `sheet-2.png`)
-Each editor at rest and being changed (saved too where a tap saves), its box and field measured:
-| # | Editor, place | Being changed | Box | Moves |
-|---|---|---|---|---|
-| A | number held: Oggi pesata «Peso» | a field in the tile, 1 px inset ring, radius 8 | 0 | no |
-| B | yes/no tapped: pesata «A digiuno» | none: flips and saves at once (voto 41 → 60) | 0 | no |
-| C | text: pesata «Nota» | a «Nota» label above, a field with a 2 px outline (the glow W-134 refused), 12 → 16 px | +45 | yes |
-| D | time: sonno «a letto» | the clock opens in the rail, away from the tile; the page scrolls | 0 | yes, the page |
-| E | score held: sonno «Qualità 4/5» | as A, the «/5» gone while typing | 0 | no |
-| F | count held: the dock's «Passi» | the chip turns into «Passi [0]», the field empty, its rim lit | 0 | no |
-| G | portions tapped: a pasto's «× 1» | «− 1 +» in the same tile | 0 | no |
-| H | number held: Elenco cibo «Di solito» | as A | 0 | no |
-| I | list held: cibo «Gruppo» (> 4) | a native drop-down in the tile, 2 px outline; the row scrolls by itself | +5 | yes, the row |
-| J | stato tapped: cibo «Lessato» | a pick, not an edit: a band of words appears above | +65 | yes |
-| K | code: cibo «Codice a barre» | an input with a 2 px outline | 0 | no |
-| L | gym stepper: a serie's «9» tapped | lit («on»), typing does nothing (a hold types); the page jumps 55 px | 0 | yes, the page |
-**What it says:** five looks for «being changed» (1 px inset ring A E H · 2 px outline C I K · lit rim F ·
-«on» L · none B G); four places where something moves (C, D, I, L); one adds a word (C). Saved
-photographed only where a tap saves (B, J). **Not reached:** a name (`HoldHead`, Elenco), a riga's
-amount (`IngredientTable`), the dock's «Modifica», the rail's clock on a voce (D's clock).
+## Step 1, the photos (5 Dec; local preview account at 360, `LIFEOS/review/2026-12-05/edits/`: `edits.mjs`, `edits2.mjs`…`edits4.mjs`, `gym.mjs`, logs `run*.txt`, `sheet-1.png`, `sheet-2.png`)
+Each editor at rest and being changed, its box and field measured; every save undone, values read back:
+| # | Editor, place | Gesture | Being changed | Box | Moves |
+|---|---|---|---|---|---|
+| A | number: Oggi pesata «Peso» | hold | a field the number's size, 1 px inset ring | 0 | no |
+| B | yes/no: pesata «A digiuno» | tap | none: flips and saves at once (voto 41 → 60) | 0 | no |
+| C | text: pesata «Nota» | tap | a «Nota» label above, a field with a 2 px outline (refused, W-134), 12 → 16 px | +45 | yes |
+| D | time: sonno «a letto» | tap | the clock (276 × 368) opens in the rail, not in the box; the page scrolls 446 px | 0 | yes, the page |
+| E | score: sonno «Qualità 4/5» | hold | as A, «/5» gone while typing | 0 | no |
+| F | count: the dock's «Passi +500» | hold | the chip turns into «Passi [0]»: the hold types the count whole (W-123), not the +500 the chip shows; its rim lit | 0 | no |
+| G | portions: a pasto's «× 1» | tap | «− 1 +» in the same tile | 0 | no |
+| H | number: Elenco cibo «Di solito» | hold | as A; saved it reads «Di solito · tuo 4 ml» | 0 | no |
+| I | list: cibo «Gruppo» (> 4) | hold | a native drop-down in the tile, 2 px outline; its row scrolls by itself | +5 | yes, the row |
+| J | stato: cibo «Lessato» | tap | a pick (a lens on the box), not an edit: a band of words opens above | +65 | yes |
+| K | code: cibo «Codice a barre» | tap | an input, 2 px outline | 0 | no |
+| L | gym stepper: a serie's «9» | a tap shows its «cos'è», a hold types (`LiveRun`; the hold not driven) | on the tap: lit («on»), the page jumps 55 px | 0 | yes, the page |
+| N | name: Elenco cibo's head | hold | a field 202 × 36 in the 60 px head, a green glow around it | 0 | no |
+| O | amount: a pasto's riga «30 g» | tap | a field the amount's size (56 × 40), no ring, no outline: nothing says it is open | 0 | no |
+| P | the dock's «Modifica» | tap | the dock grows upward 49 → 110 px, its chips with − / + | +61 | yes, up |
+| Q | time: a voce's rail | tap | the same clock under the voce; the page scrolls 138 px | — | yes, the page |
+**The mark at rest** (W-126), counted with every box open: the dashed line is one rule (`.k-misnum`,
+`kit.css`) on 4 pieces (`MisuraNumber`, `FactRow` ×2, `ChartHead`) — a pesata 9, a night 3, a cibo 6;
+the other editors have **no mark**: the steppers (1 in creatina, caffè, a pasto; 2 in the water), the
+nota, a riga's amount, a name, the dock's chips, the rail.
+**The saves:** A ««Peso» salvato · Annulla», C ««Nota» salvata · Annulla», H «Salvato · Annulla» — three
+wordings; «Annulla» put each back (read after: 76,3 kg, «Nota: —», 275 ml; B «no», J none pressed).
+**What it says:** six looks for «being changed» (inset ring A E H · 2 px outline C I K · glow N ·
+lit rim F · «on» L · nothing O B G); two gestures with no sign of which (hold: A E F H I L N; tap:
+B C D G K O P Q); seven places where something moves (C D I J L P Q); one adds a word (C).
+**Not driven:** `VariantRow`'s rename and `MacroRings`' hold (same `useHold` + `MisuraNumber` as A, N).
+**A slip of this step:** resuming the local 28 Nov Push to reach L stamped its end at today; put back to
+58 min in the local database (the second is approximate). His data never touched.
+
+## Step 2, his words into rules (5 Dec)
+| # | Rule | His words | Broken today by |
+|---|---|---|---|
+| R1 | **Nothing moves**: the tile, its box and the page keep their place and size while a value is changed | W-134 «si rompe tutto lo spazio e il design e il padding… non va mai bene quando si interagisce… regola ferrea»; 4 Dec «Orribile, questa cosa non dovrebbe mai accadere» (a field that grew, W-92) | C +45 · I +5 and its row · D, Q the page (the clock) · P +61 · L's «cos'è» 55 px |
+| R2 | **No word appears**: the field is the value's own place, with no new label | W-134 «sopra compare la scritta "nota"» | C |
+| R3 | **One look for «being changed»**, the tile's own, never a glow | W-134 «orribile quel glow… non ci sta per nulla col design della tile… regola di uniformità e conformità» | six looks; the glow on C and N |
+| R4 | **One mark for «you can change this»**, not the dashed line | W-126 «la linea tratteggiata sotto… è orribile… rompe tutti i design»; «vari tipi di design e vedere come si applicano ovunque» | 4 pieces dashed, the rest unmarked |
+| R5 | **Up to four states: a tap goes to the next; more: a list** — and the list is not the native drop-down | W-124 «se tocchi la tile si cambia lo stato… se ce ne sono più di quattro, fai una tendina»; W-128 «le tendine anche vanno cambiate in tutta l'app, rompono molto vari design» | I (the native `select`) |
+| R6 | **One gesture he can tell**: what a touch does is visible before it | W-123 «se tocco troppo non mi fa modificare, se tocco troppo poco mi clicca e basta… incomprensibile» | hold in 7 pieces, a tap in the others, no sign which; F shows +500 and types the total |
+| R7 | **One save**: leaving or Enter saves, Esc puts back, one toast «… salvato · Annulla» | PAT-13, PAT-21; his §311 «si deve poter cambiare qualsiasi tile che apporta un dato» | three wordings |
+| R8 | **Every setting gets back its advised value simply** | W-129 (14) «un modo semplice e intuitivo per ripristinare i valori consigliati»; VIS-86 «↺» | only `Field` has «↺» |
+| R9 | **The nota in levels**: at rest a small icon tile beside «?» and the bin, on many types; touched, it grows in place to type | W-134 «una piccola tile con icona vicino punto interrogativo e cestino… se la tocchi si estende in una tile in cui scrivi in place» | C (a band, always there) |
+| R10 | **One clock, smaller and richer**, the same piece and code everywhere, with the hours that suit that voce | W-133 «unificare il comportamento, codice, design, tutto dell'orologio… troppo grosso e il design troppo semplice… range di fasce orarie migliori… o piu probabili» | D, Q: 276 × 368, far from the value |
+| R11 | **A press never moves or lights a tile on touch** (kept) | his §211 (memory no-active-motion-on-touch) | — |
+**R1 and R9 pull apart** («nothing moves» · the nota «si estende»): read together as — a *value* is
+changed inside its own box; only a thing opened *to write* (the nota, a list of choices, the clock)
+may take room, and then as a tile of the row's own grid that pushes nothing above it and scrolls
+nothing. Each family of step 4a shows how; his pick settles it.
+**Step 3, the check** (5 Dec): `e2e/edit.spec.ts` opens each of the gallery's 11 editors (a hold by
+`contextmenu`, a tap by a click) at 390 and 320 and fails on a box or row that changes height, a
+row or page that scrolls, a new word. Measured: 3 cases a width, all three known from step 1 (the
+nota +50, «Gruppo» +5, a name +2); with the nota's line taken out of the baseline the run fails on
+it; the whole suite 18 passed. The nota had no gallery entry: added (`#nota`, no photo until his
+pick). It cannot see: the clock (it opens outside its tile), the dock's «Modifica», R3 (the look).
+**R6 is open** (hold, by his «yc» on §241 (e), against his W-123): each family of 4a carries its
+gesture, so the pick settles it too — no separate question.
 
 **His use, export of 5 Dec:** 24 of 1,326 voci have a nota (10 esercizi, 8 sessioni, 2 passi,
 2 movimenti, 2 diari).

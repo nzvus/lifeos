@@ -1,9 +1,14 @@
 # Tasks — 2026-12-05-edit-engine
 
-1. [ ] Step 1: every editor photographed at 360 at rest · being changed · saved, its box measured
+1. [x] Step 1: every editor photographed at 360 at rest · being changed · saved, its box measured
    (`round-lib`), on Oggi, the Elenco and the gym (the code count is in the proposal).
-   5 Dec: 12 editors done (proposal «Step 1, the photos»); left: `HoldHead`, `IngredientTable`, the dock's «Modifica», the rail's clock.
-2. [ ] Step 2: his remarks on edits gathered into rules.
-3. [ ] Step 3: the pattern in `patterns.md`; a CI check of a tile before and during an edit.
-4. [ ] Step 4: the sheet of 6–8 families; the clock; the hours engine (export, `deep-research`, model).
-5. [ ] Step 5: his pick → kit `Editable` and its editors, every place moved.
+   Places: (a) 16 editors A–Q, the proposal's table; `VariantRow`, `MacroRings` not driven (same hook as A, N); (b) —; (c) nothing leaves his screen.
+2. [x] Step 2: his remarks on edits gathered into rules (proposal «Step 2»: R1…R11, each with his words and what breaks it).
+   Places: (a) the proposal's table, column «Broken today by»; (b) W-123…W-134 read whole; (c) nothing leaves his screen.
+3. [x] Step 3: PAT-13's rules in `delta.md`; `e2e/edit.spec.ts` + `e2e/edit.ts` measure every editor of the
+   gallery before and during (R1, R2), baseline `e2e/edit-baseline.json` (3 cases a width); the nota's sample in the gallery (`#nota`).
+   Places: (a) the gallery's 11 editors; not reached there: the clock, the dock's «Modifica», a page that scrolls; (b) —; (c) nothing leaves his screen.
+4. [ ] Step 4a: the edit families (6–8, each mark · gesture · changing · save, in ≥ 3 places) → his pick.
+5. [ ] Step 4b: the clock's families in ≥ 3 places → his pick.
+6. [ ] Step 4c: the hours engine (his export per type, `deep-research`, the model drawn on one of his days) → his pick.
+7. [ ] Step 5: kit `Editable` and its editors, every place moved; `edit-baseline.json` to empty.
