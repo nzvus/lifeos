@@ -196,3 +196,10 @@ alone · (c) his, with a place to close. (3) **Preferiti:** a rule today (the st
 own choice per thing is W-80 (food-data task 3c, not built) — as a tile of at most three states, tapped
 (W-124), never a pop-up (rule 05).
 
+
+## His 5 Dec, on a riga's marca and confezione (chat, a crop of a pasto's riga on Oggi with its list open)
+His words, whole: «la modifica della marca e confezione è ancora vecchia?» **Checked:** yes — the list under
+the riga («Nessuna marca · Lidl · Lidl · 500 g») is the kit `ChoiceList` of before the study (`EntryRow.tsx`
+177, «product|pack»). Its new form is decided, not built: R5 in `delta.md` (Q-393 (a): a choice of more than
+four, tapped, turns its own row into the row of choices; no list pushed under it), step 5 (task 7). No new
+question.
