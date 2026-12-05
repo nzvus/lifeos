@@ -17,8 +17,6 @@ import {
   ClockKey,
   Confirm,
   F,
-  FactRow,
-  Find,
   LiveChips,
   LiveSteps,
   useToast,
@@ -50,10 +48,10 @@ import {
 } from "./gym-control";
 import { chipVerbs, gymVerbs } from "./gym-keys";
 import { liveChips } from "./gym-k";
-import { footSteps, GymCard, GymHead } from "./GymK";
+import { footSteps, GymCard, GymFind, GymHead } from "./GymK";
 import { asInput, nextSet, partIndex, partKey } from "./gym-live";
 import { afterSet, recallSet, rememberSet, restAfterLast, workDone } from "./gym-parts";
-import { readyFact, rirFact } from "./gym-tiles";
+import { readyStep, rirStep, type AskStep } from "./gym-tiles";
 import { timed } from "./present";
 import { signal, useAwake, useNow, useSide } from "./use-gym";
 import { usePoi } from "./use-poi";
@@ -95,7 +93,13 @@ export function Gym({
   };
   exercises: GymExercise[];
   /** The person's exercises; `aliases`: names merged into one («Unisci»), found too. */
-  catalog: { id: string; name: string; aliases?: string[] }[];
+  catalog: {
+    id: string;
+    name: string;
+    aliases?: string[];
+    uses?: number;
+    meta?: string;
+  }[];
   actions: GymActions;
 }) {
   const live = !session.done;
@@ -451,21 +455,24 @@ export function Gym({
 
   // What is asked beside the key, a tile: RIR on a lit past serie and after an exercise's
   // last one (TR-32); «come ti senti» before the first set (ATT-20, TR-33).
-  const asked: Fact[] = !live
+  // A step tile like the serie's own (W-116), «—» until said.
+  const asked: AskStep[] = !live
     ? []
     : fixed
       ? fixed.d.warmup
         ? []
-        : [rirFact(fixed.e, fixed.d, change)]
+        : [rirStep(fixed.e, fixed.d, change, setError)]
       : again || phase.kind === "set"
         ? []
         : phase.kind === "rest" && done && !done.d.warmup
-          ? [rirFact(done.e, done.d, change)]
+          ? [rirStep(done.e, done.d, change, setError)]
           : exercises.every((e) => e.done.length === 0)
             ? [
-                readyFact(session.readiness, async (v) =>
-                  (await actions.readiness(session.id, v)) ? null : W.notSaved,
-                ),
+                readyStep(session.readiness, (v) => {
+                  void actions
+                    .readiness(session.id, v)
+                    .then((ok) => ok || setError(W.notSaved));
+                }),
               ]
             : [];
 
@@ -641,13 +648,13 @@ export function Gym({
             ...(asked.length ? [] : [setupTile(setupOf(x), putSetup)]),
           ]
         : [],
+      asked,
     );
     return (
       <main className="k-page k-liverun fam-train">
         <section className="k-liveground" aria-label={W.place}>
           <GymHead
             entry={session.entry}
-            count={W.countOf(adv.made, adv.total)}
             parts={adv.parts}
             note={
               nowPart?.groups[0]
@@ -698,19 +705,17 @@ export function Gym({
               : {})}
           />
           {finding && (
-            <Find
-              items={catalog}
+            <GymFind
+              catalog={catalog}
               label={
                 finding === "swap" && poi.swapping
                   ? W.findSwap(poi.swapping.name)
                   : W.find
               }
-              hour={new Date().getHours()}
-              autoFocus
-              onPick={async (c) => {
+              onPick={async (id) => {
                 setFinding(null);
-                if (await poi.swapTo(c.id)) return;
-                if (await actions.add(session.id, c.id)) goTo(exercises.length);
+                if (await poi.swapTo(id)) return;
+                if (await actions.add(session.id, id)) goTo(exercises.length);
               }}
             />
           )}
@@ -732,14 +737,7 @@ export function Gym({
             }}
           />
         </section>
-        <LiveSteps
-          label={label || W.row}
-          hue={cube.parts[at]?.hue}
-          steps={foot}
-          {...(asked.length > 0
-            ? { ask: <FactRow facts={asked} label={asked[0]!.label} /> }
-            : {})}
-        >
+        <LiveSteps label={label || W.row} hue={cube.parts[at]?.hue} steps={foot}>
           <ClockKey
             {...main}
             {...(time ? { clock: time } : {})}

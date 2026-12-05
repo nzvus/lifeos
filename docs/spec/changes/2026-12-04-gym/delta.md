@@ -113,6 +113,22 @@
   texts `serie:reps`, `serie:load`, `serie:rir`, `field:session_exercise.restS`,
   `field:exercise.setupS` in `i18n/about.ts` (the baseline 2 shorter); photos `build/sheet5.png`,
   `e2crop.png`, `e5crop.png`; a hold typed 10 and saved, checked on the local app.
+- **PAT-63 round K, W-116** [his 5 Dec on the W-115 photos]: **the head** is the scheda's name alone in a
+  tile at the far left («Pull»), the voto to its right, then the strip (segments, the muscle of now, the
+  time left), then the save; «n di N» gone (the segments say how far). **The chips' dots** centred in
+  their tile. **The foot's numbers** see-through (72 %) over their icon (34 %). **What is asked is a step
+  tile like the others** — RIR (icon battery, 0 … 4, «4+» kept as the most), «come ti senti» (icon
+  mood-smile, 1 … 5): «—» until said, + gives the least, − from the least back to «—», a hold types;
+  a tile alone in its row takes the row. **The «+»** opens the app's one in-place search window (PAT-41,
+  `.k-findwin`, as «Aggiungi un ingrediente»): only esercizi, his most used first, each row its name
+  and its first two muscles; while it is open the card keeps only the serie (the voto open's rule).
+  **Every «cos'è» tile ends with its «?»** (InfoTile `why`, W-41's look) to the criterion of «Come
+  valutiamo» that reads it: an about text names it (`judged`), else its family's (a gruppo → Varietà, a
+  nutrient → Obiettivi del giorno); a stato → the Pasto's page. — Built 5 Dec: kit `LiveHead` `name`,
+  `LiveStrip` `count` optional, `LiveSteps` without `ask`, `AboutTile` and `StatoTiles` `how`; icon
+  `reserve` (battery-2); `gym-tiles.ts` `rirStep`, `readyStep`; texts `session:readiness`; the test «every
+  text has its «?»» (`about.test.ts`); gallery `scelta`, `dal-vivo`; photos `build/sheet6.png`,
+  `sheet7.png`, `g5crop.png`.
 - **TR-12** (Z5) after a warm-up set, before the first work set: his median (≥ 5), else **60 s**,
   within **60–120 s** [Q-353 (a); the studies used 60–120 s]; between exercises as today.
 - **TR-21, round 2** [Q-356 (a); Reynolds 2006, Mayhew 2008]: e1RM from serie of **1–10 reps**; a

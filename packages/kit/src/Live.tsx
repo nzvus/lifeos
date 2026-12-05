@@ -43,7 +43,8 @@ export function LiveStrip({
   /** The strip's name for a screen reader («La sessione»). */
   label: string;
   /** How far, in words: its name above («serie»), its value («10 di 27»). */
-  count: { label: string; shown: string };
+  /** None: the head names the thing itself (W-116, `LiveHead` `name`). */
+  count?: { label: string; shown: string } | undefined;
   parts: readonly LivePart[];
   /** The way out («Finisci»); none once it is over. */
   out?: { label: string; onClick: () => void; icon?: GlyphOf };
@@ -53,17 +54,17 @@ export function LiveStrip({
 }) {
   return (
     <div className="k-livestrip" role="group" aria-label={label}>
-      <span className="k-livecount">
-        <span className="k-factlabel">{count.label}</span>
-        <span className="k-factv">{count.shown}</span>
-      </span>
+      {count && (
+        <span className="k-livecount">
+          <span className="k-factlabel">{count.label}</span>
+          <span className="k-factv">{count.shown}</span>
+        </span>
+      )}
       <span
         className={"k-liveadv" + (note ? " noted" : "")}
         role="img"
         aria-label={
-          count.label +
-          " " +
-          count.shown +
+          (count ? count.label + " " + count.shown : label) +
           (note ? ", " + note.name + (note.left ? ", " + note.left : "") : "")
         }
       >

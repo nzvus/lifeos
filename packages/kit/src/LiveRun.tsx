@@ -36,10 +36,13 @@ const judged = (j?: Judged) => (j ? " j-" + j : "");
 /* ---------- the head ---------- */
 
 export function LiveHead({
+  name,
   score,
   votoLabel,
   children,
 }: {
+  /** The thing's name alone, a tile at the far left, the voto after it (W-116: «Pull»). */
+  name?: string | undefined;
   /** The voto so far; none: the strip alone. */
   score?: CriteriaData | undefined;
   /** «Il voto: aprilo». */
@@ -51,7 +54,8 @@ export function LiveHead({
   const shut = !open && !!score;
   return (
     <>
-      <div className={"k-livehead" + (shut ? " voto" : "")}>
+      <div className="k-livehead">
+        {name && <span className="k-livename">{name}</span>}
         {shut && (
           <button
             type="button"
@@ -316,14 +320,11 @@ export function LiveSteps({
   label,
   hue,
   steps,
-  ask,
   children,
 }: {
   label: string;
   hue?: string | undefined;
   steps: readonly LiveStep[];
-  /** What is asked now (a serie's RIR, how he feels), a tile after the steps (W-109). */
-  ask?: ReactNode;
   /** The key, under the tiles, as wide as them. */
   children: ReactNode;
 }) {
@@ -350,7 +351,6 @@ export function LiveSteps({
           />
         </span>
       ))}
-      {ask && <span className="k-livestep k-liveask">{ask}</span>}
       {open?.about && (
         <div className="k-liveabout">
           <AboutTile of={open.about} title={open.label} />

@@ -112,7 +112,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
 | `features/training/ActivitySheet.tsx` | 130 | Field | 1 input, 1 form | 1 |
-| `features/training/Gym.tsx` | 798 | ActionRow, Banner, ClockKey, Confirm, FactRow, Find, LiveChips, LiveSteps | — | 1 |
+| `features/training/GymK.tsx` | 210 | BandRows, BlockHead, Find, LiveHead, LiveKeys, LiveSerie, LiveStrip, LiveViews, PairTiles, StackCells, Trend | — | 1 |
 | `features/training/RoutineComposer.tsx` | 121 | Banner, Composer, Field, PageHeader | — | 5 |
 
 ## 3. Controls made by hand
@@ -168,11 +168,11 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Find` | 7 | features/food/FoodSearch.tsx, features/gallery/Pieces.tsx, features/library/MakeInPlace.tsx … (7) |
 | `AreaFilter` | 6 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (6) |
 | `Banner` | 5 | features/gallery/Pieces.tsx, features/plan/BlockComposer.tsx, features/plan/CycleComposer.tsx … (5) |
-| `FactRow` | 5 | app/(app)/kit/choice-sample.tsx, app/(app)/kit/edit-sections.tsx, app/(app)/kit/live-sample.tsx … (5) |
 | `Nutrients` | 5 | app/(app)/[area]/[type]/[id]/food-extra.tsx, app/(app)/kit/balance-sample.tsx, features/food/Composer.tsx … (5) |
 | `ActionRow` | 4 | app/(app)/kit/action-sample.tsx, app/(app)/kit/live-sample.tsx, features/training/Gym.tsx … (4) |
 | `ClockKey` | 4 | app/(app)/kit/live-run-sample.tsx, app/(app)/kit/live-sample.tsx, features/training/Gym.tsx … (4) |
 | `Composer` | 4 | features/gallery/Pieces.tsx, features/plan/BlockComposer.tsx, features/plan/CycleComposer.tsx … (4) |
+| `FactRow` | 4 | app/(app)/kit/choice-sample.tsx, app/(app)/kit/edit-sections.tsx, app/(app)/kit/live-sample.tsx … (4) |
 | `InfoTile` | 4 | app/(app)/kit/edit-sections.tsx, features/library/boxes.tsx, features/library/exercise-box.tsx … (4) |
 | `IngredientTable` | 4 | app/(app)/kit/ingredient-sample.tsx, features/day/EntryRow.tsx, features/library/MealIngredients.tsx … (4) |
 | `LiveStrip` | 4 | app/(app)/kit/live-run-sample.tsx, app/(app)/kit/live-sample.tsx, features/training/GymDone.tsx … (4) |

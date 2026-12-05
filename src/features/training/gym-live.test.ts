@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readyFact } from "./gym-tiles";
+import { readyStep } from "./gym-tiles";
 import type { DoneSet, GymExercise } from "./Gym";
 import { asInput, nextSet, partIndex } from "./gym-live";
 
@@ -67,17 +67,22 @@ describe("Palestra's row of tiles (PAT-63, TR-07)", () => {
     expect(partIndex("abc-def:3")).toBe(3);
   });
 
-  it("ATT-20: «come ti senti» is one tile, a choice he may leave unset", async () => {
+  it("ATT-20, W-116: «come ti senti» is a step tile, «—» until said; − from 1 unsays it", () => {
     const saved: (number | null)[] = [];
-    const f = readyFact(null, async (v) => (saved.push(v), null));
-    expect([f.label, f.shown, f.choose!.options.length]).toEqual([
+    const none = readyStep(null, (v) => saved.push(v));
+    expect([none.label, none.shown, none.icon, none.about, none.less]).toEqual([
       "come ti senti",
       "—",
-      5,
+      "mood-smile",
+      "session:readiness",
+      undefined,
     ]);
-    await f.choose!.save("2");
-    await f.choose!.save("");
-    expect(saved).toEqual([2, null]);
-    expect(readyFact(4, async () => null).shown).toBe("4");
+    none.more!.onClick();
+    const one = readyStep(1, (v) => saved.push(v));
+    one.less!.onClick();
+    const top = readyStep(5, (v) => saved.push(v));
+    expect(top.more).toBeUndefined();
+    top.typed!.onSet(9);
+    expect(saved).toEqual([1, null, 5]);
   });
 });

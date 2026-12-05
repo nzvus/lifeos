@@ -336,7 +336,17 @@ export default async function GymPage({
         routine,
       }}
       exercises={exercises}
-      catalog={catalog.map((e) => ({ id: e.id, name: e.name, aliases: e.aliases }))}
+      // as every in-place search shows a row: its name, then its detail (W-116 (7)); his most used first
+      catalog={catalog.map((e) => ({
+        id: e.id,
+        name: e.name,
+        aliases: e.aliases,
+        uses: e.life.uses,
+        meta: e.muscles
+          .slice(0, 2)
+          .map((m) => MUSCLE_WORDS[m] ?? m)
+          .join(" · "),
+      }))}
       actions={{
         tick: tickSet,
         change: changeGymSet,

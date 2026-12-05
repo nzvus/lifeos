@@ -10,7 +10,8 @@ import { createContext, useContext, type ReactNode } from "react";
 import { InfoTile } from "./InfoTile";
 import { WORDS } from "./words";
 
-export type AboutText = { what: string; touches: string; source?: string };
+/** `how`: where it is judged, the «?» at the tile's right end (W-116, InfoTile `why`). */
+export type AboutText = { what: string; touches: string; source?: string; how?: string };
 
 const Words = createContext<Readonly<Record<string, AboutText>>>({});
 
@@ -49,6 +50,10 @@ export function AboutTile({
       {...(title ? { title } : {})}
       text={a.what + " " + WORDS.touches + ": " + a.touches}
       explain={{ ...(tone ? { tone } : {}), ...(a.source ? { source: a.source } : {}) }}
+      // every info tile ends with its «?» (W-116; W-41's look): to where it is judged
+      {...(a.how
+        ? { why: { href: a.how, label: WORDS.how + ": " + (title ?? of) } }
+        : {})}
     />
   );
 }

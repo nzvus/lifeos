@@ -11,6 +11,7 @@
 import { useState, type CSSProperties } from "react";
 import { F } from "./format";
 import { Glyph } from "./Glyph";
+import { WORDS } from "./words";
 import { InfoTile } from "./InfoTile";
 import { usePartLight } from "./part-light";
 
@@ -36,7 +37,8 @@ export type StatoOption = {
   /** Not takeable yet (Q-343 (a)): dimmed; a tap shows only its «cos'è», which says what comes first. */
   off?: boolean;
   /** Its «cos'è»: what it is, what it changes on this cibo (a sentence, the app's words), the source. */
-  about?: { what: string; touches: string; source?: string };
+  /** `how`: where it is judged, the tile's «?» (W-116). */
+  about?: { what: string; touches: string; source?: string; how?: string };
 };
 
 export function StatoTiles({
@@ -125,6 +127,9 @@ export function StatoTiles({
             ...(shown.voto !== undefined ? { tone: F.judge(shown.voto).tone } : {}),
             ...(shown.about.source ? { source: shown.about.source } : {}),
           }}
+          {...(shown.about.how
+            ? { why: { href: shown.about.how, label: WORDS.how + ": " + shown.label } }
+            : {})}
         />
       )}
     </>

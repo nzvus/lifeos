@@ -19,13 +19,14 @@ const score = {
 };
 
 describe("LiveRun (PAT-63): the live screen of round K", () => {
-  it("the head: the row voto tile beside the strip, none without a voto", () => {
+  it("the head (W-116): the name first, then the row voto tile, then the strip; none without a voto", () => {
     const html = renderToStaticMarkup(
-      <LiveHead score={score} votoLabel="Il voto: aprilo">
+      <LiveHead name="Pull" score={score} votoLabel="Il voto: aprilo">
         <i className="strip" />
       </LiveHead>,
     );
-    expect(html).toContain("k-livehead voto");
+    expect(html.indexOf("k-livename")).toBeLessThan(html.indexOf("k-livevoto"));
+    expect(html.indexOf("k-livevoto")).toBeLessThan(html.indexOf("strip"));
     expect(html).toContain('aria-label="Il voto: aprilo"');
     expect(html).toContain(">87<");
     const bare = renderToStaticMarkup(
@@ -121,7 +122,7 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
     expect(html).not.toContain("due");
   });
 
-  it("the foot: icon behind a number, no word, a tap for its «cos'è» (W-115); what is asked a tile; the key under", () => {
+  it("the foot: icon behind a number, no word, a tap for its «cos'è» (W-115); the key under", () => {
     const html = renderToStaticMarkup(
       <LiveSteps
         label="serie 3 di 3"
@@ -136,7 +137,6 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
             about: "serie:reps",
           },
         ]}
-        ask={<i>RIR</i>}
       >
         <button type="button">Serie 3</button>
       </LiveSteps>,
@@ -145,7 +145,6 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
     expect(html).not.toContain("k-stepword");
     expect(html).toContain("k-steptap");
     expect(html).toContain('aria-expanded="false"');
-    expect(html).toContain("k-liveask");
     expect(html).toContain("k-livekeyrow");
   });
 

@@ -6,6 +6,8 @@
 export const WORDS = {
   /** An about text: before what it changes in the app («cosa tocca», Q-304 (a)). */
   touches: "Conta in",
+  /** The «?» of an about text: where it is judged (W-116). */
+  how: "Come valutiamo",
   /** The vitamins-and-minerals cell among the macros (his §174). */
   micro: "Micro",
   /** «Nutrienti» band: the side labels (his §174). */

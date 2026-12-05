@@ -9,6 +9,7 @@ import {
   BandRows,
   BlockHead,
   F,
+  Find,
   LiveHead,
   LiveKeys,
   LiveSerie,
@@ -20,6 +21,7 @@ import {
   type BoxEntry,
   type CubeData,
   type DockStepTile,
+  type FindItem,
   type LivePart,
   type LiveStep,
 } from "@lifeos/kit";
@@ -30,16 +32,15 @@ import type { GymExercise } from "./gym-types";
 
 const W = training.gym;
 
-/** The head: the row's voto tile, «Pull · n di N», a segment per esercizio, «Finisci». */
+/** The head (W-116): the scheda's name alone, the row's voto tile, a segment per esercizio, the
+ * save that finishes. «n di N» gone: the segments say how far. */
 export function GymHead({
   entry,
-  count,
   parts,
   note,
   onFinish,
 }: {
   entry: BoxEntry;
-  count: string;
   parts: LivePart[];
   note: { hue?: string; name: string; left: string } | null;
   onFinish: () => void;
@@ -47,12 +48,12 @@ export function GymHead({
   const { how: _how, ...score } = entry.score ?? {};
   return (
     <LiveHead
+      name={entry.title}
       score={entry.score ? (score as typeof entry.score) : undefined}
       votoLabel={W.votoOpen}
     >
       <LiveStrip
         label={W.session}
-        count={{ label: entry.title, shown: count }}
         parts={parts}
         out={{ label: W.finish, onClick: onFinish, icon: { ui: "save" } }}
         {...(note ? { note } : {})}
@@ -164,6 +165,8 @@ const ABOUT: Record<string, string> = {
 export function footSteps(
   serie: readonly DockStepTile[],
   times: readonly DockStepTile[],
+  /** What is asked (RIR, how he feels): already with its icon and «cos'è» (W-116). */
+  asked: readonly LiveStep[] = [],
 ): LiveStep[] {
   return [
     ...serie.map((t) => ({
@@ -173,8 +176,34 @@ export function footSteps(
       part: true,
     })),
     ...times.map((t) => ({ ...t, icon: ICON[t.key] ?? "clock" })),
-  ].map((t): LiveStep => {
-    const about = ABOUT[t.key];
-    return about ? { ...t, about } : t;
-  });
+  ]
+    .map((t): LiveStep => {
+      const about = ABOUT[t.key];
+      return about ? { ...t, about } : t;
+    })
+    .concat(asked);
+}
+
+/** The «+» and «Cambia» search (W-116 (7)): the app's one in-place search window (PAT-41,
+ * `.k-findwin`, as «Aggiungi un ingrediente»), only esercizi, his most used first. */
+export function GymFind({
+  catalog,
+  label,
+  onPick,
+}: {
+  catalog: readonly FindItem[];
+  label: string;
+  onPick: (id: string) => void;
+}) {
+  return (
+    <div className="k-findwin">
+      <Find
+        items={catalog}
+        label={label}
+        hour={new Date().getHours()}
+        autoFocus
+        onPick={(c) => onPick(c.id)}
+      />
+    </div>
+  );
 }

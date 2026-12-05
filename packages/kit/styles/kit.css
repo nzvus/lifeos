@@ -12674,20 +12674,31 @@ button.k-ring-sq > .k-num {
   --jc: var(--heat-bad);
 }
 /* the head: the row's voto tile beside the strip, every piece 44 high (W-111) */
+/* the name, the voto, the strip, the way out — one row (W-116) */
 .k-livehead {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
   gap: 6px;
   height: var(--touch);
   flex: none;
 }
-.k-livehead.voto {
-  grid-template-columns: 60px minmax(0, 1fr);
-}
 .k-livehead .k-livestrip {
+  flex: 1 1 0;
   height: var(--touch);
   min-width: 0;
   gap: 6px;
+}
+.k-livename {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: var(--touch);
+  padding: 0 12px;
+  border-radius: var(--r-control);
+  background: var(--tile-bg);
+  font-family: var(--font-display);
+  font-size: var(--fs-d3);
+  font-weight: 600;
+  white-space: nowrap;
 }
 .k-livehead :is(.k-livecount, .k-liveadv) {
   height: var(--touch);
@@ -12716,6 +12727,7 @@ button.k-ring-sq > .k-num {
 .k-livevoto {
   position: relative;
   display: flex;
+  flex: none;
   align-items: stretch;
   width: 60px;
   height: var(--touch);
@@ -12747,9 +12759,6 @@ button.k-ring-sq > .k-num {
   font-weight: 700;
 }
 @media (max-width: 360px) {
-  .k-livehead.voto {
-    grid-template-columns: 48px minmax(0, 1fr);
-  }
   .k-livevoto {
     width: 48px;
   }
@@ -12815,8 +12824,10 @@ button.k-ring-sq > .k-num {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+/* the dots centred in the chip (W-116) */
 .k-livechip > .marks {
   display: flex;
+  align-self: center;
   align-items: center;
   gap: 3px;
 }
@@ -13087,7 +13098,7 @@ button.k-ring-sq > .k-num {
   display: flex;
   align-items: center;
   justify-content: center;
-  opacity: 0.16;
+  opacity: 0.34;
   pointer-events: none;
   color: var(--muted);
 }
@@ -13098,13 +13109,14 @@ button.k-ring-sq > .k-num {
 .k-livestep.part .k-steplead {
   color: color-mix(in srgb, var(--mu, var(--muted)) 70%, var(--ink));
 }
+/* the number see-through, its icon showing behind it (W-116) */
 .k-livestep .k-stepface :is(.k-stepv, .k-steptype) {
   position: relative;
   font-family: var(--font-display);
   font-size: var(--fs-d2);
   font-weight: 600;
   line-height: 1;
-  color: var(--ink);
+  color: color-mix(in srgb, var(--ink) 72%, transparent);
 }
 .k-livestep .k-steptap {
   height: 100%;
@@ -13375,10 +13387,12 @@ button.k-ring-sq > .k-num {
   min-width: 0;
 }
 /* the voto open (FK4): the card keeps the serie only, smaller */
-.k-liverun:has(.k-livevotoopen) .k-liveviews :is(.k-trend, .k-livekeys3) {
+.k-liverun:has(:is(.k-livevotoopen, .k-findwin))
+  .k-liveviews
+  :is(.k-trend, .k-livekeys3) {
   display: none;
 }
-.k-liverun:has(.k-livevotoopen) .k-liveserie {
+.k-liverun:has(:is(.k-livevotoopen, .k-findwin)) .k-liveserie {
   min-height: 40px;
 }
 .k-liveviews {
@@ -13388,46 +13402,12 @@ button.k-ring-sq > .k-num {
 .k-livedots + .k-blockhead {
   margin-top: 16px;
 }
-/* what is asked, in a foot tile's place: its fact fills the tile (W-109) */
-.k-liveask > .k-facts {
-  display: flex;
-  height: 48px;
-  margin: 0;
-  padding: 0;
-}
-.k-liveask .k-fact {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column-reverse;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-width: 0;
-  height: 48px;
-  border-radius: var(--r-control);
-  background: var(--tile-bg);
-}
-.k-liveask .k-factlabel {
-  font-size: var(--fs-b4);
-  color: var(--muted);
-}
-.k-liveask .k-factv,
-.k-liveask .k-choicehold {
-  font-family: var(--font-display);
-  font-size: var(--fs-d2);
-  font-weight: 600;
-  line-height: 1;
-}
-/* as the foot's other numbers: no dashed «editable» line, a hold edits all of them (W-115) */
-.k-liveask .k-misnum {
-  border-bottom: 0;
-}
 /* the serie outside the live screen (a gallery, a sheet): no height to take, its own */
 .k-liveviews:not(.k-liverun .k-liveviews) .k-liveserie {
   height: 160px;
   flex: none;
 }
-/* what is asked alone in its row (a past serie lit: no times): the whole row */
-.k-livesteps > .k-liveask:nth-child(odd) {
+/* a tile alone in its row (a past serie lit: RIR, no times): the whole row */
+.k-livesteps > .k-livestep:nth-child(odd):not(:has(+ .k-livestep)) {
   grid-column: 1 / 3;
 }

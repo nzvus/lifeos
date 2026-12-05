@@ -41,10 +41,9 @@ export function LiveRunSample() {
   return (
     <section className="k-section g2" id="dal-vivo" aria-label="La palestra dal vivo">
       <h2>La palestra dal vivo (PAT-63, round K)</h2>
-      <LiveHead score={score} votoLabel="Il voto: aprilo">
+      <LiveHead name="Pull" score={score} votoLabel="Il voto: aprilo">
         <LiveStrip
           label="La sessione"
-          count={{ label: "Pull", shown: "7 di 26" }}
           parts={[
             { key: "a", hue: "back", size: 5, done: 1 },
             { key: "b", hue: "back", size: 3, done: 2 / 3, now: true },

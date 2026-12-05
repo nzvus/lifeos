@@ -418,6 +418,7 @@ export const ICONS: IconRegistry = {
     log: ["Registra", "calendar-plus"],
     merge: ["Unisci", "arrow-merge"],
     save: ["Salva", "device-floppy"],
+    reserve: ["Riserva", "battery-2"],
   },
   sections: {
     identity: ["Nome e codici", "barcode"],
@@ -467,6 +468,8 @@ export const ICONS: IconRegistry = {
       "M4 7v-1a2 2 0 0 1 2 -2h2M4 17v1a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v1M16 20h2a2 2 0 0 0 2 -2v-1M5 11h1v2h-1zM10 11l0 2M14 11h1v2h-1zM19 11l0 2",
     basket:
       "M10 14a2 2 0 1 0 4 0a2 2 0 0 0 -4 0M5.001 8h13.999a2 2 0 0 1 1.977 2.304l-1.255 7.152a3 3 0 0 1 -2.966 2.544h-9.512a3 3 0 0 1 -2.965 -2.544l-1.255 -7.152a2 2 0 0 1 1.977 -2.304zM17 10l-2 -6M7 10l2 -6",
+    "battery-2":
+      "M6 7h11a2 2 0 0 1 2 2v.5a.5 .5 0 0 0 .5 .5a.5 .5 0 0 1 .5 .5v3a.5 .5 0 0 1 -.5 .5a.5 .5 0 0 0 -.5 .5v.5a2 2 0 0 1 -2 2h-11a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2M7 10l0 4M10 10l0 4",
     bed: "M7 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M22 17v-3h-20M2 8v9M12 14h10v-2a3 3 0 0 0 -3 -3h-7v5z",
     bike: "M5 18m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M19 18m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M12 19l0 -4l-3 -3l5 -4l2 3l3 0M17 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0",
     "body-scan":

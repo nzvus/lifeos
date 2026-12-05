@@ -62,6 +62,8 @@ function declared(): string[] {
   add("blockWhen", BLOCK_WHEN);
   // a serie's values: the columns reps, load_kg, rir of `core/db/schema/facts.ts` (W-115)
   add("serie", ["reps", "load", "rir"]);
+  // the sessione's own: «come ti senti», the entry value «readiness» (`core/training/write.ts`)
+  add("session", ["readiness"]);
   const named = new Set(BASE);
   for (const k of kinds)
     for (const f of k.fields ?? [])
@@ -113,6 +115,14 @@ describe("the «cos'è» texts (Q-304 (a), PAT-112)", () => {
     );
     expect(asked.length).toBe(18);
     expect(asked.filter((k) => !ABOUT_FOR_KIT[k])).toEqual([]);
+  });
+
+  it("W-116: every text has its «?», to a criterion «Come valutiamo» shows", () => {
+    for (const [k, a] of Object.entries(ABOUT_FOR_KIT)) {
+      const m = /modello=(\w+)#c-(\w+)$/.exec(a.how ?? "");
+      expect(m, k).not.toBeNull();
+      expect(MODEL_WORDS[m![1]!]?.parts[m![2]!], k).toBeDefined();
+    }
   });
 
   it("each declared thing without a text is in the baseline, and the baseline only shrinks", () => {

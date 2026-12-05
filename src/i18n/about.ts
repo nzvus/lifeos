@@ -14,6 +14,8 @@ export type About = {
   touches: string;
   /** Where the words come from. */
   source?: string;
+  /** The voto's criterion that reads it, «model.part»: its tile's «?» (W-116); else its family's. */
+  judged?: string;
 };
 
 /** A gruppo picks the cibo's drawing (`DRAWING_FIELDS`) and counts in a pasto's «Varietà». */
@@ -272,17 +274,20 @@ const COMPOUNDS: Record<string, About> = {
  */
 const SERIE: Record<string, About> = {
   reps: {
+    judged: "session.progression",
     what: "Le ripetizioni di una serie: quante volte alzi il carico senza fermarti.",
     touches:
       "La forza stimata (fino a 10 ripetizioni), il volume, la serie giudicata contro il piano e i «progressi» del voto.",
     source: "Epley 1985; Reynolds 2006",
   },
   load: {
+    judged: "session.progression",
     what: "Il carico della serie, in kg.",
     touches:
       "La forza stimata, il volume (carico × ripetizioni), le tonnellate contro l'ultima volta e il carico proposto la prossima.",
   },
   rir: {
+    judged: "session.effort",
     what: "Ripetizioni in riserva: quante ne avresti fatte ancora prima di cedere; 0 è il cedimento.",
     touches:
       "Lo «sforzo» del voto, il carico proposto la prossima volta e le kcal della sessione.",
@@ -292,13 +297,24 @@ const SERIE: Record<string, About> = {
 
 const TIMES: Record<string, About> = {
   "session_exercise.restS": {
+    judged: "session.rests",
     what: "La pausa prevista prima di ogni serie di questo esercizio, oggi.",
     touches:
       "Il conto alla rovescia della pausa, il blocco della pausa nel grafico e i «recuperi» del voto (entro ±30 %).",
   },
   "exercise.setupS": {
+    judged: "session.rests",
     what: "I secondi tra il tuo tocco e la serie: arrivare al telefono, mettersi in posizione.",
     touches: "L'ora di fine salvata per ogni serie, e quindi le pause misurate.",
+  },
+};
+
+const SESSION: Record<string, About> = {
+  readiness: {
+    judged: "session.volume",
+    what: "Come ti senti prima della prima serie, da 1 (a pezzi) a 5 (al top).",
+    touches:
+      "Con 1 o 2 il «volume» del voto chiede una serie in meno per esercizio: un giorno stanco non è punito.",
   },
 };
 
@@ -310,6 +326,7 @@ export const ABOUT: Readonly<Record<string, About>> = Object.fromEntries([
   ...keyed("group", GROUPS),
   ...keyed("nutrient", { ...BASE, ...KINDS, ...MICROS, ...COMPOUNDS }),
   ...keyed("serie", SERIE),
+  ...keyed("session", SESSION),
   ...keyed("field", TIMES),
 ]);
 
@@ -327,13 +344,28 @@ const kitKey = (ours: string): string | undefined => {
   const kit = Object.entries(KIT_NAMES).find(([, o]) => o === head)?.[0];
   return kit ? [kit, ...kind].join("_") : undefined;
 };
-export const ABOUT_FOR_KIT: Readonly<Record<string, About>> = {
-  ...ABOUT,
+/** A family's criterion when its text names none (W-116): where its «?» leads. */
+const FAMILY_JUDGED: Record<string, string> = {
+  group: "food.variety",
+  nutrient: "day.dayTargets",
+};
+/** «model.part» → its place on «Come valutiamo» (the criterion's anchor, `WeightsForm`). */
+const howOf = (judged: string): string => {
+  const [model, part] = judged.split(".") as [string, string];
+  return "/oggi/andamento/come-valutiamo?modello=" + model + "#c-" + part;
+};
+const withHow = (key: string, a: About): About & { how?: string } => {
+  const judged = a.judged ?? FAMILY_JUDGED[key.split(":")[0]!];
+  return judged ? { ...a, how: howOf(judged) } : a;
+};
+
+export const ABOUT_FOR_KIT: Readonly<Record<string, About & { how?: string }>> = {
+  ...Object.fromEntries(Object.entries(ABOUT).map(([k, a]) => [k, withHow(k, a)])),
   ...Object.fromEntries(
     Object.entries(ABOUT).flatMap(([k, a]) => {
       const [family, key] = k.split(":") as [string, string];
       const kit = family === "nutrient" ? kitKey(key) : undefined;
-      return kit ? [["nutrient:" + kit, a] as const] : [];
+      return kit ? [["nutrient:" + kit, withHow(k, a)] as const] : [];
     }),
   ),
 };
