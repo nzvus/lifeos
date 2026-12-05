@@ -1,7 +1,8 @@
 "use client";
 /**
- * Q-51 (a): a choice tile, shut and held (the drop-down where its value was); Q-319 (a): tapped,
- * its «cos'è» under the row (the app's words, `AboutWords` in the layout).
+ * Q-51 (a): a choice tile, shut and open (the drop-down where its value was); Q-319 (a): its
+ * «cos'è» under the row (the app's words, `AboutWords` in the layout). PAT-13 R4, R6: a tile he
+ * can change has the corner and changes on a tap («Gruppo», «Peso»).
  */
 import { AboutTile, FactRow } from "@lifeos/kit";
 
@@ -9,7 +10,7 @@ const groups = [
   { value: "veg", label: "Verdura" },
   { value: "fruit", label: "Frutta" },
   { value: "nuts", label: "Frutta secca e semi" },
-  // more than four, so its hold is the drop-down (W-124: four or fewer change on a tap)
+  // more than four, so its tap is the drop-down (W-124: four or fewer go to the next on a tap)
   { value: "grain", label: "Cereali" },
   { value: "dairy", label: "Latticini" },
 ];
@@ -54,6 +55,7 @@ export function ChoiceSample() {
               key: "weightKg",
               label: "Peso",
               shown: "76,3 kg",
+              edit: { value: 76.3, save },
               drawn: { glyph: { field: "weightKg" }, fam: "body" },
             },
             {

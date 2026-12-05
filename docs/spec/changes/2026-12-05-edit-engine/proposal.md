@@ -203,3 +203,21 @@ the riga («Nessuna marca · Lidl · Lidl · 500 g») is the kit `ChoiceList` of
 177, «product|pack»). Its new form is decided, not built: R5 in `delta.md` (Q-393 (a): a choice of more than
 four, tapped, turns its own row into the row of choices; no list pushed under it), step 5 (task 7). No new
 question.
+
+## Step 5 slice 1, built (5 Dec; `LIFEOS/review/2026-12-05/cella/`: `built.mjs`, `measures-360.txt`, `measures-320.txt`)
+**Decided step** (Q-391 (B), his «yc»): read `delta.md`, this proposal's plan and step 4a, W-134, W-136, PAT-13,
+`FactRow.tsx`, `MisuraNumber.tsx`, `hold.ts`, `kit.css` (`.k-misnum`, `.k-misin.fit`, `.k-fact`), `e2e/edit.ts`,
+the sheet's `families.mjs` (B's CSS) and photos `B-1`, `B-2`.
+**Built:** a fact's tile he can change is `.k-editable` (kit.css): the 9 px corner in the tile's colour (R4, the
+dashed line gone there), a tap anywhere on the tile opens its field or its list (R6; `MisuraNumber` `tap`,
+`ChoiceHold` `tap`), the tile's 2 px edge while it is changed and no rim on the field (R3; a refused number: the
+edge tomato — the fitted field showed no refusal before). A tile with a «cos'è» that he can change gives it on
+the hold (W-124's rule, now a cibo's «Gruppo» too: its tap was the «cos'è», its hold the list).
+**Measured** on his 28 Nov pesata and the Elenco's Cipolla, 360 and 320: nine of nine pesata tiles marked, none
+dashed; Peso tapped on its label → the field; box 263 → 263, tiles the same; «Gruppo» open: box 683 → 683
+(673 at 320), its tile 58 → 147 px wide in its sideways row (the drop-down's own width, gone with R5).
+`e2e/edit.spec.ts`: the drop-down's +5 px gone (the list takes its word's height), baseline 3 → 2 a width.
+**Beside the sheet:** `cella/2-pesata-typing-360.png` against `families/B-2-pesata-typing-360.png` — the same
+tile, edge and corner; the one difference is the nota's band, still there (R9, the next slice).
+**Not in this slice:** the pieces whose tap already picks (a misura's cell, a ring) — the gym's and the cell's
+«cos'è» wait for W-131's study; the dock, the stepper, an ingredient's row: each its slice.

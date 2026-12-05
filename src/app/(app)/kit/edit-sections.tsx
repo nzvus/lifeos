@@ -54,9 +54,9 @@ export function EditSections() {
       <section
         className="k-section g2"
         id="scelta"
-        aria-label="Una scelta tenendo premuto"
+        aria-label="Una scelta e un numero con un tocco"
       >
-        <h2>Una scelta tenendo premuto</h2>
+        <h2>Una scelta e un numero con un tocco</h2>
         <ChoiceSample />
       </section>
 

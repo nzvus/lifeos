@@ -14,8 +14,8 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   pushing nothing above it, scrolling nothing by itself. [his W-134: «si rompe tutto lo spazio e il
   design e il padding e questa cosa non va mai bene quando si interagisce… regola ferrea… quel
   glow… regola di uniformità e conformità»] Today: R1 and R2 measured in CI on the gallery's
-  editors (`e2e/edit.spec.ts`), three offenders in its baseline (the nota +50 px, the drop-down
-  +5 px, a name +2 px); R3 and R7 not built (six looks, three wordings: proposal, step 1).
+  editors (`e2e/edit.spec.ts`), two offenders in its baseline (the nota +50 px, a name +2 px;
+  the drop-down's +5 px gone with slice 1); R7 not built (three wordings: proposal, step 1).
 
 - **PAT-13** (patterns.md, Z2 and Z3; ACT «modifica» on every stored ATT) also adds, after his pick on the families' sheet (Q-391 (B), Q-392 (a), Q-393 (a); his «yc»
   5 Dec; photos `LIFEOS/review/2026-12-05/families/`) — **one way to change a value**: WHEN a tile shows
@@ -28,7 +28,12 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   bin, faint while empty, showing its words once written (cut by its width, rolling, VIS-10); WHEN it
   is tapped THEN the actions row itself is the field, the row's own height. Changes: PAT-13's «held to
   the drop-down» and «a hold types» (§241 (e)); VIS-85 «else drop-down» and `Field` `grows`; PAT-108
-  «its nota a band». Today: not built (step 5); drawn only.
+  «its nota a band». Today: R4, R6 and R3 built on a fact's tile (step 5 slice 1, 5 Dec: `FactRow`
+  `.k-editable` — the corner, a tap on the whole tile, the tile's 2 px edge; a number, a yes/no, a
+  long choice; its «cos'è» on the hold, W-124), seen beside the sheet at
+  `LIFEOS/review/2026-12-05/cella/`; a long choice is still the drop-down, as high as its word
+  (R5 not built); R9 not built; the other pieces (a misura's cell, a ring, the micros, an
+  ingredient's amount and marca, the dock, a stepper) still hold and keep the dashed line.
 
 - **PAT-13** (patterns.md, Z2 and Z3; ACT «modifica» on every stored ATT) also adds, after the second
   sheet (Q-394 (c), his W-136; Q-395 (a); his «your call» 5 Dec; photos `LIFEOS/review/2026-12-05/families2/`):

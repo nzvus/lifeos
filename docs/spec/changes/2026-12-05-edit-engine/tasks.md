@@ -13,3 +13,6 @@
 5. [ ] Step 4b: the clock's families in ≥ 3 places → his pick.
 6. [ ] Step 4c: the hours engine (his export per type, `deep-research`, the model drawn on one of his days) → his pick.
 7. [ ] Step 5: kit `Editable` and its editors, every place moved; `edit-baseline.json` to empty.
+   Slice 1 built 5 Dec: `.k-editable` on `FactRow` (R3, R4, R6), baseline 3 → 2 a width.
+   Places: (a) every `FactRow` tile with `edit` or `choose` (the pesata's nine, a cibo's facts, an esercizio's; one piece, so every caller); not moved: `MisuraCell`, `MacroRings`, `MicroSky`, `NutrientColumns`, `IngredientTable`, `VariantRow`, `Dock`, `Stepper`, `HoldHead` — each its slice; (b) —; (c) nothing leaves his screen.
+   Next slices: R9 the nota as a key (takes out the refused band, W-134); R5 the row of choices; R8 «↺»; the other pieces; R7 one toast.
