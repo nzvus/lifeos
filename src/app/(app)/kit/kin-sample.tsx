@@ -2,6 +2,7 @@
 /** Kinship rows in the gallery (PAT-103): a stored parent stepped, a found one, a long name, «+». */
 import { useState } from "react";
 import { F, KinRows } from "@lifeos/kit";
+import { LineCells } from "@/features/add/LineAdd";
 import { food } from "@/i18n/food";
 
 export function KinSample() {
@@ -10,10 +11,21 @@ export function KinSample() {
     <div className="k-stack g3">
       <KinRows
         words={food.meal.kin}
-        hour={12}
         candidates={[
-          { id: "a", name: "Porridge Proteico", uses: 12 },
-          { id: "b", name: "Gnocchi alla sorrentina", uses: 3 },
+          {
+            id: "a",
+            name: "Porridge Proteico",
+            uses: 12,
+            type: "recipe",
+            node: <LineCells name="Porridge Proteico" value="476 kcal" />,
+          },
+          {
+            id: "b",
+            name: "Gnocchi alla sorrentina",
+            uses: 3,
+            type: "recipe",
+            node: <LineCells name="Gnocchi alla sorrentina" value="612 kcal" />,
+          },
         ]}
         parents={[
           {
@@ -45,7 +57,6 @@ export function KinSample() {
       {/* no kin yet: each row is its «+» alone, wide, its words written (§163) */}
       <KinRows
         words={food.meal.kin}
-        hour={12}
         candidates={[]}
         parents={[]}
         children={[]}

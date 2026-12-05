@@ -9,7 +9,6 @@
  */
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
-  AddTile,
   F,
   ClockPicker,
   IngredientTable,
@@ -26,15 +25,14 @@ import {
   type BoxEntry,
   type NutrientsData,
   type PlanAction,
-  RowVoto,
   type ChoiceOption,
   brandTint,
 } from "@lifeos/kit";
-import { disusedChips, disusedFilter } from "@/core/catalog/disused";
 import { useStatiRows } from "@/features/box/stati-row";
 import { keepLines, type Brands, type OnBrand } from "./brands";
-import { LINE_TYPES, rankNow, thingFacts, type Thing } from "@/core/things/things";
+import type { Thing } from "@/core/things/things";
 import { mealPlan } from "@/features/box/meal";
+import { LineAdd } from "@/features/add/LineAdd";
 import {
   grownField,
   grownSlot,
@@ -47,9 +45,7 @@ import { VOCE } from "@/core/engines/view";
 import { CRITERION_SOURCES } from "@/features/food/lines-score";
 import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
-import { add } from "@/i18n/add";
 
-const addWords = add.inPlace;
 import type { Details } from "./details";
 import { STATUS_LABEL, type Status } from "./filter";
 import { stepServings, typedServings } from "./servings";
@@ -593,65 +589,14 @@ export function EntryRow({
                         finding={
                           adding &&
                           onAddLine && (
-                            <AddTile
-                              results={rankNow(
-                                cibi,
-                                rankAt ??
-                                  new Date().getHours() * 60 + new Date().getMinutes(),
-                              ).map((t) => ({
-                                id: t.key,
-                                name: t.name,
-                                type: t.type,
-                                ...disusedChips(t),
-                                ...thingFacts(
-                                  t,
-                                  rankAt ??
-                                    new Date().getHours() * 60 + new Date().getMinutes(),
-                                ),
-                                thing: t,
-                                // the riga's own row, not a box in the box (VIS-04): Q-272 (a)
-                                node: (
-                                  // the riga's own cells (Q-291 (a), Q-272 (a)): name · what a tap
-                                  // adds · voto, as the riga it becomes — no box in the box
-                                  <span className="k-itable voted" role="table">
-                                    <span className="k-irow" role="row">
-                                      <span className="k-iname" role="cell">
-                                        <span className="k-clip">{t.name}</span>
-                                      </span>
-                                      <span className="k-iqty" role="cell">
-                                        <span className="k-iamount fixed">
-                                          {t.entry.value ?? ""}
-                                        </span>
-                                      </span>
-                                      <span className="k-ivoto" role="cell">
-                                        {t.entry.score && (
-                                          <RowVoto score={t.entry.score} />
-                                        )}
-                                      </span>
-                                    </span>
-                                  </span>
-                                ),
-                              }))}
-                              types={LINE_TYPES.filter((k) =>
-                                cibi.some((t) => t.type === k),
-                              ).map((k) => ({ key: k, label: addWords.types[k] }))}
-                              // what he hardly uses, out until this is on (MOD-20, Q-300 (a))
-                              filters={disusedFilter(cibi, common.list.disused)}
-                              sorts={add.sorts}
-                              onPick={(r) => {
+                            <LineAdd
+                              cibi={cibi}
+                              rankAt={rankAt}
+                              onPick={(t) => {
                                 setAdding(false);
-                                onAddLine(r.thing.id, r.name);
-                              }}
-                              words={{
-                                add: food.meal.ingredients.add,
-                                search: food.meal.ingredients.find,
-                                name: addWords.name,
-                                close: addWords.close,
-                                none: addWords.none,
+                                onAddLine(t.id, t.name);
                               }}
                               onClose={() => setAdding(false)}
-                              // a new cibo is made in the Elenco's cibi (its head makes in place)
-                              makeHref="/cibo/elenco?vista=cibi"
                             />
                           )
                         }

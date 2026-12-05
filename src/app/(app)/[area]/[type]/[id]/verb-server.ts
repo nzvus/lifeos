@@ -34,6 +34,7 @@ import {
 import { logNow, removeEntry } from "@/app/(app)/oggi/[[...day]]/actions";
 import { exerciseView } from "./exercise-view";
 import { foodView } from "./food-view";
+import { lineCibi } from "./line-cibi";
 
 export const VERB_SERVER = {
   run: objectVerb,
@@ -43,7 +44,7 @@ export const VERB_SERVER = {
   edit: objectEdit,
   rename: objectRename,
   exercise: { view: exerciseView },
-  food: { view: foodView },
+  food: { view: foodView, lines: lineCibi },
   kin: {
     step: kinStep,
     addParent: kinAddParent,

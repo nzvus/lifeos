@@ -1,4 +1,5 @@
 "use client";
+import type { LineCibo } from "@/features/add/LineAdd";
 import type { BarcodeAnswer } from "@/features/library/code-band";
 import type { FoodView } from "@/features/library/library";
 /**
@@ -6,9 +7,10 @@ import type { FoodView } from "@/features/library/library";
  * (PAT-101): «Parti da» opens the type's form from it, «Unisci» its sheet, the rest
  * run through `core/verbs` and answer with a toast and «Annulla» (PAT-21, PAT-74).
  */
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
+  MergeInPlace,
   MergeSheet,
   useToast,
   WORDS,
@@ -62,7 +64,11 @@ export type VerbServer = {
     view: (exerciseId: string, sessionId?: string) => Promise<ExerciseView | null>;
   };
   /** A cibo's box read on open: its nutrients, «Usato in», doubts, its marche's (W-10). */
-  food?: { view: (foodId: string) => Promise<FoodView | null> };
+  food?: {
+    view: (foodId: string) => Promise<FoodView | null>;
+    /** The cibi a pasto's «+ ingrediente» offers, read when it opens (PAT-109, `LineAdd`). */
+    lines?: () => Promise<{ cibi: LineCibo[]; rankAt: number }>;
+  };
   /** Its name changed in place: a box's title held (his §241 (e)), with its undo. */
   rename?: (type: string, id: string, name: string) => Promise<Answer>;
   /** Kinship between pasti (MOD-23, PAT-103): where the Elenco draws it. */
@@ -147,8 +153,8 @@ export type VerbTarget = {
   title: string;
   /** The type's create form: «Parti da…» opens it from this object. */
   newHref: string;
-  /** The other objects of its type, for «Unisci» (PAT-18). */
-  others: readonly { id: string; name: string }[];
+  /** The other objects of its type, for «Unisci» (PAT-18): each its closed box (`node`, Q-381 (a)). */
+  others: readonly { id: string; name: string; node?: ReactNode }[];
   typeName: string;
 };
 
@@ -185,6 +191,8 @@ export function useObjectVerbs(server: VerbServer) {
   const router = useRouter();
   const { say, toast } = useToast();
   const [merging, setMerging] = useState<VerbTarget | null>(null);
+  // «Unisci» on a box: open in place under its actions row, never a sheet (Q-381 (a), rule 05)
+  const [joining, setJoining] = useState<string | null>(null);
   const [hour] = useState(() => new Date().getHours());
 
   const act = async (t: VerbTarget, verb: ObjectVerb) => {
@@ -207,6 +215,23 @@ export function useObjectVerbs(server: VerbServer) {
     return v;
   };
 
+  /** «Unisci» open under a box's actions row (Q-381 (a)): the others as their closed boxes. */
+  const joinIn = (t: VerbTarget) => (
+    <MergeInPlace
+      candidates={t.others.map((o) => ({ ...o, type: t.type, node: o.node ?? o.name }))}
+      search={objects.find(t.typeName)}
+      preview={(o) => server.mergePreview(t.type, t.id, o.id)}
+      onConfirm={async (o) => {
+        const r = await server.merge(t.type, t.id, o.id);
+        if (!r.ok) return refusal(r.refused);
+        say(objects.merged);
+        router.refresh();
+        return null;
+      }}
+      onClose={() => setJoining(null)}
+    />
+  );
+
   /** A box's actions row from its verbs (PAT-101): every verb in one row, «Altro» gone. */
   const actions = (t: VerbTarget, verbs: readonly string[]): PlanAction[] =>
     rowVerbs(verbs, t.others.length > 0).map(({ verb, danger }) => {
@@ -218,10 +243,18 @@ export function useObjectVerbs(server: VerbServer) {
         ...(danger ? { danger: "delete" as const } : {}),
         // «Unisci» an icon in its own colour, with the row's other icons (his §172)
         ...(verb === "merge" ? { icon: "merge" as const } : {}),
+        ...(verb === "merge"
+          ? {
+              pressed: joining === t.type + ":" + t.id,
+              ...(joining === t.type + ":" + t.id ? { opened: joinIn(t) } : {}),
+            }
+          : {}),
         onClick: () =>
-          void act(t, verb).then((done) => {
-            if (done) router.refresh();
-          }),
+          verb === "merge"
+            ? setJoining((j) => (j === t.type + ":" + t.id ? null : t.type + ":" + t.id))
+            : void act(t, verb).then((done) => {
+                if (done) router.refresh();
+              }),
       };
     });
 

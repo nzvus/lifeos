@@ -7169,8 +7169,9 @@ button.k-kname::after {
   border-radius: 8px;
 }
 /* only when the kcal is a cell of its own: else the head's number is its only place */
-.k-box.bands.is-open:has(.k-mcell.kcal) .k-head > .k-hright,
-.k-box.bands.is-open:has(.k-mcell.kcal) .k-top > .k-line > .k-trail {
+/* its own top only (`>`): a box nested in it («Unisci»'s rows, Q-381 (a)) keeps its number */
+.k-box.bands.is-open:has(.k-mcell.kcal) > .k-top > .k-line > .k-head > .k-hright,
+.k-box.bands.is-open:has(.k-mcell.kcal) > .k-top > .k-line > .k-trail {
   display: none;
 }
 /* the two searches that appear in the box (his §178 «fammi vedere anche le barre di ricerca»):

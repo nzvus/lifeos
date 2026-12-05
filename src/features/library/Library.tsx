@@ -13,6 +13,8 @@ import {
   Collection,
   ListHead,
   MealBox,
+  ShutBox,
+  energyStrip,
   type CollectionPick,
   type PlanAction,
   SHUT_ROW,
@@ -25,6 +27,7 @@ import { FoodPlanBox } from "./boxes";
 import { ExercisePlanBox } from "./exercise-box";
 import { mealKin } from "./meal-kin";
 import { MealIngredients, mealPrice } from "./MealIngredients";
+import { LineCells } from "@/features/add/LineAdd";
 import { MakeInPlace } from "./MakeInPlace";
 import { mealPlan } from "@/features/box/meal";
 import { at } from "@/features/box/plan";
@@ -121,6 +124,12 @@ function row(tab: Tab, r: LibraryRow, value: string | null, sub = true) {
   };
 }
 
+/** An entry with no page link (a row picked, not followed). */
+function withoutHref<T extends { href?: string }>(e: T): Omit<T, "href"> {
+  const { href: _href, ...rest } = e;
+  return rest;
+}
+
 /** One shelf's list: its search, its sort, the sort's number on each row. */
 function List({
   lists,
@@ -157,8 +166,6 @@ function List({
   const keys = catalogType(TABS[tab].type)!.list.sort;
   const [pick, setPick] = useState<CollectionPick>(() => firstPick(keys));
   const sort = pick.sort as SortKey;
-  // what «+ Aggiungi un ingrediente» searches (§169): the cibi and their marche, most used first
-  const cibi = lists.foods.map((f) => ({ id: f.key, name: f.name, uses: f.uses }));
   // each cibo's marche, for a pasto line's marca held (his §311, Q-51 (a))
   const brandsOf = new Map(
     lists.foods.flatMap((f) =>
@@ -182,8 +189,25 @@ function List({
         : [],
     ),
   );
+  // «+ genitore»'s rows (Q-380 (a)): each pasto as the riga's cells — name · kcal a porzione · voto
   const pasti = lists.meals.flatMap((m) =>
-    m.meal ? [{ id: m.meal.id, name: m.name, uses: m.uses }] : [],
+    m.meal
+      ? [
+          {
+            id: m.meal.id,
+            name: m.name,
+            uses: m.uses,
+            type: "recipe",
+            node: (
+              <LineCells
+                name={m.name}
+                value={headValue(m, "kcal", "meals")}
+                score={m.score}
+              />
+            ),
+          },
+        ]
+      : [],
   );
   const value = (r: LibraryRow): string | null => headValue(r, sort, tab);
   const logAction = (id: string, name: string): PlanAction => ({
@@ -203,9 +227,32 @@ function List({
   const acts = (r: LibraryRow): PlanAction[] => {
     const o = r.obj;
     if (!o) return [];
-    const others = lists[tab].flatMap((x) =>
-      x.obj && x.key !== r.key ? [{ id: x.obj.id, name: x.name }] : [],
-    );
+    // each its closed box, as the list draws it shut (Q-381 (a), PAT-109), the most used first
+    const others = [...lists[tab]]
+      .sort((a, b) => b.uses - a.uses)
+      .flatMap((x) =>
+        x.obj && x.key !== r.key
+          ? [
+              {
+                id: x.obj.id,
+                name: x.name,
+                node: (
+                  <ShutBox
+                    entry={{
+                      // no page link: a result is picked, as a list row opens in place (no tile)
+                      ...withoutHref(row(tab, x, value(x), false)),
+                      ...(x.food
+                        ? { strip: x.food.strip }
+                        : x.meal
+                          ? { strip: energyStrip(x.meal.data) }
+                          : {}),
+                    }}
+                  />
+                ),
+              },
+            ]
+          : [],
+      );
     return verbs.actions({ ...o, title: r.name, others }, o.verbs);
   };
   // each row its type's own closed box (PAT-30)
@@ -241,7 +288,7 @@ function List({
                 <MealIngredients
                   id={r.meal.id}
                   ingredients={r.meal.ingredients}
-                  cibi={cibi}
+                  readCibi={server.food?.lines}
                   server={server.kin}
                   brandsOf={brandsOf}
                   said={(undo) => verbs.say(common.states.saved, undo)}
@@ -376,7 +423,7 @@ function List({
               query={query}
               onQuery={setQuery}
               search={W.search}
-              cibi={cibi}
+              readCibi={server.food?.lines}
               onMade={made}
             />
           ) : (

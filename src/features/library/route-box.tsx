@@ -60,6 +60,15 @@ export function routeFacts(r: RouteRow, save?: Save): Fact[] {
   ];
 }
 
+/** A percorso's closed box: its icon by mode, its name, its uses (his §346); also «Unisci»'s rows. */
+export const routeEntry = (r: RouteRow): BoxEntry => ({
+  fam: "train",
+  of: { kind: "trip", sub: r.mode },
+  title: r.name,
+  // the uses as the value, as a scheda's and an esercizio's (his §346)
+  value: F.plural(r.uses, "volta", "volte"),
+});
+
 export function RoutePlanBox({
   r,
   actions,
@@ -82,14 +91,7 @@ export function RoutePlanBox({
     <PlanBox
       {...SHUT_ROW}
       {...(onRename ? { onRename } : {})}
-      entry={{
-        fam: "train",
-        of: { kind: "trip", sub: r.mode },
-        title: r.name,
-        // the uses as the value, as a scheda's and an esercizio's (his §346)
-        value: F.plural(r.uses, "volta", "volte"),
-        ...mark,
-      }}
+      entry={{ ...routeEntry(r), ...mark }}
       actions={[
         ...(r.mapsUrl
           ? [{ key: "maps", label: objects.route.maps, href: r.mapsUrl }]
