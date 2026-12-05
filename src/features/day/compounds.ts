@@ -198,14 +198,10 @@ export function creatineDose(st: CreatineState): IntakeDose {
       unit: "%",
       say,
       ...(st.trend === "empty" ? { tone: "warn" as const } : {}),
-      levels: [
-        {
-          name: "14 giorni",
-          panels: [
-            { p: "tank", level: st.stores, history: st.history, fullLabel: "piene" },
-          ],
-        },
-      ],
+      // the «%» tile is the stores' bar; the big chart went (his W-120: «togliamo completamente
+      // quella grossa»); the 14 days stay in the day card's Trend
+      fill: st.stores,
+      levels: [],
     },
   };
 }

@@ -29,6 +29,15 @@ describe("Andamento: the tile is the instrument, with levels (VIS-70, VIS-102, V
     expect(h).not.toContain("k-at-facts");
   });
 
+  it("no level (W-120): its head alone, the value's tile its bar, nothing to tap", () => {
+    const h = renderToStaticMarkup(<Andamento d={{ ...d, fill: 0.61, levels: [] }} />);
+    expect(h).toContain("k-chead-val fill");
+    expect(h).toContain("k-sfact-liquid");
+    expect(h).toContain("width:61%");
+    expect(h).not.toContain("k-at-hit");
+    expect(h).not.toContain("k-at ");
+  });
+
   it("the week's glasses: today marked by its day, what is due by now dashed, the usual a dotted line with its word (§290)", () => {
     const h = renderToStaticMarkup(
       <Andamento

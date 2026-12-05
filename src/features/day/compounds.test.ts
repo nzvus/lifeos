@@ -71,7 +71,7 @@ describe("an assunzione's dose is its instrument (§273; Q-33, ATT-64, FD-65, FO
     });
   });
 
-  it("creatine alone: the tile filled to the stores, its trend an arrow; the tank keeps 14 days", () => {
+  it("creatine alone: the tile filled to the stores, its trend an arrow; open, the «%» tile its bar, no chart (W-120)", () => {
     const history = Array.from({ length: 14 }, (_, k) => 0.48 + k * 0.01);
     const c: CompoundContext = {
       ...ctx({ creatina: { creatine: "100" } }),
@@ -85,7 +85,8 @@ describe("an assunzione's dose is its instrument (§273; Q-33, ATT-64, FD-65, FO
     });
     // the number is the tank's, the say only the trend: each fact once (his §272)
     expect([d.at.value, d.at.unit, d.at.say]).toEqual(["61", "%", "in aumento"]);
-    expect(d.at.levels[0]!.panels[0]).toMatchObject({ p: "tank", level: 0.61, history });
+    expect(d.at.fill).toBe(0.61);
+    expect(d.at.levels).toEqual([]);
   });
 
   it("with energy it stays a meal (its compounds are pills); none: no instrument", () => {
