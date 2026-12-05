@@ -2,6 +2,12 @@
 
 ## MODIFIED
 
+- **VIS-06** (visual.md, Z1) «with a mouse only the sideways rows show a thin one» → **no scrollbar,
+  with a mouse either**: the wheel moves the sideways row it turns on (`SidewaysWheel`, as is) and every
+  sideways row (doors, chips, the dock, tabs, the find bar) fades at the edge where more waits.
+  [his 5 Dec, W-135: «su pc ci sia un bug di rendering dovuto alle barre»] Today: built
+  (`kit.css` «scrollbars», test «scrollbars (VIS-06)»).
+
 - **VIS-70** (visual.md) «Il giorno (0 four thin bars, 1 every nutrient)» → the day's card has
   **no levels**: what is tapped grows in place, as in a pasto's box — a ring into its bar, the two
   energy bars into the hours, sonno into its text and its 8 nights, creatina into its 14 days'
