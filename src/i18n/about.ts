@@ -299,7 +299,7 @@ const SERIE: Record<string, About> = {
     judged: "session.volume",
     what: "Quante serie di questo esercizio fai oggi: + ne aggiunge una, − toglie l'ultima da fare.",
     touches:
-      "Le serie da fare nel grafico e sul tasto, e il «volume» del voto: conta le serie fatte contro queste (90–120 %).",
+      "Le serie da fare nel grafico e sulla tile, e il «volume» del voto: conta le serie fatte contro queste (90–120 %).",
   },
   warmups: {
     judged: "session.volume",
