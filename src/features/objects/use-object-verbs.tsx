@@ -1,4 +1,5 @@
 "use client";
+import type { LineCibo } from "@/features/add/LineAdd";
 import type { BarcodeAnswer } from "@/features/library/code-band";
 import type { FoodView } from "@/features/library/library";
 /**
@@ -62,7 +63,11 @@ export type VerbServer = {
     view: (exerciseId: string, sessionId?: string) => Promise<ExerciseView | null>;
   };
   /** A cibo's box read on open: its nutrients, «Usato in», doubts, its marche's (W-10). */
-  food?: { view: (foodId: string) => Promise<FoodView | null> };
+  food?: {
+    view: (foodId: string) => Promise<FoodView | null>;
+    /** The cibi a pasto's «+ ingrediente» offers, read when it opens (PAT-109, `LineAdd`). */
+    lines?: () => Promise<{ cibi: LineCibo[]; rankAt: number }>;
+  };
   /** Its name changed in place: a box's title held (his §241 (e)), with its undo. */
   rename?: (type: string, id: string, name: string) => Promise<Answer>;
   /** Kinship between pasti (MOD-23, PAT-103): where the Elenco draws it. */

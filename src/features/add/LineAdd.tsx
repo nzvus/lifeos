@@ -1,0 +1,128 @@
+"use client";
+/**
+ * A pasto's «+ ingrediente» (PAT-109; W-117 «va uniformato tutto»): the kit's `AddTile` with the
+ * add's own cibi, ranked «Adesso» (PAT-42), each result the riga it becomes — name · what a tap
+ * adds · voto, the riga's own cells, no box in the box (Q-291 (a), Q-272 (a), VIS-04). One piece
+ * for every place a riga is added: a voce's open box on Oggi, a pasto's band and a new pasto's
+ * first cibo in the Elenco (one-collection tasks 6b). The place adds only what is its own: what a
+ * pick does.
+ */
+import { useEffect, useState } from "react";
+import { AddTile, RowVoto, type BoxEntry } from "@lifeos/kit";
+import { disusedChips, disusedFilter } from "@/core/catalog/disused";
+import { LINE_TYPES, rankNow, thingFacts, type Thing } from "@/core/things/things";
+import { add } from "@/i18n/add";
+import { common } from "@/i18n/common";
+import { food } from "@/i18n/food";
+
+const W = add.inPlace;
+
+export type LineCibo = Pick<
+  Thing,
+  "key" | "id" | "name" | "type" | "uses" | "disused"
+> & {
+  entry: BoxEntry;
+};
+
+/** The minute now, «Adesso»'s rank when the place gives none. */
+const nowMinute = () => new Date().getHours() * 60 + new Date().getMinutes();
+
+export function LineAdd({
+  cibi,
+  rankAt,
+  onPick,
+  onClose,
+  busy = false,
+  search = food.meal.ingredients.find,
+}: {
+  cibi: readonly LineCibo[];
+  /** The minute its cibi are ranked for: the voce's own time; none, now. */
+  rankAt?: number | undefined;
+  onPick: (c: LineCibo) => void;
+  /** Shut by the place's own «+» (it unmounts it). */
+  onClose: () => void;
+  /** The cibi on their way (read when it opens), or a pick on its way. */
+  busy?: boolean;
+  /** The search's words: «Cerca un ingrediente», or the first cibo of a new pasto. */
+  search?: string;
+}) {
+  const at = rankAt ?? nowMinute();
+  return (
+    <AddTile
+      results={rankNow(cibi, at).map((t) => ({
+        id: t.key,
+        name: t.name,
+        type: t.type,
+        ...disusedChips(t),
+        ...thingFacts(t, at),
+        thing: t,
+        node: (
+          // the riga's own cells (Q-291 (a), Q-272 (a)): name · what a tap adds · voto, as the
+          // riga it becomes — no box in the box
+          <span className="k-itable voted" role="table">
+            <span className="k-irow" role="row">
+              <span className="k-iname" role="cell">
+                <span className="k-clip">{t.name}</span>
+              </span>
+              <span className="k-iqty" role="cell">
+                <span className="k-iamount fixed">{t.entry.value ?? ""}</span>
+              </span>
+              <span className="k-ivoto" role="cell">
+                {t.entry.score && <RowVoto score={t.entry.score} />}
+              </span>
+            </span>
+          </span>
+        ),
+      }))}
+      types={LINE_TYPES.filter((k) => cibi.some((t) => t.type === k)).map((k) => ({
+        key: k,
+        label: W.types[k],
+      }))}
+      // what he hardly uses, out until this is on (MOD-20, Q-300 (a))
+      filters={disusedFilter(cibi, common.list.disused)}
+      sorts={add.sorts}
+      busy={busy}
+      onPick={(r) => onPick(r.thing)}
+      words={{
+        add: food.meal.ingredients.add,
+        search,
+        name: W.name,
+        close: W.close,
+        none: W.none,
+      }}
+      onClose={onClose}
+      // a new cibo is made in the Elenco's cibi (its head makes in place)
+      makeHref="/cibo/elenco?vista=cibi"
+    />
+  );
+}
+
+/** What a place that reads its cibi on open is given: the read (`VerbServer.food.lines`). */
+export type ReadLines = () => Promise<{ cibi: LineCibo[]; rankAt: number }>;
+
+/**
+ * `LineAdd` where the page did not send the cibi (the Elenco, W-10): mounted when «+» opens it,
+ * it reads them then, busy until they come (as a box reads its details on open).
+ */
+export function LineAddRead({
+  read,
+  busy = false,
+  ...rest
+}: Omit<Parameters<typeof LineAdd>[0], "cibi" | "rankAt"> & { read: ReadLines }) {
+  const [got, setGot] = useState<Awaited<ReturnType<ReadLines>> | null>(null);
+  useEffect(() => {
+    let on = true;
+    void read().then((r) => on && setGot(r));
+    return () => {
+      on = false;
+    };
+  }, [read]);
+  return (
+    <LineAdd
+      {...rest}
+      cibi={got?.cibi ?? []}
+      rankAt={got?.rankAt}
+      busy={busy || got === null}
+    />
+  );
+}

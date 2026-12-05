@@ -157,8 +157,6 @@ function List({
   const keys = catalogType(TABS[tab].type)!.list.sort;
   const [pick, setPick] = useState<CollectionPick>(() => firstPick(keys));
   const sort = pick.sort as SortKey;
-  // what «+ Aggiungi un ingrediente» searches (§169): the cibi and their marche, most used first
-  const cibi = lists.foods.map((f) => ({ id: f.key, name: f.name, uses: f.uses }));
   // each cibo's marche, for a pasto line's marca held (his §311, Q-51 (a))
   const brandsOf = new Map(
     lists.foods.flatMap((f) =>
@@ -241,7 +239,7 @@ function List({
                 <MealIngredients
                   id={r.meal.id}
                   ingredients={r.meal.ingredients}
-                  cibi={cibi}
+                  readCibi={server.food?.lines}
                   server={server.kin}
                   brandsOf={brandsOf}
                   said={(undo) => verbs.say(common.states.saved, undo)}
@@ -376,7 +374,7 @@ function List({
               query={query}
               onQuery={setQuery}
               search={W.search}
-              cibi={cibi}
+              readCibi={server.food?.lines}
               onMade={made}
             />
           ) : (

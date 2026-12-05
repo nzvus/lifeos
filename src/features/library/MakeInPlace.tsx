@@ -9,7 +9,8 @@
  * pasto, which no list shows. Undo: its box's «Elimina».
  */
 import { useState } from "react";
-import { Find, Glyph, ListHead, type FindItem } from "@lifeos/kit";
+import { Glyph, ListHead } from "@lifeos/kit";
+import { LineAddRead, type ReadLines } from "@/features/add/LineAdd";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food } from "@/i18n/food";
 import { CodeBand } from "./code-band";
@@ -24,7 +25,7 @@ export function MakeInPlace({
   query,
   onQuery,
   search,
-  cibi,
+  readCibi,
   onMade,
 }: {
   kind: "cibo" | "pasto";
@@ -35,8 +36,8 @@ export function MakeInPlace({
   onQuery: (q: string) => void;
   /** The search's placeholder. */
   search: string;
-  /** What a pasto's first cibo is picked from: the cibi, most used first. */
-  cibi: readonly FindItem[];
+  /** What a pasto's first cibo is picked from: the add's cibi, read when it opens (PAT-109). */
+  readCibi?: ReadLines | undefined;
   /** Made: the list shows its own box, open. */
   onMade: (name: string) => void;
 }) {
@@ -60,21 +61,21 @@ export function MakeInPlace({
         band={
           pastoName && (
             <div className="k-findwin">
-              <Find
-                items={cibi}
-                label={W.first}
-                hour={new Date().getHours()}
-                all
-                autoFocus
-                onPick={(x) =>
-                  void make.pasto(pastoName, x.id).then((r) => {
-                    if ("made" in r) {
-                      setPastoName(null);
-                      onMade(r.made);
-                    } else setPickError(r.refused);
-                  })
-                }
-              />
+              {readCibi && (
+                <LineAddRead
+                  read={readCibi}
+                  search={W.first}
+                  onPick={(c) =>
+                    void make.pasto(pastoName, c.id).then((r) => {
+                      if ("made" in r) {
+                        setPastoName(null);
+                        onMade(r.made);
+                      } else setPickError(r.refused);
+                    })
+                  }
+                  onClose={() => setPastoName(null)}
+                />
+              )}
               {pickError && (
                 <p className="k-kinerr" role="alert">
                   {pickError}

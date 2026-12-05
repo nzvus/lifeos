@@ -21,7 +21,14 @@ import { readMicroTargets } from "@/core/day";
 import { readTargetsFor } from "@/core/energy";
 import { foodScore } from "@/features/day/score";
 import { foodPerEuro, valueRefOf } from "@/features/day/value";
-import { againstBest, estimatesOf, linesData, mealBox, withWhy } from "./meal-box";
+import {
+  againstBest,
+  estimatesOf,
+  linesData,
+  mealBox,
+  withWhy,
+  type MealRefs,
+} from "./meal-box";
 import { ciboStati } from "../day-brands";
 import { originWord } from "@/i18n/food";
 import { ingredientGroups, pastoKin, type KinLink } from "@/features/library/kin";
@@ -103,38 +110,9 @@ export async function readLibrary(
   // Read once for whichever list is judged: the foods per 100 kcal, the pasti per porzione.
   const refs =
     scoreFoods || openMeals
-      ? await (async () => {
-          // the cibi's estimates and the marche's own (his §224), and where each comes from
-          const ids = foods.flatMap((f) =>
-            f.productId ? [f.productId] : f.foodId ? [f.foodId] : [],
-          );
-          const [targets, micros, estimates, sources] = await Promise.all([
-            readTargetsFor(db, owner, today, today, clock),
-            readMicroTargets(db, owner, today),
-            readFoodEstimates(db, owner, ids),
-            scoreFoods ? readEstimateSources(db, owner, ids) : Promise.resolve(new Map()),
-          ]);
-          return {
-            targets,
-            micros,
-            estimates,
-            sources: sources as Map<string, Record<string, string>>,
-            // set below, once the cibi are read (his Q-55 (a))
-            valueRef: undefined as number | undefined,
-            packCents: new Map(
-              [...packById.values()].flatMap((p) =>
-                p.cents && p.size
-                  ? [[p.id, ((p.cents * 100) / p.size).toFixed(2)] as const]
-                  : [],
-              ),
-            ),
-            ...(weights ? { weights } : {}),
-          };
-        })()
+      ? await readJudgeRefs(db, owner, today, clock, weights, foods, packById, scoreFoods)
       : null;
   const by = new Map(foods.map((f) => [f.key, f]));
-  // «Valore per euro» full at the 80th percentile of his own priced cibi (his Q-55 (a))
-  if (refs) refs.valueRef = valueRefOf(foods, refs.estimates, refs.targets, refs.micros);
   // each pack's «Valore per euro», 0–100, from its own price (his Q-55 (a))
   const valued = (key: string, ps: readonly Pack[]) => {
     const f = by.get(key);
@@ -532,5 +510,46 @@ function ingredientsOf(
       foods: p.foods.flatMap(food),
     })),
     own: g.own.flatMap(food),
+  };
+}
+
+/**
+ * What a cibo and a pasto are judged with (Q-291 (a): one truth for the Elenco, the add and a
+ * pasto's righe): his targets and micros, each cibo's estimates and the marche's own (his §224),
+ * each pack's price per 100 (Q-53 (a)), «Valore per euro»'s full value (Q-55 (a)), his weights.
+ * `sources`: where each estimate comes from, only where it is shown (a cibo's box).
+ */
+export async function readJudgeRefs(
+  db: Db,
+  owner: Owner,
+  today: IsoDate,
+  clock: Parameters<typeof readTargetsFor>[4],
+  weights: MealRefs["weights"] | undefined,
+  foods: readonly FoodChoice[],
+  packById: ReadonlyMap<string, Pack>,
+  sources: boolean,
+) {
+  const ids = foods.flatMap((f) =>
+    f.productId ? [f.productId] : f.foodId ? [f.foodId] : [],
+  );
+  const [targets, micros, estimates, from] = await Promise.all([
+    readTargetsFor(db, owner, today, today, clock),
+    readMicroTargets(db, owner, today),
+    readFoodEstimates(db, owner, ids),
+    sources ? readEstimateSources(db, owner, ids) : Promise.resolve(new Map()),
+  ]);
+  return {
+    targets,
+    micros,
+    estimates,
+    sources: from as Map<string, Record<string, string>>,
+    // «Valore per euro» full at the 80th percentile of his own priced cibi (his Q-55 (a))
+    valueRef: valueRefOf(foods, estimates, targets, micros) as number | undefined,
+    packCents: new Map(
+      [...packById.values()].flatMap((p) =>
+        p.cents && p.size ? [[p.id, ((p.cents * 100) / p.size).toFixed(2)] as const] : [],
+      ),
+    ),
+    ...(weights ? { weights } : {}),
   };
 }

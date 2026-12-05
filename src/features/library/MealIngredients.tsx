@@ -8,7 +8,8 @@
  * of the cibi; a pick adds 100 g.
  */
 import { useState } from "react";
-import { F, Find, IngredientTable, type FindItem, type IngredientRow } from "@lifeos/kit";
+import { F, IngredientTable, type IngredientRow } from "@lifeos/kit";
+import { LineAddRead, type ReadLines } from "@/features/add/LineAdd";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food } from "@/i18n/food";
 import type { LibraryRow, MealFood } from "./library";
@@ -64,7 +65,7 @@ export function mealPrice(
 export function MealIngredients({
   id,
   ingredients,
-  cibi,
+  readCibi,
   server,
   brandsOf,
   said,
@@ -73,7 +74,8 @@ export function MealIngredients({
   said?: (undo: () => void) => void;
   id: string;
   ingredients: Groups;
-  cibi: readonly FindItem[];
+  /** The cibi «+» offers, read when it opens (`LineAdd`, PAT-109); none: no «+». */
+  readCibi?: ReadLines | undefined;
   /** Each cibo's marche by its id, for a line's marca held (his §311, Q-51 (a)). */
   brandsOf?: ReadonlyMap<
     string,
@@ -176,19 +178,17 @@ export function MealIngredients({
     <IngredientTable
       rows={rows}
       words={{ add: w.add, edit: w.edit, remove: w.swipe, open: w.open }}
-      onAdd={() => setAdding((a) => !a)}
+      {...(readCibi ? { onAdd: () => setAdding((a) => !a) } : {})}
       finding={
-        adding && (
-          <Find
-            items={cibi}
-            label={w.find}
-            hour={new Date().getHours()}
-            all
-            autoFocus
-            onPick={(x) => {
+        adding &&
+        readCibi && (
+          <LineAddRead
+            read={readCibi}
+            onPick={(c) => {
               setAdding(false);
-              void server.food(id, x.id, ADDED);
+              void server.food(id, c.id, ADDED);
             }}
+            onClose={() => setAdding(false)}
           />
         )
       }
