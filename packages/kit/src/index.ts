@@ -84,6 +84,7 @@ export { skyAt, skyStyle } from "./sky";
 export { RangeNav, type RangePreset } from "./RangeNav";
 export { Swipe } from "./Swipe";
 export { SidewaysWheel, wheelSideways, WHEEL_TURN_MS } from "./SidewaysWheel";
+export { RollText, rollAt, ROLL_SPEED, ROLL_REST } from "./RollText";
 export { List } from "./List";
 export { listWindow, LIST_WINDOW } from "./list";
 export { Chart, chartGeometry, type ChartData } from "./Chart";

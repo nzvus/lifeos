@@ -141,6 +141,13 @@
   rows go. Today 10 places still draw `Find`'s rows: MakeInPlace, MealIngredients, BlockComposer,
   CycleComposer, FoodSearch, kit Composer, Capture, KinRows, MergeSheet, the gallery — the next
   change's sweep (handoff).
+- **VIS-10, changed (W-114 taken in W-117, his «scorre il testo perennemente in loop»)**: a line too
+  long for its tile capped in width never ends in «…»: it rolls — rests 1,5 s, slides to its end at
+  30 px/s, rests, slides back, for ever (kit `RollText`, mounted once by the shell; it finds every line
+  cut by a `text-overflow: ellipsis` rule, so a new piece rolls with no change). Its ends fade 6 px where
+  it has no ground of its own. Under reduced motion nothing moves and the «…» stays. Seen 5 Dec on the
+  gym's chips and muscle line and Oggi's dock name (`LIFEOS/review/2026-12-05/roll/sheet.png`).
+- **VIS-90, changed (same)**: «nothing on its own clock» save one: a rolling line (VIS-10).
 - **TR-12** (Z5) after a warm-up set, before the first work set: his median (≥ 5), else **60 s**,
   within **60–120 s** [Q-353 (a); the studies used 60–120 s]; between exercises as today.
 - **TR-21, round 2** [Q-356 (a); Reynolds 2006, Mayhew 2008]: e1RM from serie of **1–10 reps**; a
