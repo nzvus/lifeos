@@ -306,3 +306,13 @@ one piece, two looks (`elenco-0-oggi-360.png`). Fixed with the pick's build, in 
 **Asked:** Q-409 (BACKLOG). **Claude's pick: 2** — the one way already built for a long choice, nothing moves,
 and each choice shows its price and voto before it is picked.
 
+**His words on the sheet, 5 Dec night (chat; verbatim, whole) — W-145:** «come faresti a rsolvere? preferisco sotto ma non so se farli piu sottili va bene, piu che altro per il padding, cioè ci sta anche per differenziare tra le altre cose dell'elenco ma... poi le tile di ordinamento sono quasi sempre troppo grosse.» **Answered 5 Dec:** Q-409 (c).
+**Round 2, drawn 5 Dec night** (`marca/round2.mjs`, `r2-latte-*`, `measures-r2-*.txt`; the sheet's top): «sotto»
+at three heights on his Latte riga, 360 and 320, no sort band (two or three choices have nothing to sort).
+C1 a row 40 high — the tiles stay 30, an empty band under them, +44 px; **C2 thin, 30 px** — the height the
+marca · confezione tiles already have in the Elenco (`--row-h`), 4 px above and below as every row of the box,
++34 px; C3 inset 16 px — the left edge no longer lines up, +44 px. **Claude's pick: C2**: «thin» is the approved
+piece's own height, not a new size; the riga's name tile carries the 2 px edge while its row is open, which
+tells whose choices they are. Not drawn: the stati's row under it (no riga with stati on the local day).
+The sort keys «quasi sempre troppo grosse»: a pattern (PAT-42), its own round on every band — W-145.
+
