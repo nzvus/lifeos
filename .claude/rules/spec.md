@@ -12,7 +12,7 @@ paths:
 - His words go in at once, quoted with the date: in the open change's `proposal.md`, else in
   `changes/BACKLOG.md` (W-nn words, Q-nn questions only he settles; answered or moved = «Done»
   with the date). A question is settled only by a fixed mark naming it — `**Answered 4 Dec:** Q-nn (a)`,
-  `**Parked 4 Dec:** Q-nn`, `**Refused 4 Dec**` — which the start note reads (/tune-rules 4 Dec). His loose notes: `~/Syncthing/Inbox/lifeos.md`, moved by `/triage`. Inbox or
+  `**Parked 4 Dec:** Q-nn`, `**Refused 4 Dec**` — which the start note reads (/tune-rules 4 Dec); `check.py` fails a mark in live text off that form (/tune-rules 5 Dec). His loose notes: `~/Syncthing/Inbox/lifeos.md`, moved by `/triage`. Inbox or
   chat, an item is never only stored: raw → placed in its macro session → formalized, as the
   `triage` skill says (Q-307 (a)); `/triage tutto` sweeps the whole backlog.
 - «Built» = a test cites the ID (PRD-42); an ID in `docs/spec/untested.txt` is a debt that may

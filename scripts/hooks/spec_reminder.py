@@ -146,6 +146,24 @@ if named:
                    + " — trust this over the handoff's words.")
     except Exception as e:  # noqa: BLE001 — offline or no gh: say it, never fail the hook
         due.append(f"PRs in the handoff: state not checked ({type(e).__name__}); run gh pr view first.")
+
+
+def red_checks(prs: list[dict]) -> list[str]:
+    """Each open PR's failed GitHub checks (the Vercel status left out: its rate limit is no code fault)."""
+    return [f"RED: #{p['number']} {c['name']} — fix it before any new work (CLAUDE.md «a red result comes first»)"
+            for p in prs for c in p.get("statusCheckRollup") or []
+            if c.get("__typename") == "CheckRun" and c.get("conclusion") in ("FAILURE", "TIMED_OUT")]
+
+
+# The open PRs' red checks, first (RULES_LOG 4 Dec: #481's `test` red three pushes, the next
+# session started new work without reading them). One gh call; offline it says nothing.
+try:
+    import subprocess
+    _open = subprocess.run(["gh", "pr", "list", "--state", "open", "--json", "number,statusCheckRollup"],
+                           capture_output=True, text=True, timeout=6, cwd=ROOT).stdout
+    due[:0] = red_checks(json.loads(_open or "[]"))
+except Exception:  # noqa: BLE001 — offline or no gh: never fail the hook
+    pass
 if due:
     due.append("Say what is due to him in the first reply, with the exact words to type (one «Your next step»).")
 
