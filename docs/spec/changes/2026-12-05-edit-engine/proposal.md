@@ -376,3 +376,21 @@ voto cell: the approved pieces, as in Q-409's build. (4) the pasti's shelf sends
 choice of a cibo in a pasto); its weight not measured — to measure with W-10. (5) a riga's stati in the Elenco: not
 here, Q-410.
 
+## The row under a riga as the riga's own: six families (5 Dec night; `LIFEOS/review/2026-12-05/under/`: `draw.mjs`, `page.py`, `index.html`, `measures-360.txt`, `measures-320.txt`)
+**His words** whole in BACKLOG under W-146 (third block): «togliessimo le tile dei voti da lì e semplicemente se clicco le
+varie combinazioni… si modifica quella che sta in alto a destra»; «un'espansione… tramite il bordo o qualcosa, proponimi
+vari design perché sennò è un po' troppo disordinato e sembra infilato a caso»; «lo stesso ovviamente vale per gli stati».
+**Open step:** read PAT-13 (R1, R3), PAT-111, PAT-113, W-146, W-147, `IngredientTable.tsx`, `ChoiceList.tsx`,
+`StatoTiles.tsx`, kit.css `.k-choices`, `.k-statorow`; today's look photographed (`0-oggi-*`).
+**Drawn** (design.md 1: the real page, the app's pieces, CSS only; nothing built), in every family no voto cell beside
+a choice and no voto number on a stato: A «Cornice», B «Linguetta», C «Filo», D «Cassetto», E «Riga alta», F «Barra» —
+on his 30 Nov Carote and Patate (marca and stati), his 28 Nov Latte, the Elenco's Carote; 360 and 320.
+**Measured:** the box A, E +12 px, B, D +8 px, C, F +0 px (R1's one exception grows by that); with no voto cells two
+choices fill the row at 360 and 320 (Latte 141 + 111, 121 + 91; today 316 px in 266); three choices and the stati
+still scroll (Carote 5 stati 75–95 px past, Patate 6 about 150) — W-147's squares.
+**Critic pass, each with its way out:** A, E 10 px narrower (the frame takes the box's gap in the build); B drops R3's
+edge (named in Q-411); C loses 20 px; D's notch weak; F reads as the time rail; all: two heights (28, 32) → one in the
+build; a pick shuts the row → stays open in the build. **Asks to change:** PAT-113 «its border and number, the voto of
+the thing after it» — the number goes (his words), the border's tone stays; Q-409's decided (2) «the row shuts after a
+pick». **Q-411**, pick A. Q-410 (a) (his «yc») is built with the look he picks.
+
