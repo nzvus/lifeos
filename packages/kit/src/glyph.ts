@@ -20,6 +20,8 @@ export type IconRegistry = {
   sections: Record<string, Named>;
   /** A stato's drawing, behind its tile (change 2026-12-04-stato §10). */
   stati?: Record<string, Named>;
+  /** A field's drawing, behind its tile (W-125 A). */
+  fields?: Record<string, Named>;
   /** Drawing name → one SVG path on a 24 × 24 grid. */
   g: Record<string, string>;
   customNames: readonly string[];
@@ -45,6 +47,8 @@ export type GlyphOf = {
   state?: string;
   /** A riga's stato («lessato», «sbucciato»). */
   stato?: string;
+  /** A field of a voce («fasted», «waistCm»): its tile's drawing (W-125 A). */
+  field?: string;
 };
 
 export type Resolved = {
@@ -64,7 +68,8 @@ export function resolveGlyph(reg: IconRegistry, o: GlyphOf): Resolved {
       named(reg.nutrients, o.nutrient) ??
       named(reg.sections, o.section) ??
       named(reg.tags, o.tag) ??
-      named(reg.stati ?? {}, o.stato);
+      named(reg.stati ?? {}, o.stato) ??
+      named(reg.fields ?? {}, o.field);
     if (hit) return hit;
     if (o.icon && reg.g[o.icon]) return [o.icon, o.title ?? o.icon];
     if (o.pattern && reg.movements[o.pattern])

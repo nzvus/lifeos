@@ -59,7 +59,7 @@ A screen is only a composition of these pieces (PRD-18).
 | PAT-10 | Aggiungi | taps where the thing will show (PAT-100) | a search row opens there, ranked for the hour | `AddPanel` (features/add) ✓ on Oggi's head and its empty times (Q-58 (a)); a row that needs a form still opens its page |
 | PAT-11 | Aggiungi qui | taps the last row «+ Nuovo …» of a list | the type's form opens prefilled (MOD-51); a type with plain declared fields gets the generated form (`NewObjectForm`, `objectCreate` through `core/verbs`; ciclo, blocco) | `List` ✓ |
 | PAT-12 | Apri | taps a row or box anywhere on it | its object page or voce sheet | `List`, `Box` ✓ |
-| PAT-13 | Modifica | taps a value (the name too) | it becomes editable in place; leaving saves; toast «Salvato · Annulla». No `/modifica` pages | `InPlace` ✓ |
+| PAT-13 | Modifica | taps a value (the name too) | it becomes editable in place; leaving saves; toast «Salvato · Annulla». No `/modifica` pages. A choice of up to four states (a yes/no; «—» counts): a tap goes to the next and saves, no drop-down; more than four: held to the drop-down (Q-51 (a)); such a tile's «cos'è» is on its hold (his W-124) | `InPlace` ✓, `FactRow` `ChoiceHold` `cycles` ✓ |
 | PAT-14 | Salva | is composing (meal, set, new object) | one sticky primary at the bottom; «Annulla» beside it | `Composer` ✓, `ObjectForm` ✓ |
 | PAT-15 | Fatto / Salta | taps the pill on a previsto row | status changes, time = now (MOD-13), toast with Annulla | `act` pill ✓ |
 | PAT-16 | Parti da… | opens «Altro» on an object whose type's form can start from one | a new object based on it, its form prefilled (`nuovo?da=<id>`) | `ObjectActions` ✓ |
@@ -215,7 +215,10 @@ A screen is only a composition of these pieces (PRD-18).
   and origine are tiles, its nota a band (ATT-144; the pasto through `MealBox` `facts`), the passi's
   burn a fact of their panel (ATT-98), every field a box shows has its word (`day/words.ts`);
   its photos had his word at movimento's stop B (his «yc», 29 Nov); a voce's numbers are
-  changed on their tiles (#412); the «scale · flag · note» words are not (BACKLOG «Ready»,
+  changed on their tiles (#412), its yes/no and choices on their tile (`FactRow`
+  `choose`, PAT-13: a tap up to four states, W-124; Q-386 (a) slice 1); every field it asks is a tile, an empty one «—»
+  set where it is (Q-387 (a)), a field's drawing faint behind its tile in its family's colour (`Fact` `drawn`, kit
+  `fields` icons; W-125 A — every tile with a drawing: the W-127 study); its nota and sleep's times are not yet (Q-387 (a), BACKLOG «Ready»,
   step 5).
 - **PAT-113** **A stato tile, one look everywhere** (his W-94 «Perché non utilizzi sempre gli stessi
   design… usali anche per i pasti», 4 Dec; Q-340 (a)). Every stato (FD-96) is one `StatoTiles` tile

@@ -116,26 +116,14 @@ import { withKindVoti } from "./add-voti";
 import {
   addWater,
   setDrinkMl,
-  bringBack,
-  bringBackAll,
-  changeStatus,
-  swapTime,
   closeDay,
   removeEntry,
-  setLineQuantity,
   setVoceNum,
-  addLine,
-  removeLine,
-  restoreLine,
-  setLineBrand,
-  putLineBrand,
-  setServings,
-  setTime,
   logIntake,
   logSteps,
-  removePlanned,
   saveDockPins,
 } from "./[[...day]]/actions";
+import { dayActions } from "./day-actions";
 import { DayClose } from "@/features/day/DayClose";
 import { AREA_HREF, areaOf, areaOfFam } from "@/features/places";
 import { areaHrefs } from "@/features/area-chips";
@@ -717,23 +705,7 @@ export async function DayPage({
           ) : (
             <DayView
               add={adds}
-              actions={{
-                changeStatus,
-                swapTime,
-                removeEntry,
-                setLineQuantity,
-                setVoceNum,
-                addLine,
-                removeLine,
-                restoreLine,
-                setLineBrand,
-                putLineBrand,
-                setServings,
-                setTime,
-                bringBack,
-                removePlanned,
-                bringBackAll,
-              }}
+              actions={dayActions}
               water={water}
               cibi={cibi}
               brands={brands}

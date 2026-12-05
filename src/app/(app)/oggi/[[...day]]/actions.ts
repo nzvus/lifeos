@@ -13,6 +13,7 @@ import { getDb } from "@/app/_server/runtime";
 import { dayMinute, setClosure, type Closure } from "@/core/day";
 import {
   restoreEntry,
+  setEntryChoice,
   setEntryNum,
   setStimaNum,
   setEntryLineQuantity,
@@ -373,6 +374,27 @@ export async function setVoceNum(
   const was = field.startsWith("stima:")
     ? await setStimaNum(await getDb(), await requireOwner(), id, field.slice(6), value)
     : await setEntryNum(await getDb(), await requireOwner(), id, field, value);
+  if (was !== undefined) revalidatePath("/", "layout");
+  return was;
+}
+
+/**
+ * A yes/no or a choice of a voce changed on its tile (Q-51 (a); Q-386 (a): the old page's doors
+ * move into the box): the registry says the field is of that type and the value one of its own;
+ * null takes it away («Annulla» of one that was not there). Answers the value it had.
+ */
+export async function setVoceChoice(
+  id: string,
+  field: string,
+  value: string | boolean | null,
+): Promise<string | boolean | null | undefined> {
+  if (
+    !UUID.test(id) ||
+    typeof field !== "string" ||
+    !(value === null || typeof value === "string" || typeof value === "boolean")
+  )
+    return undefined;
+  const was = await setEntryChoice(await getDb(), await requireOwner(), id, field, value);
   if (was !== undefined) revalidatePath("/", "layout");
   return was;
 }

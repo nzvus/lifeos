@@ -80,6 +80,7 @@ export function EntryRow({
   onTime,
   onLine,
   onField,
+  onChoice,
   onAddLine,
   onRemoveLine,
   cibi = [],
@@ -140,6 +141,12 @@ export function EntryRow({
   onLine?: (lineId: string, name: string, quantity: number, shown: string) => void;
   /** A stored number changed on its tile (his §311): answers a refusal, or null. */
   onField?: (field: string, label: string, value: number) => Promise<string | null>;
+  /** A yes/no or a choice changed on its tile (Q-51 (a), Q-386 (a)): a refusal, or null. */
+  onChoice?: (
+    field: string,
+    label: string,
+    value: string | boolean | null,
+  ) => Promise<string | null>;
   /** A cibo added from the open box's search, a line taken out by a swipe (his §261). */
   onAddLine?: (key: string, name: string) => void;
   onRemoveLine?: (lineId: string, name: string) => void;
@@ -333,6 +340,32 @@ export function EntryRow({
                 ...(startOpen && x.key === "stima:kcal" && Number.isNaN(x.num)
                   ? { open: true }
                   : {}),
+              },
+            }
+          : {}),
+        ...(x.choice && onChoice
+          ? {
+              choose: {
+                value: x.choice.value,
+                options: x.choice.options,
+                // not set yet: «—» first, a tap sets it (Q-387 (a))
+                ...(x.choice.unset ? { none: "—" } : {}),
+                save: (v: string) =>
+                  onChoice(
+                    x.key,
+                    x.label,
+                    v === "" ? null : x.choice!.bool ? v === "true" : v,
+                  ),
+              },
+            }
+          : {}),
+        // its drawing behind, its family's colour (W-125 A)
+        ...(x.drawn
+          ? {
+              drawn: {
+                glyph: { field: x.drawn.field },
+                fam: x.drawn.fam,
+                quiet: x.drawn.quiet,
               },
             }
           : {}),

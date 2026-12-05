@@ -15,6 +15,9 @@ import { isEaten, kindRegistry } from "../kinds";
 import type { CheckedEntry, CheckedLine } from "./check";
 import { readTiming } from "../account/timing";
 import { stateAt, TIMING_DEFAULTS } from "./timing";
+import { lockedKind, replaceNum } from "./values";
+
+export { lockedKind, setEntryChoice, setEntryNum } from "./values";
 
 /** The built-in kinds logged at one instant: «Fatto» moves them to the tick. */
 const INSTANT = new Set(
@@ -657,49 +660,6 @@ async function lockedLine(tx: Tx, owner: Owner, id: string, lineId: string) {
   );
 }
 
-/** A live voce's type, its row locked for the change that follows; undefined when not his. */
-export async function lockedKind(tx: Tx, owner: Owner, id: string) {
-  const [row] = await tx
-    .select({ kind: entries.kind })
-    .from(entries)
-    .where(and(ownedBy(entries, owner), eq(entries.id, id), isNull(entries.deletedAt)))
-    .for("update");
-  return row?.kind;
-}
-
-/**
- * One number of a live voce replaced (null: removed) when its type `fits`, under a row lock.
- * Answers the value it had (null: none), for «Annulla»; undefined when nothing changed.
- */
-async function replaceNum(
-  db: Db,
-  owner: Owner,
-  id: string,
-  field: string,
-  fits: (kind: string) => boolean,
-  num: number | null,
-): Promise<string | null | undefined> {
-  return db.transaction(async (tx) => {
-    const kind = await lockedKind(tx, owner, id);
-    if (!kind || !fits(kind)) return undefined;
-    const where = and(
-      ownedBy(entryValues, owner),
-      eq(entryValues.entryId, id),
-      eq(entryValues.field, field),
-    );
-    const [was] = await tx
-      .select({ num: entryValues.num })
-      .from(entryValues)
-      .where(where);
-    await tx.delete(entryValues).where(where);
-    if (num !== null)
-      await tx
-        .insert(entryValues)
-        .values({ userId: owner.id, entryId: id, field, num: String(num) });
-    return was?.num ?? null;
-  });
-}
-
 /**
  * Changes a live entry from its sheet or its composer: the entry's own
  * columns; the values of `managed` fields only (a field the form does not
@@ -760,39 +720,4 @@ export async function updateEntry(
     }
     return true;
   });
-}
-
-/**
- * One number of a voce changed where it shows (his 15 Nov «permetti di poter modificare le
- * quantità messe successivamente, e non solo aggiungerle»): a drink's ml from the water's box,
- * any voce's number or scale from its tile in the day (his §311, 29 Nov «la modifica dei valori»).
- * The field must be a number of the voce's built-in type and within its bounds (the registry,
- * never a type named here; his own trackers would pass their kinds). Answers the value it had,
- * for «Annulla» (null: it had none); undefined when nothing changed (not his, not that field, out of bounds).
- */
-export async function setEntryNum(
-  db: Db,
-  owner: Owner,
-  id: string,
-  field: string,
-  value: number,
-): Promise<number | null | undefined> {
-  const reg = kindRegistry();
-  const fits = (kind: string) => {
-    const f = reg.has(kind)
-      ? reg.get(kind).fields.find((x) => x.key === field)
-      : undefined;
-    if (!f || (f.type !== "integer" && f.type !== "number" && f.type !== "scale"))
-      return false;
-    if (!Number.isFinite(value) || (f.type !== "number" && !Number.isInteger(value)))
-      return false;
-    // a scale goes from 1 to its top (a come stai's umore, 1…5)
-    if (f.type === "scale") return value >= 1 && value <= (f.scale ?? 0);
-    return !(
-      (f.min !== undefined && value < f.min) ||
-      (f.max !== undefined && value > f.max)
-    );
-  };
-  const was = await replaceNum(db, owner, id, field, fits, value);
-  return was === undefined ? undefined : was === null ? null : Number(was);
 }
