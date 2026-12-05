@@ -17,7 +17,7 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   editors (`e2e/edit.spec.ts`), three offenders in its baseline (the nota +50 px, the drop-down
   +5 px, a name +2 px); R3 and R7 not built (six looks, three wordings: proposal, step 1).
 
-- **PAT-13** also adds, after his pick on the families' sheet (Q-391 (B), Q-392 (a), Q-393 (a); his «yc»
+- **PAT-13** (patterns.md, Z2 and Z3; ACT «modifica» on every stored ATT) also adds, after his pick on the families' sheet (Q-391 (B), Q-392 (a), Q-393 (a); his «yc»
   5 Dec; photos `LIFEOS/review/2026-12-05/families/`) — **one way to change a value**: WHEN a tile shows
   a value he can change THEN (R4) its mark is a small corner in the tile's own colour, top right, and
   nothing else — no dashed line, no word, no icon; (R6) a **tap** on the tile changes it, never a hold;
