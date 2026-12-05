@@ -1,0 +1,172 @@
+"use client";
+/**
+ * The live gym's round K (PAT-63; his W-111…W-113, photos `LIFEOS/review/2026-12-05/study/FK1`,
+ * `FK2`, `FK4`): the head, the card with its two views, the foot's tiles — composed from the kit,
+ * read from the live cube. Gym.tsx keeps the clock and the taps; split from it.
+ */
+import { Fragment } from "react";
+import {
+  BandRows,
+  BlockHead,
+  F,
+  LiveHead,
+  LiveKeys,
+  LiveSerie,
+  LiveStrip,
+  LiveViews,
+  PairTiles,
+  StackCells,
+  Trend,
+  type BoxEntry,
+  type CubeData,
+  type DockStepTile,
+  type LivePart,
+  type LiveStep,
+} from "@lifeos/kit";
+import { training } from "@/i18n/training";
+import { trendData } from "./exercise-trend";
+import { serieBars, sessionView } from "./gym-k";
+import type { GymExercise } from "./gym-types";
+
+const W = training.gym;
+
+/** The head: the row's voto tile, «Pull · n di N», a segment per esercizio, «Finisci». */
+export function GymHead({
+  entry,
+  count,
+  parts,
+  note,
+  onFinish,
+}: {
+  entry: BoxEntry;
+  count: string;
+  parts: LivePart[];
+  note: { hue?: string; name: string; left: string } | null;
+  onFinish: () => void;
+}) {
+  const { how: _how, ...score } = entry.score ?? {};
+  return (
+    <LiveHead
+      score={entry.score ? (score as typeof entry.score) : undefined}
+      votoLabel={W.votoOpen}
+    >
+      <LiveStrip
+        label={W.session}
+        count={{ label: entry.title, shown: count }}
+        parts={parts}
+        out={{ label: W.finish, onClick: onFinish }}
+        {...(note ? { note } : {})}
+      />
+    </LiveHead>
+  );
+}
+
+/** The card: the lit esercizio's serie, the legend and its time chart; a tap, the sessione. */
+export function GymCard({
+  cube,
+  at,
+  x,
+  exercises,
+  title,
+  lit,
+  rest,
+  onPick,
+}: {
+  cube: CubeData;
+  at: number;
+  x: GymExercise | undefined;
+  exercises: readonly GymExercise[];
+  title: string;
+  lit: number;
+  rest: { work: number; warm: number };
+  onPick: (i: number) => void;
+}) {
+  const p = cube.parts[at];
+  const view = sessionView(cube);
+  const trend = x?.trend ? trendData(x.trend, { fam: "train", ...x.of }) : null;
+  return (
+    <LiveViews
+      hue={p?.hue}
+      label={W.nextView}
+      views={[
+        <Fragment key="serie">
+          {p && (
+            <LiveSerie
+              label={W.bars}
+              bars={serieBars(p, rest)}
+              lit={lit}
+              onPick={onPick}
+            />
+          )}
+          <LiveKeys
+            done={cube.words.done}
+            plan={cube.words.plan}
+            last={cube.words.last}
+          />
+          {trend && (
+            <Trend
+              d={{
+                ...trend,
+                // a line with no value draws nothing: no key for it (rule 03)
+                lines: trend.lines.filter((l) => l.values.some((v) => v !== null)),
+                windows: [30, 90],
+              }}
+            />
+          )}
+        </Fragment>,
+        <Fragment key="sessione">
+          <BlockHead
+            icon={{ icon: "chart-donut" }}
+            name={W.sessions(title)}
+            unit={W.tonLast(F.n(view.before, 1))}
+          />
+          <StackCells label={W.sessions(title)} cols={view.cols} />
+          <BlockHead icon={{ icon: "target" }} name={W.week} unit={W.weekUnit} />
+          <BandRows rows={view.rows} />
+          <BlockHead icon={{ icon: "barbell" }} name={W.today} unit={W.todayUnit} />
+          <PairTiles
+            tiles={view.tiles.map((t, i) => ({
+              key: t.key,
+              icon: { fam: "train", ...(exercises[i]?.of ?? {}) },
+              ...(t.part.hue ? { hue: t.part.hue } : {}),
+              was: t.was,
+              plan: t.plan,
+              done: t.done,
+              ...(t.judged ? { judged: t.judged } : {}),
+              shown: F.n(t.done || t.plan, 1),
+              ...(exercises[i]?.skipped ? { off: true } : {}),
+              aria: t.part.name + ": " + F.num(t.done, "t"),
+            }))}
+          />
+        </Fragment>,
+      ]}
+    />
+  );
+}
+
+const ICON: Record<string, string> = {
+  reps: "refresh",
+  dur: "clock",
+  kg: "barbell",
+  rest: "clock",
+  setup: "body-scan",
+};
+const WORD: Record<string, string> = { reps: W.repsShort, kg: "kg", dur: "s" };
+
+/** The foot's tiles (W-111): the serie's numbers on the muscle's ground, each with its icon and
+ * its unit under it («40» over «kg»), then the times on the tile's. */
+export function footSteps(
+  serie: readonly DockStepTile[],
+  times: readonly DockStepTile[],
+): LiveStep[] {
+  return [
+    ...serie.map((t) => ({
+      ...t,
+      shown: t.shown.replace(/\s(kg|s)$/, ""),
+      label: WORD[t.key] ?? t.label,
+      icon: ICON[t.key] ?? "refresh",
+      part: true,
+    })),
+    ...times.map((t) => ({ ...t, icon: ICON[t.key] ?? "clock" })),
+  ];
+}

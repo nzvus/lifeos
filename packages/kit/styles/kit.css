@@ -12661,3 +12661,732 @@ button.k-ring-sq > .k-num {
   color: var(--ink);
   box-shadow: none;
 }
+
+/* ---------- PAT-63, round K (his W-107…W-113, 5 Dec): the live screen at one level ---------- */
+/* judged colours: how a done thing went (heat good · fair · bad) */
+.j-good {
+  --jc: var(--heat-good);
+}
+.j-fair {
+  --jc: var(--heat-fair);
+}
+.j-bad {
+  --jc: var(--heat-bad);
+}
+/* the head: the row's voto tile beside the strip, every piece 44 high (W-111) */
+.k-livehead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  height: var(--touch);
+  flex: none;
+}
+.k-livehead.voto {
+  grid-template-columns: 60px minmax(0, 1fr);
+}
+.k-livehead .k-livestrip {
+  height: var(--touch);
+  min-width: 0;
+  gap: 6px;
+}
+.k-livehead :is(.k-livecount, .k-liveadv) {
+  height: var(--touch);
+  box-sizing: border-box;
+}
+.k-livehead .k-liveadv {
+  overflow: hidden;
+}
+.k-livehead .k-liveadv > .cap > b {
+  min-width: 0;
+}
+.k-livehead .k-livestrip > .k-btn {
+  height: var(--touch);
+  min-height: var(--touch);
+  padding: 0 12px;
+  border-radius: var(--r-control);
+}
+.k-livevoto {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  width: 60px;
+  height: var(--touch);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-control);
+  overflow: hidden;
+  background: transparent;
+}
+.k-livevoto > .k-sky.mini {
+  display: flex;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-control);
+  opacity: 0.45;
+}
+.k-livevoto > .k-sky.mini svg {
+  width: 100%;
+  height: 100%;
+}
+.k-livevoto > .k-vn {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: var(--fs-d3);
+  font-weight: 700;
+}
+@media (max-width: 360px) {
+  .k-livehead.voto {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+  .k-livevoto {
+    width: 48px;
+  }
+}
+/* the voto open, small: its skyline 46 high (W-111) */
+.k-livevotoopen {
+  flex: none;
+}
+.k-livevotoopen :is(.k-voto-chart, .k-voto-chart svg) {
+  height: 46px;
+}
+/* the parts: one sideways row, faded at its edge (W-109 (1)) */
+.k-livechips {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  min-width: 0;
+  padding-right: 24px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+}
+.k-livechips.held {
+  padding-right: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.k-livechip {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 5px;
+  height: var(--touch);
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--r-control);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--mu, var(--muted)) 26%, var(--paper));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 10%, transparent);
+  touch-action: pan-x;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.k-livechip.add {
+  align-items: center;
+  width: var(--touch);
+  padding: 0;
+  background: var(--tile-bg);
+}
+.k-livechip[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--mu, var(--muted)) 52%, var(--paper));
+  box-shadow: inset 0 0 0 var(--ring) var(--ink);
+}
+.k-livechip > .n {
+  max-width: 120px;
+  overflow: hidden;
+  font-size: var(--fs-b1);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.k-livechip > .marks {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.k-livechip > .marks > i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.k-livechip > .marks > i.w {
+  width: 5px;
+  height: 5px;
+}
+.k-livechip > .marks > i.d {
+  background: var(--jc, var(--mu, var(--ink)));
+  box-shadow: none;
+}
+.k-livechip.off {
+  opacity: 0.55;
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--mu, var(--muted)) 14%, transparent) 0 3px,
+    transparent 3px 7px
+  );
+  box-shadow: inset 0 0 0 1.5px
+    color-mix(in srgb, var(--mu, var(--muted)) 40%, transparent);
+}
+.k-livechip.off > .marks > i {
+  width: 7px;
+  height: 1.5px;
+  border-radius: 1px;
+}
+/* the card: the lit part's ground, its views a tap apart (VIS-70) */
+.k-liveviews {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  padding: 6px;
+  border-radius: var(--r-control);
+  background: linear-gradient(
+    color-mix(in srgb, var(--mu, var(--muted)) 14%, var(--paper)),
+    var(--tile-bg)
+  );
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.k-livedots {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 4px;
+  width: var(--touch);
+  height: 28px;
+  padding: 8px 10px 0 0;
+  border: 0;
+  background: transparent;
+}
+.k-livedots > i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 30%, transparent);
+}
+.k-livedots > i.on {
+  background: var(--ink);
+}
+/* the steps as bars, the wait between them as blocks (W-107 (8)) */
+.k-liveserie {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: flex-end;
+  gap: 2px;
+  min-height: 90px;
+  padding-top: 18px;
+}
+.k-liveserie > .col {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  gap: 2px;
+  height: 100%;
+  min-width: 0;
+}
+.k-liveserie > .col.gapped {
+  flex: 1.45;
+}
+.k-liveserie .gap {
+  position: relative;
+  flex: 0 0 30%;
+  height: var(--h);
+  border-top: 2px solid
+    var(--jc, color-mix(in srgb, var(--mu, var(--muted)) 45%, transparent));
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--jc, var(--mu, var(--muted))) 30%, transparent);
+}
+.k-liveserie .gap.plan {
+  border-top: 2px dashed color-mix(in srgb, var(--ink) 30%, transparent);
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--ink) 10%, transparent) 0 2px,
+    transparent 2px 5px
+  );
+}
+.k-liveserie .gap > b {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: var(--fs-b3);
+  font-weight: 400;
+  white-space: nowrap;
+  line-height: 1;
+  text-align: center;
+  color: var(--muted);
+}
+.k-liveserie .bar {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+}
+.k-liveserie .bar.lit {
+  border-radius: 6px;
+  box-shadow: 0 0 0 var(--ring) var(--ink);
+}
+.k-liveserie .bar > i {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 22%;
+  height: var(--h);
+  border-radius: 5px;
+}
+.k-liveserie .bar > i.last {
+  right: auto;
+  left: 0;
+  width: 18%;
+  border-radius: var(--r-mark);
+  background: color-mix(in srgb, var(--ink) 28%, transparent);
+}
+.k-liveserie .bar > i.done,
+.k-livekeys3 .m.done {
+  background: linear-gradient(
+    color-mix(in srgb, var(--jc, var(--mu, var(--muted))) 80%, white),
+    var(--jc, var(--mu, var(--muted)))
+  );
+}
+.k-liveserie .bar > i.plan,
+.k-livekeys3 .m.plan {
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--mu, var(--muted)) 45%, transparent) 0 2px,
+    transparent 2px 6px
+  );
+  box-shadow: inset 0 0 0 1.5px
+    color-mix(in srgb, var(--mu, var(--muted)) 80%, transparent);
+}
+.k-liveserie .bar > i.wu {
+  opacity: 0.6;
+}
+.k-liveserie .bar > i > em,
+.k-liveserie .bar > i > u {
+  position: absolute;
+  right: 0;
+  left: 0;
+  font-size: var(--fs-b2);
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1;
+  text-align: center;
+  text-decoration: none;
+  color: var(--ink);
+}
+.k-liveserie .bar > i > em {
+  top: -18px;
+}
+.k-liveserie .bar > i > u {
+  bottom: 3px;
+  font-style: italic;
+}
+/* the legend: three tiles, each its mark and its word */
+.k-livekeys3 {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.k-livekeys3 > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: var(--ctl-dense);
+  padding: 0 4px;
+  border-radius: var(--r-control);
+  font-size: var(--fs-b3);
+  white-space: nowrap;
+  background: var(--tile-bg);
+}
+.k-livekeys3 .m {
+  flex: none;
+  width: 14px;
+  height: 12px;
+  border-radius: 3px;
+}
+.k-livekeys3 .m.done {
+  width: 7px;
+}
+.k-livekeys3 .m.done + .m.done {
+  margin-left: -4px;
+}
+.k-livekeys3 .m.last {
+  background: color-mix(in srgb, var(--ink) 28%, transparent);
+}
+/* the foot: each tile one line — round − / + at its ends, icon · number · word in the middle */
+.k-livesteps {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.k-livestep {
+  display: block;
+  min-width: 0;
+}
+.k-livestep > .k-step {
+  grid-template-columns: 36px minmax(0, 1fr) 36px;
+  height: 48px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--tile-bg);
+}
+.k-livestep.part > .k-step {
+  background: color-mix(in srgb, var(--mu, var(--muted)) 22%, var(--paper));
+}
+.k-livestep > .k-step > .k-stepend {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: var(--fs-d3);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.k-livestep .k-stepface {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  justify-content: center;
+  column-gap: 6px;
+}
+.k-livestep .k-steplead {
+  display: flex;
+  grid-row: 1 / 3;
+  color: var(--muted);
+}
+.k-livestep.part .k-steplead {
+  color: color-mix(in srgb, var(--mu, var(--muted)) 70%, var(--ink));
+}
+.k-livestep .k-stepface :is(.k-stepv, .k-steptype) {
+  font-family: var(--font-body);
+  font-size: var(--fs-d3);
+  font-weight: 400;
+  line-height: 1;
+  text-align: left;
+}
+.k-livestep .k-stepword {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--fs-b4);
+  line-height: 1.1;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.k-livekeyrow {
+  display: flex;
+  grid-column: 1 / 3;
+  gap: 6px;
+  min-width: 0;
+}
+.k-livekeyrow > .k-clockkey {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  height: 52px;
+}
+/* the second view: every fact a tile (W-113) */
+.k-blockhead {
+  display: grid;
+  flex: none;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 6px;
+  height: 32px;
+}
+.k-blockhead > span {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 8px;
+  border-radius: var(--r-control);
+  font-size: var(--fs-b3);
+  background: var(--tile-bg);
+}
+.k-blockhead > .i {
+  justify-content: center;
+  padding: 0;
+  color: var(--fam, var(--ink));
+}
+.k-blockhead > .n {
+  font-size: var(--fs-b2);
+}
+.k-blockhead > .u {
+  color: var(--muted);
+}
+.k-stackcells {
+  display: flex;
+  flex: 1 1 0;
+  align-items: stretch;
+  gap: 6px;
+  min-height: 40px;
+}
+.k-stackcells > .cell {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  padding: 3px;
+  border-radius: 6px;
+  background: var(--tile-bg);
+  box-sizing: border-box;
+}
+.k-stackcells > .cell.now {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.k-stackcells .col {
+  display: flex;
+  flex-direction: column-reverse;
+  width: 100%;
+  height: var(--h);
+  border-radius: 3px;
+  overflow: hidden;
+  opacity: 0.8;
+}
+.k-stackcells .col > i {
+  display: block;
+  flex-grow: var(--g);
+  min-height: 1px;
+  background: var(--mu, var(--muted));
+}
+.k-bandrows {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+}
+.k-bandrows > .row {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) 44px;
+  gap: 6px;
+  height: 24px;
+}
+.k-bandrows .n {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 8px;
+  overflow: hidden;
+  border-radius: 6px;
+  font-size: var(--fs-b3);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: color-mix(in srgb, var(--mu, var(--muted)) 30%, var(--paper));
+}
+.k-bandrows .t {
+  position: relative;
+  border-radius: 6px;
+  background: var(--tile-bg);
+}
+.k-bandrows .t > i {
+  position: absolute;
+}
+.k-bandrows .t > .band {
+  top: 3px;
+  bottom: 3px;
+  left: var(--l);
+  width: var(--w);
+  border-radius: var(--r-mark);
+  background: color-mix(in srgb, var(--heat-good) 18%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--heat-good) 50%, transparent);
+}
+.k-bandrows .t > .bar {
+  top: 7px;
+  bottom: 7px;
+  left: 4px;
+  width: var(--w);
+  border-radius: 3px;
+  background: var(--jc, color-mix(in srgb, var(--mu, var(--muted)) 80%, transparent));
+}
+.k-bandrows .t > .pl {
+  top: 7px;
+  bottom: 7px;
+  left: calc(var(--l) + 4px);
+  width: var(--w);
+  border-radius: 0 3px 3px 0;
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--mu, var(--muted)) 60%, transparent) 0 2px,
+    transparent 2px 5px
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mu, var(--muted)) 70%, transparent);
+}
+.k-bandrows .v {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border-radius: 6px;
+  background: var(--tile-bg);
+}
+.k-bandrows .v > b {
+  font-size: var(--fs-b1);
+  font-weight: 400;
+  color: var(--jc, var(--ink));
+}
+.k-bandrows .v > small {
+  font-size: var(--fs-b4);
+  color: var(--muted);
+}
+.k-pairtiles {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+}
+.k-pairtiles > .tile {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  height: 58px;
+  padding: 4px;
+  border-radius: var(--r-control);
+  color: var(--mu, var(--ink));
+  background: color-mix(in srgb, var(--mu, var(--muted)) 18%, var(--paper));
+  box-sizing: border-box;
+}
+.k-pairtiles > .tile.off {
+  opacity: 0.45;
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--mu, var(--muted)) 14%, transparent) 0 3px,
+    transparent 3px 7px
+  );
+}
+.k-pairtiles .bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 0;
+}
+.k-pairtiles .bars > i {
+  display: flex;
+  align-items: flex-end;
+  height: var(--h);
+  border-radius: 3px 3px 0 0;
+}
+.k-pairtiles .bars > .was {
+  width: 22%;
+  background: color-mix(in srgb, var(--ink) 25%, transparent);
+}
+.k-pairtiles .bars > .plan {
+  width: 42%;
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--mu, var(--muted)) 45%, transparent) 0 2px,
+    transparent 2px 5px
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mu, var(--muted)) 75%, transparent);
+}
+.k-pairtiles .bars .done {
+  display: block;
+  width: 100%;
+  height: var(--h);
+  border-radius: 3px 3px 0 0;
+  background: var(--jc, var(--mu, var(--muted)));
+}
+.k-pairtiles > .tile > b {
+  font-size: var(--fs-b3);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--jc, var(--ink));
+}
+/* the live screen is the whole screen, the phone's own bars aside (round K, photos at 360 × 649):
+   head, row and card over the foot, the card taking what is left */
+.k-page.k-liverun {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  gap: 6px;
+  padding: calc(8px + var(--safe-top, 0px)) var(--sp-4) calc(8px + var(--safe-bottom));
+  overflow: hidden;
+}
+.k-liveground {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+.k-liveviews .k-trend {
+  flex: none;
+}
+.k-liveviews > .k-stackcells {
+  flex: 1 1 0;
+}
+.k-livekeyrow > :not(.k-clockkey) {
+  flex: 0 1 auto;
+  max-width: 45%;
+  min-width: 0;
+}
+/* the voto open (FK4): the card keeps the serie only, smaller */
+.k-liverun:has(.k-livevotoopen) .k-liveviews :is(.k-trend, .k-livekeys3) {
+  display: none;
+}
+.k-liverun:has(.k-livevotoopen) .k-liveserie {
+  min-height: 40px;
+}
+.k-liveviews {
+  overflow: hidden;
+}
+/* the dots over the first block: room for them (FK2) */
+.k-livedots + .k-blockhead {
+  margin-top: 16px;
+}
+/* what is asked, in a foot tile's place: its fact fills the tile (W-109) */
+.k-liveask > .k-facts {
+  display: flex;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+}
+.k-liveask .k-fact {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column-reverse;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  height: 48px;
+  border-radius: var(--r-control);
+  background: var(--tile-bg);
+}
+.k-liveask .k-factlabel {
+  font-size: var(--fs-b4);
+  color: var(--muted);
+}
+.k-liveask .k-factv,
+.k-liveask .k-choicehold {
+  font-size: var(--fs-d3);
+}
+/* the serie outside the live screen (a gallery, a sheet): no height to take, its own */
+.k-liveviews:not(.k-liverun .k-liveviews) .k-liveserie {
+  height: 160px;
+  flex: none;
+}
+/* what is asked alone in its row (a past serie lit: no times): the whole row */
+.k-livesteps > .k-liveask:nth-child(odd) {
+  grid-column: 1 / 3;
+}

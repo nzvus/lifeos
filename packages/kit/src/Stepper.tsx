@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 /**
  * Stepper (PAT-61): a number with − / + either side, his decimal comma kept (`stepBy`). The
  * markup of `Field`'s stepper, shared with «Ogni quanto» (Recurrence). Controlled: the caller
@@ -92,6 +92,9 @@ export type StepEndsProps = {
   /** A tap outside the group shuts it (a box's opened step). */
   onShut?: (() => void) | undefined;
   className?: string | undefined;
+  /** An icon before the number, and a word under it (the live foot's tiles, PAT-63). */
+  lead?: ReactNode;
+  word?: string | undefined;
 };
 
 /**
@@ -137,6 +140,11 @@ export function StepEnds(p: StepEndsProps) {
     >
       {end(p.less, "−")}
       <span className="k-num k-stepface" aria-live="polite">
+        {p.lead && (
+          <span className="k-steplead" aria-hidden="true">
+            {p.lead}
+          </span>
+        )}
         {p.prefix && (
           <span className="k-steppre" aria-hidden="true">
             {p.prefix}
@@ -165,6 +173,11 @@ export function StepEnds(p: StepEndsProps) {
           <span className="k-stepv">{p.shown}</span>
         )}
         {p.typed?.unit && <span className="k-stepunit">{p.typed.unit}</span>}
+        {p.word && (
+          <span className="k-stepword" aria-hidden="true">
+            {p.word}
+          </span>
+        )}
       </span>
       {end(p.more, "+")}
     </span>

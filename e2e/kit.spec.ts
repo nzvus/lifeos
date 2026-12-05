@@ -46,6 +46,8 @@ const SECTIONS = [
   "dock",
   // a live activity's control (PAT-63, his §16): the strip, the foot in each state, the clock key
   "live",
+  // the live screen of round K (PAT-63, W-111…W-113): head, chips, the two views, the foot
+  "dal-vivo",
   // the four macros as ring tiles (W-46, VIS-50): kinds, a part picked, no zones by foods
   "anelli",
   "banda",

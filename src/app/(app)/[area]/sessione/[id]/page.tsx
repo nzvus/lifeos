@@ -36,6 +36,8 @@ import {
   sessionContext,
 } from "@/core/training";
 import { Gym, type GymExercise } from "@/features/training/Gym";
+import { exerciseTrend } from "@/features/training/exercise-trend";
+import { bestE1rm } from "@/core/training/log";
 import { loadKey } from "@/features/training/gym-live";
 import { sessionCube } from "@/features/training/session-cube";
 import { scoredExercise } from "@/features/training/session-score";
@@ -217,6 +219,14 @@ export default async function GymPage({
       sideS: a.sideS,
       betweenS: a.betweenS,
       setupS: a.setupS,
+      // its time chart (VIS-115, W-111): the 90 days before today, warm-ups left out
+      trend: exerciseTrend(
+        h.map((x) => {
+          const sets = x.sets.filter((t) => !t.warmup);
+          return { day: x.day, sessionId: x.sessionId, sets, best: bestE1rm(sets) };
+        }),
+        new Map(),
+      ),
       done: c.sets.map((s, k) => {
         // The rest before it: from the previous set's end to its start, when both were timed.
         const prev = c.sets[k - 1];

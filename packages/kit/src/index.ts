@@ -188,6 +188,23 @@ export { Elenco, type ElencoRow, type ElencoSection } from "./Elenco";
 export { Composer, type ComposerLine } from "./Composer";
 export { Timer } from "./Timer";
 export { ClockKey, LiveFoot, LiveStrip, type LivePart } from "./Live";
+export {
+  BandRows,
+  BlockHead,
+  LiveChips,
+  LiveHead,
+  LiveKeys,
+  LiveSerie,
+  LiveSteps,
+  LiveViews,
+  PairTiles,
+  StackCells,
+  type Judged,
+  type LiveBar,
+  type LiveChip,
+  type LiveMark,
+  type LiveStep,
+} from "./LiveRun";
 export { timerClock, type TimerClock, type TimerPhase } from "./timer";
 export { Capture, captureIdle, type CaptureItem } from "./Capture";
 export { Fascia, FasciaBar, Judge, scoreFascia, type FasciaRuler } from "./Fascia";

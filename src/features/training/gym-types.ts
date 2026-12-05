@@ -4,6 +4,7 @@
  */
 import type { ProposedSet } from "@/core/training/plan";
 import type { SetInput } from "@/core/training/write";
+import type { ExerciseTrend } from "./exercise-trend";
 
 export type DoneSet = {
   position: number;
@@ -49,6 +50,8 @@ export type GymExercise = {
   betweenS: number | null;
   /** The seconds to get in place, counted after «Parti» and taken off the serie's end (TR-62). */
   setupS: number;
+  /** Its time chart (VIS-115): Forza · Volume over its last 90 days, under its serie (W-111). */
+  trend?: ExerciseTrend | null;
   done: DoneSet[];
 };
 export type GymActions = {

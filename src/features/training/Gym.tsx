@@ -1,17 +1,10 @@
 "use client";
 /**
- * Palestra (PAT-63, TR-07, OBJ-77; his 29–30 Nov, proposal §14, §16, §18): the whole screen, in
- * the sessione's own look, in three parts.
- * - **Over**, what informs (`LiveStrip`): «serie n di N», a segment per esercizio, the muscle
- *   of now in its colour and the time left, «Finisci».
- * - **The ground**: the sessione's own Box, open — its cube zoomed on the esercizio of now
- *   (done solid, to do dashed, the last time behind, PAT-106), **the lit serie ringed**; the
- *   exercises' chips; the voto's row; one tile with the criterion that lost most and what to
- *   do about it (Q-121 (a)).
- * - **Under**, fixed at the foot (`LiveFoot`): the lit serie's numbers as step tiles (− n +,
- *   the last time faint beside each), then the one key that is the clock (`ClockKey`, its
- *   colour the state), the pausa's length (− / + 15 s, kept for the esercizio) and the rare
- *   verbs.
+ * Palestra (PAT-63, TR-07, OBJ-77): the clock, the taps and the saves of a sessione. Live, round K
+ * (his W-107…W-113, 5 Dec; `GymK.tsx`): the head (the row's voto, how far, «Finisci»), the
+ * esercizi's row (a mark per serie, judged; held: its verbs), the card (the lit esercizio's
+ * serie with the pausa between them, its time chart; a tap: the sessione), the foot (one-line
+ * tiles, what is asked, the key that is the clock). Over: its box (`GymDone.tsx`).
  * The lit serie is the next one; a tap on a done bar lights that one instead: − / + save at
  * each tap with its times kept (ACT-13), «Rifai» puts it back «to do» in its place (Q-120 (a)),
  * «Togli» takes it. Each set is saved the moment it ends; a reload resumes the set or the rest
@@ -20,30 +13,28 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ActionRow,
+  Banner,
   ClockKey,
   Confirm,
   F,
   FactRow,
   Find,
-  LiveFoot,
-  LiveStrip,
-  PlanBox,
-  StepTiles,
+  LiveChips,
+  LiveSteps,
   useToast,
   type BoxEntry,
   type CubeData,
   type Fact,
 } from "@lifeos/kit";
 import type { SetInput } from "@/core/training/write";
-import { at as under, planBox } from "@/features/box/plan";
 import { training } from "@/i18n/training";
 import { FinishSheet } from "./FinishSheet";
+import { GymDone } from "./GymDone";
 import {
   advance,
   keyClock,
   keyTone,
   liveCube,
-  lowestAdvice,
   rampChoices,
   hourOf,
   rampStep,
@@ -57,8 +48,9 @@ import {
   withShown,
   type Shown,
 } from "./gym-control";
-import { gymVerbs } from "./gym-keys";
-import { liveRow } from "./gym-row";
+import { chipVerbs, gymVerbs } from "./gym-keys";
+import { liveChips } from "./gym-k";
+import { footSteps, GymCard, GymHead } from "./GymK";
 import { asInput, nextSet, partIndex, partKey } from "./gym-live";
 import { afterSet, recallSet, rememberSet, restAfterLast, workDone } from "./gym-parts";
 import { readyFact, rirFact } from "./gym-tiles";
@@ -447,12 +439,6 @@ export function Gym({
     if (x.exerciseId)
       void actions.setup(x.exerciseId, seconds).then((ok) => ok || setError(W.notSaved));
   };
-  const rests =
-    live && x && !fixed && phase.kind === "setup"
-      ? [setupTile(setupOf(x), putSetup)]
-      : live && x && !fixed && phase.kind !== "set"
-        ? [restTile(restOf(x), putRest)]
-        : [];
   const nowPart = session.cube.parts[at];
   // after a reload: the last serie that ended, as the rest is rebuilt from it
   const lastEnded = exercises
@@ -625,174 +611,187 @@ export function Gym({
         }
       : null,
   );
-  // the «?» is in the advice tile (Q-121 (a)), not a key of its own
-  const { how, ...score } = session.entry.score ?? {};
-  // the week's «da aggiungere» is for the end, not while he trains (W-105, Claude's list 4):
-  // live, only the voto's lowest criterion once there is a voto (Q-121 (a))
-  const advice = session.entry.score
-    ? lowestAdvice(session.entry.score.parts, session.toAdd)
-    : !live && session.toAdd[0]
-      ? { title: W.adviceAdd, text: session.toAdd[0] }
-      : null;
-  const idleFacts = !live || exercises.every((e) => e.done.length === 0);
+  // «Elimina la sessione», asked first: live (a held chip's verb) or over (the foot's)
+  const confirm = (
+    <Confirm
+      open={removing}
+      question={W.removeAsk}
+      detail={W.removeDetail}
+      verb={W.remove}
+      busy={busy}
+      onCancel={() => setRemoving(false)}
+      onConfirm={async () => {
+        setBusy(true);
+        await actions.remove(session.id);
+      }}
+    />
+  );
 
-  return (
-    <main className="k-page">
-      <section className="k-section g2" aria-label={W.place}>
-        <LiveStrip
-          label={W.session}
-          count={{ label: W.count, shown: W.countOf(adv.made, adv.total) }}
-          parts={[]}
-          {...(live ? { out: { label: W.finish, onClick: () => setEnding(true) } } : {})}
-          {...(live && nowPart?.groups[0]
-            ? {
-                note: {
-                  ...(nowPart.hue ? { hue: nowPart.hue } : {}),
-                  name: nowPart.groups[0],
-                  left: W.left(
-                    F.num(
-                      Math.round(secondsLeft(exercises, session, restOf) / 60),
-                      "min",
+  // Round K (W-107…W-113, 5 Dec): one level — the head, the esercizi's row, the card with its two
+  // views, the foot. The sessione over keeps the box (no round drew it).
+  if (live) {
+    const serieVerbs = verbs.filter((v) => ["redo", "take", "cancel"].includes(v.key));
+    const restVerbs = verbs.filter((v) => !serieVerbs.includes(v));
+    const foot = footSteps(
+      shownSteps,
+      x && !fixed
+        ? [
+            restTile(restOf(x), putRest),
+            // the setup's tile gives its place to what is asked (W-109: RIR after a serie)
+            ...(asked.length ? [] : [setupTile(setupOf(x), putSetup)]),
+          ]
+        : [],
+    );
+    return (
+      <main className="k-page k-liverun fam-train">
+        <section className="k-liveground" aria-label={W.place}>
+          <GymHead
+            entry={session.entry}
+            count={W.countOf(adv.made, adv.total)}
+            parts={adv.parts}
+            note={
+              nowPart?.groups[0]
+                ? {
+                    ...(nowPart.hue ? { hue: nowPart.hue } : {}),
+                    name: nowPart.groups[0],
+                    left: W.left(
+                      F.num(
+                        Math.round(secondsLeft(exercises, session, restOf) / 60),
+                        "min",
+                      ),
                     ),
-                  ),
-                },
-              }
-            : {})}
-        />
-        <PlanBox
-          entry={{
-            ...session.entry,
-            ...(session.entry.score
-              ? { score: score as typeof session.entry.score }
-              : {}),
-            ...(minutes !== null ? { value: F.num(minutes, "min") } : {}),
-          }}
-          startOpen
-          rail={false}
-          {...planBox("session", {
-            instruments: under("exercises", [
-              {
-                // keyed by the esercizio of now: the cube opens zoomed on it again
-                key: "cube:" + at,
-                cube,
-                ...(x ? { start: partKey(x, at) } : {}),
-                ...(x && lit !== -1
-                  ? { mark: { part: partKey(x, at), index: lit } }
-                  : {}),
-                onPick: (k: string | null) => k !== null && goTo(partIndex(k)),
-                ...(live
-                  ? {
-                      live: liveRow({
-                        exercises,
-                        shares: adv.parts.map((p) => p.done),
-                        add: openFind,
-                        hold: (k) => {
-                          goTo(partIndex(k));
-                          setHeld(true);
-                        },
-                        held: held && x ? { x, after } : null,
-                        on: {
-                          later,
-                          skip: () => void skip(),
-                          swap,
-                          close: () => setHeld(false),
-                        },
-                      }),
-                    }
-                  : {}),
-                onSet: (part: string, i: number) => {
-                  const e = exercises[partIndex(part)];
-                  const d = e?.done[i];
-                  if (e && d && d.position !== again?.d.position) {
-                    setRedo(null);
-                    setFix({ entryId: e.entryId, position: d.position });
-                  } else if (phase.kind !== "set") start();
-                },
-              },
-            ]),
-            // what came before the session, until its first set and once it is over (ATT-144)
-            ...(idleFacts && session.before.length > 0
-              ? { facts: under("now", session.before) }
-              : {}),
-            bands: [
-              ...(error
-                ? under("note", [{ key: "error", note: { text: error, doubt: true } }])
-                : []),
-              ...(advice
-                ? under("note", [
-                    {
-                      key: "advice",
-                      note: {
-                        ...advice,
-                        ...(how ? { why: { href: how, label: W.how } } : {}),
-                      },
-                    },
-                  ])
-                : []),
-            ],
-          })}
-          factsLabel={W.row}
-        />
-        {finding && live && (
-          <Find
-            items={catalog}
-            label={
-              finding === "swap" && poi.swapping ? W.findSwap(poi.swapping.name) : W.find
+                  }
+                : null
             }
-            hour={new Date().getHours()}
-            autoFocus
-            onPick={async (c) => {
-              setFinding(null);
-              if (await poi.swapTo(c.id)) return;
-              if (await actions.add(session.id, c.id)) goTo(exercises.length);
+            onFinish={() => setEnding(true)}
+          />
+          <LiveChips
+            label={W.chips}
+            chips={liveChips(cube, exercises)}
+            lit={x ? partKey(x, at) : null}
+            pick={(k) => goTo(partIndex(k))}
+            add={{ label: W.add, onClick: openFind }}
+            onHold={(k) => {
+              goTo(partIndex(k));
+              setHeld(true);
+            }}
+            {...(held && x
+              ? {
+                  held: (
+                    <ActionRow
+                      actions={[
+                        ...restVerbs,
+                        ...chipVerbs({
+                          x,
+                          after,
+                          on: {
+                            later,
+                            skip: () => void skip(),
+                            swap,
+                            close: () => setHeld(false),
+                          },
+                        }),
+                      ]}
+                    />
+                  ),
+                }
+              : {})}
+          />
+          {finding && (
+            <Find
+              items={catalog}
+              label={
+                finding === "swap" && poi.swapping
+                  ? W.findSwap(poi.swapping.name)
+                  : W.find
+              }
+              hour={new Date().getHours()}
+              autoFocus
+              onPick={async (c) => {
+                setFinding(null);
+                if (await poi.swapTo(c.id)) return;
+                if (await actions.add(session.id, c.id)) goTo(exercises.length);
+              }}
+            />
+          )}
+          {error && <Banner text={error} />}
+          <GymCard
+            cube={cube}
+            at={at}
+            x={x}
+            exercises={exercises}
+            title={session.entry.title}
+            lit={lit}
+            rest={{ work: x ? restOf(x) : 90, warm: session.warmupRestS }}
+            onPick={(i) => {
+              const d = x?.done[i];
+              if (x && d && d.position !== again?.d.position) {
+                setRedo(null);
+                setFix({ entryId: x.entryId, position: d.position });
+              } else if (phase.kind !== "set") start();
+            }}
+          />
+        </section>
+        <LiveSteps
+          label={label || W.row}
+          hue={cube.parts[at]?.hue}
+          steps={foot}
+          {...(asked.length > 0
+            ? { ask: <FactRow facts={asked} label={asked[0]!.label} /> }
+            : {})}
+        >
+          <ClockKey
+            {...main}
+            {...(time ? { clock: time } : {})}
+            share={share}
+            {...(keyTone(phase, elapsed) ? { tone: keyTone(phase, elapsed)! } : {})}
+          />
+          {serieVerbs.length > 0 && <ActionRow actions={serieVerbs} />}
+        </LiveSteps>
+        {ending && (
+          <FinishSheet
+            exercises={exercises}
+            toAdd={session.toAdd}
+            routine={session.routine}
+            onSaveRoutine={() => actions.saveRoutine(session.id)}
+            minutes={minutes}
+            busy={busy}
+            onBack={() => setEnding(false)}
+            onFinish={async () => {
+              setBusy(true);
+              await actions.finish(session.id);
             }}
           />
         )}
-      </section>
-      <LiveFoot
-        label={W.row}
-        fam={session.entry.fam}
-        steps={shownSteps}
-        stepsLabel={label}
-      >
-        <ClockKey
-          {...main}
-          {...(live && time ? { clock: time } : {})}
-          share={live ? share : 1}
-          {...(live && keyTone(phase, elapsed) ? { tone: keyTone(phase, elapsed)! } : {})}
-        />
-        {asked.length > 0 && <FactRow facts={asked} label={asked[0]!.label} />}
-        <StepTiles label={W.rest} steps={rests} />
-        <ActionRow actions={verbs} />
-      </LiveFoot>
-      {ending && live && (
-        <FinishSheet
-          exercises={exercises}
-          toAdd={session.toAdd}
-          routine={session.routine}
-          onSaveRoutine={() => actions.saveRoutine(session.id)}
-          minutes={minutes}
-          busy={busy}
-          onBack={() => setEnding(false)}
-          onFinish={async () => {
-            setBusy(true);
-            await actions.finish(session.id);
-          }}
-        />
-      )}
-      <Confirm
-        open={removing}
-        question={W.removeAsk}
-        detail={W.removeDetail}
-        verb={W.remove}
-        busy={busy}
-        onCancel={() => setRemoving(false)}
-        onConfirm={async () => {
-          setBusy(true);
-          await actions.remove(session.id);
-        }}
-      />
+        {confirm}
+        {toast}
+      </main>
+    );
+  }
+
+  // the sessione over: its box, «Riprendi» at the foot
+  return (
+    <GymDone
+      entry={session.entry}
+      before={session.before}
+      toAdd={session.toAdd}
+      minutes={minutes}
+      count={W.countOf(adv.made, adv.total)}
+      cube={cube}
+      start={x ? partKey(x, at) : null}
+      mark={x && lit !== -1 ? { part: partKey(x, at), index: lit } : null}
+      onPick={(k) => goTo(partIndex(k))}
+      onSet={(part, i) => {
+        const e = exercises[partIndex(part)];
+        const d = e?.done[i];
+        if (e && d) setFix({ entryId: e.entryId, position: d.position });
+      }}
+      error={error}
+      main={main}
+      verbs={verbs}
+    >
+      {confirm}
       {toast}
-    </main>
+    </GymDone>
   );
 }

@@ -497,6 +497,7 @@ export function Voto({
   initialPick = null,
   initialView = "fan",
   list = false,
+  onShut,
 }: {
   data: CriteriaData;
   planned?: boolean;
@@ -513,6 +514,9 @@ export function Voto({
    * number with its wave, as tall as the list, and the criteria.
    */
   list?: boolean;
+  /** Shut by the caller, which draws its own shut form (the live head's voto tile, PAT-63):
+   * the voto's own shut tap calls it instead. */
+  onShut?: () => void;
 }) {
   const [open, setOpen] = useState(initialOpen);
   const [view, setView] = useState<"fan" | "bars">(initialView);
@@ -658,7 +662,7 @@ export function Voto({
               className="k-voto-numbtn"
               aria-expanded="true"
               aria-label={label + ": chiudi"}
-              onClick={() => setOpen(false)}
+              onClick={() => (onShut ? onShut() : setOpen(false))}
             >
               <NumberTile value={value} />
             </button>

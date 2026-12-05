@@ -72,6 +72,37 @@
   `gym-control.ts` `hourOf`; tests cite PAT-63, Q-363, Q-364. **Not yet:** «Sposta» (a reorder
   needs a write), a pausa chart in the empty foot of the cube (W-105 «più grafici… sulle pause»),
   the e1RM tile before the first working serie, warm-ups counted on the strip.
+- **PAT-63, the live screen, round K** [W-107…W-113, his «mi piace» on Q-373 (a), Q-370 (a) by
+  «yc», 5 Dec; photos `LIFEOS/review/2026-12-05/study/FK1-360.png`, `FK2-360.png`, `FK4-360.png`]:
+  replaces round 3's layout. **No box**: the whole screen (fixed, the nav hidden), four parts 6 px
+  apart. **The head**, 44 high: the row's own voto tile (the shut-row voto, his §234; 60 px, 48 at
+  ≤ 360), the strip («Pull · n di N», a segment per esercizio, the muscle of now and the time left),
+  «Finisci» as a tile; a tap on the voto takes it out of the head and opens it below, small (skyline
+  46 px), the card then keeping only the serie. **The esercizi's row**: the add at its head, each chip
+  its name over a mark per serie — a warm-up small, a done serie filled in its judged colour, one to
+  do a ring — on its muscle's colour, the lit one ringed, a skipped one faint and hatched; the row
+  fades at its edge; a chip held (½ s) shows its verbs in the row's place (Cambia · Salta · Dopo, the
+  ramp, the trash, Chiudi). **The card**, on the lit muscle's colour, two views a tap apart (two dots,
+  VIS-70): (1) the lit esercizio's serie as bars — done solid in its judged colour, to do outline +
+  hatch (VIS-22), the last time a grey bar beside (W-54 (4)) — with **the pausa before each as a
+  block**, judged too, the legend in three tiles, then the esercizio's time chart (VIS-115, Forza ·
+  Volume, 30 · 90 days); (2) the sessione in tiles (W-113): its scheda's sessions as stacked cells
+  (today live, ringed), the muscles' week (four rows: name · bar with its range and today's planned
+  hatched · «n+m»; never red while the week runs, FD-34), the esercizi's tonnage against the last
+  time. **The foot**: one-line tiles, − and + round at the ends, icon · number · word in the middle;
+  rip and kg on the muscle's colour, pausa and «in posizione» on the tile's; what is asked (RIR, how
+  he feels) takes the «in posizione» tile's place; the key 52 high under them, «Rifai» · «Togli» or
+  «Annulla» beside it only while they apply. **The judging rules** (Claude's, 5 Dec; undo: `gym-k.ts`
+  `JUDGE`): a serie against its plan (met · one short · more), a pausa against the planned one (±20 %
+  · ±40 % · more), a tonnage against the last time (as much · 90 % · less). — Built 5 Dec: kit
+  `LiveRun.tsx` (`LiveHead`, `LiveChips`, `LiveViews`, `LiveSerie`, `LiveKeys`, `LiveSteps`,
+  `BlockHead`, `StackCells`, `BandRows`, `PairTiles`), `hold-away.ts`, `StepEnds` `lead`/`word`,
+  `Voto` `onShut`; `GymK.tsx`, `gym-k.ts`, `GymDone.tsx` (the sessione over keeps its box: no round
+  drew it); `gym-row.tsx` gone (the chips replace it); tests cite PAT-63; gallery `#dal-vivo`. Seen on
+  the local app at 360 and 320 (`LIFEOS/review/2026-12-05/build/`). **Not yet:** the Voto line of the
+  time chart (needs each session's voto read on the page: reads), a short word per muscle (names cut
+  at 88 px), records as a mark on a bar, a «Pausa» line in the chart, what came before the session
+  (ATT-144) while live.
 - **TR-12** (Z5) after a warm-up set, before the first work set: his median (≥ 5), else **60 s**,
   within **60–120 s** [Q-353 (a); the studies used 60–120 s]; between exercises as today.
 - **TR-21, round 2** [Q-356 (a); Reynolds 2006, Mayhew 2008]: e1RM from serie of **1–10 reps**; a

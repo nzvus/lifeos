@@ -7,9 +7,7 @@
  */
 import { useEffect, useRef, type CSSProperties } from "react";
 import type { CubeHands, CubePart } from "./Cube";
-
-/** A press held this long is a hold, not a tap (Q-364 (a)). */
-const HOLD_MS = 500;
+import { useHoldAway } from "./hold-away";
 
 const hue = (h?: string) => (h ? " mu-" + h : "");
 
@@ -34,33 +32,7 @@ export function CubeKeys({
         key.offsetLeft - row.offsetLeft - (row.clientWidth - key.offsetWidth) / 2;
   }, [lit]);
   // a hold on a chip (a live activity): its verbs; the tap that ends it is not a pick
-  const hold = useRef<{ t: ReturnType<typeof setTimeout> | null; done: boolean }>({
-    t: null,
-    done: false,
-  });
-  const press = (k: string) => {
-    if (!live?.onHold) return;
-    hold.current.done = false;
-    hold.current.t = setTimeout(() => {
-      hold.current.done = true;
-      // the finger's lift would tap the verb now under it: that one click is swallowed (a
-      // listener on the document, since the cube may be drawn anew for the held part)
-      const swallow = (e: Event) => {
-        e.stopPropagation();
-        e.preventDefault();
-        hold.current.done = false;
-        document.removeEventListener("pointerdown", drop, true);
-      };
-      const drop = () => document.removeEventListener("click", swallow, true);
-      document.addEventListener("click", swallow, { capture: true, once: true });
-      document.addEventListener("pointerdown", drop, { capture: true, once: true });
-      live.onHold?.(k);
-    }, HOLD_MS);
-  };
-  const release = () => {
-    if (hold.current.t) clearTimeout(hold.current.t);
-    hold.current.t = null;
-  };
+  const hold = useHoldAway(live?.onHold);
   if (live?.held)
     return (
       <div className="k-hrow k-cubelegend held" role="group">
@@ -90,19 +62,11 @@ export function CubeKeys({
                 style: {
                   "--v": Math.round((live.shares[p.key] ?? 0) * 100) + "%",
                 } as CSSProperties,
-                onPointerDown: () => press(p.key),
-                onPointerUp: release,
-                onPointerLeave: release,
-                onPointerCancel: release,
-                onContextMenu: (e: { preventDefault: () => void }) => e.preventDefault(),
+                ...hold.on(p.key),
               }
             : {})}
           onClick={() => {
-            if (hold.current.done) {
-              hold.current.done = false;
-              return;
-            }
-            pick(p.key);
+            if (!hold.wasHeld()) pick(p.key);
           }}
         >
           <i aria-hidden="true" />

@@ -1,0 +1,170 @@
+import { describe, expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import {
+  BandRows,
+  LiveChips,
+  LiveHead,
+  LiveKeys,
+  LiveSerie,
+  LiveSteps,
+  LiveViews,
+  PairTiles,
+} from "./LiveRun";
+
+const noop = () => {};
+const score = {
+  value: 87,
+  parts: [{ name: "progressi", score: 40, weight: 40 }],
+  missing: [],
+};
+
+describe("LiveRun (PAT-63): the live screen of round K", () => {
+  it("the head: the row voto tile beside the strip, none without a voto", () => {
+    const html = renderToStaticMarkup(
+      <LiveHead score={score} votoLabel="Il voto: aprilo">
+        <i className="strip" />
+      </LiveHead>,
+    );
+    expect(html).toContain("k-livehead voto");
+    expect(html).toContain('aria-label="Il voto: aprilo"');
+    expect(html).toContain(">87<");
+    const bare = renderToStaticMarkup(
+      <LiveHead votoLabel="x">
+        <i />
+      </LiveHead>,
+    );
+    expect(bare).not.toContain("k-livevoto");
+  });
+
+  it("the chips: a mark per step — warm-up small, done in its judged colour, to do a ring; off faint", () => {
+    const html = renderToStaticMarkup(
+      <LiveChips
+        label="Gli esercizi"
+        lit="b"
+        pick={noop}
+        add={{ label: "Aggiungi", onClick: noop }}
+        chips={[
+          {
+            key: "a",
+            name: "Lat pulldown",
+            hue: "back",
+            marks: [{ warmup: true, done: true }, { done: "good" }, { done: "bad" }, {}],
+          },
+          { key: "b", name: "Pulley row", marks: [{}], off: true },
+        ]}
+      />,
+    );
+    expect(html).toContain('aria-label="Aggiungi"');
+    expect(html).toContain('class="w d"');
+    expect(html).toContain('class=" d j-good"');
+    expect(html).toContain('class=" d j-bad"');
+    expect(html).toMatch(/k-livechip off" aria-pressed="true"/);
+  });
+
+  it("a chip held: its verbs in the row's place", () => {
+    const html = renderToStaticMarkup(
+      <LiveChips label="x" lit={null} pick={noop} chips={[]} held={<b>Salta</b>} />,
+    );
+    expect(html).toContain("k-livechips held");
+    expect(html).toContain("<b>Salta</b>");
+  });
+
+  it("the serie: done solid and judged, to do hatched, the pausa before each a block (W-107 (8))", () => {
+    const html = renderToStaticMarkup(
+      <LiveSerie
+        label="Le serie"
+        lit={1}
+        bars={[
+          {
+            size: 0.8,
+            last: 0.7,
+            done: true,
+            judged: "fair",
+            top: "40",
+            foot: "11",
+            aria: "serie 1",
+          },
+          {
+            size: 0.8,
+            done: false,
+            gap: { size: 0.5, shown: "1,5′", done: false },
+            aria: "serie 2",
+          },
+        ]}
+      />,
+    );
+    expect(html).toContain('class="done j-fair"');
+    expect(html).toContain('class="last"');
+    expect(html).toContain('class="gap plan"');
+    expect(html).toContain("1,5′");
+    expect(html).toMatch(/class="bar lit"[^>]*aria-pressed="true"/);
+  });
+
+  it("the legend says fatto · previsto · l'ultima volta, each with its mark (W-54 (4))", () => {
+    const html = renderToStaticMarkup(
+      <LiveKeys done="fatto" plan="previsto" last="l'ultima volta" />,
+    );
+    expect(html).toContain("m plan");
+    expect(html).toContain("m last");
+    expect(html.match(/m done/g)).toHaveLength(3);
+  });
+
+  it("the views: two dots, a tap goes to the next (VIS-70)", () => {
+    const html = renderToStaticMarkup(
+      <LiveViews
+        label="Vista successiva"
+        views={[<p key="1">uno</p>, <p key="2">due</p>]}
+      />,
+    );
+    expect(html).toContain("k-livedots");
+    expect(html).toContain("uno");
+    expect(html).not.toContain("due");
+  });
+
+  it("the foot: icon, number and its word in one tile; what is asked a tile; the key under", () => {
+    const html = renderToStaticMarkup(
+      <LiveSteps
+        label="serie 3 di 3"
+        hue="back"
+        steps={[{ key: "reps", label: "rip", shown: "11", icon: "refresh", part: true }]}
+        ask={<i>RIR</i>}
+      >
+        <button type="button">Serie 3</button>
+      </LiveSteps>,
+    );
+    expect(html).toContain("k-livestep part");
+    expect(html).toContain("k-stepword");
+    expect(html).toContain("k-liveask");
+    expect(html).toContain("k-livekeyrow");
+  });
+
+  it("the second view in tiles: a range row with today's planned after it; a pair tile per thing", () => {
+    const rows = renderToStaticMarkup(
+      <BandRows
+        rows={[{ key: "d", name: "dorsali", value: 6, plan: 4, band: [10, 20], top: 21 }]}
+      />,
+    );
+    expect(rows).toContain('class="pl"');
+    expect(rows).toContain("<small>+4</small>");
+    // under its range while the week runs: never judged red (FD-34)
+    expect(rows).not.toContain("j-bad");
+    const tiles = renderToStaticMarkup(
+      <PairTiles
+        tiles={[
+          {
+            key: "a",
+            icon: { fam: "train" },
+            was: 1.4,
+            plan: 1.2,
+            done: 0.9,
+            judged: "bad",
+            shown: "0,9",
+            aria: "Pulley row: 0,9 t",
+          },
+        ]}
+      />,
+    );
+    expect(tiles).toContain('class="done j-bad"');
+    expect(tiles).toContain('class="was"');
+  });
+});
