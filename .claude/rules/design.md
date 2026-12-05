@@ -59,6 +59,9 @@ Where a line below disagrees with them, they win (the lines below are 14–20 No
    voto, border, height, icon) on every option, never a lookalike and never a bare copy; the
    proposal says which piece, and the round's photos are compared with its `/kit` gallery entry
    by `round-lib` (`piecesOff`: «one piece, two looks», never «known»; 4 Dec twice, W-94).
+   A piece to reuse is first looked up in `scripts/replaced.json` (the pieces a newer one
+   replaced; `scripts/replaced.mjs` in `npm run lint` fails on a new importer of one), and a
+   round that replaces a piece adds it there in the same commit (W-117, W-122, 5 Dec).
    «A better style» with no piece named = the look every box shares (`--vt`/`--vs`), named in
    the reply; a remark on one part never changes a part he did not name (W-46 round 2b, 2 Dec).
 5. A handoff or a pasted summary is not context: this file and the spec file touched are.
@@ -77,6 +80,9 @@ Where a line below disagrees with them, they win (the lines below are 14–20 No
    the later answer of his that decided it (1 Dec, twice: «hai buttato le cose dei round?»,
    «cose disallineate e senza tile… una differenza vera e propria»). What the build must reach
    and what it removes is its `Places:` line first (`change` skill, Apply; 2 Dec, W-47).
+   A count of what a screen shows (rows, keys, doors, pieces) is made on the screen: each
+   type's box opened in each state with `round-lib`, its rows diffed; a grep of the code (one
+   prop's callers, the links) is a second list, and the two are compared (W-139, W-122, 5 Dec).
 
 ## What lifeos is
 - One person's app to log and understand the day; everything is a voce in time, judged against

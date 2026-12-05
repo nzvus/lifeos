@@ -1,0 +1,78 @@
+{
+  "about": "Pieces a newer one replaced (W-122, RULES_LOG 5 Dec). `node scripts/replaced.mjs` (in `npm run lint`) fails when one gains an importer; the importers only shrink (`--save`). A round that replaces a piece adds it here in the same commit (design.md 4).",
+  "pieces": [
+    {
+      "piece": "EntrySheet",
+      "file": "src/features/day/EntrySheet.tsx",
+      "by": "the voce's box in place (Q-387 (a))",
+      "where": "everywhere",
+      "importers": [
+        "src/app/(app)/aggiungi/[kind]/actions.ts",
+        "src/app/(app)/aggiungi/[kind]/page.tsx",
+        "src/app/(app)/voce/[id]/actions.ts",
+        "src/app/(app)/voce/[id]/page.tsx"
+      ]
+    },
+    {
+      "piece": "Composer",
+      "file": "src/features/food/Composer.tsx",
+      "by": "the pasto's box in place (W-42)",
+      "where": "everywhere; the kit's Composer is not this one",
+      "importers": [
+        "src/app/(app)/[area]/[type]/[id]/recipe-actions.ts",
+        "src/app/(app)/[area]/[type]/[id]/recipe-forms.tsx",
+        "src/app/(app)/aggiungi/pasto/actions.ts",
+        "src/app/(app)/aggiungi/pasto/page.tsx",
+        "src/app/(app)/voce/[id]/actions.ts",
+        "src/app/(app)/voce/[id]/page.tsx"
+      ]
+    },
+    {
+      "piece": "ObjectForm",
+      "file": "packages/kit/src/ObjectForm.tsx",
+      "by": "a box edited in place (edit-engine, PAT-13)",
+      "where": "in a page; inside a Sheet it stays until the edit engine reaches it",
+      "importers": [
+        "src/features/gallery/Pieces.tsx",
+        "src/features/library/PantryActions.tsx",
+        "src/features/objects/NewObjectForm.tsx"
+      ]
+    },
+    {
+      "piece": "Find",
+      "file": "packages/kit/src/Find.tsx",
+      "by": "AddTile (PAT-109)",
+      "where": "every «+» and search of Oggi, the Elenco and the gym",
+      "importers": [
+        "packages/kit/src/Capture.tsx",
+        "packages/kit/src/Composer.tsx",
+        "packages/kit/src/MergeSheet.tsx",
+        "src/features/food/FoodSearch.tsx",
+        "src/features/gallery/Pieces.tsx",
+        "src/features/plan/BlockComposer.tsx",
+        "src/features/plan/CycleComposer.tsx"
+      ]
+    },
+    {
+      "piece": "FinishSheet",
+      "file": "src/features/training/FinishSheet.tsx",
+      "by": "the sessione's box, round K (PAT-106; W-129)",
+      "where": "everywhere",
+      "importers": ["src/features/training/Gym.tsx"]
+    },
+    {
+      "piece": "GymDone",
+      "file": "src/features/training/GymDone.tsx",
+      "by": "the sessione's box, round K (PAT-106; W-129)",
+      "where": "everywhere; with it go the gym's PlanBox and ActionRow, which stay current elsewhere",
+      "importers": ["src/features/training/Gym.tsx"]
+    },
+    {
+      "piece": "Capture",
+      "file": "packages/kit/src/Capture.tsx",
+      "by": "AddTile (PAT-109)",
+      "where": "everywhere",
+      "importers": ["src/features/gallery/Pieces.tsx"]
+    }
+  ]
+}
