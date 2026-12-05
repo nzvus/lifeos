@@ -242,11 +242,18 @@ export function piecesInPage() {
 export function piecesOff(screen, gallery) {
   const byKey = new Map();
   for (const g of gallery) byKey.set(g.key, [...(byKey.get(g.key) ?? []), g]);
+  const pieceNames = new Set(gallery.map((g) => g.key.split("|")[0]));
   const kind = (g) =>
     g === "image" ? "image" : /rgba\(0, 0, 0, 0\)/.test(g) ? "none" : "colour";
   const out = [];
   for (const s of screen) {
     const looks = byKey.get(s.key);
+    // a piece the gallery has nowhere is a new look (kit.md: every piece has an entry; RULES_LOG
+    // 5 Dec, W-107: a round of new tiles passed silent, nothing to compare them with)
+    if (!looks && !pieceNames.has(s.key.split("|")[0])) {
+      out.push(`not in the gallery: .${s.key.split("|")[0]} «${s.text}»`);
+      continue;
+    }
     if (!looks) continue;
     const gaps = looks.map((g) => [
       ...(Math.abs(g.h - s.h) > 1 ? [`height ${s.h} (gallery ${g.h})`] : []),

@@ -36,7 +36,10 @@ is open (the `pre-edit` hook blocks it otherwise).
    - `delta.md`: `## ADDED` / `## MODIFIED` / `## REMOVED`, each requirement with its ID
      (new IDs: next free number in its file) written WHEN / THEN; a MODIFIED one is rewritten
      whole, not as a diff; each row cites the ORCA cell (`OBJ-03`) or the zoom (`Z3`) it changes.
-   - the ORCA rows themselves, in `orca/` (schema: `orca/README.md`), each with its Source.
+   - the ORCA rows themselves, in `orca/` (schema: `orca/README.md`), each with its Source —
+     except `attributes.md` and `actions.md`: the code reads them and the view tests require them
+     equal to it, so their rows stay in `delta.md` until the slice that builds them moves them
+     (RULES_LOG 4 Dec: ATT-163…166 written unbuilt kept #481's `test` red three pushes).
    - `tasks.md`: numbered slices, each «tests citing IDs, docs touched».
 3. Move the item under «Done» in `changes/BACKLOG.md` (date, where it went) if it came from there. Decide per pattern, never per
    screen (PRD-50): a new pattern, type or word is his call (PRD-51), ask before building.

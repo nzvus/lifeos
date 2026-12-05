@@ -12,7 +12,7 @@
 //   await open(p, "/oggi/2026-11-30");            // goto + the page's own findings, untapped
 //   ...taps...
 //   await shoot(p, "A1-proteine-360");            // or shoot(p, name, { clip: locator })
-//   await done();
+//   await done({ answered: ["W-54"] });  // his open remarks on the touched files, each met
 // A finding the page already had at `open`, untapped, prints as «known», apart; only the new
 // ones (what the round's taps and changes added) count for the exit.
 // Needs the dev server (`npx next dev -p 3200`) and the local preview account.
@@ -21,6 +21,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { piecesInPage, piecesOff, siblingsInPage } from "./ui-measure.mjs";
+import { openRemarks, touched } from "./open-remarks.mjs";
 
 export const BASE = process.env.ROUND_BASE ?? "http://localhost:3200";
 // the gallery's pieces kept in a file (`GALLERY_JSON`): read from it when it is there, else read
@@ -114,14 +115,23 @@ export function round(scriptUrl, { band = 24 } = {}) {
     else await p.screenshot({ path });
     return path;
   }
-  async function done() {
+  /** `answered`: the IDs of his open remarks on the touched files the report says how it meets. */
+  async function done({ answered = [] } = {}) {
     await b?.close();
     console.log(
       found.length
         ? `${found.length} siblings findings: fix each, or name it with a pick (design.md 6)`
         : "siblings: none",
     );
-    if (found.length) process.exitCode = 1;
+    // his open remarks on the files this round touches (RULES_LOG 5 Dec, W-107: W-54 (4) left open)
+    const left = openRemarks(touched()).filter(([id]) => !answered.includes(id));
+    for (const [id, hit, head] of left)
+      console.log(`open remark ${id} (${hit}): ${head}`);
+    if (left.length)
+      console.log(
+        `${left.length} open remarks: meet each in the round, list it in done({ answered })`,
+      );
+    if (found.length || left.length) process.exitCode = 1;
   }
   return { page, open, shoot, done, found };
 }
