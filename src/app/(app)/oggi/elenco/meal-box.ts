@@ -18,6 +18,7 @@ import {
   mealTotals,
 } from "@/features/food/composer";
 import { lineEstimates } from "@/core/food/kinds";
+import { presetChoices } from "@/core/food/choices";
 import { linesScore } from "@/features/food/lines-score";
 import { MODEL_WORDS } from "@/features/progress/models";
 import { mealLimits, microsOf } from "@/features/day/nutrients";
@@ -38,7 +39,8 @@ export type MealRefs = {
 
 export function mealBox(
   recipe: RecipeChoice,
-  by: ReadonlyMap<string, FoodChoice>,
+  /** His choices; a riga with a preset is read as eaten after its stati (Q-410 (a)). */
+  choices: ReadonlyMap<string, FoodChoice>,
   refs: MealRefs,
 ): {
   data: NutrientsData;
@@ -46,6 +48,7 @@ export function mealBox(
   details: BoxDetails;
   parts: NonNullable<LibraryRow["meal"]>["parts"];
 } {
+  const by = presetChoices(recipe.parts, choices);
   const used = recipe.parts.flatMap((l) => {
     const f = by.get(l.key);
     return f ? [{ line: l, food: f }] : [];
@@ -123,7 +126,12 @@ export function estimatesOf(
   eaten = false,
 ): Record<string, string> | undefined {
   // one merge for every place (lineEstimates)
-  return lineEstimates({ itemId: f.foodId, productId: f.productId }, refs.estimates, eaten);
+  // a choice read after its preset stati carries them as a day's riga does (Q-410 (a))
+  return lineEstimates(
+    { itemId: f.foodId, productId: f.productId, values: f.per100 },
+    refs.estimates,
+    eaten,
+  );
 }
 
 /** The kit's macro keys → the catalog's («fiber» is «fibre» there). */

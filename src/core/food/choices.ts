@@ -20,6 +20,7 @@ import { PRICE_FIELD } from "./cost";
 import { asWeighed, EDIBLE_FIELD } from "./edible";
 import { FIBRE_TYPES, KIND_FIELDS, lineEstimates } from "./kinds";
 import {
+  eatenWith,
   ownFactorOf,
   presetStati,
   RS_OWN,
@@ -477,6 +478,35 @@ export function statiCibo(
     start: startFromName(cibo?.name ?? c.name) ?? "crudo",
     own: cibo?.own,
   };
+}
+
+/**
+ * A pasto's choices as its righe are eaten (pure; Q-410 (a): «the pasto's voto and values in the
+ * Elenco read after them»): each part with a preset reads its choice per 100 g as eaten after its
+ * stati — the share inside, so no parte edibile left to apply, each stato a number as on a day's
+ * riga (`lineEstimates` then reads its micros after them). The other choices as they are; a
+ * preset the chain no longer allows is left out, as when the pasto is logged. Totals = parts.
+ */
+export function presetChoices(
+  parts: RecipeChoice["parts"],
+  by: ReadonlyMap<string, FoodChoice>,
+): ReadonlyMap<string, FoodChoice> {
+  if (!parts.some((p) => p.stati)) return by;
+  const out = new Map(by);
+  for (const p of parts) {
+    const c = by.get(p.key);
+    if (!p.stati || !c) continue;
+    const eaten = eatenWith(
+      c.per100,
+      statiCibo(c, c.foodId ? by.get(c.foodId) : undefined),
+      p.stati,
+    );
+    if (!eaten) continue;
+    const { edible: _share, ...rest } = c;
+    void _share;
+    out.set(p.key, { ...rest, per100: eaten });
+  }
+  return out;
 }
 
 /** Pure: the recipes whose name holds every word typed, most used first; none typed, the most used. */
