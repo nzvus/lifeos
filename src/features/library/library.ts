@@ -47,6 +47,8 @@ export type Product = {
   values: Record<string, number>;
   /** Its voto per 100 kcal, when the list is judged: which marca shows first (§130). */
   voto?: number;
+  /** Its voto drawn, on the pasti's shelf: its tile under a pasto's riga (W-146). */
+  score?: BoxEntry["score"];
   /** Its own usual quantity (PAT-107); his own value is the cibo's. */
   usual?: LibraryRow["usual"];
 };
@@ -161,6 +163,8 @@ export type LibraryRow = {
   usual?: { value: number; set: boolean; roles: { role: MealRole; value: number }[] };
   /** A cibo's marche, most used first: listed in its open box (his 20 Nov, §129). */
   products?: Product[];
+  /** A cibo's own voto drawn, on the pasti's shelf: «Nessuna marca»'s tile (W-146). */
+  choiceScore?: BoxEntry["score"];
   /** A cibo: shut, its strip per 100 g (his §236); open, `FoodView`, read then (W-10). */
   food?: { strip: { w: number; c: string }[] };
   /** He hardly uses it (MOD-20, Q-300 (a)): under «Disusati», found by its name. */

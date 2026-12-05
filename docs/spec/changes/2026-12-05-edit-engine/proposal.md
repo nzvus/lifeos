@@ -356,3 +356,23 @@ places (the two copies go); (2) the Elenco's tiles carry each marca's voto and �
 leftover); (3) the row of choices fills its width, each tile growing by its share, still one sideways row when they
 do not fit. **Open, not in this slice:** Q-410 (where a preset stato lives) and W-147 (the stato's square tile: a
 round first).
+
+## Slice 5 built: one builder, the Elenco's voti, the row filled (5 Dec night; `LIFEOS/review/2026-12-05/same/`: `same.mjs`, `measures-360.txt`, `measures-320.txt`, `measures-390.txt`)
+**Built:** `features/box/marca-choice.ts` (`marcaOptions`, `marcaSorts`, `marcaPick`, `marcaOf`, its test) — the day's riga
+(`EntryRow` `brandChoice`) and a saved pasto's (`MealIngredients` `brandChoice`) read it; their two copies are gone, so
+the Elenco has the day's order too (by voto). On the pasti's shelf `readLibrary` judges each choice of the cibi some
+pasto holds (`inMeals`, `lineScore`: no new read of the database — the refs are already there for the righe's own
+voti) and sends `choiceScore` and each marca's `score`. kit.css: `.k-choices` tiles `flex: 1 0 auto`.
+**Measured:** at 360 and 320, the Elenco's «Merluzzo al sugo…» Carote — three tiles, each with voto 70; its «Preworkout»
+Latte — «1 l · Lidl 1,59 € · 1,59 €/l» 62 and «Nessuna marca» 62, the same tiles and sizes as Oggi's (171 and 141 px,
+28 high). The fill: at 390 the Elenco's Latte row is 324 px and the two tiles take all of it (175 + 4 + 145, 0 px
+free; 171 + 141 before). Kit gallery photos: unchanged (6 passed, none rewritten).
+**Critic pass:** (1) at 360 — his phone — two tiles with their voto cells are 316 px in a row of 294 (Oggi 266): the
+row scrolls 22 px (Oggi 50) and the last voto is cut; so on his phone the fill rarely shows, the tiles being wider
+than the row. It is the look he approved on Oggi (round 2, C2); what shrinks a choice's tile is W-147's round (the
+squares), not a patch here. (2) Carote's two «marca non indicata» tiles are 220 px each: three tiles scroll 295 px —
+the same round. (3) `round-lib`: «2 looks in one row» on each photo — the tile on, the muted «Nessuna marca», the
+voto cell: the approved pieces, as in Q-409's build. (4) the pasti's shelf sends more (a voto with its parts for each
+choice of a cibo in a pasto); its weight not measured — to measure with W-10. (5) a riga's stati in the Elenco: not
+here, Q-410.
+

@@ -8,7 +8,14 @@
  * of the cibi; a pick adds 100 g.
  */
 import { useState } from "react";
-import { brandTint, F, IngredientTable, type IngredientRow } from "@lifeos/kit";
+import { F, IngredientTable, type IngredientRow } from "@lifeos/kit";
+import {
+  marcaOf,
+  marcaOptions,
+  marcaPick,
+  marcaSorts,
+  type MarcaChoices,
+} from "@/features/box/marca-choice";
 import { LineAddRead, type ReadLines } from "@/features/add/LineAdd";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food } from "@/i18n/food";
@@ -77,15 +84,7 @@ export function MealIngredients({
   /** The cibi «+» offers, read when it opens (`LineAdd`, PAT-109); none: no «+». */
   readCibi?: ReadLines | undefined;
   /** Each cibo's marche by its id, for a line's marca held (his §311, Q-51 (a)). */
-  brandsOf?: ReadonlyMap<
-    string,
-    readonly {
-      id: string;
-      name: string;
-      /** Each confezione, with its price in cents and its size when known (W-146). */
-      packs?: readonly { id: string; name: string; cents?: number; size?: number }[];
-    }[]
-  >;
+  brandsOf?: ReadonlyMap<string, MarcaChoices>;
   server: NonNullable<VerbServer["kin"]>;
 }) {
   const [adding, setAdding] = useState(false);
@@ -144,57 +143,23 @@ export function MealIngredients({
   // its own line on another of its cibo's marche, or none; a parent's line changes in the parent
   function brandChoice(l: Line): Partial<IngredientRow> {
     const [cibo, product] = l.f.key.split(":") as [string, string | undefined];
-    const ms = brandsOf?.get(cibo) ?? [];
+    const b = brandsOf?.get(cibo);
     const brand = server.brand;
-    if (!brand || ms.length === 0 || l.parents.length > 0) return {};
-    // «confezione · marca» (the size first, as on the day: Q-292 (a)), as «product|format»
-    const pick = (p: string | null, f: string | null) => (p ?? "") + "|" + (f ?? "");
+    if (!brand || !b || b.marche.length === 0 || l.parents.length > 0) return {};
     const was = l.f.pack?.id ?? null;
-    const value = pick(product ?? null, was);
-    // the day's own tiles (Q-409 (c): one look in both places): each marca's colour by the order
-    // of the marche's ids, a lighter shade per confezione; a bare marca only where it is this
-    // riga's own; «Nessuna marca» last, muted
-    const order = ms.map((m) => m.id).sort();
-    const options = [
-      ...ms.flatMap((m) => [
-        ...[
-          {
-            value: pick(m.id, null),
-            label: m.name,
-            tint: brandTint(order.indexOf(m.id)),
-          },
-        ].filter((o) => o.value === value),
-        ...(m.packs ?? []).map((k) => {
-          // its price and € a kg (or a l), as its tile on the day (Q-292 (a))
-          const sub = [
-            ...(k.cents ? [F.num(k.cents / 100, "€")] : []),
-            ...(k.cents && k.size
-              ? [
-                  F.num((k.cents * 10) / k.size, "€") +
-                    "/" +
-                    (l.f.unit === "ml" ? "l" : "kg"),
-                ]
-              : []),
-          ].join(" · ");
-          return {
-            value: pick(m.id, k.id),
-            label: k.name + " · " + m.name,
-            tint: brandTint(order.indexOf(m.id), "confezione"),
-            ...(sub ? { sub } : {}),
-          };
-        }),
-      ]),
-      { value: pick(null, null), label: w.noBrand, tint: "var(--muted)" },
-    ];
+    const value = marcaPick(product ?? null, was);
+    // the day's own tiles, by the day's own builder (W-146: one code in both places)
+    const options = marcaOptions(b, value, l.f.unit);
     return {
       meta: options.find((o) => o.value === value)?.label ?? w.noBrand,
       metaChoose: {
         label: w.brand(l.f.name),
         value,
         options,
+        sorts: marcaSorts(),
         save: async (v) => {
-          const [p, f] = v.split("|");
-          if (!(await brand(id, l.f.key, p || null, f || null))) return food.brands.gone;
+          const { product: p, pack: f } = marcaOf(v);
+          if (!(await brand(id, l.f.key, p, f))) return food.brands.gone;
           // «Annulla»: the line, now under the new marca and pack, goes back to the old ones
           said?.(() => void brand(id, p ? cibo + ":" + p : cibo, product ?? null, was));
           return null;
