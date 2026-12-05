@@ -17,6 +17,36 @@ import { food } from "@/i18n/food";
 
 const W = add.inPlace;
 
+/**
+ * The riga's own cells (Q-291 (a), Q-272 (a)): name · what a tap adds · voto, as the riga it
+ * becomes — no box in the box. Also a pasto offered as a genitore inside a pasto's box (Q-380 (a)).
+ */
+export function LineCells({
+  name,
+  value,
+  score,
+}: {
+  name: string;
+  value?: string | null | undefined;
+  score?: BoxEntry["score"] | undefined;
+}) {
+  return (
+    <span className="k-itable voted" role="table">
+      <span className="k-irow" role="row">
+        <span className="k-iname" role="cell">
+          <span className="k-clip">{name}</span>
+        </span>
+        <span className="k-iqty" role="cell">
+          <span className="k-iamount fixed">{value ?? ""}</span>
+        </span>
+        <span className="k-ivoto" role="cell">
+          {score && <RowVoto score={score} />}
+        </span>
+      </span>
+    </span>
+  );
+}
+
 export type LineCibo = Pick<
   Thing,
   "key" | "id" | "name" | "type" | "uses" | "disused"
@@ -56,23 +86,7 @@ export function LineAdd({
         ...disusedChips(t),
         ...thingFacts(t, at),
         thing: t,
-        node: (
-          // the riga's own cells (Q-291 (a), Q-272 (a)): name · what a tap adds · voto, as the
-          // riga it becomes — no box in the box
-          <span className="k-itable voted" role="table">
-            <span className="k-irow" role="row">
-              <span className="k-iname" role="cell">
-                <span className="k-clip">{t.name}</span>
-              </span>
-              <span className="k-iqty" role="cell">
-                <span className="k-iamount fixed">{t.entry.value ?? ""}</span>
-              </span>
-              <span className="k-ivoto" role="cell">
-                {t.entry.score && <RowVoto score={t.entry.score} />}
-              </span>
-            </span>
-          </span>
-        ),
+        node: <LineCells name={t.name} value={t.entry.value} score={t.entry.score} />,
       }))}
       types={LINE_TYPES.filter((k) => cibi.some((t) => t.type === k)).map((k) => ({
         key: k,

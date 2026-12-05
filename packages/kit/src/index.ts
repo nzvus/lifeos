@@ -49,6 +49,7 @@ export { InfoTile, type InfoTileData } from "./InfoTile";
 export { AboutTile, AboutWords, useAbout, type AboutText } from "./About";
 export { ListHead } from "./ListHead";
 export { AddTile, addResults, type AddResult } from "./AddTile";
+export { MergeInPlace } from "./MergeInPlace";
 export { KinRows, type KinChip, type KinWords } from "./KinRows";
 export { IngredientTable, shareBackground, type IngredientRow } from "./IngredientTable";
 export { Verdict } from "./Verdict";

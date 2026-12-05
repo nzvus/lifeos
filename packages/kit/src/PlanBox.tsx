@@ -124,6 +124,8 @@ export type PlanAction = { key: string; label: string } & (
        */
       // «log» the pasto salvato's «Registra», logged in place (PAT-60), the same icon as its link was
       icon?: "merge" | "done" | "log";
+      /** What it opens in place, under the row, while on (PAT-100, rule 05: no pop-up; Q-381 (a)). */
+      opened?: ReactNode;
     }
   | {
       href: string;
@@ -159,61 +161,65 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
     ...actions.filter(danger),
     ...actions.filter(page),
   ];
+  const opened = actions.find((a) => "opened" in a && a.opened);
   return (
-    <div className="k-hrow k-actrow" role="group" aria-label={WORDS.actions}>
-      {ordered.map((a) =>
-        "step" in a ? (
-          <StepTile key={a.key} a={a} />
-        ) : "href" in a && a.icon ? (
-          <a
-            key={a.key}
-            className={"k-btn act icon " + a.icon}
-            href={a.href}
-            aria-label={a.label}
-          >
-            <Glyph of={{ ui: a.icon }} decorative />
-          </a>
-        ) : "href" in a ? (
-          <a key={a.key} className="k-btn act" href={a.href}>
-            {a.label}
-          </a>
-        ) : "onClick" in a && a.icon ? (
-          <button
-            key={a.key}
-            type="button"
-            className={"k-btn act icon " + a.icon + (a.pressed ? " on" : "")}
-            aria-label={a.aria ?? a.label}
-            {...(a.pressed === undefined ? {} : { "aria-pressed": a.pressed })}
-            title={a.label}
-            onClick={a.onClick}
-          >
-            <Glyph of={{ ui: a.icon }} decorative />
-          </button>
-        ) : a.danger ? (
-          <button
-            key={a.key}
-            type="button"
-            className="k-btn act icon danger"
-            aria-label={a.aria ?? a.label}
-            title={a.label}
-            onClick={a.onClick}
-          >
-            <Glyph of={{ ui: a.danger }} decorative />
-          </button>
-        ) : (
-          <button
-            key={a.key}
-            type="button"
-            className={a.pressed === undefined ? "k-btn act" : "k-chip"}
-            {...(a.pressed === undefined ? {} : { "aria-pressed": a.pressed })}
-            {...(a.aria ? { "aria-label": a.aria } : {})}
-            onClick={a.onClick}
-          >
-            {a.label}
-          </button>
-        ),
-      )}
-    </div>
+    <>
+      <div className="k-hrow k-actrow" role="group" aria-label={WORDS.actions}>
+        {ordered.map((a) =>
+          "step" in a ? (
+            <StepTile key={a.key} a={a} />
+          ) : "href" in a && a.icon ? (
+            <a
+              key={a.key}
+              className={"k-btn act icon " + a.icon}
+              href={a.href}
+              aria-label={a.label}
+            >
+              <Glyph of={{ ui: a.icon }} decorative />
+            </a>
+          ) : "href" in a ? (
+            <a key={a.key} className="k-btn act" href={a.href}>
+              {a.label}
+            </a>
+          ) : "onClick" in a && a.icon ? (
+            <button
+              key={a.key}
+              type="button"
+              className={"k-btn act icon " + a.icon + (a.pressed ? " on" : "")}
+              aria-label={a.aria ?? a.label}
+              {...(a.pressed === undefined ? {} : { "aria-pressed": a.pressed })}
+              title={a.label}
+              onClick={a.onClick}
+            >
+              <Glyph of={{ ui: a.icon }} decorative />
+            </button>
+          ) : a.danger ? (
+            <button
+              key={a.key}
+              type="button"
+              className="k-btn act icon danger"
+              aria-label={a.aria ?? a.label}
+              title={a.label}
+              onClick={a.onClick}
+            >
+              <Glyph of={{ ui: a.danger }} decorative />
+            </button>
+          ) : (
+            <button
+              key={a.key}
+              type="button"
+              className={a.pressed === undefined ? "k-btn act" : "k-chip"}
+              {...(a.pressed === undefined ? {} : { "aria-pressed": a.pressed })}
+              {...(a.aria ? { "aria-label": a.aria } : {})}
+              onClick={a.onClick}
+            >
+              {a.label}
+            </button>
+          ),
+        )}
+      </div>
+      {opened && "opened" in opened && opened.opened}
+    </>
   );
 }
 

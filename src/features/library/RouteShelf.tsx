@@ -9,7 +9,8 @@ import { markedBy, thingMark } from "@/core/catalog/disused";
 import { catalogType } from "@/core/kinds/catalog";
 import { common } from "@/i18n/common";
 import { pageVerbs } from "@/features/objects/present";
-import { RoutePlanBox, type RouteRow } from "./route-box";
+import { ShutBox } from "@lifeos/kit";
+import { RoutePlanBox, routeEntry, type RouteRow } from "./route-box";
 import { ShelfList } from "./ShelfList";
 
 const TYPE = catalogType("route")!;
@@ -53,8 +54,17 @@ export function RouteShelf({
                   title: r.name,
                   newHref: NEW,
                   typeName: TYPE.name,
+                  // each its closed box (Q-381 (a), PAT-109)
                   others: routes.flatMap((o) =>
-                    o.id === r.id ? [] : [{ id: o.id, name: o.name }],
+                    o.id === r.id
+                      ? []
+                      : [
+                          {
+                            id: o.id,
+                            name: o.name,
+                            node: <ShutBox entry={routeEntry(o)} />,
+                          },
+                        ],
                   ),
                 },
                 // no «Parti da…»: the old page starts empty whatever it is given (step 5)

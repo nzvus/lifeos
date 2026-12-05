@@ -4,13 +4,14 @@
  * told apart by colour (VIS-06: they scroll, never wrap). Each row starts with its «+» and the
  * row's icon, as small as a chip; a row with no chips is that button alone, square, the row's full
  * width, its words written. A chip has two zones: its multiplier (a bare number) opens in place
- * into − k + (PAT-13), its name goes to that thing. «+» on the parents' row opens a search in a
- * small fixed window under the rows, its results scrolling inside; on the children's it makes one. The kit knows no type (PAT-81): words and callbacks come from the caller.
+ * into − k + (PAT-13), its name goes to that thing. «+» on the parents' row opens the add tile
+ * (PAT-109) under the rows, each result the caller's own row (Q-380 (a)), scrolling inside; on the children's it makes one. The kit knows no type (PAT-81): words and callbacks come from the caller.
  */
 import { useState } from "react";
-import { Find, type FindItem } from "./Find";
+import { AddTile, type AddResult } from "./AddTile";
 import { Glyph } from "./Glyph";
 import { StepEnds } from "./Stepper";
+import { WORDS } from "./words";
 
 export type KinChip = {
   key: string;
@@ -47,7 +48,6 @@ export function KinRows({
   parents,
   children,
   candidates,
-  hour,
   onAddParent,
   onAddChild,
   words,
@@ -55,9 +55,8 @@ export function KinRows({
   words: KinWords;
   parents: KinChip[];
   children: KinChip[];
-  /** What a «+ genitore» search offers. */
-  candidates: readonly FindItem[];
-  hour: number;
+  /** What «+ genitore» offers, in the caller's order, each drawn by the caller (`node`). */
+  candidates: readonly AddResult[];
   onAddParent?: (id: string) => void;
   /** A child is a new copy of this thing: no search, one tap. */
   onAddChild?: () => void;
@@ -153,15 +152,19 @@ export function KinRows({
       {row("parents", parents, onAddParent ? () => setFinding((f) => !f) : undefined)}
       {finding && onAddParent && (
         <div className="k-kinfind">
-          <Find
-            items={candidates}
-            label={words.find}
-            hour={hour}
-            all
-            autoFocus
+          <AddTile
+            results={candidates}
             onPick={(x) => {
               setFinding(false);
               onAddParent(x.id);
+            }}
+            onClose={() => setFinding(false)}
+            words={{
+              add: words.parents.add,
+              search: words.find,
+              name: words.find,
+              close: WORDS.close,
+              none: WORDS.noMatch,
             }}
           />
         </div>

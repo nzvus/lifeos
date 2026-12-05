@@ -57,7 +57,12 @@
   forgiven from four letters on) over the type's declared `search` fields (MOD-66) — the Elenco's
   too. With nothing typed it shows the collection in its preset's order. «Di solito a quest'ora» is
   «Adesso»: preferiti, then the days he logged it within ± 90 minutes of now, then the days at all,
-  then the name (MOD-51's replay). Kit: `Find` becomes `Collection` (PAT-110).
+  then the name (MOD-51's replay). Kit: `Find` becomes `Collection` (PAT-110). **Sweep A (W-117 «va
+  uniformato tutto», tasks 6b, 5 Dec):** every search a person sees on a current page is `AddTile`'s
+  (PAT-109), its results the caller's own rows or closed boxes; `Find` stays the matcher (`find.ts`)
+  and its rows live only on the obsolete pages (PRD-55: `Composer`, `FoodSearch`, `BlockComposer`,
+  `CycleComposer`, the object page's `MergeSheet`), going with each when it is redone. Built:
+  `LineAdd` (a pasto's righe, Oggi and the Elenco), `KinRows` (Q-380 (a)), `MergeInPlace` (Q-381 (a)).
 - **PAT-42** (Z3) Sort is the type's declared keys as chips on the collection's one band (PAT-110),
   after its filter chips, never a drop-down, no «Ordina per» tile; a tap on the key that is on turns
   its way (↓ ↑); a row with no value for the key is last. Every listed type has «Uso», every judged

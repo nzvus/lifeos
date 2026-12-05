@@ -15,7 +15,7 @@ describe("KinRows (PAT-103: parents and children, «+» first, the multiplier be
     const html = renderToStaticMarkup(
       <KinRows
         words={words}
-        hour={12}
+
         candidates={[]}
         parents={[
           {
@@ -48,7 +48,7 @@ describe("KinRows (PAT-103: parents and children, «+» first, the multiplier be
     const html = renderToStaticMarkup(
       <KinRows
         words={words}
-        hour={12}
+
         candidates={[]}
         parents={[]}
         children={[{ key: "c", name: "Figlio", k: "1" }]}
@@ -62,7 +62,7 @@ describe("KinRows (PAT-103: parents and children, «+» first, the multiplier be
 
   it("without a way to add, an empty row has no «+»", () => {
     const html = renderToStaticMarkup(
-      <KinRows words={words} hour={12} candidates={[]} parents={[]} children={[]} />,
+      <KinRows words={words} candidates={[]} parents={[]} children={[]} />,
     );
     expect(html).not.toContain("Aggiungi");
   });
@@ -73,7 +73,7 @@ describe("KinRows parents' tones (PAT-103, his §180): each parent's tile in its
     const html = renderToStaticMarkup(
       <KinRows
         words={words}
-        hour={12}
+
         candidates={[]}
         parents={[
           { key: "a", name: "A", k: "1" },

@@ -44,7 +44,7 @@
    The rest: every place swapped (`Find`, `AddTile`'s inside, the Elenco's head, `KinRows`, `MergeSheet`,
    the composers, the gym's add); the 7 `<select>` (PAT-111); kept picks (`lists.<place>`); the dead copies deleted; Q-267 (a)'s
    sideways cap and `.k-xorpanel`; the lint rule and its baseline.
-6b. [ ] *(places 1–2 built 5 Dec, branch `add-sweep`: `LineAdd`, `lineCibi`, `readJudgeRefs`; 3 waits for Q-380, 4 for Q-381)* **Sweep A, plan (5 Dec; W-117 «va uniformato tutto», PAT-109, delta «PAT-41, to change»).**
+6b. [ ] *(places 1–4 built 5 Dec on #484: `LineAdd`, `lineCibi`, `readJudgeRefs`, `KinRows` (Q-380 (a)), `MergeInPlace` (Q-381 (a)); `Capture` parked with PAT-10; waits for his look at the photos)* **Sweep A, plan (5 Dec; W-117 «va uniformato tutto», PAT-109, delta «PAT-41, to change»).**
    **Places:** of the 10 `<Find>` places, 4 are on current pages (PRD-55: Oggi, Elenco) and are swapped
    to `AddTile`: (1) `MealIngredients` — a pasto's righe in the Elenco: results the riga's own cells,
    the same node Oggi's `EntryRow` draws (Q-291 (a), Q-272 (a)), lifted into one shared piece, not
