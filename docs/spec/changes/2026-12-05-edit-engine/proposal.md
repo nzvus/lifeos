@@ -183,3 +183,16 @@ porzioni; photographed on a local sessione made for it when its slice is built, 
 drawn square over the voto chip; (3) fixed: the dock's count tile took the chip's «on» look; (4) the held
 name's text starts at the field's edge, its first letter cut at 320 — today's own, fixed at the build by the
 field's padding; (5) a tile whose width was not locked shrank 86 → 52 px with «↺» — the build locks it (R1).
+
+## Step 4a, his W-136 on the second sheet (5 Dec; `families2/third.mjs`, `probe3.mjs`, `measures-c-*.txt`)
+His words whole: BACKLOG W-136. (1) **«↺» in the tile's lower left corner** — drawn as Q-394 (c) on the Cipolla
+(«Di solito · tuo», NOVA): tiles 40 px high with and without it, the mark ends 14 px from the left, the
+narrowest value starts at 21; its quarter of a 48 px tile is 24 × 20 (PRD-12 asks 44; he accepts it). It is at
+rest, so it is also VIS-86's «edited by him» mark. Claude's pick moves from (a) to (c). (2) **The pencil key
+refused** («fuorviante»). His way — a tap on the name changes it, a tap on the icon goes to the Elenco — met
+what the head is today: in the Elenco an open box's head is the name alone and its tap closes the box; on the
+day a pasto's open name is already the Elenco's link (PAT-104). Asked back as Q-395 (a) the hold for the name
+alone · (c) his, with a place to close. (3) **Preferiti:** a rule today (the star), no act on the icon; his
+own choice per thing is W-80 (food-data task 3c, not built) — as a tile of at most three states, tapped
+(W-124), never a pop-up (rule 05).
+
