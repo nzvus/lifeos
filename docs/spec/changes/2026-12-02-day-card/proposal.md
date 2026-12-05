@@ -383,3 +383,23 @@ toast «Fatto»; 3 in «Orari» Push's own icon tile is empty today (not this ro
 none at 360 and 320.
 **Stop:** his pick on Q-396 and Q-397; then the delta (PAT-15, VIS-22, VIS-60 rewritten), the
 build with its `Places:` line.
+
+## 13. His 5 Dec answer on §12 and the «tile fantasma» (W-138) — the second sheet
+His words: BACKLOG W-138 (verbatim, whole). **Answered:** Q-396 — compact (b) the ring on the bar
+and (c) the slide, both; «Orari» as drawn; (a) «Sotto l'ora» **Refused 5 Dec**.
+**Premises checked** (the kit `Box`'s `acts`, every caller opened): eight keys come and go with a
+box's state, all in `Box.tsx` `.k-acts` (32 px + its gap) — `entry-acts.ts`: the previsto's origin,
+«Fatto», «Salta», «Inizia», «Riprendi», «Ripristina», «Ripeti nel Piano»; `WaterRow.tsx`: its step
+keys while `busy`. `ThisTime.tsx`'s one key is always there (not a ghost).
+**The sheet** (`LIFEOS/review/2026-12-05/tick/index2.html`, `sheet2.mjs`, 360 and 320, siblings
+none): the ring's mark says what its tap does — ✓ fatto, ▶ «Inizia»/«Riprendi»; the slide to the
+right does the same; no keys row on a previsto (78 → 46, 88 → 56, 78 → 46 px). Q-397 (zones, with
+the ring: hour 36 × 28, ring 36 × 18 on a one-line box), **Q-398** (the play: in the ring, or by
+the minutes — the tile 77 → 97 px), **Q-399** (the rule for all eight ghost keys, or only the
+four drawn): whole in BACKLOG W-137, W-138.
+**Critic pass:** 1 the ring's zone is 18 px high — the slide is the comfortable way, said on the
+sheet; 2 ▶ and ✓ are marks without a word — the rail button's label and the toast say it; 3 a
+sessione marked fatto without the gym has no key under (a) — its open box's ✓ key stays for
+that (not drawn: named for the third sheet); 4 the slide is invisible — the ring is its visible
+twin; 5 four ghost keys not drawn — Q-399.
+**Stop:** his word on Q-397, Q-398, Q-399; then the delta and the build.
