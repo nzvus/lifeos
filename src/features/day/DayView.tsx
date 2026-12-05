@@ -547,7 +547,10 @@ export function DayView({
       const role = mealRoleAt(mid % 1440, clock.roleBounds);
       return {
         what: clock.roles.includes(role) ? "+ aggiungi" : "+ " + MEAL_ROLE_WORDS[role],
-        panel: <AddThings {...add} rankAt={mid % 1440} at={mid} />,
+        // its «×» shuts the row's add whole: no «+» tile left under «+ aggiungi» (W-140)
+        panel: (shut: () => void) => (
+          <AddThings {...add} rankAt={mid % 1440} at={mid} onShut={shut} />
+        ),
       };
     });
   const chips = offered.fam.length + offered.status.length > 0;

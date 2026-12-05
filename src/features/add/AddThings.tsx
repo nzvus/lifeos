@@ -39,6 +39,7 @@ export function AddThings({
   at,
   acts,
   onClose,
+  onShut,
   onPicked,
 }: {
   things: readonly AddThing[];
@@ -51,6 +52,8 @@ export function AddThings({
   at: number | null;
   acts: AddPick;
   onClose?: () => void;
+  /** Its own «×» shut it: the row that opened it takes it away (W-140). */
+  onShut?: () => void;
   /** A pick logged: the dock's add sinks to its search row (his W-119, Q-382 (a)). */
   onPicked?: () => void;
 }) {
@@ -142,6 +145,7 @@ export function AddThings({
           none: W.inPlace.none,
         }}
         {...(onClose ? { onClose } : { defaultOpen: true })}
+        {...(onShut ? { onShut } : {})}
       />
       {pending ? null : own.toast}
     </>
