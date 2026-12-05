@@ -127,6 +127,8 @@ export const BUILTIN_KINDS: readonly KindInput[] = [
     fields: [
       { key: "position", type: "integer", min: 0 },
       { key: "restS", type: "duration", unit: "s", min: 0 },
+      // the serie he set for today, when not the proposed ones (Q-379 (a)); the voto counts them
+      { key: "sets", type: "integer", min: 1, max: 10 },
     ],
   },
   // A trip along a route of the library (dossiers/movement.md, slice 1): on foot, by bike or

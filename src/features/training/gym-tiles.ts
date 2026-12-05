@@ -2,12 +2,14 @@
  * Palestra's tiles asked in the foot (PAT-63, W-116): step tiles like the serie's own — icon, − and
  * +, «—» until said; a tap says what it is, a hold types it. The saves are the caller's (`Gym.tsx`).
  */
+import { useState } from "react";
 import type { DockStepTile } from "@lifeos/kit";
 import { training } from "@/i18n/training";
 import type { SetInput } from "@/core/training/write";
 import type { DoneSet, GymExercise } from "./Gym";
 import { asInput } from "./gym-live";
 import { rampStep, type Ramp } from "./gym-control";
+import { sizeSets } from "@/core/training/plan";
 import { workDone } from "./gym-parts";
 
 const W = training.gym;
@@ -98,18 +100,7 @@ export function withSets(
   n: number | undefined,
   done: number,
 ): GymExercise {
-  if (n === undefined) return e;
-  const to = Math.max(n, done, 1);
-  const last = e.proposed.at(-1);
-  if (to <= e.proposed.length) return { ...e, proposed: e.proposed.slice(0, to) };
-  if (!last) return e;
-  return {
-    ...e,
-    proposed: [
-      ...e.proposed,
-      ...Array.from({ length: to - e.proposed.length }, () => ({ ...last })),
-    ],
-  };
+  return n === undefined ? e : { ...e, proposed: sizeSets(e.proposed, n, done) };
 }
 
 /** The lit esercizio's counts (Q-376 (a)): its serie, and its warm-ups before its first serie —
@@ -153,6 +144,22 @@ export function footCounts(c: {
           }),
         ]
       : []),
+  ];
+}
+
+/** The esercizi with the serie he set today (Q-376 (a), Q-379 (a)): shown at once, saved behind
+ *  on the session's esercizio, where the voto reads them; `failed` when the save is refused. */
+export function useSets(
+  read: readonly GymExercise[],
+  save: (exerciseEntryId: string, n: number) => Promise<boolean>,
+): [GymExercise[], (exerciseEntryId: string, n: number, failed: () => void) => void] {
+  const [by, setBy] = useState<Record<string, number>>({});
+  return [
+    read.map((e) => withSets(e, by[e.entryId], workDone(e))),
+    (id, n, failed) => {
+      setBy((b) => ({ ...b, [id]: n }));
+      void save(id, n).then((ok) => ok || failed());
+    },
   ];
 }
 

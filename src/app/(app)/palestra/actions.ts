@@ -25,6 +25,7 @@ import {
   removeSet,
   saveExerciseSettings,
   saveSet,
+  setExerciseSets,
   setReadiness,
   startSession,
   type CheckedSet,
@@ -186,6 +187,14 @@ export async function readinessGym(
 ): Promise<boolean> {
   if (!UUID.test(sessionId)) return false;
   const done = await setReadiness(await getDb(), await requireOwner(), sessionId, value);
+  revalidatePath("/corpo/sessione", "layout");
+  return done;
+}
+
+/** How many serie of a session's esercizio today (Q-379 (a)): saved, the voto counts them. */
+export async function setsGym(entryId: string, value: number | null): Promise<boolean> {
+  if (!UUID.test(entryId)) return false;
+  const done = await setExerciseSets(await getDb(), await requireOwner(), entryId, value);
   revalidatePath("/corpo/sessione", "layout");
   return done;
 }

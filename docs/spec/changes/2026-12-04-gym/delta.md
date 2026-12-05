@@ -155,7 +155,12 @@
   lengths it has) are step tiles in the foot, in the place of «in posizione» (which shows while a serie
   runs); the held chip's «+ / − Riscaldamento» go. Both held on the screen only, like the ramp before
   (a reload gives the proposed ones back); the voto's «volume» still counts against the proposed serie →
-  Q-379. Photos `LIFEOS/review/2026-12-05/counts/` (C1 begun, C2 not begun at 320, C3 after + and +).
+  Q-379. **Q-379 (a), his 5 Dec night:** the serie count is saved on the session's esercizio, field
+  `sets` (1–10) of the `session_exercise` kind — an `entry_values` row, **no migration**; `scoredExercise`
+  sizes the proposed serie by it (`sizeSets`, over a tired day's one fewer, never under those done), so
+  the screen and the voto's «volume» read the same count. Seen: kept after a reload (`counts/keep.mjs`);
+  the voto's change proven by tests only (a running sessione judges its current esercizio on the serie
+  reached). Photos `LIFEOS/review/2026-12-05/counts/` (C1 begun, C2 not begun at 320, C3 after + and +).
 - **VIS-10, changed (W-114 taken in W-117, his «scorre il testo perennemente in loop»)**: a line too
   long for its tile capped in width never ends in «…»: it rolls — rests 1,5 s, slides to its end at
   30 px/s, rests, slides back, for ever (kit `RollText`, mounted once by the shell; it finds every line

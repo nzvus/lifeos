@@ -14,6 +14,20 @@ export type ProposedSet = {
   durationS: number | null;
 };
 
+/** The serie he set for today (Q-379 (a)): the proposed ones cut from the end, or the last one
+ * repeated; never fewer than those done, never none. null: the proposed ones. Pure. */
+export function sizeSets<T>(proposed: readonly T[], n: number | null, done = 0): T[] {
+  if (n === null || !Number.isInteger(n)) return [...proposed];
+  const to = Math.max(n, done, 1);
+  const last = proposed.at(-1);
+  if (to <= proposed.length) return proposed.slice(0, to);
+  if (last === undefined) return [...proposed];
+  return [
+    ...proposed,
+    ...Array.from({ length: to - proposed.length }, () => ({ ...last })),
+  ];
+}
+
 export function guideOf(pattern: string | null | undefined): Guide | null {
   return pattern && pattern in GUIDES ? GUIDES[pattern as keyof typeof GUIDES] : null;
 }

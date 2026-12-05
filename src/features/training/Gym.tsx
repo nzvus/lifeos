@@ -50,7 +50,7 @@ import { liveChips } from "./gym-k";
 import { footSteps, GymAdd, GymCard, GymHead } from "./GymK";
 import { asInput, nextSet, partIndex, partKey } from "./gym-live";
 import { afterSet, recallSet, rememberSet, restAfterLast, workDone } from "./gym-parts";
-import { askedSteps, footCounts, withSets, type AskStep } from "./gym-tiles";
+import { askedSteps, footCounts, useSets, type AskStep } from "./gym-tiles";
 import { timed } from "./present";
 import { signal, useAwake, useNow, useSide } from "./use-gym";
 import { usePoi } from "./use-poi";
@@ -103,9 +103,7 @@ export function Gym({
   actions: GymActions;
 }) {
   const live = !session.done;
-  // How many serie he wants on an esercizio today, when not the proposed ones (Q-376 (a)).
-  const [setsN, setSetsN] = useState<Record<string, number>>({});
-  const exercises = read.map((e) => withSets(e, setsN[e.entryId], workDone(e)));
+  const [exercises, setSets] = useSets(read, actions.sets);
   const open = (e: GymExercise) =>
     !e.skipped && workDone(e) < Math.max(1, e.proposed.length);
   const firstOpen = exercises.findIndex(open);
@@ -632,7 +630,7 @@ export function Gym({
           ramp: ramp.length,
           warmDone,
           warmable,
-          sets: (n) => setSetsN({ ...setsN, [x.entryId]: n }),
+          sets: (n) => setSets(x.entryId, n, () => setError(W.notSaved)),
           warm: (n) => setWarmN({ ...warmN, [x.entryId]: n }),
         })
       : [];

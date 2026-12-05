@@ -12,6 +12,7 @@ import {
   saveExerciseSettings,
   changeSet,
   saveSet,
+  setExerciseSets,
   setReadiness,
   startSession,
 } from "./index";
@@ -124,6 +125,24 @@ describe("timing, readiness and an exercise's own settings", () => {
     expect(Number((await readEntry(db, a, sid))!.values["readiness"])).toBe(2);
     expect(await setReadiness(db, a, sid, null)).toBe(true);
     expect((await readEntry(db, a, sid))!.values["readiness"]).toBeUndefined();
+  });
+
+  it("Q-379 (a): the serie set for today are kept on the session's exercise; bounds and owner checked", async () => {
+    const sid = await startSession(db, a, {
+      day: "2026-10-22",
+      startAt: new Date("2026-10-22T07:00:00Z"),
+      routineId: null,
+      exerciseIds: [bench],
+    });
+    const ex = (await readEntry(db, a, sid))!.children[0]!.id;
+    const sets = async () => (await readEntry(db, a, sid))!.children[0]!.values["sets"];
+    expect(await setExerciseSets(db, b, ex, 4)).toBe(false);
+    expect(await setExerciseSets(db, a, ex, 11)).toBe(false);
+    expect(await setExerciseSets(db, a, sid, 4)).toBe(false);
+    expect(await setExerciseSets(db, a, ex, 4)).toBe(true);
+    expect(Number(await sets())).toBe(4);
+    expect(await setExerciseSets(db, a, ex, null)).toBe(true);
+    expect(await sets()).toBeUndefined();
   });
 
   it("an exercise's own rest and setup: set, read back, cleared; bounds and owner checked", async () => {

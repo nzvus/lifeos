@@ -293,12 +293,13 @@ const SERIE: Record<string, About> = {
       "Lo «sforzo» del voto, il carico proposto la prossima volta e le kcal della sessione.",
     source: "Zourdos 2016; Helms 2016",
   },
-  // the foot's counts (Q-376 (a)); read in Gym.tsx (`withSets`, the ramp) and score.ts (volume)
+  // the foot's counts (Q-376 (a)); read in Gym.tsx (`withSets`, the ramp); the serie saved on the
+  // session's esercizio, `scoredExercise` sizes the proposed ones by it (Q-379 (a))
   count: {
     judged: "session.volume",
     what: "Quante serie di questo esercizio fai oggi: + ne aggiunge una, − toglie l'ultima da fare.",
     touches:
-      "Le serie da fare nel grafico e sul tasto, solo su questo schermo: il «volume» del voto conta ancora le serie fatte contro quelle proposte (90–120 %).",
+      "Le serie da fare nel grafico e sul tasto, e il «volume» del voto: conta le serie fatte contro queste (90–120 %).",
   },
   warmups: {
     judged: "session.volume",
@@ -314,6 +315,12 @@ const TIMES: Record<string, About> = {
     what: "La pausa prevista prima di ogni serie di questo esercizio, oggi.",
     touches:
       "Il conto alla rovescia della pausa, il blocco della pausa nel grafico e i «recuperi» del voto (entro ±30 %).",
+  },
+  "session_exercise.sets": {
+    judged: "session.volume",
+    what: "Le serie di questo esercizio che fai oggi, quando non sono quelle proposte.",
+    touches:
+      "Le serie da fare nella sessione e il «volume» del voto, che conta le fatte contro queste.",
   },
   "exercise.setupS": {
     judged: "session.rests",

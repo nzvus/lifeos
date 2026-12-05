@@ -59,6 +59,7 @@ import {
   saveRoutineGym,
   removeGym,
   readinessGym,
+  setsGym,
   restGym,
   setupGym,
   tickSet,
@@ -377,6 +378,7 @@ export default async function GymPage({
         saveRoutine: saveRoutineGym,
         remove: removeGym.bind(null, session.day),
         readiness: readinessGym,
+        sets: setsGym,
         rest: restGym,
         setup: setupGym,
       }}
