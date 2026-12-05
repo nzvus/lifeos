@@ -328,3 +328,58 @@ among them) and `sources`: `MacroColumns` reads them as they are — no new data
   W-97 and W-98 are parts of it, drawn in the same round (the voto's bars also in a pasto and a
   cibo box, rule 07). No build before his word on the study. Joins W-47 (the chart base, §6–§8),
   W-31 (the weather). Order: session 6's next step.
+
+## 12. His 5 Dec: no «Fatto · Salta» on a previsto, the tick on the rail (W-137) — the round
+His words: BACKLOG W-137 (verbatim, whole). **Step: open** (a pattern on every previsto voce; Z3).
+**Reading list (read):** BACKLOG W-137; PAT-15, PAT-74, PAT-97; VIS-22, VIS-60, VIS-61 (the
+pasto's band tick), VIS-62; MOD-10…15; `features/day/entry-acts.ts`, `EntryRow.tsx` (acts, the
+band's `onTick`, the `tick` key), `voce-face.ts`, `present.ts`, `DayPlanBar.tsx` (a ciclo's step
+skipped: another thing, untouched); `core/entries/timing.ts`, `write.ts` (`setEntryStatus`); kit
+`Box.tsx` (`.k-rail`), `kit.css` (`.k-rail`, `.k-row.planned`); `design.md` 3–6; his export of 5 Dec.
+**Lines it rests on:** VIS-22 «Previsto · fatto · saltato is the box's shape, never an icon»;
+VIS-60 «it gains space, never takes it» and «a tap on a voce's rail opens its clock under it»;
+MOD-13 «"Fatto" on a previsto voce sets its time to now»; MOD-15 «a past previsto never done
+follows a setting: saltato (default)»; PAT-74 «after "Fatto"… "tieni le 20:00" puts the planned
+time back».
+**Premises checked:**
+- *Counted on `lifeos-2026-12-05.json` (top-level entries, 1,258; script in the chat's run):*
+  status `skipped` 5 in all (4 typed, 1 import), **all 5 deleted afterwards**; 0 saltato alive.
+  Typed previsti deleted while `planned`: 30 (22 pasti, 7 sessioni, 1 pesata; 26 on their own
+  day). Typed voci born ≥ 20 min ahead and fatto today: 71 (65 pasti). `blockId` set on 0 voci:
+  no ritmo writes a voce yet, so no ritmo's count changes. One import left `planned` (21 Oct).
+- *The code, opened:* `entryActs` gives a previsto «Fatto» + «Salta» (a sessione «Inizia» +
+  «Salta», a running one «Riprendi»), a saltato «Ripristina»; `EntryRow` adds a second tick (the
+  pasto's band `onTick`, every other voce's `tick` key in its actions row); `pastState` makes a
+  past `planned` saltato on read, by the setting — «saltato» does not need the key; a trashed
+  voce of a blocco is not written again (`facts.ts`, the «never twice» index, PL-40).
+- *Measured on his 28 Nov at 360* (`LIFEOS/review/2026-12-05/tick/`, `geo.mjs`, `sheet.mjs`):
+  the rail 20 px wide, 8 px free each side; the hour's text 12 × 27 from its top; the keys row
+  32 px: a shut creatina 78 → 46 px without it, the colazione 88 → 56, the open creatina 202 → 166.
+**In every option:** the «Fatto · Salta» row and the previsto's ✓ key and band tick go (rule 03:
+the rail says it); a sessione keeps «Inizia»/«Riprendi» (a door, not a state); «saltato» stays
+as the past previsto's derived state with «Ripristina»; a fatto box is unchanged; the toast of
+PAT-74 unchanged.
+**The sheet** (`LIFEOS/review/2026-12-05/tick/index.html`; three previsti — creatina, pasto,
+sessione — 360 and 320; drawn by CSS on the real page, nothing built):
+- **Q-396** *(the look; Rests on: the measures above, `kit.css` `.k-rail`)* Where the tick is:
+  (a) **recommended:** «Sotto l'ora» — a see-through ✓, 16 px, in the rail's column under the
+  hour, in the voce's colour: his own words, room empty today, the same place at every height;
+  (b) «Il nodo sulla barra» — the ✓ in a dashed ring on the bar (a timeline's node), 18 px, 7 px
+  out into the page's margin: reads more as a key, a new shape on the rail; (c) «Lo scorrimento»
+  — nothing drawn, a slide to the right is fatto as the left one deletes: no room and no clash,
+  but nothing says it is there and an open box's tile rows also slide sideways.
+- **Q-397** *(the touch; Rests on: `Box.tsx` — the rail is one button, `onTime`; zones measured
+  36 × 28 and 36 × 18…50)* What a tap on a previsto's rail does: (a) **recommended:** two zones —
+  the hour opens the clock (VIS-60 kept), the ✓ marks it fatto; both under 44 px (a named
+  exception, PRD-12), a wrong tap cheap (the clock shuts, the toast has «Annulla»); (b) the
+  whole rail marks it fatto (36 × 46 at least); a previsto's hour then changes only with «Orari»
+  on — VIS-60's tap changes for previsti. With «Orari» on, in both: the dashed icon ring is the
+  tick, the hour the clock.
+**Critic pass (design.md 6):** 1 the ✓ zone is 18 px high on a shut one-line box — Q-397 names
+it; 2 A's ✓ is a mark without a word — its word is the rail button's label (`aria-label`) and the
+toast «Fatto»; 3 in «Orari» Push's own icon tile is empty today (not this round's; named);
+4 no way back from fatto on the rail — the open fatto box keeps its ✓ key, unchanged;
+5 PAT-15's row («taps the pill») is rewritten by the delta once he picks. `round-lib`: siblings
+none at 360 and 320.
+**Stop:** his pick on Q-396 and Q-397; then the delta (PAT-15, VIS-22, VIS-60 rewritten), the
+build with its `Places:` line.
