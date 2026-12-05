@@ -45,7 +45,7 @@ import { CRITERION_SOURCES } from "@/features/food/lines-score";
 import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
 
-import { entryActs } from "./entry-acts";
+import { entryActs, railKey } from "./entry-acts";
 import { useVoceClock } from "./voce-clock";
 import type { Details } from "./details";
 import { STATUS_LABEL, type Status } from "./filter";
@@ -283,12 +283,15 @@ export function EntryRow({
     !!onEnd,
   );
   // the rail, the same on both boxes: its mode, and a tap on its time opens the clock (VIS-60)
+  // a previsto's one key, on its rail and on a slide to the right (PAT-15)
+  const rkey = railKey(entry, status, onIntent);
   const railing = {
     rail,
     mode,
     ...(startOpen ? { startOpen } : {}),
     ...(onRail ? { onRail } : {}),
     ...(onTime && rail ? { onTime: () => toggle("time") } : {}),
+    ...(rkey && rail ? { railKey: rkey } : {}),
   };
   // Shown at once, the server's value when it comes back (optimistic, UI-59).
   const [served, setServed] = useState(entry.servings ?? null);
@@ -316,14 +319,16 @@ export function EntryRow({
     width.current = e.currentTarget.offsetWidth || 1;
   };
   const move = (e: PointerEvent<HTMLDivElement>) => {
-    const x = dragShift(drag.current, e);
+    // a previsto slides to the right too: its rail's key (PAT-15)
+    const x = dragShift(drag.current, e, !!rkey);
     if (x !== null) setDx(x);
   };
   const up = () => {
-    const removing = drag.current?.axis === "h" && dx < -width.current * REMOVE_AT;
+    const far = drag.current?.axis === "h" ? dx / width.current : 0;
     drag.current = null;
     setDx(0);
-    if (removing) onIntent("remove");
+    if (far < -REMOVE_AT) onIntent("remove");
+    else if (far > REMOVE_AT) rkey?.onClick();
   };
 
   const type = voceType(entry.type);
@@ -500,8 +505,8 @@ export function EntryRow({
         onPointerUp={up}
         onPointerCancel={up}
       >
-        <span className="under" aria-hidden="true">
-          Elimina
+        <span className={"under" + (dx > 0 ? " act" : "")} aria-hidden="true">
+          {dx > 0 ? rkey?.word : "Elimina"}
         </span>
         <div
           className="over"
@@ -738,13 +743,14 @@ export function EntryRow({
               {...(facts.length > 0 ? { factsLabel: entry.title } : {})}
               actions={[
                 ...actions,
-                {
+                // a previsto's tick is on its rail (PAT-15); a sessione's «fatto» stays here
+                ...(rkey?.mark === "tick" ? [] : [null]).map(() => ({
                   key: "tick",
                   label: status === "done" ? STATUS_LABEL.planned : STATUS_LABEL.done,
                   icon: "done" as const,
                   pressed: status === "done",
                   onClick: () => onIntent(status === "done" ? "planned" : "done"),
-                },
+                })),
               ]}
             />
           )}

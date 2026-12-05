@@ -7,7 +7,14 @@
  * `MealBox` is this with a meal's doors.
  */
 import { useState, type ReactNode } from "react";
-import { Box, type BoxAct, type BoxBand, type BoxDoor, type BoxEntry } from "./Box";
+import {
+  Box,
+  type BoxAct,
+  type BoxBand,
+  type BoxDoor,
+  type BoxEntry,
+  type RailKey,
+} from "./Box";
 
 /** How and where the Box sits: the same for every thing (a place passes these through). */
 export type ThingBoxPlace = {
@@ -30,6 +37,8 @@ export type ThingBoxPlace = {
   renameLabel?: string;
   /** A tap on the rail's time opens its clock (his §244, VIS-60). */
   onTime?: () => void;
+  /** A previsto's key on its rail: tick or play (PAT-15). */
+  railKey?: RailKey;
 };
 
 /**
@@ -69,6 +78,7 @@ export function ThingBox({
   onRename,
   renameLabel,
   onTime,
+  railKey,
 }: ThingBoxPlace & {
   /** Drawn in bands (his §169). */
   bands?: boolean;
@@ -104,6 +114,7 @@ export function ThingBox({
       {...(onRename ? { onRename } : {})}
       {...(renameLabel ? { renameLabel } : {})}
       {...(onTime ? { onTime } : {})}
+      {...(railKey ? { railKey } : {})}
     >
       {children}
     </Box>

@@ -23,6 +23,9 @@
   Today: built (`core/energy/hours.ts` `spentAt(m, tag)`, `DAY_TAGS`; test «the consumo's pieces
   by hour add up»).
 
+- **PAT-15** *(Z3; ACT rows of a voce's status; his 5 Dec W-137, W-138, Q-396 (b) + (c), Q-397 (a), Q-398 (a), Q-399 (a))* **Fatto / Inizia, on the rail.** A box's size never depends on its state: no keys row (his «tile fantasma»). WHEN a voce is previsto THEN its one key is a ring on its rail's bar under the hour, its mark saying what a tap does — a tick marks it fatto (time = now, MOD-13; toast with «Annulla», PAT-74), a play starts or resumes a sessione; a slide of the box to the right does the same, as the slide to the left deletes. No «Salta»: not doing it is deleting it; «saltato» is only what a past previsto never done becomes (MOD-15), with «Ripristina». Kit: `Box` `railKey`, `dragShift` `both`. Today: built for «Fatto», «Salta», «Inizia», «Riprendi» (`entry-acts.ts` `railKey`); «Ripristina», the origin, «Ripeti nel Piano», the water's steps and the pasto's band tick as they were, until their sheet.
+- **VIS-60** adds *(Z3; his 5 Dec)*: a previsto's rail has two zones — the hour opens the clock, the ring (18 px, dashed, in the voce's colour, 7 px out into the page's margin; its zone 36 px wide, from under the hour to the row's end, never over the box) is its key; with «Orari» on, the type's own dashed ring is the key, a 12 px mark on its edge. Both zones are under 44 px: named exceptions (PRD-12), the slide being the wide way. «Sotto l'ora» (a bare ✓ in the rail's column) **Refused 5 Dec**.
+
 ## ADDED (IDs given at the archive)
 
 - **The micros' skyline** (VIS-50's micros, his Q-236 (a) and Q-249 (a), 2 Dec: «mi piacciono di

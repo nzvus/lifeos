@@ -383,6 +383,7 @@ export const ICONS: IconRegistry = {
   },
   controls: {
     back: ["Indietro", "chevron-left"],
+    start: ["Inizia", "player-play"],
     more: ["Altro", "dots"],
     search: ["Cerca", "search"],
     close: ["Chiudi", "x"],
@@ -694,6 +695,7 @@ export const ICONS: IconRegistry = {
       "M7 15h10v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-4zM12 9a6 6 0 0 0 -6 -6h-3v2a6 6 0 0 0 6 6h3M12 11a6 6 0 0 1 6 -6h3v1a6 6 0 0 1 -6 6h-3M12 15l0 -6",
     "plant-2":
       "M2 9a10 10 0 1 0 20 0M12 19a10 10 0 0 1 10 -10M2 9a10 10 0 0 1 10 10M12 4a9.7 9.7 0 0 1 2.99 7.5M9.01 11.5a9.7 9.7 0 0 1 2.99 -7.5",
+    "player-play": "M7 4v16l13 -8z",
     plus: "M12 5l0 14M5 12l14 0",
     potato:
       "M6 7c2-3 7-4 11-2s4 7 2 11-7 5-11 3-6-8-2-12ZM9 10h.01M14 9h.01M12 14h.01M16 14h.01",

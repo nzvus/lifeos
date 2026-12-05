@@ -80,6 +80,13 @@ export type BoxDoor = {
   panel?: ReactNode;
 };
 
+/**
+ * A previsto's one key, on its rail (PAT-15, VIS-60; his 5 Dec «tile fantasma»): a ring on the
+ * bar under the hour, its mark saying what the tap does — a tick marks it fatto, a play starts
+ * it. It takes no room and changes no tile; with «Orari» on it is the type's own dashed ring.
+ */
+export type RailKey = { mark: "tick" | "play"; label: string; onClick: () => void };
+
 export type BoxAct = {
   label: string;
   aria?: string;
@@ -108,6 +115,7 @@ export function Box({
   onRename,
   renameLabel = "Nome",
   onTime,
+  railKey,
 }: {
   entry: BoxEntry;
   density?: "card" | "row";
@@ -152,6 +160,8 @@ export function Box({
    * lateralmente nella timeline»): the caller opens its clock; wins over `onRail` (VIS-60).
    */
   onTime?: () => void;
+  /** A previsto's key on its rail: tick or play (PAT-15). */
+  railKey?: RailKey;
 }) {
   const levels = doors !== undefined;
   const shut = levels && !expanded;
@@ -262,6 +272,18 @@ export function Box({
         (rail ? "" : " norail")
       }
     >
+      {rail && railKey && (
+        <button
+          type="button"
+          className={"k-railkey " + railKey.mark}
+          aria-label={e.title + ": " + railKey.label}
+          onClick={railKey.onClick}
+        >
+          <span className="ring">
+            <Glyph of={{ ui: railKey.mark === "play" ? "start" : "done" }} decorative />
+          </span>
+        </button>
+      )}
       {rail && (
         <button
           type="button"

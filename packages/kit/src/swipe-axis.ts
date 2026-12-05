@@ -15,12 +15,14 @@ export function lockAxis(mx: number, my: number): "h" | "v" | null {
 export type Drag = { x: number; y: number; axis: "h" | "v" | null };
 
 /**
- * One move of a row's swipe: locks the axis (and captures the pointer on «h»), then the left-only
- * shift the row takes, or null while it must stay put.
+ * One move of a row's swipe: locks the axis (and captures the pointer on «h»), then the shift the
+ * row takes — to the left only, or with `both` to the right too (a previsto slid to the right is
+ * fatto, PAT-15) — or null while it must stay put.
  */
 export function dragShift(
   d: Drag | null,
   e: { clientX: number; clientY: number; pointerId: number; currentTarget: Element },
+  both = false,
 ): number | null {
   if (!d) return null;
   const mx = e.clientX - d.x;
@@ -28,5 +30,5 @@ export function dragShift(
     d.axis = lockAxis(mx, e.clientY - d.y);
     if (d.axis === "h") e.currentTarget.setPointerCapture(e.pointerId);
   }
-  return d.axis === "h" ? Math.min(0, mx) : null;
+  return d.axis === "h" ? (both ? mx : Math.min(0, mx)) : null;
 }

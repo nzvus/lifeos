@@ -14,6 +14,7 @@ export {
   MiniVoto,
   RowVoto,
   type BoxAct,
+  type RailKey,
   type BoxBand,
   type BoxDoor,
   type BoxEntry,

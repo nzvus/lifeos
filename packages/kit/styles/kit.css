@@ -310,6 +310,62 @@ textarea {
 .k-row.planned .k-title {
   color: var(--muted);
 }
+/* a previsto's key on its rail (PAT-15, VIS-60): a ring on the bar under the hour, its mark a
+   tick or a play; out of the flow, so no tile moves; its zone reaches the free 8 px on each side
+   of the rail and never the box */
+.k-row:has(> .k-railkey) {
+  position: relative;
+}
+.k-railkey {
+  position: absolute;
+  z-index: 1;
+  left: -8px;
+  top: 28px;
+  bottom: 0;
+  width: 36px;
+  min-height: 18px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--fam);
+  cursor: pointer;
+}
+.k-railkey .ring {
+  position: absolute;
+  left: 1px;
+  top: 1px;
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1.5px dashed color-mix(in srgb, var(--fam) 70%, transparent);
+  background: var(--sheet);
+}
+.k-railkey .ring svg {
+  width: 12px;
+  height: 12px;
+  opacity: 0.75;
+}
+/* «Orari»: the type's own dashed ring is the key; the mark a small badge on its edge */
+.k-row.times > .k-railkey {
+  left: 0;
+  top: 22px;
+  bottom: auto;
+  height: 32px;
+}
+.k-row.times > .k-railkey .ring {
+  left: 22px;
+  top: 20px;
+  width: 12px;
+  height: 12px;
+  border: 0;
+}
+.k-row.times > .k-railkey .ring svg {
+  opacity: 0.9;
+}
 
 /* ---------- silhouettes: the outline follows the mask ---------- */
 .k-shape {
@@ -3098,6 +3154,12 @@ span.k-head {
 }
 .k-swipe.moving > .under {
   opacity: 1;
+}
+/* slid to the right: a previsto's own act (PAT-15), on the left, in the herb's wash */
+.k-swipe > .under.act {
+  justify-content: flex-start;
+  background: color-mix(in srgb, var(--herb) 16%, transparent);
+  color: var(--herb);
 }
 .k-swipe > .over {
   position: relative;
