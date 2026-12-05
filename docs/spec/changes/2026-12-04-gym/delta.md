@@ -141,6 +141,13 @@
   rows go. Today 10 places still draw `Find`'s rows: MakeInPlace, MealIngredients, BlockComposer,
   CycleComposer, FoodSearch, kit Composer, Capture, KinRows, MergeSheet, the gallery — the next
   change's sweep (handoff).
+- **PAT-63 round K, the foot's counts (Q-376 (a), his «yc» 5 Dec)**: while no serie runs, the lit
+  esercizio's **serie** (stack icon, «− 3 +»: + repeats the last one to do, − takes the last one to do,
+  never under those done) and, before its first serie, its **riscaldamento** (flame, only the ramp
+  lengths it has) are step tiles in the foot, in the place of «in posizione» (which shows while a serie
+  runs); the held chip's «+ / − Riscaldamento» go. Both held on the screen only, like the ramp before
+  (a reload gives the proposed ones back); the voto's «volume» still counts against the proposed serie →
+  Q-379. Photos `LIFEOS/review/2026-12-05/counts/` (C1 begun, C2 not begun at 320, C3 after + and +).
 - **VIS-10, changed (W-114 taken in W-117, his «scorre il testo perennemente in loop»)**: a line too
   long for its tile capped in width never ends in «…»: it rolls — rests 1,5 s, slides to its end at
   30 px/s, rests, slides back, for ever (kit `RollText`, mounted once by the shell; it finds every line

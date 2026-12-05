@@ -35,7 +35,6 @@ import {
   liveCube,
   rampChoices,
   hourOf,
-  rampStep,
   restTile,
   secondsLeft,
   serieEnd,
@@ -51,7 +50,7 @@ import { liveChips } from "./gym-k";
 import { footSteps, GymAdd, GymCard, GymHead } from "./GymK";
 import { asInput, nextSet, partIndex, partKey } from "./gym-live";
 import { afterSet, recallSet, rememberSet, restAfterLast, workDone } from "./gym-parts";
-import { readyStep, rirStep, type AskStep } from "./gym-tiles";
+import { askedSteps, footCounts, withSets, type AskStep } from "./gym-tiles";
 import { timed } from "./present";
 import { signal, useAwake, useNow, useSide } from "./use-gym";
 import { usePoi } from "./use-poi";
@@ -67,7 +66,7 @@ const round = (v: number) => Math.round(v * 100) / 100;
 
 export function Gym({
   session,
-  exercises,
+  exercises: read,
   catalog,
   actions,
 }: {
@@ -104,6 +103,9 @@ export function Gym({
   actions: GymActions;
 }) {
   const live = !session.done;
+  // How many serie he wants on an esercizio today, when not the proposed ones (Q-376 (a)).
+  const [setsN, setSetsN] = useState<Record<string, number>>({});
+  const exercises = read.map((e) => withSets(e, setsN[e.entryId], workDone(e)));
   const open = (e: GymExercise) =>
     !e.skipped && workDone(e) < Math.max(1, e.proposed.length);
   const firstOpen = exercises.findIndex(open);
@@ -454,28 +456,19 @@ export function Gym({
     );
   const done = find(just) ?? lastEnded;
 
-  // What is asked beside the key, a tile: RIR on a lit past serie and after an exercise's
-  // last one (TR-32); «come ti senti» before the first set (ATT-20, TR-33).
-  // A step tile like the serie's own (W-116), «—» until said.
-  const asked: AskStep[] = !live
-    ? []
-    : fixed
-      ? fixed.d.warmup
-        ? []
-        : [rirStep(fixed.e, fixed.d, change, setError)]
-      : again || phase.kind === "set"
-        ? []
-        : phase.kind === "rest" && done && !done.d.warmup
-          ? [rirStep(done.e, done.d, change, setError)]
-          : exercises.every((e) => e.done.length === 0)
-            ? [
-                readyStep(session.readiness, (v) => {
-                  void actions
-                    .readiness(session.id, v)
-                    .then((ok) => ok || setError(W.notSaved));
-                }),
-              ]
-            : [];
+  // What is asked beside the key, a tile (TR-32, TR-33, W-116): `askedSteps`.
+  const asked = askedSteps({
+    live,
+    fixed,
+    quiet: !!again || phase.kind === "set",
+    after: phase.kind === "rest" ? done : null,
+    fresh: exercises.every((e) => e.done.length === 0),
+    readiness: session.readiness,
+    change,
+    failed: setError,
+    ready: (v) =>
+      void actions.readiness(session.id, v).then((ok) => ok || setError(W.notSaved)),
+  });
 
   // The key that is the clock: its word is what a tap does (TR-07).
   const { clock, share } = keyClock(phase, elapsed);
@@ -535,12 +528,6 @@ export function Gym({
     running: phase.kind === "set",
     fixed: !!fixed,
     again: !!again,
-    warm: warmable
-      ? {
-          more: rampStep(ramps, ramp.length, 1, warmDone),
-          less: rampStep(ramps, ramp.length, -1, warmDone),
-        }
-      : { more: null, less: null },
     on: {
       redo: () => {
         setRedo(fix);
@@ -560,7 +547,6 @@ export function Gym({
         const rest = restAfterLast(exercises, session);
         setPhase(rest ? { kind: "rest", ...rest } : { kind: "idle" });
       },
-      warm: (n: number) => x && setWarmN({ ...warmN, [x.entryId]: n }),
       remove: () => setRemoving(true),
     },
   });
@@ -637,6 +623,20 @@ export function Gym({
 
   // Round K (W-107…W-113, 5 Dec): one level — the head, the esercizi's row, the card with its two
   // views, the foot. The sessione over keeps the box (no round drew it).
+  // the lit esercizio's counts while no serie runs (Q-376 (a)), in the place of «in posizione»
+  const counts: AskStep[] =
+    live && x && !fixed && !again && phase.kind !== "set"
+      ? footCounts({
+          x,
+          ramps,
+          ramp: ramp.length,
+          warmDone,
+          warmable,
+          sets: (n) => setSetsN({ ...setsN, [x.entryId]: n }),
+          warm: (n) => setWarmN({ ...warmN, [x.entryId]: n }),
+        })
+      : [];
+
   if (live) {
     const serieVerbs = verbs.filter((v) => ["redo", "take", "cancel"].includes(v.key));
     const restVerbs = verbs.filter((v) => !serieVerbs.includes(v));
@@ -646,10 +646,12 @@ export function Gym({
         ? [
             restTile(restOf(x), putRest),
             // the setup's tile gives its place to what is asked (W-109: RIR after a serie)
-            ...(asked.length ? [] : [setupTile(setupOf(x), putSetup)]),
+            ...(asked.length || phase.kind !== "set"
+              ? []
+              : [setupTile(setupOf(x), putSetup)]),
           ]
         : [],
-      asked,
+      [...asked, ...counts],
     );
     return (
       <main className="k-page k-liverun fam-train">

@@ -293,6 +293,19 @@ const SERIE: Record<string, About> = {
       "Lo «sforzo» del voto, il carico proposto la prossima volta e le kcal della sessione.",
     source: "Zourdos 2016; Helms 2016",
   },
+  // the foot's counts (Q-376 (a)); read in Gym.tsx (`withSets`, the ramp) and score.ts (volume)
+  count: {
+    judged: "session.volume",
+    what: "Quante serie di questo esercizio fai oggi: + ne aggiunge una, − toglie l'ultima da fare.",
+    touches:
+      "Le serie da fare nel grafico e sul tasto, solo su questo schermo: il «volume» del voto conta ancora le serie fatte contro quelle proposte (90–120 %).",
+  },
+  warmups: {
+    judged: "session.volume",
+    what: "Le serie leggere prima della prima serie vera, più pesanti una dopo l'altra.",
+    touches:
+      "I carichi del riscaldamento proposti e le loro pause; non contano nel «volume» del voto.",
+  },
 };
 
 const TIMES: Record<string, About> = {

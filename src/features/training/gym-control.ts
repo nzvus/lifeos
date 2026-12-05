@@ -49,7 +49,7 @@ export function advance(
   };
 }
 
-type Ramp = readonly { reps: number; loadKg: string }[];
+export type Ramp = readonly { reps: number; loadKg: string }[];
 
 /**
  * The ramps he can step through (Q-112 (a): one warm-up at a time), shortest first, one per

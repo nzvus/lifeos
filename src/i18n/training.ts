@@ -122,8 +122,9 @@ export const training = {
     startAria: "Inizia: ",
     cancel: "Annulla",
     warmChip: "Riscaldamento",
-    warmMore: "+ Riscaldamento",
-    warmLess: "− Riscaldamento",
+    // the foot's counts (Q-376 (a)): how many serie and warm-ups the lit esercizio has today
+    sets: "serie",
+    warmups: "riscaldamento",
     redo: "Rifai",
     less: (what: string) => what + ": meno",
     more: (what: string) => what + ": più",

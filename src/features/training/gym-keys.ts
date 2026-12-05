@@ -2,7 +2,8 @@
  * Palestra's rare verbs (PAT-63; §11: each under 3 % of what he does), after the key that is
  * the clock, by state — a past serie lit («Rifai», «Togli»), a serie running or put back to
  * do («Annulla»), else the esercizio's: the ramp one warm-up more or fewer (Q-112 (a)), do it
- * later, skip it, change it (ACT-15, TR-35), add one. The session's trash is offered only
+ * later, skip it, change it (ACT-15, TR-35), add one. The ramp's length is the foot's tile now
+ * (Q-376 (a)). The session's trash is offered only
  * while nothing is done in it (begun by mistake) and once it is over — never beside the keys
  * of a session with sets in it (VIS-110; found at stop B, 30 Nov). Pure: the taps are
  * `Gym.tsx`'s.
@@ -22,13 +23,10 @@ export function gymVerbs(c: {
   /** A past serie is lit · one is put back «to do». */
   fixed: boolean;
   again: boolean;
-  /** The ramp's length one warm-up more and one fewer; null at an end. */
-  warm: { more: number | null; less: number | null };
   on: {
     redo: () => void;
     take: () => void;
     cancel: () => void;
-    warm: (length: number) => void;
     remove: () => void;
   };
 }): PlanAction[] {
@@ -48,17 +46,9 @@ export function gymVerbs(c: {
   if (!c.live) return [remove];
   if (c.running || c.again)
     return [{ key: "cancel", label: W.cancel, onClick: on.cancel }];
-  const { more, less } = c.warm;
-  // later, skip, change and add live on the esercizi's row now (Q-364 (a)): `chipVerbs`
-  return [
-    ...(more !== null
-      ? [{ key: "warm+", label: W.warmMore, onClick: () => on.warm(more) }]
-      : []),
-    ...(less !== null
-      ? [{ key: "warm-", label: W.warmLess, onClick: () => on.warm(less) }]
-      : []),
-    ...(c.empty ? [remove] : []),
-  ];
+  // later, skip, change and add live on the esercizi's row now (Q-364 (a)): `chipVerbs`;
+  // the ramp's length and the serie's count are the foot's tiles (Q-376 (a))
+  return c.empty ? [remove] : [];
 }
 
 /**

@@ -7,6 +7,8 @@ import { training } from "@/i18n/training";
 import type { SetInput } from "@/core/training/write";
 import type { DoneSet, GymExercise } from "./Gym";
 import { asInput } from "./gym-live";
+import { rampStep, type Ramp } from "./gym-control";
+import { workDone } from "./gym-parts";
 
 const W = training.gym;
 
@@ -58,6 +60,102 @@ function askStep(p: {
   };
 }
 
+/** A count he steps (Q-376 (a)): never «—», − and + only within its range, held to type. */
+export function countStep(p: {
+  key: string;
+  label: string;
+  icon: string;
+  about: string;
+  value: number;
+  least: number;
+  most: number;
+  save: (v: number) => void;
+}): AskStep {
+  const v = p.value;
+  return {
+    key: p.key,
+    label: p.label,
+    icon: p.icon,
+    about: p.about,
+    shown: String(v),
+    ...(v > p.least
+      ? { less: { aria: W.less(p.label), onClick: () => p.save(v - 1) } }
+      : {}),
+    ...(v < p.most
+      ? { more: { aria: W.more(p.label), onClick: () => p.save(v + 1) } }
+      : {}),
+    typed: {
+      value: String(v),
+      onSet: (n) => p.save(Math.max(p.least, Math.min(p.most, Math.round(n)))),
+    },
+  };
+}
+
+/** An esercizio with `n` serie to do today (Q-376 (a)): the proposed ones cut, or the last one
+ *  repeated; never fewer than those done. Undefined = the proposed ones. */
+export function withSets(
+  e: GymExercise,
+  n: number | undefined,
+  done: number,
+): GymExercise {
+  if (n === undefined) return e;
+  const to = Math.max(n, done, 1);
+  const last = e.proposed.at(-1);
+  if (to <= e.proposed.length) return { ...e, proposed: e.proposed.slice(0, to) };
+  if (!last) return e;
+  return {
+    ...e,
+    proposed: [
+      ...e.proposed,
+      ...Array.from({ length: to - e.proposed.length }, () => ({ ...last })),
+    ],
+  };
+}
+
+/** The lit esercizio's counts (Q-376 (a)): its serie, and its warm-ups before its first serie —
+ *  only the ramp lengths it has, a step goes to the next one. */
+export function footCounts(c: {
+  x: GymExercise;
+  ramps: readonly Ramp[];
+  ramp: number;
+  warmDone: number;
+  warmable: boolean;
+  sets: (n: number) => void;
+  warm: (n: number) => void;
+}): AskStep[] {
+  const { x } = c;
+  const lengths = c.ramps.map((r) => r.length);
+  return [
+    countStep({
+      key: "sets",
+      label: W.sets,
+      icon: "stack-2",
+      about: "serie:count",
+      value: Math.max(x.proposed.length, workDone(x)),
+      least: Math.max(1, workDone(x)),
+      most: 10,
+      save: c.sets,
+    }),
+    ...(c.warmable && lengths.length > 1
+      ? [
+          countStep({
+            key: "warmups",
+            label: W.warmups,
+            icon: "flame",
+            about: "serie:warmups",
+            value: c.ramp,
+            least: Math.max(c.warmDone, Math.min(...lengths)),
+            most: Math.max(...lengths),
+            save: (n) => {
+              const to = rampStep(c.ramps, c.ramp, n > c.ramp ? 1 : -1, c.warmDone);
+              if (to !== null) c.warm(to);
+            },
+          }),
+        ]
+      : []),
+  ];
+}
+
 /** RIR on a saved serie (TR-32): 0 … 4 («4+»), not said by default. */
 export const rirStep = (
   e: GymExercise,
@@ -78,6 +176,31 @@ export const rirStep = (
         (err) => err && failed(err),
       ),
   });
+
+/** What is asked beside the key (W-116): RIR on a lit past serie and after a work serie, in its
+ *  pausa (TR-32); «come ti senti» before the sessione's first serie (ATT-20, TR-33); nothing while a
+ *  serie runs or one is put back «to do» (`quiet`). */
+export function askedSteps(c: {
+  live: boolean;
+  fixed: { e: GymExercise; d: DoneSet } | null;
+  quiet: boolean;
+  /** The serie whose pausa runs. */
+  after: { e: GymExercise; d: DoneSet } | null;
+  /** No serie is saved in the sessione yet. */
+  fresh: boolean;
+  readiness: number | null;
+  change: Change;
+  failed: (error: string) => void;
+  ready: (v: number | null) => void;
+}): AskStep[] {
+  if (!c.live) return [];
+  if (c.fixed)
+    return c.fixed.d.warmup ? [] : [rirStep(c.fixed.e, c.fixed.d, c.change, c.failed)];
+  if (c.quiet) return [];
+  if (c.after && !c.after.d.warmup)
+    return [rirStep(c.after.e, c.after.d, c.change, c.failed)];
+  return c.fresh ? [readyStep(c.readiness, c.ready)] : [];
+}
 
 /** «come ti senti» before the first serie (ATT-20, TR-33): 1 … 5, not said by default. */
 export const readyStep = (

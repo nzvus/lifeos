@@ -62,6 +62,8 @@ function declared(): string[] {
   add("blockWhen", BLOCK_WHEN);
   // a serie's values: the columns reps, load_kg, rir of `core/db/schema/facts.ts` (W-115)
   add("serie", ["reps", "load", "rir"]);
+  // the foot's counts (Q-376 (a)): the serie's `warmup` column, and how many serie to do
+  add("serie", ["warmups", "count"]);
   // the sessione's own: «come ti senti», the entry value «readiness» (`core/training/write.ts`)
   add("session", ["readiness"]);
   const named = new Set(BASE);

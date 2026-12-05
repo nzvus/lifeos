@@ -18,6 +18,7 @@ import {
   stepTiles,
 } from "./gym-control";
 import { chipVerbs, gymVerbs } from "./gym-keys";
+import { askedSteps, countStep, withSets } from "./gym-tiles";
 import type { DoneSet, GymExercise } from "./gym-types";
 
 const nb = (s: string) => s.replace(/ /g, " ");
@@ -295,7 +296,6 @@ describe("the rare verbs by state (PAT-63, TR-07, ACT-15)", () => {
     redo: () => {},
     take: () => {},
     cancel: () => {},
-    warm: () => {},
     remove: () => {},
   };
   const base = {
@@ -304,19 +304,13 @@ describe("the rare verbs by state (PAT-63, TR-07, ACT-15)", () => {
     running: false,
     fixed: false,
     again: false,
-    warm: { more: 1 as number | null, less: null as number | null },
     on,
   };
   const keys = (c: Partial<typeof base>) => gymVerbs({ ...base, ...c }).map((a) => a.key);
-  it("an esercizio not begun: the ramp; the trash last — later, skip, change, add are on the row (Q-364 (a))", () => {
-    expect(keys({})).toEqual(["warm+", "remove"]);
+  it("an esercizio not begun: only the trash — the ramp is the foot's tile (Q-376 (a)), later, skip, change, add are on the row (Q-364 (a))", () => {
+    expect(keys({})).toEqual(["remove"]);
     // with a set saved in the session, no trash beside the keys (VIS-110)
-    expect(
-      keys({
-        empty: false,
-        warm: { more: null, less: null },
-      }),
-    ).toEqual([]);
+    expect(keys({ empty: false })).toEqual([]);
   });
   it("a chip held: change and skip before its first serie, «Dopo» with one after, «Chiudi» (Q-364 (a))", () => {
     const o = { later: () => {}, skip: () => {}, swap: () => {}, close: () => {} };
@@ -424,5 +418,62 @@ describe("the setup after «Parti» (TR-62; his W-105, 5 Dec)", () => {
     t.more!.onClick();
     expect(put).toEqual([1]);
     expect(setupTile(60, () => {}).more).toBeUndefined();
+  });
+});
+
+describe("the foot's counts (PAT-63, Q-376 (a))", () => {
+  const three = ex({
+    proposed: [1, 2, 3].map((r) => ({ reps: 8 + r, loadKg: "30", durationS: null })),
+  });
+  it("+ repeats the last proposed serie, − cuts from the end, never under those done", () => {
+    expect(withSets(three, 4, 0).proposed.map((p) => p.reps)).toEqual([9, 10, 11, 11]);
+    expect(withSets(three, 2, 0).proposed.map((p) => p.reps)).toEqual([9, 10]);
+    expect(withSets(three, 1, 2).proposed.length).toBe(2);
+    expect(withSets(three, undefined, 0)).toBe(three);
+  });
+  it("a count tile: − and + only within its range, typed within it", () => {
+    let got = -1;
+    const t = countStep({
+      key: "sets",
+      label: "serie",
+      icon: "stack-2",
+      about: "serie:count",
+      value: 1,
+      least: 1,
+      most: 2,
+      save: (v) => (got = v),
+    });
+    expect(t.shown).toBe("1");
+    expect(t.less).toBeUndefined();
+    t.more!.onClick();
+    expect(got).toBe(2);
+    t.typed!.onSet(9);
+    expect(got).toBe(2);
+  });
+});
+
+describe("what the foot asks (PAT-63, TR-32, TR-33)", () => {
+  const base = {
+    live: true,
+    fixed: null,
+    quiet: false,
+    after: null,
+    fresh: true,
+    readiness: null,
+    change: async () => null,
+    failed: () => {},
+    ready: () => {},
+  };
+  const keys = (c: Partial<Parameters<typeof askedSteps>[0]>) =>
+    askedSteps({ ...base, ...c }).map((t) => t.key);
+  it("«come ti senti» before the first serie; RIR after a work serie, never after a warm-up", () => {
+    expect(keys({})).toEqual(["ready"]);
+    const e = ex();
+    expect(keys({ fresh: false, after: { e, d: set(0, 10, "30") } })).toEqual(["rir"]);
+    expect(keys({ fresh: false, after: { e, d: set(0, 10, "30", true) } })).toEqual([]);
+  });
+  it("nothing while a serie runs, nor in a sessione over", () => {
+    expect(keys({ quiet: true })).toEqual([]);
+    expect(keys({ live: false })).toEqual([]);
   });
 });
