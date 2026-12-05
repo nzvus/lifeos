@@ -8,7 +8,7 @@
  * of the cibi; a pick adds 100 g.
  */
 import { useState } from "react";
-import { F, IngredientTable, type IngredientRow } from "@lifeos/kit";
+import { brandTint, F, IngredientTable, type IngredientRow } from "@lifeos/kit";
 import { LineAddRead, type ReadLines } from "@/features/add/LineAdd";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food } from "@/i18n/food";
@@ -146,24 +146,37 @@ export function MealIngredients({
     const ms = brandsOf?.get(cibo) ?? [];
     const brand = server.brand;
     if (!brand || ms.length === 0 || l.parents.length > 0) return {};
-    // «marca» or «marca · confezione» (his Q-53 (a)), as «product|format»
+    // «confezione · marca» (the size first, as on the day: Q-292 (a)), as «product|format»
     const pick = (p: string | null, f: string | null) => (p ?? "") + "|" + (f ?? "");
     const was = l.f.pack?.id ?? null;
+    const value = pick(product ?? null, was);
+    // the day's own tiles (Q-409 (c): one look in both places): each marca's colour by the order
+    // of the marche's ids, a lighter shade per confezione; a bare marca only where it is this
+    // riga's own; «Nessuna marca» last, muted
+    const order = ms.map((m) => m.id).sort();
+    const options = [
+      ...ms.flatMap((m) => [
+        ...[
+          {
+            value: pick(m.id, null),
+            label: m.name,
+            tint: brandTint(order.indexOf(m.id)),
+          },
+        ].filter((o) => o.value === value),
+        ...(m.packs ?? []).map((k) => ({
+          value: pick(m.id, k.id),
+          label: k.name + " · " + m.name,
+          tint: brandTint(order.indexOf(m.id), "confezione"),
+        })),
+      ]),
+      { value: pick(null, null), label: w.noBrand, tint: "var(--muted)" },
+    ];
     return {
-      meta: l.f.brand ? l.f.brand + (l.f.pack ? " · " + l.f.pack.name : "") : w.noBrand,
+      meta: options.find((o) => o.value === value)?.label ?? w.noBrand,
       metaChoose: {
         label: w.brand(l.f.name),
-        value: pick(product ?? null, was),
-        options: [
-          { value: pick(null, null), label: w.noBrand },
-          ...ms.flatMap((m) => [
-            { value: pick(m.id, null), label: m.name },
-            ...(m.packs ?? []).map((k) => ({
-              value: pick(m.id, k.id),
-              label: m.name + " · " + k.name,
-            })),
-          ]),
-        ],
+        value,
+        options,
         save: async (v) => {
           const [p, f] = v.split("|");
           if (!(await brand(id, l.f.key, p || null, f || null))) return food.brands.gone;

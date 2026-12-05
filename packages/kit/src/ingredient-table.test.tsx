@@ -152,7 +152,7 @@ describe("IngredientTable's voti (Q-184 (a))", () => {
   });
 });
 
-describe("IngredientTable: a line's marca held is a drop-down (PAT-13, his §311, Q-51 (a))", () => {
+describe("IngredientTable: a line's marca · confezione, one row under it (PAT-13, PAT-111; Q-409 (c), his W-145)", () => {
   const row = (choose: boolean) => ({
     key: "oats",
     name: "Avena",
@@ -176,16 +176,63 @@ describe("IngredientTable: a line's marca held is a drop-down (PAT-13, his §311
         }
       : {}),
   });
-  it("with its marche the marca holds; without, plain words", () => {
+  it("with its marche the name's tile has the corner and opens them, no hold; without, plain words", () => {
     const draw = (c: boolean) =>
       renderToStaticMarkup(
         <IngredientTable words={words} onSet={noop} onRemove={noop} rows={[row(c)]} />,
       );
     expect(draw(true)).toMatch(
-      /k-misnum k-hold"[^>]*><span class="k-meta k-clip">Quaker/,
+      /class="k-iname two k-editable" role="cell" aria-pressed="false" aria-expanded="false"/,
     );
-    expect(draw(false)).not.toContain("k-hold");
+    expect(draw(true)).toContain('<span class="k-meta k-clip">Quaker</span>');
+    expect(draw(true)).not.toContain("k-hold");
+    expect(draw(true)).not.toContain("k-choicelist");
+    expect(draw(false)).not.toContain("k-editable");
     expect(draw(false)).toContain('<span class="k-meta k-clip">Quaker</span>');
+  });
+});
+
+describe("ChoiceList as a riga's row (Q-409 (c)): one sideways row, no band, no search", () => {
+  it("open: the tiles in one row under the riga, the one on pressed, no sort band", () => {
+    const html = renderToStaticMarkup(
+      <IngredientTable
+        words={words}
+        onSet={noop}
+        onRemove={noop}
+        rows={[
+          {
+            key: "oats",
+            name: "Avena",
+            meta: "500 g · Lidl",
+            amount: "50 g",
+            value: 50,
+            unit: "g",
+            shares: [],
+            editable: true,
+            metaChoose: {
+              label: "Marca di Avena",
+              value: "l",
+              open: true,
+              save: async () => null,
+              sorts: [
+                { key: "voto", label: "Voto" },
+                { key: "perKg", label: "€/kg" },
+              ],
+              options: [
+                { value: "l", label: "500 g · Lidl", tint: "red", sub: "0,89 €" },
+                { value: "", label: "Nessuna marca", tint: "grey" },
+              ],
+            },
+          },
+        ]}
+      />,
+    );
+    expect(html).toContain('class="k-iswipe choosing"');
+    expect(html).toContain('class="k-stack g1 k-choicelist row"');
+    expect(html).toContain('class="k-choices"');
+    expect(html).not.toContain("k-sortband");
+    expect(html.match(/k-choicerow/g)).toHaveLength(2);
+    expect(html).toMatch(/k-variant on" aria-pressed="true"[^>]*>.*?500 g · Lidl/);
   });
 });
 

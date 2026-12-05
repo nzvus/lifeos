@@ -316,3 +316,31 @@ piece's own height, not a new size; the riga's name tile carries the 2 px edge w
 tells whose choices they are. Not drawn: the stati's row under it (no riga with stati on the local day).
 The sort keys «quasi sempre troppo grosse»: a pattern (PAT-42), its own round on every band — W-145.
 
+## Q-409 (c) built: C2 (his «yc» on round 2, 5 Dec night; `marca/built.mjs`, `measures-built-360.txt`, `measures-built-320.txt`)
+**Decided step** (Q-409 (c), C2): read the section above, `IngredientTable.tsx`, `ChoiceList.tsx`, `MealIngredients.tsx`
+`brandChoice`, `EntryRow.tsx` `brandChoice`, kit.css (`.k-choicerow`, `.k-iswipe.lit`), `e2e/edit.ts`, round 2's photos.
+**Built:** a riga with marche has the corner on its name's tile (R4; the dashed line and the hold gone, R6); a tap
+lights the riga (as before) and shows its marca · confezione under it as **one sideways row** of the Elenco's
+tiles (`ChoiceList` `row`: no sort band, no search, ordered by voto), the name's tile with the 2 px edge (R3); a
+tap picks, saves and shuts the row; a second tap on the name, or Esc, shuts it; an amount typed opens nothing.
+The same in the Elenco's saved pasti (`MealIngredients` now gives the day's tiles: «confezione · marca», the
+marca's colour, a bare marca only where it is the riga's own, «Nessuna marca» last) — its older list is gone.
+**Decided by Claude** (cheap; undo: the line): (1) the tap that lights the riga is the tap that opens its
+choices — one gesture, no hold (`Row`'s `onClick`); (2) the row shuts after a pick, as a fact's row of choices;
+(3) `e2e/edit.ts` measures this editor and lets it move what is below by one row at most (36 px): the one
+exception to R1, his pick; (4) the Elenco's tiles carry no price and no voto — its page does not read them
+(a read to add with the cleanup, named not built).
+**Measured**, 360 and 320: his 28 Nov Latte riga — box +32 px open (104 before), 4 px above and below, tiles 28
+high (the Elenco's own in this box; round 2 said 30), no band; a pick saved and put back; shut +0; an amount
+typed +0. The Elenco's «Merluzzo al sugo…», Carote (3 choices) — +26 px (the band is capped and scrolls 6 px
+inside, the row whole in view), a pick saved and put back. `round-lib`: one new finding open, «2 looks in one
+row» — the tile on, the muted «Nessuna marca» and the voto cell, the approved tiles.
+**Beside round 2** (`b-oggi-2-open-360` against `r2-latte-c2-sottile-360`): the same row; 28 px for 30.
+**Not seen:** a riga with stati — their row is still under the tiles (`StatoTiles`, the approved piece, a second
+row); no riga on the local day has them. To look at on his phone.
+**Critic pass:** (1) two confezioni of «marca non indicata» are cut at 90 px («800 g · marca …», «1.250 g ·
+marca…») — the size first tells them apart (Q-292's rule); (2) fixed: the Elenco's row opened under the box's
+edge — it scrolls into view; (3) the corner sits on the name's tile, whose tap also lights: one tap, two
+effects (decided 1); (4) the sort keys' size everywhere: W-145, its own round; (5) the composer's `LinePicks`
+keeps its `<select>` (an obsolete page, PRD-55).
+

@@ -17,7 +17,6 @@ import {
 import type { CriteriaData } from "./Voto";
 import { RowVoto } from "./Box";
 import { ChoiceList, type ChoiceOption, type ChoiceSort } from "./ChoiceList";
-import { ChoiceHold } from "./FactRow";
 import { factorsBy } from "./StatoTiles";
 import { Glyph } from "./Glyph";
 import { PRICE_LIT, usePartLight } from "./part-light";
@@ -27,7 +26,10 @@ export type IngredientRow = {
   key: string;
   name: string;
   meta?: string;
-  /** Its marca changed by a hold on it (his §311, Q-51 (a)): the drop-down of its cibo's marche. */
+  /**
+   * Its marca · confezione changed in place (his §311; Q-409 (c), W-145): a tap on its name's
+   * tile lights the riga and shows its choices in one row under it; a tap picks.
+   */
   metaChoose?: {
     value: string;
     options: readonly ChoiceOption[];
@@ -186,9 +188,18 @@ function Row({
     publish({ of: r.key, by: JSON.parse(sig) });
     return () => publish(null);
   }, [sig, publish, r.key]);
-  // its marca's drop-down open under the whole riga (PAT-111), never inside its name cell
+  // its marca · confezione as one row under the whole riga, open while the riga is lit by a tap
+  // on its name (Q-409 (c)); an amount typed lights it too, and opens nothing
   const [choosing, setChoosing] = useState(!!r.metaChoose?.open);
   const shut = useCallback(() => setChoosing(false), []);
+  const choices = !!r.metaChoose && choosing && (lit || !light || !!r.metaChoose.open);
+  // opened by his hand on a riga at the end of a band that scrolls inside: the row comes into view
+  const swipe = useRef<HTMLDivElement>(null);
+  const byHand = useRef(false);
+  useEffect(() => {
+    if (!choices || !byHand.current) return;
+    swipe.current?.nextElementSibling?.scrollIntoView?.({ block: "nearest" });
+  }, [choices]);
   // where the finger landed, and the axis once it is clear: a scroll never moves the row (his §241 (b))
   const start = useRef<Drag | null>(null);
   const commit = (raw: string) => {
@@ -205,7 +216,12 @@ function Row({
   const style: CSSProperties = dx ? { transform: `translateX(${dx}px)` } : {};
   return (
     <>
-      <div className={"k-iswipe" + (lit ? " lit" : "")} role="row">
+      <div
+        ref={swipe}
+        className={"k-iswipe" + (lit ? " lit" : "") + (choices ? " choosing" : "")}
+        role="row"
+        onKeyDown={(e) => e.key === "Escape" && shut()}
+      >
         {r.editable && (
           <span className="k-iunder" aria-hidden="true">
             {words.remove}
@@ -239,25 +255,21 @@ function Row({
         >
           <span
             // a marca under the name, a second small line (Q-262 (a), rule 04): both read whole
-            className={"k-iname" + (r.meta ? " two" : "")}
+            className={
+              "k-iname" + (r.meta ? " two" : "") + (r.metaChoose ? " k-editable" : "")
+            }
             role="cell"
             aria-pressed={lit}
-            onClick={onLight}
+            {...(r.metaChoose ? { "aria-expanded": choices } : {})}
+            onClick={() => {
+              byHand.current = true;
+              if (r.metaChoose) setChoosing(light ? !lit : !choosing);
+              onLight();
+            }}
             {...(bg ? { style: { background: bg } } : {})}
           >
             <span className="k-clip">{r.name}</span>
-            {r.meta &&
-              (r.metaChoose ? (
-                <ChoiceHold
-                  label={r.metaChoose.label}
-                  shown={r.meta}
-                  choose={r.metaChoose}
-                  face="k-meta k-clip"
-                  onOpen={() => setChoosing(true)}
-                />
-              ) : (
-                <span className="k-meta k-clip">{r.meta}</span>
-              ))}
+            {r.meta && <span className="k-meta k-clip">{r.meta}</span>}
           </span>
           <span className="k-iqty" role="cell">
             {editing ? (
@@ -318,8 +330,9 @@ function Row({
         </div>
       </div>
       {/* under the riga, outside its swipe: the «Togli» underlay stays the row's height */}
-      {choosing && r.metaChoose && (
+      {choices && r.metaChoose && (
         <ChoiceList
+          row
           label={r.metaChoose.label}
           value={r.metaChoose.value}
           options={r.metaChoose.options}

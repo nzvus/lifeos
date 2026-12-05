@@ -7,6 +7,11 @@
  * toast, PAT-13) and shuts it; a refusal stays under it; Esc or a tap outside shuts it unchanged.
  * Replaces, as callers move onto it, every `<select>` (FactRow's `ChoiceHold`, `Field`,
  * `Recurrence`, `LinePicks`, the forms). The kit knows no type (PAT-81).
+ *
+ * `row` (Q-409 (c), his W-145 «preferisco sotto», 5 Dec): a riga's marca · confezione — the same
+ * tiles in one sideways row under the riga, at the Elenco's own height, no sort band and no
+ * search (two or three choices), ordered by its first sort key; it shuts with its riga, never on
+ * a tap outside (the riga stays lit while he looks at the bars).
  */
 import { useEffect, useRef, useState } from "react";
 import { RowVoto } from "./Box";
@@ -75,6 +80,7 @@ export function ChoiceList({
   onShut,
   sorts = [],
   stati,
+  row = false,
 }: {
   /** What is chosen («Marca»), for screen readers and the search. */
   label: string;
@@ -90,6 +96,8 @@ export function ChoiceList({
   onShut: () => void;
   /** The riga's stati, a row under the tiles (change 2026-12-04-stato §3b). */
   stati?: Parameters<typeof StatoTiles>[0];
+  /** One sideways row of tiles, no band, no search (a riga's marca, Q-409 (c)). */
+  row?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
@@ -98,16 +106,17 @@ export function ChoiceList({
   const [by, setBy] = useState(
     first ? { sort: first.key, way: first.way ?? ("down" as Way) } : undefined,
   );
-  const keys = sorts.length > 1 ? sorts : [];
+  const keys = !row && sorts.length > 1 ? sorts : [];
   const box = useRef<HTMLDivElement>(null);
   // a tap outside shuts it unchanged
   useEffect(() => {
+    if (row) return;
     const out = (e: PointerEvent) => {
       if (box.current && !box.current.contains(e.target as Node)) onShut();
     };
     document.addEventListener("pointerdown", out);
     return () => document.removeEventListener("pointerdown", out);
-  }, [onShut]);
+  }, [onShut, row]);
   const pick = async (v: string) => {
     if (busy) return;
     if (v === value) return onShut();
@@ -118,15 +127,48 @@ export function ChoiceList({
     if (!refused) onShut();
   };
   const rows = choiceRows(options, query, none, by);
+  const tiles = rows.map((o) => {
+    const on = o.value === value;
+    if (o.tint)
+      // the Elenco's tile, then the riga's voto cell: two pieces he approved, no lookalike
+      return (
+        <span key={o.value} className="k-itable voted k-kinrow variants k-choicerow">
+          <VariantChip
+            v={{
+              key: o.value,
+              label: o.label,
+              tint: o.tint,
+              ...(o.sub ? { meta: o.sub } : {}),
+            }}
+            on={on}
+            onPick={() => void pick(o.value)}
+          />
+          <span className="k-ivoto">{o.score && <RowVoto score={o.score} />}</span>
+        </span>
+      );
+    return (
+      <button
+        key={o.value}
+        type="button"
+        className={"k-chip k-hchip k-choiceopt" + (on ? " on" : "")}
+        aria-pressed={on}
+        disabled={busy}
+        onClick={() => void pick(o.value)}
+      >
+        {o.label}
+        {o.sub && <span className="k-choicesub">{o.sub}</span>}
+      </button>
+    );
+  });
   return (
     <div
       ref={box}
-      className="k-stack g1 k-choicelist"
+      className={"k-stack g1 k-choicelist" + (row ? " row" : "")}
       role="group"
       aria-label={label}
       onKeyDown={(e) => e.key === "Escape" && onShut()}
     >
-      {options.length > CHOICE_SEARCH_FROM && (
+      {!row && options.length > CHOICE_SEARCH_FROM && (
         <div className="k-listhead">
           <div className="k-hrow">
             <input
@@ -166,44 +208,15 @@ export function ChoiceList({
           })}
         </div>
       )}
-      <List key={query + "|" + by?.sort + by?.way} label={label} gap={1}>
-        {rows.map((o) => {
-          const on = o.value === value;
-          if (o.tint)
-            // the Elenco's tile, then the riga's voto cell: two pieces he approved, no lookalike
-            return (
-              <span
-                key={o.value}
-                className="k-itable voted k-kinrow variants k-choicerow"
-              >
-                <VariantChip
-                  v={{
-                    key: o.value,
-                    label: o.label,
-                    tint: o.tint,
-                    ...(o.sub ? { meta: o.sub } : {}),
-                  }}
-                  on={on}
-                  onPick={() => void pick(o.value)}
-                />
-                <span className="k-ivoto">{o.score && <RowVoto score={o.score} />}</span>
-              </span>
-            );
-          return (
-            <button
-              key={o.value}
-              type="button"
-              className={"k-chip k-hchip k-choiceopt" + (on ? " on" : "")}
-              aria-pressed={on}
-              disabled={busy}
-              onClick={() => void pick(o.value)}
-            >
-              {o.label}
-              {o.sub && <span className="k-choicesub">{o.sub}</span>}
-            </button>
-          );
-        })}
-      </List>
+      {row ? (
+        <div className="k-choices" role="group" aria-label={label}>
+          {tiles}
+        </div>
+      ) : (
+        <List key={query + "|" + by?.sort + by?.way} label={label} gap={1}>
+          {tiles}
+        </List>
+      )}
       {stati && <StatoTiles {...stati} />}
       {error && (
         <p className="k-kinerr" role="alert">
