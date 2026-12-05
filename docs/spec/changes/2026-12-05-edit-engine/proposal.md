@@ -277,3 +277,71 @@ moved by this slice: a riga's marca and confezione (`IngredientTable` → `Choic
 sort keys, voti and stati) — its row form was never drawn, so it is drawn first (design.md 3), a round of its
 own; `Field`, `Recurrence`, `LinePicks` and the old forms keep their `<select>` (W-128's rest).
 
+## A riga's marca and confezione: the count, three families (5 Dec night; `LIFEOS/review/2026-12-05/marca/`: `draw.mjs`, `index.html`, `measures-360.txt`, `measures-320.txt`)
+**Open step.** Read: this proposal (R1–R9, «His 5 Dec, on a riga's marca», slice 3), `patterns.md` whole, the
+one-collection proposal §10–§13 (PAT-111, W-60, round 2 approved 4 Dec: the Elenco's `VariantChip` and the voto
+cell), its delta PAT-111, BACKLOG W-128, W-141, W-102, `EntryRow.tsx` `brandChoice`, `IngredientTable.tsx`,
+`ChoiceList.tsx`. Not read: `model.md`, `product.md` (no model or word changes here).
+**Lines it rests on:** R5 «a choice of more than four… its row becomes the choices»; W-124 «se tocchi la tile si
+cambia lo stato… se ce ne sono più di quattro, fai una tendina»; W-128 «le tendine anche vanno cambiate in tutta
+l'app»; W-134 «si rompe tutto lo spazio… deve essere una regola ferrea» (R1); his 4 Dec «perché non usi lo stesso
+codice?» (the options are the Elenco's own tiles); W-65 «impossibile… senza» (no marca is not a choice he wants).
+**Counted on his 5 Dec export** (live `catalog_items`: food → product → format; a riga's choices = «Nessuna
+marca» + every confezione): 121 cibi — 38 with 1 choice, 76 with 2, 7 with 3, none with more; 1 557 righe on
+those cibi — 86 · 1 280 · 191; **none passes four**. So R5 as written never reaches a riga's marca, and W-124's
+tap would, for 76 cibi, only swap the marca with «Nessuna marca».
+**Today, measured** (his 28 Nov «Preworkout Savoiardi», 360 and 320): held, the list under the riga — the sort
+band and two tiles for two choices — box +104 px; the dashed line under the marca (R4), a hold (R6).
+**Drawn** on those two righe with the list's own tiles (cloned), 360 and 320; nothing saved, no code changed:
+1 «Il tocco» (W-124) — the corner, a tap goes to the next and saves, 0 px; the other choice's price and voto
+not seen before the tap. 2 «La riga è la scelta» (R5's form, built today on a fact) — the riga's row becomes the
+choices, the name's tile pinned (112 px at most) with the edge, each choice the Elenco's tile with its price and
+its voto cell, 0 px; at 360 one choice whole in view, the riga's amount and voto hidden while choosing.
+3 «Una riga sotto» — the same tiles in one row under the riga, no sort band, +44 px (R1 broken, less than today).
+**Not drawn:** a riga with stati (none on the local day; they are a row of today's list, PAT-113) — their door
+is drawn with the pick; the composer's `LinePicks` (an obsolete page, PRD-55).
+**Found:** in the Elenco a saved pasto's riga opens another, older list — plain rows, cut by the box's cap
+(«Nessuna marca» half hidden, +26 px), and its marca reads «marca · confezione», on Oggi «confezione · marca»:
+one piece, two looks (`elenco-0-oggi-360.png`). Fixed with the pick's build, in both places.
+**Asked:** Q-409 (BACKLOG). **Claude's pick: 2** — the one way already built for a long choice, nothing moves,
+and each choice shows its price and voto before it is picked.
+
+**His words on the sheet, 5 Dec night (chat; verbatim, whole) — W-145:** «come faresti a rsolvere? preferisco sotto ma non so se farli piu sottili va bene, piu che altro per il padding, cioè ci sta anche per differenziare tra le altre cose dell'elenco ma... poi le tile di ordinamento sono quasi sempre troppo grosse.» **Answered 5 Dec:** Q-409 (c).
+**Round 2, drawn 5 Dec night** (`marca/round2.mjs`, `r2-latte-*`, `measures-r2-*.txt`; the sheet's top): «sotto»
+at three heights on his Latte riga, 360 and 320, no sort band (two or three choices have nothing to sort).
+C1 a row 40 high — the tiles stay 30, an empty band under them, +44 px; **C2 thin, 30 px** — the height the
+marca · confezione tiles already have in the Elenco (`--row-h`), 4 px above and below as every row of the box,
++34 px; C3 inset 16 px — the left edge no longer lines up, +44 px. **Claude's pick: C2**: «thin» is the approved
+piece's own height, not a new size; the riga's name tile carries the 2 px edge while its row is open, which
+tells whose choices they are. Not drawn: the stati's row under it (no riga with stati on the local day).
+The sort keys «quasi sempre troppo grosse»: a pattern (PAT-42), its own round on every band — W-145.
+
+## Q-409 (c) built: C2 (his «yc» on round 2, 5 Dec night; `marca/built.mjs`, `measures-built-360.txt`, `measures-built-320.txt`)
+**Decided step** (Q-409 (c), C2): read the section above, `IngredientTable.tsx`, `ChoiceList.tsx`, `MealIngredients.tsx`
+`brandChoice`, `EntryRow.tsx` `brandChoice`, kit.css (`.k-choicerow`, `.k-iswipe.lit`), `e2e/edit.ts`, round 2's photos.
+**Built:** a riga with marche has the corner on its name's tile (R4; the dashed line and the hold gone, R6); a tap
+lights the riga (as before) and shows its marca · confezione under it as **one sideways row** of the Elenco's
+tiles (`ChoiceList` `row`: no sort band, no search, ordered by voto), the name's tile with the 2 px edge (R3); a
+tap picks, saves and shuts the row; a second tap on the name, or Esc, shuts it; an amount typed opens nothing.
+The same in the Elenco's saved pasti (`MealIngredients` now gives the day's tiles: «confezione · marca», the
+marca's colour, a bare marca only where it is the riga's own, «Nessuna marca» last) — its older list is gone.
+**Decided by Claude** (cheap; undo: the line): (1) the tap that lights the riga is the tap that opens its
+choices — one gesture, no hold (`Row`'s `onClick`); (2) the row shuts after a pick, as a fact's row of choices;
+(3) `e2e/edit.ts` measures this editor and lets it move what is below by one row at most (36 px): the one
+exception to R1, his pick; (4) the Elenco's tiles carry no price and no voto — its page does not read them
+(a read to add with the cleanup, named not built).
+**Measured**, 360 and 320: his 28 Nov Latte riga — box +32 px open (104 before), 4 px above and below, tiles 28
+high (the Elenco's own in this box; round 2 said 30), no band; a pick saved and put back; shut +0; an amount
+typed +0. The Elenco's «Merluzzo al sugo…», Carote (3 choices) — +26 px (the band is capped and scrolls 6 px
+inside, the row whole in view), a pick saved and put back. `round-lib`: one new finding open, «2 looks in one
+row» — the tile on, the muted «Nessuna marca» and the voto cell, the approved tiles.
+**Beside round 2** (`b-oggi-2-open-360` against `r2-latte-c2-sottile-360`): the same row; 28 px for 30.
+**Not seen:** a riga with stati — their row is still under the tiles (`StatoTiles`, the approved piece, a second
+row); no riga on the local day has them. To look at on his phone.
+**Critic pass:** (1) two confezioni of «marca non indicata» are cut at 90 px («800 g · marca …», «1.250 g ·
+marca…») — the size first tells them apart (Q-292's rule); (2) fixed: the Elenco's row opened under the box's
+edge — it scrolls into view; (3) the corner sits on the name's tile, whose tap also lights: one tap, two
+effects (decided 1); (4) the sort keys' size everywhere: W-145, its own round; (5) the composer's `LinePicks`
+keeps its `<select>` (an obsolete page, PRD-55).
+
+**His words on the built photos, 5 Dec night (chat; verbatim, whole) — W-146:** «perché non vedo sempre i voti? egli stati?» Checked and fixed in part the same night: «Nessuna marca» carries the cibo's own voto on Oggi (`readDayBrands`, `Brands` `score`); the Elenco's tiles carry their price (`brandsOf` with cents and size). Left, in BACKLOG W-146: a marca's voto in the Elenco's pasti (a read), the stati on a saved pasto's righe (a model question). Seen at 360: «Nessuna marca 62»; «800 g · marca non indicata 1,36 € · 1,70 €/kg».

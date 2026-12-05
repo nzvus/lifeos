@@ -217,7 +217,7 @@ export function EntryRow({
     const order = ms.map((m) => m.id).sort();
     const options: ChoiceOption[] = [
       // the cibo's own values: the same tile, no marca's colour
-      ...tile(null, null, food.meal.ingredients.noBrand, "var(--muted)", undefined),
+      ...tile(null, null, food.meal.ingredients.noBrand, "var(--muted)", b?.score),
       ...ms.flatMap((m) => [
         ...tile(m.id, null, m.name, brandTint(order.indexOf(m.id)), m.score).filter(
           (o) => o.value === value,

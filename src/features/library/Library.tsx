@@ -179,7 +179,12 @@ function List({
                       {
                         id: p.id,
                         name: p.name,
-                        packs: (p.packs ?? []).map((k) => ({ id: k.id, name: k.name })),
+                        packs: (p.packs ?? []).map((k) => ({
+                          id: k.id,
+                          name: k.name,
+                          ...(k.cents ? { cents: k.cents } : {}),
+                          ...(k.size ? { size: k.size } : {}),
+                        })),
                       },
                     ]
                   : [],

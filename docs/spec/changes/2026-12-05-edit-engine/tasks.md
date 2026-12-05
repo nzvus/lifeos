@@ -19,4 +19,6 @@
    Places: (a) every voce whose box does its page's work (`inPlace`: water, pesata, misure, come stai, diario, faccenda — one `EntryRow` branch); a nota on another voce stays a band to read; (b) —; (c) nothing leaves his screen.
    Slice 3 built 5 Dec: R5 the row of choices on a fact's tile (the native drop-down gone from `FactRow`).
    Places: (a) every `FactRow` tile whose `choose` has more than four states (one piece, so every caller) — opened: a cibo's «Gruppo», an esercizio's «Movimento»; through the same piece, not opened: an esercizio's «Attrezzo», a percorso's mode, a voce's choice field; not moved: a riga's marca (`ChoiceList`), `Field`, `Recurrence`, `LinePicks`, the forms; (b) the proposal's critic pass; (c) nothing leaves his screen.
-   Next slices: a riga's marca as a row of choices (drawn first); R8 «↺»; the other pieces; a name (+2 px); R7 one toast.
+   Slice 4 built 5 Dec: a riga's marca · confezione, one row under it (Q-409 (c), C2).
+   Places: (a) every `IngredientTable` riga with `metaChoose` — a pasto's righe on Oggi (`EntryRow`), a saved pasto's in the Elenco (`MealIngredients`); not moved: the composer's `LinePicks`; a riga with stati not seen; (b) the proposal's critic pass; (c) nothing leaves his screen.
+   Next slices: the sort keys' size (W-145, its own round); R8 «↺»; the other pieces; a name (+2 px); R7 one toast.
