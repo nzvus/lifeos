@@ -21,6 +21,12 @@ fi
 
 # ":/" pathspecs are from the repository's root, whatever the working directory.
 if [ "${VERCEL_ENV:-}" = "production" ]; then
+  # A «Redeploy» rebuilds the same commit (to pick up a new secret, 5 Dec):
+  # the diff is empty, but it must build, or production cannot be redeployed.
+  if [ "$(git rev-parse "$BASE")" = "$(git rev-parse HEAD)" ]; then
+    echo "production: same commit as the last deployment (a redeploy): build"
+    exit 1
+  fi
   if git diff --quiet "$BASE" HEAD -- ":(top)" ":(top,exclude)docs" ":(top,exclude).claude" \
     ":(top,exclude).github" ":(top,exclude)*.md" ":(top,exclude)check.sh" ":(top,exclude)check.bat"; then
     echo "production: nothing of the app changed since ${BASE}: skip"

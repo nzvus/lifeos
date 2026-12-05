@@ -186,6 +186,24 @@ when a preview is wanted for review — via `vercel.json` `ignoreCommand`
 slices are grouped into fewer pull requests. The delivery path above is
 otherwise unchanged.
 
+## Update 2026-12-05 — no deploy at all for other branches
+
+On 5 Dec the day's 100 ran out with 98 deployments in 24 h, 70 of them
+"Canceled by Ignored Build Step": a canceled deployment still counts, so the
+ignore script alone does not save the budget, and production could not be
+redeployed after a password change (site down from 02:00). `vercel.json`
+`git.deploymentEnabled` now creates no deployment for any branch but `main` and
+`*-preview` (glob patterns, Vercel changelog «Granular branch matching»).
+A migration's rehearsal therefore needs its branch named `*-preview`
+(the developer's «yc» on Q-378 (a)). The ignore script stays for `main`'s
+docs-only pushes. Undo: drop the `git` block. Checked after the first push: a
+branch push makes no deployment, a `main` push does.
+
+The same night the developer's «Redeploy» was canceled in 1 s: a redeploy
+rebuilds the same commit, so the ignore script's diff was empty and it skipped.
+The script now builds production when the commit is the last deployment's
+(a redeploy). Undo: drop that `if` in `scripts/vercel-ignore.sh`.
+
 ## What I learned
 
 Drafted by the agent from this session, pending the developer's edit.
