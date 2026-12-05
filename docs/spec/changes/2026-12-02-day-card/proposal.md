@@ -403,3 +403,44 @@ sessione marked fatto without the gym has no key under (a) — its open box's �
 that (not drawn: named for the third sheet); 4 the slide is invisible — the ring is its visible
 twin; 5 four ghost keys not drawn — Q-399.
 **Stop:** his word on Q-397, Q-398, Q-399; then the delta and the build.
+
+## 14. The third sheet: the ghost keys left (W-138, Q-399 (a)) — the round
+His words: BACKLOG W-138 (verbatim, whole). **Step: open** (drawn before any is built, Q-399 (a)).
+**Reading list (read):** §12–§13; BACKLOG W-137, W-138; delta PAT-15, VIS-60; `entry-acts.ts`,
+`from-tag.ts`, `EntryRow.tsx` (the band's `onTick`, the open row's `tick` key), `WaterRow.tsx`
+(`busy`), kit `Box.tsx` (`.k-acts`, `.k-doorbar`, `.k-moment`, `railKey`), `kit.css` `.k-railkey`;
+`tick/sheet2.mjs`, `setup.mjs`; `design.md` 3, 4, 6; his export of 5 Dec.
+**Lines it rests on:** PAT-15 (delta) «A box's size never depends on its state: no keys row… a
+state's key is a ring on its rail's bar»; Q-399 (a) «a mark on the rail or an icon key in the open
+box's own row»; §12 «In every option: … the previsto's ✓ key and band tick go (rule 03)»; PRD-02
+«a domain without data gets no new structure»; `EntryRow.tsx` «A session: begun in gym mode
+(«Inizia»), never ticked done with no set».
+**Premises checked:**
+- *Counted on `lifeos-2026-12-05.json`:* `blockId` set on 0 of 1,895 voci — no previsto shows an
+  origin today; 54 sessioni fatte alive (32 import, 22 typed), 0 with no serie.
+- *The code, opened:* a saltato's «Ripristina» and a fatto's «Ripeti nel Piano» are `entryActs`
+  words: shut, the `Box` `.k-acts` row; open, a `.k-doorbar` row of their own. The water's steps
+  are in its open actions row and leave it while `busy`. A pasto's band always holds its tick;
+  a plain voce's open row holds one only when it is not a previsto.
+- *Measured on the local copy of his 28 and 30 Nov* (`LIFEOS/review/2026-12-05/ghost/`,
+  `measures-*-360.txt`): a saltato 78 → 46 px without its row (the pasto 88 → 56; open, the
+  creatina 202 → 162, Push 154 → 114); the pesata 78 → 46 shut, 264 → 224 open, its four keys 64 px
+  (54 at 320); the water's «?» 86 → 266 px while saving; the band's word 194 → 230 px.
+**The sheet** (`…/ghost/index.html`, `sheet3.mjs`; CSS and cloned nodes on the real page):
+Q-400 «Ripristina» (the ring with «↺» and the slide, or an icon key open), Q-401 «Ripeti nel
+Piano» (an icon key in the open row, or as today), Q-402 the origin (wait for a real ritmo, or a
+link key now), Q-403 the water's steps while saving (dimmed in place, or as today), Q-404 the
+pasto's band tick (gone while previsto, or always), Q-405 a sessione's ✓ (gone, or kept) — whole
+in BACKLOG W-138; (a) recommended in each.
+**Critic pass (design.md 6):** 1 «↺» and the repeat mark are marks without a word — fixed: the
+key's label (`aria-label`), the slide's word «Ripristina» under the box, the toast; for the origin
+an icon cannot name its ritmo — Q-402 (a) waits. 2 Q-405 (a) leaves the bin alone in its row
+(266 px, a wide delete) — named on the sheet; fix at the build: the row's keys keep their width
+(Q-405's own line then). 3 Q-404 (a) makes the band's ✓ come with fatto: the word tile changes
+width (194 ↔ 230), never the box's height — the rule's letter holds; (b) is there for it.
+4 the water's dimmed keys and the saving state are drawn by hand (the moment is too short for a
+photo) — said on the sheet. 5 `round-lib` findings: «column off 9 px» only on the (b) options'
+cloned keys (an artefact of the clone); the page's own, not this round's: «empty band 40 px» on
+30 Nov, «+250/+500 no glyph», the band's «2 looks in one row», a `.k-fact` 42 px against the
+gallery's 40 on the open pesata — named for the build's verify.
+**Stop:** his word on Q-400…Q-405; then the delta (PAT-15's «Today» line) and the build.
