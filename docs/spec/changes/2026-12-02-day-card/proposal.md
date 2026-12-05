@@ -453,3 +453,6 @@ recommended), as today (b), or leaves by itself (c); Q-400 waits on it.
 **Parked 5 Dec:** Q-401 («per ora lascio»). The strip of exercise drawings under a sessione that is not fatto
 (`drawnAsCube` false → `voce-face.ts` `members`) is a ghost row §14 missed and an older look: a
 round of its own, next — a previsto sessione's open box as its scheda of the day (PAT-106).
+
+## 16. W-139 (2): a sessione not fatto, open — the round (5 Dec)
+Read: BACKLOG W-139; §15; PAT-106, PAT-63, PAT-108, PAT-15, MOD-62, TR-30, TR-31, TR-37; `session-cube.ts`, `session-grown.ts`, `session-score.ts`, `voce-face.ts`, `present.ts` `members`, `AddThings.tsx`, `GymK.tsx`; his 5 Dec export. **Counted:** 0 previsto sessioni alive; a scheda picked in the add starts at once (Q-296 (a)); a begun sessione with no serie shows only its head and the bin (86 px); the strip shows only esercizi with a serie. Sheet: `LIFEOS/review/2026-12-05/scheda/index.html`, three forms on his Push; **Q-407** in BACKLOG (pick: a). Nothing built: `proto-A.patch` beside the sheet. Named, not fixed: the fatto box's chart rows measure a spill at 320; a fatto sessione's lit ✓ still puts it back to previsto.
