@@ -18,7 +18,8 @@ import { dayMinute } from "../day/timeline";
 import type { DayClock, IsoDate } from "../engines/time";
 import { checkEntry, createEntry, type CheckedEntry } from "../entries";
 import { readFoodChoices, readRecipeChoices } from "../food/catalog";
-import { checkMealLines } from "../food/meal";
+import { recipeLines } from "../food/meal";
+import { onUsualBrand } from "../food/usual-brand";
 import { ownedBy, type Owner } from "../identity/owner";
 import { kindRegistry, type Kind } from "../kinds";
 import { typeOfItem } from "../kinds/catalog";
@@ -97,14 +98,29 @@ export async function writeDayPlan(
   const choices = needsFood ? await readFoodChoices(db, owner, day) : [];
   const recipes = needsFood ? await readRecipeChoices(db, owner, day, choices) : [];
   const byKey = new Map(choices.map((c) => [c.key, c]));
+  // a pasto's righe as a tap writes them (`logThing`): on the pack each ingredient names, else
+  // his usual marca · confezione (Q-302 (a)), as eaten after its preset stati (Q-410 (a))
+  const righe = new Map<string, NonNullable<CheckedEntry["lines"]>>();
+  for (const p of planned) {
+    const r = p.itemId ? recipes.find((x) => x.recipeId === p.itemId) : undefined;
+    if (!r || r.estimate || r.parts.length === 0 || righe.has(r.recipeId)) continue;
+    const got = recipeLines(r, byKey);
+    if (got)
+      righe.set(
+        r.recipeId,
+        await onUsualBrand(db, owner, day, got.lines, choices, got.stati),
+      );
+  }
   let n = 0;
   for (const p of planned) {
-    const e = voceOf(p, registry.get(p.kind), clock, day, madeOf, (id) => {
-      const r = recipes.find((x) => x.recipeId === id);
-      if (!r || r.estimate || r.parts.length === 0) return null;
-      const c = checkMealLines(r.parts, byKey);
-      return c.ok ? c.lines : null;
-    });
+    const e = voceOf(
+      p,
+      registry.get(p.kind),
+      clock,
+      day,
+      madeOf,
+      (id) => righe.get(id) ?? null,
+    );
     if (!e) continue;
     try {
       await createEntry(db, owner, { ...e, blockId: p.block!.id });

@@ -22,8 +22,9 @@ import {
   USED_IN,
   type Pack,
 } from "./catalog";
-import { USE_DAYS, weighed, type FoodChoice } from "./choices";
+import { statiCibo, USE_DAYS, weighed, type FoodChoice } from "./choices";
 import { formatPrices } from "./cost";
+import { eatenWith } from "./states";
 
 /** A pack's lines: in the days uses count, and ever. */
 export type PackUse = { uses: number; all: number };
@@ -115,6 +116,9 @@ export async function readUsualBrand(
  * keeps it. The snapshot is that choice's on `day` (ADR-0007), as a line moved by hand carries
  * it (`lineOnBrand`): the marca's values as weighed, the pack's own label and price over them.
  * A line with no cibo (a stima), or whose cibo has no marca, is left as it is.
+ * `stati`, by line (Q-410 (a)): a saved pasto's riga's preset — its snapshot is then as eaten
+ * after them, each a number of the riga (FD-96), on the marca and pack it landed on; a preset
+ * the chain no longer allows on its cibo is left out: the riga as weighed.
  */
 export async function onUsualBrand(
   db: Db,
@@ -122,6 +126,7 @@ export async function onUsualBrand(
   day: IsoDate,
   lines: readonly CheckedLine[],
   choices: readonly FoodChoice[],
+  stati?: readonly (readonly string[] | undefined)[],
 ): Promise<CheckedLine[]> {
   if (!lines.some((l) => l.itemId)) return [...lines];
   const [packs, used] = await Promise.all([
@@ -149,15 +154,23 @@ export async function onUsualBrand(
     ids.length > 0 ? formatPrices(await purchasesOf(db, owner, ids), day) : null;
   return lines.map((l, i) => {
     const x = on[i];
-    if (!x) return l;
+    const pick = stati?.[i];
+    // where it landed, else the choice it names (a cibo with no marca still takes its stati)
+    const c =
+      x?.c ??
+      (pick && l.itemId
+        ? by.get(l.productId ? l.itemId + ":" + l.productId : l.itemId)
+        : undefined);
+    if (!c) return l;
+    const per100 = packed(c, x?.pack, x?.pack ? prices?.get(x.pack.id) : undefined);
+    const eaten = pick
+      ? eatenWith(per100, statiCibo(c, by.get(c.foodId ?? "")), pick)
+      : null;
+    if (!x && !eaten) return l;
     return {
       ...l,
-      productId: x.c.productId,
-      formatId: x.pack?.id ?? null,
-      per100: weighed({
-        per100: packed(x.c, x.pack, x.pack ? prices?.get(x.pack.id) : undefined),
-        ...(x.c.edible ? { edible: x.c.edible } : {}),
-      }),
+      ...(x ? { productId: x.c.productId, formatId: x.pack?.id ?? null } : {}),
+      per100: eaten ?? weighed({ per100, ...(c.edible ? { edible: c.edible } : {}) }),
     };
   });
 }

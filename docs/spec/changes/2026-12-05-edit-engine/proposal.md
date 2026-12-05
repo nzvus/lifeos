@@ -442,3 +442,28 @@ righe follow MOD-23 as its marca does. No SQL migration (a key in a jsonb); his 
 at 320, so every stato is in view; the one that is on keeps its name. A choice's words shortened where all the
 choices are one marca. Both gestures drawn (a tap picks · a tap grows), on three places.
 
+
+## Q-410 (a) slices 1–2 built: the preset in the core, a pasto on a day as eaten after it (5 Dec night, `ap`; `core/food/preset.db.test.ts`)
+**Decided step** (the plan above; FD-96, MOD-23, ADR-0007, Q-302 (a)). **Built:** `core/food/preset.ts`
+`setRecipeFoodStati(today, id, key, stati)` — the pick on the pasto's own line, `defaults.stati`, checked by the day's
+own rule (`eatenWith`); `states.ts` `presetStati`; `recipeChoices` hands each part its `stati`; `choices.ts`
+`statiCibo` (what the chain reads of a choice: `lineOnBrand` reads it too, its copy gone). The day: `meal.ts`
+`recipeLines` (a pasto as righe, pure: the pack each names, each one's preset) and `onUsualBrand(…, stati)` (the
+snapshot as eaten after them, on the marca and pack the riga lands on) — the one way for a tap (`things/log.ts`) and
+for the Piano (`plans/write-day.ts`).
+**Tested** (PGlite, the real migrations): set and read back beside the marca, the marca changed after; refused — a
+conservazione with nothing cooked, a key that is no stato, two of one group, a line the pasto has not, another user's
+pasto (and his read of it: none); a genitore's food not set from the figlio, the figlio reading the genitore's preset;
+a tap: «stato.lessato» = 1, the share said, carbs → fibre and −2 kcal a gram after «in frigo»; a riga with none as
+weighed, no «stato.» number; the riga logged before unchanged by a later change of the pasto; the Piano's previsto
+the same. 256 tests of `core/food`, `things`, `plans` pass.
+**Decided by Claude** (each: undo = the line named): (1) the pick a riga has by itself — only its parte edibile, or
+nothing — is no preset: the key goes, the riga is written as weighed, as today (`preset.ts`, `usual`); (2) the Piano's
+previsto now starts on the pack its ingredient names, else his usual marca · confezione, as a tap already did (Q-302
+(a): «a new riga starts on the marca · confezione he uses most» — before, `write-day.ts` wrote the marca only); (3) a
+preset the chain no longer allows on its cibo (its gruppo or marca changed after) is left out when the pasto is
+logged: the riga as weighed, never a refused tap (`onUsualBrand`); (4) a figlio reads its genitore's preset as it
+reads its confezione (`expandParts`: one line per cibo and marca, MOD-23 — untouched).
+**Named, not fixed:** the old composer page of a saved pasto (`replaceRecipe`) writes its lines again without their
+confezione — and now without their preset: an obsolete page (rule 12), under W-122's table; the add's row of a pasto
+says its kcal as weighed (`foodTap` is pure, the preset applies when it is written).
