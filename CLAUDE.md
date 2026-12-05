@@ -104,4 +104,5 @@ then code quality, then speed — never speed first.
   - **Wait for CI in the background** and go on (his 15 Nov); a push never waits for a CI
     result, a reply never ends on «once CI finishes» (26 Nov); a red result comes before new work.
   - Vercel: 100 deploys a day; `scripts/vercel-ignore.sh` builds production only when the app
-    changed, previews only for a migration or a `*-preview` branch.
+    changed, previews only for a `*-preview` branch; any other branch makes no deploy at all
+    (`vercel.json` `git.deploymentEnabled`, ADR-0004, 5 Dec), so a migration branch is named `*-preview`.
