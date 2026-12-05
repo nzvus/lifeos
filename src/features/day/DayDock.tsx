@@ -88,6 +88,21 @@ export function DayDock({
   const [busy, setBusy] = useState<string | null>(null);
   const [edit, setEdit] = useState(false);
   const [adding, setAdding] = useState(false);
+  // sunk to its search row after a pick (his W-119, Q-382 (a)): the rail behind shows the voce
+  const [low, setLow] = useState(false);
+  const shut = () => {
+    setAdding(false);
+    setLow(false);
+  };
+  // sunk, a tap anywhere but the dock shuts it whole (his «se clicchi altrove si deve abbassare»)
+  useEffect(() => {
+    if (!low) return;
+    const away = (e: PointerEvent) => {
+      if (!(e.target as Element).closest?.(".k-dock")) shut();
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [low]);
   const [mine, setMine] = useState(dock);
   // his row while he edits: what he sees is his last tap, never a save still on its way
   const [order, setOrder] = useState<string[] | null>(null);
@@ -277,8 +292,10 @@ export function DayDock({
               label: AW.inPlace.title,
               close: AW.inPlace.close,
               on: adding,
-              onToggle: () => setAdding((a) => !a),
-              panel: <AddThings {...add} onClose={() => setAdding(false)} />,
+              low,
+              // low, «+» raises it; else it opens or shuts
+              onToggle: () => (low ? setLow(false) : adding ? shut() : setAdding(true)),
+              panel: <AddThings {...add} onClose={shut} onPicked={() => setLow(true)} />,
             },
           }
         : {})}

@@ -440,6 +440,34 @@ export function EntryRow({
     },
   ];
   const [open, setOpen] = useState(false);
+  // a voce just added starts open: the page scrolls until its last row, the amount, is 8 px
+  // above the dock (his W-119, Q-382 (a)); already in sight, nothing moves. Drawn first as the
+  // pick's short line, it grows when the server's voce comes: checked again as it grows, 3 s
+  const self = useRef<HTMLDivElement>(null);
+  const opensAt = useRef(startOpen);
+  useEffect(() => {
+    const el = self.current;
+    if (!opensAt.current || !el) return;
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const reveal = () => {
+      const r = el.getBoundingClientRect();
+      const floor =
+        (document.querySelector(".k-dock")?.getBoundingClientRect().top ??
+          window.innerHeight) - 8;
+      if (r.top >= 0 && r.bottom <= floor) return;
+      window.scrollBy({ top: r.bottom - floor, behavior: still ? "auto" : "smooth" });
+    };
+    const grows =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(reveal);
+    grows?.observe(el);
+    const go = requestAnimationFrame(reveal);
+    const stop = setTimeout(() => grows?.disconnect(), 3000);
+    return () => {
+      cancelAnimationFrame(go);
+      clearTimeout(stop);
+      grows?.disconnect();
+    };
+  }, []);
   // The «× n» pill says what the stepper already says: once only (his §135).
   const shown =
     stepping && entry.pills
@@ -449,6 +477,7 @@ export function EntryRow({
   return (
     <>
       <div
+        ref={self}
         className={"k-swipe" + (dx !== 0 ? " moving" : "")}
         {...(entry.l0 && entry.id ? { "data-part": entry.id } : {})}
         tabIndex={0}

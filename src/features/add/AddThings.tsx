@@ -39,6 +39,7 @@ export function AddThings({
   at,
   acts,
   onClose,
+  onPicked,
 }: {
   things: readonly AddThing[];
   /** His preferiti, as thing keys, in his order (the dock's pins). */
@@ -50,6 +51,8 @@ export function AddThings({
   at: number | null;
   acts: AddPick;
   onClose?: () => void;
+  /** A pick logged: the dock's add sinks to its search row (his W-119, Q-382 (a)). */
+  onPicked?: () => void;
 }) {
   const [busy, start] = useTransition();
   const own = useToast();
@@ -90,10 +93,13 @@ export function AddThings({
       pending && r.thing.ahead
         ? pending.put({ day, minute: at, entry: r.thing.voce ?? r.thing.entry })
         : null;
+    onPicked?.();
     start(async () => {
       const p = await acts.pick(r.thing.key, day, at).catch(() => null);
       const id = p && "id" in p ? p.id : null;
       if (tmp) pending!.settle(tmp, id);
+      // the new voce opens on the rail, lit by the open box's halo, its amount ready (Q-382 (a))
+      if (id) pending?.open(id);
       if (id)
         say(r.name + " · " + W.inPlace.logged, async () => {
           pending?.drop([id]);
