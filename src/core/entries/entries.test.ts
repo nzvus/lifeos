@@ -19,6 +19,7 @@ import {
   setEntryLineQuantity,
   addEntryLine,
   removeEntryLine,
+  setEntryChoice,
   setEntryNum,
   setEntryStatus,
   setEntryTime,
@@ -226,6 +227,44 @@ describe("writing an entry", () => {
     expect(await setEntryNum(db, a, id, "mood", 2.5)).toBeUndefined();
     expect(await setEntryNum(db, b, id, "mood", 1)).toBeUndefined();
     expect(await mood()).toBe(5);
+  });
+
+  it("Q-386 (a), Q-51 (a): a yes/no and a choice changed on their tiles — only their type, only by the owner", async () => {
+    const w = checkEntry(
+      reg.get("weigh_in"),
+      input({ startMin: 7 * 60, values: { weightKg: "80", fasted: "true" } }),
+      { timeZone: "Europe/Rome", boundaryMin: 240 },
+    );
+    if (!w.ok) throw new Error("expected a valid entry");
+    const id = await createEntry(db, a, w.entry);
+    const values = async () => (await readEntry(db, a, id))?.values ?? {};
+    expect(await setEntryChoice(db, a, id, "fasted", false)).toBe(true);
+    expect(await setEntryChoice(db, a, id, "afterToilet", true)).toBeNull();
+    expect((await values())["fasted"]).toBe(false);
+    expect((await values())["afterToilet"]).toBe(true);
+    // not his, not a yes/no, not its kind of value: nothing changes
+    expect(await setEntryChoice(db, b, id, "fasted", true)).toBeUndefined();
+    expect(await setEntryChoice(db, a, id, "weightKg", true)).toBeUndefined();
+    expect(await setEntryChoice(db, a, id, "fasted", "yes")).toBeUndefined();
+    expect(await setEntryChoice(db, a, id, "nope", true)).toBeUndefined();
+    // «Annulla» of a value that was not there takes it away
+    expect(await setEntryChoice(db, a, id, "afterToilet", null)).toBe(true);
+    expect((await values())["afterToilet"]).toBeUndefined();
+    expect((await values())["fasted"]).toBe(false);
+
+    const c = checkEntry(
+      reg.get("checkin"),
+      input({
+        startMin: 9 * 60,
+        values: { mood: "3", energy: "2", stress: "2", moment: "morning" },
+      }),
+      { timeZone: "Europe/Rome", boundaryMin: 240 },
+    );
+    if (!c.ok) throw new Error("expected a valid entry");
+    const cid = await createEntry(db, a, c.entry);
+    expect(await setEntryChoice(db, a, cid, "moment", "evening")).toBe("morning");
+    expect(await setEntryChoice(db, a, cid, "moment", "noon")).toBeUndefined();
+    expect((await readEntry(db, a, cid))?.values["moment"]).toBe("evening");
   });
 
   it("MOD-15: the time decides — after now + 20 min previsto, at now or before fatto; saltato stays", async () => {

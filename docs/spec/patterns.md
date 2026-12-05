@@ -215,7 +215,8 @@ A screen is only a composition of these pieces (PRD-18).
   and origine are tiles, its nota a band (ATT-144; the pasto through `MealBox` `facts`), the passi's
   burn a fact of their panel (ATT-98), every field a box shows has its word (`day/words.ts`);
   its photos had his word at movimento's stop B (his «yc», 29 Nov); a voce's numbers are
-  changed on their tiles (#412); the «scale · flag · note» words are not (BACKLOG «Ready»,
+  changed on their tiles (#412), its yes/no and choices held to a drop-down (`FactRow`
+  `choose`, Q-51 (a); Q-386 (a) slice 1); its unset fields and its note are not (Q-387; BACKLOG «Ready»,
   step 5).
 - **PAT-113** **A stato tile, one look everywhere** (his W-94 «Perché non utilizzi sempre gli stessi
   design… usali anche per i pasti», 4 Dec; Q-340 (a)). Every stato (FD-96) is one `StatoTiles` tile

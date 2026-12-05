@@ -96,6 +96,12 @@ export type DayActions = {
     field: string,
     value: number,
   ) => Promise<number | null | undefined>;
+  /** A yes/no or a choice of a voce changed on its tile (Q-386 (a)): answers the one it had. */
+  setVoceChoice?: (
+    id: string,
+    field: string,
+    value: string | boolean | null,
+  ) => Promise<string | boolean | null | undefined>;
 };
 type Toast = {
   text: string;
@@ -341,6 +347,11 @@ export function DayView({
     ...(actions.setVoceNum
       ? { onField: (f: string, l: string, n: number) => refield(r, f, l, n) }
       : {}),
+    ...(actions.setVoceChoice
+      ? {
+          onChoice: (f: string, l: string, v: string | boolean) => rechoose(r, f, l, v),
+        }
+      : {}),
   });
   // A stored number changed on its tile (his §311): saved, «Annulla» puts back the one it had.
   const refield = async (r: Row, field: string, label: string, value: number) => {
@@ -351,6 +362,23 @@ export function DayView({
       ...(before !== null
         ? { undo: () => actions.setVoceNum!(r.id, field, before) }
         : {}),
+    });
+    return null;
+  };
+  // A yes/no or a choice changed on its tile: saved, «Annulla» puts back the one it had (or none).
+  const rechoose = async (
+    r: Row,
+    field: string,
+    label: string,
+    value: string | boolean,
+  ) => {
+    const before = await actions.setVoceChoice!(r.id, field, value).catch(
+      () => undefined,
+    );
+    if (before === undefined) return "Non salvato";
+    say({
+      text: "«" + label + "» salvato",
+      undo: () => actions.setVoceChoice!(r.id, field, before),
     });
     return null;
   };

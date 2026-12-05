@@ -80,6 +80,7 @@ export function EntryRow({
   onTime,
   onLine,
   onField,
+  onChoice,
   onAddLine,
   onRemoveLine,
   cibi = [],
@@ -140,6 +141,12 @@ export function EntryRow({
   onLine?: (lineId: string, name: string, quantity: number, shown: string) => void;
   /** A stored number changed on its tile (his §311): answers a refusal, or null. */
   onField?: (field: string, label: string, value: number) => Promise<string | null>;
+  /** A yes/no or a choice changed on its tile (Q-51 (a), Q-386 (a)): a refusal, or null. */
+  onChoice?: (
+    field: string,
+    label: string,
+    value: string | boolean,
+  ) => Promise<string | null>;
   /** A cibo added from the open box's search, a line taken out by a swipe (his §261). */
   onAddLine?: (key: string, name: string) => void;
   onRemoveLine?: (lineId: string, name: string) => void;
@@ -333,6 +340,16 @@ export function EntryRow({
                 ...(startOpen && x.key === "stima:kcal" && Number.isNaN(x.num)
                   ? { open: true }
                   : {}),
+              },
+            }
+          : {}),
+        ...(x.choice && onChoice
+          ? {
+              choose: {
+                value: x.choice.value,
+                options: x.choice.options,
+                save: (v: string) =>
+                  onChoice(x.key, x.label, x.choice!.bool ? v === "true" : v),
               },
             }
           : {}),

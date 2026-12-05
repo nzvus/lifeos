@@ -24,6 +24,16 @@ export type Details = {
     value: string;
     /** Its stored number, when the tile is one he can change where it is (his §311). */
     num?: number;
+
+    /**
+     * A yes/no or a choice he can change where it is (Q-51 (a); Q-386 (a)): its value and its
+     * options; `bool`, the yes/no saved as true or false.
+     */
+    choice?: {
+      value: string;
+      options: { value: string; label: string }[];
+      bool: boolean;
+    };
   }[];
   /** `href`: the food open in the Elenco (his §241 (g), §369). */
   lines: {
@@ -99,6 +109,7 @@ function fieldValue(i: DayItem, key: string, v: unknown): string | null {
   const f = i.kind.fields.find((x) => x.key === key);
   if (!f || v === undefined || v === null || v === "") return null;
   if (typeof v === "boolean") return v ? "sì" : "no";
+  if (f.type === "boolean") return v === "true" ? "sì" : "no";
   if (f.type === "choice") return CHOICES[key]?.[String(v)] ?? String(v);
   if (f.type === "scale") return F.n(Number(v), 0) + "/" + f.scale;
   if (f.type === "ref") return null;
@@ -106,6 +117,33 @@ function fieldValue(i: DayItem, key: string, v: unknown): string | null {
   if (n !== null && ["number", "integer", "duration"].includes(f.type))
     return F.num(n, f.unit ?? "");
   return typeof v === "string" ? v : null;
+}
+
+/** A yes/no or a choice as a tile's drop-down (Q-51 (a)): its value and its options, in his words. */
+function choiceOf(
+  f: DayItem["kind"]["fields"][number],
+  v: unknown,
+): { choice?: NonNullable<Details["stats"][number]["choice"]> } {
+  if (f.type === "boolean")
+    return {
+      choice: {
+        value: String(v === true || v === "true"),
+        options: [
+          { value: "true", label: "sì" },
+          { value: "false", label: "no" },
+        ],
+        bool: true,
+      },
+    };
+  if (f.type === "choice" && f.choices)
+    return {
+      choice: {
+        value: String(v),
+        options: f.choices.map((c) => ({ value: c, label: CHOICES[f.key]?.[c] ?? c })),
+        bool: false,
+      },
+    };
+  return {};
 }
 
 /** A pasto «stima» (FD-92) still missing its kcal or a macro: its numbers wait as tiles. */
@@ -137,6 +175,7 @@ export function details(i: DayItem, { foods = true }: { foods?: boolean } = {}):
         label: label ?? keyWords(key),
         value,
         ...(n !== null ? { num: n } : {}),
+        ...(f ? choiceOf(f, v) : {}),
       });
   }
 

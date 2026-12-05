@@ -86,7 +86,20 @@ describe("what an open box shows", () => {
     // he changes it (R7, his §311). The field’s key: the slot its tile goes under (PAT-108).
     expect(plain(d.stats)).toEqual([
       { key: "weightKg", label: "Peso", value: "75,6 kg", num: 75.6 },
-      { key: "fasted", label: "A digiuno", value: "sì" },
+      // a yes/no changed on its tile too (Q-386 (a), Q-51 (a))
+      {
+        key: "fasted",
+        label: "A digiuno",
+        value: "sì",
+        choice: {
+          value: "true",
+          options: [
+            { value: "true", label: "sì" },
+            { value: "false", label: "no" },
+          ],
+          bool: true,
+        },
+      },
     ]);
   });
 
