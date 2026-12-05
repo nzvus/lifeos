@@ -288,28 +288,57 @@ export function LiveKeys({
   done,
   plan,
   last,
+  about,
 }: {
   done: string;
   plan: string;
   last: string;
+  /** Each mark's «cos'è» (`AboutWords`' keys): a tap shows it under the legend, a tap again
+   * folds it (PAT-112, Q-375 (a)). */
+  about?: { done: string; plan: string; last: string };
 }) {
-  return (
-    <div className="k-livekeys3">
-      <span>
+  const [open, setOpen] = useState<"done" | "plan" | "last" | null>(null);
+  const words = { done, plan, last };
+  const marks = {
+    done: (
+      <>
         <i className="m done j-good" />
         <i className="m done j-fair" />
         <i className="m done j-bad" />
-        {done}
-      </span>
-      <span>
-        <i className="m plan" />
-        {plan}
-      </span>
-      <span>
-        <i className="m last" />
-        {last}
-      </span>
-    </div>
+      </>
+    ),
+    plan: <i className="m plan" />,
+    last: <i className="m last" />,
+  };
+  const keys = ["done", "plan", "last"] as const;
+  return (
+    <>
+      <div className="k-livekeys3">
+        {keys.map((k) =>
+          about ? (
+            <button
+              key={k}
+              type="button"
+              aria-pressed={open === k}
+              onClick={() => setOpen((o) => (o === k ? null : k))}
+            >
+              {marks[k]}
+              {words[k]}
+            </button>
+          ) : (
+            <span key={k}>
+              {marks[k]}
+              {words[k]}
+            </span>
+          ),
+        )}
+      </div>
+      {about && open && (
+        <div className="k-liveabout">
+          <AboutTile of={about[open]} title={words[open]} />
+        </div>
+      )}
+    </>
   );
 }
 
@@ -376,19 +405,41 @@ export function BlockHead({
   icon,
   name,
   unit,
+  about,
 }: {
   icon: GlyphOf;
   name: string;
   unit: string;
+  /** Its «cos'è» (`AboutWords`' key): a tap on the head shows it under it (PAT-112, Q-375 (a)). */
+  about?: string;
 }) {
-  return (
-    <div className="k-blockhead">
+  const [open, setOpen] = useState(false);
+  const inside = (
+    <>
       <span className="i">
         <Glyph of={icon} size="s" />
       </span>
       <span className="n">{name}</span>
       <span className="u">{unit}</span>
-    </div>
+    </>
+  );
+  if (!about) return <div className="k-blockhead">{inside}</div>;
+  return (
+    <>
+      <button
+        type="button"
+        className="k-blockhead"
+        aria-pressed={open}
+        onClick={() => setOpen((o) => !o)}
+      >
+        {inside}
+      </button>
+      {open && (
+        <div className="k-liveabout">
+          <AboutTile of={about} title={name} />
+        </div>
+      )}
+    </>
   );
 }
 

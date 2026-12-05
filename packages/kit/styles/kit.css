@@ -13061,7 +13061,8 @@ button.k-ring-sq > .k-num {
   grid-template-columns: repeat(3, 1fr);
   gap: 6px;
 }
-.k-livekeys3 > span {
+.k-livekeys3 > span,
+.k-livekeys3 > button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -13460,4 +13461,27 @@ button.k-ring-sq > .k-num {
     black calc(100% - 6px),
     transparent
   );
+}
+
+/* a legend tile and a block's head that say what they are (PAT-112, Q-375 (a)): a button with the
+   tile's look, lit while its «cos'è» is open — as a trend line's key */
+.k-livekeys3 > button,
+button.k-blockhead {
+  border: 0;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+button.k-blockhead {
+  width: 100%;
+  padding: 0;
+  background: none;
+  text-align: start;
+}
+.k-livekeys3 > button[aria-pressed="true"],
+button.k-blockhead[aria-pressed="true"] > span {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.k-trendabout {
+  grid-column: 1 / -1;
 }

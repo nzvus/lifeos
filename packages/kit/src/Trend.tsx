@@ -13,6 +13,7 @@
  * lines, their names, the icon and the words come from the caller.
  */
 import { useState, type ReactNode } from "react";
+import { AboutTile } from "./About";
 import { ChartHead, type ChartHeadValue } from "./ChartHead";
 import type { GlyphOf } from "./glyph";
 import { useWidth } from "./width";
@@ -29,6 +30,9 @@ export type TrendData = {
     /** Its target range [lo, hi], drawn behind it and inside its scale (the passi's
      * 7.000–10.000, Q-183 (a)). */
     band?: [number, number];
+    /** Its «cos'è» (`AboutWords`' key): shown under the head while the line is alone (PAT-112,
+     * Q-375 (a)) — the same tap that shows it alone says what it is. */
+    about?: string;
   }[];
   /** The windows in days, the last the widest (the one shown first). */
   windows: number[];
@@ -156,6 +160,7 @@ export function Trend({ d }: { d: TrendData }) {
     return { l, n, vs, y, path, lastK, band };
   });
   const many = d.lines.length > 1;
+  const lone = d.lines.find((l) => l.key === alone);
   const only = d.lines[0];
   return (
     <div className="k-trend">
@@ -182,6 +187,11 @@ export function Trend({ d }: { d: TrendData }) {
           </span>
         )}
       </ChartHead>
+      {lone?.about && (
+        <div className="k-trendabout">
+          <AboutTile of={lone.about} title={lone.name} />
+        </div>
+      )}
       <div className="k-trendwins" role="group">
         {d.windows.map((n) => (
           <button

@@ -470,6 +470,67 @@ const SIDES: Record<string, About> = {
   per_side: sides("Insieme, ma scrivi il carico di un lato: il totale è il doppio."),
 };
 
+/**
+ * The live gym's chart, its parts (Q-375 (a)): read 5 Dec — `gym-k.ts` (`JUDGE`: reps, pausa,
+ * tonnellate; `sessionView`), `session-cube.ts` (`WEEK_BAND` 10–20), `exercise-trend.ts` (Forza =
+ * best e1RM, Volume = serie in 7 giorni), `core/training/plan.ts` (proposed from the last time).
+ */
+const CHART: Record<string, About> = {
+  done: {
+    judged: "session.progression",
+    what: "Una serie fatta: verde con le ripetizioni previste, gialla con una in meno, rossa con di più in meno.",
+    touches:
+      "Il colore delle barre; un blocco di pausa è verde entro il 20 % della prevista, giallo entro il 40 %.",
+  },
+  plan: {
+    judged: "session.volume",
+    what: "Una serie ancora da fare, con il carico e le ripetizioni proposte: bordo e righe.",
+    touches:
+      "Il tempo che resta nella testa, e il «volume» del voto che conta le serie fatte contro le previste.",
+  },
+  last: {
+    judged: "session.progression",
+    what: "La stessa serie l'ultima volta, grigia accanto a quella di oggi.",
+    touches: "Il carico e le ripetizioni proposti oggi partono dall'ultima volta.",
+  },
+  forza: {
+    judged: "session.progression",
+    what: "La forza stimata di ogni sessione: il massimo su una ripetizione (e1RM) dalla tua serie migliore.",
+    touches: "La linea Forza e la tendenza della forza dell'esercizio.",
+    source: "Epley 1985",
+  },
+  volume: {
+    judged: "session.volume",
+    what: "Le serie di questo esercizio nei 7 giorni fino a quella sessione.",
+    touches:
+      "Solo la linea tratteggiata: il voto conta le serie della sessione, non della settimana.",
+    source: "Schoenfeld 2017",
+  },
+  voto: {
+    judged: "session.progression",
+    what: "Il voto di quella sessione, da 0 a 100, lo stesso della sua riga.",
+    touches: "La linea Voto; i criteri e il loro peso sono in «Come valutiamo».",
+  },
+  sessions: {
+    judged: "session.volume",
+    what: "Le ultime 10 sessioni della scheda: ogni colonna alta quanto il lavoro, divisa per esercizio.",
+    touches:
+      "Il numero accanto è il lavoro dell'ultima volta in tonnellate; la colonna di oggi cresce serie dopo serie.",
+  },
+  week: {
+    judged: "session.volume",
+    what: "Le serie per muscolo questa settimana, contro la fascia di 10–20.",
+    touches:
+      "Verde nella fascia, giallo sopra, grigio sotto con le serie previste oggi a righe; mai rosso finché la settimana corre.",
+    source: "Schoenfeld 2017",
+  },
+  today: {
+    judged: "session.progression",
+    what: "Le tonnellate di ogni esercizio oggi, contro l'ultima volta.",
+    touches: "Verdi se pari o più dell'ultima volta, gialle dal 90 %, rosse sotto.",
+  },
+};
+
 const keyed = (family: string, texts: Record<string, About>) =>
   Object.entries(texts).map(([k, a]) => [family + ":" + k, a] as const);
 
@@ -482,6 +543,7 @@ export const ABOUT: Readonly<Record<string, About>> = Object.fromEntries([
   ...keyed("muscle", MUSCLES),
   ...keyed("equipment", EQUIPMENTS),
   ...keyed("sides", SIDES),
+  ...keyed("chart", CHART),
   ...keyed("session", SESSION),
   ...keyed("field", TIMES),
 ]);

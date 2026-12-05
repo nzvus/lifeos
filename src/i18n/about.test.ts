@@ -64,6 +64,18 @@ function declared(): string[] {
   add("serie", ["reps", "load", "rir"]);
   // the foot's counts (Q-376 (a)): the serie's `warmup` column, and how many serie to do
   add("serie", ["warmups", "count"]);
+  // the live gym chart's parts (Q-375 (a)): its legend, the trend's lines, the second view's blocks
+  add("chart", [
+    "done",
+    "plan",
+    "last",
+    "forza",
+    "volume",
+    "voto",
+    "sessions",
+    "week",
+    "today",
+  ]);
   // the sessione's own: «come ti senti», the entry value «readiness» (`core/training/write.ts`)
   add("session", ["readiness"]);
   const named = new Set(BASE);

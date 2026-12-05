@@ -105,13 +105,16 @@ export function GymCard({
             done={cube.words.done}
             plan={cube.words.plan}
             last={cube.words.last}
+            about={{ done: "chart:done", plan: "chart:plan", last: "chart:last" }}
           />
           {trend && (
             <Trend
               d={{
                 ...trend,
                 // a line with no value draws nothing: no key for it (rule 03)
-                lines: trend.lines.filter((l) => l.values.some((v) => v !== null)),
+                lines: trend.lines
+                  .filter((l) => l.values.some((v) => v !== null))
+                  .map((l) => ({ ...l, about: "chart:" + l.key })),
                 windows: [30, 90],
               }}
             />
@@ -122,11 +125,22 @@ export function GymCard({
             icon={{ icon: "chart-donut" }}
             name={W.sessions(title)}
             unit={W.tonLast(F.n(view.before, 1))}
+            about="chart:sessions"
           />
           <StackCells label={W.sessions(title)} cols={view.cols} />
-          <BlockHead icon={{ icon: "target" }} name={W.week} unit={W.weekUnit} />
+          <BlockHead
+            icon={{ icon: "target" }}
+            name={W.week}
+            unit={W.weekUnit}
+            about="chart:week"
+          />
           <BandRows rows={view.rows} />
-          <BlockHead icon={{ icon: "barbell" }} name={W.today} unit={W.todayUnit} />
+          <BlockHead
+            icon={{ icon: "barbell" }}
+            name={W.today}
+            unit={W.todayUnit}
+            about="chart:today"
+          />
           <PairTiles
             tiles={view.tiles.map((t, i) => ({
               key: t.key,
