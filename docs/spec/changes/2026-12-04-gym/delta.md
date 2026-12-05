@@ -141,6 +141,12 @@
   rows go. Today 10 places still draw `Find`'s rows: MakeInPlace, MealIngredients, BlockComposer,
   CycleComposer, FoodSearch, kit Composer, Capture, KinRows, MergeSheet, the gallery — the next
   change's sweep (handoff).
+- **PAT-112, the «cos'è» everywhere (Q-375 (a), his «yc» 5 Dec night)**: a tile that shows a declared
+  thing opens its «cos'è» on a tap, a hold edits — one rule for the app. Written first: the esercizio's
+  21 movimenti, 17 muscoli, 5 attrezzi, 3 lati (`i18n/about.ts`, each family's «cosa tocca» from the code
+  that reads it; sources NSCA 2016, Gray's 2020); the Elenco's esercizio tiles ask them, as a cibo's
+  gruppo (muscles now carry their key beside the word). Baseline 150 → 104. Next, in order: the chart's
+  parts (a new family), then the baseline area by area. Photo `LIFEOS/review/2026-12-05/about/A2-360.png`.
 - **PAT-63 round K, the foot's counts (Q-376 (a), his «yc» 5 Dec)**: while no serie runs, the lit
   esercizio's **serie** (stack icon, «− 3 +»: + repeats the last one to do, − takes the last one to do,
   never under those done) and, before its first serie, its **riscaldamento** (flame, only the ramp

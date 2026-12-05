@@ -54,6 +54,10 @@ export function exerciseFacts(x: NonNullable<Exercise["set"]>, save?: Save): Fac
     key,
     label: W[key],
     shown: x[key] ? head(words[x[key]!] ?? x[key]!) : "—",
+    // a tap says what it is and what it changes, as a cibo's gruppo (Q-375 (a), PAT-112)
+    ...(x[key]
+      ? { about: { of: key + ":" + x[key], title: head(words[x[key]!] ?? x[key]!) } }
+      : {}),
     ...(save
       ? {
           choose: {
@@ -78,9 +82,10 @@ export function exerciseFacts(x: NonNullable<Exercise["set"]>, save?: Save): Fac
     choice("equipment", EQUIPMENT_WORDS),
     choice("sides", SIDES_WORDS),
     ...muscles.map((m, i) => ({
-      key: "m:" + m,
+      key: "m:" + m.key,
       label: i === 0 ? B.muscle : B.also,
-      shown: m,
+      shown: m.word,
+      about: { of: "muscle:" + m.key, title: m.word },
     })),
     num("loadStepKg", "kg"),
     num("restS", "s"),

@@ -16,8 +16,8 @@ export type ExerciseSet = {
   sides: string | null;
   loadStepKg: number | null;
   restS: number | null;
-  /** Its muscles, the main one first (ATT-44); [] = not set. */
-  muscles?: string[];
+  /** Its muscles, the main one first (ATT-44); [] = not set. The key asks its «cos'è» (Q-375). */
+  muscles?: { key: string; word: string }[];
   /** False: no warm-up sets proposed (TR-03). */
   warmup?: boolean;
   setupS?: number | null;
@@ -85,7 +85,7 @@ export function exerciseRows(
     sides?: string | null;
     loadStepKg?: number | null;
     restS?: number | null;
-    muscles?: readonly string[];
+    muscles?: readonly { key: string; word: string }[];
     warmup?: boolean;
     setupS?: number | null;
     guide?: string | null;

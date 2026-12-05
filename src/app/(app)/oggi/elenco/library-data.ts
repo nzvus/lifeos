@@ -412,8 +412,11 @@ export async function readLibrary(
   // the schede each esercizio is in (REL-22), for its box — and what keeps it in the list
   const routines = needExercises ? await readRoutines(db, owner, today, exercises) : [];
   const exercise = exerciseRows(
-    // its muscles in words for its tiles (ATT-44)
-    exercises.map((x) => ({ ...x, muscles: x.muscles.map((m) => MUSCLE_WORDS[m] ?? m) })),
+    // its muscles in words for its tiles (ATT-44), each with its key for its «cos'è» (Q-375)
+    exercises.map((x) => ({
+      ...x,
+      muscles: x.muscles.map((m) => ({ key: m, word: MUSCLE_WORDS[m] ?? m })),
+    })),
     log,
     (d) => F.Day(d),
     (x) => [

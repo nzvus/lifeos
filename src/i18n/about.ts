@@ -331,6 +331,145 @@ const SESSION: Record<string, About> = {
   },
 };
 
+/**
+ * The esercizio's own things (Q-375 (a): the gym's first): what reads them checked 5 Dec —
+ * pattern: `progression.ts` `GUIDES` (reps, serie, pausa, warm-ups, how it grows),
+ * `expenditure/classes.ts` (the kcal), the drawing (`gym-types` `of`); muscle: the part's name in
+ * the sessione's chart (`session-cube`), `history.ts` hard serie before for the same muscles (the
+ * force's trend, `trend.ts`), `sets.ts` the load ×3 check; equipment: `equipment.ts` `stepFor` (one
+ * tap of load), the drawing; sides: `equipment.ts` `SIDES`, `advice.ts` `unilateralRests`.
+ */
+const PATTERN_TOUCHES =
+  "Le ripetizioni, le serie e la pausa proposte, se cresce a carico, ripetizioni o tempo, il riscaldamento, le kcal della sessione e il disegno dell'esercizio.";
+const NSCA = "NSCA, Essentials of Strength Training and Conditioning, 4ª ed. (2016)";
+const pattern = (what: string): About => ({
+  judged: "session.progression",
+  what,
+  touches: PATTERN_TOUCHES,
+  source: NSCA,
+});
+
+const PATTERNS: Record<string, About> = {
+  horizontal_press: pattern(
+    "Spingi il peso via dal petto, in avanti: panca piana, chest press, piegamenti.",
+  ),
+  vertical_press: pattern("Spingi il peso sopra la testa: lento avanti, shoulder press."),
+  horizontal_pull: pattern(
+    "Tiri il peso verso il busto, in orizzontale: rematori, pulley.",
+  ),
+  vertical_pull: pattern("Tiri dall'alto verso il petto: trazioni, lat machine."),
+  squat: pattern(
+    "Pieghi anche e ginocchia insieme con il busto dritto: squat, goblet squat.",
+  ),
+  leg_press: pattern("Spingi una pedana con le gambe, la schiena appoggiata: leg press."),
+  lunge: pattern("Una gamba avanti e scendi: affondi, split squat, step-up."),
+  hinge: pattern(
+    "Pieghi le anche, schiena dritta e ginocchia quasi ferme: stacchi, hip thrust.",
+  ),
+  fly: pattern("Chiudi le braccia tese davanti al petto: croci, pec deck."),
+  rear_fly: pattern(
+    "Apri le braccia tese all'indietro: croci inverse, reverse pec deck.",
+  ),
+  lateral_raise: pattern("Alzi le braccia di lato fino alle spalle: alzate laterali."),
+  curl: pattern("Pieghi il gomito portando il peso verso la spalla: curl."),
+  triceps_extension: pattern(
+    "Distendi il gomito contro il peso: pushdown, french press.",
+  ),
+  leg_curl: pattern("Pieghi il ginocchio contro il peso, gamba dietro: leg curl."),
+  leg_extension: pattern("Distendi il ginocchio contro il peso, seduto: leg extension."),
+  calf_raise: pattern("Sali sulle punte contro il peso: calf raise."),
+  crunch: pattern(
+    "Avvicini il petto al bacino arrotolando la schiena: crunch, macchina addominali.",
+  ),
+  leg_raise: pattern("Alzi le gambe verso il petto: leg raise, appeso o a terra."),
+  plank: pattern(
+    "Tieni il corpo dritto e fermo sugli avambracci: plank; si misura in secondi.",
+  ),
+  run: pattern("Corsa, all'aperto o sul tapis roulant; si misura in minuti."),
+  bike: pattern("Bici o cyclette; si misura in minuti."),
+};
+
+const MUSCLE_TOUCHES =
+  "Il nome della parte nel grafico della sessione; le serie dure fatte prima per gli stessi muscoli pesano nella tendenza della forza.";
+const muscle = (what: string): About => ({
+  judged: "session.progression",
+  what,
+  touches: MUSCLE_TOUCHES,
+  source: "Gray's Anatomy, 42ª ed. (2020)",
+});
+
+const MUSCLES: Record<string, About> = {
+  chest: muscle("Il gran pettorale: porta il braccio avanti e verso il centro."),
+  front_delts: muscle("Il deltoide anteriore: alza il braccio davanti a te."),
+  side_delts: muscle(
+    "Il deltoide laterale: alza il braccio di lato; fa le spalle larghe.",
+  ),
+  rear_delts: muscle("Il deltoide posteriore: porta il braccio indietro."),
+  triceps: muscle("Il tricipite, dietro il braccio: distende il gomito."),
+  biceps: muscle(
+    "Il bicipite, davanti al braccio: piega il gomito e gira il palmo in su.",
+  ),
+  forearms: muscle(
+    "Gli avambracci: chiudono la mano e muovono il polso; tengono la presa.",
+  ),
+  lats: muscle("Il gran dorsale: tira il braccio giù e indietro; fa la schiena larga."),
+  upper_back: muscle(
+    "Trapezio e romboidi, tra le scapole: avvicinano e abbassano le scapole.",
+  ),
+  lower_back: muscle("Gli erettori della colonna, in basso: tengono la schiena dritta."),
+  abs: muscle("Il retto dell'addome: avvicina il petto al bacino."),
+  obliques: muscle("Gli obliqui, sui fianchi: ruotano e piegano il busto di lato."),
+  glutes: muscle("I glutei: distendono l'anca, come quando ti alzi."),
+  quads: muscle("Il quadricipite, davanti alla coscia: distende il ginocchio."),
+  hamstrings: muscle(
+    "I femorali, dietro la coscia: piegano il ginocchio e distendono l'anca.",
+  ),
+  adductors: muscle("Gli adduttori, all'interno della coscia: chiudono le gambe."),
+  calves: muscle("I polpacci: ti portano sulle punte."),
+};
+
+const EQUIPMENT_TOUCHES =
+  "Di quanto cambia il carico a ogni tocco di − e +, e il disegno dell'esercizio.";
+const equipment = (what: string, touches = EQUIPMENT_TOUCHES): About => ({
+  judged: "session.progression",
+  what,
+  touches,
+});
+
+const EQUIPMENTS: Record<string, About> = {
+  barbell: equipment(
+    "Il bilanciere, con i dischi: carichi il totale.",
+    "Di base il carico cresce di 2,5 kg dai 20 kg in su, di 1 kg sotto, se non ne hai segnato un altro; e il disegno dell'esercizio.",
+  ),
+  dumbbell: equipment(
+    "I manubri, uno per mano: il carico è quello di uno.",
+    "Il carico sale al manubrio dopo: quello della tua rastrelliera se l'hai segnata, se no 1 kg sotto i 10 kg e 2 kg da lì; e il disegno.",
+  ),
+  cable: equipment(
+    "Il cavo con la carrucola e il pacco pesi.",
+    "Di base il carico cresce di 2,5 kg a tocco, se non ne hai segnato o imparato un altro; e il disegno dell'esercizio.",
+  ),
+  machine: equipment(
+    "Una macchina guidata con il pacco pesi o i dischi.",
+    "Di base il carico cresce di 5 kg a tocco, se non ne hai segnato o imparato un altro; e il disegno dell'esercizio.",
+  ),
+  bodyweight: equipment("Il tuo peso, senza attrezzi o con un peso in più."),
+};
+
+const SIDES_TOUCHES =
+  "Solo «un lato alla volta» cambia la sessione: il tempo della serie conta i due lati, con la pausa tra un lato e l'altro.";
+const sides = (what: string): About => ({
+  judged: "session.rests",
+  what,
+  touches: SIDES_TOUCHES,
+});
+
+const SIDES: Record<string, About> = {
+  both: sides("I due lati lavorano insieme: una serie è un'unica volta."),
+  one_at_a_time: sides("Un lato alla volta: ogni lato fa la sua serie, poi l'altro."),
+  per_side: sides("Insieme, ma scrivi il carico di un lato: il totale è il doppio."),
+};
+
 const keyed = (family: string, texts: Record<string, About>) =>
   Object.entries(texts).map(([k, a]) => [family + ":" + k, a] as const);
 
@@ -339,6 +478,10 @@ export const ABOUT: Readonly<Record<string, About>> = Object.fromEntries([
   ...keyed("group", GROUPS),
   ...keyed("nutrient", { ...BASE, ...KINDS, ...MICROS, ...COMPOUNDS }),
   ...keyed("serie", SERIE),
+  ...keyed("pattern", PATTERNS),
+  ...keyed("muscle", MUSCLES),
+  ...keyed("equipment", EQUIPMENTS),
+  ...keyed("sides", SIDES),
   ...keyed("session", SESSION),
   ...keyed("field", TIMES),
 ]);
