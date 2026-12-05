@@ -504,9 +504,30 @@ def check_built_needs_a_test(root, files):
             yield (ERR, UNTESTED, None, f"{rid} is not a «built» requirement: remove it from the list")
 
 
+# An answer mark names its question in the fixed form, «**Answered 4 Dec:** Q-nn (a)», which the
+# start note reads (spec.md; RULES_LOG 5 Dec, twice: Q-377 asked again; Q-367…Q-373 printed as due,
+# written «**Answered 5 Dec (W-108):** A»). Live text only: «Done» and its archive read loosely.
+MARK_ANY = re.compile(r"\*\*(?:Answered|Parked) \d+ \w+")
+MARK_FIXED = re.compile(r"\*\*(?:Answered|Parked) \d+ \w+:?\*\*:?\s*Q-\d+")
+
+
+def check_answer_marks(root, files):
+    changes = root / SPEC / "changes"
+    paths = [changes / "BACKLOG.md", *sorted(changes.glob("2*/proposal.md"))]
+    for path in paths:
+        if not path.exists():
+            continue
+        live = path.read_text(encoding="utf-8").split("\n## Done")[0]
+        for i, line in enumerate(live.splitlines(), 1):
+            for m in MARK_ANY.finditer(line):
+                if not MARK_FIXED.match(line, m.start()):
+                    yield (ERR, str(path.relative_to(root)), i,
+                           "an answer mark names its question: «**Answered 5 Dec:** Q-nn (a)» (spec.md; the start note reads only that)")
+
+
 CHECKS = [check_lengths, check_conflicts_and_empty, check_placeholders,
           check_adrs, check_md_links, check_skills, check_todos, check_spec,
-          check_built_needs_a_test, check_orca]
+          check_built_needs_a_test, check_orca, check_answer_marks]
 
 
 # -------------------------------- runner --------------------------------------
