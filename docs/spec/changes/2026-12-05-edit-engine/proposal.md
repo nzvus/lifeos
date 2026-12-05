@@ -376,3 +376,69 @@ voto cell: the approved pieces, as in Q-409's build. (4) the pasti's shelf sends
 choice of a cibo in a pasto); its weight not measured — to measure with W-10. (5) a riga's stati in the Elenco: not
 here, Q-410.
 
+## The row under a riga as the riga's own: six families (5 Dec night; `LIFEOS/review/2026-12-05/under/`: `draw.mjs`, `page.py`, `index.html`, `measures-360.txt`, `measures-320.txt`)
+**His words** whole in BACKLOG under W-146 (third block): «togliessimo le tile dei voti da lì e semplicemente se clicco le
+varie combinazioni… si modifica quella che sta in alto a destra»; «un'espansione… tramite il bordo o qualcosa, proponimi
+vari design perché sennò è un po' troppo disordinato e sembra infilato a caso»; «lo stesso ovviamente vale per gli stati».
+**Open step:** read PAT-13 (R1, R3), PAT-111, PAT-113, W-146, W-147, `IngredientTable.tsx`, `ChoiceList.tsx`,
+`StatoTiles.tsx`, kit.css `.k-choices`, `.k-statorow`; today's look photographed (`0-oggi-*`).
+**Drawn** (design.md 1: the real page, the app's pieces, CSS only; nothing built), in every family no voto cell beside
+a choice and no voto number on a stato: A «Cornice», B «Linguetta», C «Filo», D «Cassetto», E «Riga alta», F «Barra» —
+on his 30 Nov Carote and Patate (marca and stati), his 28 Nov Latte, the Elenco's Carote; 360 and 320.
+**Measured:** the box A, E +12 px, B, D +8 px, C, F +0 px (R1's one exception grows by that); with no voto cells two
+choices fill the row at 360 and 320 (Latte 141 + 111, 121 + 91; today 316 px in 266); three choices and the stati
+still scroll (Carote 5 stati 75–95 px past, Patate 6 about 150) — W-147's squares.
+**Critic pass, each with its way out:** A, E 10 px narrower (the frame takes the box's gap in the build); B drops R3's
+edge (named in Q-411); C loses 20 px; D's notch weak; F reads as the time rail; all: two heights (28, 32) → one in the
+build; a pick shuts the row → stays open in the build. **Asks to change:** PAT-113 «its border and number, the voto of
+the thing after it» — the number goes (his words), the border's tone stays; Q-409's decided (2) «the row shuts after a
+pick». **Q-411**, pick A. Q-410 (a) (his «yc») is built with the look he picks.
+
+## Q-411 A built: «Cornice» (his «yc e trova soluzioni per i punti critici», 5 Dec night; `under/built.mjs`, `measures-built-360.txt`, `measures-built-320.txt`)
+**Decided step** (Q-411 A; the delta's PAT-13 addition). **Built:** kit `IngredientTable` wraps a riga and its row in
+`.k-iriga` (at rest `display: contents`: nothing changes; open, a 2 px outline in the riga's colour around the riga,
+its choices and its stati); `ChoiceList` `row` draws no voto cell and stays open after a pick; `StatoTiles` draws no
+voto number (its border keeps the voto's colour; `aria-label` «Al forno, voto 70»); the builder (`marca-choice.ts`)
+and both readers carry no voto for a choice — `readDayBrands` judges no marca, the Elenco's pasti shelf judges none
+(slice 5's `choiceScore` is gone); the row is ordered by € a kg.
+**The sheet's weak points, each solved:** (1) «A is 10 px narrower» — an outline takes no room, and the panel that
+scrolls the righe gives it 3 px on every side and takes them back (`.k-xorpanel:has(.k-itable)`): the riga is 266 px
+open and shut (226 at 320), the frame whole on both sides; (2) two heights — both rows 28 px; (3) a pick shut the
+row — it stays open: «1.250 g · marca non indicata» picked, row open, put back; (4) the stati bled 12 px left of
+the choices — one left edge (+0).
+**Measured** at 360 and 320: his 30 Nov Carote — box +0 (the band scrolls inside), no voto cell, no voto number;
+«Al forno» tapped: the riga's voto 69 → 70, Lessato back: 69. His 28 Nov Latte — box +32 as before, two choices
+146 + 116 in 266 (126 + 96 in 226): filled, no scroll. The Elenco's Carote — the same row, +26.
+**Left, with its way out:** three choices and five or six stati still scroll (Carote 155 and 75 px past at 360) —
+W-147's round, next: the stati as squares, a choice's words shortened. `round-lib`: «one piece, two looks: .k-stato
+height 28 (gallery 32)» — under a riga the stato takes the row's height, the delta's rule; the gallery's own
+ingredienti sample (not in a box) shows the frame in ink and cut at its sides: only the gallery.
+**Decided by Claude** (undo: the line): the voto's number leaves a stato in every place, not only under a riga
+(PAT-113 «one look everywhere»); the order by € a kg.
+
+## Q-410 (a), the plan: a preset stato on a saved pasto's riga (his «yc per il resto», 5 Dec night; not built)
+**Open step. Read** (5 Dec night): FD-96, PAT-113, MOD-23; `core/food/recipes.ts` `setRecipeFood`,
+`setRecipeFoodBrand` (a part's `defaults`: `preferredProduct`, `preferredFormat`); `core/food/choices.ts`
+`recipeChoices` (a part → `{ key, quantity, format }`); `core/things/log.ts` (a tap: `checkMealLines`, then each
+riga's pack) and `core/plans/write-day.ts` (a previsto's righe: `checkMealLines`) — the two places a pasto becomes a
+day's righe, both «as weighed»; `core/food/catalog.ts` `lineOnBrand` (a day's riga as eaten after its stati:
+`eatenWith`); `core/food/states.ts` `lineStati`, `toggled`, `offered`; `app/(app)/oggi/day-brands.ts` `ciboStati`;
+`features/box/stati-row.ts` `useStatiRows`; `features/library/MealIngredients.tsx`; `elenco/meal-box.ts` `mealBox`.
+**The lines it rests on:** FD-96 «One per group… WHEN a pick has a cottura on a cibo bought cooked, a conservazione
+with nothing cooked, or scaldato with no conservazione THEN it is refused… A riga's snapshot is as eaten after its
+stati, each a number of the riga»; ADR-0007 a logged riga is a snapshot; MOD-23 a genitore's food changes in the
+genitore; Q-410 (a) «a pasto put on a day starts each riga with them, and a day's riga changed after is its own».
+**Slices, in order, each with its test:** (1) core: `setRecipeFoodStati(id, key, stati)` writes `defaults.stati` on
+the pasto's own line, refused by the chain's own rule (a DB test: set, read back, a refused pick, a genitore's line
+untouched); `recipeChoices` gives each part its `stati`. (2) the day: one helper that turns a part's riga into «as
+eaten after its stati» (`eatenWith`, the stati as its numbers), used by `log.ts` and `write-day.ts` — a pasto with a
+lessato riga put on a day gives that riga «stato.lessato» = 1 and the values after it; a part with none is as today
+(a test on both paths, and the cross-user read). (3) the Elenco reads the pasto after its stati (its values, voto and
+price by `mealBox`: totals = parts). (4) the screen: `MealIngredients` hands each riga its cibo's `StatiOf` and a
+`kin.stati` action; the row is the day's own (`useStatiRows`), inside the frame of Q-411 A; photos at 360 and 320.
+**Not in it:** a pasto's keeping row in the Elenco (W-102: on Oggi only) — asked after (4) is seen; a figlio's
+righe follow MOD-23 as its marca does. No SQL migration (a key in a jsonb); his data is not rewritten.
+**Then W-147's round** (the rows that still scroll): the stati as squares — 6 × 28 + 5 × 4 = 188 px in a row of 226
+at 320, so every stato is in view; the one that is on keeps its name. A choice's words shortened where all the
+choices are one marca. Both gestures drawn (a tap picks · a tap grows), on three places.
+

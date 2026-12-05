@@ -215,7 +215,9 @@ function Row({
     : shareBackground(r.shares);
   const style: CSSProperties = dx ? { transform: `translateX(${dx}px)` } : {};
   return (
-    <>
+    // the riga and the rows under it, one thing (Q-411 A, his 5 Dec night: «un'espansione…
+    // tramite il bordo»): open, the riga's changing edge (R3) goes around them all
+    <div className={"k-iriga" + (choices ? " choosing" : "")} role="presentation">
       <div
         ref={swipe}
         className={"k-iswipe" + (lit ? " lit" : "") + (choices ? " choosing" : "")}
@@ -345,6 +347,6 @@ function Row({
           onShut={shut}
         />
       )}
-    </>
+    </div>
   );
 }

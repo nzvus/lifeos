@@ -81,6 +81,10 @@ export function StatoTiles({
               type="button"
               className={"k-chip k-hchip k-stato" + (on ? " on" : "")}
               aria-pressed={on}
+              // its voto is the border's colour; said in words for a screen reader
+              {...(o.voto !== undefined
+                ? { "aria-label": o.label + ", voto " + o.voto }
+                : {})}
               // the kit's one disabled look (dimmed, no fill); a tap still says why
               aria-disabled={o.off || undefined}
               onClick={() => {
@@ -106,10 +110,7 @@ export function StatoTiles({
               <span className="k-statodraw" aria-hidden>
                 <Glyph of={{ stato: o.drawing }} size="l" />
               </span>
-              <span className="k-statoname">
-                {o.label}
-                {o.voto !== undefined && <b className="k-statovoto">{o.voto}</b>}
-              </span>
+              <span className="k-statoname">{o.label}</span>
             </button>
           );
         })}

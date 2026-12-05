@@ -4726,8 +4726,39 @@ button.k-link {
 .k-choices > .k-choicerow > .k-ivoto:empty {
   display: none;
 }
+/* Q-411 A «Cornice» (his 5 Dec night: «un'espansione… tramite il bordo», «sembra infilato a
+   caso»): the riga and the rows under it are one thing — at rest the wrapper is not a box; open,
+   the changing edge (R3) goes around the riga, its choices and its stati, in the gap the rows
+   already have (an outline: nothing is made narrower). The name's own edge goes: one edge */
+.k-iriga {
+  display: contents;
+}
+.k-iriga.choosing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap, 4px);
+  border-radius: 8px;
+  outline: 2px solid var(--fam, var(--ink));
+  outline-offset: 0;
+}
 .k-box.bands .k-iswipe.lit.choosing .k-iname {
-  box-shadow: inset 0 0 0 2px var(--fam, var(--ink));
+  box-shadow: none;
+}
+/* the rows under a riga: one height (the choices' 28 px), one left edge, no bleed */
+.k-choicelist.row > .k-statorow {
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.k-choicelist.row > .k-statorow > .k-stato.k-hchip {
+  flex: 1 0 auto;
+  box-sizing: border-box;
+  min-height: 28px;
+  height: 28px;
+}
+.k-choicelist.row > .k-choices {
+  scrollbar-width: none;
 }
 .k-box.bands .k-iswipe.choosing .k-iname.k-editable::before {
   display: none;
@@ -6756,8 +6787,11 @@ html {
 }
 /* the ingredients table (his §172): names | amounts, a line between, rows split by lines; a
    name's ground shared by its parents' tones */
+/* 3 px on every side, given and taken back (nothing moves): the room of an open riga's frame
+   (Q-411 A), which the panel that scrolls the righe cut at its edge */
 .k-box.bands .k-zones > .k-xorpanel:has(.k-itable) {
-  padding: 0;
+  padding: 3px;
+  margin: -3px;
 }
 .k-itable,
 .k-kinrows {
@@ -12897,11 +12931,6 @@ button.k-ring-sq > .k-num {
   display: flex;
   align-items: baseline;
   gap: 5px;
-}
-/* the cibo's voto with this stato (W-83 (1)) */
-.k-statovoto {
-  color: var(--vtone, var(--muted));
-  font-variant-numeric: tabular-nums;
 }
 /* on: the marca tile's own «on» (outlined in ink, a faint ground), so its marks stay seen */
 .k-stato.k-hchip.on {

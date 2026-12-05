@@ -48,30 +48,17 @@ export async function readDayBrands(
   const marche = choices.filter((c) => c.productId && c.foodId && onDay.has(c.foodId));
   const packs =
     marche.length > 0 ? await readPacks(db, owner, date) : new Map<string, Pack[]>();
-  const judge = stateJudge(j);
-  const brands: Record<
-    string,
-    { marche: Marca[]; stati?: Stati; score?: NonNullable<Brands[string]["score"]> }
-  > = {};
+  const brands: Record<string, { marche: Marca[]; stati?: Stati }> = {};
   // each cibo's stati (change 2026-12-04-stato §3b): one builder, the Elenco's cibo box too
   for (const c of choices) {
     if (c.productId || !onDay.has(c.key)) continue;
     const stati = ciboStati(c, j);
-    // its own voto, for the «Nessuna marca» tile of its righe (W-146: every choice its voto)
-    const own = judge(c, c.per100);
-    if (stati || own)
-      brands[c.key] = {
-        marche: [],
-        ...(stati ? { stati } : {}),
-        ...(own ? { score: own } : {}),
-      };
+    if (stati) brands[c.key] = { marche: [], stati };
   }
   for (const c of marche) {
-    const score = judge(c, c.per100);
     (brands[c.foodId!] ??= { marche: [] }).marche.push({
       id: c.productId!,
       name: c.brand ?? c.name,
-      ...(score ? { score } : {}),
       packs: (packs.get(c.productId!) ?? []).map((k) => ({
         id: k.id,
         name: k.name,

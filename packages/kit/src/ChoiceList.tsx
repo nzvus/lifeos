@@ -10,8 +10,9 @@
  *
  * `row` (Q-409 (c), his W-145 «preferisco sotto», 5 Dec): a riga's marca · confezione — the same
  * tiles in one sideways row under the riga, at the Elenco's own height, no sort band and no
- * search (two or three choices), ordered by its first sort key; it shuts with its riga, never on
- * a tap outside (the riga stays lit while he looks at the bars).
+ * search (two or three choices), ordered by its first sort key, no voto beside a tile (the riga's
+ * own changes: his 5 Dec night, Q-411); it shuts with its riga — never after a pick, never on a tap
+ * outside (the riga stays lit while he tries the choices and looks at the bars).
  */
 import { useEffect, useRef, useState } from "react";
 import { RowVoto } from "./Box";
@@ -119,12 +120,13 @@ export function ChoiceList({
   }, [onShut, row]);
   const pick = async (v: string) => {
     if (busy) return;
-    if (v === value) return onShut();
+    // a riga's row stays open after a pick, to try another (Q-411); its riga's name shuts it
+    if (v === value) return row ? undefined : onShut();
     setBusy(true);
     const refused = await save(v);
     setBusy(false);
     setError(refused);
-    if (!refused) onShut();
+    if (!refused && !row) onShut();
   };
   const rows = choiceRows(options, query, none, by);
   const tiles = rows.map((o) => {
@@ -143,7 +145,10 @@ export function ChoiceList({
             on={on}
             onPick={() => void pick(o.value)}
           />
-          <span className="k-ivoto">{o.score && <RowVoto score={o.score} />}</span>
+          {/* under a riga no voto beside a choice: the riga's own, right above, changes (W-146) */}
+          {!row && (
+            <span className="k-ivoto">{o.score && <RowVoto score={o.score} />}</span>
+          )}
         </span>
       );
     return (

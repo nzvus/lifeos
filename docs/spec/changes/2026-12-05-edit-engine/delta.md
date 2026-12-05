@@ -54,6 +54,15 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   the chip adds, a count tile with the corner types the total (W-123; built with PAT-99's redo).
   Changes VIS-86's «herb dot + ↺». Today: not built; drawn only.
 
+- **PAT-13, addition — the rows under a riga are the riga's own** (Q-411 A «Cornice», his «yc», 5 Dec night; his «un'espansione…
+  tramite il bordo», «sembra infilato a caso»). WHEN a riga's marca · confezione is open THEN the changing edge (R3)
+  goes around the riga and the rows under it (its choices, its stati), 2 px in the riga's colour, in the rows' own gap —
+  the name's tile keeps no edge of its own; the rows have one height (28 px) and one left edge; the row stays open
+  after a pick, and shuts on a tap on the riga's name. **Changes PAT-111:** no voto beside a choice under a riga — the
+  riga's own voto, above, changes with the pick [his «è ripetitivo perché sta sopra»]; the row's order is € a kg from
+  the lowest. **Changes PAT-113:** a stato's tile keeps its fill and its border in the voto's colour, the voto's number
+  goes (said to a screen reader), in every place. Today: built (`.k-iriga`, `ChoiceList` `row`, `StatoTiles`).
+
 ## Still to draw
 - The mark on the gym's serie (a sessione made for it, with its slice); a tile's «cos'è» where a tap
   now changes (the gym: W-131's study).
