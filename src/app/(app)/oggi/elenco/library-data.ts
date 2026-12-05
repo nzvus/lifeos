@@ -319,31 +319,18 @@ export async function readLibrary(
       opened: r && scoreFoods ? boxOf(r) : null,
     };
   }
-  // the cibi some pasto holds: only their choices are judged on the pasti's shelf (W-10)
-  const inMeals = new Set(
-    recipes.flatMap((x) => x.parts.map((l) => l.key.split(":")[0]!)),
-  );
   const food = foodRows(foods).map((r) => {
     const id = idOf(r);
     // not judged here (the pasti's shelf): its marche still carry their packs (Q-53 (a))
-    // and, where a pasto holds the cibo, each choice's voto for its riga's tiles (W-146)
-    if (!scoreFoods) {
-      if (!r.products) return r;
-      const held = !!id && inMeals.has(id);
-      const own = held ? lineScore(r.key) : undefined;
-      return {
-        ...r,
-        ...(own ? { choiceScore: own } : {}),
-        products: r.products.map((p) => {
-          const sc = held ? lineScore(p.key) : undefined;
-          return {
-            ...p,
-            ...(p.id && packs.get(p.id) ? { packs: packs.get(p.id)! } : {}),
-            ...(sc ? { score: sc } : {}),
-          };
-        }),
-      };
-    }
+    if (!scoreFoods)
+      return r.products
+        ? {
+            ...r,
+            products: r.products.map((p) =>
+              p.id && packs.get(p.id) ? { ...p, packs: packs.get(p.id)! } : p,
+            ),
+          }
+        : r;
     const own = judge(r.key, r.values, id, r.of?.["group"]);
     // A cibo opens in place (PAT-30 level 1, Deliver ③); each marca redraws it when picked (§130).
     // Shut it draws its voto and strip; the rest is read on open (`boxOf`, W-10).

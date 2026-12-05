@@ -23,4 +23,6 @@
    Places: (a) every `IngredientTable` riga with `metaChoose` — a pasto's righe on Oggi (`EntryRow`), a saved pasto's in the Elenco (`MealIngredients`); not moved: the composer's `LinePicks`; a riga with stati not seen; (b) the proposal's critic pass; (c) nothing leaves his screen.
    Slice 5 built 5 Dec night: one builder for a riga's marca tiles (`marca-choice.ts`), the marca's voto in the Elenco's pasti, the row filled (W-146).
    Places: (a) every `IngredientTable` riga with `metaChoose` — Oggi (`EntryRow`), the Elenco's saved pasti (`MealIngredients`); not reached: a riga's stati in the Elenco (Q-410), the composer's `LinePicks` (PRD-55); (b) the proposal's critic pass; (c) nothing leaves his screen.
+   Slice 6 built 5 Dec night: Q-411 A «Cornice» — the riga and its rows one thing, no voto in the rows, one height, the row open after a pick.
+   Places: (a) every `IngredientTable` riga with `metaChoose` (Oggi, the Elenco's pasti), every `StatoTiles` (a riga, a pasto's keeping row, a cibo's lens: no voto number); not reached: a riga's stati in the Elenco (Q-410 (a), next); (b) the proposal's «weak points, each solved»; (c) nothing leaves his screen.
    Next slices: the sort keys' size (W-145, its own round); R8 «↺»; the other pieces; a name (+2 px); R7 one toast.

@@ -394,3 +394,25 @@ build; a pick shuts the row → stays open in the build. **Asks to change:** PAT
 the thing after it» — the number goes (his words), the border's tone stays; Q-409's decided (2) «the row shuts after a
 pick». **Q-411**, pick A. Q-410 (a) (his «yc») is built with the look he picks.
 
+## Q-411 A built: «Cornice» (his «yc e trova soluzioni per i punti critici», 5 Dec night; `under/built.mjs`, `measures-built-360.txt`, `measures-built-320.txt`)
+**Decided step** (Q-411 A; the delta's PAT-13 addition). **Built:** kit `IngredientTable` wraps a riga and its row in
+`.k-iriga` (at rest `display: contents`: nothing changes; open, a 2 px outline in the riga's colour around the riga,
+its choices and its stati); `ChoiceList` `row` draws no voto cell and stays open after a pick; `StatoTiles` draws no
+voto number (its border keeps the voto's colour; `aria-label` «Al forno, voto 70»); the builder (`marca-choice.ts`)
+and both readers carry no voto for a choice — `readDayBrands` judges no marca, the Elenco's pasti shelf judges none
+(slice 5's `choiceScore` is gone); the row is ordered by € a kg.
+**The sheet's weak points, each solved:** (1) «A is 10 px narrower» — an outline takes no room, and the panel that
+scrolls the righe gives it 3 px on every side and takes them back (`.k-xorpanel:has(.k-itable)`): the riga is 266 px
+open and shut (226 at 320), the frame whole on both sides; (2) two heights — both rows 28 px; (3) a pick shut the
+row — it stays open: «1.250 g · marca non indicata» picked, row open, put back; (4) the stati bled 12 px left of
+the choices — one left edge (+0).
+**Measured** at 360 and 320: his 30 Nov Carote — box +0 (the band scrolls inside), no voto cell, no voto number;
+«Al forno» tapped: the riga's voto 69 → 70, Lessato back: 69. His 28 Nov Latte — box +32 as before, two choices
+146 + 116 in 266 (126 + 96 in 226): filled, no scroll. The Elenco's Carote — the same row, +26.
+**Left, with its way out:** three choices and five or six stati still scroll (Carote 155 and 75 px past at 360) —
+W-147's round, next: the stati as squares, a choice's words shortened. `round-lib`: «one piece, two looks: .k-stato
+height 28 (gallery 32)» — under a riga the stato takes the row's height, the delta's rule; the gallery's own
+ingredienti sample (not in a box) shows the frame in ink and cut at its sides: only the gallery.
+**Decided by Claude** (undo: the line): the voto's number leaves a stato in every place, not only under a riga
+(PAT-113 «one look everywhere»); the order by € a kg.
+

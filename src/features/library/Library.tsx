@@ -174,14 +174,12 @@ function List({
             [
               f.foodId,
               {
-                ...(f.choiceScore ? { score: f.choiceScore } : {}),
                 marche: f.products.flatMap((p) =>
                   p.id
                     ? [
                         {
                           id: p.id,
                           name: p.name,
-                          ...(p.score ? { score: p.score } : {}),
                           packs: (p.packs ?? []).map((k) => ({
                             id: k.id,
                             name: k.name,
