@@ -6250,34 +6250,54 @@ html {
 .k-editable > .k-misnum::after {
   inset: -2px 0;
 }
-.k-editable:has(> .k-misin, > .k-factsel) {
+.k-editable:has(> .k-misin) {
   box-shadow: inset 0 0 0 2px var(--fam, var(--ink));
 }
 .k-editable:has(> [aria-invalid="true"]) {
   box-shadow: inset 0 0 0 2px var(--tomato);
 }
-.k-editable > .k-misin.fit,
-.k-editable > .k-select.k-factsel {
+.k-editable > .k-misin.fit {
   border: 0;
   box-shadow: none;
   outline: 0;
 }
-.k-editable > .k-select.k-factsel[style] {
-  height: var(--mh);
+/* A choice of more than four (PAT-13 R5; Q-393 (a), his «yc» 5 Dec; his W-128: «le tendine…
+   rompono molto vari design»): tapped, its row is the choices as tiles — its own tile pinned at
+   the row's left on the box's ground (the choices slide under it), the one on with the changing
+   edge. The row keeps its height (`--rh`), nothing above or below moves (R1). */
+.k-box.bands .k-kinrow.k-facts.choosing {
+  align-items: stretch;
+  min-height: var(--rh, 0);
+  scroll-snap-type: none;
+  animation: none;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
-/* Q-51 (a): a choice tile held is the drop-down where its value was, as low as a number's field */
-.k-select.k-factsel {
-  width: auto;
-  min-width: 7em;
-  height: 28px;
-  padding: 0 24px 0 6px;
-  border-color: var(--ink);
-  background-position: right 4px center;
-  font-family: var(--font-display);
-  font-size: var(--ctl-fs);
+.k-box.bands .k-kinrow.k-facts.choosing > .k-fact {
+  flex: 0 0 auto;
+  color: inherit;
+  cursor: pointer;
 }
-.k-select.k-factsel[aria-invalid="true"] {
-  border-color: var(--tomato);
+.k-box.bands .k-kinrow.k-facts.choosing > .k-factopen {
+  --eb: var(--vtile);
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: linear-gradient(var(--eb), var(--eb)), var(--sheet);
+  box-shadow:
+    inset 0 0 0 2px var(--fam, var(--ink)),
+    0 0 0 4px var(--sheet);
+}
+.k-box.bands .k-kinrow.k-facts.choosing > .k-factopen.drawn {
+  --eb: color-mix(in srgb, var(--fam) 22%, var(--vtile));
+}
+.k-box.bands .k-kinrow.k-facts.choosing > .k-factopen[aria-invalid="true"] {
+  box-shadow:
+    inset 0 0 0 2px var(--tomato),
+    0 0 0 4px var(--sheet);
+}
+.k-box.bands .k-kinrow.k-facts.choosing > .k-choice.on {
+  box-shadow: inset 0 0 0 2px var(--fam, var(--ink));
 }
 /* Every informational line is a tile (his §236): a hint, a refusal, what a search found — never
    bare text between tiles. The neutral ground of a tile, 8 px radius, a cell high. */
@@ -7748,10 +7768,6 @@ button.k-kname::after {
 .k-iname > .k-misnum > .k-meta {
   min-width: 0;
 }
-.k-iname > .k-factsel {
-  flex: 1 1 auto;
-  min-width: 0;
-}
 /* Q-262 (a): a line with its marca draws it on a second small line under the name, in the same
    tile (rule 04: two lines at most) — at 320 one line cut both («Fiocchi …» «L..»); the row 40 px */
 .k-iname.two {
@@ -7766,11 +7782,7 @@ button.k-kname::after {
 .k-iname.two > .k-misnum {
   flex: 0 0 auto;
 }
-.k-iname.two > .k-factsel {
-  flex: 0 0 auto;
-  width: 100%;
-}
-.k-iname.two :is(.k-meta, .k-factsel) {
+.k-iname.two .k-meta {
   font-size: var(--fs-b3);
   line-height: 1.15;
 }

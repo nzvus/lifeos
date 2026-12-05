@@ -31,8 +31,10 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   «its nota a band». Today: R4, R6 and R3 built on a fact's tile (step 5 slice 1, 5 Dec: `FactRow`
   `.k-editable` — the corner, a tap on the whole tile, the tile's 2 px edge; a number, a yes/no, a
   long choice; its «cos'è» on the hold, W-124), seen beside the sheet at
-  `LIFEOS/review/2026-12-05/cella/`; a long choice is still the drop-down, as high as its word
-  (R5 not built); R9 built (slice 2, 5 Dec: `ActionRow` `note` — the key, the row as the field;
+  `LIFEOS/review/2026-12-05/cella/`; R5 built on a fact's tile (slice 3, 5 Dec: `FactRow` `Choices`,
+  `.k-facts.choosing` — the row as the choices, its tile pinned, back where it was; no `<select>` left in
+  `FactRow`; seen at `…/choices/`), not yet on a riga's marca (`ChoiceList` under the riga) nor in `Field`,
+  `Recurrence`, `LinePicks`; R9 built (slice 2, 5 Dec: `ActionRow` `note` — the key, the row as the field;
   its words cut with «…» at the key's end, so they roll (`RollText`, VIS-10); the
   band `InfoTile` `edit` and `InPlace` `rest` removed); the other pieces (a misura's cell, a ring, the micros, an
   ingredient's amount and marca, the dock, a stepper) still hold and keep the dashed line.

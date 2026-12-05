@@ -22,13 +22,14 @@ export async function measureEdits() {
     return r.width > 0 && r.height > 0;
   };
   const all = () => [...document.querySelectorAll(HOLD + ", " + TAP)].filter(shown);
-  // the words a hand reads, text node by text node: a native drop-down's options are not on the page
+  // the words a hand reads, text node by text node: a native drop-down's options are not on the
+  // page, and a row's choices (`.k-choice`, R5) are the values he picks from, not a word added
   const words = (e: Element) => {
     const out = new Set<string>();
     const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
     for (let t = walk.nextNode(); t; t = walk.nextNode()) {
       const el = t.parentElement;
-      if (!el || el.closest("select, option") || !shown(el)) continue;
+      if (!el || el.closest("select, option, .k-choice") || !shown(el)) continue;
       for (const w of (t.textContent ?? "").split(/[^\p{L}]+/u))
         if (w.length > 2) out.add(w);
     }
@@ -79,7 +80,12 @@ export async function measureEdits() {
       Math.abs(d(before.row, row.getBoundingClientRect().height)) > 1
     )
       said.push(`row ${d(before.row, row.getBoundingClientRect().height)} px`);
-    if (row.isConnected && Math.abs(row.scrollLeft - before.left) > 1)
+    // a row turned into its choices (R5) shows the one on: its place is its own, not a scroll
+    if (
+      row.isConnected &&
+      !row.matches(".choosing") &&
+      Math.abs(row.scrollLeft - before.left) > 1
+    )
       said.push("row scrolls");
     if (Math.abs(scrollY - before.y) > 1) said.push(`page ${d(before.y, scrollY)} px`);
     if (row.isConnected) {

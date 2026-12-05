@@ -434,8 +434,8 @@ describe("FactRow «da controllare» (FD-08, his §227 (2)): saved, outlined, ne
   });
 });
 
-describe("FactRow: a choice held is a drop-down in place (PAT-13, VIS-85; his Q-51 (a))", () => {
-  // more than four: the drop-down (W-124)
+describe("FactRow: a long choice tapped is its row of choices (PAT-13 R5; Q-393 (a), his W-128)", () => {
+  // more than four: the row of choices (W-124, R5)
   const groups = [
     { value: "veg", label: "Verdura" },
     { value: "nuts", label: "Frutta secca" },
@@ -457,15 +457,29 @@ describe("FactRow: a choice held is a drop-down in place (PAT-13, VIS-85; his Q-
     expect(html).toContain("Verdura");
     expect(html).not.toContain("<select");
   });
-  it("held: the drop-down where the word was, his value picked", () => {
-    const html = renderToStaticMarkup(<FactRow label="Valori" facts={[fact(true)]} />);
-    expect(html).toMatch(
-      /<select[^>]*class="k-select k-factsel"[^>]*aria-label="Gruppo"/,
+  it("open: the row is its own tile, pinned, then every choice a tile, his one on; no drop-down", () => {
+    const html = renderToStaticMarkup(
+      <FactRow
+        label="Valori"
+        facts={[{ key: "nova", label: "NOVA", shown: "1" }, fact(true)]}
+      />,
     );
-    expect(html).toContain('<option value="veg" selected="">Verdura</option>');
-    expect(html).not.toContain('<option value="">');
+    expect(html).toContain('class="k-hrow k-kinrow k-facts choosing"');
+    expect(html).not.toContain("<select");
+    // the row's other tiles give their place to the choices
+    expect(html).not.toContain("NOVA");
+    expect(html).toMatch(
+      /<button type="button" class="k-fact k-factopen" aria-expanded="true" aria-label="Gruppo: Verdura"/,
+    );
+    expect(html.match(/class="k-fact k-choice/g)).toHaveLength(groups.length);
+    expect(html).toMatch(
+      /class="k-fact k-choice on" aria-pressed="true"><span class="k-factv">Verdura</,
+    );
+    expect(html).toMatch(
+      /class="k-fact k-choice" aria-pressed="false"><span class="k-factv">Latticini</,
+    );
   });
-  it("a choice that may be not set starts with its word, picked when unset (his §315)", () => {
+  it("a choice that may be not set starts with its word, on when unset (his §315)", () => {
     const unset = {
       ...fact(true),
       shown: "—",
@@ -473,8 +487,9 @@ describe("FactRow: a choice held is a drop-down in place (PAT-13, VIS-85; his Q-
     };
     const html = renderToStaticMarkup(<FactRow label="Valori" facts={[unset]} />);
     expect(html).toMatch(
-      /<select[^>]*>(<!-- -->)?<option value="" selected="">—<\/option><option value="veg">/,
+      /k-factopen[^>]*>.*?<\/button><button type="button" class="k-fact k-choice on" aria-pressed="true"><span class="k-factv">—</,
     );
+    expect(html.match(/class="k-fact k-choice/g)).toHaveLength(groups.length + 1);
   });
 });
 
@@ -483,7 +498,7 @@ describe("FactRow: up to four states, a tap goes to the next (his W-124)", () =>
     { value: "true", label: "sì" },
     { value: "false", label: "no" },
   ];
-  it("a yes/no, and up to four with «—», change on a tap; five keep the drop-down", () => {
+  it("a yes/no, and up to four with «—», change on a tap; five are a row of choices", () => {
     const opt = (n: number) =>
       Array.from({ length: n }, (_, i) => ({ value: "v" + i, label: "v" + i }));
     expect(cycles({ value: "true", options: yesNo, save: async () => null })).toBe(true);
@@ -495,7 +510,7 @@ describe("FactRow: up to four states, a tap goes to the next (his W-124)", () =>
     ).toBe(false);
     expect(cycles({ value: "v0", options: opt(5), save: async () => null })).toBe(false);
   });
-  it("never a drop-down, even drawn held: its word in a tile", () => {
+  it("never a row of choices, even drawn open: its word in a tile", () => {
     const html = renderToStaticMarkup(
       <FactRow
         label="Valori"
@@ -510,7 +525,7 @@ describe("FactRow: up to four states, a tap goes to the next (his W-124)", () =>
       />,
     );
     expect(html).toContain("k-misnum k-hold");
-    expect(html).not.toContain("<select");
+    expect(html).not.toContain("choosing");
   });
 });
 

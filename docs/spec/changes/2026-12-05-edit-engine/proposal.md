@@ -244,3 +244,36 @@ rolling line» was wrong; the fade of their own read as a spill, #490's `kit-sho
 the gallery sample had no ground (no family colour on its box); (4) a nota on a voce with its own page (a
 pasto) is still a band to read — moved with that page's redo (PRD-55); (5) `round-lib` «one piece, two looks:
 .k-btn ground» is the gallery's bare `ActionSample` against a box's keys, there before this slice.
+
+## Step 5 slice 3, built (5 Dec night; `LIFEOS/review/2026-12-05/choices/`: `built.mjs`, `measures-360.txt`, `measures-320.txt`)
+**Decided step** (Q-393 (a), his «yc»): read `delta.md` R5, «Step 4a» (the list's paragraph, critic pass 4), «His 5
+Dec, on a riga's marca», W-128, `FactRow.tsx`, `ChoiceList.tsx`, `IngredientTable.tsx` 240–335, `hold.ts`,
+`e2e/edit.ts`, kit.css (`.k-editable`, `.k-factsel`, `.k-kinrow`, the rows' edge fade), the sheet's
+`families.mjs` (`fx-list`, `fx-open`, `fx-choice`) and photo `B-6-cibo-list-360`.
+**Built:** a fact's choice of more than four, tapped, turns its own row into the choices (`FactRow` `Choices`,
+kit.css `.k-facts.choosing`): its tile first, pinned at the row's left on the box's ground (`.k-factopen`, no
+corner while open, its 2 px edge), every choice a tile, the one on with the same edge; a tap picks, saves and
+the row comes back **where it was scrolled**; Esc, a tap on the pinned tile or outside the row: back unchanged; a
+refusal turns the pinned tile's edge tomato. The row keeps its height (`--rh`) and its tiles theirs. The native
+`<select>` is gone from `FactRow` and `ChoiceHold` (`.k-factsel` removed); a tile's «cos'è» stays on its hold.
+**Decided by Claude** (cheap, undo = revert the lines): (1) at open the one on is in view with the choice before
+it whole beside the pinned tile when both fit, else the one on beside it (the sheet scrolled by a fixed 70 px,
+which left a 7 px sliver here); (2) `e2e/edit.ts`: a row's choices (`.k-choice`) are not «a word that appears»
+(R2 is about hints; the drop-down's options were skipped the same way) and a row turned into its choices is not
+«scrolls by itself» — height, box and page are still measured.
+**Measured** on the Cipolla's «Gruppo» (18) and Lat pulldown's «Movimento» (23 and «—»), 360 and 320: box
+683→683 and 695→695 at 360 (673, 695 at 320) open, after Esc, after a pick — nothing moved; the row back at its
+scroll (29→29, 69→69, 0→0); a pick saved and put back; no `<select>`. `round-lib`: the open row adds one
+finding, «2 looks in one row» — the edge on the pinned tile and the one on, R3's mark.
+**Beside the sheet** (`c2-open-360` against `families/B-6-cibo-list-360`): the same pinned tile, edge, order and
+choices' look. Differences: choices 4 px apart and as wide as their word (the sheet's drawn tiles were wider);
+the choice before the one on whole, not cut (1 above).
+**Critic pass:** (1) an esercizio's choices carry their examples («Tirata verticale (lat machine, trazioni)»,
+204 px): at 320 the one on is cut by the row's edge — the caller's words, as the drop-down showed them; shorter
+words with the examples in the «cos'è» would be a wording change, not made; (2) fixed: the open row's tiles
+were 36 in a 40 px row (centred) — stretched, as at rest; (3) fixed: a long choice before the one on pushed it
+out of view; (4) while the row is the choices its other tiles are not in view — as drawn on the sheet; (5) not
+moved by this slice: a riga's marca and confezione (`IngredientTable` → `ChoiceList` under the riga, with its
+sort keys, voti and stati) — its row form was never drawn, so it is drawn first (design.md 3), a round of its
+own; `Field`, `Recurrence`, `LinePicks` and the old forms keep their `<select>` (W-128's rest).
+
