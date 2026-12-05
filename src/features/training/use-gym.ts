@@ -118,10 +118,11 @@ const clock = (s: number) =>
  * countdown shows in the phone's media bar (Media Session). A first play needs a tap: asked
  * again at each touch until it plays. True while it plays.
  */
-export function useKeepAlive(
-  on: boolean,
-  rest: { left: number; seconds: number } | null,
-): boolean {
+export function useKeepAlive(on: boolean, phase: Clocked, elapsed: number): boolean {
+  const rest =
+    phase.kind === "rest"
+      ? { left: phase.seconds - elapsed, seconds: phase.seconds }
+      : null;
   const [alive, setAlive] = useState(false);
   useEffect(() => {
     if (!on) return;

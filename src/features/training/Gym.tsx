@@ -361,12 +361,7 @@ export function Gym({
     run(via);
     // the clock drives it: only the instant matters
   }, [via]);
-  const alive = useKeepAlive(
-    live,
-    phase.kind === "rest"
-      ? { left: phase.seconds - elapsed, seconds: phase.seconds }
-      : null,
-  );
+  const alive = useKeepAlive(live, phase, elapsed);
   const side = useSide(phase, elapsed, x, alive);
 
   const change = (e: GymExercise, d: DoneSet, input: SetInput) =>
