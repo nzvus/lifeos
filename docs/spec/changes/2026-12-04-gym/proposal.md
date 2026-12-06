@@ -307,3 +307,35 @@ toast — nor has the one tile today (`put`): W-130's review; (4) a serie of a o
 (before 6 Dec, or with times out of order) keeps one tile; (5) the tiles do not stand under their halves (the lit
 bar may be anywhere in the row): the order is the link.
 **His word, 6 Dec:** «yc» on Q-421 → (a), two reps tiles sx · dx on a lit pair.
+
+## Round 14 — a finished sessione changed on the day, drawn (W-129 (23), PAT-13), 6 Dec
+**His word:** «yc continue» — the order's next step (BACKLOG «Order now» 1). **Lines it rests on:** his 6 Dec inbox
+«non è normale… che io non possa modificare… dei valori di una sessione della palestra… quando l'ho finita. Senza…
+rifarla o cambiare i minutaggi»; W-129 «Checked 6 Dec»: a finished sessione changes only through `reopenGym` (inside
+the old `GymDone`, W-122), its box on the day changes nothing; PAT-13 «taps a value… it becomes editable in place;
+leaving saves»; ACT-13 (a past serie changed with its times kept); rule 05 (in place, no extra page); Round 10 and
+Round 13 (a lit done serie: its numbers in place; a pair: sx · dx).
+**Places:** the day's sessione box, open, its cube zoomed onto one esercizio, «Le serie». Removes nothing. Keeps: the
+cube, its cuts, its legend, the trend; a bar tapped on the unzoomed cube still zooms.
+**Options:** (a) **the gym's tiles under the cube**: a done bar tapped is lit (its ring) and the lit serie's tiles —
+reps (a pair: sx · dx), load, RIR — come under the bars, the same builders as the gym (`stepTiles`, `usePairSteps`,
+`rirStep`), each tap saved, times kept; a tap again: back (built, drawn; Claude's pick); (b) the box's door goes to
+the sessione's own page (`GymDone`) and the same tiles are in its foot — one more page (rule 05), and `GymDone` is a
+piece a newer one replaced (W-122) (not drawn); (c) as today: «Riprendi» reopens the sessione into the gym, its
+times touched (not drawn: what he asked to avoid). **Q-422** (BACKLOG).
+**Built for (a)** (a draft until his word): `features/training/done-set.ts` `doneSetOf` (one reader of a saved serie,
+the gym page's copy removed) with a test; `session-score.ts` `SessionView.serie` (each esercizio's serie by the
+cube's part key, its load's step); kit `Cube` `under` (drawn under «Le serie» only when zoomed onto one part), kit
+`PlanBox` cube instrument `steps` (`LiveSteps`); `features/day/serie-fix.ts` `useSerieFix`; `EntryRow` `serie`,
+`DayView`, `day-actions.ts` (`changeGymSet`, `changeGymSide`); only a sessione fatto.
+**Seen** (local, his 30 Nov Pull, Lat pulldown, `LIFEOS/review/2026-12-06/done-edit/edit.mjs`): serie 4 lit → tiles
+11 · 55 kg (125 × 48 each, one row) and RIR «—» (256 × 48) under the run's keys; «+» on reps → the bar «12», after
+the day read it back; «−» → 11 again. A warm-up lit: reps and kg, no RIR. 320: the same, the tiles fill their row.
+**Not seen:** a pair (none on a finished local sessione), an esercizio a tempo, his phone.
+**Critic (the weakest, on the photos at 360 and 320):** (1) the tiles are under the run line and its keys, not right
+under the bars: the run is part of «Le serie»'s view — left so, else the run moves under the tiles (a change to the
+cube's order everywhere, drawn first); (2) no «Togli» on the day: the gym's has its «Annulla» (the serie put back
+with its times), the day has none yet — named, built with W-130's toasts; (3) no «Salvato · Annulla» toast
+(PAT-13) — as the gym's tiles today, W-130; (4) the bar is two taps deep (an esercizio's key, then «Le serie» when
+the cube opens on another cut, `firstCut`); (5) at 320 the run's total «1,7 t ▲» is cut — there before this round
+(`1-zoom-320.png`, no tile drawn), named for the cube's own review.

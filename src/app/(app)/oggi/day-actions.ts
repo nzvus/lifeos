@@ -22,6 +22,7 @@ import {
   removePlanned,
   bringBackAll,
 } from "./[[...day]]/actions";
+import { changeGymSet, changeGymSide } from "../palestra/actions";
 
 export const dayActions = {
   changeStatus,
@@ -42,4 +43,6 @@ export const dayActions = {
   bringBack,
   removePlanned,
   bringBackAll,
+  // a finished sessione's serie, changed on its cube (W-129 (23))
+  serie: { change: changeGymSet, side: changeGymSide },
 };

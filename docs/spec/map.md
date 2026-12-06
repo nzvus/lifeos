@@ -41,7 +41,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
 | `app/(app)/kit/clock-sample.tsx` | 21 | ClockPicker, Field | — | 1 |
-| `app/(app)/oggi/day-page.tsx` | 778 | AreaFilter, Box, DateNav, DayCard, PageSwipe, PartsBand | 1 form | 2 |
+| `app/(app)/oggi/day-page.tsx` | 782 | AreaFilter, Box, DateNav, DayCard, PageSwipe, PartsBand | 1 form | 2 |
 
 ### features/account (5)
 | component | lines | kit pieces | by hand | routes |
@@ -273,7 +273,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | route | state | note | screen files reached | of which take input |
 |---|---|---|---|---|
 | `/` | — | redirect | 0 | 0 |
-| `/[area]/[[...day]]` | rifinita | Oggi of an area; his «vanno bene» 20 Nov; H3 sonno · pesata · acqua still to do | 12 | 2 |
+| `/[area]/[[...day]]` | rifinita | Oggi of an area; his «vanno bene» 20 Nov; H3 sonno · pesata · acqua still to do | 13 | 2 |
 | `/[area]/[type]/[id]` | in parte | the ingrediente's and pasto's box redone (#374, #378); other types old | 34 | 16 |
 | `/[area]/[type]/[id]/componi` | vecchia | the composer of 12 Nov | 20 | 13 |
 | `/[area]/andamento` | vecchia | — | 2 | 0 |
@@ -294,7 +294,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/aggiungi/spesa` | vecchia | — | 1 | 1 |
 | `/kit` | — | the gallery (PAT-94) | 27 | 2 |
 | `/kit/oggetto` | — | the gallery | 1 | 0 |
-| `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 12 | 2 |
+| `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 13 | 2 |
 | `/oggi/[type]/[id]` | in parte | as /[area]/[type]/[id] | 34 | 16 |
 | `/oggi/[type]/[id]/componi` | vecchia | the composer | 20 | 13 |
 | `/oggi/andamento` | vecchia | — | 1 | 0 |

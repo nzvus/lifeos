@@ -36,6 +36,7 @@ import {
   sessionContext,
 } from "@/core/training";
 import { Gym, type GymExercise } from "@/features/training/Gym";
+import { doneSetOf } from "@/features/training/done-set";
 import { exerciseTrend } from "@/features/training/exercise-trend";
 import { bestE1rm } from "@/core/training/log";
 import { loadKey } from "@/features/training/gym-live";
@@ -254,32 +255,7 @@ export default async function GymPage({
         // it (W-129 (8): the change of esercizio is a pausa too).
         const prevEnd =
           k > 0 ? (c.sets[k - 1]?.endedAt?.getTime() ?? null) : endedBefore(s.startedAt);
-        const rest =
-          prevEnd !== null && s.startedAt
-            ? Math.round((s.startedAt.getTime() - prevEnd) / 1000)
-            : null;
-        return {
-          position: s.position,
-          reps: s.reps,
-          loadKg: s.loadKg,
-          rir: s.rir,
-          durationS: s.durationS,
-          warmup: s.warmup,
-          loadEntry: s.loadEntry,
-          restBeforeS: rest !== null && rest >= 0 && rest < 1800 ? rest : null,
-          startedAt: s.startedAt?.getTime() ?? null,
-          endedAt: s.endedAt?.getTime() ?? null,
-          // a pair sx · dx (TR-13): when sx ended and dx began
-          sides:
-            s.sides?.[0].endedAt && s.sides[1].startedAt
-              ? {
-                  leftEnd: s.sides[0].endedAt.getTime(),
-                  rightStart: s.sides[1].startedAt.getTime(),
-                  left: s.sides[0].reps ?? s.sides[0].durationS,
-                  right: s.sides[1].reps ?? s.sides[1].durationS,
-                }
-              : null,
-        };
+        return doneSetOf(s, prevEnd);
       }),
     };
   });

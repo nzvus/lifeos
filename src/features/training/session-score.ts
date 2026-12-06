@@ -31,6 +31,7 @@ import {
 import type { CubeData } from "@lifeos/kit";
 import { sessionCube } from "./session-cube";
 import { sessionBox, stepOf } from "./present";
+import { doneSetOf, type SeriePart } from "./done-set";
 
 type Advice = ReturnType<typeof adviseExercise>;
 
@@ -168,6 +169,8 @@ export type SessionView = {
   trend: SessionTrend | null;
   /** A scheda of the day's expected minutes, as the gym counts the time left (Q-407 (a)). */
   minutes: number | null;
+  /** Its esercizi's serie by the cube's part key, changed on the day (W-129 (23), ACT-13). */
+  serie: Record<string, SeriePart>;
 };
 
 const isSession = (s: DayItem) => s.kind.key === "session";
@@ -266,6 +269,7 @@ export async function readSessionViews(
     out.set(s.id, {
       score: drawnAsScheda(s) ? null : (box ?? null),
       cube: sessionCube(s, history, muscles, weeks.get(s.day)!, s.day, proposed),
+      serie: serieOf(s, history, byId, rack),
       // its scheda's sessions over time, from the same read (Q-182 (a))
       minutes: drawnAsScheda(s) ? Math.round(secondsLeft(todo, timing) / 60) : null,
       trend: sessionTrend(history, s.item?.id ?? null, advise, weights, {
@@ -276,6 +280,37 @@ export async function readSessionViews(
     });
   }
   return out;
+}
+
+/** Each esercizio's serie by its cube part's key (`session-cube.ts`), with its load's step. */
+function serieOf(
+  s: DayItem,
+  history: TrainingHistory,
+  byId: ReadonlyMap<string, Awaited<ReturnType<typeof readExercises>>[number]>,
+  rack: Rack | null,
+): Record<string, SeriePart> {
+  return Object.fromEntries(
+    s.children.map((c, k) => {
+      const id = c.item?.id ?? "";
+      const work = c.sets.filter((t) => !t.warmup && t.loadKg !== null);
+      const kg = Math.max(0, ...work.map((t) => Number(t.loadKg)));
+      const step =
+        kg > 0
+          ? stepOf(c.item?.name ?? "", byId.get(id), history.byExercise.get(id), rack)(kg)
+          : 1;
+      const perDb = c.sets.some((t) => t.loadEntry === "per_dumbbell");
+      return [
+        id + ":" + k,
+        {
+          entryId: c.id,
+          stepKg: step / (perDb ? 2 : 1),
+          sets: c.sets.map((t, i) =>
+            doneSetOf(t, c.sets[i - 1]?.endedAt?.getTime() ?? null),
+          ),
+        },
+      ];
+    }),
+  );
 }
 
 /**

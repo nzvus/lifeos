@@ -10,6 +10,7 @@
  * «Annulla» (content.md §4). A removed row leaves at once and comes back if
  * the server says no.
  */
+import type { SerieActions } from "./serie-fix";
 import type { CheckedLine, LineBrand } from "@/core/entries";
 import { food } from "@/i18n/food";
 import { useEffect, useRef, useState } from "react";
@@ -96,6 +97,8 @@ export type DayActions = {
     stati?: readonly string[] | null,
   ) => Promise<LineBrand | null>;
   putLineBrand?: (id: string, lineId: string, line: LineBrand) => Promise<boolean>;
+  /** A sessione's serie changed on its cube, its times kept (W-129 (23), ACT-13, TR-13). */
+  serie?: SerieActions;
   /** One stored number of a voce changed on its tile (his §311): answers the one it had. */
   setVoceNum?: (
     id: string,
@@ -365,6 +368,10 @@ export function DayView({
         }
       : {}),
     ...(actions.setVoceNote ? { onNote: (t: string) => renote(r, t) } : {}),
+    // a finished sessione's serie changed on its cube (W-129 (23))
+    ...(actions.serie
+      ? { serie: actions.serie, onSerieFail: (t: string) => say({ text: t }) }
+      : {}),
   });
   // Its nota typed in its band (Q-387 (a)): saved, «Annulla» puts back the one it had.
   const renote = async (r: Row, note: string) => {

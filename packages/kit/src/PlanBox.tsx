@@ -15,6 +15,7 @@ import { useEffect, useState, type ComponentProps } from "react";
 import { Andamento, type AndamentoData } from "./Andamento";
 import { Chart, type ChartData } from "./Chart";
 import { Cube, type CubeData, type CubeHands } from "./Cube";
+import { LiveSteps, type LiveStep } from "./LiveRun";
 import { ChipRow } from "./ChipRow";
 import { StepEnds } from "./Stepper";
 import { Trend, type TrendData } from "./Trend";
@@ -55,8 +56,9 @@ export type PlanInstrument = { key: string } & (
   | { andamento: AndamentoData }
   // a reach over time: the line and its goal's band (VIS-115's chart, Q-183 (a))
   | { trend: TrendData }
-  // the `Cube`'s own props: a live activity follows the pick, takes a tap on a set, rings one
-  | ({ cube: CubeData } & CubeHands)
+  // the `Cube`'s own props: a live activity follows the pick, takes a tap on a set, rings one;
+  // a done set lit, its numbers as the gym's tiles under it (W-129 (23), PAT-13)
+  | ({ cube: CubeData; steps?: CubeSteps } & CubeHands)
   | {
       pick: {
         items: VariantTile[];
@@ -67,6 +69,20 @@ export type PlanInstrument = { key: string } & (
       };
     }
 );
+
+/** A lit set's tiles under its cube: the gym's own (`LiveSteps`), its verbs in the key's row. */
+export type CubeSteps = {
+  label: string;
+  hue?: string | undefined;
+  steps: readonly LiveStep[];
+};
+
+/** The cube, and under it the lit set's tiles when it has some (W-129 (23)). */
+function CubeWith({ x }: { x: { cube: CubeData; steps?: CubeSteps } & CubeHands }) {
+  const { cube, steps, ...hands } = x;
+  const under = steps && <LiveSteps {...steps}>{null}</LiveSteps>;
+  return <Cube d={cube} {...hands} {...(under ? { under } : {})} />;
+}
 
 /**
  * A thing's own band above the actions, as data (PAT-108): each is one kit piece's own props,
@@ -668,15 +684,7 @@ export function PlanBox({
               cells((childOwn?.misure ?? v?.misure ?? misure)!)}
             {instruments.map((x) =>
               "cube" in x ? (
-                <Cube
-                  key={x.key}
-                  d={x.cube}
-                  {...(x.start ? { start: x.start } : {})}
-                  {...(x.onPick ? { onPick: x.onPick } : {})}
-                  {...(x.onSet ? { onSet: x.onSet } : {})}
-                  {...(x.mark ? { mark: x.mark } : {})}
-                  {...(x.live ? { live: x.live } : {})}
-                />
+                <CubeWith key={x.key} x={x} />
               ) : "trend" in x ? (
                 <Trend key={x.key} d={x.trend} />
               ) : "pick" in x ? (

@@ -31,6 +31,7 @@ export {
   type PlanSlot,
   type PlanBand,
   type PlanInstrument,
+  type CubeSteps,
   type PlanVariant,
 } from "./PlanBox";
 export { ChipRow, type ChipItem } from "./ChipRow";
