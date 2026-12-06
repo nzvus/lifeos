@@ -40,6 +40,9 @@ export type CubeSet = {
   record?: boolean;
   /** The rest before it, seconds. */
   restS?: number | null;
+  /** One side at a time (TR-13): each side's reps (or seconds), sx then dx; dx null while only
+   * sx is done. */
+  sides?: readonly [number | null, number | null];
 };
 
 export type CubePart = {

@@ -211,3 +211,37 @@ only), `gym-control.ts` `liveCube`; `write.ts`' typed-serie check moved to `set-
 **Seen** (local Pull, Preacher curl, 360 × 649, `LIFEOS/review/2026-12-06/sides/lit.mjs`): a done bar tapped → «Fatto ·
 10:11» and «Togli», nothing else; before the tap the key says «Serie 4». The two-sides serie run again after it: two
 rows stored, as in round 9.
+
+## Round 11 — the pair's bar of two halves, drawn (TR-13), 6 Dec
+**His word:** a bare «yc» in a new chat, no question open = the order's next step (handoff: «Next on the gym — a
+stop, drawn first (a look): the pair's bar of two halves and dx's reps when they differ»). **Open step** (a look):
+read product, model, patterns, `domains/training.md`, this change's delta and proposal whole, W-129, W-54, `gym-k.ts`,
+`session-cube.ts`, kit `LiveRun.tsx` `LiveSerie`, `Cube.tsx`. **Lines it rests on:** the delta's TR-13 «read as one
+serie by volume, voto, records and the cube (one bar of two halves); the reps of dx are asked only if they differ
+from sx»; PAT-63 round K «the lit esercizio's serie as bars — done solid in its judged colour, to do outline +
+hatch (VIS-22)»; PRD-29 «a fact is carried by one channel and shown once»; his W-129 «Io fsccio una serie per lato
+alternando… ho fatto 12 11 e 10 da 10 un lato alla volta».
+**Places:** the live gym's card, the lit esercizio's serie (`LiveSerie`). Removes: nothing. Keeps: the bar's height
+(the load), its load on top, the last time beside, the pausa's block, the ring on the lit serie, the legend.
+**Drawn on the real gym** (local Push of 5 Dec, Cable lateral raise, 360 × 649 and 320; two pairs written in the
+local DB — 12 · 12 and 11 · 9 at 10 kg — the third tapped to its first side;
+`LIFEOS/review/2026-12-06/halves/shots.mjs`, `sheet.png`, `index.html`), three options, one DOM:
+- **A «Due metà»** (built in the kit, Claude's pick): the bar is two halves 2 px apart, sx · dx, each solid in its
+  own judged colour or hatched while to do — between his two taps sx is solid and dx hatched; the reps once at the
+  foot when the sides are equal, a number in each half when they differ. Halves 30 px at 360, 26 at 320.
+- **B «Una barra, una riga»**: the same with no gap, a hairline between the halves (CSS injected by the script).
+- **C «Due barre»**: two bars 7 px apart, each always with its own number (injected).
+**Built for A** (stays a draft until his word): kit `LiveBar` `halves` (`LiveHalf`), `CubeSet` `sides`;
+`session-cube.ts` hands each side's reps; `gym-k.ts` `halvesOf`; `gym-control.ts` `Shown` `sidesDone` (the half done
+between the taps, the pair drawn at the second tap before the page reads it back). Tests cite TR-13.
+**Critic (the five weakest, on the photos at 360 and 320):** (1) with equal sides the one number stands over the
+2 px seam — two digits fall one each side («12»); a single digit would be cut by it: **not seen** (no such serie in
+the round) — pick: leave it, else a number in each half always (C's way); (2) the ring lights the whole serie, never
+the side of now — the key says «lato 1 · cambia lato · lato 2», and the hatch says what is left: left as it is
+(PRD-29); (3) nothing writes «sx · dx»: the left half is sx by its place alone — left so, the key names the side;
+(4) the chip's mark is one dot for the pair, in the lower side's colour (11 · 9 → red): «Decided by Claude» of
+round 9, unchanged; (5) the day's and the Elenco's cube («Le serie», columns 3–5 px wide) draws the pair as one
+column, no halves — they would be 1–2 px each: named, not drawn. **Q-419** (BACKLOG).
+**Not in this round, drawn next:** how dx's reps are said when they differ (a lit done pair's reps tile shows the
+lower of the two and its − / + reach both rows).
+

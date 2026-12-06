@@ -384,7 +384,13 @@ export function stepTiles(s: {
 }
 
 /** A serie as he set it on the keys: reps (or null), the whole load in kg (or null). */
-export type Shown = { reps: number | null; kg: number | null; warmup: boolean };
+export type Shown = {
+  reps: number | null;
+  kg: number | null;
+  warmup: boolean;
+  /** One side at a time (TR-13): how many of its two sides are done — 1 between his two taps. */
+  sidesDone?: 1 | 2;
+};
 
 /** A column's height read back from the part's proposed sets (e1RM against its record). */
 function refOf(p: CubeData["parts"][number], x: GymExercise): number | null {
@@ -426,6 +432,9 @@ const asSet = (
     reps: s.reps,
     ...(s.warmup ? { warmup: true } : {}),
     ...(planned ? { planned: true } : {}),
+    ...(s.sidesDone
+      ? { sides: [s.reps, s.sidesDone === 2 ? s.reps : null] as const }
+      : {}),
   };
 };
 

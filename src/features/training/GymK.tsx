@@ -95,7 +95,7 @@ export function GymCard({
           {p && (
             <LiveSerie
               label={W.bars}
-              bars={serieBars(p, rest)}
+              bars={serieBars(p, rest, !!x?.unilateral)}
               {...(x ? { icon: { fam: "train", ...x.of } } : {})}
               lit={lit}
               onPick={onPick}

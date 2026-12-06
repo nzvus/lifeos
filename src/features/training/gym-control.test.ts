@@ -236,6 +236,16 @@ describe("the cube with what is to do on it (PAT-106, PAT-63)", () => {
     expect(d.sets[0]!.pct).toBeCloseTo(8 / 12, 5);
   });
 
+  it("TR-13: between his two taps the next column has its first side done; a pair tapped done has both", () => {
+    const next = { reps: 9, kg: 30, warmup: false, sidesDone: 1 as const };
+    expect(withShown(cube, 0, ex(), [], next).parts[0]!.plan[1]!.sides).toEqual([
+      9,
+      null,
+    ]);
+    const d = withShown(cube, 0, ex(), [{ ...next, sidesDone: 2 }], null).parts[0]!;
+    expect(d.sets[1]!.sides).toEqual([9, 9]);
+  });
+
   it("W-54 (1): a warm-up to do follows the keys in its own column", () => {
     const warm = liveCube(cube, 0, ex(), [{ reps: 8, loadKg: "15" }]);
     const d = withShown(warm, 0, ex(), [], { reps: 6, kg: 20, warmup: true }).parts[0]!;

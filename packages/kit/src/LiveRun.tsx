@@ -269,6 +269,8 @@ export function LiveViews({
 
 /* ---------- the lit part's steps ---------- */
 
+export type LiveHalf = { foot?: string; done: boolean; judged?: Judged };
+
 export type LiveBar = {
   /** Written over the bar (the load) and at its foot (the reps). */
   top?: string;
@@ -280,6 +282,9 @@ export type LiveBar = {
   done: boolean;
   judged?: Judged;
   warmup?: boolean;
+  /** One side at a time (TR-13): the bar is two halves, sx then dx, each done or to do and
+   * judged by itself; a half says its own number only when the two differ (else `foot`). */
+  halves?: readonly [LiveHalf, LiveHalf];
   /** The wait before it, as its own block: height 0–1, as written, judged; to do: hatched. */
   gap?: { size: number; shown: string; judged?: Judged; done: boolean };
   /** Said whole for a screen reader («serie 2: 11 × 40 kg, fatta»). */
@@ -331,11 +336,17 @@ export function LiveSerie({
             )}
             <i
               className={
-                (b.done ? "done" + judged(b.judged) : "plan") + (b.warmup ? " wu" : "")
+                (b.halves ? "halves" : b.done ? "done" + judged(b.judged) : "plan") +
+                (b.warmup ? " wu" : "")
               }
               style={{ "--h": pct(b.size) } as CSSProperties}
             >
               {b.top && <em>{b.top}</em>}
+              {b.halves?.map((h, k) => (
+                <s key={k} className={h.done ? "done" + judged(h.judged) : "plan"}>
+                  {h.foot && <u>{h.foot}</u>}
+                </s>
+              ))}
               {b.foot && <u>{b.foot}</u>}
             </i>
           </button>

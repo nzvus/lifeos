@@ -13,6 +13,7 @@ import {
   type Judged,
   type LiveBar,
   type LiveChip,
+  type LiveHalf,
 } from "@lifeos/kit";
 import { training } from "@/i18n/training";
 
@@ -95,6 +96,30 @@ export function liveChips(
   }));
 }
 
+/** A serie a side at a time as two halves, sx · dx (TR-13): a done pair, each side judged
+ * against the plan by itself; between his two taps sx done and dx to do; one still to do, both
+ * hatched. A serie stored as one row (both sides together) has none. */
+function halvesOf(
+  s: CubeSet,
+  plan: number | null | undefined,
+  twoSides: boolean,
+): readonly [LiveHalf, LiveHalf] | undefined {
+  if (s.sides) {
+    const [sx, dx] = s.sides;
+    const differ = dx !== null && sx !== dx;
+    const half = (n: number | null): LiveHalf => {
+      const j = n !== null && !s.warmup ? serieJudged(n, plan) : undefined;
+      return {
+        done: n !== null,
+        ...(j ? { judged: j } : {}),
+        ...(differ && n !== null ? { foot: String(n) } : {}),
+      };
+    };
+    return [half(sx), half(dx)];
+  }
+  return twoSides && s.planned ? [{ done: false }, { done: false }] : undefined;
+}
+
 /** The lit esercizio's serie as bars, each with the pausa before it. */
 export function serieBars(
   p: Part,
@@ -102,6 +127,8 @@ export function serieBars(
    * esercizio planned before its first serie, when a serie of another came before it, and
    * `first` that wait as measured (W-129 (8): «mancano le barre di alcune pause»). */
   rest: { work: number; warm: number; change?: number; first?: number | null },
+  /** The esercizio is done a side at a time (TR-13): each serie is two halves, sx · dx. */
+  twoSides = false,
 ): LiveBar[] {
   const cols = columns(p);
   const warm = cols.filter((c) => c.s.warmup).length;
@@ -122,9 +149,12 @@ export function serieBars(
     const gapS = r ?? planRest(i);
     const j = done && !s.warmup ? serieJudged(s.reps, plan?.reps) : undefined;
     const nth = s.warmup ? W.warm(++w, warm) : W.set(++k, work);
+    const halves = halvesOf(s, plan?.reps, twoSides);
     return {
       ...(s.load ? { top: s.load } : {}),
-      ...(s.reps != null ? { foot: String(s.reps) } : {}),
+      // each half says its own number when the two differ (TR-13), else the bar says it once
+      ...(s.reps != null && !halves?.[0].foot ? { foot: String(s.reps) } : {}),
+      ...(halves ? { halves } : {}),
       size: size(s) / top,
       ...(last ? { last: size(last) / top } : {}),
       done,

@@ -204,6 +204,7 @@ export {
   StackCells,
   type Judged,
   type LiveBar,
+  type LiveHalf,
   type LiveChip,
   type LiveVerb,
   type LiveMark,
