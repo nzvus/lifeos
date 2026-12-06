@@ -89,13 +89,16 @@ _props = [l for c in open_changes if (CHANGES / c / "proposal.md").exists()
           for l in (CHANGES / c / "proposal.md").read_text(encoding="utf-8").splitlines()]
 answers = list(dict.fromkeys(q for l in _live + _props for q in ASKED.findall(l)))
 _settled: set[str] = set()
-for _l in backlog + _props:
+_done_files = sorted(CHANGES.glob("archive/BACKLOG-done-*.md")) if CHANGES.exists() else []
+_archived = [l for f in _done_files for l in f.read_text(encoding="utf-8").splitlines()]
+# a fixed mark settles its question wherever it lies: an answered block moved to the archive by a
+# sweep keeps settling a question an open proposal still names (sweep of 6 Dec: Q-411 (A), Q-413 (A))
+for _l in backlog + _props + _archived:
     _m = MARK.search(_l)
     if _m:
         for _g in _TAKEN.findall(_m.group(1)):
             _settled |= _ids(_g)
-_done_files = sorted(CHANGES.glob("archive/BACKLOG-done-*.md")) if CHANGES.exists() else []
-_old = section(backlog, "Done") + [l for f in _done_files for l in f.read_text(encoding="utf-8").splitlines()]
+_old = section(backlog, "Done") + _archived
 for _l in _old:
     _m = _HEAD.match(_l)
     if _m:
