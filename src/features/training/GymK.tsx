@@ -80,7 +80,7 @@ export function GymCard({
   exercises: readonly GymExercise[];
   title: string;
   lit: number;
-  rest: { work: number; warm: number };
+  rest: { work: number; warm: number; change?: number; first?: number | null };
   onPick: (i: number) => void;
 }) {
   const p = cube.parts[at];

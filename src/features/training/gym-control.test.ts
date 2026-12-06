@@ -300,17 +300,14 @@ describe("the rare verbs by state (PAT-63, TR-07, ACT-15)", () => {
   };
   const base = {
     live: true,
-    empty: true,
     running: false,
     fixed: false,
     again: false,
     on,
   };
   const keys = (c: Partial<typeof base>) => gymVerbs({ ...base, ...c }).map((a) => a.key);
-  it("an esercizio not begun: only the trash — the ramp is the foot's tile (Q-376 (a)), later, skip, change, add are on the row (Q-364 (a))", () => {
+  it("between two serie: only the trash, for the held chip's row, with serie done or none (W-129 (17)) — the ramp is the foot's tile (Q-376 (a)), later, skip, change, add are on the row (Q-364 (a))", () => {
     expect(keys({})).toEqual(["remove"]);
-    // with a set saved in the session, no trash beside the keys (VIS-110)
-    expect(keys({ empty: false })).toEqual([]);
   });
   it("a chip held: change and skip before its first serie, «Dopo» with one after, «Chiudi» (Q-364 (a))", () => {
     const o = { later: () => {}, skip: () => {}, swap: () => {}, close: () => {} };
@@ -471,6 +468,16 @@ describe("what the foot asks (PAT-63, TR-32, TR-33)", () => {
     const e = ex();
     expect(keys({ fresh: false, after: { e, d: set(0, 10, "30") } })).toEqual(["rir"]);
     expect(keys({ fresh: false, after: { e, d: set(0, 10, "30", true) } })).toEqual([]);
+  });
+  it("a RIR says which serie it is of (W-129 (3): «il rir si riferisce solo all'ultima serie?»)", () => {
+    const e = ex();
+    const [t] = askedSteps({
+      ...base,
+      fresh: false,
+      after: { e, d: set(2, 8, "30") },
+      whose: () => "Lat pulldown, serie 3 di 3",
+    });
+    expect(t!.label).toBe("RIR · Lat pulldown, serie 3 di 3");
   });
   it("nothing while a serie runs, nor in a sessione over", () => {
     expect(keys({ quiet: true })).toEqual([]);

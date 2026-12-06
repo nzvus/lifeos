@@ -169,10 +169,12 @@ export const rirStep = (
   d: DoneSet,
   change: Change,
   failed: (error: string) => void,
+  /** Which serie it is of («serie 3 di 3», W-129 (3)): said with its name. */
+  whose?: string,
 ): AskStep =>
   askStep({
     key: "rir",
-    label: W.rir,
+    label: whose ? W.rir + " · " + whose : W.rir,
     icon: "battery-2",
     about: "serie:rir",
     value: d.rir,
@@ -199,13 +201,17 @@ export function askedSteps(c: {
   change: Change;
   failed: (error: string) => void;
   ready: (v: number | null) => void;
+  /** Which serie a RIR is of, in words. */
+  whose?: (r: { e: GymExercise; d: DoneSet }) => string;
 }): AskStep[] {
   if (!c.live) return [];
   if (c.fixed)
-    return c.fixed.d.warmup ? [] : [rirStep(c.fixed.e, c.fixed.d, c.change, c.failed)];
+    return c.fixed.d.warmup
+      ? []
+      : [rirStep(c.fixed.e, c.fixed.d, c.change, c.failed, c.whose?.(c.fixed))];
   if (c.quiet) return [];
   if (c.after && !c.after.d.warmup)
-    return [rirStep(c.after.e, c.after.d, c.change, c.failed)];
+    return [rirStep(c.after.e, c.after.d, c.change, c.failed, c.whose?.(c.after))];
   return c.fresh ? [readyStep(c.readiness, c.ready)] : [];
 }
 

@@ -4,6 +4,7 @@ import {
   chipMarks,
   columns,
   restJudged,
+  restPlan,
   serieBars,
   serieJudged,
   sessionView,
@@ -78,6 +79,31 @@ describe("gym round K data (PAT-63, W-108 (6))", () => {
       },
     );
     expect(long[1]!.gap!.size).toBe(1);
+  });
+
+  it("the change of esercizio is a pausa too: a block before the first serie, measured or to do (PAT-63; W-129 (8))", () => {
+    // a serie of another esercizio came before: its wait measured, judged against the change
+    const done = serieBars(part, { work: 90, warm: 60, change: 120, first: 130 });
+    expect(done[0]!.gap).toMatchObject({ done: true, judged: "good", shown: "2,2′" });
+    // not begun yet: the planned change, hatched
+    const todo = serieBars(
+      { ...part, sets: [] },
+      { work: 90, warm: 60, change: 120, first: null },
+    );
+    expect(todo[0]!.gap).toMatchObject({ done: false, shown: "2′" });
+    // the sessione's first esercizio: nothing before it
+    expect(serieBars(part, { work: 90, warm: 60 })[0]!.gap).toBeUndefined();
+    const t = { warmupRestS: 60, transitionS: 120 };
+    const a = { done: [{ restBeforeS: null }] };
+    const b = { done: [] };
+    expect(restPlan(a, 90, t, a)).toEqual({ work: 90, warm: 60 });
+    expect(restPlan(b, 90, t, a)).toEqual({
+      work: 90,
+      warm: 60,
+      change: 120,
+      first: null,
+    });
+    expect(restPlan({ done: [{ restBeforeS: 95 }] }, 90, t, undefined).first).toBe(95);
   });
 
   it("the sessione view: today live, the muscles of today first, never red while the week runs (FD-34)", () => {

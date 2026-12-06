@@ -142,6 +142,15 @@ export default async function GymPage({
   const musclesOf = (itemId: string | undefined) =>
     (itemId ? byId.get(itemId)?.muscles : undefined) ?? [];
   const startedGroups = session.children.filter((c) => c.sets.some((s) => !s.warmup));
+  // every serie's end in the sessione: the wait before an esercizio's first serie (W-129 (8))
+  const ends = session.children
+    .flatMap((c) => c.sets.map((x) => x.endedAt?.getTime() ?? null))
+    .filter((t): t is number => t !== null);
+  const endedBefore = (start: Date | null): number | null => {
+    if (!start) return null;
+    const before = ends.filter((t) => t <= start.getTime());
+    return before.length ? Math.max(...before) : null;
+  };
   const exercises: GymExercise[] = session.children.map((c) => {
     const e = c.item ? byId.get(c.item.id) : undefined;
     const p = e?.pattern ?? null;
@@ -238,11 +247,14 @@ export default async function GymPage({
         ),
       ),
       done: c.sets.map((s, k) => {
-        // The rest before it: from the previous set's end to its start, when both were timed.
-        const prev = c.sets[k - 1];
+        // The rest before it: from the previous set's end to its start, when both were timed;
+        // before an esercizio's first serie, from the sessione's serie that ended last before
+        // it (W-129 (8): the change of esercizio is a pausa too).
+        const prevEnd =
+          k > 0 ? (c.sets[k - 1]?.endedAt?.getTime() ?? null) : endedBefore(s.startedAt);
         const rest =
-          prev?.endedAt && s.startedAt
-            ? Math.round((s.startedAt.getTime() - prev.endedAt.getTime()) / 1000)
+          prevEnd !== null && s.startedAt
+            ? Math.round((s.startedAt.getTime() - prevEnd) / 1000)
             : null;
         return {
           position: s.position,
