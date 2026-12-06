@@ -55,6 +55,7 @@ import {
   finishGym,
   reopenGym,
   skipGymExercise,
+  dropGymExercise,
   swapGym,
   saveRoutineGym,
   removeGym,
@@ -265,6 +266,7 @@ export default async function GymPage({
           warmup: s.warmup,
           loadEntry: s.loadEntry,
           restBeforeS: rest !== null && rest >= 0 && rest < 1800 ? rest : null,
+          startedAt: s.startedAt?.getTime() ?? null,
           endedAt: s.endedAt?.getTime() ?? null,
         };
       }),
@@ -386,6 +388,7 @@ export default async function GymPage({
         finish: finishGym,
         reopen: reopenGym,
         skip: skipGymExercise,
+        drop: dropGymExercise,
         swap: swapGym,
         saveRoutine: saveRoutineGym,
         remove: removeGym.bind(null, session.day),

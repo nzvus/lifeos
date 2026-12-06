@@ -91,6 +91,34 @@ export type LiveChip = {
   off?: boolean;
 };
 
+/** A verb of the chip held, a tile like the chips: its icon over its word (rule 04). */
+export type LiveVerb = {
+  key: string;
+  label: string;
+  /** A drawn icon's name (`Glyph` `icon`). */
+  icon: string;
+  onClick: () => void;
+  /** It deletes: in the danger colour, among the last. */
+  danger?: boolean;
+};
+
+const ChipFace = ({ c }: { c: LiveChip }) => (
+  <>
+    <span className="n">{c.name}</span>
+    <span className="marks" aria-hidden="true">
+      {c.marks.map((m, i) => (
+        <i
+          key={i}
+          className={
+            (m.warmup ? "w" : "") +
+            (m.done ? " d" + (m.done === true ? "" : judged(m.done)) : "")
+          }
+        />
+      ))}
+    </span>
+  </>
+);
+
 export function LiveChips({
   label,
   chips,
@@ -105,10 +133,17 @@ export function LiveChips({
   lit: string | null;
   pick: (key: string) => void;
   add?: { label: string; onClick: () => void };
-  /** A chip held (½ s): the caller shows its verbs as `held`. */
+  /** A chip held (½ s): the caller gives its verbs as `held`. */
   onHold?: (key: string) => void;
-  /** The verbs of the chip held, in the row's place. */
-  held?: ReactNode;
+  /** The chip held and its verbs, in the row's place: the chip first — a tap on it shuts the
+   * row (`onShut`, its aria `shut`) — then a tile a verb. */
+  held?: {
+    key: string;
+    label: string;
+    verbs: readonly LiveVerb[];
+    shut: string;
+    onShut: () => void;
+  };
 }) {
   const row = useRef<HTMLDivElement>(null);
   const hold = useHoldAway(onHold);
@@ -124,12 +159,50 @@ export function LiveChips({
     else if (right > r.scrollLeft + r.clientWidth - 28)
       r.scrollLeft = right - r.clientWidth + 28;
   }, [lit]);
-  if (held)
+  // the held row from its start, the chip in view; faded at its edge only when it scrolls
+  const heldRow = useRef<HTMLDivElement>(null);
+  const [over, setOver] = useState(false);
+  const heldKey = held ? held.key + ":" + held.verbs.length : null;
+  useEffect(() => {
+    const r = heldRow.current;
+    if (!r) return;
+    r.scrollLeft = 0;
+    setOver(r.scrollWidth > r.clientWidth + 1);
+  }, [heldKey]);
+  if (held) {
+    const c = chips.find((k) => k.key === held.key);
     return (
-      <div className="k-livechips held" role="group" aria-label={label}>
-        {held}
+      <div
+        className={"k-livechips held" + (over ? " over" : "")}
+        role="group"
+        aria-label={held.label}
+        ref={heldRow}
+      >
+        {c && (
+          <button
+            type="button"
+            className={"k-livechip on" + mu(c.hue) + (c.off ? " off" : "")}
+            aria-label={c.name + ": " + held.shut}
+            aria-expanded="true"
+            onClick={held.onShut}
+          >
+            <ChipFace c={c} />
+          </button>
+        )}
+        {held.verbs.map((v) => (
+          <button
+            key={v.key}
+            type="button"
+            className={"k-livechip verb" + (v.danger ? " danger" : "")}
+            onClick={v.onClick}
+          >
+            <Glyph of={{ icon: v.icon }} size="s" decorative />
+            <span className="n">{v.label}</span>
+          </button>
+        ))}
       </div>
     );
+  }
   return (
     <div className="k-livechips" role="group" aria-label={label} ref={row}>
       {add && (
@@ -153,18 +226,7 @@ export function LiveChips({
             if (!hold.wasHeld()) pick(c.key);
           }}
         >
-          <span className="n">{c.name}</span>
-          <span className="marks" aria-hidden="true">
-            {c.marks.map((m, i) => (
-              <i
-                key={i}
-                className={
-                  (m.warmup ? "w" : "") +
-                  (m.done ? " d" + (m.done === true ? "" : judged(m.done)) : "")
-                }
-              />
-            ))}
-          </span>
+          <ChipFace c={c} />
         </button>
       ))}
     </div>

@@ -82,6 +82,37 @@ export function LiveRunSample() {
           { key: "d", name: "Hammer curl", hue: "arms", marks: [{}, {}, {}], off: true },
         ]}
       />
+      {/* a chip held (Q-417 (a)): the chip, then a tile a verb */}
+      <LiveChips
+        label="Gli esercizi"
+        lit="b"
+        pick={none}
+        chips={[
+          {
+            key: "b",
+            name: "Pulley row",
+            hue: "back",
+            marks: [{ done: "fair" }, { done: "good" }, {}],
+          },
+        ]}
+        held={{
+          key: "b",
+          label: "Cosa fare dell'esercizio",
+          shut: "chiudi",
+          onShut: none,
+          verbs: [
+            { key: "swap", label: "Cambia", icon: "arrows-exchange", onClick: none },
+            { key: "drop", label: "Togli", icon: "minus", onClick: none, danger: true },
+            {
+              key: "remove",
+              label: "Elimina",
+              icon: "trash",
+              onClick: none,
+              danger: true,
+            },
+          ],
+        }}
+      />
       <LiveViews
         hue="back"
         label="Vista successiva"

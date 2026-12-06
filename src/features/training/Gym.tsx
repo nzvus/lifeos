@@ -550,7 +550,7 @@ export function Gym({
         setFix(null);
         // the rest counted from this serie ends with it
         if (phase.kind === "rest" && fixed.d === lastEnded?.d) setPhase({ kind: "idle" });
-        await actions.untick(fixed.e.entryId, fixed.d.position);
+        await poi.take(fixed.e, fixed.d);
       },
       cancel: () => {
         if (again) return setRedo(null);
@@ -634,7 +634,6 @@ export function Gym({
 
   if (live) {
     const serieVerbs = verbs.filter((v) => ["redo", "take", "cancel"].includes(v.key));
-    const restVerbs = verbs.filter((v) => !serieVerbs.includes(v));
     const foot = footSteps(
       shownSteps,
       x && !fixed
@@ -681,23 +680,24 @@ export function Gym({
             }}
             {...(held && x
               ? {
-                  held: (
-                    <ActionRow
-                      actions={[
-                        ...restVerbs,
-                        ...chipVerbs({
-                          x,
-                          after,
-                          on: {
-                            later,
-                            skip: () => void skip(),
-                            swap,
-                            close: () => setHeld(false),
-                          },
-                        }),
-                      ]}
-                    />
-                  ),
+                  held: {
+                    key: partKey(x, at),
+                    label: W.heldRow,
+                    shut: W.close,
+                    onShut: () => setHeld(false),
+                    verbs: chipVerbs({
+                      x,
+                      after,
+                      running: phase.kind === "set" || phase.kind === "setup",
+                      on: {
+                        later,
+                        skip: () => void skip(),
+                        swap,
+                        drop: () => (setHeld(false), void poi.drop(x)),
+                        remove: () => setRemoving(true),
+                      },
+                    }),
+                  },
                 }
               : {})}
           />
