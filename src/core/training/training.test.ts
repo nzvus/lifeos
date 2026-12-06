@@ -581,4 +581,28 @@ describe("TR-13 one side at a time, on the database", () => {
       [2, null, 9],
     ]);
   });
+
+  it("each side's own reps are kept when they differ: sx its count, dx the other (Q-419's next round)", async () => {
+    await saveSet(db, a, entryId, 10, set(9), t(900), {
+      startedAt: t(800),
+      sides: { leftEnd: t(840), rightStart: t(850), left: 11 },
+    });
+    const two = (await rows()).filter((r) => r.position >= 10);
+    expect(two.map((r) => [r.side, r.reps])).toEqual([
+      ["left", 11],
+      ["right", 9],
+    ]);
+    // read as one serie: what both sides reached
+    const read = (await readEntry(db, a, sessionId))!.children[0]!.sets.at(-1)!;
+    expect(read.reps).toBe(9);
+    expect(read.sides?.map((x) => x.reps)).toEqual([11, 9]);
+    // a count that is no whole number of 1–999 is not written
+    await saveSet(db, a, entryId, 12, set(8), t(1100), {
+      startedAt: t(1000),
+      sides: { leftEnd: t(1040), rightStart: t(1050), left: 0, right: 2.5 },
+    });
+    expect((await rows()).filter((r) => r.position >= 12).map((r) => r.reps)).toEqual([
+      8, 8,
+    ]);
+  });
 });

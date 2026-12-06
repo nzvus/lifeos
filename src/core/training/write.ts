@@ -184,7 +184,8 @@ const at2 = (entryId: string, position: number, twin: boolean) =>
  * Saves a ticked set at its position (replacing what was there); false if not this owner's.
  * With `sides` (TR-13, one side at a time): two rows, sx then dx at the next position, each
  * its own clock — sx from the start to `leftEnd`, dx from `rightStart` to `at` —, the same
- * numbers on both. Times out of order: one row, as a serie of both sides.
+ * numbers on both, save each side's own count (its reps, or its seconds) when `left` or `right`
+ * says it. Times out of order: one row, as a serie of both sides.
  */
 export async function saveSet(
   db: Db,
@@ -193,7 +194,15 @@ export async function saveSet(
   position: number,
   set: CheckedSet,
   at: Date,
-  opts: { startedAt?: Date | null; sides?: { leftEnd: Date; rightStart: Date } } = {},
+  opts: {
+    startedAt?: Date | null;
+    sides?: {
+      leftEnd: Date;
+      rightStart: Date;
+      left?: number | null;
+      right?: number | null;
+    };
+  } = {},
 ): Promise<boolean> {
   const x = await liveEntry(db, owner, exerciseEntryId, "session_exercise");
   if (!x || position < 0 || position > 99) return false;
@@ -223,10 +232,19 @@ export async function saveSet(
     done: true,
     side: null as "left" | "right" | null,
   };
+  // a side's own count: reps, or seconds on a serie a tempo; whole, 1–999, else the serie's
+  const own = (n: number | null | undefined) =>
+    typeof n !== "number" || !Number.isInteger(n) || n < 1 || n > 999
+      ? {}
+      : set.reps !== null
+        ? { reps: n }
+        : set.durationS !== null
+          ? { durationS: n }
+          : {};
   const rows = paired
     ? [
-        { ...row, endedAt: two.leftEnd, side: "left" as const },
-        { ...row, startedAt: two.rightStart, side: "right" as const },
+        { ...row, ...own(two.left), endedAt: two.leftEnd, side: "left" as const },
+        { ...row, ...own(two.right), startedAt: two.rightStart, side: "right" as const },
       ]
     : [row];
   await db.transaction(async (tx) => {

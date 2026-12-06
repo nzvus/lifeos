@@ -106,16 +106,18 @@ function halvesOf(
 ): readonly [LiveHalf, LiveHalf] | undefined {
   if (s.sides) {
     const [sx, dx] = s.sides;
-    const differ = dx !== null && sx !== dx;
-    const half = (n: number | null): LiveHalf => {
+    // between his two taps the serie's own number is dx's, as the keys set it
+    const aim = dx ?? s.reps ?? null;
+    const differ = aim !== null && sx !== aim;
+    const half = (n: number | null, shown: number | null): LiveHalf => {
       const j = n !== null && !s.warmup ? serieJudged(n, plan) : undefined;
       return {
         done: n !== null,
         ...(j ? { judged: j } : {}),
-        ...(differ && n !== null ? { foot: String(n) } : {}),
+        ...(differ && shown !== null ? { foot: String(shown) } : {}),
       };
     };
-    return [half(sx), half(dx)];
+    return [half(sx, sx), half(dx, aim)];
   }
   return twoSides && s.planned ? [{ done: false }, { done: false }] : undefined;
 }

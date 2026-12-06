@@ -390,6 +390,8 @@ export type Shown = {
   warmup: boolean;
   /** One side at a time (TR-13): how many of its two sides are done — 1 between his two taps. */
   sidesDone?: 1 | 2;
+  /** What sx reached, when the keys moved after its tap: `reps` is then dx's. */
+  sx?: number | null;
 };
 
 /** A column's height read back from the part's proposed sets (e1RM against its record). */
@@ -429,11 +431,15 @@ const asSet = (
         : bare !== null && s.reps !== null
           ? s.reps / bare
           : null,
-    reps: s.reps,
+    // a pair done reads as what both sides reached (TR-13, `pairSides`)
+    reps:
+      s.sidesDone === 2 && s.reps !== null && s.sx != null
+        ? Math.min(s.reps, s.sx)
+        : s.reps,
     ...(s.warmup ? { warmup: true } : {}),
     ...(planned ? { planned: true } : {}),
     ...(s.sidesDone
-      ? { sides: [s.reps, s.sidesDone === 2 ? s.reps : null] as const }
+      ? { sides: [s.sx ?? s.reps, s.sidesDone === 2 ? s.reps : null] as const }
       : {}),
   };
 };

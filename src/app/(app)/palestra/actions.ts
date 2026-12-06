@@ -137,7 +137,13 @@ export async function tickSet(
     startedAt?: number | null;
     endedAt?: number | null;
     /** One side at a time (TR-13): when sx ended and dx began — the serie is two rows. */
-    sides?: { leftEnd?: number | null; rightStart?: number | null } | null;
+    sides?: {
+      leftEnd?: number | null;
+      rightStart?: number | null;
+      /** Each side's own count when they differ: dx's replaces the input's, sx's is its row's. */
+      left?: number | null;
+      right?: number | null;
+    } | null;
   } = {},
 ): Promise<string | null> {
   const ms = (v: number | null | undefined) =>
@@ -154,7 +160,14 @@ export async function tickSet(
     saveSet(db, owner, entryId, position, set, new Date(end), {
       startedAt: from === null ? null : new Date(from),
       ...(left !== null && right !== null
-        ? { sides: { leftEnd: new Date(left), rightStart: new Date(right) } }
+        ? {
+            sides: {
+              leftEnd: new Date(left),
+              rightStart: new Date(right),
+              left: ms(timing.sides?.left),
+              right: ms(timing.sides?.right),
+            },
+          }
         : {}),
     }),
   );

@@ -246,3 +246,33 @@ column, no halves — they would be 1–2 px each: named, not drawn. **Q-419** (
 lower of the two and its − / + reach both rows).
 **His word, 6 Dec:** «yc» on Q-419 → (a) «Due metà». The gallery's «dal-vivo» has a pair whose sides differ and one
 between its two taps (two photos rewritten, the other sections equal; the whole suite 18 of 18).
+
+## Round 12 — dx's reps when they differ from sx, drawn (TR-13), 6 Dec
+**His word:** «yc» on Q-419 (a); the next round drawn at once (design.md 3). **Lines it rests on:** the delta's TR-13
+«the reps of dx are asked only if they differ from sx»; PAT-63 round K «The foot: one-line tiles… rip and kg on the
+muscle's colour»; W-115 «no word in the tile»; PRD-29; his W-129 «ho fatto 12 11 e 10 da 10 un lato alla volta».
+**Places:** the live gym's foot, the reps tile, between his two taps. Removes: nothing. Keeps: the tiles, the key,
+the two taps.
+**Options:** (a) **the reps tile follows the side** — sx's until the first tap, dx's after it, starting from the
+same number: equal sides ask nothing, fewer on dx is «−» in the change or during lato 2, and the bar's halves say
+«10 · 8» at once (built, drawn; Claude's pick: no tile, no row, no tap added); (b) two reps tiles sx · dx always —
+a third tile in the row or one more row, the bars 54 px lower (not drawn); (c) asked after the pair as RIR is — two
+asked tiles for one place (not drawn). **Q-420** (BACKLOG).
+**Built for (a)** (a draft until his word): `Gym.tsx` `firstCount` (what sx reached, kept at the first tap);
+`Sides` `left` · `right`; `tickSet` and `saveSet` write each side's own count on its row (reps, or seconds a tempo;
+whole, 1–999); the page hands both back, so «Annulla» of a «Togli» saves the pair as it was; `Shown` `sx`,
+`halvesOf` (between the taps the serie's number is dx's). Tests cite TR-13 (`training.test.ts` on the database,
+`gym-k.test.ts`, `gym-control.test.ts`).
+**Found and fixed on the way:** a pair whose dx lasted less than the setup's seconds was saved as one row (the end,
+his tap less the setup, fell before dx's start: `taken` now counts from dx's start — round 9's «named, not fixed»);
+the serie's count tile came up for the 5 s of the change and took 54 px from the bars (`counts`: not at `side` 0).
+**Seen** (local Push, Cable lateral raise, 360 × 649, `LIFEOS/review/2026-12-06/dx/dx.mjs`, `sheet.png`): lato 1 at
+10 → tap → «Via · cambia lato», the tile − − → 8, the bar «10 | 8» (sx solid, dx hatched) → lato 2 → tap; after a
+reload the bar «10 · 8», green and red; stored sx 10, dx 8. **Not seen:** 320, his phone, an esercizio a tempo a
+side at a time.
+**Critic (the weakest, on the photos):** (1) nothing on the tile says it is dx's now — the key says «cambia lato ·
+lato 2» and the bar's dx half takes the number: left so (W-115); (2) a wrong sx noticed after the first tap waits
+for the pair to be done — and a done pair's − / + still change both rows to one number: **the next round** (one
+side of a done pair changed in place); (3) «Annulla» is not offered in the change, only while a side runs: named;
+(4) the chip's dot and the voto read the lower side (round 9); (5) the two fixes above.
+

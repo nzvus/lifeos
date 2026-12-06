@@ -122,6 +122,17 @@ describe("gym round K data (PAT-63, W-108 (6))", () => {
       true,
     );
     expect(half[0]!.halves).toEqual([{ done: true, judged: "good" }, { done: false }]);
+    // … and the keys stepped after sx's tap are dx's: each half its number
+    const stepped = serieBars(
+      { ...part, sets: [], plan: [{ ...plan, reps: 9, sides: [11, null] }], last: [] },
+      { work: 90, warm: 60 },
+      true,
+    );
+    expect(stepped[0]!.foot).toBeUndefined();
+    expect(stepped[0]!.halves).toEqual([
+      { done: true, judged: "good", foot: "11" },
+      { done: false, foot: "9" },
+    ]);
     // an esercizio of both sides together: no halves
     expect(serieBars(part, { work: 90, warm: 60 }).every((b) => !b.halves)).toBe(true);
   });
