@@ -5,12 +5,12 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **37** · screen components outside the kit: **106** · kit pieces: **110**
+- routes: **37** · screen components outside the kit: **106** · kit pieces: **111**
 - components that take input (a form, a field): **31**
 - components where a quantity, a time or a date is typed: **16**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **18**
 - components with an inline `style`: **7**
-- kit pieces no screen uses: **19** · components no route reaches: **0**
+- kit pieces no screen uses: **26** · components no route reaches: **0**
 
 ## 1. Where a quantity, a time or a date is typed
 One row per component. The target is one way to type each of them (VIS-86, PAT-13, PAT-61).
@@ -41,7 +41,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
 | `app/(app)/kit/clock-sample.tsx` | 21 | ClockPicker, Field | — | 1 |
-| `app/(app)/oggi/day-page.tsx` | 782 | AreaFilter, Box, DateNav, DayCard, PageSwipe, PartsBand | 1 form | 2 |
+| `app/(app)/oggi/day-page.tsx` | 785 | AreaFilter, Box, DateNav, DayCard, PageSwipe, PartsBand | 1 form | 2 |
 
 ### features/account (5)
 | component | lines | kit pieces | by hand | routes |
@@ -180,9 +180,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `ListHead` | 3 | app/(app)/kit/listhead-sample.tsx, features/library/Library.tsx, features/library/MakeInPlace.tsx |
 | `ObjectActions` | 3 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx, features/objects/ObjectView.tsx |
 | `ObjectForm` | 3 | features/gallery/Pieces.tsx, features/library/PantryActions.tsx, features/objects/NewObjectForm.tsx |
-| `BandRows` | 2 | app/(app)/kit/live-run-sample.tsx, features/training/GymK.tsx |
 | `BarcodeBand` | 2 | app/(app)/kit/barcode-sample.tsx, features/library/code-band.tsx |
-| `BlockHead` | 2 | app/(app)/kit/live-run-sample.tsx, features/training/GymK.tsx |
 | `Chart` | 2 | app/(app)/[area]/andamento/[tracker]/page.tsx, app/(app)/kit/page.tsx |
 | `ClockPicker` | 2 | app/(app)/kit/clock-sample.tsx, features/day/EntryRow.tsx |
 | `Confirm` | 2 | features/gallery/Pieces.tsx, features/training/Gym.tsx |
@@ -193,22 +191,17 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `EmptyState` | 2 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx |
 | `EmptyTime` | 2 | features/day/Timeline.tsx, app/(app)/kit/page.tsx |
 | `InPlace` | 2 | features/gallery/Pieces.tsx, features/objects/ObjectView.tsx |
+| `LiveCard` | 2 | app/(app)/kit/live-run-sample.tsx, features/training/GymK.tsx |
 | `LiveChips` | 2 | app/(app)/kit/live-run-sample.tsx, features/training/Gym.tsx |
 | `LiveFoot` | 2 | app/(app)/kit/live-sample.tsx, features/training/GymDone.tsx |
 | `LiveHead` | 2 | app/(app)/kit/live-run-sample.tsx, features/training/GymK.tsx |
-| `LiveKeys` | 2 | app/(app)/kit/live-run-sample.tsx, features/training/GymK.tsx |
-| `LiveSerie` | 2 | app/(app)/kit/live-run-sample.tsx, features/training/GymK.tsx |
 | `LiveSteps` | 2 | app/(app)/kit/live-run-sample.tsx, features/training/Gym.tsx |
-| `LiveViews` | 2 | app/(app)/kit/live-run-sample.tsx, features/training/GymK.tsx |
 | `MacroRings` | 2 | app/(app)/kit/andamento-sample.tsx, app/(app)/kit/rings-sample.tsx |
 | `MergeSheet` | 2 | features/gallery/Pieces.tsx, features/objects/use-object-verbs.tsx |
 | `ObjectPage` | 2 | features/gallery/ObjectDemo.tsx, features/objects/ObjectView.tsx |
 | `PageSwipe` | 2 | app/(app)/kit/swipe-sample.tsx, app/(app)/oggi/day-page.tsx |
-| `PairTiles` | 2 | app/(app)/kit/live-run-sample.tsx, features/training/GymK.tsx |
 | `PartsBand` | 2 | app/(app)/kit/rings-sample.tsx, app/(app)/oggi/day-page.tsx |
 | `RangeNav` | 2 | app/(app)/[area]/andamento/[tracker]/page.tsx, app/(app)/oggi/andamento/page.tsx |
-| `StackCells` | 2 | app/(app)/kit/live-run-sample.tsx, features/training/GymK.tsx |
-| `Trend` | 2 | app/(app)/kit/andamento-sample.tsx, features/training/GymK.tsx |
 | `Unknown` | 2 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx |
 | `AboutTile` | 1 | app/(app)/kit/choice-sample.tsx |
 | `AboutWords` | 1 | app/(app)/layout.tsx |
@@ -244,20 +237,28 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `StepTiles` | 1 | app/(app)/kit/live-sample.tsx |
 | `ThingBox` | 1 | app/(app)/kit/rename-sample.tsx |
 | `Timer` | 1 | features/gallery/Pieces.tsx |
+| `Trend` | 1 | app/(app)/kit/andamento-sample.tsx |
 | `Voto` | 1 | app/(app)/kit/pick-sample.tsx |
 | `WeatherTile` | 1 | app/(app)/kit/day-card-sample.tsx |
 | `Why` | 1 | features/gallery/Pieces.tsx |
+| `BandRows` | 0 | **no screen** (inside the kit only, or unused) |
 | `BarPiece` | 0 | **no screen** (inside the kit only, or unused) |
+| `BlockHead` | 0 | **no screen** (inside the kit only, or unused) |
 | `ChartHead` | 0 | **no screen** (inside the kit only, or unused) |
 | `ChipRow` | 0 | **no screen** (inside the kit only, or unused) |
 | `DoneCells` | 0 | **no screen** (inside the kit only, or unused) |
 | `DoneDay` | 0 | **no screen** (inside the kit only, or unused) |
 | `Fascia` | 0 | **no screen** (inside the kit only, or unused) |
 | `FitLine` | 0 | **no screen** (inside the kit only, or unused) |
+| `LiveKeys` | 0 | **no screen** (inside the kit only, or unused) |
+| `LiveSerie` | 0 | **no screen** (inside the kit only, or unused) |
+| `LiveViews` | 0 | **no screen** (inside the kit only, or unused) |
 | `MiniVoto` | 0 | **no screen** (inside the kit only, or unused) |
+| `PairTiles` | 0 | **no screen** (inside the kit only, or unused) |
 | `Recurrence` | 0 | **no screen** (inside the kit only, or unused) |
 | `SheetInline` | 0 | **no screen** (inside the kit only, or unused) |
 | `SleepDial` | 0 | **no screen** (inside the kit only, or unused) |
+| `StackCells` | 0 | **no screen** (inside the kit only, or unused) |
 | `StepEnds` | 0 | **no screen** (inside the kit only, or unused) |
 | `Swipe` | 0 | **no screen** (inside the kit only, or unused) |
 | `TimeField` | 0 | **no screen** (inside the kit only, or unused) |

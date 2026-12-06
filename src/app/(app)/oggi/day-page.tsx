@@ -423,7 +423,10 @@ export async function DayPage({
       cube: dose?.cube ?? null,
       // a finished sessione: its serie changed where the cube shows them (W-129 (23))
       ...(i.status === "done" && sessionViews.get(i.id)
-        ? { serie: sessionViews.get(i.id)!.serie }
+        ? {
+            serie: sessionViews.get(i.id)!.serie,
+            pauses: sessionViews.get(i.id)!.pauses,
+          }
         : {}),
       trend: dose?.trend ?? null,
       grownFacts: dose?.facts ?? [],

@@ -5,7 +5,7 @@
  * to the axis it starts on, so the page still scrolls. What happens next (the server, the toast's
  * Undo) is the day's: this component only says which.
  */
-import { useSerieFix, type SerieActions } from "./serie-fix";
+import { useSessionGround, type SerieActions } from "./serie-fix";
 import type { SeriePart } from "@/features/training/done-set";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
@@ -122,6 +122,8 @@ export function EntryRow({
     cube?: CubeData | null;
     /** Its esercizi's serie by the cube's part key: a done one changed on the cube (W-129 (23)). */
     serie?: Record<string, SeriePart>;
+    /** Its pausa after a warm-up and its change of esercizio, as the gym's card draws them. */
+    pauses?: { warmupRestS: number; transitionS: number };
     /** A reach over time, its goal a band, in place of the Andamento (Q-183 (a)). */
     trend?: TrendData | null;
     /** A pasto's lines' cibo voti, by line id (Q-184 (a), VIS-43). */
@@ -182,10 +184,12 @@ export function EntryRow({
   serie?: SerieActions;
   onSerieFail?: (error: string) => void;
 }) {
-  // a done serie tapped on its cube: its numbers as the gym's tiles under it (W-129 (23))
-  const fix = useSerieFix({
+  // a finished sessione drawn as the gym draws it, its serie changed in place (W-129 (23))
+  const ground = useSessionGround({
     cube: entry.cube,
     serie: entry.serie,
+    pauses: entry.pauses,
+    title: entry.title,
     actions: serie,
     failed: (t) => onSerieFail?.(t),
   });
@@ -666,8 +670,7 @@ export function EntryRow({
                       {
                         slot: grownSlot(type) ?? "grown",
                         key: "cube",
-                        cube: entry.cube,
-                        ...fix,
+                        ...(ground ? { ground } : { cube: entry.cube }),
                       },
                     ]
                   : entry.trend

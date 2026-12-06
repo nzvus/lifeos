@@ -1,21 +1,22 @@
 "use client";
 /**
- * A finished sessione's serie changed on the day (W-129 (23), his 6 Dec «modificare dei valori di
- * una sessione… quando l'ho finita… senza rifarla o cambiare i minutaggi»; PAT-13, ACT-13): a done
- * bar tapped on the cube's zoom lights that serie, and the gym's own tiles come under the cube —
- * reps (a pair: sx · dx, TR-13), load, RIR — each tap saved, its times kept. A tap again: back.
- * The same builders as the gym's lit serie (`stepTiles`, `usePairSteps`, `rirStep`): one rule for
- * a serie, live or done.
+ * A finished sessione on the day, drawn as the gym draws it (W-129 (23); his 6 Dec «modificare dei
+ * valori di una sessione… quando l'ho finita… senza rifarla o cambiare i minutaggi», and «riutilizzare
+ * gli stessi elementi grafici… identici»; PAT-13, ACT-13): the esercizi's chips, the gym's card, and
+ * a done bar tapped lit with the gym's own tiles under it — reps (a pair: sx · dx, TR-13), load,
+ * RIR — each tap saved, its times kept; a tap again: back. The gym's own builders (`liveChips`,
+ * `gymCard`, `restPlan`, `stepTiles`, `usePairSteps`, `rirStep`): one look for a sessione, live or done.
  */
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import type { CubeData, CubeSteps } from "@lifeos/kit";
+import type { CubeData, LiveGround } from "@lifeos/kit";
 import type { SetInput } from "@/core/training/set-input";
 import type { SeriePart } from "@/features/training/done-set";
 import type { GymActions } from "@/features/training/gym-types";
 import { stepTiles } from "@/features/training/gym-control";
 import { asInput } from "@/features/training/gym-live";
-import { footSteps } from "@/features/training/GymK";
+import { footSteps, gymCard } from "@/features/training/GymK";
+import { liveChips, restPlan } from "@/features/training/gym-k";
 import { rirStep, usePairSteps } from "@/features/training/gym-tiles";
 import { training } from "@/i18n/training";
 
@@ -24,7 +25,6 @@ const W = training.gym;
 /** The gym's own two: a serie's numbers, one side of a pair (ACT-13, TR-13). */
 export type SerieActions = Pick<GymActions, "change" | "side">;
 
-type Lit = { part: string; index: number };
 /** The lit serie's numbers as he stepped them, before the page reads them back. */
 type Typed = {
   key: string;
@@ -36,19 +36,24 @@ type Typed = {
 
 const round = (v: number) => Math.round(v * 100) / 100;
 
-/** The cube's hands for a sessione he can change: a tap on a done bar, its ring, its tiles. */
-export function useSerieFix(c: {
+/** A finished sessione's ground on the day: the gym's chips, card and a lit serie's tiles. */
+export function useSessionGround(c: {
   cube: CubeData | null | undefined;
   serie: Record<string, SeriePart> | undefined;
+  pauses: { warmupRestS: number; transitionS: number } | undefined;
+  title: string;
   actions: SerieActions | undefined;
   failed: (error: string) => void;
-}): { onSet?: (part: string, index: number) => void; mark?: Lit; steps?: CubeSteps } {
+}): LiveGround | null {
   const router = useRouter();
   const saved = () => router.refresh();
-  const [lit, setLit] = useState<Lit | null>(null);
+  // the esercizio shown (its chip lit) and its serie lit, by its place among its serie
+  const [at, setAt] = useState(0);
+  const [lit, setLit] = useState<number | null>(null);
   const [typed, setTyped] = useState<Typed>({ key: "" });
-  const part = lit ? c.serie?.[lit.part] : undefined;
-  const d = lit ? part?.sets[lit.index] : undefined;
+  const parts = (c.cube?.parts ?? []).map((p) => c.serie?.[p.key]);
+  const part = parts[at];
+  const d = lit !== null ? part?.sets[lit] : undefined;
   const key = part && d ? part.entryId + ":" + d.position : "";
   const mine: Typed = typed.key === key ? typed : { key };
   const fixed = part && d ? { e: { entryId: part.entryId }, d } : null;
@@ -93,34 +98,60 @@ export function useSerieFix(c: {
         : Promise.resolve(false),
     failed: () => c.failed(W.notSaved),
   });
-  if (!a || !c.serie || !c.cube) return {};
-  const onSet = (p: string, i: number) => {
-    const same = lit?.part === p && lit.index === i;
-    // a serie to do (a dashed column) is not his to change here: only what was done
-    setLit(same || !c.serie?.[p]?.sets[i] ? null : { part: p, index: i });
-  };
-  if (!lit || !fixed || !d) return { onSet };
-  const shownRir = "rir" in mine ? (mine.rir ?? null) : d.rir;
-  const rir = d.warmup
-    ? []
-    : [
-        rirStep(
-          fixed.e,
-          { ...d, rir: shownRir },
-          (_e, dd, input) => {
-            setTyped({ ...mine, rir: input.rir === "" ? null : Number(input.rir) });
-            return send(asInput(dd, { ...input }));
-          },
-          c.failed,
-        ),
-      ];
+  const cube = c.cube;
+  if (!a || !cube || !c.pauses || parts.length === 0 || parts.some((p) => !p))
+    return null;
+  const all = parts as SeriePart[];
+  const x = all[Math.min(at, all.length - 1)]!;
+  const shownRir = d && ("rir" in mine ? (mine.rir ?? null) : d.rir);
+  const rir =
+    fixed && d && !d.warmup
+      ? [
+          rirStep(
+            fixed.e,
+            { ...d, rir: shownRir ?? null },
+            (_e, dd, input) => {
+              setTyped({ ...mine, rir: input.rir === "" ? null : Number(input.rir) });
+              return send(asInput(dd, { ...input }));
+            },
+            c.failed,
+          ),
+        ]
+      : [];
   return {
-    onSet,
-    mark: lit,
-    steps: {
-      label: W.row,
-      hue: c.cube.parts.find((p) => p.key === lit.part)?.hue,
-      steps: footSteps(paired, [], rir),
+    chips: {
+      label: W.chips,
+      chips: liveChips(cube, all),
+      lit: cube.parts[at]?.key ?? null,
+      pick: (k) => {
+        setAt(
+          Math.max(
+            0,
+            cube.parts.findIndex((p) => p.key === k),
+          ),
+        );
+        setLit(null);
+      },
     },
+    card: gymCard({
+      cube,
+      at,
+      x,
+      exercises: all,
+      title: c.title,
+      lit: lit ?? -1,
+      rest: restPlan({ done: x.sets }, x.restS, c.pauses, undefined),
+      // a done bar lights, tapped again it goes back; one to do is not his to change here
+      onPick: (i) => setLit(lit === i || !x.sets[i] ? null : i),
+    }),
+    ...(fixed
+      ? {
+          steps: {
+            label: W.row,
+            hue: cube.parts[at]?.hue,
+            steps: footSteps(paired, [], rir),
+          },
+        }
+      : {}),
   };
 }

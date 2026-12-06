@@ -221,12 +221,7 @@ export function Cube({
   onSet,
   mark,
   live,
-  under,
-}: {
-  d: CubeData;
-  /** What the lit set's hands change, right under its bars (W-129 (23): the gym's tiles). */
-  under?: ReactNode;
-} & CubeHands) {
+}: { d: CubeData } & CubeHands) {
   const [run, setRun] = useState<RunKind | null>(null);
   const [cut, setCut] = useState<Cut>(() => (start ? "sets" : firstCut(d)));
   const [lit, setLit] = useState<string | null>(start ?? null);
@@ -294,8 +289,6 @@ export function Cube({
           {cut === "parts" && <Parts d={d} on={on} pick={pick} />}
           {cut === "time" && <Time d={d} lit={picked} grp={grp} pickGroup={pickGroup} />}
         </div>
-        {/* only zoomed onto one part: there its sets are columns he taps */}
-        {cut === "sets" && picked && under}
         {/* the legend is the parts themselves, in their colours: a tap zooms onto one; with one
           part (an esercizio's box) it is the box's own title, so none; a live activity has it
           first */}

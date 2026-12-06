@@ -229,25 +229,6 @@ describe("Cube (PAT-106)", () => {
   });
 });
 
-describe("Cube, a done set changed under its bars (PAT-106, PAT-13, W-129 (23))", () => {
-  const d = { parts: [part("a"), part("b")], groups: [], sessions: [], words };
-  it("draws what it is given right under «Le serie», after the bars, before the legend", () => {
-    const html = renderToStaticMarkup(
-      <Cube d={d} start="a" under={<i className="tiles-here" />} />,
-    );
-    expect(html).toContain("tiles-here");
-    expect(html.indexOf("k-cubefocus")).toBeLessThan(html.indexOf("tiles-here"));
-    expect(html.indexOf("tiles-here")).toBeLessThan(html.indexOf("k-cubelegend"));
-  });
-  it("draws nothing of it unzoomed, where no set is a column he taps", () => {
-    const html = renderToStaticMarkup(
-      <Cube d={d} under={<i className="tiles-here" />} />,
-    );
-    expect(html).not.toContain("k-cubefocus");
-    expect(html).not.toContain("tiles-here");
-  });
-});
-
 describe("Cube, live (PAT-63, Q-363 (a), Q-364 (a))", () => {
   const d = {
     parts: [part("a"), part("b")],

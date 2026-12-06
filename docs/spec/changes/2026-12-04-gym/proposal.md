@@ -339,3 +339,31 @@ with its times), the day has none yet — named, built with W-130's toasts; (3) 
 (PAT-13) — as the gym's tiles today, W-130; (4) the bar is two taps deep (an esercizio's key, then «Le serie» when
 the cube opens on another cut, `firstCut`); (5) at 320 the run's total «1,7 t ▲» is cut — there before this round
 (`1-zoom-320.png`, no tile drawn), named for the cube's own review.
+
+## Round 15 — the gym's own pieces in the day's box (W-129 (23), PAT-63, rule 07, rule 10), 6 Dec
+**His word, 6 Dec, on Round 14 (verbatim):** «Senti, your call, però non puoi conformare meglio alla sessione della
+gym attuale? Cioè copia da lì, non puoi riutilizzare gli stessi elementi grafici eccetera, identici, così non
+abbiamo nemmeno conflitti. Anche perché poi tutte le cose di salvataggio, i chip, le cose, visualizzazione, cioè
+serve. Quindi tanto vale copiare quelle robe e metterle qui, no?» **Read as:** one look for a sessione, live or
+done: the day's box draws the gym's pieces, reused, not copied (PRD-53: a shape used twice is a kit piece).
+**Places:** the day's sessione box, open, fatto. Removes: the cube there (its zoom, cuts, legend, the scheda's
+Volume · Voto chart — the card's second view holds the sessions over time). Keeps: the head, the voto's row.
+**Built:** kit `LiveCard` (the card's two views as data: serie bars, legend, time chart; the sessione's blocks),
+`LiveViews` `start`; `GymK.tsx` `gymCard` (the data; `GymCard` draws `LiveCard`); kit `PlanBox` instrument
+`ground` (`LiveChips`, `LiveCard`, `LiveSteps`); `features/day/serie-fix.ts` `useSessionGround`; `done-set.ts`
+`doneSetsOf` (the pausa before an esercizio's first serie, as the gym reads it) and `pausesOf`, both used by the
+sessione page too; `SessionView.serie` with each esercizio's drawing, sides, trend and pausa; `box/plan.ts`: a
+`ground` is the session's `cube` shape. Round 14's `Cube` `under` taken out. Gallery «dal vivo»: the card as two
+`LiveCard`s (photos rewritten, the only real change of 40; the rest anti-aliasing and clocks, put back).
+**Seen:** the gym's card HTML, main against the branch, same data (two esercizi, one a pair): identical. The day
+(local copy of his 6 Dec export, his 30 Nov Pull, `done-edit/ground.mjs`): the chips with their marks, the bars
+with their pauses, the legend, Forza · Volume over 90 days, the tiles 130 × 48; serie 4: 11 → 12 → 11.
+**Not seen:** a pair on the day, his phone, the second view's swipe inside the day (the day's own sideways swipe).
+**Critic (the weakest, at 360 and 320):** (1) the time chart has no voto line on the day — the esercizio's judged
+sessions are a read the day does not make; fixed after his word by reading them for a fatto sessione's box only,
+or left (Claude's pick: read them, one sessione a day); (2) at 320 the legend's third key is cut («l'ultima vol»):
+the card is 26 px narrower in a box than on the gym's screen — fix: the legend's words roll (`RollText`, W-114) as
+every cut line; (3) no «Togli» (its «Annulla» first, W-130) and no «Salvato · Annulla» toast, as Round 14;
+(4) the scheda's Volume · Voto chart under the cube is gone from the box — its sessions are in the card's second
+view; (5) the local database broke when the dev server was stopped (PGlite «could not locate a valid checkpoint»)
+and was rebuilt from his 6 Dec export: the earlier local test rows are gone (they were to be deleted).

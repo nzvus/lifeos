@@ -31,7 +31,9 @@ import {
 import type { CubeData } from "@lifeos/kit";
 import { sessionCube } from "./session-cube";
 import { sessionBox, stepOf } from "./present";
-import { doneSetOf, type SeriePart } from "./done-set";
+import { doneSetsOf, pausesOf, type SeriePart } from "./done-set";
+import { exerciseTrend } from "./exercise-trend";
+import { bestE1rm } from "@/core/training/log";
 
 type Advice = ReturnType<typeof adviseExercise>;
 
@@ -171,6 +173,8 @@ export type SessionView = {
   minutes: number | null;
   /** Its esercizi's serie by the cube's part key, changed on the day (W-129 (23), ACT-13). */
   serie: Record<string, SeriePart>;
+  /** The pausa after a warm-up and the change of esercizio (the gym card's bars). */
+  pauses: ReturnType<typeof pausesOf>;
 };
 
 const isSession = (s: DayItem) => s.kind.key === "session";
@@ -269,7 +273,8 @@ export async function readSessionViews(
     out.set(s.id, {
       score: drawnAsScheda(s) ? null : (box ?? null),
       cube: sessionCube(s, history, muscles, weeks.get(s.day)!, s.day, proposed),
-      serie: serieOf(s, history, byId, rack),
+      serie: serieOf(s, history, byId, rack, advise),
+      pauses: pausesOf(timing),
       // its scheda's sessions over time, from the same read (Q-182 (a))
       minutes: drawnAsScheda(s) ? Math.round(secondsLeft(todo, timing) / 60) : null,
       trend: sessionTrend(history, s.item?.id ?? null, advise, weights, {
@@ -288,7 +293,9 @@ function serieOf(
   history: TrainingHistory,
   byId: ReadonlyMap<string, Awaited<ReturnType<typeof readExercises>>[number]>,
   rack: Rack | null,
+  advise: ReturnType<typeof adviser>,
 ): Record<string, SeriePart> {
+  const done = doneSetsOf(s.children);
   return Object.fromEntries(
     s.children.map((c, k) => {
       const id = c.item?.id ?? "";
@@ -299,14 +306,31 @@ function serieOf(
           ? stepOf(c.item?.name ?? "", byId.get(id), history.byExercise.get(id), rack)(kg)
           : 1;
       const perDb = c.sets.some((t) => t.loadEntry === "per_dumbbell");
+      const e = byId.get(id);
+      const h = history.byExercise.get(id) ?? [];
+      const a = advise(c.item?.id, h);
       return [
         id + ":" + k,
         {
           entryId: c.id,
-          stepKg: step / (perDb ? 2 : 1),
-          sets: c.sets.map((t, i) =>
-            doneSetOf(t, c.sets[i - 1]?.endedAt?.getTime() ?? null),
+          of: {
+            ...(e?.pattern ? { pattern: e.pattern } : {}),
+            ...(e?.equipment ? { equipment: e.equipment } : {}),
+          },
+          unilateral: e?.unilateral ?? false,
+          skipped: c.status === "skipped",
+          // its time chart as the gym's card draws it; the voto's line needs the esercizio's
+          // judged sessions, a read the day does not make (named in Round 15)
+          trend: exerciseTrend(
+            h.map((x) => {
+              const sets = x.sets.filter((t) => !t.warmup);
+              return { day: x.day, sessionId: x.sessionId, sets, best: bestE1rm(sets) };
+            }),
+            new Map(),
           ),
+          restS: a.afterPairS ?? a.restS,
+          stepKg: step / (perDb ? 2 : 1),
+          sets: done[k]!,
         },
       ];
     }),
