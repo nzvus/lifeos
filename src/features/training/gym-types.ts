@@ -75,6 +75,13 @@ export type GymActions = {
   ) => Promise<string | null>;
   /** Changes a saved set's numbers, its times kept (ACT-13). */
   change: (entryId: string, position: number, input: SetInput) => Promise<string | null>;
+  /** One side's count of a done pair, changed by itself (TR-13). */
+  side: (
+    entryId: string,
+    position: number,
+    side: "left" | "right",
+    count: number,
+  ) => Promise<boolean>;
   untick: (entryId: string, position: number) => Promise<boolean>;
   add: (sessionId: string, exerciseId: string) => Promise<boolean>;
   finish: (sessionId: string) => Promise<void>;

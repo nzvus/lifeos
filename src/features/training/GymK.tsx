@@ -164,6 +164,9 @@ export function GymCard({
 const ICON: Record<string, string> = {
   reps: "refresh",
   dur: "clock",
+  // a done pair's other side (TR-13): the same number, dx's
+  repsDx: "refresh",
+  durDx: "clock",
   kg: "barbell",
   rest: "clock",
   setup: "body-scan",
@@ -171,6 +174,7 @@ const ICON: Record<string, string> = {
 /** Each tile's «cos'è» (i18n/about.ts, PAT-112): the tile says only its icon and number (W-115). */
 const ABOUT: Record<string, string> = {
   reps: "serie:reps",
+  repsDx: "serie:reps",
   kg: "serie:load",
   rest: "field:session_exercise.restS",
   setup: "field:exercise.setupS",

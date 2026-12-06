@@ -22,6 +22,7 @@ import {
   readRoutines,
   readWeekWork,
   changeSet,
+  changeSide,
   readExerciseLog,
   removeSet,
   saveSet,
@@ -612,5 +613,21 @@ describe("TR-13 one side at a time, on the database", () => {
     expect((await rows()).filter((r) => r.position >= 12).map((r) => r.reps)).toEqual([
       8, 8,
     ]);
+  });
+
+  it("one side of a done pair is changed by itself, the other and the times untouched (TR-13)", async () => {
+    const before = (await rows()).filter((r) => r.position === 10 || r.position === 11);
+    expect(await changeSide(db, a, entryId, 10, "right", 10)).toBe(true);
+    expect(await changeSide(db, a, entryId, 10, "left", 12)).toBe(true);
+    const after = (await rows()).filter((r) => r.position === 10 || r.position === 11);
+    expect(after.map((r) => r.reps)).toEqual([12, 10]);
+    expect(after.map((r) => r.endedAt)).toEqual(before.map((r) => r.endedAt));
+    // no pair there, a count out of 1–999, another owner's: refused
+    expect(await changeSide(db, a, entryId, 11, "left", 9)).toBe(false);
+    expect(await changeSide(db, a, entryId, 10, "left", 0)).toBe(false);
+    const other = ownerFromVerifiedSession(
+      await createTestUser(db as never, "b@example.test"),
+    );
+    expect(await changeSide(db, other, entryId, 10, "left", 9)).toBe(false);
   });
 });

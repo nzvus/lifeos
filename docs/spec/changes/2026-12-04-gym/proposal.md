@@ -279,3 +279,31 @@ side of a done pair changed in place); (3) «Annulla» is not offered in the cha
 **Found after his word, fixed in the same PR:** a pair's RIR or load changed in place wrote the pair's read reps (the
 lower side) on both rows — 10 · 8 became 8 · 8 at the first «+» of the RIR. `changeSet` now leaves a count that is
 still what the pair reads (`hasTwin` gives it); a DB test cites it. A reps change on a lit pair still sets both sides.
+
+## Round 13 — one side of a done pair changed in place, drawn (TR-13, PAT-13), 6 Dec
+**His word:** «yc» on Q-420 (a); the next round drawn at once. **Lines it rests on:** PAT-13 «taps a value… it
+becomes editable in place; leaving saves»; TR-07 in the delta «a past serie is changed in place with its times
+kept, or taken»; his W-129 «Ha senso solo eliminarla oppure modificarla»; PAT-63 round K «The foot: one-line
+tiles… rip and kg on the muscle's colour… what is asked (RIR…) takes the «in posizione» tile's place».
+**Places:** the live gym's foot when a done pair is lit (a tap on its bar). Removes: the one reps tile on a lit
+pair. Keeps: the load's tile, the RIR's, «Fatto · hh:mm», «Togli», the bar's tap (lit, tapped again: back).
+**Options:** (a) **two reps tiles, sx then dx**, in the bar's order, each − / + its own side, saved at each tap;
+the load and the RIR on the row below — a lit serie has no pausa or setup tile, so that row was half empty: no row
+added (built, drawn; Claude's pick); (b) one tile, the bar tapped again goes sx → dx → off (not drawn: a hidden
+gesture, and a second tap is «back» today, W-129 (4)); (c) as today: − / + set both sides to one number (a
+11 · 9 could never become 11 · 10). **Q-421** (BACKLOG).
+**Built for (a)** (a draft until his word): `core/training/side.ts` `changeSide` (one row's reps, or seconds; the
+other side and the times untouched; a DB test with another owner refused); `changeGymSide`; `GymActions` `side`;
+`gym-tiles.ts` `usePairSteps` (the stepped number shown before the page reads it back); `GymK.tsx` the dx tile's
+icon and «cos'è» as the reps'.
+**Seen** (local Push, Cable lateral raise, 360 × 649, `LIFEOS/review/2026-12-06/pair-edit/edit.mjs`, `sheet.png`):
+serie 2 lit → tiles 11 · 9, then 10 kg and RIR «—» below, each tile 161 × 48, two rows as with no serie lit; «+» on
+dx → the bar «11 | 10», dx from red to yellow, sx unchanged; the same after a reload; put back to 9.
+**Not seen:** 320, his phone, an esercizio a tempo.
+**Critic (the weakest, on the photos):** (1) the two tiles are alike — which is sx is said by their order alone,
+as the bar's halves (Q-419's weakness 3): left so, else a mark of the side on each (a look to draw); (2) a pair
+with equal sides now takes two taps to change both: the price of (a); (3) a change of a side has no «Annulla»
+toast — nor has the one tile today (`put`): W-130's review; (4) a serie of a one-side esercizio stored as one row
+(before 6 Dec, or with times out of order) keeps one tile; (5) the tiles do not stand under their halves (the lit
+bar may be anywhere in the row): the order is the link.
+

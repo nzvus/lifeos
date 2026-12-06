@@ -52,6 +52,7 @@ import {
 import {
   addGymExercise,
   changeGymSet,
+  changeGymSide,
   finishGym,
   reopenGym,
   skipGymExercise,
@@ -393,6 +394,7 @@ export default async function GymPage({
       actions={{
         tick: tickSet,
         change: changeGymSet,
+        side: changeGymSide,
         untick: untickSet,
         add: addGymExercise,
         finish: finishGym,

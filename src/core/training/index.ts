@@ -3,6 +3,7 @@ export * from "./plan";
 export * from "./read";
 export * from "./disused";
 export * from "./write";
+export * from "./side";
 export * from "./log";
 export * from "./history";
 export * from "./advice";

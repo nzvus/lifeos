@@ -11,7 +11,6 @@
  * is left out by every read of what he did.
  */
 import { EQUIPMENT, type Sides } from "../engines/training/equipment";
-import { isPair } from "../engines/training/sides";
 import { and, count, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import type { Db } from "../db/db";
 import {
@@ -26,13 +25,14 @@ import type { GuideKey } from "../engines/training";
 import type { IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 import type { CheckedSet } from "./set-input";
+import { at2, hasTwin } from "./pair";
 
 export * from "./set-input";
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 /** A live entry of this owner and kind; its row, or null. */
-async function liveEntry(db: Db | Tx, owner: Owner, id: string, kind: string) {
+export async function liveEntry(db: Db | Tx, owner: Owner, id: string, kind: string) {
   const [row] = await db
     .select({
       id: entries.id,
@@ -146,41 +146,6 @@ export async function addExercise(
     return addChild(tx, owner, sessionId, s.day, exerciseId, n!.n);
   });
 }
-
-/** Is the row at `position` the sx of a pair (TR-13)? Then its dx is the next row. */
-async function hasTwin(db: Db | Tx, owner: Owner, entryId: string, position: number) {
-  const rows = await db
-    .select({
-      position: trainingSets.position,
-      side: trainingSets.side,
-      warmup: trainingSets.warmup,
-      reps: trainingSets.reps,
-      durationS: trainingSets.durationS,
-    })
-    .from(trainingSets)
-    .where(
-      and(
-        ownedBy(trainingSets, owner),
-        eq(trainingSets.entryId, entryId),
-        inArray(trainingSets.position, [position, position + 1]),
-      ),
-    );
-  const a = rows.find((r) => r.position === position);
-  const b = rows.find((r) => r.position === position + 1);
-  // a pair, as it reads: what both sides reached (`pairSides`)
-  const low = (x: number | null, y: number | null) =>
-    x !== null && y !== null ? Math.min(x, y) : (x ?? y);
-  return !!a && !!b && isPair(a, b)
-    ? { reps: low(a.reps, b.reps), durationS: low(a.durationS, b.durationS) }
-    : null;
-}
-const at2 = (entryId: string, position: number, twin: boolean) =>
-  and(
-    eq(trainingSets.entryId, entryId),
-    twin
-      ? inArray(trainingSets.position, [position, position + 1])
-      : eq(trainingSets.position, position),
-  );
 
 /**
  * Saves a ticked set at its position (replacing what was there); false if not this owner's.

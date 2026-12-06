@@ -51,7 +51,7 @@ import { liveChips, restPlan } from "./gym-k";
 import { footSteps, GymAdd, GymCard, GymHead } from "./GymK";
 import { asInput, nextSet, partIndex, partKey } from "./gym-live";
 import { afterSet, recallSet, rememberSet, restAfterLast, workDone } from "./gym-parts";
-import { askedSteps, footCounts, useSets, type AskStep } from "./gym-tiles";
+import { askedSteps, footCounts, usePairSteps, useSets, type AskStep } from "./gym-tiles";
 import { timed } from "./present";
 import { signal, useAwake, useKeepAlive, useNow, useSide } from "./use-gym";
 import { usePoi } from "./use-poi";
@@ -424,8 +424,10 @@ export function Gym({
   const after = exercises.find((e, i) => i > at && open(e));
   // the last time beside each number: that working serie of his last time (§20)
   const li = past ? (past.d.warmup ? -1 : nth(past) - 1) : lastIndex(next);
+  // a done pair lit: its reps as two tiles, sx · dx (TR-13)
+  const failed = () => setError(W.notSaved);
   const shownSteps = withLast(
-    steps,
+    usePairSteps({ steps, fixed, save: actions.side, failed }),
     li >= 0 ? (past?.e ?? x)?.lastSets[li] : undefined,
     perDb,
   );
