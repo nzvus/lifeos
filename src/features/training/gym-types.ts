@@ -23,7 +23,13 @@ export type DoneSet = {
   /** One side at a time (TR-13): stored as two rows, sx then dx — when sx ended and dx began. */
   sides?: Sides | null;
 };
-export type Sides = { leftEnd: number; rightStart: number };
+export type Sides = {
+  leftEnd: number;
+  rightStart: number;
+  /** Each side's own count (reps, or seconds), when they differ: dx's is asked only then. */
+  left?: number | null;
+  right?: number | null;
+};
 export type GymExercise = {
   entryId: string;
   exerciseId: string | null;

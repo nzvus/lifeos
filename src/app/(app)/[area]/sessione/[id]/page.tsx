@@ -274,6 +274,8 @@ export default async function GymPage({
               ? {
                   leftEnd: s.sides[0].endedAt.getTime(),
                   rightStart: s.sides[1].startedAt.getTime(),
+                  left: s.sides[0].reps ?? s.sides[0].durationS,
+                  right: s.sides[1].reps ?? s.sides[1].durationS,
                 }
               : null,
         };

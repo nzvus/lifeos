@@ -147,6 +147,8 @@ export function Gym({
   const firstFrom = useRef<number | null>(null);
   // one side at a time (TR-13): when the first side ended — the serie is saved as two rows
   const firstEnd = useRef<number | null>(null);
+  // what sx reached, kept at the first tap: from then on the keys set dx's (TR-13)
+  const firstCount = useRef<number | null>(null);
   const poi = usePoi({ actions, catalog, say });
 
   const x = exercises[Math.min(at, exercises.length - 1)];
@@ -219,6 +221,7 @@ export function Gym({
     if (!x || !live) return;
     firstFrom.current = null;
     firstEnd.current = null;
+    firstCount.current = null;
     setFix(null);
     setFinding(null);
     count(setupOf(x));
@@ -266,15 +269,21 @@ export function Gym({
     // two sides (TR-13): sx to its tap, dx from the change's end
     const sides =
       firstFrom.current !== null && firstEnd.current !== null && setStart.current !== null
-        ? { leftEnd: firstEnd.current, rightStart: setStart.current }
+        ? {
+            leftEnd: firstEnd.current,
+            rightStart: setStart.current,
+            left: firstCount.current,
+          }
         : null;
+    firstCount.current = null;
     firstFrom.current = null;
     firstEnd.current = null;
     setStart.current = null;
     rememberSet(session.id, null);
     return {
       startedAt,
-      endedAt: serieEnd(Date.now(), setupOf(e), startedAt),
+      // a pair's end is dx's: never before a second after dx began
+      endedAt: serieEnd(Date.now(), setupOf(e), sides?.rightStart ?? startedAt),
       sides,
       input: {
         reps: isTimed || reps === null ? "" : String(reps),
@@ -300,7 +309,7 @@ export function Gym({
       reps: isTimed ? null : reps,
       kg: kg === null ? null : kg * (perDb ? 2 : 1),
       warmup: warm,
-      ...(sides ? { sidesDone: 2 as const } : {}),
+      ...(sides ? { sidesDone: 2 as const, sx: sides.left ?? null } : {}),
     };
     const from = at;
     const after = afterSet(exercises, at, warm, session);
@@ -349,6 +358,7 @@ export function Gym({
     if (x.unilateral && phase.kind === "set" && firstFrom.current === null) {
       firstFrom.current = setStart.current ?? phase.from;
       firstEnd.current = serieEnd(Date.now(), setupOf(x), firstFrom.current);
+      firstCount.current = isTimed ? dur : reps;
       return count(Math.max(0, x.betweenS ?? setupOf(x)));
     }
     // a serie is shown done at once and saved behind (W-54 (1))
@@ -575,7 +585,9 @@ export function Gym({
             reps: isTimed ? null : reps,
             kg: kg === null ? null : kg * (perDb ? 2 : 1),
             warmup: warm,
-            ...(side === 0 || side === 2 ? { sidesDone: 1 as const } : {}),
+            ...(side === 0 || side === 2
+              ? { sidesDone: 1 as const, sx: firstCount.current }
+              : {}),
           }
         : null,
   });
@@ -599,7 +611,8 @@ export function Gym({
   // views, the foot. The sessione over keeps the box (no round drew it).
   // the lit esercizio's counts while no serie runs (Q-376 (a)), in the place of «in posizione»
   const counts: AskStep[] =
-    live && x && !fixed && phase.kind !== "set"
+    // not in the change between two sides either: the serie is running (TR-13)
+    live && x && !fixed && phase.kind !== "set" && side !== 0
       ? footCounts({
           x,
           ramps,

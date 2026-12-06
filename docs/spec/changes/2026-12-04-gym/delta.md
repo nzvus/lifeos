@@ -197,7 +197,10 @@
   2 px apart, sx · dx, each solid in its own judged colour or hatched while to do (between the two
   taps sx solid, dx hatched); the reps once at the foot when the sides are equal, a number in each
   half when they differ; the day's cube (columns 3–5 px) keeps one column a pair. — Built 6 Dec:
-  kit `LiveBar` `halves`, `gym-k.ts` `halvesOf` (tests cite TR-13).
+  kit `LiveBar` `halves`, `gym-k.ts` `halvesOf` (tests cite TR-13). **dx's reps** [Q-420 (a), his
+  «yc» 6 Dec]: the reps tile follows the side — sx's until the first tap, dx's after it, starting
+  from the same number; each side's count is written on its own row. — Built 6 Dec: `Gym.tsx`
+  `firstCount`, `saveSet` `left` · `right`.
 - **TR-21** (Z5) **e1RM** = load × (1 + reps / 30) (Epley), 1–12 reps; RIR **not** added.
   Corpo libero [Q-348 (a)]: WHEN the esercizio lifts the whole body (attrezzo sbarra or
   parallele) THEN the load is his nearest weigh-in + the zavorra; ELSE (a part moved: the leg

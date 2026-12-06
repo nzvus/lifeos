@@ -244,6 +244,10 @@ describe("the cube with what is to do on it (PAT-106, PAT-63)", () => {
     ]);
     const d = withShown(cube, 0, ex(), [{ ...next, sidesDone: 2 }], null).parts[0]!;
     expect(d.sets[1]!.sides).toEqual([9, 9]);
+    // sx reached 11, then the keys went to 9 for dx: the pair reads as the lower
+    const two = withShown(cube, 0, ex(), [{ ...next, sidesDone: 2, sx: 11 }], null)
+      .parts[0]!;
+    expect(two.sets[1]).toMatchObject({ reps: 9, sides: [11, 9] });
   });
 
   it("W-54 (1): a warm-up to do follows the keys in its own column", () => {
