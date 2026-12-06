@@ -6,9 +6,9 @@ import { useState } from "react";
 import type { DockStepTile } from "@lifeos/kit";
 import { training } from "@/i18n/training";
 import type { SetInput } from "@/core/training/write";
-import type { DoneSet, GymExercise } from "./Gym";
+import type { DoneSet, GymActions, GymExercise } from "./Gym";
 import { asInput } from "./gym-live";
-import { rampStep, type Ramp } from "./gym-control";
+import { rampStep, stepTiles, type Ramp } from "./gym-control";
 import { sizeSets } from "@/core/training/plan";
 import { workDone } from "./gym-parts";
 
@@ -230,3 +230,40 @@ export const readyStep = (
     most: 5,
     save,
   });
+
+/**
+ * A done pair lit (TR-13): its count is two tiles, sx then dx — the bar's own order —, each
+ * side changed by itself and saved at each tap; the load after them, one for both. Any other
+ * serie: its tiles as they are. The number he stepped shows before the page reads it back.
+ */
+export function usePairSteps(c: {
+  steps: readonly DockStepTile[];
+  fixed: { e: GymExercise; d: DoneSet } | null;
+  save: GymActions["side"];
+  failed: () => void;
+}): DockStepTile[] {
+  const [by, setBy] = useState<Record<string, number>>({});
+  const s = c.fixed?.d.sides;
+  const [count, ...rest] = c.steps;
+  if (!c.fixed || !count || s?.left == null || s.right == null) return [...c.steps];
+  const { e, d } = c.fixed;
+  const tile = (side: "left" | "right", read: number): DockStepTile => {
+    const k = e.entryId + ":" + d.position + ":" + side;
+    const v = by[k] ?? read;
+    const put = (_: string, n: number) => {
+      setBy((b) => ({ ...b, [k]: n }));
+      void c.save(e.entryId, d.position, side, n).then((ok) => ok || c.failed());
+    };
+    const t = stepTiles({
+      timed: count.key === "dur",
+      reps: v,
+      dur: v,
+      kg: null,
+      perDb: false,
+      stepKg: 1,
+      put,
+    })[0]!;
+    return side === "left" ? t : { ...t, key: t.key + "Dx" };
+  };
+  return [tile("left", s.left), tile("right", s.right), ...rest];
+}

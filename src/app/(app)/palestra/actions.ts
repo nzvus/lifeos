@@ -15,6 +15,7 @@ import { logicalDay } from "@/core/engines/time";
 import {
   addExercise,
   changeSet,
+  changeSide,
   checkSet,
   finishSession,
   reopenSession,
@@ -182,6 +183,21 @@ export async function changeGymSet(
   return writeSet(entryId, position, input, (db, owner, set) =>
     changeSet(db, owner, entryId, position, set),
   );
+}
+
+/** One side of a pair's count, changed where it is (TR-13); false when it could not be. */
+export async function changeGymSide(
+  entryId: string,
+  position: number,
+  side: "left" | "right",
+  count: number,
+): Promise<boolean> {
+  if (!UUID.test(entryId) || !Number.isInteger(position)) return false;
+  if (side !== "left" && side !== "right") return false;
+  const db = await getDb();
+  const done = await changeSide(db, await requireOwner(), entryId, position, side, count);
+  revalidatePath("/corpo/sessione", "layout");
+  return done;
 }
 
 export async function untickSet(entryId: string, position: number): Promise<boolean> {
