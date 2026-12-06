@@ -245,18 +245,17 @@ export function secondsLeft<
 
 /**
  * The session's cube with what is to do on the esercizio of now (PAT-106: proposed dashed): the
- * warm-ups still to do, each a dashed column before the working sets, and a done serie put
- * back «to do» («Rifai», Q-120 (a)) dashed in its own place. The other parts are untouched.
+ * warm-ups still to do, each a dashed column before the working sets. The other parts are
+ * untouched.
  */
 export function liveCube(
   cube: CubeData,
   part: number,
   x: GymExercise | undefined,
   warmToDo: readonly { reps: number; loadKg: string }[],
-  redo: number | null,
 ): CubeData {
   const p = cube.parts[part];
-  if (!p || !x || (warmToDo.length === 0 && redo === null)) return cube;
+  if (!p || !x || warmToDo.length === 0) return cube;
   // a column's height is its e1RM against the part's record: read back from a proposed set
   const q = x.proposed[0];
   const shown = p.plan.find((s) => !s.warmup && s.pct != null && s.pct > 0);
@@ -274,11 +273,7 @@ export function liveCube(
       planned: true,
     };
   });
-  const sets = p.sets.map((s, i) => {
-    if (i !== redo) return s;
-    const { record: _record, rir: _rir, ...rest } = s;
-    return { ...rest, planned: true };
-  });
+  const sets = p.sets;
   const n = p.sets.length;
   // the last time behind each column of its own kind: a warm-up against a warm-up, never
   // against the first working set

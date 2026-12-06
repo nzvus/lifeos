@@ -20,7 +20,10 @@ export type DoneSet = {
   endedAt: number | null;
   /** When it began: a serie taken off is put back with its own times («Annulla», Q-417 (a)). */
   startedAt?: number | null;
+  /** One side at a time (TR-13): stored as two rows, sx then dx — when sx ended and dx began. */
+  sides?: Sides | null;
 };
+export type Sides = { leftEnd: number; rightStart: number };
 export type GymExercise = {
   entryId: string;
   exerciseId: string | null;
@@ -62,7 +65,7 @@ export type GymActions = {
     entryId: string,
     position: number,
     input: SetInput,
-    timing?: { startedAt?: number | null; endedAt?: number | null },
+    timing?: { startedAt?: number | null; endedAt?: number | null; sides?: Sides | null },
   ) => Promise<string | null>;
   /** Changes a saved set's numbers, its times kept (ACT-13). */
   change: (entryId: string, position: number, input: SetInput) => Promise<string | null>;

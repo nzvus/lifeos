@@ -133,19 +133,29 @@ export async function tickSet(
   entryId: string,
   position: number,
   input: SetInput,
-  timing: { startedAt?: number | null; endedAt?: number | null } = {},
+  timing: {
+    startedAt?: number | null;
+    endedAt?: number | null;
+    /** One side at a time (TR-13): when sx ended and dx began — the serie is two rows. */
+    sides?: { leftEnd?: number | null; rightStart?: number | null } | null;
+  } = {},
 ): Promise<string | null> {
   const ms = (v: number | null | undefined) =>
     typeof v === "number" && Number.isFinite(v) ? v : null;
   const from = ms(timing.startedAt);
   const now = Date.now();
   const to = ms(timing.endedAt);
+  const left = ms(timing.sides?.leftEnd);
+  const right = ms(timing.sides?.rightStart);
   // a second after its start at least, so the start is kept (`saveSet` keeps a start before the end)
   const end =
     to === null ? now : Math.min(now, Math.max(from === null ? to : from + 1000, to));
   return writeSet(entryId, position, input, (db, owner, set) =>
     saveSet(db, owner, entryId, position, set, new Date(end), {
       startedAt: from === null ? null : new Date(from),
+      ...(left !== null && right !== null
+        ? { sides: { leftEnd: new Date(left), rightStart: new Date(right) } }
+        : {}),
     }),
   );
 }

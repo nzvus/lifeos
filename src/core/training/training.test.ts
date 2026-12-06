@@ -21,6 +21,8 @@ import {
   readHistory,
   readRoutines,
   readWeekWork,
+  changeSet,
+  readExerciseLog,
   removeSet,
   saveSet,
   startSession,
@@ -446,5 +448,137 @@ describe("a session in gym mode", () => {
       sides: "one_at_a_time",
       unilateral: true,
     });
+  });
+});
+
+describe("TR-13 one side at a time, on the database", () => {
+  let db: Db;
+  let close: () => Promise<void>;
+  let a: Owner;
+  let raise: string;
+  let sessionId: string;
+  let entryId: string;
+  const t = (s: number) => new Date(Date.parse("2026-12-05T11:00:00Z") + s * 1000);
+  const set = (reps: number, rir: number | null = null) => ({
+    reps,
+    loadKg: "10",
+    loadEntry: "total" as const,
+    rir,
+    durationS: null,
+    warmup: false,
+  });
+  const rows = () =>
+    db
+      .select()
+      .from(s.trainingSets)
+      .where(eq(s.trainingSets.entryId, entryId))
+      .orderBy(s.trainingSets.position);
+
+  beforeAll(async () => {
+    const made = await createTestDb();
+    db = made.db as unknown as Db;
+    close = made.close;
+    a = ownerFromVerifiedSession(await createTestUser(made.db, "a@example.test"));
+    raise = (
+      await db
+        .insert(s.catalogItems)
+        .values({ userId: a.id, catalog: "exercise", name: "Cable lateral raise" })
+        .returning({ id: s.catalogItems.id })
+    )[0]!.id;
+    sessionId = await startSession(db, a, {
+      day: "2026-12-05",
+      startAt: t(0),
+      routineId: null,
+      exerciseIds: [raise],
+    });
+    entryId = (await readEntry(db, a, sessionId))!.children[0]!.id;
+  });
+  afterAll(() => close());
+
+  it("a serie is saved as two rows, sx then dx, each its own clock", async () => {
+    expect(
+      await saveSet(db, a, entryId, 0, set(12), t(90), {
+        startedAt: t(0),
+        sides: { leftEnd: t(40), rightStart: t(50) },
+      }),
+    ).toBe(true);
+    await saveSet(db, a, entryId, 2, set(11), t(262), {
+      startedAt: t(180),
+      sides: { leftEnd: t(215), rightStart: t(225) },
+    });
+    expect(
+      (await rows()).map((r) => [
+        r.position,
+        r.side,
+        r.reps,
+        r.startedAt?.getTime(),
+        r.endedAt?.getTime(),
+      ]),
+    ).toEqual([
+      [0, "left", 12, t(0).getTime(), t(40).getTime()],
+      [1, "right", 12, t(50).getTime(), t(90).getTime()],
+      [2, "left", 11, t(180).getTime(), t(215).getTime()],
+      [3, "right", 11, t(225).getTime(), t(262).getTime()],
+    ]);
+  });
+
+  it("times out of order save one row, as a serie of both sides", async () => {
+    await saveSet(db, a, entryId, 4, set(10), t(400), {
+      startedAt: t(350),
+      sides: { leftEnd: t(380), rightStart: t(410) },
+    });
+    expect((await rows()).filter((r) => r.position >= 4).map((r) => r.side)).toEqual([
+      null,
+    ]);
+    expect(await removeSet(db, a, entryId, 4)).toBe(true);
+  });
+
+  it("the day, the week's count and the log read each pair as one serie", async () => {
+    const day = await loadDay(db, a, "2026-12-05");
+    const read = [...day.timed, ...day.untimed]
+      .flatMap((i) => i.children)
+      .find((c) => c.id === entryId)!;
+    expect(read.sets.map((x) => [x.position, x.reps, x.side])).toEqual([
+      [0, 12, null],
+      [2, 11, null],
+    ]);
+    expect(read.sets[0]!.endedAt?.getTime()).toBe(t(90).getTime());
+    expect(await readWeekWork(db, a, "2026-12-05")).toEqual([
+      { exerciseId: raise, sets: 2 },
+    ]);
+    await finishSession(db, a, sessionId, t(600));
+    const log = (await readExerciseLog(db, a, raise)).get(raise)!;
+    expect(log[0]!.sets).toEqual([
+      { reps: 12, loadKg: "10.00", rir: null },
+      { reps: 11, loadKg: "10.00", rir: null },
+    ]);
+    const next = await startSession(db, a, {
+      day: "2026-12-07",
+      startAt: new Date("2026-12-07T11:00:00Z"),
+      routineId: null,
+      exerciseIds: [raise],
+    });
+    expect((await readHistory(db, a, [raise], next)).get(raise)!.last).toHaveLength(2);
+  });
+
+  it("a change and a «Togli» reach both rows of the pair", async () => {
+    expect(await changeSet(db, a, entryId, 2, set(10, 1))).toBe(true);
+    expect((await rows()).map((r) => [r.position, r.reps, r.rir])).toEqual([
+      [0, 12, null],
+      [1, 12, null],
+      [2, 10, 1],
+      [3, 10, 1],
+    ]);
+    // its times stay as measured (TR-06)
+    expect((await rows())[3]!.startedAt?.getTime()).toBe(t(225).getTime());
+    expect(await removeSet(db, a, entryId, 0)).toBe(true);
+    expect((await rows()).map((r) => r.position)).toEqual([2, 3]);
+  });
+
+  it("saved again as one row, a pair leaves no dx behind", async () => {
+    await saveSet(db, a, entryId, 2, set(9), t(300), { startedAt: t(280) });
+    expect((await rows()).map((r) => [r.position, r.side, r.reps])).toEqual([
+      [2, null, 9],
+    ]);
   });
 });

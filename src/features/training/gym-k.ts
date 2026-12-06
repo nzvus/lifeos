@@ -57,8 +57,8 @@ const tons = (xs: readonly CubeSet[]) =>
 
 type Part = CubeData["parts"][number];
 
-/** A part's columns as the cube draws them (PAT-106): its sets (done, or warm-ups and a «Rifai»
- * to do), then its planned working serie past them, each with the plan and the last time beside. */
+/** A part's columns as the cube draws them (PAT-106): its sets (done, or warm-ups to do),
+ * then its planned working serie past them, each with the plan and the last time beside. */
 export function columns(p: Part) {
   const extra = p.plan
     .slice(p.sets.length)

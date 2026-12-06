@@ -197,7 +197,7 @@ describe("the cube with what is to do on it (PAT-106, PAT-63)", () => {
   } as unknown as CubeData;
 
   it("nothing to add: the same cube", () => {
-    expect(liveCube(cube, 0, ex(), [], null)).toBe(cube);
+    expect(liveCube(cube, 0, ex(), [])).toBe(cube);
   });
 
   it("W-54 (1): a serie tapped done is drawn done at once, before the page reads it back", () => {
@@ -237,13 +237,13 @@ describe("the cube with what is to do on it (PAT-106, PAT-63)", () => {
   });
 
   it("W-54 (1): a warm-up to do follows the keys in its own column", () => {
-    const warm = liveCube(cube, 0, ex(), [{ reps: 8, loadKg: "15" }], null);
+    const warm = liveCube(cube, 0, ex(), [{ reps: 8, loadKg: "15" }]);
     const d = withShown(warm, 0, ex(), [], { reps: 6, kg: 20, warmup: true }).parts[0]!;
     expect(d.sets[1]).toMatchObject({ warmup: true, planned: true, reps: 6, load: "20" });
   });
 
   it("a warm-up to do is a dashed column before the working sets, its height from its load; the plan keeps step", () => {
-    const d = liveCube(cube, 0, ex(), [{ reps: 8, loadKg: "15" }], null).parts[0]!;
+    const d = liveCube(cube, 0, ex(), [{ reps: 8, loadKg: "15" }]).parts[0]!;
     expect(d.sets).toHaveLength(2);
     expect(d.sets[1]).toMatchObject({ warmup: true, planned: true, reps: 8, load: "15" });
     // 15 × (1 + 8/30) against 30 × (1 + 10/30) drawn at 0,8
@@ -252,13 +252,6 @@ describe("the cube with what is to do on it (PAT-106, PAT-63)", () => {
     expect(d.plan.map((p) => p.label)).toEqual(["10 × 30 kg", "", "9 × 30 kg"]);
     // the last time behind its own kind: the warm-up against the warm-up
     expect(d.last.map((l) => l.warmup ?? false)).toEqual([false, true]);
-  });
-
-  it("Q-120 (a): a serie put back «to do» is dashed in its own place, no record on it", () => {
-    const d = liveCube(cube, 0, ex(), [], 0).parts[0]!;
-    expect(d.sets[0]).toMatchObject({ planned: true, reps: 10 });
-    expect(d.sets[0]).not.toHaveProperty("record");
-    expect(d.sets).toHaveLength(1);
   });
 });
 
@@ -293,7 +286,6 @@ describe("the voto's lowest criterion and what to do about it (Q-121 (a), PAT-51
 
 describe("the rare verbs by state (PAT-63, TR-07, ACT-15)", () => {
   const on = {
-    redo: () => {},
     take: () => {},
     cancel: () => {},
     remove: () => {},
@@ -302,7 +294,6 @@ describe("the rare verbs by state (PAT-63, TR-07, ACT-15)", () => {
     live: true,
     running: false,
     fixed: false,
-    again: false,
     on,
   };
   const keys = (c: Partial<typeof base>) => gymVerbs({ ...base, ...c }).map((a) => a.key);
@@ -329,13 +320,12 @@ describe("the rare verbs by state (PAT-63, TR-07, ACT-15)", () => {
         .map((t) => t.key),
     ).toEqual(["drop", "remove"]);
   });
-  it("a past serie lit: «Rifai» and «Togli» — «Rifai» never while another serie runs", () => {
-    expect(keys({ fixed: true })).toEqual(["redo", "take"]);
+  it("a past serie lit: only «Togli» — its numbers change in place, no «Rifai» (his W-129 (5), TR-07)", () => {
+    expect(keys({ fixed: true })).toEqual(["take"]);
     expect(keys({ fixed: true, running: true })).toEqual(["take"]);
   });
-  it("a serie running, or put back to do: only «Annulla»; a session over: only the trash", () => {
+  it("a serie running: only «Annulla»; a session over: only the trash", () => {
     expect(keys({ running: true })).toEqual(["cancel"]);
-    expect(keys({ again: true })).toEqual(["cancel"]);
     expect(keys({ live: false })).toEqual(["remove"]);
   });
 });

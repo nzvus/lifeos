@@ -6,8 +6,7 @@
  * serie with the pausa between them, its time chart; a tap: the sessione), the foot (one-line
  * tiles, what is asked, the key that is the clock). Over: its box (`GymDone.tsx`).
  * The lit serie is the next one; a tap on a done bar lights that one instead: − / + save at
- * each tap with its times kept (ACT-13), «Rifai» puts it back «to do» in its place (Q-120 (a)),
- * «Togli» takes it. Each set is saved the moment it ends; a reload resumes the set or the rest
+ * each tap with its times kept (ACT-13), «Togli» takes it — no «Rifai» (his W-129 (5)). Each set is saved the moment it ends; a reload resumes the set or the rest
  * from the saved instants. The server actions arrive as props.
  */
 import { useEffect, useRef, useState } from "react";
@@ -25,6 +24,7 @@ import {
   type Fact,
 } from "@lifeos/kit";
 import type { SetInput } from "@/core/training/write";
+import { nextPosition } from "@/core/engines/training/sides";
 import { training } from "@/i18n/training";
 import { FinishSheet } from "./FinishSheet";
 import { GymDone } from "./GymDone";
@@ -56,7 +56,7 @@ import { timed } from "./present";
 import { signal, useAwake, useKeepAlive, useNow, useSide } from "./use-gym";
 import { usePoi } from "./use-poi";
 import { flownSet, shownCube, useRir, whoseRir } from "./use-rir";
-import type { DoneSet, GymActions, GymExercise, Phase } from "./gym-types";
+import type { DoneSet, GymActions, GymExercise, Phase, Sides } from "./gym-types";
 
 const W = training.gym;
 
@@ -128,8 +128,6 @@ export function Gym({
   const [removing, setRemoving] = useState(false);
   // A done serie tapped on its bar: lit, its numbers on the step tiles (ACT-13).
   const [fix, setFix] = useState<Ref | null>(null);
-  // A done serie put back «to do» in its place («Rifai», Q-120 (a)): saved again only when done.
-  const [redo, setRedo] = useState<Ref | null>(null);
   // The serie just done: its RIR is asked after an exercise's last one (TR-32).
   const [just, setJust] = useState<Ref | null>(null);
   // How many warm-ups he wants on an exercise, when not the proposed ones (Q-112 (a)).
@@ -147,6 +145,8 @@ export function Gym({
   const setupOf = (e: GymExercise) => setupBy[e.entryId] ?? e.setupS;
   const setStart = useRef<number | null>(null);
   const firstFrom = useRef<number | null>(null);
+  // one side at a time (TR-13): when the first side ended — the serie is saved as two rows
+  const firstEnd = useRef<number | null>(null);
   const poi = usePoi({ actions, catalog, say });
 
   const x = exercises[Math.min(at, exercises.length - 1)];
@@ -164,9 +164,8 @@ export function Gym({
     return e && d ? { e, d } : null;
   };
   const fixed = find(fix);
-  const again = fixed ? null : find(redo);
   /** The saved serie the control is on, when it is not the next one. */
-  const past = fixed ?? again;
+  const past = fixed;
 
   // The ramp: the proposed one, or the length he stepped to (TR-03).
   const ramps = x ? rampChoices(x.warmups, x.ramps) : [];
@@ -180,11 +179,9 @@ export function Gym({
 
   const key = fixed
     ? "fix:" + fixed.e.entryId + ":" + fixed.d.position
-    : again
-      ? "redo:" + again.e.entryId + ":" + again.d.position
-      : x && next
-        ? x.entryId + ":" + x.done.length + ":" + next.warmup + ":" + ramp.length
-        : "";
+    : x && next
+      ? x.entryId + ":" + x.done.length + ":" + next.warmup + ":" + ramp.length
+      : "";
   const mine: Typed = typed.key === key ? typed : { key };
   const perDb = past ? past.d.loadEntry === "per_dumbbell" : !!x?.dumbbells;
   const isTimed = past
@@ -200,7 +197,7 @@ export function Gym({
   const reps = mine.reps ?? base.reps;
   const dur = mine.dur ?? base.dur;
   const kg = mine.kg ?? (base.kg != null ? Number(base.kg) / (perDb ? 2 : 1) : null);
-  const warm = again ? again.d.warmup : !!next?.warmup;
+  const warm = !!next?.warmup;
   // A set's clock (one side at a time: `firstFrom`, `sideStage`): kept on the phone too, so a reload or a killed tab resumes it.
   const run = (from: number) => {
     if (!x) return;
@@ -221,6 +218,7 @@ export function Gym({
   const start = () => {
     if (!x || !live) return;
     firstFrom.current = null;
+    firstEnd.current = null;
     setFix(null);
     setFinding(null);
     count(setupOf(x));
@@ -251,7 +249,6 @@ export function Gym({
 
   const goTo = (i: number) => {
     setFix(null);
-    setRedo(null);
     setAt(i);
   };
 
@@ -259,14 +256,26 @@ export function Gym({
    * its clock let go. */
   const taken = (
     e: GymExercise,
-  ): { startedAt: number | null; endedAt: number; input: SetInput } => {
+  ): {
+    startedAt: number | null;
+    endedAt: number;
+    sides: Sides | null;
+    input: SetInput;
+  } => {
     const startedAt = firstFrom.current ?? setStart.current;
+    // two sides (TR-13): sx to its tap, dx from the change's end
+    const sides =
+      firstFrom.current !== null && firstEnd.current !== null && setStart.current !== null
+        ? { leftEnd: firstEnd.current, rightStart: setStart.current }
+        : null;
     firstFrom.current = null;
+    firstEnd.current = null;
     setStart.current = null;
     rememberSet(session.id, null);
     return {
       startedAt,
       endedAt: serieEnd(Date.now(), setupOf(e), startedAt),
+      sides,
       input: {
         reps: isTimed || reps === null ? "" : String(reps),
         loadKg: kg === null ? "" : String(kg),
@@ -284,12 +293,9 @@ export function Gym({
    */
   const tickNow = async (e: GymExercise) => {
     setError(null);
-    const { startedAt, endedAt, input } = taken(e);
-    // its place: after the saved ones and the ones still being saved
-    const position = [
-      ...e.done.map((d) => d.position),
-      ...flying(e).map((v) => v.position),
-    ].reduce((m, p) => Math.max(m, p + 1), 0);
+    const { startedAt, endedAt, sides, input } = taken(e);
+    // its place: after the saved ones and the ones still being saved (a pair takes two)
+    const position = nextPosition([...e.done, ...flying(e).map((v) => v.d)]);
     const shown: Shown = {
       reps: isTimed ? null : reps,
       kg: kg === null ? null : kg * (perDb ? 2 : 1),
@@ -300,7 +306,10 @@ export function Gym({
     // the pausa he stepped on this esercizio, before the page reads it back
     const { next: to, ...rest } =
       after.seconds === e.restS ? { ...after, seconds: restOf(e) } : after;
-    const d = flownSet(position, shown, isTimed ? dur : null, perDb, endedAt);
+    const d = {
+      ...flownSet(position, shown, isTimed ? dur : null, perDb, endedAt),
+      sides,
+    };
     setSaving((v) => [...v, { entryId: e.entryId, position, s: shown, d }]);
     setJust({ entryId: e.entryId, position });
     if (to === -1) setPhase({ kind: "idle" });
@@ -316,7 +325,11 @@ export function Gym({
       setError(word);
     };
     try {
-      const sent = actions.tick(e.entryId, position, input, { startedAt, endedAt });
+      const sent = actions.tick(e.entryId, position, input, {
+        startedAt,
+        endedAt,
+        sides,
+      });
       land(e.entryId, position, sent);
       const err = await sent;
       if (err) return back(err);
@@ -332,40 +345,13 @@ export function Gym({
   };
   const tick = async () => {
     if (!x) return;
-    const e = again?.e ?? x;
-    if (!again && x.unilateral && phase.kind === "set" && firstFrom.current === null) {
+    if (x.unilateral && phase.kind === "set" && firstFrom.current === null) {
       firstFrom.current = setStart.current ?? phase.from;
+      firstEnd.current = serieEnd(Date.now(), setupOf(x), firstFrom.current);
       return count(Math.max(0, x.betweenS ?? setupOf(x)));
     }
-    // a new serie is shown done at once and saved behind (W-54 (1)); one done again waits
-    if (!again) return tickNow(e);
-    setBusy(true);
-    setError(null);
-    const { startedAt, endedAt, input } = taken(e);
-    try {
-      // a serie done again takes its own place
-      const position = again.d.position;
-      const err = await actions.tick(e.entryId, position, input, { startedAt, endedAt });
-      if (err) {
-        setError(err);
-        setPhase({ kind: "idle" });
-        return;
-      }
-      setJust({ entryId: e.entryId, position });
-      setRedo(null);
-      say(W.saved(warm) + " · " + e.name);
-      setPhase({
-        kind: "rest",
-        from: endedAt,
-        seconds: restOf(e),
-        words: e.restWords,
-      });
-    } catch {
-      setError(W.notSaved);
-      setPhase({ kind: "idle" });
-    } finally {
-      setBusy(false);
-    }
+    // a serie is shown done at once and saved behind (W-54 (1))
+    return tickNow(x);
   };
 
   const elapsed = now !== null && phase.kind !== "idle" ? (now - phase.from) / 1000 : 0;
@@ -468,7 +454,7 @@ export function Gym({
   const asked = askedSteps({
     live,
     fixed: withRir(fixed),
-    quiet: !!again || phase.kind === "set",
+    quiet: phase.kind === "set",
     // in its pausa — and after the sessione's last serie, which has none (W-129 (3))
     after:
       phase.kind === "rest" || (phase.kind === "idle" && just !== null)
@@ -509,11 +495,9 @@ export function Gym({
         ? { label: W.go, onClick: () => run(Date.now()) }
         : phase.kind === "set"
           ? { label: W.done, busy, onClick: () => void tick() }
-          : x && (again || next)
+          : x && next
             ? {
-                label: warm
-                  ? W.startWarm(again ? nth(again) : next!.n)
-                  : W.start(again ? nth(again) : next!.n),
+                label: warm ? W.startWarm(next.n) : W.start(next.n),
                 aria: W.startAria + x.name + ", " + label,
                 onClick: start,
               }
@@ -539,12 +523,7 @@ export function Gym({
     live,
     running: phase.kind === "set",
     fixed: !!fixed,
-    again: !!again,
     on: {
-      redo: () => {
-        setRedo(fix);
-        setFix(null);
-      },
       take: async () => {
         if (!fixed) return;
         setFix(null);
@@ -553,7 +532,6 @@ export function Gym({
         await poi.take(fixed.e, fixed.d);
       },
       cancel: () => {
-        if (again) return setRedo(null);
         setStart.current = null;
         rememberSet(session.id, null);
         const rest = restAfterLast(exercises, session);
@@ -578,9 +556,7 @@ export function Gym({
   const lit = x
     ? place(fixed) !== -1
       ? place(fixed)
-      : place(again) !== -1
-        ? place(again)
-        : x.done.length + flying(x).length
+      : x.done.length + flying(x).length
     : -1;
   const cube = shownCube({
     cube: session.cube,
@@ -589,7 +565,6 @@ export function Gym({
     at,
     x,
     warmToDo: live && warmable ? ramp.slice(warmDone) : [],
-    redo: place(again) === -1 ? null : place(again),
     // the next column as the keys set it, while he steps them
     keyed:
       !past && (mine.reps !== undefined || mine.kg !== undefined)
@@ -620,7 +595,7 @@ export function Gym({
   // views, the foot. The sessione over keeps the box (no round drew it).
   // the lit esercizio's counts while no serie runs (Q-376 (a)), in the place of «in posizione»
   const counts: AskStep[] =
-    live && x && !fixed && !again && phase.kind !== "set"
+    live && x && !fixed && phase.kind !== "set"
       ? footCounts({
           x,
           ramps,
@@ -633,7 +608,7 @@ export function Gym({
       : [];
 
   if (live) {
-    const serieVerbs = verbs.filter((v) => ["redo", "take", "cancel"].includes(v.key));
+    const serieVerbs = verbs.filter((v) => ["take", "cancel"].includes(v.key));
     const foot = footSteps(
       shownSteps,
       x && !fixed
@@ -730,8 +705,7 @@ export function Gym({
               // a bar never starts a serie nor ends a pausa (W-129 (4)): the key is the clock's
               // only door; a done bar lights, tapped again (or one to do) it goes back
               const d = x?.done[i];
-              const pick = x && d && d.position !== again?.d.position ? d : null;
-              if (pick) setRedo(null);
+              const pick = x && d ? d : null;
               const lit = fix?.entryId === x?.entryId && fix?.position === pick?.position;
               setFix(
                 x && pick && !lit

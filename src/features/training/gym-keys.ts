@@ -1,7 +1,7 @@
 /**
  * Palestra's rare verbs (PAT-63; §11: each under 3 % of what he does), after the key that is
- * the clock, by state — a past serie lit («Rifai», «Togli»), a serie running or put back to
- * do («Annulla»), else the esercizio's: the ramp one warm-up more or fewer (Q-112 (a)), do it
+ * the clock, by state — a past serie lit («Togli»; no «Rifai», his W-129 (5)), a serie running
+ * («Annulla»), else the esercizio's: the ramp one warm-up more or fewer (Q-112 (a)), do it
  * later, skip it, change it (ACT-15, TR-35), add one. The ramp's length is the foot's tile now
  * (Q-376 (a)). The session's trash is on a held
  * chip's row (asked first, W-129 (17)) and once it is over — never beside the keys of a
@@ -18,11 +18,9 @@ export function gymVerbs(c: {
   live: boolean;
   /** A serie is running. */
   running: boolean;
-  /** A past serie is lit · one is put back «to do». */
+  /** A past serie is lit. */
   fixed: boolean;
-  again: boolean;
   on: {
-    redo: () => void;
     take: () => void;
     cancel: () => void;
     remove: () => void;
@@ -35,15 +33,9 @@ export function gymVerbs(c: {
     danger: "delete",
     onClick: on.remove,
   };
-  if (c.fixed)
-    return [
-      // never while a serie runs: its clock is another serie's
-      ...(c.live && !c.running ? [{ key: "redo", label: W.redo, onClick: on.redo }] : []),
-      { key: "take", label: W.take, onClick: on.take },
-    ];
+  if (c.fixed) return [{ key: "take", label: W.take, onClick: on.take }];
   if (!c.live) return [remove];
-  if (c.running || c.again)
-    return [{ key: "cancel", label: W.cancel, onClick: on.cancel }];
+  if (c.running) return [{ key: "cancel", label: W.cancel, onClick: on.cancel }];
   // later, skip, change and add live on the esercizi's row now (Q-364 (a)): `chipVerbs`;
   // the ramp's length and the serie's count are the foot's tiles (Q-376 (a))
   // the sessione's trash is a tile of the held chip's row (`chipVerbs`)
