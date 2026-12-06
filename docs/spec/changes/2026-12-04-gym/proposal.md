@@ -111,3 +111,30 @@ lato» 0:05…0:00 → «Serie fatta · lato 2» → tap → the pausa (1:25). P
 the reps of the second side are not asked apart; a warm-up serie takes the two taps too. The other defects of W-129
 (the setup not always changed (1), the RIR of the last serie (3), a bar tapped hiding the clock (4), pauses with no
 bar (8), almost nothing deleted (17)) are not touched in this step.
+
+## Round 7 — the defects of his first session (W-129 (1), (3), (4), (8), (17)), 6 Dec
+**Decided step** (the screen does not do what was decided: TR-62, Q-365 (a), PAT-63 round K). Read: BACKLOG W-129
+whole, the delta's TR-62 rounds 1–3 and PAT-63 round 3, `Gym.tsx`, `gym-control.ts`, `gym-tiles.ts` `askedSteps`,
+`gym-k.ts` `serieBars`, `GymK.tsx`, the page's `restBeforeS`; his 5 Dec sessione on the export (32 serie).
+**Found, each reproduced on the local gym first** (`LIFEOS/review/2026-12-06/gym/probe.mjs`):
+- (1) «Non posso modificare sempre il tempo di settaggio»: the setup's tile was drawn only while a serie ran
+  (`phase.kind === "set"`) — never before «Parti», in the countdown or in a pausa.
+- (3) «il rir… dopo l'ultima scompare»: for the half second a serie is being saved the tile was the serie before
+  it (`find(just) ?? lastEnded`), so a quick tap wrote there; after the sessione's last serie there is no pausa and
+  it was not asked; after an esercizio's last serie it sat among the next esercizio's tiles with no name. On his
+  5 Dec export 9 of 25 working serie have a RIR.
+- (4) «quando seleziono delle barre… dicono vai»: a serie to do tapped on the chart called `start()` — the setup
+  began («Via») and the running pausa was gone.
+- (8) «mancano le barre di alcune pause»: the wait before an esercizio's first serie (the change of esercizio) had
+  no block — 8 of his 31 waits on 5 Dec (9 esercizi).
+- (17) «Quasi nulla puo essere eliminato»: the sessione's trash was offered only with no serie done; an esercizio
+  cannot be taken off at all (Q-417).
+**Built:** the setup's tile beside the pausa's in every state; the RIR on the serie just done, saved or on its way
+(`landing`, `rirBy`), asked after the last serie too, named by its serie (`askedSteps` `whose`); a bar never starts
+a serie, a lit one tapped again goes back; `serieBars` `change` · `first` and the page's `endedBefore`; «Elimina la
+sessione» on a held chip's row with serie done too. Tests cite W-129 (3), (8), (17).
+**Seen** (360 × 649, the local Pull): the tiles' list in each state before and after; «RIR · serie 1 di 3» 0,3 s
+after the tap with every save held 2 s, two «+» → 1, the same after a reload; `A-rest.png`, `B-next.png`,
+`C-held.png`. **Not seen:** his phone; the RIR after a sessione's very last serie (the local one has esercizi left).
+**Named, not fixed:** a fourth row of tiles in one state (the bars lose 54 px); a done bar lit while a serie runs
+still turns the key into «Fatto · hh:mm»; the toast still covers the tiles (W-130).

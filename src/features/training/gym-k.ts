@@ -98,22 +98,27 @@ export function liveChips(
 /** The lit esercizio's serie as bars, each with the pausa before it. */
 export function serieBars(
   p: Part,
-  /** The pausa planned after a working serie and after a warm-up. */
-  rest: { work: number; warm: number },
+  /** The pausa planned after a working serie and after a warm-up; `change`: the change of
+   * esercizio planned before its first serie, when a serie of another came before it, and
+   * `first` that wait as measured (W-129 (8): «mancano le barre di alcune pause»). */
+  rest: { work: number; warm: number; change?: number; first?: number | null },
 ): LiveBar[] {
   const cols = columns(p);
   const warm = cols.filter((c) => c.s.warmup).length;
   const work = cols.length - warm;
   const top = Math.max(...cols.map((c) => Math.max(size(c.s), size(c.last))), 1) * 1.12;
-  const planRest = (i: number) => (cols[i - 1]?.s.warmup ? rest.warm : rest.work);
+  const planRest = (i: number) =>
+    i === 0 ? (rest.change ?? 0) : cols[i - 1]?.s.warmup ? rest.warm : rest.work;
+  const gapped = (i: number) => i > 0 || rest.change !== undefined;
   // a pausa against twice the longest planned one: a long break fills its block, never
   // squashing the others (TR-18 flags a break over 3 × the planned)
-  const gapTop = 2 * Math.max(...cols.map((_, i) => (i ? planRest(i) : 0)), 60);
+  const gapTop = 2 * Math.max(...cols.map((_, i) => (gapped(i) ? planRest(i) : 0)), 60);
   let w = 0;
   let k = 0;
   return cols.map(({ s, plan, last }, i) => {
     const done = !s.planned;
-    const r = done && s.restS != null ? s.restS : null;
+    const before = i === 0 ? rest.first : s.restS;
+    const r = done && before != null ? before : null;
     const gapS = r ?? planRest(i);
     const j = done && !s.warmup ? serieJudged(s.reps, plan?.reps) : undefined;
     const nth = s.warmup ? W.warm(++w, warm) : W.set(++k, work);
@@ -125,7 +130,7 @@ export function serieBars(
       done,
       ...(j ? { judged: j } : {}),
       ...(s.warmup ? { warmup: true } : {}),
-      ...(i > 0
+      ...(gapped(i)
         ? {
             gap: {
               size: Math.min(gapS / gapTop, 1),
@@ -200,4 +205,22 @@ export function sessionView(cube: CubeData) {
     return { key: p.key, part: p, done, plan, was, ...(j ? { judged: j } : {}) };
   });
   return { cols, before: before / 1000, rows, tiles };
+}
+
+/** The pauses planned around the lit esercizio's serie (`serieBars`): the change of esercizio
+ * before its first one only once a serie of another esercizio is done (W-129 (8)). */
+export function restPlan<E extends { done: readonly { restBeforeS: number | null }[] }>(
+  x: E | undefined,
+  work: number,
+  t: { warmupRestS: number; transitionS: number },
+  lastOn: E | undefined,
+): { work: number; warm: number; change?: number; first?: number | null } {
+  const first = x?.done[0]?.restBeforeS ?? null;
+  const changed =
+    !!x && (first !== null || (!!lastOn && lastOn !== x && x.done.length === 0));
+  return {
+    work,
+    warm: t.warmupRestS,
+    ...(changed ? { change: t.transitionS, first } : {}),
+  };
 }

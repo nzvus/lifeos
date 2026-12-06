@@ -32,7 +32,6 @@ import {
   advance,
   keyClock,
   keyTone,
-  liveCube,
   rampChoices,
   hourOf,
   restTile,
@@ -45,11 +44,10 @@ import {
   lastIndex,
   stepTiles,
   withLast,
-  withShown,
   type Shown,
 } from "./gym-control";
 import { chipVerbs, gymVerbs } from "./gym-keys";
-import { liveChips } from "./gym-k";
+import { liveChips, restPlan } from "./gym-k";
 import { footSteps, GymAdd, GymCard, GymHead } from "./GymK";
 import { asInput, nextSet, partIndex, partKey } from "./gym-live";
 import { afterSet, recallSet, rememberSet, restAfterLast, workDone } from "./gym-parts";
@@ -57,6 +55,7 @@ import { askedSteps, footCounts, useSets, type AskStep } from "./gym-tiles";
 import { timed } from "./present";
 import { signal, useAwake, useKeepAlive, useNow, useSide } from "./use-gym";
 import { usePoi } from "./use-poi";
+import { flownSet, shownCube, useRir, whoseRir } from "./use-rir";
 import type { DoneSet, GymActions, GymExercise, Phase } from "./gym-types";
 
 const W = training.gym;
@@ -117,9 +116,11 @@ export function Gym({
   const [busy, setBusy] = useState(false);
   // Series tapped done, drawn at once while they are saved behind (W-54 (1)): gone when the
   // page reads them back, or taken back with the refusal's word.
-  const [saving, setSaving] = useState<{ entryId: string; position: number; s: Shown }[]>(
-    [],
-  );
+  const [saving, setSaving] = useState<
+    { entryId: string; position: number; s: Shown; d: DoneSet }[]
+  >([]);
+  // RIR as he steps it (W-129 (3)): on the serie just done, saved or still on its way
+  const { change, changeRir, withRir, land } = useRir(actions);
   const [error, setError] = useState<string | null>(null);
   const { say, toast } = useToast();
   // «Finisci» opens the summary; the session ends only from there.
@@ -299,7 +300,8 @@ export function Gym({
     // the pausa he stepped on this esercizio, before the page reads it back
     const { next: to, ...rest } =
       after.seconds === e.restS ? { ...after, seconds: restOf(e) } : after;
-    setSaving((v) => [...v, { entryId: e.entryId, position, s: shown }]);
+    const d = flownSet(position, shown, isTimed ? dur : null, perDb, endedAt);
+    setSaving((v) => [...v, { entryId: e.entryId, position, s: shown, d }]);
     setJust({ entryId: e.entryId, position });
     if (to === -1) setPhase({ kind: "idle" });
     else setPhase({ kind: "rest", from: endedAt, ...rest });
@@ -314,7 +316,9 @@ export function Gym({
       setError(word);
     };
     try {
-      const err = await actions.tick(e.entryId, position, input, { startedAt, endedAt });
+      const sent = actions.tick(e.entryId, position, input, { startedAt, endedAt });
+      land(e.entryId, position, sent);
+      const err = await sent;
       if (err) return back(err);
       say(W.saved(warm) + " · " + e.name, async () => {
         if (await actions.untick(e.entryId, position)) {
@@ -377,8 +381,6 @@ export function Gym({
   useSide(phase, elapsed, undefined, alive);
   const side = sideStage(!!x?.unilateral, phase.kind, firstFrom.current !== null);
 
-  const change = (e: GymExercise, d: DoneSet, input: SetInput) =>
-    actions.change(e.entryId, d.position, input);
   // − / +: the next serie's numbers stay on the phone until it is done; a saved one's go to
   // the server at each tap, its times kept (ACT-13) — both numbers sent, so a tap never
   // overwrites the one before it.
@@ -455,17 +457,27 @@ export function Gym({
   const nowPart = session.cube.parts[at];
   // after a reload: the last serie that ended, as the rest is rebuilt from it
   const lastEnded = lastEndedOf(exercises);
-  const done = find(just) ?? lastEnded;
+  // the serie just done, saved or still on its way (W-129 (3): never the one before it)
+  const flown = just
+    ? inFlight.find((v) => v.entryId === just.entryId && v.position === just.position)
+    : undefined;
+  const flownOn = flown && exercises.find((e) => e.entryId === flown.entryId);
+  const done = find(just) ?? (flown && flownOn ? { e: flownOn, d: flown.d } : lastEnded);
 
   // What is asked beside the key, a tile (TR-32, TR-33, W-116): `askedSteps`.
   const asked = askedSteps({
     live,
-    fixed,
+    fixed: withRir(fixed),
     quiet: !!again || phase.kind === "set",
-    after: phase.kind === "rest" ? done : null,
+    // in its pausa — and after the sessione's last serie, which has none (W-129 (3))
+    after:
+      phase.kind === "rest" || (phase.kind === "idle" && just !== null)
+        ? withRir(done)
+        : null,
+    whose: (r) => whoseRir(r, x),
     fresh: exercises.every((e) => e.done.length === 0),
     readiness: session.readiness,
-    change,
+    change: changeRir,
     failed: setError,
     ready: (v) =>
       void actions.readiness(session.id, v).then((ok) => ok || setError(W.notSaved)),
@@ -525,7 +537,6 @@ export function Gym({
   };
   const verbs = gymVerbs({
     live,
-    empty: exercises.every((e) => e.done.length === 0),
     running: phase.kind === "set",
     fixed: !!fixed,
     again: !!again,
@@ -571,41 +582,24 @@ export function Gym({
         ? place(again)
         : x.done.length + flying(x).length
     : -1;
-  // the series being saved, drawn done on their own esercizio (W-54 (1))
-  const saved = exercises.reduce(
-    (c, e, i) =>
-      flying(e).length
-        ? withShown(
-            c,
-            i,
-            e,
-            flying(e).map((v) => v.s),
-            null,
-          )
-        : c,
-    session.cube,
-  );
-  // the next column as the keys set it, while he steps them (W-54 (1))
-  const stepped = !past && (mine.reps !== undefined || mine.kg !== undefined);
-  const cube = withShown(
-    liveCube(
-      saved,
-      at,
-      x,
-      live && warmable ? ramp.slice(warmDone) : [],
-      place(again) === -1 ? null : place(again),
-    ),
+  const cube = shownCube({
+    cube: session.cube,
+    exercises,
+    flying: (e) => flying(e).map((v) => v.s),
     at,
     x,
-    [],
-    stepped
-      ? {
-          reps: isTimed ? null : reps,
-          kg: kg === null ? null : kg * (perDb ? 2 : 1),
-          warmup: warm,
-        }
-      : null,
-  );
+    warmToDo: live && warmable ? ramp.slice(warmDone) : [],
+    redo: place(again) === -1 ? null : place(again),
+    // the next column as the keys set it, while he steps them
+    keyed:
+      !past && (mine.reps !== undefined || mine.kg !== undefined)
+        ? {
+            reps: isTimed ? null : reps,
+            kg: kg === null ? null : kg * (perDb ? 2 : 1),
+            warmup: warm,
+          }
+        : null,
+  });
   // «Elimina la sessione», asked first: live (a held chip's verb) or over (the foot's)
   const confirm = (
     <Confirm
@@ -646,10 +640,9 @@ export function Gym({
       x && !fixed
         ? [
             restTile(restOf(x), putRest),
-            // the setup's tile gives its place to what is asked (W-109: RIR after a serie)
-            ...(asked.length || phase.kind !== "set"
-              ? []
-              : [setupTile(setupOf(x), putSetup)]),
+            // the setup's length, changed in every state (TR-62; W-129 (1): it was there only
+            // while a serie ran)
+            setupTile(setupOf(x), putSetup),
           ]
         : [],
       [...asked, ...counts],
@@ -732,13 +725,19 @@ export function Gym({
             exercises={exercises}
             title={session.entry.title}
             lit={lit}
-            rest={{ work: x ? restOf(x) : 90, warm: session.warmupRestS }}
+            rest={restPlan(x, x ? restOf(x) : 90, session, lastEnded?.e)}
             onPick={(i) => {
+              // a bar never starts a serie nor ends a pausa (W-129 (4)): the key is the clock's
+              // only door; a done bar lights, tapped again (or one to do) it goes back
               const d = x?.done[i];
-              if (x && d && d.position !== again?.d.position) {
-                setRedo(null);
-                setFix({ entryId: x.entryId, position: d.position });
-              } else if (phase.kind !== "set") start();
+              const pick = x && d && d.position !== again?.d.position ? d : null;
+              if (pick) setRedo(null);
+              const lit = fix?.entryId === x?.entryId && fix?.position === pick?.position;
+              setFix(
+                x && pick && !lit
+                  ? { entryId: x.entryId, position: pick.position }
+                  : null,
+              );
             }}
           />
         </section>
