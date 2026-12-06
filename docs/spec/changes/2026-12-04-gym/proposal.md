@@ -138,3 +138,25 @@ after the tap with every save held 2 s, two «+» → 1, the same after a reload
 `C-held.png`. **Not seen:** his phone; the RIR after a sessione's very last serie (the local one has esercizi left).
 **Named, not fixed:** a fourth row of tiles in one state (the bars lose 54 px); a done bar lit while a serie runs
 still turns the key into «Fatto · hh:mm»; the toast still covers the tiles (W-130).
+
+## Round 8 — an esercizio taken off, the held chip's row as tiles (Q-417 (a), W-129 (17)), 6 Dec
+**His words** (6 Dec, chat, on Q-417): «yc, ricordati che i chip devono essere ben tileificati».
+**Places:** the live gym's esercizi row, held (`LiveChips` `held`); the serie's «Togli» under the key. Removes: the
+`ActionRow` in the held row («Chiudi» as a word key, a bare trash). Keeps: PAT-63 round 3's verbs and their order of
+meaning (Q-364 (a)), the chips' own look (the held chip is the same tile, ringed).
+**Built:** `core/training/write.ts` `dropExercise` (a session's esercizio leaves with its serie — they stay stored on
+it — and comes back whole; never a sessione; DB test cites Q-417); `dropGymExercise`; `use-poi.ts` `drop` (toast
+«Tolto · nome», «Annulla») and `take` (a serie's «Togli» now has «Annulla»: saved again in its place with its numbers,
+RIR and times — `DoneSet.startedAt`); kit `LiveChips` `held` = the chip, then a tile a verb (`LiveVerb`: icon over
+word, 44 px, filling the row; what deletes in the danger colour, last; the row from its start, faded only when it
+scrolls); `gym-keys.ts` `chipVerbs` — Chiudi · Cambia · Salta · Dopo · Togli · Elimina, nothing that deletes while a
+serie runs; the gallery's «dal-vivo» has the held row (two photos rewritten, the other 38 were noise and put back).
+**Seen** (local Pull, `LIFEOS/review/2026-12-06/gym/held.mjs`, 360 and 320): Chest supp row (3 serie) «Togli» → gone
+from the row, toast «Tolto · Chest supp row» → «Annulla» → back with its 3 marks; its second serie «Togli» → to do,
+«Annulla» → done again with 11 reps; `held-before-after.png`.
+**Critic (the five weakest, on the photos):** (1) with six verbs (an esercizio not begun) the row scrolls and
+«Togli», «Elimina» are out of view — fixed in part: the chip and «Chiudi» first, what deletes last on purpose; (2)
+«Elimina» does not say «la sessione» on its tile — it asks «Eliminare la sessione?» first; a longer word would not
+fit a 44 px tile: Q-418 (b) if he wants it elsewhere; (3) a word's descender was cut («Togli») — fixed: line-height;
+(4) at 320 «Elimina» is under the fade by 4 px — the row scrolls; (5) a taken-off esercizio is not in the Cestino —
+named in BACKLOG, its way back is the toast. **Not seen:** his phone.

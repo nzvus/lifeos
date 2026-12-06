@@ -163,6 +163,11 @@ export const training = {
     notSaved: "Non è stato salvato. Riprova.",
     gone: "Questa serie non c’è più.",
     skipped: (name: string) => "Saltato · " + name,
+    dropped: (name: string) => "Tolto · " + name,
+    taken: (name: string) => "Serie tolta · " + name,
+    drop: "Togli",
+    removeShort: "Elimina",
+    heldRow: "Cosa fare dell'esercizio",
     swapped: (a: string, b: string) => a + " → " + b,
     context: {
       slept: "sonno",

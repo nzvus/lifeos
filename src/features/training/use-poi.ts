@@ -6,12 +6,13 @@
  */
 import { useState } from "react";
 import { training } from "@/i18n/training";
-import type { GymActions, GymExercise } from "./Gym";
+import type { DoneSet, GymActions, GymExercise } from "./Gym";
+import { asInput } from "./gym-live";
 
 const W = training.gym;
 
 export function usePoi(p: {
-  actions: Pick<GymActions, "swap" | "skip">;
+  actions: Pick<GymActions, "swap" | "skip" | "drop" | "untick" | "tick">;
   catalog: readonly { id: string; name: string }[];
   /** The page's toast (`useToast`). */
   say: (text: string, undo?: () => unknown) => void;
@@ -37,5 +38,24 @@ export function usePoi(p: {
     return true;
   };
 
-  return { swapping, setSwapping, skip, swapTo };
+  /** «Togli» the esercizio with its serie (Q-417 (a)): «Annulla» puts it back whole. */
+  const drop = async (e: GymExercise): Promise<boolean> => {
+    if (!(await p.actions.drop(e.entryId, true))) return false;
+    p.say(W.dropped(e.name), () => p.actions.drop(e.entryId, false));
+    return true;
+  };
+
+  /** «Togli» a serie: «Annulla» saves it again in its place, with its numbers and its times. */
+  const take = async (e: GymExercise, d: DoneSet): Promise<boolean> => {
+    if (!(await p.actions.untick(e.entryId, d.position))) return false;
+    p.say(W.taken(e.name), () =>
+      p.actions.tick(e.entryId, d.position, asInput(d), {
+        startedAt: d.startedAt ?? null,
+        endedAt: d.endedAt,
+      }),
+    );
+    return true;
+  };
+
+  return { swapping, setSwapping, skip, swapTo, drop, take };
 }

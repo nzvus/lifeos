@@ -18,6 +18,8 @@ export type DoneSet = {
   restBeforeS: number | null;
   /** When it ended (epoch ms): a reload resumes the rest after the last set. */
   endedAt: number | null;
+  /** When it began: a serie taken off is put back with its own times («Annulla», Q-417 (a)). */
+  startedAt?: number | null;
 };
 export type GymExercise = {
   entryId: string;
@@ -69,6 +71,8 @@ export type GymActions = {
   finish: (sessionId: string) => Promise<void>;
   /** «Salta» an exercise for today (true), or put it back (false). */
   skip: (exerciseEntryId: string, skip: boolean) => Promise<boolean>;
+  /** «Togli» an esercizio from the sessione with its serie (true), or put it back (Q-417 (a)). */
+  drop: (exerciseEntryId: string, drop: boolean) => Promise<boolean>;
   /** «Cambia»: another exercise in its place; the one it was, for «Annulla». */
   swap: (exerciseEntryId: string, exerciseId: string) => Promise<string | null>;
   /** «Salva nella scheda»: today's exercises and order become the scheda's. */

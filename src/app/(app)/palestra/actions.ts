@@ -19,6 +19,7 @@ import {
   finishSession,
   reopenSession,
   substituteExercise,
+  dropExercise,
   saveRoutineFromSession,
   readExercises,
   readRoutines,
@@ -250,6 +251,15 @@ export async function skipGymExercise(entryId: string, skip: boolean): Promise<b
   );
   revalidatePath("/corpo/sessione", "layout");
   return before !== null;
+}
+
+/** «Togli» an esercizio from the sessione with its serie, or put it back (Q-417 (a)). */
+export async function dropGymExercise(entryId: string, drop: boolean): Promise<boolean> {
+  if (!UUID.test(entryId)) return false;
+  const done = await dropExercise(await getDb(), await requireOwner(), entryId, drop);
+  revalidatePath("/", "layout");
+  revalidatePath("/corpo/sessione", "layout");
+  return done;
 }
 
 /** «Salva nella routine»: today's exercises and order become the routine's. */

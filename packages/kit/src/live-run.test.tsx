@@ -62,12 +62,29 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
     expect(html).toMatch(/k-livechip off" aria-pressed="true"/);
   });
 
-  it("a chip held: its verbs in the row's place", () => {
+  it("a chip held: the chip, then a tile a verb in the row's place — the one that deletes in the danger colour (Q-417 (a))", () => {
     const html = renderToStaticMarkup(
-      <LiveChips label="x" lit={null} pick={noop} chips={[]} held={<b>Salta</b>} />,
+      <LiveChips
+        label="x"
+        lit="a"
+        pick={noop}
+        chips={[
+          { key: "a", name: "Lat pulldown", hue: "back", marks: [{ done: "good" }] },
+        ]}
+        held={{
+          key: "a",
+          label: "Cosa fare dell'esercizio",
+          verbs: [
+            { key: "skip", label: "Salta", icon: "eye-off", onClick: noop },
+            { key: "drop", label: "Togli", icon: "minus", onClick: noop, danger: true },
+          ],
+        }}
+      />,
     );
     expect(html).toContain("k-livechips held");
-    expect(html).toContain("<b>Salta</b>");
+    expect(html).toMatch(/k-livechip on[^>]*><span class="n">Lat pulldown/);
+    expect(html).toMatch(/k-livechip verb"[^>]*>.*Salta/);
+    expect(html).toMatch(/k-livechip verb danger"[^>]*>.*Togli/);
   });
 
   it("the serie: done solid and judged, to do hatched, the pausa before each a block (W-107 (8))", () => {

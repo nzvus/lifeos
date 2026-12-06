@@ -14,6 +14,7 @@ import {
   reopenSession,
   reorderExercises,
   substituteExercise,
+  dropExercise,
   saveRoutineFromSession,
   setRoutineExercises,
   readExercises,
@@ -271,6 +272,49 @@ describe("a session in gym mode", () => {
     );
     expect(await substituteExercise(db, a, y!, bench)).toBeNull();
     expect(await substituteExercise(db, b, x!, bench)).toBeNull();
+  });
+
+  it("«Togli» takes an esercizio off its sessione with its serie, and puts it back whole (Q-417 (a), W-129 (17))", async () => {
+    const id = await startSession(db, a, {
+      day: "2026-09-01",
+      startAt: new Date("2026-09-01T16:00:00Z"),
+      routineId: push,
+      exerciseIds: [bench, curl],
+    });
+    const [x] = (await readEntry(db, a, id))!.children.map((c) => c.id);
+    await saveSet(
+      db,
+      a,
+      x!,
+      0,
+      {
+        reps: 10,
+        loadKg: "60",
+        loadEntry: "total",
+        rir: 1,
+        durationS: null,
+        warmup: false,
+      },
+      new Date("2026-09-01T16:05:00Z"),
+    );
+    const names = async () =>
+      (await readEntry(db, a, id))!.children.map((c) => [c.item?.name, c.sets.length]);
+    // not theirs; then gone from the sessione, its serie still stored
+    expect(await dropExercise(db, b, x!, true)).toBe(false);
+    expect(await dropExercise(db, a, x!, true)).toBe(true);
+    expect(await names()).toEqual([["Curl con manubri", 0]]);
+    expect(
+      await db.select().from(s.trainingSets).where(eq(s.trainingSets.entryId, x!)),
+    ).toHaveLength(1);
+    expect(await dropExercise(db, a, x!, true)).toBe(false);
+    // back, with its serie
+    expect(await dropExercise(db, a, x!, false)).toBe(true);
+    expect(await names()).toEqual([
+      ["Panca piana", 1],
+      ["Curl con manubri", 0],
+    ]);
+    // never a sessione itself
+    expect(await dropExercise(db, a, id, true)).toBe(false);
   });
 
   it("takes a session's exercises to the trash with it, and brings them back", async () => {

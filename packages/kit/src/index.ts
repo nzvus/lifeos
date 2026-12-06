@@ -205,6 +205,7 @@ export {
   type Judged,
   type LiveBar,
   type LiveChip,
+  type LiveVerb,
   type LiveMark,
   type LiveStep,
 } from "./LiveRun";

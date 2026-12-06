@@ -11,7 +11,7 @@
  * is left out by every read of what he did.
  */
 import { EQUIPMENT, type Sides } from "../engines/training/equipment";
-import { and, count, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, count, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import type { Db } from "../db/db";
 import {
   catalogItems,
@@ -736,4 +736,30 @@ export async function substituteExercise(
       .where(and(ownedBy(entries, owner), eq(entries.id, entryId)));
     return x.itemId;
   });
+}
+
+/**
+ * «Togli» an esercizio from a sessione (Q-417 (a), W-129 (17)), or put it back: the esercizio
+ * leaves with its serie — they stay stored on it, nothing is deleted — and comes back whole.
+ * False when it is not his, not a session's esercizio, or already so.
+ */
+export async function dropExercise(
+  db: Db,
+  owner: Owner,
+  entryId: string,
+  drop: boolean,
+): Promise<boolean> {
+  const rows = await db
+    .update(entries)
+    .set({ deletedAt: drop ? new Date() : null })
+    .where(
+      and(
+        ownedBy(entries, owner),
+        eq(entries.id, entryId),
+        eq(entries.kind, "session_exercise"),
+        drop ? isNull(entries.deletedAt) : isNotNull(entries.deletedAt),
+      ),
+    )
+    .returning({ id: entries.id });
+  return rows.length > 0;
 }
