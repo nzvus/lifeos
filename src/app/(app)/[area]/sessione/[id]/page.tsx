@@ -21,7 +21,6 @@ import {
   opensGroup,
   rampHabit,
   rampsByLength,
-  REST_FLOOR,
   sessionParts,
   warmupSets,
   weeklySets,
@@ -36,6 +35,7 @@ import {
   sessionContext,
 } from "@/core/training";
 import { Gym, type GymExercise } from "@/features/training/Gym";
+import { doneSetsOf, pausesOf } from "@/features/training/done-set";
 import { exerciseTrend } from "@/features/training/exercise-trend";
 import { bestE1rm } from "@/core/training/log";
 import { loadKey } from "@/features/training/gym-live";
@@ -145,15 +145,8 @@ export default async function GymPage({
     (itemId ? byId.get(itemId)?.muscles : undefined) ?? [];
   const startedGroups = session.children.filter((c) => c.sets.some((s) => !s.warmup));
   // every serie's end in the sessione: the wait before an esercizio's first serie (W-129 (8))
-  const ends = session.children
-    .flatMap((c) => c.sets.map((x) => x.endedAt?.getTime() ?? null))
-    .filter((t): t is number => t !== null);
-  const endedBefore = (start: Date | null): number | null => {
-    if (!start) return null;
-    const before = ends.filter((t) => t <= start.getTime());
-    return before.length ? Math.max(...before) : null;
-  };
-  const exercises: GymExercise[] = session.children.map((c) => {
+  const doneOf = doneSetsOf(session.children);
+  const exercises: GymExercise[] = session.children.map((c, ci) => {
     const e = c.item ? byId.get(c.item.id) : undefined;
     const p = e?.pattern ?? null;
     const h = c.item ? (history.byExercise.get(c.item.id) ?? []) : [];
@@ -248,39 +241,7 @@ export default async function GymPage({
           ]),
         ),
       ),
-      done: c.sets.map((s, k) => {
-        // The rest before it: from the previous set's end to its start, when both were timed;
-        // before an esercizio's first serie, from the sessione's serie that ended last before
-        // it (W-129 (8): the change of esercizio is a pausa too).
-        const prevEnd =
-          k > 0 ? (c.sets[k - 1]?.endedAt?.getTime() ?? null) : endedBefore(s.startedAt);
-        const rest =
-          prevEnd !== null && s.startedAt
-            ? Math.round((s.startedAt.getTime() - prevEnd) / 1000)
-            : null;
-        return {
-          position: s.position,
-          reps: s.reps,
-          loadKg: s.loadKg,
-          rir: s.rir,
-          durationS: s.durationS,
-          warmup: s.warmup,
-          loadEntry: s.loadEntry,
-          restBeforeS: rest !== null && rest >= 0 && rest < 1800 ? rest : null,
-          startedAt: s.startedAt?.getTime() ?? null,
-          endedAt: s.endedAt?.getTime() ?? null,
-          // a pair sx · dx (TR-13): when sx ended and dx began
-          sides:
-            s.sides?.[0].endedAt && s.sides[1].startedAt
-              ? {
-                  leftEnd: s.sides[0].endedAt.getTime(),
-                  rightStart: s.sides[1].startedAt.getTime(),
-                  left: s.sides[0].reps ?? s.sides[0].durationS,
-                  right: s.sides[1].reps ?? s.sides[1].durationS,
-                }
-              : null,
-        };
-      }),
+      done: doneOf[ci]!,
     };
   });
   // The night and the 24 h need two days; creatine its own narrow read.
@@ -359,11 +320,7 @@ export default async function GymPage({
         startedAt: session.start?.getTime() ?? null,
         done,
         readiness,
-        // The person's rest after a warm-up set (59 s in the export of 29 Oct), at least the floor.
-        warmupRestS: Math.round(
-          Math.min(120, Math.max(REST_FLOOR.warmup, timing.warmupRestS)),
-        ),
-        transitionS: Math.round(timing.transitionS),
+        ...pausesOf(timing),
         secPerRep: timing.secPerRep,
         before: context ? contextFacts(context) : [],
         cube,

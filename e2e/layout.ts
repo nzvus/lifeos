@@ -422,7 +422,8 @@ export function measureConformity() {
   for (const e of main.querySelectorAll("*")) {
     if (touch && scrolls(e) && getComputedStyle(e).scrollbarWidth !== "none")
       res.scroll.push(`${name(e)} shows a scrollbar${where(e)}`);
-    if (e.matches("button, a") && shown(e)) {
+    // the live card's two dots switch between two views of one thing, not through time (PAT-63)
+    if (e.matches("button, a") && !e.matches(".k-livedots") && shown(e)) {
       const t = (e.textContent ?? "").trim();
       const l = e.getAttribute("aria-label") ?? "";
       if (/^[‹›←→<>]$/.test(t) || /(precedente|successiv)/i.test(l))

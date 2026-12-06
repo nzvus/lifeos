@@ -164,10 +164,10 @@ export function useSets(
 }
 
 /** RIR on a saved serie (TR-32): 0 … 4 («4+»), not said by default. */
-export const rirStep = (
-  e: GymExercise,
+export const rirStep = <E>(
+  e: E,
   d: DoneSet,
-  change: Change,
+  change: (e: E, d: DoneSet, input: SetInput) => Promise<string | null>,
   failed: (error: string) => void,
   /** Which serie it is of («serie 3 di 3», W-129 (3)): said with its name. */
   whose?: string,
@@ -238,7 +238,7 @@ export const readyStep = (
  */
 export function usePairSteps(c: {
   steps: readonly DockStepTile[];
-  fixed: { e: GymExercise; d: DoneSet } | null;
+  fixed: { e: Pick<GymExercise, "entryId">; d: DoneSet } | null;
   save: GymActions["side"];
   failed: () => void;
 }): DockStepTile[] {

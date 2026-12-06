@@ -31,6 +31,9 @@ import {
 import type { CubeData } from "@lifeos/kit";
 import { sessionCube } from "./session-cube";
 import { sessionBox, stepOf } from "./present";
+import { doneSetsOf, pausesOf, type SeriePart } from "./done-set";
+import { exerciseTrend } from "./exercise-trend";
+import { bestE1rm } from "@/core/training/log";
 
 type Advice = ReturnType<typeof adviseExercise>;
 
@@ -168,6 +171,10 @@ export type SessionView = {
   trend: SessionTrend | null;
   /** A scheda of the day's expected minutes, as the gym counts the time left (Q-407 (a)). */
   minutes: number | null;
+  /** Its esercizi's serie by the cube's part key, changed on the day (W-129 (23), ACT-13). */
+  serie: Record<string, SeriePart>;
+  /** The pausa after a warm-up and the change of esercizio (the gym card's bars). */
+  pauses: ReturnType<typeof pausesOf>;
 };
 
 const isSession = (s: DayItem) => s.kind.key === "session";
@@ -266,6 +273,17 @@ export async function readSessionViews(
     out.set(s.id, {
       score: drawnAsScheda(s) ? null : (box ?? null),
       cube: sessionCube(s, history, muscles, weeks.get(s.day)!, s.day, proposed),
+      serie: serieOf(
+        s,
+        history,
+        byId,
+        rack,
+        advise,
+        // a finished one's charts as the gym draws them: its esercizi's sessions with this one,
+        // each judged (`readExerciseJudged`'s way, one read of its own esercizi)
+        s.status === "done" ? await judgedWith(db, owner, s, byId, rack, weights) : null,
+      ),
+      pauses: pausesOf(timing),
       // its scheda's sessions over time, from the same read (Q-182 (a))
       minutes: drawnAsScheda(s) ? Math.round(secondsLeft(todo, timing) / 60) : null,
       trend: sessionTrend(history, s.item?.id ?? null, advise, weights, {
@@ -276,6 +294,82 @@ export async function readSessionViews(
     });
   }
   return out;
+}
+
+/** Each esercizio's serie by its cube part's key (`session-cube.ts`), with its load's step. */
+/** A sessione's esercizi over time with it, each session judged: the gym card's time chart. */
+async function judgedWith(
+  db: Db,
+  owner: Owner,
+  s: DayItem & { day: string },
+  byId: ReadonlyMap<string, Awaited<ReturnType<typeof readExercises>>[number]>,
+  rack: Rack | null,
+  weights: WeightBook,
+) {
+  const ids = s.children.flatMap((c) => (c.item ? [c.item.id] : []));
+  const h = await readTrainingHistory(db, owner, ids, null, addDays(s.day as IsoDate, 1));
+  return {
+    history: h,
+    voti: exerciseVoti(
+      h.byExercise,
+      adviser(byId, learnTiming(h.sessions), rack),
+      weights,
+    ),
+  };
+}
+
+function serieOf(
+  s: DayItem,
+  history: TrainingHistory,
+  byId: ReadonlyMap<string, Awaited<ReturnType<typeof readExercises>>[number]>,
+  rack: Rack | null,
+  advise: ReturnType<typeof adviser>,
+  judged: Awaited<ReturnType<typeof judgedWith>> | null,
+): Record<string, SeriePart> {
+  const done = doneSetsOf(s.children);
+  return Object.fromEntries(
+    s.children.map((c, k) => {
+      const id = c.item?.id ?? "";
+      const work = c.sets.filter((t) => !t.warmup && t.loadKg !== null);
+      const kg = Math.max(0, ...work.map((t) => Number(t.loadKg)));
+      const step =
+        kg > 0
+          ? stepOf(c.item?.name ?? "", byId.get(id), history.byExercise.get(id), rack)(kg)
+          : 1;
+      const perDb = c.sets.some((t) => t.loadEntry === "per_dumbbell");
+      const e = byId.get(id);
+      const h = history.byExercise.get(id) ?? [];
+      const a = advise(c.item?.id, h);
+      return [
+        id + ":" + k,
+        {
+          entryId: c.id,
+          of: {
+            ...(e?.pattern ? { pattern: e.pattern } : {}),
+            ...(e?.equipment ? { equipment: e.equipment } : {}),
+          },
+          unilateral: e?.unilateral ?? false,
+          skipped: c.status === "skipped",
+          // its time chart as the gym's card draws it: with this sessione, each voto
+          trend: exerciseTrend(
+            (judged?.history.byExercise.get(id) ?? h).map((x) => {
+              const sets = x.sets.filter((t) => !t.warmup);
+              return { day: x.day, sessionId: x.sessionId, sets, best: bestE1rm(sets) };
+            }),
+            new Map(
+              (judged?.voti.get(id) ?? []).map((x) => [
+                x.sessionId,
+                x.score.value ?? null,
+              ]),
+            ),
+          ),
+          restS: a.afterPairS ?? a.restS,
+          stepKg: step / (perDb ? 2 : 1),
+          sets: done[k]!,
+        },
+      ];
+    }),
+  );
 }
 
 /**

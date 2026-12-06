@@ -4,24 +4,17 @@
  * `FK2`, `FK4`): the head, the card with its two views, the foot's tiles — composed from the kit,
  * read from the live cube. Gym.tsx keeps the clock and the taps; split from it.
  */
-import { Fragment } from "react";
 import {
-  BandRows,
-  BlockHead,
   AddTile,
   F,
+  LiveCard,
   LiveHead,
-  LiveKeys,
-  LiveSerie,
   LiveStrip,
-  LiveViews,
-  PairTiles,
   ShutBox,
-  StackCells,
-  Trend,
   type BoxEntry,
   type CubeData,
   type DockStepTile,
+  type LiveCardData,
   type LivePart,
   type LiveStep,
 } from "@lifeos/kit";
@@ -63,8 +56,12 @@ export function GymHead({
   );
 }
 
-/** The card: the lit esercizio's serie, the legend and its time chart; a tap, the sessione. */
-export function GymCard({
+/** What the card reads of an esercizio: its drawing, its sides, today skipped, its time chart. */
+export type CardExercise = Pick<GymExercise, "of" | "unilateral" | "skipped" | "trend">;
+
+/** The card's data (W-111…W-113): the lit esercizio's serie, the legend and its time chart; then
+ * the sessione's blocks. The gym and a finished sessione's box on the day draw it alike (W-129 (23)). */
+export function gymCard({
   cube,
   at,
   x,
@@ -76,89 +73,81 @@ export function GymCard({
 }: {
   cube: CubeData;
   at: number;
-  x: GymExercise | undefined;
-  exercises: readonly GymExercise[];
+  x: CardExercise | undefined;
+  exercises: readonly CardExercise[];
   title: string;
   lit: number;
   rest: { work: number; warm: number; change?: number; first?: number | null };
   onPick: (i: number) => void;
-}) {
+}): LiveCardData {
   const p = cube.parts[at];
   const view = sessionView(cube);
   const trend = x?.trend ? trendData(x.trend, { fam: "train", ...x.of }) : null;
-  return (
-    <LiveViews
-      hue={p?.hue}
-      label={W.nextView}
-      views={[
-        <Fragment key="serie">
-          {p && (
-            <LiveSerie
-              label={W.bars}
-              bars={serieBars(p, rest, !!x?.unilateral)}
-              {...(x ? { icon: { fam: "train", ...x.of } } : {})}
-              lit={lit}
-              onPick={onPick}
-            />
-          )}
-          <LiveKeys
-            done={cube.words.done}
-            plan={cube.words.plan}
-            last={cube.words.last}
-            about={{ done: "chart:done", plan: "chart:plan", last: "chart:last" }}
-          />
-          {trend && (
-            <Trend
-              d={{
-                ...trend,
-                // a line with no value draws nothing: no key for it (rule 03)
-                lines: trend.lines
-                  .filter((l) => l.values.some((v) => v !== null))
-                  .map((l) => ({ ...l, about: "chart:" + l.key })),
-                windows: [30, 90],
-              }}
-            />
-          )}
-        </Fragment>,
-        <Fragment key="sessione">
-          <BlockHead
-            icon={{ icon: "chart-donut" }}
-            name={W.sessions(title)}
-            unit={W.tonLast(F.n(view.before, 1))}
-            about="chart:sessions"
-          />
-          <StackCells label={W.sessions(title)} cols={view.cols} />
-          <BlockHead
-            icon={{ icon: "target" }}
-            name={W.week}
-            unit={W.weekUnit}
-            about="chart:week"
-          />
-          <BandRows rows={view.rows} />
-          <BlockHead
-            icon={{ icon: "barbell" }}
-            name={W.today}
-            unit={W.todayUnit}
-            about="chart:today"
-          />
-          <PairTiles
-            tiles={view.tiles.map((t, i) => ({
-              key: t.key,
-              icon: { fam: "train", ...(exercises[i]?.of ?? {}) },
-              ...(t.part.hue ? { hue: t.part.hue } : {}),
-              was: t.was,
-              plan: t.plan,
-              done: t.done,
-              ...(t.judged ? { judged: t.judged } : {}),
-              shown: F.n(t.done || t.plan, 1),
-              ...(exercises[i]?.skipped ? { off: true } : {}),
-              aria: t.part.name + ": " + F.num(t.done, "t"),
-            }))}
-          />
-        </Fragment>,
-      ]}
-    />
-  );
+  return {
+    hue: p?.hue,
+    label: W.nextView,
+    ...(p
+      ? {
+          serie: {
+            label: W.bars,
+            bars: serieBars(p, rest, !!x?.unilateral),
+            ...(x ? { icon: { fam: "train", ...x.of } } : {}),
+            lit,
+            onPick,
+          },
+        }
+      : {}),
+    keys: {
+      done: cube.words.done,
+      plan: cube.words.plan,
+      last: cube.words.last,
+      about: { done: "chart:done", plan: "chart:plan", last: "chart:last" },
+    },
+    trend: trend && {
+      ...trend,
+      // a line with no value draws nothing: no key for it (rule 03)
+      lines: trend.lines
+        .filter((l) => l.values.some((v) => v !== null))
+        .map((l) => ({ ...l, about: "chart:" + l.key })),
+      windows: [30, 90],
+    },
+    session: {
+      heads: [
+        {
+          icon: { icon: "chart-donut" },
+          name: W.sessions(title),
+          unit: W.tonLast(F.n(view.before, 1)),
+          about: "chart:sessions",
+        },
+        { icon: { icon: "target" }, name: W.week, unit: W.weekUnit, about: "chart:week" },
+        {
+          icon: { icon: "barbell" },
+          name: W.today,
+          unit: W.todayUnit,
+          about: "chart:today",
+        },
+      ],
+      cells: { label: W.sessions(title), cols: view.cols },
+      rows: view.rows,
+      tiles: view.tiles.map((t, i) => ({
+        key: t.key,
+        icon: { fam: "train", ...(exercises[i]?.of ?? {}) },
+        ...(t.part.hue ? { hue: t.part.hue } : {}),
+        was: t.was,
+        plan: t.plan,
+        done: t.done,
+        ...(t.judged ? { judged: t.judged } : {}),
+        shown: F.n(t.done || t.plan, 1),
+        ...(exercises[i]?.skipped ? { off: true } : {}),
+        aria: t.part.name + ": " + F.num(t.done, "t"),
+      })),
+    },
+  };
+}
+
+/** The card (round K): its data drawn by the kit's one piece. */
+export function GymCard(props: Parameters<typeof gymCard>[0]) {
+  return <LiveCard {...gymCard(props)} />;
 }
 
 const ICON: Record<string, string> = {

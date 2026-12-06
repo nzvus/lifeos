@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { LiveCard, type LiveCardData } from "./LiveCard";
+
+const noop = () => {};
+const card: LiveCardData = {
+  hue: "back",
+  label: "Vista successiva",
+  serie: {
+    label: "Le serie",
+    lit: 0,
+    onPick: noop,
+    bars: [
+      { size: 0.8, done: true, judged: "good", top: "40", foot: "11", aria: "serie 1" },
+    ],
+  },
+  keys: { done: "fatto", plan: "previsto", last: "l'ultima volta" },
+  session: {
+    heads: [
+      { icon: { icon: "chart-donut" }, name: "Pull nel tempo", unit: "t" },
+      { icon: { icon: "target" }, name: "Settimana", unit: "serie" },
+      { icon: { icon: "barbell" }, name: "Oggi", unit: "t" },
+    ],
+    cells: { label: "Pull nel tempo", cols: [{ size: 0.5, parts: [{ share: 1 }] }] },
+    rows: [],
+    tiles: [],
+  },
+};
+
+describe("LiveCard (PAT-63, W-129 (23))", () => {
+  it("opens on the serie: the bars, the legend, the dots to the sessione", () => {
+    const html = renderToStaticMarkup(<LiveCard {...card} />);
+    expect(html).toContain("k-liveviews mu-back");
+    expect(html).toContain("k-livedots");
+    expect(html).toContain('aria-label="serie 1"');
+    expect(html).toContain("l&#x27;ultima volta");
+    expect(html).not.toContain("Settimana");
+  });
+  it("opens on the sessione's blocks when asked (the gallery's second photo)", () => {
+    const html = renderToStaticMarkup(<LiveCard {...card} start={1} />);
+    expect(html).toContain("Settimana");
+    expect(html).not.toContain('aria-label="serie 1"');
+  });
+});

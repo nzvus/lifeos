@@ -15,6 +15,8 @@ import { useEffect, useState, type ComponentProps } from "react";
 import { Andamento, type AndamentoData } from "./Andamento";
 import { Chart, type ChartData } from "./Chart";
 import { Cube, type CubeData, type CubeHands } from "./Cube";
+import { LiveChips, LiveSteps, type LiveStep } from "./LiveRun";
+import { LiveCard, type LiveCardData } from "./LiveCard";
 import { ChipRow } from "./ChipRow";
 import { StepEnds } from "./Stepper";
 import { Trend, type TrendData } from "./Trend";
@@ -57,6 +59,8 @@ export type PlanInstrument = { key: string } & (
   | { trend: TrendData }
   // the `Cube`'s own props: a live activity follows the pick, takes a tap on a set, rings one
   | ({ cube: CubeData } & CubeHands)
+  // a finished activity drawn as the live one (W-129 (23)): its chips, its card, a lit set's tiles
+  | { ground: LiveGround }
   | {
       pick: {
         items: VariantTile[];
@@ -67,6 +71,14 @@ export type PlanInstrument = { key: string } & (
       };
     }
 );
+
+/** A finished activity as the live screen draws it (W-129 (23), his 6 Dec «identici»): the
+ * live pieces' own props — the parts' chips, the card, the lit set's tiles. */
+export type LiveGround = {
+  chips: Pick<ComponentProps<typeof LiveChips>, "label" | "chips" | "lit" | "pick">;
+  card: LiveCardData;
+  steps?: { label: string; hue?: string | undefined; steps: readonly LiveStep[] };
+};
 
 /**
  * A thing's own band above the actions, as data (PAT-108): each is one kit piece's own props,
@@ -677,6 +689,12 @@ export function PlanBox({
                   {...(x.mark ? { mark: x.mark } : {})}
                   {...(x.live ? { live: x.live } : {})}
                 />
+              ) : "ground" in x ? (
+                <div key={x.key} className="k-liveground">
+                  <LiveChips {...x.ground.chips} />
+                  <LiveCard {...x.ground.card} />
+                  {x.ground.steps && <LiveSteps {...x.ground.steps}>{null}</LiveSteps>}
+                </div>
               ) : "trend" in x ? (
                 <Trend key={x.key} d={x.trend} />
               ) : "pick" in x ? (

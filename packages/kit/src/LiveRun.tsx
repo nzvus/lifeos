@@ -239,14 +239,17 @@ export function LiveViews({
   hue,
   label,
   views,
+  start = 0,
 }: {
   /** The lit part's colour: the card's ground. */
   hue?: string | undefined;
   /** «Vista successiva». */
   label: string;
   views: readonly ReactNode[];
+  /** The view it opens on (the gallery's second photo). */
+  start?: number;
 }) {
-  const [v, setV] = useState(0);
+  const [v, setV] = useState(start);
   const at = Math.min(v, views.length - 1);
   return (
     <div className={"k-liveviews" + mu(hue)}>
@@ -396,12 +399,12 @@ export function LiveKeys({
               onClick={() => setOpen((o) => (o === k ? null : k))}
             >
               {marks[k]}
-              {words[k]}
+              <span className="w">{words[k]}</span>
             </button>
           ) : (
             <span key={k}>
               {marks[k]}
-              {words[k]}
+              <span className="w">{words[k]}</span>
             </span>
           ),
         )}
