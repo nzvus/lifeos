@@ -275,4 +275,4 @@ lato 2» and the bar's dx half takes the number: left so (W-115); (2) a wrong sx
 for the pair to be done — and a done pair's − / + still change both rows to one number: **the next round** (one
 side of a done pair changed in place); (3) «Annulla» is not offered in the change, only while a side runs: named;
 (4) the chip's dot and the voto read the lower side (round 9); (5) the two fixes above.
-
+**His word, 6 Dec:** «yc» on Q-420 → (a), the reps tile follows the side.
