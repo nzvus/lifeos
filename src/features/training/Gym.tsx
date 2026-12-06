@@ -683,6 +683,8 @@ export function Gym({
                   held: {
                     key: partKey(x, at),
                     label: W.heldRow,
+                    shut: W.close,
+                    onShut: () => setHeld(false),
                     verbs: chipVerbs({
                       x,
                       after,
@@ -693,7 +695,6 @@ export function Gym({
                         swap,
                         drop: () => (setHeld(false), void poi.drop(x)),
                         remove: () => setRemoving(true),
-                        close: () => setHeld(false),
                       },
                     }),
                   },

@@ -160,3 +160,11 @@ from the row, toast «Tolto · Chest supp row» → «Annulla» → back with it
 fit a 44 px tile: Q-418 (b) if he wants it elsewhere; (3) a word's descender was cut («Togli») — fixed: line-height;
 (4) at 320 «Elimina» is under the fade by 4 px — the row scrolls; (5) a taken-off esercizio is not in the Cestino —
 named in BACKLOG, its way back is the toast. **Not seen:** his phone.
+
+### Round 8, second drawing — his words on the photo, 6 Dec
+«il chip chiudi è inutile perché sostanzialmente basta ricliccare… penso che ne bastino due, non tre» (whole in BACKLOG
+W-129). **Built:** the held chip is a key that shuts its row (`LiveChips` `held.onShut`); «Chiudi» and «Salta» out of
+`chipVerbs` — Cambia · Dopo · Togli · Elimina; «Rimetti» only on an esercizio already saltato; the held chip's name
+shortens before the row scrolls. **Changes:** Q-364 (a)'s «Salta» (his later words). **Seen** (`held2.mjs`): at 360 both
+rows 328 of 328 px, no scroll; the chip tapped shuts the row; «Togli» and «Annulla» as before; at 320 an esercizio not
+begun scrolls by 29 px (the chip kept at 72 px, else its name is three letters). `held-round2.png`.

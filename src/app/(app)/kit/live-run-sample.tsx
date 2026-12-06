@@ -98,9 +98,11 @@ export function LiveRunSample() {
         held={{
           key: "b",
           label: "Cosa fare dell'esercizio",
+          shut: "chiudi",
+          onShut: none,
           verbs: [
+            { key: "swap", label: "Cambia", icon: "arrows-exchange", onClick: none },
             { key: "drop", label: "Togli", icon: "minus", onClick: none, danger: true },
-            { key: "close", label: "Chiudi", icon: "x", onClick: none },
             {
               key: "remove",
               label: "Elimina",

@@ -74,6 +74,8 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
         held={{
           key: "a",
           label: "Cosa fare dell'esercizio",
+          shut: "chiudi",
+          onShut: noop,
           verbs: [
             { key: "skip", label: "Salta", icon: "eye-off", onClick: noop },
             { key: "drop", label: "Togli", icon: "minus", onClick: noop, danger: true },
@@ -82,7 +84,10 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
       />,
     );
     expect(html).toContain("k-livechips held");
-    expect(html).toMatch(/k-livechip on[^>]*><span class="n">Lat pulldown/);
+    // the chip itself shuts the row: no «Chiudi» tile (his 6 Dec)
+    expect(html).toMatch(
+      /k-livechip on[^>]*aria-label="Lat pulldown: chiudi"[^>]*><span class="n">Lat pulldown/,
+    );
     expect(html).toMatch(/k-livechip verb"[^>]*>.*Salta/);
     expect(html).toMatch(/k-livechip verb danger"[^>]*>.*Togli/);
   });

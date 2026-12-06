@@ -53,10 +53,10 @@ export function gymVerbs(c: {
 /**
  * An esercizio's verbs, on its chip held (Q-364 (a), his W-34 «la funzionalità del cambio o
  * aggiunta esercizio… nella riga di selezione degli esercizi»): tiles in the row's place (rule
- * 04; his 6 Dec «i chip devono essere ben tileificati») until one is tapped or «Chiudi» —
- * change and skip before its first serie, «Dopo» when one comes after, «Togli» the esercizio
- * with its serie (Q-417 (a)), then the sessione's trash (W-129 (17)); nothing that deletes
- * while a serie runs.
+ * 04; his 6 Dec «i chip devono essere ben tileificati») until one is tapped or the chip is
+ * tapped again (no «Chiudi», his 6 Dec) — change before its first serie, «Dopo» when one comes
+ * after, then the two that take away: «Togli» the esercizio with its serie (Q-417 (a)) and
+ * the sessione's trash (W-129 (17)); neither while a serie runs.
  */
 export function chipVerbs(c: {
   x: GymExercise;
@@ -69,26 +69,18 @@ export function chipVerbs(c: {
     swap: () => void;
     drop: () => void;
     remove: () => void;
-    close: () => void;
   };
 }): LiveVerb[] {
   const { x, on } = c;
   const begun = x.done.length > 0;
   return [
-    // the way back first, beside the chip; what deletes last, reached by the row's scroll
-    { key: "close", label: W.close, icon: "x", onClick: on.close },
     ...(!begun
       ? [{ key: "swap", label: W.swap, icon: "arrows-exchange", onClick: on.swap }]
       : []),
-    ...(!begun
-      ? [
-          {
-            key: "skip",
-            label: x.skipped ? W.back : W.skip,
-            icon: x.skipped ? "eye" : "eye-off",
-            onClick: on.skip,
-          },
-        ]
+    // «Salta» is gone (his 6 Dec: «ne bastino due»): an esercizio left with no serie is saltato
+    // when the sessione ends (`finishSession`); one already saltato can be put back
+    ...(!begun && x.skipped
+      ? [{ key: "skip", label: W.back, icon: "eye", onClick: on.skip }]
       : []),
     ...(!begun && c.after
       ? [{ key: "later", label: W.later, icon: "corner-right-down", onClick: on.later }]

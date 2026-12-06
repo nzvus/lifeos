@@ -135,8 +135,15 @@ export function LiveChips({
   add?: { label: string; onClick: () => void };
   /** A chip held (½ s): the caller gives its verbs as `held`. */
   onHold?: (key: string) => void;
-  /** The chip held and its verbs, in the row's place: the chip first, then a tile a verb. */
-  held?: { key: string; label: string; verbs: readonly LiveVerb[] };
+  /** The chip held and its verbs, in the row's place: the chip first — a tap on it shuts the
+   * row (`onShut`, its aria `shut`) — then a tile a verb. */
+  held?: {
+    key: string;
+    label: string;
+    verbs: readonly LiveVerb[];
+    shut: string;
+    onShut: () => void;
+  };
 }) {
   const row = useRef<HTMLDivElement>(null);
   const hold = useHoldAway(onHold);
@@ -172,9 +179,15 @@ export function LiveChips({
         ref={heldRow}
       >
         {c && (
-          <span className={"k-livechip on" + mu(c.hue) + (c.off ? " off" : "")}>
+          <button
+            type="button"
+            className={"k-livechip on" + mu(c.hue) + (c.off ? " off" : "")}
+            aria-label={c.name + ": " + held.shut}
+            aria-expanded="true"
+            onClick={held.onShut}
+          >
             <ChipFace c={c} />
-          </span>
+          </button>
         )}
         {held.verbs.map((v) => (
           <button

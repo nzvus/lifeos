@@ -13161,6 +13161,14 @@ button.k-ring-sq > .k-num {
   -webkit-mask-image: none;
   mask-image: none;
 }
+/* the held chip gives way to its verbs: its name shortens before the row scrolls */
+.k-livechips.held > .k-livechip.on {
+  flex: 0 1 auto;
+  min-width: 72px;
+}
+.k-livechips.held > .k-livechip.on > .n {
+  max-width: 100%;
+}
 .k-livechip.verb {
   flex: 1 0 auto;
   align-items: center;
