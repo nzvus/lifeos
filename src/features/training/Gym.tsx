@@ -300,6 +300,7 @@ export function Gym({
       reps: isTimed ? null : reps,
       kg: kg === null ? null : kg * (perDb ? 2 : 1),
       warmup: warm,
+      ...(sides ? { sidesDone: 2 as const } : {}),
     };
     const from = at;
     const after = afterSet(exercises, at, warm, session);
@@ -566,12 +567,15 @@ export function Gym({
     x,
     warmToDo: live && warmable ? ramp.slice(warmDone) : [],
     // the next column as the keys set it, while he steps them
+    // — and between his two taps, its first side done (TR-13)
     keyed:
-      !past && (mine.reps !== undefined || mine.kg !== undefined)
+      !past &&
+      (mine.reps !== undefined || mine.kg !== undefined || side === 0 || side === 2)
         ? {
             reps: isTimed ? null : reps,
             kg: kg === null ? null : kg * (perDb ? 2 : 1),
             warmup: warm,
+            ...(side === 0 || side === 2 ? { sidesDone: 1 as const } : {}),
           }
         : null,
   });

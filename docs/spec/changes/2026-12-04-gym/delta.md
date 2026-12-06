@@ -193,7 +193,11 @@
   read as one serie by volume, voto, records and the cube (one bar of two halves); the reps of dx
   are asked only if they differ from sx; «Serie fatta» ends sx, the setup runs (TR-62), dx's clock
   starts, a second tap ends the serie. After the pair, the planned rest minus the other side's
-  set time, at least 30 s.
+  set time, at least 30 s. **The bar** [Q-419 (a), his «yc» 6 Dec]: in the gym's card two halves
+  2 px apart, sx · dx, each solid in its own judged colour or hatched while to do (between the two
+  taps sx solid, dx hatched); the reps once at the foot when the sides are equal, a number in each
+  half when they differ; the day's cube (columns 3–5 px) keeps one column a pair. — Built 6 Dec:
+  kit `LiveBar` `halves`, `gym-k.ts` `halvesOf` (tests cite TR-13).
 - **TR-21** (Z5) **e1RM** = load × (1 + reps / 30) (Epley), 1–12 reps; RIR **not** added.
   Corpo libero [Q-348 (a)]: WHEN the esercizio lifts the whole body (attrezzo sbarra or
   parallele) THEN the load is his nearest weigh-in + the zavorra; ELSE (a part moved: the leg

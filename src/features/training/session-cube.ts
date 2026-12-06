@@ -139,6 +139,15 @@ export function sessionCube(
         rir: x.rir,
         warmup: x.warmup,
         ...(x.done ? {} : { planned: true }),
+        // a side at a time (TR-13): each side's own count, sx then dx
+        ...(x.sides
+          ? {
+              sides: [
+                x.sides[0].reps ?? x.sides[0].durationS,
+                x.sides[1].reps ?? x.sides[1].durationS,
+              ] as const,
+            }
+          : {}),
         ...(e !== null && before > 0 && e > before && !x.warmup ? { record: true } : {}),
         restS,
       };

@@ -138,7 +138,11 @@ export function LiveRunSample() {
                   done: true,
                   judged: "good",
                   top: "40",
-                  foot: "12",
+                  // a side at a time (TR-13): the two sides differ, each half its number
+                  halves: [
+                    { done: true, judged: "good", foot: "12" },
+                    { done: true, judged: "bad", foot: "10" },
+                  ],
                   gap: { size: 0.55, shown: "1,4′", done: true, judged: "good" },
                   aria: "serie 2",
                 },
@@ -148,6 +152,8 @@ export function LiveRunSample() {
                   done: false,
                   top: "40",
                   foot: "11",
+                  // between the two taps: sx done, dx to do
+                  halves: [{ done: true, judged: "good" }, { done: false }],
                   gap: { size: 0.6, shown: "1,5′", done: false },
                   aria: "serie 3",
                 },

@@ -81,6 +81,51 @@ describe("gym round K data (PAT-63, W-108 (6))", () => {
     expect(long[1]!.gap!.size).toBe(1);
   });
 
+  it("a serie a side at a time is one bar of two halves, sx · dx, each judged by itself (TR-13)", () => {
+    const set = (sides: readonly [number | null, number | null], planned = false) => ({
+      work: 100,
+      label: "",
+      load: "10",
+      reps: Math.min(...sides.map((n) => n ?? 99)),
+      sides,
+      ...(planned ? { planned: true } : {}),
+    });
+    const plan = { work: 110, label: "", load: "10", reps: 11 };
+    const two = serieBars(
+      {
+        ...part,
+        sets: [set([12, 12]), set([11, 9])],
+        plan: [plan, plan, plan],
+        last: [],
+      },
+      { work: 90, warm: 60 },
+      true,
+    );
+    // the same on both sides: said once, at the bar's foot
+    expect(two[0]).toMatchObject({
+      foot: "12",
+      halves: [{ done: true }, { done: true }],
+    });
+    expect(two[0]!.halves![0].foot).toBeUndefined();
+    // they differ: each half its own number and colour, none at the bar's foot
+    expect(two[1]!.foot).toBeUndefined();
+    expect(two[1]!.halves).toEqual([
+      { done: true, judged: "good", foot: "11" },
+      { done: true, judged: "bad", foot: "9" },
+    ]);
+    // still to do: both halves hatched
+    expect(two[2]!.halves).toEqual([{ done: false }, { done: false }]);
+    // between his two taps: sx done, dx to do
+    const half = serieBars(
+      { ...part, sets: [], plan: [{ ...plan, sides: [11, null] }], last: [] },
+      { work: 90, warm: 60 },
+      true,
+    );
+    expect(half[0]!.halves).toEqual([{ done: true, judged: "good" }, { done: false }]);
+    // an esercizio of both sides together: no halves
+    expect(serieBars(part, { work: 90, warm: 60 }).every((b) => !b.halves)).toBe(true);
+  });
+
   it("the change of esercizio is a pausa too: a block before the first serie, measured or to do (PAT-63; W-129 (8))", () => {
     // a serie of another esercizio came before: its wait measured, judged against the change
     const done = serieBars(part, { work: 90, warm: 60, change: 120, first: 130 });
