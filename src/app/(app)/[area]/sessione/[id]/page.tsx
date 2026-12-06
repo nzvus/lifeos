@@ -268,6 +268,14 @@ export default async function GymPage({
           restBeforeS: rest !== null && rest >= 0 && rest < 1800 ? rest : null,
           startedAt: s.startedAt?.getTime() ?? null,
           endedAt: s.endedAt?.getTime() ?? null,
+          // a pair sx · dx (TR-13): when sx ended and dx began
+          sides:
+            s.sides?.[0].endedAt && s.sides[1].startedAt
+              ? {
+                  leftEnd: s.sides[0].endedAt.getTime(),
+                  rightStart: s.sides[1].startedAt.getTime(),
+                }
+              : null,
         };
       }),
     };

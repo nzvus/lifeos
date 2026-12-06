@@ -10,7 +10,7 @@
 import { and, eq, gte, inArray, isNull, lt, lte, ne } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { catalogValues, entries, entryValues, trainingSets } from "../db/schema";
-import type { TimedSet } from "../engines/training";
+import { pairSides, type TimedSet } from "../engines/training";
 import { addDays, type IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 
@@ -177,11 +177,14 @@ export async function readTrainingHistory(
       day: c.day,
       position: pos.get(c.id) ?? 1000 + i,
     }));
+  // a pair sx · dx is one serie, from sx's start to dx's end (TR-13)
+  const rowsOf = new Map<string, typeof sets>();
+  for (const s of sets) rowsOf.set(s.entryId, [...(rowsOf.get(s.entryId) ?? []), s]);
   const setsOf = new Map<string, HistorySet[]>();
-  for (const s of sets)
-    setsOf.set(s.entryId, [
-      ...(setsOf.get(s.entryId) ?? []),
-      {
+  for (const [entryId, own] of rowsOf)
+    setsOf.set(
+      entryId,
+      pairSides(own).map((s) => ({
         reps: s.reps,
         loadKg: s.loadKg,
         rir: s.rir,
@@ -190,8 +193,8 @@ export async function readTrainingHistory(
         durationS: s.durationS,
         startedAt: s.startedAt?.getTime() ?? null,
         endedAt: s.endedAt?.getTime() ?? null,
-      },
-    ]);
+      })),
+    );
   const work = new Map(
     rows.map((r) => [r.id, (setsOf.get(r.id) ?? []).filter((s) => !s.warmup).length]),
   );
@@ -274,7 +277,12 @@ export async function readWeekWork(
     );
   if (kids.length === 0) return [];
   const sets = await db
-    .select({ entryId: trainingSets.entryId })
+    .select({
+      entryId: trainingSets.entryId,
+      position: trainingSets.position,
+      side: trainingSets.side,
+      warmup: trainingSets.warmup,
+    })
     .from(trainingSets)
     .where(
       and(
@@ -291,9 +299,10 @@ export async function readWeekWork(
   const out = new Map<string, number>();
   for (const k of kids) {
     if (!k.itemId) continue;
-    const n = k.day >= from ? sets.filter((s) => s.entryId === k.id).length : 0;
-    if (n > 0 || sets.some((s) => s.entryId === k.id))
-      out.set(k.itemId, (out.get(k.itemId) ?? 0) + n);
+    // a pair sx · dx counts once (TR-13)
+    const own = pairSides(sets.filter((s) => s.entryId === k.id)).length;
+    const n = k.day >= from ? own : 0;
+    if (n > 0 || own > 0) out.set(k.itemId, (out.get(k.itemId) ?? 0) + n);
   }
   return [...out].map(([exerciseId, n]) => ({ exerciseId, sets: n }));
 }

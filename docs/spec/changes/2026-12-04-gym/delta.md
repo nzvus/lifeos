@@ -91,7 +91,7 @@
   hatched · «n+m»; never red while the week runs, FD-34), the esercizi's tonnage against the last
   time. **The foot**: one-line tiles, − and + round at the ends, icon · number · word in the middle;
   rip and kg on the muscle's colour, pausa and «in posizione» on the tile's; what is asked (RIR, how
-  he feels) takes the «in posizione» tile's place; the key 52 high under them, «Rifai» · «Togli» or
+  he feels) takes the «in posizione» tile's place; the key 52 high under them, «Togli» or
   «Annulla» beside it only while they apply. **The judging rules** (Claude's, 5 Dec; undo: `gym-k.ts`
   `JUDGE`): a serie against its plan (met · one short · more), a pausa against the planned one (±20 %
   · ±40 % · more), a tonnage against the last time (as much · 90 % · less). — Built 5 Dec: kit
@@ -184,7 +184,10 @@
   bout: durata, distanza, velocità, pendenza). Its «Lati» un lato alla volta makes each serie
   two sides (TR-13). A warm-up is a serie marked so, proposed by TR-03.
 - **TR-07** (Z5) as today, but «No «Inizia» with a setup countdown» and «No countdown before a
-  serie» go: between the pausa and the serie runs the setup (TR-62).
+  serie» go: between the pausa and the serie runs the setup (TR-62). «Rifai» goes too (his
+  W-129 (5), 5 Dec: «se voglio rifarla che succede? Non ha senso. Ha senso solo eliminarla oppure
+  modificarla. Oppure aggiungerne un'altra dopo» — it changes Q-120 (a)): a past serie is changed
+  in place with its times kept, or taken («Togli», with «Annulla»); one more is the next serie.
 - **TR-13** (Z4, ATT-164) **One side at a time** [Q-141 (a), Q-350 (a)]: WHEN an esercizio is
   «un lato alla volta» THEN a serie is two rows, sx then dx, one load, at consecutive positions,
   read as one serie by volume, voto, records and the cube (one bar of two halves); the reps of dx

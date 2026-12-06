@@ -11,6 +11,7 @@
  * is left out by every read of what he did.
  */
 import { EQUIPMENT, type Sides } from "../engines/training/equipment";
+import { isPair } from "../engines/training/sides";
 import { and, count, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import type { Db } from "../db/db";
 import {
@@ -24,60 +25,9 @@ import {
 import type { GuideKey } from "../engines/training";
 import type { IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
+import type { CheckedSet } from "./set-input";
 
-export type SetInput = {
-  reps: string;
-  loadKg: string;
-  rir: string;
-  durationS: string;
-  warmup: boolean;
-  /** The load typed is one dumbbell's: the stored load is twice it (03 T-10). */
-  perDumbbell?: boolean;
-};
-export type CheckedSet = {
-  reps: number | null;
-  /** Always the total. */
-  loadKg: string | null;
-  loadEntry: "total" | "per_dumbbell";
-  rir: number | null;
-  durationS: number | null;
-  warmup: boolean;
-};
-export type SetError = "reps" | "loadKg" | "rir" | "durationS" | "empty";
-
-const INT = /^\d+$/;
-const KG = /^\d+([.,]\d{1,2})?$/;
-
-/** Pure: a typed set, or what is wrong with it. A set needs reps or a time. */
-export function checkSet(
-  s: SetInput,
-): { ok: true; set: CheckedSet } | { ok: false; error: SetError } {
-  const t = (x: string) => x.trim();
-  const reps = t(s.reps);
-  const kg = t(s.loadKg).replace(",", ".");
-  const rir = t(s.rir);
-  const dur = t(s.durationS);
-  if (reps !== "" && (!INT.test(reps) || Number(reps) > 200))
-    return { ok: false, error: "reps" };
-  if (kg !== "" && (!KG.test(kg) || Number(kg) > 1000))
-    return { ok: false, error: "loadKg" };
-  if (rir !== "" && (!INT.test(rir) || Number(rir) > 10))
-    return { ok: false, error: "rir" };
-  if (dur !== "" && (!INT.test(dur) || Number(dur) > 36000))
-    return { ok: false, error: "durationS" };
-  if (reps === "" && dur === "") return { ok: false, error: "empty" };
-  return {
-    ok: true,
-    set: {
-      reps: reps === "" ? null : Number(reps),
-      loadKg: kg === "" ? null : s.perDumbbell ? String(Number(kg) * 2) : kg,
-      loadEntry: s.perDumbbell && kg !== "" ? "per_dumbbell" : "total",
-      rir: rir === "" ? null : Number(rir),
-      durationS: dur === "" ? null : Number(dur),
-      warmup: s.warmup,
-    },
-  };
-}
+export * from "./set-input";
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
@@ -197,7 +147,45 @@ export async function addExercise(
   });
 }
 
-/** Saves a ticked set at its position (replacing what was there); false if not this owner's. */
+/** Is the row at `position` the sx of a pair (TR-13)? Then its dx is the next row. */
+async function hasTwin(db: Db | Tx, owner: Owner, entryId: string, position: number) {
+  const rows = await db
+    .select({
+      position: trainingSets.position,
+      side: trainingSets.side,
+      warmup: trainingSets.warmup,
+    })
+    .from(trainingSets)
+    .where(
+      and(
+        ownedBy(trainingSets, owner),
+        eq(trainingSets.entryId, entryId),
+        inArray(trainingSets.position, [position, position + 1]),
+      ),
+    );
+  const a = rows.find((r) => r.position === position);
+  return (
+    !!a &&
+    isPair(
+      a,
+      rows.find((r) => r.position === position + 1),
+    )
+  );
+}
+const at2 = (entryId: string, position: number, twin: boolean) =>
+  and(
+    eq(trainingSets.entryId, entryId),
+    twin
+      ? inArray(trainingSets.position, [position, position + 1])
+      : eq(trainingSets.position, position),
+  );
+
+/**
+ * Saves a ticked set at its position (replacing what was there); false if not this owner's.
+ * With `sides` (TR-13, one side at a time): two rows, sx then dx at the next position, each
+ * its own clock — sx from the start to `leftEnd`, dx from `rightStart` to `at` —, the same
+ * numbers on both. Times out of order: one row, as a serie of both sides.
+ */
 export async function saveSet(
   db: Db,
   owner: Owner,
@@ -205,10 +193,17 @@ export async function saveSet(
   position: number,
   set: CheckedSet,
   at: Date,
-  opts: { startedAt?: Date | null } = {},
+  opts: { startedAt?: Date | null; sides?: { leftEnd: Date; rightStart: Date } } = {},
 ): Promise<boolean> {
   const x = await liveEntry(db, owner, exerciseEntryId, "session_exercise");
   if (!x || position < 0 || position > 99) return false;
+  const two = opts.sides;
+  const paired =
+    !!two &&
+    position < 99 &&
+    (!opts.startedAt || opts.startedAt < two.leftEnd) &&
+    two.leftEnd <= two.rightStart &&
+    two.rightStart < at;
   // A start is kept only when it is before the end and within two hours of it.
   const startedAt =
     opts.startedAt &&
@@ -226,21 +221,48 @@ export async function saveSet(
     startedAt,
     endedAt: at,
     done: true,
+    side: null as "left" | "right" | null,
   };
-  await db
-    .insert(trainingSets)
-    .values({ userId: owner.id, entryId: exerciseEntryId, position, ...row })
-    .onConflictDoUpdate({
-      target: [trainingSets.entryId, trainingSets.position],
-      set: row,
-    });
+  const rows = paired
+    ? [
+        { ...row, endedAt: two.leftEnd, side: "left" as const },
+        { ...row, startedAt: two.rightStart, side: "right" as const },
+      ]
+    : [row];
+  await db.transaction(async (tx) => {
+    // a serie saved again as one row leaves no dx behind
+    if (!paired && (await hasTwin(tx, owner, exerciseEntryId, position)))
+      await tx
+        .delete(trainingSets)
+        .where(
+          and(
+            ownedBy(trainingSets, owner),
+            eq(trainingSets.entryId, exerciseEntryId),
+            eq(trainingSets.position, position + 1),
+          ),
+        );
+    for (const [i, r] of rows.entries())
+      await tx
+        .insert(trainingSets)
+        .values({
+          userId: owner.id,
+          entryId: exerciseEntryId,
+          position: position + i,
+          ...r,
+        })
+        .onConflictDoUpdate({
+          target: [trainingSets.entryId, trainingSets.position],
+          set: r,
+        });
+  });
   return true;
 }
 
 /**
  * Changes a saved set's numbers where it is (ACT-13, PAT-13): its reps, load, RIR, seconds —
  * never its times, so the rests around it stay as measured (TR-06; `saveSet` stamps «now»).
- * False if this owner has no such set in a live exercise.
+ * A pair's two rows take the same numbers (TR-13). False if this owner has no such set in a
+ * live exercise.
  */
 export async function changeSet(
   db: Db,
@@ -251,6 +273,7 @@ export async function changeSet(
 ): Promise<boolean> {
   const x = await liveEntry(db, owner, exerciseEntryId, "session_exercise");
   if (!x) return false;
+  const twin = await hasTwin(db, owner, exerciseEntryId, position);
   const changed = await db
     .update(trainingSets)
     .set({
@@ -261,33 +284,22 @@ export async function changeSet(
       durationS: set.durationS,
       warmup: set.warmup,
     })
-    .where(
-      and(
-        ownedBy(trainingSets, owner),
-        eq(trainingSets.entryId, exerciseEntryId),
-        eq(trainingSets.position, position),
-      ),
-    )
+    .where(and(ownedBy(trainingSets, owner), at2(exerciseEntryId, position, twin)))
     .returning({ id: trainingSets.id });
   return changed.length > 0;
 }
 
-/** Takes a set out; false if there was none of this owner's. */
+/** Takes a set out, a pair's two rows together (TR-13); false if there was none of this owner's. */
 export async function removeSet(
   db: Db,
   owner: Owner,
   exerciseEntryId: string,
   position: number,
 ): Promise<boolean> {
+  const twin = await hasTwin(db, owner, exerciseEntryId, position);
   const gone = await db
     .delete(trainingSets)
-    .where(
-      and(
-        ownedBy(trainingSets, owner),
-        eq(trainingSets.entryId, exerciseEntryId),
-        eq(trainingSets.position, position),
-      ),
-    )
+    .where(and(ownedBy(trainingSets, owner), at2(exerciseEntryId, position, twin)))
     .returning({ id: trainingSets.id });
   return gone.length > 0;
 }

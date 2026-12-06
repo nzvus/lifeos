@@ -168,3 +168,46 @@ W-129). **Built:** the held chip is a key that shuts its row (`LiveChips` `held.
 shortens before the row scrolls. **Changes:** Q-364 (a)'s «Salta» (his later words). **Seen** (`held2.mjs`): at 360 both
 rows 328 of 328 px, no scroll; the chip tapped shuts the row; «Togli» and «Annulla» as before; at 320 an esercizio not
 begun scrolls by 29 px (the chip kept at 72 px, else its name is three letters). `held-round2.png`.
+
+## Round 9 — TR-13's two rows sx · dx and their reads, 6 Dec
+**His word:** a bare «yc» in a new chat, no question open = the order's next step (handoff: «Next on the gym: TR-13's
+two rows sx · dx»). **Decided step** (TR-13, Q-350 (a): «two rows sx then dx, read as one serie, each its own clock,
+no migration»); read: TR-13, tasks 1 and 3, W-129 whole, `core/training/write.ts`, `read.ts`, `history.ts`, `log.ts`,
+`core/day/timeline.ts` 158, `energy/read.ts` 250, `Gym.tsx` `tick`, `taken`, `tickNow`, `use-poi.ts` `take`.
+**Counted:** his export of 5 Dec has 1.818 serie, 0 with a side (the delta's «0 of 1.236» was an older export): no
+stored serie changes its reading.
+**Built — the write:** the second tap saves the serie as two rows in one transaction (`saveSet` `sides`): sx at its
+position from the serie's start to the first tap, dx at the next from the change's end to the second tap, the same
+numbers on both; times out of order save one row as before. A change in place and «Togli» reach both rows
+(`changeSet`, `removeSet`); a serie saved again as one row leaves no dx behind; «Annulla» of a «Togli» saves the pair
+again with its two clocks (`DoneSet.sides`). **The reads:** one pure fold, `core/engines/training/sides.ts`
+`pairSides` — sx then dx at consecutive positions, the same kind → one serie at sx's position, from sx's start to
+dx's end, no side —, at every read of what he did: the day and the gym (`timeline.ts`), his last time (`readHistory`),
+the trend's and the voto's history (`readTrainingHistory`), the week's count (`readWeekWork`), the log and the
+records (`readExerciseLog`). A new serie's position goes past a pair's dx (`nextPosition`).
+**Claude's picks** (BACKLOG «Decided by Claude»): a pair's reps (or seconds) are the lower of the two sides — what
+both reached; the RIR is dx's, said after the pair; the day's energy reads the two rows as they are (each side's reps
+and time are work done); the export keeps the two rows.
+**Seen** (local Pull, Reverse peck deck set to «Un lato alla volta», 360 × 649,
+`LIFEOS/review/2026-12-06/sides/pair.mjs`): Via → «Serie fatta · lato 1» → tap → «Via · cambia lato» → «Serie fatta ·
+lato 2» → tap → the pausa; stored: position 0 `left` 12 × 25 kg, position 1 `right` 12 × 25 kg, two clocks; after a
+reload one bar done, the chip 1 of 3, «Serie 2» next (`pair-reload.png`). Test rows deleted, «Lati» put back.
+**Not built (a look, drawn first):** the cube's bar of two halves; dx's reps asked when they differ from sx (the
+core keeps each side's own numbers on the serie, `sides`). **Named, not fixed:** a side shorter than the setup's
+seconds is stored a second long (the end is his tap less the setup, TR-62); a reload between the two sides still
+shows «lato 1» and then saves one row.
+
+## Round 10 — «Rifai» out (W-129 (5)), 6 Dec
+**His words** (5 Dec, gym notes): «E come funziona se voglio solo modificare i suoi valori senza rifarla? / O se
+voglio rifarla che succede? Non ha senso / Ha senso solo eliminarla oppure modificarla. Oppure aggiungerne un altra
+dopo». **Decided step** (his words; changes Q-120 (a), TR-07 in the delta). **Coverage, counted first:** «Rifai» did
+one thing — a done serie back «to do» in its place, its numbers and times saved again when done; each part has its
+door: the numbers change in place on the lit serie (− / +, ACT-13), the serie goes with «Togli» («Annulla» puts it
+back), one more is the key itself (seen: with 3 of 3 done the key says «Serie 4»). **Places:** the foot's verbs
+under the key on a lit done serie. Removes: the «Rifai» key, the serie dashed «to do» in its place (`liveCube`
+`redo`), the word. Keeps: «Togli», «Annulla» while a serie runs, the bar's tap that lights a serie (W-129 (4)).
+**Built:** `gym-keys.ts` `gymVerbs` (a lit serie: only «Togli»), `Gym.tsx` (no `redo`; `tick` is the new serie's
+only), `gym-control.ts` `liveCube`; `write.ts`' typed-serie check moved to `set-input.ts` (the 800-line limit).
+**Seen** (local Pull, Preacher curl, 360 × 649, `LIFEOS/review/2026-12-06/sides/lit.mjs`): a done bar tapped → «Fatto ·
+10:11» and «Togli», nothing else; before the tap the key says «Serie 4». The two-sides serie run again after it: two
+rows stored, as in round 9.

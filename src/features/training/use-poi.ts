@@ -52,6 +52,7 @@ export function usePoi(p: {
       p.actions.tick(e.entryId, d.position, asInput(d), {
         startedAt: d.startedAt ?? null,
         endedAt: d.endedAt,
+        sides: d.sides ?? null,
       }),
     );
     return true;

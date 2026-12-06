@@ -8,4 +8,6 @@
 3. [ ] The screen (step 3) after his directions (W-101) and a usability study; TR-62's clock and
    TR-13's sides built with it. Stop B: his rehearsal on his phone.
    Built 5 Dec night (round 6): TR-13's gesture — the side follows his taps (`sideStage`, `Gym.tsx` `tick`); still to build: two rows sx · dx and their reads.
+   Built 6 Dec (round 10): «Rifai» out (W-129 (5); TR-07 in the delta).
+   Built 6 Dec (round 9): TR-13's two rows and their reads (`saveSet` `sides`, `pairSides`; tests cite TR-13); still to draw: the bar of two halves, dx's reps when they differ.
    Built 6 Dec (round 7): W-129's defects (1), (3), (4), (8), (17) in part; an esercizio taken off: Q-417.

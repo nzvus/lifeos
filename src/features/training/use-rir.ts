@@ -57,7 +57,6 @@ export function shownCube(c: {
   at: number;
   x: GymExercise | undefined;
   warmToDo: readonly { reps: number; loadKg: string }[];
-  redo: number | null;
   keyed: Shown | null;
 }): CubeData {
   const saved = c.exercises.reduce(
@@ -65,13 +64,7 @@ export function shownCube(c: {
       c.flying(e).length ? withShown(cube, i, e, c.flying(e), null) : cube,
     c.cube,
   );
-  return withShown(
-    liveCube(saved, c.at, c.x, c.warmToDo, c.redo),
-    c.at,
-    c.x,
-    [],
-    c.keyed,
-  );
+  return withShown(liveCube(saved, c.at, c.x, c.warmToDo), c.at, c.x, [], c.keyed);
 }
 
 /** A serie tapped done, as the page will read it back: for what is asked of it meanwhile. */

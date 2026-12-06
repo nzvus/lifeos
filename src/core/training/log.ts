@@ -7,6 +7,7 @@ import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { entries, trainingSets } from "../db/schema";
 import { e1rm } from "../engines/training/sets";
+import { pairSides } from "../engines/training/sides";
 import type { IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
 
@@ -64,6 +65,8 @@ export async function readExerciseLog(
   const sets = await db
     .select({
       entryId: trainingSets.entryId,
+      position: trainingSets.position,
+      side: trainingSets.side,
       reps: trainingSets.reps,
       loadKg: trainingSets.loadKg,
       rir: trainingSets.rir,
@@ -91,7 +94,10 @@ export async function readExerciseLog(
     : [];
   const routineOf = new Map(parents.map((p) => [p.id, p.itemId]));
   const by = new Map<string, LoggedSet[]>();
-  for (const s of sets)
+  // a pair sx · dx is one serie: a record is what both sides reached (TR-13)
+  const rowsOf = new Map<string, typeof sets>();
+  for (const s of sets) rowsOf.set(s.entryId, [...(rowsOf.get(s.entryId) ?? []), s]);
+  for (const s of [...rowsOf.values()].flatMap((own) => pairSides(own)))
     if (!s.warmup)
       by.set(s.entryId, [
         ...(by.get(s.entryId) ?? []),

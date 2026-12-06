@@ -16,6 +16,7 @@ import {
 } from "../db/schema";
 import {
   equipmentOf,
+  pairSides,
   sidesOf,
   type Equipment,
   type LastSet,
@@ -295,16 +296,15 @@ export async function readHistory(
       ),
     )
     .orderBy(trainingSets.position);
+  // a pair sx · dx is one serie of his last time (TR-13)
   const of = (entryId: string): LastSet[] =>
-    sets
-      .filter((s) => s.entryId === entryId)
-      .map((s) => ({
-        reps: s.reps,
-        loadKg: s.loadKg,
-        durationS: s.durationS,
-        warmup: s.warmup,
-        rir: s.rir,
-      }));
+    pairSides(sets.filter((s) => s.entryId === entryId)).map((s) => ({
+      reps: s.reps,
+      loadKg: s.loadKg,
+      durationS: s.durationS,
+      warmup: s.warmup,
+      rir: s.rir,
+    }));
   for (const [exercise, [last, before]] of pick)
     out.set(exercise, {
       last: of(last!.id),
