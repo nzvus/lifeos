@@ -596,6 +596,14 @@ describe("TR-13 one side at a time, on the database", () => {
     const read = (await readEntry(db, a, sessionId))!.children[0]!.sets.at(-1)!;
     expect(read.reps).toBe(9);
     expect(read.sides?.map((x) => x.reps)).toEqual([11, 9]);
+    // its RIR said after the pair: each side keeps its own reps
+    await changeSet(db, a, entryId, 10, set(9, 1));
+    expect(
+      (await rows()).filter((r) => r.position >= 10).map((r) => [r.reps, r.rir]),
+    ).toEqual([
+      [11, 1],
+      [9, 1],
+    ]);
     // a count that is no whole number of 1–999 is not written
     await saveSet(db, a, entryId, 12, set(8), t(1100), {
       startedAt: t(1000),

@@ -276,3 +276,6 @@ for the pair to be done — and a done pair's − / + still change both rows to 
 side of a done pair changed in place); (3) «Annulla» is not offered in the change, only while a side runs: named;
 (4) the chip's dot and the voto read the lower side (round 9); (5) the two fixes above.
 **His word, 6 Dec:** «yc» on Q-420 → (a), the reps tile follows the side.
+**Found after his word, fixed in the same PR:** a pair's RIR or load changed in place wrote the pair's read reps (the
+lower side) on both rows — 10 · 8 became 8 · 8 at the first «+» of the RIR. `changeSet` now leaves a count that is
+still what the pair reads (`hasTwin` gives it); a DB test cites it. A reps change on a lit pair still sets both sides.

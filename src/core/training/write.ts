@@ -154,6 +154,8 @@ async function hasTwin(db: Db | Tx, owner: Owner, entryId: string, position: num
       position: trainingSets.position,
       side: trainingSets.side,
       warmup: trainingSets.warmup,
+      reps: trainingSets.reps,
+      durationS: trainingSets.durationS,
     })
     .from(trainingSets)
     .where(
@@ -164,13 +166,13 @@ async function hasTwin(db: Db | Tx, owner: Owner, entryId: string, position: num
       ),
     );
   const a = rows.find((r) => r.position === position);
-  return (
-    !!a &&
-    isPair(
-      a,
-      rows.find((r) => r.position === position + 1),
-    )
-  );
+  const b = rows.find((r) => r.position === position + 1);
+  // a pair, as it reads: what both sides reached (`pairSides`)
+  const low = (x: number | null, y: number | null) =>
+    x !== null && y !== null ? Math.min(x, y) : (x ?? y);
+  return !!a && !!b && isPair(a, b)
+    ? { reps: low(a.reps, b.reps), durationS: low(a.durationS, b.durationS) }
+    : null;
 }
 const at2 = (entryId: string, position: number, twin: boolean) =>
   and(
@@ -279,8 +281,8 @@ export async function saveSet(
 /**
  * Changes a saved set's numbers where it is (ACT-13, PAT-13): its reps, load, RIR, seconds —
  * never its times, so the rests around it stay as measured (TR-06; `saveSet` stamps «now»).
- * A pair's two rows take the same numbers (TR-13). False if this owner has no such set in a
- * live exercise.
+ * A pair's two rows take the same numbers (TR-13) — but a count left as the pair reads (its RIR
+ * or load changed) keeps each side's own. False if this owner has no such set in a live exercise.
  */
 export async function changeSet(
   db: Db,
@@ -295,14 +297,14 @@ export async function changeSet(
   const changed = await db
     .update(trainingSets)
     .set({
-      reps: set.reps,
+      ...(twin && twin.reps === set.reps ? {} : { reps: set.reps }),
       loadKg: set.loadKg,
       loadEntry: set.loadEntry,
       rir: set.rir,
-      durationS: set.durationS,
+      ...(twin && twin.durationS === set.durationS ? {} : { durationS: set.durationS }),
       warmup: set.warmup,
     })
-    .where(and(ownedBy(trainingSets, owner), at2(exerciseEntryId, position, twin)))
+    .where(and(ownedBy(trainingSets, owner), at2(exerciseEntryId, position, !!twin)))
     .returning({ id: trainingSets.id });
   return changed.length > 0;
 }
@@ -317,7 +319,7 @@ export async function removeSet(
   const twin = await hasTwin(db, owner, exerciseEntryId, position);
   const gone = await db
     .delete(trainingSets)
-    .where(and(ownedBy(trainingSets, owner), at2(exerciseEntryId, position, twin)))
+    .where(and(ownedBy(trainingSets, owner), at2(exerciseEntryId, position, !!twin)))
     .returning({ id: trainingSets.id });
   return gone.length > 0;
 }
