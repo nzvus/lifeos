@@ -273,7 +273,16 @@ export async function readSessionViews(
     out.set(s.id, {
       score: drawnAsScheda(s) ? null : (box ?? null),
       cube: sessionCube(s, history, muscles, weeks.get(s.day)!, s.day, proposed),
-      serie: serieOf(s, history, byId, rack, advise),
+      serie: serieOf(
+        s,
+        history,
+        byId,
+        rack,
+        advise,
+        // a finished one's charts as the gym draws them: its esercizi's sessions with this one,
+        // each judged (`readExerciseJudged`'s way, one read of its own esercizi)
+        s.status === "done" ? await judgedWith(db, owner, s, byId, rack, weights) : null,
+      ),
       pauses: pausesOf(timing),
       // its scheda's sessions over time, from the same read (Q-182 (a))
       minutes: drawnAsScheda(s) ? Math.round(secondsLeft(todo, timing) / 60) : null,
@@ -288,12 +297,34 @@ export async function readSessionViews(
 }
 
 /** Each esercizio's serie by its cube part's key (`session-cube.ts`), with its load's step. */
+/** A sessione's esercizi over time with it, each session judged: the gym card's time chart. */
+async function judgedWith(
+  db: Db,
+  owner: Owner,
+  s: DayItem & { day: string },
+  byId: ReadonlyMap<string, Awaited<ReturnType<typeof readExercises>>[number]>,
+  rack: Rack | null,
+  weights: WeightBook,
+) {
+  const ids = s.children.flatMap((c) => (c.item ? [c.item.id] : []));
+  const h = await readTrainingHistory(db, owner, ids, null, addDays(s.day as IsoDate, 1));
+  return {
+    history: h,
+    voti: exerciseVoti(
+      h.byExercise,
+      adviser(byId, learnTiming(h.sessions), rack),
+      weights,
+    ),
+  };
+}
+
 function serieOf(
   s: DayItem,
   history: TrainingHistory,
   byId: ReadonlyMap<string, Awaited<ReturnType<typeof readExercises>>[number]>,
   rack: Rack | null,
   advise: ReturnType<typeof adviser>,
+  judged: Awaited<ReturnType<typeof judgedWith>> | null,
 ): Record<string, SeriePart> {
   const done = doneSetsOf(s.children);
   return Object.fromEntries(
@@ -319,14 +350,18 @@ function serieOf(
           },
           unilateral: e?.unilateral ?? false,
           skipped: c.status === "skipped",
-          // its time chart as the gym's card draws it; the voto's line needs the esercizio's
-          // judged sessions, a read the day does not make (named in Round 15)
+          // its time chart as the gym's card draws it: with this sessione, each voto
           trend: exerciseTrend(
-            h.map((x) => {
+            (judged?.history.byExercise.get(id) ?? h).map((x) => {
               const sets = x.sets.filter((t) => !t.warmup);
               return { day: x.day, sessionId: x.sessionId, sets, best: bestE1rm(sets) };
             }),
-            new Map(),
+            new Map(
+              (judged?.voti.get(id) ?? []).map((x) => [
+                x.sessionId,
+                x.score.value ?? null,
+              ]),
+            ),
           ),
           restS: a.afterPairS ?? a.restS,
           stepKg: step / (perDb ? 2 : 1),

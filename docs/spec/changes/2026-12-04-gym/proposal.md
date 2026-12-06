@@ -367,3 +367,8 @@ every cut line; (3) no «Togli» (its «Annulla» first, W-130) and no «Salvato
 (4) the scheda's Volume · Voto chart under the cube is gone from the box — its sessions are in the card's second
 view; (5) the local database broke when the dev server was stopped (PGlite «could not locate a valid checkpoint»)
 and was rebuilt from his 6 Dec export: the earlier local test rows are gone (they were to be deleted).
+**His word, 6 Dec:** «yc» on Q-422 → (a). Built with it, as the critic named: the voto line in the day's chart
+(`judgedWith`: the sessione's esercizi over time with it, judged); the legend's keys a third each, the word «…» and
+rolling (`LiveKeys` `.w`, kit.css `.k-livekeys3`; the gym's legend too). His remark with it: «i chip non sono
+spaziati bene dal grafico» — the box drew the ground as `k-stack` (2 px); now the gym's `.k-liveground` (6 px,
+measured at 390 · 360 · 320); the ground keeps the box's inner padding as every instrument (rule 07).

@@ -399,12 +399,12 @@ export function LiveKeys({
               onClick={() => setOpen((o) => (o === k ? null : k))}
             >
               {marks[k]}
-              {words[k]}
+              <span className="w">{words[k]}</span>
             </button>
           ) : (
             <span key={k}>
               {marks[k]}
-              {words[k]}
+              <span className="w">{words[k]}</span>
             </span>
           ),
         )}

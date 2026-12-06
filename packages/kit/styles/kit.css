@@ -13457,8 +13457,17 @@ button.k-ring-sq > .k-num {
 .k-livekeys3 {
   display: grid;
   flex: none;
-  grid-template-columns: repeat(3, 1fr);
+  /* each key a third, never wider: a word that does not fit ends «…» and rolls (RollText) */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
+}
+.k-livekeys3 > * {
+  min-width: 0;
+}
+.k-livekeys3 .w {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .k-livekeys3 > span,
 .k-livekeys3 > button {

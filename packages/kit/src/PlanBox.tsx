@@ -690,7 +690,7 @@ export function PlanBox({
                   {...(x.live ? { live: x.live } : {})}
                 />
               ) : "ground" in x ? (
-                <div key={x.key} className="k-stack g2">
+                <div key={x.key} className="k-liveground">
                   <LiveChips {...x.ground.chips} />
                   <LiveCard {...x.ground.card} />
                   {x.ground.steps && <LiveSteps {...x.ground.steps}>{null}</LiveSteps>}
