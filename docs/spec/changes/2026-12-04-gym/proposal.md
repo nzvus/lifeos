@@ -244,4 +244,5 @@ round 9, unchanged; (5) the day's and the Elenco's cube («Le serie», columns 3
 column, no halves — they would be 1–2 px each: named, not drawn. **Q-419** (BACKLOG).
 **Not in this round, drawn next:** how dx's reps are said when they differ (a lit done pair's reps tile shows the
 lower of the two and its − / + reach both rows).
-
+**His word, 6 Dec:** «yc» on Q-419 → (a) «Due metà». The gallery's «dal-vivo» has a pair whose sides differ and one
+between its two taps (two photos rewritten, the other sections equal; the whole suite 18 of 18).
