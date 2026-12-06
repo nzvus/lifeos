@@ -200,7 +200,10 @@
   kit `LiveBar` `halves`, `gym-k.ts` `halvesOf` (tests cite TR-13). **dx's reps** [Q-420 (a), his
   «yc» 6 Dec]: the reps tile follows the side — sx's until the first tap, dx's after it, starting
   from the same number; each side's count is written on its own row. — Built 6 Dec: `Gym.tsx`
-  `firstCount`, `saveSet` `left` · `right`.
+  `firstCount`, `saveSet` `left` · `right`. **A done pair lit** [Q-421 (a), his «yc» 6 Dec]: its
+  reps are two tiles, sx then dx, each side changed by itself and saved at each tap, the times
+  kept; the load and the RIR one for the pair. — Built 6 Dec: `core/training/side.ts`
+  `changeSide`, `gym-tiles.ts` `usePairSteps`.
 - **TR-21** (Z5) **e1RM** = load × (1 + reps / 30) (Epley), 1–12 reps; RIR **not** added.
   Corpo libero [Q-348 (a)]: WHEN the esercizio lifts the whole body (attrezzo sbarra or
   parallele) THEN the load is his nearest weigh-in + the zavorra; ELSE (a part moved: the leg

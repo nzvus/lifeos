@@ -306,4 +306,4 @@ with equal sides now takes two taps to change both: the price of (a); (3) a chan
 toast — nor has the one tile today (`put`): W-130's review; (4) a serie of a one-side esercizio stored as one row
 (before 6 Dec, or with times out of order) keeps one tile; (5) the tiles do not stand under their halves (the lit
 bar may be anywhere in the row): the order is the link.
-
+**His word, 6 Dec:** «yc» on Q-421 → (a), two reps tiles sx · dx on a lit pair.
