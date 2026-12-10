@@ -32,7 +32,13 @@ export type VariantTile = {
    * Held, a number of its own is typed in place of a rename (a confezione's price, his Q-52 (a);
    * W-40: its tile left the facts row for this chip).
    */
-  edit?: { value: number; label: string; save: (n: number) => Promise<string | null> };
+  edit?: {
+    value: number;
+    label: string;
+    /** Decimals its field opens with (a price: 2). */
+    digits?: number;
+    save: (n: number) => Promise<string | null>;
+  };
   /** Its barcode (a confezione's, FD-03): the box's band shows it when this one is picked. */
   code?: string;
 };

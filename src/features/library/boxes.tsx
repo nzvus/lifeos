@@ -545,6 +545,7 @@ export function FoodPlanBox({
             ? {
                 edit: {
                   value: k.cents ? k.cents / 100 : 0,
+                  digits: 2,
                   label: W.facts.packPrice(k.name),
                   save: (n: number) => onPackPrice(k.id, n),
                 },
