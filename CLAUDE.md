@@ -58,7 +58,8 @@ then code quality, then speed — never speed first.
 - **One PR per change** (a ROADMAP «Now» phase or one `changes/<id>`), the session's draft (rule 6):
   while it is open, the next slices go in it (its state checked in its own call before each push); split only a data
   migration that must merge after its code. Where «small steps» and «few PRs» pull apart, few PRs
-  wins (Q-22 (a)).
+  wins (Q-22 (a)). A round drawn and its build go in that draft: his «yc» on a round is not «merge
+  now» — one merge at the session's end, or when he asks (the gym's retro: 6 PRs on 10 Dec).
 - **`ap`** (and «procedi senza di me», «devo andare") = the `/autopilot` skill, never stopping,
   inside the approved spec and plan (PROD-39); a new pattern, model, word or costly choice is a
   Q-nn (rule 1).

@@ -430,6 +430,11 @@ def check_orca(root, files):
             for i, slice_ in task_slices(tasks):
                 if slice_.startswith("[x]") and "Places:" not in slice_:
                     yield (WARN, f"{rel}/tasks.md", i, "a done slice without «Places:» (change skill, Apply)")
+        # A round logged under an open slice hides the slices no one built (the gym's retro, 10 Dec).
+        if tasks.exists():
+            for i, slice_ in task_slices(tasks):
+                if slice_.startswith("[ ]") and len(re.findall(r"\b(?:Built|Drawn) \d", slice_)) >= 3:
+                    yield (WARN, f"{rel}/tasks.md", i, "an open slice holds three rounds' notes: a round is its own slice, ticked in its build's commit (change skill, Apply)")
     # «yc» takes a question shown with its pick unless git cannot undo it (CLAUDE.md rule 1, 29 Nov).
     backlog = changes / "BACKLOG.md"
     if backlog.exists():
