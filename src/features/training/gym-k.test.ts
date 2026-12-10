@@ -8,6 +8,7 @@ import {
   serieBars,
   serieJudged,
   sessionView,
+  stepSide,
   tonJudged,
 } from "./gym-k";
 
@@ -223,6 +224,20 @@ describe("gym round K data (PAT-63, W-108 (6))", () => {
     ]);
     // an esercizio of both sides together: no halves
     expect(serieBars(part, { work: 90, warm: 60 }).every((b) => !b.halves)).toBe(true);
+  });
+
+  it("a count's tile knows its side: sx to his first tap, dx from the change on; a lit pair sx then dx (Q-434 (a), TR-13, W-129 (27))", () => {
+    // the serie of now on an esercizio a side at a time, by `sideStage`
+    expect(stepSide("reps", false, null)).toBe("sx");
+    expect(stepSide("reps", false, 1)).toBe("sx");
+    expect(stepSide("reps", false, 0)).toBe("dx");
+    expect(stepSide("dur", false, 2)).toBe("dx");
+    // a done pair lit: its two tiles, in the bar's order
+    expect(stepSide("reps", true, undefined)).toBe("sx");
+    expect(stepSide("repsDx", true, undefined)).toBe("dx");
+    // both sides together, and every other number: no side
+    expect(stepSide("reps", false, undefined)).toBeNull();
+    expect(stepSide("kg", true, 2)).toBeNull();
   });
 
   it("the change of esercizio is a pausa too: a block before the first serie, measured or to do (PAT-63; W-129 (8))", () => {

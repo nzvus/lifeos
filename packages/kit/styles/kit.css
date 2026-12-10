@@ -13629,6 +13629,32 @@ button.k-ring-sq > .k-num {
 .k-livestep.part > .k-step {
   background: color-mix(in srgb, var(--mu, var(--muted)) 22%, var(--paper));
 }
+/* one side at a time (TR-13, Q-434 (a)): a count's tile is lit on its side's half, as the bar's
+   two halves — the first side left, the second right */
+.k-livestep.sx > .k-step {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--mu, var(--muted)) 50%, var(--paper)) 0 calc(50% - 1px),
+    var(--paper) calc(50% - 1px) calc(50% + 1px),
+    color-mix(in srgb, var(--mu, var(--muted)) 12%, var(--paper)) calc(50% + 1px)
+  );
+}
+.k-livestep.dx > .k-step {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--mu, var(--muted)) 12%, var(--paper)) 0 calc(50% - 1px),
+    var(--paper) calc(50% - 1px) calc(50% + 1px),
+    color-mix(in srgb, var(--mu, var(--muted)) 50%, var(--paper)) calc(50% + 1px)
+  );
+}
+/* − and + one colour on both halves, so the lit half never reads as a pressed key */
+.k-livestep:is(.sx, .dx) > .k-step > .k-stepend {
+  background: color-mix(
+    in srgb,
+    var(--ink) 9%,
+    color-mix(in srgb, var(--mu, var(--muted)) 22%, var(--paper))
+  );
+}
 .k-livestep > .k-step > .k-stepend {
   width: 36px;
   height: 36px;

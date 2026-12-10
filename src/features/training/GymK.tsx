@@ -25,7 +25,7 @@ import { add } from "@/i18n/add";
 import { training } from "@/i18n/training";
 import { trendData } from "./exercise-trend";
 import { liveAdvice } from "./gym-control";
-import { serieBars, sessionView } from "./gym-k";
+import { serieBars, sessionView, stepSide } from "./gym-k";
 import type { GymExercise } from "./gym-types";
 
 const W = training.gym;
@@ -183,18 +183,26 @@ export function footSteps(
   times: readonly DockStepTile[],
   /** What is asked (RIR, how he feels): already with its icon and «cos'è» (W-116). */
   asked: readonly LiveStep[] = [],
+  /** One side at a time, the serie of now: its stage (`sideStage`); undefined on any other. */
+  stage?: 0 | 1 | 2 | null,
 ): LiveStep[] {
+  const pair = serie.some((t) => t.key.endsWith("Dx"));
   return [
-    ...serie.map((t) => ({
-      ...t,
-      shown: t.shown.replace(/\s(kg|s)$/, ""),
-      icon: ICON[t.key] ?? "refresh",
-      part: true,
-    })),
+    ...serie.map((t) => {
+      const side = stepSide(t.key, pair, stage);
+      return {
+        ...t,
+        shown: t.shown.replace(/\s(kg|s)$/, ""),
+        icon: ICON[t.key] ?? "refresh",
+        part: true,
+        ...(side ? { side } : {}),
+      };
+    }),
     ...times.map((t) => ({ ...t, icon: ICON[t.key] ?? "clock" })),
   ]
     .map((t): LiveStep => {
-      const about = ABOUT[t.key];
+      // a count of one side says so in its «cos'è» (Q-434 (a))
+      const about = "side" in t && ABOUT[t.key] ? "serie:side" : ABOUT[t.key];
       return about ? { ...t, about } : t;
     })
     .concat(asked);

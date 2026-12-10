@@ -13,3 +13,4 @@
    Drawn 6 Dec (round 11): the bar of two halves, three options on the local gym (Q-419 (a), his «yc»: built, #504); dx's reps when they differ drawn 6 Dec (round 12, Q-420 (a), his «yc»: built, #505); one side of a done pair changed in place drawn 6 Dec (round 13, Q-421 (a), his «yc»: built, #506).
    Built 6 Dec (round 7): W-129's defects (1), (3), (4), (8), (17) in part; an esercizio taken off: Q-417.
    Drawn and built 10 Dec (round 18): the advice of now above the key (Q-433 (b), W-129 (30)); still open: (27)'s sign, (24) the one look.
+   Drawn 10 Dec (round 19): (27)'s sign on the count's tile, four looks; Q-434 (a), his «yc»: built (the tile lit on its side's half, kit.css; `stepSide`, kit `LiveStep` `side`); still open: (24) the one look.

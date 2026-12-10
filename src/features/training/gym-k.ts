@@ -315,3 +315,17 @@ export function restPlan<E extends { done: readonly { restBeforeS: number | null
     ...(changed ? { change: t.transitionS, first } : {}),
   };
 }
+
+/** The side a count's tile is of (TR-13, W-129 (27)): a done pair lit — sx then dx; the serie of
+ * now on an esercizio a side at a time — sx to his first tap, dx from the change on. */
+export function stepSide(
+  key: string,
+  pair: boolean,
+  stage: 0 | 1 | 2 | null | undefined,
+): "sx" | "dx" | null {
+  if (key.endsWith("Dx")) return "dx";
+  if (key !== "reps" && key !== "dur") return null;
+  if (pair) return "sx";
+  if (stage === undefined) return null;
+  return stage === 0 || stage === 2 ? "dx" : "sx";
+}

@@ -64,6 +64,8 @@ function declared(): string[] {
   add("serie", ["reps", "load", "rir"]);
   // the foot's counts (Q-376 (a)): the serie's `warmup` column, and how many serie to do
   add("serie", ["warmups", "count"]);
+  // a count of one side (Q-434 (a)): the serie's `side` column (TR-13)
+  add("serie", ["side"]);
   // the live gym chart's parts (Q-375 (a)): its legend, the trend's lines, the second view's blocks
   add("chart", [
     "done",
