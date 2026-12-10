@@ -75,7 +75,8 @@ export type PlanInstrument = { key: string } & (
 /** A finished activity as the live screen draws it (W-129 (23), his 6 Dec «identici»): the
  * live pieces' own props — the parts' chips, the card, the lit set's tiles. */
 export type LiveGround = {
-  chips: Pick<ComponentProps<typeof LiveChips>, "label" | "chips" | "lit" | "pick">;
+  /** None for a ground of one part (an esercizio's own box, W-129 (24)). */
+  chips?: Pick<ComponentProps<typeof LiveChips>, "label" | "chips" | "lit" | "pick">;
   card: LiveCardData;
   steps?: { label: string; hue?: string | undefined; steps: readonly LiveStep[] };
 };
@@ -691,7 +692,7 @@ export function PlanBox({
                 />
               ) : "ground" in x ? (
                 <div key={x.key} className="k-liveground">
-                  <LiveChips {...x.ground.chips} />
+                  {x.ground.chips && <LiveChips {...x.ground.chips} />}
                   <LiveCard {...x.ground.card} />
                   {x.ground.steps && <LiveSteps {...x.ground.steps}>{null}</LiveSteps>}
                 </div>

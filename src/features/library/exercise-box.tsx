@@ -16,7 +16,6 @@ import {
   type PlanAction,
   SHUT_ROW,
 } from "@lifeos/kit";
-import { useEffect, useState } from "react";
 import { at, planBox } from "@/features/box/plan";
 import type { ExerciseView } from "@/features/objects/use-object-verbs";
 import {
@@ -27,7 +26,8 @@ import {
   training,
 } from "@/i18n/training";
 import { food as foodWords } from "@/i18n/food";
-import { trendData as trendOf } from "@/features/training/exercise-trend";
+import { usePickedView } from "./picked-view";
+import { useReadGround } from "@/features/training/ground";
 import type { LibraryRow } from "./library";
 
 type Exercise = NonNullable<LibraryRow["exercise"]>;
@@ -145,21 +145,14 @@ export function ExercisePlanBox({
   const sessions = (x.sessions ?? []).filter(
     (s, i, all) => s.id && all.findIndex((o) => o.id === s.id) === i,
   );
-  const [open, setOpen] = useState(false);
-  const [picked, setPicked] = useState<string | null>(sessions[0]?.id ?? null);
-  const [view, setView] = useState<ExerciseView | null>(null);
-  // the picked session's voto, read on open (W-10); the last one's is the row's own meanwhile
+  // read when it opens or a session is picked (W-10), its last at first
+  const { open, setOpen, picked, pick, view } = usePickedView<ExerciseView>(onOpen, {
+    first: sessions[0]?.id ?? null,
+    needsPick: true,
+  });
+  // the picked session's voto; the last one's is the row's own meanwhile
   const voto = view?.voto ?? (picked === sessions[0]?.id ? entry.score : undefined);
-  // read when it opens or a session is picked (W-10): once per pick, a late answer dropped
-  useEffect(() => {
-    if (!open || !picked || !onOpen) return;
-    let live = true;
-    void onOpen(picked).then((v) => live && setView(v));
-    return () => {
-      live = false;
-    };
-    // once per open and pick, as the mount of a keyed reader was
-  }, [open, picked]);
+  const ground = useReadGround(view?.ground, entry.title);
   const routines = routineFacts(x.routines);
   // shut: icon, value and voto (his 27 Nov); open: the title alone, the voto in full below
   const { value, score, ...head } = entry;
@@ -196,39 +189,14 @@ export function ExercisePlanBox({
                       ...(s.routine ? { meta: s.routine } : {}),
                     })),
                     on: picked ?? undefined,
-                    onPick: (k: string) => {
-                      setPicked(k);
-                      // never the last pick's cube and voto under this one
-                      setView(null);
-                    },
+                    onPick: pick,
                     label: B.halves.sessions,
                   },
                 },
               ]
             : []),
-          ...(view?.cube
-            ? [
-                {
-                  slot: "cube",
-                  key: "cube:" + (picked ?? ""),
-                  cube: {
-                    ...view.cube,
-                    // the dashed line is his usual (PAT-106, Q-160): its «Di solito» tiles folded in
-                    words: { ...view.cube.words, plan: B.usual.toLowerCase() },
-                    ...(view.trend
-                      ? {
-                          trend: trendOf(view.trend, {
-                            ...entry.of,
-                            fam: entry.fam,
-                            title: entry.title,
-                          }),
-                        }
-                      : {}),
-                  },
-                  ...(view.start ? { start: view.start } : {}),
-                },
-              ]
-            : []),
+          // that sessione as the gym draws it, cut to it (W-129 (24); Q-422 (a))
+          ...(ground ? [{ slot: "cube", key: "ground:" + (picked ?? ""), ground }] : []),
         ],
         ...(set
           ? {

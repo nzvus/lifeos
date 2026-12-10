@@ -695,3 +695,71 @@ from the change on, a lit pair `sx` · `dx`. Playwright whole: 18 passed; galler
 kept, the seam says the tile is one; undo: the three rules in kit.css; (2) **not seen:** an esercizio a tempo a side
 at a time (a test only: `stepSide("dur", …)`), a lit pair on the day's box (no finished local sessione has one; the
 same kit piece), his phone. **Still open of W-129:** (24).
+
+## Round 20 — one look for a sessione and an esercizio: the day and the Elenco, drawn (W-129 (24)), 10 Dec
+**His word:** «yc go on» with no question open — the order's next step (handoff «READ FIRST»: (24) the one look).
+**Step: open** (the cube replaced in two places is a look he has not seen). **Reading list, read:** BACKLOG W-129 whole
+(with W-54, W-34, W-161), Q-422; this proposal Round 15–19; `product.md`, `model.md`, `patterns.md`, `visual.md`,
+`domains/training.md`, design.md, whole; `features/day/serie-fix.ts`, `EntryRow.tsx`, `oggi/day-page.tsx`;
+`session-score.ts` `readSessionViews` · `drawnAsCube` · `drawnAsScheda` · `serieOf`; `GymK.tsx` `gymCard`, `gym-k.ts`
+`liveChips` · `restPlan`; `library/exercise-box.tsx`, `elenco/shelves.tsx` `Routines`, `exercise-view.ts`;
+`box/plan.ts` `HANDS` · `odd`, `engines/view/box.ts`, `orca/attributes.md` ATT-45, ATT-111, ATT-112, ATT-146; kit
+`PlanBox` `LiveGround`, `LiveCard`; `round16/whole.mjs`; memory options-as-css, combined-looks, read-on-open-stamp.
+**Lines it rests on:** his 7 Dec «Uniformare le visualizzazioni delle voci delle sessioni e esercizi nell elenco» and
+«Andrebbe tutto conformato sia nella sessione live, sia nella timeline, sia nell elenco. Sia per esercizi che per
+sessioni»; his 6 Dec «riutilizzare gli stessi elementi grafici… identici» → Q-422 (a) «one look for a sessione, live or
+done»; PAT-30 «One piece per type… a second fails the guard»; PRD-53; design.md 3 («Dropping, replacing or redrawing…
+is a question to him, with options built from the real pieces»).
+**Found** (each place opened, its kit classes listed: `LIFEOS/review/2026-12-10/round20/now.mjs`, `day.mjs`): one
+sessione, five looks — the live gym and the day's fatto box: the gym's pieces; the day's box in corso or just begun:
+the old `Cube` (the gate `i.status === "done"` in `day-page.tsx`); the Elenco's esercizio: the old `Cube` cut to it;
+the Elenco's scheda: its esercizi's names (`words`), no sessione, no voto.
+**Places:** the day's sessione box in corso and just begun; the Elenco's esercizio box; the Elenco's scheda box. The
+live gym and the day's fatto box: not touched. Removes: the `Cube` from those three (its «Per esercizio» cut, the
+tonnage line, the record's line, the names' legend; in an esercizio's box the word «di solito» for the dashed serie),
+`ExerciseView` `cube` · `start` · `trend`. Keeps: an esercizio's sessioni row, voto, values, actions, halves; a
+scheda's row shut.
+**Built as a draft (branch `gym-round20`, the PR a draft until his word):** `day-page.tsx` hands `serie` and `pauses`
+for every drawn sessione; `features/training/ground.ts` `readGround` · `useReadGround` · `groundChips` (the gym's own
+`gymCard`, `liveChips`, `restPlan`, read only; the day's `serie-fix.ts` uses `groundChips`); kit `LiveGround.chips`
+optional (one part: no chips); `exercise-view.ts` returns `ground`; `core/training/log.ts` `readRoutineSessions`,
+`routine-view.ts`, `library/routine-box.tsx` `RoutinePlanBox`, `library/picked-view.ts` `usePickedView` (the read on
+open, one hook for both boxes); `box/plan.ts`: a scheda hands its ground under `exercises` (ATT-45) and its sessioni
+under `uses`; ATT-112 to level 1. Tests cite W-129 (24).
+**Options:** (a) as drawn (Claude's pick: the only one where the three places are one piece, his words whole); (b) a
+scheda's box opens on its next plan; (c) the day only. **Q-435** (BACKLOG).
+**Measured** (`measure.mjs`, 360 and 320, eight boxes: three esercizi, two schede, the day fatto · in corso · just
+begun): no `k-cube` in any; no bar, key or chart outside its card; ground 294 wide at 360 in the Elenco, 266 on the
+day. `whole.mjs` on the day's card, his 9 Dec Push: of Round 16's seven, two are the card's own — the time chart's
+tiles 4 px apart against the card's 6, its three line keys 7 px off the legend's three; the others are the page's
+(«known»). Measured on the live gym: the same, there before this round.
+**Critic (each with what is done):** (1) a scheda's box shows a done sessione, not its next plan — option (b); (2) an
+esercizio's first bar in the Elenco is the change of esercizio of that sessione — kept, the day's same fact; (3) a
+sessione in corso is now changed serie by serie on the day too — kept, the gym's own save; (4) the card's 4 · 6 px and
+the 7 px column — fixed with the build (6 px in the card: a 2 px move on an approved piece, shown first); (5)
+«Allenati» on Corpo is an old row with loose text — W-122's table, not here. **Not seen:** an esercizio a side at a
+time in the Elenco, his phone.
+**His word, 10 Dec** (on the round's page, verbatim, whole): «yc fic the weaknesses» → **Q-435 (a)**, each weak point
+fixed, not only named.
+### Round 20, built (Q-435 (a)), 10 Dec
+**Step: decided.** **Places:** as above, and the gym's start rows («Allenati» on Corpo, «Da una scheda» on
+`/palestra`). Removes: nothing more. **The weak points, fixed:** (1) a scheda's box showed only done sessioni — its
+row starts with «La prossima»: the voce the scheda would start today, never written (`routine-next.ts`
+`nextSession`), read by the same `readSessionViews` (`drawnAsScheda`), every serie hatched; a scheda never done opens
+on it; (2) an esercizio's first bar was the sessione's change of esercizio — none in its own box (`readGround`: one
+part, no `change`); (3) a sessione in corso was changed on the day while the gym holds it — read only there
+(`EntryRow` hands the serie's actions to a fatto one alone; `useSessionGround` without them is `readGround`); (4) the
+card's seams — 6 px in the time chart too (kit.css `.k-liveviews .k-trend`, `> .k-chead`): its first line key starts
+where its chart does (50 px, was 48); the bars give 2 px; (5) the start rows' loose line «n esercizi · n volte in 90
+giorni · inizia adesso» — the scheda's uses as the row's value («22 volte»), the Elenco's own shut row.
+**Measured** (`round20/build/build.mjs`, 360 and 320, eight boxes): no `k-cube`; nothing outside its card; an
+esercizio's box 6 bars and 5 pauses (was 6); the chart's key 0 px off its chart; a done bar tapped: 3 tiles on a
+fatto sessione, 0 on one in corso; a scheda's row «La prossima | Gio 10 | Lun 7». **Seen:** an esercizio a side at a
+time in the Elenco (Cable lateral raise, 9 Dec: its bars' two halves, 10 · 9 on the third). `ui-check` 390 and 320 on
+the Elenco's two lists and `/palestra`: 4 targets under 44 px, as before.
+**Against the approved photos:** the live gym and the day's fatto box differ from rounds 16–19 by fix (4) alone (2 px).
+**Gallery:** no photo changed — «dal vivo»'s card has no time chart (39 rewritten by the run, all noise, restored).
+**Critic:** (1) the gallery does not hold the card with its time chart, so CI cannot see fix (4) — named, a sample
+for it is the next kit change's; (2) «Allenati» on Corpo **not seen** (a local test sessione runs, the section hides):
+the same row seen on `/palestra`; (3) «La prossima» is today's proposal: it moves when a sessione is done; (4) the
+old `Cube` stays as the day's fallback (a sessione whose serie cannot be read) and in the gallery; (5) his phone.

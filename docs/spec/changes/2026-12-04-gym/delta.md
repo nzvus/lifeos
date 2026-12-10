@@ -244,3 +244,15 @@
 - **TR-34, 10 Dec** [his 7 Dec «O esercizi da aggiungere...», W-129 (30), over «never during sets» and round 3's
   «only once the session is over»]: «da aggiungere» is also said live, as the advice of now, between serie and only
   when the voto has lost nothing; never while a serie runs.
+- **PAT-30, PAT-106, a sessione's one look, 10 Dec** [Q-435 (a), his «yc fic the weaknesses»; W-129 (24), his 7 Dec
+  «Andrebbe tutto conformato sia nella sessione live, sia nella timeline, sia nell elenco. Sia per esercizi che per
+  sessioni»; Q-422 (a)]: changes PAT-106 — an activity's cube is no longer drawn for a sessione or an esercizio. WHEN a
+  sessione is drawn — live, on the day (fatto, in corso, just begun), in a scheda's box of the Elenco — or an esercizio
+  in its own box, THEN it is the gym's pieces (PAT-63): the esercizi's chips, the card, read from the one reader of a
+  sessione. On the day only a fatto sessione's serie are changed where they show (W-129 (23)); in corso it is read, the
+  gym changes it. An esercizio's box draws the sessione picked in its row, cut to it, with no change of esercizio
+  before its first serie. A scheda's box draws its sessioni as a row — first «La prossima», what it will ask next time
+  with every serie to do, then the done ones, the last picked at first (a scheda never done opens on «La prossima») —
+  and the picked one's voto. Inside the card every seam is 6 px, the time chart's tiles too. — Built 10 Dec:
+  `features/training/ground.ts`, `routine-next.ts`, `library/routine-box.tsx`, `picked-view.ts`, `routine-view.ts`,
+  `core/training/log.ts` `readRoutineSessions`, kit.css (tests cite Q-435, W-129 (24)); ATT-112 at level 1.

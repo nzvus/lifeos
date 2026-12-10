@@ -13955,8 +13955,14 @@ button.k-ring-sq > .k-num {
   gap: 6px;
   min-height: 0;
 }
+/* in the card every seam is the card's own 6 px, the chart's tiles too (Q-435 (a): its line
+   keys then start where its chart does) */
 .k-liveviews .k-trend {
   flex: none;
+  gap: 6px;
+}
+.k-liveviews .k-trend > .k-chead {
+  gap: 6px;
 }
 .k-liveviews > .k-stackcells {
   flex: 1 1 0;

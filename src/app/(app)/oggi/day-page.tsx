@@ -12,6 +12,7 @@
  * dossiers/ranges.md). The week is read once, up to today: each day's
  * score is computed from it, never stored.
  */
+import { startEntry } from "@/features/training/present";
 import { mealPortion } from "@/core/food/portion-day";
 import { readUsualShares } from "@/core/food/portion-read";
 import { dayCardOf } from "@/features/day/day-card";
@@ -421,8 +422,9 @@ export async function DayPage({
       servings: servingsOf(i),
       grown: dose?.at ?? null,
       cube: dose?.cube ?? null,
-      // a finished sessione: its serie changed where the cube shows them (W-129 (23))
-      ...(i.status === "done" && sessionViews.get(i.id)
+      // a sessione fatto, in corso or of the day's scheda: the gym's own pieces, its serie
+      // changed where they show (W-129 (23), (24): one look in every state)
+      ...(sessionViews.get(i.id)
         ? {
             serie: sessionViews.get(i.id)!.serie,
             pauses: sessionViews.get(i.id)!.pauses,
@@ -651,19 +653,7 @@ export async function DayPage({
             {routines.map((r) => (
               <form key={r.id} action={startGym.bind(null, r.id)}>
                 <button type="submit" className="k-pick">
-                  <Box
-                    density="row"
-                    rail={false}
-                    entry={{
-                      fam: "train",
-                      of: { kind: "session" },
-                      title: r.name,
-                      meta:
-                        F.plural(r.exercises.length, "esercizio", "esercizi") +
-                        (r.uses ? " · " + r.uses + " volte in 90 giorni" : "") +
-                        " · inizia adesso",
-                    }}
-                  />
+                  <Box density="row" rail={false} entry={startEntry(r)} />
                 </button>
               </form>
             ))}

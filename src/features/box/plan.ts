@@ -138,7 +138,8 @@ const HANDS: Record<string, Record<string, Shape>> = {
     uses: "pick",
     cube: "cube",
   },
-  routine: { exercises: "words" },
+  // its sessioni, one picked, drawn as the gym draws it (W-129 (24))
+  routine: { exercises: "cube", uses: "pick" },
   // a percorso: its modo and its numbers, each a tile changed where it is (Q-100 (a))
   route: { mode: "tile", distanceKm: "tile", durationMin: "tile", walkingM: "tile" },
   // the day's pasto: its `Nutrients` are `MealBox`'s own misure
@@ -206,7 +207,11 @@ export const grownSlot = (type: string): string | undefined =>
 export const voceType = (type: string | undefined): string =>
   type !== undefined && KINDS.has(type) ? type : VOCE;
 /** The exercise's words door, with no values of its own to show as tiles (his §311). */
-const DOORS: Record<string, Record<string, Shape>> = { exercise: { facts: "words" } };
+const DOORS: Record<string, Record<string, Shape>> = {
+  exercise: { facts: "words" },
+  // a scheda never done: its esercizi by name (ATT-45)
+  routine: { exercises: "words" },
+};
 
 /** A voce's values the box shows elsewhere (its title or its lines), never again as a tile. */
 export const SHOWN_ELSEWHERE = new Set([

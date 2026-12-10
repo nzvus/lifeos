@@ -16,7 +16,8 @@ import type { GymActions } from "@/features/training/gym-types";
 import { stepTiles } from "@/features/training/gym-control";
 import { asInput } from "@/features/training/gym-live";
 import { footSteps, gymCard } from "@/features/training/GymK";
-import { liveChips, restPlan } from "@/features/training/gym-k";
+import { restPlan } from "@/features/training/gym-k";
+import { groundChips, readGround } from "@/features/training/ground";
 import { rirStep, usePairSteps } from "@/features/training/gym-tiles";
 import { training } from "@/i18n/training";
 
@@ -36,7 +37,8 @@ type Typed = {
 
 const round = (v: number) => Math.round(v * 100) / 100;
 
-/** A finished sessione's ground on the day: the gym's chips, card and a lit serie's tiles. */
+/** A sessione's ground on the day: the gym's chips and card; fatto (`actions`), a lit serie's
+ * tiles too; in corso or just begun, read only (Q-435 (a)). */
 export function useSessionGround(c: {
   cube: CubeData | null | undefined;
   serie: Record<string, SeriePart> | undefined;
@@ -99,8 +101,11 @@ export function useSessionGround(c: {
     failed: () => c.failed(W.notSaved),
   });
   const cube = c.cube;
-  if (!a || !cube || !c.pauses || parts.length === 0 || parts.some((p) => !p))
-    return null;
+  if (!cube || !c.pauses || !c.serie) return null;
+  // not his to change here (a sessione in corso is the gym's): the same pieces, read only
+  if (!a)
+    return readGround({ cube, serie: c.serie, pauses: c.pauses }, c.title, at, setAt);
+  if (parts.length === 0 || parts.some((p) => !p)) return null;
   const all = parts as SeriePart[];
   const x = all[Math.min(at, all.length - 1)]!;
   const shownRir = d && ("rir" in mine ? (mine.rir ?? null) : d.rir);
@@ -119,20 +124,10 @@ export function useSessionGround(c: {
         ]
       : [];
   return {
-    chips: {
-      label: W.chips,
-      chips: liveChips(cube, all),
-      lit: cube.parts[at]?.key ?? null,
-      pick: (k) => {
-        setAt(
-          Math.max(
-            0,
-            cube.parts.findIndex((p) => p.key === k),
-          ),
-        );
-        setLit(null);
-      },
-    },
+    chips: groundChips(cube, all, at, (i) => {
+      setAt(i);
+      setLit(null);
+    }),
     card: gymCard({
       cube,
       at,

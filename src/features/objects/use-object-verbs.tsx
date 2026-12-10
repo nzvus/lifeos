@@ -16,30 +16,31 @@ import {
   useToast,
   WORDS,
   type BoxEntry,
-  type CubeData,
   type ObjectVerb,
   type PlanAction,
 } from "@lifeos/kit";
+import type { GroundView } from "@/features/training/ground";
 import type { Undo } from "@/core/verbs";
 import { common } from "@/i18n/common";
 import { objects } from "@/i18n/objects";
 
-/** An esercizio's last session as its box draws it (PAT-106, A5): the server's answer. */
+/** An esercizio's picked session as its box draws it (W-129 (24)): the server's answer. */
 export type ExerciseView = {
   /** The day of the session it shows. */
   day: string;
-  cube: CubeData | null;
-  /** The cube's part to open zoomed on. */
-  start: string | null;
   /** That session's voto, as the gym judges it (`readExerciseVoti`, one truth with the row's). */
   voto: BoxEntry["score"] | null;
-  /** Its sessions over time for the chart under the cube (VIS-115); null under two. */
-  trend: {
-    days: string[];
-    forza: (number | null)[];
-    volume: number[];
-    voto: (number | null)[];
-  } | null;
+  /** That sessione as the gym draws it, cut to the esercizio (W-129 (24)); null with no cube. */
+  ground: GroundView | null;
+};
+
+/** A scheda's box read on open (W-129 (24)): its sessioni, and the picked one as the gym draws it. */
+export type RoutineView = {
+  sessions: { id: string; day: string }[];
+  /** The sessione shown: the picked one, else its last. */
+  on: string;
+  ground: GroundView | null;
+  voto: BoxEntry["score"] | null;
 };
 
 export type Answer =
@@ -63,6 +64,10 @@ export type VerbServer = {
   /** An esercizio's box read on open: its last session's cube cut to it and its voto (§331). */
   exercise?: {
     view: (exerciseId: string, sessionId?: string) => Promise<ExerciseView | null>;
+  };
+  /** A scheda's box read on open: its sessioni, the picked one's ground (W-129 (24)). */
+  routine?: {
+    view: (routineId: string, sessionId?: string) => Promise<RoutineView | null>;
   };
   /** A cibo's box read on open: its nutrients, «Usato in», doubts, its marche's (W-10). */
   food?: {

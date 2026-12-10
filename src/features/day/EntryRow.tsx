@@ -190,7 +190,8 @@ export function EntryRow({
     serie: entry.serie,
     pauses: entry.pauses,
     title: entry.title,
-    actions: serie,
+    // only a fatto sessione is changed here; one in corso is the gym's (Q-435 (a))
+    actions: status === "done" ? serie : undefined,
     failed: (t) => onSerieFail?.(t),
   });
   // the search that adds a cibo to this voce, opened from the table's first row (his §261)
