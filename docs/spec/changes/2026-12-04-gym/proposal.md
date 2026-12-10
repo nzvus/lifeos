@@ -576,5 +576,5 @@ the nine of the day's box, the gallery): no number or star touching another or o
 only «dal vivo» changed (390, 320).
 **Critic:** (1) equalling the best counts — 9 Dec Shoulder press has three stars (10 · 9 · 9 against 9): as Q-428
 (a) said («reaches it»); a stricter «beats it» is one line (`>=` in `serieBars`); (2) «his best» is 120 days, not
-ever; (3) the two fixes' look he has not seen — the PR stays a draft; (4) his phone; a real sessione with the
+ever; (3) the two fixes' look — shown on the build's page, his «yc» the same day; (4) his phone; a real sessione with the
 forecast. **Still open of W-129 (30):** the advice back on the live screen.
