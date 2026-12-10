@@ -193,7 +193,7 @@ export const BOX_PLAN: Record<string, BoxSlot[]> = {
   ]),
   routine: s([
     ["ATT-45", "exercises", 1, "composition"],
-    ["ATT-112", "uses", 0, "rhythm", "cells"],
+    ["ATT-112", "uses", 1, "rhythm", "cells"],
   ]),
   route: s([
     ["ATT-88", "mode", 0, "name", "route.mode"],

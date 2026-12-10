@@ -170,3 +170,29 @@ export function recordsOf(sessions: readonly ExerciseSession[]): ExerciseRecords
     }
   return out;
 }
+
+/**
+ * A scheda's finished sessioni, newest first (REL-21; W-129 (24): its box in the Elenco draws
+ * one of them as the gym does): the sessione's id and day.
+ */
+export async function readRoutineSessions(
+  db: Db,
+  owner: Owner,
+  routineId: string,
+  limit = 12,
+): Promise<{ id: string; day: string }[]> {
+  return db
+    .select({ id: entries.id, day: entries.day })
+    .from(entries)
+    .where(
+      and(
+        ownedBy(entries, owner),
+        eq(entries.kind, "session"),
+        eq(entries.status, "done"),
+        eq(entries.itemId, routineId),
+        isNull(entries.deletedAt),
+      ),
+    )
+    .orderBy(desc(entries.day), desc(entries.createdAt))
+    .limit(limit);
+}

@@ -16,7 +16,8 @@ import type { GymActions } from "@/features/training/gym-types";
 import { stepTiles } from "@/features/training/gym-control";
 import { asInput } from "@/features/training/gym-live";
 import { footSteps, gymCard } from "@/features/training/GymK";
-import { liveChips, restPlan } from "@/features/training/gym-k";
+import { restPlan } from "@/features/training/gym-k";
+import { groundChips } from "@/features/training/ground";
 import { rirStep, usePairSteps } from "@/features/training/gym-tiles";
 import { training } from "@/i18n/training";
 
@@ -119,20 +120,10 @@ export function useSessionGround(c: {
         ]
       : [];
   return {
-    chips: {
-      label: W.chips,
-      chips: liveChips(cube, all),
-      lit: cube.parts[at]?.key ?? null,
-      pick: (k) => {
-        setAt(
-          Math.max(
-            0,
-            cube.parts.findIndex((p) => p.key === k),
-          ),
-        );
-        setLit(null);
-      },
-    },
+    chips: groundChips(cube, all, at, (i) => {
+      setAt(i);
+      setLit(null);
+    }),
     card: gymCard({
       cube,
       at,

@@ -6,6 +6,7 @@ import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { readRoutes } from "../movement/routes";
 import { disusedTraining } from "./disused";
+import { readRoutineSessions } from "./log";
 import { readExercises, readRoutines } from "./read";
 
 /** The gym's types' life read with the reads there are (MOD-20 «disusato», W-78): no new read. */
@@ -114,6 +115,20 @@ describe("an esercizio's, a scheda's, a percorso's life rides on its own read (M
       "2026-11-30",
     ]);
     expect([...preferredIds(listed, TODAY)]).toEqual([ids["Pulley row"]]);
+  });
+
+  it("a scheda's sessioni are read newest first, his alone (W-129 (24), REL-21)", async () => {
+    const mine = await readRoutineSessions(db, a, ids["Pull"]!);
+    expect(mine.map((x) => x.day)).toEqual([
+      "2026-11-30",
+      "2026-11-30",
+      "2026-11-25",
+      "2026-11-20",
+      "2026-08-20",
+    ]);
+    expect((await readRoutineSessions(db, a, ids["Pull"]!, 2)).length).toBe(2);
+    // another person asks for his scheda: nothing (the data boundary)
+    expect(await readRoutineSessions(db, b, ids["Pull"]!)).toEqual([]);
   });
 
   it("a scheda's 90 days stay as they were; its life counts every session", async () => {

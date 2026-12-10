@@ -1,8 +1,8 @@
 "use server";
 /**
  * An esercizio's box, read when it opens (his 27 Nov: «tutti i grafici che abbiamo fatto della
- * palestra? dovrebbero apparire qui, da li devi prendere voti e tutto»): its last session as
- * the gym draws it — the cube cut to it (PAT-106), for the session picked in its row. Its voto
+ * palestra? dovrebbero apparire qui, da li devi prendere voti e tutto»): the session picked
+ * in its row as the gym draws it, cut to it (`readSessionViews`' serie; W-129 (24), Q-422 (a)). Its voto
  * is the row's (`readExerciseVoti`, one truth). Read on open, never for the whole Elenco (W-10).
  */
 import { ownerClock } from "@/app/_server/clock";
@@ -12,7 +12,6 @@ import { readEntryWithDays } from "@/core/entries";
 import { logicalDay } from "@/core/engines/time";
 import { readExerciseLog, readExercises } from "@/core/training";
 import { cubeOfExercise } from "@/features/training/session-cube";
-import { exerciseTrend } from "@/features/training/exercise-trend";
 import { readExerciseVoti, readSessionViews } from "@/features/training/session-score";
 import type { ExerciseView } from "@/features/objects/use-object-verbs";
 
@@ -25,7 +24,7 @@ export async function exerciseView(
   const db = await getDb();
   const known = await ownerClock();
   let id = sessionId;
-  // its whole log: the last session when none is picked, and the time chart (VIS-115)
+  // its whole log: the last session when none is picked
   const log = (await readExerciseLog(db, owner, exerciseId)).get(exerciseId) ?? [];
   if (!id) id = log.find((s) => s.sessionId)?.sessionId ?? undefined;
   if (!id) return null;
@@ -50,9 +49,13 @@ export async function exerciseView(
   const cube = cubeOfExercise(v.cube, exerciseId);
   const mine = voti.get(exerciseId) ?? [];
   const voto = mine.find((x) => x.sessionId === id)?.score ?? null;
-  const trend = exerciseTrend(
-    log,
-    new Map(mine.map((x) => [x.sessionId, x.score.value ?? null])),
-  );
-  return { day: read.item.day, cube, start: cube?.parts[0]?.key ?? null, voto, trend };
+  const key = cube?.parts[0]?.key;
+  const part = key ? v.serie[key] : undefined;
+  return {
+    day: read.item.day,
+    voto,
+    // the same sessione as the gym draws it (W-129 (24)): its one part's serie
+    ground:
+      cube && key && part ? { cube, serie: { [key]: part }, pauses: v.pauses } : null,
+  };
 }

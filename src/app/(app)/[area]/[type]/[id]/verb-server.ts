@@ -36,6 +36,7 @@ import { pastoKeepVoti, pastoStati } from "./pasto-stati";
 import { logNow, removeEntry } from "@/app/(app)/oggi/[[...day]]/actions";
 import { exerciseView } from "./exercise-view";
 import { foodView } from "./food-view";
+import { routineView } from "./routine-view";
 import { lineCibi } from "./line-cibi";
 
 export const VERB_SERVER = {
@@ -46,6 +47,7 @@ export const VERB_SERVER = {
   edit: objectEdit,
   rename: objectRename,
   exercise: { view: exerciseView },
+  routine: { view: routineView },
   food: { view: foodView, lines: lineCibi },
   kin: {
     step: kinStep,
