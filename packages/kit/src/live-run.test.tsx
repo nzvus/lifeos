@@ -212,7 +212,7 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
     expect(html).toContain("k-livekeyrow");
   });
 
-  it("a count's tile carries its side, sx or dx, as data for its sign (TR-13, W-129 (27))", () => {
+  it("a count's tile carries its side, sx or dx, its half lit by kit.css (Q-434 (a), TR-13, W-129 (27))", () => {
     const step = { label: "rip", shown: "11", icon: "refresh", part: true };
     const html = renderToStaticMarkup(
       <LiveSteps

@@ -236,6 +236,11 @@
   most points and what to do, its «?» to «Come valutiamo»; nothing lost: «da aggiungere» when a muscle is short.
   The open voto's fan is 46 px in the gym, so the card under it keeps its serie. — Built 10 Dec: `gym-control.ts`
   `liveAdvice`, kit `LiveSteps` `advice` (tests cite Q-433, W-129 (30)).
+- **PAT-63, a count's side, 10 Dec** [Q-434 (a), his «yc fix the weakenesses»; W-129 (27); TR-13, W-115]: adds to round
+  K's foot. WHEN a count's tile (reps, or seconds a tempo) is of one side — the serie of now on an esercizio a side at
+  a time, a done pair lit — THEN the tile is lit on that side's half, the first side left, the second right, as the
+  bar's two halves; its − and + keep one ground on both halves; no word in the tile, its «cos'è» says it. — Built
+  10 Dec: `gym-k.ts` `stepSide`, kit `LiveStep` `side`, kit.css (tests cite Q-434, TR-13).
 - **TR-34, 10 Dec** [his 7 Dec «O esercizi da aggiungere...», W-129 (30), over «never during sets» and round 3's
   «only once the session is over»]: «da aggiungere» is also said live, as the advice of now, between serie and only
   when the voto has lost nothing; never while a serie runs.

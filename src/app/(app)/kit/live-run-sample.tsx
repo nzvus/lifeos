@@ -18,6 +18,15 @@ import {
 } from "@lifeos/kit";
 
 const none = () => {};
+/** A count of one side (TR-13): the reps tile, stepped by nothing here. */
+const pairStep = {
+  label: "rip",
+  icon: "refresh",
+  part: true,
+  about: "serie:side",
+  less: { aria: "ripetizioni: meno", onClick: none },
+  more: { aria: "ripetizioni: più", onClick: none },
+};
 
 /** The card's two views as data: the gym's and a finished sessione's box draw it alike. */
 const card: LiveCardData = {
@@ -309,6 +318,17 @@ export function LiveRunSample() {
         }}
       >
         <ClockKey label="Serie 3" clock="+0:12" onClick={none} />
+      </LiveSteps>
+      {/* one side at a time, a done pair lit (TR-13, Q-434 (a)): each count lit on its side's half */}
+      <LiveSteps
+        label="serie 2 di 3"
+        hue="shoulders"
+        steps={[
+          { ...pairStep, key: "reps", shown: "11", side: "sx" },
+          { ...pairStep, key: "repsDx", shown: "9", side: "dx" },
+        ]}
+      >
+        <ClockKey label="Fatto · 07:12" clock="0:24" onClick={none} />
       </LiveSteps>
     </section>
   );

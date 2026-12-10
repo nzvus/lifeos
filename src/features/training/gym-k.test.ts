@@ -226,7 +226,7 @@ describe("gym round K data (PAT-63, W-108 (6))", () => {
     expect(serieBars(part, { work: 90, warm: 60 }).every((b) => !b.halves)).toBe(true);
   });
 
-  it("a count's tile knows its side: sx to his first tap, dx from the change on; a lit pair sx then dx (TR-13, W-129 (27))", () => {
+  it("a count's tile knows its side: sx to his first tap, dx from the change on; a lit pair sx then dx (Q-434 (a), TR-13, W-129 (27))", () => {
     // the serie of now on an esercizio a side at a time, by `sideStage`
     expect(stepSide("reps", false, null)).toBe("sx");
     expect(stepSide("reps", false, 1)).toBe("sx");

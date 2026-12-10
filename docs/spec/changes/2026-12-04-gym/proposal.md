@@ -675,3 +675,23 @@ silently; (5) the sign shows in every pausa of such an esercizio, before any tap
 saves; (6) sx is whichever side he does first: the key says «lato 1 · lato 2», the store says left · right — not
 changed here, named; (7) **not seen:** an esercizio a tempo a side at a time, the day's box with a lit pair, his
 phone. **Still open of W-129:** (24).
+**His word, 10 Dec** (on the round's page, verbatim, whole): «yc fix the weakenesses» → **Q-434 (a)**, and each weak
+point fixed, not only named.
+**Step: decided.** **Places:** kit `LiveSteps`, a count's tile with a side — the live gym's foot (the serie of now, a
+done pair lit), the gallery «dal vivo». Removes: nothing. Keeps: the tile's size, drawing, number, its − and +.
+**Built:** kit.css «the foot» — `.k-livestep.sx` · `.dx` lit on its half (the round's rule, unchanged); `i18n/about.ts`
+`serie:side`, the «cos'è» of a side's count (`footSteps`); the gallery's «dal vivo» with a lit pair (photos 390, 320).
+**The weak points, fixed:** (1) the lit half under «−» or «+» read as a pressed key — the two keys of such a tile have
+one opaque ground, the same on both halves (measured: equal computed colour, every state, 360 and 320); (5), (6) the
+sign with no word — a tap on the number says it: «Le ripetizioni di un lato solo. La metà accesa dice quale: a
+sinistra il primo lato, a destra il secondo», the key's own words («lato 1 · lato 2»), never «sx · dx» on the
+screen; (2), (3), (4) were (b)'s, (c)'s, (d)'s.
+**Against the round's photo** (`round19/approved/` · `round19/build/`, PIL, pixels over 4, the lit pair, 360 and 320):
+the two tiles' faces 0 pixels off; the foot differs only by the keys' ground (fix 1) and the key's clock.
+**Measured** (`build/build.mjs`): the tile 161 × 48 at 360, 141 × 48 at 320, `sx` before the serie and in lato 1, `dx`
+from the change on, a lit pair `sx` · `dx`. Playwright whole: 18 passed; gallery photos: only «dal vivo» changed
+(taller by the pair's foot; 22 other rewritten photos were noise, restored).
+**Critic:** (1) the lit half is a ground under a faint drawing — at 12 % the dim half is near the page's own tiles:
+kept, the seam says the tile is one; undo: the three rules in kit.css; (2) **not seen:** an esercizio a tempo a side
+at a time (a test only: `stepSide("dur", …)`), a lit pair on the day's box (no finished local sessione has one; the
+same kit piece), his phone. **Still open of W-129:** (24).

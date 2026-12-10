@@ -280,6 +280,12 @@ const SERIE: Record<string, About> = {
       "La forza stimata (fino a 10 ripetizioni), il volume, la serie giudicata contro il piano e i «progressi» del voto.",
     source: "Epley 1985; Reynolds 2006",
   },
+  side: {
+    judged: "session.progression",
+    what: "Le ripetizioni di un lato solo. La metà accesa dice quale: a sinistra il primo lato, a destra il secondo.",
+    touches:
+      "Ogni lato ha il suo numero e il suo colore sulla barra; la serie vale quanto il lato che ne ha fatte meno.",
+  },
   load: {
     judged: "session.progression",
     what: "Il carico della serie, in kg.",

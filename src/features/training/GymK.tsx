@@ -201,7 +201,8 @@ export function footSteps(
     ...times.map((t) => ({ ...t, icon: ICON[t.key] ?? "clock" })),
   ]
     .map((t): LiveStep => {
-      const about = ABOUT[t.key];
+      // a count of one side says so in its «cos'è» (Q-434 (a))
+      const about = "side" in t && ABOUT[t.key] ? "serie:side" : ABOUT[t.key];
       return about ? { ...t, about } : t;
     })
     .concat(asked);
