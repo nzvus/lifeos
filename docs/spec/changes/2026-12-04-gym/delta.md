@@ -93,8 +93,12 @@
   rip and kg on the muscle's colour, pausa and «in posizione» on the tile's; what is asked (RIR, how
   he feels) takes the «in posizione» tile's place; the key 52 high under them, «Togli» or
   «Annulla» beside it only while they apply. **The judging rules** (Claude's, 5 Dec; undo: `gym-k.ts`
-  `JUDGE`): a serie against its plan (met · one short · more), a pausa against the planned one (±20 %
-  · ±40 % · more), a tonnage against the last time (as much · 90 % · less). — Built 5 Dec: kit
+  `JUDGE`): a serie against its plan (met · one short · more; done at another load, first read as its whole reps at the planned load by TR-21's formula, as the voto reads it — Q-427 (a), W-129 (19)), a pausa against the planned one (±20 %
+  · ±40 % · more), a tonnage against the last time (as much · 90 % · less). **His best and the forecast
+  (Q-432 (a), W-161: no number added to a bar):** a star at the top of a serie that reached his most reps at that
+  load (TR-23; its outline on the serie the keys are on when their number would); the reps keys of the next working
+  serie start on the forecast (the serie just done less his usual drop, same load), and their number is a tile in
+  the colour the bar would get against the plan when under it. — Built 5 Dec: kit
   `LiveRun.tsx` (`LiveHead`, `LiveChips`, `LiveViews`, `LiveSerie`, `LiveKeys`, `LiveSteps`,
   `BlockHead`, `StackCells`, `BandRows`, `PairTiles`), `hold-away.ts`, `StepEnds` `lead`/`word`,
   `Voto` `onShut`; `GymK.tsx`, `gym-k.ts`, `GymDone.tsx` (the sessione over keeps its box: no round

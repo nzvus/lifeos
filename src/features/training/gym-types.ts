@@ -53,6 +53,8 @@ export type GymExercise = {
   lastSets: { reps: number | null; loadKg: string | null }[];
   /** The most reps he did at each load before today, by `loadKey` (TR-23). */
   records: Record<string, number>;
+  /** The reps he loses from one serie to the next at one load (Q-429 (a), `learntDrop`). */
+  dropReps: number;
   /** The rest after a working set, and where it comes from in words. */
   restS: number;
   restWords: string;

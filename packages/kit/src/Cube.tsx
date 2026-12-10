@@ -57,6 +57,9 @@ export type CubePart = {
   last: CubeSet[];
   /** What was proposed for it today: dashed. */
   plan: CubeSet[];
+  /** His most reps at each load before this sessione, by the load as a set writes it («62,5»;
+   * «» with no load): a serie that reaches it is marked (Q-432 (a), TR-23). */
+  records?: Readonly<Record<string, number>>;
   /** Its best e1RM per session over time, oldest first, today last when done. */
   over: number[];
   /** Today's best e1RM as written («79 kg»), a record, and its change against the best before

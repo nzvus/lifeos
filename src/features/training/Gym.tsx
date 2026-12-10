@@ -49,7 +49,7 @@ import {
 import { chipVerbs, gymVerbs } from "./gym-keys";
 import { liveChips, restPlan } from "./gym-k";
 import { footSteps, GymAdd, GymCard, GymHead } from "./GymK";
-import { asInput, nextSet, partIndex, partKey } from "./gym-live";
+import { asInput, forecastReps, nextSet, partIndex, partKey, planAim } from "./gym-live";
 import { afterSet, recallSet, rememberSet, restAfterLast, workDone } from "./gym-parts";
 import { askedSteps, footCounts, usePairSteps, useSets, type AskStep } from "./gym-tiles";
 import { timed } from "./present";
@@ -192,7 +192,8 @@ export function Gym({
   const base = past
     ? { reps: past.d.reps, dur: past.d.durationS, kg: past.d.loadKg }
     : {
-        reps: next?.reps ?? null,
+        // on the forecast from the serie just done (Q-429 (a)); the plan judges it (`aim`)
+        reps: (x && next && !next.warmup ? forecastReps(x) : null) ?? next?.reps ?? null,
         dur: next?.durationS ?? null,
         kg: next?.loadKg ?? null,
       };
@@ -584,7 +585,12 @@ export function Gym({
     // — and between his two taps, its first side done (TR-13)
     keyed:
       !past &&
-      (mine.reps !== undefined || mine.kg !== undefined || side === 0 || side === 2)
+      // typed, or started on a forecast that is not the plan: the column says the keys' number
+      (mine.reps !== undefined ||
+        mine.kg !== undefined ||
+        reps !== (next?.reps ?? null) ||
+        side === 0 ||
+        side === 2)
         ? {
             reps: isTimed ? null : reps,
             kg: kg === null ? null : kg * (perDb ? 2 : 1),
@@ -720,6 +726,7 @@ export function Gym({
             title={session.entry.title}
             lit={lit}
             rest={restPlan(x, x ? restOf(x) : 90, session, lastEnded?.e)}
+            aim={planAim(past ? null : next)}
             onPick={(i) => {
               // a bar never starts a serie nor ends a pausa (W-129 (4)): the key is the clock's
               // only door; a done bar lights, tapped again (or one to do) it goes back

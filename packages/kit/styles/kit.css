@@ -13485,6 +13485,42 @@ button.k-ring-sq > .k-num {
   text-decoration: none;
   color: color-mix(in srgb, var(--ink) 70%, transparent);
 }
+/* his best at a load (Q-432 (a), TR-23; his W-161: no number added to a bar): a star at the
+   top of a serie that reached it; its outline on the serie the keys are on, when their number
+   would reach it */
+.k-liveserie .bar > i > .star {
+  position: absolute;
+  top: 3px;
+  right: 0;
+  left: 0;
+  /* over a pair's halves */
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  color: var(--ink);
+  pointer-events: none;
+}
+.k-liveserie .bar > i > .star.on {
+  color: var(--paper);
+}
+.k-liveserie .bar > i > .star.on path {
+  fill: currentColor;
+}
+/* the keys under the plan: their number and the bar's edge in the colour the bar would get
+   (one short fair, more bad) — a filled tile, clear on an esercizio of any colour */
+.k-liveserie .bar > i.keyed {
+  box-shadow: inset 0 0 0 1.5px var(--jc);
+}
+.k-liveserie .bar > i.keyed > u:not(.was) {
+  right: auto;
+  left: 50%;
+  padding: 1px 5px;
+  border-radius: var(--r-mark);
+  transform: translateX(-50%);
+  font-weight: 600;
+  color: var(--paper);
+  background: var(--jc);
+}
 /* today's numbers stand over the sections, in every bar of a chart that has one */
 .k-liveserie:has(u.was) .bar > i > u:not(.was),
 .k-liveserie:has(u.was) .bar > i.halves > s > u {

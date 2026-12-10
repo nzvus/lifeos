@@ -115,6 +115,11 @@ describe("a session as its cube (PAT-106; MOD-62, TR-21, TR-25)", () => {
     expect(p.sets[2]!.restS).toBe(120);
   });
 
+  it("his most reps at each load before the sessione, by the load as a bar writes it (Q-432 (a), TR-23)", () => {
+    expect(cube.parts[0]!.records).toEqual({ "60": 8 });
+    expect(cube.parts[1]!.records).toEqual({ "50": 10 });
+  });
+
   it("a new best e1RM is a record; its change against the best before is a number, drawn as chevrons (§289)", () => {
     expect(cube.parts[0]!.best).toMatchObject({ record: true });
     expect(cube.parts[0]!.best!.delta).toBeGreaterThan(0);

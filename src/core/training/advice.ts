@@ -58,6 +58,9 @@ export type ExerciseAdvice = {
   /** Unilateral: one side's seconds and the change between sides. */
   sideS: number | null;
   betweenS: number | null;
+  /** The reps he loses from one serie to the next at one load (`learntDrop`), for a forecast
+   * of the next serie from the one just done (Q-429 (a)). */
+  drop: number;
 };
 
 const DROP_SESSIONS = 6;
@@ -228,5 +231,6 @@ export function adviseExercise(p: {
     secPerRep,
     setupS,
     setS,
+    drop,
   };
 }

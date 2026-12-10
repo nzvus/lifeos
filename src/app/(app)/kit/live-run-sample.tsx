@@ -44,6 +44,8 @@ const card: LiveCardData = {
         was: "11",
         done: true,
         judged: "good",
+        // his best at that load, reached: a star (Q-432 (a)) — on a pair too
+        reached: true,
         top: "40",
         // a side at a time (TR-13): the two sides differ, each half its number
         halves: [
@@ -71,6 +73,18 @@ const card: LiveCardData = {
         halves: [{ done: true, judged: "good" }, { done: false }],
         gap: { size: 0.6, shown: "1,5′", done: false, last: 0.6, was: "1,5′" },
         aria: "serie 3",
+      },
+      {
+        size: 0.8,
+        last: 0.8,
+        was: "11",
+        done: false,
+        top: "40",
+        foot: "10",
+        // the keys one under the plan: the number in the colour its bar would get (Q-432 (a))
+        keyed: "fair",
+        gap: { size: 0.6, shown: "1,5′", done: false, last: 0.6, was: "1,5′" },
+        aria: "serie 4",
       },
     ],
   },

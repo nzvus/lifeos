@@ -284,6 +284,13 @@ export type LiveBar = {
   last?: number;
   /** The last time's own number (its reps), for its section inside the bar (W-129 (29)). */
   was?: string;
+  /** For the round on Q-428 (a), Q-429 (a) (W-161: no new number on a bar) — carried as
+   * marks, never numbers (Q-432 (a)): a done serie reached his most reps at its load (a star);
+   * `reach`: the serie the keys are on would reach it (the star's outline); `keyed`: that
+   * serie judged as it would be against the plan, when under it (its number in that colour). */
+  reached?: boolean;
+  reach?: boolean;
+  keyed?: Judged;
   /** Done (solid, in its judged colour) or to do (outline + hatch). */
   done: boolean;
   judged?: Judged;
@@ -356,6 +363,7 @@ export function LiveSerie({
               className={
                 (b.halves ? "halves" : b.done ? "done" + judged(b.judged) : "plan") +
                 (b.warmup ? " wu" : "") +
+                (!b.done && b.keyed ? " keyed" + judged(b.keyed) : "") +
                 // the last time stood at another height (another load)
                 (b.last !== undefined && Math.abs(b.last - b.size) > 0.005
                   ? " moved"
@@ -371,6 +379,11 @@ export function LiveSerie({
             >
               {b.top && <em>{b.top}</em>}
               {b.was && <u className="was">{b.was}</u>}
+              {(b.reached || (!b.done && b.reach)) && (
+                <span className={"star" + (b.reached ? " on" : "")}>
+                  <Glyph of={{ ui: "star" }} size="xs" decorative />
+                </span>
+              )}
               {b.halves?.map((h, k) => (
                 <s key={k} className={h.done ? "done" + judged(h.judged) : "plan"}>
                   {h.foot && <u>{h.foot}</u>}

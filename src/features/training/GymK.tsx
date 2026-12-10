@@ -70,6 +70,7 @@ export function gymCard({
   lit,
   rest,
   onPick,
+  aim,
 }: {
   cube: CubeData;
   at: number;
@@ -79,6 +80,8 @@ export function gymCard({
   lit: number;
   rest: { work: number; warm: number; change?: number; first?: number | null };
   onPick: (i: number) => void;
+  /** The plan of the serie the keys are on (Q-432 (a)). */
+  aim?: { reps: number; load?: string | null | undefined } | null | undefined;
 }): LiveCardData {
   const p = cube.parts[at];
   const view = sessionView(cube);
@@ -90,7 +93,7 @@ export function gymCard({
       ? {
           serie: {
             label: W.bars,
-            bars: serieBars(p, rest, !!x?.unilateral),
+            bars: serieBars(p, rest, !!x?.unilateral, aim ? { aim } : {}),
             ...(x ? { icon: { fam: "train", ...x.of } } : {}),
             lit,
             onPick,

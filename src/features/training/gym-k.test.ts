@@ -51,6 +51,63 @@ describe("gym round K data (PAT-63, W-108 (6))", () => {
     expect(tonJudged(0, 1.0)).toBeUndefined();
   });
 
+  it("a serie at another load is read as its reps at the planned load (Q-427 (a), TR-21, W-129 (19))", () => {
+    // 8 × 45 kg is 57 kg of strength; at 40 kg that is 12,75 reps, 13 whole: the plan's 12 is met
+    expect(serieJudged(8, 12, { done: "45", plan: "40" })).toBe("good");
+    // by reps alone it was red
+    expect(serieJudged(8, 12)).toBe("bad");
+    // lighter with the same reps is no longer green: 12 × 35 kg is 6,75 reps at 40 kg, 7 whole
+    expect(serieJudged(12, 12, { done: "35", plan: "40" })).toBe("bad");
+    // 11 × 42,5 kg is 13,6 reps at 40 kg, 14 whole; 10 × 40 against 12 stays red
+    expect(serieJudged(11, 12, { done: "42,5", plan: "40" })).toBe("good");
+    expect(serieJudged(10, 12, { done: "40", plan: "40" })).toBe("bad");
+    // worth exactly the plan: 6 × 65 kg = 78 kg = 60 kg × (1 + 9 / 30); one short is yellow
+    expect(serieJudged(6, 9, { done: "65", plan: "60" })).toBe("good");
+    expect(serieJudged(11, 12, { done: "40", plan: "40" })).toBe("fair");
+    // no load on a side (body weight, a plan with no kilos): reps against reps
+    expect(serieJudged(11, 12, { done: "", plan: "40" })).toBe("fair");
+    expect(serieJudged(12, 12, { done: "5" })).toBe("good");
+  });
+
+  it("the chip, the bar and each side carry the load into the colour (Q-427 (a), PAT-63)", () => {
+    const heavier = {
+      ...part,
+      sets: [
+        part.sets[0]!,
+        { work: 360, label: "8 × 45 kg", load: "45", reps: 8, restS: 60 },
+        { work: 420, label: "12 × 35 kg", load: "35", reps: 12, sides: [12, 9] as const },
+      ],
+    };
+    expect(chipMarks(heavier).map((m) => m.done)).toEqual([
+      true,
+      "good",
+      "bad",
+      undefined,
+    ]);
+    const bars = serieBars(heavier, { work: 90, warm: 60 }, true);
+    expect(bars[1]!.judged).toBe("good");
+    expect(bars[2]!.halves!.map((h) => h.judged)).toEqual(["bad", "bad"]);
+  });
+
+  it("a serie that reached his best and the keys under the plan are marks, never numbers (Q-432 (a), PAT-63, TR-23)", () => {
+    // his most reps at 40 kg were 11: the first serie reached it, the second did not
+    const mine = { ...part, records: { "40": 11, "20": 15 } };
+    const bars = serieBars(mine, { work: 90, warm: 60 }, false, {
+      aim: { reps: 12, load: "40" },
+    });
+    expect(bars.map((b) => b.reached)).toEqual([undefined, true, undefined, undefined]);
+    // the serie to do stands on 11: it would reach his best — and is one short of the plan's 12
+    expect(bars[3]!.reach).toBe(true);
+    expect(bars.map((b) => b.keyed)).toEqual([undefined, undefined, undefined, "fair"]);
+    // on the plan: no colour; with no history at that load: no star
+    const on = serieBars(mine, { work: 90, warm: 60 }, false, {
+      aim: { reps: 11, load: "40" },
+    });
+    expect(on[3]!.keyed).toBeUndefined();
+    const none = serieBars(part, { work: 90, warm: 60 });
+    expect(none.some((b) => b.reached || b.reach)).toBe(false);
+  });
+
   it("the columns are the cube's: its sets, then the planned serie past them (PAT-106)", () => {
     const cols = columns(part);
     expect(cols).toHaveLength(4);

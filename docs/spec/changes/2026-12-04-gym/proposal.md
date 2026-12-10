@@ -500,3 +500,81 @@ ones (B, H); the 16 are in the counts; (2) «best ever» is one day, an outlier 
 70 kg) — said in Q-428; (3) a serie a side at a time is drawn as its lower side (E); (4) the counts replay
 today's rules on days that had older ones — said on the page; (5) English words on the page, Italian on the
 screen — a study's page, not a design.
+### Round 17a — his answers, 10 Dec
+His «yc» on the three, shown with their picks: **Q-427 (a), Q-428 (a), Q-429 (a)**.
+- **Q-427 (a), built:** `serieJudged` takes the two loads as written and reads the serie as its reps at the
+  planned load before the rule of today. **Found while building:** the voto already did this (`expected.ts`
+  `repsAtLoad`, in `score.ts` `sessionParts`, rounded to whole reps) — the colour was the one place reading reps
+  alone; it now calls the same function, so a colour and the voto never disagree (one truth, PRD-36). Recounted
+  with whole reps (`count.py`, its `eq_reps` rounded): green · yellow · red 134 · 47 · 59, the same as the
+  question's; 16 heavier turn green, 14 lighter turn red. The «cos'è» text of a done serie says it (`about.ts`
+  `chart:done`, 240 characters kept). No load on a side (body weight, seconds): reps against reps, as before.
+- **Q-428 (a), Q-429 (a): looks, drawn first** on the local gym (design.md 3) — his best at the load as a line
+  on each bar (`records`), the next serie's tile on the forecast with the plan still dashed (`learntDrop`).
+  Not built before he has seen the round.
+### Round 17b — his best and the forecast on the bars, drawn (Q-428 (a), Q-429 (a)), 10 Dec
+**Step: open** (a look). **Reading list:** this proposal Round 16, Round 17; BACKLOG W-129, W-54; design.md 3, 4, 6;
+kit `LiveRun.tsx` `LiveSerie`, kit.css `.k-liveserie`; `gym-k.ts` `serieBars`; `gym-control.ts` `withShown`;
+`gym-live.ts` `nextSet`; `page.tsx` `records`; `advice.ts` `learntDrop`; memory options-as-css-over-real-markup.
+**Lines it rests on:** Q-428 (a) «your best reps at that load are drawn on each bar as a line, a serie that reaches
+it marked — two things, never mixed»; Q-429 (a) «the tile starts on the forecast… while the plan stays drawn…
+both in view»; Round 16 «the bar's height by load, the load over it, today's reps at its foot» (kept: so the best,
+a number of reps, cannot be a height — it is a number by a line); W-54 (1) (the lit bar follows the keys: kept).
+**Places:** kit `LiveSerie` in the live gym. Keeps: everything of Round 16. Adds: his best on each working bar, the
+plan's reps on the lit bar when the keys differ. **Built for the drawing** (a draft, shown by no rule: kit.css
+hides `u.best`, `u.aim`): `advice.ts` returns `drop`, `GymExercise.dropReps`; `gym-live.ts` `forecastReps` (pure,
+tested, **not wired to the tile**); `serieBars` `more` (`records`, `aim`) → kit `LiveBar` `best`, `reached`, `aim`.
+**Options** (`LIFEOS/review/2026-12-10/round17/options.css`, `index.html`): the best — (a) tetto, (b) fascia, (c)
+segno; the plan under the keys — (a) a small dashed tile over the number, (b) small before it. **Q-430, Q-431.**
+**Seen** (local test Push, Shoulder press 10 · 8 · to do at 35 kg, Machine chest press six bars; 360 and 320): no
+number touching another or wider than its bar in any option (`shoot.mjs`).
+**Critic (each with its resolution):** (1) (a)'s best not reached was unreadable on a red bar — fixed: dark on a
+done bar; still faint, kept so the reached one stands out; (2) (b) three numbers at a foot — why it is not the
+pick; (3) (c) says nothing before he reaches it; (4) no key for the best in the legend — in the build the «fatto»
+key's «cos'è» says it; (5) (b) of Q-431 reads «98». **Not seen:** the day's box and the gallery (the best is not
+carried there: drawn in the build, before a merge — design.md 3's three places); his phone; a serie a side at a
+time; a load with a decimal the bar rounds (11,25 → «11,3» misses its record's key: fixed in the build).
+**Refused 10 Dec (W-161, whole in BACKLOG):** «devi renderizzare le scelte combinate… è troppo complesso, deve essere
+semplice, intuitivo da vedere… potresti usare un'altra misura, tipo quei numeri colorarli». Q-430, Q-431 closed.
+### Round 17c — the study after the refusal, and one combined sheet (W-161, Q-432), 10 Dec
+**What he does at a bar** (W-129 (15), (19), (29), (30), (33), W-54): before a serie, one look for «what do I do now»
+(load, reps); after it, one look for «how did it go». **Counted on the screen** (`round17/c/shoot.mjs`, Shoulder
+press, three bars): today 14 numbers on the card (per bar: load, reps, the last time's reps; per pausa two); 17b's
+picks made 18 (five on the lit bar). The three references (plan, last time, best) were each given a number — the
+cause of «troppo complesso». **Options weighed:** a number each (17b, refused) · a reps ruler in the bar (a second
+scale in a bar whose height is the load: more to learn) · **marks only** — the two questions each reference really
+asks are yes/no («did I reach my best?», «is what I am about to do under the plan?»), so each is a mark on what
+is already there. Picked: marks only, zero numbers added (rule 02, rule 03; VIS-22 kept).
+**The look, common:** ★ at the top of a serie that reached his most reps at that load (green without it = the plan
+met, not his best: his (33)); the lit serie's number and outline in the colour the bar would get when under the
+plan, nothing when on it (the forecast in the tile, the plan said by the colour: Q-429 (a) «both in view» with no
+second number). **Its three variants, the last time's section** (his «non sono così contento… ci può stare… tipo quei
+numeri colorarli»): (a) as approved (Q-426 (a)), (b) the number coloured, (c) the difference in its place.
+**Rule from his words** (to `.claude/rules/design.md` 3 on his answer, with `/tune-rules`): options on one piece are
+drawn as whole looks together, never one question a part.
+**Built for the drawing** (hidden: classes no rule draws): kit `LiveBar` `reached`, `keyed`, `wasDiff` (`u.was`
+`up · same · down`, `data-d`); 17b's `best` and `aim` numbers removed from the markup. `forecastReps` still not wired.
+**Seen:** 360 and 320, both esercizi, the keys at 9 · 8 · 7 · 10: 14 and 28 numbers as today, none touching or wider
+than its bar. **Critic:** on the page, each with its resolution; (b) breaks VIS-20 (colour alone), named there.
+**Not seen:** the day's box, the gallery, his phone, a serie a side at a time.
+**His word, 10 Dec:** «yc and fix the weakest points» → Q-432 (a).
+### Round 17c, built (Q-432 (a)), 10 Dec
+**Step: decided.** **Places:** kit `LiveSerie` in the live gym, the day's box of a fatto sessione, the gallery «dal
+vivo». Removes: nothing. **Built:** `sessionCube` gives each part its `records` (his most reps at each load before
+the sessione, by the load as a bar writes it — so a decimal load finds its record; in the 120 days of
+`readTrainingHistory`), read by `serieBars`: `reached` on a done serie, `reach` on the serie the keys are on; kit
+`.star` through `Glyph` (`ui: star`), filled or outline. `Gym.tsx`: the keys' reps start on `forecastReps`, the
+column follows them, `aim` (the plan) judges them → `keyed`. Texts: `about.ts` `chart:done`, `chart:plan`.
+**The weak points, fixed:** (1) the yellow near a yellow esercizio's own — the keys' number is a filled tile in its
+colour (`--r-mark`, on `--paper`); (4) the star said nothing before he got there — its outline on the serie the
+keys are on when their number would reach his best; (5) the places not drawn — the day's box (his 9 Dec Push: 8
+stars on 9 esercizi), the gallery with a pair (the star over the two halves, `z-index`), body weight (Hanging
+folded legs raises: the record by reps alone). (2), (3) were the other options'.
+**Against the round's photo** (`round17/c/look-a.png` · `round17/build/`): the same but the two fixes, named on the
+page. **Measured** (`build/build.mjs`, 360 and 320, 19 states each: the keys at 8 · 9 · 10 · 7, five esercizi live,
+the nine of the day's box, the gallery): no number or star touching another or outside its bar. Gallery photos:
+only «dal vivo» changed (390, 320).
+**Critic:** (1) equalling the best counts — 9 Dec Shoulder press has three stars (10 · 9 · 9 against 9): as Q-428
+(a) said («reaches it»); a stricter «beats it» is one line (`>=` in `serieBars`); (2) «his best» is 120 days, not
+ever; (3) the two fixes' look — shown on the build's page, his «yc» the same day; (4) his phone; a real sessione with the
+forecast. **Still open of W-129 (30):** the advice back on the live screen.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readyStep } from "./gym-tiles";
 import type { DoneSet, GymExercise } from "./Gym";
-import { asInput, nextSet, partIndex } from "./gym-live";
+import { asInput, forecastReps, nextSet, partIndex } from "./gym-live";
 
 const set = (position: number, reps: number, kg: string, warmup = false): DoneSet => ({
   position,
@@ -35,6 +35,7 @@ const ex = (over: Partial<GymExercise> = {}): GymExercise => ({
     { reps: 8, loadKg: "27.5" },
   ],
   records: { "30": 10 },
+  dropReps: 1.5,
   restS: 100,
   restWords: "tua media",
   sideS: null,
@@ -52,6 +53,26 @@ describe("Palestra's row of tiles (PAT-63, TR-07)", () => {
     expect(nextSet(one)).toMatchObject({ warmup: false, n: 2, of: 2, reps: 9 });
     const over = ex({ done: [set(0, 10, "30"), set(1, 9, "30")] });
     expect(nextSet(over)).toMatchObject({ n: 3, of: 3, reps: 9, loadKg: "30" });
+  });
+
+  it("the next serie forecast from the one just done, less his usual drop (Q-429 (a), W-129 (15))", () => {
+    // nothing done, or only a warm-up: the plan is all there is
+    expect(forecastReps(ex())).toBeNull();
+    expect(forecastReps(ex({ done: [set(0, 8, "15", true)] }))).toBeNull();
+    // 8 done at 30 kg, he loses 1,5 a serie: 6,5 → 7 (the plan says 9)
+    expect(forecastReps(ex({ done: [set(0, 8, "30")] }))).toBe(7);
+    // never under one; past the plan, from his last serie still
+    expect(forecastReps(ex({ done: [set(0, 2, "30")] }))).toBe(1);
+    expect(forecastReps(ex({ done: [set(0, 10, "30"), set(1, 9, "30")] }))).toBe(8);
+    // the plan moves to another load: no forecast
+    const down = ex({
+      proposed: [
+        { reps: 10, loadKg: "30", durationS: null },
+        { reps: 10, loadKg: "27.5", durationS: null },
+      ] as GymExercise["proposed"],
+      done: [set(0, 8, "30")],
+    });
+    expect(forecastReps(down)).toBeNull();
   });
 
   it("ACT-13: a saved set goes back as typed, with the one value changed", () => {

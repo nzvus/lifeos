@@ -155,6 +155,14 @@ export function sessionCube(
         restS,
       };
     });
+    // his most reps at each load before today, by the load as a bar writes it (Q-432 (a))
+    const records: Record<string, number> = {};
+    for (const h of past)
+      for (const x of h.sets)
+        if (!x.warmup && x.reps !== null) {
+          const k = loadOf(x).load ?? "";
+          records[k] = Math.max(records[k] ?? 0, x.reps);
+        }
     // the e1RM's trend and tile are kilos: none for an esercizio with no load
     const over = (bare ? [] : past)
       .filter((h) => since(h.day))
@@ -169,6 +177,7 @@ export function sessionCube(
       ...(fam ? { hue: fam } : {}),
       sets,
       plan,
+      records,
       // with its load: the gym's bars stand by their kilos, and the last time's mark beside
       // them was drawn by its reps on that scale (W-129 (6), (26))
       last: lastSets.map((x, i) => ({

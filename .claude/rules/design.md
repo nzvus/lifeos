@@ -51,6 +51,9 @@ Where a line below disagrees with them, they win (the lines below are 14–20 No
    (`guard.py prompt`).
    An option touching a shared kit piece is drawn in ≥ 3 of its places, at the kit's own
    sizes — never shrunk by a CSS transform (W-40, 30 Nov).
+   Open choices that land on one piece (a bar, a tile, a row) are one question: each option is
+   a whole look with every choice drawn together on that piece, never one Q-nn a part (W-161,
+   10 Dec: Q-430 and Q-431 on one bar, refused). Unlike things stay one question each (Q-308, 4 Dec).
 4. **Say what a change keeps.** Every proposal lists the IDs below it follows and the ones it
    asks to change. An ID it would break is named, never silently dropped. When he names an
    existing piece as the model («gli stessi criteri delle macro», 19 Nov; «dovrebbe riutilizzare
