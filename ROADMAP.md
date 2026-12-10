@@ -3,7 +3,7 @@
 > One file: future (top), present (middle), past (bottom). Completed sprints
 > are compressed to a few lines by the `retro` skill — never deleted.
 > This is the ONE plan (2026-10-15). The user's raw feedback goes to
-> `Projects-artifacts/LIFEOS/considerations.txt` (Syncthing); Claude folds
+> `~/Projects/LIFEOS/considerations.txt` (off Syncthing since 9 Dec); Claude folds
 > it in here. The refactor plan, handoff, audit and feedback files of
 > 2026-10-09…11 were folded in and deleted; their sources are in
 > `docs/archive/spec-v1/sources.md`.
