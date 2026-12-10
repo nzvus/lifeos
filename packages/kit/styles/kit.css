@@ -12851,6 +12851,11 @@ button.k-ring-sq > .k-num {
 .k-sfact-split > i:nth-child(even) {
   background: color-mix(in srgb, var(--price) 40%, transparent);
 }
+/* with no split line (a cibo: no parts share its price) the number sits in the middle, never at
+   the left with nothing beside it (his W-149 (5): «se non c'è la barra devono essere centrati») */
+.k-sfact[aria-pressed]:not(:has(.k-sfact-split)) {
+  justify-content: center;
+}
 
 /* ---------- a thing's mark in a list (PAT-110; his W-78 «una cosa che non occupi spazio, una
    cosa sopra il design attuale», W-79; Q-314 (a), family H): a preferito's star on the icon
