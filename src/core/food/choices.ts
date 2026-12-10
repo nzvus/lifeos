@@ -101,6 +101,22 @@ export const usualQty = (c: FoodChoice, role?: MealRole | null): Standard | null
     ctx: role ?? null,
   });
 
+/** What a cibo he never used starts from: the type's default (MOD-51's last step). */
+export const NEW_LINE_GRAMS = 100;
+
+/**
+ * The grams a pasto's new riga starts from when he typed none (MOD-51, PAT-107; W-153 (1)): the
+ * «Di solito» of the choice picked (`food` or `food:product`), else of its cibo, else the default.
+ */
+export const newLineQty = (choices: FoodChoice[], key: string): number => {
+  const of = (k: string | undefined) => {
+    const c = choices.find((x) => x.key === k);
+    return c ? usualQty(c)?.value : undefined;
+  };
+  const q = of(key) ?? of(key.split(":")[0]);
+  return q !== undefined && q > 0 ? q : NEW_LINE_GRAMS;
+};
+
 /** The catalog fields Glyph reads to draw a food (icons.md §2). */
 export const FOOD_DRAWING_FIELDS = ["group", "dish", "fine"] as const;
 const DRAWING = new Set<string>(FOOD_DRAWING_FIELDS);

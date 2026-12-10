@@ -8,7 +8,7 @@ import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { kindRegistry } from "../kinds";
 import { logThing, type LogContext } from "../things/log";
 import { readFoodChoices, readRecipeChoices } from "./catalog";
-import { usualQty } from "./choices";
+import { newLineQty, usualQty } from "./choices";
 import { createRecipe, setRecipeFood } from "./recipes";
 import { onUsualBrand, readPackUses, readUsualBrand } from "./usual-brand";
 
@@ -174,6 +174,26 @@ describe("a new line on his usual marca · confezione (Q-302 (a), PAT-111, MOD-5
     ]).toEqual([conad, null, 365]);
     expect(tap).toEqual(line(water, null));
     expect(stima!.per100).toEqual({ kcal: "1" });
+  });
+
+  // W-153 (1): a cibo added to a pasto was always 100 g
+  it("a pasto's new riga starts at his «Di solito», not at 100 g (MOD-51, PAT-107)", async () => {
+    const foods = await readFoodChoices(db, a, today);
+    expect(newLineQty(foods, oats)).toBe(60);
+    // a marca with no standard of its own: its cibo's
+    const none = foods.map((f) =>
+      f.key === oats ? f : { ...f, recent: [], lastQty: null },
+    );
+    expect(newLineQty(none, oats + ":" + conad)).toBe(60);
+    // a cibo no longer there: the type's default
+    expect(newLineQty(foods, "gone")).toBe(100);
+    const pasto = await createRecipe(db, a, "Overnight", []);
+    expect(await setRecipeFood(db, a, pasto, oats, newLineQty(foods, oats))).toBe(true);
+    const [part] = await db
+      .select()
+      .from(s.catalogParts)
+      .where(eq(s.catalogParts.itemId, pasto));
+    expect(Number(part!.quantity)).toBe(60);
   });
 
   it("a pasto's new ingredient starts on it; logged, its righe carry the pasto's pack", async () => {

@@ -22,6 +22,7 @@ import {
   setRecipeFoodBrand,
 } from "@/core/food/recipes";
 import { readFoodChoices } from "@/core/food/catalog";
+import { newLineQty } from "@/core/food/choices";
 import { setRecipeFoodStati } from "@/core/food/preset";
 import { readUsualBrand } from "@/core/food/usual-brand";
 import type { Db } from "@/core/db/db";
@@ -30,9 +31,6 @@ import { ownerClock } from "@/app/_server/clock";
 import { logicalDay } from "@/core/engines/time";
 import { RECIPE_WORDS } from "@/features/food/composer";
 import { food } from "@/i18n/food";
-
-/** A pasto made in place starts with this much of its first cibo (as a pick in its band). */
-const FIRST_GRAMS = 100;
 
 export async function kinStep(
   childId: string,
@@ -74,17 +72,27 @@ export async function kinAddChild(parentId: string): Promise<string | null> {
   return readRecipeName(db, owner, id);
 }
 
-/** A pasto's food changed in its box (his §169): grams set, a food added, or taken out (null). */
+/**
+ * A pasto's food changed in its box (his §169): grams set, a food added, or taken out (null).
+ * `"usual"`: a cibo picked in the add, no amount typed — it starts at his «Di solito» (MOD-51).
+ */
 export async function pastoFood(
   id: string,
   key: string,
-  quantity: number | null,
+  quantity: number | null | "usual",
 ): Promise<boolean> {
   const db = await getDb();
   const owner = await requireOwner();
-  const ok = await setRecipeFood(db, owner, id, key, quantity, await usualOf(db, owner));
+  const grams = quantity === "usual" ? await usualGrams(db, owner, key) : quantity;
+  const ok = await setRecipeFood(db, owner, id, key, grams, await usualOf(db, owner));
   if (ok) revalidatePath("/", "layout");
   return ok;
+}
+
+/** How much of a cibo a pasto's new riga starts with: his «Di solito» today (MOD-51, PAT-107). */
+async function usualGrams(db: Db, owner: Owner, key: string): Promise<number> {
+  const { clock } = await ownerClock();
+  return newLineQty(await readFoodChoices(db, owner, logicalDay(new Date(), clock)), key);
 }
 
 /** Where a pasto's new ingredient starts: his usual marca · confezione today (Q-302 (a)). */
@@ -152,7 +160,7 @@ export async function pastoFoodStati(
 
 /**
  * «+ Nuovo pasto» in the Elenco (his §226–§228, K2): its name, then its first cibo picked in the
- * search makes it with 100 g; the rest is changed in its box. Its name, or why not.
+ * search makes it at his «Di solito» of it (MOD-51); the rest is changed in its box. Its name, or why not.
  */
 export async function newPasto(
   name: string,
@@ -168,7 +176,14 @@ export async function newPasto(
   const foods = await readFoodChoices(db, owner, logicalDay(new Date(), clock));
   if (!foods.some((f) => f.key === firstKey)) return { refused: food.make.foodGone };
   const id = await createRecipe(db, owner, n.name, []);
-  await setRecipeFood(db, owner, id, firstKey, FIRST_GRAMS, await usualOf(db, owner));
+  await setRecipeFood(
+    db,
+    owner,
+    id,
+    firstKey,
+    newLineQty(foods, firstKey),
+    await usualOf(db, owner),
+  );
   revalidatePath("/", "layout");
   return { made: n.name };
 }

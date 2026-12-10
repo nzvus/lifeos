@@ -87,7 +87,11 @@ export type VerbServer = {
     /** The genitore offered within ±10 %, linked (Q-193 (a)). */
     linkNear?: (childId: string, parentId: string) => Promise<boolean>;
     /** A food's grams set, added, or taken out (null) in the pasto's box (§169). */
-    food: (pastoId: string, key: string, quantity: number | null) => Promise<boolean>;
+    food: (
+      pastoId: string,
+      key: string,
+      quantity: number | null | "usual",
+    ) => Promise<boolean>;
     /** A food's marca changed in the pasto's box, null = none (his §311, Q-51 (a)). */
     brand?: (
       pastoId: string,
