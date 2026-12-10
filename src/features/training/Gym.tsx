@@ -721,7 +721,11 @@ export function Gym({
             lit={lit}
             rest={restPlan(x, x ? restOf(x) : 90, session, lastEnded?.e)}
             records={x?.records}
-            aim={!past && next && !next.warmup ? next.reps : null}
+            aim={
+              !past && next && !next.warmup && next.reps !== null
+                ? { reps: next.reps, load: next.loadKg }
+                : null
+            }
             onPick={(i) => {
               // a bar never starts a serie nor ends a pausa (W-129 (4)): the key is the clock's
               // only door; a done bar lights, tapped again (or one to do) it goes back

@@ -89,20 +89,23 @@ describe("gym round K data (PAT-63, W-108 (6))", () => {
     expect(bars[2]!.halves!.map((h) => h.judged)).toEqual(["bad", "bad"]);
   });
 
-  it("his best at the load and the plan under the keys reach the bars (Q-428 (a), Q-429 (a))", () => {
+  it("a record, the keys under the plan and the last time's difference reach the bars as marks, no number (Q-428 (a), Q-429 (a), W-161)", () => {
     // his best at 40 kg was 11: the first serie reached it, the second did not
     const bars = serieBars(part, { work: 90, warm: 60 }, false, {
       records: { "40": 11, "20": 15 },
-      aim: 12,
+      aim: { reps: 12, load: "40" },
     });
-    expect(bars.map((b) => b.best)).toEqual([undefined, "11", "11", "11"]);
     expect(bars.map((b) => b.reached)).toEqual([undefined, true, undefined, undefined]);
-    // the serie to do stands on the plan's 11, the keys' plan was 12: the plan stays said
-    expect(bars.map((b) => b.aim)).toEqual([undefined, undefined, undefined, "12"]);
-    expect(
-      serieBars(part, { work: 90, warm: 60 }, false, { aim: 11 })[3]!.aim,
-    ).toBeUndefined();
-    expect(serieBars(part, { work: 90, warm: 60 })[1]!.best).toBeUndefined();
+    // the serie to do stands on 11, the plan was 12: one short, as the bar would be judged
+    expect(bars.map((b) => b.keyed)).toEqual([undefined, undefined, undefined, "fair"]);
+    // on the plan: no mark
+    const on = serieBars(part, { work: 90, warm: 60 }, false, {
+      aim: { reps: 11, load: "40" },
+    });
+    expect(on[3]!.keyed).toBeUndefined();
+    // 11, 9 and the 11 to do against the last time's 10 · 10 · 10; a warm-up has none
+    expect(bars.map((b) => b.wasDiff)).toEqual([undefined, 1, -1, 1]);
+    expect(serieBars(part, { work: 90, warm: 60 })[1]!.reached).toBeUndefined();
   });
 
   it("the columns are the cube's: its sets, then the planned serie past them (PAT-106)", () => {

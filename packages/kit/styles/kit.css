@@ -13485,11 +13485,6 @@ button.k-ring-sq > .k-num {
   text-decoration: none;
   color: color-mix(in srgb, var(--ink) 70%, transparent);
 }
-/* his best at the load and the plan under the keys (Q-428 (a), Q-429 (a)): in the markup for
-   the round's drawing, shown by no rule until its look is his */
-.k-liveserie .bar > i > u:is(.best, .aim) {
-  display: none;
-}
 /* today's numbers stand over the sections, in every bar of a chart that has one */
 .k-liveserie:has(u.was) .bar > i > u:not(.was),
 .k-liveserie:has(u.was) .bar > i.halves > s > u {

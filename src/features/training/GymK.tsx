@@ -84,7 +84,7 @@ export function gymCard({
   /** His most reps at each load before today, and the plan's reps of the next serie (the
    * round on Q-428 (a), Q-429 (a)). */
   records?: Readonly<Record<string, number>> | undefined;
-  aim?: number | null | undefined;
+  aim?: { reps: number; load?: string | null | undefined } | null | undefined;
 }): LiveCardData {
   const p = cube.parts[at];
   const view = sessionView(cube);
@@ -98,7 +98,7 @@ export function gymCard({
             label: W.bars,
             bars: serieBars(p, rest, !!x?.unilateral, {
               ...(records ? { records } : {}),
-              ...(aim != null ? { aim } : {}),
+              ...(aim ? { aim } : {}),
             }),
             ...(x ? { icon: { fam: "train", ...x.of } } : {}),
             lit,

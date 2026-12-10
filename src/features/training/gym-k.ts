@@ -166,7 +166,10 @@ export function serieBars(
   twoSides = false,
   /** For the round on Q-428 (a), Q-429 (a): his most reps at each load before today (by the
    * load's number, `loadKey`), and the plan's reps of the serie the keys are on. */
-  more: { records?: Readonly<Record<string, number>>; aim?: number | null } = {},
+  more: {
+    records?: Readonly<Record<string, number>>;
+    aim?: { reps: number; load?: string | null | undefined } | null;
+  } = {},
 ): LiveBar[] {
   const cols = columns(p);
   const warm = cols.filter((c) => c.s.warmup).length;
@@ -193,12 +196,23 @@ export function serieBars(
     // the serie the keys are on: the first working one still to do
     const next =
       !done && !s.warmup && cols.findIndex((c) => c.s.planned && !c.s.warmup) === i;
+    // the keys' number wears the colour the bar would get, only when under the plan
+    const keyed =
+      next && more.aim
+        ? serieJudged(s.reps, more.aim.reps, {
+            done: s.load,
+            plan: more.aim.load ?? undefined,
+          })
+        : undefined;
+    // against the last time, at its load (as the colour reads another load, Q-427 (a))
+    const diff =
+      !s.warmup && s.reps != null && last?.reps != null
+        ? repsAtLoad(s.reps, kilos(s.load), kilos(last.load)) - last.reps
+        : undefined;
     return {
-      ...(best ? { best: String(best) } : {}),
       ...(best && done && s.reps != null && s.reps >= best ? { reached: true } : {}),
-      ...(next && more.aim != null && s.reps != null && s.reps !== more.aim
-        ? { aim: String(more.aim) }
-        : {}),
+      ...(keyed && keyed !== "good" ? { keyed } : {}),
+      ...(diff !== undefined ? { wasDiff: diff } : {}),
       ...(s.load ? { top: s.load } : {}),
       // each half says its own number when the two differ (TR-13), else the bar says it once
       ...(s.reps != null && !halves?.[0].foot ? { foot: String(s.reps) } : {}),

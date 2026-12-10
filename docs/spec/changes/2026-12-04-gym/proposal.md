@@ -534,3 +534,26 @@ pick; (3) (c) says nothing before he reaches it; (4) no key for the best in the 
 key's «cos'è» says it; (5) (b) of Q-431 reads «98». **Not seen:** the day's box and the gallery (the best is not
 carried there: drawn in the build, before a merge — design.md 3's three places); his phone; a serie a side at a
 time; a load with a decimal the bar rounds (11,25 → «11,3» misses its record's key: fixed in the build).
+**Refused 10 Dec (W-161, whole in BACKLOG):** «devi renderizzare le scelte combinate… è troppo complesso, deve essere
+semplice, intuitivo da vedere… potresti usare un'altra misura, tipo quei numeri colorarli». Q-430, Q-431 closed.
+### Round 17c — the study after the refusal, and one combined sheet (W-161, Q-432), 10 Dec
+**What he does at a bar** (W-129 (15), (19), (29), (30), (33), W-54): before a serie, one look for «what do I do now»
+(load, reps); after it, one look for «how did it go». **Counted on the screen** (`round17/c/shoot.mjs`, Shoulder
+press, three bars): today 14 numbers on the card (per bar: load, reps, the last time's reps; per pausa two); 17b's
+picks made 18 (five on the lit bar). The three references (plan, last time, best) were each given a number — the
+cause of «troppo complesso». **Options weighed:** a number each (17b, refused) · a reps ruler in the bar (a second
+scale in a bar whose height is the load: more to learn) · **marks only** — the two questions each reference really
+asks are yes/no («did I reach my best?», «is what I am about to do under the plan?»), so each is a mark on what
+is already there. Picked: marks only, zero numbers added (rule 02, rule 03; VIS-22 kept).
+**The look, common:** ★ at the top of a serie that reached his most reps at that load (green without it = the plan
+met, not his best: his (33)); the lit serie's number and outline in the colour the bar would get when under the
+plan, nothing when on it (the forecast in the tile, the plan said by the colour: Q-429 (a) «both in view» with no
+second number). **Its three variants, the last time's section** (his «non sono così contento… ci può stare… tipo quei
+numeri colorarli»): (a) as approved (Q-426 (a)), (b) the number coloured, (c) the difference in its place.
+**Rule from his words** (to `.claude/rules/design.md` 3 on his answer, with `/tune-rules`): options on one piece are
+drawn as whole looks together, never one question a part.
+**Built for the drawing** (hidden: classes no rule draws): kit `LiveBar` `reached`, `keyed`, `wasDiff` (`u.was`
+`up · same · down`, `data-d`); 17b's `best` and `aim` numbers removed from the markup. `forecastReps` still not wired.
+**Seen:** 360 and 320, both esercizi, the keys at 9 · 8 · 7 · 10: 14 and 28 numbers as today, none touching or wider
+than its bar. **Critic:** on the page, each with its resolution; (b) breaks VIS-20 (colour alone), named there.
+**Not seen:** the day's box, the gallery, his phone, a serie a side at a time.
