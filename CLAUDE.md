@@ -84,7 +84,7 @@ then code quality, then speed — never speed first.
 - **One truth per decision:** a new document removes or archives one; a decision lives in one
   place, cited elsewhere by ID. New root-level docs need his OK.
 - **Nothing unpushed at the end of a session** (parked → `archive/` + branch name).
-- **Exports** live only in `~/Syncthing/Documents/Projects-artifacts/LIFEOS/exports/`; the old
+- **Exports** live only in `~/Projects/LIFEOS/exports/` (his move of 9 Dec, W-157: the artefacts are off Syncthing); the old
   ledger only in `docs/archive/` (sources).
 - Cadence: research → decide → small slice → test → review → docs → next; `retro` skill at the end
   of each change. `ARCHITECTURE.md` (≤ 150 lines, current state) before design or code;

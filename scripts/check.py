@@ -256,7 +256,7 @@ def check_todos(root, files):
 SPEC = "docs/spec"
 INBOX = "docs/spec/changes/BACKLOG.md"
 REQ_DEF = re.compile(r"^(?:- \*\*|\| )((?:PRD|MOD|PAT|VIS|FD|TR|BD|PL|DT|OBJ|REL|ACT|ATT)-\d+)(?:\*\*| \|)")
-NOTES_DIR = Path.home() / "Syncthing/Documents/Projects-artifacts/LIFEOS"
+NOTES_DIR = Path.home() / "Projects/LIFEOS"
 FIRST_SPEC_ADR = 61  # ADR-0061 made the spec the source of truth; later ADRs must be cited in it
 
 
