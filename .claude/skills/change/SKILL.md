@@ -66,6 +66,11 @@ recommendation, at their zoom; go up a zoom when a unification changes a pattern
 
 ## 2. Apply (Deliver → stop B)
 - One branch, one PR for the change (`--base main`); slices in `tasks.md` order, `[x]` when done.
+- **A round is its own slice** (the gym's retro, 10 Dec: 20 rounds logged under one open task,
+  two decided tasks never built and not seen): each round adds one numbered line to `tasks.md`,
+  ticked in its build's commit; never a «Built …» note under an open slice. A change is «whole»
+  only when no slice is open, or each open one is named in BACKLOG's table. `check.py` warns on
+  an open slice holding three rounds' notes.
 - **Before a slice's code, its `Places:` line in `tasks.md`** (2 Dec: Q-242 built in 3 of 5
   places; W-47 built from one round's photo, his later answers left out, old charts removed):
   (a) the grep of every place the pattern's data is drawn, each built or not; (b) every answer
