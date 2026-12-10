@@ -441,3 +441,62 @@ at 360, and the day, the gym, the gallery at 320 — no pixel off, but the line'
 **Measured** (`round16/whole.mjs`, the day's card at 360): the same seven findings with and without the change
 (tiles touching in the box, gaps 4/6 px and a column 7 px off in the card, an empty band) — none is this round's;
 named for (24), the round on the three places. Gallery photos: only «dal vivo» changed (390, 320).
+
+## Round 17 — the gym's engine, a study (W-129 (19), (30), (33), (15)), 10 Dec
+**His word:** «yc» with no question open — the order's next step (handoff «READ FIRST»: the engine, a study).
+**Step: open** (what a colour is read against is a model choice no ID settles). **Reading list, read:** BACKLOG
+W-129 whole; Q-346 (a), Q-344 (a) (archive, 4 Dec); TR-26, TR-30, TR-31, TR-32 (`domains/training.md` §4);
+`core/training/advice.ts` `adviseExercise`, `history.ts`, `plan.ts` `sizeSets`; `sessione/[id]/page.tsx`;
+`features/training/gym-live.ts` `nextSet`, `gym-k.ts` `JUDGE` · `serieJudged` · `serieBars`, `gym-control.ts`
+`withShown` · `lowestAdvice`, `session-score.ts` `scoredExercise`, `session-cube.ts`; `Gym.tsx` at 325287a1
+(2 Dec) against today's; the 4 Dec replay's script; his 10 Dec export.
+**Lines it rests on:** his 9 Dec «le rep si riadattano al mio andamento dinamico a quanto pare... ma le valutazioni
+si normalizzano a nuovi ed eventualmente peggiori range, quindi non allo storico e previsione orginaria, o
+sbaglio?» (33); his 7 Dec «Non vengono piu dati consigli e autoconpletamenti dato il contesto live della sessione,
+tipo durata delle pause o volume e numero delle rep ecc / O esercizi da aggiungere...» (30); his 5 Dec «Il "fatto"
+va rivisto, perché ok che magari faccio meno reps ma magari con volume maggiore, e me le mostra comunque gialle...
+o rosse» (19) and «quello previsto (eventualmente pessimista dal contesto) e quello consigliato...hm o forse no»
+(15); TR-31 «his last time's, set by set… the better of his last two times… one more rep on the weakest set»;
+TR-26 «One line «Prima: …» beside, no number changed» (Q-346 (a)).
+**Opened in the code.** (1) The plan of an esercizio is made once, when the page is read, from the days
+**before** the sessione's day (`readTrainingHistory`: «Only days before `day`»); a serie done today changes none of
+it. (2) The next serie's tile starts on `proposed[n]` (`nextSet`), never on what he just did. (3) A done serie's
+colour is `serieJudged(reps, plan.reps)`: its reps against that plan's reps — the load is not read; a pausa's is
+its seconds against the esercizio's planned pausa. (4) Only the chart's dashed column for the serie to do follows
+the keys while he steps them (`withShown`), and goes back to the plan once saved.
+**Replayed** (today's rules on his 10 Dec export, 52 sessioni; counted on those from 25 Nov, 240 working serie;
+`LIFEOS/review/2026-12-10/engine/` `replay.local.test.ts`, `count.py`; the picture `index.html`, his 9 Dec Push,
+blocks A–I):
+- **(33), inside a sessione: he is not right** — nothing moves. **Between sessioni: he is right** — the plan is
+  his last time plus a rep, so the colour's reference follows him: at the planned load the plan was under his
+  best reps there on 105 of 192 serie (median 2 reps), and 41 serie were green while under his best.
+- **(19): he is right.** Of 26 serie heavier than planned, 16 were yellow or red, and all 16 were stronger than
+  the plan (load × (1 + reps ÷ 30), TR-21). Of 19 lighter than planned, 11 were green. By tonnage (kg × reps)
+  only 7 of the 16 would be green.
+- **(15), (30), the reps:** on the second and third serie at one load (115) he did 0,74 reps under the plan on
+  average; the serie just done less his usual drop (`learntDrop`) misses by 0,66 reps against the plan's 1,03,
+  exact on 49 against 35, within one on 105 against 87.
+- **(30), the pausa:** on 133 pauses between serie at one load, the reps lost were 1,18 under 90 s, 1,19 at
+  90–120 s, 1,07 over 120 s (r = −0,03): in his data a longer pausa saved no reps.
+- **(30), what the screen no longer says** (`Gym.tsx` of 2 Dec against today's, by its props): the advice tile
+  (`lowestAdvice`: the voto's weakest criterion and what to do), «Cosa aggiungere» (TR-34, `toAdd`) and the
+  «Prima» facts before the first serie (`session.before`) were on the live screen and are now only on the
+  finished box (`GymDone`) and the finish sheet. Computed and not drawn live: where the pausa's seconds come
+  from (`restWords`), his most reps at each load (`records`).
+**Options weighed.** The colour: against the plan's reps (today), against the plan with the load counted, or
+against tonnage — the second is the only one that answers his own case in all 16 serie and stays one rule
+(TR-21's formula, already the chart's height). The reference: the plan is the next step from where he is
+(double progression, TR-30, ACSM 2009), progress is judged on the trend (TR-24), a record is one day — so the
+plan stays what a colour is read against, and his history is drawn beside it, never mixed into it (the same
+split as Q-346 (a): context beside, no number moved). The forecast: a second number beside the plan answers
+«previsto» against «consigliato» (15) without moving what the colour is read against.
+**Questions:** Q-427 (the load in the colour), Q-428 (his best beside the plan), Q-429 (the next serie's number,
+live) — BACKLOG «Needs your answer». **Decided by Claude:** the pausa is not moved live (the count above; undo:
+his word). **Named, not asked yet:** the advice back on the live screen is a look — a round drawn after his
+answers; since Q-423 (a) a RIR he did not tap is stored (22 of 23 given on 9 Dec were 0): TR-32's gate reads a
+RIR 0 on a serie under the range as «too hard» — counted on the next export before anything changes.
+**Critic pass (the page):** (1) his 9 Dec has no heavier serie — the «+ load» mark shows only the two lighter
+ones (B, H); the 16 are in the counts; (2) «best ever» is one day, an outlier can stand as the line (H: 15 at
+70 kg) — said in Q-428; (3) a serie a side at a time is drawn as its lower side (E); (4) the counts replay
+today's rules on days that had older ones — said on the page; (5) English words on the page, Italian on the
+screen — a study's page, not a design.
