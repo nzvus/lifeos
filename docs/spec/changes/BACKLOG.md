@@ -13,6 +13,8 @@ session and joins the older item on the same subject (`/triage`); `/triage tutto
 file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
+- **Q-430** *(10 Dec; session 7, the gym; Q-428 (a), W-129 (33); TR-23, PAT-63)* **How is your best at that load drawn on a bar?** Drawn on the local gym, 360 and 320, two esercizi (`LIFEOS/review/2026-12-10/round17/index.html`). (a) **Claude's pick:** tetto — a dashed blue line at the bar's top with your best reps under it; a serie that reaches it: the line whole and thick, the number bold · (b) fascia — a second section at the foot, over the last time's; reached: filled blue · (c) segno — no number, a blue cap only on a serie that reached it. **Rests on:** the photos measured (`round17/shoot.mjs`): no number touching another or wider than its bar in any option, 3 bars and 6 bars, 360 and 320; `page.tsx` `records` opened (his most reps at each load before today, working serie). **How to reply:** «Q-430 a», «b», «c», or «yc» for (a). Undo: revert its commit.
+- **Q-431** *(10 Dec; session 7, the gym; Q-429 (a), W-129 (15), (30); PAT-63)* **With the reps tile on the forecast, where does the plan's number stay?** The dashed bar follows the keys (W-54 (1)), so on a forecast the plan's reps leave the screen. Drawn on the same page. (a) **Claude's pick:** the plan in a small dashed tile over the keys' number on the lit bar, only when the two differ · (b) the plan small before the keys' number, on its line («9 8»). **Rests on:** `gym-control.ts` `withShown` opened (the lit column takes the keys' values); the photos measured, no number touching. **How to reply:** «Q-431 a», «Q-431 b», or «yc» for (a). Undo: revert its commit.
 
 ## Ready, in order
 

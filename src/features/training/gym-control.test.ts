@@ -52,6 +52,7 @@ const ex = (over: Partial<GymExercise> = {}): GymExercise => ({
   ramps: [],
   lastSets: [],
   records: {},
+  dropReps: 0,
   restS: 100,
   restWords: "tua media",
   sideS: null,

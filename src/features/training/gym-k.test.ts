@@ -89,6 +89,22 @@ describe("gym round K data (PAT-63, W-108 (6))", () => {
     expect(bars[2]!.halves!.map((h) => h.judged)).toEqual(["bad", "bad"]);
   });
 
+  it("his best at the load and the plan under the keys reach the bars (Q-428 (a), Q-429 (a))", () => {
+    // his best at 40 kg was 11: the first serie reached it, the second did not
+    const bars = serieBars(part, { work: 90, warm: 60 }, false, {
+      records: { "40": 11, "20": 15 },
+      aim: 12,
+    });
+    expect(bars.map((b) => b.best)).toEqual([undefined, "11", "11", "11"]);
+    expect(bars.map((b) => b.reached)).toEqual([undefined, true, undefined, undefined]);
+    // the serie to do stands on the plan's 11, the keys' plan was 12: the plan stays said
+    expect(bars.map((b) => b.aim)).toEqual([undefined, undefined, undefined, "12"]);
+    expect(
+      serieBars(part, { work: 90, warm: 60 }, false, { aim: 11 })[3]!.aim,
+    ).toBeUndefined();
+    expect(serieBars(part, { work: 90, warm: 60 })[1]!.best).toBeUndefined();
+  });
+
   it("the columns are the cube's: its sets, then the planned serie past them (PAT-106)", () => {
     const cols = columns(part);
     expect(cols).toHaveLength(4);

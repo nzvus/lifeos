@@ -221,6 +221,7 @@ export default async function GymPage({
             ),
       lastSets,
       records,
+      dropReps: a.drop,
       restS: a.afterPairS ?? a.restS,
       restWords:
         restSourceText(a.restSource, a.restChange) +

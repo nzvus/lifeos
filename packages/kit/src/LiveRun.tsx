@@ -284,6 +284,12 @@ export type LiveBar = {
   last?: number;
   /** The last time's own number (its reps), for its section inside the bar (W-129 (29)). */
   was?: string;
+  /** His most reps at this bar's load before today, and whether this serie reached it
+   * (Q-428 (a)); `aim`: the plan's reps, when the keys stand on another number (Q-429 (a)).
+   * Drawn by no rule yet: hidden in kit.css until a round's look is his. */
+  best?: string;
+  reached?: boolean;
+  aim?: string;
   /** Done (solid, in its judged colour) or to do (outline + hatch). */
   done: boolean;
   judged?: Judged;
@@ -356,6 +362,7 @@ export function LiveSerie({
               className={
                 (b.halves ? "halves" : b.done ? "done" + judged(b.judged) : "plan") +
                 (b.warmup ? " wu" : "") +
+                (b.reached ? " reached" : "") +
                 // the last time stood at another height (another load)
                 (b.last !== undefined && Math.abs(b.last - b.size) > 0.005
                   ? " moved"
@@ -371,6 +378,8 @@ export function LiveSerie({
             >
               {b.top && <em>{b.top}</em>}
               {b.was && <u className="was">{b.was}</u>}
+              {b.best && <u className="best">{b.best}</u>}
+              {b.aim && <u className="aim">{b.aim}</u>}
               {b.halves?.map((h, k) => (
                 <s key={k} className={h.done ? "done" + judged(h.judged) : "plan"}>
                   {h.foot && <u>{h.foot}</u>}

@@ -43,6 +43,22 @@ export function nextSet(x: GymExercise, skipWarm = false): NextSet {
   };
 }
 
+/**
+ * The next working serie as the serie just done says it (Q-429 (a), W-129 (15), (30)): its reps
+ * less the reps he usually loses from one serie to the next, at the load of the serie before.
+ * Null: no working serie done yet, a serie a tempo, or the plan moves to another load — then
+ * the plan is all there is. Replayed on his 10 Dec export (115 serie): it misses by 0,66 reps
+ * against the plan's 1,03.
+ */
+export function forecastReps(x: GymExercise): number | null {
+  const work = x.done.filter((d) => !d.warmup);
+  const before = work.at(-1);
+  const plan = x.proposed[work.length];
+  if (!before || before.reps === null) return null;
+  if (plan && loadKey(plan.loadKg) !== loadKey(before.loadKg)) return null;
+  return Math.max(1, Math.round(before.reps - x.dropReps));
+}
+
 /** The load as a record's key: «30», «62.5». */
 export const loadKey = (kg: string | null) => String(Number(kg ?? 0));
 

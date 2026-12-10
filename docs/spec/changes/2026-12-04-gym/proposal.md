@@ -512,3 +512,25 @@ His «yc» on the three, shown with their picks: **Q-427 (a), Q-428 (a), Q-429 (
 - **Q-428 (a), Q-429 (a): looks, drawn first** on the local gym (design.md 3) — his best at the load as a line
   on each bar (`records`), the next serie's tile on the forecast with the plan still dashed (`learntDrop`).
   Not built before he has seen the round.
+### Round 17b — his best and the forecast on the bars, drawn (Q-428 (a), Q-429 (a)), 10 Dec
+**Step: open** (a look). **Reading list:** this proposal Round 16, Round 17; BACKLOG W-129, W-54; design.md 3, 4, 6;
+kit `LiveRun.tsx` `LiveSerie`, kit.css `.k-liveserie`; `gym-k.ts` `serieBars`; `gym-control.ts` `withShown`;
+`gym-live.ts` `nextSet`; `page.tsx` `records`; `advice.ts` `learntDrop`; memory options-as-css-over-real-markup.
+**Lines it rests on:** Q-428 (a) «your best reps at that load are drawn on each bar as a line, a serie that reaches
+it marked — two things, never mixed»; Q-429 (a) «the tile starts on the forecast… while the plan stays drawn…
+both in view»; Round 16 «the bar's height by load, the load over it, today's reps at its foot» (kept: so the best,
+a number of reps, cannot be a height — it is a number by a line); W-54 (1) (the lit bar follows the keys: kept).
+**Places:** kit `LiveSerie` in the live gym. Keeps: everything of Round 16. Adds: his best on each working bar, the
+plan's reps on the lit bar when the keys differ. **Built for the drawing** (a draft, shown by no rule: kit.css
+hides `u.best`, `u.aim`): `advice.ts` returns `drop`, `GymExercise.dropReps`; `gym-live.ts` `forecastReps` (pure,
+tested, **not wired to the tile**); `serieBars` `more` (`records`, `aim`) → kit `LiveBar` `best`, `reached`, `aim`.
+**Options** (`LIFEOS/review/2026-12-10/round17/options.css`, `index.html`): the best — (a) tetto, (b) fascia, (c)
+segno; the plan under the keys — (a) a small dashed tile over the number, (b) small before it. **Q-430, Q-431.**
+**Seen** (local test Push, Shoulder press 10 · 8 · to do at 35 kg, Machine chest press six bars; 360 and 320): no
+number touching another or wider than its bar in any option (`shoot.mjs`).
+**Critic (each with its resolution):** (1) (a)'s best not reached was unreadable on a red bar — fixed: dark on a
+done bar; still faint, kept so the reached one stands out; (2) (b) three numbers at a foot — why it is not the
+pick; (3) (c) says nothing before he reaches it; (4) no key for the best in the legend — in the build the «fatto»
+key's «cos'è» says it; (5) (b) of Q-431 reads «98». **Not seen:** the day's box and the gallery (the best is not
+carried there: drawn in the build, before a merge — design.md 3's three places); his phone; a serie a side at a
+time; a load with a decimal the bar rounds (11,25 → «11,3» misses its record's key: fixed in the build).

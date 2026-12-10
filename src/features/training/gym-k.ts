@@ -164,6 +164,9 @@ export function serieBars(
   rest: { work: number; warm: number; change?: number; first?: number | null },
   /** The esercizio is done a side at a time (TR-13): each serie is two halves, sx · dx. */
   twoSides = false,
+  /** For the round on Q-428 (a), Q-429 (a): his most reps at each load before today (by the
+   * load's number, `loadKey`), and the plan's reps of the serie the keys are on. */
+  more: { records?: Readonly<Record<string, number>>; aim?: number | null } = {},
 ): LiveBar[] {
   const cols = columns(p);
   const warm = cols.filter((c) => c.s.warmup).length;
@@ -186,7 +189,16 @@ export function serieBars(
       done && !s.warmup ? serieJudged(s.reps, plan?.reps, loads(s, plan)) : undefined;
     const nth = s.warmup ? W.warm(++w, warm) : W.set(++k, work);
     const halves = halvesOf(s, plan, twoSides);
+    const best = s.warmup ? undefined : more.records?.[String(kilos(s.load))];
+    // the serie the keys are on: the first working one still to do
+    const next =
+      !done && !s.warmup && cols.findIndex((c) => c.s.planned && !c.s.warmup) === i;
     return {
+      ...(best ? { best: String(best) } : {}),
+      ...(best && done && s.reps != null && s.reps >= best ? { reached: true } : {}),
+      ...(next && more.aim != null && s.reps != null && s.reps !== more.aim
+        ? { aim: String(more.aim) }
+        : {}),
       ...(s.load ? { top: s.load } : {}),
       // each half says its own number when the two differ (TR-13), else the bar says it once
       ...(s.reps != null && !halves?.[0].foot ? { foot: String(s.reps) } : {}),
