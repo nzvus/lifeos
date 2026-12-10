@@ -12,6 +12,7 @@ import {
   withLast,
   withShown,
   liveCube,
+  liveAdvice,
   lowestAdvice,
   rampChoices,
   rampStep,
@@ -296,6 +297,35 @@ describe("the voto's lowest criterion and what to do about it (Q-121 (a), PAT-51
     expect(lowestAdvice(full, ["petto: 6 serie"])?.text).toBe("petto: 6 serie");
     expect(lowestAdvice(full, [])?.text).toBe("niente perso finora");
     expect(lowestAdvice([], ["x"])).toBeNull();
+  });
+  it("live, one advice of now (W-129 (30), MOD-52): what came before, then the voto's lowest; none in a serie (TR-34)", () => {
+    const parts = [p("progression", "progressi", 1, 0.4), p("rests", "recuperi", 0, 0.1)];
+    const before = [
+      { label: "caffè prima", shown: "1" },
+      { label: "sonno", shown: "6 h 30", doubt: true },
+    ];
+    const s = { running: false, fresh: true, before, parts, toAdd: [] };
+    // before the first serie: «prima», beside, no number changed (TR-26)
+    expect(liveAdvice(s)).toEqual({
+      title: "prima",
+      text: "sonno 6 h 30 · caffè prima 1",
+    });
+    expect(liveAdvice({ ...s, fresh: false })?.title).toBe("recuperi −10");
+    expect(liveAdvice({ ...s, before: [] })?.title).toBe("recuperi −10");
+    expect(liveAdvice({ ...s, fresh: false, running: true })).toBeNull();
+    expect(
+      liveAdvice({ ...s, fresh: false, parts: null, toAdd: ["petto: 6 serie"] }),
+    ).toEqual({
+      title: "da aggiungere",
+      text: "petto: 6 serie",
+    });
+    expect(liveAdvice({ ...s, fresh: false, parts: null })).toBeNull();
+    // nothing lost, nothing to add: no tile (Q-433 (b), PAT-63)
+    const full = [p("progression", "progressi", 1, 0.4)];
+    expect(liveAdvice({ ...s, fresh: false, parts: full })).toBeNull();
+    expect(
+      liveAdvice({ ...s, fresh: false, parts: full, toAdd: ["petto: 6 serie"] })?.title,
+    ).toBe("da aggiungere");
   });
 });
 

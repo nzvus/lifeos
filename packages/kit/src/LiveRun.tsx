@@ -23,6 +23,7 @@ import { RowVoto } from "./Box";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
 import { useHoldAway } from "./hold-away";
+import { InfoTile, type InfoTileData } from "./InfoTile";
 import { StepEnds } from "./Stepper";
 import type { DockStepTile } from "./Dock";
 import { Voto, type CriteriaData } from "./Voto";
@@ -35,6 +36,10 @@ const pct = (v: number) => Math.round(Math.min(Math.max(v, 0), 1) * 1000) / 10 +
 const judged = (j?: Judged) => (j ? " j-" + j : "");
 
 /* ---------- the head ---------- */
+
+/** The one advice of now (MOD-52, W-129 (30), Q-433 (b)): what it is about, what to do, its «?» —
+ * the explained tile, in the foot above the key. */
+export type LiveAdviceData = Pick<InfoTileData, "title" | "text" | "why">;
 
 export function LiveHead({
   name,
@@ -472,11 +477,14 @@ export function LiveSteps({
   label,
   hue,
   steps,
+  advice,
   children,
 }: {
   label: string;
   hue?: string | undefined;
   steps: readonly LiveStep[];
+  /** The advice of now: in the «cos'è» tile's place while none is open (Q-433 (b)). */
+  advice?: LiveAdviceData | null | undefined;
   /** The key, under the tiles, as wide as them. */
   children: ReactNode;
 }) {
@@ -506,6 +514,11 @@ export function LiveSteps({
       {open?.about && (
         <div className="k-liveabout">
           <AboutTile of={open.about} title={open.label} />
+        </div>
+      )}
+      {!open && advice && (
+        <div className="k-liveabout k-liveadvice">
+          <InfoTile {...advice} explain={{}} />
         </div>
       )}
       <div className="k-livekeyrow">{children}</div>

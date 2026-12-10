@@ -210,6 +210,7 @@ export {
   type LiveVerb,
   type LiveMark,
   type LiveStep,
+  type LiveAdviceData,
 } from "./LiveRun";
 export { LiveCard, type LiveCardData } from "./LiveCard";
 export { timerClock, type TimerClock, type TimerPhase } from "./timer";

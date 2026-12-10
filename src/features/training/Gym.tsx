@@ -17,7 +17,6 @@ import {
   Confirm,
   F,
   LiveChips,
-  LiveSteps,
   useToast,
   type BoxEntry,
   type CubeData,
@@ -48,7 +47,7 @@ import {
 } from "./gym-control";
 import { chipVerbs, gymVerbs } from "./gym-keys";
 import { liveChips, restPlan } from "./gym-k";
-import { footSteps, GymAdd, GymCard, GymHead } from "./GymK";
+import { footSteps, GymAdd, GymCard, GymFoot, GymHead } from "./GymK";
 import { asInput, forecastReps, nextSet, partIndex, partKey, planAim } from "./gym-live";
 import { afterSet, recallSet, rememberSet, restAfterLast, workDone } from "./gym-parts";
 import { askedSteps, footCounts, usePairSteps, useSets, type AskStep } from "./gym-tiles";
@@ -648,6 +647,7 @@ export function Gym({
         : [],
       [...asked, ...counts],
     );
+    const now = { session, exercises, phase: phase.kind };
     return (
       <main className="k-page k-liverun fam-train">
         <section className="k-liveground" aria-label={W.place}>
@@ -741,7 +741,7 @@ export function Gym({
             }}
           />
         </section>
-        <LiveSteps label={label || W.row} hue={cube.parts[at]?.hue} steps={foot}>
+        <GymFoot label={label || W.row} hue={cube.parts[at]?.hue} steps={foot} now={now}>
           <ClockKey
             {...main}
             {...(time ? { clock: time } : {})}
@@ -749,7 +749,7 @@ export function Gym({
             {...(keyTone(phase, elapsed) ? { tone: keyTone(phase, elapsed)! } : {})}
           />
           {serieVerbs.length > 0 && <ActionRow actions={serieVerbs} />}
-        </LiveSteps>
+        </GymFoot>
         {ending && (
           <FinishSheet
             exercises={exercises}

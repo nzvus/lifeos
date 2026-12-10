@@ -131,6 +131,7 @@ export const training = {
     adviceVoto: "voto",
     adviceNone: "niente perso finora",
     adviceAdd: "da aggiungere",
+    adviceBefore: "prima",
     /** What to do about the criterion that lost most (Q-121 (a); TR-31, TR-50, TR-32). */
     advice: {
       progression: "una ripetizione in più sulla serie più debole",

@@ -336,6 +336,36 @@ export function lowestAdvice(
 }
 
 /**
+ * The one advice of now on the live screen (W-129 (30): «non vengono più dati consigli… dato il
+ * contesto live»; MOD-52: never more than one). Before the sessione's first serie, what came
+ * before it (TR-26: beside, no number changed); then the voto's lowest criterion and what to do,
+ * or what to add (`lowestAdvice`). None while a serie runs (TR-34: never during sets), and none
+ * with nothing to say — nothing lost, nothing to add: the bars keep their room (PAT-102).
+ */
+export function liveAdvice(s: {
+  running: boolean;
+  fresh: boolean;
+  before: readonly { label: string; shown: string; doubt?: boolean }[];
+  parts: Parameters<typeof lowestAdvice>[0] | null;
+  toAdd: readonly string[];
+}): { title: string; text: string } | null {
+  if (s.running) return null;
+  if (s.fresh && s.before.length > 0)
+    return {
+      title: W.adviceBefore,
+      // the low ones first: a line too long is cut at its end (VIS-10)
+      text: [...s.before.filter((f) => f.doubt), ...s.before.filter((f) => !f.doubt)]
+        .map((f) => f.label + " " + f.shown)
+        .join(" · "),
+    };
+  if (s.parts) {
+    const a = lowestAdvice(s.parts, s.toAdd);
+    return a?.text === W.adviceNone ? null : a;
+  }
+  return s.toAdd[0] ? { title: W.adviceAdd, text: s.toAdd[0] } : null;
+}
+
+/**
  * The lit serie's two numbers as step tiles (− n +): its reps (or its seconds, five at a tap)
  * and its load, one load step at a tap — per dumbbell when so. A number at its least has no
  * «−»; a load not set starts from one step.

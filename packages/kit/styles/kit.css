@@ -13113,6 +13113,24 @@ button.k-ring-sq > .k-num {
 .k-livevotoopen :is(.k-voto-chart, .k-voto-chart svg) {
   height: 46px;
 }
+/* the fan lower in the gym, so the card under the open voto keeps its serie (round K: «the card
+   then keeping only the serie»; it kept 12 px — Round 18) */
+.k-livevotoopen .k-voto-fan {
+  width: 100%;
+  height: 46px;
+}
+/* the advice of now gives its room back while the voto is open: the open voto says it, criterion
+   by criterion (Q-433 (b)) */
+.k-liverun:has(.k-livevotoopen) .k-liveadvice {
+  display: none;
+}
+/* with a fourth row of tiles and the advice, the card holds the serie and the legend: the time
+   chart would be cut (seen on a sessione just started, Round 18) */
+.k-liverun:has(.k-livesteps > .k-livestep:nth-child(7)):has(.k-liveadvice)
+  .k-liveviews
+  .k-trend {
+  display: none;
+}
 /* the parts: one sideways row, faded at its edge (W-109 (1)) */
 .k-livechips {
   display: flex;
@@ -13675,6 +13693,7 @@ button.k-ring-sq > .k-num {
 .k-liveabout {
   grid-column: 1 / -1;
 }
+
 .k-livekeyrow {
   display: flex;
   grid-column: 1 / 3;
