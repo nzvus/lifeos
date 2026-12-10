@@ -9,8 +9,9 @@
  *   one to do a ring; a part left out faint and hatched. A hold shows its verbs in the row's place.
  * - `LiveViews`: the card under them, its views one tap apart, two dots in its corner (VIS-70).
  * - `LiveSerie` + `LiveKeys`: the lit part's steps as bars — done solid in its judged colour,
- *   to do outline + hatch (VIS-22), the last time a grey bar beside (W-54 (4)) — and the wait
- *   before each as a block between them, judged too; the legend in three tiles.
+ *   to do outline + hatch (VIS-22), the last time a section at its foot with its number
+ *   (Q-426 (a)) — and the wait before each as a block between them, judged too, with its own
+ *   section; the legend in three tiles.
  * - `LiveSteps`: the foot, every tile one line — − at one end, + at the other, the icon, the
  *   number and its word in the middle; the part's numbers on its colour; the key under them.
  * - `BlockHead`, `StackCells`, `BandRows`, `PairTiles`: the second view, every fact a tile (W-113).
@@ -278,7 +279,7 @@ export type LiveBar = {
   /** Written over the bar (the load) and at its foot (the reps). */
   top?: string;
   foot?: string;
-  /** Its height against the chart's top (0–1); the last time's beside it. */
+  /** Its height against the chart's top (0–1); the last time's: a line when it was another. */
   size: number;
   last?: number;
   /** The last time's own number (its reps), for its section inside the bar (W-129 (29)). */
@@ -351,9 +352,6 @@ export function LiveSerie({
             aria-pressed={i === lit}
             onClick={() => onPick?.(i)}
           >
-            {b.last !== undefined && (
-              <i className="last" style={{ "--h": pct(b.last) } as CSSProperties} />
-            )}
             <i
               className={
                 (b.halves ? "halves" : b.done ? "done" + judged(b.judged) : "plan") +

@@ -101,6 +101,7 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
           {
             size: 0.8,
             last: 0.7,
+            was: "10",
             done: true,
             judged: "fair",
             top: "40",
@@ -110,7 +111,7 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
           {
             size: 0.8,
             done: false,
-            gap: { size: 0.5, shown: "1,5′", done: false },
+            gap: { size: 0.5, shown: "1,5′", done: false, last: 0.4, was: "1,2′" },
             aria: "serie 2",
           },
         ]}
@@ -118,7 +119,11 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
     );
     // the last time stood lower (70 % against 80 %): the bar says so, for its mark (W-129 (29))
     expect(html).toContain('class="done j-fair moved"');
-    expect(html).toContain('class="last"');
+    // no bar of its own for the last time (Q-426 (a)): a section inside, a line when it moved
+    expect(html).not.toContain('class="last"');
+    expect(html).toContain('<u class="was">10</u><u>11</u>');
+    expect(html).toContain('<u class="was">1,2′</u><b>1,5′</b>');
+    expect(html).toContain("--hn:0.5;--ln:0.4");
     expect(html).toContain('class="gap plan"');
     expect(html).toContain("1,5′");
     expect(html).toMatch(/class="bar lit"[^>]*aria-pressed="true"/);

@@ -72,7 +72,7 @@ describe("gym round K data (PAT-63, W-108 (6))", () => {
       plan: [part.plan[0]!, ...part.plan],
       last: [
         { work: 160, label: "8 × 20 kg", load: "20", reps: 8, warmup: true },
-        { work: 500, label: "10 × 50 kg", load: "50", reps: 10 },
+        { work: 500, label: "10 × 50 kg", load: "50", reps: 10, restS: 90 },
       ],
     };
     const cols = columns(two);
@@ -87,6 +87,11 @@ describe("gym round K data (PAT-63, W-108 (6))", () => {
     // 50 kg last time against 40 today: the mark is over the bar, both on one scale
     expect(bars[2]!.last! / bars[2]!.size).toBeCloseTo(50 / 40);
     expect(bars[1]!.last).toBeUndefined();
+    // its own numbers, for the section inside the bar and the pausa (Q-426 (a), W-129 (29))
+    expect(bars[2]!.was).toBe("10");
+    expect(bars[2]!.gap).toMatchObject({ was: "1,5′" });
+    expect(bars[1]!.was).toBeUndefined();
+    expect(bars[1]!.gap?.was).toBeUndefined();
   });
 
   it("each bar has the pausa before it, judged when done, hatched when to do; a long break fills its block", () => {

@@ -220,3 +220,8 @@
 - **PAT-63, the last time's mark, 10 Dec** [W-129 (6), (26)]: beside a serie of its own kind (warm-up · working),
   on the bar's own scale (kilos; reps or seconds with no load). — Built 10 Dec: `session-cube.ts` `last` with its
   load, `gym-k.ts` `columns` (tests cite W-129 (26)).
+- **PAT-63, the last time on the bars, 10 Dec** [Q-426 (a), his «yc»; W-129 (29); VIS-60]: replaces round K's
+  «the last time a grey bar beside». The last time is a **section at the foot** of each bar (its reps) and of each
+  pausa (its minutes), today's number above it; a thin line across a bar only where the last time's load was
+  another. A pausa's number stands upright, never wider than its block. — Built 10 Dec: kit `LiveSerie`
+  (`LiveBar.was`, `gap.last`, `gap.was`), kit.css; `gym-k.ts` `serieBars` (tests cite PAT-63, Q-426).

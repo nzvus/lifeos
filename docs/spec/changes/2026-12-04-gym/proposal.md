@@ -433,3 +433,11 @@ asked for, none touching; (2) a warm-up's last time shown too — kept, one look
 about 40 s has a block lower than its section — left, his are 1–2 minutes; (4) the last time's number is not judged
 — left: the bar's colour judges today against the plan; (5) the legend's third key still draws the old grey bar —
 fixed in the build. **Not seen:** his phone; a serie a tempo; a real short pausa.
+**His word, 10 Dec:** «yc» on Q-426 → (a). **Built:** the look moved from `options.css` into kit.css
+(`.k-liveserie` `.was`, `.gap > b` upright, `.moved::after`; the band on `--paper`, no hex), `i.last` out of
+`LiveSerie`, the legend's third key a bar with its section (`.k-livekeys3 .m.last`). **Against the round's
+photos** (same data, `round16/approved/` · `round16/build/`): the day (two esercizi), the live gym, the gallery
+at 360, and the day, the gym, the gallery at 320 — no pixel off, but the line's shade at 320 (252 px, one strip).
+**Measured** (`round16/whole.mjs`, the day's card at 360): the same seven findings with and without the change
+(tiles touching in the box, gaps 4/6 px and a column 7 px off in the card, an empty band) — none is this round's;
+named for (24), the round on the three places. Gallery photos: only «dal vivo» changed (390, 320).
