@@ -14,4 +14,4 @@
    Built 6 Dec (round 7): W-129's defects (1), (3), (4), (8), (17) in part; an esercizio taken off: Q-417.
    Drawn and built 10 Dec (round 18): the advice of now above the key (Q-433 (b), W-129 (30)); still open: (27)'s sign, (24) the one look.
    Drawn 10 Dec (round 19): (27)'s sign on the count's tile, four looks; Q-434 (a), his «yc»: built (the tile lit on its side's half, kit.css; `stepSide`, kit `LiveStep` `side`); still open: (24) the one look.
-   Drawn 10 Dec (round 20): (24) the gym's pieces on the day in corso and in the Elenco's esercizio and scheda, a draft (Q-435); on his answer: the build's fixes, the delta's lines (PAT-30, PAT-106), the gallery.
+   Drawn 10 Dec (round 20): (24) the gym's pieces on the day in corso and in the Elenco's esercizio and scheda, a draft (Q-435); Q-435 (a), his «yc»: built with its five weak points fixed (delta PAT-30, PAT-106). W-129 is whole.

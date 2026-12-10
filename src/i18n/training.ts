@@ -224,6 +224,8 @@ export const training = {
   routine: {
     // a sessione's time chart (VIS-115, Q-182 (a)): its scheda's sessions
     chart: { name: "Volume e voto nel tempo", volume: "Volume", voto: "Voto" },
+    // the first tile of a scheda's sessioni: what it will ask next time (Q-435 (a))
+    next: "La prossima",
     newTitle: "Nuova scheda",
     list: "Le tue schede",
     none: "Ancora nessuna scheda: componila qui, o salvala da una sessione.",

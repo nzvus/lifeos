@@ -10,6 +10,7 @@ import { F, PlanBox, SHUT_ROW, type BoxEntry } from "@lifeos/kit";
 import { planBox } from "@/features/box/plan";
 import type { RoutineView } from "@/features/objects/use-object-verbs";
 import { usePickedView } from "./picked-view";
+import { NEXT } from "@/features/training/routine-next";
 import { useReadGround } from "@/features/training/ground";
 import { training } from "@/i18n/training";
 
@@ -47,10 +48,14 @@ export function RoutinePlanBox({
                 slot: "uses",
                 key: "sessions",
                 pick: {
-                  items: view.sessions.map((s) => ({
-                    key: s.id,
-                    label: F.DayShort(s.day),
-                  })),
+                  items: [
+                    // what it will ask next time, every serie still to do (Q-435 (a))
+                    { key: NEXT, label: training.routine.next },
+                    ...view.sessions.map((s) => ({
+                      key: s.id,
+                      label: F.DayShort(s.day),
+                    })),
+                  ],
                   on: view.on,
                   onPick: pick,
                   label: training.exercise.box.halves.sessions,

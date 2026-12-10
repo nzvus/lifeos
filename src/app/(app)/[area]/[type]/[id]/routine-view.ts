@@ -2,14 +2,18 @@
 /**
  * A scheda's box, read when it opens (W-129 (24); his 7 Dec: «Uniformare le visualizzazioni delle
  * voci delle sessioni e esercizi nell elenco»): its finished sessioni, and the picked one — its
- * last at first — as the gym draws it (`readSessionViews`: one truth with the day's box). Read on
+ * last at first, or «la prossima»: what it will ask next time (Q-435 (a)) — as the gym draws it (`readSessionViews`: one truth with the day's box). Read on
  * open, never for the whole Elenco (W-10).
  */
 import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { readEntryWithDays } from "@/core/entries";
-import { readRoutineSessions } from "@/core/training";
+import type { Db } from "@/core/db/db";
+import { logicalDay, type IsoDate } from "@/core/engines/time";
+import type { Owner } from "@/core/identity/owner";
+import { readExercises, readRoutines, readRoutineSessions } from "@/core/training";
+import { NEXT, nextSession } from "@/features/training/routine-next";
 import { readSessionViews } from "@/features/training/session-score";
 import type { RoutineView } from "@/features/objects/use-object-verbs";
 
@@ -22,16 +26,29 @@ export async function routineView(
   const db = await getDb();
   const known = await ownerClock();
   const sessions = await readRoutineSessions(db, owner, routineId);
-  // only one of its own sessioni is ever read
-  const on = sessions.find((s) => s.id === sessionId)?.id ?? sessions[0]?.id;
-  if (!on) return null;
-  const read = await readEntryWithDays(db, owner, on, { known });
-  if (!read) return null;
-  const v = (await readSessionViews(db, owner, [read.item], known)).get(read.item.id);
+  // only one of its own sessioni is ever read; «la prossima» when asked, or with none done
+  const on =
+    sessionId === NEXT
+      ? NEXT
+      : (sessions.find((s) => s.id === sessionId)?.id ?? sessions[0]?.id ?? NEXT);
+  const item =
+    on === NEXT
+      ? await nextOf(db, owner, routineId, logicalDay(new Date(), known.clock))
+      : ((await readEntryWithDays(db, owner, on, { known }))?.item ?? null);
+  if (!item) return null;
+  const v = (await readSessionViews(db, owner, [item], known)).get(item.id);
   return {
     sessions,
     on,
     ground: v ? { cube: v.cube, serie: v.serie, pauses: v.pauses } : null,
     voto: v?.score ?? null,
   };
+}
+
+/** The sessione the scheda would start today (`nextSession`); null when it is not his. */
+async function nextOf(db: Db, owner: Owner, routineId: string, today: IsoDate) {
+  const routine = (
+    await readRoutines(db, owner, today, await readExercises(db, owner))
+  ).find((r) => r.id === routineId);
+  return routine && routine.exercises.length > 0 ? nextSession(routine, today) : null;
 }

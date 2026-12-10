@@ -739,3 +739,27 @@ sessione in corso is now changed serie by serie on the day too — kept, the gym
 the 7 px column — fixed with the build (6 px in the card: a 2 px move on an approved piece, shown first); (5)
 «Allenati» on Corpo is an old row with loose text — W-122's table, not here. **Not seen:** an esercizio a side at a
 time in the Elenco, his phone.
+**His word, 10 Dec** (on the round's page, verbatim, whole): «yc fic the weaknesses» → **Q-435 (a)**, each weak point
+fixed, not only named.
+### Round 20, built (Q-435 (a)), 10 Dec
+**Step: decided.** **Places:** as above, and the gym's start rows («Allenati» on Corpo, «Da una scheda» on
+`/palestra`). Removes: nothing more. **The weak points, fixed:** (1) a scheda's box showed only done sessioni — its
+row starts with «La prossima»: the voce the scheda would start today, never written (`routine-next.ts`
+`nextSession`), read by the same `readSessionViews` (`drawnAsScheda`), every serie hatched; a scheda never done opens
+on it; (2) an esercizio's first bar was the sessione's change of esercizio — none in its own box (`readGround`: one
+part, no `change`); (3) a sessione in corso was changed on the day while the gym holds it — read only there
+(`EntryRow` hands the serie's actions to a fatto one alone; `useSessionGround` without them is `readGround`); (4) the
+card's seams — 6 px in the time chart too (kit.css `.k-liveviews .k-trend`, `> .k-chead`): its first line key starts
+where its chart does (50 px, was 48); the bars give 2 px; (5) the start rows' loose line «n esercizi · n volte in 90
+giorni · inizia adesso» — the scheda's uses as the row's value («22 volte»), the Elenco's own shut row.
+**Measured** (`round20/build/build.mjs`, 360 and 320, eight boxes): no `k-cube`; nothing outside its card; an
+esercizio's box 6 bars and 5 pauses (was 6); the chart's key 0 px off its chart; a done bar tapped: 3 tiles on a
+fatto sessione, 0 on one in corso; a scheda's row «La prossima | Gio 10 | Lun 7». **Seen:** an esercizio a side at a
+time in the Elenco (Cable lateral raise, 9 Dec: its bars' two halves, 10 · 9 on the third). `ui-check` 390 and 320 on
+the Elenco's two lists and `/palestra`: 4 targets under 44 px, as before.
+**Against the approved photos:** the live gym and the day's fatto box differ from rounds 16–19 by fix (4) alone (2 px).
+**Gallery:** no photo changed — «dal vivo»'s card has no time chart (39 rewritten by the run, all noise, restored).
+**Critic:** (1) the gallery does not hold the card with its time chart, so CI cannot see fix (4) — named, a sample
+for it is the next kit change's; (2) «Allenati» on Corpo **not seen** (a local test sessione runs, the section hides):
+the same row seen on `/palestra`; (3) «La prossima» is today's proposal: it moves when a sessione is done; (4) the
+old `Cube` stays as the day's fallback (a sessione whose serie cannot be read) and in the gallery; (5) his phone.

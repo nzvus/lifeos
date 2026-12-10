@@ -64,7 +64,12 @@ export function readGround(
       exercises: all,
       title,
       lit: -1,
-      rest: restPlan({ done: x.sets }, x.restS, v.pauses, undefined),
+      // an esercizio alone (its own box): no change of esercizio before its first serie —
+      // that wait is the sessione's, said where its other esercizi are (Q-435 (a))
+      rest:
+        all.length > 1
+          ? restPlan({ done: x.sets }, x.restS, v.pauses, undefined)
+          : { work: x.restS, warm: v.pauses.warmupRestS },
       // read only: a bar tapped changes nothing here
       onPick: () => {},
     }),

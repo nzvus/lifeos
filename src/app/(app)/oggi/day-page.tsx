@@ -12,6 +12,7 @@
  * dossiers/ranges.md). The week is read once, up to today: each day's
  * score is computed from it, never stored.
  */
+import { startEntry } from "@/features/training/present";
 import { mealPortion } from "@/core/food/portion-day";
 import { readUsualShares } from "@/core/food/portion-read";
 import { dayCardOf } from "@/features/day/day-card";
@@ -652,19 +653,7 @@ export async function DayPage({
             {routines.map((r) => (
               <form key={r.id} action={startGym.bind(null, r.id)}>
                 <button type="submit" className="k-pick">
-                  <Box
-                    density="row"
-                    rail={false}
-                    entry={{
-                      fam: "train",
-                      of: { kind: "session" },
-                      title: r.name,
-                      meta:
-                        F.plural(r.exercises.length, "esercizio", "esercizi") +
-                        (r.uses ? " · " + r.uses + " volte in 90 giorni" : "") +
-                        " · inizia adesso",
-                    }}
-                  />
+                  <Box density="row" rail={false} entry={startEntry(r)} />
                 </button>
               </form>
             ))}

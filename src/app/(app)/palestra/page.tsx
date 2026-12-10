@@ -3,7 +3,8 @@
  * exercises) or none, and the session starts now; gym mode opens. Starting
  * is for today: a past session is edited from its day.
  */
-import { Box, F, PageHeader } from "@lifeos/kit";
+import { startEntry } from "@/features/training/present";
+import { Box, PageHeader } from "@lifeos/kit";
 import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
@@ -30,18 +31,7 @@ export default async function GymStartPage() {
         {routines.map((r) => (
           <form key={r.id} action={startGym.bind(null, r.id)}>
             <button type="submit" className="k-pick">
-              <Box
-                density="row"
-                rail={false}
-                entry={{
-                  fam: "train",
-                  of: { kind: "session" },
-                  title: r.name,
-                  meta:
-                    F.plural(r.exercises.length, "esercizio", "esercizi") +
-                    (r.uses ? " · " + r.uses + " volte in 90 giorni" : ""),
-                }}
-              />
+              <Box density="row" rail={false} entry={startEntry(r)} />
             </button>
           </form>
         ))}

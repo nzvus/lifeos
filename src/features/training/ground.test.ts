@@ -48,6 +48,31 @@ describe("a read sessione as the gym draws it (W-129 (24), PAT-63)", () => {
     expect(g.steps).toBeUndefined();
   });
 
+  it("an esercizio alone has no change of esercizio before its first serie; among others it has (Q-435 (a))", () => {
+    const waited = {
+      ...serie("e1"),
+      sets: [{ restBeforeS: 140 }],
+    } as unknown as SeriePart;
+    const one = readGround(
+      { cube: cube(part("a:0", "Lat pulldown")), serie: { "a:0": waited }, pauses },
+      "Lat pulldown",
+      0,
+      () => {},
+    )!;
+    expect(one.card.serie!.bars[0]!.gap).toBeUndefined();
+    const two = readGround(
+      {
+        cube: cube(part("a:0", "Lat pulldown"), part("b:1", "Pulley row")),
+        serie: { "a:0": waited, "b:1": serie("e2") },
+        pauses,
+      },
+      "Pull",
+      0,
+      () => {},
+    )!;
+    expect(two.card.serie!.bars[0]!.gap).toBeDefined();
+  });
+
   it("a scheda's sessione has a chip an esercizio, the one shown lit, a tap shows another", () => {
     const v = {
       cube: cube(part("a:0", "Lat pulldown"), part("b:1", "Pulley row")),
