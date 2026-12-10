@@ -636,3 +636,42 @@ reduced motion). **Still open of W-129:** (27)'s sign, (24).
 three approved photos 0 pixels off; «about» at 320, the voto at 360, a serie running and «prima» (cut and whole) equal
 to the photos before the move; the voto's photo at 320 was older than the fan's rule — retaken, the fan 46 px, the
 bars whole. The round's page now shows the build.
+
+## Round 19 — a sign that the reps tile follows the side, drawn (W-129 (27), TR-13), 10 Dec
+**His word:** «yc go on» with no question open — the order's next step (handoff «READ FIRST»: «(27) a sign that the
+reps tile follows the side»). **Step: open** (a look no ID settles). **Reading list, read:** BACKLOG W-129 whole
+(with W-54, W-34); this proposal Round 12, 13; `product.md`, `model.md`, `patterns.md`, `visual.md`,
+`domains/training.md`, design.md, whole; `gym-control.ts` `sideStage`, `gym-tiles.ts` `usePairSteps`, `GymK.tsx`
+`footSteps`, kit `LiveRun.tsx` `LiveSteps`, kit.css «the foot» and «one side at a time»; memory
+options-as-css-over-real-markup, combined-looks-not-split-questions.
+**Lines it rests on:** his 7 Dec «gli es asimmetrici non sembra che si possano fare rep in numero diverso»; W-129
+«Checked 10 Dec» «the reps tile follows the side, with no sign that it does» and «Read on his 10 Dec export» «sx · dx
+13 · 13, 10 · 10 and 10 · 9… what stays of it is that nothing on the tile says it follows the side»; Round 12's critic
+(1) «nothing on the tile says it is dx's now… left so (W-115)»; PAT-63 round K «the foot: one-line tiles»; W-115 «no
+word in the tile»; VIS-20 «never colour alone: also a mark, word or shape»; VIS-101 «a new fact takes a free
+separable channel»; PRD-30; design.md 3 (choices on one piece are one question of whole looks, W-161).
+**What he does:** between his two taps he lowers dx's reps on the tile — if he knows the tile is dx's now. Today the
+same tile, the same drawing, the same number before and after the first tap; a done pair lit is two equal tiles told
+apart only by their order.
+**Places:** kit `LiveSteps`, a count's tile (reps, or seconds a tempo) — the serie of now on an esercizio a side at a
+time (sx to his first tap, dx from the change on), and a done pair lit (two tiles, sx · dx); the same piece on the
+day's box (`LiveCard`, Q-422 (a)). Removes: nothing. Keeps: the tile's size, drawing and number, the two taps, the
+bar's halves.
+**Built as data, no look** (the draft): `gym-k.ts` `stepSide`; `footSteps` hands it; kit `LiveStep` `side` → the
+tile's class `sx` · `dx`, with no rule in kit.css. Tests cite TR-13, W-129 (27).
+**Options** (each a whole look, one CSS file over the real tile, `LIFEOS/review/2026-12-10/round19/options.css`
+`html[data-r19]`; photos `shoot.mjs`, 360 and 320, three states: sx before the serie, dx in the change, a done pair
+lit): (a) **the tile's half lit**, sx left · dx right, the bar's two halves' own grammar (position) — Claude's pick:
+the biggest sign, it jumps sides at his tap, no word; (b) an edge on the side, 5 px; (c) a small pair beside the
+number, the side's half full — the bar in small; (d) the letters «sx» · «dx» in the tile's corner — changes W-115 for
+this tile. **Q-434** (BACKLOG).
+**Measured** (`shoot.mjs`): the tiles 161 × 48 at 360 and 141 × 48 at 320 in every option — no size moved; the reps
+tile carries `sx` before the serie, `dx` in the change; the lit pair `sx` then `dx`.
+**Critic (each with what is done):** (1) (a)'s lit half lies under «−» or «+» and may read as a pressed key — the
+round key keeps its own ground; (c) is the same idea without it: his eye, in Q-434; (2) (b) is easy to miss, and a
+missing sign is why he did not find the feature — not the pick; (3) (c) at 320 touches the faint drawing — built, the
+drawing moves 8 px on these tiles; (4) (d) puts a word in a tile against W-115 — named as an option, never built
+silently; (5) the sign shows in every pausa of such an esercizio, before any tap — kept: it says what the first tap
+saves; (6) sx is whichever side he does first: the key says «lato 1 · lato 2», the store says left · right — not
+changed here, named; (7) **not seen:** an esercizio a tempo a side at a time, the day's box with a lit pair, his
+phone. **Still open of W-129:** (24).

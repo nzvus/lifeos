@@ -471,6 +471,8 @@ export type LiveStep = DockStepTile & {
   part?: boolean;
   /** Its «cos'è» (`AboutWords`' key): a tap on the number shows it under the tiles, a hold types. */
   about?: string;
+  /** One side at a time (TR-13): the side this number is of, as the bar's halves — sx left, dx right. */
+  side?: "sx" | "dx";
 };
 
 export function LiveSteps({
@@ -494,7 +496,12 @@ export function LiveSteps({
   return (
     <div className={"k-livesteps" + mu(hue)} role="group" aria-label={label}>
       {steps.map((s) => (
-        <span key={s.key} className={"k-livestep" + (s.part ? " part" : "")}>
+        <span
+          key={s.key}
+          className={
+            "k-livestep" + (s.part ? " part" : "") + (s.side ? " " + s.side : "")
+          }
+        >
           <StepEnds
             label={s.label}
             shown={s.shown}

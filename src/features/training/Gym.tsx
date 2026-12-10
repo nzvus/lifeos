@@ -646,6 +646,7 @@ export function Gym({
           ]
         : [],
       [...asked, ...counts],
+      x?.unilateral && !fixed ? side : undefined,
     );
     const now = { session, exercises, phase: phase.kind };
     return (

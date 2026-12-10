@@ -205,11 +205,30 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
         <button type="button">Serie 3</button>
       </LiveSteps>,
     );
-    expect(html).toContain("k-livestep part");
+    expect(html).toContain('class="k-livestep part"');
     expect(html).not.toContain("k-stepword");
     expect(html).toContain("k-steptap");
     expect(html).toContain('aria-expanded="false"');
     expect(html).toContain("k-livekeyrow");
+  });
+
+  it("a count's tile carries its side, sx or dx, as data for its sign (TR-13, W-129 (27))", () => {
+    const step = { label: "rip", shown: "11", icon: "refresh", part: true };
+    const html = renderToStaticMarkup(
+      <LiveSteps
+        label="serie 2 di 3"
+        steps={[
+          { ...step, key: "reps", side: "sx" },
+          { ...step, key: "repsDx", side: "dx" },
+          { ...step, key: "kg", icon: "barbell" },
+        ]}
+      >
+        <button type="button">Fatto</button>
+      </LiveSteps>,
+    );
+    expect(html).toContain('class="k-livestep part sx"');
+    expect(html).toContain('class="k-livestep part dx"');
+    expect(html.match(/k-livestep part"/g)).toHaveLength(1);
   });
 
   it("the advice of now (Q-433 (b), W-129 (30)): one explained tile above the key, its «?»; none given, none drawn", () => {
