@@ -15,11 +15,13 @@ import {
   type LiveChip,
   type LiveHalf,
 } from "@lifeos/kit";
+import { repsAtLoad } from "@/core/engines/training/expected";
 import { training } from "@/i18n/training";
 
 const W = training.gym;
 
-/** A serie: reps met → good, one short → fair, more → bad. A pausa: within 20 % of the planned
+/** A serie: reps met → good, one short → fair, more → bad — at another load than planned, first
+ * read as the reps it is worth at the planned load (Q-427 (a), TR-21). A pausa: within 20 % of the planned
  * one good, within 40 % fair, else bad. A tonnage against the last time's: as much → good, 90 %
  * → fair, less → bad. */
 export const JUDGE = {
@@ -29,12 +31,23 @@ export const JUDGE = {
   tonFair: 0.9,
 } as const;
 
+/** A load as the cube writes it («62,5») in kilos; none: 0. */
+const kilos = (load: string | undefined) => {
+  const kg = Number(String(load ?? "").replace(",", "."));
+  return kg > 0 ? kg : 0;
+};
+
 export function serieJudged(
   reps: number | null | undefined,
   plan: number | null | undefined,
+  /** The loads as written, done and planned: a serie heavier than planned with fewer reps can
+   * be as strong as the plan (W-129 (19)). Left out, or the same: reps against reps. */
+  load?: { done?: string | undefined; plan?: string | undefined },
 ): Judged | undefined {
   if (reps == null || plan == null) return undefined;
-  return reps >= plan ? "good" : reps >= plan - JUDGE.repsShort ? "fair" : "bad";
+  // the voto's own reading (`sessionParts`): whole reps, so the colour and the voto agree
+  const worth = repsAtLoad(reps, kilos(load?.done), kilos(load?.plan));
+  return worth >= plan ? "good" : worth >= plan - JUDGE.repsShort ? "fair" : "bad";
 }
 
 export function restJudged(restS: number, planS: number): Judged {
@@ -50,8 +63,7 @@ export function tonJudged(done: number, was: number): Judged | undefined {
 /** A set's height: its load, else its reps (a bare one), else its work. */
 const size = (s: CubeSet | undefined) => {
   if (!s) return 0;
-  const kg = Number(String(s.load ?? "").replace(",", "."));
-  return kg > 0 ? kg : (s.reps ?? s.work);
+  return kilos(s.load) || (s.reps ?? s.work);
 };
 const tons = (xs: readonly CubeSet[]) =>
   xs.reduce((a, x) => a + (x.warmup || x.planned ? 0 : x.work), 0) / 1000;
@@ -60,6 +72,11 @@ const tons = (xs: readonly CubeSet[]) =>
 const mins = (s: number) => F.n(Math.round(s / 6) / 10, 1) + W.minutes;
 
 type Part = CubeData["parts"][number];
+
+const loads = (s: CubeSet, plan: CubeSet | undefined) => ({
+  done: s.load,
+  plan: plan?.load,
+});
 
 /** A part's columns as the cube draws them (PAT-106): its sets (done, or warm-ups to do),
  * then its planned working serie past them, each with the plan and the last time beside. */
@@ -89,7 +106,11 @@ export function chipMarks(p: Part) {
     ...(s.warmup ? { warmup: true } : {}),
     ...(s.planned
       ? {}
-      : { done: s.warmup ? (true as const) : (serieJudged(s.reps, plan?.reps) ?? true) }),
+      : {
+          done: s.warmup
+            ? (true as const)
+            : (serieJudged(s.reps, plan?.reps, loads(s, plan)) ?? true),
+        }),
   }));
 }
 
@@ -112,7 +133,7 @@ export function liveChips(
  * hatched. A serie stored as one row (both sides together) has none. */
 function halvesOf(
   s: CubeSet,
-  plan: number | null | undefined,
+  plan: CubeSet | undefined,
   twoSides: boolean,
 ): readonly [LiveHalf, LiveHalf] | undefined {
   if (s.sides) {
@@ -121,7 +142,8 @@ function halvesOf(
     const aim = dx ?? s.reps ?? null;
     const differ = aim !== null && sx !== aim;
     const half = (n: number | null, shown: number | null): LiveHalf => {
-      const j = n !== null && !s.warmup ? serieJudged(n, plan) : undefined;
+      const j =
+        n !== null && !s.warmup ? serieJudged(n, plan?.reps, loads(s, plan)) : undefined;
       return {
         done: n !== null,
         ...(j ? { judged: j } : {}),
@@ -160,9 +182,10 @@ export function serieBars(
     const before = i === 0 ? rest.first : s.restS;
     const r = done && before != null ? before : null;
     const gapS = r ?? planRest(i);
-    const j = done && !s.warmup ? serieJudged(s.reps, plan?.reps) : undefined;
+    const j =
+      done && !s.warmup ? serieJudged(s.reps, plan?.reps, loads(s, plan)) : undefined;
     const nth = s.warmup ? W.warm(++w, warm) : W.set(++k, work);
-    const halves = halvesOf(s, plan?.reps, twoSides);
+    const halves = halvesOf(s, plan, twoSides);
     return {
       ...(s.load ? { top: s.load } : {}),
       // each half says its own number when the two differ (TR-13), else the bar says it once

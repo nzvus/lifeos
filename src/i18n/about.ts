@@ -485,7 +485,7 @@ const SIDES: Record<string, About> = {
 const CHART: Record<string, About> = {
   done: {
     judged: "session.progression",
-    what: "Una serie fatta: verde con le ripetizioni previste, gialla con una in meno, rossa con di più in meno.",
+    what: "Una serie fatta: verde con le ripetizioni previste, gialla con una in meno, rossa sotto. Con un altro carico: quelle che vale al previsto.",
     touches:
       "Il colore delle barre; un blocco di pausa è verde entro il 20 % della prevista, giallo entro il 40 %.",
   },

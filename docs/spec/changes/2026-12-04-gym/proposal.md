@@ -500,3 +500,15 @@ ones (B, H); the 16 are in the counts; (2) «best ever» is one day, an outlier 
 70 kg) — said in Q-428; (3) a serie a side at a time is drawn as its lower side (E); (4) the counts replay
 today's rules on days that had older ones — said on the page; (5) English words on the page, Italian on the
 screen — a study's page, not a design.
+### Round 17a — his answers, 10 Dec
+His «yc» on the three, shown with their picks: **Q-427 (a), Q-428 (a), Q-429 (a)**.
+- **Q-427 (a), built:** `serieJudged` takes the two loads as written and reads the serie as its reps at the
+  planned load before the rule of today. **Found while building:** the voto already did this (`expected.ts`
+  `repsAtLoad`, in `score.ts` `sessionParts`, rounded to whole reps) — the colour was the one place reading reps
+  alone; it now calls the same function, so a colour and the voto never disagree (one truth, PRD-36). Recounted
+  with whole reps (`count.py`, its `eq_reps` rounded): green · yellow · red 134 · 47 · 59, the same as the
+  question's; 16 heavier turn green, 14 lighter turn red. The «cos'è» text of a done serie says it (`about.ts`
+  `chart:done`, 240 characters kept). No load on a side (body weight, seconds): reps against reps, as before.
+- **Q-428 (a), Q-429 (a): looks, drawn first** on the local gym (design.md 3) — his best at the load as a line
+  on each bar (`records`), the next serie's tile on the forecast with the plan still dashed (`learntDrop`).
+  Not built before he has seen the round.
