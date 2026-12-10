@@ -632,3 +632,7 @@ one look — named for (24), the one look; (2) the voto's «recuperi» still rea
 46 px is small — its rows under it say every criterion; undo: one rule in kit.css (`.k-livevotoopen .k-voto-fan`);
 (4) **not seen:** «da aggiungere» on the screen (tests only), his phone, the line rolling (the photos run with
 reduced motion). **Still open of W-129:** (27)'s sign, (24).
+**Seen again after `GymFoot` moved to `GymK.tsx`** (10 Dec, `build/build.mjs`, `prima2.mjs`, 360 and 320, PIL): the
+three approved photos 0 pixels off; «about» at 320, the voto at 360, a serie running and «prima» (cut and whole) equal
+to the photos before the move; the voto's photo at 320 was older than the fan's rule — retaken, the fan 46 px, the
+bars whole. The round's page now shows the build.
