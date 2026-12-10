@@ -13453,6 +13453,11 @@ button.k-ring-sq > .k-num {
   bottom: 3px;
   font-style: italic;
 }
+/* the last time's own number (W-129 (29)): drawn by Round 16's look, not yet */
+.k-liveserie .bar > i > u.was,
+.k-liveserie .gap > u.was {
+  display: none;
+}
 /* the legend: three tiles, each its mark and its word */
 .k-livekeys3 {
   display: grid;

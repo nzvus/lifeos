@@ -116,7 +116,8 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
         ]}
       />,
     );
-    expect(html).toContain('class="done j-fair"');
+    // the last time stood lower (70 % against 80 %): the bar says so, for its mark (W-129 (29))
+    expect(html).toContain('class="done j-fair moved"');
     expect(html).toContain('class="last"');
     expect(html).toContain('class="gap plan"');
     expect(html).toContain("1,5′");

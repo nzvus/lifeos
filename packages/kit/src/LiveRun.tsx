@@ -281,6 +281,8 @@ export type LiveBar = {
   /** Its height against the chart's top (0–1); the last time's beside it. */
   size: number;
   last?: number;
+  /** The last time's own number (its reps), for its section inside the bar (W-129 (29)). */
+  was?: string;
   /** Done (solid, in its judged colour) or to do (outline + hatch). */
   done: boolean;
   judged?: Judged;
@@ -289,7 +291,15 @@ export type LiveBar = {
    * judged by itself; a half says its own number only when the two differ (else `foot`). */
   halves?: readonly [LiveHalf, LiveHalf];
   /** The wait before it, as its own block: height 0–1, as written, judged; to do: hatched. */
-  gap?: { size: number; shown: string; judged?: Judged; done: boolean };
+  gap?: {
+    size: number;
+    shown: string;
+    judged?: Judged;
+    done: boolean;
+    /** The last time's wait: its height (0–1) and as written. */
+    last?: number;
+    was?: string;
+  };
   /** Said whole for a screen reader («serie 2: 11 × 40 kg, fatta»). */
   aria: string;
 };
@@ -321,9 +331,16 @@ export function LiveSerie({
           {b.gap && (
             <span
               className={"gap" + (b.gap.done ? judged(b.gap.judged) : " plan")}
-              style={{ "--h": pct(b.gap.size) } as CSSProperties}
+              style={
+                {
+                  "--h": pct(b.gap.size),
+                  "--hn": b.gap.size,
+                  ...(b.gap.last !== undefined ? { "--ln": b.gap.last } : {}),
+                } as CSSProperties
+              }
               aria-hidden="true"
             >
+              {b.gap.was && <u className="was">{b.gap.was}</u>}
               <b>{b.gap.shown}</b>
             </span>
           )}
@@ -340,11 +357,22 @@ export function LiveSerie({
             <i
               className={
                 (b.halves ? "halves" : b.done ? "done" + judged(b.judged) : "plan") +
-                (b.warmup ? " wu" : "")
+                (b.warmup ? " wu" : "") +
+                // the last time stood at another height (another load)
+                (b.last !== undefined && Math.abs(b.last - b.size) > 0.005
+                  ? " moved"
+                  : "")
               }
-              style={{ "--h": pct(b.size) } as CSSProperties}
+              style={
+                {
+                  "--h": pct(b.size),
+                  "--hn": b.size,
+                  ...(b.last !== undefined ? { "--ln": b.last } : {}),
+                } as CSSProperties
+              }
             >
               {b.top && <em>{b.top}</em>}
+              {b.was && <u className="was">{b.was}</u>}
               {b.halves?.map((h, k) => (
                 <s key={k} className={h.done ? "done" + judged(h.judged) : "plan"}>
                   {h.foot && <u>{h.foot}</u>}

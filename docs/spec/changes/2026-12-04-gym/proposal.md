@@ -399,3 +399,37 @@ the last time). **Not seen:** the marks before the fix on the screen (read in th
 and its pausa are still nowhere on the bar: that is his (29) («una sezione dentro quella attuale… sia per le
 singole rep che per le singole pause»), drawn first. (27) a sign that the reps tile follows the side: a look, the
 same round. A carried RIR is a number he did not tap: if he never corrects it, every serie reads as the first.
+
+## Round 16 — the last time inside the bar and the pausa, drawn (W-129 (29), his 6 Dec on the numbers), 10 Dec
+**Step: open** (a look no ID settles). **Reading list** (searched: BACKLOG W-129, W-54, W-144; this proposal
+Round 5, 11–15; delta PAT-63 round K, TR-13; `visual.md` VIS-22, VIS-50, VIS-60; design.md 3, 4, 6; memory rule 02,
+rule 03, rule 09; kit `LiveRun.tsx` `LiveSerie`, kit.css `.k-liveserie`; `gym-k.ts` `serieBars`, `session-cube.ts`).
+**Lines it rests on:** his 7 Dec «"L'ultima volta" non dovrebbe essere una barra completamente separata. Ma invece
+una sezione dentro quella attuale e dovrebbe esserci sia per le singole rep che per le singole pause… Semplicemente
+una sezione diversa»; his 6 Dec «il carattere dei numeri… troppo grande… soprattutto sulle barre»; PAT-63 round K
+«the last time a grey bar beside (W-54 (4))» — the line this round asks to change; VIS-60 «times written
+vertically» (the rail: the source of the pausa's upright number); TR-13 (a pair's bar of two halves, kept).
+**Measured first** (local gym, 360, `LIFEOS/review/2026-12-10/gym/now.mjs`): with six bars a pausa's block is
+15–16 px wide and its number 20–23 px («1,8′» at 12 px) — it runs onto the bars; a bar is 26–29 px wide, 24–71 high.
+**Places:** kit `LiveSerie`, drawn in three: the day's box of a fatto sessione (his 10 Dec Pull), the live gym, the
+gallery «dal vivo». Removes: the separate grey bar. Keeps: the bar's height by load, the load over it, today's reps at
+its foot, the judged colours, the hatch, the halves, the pausa's block and its height.
+**Common to every option:** the pausa's number upright, 11 px (never wider than its block).
+**Options** (each drawn on the real screens, the options' CSS beside the photos, `round16/options.css`):
+(a) **fascia** — a dark section at the foot of each bar with the last time's reps, today's above; the same in each
+pausa (last time's minutes in the section, today's above); a thin line across the bar only where the last time's
+load was another (Claude's pick: the only one that says the last time's reps and pausa as numbers, his «sia per le
+singole rep che per le singole pause»); (b) **tacca** — a line at the last time's height on bars and pauses (the
+moving tick of VIS-50), its reps small before today's; no number for the last pausa; (c) **dietro** — the last
+time's shape behind today's (the old `Cube`'s ghost); no number at all. **Q-426** (BACKLOG).
+**Built for the drawing** (a draft, nothing shown by default): the last time's reps and pausa reach the bars
+(`session-cube.ts` `last` `restS`, `gym-k.ts` `serieBars` `was`, kit `LiveBar` `was`, `gap.last`, `gap.was`, the
+class `moved`), hidden by kit.css until his word.
+**Seen** (`LIFEOS/review/2026-12-10/round16/index.html`; 360 and 320): his Lat pulldown with (a): 10 over 9, 11 over
+9, 9 over 6; pauses 1,8′ over 1,5′, 1,9′ over 2,1′. Numbers touching: none in any option; outside the card: none
+(today: «1,6′» at 360 in the live gym).
+**Critic (the weakest of (a), each with its resolution):** (1) 26 numbers against 17 on the card — kept: each one
+asked for, none touching; (2) a warm-up's last time shown too — kept, one look for every serie; (3) a pausa under
+about 40 s has a block lower than its section — left, his are 1–2 minutes; (4) the last time's number is not judged
+— left: the bar's colour judges today against the plan; (5) the legend's third key still draws the old grey bar —
+fixed in the build. **Not seen:** his phone; a serie a tempo; a real short pausa.
