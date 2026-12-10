@@ -120,7 +120,7 @@ export function Gym({
     { entryId: string; position: number; s: Shown; d: DoneSet }[]
   >([]);
   // RIR as he steps it (W-129 (3)): on the serie just done, saved or still on its way
-  const { change, changeRir, withRir, land } = useRir(actions);
+  const { change, changeRir, withRir, land, carried } = useRir(actions);
   const [error, setError] = useState<string | null>(null);
   const { say, toast } = useToast();
   // «Finisci» opens the summary; the session ends only from there.
@@ -260,6 +260,7 @@ export function Gym({
   const taken = (
     e: GymExercise,
   ): {
+    rir: number | null;
     startedAt: number | null;
     endedAt: number;
     sides: Sides | null;
@@ -280,7 +281,12 @@ export function Gym({
     firstEnd.current = null;
     setStart.current = null;
     rememberSet(session.id, null);
+    // a working serie starts on the RIR of the one before it (Q-423 (a))
+    const rir = warm
+      ? null
+      : carried(e.entryId, [...e.done, ...flying(e).map((v) => v.d)]);
     return {
+      rir,
       startedAt,
       // a pair's end is dx's: never before a second after dx began
       endedAt: serieEnd(Date.now(), setupOf(e), sides?.rightStart ?? startedAt),
@@ -288,7 +294,7 @@ export function Gym({
       input: {
         reps: isTimed || reps === null ? "" : String(reps),
         loadKg: kg === null ? "" : String(kg),
-        rir: "",
+        rir: rir === null ? "" : String(rir),
         durationS: isTimed && dur !== null ? String(dur) : "",
         warmup: warm,
         perDumbbell: perDb,
@@ -302,7 +308,7 @@ export function Gym({
    */
   const tickNow = async (e: GymExercise) => {
     setError(null);
-    const { startedAt, endedAt, sides, input } = taken(e);
+    const { rir, startedAt, endedAt, sides, input } = taken(e);
     // its place: after the saved ones and the ones still being saved (a pair takes two)
     const position = nextPosition([...e.done, ...flying(e).map((v) => v.d)]);
     const shown: Shown = {
@@ -317,7 +323,7 @@ export function Gym({
     const { next: to, ...rest } =
       after.seconds === e.restS ? { ...after, seconds: restOf(e) } : after;
     const d = {
-      ...flownSet(position, shown, isTimed ? dur : null, perDb, endedAt),
+      ...flownSet(position, shown, isTimed ? dur : null, perDb, endedAt, rir),
       sides,
     };
     setSaving((v) => [...v, { entryId: e.entryId, position, s: shown, d }]);
@@ -516,11 +522,7 @@ export function Gym({
               }
             : { label: W.add, onClick: openFind };
 
-  // later, skip and change: on the chip held now (Q-364 (a)); each closes the held row
-  const later = () => {
-    setHeld(false);
-    if (after) goTo(exercises.indexOf(after));
-  };
+  // skip and change: on the chip held now (Q-364 (a)); each closes the held row
   const skip = async () => {
     setHeld(false);
     if (!x) return;
@@ -681,10 +683,8 @@ export function Gym({
                     onShut: () => setHeld(false),
                     verbs: chipVerbs({
                       x,
-                      after,
                       running: phase.kind === "set" || phase.kind === "setup",
                       on: {
-                        later,
                         skip: () => void skip(),
                         swap,
                         drop: () => (setHeld(false), void poi.drop(x)),

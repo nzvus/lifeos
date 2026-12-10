@@ -63,6 +63,32 @@ describe("gym round K data (PAT-63, W-108 (6))", () => {
     ]);
   });
 
+  it("the last time stands beside a serie of its own kind, by its kilos (W-129 (6), (26), PAT-63)", () => {
+    // today two warm-ups, the last time one: by place alone the second warm-up took the
+    // last time's first working serie
+    const two = {
+      ...part,
+      sets: [part.sets[0]!, { ...part.sets[0]!, load: "30" }, ...part.sets.slice(1)],
+      plan: [part.plan[0]!, ...part.plan],
+      last: [
+        { work: 160, label: "8 × 20 kg", load: "20", reps: 8, warmup: true },
+        { work: 500, label: "10 × 50 kg", load: "50", reps: 10 },
+      ],
+    };
+    const cols = columns(two);
+    expect(cols.map((c) => c.last?.load)).toEqual([
+      "20",
+      undefined,
+      "50",
+      undefined,
+      undefined,
+    ]);
+    const bars = serieBars(two, { work: 90, warm: 60 });
+    // 50 kg last time against 40 today: the mark is over the bar, both on one scale
+    expect(bars[2]!.last! / bars[2]!.size).toBeCloseTo(50 / 40);
+    expect(bars[1]!.last).toBeUndefined();
+  });
+
   it("each bar has the pausa before it, judged when done, hatched when to do; a long break fills its block", () => {
     const bars = serieBars(part, { work: 90, warm: 60 });
     expect(bars[0]!.gap).toBeUndefined();

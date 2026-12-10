@@ -166,9 +166,12 @@ export function sessionCube(
       ...(fam ? { hue: fam } : {}),
       sets,
       plan,
+      // with its load: the gym's bars stand by their kilos, and the last time's mark beside
+      // them was drawn by its reps on that scale (W-129 (6), (26))
       last: lastSets.map((x) => ({
         work: work(x),
         label: label(x),
+        ...loadOf(x),
         warmup: x.warmup,
         pct: pct(x),
         reps: x.reps,

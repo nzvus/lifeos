@@ -211,3 +211,12 @@
 
 ## REMOVED
 - None.
+- **PAT-63, the held chip's row, 10 Dec** [his 9 Dec, W-129 (32), over Q-418 (a) and Q-364 (a)]: «Dopo» goes —
+  another esercizio's chip tapped does it. The row is the chip · Cambia · Togli · Elimina. ACT-15 loses «Dopo».
+  — Built 10 Dec: `gym-keys.ts` `chipVerbs` (test cites W-129 (32)).
+- **TR-32, 10 Dec** [Q-423 (a), his «yc»]: the RIR is asked after every working serie, and a new serie starts on
+  the RIR of the working serie before it on the same esercizio, saved with it; none on the first. — Built 10 Dec:
+  `use-rir.ts` `carriedRir` (test cites Q-423, TR-32).
+- **PAT-63, the last time's mark, 10 Dec** [W-129 (6), (26)]: beside a serie of its own kind (warm-up · working),
+  on the bar's own scale (kilos; reps or seconds with no load). — Built 10 Dec: `session-cube.ts` `last` with its
+  load, `gym-k.ts` `columns` (tests cite W-129 (26)).

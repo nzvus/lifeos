@@ -65,11 +65,19 @@ export function columns(p: Part) {
     .slice(p.sets.length)
     .filter((x) => !x.warmup && x.work > 0)
     .map((x) => ({ ...x, planned: true }));
-  return [...p.sets, ...extra].map((s, i) => ({
-    s,
-    plan: i < p.sets.length ? p.plan[i] : s,
-    last: p.last[i]?.work || p.last[i]?.load ? p.last[i] : undefined,
-  }));
+  // the last time beside a column of its own kind (W-129 (26)): a warm-up against a warm-up,
+  // a working serie against that working serie — by place alone, one more warm-up today
+  // moved every mark a column
+  const lastWarm = p.last.filter((x) => x.warmup);
+  const lastWork = p.last.filter((x) => !x.warmup);
+  return [...p.sets, ...extra].map((s, i) => {
+    const last = s.warmup ? lastWarm.shift() : lastWork.shift();
+    return {
+      s,
+      plan: i < p.sets.length ? p.plan[i] : s,
+      last: last?.work || last?.load ? last : undefined,
+    };
+  });
 }
 
 /** The marks of an esercizio's chip: a warm-up small, a done serie in its judged colour. */

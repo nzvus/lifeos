@@ -14,6 +14,24 @@ import type { DoneSet, GymActions, GymExercise } from "./gym-types";
 type Serie = { e: GymExercise; d: DoneSet };
 const keyOf = (entryId: string, position: number) => entryId + ":" + position;
 
+/**
+ * The RIR a new working serie starts on (Q-423 (a), his W-129 (28), (31)): the one he gave the
+ * working serie before it on the same esercizio — a tap only when it changed. None on an
+ * esercizio's first working serie; a warm-up has none and gives none.
+ */
+export function carriedRir(
+  entryId: string,
+  sets: readonly DoneSet[],
+  stepped: Readonly<Record<string, number | null>> = {},
+): number | null {
+  const last = sets
+    .filter((d) => !d.warmup)
+    .reduce<DoneSet | null>((a, d) => (a && a.position > d.position ? a : d), null);
+  if (!last) return null;
+  const k = keyOf(entryId, last.position);
+  return k in stepped ? (stepped[k] ?? null) : last.rir;
+}
+
 export function useRir(actions: Pick<GymActions, "change">) {
   const [rirBy, setRirBy] = useState<Record<string, number | null>>({});
   const landing = useRef(new Map<string, Promise<unknown>>());
@@ -24,6 +42,9 @@ export function useRir(actions: Pick<GymActions, "change">) {
   };
   return {
     change,
+    /** What a new working serie's RIR starts on, with what he stepped meanwhile (Q-423 (a)). */
+    carried: (entryId: string, sets: readonly DoneSet[]) =>
+      carriedRir(entryId, sets, rirBy),
     /** A serie on its way to the server: its changes wait for `sent`. */
     land: (entryId: string, position: number, sent: Promise<unknown>) =>
       void landing.current.set(
@@ -74,11 +95,12 @@ export const flownSet = (
   durationS: number | null,
   perDb: boolean,
   endedAt: number,
+  rir: number | null = null,
 ): DoneSet => ({
   position,
   reps: s.reps,
   loadKg: s.kg === null ? null : String(s.kg),
-  rir: null,
+  rir: s.warmup ? null : rir,
   durationS,
   warmup: s.warmup,
   loadEntry: perDb && s.kg !== null ? "per_dumbbell" : "total",

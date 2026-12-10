@@ -314,17 +314,17 @@ describe("the rare verbs by state (PAT-63, TR-07, ACT-15)", () => {
   it("between two serie: nothing beside the key — the ramp is the foot's tile (Q-376 (a)), the esercizio's verbs and the trash are on its held chip (Q-364 (a))", () => {
     expect(keys({})).toEqual([]);
   });
-  it("a chip held: change before its first serie, «Dopo» with one after, then the two that take away — «Togli» the esercizio (Q-417 (a)) and the sessione's trash (W-129 (17)); no «Chiudi», no «Salta» (his 6 Dec); each a tile with its icon (Q-364 (a))", () => {
+  it("a chip held: change before its first serie, no «Dopo» (W-129 (32)), then the two that take away — «Togli» the esercizio (Q-417 (a)) and the sessione's trash (W-129 (17)); no «Chiudi», no «Salta» (his 6 Dec); each a tile with its icon (Q-364 (a))", () => {
     const f = () => {};
-    const o = { later: f, skip: f, swap: f, drop: f, remove: f };
-    const v = (x: GymExercise, after?: GymExercise, running = false) =>
-      chipVerbs({ x, after, running, on: o });
+    const o = { skip: f, swap: f, drop: f, remove: f };
+    const v = (x: GymExercise, running = false) => chipVerbs({ x, running, on: o });
     const k = (...a: Parameters<typeof v>) => v(...a).map((t) => t.key);
-    expect(k(ex(), ex({ entryId: "n" }))).toEqual(["swap", "later", "drop", "remove"]);
+    // no «Dopo» (W-129 (32)): another esercizio's chip does it
+    expect(k(ex())).toEqual(["swap", "drop", "remove"]);
     // begun: it can still be taken off, with its serie
     expect(k(ex({ done: [set(0, 10, "30")] }))).toEqual(["drop", "remove"]);
     // nothing that takes away while a serie runs
-    expect(k(ex({ done: [set(0, 10, "30")] }), undefined, true)).toEqual([]);
+    expect(k(ex({ done: [set(0, 10, "30")] }), true)).toEqual([]);
     // one already saltato can be put back
     expect(v(ex({ skipped: true }))[1]!.label).toBe("Rimetti");
     expect(v(ex()).every((t) => t.icon.length > 0)).toBe(true);

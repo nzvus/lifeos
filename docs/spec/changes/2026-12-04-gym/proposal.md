@@ -372,3 +372,30 @@ and was rebuilt from his 6 Dec export: the earlier local test rows are gone (the
 rolling (`LiveKeys` `.w`, kit.css `.k-livekeys3`; the gym's legend too). His remark with it: «i chip non sono
 spaziati bene dal grafico» — the box drew the ground as `k-stack` (2 px); now the gym's `.k-liveground` (6 px,
 measured at 390 · 360 · 320); the ground keeps the box's inner padding as every instrument (rule 07).
+
+## Round 16a — the defects left of his 7 and 9 Dec notes (W-129 (26), (32), Q-423 (a)), 10 Dec
+**His word:** «yc» with no question open — the order's next step (BACKLOG «Order now» 1; handoff «In order» (b)).
+**Step: decided** (each choice an ID). **Lines it rests on:** Q-423 «(a)… the tile starts on the RIR you gave the
+serie before — a tap only when it changed» (his «yc», 10 Dec); his 9 Dec «"dopo" non ha senso, dato che basta che
+clicchi un altro es e faccia prima quello» (W-129 (32), over Q-418 (a)); his 5 Dec «Le barre dell ultima volta
+sembrano sbagliate» and 7 Dec «Il confronto con la sessione passata non c è o è sbagliata o comunque non si vede»
+(W-129 (6), (26)); TR-32; PAT-63 round K «the last time a grey bar beside».
+**Places:** the live gym: the RIR's tile, the held chip's row, the serie's bars; the day's box of a fatto sessione
+(the same bars). Removes: «Dopo» (the tile, its word, `Gym.tsx` `later`). Keeps: everything else on the three.
+**Built:** (1) Q-423 (a): `use-rir.ts` `carriedRir` — a new working serie is saved with the RIR of the working
+serie before it on the same esercizio (what he stepped meanwhile counts), none on an esercizio's first serie or a
+warm-up; drawn on the tile at once (`flownSet`). (2) (32): «Dopo» out of `chipVerbs` — the row is the chip ·
+Cambia · Togli · Elimina. (3) (26), two causes found in the code: the last time's sets reached the bars with no
+load (`session-cube.ts` `last`), so the grey mark stood by its **reps on a scale of kilos** (12 reps against 45 kg:
+a quarter of the bar); and it was matched by column number (`gym-k.ts` `columns`), so one more warm-up today than
+the last time moved every mark a column. Now with its load, a warm-up against a warm-up, a working serie against
+that working serie. Tests cite Q-423, W-129 (26), (32).
+**Seen** (local, his 10 Dec export, a Push started, 360 × 649, `LIFEOS/review/2026-12-10/gym/probe.mjs`,
+`bars.mjs`): serie 1 «—», stepped to 1; serie 2's tile opens on 1, stepped to 0; serie 3's opens on 0; the same
+after a reload (saved). Held row: «Peck back | Cambia | Togli | Elimina». Bars: every mark on its bar's own scale
+(Machine chest press: warm-ups 30 · 40 · 50 kg and 65 kg × 3, each mark at its bar's height — the same loads as
+the last time). **Not seen:** the marks before the fix on the screen (read in the code only), his phone.
+**Named, for Round 16:** with the mark by kilos, the last time says nothing when the load is the same — its reps
+and its pausa are still nowhere on the bar: that is his (29) («una sezione dentro quella attuale… sia per le
+singole rep che per le singole pause»), drawn first. (27) a sign that the reps tile follows the side: a look, the
+same round. A carried RIR is a number he did not tap: if he never corrects it, every serie reads as the first.
