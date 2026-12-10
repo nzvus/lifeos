@@ -557,3 +557,24 @@ drawn as whole looks together, never one question a part.
 **Seen:** 360 and 320, both esercizi, the keys at 9 · 8 · 7 · 10: 14 and 28 numbers as today, none touching or wider
 than its bar. **Critic:** on the page, each with its resolution; (b) breaks VIS-20 (colour alone), named there.
 **Not seen:** the day's box, the gallery, his phone, a serie a side at a time.
+**His word, 10 Dec:** «yc and fix the weakest points» → Q-432 (a).
+### Round 17c, built (Q-432 (a)), 10 Dec
+**Step: decided.** **Places:** kit `LiveSerie` in the live gym, the day's box of a fatto sessione, the gallery «dal
+vivo». Removes: nothing. **Built:** `sessionCube` gives each part its `records` (his most reps at each load before
+the sessione, by the load as a bar writes it — so a decimal load finds its record; in the 120 days of
+`readTrainingHistory`), read by `serieBars`: `reached` on a done serie, `reach` on the serie the keys are on; kit
+`.star` through `Glyph` (`ui: star`), filled or outline. `Gym.tsx`: the keys' reps start on `forecastReps`, the
+column follows them, `aim` (the plan) judges them → `keyed`. Texts: `about.ts` `chart:done`, `chart:plan`.
+**The weak points, fixed:** (1) the yellow near a yellow esercizio's own — the keys' number is a filled tile in its
+colour (`--r-mark`, on `--paper`); (4) the star said nothing before he got there — its outline on the serie the
+keys are on when their number would reach his best; (5) the places not drawn — the day's box (his 9 Dec Push: 8
+stars on 9 esercizi), the gallery with a pair (the star over the two halves, `z-index`), body weight (Hanging
+folded legs raises: the record by reps alone). (2), (3) were the other options'.
+**Against the round's photo** (`round17/c/look-a.png` · `round17/build/`): the same but the two fixes, named on the
+page. **Measured** (`build/build.mjs`, 360 and 320, 19 states each: the keys at 8 · 9 · 10 · 7, five esercizi live,
+the nine of the day's box, the gallery): no number or star touching another or outside its bar. Gallery photos:
+only «dal vivo» changed (390, 320).
+**Critic:** (1) equalling the best counts — 9 Dec Shoulder press has three stars (10 · 9 · 9 against 9): as Q-428
+(a) said («reaches it»); a stricter «beats it» is one line (`>=` in `serieBars`); (2) «his best» is 120 days, not
+ever; (3) the two fixes' look he has not seen — the PR stays a draft; (4) his phone; a real sessione with the
+forecast. **Still open of W-129 (30):** the advice back on the live screen.

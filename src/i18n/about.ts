@@ -485,13 +485,12 @@ const SIDES: Record<string, About> = {
 const CHART: Record<string, About> = {
   done: {
     judged: "session.progression",
-    what: "Una serie fatta: verde con le ripetizioni previste, gialla con una in meno, rossa sotto. Con un altro carico: quelle che vale al previsto.",
-    touches:
-      "Il colore delle barre; un blocco di pausa è verde entro il 20 % della prevista, giallo entro il 40 %.",
+    what: "Una serie fatta: verde con le ripetizioni previste, gialla con una in meno, rossa sotto; un altro carico conta per quanto vale. La stella: il tuo massimo a quel carico.",
+    touches: "Il colore delle barre; una pausa è verde entro il 20 % della prevista.",
   },
   plan: {
     judged: "session.volume",
-    what: "Una serie ancora da fare, con il carico e le ripetizioni proposte: bordo e righe.",
+    what: "Una serie ancora da fare: bordo e righe. Il numero parte da quello che ti aspetta dopo l'ultima serie; giallo o rosso se è sotto il previsto.",
     touches:
       "Il tempo che resta nella testa, e il «volume» del voto che conta le serie fatte contro le previste.",
   },

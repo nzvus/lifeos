@@ -89,23 +89,23 @@ describe("gym round K data (PAT-63, W-108 (6))", () => {
     expect(bars[2]!.halves!.map((h) => h.judged)).toEqual(["bad", "bad"]);
   });
 
-  it("a record, the keys under the plan and the last time's difference reach the bars as marks, no number (Q-428 (a), Q-429 (a), W-161)", () => {
-    // his best at 40 kg was 11: the first serie reached it, the second did not
-    const bars = serieBars(part, { work: 90, warm: 60 }, false, {
-      records: { "40": 11, "20": 15 },
+  it("a serie that reached his best and the keys under the plan are marks, never numbers (Q-432 (a), PAT-63, TR-23)", () => {
+    // his most reps at 40 kg were 11: the first serie reached it, the second did not
+    const mine = { ...part, records: { "40": 11, "20": 15 } };
+    const bars = serieBars(mine, { work: 90, warm: 60 }, false, {
       aim: { reps: 12, load: "40" },
     });
     expect(bars.map((b) => b.reached)).toEqual([undefined, true, undefined, undefined]);
-    // the serie to do stands on 11, the plan was 12: one short, as the bar would be judged
+    // the serie to do stands on 11: it would reach his best — and is one short of the plan's 12
+    expect(bars[3]!.reach).toBe(true);
     expect(bars.map((b) => b.keyed)).toEqual([undefined, undefined, undefined, "fair"]);
-    // on the plan: no mark
-    const on = serieBars(part, { work: 90, warm: 60 }, false, {
+    // on the plan: no colour; with no history at that load: no star
+    const on = serieBars(mine, { work: 90, warm: 60 }, false, {
       aim: { reps: 11, load: "40" },
     });
     expect(on[3]!.keyed).toBeUndefined();
-    // 11, 9 and the 11 to do against the last time's 10 · 10 · 10; a warm-up has none
-    expect(bars.map((b) => b.wasDiff)).toEqual([undefined, 1, -1, 1]);
-    expect(serieBars(part, { work: 90, warm: 60 })[1]!.reached).toBeUndefined();
+    const none = serieBars(part, { work: 90, warm: 60 });
+    expect(none.some((b) => b.reached || b.reach)).toBe(false);
   });
 
   it("the columns are the cube's: its sets, then the planned serie past them (PAT-106)", () => {

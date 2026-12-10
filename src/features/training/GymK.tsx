@@ -70,7 +70,6 @@ export function gymCard({
   lit,
   rest,
   onPick,
-  records,
   aim,
 }: {
   cube: CubeData;
@@ -81,9 +80,7 @@ export function gymCard({
   lit: number;
   rest: { work: number; warm: number; change?: number; first?: number | null };
   onPick: (i: number) => void;
-  /** His most reps at each load before today, and the plan's reps of the next serie (the
-   * round on Q-428 (a), Q-429 (a)). */
-  records?: Readonly<Record<string, number>> | undefined;
+  /** The plan of the serie the keys are on (Q-432 (a)). */
   aim?: { reps: number; load?: string | null | undefined } | null | undefined;
 }): LiveCardData {
   const p = cube.parts[at];
@@ -96,10 +93,7 @@ export function gymCard({
       ? {
           serie: {
             label: W.bars,
-            bars: serieBars(p, rest, !!x?.unilateral, {
-              ...(records ? { records } : {}),
-              ...(aim ? { aim } : {}),
-            }),
+            bars: serieBars(p, rest, !!x?.unilateral, aim ? { aim } : {}),
             ...(x ? { icon: { fam: "train", ...x.of } } : {}),
             lit,
             onPick,

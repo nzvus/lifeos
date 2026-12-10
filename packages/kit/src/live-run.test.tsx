@@ -129,6 +129,42 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
     expect(html).toMatch(/class="bar lit"[^>]*aria-pressed="true"/);
   });
 
+  it("his best and the keys under the plan are marks, no number added (Q-432 (a), W-161)", () => {
+    const html = renderToStaticMarkup(
+      <LiveSerie
+        label="Le serie"
+        lit={1}
+        bars={[
+          {
+            size: 0.8,
+            done: true,
+            judged: "good",
+            reached: true,
+            foot: "10",
+            aria: "serie 1",
+          },
+          {
+            size: 0.8,
+            done: false,
+            reach: true,
+            keyed: "fair",
+            foot: "10",
+            aria: "serie 2",
+          },
+          { size: 0.8, done: false, foot: "9", aria: "serie 3" },
+        ]}
+      />,
+    );
+    // a star filled on the serie that reached it, its outline on the one the keys are on
+    expect(html.match(/class="star on"/g)).toHaveLength(1);
+    expect(html.match(/class="star"/g)).toHaveLength(1);
+    // the keys' bar judged as it would be; a serie on its plan carries nothing
+    expect(html).toContain('class="plan keyed j-fair"');
+    expect(html.match(/keyed/g)).toHaveLength(1);
+    // the numbers are the same three
+    expect(html.match(/<u>/g)).toHaveLength(3);
+  });
+
   it("the legend says fatto · previsto · l'ultima volta, each with its mark (W-54 (4))", () => {
     const html = renderToStaticMarkup(
       <LiveKeys done="fatto" plan="previsto" last="l'ultima volta" />,

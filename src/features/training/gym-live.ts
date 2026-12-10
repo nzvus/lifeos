@@ -59,6 +59,13 @@ export function forecastReps(x: GymExercise): number | null {
   return Math.max(1, Math.round(before.reps - x.dropReps));
 }
 
+/** The plan of the working serie the keys are on, for its colour (Q-432 (a)); none on a
+ * warm-up or a serie a tempo. */
+export const planAim = (next: NextSet | null) =>
+  next && !next.warmup && next.reps !== null
+    ? { reps: next.reps, load: next.loadKg }
+    : null;
+
 /** The load as a record's key: «30», «62.5». */
 export const loadKey = (kg: string | null) => String(Number(kg ?? 0));
 

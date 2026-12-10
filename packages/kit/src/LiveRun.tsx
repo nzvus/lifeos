@@ -33,8 +33,6 @@ export type Judged = "good" | "fair" | "bad";
 const mu = (h?: string) => (h ? " mu-" + h : "");
 const pct = (v: number) => Math.round(Math.min(Math.max(v, 0), 1) * 1000) / 10 + "%";
 const judged = (j?: Judged) => (j ? " j-" + j : "");
-/** A difference as written: «+1», «=», «−2» (a true minus). */
-const diffText = (d: number) => (d > 0 ? "+" + d : d < 0 ? "\u2212" + -d : "=");
 
 /* ---------- the head ---------- */
 
@@ -287,12 +285,12 @@ export type LiveBar = {
   /** The last time's own number (its reps), for its section inside the bar (W-129 (29)). */
   was?: string;
   /** For the round on Q-428 (a), Q-429 (a) (W-161: no new number on a bar) — carried as
-   * classes, drawn by no rule until a round's look is his: this serie reached his most reps at
-   * its load; the serie the keys are on, judged as it would be against the plan when under it;
-   * today's reps less the last time's (`was`). */
+   * marks, never numbers (Q-432 (a)): a done serie reached his most reps at its load (a star);
+   * `reach`: the serie the keys are on would reach it (the star's outline); `keyed`: that
+   * serie judged as it would be against the plan, when under it (its number in that colour). */
   reached?: boolean;
+  reach?: boolean;
   keyed?: Judged;
-  wasDiff?: number;
   /** Done (solid, in its judged colour) or to do (outline + hatch). */
   done: boolean;
   judged?: Judged;
@@ -365,7 +363,6 @@ export function LiveSerie({
               className={
                 (b.halves ? "halves" : b.done ? "done" + judged(b.judged) : "plan") +
                 (b.warmup ? " wu" : "") +
-                (b.reached ? " reached" : "") +
                 (!b.done && b.keyed ? " keyed" + judged(b.keyed) : "") +
                 // the last time stood at another height (another load)
                 (b.last !== undefined && Math.abs(b.last - b.size) > 0.005
@@ -381,22 +378,11 @@ export function LiveSerie({
               }
             >
               {b.top && <em>{b.top}</em>}
-              {b.was && (
-                <u
-                  className={
-                    "was" +
-                    (b.wasDiff === undefined
-                      ? ""
-                      : b.wasDiff > 0
-                        ? " up"
-                        : b.wasDiff < 0
-                          ? " down"
-                          : " same")
-                  }
-                  {...(b.wasDiff !== undefined ? { "data-d": diffText(b.wasDiff) } : {})}
-                >
-                  {b.was}
-                </u>
+              {b.was && <u className="was">{b.was}</u>}
+              {(b.reached || (!b.done && b.reach)) && (
+                <span className={"star" + (b.reached ? " on" : "")}>
+                  <Glyph of={{ ui: "star" }} size="xs" decorative />
+                </span>
               )}
               {b.halves?.map((h, k) => (
                 <s key={k} className={h.done ? "done" + judged(h.judged) : "plan"}>
