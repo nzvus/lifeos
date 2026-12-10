@@ -9,8 +9,9 @@
  *   one to do a ring; a part left out faint and hatched. A hold shows its verbs in the row's place.
  * - `LiveViews`: the card under them, its views one tap apart, two dots in its corner (VIS-70).
  * - `LiveSerie` + `LiveKeys`: the lit part's steps as bars — done solid in its judged colour,
- *   to do outline + hatch (VIS-22), the last time a grey bar beside (W-54 (4)) — and the wait
- *   before each as a block between them, judged too; the legend in three tiles.
+ *   to do outline + hatch (VIS-22), the last time a section at its foot with its number
+ *   (Q-426 (a)) — and the wait before each as a block between them, judged too, with its own
+ *   section; the legend in three tiles.
  * - `LiveSteps`: the foot, every tile one line — − at one end, + at the other, the icon, the
  *   number and its word in the middle; the part's numbers on its colour; the key under them.
  * - `BlockHead`, `StackCells`, `BandRows`, `PairTiles`: the second view, every fact a tile (W-113).
@@ -278,9 +279,11 @@ export type LiveBar = {
   /** Written over the bar (the load) and at its foot (the reps). */
   top?: string;
   foot?: string;
-  /** Its height against the chart's top (0–1); the last time's beside it. */
+  /** Its height against the chart's top (0–1); the last time's: a line when it was another. */
   size: number;
   last?: number;
+  /** The last time's own number (its reps), for its section inside the bar (W-129 (29)). */
+  was?: string;
   /** Done (solid, in its judged colour) or to do (outline + hatch). */
   done: boolean;
   judged?: Judged;
@@ -289,7 +292,15 @@ export type LiveBar = {
    * judged by itself; a half says its own number only when the two differ (else `foot`). */
   halves?: readonly [LiveHalf, LiveHalf];
   /** The wait before it, as its own block: height 0–1, as written, judged; to do: hatched. */
-  gap?: { size: number; shown: string; judged?: Judged; done: boolean };
+  gap?: {
+    size: number;
+    shown: string;
+    judged?: Judged;
+    done: boolean;
+    /** The last time's wait: its height (0–1) and as written. */
+    last?: number;
+    was?: string;
+  };
   /** Said whole for a screen reader («serie 2: 11 × 40 kg, fatta»). */
   aria: string;
 };
@@ -321,9 +332,16 @@ export function LiveSerie({
           {b.gap && (
             <span
               className={"gap" + (b.gap.done ? judged(b.gap.judged) : " plan")}
-              style={{ "--h": pct(b.gap.size) } as CSSProperties}
+              style={
+                {
+                  "--h": pct(b.gap.size),
+                  "--hn": b.gap.size,
+                  ...(b.gap.last !== undefined ? { "--ln": b.gap.last } : {}),
+                } as CSSProperties
+              }
               aria-hidden="true"
             >
+              {b.gap.was && <u className="was">{b.gap.was}</u>}
               <b>{b.gap.shown}</b>
             </span>
           )}
@@ -334,17 +352,25 @@ export function LiveSerie({
             aria-pressed={i === lit}
             onClick={() => onPick?.(i)}
           >
-            {b.last !== undefined && (
-              <i className="last" style={{ "--h": pct(b.last) } as CSSProperties} />
-            )}
             <i
               className={
                 (b.halves ? "halves" : b.done ? "done" + judged(b.judged) : "plan") +
-                (b.warmup ? " wu" : "")
+                (b.warmup ? " wu" : "") +
+                // the last time stood at another height (another load)
+                (b.last !== undefined && Math.abs(b.last - b.size) > 0.005
+                  ? " moved"
+                  : "")
               }
-              style={{ "--h": pct(b.size) } as CSSProperties}
+              style={
+                {
+                  "--h": pct(b.size),
+                  "--hn": b.size,
+                  ...(b.last !== undefined ? { "--ln": b.last } : {}),
+                } as CSSProperties
+              }
             >
               {b.top && <em>{b.top}</em>}
+              {b.was && <u className="was">{b.was}</u>}
               {b.halves?.map((h, k) => (
                 <s key={k} className={h.done ? "done" + judged(h.judged) : "plan"}>
                   {h.foot && <u>{h.foot}</u>}

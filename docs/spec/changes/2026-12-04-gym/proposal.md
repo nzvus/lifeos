@@ -372,3 +372,72 @@ and was rebuilt from his 6 Dec export: the earlier local test rows are gone (the
 rolling (`LiveKeys` `.w`, kit.css `.k-livekeys3`; the gym's legend too). His remark with it: «i chip non sono
 spaziati bene dal grafico» — the box drew the ground as `k-stack` (2 px); now the gym's `.k-liveground` (6 px,
 measured at 390 · 360 · 320); the ground keeps the box's inner padding as every instrument (rule 07).
+
+## Round 16a — the defects left of his 7 and 9 Dec notes (W-129 (26), (32), Q-423 (a)), 10 Dec
+**His word:** «yc» with no question open — the order's next step (BACKLOG «Order now» 1; handoff «In order» (b)).
+**Step: decided** (each choice an ID). **Lines it rests on:** Q-423 «(a)… the tile starts on the RIR you gave the
+serie before — a tap only when it changed» (his «yc», 10 Dec); his 9 Dec «"dopo" non ha senso, dato che basta che
+clicchi un altro es e faccia prima quello» (W-129 (32), over Q-418 (a)); his 5 Dec «Le barre dell ultima volta
+sembrano sbagliate» and 7 Dec «Il confronto con la sessione passata non c è o è sbagliata o comunque non si vede»
+(W-129 (6), (26)); TR-32; PAT-63 round K «the last time a grey bar beside».
+**Places:** the live gym: the RIR's tile, the held chip's row, the serie's bars; the day's box of a fatto sessione
+(the same bars). Removes: «Dopo» (the tile, its word, `Gym.tsx` `later`). Keeps: everything else on the three.
+**Built:** (1) Q-423 (a): `use-rir.ts` `carriedRir` — a new working serie is saved with the RIR of the working
+serie before it on the same esercizio (what he stepped meanwhile counts), none on an esercizio's first serie or a
+warm-up; drawn on the tile at once (`flownSet`). (2) (32): «Dopo» out of `chipVerbs` — the row is the chip ·
+Cambia · Togli · Elimina. (3) (26), two causes found in the code: the last time's sets reached the bars with no
+load (`session-cube.ts` `last`), so the grey mark stood by its **reps on a scale of kilos** (12 reps against 45 kg:
+a quarter of the bar); and it was matched by column number (`gym-k.ts` `columns`), so one more warm-up today than
+the last time moved every mark a column. Now with its load, a warm-up against a warm-up, a working serie against
+that working serie. Tests cite Q-423, W-129 (26), (32).
+**Seen** (local, his 10 Dec export, a Push started, 360 × 649, `LIFEOS/review/2026-12-10/gym/probe.mjs`,
+`bars.mjs`): serie 1 «—», stepped to 1; serie 2's tile opens on 1, stepped to 0; serie 3's opens on 0; the same
+after a reload (saved). Held row: «Peck back | Cambia | Togli | Elimina». Bars: every mark on its bar's own scale
+(Machine chest press: warm-ups 30 · 40 · 50 kg and 65 kg × 3, each mark at its bar's height — the same loads as
+the last time). **Not seen:** the marks before the fix on the screen (read in the code only), his phone.
+**Named, for Round 16:** with the mark by kilos, the last time says nothing when the load is the same — its reps
+and its pausa are still nowhere on the bar: that is his (29) («una sezione dentro quella attuale… sia per le
+singole rep che per le singole pause»), drawn first. (27) a sign that the reps tile follows the side: a look, the
+same round. A carried RIR is a number he did not tap: if he never corrects it, every serie reads as the first.
+
+## Round 16 — the last time inside the bar and the pausa, drawn (W-129 (29), his 6 Dec on the numbers), 10 Dec
+**Step: open** (a look no ID settles). **Reading list** (searched: BACKLOG W-129, W-54, W-144; this proposal
+Round 5, 11–15; delta PAT-63 round K, TR-13; `visual.md` VIS-22, VIS-50, VIS-60; design.md 3, 4, 6; memory rule 02,
+rule 03, rule 09; kit `LiveRun.tsx` `LiveSerie`, kit.css `.k-liveserie`; `gym-k.ts` `serieBars`, `session-cube.ts`).
+**Lines it rests on:** his 7 Dec «"L'ultima volta" non dovrebbe essere una barra completamente separata. Ma invece
+una sezione dentro quella attuale e dovrebbe esserci sia per le singole rep che per le singole pause… Semplicemente
+una sezione diversa»; his 6 Dec «il carattere dei numeri… troppo grande… soprattutto sulle barre»; PAT-63 round K
+«the last time a grey bar beside (W-54 (4))» — the line this round asks to change; VIS-60 «times written
+vertically» (the rail: the source of the pausa's upright number); TR-13 (a pair's bar of two halves, kept).
+**Measured first** (local gym, 360, `LIFEOS/review/2026-12-10/gym/now.mjs`): with six bars a pausa's block is
+15–16 px wide and its number 20–23 px («1,8′» at 12 px) — it runs onto the bars; a bar is 26–29 px wide, 24–71 high.
+**Places:** kit `LiveSerie`, drawn in three: the day's box of a fatto sessione (his 10 Dec Pull), the live gym, the
+gallery «dal vivo». Removes: the separate grey bar. Keeps: the bar's height by load, the load over it, today's reps at
+its foot, the judged colours, the hatch, the halves, the pausa's block and its height.
+**Common to every option:** the pausa's number upright, 11 px (never wider than its block).
+**Options** (each drawn on the real screens, the options' CSS beside the photos, `round16/options.css`):
+(a) **fascia** — a dark section at the foot of each bar with the last time's reps, today's above; the same in each
+pausa (last time's minutes in the section, today's above); a thin line across the bar only where the last time's
+load was another (Claude's pick: the only one that says the last time's reps and pausa as numbers, his «sia per le
+singole rep che per le singole pause»); (b) **tacca** — a line at the last time's height on bars and pauses (the
+moving tick of VIS-50), its reps small before today's; no number for the last pausa; (c) **dietro** — the last
+time's shape behind today's (the old `Cube`'s ghost); no number at all. **Q-426** (BACKLOG).
+**Built for the drawing** (a draft, nothing shown by default): the last time's reps and pausa reach the bars
+(`session-cube.ts` `last` `restS`, `gym-k.ts` `serieBars` `was`, kit `LiveBar` `was`, `gap.last`, `gap.was`, the
+class `moved`), hidden by kit.css until his word.
+**Seen** (`LIFEOS/review/2026-12-10/round16/index.html`; 360 and 320): his Lat pulldown with (a): 10 over 9, 11 over
+9, 9 over 6; pauses 1,8′ over 1,5′, 1,9′ over 2,1′. Numbers touching: none in any option; outside the card: none
+(today: «1,6′» at 360 in the live gym).
+**Critic (the weakest of (a), each with its resolution):** (1) 26 numbers against 17 on the card — kept: each one
+asked for, none touching; (2) a warm-up's last time shown too — kept, one look for every serie; (3) a pausa under
+about 40 s has a block lower than its section — left, his are 1–2 minutes; (4) the last time's number is not judged
+— left: the bar's colour judges today against the plan; (5) the legend's third key still draws the old grey bar —
+fixed in the build. **Not seen:** his phone; a serie a tempo; a real short pausa.
+**His word, 10 Dec:** «yc» on Q-426 → (a). **Built:** the look moved from `options.css` into kit.css
+(`.k-liveserie` `.was`, `.gap > b` upright, `.moved::after`; the band on `--paper`, no hex), `i.last` out of
+`LiveSerie`, the legend's third key a bar with its section (`.k-livekeys3 .m.last`). **Against the round's
+photos** (same data, `round16/approved/` · `round16/build/`): the day (two esercizi), the live gym, the gallery
+at 360, and the day, the gym, the gallery at 320 — no pixel off, but the line's shade at 320 (252 px, one strip).
+**Measured** (`round16/whole.mjs`, the day's card at 360): the same seven findings with and without the change
+(tiles touching in the box, gaps 4/6 px and a column 7 px off in the card, an empty band) — none is this round's;
+named for (24), the round on the three places. Gallery photos: only «dal vivo» changed (390, 320).

@@ -63,6 +63,9 @@ const volume = (s: AnySet) =>
   s.reps !== null && s.loadKg !== null && Number(s.loadKg) > 0
     ? s.reps * Number(s.loadKg)
     : 0;
+/** The wait from a serie's end to the next one's start, seconds; null when either is not known. */
+const restBetween = (ended: number | null | undefined, started: number | null) =>
+  ended != null && started != null && started > ended ? (started - ended) / 1000 : null;
 const loadOf = (s: AnySet) =>
   s.loadKg !== null && Number(s.loadKg) > 0 ? { load: F.n(Number(s.loadKg), 1) } : {};
 const familyOf = (m: string | undefined) => (m ? MUSCLE_FAMILY[m]?.[0] : undefined);
@@ -166,9 +169,14 @@ export function sessionCube(
       ...(fam ? { hue: fam } : {}),
       sets,
       plan,
-      last: lastSets.map((x) => ({
+      // with its load: the gym's bars stand by their kilos, and the last time's mark beside
+      // them was drawn by its reps on that scale (W-129 (6), (26))
+      last: lastSets.map((x, i) => ({
         work: work(x),
         label: label(x),
+        ...loadOf(x),
+        // the pausa before it, that day (W-129 (29): the last time, for each pausa too)
+        restS: restBetween(lastSets[i - 1]?.endedAt, x.startedAt),
         warmup: x.warmup,
         pct: pct(x),
         reps: x.reps,

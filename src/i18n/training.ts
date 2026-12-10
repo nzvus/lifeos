@@ -140,7 +140,6 @@ export const training = {
       holding: "allunga la pausa prima dell’ultima serie",
       constancy: "rimettilo nella settimana come di solito",
     },
-    later: "Dopo",
     skip: "Salta",
     back: "Rimetti",
     swap: "Cambia",

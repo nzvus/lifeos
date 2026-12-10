@@ -1,8 +1,8 @@
 /**
  * Palestra's rare verbs (PAT-63; §11: each under 3 % of what he does), after the key that is
  * the clock, by state — a past serie lit («Togli»; no «Rifai», his W-129 (5)), a serie running
- * («Annulla»), else the esercizio's: the ramp one warm-up more or fewer (Q-112 (a)), do it
- * later, skip it, change it (ACT-15, TR-35), add one. The ramp's length is the foot's tile now
+ * («Annulla»), else the esercizio's: the ramp one warm-up more or fewer (Q-112 (a)),
+ * skip it, change it (ACT-15, TR-35), add one. The ramp's length is the foot's tile now
  * (Q-376 (a)). The session's trash is on a held
  * chip's row (asked first, W-129 (17)) and once it is over — never beside the keys of a
  * session with sets in it (VIS-110; found at stop B, 30 Nov). Pure: the taps are
@@ -46,17 +46,15 @@ export function gymVerbs(c: {
  * An esercizio's verbs, on its chip held (Q-364 (a), his W-34 «la funzionalità del cambio o
  * aggiunta esercizio… nella riga di selezione degli esercizi»): tiles in the row's place (rule
  * 04; his 6 Dec «i chip devono essere ben tileificati») until one is tapped or the chip is
- * tapped again (no «Chiudi», his 6 Dec) — change before its first serie, «Dopo» when one comes
- * after, then the two that take away: «Togli» the esercizio with its serie (Q-417 (a)) and
+ * tapped again (no «Chiudi», his 6 Dec) — change before its first serie (no «Dopo», his 9 Dec,
+ * W-129 (32): another esercizio's chip tapped does it), then the two that take away: «Togli» the esercizio with its serie (Q-417 (a)) and
  * the sessione's trash (W-129 (17)); neither while a serie runs.
  */
 export function chipVerbs(c: {
   x: GymExercise;
-  after: GymExercise | undefined;
   /** A serie, or its setup, is running. */
   running: boolean;
   on: {
-    later: () => void;
     skip: () => void;
     swap: () => void;
     drop: () => void;
@@ -73,9 +71,6 @@ export function chipVerbs(c: {
     // when the sessione ends (`finishSession`); one already saltato can be put back
     ...(!begun && x.skipped
       ? [{ key: "skip", label: W.back, icon: "eye", onClick: on.skip }]
-      : []),
-    ...(!begun && c.after
-      ? [{ key: "later", label: W.later, icon: "corner-right-down", onClick: on.later }]
       : []),
     ...(c.running
       ? []

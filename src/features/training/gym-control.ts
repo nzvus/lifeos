@@ -280,8 +280,11 @@ export function liveCube(
   const lastWarm = p.last.filter((s) => s.warmup);
   const lastWork = p.last.filter((s) => !s.warmup);
   const none: CubeSet = { work: 0, label: "", pct: null };
-  const last = [...sets, ...warm].map(
-    (s) => (s.warmup ? lastWarm.shift() : lastWork.shift()) ?? none,
+  // an empty place keeps its kind, for a reader that matches by kind again (`columns`)
+  const last = [...sets, ...warm].map((s) =>
+    s.warmup
+      ? (lastWarm.shift() ?? { ...none, warmup: true })
+      : (lastWork.shift() ?? none),
   );
   return {
     ...cube,

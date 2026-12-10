@@ -211,3 +211,17 @@
 
 ## REMOVED
 - None.
+- **PAT-63, the held chip's row, 10 Dec** [his 9 Dec, W-129 (32), over Q-418 (a) and Q-364 (a)]: «Dopo» goes —
+  another esercizio's chip tapped does it. The row is the chip · Cambia · Togli · Elimina. ACT-15 loses «Dopo».
+  — Built 10 Dec: `gym-keys.ts` `chipVerbs` (test cites W-129 (32)).
+- **TR-32, 10 Dec** [Q-423 (a), his «yc»]: the RIR is asked after every working serie, and a new serie starts on
+  the RIR of the working serie before it on the same esercizio, saved with it; none on the first. — Built 10 Dec:
+  `use-rir.ts` `carriedRir` (test cites Q-423, TR-32).
+- **PAT-63, the last time's mark, 10 Dec** [W-129 (6), (26)]: beside a serie of its own kind (warm-up · working),
+  on the bar's own scale (kilos; reps or seconds with no load). — Built 10 Dec: `session-cube.ts` `last` with its
+  load, `gym-k.ts` `columns` (tests cite W-129 (26)).
+- **PAT-63, the last time on the bars, 10 Dec** [Q-426 (a), his «yc»; W-129 (29); VIS-60]: replaces round K's
+  «the last time a grey bar beside». The last time is a **section at the foot** of each bar (its reps) and of each
+  pausa (its minutes), today's number above it; a thin line across a bar only where the last time's load was
+  another. A pausa's number stands upright, never wider than its block. — Built 10 Dec: kit `LiveSerie`
+  (`LiveBar.was`, `gap.last`, `gap.was`), kit.css; `gym-k.ts` `serieBars` (tests cite PAT-63, Q-426).

@@ -110,6 +110,8 @@ describe("a session as its cube (PAT-106; MOD-62, TR-21, TR-25)", () => {
       [480, false],
     ]);
     expect(p.last.map((s) => s.work)).toEqual([480]);
+    // with its load: the gym's bars stand by kilos (W-129 (26))
+    expect(p.last.every((s) => Number(s.load?.replace(",", ".")) > 0)).toBe(true);
     expect(p.sets[2]!.restS).toBe(120);
   });
 

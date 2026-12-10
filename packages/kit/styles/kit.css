@@ -13328,17 +13328,20 @@ button.k-ring-sq > .k-num {
     transparent 2px 5px
   );
 }
+/* the pausa's number upright, as the rail's times (VIS-60): never wider than its block
+   (Q-426 (a); it was 20–23 px on a block of 15) */
 .k-liveserie .gap > b {
   position: absolute;
   bottom: 3px;
   left: 50%;
-  transform: translateX(-50%);
-  font-size: var(--fs-b3);
+  transform: translateX(-50%) rotate(180deg);
+  writing-mode: vertical-rl;
+  font-size: var(--fs-b4);
   font-weight: 400;
   white-space: nowrap;
   line-height: 1;
   text-align: center;
-  color: var(--muted);
+  color: var(--ink);
 }
 .k-liveserie .bar {
   position: relative;
@@ -13358,18 +13361,11 @@ button.k-ring-sq > .k-num {
   position: absolute;
   right: 0;
   bottom: 0;
-  left: 22%;
+  left: 0;
   height: var(--h);
   /* its load written over it: 20 px kept above the tallest */
   max-height: calc(100% - 20px);
   border-radius: 5px;
-}
-.k-liveserie .bar > i.last {
-  right: auto;
-  left: 0;
-  width: 18%;
-  border-radius: var(--r-mark);
-  background: color-mix(in srgb, var(--ink) 28%, transparent);
 }
 .k-liveserie .bar > i.done,
 .k-livekeys3 .m.done {
@@ -13453,6 +13449,61 @@ button.k-ring-sq > .k-num {
   bottom: 3px;
   font-style: italic;
 }
+/* the last time, a section at the foot of each bar and each pausa with its own number, today's
+   above it (Q-426 (a), his W-129 (29): «una sezione dentro quella attuale… sia per le singole
+   rep che per le singole pause») */
+.k-liveserie .bar > i > u.was,
+.k-liveserie .gap > u.was,
+.k-livekeys3 .m.last {
+  background: color-mix(in srgb, var(--paper) 50%, transparent);
+}
+.k-liveserie .bar > i > u.was {
+  bottom: 0;
+  z-index: 1;
+  height: 14px;
+  border-radius: 0 0 5px 5px;
+  font-size: var(--fs-b4);
+  font-style: normal;
+  line-height: 14px;
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
+}
+.k-liveserie .gap > u.was {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 3px 0;
+  border-radius: 0 0 3px 3px;
+  transform: rotate(180deg);
+  writing-mode: vertical-rl;
+  font-size: var(--fs-b4);
+  line-height: 1;
+  text-decoration: none;
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
+}
+/* today's numbers stand over the sections, in every bar of a chart that has one */
+.k-liveserie:has(u.was) .bar > i > u:not(.was),
+.k-liveserie:has(u.was) .bar > i.halves > s > u {
+  bottom: 16px;
+}
+.k-liveserie:has(u.was) .gap > b {
+  bottom: 29px;
+}
+/* the last time's load, only where it was another: a thin line at its height */
+.k-liveserie .bar > i.moved::after {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--ln) / var(--hn) * 100% - 1px);
+  left: 0;
+  height: 2px;
+  background: color-mix(in srgb, var(--paper) 60%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 55%, transparent);
+  content: "";
+}
 /* the legend: three tiles, each its mark and its word */
 .k-livekeys3 {
   display: grid;
@@ -13494,8 +13545,13 @@ button.k-ring-sq > .k-num {
 .k-livekeys3 .m.done + .m.done {
   margin-left: -4px;
 }
+/* «l'ultima volta»: a bar with its section at the foot */
 .k-livekeys3 .m.last {
-  background: color-mix(in srgb, var(--ink) 28%, transparent);
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--paper) 75%, var(--muted)) 5px,
+    color-mix(in srgb, var(--ink) 40%, transparent) 5px
+  );
 }
 /* the foot: each tile one line — round − / + at its ends, icon · number · word in the middle */
 .k-livesteps {

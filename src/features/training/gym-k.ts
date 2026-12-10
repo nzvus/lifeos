@@ -56,6 +56,9 @@ const size = (s: CubeSet | undefined) => {
 const tons = (xs: readonly CubeSet[]) =>
   xs.reduce((a, x) => a + (x.warmup || x.planned ? 0 : x.work), 0) / 1000;
 
+/** A pausa as written on its block: minutes to a tenth («1,5′»). */
+const mins = (s: number) => F.n(Math.round(s / 6) / 10, 1) + W.minutes;
+
 type Part = CubeData["parts"][number];
 
 /** A part's columns as the cube draws them (PAT-106): its sets (done, or warm-ups to do),
@@ -65,11 +68,19 @@ export function columns(p: Part) {
     .slice(p.sets.length)
     .filter((x) => !x.warmup && x.work > 0)
     .map((x) => ({ ...x, planned: true }));
-  return [...p.sets, ...extra].map((s, i) => ({
-    s,
-    plan: i < p.sets.length ? p.plan[i] : s,
-    last: p.last[i]?.work || p.last[i]?.load ? p.last[i] : undefined,
-  }));
+  // the last time beside a column of its own kind (W-129 (26)): a warm-up against a warm-up,
+  // a working serie against that working serie — by place alone, one more warm-up today
+  // moved every mark a column
+  const lastWarm = p.last.filter((x) => x.warmup);
+  const lastWork = p.last.filter((x) => !x.warmup);
+  return [...p.sets, ...extra].map((s, i) => {
+    const last = s.warmup ? lastWarm.shift() : lastWork.shift();
+    return {
+      s,
+      plan: i < p.sets.length ? p.plan[i] : s,
+      last: last?.work || last?.load ? last : undefined,
+    };
+  });
 }
 
 /** The marks of an esercizio's chip: a warm-up small, a done serie in its judged colour. */
@@ -159,6 +170,8 @@ export function serieBars(
       ...(halves ? { halves } : {}),
       size: size(s) / top,
       ...(last ? { last: size(last) / top } : {}),
+      // the last time's own number, for a section inside the bar (W-129 (29))
+      ...(last?.reps != null ? { was: String(last.reps) } : {}),
       done,
       ...(j ? { judged: j } : {}),
       ...(s.warmup ? { warmup: true } : {}),
@@ -166,7 +179,10 @@ export function serieBars(
         ? {
             gap: {
               size: Math.min(gapS / gapTop, 1),
-              shown: F.n(Math.round(gapS / 6) / 10, 1) + W.minutes,
+              shown: mins(gapS),
+              ...(last?.restS != null && i > 0
+                ? { last: Math.min(last.restS / gapTop, 1), was: mins(last.restS) }
+                : {}),
               done: r !== null,
               ...(r !== null ? { judged: restJudged(r, planRest(i)) } : {}),
             },
