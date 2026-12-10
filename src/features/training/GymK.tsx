@@ -4,16 +4,19 @@
  * `FK2`, `FK4`): the head, the card with its two views, the foot's tiles — composed from the kit,
  * read from the live cube. Gym.tsx keeps the clock and the taps; split from it.
  */
+import type { ComponentProps } from "react";
 import {
   AddTile,
   F,
   LiveCard,
   LiveHead,
+  LiveSteps,
   LiveStrip,
   ShutBox,
   type BoxEntry,
   type CubeData,
   type DockStepTile,
+  type Fact,
   type LiveCardData,
   type LivePart,
   type LiveStep,
@@ -21,6 +24,7 @@ import {
 import { add } from "@/i18n/add";
 import { training } from "@/i18n/training";
 import { trendData } from "./exercise-trend";
+import { liveAdvice } from "./gym-control";
 import { serieBars, sessionView } from "./gym-k";
 import type { GymExercise } from "./gym-types";
 
@@ -194,6 +198,36 @@ export function footSteps(
       return about ? { ...t, about } : t;
     })
     .concat(asked);
+}
+
+/** The foot with the one advice of now above its key (Q-433 (b), W-129 (30)): `liveAdvice`, with
+ * its «?» to «Come valutiamo». */
+export function GymFoot({
+  now,
+  ...foot
+}: Omit<ComponentProps<typeof LiveSteps>, "advice"> & {
+  now: {
+    session: { before: Fact[]; toAdd: string[]; entry: BoxEntry };
+    exercises: readonly { done: readonly unknown[] }[];
+    /** The clock's phase: none while a serie or its setup runs. */
+    phase: string;
+  };
+}) {
+  const score = now.session.entry.score;
+  const told = liveAdvice({
+    running: now.phase === "set" || now.phase === "setup",
+    fresh: now.exercises.every((e) => e.done.length === 0),
+    before: now.session.before,
+    parts: score?.parts ?? null,
+    toAdd: now.session.toAdd,
+  });
+  const how = score?.how;
+  return (
+    <LiveSteps
+      {...foot}
+      advice={told && { ...told, ...(how ? { why: { href: how, label: W.how } } : {}) }}
+    />
+  );
 }
 
 /** The «+» and «Cambia» (W-117): the app's one add (`AddTile`, PAT-109) — as Oggi's and the

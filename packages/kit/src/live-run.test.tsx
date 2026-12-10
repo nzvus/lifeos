@@ -212,6 +212,29 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
     expect(html).toContain("k-livekeyrow");
   });
 
+  it("the advice of now (Q-433 (b), W-129 (30)): one explained tile above the key, its «?»; none given, none drawn", () => {
+    const foot = (advice?: {
+      title: string;
+      text: string;
+      why: { href: string; label: string };
+    }) =>
+      renderToStaticMarkup(
+        <LiveSteps label="serie 3 di 3" steps={[]} {...(advice ? { advice } : {})}>
+          <button type="button">Serie 3</button>
+        </LiveSteps>,
+      );
+    const html = foot({
+      title: "recuperi −11",
+      text: "tieni le pause vicine a quelle previste",
+      why: { href: "/come", label: "Come valutiamo" },
+    });
+    expect(html).toContain("k-liveadvice");
+    expect(html).toContain("k-infotile explain");
+    expect(html).toContain('href="/come"');
+    expect(html.indexOf("k-liveadvice")).toBeLessThan(html.indexOf("k-livekeyrow"));
+    expect(foot()).not.toContain("k-liveadvice");
+  });
+
   it("the second view in tiles: a range row with today's planned after it; a pair tile per thing", () => {
     const rows = renderToStaticMarkup(
       <BandRows

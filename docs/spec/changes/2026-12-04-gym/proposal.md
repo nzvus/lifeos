@@ -578,3 +578,57 @@ only «dal vivo» changed (390, 320).
 (a) said («reaches it»); a stricter «beats it» is one line (`>=` in `serieBars`); (2) «his best» is 120 days, not
 ever; (3) the two fixes' look — shown on the build's page, his «yc» the same day; (4) his phone; a real sessione with the
 forecast. **Still open of W-129 (30):** the advice back on the live screen.
+
+## Round 18 — the advice back on the live screen, drawn and built (W-129 (30), Q-433), 10 Dec
+**His word:** «yc go on» with no question open — the order's next step (handoff «READ FIRST»).
+**Step: open** (where an advice stands is a look no ID settles). **Reading list, read:** BACKLOG W-129 whole,
+W-54, W-34, W-161; this proposal Round 16, 17; `product.md`, `model.md`, `patterns.md`, `visual.md`,
+`domains/training.md`, design.md, the delta, whole; `Gym.tsx` at 325287a1 (2 Dec) against today's, `GymDone.tsx`,
+`FinishSheet.tsx`, `gym-control.ts` `lowestAdvice`, `present.ts` `contextFacts` · `restSourceText`, kit `LiveRun.tsx`
+`LiveHead` · `LiveSteps`, `InfoTile.tsx`, `About.tsx`; memory options-as-css-over-real-markup,
+combined-looks-not-split-questions.
+**Lines it rests on:** his 7 Dec «Non vengono piu dati consigli e autoconpletamenti dato il contesto live della
+sessione, tipo durata delle pause o volume e numero delle rep ecc / O esercizi da aggiungere...»; PAT-63 «Under the
+voto's row, one tile: the criterion that lost most points and what to do about it, with «?» small at its end»
+(Q-121 (a)); MOD-52 «Never more than one per box»; TR-26 «One line «Prima: …» beside, no number changed»; TR-34
+«only in the summary and the scheda, never during sets» and round 3's «the week's «da aggiungere» only once the
+session is over» — the two lines his 7 Dec words change; PAT-63 round K «a tap on the number opens its «cos'è»
+(PAT-112, the kit `AboutTile`) under the tiles».
+**What he does** (his (15), (30)): in a pausa he looks for what to do next and how it is going. The numbers fill
+themselves already (the reps' forecast, Q-429 (a); the pausa's own length, TR-10); what left the live screen on 5 Dec
+is the one sentence. So the round asks only **where the one advice stands**; its content is the 2 Dec rule
+(`lowestAdvice`), with «prima» before the first serie.
+**Measured first** (local gym, his 10 Dec export, the test Push, 360 × 649, `LIFEOS/review/2026-12-10/round18/now.mjs`,
+`open.mjs`): head 44, chips 44, card 321 (bars 165), foot 206 — no free row; the open voto 310 px (fan 150 + rows),
+the card under it 12 px.
+**Options** (one tile, the «cos'è» tile's look — kit `InfoTile` `explain`; hidden markup in three places, `options.css`
+`html[data-r18]`): (a) under the open voto; (b) above the key, in the «cos'è» tile's place, gone while a serie runs
+(Claude's pick: the only one in view without a tap, in a place and a look he approved); (c) at the top of the card's
+second view. **Q-433.**
+**His word, 10 Dec** (on the round's page, verbatim, whole): «yc, fix the weaknesses» → **Q-433 (b)**.
+**Step: decided.** **Places:** kit `LiveSteps` in the live gym, the gallery «dal vivo». Removes: nothing (the drafts of
+(a) and (c) taken out). Keeps: every tile, the key, the «cos'è» tile (it takes the advice's place while open).
+**Built:** `gym-control.ts` `liveAdvice` (before the first serie «prima»: what was logged before, the low ones first;
+then the voto's lowest criterion and what to do, or «da aggiungere»; none while a serie or its setup runs); kit
+`LiveSteps` `advice` (`.k-liveadvice`, the explained tile, its «?» to «Come valutiamo»); `Gym.tsx`. Tests cite Q-433,
+W-129 (30), MOD-52, TR-34.
+**The weak points, fixed:** (1) the bars lose 55 px while it shows (165 → 110) — no tile when there is nothing to
+say (nothing lost, nothing to add: the old «niente perso finora» is not drawn live), so the bars give room only to
+an advice; (2) the open voto left the card 12 px — the fan is 46 px in the gym (round K's «opens it below, small
+(skyline 46 px)», lost when the voto got its fan), the advice leaves while the voto is open, and the card keeps
+109 px, the bars whole (97); (5) the states not seen — a sessione just started (a second local test sessione, Pull):
+«prima · sonno 6 h 30 · kcal nelle 24 h 2.170 · carbo nelle 3 h 22,2 g · creatina ≈ 100 %», cut at its end at 360
+and 320 (a tap shows it whole, 65 px); there the foot has four rows and the time chart was cut by the card — with a
+fourth row and the advice the chart leaves (bars 162, whole). (3) was (c)'s. (4) TR-34 changed by his later words
+(delta).
+**Against the round's photo** (`round18/approved/` · `round18/build/`, PIL, pixels over 4): b at 360, b at 320, b with
+a «cos'è» open — 0 pixels off. **Measured** (`build/build.mjs`, `prima2.mjs`, 360 and 320): the advice's line never
+cut on the test Push; no page scroll; a serie running: no advice, bars 219. `ui-check` 390 and 320: one more target
+under 44 px wide, the tile's «?» (40 × 49) — the explained tile's own, the same in every «cos'è» (W-150's study).
+Gallery photos: only «dal vivo» changed (390, 320).
+**Critic:** (1) «prima» is words in a tile, not the facts' own tiles (`GymDone` draws them as `FactRow`): one advice,
+one look — named for (24), the one look; (2) the voto's «recuperi» still reads ± 30 % of the planned pausa
+(`score.ts`), not TR-63's band (delta TR-50, not built): the advice's words are true to the code; (3) the fan at
+46 px is small — its rows under it say every criterion; undo: one rule in kit.css (`.k-livevotoopen .k-voto-fan`);
+(4) **not seen:** «da aggiungere» on the screen (tests only), his phone, the line rolling (the photos run with
+reduced motion). **Still open of W-129:** (27)'s sign, (24).

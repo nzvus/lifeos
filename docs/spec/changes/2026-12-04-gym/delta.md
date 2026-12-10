@@ -229,3 +229,13 @@
   pausa (its minutes), today's number above it; a thin line across a bar only where the last time's load was
   another. A pausa's number stands upright, never wider than its block. — Built 10 Dec: kit `LiveSerie`
   (`LiveBar.was`, `gap.last`, `gap.was`), kit.css; `gym-k.ts` `serieBars` (tests cite PAT-63, Q-426).
+- **PAT-63, the advice of now, 10 Dec** [Q-433 (b), his «yc, fix the weaknesses»; W-129 (30); MOD-52, TR-26]: changes
+  PAT-63's «Under the voto's row, one tile». WHEN no serie runs and there is something to say THEN one explained tile
+  stands above the key, in the «cos'è» tile's place (an open «cos'è» takes it; the open voto hides it): before the
+  sessione's first serie «prima» with what was logged before it, the low ones first; then the criterion that lost
+  most points and what to do, its «?» to «Come valutiamo»; nothing lost: «da aggiungere» when a muscle is short.
+  The open voto's fan is 46 px in the gym, so the card under it keeps its serie. — Built 10 Dec: `gym-control.ts`
+  `liveAdvice`, kit `LiveSteps` `advice` (tests cite Q-433, W-129 (30)).
+- **TR-34, 10 Dec** [his 7 Dec «O esercizi da aggiungere...», W-129 (30), over «never during sets» and round 3's
+  «only once the session is over»]: «da aggiungere» is also said live, as the advice of now, between serie and only
+  when the voto has lost nothing; never while a serie runs.

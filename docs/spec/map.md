@@ -195,7 +195,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `LiveChips` | 2 | app/(app)/kit/live-run-sample.tsx, features/training/Gym.tsx |
 | `LiveFoot` | 2 | app/(app)/kit/live-sample.tsx, features/training/GymDone.tsx |
 | `LiveHead` | 2 | app/(app)/kit/live-run-sample.tsx, features/training/GymK.tsx |
-| `LiveSteps` | 2 | app/(app)/kit/live-run-sample.tsx, features/training/Gym.tsx |
+| `LiveSteps` | 2 | app/(app)/kit/live-run-sample.tsx, features/training/GymK.tsx |
 | `MacroRings` | 2 | app/(app)/kit/andamento-sample.tsx, app/(app)/kit/rings-sample.tsx |
 | `MergeSheet` | 2 | features/gallery/Pieces.tsx, features/objects/use-object-verbs.tsx |
 | `ObjectPage` | 2 | features/gallery/ObjectDemo.tsx, features/objects/ObjectView.tsx |

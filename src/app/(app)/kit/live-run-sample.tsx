@@ -302,6 +302,11 @@ export function LiveRunSample() {
           },
           { key: "setup", label: "in posizione", shown: "5 s", icon: "body-scan" },
         ]}
+        advice={{
+          title: "recuperi −11",
+          text: "tieni le pause vicine a quelle previste",
+          why: { href: "#dal-vivo", label: "Come valutiamo" },
+        }}
       >
         <ClockKey label="Serie 3" clock="+0:12" onClick={none} />
       </LiveSteps>
