@@ -92,7 +92,7 @@ reused piece without one of its marks (D3, D6, D8), a number passed through with
 
 ## 5. What goes where
 
-- **Fixed in this run, no question** (Q-424 (a): defects of approved pieces): D1, D4, D5, D7, D8.
+- **Fixed in this run, no question** (Q-424 (a): defects of approved pieces): D1, D4, D5, D7, D8. **Built 10–11 Dec, all five** (#517; each in W-153 or W-149 of BACKLOG).
 - **His pick first:** D9 → Q-436 · D6 → Q-437 · D10 → Q-438 · D2 with D3 → Q-439 (BACKLOG «Needs
   your answer»).
 - **Already in a session:** D11 → W-42 · D12 → W-102 · D13, D14 → with the next round on those boxes.

@@ -12,7 +12,7 @@
  * are the caller's. Extracted from `AddTile` (head, type chips, results), the Elenco's head
  * (`ListHead`) and `SortChips` (MOD-66 slice 4); no caller swapped yet (stop B first).
  */
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { collect, firstWay, type CollectionRow, type Way } from "./collection";
 import { InfoTile } from "./InfoTile";
 import { List } from "./List";
@@ -129,6 +129,13 @@ export function Collection<T extends CollectionItem>({
     chips: preset.chips ?? [],
   }));
   const pick = picked ?? own;
+  // chips that come after the band is drawn (rows read on open) enter at its head: the browser
+  // keeps the key it had snapped in place, so the band opened scrolled past them (audit D4)
+  const bandRef = useRef<HTMLDivElement>(null);
+  const chipKeys = chips.map((c) => c.key).join(" ");
+  useEffect(() => {
+    if (bandRef.current) bandRef.current.scrollLeft = 0;
+  }, [chipKeys]);
   const set = (p: CollectionPick) => {
     setOwn(p);
     onPicked?.(p);
@@ -157,7 +164,12 @@ export function Collection<T extends CollectionItem>({
         />
       )}
       {(chips.length > 0 || keys.length > 0) && (
-        <div className="k-hrow k-sortband" role="group" aria-label={WORDS.sortBy}>
+        <div
+          ref={bandRef}
+          className="k-hrow k-sortband"
+          role="group"
+          aria-label={WORDS.sortBy}
+        >
           {chips.map((c) => {
             const on = pick.chips.includes(c.key);
             return (

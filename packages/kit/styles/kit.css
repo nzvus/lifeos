@@ -7458,11 +7458,17 @@ button.k-kname::after {
   text-align: center;
   font-size: var(--fs-b2);
 }
+/* the window's ground is not a tile's: its rows are tiles (the ingredients table's cells), and on
+   a tile's ground only the lines between them showed (his 8 Dec, W-153 (3); audit D4) — the
+   box's ground, an edge of its family saying where the window ends */
 .k-box.bands .k-findwin {
-  padding: var(--gap);
+  padding: 0;
   border: 0;
   border-radius: 8px;
-  background: var(--tile);
+  background: transparent;
+  /* drawn in the box's gap, taking no room: the window's tiles stay on the box's columns */
+  outline: 1px solid color-mix(in srgb, var(--fam) 35%, var(--hairline));
+  outline-offset: 1px;
 }
 
 /* ---------- §180: his pick B for the title (its tile darker, bold); the shut row's voto over its
