@@ -492,3 +492,26 @@ Read: BACKLOG W-139; §15; PAT-106, PAT-63, PAT-108, PAT-15, MOD-62, TR-30, TR-3
   coverage with planned foods) is a delta at that study, not before. Nothing built on the card
   until his word on the study (memory usability-study-before-a-screen). Order: session 6's next
   step, unchanged.
+
+## 18. W-164: «Ripeti nel Piano» goes (his inbox, 11 Dec)
+**His words (inbox, 11 Dec, from archlinux, with a photo of Oggi — a «Pesata» and a tragitto
+«Casa – Lidl», each with a row «Ripeti nel Piano» under its tiles:
+`~/Syncthing/Inbox/photos/lifeos-2026-12-11-1.png`; verbatim, whole):** «non vedi che "ripeti nel piano" è una cosa deprecata? non l'abbiamo nemmeno fatto ancora il piano. elimina questi tasti. tanto anche se implementeremo funzionalità simili non sarà sicuramente così»
+**Read as (Claude):** the key «Ripeti nel Piano» leaves every place it is drawn, now; whatever
+the Piano's redo brings will not look like it.
+**Placed:** session 6 (this change: the row is a keys row of a voce's box, which PAT-15 already
+forbids — «A box's size never depends on its state: no keys row»); it was session 10's «Ripeti
+nel Piano (Q-401, left as it is by him until then)».
+**Supersedes:** Q-401's park of 5 Dec («per ora lascio, al massimo dopo lo togliamo») — his
+later words on the same thing win. PL-44 («Ripeti on any logged voce opens a new blocco») and
+ACT-38 go with it; the Piano's redo (session 10, W-32) starts without them.
+**Checked in the code (11 Dec):** three doors draw it — a fatto voce edited in place on Oggi
+(`features/day/entry-acts.ts` `entryActs`: his photo's two), the old voce sheet
+(`features/day/EntrySheet.tsx` `repeatHref`), the old composer page of a logged pasto
+(`features/food/Composer.tsx` `repeatHref`, from `app/(app)/voce/[id]/page.tsx`); all lead to
+`/oggi/blocco/nuovo?voce=<id>` or `/aggiungi/pasto?da=<id>`. What he gives up, named: making a
+blocco of the Piano from a logged voce in one tap; a blocco is still made from the Piano's own
+page. **To do (decided: his words):** the three doors removed, with the `?voce=` seed
+(`blocks.ts`, `block-forms.tsx`, `block-actions.ts`) if no other door reaches it — counted
+before it is deleted (memory delete-needs-coverage-count); PL-44 and ACT-38 removed in the delta.
+
