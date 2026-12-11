@@ -68,7 +68,8 @@
   more can be on, and the row comes back; each one on is a locked tile, on a riga too; a cibo
   bought raw shows a dashed lock there only; a stato held is off for that cibo (dimmed there, not
   offered on a riga); a cibo with no gruppo shows «Senza gruppo». **Today:** the cibo's box built
-  (kit `StatoTiles` `chips`, `stati-row.ts` `statiTiles` `edit`); the pasto and the day as before.
+  (kit `StatoTiles` `chips`, `stati-row.ts` `statiTiles` `edit`); the pasto drawn, not approved
+  (Q-458: a riga offers the cotture alone, all in view; `RICETTA`, `only`); the day as before.
 - **FD-96** (domains/food.md; Z2) also gains, by Q-456 (a): **what a cibo is when bought is a
   list** of secco · surgelato · già cotto (none = raw), his own over its name's; the chain starts
   from the cooked one first, then frozen, then dry. A stato can be off for one cibo. A yield typed

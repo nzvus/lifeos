@@ -388,3 +388,44 @@ Plan's head: **open** (a look). Reading list: the two studies above (their lists
   first lock open and its «cos'è» — one line, cut at «È come lo…» at 360: its second tap shows it
   whole (Q-319). The other printed findings (2 looks in a row, column off, k-variant) are on main.
 
+## The stati by place, place 2: the pasto's box (11 Dec; Q-456 (a)) → Q-458
+Plan's head: **open** (a look). **Reading list (searched, read):** this proposal whole; BACKLOG
+W-167, W-166, W-141, W-102, W-159, Q-383, Q-456; `stati-row.ts` whole, `MealIngredients.tsx` whole,
+`preset.ts`, `states.ts` `offered`, `allowed`, `presetStati`; design.md; his 10 Dec export.
+- **The lines it rests on:** Q-456 (a) «the pasto (the ricetta), in the Elenco: how each ingredient
+  is cooked is set here once… a riga shows only the cotture»; his W-167 «nella composizione dei
+  pasti, che in realtà in futuro saranno ricette… sarà diverso»; Q-452 (a)'s fold («nine squares do
+  not fit a riga's row») and its critic (1) «changing a cottura is two taps»; Q-410 (a) (a riga's
+  preset, `defaults.stati`).
+- **Counted on his 10 Dec export** (`catalog_parts.defaults.stati`): 11 of 308 righe hold a preset
+  — 7 a cottura alone (Ragù (2) × 3, Dolce Avena × 2, Frittata, Gnocchi's Cipolla), **4 with a
+  keeping or a warming** (Patate in Purè and in Purè (2), Gnocchi di patate: «Lessato · In frigo ·
+  Scaldato»; Tonno in Gnocchi al tonno: «Scaldato»). He set them himself: the dishes he cooks
+  once and eats warmed.
+- **Seen before** (`round4/1b-before-saved-360.png`): Carote in «Ragù (2)» — «Lessato» on, then
+  «In frigo · In freezer» offered: two kinds on one row.
+- **Built for the photos** (`stati-row.ts` `RICETTA`, `statiTiles` `only`; `MealIngredients.tsx`):
+  a saved pasto's riga offers the parte edibile and the cotture only; a keeping or a warming saved
+  before **stays, lit**, a tap takes it off and it is not offered there again (his data is not
+  rewritten: no migration); a pasto put on a day still starts each riga as its preset says.
+  **Two looks on the one row:** A — the fold of Q-452 (a), as on a day: the cottura on fills the
+  row, changing it is two taps; **B (the pick, the code)** — no fold in a ricetta: with keeping
+  gone six cotture fit (254 px in 254 at 320, 294 in 294 at 360), every cottura stays in view and
+  one tap changes it. No new piece, no new style: the stato tile as approved.
+- **Seen** (`LIFEOS/review/2026-12-11/stati-2/round4/index.html`, `round.mjs <w> <before|after|b>`,
+  measures in `round-b-360.txt`, `round-b-320.txt`, `round-after-360.txt`; local copy of his 10 Dec
+  export): Carote in «Ragù (2)» — as saved, «In umido» tapped (saved, the «cos'è» under it), put
+  back to «Lessato»; Patate in «Purè (2)» — five cotture, «In frigo» and «Scaldato» lit, no «In
+  freezer»; Tonno in «Gnocchi al tonno» — the lock, «Scaldato» lit. **Not seen:** his phone; a
+  frozen cibo with a parte edibile in a pasto (eight squares: 8 × 28 + 7 × 4 = 252 in 254 at rest,
+  not measured on the screen — none on his data).
+- **Critic** (design.md 6): (1) the cost of Q-456 (a) on his own habits — his purè and gnocchi are
+  always kept and warmed, and a new such pasto can no longer hold that: he taps it on the day →
+  option (c) of Q-458 keeps it in the ricetta; place 3 (the day) is drawn next and decides how
+  much that costs (one tap for the portion, or one per riga); (2) a keeping taken off by mistake
+  in a pasto cannot be put back there — named in Q-458; the day sets it; (3) look B: one row, two
+  behaviours (a day folds, a ricetta does not) — the reason is the width, said in the code; (4) the
+  cottura on is an icon square with no name until tapped (the kit's rule past three tiles): its
+  drawing is in the riga's second line too; (5) a genitore's riga still opens no row (by design,
+  W-159's study). The page findings the photos print (`.k-stato` 28 against 32, «gaps 1/4», «column
+  off 10 px») are on main too.

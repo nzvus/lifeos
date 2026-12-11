@@ -86,6 +86,12 @@ export type StatiEdit = {
   off?: (key: string, off: boolean) => void;
 };
 
+/**
+ * What a saved pasto's riga offers (Q-456 (a): each kind of stato has one home): how it is made,
+ * the ricetta's own — the parte edibile and the cottura; keeping and warming are a day's.
+ */
+export const RICETTA: readonly StateGroup[] = ["preparazione", "cottura"];
+
 /** The start tile's key among a row's tiles: never a riga's stato, never saved. */
 const START_KEY = "start";
 
@@ -136,6 +142,11 @@ export function statiTiles(
    */
   lens = false,
   edit?: StatiEdit,
+  /**
+   * The groups this place offers to pick (Q-456 (a)); none: every group. One of another group
+   * already on stays, lit, and a tap takes it off — it is not offered again here.
+   */
+  only?: readonly StateGroup[],
 ) {
   const w = food.meal.ingredients.stati;
   // only what the pick allows (no conservazione before a cottura: W-86's rule), and what is on
@@ -146,7 +157,10 @@ export function statiTiles(
   const cooked = on.some(
     (k) => groupOf(k) !== undefined && groupOf(k) !== "preparazione",
   );
-  const folded = (o: Option) => o.group === "cottura" && cooked && !on.includes(o.key);
+  // a place that offers the cotture alone (a ricetta) folds nothing: six squares fit a riga's
+  // row at 320 (254 in 254), and one tap changes the cottura
+  const folded = (o: Option) =>
+    !only && o.group === "cottura" && cooked && !on.includes(o.key);
   const shown = lens
     ? st.options.filter(
         (o) =>
@@ -158,7 +172,10 @@ export function statiTiles(
         (o) =>
           on.includes(o.key) ||
           // not one he turned off for this cibo, in the Elenco (W-141 M3)
-          (!o.hidden && !folded(o) && offered(on, o, st.options, st.start)),
+          (!o.hidden &&
+            !folded(o) &&
+            (!only || only.includes(o.group)) &&
+            offered(on, o, st.options, st.start)),
       );
   const bought = st.bought ?? (st.start === "crudo" ? [] : [st.start as Bought]);
   // held, a lock opens what the cibo can be when bought as chips in the row, in place (his
@@ -291,9 +308,10 @@ export function useStatiRows() {
     st: StatiOf,
     saved: readonly string[] | undefined,
     save: (on: readonly string[], said: string) => Promise<string | null>,
+    only?: readonly StateGroup[],
   ) => {
     const was = stati[lineId] ?? saved ?? st.on ?? [];
-    return statiTiles(name, st, was, (on) => {
+    const set = (on: readonly string[]) => {
       setStati((all) => ({ ...all, [lineId]: on }));
       const w = food.meal.ingredients.stati;
       const said =
@@ -309,7 +327,8 @@ export function useStatiRows() {
       void save(on, said).then((refused) => {
         if (refused !== null) setStati((all) => ({ ...all, [lineId]: was }));
       });
-    });
+    };
+    return statiTiles(name, st, was, set, false, undefined, only);
   };
   return row;
 }

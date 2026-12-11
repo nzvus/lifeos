@@ -16,7 +16,7 @@ import {
   marcaSorts,
   type MarcaChoices,
 } from "@/features/box/marca-choice";
-import { useStatiRows, type StatiOf } from "@/features/box/stati-row";
+import { RICETTA, useStatiRows, type StatiOf } from "@/features/box/stati-row";
 import { LineAddRead, type ReadLines } from "@/features/add/LineAdd";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food } from "@/i18n/food";
@@ -224,12 +224,19 @@ export function MealIngredients({
         label: w.brand(l.f.name),
         value,
         options,
-        // its preset stati under the choices, the day's own row: a tap saves it on the pasto's
-        // line with no toast, a second tap undoes it (Q-410 (a), PAT-113)
+        // its preset stati under the choices: a tap saves it on the pasto's line with no toast, a
+        // second tap undoes it (Q-410 (a), PAT-113)
         ...(st && setStati && statiRow
           ? {
-              stati: statiRow(l.f.key, l.f.name, st, l.f.stati, async (on) =>
-                (await setStati(id, l.f.key, on)) ? null : food.brands.gone,
+              // the ricetta's own kind only: how each riga is made (Q-456 (a))
+              stati: statiRow(
+                l.f.key,
+                l.f.name,
+                st,
+                l.f.stati,
+                async (on) =>
+                  (await setStati(id, l.f.key, on)) ? null : food.brands.gone,
+                RICETTA,
               ),
             }
           : {}),

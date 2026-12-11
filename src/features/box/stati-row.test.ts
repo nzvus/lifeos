@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { known, preparazioniFor, STATI, statiFor, touches } from "@/core/food/states";
 import { factorsBy } from "@lifeos/kit";
-import { changesOf, tileTouches, statiTiles, type StatiOf } from "./stati-row";
+import { changesOf, RICETTA, tileTouches, statiTiles, type StatiOf } from "./stati-row";
 
 const lessato = STATI.find((s) => s.key === "lessato")!;
 const opt = (s: typeof lessato, group: string) => ({
@@ -63,6 +63,27 @@ describe("stati row", () => {
       "inUmido",
       "inFrigo",
       "inFreezer",
+      "scaldato",
+    ]);
+    // a saved pasto's riga (Q-456 (a): each kind one home): the cotture only, all in view (no
+    // fold: one tap changes it), no keeping after one; a keeping saved before stays, lit, and
+    // is not offered again once off
+    const ricetta = (on: readonly string[]) =>
+      statiTiles(
+        "Lamponi surgelati",
+        st,
+        on,
+        () => {},
+        false,
+        undefined,
+        RICETTA,
+      ).options.map((o) => o.key);
+    expect(ricetta([])).toEqual(["start", ...cotture]);
+    expect(ricetta(["inUmido"])).toEqual(["start", ...cotture]);
+    expect(ricetta(["inUmido", "inFrigo", "scaldato"])).toEqual([
+      "start",
+      ...cotture,
+      "inFrigo",
       "scaldato",
     ]);
     // the lens: one lit, the same fold
