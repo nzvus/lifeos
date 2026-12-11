@@ -555,6 +555,8 @@ export function FoodPlanBox({
                   digits: 2,
                   label: W.facts.packPrice(k.name),
                   save: (n: number) => onPackPrice(k.id, n),
+                  // its own tile, tapped (Q-437 (a))
+                  own: { none: W.facts.packNoPrice },
                 },
               }
             : {}),

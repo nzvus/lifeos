@@ -7720,6 +7720,33 @@ button.k-kname::after {
 .k-box.bands .k-kinrow.variants > .k-variant {
   box-shadow: inset 3px 0 0 var(--kin);
 }
+/* Q-437 (a) (his W-149 (5) «non riesco a modificare i prezzi per le confezioni»): a confezione's
+   price is its own tile, joined to its size's — the corner of every fact he can change (PAT-13
+   R4), a tap opens its field; the size's tap still picks */
+.k-kinrow.variants > .k-variant.paired {
+  padding-inline: 8px 6px;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.k-kinrow.variants > .k-variantprice {
+  --fam: var(--kin);
+  flex: none;
+  justify-content: center;
+  /* 2 px from its size's tile, whatever the row's gap; a finger's width (PRD-12) */
+  margin-left: calc(2px - var(--kin-gap, 4px));
+  min-width: 44px;
+  padding-inline: 6px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  color: var(--muted);
+}
+.k-kinrow.variants > .k-variantprice.on {
+  color: var(--ink);
+}
+/* the corner top right, as on every fact's tile (a chip's own `::before` starts at its left) */
+.k-kinrow.variants > .k-variantprice::before {
+  left: auto;
+}
 /* a genitore offered (Q-193 (a)): the previsto's look — outlined dashed, no fill (VIS-22) */
 .k-box.bands .k-zones .k-kinrow > .k-kin.offer {
   outline: 1.5px dashed var(--muted);

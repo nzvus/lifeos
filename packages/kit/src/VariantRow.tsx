@@ -38,6 +38,12 @@ export type VariantTile = {
     /** Decimals its field opens with (a price: 2). */
     digits?: number;
     save: (n: number) => Promise<string | null>;
+    /**
+     * The number is its own tile beside the name, with the corner of a fact he can change: a
+     * tap on it opens its field, the name's tap still picks (Q-437 (a), PAT-13 R4; his W-149
+     * (5)). `none`: what the tile says with no number yet. Without it the tile is held.
+     */
+    own?: { none: string };
   };
   /** Its barcode (a confezione's, FD-03): the box's band shows it when this one is picked. */
   code?: string;
@@ -66,6 +72,33 @@ export function VariantChip({
     save: v.onRename ?? (() => Promise.resolve(null)),
     close: () => setEditing(false),
   });
+  if (v.edit?.own)
+    return (
+      <>
+        <button
+          type="button"
+          className={"k-chip k-hchip k-kin k-variant paired" + (on ? " on" : "")}
+          aria-pressed={on}
+          onClick={onPick}
+          {...(v.tint ? { style: { "--kin": v.tint } as CSSProperties } : {})}
+        >
+          <span className="k-kinname">{v.label}</span>
+        </button>
+        <span
+          className={"k-chip k-hchip k-kin k-variantprice k-editable" + (on ? " on" : "")}
+          {...(v.tint ? { style: { "--kin": v.tint } as CSSProperties } : {})}
+        >
+          <MisuraNumber
+            value={v.edit.value}
+            label={v.edit.label}
+            save={v.edit.save}
+            {...(v.edit.digits !== undefined ? { digits: v.edit.digits } : {})}
+            shown={v.meta ?? v.edit.own.none}
+            tap
+          />
+        </span>
+      </>
+    );
   if (editing && v.edit)
     return (
       <MisuraNumber {...v.edit} shown={null} open onDone={() => setEditing(false)} />
