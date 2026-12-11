@@ -11246,6 +11246,30 @@ body > .k-page {
   gap: 3px;
   border: 0;
 }
+/* a criterion asked (PAT-13 «an open piece», Q-470 (V)): the names and the points become one
+   grid of rows (each cell's `order`), its «cos'è» a row of it right under its criterion, framed
+   in the criterion's colour; the body grows by it and the view keys fill the height (W-169) */
+.k-voto.open .k-kcols.asked > .k-kcells,
+.k-voto.open .k-kcols.asked > .k-knums {
+  display: contents;
+}
+.k-voto-ask {
+  position: relative;
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.k-voto-ask > .k-infotile {
+  margin: 0;
+}
+/* the frame over the whole tile, its «?» key too */
+.k-voto-ask::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 var(--ring) var(--id);
+  pointer-events: none;
+}
 .k-voto.open .k-kcell,
 .k-voto.open .k-knums > * {
   height: 28px;

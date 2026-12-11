@@ -191,4 +191,21 @@ describe("one grid for every list of measures (VIS-114)", () => {
       /class="k-kcols" role="group" aria-label="criteri"[^]*k-kcells[^]*k-knums/,
     );
   });
+  it("PAT-13 «an open piece», Q-470 (V), W-169: a criterion asked, its «cos'è» a row of the criteria's grid, under its row", () => {
+    const html = renderToStaticMarkup(
+      <Voto data={meal} initialOpen initialPick="limits" />,
+    );
+    // in the grid, after the names and points, placed by its order: its criterion's + 5
+    expect(html).toContain('class="k-kcols asked"');
+    const ask = html.indexOf("k-voto-ask");
+    expect(ask).toBeGreaterThan(html.indexOf("k-knums"));
+    expect(html.slice(ask, ask + 80)).toMatch(/order:\d*5/);
+    // the body ends with the grid: nothing of the voto is drawn after the panel
+    expect(html.indexOf("k-infotile")).toBeGreaterThan(html.indexOf("k-voto-body"));
+    expect(html.slice(html.lastIndexOf("k-infotile"))).not.toContain("k-voto-side");
+    // none asked: two columns as before
+    const shut = renderToStaticMarkup(<Voto data={meal} initialOpen />);
+    expect(shut).not.toContain("k-voto-ask");
+    expect(shut).toContain('class="k-kcols"');
+  });
 });
