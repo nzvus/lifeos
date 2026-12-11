@@ -14,6 +14,7 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
 
+- **Q-451** *(11 Dec; session 3, change `2026-12-11-stati-2` «The build of the three answers»; FD-96 — rule 1, your data; your 6 Dec «io cucino il porridge al microonde, che metto a lessato per convenienza». **Rests on:** your 10 Dec export counted with the app's own `lineEstimates` (`LIFEOS/review/2026-12-11/stati-2/build/export-before.txt`, `export-after.txt`): 39 live righe «Lessato» alone in a ragù or a porridge, 29 Nov – 10 Dec (Carote, Macinato, Cipolla, Fiocchi d'avena, Lamponi); as logged they now count 15.867 mg of potassium over your 51 righe with a stato, as «In umido» 17.982; `kinds.ts` `lineEstimates` opened: a riga keeps its stato as a number, its vitamins and minerals are read on each view)* **Your old righe of ragù and porridge, logged «Lessato».** With the new numbers «Lessato» means drained, so those days now count less potassium and magnesium than you ate. (a) **recommended:** one data script turns «Lessato» into «In umido» on the righe of your pasti cooked in their liquid — the list shown to you first, riga by riga, tried on your export, run by you with «migrate v2» after a dump; Patate and Gnocchi stay «Lessato» · (b) you change them by hand where you care, from now on you pick «In umido» · (c) nothing: the old days stay as they are. Answer «Q-451 a», «Q-451 b» or «Q-451 c» («yc» does not take this one: it is your data). Undo of (a): the dump taken before the run, or the same script backwards (the list is kept).
 
 
 
