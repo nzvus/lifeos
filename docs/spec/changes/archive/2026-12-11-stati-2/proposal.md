@@ -1,6 +1,6 @@
 # Change 2026-12-11-stati-2 — the stati, round 2 (macro session 3)
 
-**Status:** slices 1 and 2 built (the pasto's keeping row gone; D1: an archived genitore is let go, Q-447 (a)); the study done 11 Dec («The study» below); Q-448 (a), Q-449 (a), Q-450 (a) taken by his «yc» and built 11 Dec («The build of the three answers» at the end); screen 1 of the looks approved and built (Q-452 (a)); **screen 2 refused 11 Dec (W-166, W-167); Q-456 (a): each kind one home — place 1, the cibo's box, redrawn → Q-457**; then screen 3 (a pasto's cooked weight). Branch `stati-2`.
+**Status:** **closed 11 Dec** — Q-459 (a), Q-460 (a) by his «yc»; the delta merged into PAT-113, MOD-23, FD-96. Before that: slices 1 and 2 built (the pasto's keeping row gone; D1: an archived genitore is let go, Q-447 (a)); the study done 11 Dec («The study» below); Q-448 (a), Q-449 (a), Q-450 (a) taken by his «yc» and built 11 Dec («The build of the three answers» at the end); screen 1 of the looks approved and built (Q-452 (a)); **screen 2 refused 11 Dec (W-166, W-167); Q-456 (a): each kind one home — place 1, the cibo's box, redrawn → Q-457**; then screen 3 (a pasto's cooked weight). Branch `stati-2`.
 **Zoom:** Z3 (PAT-113: a stato tile's places) now; Z2 (FD-96's model: which cibi take which
 stati, the start as bought, his own stati) with the study.
 **ORCA cells:** none now (a stato is a number of a riga, FD-96; no row of `orca/` names the
@@ -473,3 +473,4 @@ W-167, W-166, W-141, W-102, W-159, Q-383, Q-456; `stati-row.ts` whole, `MealIngr
 - **Pick:** it joins that study — a thing with named amounts, one model (memory rule 01) — and
   screen 3 leaves this change. → Q-459. **M4** (his own stati): with «In umido», every factor typed
   per cibo and a stato off per cibo, no case on his data is left that needs a new named stato → Q-460.
+- **His word (11 Dec, chat):** «yc» → **Q-459 (a)** (the cooked weight joins W-159's study) and **Q-460 (a)** (no stato of his own now); logged in BACKLOG «Done».

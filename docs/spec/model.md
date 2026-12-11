@@ -118,9 +118,13 @@ assunzione is a pasto salvato logged with its dose (FD-64; the `intake_item` fla
   reaches every child. WHEN every food of P is in C at P's quantity × one common k (±2 %, same
   unit) THEN P is a parent of C with k; only the largest such P are kept; a found link is stored
   once as a parent line, the foods unchanged and logged. WHEN a child's food is set under what a
-  stored parent brings, or taken out, or the parent pasto is deleted THEN that parent is let go:
-  its line leaves the child and its foods × k become the child's own, the totals unchanged (his
-  W-28, Q-117 (a), 30 Nov; `core/food/kin.ts` `detachParent`). A voce already logged never
+  stored parent brings, or taken out, or the parent pasto is deleted or archived THEN that parent
+  is let go: its line leaves the child and its foods × k become the child's own, in the parent's
+  place and order, the totals unchanged (his W-28, Q-117 (a), 30 Nov; `core/food/kin.ts`
+  `detachParent`). WHEN a stored parent was archived before this rule THEN it is let go at the
+  first change of one of its righe in the child, in the same write; «Ripristina» brings the pasto
+  back, not the link (Q-447 (a), 11 Dec; `core/catalog/family.ts` `letGo`, `core/food/recipes.ts`
+  `ownLines`; tests `preset.db.test.ts`, `verbs.db.test.ts`). A voce already logged never
   changes (ADR-0007). [his 21 Nov, §157] — Today: letting go built 1 Dec (PR of `w28-detach`);
   the genitori row offering the nearest pasto that still fits (Q-117 (a), second half): WHEN a
   live pasto P that is not kin has every food in C at ratios within ±10 % of each other THEN C's

@@ -21,7 +21,7 @@
    vitamin C a boil takes), its questions. Its table made 11 Dec (`stati-2/table.md`). Done 11 Dec:
    the proposal's «The study», the report and the picture on his 8 Dec (`stati-2/study/`); Q-448,
    Q-449, Q-450 asked.
-4. [ ] The round of the looks the study needs, on real markup: the «nessun dato» tile (M1, Q-416
+4. [x] The round of the looks the study needs, on real markup: the «nessun dato» tile (M1, Q-416
    (a)), the start as bought shown and locked (M2), the yield and a stato on or off per cibo (M3),
    a pasto's cooked weight typed (M8), the new cottura's tile if Q-448 is (a).
    **Screen 1 approved 11 Dec** (Q-452 (a), his «yc»; built, the gallery's samples added) (the stati row: «nessun dato», the locked start, the fold, the ladle):
@@ -43,6 +43,6 @@
    Seen 11 Dec (`LIFEOS/review/2026-12-11/stati-2/build/`): the tile on his ragù's Carote, the tap
    saved and put back; his export before and after, cibo by cibo. The two measure findings on that
    photo (a `.k-stato` 28 px against the gallery's 32, an empty band of 40 px) are on main too.
-5b. [ ] (**11 Dec:** the looks built with their rounds; the three pairs built, `states.test.ts`; M8 → Q-459, M4 → Q-460 — closed by his two answers.) The build of the round's looks (task 4) after his word: «nessun dato» (M1, Q-450 (a)'s
+5b. [x] (**11 Dec:** the looks built with their rounds; the three pairs built, `states.test.ts`; M8 → Q-459, M4 → Q-460 — closed by his two answers.) The build of the round's looks (task 4) after his word: «nessun dato» (M1, Q-450 (a)'s
    other half), the start shown and locked, the yield, a pasto's cooked weight; the pairs Bognár
    has and the app does not offer (uova lessate, patate al vapore, carne al vapore); M4 asked then.
