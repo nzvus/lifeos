@@ -318,11 +318,24 @@ export function offered(
   return allowed([...pick, o], start);
 }
 
-/** The stati a cibo of this gruppo, bought as `start`, may take with some pick: its gruppo has a row and the start fits. */
+/** Keeping and warming are offered to every gruppo (Q-416 (a)); a cottura only where a source has a row. */
+const EVERY_GRUPPO = new Set<StateGroup>(["conservazione", "riscaldamento"]);
+
+/**
+ * The stati a cibo of this gruppo, bought as `start`, may take with some pick: the start fits and
+ * its gruppo has a row — or it is a keeping or a warming, offered to every cooked cibo (Q-416 (a),
+ * Q-450 (a)): with no row it changes nothing, «nessun dato» (`known`), until he types his own.
+ */
 export function statiFor(group: string | null | undefined, start: Start): Stato[] {
   if (!group) return [];
-  return STATI.filter((s) => s.from.includes(start) && group in s.kept);
+  return STATI.filter(
+    (s) => s.from.includes(start) && (group in s.kept || EVERY_GRUPPO.has(s.group)),
+  );
 }
+
+/** Whether a source (or he) has a number for this stato on this gruppo: else «nessun dato». */
+export const known = (s: Stato, group: string): boolean =>
+  s.share !== undefined || group in s.kept;
 
 /** A thing a stato changes: a retained micro, the weight (cooked grams per 100), or every value (the share eaten). */
 export type Touched = Retained | "weight" | "all" | "resistant" | "resistantKept";
@@ -526,7 +539,8 @@ export function withOwn(
   if (!own) return [...stati];
   return stati.map((s) => {
     const o = own[s.key];
-    const row = s.kept[group];
+    // his own on a stato with no source's row (Q-416 (a)): over «keeps everything»
+    const row = s.kept[group] ?? (o ? ALL : undefined);
     if (!o || !row) return s;
     const kept = RETAINED.map((m, i) => o.kept[m] ?? row[i]!) as unknown as Row;
     return {

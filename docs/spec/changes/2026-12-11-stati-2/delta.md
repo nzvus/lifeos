@@ -40,6 +40,12 @@
   (`states.ts` `STATI`, `measuredFor`, `ownOver`; tests `states.test.ts`, `kinds.test.ts`); «nessun
   dato» on a conservazione with no source: not built (the round).
 
+- **PAT-113**, **FD-96** (patterns.md §3, domains/food.md; Z3, Z2) — **drawn, not approved (Q-452; the round's screen 1):** keeping and warming
+  offered to every cooked cibo, «nessun dato» a tile with no fill and a dashed border; the start as
+  bought, when not raw, the row's first tile, locked; the row the chain's next step (the other cotture
+  fold once one is on). Today: built on the draft for the photos (`statiFor`, `known`, `statiTiles`,
+  kit `StatoTiles` `locked` · `nodata`); the spec lines are written at his word.
+
 ## REMOVED
 - `core/food/states-bands.generated.ts` (round 1's USDA-only bands): the bands are in the factors' file.
 - PAT-113's third place, «on a pasto's box the keeping row» (`keepingAll`, `keepingKeys`,

@@ -13013,6 +13013,27 @@ button.k-ring-sq > .k-num {
   width: 20px;
   height: 20px;
 }
+/* the start as bought, the chain's first tile (W-141 M2): on, a small lock in its corner — it is
+   never tapped off; never faint, in a pick too */
+.k-statorow > .k-stato.k-hchip.locked {
+  opacity: 1;
+}
+.k-statolock {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  display: flex;
+  color: var(--muted);
+  pointer-events: none;
+}
+.k-statolock svg {
+  width: 9px;
+  height: 9px;
+}
+/* no source has a number for it (Q-416 (a)): no fill, the border dashed — the kit's «empty» */
+.k-statorow > .k-stato.k-hchip.nodata {
+  border-style: dashed;
+}
 /* a riga's stati on, drawn first in its second line, open or shut (Q-414, his W-148) */
 .k-metadraw {
   display: inline-flex;

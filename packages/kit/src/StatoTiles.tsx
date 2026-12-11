@@ -40,6 +40,10 @@ export type StatoOption = {
   voto?: number;
   /** Not takeable yet (Q-343 (a)): dimmed; a tap shows only its «cos'è», which says what comes first. */
   off?: boolean;
+  /** The start as bought (W-141 M2): on, never tapped off — a tap shows only its «cos'è». */
+  locked?: boolean;
+  /** No source has a number for it on this cibo (Q-416 (a)): no fill; it changes nothing. */
+  nodata?: boolean;
   /** Its «cos'è»: what it is, what it changes on this cibo (a sentence, the app's words), the source. */
   /** `how`: where it is judged, the tile's «?» (W-116). */
   about?: { what: string; touches: string; source?: string; how?: string };
@@ -72,7 +76,15 @@ export function StatoTiles({
   const published = columns ?? !!(part && light?.setFactors);
   // the stato last set by a tap: its «cos'è» shows under the row while it is on
   const [said, setSaid] = useState<string | null>(null);
-  const shown = options.find((o) => o.key === said && (o.off || value.includes(o.key)));
+  const shown = options.find(
+    (o) => o.key === said && (o.off || o.locked || value.includes(o.key)),
+  );
+  const lock = (o: StatoOption) =>
+    o.locked ? (
+      <span className="k-statolock" aria-hidden>
+        <Glyph of={{ ui: "lock" }} size="xs" />
+      </span>
+    ) : null;
   // the names of more than three do not fit a phone's row (320: six tiles in 226 px)
   const squares = options.length > 3;
   return (
@@ -83,7 +95,7 @@ export function StatoTiles({
         aria-label={label}
       >
         {options.map((o) => {
-          const on = value.includes(o.key);
+          const on = o.locked || value.includes(o.key);
           const worst = o.touches.reduce<StatoTouch | null>(
             (w, t) => (!w || t.kept < w.kept ? t : w),
             null,
@@ -95,6 +107,8 @@ export function StatoTiles({
               className={
                 "k-chip k-hchip k-stato" +
                 (on ? " on" : "") +
+                (o.locked ? " locked" : "") +
+                (o.nodata ? " nodata" : "") +
                 (squares && shown?.key === o.key ? " open" : "")
               }
               aria-pressed={on}
@@ -104,7 +118,7 @@ export function StatoTiles({
               aria-disabled={o.off || undefined}
               onClick={() => {
                 // dimmed: its «cos'è» only, a second tap hides it
-                if (o.off) return setSaid(said === o.key ? null : o.key);
+                if (o.off || o.locked) return setSaid(said === o.key ? null : o.key);
                 // a square that is on, not open: the tap opens it, nothing changes (Q-413 (A))
                 if (squares && on && said !== o.key) return setSaid(o.key);
                 setSaid(on ? null : o.key);
@@ -128,6 +142,7 @@ export function StatoTiles({
                 <Glyph of={{ stato: o.drawing }} size="l" />
               </span>
               <span className="k-statoname">{o.label}</span>
+              {lock(o)}
             </button>
           );
         })}

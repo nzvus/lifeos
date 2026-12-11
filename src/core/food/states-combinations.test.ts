@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   allowed,
   applyStati,
+  known,
   offered,
   preparazioniFor,
   RESISTANT_FIELD,
@@ -160,12 +161,13 @@ describe("resistant starch on cooling (§16, Q-328 (a))", () => {
     expect(Number(out.carbs)).toBeCloseTo(17.5 - gain, 4);
   });
 
-  it("the freezer only where measured: rice's gruppo, not potatoes", () => {
-    expect(statiFor("grains_refined", "giàCotto").map((s) => s.key)).toContain(
-      "inFreezer",
-    );
-    expect(statiFor("tubers", "giàCotto").map((s) => s.key)).not.toContain("inFreezer");
-    expect(statiFor("veg", "giàCotto").map((s) => s.key)).not.toContain("inFrigo");
+  it("the freezer has a number only where measured: rice's gruppo, not potatoes (Q-416 (a): offered to all)", () => {
+    const freezer = (g: string) =>
+      statiFor(g, "giàCotto").find((s) => s.key === "inFreezer")!;
+    expect(known(freezer("grains_refined"), "grains_refined")).toBe(true);
+    expect(known(freezer("tubers"), "tubers")).toBe(false);
+    const frigo = statiFor("veg", "giàCotto").find((s) => s.key === "inFrigo")!;
+    expect(known(frigo, "veg")).toBe(false);
   });
 
   it("joins «fibre_resistant» only on a cibo whose fibre has its kinds in grams (W-87)", () => {

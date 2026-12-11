@@ -43,6 +43,8 @@ export type StatiOf = {
     moves?: readonly { field: "carbs" | "fibre" | "kcal"; by: number }[];
     /** The table's rows behind it. */
     source?: string;
+    /** No source has a number for its gruppo: it changes nothing until he types his own (Q-416 (a)). */
+    nodata?: true;
   }[];
   /** The stati on by default (the preparazione: FD-09 applies the share today). */
   on?: readonly StatoKey[];
@@ -65,6 +67,9 @@ const familyOf = (f: Touched) =>
           : "vit";
 
 type Option = StatiOf["options"][number];
+
+/** The start tile's key among a row's tiles: never a riga's stato, never saved. */
+const START_KEY = "start";
 
 /** What a stato changes on this cibo, in words: the share eaten, or each micro, the water, the resistant starch. */
 export function changesOf(o: Option): string {
@@ -115,11 +120,42 @@ export function statiTiles(
 ) {
   const w = food.meal.ingredients.stati;
   // only what the pick allows (no conservazione before a cottura: W-86's rule), and what is on
+  // the row is the chain's next step (the round of 11 Dec: nine squares do not fit a phone's
+  // row): once a cottura, a keeping or a warming is on — in a lens, lit — the other cotture fold
+  // away, and a second tap on it brings them back; keeping and warming show from then on
+  const groupOf = (k: string) => st.options.find((o) => o.key === k)?.group;
+  const cooked = on.some(
+    (k) => groupOf(k) !== undefined && groupOf(k) !== "preparazione",
+  );
+  const folded = (o: Option) => o.group === "cottura" && cooked && !on.includes(o.key);
   const shown = lens
-    ? st.options.filter((o) => o.key !== "parteEdibile")
+    ? st.options.filter(
+        (o) =>
+          o.key !== "parteEdibile" &&
+          !folded(o) &&
+          (o.group === "cottura" || cooked || st.start === "giàCotto"),
+      )
     : st.options.filter(
-        (o) => on.includes(o.key) || offered(on, o, st.options, st.start),
+        (o) => on.includes(o.key) || (!folded(o) && offered(on, o, st.options, st.start)),
       );
+  // the start as bought, when it is not raw: the chain's first tile, on and locked (his W-141, 6
+  // Dec «mettere uno stato surgelato e locarlo»; never «Crudo»: his W-84) — set on the cibo
+  const first: StatoOption[] =
+    st.start === "crudo"
+      ? []
+      : [
+          {
+            key: START_KEY,
+            label: w.starts[st.start],
+            group: "start",
+            drawing: st.start,
+            // nothing is taken from the label's values: the whole tile filled, as every stato's
+            touches: [{ key: "all", family: "all" as const, kept: 100 }],
+            locked: true,
+            ...(st.voto !== undefined ? { voto: st.voto } : {}),
+            about: { how: STATI_HOW, what: w.startWhat[st.start], touches: "" },
+          },
+        ];
   const options: StatoOption[] = shown.map((o) => {
     const drawing = o.key === "parteEdibile" ? (o.refuse ?? "sbucciato") : o.key;
     // the voto it leaves: on, the pick as it is; off, the pick after its tap (stato §22)
@@ -136,17 +172,18 @@ export function statiTiles(
       drawing,
       touches: tileTouches(o),
       ...(voto !== undefined ? { voto } : {}),
+      ...(o.nodata ? { nodata: true } : {}),
       about: {
         how: STATI_HOW,
-        what: w.what[drawing],
-        touches: changesOf(o),
+        what: o.nodata ? w.noData : w.what[drawing],
+        touches: o.nodata ? "" : changesOf(o),
         ...(o.source ? { source: o.source } : {}),
       },
     };
   });
   return {
     label: w.label(name),
-    options,
+    options: [...first, ...options],
     value: on,
     ...(lens ? { lens: true } : {}),
     // one per group: a tap sets it and clears its group's other, a second tap clears it; what

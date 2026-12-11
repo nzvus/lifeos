@@ -166,3 +166,48 @@ browned» — the very row Q-450 rests on.
 **Open after it:** his eye on the ladle and on «In umido» as a word (the round); his 39 righe of
 ragù and porridge are still «Lessato» — he changes them, or asks for a script (his data: his word).
 
+## The looks' round, screen 1: the stati row (11 Dec; task 4) → Q-452
+Plan's head: **open** (a look). **Reading list (searched, read):** this proposal whole; BACKLOG W-141
+whole, Q-416, Q-448…Q-450 under «Done»; `archive/2026-12-04-stato/proposal.md` §3b, §8–§12, §22–§26;
+PAT-108, PAT-112, PAT-113; `states.ts` whole, `stati-row.ts`, kit `StatoTiles`, `day-brands.ts`
+`ciboStati`, kit.css «a riga's stati»; `.claude/rules/design.md`; memory options-as-css-over-real-markup,
+combined-looks-not-split-questions, rule-10, build-against-the-round-photo, usability-study-before-a-screen.
+**The lines it rests on:** his W-84 (4 Dec) «"crudo" non ha senso metterlo, basta non selezionare» and
+«non è simile agli altri… quindi non mi piace» — so never a «Crudo» tile, and a start tile is a tile
+like the others; his W-141 (6 Dec) «mettere uno stato surgelato e locarlo»; Q-416 (a) «the tile says
+"nessun dato" and changes nothing until he types his own factor»; Q-413 (A) and `StatoTiles`: «never a
+row that scrolls»; design.md 2 «one screen at a time» and 3 «open choices that land on one piece are
+one question… unlike things stay one question each» — so the handoff's «whole looks together, one
+question» holds for the row (M1, M2's tile, the ladle), and the weights (M3's yield, M8) and where the
+start and a stato's on/off are set (M2, M3) are the next screen: other pieces.
+**Built for the photos** (uncommitted look = the kit's default; the other look in
+`LIFEOS/review/2026-12-11/stati-2/round/options.css`, `html[data-r18]`):
+- `statiFor`: keeping and warming offered to every gruppo; `known` says whether a source has its row
+  (Q-416 (a), Q-450 (a)'s other half); `withOwn`: his own factor on such a stato stands over «keeps
+  everything»; `ciboStati` drops what no pick reaches and marks `nodata`.
+- `statiTiles`: the start as bought, when not raw, is the first tile (`locked`: on, filled whole, a
+  tap shows only its «cos'è»; never saved, never in the riga's second line); **the row is the chain's
+  next step** — once a cottura, a keeping or a warming is on (in a lens: lit) the other cotture fold
+  away, a second tap on it brings them back. **Why, measured:** a raw vegetable now has 6 cotture + 3:
+  nine squares with one open are 309 px in a riga's 266 (360) and cannot fit 226 (320: 8 × 28 + the
+  open 53 + 32 of gaps = 309).
+- kit `StatoTiles`: `locked` (a 9 px lock in the corner, `Glyph` `ui.lock`), `nodata` (no fill, the
+  border dashed — the kit's «empty»); drawings `surgelato` snowflake, `secco` grain, `giàCotto` cooker
+  (`boards-tools/icons.json`, rebuilt).
+**Seen** (`LIFEOS/review/2026-12-11/stati-2/round/index.html`, `round.mjs <w> <a|b>`, the rows' tiles
+and widths in `round-a-360.txt`, `round-a-320.txt`, `round-b-360.txt`; local copy of his 10 Dec export):
+Lamponi surgelati in the Elenco (Surgelato locked · five cotture; In umido lit → Surgelato · In umido ·
+In frigo · In freezer · Scaldato); Carote in «Purè e Ragù», 30 Nov (as saved: «Lessato · In frigo · In
+freezer», three tiles, so with their names; none on: six cotture; In umido + In frigo); Doppio
+concentrato («Già cotto» locked · In frigo · In freezer · Scaldato). Every row `scroll = client` at 360
+and 320; every pick put back («same pick: true»).
+**Critic** (design.md 6): (1) changing a cottura is two taps, not one (the fold) — no other way fits
+320: in Q-452; (2) «Surgelato» and «In freezer» share the snowflake — kept: the same thing done twice;
+the lock and the dashes tell them apart; (3) a «nessun dato» tile has no fill: PAT-113's gallery
+compare names it («no --kept») — by design; the build adds a `nodata` and a `locked` sample to the
+gallery and to PAT-113; (4) the «cos'è» cut the new texts at «non…» — fixed: the first sentence says it
+(«Nessun dato: non cambia nulla.»); (5) where the start is changed is not drawn (today the name's
+guess: «Doppio concentrato» is «già cotto» by its stem) — the next screen, with a stato off per cibo,
+the yield and a pasto's cooked weight. On main too: a riga's tile is 28 px against the gallery's 32
+(session 12). **Not counted:** how many of his cibi gain a row. **Not seen:** on his phone.
+

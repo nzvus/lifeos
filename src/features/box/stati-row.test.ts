@@ -1,7 +1,7 @@
 // The stati row's words (change 2026-12-04-stato round 3, W-84, Q-325 (a)): one parte edibile named
 // by its refuse, and what each stato changes said in a sentence.
 import { describe, expect, it } from "vitest";
-import { preparazioniFor, STATI, touches } from "@/core/food/states";
+import { known, preparazioniFor, STATI, statiFor, touches } from "@/core/food/states";
 import { factorsBy } from "@lifeos/kit";
 import { changesOf, tileTouches, statiTiles, type StatiOf } from "./stati-row";
 
@@ -39,6 +39,55 @@ describe("stati row", () => {
       drawing: "senzaOsso",
     });
   });
+  it("the row is the chain's next step: the start locked, the other cotture folded, «nessun dato» (PAT-113; W-141 M1, M2; Q-416 (a))", () => {
+    const st: StatiOf = {
+      start: "surgelato",
+      guessed: false,
+      options: [
+        ...statiFor("fruit", "surgelato").map((s) => ({
+          ...opt(s, "fruit"),
+          ...(known(s, "fruit") ? {} : { nodata: true as const }),
+        })),
+      ],
+    };
+    const keys = (on: readonly string[], lens = false) =>
+      statiTiles("Lamponi surgelati", st, on, () => {}, lens).options.map((o) => o.key);
+    const cotture = st.options.filter((o) => o.group === "cottura").map((o) => o.key);
+    // nothing picked: the start first, then every cottura; no keeping before a cottura
+    expect(keys([])).toEqual(["start", ...cotture]);
+    expect(keys([], true)).toEqual(["start", ...cotture]);
+    // a cottura on: the others fold away, keeping joins; warming after a keeping
+    expect(keys(["inUmido"])).toEqual(["start", "inUmido", "inFrigo", "inFreezer"]);
+    expect(keys(["inUmido", "inFrigo"])).toEqual([
+      "start",
+      "inUmido",
+      "inFrigo",
+      "inFreezer",
+      "scaldato",
+    ]);
+    // the lens: one lit, the same fold
+    expect(keys(["inFrigo"], true)).toEqual([
+      "start",
+      "inFrigo",
+      "inFreezer",
+      "scaldato",
+    ]);
+    const t = statiTiles("Lamponi surgelati", st, ["inUmido"], () => {});
+    // the start: on by its lock, filled whole, never among the riga's saved stati
+    expect(t.options[0]).toMatchObject({
+      key: "start",
+      label: "Surgelato",
+      locked: true,
+    });
+    expect(t.value).toEqual(["inUmido"]);
+    const frigo = t.options.find((o) => o.key === "inFrigo")!;
+    expect(frigo.nodata).toBe(true);
+    expect(frigo.about?.what).toMatch(/^Nessun dato/);
+    // a raw cibo has no start tile (his W-84: never «Crudo»)
+    const raw = statiTiles("Lamponi", { ...st, start: "crudo" }, [], () => {});
+    expect(raw.options.map((o) => o.key)).not.toContain("start");
+  });
+
   it("a cibo's own box (Q-336 (a)): each stato alone, one at a time, no parte edibile", () => {
     const st: StatiOf = {
       start: "crudo",

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   allowed,
   applyStati,
+  known,
   measuredFor,
   OWN_FACTOR_FIELDS,
   ownOf,
@@ -32,15 +33,34 @@ describe("the stati (Q-303 (a))", () => {
   });
 
   it("a cottura starts from crudo, secco or surgelato; già cotto takes no cottura", () => {
-    expect(statiFor("legumes", "giàCotto").map((s) => s.key)).toEqual(["scaldato"]);
-    // scaldato is offered with some pick (after a conservazione): `allowed` decides the pick
+    // keeping and warming are offered to every gruppo (Q-416 (a)): `allowed` decides the pick
+    expect(statiFor("legumes", "giàCotto").map((s) => s.key)).toEqual([
+      "inFrigo",
+      "inFreezer",
+      "scaldato",
+    ]);
     expect(statiFor("legumes", "secco").map((s) => s.key)).toEqual([
       "lessato",
       "inUmido",
+      "inFrigo",
+      "inFreezer",
       "scaldato",
     ]);
     expect(statiFor("tubers", "crudo").map((s) => s.key)).toContain("alForno");
     expect(statiFor(null, "crudo")).toEqual([]);
+  });
+
+  it("a keeping no source has a number for changes nothing, until he types his own (Q-416 (a), Q-450 (a))", () => {
+    const frigo = statiFor("legumes", "giàCotto").find((s) => s.key === "inFrigo")!;
+    expect(known(frigo, "legumes")).toBe(false);
+    expect(known(frigo, "tubers")).toBe(true);
+    expect(touches(frigo, "legumes")).toEqual([]);
+    const ceci = { vitC: "10", carbs: "20", sugars: "1", fibre: "5", kcal: "120" };
+    expect(applyStati(ceci, "legumes", [frigo])).toEqual(ceci);
+    // his own factor on it: over «keeps everything», and it is known from then on
+    const [mine] = withOwn([frigo], "legumes", { inFrigo: { kept: { vitC: 80 } } });
+    expect(known(mine!, "legumes")).toBe(true);
+    expect(applyStati(ceci, "legumes", [mine!])["vitC"]).toBe("8");
   });
 
   it("the weight lost changes no macro: only the micros the table gives", () => {

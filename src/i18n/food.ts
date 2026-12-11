@@ -201,6 +201,16 @@ export const food = {
           sbucciato: "Sbucciato",
           senzaOsso: "Senza osso",
         },
+        /** The start as bought, the chain's first tile when it is not raw (W-141 M2). */
+        starts: { secco: "Secco", surgelato: "Surgelato", giàCotto: "Già cotto" },
+        startWhat: {
+          secco: "È come lo compri: non si toglie. I valori sono del cibo secco.",
+          surgelato: "È come lo compri: non si toglie. I valori sono già del surgelato.",
+          giàCotto: "È come lo compri: non si toglie. Non si cuoce di nuovo.",
+        },
+        /** A keeping or a warming no study has a number for, on this gruppo (Q-416 (a)). */
+        noData:
+          "Nessun dato: non cambia nulla. Nessuno studio ha un numero per questo gruppo; il tuo fattore si scrive nel cibo, in Elenco.",
         what: {
           lessato:
             "Cotto in acqua e scolato: parte di vitamine e minerali resta nell'acqua.",

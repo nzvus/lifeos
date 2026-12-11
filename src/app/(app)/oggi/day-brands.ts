@@ -14,6 +14,7 @@ import {
   ownOver,
   pickKey,
   picksOf,
+  known,
   preparazioniFor,
   sourceOf,
   startFromName,
@@ -103,7 +104,14 @@ export function ciboStati(c: FoodChoice, j: MealRefs): Stati | null {
   // its own factors over its gruppo's (Q-331 (a))
   // … and a study's for this very food under them (Q-449 (a)); only his are underlined
   const own = ownOver(measuredFor(c.name, group, start), c.own);
-  const all = [...prep, ...(group ? withOwn(statiFor(group, start), group, own) : [])];
+  const every = [...prep, ...(group ? withOwn(statiFor(group, start), group, own) : [])];
+  // only what some pick reaches: no keeping on a cibo no cottura cooks (Q-416 (a), W-141 D2)
+  const reached = new Set(
+    picksOf(every, start)
+      .flat()
+      .map((s) => s.key),
+  );
+  const all = every.filter((s) => reached.has(s.key));
   if (all.length === 0) return null;
   const options = all.map((s) => ({
     key: s.key,
@@ -121,6 +129,8 @@ export function ciboStati(c: FoodChoice, j: MealRefs): Stati | null {
     // what the resistant starch moves, per 100 g as bought (his note on Q-330: «anche calorie»)
     ...(s.rsShare?.[group!] !== undefined ? { moves: moves(c.per100, group!, s) } : {}),
     source: sourceOf(s, group),
+    // no source has a number for its gruppo (Q-416 (a)): it changes nothing
+    ...(group && !known(s, group) ? { nodata: true as const } : {}),
   }));
   // the voto of every pick the chain allows (stato §22): a tile shows the voto the cibo has after
   // its tap, the whole pick judged; the share is judged as today (FD-09 applies it already)
