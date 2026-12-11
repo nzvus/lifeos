@@ -583,3 +583,40 @@ the edit) carried to marche and porzioni: W-148 (4)'s study takes it as an input
 (4) as its first cases; (2) is task 7's `NutrientColumns` slice. No question yet: the options
 come from the study.
 
+**His inbox again, 11 Dec evening (from archlinux; verbatim, whole — the same subject, so no new ID):** «Gli elementi archiviati sono irraggiungibili e non posso nemmeno eliminarli. Ho fatto vari casini perché tutti questi problemi si sono creati perché non si riesce a eliminare la confezione o la marca, quindi se premo qualcosa di sbagliato non posso più eliminarlo e dà conflitto. Ora forse hai risolto qualcosa di questi conflitti, però alcune cose credo tu non le abbia ancora implementate, tipo l'eliminazione di determinate cose. Magari va pensata meglio l'aggiunta del codice a barre, soprattutto a ingredienti che già esistono. Bisogna capire quali elementi va a modificare l'aggiunta del codice a barre, se sovrascrive alcuni elementi e se possiamo mantenere alcuni vecchi. Immagino qualche interazione intelligente di ingiallimento delle tile e di qualche roba di conferma. Ad esempio: 1. Aggiungo il codice a barre. 2. Il sistema rileva che c'è effettivamente un prodotto esistente. 3. Clicco "Aggiungi" e prima di confermarmi mi fa apparire una preview di come apparirebbero tutti i dati cambiati, evidenziandomi quelli che cambierebbero. 4. Tocca le tile di quelli che voglio modificare, facendo toggle delle tile in cui vorrei mantenere o no i valori. Semplicemente toccare la tile fa toggle di questo stato. 5. Poi c'è un tasto conferma che mi fa confermare la modifica. Ovviamente questo deve essere coerente con tutti i cambiamenti che apporteremo per l'aggiunta, modifica e eliminazione delle marche dei prodotti, delle marche delle confezioni, degli stati, dei micro e dei micronutrienti e di cos'altro.»
+**Read as (Claude), five things:** (6) what is archived cannot be reached, nor deleted for good;
+(7) the cause he gives: a marca or a confezione cannot be deleted, so a wrong press stays and
+«dà conflitto» — (4) and (1) again, now as cause and effect; (8) «forse hai risolto qualcosa»:
+he is not sure what was fixed; (9) a barcode added to a cibo that already exists: which facts it
+changes, which it overwrites, which old ones can stay — to be known before the tap; (10) his
+proposal, five steps: the code is typed · the app finds a product · «Aggiungi» first shows
+every fact as it would become, the ones that change marked (yellowed) · a tap on a tile
+switches it between «keep mine» and «take the new» · one «Conferma». And a rule: the same way
+for every add, change and delete of marche, confezioni, stati and micros.
+**Placed:** here (session 12; rule 2 of `/triage`: an open item on the same subject). (6) joins
+W-149 (1) («i disusati sono il cestino?… aprire facilmente gli ingredienti del cestino») and
+MOD-20; (9) and (10) join Q-305 (a) (a barcode in the add, session 4) and W-165 (1).
+**Checked 11 Dec (the code opened, his export of 11 Dec counted; nothing seen on the screen):**
+- (6) is right. His export holds **58 archived things** not deleted: 41 cibi, 10 pasti, 5 cicli,
+  2 esercizi (13 of them archived since 5 Dec). The Elenco's lists read only what is not
+  archived (`core/food/catalog.ts` 110, `core/verbs/index.ts` 193, `core/training/read.ts`
+  128); the one «Archiviati» filter is the Piano's (`piano-list.tsx`). An archived cibo opens
+  only by its address. The core can already put one back (`verbs` «restore»): the door is
+  missing, not the function. The trash on a thing in use archives it (`use-object-verbs.tsx`
+  217, MOD-20), so each wrong cibo he «deleted» went there.
+- (7) stands as written on 11 Dec morning: no function deletes a marca or a confezione; the one
+  delete is `joinPack`'s (a marca's sizeless confezione joined to another). The export's 14
+  deleted marche and 6 deleted confezioni: by which path, **not traced**.
+- (9), today: «Aggiungi come marca» (`addBrandFromCode`) makes a **new marca** with the label's
+  values, its confezione and the code; when a marca of that name is there, the code goes on it
+  and its values stay. The cibo's own values are never touched. So nothing is overwritten —
+  and nothing is shown before it is written: a wrong product becomes a marca he cannot delete.
+  That is his «conflitto», read from the code; **not reproduced** on the screen.
+**Contradicts nothing; makes none obsolete.** (10) is a new piece of PAT-13 (a change shown
+before it is written, per fact, with one confirm) and a new mark (a fact that would change):
+both are inputs of W-148 (4)'s study — its «changed by» column — and are drawn there, on the
+barcode's case first; in place, no sheet (PAT-100). (6) is a door, not a look: a chip
+«Archiviati» beside «Disusati», each thing with «Ripristina» and «Elimina» — asked with the
+study's sheet, since W-149 (1) asks whether the two are one. **Order:** the delete of a marca
+and of a confezione ((4), (7)) is the first build after the study's pick — it is what stops
+new wrong things; no question before the sheet.
