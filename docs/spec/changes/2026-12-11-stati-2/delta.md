@@ -38,13 +38,27 @@
   Q-450 (a), his «yc» of 11 Dec; his 6 Dec «io cucino il porridge al microonde, che metto a
   lessato per convenienza», 9 Dec «molti dei fattori sono configurati male»] Today: built
   (`states.ts` `STATI`, `measuredFor`, `ownOver`; tests `states.test.ts`, `kinds.test.ts`); «nessun
-  dato» on a conservazione with no source: not built (the round).
+  dato»: below.
 
-- **PAT-113**, **FD-96** (patterns.md §3, domains/food.md; Z3, Z2) — **drawn, not approved (Q-452; the round's screen 1):** keeping and warming
-  offered to every cooked cibo, «nessun dato» a tile with no fill and a dashed border; the start as
-  bought, when not raw, the row's first tile, locked; the row the chain's next step (the other cotture
-  fold once one is on). Today: built on the draft for the photos (`statiFor`, `known`, `statiTiles`,
-  kit `StatoTiles` `locked` · `nodata`); the spec lines are written at his word.
+- **PAT-113** (patterns.md §3; Z3) also gains, by Q-452 (a): **the row is the chain's next step.**
+  WHEN a cibo is not bought raw THEN how it is bought («Surgelato», «Secco», «Già cotto»; never
+  «Crudo») is the row's first tile, on, filled whole, a small lock in its corner — a tap shows only
+  its «cos'è»; it is never saved on a riga. WHEN a cottura, a keeping or a warming is on (in a lens:
+  lit) THEN the other cotture are not drawn, and a second tap on it brings them back (nine squares
+  do not fit a riga's row: 309 px in 266). WHEN no source has a number for a stato on the cibo's
+  gruppo THEN its tile has no fill and a dashed border, and its «cos'è» says «Nessun dato: non
+  cambia nulla.» — the one stato tile with no fill; the gallery holds a `locked` and a `nodata`
+  sample. [Q-452 (a), his «yc» of 11 Dec on the round's photos; his W-141, 6 Dec «mettere uno stato
+  surgelato e locarlo»; W-84, 4 Dec «"crudo" non ha senso metterlo»] Today: built (`stati-row.ts`
+  `statiTiles`, kit `StatoTiles`; test `stati-row.test.ts`); the start changed by a hold and the
+  lock's word: not built (W-165, screen 2).
+- **FD-96** (domains/food.md; Z2) also gains, by Q-416 (a), Q-450 (a) and Q-452 (a): keeping («In
+  frigo», «In freezer») and warming are offered to every cibo that has a gruppo once it is cooked
+  (bought cooked, or a cottura picked); WHEN no source has a row for its gruppo THEN the stato
+  changes no value («nessun dato») until he types his own factor on the cibo, which then stands
+  over «keeps everything». A cottura is offered only where a source has a row. Today: built
+  (`states.ts` `statiFor`, `known`, `withOwn`; `day-brands.ts` `ciboStati` drops what no pick
+  reaches; tests `states.test.ts`, `states-combinations.test.ts`).
 
 ## REMOVED
 - `core/food/states-bands.generated.ts` (round 1's USDA-only bands): the bands are in the factors' file.

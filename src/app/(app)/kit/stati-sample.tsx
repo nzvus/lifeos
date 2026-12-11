@@ -3,7 +3,8 @@
  * The stati tiles in the gallery (stato §26–§30; his 4 Dec «uniformali»): a riga's row as on
  * Patate — Sbucciato and Lessato on, the cotture off, In frigo filled in the fibre's colour,
  * Scaldato after it — and the cibo's own box (a lens, in a box's rows). A pasto has no row of its
- * own (W-102, 6 Dec). Every tile its fill, its voto's border and its
+ * own (W-102, 6 Dec); then a cibo bought frozen — its start locked, a keeping with «nessun dato»
+ * (Q-452 (a)). Every tile its fill, its voto's border and its
  * voto: the look a round compares each stato tile with (`round-lib` `piecesInPage`).
  */
 import { useState } from "react";
@@ -31,6 +32,25 @@ const RIGA = [
   tile("alForno", "Al forno", "cottura", "vit", 80, 67),
   tile("inFrigo", "In frigo", "conservazione", "fibre", 96, 66),
   tile("scaldato", "Scaldato", "riscaldamento", "fibre", 35, 64),
+];
+/** Bought frozen, cooked in its liquid, kept: the start locked, a keeping no study has a number for. */
+const SURGELATO: StatoOption[] = [
+  {
+    ...tile("surgelato", "Surgelato", "start", "all", 100, 81),
+    key: "start",
+    locked: true,
+  },
+  tile("inUmido", "In umido", "cottura", "vit", 80, 80),
+  {
+    ...tile("inFrigo", "In frigo", "conservazione", "all", 100, 80),
+    touches: [],
+    nodata: true,
+  },
+  {
+    ...tile("inFreezer", "In freezer", "conservazione", "all", 100, 80),
+    touches: [],
+    nodata: true,
+  },
 ];
 function Row({
   name,
@@ -94,6 +114,7 @@ export function StatiSection() {
       <h2>Gli stati: una riga, un cibo</h2>
       <Row name="Patate" options={RIGA} on={["sbucciato", "lessato"]} />
       <InBox title="Patate" value="77 kcal/100" options={RIGA.slice(1)} columns />
+      <Row name="Lamponi surgelati" options={SURGELATO} on={["inUmido", "inFrigo"]} />
     </section>
   );
 }

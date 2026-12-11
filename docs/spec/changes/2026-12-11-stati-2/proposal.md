@@ -211,3 +211,17 @@ guess: «Doppio concentrato» is «già cotto» by its stem) — the next screen
 the yield and a pasto's cooked weight. On main too: a riga's tile is 28 px against the gallery's 32
 (session 12). **Not counted:** how many of his cibi gain a row. **Not seen:** on his phone.
 
+## His word on screen 1 (11 Dec): Q-452 (a) by «yc», and W-165
+- **His word** (11 Dec, chat): «yc», with W-165 — verbatim, whole, in BACKLOG session 3: every field
+  changeable though it starts empty, a barcode's cibo too; «gli stati lockati devono poter essere
+  modificati… forse tenendo premuto»; «non abbiamo fatto capire che cosa significa il lucchetto… Lo
+  facciamo comparire negli indizi?».
+- **Q-452 (a) taken** (logged with its undo in BACKLOG «Done»): look A is the build — the code the
+  photos were taken on; added after them only the gallery's `locked` and `nodata` samples (kit
+  photos `stato-390`, `stato-320`, the only two that changed) and the delta's lines for PAT-113 and
+  FD-96.
+- **Checked for W-165 (1), on the code, not on the screen:** a barcode's cibo gets no gruppo
+  (`off.ts`), and with no gruppo no stati row is drawn, not even its start — until he picks «Gruppo»
+  on its fact tile. **Screen 2 gains:** the locked tile changed by a hold (the four starts in
+  place), its «cos'è» saying so, and a cibo with no gruppo saying what is missing.
+
