@@ -322,3 +322,33 @@ toast over the list, there on main too.
   (Q-450), a locked cottura must not take its factors twice from a label already cooked — the
   study's next count, on his 8 cooked cibi. **Nothing built; the round's code stays on the draft.**
 
+## The stati by place: the study (11 Dec; his W-167) → Q-456
+- **His word** (W-167, verbatim, whole, in BACKLOG session 3): «va ripensato anche in generale la
+  cosa degli stati… è carino adesso ma forse è poco funzionale… qui in sola visualizzazione o
+  editing per quanto riguarda i valori fissi, ma visualizzazione per quelli di cottura… nella
+  timeline oppure nella composizione dei pasti, che in realtà in futuro saranno ricette… sarà diverso».
+- **Reading list (searched, read):** W-167, W-166, W-165, W-141, W-102, W-159, W-93 (4 Dec: «la
+  modifica… per i singoli ingredienti deve avvenire solo nei singoli ingredienti»), stato §3b, §25,
+  §26; PAT-113; `stati-row.ts` `statiTiles` (the `lens`); the export.
+- **What he does, counted on his 10 Dec export:** 55 of 2598 righe on his days carry a stato (2 %):
+  48 a cottura alone, 1 cottura + keeping, 6 cottura + keeping + warming (all 7–10 Dec, his purè);
+  42 of the 52 «Lessato» are in a ragù or a porridge — the same pasto each time, the same pick
+  tapped again each day; of the 308 righe of his saved pasti 11 hold a preset (7 a cottura, 3 the
+  three, 1 a warming); 0 cibi store a start. **Read:** the cottura is a fact of the recipe, tapped
+  day after day because the recipe does not hold it by habit; keeping and warming are facts of a
+  day; how it is bought a fact of the cibo, set never.
+- **What is wrong today, in one line:** one row with every group is drawn in every place (PAT-113),
+  so the Elenco's cibo offers picks that pick nothing (a lens), and a riga carries up to nine squares.
+- **The model (the pick): each group has one home.** *Cibo (Elenco)* — as bought: set, locked
+  elsewhere, two can hold together (Q-455 (a)'s idea); the cotture, keeping and warming: looked at,
+  his factors typed; a stato never offered to it: off. *Pasto, the ricetta (Elenco)* — each riga's
+  cottura, set once. *Day (timeline)* — the riga arrives as the ricetta says (changed for the day
+  by a tap), and the day sets keeping and warming. A row then offers one group, at most two.
+- **What it changes, named before any build:** PAT-113 (what a row offers, by place; the tile's
+  look stays), FD-96 (the start as locked stati), a pasto's preset as the rule and not the
+  exception (`presetStati`), the fold of Q-452 (a) (less needed: fewer squares) — and it must hold
+  for W-159's ricette, where a ricetta's righe are these. **Not decided here:** keeping and warming
+  per riga or for the whole portion on the day (his W-102 said per riga; the count shows he taps
+  them together, 6 of 7) — asked only once the day's screen is drawn.
+- **Nothing built.** Next, after his letter: the three places as photos, the cibo first.
+
