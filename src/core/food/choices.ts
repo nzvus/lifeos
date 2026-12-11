@@ -24,6 +24,8 @@ import {
   ownFactorOf,
   presetStati,
   RS_OWN,
+  measuredFor,
+  ownOver,
   startFromName,
   type OwnFactors,
   type Start,
@@ -488,11 +490,15 @@ export function statiCibo(
   start: Start;
   own: OwnFactors | undefined;
 } {
+  const group = c.drawing?.["group"] ?? cibo?.drawing?.["group"];
+  const name = cibo?.name ?? c.name;
+  const start = startFromName(name) ?? "crudo";
   return {
-    group: c.drawing?.["group"] ?? cibo?.drawing?.["group"],
+    group,
     edible: c.edible ?? null,
-    start: startFromName(cibo?.name ?? c.name) ?? "crudo",
-    own: cibo?.own,
+    start,
+    // a study's factors for this very food under his own (Q-449 (a))
+    own: ownOver(measuredFor(name, group, start), cibo?.own),
   };
 }
 

@@ -10,9 +10,12 @@ import { weighed as asBought, type FoodChoice } from "@/core/food/choices";
 import { lineEstimates } from "@/core/food/kinds";
 import {
   applyStati,
+  measuredFor,
+  ownOver,
   pickKey,
   picksOf,
   preparazioniFor,
+  sourceOf,
   startFromName,
   statiFor,
   touches,
@@ -98,7 +101,9 @@ export function ciboStati(c: FoodChoice, j: MealRefs): Stati | null {
   // voto it leaves (W-83 (1)) — the share alone is judged as today (FD-09 applies it already)
   const prep = preparazioniFor(group, c.edible ? Number(c.edible) : null);
   // its own factors over its gruppo's (Q-331 (a))
-  const all = [...prep, ...(group ? withOwn(statiFor(group, start), group, c.own) : [])];
+  // … and a study's for this very food under them (Q-449 (a)); only his are underlined
+  const own = ownOver(measuredFor(c.name, group, start), c.own);
+  const all = [...prep, ...(group ? withOwn(statiFor(group, start), group, own) : [])];
   if (all.length === 0) return null;
   const options = all.map((s) => ({
     key: s.key,
@@ -115,7 +120,7 @@ export function ciboStati(c: FoodChoice, j: MealRefs): Stati | null {
     ),
     // what the resistant starch moves, per 100 g as bought (his note on Q-330: «anche calorie»)
     ...(s.rsShare?.[group!] !== undefined ? { moves: moves(c.per100, group!, s) } : {}),
-    source: s.source,
+    source: sourceOf(s, group),
   }));
   // the voto of every pick the chain allows (stato §22): a tile shows the voto the cibo has after
   // its tap, the whole pick judged; the share is judged as today (FD-09 applies it already)

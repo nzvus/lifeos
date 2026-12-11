@@ -189,6 +189,7 @@ export const food = {
         none: "come comprato",
         names: {
           lessato: "Lessato",
+          inUmido: "In umido",
           alVapore: "Al vapore",
           alForno: "Al forno",
           inPadella: "In padella",
@@ -203,6 +204,8 @@ export const food = {
         what: {
           lessato:
             "Cotto in acqua e scolato: parte di vitamine e minerali resta nell'acqua.",
+          inUmido:
+            "Cotto nel suo liquido, che mangi: ragù, porridge, zuppa, risotto. I minerali restano.",
           alVapore: "Cotto nel vapore, senza toccare l'acqua.",
           alForno: "Cotto in forno, a calore secco.",
           inPadella: "Cotto in padella, saltato.",

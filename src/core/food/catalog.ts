@@ -37,7 +37,7 @@ import {
 import { acrossBrands } from "./across-brands";
 import { COMPOUND_FIELDS } from "./compounds";
 import { EDIBLE_FIELD } from "./edible";
-import { eatenWith, OWN_FACTOR_FIELDS } from "./states";
+import { eatenWith, NAME_FIELD, OWN_FACTOR_FIELDS } from "./states";
 import { INTAKE_FIELDS } from "./intake";
 import { choicePrices, formatPrices, PRICE_FIELD } from "./cost";
 import { FIBRE_TYPES, KIND_FIELDS } from "./kinds";
@@ -579,8 +579,10 @@ async function estimateRows(
       num: catalogValues.num,
       text: catalogValues.text,
       source: catalogValues.source,
+      name: catalogItems.name,
     })
     .from(catalogValues)
+    .innerJoin(catalogItems, eq(catalogItems.id, catalogValues.itemId))
     .where(
       and(
         ownedBy(catalogValues, owner),
@@ -613,6 +615,8 @@ export async function readFoodEstimates(
     const v = r.field === FIBRE_TYPES || r.field === "group" ? r.text : r.num;
     if (v) out.set(r.itemId, { ...out.get(r.itemId), [r.field]: v });
   }
+  // the cibo's name, for the factors a study measured on that very food (Q-449 (a)): no new read
+  for (const r of rows) if (out.has(r.itemId)) out.get(r.itemId)![NAME_FIELD] = r.name;
   return out;
 }
 

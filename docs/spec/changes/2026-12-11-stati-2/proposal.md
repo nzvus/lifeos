@@ -1,6 +1,6 @@
 # Change 2026-12-11-stati-2 — the stati, round 2 (macro session 3)
 
-**Status:** slices 1 and 2 built (the pasto's keeping row gone; D1: an archived genitore is let go, Q-447 (a)); the study done 11 Dec («The study» below), Q-448, Q-449, Q-450 asked; next the round of the looks it needs. Branch `stati-2`.
+**Status:** slices 1 and 2 built (the pasto's keeping row gone; D1: an archived genitore is let go, Q-447 (a)); the study done 11 Dec («The study» below); Q-448 (a), Q-449 (a), Q-450 (a) taken by his «yc» and built 11 Dec («The build of the three answers» at the end); next the round of the looks it needs. Branch `stati-2`.
 **Zoom:** Z3 (PAT-113: a stato tile's places) now; Z2 (FD-96's model: which cibi take which
 stati, the start as bought, his own stati) with the study.
 **ORCA cells:** none now (a stato is a number of a riga, FD-96; no row of `orca/` names the
@@ -147,4 +147,22 @@ vitamin C** (57 → 26: the purè kept and warmed, 49 → 17 mg).
 
 **Questions** (whole in BACKLOG «Needs your answer»): Q-448 a cottura for the liquid eaten; Q-449
 every factor from all the sources, as a value and a band; Q-450 what keeping and warming take.
+
+## The build of the three answers (11 Dec; his «yc» on Q-448, Q-449, Q-450; task 5a)
+**Decided step** (every choice an ID: Q-448 (a), Q-449 (a), Q-450 (a), FD-96, Q-331 (a) his own
+factors win, Q-330 (a) the bands): read by grep, with `states.ts` whole, the report whole, Bognár's
+tables in the PDF's text, Bureau's table 2 in the PDF, Lee's table 2 again on PMC.
+**How a factor is made** (`study/retention2.py`, its rows in `retention2.txt`): per stato, gruppo
+and micro, each source gives its median (USDA R6: its rows for the gruppo and the method; Bognár:
+the gruppo's tables, column «A» for the solid part, «B» for the dish with its liquid; Lee and
+Bureau: their foods, vitamin C and folate of vegetables and tubers, boiled and steamed); the value
+is the median of those, the band the lowest and highest row or food, over 100 counted as 100.
+**What round 1 had filed wrong, found on the way:** «pasta, boiled, not drained», a pilaf and
+stewed fruit sat under «Lessato» with the drained rows, and so did «potatoes, boiled, stored,
+browned» — the very row Q-450 rests on.
+**Answers, logs and undo:** whole in BACKLOG «Done», under each Q. **The effect on his export:**
+`LIFEOS/review/2026-12-11/stati-2/build/export-before.txt`, `export-after.txt` (the app's own
+`lineEstimates` on his 51 live righe with a stato, main against the branch).
+**Open after it:** his eye on the ladle and on «In umido» as a word (the round); his 39 righe of
+ragù and porridge are still «Lessato» — he changes them, or asks for a script (his data: his word).
 

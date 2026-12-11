@@ -24,4 +24,18 @@
 4. [ ] The round of the looks the study needs, on real markup: the «nessun dato» tile (M1, Q-416
    (a)), the start as bought shown and locked (M2), the yield and a stato on or off per cibo (M3),
    a pasto's cooked weight typed (M8), the new cottura's tile if Q-448 is (a).
-5. [ ] The build after his words on Q-448…Q-450 and on the round; M4 (his own stati) asked then.
+5a. [x] The build of Q-448 (a), Q-449 (a), Q-450 (a), his «yc» of 11 Dec (FD-96): «In umido»,
+   every factor from every source (`retention2.py` → `states-factors.generated.ts`), a measured
+   food's own factor, potatoes kept and warmed. Tests citing IDs: `states.test.ts` (Q-448 (a),
+   Q-449 (a), Q-450 (a), FD-96), `kinds.test.ts`, `edit.test.ts`, `states-combinations.test.ts`
+   (every combination, «In umido» among them). Docs: this delta, BACKLOG.
+   Places: (a) a riga's row on Oggi and in a pasto, the cibo's lens in the Elenco, the Piano's
+   previsto and a preset (all through `statiFor`, `withOwn`); a riga's micros on each read
+   (`lineEstimates`); (b) his W-141 lines of 6 and 9 Dec; (c) nothing leaves his screen: a tile joins
+   the cottura row (seen at 360: six tiles, the row still one line, 266 of 266 px).
+   Seen 11 Dec (`LIFEOS/review/2026-12-11/stati-2/build/`): the tile on his ragù's Carote, the tap
+   saved and put back; his export before and after, cibo by cibo. The two measure findings on that
+   photo (a `.k-stato` 28 px against the gallery's 32, an empty band of 40 px) are on main too.
+5b. [ ] The build of the round's looks (task 4) after his word: «nessun dato» (M1, Q-450 (a)'s
+   other half), the start shown and locked, the yield, a pasto's cooked weight; the pairs Bognár
+   has and the app does not offer (uova lessate, patate al vapore, carne al vapore); M4 asked then.

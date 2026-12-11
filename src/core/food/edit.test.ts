@@ -115,6 +115,8 @@ describe("a food's editor", () => {
     expect(
       (await readFoodEstimates(db, a, [oats])).get(oats)?.["stato.lessato.vitC"],
     ).toBe("60.0000");
+    // the cibo's name rides with its estimates, for a study's own factors (Q-449 (a))
+    expect((await readFoodEstimates(db, a, [oats])).get(oats)?.["@name"]).toBeTruthy();
     const m = await createProduct(db, a, oats, "Coop", {});
     if (typeof m !== "object") throw new Error("not made");
     // a marca's stati are its cibo's

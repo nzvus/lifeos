@@ -3,8 +3,11 @@ import { describe, expect, it } from "vitest";
 import {
   allowed,
   applyStati,
+  measuredFor,
   OWN_FACTOR_FIELDS,
   ownOf,
+  ownOver,
+  sourceOf,
   withOwn,
   BANDS,
   pickKey,
@@ -33,6 +36,7 @@ describe("the stati (Q-303 (a))", () => {
     // scaldato is offered with some pick (after a conservazione): `allowed` decides the pick
     expect(statiFor("legumes", "secco").map((s) => s.key)).toEqual([
       "lessato",
+      "inUmido",
       "scaldato",
     ]);
     expect(statiFor("tubers", "crudo").map((s) => s.key)).toContain("alForno");
@@ -61,7 +65,9 @@ describe("the stati (Q-303 (a))", () => {
   it("two stati multiply; none changes nothing", () => {
     const v = { vitC: "100" };
     expect(applyStati(v, "veg", [])).toBe(v);
-    expect(applyStati(v, "veg", [stato("lessato"), stato("scaldato")]).vitC).toBe("66.5");
+    expect(applyStati(v, "veg", [stato("lessato"), stato("scaldato")]).vitC).toBe(
+      "46.55",
+    );
   });
 
   it("says only what it changes", () => {
@@ -70,6 +76,89 @@ describe("the stati (Q-303 (a))", () => {
       "vitC",
       "folate",
     ]);
+  });
+
+  it("«In umido» keeps the minerals «Lessato» drains: the liquid is eaten (Q-448 (a), FD-96)", () => {
+    const v = Object.fromEntries(RETAINED.map((m) => [m, "100"]));
+    for (const g of [
+      "veg",
+      "tubers",
+      "meat",
+      "fruit",
+      "grains_whole",
+      "grains_refined",
+    ]) {
+      const wet = applyStati(v, g, [stato("inUmido")]);
+      const drained = applyStati(v, g, [stato("lessato")]);
+      for (const m of ["mg", "k", "na"] as const) {
+        expect(Number(wet[m]), g + " " + m).toBeGreaterThanOrEqual(95);
+        expect(Number(wet[m]), g + " " + m).toBeGreaterThan(Number(drained[m]));
+      }
+    }
+    // his ragù's meat and his porridge's oats: the potassium no source takes
+    expect(applyStati(v, "meat", [stato("lessato")])["k"]).toBe("55");
+    expect(applyStati(v, "meat", [stato("inUmido")])["k"]).toBe("100");
+    expect(applyStati(v, "grains_whole", [stato("inUmido")])["k"]).toBe("99");
+    // no weight known for a dish with its liquid: the water as bought
+    expect(stato("inUmido").yieldG).toBeUndefined();
+  });
+
+  it("boiled and drained, vegetables keep about half their vitamin C, not 70 % (Q-449 (a))", () => {
+    const c = touches(stato("lessato"), "veg").find((t) => t.field === "vitC")!;
+    expect(c.kept).toBe(49);
+    expect(c.band).toEqual({ lo: 0, hi: 95, n: 29 });
+    expect(sourceOf(stato("lessato"), "veg")).toContain("Bognár 2002, tab. 26, 28, 30");
+    expect(sourceOf(stato("lessato"), "veg")).toContain("Lee 2018 (5 cibi)");
+    expect(sourceOf(stato("lessato"), "veg")).toContain("Bureau 2015 (11 cibi)");
+    // plants carry no B12: no factor shown
+    expect(touches(stato("lessato"), "veg").some((t) => t.field === "b12")).toBe(false);
+  });
+
+  it("a food a study measured takes its own factor, fresh apart from frozen, under his own (Q-449 (a))", () => {
+    const kept = (
+      name: string,
+      group: string,
+      start: "crudo" | "surgelato" | "giàCotto",
+    ) => measuredFor(name, group, start)?.["lessato"]?.kept;
+    expect(kept("Broccoli", "veg", "crudo")).toEqual({ vitC: 53 });
+    expect(kept("Broccoli surgelati", "veg", "surgelato")).toEqual({
+      vitC: 45,
+      folate: 50,
+    });
+    expect(kept("Carote", "veg", "crudo")).toEqual({ vitC: 55 });
+    expect(kept("Patate", "tubers", "crudo")).toEqual({ vitC: 50 });
+    expect(kept("Patate dolci", "tubers", "crudo")).toEqual({ vitC: 74 });
+    expect(kept("Spinaci tritati", "veg", "surgelato")).toEqual({ vitC: 0, folate: 6 });
+    // not that food: another gruppo, the name elsewhere, bought cooked, no frozen study
+    expect(kept("Torta di carote", "veg", "crudo")).toBeUndefined();
+    expect(kept("Carote", "sweets", "crudo")).toBeUndefined();
+    expect(kept("Patate", "tubers", "giàCotto")).toBeUndefined();
+    expect(kept("Patate", "tubers", "surgelato")).toBeUndefined();
+    const measured = measuredFor("Broccoli surgelati", "veg", "surgelato");
+    const [mine] = withOwn(
+      [stato("lessato")],
+      "veg",
+      ownOver(measured, { lessato: { kept: { vitC: 60 } } }),
+    );
+    // his vitamin C wins, the study's folate stays, the rest is the gruppo's
+    expect(mine!.kept["veg"]!.slice(1, 3)).toEqual([60, 50]);
+    expect(mine!.kept["veg"]![7]).toBe(stato("lessato").kept["veg"]![7]);
+    expect(mine!.source).toContain("Bureau 2015");
+    expect(mine!.source).toContain("USDA R6");
+    expect(ownOver(undefined, undefined)).toBeUndefined();
+  });
+
+  it("potatoes kept, then warmed, take USDA's «boiled, stored, browned» (Q-450 (a))", () => {
+    const t = touches(stato("scaldato"), "tubers");
+    expect(t.find((x) => x.field === "vitC")).toMatchObject({
+      kept: 33,
+      band: { lo: 33, hi: 95 },
+    });
+    expect(t.find((x) => x.field === "folate")).toMatchObject({ kept: 87 });
+    // the other gruppi as before: nothing read whole says otherwise
+    expect(touches(stato("scaldato"), "veg").find((x) => x.field === "vitC")!.kept).toBe(
+      95,
+    );
   });
 
   it("water follows the weight (CREA Tabella C): lost grams are water, taken up too (W-83)", () => {
@@ -128,17 +217,16 @@ describe("Q-330's round (stato §22)", () => {
         if (!b) continue;
         row.forEach((v, i) => {
           expect(b.lo[i]! <= b.hi[i]!).toBe(true);
-          // the medians were rounded to 5 by hand: within 5 of the band
-          expect(v >= b.lo[i]! - 5 && v <= b.hi[i]! + 5).toBe(true);
+          expect(v >= b.lo[i]! && v <= b.hi[i]!).toBe(true);
         });
       }
   });
 
-  it("a touch carries its band: Patate lessate's C 25–75 % over 7 cibi; In frigo's share 4.3–7", () => {
+  it("a touch carries its band: Patate lessate's C 50–80 % over 9 rows and foods; In frigo's share 4.3–7", () => {
     expect(touches(stato("lessato"), "tubers").find((t) => t.field === "vitC")).toEqual({
       field: "vitC",
       kept: 75,
-      band: { lo: 25, hi: 75, n: 7 },
+      band: { lo: 50, hi: 80, n: 9 },
     });
     expect(touches(stato("inFrigo"), "tubers")).toEqual([
       { field: "resistant", kept: 4.3, band: { lo: 4.3, hi: 7 } },

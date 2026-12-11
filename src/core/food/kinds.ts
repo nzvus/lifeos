@@ -11,7 +11,16 @@
  */
 import Big from "big.js";
 import { asWeighed, EDIBLE_FIELD } from "./edible";
-import { applyStati, hasLineStati, ownOf, statiOfLine } from "./states";
+import {
+  applyStati,
+  hasLineStati,
+  measuredFor,
+  NAME_FIELD,
+  ownOf,
+  ownOver,
+  startFromName,
+  statiOfLine,
+} from "./states";
 
 export type Macro = "protein" | "carbs" | "fat" | "fibre";
 
@@ -51,7 +60,19 @@ export function lineEstimates(
     return applyStati(
       est,
       est["group"] ?? "-",
-      statiOfLine(l.values, est["group"], ownOf(est)),
+      statiOfLine(
+        l.values,
+        est["group"],
+        // a study's factors for this very food under his own (Q-449 (a)); the name is the cibo's
+        ownOver(
+          measuredFor(
+            cibo?.[NAME_FIELD],
+            est["group"],
+            startFromName(cibo?.[NAME_FIELD] ?? "") ?? "crudo",
+          ),
+          ownOf(est),
+        ),
+      ),
     );
   return asWeighed(est, est[EDIBLE_FIELD]);
 }

@@ -3,9 +3,10 @@
  * (Q-303 (a), change 2026-12-04-stato §3, §3b). He always types the weight as bought («come
  * comprato»); a stato changes the numbers of that weight, never the weight he typed. Water lost
  * in a pan changes no nutrient of those grams (100 g of raw chicken has the protein of the ~75 g
- * it becomes): only what cooking destroys or drains does — each micro's **retention** (USDA Table
- * of Nutrient Retention Factors, release 6, 2007: the median of its rows for the cibo's gruppo
- * and the method; `LIFEOS/review/2026-12-04/stato/retention.py`). One chain, «come comprato →
+ * it becomes): only what cooking destroys or drains does — each micro's **retention**, by the
+ * cibo's gruppo and the method: the median of every source read, its band their lowest and highest
+ * (Q-449 (a): USDA R6 2007, Bognár 2002, Lee 2018, Bureau 2015; `states-factors.generated.ts`), a
+ * food a study measured itself its own (`measuredFor`). One chain, «come comprato →
  * come mangiato» (§17): prima (the parte edibile) → cottura → conservazione (in frigo, in freezer)
  * → riscaldamento (scaldato), one stato per group. A cottura starts from crudo, secco or surgelato,
  * never from già cotto; conservazione and scaldato only on cooked food (`allowed`). Cooled cooked
@@ -13,8 +14,7 @@
  */
 import Big from "big.js";
 import { asWeighed } from "./edible";
-import { BANDS } from "./states-bands.generated";
-export { BANDS, type Band } from "./states-bands.generated";
+import { FACTORS, MEASURED } from "./states-factors.generated";
 
 /** What a label's values per 100 g are of (§3b): the marca · confezione's, the cibo's default. */
 export const STARTS = ["crudo", "secco", "surgelato", "giàCotto"] as const;
@@ -58,6 +58,7 @@ type Row = readonly [
 
 export type StatoKey =
   | "lessato"
+  | "inUmido"
   | "alVapore"
   | "alForno"
   | "inPadella"
@@ -82,8 +83,9 @@ export type Stato = {
   share?: number;
   /** The parte edibile's name, by what is taken off. */
   refuse?: Refuse;
-  /** The table's rows behind it, for its «Perché?». */
+  /** The sources behind it, for its «Perché?»; by gruppo in `sources` (`sourceOf`). */
   source: string;
+  sources?: Readonly<Record<string, string>>;
   /**
    * Grams cooked from 100 g as bought, by gruppo (CREA, Tabella C «Variazioni in peso», the median
    * of the gruppo's rows): the weight lost is water (CREA's patate: raw 80.6 g water, a pan's 64 g
@@ -114,24 +116,51 @@ const FIBRE_KIND_FIELDS = [
 const RAW: readonly Start[] = ["crudo", "secco", "surgelato"];
 const CREA =
   " · peso: CREA, Tabelle di composizione, Tabella C (2019), mediana del gruppo";
-const USDA =
-  "USDA, Table of Nutrient Retention Factors, release 6 (2007): mediana delle righe";
+/** A cottura's rows and sources by gruppo, from the generated factors (Q-449 (a)). */
+const from = (key: StatoKey, yields = "") => {
+  const by = Object.entries(FACTORS[key] ?? {});
+  return {
+    kept: Object.fromEntries(by.map(([g, f]) => [g, f.kept as unknown as Row])),
+    sources: Object.fromEntries(
+      by.map(([g, f]) => [g, "Mediana delle fonti: " + f.source + yields]),
+    ),
+    source: "Mediana delle fonti lette (USDA R6, Bognár 2002, Lee 2018, Bureau 2015)",
+  };
+};
 
-// grains = pasta and rice rows (USDA group 20), for both grains_whole and grains_refined
-const grains = (r: Row) => ({ grains_whole: r, grains_refined: r });
+/** A stato's sources for a cibo of this gruppo. */
+export const sourceOf = (s: Stato, group: string | null | undefined): string =>
+  (group ? s.sources?.[group] : undefined) ?? s.source;
+
+/** A retention's band over its sources' rows and foods: how many, the lowest and highest % kept of each micro. */
+export type Band = { n: number; lo: readonly number[]; hi: readonly number[] };
+export const BANDS: Readonly<Record<string, Readonly<Record<string, Band>>>> =
+  Object.fromEntries(
+    Object.entries(FACTORS).map(([k, by]) => [
+      k,
+      Object.fromEntries(
+        Object.entries(by).map(([g, f]) => [g, { n: f.n, lo: f.lo, hi: f.hi }]),
+      ),
+    ]),
+  );
+
 /** A row that keeps every micro: a stato that changes only the starch. */
 const ALL: Row = [100, 100, 100, 100, 100, 100, 100, 100, 100];
 const RS_SOURCE =
   "Riso: Siminiuc et al. 2026, Foods 15:1472 (Englyst), 1,78 → 2,96–3,37 % a 4 °C, 3,98 % a −18 °C, sull'amido del riso cotto (USDA SR 168878); " +
   "patate: 0,82 → 1,60 % (Englyst, via PMC3823506) sull'amido della patata lessa (USDA SR 170440); kcal: Reg. UE 1169/2011, all. XIV";
 
-/** The built-in stati of cottura (`retention.py`'s output, 4 Dec; W/ drippings, water used, coatings left out). */
+/**
+ * The built-in stati of cottura (`retention2.py`, 11 Dec). «Lessato» is boiled and drained; «In
+ * umido» is cooked in its liquid, the liquid eaten (Q-448 (a): ragù, porridge, soup, risotto — the
+ * sources' «water used», «with drippings», Bognár's «B» columns): minerals stay. Its weight: not known.
+ */
 export const STATI: readonly Stato[] = [
   {
     key: "lessato",
     group: "cottura",
     from: RAW,
-    source: USDA + " «boiled, drained» e «simmered» del gruppo" + CREA,
+    ...from("lessato", CREA),
     yieldG: {
       veg: 90,
       tubers: 93,
@@ -141,80 +170,36 @@ export const STATI: readonly Stato[] = [
       grains_whole: 236,
       grains_refined: 236,
     },
-    kept: {
-      veg: [90, 70, 68, 100, 95, 95, 95, 90, 95],
-      tubers: [100, 75, 75, 100, 95, 95, 95, 90, 95],
-      legumes: [85, 65, 45, 100, 85, 80, 75, 70, 90],
-      meat: [75, 80, 65, 60, 80, 100, 65, 60, 70],
-      fish: [90, 75, 80, 80, 100, 95, 90, 80, 90],
-      fruit: [75, 70, 50, 100, 95, 100, 100, 90, 100],
-      ...grains([95, 70, 60, 100, 95, 90, 95, 85, 95]),
-    },
   },
+  { key: "inUmido", group: "cottura", from: RAW, ...from("inUmido") },
   {
     key: "alVapore",
     group: "cottura",
     from: RAW,
-    source: USDA + " «steamed» del gruppo" + CREA,
+    ...from("alVapore", CREA),
     yieldG: { veg: 92 },
-    kept: {
-      veg: [92, 80, 82, 100, 100, 100, 100, 100, 100],
-      fish: [90, 80, 75, 90, 100, 90, 100, 90, 100],
-    },
   },
   {
     key: "alForno",
     group: "cottura",
     from: RAW,
-    source: USDA + " «baked» e «roasted» del gruppo" + CREA,
+    ...from("alForno", CREA),
     yieldG: { meat: 67, fish: 74, veg: 96 },
-    kept: {
-      veg: [95, 75, 80, 100, 100, 100, 100, 100, 100],
-      tubers: [95, 80, 80, 100, 100, 100, 100, 100, 100],
-      meat: [75, 80, 80, 68, 95, 100, 75, 78, 78],
-      fish: [90, 80, 90, 90, 100, 100, 100, 100, 100],
-      eggs: [100, 80, 75, 80, 100, 100, 100, 100, 100],
-      fruit: [85, 80, 60, 100, 95, 100, 100, 90, 100],
-      ...grains([95, 80, 70, 100, 100, 100, 100, 100, 100]),
-    },
   },
   {
     key: "inPadella",
     group: "cottura",
     from: RAW,
-    source: USDA + " «sautéed» e «stir fry» del gruppo" + CREA,
+    ...from("inPadella", CREA),
     yieldG: { veg: 46, tubers: 64, meat: 91 },
-    kept: {
-      veg: [85, 75, 70, 100, 100, 100, 100, 100, 100],
-      meat: [80, 70, 60, 82, 92, 82, 85, 90, 85],
-      fruit: [75, 70, 50, 100, 95, 100, 100, 90, 100],
-    },
   },
-  {
-    key: "fritto",
-    group: "cottura",
-    from: RAW,
-    source: USDA + " «fried», senza impanatura, del gruppo",
-    kept: {
-      veg: [90, 85, 80, 100, 100, 100, 100, 100, 100],
-      tubers: [100, 80, 75, 100, 100, 100, 100, 100, 100],
-      meat: [75, 80, 85, 80, 95, 90, 85, 85, 85],
-      fish: [90, 80, 90, 85, 100, 100, 100, 100, 100],
-      eggs: [100, 80, 75, 85, 100, 100, 100, 100, 100],
-    },
-  },
+  { key: "fritto", group: "cottura", from: RAW, ...from("fritto") },
   {
     key: "allaGriglia",
     group: "cottura",
     from: RAW,
-    source: USDA + " «broiled» del gruppo" + CREA,
+    ...from("allaGriglia", CREA),
     yieldG: { meat: 88, fish: 69 },
-    kept: {
-      tubers: [100, 85, 95, 100, 100, 100, 100, 100, 100],
-      meat: [75, 80, 80, 80, 95, 92, 85, 85, 85],
-      fish: [88, 80, 90, 90, 100, 100, 100, 100, 100],
-      fruit: [85, 80, 60, 100, 95, 100, 100, 90, 100],
-    },
   },
   {
     // §16: rice 5.0 % of its starch (band 3.6–5.0), potatoes 4.3 % (band 4.3–7.0); the gruppo
@@ -239,20 +224,12 @@ export const STATI: readonly Stato[] = [
     key: "scaldato",
     group: "riscaldamento",
     from: STARTS,
-    source:
-      USDA +
-      " «reheated» del gruppo · amido resistente dopo il frigo: patate ne resta il 35 % (Raatz et al. 2016, 3,00 → 4,27 → 3,45 g/100 g), riso tutto (Sonia et al. 2015)",
+    // potatoes kept, then warmed: USDA's «boiled, stored, browned» row (Q-450 (a)) — vitamin C 33 %
+    ...from(
+      "scaldato",
+      " · amido resistente dopo il frigo: patate ne resta il 35 % (Raatz et al. 2016, 3,00 → 4,27 → 3,45 g/100 g), riso tutto (Sonia et al. 2015)",
+    ),
     rsKept: { tubers: 35, grains_refined: 100 },
-    kept: {
-      veg: [100, 95, 95, 100, 100, 100, 100, 100, 100],
-      tubers: [100, 95, 95, 100, 100, 100, 100, 100, 100],
-      legumes: [100, 95, 95, 100, 100, 100, 100, 100, 100],
-      meat: [100, 95, 95, 95, 100, 100, 100, 100, 100],
-      fish: [100, 95, 100, 100, 100, 100, 100, 100, 100],
-      eggs: [100, 95, 95, 95, 100, 100, 100, 100, 100],
-      fruit: [95, 95, 95, 100, 100, 100, 100, 100, 100],
-      ...grains([100, 95, 95, 100, 100, 100, 100, 100, 100]),
-    },
   },
 ];
 
@@ -559,7 +536,9 @@ export function withOwn(
       ...(o.rs !== undefined && s.rsShare?.[group] !== undefined
         ? { rsShare: { ...s.rsShare, [group]: o.rs } }
         : {}),
-      source: o.source ?? s.source,
+      // a food a study measured: its source first, then the gruppo's for the rest
+      source: (o.source ? o.source + " · " : "") + sourceOf(s, group),
+      sources: {},
     };
   });
 }
@@ -635,6 +614,63 @@ export function presetStati(
     ? (x as string[])
     : undefined;
 }
+
+const folded = (name: string) =>
+  name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+/**
+ * The factors a study measured on this very food (Q-449 (a)): by its name's start (Italian or
+ * English), fresh (Lee 2018) apart from frozen (Bureau 2015), only in its gruppo. They stand over
+ * the gruppo's median and under his own (`ownOver`).
+ */
+export function measuredFor(
+  name: string | undefined,
+  group: string | null | undefined,
+  start: Start,
+): OwnFactors | undefined {
+  if (!name || !group || (start !== "crudo" && start !== "surgelato")) return undefined;
+  const n = folded(name);
+  const m = MEASURED.find(
+    (x) =>
+      x.group === group &&
+      x.frozen === (start === "surgelato") &&
+      new RegExp("^(" + x.stem + ")").test(n),
+  );
+  if (!m) return undefined;
+  return Object.fromEntries(
+    Object.entries(m.kept).map(([k, kept]) => [k, { kept, source: m.source }]),
+  );
+}
+
+/** His own factors over a study's for the food: his win micro by micro; the study's source stays for what is left. */
+export function ownOver(
+  measured: OwnFactors | undefined,
+  own: OwnFactors | undefined,
+): OwnFactors | undefined {
+  if (!measured) return own;
+  if (!own) return measured;
+  const keys = new Set([...Object.keys(measured), ...Object.keys(own)]);
+  return Object.fromEntries(
+    [...keys].map((k) => {
+      const m = measured[k];
+      const o = own[k];
+      const left = Object.keys(m?.kept ?? {}).some(
+        (f) => o?.kept[f as Retained] === undefined,
+      );
+      return [
+        k,
+        {
+          kept: { ...m?.kept, ...o?.kept },
+          ...(o?.rs !== undefined ? { rs: o.rs } : {}),
+          ...(m?.source && left ? { source: m.source } : {}),
+        },
+      ];
+    }),
+  );
+}
+
+/** The cibo's name among a line's estimates (`readFoodEstimates`), for `measuredFor`. */
+export const NAME_FIELD = "@name";
 
 /** A cibo's own factors from its catalog fields («stato.lessato.vitC» = 40), by stato key. */
 export function ownOf(values: Readonly<Record<string, string>>): OwnFactors | undefined {
