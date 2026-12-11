@@ -398,6 +398,8 @@ function List({
           ? {
               onGroup: (id: string, g: string) =>
                 verbs.editValue!("food", id, "group", g),
+              onStart: (id: string, s: string) =>
+                verbs.editValue!("food", id, "start", s),
             }
           : {})}
         {...(verbs.editEstimate ? { onEstimate: verbs.editEstimate } : {})}

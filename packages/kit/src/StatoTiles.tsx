@@ -18,6 +18,7 @@ import { Glyph } from "./Glyph";
 import { WORDS } from "./words";
 import { InfoTile } from "./InfoTile";
 import { usePartLight } from "./part-light";
+import { useHold } from "./hold";
 
 export type StatoTouch = {
   /** The thing it changes («vitC») and its colour family. */
@@ -40,6 +41,24 @@ export type StatoOption = {
   voto?: number;
   /** Not takeable yet (Q-343 (a)): dimmed; a tap shows only its «cos'è», which says what comes first. */
   off?: boolean;
+  /** The start as bought (W-141 M2): on, never tapped off — a tap shows only its «cos'è». */
+  locked?: boolean;
+  /** No source has a number for it on this cibo (Q-416 (a)): no fill; it changes nothing. */
+  nodata?: boolean;
+  /** A hold on it (a tap keeps its job, `useHold`): the caller's — off for this cibo, on again. */
+  onHold?: () => void;
+  /**
+   * Held, the row turns into these chips, in place (how a cibo is bought, on its lock: his W-165
+   * «tenendo premuto», W-166 «i chip con le icone»): a tap sets one on or off, more can be on.
+   */
+  chips?: {
+    title: string;
+    what: string;
+    options: readonly { key: string; label: string; drawing: string; on: boolean }[];
+    toggle: (key: string) => void;
+  };
+  /** No drawing and no name of its own (a start that has no tile: only its lock). */
+  bare?: boolean;
   /** Its «cos'è»: what it is, what it changes on this cibo (a sentence, the app's words), the source. */
   /** `how`: where it is judged, the tile's «?» (W-116). */
   about?: { what: string; touches: string; source?: string; how?: string };
@@ -72,7 +91,41 @@ export function StatoTiles({
   const published = columns ?? !!(part && light?.setFactors);
   // the stato last set by a tap: its «cos'è» shows under the row while it is on
   const [said, setSaid] = useState<string | null>(null);
-  const shown = options.find((o) => o.key === said && (o.off || value.includes(o.key)));
+  const shown = options.find(
+    (o) => o.key === said && (o.off || o.locked || value.includes(o.key)),
+  );
+  // the tile held: the row is its chips until one is tapped, or it is held again
+  const [choosing, setChoosing] = useState<string | null>(null);
+  const chosen = options.find((o) => o.key === choosing)?.chips;
+  if (chosen)
+    return (
+      <>
+        <div className="k-hrow k-statorow" role="group" aria-label={chosen.title}>
+          {chosen.options.map((c) => (
+            <StatoTile
+              key={c.key}
+              o={{
+                key: c.key,
+                label: c.label,
+                group: "start",
+                drawing: c.drawing,
+                touches: c.on ? [{ key: "all", family: "all", kept: 100 }] : [],
+                locked: c.on,
+              }}
+              on={c.on}
+              open={false}
+              worst={c.on ? { key: "all", family: "all", kept: 100 } : null}
+              onHold={() => setChoosing(null)}
+              onClick={() => {
+                chosen.toggle(c.key);
+                setChoosing(null);
+              }}
+            />
+          ))}
+        </div>
+        <InfoTile title={chosen.title} text={chosen.what} />
+      </>
+    );
   // the names of more than three do not fit a phone's row (320: six tiles in 226 px)
   const squares = options.length > 3;
   return (
@@ -83,28 +136,22 @@ export function StatoTiles({
         aria-label={label}
       >
         {options.map((o) => {
-          const on = value.includes(o.key);
+          const on = o.locked || value.includes(o.key);
           const worst = o.touches.reduce<StatoTouch | null>(
             (w, t) => (!w || t.kept < w.kept ? t : w),
             null,
           );
           return (
-            <button
+            <StatoTile
               key={o.key}
-              type="button"
-              className={
-                "k-chip k-hchip k-stato" +
-                (on ? " on" : "") +
-                (squares && shown?.key === o.key ? " open" : "")
-              }
-              aria-pressed={on}
-              // a square shows no name, its voto is the border's colour: both said in words
-              aria-label={o.label + (o.voto !== undefined ? ", voto " + o.voto : "")}
-              // the kit's one disabled look (dimmed, no fill); a tap still says why
-              aria-disabled={o.off || undefined}
+              o={o}
+              on={on}
+              open={squares && shown?.key === o.key}
+              worst={worst}
+              onHold={o.chips ? () => setChoosing(o.key) : o.onHold}
               onClick={() => {
                 // dimmed: its «cos'è» only, a second tap hides it
-                if (o.off) return setSaid(said === o.key ? null : o.key);
+                if (o.off || o.locked) return setSaid(said === o.key ? null : o.key);
                 // a square that is on, not open: the tap opens it, nothing changes (Q-413 (A))
                 if (squares && on && said !== o.key) return setSaid(o.key);
                 setSaid(on ? null : o.key);
@@ -112,23 +159,7 @@ export function StatoTiles({
                 // its ingredient lit: the box's columns show it with its factors (Q-334 A)
                 if (part) light?.set(part);
               }}
-              style={
-                {
-                  ...(worst
-                    ? {
-                        "--kept": Math.min(worst.kept, 100) + "%",
-                        "--tone": `var(--stato-${worst.family})`,
-                      }
-                    : {}),
-                  ...(o.voto !== undefined ? { "--vtone": F.judge(o.voto).tone } : {}),
-                } as CSSProperties
-              }
-            >
-              <span className="k-statodraw" aria-hidden>
-                <Glyph of={{ stato: o.drawing }} size="l" />
-              </span>
-              <span className="k-statoname">{o.label}</span>
-            </button>
+            />
           );
         })}
       </div>
@@ -151,6 +182,70 @@ export function StatoTiles({
         />
       )}
     </>
+  );
+}
+
+/** One stato's tile: a tap is the row's, a hold the caller's (`useHold`: a tap keeps its job). */
+function StatoTile({
+  o,
+  on,
+  open,
+  worst,
+  onHold,
+  onClick,
+}: {
+  o: StatoOption;
+  on: boolean;
+  open: boolean;
+  worst: StatoTouch | null;
+  onHold: (() => void) | undefined;
+  onClick: () => void;
+}) {
+  const { holding, handlers } = useHold(onHold);
+  return (
+    <button
+      type="button"
+      className={
+        "k-chip k-hchip k-stato" +
+        (on ? " on" : "") +
+        (o.locked ? " locked" : "") +
+        (o.nodata ? " nodata" : "") +
+        (o.bare ? " bare" : "") +
+        (onHold ? " k-hold" + (holding ? " holding" : "") : "") +
+        (open ? " open" : "")
+      }
+      aria-pressed={on}
+      // a square shows no name, its voto is the border's colour: both said in words
+      aria-label={o.label + (o.voto !== undefined ? ", voto " + o.voto : "")}
+      // the kit's one disabled look (dimmed, no fill); a tap still says why
+      aria-disabled={o.off || undefined}
+      {...handlers}
+      onClick={onClick}
+      style={
+        {
+          ...(worst
+            ? {
+                "--kept": Math.min(worst.kept, 100) + "%",
+                "--tone": `var(--stato-${worst.family})`,
+              }
+            : {}),
+          ...(o.voto !== undefined ? { "--vtone": F.judge(o.voto).tone } : {}),
+        } as CSSProperties
+      }
+    >
+      {!o.bare && (
+        <span className="k-statodraw" aria-hidden>
+          <Glyph of={{ stato: o.drawing }} size="l" />
+        </span>
+      )}
+      {/* a bare tile's word only once it says something: open, or dimmed (what is missing) */}
+      <span className="k-statoname">{o.bare && !open && !o.off ? "" : o.label}</span>
+      {o.locked && (
+        <span className="k-statolock" aria-hidden>
+          <Glyph of={{ ui: "lock" }} size="xs" />
+        </span>
+      )}
+    </button>
   );
 }
 

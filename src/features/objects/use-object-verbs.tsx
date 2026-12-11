@@ -320,7 +320,12 @@ export function useObjectVerbs(server: VerbServer) {
 
   /** A kind or micro saved in place (his §224): «Salvato · Annulla»; a refusal, or null. */
   const editEstimate = server.brand
-    ? async (itemId: string, field: string, value: number): Promise<string | null> => {
+    ? async (
+        itemId: string,
+        field: string,
+        // null: the value taken away (a stato turned on again for the cibo, W-141 M3)
+        value: number | null,
+      ): Promise<string | null> => {
         const b = server.brand!;
         const r = await b.estimate(itemId, field, value);
         if ("refused" in r) return r.refused;

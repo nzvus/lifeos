@@ -38,7 +38,50 @@
   Q-450 (a), his «yc» of 11 Dec; his 6 Dec «io cucino il porridge al microonde, che metto a
   lessato per convenienza», 9 Dec «molti dei fattori sono configurati male»] Today: built
   (`states.ts` `STATI`, `measuredFor`, `ownOver`; tests `states.test.ts`, `kinds.test.ts`); «nessun
-  dato» on a conservazione with no source: not built (the round).
+  dato»: below.
+
+- **PAT-113** (patterns.md §3; Z3) also gains, by Q-452 (a): **the row is the chain's next step.**
+  WHEN a cibo is not bought raw THEN how it is bought («Surgelato», «Secco», «Già cotto»; never
+  «Crudo») is the row's first tile, on, filled whole, a small lock in its corner — a tap shows only
+  its «cos'è»; it is never saved on a riga. WHEN a cottura, a keeping or a warming is on (in a lens:
+  lit) THEN the other cotture are not drawn, and a second tap on it brings them back (nine squares
+  do not fit a riga's row: 309 px in 266). WHEN no source has a number for a stato on the cibo's
+  gruppo THEN its tile has no fill and a dashed border, and its «cos'è» says «Nessun dato: non
+  cambia nulla.» — the one stato tile with no fill; the gallery holds a `locked` and a `nodata`
+  sample. [Q-452 (a), his «yc» of 11 Dec on the round's photos; his W-141, 6 Dec «mettere uno stato
+  surgelato e locarlo»; W-84, 4 Dec «"crudo" non ha senso metterlo»] Today: built (`stati-row.ts`
+  `statiTiles`, kit `StatoTiles`; test `stati-row.test.ts`); the start changed by a hold and the
+  lock's word: not built (W-165, screen 2).
+- **FD-96** (domains/food.md; Z2) also gains, by Q-416 (a), Q-450 (a) and Q-452 (a): keeping («In
+  frigo», «In freezer») and warming are offered to every cibo that has a gruppo once it is cooked
+  (bought cooked, or a cottura picked); WHEN no source has a row for its gruppo THEN the stato
+  changes no value («nessun dato») until he types his own factor on the cibo, which then stands
+  over «keeps everything». A cottura is offered only where a source has a row. Today: built
+  (`states.ts` `statiFor`, `known`, `withOwn`; `day-brands.ts` `ciboStati` drops what no pick
+  reaches; tests `states.test.ts`, `states-combinations.test.ts`).
+
+- **PAT-113** (patterns.md §3; Z3) also gains, by Q-456 (a) and Q-457 (a): **each kind of stato
+  has one home** — what a cibo is when bought is set on the cibo's box in the Elenco, a cottura on
+  the pasto (the ricetta), keeping and warming on the day; a row offers one kind to choose from.
+  On the cibo's box the row's lock, held, turns the row itself into three chips (Secco ·
+  Surgelato · Già cotto: the stato tile's look, its drawing and name), a tap sets one on or off,
+  more can be on, and the row comes back; each one on is a locked tile, on a riga too; a cibo
+  bought raw shows a dashed lock there only; a stato held is off for that cibo (dimmed there, not
+  offered on a riga); a cibo with no gruppo shows «Senza gruppo». **Today:** the cibo's box built
+  (kit `StatoTiles` `chips`, `stati-row.ts` `statiTiles` `edit`); the pasto built (Q-458 (b),
+  his «yc» of 11 Dec: WHEN a riga's row is drawn in a saved pasto THEN it offers the parte edibile
+  and the cotture alone, every cottura in view, no fold — one tap changes it; a keeping or a
+  warming saved before stays lit until taken off; past seven squares (252 px of 254 at 320 with
+  one open) the row folds as on a day; `RICETTA`, `only`, `UNFOLDED`; test `stati-row.test.ts`);
+  the day as before: it already offers the chain's next step (Q-452 (a)).
+- **FD-96** (domains/food.md; Z2) also gains the pairs a source has and the app did not offer:
+  uova «Lessato», tuberi and carne «Al vapore» (Bognár 2002 tab. 2, 31, 4–16; Lee 2018). **Today:**
+  built (`states-factors.generated.ts`; test `states.test.ts`).
+- **FD-96** (domains/food.md; Z2) also gains, by Q-456 (a): **what a cibo is when bought is a
+  list** of secco · surgelato · già cotto (none = raw), his own over its name's; the chain starts
+  from the cooked one first, then frozen, then dry. A stato can be off for one cibo. A yield typed
+  per cibo is not kept (Q-454 (a)). **Today:** `core/food/states.ts` `BOUGHT`, `boughtOf`,
+  `boughtText`, `startOf`, `OFF_OWN`; stored as the cibo's `start` and `stato.<key>.off` values.
 
 ## REMOVED
 - `core/food/states-bands.generated.ts` (round 1's USDA-only bands): the bands are in the factors' file.

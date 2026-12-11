@@ -21,9 +21,16 @@
    vitamin C a boil takes), its questions. Its table made 11 Dec (`stati-2/table.md`). Done 11 Dec:
    the proposal's «The study», the report and the picture on his 8 Dec (`stati-2/study/`); Q-448,
    Q-449, Q-450 asked.
-4. [ ] The round of the looks the study needs, on real markup: the «nessun dato» tile (M1, Q-416
+4. [x] The round of the looks the study needs, on real markup: the «nessun dato» tile (M1, Q-416
    (a)), the start as bought shown and locked (M2), the yield and a stato on or off per cibo (M3),
    a pasto's cooked weight typed (M8), the new cottura's tile if Q-448 is (a).
+   **Screen 1 approved 11 Dec** (Q-452 (a), his «yc»; built, the gallery's samples added) (the stati row: «nessun dato», the locked start, the fold, the ladle):
+   proposal «The looks' round, screen 1» → Q-452. Tests citing IDs: `stati-row.test.ts` (PAT-113,
+   W-141 M1, M2, Q-416 (a)), `states.test.ts` (Q-416 (a), Q-450 (a)). **Screen 2 drawn 11 Dec, look B refused the same day (W-166, W-167); Q-456 (a) by his «yc»: the stati by place — place 1 (the cibo's box) approved and built (Q-457 (a)); place 2 (the pasto) approved and built 11 Dec (Q-458 (b), his «yc»; proposal «place 2»; `stati-row.test.ts` cites Q-456 (a)); place 3 (the day): nothing to draw, it is Q-452 (a)'s row (proposal «place 3»)** (the cibo's own box:
+   where the start is changed — two looks —, a stato off per cibo by a hold, the lock's words, a cibo
+   with no gruppo): proposal «The looks' round, screen 2» → Q-453; the yield (M3) → Q-454. Tests
+   citing IDs: `stati-row.test.ts` (PAT-113, FD-96, W-141 M2, M3, W-165), `states.test.ts` (FD-96,
+   W-141 M2, M3), kit `stato-tiles.test.tsx` (PAT-113, W-165). **Screen 3** (a pasto's cooked weight, M8): studied 11 Dec → Q-459 (pick: it joins the study of ricette and porzioni).
 5a. [x] The build of Q-448 (a), Q-449 (a), Q-450 (a), his «yc» of 11 Dec (FD-96): «In umido»,
    every factor from every source (`retention2.py` → `states-factors.generated.ts`), a measured
    food's own factor, potatoes kept and warmed. Tests citing IDs: `states.test.ts` (Q-448 (a),
@@ -40,6 +47,6 @@
    0016 written and tried on his export 11 Dec (branch `stati-2-umido-preview`; test
    `data-repair-umido.test.ts`); open until his «migrate v2» after #519 is live, then checked on
    a new export.
-5b. [ ] The build of the round's looks (task 4) after his word: «nessun dato» (M1, Q-450 (a)'s
+5b. [x] (**11 Dec:** the looks built with their rounds; the three pairs built, `states.test.ts`; M8 → Q-459, M4 → Q-460 — closed by his two answers.) The build of the round's looks (task 4) after his word: «nessun dato» (M1, Q-450 (a)'s
    other half), the start shown and locked, the yield, a pasto's cooked weight; the pairs Bognár
    has and the app does not offer (uova lessate, patate al vapore, carne al vapore); M4 asked then.

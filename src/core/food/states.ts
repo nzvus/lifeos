@@ -12,6 +12,7 @@
  * never from già cotto; conservazione and scaldato only on cooked food (`allowed`). Cooled cooked
  * starch turns partly resistant (§16): a share of the starch leaves the carbs for the fibre. Pure.
  */
+import { startFromName } from "./start-name";
 import Big from "big.js";
 import { asWeighed } from "./edible";
 import { FACTORS, MEASURED } from "./states-factors.generated";
@@ -318,11 +319,24 @@ export function offered(
   return allowed([...pick, o], start);
 }
 
-/** The stati a cibo of this gruppo, bought as `start`, may take with some pick: its gruppo has a row and the start fits. */
+/** Keeping and warming are offered to every gruppo (Q-416 (a)); a cottura only where a source has a row. */
+const EVERY_GRUPPO = new Set<StateGroup>(["conservazione", "riscaldamento"]);
+
+/**
+ * The stati a cibo of this gruppo, bought as `start`, may take with some pick: the start fits and
+ * its gruppo has a row — or it is a keeping or a warming, offered to every cooked cibo (Q-416 (a),
+ * Q-450 (a)): with no row it changes nothing, «nessun dato» (`known`), until he types his own.
+ */
 export function statiFor(group: string | null | undefined, start: Start): Stato[] {
   if (!group) return [];
-  return STATI.filter((s) => s.from.includes(start) && group in s.kept);
+  return STATI.filter(
+    (s) => s.from.includes(start) && (group in s.kept || EVERY_GRUPPO.has(s.group)),
+  );
 }
+
+/** Whether a source (or he) has a number for this stato on this gruppo: else «nessun dato». */
+export const known = (s: Stato, group: string): boolean =>
+  s.share !== undefined || group in s.kept;
 
 /** A thing a stato changes: a retained micro, the weight (cooked grams per 100), or every value (the share eaten). */
 export type Touched = Retained | "weight" | "all" | "resistant" | "resistantKept";
@@ -488,6 +502,38 @@ export function applyStati<T extends Record<string, string>>(
 
 export { startFromName } from "./start-name";
 
+/** How a cibo is bought, set by him on the cibo (W-141 M2, W-165): a text value of the cibo. */
+export const START_FIELD = "start";
+/**
+ * What a cibo already is when he buys it: the stati done before, each locked on its row — more
+ * than one can hold («precotto e congelato», his W-166; Q-456 (a)). Never «crudo»: none is raw.
+ */
+export const BOUGHT = ["secco", "surgelato", "giàCotto"] as const;
+export type Bought = (typeof BOUGHT)[number];
+/** His own for the cibo (a list, «crudo» = none), else what its name says (FD-96). */
+export function boughtOf(name: string, stored?: string | null): Bought[] {
+  if (stored) {
+    const set = stored.split(",");
+    return BOUGHT.filter((b) => set.includes(b));
+  }
+  const named = startFromName(name);
+  return BOUGHT.filter((b) => b === named);
+}
+/** The list as stored: none is «crudo», said by him (the name's guess no longer read). */
+export const boughtText = (marks: readonly string[]) =>
+  BOUGHT.filter((b) => marks.includes(b)).join(",") || "crudo";
+/** The chain's start of what is bought: cooked first (no cottura comes after), then frozen, dry. */
+export function startOf(name: string, stored?: string | null): Start {
+  const b = boughtOf(name, stored);
+  return b.includes("giàCotto")
+    ? "giàCotto"
+    : b.includes("surgelato")
+      ? "surgelato"
+      : b.includes("secco")
+        ? "secco"
+        : "crudo";
+}
+
 /**
  * A cibo's own factors (Q-331 (a), stato §18: FD-95 folded): «stato.<key>.<micro>» = % kept, with
  * its source — measured or read for this cibo, so it wins over its gruppo's median (MOD-12).
@@ -495,25 +541,38 @@ export { startFromName } from "./start-name";
 export const STATO_PREFIX = "stato.";
 /** A cibo's own share of resistant starch for a stato: «stato.inFrigo.rs» (% of the starch). */
 export const RS_OWN = "rs";
+/** A stato he turned off for this cibo, in the Elenco (W-141 M3): «stato.fritto.off» = 1. */
+export const OFF_OWN = "off";
 /** Every catalog field a cibo's own factors may use. */
 export const OWN_FACTOR_FIELDS: readonly string[] = STATI.flatMap((s) => [
   ...RETAINED.map((m) => STATO_PREFIX + s.key + "." + m),
   // its share of the starch turned resistant, where the stato makes some (Q-338 (a))
   ...(s.rsShare ? [STATO_PREFIX + s.key + "." + RS_OWN] : []),
+  STATO_PREFIX + s.key + "." + OFF_OWN,
 ]);
 /** A catalog field «stato.lessato.vitC» → [«lessato», «vitC»]; null for any other. */
-export function ownFactorOf(field: string): [string, Retained | typeof RS_OWN] | null {
+export function ownFactorOf(
+  field: string,
+): [string, Retained | typeof RS_OWN | typeof OFF_OWN] | null {
   if (!field.startsWith(STATO_PREFIX)) return null;
   const [key, micro] = field.slice(STATO_PREFIX.length).split(".");
-  return key && micro && ([...RETAINED, RS_OWN] as readonly string[]).includes(micro)
-    ? [key, micro as Retained | typeof RS_OWN]
+  return key &&
+    micro &&
+    ([...RETAINED, RS_OWN, OFF_OWN] as readonly string[]).includes(micro)
+    ? [key, micro as Retained | typeof RS_OWN | typeof OFF_OWN]
     : null;
 }
 /** By stato key: % kept per micro, and the source that says so. */
 export type OwnFactors = Readonly<
   Record<
     string,
-    { kept: Partial<Record<Retained, number>>; rs?: number; source?: string }
+    {
+      kept: Partial<Record<Retained, number>>;
+      rs?: number;
+      source?: string;
+      /** Turned off for this cibo (W-141 M3): not offered on a riga. */
+      off?: true;
+    }
   >
 >;
 
@@ -526,7 +585,10 @@ export function withOwn(
   if (!own) return [...stati];
   return stati.map((s) => {
     const o = own[s.key];
-    const row = s.kept[group];
+    // his own on a stato with no source's row (Q-416 (a)): over «keeps everything»
+    const row = s.kept[group] ?? (o ? ALL : undefined);
+    // turned off only: no factor of his own, the gruppo's row as it is
+    if (o && Object.keys(o.kept).length === 0 && o.rs === undefined) return s;
     if (!o || !row) return s;
     const kept = RETAINED.map((m, i) => o.kept[m] ?? row[i]!) as unknown as Row;
     return {
@@ -680,6 +742,7 @@ export function ownOf(values: Readonly<Record<string, string>>): OwnFactors | un
     const o = ownFactorOf(f);
     if (!o || !Number.isFinite(Number(v))) continue;
     const x = (out[o[0]] ??= { kept: {} });
+    if (o[1] === OFF_OWN) continue;
     if (o[1] === RS_OWN) x.rs = Number(v);
     else x.kept[o[1]] = Number(v);
   }

@@ -13013,6 +13013,40 @@ button.k-ring-sq > .k-num {
   width: 20px;
   height: 20px;
 }
+/* the start as bought, the chain's first tile (W-141 M2): on, a small lock in its corner — it is
+   never tapped off; never faint, in a pick too */
+.k-statorow > .k-stato.k-hchip.locked {
+  opacity: 1;
+}
+.k-statolock {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  display: flex;
+  color: var(--muted);
+  pointer-events: none;
+}
+.k-statolock svg {
+  width: 9px;
+  height: 9px;
+}
+/* held (a cibo's own box: its start chosen, a stato off for it): the tile's edge while the
+   finger stays, the kit's one hold (`useHold`) */
+.k-statorow > .k-stato.k-hchip.k-hold.holding {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+/* a start with no tile of its own (bought raw): only its lock, in the tile's middle */
+.k-statorow > .k-stato.k-hchip.bare.locked:not(.open) > .k-statolock {
+  position: static;
+}
+.k-statorow > .k-stato.k-hchip.bare.locked:not(.open) > .k-statolock svg {
+  width: 14px;
+  height: 14px;
+}
+/* no source has a number for it (Q-416 (a)): no fill, the border dashed — the kit's «empty» */
+.k-statorow > .k-stato.k-hchip.nodata {
+  border-style: dashed;
+}
 /* a riga's stati on, drawn first in its second line, open or shut (Q-414, his W-148) */
 .k-metadraw {
   display: inline-flex;

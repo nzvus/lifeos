@@ -445,6 +445,9 @@ export const ICONS: IconRegistry = {
     senzaOsso: ["Senza osso", "bone"],
     inFrigo: ["In frigo", "fridge"],
     inFreezer: ["In freezer", "snowflake"],
+    surgelato: ["Surgelato", "snowflake"],
+    secco: ["Secco", "grain"],
+    giàCotto: ["Già cotto", "cooker"],
   },
   fields: {
     weightKg: ["Peso", "scale-outline"],

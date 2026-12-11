@@ -45,6 +45,13 @@ export const FACTORS: Readonly<Record<string, Readonly<Record<string, Factors>>>
       n: 8,
       source: "USDA R6 (5 righe) · Bognár 2002, tab. 20, 22, 24",
     },
+    eggs: {
+      kept: [100, 80, 80, 80, 100, 100, 100, 100, 100],
+      lo: [100, 80, 80, 80, 100, 100, 100, 100, 100],
+      hi: [100, 80, 80, 80, 100, 100, 100, 100, 100],
+      n: 1,
+      source: "Bognár 2002, tab. 2",
+    },
     fruit: {
       kept: [75, 40, 50, 100, 95, 90, 80, 60, 60],
       lo: [75, 40, 50, 100, 95, 90, 80, 60, 60],
@@ -133,6 +140,20 @@ export const FACTORS: Readonly<Record<string, Readonly<Record<string, Factors>>>
       n: 21,
       source:
         "USDA R6 (2 righe) · Bognár 2002, tab. 26, 28, 30 · Lee 2018 (5 cibi) · Bureau 2015 (11 cibi)",
+    },
+    tubers: {
+      kept: [95, 76, 75, 100, 98, 95, 95, 90, 78],
+      lo: [90, 59, 60, 100, 95, 95, 95, 85, 65],
+      hi: [100, 84, 90, 100, 100, 95, 95, 95, 90],
+      n: 4,
+      source: "Bognár 2002, tab. 31 · Lee 2018 (2 cibi)",
+    },
+    meat: {
+      kept: [75, 70, 60, 60, 85, 100, 70, 50, 45],
+      lo: [55, 70, 50, 50, 80, 80, 60, 40, 40],
+      hi: [90, 70, 70, 70, 100, 100, 100, 85, 85],
+      n: 7,
+      source: "Bognár 2002, tab. 4, 6, 8, 10, 12, 14, 16",
     },
     fish: {
       kept: [90, 80, 73, 85, 100, 85, 93, 83, 93],
@@ -370,7 +391,7 @@ export const MEASURED: readonly Measured[] = [
     stem: "patat\\w* dolc|batata|sweet potato",
     frozen: false,
     group: "tubers",
-    kept: { lessato: { vitC: 74 } },
+    kept: { lessato: { vitC: 74 }, alVapore: { vitC: 59 } },
     source: "Lee 2018, verdura fresca, ritenzione vera",
   },
   {
@@ -398,7 +419,7 @@ export const MEASURED: readonly Measured[] = [
     stem: "patat|potato",
     frozen: false,
     group: "tubers",
-    kept: { lessato: { vitC: 50 } },
+    kept: { lessato: { vitC: 50 }, alVapore: { vitC: 84 } },
     source: "Lee 2018, verdura fresca, ritenzione vera",
   },
   {
