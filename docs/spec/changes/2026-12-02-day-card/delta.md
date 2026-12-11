@@ -87,3 +87,14 @@
 - **A shut fact (VIS-43's chip), his 2 Dec:** icon · number · arrow · word · its chart in a chip of
   35 % of the tile, the same in every fact; sonno's chip is tonight's thread on the nights' window
   (the dial goes where a night chart exists). The nights' window is fitted to the nights shown.
+
+## REMOVED
+- **PL-44** (plan.md) **«Ripeti» on any logged voce** and **ACT-38** (orca/actions.md, «on any voce's
+  card: Ripeti…») — the key «Ripeti nel Piano» is gone from every place it was drawn: a fatto
+  voce's row on Oggi (`entryActs`), the old voce sheet (`EntrySheet` `planHref`), a logged pasto's
+  old page (`Composer` `planHref`), with the form seeded from a voce (`/oggi/blocco/nuovo?voce=`,
+  `createBlockFromVoce`, the word `plan.block.repeat`). Kept: `core/plans` `blockSeedOf`, which
+  «Salva come giornata tipo» reads (`day-type.ts`; its test still cites PL-44 until the archive);
+  «Registra di nuovo oggi» on a logged pasto's old page. [his W-164, 11 Dec: «non vedi che "ripeti
+  nel piano" è una cosa deprecata?… elimina questi tasti»; over Q-401's park of 5 Dec]
+

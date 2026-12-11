@@ -7,7 +7,7 @@
  * words with what was typed.
  */
 import { useActionState, useState } from "react";
-import { F, Field } from "@lifeos/kit";
+import { F, Field, FormError } from "@lifeos/kit";
 
 export type ActivityState = {
   errors: Record<string, string>;
@@ -109,11 +109,7 @@ export function ActivitySheet({
             help="0 niente, 10 il massimo: conta come carico della settimana."
             error={e["rpe"]}
           />
-          {e["form"] && (
-            <p className="k-help" role="alert">
-              {e["form"]}
-            </p>
-          )}
+          <FormError text={e["form"]} />
         </div>
         <div className="foot">
           <a className="k-btn secondary k-grow" href={closeHref}>

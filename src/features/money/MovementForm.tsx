@@ -5,7 +5,7 @@
  * checks it (core/money) and writes the movement with its entry.
  */
 import { useActionState } from "react";
-import { Field, PageHeader } from "@lifeos/kit";
+import { Field, PageHeader, FormError } from "@lifeos/kit";
 
 export type MovementState = {
   errors: Record<string, string>;
@@ -126,11 +126,7 @@ export function MovementForm({
           defaultValue={v["start"] ?? ""}
           error={e["start"]}
         />
-        {e["form"] && (
-          <p className="k-help" role="alert">
-            {e["form"]}
-          </p>
-        )}
+        <FormError text={e["form"]} />
         {remove && (
           <button type="submit" formAction={remove} className="k-btn secondary danger">
             Elimina

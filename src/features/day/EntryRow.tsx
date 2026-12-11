@@ -49,7 +49,7 @@ import { CRITERION_SOURCES } from "@/features/food/lines-score";
 import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
 
-import { entryActs, noteAct, railKey } from "./entry-acts";
+import { noteAct, railKey } from "./entry-acts";
 import { useVoceClock } from "./voce-clock";
 import type { Details } from "./details";
 import { STATUS_LABEL, type Status } from "./filter";
@@ -379,8 +379,6 @@ export function EntryRow({
   ];
   // a cucinato's righe behind their door, read only (ATT-70)
   const lines = hands(type)["lines"] === "rows" ? (entry.details?.lines ?? []) : [];
-  // its own actions by its state, first in the action row (`entry-acts`)
-  const acts = entryActs(entry, status, onIntent);
 
   // Opened, the meal's actions row (PAT-101, ACT-03, ACT-49): the porzioni once, as a stepper,
   // and the trash at its end; deleting is also a swipe to the left (FOOD-47).
@@ -523,7 +521,6 @@ export function EntryRow({
               // shut, the Elenco's row: its mini voto with the number over it, the kcal with its unit
               density="row"
               {...railing}
-              acts={acts}
               actions={actions}
               // the same box as the Elenco's (his §199): the misure linked to the voto, its
               // ingredients as the second half — read only here until a voce's lines change in
@@ -646,7 +643,6 @@ export function EntryRow({
               })()}
               density="row"
               {...railing}
-              acts={acts}
               // its instrument and its other values (a weigh-in's conditions, its waist: one
               // sideways row of tiles) as data, by slot key: the box draws the approved pieces
               // (PAT-108)
