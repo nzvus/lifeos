@@ -16,12 +16,13 @@ import {
   type LiveHalf,
 } from "@lifeos/kit";
 import { repsAtLoad } from "@/core/engines/training/expected";
+import { REST_BAND, restVerdict, WARMUP_REST } from "@/core/engines/training/rests";
 import { training } from "@/i18n/training";
 
 const W = training.gym;
 
 /** A serie: reps met → good, one short → fair, more → bad — at another load than planned, first
- * read as the reps it is worth at the planned load (Q-427 (a), TR-21). A pausa: within 20 % of the planned
+ * read as the reps it is worth at the planned load (Q-427 (a), TR-21). A pausa: `restJudged`; the change of esercizio within 20 % of the planned
  * one good, within 40 % fair, else bad. A tonnage against the last time's: as much → good, 90 %
  * → fair, less → bad. */
 export const JUDGE = {
@@ -50,9 +51,27 @@ export function serieJudged(
   return worth >= plan ? "good" : worth >= plan - JUDGE.repsShort ? "fair" : "bad";
 }
 
-export function restJudged(restS: number, planS: number): Judged {
-  const r = Math.abs(restS / Math.max(planS, 1) - 1);
-  return r <= JUDGE.restGood ? "good" : r <= JUDGE.restFair ? "fair" : "bad";
+/**
+ * A pausa's colour. After a working serie it is TR-63's verdict (Q-352 (a)), after a warm-up the
+ * same on TR-12's band: nella fascia good; corta fair, bad under half the floor (where the voto's
+ * part reaches 0, `restScore`); judged on the minutes as written; lunga no colour — «shown as time, never as an error». The change
+ * of esercizio has no band: against the planned one, as before.
+ */
+export function restJudged(
+  restS: number,
+  planS: number,
+  after: "work" | "warm" | "change" = "work",
+): Judged | undefined {
+  if (after === "change") {
+    const r = Math.abs(restS / Math.max(planS, 1) - 1);
+    return r <= JUDGE.restGood ? "good" : r <= JUDGE.restFair ? "fair" : "bad";
+  }
+  const band = after === "warm" ? WARMUP_REST : REST_BAND;
+  // judged as written, to a tenth of a minute: 59 s reads «1′» and is not yellow under it
+  const shown = Math.round(restS / 6) * 6;
+  const v = restVerdict(shown, band);
+  if (v === "in") return "good";
+  return v === "long" ? undefined : shown >= band.low / 2 ? "fair" : "bad";
 }
 
 export function tonJudged(done: number, was: number): Judged | undefined {
@@ -178,6 +197,17 @@ export function serieBars(
   // a pausa against twice the longest planned one: a long break fills its block, never
   // squashing the others (TR-18 flags a break over 3 × the planned)
   const gapTop = 2 * Math.max(...cols.map((_, i) => (gapped(i) ? planRest(i) : 0)), 60);
+  const judgedGap = (r: number | null, i: number) => {
+    const j =
+      r === null
+        ? undefined
+        : restJudged(
+            r,
+            planRest(i),
+            i === 0 ? "change" : cols[i - 1]?.s.warmup ? "warm" : "work",
+          );
+    return j ? { judged: j } : {};
+  };
   let w = 0;
   let k = 0;
   return cols.map(({ s, plan, last }, i) => {
@@ -227,7 +257,7 @@ export function serieBars(
                 ? { last: Math.min(last.restS / gapTop, 1), was: mins(last.restS) }
                 : {}),
               done: r !== null,
-              ...(r !== null ? { judged: restJudged(r, planRest(i)) } : {}),
+              ...judgedGap(r, i),
             },
           }
         : {}),

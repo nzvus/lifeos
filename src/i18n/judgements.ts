@@ -164,7 +164,7 @@ export const MODEL_WORDS: Record<string, ModelWords> = {
       },
       rests: {
         name: "Riposi",
-        why: "Riposi vicini a quelli previsti: troppo corti tolgono ripetizioni alle serie dopo.",
+        why: "Pause tra 1 e 3 minuti: più corte tolgono ripetizioni alle serie dopo.",
       },
       holding: {
         name: "Tenuta",

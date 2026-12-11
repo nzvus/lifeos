@@ -10,7 +10,8 @@
  *                full, falling to 0 half a plan beyond
  *   effort       its last working set's RIR in the role's band (compound 1–3,
  *                isolation 0–2), 0 two RIR outside; missing without RIR
- *   rests        each measured rest within ±30 % of the planned one, 0 at ±80 %
+ *   rests        each measured working rest nella fascia (TR-63, 60 s – 3 min; TR-50, Q-352 (a)),
+ *                0 at 30 s and at 5 min
  *   holding      tenuta (Q-170 (a)): the reps' drop from the first to the last
  *                working set at one load, per side; ≤ 20 % full, 0 at 50 %
  *                (his 30 Nov export: median 11 %, p90 25 %)
@@ -21,6 +22,7 @@
 import { bandScore } from "../judgements";
 import { daysBetween, type IsoDate } from "../time/date";
 import { repsAtLoad, RIR_BAND, vsExpected, type EffortRole } from "./expected";
+import { REST_BAND } from "./rests";
 
 export type ScoredExercise = {
   role: EffortRole;
@@ -47,6 +49,13 @@ export type SessionParts = {
   holding: number | null;
   constancy: number | null;
 };
+
+/** A working rest against TR-63's band, 0–1: full inside, 0 half the floor under it (30 s) and
+ * two minutes over it (5 min) — graded, as every part (MOD-43; the edges Claude's, 11 Dec). */
+export const restScore = (seconds: number) =>
+  seconds < REST_BAND.low
+    ? bandScore(seconds, { low: REST_BAND.low }, REST_BAND.low / 2)
+    : bandScore(seconds, { high: REST_BAND.high }, 120);
 
 const mean = (xs: readonly number[]) =>
   xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
@@ -103,11 +112,7 @@ export function sessionParts(exercises: readonly ScoredExercise[]): SessionParts
     const [low, high] = RIR_BAND[e.role];
     return [bandScore(rir, { low, high }, 2)];
   });
-  const rests = exercises.flatMap((e) =>
-    e.restS > 0
-      ? e.rests.map((r) => bandScore(r / e.restS, { low: 0.7, high: 1.3 }, 0.5))
-      : [],
-  );
+  const rests = exercises.flatMap((e) => e.rests.map(restScore));
   const holds = trained.flatMap((e) => {
     const drop = repDrop(e.done);
     return drop === null ? [] : [bandScore(drop, { high: 0.2 }, 0.3)];

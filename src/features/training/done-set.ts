@@ -4,7 +4,7 @@
  */
 import type { Serie } from "@/core/engines/training/sides";
 import type { SetRow } from "@/core/day/read";
-import { REST_FLOOR } from "@/core/engines/training";
+import { WARMUP_REST } from "@/core/engines/training";
 import type { DoneSet, GymExercise } from "./gym-types";
 
 /** One saved serie; `prevEnd` the end (epoch ms) of the serie before it, for its pausa. */
@@ -75,8 +75,10 @@ export type SeriePart = Pick<GymExercise, "of" | "unilateral" | "skipped" | "tre
 };
 
 /** The pausa after a warm-up and the change of esercizio, as he takes them (his timing): the
- * warm-up's at least its floor, at most 2 min (59 s in the export of 29 Oct). */
+ * warm-up's held in 60–120 s (TR-12, Q-353 (a); his median 57 s on 68). */
 export const pausesOf = (t: { warmupRestS: number; transitionS: number }) => ({
-  warmupRestS: Math.round(Math.min(120, Math.max(REST_FLOOR.warmup, t.warmupRestS))),
+  warmupRestS: Math.round(
+    Math.min(WARMUP_REST.high, Math.max(WARMUP_REST.low, t.warmupRestS)),
+  ),
   transitionS: Math.round(t.transitionS),
 });

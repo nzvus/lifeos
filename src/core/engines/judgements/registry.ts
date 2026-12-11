@@ -142,10 +142,10 @@ export const SESSION: ScoringModel = {
     },
     {
       key: "rests",
-      // his learnt rest (TR-10), the floors only a clamp (R-298 (3))
-      ref: ["history"] as const,
+      // TR-63's band, one for every esercizio (TR-50, Q-352 (a)): no longer his planned rest
+      ref: ["fixed"] as const,
       weight: w(10, 0, 20),
-      why: "Rests within the exercise's range.",
+      why: "Working rests inside 60 s – 3 min.",
     },
     {
       key: "holding",

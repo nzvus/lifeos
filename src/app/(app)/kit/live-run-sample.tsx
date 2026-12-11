@@ -313,7 +313,7 @@ export function LiveRunSample() {
         ]}
         advice={{
           title: "recuperi −11",
-          text: "tieni le pause vicine a quelle previste",
+          text: "tieni le pause tra 1 e 3 minuti",
           why: { href: "#dal-vivo", label: "Come valutiamo" },
         }}
       >

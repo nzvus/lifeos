@@ -43,13 +43,32 @@ describe("gym round K data (PAT-63, W-108 (6))", () => {
     expect(serieJudged(11, 12)).toBe("fair");
     expect(serieJudged(9, 11)).toBe("bad");
     expect(serieJudged(null, 11)).toBeUndefined();
-    expect(restJudged(96, 90)).toBe("good");
-    expect(restJudged(120, 90)).toBe("fair");
-    expect(restJudged(150, 90)).toBe("bad");
+    expect(restJudged(96, 90, "change")).toBe("good");
+    expect(restJudged(120, 90, "change")).toBe("fair");
+    expect(restJudged(150, 90, "change")).toBe("bad");
     expect(tonJudged(1.0, 1.0)).toBe("good");
     expect(tonJudged(0.95, 1.0)).toBe("fair");
     expect(tonJudged(0.5, 1.0)).toBe("bad");
     expect(tonJudged(0, 1.0)).toBeUndefined();
+  });
+
+  it("a working pausa wears TR-63's verdict, a warm-up's TR-12's band (Q-352 (a), Q-353 (a))", () => {
+    // nella fascia 60 s – 3 min, whatever was planned
+    expect(restJudged(60, 90)).toBe("good");
+    expect(restJudged(150, 90)).toBe("good");
+    expect(restJudged(180, 60)).toBe("good");
+    // corta: yellow, red under half the floor
+    expect(restJudged(45, 90)).toBe("fair");
+    expect(restJudged(20, 90)).toBe("bad");
+    // lunga: shown as time, never as an error
+    expect(restJudged(200, 90)).toBeUndefined();
+    // after a warm-up 60–120 s
+    // the colour follows the number as written: 59 s is «1′», 182 s is «3′»
+    expect(restJudged(59, 90)).toBe("good");
+    expect(restJudged(182, 90)).toBe("good");
+    expect(restJudged(54, 60, "warm")).toBe("fair");
+    expect(restJudged(90, 60, "warm")).toBe("good");
+    expect(restJudged(130, 60, "warm")).toBeUndefined();
   });
 
   it("a serie at another load is read as its reps at the planned load (Q-427 (a), TR-21, W-129 (19))", () => {
@@ -156,7 +175,8 @@ describe("gym round K data (PAT-63, W-108 (6))", () => {
     const bars = serieBars(part, { work: 90, warm: 60 });
     expect(bars[0]!.gap).toBeUndefined();
     expect(bars[1]!.gap).toMatchObject({ done: true, judged: "good", shown: "1′" });
-    expect(bars[2]!.gap).toMatchObject({ done: true, judged: "bad" });
+    // 150 s after a working serie planned at 90: nella fascia (TR-63), no longer red
+    expect(bars[2]!.gap).toMatchObject({ done: true, judged: "good" });
     expect(bars[3]!.gap).toMatchObject({ done: false, shown: "1,5′" });
     expect(bars[3]!.done).toBe(false);
     expect(bars[1]!.judged).toBe("fair");
@@ -168,6 +188,8 @@ describe("gym round K data (PAT-63, W-108 (6))", () => {
       },
     );
     expect(long[1]!.gap!.size).toBe(1);
+    // lunga: its time, no colour (TR-63)
+    expect(long[1]!.gap!.judged).toBeUndefined();
   });
 
   it("a serie a side at a time is one bar of two halves, sx · dx, each judged by itself (TR-13)", () => {

@@ -52,7 +52,7 @@ describe("rests from the person's habit", () => {
         measured: [20, 25, 22, 21, 24],
         warmup: true,
       }),
-    ).toEqual({ seconds: 30, source: "learnt" });
+    ).toEqual({ seconds: 60, source: "learnt" });
   });
 
   it("+30 s when reps fall ≥ 2 in 2 of the last 3 sessions; −15 s when they never fall at RIR ≥ 2", () => {

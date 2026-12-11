@@ -283,7 +283,7 @@ describe("the voto's lowest criterion and what to do about it (Q-121 (a), PAT-51
     const parts = [p("progression", "progressi", 1, 0.4), p("rests", "recuperi", 0, 0.1)];
     expect(lowestAdvice(parts, [])).toEqual({
       title: "recuperi −10",
-      text: "tieni le pause vicine a quelle previste",
+      text: "tieni le pause tra 1 e 3 minuti",
     });
     expect(
       lowestAdvice([p("volume", "volume", 0.5, 0.3), ...parts], ["petto: 6 serie"]),

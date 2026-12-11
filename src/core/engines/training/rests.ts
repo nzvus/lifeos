@@ -5,8 +5,8 @@
  *   other compounds                               90–120 s
  *   isolation and core                            60–90 s
  *   between sides                                 0–15 s
- *   after a warm-up, by the ramp                  30 / 45 / 60 s (practice; the
- *                                                 developer rests 57 s)
+ *   after a warm-up                               60–120 s (TR-12, Q-353 (a): the
+ *                                                 studies used 60–120 s; he rests 57 s)
  * Sources: Schoenfeld 2016; Singer 2024.
  *
  * Learnt and adaptive (dossiers/training.md §5.4): the person's own median
@@ -23,6 +23,42 @@ import { median, slope } from "./stats";
 export type Role = "compound" | "isolation" | "core" | "cardio";
 export type RestS = { low: number; high: number };
 
+/** The pausa after a warm-up set (TR-12, Q-353 (a)): his median held in this band, its floor
+ * when he has fewer than 5 of his own. */
+export const WARMUP_REST = { low: 60, high: 120 } as const;
+/** The band of a working pausa (TR-63, Q-352 (a); Singer 2024, ACSM 2026): one for every esercizio. */
+export const REST_BAND = { low: 60, high: 180 } as const;
+
+export type RestVerdict = "short" | "in" | "long";
+/** TR-63: a measured working rest is corta under 60 s, nella fascia to 3 min, lunga over. */
+export function restVerdict(
+  seconds: number,
+  band: { low: number; high: number } = REST_BAND,
+): RestVerdict {
+  return seconds < band.low ? "short" : seconds > band.high ? "long" : "in";
+}
+
+/** TR-63's pace marks (Q-354 (a); Schoenfeld 2015, Enes 2025). */
+export const PACE = { slowSPerRep: 10, fastShare: 0.7, learnMin: 5 } as const;
+export type PaceVerdict = "slow" | "fast";
+/**
+ * A serie's pace (TR-63): lenta over 10 s a rep; più veloce del solito under 70 % of his median
+ * seconds a rep on that esercizio (≥ 5 serie, `usual`; one side's on a one-side esercizio);
+ * slower than usual gets no mark.
+ */
+export function paceVerdict(p: {
+  seconds: number;
+  reps: number;
+  /** His past seconds a rep on this esercizio (this side's, when it has sides). */
+  usual: readonly number[];
+}): PaceVerdict | null {
+  if (!(p.seconds > 0) || !(p.reps > 0)) return null;
+  const spr = p.seconds / p.reps;
+  if (spr > PACE.slowSPerRep) return "slow";
+  const ok = p.usual.filter((x) => x > 0);
+  return ok.length >= PACE.learnMin && spr < PACE.fastShare * median(ok) ? "fast" : null;
+}
+
 export function restAfter(p: {
   role: Role;
   reps: number;
@@ -34,11 +70,7 @@ export function restAfter(p: {
   otherSide?: boolean | undefined;
 }): RestS {
   if (p.otherSide) return { low: 0, high: 15 };
-  if (p.warmup) {
-    const last = p.warmup.index >= p.warmup.of - 1;
-    if (last) return { low: 60, high: 60 };
-    return p.warmup.index === 0 ? { low: 30, high: 30 } : { low: 45, high: 45 };
-  }
+  if (p.warmup) return { low: WARMUP_REST.low, high: WARMUP_REST.high };
   if (p.role === "compound") {
     const heavy = p.reps <= 6 || (p.intensity ?? 0) >= 0.85;
     return heavy ? { low: 120, high: 180 } : { low: 90, high: 120 };
@@ -142,7 +174,7 @@ export function deloadSuggestion(p: {
   return rising >= n ? { type: "volume", weeks: rising } : null;
 }
 
-export const REST_FLOOR = { working: 60, warmup: 30 } as const;
+export const REST_FLOOR = { working: 60, warmup: WARMUP_REST.low } as const;
 const REST_CAP: Record<Role, number> = {
   compound: 180,
   isolation: 120,

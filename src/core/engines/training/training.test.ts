@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { addDays } from "../time/date";
-import { deloadSuggestion, expectedSetS, readiness, restAfter } from "./rests";
+import {
+  deloadSuggestion,
+  expectedSetS,
+  paceVerdict,
+  readiness,
+  restAfter,
+  restVerdict,
+} from "./rests";
 import type { SetForFlags } from "./sets";
 import { duplicateSessions, e1rm, setFlags, totalLoad } from "./sets";
 
@@ -84,7 +91,7 @@ describe("rests", () => {
     expect(restAfter({ role: "compound", reps: 10 })).toEqual({ low: 90, high: 120 });
     expect(restAfter({ role: "isolation", reps: 12 })).toEqual({ low: 60, high: 90 });
   });
-  it("between sides 0–15 s; after a warm-up 30 / 45 / 60 s by the ramp", () => {
+  it("between sides 0–15 s; after a warm-up 60–120 s (TR-12, Q-353 (a))", () => {
     expect(restAfter({ role: "isolation", reps: 12, otherSide: true })).toEqual({
       low: 0,
       high: 15,
@@ -92,15 +99,29 @@ describe("rests", () => {
     const ramp = [0, 1, 2].map((index) =>
       restAfter({ role: "compound", reps: 5, warmup: { index, of: 3 } }),
     );
-    expect(ramp).toEqual([
-      { low: 30, high: 30 },
-      { low: 45, high: 45 },
-      { low: 60, high: 60 },
-    ]);
+    expect(ramp).toEqual([0, 1, 2].map(() => ({ low: 60, high: 120 })));
   });
 });
 
 describe("gym mode's timing", () => {
+  it("TR-63: a working rest is corta, nella fascia or lunga; a serie lenta or più veloce del solito (Q-352 (a), Q-354 (a))", () => {
+    expect([59, 60, 180, 181].map((x) => restVerdict(x))).toEqual([
+      "short",
+      "in",
+      "in",
+      "long",
+    ]);
+    const usual = [4, 4, 4.2, 3.8, 4];
+    // over 10 s a rep: lenta, whatever his usual
+    expect(paceVerdict({ seconds: 101, reps: 10, usual: [] })).toBe("slow");
+    // 2,7 s a rep is under 70 % of his 4 s: più veloce del solito
+    expect(paceVerdict({ seconds: 27, reps: 10, usual })).toBe("fast");
+    // 2,8 s is exactly 70 %: no mark; slower than usual: no mark; fewer than 5 serie: no mark
+    expect(paceVerdict({ seconds: 28, reps: 10, usual })).toBeNull();
+    expect(paceVerdict({ seconds: 80, reps: 10, usual })).toBeNull();
+    expect(paceVerdict({ seconds: 20, reps: 10, usual: [4, 4, 4, 4] })).toBeNull();
+  });
+
   it("reps × the exercise's learnt seconds per rep, plus the setup", () => {
     const timed = [
       { reps: 10, seconds: 30 },
