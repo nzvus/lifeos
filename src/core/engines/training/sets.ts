@@ -6,12 +6,32 @@ import { median } from "./stats";
 
 /**
  * e1RM (TR-21): load × (1 + reps / 30) (Epley), 1–12 reps: beyond that the estimate is not
- * useful. RIR is NOT added: he gives it on few sets, and mixing sets with and without it
+ * useful. One serie brought to another load (the cube's bars, the voto); a day's «forza
+ * stimata» is `dayE1rm`. RIR is NOT added: he gives it on few sets, and mixing sets with and without it
  * breaks the comparison between sessions (his «le misurazioni sono strane», 16 Nov).
  */
 export function e1rm(reps: number, kg: number): number | null {
   if (!Number.isFinite(reps) || reps < 1 || reps > 12 || !(kg > 0)) return null;
   return kg * (1 + reps / 30);
+}
+
+/** The most reps a day's «forza stimata» is read from (TR-21 round 2, Q-356 (a); Reynolds 2006). */
+export const E1RM_DAY_REPS = 10;
+/**
+ * A day's «forza stimata» on an esercizio (TR-21 round 2, Q-443 (a)): its best loaded serie by
+ * Epley, when that serie has 1–10 reps. A day whose best serie is longer has none — it is read
+ * in reps at its load (the reps' record, TR-23), never from a weaker serie of that day.
+ */
+export function dayE1rm(sets: readonly { reps: number; kg: number }[]): number | null {
+  let short: number | null = null;
+  let long = 0;
+  for (const s of sets) {
+    if (!Number.isFinite(s.reps) || s.reps < 1 || !(s.kg > 0)) continue;
+    const x = s.kg * (1 + s.reps / 30);
+    if (s.reps <= E1RM_DAY_REPS) short = Math.max(short ?? 0, x);
+    else long = Math.max(long, x);
+  }
+  return short !== null && short >= long ? short : null;
 }
 
 /** How a load was typed. The stored load is always the total (03 T-10). */

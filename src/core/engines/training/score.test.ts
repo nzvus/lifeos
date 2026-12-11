@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { score, SESSION } from "../judgements";
-import { constancy, repDrop, sessionParts, type ScoredExercise } from "./score";
+import {
+  constancy,
+  repDrop,
+  restScore,
+  sessionParts,
+  type ScoredExercise,
+} from "./score";
 
 const w = (reps: number, rir: number | null = null) => ({ reps, warmup: false, rir });
 const p = (...reps: number[]) => reps.map((r) => ({ reps: r }));
@@ -29,8 +35,15 @@ describe("a session's parts for the session score", () => {
     expect(parts.volume).toBeCloseTo(1 - (0.9 - 5 / 6) / 0.5, 5);
     // Bench RIR 2 in 1–3 (1); curl RIR 3, one over 0–2 of a tolerance of 2 (0.5).
     expect(parts.effort).toBeCloseTo(0.75, 5);
-    // 78 and 85 within ±30 % of 80 (1, 1); 140 = 1.75 × 80, 0.45 over 1.3 of 0.5 → 0.1.
-    expect(parts.rests).toBeCloseTo((1 + 1 + 0.1) / 3, 5);
+    // TR-50, TR-63 (Q-352 (a)): 78, 85 and 140 s are all nella fascia (60 s – 3 min).
+    expect(parts.rests).toBe(1);
+    // corta: 45 s is 15 under 60 of a tolerance of 30 → 0.5; lunga: 240 s is 60 over 180 of 120 → 0.5
+    expect(sessionParts([{ ...bench, rests: [45, 240, 90] }]).rests).toBeCloseTo(
+      2 / 3,
+      5,
+    );
+    expect(restScore(30)).toBe(0);
+    expect(restScore(300)).toBe(0);
     // No loads given: one run each — bench 10 → 8 = 20 % (1), curl 9 → 8 = 11 % (1).
     expect(parts.holding).toBe(1);
   });

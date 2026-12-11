@@ -10,6 +10,25 @@ describe("the registry", () => {
     for (const m of REGISTRY)
       expect(m.parts.reduce((a, p) => a + p.weight.default, 0)).toBe(100);
   });
+  it("a part read on his history alone is named with its reason: his usual never judges by itself where a standard exists (MOD-43, Q-446 (a), W-162)", () => {
+    const alone = REGISTRY.flatMap((m) =>
+      m.parts
+        .filter((p) => p.ref.length === 1 && p.ref[0] === "history")
+        .map((p) => m.id + "." + p.key),
+    );
+    expect(alone.sort()).toEqual(
+      [
+        // already a standard: the gap from his mean hours on a fixed scale (Windred 2024)
+        "sleep.regularity",
+        // by nature against himself: no norm says one person's next step
+        "session.progression",
+        // weigh-ins in the last 7 days: a fixed count
+        "weighing.consistency",
+        // owes a standard: its own question in the gym's session (Q-446 (1))
+        "session.constancy",
+      ].sort(),
+    );
+  });
   it("one domain per model", () => {
     expect(new Set(REGISTRY.map((m) => m.domain)).size).toBe(REGISTRY.length);
   });

@@ -37,7 +37,7 @@ export type Timing = {
 export const DEFAULT_TIMING = {
   secPerRep: 3.5,
   restS: 90,
-  warmupRestS: 45,
+  warmupRestS: 60,
   transitionS: 90,
 } as const;
 const MIN = 5;

@@ -3,8 +3,11 @@
 1. [ ] *(retro 10 Dec: partly — TR-13's two rows built and tested; still to build: body weight + zavorra in `e1rm` (TR-21), the tipo «a tempo» in the Elenco's choice (TR-01), the «Today» lines)* Round 1's reads (no screen): the tipo «a tempo» in the Elenco's choice; the zavorra and body
    weight in `e1rm` (tests citing TR-21); two side rows read as one serie (tests citing TR-13);
    docs: TR-01, TR-13, TR-21 «Today».
+   11 Dec: none of his data to check the two on (0 serie at the sbarra or the parallele, 0 in seconds outside cardio): Q-444. Q-444 (a), his «yc»: not now.
 2. [ ] *(retro 10 Dec: decided, Q-352…Q-356 (a), in the delta; not built — TR-63's verdict, TR-50's band, TR-12 at 60 s; `score.ts` still «±30 % of the planned»)* Round 2 (step 2): the references per tipo and reps — pausa band, warm-up preset, pace —
    sourced, his median inside; one verdict rule. Stop A on its table.
+   Built 11 Dec: TR-12 (60 s, 60–120), TR-63's rules and the pausa's colour, TR-50's «pause» on the band; still open: the pace's mark (Q-442), TR-21 round 2 (Q-443).
+   Built 11 Dec (his «yc», W-162): TR-21 round 2 (`dayE1rm`, Q-443 (a)); the pace's «usual» = his last 20 serie (Q-442 (a)); the pace's fixed band (Q-445 (a), built); still open: the pace's mark drawn and shown; costanza's and the ramp's standards (W-162 (1), (3)).
 3. [x] The screen (step 3) after his directions (W-101) and a usability study; TR-62's clock and
    TR-13's sides built with it. Stop B: his rehearsal on his phone.
    Built 5 Dec night (round 6): TR-13's gesture — the side follows his taps (`sideStage`, `Gym.tsx` `tick`); still to build: two rows sx · dx and their reads.

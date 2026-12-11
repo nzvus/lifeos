@@ -320,7 +320,7 @@ const TIMES: Record<string, About> = {
     judged: "session.rests",
     what: "La pausa prevista prima di ogni serie di questo esercizio, oggi.",
     touches:
-      "Il conto alla rovescia della pausa, il blocco della pausa nel grafico e i «recuperi» del voto (entro ±30 %).",
+      "Il conto alla rovescia della pausa, il blocco della pausa nel grafico e i «recuperi» del voto (ogni pausa tra 1 e 3 minuti).",
   },
   "session_exercise.sets": {
     judged: "session.volume",

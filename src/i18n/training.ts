@@ -137,7 +137,7 @@ export const training = {
       progression: "una ripetizione in più sulla serie più debole",
       volume: "fai tutte le serie previste",
       effort: "segna il RIR sull’ultima serie di ogni esercizio",
-      rests: "tieni le pause vicine a quelle previste",
+      rests: "tieni le pause tra 1 e 3 minuti",
       holding: "allunga la pausa prima dell’ultima serie",
       constancy: "rimettilo nella settimana come di solito",
     },

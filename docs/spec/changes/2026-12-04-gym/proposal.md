@@ -763,3 +763,8 @@ the Elenco's two lists and `/palestra`: 4 targets under 44 px, as before.
 for it is the next kit change's; (2) «Allenati» on Corpo **not seen** (a local test sessione runs, the section hides):
 the same row seen on `/palestra`; (3) «La prossima» is today's proposal: it moves when a sessione is done; (4) the
 old `Cube` stays as the day's fallback (a sessione whose serie cannot be read) and in the gallery; (5) his phone.
+
+### His 11 Dec — «yc», and a standard beside his usual (W-162)
+His words whole in BACKLOG W-162 («Vorrei un qualche indice standard… vanno valutate anche in base allo
+storico, ma anche rispetto agli standard»). Here: Q-443 (a) and Q-442 (a) built (delta TR-21 round 2,
+TR-63), Q-444 (a) not now; the pace's fixed band is Q-445; the rule for every voto is Q-446 (MOD-43).

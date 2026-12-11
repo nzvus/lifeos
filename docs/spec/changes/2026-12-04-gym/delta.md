@@ -13,7 +13,27 @@
   WHEN under 60 s, **nella fascia** WHEN 60 s – 3 min, **lunga** WHEN over 3 min (shown as time,
   never as an error); one band for every esercizio. A serie is **lenta** WHEN over 10 s a rep, **più
   veloce del solito** WHEN its seconds a rep are under 70 % of his median on that esercizio
-  (≥ 5 serie); per side on a one-side esercizio; slower than usual gets no mark.
+  (≥ 5 serie; «usual» = his last 20, Q-442 (a)); per side on a one-side esercizio; slower than
+  usual gets no mark. **The fixed band holds his usual** (his W-162, Q-445 (a); Schoenfeld 2015): a
+  serie is **troppo veloce** WHEN under 0,5 s a rep, whatever his usual; his «usual» is read only
+  from serie inside 0,5–10 s a rep. Built 11 Dec (`PACE.fastSPerRep`, `paceVerdict`); the mark's
+  look not drawn; «troppo veloce» is a new word, into product.md §3 with that look.
+- **MOD-43** (model.md; Z2) — adds (his W-162, Q-446 (a), 11 Dec): **his usual never judges alone
+  where a standard exists.** A part read on «history» also takes a fixed band WHEN the evidence
+  has one (the two are a combination, the worse counts); a part left on «history» alone says why.
+  — Built 11 Dec: the test of the registry names the four such parts (`judgements.test.ts`):
+  the notte's regolarità (a fixed scale around his mean), progressione (against himself by
+  nature), the pesata's costanza (a fixed count), the sessione's costanza (owes its standard:
+  BACKLOG W-162 (1)). Outside the voti: a pasto's porzione and the warm-up ramp, W-162 (2), (3).
+  — Built 11 Dec, the rules and the pausa's colour: `rests.ts` `REST_BAND`, `restVerdict`, `paceVerdict`
+  (tests cite TR-63); `gym-k.ts` `restJudged` — nella fascia green, corta yellow and red under 30 s,
+  lunga its time with no colour, each judged on the minutes as written — 59 s reads «1′», green
+  (Claude's, undo: `restJudged`); after a warm-up the same on TR-12's
+  band; the change of esercizio still against the planned one. **Not built:** the pace's mark on the
+  screen (its «usual» and its look: Q-442). Weak points: the pausa after a pair
+  is judged as any other, though each side also rested while the other worked (his 9 Dec Cable
+  lateral raise: 34 s, yellow); a serie a side at a time has no measured rest
+  in the voto (`scoredExercise` skips sx → dx and dx → sx), as before.
 - **TR-64** (domains/training.md §3; Z4, an attribute of OBJ-27, computed) **Fermo** [Q-358 (a),
   W-104; no study defines a stall]: WHEN an esercizio's best e1RM (TR-21, ≤ 10 reps) and its reps
   at its top load have not risen in its last 4 sessioni THEN its box shows «fermo da n», with the
@@ -174,11 +194,24 @@
 - **VIS-90, changed (same)**: «nothing on its own clock» save one: a rolling line (VIS-10).
 - **TR-12** (Z5) after a warm-up set, before the first work set: his median (≥ 5), else **60 s**,
   within **60–120 s** [Q-353 (a); the studies used 60–120 s]; between exercises as today.
+  — Built 11 Dec: `rests.ts` `WARMUP_REST`, `duration.ts` `DEFAULT_TIMING`, `done-set.ts` `pausesOf`
+  (tests cite TR-12). His own median is 57 s: he is proposed 60.
 - **TR-21, round 2** [Q-356 (a); Reynolds 2006, Mayhew 2008]: e1RM from serie of **1–10 reps**; a
   serie of 11 or more counts as reps at its load (a record of reps); WHEN an esercizio has no serie
   ≤ 10 that day THEN its progress is read in reps at the load.
+  A day whose best serie (by Epley) has over 10 reps has no «forza stimata», even when another
+  serie had 10 or fewer: it is read whole in reps at its load (Q-443 (a), 11 Dec — else 73 of his
+  352 days would read lower on a better day).
+  — Built 11 Dec: `sets.ts` `dayE1rm`, read by `log.ts` `bestE1rm` and `advice.ts`'s trend (a gap);
+  one serie brought to another load keeps `e1rm` 1–12 (tests cite TR-21). On his 10 Dec export
+  255 of 352 days keep it, 97 are gaps.
 - **TR-50** (Z5) **pause** 10 = share of measured working rests **nella fascia** (TR-63), no longer
   within ± 30 % of the planned [Q-352 (a)].
+  — Built 11 Dec: `score.ts` `restScore` (graded as every part, MOD-43: full in the band, 0 at 30 s
+  and at 5 min — the edges Claude's; test cites TR-50); the part's reference is «fixed», its words
+  «Pause tra 1 e 3 minuti». On his 10 Dec export (`LIFEOS/review/2026-12-11/gym-reads/voti.py`, each
+  esercizio's voto in each sessione, main against this): the part changed on 93 of 279, full on 233
+  from 204, its mean 0,90 → 0,96; 74 of 379 voti moved (57 up, 17 down; median +2, −12 to +13).
 - **TR-01** (Z4, ATT-163, ATT-164, ATT-166) A **sessione** (voce, interval) holds its exercises in
   the order actually done (position rewritten on reorder), each holding **serie**. A serie:
   reps, load, RIR (optional), warm-up, side, start, end, confirmed. The esercizio's **tipo** sets

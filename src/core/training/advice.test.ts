@@ -263,6 +263,19 @@ describe("what gym mode proposes for an exercise", () => {
     expect(a.secPerRep).toBe(4.2);
     expect(a.trend.state).toBe("few");
   });
+
+  it("a loaded day whose best serie has over 10 reps is a gap in the trend, never reps among kg (TR-21, Q-443 (a))", () => {
+    const days = ["2026-10-05", "2026-10-08", "2026-10-12", "2026-10-15"];
+    const of = (reps: number[]) =>
+      adviseExercise({
+        pattern: "curl",
+        unilateral: false,
+        history: days.map((d) => session(d, sets("20", reps))),
+        timing,
+      }).trend.state;
+    expect(of([10, 9, 8])).not.toBe("few");
+    expect(of([12, 10, 9])).toBe("few");
+  });
 });
 
 describe("dumbbells go by the rack's pairs", () => {

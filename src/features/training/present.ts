@@ -8,7 +8,7 @@ import { criterionPart } from "@/i18n/judgements";
 import { learnStep, stepFor, type Equipment, type Rack } from "@/core/engines/training";
 import { F, type BoxEntry, type Fact } from "@lifeos/kit";
 import { training } from "@/i18n/training";
-import { e1rm, type LastSet, type Role, type Trend } from "@/core/engines/training";
+import { dayE1rm, type LastSet, type Role, type Trend } from "@/core/engines/training";
 import type { Score } from "@/core/engines/judgements";
 import type { SessionContext } from "@/core/training/context";
 import { guideOf } from "@/core/training/plan";
@@ -151,13 +151,13 @@ export function contextFacts(c: SessionContext): Fact[] {
   ];
 }
 
-/** The best e1RM (TR-21, no RIR) of the working sets; null without a loaded set of 1–12 reps. */
+/** The day's «forza stimata» (TR-21 round 2, no RIR) of the working sets: `dayE1rm`. */
 export function bestE1rm(sets: readonly LastSet[]): number | null {
-  const all = sets
-    .filter((x) => !x.warmup && x.reps !== null && x.loadKg !== null)
-    .map((x) => e1rm(x.reps!, Number(x.loadKg)))
-    .filter((v): v is number => v !== null);
-  return all.length ? Math.max(...all) : null;
+  return dayE1rm(
+    sets
+      .filter((x) => !x.warmup && x.reps !== null && x.loadKg !== null)
+      .map((x) => ({ reps: x.reps!, kg: Number(x.loadKg) })),
+  );
 }
 
 const PART_WORDS: Record<string, string> = {

@@ -1,8 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { addDays } from "../time/date";
-import { deloadSuggestion, expectedSetS, readiness, restAfter } from "./rests";
+import {
+  deloadSuggestion,
+  expectedSetS,
+  paceVerdict,
+  readiness,
+  restAfter,
+  restVerdict,
+} from "./rests";
 import type { SetForFlags } from "./sets";
-import { duplicateSessions, e1rm, setFlags, totalLoad } from "./sets";
+import { dayE1rm, duplicateSessions, e1rm, setFlags, totalLoad } from "./sets";
 
 describe("e1RM (TR-21)", () => {
   it("Epley on the reps, RIR never added; 1–12 reps only", () => {
@@ -10,6 +17,31 @@ describe("e1RM (TR-21)", () => {
     expect(e1rm(13, 80)).toBeNull();
     expect(e1rm(0, 80)).toBeNull();
     expect(e1rm(5, 0)).toBeNull();
+  });
+  it("a day's forza stimata comes from its best serie, only when that has 1–10 reps (TR-21, Q-443 (a))", () => {
+    // the best serie has 8 reps: its e1RM
+    expect(
+      dayE1rm([
+        { reps: 8, kg: 80 },
+        { reps: 10, kg: 70 },
+      ]),
+    ).toBeCloseTo(101.33, 2);
+    // the best serie has 12 reps (60 × 1,4 = 84 over 60 × 10 → 80): none, never the weaker serie
+    expect(
+      dayE1rm([
+        { reps: 12, kg: 60 },
+        { reps: 10, kg: 60 },
+      ]),
+    ).toBeNull();
+    // a longer serie that is weaker leaves the short one's
+    expect(
+      dayE1rm([
+        { reps: 15, kg: 20 },
+        { reps: 6, kg: 60 },
+      ]),
+    ).toBeCloseTo(72, 2);
+    expect(dayE1rm([{ reps: 11, kg: 40 }])).toBeNull();
+    expect(dayE1rm([{ reps: 10, kg: 0 }])).toBeNull();
   });
   it("a load is stored as the total: per dumbbell and per side count twice", () => {
     expect(totalLoad({ kg: 22.5, as: "perDumbbell" })).toBe(45);
@@ -84,7 +116,7 @@ describe("rests", () => {
     expect(restAfter({ role: "compound", reps: 10 })).toEqual({ low: 90, high: 120 });
     expect(restAfter({ role: "isolation", reps: 12 })).toEqual({ low: 60, high: 90 });
   });
-  it("between sides 0–15 s; after a warm-up 30 / 45 / 60 s by the ramp", () => {
+  it("between sides 0–15 s; after a warm-up 60–120 s (TR-12, Q-353 (a))", () => {
     expect(restAfter({ role: "isolation", reps: 12, otherSide: true })).toEqual({
       low: 0,
       high: 15,
@@ -92,15 +124,44 @@ describe("rests", () => {
     const ramp = [0, 1, 2].map((index) =>
       restAfter({ role: "compound", reps: 5, warmup: { index, of: 3 } }),
     );
-    expect(ramp).toEqual([
-      { low: 30, high: 30 },
-      { low: 45, high: 45 },
-      { low: 60, high: 60 },
-    ]);
+    expect(ramp).toEqual([0, 1, 2].map(() => ({ low: 60, high: 120 })));
   });
 });
 
 describe("gym mode's timing", () => {
+  it("TR-63: a working rest is corta, nella fascia or lunga; a serie lenta or più veloce del solito (Q-352 (a), Q-354 (a))", () => {
+    expect([59, 60, 180, 181].map((x) => restVerdict(x))).toEqual([
+      "short",
+      "in",
+      "in",
+      "long",
+    ]);
+    const usual = [4, 4, 4.2, 3.8, 4];
+    // over 10 s a rep: lenta, whatever his usual
+    expect(paceVerdict({ seconds: 101, reps: 10, usual: [] })).toBe("slow");
+    // 2,7 s a rep is under 70 % of his 4 s: più veloce del solito
+    expect(paceVerdict({ seconds: 27, reps: 10, usual })).toBe("fast");
+    // 2,8 s is exactly 70 %: no mark; slower than usual: no mark; fewer than 5 serie: no mark
+    expect(paceVerdict({ seconds: 28, reps: 10, usual })).toBeNull();
+    expect(paceVerdict({ seconds: 80, reps: 10, usual })).toBeNull();
+    expect(paceVerdict({ seconds: 20, reps: 10, usual: [4, 4, 4, 4] })).toBeNull();
+    // «usual» is his last 20 serie (Q-442 (a)): 30 old serie at 4 s, then 20 at 2,6 s — 2,5 s is his pace now
+    const moved = [...Array<number>(30).fill(4), ...Array<number>(20).fill(2.6)];
+    expect(paceVerdict({ seconds: 25, reps: 10, usual: moved })).toBeNull();
+    expect(paceVerdict({ seconds: 25, reps: 10, usual: moved.slice(0, 30) })).toBe(
+      "fast",
+    );
+    // the fixed band holds his usual (Q-445 (a), W-162): 10 reps in 2 s is troppo veloce even when
+    // that is his habit, and serie outside the band never make his «usual»
+    const habit = Array<number>(20).fill(0.2);
+    expect(paceVerdict({ seconds: 2, reps: 10, usual: habit })).toBe("too_fast");
+    expect(paceVerdict({ seconds: 30, reps: 10, usual: habit })).toBeNull();
+    expect(paceVerdict({ seconds: 5, reps: 10, usual: [] })).toBeNull();
+    expect(paceVerdict({ seconds: 27, reps: 10, usual: [...usual, 0.2, 0.2, 12] })).toBe(
+      "fast",
+    );
+  });
+
   it("reps × the exercise's learnt seconds per rep, plus the setup", () => {
     const timed = [
       { reps: 10, seconds: 30 },
