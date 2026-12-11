@@ -64,3 +64,49 @@ describe("StatoTiles — one look for every stato (PAT-113)", () => {
     expect(row(["lessato", "alVapore", "alForno", "fritto"], true)).toContain("sq lens");
   });
 });
+
+describe("StatoTiles — a tile held (PAT-113; his W-165, W-141 M3)", () => {
+  it("a tile with a hold is the kit's held tile; a start bought raw is only its lock", () => {
+    const html = renderToStaticMarkup(
+      <StatoTiles
+        label="Stato di Carote"
+        lens
+        options={[
+          {
+            key: "start",
+            label: "Crudo",
+            group: "start",
+            drawing: "",
+            touches: [],
+            locked: true,
+            nodata: true,
+            bare: true,
+            choose: {
+              label: "Comprato",
+              value: "crudo",
+              options: [{ value: "crudo", label: "Crudo" }],
+              save: () => Promise.resolve(null),
+            },
+          },
+          {
+            key: "fritto",
+            label: "Fritto",
+            group: "cottura",
+            drawing: "fritto",
+            touches: [],
+            off: true,
+            onHold: () => {},
+          },
+        ]}
+        value={[]}
+        onToggle={() => {}}
+      />,
+    );
+    // both held; the raw start has its lock and no word, the stato off is dimmed and named
+    expect(html.match(/k-hold/g)?.length).toBe(2);
+    expect(html).toContain("bare");
+    expect(html).toContain("k-statolock");
+    expect(html).toMatch(/aria-disabled="true"[^>]*>.*Fritto/s);
+    expect(html).not.toMatch(/k-statoname">Crudo/);
+  });
+});

@@ -12,6 +12,7 @@
  * never from già cotto; conservazione and scaldato only on cooked food (`allowed`). Cooled cooked
  * starch turns partly resistant (§16): a share of the starch leaves the carbs for the fibre. Pure.
  */
+import { startFromName } from "./start-name";
 import Big from "big.js";
 import { asWeighed } from "./edible";
 import { FACTORS, MEASURED } from "./states-factors.generated";
@@ -501,6 +502,15 @@ export function applyStati<T extends Record<string, string>>(
 
 export { startFromName } from "./start-name";
 
+/** How a cibo is bought, set by him on the cibo (W-141 M2, W-165): a text value of the cibo. */
+export const START_FIELD = "start";
+/** A cibo's start: the one he set, else the one its name says, else «crudo» (FD-96). */
+export function startOf(name: string, stored?: string | null): Start {
+  return (STARTS as readonly string[]).includes(stored ?? "")
+    ? (stored as Start)
+    : (startFromName(name) ?? "crudo");
+}
+
 /**
  * A cibo's own factors (Q-331 (a), stato §18: FD-95 folded): «stato.<key>.<micro>» = % kept, with
  * its source — measured or read for this cibo, so it wins over its gruppo's median (MOD-12).
@@ -508,25 +518,38 @@ export { startFromName } from "./start-name";
 export const STATO_PREFIX = "stato.";
 /** A cibo's own share of resistant starch for a stato: «stato.inFrigo.rs» (% of the starch). */
 export const RS_OWN = "rs";
+/** A stato he turned off for this cibo, in the Elenco (W-141 M3): «stato.fritto.off» = 1. */
+export const OFF_OWN = "off";
 /** Every catalog field a cibo's own factors may use. */
 export const OWN_FACTOR_FIELDS: readonly string[] = STATI.flatMap((s) => [
   ...RETAINED.map((m) => STATO_PREFIX + s.key + "." + m),
   // its share of the starch turned resistant, where the stato makes some (Q-338 (a))
   ...(s.rsShare ? [STATO_PREFIX + s.key + "." + RS_OWN] : []),
+  STATO_PREFIX + s.key + "." + OFF_OWN,
 ]);
 /** A catalog field «stato.lessato.vitC» → [«lessato», «vitC»]; null for any other. */
-export function ownFactorOf(field: string): [string, Retained | typeof RS_OWN] | null {
+export function ownFactorOf(
+  field: string,
+): [string, Retained | typeof RS_OWN | typeof OFF_OWN] | null {
   if (!field.startsWith(STATO_PREFIX)) return null;
   const [key, micro] = field.slice(STATO_PREFIX.length).split(".");
-  return key && micro && ([...RETAINED, RS_OWN] as readonly string[]).includes(micro)
-    ? [key, micro as Retained | typeof RS_OWN]
+  return key &&
+    micro &&
+    ([...RETAINED, RS_OWN, OFF_OWN] as readonly string[]).includes(micro)
+    ? [key, micro as Retained | typeof RS_OWN | typeof OFF_OWN]
     : null;
 }
 /** By stato key: % kept per micro, and the source that says so. */
 export type OwnFactors = Readonly<
   Record<
     string,
-    { kept: Partial<Record<Retained, number>>; rs?: number; source?: string }
+    {
+      kept: Partial<Record<Retained, number>>;
+      rs?: number;
+      source?: string;
+      /** Turned off for this cibo (W-141 M3): not offered on a riga. */
+      off?: true;
+    }
   >
 >;
 
@@ -541,6 +564,8 @@ export function withOwn(
     const o = own[s.key];
     // his own on a stato with no source's row (Q-416 (a)): over «keeps everything»
     const row = s.kept[group] ?? (o ? ALL : undefined);
+    // turned off only: no factor of his own, the gruppo's row as it is
+    if (o && Object.keys(o.kept).length === 0 && o.rs === undefined) return s;
     if (!o || !row) return s;
     const kept = RETAINED.map((m, i) => o.kept[m] ?? row[i]!) as unknown as Row;
     return {
@@ -694,6 +719,7 @@ export function ownOf(values: Readonly<Record<string, string>>): OwnFactors | un
     const o = ownFactorOf(f);
     if (!o || !Number.isFinite(Number(v))) continue;
     const x = (out[o[0]] ??= { kept: {} });
+    if (o[1] === OFF_OWN) continue;
     if (o[1] === RS_OWN) x.rs = Number(v);
     else x.kept[o[1]] = Number(v);
   }

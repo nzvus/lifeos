@@ -27,8 +27,13 @@ import {
   SHUT_ROW,
   factorsBy,
 } from "@lifeos/kit";
-import { RS_OWN, STATO_PREFIX } from "@/core/food/states";
-import { statiTiles, type StatiOf } from "@/features/box/stati-row";
+import { OFF_OWN, RS_OWN, STATO_PREFIX } from "@/core/food/states";
+import {
+  startChoices,
+  statiTiles,
+  type StatiEdit,
+  type StatiOf,
+} from "@/features/box/stati-row";
 import { planBox, type At } from "@/features/box/plan";
 import { useCodeBand, type BarcodeAnswer } from "./code-band";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
@@ -285,10 +290,11 @@ function useCiboStati(
   name: string,
   st: StatiOf | undefined,
   save: (stato: string, micro: string, kept: number) => Promise<string | null> | null,
+  edit?: StatiEdit,
 ) {
   const [on, setOn] = useState<readonly string[]>([]);
   if (!st) return null;
-  const tiles = statiTiles(name, st, on, setOn, true);
+  const tiles = statiTiles(name, st, on, setOn, true, edit);
   const key = on[0];
   const o = st.options.find((x) => x.key === key);
   // his own for this cibo, marked (underlined) beside the micro
@@ -398,6 +404,7 @@ export function FoodPlanBox({
   onRename,
   onRenameBrand,
   onGroup,
+  onStart,
   onOpen,
   stamp,
 }: {
@@ -414,7 +421,13 @@ export function FoodPlanBox({
   /** The barcode band's lookup and «Aggiungi come marca» (his §226). */
   onCode?: Pick<NonNullable<VerbServer["brand"]>, "lookup" | "fromCode">;
   /** A kind or micro per 100 typed in place, on the cibo or the marca (his §224). */
-  onEstimate?: (itemId: string, field: string, value: number) => Promise<string | null>;
+  onEstimate?: (
+    itemId: string,
+    field: string,
+    value: number | null,
+  ) => Promise<string | null>;
+  /** How the cibo is bought, set on it (W-141 M2). */
+  onStart?: (foodId: string, start: string) => Promise<string | null>;
   /** A marca's packs in place (his §221). */
   onPack?: Pick<NonNullable<VerbServer["brand"]>, "addPack" | "setPack">;
   /** A pack's price in € typed in place, «Salvato · Annulla» said (his Q-52 (a)). */
@@ -479,11 +492,48 @@ export function FoodPlanBox({
   );
   const own = view?.food;
   const unit = r.unit === "ml" ? "ml" : "g";
-  const stati = useCiboStati(r.name, own?.stati, (stato, micro, kept) =>
-    onEstimate && r.foodId
-      ? onEstimate(r.foodId, STATO_PREFIX + stato + "." + micro, kept)
-      : null,
+  // the round's two looks (Q-453): where the start is changed — one stays after his word
+  const look: StatiEdit["look"] =
+    typeof document !== "undefined" && document.documentElement.dataset["r19"] === "a"
+      ? "fact"
+      : "hold";
+  const start = own?.stati?.start;
+  const setStart = onStart && r.foodId ? (s: string) => onStart(r.foodId!, s) : undefined;
+  const stati = useCiboStati(
+    r.name,
+    own?.stati,
+    (stato, micro, kept) =>
+      onEstimate && r.foodId
+        ? onEstimate(r.foodId, STATO_PREFIX + stato + "." + micro, kept)
+        : null,
+    {
+      look,
+      ...(setStart ? { start: setStart } : {}),
+      // a stato off for this cibo (W-141 M3): a hold on its tile, and on again
+      ...(onEstimate && r.foodId
+        ? {
+            off: (key: string, off: boolean) =>
+              void onEstimate(
+                r.foodId!,
+                STATO_PREFIX + key + "." + OFF_OWN,
+                off ? 1 : null,
+              ),
+          }
+        : {}),
+    },
   );
+  // how it is bought, beside its gruppo: the two that decide its stati (look «fact»)
+  const startFact: Fact[] =
+    look === "fact" && start && setStart
+      ? [
+          {
+            key: "start",
+            label: foodWords.meal.ingredients.stati.startLabel,
+            shown: foodWords.meal.ingredients.stati.startNames[start],
+            choose: { value: start, options: startChoices(), save: setStart },
+          },
+        ]
+      : [];
   const group = r.of?.["group"];
   const groupWord = group ? ICONS.foodGroups[group]?.[0] : undefined;
   const cents = r.values["cents"];
@@ -538,6 +588,7 @@ export function FoodPlanBox({
             ),
             own?.doubts,
           ),
+          ...startFact,
         ]),
       }),
       // its confezioni, one level down: each its size and its price (W-40 zone 1, Q-153 (a))
@@ -683,6 +734,7 @@ export function FoodPlanBox({
             ),
             own?.doubts,
           ),
+          ...startFact,
         ]),
         // what does not sit together (FD-08), then its barcode band, under its values (his §226)
         bands: [

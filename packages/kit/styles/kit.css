@@ -13030,6 +13030,19 @@ button.k-ring-sq > .k-num {
   width: 9px;
   height: 9px;
 }
+/* held (a cibo's own box: its start chosen, a stato off for it): the tile's edge while the
+   finger stays, the kit's one hold (`useHold`) */
+.k-statorow > .k-stato.k-hchip.k-hold.holding {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+/* a start with no tile of its own (bought raw): only its lock, in the tile's middle */
+.k-statorow > .k-stato.k-hchip.bare.locked:not(.open) > .k-statolock {
+  position: static;
+}
+.k-statorow > .k-stato.k-hchip.bare.locked:not(.open) > .k-statolock svg {
+  width: 14px;
+  height: 14px;
+}
 /* no source has a number for it (Q-416 (a)): no fill, the border dashed — the kit's «empty» */
 .k-statorow > .k-stato.k-hchip.nodata {
   border-style: dashed;

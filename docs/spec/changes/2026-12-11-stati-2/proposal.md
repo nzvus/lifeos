@@ -1,6 +1,6 @@
 # Change 2026-12-11-stati-2 — the stati, round 2 (macro session 3)
 
-**Status:** slices 1 and 2 built (the pasto's keeping row gone; D1: an archived genitore is let go, Q-447 (a)); the study done 11 Dec («The study» below); Q-448 (a), Q-449 (a), Q-450 (a) taken by his «yc» and built 11 Dec («The build of the three answers» at the end); next the round of the looks it needs. Branch `stati-2`.
+**Status:** slices 1 and 2 built (the pasto's keeping row gone; D1: an archived genitore is let go, Q-447 (a)); the study done 11 Dec («The study» below); Q-448 (a), Q-449 (a), Q-450 (a) taken by his «yc» and built 11 Dec («The build of the three answers» at the end); screen 1 of the looks approved and built (Q-452 (a)); **screen 2 drawn 11 Dec, waits for his word (Q-453, Q-454)**; then screen 3 (a pasto's cooked weight). Branch `stati-2`.
 **Zoom:** Z3 (PAT-113: a stato tile's places) now; Z2 (FD-96's model: which cibi take which
 stati, the start as bought, his own stati) with the study.
 **ORCA cells:** none now (a stato is a number of a riga, FD-96; no row of `orca/` names the
@@ -224,4 +224,67 @@ the yield and a pasto's cooked weight. On main too: a riga's tile is 28 px again
   (`off.ts`), and with no gruppo no stati row is drawn, not even its start — until he picks «Gruppo»
   on its fact tile. **Screen 2 gains:** the locked tile changed by a hold (the four starts in
   place), its «cos'è» saying so, and a cibo with no gruppo saying what is missing.
+
+## The looks' round, screen 2: the cibo's own box (11 Dec; task 4) → Q-453, Q-454
+Plan's head: **open** (a look; a model step — where the start is kept). **Reading list (searched,
+read):** this proposal whole; BACKLOG W-165, W-141 whole (his 6 and 8 Dec lines), Q-452, Q-416,
+Q-383, W-159, W-163 (edit-engine proposal), W-72; `archive/2026-12-04-stato/proposal.md` §3b, §9,
+§25, §26; `product.md`, `model.md`, `patterns.md` whole, FD-96, design.md; `states.ts` (`applyStati`,
+`withOwn`, `ownFactorOf`), `start-name.ts`, `stati-row.ts`, `day-brands.ts` `ciboStati`, `boxes.tsx`
+`facts`, `box.ts`, `plan.ts`, kit `StatoTiles`, `FactRow`, `ChoiceList`, `hold.ts`; the photos of the
+cibo's box as it is (`round2/before-*.png`).
+**The lines it rests on:** his W-165 «gli stati lockati devono poter essere modificati. Non so
+come, forse tenendo premuto», «non abbiamo fatto capire che cosa significa il lucchetto… Lo facciamo
+comparire negli indizi?»; his W-163 «lo stesso meccanismo che si usa altrove, ovvero tab prolungato»;
+his W-141 «Alcuni stati dovrebbero essere probabilmente bloccati da configurazione», «configurabili
+ognuno di loro, modificabili da elenco i parametri che modificano»; W-84 «"crudo" non ha senso
+metterlo»; PAT-13 «a choice of up to four states: a tap goes to the next and saves»; PAT-108 «a word
+that is a choice → a `FactRow` tile»; PRD-11 «edit where you read»; PRD-29 «nothing twice»; stato §3b
+(Q-303 (a)): «"crudo", shown as a tile he can change».
+**One screen, not two** (design.md 2): this round is the cibo's box; a pasto's cooked weight (M8) is
+the pasto's box, the next screen.
+**Options weighed, on the photos:** look A, the start as a fact «Comprato» beside «Gruppo» (PAT-108's
+own piece, a tap cycles the four, PAT-13) — but at 360 the row of values already holds four tiles and
+the fifth starts at 301 px of 327: he must scroll sideways to find it, and the start is then said
+twice in the box (the lock and the fact, PRD-29). Look B, his own idea: the lock held opens the four
+starts under the row (the kit's `ChoiceList`, as a long choice opens under its field) — changed where
+it is read (PRD-11), said once; its cost: a cibo bought raw has no tile to hold (W-84), so in the
+Elenco only its row starts with a small empty lock. **Pick: B.**
+**Built for the photos** (the code is look B; look A by `html[data-r19="a"]`, read in `boxes.tsx` —
+one of the two is deleted after his word):
+- **The start kept on the cibo** (`core/food/states.ts` `START_FIELD`, `startOf`: his own, else the
+  name's, else «crudo»): a text value of the ingrediente, declared in the registry (`catalog.ts`
+  `START`), read with the drawing fields (`choices.ts`) and with a riga's estimates (`catalog.ts`,
+  `kinds.ts`), so a riga's numbers follow it; saved through the one verb (`verbs.editValue`), no
+  migration (a catalog value). ATT-163, ATT-164 in `orca/attributes.md`.
+- **A stato off for this cibo** (M3): `stato.<key>.off` among the cibo's own fields (`OFF_OWN`); in
+  the Elenco its tile is held — dimmed (the kit's `off` look), its «cos'è» says so, held again it is
+  on; a riga's row no longer offers it, one already picked stays (`statiTiles`). Why it matters: a
+  raw vegetable has six cotture and he uses two.
+- **The lock's words** (W-165): the action first, because the tile shows one line («Tieni premuto
+  per cambiarlo. È come lo compri…»; look A: «Si cambia in «Comprato», qui sotto…»).
+- **No gruppo** (a barcode's cibo): `ciboStati` no longer gives nothing — the row is its start and a
+  dimmed tile «Senza gruppo» whose «cos'è» says to pick «Gruppo» among the values.
+- kit `StatoTiles`: a tile's `onHold` (`useHold`), `choose` (held: `ChoiceList` under the row),
+  `bare` (no drawing; a raw start is only its lock); the gallery has the three samples.
+**Seen** (`LIFEOS/review/2026-12-11/stati-2/round2/index.html`; `round.mjs <w> <a|b>`, measures in
+`round-b-360.txt`, `round-b-320.txt`, `round-a-360.txt`; local copy of his 10 Dec export): Lamponi
+surgelati — the lock tapped, held, «Crudo» picked (the row becomes a raw cibo's), put back; Patate —
+the empty lock, «Fritto» held off and on again; a cibo with no gruppo made for the photo («Pizza
+surgelata prova», local data only). Every row `scroll = client` at 360 and 320 (254 in 254).
+**Not seen:** a riga on Oggi without the stato turned off (a test says it: `stati-row.test.ts`); on
+his phone; a real barcode's cibo.
+**The yield (M3's other half) is not drawn — found on the way:** a cottura's yield (`yieldG`, CREA
+Tabella C) changes one value only, the cibo's water (`applyStati`), and nothing reads a cibo's water
+(grep `src/`: the import alone). A yield typed per cibo would change no number on any screen; what
+he can weigh is the cooked pasto (M8), which gives the real yield. → Q-454.
+**Critic** (design.md 6): (1) an empty lock leads every raw cibo's row in the Elenco, a mark with no
+word until tapped — look B's cost, in Q-453; (2) the hold is not announced on a stato's tile (only
+the lock's words and an off tile's say «tieni premuto»): the same gap as every held tile in the app —
+W-148 (4)'s study, not this round; (3) the «cos'è» cuts its text after one line at 320 — fixed: the
+action is the first sentence in all four new texts; (4) the start set back to what its name says
+stays stored (equal, harmless); taking it away is the toast's «Annulla» only — named, a later
+«come dal nome» choice if he wants it; (5) look A's fifth tile off the row's edge at 360 — why B is
+the pick. The page findings the photos print («tiles touching», «gaps» in `k-section`) are the save
+toast over the list, there on main too.
 

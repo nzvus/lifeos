@@ -16,6 +16,8 @@ import {
   preparazioniFor,
   RETAINED,
   startFromName,
+  startOf,
+  ownFactorOf,
   STATI,
   statiFor,
   touches,
@@ -282,5 +284,23 @@ describe("a cibo's own share of resistant starch (Q-338 (a))", () => {
     expect(Number(his["fibre"])).toBeCloseTo(1.6 + 1.71);
     expect(OWN_FACTOR_FIELDS).toContain("stato.inFrigo.rs");
     expect(OWN_FACTOR_FIELDS).not.toContain("stato.lessato.rs");
+  });
+});
+
+describe("how a cibo is bought, and a stato off for it (FD-96; his W-141 M2, M3)", () => {
+  it("his own start over the name's, the name's over «crudo»", () => {
+    expect(startOf("Lamponi surgelati")).toBe("surgelato");
+    expect(startOf("Lamponi surgelati", "crudo")).toBe("crudo");
+    expect(startOf("Lamponi", "surgelato")).toBe("surgelato");
+    expect(startOf("Lamponi", "bollito")).toBe("crudo");
+    expect(startOf("Lamponi", null)).toBe("crudo");
+  });
+
+  it("«stato.<key>.off» is a cibo's own field, and no factor: the gruppo's row stays", () => {
+    expect(OWN_FACTOR_FIELDS).toContain("stato.fritto.off");
+    expect(ownFactorOf("stato.fritto.off")).toEqual(["fritto", "off"]);
+    expect(ownOf({ "stato.fritto.off": "1" })).toEqual({ fritto: { kept: {} } });
+    const fritto = STATI.filter((s) => s.key === "fritto");
+    expect(withOwn(fritto, "veg", { fritto: { kept: {}, off: true } })).toEqual(fritto);
   });
 });

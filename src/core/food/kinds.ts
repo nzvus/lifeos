@@ -18,7 +18,8 @@ import {
   NAME_FIELD,
   ownOf,
   ownOver,
-  startFromName,
+  START_FIELD,
+  startOf,
   statiOfLine,
 } from "./states";
 
@@ -68,7 +69,7 @@ export function lineEstimates(
           measuredFor(
             cibo?.[NAME_FIELD],
             est["group"],
-            startFromName(cibo?.[NAME_FIELD] ?? "") ?? "crudo",
+            startOf(cibo?.[NAME_FIELD] ?? "", cibo?.[START_FIELD]),
           ),
           ownOf(est),
         ),

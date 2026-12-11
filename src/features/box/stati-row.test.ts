@@ -171,3 +171,85 @@ describe("one look for every stato (his 4 Dec «uniformali»)", () => {
     ]);
   });
 });
+
+describe("what a cibo's own box sets on its row (PAT-113, FD-96; his W-141 M2, M3; W-165)", () => {
+  const veg = statiFor("veg", "surgelato").map((s) => opt(s, "veg"));
+  const st = (over: Partial<StatiOf> = {}): StatiOf => ({
+    start: "surgelato",
+    guessed: false,
+    options: veg,
+    ...over,
+  });
+  const save = () => Promise.resolve(null);
+
+  it("the locked start, held, is chosen among the four; its words say the hold first", () => {
+    const p = statiTiles("Spinaci surgelati", st(), [], () => {}, true, {
+      look: "hold",
+      start: save,
+    });
+    const lock = p.options[0]!;
+    expect(lock).toMatchObject({ key: "start", locked: true, label: "Surgelato" });
+    expect(lock.choose?.value).toBe("surgelato");
+    expect(lock.choose?.options.map((o) => o.label)).toEqual([
+      "Crudo",
+      "Secco",
+      "Surgelato",
+      "Già cotto",
+    ]);
+    expect(lock.about?.what.startsWith("Tieni premuto per cambiarlo.")).toBe(true);
+  });
+
+  it("bought raw: no «Crudo» tile on a riga (his W-84); in its own box only the lock that is held", () => {
+    const raw = st({ start: "crudo" });
+    expect(statiTiles("Spinaci", raw, [], () => {}).options[0]!.key).not.toBe("start");
+    const lens = statiTiles("Spinaci", raw, [], () => {}, true, {
+      look: "hold",
+      start: save,
+    });
+    expect(lens.options[0]).toMatchObject({ key: "start", bare: true, locked: true });
+    // the other look: the «Comprato» fact holds it, the row has no tile for it
+    const fact = statiTiles("Spinaci", raw, [], () => {}, true, {
+      look: "fact",
+      start: save,
+    });
+    expect(fact.options[0]!.key).not.toBe("start");
+  });
+
+  it("a stato off for this cibo: dimmed and held on again in its box, not offered on a riga", () => {
+    const off = st({
+      options: veg.map((o) => (o.key === "fritto" ? { ...o, hidden: true as const } : o)),
+    });
+    expect(veg.some((o) => o.key === "fritto")).toBe(true);
+    const said: [string, boolean][] = [];
+    const lens = statiTiles("Spinaci surgelati", off, [], () => {}, true, {
+      look: "hold",
+      off: (k, o) => said.push([k, o]),
+    });
+    const fritto = lens.options.find((o) => o.key === "fritto")!;
+    expect(fritto.off).toBe(true);
+    expect(fritto.about?.what.startsWith("Spento per questo cibo.")).toBe(true);
+    fritto.onHold!();
+    lens.options.find((o) => o.key === "lessato")!.onHold!();
+    expect(said).toEqual([
+      ["fritto", false],
+      ["lessato", true],
+    ]);
+    const riga = statiTiles("Spinaci surgelati", off, [], () => {});
+    expect(riga.options.map((o) => o.key)).not.toContain("fritto");
+    // one already picked on a riga stays there
+    const picked = statiTiles("Spinaci surgelati", off, ["fritto"], () => {});
+    expect(picked.options.map((o) => o.key)).toContain("fritto");
+  });
+
+  it("no gruppo (a barcode's cibo): its start, and a tile that says what is missing", () => {
+    const p = statiTiles(
+      "Pizza surgelata",
+      st({ options: [], noGroup: true }),
+      [],
+      () => {},
+      true,
+    );
+    expect(p.options.map((o) => o.key)).toEqual(["start", "noGroup"]);
+    expect(p.options[1]!.about?.what).toContain("Manca il gruppo");
+  });
+});

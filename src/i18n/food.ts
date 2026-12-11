@@ -203,6 +203,27 @@ export const food = {
         },
         /** The start as bought, the chain's first tile when it is not raw (W-141 M2). */
         starts: { secco: "Secco", surgelato: "Surgelato", giàCotto: "Già cotto" },
+        /** How a cibo is bought, as a choice (W-141 M2): the fact «Comprato», the held tile. */
+        startLabel: "Comprato",
+        startNames: {
+          crudo: "Crudo",
+          secco: "Secco",
+          surgelato: "Surgelato",
+          giàCotto: "Già cotto",
+        },
+        /** Where the lock is changed (W-165), after the tile's own words. */
+        startChange: {
+          hold: "Tieni premuto per cambiarlo.",
+          fact: "Si cambia in «Comprato», tra i valori qui sotto.",
+        },
+        startRaw: "È come lo compri: crudo.",
+        /** A cibo with no gruppo (a barcode's, W-165). */
+        noGroup: "Senza gruppo",
+        noGroupWhat:
+          "Manca il gruppo. Scegli «Gruppo» tra i valori qui sotto e compaiono le sue cotture.",
+        /** A stato he turned off for this cibo (W-141 M3), before its own words. */
+        offWhat:
+          "Spento per questo cibo. Tieni premuto per riaccenderlo: nei pasti non compare finché è spento.",
         startWhat: {
           secco: "È come lo compri: non si toglie. I valori sono del cibo secco.",
           surgelato: "È come lo compri: non si toglie. I valori sono già del surgelato.",

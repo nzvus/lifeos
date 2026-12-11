@@ -37,7 +37,7 @@ import {
 import { acrossBrands } from "./across-brands";
 import { COMPOUND_FIELDS } from "./compounds";
 import { EDIBLE_FIELD } from "./edible";
-import { eatenWith, NAME_FIELD, OWN_FACTOR_FIELDS } from "./states";
+import { eatenWith, NAME_FIELD, OWN_FACTOR_FIELDS, START_FIELD } from "./states";
 import { INTAKE_FIELDS } from "./intake";
 import { choicePrices, formatPrices, PRICE_FIELD } from "./cost";
 import { FIBRE_TYPES, KIND_FIELDS } from "./kinds";
@@ -608,11 +608,16 @@ export async function readFoodEstimates(
     EDIBLE_FIELD,
     // The food's group, for a meal's variety (E7 FOOD v2).
     "group",
+    // how the cibo is bought, his own (W-141 M2)
+    START_FIELD,
     // its own factors per stato, for a riga's saved stati (Q-331 (a), Q-332 (a))
     ...OWN_FACTOR_FIELDS,
   ]);
   for (const r of rows) {
-    const v = r.field === FIBRE_TYPES || r.field === "group" ? r.text : r.num;
+    const v =
+      r.field === FIBRE_TYPES || r.field === "group" || r.field === START_FIELD
+        ? r.text
+        : r.num;
     if (v) out.set(r.itemId, { ...out.get(r.itemId), [r.field]: v });
   }
   // the cibo's name, for the factors a study measured on that very food (Q-449 (a)): no new read

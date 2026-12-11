@@ -18,6 +18,8 @@ import {
   preparazioniFor,
   sourceOf,
   startFromName,
+  START_FIELD,
+  startOf,
   statiFor,
   touches,
   withOwn,
@@ -96,8 +98,10 @@ export function stateJudge(j: MealRefs) {
 export function ciboStati(c: FoodChoice, j: MealRefs): Stati | null {
   const judge = stateJudge(j);
   const group = c.drawing?.["group"];
+  // his own on the cibo (W-141 M2), else its name's, else «crudo»
+  const set = c.drawing?.[START_FIELD];
   const named = startFromName(c.name);
-  const start = named ?? "crudo";
+  const start = startOf(c.name, set);
   // the preparazione (peel, bone: FD-09's share, W-83 (2)) first, then the cotture; each with the
   // voto it leaves (W-83 (1)) — the share alone is judged as today (FD-09 applies it already)
   const prep = preparazioniFor(group, c.edible ? Number(c.edible) : null);
@@ -112,7 +116,8 @@ export function ciboStati(c: FoodChoice, j: MealRefs): Stati | null {
       .map((s) => s.key),
   );
   const all = every.filter((s) => reached.has(s.key));
-  if (all.length === 0) return null;
+  // no gruppo (a barcode's cibo, W-165): no stato is known for it — the row says what is missing
+  if (all.length === 0 && group) return null;
   const options = all.map((s) => ({
     key: s.key,
     group: s.group,
@@ -131,6 +136,8 @@ export function ciboStati(c: FoodChoice, j: MealRefs): Stati | null {
     source: sourceOf(s, group),
     // no source has a number for its gruppo (Q-416 (a)): it changes nothing
     ...(group && !known(s, group) ? { nodata: true as const } : {}),
+    // turned off for this cibo, in the Elenco (W-141 M3)
+    ...(c.own?.[s.key]?.off ? { hidden: true as const } : {}),
   }));
   // the voto of every pick the chain allows (stato §22): a tile shows the voto the cibo has after
   // its tap, the whole pick judged; the share is judged as today (FD-09 applies it already)
@@ -155,7 +162,8 @@ export function ciboStati(c: FoodChoice, j: MealRefs): Stati | null {
   const base = judge(c, c.per100);
   return {
     start,
-    guessed: named === null,
+    guessed: named === null && !set,
+    ...(group ? {} : { noGroup: true as const }),
     options,
     on: prep.map((s) => s.key),
     votoOf,

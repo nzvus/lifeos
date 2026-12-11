@@ -52,6 +52,59 @@ const SURGELATO: StatoOption[] = [
     nodata: true,
   },
 ];
+/**
+ * A cibo's own box, what he sets on its row (the round of Q-453): the start held to choose it
+ * among the four, a stato held off for this cibo (dimmed), a cibo bought raw — only its lock.
+ */
+const STARTS = ["Crudo", "Secco", "Surgelato", "Già cotto"].map((label) => ({
+  value: label,
+  label,
+}));
+const held = (o: StatoOption): StatoOption => ({ ...o, onHold: () => {} });
+const SET: StatoOption[] = [
+  {
+    ...SURGELATO[0]!,
+    choose: {
+      label: "Comprato",
+      value: "Surgelato",
+      options: STARTS,
+      save: () => Promise.resolve(null),
+    },
+  },
+  held(tile("lessato", "Lessato", "cottura", "vit", 75, 80)),
+  { ...held(tile("fritto", "Fritto", "cottura", "vit", 70, 79)), off: true },
+  held(tile("inUmido", "In umido", "cottura", "vit", 80, 80)),
+];
+const RAW: StatoOption[] = [
+  {
+    key: "start",
+    label: "Crudo",
+    group: "start",
+    drawing: "",
+    touches: [],
+    locked: true,
+    nodata: true,
+    bare: true,
+    about: { what: "Tieni premuto per cambiarlo.", touches: "" },
+    choose: SET[0]!.choose!,
+  },
+  ...RIGA.slice(1, 5).map(held),
+];
+/** No gruppo (a barcode's cibo): its start, and what is missing. */
+const NO_GROUP: StatoOption[] = [
+  SET[0]!,
+  {
+    key: "noGroup",
+    label: "Senza gruppo",
+    group: "start",
+    drawing: "",
+    touches: [],
+    off: true,
+    nodata: true,
+    bare: true,
+    about: { what: "Manca il gruppo.", touches: "" },
+  },
+];
 function Row({
   name,
   options,
@@ -115,6 +168,9 @@ export function StatiSection() {
       <Row name="Patate" options={RIGA} on={["sbucciato", "lessato"]} />
       <InBox title="Patate" value="77 kcal/100" options={RIGA.slice(1)} columns />
       <Row name="Lamponi surgelati" options={SURGELATO} on={["inUmido", "inFrigo"]} />
+      <InBox title="Lamponi surgelati" value="43 kcal/100" options={SET} columns />
+      <InBox title="Carote" value="35 kcal/100" options={RAW} columns />
+      <InBox title="Pizza surgelata" value="— kcal/100" options={NO_GROUP} columns />
     </section>
   );
 }

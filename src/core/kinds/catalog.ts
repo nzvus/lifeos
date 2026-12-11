@@ -146,6 +146,8 @@ export const LABEL_FIELDS = [
 const DOSE = { key: "dose", type: "number", min: 0, max: 5000 } as const;
 /** Its food group («veg», «nuts»; the icons' list), held to change in its tile (Q-51 (a)). */
 const GROUP = { key: "group", type: "text", internal: true } as const;
+/** How it is bought (crudo · secco · surgelato · giàCotto), his own over its name's (W-141 M2). */
+const START = { key: "start", type: "text", internal: true } as const;
 
 /**
  * Its «parte edibile»: the share eaten of what he weighs, in % (FD-09; USDA's refuse); absent =
@@ -177,7 +179,7 @@ const DECLARED: CatalogTypeInput[] = [
     storage: { table: "catalog_items", catalog: "food" },
     family: { rule: "levels", parent: null },
     // DOSE: his own quantity, over the learnt one in every meal (MOD-51, Q-50 (a), PAT-107)
-    fields: [...LABEL_FIELDS, PRICE, EDIBLE, DOSE, GROUP],
+    fields: [...LABEL_FIELDS, PRICE, EDIBLE, DOSE, GROUP, START],
     capture: "form",
     // «Parti da» is absorbed by «+» on its marche (his §217): a new marca from the most used
     verbs: ALL.filter((v) => v !== "startFrom"),

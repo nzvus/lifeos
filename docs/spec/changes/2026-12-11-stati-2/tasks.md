@@ -26,9 +26,12 @@
    a pasto's cooked weight typed (M8), the new cottura's tile if Q-448 is (a).
    **Screen 1 approved 11 Dec** (Q-452 (a), his «yc»; built, the gallery's samples added) (the stati row: «nessun dato», the locked start, the fold, the ladle):
    proposal «The looks' round, screen 1» → Q-452. Tests citing IDs: `stati-row.test.ts` (PAT-113,
-   W-141 M1, M2, Q-416 (a)), `states.test.ts` (Q-416 (a), Q-450 (a)). **Screen 2, not drawn:** where
-   the start and a stato's on/off are set, the yield (M3), a pasto's cooked weight (M8); from W-165: a hold on the
-   locked tile changes the start, the lock said in its «cos'è», a cibo with no gruppo.
+   W-141 M1, M2, Q-416 (a)), `states.test.ts` (Q-416 (a), Q-450 (a)). **Screen 2 drawn 11 Dec, waits for his word** (the cibo's own box:
+   where the start is changed — two looks —, a stato off per cibo by a hold, the lock's words, a cibo
+   with no gruppo): proposal «The looks' round, screen 2» → Q-453; the yield (M3) → Q-454. Tests
+   citing IDs: `stati-row.test.ts` (PAT-113, FD-96, W-141 M2, M3, W-165), `states.test.ts` (FD-96,
+   W-141 M2, M3), kit `stato-tiles.test.tsx` (PAT-113, W-165). **Screen 3, not drawn:** a pasto's
+   cooked weight (M8), on the pasto's box.
 5a. [x] The build of Q-448 (a), Q-449 (a), Q-450 (a), his «yc» of 11 Dec (FD-96): «In umido»,
    every factor from every source (`retention2.py` → `states-factors.generated.ts`), a measured
    food's own factor, potatoes kept and warmed. Tests citing IDs: `states.test.ts` (Q-448 (a),
