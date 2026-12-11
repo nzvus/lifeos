@@ -33,7 +33,13 @@ import { planBox, type At } from "@/features/box/plan";
 import { useCodeBand, type BarcodeAnswer } from "./code-band";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food as foodWords } from "@/i18n/food";
-import { pickProduct, type FoodView, type LibraryRow, type Product } from "./library";
+import {
+  brandSaysPerKg,
+  pickProduct,
+  type FoodView,
+  type LibraryRow,
+  type Product,
+} from "./library";
 import { useCallback, useEffect, useState } from "react";
 
 type Shown = { data: NutrientsData; nova?: number };
@@ -498,7 +504,8 @@ export function FoodPlanBox({
       key: p.key,
       label: p.name,
       tint: brandTint(order.indexOf(p.key)),
-      ...(p.perKg !== null ? { meta: F.num(p.perKg, "€") + "/kg" } : {}),
+      // said once (Q-436 (a)): not where a confezione of it is priced
+      ...(brandSaysPerKg(p) ? { meta: F.num(p.perKg!, "€") + "/kg" } : {}),
       // its € tile (Q-237 (a)): what his usual amount of this marca costs
       ...(p.perKg !== null && p.usual
         ? {

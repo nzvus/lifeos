@@ -488,6 +488,16 @@ const withEdible = (c: FoodChoice): Record<string, string> =>
 export const perKg = (centsPer100: string | undefined | null): number | null =>
   centsPer100 == null || centsPer100 === "" ? null : Number(centsPer100) / 10;
 
+/**
+ * Whether a marca's tile says its «€/kg» (Q-436 (a), rule 03, his W-149 (5) «il prezzo… più volte
+ * su varie tile»): only when none of its confezioni is priced — a priced confezione says the price
+ * he typed, and the «€/kg» is computed from it.
+ */
+export const brandSaysPerKg = (p: {
+  perKg: number | null;
+  packs?: readonly { cents?: number | null }[];
+}): boolean => p.perKg !== null && !(p.packs ?? []).some((k) => (k.cents ?? 0) > 0);
+
 /** A food's page (V-07, first part): its values, its products, the saved meals that use it. */
 export function foodPage(
   foods: readonly FoodChoice[],
