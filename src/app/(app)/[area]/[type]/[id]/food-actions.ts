@@ -27,6 +27,7 @@ import {
   type EstimateBefore,
   type FoodValueError,
 } from "@/core/food/edit";
+import { putBack, removeBrand, removePack, type Removed } from "@/core/food/remove";
 import { isValidGtin } from "@/core/food/barcode";
 import { fetchOff } from "@/app/_server/openfoodfacts";
 import type { BarcodeAnswer } from "@/features/library/code-band";
@@ -293,6 +294,36 @@ export async function setPack(
   if (!ok) return foodWords.brands.gone;
   revalidatePath("/", "layout");
   return null;
+}
+
+/**
+ * The bin of a held marca (Q-463 (M1), PAT-13, MOD-20): it and its confezioni deleted when no
+ * riga and no price names them, else archived; what was done, for the toast's «Annulla».
+ */
+export async function binBrand(
+  productId: string,
+): Promise<Removed | { refused: string }> {
+  const r = await removeBrand(await getDb(), await requireOwner(), productId);
+  if (r === "gone") return { refused: foodWords.brands.gone };
+  revalidatePath("/", "layout");
+  return r;
+}
+
+/** The bin of a held confezione (Q-463 (M1)): the same rule, on it alone. */
+export async function binPack(formatId: string): Promise<Removed | { refused: string }> {
+  const r = await removePack(await getDb(), await requireOwner(), formatId);
+  if (r === "gone") return { refused: foodWords.brands.gone };
+  revalidatePath("/", "layout");
+  return r;
+}
+
+/** «Annulla» on a bin's toast: the rows it marked are as they were (only his, `putBack`). */
+export async function binBack(r: Removed): Promise<void> {
+  const how = r?.how;
+  if ((how !== "deleted" && how !== "archived") || !Array.isArray(r.ids)) return;
+  const ids = r.ids.filter((x): x is string => typeof x === "string").slice(0, 200);
+  await putBack(await getDb(), await requireOwner(), { how, ids });
+  revalidatePath("/", "layout");
 }
 
 /**

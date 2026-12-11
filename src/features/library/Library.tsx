@@ -369,7 +369,24 @@ function List({
         {...(server.brand
           ? {
               onAddBrand: server.brand.add,
-              onPack: server.brand,
+              onPack: {
+                addPack: server.brand.addPack,
+                // a confezione's grams typed on its held tile (Q-463 (M1)): «Salvato · Annulla»
+                setPack: async (
+                  id: string,
+                  size: number,
+                  unit: "g" | "ml",
+                  before: number,
+                ) => {
+                  const refused = await server.brand!.setPack(id, size, unit);
+                  if (!refused)
+                    verbs.say(
+                      common.states.saved,
+                      () => void server.brand!.setPack(id, before, unit),
+                    );
+                  return refused;
+                },
+              },
               onCode: server.brand,
             }
           : {})}
@@ -403,6 +420,7 @@ function List({
             }
           : {})}
         {...(verbs.editEstimate ? { onEstimate: verbs.editEstimate } : {})}
+        {...(verbs.bin ? { onBin: (w, id, name) => void verbs.bin!(w, id, name) } : {})}
       />
     ) : (
       <Box key={r.key} density="row" rail={false} entry={row(tab, r, value(r))} />

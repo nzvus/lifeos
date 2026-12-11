@@ -398,11 +398,14 @@ export function FoodPlanBox({
   startOpen,
   onRename,
   onRenameBrand,
+  onBin,
   onGroup,
   onStart,
   onOpen,
   stamp,
 }: {
+  /** The bin of a held marca or confezione, by its id; its name for the toast (Q-463 (M1)). */
+  onBin?: (which: "brand" | "pack", id: string, name: string) => void;
   /** Its box read when it opens (W-10): nutrients, «Usato in», doubts, each marca's. */
   onOpen?: () => Promise<FoodView | null>;
   /** The page's render: a save refreshes the page, and an open box reads itself again. */
@@ -424,7 +427,15 @@ export function FoodPlanBox({
   /** How the cibo is bought, set on it (W-141 M2). */
   onStart?: (foodId: string, start: string) => Promise<string | null>;
   /** A marca's packs in place (his §221). */
-  onPack?: Pick<NonNullable<VerbServer["brand"]>, "addPack" | "setPack">;
+  onPack?: Pick<NonNullable<VerbServer["brand"]>, "addPack"> & {
+    /** `before`: the grams it had, for the toast's «Annulla». */
+    setPack: (
+      formatId: string,
+      size: number,
+      unit: "g" | "ml",
+      before: number,
+    ) => Promise<string | null>;
+  };
   /** A pack's price in € typed in place, «Salvato · Annulla» said (his Q-52 (a)). */
   onPackPrice?: (formatId: string, euros: number) => Promise<string | null>;
   actions: PlanAction[];
@@ -548,6 +559,7 @@ export function FoodPlanBox({
       ...(onRenameBrand && p.id
         ? { onRename: (name: string) => onRenameBrand(p.id!, name) }
         : {}),
+      ...(onBin && p.id ? { onRemove: () => onBin("brand", p.id!, p.name) } : {}),
       head: {
         ...(value(p.values) === null ? {} : { value: value(p.values)! }),
         ...(shown ? { strip: energyStrip(shown.data) } : {}),
@@ -591,6 +603,17 @@ export function FoodPlanBox({
               }
             : {}),
           ...(k.cents ? { meta: F.num(k.cents / 100, "€") } : {}),
+          // held: its grams typed in its place, its bin (Q-463 (M1))
+          ...(onPack && k.size !== null
+            ? {
+                size: {
+                  value: k.size,
+                  label: W.facts.packSize,
+                  save: (n: number) => onPack.setPack(k.id, n, unit, k.size!),
+                },
+              }
+            : {}),
+          ...(onBin ? { onRemove: () => onBin("pack", k.id, k.name) } : {}),
         })),
         ...(onPack && p.id
           ? {

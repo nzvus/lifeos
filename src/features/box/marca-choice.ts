@@ -14,8 +14,19 @@ export type MarcaChoices = {
   marche: readonly {
     id: string;
     name: string;
+    /**
+     * Archived or deleted since a riga named it (MOD-20): no choice any more — shown only on
+     * the riga that has it, so the day keeps its name.
+     */
+    gone?: true;
     /** Each confezione with its price in cents and its size, when known. */
-    packs: readonly { id: string; name: string; cents?: number; size?: number }[];
+    packs: readonly {
+      id: string;
+      name: string;
+      cents?: number;
+      size?: number;
+      gone?: true;
+    }[];
   }[];
 };
 
@@ -66,24 +77,31 @@ export function marcaOptions(
     };
   };
   // each marca's colour by the order of the marche's ids, as its tile in the Elenco
-  const order = b.marche.map((m) => m.id).sort();
+  // (one that is gone has no colour and takes no place among them)
+  const order = b.marche
+    .filter((m) => !m.gone)
+    .map((m) => m.id)
+    .sort();
+  const tintOf = (m: MarcaChoices["marche"][number], shade?: "confezione") =>
+    m.gone ? "var(--muted)" : brandTint(order.indexOf(m.id), shade);
   return [
     tile(null, null, food.meal.ingredients.noBrand, "var(--muted)"),
     ...b.marche.flatMap((m) => [
-      ...[tile(m.id, null, m.name, brandTint(order.indexOf(m.id)))].filter(
-        (o) => o.value === value,
-      ),
+      ...[tile(m.id, null, m.name, tintOf(m))].filter((o) => o.value === value),
       // € a kg (or a l): cents per gram × 1000 / 100
-      ...m.packs.map((k) =>
-        tile(
-          m.id,
-          k.id,
-          k.name + " · " + m.name,
-          brandTint(order.indexOf(m.id), "confezione"),
-          k.cents,
-          k.cents && k.size ? (k.cents * 10) / k.size : null,
+      ...m.packs
+        // one that is gone only where it is this riga's own
+        .filter((k) => !(m.gone || k.gone) || marcaPick(m.id, k.id) === value)
+        .map((k) =>
+          tile(
+            m.id,
+            k.id,
+            k.name + " · " + m.name,
+            m.gone || k.gone ? "var(--muted)" : tintOf(m, "confezione"),
+            k.cents,
+            k.cents && k.size ? (k.cents * 10) / k.size : null,
+          ),
         ),
-      ),
     ]),
   ];
 }

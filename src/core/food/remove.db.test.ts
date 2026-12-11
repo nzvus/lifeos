@@ -5,7 +5,7 @@ import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { readFoodChoices, readFoodFormats, readPacks } from "./catalog";
-import { putBack, removeBrand, removePack } from "./remove";
+import { keptNames, putBack, removeBrand, removePack } from "./remove";
 
 // Q-463 (M1), PAT-13; MOD-20: one marca, one confezione — deleted when nothing names it, else archived.
 describe("the bin on a marca and on a confezione (PAT-13, MOD-20)", () => {
@@ -123,5 +123,13 @@ describe("the bin on a marca and on a confezione (PAT-13, MOD-20)", () => {
     expect(await brands()).toContain("Barilla");
     expect((await row(priced)).archivedAt).not.toBeNull();
     expect((await row(bare)).deletedAt).not.toBeNull();
+    // a day's riga still reads their names (MOD-20 «the days keep it»); never another owner's
+    expect(await keptNames(db, a, [priced, bare, food])).toEqual(
+      new Map([
+        [priced, "1.250 g"],
+        [bare, "500 g"],
+      ]),
+    );
+    expect((await keptNames(db, b, [priced, bare])).size).toBe(0);
   });
 });

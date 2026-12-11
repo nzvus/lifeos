@@ -21,6 +21,7 @@ import {
 } from "@lifeos/kit";
 import type { GroundView } from "@/features/training/ground";
 import type { Undo } from "@/core/verbs";
+import type { Removed } from "@/core/food/remove";
 import { common } from "@/i18n/common";
 import { objects } from "@/i18n/objects";
 
@@ -141,6 +142,12 @@ export type VerbServer = {
     /** A barcode asked in the band, and the marca Open Food Facts gives for it (his §226). */
     lookup: (code: string) => Promise<BarcodeAnswer>;
     fromCode: (foodId: string, code: string) => Promise<{ ok: boolean; say: string }>;
+    /** The bin of a held marca or confezione (Q-463 (M1), MOD-20); `back` is its «Annulla». */
+    bin?: {
+      brand: (productId: string) => Promise<Removed | { refused: string }>;
+      pack: (formatId: string) => Promise<Removed | { refused: string }>;
+      back: (r: Removed) => Promise<void>;
+    };
     /** A kind or micro per 100 typed in place (his §224); `before` puts it back. */
     estimate: (
       itemId: string,
@@ -337,5 +344,24 @@ export function useObjectVerbs(server: VerbServer) {
       }
     : undefined;
 
-  return { act, actions, sheet, toast, say, saved, editValue, editEstimate, rename };
+  /**
+   * The bin of a held marca or confezione (Q-463 (M1)): one toast says what happened to it —
+   * deleted, or archived when a riga or a price names it (MOD-20) — with «Annulla».
+   */
+  const bins = server.brand?.bin;
+  const bin = bins
+    ? async (which: "brand" | "pack", id: string, name: string): Promise<void> => {
+        const r = await bins[which](id);
+        if ("refused" in r) return say(r.refused);
+        say(
+          name +
+            " · " +
+            (r.how === "deleted" ? common.states.deleted : common.states.archived),
+          () => bins.back(r).then(() => router.refresh()),
+        );
+        router.refresh();
+      }
+    : undefined;
+
+  return { act, actions, sheet, toast, say, saved, editValue, editEstimate, rename, bin };
 }

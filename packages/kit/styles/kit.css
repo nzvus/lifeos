@@ -7728,7 +7728,8 @@ button.k-kname::after {
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
 }
-.k-kinrow.variants > .k-variantprice {
+.k-kinrow.variants > .k-variantprice,
+.k-held > .k-variantprice {
   --fam: var(--kin);
   flex: none;
   justify-content: center;
@@ -7740,11 +7741,13 @@ button.k-kname::after {
   border-bottom-left-radius: 0;
   color: var(--muted);
 }
-.k-kinrow.variants > .k-variantprice.on {
+.k-kinrow.variants > .k-variantprice.on,
+.k-held > .k-variantprice.on {
   color: var(--ink);
 }
 /* the corner top right, as on every fact's tile (a chip's own `::before` starts at its left) */
-.k-kinrow.variants > .k-variantprice::before {
+.k-kinrow.variants > .k-variantprice::before,
+.k-held > .k-variantprice::before {
   left: auto;
 }
 /* a genitore offered (Q-193 (a)): the previsto's look — outlined dashed, no fill (VIS-22) */
@@ -8255,6 +8258,53 @@ body > .k-page {
 }
 .k-kinnew.k-variantname[aria-invalid="true"] {
   box-shadow: inset 0 0 0 1px var(--tomato);
+}
+/* Q-463 (M1), Q-461 (A) «Cornice» (his W-163: «Non si possono eliminare singole marche o singole
+   porzioni»): a held tile's field and its bin are one thing — one edge around them in the tile's
+   colour, an outline in the row's own gap (nothing is made narrower); a confezione's price
+   stays between its grams and its bin */
+.k-held,
+.k-box.bands .k-kinrow > .k-held {
+  display: flex;
+  flex: 1 0 auto;
+  gap: var(--gap, 4px);
+  padding: 0;
+  border-radius: 9px;
+  background: none;
+  outline: 2px solid var(--kin);
+  outline-offset: 1px;
+}
+/* the frame stands 3 px out of its tiles, in the gaps the rows already have: a sideways row
+   clips there, so the row lends it that room and takes it back (no tile moves) */
+.k-kinrow:has(> .k-held),
+.k-box.bands .k-kinrow:has(> .k-held) {
+  margin: -3px;
+  padding: 3px;
+}
+/* its field and keys read as the row's own tiles do: centred, the row's size of type */
+.k-held > * {
+  font-size: var(--fs-b3);
+  text-align: center;
+}
+/* the field as a held tile's field has been in this row: the row's tile, its rim in its tone */
+.k-held > .k-kinnew.k-variantname {
+  background: var(--tile, transparent);
+}
+/* its keys are tiles of the row: the bin takes the room the row has left */
+.k-held > .k-chip {
+  min-height: var(--row-h, var(--ctl-dense));
+  border: 0;
+  border-radius: 8px;
+  background: var(--tile, var(--sheet));
+}
+.k-held > .k-binkey {
+  flex: 1 0 44px;
+  justify-content: center;
+  padding: 0;
+  color: var(--tomato);
+}
+.k-held > .k-binkey .k-glyph {
+  color: var(--tomato);
 }
 @keyframes k-hold {
   to {

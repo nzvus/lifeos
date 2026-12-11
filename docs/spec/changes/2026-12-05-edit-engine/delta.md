@@ -112,7 +112,11 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   its bin stands beside it, one frame in its colour (Q-461 A); WHEN a confezione's tile is held THEN its grams are
   typed in its place, its price beside, its bin. The bin follows MOD-20: never on a riga and never priced, deleted;
   else archived — out of every choice, the days and prices keep it; one toast with «Annulla». A marca takes its
-  confezioni with it. Today: the core (`core/food/edit.ts` `removeBrand`, `removePack`); the tiles not built.
+  confezioni with it. WHEN a riga of a day names a marca or a
+  confezione archived since THEN that riga still reads its name («800 g · Lidl»), in no colour, and no other riga is
+  offered it; a saved pasto that preferred it reads its cibo with no marca until it is put back. The price's tile in a
+  held confezione's frame opens the price's own field; the grams typed say «Salvato · Annulla». Today: built 11 Dec
+  (`core/food/remove.ts`, kit `VariantRow` `.k-held`, `day-brands.ts`), in the Elenco's cibo box; not on his phone yet.
 
 - **PAT-13, addition — a change shown before it is written** (Q-464 (P1), his «yc», 11 Dec; his W-163 (10) «una preview
   di come apparirebbero tutti i dati cambiati… toccare la tile fa toggle… un tasto conferma»). WHEN a source brings

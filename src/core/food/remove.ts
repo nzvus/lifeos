@@ -112,6 +112,29 @@ export async function removePack(
   });
 }
 
+/**
+ * The names of marche and confezioni by id, whatever their life: a day's riga keeps the name of
+ * one he archived or deleted since (MOD-20 «the days keep it», ADR-0007).
+ */
+export async function keptNames(
+  db: Db,
+  owner: Owner,
+  ids: readonly string[],
+): Promise<Map<string, string>> {
+  if (ids.length === 0) return new Map();
+  const rows = await db
+    .select({ id: catalogItems.id, name: catalogItems.name })
+    .from(catalogItems)
+    .where(
+      and(
+        ownedBy(catalogItems, owner),
+        inArray(catalogItems.id, [...ids]),
+        inArray(catalogItems.catalog, ["product", "format"]),
+      ),
+    );
+  return new Map(rows.map((r) => [r.id, r.name]));
+}
+
 /** «Annulla»: the rows a bin marked are as they were (only marche and confezioni, only his). */
 export async function putBack(db: Db, owner: Owner, r: Removed): Promise<void> {
   if (r.ids.length === 0) return;

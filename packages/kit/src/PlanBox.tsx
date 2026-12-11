@@ -29,7 +29,7 @@ import { List } from "./List";
 import { Glyph } from "./Glyph";
 import { PartLightContext, PRICE_LIT, type LitFactors } from "./part-light";
 import { SmallFacts } from "./SmallFact";
-import { VariantRow, type VariantTile } from "./VariantRow";
+import { VariantRow, variantTile, type VariantTile } from "./VariantRow";
 import { FactRow, type Fact } from "./FactRow";
 import { BarcodeBand } from "./BarcodeBand";
 import { InfoTile, type InfoTileData } from "./InfoTile";
@@ -351,6 +351,8 @@ export type PlanVariant = {
   meta?: string;
   /** A long press on its chip renames it (his §311, PAT-13): a refusal, or null. */
   onRename?: (name: string) => Promise<string | null>;
+  /** Held, its bin beside its name's field (Q-463 (M1)): the caller deletes or archives it. */
+  onRemove?: () => void;
   /** Its colour (a marca's, W-40): its chip's stripe and fill. */
   tint?: string;
   /** What it changes in the head (its number, its voto). */
@@ -646,13 +648,7 @@ export function PlanBox({
             them (W-40 zone 1, his 30 Nov «la marca sopra i macro sotto il titolo») */}
           {(vs.length > 0 || onAddVariant) && (
             <VariantRow
-              items={vs.map((x) => ({
-                key: x.key,
-                label: x.label,
-                ...(x.meta ? { meta: x.meta } : {}),
-                ...(x.onRename ? { onRename: x.onRename } : {}),
-                ...(x.tint ? { tint: x.tint } : {}),
-              }))}
+              items={vs.map(variantTile)}
               on={key}
               onPick={setKey}
               {...(onAddVariant ? { onAdd: onAddVariant } : {})}
