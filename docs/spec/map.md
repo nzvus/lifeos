@@ -203,6 +203,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `PageSwipe` | 2 | app/(app)/kit/swipe-sample.tsx, app/(app)/oggi/day-page.tsx |
 | `PartsBand` | 2 | app/(app)/kit/rings-sample.tsx, app/(app)/oggi/day-page.tsx |
 | `RangeNav` | 2 | app/(app)/[area]/andamento/[tracker]/page.tsx, app/(app)/oggi/andamento/page.tsx |
+| `SmallFacts` | 2 | app/(app)/kit/day-card-sample.tsx, app/(app)/kit/packs-sample.tsx |
 | `Unknown` | 2 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx |
 | `AboutTile` | 1 | app/(app)/kit/choice-sample.tsx |
 | `AboutWords` | 1 | app/(app)/layout.tsx |
@@ -231,7 +232,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `RowVoto` | 1 | features/add/LineAdd.tsx |
 | `Sheet` | 1 | features/library/PantryActions.tsx |
 | `SidewaysWheel` | 1 | app/(app)/layout.tsx |
-| `SmallFacts` | 1 | app/(app)/kit/day-card-sample.tsx |
 | `SortChips` | 1 | features/gallery/Pieces.tsx |
 | `StatoTiles` | 1 | app/(app)/kit/stati-sample.tsx |
 | `Stepper` | 1 | features/day/WaterRow.tsx |

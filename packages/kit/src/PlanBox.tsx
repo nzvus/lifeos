@@ -474,9 +474,15 @@ export function PlanBox({
 }: ThingBoxPlace & {
   /**
    * Its price, one € tile in every card (Q-237 (a), W-40): tapped, its parts fill by their share
-   * of it (`parts`: the «Ingredienti» half opens), or the marca and confezione that make it light.
+   * of it and are named with their cost right under it (`costs`, in `shares`' order; Q-469 (S)),
+   * or the marca and confezione that make it light.
    */
-  price?: { v: string; w: string; parts?: boolean; shares?: number[] };
+  price?: {
+    v: string;
+    w: string;
+    shares?: number[];
+    costs?: readonly { label: string; shown: string }[];
+  };
   entry: BoxEntry;
   /** In the plan's order; a slot with no data is left out by the caller (PRD-22). */
   slots?: PlanSlot[];
@@ -726,16 +732,11 @@ export function PlanBox({
                   v: (v?.price ?? price)!.v,
                   w: (v?.price ?? price)!.w,
                   ...(price?.shares ? { parts: price.shares } : {}),
-                  press: {
-                    on: priceOn,
-                    set: (on) => {
-                      setPart(on ? PRICE_LIT : null);
-                      if (on && price?.parts) {
-                        setPickedM(null);
-                        setOpen(true);
-                      }
-                    },
-                  },
+                  // its costs under it, unless the half «Ingredienti» already shows them (Q-469 (S))
+                  ...(price?.costs && !(open && half === "parts")
+                    ? { own: price.costs }
+                    : {}),
+                  press: { on: priceOn, set: (on) => setPart(on ? PRICE_LIT : null) },
                 },
               ]}
             />

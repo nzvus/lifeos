@@ -55,10 +55,14 @@ const totalOf = (l: Line) => l.parents.reduce((a, p) => a + p.q, 0) + l.own;
 const lineCents = (l: Line) =>
   l.f.centsPer100 ? (totalOf(l) * l.f.centsPer100) / 100 : null;
 
-export function mealPrice(
-  ingredients: Groups,
-): { v: string; w: string; shares: number[] } | null {
-  const cs = ingredientLines(ingredients).map(lineCents);
+export function mealPrice(ingredients: Groups): {
+  v: string;
+  w: string;
+  shares: number[];
+  costs: { label: string; shown: string }[];
+} | null {
+  const lines = ingredientLines(ingredients);
+  const cs = lines.map(lineCents);
   const priced = cs.reduce<number>((a, c) => a + (c ?? 0), 0);
   if (priced <= 0) return null;
   const missing = cs.filter((c) => c === null).length;
@@ -66,6 +70,11 @@ export function mealPrice(
     v: "≈ " + F.num(Math.round(priced) / 100, "€"),
     w: missing ? missing + " senza prezzo" : "",
     shares: cs.map((c) => c ?? 0),
+    // each riga's cost, named: the € tile's own tiles (Q-469 (S))
+    costs: cs.map((c, i) => ({
+      label: lines[i]!.f.name,
+      shown: c === null ? "—" : F.num(c / 100, "€"),
+    })),
   };
 }
 

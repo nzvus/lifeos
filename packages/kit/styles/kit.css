@@ -12995,6 +12995,37 @@ button.k-ring-sq > .k-num {
 }
 /* with no split line (a cibo: no parts share its price) the number sits in the middle, never at
    the left with nothing beside it (his W-149 (5): «se non c'è la barra devono essere centrati») */
+/* the € tile on, its parts named right under it (PAT-13 «an open piece», Q-469 (S), Q-461 (A)):
+   the tile carries the edge in the price's colour, one frame around it and its tiles */
+.k-sfacts.owning {
+  border-radius: 8px;
+  outline: var(--ring) solid var(--price-fill);
+  outline-offset: 0;
+}
+.k-sfacts.owning > .k-sfact.on {
+  outline: 0;
+  box-shadow: inset 0 0 0 var(--ring) var(--price-fill);
+}
+.k-sfacts > .k-sfactown {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+/* one width for all (the round's photo): two and a sliver at 360, so the row says it goes on */
+.k-box.bands .k-sfactown > .k-fact {
+  /* 124 px with the tile's own padding */
+  flex: 0 0 calc(124px - 2 * var(--cell-x));
+  min-width: 0;
+}
+/* its answer is under it: the half «Ingredienti» is not ringed as its place then */
+.k-zones[data-lit="price"]:has(> .k-sfacts.owning) .k-xorhalf:last-child {
+  outline: 0;
+}
+.k-sfactown > .k-fact > span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .k-sfact[aria-pressed]:not(:has(.k-sfact-split)) {
   justify-content: center;
 }
