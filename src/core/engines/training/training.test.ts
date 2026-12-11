@@ -151,6 +151,15 @@ describe("gym mode's timing", () => {
     expect(paceVerdict({ seconds: 25, reps: 10, usual: moved.slice(0, 30) })).toBe(
       "fast",
     );
+    // the fixed band holds his usual (Q-445 (a), W-162): 10 reps in 2 s is troppo veloce even when
+    // that is his habit, and serie outside the band never make his «usual»
+    const habit = Array<number>(20).fill(0.2);
+    expect(paceVerdict({ seconds: 2, reps: 10, usual: habit })).toBe("too_fast");
+    expect(paceVerdict({ seconds: 30, reps: 10, usual: habit })).toBeNull();
+    expect(paceVerdict({ seconds: 5, reps: 10, usual: [] })).toBeNull();
+    expect(paceVerdict({ seconds: 27, reps: 10, usual: [...usual, 0.2, 0.2, 12] })).toBe(
+      "fast",
+    );
   });
 
   it("reps × the exercise's learnt seconds per rep, plus the setup", () => {

@@ -38,19 +38,25 @@ export function restVerdict(
   return seconds < band.low ? "short" : seconds > band.high ? "long" : "in";
 }
 
-/** TR-63's pace marks (Q-354 (a); Schoenfeld 2015, Enes 2025). */
+/**
+ * TR-63's pace marks (Q-354 (a), Q-445 (a); Schoenfeld 2015: similar growth from 0,5 to 8 s a rep
+ * with serie to failure, worse over 10 s — few studies). The fixed band holds his usual (W-162).
+ */
 export const PACE = {
+  fastSPerRep: 0.5,
   slowSPerRep: 10,
   fastShare: 0.7,
   learnMin: 5,
   usualLast: 20,
 } as const;
-export type PaceVerdict = "slow" | "fast";
+export type PaceVerdict = "too_fast" | "slow" | "fast";
 /**
- * A serie's pace (TR-63): lenta over 10 s a rep; più veloce del solito under 70 % of his median
- * seconds a rep on that esercizio (≥ 5 serie, `usual`; one side's on a one-side esercizio);
- * slower than usual gets no mark. «Usual» is his last 20 serie (Q-442 (a)): it follows a change
- * of clock or of habit in about three sessioni.
+ * A serie's pace (TR-63). Against the fixed band first, whatever his usual: troppo veloce under
+ * 0,5 s a rep, lenta over 10 s. Inside it, più veloce del solito under 70 % of his median seconds
+ * a rep on that esercizio (`usual`; one side's on a one-side esercizio); slower than usual gets
+ * no mark. «Usual» is his last 20 serie that were inside the band (Q-442 (a), Q-445 (a)), from 5
+ * of them: it follows a change of clock or of habit, and a habit outside the band never becomes
+ * the measure.
  */
 export function paceVerdict(p: {
   seconds: number;
@@ -60,8 +66,11 @@ export function paceVerdict(p: {
 }): PaceVerdict | null {
   if (!(p.seconds > 0) || !(p.reps > 0)) return null;
   const spr = p.seconds / p.reps;
+  if (spr < PACE.fastSPerRep) return "too_fast";
   if (spr > PACE.slowSPerRep) return "slow";
-  const ok = p.usual.filter((x) => x > 0).slice(-PACE.usualLast);
+  const ok = p.usual
+    .filter((x) => x >= PACE.fastSPerRep && x <= PACE.slowSPerRep)
+    .slice(-PACE.usualLast);
   return ok.length >= PACE.learnMin && spr < PACE.fastShare * median(ok) ? "fast" : null;
 }
 

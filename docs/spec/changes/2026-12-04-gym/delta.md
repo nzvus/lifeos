@@ -14,7 +14,17 @@
   never as an error); one band for every esercizio. A serie is **lenta** WHEN over 10 s a rep, **più
   veloce del solito** WHEN its seconds a rep are under 70 % of his median on that esercizio
   (≥ 5 serie; «usual» = his last 20, Q-442 (a)); per side on a one-side esercizio; slower than
-  usual gets no mark. A fixed band beside his usual (his W-162): Q-445, open.
+  usual gets no mark. **The fixed band holds his usual** (his W-162, Q-445 (a); Schoenfeld 2015): a
+  serie is **troppo veloce** WHEN under 0,5 s a rep, whatever his usual; his «usual» is read only
+  from serie inside 0,5–10 s a rep. Built 11 Dec (`PACE.fastSPerRep`, `paceVerdict`); the mark's
+  look not drawn; «troppo veloce» is a new word, into product.md §3 with that look.
+- **MOD-43** (model.md; Z2) — adds (his W-162, Q-446 (a), 11 Dec): **his usual never judges alone
+  where a standard exists.** A part read on «history» also takes a fixed band WHEN the evidence
+  has one (the two are a combination, the worse counts); a part left on «history» alone says why.
+  — Built 11 Dec: the test of the registry names the four such parts (`judgements.test.ts`):
+  the notte's regolarità (a fixed scale around his mean), progressione (against himself by
+  nature), the pesata's costanza (a fixed count), the sessione's costanza (owes its standard:
+  BACKLOG W-162 (1)). Outside the voti: a pasto's porzione and the warm-up ramp, W-162 (2), (3).
   — Built 11 Dec, the rules and the pausa's colour: `rests.ts` `REST_BAND`, `restVerdict`, `paceVerdict`
   (tests cite TR-63); `gym-k.ts` `restJudged` — nella fascia green, corta yellow and red under 30 s,
   lunga its time with no colour, each judged on the minutes as written — 59 s reads «1′», green
