@@ -216,13 +216,6 @@ export const food = {
           sbucciato: "Pesato con la buccia, mangiato senza.",
           senzaOsso: "Pesato con l'osso, mangiato senza.",
         },
-        /** A pasto's keeping stato no riga can take yet (Q-343 (a)): what comes first. */
-        first: {
-          cottura: "Prima scegli una cottura su una riga.",
-          conservazione: "Prima scegli In frigo o In freezer.",
-        },
-        /** A pasto's keeping stato (stato §29): the righe it goes on. */
-        onLines: (names: readonly string[]) => "Vale per " + names.join(", ") + ".",
         /** What it changes on this cibo, per 100 g as bought. */
         changes: (parts: readonly string[]) =>
           parts.length

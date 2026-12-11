@@ -1,16 +1,9 @@
 // The stati row's words (change 2026-12-04-stato round 3, W-84, Q-325 (a)): one parte edibile named
 // by its refuse, and what each stato changes said in a sentence.
 import { describe, expect, it } from "vitest";
-import { preparazioniFor, STATI, statiFor, touches } from "@/core/food/states";
+import { preparazioniFor, STATI, touches } from "@/core/food/states";
 import { factorsBy } from "@lifeos/kit";
-import {
-  changesOf,
-  keepingTap,
-  tileTouches,
-  keepingTiles,
-  statiTiles,
-  type StatiOf,
-} from "./stati-row";
+import { changesOf, tileTouches, statiTiles, type StatiOf } from "./stati-row";
 
 const lessato = STATI.find((s) => s.key === "lessato")!;
 const opt = (s: typeof lessato, group: string) => ({
@@ -98,67 +91,26 @@ describe("the factors in the micro columns (Q-334 A)", () => {
   });
 });
 
-describe("a pasto's keeping row (stato §29, W-88 (3), PAT-113)", () => {
-  const of = (group: string): StatiOf => ({
+describe("keeping and warming are a riga's, never the pasto's (PAT-113, FD-96; his W-102, 6 Dec)", () => {
+  const patate: StatiOf = {
     start: "crudo",
     guessed: false,
-    options: statiFor(group, "crudo").map((s) => opt(s, group)),
-  });
-  const line = (label: string, group: string, on: readonly string[]) => ({
-    lineId: label,
-    label,
-    st: of(group),
-    saved: on,
-    save: async () => null,
-    on,
+    options: STATI.filter((s) => "tubers" in s.kept).map((s) => opt(s, "tubers")),
+  };
+  const keys = (on: readonly string[]) =>
+    statiTiles("Patate", patate, on, () => {}).options.map((o) => o.key);
+
+  it("a riga's own row offers In frigo once it is cooked, Scaldato once it is kept", () => {
+    expect(keys([])).not.toContain("inFrigo");
+    expect(keys(["lessato"])).toContain("inFrigo");
+    expect(keys(["lessato"])).not.toContain("scaldato");
+    expect(keys(["lessato", "inFrigo"])).toContain("scaldato");
   });
 
-  it("names the righe a takeable stato goes on; the rest dimmed, saying what comes first (Q-343 (a))", () => {
-    const lines = [line("Patate", "tubers", ["lessato"]), line("Pomodori", "veg", [])];
-    const t = keepingTiles("Pranzo", lines)!;
-    // Scaldato needs a conservazione first (the chain); raw Pomodori take neither
-    expect(t.options.map((o) => [o.key, !!o.off])).toEqual([
-      ["inFrigo", false],
-      ["scaldato", true],
-    ]);
-    expect(t.options[0]!.about!.what).toMatch(/^Vale per Patate\. Cotto, poi/);
-    expect(t.options[1]!.about!.what).toBe("Prima scegli In frigo o In freezer.");
-    expect(t.value).toEqual([]);
-  });
-
-  it("is shown on a pasto with nothing cooked, every tile dimmed (Q-343 (a), PAT-113)", () => {
-    const t = keepingTiles("Pranzo", [line("Patate", "tubers", [])])!;
-    expect(t.options.length).toBeGreaterThan(0);
-    expect(t.options.every((o) => o.off)).toBe(true);
-    expect(t.options[0]!.about!.what).toBe("Prima scegli una cottura su una riga.");
-    expect(t.options.every((o) => o.voto === undefined)).toBe(true);
-  });
-
-  it("a tap sets it on each riga that can take it, a second clears it there (totals = parts)", () => {
-    const lines = [line("Patate", "tubers", ["lessato"]), line("Pomodori", "veg", [])];
-    const set = keepingTap(lines, "inFrigo");
-    expect(set.map((n) => [n.line.label, n.on])).toEqual([
-      ["Patate", ["lessato", "inFrigo"]],
-    ]);
-    const after = [line("Patate", "tubers", ["lessato", "inFrigo"]), lines[1]!];
-    const t = keepingTiles("Pranzo", after)!;
-    expect(t.value).toEqual(["inFrigo"]);
-    expect(t.options.filter((o) => !o.off).map((o) => o.key)).toEqual([
-      "inFrigo",
-      "scaldato",
-    ]);
-    // off: Scaldato goes with it (no conservazione, no warming of a fresh cottura)
-    expect(keepingTap(after, "inFrigo").map((n) => n.on)).toEqual([["lessato"]]);
-  });
-
-  it("is on only when every riga that can take it has it", () => {
-    const lines = [
-      line("Patate", "tubers", ["lessato", "inFrigo"]),
-      line("Riso", "grains_refined", ["lessato"]),
-    ];
-    const t = keepingTiles("Pranzo", lines)!;
-    expect(t.value).toEqual([]);
-    expect(keepingTap(lines, "inFrigo").map((n) => n.line.label)).toEqual(["Riso"]);
+  it("one tap changes one riga: its own pick, nothing else", () => {
+    let next: readonly string[] = [];
+    statiTiles("Patate", patate, ["lessato"], (on) => (next = on)).onToggle("inFrigo");
+    expect(next).toEqual(["lessato", "inFrigo"]);
   });
 });
 

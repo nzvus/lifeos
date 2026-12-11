@@ -268,7 +268,6 @@ function List({
       <PastoBox
         key={r.key}
         id={r.meal.id}
-        name={r.name}
         groups={r.meal.ingredients}
         server={server.kin}
         {...opened(r)}

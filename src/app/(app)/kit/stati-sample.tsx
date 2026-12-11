@@ -2,8 +2,8 @@
 /**
  * The stati tiles in the gallery (stato §26–§30; his 4 Dec «uniformali»): a riga's row as on
  * Patate — Sbucciato and Lessato on, the cotture off, In frigo filled in the fibre's colour,
- * Scaldato after it — a pasto's keeping row, the same with nothing cooked (dimmed, Q-343 (a)),
- * and the cibo's own box (a lens, in a box's rows). Every tile its fill, its voto's border and its
+ * Scaldato after it — and the cibo's own box (a lens, in a box's rows). A pasto has no row of its
+ * own (W-102, 6 Dec). Every tile its fill, its voto's border and its
  * voto: the look a round compares each stato tile with (`round-lib` `piecesInPage`).
  */
 import { useState } from "react";
@@ -32,20 +32,6 @@ const RIGA = [
   tile("inFrigo", "In frigo", "conservazione", "fibre", 96, 66),
   tile("scaldato", "Scaldato", "riscaldamento", "fibre", 35, 64),
 ];
-const PASTO = [
-  tile("inFrigo", "In frigo", "conservazione", "fibre", 90, 61),
-  tile("scaldato", "Scaldato", "riscaldamento", "vit", 95, 59),
-];
-/** A pasto with nothing cooked (Q-343 (a)): its keeping tile dimmed, no voto, its «cos'è» says why. */
-const { voto: _v, ...cold } = tile("scaldato", "Scaldato", "riscaldamento", "vit", 95, 0);
-const FRESH: StatoOption[] = [
-  {
-    ...cold,
-    off: true,
-    about: { what: "Prima scegli una cottura su una riga.", touches: "" },
-  },
-];
-
 function Row({
   name,
   options,
@@ -66,10 +52,7 @@ function Row({
   );
 }
 
-/**
- * The stati row in a box: the cibo's own (Q-336 (a)), one at a time; and a pasto's with nothing
- * cooked (Q-343 (a)), its tile dimmed — a round's tiles are inside boxes, so both looks are here.
- */
+/** The stati row in a box: the cibo's own (Q-336 (a)), one at a time — a round's tiles are inside boxes. */
 function InBox({
   title,
   value: v100,
@@ -108,11 +91,9 @@ function InBox({
 export function StatiSection() {
   return (
     <section className="k-section g2" id="stato" aria-label="Gli stati di un cibo">
-      <h2>Gli stati: una riga, un pasto</h2>
+      <h2>Gli stati: una riga, un cibo</h2>
       <Row name="Patate" options={RIGA} on={["sbucciato", "lessato"]} />
-      <Row name="Purè e Ragù" options={PASTO} on={[]} />
       <InBox title="Patate" value="77 kcal/100" options={RIGA.slice(1)} columns />
-      <InBox title="Porridge" value="389 kcal/100" options={FRESH} columns={false} />
     </section>
   );
 }

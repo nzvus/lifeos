@@ -16,7 +16,7 @@ import {
   marcaSorts,
   type MarcaChoices,
 } from "@/features/box/marca-choice";
-import { useStatiRows, type KeepLine, type StatiOf } from "@/features/box/stati-row";
+import { useStatiRows, type StatiOf } from "@/features/box/stati-row";
 import { LineAddRead, type ReadLines } from "@/features/add/LineAdd";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food } from "@/i18n/food";
@@ -75,26 +75,20 @@ type PastoStati = {
   row: ReturnType<typeof useStatiRows>;
 };
 
-/** A riga's cibo (`food` or `food:product`). */
-const ciboOf = (l: Line) => l.f.key.split(":")[0]!;
-
 /**
- * A saved pasto's box in the Elenco with its stati (Q-410 (a), Q-412 (a)): its own righe's cibi
- * with their stati read when the box opens (W-10: never with the list) and again when a cibo
- * joins or leaves or a preset changes; the keeping row («In frigo · In freezer · Scaldato») in
- * the box's own slot, as on a day (stato §29, PAT-113) — a tap sets each own riga's preset
- * (totals = parts), the righe's own rows at once: one state for both.
+ * A saved pasto's box in the Elenco with its stati (Q-410 (a)): its own righe's cibi with their
+ * stati read when the box opens (W-10: never with the list) and again when a cibo joins or
+ * leaves or a preset changes. Keeping and warming are picked riga by riga, never for the whole
+ * pasto (his W-102, 6 Dec; PAT-113).
  */
 export function PastoBox({
   id,
-  name,
   groups,
   server,
   table,
   ...box
-}: Omit<ComponentProps<typeof MealBox>, "ingredients" | "stati"> & {
+}: Omit<ComponentProps<typeof MealBox>, "ingredients"> & {
   id: string;
-  name: string;
   groups: Groups | undefined;
   server: VerbServer["kin"];
   /** Its «Ingredienti» band, given its stati; none: no two halves. */
@@ -102,47 +96,24 @@ export function PastoBox({
 }) {
   const [open, setOpen] = useState(false);
   const [statiOf, setStatiOf] = useState<Record<string, StatiOf>>({});
-  const [voti, setVoti] = useState<Record<string, number>>({});
   const row = useStatiRows();
   const setStati = server?.stati;
   const readStati = setStati ? server.statiOf : undefined;
-  const readVoti = setStati ? server.keepVoti : undefined;
   const own = groups ? ingredientLines(groups).filter((l) => l.parents.length === 0) : [];
   // what the read rests on: its own righe and their presets
   const stamp = own.map((l) => l.f.key + "=" + (l.f.stati?.join("+") ?? "")).join(",");
   useEffect(() => {
     if (!open || !readStati || !stamp) return;
     let live = true;
-    const keys = stamp.split(",").map((x) => x.split("=")[0]!);
     void readStati(id).then((s) => live && setStatiOf(s));
-    void readVoti?.(id, keys).then((v) => live && setVoti(v));
     return () => {
       live = false;
     };
-  }, [id, open, stamp, readStati, readVoti]);
-  const lines: KeepLine[] = setStati
-    ? own.flatMap((l) => {
-        const st = statiOf[ciboOf(l)];
-        return st
-          ? [
-              {
-                lineId: l.f.key,
-                label: l.f.name,
-                st,
-                saved: l.f.stati,
-                save: async (on: readonly string[]) =>
-                  (await setStati(id, l.f.key, on)) ? null : food.brands.gone,
-              },
-            ]
-          : [];
-      })
-    : [];
-  const keeping = open ? row.keeping(name, lines, voti) : null;
+  }, [id, open, stamp, readStati]);
   return (
     <MealBox
       {...box}
       onOpened={setOpen}
-      {...(keeping ? { stati: { ...keeping, lit: null } } : {})}
       {...(table && groups
         ? {
             ingredients: (
