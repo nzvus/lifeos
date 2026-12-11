@@ -1,6 +1,6 @@
 # Change 2026-12-11-stati-2 — the stati, round 2 (macro session 3)
 
-**Status:** slices 1 and 2 built (the pasto's keeping row gone; D1: an archived genitore is let go, Q-447 (a)); the study done 11 Dec («The study» below); Q-448 (a), Q-449 (a), Q-450 (a) taken by his «yc» and built 11 Dec («The build of the three answers» at the end); screen 1 of the looks approved and built (Q-452 (a)); **screen 2 drawn 11 Dec, waits for his word (Q-453, Q-454)**; then screen 3 (a pasto's cooked weight). Branch `stati-2`.
+**Status:** slices 1 and 2 built (the pasto's keeping row gone; D1: an archived genitore is let go, Q-447 (a)); the study done 11 Dec («The study» below); Q-448 (a), Q-449 (a), Q-450 (a) taken by his «yc» and built 11 Dec («The build of the three answers» at the end); screen 1 of the looks approved and built (Q-452 (a)); **screen 2 drawn 11 Dec, refused the same day (W-166): back to the study → Q-455; Q-454 open**; then screen 3 (a pasto's cooked weight). Branch `stati-2`.
 **Zoom:** Z3 (PAT-113: a stato tile's places) now; Z2 (FD-96's model: which cibi take which
 stati, the start as bought, his own stati) with the study.
 **ORCA cells:** none now (a stato is a number of a riga, FD-96; no row of `orca/` names the
@@ -287,4 +287,38 @@ stays stored (equal, harmless); taking it away is the toast's «Annulla» only �
 «come dal nome» choice if he wants it; (5) look A's fifth tile off the row's edge at 360 — why B is
 the pick. The page findings the photos print («tiles touching», «gaps» in `k-section`) are the save
 toast over the list, there on main too.
+
+## His word on screen 2 (11 Dec): refused — the study → Q-455
+- **His word** (W-166, verbatim, whole, in BACKLOG session 3): «B non mi piace per niente… non è
+  malvagia l'idea… queste tile grosse e lunghe che occupano tutto questo spazio non mi piacciono.
+  Preferisco i chip con le icone… può essere sia crudo e surgelato… precotto e congelato… Devi prima
+  pensarla e progettarla questa cosa.»
+- **Reading list (searched, read):** W-166, W-165, W-141 (his 6 Dec «mettere uno stato surgelato e
+  locarlo… quelle due parti che si sono già perse col surgelamento… non si vanno a riformare»), W-163
+  («tab prolungato e si aprono i chip lateralmente»), W-84, Q-452 (a), Q-413 (A) (squares, never a row
+  that scrolls); `states.ts` `STARTS`, `Stato.from`, `allowed`; `start-name.ts`; his 10 Dec export.
+- **What he does, counted** (the export, the app's own name stems; names only — a name does not say
+  whether a frozen vegetable was blanched): 114 live cibi; by name 6 frozen, 8 cooked, 8 dry, 92 raw;
+  0 say two at once; 0 store a start. So the start is set **rarely, once a cibo, mostly never** (the
+  name is right): it must cost no space at rest.
+- **What was wrong in the round:** (1) the look — a column of four 44 px tiles for a thing set once
+  (rule 02, rule 10: his approved piece for the stati is the icon square); (2) the model — `Start` is
+  one of four, so «già cotto e surgelato» cannot be said; the round drew a choice of one because the
+  code has one.
+- **The idea the study rests on:** «how it is bought» is no different in kind from the chain — it is
+  the stati **already done when he buys it**. «Surgelato» = the freezer's tile, done by the maker;
+  «Già cotto» = a cottura done; «Secco» = a drying, a tile the chain lacks. His own first words say it
+  («mettere uno stato surgelato e locarlo»). Then two at once is two locked tiles, and the lock is
+  one mark with one meaning: «done before you bought it, on every riga».
+- **Options** (whole in Q-455): (a) **pick** — locked stati on the one row; a square held opens two
+  icon chips beside it, in the row (his W-163 mechanism): lock, off; (b) a row of its own for the
+  start, three toggles — he weighed and dropped it; (c) the model kept, the list replaced by four
+  icon chips — does not answer his (3).
+- **What (a) changes, named before any build:** FD-96 — `Start` becomes what the locked stati say
+  (cooked, kept, dried), `Stato.from` and `allowed` read that; a cottura locked with its method
+  unknown needs a tile «Già cotto» in the cottura group; the name's guess becomes a default lock;
+  `startOf` and the stored `start` of this round are replaced; PAT-113 — the lock on any tile, the
+  two chips of a held square. A riga's numbers: a locked «In freezer» has «nessun dato» today
+  (Q-450), a locked cottura must not take its factors twice from a label already cooked — the
+  study's next count, on his 8 cooked cibi. **Nothing built; the round's code stays on the draft.**
 
