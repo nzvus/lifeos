@@ -429,3 +429,47 @@ W-167, W-166, W-141, W-102, W-159, Q-383, Q-456; `stati-row.ts` whole, `MealIngr
   drawing is in the riga's second line too; (5) a genitore's riga still opens no row (by design,
   W-159's study). The page findings the photos print (`.k-stato` 28 against 32, «gaps 1/4», «column
   off 10 px») are on main too.
+- **His word (11 Dec, chat):** «yc» → **Q-458 (b)**: look B is the build (logged in BACKLOG «Done» with its undo).
+- **After his word, found on the next build (the pairs, below):** «Al vapore» joined the tubers, so
+  Patate in «Purè (2)» would hold eight squares (six cotture and its saved «In frigo», «Scaldato»):
+  252 px at rest but 284 in 254 with one open at 320. **Fixed:** the ricetta's row folds again past
+  seven squares (`UNFOLDED`), so that riga reads «Lessato · In frigo · Scaldato» as on a day — a
+  difference from the photo he approved, named; the page's photo retaken (`round4/2b-b-*.png`).
+
+## The stati by place, place 3: the day (11 Dec) — nothing to draw
+- **Decided step** (Q-456 (a), Q-452 (a)). The day's riga already is what Q-456 (a) says: it arrives
+  as the ricetta says (`recipeLines`, the preset), its cottura folded — a tap changes it for the
+  day — and the row then offers keeping, and warming after it. **Seen** on screen 1's round, the
+  look he approved (`round/round-a-360.txt`: Carote in «Purè e Ragù», 30 Nov — «Lessato[on] · In
+  frigo · In freezer»; none on: six cotture; «In umido · In frigo · In freezer · Scaldato»). A cibo
+  put on a day alone has no ricetta: its cottura is picked there, as today. No code changed.
+- **Keeping and warming per riga or for the whole portion:** not asked. One tap for the whole
+  pasto is the row he took away on 6 Dec (W-102: «non ha senso che i pasti abbiano degli stati
+  generali»); the «6 of 7 together» of the study were his three presets arriving, not taps
+  (counted: the 4 righe of «place 2»). It comes back only if he asks.
+
+## Task 5b: the pairs Bognár has and the app did not offer (11 Dec)
+- **Decided step** (FD-96 «a cottura is offered only where a source has a row», Q-449 (a)).
+  `retention2.py` `OFFER` gains **eggs × Lessato** (Bognár tab. 2: minerals 100 %, vitamin C,
+  folate, B12 80 %), **tubers × Al vapore** (tab. 31 and Lee 2018's two foods: C 76 %, folate 75 %,
+  K 90 %) and **meat × Al vapore** (tab. 4–16: K 50 %, B12 60 %); the file regenerated, never
+  edited; Lee's potato and sweet potato gain their own steamed vitamin C (59 · 84 %). No weight:
+  CREA's Tabella C has no row for them. **On his export:** 7 cibi gain a tile (Uova, Tuorlo
+  d'uovo · Patate, Gnocchi di patate · the two macinati, Petto di pollo); no riga logged changes
+  (a new option only). Tests: `states.test.ts` (FD-96, Q-449 (a)). **Seen** at 360 and 320: Uova in
+  «Frittata» «Lessato · Al forno[on] · Fritto»; Patate's «Al vapore» (`round4/round-b-*.txt`).
+
+## M8, a pasto's cooked weight: the study (11 Dec) → Q-459; M4 → Q-460
+- **His words** (8 Dec, whole under W-141): «la possibilità di scrivere i grammi dei pasti… quanti
+  grammi di pasto che non sono ovviamente data la cottura, non corrisponde a quella totale degli
+  ingredienti. E così… il contenuto di acqua rimanente per poi fare quelle cose di idratazione».
+- **Counted on his 10 Dec export:** his 79 pasti hold **one portion, raw** (Ragù (2): six righe,
+  321,5 g; Purè (2): 468 g); 360 voci come from a saved pasto — 124 as saved, 4 scaled whole, 171
+  with a riga changed; 110 of 492 voci carry a × other than 1 (0,25 … 5); a pasto stores no value
+  but role, notes, dish; 4 «batch» voci (6 Oct) carry «portions».
+- **What would read it today:** nothing. The water is read by no screen or engine (Q-454's
+  finding; hydration is session 6); a portion typed in cooked grams («250 g di ragù») is Q-383's
+  «porzioni», parked by him on 5 Dec, and W-159's ricette (session 4, «say, do not build»).
+- **Pick:** it joins that study — a thing with named amounts, one model (memory rule 01) — and
+  screen 3 leaves this change. → Q-459. **M4** (his own stati): with «In umido», every factor typed
+  per cibo and a stato off per cibo, no case on his data is left that needs a new named stato → Q-460.

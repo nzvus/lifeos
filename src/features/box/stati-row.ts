@@ -92,6 +92,9 @@ export type StatiEdit = {
  */
 export const RICETTA: readonly StateGroup[] = ["preparazione", "cottura"];
 
+/** How many squares a ricetta's row holds with no fold, one of them open, at 320 (measured). */
+const UNFOLDED = 7;
+
 /** The start tile's key among a row's tiles: never a riga's stato, never saved. */
 const START_KEY = "start";
 
@@ -157,10 +160,19 @@ export function statiTiles(
   const cooked = on.some(
     (k) => groupOf(k) !== undefined && groupOf(k) !== "preparazione",
   );
-  // a place that offers the cotture alone (a ricetta) folds nothing: six squares fit a riga's
-  // row at 320 (254 in 254), and one tap changes the cottura
+  const bought = st.bought ?? (st.start === "crudo" ? [] : [st.start as Bought]);
+  // a place that offers the cotture alone (a ricetta) folds nothing while its squares fit a
+  // riga's row at 320 with one open (seven: 6 × 28 + 60 + 6 × 4 = 252 px in 254) — one tap
+  // changes the cottura; an eighth (a meat's seven cotture and its bone, a lock, a keeping
+  // saved before) folds again
+  const inView =
+    bought.length +
+    st.options.filter(
+      (o) => on.includes(o.key) || (!o.hidden && (!only || only.includes(o.group))),
+    ).length;
+  const unfolded = !!only && inView <= UNFOLDED;
   const folded = (o: Option) =>
-    !only && o.group === "cottura" && cooked && !on.includes(o.key);
+    !unfolded && o.group === "cottura" && cooked && !on.includes(o.key);
   const shown = lens
     ? st.options.filter(
         (o) =>
@@ -177,7 +189,6 @@ export function statiTiles(
             (!only || only.includes(o.group)) &&
             offered(on, o, st.options, st.start)),
       );
-  const bought = st.bought ?? (st.start === "crudo" ? [] : [st.start as Bought]);
   // held, a lock opens what the cibo can be when bought as chips in the row, in place (his
   // W-165 «tenendo premuto», W-166 «i chip con le icone», «precotto e congelato»: two can be on)
   const held =

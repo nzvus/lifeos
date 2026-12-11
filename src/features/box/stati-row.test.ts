@@ -80,12 +80,33 @@ describe("stati row", () => {
       ).options.map((o) => o.key);
     expect(ricetta([])).toEqual(["start", ...cotture]);
     expect(ricetta(["inUmido"])).toEqual(["start", ...cotture]);
+    // with a keeping saved before the squares pass seven: the fold, as on a day
     expect(ricetta(["inUmido", "inFrigo", "scaldato"])).toEqual([
       "start",
-      ...cotture,
+      "inUmido",
       "inFrigo",
       "scaldato",
     ]);
+    // more squares than a riga's row holds at 320 (a meat's seven cotture and its bone): the fold
+    const meat: StatiOf = {
+      start: "crudo",
+      guessed: false,
+      options: [
+        opt(preparazioniFor("meat", 84)[0]!, "meat"),
+        ...statiFor("meat", "crudo").map((s) => opt(s, "meat")),
+      ],
+    };
+    expect(
+      statiTiles(
+        "Costata",
+        meat,
+        ["alVapore"],
+        () => {},
+        false,
+        undefined,
+        RICETTA,
+      ).options.map((o) => o.key),
+    ).toEqual(["parteEdibile", "alVapore"]);
     // the lens: one lit, the same fold
     expect(keys(["inFrigo"], true)).toEqual([
       "start",

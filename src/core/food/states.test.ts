@@ -28,6 +28,17 @@ import {
 const stato = (k: string) => STATI.find((s) => s.key === k)!;
 
 describe("the stati (Q-303 (a))", () => {
+  it("offers the pairs Bognár 2002 has: eggs boiled, tubers and meat steamed (FD-96, Q-449 (a); task 5b)", () => {
+    const keys = (g: string) => statiFor(g, "crudo").map((x) => x.key);
+    expect(keys("eggs")).toContain("lessato");
+    expect(keys("tubers")).toContain("alVapore");
+    expect(keys("meat")).toContain("alVapore");
+    // tab. 2: a boiled egg keeps its minerals, 80 % of vitamin C, folate and B12
+    expect(stato("lessato").kept["eggs"]).toEqual([
+      100, 80, 80, 80, 100, 100, 100, 100, 100,
+    ]);
+  });
+
   it("every row has a % for each retained micro, 1–100", () => {
     for (const s of STATI)
       for (const row of Object.values(s.kept)) {

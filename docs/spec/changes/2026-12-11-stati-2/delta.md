@@ -68,8 +68,15 @@
   more can be on, and the row comes back; each one on is a locked tile, on a riga too; a cibo
   bought raw shows a dashed lock there only; a stato held is off for that cibo (dimmed there, not
   offered on a riga); a cibo with no gruppo shows «Senza gruppo». **Today:** the cibo's box built
-  (kit `StatoTiles` `chips`, `stati-row.ts` `statiTiles` `edit`); the pasto drawn, not approved
-  (Q-458: a riga offers the cotture alone, all in view; `RICETTA`, `only`); the day as before.
+  (kit `StatoTiles` `chips`, `stati-row.ts` `statiTiles` `edit`); the pasto built (Q-458 (b),
+  his «yc» of 11 Dec: WHEN a riga's row is drawn in a saved pasto THEN it offers the parte edibile
+  and the cotture alone, every cottura in view, no fold — one tap changes it; a keeping or a
+  warming saved before stays lit until taken off; past seven squares (252 px of 254 at 320 with
+  one open) the row folds as on a day; `RICETTA`, `only`, `UNFOLDED`; test `stati-row.test.ts`);
+  the day as before: it already offers the chain's next step (Q-452 (a)).
+- **FD-96** (domains/food.md; Z2) also gains the pairs a source has and the app did not offer:
+  uova «Lessato», tuberi and carne «Al vapore» (Bognár 2002 tab. 2, 31, 4–16; Lee 2018). **Today:**
+  built (`states-factors.generated.ts`; test `states.test.ts`).
 - **FD-96** (domains/food.md; Z2) also gains, by Q-456 (a): **what a cibo is when bought is a
   list** of secco · surgelato · già cotto (none = raw), his own over its name's; the chain starts
   from the cooked one first, then frozen, then dry. A stato can be off for one cibo. A yield typed
