@@ -204,11 +204,16 @@ export function adviseExercise(p: {
 
   const points: TrendPoint[] = h.flatMap((s) => {
     const work = s.sets.filter((x) => !x.warmup);
+    // a loaded day with no «forza stimata» (its best serie over 10 reps) is a gap, never reps
+    // among kg (TR-21 round 2, Q-443 (a))
+    const loaded = work.some((x) => x.loadKg !== null && Number(x.loadKg) > 0);
     const best =
       bestE1rm(work) ??
-      (work.some((x) => x.reps !== null)
-        ? Math.max(...work.map((x) => x.reps ?? 0))
-        : Math.max(0, ...work.map((x) => x.durationS ?? 0)));
+      (loaded
+        ? 0
+        : work.some((x) => x.reps !== null)
+          ? Math.max(...work.map((x) => x.reps ?? 0))
+          : Math.max(0, ...work.map((x) => x.durationS ?? 0)));
     return best > 0 ? [{ day: s.day, value: best, before: s.before }] : [];
   });
 

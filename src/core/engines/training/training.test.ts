@@ -9,7 +9,7 @@ import {
   restVerdict,
 } from "./rests";
 import type { SetForFlags } from "./sets";
-import { duplicateSessions, e1rm, setFlags, totalLoad } from "./sets";
+import { dayE1rm, duplicateSessions, e1rm, setFlags, totalLoad } from "./sets";
 
 describe("e1RM (TR-21)", () => {
   it("Epley on the reps, RIR never added; 1–12 reps only", () => {
@@ -17,6 +17,31 @@ describe("e1RM (TR-21)", () => {
     expect(e1rm(13, 80)).toBeNull();
     expect(e1rm(0, 80)).toBeNull();
     expect(e1rm(5, 0)).toBeNull();
+  });
+  it("a day's forza stimata comes from its best serie, only when that has 1–10 reps (TR-21, Q-443 (a))", () => {
+    // the best serie has 8 reps: its e1RM
+    expect(
+      dayE1rm([
+        { reps: 8, kg: 80 },
+        { reps: 10, kg: 70 },
+      ]),
+    ).toBeCloseTo(101.33, 2);
+    // the best serie has 12 reps (60 × 1,4 = 84 over 60 × 10 → 80): none, never the weaker serie
+    expect(
+      dayE1rm([
+        { reps: 12, kg: 60 },
+        { reps: 10, kg: 60 },
+      ]),
+    ).toBeNull();
+    // a longer serie that is weaker leaves the short one's
+    expect(
+      dayE1rm([
+        { reps: 15, kg: 20 },
+        { reps: 6, kg: 60 },
+      ]),
+    ).toBeCloseTo(72, 2);
+    expect(dayE1rm([{ reps: 11, kg: 40 }])).toBeNull();
+    expect(dayE1rm([{ reps: 10, kg: 0 }])).toBeNull();
   });
   it("a load is stored as the total: per dumbbell and per side count twice", () => {
     expect(totalLoad({ kg: 22.5, as: "perDumbbell" })).toBe(45);
@@ -120,6 +145,12 @@ describe("gym mode's timing", () => {
     expect(paceVerdict({ seconds: 28, reps: 10, usual })).toBeNull();
     expect(paceVerdict({ seconds: 80, reps: 10, usual })).toBeNull();
     expect(paceVerdict({ seconds: 20, reps: 10, usual: [4, 4, 4, 4] })).toBeNull();
+    // «usual» is his last 20 serie (Q-442 (a)): 30 old serie at 4 s, then 20 at 2,6 s — 2,5 s is his pace now
+    const moved = [...Array<number>(30).fill(4), ...Array<number>(20).fill(2.6)];
+    expect(paceVerdict({ seconds: 25, reps: 10, usual: moved })).toBeNull();
+    expect(paceVerdict({ seconds: 25, reps: 10, usual: moved.slice(0, 30) })).toBe(
+      "fast",
+    );
   });
 
   it("reps × the exercise's learnt seconds per rep, plus the setup", () => {

@@ -6,7 +6,7 @@
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { entries, trainingSets } from "../db/schema";
-import { e1rm } from "../engines/training/sets";
+import { dayE1rm } from "../engines/training/sets";
 import { pairSides } from "../engines/training/sides";
 import type { IsoDate } from "../engines/time";
 import { ownedBy, type Owner } from "../identity/owner";
@@ -25,15 +25,16 @@ export type ExerciseSession = {
   routineId?: string | null;
 };
 
-/** Pure: the best e1RM of these sets, or null when none has reps and a load. */
+/** Pure: the day's «forza stimata» of these sets (`dayE1rm`, TR-21 round 2); null when its best
+ * serie has over 10 reps, or none has reps and a load. */
 export function bestE1rm(sets: readonly LoggedSet[]): number | null {
-  let best: number | null = null;
-  for (const s of sets) {
-    const x =
-      s.reps === null || s.loadKg === null ? null : e1rm(s.reps, Number(s.loadKg));
-    if (x !== null && (best === null || x > best)) best = x;
-  }
-  return best;
+  return dayE1rm(
+    sets.flatMap((s) =>
+      s.reps === null || s.loadKg === null
+        ? []
+        : [{ reps: s.reps, kg: Number(s.loadKg) }],
+    ),
+  );
 }
 
 /** Each exercise's done sessions, newest first (all of them, or one exercise's). */

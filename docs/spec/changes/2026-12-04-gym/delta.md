@@ -13,7 +13,8 @@
   WHEN under 60 s, **nella fascia** WHEN 60 s – 3 min, **lunga** WHEN over 3 min (shown as time,
   never as an error); one band for every esercizio. A serie is **lenta** WHEN over 10 s a rep, **più
   veloce del solito** WHEN its seconds a rep are under 70 % of his median on that esercizio
-  (≥ 5 serie); per side on a one-side esercizio; slower than usual gets no mark.
+  (≥ 5 serie; «usual» = his last 20, Q-442 (a)); per side on a one-side esercizio; slower than
+  usual gets no mark. A fixed band beside his usual (his W-162): Q-445, open.
   — Built 11 Dec, the rules and the pausa's colour: `rests.ts` `REST_BAND`, `restVerdict`, `paceVerdict`
   (tests cite TR-63); `gym-k.ts` `restJudged` — nella fascia green, corta yellow and red under 30 s,
   lunga its time with no colour, each judged on the minutes as written — 59 s reads «1′», green
@@ -188,8 +189,12 @@
 - **TR-21, round 2** [Q-356 (a); Reynolds 2006, Mayhew 2008]: e1RM from serie of **1–10 reps**; a
   serie of 11 or more counts as reps at its load (a record of reps); WHEN an esercizio has no serie
   ≤ 10 that day THEN its progress is read in reps at the load.
-  — **Not built, 11 Dec:** counted on his 10 Dec export first — a day whose best serie has 11–12 reps and
-  another ≤ 10 would read lower on a better day (73 of 352 days; 21 lose it): Q-443.
+  A day whose best serie (by Epley) has over 10 reps has no «forza stimata», even when another
+  serie had 10 or fewer: it is read whole in reps at its load (Q-443 (a), 11 Dec — else 73 of his
+  352 days would read lower on a better day).
+  — Built 11 Dec: `sets.ts` `dayE1rm`, read by `log.ts` `bestE1rm` and `advice.ts`'s trend (a gap);
+  one serie brought to another load keeps `e1rm` 1–12 (tests cite TR-21). On his 10 Dec export
+  255 of 352 days keep it, 97 are gaps.
 - **TR-50** (Z5) **pause** 10 = share of measured working rests **nella fascia** (TR-63), no longer
   within ± 30 % of the planned [Q-352 (a)].
   — Built 11 Dec: `score.ts` `restScore` (graded as every part, MOD-43: full in the band, 0 at 30 s

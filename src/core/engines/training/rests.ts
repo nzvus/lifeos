@@ -39,23 +39,29 @@ export function restVerdict(
 }
 
 /** TR-63's pace marks (Q-354 (a); Schoenfeld 2015, Enes 2025). */
-export const PACE = { slowSPerRep: 10, fastShare: 0.7, learnMin: 5 } as const;
+export const PACE = {
+  slowSPerRep: 10,
+  fastShare: 0.7,
+  learnMin: 5,
+  usualLast: 20,
+} as const;
 export type PaceVerdict = "slow" | "fast";
 /**
  * A serie's pace (TR-63): lenta over 10 s a rep; più veloce del solito under 70 % of his median
  * seconds a rep on that esercizio (≥ 5 serie, `usual`; one side's on a one-side esercizio);
- * slower than usual gets no mark.
+ * slower than usual gets no mark. «Usual» is his last 20 serie (Q-442 (a)): it follows a change
+ * of clock or of habit in about three sessioni.
  */
 export function paceVerdict(p: {
   seconds: number;
   reps: number;
-  /** His past seconds a rep on this esercizio (this side's, when it has sides). */
+  /** His past seconds a rep on this esercizio (this side's, when it has sides), oldest first. */
   usual: readonly number[];
 }): PaceVerdict | null {
   if (!(p.seconds > 0) || !(p.reps > 0)) return null;
   const spr = p.seconds / p.reps;
   if (spr > PACE.slowSPerRep) return "slow";
-  const ok = p.usual.filter((x) => x > 0);
+  const ok = p.usual.filter((x) => x > 0).slice(-PACE.usualLast);
   return ok.length >= PACE.learnMin && spr < PACE.fastShare * median(ok) ? "fast" : null;
 }
 
