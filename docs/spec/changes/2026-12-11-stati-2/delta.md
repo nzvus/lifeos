@@ -60,6 +60,21 @@
   (`states.ts` `statiFor`, `known`, `withOwn`; `day-brands.ts` `ciboStati` drops what no pick
   reaches; tests `states.test.ts`, `states-combinations.test.ts`).
 
+- **PAT-113** (patterns.md §3; Z3) also gains, by Q-456 (a) and Q-457 (a): **each kind of stato
+  has one home** — what a cibo is when bought is set on the cibo's box in the Elenco, a cottura on
+  the pasto (the ricetta), keeping and warming on the day; a row offers one kind to choose from.
+  On the cibo's box the row's lock, held, turns the row itself into three chips (Secco ·
+  Surgelato · Già cotto: the stato tile's look, its drawing and name), a tap sets one on or off,
+  more can be on, and the row comes back; each one on is a locked tile, on a riga too; a cibo
+  bought raw shows a dashed lock there only; a stato held is off for that cibo (dimmed there, not
+  offered on a riga); a cibo with no gruppo shows «Senza gruppo». **Today:** the cibo's box built
+  (kit `StatoTiles` `chips`, `stati-row.ts` `statiTiles` `edit`); the pasto and the day as before.
+- **FD-96** (domains/food.md; Z2) also gains, by Q-456 (a): **what a cibo is when bought is a
+  list** of secco · surgelato · già cotto (none = raw), his own over its name's; the chain starts
+  from the cooked one first, then frozen, then dry. A stato can be off for one cibo. A yield typed
+  per cibo is not kept (Q-454 (a)). **Today:** `core/food/states.ts` `BOUGHT`, `boughtOf`,
+  `boughtText`, `startOf`, `OFF_OWN`; stored as the cibo's `start` and `stato.<key>.off` values.
+
 ## REMOVED
 - `core/food/states-bands.generated.ts` (round 1's USDA-only bands): the bands are in the factors' file.
 - PAT-113's third place, «on a pasto's box the keeping row» (`keepingAll`, `keepingKeys`,
