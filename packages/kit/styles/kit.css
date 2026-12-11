@@ -6321,6 +6321,65 @@ html {
   box-shadow: none;
   outline: 0;
 }
+/* A tile at rest says what a touch does (PAT-13; Q-462 (A) «Angoli», his «yc» 11 Dec; his W-149:
+   «va capito al volo cosa fanno se le tocco, cioè va intuito anche solo al vederle»). The corner
+   is one language, in the tile's own colour: top right a tap changes this value (`.k-editable`,
+   above); bottom right a tap opens a piece under it; top left a hold does more. A pick has no
+   mark, an action is its icon, the box's halves are tabs. A row where every tile opens carries
+   the mark once, on its first tile. Not marked: a stato's hold (W-167), a box's title, a number
+   in a line (`.k-misnum`, its dashed line), the «cos'è» pieces (W-150, W-131), the
+   views' dots (no tile to carry a corner; the dots are VIS-70's own mark), the live gym's
+   steppers and the dock's chips (not counted yet: their own studies). */
+:is(
+  .k-statorow.lens > .k-stato:first-child,
+  .k-msky-bars,
+  .k-voto-shut,
+  button.k-bartile,
+  button.k-sfact,
+  .k-liveserie div.col:first-of-type > .bar,
+  .k-livekeys3 > button:first-child,
+  .k-chead > .k-chead-line:first-of-type,
+  .k-opens
+)::after,
+.k-hold:not(.k-head, .k-stato, .k-misnum, .k-steptap, .k-dockchip, .holding)::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  width: 9px;
+  height: 9px;
+  background: var(--fam, var(--kin, currentColor));
+  pointer-events: none;
+}
+:is(
+  .k-statorow.lens > .k-stato:first-child,
+  .k-msky-bars,
+  .k-voto-shut,
+  button.k-bartile,
+  button.k-sfact,
+  .k-liveserie div.col:first-of-type > .bar,
+  .k-livekeys3 > button:first-child,
+  .k-chead > .k-chead-line:first-of-type,
+  .k-opens
+)::after {
+  right: 0;
+  bottom: 0;
+  border-bottom-right-radius: inherit;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+.k-hold:not(.k-head, .k-stato, .k-misnum, .k-steptap, .k-dockchip, .holding)::after {
+  top: 0;
+  left: 0;
+  border-top-left-radius: inherit;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+/* a marca's and a confezione's tile: the mark in the marca's own tint */
+.k-variant.k-hold:not(.holding)::after {
+  background: var(--kin, var(--fam, currentColor));
+}
+/* the pieces with no place of their own to hang the corner on */
+:is(.k-msky-bars, .k-voto-shut, .k-livekeys3 > button, .k-chead-line, .k-opens) {
+  position: relative;
+}
 /* A choice of more than four (PAT-13 R5; Q-393 (a), his «yc» 5 Dec; his W-128: «le tendine…
    rompono molto vari design»): tapped, its row is the choices as tiles — its own tile pinned at
    the row's left on the box's ground (the choices slide under it), the one on with the changing
