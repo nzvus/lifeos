@@ -154,6 +154,34 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
     ]);
   });
 
+  it("a cibo he never used is logged at the type's default, not refused (MOD-51; his inbox, 11 Dec)", async () => {
+    const [p] = await db
+      .insert(s.catalogItems)
+      .values({ userId: a.id, catalog: "food", name: "Popcorn" })
+      .returning({ id: s.catalogItems.id });
+    const popcorn: FoodChoice = {
+      key: p!.id,
+      foodId: p!.id,
+      productId: null,
+      name: "Popcorn",
+      brand: null,
+      unit: "g",
+      per100: { kcal: "375" },
+      uses: 0,
+      lastQty: null,
+    };
+    const r = await logThing(
+      db,
+      a,
+      { key: "item:" + p!.id, day: "2026-12-03", minute: null },
+      { ...ctx, choices: [...ctx.choices, popcorn] },
+    );
+    if (!r.ok) throw new Error(r.refused);
+    expect((await voce(r.id)).lines.map((l) => [l.name, Number(l.quantity)])).toEqual([
+      ["Popcorn", 100],
+    ]);
+  });
+
   it("a pasto salvato: its righe as saved, × the porzioni typed; a stima its totals", async () => {
     const recipes = [
       {

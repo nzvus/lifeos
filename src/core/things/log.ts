@@ -20,7 +20,13 @@ import type { Db } from "../db/db";
 import { entries, entryValues } from "../db/schema";
 import { checkEntry, type CheckedLine } from "../entries/check";
 import { createEntry, readingOf, setEntryNum } from "../entries/write";
-import { usualQty, weighed, type FoodChoice, type RecipeChoice } from "../food/choices";
+import {
+  NEW_LINE_GRAMS,
+  usualQty,
+  weighed,
+  type FoodChoice,
+  type RecipeChoice,
+} from "../food/choices";
 import { ESTIMATE_CONFIDENCE, recipeLines } from "../food/meal";
 import { onUsualBrand } from "../food/usual-brand";
 import { addDays, type DayClock, type IsoDate } from "../engines/time";
@@ -125,7 +131,8 @@ export type FoodTap = {
 
 /**
  * The righe one tap writes (pure; the verb writes them, the add's row says their kcal, Q-269
- * (a)): an assunzione at its dose, a cibo alone a pasto of one riga at his «Di solito»; a pasto
+ * (a)): an assunzione at its dose, a cibo alone a pasto of one riga at his «Di solito» (never
+ * used: 100 g, MOD-51); a pasto
  * salvato its righe at the amounts saved with it, × the porzioni typed (none: one), a saved
  * estimate its typed totals, one riga at the estimate's confidence (FOOD-41).
  */
@@ -168,7 +175,9 @@ export function foodTap(
   const c = choices.find((x) => x.key === id && x.foodId === id);
   if (!c) return null;
   const intake = !!c.intake;
-  const quantity = amount ?? (intake ? Number(c.intake!.dose) : usualQty(c)?.value);
+  // a cibo he never used starts from the type's default (MOD-51's last step): never refused
+  const quantity =
+    amount ?? (intake ? Number(c.intake!.dose) : (usualQty(c)?.value ?? NEW_LINE_GRAMS));
   if (quantity === undefined || !(quantity > 0)) return "needs_value";
   return {
     kind: intake ? "intake" : "meal",
