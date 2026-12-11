@@ -156,8 +156,8 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ## 4. The kit's pieces and who uses them
 | piece | used by (files) | where |
 |---|---|---|
-| `Box` | 26 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (26) |
 | `PageHeader` | 26 | app/(app)/[area]/[type]/[id]/new-forms.tsx, app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx … (26) |
+| `Box` | 25 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (25) |
 | `Field` | 18 | app/(app)/kit/clock-sample.tsx, features/account/SettingsForm.tsx, features/account/ThemePicker.tsx … (18) |
 | `List` | 11 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (11) |
 | `Glyph` | 10 | app/(app)/kit/listhead-sample.tsx, features/day/DayView.tsx, features/day/Timeline.tsx … (10) |

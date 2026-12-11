@@ -88,6 +88,8 @@ export const usePending = () => useContext(Ctx);
 /**
  * The pending voci of a day as the rail's rows: at their minute (none: now, or untimed on a day
  * gone), fatto up to now and previsto later (MOD-15), never one the server's rows already hold.
+ * On a day to come (`toCome`) it is previsto, with or without a minute, as the server will save
+ * it (Q-440 (a)): its rail has its ring from the tap (Q-439 (a), D3).
  */
 export function pendingRows(
   list: readonly PendingVoce[],
@@ -96,10 +98,12 @@ export function pendingRows(
   have: ReadonlySet<string>,
   /** The role of a minute (the meal roles' bounds), for a voce whose role is the hour's. */
   roleAt: (minute: number) => string = () => "",
+  toCome = false,
 ): {
   timed: (BoxEntry & { id: string; status: "done" | "planned"; minute: number })[];
-  untimed: (BoxEntry & { id: string; status: "done" })[];
+  untimed: (BoxEntry & { id: string; status: "done" | "planned" })[];
 } {
+  const untimedAs = toCome ? ("planned" as const) : ("done" as const);
   const timed = [];
   const untimed = [];
   for (const p of list) {
@@ -107,7 +111,7 @@ export function pendingRows(
     const id = p.id ?? p.tmp;
     const minute = p.minute ?? now;
     const { byHour, ...entry } = p.entry;
-    if (minute === null) untimed.push({ ...entry, id, status: "done" as const });
+    if (minute === null) untimed.push({ ...entry, id, status: untimedAs });
     else
       timed.push({
         ...entry,
@@ -116,7 +120,10 @@ export function pendingRows(
         minute,
         // the rail's time, as the server's row says it
         time: F.time(minute % 1440),
-        status: now !== null && minute > now ? ("planned" as const) : ("done" as const),
+        status:
+          toCome || (now !== null && minute > now)
+            ? ("planned" as const)
+            : ("done" as const),
       });
   }
   return { timed, untimed };

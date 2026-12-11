@@ -75,6 +75,7 @@ export function EntryRow({
   entry,
   status,
   rail = true,
+  proposed = false,
   startOpen = false,
   mode = "compact",
   onRail,
@@ -133,6 +134,8 @@ export function EntryRow({
   };
   status: Status;
   rail?: boolean;
+  /** A voce the Piano proposes, not saved yet (Q-439 (a)): nothing to delete. */
+  proposed?: boolean;
   /** Open when first drawn: a stima just made in the add (Q-277 (a)). */
   startOpen?: boolean;
   mode?: "compact" | "times";
@@ -282,7 +285,7 @@ export function EntryRow({
   const move = (e: PointerEvent<HTMLDivElement>) => {
     // a previsto slides to the right too: its rail's key (PAT-15)
     const x = dragShift(drag.current, e, !!rkey);
-    if (x !== null) setDx(x);
+    if (x !== null) setDx(proposed ? Math.max(0, x) : x);
   };
   const up = () => {
     const far = drag.current?.axis === "h" ? dx / width.current : 0;
@@ -404,13 +407,17 @@ export function EntryRow({
           },
         ]
       : []),
-    {
-      key: "delete",
-      label: "Elimina",
-      aria: "Elimina " + entry.title,
-      danger: "delete" as const,
-      onClick: () => onIntent("remove"),
-    },
+    ...(proposed
+      ? []
+      : [
+          {
+            key: "delete",
+            label: "Elimina",
+            aria: "Elimina " + entry.title,
+            danger: "delete" as const,
+            onClick: () => onIntent("remove"),
+          },
+        ]),
   ];
   const [open, setOpen] = useState(false);
   // a voce just added starts open: the page scrolls until its last row, the amount, is 8 px
@@ -454,10 +461,15 @@ export function EntryRow({
         className={"k-swipe" + (dx !== 0 ? " moving" : "")}
         {...(entry.l0 && entry.id ? { "data-part": entry.id } : {})}
         tabIndex={0}
-        aria-label={entry.title + ": Canc per eliminare"}
-        aria-keyshortcuts="Delete"
+        {...(proposed
+          ? {}
+          : {
+              "aria-label": entry.title + ": Canc per eliminare",
+              "aria-keyshortcuts": "Delete",
+            })}
         onKeyDown={(e) => {
           if (
+            !proposed &&
             e.target === e.currentTarget &&
             (e.key === "Delete" || e.key === "Backspace")
           )
