@@ -6,7 +6,7 @@
  * Errors in words by field; what was typed is kept.
  */
 import { useActionState, type ReactNode } from "react";
-import { Field, Glyph, PageHeader } from "@lifeos/kit";
+import { Field, Glyph, PageHeader, FormError } from "@lifeos/kit";
 import { OFF_EXTRAS, type OffExtra } from "@/core/food/off";
 import { FOOD_FIELDS } from "./library";
 
@@ -191,11 +191,7 @@ export function FoodForm({
             </div>
           </details>
         )}
-        {e["form"] && (
-          <p className="k-help" role="alert">
-            {e["form"]}
-          </p>
-        )}
+        <FormError text={e["form"]} />
       </section>
       <div className="k-pagefoot">
         <a className="k-btn secondary" href={backHref}>

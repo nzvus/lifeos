@@ -10,25 +10,23 @@ import { weighed as asBought, type FoodChoice } from "@/core/food/choices";
 import { lineEstimates } from "@/core/food/kinds";
 import {
   applyStati,
-  eatenWith,
-  hasLineStati,
-  keepingKeys,
-  keepingNext,
-  keepingOn,
-  lineStati,
+  measuredFor,
+  ownOver,
   pickKey,
   picksOf,
+  known,
   preparazioniFor,
+  sourceOf,
   startFromName,
+  START_FIELD,
+  startOf,
+  boughtOf,
   statiFor,
   touches,
   withOwn,
-  STATO_PREFIX,
-  type KeepRiga,
   type Retained,
   type Stato,
 } from "@/core/food/states";
-import type { DayItem } from "@/core/day/timeline";
 import type { Owner } from "@/core/identity/owner";
 import type { IsoDate } from "@/core/engines/time";
 import { foodScore } from "@/features/day/score";
@@ -101,14 +99,26 @@ export function stateJudge(j: MealRefs) {
 export function ciboStati(c: FoodChoice, j: MealRefs): Stati | null {
   const judge = stateJudge(j);
   const group = c.drawing?.["group"];
+  // his own on the cibo (W-141 M2), else its name's, else «crudo»
+  const set = c.drawing?.[START_FIELD];
   const named = startFromName(c.name);
-  const start = named ?? "crudo";
+  const start = startOf(c.name, set);
   // the preparazione (peel, bone: FD-09's share, W-83 (2)) first, then the cotture; each with the
   // voto it leaves (W-83 (1)) — the share alone is judged as today (FD-09 applies it already)
   const prep = preparazioniFor(group, c.edible ? Number(c.edible) : null);
   // its own factors over its gruppo's (Q-331 (a))
-  const all = [...prep, ...(group ? withOwn(statiFor(group, start), group, c.own) : [])];
-  if (all.length === 0) return null;
+  // … and a study's for this very food under them (Q-449 (a)); only his are underlined
+  const own = ownOver(measuredFor(c.name, group, start), c.own);
+  const every = [...prep, ...(group ? withOwn(statiFor(group, start), group, own) : [])];
+  // only what some pick reaches: no keeping on a cibo no cottura cooks (Q-416 (a), W-141 D2)
+  const reached = new Set(
+    picksOf(every, start)
+      .flat()
+      .map((s) => s.key),
+  );
+  const all = every.filter((s) => reached.has(s.key));
+  // no gruppo (a barcode's cibo, W-165): no stato is known for it — the row says what is missing
+  if (all.length === 0 && group) return null;
   const options = all.map((s) => ({
     key: s.key,
     group: s.group,
@@ -124,7 +134,11 @@ export function ciboStati(c: FoodChoice, j: MealRefs): Stati | null {
     ),
     // what the resistant starch moves, per 100 g as bought (his note on Q-330: «anche calorie»)
     ...(s.rsShare?.[group!] !== undefined ? { moves: moves(c.per100, group!, s) } : {}),
-    source: s.source,
+    source: sourceOf(s, group),
+    // no source has a number for its gruppo (Q-416 (a)): it changes nothing
+    ...(group && !known(s, group) ? { nodata: true as const } : {}),
+    // turned off for this cibo, in the Elenco (W-141 M3)
+    ...(c.own?.[s.key]?.off ? { hidden: true as const } : {}),
   }));
   // the voto of every pick the chain allows (stato §22): a tile shows the voto the cibo has after
   // its tap, the whole pick judged; the share is judged as today (FD-09 applies it already)
@@ -149,7 +163,9 @@ export function ciboStati(c: FoodChoice, j: MealRefs): Stati | null {
   const base = judge(c, c.per100);
   return {
     start,
-    guessed: named === null,
+    bought: boughtOf(c.name, set),
+    guessed: named === null && !set,
+    ...(group ? {} : { noGroup: true as const }),
     options,
     on: prep.map((s) => s.key),
     votoOf,
@@ -170,102 +186,3 @@ function moves(per100: Record<string, string>, group: string, s: Stato) {
 
 type Stati = NonNullable<Brands[string]["stati"]>;
 type Marca = Brands[string]["marche"][number];
-
-/**
- * A pasto's voto after a tap on each of its keeping stati (stato §29, his 4 Dec «uniformali»: its
- * tiles carry a voto as a riga's do): each riga the tap reaches (`keepingNext`) is read again as
- * eaten after its new pick — its snapshot scaled by what the pick changes on its cibo, its stati
- * said — and the pasto is judged by `score`. Undefined: no keeping stato on it.
- */
-export function keepingVoti(
-  i: DayItem,
-  choices: readonly FoodChoice[],
-  score: (i: DayItem) => number | undefined,
-): Record<string, number> | undefined {
-  const of = (key: string) => choices.find((x) => x.key === key);
-  const rows = i.lines.flatMap((l) => {
-    const c = l.itemId
-      ? of(l.productId ? l.itemId + ":" + l.productId : l.itemId)
-      : undefined;
-    const cibo = c?.foodId ? of(c.foodId) : undefined;
-    if (!c || !cibo) return [];
-    const group = c.drawing?.["group"] ?? cibo.drawing?.["group"];
-    const start = startFromName(cibo.name) ?? "crudo";
-    const edible = c.edible ?? null;
-    const prep = preparazioniFor(group, edible ? Number(edible) : null);
-    const options = [
-      ...prep,
-      ...(group ? withOwn(statiFor(group, start), group, cibo.own) : []),
-    ];
-    const on = hasLineStati(l.values) ? lineStati(l.values) : prep.map((s) => s.key);
-    const info = { group, edible, start, own: cibo.own };
-    return [{ l, c, info, riga: { options, start, on } satisfies KeepRiga }];
-  });
-  const keys = keepingKeys(rows.map((r) => r.riga));
-  if (keys.length === 0) return undefined;
-  const out: Record<string, number> = {};
-  for (const k of keys) {
-    // on: the pasto as it is, as a riga's tile on shows its pick (stato §22)
-    if (
-      keepingOn(
-        rows.map((r) => r.riga),
-        k.key,
-      )
-    ) {
-      const v = score(i);
-      if (v !== undefined) out[k.key] = v;
-      continue;
-    }
-    const next = keepingNext(
-      rows.map((r) => r.riga),
-      k.key,
-    );
-    const moved = new Map(
-      rows.flatMap((r, n) => {
-        const pick = next[n];
-        if (!pick) return [];
-        const was = eatenWith(r.c.per100, r.info, r.riga.on);
-        const now = eatenWith(r.c.per100, r.info, pick);
-        return was && now ? [[r.l.id, rescaled(r.l.values, was, now)] as const] : [];
-      }),
-    );
-    const v = score({
-      ...i,
-      lines: i.lines.map((l) =>
-        moved.has(l.id) ? { ...l, values: moved.get(l.id)! } : l,
-      ),
-    });
-    if (v !== undefined) out[k.key] = v;
-  }
-  return out;
-}
-
-/** A riga's snapshot after a new pick: each number scaled by what the pick changes, its stati said. */
-function rescaled(
-  values: Readonly<Record<string, string>>,
-  was: Readonly<Record<string, string>>,
-  now: Readonly<Record<string, string>>,
-): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const [f, v] of Object.entries(values)) {
-    if (f.startsWith(STATO_PREFIX)) continue;
-    const a = Number(was[f]);
-    const b = Number(now[f]);
-    out[f] =
-      Number.isFinite(a) && Number.isFinite(b) && a !== 0
-        ? String((Number(v) * b) / a)
-        : v;
-  }
-  for (const [f, v] of Object.entries(now)) if (f.startsWith(STATO_PREFIX)) out[f] = v;
-  return out;
-}
-
-/** A pasto's row field (`keepVoti`) when it has keeping stati; none for anything else. */
-export function keepVotiOf(
-  i: DayItem | null | false,
-  choices: readonly FoodChoice[],
-  score: (i: DayItem) => { value?: number | null } | undefined,
-): { keepVoti?: Record<string, number> } {
-  const v = i ? keepingVoti(i, choices, (x) => score(x)?.value ?? undefined) : undefined;
-  return v ? { keepVoti: v } : {};
-}

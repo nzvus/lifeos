@@ -268,7 +268,6 @@ function List({
       <PastoBox
         key={r.key}
         id={r.meal.id}
-        name={r.name}
         groups={r.meal.ingredients}
         server={server.kin}
         {...opened(r)}
@@ -399,6 +398,8 @@ function List({
           ? {
               onGroup: (id: string, g: string) =>
                 verbs.editValue!("food", id, "group", g),
+              onStart: (id: string, s: string) =>
+                verbs.editValue!("food", id, "start", s),
             }
           : {})}
         {...(verbs.editEstimate ? { onEstimate: verbs.editEstimate } : {})}

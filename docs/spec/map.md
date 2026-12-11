@@ -5,7 +5,7 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **37** · screen components outside the kit: **108** · kit pieces: **111**
+- routes: **37** · screen components outside the kit: **108** · kit pieces: **112**
 - components that take input (a form, a field): **31**
 - components where a quantity, a time or a date is typed: **16**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **18**
@@ -41,7 +41,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
 | `app/(app)/kit/clock-sample.tsx` | 21 | ClockPicker, Field | — | 1 |
-| `app/(app)/oggi/day-page.tsx` | 778 | AreaFilter, Box, DateNav, DayCard, PageSwipe, PartsBand | 1 form | 2 |
+| `app/(app)/oggi/day-page.tsx` | 775 | AreaFilter, Box, DateNav, DayCard, PageSwipe, PartsBand | 1 form | 2 |
 
 ### features/account (5)
 | component | lines | kit pieces | by hand | routes |
@@ -50,18 +50,18 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `features/account/FromV1.tsx` | 134 | — | 1 input | 1 |
 | `features/account/SettingsForm.tsx` | 213 | Field | 1 form | 1 |
 | `features/account/ThemePicker.tsx` | 56 | Field | — | 1 |
-| `features/account/TrackerForm.tsx` | 156 | Field | 4 input, 1 select, 1 form | 5 |
+| `features/account/TrackerForm.tsx` | 152 | Field, FormError | 4 input, 1 select, 1 form | 5 |
 
 ### features/day (2)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/day/EntrySheet.tsx` | 170 | Field | 2 input, 1 form | 2 |
+| `features/day/EntrySheet.tsx` | 157 | Field, FormError | 2 input, 1 form | 2 |
 | `features/day/WaterRow.tsx` | 228 | Box, PlanBox, Stepper | — | 2 |
 
 ### features/food (6)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/food/Composer.tsx` | 749 | Box, Field, Nutrients, PageHeader | 6 input | 7 |
+| `features/food/Composer.tsx` | 737 | Box, Field, Nutrients, PageHeader | 6 input | 7 |
 | `features/food/EstimateFields.tsx` | 81 | Field | — | 7 |
 | `features/food/FoodSearch.tsx` | 137 | Find, Glyph | — | 7 |
 | `features/food/IntakeForm.tsx` | 124 | Field, PageHeader | 1 form | 1 |
@@ -77,15 +77,15 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
 | `features/library/BarcodeBox.tsx` | 202 | Glyph | 2 input | 5 |
-| `features/library/ExerciseForm.tsx` | 90 | Field, PageHeader | 1 form | 5 |
-| `features/library/FoodForm.tsx` | 211 | Field, Glyph, PageHeader | 3 input, 1 form | 5 |
+| `features/library/ExerciseForm.tsx` | 86 | Field, FormError, PageHeader | 1 form | 5 |
+| `features/library/FoodForm.tsx` | 207 | Field, FormError, Glyph, PageHeader | 3 input, 1 form | 5 |
 | `features/library/PantryActions.tsx` | 56 | ObjectForm, Sheet | — | 2 |
 | `features/library/RouteForm.tsx` | 112 | Field, PageHeader | 1 form | 1 |
 
 ### features/money (1)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/money/MovementForm.tsx` | 151 | Field, PageHeader | 1 input, 1 select, 1 form | 2 |
+| `features/money/MovementForm.tsx` | 147 | Field, FormError, PageHeader | 1 input, 1 select, 1 form | 2 |
 
 ### features/objects (2)
 | component | lines | kit pieces | by hand | routes |
@@ -109,7 +109,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ### features/training (2)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/training/ActivitySheet.tsx` | 130 | Field | 1 input, 1 form | 1 |
+| `features/training/ActivitySheet.tsx` | 126 | Field, FormError | 1 input, 1 form | 1 |
 | `features/training/RoutineComposer.tsx` | 121 | Banner, Composer, Field, PageHeader | — | 5 |
 
 ## 3. Controls made by hand
@@ -163,6 +163,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Glyph` | 10 | app/(app)/kit/listhead-sample.tsx, features/day/DayView.tsx, features/day/Timeline.tsx … (10) |
 | `PlanBox` | 10 | app/(app)/kit/andamento-sample.tsx, app/(app)/kit/stati-sample.tsx, features/day/EntryRow.tsx … (10) |
 | `AreaFilter` | 6 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (6) |
+| `FormError` | 6 | features/account/TrackerForm.tsx, features/day/EntrySheet.tsx, features/library/ExerciseForm.tsx … (6) |
 | `ActionRow` | 5 | app/(app)/kit/action-sample.tsx, app/(app)/kit/live-sample.tsx, app/(app)/kit/nota-sample.tsx … (5) |
 | `Banner` | 5 | features/gallery/Pieces.tsx, features/plan/BlockComposer.tsx, features/plan/CycleComposer.tsx … (5) |
 | `Nutrients` | 5 | app/(app)/[area]/[type]/[id]/food-extra.tsx, app/(app)/kit/balance-sample.tsx, features/food/Composer.tsx … (5) |

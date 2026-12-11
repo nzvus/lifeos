@@ -95,4 +95,24 @@ describe("a line's estimates with its saved stati (FD-96)", () => {
     // folate: no own factor, the gruppo's 75 %
     expect(Number(est!["folate"])).toBeCloseTo(7.5, 4);
   });
+
+  it("a food a study measured: the riga reads its cibo's name (Q-449 (a): Patate lessate C 50 %)", () => {
+    const values = { "stato.parteEdibile": "100", "stato.lessato": "1" };
+    const named = { ...patate, "@name": "Patate" };
+    const est = lineEstimates({ itemId: "p", values }, new Map([["p", named]]));
+    expect(Number(est!["vitC"])).toBeCloseTo(10, 4);
+    // the name is the cibo's, never its marca's
+    const marca = lineEstimates(
+      { itemId: "p", productId: "m", values },
+      new Map<string, Record<string, string>>([
+        ["p", named],
+        ["m", { "@name": "Selenella" }],
+      ]),
+    );
+    expect(Number(marca!["vitC"])).toBeCloseTo(10, 4);
+    // his own factor still wins
+    const own = { ...named, "stato.lessato.vitC": "80" };
+    const mine = lineEstimates({ itemId: "p", values }, new Map([["p", own]]));
+    expect(Number(mine!["vitC"])).toBeCloseTo(16, 4);
+  });
 });

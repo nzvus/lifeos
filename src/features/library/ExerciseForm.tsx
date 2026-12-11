@@ -5,7 +5,7 @@
  * the action the page passes; errors in words; what was typed kept.
  */
 import { useActionState } from "react";
-import { Field, PageHeader } from "@lifeos/kit";
+import { Field, PageHeader, FormError } from "@lifeos/kit";
 import { EQUIPMENT_WORDS, PATTERN_WORDS, SIDES_WORDS } from "@/i18n/training";
 
 const options = (w: Record<string, string>) =>
@@ -70,11 +70,7 @@ export function ExerciseForm({
           defaultValue={v["sides"] ?? "both"}
           options={options(SIDES_WORDS)}
         />
-        {e["form"] && (
-          <p className="k-help" role="alert">
-            {e["form"]}
-          </p>
-        )}
+        <FormError text={e["form"]} />
       </section>
       <div className="k-pagefoot">
         <a className="k-btn secondary" href="/corpo/elenco">

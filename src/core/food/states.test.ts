@@ -3,8 +3,12 @@ import { describe, expect, it } from "vitest";
 import {
   allowed,
   applyStati,
+  known,
+  measuredFor,
   OWN_FACTOR_FIELDS,
   ownOf,
+  ownOver,
+  sourceOf,
   withOwn,
   BANDS,
   pickKey,
@@ -12,6 +16,10 @@ import {
   preparazioniFor,
   RETAINED,
   startFromName,
+  startOf,
+  boughtOf,
+  boughtText,
+  ownFactorOf,
   STATI,
   statiFor,
   touches,
@@ -20,6 +28,17 @@ import {
 const stato = (k: string) => STATI.find((s) => s.key === k)!;
 
 describe("the stati (Q-303 (a))", () => {
+  it("offers the pairs Bognár 2002 has: eggs boiled, tubers and meat steamed (FD-96, Q-449 (a); task 5b)", () => {
+    const keys = (g: string) => statiFor(g, "crudo").map((x) => x.key);
+    expect(keys("eggs")).toContain("lessato");
+    expect(keys("tubers")).toContain("alVapore");
+    expect(keys("meat")).toContain("alVapore");
+    // tab. 2: a boiled egg keeps its minerals, 80 % of vitamin C, folate and B12
+    expect(stato("lessato").kept["eggs"]).toEqual([
+      100, 80, 80, 80, 100, 100, 100, 100, 100,
+    ]);
+  });
+
   it("every row has a % for each retained micro, 1–100", () => {
     for (const s of STATI)
       for (const row of Object.values(s.kept)) {
@@ -29,14 +48,34 @@ describe("the stati (Q-303 (a))", () => {
   });
 
   it("a cottura starts from crudo, secco or surgelato; già cotto takes no cottura", () => {
-    expect(statiFor("legumes", "giàCotto").map((s) => s.key)).toEqual(["scaldato"]);
-    // scaldato is offered with some pick (after a conservazione): `allowed` decides the pick
+    // keeping and warming are offered to every gruppo (Q-416 (a)): `allowed` decides the pick
+    expect(statiFor("legumes", "giàCotto").map((s) => s.key)).toEqual([
+      "inFrigo",
+      "inFreezer",
+      "scaldato",
+    ]);
     expect(statiFor("legumes", "secco").map((s) => s.key)).toEqual([
       "lessato",
+      "inUmido",
+      "inFrigo",
+      "inFreezer",
       "scaldato",
     ]);
     expect(statiFor("tubers", "crudo").map((s) => s.key)).toContain("alForno");
     expect(statiFor(null, "crudo")).toEqual([]);
+  });
+
+  it("a keeping no source has a number for changes nothing, until he types his own (Q-416 (a), Q-450 (a))", () => {
+    const frigo = statiFor("legumes", "giàCotto").find((s) => s.key === "inFrigo")!;
+    expect(known(frigo, "legumes")).toBe(false);
+    expect(known(frigo, "tubers")).toBe(true);
+    expect(touches(frigo, "legumes")).toEqual([]);
+    const ceci = { vitC: "10", carbs: "20", sugars: "1", fibre: "5", kcal: "120" };
+    expect(applyStati(ceci, "legumes", [frigo])).toEqual(ceci);
+    // his own factor on it: over «keeps everything», and it is known from then on
+    const [mine] = withOwn([frigo], "legumes", { inFrigo: { kept: { vitC: 80 } } });
+    expect(known(mine!, "legumes")).toBe(true);
+    expect(applyStati(ceci, "legumes", [mine!])["vitC"]).toBe("8");
   });
 
   it("the weight lost changes no macro: only the micros the table gives", () => {
@@ -61,7 +100,9 @@ describe("the stati (Q-303 (a))", () => {
   it("two stati multiply; none changes nothing", () => {
     const v = { vitC: "100" };
     expect(applyStati(v, "veg", [])).toBe(v);
-    expect(applyStati(v, "veg", [stato("lessato"), stato("scaldato")]).vitC).toBe("66.5");
+    expect(applyStati(v, "veg", [stato("lessato"), stato("scaldato")]).vitC).toBe(
+      "46.55",
+    );
   });
 
   it("says only what it changes", () => {
@@ -70,6 +111,89 @@ describe("the stati (Q-303 (a))", () => {
       "vitC",
       "folate",
     ]);
+  });
+
+  it("«In umido» keeps the minerals «Lessato» drains: the liquid is eaten (Q-448 (a), FD-96)", () => {
+    const v = Object.fromEntries(RETAINED.map((m) => [m, "100"]));
+    for (const g of [
+      "veg",
+      "tubers",
+      "meat",
+      "fruit",
+      "grains_whole",
+      "grains_refined",
+    ]) {
+      const wet = applyStati(v, g, [stato("inUmido")]);
+      const drained = applyStati(v, g, [stato("lessato")]);
+      for (const m of ["mg", "k", "na"] as const) {
+        expect(Number(wet[m]), g + " " + m).toBeGreaterThanOrEqual(95);
+        expect(Number(wet[m]), g + " " + m).toBeGreaterThan(Number(drained[m]));
+      }
+    }
+    // his ragù's meat and his porridge's oats: the potassium no source takes
+    expect(applyStati(v, "meat", [stato("lessato")])["k"]).toBe("55");
+    expect(applyStati(v, "meat", [stato("inUmido")])["k"]).toBe("100");
+    expect(applyStati(v, "grains_whole", [stato("inUmido")])["k"]).toBe("99");
+    // no weight known for a dish with its liquid: the water as bought
+    expect(stato("inUmido").yieldG).toBeUndefined();
+  });
+
+  it("boiled and drained, vegetables keep about half their vitamin C, not 70 % (Q-449 (a))", () => {
+    const c = touches(stato("lessato"), "veg").find((t) => t.field === "vitC")!;
+    expect(c.kept).toBe(49);
+    expect(c.band).toEqual({ lo: 0, hi: 95, n: 29 });
+    expect(sourceOf(stato("lessato"), "veg")).toContain("Bognár 2002, tab. 26, 28, 30");
+    expect(sourceOf(stato("lessato"), "veg")).toContain("Lee 2018 (5 cibi)");
+    expect(sourceOf(stato("lessato"), "veg")).toContain("Bureau 2015 (11 cibi)");
+    // plants carry no B12: no factor shown
+    expect(touches(stato("lessato"), "veg").some((t) => t.field === "b12")).toBe(false);
+  });
+
+  it("a food a study measured takes its own factor, fresh apart from frozen, under his own (Q-449 (a))", () => {
+    const kept = (
+      name: string,
+      group: string,
+      start: "crudo" | "surgelato" | "giàCotto",
+    ) => measuredFor(name, group, start)?.["lessato"]?.kept;
+    expect(kept("Broccoli", "veg", "crudo")).toEqual({ vitC: 53 });
+    expect(kept("Broccoli surgelati", "veg", "surgelato")).toEqual({
+      vitC: 45,
+      folate: 50,
+    });
+    expect(kept("Carote", "veg", "crudo")).toEqual({ vitC: 55 });
+    expect(kept("Patate", "tubers", "crudo")).toEqual({ vitC: 50 });
+    expect(kept("Patate dolci", "tubers", "crudo")).toEqual({ vitC: 74 });
+    expect(kept("Spinaci tritati", "veg", "surgelato")).toEqual({ vitC: 0, folate: 6 });
+    // not that food: another gruppo, the name elsewhere, bought cooked, no frozen study
+    expect(kept("Torta di carote", "veg", "crudo")).toBeUndefined();
+    expect(kept("Carote", "sweets", "crudo")).toBeUndefined();
+    expect(kept("Patate", "tubers", "giàCotto")).toBeUndefined();
+    expect(kept("Patate", "tubers", "surgelato")).toBeUndefined();
+    const measured = measuredFor("Broccoli surgelati", "veg", "surgelato");
+    const [mine] = withOwn(
+      [stato("lessato")],
+      "veg",
+      ownOver(measured, { lessato: { kept: { vitC: 60 } } }),
+    );
+    // his vitamin C wins, the study's folate stays, the rest is the gruppo's
+    expect(mine!.kept["veg"]!.slice(1, 3)).toEqual([60, 50]);
+    expect(mine!.kept["veg"]![7]).toBe(stato("lessato").kept["veg"]![7]);
+    expect(mine!.source).toContain("Bureau 2015");
+    expect(mine!.source).toContain("USDA R6");
+    expect(ownOver(undefined, undefined)).toBeUndefined();
+  });
+
+  it("potatoes kept, then warmed, take USDA's «boiled, stored, browned» (Q-450 (a))", () => {
+    const t = touches(stato("scaldato"), "tubers");
+    expect(t.find((x) => x.field === "vitC")).toMatchObject({
+      kept: 33,
+      band: { lo: 33, hi: 95 },
+    });
+    expect(t.find((x) => x.field === "folate")).toMatchObject({ kept: 87 });
+    // the other gruppi as before: nothing read whole says otherwise
+    expect(touches(stato("scaldato"), "veg").find((x) => x.field === "vitC")!.kept).toBe(
+      95,
+    );
   });
 
   it("water follows the weight (CREA Tabella C): lost grams are water, taken up too (W-83)", () => {
@@ -128,17 +252,16 @@ describe("Q-330's round (stato §22)", () => {
         if (!b) continue;
         row.forEach((v, i) => {
           expect(b.lo[i]! <= b.hi[i]!).toBe(true);
-          // the medians were rounded to 5 by hand: within 5 of the band
-          expect(v >= b.lo[i]! - 5 && v <= b.hi[i]! + 5).toBe(true);
+          expect(v >= b.lo[i]! && v <= b.hi[i]!).toBe(true);
         });
       }
   });
 
-  it("a touch carries its band: Patate lessate's C 25–75 % over 7 cibi; In frigo's share 4.3–7", () => {
+  it("a touch carries its band: Patate lessate's C 50–80 % over 9 rows and foods; In frigo's share 4.3–7", () => {
     expect(touches(stato("lessato"), "tubers").find((t) => t.field === "vitC")).toEqual({
       field: "vitC",
       kept: 75,
-      band: { lo: 25, hi: 75, n: 7 },
+      band: { lo: 50, hi: 80, n: 9 },
     });
     expect(touches(stato("inFrigo"), "tubers")).toEqual([
       { field: "resistant", kept: 4.3, band: { lo: 4.3, hi: 7 } },
@@ -174,5 +297,37 @@ describe("a cibo's own share of resistant starch (Q-338 (a))", () => {
     expect(Number(his["fibre"])).toBeCloseTo(1.6 + 1.71);
     expect(OWN_FACTOR_FIELDS).toContain("stato.inFrigo.rs");
     expect(OWN_FACTOR_FIELDS).not.toContain("stato.lessato.rs");
+  });
+});
+
+describe("how a cibo is bought, and a stato off for it (FD-96; his W-141 M2, M3)", () => {
+  it("his own start over the name's, the name's over «crudo»", () => {
+    expect(startOf("Lamponi surgelati")).toBe("surgelato");
+    expect(startOf("Lamponi surgelati", "crudo")).toBe("crudo");
+    expect(startOf("Lamponi", "surgelato")).toBe("surgelato");
+    expect(startOf("Lamponi", "bollito")).toBe("crudo");
+    expect(startOf("Lamponi", null)).toBe("crudo");
+  });
+
+  it("what it is when bought is a set: cooked and frozen together (his W-166; Q-456 (a))", () => {
+    expect(boughtOf("Lamponi surgelati")).toEqual(["surgelato"]);
+    expect(boughtOf("Minestrone", "surgelato,giàCotto")).toEqual([
+      "surgelato",
+      "giàCotto",
+    ]);
+    // cooked comes first in the chain: no cottura after it
+    expect(startOf("Minestrone", "surgelato,giàCotto")).toBe("giàCotto");
+    // none, said by him, over the name's guess
+    expect(boughtText([])).toBe("crudo");
+    expect(boughtOf("Lamponi surgelati", boughtText([]))).toEqual([]);
+    expect(boughtText(["giàCotto", "surgelato"])).toBe("surgelato,giàCotto");
+  });
+
+  it("«stato.<key>.off» is a cibo's own field, and no factor: the gruppo's row stays", () => {
+    expect(OWN_FACTOR_FIELDS).toContain("stato.fritto.off");
+    expect(ownFactorOf("stato.fritto.off")).toEqual(["fritto", "off"]);
+    expect(ownOf({ "stato.fritto.off": "1" })).toEqual({ fritto: { kept: {} } });
+    const fritto = STATI.filter((s) => s.key === "fritto");
+    expect(withOwn(fritto, "veg", { fritto: { kept: {}, off: true } })).toEqual(fritto);
   });
 });

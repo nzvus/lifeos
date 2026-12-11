@@ -32,7 +32,7 @@ import {
   marcaPick,
   marcaSorts,
 } from "@/features/box/marca-choice";
-import { keepLines, type Brands, type OnBrand } from "./brands";
+import type { Brands, OnBrand } from "./brands";
 import type { Thing } from "@/core/things/things";
 import { mealPlan } from "@/features/box/meal";
 import { LineAdd } from "@/features/add/LineAdd";
@@ -49,7 +49,7 @@ import { CRITERION_SOURCES } from "@/features/food/lines-score";
 import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
 
-import { entryActs, noteAct, railKey } from "./entry-acts";
+import { noteAct, railKey } from "./entry-acts";
 import { useVoceClock } from "./voce-clock";
 import type { Details } from "./details";
 import { STATUS_LABEL, type Status } from "./filter";
@@ -129,8 +129,6 @@ export function EntryRow({
     trend?: TrendData | null;
     /** A pasto's lines' cibo voti, by line id (Q-184 (a), VIS-43). */
     lineScores?: Record<string, NonNullable<BoxEntry["score"]>>;
-    /** A pasto's voto after a tap on each keeping stato (stato §29). */
-    keepVoti?: Readonly<Record<string, number>>;
   };
   status: Status;
   rail?: boolean;
@@ -381,8 +379,6 @@ export function EntryRow({
   ];
   // a cucinato's righe behind their door, read only (ATT-70)
   const lines = hands(type)["lines"] === "rows" ? (entry.details?.lines ?? []) : [];
-  // its own actions by its state, first in the action row (`entry-acts`)
-  const acts = entryActs(entry, status, onIntent);
 
   // Opened, the meal's actions row (PAT-101, ACT-03, ACT-49): the porzioni once, as a stepper,
   // and the trash at its end; deleting is also a swipe to the left (FOOD-47).
@@ -511,18 +507,6 @@ export function EntryRow({
                   : {}),
               })}
               factsLabel={shown.title}
-              // its keeping row (stato §29, W-88 (3)): In frigo, In freezer, Scaldato set on each
-              // riga that can take them, the same tiles as a riga's
-              {...(() => {
-                const row = onBrand
-                  ? statiRow.keeping(
-                      shown.title,
-                      keepLines(entry.details?.lines ?? [], brands, onBrand),
-                      entry.keepVoti,
-                    )
-                  : null;
-                return row ? { stati: { ...row, lit: null } } : {};
-              })()}
               // a stima's numbers typed in its misure (FD-92, Q-277 (a)): its one riga's
               {...(onField && facts.some((f) => f.slot === "label")
                 ? {
@@ -537,7 +521,6 @@ export function EntryRow({
               // shut, the Elenco's row: its mini voto with the number over it, the kcal with its unit
               density="row"
               {...railing}
-              acts={acts}
               actions={actions}
               // the same box as the Elenco's (his §199): the misure linked to the voto, its
               // ingredients as the second half — read only here until a voce's lines change in
@@ -660,7 +643,6 @@ export function EntryRow({
               })()}
               density="row"
               {...railing}
-              acts={acts}
               // its instrument and its other values (a weigh-in's conditions, its waist: one
               // sideways row of tiles) as data, by slot key: the box draws the approved pieces
               // (PAT-108)

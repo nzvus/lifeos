@@ -9,13 +9,13 @@
  * recipe with no parts: its totals as values, typed at the estimate's
  * confidence and marked `estimate`, so logging it again is an estimate too.
  */
-import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import type { Db } from "../db/db";
 import { catalogItems, catalogParts, catalogValues } from "../db/schema";
 import type { CheckedLine } from "../entries";
 import { ownedBy, type Owner } from "../identity/owner";
 import { ESTIMATE_CONFIDENCE, ESTIMATE_FIELDS, type EstimateField } from "./meal";
-import { nameTooLong, type FamilyItem, type Part } from "../catalog/family";
+import { letGo, nameTooLong, type FamilyItem, type Part } from "../catalog/family";
 
 export type RecipeNameError = "empty" | "too_long" | "taken";
 /** Pure: the name as it will be kept, or why it cannot be; `current` is the name it has now. */
@@ -346,7 +346,9 @@ async function writeOwnParts(
 /**
  * A pasto's own lines and the cibo and marca a choice's key names (`food` or `food:product`);
  * null when the pasto is not a live one of the owner, or the key names a pasto (a genitore's
- * line: changed in the genitore, MOD-23).
+ * line: changed in the genitore, MOD-23). An archived genitore is let go here (Q-447 (a), his
+ * W-141: «non riesco proprio a eliminarlo»): its foods × k are among the lines given, so the
+ * change that follows writes them as the pasto's own — nothing is written when it is refused.
  */
 export async function ownLines(
   db: Db,
@@ -355,9 +357,28 @@ export async function ownLines(
   key: string,
 ): Promise<{ mine: Part[]; food: string; product: string | undefined } | null> {
   const { family, partsOf } = await readRecipeFamily(db, owner);
-  const mine = partsOf(id);
+  const stored = partsOf(id);
   const [food, product] = key.split(":") as [string, string | undefined];
-  return !mine || family.has(food) ? null : { mine, food, product };
+  if (!stored || family.has(food)) return null;
+  const held = stored.map((p) => p.partItemId).filter((x) => family.has(x));
+  const archived =
+    held.length === 0
+      ? []
+      : await db
+          .select({ id: catalogItems.id })
+          .from(catalogItems)
+          .where(
+            and(
+              ownedBy(catalogItems, owner),
+              inArray(catalogItems.id, held),
+              isNotNull(catalogItems.archivedAt),
+            ),
+          );
+  const mine = archived.reduce<Part[]>(
+    (lines, g) => letGo(lines, g.id, partsOf) ?? lines,
+    [...stored],
+  );
+  return { mine, food, product };
 }
 
 /**

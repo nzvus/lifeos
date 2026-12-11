@@ -24,7 +24,11 @@ import {
   ownFactorOf,
   presetStati,
   RS_OWN,
-  startFromName,
+  OFF_OWN,
+  START_FIELD,
+  startOf,
+  measuredFor,
+  ownOver,
   type OwnFactors,
   type Start,
 } from "./states";
@@ -118,7 +122,8 @@ export const newLineQty = (choices: FoodChoice[], key: string): number => {
 };
 
 /** The catalog fields Glyph reads to draw a food (icons.md §2). */
-export const FOOD_DRAWING_FIELDS = ["group", "dish", "fine"] as const;
+// … and how it is bought, his own (`START_FIELD`, W-141 M2): read with them, no drawing of its own
+export const FOOD_DRAWING_FIELDS = ["group", "dish", "fine", "start"] as const;
 const DRAWING = new Set<string>(FOOD_DRAWING_FIELDS);
 
 export type ItemRow = {
@@ -186,7 +191,10 @@ export function foodChoices(
   const edible = new Map<string, string>();
   const own = new Map<
     string,
-    Record<string, { kept: Record<string, number>; rs?: number; source?: string }>
+    Record<
+      string,
+      { kept: Record<string, number>; rs?: number; source?: string; off?: true }
+    >
   >();
   for (const v of values) {
     const o = ownFactorOf(v.field);
@@ -195,12 +203,14 @@ export function foodChoices(
       const [key, micro] = o;
       // his share of resistant starch apart from the micros' kept (Q-338 (a))
       const rs = micro === RS_OWN ? Number(v.num) : by[key]?.rs;
+      const off = micro === OFF_OWN || by[key]?.off;
       by[key] = {
         kept: {
           ...by[key]?.kept,
-          ...(micro === RS_OWN ? {} : { [micro]: Number(v.num) }),
+          ...(micro === RS_OWN || micro === OFF_OWN ? {} : { [micro]: Number(v.num) }),
         },
         ...(rs !== undefined ? { rs } : {}),
+        ...(off ? { off: true as const } : {}),
         ...(v.source
           ? { source: v.source }
           : by[key]?.source
@@ -488,11 +498,16 @@ export function statiCibo(
   start: Start;
   own: OwnFactors | undefined;
 } {
+  const group = c.drawing?.["group"] ?? cibo?.drawing?.["group"];
+  const name = cibo?.name ?? c.name;
+  // his own on the cibo, else its name's (W-141 M2)
+  const start = startOf(name, (cibo ?? c).drawing?.[START_FIELD]);
   return {
-    group: c.drawing?.["group"] ?? cibo?.drawing?.["group"],
+    group,
     edible: c.edible ?? null,
-    start: startFromName(cibo?.name ?? c.name) ?? "crudo",
-    own: cibo?.own,
+    start,
+    // a study's factors for this very food under his own (Q-449 (a))
+    own: ownOver(measuredFor(name, group, start), cibo?.own),
   };
 }
 

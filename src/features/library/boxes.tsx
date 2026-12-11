@@ -27,8 +27,8 @@ import {
   SHUT_ROW,
   factorsBy,
 } from "@lifeos/kit";
-import { RS_OWN, STATO_PREFIX } from "@/core/food/states";
-import { statiTiles, type StatiOf } from "@/features/box/stati-row";
+import { boughtText, OFF_OWN, RS_OWN, STATO_PREFIX } from "@/core/food/states";
+import { statiTiles, type StatiEdit, type StatiOf } from "@/features/box/stati-row";
 import { planBox, type At } from "@/features/box/plan";
 import { useCodeBand, type BarcodeAnswer } from "./code-band";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
@@ -285,10 +285,11 @@ function useCiboStati(
   name: string,
   st: StatiOf | undefined,
   save: (stato: string, micro: string, kept: number) => Promise<string | null> | null,
+  edit?: StatiEdit,
 ) {
   const [on, setOn] = useState<readonly string[]>([]);
   if (!st) return null;
-  const tiles = statiTiles(name, st, on, setOn, true);
+  const tiles = statiTiles(name, st, on, setOn, true, edit);
   const key = on[0];
   const o = st.options.find((x) => x.key === key);
   // his own for this cibo, marked (underlined) beside the micro
@@ -398,6 +399,7 @@ export function FoodPlanBox({
   onRename,
   onRenameBrand,
   onGroup,
+  onStart,
   onOpen,
   stamp,
 }: {
@@ -414,7 +416,13 @@ export function FoodPlanBox({
   /** The barcode band's lookup and «Aggiungi come marca» (his §226). */
   onCode?: Pick<NonNullable<VerbServer["brand"]>, "lookup" | "fromCode">;
   /** A kind or micro per 100 typed in place, on the cibo or the marca (his §224). */
-  onEstimate?: (itemId: string, field: string, value: number) => Promise<string | null>;
+  onEstimate?: (
+    itemId: string,
+    field: string,
+    value: number | null,
+  ) => Promise<string | null>;
+  /** How the cibo is bought, set on it (W-141 M2). */
+  onStart?: (foodId: string, start: string) => Promise<string | null>;
   /** A marca's packs in place (his §221). */
   onPack?: Pick<NonNullable<VerbServer["brand"]>, "addPack" | "setPack">;
   /** A pack's price in € typed in place, «Salvato · Annulla» said (his Q-52 (a)). */
@@ -479,10 +487,32 @@ export function FoodPlanBox({
   );
   const own = view?.food;
   const unit = r.unit === "ml" ? "ml" : "g";
-  const stati = useCiboStati(r.name, own?.stati, (stato, micro, kept) =>
-    onEstimate && r.foodId
-      ? onEstimate(r.foodId, STATO_PREFIX + stato + "." + micro, kept)
-      : null,
+  // what it is when bought, set whole from its lock's chips (W-166; Q-456 (a))
+  const buy =
+    onStart && r.foodId
+      ? (marks: readonly string[]) => void onStart(r.foodId!, boughtText(marks))
+      : undefined;
+  const stati = useCiboStati(
+    r.name,
+    own?.stati,
+    (stato, micro, kept) =>
+      onEstimate && r.foodId
+        ? onEstimate(r.foodId, STATO_PREFIX + stato + "." + micro, kept)
+        : null,
+    {
+      ...(buy ? { buy } : {}),
+      // a stato off for this cibo (W-141 M3): a hold on its tile, and on again
+      ...(onEstimate && r.foodId
+        ? {
+            off: (key: string, off: boolean) =>
+              void onEstimate(
+                r.foodId!,
+                STATO_PREFIX + key + "." + OFF_OWN,
+                off ? 1 : null,
+              ),
+          }
+        : {}),
+    },
   );
   const group = r.of?.["group"];
   const groupWord = group ? ICONS.foodGroups[group]?.[0] : undefined;

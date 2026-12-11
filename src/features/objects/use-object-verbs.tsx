@@ -103,11 +103,6 @@ export type VerbServer = {
     stati?: (pastoId: string, key: string, stati: readonly string[]) => Promise<boolean>;
     /** Each of the pasto's cibi with its stati, by cibo, read when its righe open (W-10). */
     statiOf?: (pastoId: string) => Promise<Record<string, StatiOf>>;
-    /** Its voto after a tap on each keeping stato, over its own righe (Q-412 (a)). */
-    keepVoti?: (
-      pastoId: string,
-      own: readonly string[],
-    ) => Promise<Record<string, number>>;
   };
   /** A cibo's marche from its box (his §197): «+» makes one from the most used (`fromId`). */
   /** A thing logged now from its box (a pasto salvato's «Registra», PAT-60); «Annulla» removes it. */
@@ -325,7 +320,12 @@ export function useObjectVerbs(server: VerbServer) {
 
   /** A kind or micro saved in place (his §224): «Salvato · Annulla»; a refusal, or null. */
   const editEstimate = server.brand
-    ? async (itemId: string, field: string, value: number): Promise<string | null> => {
+    ? async (
+        itemId: string,
+        field: string,
+        // null: the value taken away (a stato turned on again for the cibo, W-141 M3)
+        value: number | null,
+      ): Promise<string | null> => {
         const b = server.brand!;
         const r = await b.estimate(itemId, field, value);
         if ("refused" in r) return r.refused;

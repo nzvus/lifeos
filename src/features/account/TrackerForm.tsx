@@ -7,7 +7,7 @@
  * checks it and the errors come back by field.
  */
 import { useActionState, useState } from "react";
-import { Field } from "@lifeos/kit";
+import { Field, FormError } from "@lifeos/kit";
 import { tracker } from "@/i18n/tracker";
 
 export type TrackerState = { errors: Record<string, string>; n: number };
@@ -142,11 +142,7 @@ export function TrackerForm({
           </button>
         )}
       </div>
-      {e["form"] && (
-        <p className="k-help" role="alert">
-          {e["form"]}
-        </p>
-      )}
+      <FormError text={e["form"]} />
       <button type="submit" className="k-btn primary" aria-busy={pending}>
         Crea il tracker
       </button>

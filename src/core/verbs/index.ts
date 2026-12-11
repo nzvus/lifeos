@@ -103,6 +103,10 @@ export async function act<V extends ActVerb>(
     case "merge":
       return merge(db, owner, t, item, payload as Payloads["merge"]);
     case "archive":
+      // an archived pasto lets go of its figli, as a deleted one does (Q-447 (a), MOD-23):
+      // restored, it comes back without its links
+      for (const h of await pastoHolders(db, owner, item.id))
+        await detachParent(db, owner, h.id, item.id);
       return setState(db, owner, t, item, { archivedAt: new Date() }, "restore");
     case "restore":
       return setState(
@@ -497,6 +501,21 @@ async function setState(
 }
 
 /** «Elimina» an object (PAT-20): only if nothing uses it; otherwise Archivia is offered. */
+/** The items that hold this one as a line (a pasto its cibi, a figlio its genitore). */
+const holdersOf = (db: Db, owner: Owner, id: string) =>
+  db
+    .select({ id: catalogParts.itemId })
+    .from(catalogParts)
+    .where(and(ownedBy(catalogParts, owner), eq(catalogParts.partItemId, id)));
+
+/** The figli of a pasto, by its stored lines in them; none for anything that is not a pasto. */
+async function pastoHolders(db: Db, owner: Owner, id: string) {
+  const holders = await holdersOf(db, owner, id);
+  return holders.length > 0 && (await readRecipeFamily(db, owner)).family.has(id)
+    ? holders
+    : [];
+}
+
 async function remove(
   db: Db,
   owner: Owner,
@@ -516,10 +535,7 @@ async function remove(
       ),
     )
     .limit(1);
-  const holders = await db
-    .select({ id: catalogParts.itemId })
-    .from(catalogParts)
-    .where(and(ownedBy(catalogParts, owner), eq(catalogParts.partItemId, item.id)));
+  const holders = await holdersOf(db, owner, item.id);
   if (used.entries + used.lines + used.plans > 0 || child)
     return refuse("in_use", undefined, "archive");
   // held as a line by something, and not a pasto (a cibo in a pasto): refused before any change

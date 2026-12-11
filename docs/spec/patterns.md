@@ -220,19 +220,35 @@ A screen is only a composition of these pieces (PRD-18).
   set where it is (Q-387 (a)), a field's drawing faint behind its tile in its family's colour (`Fact` `drawn`, kit
   `fields` icons; W-125 A — every tile with a drawing: the W-127 study); its nota and sleep's times are not yet (Q-387 (a), BACKLOG «Ready»,
   step 5).
-- **PAT-113** **A stato tile, one look everywhere** (his W-94 «Perché non utilizzi sempre gli stessi
-  design… usali anche per i pasti», 4 Dec; Q-340 (a)). Every stato (FD-96) is one `StatoTiles` tile
-  with three marks, from one mapping (`tileTouches`): its fill, what is kept of the thing it changes
-  most, in that thing's colour (Lessato's Vitamina C 75 %; a conservazione the starch that stays
-  starch, in the fibre's colour); its border and number, the voto of the thing after it. The same
-  tile in three places, under marche · confezioni (PlanBox's `stati` slot, PAT-108): on a riga a
-  pick, one per group, a tap saves with no toast and a second tap undoes it; on a cibo's box in the
-  Elenco a lens, one stato at a time, the micro columns and macros then shown after it, a factor or
-  his own resistant share held to type it; on a pasto's box the keeping row, the conservazione and
-  riscaldamento stati the chain lets some riga take, on when every such riga has it, a tap setting
-  it on each (totals = parts), its voto the pasto read again after it. WHEN a stato tile is drawn
-  with no fill or no voto THEN the gallery compare (`round-lib` `piecesOff`) names it.
-  [stato change §26–§32, archive] — Today: built.
+- **PAT-113** **A stato tile: one look, each kind of stato one home** (his W-94, 4 Dec; Q-340 (a);
+  his W-102, 6 Dec; W-167, 11 Dec «va ripensato… qui in sola visualizzazione o editing per quanto
+  riguarda i valori fissi… nella composizione dei pasti… sarà diverso»; Q-452 (a), Q-456 (a),
+  Q-457 (a), Q-458 (b)). Every stato (FD-96) is one `StatoTiles` tile with three marks, from one
+  mapping (`tileTouches`): its fill, what is kept of the thing it changes most, in that thing's
+  colour; its border and number, the voto of the thing after it. It sits under marche ·
+  confezioni (PlanBox's `stati` slot, PAT-108); a tap saves with no toast, a second tap undoes it.
+  **A pasto has no stato of its own**: no stati row on a pasto's box.
+  **The homes.** *The cibo's box in the Elenco*: what it is when bought is set — the row's lock,
+  held, turns the row itself into three chips (Secco · Surgelato · Già cotto: the tile's look,
+  drawing and name), a tap sets one on or off, more can be on, and the row comes back; each one on
+  is a locked tile, on a riga too; bought raw shows a dashed lock, there only; its cotture,
+  keeping and warming are a lens — one lit at a time, the micro columns and macros shown after
+  it, a factor or his own resistant share held to type it; a stato held is off for that cibo
+  (dimmed there, not offered on a riga); a cibo with no gruppo shows «Senza gruppo». *A saved
+  pasto's riga (the ricetta)*: the parte edibile and the cotture alone, every cottura in view —
+  one tap changes it; a keeping or a warming saved before stays lit until taken off; past seven
+  squares the row folds as on a day. *A riga on a day*: it arrives as its pasto says, and the row
+  is the chain's next step — WHEN a cottura, a keeping or a warming is on THEN the other cotture
+  are not drawn and a second tap on it brings them back; keeping, then warming, are offered after it.
+  **The marks.** WHEN a cibo is not bought raw THEN how it is bought is the row's first tile, on,
+  filled whole, a small lock in its corner, never saved on a riga, never «Crudo». WHEN no source
+  has a number for a stato on the cibo's gruppo THEN its tile has no fill and a dashed border and
+  its «cos'è» says «Nessun dato: non cambia nulla.» WHEN any other stato tile is drawn with no
+  fill or no voto THEN the gallery compare (`round-lib` `piecesOff`) names it; the gallery holds a
+  `locked`, a `nodata` and a `chips` sample.
+  [`archive/2026-12-04-stato` §26–§32; `archive/2026-12-11-stati-2`] — Today: built
+  (`features/box/stati-row.ts` `statiTiles`, `RICETTA`, `UNFOLDED`; kit `StatoTiles`; tests
+  `stati-row.test.ts`, kit `stato-tiles.test.tsx`).
 
 ## 4. Lists and search
 - **PAT-40** Every list is `List`: 8 rows, then the rest on one line that names every item («e

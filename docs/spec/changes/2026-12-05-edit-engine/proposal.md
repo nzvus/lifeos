@@ -555,3 +555,31 @@ high already, Q-411 A) — named, his phone is 360 (38 px); the second line with
 from its genitore shows no drawings (its stati are the genitore's, MOD-23) — named; `pastoKeepVoti` has no test of its
 own (a server action over `mealBox` and `keepingNext`, each tested) — named as a debt.
 **Not built, a study first:** his pasted note (W-148 (4)) — one rule for every in-place opening.
+
+## W-163: a cibo's marche and porzioni changed and deleted in place, by the hold (his inbox, 11 Dec)
+**His words (inbox, 11 Dec, from archlinux; verbatim, whole):** «Comunque l'inserimento di cibi tramite barcode ha dei problemi, cioè crea cose conflittuali. E poi ti avevo già detto delle robe tipo che non si possono modificare i micronutrienti quando si dovrebbe poter fare. Non si possono modificare i pesi attualmente delle porzioni, cosa che invece si dovrebbe fare. Non si possono eliminare singole marche o singole porzioni, cosa che si dovrebbe fare. Quindi Vanno implementate un po' di cose. Io propongo di utilizzare lo stesso meccanismo che si usa altrove, ovvero tab prolungato e si aprono i chip lateralmente eccetera, che per l'editing bla bla bla. Cioè o azioni particolari»
+**Read as (Claude), five things:** (1) a cibo made or a marca added from a barcode «crea cose
+conflittuali» — a defect, not yet said which (a twin cibo? a marca under the wrong cibo? values
+against the cibo's?); (2) a cibo's micros cannot be changed and should be — said before: R-311
+(«si deve poter cambiare qualsiasi tile che apporta un dato») and his 6 Dec (a micro not stored
+shown as «—» and typed); (3) a porzione's weight cannot be changed; (4) one marca, or one
+porzione, cannot be deleted — said before: W-149 (2) («non abbiamo modo per eliminare le marche»);
+(5) his proposal: the mechanism used elsewhere — a long hold, the keys open sideways — for the
+edits and for «azioni particolari».
+**Placed:** session 12, this change (the edit engine: (2)–(5) are edits and actions on the
+Elenco's cibo box); joins R-311, W-149 (2) and (4) (a tile says what a tap does), W-148 (4) (the
+study of every in-place opening, next in the order), W-121 (2) (each type × each action). (1) joins
+W-149 (3) and Q-305 (a) (a barcode in the add): session 1's defects.
+**Checked in the code (11 Dec; read, not seen on the screen):** `core/food/edit.ts` has
+`setPackSize`, `setPackPrice`, `setEstimate`, `createProduct`, `createFormat`, `joinPack` — and
+no function that deletes or archives a marca or a confezione (grep `deleteBrand|removeBrand|
+deleteVariant|removePack`: none), so (4) is a gap, as he says. (2) and (3): the core can set an
+estimate and a pack's size; which tile lets him, and where it fails, is **not seen** — to be
+reproduced on the local copy of his export with his own cibo, before any word on the cause
+(memory reproduce-defect-on-screen). (1): not reproduced; which barcode and what came out is
+not known — tried locally first with the codes of his export, asked only if nothing shows.
+**Contradicts nothing; makes none obsolete.** His (5) is Q-391 (B)'s direction (the hold opens
+the edit) carried to marche and porzioni: W-148 (4)'s study takes it as an input, with (3) and
+(4) as its first cases; (2) is task 7's `NutrientColumns` slice. No question yet: the options
+come from the study.
+

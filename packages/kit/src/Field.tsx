@@ -178,3 +178,12 @@ export function Field(p: FieldProps) {
     </div>
   );
 }
+
+/** A form's own refusal, under its fields (PAT-61): nothing when there is none. */
+export function FormError({ text }: { text?: string | undefined }) {
+  return text ? (
+    <p className="k-help" role="alert">
+      {text}
+    </p>
+  ) : null;
+}

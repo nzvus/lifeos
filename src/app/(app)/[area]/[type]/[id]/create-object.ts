@@ -1,7 +1,7 @@
 /**
  * PAT-11: a new object of a type with plain declared fields from its generated form, through
  * `core/verbs` create — its id, or the form again with the field's words or the refusal's.
- * Shared by `objectCreate` and the blocco made from a voce (PL-44). Server only.
+ * Called by `objectCreate`. Server only.
  */
 import { readForm } from "@lifeos/kit";
 import { requireOwner } from "@/app/_server/owner";

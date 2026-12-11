@@ -189,6 +189,7 @@ export const food = {
         none: "come comprato",
         names: {
           lessato: "Lessato",
+          inUmido: "In umido",
           alVapore: "Al vapore",
           alForno: "Al forno",
           inPadella: "In padella",
@@ -200,9 +201,33 @@ export const food = {
           sbucciato: "Sbucciato",
           senzaOsso: "Senza osso",
         },
+        /** The start as bought, the chain's first tile when it is not raw (W-141 M2). */
+        starts: { secco: "Secco", surgelato: "Surgelato", giàCotto: "Già cotto" },
+        /** What a cibo is when bought, the lock's chips (W-166; Q-456 (a)). */
+        buyTitle: "Come lo compri",
+        buyWhat: "Tocca quello che è già quando lo compri: possono essere due.",
+        buyHold: "Tieni premuto per cambiarlo.",
+        startRaw: "È come lo compri: crudo.",
+        /** A cibo with no gruppo (a barcode's, W-165). */
+        noGroup: "Senza gruppo",
+        noGroupWhat:
+          "Manca il gruppo. Scegli «Gruppo» tra i valori qui sotto e compaiono le sue cotture.",
+        /** A stato he turned off for this cibo (W-141 M3), before its own words. */
+        offWhat:
+          "Spento per questo cibo. Tieni premuto per riaccenderlo: nei pasti non compare finché è spento.",
+        startWhat: {
+          secco: "È come lo compri: non si toglie. I valori sono del cibo secco.",
+          surgelato: "È come lo compri: non si toglie. I valori sono già del surgelato.",
+          giàCotto: "È come lo compri: non si toglie. Non si cuoce di nuovo.",
+        },
+        /** A keeping or a warming no study has a number for, on this gruppo (Q-416 (a)). */
+        noData:
+          "Nessun dato: non cambia nulla. Nessuno studio ha un numero per questo gruppo; il tuo fattore si scrive nel cibo, in Elenco.",
         what: {
           lessato:
             "Cotto in acqua e scolato: parte di vitamine e minerali resta nell'acqua.",
+          inUmido:
+            "Cotto nel suo liquido, che mangi: ragù, porridge, zuppa, risotto. I minerali restano.",
           alVapore: "Cotto nel vapore, senza toccare l'acqua.",
           alForno: "Cotto in forno, a calore secco.",
           inPadella: "Cotto in padella, saltato.",
@@ -216,13 +241,6 @@ export const food = {
           sbucciato: "Pesato con la buccia, mangiato senza.",
           senzaOsso: "Pesato con l'osso, mangiato senza.",
         },
-        /** A pasto's keeping stato no riga can take yet (Q-343 (a)): what comes first. */
-        first: {
-          cottura: "Prima scegli una cottura su una riga.",
-          conservazione: "Prima scegli In frigo o In freezer.",
-        },
-        /** A pasto's keeping stato (stato §29): the righe it goes on. */
-        onLines: (names: readonly string[]) => "Vale per " + names.join(", ") + ".",
         /** What it changes on this cibo, per 100 g as bought. */
         changes: (parts: readonly string[]) =>
           parts.length

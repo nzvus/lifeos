@@ -3,18 +3,19 @@
  * (Q-303 (a), change 2026-12-04-stato §3, §3b). He always types the weight as bought («come
  * comprato»); a stato changes the numbers of that weight, never the weight he typed. Water lost
  * in a pan changes no nutrient of those grams (100 g of raw chicken has the protein of the ~75 g
- * it becomes): only what cooking destroys or drains does — each micro's **retention** (USDA Table
- * of Nutrient Retention Factors, release 6, 2007: the median of its rows for the cibo's gruppo
- * and the method; `LIFEOS/review/2026-12-04/stato/retention.py`). One chain, «come comprato →
+ * it becomes): only what cooking destroys or drains does — each micro's **retention**, by the
+ * cibo's gruppo and the method: the median of every source read, its band their lowest and highest
+ * (Q-449 (a): USDA R6 2007, Bognár 2002, Lee 2018, Bureau 2015; `states-factors.generated.ts`), a
+ * food a study measured itself its own (`measuredFor`). One chain, «come comprato →
  * come mangiato» (§17): prima (the parte edibile) → cottura → conservazione (in frigo, in freezer)
  * → riscaldamento (scaldato), one stato per group. A cottura starts from crudo, secco or surgelato,
  * never from già cotto; conservazione and scaldato only on cooked food (`allowed`). Cooled cooked
  * starch turns partly resistant (§16): a share of the starch leaves the carbs for the fibre. Pure.
  */
+import { startFromName } from "./start-name";
 import Big from "big.js";
 import { asWeighed } from "./edible";
-import { BANDS } from "./states-bands.generated";
-export { BANDS, type Band } from "./states-bands.generated";
+import { FACTORS, MEASURED } from "./states-factors.generated";
 
 /** What a label's values per 100 g are of (§3b): the marca · confezione's, the cibo's default. */
 export const STARTS = ["crudo", "secco", "surgelato", "giàCotto"] as const;
@@ -58,6 +59,7 @@ type Row = readonly [
 
 export type StatoKey =
   | "lessato"
+  | "inUmido"
   | "alVapore"
   | "alForno"
   | "inPadella"
@@ -82,8 +84,9 @@ export type Stato = {
   share?: number;
   /** The parte edibile's name, by what is taken off. */
   refuse?: Refuse;
-  /** The table's rows behind it, for its «Perché?». */
+  /** The sources behind it, for its «Perché?»; by gruppo in `sources` (`sourceOf`). */
   source: string;
+  sources?: Readonly<Record<string, string>>;
   /**
    * Grams cooked from 100 g as bought, by gruppo (CREA, Tabella C «Variazioni in peso», the median
    * of the gruppo's rows): the weight lost is water (CREA's patate: raw 80.6 g water, a pan's 64 g
@@ -114,24 +117,51 @@ const FIBRE_KIND_FIELDS = [
 const RAW: readonly Start[] = ["crudo", "secco", "surgelato"];
 const CREA =
   " · peso: CREA, Tabelle di composizione, Tabella C (2019), mediana del gruppo";
-const USDA =
-  "USDA, Table of Nutrient Retention Factors, release 6 (2007): mediana delle righe";
+/** A cottura's rows and sources by gruppo, from the generated factors (Q-449 (a)). */
+const from = (key: StatoKey, yields = "") => {
+  const by = Object.entries(FACTORS[key] ?? {});
+  return {
+    kept: Object.fromEntries(by.map(([g, f]) => [g, f.kept as unknown as Row])),
+    sources: Object.fromEntries(
+      by.map(([g, f]) => [g, "Mediana delle fonti: " + f.source + yields]),
+    ),
+    source: "Mediana delle fonti lette (USDA R6, Bognár 2002, Lee 2018, Bureau 2015)",
+  };
+};
 
-// grains = pasta and rice rows (USDA group 20), for both grains_whole and grains_refined
-const grains = (r: Row) => ({ grains_whole: r, grains_refined: r });
+/** A stato's sources for a cibo of this gruppo. */
+export const sourceOf = (s: Stato, group: string | null | undefined): string =>
+  (group ? s.sources?.[group] : undefined) ?? s.source;
+
+/** A retention's band over its sources' rows and foods: how many, the lowest and highest % kept of each micro. */
+export type Band = { n: number; lo: readonly number[]; hi: readonly number[] };
+export const BANDS: Readonly<Record<string, Readonly<Record<string, Band>>>> =
+  Object.fromEntries(
+    Object.entries(FACTORS).map(([k, by]) => [
+      k,
+      Object.fromEntries(
+        Object.entries(by).map(([g, f]) => [g, { n: f.n, lo: f.lo, hi: f.hi }]),
+      ),
+    ]),
+  );
+
 /** A row that keeps every micro: a stato that changes only the starch. */
 const ALL: Row = [100, 100, 100, 100, 100, 100, 100, 100, 100];
 const RS_SOURCE =
   "Riso: Siminiuc et al. 2026, Foods 15:1472 (Englyst), 1,78 → 2,96–3,37 % a 4 °C, 3,98 % a −18 °C, sull'amido del riso cotto (USDA SR 168878); " +
   "patate: 0,82 → 1,60 % (Englyst, via PMC3823506) sull'amido della patata lessa (USDA SR 170440); kcal: Reg. UE 1169/2011, all. XIV";
 
-/** The built-in stati of cottura (`retention.py`'s output, 4 Dec; W/ drippings, water used, coatings left out). */
+/**
+ * The built-in stati of cottura (`retention2.py`, 11 Dec). «Lessato» is boiled and drained; «In
+ * umido» is cooked in its liquid, the liquid eaten (Q-448 (a): ragù, porridge, soup, risotto — the
+ * sources' «water used», «with drippings», Bognár's «B» columns): minerals stay. Its weight: not known.
+ */
 export const STATI: readonly Stato[] = [
   {
     key: "lessato",
     group: "cottura",
     from: RAW,
-    source: USDA + " «boiled, drained» e «simmered» del gruppo" + CREA,
+    ...from("lessato", CREA),
     yieldG: {
       veg: 90,
       tubers: 93,
@@ -141,80 +171,36 @@ export const STATI: readonly Stato[] = [
       grains_whole: 236,
       grains_refined: 236,
     },
-    kept: {
-      veg: [90, 70, 68, 100, 95, 95, 95, 90, 95],
-      tubers: [100, 75, 75, 100, 95, 95, 95, 90, 95],
-      legumes: [85, 65, 45, 100, 85, 80, 75, 70, 90],
-      meat: [75, 80, 65, 60, 80, 100, 65, 60, 70],
-      fish: [90, 75, 80, 80, 100, 95, 90, 80, 90],
-      fruit: [75, 70, 50, 100, 95, 100, 100, 90, 100],
-      ...grains([95, 70, 60, 100, 95, 90, 95, 85, 95]),
-    },
   },
+  { key: "inUmido", group: "cottura", from: RAW, ...from("inUmido") },
   {
     key: "alVapore",
     group: "cottura",
     from: RAW,
-    source: USDA + " «steamed» del gruppo" + CREA,
+    ...from("alVapore", CREA),
     yieldG: { veg: 92 },
-    kept: {
-      veg: [92, 80, 82, 100, 100, 100, 100, 100, 100],
-      fish: [90, 80, 75, 90, 100, 90, 100, 90, 100],
-    },
   },
   {
     key: "alForno",
     group: "cottura",
     from: RAW,
-    source: USDA + " «baked» e «roasted» del gruppo" + CREA,
+    ...from("alForno", CREA),
     yieldG: { meat: 67, fish: 74, veg: 96 },
-    kept: {
-      veg: [95, 75, 80, 100, 100, 100, 100, 100, 100],
-      tubers: [95, 80, 80, 100, 100, 100, 100, 100, 100],
-      meat: [75, 80, 80, 68, 95, 100, 75, 78, 78],
-      fish: [90, 80, 90, 90, 100, 100, 100, 100, 100],
-      eggs: [100, 80, 75, 80, 100, 100, 100, 100, 100],
-      fruit: [85, 80, 60, 100, 95, 100, 100, 90, 100],
-      ...grains([95, 80, 70, 100, 100, 100, 100, 100, 100]),
-    },
   },
   {
     key: "inPadella",
     group: "cottura",
     from: RAW,
-    source: USDA + " «sautéed» e «stir fry» del gruppo" + CREA,
+    ...from("inPadella", CREA),
     yieldG: { veg: 46, tubers: 64, meat: 91 },
-    kept: {
-      veg: [85, 75, 70, 100, 100, 100, 100, 100, 100],
-      meat: [80, 70, 60, 82, 92, 82, 85, 90, 85],
-      fruit: [75, 70, 50, 100, 95, 100, 100, 90, 100],
-    },
   },
-  {
-    key: "fritto",
-    group: "cottura",
-    from: RAW,
-    source: USDA + " «fried», senza impanatura, del gruppo",
-    kept: {
-      veg: [90, 85, 80, 100, 100, 100, 100, 100, 100],
-      tubers: [100, 80, 75, 100, 100, 100, 100, 100, 100],
-      meat: [75, 80, 85, 80, 95, 90, 85, 85, 85],
-      fish: [90, 80, 90, 85, 100, 100, 100, 100, 100],
-      eggs: [100, 80, 75, 85, 100, 100, 100, 100, 100],
-    },
-  },
+  { key: "fritto", group: "cottura", from: RAW, ...from("fritto") },
   {
     key: "allaGriglia",
     group: "cottura",
     from: RAW,
-    source: USDA + " «broiled» del gruppo" + CREA,
+    ...from("allaGriglia", CREA),
     yieldG: { meat: 88, fish: 69 },
-    kept: {
-      tubers: [100, 85, 95, 100, 100, 100, 100, 100, 100],
-      meat: [75, 80, 80, 80, 95, 92, 85, 85, 85],
-      fish: [88, 80, 90, 90, 100, 100, 100, 100, 100],
-      fruit: [85, 80, 60, 100, 95, 100, 100, 90, 100],
-    },
   },
   {
     // §16: rice 5.0 % of its starch (band 3.6–5.0), potatoes 4.3 % (band 4.3–7.0); the gruppo
@@ -239,20 +225,12 @@ export const STATI: readonly Stato[] = [
     key: "scaldato",
     group: "riscaldamento",
     from: STARTS,
-    source:
-      USDA +
-      " «reheated» del gruppo · amido resistente dopo il frigo: patate ne resta il 35 % (Raatz et al. 2016, 3,00 → 4,27 → 3,45 g/100 g), riso tutto (Sonia et al. 2015)",
+    // potatoes kept, then warmed: USDA's «boiled, stored, browned» row (Q-450 (a)) — vitamin C 33 %
+    ...from(
+      "scaldato",
+      " · amido resistente dopo il frigo: patate ne resta il 35 % (Raatz et al. 2016, 3,00 → 4,27 → 3,45 g/100 g), riso tutto (Sonia et al. 2015)",
+    ),
     rsKept: { tubers: 35, grains_refined: 100 },
-    kept: {
-      veg: [100, 95, 95, 100, 100, 100, 100, 100, 100],
-      tubers: [100, 95, 95, 100, 100, 100, 100, 100, 100],
-      legumes: [100, 95, 95, 100, 100, 100, 100, 100, 100],
-      meat: [100, 95, 95, 95, 100, 100, 100, 100, 100],
-      fish: [100, 95, 100, 100, 100, 100, 100, 100, 100],
-      eggs: [100, 95, 95, 95, 100, 100, 100, 100, 100],
-      fruit: [95, 95, 95, 100, 100, 100, 100, 100, 100],
-      ...grains([100, 95, 95, 100, 100, 100, 100, 100, 100]),
-    },
   },
 ];
 
@@ -341,11 +319,24 @@ export function offered(
   return allowed([...pick, o], start);
 }
 
-/** The stati a cibo of this gruppo, bought as `start`, may take with some pick: its gruppo has a row and the start fits. */
+/** Keeping and warming are offered to every gruppo (Q-416 (a)); a cottura only where a source has a row. */
+const EVERY_GRUPPO = new Set<StateGroup>(["conservazione", "riscaldamento"]);
+
+/**
+ * The stati a cibo of this gruppo, bought as `start`, may take with some pick: the start fits and
+ * its gruppo has a row — or it is a keeping or a warming, offered to every cooked cibo (Q-416 (a),
+ * Q-450 (a)): with no row it changes nothing, «nessun dato» (`known`), until he types his own.
+ */
 export function statiFor(group: string | null | undefined, start: Start): Stato[] {
   if (!group) return [];
-  return STATI.filter((s) => s.from.includes(start) && group in s.kept);
+  return STATI.filter(
+    (s) => s.from.includes(start) && (group in s.kept || EVERY_GRUPPO.has(s.group)),
+  );
 }
+
+/** Whether a source (or he) has a number for this stato on this gruppo: else «nessun dato». */
+export const known = (s: Stato, group: string): boolean =>
+  s.share !== undefined || group in s.kept;
 
 /** A thing a stato changes: a retained micro, the weight (cooked grams per 100), or every value (the share eaten). */
 export type Touched = Retained | "weight" | "all" | "resistant" | "resistantKept";
@@ -511,6 +502,38 @@ export function applyStati<T extends Record<string, string>>(
 
 export { startFromName } from "./start-name";
 
+/** How a cibo is bought, set by him on the cibo (W-141 M2, W-165): a text value of the cibo. */
+export const START_FIELD = "start";
+/**
+ * What a cibo already is when he buys it: the stati done before, each locked on its row — more
+ * than one can hold («precotto e congelato», his W-166; Q-456 (a)). Never «crudo»: none is raw.
+ */
+export const BOUGHT = ["secco", "surgelato", "giàCotto"] as const;
+export type Bought = (typeof BOUGHT)[number];
+/** His own for the cibo (a list, «crudo» = none), else what its name says (FD-96). */
+export function boughtOf(name: string, stored?: string | null): Bought[] {
+  if (stored) {
+    const set = stored.split(",");
+    return BOUGHT.filter((b) => set.includes(b));
+  }
+  const named = startFromName(name);
+  return BOUGHT.filter((b) => b === named);
+}
+/** The list as stored: none is «crudo», said by him (the name's guess no longer read). */
+export const boughtText = (marks: readonly string[]) =>
+  BOUGHT.filter((b) => marks.includes(b)).join(",") || "crudo";
+/** The chain's start of what is bought: cooked first (no cottura comes after), then frozen, dry. */
+export function startOf(name: string, stored?: string | null): Start {
+  const b = boughtOf(name, stored);
+  return b.includes("giàCotto")
+    ? "giàCotto"
+    : b.includes("surgelato")
+      ? "surgelato"
+      : b.includes("secco")
+        ? "secco"
+        : "crudo";
+}
+
 /**
  * A cibo's own factors (Q-331 (a), stato §18: FD-95 folded): «stato.<key>.<micro>» = % kept, with
  * its source — measured or read for this cibo, so it wins over its gruppo's median (MOD-12).
@@ -518,25 +541,38 @@ export { startFromName } from "./start-name";
 export const STATO_PREFIX = "stato.";
 /** A cibo's own share of resistant starch for a stato: «stato.inFrigo.rs» (% of the starch). */
 export const RS_OWN = "rs";
+/** A stato he turned off for this cibo, in the Elenco (W-141 M3): «stato.fritto.off» = 1. */
+export const OFF_OWN = "off";
 /** Every catalog field a cibo's own factors may use. */
 export const OWN_FACTOR_FIELDS: readonly string[] = STATI.flatMap((s) => [
   ...RETAINED.map((m) => STATO_PREFIX + s.key + "." + m),
   // its share of the starch turned resistant, where the stato makes some (Q-338 (a))
   ...(s.rsShare ? [STATO_PREFIX + s.key + "." + RS_OWN] : []),
+  STATO_PREFIX + s.key + "." + OFF_OWN,
 ]);
 /** A catalog field «stato.lessato.vitC» → [«lessato», «vitC»]; null for any other. */
-export function ownFactorOf(field: string): [string, Retained | typeof RS_OWN] | null {
+export function ownFactorOf(
+  field: string,
+): [string, Retained | typeof RS_OWN | typeof OFF_OWN] | null {
   if (!field.startsWith(STATO_PREFIX)) return null;
   const [key, micro] = field.slice(STATO_PREFIX.length).split(".");
-  return key && micro && ([...RETAINED, RS_OWN] as readonly string[]).includes(micro)
-    ? [key, micro as Retained | typeof RS_OWN]
+  return key &&
+    micro &&
+    ([...RETAINED, RS_OWN, OFF_OWN] as readonly string[]).includes(micro)
+    ? [key, micro as Retained | typeof RS_OWN | typeof OFF_OWN]
     : null;
 }
 /** By stato key: % kept per micro, and the source that says so. */
 export type OwnFactors = Readonly<
   Record<
     string,
-    { kept: Partial<Record<Retained, number>>; rs?: number; source?: string }
+    {
+      kept: Partial<Record<Retained, number>>;
+      rs?: number;
+      source?: string;
+      /** Turned off for this cibo (W-141 M3): not offered on a riga. */
+      off?: true;
+    }
   >
 >;
 
@@ -549,7 +585,10 @@ export function withOwn(
   if (!own) return [...stati];
   return stati.map((s) => {
     const o = own[s.key];
-    const row = s.kept[group];
+    // his own on a stato with no source's row (Q-416 (a)): over «keeps everything»
+    const row = s.kept[group] ?? (o ? ALL : undefined);
+    // turned off only: no factor of his own, the gruppo's row as it is
+    if (o && Object.keys(o.kept).length === 0 && o.rs === undefined) return s;
     if (!o || !row) return s;
     const kept = RETAINED.map((m, i) => o.kept[m] ?? row[i]!) as unknown as Row;
     return {
@@ -559,7 +598,9 @@ export function withOwn(
       ...(o.rs !== undefined && s.rsShare?.[group] !== undefined
         ? { rsShare: { ...s.rsShare, [group]: o.rs } }
         : {}),
-      source: o.source ?? s.source,
+      // a food a study measured: its source first, then the gruppo's for the rest
+      source: (o.source ? o.source + " · " : "") + sourceOf(s, group),
+      sources: {},
     };
   });
 }
@@ -636,6 +677,63 @@ export function presetStati(
     : undefined;
 }
 
+const folded = (name: string) =>
+  name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+/**
+ * The factors a study measured on this very food (Q-449 (a)): by its name's start (Italian or
+ * English), fresh (Lee 2018) apart from frozen (Bureau 2015), only in its gruppo. They stand over
+ * the gruppo's median and under his own (`ownOver`).
+ */
+export function measuredFor(
+  name: string | undefined,
+  group: string | null | undefined,
+  start: Start,
+): OwnFactors | undefined {
+  if (!name || !group || (start !== "crudo" && start !== "surgelato")) return undefined;
+  const n = folded(name);
+  const m = MEASURED.find(
+    (x) =>
+      x.group === group &&
+      x.frozen === (start === "surgelato") &&
+      new RegExp("^(" + x.stem + ")").test(n),
+  );
+  if (!m) return undefined;
+  return Object.fromEntries(
+    Object.entries(m.kept).map(([k, kept]) => [k, { kept, source: m.source }]),
+  );
+}
+
+/** His own factors over a study's for the food: his win micro by micro; the study's source stays for what is left. */
+export function ownOver(
+  measured: OwnFactors | undefined,
+  own: OwnFactors | undefined,
+): OwnFactors | undefined {
+  if (!measured) return own;
+  if (!own) return measured;
+  const keys = new Set([...Object.keys(measured), ...Object.keys(own)]);
+  return Object.fromEntries(
+    [...keys].map((k) => {
+      const m = measured[k];
+      const o = own[k];
+      const left = Object.keys(m?.kept ?? {}).some(
+        (f) => o?.kept[f as Retained] === undefined,
+      );
+      return [
+        k,
+        {
+          kept: { ...m?.kept, ...o?.kept },
+          ...(o?.rs !== undefined ? { rs: o.rs } : {}),
+          ...(m?.source && left ? { source: m.source } : {}),
+        },
+      ];
+    }),
+  );
+}
+
+/** The cibo's name among a line's estimates (`readFoodEstimates`), for `measuredFor`. */
+export const NAME_FIELD = "@name";
+
 /** A cibo's own factors from its catalog fields («stato.lessato.vitC» = 40), by stato key. */
 export function ownOf(values: Readonly<Record<string, string>>): OwnFactors | undefined {
   const out: Record<string, { kept: Partial<Record<Retained, number>>; rs?: number }> =
@@ -644,6 +742,7 @@ export function ownOf(values: Readonly<Record<string, string>>): OwnFactors | un
     const o = ownFactorOf(f);
     if (!o || !Number.isFinite(Number(v))) continue;
     const x = (out[o[0]] ??= { kept: {} });
+    if (o[1] === OFF_OWN) continue;
     if (o[1] === RS_OWN) x.rs = Number(v);
     else x.kept[o[1]] = Number(v);
   }
@@ -665,55 +764,4 @@ export function statiOfLine(
   const prep = keys.includes("parteEdibile") ? preparazioniFor(group, share) : [];
   const rest = STATI.filter((s) => keys.includes(s.key));
   return [...prep, ...(group ? withOwn(rest, group, own) : [])];
-}
-
-/** The groups a pasto takes as a whole (W-88 (3), stato §29): the keeping and the warming. */
-export const KEEPING: readonly StateGroup[] = ["conservazione", "riscaldamento"];
-
-/** A riga under a pasto's keeping row: its stati (the chain's links), how it was bought, its pick. */
-export type KeepRiga = { options: readonly Link[]; start: Start; on: readonly string[] };
-
-/** Whether a riga has `key` on, or can take it by the chain's rule. */
-export function keepTakes(l: KeepRiga, key: string): boolean {
-  const o = l.options.find((x) => x.key === key);
-  return !!o && (l.on.includes(key) || offered(l.on, o, l.options, l.start));
-}
-
-/**
- * Every keeping stato some riga of a pasto has among its stati, in the chain's order, each with
- * whether a riga can take it now (Q-343 (a): the row on every pasto, the rest dimmed).
- */
-export function keepingAll(lines: readonly KeepRiga[]): { link: Link; takes: boolean }[] {
-  const keys: Link[] = [];
-  for (const l of lines)
-    for (const o of l.options)
-      if (KEEPING.includes(o.group) && !keys.some((k) => k.key === o.key)) keys.push(o);
-  return keys
-    .sort((a, b) => KEEPING.indexOf(a.group) - KEEPING.indexOf(b.group))
-    .map((link) => ({ link, takes: lines.some((l) => keepTakes(l, link.key)) }));
-}
-
-/** The keeping stati some riga of a pasto can take, in the chain's order (stato §29). */
-export const keepingKeys = (lines: readonly KeepRiga[]): Link[] =>
-  keepingAll(lines).flatMap((k) => (k.takes ? [k.link] : []));
-
-/** A pasto's keeping stato is on when every riga that can take it has it. */
-export const keepingOn = (lines: readonly KeepRiga[], key: string): boolean =>
-  lines.some((l) => keepTakes(l, key)) &&
-  lines.every((l) => !keepTakes(l, key) || l.on.includes(key));
-
-/**
- * A tap on a pasto's keeping stato: each riga's new pick, or null where it does not change
- * (on: cleared where it is; off: set where it can be). Totals = parts (stato §17).
- */
-export function keepingNext(
-  lines: readonly KeepRiga[],
-  key: string,
-): (string[] | null)[] {
-  const wasOn = keepingOn(lines, key);
-  return lines.map((l) =>
-    keepTakes(l, key) && l.on.includes(key) === wasOn
-      ? toggled(l.on, key, l.options, l.start)
-      : null,
-  );
 }

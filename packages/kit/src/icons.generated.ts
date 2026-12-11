@@ -434,6 +434,7 @@ export const ICONS: IconRegistry = {
   },
   stati: {
     lessato: ["Lessato", "soup"],
+    inUmido: ["In umido", "ladle"],
     alVapore: ["Al vapore", "steam"],
     alForno: ["Al forno", "temperature"],
     inPadella: ["In padella", "egg-fried"],
@@ -444,6 +445,9 @@ export const ICONS: IconRegistry = {
     senzaOsso: ["Senza osso", "bone"],
     inFrigo: ["In frigo", "fridge"],
     inFreezer: ["In freezer", "snowflake"],
+    surgelato: ["Surgelato", "snowflake"],
+    secco: ["Secco", "grain"],
+    giàCotto: ["Già cotto", "cooker"],
   },
   fields: {
     weightKg: ["Peso", "scale-outline"],
@@ -606,6 +610,8 @@ export const ICONS: IconRegistry = {
     "ice-cream":
       "M12 21.5v-4.5M8 17h8v-10a4 4 0 1 0 -8 0v10zM8 10.5l8 -3.5M8 14.5l8 -3.5",
     incline: "M4 21 18 9M18 9l2 2M14 6v6M10 4h12M12 2.5v3M20 2.5v3M7 18v3",
+    ladle:
+      "M3 14v1a6 6 0 1 0 12 0v-9a3 3 0 0 1 6 0M9 16c-.663 0 -1.3 -.036 -1.896 -.102l-.5 -.064c-2.123 -.308 -3.604 -1.013 -3.604 -1.834c0 -.82 1.482 -1.526 3.603 -1.834l.5 -.064a17.27 17.27 0 0 1 1.897 -.102c.663 0 1.3 .036 1.896 .102l.5 .064c2.123 .308 3.604 1.013 3.604 1.834c0 .82 -1.482 1.526 -3.603 1.834l-.5 .064a17.27 17.27 0 0 1 -1.897 .102z",
     leaf: "M5 21c.5 -4.5 2.5 -8 7 -10M9 18c6.218 0 10.5 -3.288 11 -12v-2h-4.014c-9 0 -11.986 4 -12 9c0 1 0 3 2 5h3z",
     legcurl: "M2 13h16M4 13v7M16 13v7M5 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM8 10h8l4-6",
     legcurlseat: "M5 3v12h8l-2 6M5 15v6M3 21h10M13 15h4M17 13v4",

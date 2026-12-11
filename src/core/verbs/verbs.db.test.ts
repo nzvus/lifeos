@@ -440,4 +440,54 @@ describe("core/verbs: one function per verb (PAT-24, MOD-20)", () => {
       ].sort(),
     );
   });
+
+  it("an archived pasto lets go of its figli, as a deleted one does; restored, it comes back without the link; an archived cibo stays in its pasti (Q-447 (a), MOD-23)", async () => {
+    const mk = async (catalog: string, name: string) =>
+      (
+        (await db
+          .insert(s.catalogItems)
+          .values({ userId: a.id, catalog, name })
+          .returning({ id: s.catalogItems.id })) as [{ id: string }]
+      )[0].id;
+    const line = (
+      itemId: string,
+      position: number,
+      partItemId: string,
+      quantity: string,
+    ) =>
+      db
+        .insert(s.catalogParts)
+        .values({ userId: a.id, itemId, position, partItemId, quantity });
+    const oat = await mk("food", "Avena (Q-447)");
+    const milk = await mk("food", "Latte (Q-447)");
+    const base = await mk("recipe", "Porridge (Q-447)");
+    await line(base, 0, oat, "50");
+    await line(base, 1, milk, "200");
+    const child = await mk("recipe", "Porridge doppio (Q-447)");
+    await line(child, 0, base, "2");
+    const parts = async (id: string) =>
+      (await db.select().from(s.catalogParts).where(eq(s.catalogParts.itemId, id)))
+        .map((p) => [p.partItemId, Number(p.quantity)])
+        .sort();
+
+    // a cibo archived: its pasti hold it as before
+    ok(await act(db, a, "archive", "food", milk, {}));
+    expect((await parts(base)).length).toBe(2);
+    ok(await act(db, a, "restore", "food", milk, {}));
+
+    const done = ok(await act(db, a, "archive", "recipe", base, {}));
+    expect((await item(base)).archivedAt).not.toBeNull();
+    expect(await parts(child)).toEqual(
+      [
+        [oat, 100],
+        [milk, 400],
+      ].sort(),
+    );
+    // its own foods stay; «Ripristina» brings the pasto back, not the link
+    expect((await parts(base)).length).toBe(2);
+    expect(done.undo).toMatchObject({ verb: "restore", id: base });
+    ok(await act(db, a, "restore", "recipe", base, {}));
+    expect((await item(base)).archivedAt).toBeNull();
+    expect((await parts(child)).some(([id]) => id === base)).toBe(false);
+  });
 });

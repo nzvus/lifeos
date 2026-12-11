@@ -113,6 +113,37 @@ export function expandParts(
   return [...out.values()];
 }
 
+/**
+ * A pasto's lines once a stored parent is let go (MOD-23; his W-28, Q-117 (a)): the parent's line
+ * leaves and its foods × k become the pasto's own, added to the same food where it had one — the
+ * foods unchanged, only the link gone. Null when the parent is not a pasto held as a line. Pure.
+ */
+export function letGo(
+  mine: readonly Part[],
+  parentId: string,
+  partsOf: (id: string) => readonly Part[] | null,
+): Part[] | null {
+  const line = mine.find((p) => p.partItemId === parentId);
+  // only a pasto is a genitore: a cibo held as a line has no foods to give back
+  if (!line || partsOf(parentId) === null) return null;
+  const k = Number(line.quantity ?? 1);
+  const at = mine.indexOf(line);
+  const next: Part[] = mine.filter((p) => p !== line).map((p) => ({ ...p }));
+  // the foods it had no line of take the parent's place, in the parent's order
+  const fresh: Part[] = [];
+  for (const food of expandParts(parentId, partsOf)) {
+    const q = Number(food.quantity ?? 0) * k;
+    // the same food the pasto already holds (a food line, not a pasto): one line, summed
+    const had = next.find(
+      (p) => partsOf(p.partItemId) === null && lineKey(p) === lineKey(food),
+    );
+    if (had) had.quantity = String(+(Number(had.quantity ?? 0) + q).toFixed(3));
+    else fresh.push({ ...food, quantity: String(+q.toFixed(3)) });
+  }
+  next.splice(at, 0, ...fresh);
+  return next;
+}
+
 export type Kin = { id: string; k: number; stored: boolean };
 
 /**
