@@ -13,6 +13,7 @@ session and joins the older item on the same subject (`/triage`); `/triage tutto
 file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
+- **Q-468** *(11 Dec; session 12, change `2026-12-05-edit-engine` «The far pieces, round 1»; PAT-13 «an open piece» — rule 1, a design: a piece changes place; your W-148 «deve essere chiaro cosa si riferisce a cosa, cosa si apre con cosa»; the photo: `LIFEOS/review/2026-12-11/inplace/far/serie-cmp-360.png`, today | U)* **A serie tapped in a session's box: where do its steppers open?** (U) **Claude's pick:** right under the bars' row, 6 px from the bar (today 158 px, under the legend and the chart); the legend and the chart go down 108 px while a serie is open · (b) where they are today, under the whole view, tied to the bar by Q-461's frame alone. **Rests on:** `far/serie.mjs` on the local copy's Pull of 10 Dec, 360 and 320: the tapped serie's row ends at 285 px, its steppers start at 443 today and at 291 in U; the box is 654 px in both; in U the legend starts at 405 (today 291). The move is made by the script on the real page (one node moved), nothing built. Not drawn: Q-461's frame around the bar and its steppers; the live gym (not counted). Reply «Q-468 U»; «yc» takes U. Undo: the node back in its place, one line in `LiveRun`.
 
 
 
