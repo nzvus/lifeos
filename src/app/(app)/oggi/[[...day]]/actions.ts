@@ -354,13 +354,17 @@ export async function closeDay(day: string, state: Closure | null): Promise<bool
   return true;
 }
 
-/** Who logs, and when: today or a past day, never a day to come (null). One tap's start. */
-async function loggingDay(day: string) {
+/**
+ * Who logs, and when. One tap's start. The dock's quick taps (acqua, «al volo», passi) are for
+ * today and days gone: a day to come is null; the add's pick (`toCome`) takes it too, its voce
+ * saved previsto by the verb (Q-438 (a), Q-440 (a), MOD-15).
+ */
+async function loggingDay(day: string, toCome = false) {
   const owner = await requireOwner();
   const { clock } = await ownerClock();
   const now = new Date();
   const today = logicalDay(now, clock);
-  if (day > today) return null;
+  if (day > today && !toCome) return null;
   return { owner, db: await getDb(), clock, now, today };
 }
 
@@ -470,8 +474,9 @@ async function logHere(
 async function logged(
   ask: LogAsk,
   only?: (choices: readonly FoodChoice[]) => boolean,
+  toCome = false,
 ): Promise<Logged> {
-  const at = await loggingDay(ask.day);
+  const at = await loggingDay(ask.day, toCome);
   if (!at) return { ok: false, refused: "future" };
   const { owner, db, clock, now, today } = at;
   const item = ask.key.startsWith("item:");
@@ -499,7 +504,8 @@ export async function logPick(
   // the day's minute: past 24:00 for the night (`dayMinute`)
   if (minute !== null && !(Number.isInteger(minute) && minute >= 0 && minute < 2880))
     return { refused: "invalid" };
-  const r = await logged({ key, day, minute });
+  // the add, not the dock: on a day to come the pick is saved previsto (Q-438 (a))
+  const r = await logged({ key, day, minute }, undefined, true);
   return r.ok ? { id: r.id } : { refused: r.refused };
 }
 
@@ -515,7 +521,7 @@ export async function makeStima(
   if (typeof name !== "string" || !ISO.test(day)) return { refused: "unknown" };
   if (minute !== null && !(Number.isInteger(minute) && minute >= 0 && minute < 2880))
     return { refused: "invalid" };
-  const at = await loggingDay(day);
+  const at = await loggingDay(day, true);
   if (!at) return { refused: "future" };
   const { owner, db, clock, now, today } = at;
   const r = await logStima(

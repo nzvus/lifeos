@@ -325,12 +325,77 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
     expect((await voce(before.id)).e.status).toBe("done");
   });
 
-  it("refuses a day to come, an unknown thing, a bad amount", async () => {
-    const ask = { key: "kind:water", day: "2026-12-03", minute: null };
-    expect(await logThing(db, a, { ...ask, day: "2026-12-04" }, ctx)).toEqual({
-      ok: false,
-      refused: "future",
+  it("a day to come: every thing is saved previsto, a count read now refused (Q-438 (a), Q-440 (a), MOD-15)", async () => {
+    const day = "2026-12-04";
+    // a kind with a value, no spot: previsto with no time
+    const w = await logThing(
+      db,
+      a,
+      { key: "kind:water", day, minute: null, amount: 500 },
+      ctx,
+    );
+    if (!w.ok) throw new Error(w.refused);
+    expect((await voce(w.id)).e).toMatchObject({ day, status: "planned", startAt: null });
+    // a cibo at a spot: previsto at its minute (08:00 in Rome)
+    const c = await logThing(db, a, { key: "item:" + noci, day, minute: 8 * 60 }, ctx);
+    if (!c.ok) throw new Error(c.refused);
+    const pasto = await voce(c.id);
+    expect(pasto.e.status).toBe("planned");
+    expect(pasto.e.startAt?.toISOString()).toBe("2026-12-04T07:00:00.000Z");
+    expect(pasto.lines).toHaveLength(1);
+    // a stima too
+    const st = await logStima(db, a, { name: "Pizza fuori", day, minute: 20 * 60 }, ctx);
+    if (!st.ok) throw new Error(st.refused);
+    expect((await voce(st.id)).e.status).toBe("planned");
+    // a count read now (passi) is not for a day to come
+    expect(
+      await logThing(db, a, { key: "kind:steps", day, minute: null, amount: 4000 }, ctx),
+    ).toEqual({ ok: false, refused: "future" });
+    // a percorso: its tragitto previsto
+    const walk = await createRoute(db, a, {
+      name: "Casa → ufficio",
+      mode: "walk",
+      distanceKm: 2,
+      durationMin: 25,
+      walkingM: 2000,
+      mapsUrl: null,
     });
+    const t = await logThing(db, a, { key: "item:" + walk, day, minute: 9 * 60 }, ctx);
+    if (!t.ok) throw new Error(t.refused);
+    expect((await voce(t.id)).e).toMatchObject({ day, kind: "trip", status: "planned" });
+    // an esercizio: its session previsto at the spot, the gym not started; today it is not
+    // the verb's (the gym's start)
+    const made = await createExercise(db, a, "Squat domani", {
+      pattern: null,
+      equipment: null,
+      sides: "both",
+    });
+    if (made === "taken") throw new Error("taken");
+    const squat = made.id;
+    const g = await logThing(db, a, { key: "item:" + squat, day, minute: 18 * 60 }, ctx);
+    if (!g.ok) throw new Error(g.refused);
+    expect(g.kind).toBe("session");
+    const sess = await voce(g.id);
+    expect(sess.e).toMatchObject({ day, kind: "session", status: "planned" });
+    expect(sess.e.startAt?.toISOString()).toBe("2026-12-04T17:00:00.000Z");
+    const kids = await db.select().from(s.entries).where(eq(s.entries.parentId, g.id));
+    expect(kids.map((k) => [k.itemId, k.status, k.day])).toEqual([
+      [squat, "planned", day],
+    ]);
+    expect(
+      await logThing(
+        db,
+        a,
+        { key: "item:" + squat, day: "2026-12-03", minute: null },
+        ctx,
+      ),
+    ).toEqual({ ok: false, refused: "not_yet" });
+    // «Annulla» trashes each
+    for (const x of [w, c, st, t, g]) expect((await undo(db, a, x.undo!)).ok).toBe(true);
+  });
+
+  it("refuses an unknown thing, a bad amount", async () => {
+    const ask = { key: "kind:water", day: "2026-12-03", minute: null };
     expect(await logThing(db, a, { ...ask, key: "kind:nope" }, ctx)).toEqual({
       ok: false,
       refused: "unknown",
@@ -369,9 +434,6 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
     expect(vals).toEqual([]); // unknown, never 0 (FOOD-41)
     expect(
       (await logStima(db, a, { name: "  ", day: "2026-12-03", minute: null }, ctx)).ok,
-    ).toBe(false);
-    expect(
-      (await logStima(db, a, { name: "x", day: "2026-12-04", minute: null }, ctx)).ok,
     ).toBe(false);
   });
 

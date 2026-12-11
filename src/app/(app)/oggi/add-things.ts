@@ -98,7 +98,12 @@ async function readThingsOf(
   );
   // a cibo itself, not one of its marche
   const foods = at.choices.filter((c) => c.foodId && c.key === c.foodId);
-  const alone = kinds.filter((k) => !k.composite && !k.child);
+  // a day to come (Q-440 (a)): a count read now (passi) is not offered, and a scheda or an
+  // esercizio is saved previsto by the pick, the gym not started
+  const toCome = at.day > today;
+  const alone = kinds.filter(
+    (k) => !k.composite && !k.child && !(toCome && k.fields.some((f) => f.running)),
+  );
   const entries = new Map<string, AddThing["entry"]>();
   const hrefs = new Map<string, string>();
   const voci = new Map<string, NonNullable<AddThing["voce"]>>();
@@ -300,7 +305,7 @@ async function readThingsOf(
       ? { aliases: aliasesOf.get(t.key)! }
       : {}),
     // a scheda or an esercizio starts its session: nothing drawn on the rail before
-    ...(starts.has(t.key) ? { starts: true as const } : {}),
+    ...(starts.has(t.key) && !toCome ? { starts: true as const } : {}),
     ahead:
       !starts.has(t.key) &&
       (t.type !== "kind" || (tap.has(t.key) && t.key !== kindKey(DOCK_WATER))),

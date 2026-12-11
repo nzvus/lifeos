@@ -208,6 +208,8 @@ export async function logTrip(
   day: IsoDate,
   end: Date,
   minutes: number,
+  /** Previsto on a day to come (Q-440 (a)). */
+  status: "done" | "planned" = "done",
 ): Promise<string> {
   return db.transaction(async (tx) => {
     const [row] = await tx
@@ -216,7 +218,7 @@ export async function logTrip(
         userId: owner.id,
         kind: "trip",
         day,
-        status: "done",
+        status,
         startAt: new Date(end.getTime() - minutes * 60_000),
         endAt: end,
         itemId: route.id,
