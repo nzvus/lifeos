@@ -87,6 +87,18 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   (Q-412 (a)). Today: built (kit `StatoTiles`, `IngredientTable`, kit.css `.k-statorow.sq`, `.k-metadraw`;
   `PastoBox`, `pasto-stati.ts` `pastoKeepVoti`).
 
+- **PAT-13, addition — an open piece says whose it is** (Q-461 (A) «Cornice», his «yc», 11 Dec; his W-148 «deve
+  essere chiaro cosa si riferisce a cosa, cosa si apre con cosa, la gerarchia… non delle dimensioni, ma magari del
+  glow… il bordo è una di queste»; the sheet `LIFEOS/review/2026-12-11/inplace/sheet/`). WHEN a key opens a piece in
+  place THEN the key carries the changing edge (R3: 2 px inside, its own colour) and its piece is framed in that
+  colour — one frame around both where they touch, as a riga and its rows (Q-411 A); a piece opened from inside it
+  (second level) has the same marks at 1 px; the values the pick changed glow in that colour (text; a drawing by its
+  label); no size, place or ground changes for it (R1). WHEN a piece opens THEN it starts right under its key's row
+  (the rows' own gap) or in the key's place, and is brought whole into view inside a panel that scrolls. R3's «never
+  a glow» stays for a field being typed. Today: built on a riga only (`.k-iriga`, the name's glow); 14 of the 81
+  pieces counted open far from their key (a serie's steppers 158 px, a pasto's ingredienti under its cost tile
+  125–149 px, a criterion's «cos'è» 70–132 px) — not built.
+
 ## Still to draw
 - The mark on the gym's serie (a sessione made for it, with its slice); a tile's «cos'è» where a tap
   now changes (the gym: W-131's study).

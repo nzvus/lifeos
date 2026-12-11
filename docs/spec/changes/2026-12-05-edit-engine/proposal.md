@@ -701,3 +701,4 @@ or in its place); with D or G, VIS-20 (opacity as a third level).
 note names, no mark that already means another thing. **Next sheet, not this one:** a tile at rest says what a tap
 does (W-149 (4); the count's (2), (3), (4)); W-163's delete of a marca and a confezione and the barcode's preview
 are drawn there, on the look he picks here.
+**Answered 11 Dec:** Q-461 (A) — his «yc» on the sheet. The rule is in `delta.md` (PAT-13, «an open piece»). Next: the tile at rest (the second sheet), then the build — the 14 far pieces first.
