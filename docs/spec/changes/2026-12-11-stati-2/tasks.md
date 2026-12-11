@@ -10,6 +10,9 @@
    Ragù»); a genitore's riga in the Elenco has no row yet (task 2).
    Seen 11 Dec at 360 (`LIFEOS/review/2026-12-11/stati-2/`): before | after, Oggi 536 → 500 px,
    Elenco 551 → 515 px, no stati row in `k-zones`; no new page finding.
-2. [ ] D1: a genitore's riga in the Elenco says where it is changed, or is changed from there —
-   drawn first, his word.
-3. [ ] The study: M1–M9, the table of his cibi, the sources; its questions.
+2. [ ] D1: a figlio of an archived genitore (his porridge) changed again — after Q-447 (MOD-23).
+   Places: (a) the Elenco's pasto box (`pastoKin`, `MealIngredients`), the server's `ownLines`
+   callers (`setRecipeFood`, `setRecipeFoodBrand`, `setRecipeFoodStati`), the archive verb; (b) his
+   W-141 line of 6 Dec, W-159 (kinship restudied, session 4); (c) nothing leaves his screen.
+3. [ ] The study: M1–M9, the sources (`deep-research`: the microwave, cooling and freezing, the
+   vitamin C a boil takes), its questions. Its table made 11 Dec (`stati-2/table.md`).
