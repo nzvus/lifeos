@@ -10,7 +10,10 @@
    Ragù»); a genitore's riga in the Elenco has no row yet (task 2).
    Seen 11 Dec at 360 (`LIFEOS/review/2026-12-11/stati-2/`): before | after, Oggi 536 → 500 px,
    Elenco 551 → 515 px, no stati row in `k-zones`; no new page finding.
-2. [ ] D1: a figlio of an archived genitore (his porridge) changed again — after Q-447 (MOD-23).
+2. [x] D1: a figlio of an archived genitore (his porridge) changed again — Q-447 (a), his «yc»
+   of 11 Dec (MOD-23). Tests citing IDs: `preset.db.test.ts`, `verbs.db.test.ts` (Q-447 (a),
+   MOD-23). Seen 11 Dec on the local copy of his export (`stati-2/d1/q447-measures.txt`): the tap
+   on «Lessato» saves, 60 g and 300 g unchanged, the link gone; no screen changed.
    Places: (a) the Elenco's pasto box (`pastoKin`, `MealIngredients`), the server's `ownLines`
    callers (`setRecipeFood`, `setRecipeFoodBrand`, `setRecipeFoodStati`), the archive verb; (b) his
    W-141 line of 6 Dec, W-159 (kinship restudied, session 4); (c) nothing leaves his screen.

@@ -11,11 +11,11 @@ import { ownedBy, type Owner } from "../identity/owner";
 import {
   expandParts,
   kinship,
+  letGo,
   lineKey,
   MAX_KIN_DEPTH,
   NAME_MAX,
   nearKin,
-  type Part,
 } from "../catalog/family";
 import { readRecipeFamily, recipeNameTaken, rewriteParts } from "./recipes";
 
@@ -207,22 +207,9 @@ export async function detachParent(
   parentId: string,
 ): Promise<boolean> {
   const f = await readRecipeFamily(db, owner);
-  // only a pasto is a genitore: a cibo held as a line has no foods to give back
-  if (!f.family.has(parentId)) return false;
-  const mine = f.partsOf(childId);
-  const line = mine?.find((p) => p.partItemId === parentId);
-  if (!mine || !line) return false;
-  const k = Number(line.quantity ?? 1);
-  const next: Part[] = mine.filter((p) => p !== line).map((p) => ({ ...p }));
-  for (const food of expandParts(parentId, f.partsOf)) {
-    const q = Number(food.quantity ?? 0) * k;
-    // the same food the child already holds (a food line, not a pasto): one line, summed
-    const had = next.find(
-      (p) => f.partsOf(p.partItemId) === null && lineKey(p) === lineKey(food),
-    );
-    if (had) had.quantity = String(+(Number(had.quantity ?? 0) + q).toFixed(3));
-    else next.push({ ...food, quantity: String(+q.toFixed(3)) });
-  }
+  const mine = f.family.has(parentId) ? f.partsOf(childId) : null;
+  const next = mine && letGo(mine, parentId, f.partsOf);
+  if (!next) return false;
   await db.transaction((tx) => rewriteParts(tx as unknown as Db, owner, childId, next));
   return true;
 }

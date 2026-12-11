@@ -155,6 +155,57 @@ describe("a preset stato on a saved pasto's riga (Q-410 (a), FD-96, MOD-23)", ()
     expect(f.parts[0]).toMatchObject({ stati: ["parteEdibile", "lessato"] });
   });
 
+  it("an archived genitore is let go at the first change of its riga, the foods unchanged; a refused change writes nothing (Q-447 (a), MOD-23)", async () => {
+    const avena = await item("food", "Avena (Q-447)");
+    await num(avena, "kcal", "370");
+    await text(avena, "group", "grains_whole");
+    const latte = await item("food", "Latte (Q-447)");
+    const base = await createRecipe(db, a, "Porridge (Q-447)", []);
+    expect(await setRecipeFood(db, a, base, avena, 50)).toBe(true);
+    expect(await setRecipeFood(db, a, base, latte, 200)).toBe(true);
+    const figlio = await createRecipe(db, a, "Porridge ai lamponi (Q-447)", []);
+    expect(await addParent(db, a, figlio, base)).toBe(true);
+    // archived before the rule (his porridge of 5 Dec): the link is still stored
+    await db
+      .update(s.catalogItems)
+      .set({ archivedAt: new Date("2026-12-05T17:21:00Z") })
+      .where(eq(s.catalogItems.id, base));
+    const lines = async () =>
+      (await db.select().from(s.catalogParts).where(eq(s.catalogParts.itemId, figlio)))
+        .map((p) => [p.partItemId, Number(p.quantity)])
+        .sort();
+    // a change that is none (0 g): refused, the link untouched
+    expect(await setRecipeFood(db, a, figlio, avena, 0)).toBe(false);
+    expect(await lines()).toEqual([[base, 1]]);
+    // his tap on a stato of the genitore's riga: saved, and the genitore's foods are its own
+    expect(await setRecipeFoodStati(db, a, today, figlio, avena, ["lessato"])).toBe(true);
+    expect(await lines()).toEqual(
+      [
+        [avena, 50],
+        [latte, 200],
+      ].sort(),
+    );
+    expect(await defaultsOf(figlio, avena)).toEqual({ stati: ["lessato"] });
+    // in the genitore's place and order: nothing moves on his screen
+    expect(
+      (
+        await db
+          .select()
+          .from(s.catalogParts)
+          .where(eq(s.catalogParts.itemId, figlio))
+          .orderBy(s.catalogParts.position)
+      ).map((p) => p.partItemId),
+    ).toEqual([avena, latte]);
+    // and the riga is taken out, as any of its own
+    expect(await setRecipeFood(db, a, figlio, latte, null)).toBe(true);
+    expect(await lines()).toEqual([[avena, 50]]);
+    // the archived genitore keeps its own foods
+    expect(
+      (await db.select().from(s.catalogParts).where(eq(s.catalogParts.itemId, base)))
+        .length,
+    ).toBe(2);
+  });
+
   it("a tap puts the pasto on the day as eaten after its stati; a riga with none is as weighed", async () => {
     expect(
       await setRecipeFoodStati(db, a, today, pure, patate, ["lessato", "inFrigo"]),

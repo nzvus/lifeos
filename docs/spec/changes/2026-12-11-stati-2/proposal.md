@@ -1,6 +1,6 @@
 # Change 2026-12-11-stati-2 — the stati, round 2 (macro session 3)
 
-**Status:** slice 1 built (the pasto's keeping row gone); D1's cause found, Q-447 asked; the study's table made, its sources next. Branch `stati-2`.
+**Status:** slices 1 and 2 built (the pasto's keeping row gone; D1: an archived genitore is let go, Q-447 (a)); the study's table made, its sources next. Branch `stati-2`.
 **Zoom:** Z3 (PAT-113: a stato tile's places) now; Z2 (FD-96's model: which cibi take which
 stati, the start as bought, his own stati) with the study.
 **ORCA cells:** none now (a stato is a number of a riga, FD-96; no row of `orca/` names the
@@ -62,8 +62,9 @@ its own (the start as bought as an attribute of OBJ cibo, a stato of his own).
 1. **The pasto's keeping row goes** (W-102), on Oggi and in the Elenco; its later words win over
    W-88 (3), W-94, Q-343 (a), Q-412 (a). What he gives up, named: one tap for the whole pasto
    becomes one tap per riga.
-2. **D1**: a figlio whose genitore is archived can be changed again — the rule is his (Q-447:
-   MOD-23 says what a deleted genitore does, nothing of an archived one).
+2. **D1**: a figlio whose genitore is archived can be changed again — Q-447 (a), his «yc» of 11
+   Dec: archiving lets the genitore go as deleting does; one archived before the rule is let go
+   at the first change of one of its righe (no migration, his data changed only by his tap).
 3. **The study** (M1–M9 of W-141): `states.ts` against sources (`deep-research` for the
    microwave, cooling and freezing, the vitamin C a boil takes), the table every cibo × gruppo ×
    start × stati × source, then its questions.
