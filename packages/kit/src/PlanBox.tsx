@@ -15,7 +15,7 @@ import { useEffect, useState, type ComponentProps } from "react";
 import { Andamento, type AndamentoData } from "./Andamento";
 import { Chart, type ChartData } from "./Chart";
 import { Cube, type CubeData, type CubeHands } from "./Cube";
-import { LiveChips, LiveSteps, type LiveStep } from "./LiveRun";
+import { LiveChips, type LiveStep } from "./LiveRun";
 import { LiveCard, type LiveCardData } from "./LiveCard";
 import { ChipRow } from "./ChipRow";
 import { StepEnds } from "./Stepper";
@@ -689,8 +689,7 @@ export function PlanBox({
               ) : "ground" in x ? (
                 <div key={x.key} className="k-liveground">
                   {x.ground.chips && <LiveChips {...x.ground.chips} />}
-                  <LiveCard {...x.ground.card} />
-                  {x.ground.steps && <LiveSteps {...x.ground.steps}>{null}</LiveSteps>}
+                  <LiveCard {...x.ground.card} steps={x.ground.steps} />
                 </div>
               ) : "trend" in x ? (
                 <Trend key={x.key} d={x.trend} />

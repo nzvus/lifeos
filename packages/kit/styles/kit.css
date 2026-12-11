@@ -14174,6 +14174,16 @@ button.k-ring-sq > .k-num {
   height: 160px;
   flex: none;
 }
+/* a serie's steppers open in the card, right under the bars' row (PAT-13 «an open piece»,
+   Q-468 (U), Q-461 (A)): the bar carries the edge in the box's colour, its steppers the frame */
+.k-liveviews > .k-livesteps {
+  border-radius: 8px;
+  outline: var(--ring) solid var(--fam, var(--ink));
+  outline-offset: 0;
+}
+.k-liveviews:has(> .k-livesteps) .k-liveserie .bar.lit {
+  box-shadow: 0 0 0 var(--ring) var(--fam, var(--ink));
+}
 /* a tile alone in its row (a past serie lit: RIR, no times): the whole row */
 .k-livesteps > .k-livestep:nth-child(odd):not(:has(+ .k-livestep)) {
   grid-column: 1 / 3;

@@ -36,6 +36,18 @@ describe("LiveCard (PAT-63, W-129 (23))", () => {
     expect(html).toContain("l&#x27;ultima volta");
     expect(html).not.toContain("Settimana");
   });
+  it("PAT-13 «an open piece», Q-468 (U): a serie's steppers right under its bars, before the legend", () => {
+    const steps = {
+      label: "La serie",
+      steps: [{ key: "reps", label: "Ripetizioni", icon: "repeat", shown: "11" }],
+    };
+    const html = renderToStaticMarkup(<LiveCard {...card} steps={steps} />);
+    const at = (s: string) => html.indexOf(s);
+    expect(at("k-liveserie")).toBeGreaterThan(-1);
+    expect(at("k-livesteps")).toBeGreaterThan(at("k-liveserie"));
+    expect(at("k-livekeys3")).toBeGreaterThan(at("k-livesteps"));
+    expect(renderToStaticMarkup(<LiveCard {...card} />)).not.toContain("k-livesteps");
+  });
   it("opens on the sessione's blocks when asked (the gallery's second photo)", () => {
     const html = renderToStaticMarkup(<LiveCard {...card} start={1} />);
     expect(html).toContain("Settimana");

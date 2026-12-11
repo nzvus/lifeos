@@ -278,6 +278,19 @@ export function LiveRunSample() {
         box on the day; once on each view */}
       <LiveCard {...card} />
       <LiveCard {...card} start={1} />
+      {/* a serie picked in a sessione's box: its steppers in the card, under the bars' row, the
+        bar and its steppers in the box's colour (PAT-13 «an open piece», Q-468 (U)) */}
+      <LiveCard
+        {...card}
+        steps={{
+          label: "serie 2 di 3",
+          hue: "back",
+          steps: [
+            { ...pairStep, key: "reps", shown: "11" },
+            { ...pairStep, key: "kg", label: "kg", shown: "40", icon: "barbell" },
+          ],
+        }}
+      />
       <LiveSteps
         label="serie 3 di 3"
         hue="back"

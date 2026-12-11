@@ -95,9 +95,10 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   (second level) has the same marks at 1 px; the values the pick changed glow in that colour (text; a drawing by its
   label); no size, place or ground changes for it (R1). WHEN a piece opens THEN it starts right under its key's row
   (the rows' own gap) or in the key's place, and is brought whole into view inside a panel that scrolls. R3's «never
-  a glow» stays for a field being typed. Today: built on a riga only (`.k-iriga`, the name's glow); 14 of the 81
-  pieces counted open far from their key (a serie's steppers 158 px, a pasto's ingredienti under its cost tile
-  125–149 px, a criterion's «cos'è» 70–132 px) — not built.
+  a glow» stays for a field being typed. Today: built on a riga (`.k-iriga`, the name's glow) and on a serie in a
+  sessione's box (Q-468 (U): `LiveCard` `steps`, the steppers 6 px under the bars' row, the bar's edge and their
+  frame in the box's colour; the live gym keeps its own, not counted); of the 81 pieces counted, those still far
+  from their key: a pasto's ingredienti under its cost tile 125–149 px, a criterion's «cos'è» 70–132 px — not built.
 
 - **PAT-13, addition — a tile at rest says what a touch does** (Q-462 (A) «Angoli», his «yc», 11 Dec; his W-149 «va
   capito al volo cosa fanno se le tocco, cioè va intuito anche solo al vederle»; the sheet
