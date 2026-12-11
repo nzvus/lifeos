@@ -49,6 +49,8 @@ const SECTIONS = [
   "lista",
   // kinship rows (PAT-103)
   "kin",
+  // a cibo's marche and confezioni, a confezione's price its own tile (Q-437 (a), PAT-13 R4)
+  "confezioni",
   // the dock (PAT-99, his 29 Nov): everything to do, the count held, only the count left
   "dock",
   // a live activity's control (PAT-63, his §16): the strip, the foot in each state, the clock key

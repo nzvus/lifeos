@@ -1,17 +1,37 @@
 /**
  * A field typed in place (PAT-13): Enter or leaving saves through `save`, which answers a refusal
- * (kept in the field, marked) or null; Esc puts it back; the same value just shuts. One for a
+ * (kept in the field, marked) or null; Esc puts it back; the same value, or the text it opened with, just shuts. One for a
  * misura's number (`MisuraNumber`) and a box's title (`HoldHead`, his §241 (e)).
  */
 import { useState, type FocusEvent, type KeyboardEvent } from "react";
+
+/**
+ * What leaving a field does with its text: nothing when it is the text it opened with (`opened`:
+ * a number's field may open rounded, «1,4» for 1,36 € — untouched, it must never write 1,40) or
+ * the stored value; a refusal in words; else the value to save.
+ */
+export function fieldCommit<T>(
+  raw: string,
+  value: T,
+  parse: (raw: string) => { ok: T } | { refused: string },
+  opened?: string,
+): { same: true } | { refused: string } | { save: T } {
+  if (opened !== undefined && raw.trim() === opened) return { same: true };
+  const p = parse(raw);
+  if ("refused" in p) return p;
+  return p.ok === value ? { same: true } : { save: p.ok };
+}
 
 export function useFieldSave<T>({
   value,
   parse,
   save,
   close,
+  opened,
 }: {
   value: T;
+  /** The text the field opened with, when it may not say the whole value (a rounded number). */
+  opened?: string;
   /** The typed text as a value, or a refusal in words. */
   parse: (raw: string) => { ok: T } | { refused: string };
   save: (value: T) => Promise<string | null>;
@@ -25,11 +45,11 @@ export function useFieldSave<T>({
   };
   const commit = async (raw: string) => {
     if (busy) return;
-    const p = parse(raw);
+    const p = fieldCommit(raw, value, parse, opened);
     if ("refused" in p) return setError(p.refused);
-    if (p.ok === value) return shut();
+    if ("same" in p) return shut();
     setBusy(true);
-    const refused = await save(p.ok);
+    const refused = await save(p.save);
     setBusy(false);
     setError(refused);
     if (!refused) close();

@@ -744,4 +744,47 @@ describe("PlanBox bands (PAT-108, PAT-81): a thing's own band is a kit piece han
     );
     expect(html).not.toContain("k-infotile");
   });
+  it("a confezione's price is its own tile: tapped, with the corner; the size still picks (Q-437 (a), PAT-13)", () => {
+    const html = renderToStaticMarkup(
+      <VariantRow
+        items={[
+          {
+            key: "a",
+            label: "800 g",
+            meta: "1,36 €",
+            edit: {
+              value: 1.36,
+              digits: 2,
+              label: "Prezzo 800 g",
+              save: async () => null,
+              own: { none: "— €" },
+            },
+          },
+          {
+            key: "b",
+            label: "1.250 g",
+            edit: {
+              value: 0,
+              digits: 2,
+              label: "Prezzo 1.250 g",
+              save: async () => null,
+              own: { none: "— €" },
+            },
+          },
+        ]}
+        on="a"
+        onPick={() => {}}
+        words={{ row: "Confezioni", add: "+ Confezione", name: "Grammi" }}
+        kind="packs"
+      />,
+    );
+    // the size: a tile that picks, with no price in it and no hold
+    expect(html).toMatch(
+      /k-variant paired on" aria-pressed="true"><span class="k-kinname">800 g<\/span><\/button>/,
+    );
+    // the price: the fact's corner, a tap opens it (`k-tap`); with none yet, the word given
+    expect(html.match(/k-variantprice k-editable/g)).toHaveLength(2);
+    expect(html).toMatch(/k-misnum k-tap" aria-label="Prezzo 800 g: [^"]+">1,36 €/);
+    expect(html).toMatch(/k-misnum k-tap" aria-label="Prezzo 1.250 g: [^"]+">— €/);
+  });
 });

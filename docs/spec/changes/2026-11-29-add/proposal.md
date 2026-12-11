@@ -344,6 +344,9 @@ and a percorso (`tripNow`'s rule moved into core: a tragitto from the spot's min
 now; a run's percorso a corsa, TRAIN-37). `tripNow` now calls it. One change in behaviour: a
 percorso on a day to come is refused (`future`), as every thing (before it was logged «fatto»).
 Tests in `log.db.test.ts`.
+**Changed 11 Dec (Q-438 (a), Q-440 (a); MOD-15):** a day to come is no longer refused — the
+add's pick is saved previsto there (a scheda or an esercizio too, the gym not started; passi
+not offered); the dock's taps stay for today and days gone. Whole under BACKLOG «Done» Q-440.
 
 **S2b, part 2, built 3 Dec:** passi through the verb — a count that runs through the day is a
 reading (the amount is the count now, never repeated from the last); a second one at the same

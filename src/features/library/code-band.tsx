@@ -6,7 +6,7 @@
  * added: its own box («Elimina»).
  */
 import { useCallback, useEffect, useRef, useState, type ComponentProps } from "react";
-import { BarcodeBand, type BarcodeState } from "@lifeos/kit";
+import { BarcodeBand, TOAST_MS, type BarcodeState } from "@lifeos/kit";
 import { food } from "@/i18n/food";
 import { readPhoto, useBarcodeCamera } from "./barcode-camera";
 
@@ -61,8 +61,11 @@ export function useCodeBand({
     setAnswer(null);
     setNote(null);
   }, []);
+  // each code asked is a turn: a note of the turn before does not clear this one's
+  const asked = useRef(0);
   const ask = async (code: string) => {
     const mine = life.current;
+    asked.current += 1;
     setCamera(false);
     setNote(null);
     setState("asking");
@@ -110,11 +113,24 @@ export function useCodeBand({
       : a?.status === "found" && answer
         ? {
             label: make.label,
-            onClick: () =>
+            onClick: () => {
+              const mine = life.current;
+              const turn = asked.current;
               void make.run(answer.code).then((r) => {
+                if (mine !== life.current) return;
                 setNote(r.say);
-                if (r.ok) setAnswer(null);
-              }),
+                if (!r.ok) return;
+                setAnswer(null);
+                // «Marca aggiunta» is said like a toast and goes by itself, the field back to
+                // rest (his W-149 (3): «rimane marca aggiunta e non riesco a chiuderla»)
+                setTimeout(() => {
+                  // another code asked meanwhile has its own answer on the band
+                  if (mine !== life.current || turn !== asked.current) return;
+                  setNote(null);
+                  setState("idle");
+                }, TOAST_MS);
+              });
+            },
           }
         : null;
   const band: ComponentProps<typeof BarcodeBand> = {

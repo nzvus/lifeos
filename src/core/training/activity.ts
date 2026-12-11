@@ -56,6 +56,8 @@ export async function logActivity(
     activity: CheckedActivity;
     /** Where (a route, ADR-0060 TRAIN-37): the activity is what was done, the route where. */
     routeId?: string;
+    /** Previsto on a day to come (Q-440 (a)); none: done. */
+    status?: "done" | "planned";
   },
 ): Promise<string> {
   const { minutes, km, rpe } = p.activity;
@@ -64,7 +66,7 @@ export async function logActivity(
     const base = {
       userId: owner.id,
       day: p.day,
-      status: "done" as const,
+      status: p.status ?? ("done" as const),
       source: "typed" as const,
     };
     const [s] = await tx

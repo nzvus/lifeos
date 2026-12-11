@@ -10,7 +10,12 @@ import { F, readRecurrence, recurrenceText, type BoxEntry } from "@lifeos/kit";
 import type { PlanItem, PlannedBlock } from "@/core/plans";
 import { plan } from "@/i18n/plan";
 
-export type PlanRow = BoxEntry & { id: string; minute: number };
+export type PlanRow = BoxEntry & {
+  id: string;
+  minute: number;
+  /** Its flow is the gym's: a play on its rail, as a sessione previsto (Q-439 (a), PAT-15). */
+  session?: true;
+};
 
 /** Where a row with no time sits: the end of the day (PL-12). */
 const UNTIMED_AT = 1439;
@@ -104,6 +109,7 @@ export function blockItems(p: {
           .filter(Boolean)
           .join(" · "),
         planned: true,
+        ...(b.itemId && LOG_FLOW[b.kind] ? { session: true as const } : {}),
         href,
         hrefLabel: w.open(title),
       };

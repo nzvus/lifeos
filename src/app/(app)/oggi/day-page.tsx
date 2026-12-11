@@ -461,11 +461,14 @@ export async function DayPage({
   };
   const scores = weekScores(weekInput);
   const bars = weekBars(weekInput);
-  // Water is one box in the timeline (WaterRow): its drinks are not rows of their own.
+  // Water is one box in the timeline (WaterRow): its drinks are not rows of their own. A
+  // previsto acqua is not drunk yet: a row as every previsto voce (Q-440 (a): before, one
+  // picked later today or on a day to come was saved and drawn nowhere).
   // An area's Diario: its own kinds only (Oggi: all).
   const mine = (i: (typeof items)[number]) =>
     area === "oggi" || areaOf(i.kind.domain) === area;
-  const notWater = (i: (typeof items)[number]) => i.kind.key !== "water" && mine(i);
+  const notWater = (i: (typeof items)[number]) =>
+    (i.kind.key !== "water" || i.status === "planned") && mine(i);
   // What the day's food costs (dossiers/costs.md §6): eaten apart from planned, always «≈».
   const costOf = (...status: string[]) => costWords(foodCost(items, ...status));
   const eatenCost = food ? costOf("done") : null;

@@ -19,7 +19,7 @@ export type AddThing = Thing & {
   /** His other words for it (a kind's registry `aliases`), searched with its name. */
   aliases?: string[];
   /** A tap starts its session and opens the gym, never logs (a scheda, an esercizio;
-   *  Q-296 (a)). */
+   *  Q-296 (a)); not on a day to come: there the pick saves it previsto (Q-440 (a)). */
   starts?: true;
 };
 

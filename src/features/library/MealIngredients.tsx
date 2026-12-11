@@ -23,7 +23,6 @@ import { food } from "@/i18n/food";
 import type { LibraryRow, MealFood } from "./library";
 
 const w = food.meal.ingredients;
-const ADDED = 100;
 
 type Groups = NonNullable<NonNullable<LibraryRow["meal"]>["ingredients"]>;
 type Line = {
@@ -286,7 +285,7 @@ export function MealIngredients({
             read={readCibi}
             onPick={(c) => {
               setAdding(false);
-              void server.food(id, c.id, ADDED);
+              void server.food(id, c.id, "usual");
             }}
             onClose={() => setAdding(false)}
           />

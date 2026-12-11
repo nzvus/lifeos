@@ -27,6 +27,17 @@ describe("a pick's voce on the rail before the server answers (Q-265 (a), PAT-60
     const gone = pendingRows([v({})], "2026-12-03", null, new Set());
     expect([gone.timed.length, gone.untimed[0]!.title]).toEqual([0, "Noci"]);
   });
+  it("a day to come: previsto from the tap, with or without a minute (Q-440 (a), Q-439 (a))", () => {
+    const r = pendingRows(
+      [v({ minute: 600 }), v({ tmp: "pending:2" })],
+      "2026-12-03",
+      null,
+      new Set(),
+      () => "",
+      true,
+    );
+    expect([r.timed[0]!.status, r.untimed[0]!.status]).toEqual(["planned", "planned"]);
+  });
   it("never twice: gone once the server's row holds its id; another day's is not here", () => {
     const list = [
       v({ id: "e1", minute: 600 }),

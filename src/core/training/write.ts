@@ -69,13 +69,14 @@ async function setValue(
     });
 }
 
-/** Starts a session on `day` at `startAt` with these exercises in order; returns its id. */
+/** Starts a session on `day` at `startAt` with these exercises in order; returns its id. One
+ *  previsto on a day to come may have no time (`startAt` null; Q-440 (a), MOD-15). */
 export async function startSession(
   db: Db,
   owner: Owner,
   p: {
     day: IsoDate;
-    startAt: Date;
+    startAt: Date | null;
     routineId: string | null;
     exerciseIds: readonly string[];
   },

@@ -7458,11 +7458,17 @@ button.k-kname::after {
   text-align: center;
   font-size: var(--fs-b2);
 }
+/* the window's ground is not a tile's: its rows are tiles (the ingredients table's cells), and on
+   a tile's ground only the lines between them showed (his 8 Dec, W-153 (3); audit D4) — the
+   box's ground, an edge of its family saying where the window ends */
 .k-box.bands .k-findwin {
-  padding: var(--gap);
+  padding: 0;
   border: 0;
   border-radius: 8px;
-  background: var(--tile);
+  background: transparent;
+  /* drawn in the box's gap, taking no room: the window's tiles stay on the box's columns */
+  outline: 1px solid color-mix(in srgb, var(--fam) 35%, var(--hairline));
+  outline-offset: 1px;
 }
 
 /* ---------- §180: his pick B for the title (its tile darker, bold); the shut row's voto over its
@@ -7713,6 +7719,33 @@ button.k-kname::after {
 }
 .k-box.bands .k-kinrow.variants > .k-variant {
   box-shadow: inset 3px 0 0 var(--kin);
+}
+/* Q-437 (a) (his W-149 (5) «non riesco a modificare i prezzi per le confezioni»): a confezione's
+   price is its own tile, joined to its size's — the corner of every fact he can change (PAT-13
+   R4), a tap opens its field; the size's tap still picks */
+.k-kinrow.variants > .k-variant.paired {
+  padding-inline: 8px 6px;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.k-kinrow.variants > .k-variantprice {
+  --fam: var(--kin);
+  flex: none;
+  justify-content: center;
+  /* 2 px from its size's tile, whatever the row's gap; a finger's width (PRD-12) */
+  margin-left: calc(2px - var(--kin-gap, 4px));
+  min-width: 44px;
+  padding-inline: 6px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  color: var(--muted);
+}
+.k-kinrow.variants > .k-variantprice.on {
+  color: var(--ink);
+}
+/* the corner top right, as on every fact's tile (a chip's own `::before` starts at its left) */
+.k-kinrow.variants > .k-variantprice::before {
+  left: auto;
 }
 /* a genitore offered (Q-193 (a)): the previsto's look — outlined dashed, no fill (VIS-22) */
 .k-box.bands .k-zones .k-kinrow > .k-kin.offer {
@@ -12850,6 +12883,11 @@ button.k-ring-sq > .k-num {
 }
 .k-sfact-split > i:nth-child(even) {
   background: color-mix(in srgb, var(--price) 40%, transparent);
+}
+/* with no split line (a cibo: no parts share its price) the number sits in the middle, never at
+   the left with nothing beside it (his W-149 (5): «se non c'è la barra devono essere centrati») */
+.k-sfact[aria-pressed]:not(:has(.k-sfact-split)) {
+  justify-content: center;
 }
 
 /* ---------- a thing's mark in a list (PAT-110; his W-78 «una cosa che non occupi spazio, una

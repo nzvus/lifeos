@@ -15,7 +15,6 @@ import type { CheckedLine, LineBrand } from "@/core/entries";
 import { food } from "@/i18n/food";
 import { useEffect, useRef, useState } from "react";
 import {
-  Box,
   F,
   Glyph,
   ICONS,
@@ -179,6 +178,8 @@ export function DayView({
     clock?.gone ? null : (now?.minute ?? null),
     have,
     (m) => (clock ? mealRoleAt(m, clock.roleBounds) : ""),
+    // a day to come: neither gone nor going
+    !!clock && !clock.gone && !now,
   );
   useEffect(() => {
     const arrived = (pending?.list ?? []).flatMap((p) =>
@@ -644,7 +645,19 @@ export function DayView({
                     <WaterRow water={water} mode={mode} onRail={onRail} />
                   </div>
                 ) : ghostIds.has(r.id) ? (
-                  <Box entry={r} mode={mode} onRail={onRail} />
+                  // a voce the Piano proposes: the piece every saved previsto uses, its ring
+                  // too (Q-439 (a), D2; PAT-15) — not a voce yet, so the ring opens the flow
+                  // that makes it (its row's own door, `block-items`)
+                  <EntryRow
+                    entry={r}
+                    status="planned"
+                    proposed
+                    mode={mode}
+                    onRail={onRail}
+                    onIntent={() => {
+                      if (r.href) window.location.assign(r.href);
+                    }}
+                  />
                 ) : (
                   <EntryRow
                     // drawn again, open, once it is the stima just made (Q-277 (a))

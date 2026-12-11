@@ -35,7 +35,7 @@ export function MisuraNumber({
   /** Its name for a screen reader («Proteine»). */
   label: string;
   save: (value: number) => Promise<string | null>;
-  /** Decimals the field starts with (a factor «0,75»: 2). */
+  /** Decimals the field starts with (a factor «0,75», a price «1,36»: 2); left as it opened, nothing is saved. */
   digits?: number;
   /** Already a field (its cell was held, `MisuraCell`); `onDone` when it shuts. */
   open?: boolean;
@@ -59,8 +59,10 @@ export function MisuraNumber({
     if (!on) onDone?.();
   };
   const { holding, handlers } = useHold(tap ? onHold : () => setEditing(true));
+  const opened = Number.isFinite(value) ? F.input(value, digits) : "";
   const field = useFieldSave({
     value,
+    opened,
     parse: (raw) => {
       const n = Number(raw.trim().replace(",", "."));
       return raw.trim() === "" || !Number.isFinite(n) || n < 0
@@ -97,7 +99,7 @@ export function MisuraNumber({
         ? { style: { "--mw": box.w + "px", "--mh": box.h + "px" } as CSSProperties }
         : {})}
       inputMode="decimal"
-      defaultValue={Number.isFinite(value) ? F.input(value, digits) : ""}
+      defaultValue={opened}
       aria-label={aria}
       {...field}
       autoFocus={!still}
