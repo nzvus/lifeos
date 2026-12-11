@@ -285,6 +285,7 @@ export async function readFoodFormats(
         eq(catalogItems.catalog, "product"),
         eq(catalogItems.parentId, foodId),
         isNull(catalogItems.deletedAt),
+        isNull(catalogItems.archivedAt),
       ),
     );
   if (products.length === 0) return [];
@@ -304,6 +305,7 @@ export async function readFoodFormats(
           products.map((p) => p.id),
         ),
         isNull(catalogItems.deletedAt),
+        isNull(catalogItems.archivedAt),
       ),
     );
   if (formats.length === 0) return [];
@@ -386,6 +388,8 @@ export async function readPacks(
         ownedBy(catalogItems, owner),
         eq(catalogItems.catalog, "format"),
         isNull(catalogItems.deletedAt),
+        // an archived confezione is out of every choice (MOD-20, Q-463 (M1))
+        isNull(catalogItems.archivedAt),
       ),
     )
     // in the order made, as the marche: «the first inserted» breaks a tie (§130, Q-302 (a))

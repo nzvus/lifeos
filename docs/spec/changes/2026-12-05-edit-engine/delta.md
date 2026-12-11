@@ -99,6 +99,36 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   pieces counted open far from their key (a serie's steppers 158 px, a pasto's ingredienti under its cost tile
   125–149 px, a criterion's «cos'è» 70–132 px) — not built.
 
+- **PAT-13, addition — a tile at rest says what a touch does** (Q-462 (A) «Angoli», his «yc», 11 Dec; his W-149 «va
+  capito al volo cosa fanno se le tocco, cioè va intuito anche solo al vederle»; the sheet
+  `LIFEOS/review/2026-12-11/inplace/sheet2/`). The corner (R4) is one language: top right, a tap changes this value
+  (built); **bottom right, a tap opens a piece under it**; **top left, a hold does more**. A pick has no mark (it fills
+  when on); an action is its icon alone, in the actions row (W-156); the box's halves are tabs and carry none. WHEN
+  every tile of a row opens THEN the mark goes once, on the row's first tile. (R6, widened) A hold means one thing
+  everywhere: it changes the thing itself — its name, its own number, its delete — never a second pick. Today: not built.
+
+- **PAT-13, addition — a marca and a confezione changed and deleted by the hold** (Q-463 (M1), his «yc», 11 Dec; his
+  W-163 «tab prolungato e si aprono i chip lateralmente»). WHEN a marca's tile is held THEN its name is the field and
+  its bin stands beside it, one frame in its colour (Q-461 A); WHEN a confezione's tile is held THEN its grams are
+  typed in its place, its price beside, its bin. The bin follows MOD-20: never on a riga and never priced, deleted;
+  else archived — out of every choice, the days and prices keep it; one toast with «Annulla». A marca takes its
+  confezioni with it. Today: the core (`core/food/edit.ts` `removeBrand`, `removePack`); the tiles not built.
+
+- **PAT-13, addition — a change shown before it is written** (Q-464 (P1), his «yc», 11 Dec; his W-163 (10) «una preview
+  di come apparirebbero tutti i dati cambiati… toccare la tile fa toggle… un tasto conferma»). WHEN a source brings
+  values to a cibo (a barcode first) THEN the box shows itself as it would be: what is not written yet has the
+  «previsto» shape (dashed, VIS-22), each tile that would change is yellowed (`--warn`), a tap on it keeps his value
+  (a thin edge), a tile that would go stays as «—»; «Conferma» writes, the close key leaves all as it was. Nothing is
+  written before «Conferma». Today: not built (`addBrandFromCode` writes at once).
+
+- **MOD-20, addition — the archived are reached, and can go** (Q-465 (D1), Q-466 (a), his «yc», 11 Dec; his W-163 (6)
+  «irraggiungibili e non posso nemmeno eliminarli», W-149 (1) «Uniamo le stesse cose»). The Elenco's chip «Disusati»
+  shows what he hardly uses and what he archived, the archived with the bin in the star's place; an archived thing's
+  open box has two actions, «Ripristina» and «Elimina». «Elimina» there hides it from every list, its row kept
+  (`deleted_at`): the days that used it keep its name and numbers (ADR-0007), the export keeps it. Changes MOD-20's
+  «elimina (only if unused, else archive)»: the first bin on a used thing still archives; the second, from the
+  archive, deletes. Today: not built; a test of a day read with its cibo deleted comes first.
+
 ## Still to draw
 - The mark on the gym's serie (a sessione made for it, with its slice); a tile's «cos'è» where a tap
   now changes (the gym: W-131's study).

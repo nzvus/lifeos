@@ -33,4 +33,7 @@
    Places: (a) 20 open boxes counted (319 keys), four places drawn in seven families; not counted: the gym's live screen, the dock, the add; (b) the proposal's critic pass; (c) nothing leaves his screen.
    The second sheet drawn 11 Dec (proposal «The second sheet»): the marks at rest, the delete of a marca and a confezione, a barcode's preview, the archive's door — Q-462 … Q-466 due.
    Places: (a) three boxes' keys tagged from the count (Carote, a pasto, the gym), the looks on Carote's box and the Elenco's list, 360 and 320; not drawn: the hold on a cottura (W-167), a pasto's and an esercizio's archive row; (b) the proposal's critic pass; (c) nothing leaves his screen.
-   Next slices: after his word on Q-462 … Q-466, the 14 far pieces under their keys, then the delete of a marca and a confezione; the sort keys' size (W-145, its own round); R8 «↺»; the other pieces; a name (+2 px); R7 one toast.
+   Answered 11 Dec (his «yc»): Q-462 (A), Q-463 (M1), Q-464 (P1), Q-465 (D1), Q-466 (a), in the delta.
+   Slice 9 built 11 Dec, core only: the bin on a marca and a confezione (`core/food/remove.ts`; Q-463 (M1), MOD-20).
+   Places: (a) no screen yet — `removeBrand`, `removePack`, `putBack`; the readers of marche and confezioni (`readFoodFormats`, `readPacks`) leave out the archived, as `readFoodChoices` did; (b) not seen: a day's riga on an archived marca, a saved pasto preferring one; (c) removes nothing.
+   Next slices: the delete's tile (`VariantRow`), the marks, the 14 far pieces under their keys, the barcode's preview, the archive's door; the sort keys' size (W-145, its own round); R8 «↺»; the other pieces; a name (+2 px); R7 one toast.
