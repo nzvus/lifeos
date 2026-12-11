@@ -1,6 +1,6 @@
 # Change 2026-12-11-stati-2 — the stati, round 2 (macro session 3)
 
-**Status:** slices 1 and 2 built (the pasto's keeping row gone; D1: an archived genitore is let go, Q-447 (a)); the study's table made, its sources next. Branch `stati-2`.
+**Status:** slices 1 and 2 built (the pasto's keeping row gone; D1: an archived genitore is let go, Q-447 (a)); the study done 11 Dec («The study» below), Q-448, Q-449, Q-450 asked; next the round of the looks it needs. Branch `stati-2`.
 **Zoom:** Z3 (PAT-113: a stato tile's places) now; Z2 (FD-96's model: which cibi take which
 stati, the start as bought, his own stati) with the study.
 **ORCA cells:** none now (a stato is a number of a riga, FD-96; no row of `orca/` names the
@@ -76,3 +76,75 @@ start's source (leftover (i): session 4).
 
 ## Stop
 A: his word on Q-447 and on the study's questions. B: the photos of each build after it.
+
+## The study (11 Dec; M1–M9 of W-141)
+**Reading list (searched, read):** this proposal; BACKLOG W-141 whole, Q-416 (a), W-72, W-159, W-102;
+`archive/2026-12-04-stato/proposal.md` §3b, §3c, §11–§16; FD-96; `core/food/states.ts` whole;
+`stati-2/table.md`; the first round's `retn06.txt` (USDA R6) and `retention.py`; his 10 Dec export.
+**Sources** (`LIFEOS/review/2026-12-11/stati-2/study/`; `deep-research`, five researchers in two rounds, the report
+`reports/Retention factors microwave cooling boiling.md`, each number marked full text · abstract ·
+snippet): USDA R6 (the data file, read whole, here), Bognár 2002 (BFE-R-02-03, the PDF read whole),
+EuroFIR D2.2.9, Lee et al. 2018 (7 fresh vegetables, true retention), Bureau et al. 2015 (13 frozen
+vegetables). **Not reached** (paywalls): Williams 1996's tables, McKillop 2002, Bouzari 2015 and Li
+2017 per food, Murphy 2008 and Patterson 2020 (resistant starch), McCance & Widdowson.
+**Counted on his export** (`picks-on-export.txt`): 55 of 2598 righe carry a stato (29 Nov – 10 Dec);
+52 are «Lessato» — **42 of them in a ragù or a porridge** (Carote 18, Macinato 8, Cipolla 8, Fiocchi
+d'avena 4, Lamponi 4), where the liquid is eaten; 10 are boiled and drained (Patate 7, Gnocchi 3).
+7 righe are «Lessato · In frigo · Scaldato» (Patate 6, Gnocchi 1 without Scaldato).
+
+**What the sources say, by M:**
+- **M5, the microwave.** No table has a microwave row (USDA R6: none; Bognár pools «microwave stew»
+  into «stew», «microwave boil» into «boil»). Measured, vegetables only: with no water a microwave
+  keeps vitamin C like steaming or better (Lee 2018: median 92 % against 70,5 % steamed, 52,9 %
+  boiled, n = 7; Bureau 2015: 88 · 88 · 45 %, n = 11); with water it falls toward boiling. Porridge:
+  never measured. **What decides is the water, not the oven:** whether it was added, and whether it
+  is eaten. Both tables have that row and the first round left it out (`retention.py` skips «WATER
+  USED», «W/DRIP»): USDA R6 «BEEF,GROUND,SIMMERED,W/DRIPPINGS» keeps every mineral 100 % (drained:
+  K 55, Mg 65), B12 75 (60); «FLOUR/MEAL,BOILED,STEAMED» and «RICE… WATER USED» keep K 95–100, folate
+  70; «VEG,ROOTS… WATER USED» C 75, folate 80, minerals 100 (`usda-liquid-kept.txt`); Bognár's «B»
+  columns say the same (minerals 1,00; cereals folate 0,80). The app's «Lessato» is the drained row —
+  so his ragù and porridge lose minerals no source takes from them. → **Q-448.**
+- **M9, the factors one by one.** The flat values are the top of what was measured. Vitamin C,
+  vegetables boiled and drained: the app 70 %; Bognár 0,40 (roots, leaves) – 0,65 (broccoli, zucchini,
+  beans); Lee 2018 fresh 0–63,7 %, median 52,9 (broccoli 52,9, carrot 55,3, spinach 40,1, zucchini
+  63,7); Bureau 2015 frozen 0–85 % (broccoli 45, zucchini 56, carrot 0), median 45. Folate: the app
+  68 %; Bognár 0,50; measured 6–82 %. Potassium: USDA 90, Bognár 0,45–0,50. Tubers' 75 % of C is
+  inside the span (50–97 %); peeled against in its skin moves folate (0,50 · 0,90 Bognár; 75 · 90
+  USDA). Fruit's 70 % of C holds only with the liquid kept (drained 0,40). His «o sbaglio?» of 9
+  Dec: he is right — 30 % is too little for boiled, drained broccoli; about half is lost. Frozen
+  against fresh: no paired test, no sign of a smaller loss. → **Q-449.**
+- **M7, cooling and freezing.** Thin. Fridge: one review's abstract (Williams 1996: vitamin C and
+  folate can lose more than 30 % after 24 h at 3 °C and reheating, catering), and one row of the
+  app's own table, never used: USDA R6 «POTATOES,BOILED,STORED,BROWNED» keeps **25 %** of vitamin C
+  and 65 % of folate (boiled and drained: 75 · 75) — the app keeps 71 % on his «Lessato · In frigo ·
+  Scaldato» patate. Freezer: no cooked-dish study; blanched broccoli lost under 12 % of C in 165
+  days, the thaw moved it more. Resistant starch beyond rice and potatoes: chickpea pasta 1,83 →
+  3,43 g/100 g cooled; **oats, wheat pasta, bread, gnocchi: no data** (his porridge «raffreddarlo»:
+  no number exists; one trial found no glucose difference). Bought-frozen fruit: mostly as fresh;
+  raspberries' C falls 33–55 % over 12 months at −20 °C (abstract). **His «non si vanno a
+  riformare, sbaglio?»: no study of a second freeze exists**; the one cycle study (blueberry juice,
+  anthocyanins −9,7 · −17,5 · −33,7 % over three freeze–thaws) shows losses adding up, not stopping.
+  The app takes nothing for freezing today, so nothing is counted twice. → **Q-450.**
+- **M6, the pairs** (his first words: a stato that counts only after another, by kind of cibo).
+  Found: cooked starch → cooled → resistant starch, warmed keeps part (built); **water added →
+  eaten or thrown** decides every mineral and half the vitamin loss (Q-448); **peel on while
+  boiling** keeps a potato's folate (a preparazione × cottura pair: `parteEdibile` off + «Lessato»);
+  cooked → kept → warmed takes vitamin C far more than warming alone (Q-450); the thaw's way after
+  the freezer (no number for cooked food). Time and cut size matter inside one cottura (legumes'
+  folate 60 · 45 · 30 % at 20 min · 1 h · 2 h, USDA R6): a band, not a new stato.
+- **M1** (Q-416 (a), decided): the conservazione offered to every cooked cibo; where the study
+  found no number — most gruppi — the tile says «nessun dato». **M2** (the start as bought, shown
+  and locked), **M3** (the yield and a stato on or off per cibo), **M8** (his «scrivere i grammi
+  dei pasti»: a pasto's cooked weight typed, its real yield and water): his words decide them; what
+  is open is their look — one round, drawn on real markup before any build. **M4** (his own stati):
+  asked after Q-448 is built — with a cottura for the liquid eaten and every factor typed per cibo,
+  what is left of the need is seen then.
+
+**The model step as a picture, on his 8 Dec** (`study/picture/index.html`, `build.py`,
+`numbers.txt`; blocks A porridge · B ragù · C purè): with the sources' rows that day's righe keep
+**+418 mg potassium** (1.211 → 1.629), +25 mg magnesium, +16 µg folate, +0,6 µg B12 — and **−31 mg
+vitamin C** (57 → 26: the purè kept and warmed, 49 → 17 mg).
+
+**Questions** (whole in BACKLOG «Needs your answer»): Q-448 a cottura for the liquid eaten; Q-449
+every factor from all the sources, as a value and a band; Q-450 what keeping and warming take.
+

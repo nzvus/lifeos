@@ -17,5 +17,11 @@
    Places: (a) the Elenco's pasto box (`pastoKin`, `MealIngredients`), the server's `ownLines`
    callers (`setRecipeFood`, `setRecipeFoodBrand`, `setRecipeFoodStati`), the archive verb; (b) his
    W-141 line of 6 Dec, W-159 (kinship restudied, session 4); (c) nothing leaves his screen.
-3. [ ] The study: M1–M9, the sources (`deep-research`: the microwave, cooling and freezing, the
-   vitamin C a boil takes), its questions. Its table made 11 Dec (`stati-2/table.md`).
+3. [x] The study: M1–M9, the sources (`deep-research`: the microwave, cooling and freezing, the
+   vitamin C a boil takes), its questions. Its table made 11 Dec (`stati-2/table.md`). Done 11 Dec:
+   the proposal's «The study», the report and the picture on his 8 Dec (`stati-2/study/`); Q-448,
+   Q-449, Q-450 asked.
+4. [ ] The round of the looks the study needs, on real markup: the «nessun dato» tile (M1, Q-416
+   (a)), the start as bought shown and locked (M2), the yield and a stato on or off per cibo (M3),
+   a pasto's cooked weight typed (M8), the new cottura's tile if Q-448 is (a).
+5. [ ] The build after his words on Q-448…Q-450 and on the round; M4 (his own stati) asked then.
