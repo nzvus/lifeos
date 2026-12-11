@@ -14,6 +14,8 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
 
+- **Q-461** *(11 Dec; session 12, change `2026-12-05-edit-engine` «The in-place study»; PAT-13, PAT-100 — rule 1, a pattern and a design; your W-148 (4) «deve essere chiaro cosa si riferisce a cosa, cosa si apre con cosa, la gerarchia… non delle dimensioni, ma magari del glow»; the sheet: `LIFEOS/review/2026-12-11/inplace/sheet/index.html`)* **How does an open piece say what it belongs to, what opened it and what it changed — one look for every in-place opening?** (A) **Claude's pick:** «Cornice» — the key's edge and its piece framed in the key's colour, the values the pick changed glow (your riga's look, Q-411 A, everywhere), and one rule: a piece opens right under its key's row or in its place (14 of 81 open far today) · (G) «Cornice e luce» — A, the rest of the box at 72 % · (B) «Faro» glow only · (C) «Filo» a thread on the left · (D) «Luce» the rest at 42 %, no mark · (E) «Tinta» a wash · (F) «Linguetta» a bar under the key, one on its piece, a dot. **Rests on:** `probe.mjs` — 319 keys tapped and held in 20 open boxes on the local copy at 360, sorted by `classify.py` (81 open a piece: 55 within 8 px, 12 at 10, 14 at 70–158); the seven drawn on four real places at 360 and 320 by `draw.mjs`, every box and tagged piece measured unchanged; kit.css `.k-iriga` (the built frame). Reply «Q-461 A» (or a letter, or a mix); nothing is built first.
+
 
 
 

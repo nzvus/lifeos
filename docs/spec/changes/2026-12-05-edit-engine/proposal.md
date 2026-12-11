@@ -620,3 +620,84 @@ barcode's case first; in place, no sheet (PAT-100). (6) is a door, not a look: a
 study's sheet, since W-149 (1) asks whether the two are one. **Order:** the delete of a marca
 and of a confezione ((4), (7)) is the first build after the study's pick — it is what stops
 new wrong things; no question before the sheet.
+
+## The in-place study: the count, seven families (11 Dec; `LIFEOS/review/2026-12-11/inplace/`: `probe.mjs`, `classify.py`, `probe-*-360.txt`; `sheet/`: `draw.mjs`, `families.css`, `page.py`, `index.html`, `measures-360.txt`, `measures-320.txt`)
+**Open step** (W-148 (4): a new pattern). **Read:** this proposal whole, `delta.md`, tasks 4–7; BACKLOG W-148,
+W-149, W-150, W-131, W-121, W-127, W-163, W-165, R-311; `patterns.md` PAT-12, PAT-13, PAT-100, PAT-112, PAT-113;
+`design.md` «How we design» 0–6; kit `hold.ts`, `hold-away.ts` and the nine `useHold` callers (`HoldHead`,
+`MisuraNumber` ×2, `Stepper`, `Dock`, `FactRow` ×2, `VariantRow`, `StatoTiles`); kit.css `.k-iriga`, `.k-editable`.
+Not read: `model.md`, `product.md` (no model, no word).
+**Lines it rests on:** W-148 «deve essere chiaro cosa si riferisce a cosa, cosa si apre con cosa, la gerarchia…
+tramite cambiamento non delle dimensioni, ma magari del glow… il bordo è una di queste… le cose anche che variano
+con quelle selezioni… forse anche quello col glow… possiamo applicarlo a tutte le aperture in place»; R1 «nothing
+moves»; R3 «one look for being changed, the tile's own, never a glow» (W-134, on the nota's field) — **against**
+W-148's glow, the same night and later: read as two things, the field being typed keeps its edge (R3), a relation
+(what opened what, what changed) may glow; Q-411 A «Cornice» and the name's glow, built («è anche abbastanza forte
+il glow… mi sta bene»); Q-415 N1 (off = 42 %); design.md 3 «6–8 different families, each named after its source…
+in ≥ 3 of its places»; W-161 (whole looks, one question).
+**The count** (design.md 6: on the screen, then against the code). `probe.mjs` opened 20 places at 360 on the local
+copy — Oggi's sonno, pesata, creatina, caffè, acqua, passi, percorso, sessione, sessione prevista, a pasto, a pasto of
+one cibo; the Elenco's cibo, frozen cibo, assunzione, pasto; inside them a cibo's micro label, its Nutrienti, its
+voto, its marche with one picked, a pasto's open riga — and tapped and held each of **319 keys** (delete, merge,
+register and the heads listed, never pressed). Sorted by `classify.py` (a script's sorting: read as sizes, not to
+the unit):
+| A tap | Keys | Marked at rest |
+|---|---|---|
+| opens a piece, the box grows (+16 … +324 px) | 81 | 0 say so (13 carry the hold's class, unseen) |
+| a pick: other pieces drawn again, nothing opens | 63 | 0 |
+| nothing | 34 | 16 answer only to a hold; 12 (the micro values) still dashed |
+| a field in the key | 25 | 24 the corner (R4) |
+| a field in the key's row (nota, porzioni, the water's glasses, «+ Marca», «+ Confezione») | 23 | 0 |
+| a link to another page | 16 | 0 |
+| saves at once («Previsto», a yes/no, «Aggiungi 250 ml») | 14 | 3 the corner |
+| its row becomes the choices | 9 | 9 the corner |
+| the head · an action, not pressed | 19 · 19 | — |
+| the rest (6 a field under the key: a find window, a marca's name, an amount with another riga open; 4 shut a piece; 2 the clock outside the box; 1 leaves the page; 3 not read) | 16 | — |
+**What it says.** (1) **Where a piece lands:** of the 81, 55 start within 8 px of their key, 12 at 10 px (a micro's
+«cos'è»), **14 far**: a serie's steppers 158 px under its bar (6), a pasto's ingredienti 125–149 px under its cost
+tile (3), a criterion's «cos'è» 70–132 px under it (5). (2) **Two gestures, no sign:** on 49 keys a hold does
+another thing than a tap (16 nothing → a field; 12 a pick → a field: the Elenco's rings; 11 a stato's lens → off for
+that cibo, saved; 3 the list → the «cos'è») — R6 holds on a fact's tile only. (3) **The corner means three things**
+(a field 24, a row of choices 9, a save at once 3). (4) **An actions row, five jobs, one look:** a field (nota,
+porzioni), a save («Previsto»), a page («?»), delete, merge — his W-149 (4). (5) **R1 broken while typing:** an
+amount typed on a riga while another riga is open shuts that one (box −26 px, the page scrolls 26) — the five other
+righe of the pasto; the page scrolls on 19 taps (8 on that open riga, 26 px; the clock 364 px, twice; a voto on the
+gym 125, twice; the halves 39–162, four; a voto shut 280; «ultimi 90 giorni» 404; «Aggiungi un figlio» 16). (6) **One riga at a time**
+is the only rule today for what shuts what; a «cos'è» stays until its key is tapped again.
+**Against the code:** the nine `useHold` callers are the 49 keys' pieces (`FactRow` the «cos'è» of a choice,
+`MisuraNumber` the rings and micros, `VariantRow` a marca's name, `StatoTiles` the lens off and the lock, `HoldHead`
+a name — not pressed); `Stepper` and `Dock` were not in an open box. Nothing on the screen without its caller.
+**Not counted:** the day's own riga (its locator found no row; it is the Elenco's piece, `IngredientTable`, and the
+sheet's place 1 opens it); the gym's live screen; the dock; the add. **Not reproduced:** the hold on «ultimi 30
+giorni» that ended on `/oggi/piano` (the planned Push is not on the local 10 Dec after the restore; the chip is 22 px
+wide) — a defect to try on a day that has one.
+**Drawn** (design.md 1, memory options-as-css-over-real-markup): the real pages on the local copy, each place
+reached by its real taps, the key · its piece · the changed values tagged by a script, one CSS file switched per
+family; 360 and 320; nothing built. Places: 1 a pasto's riga on the day (Carote: marca, stati, a stato's «cos'è» —
+two levels); 2 a cibo's lens in the Elenco («Al forno»: its «cos'è», the micro title and two bars changed); 3 the
+gym's sessione (a serie's bar and its steppers, 158 px apart); 4 a cibo's voto (a criterion and its «cos'è», 101 px
+apart).
+| | Family | Its source | The key | Its piece | What changed | Weakness (seen at 360 and 320) |
+|---|---|---|---|---|---|---|
+| A | Cornice | Q-411 A, built | 2 px edge, its colour | framed in that colour (1 px at level 2) | the text glows | two frames where the piece lands far (3, 4) |
+| B | Faro | W-148 «del glow» | a glow | a softer glow | the text glows | cut by the rows that scroll sideways |
+| C | Filo | a file tree's line | a thread on its left | the thread down its left, two at level 2 | underlined | over a «cos'è» tile's own left edge; reads as a link |
+| D | Luce | Q-415 N1 | — | — | — (the rest at 42 %) | 42 % already means «off»; the rest under 4.5 : 1 |
+| E | Tinta | W-125 A | washed | the same wash | a wash behind | a stato's fill is data (PAT-113) |
+| F | Linguetta | the box's own halves | a bar under | a bar on top | a 5 px dot | the dot reads as a full stop |
+| G | Cornice e luce | A + D | as A | as A | as A (the rest at 72 %) | a third opacity beside on and off |
+**Measured** (`measures-*.txt`): in every family, at both widths, the box's height and every tagged piece's box are
+those of today (868, 696, 654, 968 px at 360: 64 lines «every tagged piece where it was», none moved).
+**Critic pass** (each with its way out, on the sheet): (1) no family ties a piece that lands far — the rule below;
+(2) a changed value that is a 2 px bar shows no mark in any family — the mark goes on the column's label at the
+build; (3) place 1: the «cos'è» of a stato on the last riga opens under the panel's cut — the panel scrolls it into
+view at the build (the photos show it after the scroll); (4) the pick shown on place 1, «In frigo» on Carote, says
+«Nessun dato: non cambia nulla»: the riga's second line is the only change there — place 2 shows more; (5) level
+2's 1 px line in A is quiet — named in Q-461.
+**Follows:** R1, R3 (as read above), PAT-13's addition (Q-411 A), PAT-100, rule 05, VIS-111. **Asks to change:**
+PAT-13 gains «an open piece» (the key's edge, its piece framed, what changed lit; a piece opens under its key's row
+or in its place); with D or G, VIS-20 (opacity as a third level).
+**Asked:** Q-461 (BACKLOG). **Claude's pick: A**, with the landing rule — the look he approved, the two marks his own
+note names, no mark that already means another thing. **Next sheet, not this one:** a tile at rest says what a tap
+does (W-149 (4); the count's (2), (3), (4)); W-163's delete of a marca and a confezione and the barcode's preview
+are drawn there, on the look he picks here.
