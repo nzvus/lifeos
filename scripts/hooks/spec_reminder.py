@@ -152,17 +152,30 @@ if named:
 
 
 def red_checks(prs: list[dict]) -> list[str]:
-    """Each open PR's failed GitHub checks (the Vercel status left out: its rate limit is no code fault)."""
-    return [f"RED: #{p['number']} {c['name']} — fix it before any new work (CLAUDE.md «a red result comes first»)"
-            for p in prs for c in p.get("statusCheckRollup") or []
-            if c.get("__typename") == "CheckRun" and c.get("conclusion") in ("FAILURE", "TIMED_OUT")]
+    """Each open PR's failed GitHub checks (the Vercel status left out: its rate limit is no code fault).
+
+    A PR that adds a migration and whose only failed check is `check` waits at the migration gate
+    (ci.yml): red by design until his «migrate v2», so it is said as waiting, not as a fault
+    (RULES_LOG 11 Dec, #520)."""
+    out = []
+    for p in prs:
+        failed = [c["name"] for c in p.get("statusCheckRollup") or []
+                  if c.get("__typename") == "CheckRun" and c.get("conclusion") in ("FAILURE", "TIMED_OUT")]
+        migration = any(re.fullmatch(r"drizzle/[^/]+\.sql", f.get("path", "")) for f in p.get("files") or [])
+        if migration and failed == ["check"]:
+            out.append(f"WAITING: #{p['number']} holds a migration — its `check` is red until his «migrate v2» "
+                       "(the migration gate); nothing to fix, never merge it before")
+        else:
+            out += [f"RED: #{p['number']} {n} — fix it before any new work (CLAUDE.md «a red result comes first»)"
+                    for n in failed]
+    return out
 
 
 # The open PRs' red checks, first (RULES_LOG 4 Dec: #481's `test` red three pushes, the next
 # session started new work without reading them). One gh call; offline it says nothing.
 try:
     import subprocess
-    _open = subprocess.run(["gh", "pr", "list", "--state", "open", "--json", "number,statusCheckRollup"],
+    _open = subprocess.run(["gh", "pr", "list", "--state", "open", "--json", "number,statusCheckRollup,files"],
                            capture_output=True, text=True, timeout=6, cwd=ROOT).stdout
     due[:0] = red_checks(json.loads(_open or "[]"))
 except Exception:  # noqa: BLE001 — offline or no gh: never fail the hook
