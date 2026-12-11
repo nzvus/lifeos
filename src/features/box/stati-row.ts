@@ -10,7 +10,8 @@ import {
   offered,
   pickKey,
   toggled,
-  STARTS,
+  BOUGHT,
+  type Bought,
   type Refuse,
   type Start,
   type StateGroup,
@@ -24,6 +25,8 @@ const STATI_HOW = "/oggi/andamento/come-valutiamo?modello=food";
 /** A cibo's stati on the day: the start as bought (data, no tile: W-84) and those that apply. */
 export type StatiOf = {
   start: Start;
+  /** What it already is when bought, each locked on the row: two can hold (W-166; Q-456 (a)). */
+  bought?: readonly Bought[];
   /** Not said by its name: the default, a stima. */
   guessed: boolean;
   options: readonly {
@@ -74,20 +77,13 @@ const familyOf = (f: Touched) =>
 type Option = StatiOf["options"][number];
 
 /**
- * What the cibo's own box lets him set on the row (W-141 M2, M3; W-165): how it is bought, and
- * a stato off for this cibo. `look`: where the start is changed — a hold on the locked tile
- * («hold»), or the «Comprato» fact beside Gruppo («fact»): the round's two looks, one stays.
+ * What the cibo's own box lets him set on the row (W-141 M2, M3; W-165, W-166): what it already
+ * is when bought — the lock held opens its three chips in the row, two can be on — and a stato
+ * off for this cibo.
  */
 export type StatiEdit = {
-  look: "fact" | "hold";
-  start?: (start: Start) => Promise<string | null>;
+  buy?: (marks: readonly Bought[]) => void;
   off?: (key: string, off: boolean) => void;
-};
-
-/** The four starts as a choice, in the chain's order (the fact's and the held tile's). */
-export const startChoices = () => {
-  const w = food.meal.ingredients.stati;
-  return STARTS.map((s) => ({ value: s, label: w.startNames[s] }));
 };
 
 /** The start tile's key among a row's tiles: never a riga's stato, never saved. */
@@ -164,32 +160,42 @@ export function statiTiles(
           // not one he turned off for this cibo, in the Elenco (W-141 M3)
           (!o.hidden && !folded(o) && offered(on, o, st.options, st.start)),
       );
-  // held, the locked tile is chosen among the four starts, in place (his W-165)
+  const bought = st.bought ?? (st.start === "crudo" ? [] : [st.start as Bought]);
+  // held, a lock opens what the cibo can be when bought as chips in the row, in place (his
+  // W-165 «tenendo premuto», W-166 «i chip con le icone», «precotto e congelato»: two can be on)
   const held =
-    lens && edit?.look === "hold" && edit.start
+    lens && edit?.buy
       ? {
-          choose: {
-            label: w.startLabel,
-            value: st.start,
-            options: startChoices(),
-            save: (v: string) => edit.start!(v as Start),
+          chips: {
+            title: w.buyTitle,
+            what: w.buyWhat,
+            options: BOUGHT.map((b) => ({
+              key: b,
+              label: w.starts[b],
+              drawing: b,
+              on: bought.includes(b),
+            })),
+            toggle: (key: string) =>
+              edit.buy!(
+                bought.includes(key as Bought)
+                  ? bought.filter((b) => b !== key)
+                  : [...bought, key as Bought],
+              ),
           },
         }
       : {};
-  // what the lock means, and where it is changed (his W-165: «non abbiamo fatto capire che cosa
-  // significa il lucchetto»)
-  // … said first: the tile shows one line until its second tap
-  const lockSays = !lens || !edit?.start ? "" : w.startChange[edit.look] + " ";
-  // the start as bought, when it is not raw: the chain's first tile, on and locked (his W-141, 6
-  // Dec «mettere uno stato surgelato e locarlo»; never «Crudo»: his W-84) — set on the cibo
+  // what the lock means, and how it is changed, said first: the tile shows one line (W-165)
+  const lockSays = "chips" in held ? w.buyHold + " " : "";
+  // what it is when bought: the chain's first tiles, on and locked (his W-141, 6 Dec «mettere
+  // uno stato surgelato e locarlo»; never «Crudo»: his W-84) — set on the cibo
   const first: StatoOption[] =
-    st.start === "crudo"
-      ? "choose" in held
+    bought.length === 0
+      ? "chips" in held
         ? // bought raw: no tile of its own (his W-84), only the lock that is held
           [
             {
               key: START_KEY,
-              label: w.startNames.crudo,
+              label: w.buyTitle,
               group: "start",
               drawing: "",
               touches: [],
@@ -201,24 +207,18 @@ export function statiTiles(
             },
           ]
         : []
-      : [
-          {
-            key: START_KEY,
-            label: w.starts[st.start],
-            group: "start",
-            drawing: st.start,
-            // nothing is taken from the label's values: the whole tile filled, as every stato's
-            touches: [{ key: "all", family: "all" as const, kept: 100 }],
-            locked: true,
-            ...(st.voto !== undefined ? { voto: st.voto } : {}),
-            about: {
-              how: STATI_HOW,
-              what: lockSays + w.startWhat[st.start],
-              touches: "",
-            },
-            ...held,
-          },
-        ];
+      : bought.map((b, i) => ({
+          key: i === 0 ? START_KEY : START_KEY + "." + b,
+          label: w.starts[b],
+          group: "start",
+          drawing: b,
+          // nothing is taken from the label's values: the whole tile filled, as every stato's
+          touches: [{ key: "all", family: "all" as const, kept: 100 }],
+          locked: true,
+          ...(i === 0 && st.voto !== undefined ? { voto: st.voto } : {}),
+          about: { how: STATI_HOW, what: lockSays + w.startWhat[b], touches: "" },
+          ...held,
+        }));
   // no gruppo (a barcode's cibo, W-165): nothing is known of its stati — the row says so
   const missing: StatoOption[] = st.noGroup
     ? [

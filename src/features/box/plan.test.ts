@@ -46,7 +46,6 @@ describe("planBox: the doors (PAT-30, VIS-102)", () => {
       "limits",
       // FD-09: its «parte edibile»
       "edible",
-      "start",
     ]);
   });
 

@@ -157,5 +157,3 @@
 | ATT-160 | OBJ-09 | incremento dalla lettura prima | — | amount | name | word | 1 | — | ○ | his W-20 «mostrarli come incrementi», 29 Nov; MOD-65 `increments`; no day of his holds two readings yet (27 Nov export) |
 | ATT-161 | OBJ-22 | parte edibile (%) | food.edible | amount | name | word | 1 | — | ○ | FD-09; his W-49 (2 Dec), Q-232 (a): weighed with what is not eaten; source USDA SR «refuse»; a number on its tile, changed where it is (as ATT-118, R8) |
 | ATT-162 | OBJ-23 | parte edibile (%) | product.edible | amount | name | word | 1 | — | ○ | FD-09; as ATT-161, a marca's own over its cibo's (FD-01) |
-| ATT-163 | OBJ-22 | comprato (crudo · secco · surgelato · già cotto) | food.start | presence | name | word | 1 | — | ○ | FD-96; his W-141 M2 (6 Dec «mettere uno stato surgelato e locarlo»), W-165 (11 Dec: a locked stato changed); his own over the name's guess (`start-name.ts`); 0 of 114 cibi store one (10 Dec export) — the round of Q-453 |
-| ATT-164 | OBJ-23 | comprato (del suo ingrediente) | — | presence | name | word | 1 | — | ○ | as ATT-163, saved on the ingrediente (as ATT-151 its gruppo); the round of Q-453 |

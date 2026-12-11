@@ -17,6 +17,8 @@ import {
   RETAINED,
   startFromName,
   startOf,
+  boughtOf,
+  boughtText,
   ownFactorOf,
   STATI,
   statiFor,
@@ -294,6 +296,20 @@ describe("how a cibo is bought, and a stato off for it (FD-96; his W-141 M2, M3)
     expect(startOf("Lamponi", "surgelato")).toBe("surgelato");
     expect(startOf("Lamponi", "bollito")).toBe("crudo");
     expect(startOf("Lamponi", null)).toBe("crudo");
+  });
+
+  it("what it is when bought is a set: cooked and frozen together (his W-166; Q-456 (a))", () => {
+    expect(boughtOf("Lamponi surgelati")).toEqual(["surgelato"]);
+    expect(boughtOf("Minestrone", "surgelato,giàCotto")).toEqual([
+      "surgelato",
+      "giàCotto",
+    ]);
+    // cooked comes first in the chain: no cottura after it
+    expect(startOf("Minestrone", "surgelato,giàCotto")).toBe("giàCotto");
+    // none, said by him, over the name's guess
+    expect(boughtText([])).toBe("crudo");
+    expect(boughtOf("Lamponi surgelati", boughtText([]))).toEqual([]);
+    expect(boughtText(["giàCotto", "surgelato"])).toBe("surgelato,giàCotto");
   });
 
   it("«stato.<key>.off» is a cibo's own field, and no factor: the gruppo's row stays", () => {

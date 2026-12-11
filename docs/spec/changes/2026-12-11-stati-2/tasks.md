@@ -26,7 +26,7 @@
    a pasto's cooked weight typed (M8), the new cottura's tile if Q-448 is (a).
    **Screen 1 approved 11 Dec** (Q-452 (a), his «yc»; built, the gallery's samples added) (the stati row: «nessun dato», the locked start, the fold, the ladle):
    proposal «The looks' round, screen 1» → Q-452. Tests citing IDs: `stati-row.test.ts` (PAT-113,
-   W-141 M1, M2, Q-416 (a)), `states.test.ts` (Q-416 (a), Q-450 (a)). **Screen 2 drawn 11 Dec, look B refused the same day (W-166; the study → Q-455, nothing built before his direction)** (the cibo's own box:
+   W-141 M1, M2, Q-416 (a)), `states.test.ts` (Q-416 (a), Q-450 (a)). **Screen 2 drawn 11 Dec, look B refused the same day (W-166, W-167); Q-456 (a) by his «yc»: the stati by place — place 1 (the cibo's box) redrawn, waits for his word → Q-457; places 2 (the pasto) and 3 (the day) not drawn** (the cibo's own box:
    where the start is changed — two looks —, a stato off per cibo by a hold, the lock's words, a cibo
    with no gruppo): proposal «The looks' round, screen 2» → Q-453; the yield (M3) → Q-454. Tests
    citing IDs: `stati-row.test.ts` (PAT-113, FD-96, W-141 M2, M3, W-165), `states.test.ts` (FD-96,

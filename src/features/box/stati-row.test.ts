@@ -172,7 +172,7 @@ describe("one look for every stato (his 4 Dec «uniformali»)", () => {
   });
 });
 
-describe("what a cibo's own box sets on its row (PAT-113, FD-96; his W-141 M2, M3; W-165)", () => {
+describe("what a cibo's own box sets on its row (PAT-113, FD-96; his W-141 M2, M3; W-165, W-166)", () => {
   const veg = statiFor("veg", "surgelato").map((s) => opt(s, "veg"));
   const st = (over: Partial<StatiOf> = {}): StatiOf => ({
     start: "surgelato",
@@ -180,39 +180,41 @@ describe("what a cibo's own box sets on its row (PAT-113, FD-96; his W-141 M2, M
     options: veg,
     ...over,
   });
-  const save = () => Promise.resolve(null);
 
-  it("the locked start, held, is chosen among the four; its words say the hold first", () => {
+  it("the lock, held, opens what it is when bought as three chips; a tap sets one on or off", () => {
+    const said: string[][] = [];
     const p = statiTiles("Spinaci surgelati", st(), [], () => {}, true, {
-      look: "hold",
-      start: save,
+      buy: (m) => said.push([...m]),
     });
     const lock = p.options[0]!;
     expect(lock).toMatchObject({ key: "start", locked: true, label: "Surgelato" });
-    expect(lock.choose?.value).toBe("surgelato");
-    expect(lock.choose?.options.map((o) => o.label)).toEqual([
-      "Crudo",
-      "Secco",
-      "Surgelato",
-      "Già cotto",
+    expect(lock.chips?.options.map((o) => [o.label, o.on])).toEqual([
+      ["Secco", false],
+      ["Surgelato", true],
+      ["Già cotto", false],
     ]);
     expect(lock.about?.what.startsWith("Tieni premuto per cambiarlo.")).toBe(true);
+    lock.chips!.toggle("giàCotto");
+    lock.chips!.toggle("surgelato");
+    expect(said).toEqual([["surgelato", "giàCotto"], []]);
+  });
+
+  it("bought cooked and frozen (his W-166): two locked tiles, on a riga too", () => {
+    const two = st({ start: "giàCotto", bought: ["surgelato", "giàCotto"] });
+    const riga = statiTiles("Minestrone surgelato", two, [], () => {});
+    expect(riga.options.slice(0, 2).map((o) => [o.label, o.locked])).toEqual([
+      ["Surgelato", true],
+      ["Già cotto", true],
+    ]);
+    expect(riga.options[0]!.chips).toBeUndefined();
   });
 
   it("bought raw: no «Crudo» tile on a riga (his W-84); in its own box only the lock that is held", () => {
     const raw = st({ start: "crudo" });
     expect(statiTiles("Spinaci", raw, [], () => {}).options[0]!.key).not.toBe("start");
-    const lens = statiTiles("Spinaci", raw, [], () => {}, true, {
-      look: "hold",
-      start: save,
-    });
+    const lens = statiTiles("Spinaci", raw, [], () => {}, true, { buy: () => {} });
     expect(lens.options[0]).toMatchObject({ key: "start", bare: true, locked: true });
-    // the other look: the «Comprato» fact holds it, the row has no tile for it
-    const fact = statiTiles("Spinaci", raw, [], () => {}, true, {
-      look: "fact",
-      start: save,
-    });
-    expect(fact.options[0]!.key).not.toBe("start");
+    expect(lens.options[0]!.chips?.options.every((o) => !o.on)).toBe(true);
   });
 
   it("a stato off for this cibo: dimmed and held on again in its box, not offered on a riga", () => {
@@ -222,7 +224,6 @@ describe("what a cibo's own box sets on its row (PAT-113, FD-96; his W-141 M2, M
     expect(veg.some((o) => o.key === "fritto")).toBe(true);
     const said: [string, boolean][] = [];
     const lens = statiTiles("Spinaci surgelati", off, [], () => {}, true, {
-      look: "hold",
       off: (k, o) => said.push([k, o]),
     });
     const fritto = lens.options.find((o) => o.key === "fritto")!;

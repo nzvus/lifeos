@@ -1,6 +1,6 @@
 # Change 2026-12-11-stati-2 — the stati, round 2 (macro session 3)
 
-**Status:** slices 1 and 2 built (the pasto's keeping row gone; D1: an archived genitore is let go, Q-447 (a)); the study done 11 Dec («The study» below); Q-448 (a), Q-449 (a), Q-450 (a) taken by his «yc» and built 11 Dec («The build of the three answers» at the end); screen 1 of the looks approved and built (Q-452 (a)); **screen 2 drawn 11 Dec, refused the same day (W-166): back to the study → Q-455; Q-454 open**; then screen 3 (a pasto's cooked weight). Branch `stati-2`.
+**Status:** slices 1 and 2 built (the pasto's keeping row gone; D1: an archived genitore is let go, Q-447 (a)); the study done 11 Dec («The study» below); Q-448 (a), Q-449 (a), Q-450 (a) taken by his «yc» and built 11 Dec («The build of the three answers» at the end); screen 1 of the looks approved and built (Q-452 (a)); **screen 2 refused 11 Dec (W-166, W-167); Q-456 (a): each kind one home — place 1, the cibo's box, redrawn → Q-457**; then screen 3 (a pasto's cooked weight). Branch `stati-2`.
 **Zoom:** Z3 (PAT-113: a stato tile's places) now; Z2 (FD-96's model: which cibi take which
 stati, the start as bought, his own stati) with the study.
 **ORCA cells:** none now (a stato is a number of a riga, FD-96; no row of `orca/` names the
@@ -351,4 +351,40 @@ toast over the list, there on main too.
   per riga or for the whole portion on the day (his W-102 said per riga; the count shows he taps
   them together, 6 of 7) — asked only once the day's screen is drawn.
 - **Nothing built.** Next, after his letter: the three places as photos, the cibo first.
+
+## The stati by place, place 1: the cibo's box (11 Dec; his «yc» on Q-456 (a), Q-454 (a)) → Q-457
+Plan's head: **open** (a look). Reading list: the two studies above (their lists stand), the kit
+`StatoTiles` and `stati-row.ts` whole, the row's CSS, `day-brands.ts` `ciboStati`.
+- **Decided by his «yc»** (logged in BACKLOG «Done», each with its undo): Q-456 (a) each kind one
+  home; Q-454 (a) no yield typed per cibo.
+- **What the cibo's box is for** (Q-456 (a)): what it is when bought is set here; its cotture are
+  looked at, never picked — the lens of Q-336 (a), kept as it is (its fold too, Q-452 (a)).
+- **The model built** (FD-96): what a cibo is when bought is a **list** (`states.ts` `BOUGHT` =
+  secco · surgelato · già cotto, `boughtOf`, `boughtText`; stored in the same `start` value, a
+  list, «crudo» = none said by him); `startOf` reads it for the chain — cooked first, so no cottura
+  follows a cibo bought cooked and frozen. No migration. A cottura locked by its method («bought
+  lessato») is **not** built: «Già cotto» has the same numbers (no factor is taken from a label
+  already of the cooked food — checked: `statiFor(group, "giàCotto")` gives no cottura).
+- **The look built** (PAT-113; kit `StatoTiles` `chips`): the lock held, the **row itself** becomes
+  the three chips — the stato tile's own look, icon and name, on = lit with its lock —; a tap
+  switches one and the row comes back; held again it shuts. Each one on is a locked square, on a
+  riga too. Nothing opens under the row but one line of «cos'è» («Come lo compri: tocca quello
+  che è già quando lo compri: possono essere due»). Bought raw: the dashed lock, in the Elenco only.
+  A stato held = off for this cibo, and «Senza gruppo»: as in the refused round (he said nothing
+  of them), shown again for his word.
+- **Taken out** (both refused looks of Q-453): the `ChoiceList` under the row, the «Comprato» fact,
+  its ATT-163/164 rows, `html[data-r19]`.
+- **Seen** (`LIFEOS/review/2026-12-11/stati-2/round3/index.html`, `round.mjs <w>`, measures in
+  `round-360.txt`, `round-320.txt`): Lamponi surgelati — lock tapped, held (three chips), «Già
+  cotto» on (two locks, then frigo · freezer · scaldato), put back; Patate — the dashed lock, held,
+  shut, «Fritto» off and on; the cibo with no gruppo. Every row `scroll = client` (294, 254).
+  **Not seen:** his phone; a riga on Oggi with two locks (a test: `stati-row.test.ts`).
+- **Critic** (design.md 6): (1) the dashed lock on every raw cibo is a mark with no word at rest
+  → option (b) of Q-457 removes it, at the cost of the stato's hold; (2) the hold is announced only
+  in the lock's «cos'è» — the app-wide gap of W-148 (4), not this round; (3) an unset chip is a
+  stato tile with no fill, a look the gallery has not («one piece, two looks», round-lib): it is
+  the kit's off tile of a pick, named, no new style; (4) «Secco» and «Surgelato» can both be on —
+  not refused by the rule (0 cases on his data), named; (5) after a tap the row comes back with the
+  first lock open and its «cos'è» — one line, cut at «È come lo…» at 360: its second tap shows it
+  whole (Q-319). The other printed findings (2 looks in a row, column off, k-variant) are on main.
 

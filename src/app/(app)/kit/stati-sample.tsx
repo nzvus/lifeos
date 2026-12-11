@@ -53,23 +53,30 @@ const SURGELATO: StatoOption[] = [
   },
 ];
 /**
- * A cibo's own box, what he sets on its row (the round of Q-453): the start held to choose it
- * among the four, a stato held off for this cibo (dimmed), a cibo bought raw — only its lock.
+ * A cibo's own box, what he sets on its row (Q-456 (a)): its lock held opens what it is when
+ * bought as chips in the row, a stato held off for this cibo (dimmed), a cibo bought raw — only
+ * its lock; bought cooked and frozen — two locks.
  */
-const STARTS = ["Crudo", "Secco", "Surgelato", "Già cotto"].map((label) => ({
-  value: label,
-  label,
-}));
+const CHIPS = (on: readonly string[]) => ({
+  title: "Come lo compri",
+  what: "Tocca quello che è già quando lo compri: possono essere due.",
+  options: [
+    ["secco", "Secco"],
+    ["surgelato", "Surgelato"],
+    ["giàCotto", "Già cotto"],
+  ].map(([key, label]) => ({
+    key: key!,
+    label: label!,
+    drawing: key!,
+    on: on.includes(key!),
+  })),
+  toggle: () => {},
+});
 const held = (o: StatoOption): StatoOption => ({ ...o, onHold: () => {} });
 const SET: StatoOption[] = [
   {
     ...SURGELATO[0]!,
-    choose: {
-      label: "Comprato",
-      value: "Surgelato",
-      options: STARTS,
-      save: () => Promise.resolve(null),
-    },
+    chips: CHIPS(["surgelato"]),
   },
   held(tile("lessato", "Lessato", "cottura", "vit", 75, 80)),
   { ...held(tile("fritto", "Fritto", "cottura", "vit", 70, 79)), off: true },
@@ -86,7 +93,7 @@ const RAW: StatoOption[] = [
     nodata: true,
     bare: true,
     about: { what: "Tieni premuto per cambiarlo.", touches: "" },
-    choose: SET[0]!.choose!,
+    chips: CHIPS([]),
   },
   ...RIGA.slice(1, 5).map(held),
 ];

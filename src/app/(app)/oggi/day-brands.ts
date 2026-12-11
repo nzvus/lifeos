@@ -20,6 +20,7 @@ import {
   startFromName,
   START_FIELD,
   startOf,
+  boughtOf,
   statiFor,
   touches,
   withOwn,
@@ -162,6 +163,7 @@ export function ciboStati(c: FoodChoice, j: MealRefs): Stati | null {
   const base = judge(c, c.per100);
   return {
     start,
+    bought: boughtOf(c.name, set),
     guessed: named === null && !set,
     ...(group ? {} : { noGroup: true as const }),
     options,

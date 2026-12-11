@@ -203,19 +203,10 @@ export const food = {
         },
         /** The start as bought, the chain's first tile when it is not raw (W-141 M2). */
         starts: { secco: "Secco", surgelato: "Surgelato", giàCotto: "Già cotto" },
-        /** How a cibo is bought, as a choice (W-141 M2): the fact «Comprato», the held tile. */
-        startLabel: "Comprato",
-        startNames: {
-          crudo: "Crudo",
-          secco: "Secco",
-          surgelato: "Surgelato",
-          giàCotto: "Già cotto",
-        },
-        /** Where the lock is changed (W-165), after the tile's own words. */
-        startChange: {
-          hold: "Tieni premuto per cambiarlo.",
-          fact: "Si cambia in «Comprato», tra i valori qui sotto.",
-        },
+        /** What a cibo is when bought, the lock's chips (W-166; Q-456 (a)). */
+        buyTitle: "Come lo compri",
+        buyWhat: "Tocca quello che è già quando lo compri: possono essere due.",
+        buyHold: "Tieni premuto per cambiarlo.",
         startRaw: "È come lo compri: crudo.",
         /** A cibo with no gruppo (a barcode's, W-165). */
         noGroup: "Senza gruppo",

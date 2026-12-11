@@ -65,7 +65,7 @@ describe("StatoTiles — one look for every stato (PAT-113)", () => {
   });
 });
 
-describe("StatoTiles — a tile held (PAT-113; his W-165, W-141 M3)", () => {
+describe("StatoTiles — a tile held (PAT-113; his W-165, W-166, W-141 M3)", () => {
   it("a tile with a hold is the kit's held tile; a start bought raw is only its lock", () => {
     const html = renderToStaticMarkup(
       <StatoTiles
@@ -81,11 +81,13 @@ describe("StatoTiles — a tile held (PAT-113; his W-165, W-141 M3)", () => {
             locked: true,
             nodata: true,
             bare: true,
-            choose: {
-              label: "Comprato",
-              value: "crudo",
-              options: [{ value: "crudo", label: "Crudo" }],
-              save: () => Promise.resolve(null),
+            chips: {
+              title: "Come lo compri",
+              what: "Tocca quello che è già quando lo compri.",
+              options: [
+                { key: "surgelato", label: "Surgelato", drawing: "surgelato", on: false },
+              ],
+              toggle: () => {},
             },
           },
           {

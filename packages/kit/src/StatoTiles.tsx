@@ -19,8 +19,6 @@ import { WORDS } from "./words";
 import { InfoTile } from "./InfoTile";
 import { usePartLight } from "./part-light";
 import { useHold } from "./hold";
-import { ChoiceList } from "./ChoiceList";
-import type { FieldOption } from "./Field";
 
 export type StatoTouch = {
   /** The thing it changes («vitC») and its colour family. */
@@ -50,14 +48,14 @@ export type StatoOption = {
   /** A hold on it (a tap keeps its job, `useHold`): the caller's — off for this cibo, on again. */
   onHold?: () => void;
   /**
-   * Held, it is chosen among these, in place under the row (the kit's `ChoiceList`): how a cibo
-   * is bought, on its locked tile (his W-165 «forse tenendo premuto»).
+   * Held, the row turns into these chips, in place (how a cibo is bought, on its lock: his W-165
+   * «tenendo premuto», W-166 «i chip con le icone»): a tap sets one on or off, more can be on.
    */
-  choose?: {
-    label: string;
-    value: string;
-    options: readonly FieldOption[];
-    save: (value: string) => Promise<string | null>;
+  chips?: {
+    title: string;
+    what: string;
+    options: readonly { key: string; label: string; drawing: string; on: boolean }[];
+    toggle: (key: string) => void;
   };
   /** No drawing and no name of its own (a start that has no tile: only its lock). */
   bare?: boolean;
@@ -96,9 +94,38 @@ export function StatoTiles({
   const shown = options.find(
     (o) => o.key === said && (o.off || o.locked || value.includes(o.key)),
   );
-  // the tile held to be chosen (its choices under the row)
+  // the tile held: the row is its chips until one is tapped, or it is held again
   const [choosing, setChoosing] = useState<string | null>(null);
-  const chosen = options.find((o) => o.key === choosing)?.choose;
+  const chosen = options.find((o) => o.key === choosing)?.chips;
+  if (chosen)
+    return (
+      <>
+        <div className="k-hrow k-statorow" role="group" aria-label={chosen.title}>
+          {chosen.options.map((c) => (
+            <StatoTile
+              key={c.key}
+              o={{
+                key: c.key,
+                label: c.label,
+                group: "start",
+                drawing: c.drawing,
+                touches: c.on ? [{ key: "all", family: "all", kept: 100 }] : [],
+                locked: c.on,
+              }}
+              on={c.on}
+              open={false}
+              worst={c.on ? { key: "all", family: "all", kept: 100 } : null}
+              onHold={() => setChoosing(null)}
+              onClick={() => {
+                chosen.toggle(c.key);
+                setChoosing(null);
+              }}
+            />
+          ))}
+        </div>
+        <InfoTile title={chosen.title} text={chosen.what} />
+      </>
+    );
   // the names of more than three do not fit a phone's row (320: six tiles in 226 px)
   const squares = options.length > 3;
   return (
@@ -121,9 +148,7 @@ export function StatoTiles({
               on={on}
               open={squares && shown?.key === o.key}
               worst={worst}
-              onHold={
-                o.choose ? () => setChoosing(choosing === o.key ? null : o.key) : o.onHold
-              }
+              onHold={o.chips ? () => setChoosing(o.key) : o.onHold}
               onClick={() => {
                 // dimmed: its «cos'è» only, a second tap hides it
                 if (o.off || o.locked) return setSaid(said === o.key ? null : o.key);
@@ -138,16 +163,7 @@ export function StatoTiles({
           );
         })}
       </div>
-      {chosen && (
-        <ChoiceList
-          label={chosen.label}
-          value={chosen.value}
-          options={chosen.options}
-          save={chosen.save}
-          onShut={() => setChoosing(null)}
-        />
-      )}
-      {!chosen && shown?.about && (
+      {shown?.about && (
         <InfoTile
           title={shown.label}
           // the box's micro columns say what it changes beside each micro: the sentence only

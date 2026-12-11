@@ -504,11 +504,34 @@ export { startFromName } from "./start-name";
 
 /** How a cibo is bought, set by him on the cibo (W-141 M2, W-165): a text value of the cibo. */
 export const START_FIELD = "start";
-/** A cibo's start: the one he set, else the one its name says, else «crudo» (FD-96). */
+/**
+ * What a cibo already is when he buys it: the stati done before, each locked on its row — more
+ * than one can hold («precotto e congelato», his W-166; Q-456 (a)). Never «crudo»: none is raw.
+ */
+export const BOUGHT = ["secco", "surgelato", "giàCotto"] as const;
+export type Bought = (typeof BOUGHT)[number];
+/** His own for the cibo (a list, «crudo» = none), else what its name says (FD-96). */
+export function boughtOf(name: string, stored?: string | null): Bought[] {
+  if (stored) {
+    const set = stored.split(",");
+    return BOUGHT.filter((b) => set.includes(b));
+  }
+  const named = startFromName(name);
+  return BOUGHT.filter((b) => b === named);
+}
+/** The list as stored: none is «crudo», said by him (the name's guess no longer read). */
+export const boughtText = (marks: readonly string[]) =>
+  BOUGHT.filter((b) => marks.includes(b)).join(",") || "crudo";
+/** The chain's start of what is bought: cooked first (no cottura comes after), then frozen, dry. */
 export function startOf(name: string, stored?: string | null): Start {
-  return (STARTS as readonly string[]).includes(stored ?? "")
-    ? (stored as Start)
-    : (startFromName(name) ?? "crudo");
+  const b = boughtOf(name, stored);
+  return b.includes("giàCotto")
+    ? "giàCotto"
+    : b.includes("surgelato")
+      ? "surgelato"
+      : b.includes("secco")
+        ? "secco"
+        : "crudo";
 }
 
 /**
