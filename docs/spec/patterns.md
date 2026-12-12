@@ -340,24 +340,27 @@ A screen is only a composition of these pieces (PRD-18).
 - **PAT-99** **The dock («Al volo») is what is still worth a tap today** (his 29 Nov: «il dock
   va completamente ripensato e deve essere modificabile e personalizzabile… una specie di
   consiglio»): one strip stuck above the bar on Oggi, a chip for each thing — an assunzione at
-  its dose, the day's passi, the water — sideways, none with a fixed place or width (a long
-  name is cut by its width; the water leads nothing). A chip is its drawing, its name, the
-  count now when it has one, what a tap adds; one tap logs, the toast says it with «Annulla».
+  its dose, the day's passi, the water — sideways, none with a fixed place or width (the water
+  leads nothing). A chip is its drawing and what a tap adds, no name (Q-385 (a), rule 03: the
+  drawing says what it is; the name is said to a screen reader); the water is two chips, 250 and
+  500 ml (his two glasses); one tap logs, the toast says it with «Annulla». A chip with a count
+  (the passi) has two targets, never a timed gesture (W-123): the count, tapped, is a field where
+  it is (PAT-13; no reading yet: «–»), the step beside it adds.
   **A chip leaves when its thing is done for the day**: an assunzione taken as many times as
   he usually takes it in a day (MOD-51's standard: the median of the days he took it, from 3
   days up, else once), the water once the day's need is drunk; the passi stay — a count is
   never done. The row: what he put in, in his order; then, unless he took them out, the
   assunzioni taken most in 28 days (up to four in the row), the passi, the water. WHEN he
-  taps «Modifica» THEN he changes what is in it, its order and each step (passi a tocco,
-  100…5 000 by hundreds, 500 at first; the water 250 or 500 ml); each tap saves; all of it
+  taps the pencil (W-156: a standard action is its sign) THEN he changes what is in it, its
+  order and the passi's step (100…5 000 by hundreds, 500 at first); each tap saves; all of it
   lives in his settings. The one shortcut kept (his «yc», §113). **The edit is the strip
   itself, never a sheet** (his «yc» on Q-98 (a), 29 Nov; rule 05): its chip is held at the
-  strip's right edge, outside the sideways row (VIS-110), and reads «Fatto» while on; every
+  strip's right edge, outside the sideways row (VIS-110), and is the check while on; every
   chip is then «‹» (one place earlier) · its name · «×» (out), and above the strip sit what is
-  outside, each led by «+», and each step of a thing in the dock as a tile (− n +). Kit:
-  `Dock` ✓. — Today: built (`packages/kit/src/Dock.tsx`, `features/day/DayDock.tsx`,
-  `core/account/dock-row.ts`); accepted «per ora» — the dock is redone with adding as a whole
-  at step 5 (every chip's amount his, its own search and add: his W-26, 29 Nov).
+  outside, each led by «+», and the passi's step as a tile (− n +). Kit: `Dock` ✓. — Today:
+  built (`packages/kit/src/Dock.tsx`, `features/day/DayDock.tsx`, `core/account/dock-row.ts`),
+  redone 12 Dec (Q-476 (a)); open: every chip's amounts his own (W-26, Q-383 «porzioni», parked
+  by him), when the water's two glasses become its porzioni.
 - **PAT-100** **One grammar, three spots** (his §112–§113; `round-1.md` D3): on the thing's card —
   change, skip, start from, merge, archive, drill, compare, why; where it will show — at a time on
   the rail, at the head of a list or of a card's parts (never at the end, VIS-110); two named shortcuts — the dock (PAT-99) and
