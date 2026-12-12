@@ -7,6 +7,7 @@ import { FactRow, InfoTile } from "@lifeos/kit";
 import { ClockSample } from "./clock-sample";
 import { ChoiceSample } from "./choice-sample";
 import { IngredientSample } from "./ingredient-sample";
+import { MisureSample } from "./misure-sample";
 import { NotaSample } from "./nota-sample";
 import { RenameSample } from "./rename-sample";
 
@@ -63,6 +64,12 @@ export function EditSections() {
       <section className="k-section g2" id="nota" aria-label="La nota scritta sul posto">
         <h2>La nota scritta sul posto</h2>
         <NotaSample />
+      </section>
+
+      {/* not photographed: here for `e2e/edit.ts`, a held ring (slice 25) */}
+      <section className="k-section g2" id="misure" aria-label="Le misure tenute premute">
+        <h2>Le misure tenute premute</h2>
+        <MisureSample />
       </section>
 
       <section className="k-section g2" id="ingredienti" aria-label="Gli ingredienti">
