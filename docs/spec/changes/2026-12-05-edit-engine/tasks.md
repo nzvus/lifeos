@@ -12,8 +12,10 @@
    Picked 5 Dec (Q-391 (B), Q-392 (a), Q-393 (a), his «yc»); the second sheet («↺», a name, the dock) drawn, Q-394, Q-395 due. Places: (a) seven families A–G × the pesata (number, nota), the Cipolla («Gruppo»), the colazione (porzioni), 360 and 320; not drawn: the gym's serie, the dock, a name, «↺»; (b) the proposal's critic pass; (c) nothing leaves his screen.
 5. [ ] Step 4b: the clock's families in ≥ 3 places → his pick.
    Counted 13 Dec (proposal «The clock, its count before step 4b»): one `ClockPicker`, three current places (the rail, the sonno's ends, Profilo), 368 px tall; the gym's setup time has none.
-   Round 1 drawn 13 Dec (proposal «The clock's families, round 1»): six looks A–F with his hours as a band — Q-492 due.
+   Round 1 drawn 13 Dec (proposal «The clock's families, round 1»): six looks A–F with his hours as a band — Q-492 (C) answered 13 Dec, «fallo meglio».
    Places: (a) the rail (the Porridge), the sonno's start, Profilo's day start, 360 and 320; not drawn: the minutes' step of A and F, the gym's setup time (W-129 (1), no clock yet), «the advised» band (4c); (b) the proposal's critic pass; (c) nothing leaves his screen.
+   Round 2 drawn 13 Dec (proposal «The clock's families, round 2»): C's tiles, C1–C3 — Q-493 due.
+   Places: (a) the same three, 360 and 320; (b) the proposal's critic pass; (c) nothing leaves his screen.
 6. [ ] Step 4c: the hours engine (his export per type, `deep-research`, the model drawn on one of his days) → his pick.
 7. [ ] Step 5: kit `Editable` and its editors, every place moved; `edit-baseline.json` to empty.
    Slice 1 built 5 Dec: `.k-editable` on `FactRow` (R3, R4, R6), baseline 3 → 2 a width.

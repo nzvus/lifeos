@@ -896,3 +896,19 @@ hours on it, B shows his hours only for the three rows in view — each a reason
 hole (an «empty band», A's own shape), the sonno's «column off 12 px in k-section» (on today's clock too), D at 320 the time's tile
 6 px off the tiles above. **Q-492**, pick C.
 
+**Answered 13 Dec:** Q-492 (C), his «c ma fallo meglio, tile migliori eccetera».
+
+## The clock's families, round 2: C's tiles (13 Dec; same folder: looks C1–C3 in `families.js`, `looks.css`, `sheet2.py`, `round2-360.png`, `round2-320.png`)
+
+Open step (a look of the picked family). **Lines it rests on:** his «c ma fallo meglio, tile migliori»; Q-391 (B) the corner «you can
+change this»; W-127 the drawing behind, the tile washed in its colour; R10; PRD-30 the approved look.
+**What was plain in C:** «−15 · +15» bare keys, a flat grey time, the skyline thin with 10 px hours, the line over the hour labels.
+**Drawn** (same places, widths and data as round 1): C1 «Due tile» — the ruler a tile washed in `--cf`, bars drawn behind (the
+middle half of his hours lit, the rest faint), hours 12 px, the line with a dot, − · + as the tile's ends; the time a tile with the
+corner · C2 «Il solito» — C1 + his usual in the ruler's corner · C3 «Sull'ora» — the time a light tile riding the line, the ruler
+taller, the keys the whole row. **Measured:** C1, C2 126 px; C3 138; keys ≥ 44 px at 320 in all.
+**Critic pass** (320): (1) fixed: C3's «+15» spilled at 236 px — ± moved to the ruler's ends; (2) fixed: C2's note was cut in the
+time's tile — moved into the ruler's empty corner; (3) fixed: C2's line crossed its note — the line starts under it; (4) named,
+for the build: C3's time tile at a ruler's end (00:05) must be held inside the tile (its left clamped in code; the drawing's CSS
+does not); (5) named: the band is still the drawing's green (the voce's `--fam` at the build). **Q-493**, pick C3.
+
