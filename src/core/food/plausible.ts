@@ -11,7 +11,6 @@ export type Doubt =
   | { why: "saturated"; fields: ["saturatedFat", "fat"] }
   | { why: "over100"; fields: string[]; total: number }
   | { why: "kcal"; fields: ["kcal"]; expected: number }
-  | { why: "kinds"; fields: [string]; macro: string; sum: number }
   | { why: "micro"; fields: [string]; micro: string; times: number };
 
 /** Label rounding allowed on each comparison, in g. */
@@ -23,8 +22,6 @@ const KCAL_MIN = 20;
 /** And at least this far: a small food's label rounds, its acids and fibre count apart (his data, 24 Nov). */
 const KCAL_GAP = 15;
 const MICRO_TIMES = 10;
-/** The macros whose kinds are stored as `<macro>_<kind>` (his §224). */
-const KIND_OF = ["protein", "carbs", "fat", "fibre"] as const;
 
 /** Each upper level of an adult (FD-40), by micro; the same for both sexes where one is set. */
 const UPPER: ReadonlyMap<string, number> = new Map(
@@ -67,14 +64,8 @@ export function doubts(v: Readonly<Record<string, number | undefined>>): Doubt[]
       out.push({ why: "kcal", fields: ["kcal"], expected: Math.round(expected) });
   }
 
-  for (const macro of KIND_OF) {
-    const whole = n(macro);
-    if (whole === undefined) continue;
-    const sum = Object.entries(v)
-      .filter(([k, x]) => k.startsWith(macro + "_") && x !== undefined)
-      .reduce((t, [, x]) => t + x!, 0);
-    if (sum > whole + ROUND) out.push({ why: "kinds", fields: [macro], macro, sum });
-  }
+  // a macro's kinds are no doubt: they are read as shares of it, so they always make its total
+  // (`macroKinds`; W-179: estimates never fitted to his label were marked on 8 cibi)
 
   for (const micro of MICROS) {
     const x = n(micro);

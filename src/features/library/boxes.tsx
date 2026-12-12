@@ -300,8 +300,6 @@ export function doubtWords(d: Doubt): string {
       return w.over100(F.num(d.total, "g"));
     case "kcal":
       return w.kcal(F.num(d.expected, "kcal"));
-    case "kinds":
-      return w.kinds(w.macros[d.macro] ?? d.macro, F.num(d.sum, "g"));
     case "micro":
       return w.micro(OFF_EXTRAS[d.micro as OffExtra]?.[3] ?? d.micro, d.times);
   }

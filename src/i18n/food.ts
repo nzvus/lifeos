@@ -92,8 +92,6 @@ export const food = {
       saturated: "più grassi saturi che grassi",
       over100: (total: string) => `${total} in 100 g`,
       kcal: (expected: string) => `le kcal non tornano con i macro (≈ ${expected})`,
-      kinds: (macro: string, sum: string) =>
-        `i tipi di ${macro} fanno ${sum}, più del totale`,
       micro: (name: string, times: number) => `${name} ${times} volte il limite massimo`,
       macros: {
         protein: "proteine",
