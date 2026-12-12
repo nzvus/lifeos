@@ -270,3 +270,27 @@ describe("withMoves: a cibo's macros after a stato that moves starch (Q-337 (a),
     expect(fibre?.origins?.["resistant"]).toBe("4,3 % dell'amido");
   });
 });
+
+describe("a micro not stored (W-171)", () => {
+  it("is «—», no fill, its field opening empty — unlike a stored 0 (FOOD-41, PAT-13)", () => {
+    const m: NonNullable<NutrientsData["micros"]> = {
+      summary: "",
+      groups: [
+        {
+          name: "Vitamine",
+          items: [
+            { key: "vitA", name: "Vitamina A", v: 0, t: 750, unit: "µg", unknown: true },
+            { key: "vitC", name: "Vitamina C", v: 0, t: 110, unit: "mg" },
+          ],
+        },
+      ],
+    };
+    const [a, c] = microSky(m, undefined, "food").bars;
+    expect(a).toMatchObject({ amount: "—", share: null, unknown: true });
+    expect(Number.isNaN(a!.edit!.raw)).toBe(true);
+    expect(c).toMatchObject({ share: "0%" });
+    expect(c!.unknown).toBeUndefined();
+    const html = renderToStaticMarkup(<MicroSky micros={m} reading="food" />);
+    expect(html.match(/class="fill/g)).toHaveLength(1);
+  });
+});

@@ -112,6 +112,8 @@ export type NutrientsData = {
         origin?: string;
         /** Some righe lack it: a floor, «≥», judged only once met (Q-283 (a)). */
         atLeast?: boolean;
+        /** Not stored on a cibo's own box: drawn «—», typed in place like any other (R-311, W-165, W-171). */
+        unknown?: boolean;
       }[];
     }[];
   };

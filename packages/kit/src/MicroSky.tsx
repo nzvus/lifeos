@@ -131,10 +131,13 @@ export function MicroSky({
                 {b.mean !== null && (
                   <i className="mean" style={{ "--m": b.mean } as CSSProperties} />
                 )}
-                <i
-                  className={"fill" + (b.limit ? " limit" : "")}
-                  style={{ "--h": b.h, "--c": b.color } as CSSProperties}
-                />
+                {/* not stored: no fill at all, so it never reads as a 0 (W-171) */}
+                {!b.unknown && (
+                  <i
+                    className={"fill" + (b.limit ? " limit" : "")}
+                    style={{ "--h": b.h, "--c": b.color } as CSSProperties}
+                  />
+                )}
               </span>
               <span className="k-msky-sym">{b.sym}</span>
             </span>
