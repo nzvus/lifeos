@@ -10,13 +10,19 @@ import { cache } from "react";
 import { createDb, createLocalDb, requestScope } from "@/core/db/client";
 import type { Db } from "@/core/db/db";
 import { env } from "./env";
+import { readsStore } from "./reads-store";
 
 const store = globalThis as unknown as { __v2Db?: Promise<Db>; __v2Auth?: Promise<Auth> };
 
 function base(): Promise<Db> {
   const e = env();
   store.__v2Db ??= e.DATABASE_URL
-    ? Promise.resolve(createDb(e.DATABASE_URL, { conditional: e.DB_READS !== "plain" }))
+    ? Promise.resolve(
+        createDb(e.DATABASE_URL, {
+          conditional: e.DB_READS !== "plain",
+          store: e.DB_STORE === "none" ? undefined : readsStore(e.DATABASE_URL),
+        }),
+      )
     : createLocalDb(e.V2_PGLITE_DIR!);
   return store.__v2Db;
 }

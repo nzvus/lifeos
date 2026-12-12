@@ -21,6 +21,7 @@ import {
   type ConditionalOptions,
   type Raw,
   type Send,
+  type Store,
   type Wire,
 } from "./conditional";
 import type { Db } from "./db";
@@ -83,11 +84,11 @@ function over<T extends object>(target: T, members: Record<string, unknown>): T 
 /**
  * max 10: Neon's pooled endpoint multiplexes the small pools of each function (v1).
  * `conditional` (the running app; a script reads plain): the database sends only what this
- * server does not hold (conditional.ts, W-183).
+ * server does not hold (conditional.ts, W-183); `store`: its kept answers outlive it (Q-496).
  */
 export function createDb(
   connectionString: string,
-  opts: { conditional?: boolean } = {},
+  opts: { conditional?: boolean; store?: Store | undefined } = {},
 ): Db {
   const pool = new Pool({ connectionString, max: 10 });
   if (!opts.conditional) return drizzlePg(pool, { schema }) as unknown as Db;
@@ -104,6 +105,7 @@ export function createDb(
         params,
       ),
     {
+      ...(opts.store ? { store: opts.store } : {}),
       finish: (rows, fields, array, c) => ({
         ...parsed(rows, fields, array, (oid) =>
           (c.types ?? pgTypes).getTypeParser(oid, "text"),

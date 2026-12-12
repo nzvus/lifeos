@@ -14,6 +14,7 @@ import { migrate } from "drizzle-orm/pglite/migrator";
 import { conditionalPglite, pgliteDb } from "./client";
 import type { ConditionalOptions } from "./conditional";
 import * as schema from "./schema";
+import { packedStore } from "./store";
 
 export type TestDb = PgliteDatabase<typeof schema>;
 
@@ -46,6 +47,13 @@ async function migrated(before?: string): Promise<File | Blob> {
  * `before`: the database as the migrations left it before that one ("0011"), for a repair test
  * on tables a later migration dropped (their definitions: schema/legacy-plans.ts).
  */
+const items = new Map<string, unknown>();
+/** READS_STORE=1: every test database of a file shares one store of kept answers (Q-496). */
+const shared = packedStore({
+  get: (k) => Promise.resolve(items.get(k) ?? null),
+  set: (k, v) => Promise.resolve(void items.set(k, v)),
+});
+
 export async function createTestDb({
   before,
   reads = { verify: true, each: true },
@@ -63,7 +71,14 @@ export async function createTestDb({
   // Every test reads through the conditional layer, each read a request of its own (`each`)
   // and checked against the plain one.
   const db = drizzle(client, { schema });
-  if (reads !== "plain") pgliteDb(db, conditionalPglite(client, reads));
+  if (reads !== "plain")
+    pgliteDb(
+      db,
+      conditionalPglite(
+        client,
+        process.env.READS_STORE ? { store: shared, ...reads } : reads,
+      ),
+    );
   return { db, client, close: () => client.close() };
 }
 

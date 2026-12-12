@@ -14,7 +14,9 @@ git history, its export files still load through `core/convert` (DT-40).
   (`V2_PGLITE_DIR`, migrated on start); Drizzle; Better Auth in the same database.
   Under Drizzle the database sends only what the server does not hold: a page render asks
   one write position, a changed answer only its new rows (`core/db/conditional.ts`,
-  `requestScope` in `_server/runtime.ts`, W-183; off with `DB_READS=plain`).
+  `requestScope` in `_server/runtime.ts`, W-183; off with `DB_READS=plain`; the kept answers wait in
+  Vercel's Runtime Cache while no server runs, each checked by its md5 before use: `core/db/store.ts`,
+  `_server/reads-store.ts`, Q-496 (a), off with `DB_STORE=none`).
 - **Model:** catalog objects and voci (entries) typed by kinds, declared once in the registry
   (`core/kinds`, `docs/spec/model.md`); every thing, relation, action and attribute is a row
   of `docs/spec/orca/`; the pure engines compute targets, voti, energy, planning.
