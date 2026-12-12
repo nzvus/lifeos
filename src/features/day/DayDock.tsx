@@ -13,6 +13,8 @@ import { useEffect, useRef, useState } from "react";
 import {
   Dock,
   F,
+  NO_HELD,
+  useHeld,
   useToast,
   type DockChip,
   type DockStepTile,
@@ -28,7 +30,7 @@ import {
   type Dock as DockPrefs,
   type DockStep,
 } from "@/core/account/dock-row";
-import { AddThings } from "@/features/add/AddThings";
+import { AddThings, type HeldAdd } from "@/features/add/AddThings";
 import { common } from "@/i18n/common";
 import { add as AW } from "@/i18n/add";
 
@@ -61,7 +63,7 @@ export function DayDock({
 }: {
   day: string;
   /** The add the dock is, open (PAT-99, Q-131 (a)): the things the page brought (Q-265 (a)). */
-  add?: Omit<Parameters<typeof AddThings>[0], "onClose">;
+  add?: HeldAdd<"onClose">;
   /** What is still worth a tap today, in order: ids of «assunzioni», the passi, the water. */
   row: readonly string[];
   /** The same before anything left: what is in his dock (the edit lists it whole). */
@@ -87,6 +89,8 @@ export function DayDock({
     save: (dock: DockPrefs) => Promise<DockPrefs>;
   };
 }) {
+  // taken here, not when the add opens: the phone holds the list from the page's first paint
+  const things = useHeld(add?.things ?? NO_HELD);
   const { say, toast } = useToast();
   const [busy, setBusy] = useState<string | null>(null);
   const [edit, setEdit] = useState(false);
@@ -310,7 +314,14 @@ export function DayDock({
               low,
               // low, «+» raises it; else it opens or shuts
               onToggle: () => (low ? setLow(false) : adding ? shut() : setAdding(true)),
-              panel: <AddThings {...add} onClose={shut} onPicked={() => setLow(true)} />,
+              panel: (
+                <AddThings
+                  {...add}
+                  things={things}
+                  onClose={shut}
+                  onPicked={() => setLow(true)}
+                />
+              ),
             },
           }
         : {})}

@@ -21,6 +21,9 @@ import {
   type BoxEntry,
   type GlyphOf,
   type NutrientsData,
+  NO_HELD,
+  useHeld,
+  type Held,
 } from "@lifeos/kit";
 import type { PlanRow } from "./block-items";
 import { EntryRow, type Brands, type RowIntent } from "./EntryRow";
@@ -40,7 +43,7 @@ import { Timeline, type Part } from "./Timeline";
 import { mealRoleAt, type RoleBounds } from "@/core/kinds/registry";
 import { MEAL_ROLE_WORDS } from "./words";
 import { WaterRow, type Water } from "./WaterRow";
-import { AddThings } from "@/features/add/AddThings";
+import { AddThings, type HeldAdd } from "@/features/add/AddThings";
 import { pendingRows, usePending } from "@/features/add/pending";
 
 type Row = BoxEntry & {
@@ -140,14 +143,14 @@ export function DayView({
   fromPlan = [],
   arrived = null,
   clock,
-  cibi = [],
+  cibi: heldCibi,
   brands = {},
   add,
 }: {
   /** The add in place on an empty time (Q-58 (a)): the things the page brought (Q-265 (a)). */
-  add?: Omit<Parameters<typeof AddThings>[0], "onClose" | "rankAt" | "at">;
+  add?: HeldAdd<"onClose" | "rankAt" | "at">;
   /** The cibi to add to a voce from its open box (his §261), with their closed boxes (S5). */
-  cibi?: Parameters<typeof EntryRow>[0]["cibi"];
+  cibi?: Held<NonNullable<Parameters<typeof EntryRow>[0]["cibi"]>[number]>;
   /** Each cibo's marche and their packs, by cibo id: a line's drop-down (Q-238 (a)). */
   brands?: Brands;
   rows: (Row & { minute: number })[];
@@ -170,6 +173,8 @@ export function DayView({
     roles: string[];
   };
 }) {
+  const cibi = useHeld(heldCibi ?? NO_HELD);
+  const things = useHeld(add?.things ?? NO_HELD);
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
   // a pick's voce drawn before the server answers, until its row is here (Q-265 (a), PAT-60)
   const pending = usePending();
@@ -560,7 +565,13 @@ export function DayView({
         what: clock.roles.includes(role) ? "+ aggiungi" : "+ " + MEAL_ROLE_WORDS[role],
         // its «×» shuts the row's add whole: no «+» tile left under «+ aggiungi» (W-140)
         panel: (shut: () => void) => (
-          <AddThings {...add} rankAt={mid % 1440} at={mid} onShut={shut} />
+          <AddThings
+            {...add}
+            things={things}
+            rankAt={mid % 1440}
+            at={mid}
+            onShut={shut}
+          />
         ),
       };
     });

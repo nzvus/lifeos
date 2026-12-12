@@ -9,7 +9,7 @@
  * drawn first as a round); with no `make`, no «+».
  */
 import { useMemo, useTransition } from "react";
-import { AddTile, ShutBox, useToast, type AddResult } from "@lifeos/kit";
+import { AddTile, ShutBox, useToast, type AddResult, type Held } from "@lifeos/kit";
 import { disusedChips, disusedFilter } from "@/core/catalog/disused";
 import { isTraining, rankNow, thingFacts } from "@/core/things/things";
 import { common } from "@/i18n/common";
@@ -30,6 +30,12 @@ export type AddPick = {
 /** A thing's filter chip: its type, the schede and esercizi one, «Allenamenti» (Q-296 (a)). */
 const TRAIN_CHIP = "train";
 const chipOf = (t: AddThing) => (isTraining(t) ? TRAIN_CHIP : t.type);
+
+/** The add as a page hands it: its things less what this phone already holds (DT-62). */
+export type HeldAdd<Left extends string> = Omit<
+  Parameters<typeof AddThings>[0],
+  "things" | Left
+> & { things: Held<AddThing> };
 
 export function AddThings({
   things,
