@@ -57,6 +57,10 @@
    Places: (a) every `.k-sortband` (kit `Collection`, `SortChips`, `ChoiceList`): the Elenco's Cibo and Corpo, the add on Oggi at 360 and 320; not opened: a riga's marca choice; (b) the proposal's lines quoted; (c) nothing leaves his screen.
    Slice 20 built 12 Dec: the sort keys thin (Q-489 (A) «Sottile», his «yc, ricordati che vengono usate anche altrove») — `kit.css` `.k-sortband`.
    Places: (a) every `.k-sortband`: kit `Collection` (the Elenco's lists, the add on Oggi, a pasto's add of righe), `SortChips`, `ChoiceList`; opened: Cibo, Corpo, the add, the gallery's four; not opened: `LineAdd`; (b) against `sort/A-*.png` pixel by pixel (0 off), the critic pass in the proposal; (c) removes: the band's 2 px padding.
+   Slice 21 built 12 Dec night: the band's keys first, then the filters (Q-290 (a), decided 3 Dec, never built) — kit `Collection`.
+   Places: (a) every `.k-sortband` with filters (the Elenco's Cibo and Corpo, the add on Oggi, a pasto's add of righe, the gallery); opened: Cibo, Corpo, the add at 360 and 320; Cibo's «Disusati» past the edge; (b) the proposal's lines; (c) nothing leaves his screen.
+   Slice 22 built 12 Dec night: a held title's field as tall as the title's tile (`HoldHead` reads it as it is held: 28 plain, 36 banded) — `edit-baseline.json` empty (1 → 0 a width).
+   Places: (a) every box renamed by a hold (`Box` `onRename`: the Elenco's things, a saved pasto); measured in the gallery's `#rinomina` at 390 and 320 (box 52 → 52); not opened on his data; (b) —; (c) nothing leaves his screen.
    Next slices: W-131's two questions (when a tile shuts; the kit's colours in its words), one each; the archive's door; the sort keys' size (W-145, its own round); R8 «↺»; the other pieces; a name (+2 px); R7 one toast.
 - [x] 17. A «cos'è» tile goes at a tap outside it (Q-472 (b), PAT-51): kit `shut-outside.ts` (`useShutOutside`, a click
   outside the tile and the row of its keys), wired in `InfoTile`/`AboutTile` and their six callers (FactRow,
