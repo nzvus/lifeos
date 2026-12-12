@@ -14,6 +14,8 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
 
+- **Q-479** *(12 Dec; session 6, day-card proposal §20; W-99, W-142, Q-477 (a) — a look, rule 1. **Rests on:** the card measured on your 9 Dec at 360 (`round1/sizes.json`: 762 px now, your screen 649); `energy.ts` opened for the balance's zones; your 14 days counted (§19))* **Which look for the day's card?** Page: `LIFEOS/review/2026-12-12/card/round1/index.html`. (a) 698 px: the app's style, same order, the facts two by two · (b) **recommended:** 453 px: the voto and the balance large in the first row, the hours shut until tapped, the micros in order dimmed · (c) 317 px: one line for each thing, the pasti on the first screen. (b) and (c) shut the hours, which you asked open at rest on 2 Dec (Q-240). Answer «Q-479 a», «Q-479 b», «Q-479 c», with remarks, or «yc» (it takes (b)). Undo: write another letter; nothing is built.
+
 
 ## Ready, in order
 
