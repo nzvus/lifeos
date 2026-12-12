@@ -180,6 +180,11 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   it (R6; a hold before), a tap on the rest of the row says what it is (Q-304 (a)); typed, the row's own edge 2 px
   inside, the field with no rim. A lit stato's factor in the same row is typed by a tap too, under the same corner.
   Today: built 13 Dec (kit `MicroSky`, `kit.css` `.k-msky-row.k-editable`).
+- **PAT-13, change — a value's parts he can change are cells** (Q-494 (B) «Due celle», his «yc», 13 Dec; Q-491 (B); his
+  W-126 «la linea tratteggiata sotto… è orribile»): a chart head's value in parts with a tap each (a sonno's bed and wake,
+  Q-387 (a)) is one tile a part, side by side and filling the row, each with the fact tiles' corner; no «–», no dashed line;
+  the part whose clock is open has its own edge 2 px inside (`aria-expanded`). Parts with no tap stay one tile with «–».
+  Today: built 13 Dec (kit `ChartHead` `parts[].open`, `kit.css` `.k-chead-val.ends`; `useVoceClock`).
 
 - **VIS-86, change — the one clock is a ruler of his day** (Q-493 C3 «Sull'ora», his «yc», 13 Dec; Q-492 (C); his W-133
   «troppo grosso e il design troppo semplice… range di fasce orarie… più probabili», 13 Dec «nessun ritardo… perché

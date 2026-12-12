@@ -44,7 +44,11 @@ export function useVoceClock(
     grownIn?.parts && withEnds
       ? {
           ...grownIn,
-          parts: grownIn.parts.map((p, i) => ({ ...p, onTap: () => toggle(ENDS[i]!) })),
+          parts: grownIn.parts.map((p, i) => ({
+            ...p,
+            onTap: () => toggle(ENDS[i]!),
+            open: clockOf === ENDS[i],
+          })),
         }
       : grownIn;
   const clockAt =

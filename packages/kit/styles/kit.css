@@ -11824,6 +11824,45 @@ button.k-cubekeytile {
   justify-content: flex-start;
   padding: 0 8px;
 }
+/* a value in parts he can change (the sonno's bed and wake; Q-494 (B) «Due celle», his «yc» 13 Dec;
+   W-126 no dash): each part its own tile with the fact tiles' corner (Q-391 (B), as Q-491 (B)),
+   side by side, the row filled; the part whose clock is open, its own edge 2 px inside */
+.k-chead > .k-chead-val.ends {
+  gap: 4px;
+  padding: 0;
+  background: none;
+}
+.k-chead-val.ends > b {
+  display: contents;
+}
+.k-chead-val.ends > b > span {
+  display: flex;
+  flex: 1 1 auto;
+  align-self: stretch;
+}
+.k-chead-val.ends .k-misnum {
+  flex: 1 1 auto;
+  justify-content: center;
+  padding: 0 6px;
+  border-bottom: 0;
+  border-radius: var(--tile-r);
+  background: var(--tile-bg);
+}
+.k-chead-val.ends .k-misnum::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 9px;
+  height: 9px;
+  border-top-right-radius: var(--tile-r);
+  background: var(--fam, var(--muted));
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  pointer-events: none;
+}
+.k-chead-val.ends .k-misnum[aria-expanded="true"] {
+  box-shadow: inset 0 0 0 2px var(--fam, var(--ink));
+}
 /* the value as a bar (W-120): the day card's liquid on the tile's floor (SmallFact) */
 .k-chead-val.fill {
   position: relative;

@@ -942,3 +942,7 @@ said only by the clock's own time (R6 «what a touch does is visible before it»
 the «–»: the span reads as two tiles, bed then wake; the labels keep «A letto», «Sveglia» and the chart under it draws the
 span; (5) B's cells are 48 wide, the touch 44 or more (PRD-12), A's ends 32 wide (their 44 is the `::after` alone).
 **Q-494**, pick B.
+
+**Answered 13 Dec:** Q-494 (B) — his «yc». **Built 13 Dec** (tasks, slice 30): kit `ChartHead` draws each part with a tap as
+its own cell (no «–»), `aria-expanded` from `useVoceClock`; the CSS in `kit.css` `.k-chead-val.ends`. 0 pixels off the drawn B
+(`sonnoends/drawn/`) at 360 and 320, at rest and open; each end marks itself open, a second tap shuts (`built/see.mjs`).
