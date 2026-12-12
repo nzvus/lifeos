@@ -1,0 +1,431 @@
+{
+  "foods": [
+    {
+      "name": "Arance",
+      "unit": "g",
+      "group": "fruit",
+      "source": "USDA SR Legacy 169917 «Oranges, raw, navels» (the net has no nutrition label)",
+      "label": {
+        "kcal": "49",
+        "protein": "0.91",
+        "carbs": "12.54",
+        "sugars": "8.5",
+        "fat": "0.15",
+        "saturatedFat": "0.02",
+        "fibre": "2.2",
+        "salt": "0"
+      }
+    },
+    {
+      "name": "Proteine di soia testurizzate",
+      "unit": "g",
+      "group": "soy",
+      "source": "label of Wholefood Earth TVP Dark Textured Soya Protein Mince, his Amazon screenshot 12 Dec",
+      "label": {
+        "kcal": "378",
+        "protein": "52",
+        "carbs": "30",
+        "sugars": "0",
+        "fat": "2",
+        "saturatedFat": "0.2",
+        "fibre": "16",
+        "salt": "0.13"
+      }
+    }
+  ],
+  "fill": [
+    {
+      "cibo": "Arance",
+      "field": "ca",
+      "num": "43.0",
+      "source": "USDA SR Legacy 169917 «Oranges, raw, navels»"
+    },
+    {
+      "cibo": "Arance",
+      "field": "fe",
+      "num": "0.13",
+      "source": "USDA SR Legacy 169917 «Oranges, raw, navels»"
+    },
+    {
+      "cibo": "Arance",
+      "field": "mg",
+      "num": "11.0",
+      "source": "USDA SR Legacy 169917 «Oranges, raw, navels»"
+    },
+    {
+      "cibo": "Arance",
+      "field": "k",
+      "num": "166.0",
+      "source": "USDA SR Legacy 169917 «Oranges, raw, navels»"
+    },
+    {
+      "cibo": "Arance",
+      "field": "na",
+      "num": "1.0",
+      "source": "USDA SR Legacy 169917 «Oranges, raw, navels»"
+    },
+    {
+      "cibo": "Arance",
+      "field": "zn",
+      "num": "0.08",
+      "source": "USDA SR Legacy 169917 «Oranges, raw, navels»"
+    },
+    {
+      "cibo": "Arance",
+      "field": "se",
+      "num": "0.0",
+      "source": "USDA SR Legacy 169917 «Oranges, raw, navels»"
+    },
+    {
+      "cibo": "Arance",
+      "field": "vitC",
+      "num": "59.1",
+      "source": "USDA SR Legacy 169917 «Oranges, raw, navels»"
+    },
+    {
+      "cibo": "Arance",
+      "field": "folate",
+      "num": "34.0",
+      "source": "USDA SR Legacy 169917 «Oranges, raw, navels»"
+    },
+    {
+      "cibo": "Arance",
+      "field": "choline",
+      "num": "8.4",
+      "source": "USDA SR Legacy 169917 «Oranges, raw, navels»"
+    },
+    {
+      "cibo": "Arance",
+      "field": "b12",
+      "num": "0.0",
+      "source": "USDA SR Legacy 169917 «Oranges, raw, navels»"
+    },
+    {
+      "cibo": "Arance",
+      "field": "vitA",
+      "num": "12.0",
+      "source": "USDA SR Legacy 169917 «Oranges, raw, navels»"
+    },
+    {
+      "cibo": "Arance",
+      "field": "vitE",
+      "num": "0.15",
+      "source": "USDA SR Legacy 169917 «Oranges, raw, navels»"
+    },
+    {
+      "cibo": "Arance",
+      "field": "vitD",
+      "num": "0.0",
+      "source": "USDA SR Legacy 169917 «Oranges, raw, navels»"
+    },
+    {
+      "cibo": "Arance",
+      "field": "vitK",
+      "num": "0.0",
+      "source": "USDA SR Legacy 169917 «Oranges, raw, navels»"
+    },
+    {
+      "cibo": "Proteine di soia testurizzate",
+      "field": "ca",
+      "num": "241.0",
+      "source": "USDA SR Legacy 174275 «Soy flour, defatted» (TVP is extruded defatted soy flour; protein 51.5 against the label's 52)"
+    },
+    {
+      "cibo": "Proteine di soia testurizzate",
+      "field": "fe",
+      "num": "9.24",
+      "source": "USDA SR Legacy 174275 «Soy flour, defatted» (TVP is extruded defatted soy flour; protein 51.5 against the label's 52)"
+    },
+    {
+      "cibo": "Proteine di soia testurizzate",
+      "field": "mg",
+      "num": "290.0",
+      "source": "USDA SR Legacy 174275 «Soy flour, defatted» (TVP is extruded defatted soy flour; protein 51.5 against the label's 52)"
+    },
+    {
+      "cibo": "Proteine di soia testurizzate",
+      "field": "k",
+      "num": "2384.0",
+      "source": "USDA SR Legacy 174275 «Soy flour, defatted» (TVP is extruded defatted soy flour; protein 51.5 against the label's 52)"
+    },
+    {
+      "cibo": "Proteine di soia testurizzate",
+      "field": "zn",
+      "num": "2.46",
+      "source": "USDA SR Legacy 174275 «Soy flour, defatted» (TVP is extruded defatted soy flour; protein 51.5 against the label's 52)"
+    },
+    {
+      "cibo": "Proteine di soia testurizzate",
+      "field": "se",
+      "num": "1.7",
+      "source": "USDA SR Legacy 174275 «Soy flour, defatted» (TVP is extruded defatted soy flour; protein 51.5 against the label's 52)"
+    },
+    {
+      "cibo": "Proteine di soia testurizzate",
+      "field": "vitC",
+      "num": "0.0",
+      "source": "USDA SR Legacy 174275 «Soy flour, defatted» (TVP is extruded defatted soy flour; protein 51.5 against the label's 52)"
+    },
+    {
+      "cibo": "Proteine di soia testurizzate",
+      "field": "folate",
+      "num": "305.0",
+      "source": "USDA SR Legacy 174275 «Soy flour, defatted» (TVP is extruded defatted soy flour; protein 51.5 against the label's 52)"
+    },
+    {
+      "cibo": "Proteine di soia testurizzate",
+      "field": "choline",
+      "num": "11.3",
+      "source": "USDA SR Legacy 174275 «Soy flour, defatted» (TVP is extruded defatted soy flour; protein 51.5 against the label's 52)"
+    },
+    {
+      "cibo": "Proteine di soia testurizzate",
+      "field": "b12",
+      "num": "0.0",
+      "source": "USDA SR Legacy 174275 «Soy flour, defatted» (TVP is extruded defatted soy flour; protein 51.5 against the label's 52)"
+    },
+    {
+      "cibo": "Proteine di soia testurizzate",
+      "field": "vitA",
+      "num": "2.0",
+      "source": "USDA SR Legacy 174275 «Soy flour, defatted» (TVP is extruded defatted soy flour; protein 51.5 against the label's 52)"
+    },
+    {
+      "cibo": "Proteine di soia testurizzate",
+      "field": "vitE",
+      "num": "0.12",
+      "source": "USDA SR Legacy 174275 «Soy flour, defatted» (TVP is extruded defatted soy flour; protein 51.5 against the label's 52)"
+    },
+    {
+      "cibo": "Proteine di soia testurizzate",
+      "field": "vitD",
+      "num": "0.0",
+      "source": "USDA SR Legacy 174275 «Soy flour, defatted» (TVP is extruded defatted soy flour; protein 51.5 against the label's 52)"
+    },
+    {
+      "cibo": "Proteine di soia testurizzate",
+      "field": "vitK",
+      "num": "4.1",
+      "source": "USDA SR Legacy 174275 «Soy flour, defatted» (TVP is extruded defatted soy flour; protein 51.5 against the label's 52)"
+    },
+    {
+      "cibo": "Proteine di soia testurizzate",
+      "field": "na",
+      "num": "52",
+      "source": "label salt 0,13 g ÷ 2,5"
+    }
+  ],
+  "brands": [
+    {
+      "cibo": "Salsa di soia",
+      "name": "Lidl",
+      "estimates": {},
+      "label": {
+        "kcal": "70",
+        "protein": "8",
+        "carbs": "6.5",
+        "sugars": "1.5",
+        "fat": "0",
+        "saturatedFat": "0",
+        "salt": "14.1"
+      }
+    }
+  ],
+  "prices": [
+    {
+      "cibo": "Arance",
+      "marca": "Lidl",
+      "size": 2000,
+      "unit": "g",
+      "cents": 299,
+      "day": "2026-12-11",
+      "source": "Lidl receipt 11 Dec 2026 (Milano Bezzi, total 20,67 checked) «ARANCE 2 KG»",
+      "barcode": "20241681"
+    },
+    {
+      "cibo": "Proteine di soia testurizzate",
+      "marca": "Wholefood Earth",
+      "size": 1000,
+      "unit": "g",
+      "cents": 1766,
+      "day": "2026-12-12",
+      "source": "Amazon.it B08GDFQ1CG, his screenshot 12 Dec",
+      "barcode": "5056351408168"
+    }
+  ],
+  "renames": [
+    {
+      "cibo": "High Protein - Latte Scremato Uht 80 G D",
+      "to": "Latte proteico senza lattosio",
+      "why": "the name was an Open Food Facts leftover; the pack says «Latte scremato UHT senza lattosio arricchito con proteine»"
+    },
+    {
+      "cibo": "Teriyaki omáčka se sezamem",
+      "to": "Salsa teriyaki al sesamo",
+      "why": "the name was in Czech, from Open Food Facts"
+    },
+    {
+      "cibo": "Creatina",
+      "marca": "marca non indicata",
+      "to": "Profuel",
+      "why": "his photo 12 Dec: Profuel 1000 g"
+    }
+  ],
+  "barcodes": [
+    {
+      "cibo": "High Protein - Latte Scremato Uht 80 G D",
+      "marca": "Lidl",
+      "size": 1000,
+      "barcode": "4335619243125",
+      "why": "his photo 12 Dec"
+    },
+    {
+      "cibo": "Carote",
+      "marca": "Lidl",
+      "size": 800,
+      "barcode": "20692162",
+      "why": "his photo 12 Dec (Carota dell'Altopiano del Fucino IGP, 800 g)"
+    },
+    {
+      "cibo": "Gnocchi di patate",
+      "marca": "Nonna Mia",
+      "pack": "gnocchi",
+      "barcode": "4335619244719",
+      "why": "his photo 12 Dec; 0,99 € like the 1 kg"
+    },
+    {
+      "cibo": "Marmellata di arance",
+      "marca": "Lidl",
+      "size": 450,
+      "barcode": "4056489495680",
+      "why": "his photo 12 Dec"
+    },
+    {
+      "cibo": "Noci",
+      "marca": "Alesto",
+      "size": 200,
+      "barcode": "20005733",
+      "why": "his photo 12 Dec (6,6 portions of 30 g)"
+    },
+    {
+      "cibo": "Psillio (bucce)",
+      "marca": "Amoseeds",
+      "size": 1000,
+      "barcode": "3770015399525",
+      "why": "his photo 12 Dec"
+    },
+    {
+      "cibo": "Proteine del siero (whey)",
+      "marca": "Bulk",
+      "size": 759,
+      "barcode": "5060343742161",
+      "why": "his photo 12 Dec"
+    },
+    {
+      "cibo": "Broccoli surgelati",
+      "marca": "Lidl",
+      "size": 750,
+      "barcode": "4056489720423",
+      "why": "his photo 12 Dec (portion 150 g = 42 kcal)"
+    },
+    {
+      "cibo": "Gallette di mais",
+      "marca": "Certossa",
+      "size": 130,
+      "barcode": "20850753",
+      "why": "his photo 12 Dec"
+    }
+  ],
+  "packs": [
+    {
+      "cibo": "Ceci lessati",
+      "marca": "Sol&Mar",
+      "size": 540,
+      "unit": "g",
+      "barcode": "20468583",
+      "why": "his photo 12 Dec: the glass jar, same label as the 400 g"
+    }
+  ],
+  "purchases": [
+    {
+      "cibo": "Carote",
+      "marca": "Lidl",
+      "size": 800,
+      "cents": 99,
+      "day": "2026-12-07",
+      "source": "Lidl receipt 7 Dec 2026 (Milano Bezzi, total 46,22 checked) 1,59 − 0,60 Lidl Plus"
+    },
+    {
+      "cibo": "Gnocchi di patate",
+      "marca": "Nonna Mia",
+      "pack": "gnocchi",
+      "cents": 89,
+      "day": "2026-12-07",
+      "source": "Lidl receipt 7 Dec 2026 (Milano Bezzi, total 46,22 checked) 2 × 0,99 − 0,20"
+    },
+    {
+      "cibo": "Noci",
+      "marca": "Alesto",
+      "size": 200,
+      "cents": 369,
+      "day": "2026-12-07",
+      "source": "Lidl receipt 7 Dec 2026 (Milano Bezzi, total 46,22 checked) «NOCI SGUSCIATE»"
+    },
+    {
+      "cibo": "Lamponi surgelati",
+      "marca": "Lidl",
+      "size": 500,
+      "cents": 479,
+      "day": "2026-12-07",
+      "source": "Lidl receipt 7 Dec 2026 (Milano Bezzi, total 46,22 checked) 3 × 4,79"
+    },
+    {
+      "cibo": "Gran Brodo Manzo Star",
+      "marca": "STAR",
+      "size": 1000,
+      "cents": 249,
+      "day": "2026-12-07",
+      "source": "Lidl receipt 7 Dec 2026 (Milano Bezzi, total 46,22 checked)"
+    },
+    {
+      "cibo": "Macinato di suino",
+      "marca": "Lidl",
+      "size": 750,
+      "cents": 375,
+      "day": "2026-12-07",
+      "source": "Lidl receipt 7 Dec 2026 (Milano Bezzi, total 46,22 checked) «MACINATO MAIALE ITA» 2 × 3,75"
+    },
+    {
+      "cibo": "Broccoli surgelati",
+      "marca": "Lidl",
+      "size": 750,
+      "cents": 159,
+      "day": "2026-12-11",
+      "source": "Lidl receipt 11 Dec 2026 (Milano Bezzi, total 20,67 checked)"
+    },
+    {
+      "cibo": "High Protein - Latte Scremato Uht 80 G D",
+      "marca": "Lidl",
+      "size": 1000,
+      "cents": 159,
+      "day": "2026-12-11",
+      "source": "Lidl receipt 11 Dec 2026 (Milano Bezzi, total 20,67 checked) 6 × 1,59"
+    },
+    {
+      "cibo": "Cioccolato fondente",
+      "marca": "Fin Carré",
+      "size": 100,
+      "cents": 89,
+      "day": "2026-12-11",
+      "source": "Lidl receipt 11 Dec 2026 (Milano Bezzi, total 20,67 checked) 3 × 0,89"
+    },
+    {
+      "cibo": "Fiocchi d'avena",
+      "marca": "Lidl",
+      "size": 1000,
+      "cents": 139,
+      "day": "2026-12-11",
+      "source": "Lidl receipt 11 Dec 2026 (Milano Bezzi, total 20,67 checked) «FIOCCHI D'AVENA» (the 500 g was 0,89 in Nov)"
+    }
+  ]
+}
