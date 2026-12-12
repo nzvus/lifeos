@@ -73,6 +73,8 @@
    Places: (a) every micro row he can change in a cibo's box (16 on Carote; a micro with no key, none); a pasto's micros stay only shown; (b) against `misnum/drawn/A-*.png`: 0 pixels off at 360 and 320, at rest and typed; taps seen on Carote; the gallery's micros are not editable, no kit photo changed; (c) nothing leaves his screen.
    A number in a line, round 2 drawn 13 Dec (proposal «A number in a line, round 2»): the dock's count, two looks — Q-491 due.
    Places: (a) the dock's count chip (`Dock` `Chip` with `whole`: the passi; the only one today); not drawn: the sonno's times (tasks 5, W-133), `Stepper`; (b) the proposal's critic pass; (c) nothing leaves his screen.
+   Slice 27 built 13 Dec: the dock's count is a cell (Q-491 (B)) — `kit.css` `.k-dockchip.count`: no dash, the corner on the number's half, typed its 2 px edge, the chip's focus outline gone.
+   Places: (a) every dock chip with a count (`Dock` `Chip` `whole`: the passi on Oggi; the gallery's `#dock`); (b) against `dockn/drawn/B-*.png`: 0 pixels off at 360 and 320, at rest and typed; (c) removes the count's dashed line. Kit photos `dock` 390/320 from CI.
    Next slices: W-131's two questions (when a tile shuts; the kit's colours in its words), one each; the archive's door; the sort keys' size (W-145, its own round); R8 «↺»; the other pieces; a name (+2 px); R7 one toast.
 - [x] 17. A «cos'è» tile goes at a tap outside it (Q-472 (b), PAT-51): kit `shut-outside.ts` (`useShutOutside`, a click
   outside the tile and the row of its keys), wired in `InfoTile`/`AboutTile` and their six callers (FactRow,

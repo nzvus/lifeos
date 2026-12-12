@@ -851,3 +851,6 @@ it lies); (2) B's cell is the number alone, the glyph stays outside it, so its t
 hairline's side; (3) B narrows the chip 5 px — at 360 the strip shows the same chips whole; (4) the water chips have no count,
 untouched. **Q-491**, pick B.
 
+**Answered 13 Dec:** Q-491 (B) — his «yc». **Built 13 Dec** (tasks, slice 27): the drawn CSS moved into `kit.css` under
+`.k-dockchip.count`; 0 pixels off the drawn B (`dockn/drawn/`).
+
