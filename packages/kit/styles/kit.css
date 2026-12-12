@@ -12569,6 +12569,11 @@ button.k-ring-sq {
 .k-dc-voto > .k-voto-num.big > .k-num {
   font-size: var(--fs-d1);
 }
+/* the voto open in the card: its number is the head's, said once (Q-483 (a), rule 03) — the
+   criteria take the side column's width; the head's key shuts it */
+.k-dc .k-voto.open .k-voto-side {
+  display: none;
+}
 /* the voto's own number is in the first row: its strip fills the row, lower */
 .k-dc > .k-voto.shut .k-voto-num {
   display: none;
