@@ -14,6 +14,12 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
 
+- **Q-477** *(W-170, his 12 Dec; day-card proposal §19; the order of sessions 6, 10, 11 — rule 1)* The day's card now, or Andamento and the Piano first?
+  (a) **recommended** — the card now, narrowly: only what is a pattern of the whole app (the card in the app's tiles and ground, W-99; the previsto drawn in every chart, W-142 (1); a limit read as a limit, W-143 (2); the priority and size, W-99; the band) — every piece a shared kit piece Andamento and the Piano will reuse, no piece of the card's own; the facts' charts stay `ChartHead`/`Trend` as they are, redone with Andamento (session 11). Cost: the card is touched again at session 11.
+  (b) Andamento and the Piano first, the card after — the card then takes their pieces whole. Cost: Q-136 (a) and session 11's wait reversed; the card stays 762 px (more than his screen) for those two sessions; their chart base is the card's (task 4d).
+  (c) one study of the shared pieces for all three (a catalogue of chart elements), then each page — the most abstract; the slowest before anything changes on his screen.
+  **Rests on:** `DayCard.tsx` opened (97 lines, nine kit pieces, no logic of its own); measured on his 9 Dec at 360 (§19).
+
 
 
 
