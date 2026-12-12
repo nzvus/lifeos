@@ -11,6 +11,7 @@ const schema = z
   .object({
     DATABASE_URL: z.string().min(1).optional(),
     V2_PGLITE_DIR: z.string().min(1).optional(),
+    DB_READS: z.enum(["conditional", "plain"]).default("conditional"),
     BETTER_AUTH_SECRET: z
       .string()
       .min(32, "must be at least 32 characters (openssl rand -base64 32)"),

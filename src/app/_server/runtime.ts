@@ -15,7 +15,7 @@ const store = globalThis as unknown as { __v2Db?: Promise<Db>; __v2Auth?: Promis
 export function getDb(): Promise<Db> {
   const e = env();
   store.__v2Db ??= e.DATABASE_URL
-    ? Promise.resolve(createDb(e.DATABASE_URL))
+    ? Promise.resolve(createDb(e.DATABASE_URL, { conditional: e.DB_READS !== "plain" }))
     : createLocalDb(e.V2_PGLITE_DIR!);
   return store.__v2Db;
 }
