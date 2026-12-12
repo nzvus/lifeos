@@ -761,3 +761,23 @@ voto, strip or group drawing (the drawing copied a live row's; the archived are 
 name and the two keys only, where the drawing kept a live box's contents above them — Q-474.
 
 **Q-474** (12 Dec; Q-465 (D1)'s open box): **an archived thing, open: what does it show?** See the backlog. **Answered 12 Dec:** Q-474 (a) — his «yc»: as built, nothing to add.
+
+
+## W-145, the sort keys' round (12 Dec; `LIFEOS/review/2026-12-12/sort/`: `probe.mjs`, `A.css`, `B.css`, `C.css`, `measures-*.txt`, `sheet-360.png`, `sheet-320.png`, `index.html`)
+
+His words (W-145, 5 Dec night): «poi le tile di ordinamento sono quasi sempre troppo grosse.» The lines it rests on:
+PAT-42 «the keys are one band of tiles, no label tile, one row that scrolls sideways, never wraps»; VIS-105 «controls
+drawn 40 … and 32 (a pill, a chip, a door) with 14 px words … every one touched over 44»; PRD-30 «a new piece copies
+the look of the pieces he approved»; Q-411 (A) the riga's rows at one height, 28 px; W-40 the marche row «più sottili».
+
+**The count.** One band for every list: `.k-sortband` in kit `Collection` (the Elenco's lists, `ShelfList`,
+`RouteShelf`, the add's `AddTile`), `SortChips` (the gallery) and `ChoiceList` (a riga's marca choice). Measured today:
+every key 32 px, 14 px words, 8 px apart, 12 px above and below the band. Cibo: 8 keys and «Disusati», 5 in view at 360,
+4 at 320; Corpo: 4, all in view; the add: 7 type chips, «Disusati», then «Adesso · Uso · Nome» — 3 of 10 in view, no
+sort key.
+
+**Three looks, each 28 px with 12 px words** (VIS-105 would gain a third control height, so the one already approved
+for a row under a riga is the one used): A «Sottile» framed as today, 4 px apart; B «Segmenti» the keys joined;
+C «Quieto» no frame when off. Each: 6 of Cibo's keys in view at 360, 5 at 320; band 28 px. Pick A — the only one
+that copies an approved look; C drops the tiles' frames (VIS-111), B is a shape he has not seen. **Q-489**, in the
+backlog. Next, after it: the add's order (no sort key in view).
