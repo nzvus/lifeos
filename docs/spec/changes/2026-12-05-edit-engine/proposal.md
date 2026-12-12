@@ -760,4 +760,4 @@ the archive's read is one statement, paid for by the Elenco's second read of the
 voto, strip or group drawing (the drawing copied a live row's; the archived are not judged), and open it shows its
 name and the two keys only, where the drawing kept a live box's contents above them — Q-474.
 
-**Q-474** (12 Dec; Q-465 (D1)'s open box): **an archived thing, open: what does it show?** See the backlog.
+**Q-474** (12 Dec; Q-465 (D1)'s open box): **an archived thing, open: what does it show?** See the backlog. **Answered 12 Dec:** Q-474 (a) — his «yc»: as built, nothing to add.
