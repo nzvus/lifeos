@@ -10,15 +10,20 @@ import type { Owner } from "../identity/owner";
 
 export const pairKey = (a: string, b: string) => [a, b].sort().join("|");
 
+/** The pairs from the prefs already read (`readClock`'s, no second read; PRD-31). */
+export function notTwinsOf(prefs: unknown): Set<string> {
+  const list = (prefs as Record<string, unknown> | null | undefined)?.["notTwins"];
+  return new Set(
+    Array.isArray(list) ? list.filter((x): x is string => typeof x === "string") : [],
+  );
+}
+
 export async function readNotTwins(db: Db, owner: Owner): Promise<Set<string>> {
   const [row] = await db
     .select({ prefs: settings.prefs })
     .from(settings)
     .where(eq(settings.userId, owner.id));
-  const list = (row?.prefs as Record<string, unknown> | undefined)?.["notTwins"];
-  return new Set(
-    Array.isArray(list) ? list.filter((x): x is string => typeof x === "string") : [],
-  );
+  return notTwinsOf(row?.prefs);
 }
 
 export async function addNotTwins(

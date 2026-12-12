@@ -6608,6 +6608,10 @@ html {
 .k-btn.act.icon.merge {
   color: var(--warn);
 }
+/* an archived thing's «Ripristina» (Q-465 (D1)): back, in the colour of what is well */
+.k-btn.act.icon.refresh {
+  color: var(--herb);
+}
 /* A voce's nota (PAT-13 R9, Q-392 (a); his W-134): a key beside «?» and the bin, faint while
    empty; written, it takes the row's free width with its words, cut by its end, the icons beside
    it a target wide. Tapped, the row itself is the field at the row's own height, the changing
@@ -13117,6 +13121,10 @@ button.k-ring-sq > .k-num {
 }
 .k-box.bands > .k-top > .k-favmark {
   left: calc(var(--cell-h) - 10px);
+}
+/* an archived thing: the bin in the star's place (Q-465 (D1)) */
+.k-favmark.bin {
+  color: var(--tomato);
 }
 .k-favmark .k-glyph svg {
   width: 10px;

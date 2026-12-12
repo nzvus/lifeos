@@ -12,6 +12,7 @@ import {
   Box,
   Collection,
   ListHead,
+  PlanBox,
   ShutBox,
   energyStrip,
   type CollectionPick,
@@ -259,11 +260,22 @@ function List({
             ]
           : [],
       );
-    return verbs.actions({ ...o, title: r.name, others }, o.verbs);
+    return verbs.actions(
+      { ...o, title: r.name, others, ...(r.archived ? { archived: true } : {}) },
+      o.verbs,
+    );
   };
   // each row its type's own closed box (PAT-30)
   const nodeOf = (r: LibraryRow) =>
-    r.meal ? (
+    r.archived ? (
+      // archived (Q-465 (D1)): open, only the archive's two — «Ripristina» and «Elimina»
+      <PlanBox
+        key={r.key}
+        {...SHUT_ROW}
+        entry={row(tab, r, value(r))}
+        actions={acts(r)}
+      />
+    ) : r.meal ? (
       // A pasto opens in place (PAT-43): the one meal box; its page from the doors' row.
       <PastoBox
         key={r.key}

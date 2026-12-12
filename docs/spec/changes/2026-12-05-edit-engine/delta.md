@@ -159,7 +159,10 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   open box has two actions, «Ripristina» and «Elimina». «Elimina» there hides it from every list, its row kept
   (`deleted_at`): the days that used it keep its name and numbers (ADR-0007), the export keeps it. Changes MOD-20's
   «elimina (only if unused, else archive)»: the first bin on a used thing still archives; the second, from the
-  archive, deletes. Today: not built. The test first is built 12 Dec (`core/food/deleted-day.db.test.ts`): a day
+  archive, deletes. A cibo's marche and confezioni go with it (they are its own, PAT-30), and come back with its
+  «Annulla»; a pasto or a ciclo holding it still refuses, the pasto named. A thing merged into another is not
+  in the archive's list: it lives on in the one kept. Today: built 12 Dec (`core/catalog/archived.ts`,
+  `removeArchived`); not on his phone yet; the open box's contents: Q-474. The test first is built 12 Dec (`core/food/deleted-day.db.test.ts`): a day
   reads the same with its cibo deleted — its riga, the name, the drawing, the values read on view (`readDay`,
   `readFoodEstimates` do not drop a deleted cibo).
 

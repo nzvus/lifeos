@@ -36,9 +36,16 @@ import { ingredientGroups, pastoKin, type KinLink } from "@/features/library/kin
 import { weighed, type FoodChoice, type RecipeChoice } from "@/core/food/choices";
 import { markedBy, preferredIds, USE_RULE, type UseRule } from "@/core/catalog/disused";
 import { disusedFood, preferredFood } from "@/core/food/disused";
+import { readArchived, type Archived } from "@/core/catalog/archived";
 import { asWeighed } from "@/core/food/edible";
 import type { MealFood } from "@/features/library/library";
-import { areaSlug, inElenco, typeAtSlug } from "@/core/kinds/catalog";
+import {
+  areaSlug,
+  catalogType,
+  inElenco,
+  typeAtSlug,
+  typeSlug,
+} from "@/core/kinds/catalog";
 import { pageVerbs } from "@/features/objects/present";
 import { NEW_FORMS } from "../../[area]/[type]/[id]/new-forms";
 import { EQUIPMENT_WORDS, PATTERN_WORDS } from "@/i18n/training";
@@ -441,14 +448,45 @@ export async function readLibrary(
   );
   const apart = <R extends LibraryRow>(rows: R[]) =>
     rows.map((r) => ({ ...r, ...marked(r.key) }));
+  // the archived, under the same chip with the bin (Q-465 (D1)): read apart, never in the add
+  const shelved = await readArchived(db, owner, [
+    ...(needFoods ? ["food", "recipe"] : []),
+    ...(needExercises ? ["exercise"] : []),
+  ]);
+  const binned = (catalog: string) =>
+    shelved.filter((a) => a.catalog === catalog).map(archivedRow);
   return {
     lists: {
-      foods: withObjects(apart(food)),
-      meals: withObjects(apart(meal)),
-      exercises: withObjects(apart(judged)),
+      foods: withObjects(apart(food)).concat(binned("food")),
+      meals: withObjects(apart(meal)).concat(binned("recipe")),
+      exercises: withObjects(apart(judged)).concat(binned("exercise")),
     } satisfies Record<LibraryView, unknown>,
     opened: null as FoodView | null,
     row: null as LibraryRow | null,
+  };
+}
+
+/**
+ * An archived thing's row (Q-465 (D1), MOD-20): its name and uses, under «Disusati» with the
+ * bin; its verbs only the archive's two, «Ripristina» and «Elimina» (Q-466 (a)).
+ */
+function archivedRow(a: Archived): LibraryRow {
+  const t = catalogType(a.catalog)!;
+  return {
+    key: "archived:" + a.id,
+    name: a.name,
+    sub: "",
+    uses: a.uses,
+    values: {},
+    disused: true,
+    archived: true,
+    obj: {
+      type: t.key,
+      id: a.id,
+      typeName: t.name,
+      verbs: ["restore", "delete"],
+      newHref: `/${areaSlug(t)}/${typeSlug(t)}/nuovo`,
+    },
   };
 }
 

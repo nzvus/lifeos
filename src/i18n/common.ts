@@ -31,7 +31,7 @@ export const common = {
     /** The filter of what he hardly uses (MOD-20, Q-300 (a)): out of the list until it is on. */
     disused: "Disusati",
     /** A row's mark said in words (Q-314 (a), VIS-20): its star, its dimmed look. */
-    mark: { fav: "preferito", disused: "disusato" },
+    mark: { fav: "preferito", disused: "disusato", archived: "archiviato" },
   },
   /** The dock, «Al volo» (PAT-99): its chips' words and what he edits. */
   dock: {

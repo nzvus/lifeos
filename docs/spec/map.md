@@ -160,8 +160,8 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `Box` | 25 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (25) |
 | `Field` | 18 | app/(app)/kit/clock-sample.tsx, features/account/SettingsForm.tsx, features/account/ThemePicker.tsx … (18) |
 | `List` | 11 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (11) |
+| `PlanBox` | 11 | app/(app)/kit/andamento-sample.tsx, app/(app)/kit/stati-sample.tsx, features/day/EntryRow.tsx … (11) |
 | `Glyph` | 10 | app/(app)/kit/listhead-sample.tsx, features/day/DayView.tsx, features/day/Timeline.tsx … (10) |
-| `PlanBox` | 10 | app/(app)/kit/andamento-sample.tsx, app/(app)/kit/stati-sample.tsx, features/day/EntryRow.tsx … (10) |
 | `AreaFilter` | 6 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (6) |
 | `FormError` | 6 | features/account/TrackerForm.tsx, features/day/EntrySheet.tsx, features/library/ExerciseForm.tsx … (6) |
 | `ActionRow` | 5 | app/(app)/kit/action-sample.tsx, app/(app)/kit/live-sample.tsx, app/(app)/kit/nota-sample.tsx … (5) |

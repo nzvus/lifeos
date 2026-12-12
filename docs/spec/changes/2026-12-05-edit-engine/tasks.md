@@ -58,3 +58,15 @@
   outside the tile and the row of its keys), wired in `InfoTile`/`AboutTile` and their six callers (FactRow,
   NutrientColumns, LiveRun ×2, StatoTiles — only the words, the stato stays picked —, VotoAsk); not on `open`
   tiles nor the gym's advice. Seen on Carote at 360: 5 gestures × 3 places, a tap elsewhere shuts, a scroll keeps.
+- [x] 19. The archive's door (Q-465 (D1), Q-466 (a), MOD-20): `core/catalog/archived.ts` (`readArchived`, one
+  statement: the archived of a list, their uses, the merged left out), joined only in `elenco/library-data.ts`;
+  `thingMark` «bin» (kit `Box` `mark: "bin"`, the bin in the star's place, the row dimmed); the box opens to
+  «Ripristina» (kit icon `refresh`, herb) and «Elimina»; `removeArchived` in `core/verbs` (the days no longer
+  hold it; its marche and confezioni go with it in one stamp, «Annulla» puts them back; a pasto or a ciclo still
+  holding it refuses, named). The read paid for: `notTwins` from `readClock`'s prefs (reads 19 and 6 kept).
+  Places: (a) the three lists of the Elenco — Ingredienti, Pasti salvati, Esercizi — under «Disusati»; not
+  reached: the 5 archived cicli (no list of cicli in the Elenco), an archived assunzione shows under
+  Ingredienti; (b) against `sheet2/arch-D1-360.png`, `arch-open-360.png` (`LIFEOS/review/2026-12-12/archive/`):
+  two differences, Q-474; (c) seen on his 10 Dec copy: 32 cibi and 10 pasti with the bin (the export's count);
+  «Ripristina», the bin again, «Elimina» on Muffins — his 4 Nov read the same, shut and its pasto open; Caffè
+  macinato refused «È ancora in «CAFFÉ»: toglilo da lì». Not seen: his phone.

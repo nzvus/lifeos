@@ -58,7 +58,14 @@ export type Undo = {
 }[ActVerb];
 
 export type Refusal =
-  "unknown_type" | "verb_not_allowed" | "invalid" | "not_found" | "name_taken" | "in_use";
+  | "unknown_type"
+  | "verb_not_allowed"
+  | "invalid"
+  | "not_found"
+  | "name_taken"
+  | "in_use"
+  // archived, still in a pasto or a ciclo: `detail` the pasto's name when one holds it (Q-466)
+  | "held";
 
 export type VerbResult =
   | { ok: true; id: string; undo: Undo | null }
@@ -109,14 +116,19 @@ export async function act<V extends ActVerb>(
         await detachParent(db, owner, h.id, item.id);
       return setState(db, owner, t, item, { archivedAt: new Date() }, "restore");
     case "restore":
-      return setState(
-        db,
-        owner,
-        t,
-        item,
-        { archivedAt: null, deletedAt: null },
-        item.deletedAt ? "delete" : item.archivedAt ? "archive" : null,
-      );
+      // one step back: a deleted thing to where it was (the archive, if it was there; Q-466 (a)),
+      // with the marche that went with it; an archived one to the lists
+      if (item.deletedAt) await restoreOwnParts(db, owner, item.id, item.deletedAt);
+      return item.deletedAt
+        ? setState(db, owner, t, item, { deletedAt: null }, "delete")
+        : setState(
+            db,
+            owner,
+            t,
+            item,
+            { archivedAt: null },
+            item.archivedAt ? "archive" : null,
+          );
     case "delete":
       return remove(db, owner, t, item);
     default:
@@ -523,6 +535,7 @@ async function remove(
   item: Item,
 ): Promise<VerbResult> {
   if (item.deletedAt) return refuse("not_found");
+  if (item.archivedAt) return removeArchived(db, owner, t, item);
   const used = await mergePreview(db, owner, item.id);
   const [child] = await db
     .select({ id: catalogItems.id })
@@ -549,6 +562,78 @@ async function remove(
     if (!(await detachParent(db, owner, h.id, item.id)))
       return refuse("in_use", undefined, "archive");
   return setState(db, owner, t, item, { deletedAt: new Date() }, "restore");
+}
+
+/** A cibo's own parts, as its box holds them (PAT-30): its marche and their confezioni. */
+async function ownParts(db: Db, owner: Owner, id: string, gone: Date | null = null) {
+  const under = (parents: string[]) =>
+    parents.length === 0
+      ? Promise.resolve([] as { id: string }[])
+      : db
+          .select({ id: catalogItems.id })
+          .from(catalogItems)
+          .where(
+            and(
+              ownedBy(catalogItems, owner),
+              inArray(catalogItems.parentId, parents),
+              gone ? eq(catalogItems.deletedAt, gone) : isNull(catalogItems.deletedAt),
+            ),
+          );
+  const brands = (await under([id])).map((r) => r.id);
+  return [...brands, ...(await under(brands)).map((r) => r.id)];
+}
+
+/** «Annulla» of a delete: the marche and confezioni that went with it, by its one stamp. */
+async function restoreOwnParts(db: Db, owner: Owner, id: string, gone: Date) {
+  const ids = await ownParts(db, owner, id, gone);
+  if (ids.length)
+    await db
+      .update(catalogItems)
+      .set({ deletedAt: null })
+      .where(and(ownedBy(catalogItems, owner), inArray(catalogItems.id, ids)));
+}
+
+/**
+ * «Elimina» from the archive (Q-466 (a), MOD-20; his W-163 (6) «non posso nemmeno eliminarli»):
+ * the days' use no longer holds it — they keep its name and numbers, its row stays (ADR-0007).
+ * Its marche and confezioni go with it, one stamp its «Annulla» puts back. A pasto holding it,
+ * or one of its marche, as a part, or a ciclo naming it, still refuses: they would change. A
+ * pasto that is only others' genitore lets them go, as `remove` (W-28). Never offers «Archivia».
+ */
+async function removeArchived(
+  db: Db,
+  owner: Owner,
+  t: CatalogType,
+  item: Item,
+): Promise<VerbResult> {
+  const own = await ownParts(db, owner, item.id);
+  const family = (await readRecipeFamily(db, owner)).family;
+  const [holder] = family.has(item.id)
+    ? []
+    : await db
+        .select({ name: catalogItems.name })
+        .from(catalogParts)
+        .innerJoin(catalogItems, eq(catalogItems.id, catalogParts.itemId))
+        .where(
+          and(
+            ownedBy(catalogParts, owner),
+            inArray(catalogParts.partItemId, [item.id, ...own]),
+            isNull(catalogItems.deletedAt),
+          ),
+        )
+        .limit(1);
+  if (holder) return refuse("held", holder.name);
+  if ((await mergePreview(db, owner, item.id)).plans > 0) return refuse("held");
+  for (const h of await holdersOf(db, owner, item.id))
+    if (!(await detachParent(db, owner, h.id, item.id))) return refuse("held");
+  const now = new Date();
+  await db
+    .update(catalogItems)
+    .set({ deletedAt: now })
+    .where(
+      and(ownedBy(catalogItems, owner), inArray(catalogItems.id, [item.id, ...own])),
+    );
+  return done(item.id, { verb: "restore", type: t.key, id: item.id, payload: NO });
 }
 
 /** «Salva come …» (MOD-14): a voce's lines or children become the parts of a new object. */

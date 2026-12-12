@@ -14,6 +14,8 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
 
+- **Q-474** *(12 Dec; session 12, change `2026-12-05-edit-engine` «Built 12 Dec, the archive's door»; Q-465 (D1), PAT-30, PAT-105 — rule 1, a design he has not seen built; **Rests on:** the build on his 10 Dec copy (`LIFEOS/review/2026-12-12/archive/open-360.png`: the name, «45 volte», «Ripristina», the bin) against the drawing (`2026-12-11/inplace/sheet2/arch-open-360.png`, drawn on a live disused box, its contents kept); `readFoodChoices` and `readRecipeChoices` drop the archived, so a whole box needs its own read on open, as a live cibo's `foodView`)* **An archived thing, open: what does it show?** (a) **Claude's pick:** what it shows now — its name, how many times you used it, «Ripristina» and «Elimina»; nothing to read or change on a thing you put away, and «Ripristina» gives back the whole box · (b) the whole box as the drawing showed it (its values, voto, marche, «Usato in») above the two keys, read when it opens. How to answer: «yc» takes (a); or «Q-474 b».
+
 
 
 

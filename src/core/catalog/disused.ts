@@ -81,8 +81,11 @@ export const DISUSED_CHIP = "disused";
 export const disusedChips = (t: { disused?: true }): { chips?: string[] } =>
   t.disused ? { chips: [DISUSED_CHIP] } : {};
 
-/** What a row is in his use: one of the two, never both (a preferito was logged this month). */
-export type Marked = { disused?: true; fav?: true };
+/**
+ * What a row is in his use: one of the two, never both (a preferito was logged this month) —
+ * or archived (Q-465 (D1)): a disusato too, under the same chip, with its own mark.
+ */
+export type Marked = { disused?: true; fav?: true; archived?: true };
 
 /** A row's flags from the two sets, by its key. */
 export const markedBy =
@@ -92,17 +95,20 @@ export const markedBy =
 
 /**
  * The mark its box carries in a list (Q-314 (a)): a preferito's star, a disusato's dimmed
- * row, each with the caller's word for those who cannot see it (VIS-20).
+ * row, an archived thing's dimmed row with the bin in the star's place (Q-465 (D1)), each with
+ * the caller's word for those who cannot see it (VIS-20).
  */
 export const thingMark = (
   t: Marked,
-  words: { fav: string; disused: string },
-): { mark?: "fav" | "away"; markLabel?: string } =>
-  t.disused
-    ? { mark: "away", markLabel: words.disused }
-    : t.fav
-      ? { mark: "fav", markLabel: words.fav }
-      : {};
+  words: { fav: string; disused: string; archived: string },
+): { mark?: "fav" | "away" | "bin"; markLabel?: string } =>
+  t.archived
+    ? { mark: "bin", markLabel: words.archived }
+    : t.disused
+      ? { mark: "away", markLabel: words.disused }
+      : t.fav
+        ? { mark: "fav", markLabel: words.fav }
+        : {};
 
 /** The band's filter, with the caller's word — only where a list has a disusato (rule 03). */
 export const disusedFilter = (rows: readonly { disused?: true }[], label: string) =>

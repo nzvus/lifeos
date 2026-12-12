@@ -739,3 +739,25 @@ are drawn there, on the look he picks here.
 **Built 11 Dec night, the marks (Q-462 (A)):** only CSS; what differs from the sheet's photos and why is in tasks, slice 11. **Decided by Claude (cheap, undo: one selector each in kit.css):** no mark on the views' dots, the live gym's steppers, the dock's chips, a number in a line.
 
 **Answered 11 Dec:** Q-462 (A), Q-463 (M1), Q-464 (P1), Q-465 (D1), Q-466 (a) — his «yc» on the sheet. In `delta.md`. **Decided by Claude (cheap, undo: swap the slices):** the build starts with the delete of a marca and a confezione, before the 14 far pieces — it is what stops new wrong things (this proposal, «W-163», «Order»).
+
+**Built 12 Dec, the archive's door (Q-465 (D1), Q-466 (a))** (decided step; `LIFEOS/review/2026-12-12/archive/`:
+`shots.mjs`, `count.mjs`, `day.mjs`, `held.mjs`; `list-*.png`, `open-*.png`; `day-before.txt` = `day-after.txt`,
+`open-before.txt` = `open-after.txt`). **Seen on his 10 Dec copy:** under «Disusati» 32 cibi and 10 pasti with the
+bin, the export's count exactly (his 2 archived esercizi are merged ones); one open: «Ripristina» green, the bin
+red; «Ripristina» → «Ripristinato», back in the list; the bin on it again → «Archiviato» (it is used); «Elimina»
+from the archive → «Eliminato», gone from every list; his 4 Nov, with Muffins and its marca Vale deleted, reads the
+same text, shut and with its pasto open (macros, micros, 851 kcal); Caffè macinato → «È ancora in «CAFFÉ»: toglilo
+da lì». Measures at 360, 390, 320: none. The local copy put back after. **Found on the way:** 9 of his 32 archived
+cibi could never go — their own marca counted as «a child that holds it». **Decided by Claude (cheap, undo: one
+line each, the build's commit):** (1) a cibo's marche and confezioni go with it and come back with its «Annulla»
+(one stamp; a marca of a deleted cibo would otherwise still answer a barcode); (2) a thing merged into another
+(«Unisci») is not listed — it lives on in the kept one, restored it would be a twin (10 of the 58); (3) a pasto
+holding it refuses even when that pasto is archived too (restored, it would have lost a part); a ciclo naming it
+refuses too (a ciclo is a plan, not a day); (4) the refusal names the pasto and never offers «Archivia» again; (5)
+the archive's read is one statement, paid for by the Elenco's second read of the prefs (`notTwins` now comes with
+`readClock`). **Not reached:** his 5 archived cicli — the Elenco has no list of cicli (session 10, «Il Piano»).
+**Differences from the drawing** (`sheet2/arch-D1-360.png`, `arch-open-360.png`): the shut row has its uses but no
+voto, strip or group drawing (the drawing copied a live row's; the archived are not judged), and open it shows its
+name and the two keys only, where the drawing kept a live box's contents above them — Q-474.
+
+**Q-474** (12 Dec; Q-465 (D1)'s open box): **an archived thing, open: what does it show?** See the backlog.

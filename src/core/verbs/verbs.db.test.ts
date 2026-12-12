@@ -205,6 +205,73 @@ describe("core/verbs: one function per verb (PAT-24, MOD-20)", () => {
     expect((await item(unused.id)).deletedAt).toBeNull();
   });
 
+  it("MOD-20 «Elimina» from the archive: the days' use no longer holds it (Q-466 (a))", async () => {
+    const used = ok(await act(db, a, "create", "exercise", null, { name: "Stacco" }));
+    await db.insert(s.entries).values({
+      userId: a.id,
+      kind: "session_exercise",
+      day: "2026-11-07",
+      status: "done",
+      itemId: used.id,
+    });
+    // live: refused, archive offered (the first bin)
+    expect(await act(db, a, "delete", "exercise", used.id, {})).toMatchObject({
+      refused: "in_use",
+      offer: "archive",
+    });
+    // archived: it goes, its row kept; the undo brings it back archived
+    ok(await act(db, a, "archive", "exercise", used.id, {}));
+    const del = ok(await act(db, a, "delete", "exercise", used.id, {}));
+    const gone = await item(used.id);
+    expect(gone.deletedAt).not.toBeNull();
+    expect(gone.archivedAt).not.toBeNull();
+    // «Annulla» puts it back where it was: the archive
+    ok(await undo(db, a, del.undo!));
+    expect((await item(used.id)).deletedAt).toBeNull();
+    expect((await item(used.id)).archivedAt).not.toBeNull();
+  });
+
+  it("MOD-20 «Elimina» from the archive: a cibo goes with its marche, a pasto's part stays (Q-466 (a))", async () => {
+    const put = async (catalog: string, name: string, parentId?: string) =>
+      (
+        await db
+          .insert(s.catalogItems)
+          .values({
+            userId: a.id,
+            catalog,
+            name,
+            ...(parentId ? { parentId } : {}),
+            ...(catalog === "food" ? { archivedAt: new Date() } : {}),
+          })
+          .returning({ id: s.catalogItems.id })
+      )[0]!.id;
+    const coffee = await put("food", "Caffè (Q-466)");
+    const brand = await put("product", "Lavazza", coffee);
+    const pack = await put("format", "250 g", brand);
+    const del = ok(await act(db, a, "delete", "food", coffee, {}));
+    for (const id of [coffee, brand, pack])
+      expect((await item(id)).deletedAt).not.toBeNull();
+    // «Annulla»: the three back, the cibo still archived
+    ok(await undo(db, a, del.undo!));
+    for (const id of [coffee, brand, pack]) expect((await item(id)).deletedAt).toBeNull();
+    expect((await item(coffee)).archivedAt).not.toBeNull();
+    // its marca a part of a pasto: refused, named, never «Archivia» again
+    const cup = await put("recipe", "Tazza");
+    await db.insert(s.catalogParts).values({
+      userId: a.id,
+      itemId: cup,
+      position: 0,
+      partItemId: brand,
+      quantity: "7",
+    });
+    expect(await act(db, a, "delete", "food", coffee, {})).toEqual({
+      ok: false,
+      refused: "held",
+      detail: "Tazza",
+    });
+    expect((await item(coffee)).deletedAt).toBeNull();
+  });
+
   it("PAT-20 a voce goes to the trash and its undo brings it back", async () => {
     const [e] = await db
       .insert(s.entries)

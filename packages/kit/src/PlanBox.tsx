@@ -137,8 +137,8 @@ export type PlanAction = { key: string; label: string } & (
        * A verb drawn as its icon in its own colour, with the row's other icons (§172: «Unisci»);
        * «done» the tick that marks it fatto, on when `pressed` (an assunzione's, §273).
        */
-      // «log» the pasto salvato's «Registra», logged in place (PAT-60), the same icon as its link was
-      icon?: "merge" | "done" | "log";
+      // «log» the pasto salvato's «Registra» (PAT-60); «refresh» an archived «Ripristina» (Q-465)
+      icon?: "merge" | "done" | "log" | "refresh";
       /** What it opens in place, under the row, while on (PAT-100, rule 05: no pop-up; Q-381 (a)). */
       opened?: ReactNode;
     }
