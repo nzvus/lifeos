@@ -71,6 +71,11 @@ export type DaySteps = {
   readings: { at: Date | null; steps: number }[];
   /** The spans on foot, overlapping ones once (the longer). */
   spans: FootSpan[];
+  /**
+   * The steps the watch holds beyond the spans, not read yet (BD-43, Q-478 (a)): his own rate
+   * by the hour awake, learnt from his readings, up to the last span's end — in the total, an estimate.
+   */
+  usual: { steps: number; perHour: number } | null;
 };
 
 export type PricedDay = {
@@ -189,13 +194,131 @@ const WHOLLY_ON_FOOT = new Set(["walk", "run"]);
  * distance — and the total: the last reading, or the spans' when they hold more. Never summed.
  */
 export function daySteps(
-  rows: Pick<EnergyRows, "steps" | "sessions" | "trips">,
+  rows: Pick<EnergyRows, "steps" | "sessions" | "trips" | "sleeps">,
   day: IsoDate,
   body: { kg: number; heightCm: number },
 ): DaySteps {
-  const readings = rows.steps
+  const readings = readingsOn(rows, day);
+  const once = footSpans(rows, day, body);
+  const read: Reading[] = readings.map((r) => ({
+    at: r.at ? r.at.getTime() : null,
+    amount: r.steps,
+  }));
+  const spans = once.map((p) => p.span);
+  const total = readingTotal(read, once);
+  const usual = usualSteps(rows, day, body, spans, readings, total);
+  return {
+    total: usual ? (total ?? 0) + usual.steps : total,
+    readings,
+    spans,
+    usual,
+  };
+}
+
+const readingsOn = (rows: Pick<EnergyRows, "steps">, day: IsoDate) =>
+  rows.steps
     .filter((s) => s.day === day && s.steps != null)
     .map((s) => ({ at: s.at ?? null, steps: s.steps! }));
+
+/**
+ * The incidental steps of a sedentary day (Tudor-Locke & Bassett 2004: under 5.000 a day is
+ * «sedentary»; 2.500–10.000 the range of «basal» to «somewhat active»), by the hour over 16 hours
+ * awake: the standard his own rate is held inside (memory usual-inside-a-standard).
+ */
+const OFF_SPAN_PER_HOUR = { low: 2500 / 16, high: 10000 / 16 };
+/** His rate needs this many days with a reading taken right after the spans. */
+const USUAL_MIN_DAYS = 3;
+/** A reading counts as «right after» the spans within this many hours of the last one's end. */
+const READ_WITHIN_H = 2;
+const HOUR = 3_600_000;
+/**
+ * A reading typed as the last span ends belongs after it: on his 9 Dec the walk's end was logged at
+ * 10:58:23, the watch's total at 10:58 (a tap's time against a typed minute).
+ */
+const AS_IT_ENDS_MS = 5 * 60_000;
+
+/** The day's wake: its night's end (the night is on the day it ends). */
+const wakeOn = (rows: Pick<EnergyRows, "sleeps">, day: IsoDate) =>
+  (rows.sleeps ?? [])
+    .filter((s) => s.day === day && s.end)
+    .reduce<Date | null>((a, s) => (!a || s.end! > a ? s.end! : a), null);
+
+const lastEnd = (spans: readonly FootSpan[]) =>
+  spans.reduce<Date | null>((a, f) => (f.end && (!a || f.end > a) ? f.end : a), null);
+
+/**
+ * His steps beyond the spans by the hour awake (W-172, Q-478 (a)): on each earlier day of the
+ * rows with a reading taken within 2 h after its last span on foot, (reading − the spans before
+ * it) ÷ the hours from waking to the reading; the median of at least 3 such days, held inside
+ * the standard's band. Null with fewer days: never an assumed rate (BD-40).
+ */
+export function offSpanRate(
+  rows: Pick<EnergyRows, "steps" | "sessions" | "trips" | "sleeps">,
+  before: IsoDate,
+  body: { kg: number; heightCm: number },
+): number | null {
+  const days = [...new Set(rows.steps.map((s) => s.day))].filter((d) => d < before);
+  const rates: number[] = [];
+  for (const d of days) {
+    const spans = footSpans(rows, d, body).map((p) => p.span);
+    const end = lastEnd(spans);
+    const wake = wakeOn(rows, d);
+    if (!end || !wake || end <= wake) continue;
+    const r = readingsOn(rows, d)
+      .filter(
+        (x) =>
+          x.at &&
+          x.at.getTime() >= end.getTime() - AS_IT_ENDS_MS &&
+          x.at.getTime() - end.getTime() <= READ_WITHIN_H * HOUR,
+      )
+      .sort((a, b) => a.at!.getTime() - b.at!.getTime())[0];
+    if (!r) continue;
+    const walked = spans
+      .filter((f) => !f.start || f.start <= r.at!)
+      .reduce((a, f) => a + f.steps, 0);
+    const hours = (r.at!.getTime() - wake.getTime()) / HOUR;
+    if (hours >= 1 && r.steps > walked) rates.push((r.steps - walked) / hours);
+  }
+  if (rates.length < USUAL_MIN_DAYS) return null;
+  rates.sort((a, b) => a - b);
+  const mid = rates.length >> 1;
+  const median = rates.length % 2 ? rates[mid]! : (rates[mid - 1]! + rates[mid]!) / 2;
+  return Math.min(OFF_SPAN_PER_HOUR.high, Math.max(OFF_SPAN_PER_HOUR.low, median));
+}
+
+/** The day's usual steps beyond its spans, when no reading came after them (Q-478 (a)). */
+function usualSteps(
+  rows: Pick<EnergyRows, "steps" | "sessions" | "trips" | "sleeps">,
+  day: IsoDate,
+  body: { kg: number; heightCm: number },
+  spans: readonly FootSpan[],
+  readings: readonly { at: Date | null; steps: number }[],
+  total: number | null,
+): DaySteps["usual"] {
+  const end = lastEnd(spans);
+  const wake = wakeOn(rows, day);
+  if (!end || !wake || end <= wake) return null;
+  // a reading at or after the spans' end holds them already: it wins
+  if (
+    readings.some((r) => r.at === null || r.at.getTime() >= end.getTime() - AS_IT_ENDS_MS)
+  )
+    return null;
+  const perHour = offSpanRate(rows, day, body);
+  if (perHour === null) return null;
+  const walked = spans.reduce((a, f) => a + f.steps, 0);
+  const expected = Math.round(
+    walked + perHour * ((end.getTime() - wake.getTime()) / HOUR),
+  );
+  const steps = expected - (total ?? 0);
+  return steps > 0 ? { steps, perHour: Math.round(perHour) } : null;
+}
+
+/** The day's spans on foot — a sessione's runs and walks, a tragitto's part on foot — each once. */
+function footSpans(
+  rows: Pick<EnergyRows, "sessions" | "trips">,
+  day: IsoDate,
+  body: { kg: number; heightCm: number },
+) {
   const spans: FootSpan[] = [];
   for (const s of rows.sessions.filter((x) => x.day === day)) {
     const steps = activitySteps([s], body.heightCm);
@@ -231,16 +354,7 @@ export function daySteps(
     f.start && f.end
       ? { at: f.start.getTime(), end: f.end.getTime(), amount: f.steps, span: f }
       : { at: -1 - i, amount: f.steps, span: f };
-  const once = onceEach(spans.map(part));
-  const read: Reading[] = readings.map((r) => ({
-    at: r.at ? r.at.getTime() : null,
-    amount: r.steps,
-  }));
-  return {
-    total: readingTotal(read, once),
-    readings,
-    spans: once.map((p) => p.span),
-  };
+  return onceEach(spans.map(part));
 }
 
 export function priceDay(

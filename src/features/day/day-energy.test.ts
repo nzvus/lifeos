@@ -8,7 +8,7 @@ const day: PricedDay = {
   day: "2026-10-27",
   feet: { hours: 3.5, source: "median" },
   sessions: [{ id: "push", burn: r(339, 503), prior: r(254, 377), tail: r(20, 40) }],
-  steps: { total: 15000, readings: [{ at: null, steps: 15000 }], spans: [] },
+  steps: { total: 15000, readings: [{ at: null, steps: 15000 }], spans: [], usual: null },
   meals: [],
   sleeps: [],
   prior: {

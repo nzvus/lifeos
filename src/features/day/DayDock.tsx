@@ -54,6 +54,7 @@ export function DayDock({
   all,
   dock,
   steps,
+  guess = false,
   water,
   actions,
   add,
@@ -70,6 +71,8 @@ export function DayDock({
   dock: DockPrefs;
   /** The day's passi as the day reads them (BD-40); null: none yet. */
   steps: number | null;
+  /** The passi hold his usual steps beyond the walks, not read yet (Q-478 (a)): «≈» before them. */
+  guess?: boolean;
   /** The day has water to log (an area with food). */
   water: boolean;
   actions: {
@@ -114,7 +117,11 @@ export function DayDock({
   }, [dock]);
   // shown at once, the day's when it comes back
   const [count, setCount] = useState(steps);
-  useEffect(() => setCount(steps), [steps]);
+  const [guessed, setGuessed] = useState(guess);
+  useEffect(() => {
+    setCount(steps);
+    setGuessed(guess);
+  }, [steps, guess]);
 
   const byId = new Map(all.map((q) => [q.foodId, q]));
   const named = (id: string) => id === DOCK_STEPS || id === DOCK_WATER;
@@ -162,8 +169,10 @@ export function DayDock({
     const r = await actions.logSteps(day, total).catch(() => null);
     if (!r) return W.failed;
     setCount(total);
+    setGuessed(false);
     say(W.steps + " · " + F.num(total, ""), async () => {
       setCount(was);
+      setGuessed(guess);
       if (r.was === undefined) await actions.remove(r.id);
       else if (r.was !== null) await actions.setNum(r.id, "steps", r.was);
     });
@@ -176,7 +185,10 @@ export function DayDock({
         key: id,
         of: STEPS_OF,
         name: W.steps,
-        ...(count !== null ? { value: F.num(count, "") } : {}),
+        // an estimate says so as every one does («≈ 6,50 €»); a reading he types is plain
+        ...(count !== null
+          ? { value: (guessed ? "≈\u00a0" : "") + F.num(count, "") }
+          : {}),
         step: "+" + F.num(mine.step.steps, ""),
         aria: W.stepsTap(count, mine.step.steps),
         busy: busy === id,

@@ -88,6 +88,21 @@
   35 % of the tile, the same in every fact; sonno's chip is tonight's thread on the nights' window
   (the dial goes where a night chart exists). The nights' window is fitted to the nights shown.
 
+- **BD-40, BD-43 — his usual steps beyond the spans (W-172, Q-478 (a), his «yc» 12 Dec):** on a day
+  with spans on foot and no reading at or after the last one's end (5 min given: a total typed as
+  the walk ends), the day's total adds his own steps beyond the spans — his rate by the hour awake
+  × the hours from waking to the last span's end — marked an estimate («≈» before the passi in the
+  dock). The rate: on each earlier day of the rows read (15 days) with a reading within 2 h after
+  its last span, (reading − the spans begun before it) ÷ the hours from waking to it; the median
+  of at least 3 such days, held inside 156–625 an hour (2.500–10.000 over 16 h awake, Tudor-Locke &
+  Bassett 2004); fewer days, no estimate. A reading after the spans wins; a tap on the dock's step
+  makes the estimate + the step a reading. This replaces BD-40's «never an assumed baseline» for
+  this case only: the rate is his, learnt, never assumed. The energy prices the added steps as
+  the incidental ones (BD-41). Today: built (`core/energy/day.ts` `offSpanRate`, `daySteps`
+  `usual`; `DayDock` `guess`). [his W-172: «Conta quasi sempre 500 passi in più rispetto a quelli
+  che conti tu con i percorsi»; his 11 Dec export: 113 · 308 · 336 · 484 · 485 an hour on 11, 10,
+  9 Dec, 30 Nov, 1 Dec → 336]
+
 ## REMOVED
 - **PL-44** (plan.md) **«Ripeti» on any logged voce** and **ACT-38** (orca/actions.md, «on any voce's
   card: Ripeti…») — the key «Ripeti nel Piano» is gone from every place it was drawn: a fatto

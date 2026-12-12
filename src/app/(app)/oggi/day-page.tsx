@@ -748,6 +748,7 @@ export async function DayPage({
             all={intakes}
             dock={dock}
             steps={priced?.steps.total ?? null}
+            guess={!!priced?.steps.usual}
             water={!!water}
             add={{ ...adds, at: null }}
             actions={{
