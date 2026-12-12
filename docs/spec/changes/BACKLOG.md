@@ -14,6 +14,8 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
 
+- **Q-490** *(13 Dec; session 12, change `2026-12-05-edit-engine` «A number in a line, round 1»; PAT-13 R4, R6, Q-391 (B), Q-462 (A), PRD-30 — rule 1, a look of a pattern; your W-126 «la linea tratteggiata sotto… è orribile… rompe tutti i design»; the page: `LIFEOS/review/2026-12-13/misnum/index.html`)* **In a cibo's box, how does a micro's amount say «you can change me», without the dashed line?** Today each of the 16 amounts is underlined with dashes and a hold opens it. (A) **Claude's pick:** «La cella» — every micro row gets the small corner of the fact tiles (Di solito, NOVA…), top right, in the box's colour; typed, the row's edge 2 px in that colour · (B) «Una volta» — the same, but the corner only on the first row (Sale) · (C) «Il numero in cella» — the amount alone becomes a small darker tile with its corner. In all three: a tap on the amount opens it (today a hold), a tap on the rest of the row still says what the micro is. **Rests on:** `draw.mjs` on Carote's box on the local copy at 360 and 320, each look as CSS over the real rows (`looks.css`, nothing built): the grid 236 → 228 px in every look (the dash took 1 px a row), the same size while typed; the dashed numbers counted on every box (`count.mjs`, `oggi.mjs`): 16 on a cibo, the rest are the dock's count and the sonno's times (their own studies). A copies a look you approved; B leaves 15 rows unmarked; C is a new shape. Reply «Q-490 A», «B» or «C»; «yc» takes A. Undo: another letter; only CSS and one prop (`kit.css`, `MicroSky`).
+
 
 ## Ready, in order
 
