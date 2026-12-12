@@ -14,6 +14,12 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
 
+- **Q-488** *(rule 1: a look he has not seen; W-152, his 6 Dec «una piccola animazione di festa o coriandoli quando si chiude la giornata»)* The day's close, celebrated — which look? Each drawn as three frames on his 9 Dec at 360 × 649 (`LIFEOS/review/2026-12-12/festa/index.html`; made by the round's script over the real page, nothing in the kit yet). In all three: once, on the tap that closes the day; nothing under «riduci movimento»; nothing takes a tap.
+    (a) **recommended** — **A «coriandoli»**: 40 small pieces in the day's own colours (the four macros, the four pasti) burst from «Giornata chiusa» over the page and fall, 1,4 s. His own word; the only one that reads as a party. Cost: the one motion on its own clock (VIS-90 says one timing of 0,5 s: a named exception in the delta), and it passes over the page for a second.
+    (b) **B «la riga si accende»**: the tile fills green from the left, a tick is drawn at its end, the day's voto in the band swells once; 0,8 s. Nothing over the page. Cost: quiet — a confirmation more than a party.
+    (c) **C «tramonto»**: in the tile, the sun sets and the moon rises with three stars (VIS-61's sun and moon); 1,5 s. Cost: small, easy to miss; a drawing in a tile of words.
+    (d) nothing: the day closes as now.
+  **Rests on:** `DayClose.tsx` opened (closed = one `.k-infotile` + «Riapri» in a `.k-fillrow`; the close is a server action, so the motion starts when it answers); the frames' times A 140 · 520 · 1.150 ms, B 120 · 320 · 620, C 200 · 650 · 1.250; the tile measured 215 × 48 px at 360; memory no-active-motion-on-touch (not a pressed style: it runs after the tap). **Also asked in it:** on «Manca qualcosa» too, or only on «Ho segnato tutto»? Claude's pick: only «Ho segnato tutto» (a day with something missing is not a feat). How to answer: «Q-488 a» (or b, c, d); «yc» takes (a) and that pick. Undo: a new answer; the build reverts with git.
 
 ## Ready, in order
 
