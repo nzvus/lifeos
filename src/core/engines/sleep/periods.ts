@@ -27,6 +27,7 @@ export type SleepPeriod = {
 
 export const JOIN_GAP_MIN = 120;
 const MAX_PIECE_MIN = 14 * 60;
+const DAY_MS = 86_400_000;
 const minutes = (a: Date, b: Date) => (b.getTime() - a.getTime()) / 60_000;
 
 export function sleepPeriods(pieces: readonly Piece[]): SleepPeriod[] {
@@ -79,9 +80,17 @@ export function sleepOn(
   day: IsoDate,
   timeZone: string,
 ): SleepDay {
-  const mine = sleepPeriods(pieces).filter(
-    (p) => localParts(p.wake, timeZone).date === day,
-  );
+  // A zone is at most a day from UTC, so a wake on `day` lies within a day of that date in UTC:
+  // only those are asked their local date (W-183, speed: all the nights for each day otherwise).
+  const midnight = Date.parse(`${day}T00:00:00Z`);
+  const mine = sleepPeriods(pieces).filter((p) => {
+    const t = p.wake.getTime();
+    return (
+      t >= midnight - DAY_MS &&
+      t < midnight + 2 * DAY_MS &&
+      localParts(p.wake, timeZone).date === day
+    );
+  });
   const night = mine.reduce<SleepPeriod | null>(
     (a, p) => (!a || p.asleepMin > a.asleepMin ? p : a),
     null,
