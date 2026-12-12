@@ -912,3 +912,11 @@ time's tile — moved into the ruler's empty corner; (3) fixed: C2's line crosse
 for the build: C3's time tile at a ruler's end (00:05) must be held inside the tile (its left clamped in code; the drawing's CSS
 does not); (5) named: the band is still the drawing's green (the voce's `--fam` at the build). **Q-493**, pick C3.
 
+**Round 3 (13 Dec, his «perché l'hai fatto verde?… prendere gli stili generali dell'app… più sottile»; same files, round 2's
+photos kept in `clockfam/round2/`, its CSS in `looks-round2.css`):** the green was a slip of the drawing (no `--fam` outside a
+voce's box, so `--herb`); now the look every box shares (`--vt`/`--vs`, the voto's tile ground), bars in ink (lit 50 %, the rest
+16 %), no hue — so the build needs no colour per voce. Thinner: the ruler 40 px (C3 52), the keys drawn 36 and touched at 44
+(PRD-12, as the live gym's keys), the time at 16 px. The drag drawn working (`drag.mjs`): the time follows the finger, 5 minutes a
+step, 0.05 ms a move (max 0.10), saved only by ✓. **Measured:** C1, C2 98 px; C3 110. **Critic:** C1, C2 «2 looks in one row»
+(the time's tile beside the kit keys) — C3 has none; the rest as round 2. Q-493 stands, pick C3.
+
