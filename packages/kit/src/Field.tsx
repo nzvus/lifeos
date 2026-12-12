@@ -34,6 +34,8 @@ export type FieldProps = {
   grows?: boolean;
   required?: boolean;
   placeholder?: string;
+  /** A time's clock: his hours for it, 24 shares (Q-493 C3, `ClockPicker` `band`). */
+  band?: readonly number[] | undefined;
   help?: string;
   /** Replaces the help, in the alert colour. */
   error?: string | undefined;
@@ -156,6 +158,7 @@ export function Field(p: FieldProps) {
           onValue={setV}
           placeholder={p.placeholder}
           invalid={p.error ? true : undefined}
+          band={p.band}
         />
       )}
       {(p.type === "text" || p.type === "date") && (

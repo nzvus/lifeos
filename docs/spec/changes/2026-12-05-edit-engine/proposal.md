@@ -873,3 +873,50 @@ columns. **Where a time should be set and is not:** the gym's setup time (W-129 
 **Next (step 4b, tasks 5):** the clock's 6–8 families drawn in the night's ends, the rail and the profilo, his pick; the
 sonno's dashed ends go with it.
 
+## The clock's families, round 1 (13 Dec; `LIFEOS/review/2026-12-13/clockfam/`: `families.js`, `looks.css`, `draw.mjs`, `bands.json`, `sheet.py`, `sheet-360.png`, `sheet-320.png`, `index.html`)
+
+Open step (a kit piece's look; step 4b, tasks 5). **Read:** this proposal's step 4, R1, R6, R10 and «The clock, its count»; BACKLOG
+W-133 (and its Q-389), W-129 (1), W-177 (1); `visual.md` VIS-60, VIS-86; `design.md` rules 3–6; kit `ClockPicker`, kit.css `.k-clock`.
+**Lines it rests on:** W-133 «unificare… tutto dell'orologio… troppo grosso e il design troppo semplice… range di fasce orarie
+migliori… o piu probabili»; design.md 3 «one sheet of 6–8 different families, each named after its source… in ≥ 3 of its places,
+at the kit's own sizes»; VIS-86 «hours… then minutes… three icon tiles save · no time · cancel»; R10.
+**The bands** (`bands.json`, his export of 12 Dec): how often he did that thing at each hour — the Porridge (91, middle half
+09:08–15:37), a night's start (62, 23:39–01:00), a night's end (06:44–08:22), the day's start: the share of nights asleep at each
+hour (≥ 95 % 03:00–05:59). Only «his usual» is drawn; «the advised» band is step 4c (the hours engine), not here.
+**Drawn** (over the real clock, its keys cloned; nothing built): A «Il quadrante» (today's `ClockPicker`) · B «La rotella» (the phones'
+wheel) · C «Il righello» (VIS-60's hours across, the sonno chart's axis) · D «Le ore probabili» (R5's row of choices) · E «Il passo»
+(kit `StepEnds`) · F «La griglia» (a calendar's grid). In all: a tap on the time types it (Q-490 (A)'s gesture), the three keys kept.
+**Measured** (height; 360 and 320 the same): today 368 (rail and sonno 341 at 320) · A 184 · B 168 (140 with no «no time») · C, D, E
+118 · F 220. Widths: the clock's own (276 the rail and sonno, 304 Profilo at 360; 236, 264 at 320).
+**Critic pass** (on the 320 sheet): (1) fixed: D's ✕ and E's numbers spilled at 236 px — ± became the ends of the value's tile;
+(2) fixed: A's time beside the dial was cut at 320 — it sits in the dial's middle; (3) fixed: a night's band was split at the ruler's
+two ends — the ruler and the strip start 12 h from his peak; (4) the band is green everywhere (the drawing's fallback): at the build
+it takes the voce's own colour (`--fam`; the sonno's lilac); (5) named: F's keys are 37 px wide at 320 (under 44), E's strip has no
+hours on it, B shows his hours only for the three rows in view — each a reason C is the pick. `round-lib`'s findings left: the dial's
+hole (an «empty band», A's own shape), the sonno's «column off 12 px in k-section» (on today's clock too), D at 320 the time's tile
+6 px off the tiles above. **Q-492**, pick C.
+
+**Answered 13 Dec:** Q-492 (C), his «c ma fallo meglio, tile migliori eccetera».
+
+## The clock's families, round 2: C's tiles (13 Dec; same folder: looks C1–C3 in `families.js`, `looks.css`, `sheet2.py`, `round2-360.png`, `round2-320.png`)
+
+Open step (a look of the picked family). **Lines it rests on:** his «c ma fallo meglio, tile migliori»; Q-391 (B) the corner «you can
+change this»; W-127 the drawing behind, the tile washed in its colour; R10; PRD-30 the approved look.
+**What was plain in C:** «−15 · +15» bare keys, a flat grey time, the skyline thin with 10 px hours, the line over the hour labels.
+**Drawn** (same places, widths and data as round 1): C1 «Due tile» — the ruler a tile washed in `--cf`, bars drawn behind (the
+middle half of his hours lit, the rest faint), hours 12 px, the line with a dot, − · + as the tile's ends; the time a tile with the
+corner · C2 «Il solito» — C1 + his usual in the ruler's corner · C3 «Sull'ora» — the time a light tile riding the line, the ruler
+taller, the keys the whole row. **Measured:** C1, C2 126 px; C3 138; keys ≥ 44 px at 320 in all.
+**Critic pass** (320): (1) fixed: C3's «+15» spilled at 236 px — ± moved to the ruler's ends; (2) fixed: C2's note was cut in the
+time's tile — moved into the ruler's empty corner; (3) fixed: C2's line crossed its note — the line starts under it; (4) named,
+for the build: C3's time tile at a ruler's end (00:05) must be held inside the tile (its left clamped in code; the drawing's CSS
+does not); (5) named: the band is still the drawing's green (the voce's `--fam` at the build). **Q-493**, pick C3.
+
+**Round 3 (13 Dec, his «perché l'hai fatto verde?… prendere gli stili generali dell'app… più sottile»; same files, round 2's
+photos kept in `clockfam/round2/`, its CSS in `looks-round2.css`):** the green was a slip of the drawing (no `--fam` outside a
+voce's box, so `--herb`); now the look every box shares (`--vt`/`--vs`, the voto's tile ground), bars in ink (lit 50 %, the rest
+16 %), no hue — so the build needs no colour per voce. Thinner: the ruler 40 px (C3 52), the keys drawn 36 and touched at 44
+(PRD-12, as the live gym's keys), the time at 16 px. The drag drawn working (`drag.mjs`): the time follows the finger, 5 minutes a
+step, 0.05 ms a move (max 0.10), saved only by ✓. **Measured:** C1, C2 98 px; C3 110. **Critic:** C1, C2 «2 looks in one row»
+(the time's tile beside the kit keys) — C3 has none; the rest as round 2. Q-493 stands, pick C3.
+

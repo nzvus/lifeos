@@ -50,7 +50,7 @@ import { common } from "@/i18n/common";
 import { food } from "@/i18n/food";
 
 import { noteAct, railKey } from "./entry-acts";
-import { useVoceClock } from "./voce-clock";
+import { useVoceClock, type ClockFor } from "./voce-clock";
 import type { Details } from "./details";
 import { STATUS_LABEL, type Status } from "./filter";
 import { stepServings, typedServings } from "./servings";
@@ -83,6 +83,7 @@ export function EntryRow({
   onServings,
   onTime,
   onEnd,
+  onBand,
   onLine,
   onField,
   onChoice,
@@ -151,6 +152,8 @@ export function EntryRow({
    * that time opens the rail's clock under the voce; «HH:MM», saved by the day.
    */
   onEnd?: (end: "start" | "end", time: string) => void;
+  /** His hours for the time its clock opens on, read then (Q-493 C3): 24 shares, or none. */
+  onBand?: (which: ClockFor) => Promise<number[] | null>;
   /**
    * An ingredient's amount typed in the open box (his §261, as in the Elenco): its line, its name,
    * the line's new quantity (the typed amount ÷ porzioni) and the amount as shown; saved by the day.
@@ -238,10 +241,11 @@ export function EntryRow({
   // each riga's stati: shown at once, saved by a tap (Q-332 (a))
   const statiRow = useStatiRows();
   // the clock under the voce: the rail's time or one end of its span (Q-387 (a))
-  const { clockOf, setClock, toggle, grown, clockAt } = useVoceClock(
+  const { clockOf, setClock, toggle, grown, clockAt, band } = useVoceClock(
     entry.grown,
     entry.time ?? null,
     !!onEnd,
+    onBand,
   );
   // the rail, the same on both boxes: its mode, and a tap on its time opens the clock (VIS-60)
   // a previsto's one key, on its rail and on a slide to the right (PAT-15)
@@ -725,6 +729,7 @@ export function EntryRow({
           <ClockPicker
             key={clockOf}
             value={clockAt}
+            band={band}
             onSave={(t) => {
               setClock(null);
               if (t === clockAt) return;

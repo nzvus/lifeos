@@ -1,17 +1,20 @@
 "use client";
 /**
- * A clock in 24 hours (his 24 Nov, §244: «al tocco sotto si estende una tile con 2 cerchi
- * concentrici con numeri da 0 a 24 e poi quando selezioni da 0 a 60, con una riga sotto di 3
- * tile a icone, per salvare, cancellare, o annullare»; VIS-86, PAT-13). It opens under the time
- * it changes: the hours on two rings (0–11 outside, 12–23 inside), a tap goes on to the minutes
- * (labels every 5, any minute by its angle, a finger can drag round); the time on top switches
- * back. Under it three tiles: save, no time, cancel. The same on every phone.
+ * The one clock (Q-493 C3 «Sull'ora», his «yc» 13 Dec; W-133 «troppo grosso e il design troppo
+ * semplice… range di fasce orarie… più probabili»; R10; VIS-86). It opens under the time it changes:
+ * a ruler of the day, 24 hours across, his own hours drawn behind it (how often he did that thing at
+ * each hour; the middle half lit), the time a small tile riding the line where it sits in his day.
+ * A finger dragged on the ruler moves the time at once, 5 minutes a step (his «nessun ritardo»);
+ * − and + at its ends move 15 minutes; a tap on the time types it. Under it three keys: save, no
+ * time, cancel — only save writes. The look every box shares (`--vt`), ink, no hue (his 13 Dec
+ * «perché l'hai fatto verde… prendere gli stili generali»).
  */
 import {
   useEffect,
   useRef,
   useState,
   type CSSProperties,
+  type KeyboardEvent,
   type PointerEvent,
 } from "react";
 import { Glyph } from "./Glyph";
@@ -19,13 +22,17 @@ import { WORDS } from "./words";
 
 export type ClockWords = {
   hours: string;
-  minutes: string;
   save: string;
   clear: string;
   cancel: string;
+  earlier: string;
+  later: string;
+  type: string;
 };
 
+const DAY = 1440;
 const pad = (n: number) => String(n).padStart(2, "0");
+const show = (v: number) => pad(Math.floor(v / 60)) + ":" + pad(v % 60);
 
 /** «21:45» → [21, 45]; anything else → null. Pure. */
 export function parseClock(t: string | null | undefined): [number, number] | null {
@@ -36,16 +43,40 @@ export function parseClock(t: string | null | undefined): [number, number] | nul
   return h < 24 && min < 60 ? [h, min] : null;
 }
 
+/** What he types for a time: «7», «0730», «7:30», «07.30» → minutes of the day; else null. Pure. */
+export function typedClock(t: string): number | null {
+  const m = /^(\d{1,2})(?:[:.,]?(\d{2}))?$/.exec(t.trim());
+  if (!m) return null;
+  const h = Number(m[1]);
+  const min = Number(m[2] ?? 0);
+  return h < 24 && min < 60 ? h * 60 + min : null;
+}
+
 /**
- * Where a finger is on the dial (x, y from its centre, r its radius) → the hour or the minute.
- * Hours: the angle picks one of twelve, inside 62 % of the radius is the inner ring (12–23).
- * Minutes: any of sixty by its angle. Pure.
+ * The ruler's day for a band of 24 shares (index = the hour): it starts 12 hours from his peak, on
+ * a multiple of 6, so a night's hours sit in its middle, never split at its two ends; `lit` marks the
+ * hours of the middle half of what he did, in the ruler's order. No band: the day from 00. Pure.
  */
-export function dialPick(step: "h" | "m", x: number, y: number, r: number): number {
-  const turn = (Math.atan2(x, -y) / (2 * Math.PI) + 1) % 1;
-  if (step === "m") return Math.round(turn * 60) % 60;
-  const h = Math.round(turn * 12) % 12;
-  return Math.hypot(x, y) < r * 0.62 ? h + 12 : h;
+export function clockDay(band: readonly number[] | undefined): {
+  from: number;
+  bars: number[];
+  lit: boolean[];
+} {
+  if (!band || band.length !== 24 || !band.some((x) => x > 0))
+    return { from: 0, bars: [], lit: [] };
+  const peak = band.indexOf(Math.max(...band));
+  const from = (Math.round(((peak + 12) % 24) / 6) * 6) % 24;
+  const bars = band.map((_, i) => band[(i + from) % 24]!);
+  const total = bars.reduce((a, b) => a + b, 0);
+  let run = 0;
+  const lit = bars.map((x) => {
+    const before = run;
+    run += x;
+    // an hour is lit when any of its share falls between a quarter and three quarters
+    return x > 0 && run > total * 0.25 && before < total * 0.75;
+  });
+  const top = Math.max(...bars);
+  return { from, bars: bars.map((x) => x / top), lit };
 }
 
 export function ClockPicker({
@@ -53,6 +84,7 @@ export function ClockPicker({
   onSave,
   onClear,
   onCancel,
+  band,
   words = WORDS.clock,
   reveal = true,
 }: {
@@ -62,119 +94,160 @@ export function ClockPicker({
   /** «Senza orario»: the time taken away. None where a time must stay (a span's end). */
   onClear?: () => void;
   onCancel: () => void;
+  /** His hours for this thing: 24 shares, index = the hour (how often he did it then). */
+  band?: readonly number[] | undefined;
   words?: ClockWords;
   /** Opened by a tap: scrolled into view whole. false where it is drawn open (the gallery). */
   reveal?: boolean;
 }) {
-  const start = parseClock(value) ?? [new Date().getHours(), 0];
-  const [h, setH] = useState(start[0]);
-  const [m, setM] = useState(start[1]);
-  const [step, setStep] = useState<"h" | "m">("h");
-  const dial = useRef<HTMLDivElement>(null);
-  const dragging = useRef(false);
+  const start = parseClock(value);
+  const [v, setV] = useState(
+    start ? start[0] * 60 + start[1] : new Date().getHours() * 60,
+  );
+  const [typing, setTyping] = useState(false);
+  const ruler = useRef<HTMLDivElement>(null);
+  const press = useRef<{ x: number; moved: boolean } | null>(null);
   const self = useRef<HTMLDivElement>(null);
+  const day = clockDay(band);
   // opened low on the page, it comes up whole: never under a sticky «Salva» or the bar
   useEffect(() => {
     if (reveal) self.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
   }, [reveal]);
 
-  const at = (e: PointerEvent) => {
-    const b = dial.current?.getBoundingClientRect();
-    if (!b) return null;
-    return dialPick(
-      step,
-      e.clientX - (b.left + b.width / 2),
-      e.clientY - (b.top + b.height / 2),
-      b.width / 2,
-    );
+  const at = (((v / 60 - day.from + 24) % 24) / 24) * 100;
+  const step = (d: number) => setV((x) => (((x + d) % DAY) + DAY) % DAY);
+  const follow = (e: PointerEvent) => {
+    const b = ruler.current?.getBoundingClientRect();
+    if (!b || b.width === 0) return;
+    const f = Math.min(1, Math.max(0, (e.clientX - b.left) / b.width));
+    setV((Math.round((f * DAY) / 5) * 5 + day.from * 60) % DAY);
   };
-  const set = (v: number) => (step === "h" ? setH(v) : setM(v));
-
-  const hand = step === "h" ? (h % 12) * 30 : m * 6;
-  const inner = step === "h" && h >= 12;
-  const marks =
-    step === "h"
-      ? Array.from({ length: 24 }, (_, i) => i)
-      : Array.from({ length: 12 }, (_, i) => i * 5);
+  const keys = (e: KeyboardEvent) => {
+    const d = {
+      ArrowLeft: -5,
+      ArrowDown: -5,
+      ArrowRight: 5,
+      ArrowUp: 5,
+      PageDown: -60,
+      PageUp: 60,
+    }[e.key];
+    if (d === undefined) return;
+    e.preventDefault();
+    step(d);
+  };
+  const typed = (t: string) => {
+    const x = typedClock(t);
+    if (x !== null) setV(x);
+    setTyping(false);
+  };
 
   return (
-    <div
-      ref={self}
-      className="k-clock"
-      role="group"
-      aria-label={step === "h" ? words.hours : words.minutes}
-    >
-      <div className="k-clock-time">
+    <div ref={self} className="k-clock" role="group" aria-label={words.hours}>
+      <div className="k-clock-day">
         <button
           type="button"
-          className={"k-num" + (step === "h" ? " on" : "")}
-          aria-label={words.hours + " " + pad(h)}
-          aria-pressed={step === "h"}
-          onClick={() => setStep("h")}
+          className="k-clock-end"
+          aria-label={words.earlier}
+          onClick={() => step(-15)}
         >
-          {pad(h)}
+          −
         </button>
-        <span aria-hidden="true">:</span>
-        <button
-          type="button"
-          className={"k-num" + (step === "m" ? " on" : "")}
-          aria-label={words.minutes + " " + pad(m)}
-          aria-pressed={step === "m"}
-          onClick={() => setStep("m")}
+        <div
+          ref={ruler}
+          className="k-clock-ruler"
+          role="slider"
+          tabIndex={0}
+          aria-label={words.hours}
+          aria-valuemin={0}
+          aria-valuemax={DAY - 1}
+          aria-valuenow={v}
+          aria-valuetext={show(v)}
+          onKeyDown={keys}
+          onPointerDown={(e) => {
+            if (typing) return;
+            e.currentTarget.setPointerCapture?.(e.pointerId);
+            // on the ruler the time jumps to the finger; on the time it waits: a tap types it
+            const onTime = !!(e.target as Element).closest(".k-clock-at");
+            press.current = { x: e.clientX, moved: !onTime };
+            if (!onTime) follow(e);
+          }}
+          onPointerMove={(e) => {
+            const p = press.current;
+            if (!p || !e.currentTarget.hasPointerCapture?.(e.pointerId)) return;
+            if (!p.moved && Math.abs(e.clientX - p.x) < 4) return;
+            p.moved = true;
+            follow(e);
+          }}
+          onPointerUp={() => {
+            // a press on the time that never moved: type it
+            if (press.current && !press.current.moved) setTyping(true);
+            press.current = null;
+          }}
+          onPointerCancel={() => (press.current = null)}
         >
-          {pad(m)}
-        </button>
-      </div>
-      <div
-        ref={dial}
-        className="k-dial"
-        onPointerDown={(e) => {
-          dragging.current = true;
-          e.currentTarget.setPointerCapture?.(e.pointerId);
-          const v = at(e);
-          if (v !== null) set(v);
-        }}
-        onPointerMove={(e) => {
-          if (!dragging.current) return;
-          const v = at(e);
-          if (v !== null) set(v);
-        }}
-        onPointerUp={() => {
-          // an hour picked goes on to its minutes, as a clock's would
-          if (dragging.current && step === "h") setStep("m");
-          dragging.current = false;
-        }}
-        onPointerCancel={() => (dragging.current = false)}
-      >
-        <span
-          className={"k-dial-hand" + (inner ? " inner" : "")}
-          style={{ "--a": hand + "deg" } as CSSProperties}
-          aria-hidden="true"
-        />
-        <span className="k-dial-pin" aria-hidden="true" />
-        {marks.map((v) => {
-          const ring = step === "h" && v >= 12 ? "inner" : "outer";
-          const a = step === "h" ? (v % 12) * 30 : v * 6;
-          const on = step === "h" ? v === h : v === m;
-          return (
+          {day.bars.length > 0 && (
+            <div className="k-clock-sky" aria-hidden="true">
+              {day.bars.map((x, i) => (
+                <i
+                  key={i}
+                  className={day.lit[i] ? "lit" : undefined}
+                  style={
+                    { "--h": Math.max(4, Math.round(x * 100)) + "%" } as CSSProperties
+                  }
+                />
+              ))}
+            </div>
+          )}
+          <div className="k-clock-ticks" aria-hidden="true">
+            {[0, 6, 12, 18].map((h) => (
+              <span key={h} style={{ "--at": (h / 24) * 100 + "%" } as CSSProperties}>
+                {pad((h + day.from) % 24)}
+              </span>
+            ))}
+          </div>
+          <span
+            className="k-clock-mark"
+            style={{ "--at": at + "%" } as CSSProperties}
+            aria-hidden="true"
+          />
+          {typing ? (
+            <input
+              className="k-clock-at k-editable typing"
+              style={{ "--at": at + "%" } as CSSProperties}
+              inputMode="numeric"
+              aria-label={words.type}
+              defaultValue={show(v)}
+              autoFocus
+              onFocus={(e) => e.currentTarget.select()}
+              onBlur={(e) => typed(e.currentTarget.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") typed(e.currentTarget.value);
+                if (e.key === "Escape") setTyping(false);
+              }}
+            />
+          ) : (
             <button
-              key={v}
               type="button"
-              tabIndex={-1}
-              className={"k-dial-n " + ring + (on ? " on" : "")}
-              style={{ "--a": a + "deg" } as CSSProperties}
-              aria-label={(step === "h" ? words.hours : words.minutes) + " " + pad(v)}
-              // the dial's own pointer picks it; a keyboard's Enter does the same here
+              className="k-clock-at k-editable"
+              style={{ "--at": at + "%" } as CSSProperties}
+              aria-label={words.type + " " + show(v)}
+              // a keyboard's Enter types it; a finger's tap does through the ruler's pointer
               onClick={(e) => {
-                if (e.detail !== 0) return;
-                set(v);
-                if (step === "h") setStep("m");
+                if (e.detail === 0) setTyping(true);
               }}
             >
-              {pad(v)}
+              {show(v)}
             </button>
-          );
-        })}
+          )}
+        </div>
+        <button
+          type="button"
+          className="k-clock-end"
+          aria-label={words.later}
+          onClick={() => step(15)}
+        >
+          +
+        </button>
       </div>
       <div className="k-clock-acts">
         <button
@@ -182,7 +255,7 @@ export function ClockPicker({
           className="k-btn act icon k-clock-save"
           aria-label={words.save}
           title={words.save}
-          onClick={() => onSave(pad(h) + ":" + pad(m))}
+          onClick={() => onSave(show(v))}
         >
           <Glyph of={{ ui: "done" }} decorative />
         </button>

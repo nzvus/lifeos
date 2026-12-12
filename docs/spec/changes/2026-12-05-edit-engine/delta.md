@@ -181,9 +181,22 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   inside, the field with no rim. A lit stato's factor in the same row is typed by a tap too, under the same corner.
   Today: built 13 Dec (kit `MicroSky`, `kit.css` `.k-msky-row.k-editable`).
 
+- **VIS-86, change — the one clock is a ruler of his day** (Q-493 C3 «Sull'ora», his «yc», 13 Dec; Q-492 (C); his W-133
+  «troppo grosso e il design troppo semplice… range di fasce orarie… più probabili», 13 Dec «nessun ritardo… perché
+  l'hai fatto verde… stili generali… più sottile»): every typed time opens under it as one piece, kit `ClockPicker` —
+  replaces «hours on two rings 0–11 · 12–23, then minutes 0–59»: a ruler of 24 hours in the look every box shares
+  (`--vt`/`--vs`), ink, no hue; his hours for that thing drawn behind it as bars (the middle half lit), the ruler
+  starting 12 h from his peak so a night is never split; the time a light tile riding the line, held inside the ruler,
+  a tap types it («7», «0730», «7:30»); a finger dragged on the ruler moves it at once, 5 minutes a step; − and + at its
+  ends move 15 minutes; arrows 5, page keys 60. Under it save · no time · cancel, drawn 36 and touched at 44; only save
+  writes. 110 px high (the dial 368). His hours: a voce's own thing's when done ≥ 5 times in 90 days, else its kind's (a
+  night's start or end for its two ends), read when the clock opens (`voceBand`, never with the page); the day's start
+  in Profilo: the share of his nights asleep at each hour. A press on the time that moves drags; one that does not
+  types. Today: built 13 Dec (kit `ClockPicker`, `core/day/hours.ts`).
+
 ## Still to draw
 - The mark on the gym's serie (a sessione made for it, with its slice); a tile's «cos'è» where a tap
   now changes (the gym: W-131's study).
 
 ## To write after his pick (steps 4b, 4c)
-- R10 the clock (VIS-86, VIS-60) and the hours model (model.md).
+- The hours model (model.md, step 4c): the advised band beside his own.

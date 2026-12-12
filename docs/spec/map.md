@@ -39,7 +39,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ### app · other (2)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `app/(app)/kit/clock-sample.tsx` | 21 | ClockPicker, Field | — | 1 |
+| `app/(app)/kit/clock-sample.tsx` | 28 | ClockPicker, Field | — | 1 |
 | `app/(app)/oggi/day-page.tsx` | 785 | AreaFilter, Box, DateNav, DayCard, PageSwipe, PartsBand | 1 form | 2 |
 
 ### features/account (5)
@@ -47,7 +47,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 |---|---|---|---|---|
 | `features/account/AuthForm.tsx` | 77 | — | 2 input, 1 form | 2 |
 | `features/account/FromV1.tsx` | 134 | — | 1 input | 1 |
-| `features/account/SettingsForm.tsx` | 213 | Field | 1 form | 1 |
+| `features/account/SettingsForm.tsx` | 225 | Field | 1 form | 1 |
 | `features/account/ThemePicker.tsx` | 56 | Field | — | 1 |
 | `features/account/TrackerForm.tsx` | 152 | Field, FormError | 4 input, 1 select, 1 form | 5 |
 

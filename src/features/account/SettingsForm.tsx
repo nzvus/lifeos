@@ -127,16 +127,27 @@ export function RackForm(p: FormProps) {
   );
 }
 
-export function SettingsForm(p: FormProps) {
-  return <Saved {...p} fields={(v, e) => <SettingsFields v={v} e={e} />} />;
+/** `boundaryBand`: the share of his nights asleep at each hour, on the day's start clock (Q-493 C3). */
+export function SettingsForm({
+  boundaryBand,
+  ...p
+}: FormProps & { boundaryBand?: number[] | null }) {
+  return (
+    <Saved
+      {...p}
+      fields={(v, e) => <SettingsFields v={v} e={e} band={boundaryBand ?? undefined} />}
+    />
+  );
 }
 
 function SettingsFields({
   v,
   e,
+  band,
 }: {
   v: Record<string, string>;
   e: Record<string, string>;
+  band?: number[] | undefined;
 }) {
   return (
     <>
@@ -181,6 +192,7 @@ function SettingsFields({
         name="boundary"
         label="La giornata inizia alle"
         type="time"
+        band={band}
         defaultValue={v["boundary"] ?? ""}
         error={e["boundary"]}
         help="Uno spuntino all’1:30 conta per il giorno prima se la giornata inizia alle 4:00."
