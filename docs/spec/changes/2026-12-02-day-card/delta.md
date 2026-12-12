@@ -45,6 +45,8 @@
 
 - **VIS-75** (visual.md) the day's card «the sky and the weather's clouds behind the whole card» → the card stands on the app's box ground, no sky and no clouds behind; the sky's colours stay only as the weather tile's tint. **VIS-70** for this card, «the hours open at rest» → the card's first row is the verdict (the voto's number, the day's balance on its consumo as the large number over a small scale of the goal's zones with the plan's target, the weather small); the hours are shut to their head until their «stima» tile is tapped; a ring's range is read in its bar once picked; a micro in order is dimmed; the facts stand two by two at rest. [his W-99, 4 Dec: «conformarci e uniformarci allo stile generale dell'app… non viene denotato bene né il voto né il deficit»; W-142, 5 Dec: «un po' troppo grossa»; Q-479 (b), his «yc» 12 Dec, over Q-240 (a)]
 
+- **VIS-75** (visual.md) the weather grown «into the weather's own levels (the existing weather card)» → grown, the weather has no head and no levels of its own: under its tile, every fact is a tile — the day's range with the hour on it; humidity, daylight, the city; the hours' curve; the air on its scale; the sun's arc. [his W-98, 4 Dec: «non dovrebbe permettermi di aprirlo solo tramite i puntini»; his 12 Dec: «diventa ridondante metterne due… vanno uniformate»]
+
 ## ADDED (IDs given at the archive)
 
 - **The micros' skyline** (VIS-50's micros, his Q-236 (a) and Q-249 (a), 2 Dec: «mi piacciono di

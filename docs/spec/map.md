@@ -137,7 +137,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `features/day/DayClose.tsx` | 0 | 0 | 0 | 0 | 4 | 0 |
 | `features/training/FinishSheet.tsx` | 0 | 0 | 0 | 0 | 4 | 1 |
 | `features/day/DayPlanBar.tsx` | 0 | 0 | 0 | 0 | 2 | 3 |
-| `features/day/WeatherCard.tsx` | 0 | 0 | 0 | 0 | 2 | 2 |
 | `app/(app)/[area]/[type]/[id]/log-recipe.tsx` | 0 | 0 | 0 | 0 | 1 | 0 |
 | `app/(app)/kit/listhead-sample.tsx` | 0 | 0 | 0 | 0 | 1 | 0 |
 | `features/account/SignOut.tsx` | 0 | 0 | 0 | 0 | 1 | 0 |
@@ -149,6 +148,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `features/plan/ThisTime.tsx` | 0 | 0 | 0 | 0 | 1 | 0 |
 | `features/training/StartButton.tsx` | 0 | 0 | 0 | 0 | 1 | 0 |
 | `features/day/EntryRow.tsx` | 0 | 0 | 0 | 0 | 0 | 1 |
+| `features/day/WeatherCard.tsx` | 0 | 0 | 0 | 0 | 0 | 2 |
 
 ## 4. The kit's pieces and who uses them
 | piece | used by (files) | where |
