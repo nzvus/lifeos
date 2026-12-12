@@ -14,6 +14,17 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
 
+- **Q-480** *(12 Dec; session 6, day-card proposal §21; W-142 (1)(2), W-143 (2) — a look on one piece, the micros' row, rule 1. **Rests on:** `nutrients.ts` `presentDay` opened (the micros read only the fatto, the macros already eaten + previsto); a day still going seeded locally from your 9 Dec — at noon 2 of 11 micros «coperti» now, 9 of 11 with the previsti; the card measured 476 → 512 px with the legend at 360, nothing spilling at 320. Photos: `~/Projects/LIFEOS/review/2026-12-12/card/round2/index.html`.)* The micros with the previsto, and a limit that reads as a limit. In every option the fill is the fatto, the hatch the previsto, sale and caffeina first.
+    (a) **recommended** — A «il tetto»: a limit's line is solid, the track over it hatched red; with the legend as the card's last row.
+    (b) A, without the legend (the card stays 476 px; the hatch is already the rings' and the bars').
+    (c) B «dall'alto»: a limit hangs from the top down to its line; with the legend.
+    (d) another look you name.
+- **Q-481** *(12 Dec; session 6, day-card proposal §21; W-142 (5) «la barra di sopra… va modificata completamente» — a look, rule 1. **Rests on:** `PartsBand.tsx` opened (today the two energy bars on the old sky, 69 px; the pasto in view lit); each option measured at 360 and 320, nothing spilling. Photos: the same page.)* The band at the top while you scroll. In every option the app's ground, no sky.
+    (a) **recommended** — C «una riga», 41 px: the voto, then the eaten bar with its balance at the end, the pasto in view lit.
+    (b) B «verdetto + mangiato», 69 px: the voto and the balance on its scale, and under them the eaten bar with the pasto in view lit.
+    (c) A «il verdetto», 41 px: the voto and the balance on its scale, no bar.
+    (d) another look you name.
+
 ## Ready, in order
 
 **The macro sessions** (his 4 Dec, W-75: «macro sessioni che riguardano tanti piccoli cambiamenti ma su zone comuni»; rewritten whole by each `/triage tutto`, last 10 Dec). One row = one zone = one change when it starts. The numbers are the zones' names and never change; **«Order now»** is the order of work. It keeps his orders: the gym first (his 5 Dec night, W-149: «prima voglio passare alla palestra… vanno assolutamente aggiustate»), W-149's defects after it («penso dopo a questa roba»), the cleanup's table before more of its slices (his 5 Dec evening, W-122), the Piano after sessions 6–8 (Q-136 (a)). **Moved by this sweep, each with its reason:** session 3 was closed on 4 Dec and is open again as round 2, third — his inbox of 6 Dec holds two defects of pieces built this week and takes away a row built on 5 Dec; the day's card (6) falls behind the edit engine (12), the cleanup (8) and the dock (4), because all three are begun and he answered their questions on 5 Dec, while the card's study has not started. **The 10 Dec sweep moved nothing:** his 7–9 Dec inbox adds items to sessions 3, 4, 6, 7, 8, 11, 12 and 13 in the order already given; one move asked and taken by his «yc» the same day: **Q-424 (a)** — one `/audit` of the 4–5 Dec builds is second in the order, with W-149's and W-153's defects in its run.

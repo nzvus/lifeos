@@ -108,7 +108,12 @@ export function MicroSky({
           style={{ "--goal": 1 / DAY_SCALE } as CSSProperties}
         >
           {bars.map((b) => (
-            <span key={b.key} className="k-msky-col" role="img" aria-label={b.aria}>
+            <span
+              key={b.key}
+              className={"k-msky-col" + (b.limit ? " limit" : "")}
+              role="img"
+              aria-label={b.aria}
+            >
               <span className="k-msky-bar">
                 {factorOf(b.key) && (
                   // what its stati took off: the height as bought, dashed (Q-334 A)
@@ -130,6 +135,13 @@ export function MicroSky({
                 )}
                 {b.mean !== null && (
                   <i className="mean" style={{ "--m": b.mean } as CSSProperties} />
+                )}
+                {/* where the previsti take it, hatched over the fatto (VIS-22, FD-34) */}
+                {b.plan !== null && (
+                  <i
+                    className="pl"
+                    style={{ "--h": b.plan, "--c": b.color } as CSSProperties}
+                  />
                 )}
                 {/* not stored: no fill at all, so it never reads as a 0 (W-171) */}
                 {!b.unknown && (

@@ -47,12 +47,16 @@ export function targetsPart(n: NutrientsData | null, ongoing: boolean): number |
   const micros = mean(
     groups
       .filter((g) => g.name !== COMPOUNDS_GROUP)
-      .flatMap((g) => g.items.flatMap((i) => judge(i.v, i.zones))),
+      .flatMap((g) =>
+        g.items.flatMap((i) => judge(i.v + (ongoing ? (i.planned ?? 0) : 0), i.zones)),
+      ),
   );
   // «Composti» (caffeine, taurine) count on their own, not as micros.
   const others = groups
     .filter((g) => g.name === COMPOUNDS_GROUP)
-    .flatMap((g) => g.items.flatMap((i) => judge(i.v, i.zones)));
+    .flatMap((g) =>
+      g.items.flatMap((i) => judge(i.v + (ongoing ? (i.planned ?? 0) : 0), i.zones)),
+    );
   return mean([
     ...others,
     // A day still going: what was eaten plus what is planned for the rest of it.
