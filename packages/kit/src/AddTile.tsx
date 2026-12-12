@@ -64,7 +64,7 @@ export function AddTile<T extends AddResult>({
   sorts = [],
 }: {
   /**
-   * The sort keys on the band after the type chips (PAT-110: «Adesso», «Uso», «Nome»), the first
+   * The sort keys at the head of the band (PAT-110, Q-290 (a): «Adesso», «Uso», «Nome»), the first
    * on; the results then carry their facts. None: the caller's order.
    */
   sorts?: readonly { key: string; label: string }[];
@@ -72,7 +72,7 @@ export function AddTile<T extends AddResult>({
   results: readonly T[];
   /** The type chips: shown only when more than one type can come. */
   types?: readonly { key: string; label: string }[];
-  /** The band's other filters, after the types (PAT-110: «Disusati», its rows set apart). */
+  /** The band's other filters, last, after the types (PAT-110: «Disusati», its rows set apart). */
   filters?: readonly CollectionChip[];
   /** A result tapped: the caller adds it. */
   onPick: (r: T) => void;

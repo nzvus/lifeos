@@ -3,7 +3,8 @@
  * Collection (PAT-110; his W-59 «tipizzare, astrarre e uniformare tutto», §239 «"ordina per" e la
  * tendina… sulla stessa fascia»): one piece for every list of his things. The head (`ListHead`:
  * the search, «+», the caller's tiles) · **one band** that scrolls sideways and never wraps — the
- * filter chips first, a thin line, then the sort keys, the one on saying its way (↓ ↑, PAT-42) ·
+ * sort keys first, the one on saying its way (↓ ↑, PAT-42), a thin line, then the filter chips
+ * (Q-290 (a): the key on always in view) ·
  * the rows, each the caller's own closed box (PAT-30), 10 then «+10» (PAT-40) · «nothing found» a
  * tile (rule 04). The engine is `collection.ts` (match, filter, order); a place is a preset of it
  * (which chips on, which key first). What he picks (the key, its way, the chips) is the caller's
@@ -170,23 +171,6 @@ export function Collection<T extends CollectionItem>({
           role="group"
           aria-label={WORDS.sortBy}
         >
-          {chips.map((c) => {
-            const on = pick.chips.includes(c.key);
-            return (
-              <button
-                key={"c" + c.key}
-                type="button"
-                className={"k-chip k-hchip" + (on ? " on" : "")}
-                aria-pressed={on}
-                onClick={() => set(pickChip(pick, c, chips))}
-              >
-                {c.label}
-              </button>
-            );
-          })}
-          {chips.length > 0 && keys.length > 0 && (
-            <span className="k-doorsep" aria-hidden="true" />
-          )}
           {keys.map((k) => {
             const on = k.key === pick.sort;
             return (
@@ -202,6 +186,23 @@ export function Collection<T extends CollectionItem>({
               >
                 {k.label}
                 {on ? " " + ARROW[pick.way] : ""}
+              </button>
+            );
+          })}
+          {chips.length > 0 && keys.length > 0 && (
+            <span className="k-doorsep" aria-hidden="true" />
+          )}
+          {chips.map((c) => {
+            const on = pick.chips.includes(c.key);
+            return (
+              <button
+                key={"c" + c.key}
+                type="button"
+                className={"k-chip k-hchip" + (on ? " on" : "")}
+                aria-pressed={on}
+                onClick={() => set(pickChip(pick, c, chips))}
+              >
+                {c.label}
               </button>
             );
           })}

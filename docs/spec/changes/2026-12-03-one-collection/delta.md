@@ -17,8 +17,8 @@
   The dock keeps its own rule (PAT-99): a preferito is not put in it. [W-24, Q-289 (a)]
 - **PAT-110** (patterns.md §4; Z3) **Collection: one piece for every list of his things.** The
   head (`ListHead`: search, «+», a caller's tile) · **one band** of chips that scrolls sideways
-  and never wraps — the filters first, a thin line, then the sort keys, the one on saying its way
-  (↓ ↑) · the rows, each the type's own closed box (PAT-30), 10 then «+10» (PAT-40) · «nothing
+  and never wraps — the sort keys first, the one on saying its way (↓ ↑), a thin line, then the
+  filters (Q-290 (a), his «yc» 3 Dec: the key on always in view) · the rows, each the type's own closed box (PAT-30), 10 then «+10» (PAT-40) · «nothing
   found» a tile (rule 04). A place is a preset of it (which types, which chips on, which key
   first): the Elenco «Uso», the add on Oggi and a pasto's righe «Adesso», the composers and the
   gym's add «Uso», kin rows and «Unisci» «Nome». WHEN he picks a sort or a chip THEN it is kept

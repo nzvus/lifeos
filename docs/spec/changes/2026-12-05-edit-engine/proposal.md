@@ -761,3 +761,44 @@ voto, strip or group drawing (the drawing copied a live row's; the archived are 
 name and the two keys only, where the drawing kept a live box's contents above them — Q-474.
 
 **Q-474** (12 Dec; Q-465 (D1)'s open box): **an archived thing, open: what does it show?** See the backlog. **Answered 12 Dec:** Q-474 (a) — his «yc»: as built, nothing to add.
+
+
+## W-145, the sort keys' round (12 Dec; `LIFEOS/review/2026-12-12/sort/`: `probe.mjs`, `A.css`, `B.css`, `C.css`, `measures-*.txt`, `sheet-360.png`, `sheet-320.png`, `index.html`)
+
+His words (W-145, 5 Dec night): «poi le tile di ordinamento sono quasi sempre troppo grosse.» The lines it rests on:
+PAT-42 «the keys are one band of tiles, no label tile, one row that scrolls sideways, never wraps»; VIS-105 «controls
+drawn 40 … and 32 (a pill, a chip, a door) with 14 px words … every one touched over 44»; PRD-30 «a new piece copies
+the look of the pieces he approved»; Q-411 (A) the riga's rows at one height, 28 px; W-40 the marche row «più sottili».
+
+**The count.** One band for every list: `.k-sortband` in kit `Collection` (the Elenco's lists, `ShelfList`,
+`RouteShelf`, the add's `AddTile`), `SortChips` (the gallery) and `ChoiceList` (a riga's marca choice). Measured today:
+every key 32 px, 14 px words, 8 px apart, 12 px above and below the band. Cibo: 8 keys and «Disusati», 5 in view at 360,
+4 at 320; Corpo: 4, all in view; the add: 7 type chips, «Disusati», then «Adesso · Uso · Nome» — 3 of 10 in view, no
+sort key.
+
+**Three looks, each 28 px with 12 px words** (VIS-105 would gain a third control height, so the one already approved
+for a row under a riga is the one used): A «Sottile» framed as today, 4 px apart; B «Segmenti» the keys joined;
+C «Quieto» no frame when off. Each: 6 of Cibo's keys in view at 360, 5 at 320; band 28 px. Pick A — the only one
+that copies an approved look; C drops the tiles' frames (VIS-111), B is a shape he has not seen. **Q-489**, in the
+backlog. Next, after it: the add's order (no sort key in view).
+
+**His answer (12 Dec, chat; verbatim, whole):** «yc, ricordati che vengono usate anche altrove» — Q-489 (A). Read as
+(Claude): A on every place the band is drawn, not only the two photographed. **Built 12 Dec** (`kit.css` `.k-sortband`,
+one rule for its three pieces; the band's own 2 px padding dropped too, so `SortChips` alone is 28 px, not 32):
+`probe.mjs built` pixel-equal to `A-*.png` on the Elenco (Cibo, Corpo) and the add at 360 and 320 (0 pixels off);
+`other.mjs` — the gallery's four bands (`#cerca`, `#aggiungi-tile`, `#collezione` ×2) 28 px, keys 28, words 12.
+Not opened: a pasto's add of righe (`LineAdd`, the same `Collection`). A riga's marca choice draws no keys (`ChoiceList`
+in row mode). The area chips and the Elenco's shelves are not this band (PAT-95, navigation): unchanged.
+**Critic pass (320):** (1) 12 px words on keys 28 high — the size of the marche row's meta (W-40), read at 320: fixed,
+nothing cut; (2) the band's 44 px finger strip reaches 8 px past each key, inside the 12 px gaps: no overlap with the
+search field or the first row; (3) a key's text no longer matches the shelf chips above it (14 px) — named in the
+delta: the shelves are navigation, a different piece; (4) the add still hides its sort keys at the end — the next
+question; (5) not seen on his phone.
+
+**The add's order (12 Dec night, his «yc go on»): already decided, never built.** Q-290 (a), his «yc» 3 Dec
+(one-collection proposal §11): «the sort keys first on the band, a thin line, then the filter chips — the key on
+is always seen». The kit drew the filters first since. Built in kit `Collection` (one band, every place):
+`probe.mjs keys` at 360 — the add «Adesso ↓ · Uso · Nome», the line, then the types (Ingredienti, Assunzioni in
+view); Corpo all in view; **Cibo's «Disusati» now past the edge at 360 and 320** (after 7 keys) — the cost Q-290 (a)
+took (food-data proposal: «the one he will use least»). The two deltas that still said «filters first» fixed.
+Undo: `git revert` the commit.

@@ -6757,6 +6757,24 @@ html {
   min-height: 0;
   padding-block: 0;
 }
+/* Q-489 (A) «Sottile» (his W-145 «le tile di ordinamento sono quasi sempre troppo grosse», «yc,
+   ricordati che vengono usate anche altrove»): every band of sort keys and the filters beside them
+   — the Elenco, the add, a riga's choice — at the riga rows' one height (28, Q-411 A), words 12,
+   4 apart; still framed tiles, still touched over 44 (the strip, PRD-12) */
+.k-sortband {
+  gap: var(--sp-1);
+  min-height: 0;
+  padding-block: 0;
+}
+.k-sortband > .k-chip {
+  height: 28px;
+  min-height: 28px;
+  padding-inline: 10px;
+  font-size: var(--fs-b3);
+}
+.k-sortband > .k-doorsep {
+  margin-block: 6px;
+}
 .k-box.bands .k-zones > .k-bars:empty {
   display: none;
 }
