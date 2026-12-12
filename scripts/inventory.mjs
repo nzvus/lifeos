@@ -3,7 +3,8 @@
 // row, marked by five techniques, so «half the code, same behaviour» is measured at each slice:
 //  (a) the import graph — who imports it (kit names resolved through the kit's index);
 //  (c) the allowlist — only Oggi, Come valutiamo and the Elenco are current (rule 12): what
-//      their pages reach is «current»; a page a link on them opens is a «door»; the rest «old»;
+//      their pages reach is «current»; a page a chain of links from them opens is a «door»
+//      (with its fewest taps); a page no chain reaches is «old»;
 //  (d) dead and twin code — no importer, only tests or scripts import it, jscpd's copies;
 //  (e) the old looks — classes a newer one replaced (`k-btn`), counted per file;
 //  plus `scripts/replaced.json`'s pieces. (b), the DOM crawl, is `inventory-crawl.mjs` in the
@@ -252,13 +253,25 @@ const pagesOfLink = (l) => {
   };
   return xs.filter((p) => !xs.some((q) => cmp(key(q), key(p)) < 0));
 };
+// Doors at any depth (12 Dec: a page two taps away is still reached): the links of the current
+// code open pages at 1 tap, theirs at 2, and so on; each door keeps its fewest taps.
 const doorOf = new Map();
-for (const { f, l } of linksIn(current))
-  for (const p of pagesOfLink(l)) {
-    if (currentPages.includes(p)) continue;
-    if (!doorOf.has(p)) doorOf.set(p, new Set());
-    doorOf.get(p).add(`${rel(f)} → ${l}`);
-  }
+const tapsOf = new Map();
+let wave = current;
+for (let taps = 1; wave.size; taps++) {
+  const next = [];
+  for (const { f, l } of linksIn(wave))
+    for (const p of pagesOfLink(l)) {
+      if (currentPages.includes(p)) continue;
+      if (!doorOf.has(p)) doorOf.set(p, new Set());
+      if (!tapsOf.has(p)) {
+        tapsOf.set(p, taps);
+        next.push(p);
+      }
+      if (tapsOf.get(p) === taps) doorOf.get(p).add(`${rel(f)} → ${l}`);
+    }
+  wave = new Set([...closure(next)].filter((f) => !current.has(f)));
+}
 const doorPages = [...doorOf.keys()];
 const behindDoor = closure(doorPages);
 const oldPages = pageFiles.filter((p) => !currentPages.includes(p) && !doorOf.has(p));
@@ -344,6 +357,7 @@ const rows = code.map((f) => {
     status: statusOf(f),
     route: page || f.endsWith("route.ts") ? routeOf(f) : null,
     doors: page && doorOf.has(f) ? [...doorOf.get(f)] : [],
+    taps: tapsOf.get(f) ?? null,
     only: reachOf.has(f) ? onlyBy(f).reduce((a, x) => a + info.get(x).lines, 0) : null,
     importers: im.code,
     tests: im.tests.length,

@@ -252,7 +252,7 @@ A screen is only a composition of these pieces (PRD-18).
 
 ## 4. Lists and search
 - **PAT-40** Every list is `List`: 8 rows, then the rest on one line that names every item («e
-  altri 14: A · C · …», two lines at most) and opens in place (`Condensed`), its state kept per
+  altri 14: A · C · …», two lines at most) and opens in place, its state kept per
   piece (VIS-70); the whole row is the target. Inside a piece the same rule: rows for what matters
   (worst first: a voto's lost points, micros not fine), the rest on one condensed line (a voto's
   «Pieni» and «Non contano», micros «A posto»). A list without names keeps «Mostra altri (n)».
@@ -264,7 +264,8 @@ A screen is only a composition of these pieces (PRD-18).
   next ten to the page, until the list is whole. «Mostra altri (n)», «Mostra meno», the inner
   scrolling box and the list's «e altri n: A · B · …» line go. The rows are already on the page (a
   list reads them in its one request), so a tap asks the server nothing; no cap. Inside a piece
-  the condensed line stays (a voto's «Pieni» and «Non contano», micros «A posto»: `Condensed`).
+  the condensed line stays (a voto's «Pieni» and «Non contano»: `CriteriaTiles`, VIS-43; micros
+  «A posto»: their skyline, Q-236 (a)); the old `Condensed` piece, unused since, deleted 12 Dec (W-122).
   VIS-110's one exception: the list's next rows sit at its end (they continue it, they do not
   act on it; his pick, 21 Nov). The «+10» tile is **as wide as the list** (his W-09, 27 Nov:
   «dovrebbe prendere tutto lo schermo in larghezza»; W-12).

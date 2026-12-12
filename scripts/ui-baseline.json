@@ -20,16 +20,6 @@
       "edges": 27,
       "siblings": 0
     },
-    "/aggiungi/attivita": {
-      "overflow": 0,
-      "targets": 12,
-      "small": 0,
-      "primary": 1,
-      "longLists": 0,
-      "offScale": 0,
-      "edges": 5,
-      "siblings": 0
-    },
     "/oggi/piano": {
       "overflow": 0,
       "targets": 81,

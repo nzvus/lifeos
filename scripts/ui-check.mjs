@@ -39,7 +39,6 @@ const PASSWORD = process.env.UI_CHECK_PASSWORD ?? "preview-password-123";
 const PAGES = [
   "/oggi",
   "/aggiungi/pasto",
-  "/aggiungi/attivita",
   "/oggi/piano",
   "/oggi/andamento",
   "/cibo/elenco",
