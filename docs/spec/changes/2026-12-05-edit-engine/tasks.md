@@ -71,6 +71,8 @@
    Places: (a) every micro amount he can change (`MicroSky` in a cibo's box; 16 on Carote); not drawn: a lit stato's factor, the dock's count (W-123), the sonno's times (tasks 5), Andamento's chart head (rule 12); (b) the proposal's critic pass; (c) nothing leaves his screen.
    Slice 26 built 13 Dec: a micro's amount is a cell (Q-490 (A)) — kit `MicroSky` (the row `.k-editable`, its `MisuraNumber`s `tap`), `kit.css` `.k-msky-row.k-editable`.
    Places: (a) every micro row he can change in a cibo's box (16 on Carote; a micro with no key, none); a pasto's micros stay only shown; (b) against `misnum/drawn/A-*.png`: 0 pixels off at 360 and 320, at rest and typed; taps seen on Carote; the gallery's micros are not editable, no kit photo changed; (c) nothing leaves his screen.
+   A number in a line, round 2 drawn 13 Dec (proposal «A number in a line, round 2»): the dock's count, two looks — Q-491 due.
+   Places: (a) the dock's count chip (`Dock` `Chip` with `whole`: the passi; the only one today); not drawn: the sonno's times (tasks 5, W-133), `Stepper`; (b) the proposal's critic pass; (c) nothing leaves his screen.
    Next slices: W-131's two questions (when a tile shuts; the kit's colours in its words), one each; the archive's door; the sort keys' size (W-145, its own round); R8 «↺»; the other pieces; a name (+2 px); R7 one toast.
 - [x] 17. A «cos'è» tile goes at a tap outside it (Q-472 (b), PAT-51): kit `shut-outside.ts` (`useShutOutside`, a click
   outside the tile and the row of its keys), wired in `InfoTile`/`AboutTile` and their six callers (FactRow,

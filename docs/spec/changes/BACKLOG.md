@@ -14,6 +14,8 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
 
+- **Q-491** *(13 Dec; session 12, change `2026-12-05-edit-engine` «A number in a line, round 2»; PAT-13 R4, R6, Q-391 (B), Q-490 (A), Q-476 (a), PRD-30 — rule 1, a look of a pattern; your W-126 «la linea tratteggiata sotto… è orribile… rompe tutti i design», W-123; the page: `LIFEOS/review/2026-12-13/dockn/index.html`)* **On Oggi, how does the dock's step count say «you can change me», without the dashed line?** Today «4.704» in the passi chip is underlined with dashes; a tap on it already types it (W-123), «+500» beside it adds. (A) «Il chip» — the fact tiles' small corner at the whole chip's top right; typed, the chip's edge 2 px · (B) **Claude's pick:** «Il numero» — the corner on the number's own half, by the hairline that parts it from «+500»; typed, the edge only round the number. In both: no dashed line, the chip's green focus outline goes while typed (the edge says it). **Rests on:** `draw.mjs` on the local copy's Oggi at 360 and 320, each look as CSS over the real chip (`looks.css`, nothing built): today and A 131 × 32 px, B 126 × 32 (the number's half takes the 8 px gap as its own padding); the count found by round 1's `oggi.mjs` (the dock's count and the sonno's two times are the last dashed numbers on Oggi). A puts the corner over «+500», which is not typed; B marks the one target that is. Reply «Q-491 A» or «B»; «yc» takes B. Undo: the other letter; only CSS (`kit.css`, `.k-dockchip.count`).
+
 
 ## Ready, in order
 

@@ -830,3 +830,24 @@ number in the same row — in A and B one corner says both, in C each its cell; 
 factor on a tap. Measured: 0 pixels off the drawn A (`misnum/drawn/`, `tap.mjs` for the gestures).
 **Decided by Claude (cheap, undo: drop `tap` on the factor's `MisuraNumber`):** a lit stato's factor is typed by a tap too,
 one gesture for every number in the row.
+
+## A number in a line, round 2: the dock's count (13 Dec; `LIFEOS/review/2026-12-13/dockn/`: `probe.mjs`, `looks.css`, `draw.mjs`, `ring.mjs`, `sheet-360.png`, `sheet-320.png`, `index.html`)
+
+Open step (a look changes on a pattern; tasks 7's «not moved», the next after slice 26). **Read:** round 1 above; kit `Dock`
+(`Chip`, the count's `MisuraNumber` with `tap` since Q-476 (a)), kit.css `.k-dockchip.count`, `.k-editable`; BACKLOG W-123, W-126,
+W-156, Q-476. **Lines it rests on:** W-126 «la linea tratteggiata sotto… è orribile»; R4 «one mark for "you can change this"»;
+Q-391 (B) the corner top right, the tile's edge 2 px while typed; W-123 «se tocco troppo non mi fa modificare» → Q-476 (a) two
+visible targets, the count typed by a tap, the step added.
+**The count** (round 1's `oggi.mjs`): on Oggi three dashed numbers left — the dock's count and the sonno's two times (the clock,
+W-133, its own study). This round is the count; the gesture is already a tap, only the look is open.
+**Drawn** (CSS over the real chip; the passi chip, 4.704): A «Il chip» — the corner at the chip's top right; typed, the chip's
+2 px edge · B «Il numero» — the number's half (up to the hairline) is the cell: the corner at its top right, by the hairline;
+typed, the edge round the number only. Both: no dash; the chip's 2 px green focus outline (`ring.mjs`: the chip's own
+`outline` while its field has the focus) goes while typed, as slice 23 did for a ring.
+**Measured** (360 and 320, the same): today and A 131 × 32, B 126 × 32 (the 8 px gap becomes the number's padding); the step
+49 × 30 in all.
+**Critic pass:** (1) A's corner falls over «+500», a key that adds, not a value typed (R4 says what the tile does — here half of
+it lies); (2) B's cell is the number alone, the glyph stays outside it, so its typed edge starts mid-chip, square on the
+hairline's side; (3) B narrows the chip 5 px — at 360 the strip shows the same chips whole; (4) the water chips have no count,
+untouched. **Q-491**, pick B.
+
