@@ -142,13 +142,13 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `features/account/SignOut.tsx` | 0 | 0 | 0 | 0 | 1 | 0 |
 | `features/day/OpenBox.tsx` | 0 | 0 | 0 | 0 | 1 | 0 |
 | `features/day/Timeline.tsx` | 0 | 0 | 0 | 0 | 1 | 0 |
+| `features/day/WeatherCard.tsx` | 0 | 0 | 0 | 0 | 1 | 2 |
 | `features/library/MakeInPlace.tsx` | 0 | 0 | 0 | 0 | 1 | 0 |
 | `features/library/PantryActions.tsx` | 0 | 0 | 0 | 0 | 1 | 0 |
 | `features/plan/CycleComposer.tsx` | 0 | 0 | 0 | 0 | 1 | 0 |
 | `features/plan/ThisTime.tsx` | 0 | 0 | 0 | 0 | 1 | 0 |
 | `features/training/StartButton.tsx` | 0 | 0 | 0 | 0 | 1 | 0 |
 | `features/day/EntryRow.tsx` | 0 | 0 | 0 | 0 | 0 | 1 |
-| `features/day/WeatherCard.tsx` | 0 | 0 | 0 | 0 | 0 | 2 |
 
 ## 4. The kit's pieces and who uses them
 | piece | used by (files) | where |
