@@ -223,6 +223,25 @@ describe("MicroSky: the micros' skyline in every card (VIS-50; Q-236 (a), Q-249 
   });
 });
 
+describe("MicroSky: a micro he can change (Q-490 (A), PAT-13 R4, R6)", () => {
+  it("on a cibo each row whose amount he can change is a .k-editable tile, a tap types it", () => {
+    const html = renderToStaticMarkup(
+      <MicroSky micros={micros} reading="food" open save={() => Promise.resolve(null)} />,
+    );
+    const rows = html.split('<span class="k-msky-row').slice(1);
+    // Folati and Ferro are typed; Iodio has no key (nothing to save): no corner
+    expect(rows.filter((r) => r.startsWith(" k-editable")).length).toBe(2);
+    expect(rows.filter((r) => r.includes("k-misnum")).length).toBe(2);
+    expect(html).toContain('class="k-misnum k-tap"');
+    expect(html).not.toContain("k-misnum k-hold");
+  });
+  it("only shown (no save): no corner, no field", () => {
+    const html = renderToStaticMarkup(<MicroSky micros={micros} reading="food" open />);
+    expect(html).not.toContain("k-editable");
+    expect(html).not.toContain("k-misnum");
+  });
+});
+
 describe("MacroRings: a limit's week mean on its arc (FD-36, Q-254 (a))", () => {
   it("a tick across the red arc, said in the ring's label", () => {
     const h = renderToStaticMarkup(

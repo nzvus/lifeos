@@ -216,8 +216,8 @@ describe("A cibo's micros and kinds in depth (PAT-13, his §224): each origin, e
       <MicroSky micros={cibo.micros} reading="food" open save={async () => null} />,
     );
     expect(editable).toContain('aria-label="Vitamina D: Modifica"');
-    // a long press edits it (his §241 (e)): a button that holds, no field until then
-    expect(editable).toMatch(/class="k-misnum k-hold"/);
+    // a tap types it (Q-490 (A); a long press before, his §241 (e)): a button, no field until then
+    expect(editable).toMatch(/class="k-misnum k-tap"/); // a tap types it (Q-490 (A))
     expect(editable).not.toContain("k-misin");
   });
 

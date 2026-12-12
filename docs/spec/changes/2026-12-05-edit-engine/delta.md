@@ -174,6 +174,12 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   every place (`.k-sortband`: kit `Collection` — the Elenco's lists, the add on Oggi, a pasto's add of righe —,
   `SortChips`, `ChoiceList`). Changes VIS-105's «32 (a pill, a chip, a door)» for these keys only; the area chips
   (PAT-95) and the Elenco's shelves are navigation, not this band, and stay 32. Today: built 12 Dec (`kit.css`).
+- **PAT-13, change — a micro's amount is a cell** (Q-490 (A) «La cella», his «yc», 13 Dec; his W-126 «la linea
+  tratteggiata sotto… è orribile… rompe tutti i design»): in a cibo's box each micro row whose amount he can change is a
+  `.k-editable` tile — the fact tiles' corner, top right, in the box's colour; no dashed line; a tap on the amount types
+  it (R6; a hold before), a tap on the rest of the row says what it is (Q-304 (a)); typed, the row's own edge 2 px
+  inside, the field with no rim. A lit stato's factor in the same row is typed by a tap too, under the same corner.
+  Today: built 13 Dec (kit `MicroSky`, `kit.css` `.k-msky-row.k-editable`).
 
 ## Still to draw
 - The mark on the gym's serie (a sessione made for it, with its slice); a tile's «cos'è» where a tap

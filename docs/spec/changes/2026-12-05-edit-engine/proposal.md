@@ -802,3 +802,31 @@ is always seen». The kit drew the filters first since. Built in kit `Collection
 view); Corpo all in view; **Cibo's «Disusati» now past the edge at 360 and 320** (after 7 keys) — the cost Q-290 (a)
 took (food-data proposal: «the one he will use least»). The two deltas that still said «filters first» fixed.
 Undo: `git revert` the commit.
+
+## A number in a line, round 1 (13 Dec; `LIFEOS/review/2026-12-13/misnum/`: `count.mjs`, `oggi.mjs`, `looks.css`, `draw.mjs`, `sheet.py`, `sheet-360.png`, `sheet-320.png`, `index.html`)
+
+Open step (a look changes on a pattern; tasks 7's «not moved»). **Read:** this proposal's R4 and «The mark at rest»; kit.css
+the marks' note (Q-462 (A)) and `.k-editable` (Q-391 (B)); kit `MisuraNumber`, `MicroSky`; BACKLOG W-126, W-149, W-165, R-311.
+**Lines it rests on:** W-126 «la linea tratteggiata sotto… è orribile… rompe tutti i design»; R4 «one mark for "you can
+change this"»; Q-391 (B) «a tile he can change carries a small corner in its own colour, top right… while it is changed the
+tile's own edge is drawn 2 px inside»; Q-462 (A) «a row where every tile opens carries the mark once, on its first tile»;
+Q-304 (a) a micro's name, tapped, says what it is.
+**The count** (the local copy, every box open, `.k-misnum` outside a `.k-editable` tile): a cibo's box — 16, every micro's
+amount (Carote; a factor too when a stato is lit on its own box); Oggi — 3: the dock's count (W-123, its own study) and the
+sonno's two times (the clock, tasks 5, W-133); Andamento's chart head (an old page, rule 12). So this round is the micros.
+**Drawn** (CSS over the real markup, nothing built), each with no dashed line and the field with no rim:
+A «La cella» — every row he can change carries the fact tiles' corner; typed, the row's 2 px edge · B «Una volta» — the corner
+once, on the grid's first row · C «Il numero in cella» — the amount alone a small darker tile with the corner. Gesture in all
+three: a tap on the amount opens its field (R6; today a hold), a tap elsewhere on the row says what it is (Q-304 (a), kept).
+**Measured** (360 and 320): the grid 236 → 228 px (the dash took 1 px a row), the same typed or not; C's amount cell 39 × 22.
+**Critic pass:** (1) A puts 16 corners in one grid — the same as a row of fact tiles, one each; B saves them but the other 15
+rows say nothing (W-149 «va intuito anche solo al vederle»); (2) C is a new shape (a tile in a row of tiles), PRD-30;
+(3) the amount's target is its own 44 px, not the whole row (the row's tap is the «cos'è»); (4) a lit stato's factor is a second
+number in the same row — in A and B one corner says both, in C each its cell; not drawn (no lit stato on the copy);
+(5) R-311, a micro not stored, typed from «—»: not in this round. **Q-490**, pick A (it copies the approved fact tile).
+
+**Answered 13 Dec:** Q-490 (A) — his «yc». **Built 13 Dec** (tasks, slice 26): the drawn CSS moved into `kit.css` under
+`.k-msky-row.k-editable` (the one corner rule, `.k-editable::before`), `MicroSky` marks the row and opens the amount and the
+factor on a tap. Measured: 0 pixels off the drawn A (`misnum/drawn/`, `tap.mjs` for the gestures).
+**Decided by Claude (cheap, undo: drop `tap` on the factor's `MisuraNumber`):** a lit stato's factor is typed by a tap too,
+one gesture for every number in the row.
