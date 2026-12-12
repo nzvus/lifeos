@@ -219,3 +219,23 @@ export function spendStrip(d: EnergyData, g: EnergyGeo): Stretch[] {
     { from: hi, to: 100, bg: "var(--muted)" },
   ];
 }
+
+/** The balance tile's small scale (W-99, Q-479 (b)): «Mangiato»'s zones on a window around the
+ * consumo — 1.100 kcal under it (more when the goal's range is deeper) to 400 over — with the
+ * day's own mark and the plan's target. Null with no consumo: there is no balance to say. */
+export function balanceScale(
+  d: EnergyData,
+  g: EnergyGeo,
+): { parts: { w: number; bg: string }[]; me: number; plan: number | null } | null {
+  if (!d.spend) return null;
+  const a = d.spend.end - Math.max(1100, (d.range?.[1] ?? 0) + 200);
+  const b = d.spend.end + 400;
+  const X = (kcal: number) => Math.max(0, Math.min(100, ((kcal - a) / (b - a)) * 100));
+  const parts = eatenStrip(d, g)
+    .map((z) => ({
+      w: X((z.to / 100) * g.top) - X((z.from / 100) * g.top),
+      bg: z.bg,
+    }))
+    .filter((z) => z.w > 0);
+  return { parts, me: X(g.eaten), plan: d.target !== null ? X(d.target) : null };
+}

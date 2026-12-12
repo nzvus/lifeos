@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
+  balanceScale,
   balanceTone,
   eatenParts,
   eatenStrip,
@@ -531,7 +532,7 @@ describe("DayCard: the day's card without levels (VIS-70, VIS-75, PRD-23; W-47 t
         }}
       />,
     );
-  it("round 6's order at rest: head, the bars, the hours open (Q-240 (a)), the rings, the micros' skyline (task 7), the facts; no levels", () => {
+  it("the order at rest: the verdict's head, the bars, the hours shut (Q-479 (b)), the rings, the micros' skyline (task 7), the facts; no levels", () => {
     const h = card({ weather: { sky: "rain", temp: "7°", word: "Pioggia" }, hours: H });
     const at = (s: string) => h.indexOf(s);
     expect(at("k-dc-head")).toBeGreaterThan(-1);
@@ -541,11 +542,32 @@ describe("DayCard: the day's card without levels (VIS-70, VIS-75, PRD-23; W-47 t
     expect(at("k-rings")).toBeGreaterThan(at("k-hours"));
     expect(at("k-msky")).toBeGreaterThan(at("k-rings"));
     expect(at("k-sfacts")).toBeGreaterThan(at("k-msky"));
-    // the hours and their head at rest; the bars' tap switches pasti ↔ macro; no level dots
+    // the bars' tap switches pasti ↔ macro; no level dots
     expect(h).toContain('aria-pressed="false"');
     expect(h).not.toContain("k-lv");
-    // the weather's clouds behind the whole card
-    expect(h).toContain("k-dh-wx rain");
+    // Q-479 (b): no sky behind (W-99); the verdict first — the balance large before the weather;
+    // the hours shut to their head, the «stima» tile their key
+    expect(h).not.toContain("k-dh-wx");
+    expect(h).not.toContain("k-dc-title");
+    expect(at("k-bal")).toBeGreaterThan(at("k-dc-head"));
+    expect(at("k-wxt")).toBeGreaterThan(at("k-bal"));
+    expect(h).toContain('aria-label="Saldo −700 kcal sul consumo"');
+    expect(h).toContain('class="k-hours shut"');
+    expect(h).toContain('aria-label="Le ore: apri"');
+    expect(h).not.toContain("k-hours-grid");
+  });
+  it("the balance's scale (Q-479 (b)): the ruler's zones on a window around the consumo, widths adding to 100, the day's mark and the plan's", () => {
+    const g = energyGeo(E);
+    const s = balanceScale(E, g)!;
+    expect(s.parts.reduce((a, z) => a + z.w, 0)).toBeCloseTo(100, 6);
+    expect(s.parts.map((z) => z.bg)).toContain("var(--heat-good)");
+    // 400 over the consumo is the window's end: the consumo sits where the bad zone starts
+    expect(100 - s.parts.at(-1)!.w).toBeCloseTo(
+      ((E.spend!.end - (E.spend!.end - 1100)) / 1500) * 100,
+      6,
+    );
+    expect(s.me).toBeLessThan(100 - s.parts.at(-1)!.w);
+    expect(balanceScale({ ...E, spend: null }, g)).toBeNull();
   });
   it("a fact with nothing to grow into is a plain tile, not a button", () => {
     const h = card();

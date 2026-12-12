@@ -1,5 +1,10 @@
 "use client";
 /**
+ * Q-479 (b), 12 Dec (W-99, W-142): the app's ground, no sky behind; the first row is the verdict —
+ * the voto's number, the balance on the consumo (`BalanceTile`), the weather small; the hours shut
+ * to their head until tapped (over Q-240 (a)); a ring's range in its bar once picked; the micros
+ * in order dimmed. The lines below are the order under that row.
+ *
  * DayCard — the day's card without levels (W-47 task 4; his round 3 «Togli i layer, semplicemente
  * cosa tocchi si espande, come nelle schede del pasto»; delta VIS-70 for this card). Round 6's
  * order: the head (the day's icon, its title, the weather tile with its sun, VIS-75); the voto;
@@ -11,19 +16,19 @@
  * behind the whole card (VIS-61, VIS-75). Each tap grows in place; nothing opens a page.
  */
 import { useState } from "react";
+import { BalanceTile } from "./BalanceTile";
 import { DayHours, type DayHoursData } from "./DayHours";
 import { EnergyBars } from "./EnergyBars";
 import type { EnergyData } from "./energy";
-import { Glyph } from "./Glyph";
 import { MacroRings } from "./MacroRings";
 import { MicroSky } from "./MicroSky";
 import { MacroColumns } from "./NutrientColumns";
 import { RingBar } from "./RingBar";
 import { SmallFacts, type SmallFactData } from "./SmallFact";
 import { WeatherTile } from "./WeatherTile";
-import { Voto, type CriteriaData } from "./Voto";
+import { NumberTile, Voto, type CriteriaData } from "./Voto";
+import type { DayHeroData } from "./DayHero";
 import { skyStyle } from "./sky";
-import { WeatherSky, type DayHeroData } from "./DayHero";
 import { nutrientsL1, type NutrientsData } from "./nutrient-rows";
 
 export type DayCardData = {
@@ -43,18 +48,35 @@ export function DayCard({ d }: { d: DayCardData }) {
   // the bars tapped: «mangiato» by macro, all four lit (his Q-240 (a)); a ring picked wins
   const [byMacro, setByMacro] = useState(false);
   const macro = pick ?? (byMacro ? "all" : null);
+  const [hoursShut, setHoursShut] = useState(true);
+  // the head's number opens the voto under it: a new key so the voto starts in that state
+  const [voto, setVoto] = useState({ open: false, n: 0 });
   const wx = d.weather;
   return (
-    <div className="k-dh k-dc" style={skyStyle(d.now)}>
-      <WeatherSky sky={wx?.sky} />
+    <div className="k-dh k-dc" role="group" aria-label={d.title} style={skyStyle(d.now)}>
       <div className="k-dc-head">
-        <span className="k-dc-title">
-          <Glyph of={{ fam: "day", kind: "day" }} size="s" />
-          <span>{d.title}</span>
-        </span>
+        {d.score?.value != null && (
+          <button
+            type="button"
+            className="k-dc-voto"
+            aria-expanded={voto.open}
+            aria-label={`voto ${d.score.value} su 100: ${voto.open ? "chiudi" : "apri"} i criteri`}
+            onClick={() => setVoto((v) => ({ open: !v.open, n: v.n + 1 }))}
+          >
+            <NumberTile value={d.score.value} big />
+          </button>
+        )}
+        {d.energy && <BalanceTile d={d.energy} />}
         {wx && <WeatherTile temp={wx.temp} word={wx.word} now={d.now} panel={wx.panel} />}
       </div>
-      {d.score && <Voto data={d.score} />}
+      {d.score && (
+        <Voto
+          key={voto.n}
+          data={d.score}
+          initialOpen={voto.open}
+          onShut={() => setVoto((v) => ({ open: false, n: v.n + 1 }))}
+        />
+      )}
       {d.energy && (
         <button
           type="button"
@@ -71,7 +93,13 @@ export function DayCard({ d }: { d: DayCardData }) {
       {/* the hours open at rest (his Q-240 (a)), their actions at their head */}
       {d.energy && d.hours && (
         <div className="k-dc-hours">
-          <DayHours d={d.hours} e={d.energy} macro={macro} />
+          <DayHours
+            d={d.hours}
+            e={d.energy}
+            macro={macro}
+            shut={hoursShut}
+            onShut={setHoursShut}
+          />
         </div>
       )}
       <MacroRings

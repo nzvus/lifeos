@@ -12505,35 +12505,188 @@ button.k-ring-sq {
   flex-wrap: wrap;
   gap: 4px;
 }
-/* the title takes all the row the weather tile leaves (his 2 Dec: «deve prendere tutto lo spazio
-   che può»; rule 04); wrapped, each fills its own row */
-.k-dc-head > .k-dc-title {
-  flex: 1000 1 auto;
+/* Q-479 (b): the card on the app's ground (W-99: no sky behind; `--sky-*` stay for the weather
+   tile's tint), its first row the verdict — the voto's number, the balance, the weather small */
+.k-dc {
+  background:
+    radial-gradient(
+      120% 80% at 100% 0%,
+      color-mix(in srgb, var(--ink) 18%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--ink) 3%, transparent),
+      transparent 35%
+    ),
+    var(--sheet);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--ink) 13%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--ink) 7%, transparent);
 }
-.k-dc-head > :not(.k-dc-title) {
-  flex: 1 1 auto;
+.k-dc-head {
+  align-items: stretch;
+  min-height: 64px;
+}
+.k-dc-head > .k-wxt-wrap,
+.k-dc-head > .k-wxt {
+  flex: 0 0 76px;
 }
 .k-dc-head > .k-wxt-wrap.open {
   flex-basis: 100%;
 }
-/* the title in its tile, as tall as the weather tile beside it (his Q-246 (a), rule 04) */
-.k-dc-title {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  align-self: stretch;
-  gap: 8px;
-  padding: 0 14px;
-  border-radius: var(--r-control);
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
-  backdrop-filter: blur(6px);
-  color: var(--muted);
+.k-dc-head > .k-wxt-wrap.open > .k-wxt {
+  width: 100%;
 }
-.k-dc-title > span {
+.k-dc-head > .k-wxt,
+.k-dc-head > .k-wxt-wrap:not(.open) > .k-wxt {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  min-height: 64px;
+  padding: 4px;
+}
+/* the weather's word once open: the small tile says sun and degrees (rule 03) */
+.k-dc-head > .k-wxt > span,
+.k-dc-head > .k-wxt-wrap:not(.open) > .k-wxt > span {
+  display: none;
+}
+.k-dc-voto {
+  all: unset;
+  box-sizing: border-box;
+  flex: 0 0 64px;
+  display: flex;
+  cursor: pointer;
+}
+.k-dc-voto:focus-visible {
+  outline: 2px solid var(--ink);
+  border-radius: var(--r-control);
+}
+.k-dc-voto > .k-voto-num.big {
+  width: 64px;
+  height: 64px;
+  box-shadow: inset 0 0 0 2px var(--band);
+}
+.k-dc-voto > .k-voto-num.big > .k-num {
+  font-size: var(--fs-d1);
+}
+/* the voto's own number is in the first row: its strip fills the row, lower */
+.k-dc > .k-voto.shut .k-voto-num {
+  display: none;
+}
+.k-dc > .k-voto.shut .k-voto-strip {
+  flex: 1 1 100%;
+  width: 100%;
+}
+.k-dc > .k-voto.shut,
+.k-dc > .k-voto.shut .k-voto-shut,
+.k-dc > .k-voto.shut .k-voto-strip,
+.k-dc > .k-voto.shut .k-voto-bars {
+  height: 32px;
+}
+.k-bal {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--tile-r);
+  background: var(--tile-bg);
+}
+.k-bal-n {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
   font-family: var(--font-display);
-  font-size: var(--fs-d3);
-  font-weight: 700;
-  color: var(--ink);
+  line-height: 1;
+  white-space: nowrap;
+}
+.k-bal-n > b {
+  font-size: var(--fs-d1);
+}
+.k-bal-n > small {
+  font-size: var(--fs-b4);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.k-bal-scale {
+  position: relative;
+  display: flex;
+  height: 6px;
+}
+.k-bal-scale > i {
+  height: 6px;
+  opacity: 0.55;
+}
+.k-bal-scale > i:first-child {
+  border-radius: 3px 0 0 3px;
+}
+.k-bal-scale > i:last-of-type {
+  border-radius: 0 3px 3px 0;
+}
+.k-bal-scale > .me {
+  position: absolute;
+  top: -3px;
+  width: 4px;
+  height: 12px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--sheet);
+}
+.k-bal-scale > .plan {
+  position: absolute;
+  top: -2px;
+  height: 10px;
+  border-left: 2px dashed var(--ink);
+  opacity: 0.7;
+}
+/* the hours' key: the «stima» tile opens and shuts them */
+.k-hours-key {
+  border: 0;
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.k-hours.shut {
+  display: block;
+}
+/* a ring's range is in its bar once picked: at rest the ring alone */
+.k-dc .k-ring-rg {
+  display: none;
+}
+/* the micros: what is in order steps back, what is not stays lit (W-99 «quelli critici») */
+.k-dc .k-msky-col:has(.fill[style*="heat-good"]) {
+  opacity: 0.38;
+}
+/* the facts two by two: the number and its trend, its words once open */
+.k-dc > .k-sfacts:not(.open) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+.k-dc > .k-sfacts:not(.open) > .k-sfact {
+  min-width: 0;
+  width: auto;
+}
+.k-dc > .k-sfacts:not(.open) > .k-sfact > span:not(.k-glyph):not(.k-sfact-spark) {
+  display: none;
+}
+.k-dc > .k-sfacts:not(.open) > .k-sfact > .k-sfact-spark {
+  margin-left: auto;
+  flex: 0 1 60px;
+  min-width: 0;
+  overflow: hidden;
+}
+.k-dc > .k-sfacts:not(.open) > .k-sfact > b {
+  white-space: nowrap;
 }
 .k-dc-hit {
   display: block;

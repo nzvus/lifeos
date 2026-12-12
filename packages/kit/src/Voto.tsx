@@ -456,7 +456,7 @@ function CompareKey({
   );
 }
 
-function NumberTile({ value, big = false }: { value: number; big?: boolean }) {
+export function NumberTile({ value, big = false }: { value: number; big?: boolean }) {
   const yv = 100 - value;
   const wave = `M0 ${yv} C 7 ${yv - 4}, 13 ${yv - 4}, 20 ${yv} S 33 ${yv + 4}, 40 ${yv}`;
   return (
