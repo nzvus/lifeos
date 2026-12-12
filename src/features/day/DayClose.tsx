@@ -2,9 +2,11 @@
 /**
  * «Chiudi la giornata» (S-T28, the boards' last button on Oggi): the person
  * says whether the food log is whole; E4 trusts a closed day's kcal by it.
- * Closed, it says how and can be reopened.
+ * Closed, it says how and can be reopened. A day closed whole is celebrated once, on its tap
+ * (W-152, Q-488 (f)): the kit's `FestaTile`; «manca qualcosa» stays plain.
  */
 import { useState, useTransition } from "react";
+import { FestaTile } from "@lifeos/kit";
 import type { Closure } from "@/core/day";
 
 const WORDS: Record<Closure, string> = {
@@ -21,19 +23,26 @@ export function DayClose({
 }) {
   const [asking, setAsking] = useState(false);
   const [failed, setFailed] = useState(false);
+  // the tap that closed it whole, in this visit: the party plays once, never on a reload
+  const [party, setParty] = useState(false);
   const [pending, start] = useTransition();
   const send = (state: Closure | null) =>
     start(async () => {
       const ok = await close(state).catch(() => false);
       setFailed(!ok);
       if (ok) setAsking(false);
+      setParty(ok && state === "complete");
     });
 
   if (closed)
     return (
       // outside the rail: one full-width row of tiles (his §333, W-11, W-12; VIS-111)
       <div className="k-fillrow">
-        <span className="k-infotile">Giornata chiusa: {WORDS[closed]}</span>
+        {closed === "complete" ? (
+          <FestaTile go={party}>Giornata chiusa: {WORDS[closed]}</FestaTile>
+        ) : (
+          <span className="k-infotile">Giornata chiusa: {WORDS[closed]}</span>
+        )}
         <button
           type="button"
           className="k-btn act"
