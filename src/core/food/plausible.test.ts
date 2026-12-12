@@ -42,14 +42,10 @@ describe("combinations that cannot be (FD-08, his §227 (2)): saved, marked «da
     expect(why({ kcal: 22, protein: 0.4, carbs: 6.9, fat: 0.2, fibre: 0.3 })).toEqual([]);
   });
 
-  it("a macro's kinds summing past its total", () => {
-    const d = doubts({ ...oats, fibre_insoluble: 8, fibre_betaGlucan: 4 });
-    expect(d).toContainEqual({
-      why: "kinds",
-      fields: ["fibre"],
-      macro: "fibre",
-      sum: 12,
-    });
+  it("a macro's kinds past its total are no doubt: they are shares (W-179, FD-08)", () => {
+    expect(doubts({ ...oats, fibre_insoluble: 8, fibre_betaGlucan: 4 })).toEqual(
+      doubts(oats),
+    );
   });
 
   it("a vitamin or mineral above 10× its upper level per 100 g (the adult upper level)", () => {

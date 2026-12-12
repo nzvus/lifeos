@@ -37,8 +37,8 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
   cannot be is saved and marked **«da controllare»** with its reason, on the values it involves: zuccheri > carboidrati;
   saturi > grassi; proteine + carboidrati + grassi + fibre + sale > 100 g per 100 g; kcal more than 15 % and 15 kcal off
   4·P + 4·C + 9·G + 2·F (when that is ≥ 20 kcal; his data, 24 Nov: basil, lemon juice, capers were 6–10 kcal off); a
-  macro's kinds summing past its total; a vitamin or mineral above 10× its upper level (FD-40's UL) per 100 g. 0,5 g of
-  label rounding is allowed on each sum. NOVA and each value's own maximum stay hard limits (`checkFood`). | his §227
+  a vitamin or mineral above 10× its upper level (FD-40's UL) per 100 g. 0,5 g of
+  label rounding is allowed on each sum. A macro's kinds are no doubt: read as its shares (`macroKinds`; W-179). NOVA and each value's own maximum stay hard limits (`checkFood`). | his §227
   (2), his pick §228 «Save, mark it», 21 Nov; Atwater factors (FAO 2003, fibre 2 kcal/g, Reg. 1169/2011 Annex XIV)
 - **FD-09** Parte edibile: a cibo's or marca's share eaten of what he weighs, % with its source; values stay per 100 g eaten, a line's are × it (never price, NOVA). | Q-232 (a), `archive/2026-12-02-edible`
 - **FD-96** **A riga's stati, «come comprato → come mangiato»** (Q-303 (a), Q-332 (a); Z2; MOD-12, FD-09; round 2: Q-416 (a), Q-448 (a), Q-449 (a), Q-450 (a), Q-454 (a), Q-456 (a)). One per group, in his order: preparazione (FD-09's share) → cottura (lessato, in umido, vapore, forno, padella, fritto, griglia) → conservazione (frigo, freezer) → scaldato. «Lessato» is boiled and drained; «In umido» is cooked in its liquid, the liquid eaten (ragù, porridge, soup, risotto): minerals stay; no stato for the microwave — what decides is the water (with its liquid «In umido», with none «Al vapore»).

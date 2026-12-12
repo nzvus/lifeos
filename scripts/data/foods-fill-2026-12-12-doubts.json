@@ -1,0 +1,20 @@
+{
+  "fill": [],
+  "brands": [],
+  "label": [
+    {
+      "cibo": "Cipolla disidratata in fiocchi",
+      "values": {
+        "carbs": "74.1"
+      },
+      "source": "W-179: USDA SR Legacy 170002 «Onions, dehydrated flakes», carbs 83.3 − fibre 9.2 (EU label)"
+    },
+    {
+      "cibo": "Pistacchi sgusciati",
+      "values": {
+        "carbs": "17.2"
+      },
+      "source": "W-179: USDA SR Legacy 170184 «Nuts, pistachio nuts, raw», carbs 27.5 − fibre 10.3 (EU label)"
+    }
+  ]
+}
