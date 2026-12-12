@@ -50,13 +50,13 @@ const html = (extra: Partial<Parameters<typeof Collection>[0]> = {}) =>
   );
 
 describe("Collection (PAT-110: one piece for every list of his things)", () => {
-  it("head, one band (filters, a thin line, the sort keys), the rows", () => {
+  it("head, one band (the sort keys, a thin line, the filters — Q-290 (a)), the rows", () => {
     const h = html();
     expect(h.indexOf("k-listhead")).toBeLessThan(h.indexOf("k-sortband"));
     expect(h.match(/k-sortband/g)).toHaveLength(1);
     const band = h.slice(h.indexOf("k-sortband"), h.indexOf('role="list"'));
-    expect(band.indexOf("Pasti salvati")).toBeLessThan(band.indexOf("k-doorsep"));
-    expect(band.indexOf("k-doorsep")).toBeLessThan(band.indexOf("Uso"));
+    expect(band.indexOf("Uso")).toBeLessThan(band.indexOf("k-doorsep"));
+    expect(band.indexOf("k-doorsep")).toBeLessThan(band.indexOf("Pasti salvati"));
   });
 
   it("the key on says its way, the preset's first (PAT-42)", () => {

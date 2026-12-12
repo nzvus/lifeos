@@ -794,3 +794,11 @@ nothing cut; (2) the band's 44 px finger strip reaches 8 px past each key, insid
 search field or the first row; (3) a key's text no longer matches the shelf chips above it (14 px) — named in the
 delta: the shelves are navigation, a different piece; (4) the add still hides its sort keys at the end — the next
 question; (5) not seen on his phone.
+
+**The add's order (12 Dec night, his «yc go on»): already decided, never built.** Q-290 (a), his «yc» 3 Dec
+(one-collection proposal §11): «the sort keys first on the band, a thin line, then the filter chips — the key on
+is always seen». The kit drew the filters first since. Built in kit `Collection` (one band, every place):
+`probe.mjs keys` at 360 — the add «Adesso ↓ · Uso · Nome», the line, then the types (Ingredienti, Assunzioni in
+view); Corpo all in view; **Cibo's «Disusati» now past the edge at 360 and 320** (after 7 keys) — the cost Q-290 (a)
+took (food-data proposal: «the one he will use least»). The two deltas that still said «filters first» fixed.
+Undo: `git revert` the commit.

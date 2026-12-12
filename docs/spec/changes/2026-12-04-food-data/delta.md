@@ -11,8 +11,8 @@
   Elenco** [W-78]: an esercizio's use is a done session with a work set of it, a scheda's a
   done session, a percorso's a tragitto; an esercizio of a scheda that is not itself disusata
   is kept, as a pasto's ingredient is.
-- **PAT-110** (patterns.md §4; Z3) the band's filters: «…the filters first, a thin line, then the
-  sort keys…» gains: «A filter can set its rows **apart**: WHEN it is off THEN its rows are out
+- **PAT-110** (patterns.md §4; Z3) the band's filters: «…the sort keys first, a thin line, then the
+  filters…» (Q-290 (a)) gains: «A filter can set its rows **apart**: WHEN it is off THEN its rows are out
   of the list unless the search matches their name; WHEN it is on THEN only they are shown.
   «Disusati» is the one today (MOD-20), drawn last of the filters and only where a list has
   one.» [Q-300 (a)]
