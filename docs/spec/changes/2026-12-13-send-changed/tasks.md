@@ -1,5 +1,8 @@
 # Tasks — 2026-12-13-send-changed
 
+**Order (Q-501 (a), his «yc» 13 Dec):** 1, then **5**, then 2, 3, 4, 6, 7 — the web app stays beside the
+local one (W-187), and 5 is in `core`, for both.
+
 1. [x] Slice 1: held lists (`core/held.ts`, kit `useHeld`, `app/_server/held.ts`) and the first
    two on Oggi: the add's things and a voce's cibi. Tests citing DT-62: `core/held.test.ts`,
    `packages/kit/src/held.test.ts`; docs: ADR-0066, ARCHITECTURE, BACKLOG W-185.
