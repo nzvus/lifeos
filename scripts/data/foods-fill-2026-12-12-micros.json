@@ -1,0 +1,4967 @@
+{
+ "fill": [
+  {
+   "cibo": "Fiocchi di latte proteici",
+   "field": "vitE",
+   "num": "0.01",
+   "source": "USDA SR Legacy 173417 «Cheese, cottage, lowfat, 1% milkfat»"
+  },
+  {
+   "cibo": "Fiocchi di latte proteici",
+   "field": "vitK",
+   "num": "0.1",
+   "source": "USDA SR Legacy 173417 «Cheese, cottage, lowfat, 1% milkfat»"
+  },
+  {
+   "cibo": "Fiocchi di latte proteici",
+   "field": "choline",
+   "num": "17.5",
+   "source": "USDA SR Legacy 173417 «Cheese, cottage, lowfat, 1% milkfat»"
+  },
+  {
+   "cibo": "Fiocchi di latte proteici",
+   "field": "zn",
+   "num": "0.38",
+   "source": "USDA SR Legacy 173417 «Cheese, cottage, lowfat, 1% milkfat»"
+  },
+  {
+   "cibo": "Mozzarella proteica",
+   "field": "vitE",
+   "num": "0.14",
+   "source": "USDA SR Legacy 170847 «Cheese, mozzarella, part skim milk»"
+  },
+  {
+   "cibo": "Mozzarella proteica",
+   "field": "vitK",
+   "num": "1.6",
+   "source": "USDA SR Legacy 170847 «Cheese, mozzarella, part skim milk»"
+  },
+  {
+   "cibo": "Mozzarella proteica",
+   "field": "choline",
+   "num": "15.4",
+   "source": "USDA SR Legacy 170847 «Cheese, mozzarella, part skim milk»"
+  },
+  {
+   "cibo": "Mozzarella proteica",
+   "field": "zn",
+   "num": "2.76",
+   "source": "USDA SR Legacy 170847 «Cheese, mozzarella, part skim milk»"
+  },
+  {
+   "cibo": "Panna fresca",
+   "field": "vitE",
+   "num": "0.92",
+   "source": "USDA SR Legacy 170859 «Cream, fluid, heavy whipping»"
+  },
+  {
+   "cibo": "Panna fresca",
+   "field": "vitK",
+   "num": "3.2",
+   "source": "USDA SR Legacy 170859 «Cream, fluid, heavy whipping»"
+  },
+  {
+   "cibo": "Panna fresca",
+   "field": "choline",
+   "num": "16.8",
+   "source": "USDA SR Legacy 170859 «Cream, fluid, heavy whipping»"
+  },
+  {
+   "cibo": "Panna fresca",
+   "field": "zn",
+   "num": "0.24",
+   "source": "USDA SR Legacy 170859 «Cream, fluid, heavy whipping»"
+  },
+  {
+   "cibo": "Parmigiano Reggiano grattugiato",
+   "field": "vitE",
+   "num": "0.53",
+   "source": "USDA SR Legacy 171247 «Cheese, parmesan, grated»"
+  },
+  {
+   "cibo": "Parmigiano Reggiano grattugiato",
+   "field": "vitK",
+   "num": "1.7",
+   "source": "USDA SR Legacy 171247 «Cheese, parmesan, grated»"
+  },
+  {
+   "cibo": "Parmigiano Reggiano grattugiato",
+   "field": "choline",
+   "num": "14.1",
+   "source": "USDA SR Legacy 171247 «Cheese, parmesan, grated»"
+  },
+  {
+   "cibo": "Parmigiano Reggiano grattugiato",
+   "field": "zn",
+   "num": "4.2",
+   "source": "USDA SR Legacy 171247 «Cheese, parmesan, grated»"
+  },
+  {
+   "cibo": "Skyr bianco",
+   "field": "vitE",
+   "num": "0.01",
+   "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»"
+  },
+  {
+   "cibo": "Skyr bianco",
+   "field": "vitK",
+   "num": "0",
+   "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»"
+  },
+  {
+   "cibo": "Skyr bianco",
+   "field": "choline",
+   "num": "15.1",
+   "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»"
+  },
+  {
+   "cibo": "Skyr bianco",
+   "field": "zn",
+   "num": "0.52",
+   "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»"
+  },
+  {
+   "cibo": "Yogurt greco 0%",
+   "field": "vitE",
+   "num": "0.01",
+   "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»"
+  },
+  {
+   "cibo": "Yogurt greco 0%",
+   "field": "vitK",
+   "num": "0",
+   "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»"
+  },
+  {
+   "cibo": "Yogurt greco 0%",
+   "field": "choline",
+   "num": "15.1",
+   "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»"
+  },
+  {
+   "cibo": "Yogurt greco 0%",
+   "field": "zn",
+   "num": "0.52",
+   "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»"
+  },
+  {
+   "cibo": "Tuorlo d'uovo",
+   "field": "vitE",
+   "num": "2.58",
+   "source": "USDA SR Legacy 172184 «Egg, yolk, raw, fresh»"
+  },
+  {
+   "cibo": "Tuorlo d'uovo",
+   "field": "vitK",
+   "num": "0.7",
+   "source": "USDA SR Legacy 172184 «Egg, yolk, raw, fresh»"
+  },
+  {
+   "cibo": "Tuorlo d'uovo",
+   "field": "choline",
+   "num": "820.2",
+   "source": "USDA SR Legacy 172184 «Egg, yolk, raw, fresh»"
+  },
+  {
+   "cibo": "Tuorlo d'uovo",
+   "field": "zn",
+   "num": "2.3",
+   "source": "USDA SR Legacy 172184 «Egg, yolk, raw, fresh»"
+  },
+  {
+   "cibo": "Merluzzo, filetti surgelati",
+   "field": "vitE",
+   "num": "0.64",
+   "source": "USDA SR Legacy 171955 «Fish, cod, Atlantic, raw»"
+  },
+  {
+   "cibo": "Merluzzo, filetti surgelati",
+   "field": "vitK",
+   "num": "0.1",
+   "source": "USDA SR Legacy 171955 «Fish, cod, Atlantic, raw»"
+  },
+  {
+   "cibo": "Merluzzo, filetti surgelati",
+   "field": "choline",
+   "num": "65.2",
+   "source": "USDA SR Legacy 171955 «Fish, cod, Atlantic, raw»"
+  },
+  {
+   "cibo": "Merluzzo, filetti surgelati",
+   "field": "zn",
+   "num": "0.45",
+   "source": "USDA SR Legacy 171955 «Fish, cod, Atlantic, raw»"
+  },
+  {
+   "cibo": "Tonno al naturale, sgocciolato",
+   "field": "vitE",
+   "num": "0.33",
+   "source": "USDA SR Legacy 173709 «Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program)»"
+  },
+  {
+   "cibo": "Tonno al naturale, sgocciolato",
+   "field": "vitK",
+   "num": "0.2",
+   "source": "USDA SR Legacy 173709 «Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program)»"
+  },
+  {
+   "cibo": "Tonno al naturale, sgocciolato",
+   "field": "choline",
+   "num": "29.3",
+   "source": "USDA SR Legacy 173709 «Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program)»"
+  },
+  {
+   "cibo": "Tonno al naturale, sgocciolato",
+   "field": "zn",
+   "num": "0.69",
+   "source": "USDA SR Legacy 173709 «Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program)»"
+  },
+  {
+   "cibo": "Lamponi surgelati",
+   "field": "vitE",
+   "num": "0.75",
+   "source": "USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened»"
+  },
+  {
+   "cibo": "Lamponi surgelati",
+   "field": "zn",
+   "num": "0.31",
+   "source": "USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened»"
+  },
+  {
+   "cibo": "Melone cantalupo",
+   "field": "vitE",
+   "num": "0.05",
+   "source": "USDA SR Legacy 169092 «Melons, cantaloupe, raw»"
+  },
+  {
+   "cibo": "Melone cantalupo",
+   "field": "vitK",
+   "num": "2.5",
+   "source": "USDA SR Legacy 169092 «Melons, cantaloupe, raw»"
+  },
+  {
+   "cibo": "Melone cantalupo",
+   "field": "choline",
+   "num": "7.6",
+   "source": "USDA SR Legacy 169092 «Melons, cantaloupe, raw»"
+  },
+  {
+   "cibo": "Melone cantalupo",
+   "field": "zn",
+   "num": "0.18",
+   "source": "USDA SR Legacy 169092 «Melons, cantaloupe, raw»"
+  },
+  {
+   "cibo": "Mirtilli surgelati",
+   "field": "vitE",
+   "num": "0.48",
+   "source": "USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)»"
+  },
+  {
+   "cibo": "Mirtilli surgelati",
+   "field": "vitK",
+   "num": "16.4",
+   "source": "USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)»"
+  },
+  {
+   "cibo": "Mirtilli surgelati",
+   "field": "choline",
+   "num": "5.1",
+   "source": "USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)»"
+  },
+  {
+   "cibo": "Mirtilli surgelati",
+   "field": "zn",
+   "num": "0.07",
+   "source": "USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)»"
+  },
+  {
+   "cibo": "Prugne Fresche",
+   "field": "vitE",
+   "num": "0.26",
+   "source": "USDA SR Legacy 169949 «Plums, raw»"
+  },
+  {
+   "cibo": "Prugne Fresche",
+   "field": "vitK",
+   "num": "6.4",
+   "source": "USDA SR Legacy 169949 «Plums, raw»"
+  },
+  {
+   "cibo": "Prugne Fresche",
+   "field": "choline",
+   "num": "1.9",
+   "source": "USDA SR Legacy 169949 «Plums, raw»"
+  },
+  {
+   "cibo": "Prugne Fresche",
+   "field": "zn",
+   "num": "0.1",
+   "source": "USDA SR Legacy 169949 «Plums, raw»"
+  },
+  {
+   "cibo": "Succo di limone",
+   "field": "vitE",
+   "num": "0.15",
+   "source": "USDA SR Legacy 167747 «Lemon juice, raw»"
+  },
+  {
+   "cibo": "Succo di limone",
+   "field": "vitK",
+   "num": "0",
+   "source": "USDA SR Legacy 167747 «Lemon juice, raw»"
+  },
+  {
+   "cibo": "Succo di limone",
+   "field": "choline",
+   "num": "5.1",
+   "source": "USDA SR Legacy 167747 «Lemon juice, raw»"
+  },
+  {
+   "cibo": "Succo di limone",
+   "field": "zn",
+   "num": "0.05",
+   "source": "USDA SR Legacy 167747 «Lemon juice, raw»"
+  },
+  {
+   "cibo": "Gallette di mais",
+   "field": "vitK",
+   "num": "0",
+   "source": "USDA SR Legacy 168857 «Snacks, corn cakes»"
+  },
+  {
+   "cibo": "Gallette di mais",
+   "field": "zn",
+   "num": "2",
+   "source": "USDA SR Legacy 168857 «Snacks, corn cakes»"
+  },
+  {
+   "cibo": "Pane rustico",
+   "field": "vitE",
+   "num": "0.29",
+   "source": "USDA SR Legacy 174913 «Bread, Italian»"
+  },
+  {
+   "cibo": "Pane rustico",
+   "field": "vitK",
+   "num": "3",
+   "source": "USDA SR Legacy 174913 «Bread, Italian»"
+  },
+  {
+   "cibo": "Pane rustico",
+   "field": "choline",
+   "num": "14.6",
+   "source": "USDA SR Legacy 174913 «Bread, Italian»"
+  },
+  {
+   "cibo": "Pane rustico",
+   "field": "zn",
+   "num": "0.79",
+   "source": "USDA SR Legacy 174913 «Bread, Italian»"
+  },
+  {
+   "cibo": "Fiocchi d'avena",
+   "field": "vitE",
+   "num": "0.42",
+   "source": "USDA SR Legacy 173904 «Cereals, oats, regular and quick, not fortified, dry»"
+  },
+  {
+   "cibo": "Fiocchi d'avena",
+   "field": "vitK",
+   "num": "2",
+   "source": "USDA SR Legacy 173904 «Cereals, oats, regular and quick, not fortified, dry»"
+  },
+  {
+   "cibo": "Fiocchi d'avena",
+   "field": "choline",
+   "num": "40.4",
+   "source": "USDA SR Legacy 173904 «Cereals, oats, regular and quick, not fortified, dry»"
+  },
+  {
+   "cibo": "Fiocchi d'avena",
+   "field": "zn",
+   "num": "3.64",
+   "source": "USDA SR Legacy 173904 «Cereals, oats, regular and quick, not fortified, dry»"
+  },
+  {
+   "cibo": "Oats instant",
+   "field": "vitE",
+   "num": "0.42",
+   "source": "USDA SR Legacy 173904 «Cereals, oats, regular and quick, not fortified, dry»"
+  },
+  {
+   "cibo": "Oats instant",
+   "field": "vitK",
+   "num": "2",
+   "source": "USDA SR Legacy 173904 «Cereals, oats, regular and quick, not fortified, dry»"
+  },
+  {
+   "cibo": "Oats instant",
+   "field": "choline",
+   "num": "40.4",
+   "source": "USDA SR Legacy 173904 «Cereals, oats, regular and quick, not fortified, dry»"
+  },
+  {
+   "cibo": "Oats instant",
+   "field": "zn",
+   "num": "3.64",
+   "source": "USDA SR Legacy 173904 «Cereals, oats, regular and quick, not fortified, dry»"
+  },
+  {
+   "cibo": "Basilico fresco",
+   "field": "vitE",
+   "num": "0.8",
+   "source": "USDA SR Legacy 172232 «Basil, fresh»"
+  },
+  {
+   "cibo": "Basilico fresco",
+   "field": "vitK",
+   "num": "414.8",
+   "source": "USDA SR Legacy 172232 «Basil, fresh»"
+  },
+  {
+   "cibo": "Basilico fresco",
+   "field": "choline",
+   "num": "11.4",
+   "source": "USDA SR Legacy 172232 «Basil, fresh»"
+  },
+  {
+   "cibo": "Basilico fresco",
+   "field": "zn",
+   "num": "0.81",
+   "source": "USDA SR Legacy 172232 «Basil, fresh»"
+  },
+  {
+   "cibo": "Cannella",
+   "field": "vitE",
+   "num": "2.32",
+   "source": "USDA SR Legacy 171320 «Spices, cinnamon, ground»"
+  },
+  {
+   "cibo": "Cannella",
+   "field": "vitK",
+   "num": "31.2",
+   "source": "USDA SR Legacy 171320 «Spices, cinnamon, ground»"
+  },
+  {
+   "cibo": "Cannella",
+   "field": "choline",
+   "num": "11",
+   "source": "USDA SR Legacy 171320 «Spices, cinnamon, ground»"
+  },
+  {
+   "cibo": "Cannella",
+   "field": "zn",
+   "num": "1.83",
+   "source": "USDA SR Legacy 171320 «Spices, cinnamon, ground»"
+  },
+  {
+   "cibo": "Cumino",
+   "field": "vitE",
+   "num": "3.33",
+   "source": "USDA SR Legacy 170923 «Spices, cumin seed»"
+  },
+  {
+   "cibo": "Cumino",
+   "field": "vitK",
+   "num": "5.4",
+   "source": "USDA SR Legacy 170923 «Spices, cumin seed»"
+  },
+  {
+   "cibo": "Cumino",
+   "field": "choline",
+   "num": "24.7",
+   "source": "USDA SR Legacy 170923 «Spices, cumin seed»"
+  },
+  {
+   "cibo": "Cumino",
+   "field": "zn",
+   "num": "4.8",
+   "source": "USDA SR Legacy 170923 «Spices, cumin seed»"
+  },
+  {
+   "cibo": "Curcuma",
+   "field": "vitE",
+   "num": "4.43",
+   "source": "USDA SR Legacy 172231 «Spices, turmeric, ground»"
+  },
+  {
+   "cibo": "Curcuma",
+   "field": "vitK",
+   "num": "13.4",
+   "source": "USDA SR Legacy 172231 «Spices, turmeric, ground»"
+  },
+  {
+   "cibo": "Curcuma",
+   "field": "choline",
+   "num": "49.2",
+   "source": "USDA SR Legacy 172231 «Spices, turmeric, ground»"
+  },
+  {
+   "cibo": "Curcuma",
+   "field": "zn",
+   "num": "4.5",
+   "source": "USDA SR Legacy 172231 «Spices, turmeric, ground»"
+  },
+  {
+   "cibo": "Curry in polvere",
+   "field": "vitE",
+   "num": "25.24",
+   "source": "USDA SR Legacy 170924 «Spices, curry powder»"
+  },
+  {
+   "cibo": "Curry in polvere",
+   "field": "vitK",
+   "num": "99.8",
+   "source": "USDA SR Legacy 170924 «Spices, curry powder»"
+  },
+  {
+   "cibo": "Curry in polvere",
+   "field": "choline",
+   "num": "64.2",
+   "source": "USDA SR Legacy 170924 «Spices, curry powder»"
+  },
+  {
+   "cibo": "Curry in polvere",
+   "field": "zn",
+   "num": "4.7",
+   "source": "USDA SR Legacy 170924 «Spices, curry powder»"
+  },
+  {
+   "cibo": "Erba cipollina",
+   "field": "vitE",
+   "num": "0.21",
+   "source": "USDA SR Legacy 169994 «Chives, raw»"
+  },
+  {
+   "cibo": "Erba cipollina",
+   "field": "vitK",
+   "num": "212.7",
+   "source": "USDA SR Legacy 169994 «Chives, raw»"
+  },
+  {
+   "cibo": "Erba cipollina",
+   "field": "choline",
+   "num": "5.2",
+   "source": "USDA SR Legacy 169994 «Chives, raw»"
+  },
+  {
+   "cibo": "Erba cipollina",
+   "field": "zn",
+   "num": "0.56",
+   "source": "USDA SR Legacy 169994 «Chives, raw»"
+  },
+  {
+   "cibo": "Menta fresca",
+   "field": "zn",
+   "num": "1.11",
+   "source": "USDA SR Legacy 173474 «Peppermint, fresh»"
+  },
+  {
+   "cibo": "Noce moscata",
+   "field": "vitE",
+   "num": "0",
+   "source": "USDA SR Legacy 171326 «Spices, nutmeg, ground»"
+  },
+  {
+   "cibo": "Noce moscata",
+   "field": "vitK",
+   "num": "0",
+   "source": "USDA SR Legacy 171326 «Spices, nutmeg, ground»"
+  },
+  {
+   "cibo": "Noce moscata",
+   "field": "choline",
+   "num": "8.8",
+   "source": "USDA SR Legacy 171326 «Spices, nutmeg, ground»"
+  },
+  {
+   "cibo": "Noce moscata",
+   "field": "zn",
+   "num": "2.15",
+   "source": "USDA SR Legacy 171326 «Spices, nutmeg, ground»"
+  },
+  {
+   "cibo": "Origano secco",
+   "field": "vitE",
+   "num": "18.26",
+   "source": "USDA SR Legacy 171328 «Spices, oregano, dried»"
+  },
+  {
+   "cibo": "Origano secco",
+   "field": "vitK",
+   "num": "621.7",
+   "source": "USDA SR Legacy 171328 «Spices, oregano, dried»"
+  },
+  {
+   "cibo": "Origano secco",
+   "field": "choline",
+   "num": "32.3",
+   "source": "USDA SR Legacy 171328 «Spices, oregano, dried»"
+  },
+  {
+   "cibo": "Origano secco",
+   "field": "zn",
+   "num": "2.69",
+   "source": "USDA SR Legacy 171328 «Spices, oregano, dried»"
+  },
+  {
+   "cibo": "Paprika dolce",
+   "field": "vitE",
+   "num": "29.1",
+   "source": "USDA SR Legacy 171329 «Spices, paprika»"
+  },
+  {
+   "cibo": "Paprika dolce",
+   "field": "vitK",
+   "num": "80.3",
+   "source": "USDA SR Legacy 171329 «Spices, paprika»"
+  },
+  {
+   "cibo": "Paprika dolce",
+   "field": "choline",
+   "num": "51.5",
+   "source": "USDA SR Legacy 171329 «Spices, paprika»"
+  },
+  {
+   "cibo": "Paprika dolce",
+   "field": "zn",
+   "num": "4.33",
+   "source": "USDA SR Legacy 171329 «Spices, paprika»"
+  },
+  {
+   "cibo": "Pepe nero macinato",
+   "field": "vitE",
+   "num": "1.04",
+   "source": "USDA SR Legacy 170931 «Spices, pepper, black»"
+  },
+  {
+   "cibo": "Pepe nero macinato",
+   "field": "vitK",
+   "num": "163.7",
+   "source": "USDA SR Legacy 170931 «Spices, pepper, black»"
+  },
+  {
+   "cibo": "Pepe nero macinato",
+   "field": "choline",
+   "num": "11.3",
+   "source": "USDA SR Legacy 170931 «Spices, pepper, black»"
+  },
+  {
+   "cibo": "Pepe nero macinato",
+   "field": "zn",
+   "num": "1.19",
+   "source": "USDA SR Legacy 170931 «Spices, pepper, black»"
+  },
+  {
+   "cibo": "Prezzemolo fresco",
+   "field": "vitE",
+   "num": "0.75",
+   "source": "USDA SR Legacy 170416 «Parsley, fresh»"
+  },
+  {
+   "cibo": "Prezzemolo fresco",
+   "field": "vitK",
+   "num": "1640",
+   "source": "USDA SR Legacy 170416 «Parsley, fresh»"
+  },
+  {
+   "cibo": "Prezzemolo fresco",
+   "field": "choline",
+   "num": "12.8",
+   "source": "USDA SR Legacy 170416 «Parsley, fresh»"
+  },
+  {
+   "cibo": "Prezzemolo fresco",
+   "field": "zn",
+   "num": "1.07",
+   "source": "USDA SR Legacy 170416 «Parsley, fresh»"
+  },
+  {
+   "cibo": "Rosmarino fresco",
+   "field": "zn",
+   "num": "0.93",
+   "source": "USDA SR Legacy 173473 «Rosemary, fresh»"
+  },
+  {
+   "cibo": "Sale",
+   "field": "vitE",
+   "num": "0",
+   "source": "USDA SR Legacy 173468 «Salt, table»"
+  },
+  {
+   "cibo": "Sale",
+   "field": "vitK",
+   "num": "0",
+   "source": "USDA SR Legacy 173468 «Salt, table»"
+  },
+  {
+   "cibo": "Sale",
+   "field": "choline",
+   "num": "0",
+   "source": "USDA SR Legacy 173468 «Salt, table»"
+  },
+  {
+   "cibo": "Sale",
+   "field": "zn",
+   "num": "0.1",
+   "source": "USDA SR Legacy 173468 «Salt, table»"
+  },
+  {
+   "cibo": "Salvia secca",
+   "field": "vitE",
+   "num": "7.48",
+   "source": "USDA SR Legacy 170935 «Spices, sage, ground»"
+  },
+  {
+   "cibo": "Salvia secca",
+   "field": "vitK",
+   "num": "1714.5",
+   "source": "USDA SR Legacy 170935 «Spices, sage, ground»"
+  },
+  {
+   "cibo": "Salvia secca",
+   "field": "choline",
+   "num": "43.6",
+   "source": "USDA SR Legacy 170935 «Spices, sage, ground»"
+  },
+  {
+   "cibo": "Salvia secca",
+   "field": "zn",
+   "num": "4.7",
+   "source": "USDA SR Legacy 170935 «Spices, sage, ground»"
+  },
+  {
+   "cibo": "Ceci lessati",
+   "field": "vitE",
+   "num": "0.35",
+   "source": "USDA SR Legacy 173757 «Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt»"
+  },
+  {
+   "cibo": "Ceci lessati",
+   "field": "vitK",
+   "num": "4",
+   "source": "USDA SR Legacy 173757 «Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt»"
+  },
+  {
+   "cibo": "Ceci lessati",
+   "field": "choline",
+   "num": "42.8",
+   "source": "USDA SR Legacy 173757 «Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt»"
+  },
+  {
+   "cibo": "Ceci lessati",
+   "field": "zn",
+   "num": "1.53",
+   "source": "USDA SR Legacy 173757 «Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt»"
+  },
+  {
+   "cibo": "Hummus",
+   "field": "vitE",
+   "num": "1.54",
+   "source": "USDA SR Legacy 174289 «Hummus, commercial»"
+  },
+  {
+   "cibo": "Hummus",
+   "field": "vitK",
+   "num": "22.8",
+   "source": "USDA SR Legacy 174289 «Hummus, commercial»"
+  },
+  {
+   "cibo": "Hummus",
+   "field": "zn",
+   "num": "1.44",
+   "source": "USDA SR Legacy 174289 «Hummus, commercial»"
+  },
+  {
+   "cibo": "Petto di pollo, crudo",
+   "field": "vitE",
+   "num": "0.56",
+   "source": "USDA SR Legacy 171077 «Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw»"
+  },
+  {
+   "cibo": "Petto di pollo, crudo",
+   "field": "vitK",
+   "num": "0",
+   "source": "USDA SR Legacy 171077 «Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw»"
+  },
+  {
+   "cibo": "Petto di pollo, crudo",
+   "field": "choline",
+   "num": "82.1",
+   "source": "USDA SR Legacy 171077 «Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw»"
+  },
+  {
+   "cibo": "Petto di pollo, crudo",
+   "field": "zn",
+   "num": "0.68",
+   "source": "USDA SR Legacy 171077 «Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw»"
+  },
+  {
+   "cibo": "Burro d'arachidi in polvere",
+   "field": "vitE",
+   "num": "0.05",
+   "source": "USDA SR Legacy 174267 «Peanut flour, defatted»"
+  },
+  {
+   "cibo": "Burro d'arachidi in polvere",
+   "field": "vitK",
+   "num": "0",
+   "source": "USDA SR Legacy 174267 «Peanut flour, defatted»"
+  },
+  {
+   "cibo": "Burro d'arachidi in polvere",
+   "field": "choline",
+   "num": "108.7",
+   "source": "USDA SR Legacy 174267 «Peanut flour, defatted»"
+  },
+  {
+   "cibo": "Burro d'arachidi in polvere",
+   "field": "zn",
+   "num": "5.1",
+   "source": "USDA SR Legacy 174267 «Peanut flour, defatted»"
+  },
+  {
+   "cibo": "Burro di arachidi 100%",
+   "field": "vitE",
+   "num": "9.1",
+   "source": "USDA SR Legacy 172470 «Peanut butter, smooth style, without salt»"
+  },
+  {
+   "cibo": "Burro di arachidi 100%",
+   "field": "vitK",
+   "num": "0.3",
+   "source": "USDA SR Legacy 172470 «Peanut butter, smooth style, without salt»"
+  },
+  {
+   "cibo": "Burro di arachidi 100%",
+   "field": "choline",
+   "num": "63",
+   "source": "USDA SR Legacy 172470 «Peanut butter, smooth style, without salt»"
+  },
+  {
+   "cibo": "Burro di arachidi 100%",
+   "field": "zn",
+   "num": "2.51",
+   "source": "USDA SR Legacy 172470 «Peanut butter, smooth style, without salt»"
+  },
+  {
+   "cibo": "Cocco rapè",
+   "field": "vitE",
+   "num": "0.44",
+   "source": "USDA SR Legacy 170170 «Nuts, coconut meat, dried (desiccated), not sweetened»"
+  },
+  {
+   "cibo": "Cocco rapè",
+   "field": "vitK",
+   "num": "0.3",
+   "source": "USDA SR Legacy 170170 «Nuts, coconut meat, dried (desiccated), not sweetened»"
+  },
+  {
+   "cibo": "Cocco rapè",
+   "field": "choline",
+   "num": "22.1",
+   "source": "USDA SR Legacy 170170 «Nuts, coconut meat, dried (desiccated), not sweetened»"
+  },
+  {
+   "cibo": "Cocco rapè",
+   "field": "zn",
+   "num": "2.01",
+   "source": "USDA SR Legacy 170170 «Nuts, coconut meat, dried (desiccated), not sweetened»"
+  },
+  {
+   "cibo": "Crema 100% nocciole",
+   "field": "vitE",
+   "num": "15.28",
+   "source": "USDA SR Legacy 170583 «Nuts, hazelnuts or filberts, dry roasted, without salt added»"
+  },
+  {
+   "cibo": "Crema 100% nocciole",
+   "field": "zn",
+   "num": "2.5",
+   "source": "USDA SR Legacy 170583 «Nuts, hazelnuts or filberts, dry roasted, without salt added»"
+  },
+  {
+   "cibo": "Crema 100% pistacchi",
+   "field": "vitE",
+   "num": "2.86",
+   "source": "USDA SR Legacy 170184 «Nuts, pistachio nuts, raw»"
+  },
+  {
+   "cibo": "Crema 100% pistacchi",
+   "field": "zn",
+   "num": "2.2",
+   "source": "USDA SR Legacy 170184 «Nuts, pistachio nuts, raw»"
+  },
+  {
+   "cibo": "Granella di nocciole",
+   "field": "vitE",
+   "num": "15.03",
+   "source": "USDA SR Legacy 170581 «Nuts, hazelnuts or filberts»"
+  },
+  {
+   "cibo": "Granella di nocciole",
+   "field": "vitK",
+   "num": "14.2",
+   "source": "USDA SR Legacy 170581 «Nuts, hazelnuts or filberts»"
+  },
+  {
+   "cibo": "Granella di nocciole",
+   "field": "choline",
+   "num": "45.6",
+   "source": "USDA SR Legacy 170581 «Nuts, hazelnuts or filberts»"
+  },
+  {
+   "cibo": "Granella di nocciole",
+   "field": "zn",
+   "num": "2.45",
+   "source": "USDA SR Legacy 170581 «Nuts, hazelnuts or filberts»"
+  },
+  {
+   "cibo": "Latte di cocco",
+   "field": "choline",
+   "num": "8.5",
+   "source": "USDA SR Legacy 170173 «Nuts, coconut milk, canned (liquid expressed from grated meat and water)»"
+  },
+  {
+   "cibo": "Latte di cocco",
+   "field": "zn",
+   "num": "0.56",
+   "source": "USDA SR Legacy 170173 «Nuts, coconut milk, canned (liquid expressed from grated meat and water)»"
+  },
+  {
+   "cibo": "Mandorle a lamelle",
+   "field": "vitE",
+   "num": "25.63",
+   "source": "USDA SR Legacy 170567 «Nuts, almonds»"
+  },
+  {
+   "cibo": "Mandorle a lamelle",
+   "field": "vitK",
+   "num": "0",
+   "source": "USDA SR Legacy 170567 «Nuts, almonds»"
+  },
+  {
+   "cibo": "Mandorle a lamelle",
+   "field": "choline",
+   "num": "52.1",
+   "source": "USDA SR Legacy 170567 «Nuts, almonds»"
+  },
+  {
+   "cibo": "Mandorle a lamelle",
+   "field": "zn",
+   "num": "3.12",
+   "source": "USDA SR Legacy 170567 «Nuts, almonds»"
+  },
+  {
+   "cibo": "Noci",
+   "field": "vitE",
+   "num": "0.7",
+   "source": "USDA SR Legacy 170187 «Nuts, walnuts, english»"
+  },
+  {
+   "cibo": "Noci",
+   "field": "vitK",
+   "num": "2.7",
+   "source": "USDA SR Legacy 170187 «Nuts, walnuts, english»"
+  },
+  {
+   "cibo": "Noci",
+   "field": "choline",
+   "num": "39.2",
+   "source": "USDA SR Legacy 170187 «Nuts, walnuts, english»"
+  },
+  {
+   "cibo": "Noci",
+   "field": "zn",
+   "num": "3.09",
+   "source": "USDA SR Legacy 170187 «Nuts, walnuts, english»"
+  },
+  {
+   "cibo": "Semi di chia",
+   "field": "vitE",
+   "num": "0.5",
+   "source": "USDA SR Legacy 170554 «Seeds, chia seeds, dried»"
+  },
+  {
+   "cibo": "Semi di chia",
+   "field": "zn",
+   "num": "4.58",
+   "source": "USDA SR Legacy 170554 «Seeds, chia seeds, dried»"
+  },
+  {
+   "cibo": "Semi di girasole",
+   "field": "vitE",
+   "num": "35.17",
+   "source": "USDA SR Legacy 170562 «Seeds, sunflower seed kernels, dried»"
+  },
+  {
+   "cibo": "Semi di girasole",
+   "field": "vitK",
+   "num": "0",
+   "source": "USDA SR Legacy 170562 «Seeds, sunflower seed kernels, dried»"
+  },
+  {
+   "cibo": "Semi di girasole",
+   "field": "choline",
+   "num": "55.1",
+   "source": "USDA SR Legacy 170562 «Seeds, sunflower seed kernels, dried»"
+  },
+  {
+   "cibo": "Semi di girasole",
+   "field": "zn",
+   "num": "5",
+   "source": "USDA SR Legacy 170562 «Seeds, sunflower seed kernels, dried»"
+  },
+  {
+   "cibo": "Semi di lino",
+   "field": "vitE",
+   "num": "0.31",
+   "source": "USDA SR Legacy 169414 «Seeds, flaxseed»"
+  },
+  {
+   "cibo": "Semi di lino",
+   "field": "vitK",
+   "num": "4.3",
+   "source": "USDA SR Legacy 169414 «Seeds, flaxseed»"
+  },
+  {
+   "cibo": "Semi di lino",
+   "field": "choline",
+   "num": "78.7",
+   "source": "USDA SR Legacy 169414 «Seeds, flaxseed»"
+  },
+  {
+   "cibo": "Semi di lino",
+   "field": "zn",
+   "num": "4.34",
+   "source": "USDA SR Legacy 169414 «Seeds, flaxseed»"
+  },
+  {
+   "cibo": "Semi di zucca",
+   "field": "vitE",
+   "num": "2.18",
+   "source": "USDA SR Legacy 170556 «Seeds, pumpkin and squash seed kernels, dried»"
+  },
+  {
+   "cibo": "Semi di zucca",
+   "field": "vitK",
+   "num": "7.3",
+   "source": "USDA SR Legacy 170556 «Seeds, pumpkin and squash seed kernels, dried»"
+  },
+  {
+   "cibo": "Semi di zucca",
+   "field": "choline",
+   "num": "63",
+   "source": "USDA SR Legacy 170556 «Seeds, pumpkin and squash seed kernels, dried»"
+  },
+  {
+   "cibo": "Semi di zucca",
+   "field": "zn",
+   "num": "7.81",
+   "source": "USDA SR Legacy 170556 «Seeds, pumpkin and squash seed kernels, dried»"
+  },
+  {
+   "cibo": "Tahina",
+   "field": "vitE",
+   "num": "0.25",
+   "source": "USDA SR Legacy 170189 «Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)»"
+  },
+  {
+   "cibo": "Tahina",
+   "field": "vitK",
+   "num": "0",
+   "source": "USDA SR Legacy 170189 «Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)»"
+  },
+  {
+   "cibo": "Tahina",
+   "field": "choline",
+   "num": "25.8",
+   "source": "USDA SR Legacy 170189 «Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)»"
+  },
+  {
+   "cibo": "Tahina",
+   "field": "zn",
+   "num": "4.62",
+   "source": "USDA SR Legacy 170189 «Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)»"
+  },
+  {
+   "cibo": "Olio extravergine d'oliva",
+   "field": "vitE",
+   "num": "14.35",
+   "source": "USDA SR Legacy 171413 «Oil, olive, salad or cooking»"
+  },
+  {
+   "cibo": "Olio extravergine d'oliva",
+   "field": "vitK",
+   "num": "60.2",
+   "source": "USDA SR Legacy 171413 «Oil, olive, salad or cooking»"
+  },
+  {
+   "cibo": "Olio extravergine d'oliva",
+   "field": "choline",
+   "num": "0.3",
+   "source": "USDA SR Legacy 171413 «Oil, olive, salad or cooking»"
+  },
+  {
+   "cibo": "Olio extravergine d'oliva",
+   "field": "zn",
+   "num": "0",
+   "source": "USDA SR Legacy 171413 «Oil, olive, salad or cooking»"
+  },
+  {
+   "cibo": "Aceto balsamico di Modena",
+   "field": "zn",
+   "num": "0.08",
+   "source": "USDA SR Legacy 172241 «Vinegar, balsamic»"
+  },
+  {
+   "cibo": "Aceto di vino",
+   "field": "zn",
+   "num": "0.03",
+   "source": "USDA SR Legacy 172240 «Vinegar, red wine»"
+  },
+  {
+   "cibo": "Capperi sotto aceto",
+   "field": "vitE",
+   "num": "0.88",
+   "source": "USDA SR Legacy 172238 «Capers, canned»"
+  },
+  {
+   "cibo": "Capperi sotto aceto",
+   "field": "vitK",
+   "num": "24.6",
+   "source": "USDA SR Legacy 172238 «Capers, canned»"
+  },
+  {
+   "cibo": "Capperi sotto aceto",
+   "field": "choline",
+   "num": "6.5",
+   "source": "USDA SR Legacy 172238 «Capers, canned»"
+  },
+  {
+   "cibo": "Capperi sotto aceto",
+   "field": "zn",
+   "num": "0.32",
+   "source": "USDA SR Legacy 172238 «Capers, canned»"
+  },
+  {
+   "cibo": "Ketchup",
+   "field": "vitE",
+   "num": "1.46",
+   "source": "USDA SR Legacy 168556 «Catsup»"
+  },
+  {
+   "cibo": "Ketchup",
+   "field": "vitK",
+   "num": "3",
+   "source": "USDA SR Legacy 168556 «Catsup»"
+  },
+  {
+   "cibo": "Ketchup",
+   "field": "choline",
+   "num": "12.5",
+   "source": "USDA SR Legacy 168556 «Catsup»"
+  },
+  {
+   "cibo": "Ketchup",
+   "field": "zn",
+   "num": "0.17",
+   "source": "USDA SR Legacy 168556 «Catsup»"
+  },
+  {
+   "cibo": "Maionese",
+   "field": "vitE",
+   "num": "3.28",
+   "source": "USDA SR Legacy 171009 «Salad dressing, mayonnaise, regular»"
+  },
+  {
+   "cibo": "Maionese",
+   "field": "vitK",
+   "num": "163",
+   "source": "USDA SR Legacy 171009 «Salad dressing, mayonnaise, regular»"
+  },
+  {
+   "cibo": "Maionese",
+   "field": "choline",
+   "num": "34.2",
+   "source": "USDA SR Legacy 171009 «Salad dressing, mayonnaise, regular»"
+  },
+  {
+   "cibo": "Maionese",
+   "field": "zn",
+   "num": "0.15",
+   "source": "USDA SR Legacy 171009 «Salad dressing, mayonnaise, regular»"
+  },
+  {
+   "cibo": "Olive nere",
+   "field": "vitE",
+   "num": "1.65",
+   "source": "USDA SR Legacy 169094 «Olives, ripe, canned (small-extra large)»"
+  },
+  {
+   "cibo": "Olive nere",
+   "field": "vitK",
+   "num": "1.4",
+   "source": "USDA SR Legacy 169094 «Olives, ripe, canned (small-extra large)»"
+  },
+  {
+   "cibo": "Olive nere",
+   "field": "choline",
+   "num": "10.3",
+   "source": "USDA SR Legacy 169094 «Olives, ripe, canned (small-extra large)»"
+  },
+  {
+   "cibo": "Olive nere",
+   "field": "zn",
+   "num": "0.22",
+   "source": "USDA SR Legacy 169094 «Olives, ripe, canned (small-extra large)»"
+  },
+  {
+   "cibo": "Passata di pomodoro",
+   "field": "vitE",
+   "num": "1.97",
+   "source": "USDA SR Legacy 170460 «Tomato products, canned, puree, without salt added»"
+  },
+  {
+   "cibo": "Passata di pomodoro",
+   "field": "vitK",
+   "num": "3.4",
+   "source": "USDA SR Legacy 170460 «Tomato products, canned, puree, without salt added»"
+  },
+  {
+   "cibo": "Passata di pomodoro",
+   "field": "choline",
+   "num": "17.6",
+   "source": "USDA SR Legacy 170460 «Tomato products, canned, puree, without salt added»"
+  },
+  {
+   "cibo": "Passata di pomodoro",
+   "field": "zn",
+   "num": "0.36",
+   "source": "USDA SR Legacy 170460 «Tomato products, canned, puree, without salt added»"
+  },
+  {
+   "cibo": "Pesto alla genovese",
+   "field": "vitE",
+   "num": "7.27",
+   "source": "USDA SR Legacy 171579 «Sauce, pesto, ready-to-serve, refrigerated»"
+  },
+  {
+   "cibo": "Pesto alla genovese",
+   "field": "vitK",
+   "num": "151.1",
+   "source": "USDA SR Legacy 171579 «Sauce, pesto, ready-to-serve, refrigerated»"
+  },
+  {
+   "cibo": "Pesto alla genovese",
+   "field": "zn",
+   "num": "1.33",
+   "source": "USDA SR Legacy 171579 «Sauce, pesto, ready-to-serve, refrigerated»"
+  },
+  {
+   "cibo": "Salsa barbecue",
+   "field": "vitE",
+   "num": "0.8",
+   "source": "USDA SR Legacy 174523 «Sauce, barbecue»"
+  },
+  {
+   "cibo": "Salsa barbecue",
+   "field": "vitK",
+   "num": "1.8",
+   "source": "USDA SR Legacy 174523 «Sauce, barbecue»"
+  },
+  {
+   "cibo": "Salsa barbecue",
+   "field": "choline",
+   "num": "7.1",
+   "source": "USDA SR Legacy 174523 «Sauce, barbecue»"
+  },
+  {
+   "cibo": "Salsa barbecue",
+   "field": "zn",
+   "num": "0.17",
+   "source": "USDA SR Legacy 174523 «Sauce, barbecue»"
+  },
+  {
+   "cibo": "Salsa di soia",
+   "field": "vitE",
+   "num": "0",
+   "source": "USDA SR Legacy 174277 «Soy sauce made from soy and wheat (shoyu)»"
+  },
+  {
+   "cibo": "Salsa di soia",
+   "field": "vitK",
+   "num": "0",
+   "source": "USDA SR Legacy 174277 «Soy sauce made from soy and wheat (shoyu)»"
+  },
+  {
+   "cibo": "Salsa di soia",
+   "field": "choline",
+   "num": "18.3",
+   "source": "USDA SR Legacy 174277 «Soy sauce made from soy and wheat (shoyu)»"
+  },
+  {
+   "cibo": "Salsa di soia",
+   "field": "zn",
+   "num": "0.87",
+   "source": "USDA SR Legacy 174277 «Soy sauce made from soy and wheat (shoyu)»"
+  },
+  {
+   "cibo": "Senape",
+   "field": "vitE",
+   "num": "0.36",
+   "source": "USDA SR Legacy 172234 «Mustard, prepared, yellow»"
+  },
+  {
+   "cibo": "Senape",
+   "field": "vitK",
+   "num": "1.4",
+   "source": "USDA SR Legacy 172234 «Mustard, prepared, yellow»"
+  },
+  {
+   "cibo": "Senape",
+   "field": "choline",
+   "num": "22.4",
+   "source": "USDA SR Legacy 172234 «Mustard, prepared, yellow»"
+  },
+  {
+   "cibo": "Senape",
+   "field": "zn",
+   "num": "0.64",
+   "source": "USDA SR Legacy 172234 «Mustard, prepared, yellow»"
+  },
+  {
+   "cibo": "Proteine del siero (whey)",
+   "field": "vitE",
+   "num": "7.85",
+   "source": "USDA SR Legacy 173177 «Beverages, Whey protein powder isolate»"
+  },
+  {
+   "cibo": "Proteine del siero (whey)",
+   "field": "vitK",
+   "num": "46.5",
+   "source": "USDA SR Legacy 173177 «Beverages, Whey protein powder isolate»"
+  },
+  {
+   "cibo": "Proteine del siero (whey)",
+   "field": "choline",
+   "num": "225",
+   "source": "USDA SR Legacy 173177 «Beverages, Whey protein powder isolate»"
+  },
+  {
+   "cibo": "Proteine del siero (whey)",
+   "field": "zn",
+   "num": "8.72",
+   "source": "USDA SR Legacy 173177 «Beverages, Whey protein powder isolate»"
+  },
+  {
+   "cibo": "Cacao amaro in polvere",
+   "field": "vitE",
+   "num": "0.1",
+   "source": "USDA SR Legacy 169593 «Cocoa, dry powder, unsweetened»"
+  },
+  {
+   "cibo": "Cacao amaro in polvere",
+   "field": "vitK",
+   "num": "2.5",
+   "source": "USDA SR Legacy 169593 «Cocoa, dry powder, unsweetened»"
+  },
+  {
+   "cibo": "Cacao amaro in polvere",
+   "field": "choline",
+   "num": "12",
+   "source": "USDA SR Legacy 169593 «Cocoa, dry powder, unsweetened»"
+  },
+  {
+   "cibo": "Cacao amaro in polvere",
+   "field": "zn",
+   "num": "6.81",
+   "source": "USDA SR Legacy 169593 «Cocoa, dry powder, unsweetened»"
+  },
+  {
+   "cibo": "Cioccolato fondente 70%",
+   "field": "vitE",
+   "num": "0.59",
+   "source": "USDA SR Legacy 170273 «Chocolate, dark, 70-85% cacao solids»"
+  },
+  {
+   "cibo": "Cioccolato fondente 70%",
+   "field": "vitK",
+   "num": "7.3",
+   "source": "USDA SR Legacy 170273 «Chocolate, dark, 70-85% cacao solids»"
+  },
+  {
+   "cibo": "Cioccolato fondente 70%",
+   "field": "zn",
+   "num": "3.31",
+   "source": "USDA SR Legacy 170273 «Chocolate, dark, 70-85% cacao solids»"
+  },
+  {
+   "cibo": "Confettura extra di ciliegie",
+   "field": "vitE",
+   "num": "0.12",
+   "source": "USDA SR Legacy 169641 «Jams and preserves»"
+  },
+  {
+   "cibo": "Confettura extra di ciliegie",
+   "field": "vitK",
+   "num": "0",
+   "source": "USDA SR Legacy 169641 «Jams and preserves»"
+  },
+  {
+   "cibo": "Confettura extra di ciliegie",
+   "field": "choline",
+   "num": "10.2",
+   "source": "USDA SR Legacy 169641 «Jams and preserves»"
+  },
+  {
+   "cibo": "Confettura extra di ciliegie",
+   "field": "zn",
+   "num": "0.06",
+   "source": "USDA SR Legacy 169641 «Jams and preserves»"
+  },
+  {
+   "cibo": "Confettura extra di fragole",
+   "field": "vitE",
+   "num": "0.12",
+   "source": "USDA SR Legacy 169641 «Jams and preserves»"
+  },
+  {
+   "cibo": "Confettura extra di fragole",
+   "field": "vitK",
+   "num": "0",
+   "source": "USDA SR Legacy 169641 «Jams and preserves»"
+  },
+  {
+   "cibo": "Confettura extra di fragole",
+   "field": "choline",
+   "num": "10.2",
+   "source": "USDA SR Legacy 169641 «Jams and preserves»"
+  },
+  {
+   "cibo": "Confettura extra di fragole",
+   "field": "zn",
+   "num": "0.06",
+   "source": "USDA SR Legacy 169641 «Jams and preserves»"
+  },
+  {
+   "cibo": "Marmellata di arance",
+   "field": "vitE",
+   "num": "0.06",
+   "source": "USDA SR Legacy 168819 «Marmalade, orange»"
+  },
+  {
+   "cibo": "Marmellata di arance",
+   "field": "vitK",
+   "num": "0",
+   "source": "USDA SR Legacy 168819 «Marmalade, orange»"
+  },
+  {
+   "cibo": "Marmellata di arance",
+   "field": "choline",
+   "num": "3",
+   "source": "USDA SR Legacy 168819 «Marmalade, orange»"
+  },
+  {
+   "cibo": "Marmellata di arance",
+   "field": "zn",
+   "num": "0.04",
+   "source": "USDA SR Legacy 168819 «Marmalade, orange»"
+  },
+  {
+   "cibo": "Miele",
+   "field": "vitE",
+   "num": "0",
+   "source": "USDA SR Legacy 169640 «Honey»"
+  },
+  {
+   "cibo": "Miele",
+   "field": "vitK",
+   "num": "0",
+   "source": "USDA SR Legacy 169640 «Honey»"
+  },
+  {
+   "cibo": "Miele",
+   "field": "choline",
+   "num": "2.2",
+   "source": "USDA SR Legacy 169640 «Honey»"
+  },
+  {
+   "cibo": "Miele",
+   "field": "zn",
+   "num": "0.22",
+   "source": "USDA SR Legacy 169640 «Honey»"
+  },
+  {
+   "cibo": "Sciroppo d'acero",
+   "field": "vitE",
+   "num": "0",
+   "source": "USDA SR Legacy 169661 «Syrups, maple»"
+  },
+  {
+   "cibo": "Sciroppo d'acero",
+   "field": "vitK",
+   "num": "0",
+   "source": "USDA SR Legacy 169661 «Syrups, maple»"
+  },
+  {
+   "cibo": "Sciroppo d'acero",
+   "field": "choline",
+   "num": "1.6",
+   "source": "USDA SR Legacy 169661 «Syrups, maple»"
+  },
+  {
+   "cibo": "Sciroppo d'acero",
+   "field": "zn",
+   "num": "1.47",
+   "source": "USDA SR Legacy 169661 «Syrups, maple»"
+  },
+  {
+   "cibo": "Aglio",
+   "field": "vitE",
+   "num": "0.08",
+   "source": "USDA SR Legacy 169230 «Garlic, raw»"
+  },
+  {
+   "cibo": "Aglio",
+   "field": "vitK",
+   "num": "1.7",
+   "source": "USDA SR Legacy 169230 «Garlic, raw»"
+  },
+  {
+   "cibo": "Aglio",
+   "field": "choline",
+   "num": "23.2",
+   "source": "USDA SR Legacy 169230 «Garlic, raw»"
+  },
+  {
+   "cibo": "Aglio",
+   "field": "zn",
+   "num": "1.16",
+   "source": "USDA SR Legacy 169230 «Garlic, raw»"
+  },
+  {
+   "cibo": "Broccoli surgelati",
+   "field": "vitE",
+   "num": "1.22",
+   "source": "USDA SR Legacy 169968 «Broccoli, frozen, chopped, unprepared»"
+  },
+  {
+   "cibo": "Broccoli surgelati",
+   "field": "vitK",
+   "num": "81.1",
+   "source": "USDA SR Legacy 169968 «Broccoli, frozen, chopped, unprepared»"
+  },
+  {
+   "cibo": "Broccoli surgelati",
+   "field": "choline",
+   "num": "14.9",
+   "source": "USDA SR Legacy 169968 «Broccoli, frozen, chopped, unprepared»"
+  },
+  {
+   "cibo": "Broccoli surgelati",
+   "field": "zn",
+   "num": "0.48",
+   "source": "USDA SR Legacy 169968 «Broccoli, frozen, chopped, unprepared»"
+  },
+  {
+   "cibo": "Carote",
+   "field": "vitE",
+   "num": "0.66",
+   "source": "USDA SR Legacy 170393 «Carrots, raw»"
+  },
+  {
+   "cibo": "Carote",
+   "field": "vitK",
+   "num": "13.2",
+   "source": "USDA SR Legacy 170393 «Carrots, raw»"
+  },
+  {
+   "cibo": "Carote",
+   "field": "choline",
+   "num": "8.8",
+   "source": "USDA SR Legacy 170393 «Carrots, raw»"
+  },
+  {
+   "cibo": "Carote",
+   "field": "zn",
+   "num": "0.24",
+   "source": "USDA SR Legacy 170393 «Carrots, raw»"
+  },
+  {
+   "cibo": "Cipolla",
+   "field": "vitE",
+   "num": "0.02",
+   "source": "USDA SR Legacy 170000 «Onions, raw»"
+  },
+  {
+   "cibo": "Cipolla",
+   "field": "vitK",
+   "num": "0.4",
+   "source": "USDA SR Legacy 170000 «Onions, raw»"
+  },
+  {
+   "cibo": "Cipolla",
+   "field": "choline",
+   "num": "6.1",
+   "source": "USDA SR Legacy 170000 «Onions, raw»"
+  },
+  {
+   "cibo": "Cipolla",
+   "field": "zn",
+   "num": "0.17",
+   "source": "USDA SR Legacy 170000 «Onions, raw»"
+  },
+  {
+   "cibo": "Cipolla disidratata in fiocchi",
+   "field": "vitE",
+   "num": "0.18",
+   "source": "USDA SR Legacy 170002 «Onions, dehydrated flakes»"
+  },
+  {
+   "cibo": "Cipolla disidratata in fiocchi",
+   "field": "vitK",
+   "num": "3.8",
+   "source": "USDA SR Legacy 170002 «Onions, dehydrated flakes»"
+  },
+  {
+   "cibo": "Cipolla disidratata in fiocchi",
+   "field": "choline",
+   "num": "53.9",
+   "source": "USDA SR Legacy 170002 «Onions, dehydrated flakes»"
+  },
+  {
+   "cibo": "Cipolla disidratata in fiocchi",
+   "field": "zn",
+   "num": "1.89",
+   "source": "USDA SR Legacy 170002 «Onions, dehydrated flakes»"
+  },
+  {
+   "cibo": "Cuori di carciofo surgelati",
+   "field": "zn",
+   "num": "0.32",
+   "source": "USDA SR Legacy 168387 «Artichokes, (globe or french), frozen, unprepared»"
+  },
+  {
+   "cibo": "Zucchine fresche",
+   "field": "vitE",
+   "num": "0.12",
+   "source": "USDA SR Legacy 169291 «Squash, summer, zucchini, includes skin, raw»"
+  },
+  {
+   "cibo": "Zucchine fresche",
+   "field": "vitK",
+   "num": "4.3",
+   "source": "USDA SR Legacy 169291 «Squash, summer, zucchini, includes skin, raw»"
+  },
+  {
+   "cibo": "Zucchine fresche",
+   "field": "choline",
+   "num": "9.5",
+   "source": "USDA SR Legacy 169291 «Squash, summer, zucchini, includes skin, raw»"
+  },
+  {
+   "cibo": "Zucchine fresche",
+   "field": "zn",
+   "num": "0.32",
+   "source": "USDA SR Legacy 169291 «Squash, summer, zucchini, includes skin, raw»"
+  },
+  {
+   "cibo": "Doppio concentrato",
+   "field": "vitE",
+   "num": "4.3",
+   "source": "USDA SR Legacy 170459 «Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)»"
+  },
+  {
+   "cibo": "Doppio concentrato",
+   "field": "vitK",
+   "num": "11.4",
+   "source": "USDA SR Legacy 170459 «Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)»"
+  },
+  {
+   "cibo": "Doppio concentrato",
+   "field": "choline",
+   "num": "38.5",
+   "source": "USDA SR Legacy 170459 «Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)»"
+  },
+  {
+   "cibo": "Doppio concentrato",
+   "field": "zn",
+   "num": "0.63",
+   "source": "USDA SR Legacy 170459 «Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)»"
+  },
+  {
+   "cibo": "Formaggio Grattugiato Italiano",
+   "field": "vitE",
+   "num": "0.53",
+   "source": "USDA SR Legacy 171247 «Cheese, parmesan, grated»"
+  },
+  {
+   "cibo": "Formaggio Grattugiato Italiano",
+   "field": "vitK",
+   "num": "1.7",
+   "source": "USDA SR Legacy 171247 «Cheese, parmesan, grated»"
+  },
+  {
+   "cibo": "Formaggio Grattugiato Italiano",
+   "field": "choline",
+   "num": "14.1",
+   "source": "USDA SR Legacy 171247 «Cheese, parmesan, grated»"
+  },
+  {
+   "cibo": "Formaggio Grattugiato Italiano",
+   "field": "zn",
+   "num": "4.2",
+   "source": "USDA SR Legacy 171247 «Cheese, parmesan, grated»"
+  },
+  {
+   "cibo": "Macinato di suino",
+   "field": "zn",
+   "num": "2.2",
+   "source": "USDA SR Legacy 167902 «Pork, fresh, ground, raw»"
+  },
+  {
+   "cibo": "Patate",
+   "field": "vitE",
+   "num": "0.01",
+   "source": "USDA SR Legacy 170026 «Potatoes, flesh and skin, raw»"
+  },
+  {
+   "cibo": "Patate",
+   "field": "vitK",
+   "num": "2",
+   "source": "USDA SR Legacy 170026 «Potatoes, flesh and skin, raw»"
+  },
+  {
+   "cibo": "Patate",
+   "field": "choline",
+   "num": "12.1",
+   "source": "USDA SR Legacy 170026 «Potatoes, flesh and skin, raw»"
+  },
+  {
+   "cibo": "Patate",
+   "field": "zn",
+   "num": "0.3",
+   "source": "USDA SR Legacy 170026 «Potatoes, flesh and skin, raw»"
+  },
+  {
+   "cibo": "Pistacchi sgusciati",
+   "field": "vitE",
+   "num": "2.86",
+   "source": "USDA SR Legacy 170184 «Nuts, pistachio nuts, raw»"
+  },
+  {
+   "cibo": "Pistacchi sgusciati",
+   "field": "zn",
+   "num": "2.2",
+   "source": "USDA SR Legacy 170184 «Nuts, pistachio nuts, raw»"
+  },
+  {
+   "cibo": "Peperoncino secco",
+   "field": "vitE",
+   "num": "29.83",
+   "source": "USDA SR Legacy 170932 «Spices, pepper, red or cayenne»"
+  },
+  {
+   "cibo": "Peperoncino secco",
+   "field": "vitK",
+   "num": "80.3",
+   "source": "USDA SR Legacy 170932 «Spices, pepper, red or cayenne»"
+  },
+  {
+   "cibo": "Peperoncino secco",
+   "field": "choline",
+   "num": "51.5",
+   "source": "USDA SR Legacy 170932 «Spices, pepper, red or cayenne»"
+  },
+  {
+   "cibo": "Peperoncino secco",
+   "field": "zn",
+   "num": "2.48",
+   "source": "USDA SR Legacy 170932 «Spices, pepper, red or cayenne»"
+  },
+  {
+   "cibo": "Salsa di pomodoro datterino",
+   "field": "vitE",
+   "num": "1.44",
+   "source": "USDA SR Legacy 170054 «Tomato products, canned, sauce»"
+  },
+  {
+   "cibo": "Salsa di pomodoro datterino",
+   "field": "vitK",
+   "num": "2.8",
+   "source": "USDA SR Legacy 170054 «Tomato products, canned, sauce»"
+  },
+  {
+   "cibo": "Salsa di pomodoro datterino",
+   "field": "choline",
+   "num": "9.9",
+   "source": "USDA SR Legacy 170054 «Tomato products, canned, sauce»"
+  },
+  {
+   "cibo": "Salsa di pomodoro datterino",
+   "field": "zn",
+   "num": "0.22",
+   "source": "USDA SR Legacy 170054 «Tomato products, canned, sauce»"
+  },
+  {
+   "cibo": "Cioccolato fondente",
+   "field": "vitE",
+   "num": "0.54",
+   "source": "USDA SR Legacy 170271 «Chocolate, dark, 45- 59% cacao solids»"
+  },
+  {
+   "cibo": "Cioccolato fondente",
+   "field": "vitK",
+   "num": "8.1",
+   "source": "USDA SR Legacy 170271 «Chocolate, dark, 45- 59% cacao solids»"
+  },
+  {
+   "cibo": "Cioccolato fondente",
+   "field": "zn",
+   "num": "2.01",
+   "source": "USDA SR Legacy 170271 «Chocolate, dark, 45- 59% cacao solids»"
+  },
+  {
+   "cibo": "Uova",
+   "field": "vitE",
+   "num": "1.05",
+   "source": "USDA SR Legacy 171287 «Egg, whole, raw, fresh»"
+  },
+  {
+   "cibo": "Uova",
+   "field": "vitK",
+   "num": "0.3",
+   "source": "USDA SR Legacy 171287 «Egg, whole, raw, fresh»"
+  },
+  {
+   "cibo": "Uova",
+   "field": "choline",
+   "num": "293.8",
+   "source": "USDA SR Legacy 171287 «Egg, whole, raw, fresh»"
+  },
+  {
+   "cibo": "Uova",
+   "field": "zn",
+   "num": "1.29",
+   "source": "USDA SR Legacy 171287 «Egg, whole, raw, fresh»"
+  },
+  {
+   "cibo": "Clementine",
+   "field": "vitE",
+   "num": "0.2",
+   "source": "USDA SR Legacy 168195 «Clementines, raw»"
+  },
+  {
+   "cibo": "Clementine",
+   "field": "vitK",
+   "num": "0",
+   "source": "USDA SR Legacy 168195 «Clementines, raw»"
+  },
+  {
+   "cibo": "Clementine",
+   "field": "choline",
+   "num": "14",
+   "source": "USDA SR Legacy 168195 «Clementines, raw»"
+  },
+  {
+   "cibo": "Clementine",
+   "field": "zn",
+   "num": "0.06",
+   "source": "USDA SR Legacy 168195 «Clementines, raw»"
+  },
+  {
+   "cibo": "Gran Brodo Manzo Star",
+   "field": "vitE",
+   "num": "0.01",
+   "source": "USDA SR Legacy 172923 «Soup, beef broth, cubed, prepared with water»"
+  },
+  {
+   "cibo": "Gran Brodo Manzo Star",
+   "field": "vitK",
+   "num": "0",
+   "source": "USDA SR Legacy 172923 «Soup, beef broth, cubed, prepared with water»"
+  },
+  {
+   "cibo": "Gran Brodo Manzo Star",
+   "field": "choline",
+   "num": "1.4",
+   "source": "USDA SR Legacy 172923 «Soup, beef broth, cubed, prepared with water»"
+  },
+  {
+   "cibo": "Gran Brodo Manzo Star",
+   "field": "zn",
+   "num": "0.01",
+   "source": "USDA SR Legacy 172923 «Soup, beef broth, cubed, prepared with water»"
+  },
+  {
+   "cibo": "Frutti di bosco surgelati",
+   "field": "vitE",
+   "num": "0.67",
+   "source": "mean of USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened» + USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» + USDA SR Legacy 171710 «Blackberries, frozen, unsweetened» + USDA SR Legacy 168173 «Strawberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)»"
+  },
+  {
+   "cibo": "Frutti di bosco surgelati",
+   "field": "zn",
+   "num": "0.19",
+   "source": "mean of USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened» + USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» + USDA SR Legacy 171710 «Blackberries, frozen, unsweetened» + USDA SR Legacy 168173 «Strawberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)»"
+  },
+  {
+   "cibo": "Amido di riso",
+   "field": "vitE",
+   "num": "0.11",
+   "source": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»"
+  },
+  {
+   "cibo": "Amido di riso",
+   "field": "vitK",
+   "num": "0",
+   "source": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»"
+  },
+  {
+   "cibo": "Amido di riso",
+   "field": "choline",
+   "num": "5.8",
+   "source": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»"
+  },
+  {
+   "cibo": "Amido di riso",
+   "field": "zn",
+   "num": "0.8",
+   "source": "estimate: nearest generic, USDA SR Legacy 169714 «Rice flour, white, unenriched»"
+  },
+  {
+   "cibo": "Macinato misto di suino e bovino",
+   "field": "zn",
+   "num": "3.19",
+   "source": "estimate: nearest generic, mean of USDA SR Legacy 167902 «Pork, fresh, ground, raw» + USDA SR Legacy 174036 «Beef, ground, 80% lean meat / 20% fat, raw»"
+  },
+  {
+   "cibo": "Savoiardi",
+   "field": "zn",
+   "num": "1.14",
+   "source": "estimate: nearest generic, USDA SR Legacy 172821 «Cookies, ladyfingers, without lemon juice and rind»"
+  },
+  {
+   "cibo": "Teriyaki omáčka se sezamem",
+   "field": "vitE",
+   "num": "0",
+   "source": "estimate: nearest generic, USDA SR Legacy 171167 «Sauce, teriyaki, ready-to-serve»"
+  },
+  {
+   "cibo": "Teriyaki omáčka se sezamem",
+   "field": "vitK",
+   "num": "0",
+   "source": "estimate: nearest generic, USDA SR Legacy 171167 «Sauce, teriyaki, ready-to-serve»"
+  },
+  {
+   "cibo": "Teriyaki omáčka se sezamem",
+   "field": "choline",
+   "num": "19.5",
+   "source": "estimate: nearest generic, USDA SR Legacy 171167 «Sauce, teriyaki, ready-to-serve»"
+  },
+  {
+   "cibo": "Teriyaki omáčka se sezamem",
+   "field": "zn",
+   "num": "0.1",
+   "source": "estimate: nearest generic, USDA SR Legacy 171167 «Sauce, teriyaki, ready-to-serve»"
+  },
+  {
+   "cibo": "High Protein - Latte Scremato Uht 80 G D",
+   "field": "vitE",
+   "num": "0.01",
+   "source": "estimate: nearest generic, USDA SR Legacy 173432 «Milk, nonfat, fluid, without added vitamin A and vitamin D (fat free or skim)»"
+  },
+  {
+   "cibo": "High Protein - Latte Scremato Uht 80 G D",
+   "field": "vitK",
+   "num": "0",
+   "source": "estimate: nearest generic, USDA SR Legacy 173432 «Milk, nonfat, fluid, without added vitamin A and vitamin D (fat free or skim)»"
+  },
+  {
+   "cibo": "High Protein - Latte Scremato Uht 80 G D",
+   "field": "choline",
+   "num": "15.6",
+   "source": "estimate: nearest generic, USDA SR Legacy 173432 «Milk, nonfat, fluid, without added vitamin A and vitamin D (fat free or skim)»"
+  },
+  {
+   "cibo": "High Protein - Latte Scremato Uht 80 G D",
+   "field": "zn",
+   "num": "0.42",
+   "source": "estimate: nearest generic, USDA SR Legacy 173432 «Milk, nonfat, fluid, without added vitamin A and vitamin D (fat free or skim)»"
+  },
+  {
+   "cibo": "Skyr da bere, naturale",
+   "field": "vitE",
+   "num": "0.01",
+   "source": "estimate: nearest generic, USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»"
+  },
+  {
+   "cibo": "Skyr da bere, naturale",
+   "field": "vitK",
+   "num": "0",
+   "source": "estimate: nearest generic, USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»"
+  },
+  {
+   "cibo": "Skyr da bere, naturale",
+   "field": "choline",
+   "num": "15.1",
+   "source": "estimate: nearest generic, USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»"
+  },
+  {
+   "cibo": "Skyr da bere, naturale",
+   "field": "zn",
+   "num": "0.52",
+   "source": "estimate: nearest generic, USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»"
+  }
+ ],
+ "brands": [],
+ "correct": [
+  {
+   "cibo": "Fiocchi di latte proteici",
+   "field": "vitD",
+   "num": "0",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173417 «Cheese, cottage, lowfat, 1% milkfat»",
+   "before": "0.1"
+  },
+  {
+   "cibo": "Fiocchi di latte proteici",
+   "field": "b12",
+   "num": "0.63",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173417 «Cheese, cottage, lowfat, 1% milkfat»",
+   "before": "0.4"
+  },
+  {
+   "cibo": "Fiocchi di latte proteici",
+   "field": "folate",
+   "num": "12",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173417 «Cheese, cottage, lowfat, 1% milkfat»",
+   "before": "24"
+  },
+  {
+   "cibo": "Fiocchi di latte proteici",
+   "field": "ca",
+   "num": "61",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173417 «Cheese, cottage, lowfat, 1% milkfat»",
+   "before": "134"
+  },
+  {
+   "cibo": "Fiocchi di latte proteici",
+   "field": "fe",
+   "num": "0.14",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173417 «Cheese, cottage, lowfat, 1% milkfat»",
+   "before": "0.16"
+  },
+  {
+   "cibo": "Fiocchi di latte proteici",
+   "field": "mg",
+   "num": "5",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173417 «Cheese, cottage, lowfat, 1% milkfat»",
+   "before": "12.2"
+  },
+  {
+   "cibo": "Fiocchi di latte proteici",
+   "field": "k",
+   "num": "86",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173417 «Cheese, cottage, lowfat, 1% milkfat»",
+   "before": "144"
+  },
+  {
+   "cibo": "Mozzarella proteica",
+   "field": "vitD",
+   "num": "0.3",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170847 «Cheese, mozzarella, part skim milk»",
+   "before": "0.4"
+  },
+  {
+   "cibo": "Mozzarella proteica",
+   "field": "b12",
+   "num": "0.82",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170847 «Cheese, mozzarella, part skim milk»",
+   "before": "2.28"
+  },
+  {
+   "cibo": "Mozzarella proteica",
+   "field": "folate",
+   "num": "9",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170847 «Cheese, mozzarella, part skim milk»",
+   "before": "7"
+  },
+  {
+   "cibo": "Mozzarella proteica",
+   "field": "ca",
+   "num": "782",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170847 «Cheese, mozzarella, part skim milk»",
+   "before": "545"
+  },
+  {
+   "cibo": "Mozzarella proteica",
+   "field": "fe",
+   "num": "0.22",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170847 «Cheese, mozzarella, part skim milk»",
+   "before": "0.44"
+  },
+  {
+   "cibo": "Mozzarella proteica",
+   "field": "mg",
+   "num": "23",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170847 «Cheese, mozzarella, part skim milk»",
+   "before": "20"
+  },
+  {
+   "cibo": "Mozzarella proteica",
+   "field": "k",
+   "num": "84",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170847 «Cheese, mozzarella, part skim milk»",
+   "before": "76"
+  },
+  {
+   "cibo": "Panna fresca",
+   "field": "vitC",
+   "num": "0.6",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170859 «Cream, fluid, heavy whipping»",
+   "before": "0.7"
+  },
+  {
+   "cibo": "Panna fresca",
+   "field": "vitD",
+   "num": "1.6",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170859 «Cream, fluid, heavy whipping»",
+   "before": "0.51"
+  },
+  {
+   "cibo": "Panna fresca",
+   "field": "b12",
+   "num": "0.16",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170859 «Cream, fluid, heavy whipping»",
+   "before": "0.32"
+  },
+  {
+   "cibo": "Panna fresca",
+   "field": "folate",
+   "num": "4",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170859 «Cream, fluid, heavy whipping»",
+   "before": "7.4"
+  },
+  {
+   "cibo": "Panna fresca",
+   "field": "ca",
+   "num": "66",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170859 «Cream, fluid, heavy whipping»",
+   "before": "67"
+  },
+  {
+   "cibo": "Panna fresca",
+   "field": "fe",
+   "num": "0.1",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170859 «Cream, fluid, heavy whipping»",
+   "before": "0.041"
+  },
+  {
+   "cibo": "Panna fresca",
+   "field": "mg",
+   "num": "7",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170859 «Cream, fluid, heavy whipping»",
+   "before": "6.93"
+  },
+  {
+   "cibo": "Panna fresca",
+   "field": "k",
+   "num": "95",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170859 «Cream, fluid, heavy whipping»",
+   "before": "89.5"
+  },
+  {
+   "cibo": "Parmigiano Reggiano grattugiato",
+   "field": "vitD",
+   "num": "0.5",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171247 «Cheese, parmesan, grated»",
+   "before": "0.125"
+  },
+  {
+   "cibo": "Parmigiano Reggiano grattugiato",
+   "field": "b12",
+   "num": "1.4",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171247 «Cheese, parmesan, grated»",
+   "before": "2.64"
+  },
+  {
+   "cibo": "Parmigiano Reggiano grattugiato",
+   "field": "folate",
+   "num": "6",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171247 «Cheese, parmesan, grated»",
+   "before": "16"
+  },
+  {
+   "cibo": "Parmigiano Reggiano grattugiato",
+   "field": "ca",
+   "num": "853",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171247 «Cheese, parmesan, grated»",
+   "before": "980"
+  },
+  {
+   "cibo": "Parmigiano Reggiano grattugiato",
+   "field": "fe",
+   "num": "0.49",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171247 «Cheese, parmesan, grated»",
+   "before": "0.1"
+  },
+  {
+   "cibo": "Parmigiano Reggiano grattugiato",
+   "field": "mg",
+   "num": "34",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171247 «Cheese, parmesan, grated»",
+   "before": "40"
+  },
+  {
+   "cibo": "Parmigiano Reggiano grattugiato",
+   "field": "k",
+   "num": "180",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171247 «Cheese, parmesan, grated»",
+   "before": "110"
+  },
+  {
+   "cibo": "Skyr bianco",
+   "field": "vitD",
+   "num": "0",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»",
+   "before": "0.1"
+  },
+  {
+   "cibo": "Skyr bianco",
+   "field": "b12",
+   "num": "0.75",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»",
+   "before": "0.4"
+  },
+  {
+   "cibo": "Skyr bianco",
+   "field": "folate",
+   "num": "7",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»",
+   "before": "24"
+  },
+  {
+   "cibo": "Skyr bianco",
+   "field": "ca",
+   "num": "110",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»",
+   "before": "134"
+  },
+  {
+   "cibo": "Skyr bianco",
+   "field": "fe",
+   "num": "0.07",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»",
+   "before": "0.16"
+  },
+  {
+   "cibo": "Skyr bianco",
+   "field": "mg",
+   "num": "11",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»",
+   "before": "12.2"
+  },
+  {
+   "cibo": "Skyr bianco",
+   "field": "k",
+   "num": "141",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»",
+   "before": "144"
+  },
+  {
+   "cibo": "Yogurt greco 0%",
+   "field": "vitD",
+   "num": "0",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»",
+   "before": "0.1"
+  },
+  {
+   "cibo": "Yogurt greco 0%",
+   "field": "b12",
+   "num": "0.75",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»",
+   "before": "0.5"
+  },
+  {
+   "cibo": "Yogurt greco 0%",
+   "field": "folate",
+   "num": "7",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»",
+   "before": "8"
+  },
+  {
+   "cibo": "Yogurt greco 0%",
+   "field": "ca",
+   "num": "110",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»",
+   "before": "139"
+  },
+  {
+   "cibo": "Yogurt greco 0%",
+   "field": "fe",
+   "num": "0.07",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»",
+   "before": "0.1"
+  },
+  {
+   "cibo": "Yogurt greco 0%",
+   "field": "mg",
+   "num": "11",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»",
+   "before": "12"
+  },
+  {
+   "cibo": "Yogurt greco 0%",
+   "field": "k",
+   "num": "141",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170894 «Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)»",
+   "before": "150"
+  },
+  {
+   "cibo": "Tuorlo d'uovo",
+   "field": "vitD",
+   "num": "5.4",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 172184 «Egg, yolk, raw, fresh»",
+   "before": "2"
+  },
+  {
+   "cibo": "Tuorlo d'uovo",
+   "field": "b12",
+   "num": "1.95",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 172184 «Egg, yolk, raw, fresh»",
+   "before": "3.03"
+  },
+  {
+   "cibo": "Tuorlo d'uovo",
+   "field": "folate",
+   "num": "146",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 172184 «Egg, yolk, raw, fresh»",
+   "before": "159"
+  },
+  {
+   "cibo": "Tuorlo d'uovo",
+   "field": "ca",
+   "num": "129",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 172184 «Egg, yolk, raw, fresh»",
+   "before": "50.2"
+  },
+  {
+   "cibo": "Tuorlo d'uovo",
+   "field": "fe",
+   "num": "2.73",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 172184 «Egg, yolk, raw, fresh»",
+   "before": "0.7"
+  },
+  {
+   "cibo": "Tuorlo d'uovo",
+   "field": "mg",
+   "num": "5",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 172184 «Egg, yolk, raw, fresh»",
+   "before": "1.5"
+  },
+  {
+   "cibo": "Tuorlo d'uovo",
+   "field": "k",
+   "num": "109",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 172184 «Egg, yolk, raw, fresh»",
+   "before": "43"
+  },
+  {
+   "cibo": "Merluzzo, filetti surgelati",
+   "field": "vitD",
+   "num": "0.9",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171955 «Fish, cod, Atlantic, raw»",
+   "before": "1.41"
+  },
+  {
+   "cibo": "Merluzzo, filetti surgelati",
+   "field": "b12",
+   "num": "0.91",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171955 «Fish, cod, Atlantic, raw»",
+   "before": "1.32"
+  },
+  {
+   "cibo": "Merluzzo, filetti surgelati",
+   "field": "folate",
+   "num": "7",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171955 «Fish, cod, Atlantic, raw»",
+   "before": "21.2"
+  },
+  {
+   "cibo": "Merluzzo, filetti surgelati",
+   "field": "ca",
+   "num": "16",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171955 «Fish, cod, Atlantic, raw»",
+   "before": "4.43"
+  },
+  {
+   "cibo": "Merluzzo, filetti surgelati",
+   "field": "fe",
+   "num": "0.38",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171955 «Fish, cod, Atlantic, raw»",
+   "before": "0.49"
+  },
+  {
+   "cibo": "Merluzzo, filetti surgelati",
+   "field": "mg",
+   "num": "32",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171955 «Fish, cod, Atlantic, raw»",
+   "before": "25.6"
+  },
+  {
+   "cibo": "Merluzzo, filetti surgelati",
+   "field": "k",
+   "num": "413",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171955 «Fish, cod, Atlantic, raw»",
+   "before": "357"
+  },
+  {
+   "cibo": "Tonno al naturale, sgocciolato",
+   "field": "vitD",
+   "num": "1.2",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173709 «Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program)»",
+   "before": "5.08"
+  },
+  {
+   "cibo": "Tonno al naturale, sgocciolato",
+   "field": "b12",
+   "num": "2.55",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173709 «Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program)»",
+   "before": "2.53"
+  },
+  {
+   "cibo": "Tonno al naturale, sgocciolato",
+   "field": "folate",
+   "num": "4",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173709 «Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program)»",
+   "before": "16.3"
+  },
+  {
+   "cibo": "Tonno al naturale, sgocciolato",
+   "field": "ca",
+   "num": "17",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173709 «Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program)»",
+   "before": "6.26"
+  },
+  {
+   "cibo": "Tonno al naturale, sgocciolato",
+   "field": "fe",
+   "num": "1.63",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173709 «Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program)»",
+   "before": "0.76"
+  },
+  {
+   "cibo": "Tonno al naturale, sgocciolato",
+   "field": "mg",
+   "num": "23",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173709 «Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program)»",
+   "before": "24"
+  },
+  {
+   "cibo": "Tonno al naturale, sgocciolato",
+   "field": "k",
+   "num": "179",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173709 «Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program)»",
+   "before": "207"
+  },
+  {
+   "cibo": "Lamponi surgelati",
+   "field": "vitC",
+   "num": "17.6",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened»",
+   "before": "18.7"
+  },
+  {
+   "cibo": "Lamponi surgelati",
+   "field": "folate",
+   "num": "28",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened»",
+   "before": "38.1"
+  },
+  {
+   "cibo": "Lamponi surgelati",
+   "field": "ca",
+   "num": "24",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened»",
+   "before": "16"
+  },
+  {
+   "cibo": "Lamponi surgelati",
+   "field": "fe",
+   "num": "0.76",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened»",
+   "before": "0.4"
+  },
+  {
+   "cibo": "Lamponi surgelati",
+   "field": "mg",
+   "num": "23",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened»",
+   "before": "20"
+  },
+  {
+   "cibo": "Lamponi surgelati",
+   "field": "k",
+   "num": "184",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened»",
+   "before": "170"
+  },
+  {
+   "cibo": "Melone cantalupo",
+   "field": "vitC",
+   "num": "36.7",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169092 «Melons, cantaloupe, raw»",
+   "before": "8.14"
+  },
+  {
+   "cibo": "Melone cantalupo",
+   "field": "folate",
+   "num": "21",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169092 «Melons, cantaloupe, raw»",
+   "before": "58.9"
+  },
+  {
+   "cibo": "Melone cantalupo",
+   "field": "ca",
+   "num": "9",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169092 «Melons, cantaloupe, raw»",
+   "before": "11"
+  },
+  {
+   "cibo": "Melone cantalupo",
+   "field": "mg",
+   "num": "12",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169092 «Melons, cantaloupe, raw»",
+   "before": "16"
+  },
+  {
+   "cibo": "Melone cantalupo",
+   "field": "k",
+   "num": "267",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169092 «Melons, cantaloupe, raw»",
+   "before": "380"
+  },
+  {
+   "cibo": "Mirtilli surgelati",
+   "field": "vitC",
+   "num": "2.5",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)»",
+   "before": "9.7"
+  },
+  {
+   "cibo": "Mirtilli surgelati",
+   "field": "folate",
+   "num": "7",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)»",
+   "before": "6"
+  },
+  {
+   "cibo": "Mirtilli surgelati",
+   "field": "ca",
+   "num": "8",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)»",
+   "before": "6"
+  },
+  {
+   "cibo": "Mirtilli surgelati",
+   "field": "fe",
+   "num": "0.18",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)»",
+   "before": "0.28"
+  },
+  {
+   "cibo": "Mirtilli surgelati",
+   "field": "mg",
+   "num": "5",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)»",
+   "before": "6"
+  },
+  {
+   "cibo": "Mirtilli surgelati",
+   "field": "k",
+   "num": "54",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)»",
+   "before": "77"
+  },
+  {
+   "cibo": "Prugne Fresche",
+   "field": "vitC",
+   "num": "9.5",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169949 «Plums, raw»",
+   "before": "7.25"
+  },
+  {
+   "cibo": "Prugne Fresche",
+   "field": "folate",
+   "num": "5",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169949 «Plums, raw»",
+   "before": "4"
+  },
+  {
+   "cibo": "Prugne Fresche",
+   "field": "ca",
+   "num": "6",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169949 «Plums, raw»",
+   "before": "7.29"
+  },
+  {
+   "cibo": "Prugne Fresche",
+   "field": "fe",
+   "num": "0.17",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169949 «Plums, raw»",
+   "before": "0.16"
+  },
+  {
+   "cibo": "Prugne Fresche",
+   "field": "mg",
+   "num": "7",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169949 «Plums, raw»",
+   "before": "6"
+  },
+  {
+   "cibo": "Prugne Fresche",
+   "field": "k",
+   "num": "157",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169949 «Plums, raw»",
+   "before": "149"
+  },
+  {
+   "cibo": "Succo di limone",
+   "field": "vitC",
+   "num": "38.7",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 167747 «Lemon juice, raw»",
+   "before": "24.8"
+  },
+  {
+   "cibo": "Succo di limone",
+   "field": "folate",
+   "num": "20",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 167747 «Lemon juice, raw»",
+   "before": "10"
+  },
+  {
+   "cibo": "Succo di limone",
+   "field": "ca",
+   "num": "6",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 167747 «Lemon juice, raw»",
+   "before": "11"
+  },
+  {
+   "cibo": "Succo di limone",
+   "field": "fe",
+   "num": "0.08",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 167747 «Lemon juice, raw»",
+   "before": "0.13"
+  },
+  {
+   "cibo": "Succo di limone",
+   "field": "mg",
+   "num": "6",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 167747 «Lemon juice, raw»",
+   "before": "8"
+  },
+  {
+   "cibo": "Succo di limone",
+   "field": "k",
+   "num": "103",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 167747 «Lemon juice, raw»",
+   "before": "102"
+  },
+  {
+   "cibo": "Pane rustico",
+   "field": "vitC",
+   "num": "0",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 174913 «Bread, Italian»",
+   "before": "0.3"
+  },
+  {
+   "cibo": "Pane rustico",
+   "field": "mg",
+   "num": "26",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 174913 «Bread, Italian»",
+   "before": "27.7"
+  },
+  {
+   "cibo": "Pane rustico",
+   "field": "k",
+   "num": "124",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 174913 «Bread, Italian»",
+   "before": "165"
+  },
+  {
+   "cibo": "Fiocchi d'avena",
+   "field": "folate",
+   "num": "32",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173904 «Cereals, oats, regular and quick, not fortified, dry»",
+   "before": "56"
+  },
+  {
+   "cibo": "Fiocchi d'avena",
+   "field": "ca",
+   "num": "52",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173904 «Cereals, oats, regular and quick, not fortified, dry»",
+   "before": "54"
+  },
+  {
+   "cibo": "Fiocchi d'avena",
+   "field": "fe",
+   "num": "4.25",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173904 «Cereals, oats, regular and quick, not fortified, dry»",
+   "before": "4.72"
+  },
+  {
+   "cibo": "Fiocchi d'avena",
+   "field": "mg",
+   "num": "138",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173904 «Cereals, oats, regular and quick, not fortified, dry»",
+   "before": "177"
+  },
+  {
+   "cibo": "Fiocchi d'avena",
+   "field": "k",
+   "num": "362",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173904 «Cereals, oats, regular and quick, not fortified, dry»",
+   "before": "429"
+  },
+  {
+   "cibo": "Basilico fresco",
+   "field": "vitC",
+   "num": "18",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 172232 «Basil, fresh»",
+   "before": "14.5"
+  },
+  {
+   "cibo": "Basilico fresco",
+   "field": "ca",
+   "num": "177",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 172232 «Basil, fresh»",
+   "before": "273"
+  },
+  {
+   "cibo": "Basilico fresco",
+   "field": "fe",
+   "num": "3.17",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 172232 «Basil, fresh»",
+   "before": "5.24"
+  },
+  {
+   "cibo": "Cannella",
+   "field": "ca",
+   "num": "1002",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171320 «Spices, cinnamon, ground»",
+   "before": "1000"
+  },
+  {
+   "cibo": "Cumino",
+   "field": "fe",
+   "num": "66.36",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170923 «Spices, cumin seed»",
+   "before": "66.4"
+  },
+  {
+   "cibo": "Cumino",
+   "field": "k",
+   "num": "1788",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170923 «Spices, cumin seed»",
+   "before": "1790"
+  },
+  {
+   "cibo": "Erba cipollina",
+   "field": "vitC",
+   "num": "58.1",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169994 «Chives, raw»",
+   "before": "39.7"
+  },
+  {
+   "cibo": "Erba cipollina",
+   "field": "folate",
+   "num": "105",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169994 «Chives, raw»",
+   "before": "78.3"
+  },
+  {
+   "cibo": "Erba cipollina",
+   "field": "ca",
+   "num": "92",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169994 «Chives, raw»",
+   "before": "92.8"
+  },
+  {
+   "cibo": "Erba cipollina",
+   "field": "fe",
+   "num": "1.6",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169994 «Chives, raw»",
+   "before": "1.31"
+  },
+  {
+   "cibo": "Erba cipollina",
+   "field": "mg",
+   "num": "42",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169994 «Chives, raw»",
+   "before": "23.8"
+  },
+  {
+   "cibo": "Erba cipollina",
+   "field": "k",
+   "num": "296",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169994 «Chives, raw»",
+   "before": "275"
+  },
+  {
+   "cibo": "Menta fresca",
+   "field": "vitC",
+   "num": "31.8",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173474 «Peppermint, fresh»",
+   "before": "22.6"
+  },
+  {
+   "cibo": "Menta fresca",
+   "field": "folate",
+   "num": "114",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173474 «Peppermint, fresh»",
+   "before": "110"
+  },
+  {
+   "cibo": "Menta fresca",
+   "field": "ca",
+   "num": "243",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173474 «Peppermint, fresh»",
+   "before": "221"
+  },
+  {
+   "cibo": "Menta fresca",
+   "field": "fe",
+   "num": "5.08",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173474 «Peppermint, fresh»",
+   "before": "8.48"
+  },
+  {
+   "cibo": "Menta fresca",
+   "field": "mg",
+   "num": "80",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173474 «Peppermint, fresh»",
+   "before": "71.5"
+  },
+  {
+   "cibo": "Menta fresca",
+   "field": "k",
+   "num": "569",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173474 «Peppermint, fresh»",
+   "before": "514"
+  },
+  {
+   "cibo": "Origano secco",
+   "field": "ca",
+   "num": "1597",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171328 «Spices, oregano, dried»",
+   "before": "1600"
+  },
+  {
+   "cibo": "Paprika dolce",
+   "field": "fe",
+   "num": "21.14",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171329 «Spices, paprika»",
+   "before": "21.1"
+  },
+  {
+   "cibo": "Pepe nero macinato",
+   "field": "vitC",
+   "num": "0",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170931 «Spices, pepper, black»",
+   "before": "0.25"
+  },
+  {
+   "cibo": "Pepe nero macinato",
+   "field": "folate",
+   "num": "17",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170931 «Spices, pepper, black»",
+   "before": "21.8"
+  },
+  {
+   "cibo": "Pepe nero macinato",
+   "field": "ca",
+   "num": "443",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170931 «Spices, pepper, black»",
+   "before": "480"
+  },
+  {
+   "cibo": "Pepe nero macinato",
+   "field": "fe",
+   "num": "9.71",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170931 «Spices, pepper, black»",
+   "before": "17"
+  },
+  {
+   "cibo": "Pepe nero macinato",
+   "field": "mg",
+   "num": "171",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170931 «Spices, pepper, black»",
+   "before": "190"
+  },
+  {
+   "cibo": "Pepe nero macinato",
+   "field": "k",
+   "num": "1329",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170931 «Spices, pepper, black»",
+   "before": "1600"
+  },
+  {
+   "cibo": "Prezzemolo fresco",
+   "field": "vitC",
+   "num": "133",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170416 «Parsley, fresh»",
+   "before": "177"
+  },
+  {
+   "cibo": "Prezzemolo fresco",
+   "field": "folate",
+   "num": "152",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170416 «Parsley, fresh»",
+   "before": "134"
+  },
+  {
+   "cibo": "Prezzemolo fresco",
+   "field": "ca",
+   "num": "138",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170416 «Parsley, fresh»",
+   "before": "218"
+  },
+  {
+   "cibo": "Prezzemolo fresco",
+   "field": "fe",
+   "num": "6.2",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170416 «Parsley, fresh»",
+   "before": "4.67"
+  },
+  {
+   "cibo": "Prezzemolo fresco",
+   "field": "mg",
+   "num": "50",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170416 «Parsley, fresh»",
+   "before": "39.5"
+  },
+  {
+   "cibo": "Prezzemolo fresco",
+   "field": "k",
+   "num": "554",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170416 «Parsley, fresh»",
+   "before": "598"
+  },
+  {
+   "cibo": "Sale",
+   "field": "ca",
+   "num": "24",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173468 «Salt, table»",
+   "before": "13.3"
+  },
+  {
+   "cibo": "Sale",
+   "field": "fe",
+   "num": "0.33",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173468 «Salt, table»",
+   "before": "0.29"
+  },
+  {
+   "cibo": "Sale",
+   "field": "mg",
+   "num": "1",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173468 «Salt, table»",
+   "before": "3.15"
+  },
+  {
+   "cibo": "Sale",
+   "field": "k",
+   "num": "8",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173468 «Salt, table»",
+   "before": "16.9"
+  },
+  {
+   "cibo": "Salvia secca",
+   "field": "ca",
+   "num": "1652",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170935 «Spices, sage, ground»",
+   "before": "1650"
+  },
+  {
+   "cibo": "Salvia secca",
+   "field": "fe",
+   "num": "28.12",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170935 «Spices, sage, ground»",
+   "before": "28.1"
+  },
+  {
+   "cibo": "Ceci lessati",
+   "field": "vitC",
+   "num": "1.3",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173757 «Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt»",
+   "before": "0.1"
+  },
+  {
+   "cibo": "Ceci lessati",
+   "field": "folate",
+   "num": "172",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173757 «Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt»",
+   "before": "36.5"
+  },
+  {
+   "cibo": "Ceci lessati",
+   "field": "ca",
+   "num": "49",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173757 «Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt»",
+   "before": "41.2"
+  },
+  {
+   "cibo": "Ceci lessati",
+   "field": "fe",
+   "num": "2.89",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173757 «Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt»",
+   "before": "1.15"
+  },
+  {
+   "cibo": "Ceci lessati",
+   "field": "mg",
+   "num": "48",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173757 «Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt»",
+   "before": "27.5"
+  },
+  {
+   "cibo": "Ceci lessati",
+   "field": "k",
+   "num": "291",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173757 «Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt»",
+   "before": "135"
+  },
+  {
+   "cibo": "Hummus",
+   "field": "vitC",
+   "num": "0",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 174289 «Hummus, commercial»",
+   "before": "1"
+  },
+  {
+   "cibo": "Hummus",
+   "field": "folate",
+   "num": "48",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 174289 «Hummus, commercial»",
+   "before": "80"
+  },
+  {
+   "cibo": "Hummus",
+   "field": "ca",
+   "num": "47",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 174289 «Hummus, commercial»",
+   "before": "45"
+  },
+  {
+   "cibo": "Hummus",
+   "field": "fe",
+   "num": "2.54",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 174289 «Hummus, commercial»",
+   "before": "2"
+  },
+  {
+   "cibo": "Hummus",
+   "field": "mg",
+   "num": "75",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 174289 «Hummus, commercial»",
+   "before": "35"
+  },
+  {
+   "cibo": "Hummus",
+   "field": "k",
+   "num": "312",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 174289 «Hummus, commercial»",
+   "before": "300"
+  },
+  {
+   "cibo": "Petto di pollo, crudo",
+   "field": "vitC",
+   "num": "0",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171077 «Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw»",
+   "before": "4.89"
+  },
+  {
+   "cibo": "Petto di pollo, crudo",
+   "field": "vitD",
+   "num": "0",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171077 «Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw»",
+   "before": "0.125"
+  },
+  {
+   "cibo": "Petto di pollo, crudo",
+   "field": "b12",
+   "num": "0.21",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171077 «Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw»",
+   "before": "0.17"
+  },
+  {
+   "cibo": "Petto di pollo, crudo",
+   "field": "folate",
+   "num": "9",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171077 «Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw»",
+   "before": "14.6"
+  },
+  {
+   "cibo": "Petto di pollo, crudo",
+   "field": "ca",
+   "num": "5",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171077 «Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw»",
+   "before": "3.3"
+  },
+  {
+   "cibo": "Petto di pollo, crudo",
+   "field": "fe",
+   "num": "0.37",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171077 «Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw»",
+   "before": "0.33"
+  },
+  {
+   "cibo": "Petto di pollo, crudo",
+   "field": "mg",
+   "num": "28",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171077 «Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw»",
+   "before": "32"
+  },
+  {
+   "cibo": "Petto di pollo, crudo",
+   "field": "k",
+   "num": "334",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171077 «Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw»",
+   "before": "390"
+  },
+  {
+   "cibo": "Burro di arachidi 100%",
+   "field": "folate",
+   "num": "87",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 172470 «Peanut butter, smooth style, without salt»",
+   "before": "70"
+  },
+  {
+   "cibo": "Burro di arachidi 100%",
+   "field": "ca",
+   "num": "49",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 172470 «Peanut butter, smooth style, without salt»",
+   "before": "43"
+  },
+  {
+   "cibo": "Burro di arachidi 100%",
+   "field": "fe",
+   "num": "1.74",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 172470 «Peanut butter, smooth style, without salt»",
+   "before": "1.92"
+  },
+  {
+   "cibo": "Burro di arachidi 100%",
+   "field": "mg",
+   "num": "168",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 172470 «Peanut butter, smooth style, without salt»",
+   "before": "174"
+  },
+  {
+   "cibo": "Burro di arachidi 100%",
+   "field": "k",
+   "num": "558",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 172470 «Peanut butter, smooth style, without salt»",
+   "before": "629"
+  },
+  {
+   "cibo": "Cocco rapè",
+   "field": "folate",
+   "num": "9",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170170 «Nuts, coconut meat, dried (desiccated), not sweetened»",
+   "before": "16.5"
+  },
+  {
+   "cibo": "Cocco rapè",
+   "field": "ca",
+   "num": "26",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170170 «Nuts, coconut meat, dried (desiccated), not sweetened»",
+   "before": "18.4"
+  },
+  {
+   "cibo": "Cocco rapè",
+   "field": "fe",
+   "num": "3.32",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170170 «Nuts, coconut meat, dried (desiccated), not sweetened»",
+   "before": "3.46"
+  },
+  {
+   "cibo": "Cocco rapè",
+   "field": "k",
+   "num": "543",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170170 «Nuts, coconut meat, dried (desiccated), not sweetened»",
+   "before": "647"
+  },
+  {
+   "cibo": "Crema 100% pistacchi",
+   "field": "vitC",
+   "num": "5.6",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170184 «Nuts, pistachio nuts, raw»",
+   "before": "3.33"
+  },
+  {
+   "cibo": "Crema 100% pistacchi",
+   "field": "folate",
+   "num": "51",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170184 «Nuts, pistachio nuts, raw»",
+   "before": "50.8"
+  },
+  {
+   "cibo": "Crema 100% pistacchi",
+   "field": "ca",
+   "num": "105",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170184 «Nuts, pistachio nuts, raw»",
+   "before": "108"
+  },
+  {
+   "cibo": "Crema 100% pistacchi",
+   "field": "fe",
+   "num": "3.92",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170184 «Nuts, pistachio nuts, raw»",
+   "before": "4.1"
+  },
+  {
+   "cibo": "Crema 100% pistacchi",
+   "field": "mg",
+   "num": "121",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170184 «Nuts, pistachio nuts, raw»",
+   "before": "115"
+  },
+  {
+   "cibo": "Crema 100% pistacchi",
+   "field": "k",
+   "num": "1025",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170184 «Nuts, pistachio nuts, raw»",
+   "before": "1020"
+  },
+  {
+   "cibo": "Granella di nocciole",
+   "field": "vitC",
+   "num": "6.3",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170581 «Nuts, hazelnuts or filberts»",
+   "before": "3.8"
+  },
+  {
+   "cibo": "Granella di nocciole",
+   "field": "folate",
+   "num": "113",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170581 «Nuts, hazelnuts or filberts»",
+   "before": "88"
+  },
+  {
+   "cibo": "Granella di nocciole",
+   "field": "ca",
+   "num": "114",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170581 «Nuts, hazelnuts or filberts»",
+   "before": "123"
+  },
+  {
+   "cibo": "Granella di nocciole",
+   "field": "fe",
+   "num": "4.7",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170581 «Nuts, hazelnuts or filberts»",
+   "before": "4.38"
+  },
+  {
+   "cibo": "Granella di nocciole",
+   "field": "mg",
+   "num": "163",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170581 «Nuts, hazelnuts or filberts»",
+   "before": "173"
+  },
+  {
+   "cibo": "Granella di nocciole",
+   "field": "k",
+   "num": "680",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170581 «Nuts, hazelnuts or filberts»",
+   "before": "755"
+  },
+  {
+   "cibo": "Mandorle a lamelle",
+   "field": "folate",
+   "num": "44",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170567 «Nuts, almonds»",
+   "before": "49"
+  },
+  {
+   "cibo": "Mandorle a lamelle",
+   "field": "ca",
+   "num": "269",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170567 «Nuts, almonds»",
+   "before": "236"
+  },
+  {
+   "cibo": "Mandorle a lamelle",
+   "field": "fe",
+   "num": "3.71",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170567 «Nuts, almonds»",
+   "before": "3.28"
+  },
+  {
+   "cibo": "Mandorle a lamelle",
+   "field": "mg",
+   "num": "270",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170567 «Nuts, almonds»",
+   "before": "268"
+  },
+  {
+   "cibo": "Mandorle a lamelle",
+   "field": "k",
+   "num": "733",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170567 «Nuts, almonds»",
+   "before": "659"
+  },
+  {
+   "cibo": "Noci",
+   "field": "vitC",
+   "num": "1.3",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170187 «Nuts, walnuts, english»",
+   "before": "0.77"
+  },
+  {
+   "cibo": "Noci",
+   "field": "folate",
+   "num": "98",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170187 «Nuts, walnuts, english»",
+   "before": "120"
+  },
+  {
+   "cibo": "Noci",
+   "field": "ca",
+   "num": "98",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170187 «Nuts, walnuts, english»",
+   "before": "75"
+  },
+  {
+   "cibo": "Noci",
+   "field": "fe",
+   "num": "2.91",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170187 «Nuts, walnuts, english»",
+   "before": "2.2"
+  },
+  {
+   "cibo": "Noci",
+   "field": "mg",
+   "num": "158",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170187 «Nuts, walnuts, english»",
+   "before": "140"
+  },
+  {
+   "cibo": "Noci",
+   "field": "k",
+   "num": "441",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170187 «Nuts, walnuts, english»",
+   "before": "430"
+  },
+  {
+   "cibo": "Semi di girasole",
+   "field": "folate",
+   "num": "227",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170562 «Seeds, sunflower seed kernels, dried»",
+   "before": "254"
+  },
+  {
+   "cibo": "Semi di girasole",
+   "field": "ca",
+   "num": "78",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170562 «Seeds, sunflower seed kernels, dried»",
+   "before": "86.5"
+  },
+  {
+   "cibo": "Semi di girasole",
+   "field": "fe",
+   "num": "5.25",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170562 «Seeds, sunflower seed kernels, dried»",
+   "before": "4.9"
+  },
+  {
+   "cibo": "Semi di girasole",
+   "field": "mg",
+   "num": "325",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170562 «Seeds, sunflower seed kernels, dried»",
+   "before": "364"
+  },
+  {
+   "cibo": "Semi di girasole",
+   "field": "k",
+   "num": "645",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170562 «Seeds, sunflower seed kernels, dried»",
+   "before": "578"
+  },
+  {
+   "cibo": "Semi di lino",
+   "field": "folate",
+   "num": "87",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169414 «Seeds, flaxseed»",
+   "before": "93.7"
+  },
+  {
+   "cibo": "Semi di lino",
+   "field": "ca",
+   "num": "255",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169414 «Seeds, flaxseed»",
+   "before": "228"
+  },
+  {
+   "cibo": "Semi di lino",
+   "field": "fe",
+   "num": "5.73",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169414 «Seeds, flaxseed»",
+   "before": "10.2"
+  },
+  {
+   "cibo": "Semi di lino",
+   "field": "mg",
+   "num": "392",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169414 «Seeds, flaxseed»",
+   "before": "372"
+  },
+  {
+   "cibo": "Semi di lino",
+   "field": "k",
+   "num": "813",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169414 «Seeds, flaxseed»",
+   "before": "641"
+  },
+  {
+   "cibo": "Tahina",
+   "field": "vitC",
+   "num": "0",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170189 «Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)»",
+   "before": "4.2"
+  },
+  {
+   "cibo": "Tahina",
+   "field": "ca",
+   "num": "426",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170189 «Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)»",
+   "before": "284"
+  },
+  {
+   "cibo": "Tahina",
+   "field": "fe",
+   "num": "8.95",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170189 «Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)»",
+   "before": "6.69"
+  },
+  {
+   "cibo": "Tahina",
+   "field": "k",
+   "num": "414",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170189 «Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)»",
+   "before": "437"
+  },
+  {
+   "cibo": "Olio extravergine d'oliva",
+   "field": "ca",
+   "num": "1",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171413 «Oil, olive, salad or cooking»",
+   "before": "0"
+  },
+  {
+   "cibo": "Olio extravergine d'oliva",
+   "field": "fe",
+   "num": "0.56",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171413 «Oil, olive, salad or cooking»",
+   "before": "0"
+  },
+  {
+   "cibo": "Olio extravergine d'oliva",
+   "field": "k",
+   "num": "1",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171413 «Oil, olive, salad or cooking»",
+   "before": "0"
+  },
+  {
+   "cibo": "Aceto balsamico di Modena",
+   "field": "vitC",
+   "num": "0",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 172241 «Vinegar, balsamic»",
+   "before": "0.25"
+  },
+  {
+   "cibo": "Aceto balsamico di Modena",
+   "field": "ca",
+   "num": "27",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 172241 «Vinegar, balsamic»",
+   "before": "18"
+  },
+  {
+   "cibo": "Aceto balsamico di Modena",
+   "field": "fe",
+   "num": "0.72",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 172241 «Vinegar, balsamic»",
+   "before": "0.95"
+  },
+  {
+   "cibo": "Aceto balsamico di Modena",
+   "field": "k",
+   "num": "112",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 172241 «Vinegar, balsamic»",
+   "before": "160"
+  },
+  {
+   "cibo": "Aceto di vino",
+   "field": "vitC",
+   "num": "0.5",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 172240 «Vinegar, red wine»",
+   "before": "0.25"
+  },
+  {
+   "cibo": "Aceto di vino",
+   "field": "ca",
+   "num": "6",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 172240 «Vinegar, red wine»",
+   "before": "10"
+  },
+  {
+   "cibo": "Aceto di vino",
+   "field": "fe",
+   "num": "0.45",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 172240 «Vinegar, red wine»",
+   "before": "0.41"
+  },
+  {
+   "cibo": "Aceto di vino",
+   "field": "mg",
+   "num": "4",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 172240 «Vinegar, red wine»",
+   "before": "5.9"
+  },
+  {
+   "cibo": "Aceto di vino",
+   "field": "k",
+   "num": "39",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 172240 «Vinegar, red wine»",
+   "before": "74"
+  },
+  {
+   "cibo": "Ketchup",
+   "field": "vitC",
+   "num": "4.1",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 168556 «Catsup»",
+   "before": "9.52"
+  },
+  {
+   "cibo": "Ketchup",
+   "field": "folate",
+   "num": "9",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 168556 «Catsup»",
+   "before": "7.5"
+  },
+  {
+   "cibo": "Ketchup",
+   "field": "ca",
+   "num": "15",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 168556 «Catsup»",
+   "before": "21.4"
+  },
+  {
+   "cibo": "Ketchup",
+   "field": "fe",
+   "num": "0.35",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 168556 «Catsup»",
+   "before": "0.77"
+  },
+  {
+   "cibo": "Ketchup",
+   "field": "mg",
+   "num": "13",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 168556 «Catsup»",
+   "before": "21.2"
+  },
+  {
+   "cibo": "Ketchup",
+   "field": "k",
+   "num": "281",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 168556 «Catsup»",
+   "before": "485"
+  },
+  {
+   "cibo": "Maionese",
+   "field": "vitC",
+   "num": "0",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171009 «Salad dressing, mayonnaise, regular»",
+   "before": "0.25"
+  },
+  {
+   "cibo": "Maionese",
+   "field": "vitD",
+   "num": "0.2",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171009 «Salad dressing, mayonnaise, regular»",
+   "before": "0"
+  },
+  {
+   "cibo": "Maionese",
+   "field": "b12",
+   "num": "0.12",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171009 «Salad dressing, mayonnaise, regular»",
+   "before": "0.39"
+  },
+  {
+   "cibo": "Maionese",
+   "field": "folate",
+   "num": "5",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171009 «Salad dressing, mayonnaise, regular»",
+   "before": "8"
+  },
+  {
+   "cibo": "Maionese",
+   "field": "ca",
+   "num": "8",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171009 «Salad dressing, mayonnaise, regular»",
+   "before": "17.6"
+  },
+  {
+   "cibo": "Maionese",
+   "field": "fe",
+   "num": "0.21",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171009 «Salad dressing, mayonnaise, regular»",
+   "before": "0.34"
+  },
+  {
+   "cibo": "Maionese",
+   "field": "mg",
+   "num": "1",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171009 «Salad dressing, mayonnaise, regular»",
+   "before": "6.42"
+  },
+  {
+   "cibo": "Maionese",
+   "field": "k",
+   "num": "20",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171009 «Salad dressing, mayonnaise, regular»",
+   "before": "28.1"
+  },
+  {
+   "cibo": "Olive nere",
+   "field": "vitC",
+   "num": "0.9",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169094 «Olives, ripe, canned (small-extra large)»",
+   "before": "0.25"
+  },
+  {
+   "cibo": "Olive nere",
+   "field": "folate",
+   "num": "0",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169094 «Olives, ripe, canned (small-extra large)»",
+   "before": "2.5"
+  },
+  {
+   "cibo": "Olive nere",
+   "field": "ca",
+   "num": "88",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169094 «Olives, ripe, canned (small-extra large)»",
+   "before": "80"
+  },
+  {
+   "cibo": "Olive nere",
+   "field": "fe",
+   "num": "6.28",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169094 «Olives, ripe, canned (small-extra large)»",
+   "before": "8.5"
+  },
+  {
+   "cibo": "Olive nere",
+   "field": "mg",
+   "num": "4",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169094 «Olives, ripe, canned (small-extra large)»",
+   "before": "16"
+  },
+  {
+   "cibo": "Olive nere",
+   "field": "k",
+   "num": "8",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169094 «Olives, ripe, canned (small-extra large)»",
+   "before": "19"
+  },
+  {
+   "cibo": "Passata di pomodoro",
+   "field": "vitC",
+   "num": "10.6",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170460 «Tomato products, canned, puree, without salt added»",
+   "before": "9"
+  },
+  {
+   "cibo": "Passata di pomodoro",
+   "field": "folate",
+   "num": "11",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170460 «Tomato products, canned, puree, without salt added»",
+   "before": "72"
+  },
+  {
+   "cibo": "Passata di pomodoro",
+   "field": "ca",
+   "num": "18",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170460 «Tomato products, canned, puree, without salt added»",
+   "before": "19.9"
+  },
+  {
+   "cibo": "Passata di pomodoro",
+   "field": "fe",
+   "num": "1.78",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170460 «Tomato products, canned, puree, without salt added»",
+   "before": "0.6"
+  },
+  {
+   "cibo": "Passata di pomodoro",
+   "field": "mg",
+   "num": "23",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170460 «Tomato products, canned, puree, without salt added»",
+   "before": "30"
+  },
+  {
+   "cibo": "Passata di pomodoro",
+   "field": "k",
+   "num": "439",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170460 «Tomato products, canned, puree, without salt added»",
+   "before": "798"
+  },
+  {
+   "cibo": "Pesto alla genovese",
+   "field": "vitC",
+   "num": "0",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171579 «Sauce, pesto, ready-to-serve, refrigerated»",
+   "before": "92.6"
+  },
+  {
+   "cibo": "Pesto alla genovese",
+   "field": "ca",
+   "num": "306",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171579 «Sauce, pesto, ready-to-serve, refrigerated»",
+   "before": "150"
+  },
+  {
+   "cibo": "Pesto alla genovese",
+   "field": "fe",
+   "num": "0.57",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171579 «Sauce, pesto, ready-to-serve, refrigerated»",
+   "before": "0.59"
+  },
+  {
+   "cibo": "Pesto alla genovese",
+   "field": "mg",
+   "num": "47",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171579 «Sauce, pesto, ready-to-serve, refrigerated»",
+   "before": "36"
+  },
+  {
+   "cibo": "Pesto alla genovese",
+   "field": "k",
+   "num": "560",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 171579 «Sauce, pesto, ready-to-serve, refrigerated»",
+   "before": "200"
+  },
+  {
+   "cibo": "Salsa barbecue",
+   "field": "vitC",
+   "num": "0.6",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 174523 «Sauce, barbecue»",
+   "before": "0.25"
+  },
+  {
+   "cibo": "Salsa barbecue",
+   "field": "folate",
+   "num": "2",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 174523 «Sauce, barbecue»",
+   "before": "9.28"
+  },
+  {
+   "cibo": "Salsa barbecue",
+   "field": "ca",
+   "num": "33",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 174523 «Sauce, barbecue»",
+   "before": "46"
+  },
+  {
+   "cibo": "Salsa barbecue",
+   "field": "fe",
+   "num": "0.64",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 174523 «Sauce, barbecue»",
+   "before": "0.93"
+  },
+  {
+   "cibo": "Salsa barbecue",
+   "field": "mg",
+   "num": "13",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 174523 «Sauce, barbecue»",
+   "before": "12"
+  },
+  {
+   "cibo": "Salsa barbecue",
+   "field": "k",
+   "num": "232",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 174523 «Sauce, barbecue»",
+   "before": "220"
+  },
+  {
+   "cibo": "Salsa di soia",
+   "field": "folate",
+   "num": "14",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 174277 «Soy sauce made from soy and wheat (shoyu)»",
+   "before": "16"
+  },
+  {
+   "cibo": "Salsa di soia",
+   "field": "ca",
+   "num": "33",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 174277 «Soy sauce made from soy and wheat (shoyu)»",
+   "before": "27.3"
+  },
+  {
+   "cibo": "Salsa di soia",
+   "field": "fe",
+   "num": "1.45",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 174277 «Soy sauce made from soy and wheat (shoyu)»",
+   "before": "1.72"
+  },
+  {
+   "cibo": "Salsa di soia",
+   "field": "mg",
+   "num": "74",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 174277 «Soy sauce made from soy and wheat (shoyu)»",
+   "before": "83.7"
+  },
+  {
+   "cibo": "Salsa di soia",
+   "field": "k",
+   "num": "435",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 174277 «Soy sauce made from soy and wheat (shoyu)»",
+   "before": "547"
+  },
+  {
+   "cibo": "Senape",
+   "field": "folate",
+   "num": "7",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 172234 «Mustard, prepared, yellow»",
+   "before": "7.5"
+  },
+  {
+   "cibo": "Senape",
+   "field": "ca",
+   "num": "63",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 172234 «Mustard, prepared, yellow»",
+   "before": "86.3"
+  },
+  {
+   "cibo": "Senape",
+   "field": "fe",
+   "num": "1.61",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 172234 «Mustard, prepared, yellow»",
+   "before": "1.83"
+  },
+  {
+   "cibo": "Senape",
+   "field": "mg",
+   "num": "48",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 172234 «Mustard, prepared, yellow»",
+   "before": "48.3"
+  },
+  {
+   "cibo": "Senape",
+   "field": "k",
+   "num": "152",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 172234 «Mustard, prepared, yellow»",
+   "before": "150"
+  },
+  {
+   "cibo": "Proteine del siero (whey)",
+   "field": "vitC",
+   "num": "34.9",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173177 «Beverages, Whey protein powder isolate»",
+   "before": "0"
+  },
+  {
+   "cibo": "Proteine del siero (whey)",
+   "field": "b12",
+   "num": "3.49",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 173177 «Beverages, Whey protein powder isolate»",
+   "before": "0"
+  },
+  {
+   "cibo": "Cacao amaro in polvere",
+   "field": "vitD",
+   "num": "0",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169593 «Cocoa, dry powder, unsweetened»",
+   "before": "2.73"
+  },
+  {
+   "cibo": "Cacao amaro in polvere",
+   "field": "folate",
+   "num": "32",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169593 «Cocoa, dry powder, unsweetened»",
+   "before": "107"
+  },
+  {
+   "cibo": "Cacao amaro in polvere",
+   "field": "ca",
+   "num": "128",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169593 «Cocoa, dry powder, unsweetened»",
+   "before": "140"
+  },
+  {
+   "cibo": "Cacao amaro in polvere",
+   "field": "fe",
+   "num": "13.86",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169593 «Cocoa, dry powder, unsweetened»",
+   "before": "48.5"
+  },
+  {
+   "cibo": "Cacao amaro in polvere",
+   "field": "mg",
+   "num": "499",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169593 «Cocoa, dry powder, unsweetened»",
+   "before": "500"
+  },
+  {
+   "cibo": "Cacao amaro in polvere",
+   "field": "k",
+   "num": "1524",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169593 «Cocoa, dry powder, unsweetened»",
+   "before": "3900"
+  },
+  {
+   "cibo": "Cioccolato fondente 70%",
+   "field": "b12",
+   "num": "0.28",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170273 «Chocolate, dark, 70-85% cacao solids»",
+   "before": "0.35"
+  },
+  {
+   "cibo": "Cioccolato fondente 70%",
+   "field": "ca",
+   "num": "73",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170273 «Chocolate, dark, 70-85% cacao solids»",
+   "before": "62"
+  },
+  {
+   "cibo": "Cioccolato fondente 70%",
+   "field": "fe",
+   "num": "11.9",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170273 «Chocolate, dark, 70-85% cacao solids»",
+   "before": "11"
+  },
+  {
+   "cibo": "Cioccolato fondente 70%",
+   "field": "mg",
+   "num": "228",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170273 «Chocolate, dark, 70-85% cacao solids»",
+   "before": "200"
+  },
+  {
+   "cibo": "Cioccolato fondente 70%",
+   "field": "k",
+   "num": "715",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170273 «Chocolate, dark, 70-85% cacao solids»",
+   "before": "750"
+  },
+  {
+   "cibo": "Confettura extra di ciliegie",
+   "field": "vitC",
+   "num": "8.8",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169641 «Jams and preserves»",
+   "before": "19.6"
+  },
+  {
+   "cibo": "Confettura extra di ciliegie",
+   "field": "folate",
+   "num": "11",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169641 «Jams and preserves»",
+   "before": "6"
+  },
+  {
+   "cibo": "Confettura extra di ciliegie",
+   "field": "ca",
+   "num": "20",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169641 «Jams and preserves»",
+   "before": "12"
+  },
+  {
+   "cibo": "Confettura extra di ciliegie",
+   "field": "fe",
+   "num": "0.49",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169641 «Jams and preserves»",
+   "before": "0.22"
+  },
+  {
+   "cibo": "Confettura extra di ciliegie",
+   "field": "mg",
+   "num": "4",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169641 «Jams and preserves»",
+   "before": "7.1"
+  },
+  {
+   "cibo": "Confettura extra di ciliegie",
+   "field": "k",
+   "num": "77",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169641 «Jams and preserves»",
+   "before": "110"
+  },
+  {
+   "cibo": "Confettura extra di fragole",
+   "field": "vitC",
+   "num": "8.8",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169641 «Jams and preserves»",
+   "before": "11.4"
+  },
+  {
+   "cibo": "Confettura extra di fragole",
+   "field": "folate",
+   "num": "11",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169641 «Jams and preserves»",
+   "before": "24.6"
+  },
+  {
+   "cibo": "Confettura extra di fragole",
+   "field": "ca",
+   "num": "20",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169641 «Jams and preserves»",
+   "before": "9"
+  },
+  {
+   "cibo": "Confettura extra di fragole",
+   "field": "fe",
+   "num": "0.49",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169641 «Jams and preserves»",
+   "before": "0.17"
+  },
+  {
+   "cibo": "Confettura extra di fragole",
+   "field": "mg",
+   "num": "4",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169641 «Jams and preserves»",
+   "before": "5.7"
+  },
+  {
+   "cibo": "Marmellata di arance",
+   "field": "vitC",
+   "num": "4.8",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 168819 «Marmalade, orange»",
+   "before": "8.92"
+  },
+  {
+   "cibo": "Marmellata di arance",
+   "field": "folate",
+   "num": "9",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 168819 «Marmalade, orange»",
+   "before": "6.27"
+  },
+  {
+   "cibo": "Marmellata di arance",
+   "field": "ca",
+   "num": "38",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 168819 «Marmalade, orange»",
+   "before": "33"
+  },
+  {
+   "cibo": "Marmellata di arance",
+   "field": "fe",
+   "num": "0.15",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 168819 «Marmalade, orange»",
+   "before": "0.08"
+  },
+  {
+   "cibo": "Marmellata di arance",
+   "field": "mg",
+   "num": "2",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 168819 «Marmalade, orange»",
+   "before": "4.2"
+  },
+  {
+   "cibo": "Marmellata di arance",
+   "field": "k",
+   "num": "37",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 168819 «Marmalade, orange»",
+   "before": "49"
+  },
+  {
+   "cibo": "Miele",
+   "field": "vitC",
+   "num": "0.5",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169640 «Honey»",
+   "before": "0.8"
+  },
+  {
+   "cibo": "Miele",
+   "field": "ca",
+   "num": "6",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169640 «Honey»",
+   "before": "7.93"
+  },
+  {
+   "cibo": "Miele",
+   "field": "fe",
+   "num": "0.42",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169640 «Honey»",
+   "before": "0.18"
+  },
+  {
+   "cibo": "Miele",
+   "field": "mg",
+   "num": "2",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169640 «Honey»",
+   "before": "4.26"
+  },
+  {
+   "cibo": "Miele",
+   "field": "k",
+   "num": "52",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169640 «Honey»",
+   "before": "70.3"
+  },
+  {
+   "cibo": "Sciroppo d'acero",
+   "field": "ca",
+   "num": "102",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169661 «Syrups, maple»",
+   "before": "106"
+  },
+  {
+   "cibo": "Sciroppo d'acero",
+   "field": "k",
+   "num": "212",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169661 «Syrups, maple»",
+   "before": "219"
+  },
+  {
+   "cibo": "Aglio",
+   "field": "vitC",
+   "num": "31.2",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169230 «Garlic, raw»",
+   "before": "0.25"
+  },
+  {
+   "cibo": "Aglio",
+   "field": "folate",
+   "num": "3",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169230 «Garlic, raw»",
+   "before": "26.1"
+  },
+  {
+   "cibo": "Aglio",
+   "field": "ca",
+   "num": "181",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169230 «Garlic, raw»",
+   "before": "11"
+  },
+  {
+   "cibo": "Aglio",
+   "field": "fe",
+   "num": "1.7",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169230 «Garlic, raw»",
+   "before": "0.63"
+  },
+  {
+   "cibo": "Aglio",
+   "field": "mg",
+   "num": "25",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169230 «Garlic, raw»",
+   "before": "20"
+  },
+  {
+   "cibo": "Aglio",
+   "field": "k",
+   "num": "401",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169230 «Garlic, raw»",
+   "before": "530"
+  },
+  {
+   "cibo": "Broccoli surgelati",
+   "field": "vitC",
+   "num": "56.4",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169968 «Broccoli, frozen, chopped, unprepared»",
+   "before": "62.3"
+  },
+  {
+   "cibo": "Broccoli surgelati",
+   "field": "folate",
+   "num": "67",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169968 «Broccoli, frozen, chopped, unprepared»",
+   "before": "80.5"
+  },
+  {
+   "cibo": "Broccoli surgelati",
+   "field": "ca",
+   "num": "56",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169968 «Broccoli, frozen, chopped, unprepared»",
+   "before": "48.5"
+  },
+  {
+   "cibo": "Broccoli surgelati",
+   "field": "fe",
+   "num": "0.81",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169968 «Broccoli, frozen, chopped, unprepared»",
+   "before": "0.77"
+  },
+  {
+   "cibo": "Broccoli surgelati",
+   "field": "mg",
+   "num": "18",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169968 «Broccoli, frozen, chopped, unprepared»",
+   "before": "17"
+  },
+  {
+   "cibo": "Broccoli surgelati",
+   "field": "k",
+   "num": "212",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169968 «Broccoli, frozen, chopped, unprepared»",
+   "before": "231"
+  },
+  {
+   "cibo": "Carote",
+   "field": "vitC",
+   "num": "5.9",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170393 «Carrots, raw»",
+   "before": "2.05"
+  },
+  {
+   "cibo": "Carote",
+   "field": "folate",
+   "num": "19",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170393 «Carrots, raw»",
+   "before": "59.4"
+  },
+  {
+   "cibo": "Carote",
+   "field": "ca",
+   "num": "33",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170393 «Carrots, raw»",
+   "before": "25"
+  },
+  {
+   "cibo": "Carote",
+   "field": "fe",
+   "num": "0.3",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170393 «Carrots, raw»",
+   "before": "0.24"
+  },
+  {
+   "cibo": "Carote",
+   "field": "mg",
+   "num": "12",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170393 «Carrots, raw»",
+   "before": "10"
+  },
+  {
+   "cibo": "Carote",
+   "field": "k",
+   "num": "320",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170393 «Carrots, raw»",
+   "before": "230"
+  },
+  {
+   "cibo": "Cipolla",
+   "field": "vitC",
+   "num": "7.4",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170000 «Onions, raw»",
+   "before": "3.9"
+  },
+  {
+   "cibo": "Cipolla",
+   "field": "folate",
+   "num": "19",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170000 «Onions, raw»",
+   "before": "29.6"
+  },
+  {
+   "cibo": "Cipolla",
+   "field": "ca",
+   "num": "23",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170000 «Onions, raw»",
+   "before": "25"
+  },
+  {
+   "cibo": "Cipolla",
+   "field": "fe",
+   "num": "0.21",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170000 «Onions, raw»",
+   "before": "0"
+  },
+  {
+   "cibo": "Cipolla",
+   "field": "mg",
+   "num": "10",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170000 «Onions, raw»",
+   "before": "9"
+  },
+  {
+   "cibo": "Cipolla",
+   "field": "k",
+   "num": "146",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170000 «Onions, raw»",
+   "before": "190"
+  },
+  {
+   "cibo": "Cipolla disidratata in fiocchi",
+   "field": "k",
+   "num": "1622",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170002 «Onions, dehydrated flakes»",
+   "before": "1620"
+  },
+  {
+   "cibo": "Cuori di carciofo surgelati",
+   "field": "vitC",
+   "num": "5.3",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 168387 «Artichokes, (globe or french), frozen, unprepared»",
+   "before": "20"
+  },
+  {
+   "cibo": "Cuori di carciofo surgelati",
+   "field": "folate",
+   "num": "126",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 168387 «Artichokes, (globe or french), frozen, unprepared»",
+   "before": "40"
+  },
+  {
+   "cibo": "Cuori di carciofo surgelati",
+   "field": "ca",
+   "num": "19",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 168387 «Artichokes, (globe or french), frozen, unprepared»",
+   "before": "30"
+  },
+  {
+   "cibo": "Cuori di carciofo surgelati",
+   "field": "fe",
+   "num": "0.5",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 168387 «Artichokes, (globe or french), frozen, unprepared»",
+   "before": "0.6"
+  },
+  {
+   "cibo": "Cuori di carciofo surgelati",
+   "field": "mg",
+   "num": "27",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 168387 «Artichokes, (globe or french), frozen, unprepared»",
+   "before": "15"
+  },
+  {
+   "cibo": "Cuori di carciofo surgelati",
+   "field": "k",
+   "num": "248",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 168387 «Artichokes, (globe or french), frozen, unprepared»",
+   "before": "250"
+  },
+  {
+   "cibo": "Zucchine fresche",
+   "field": "vitC",
+   "num": "17.9",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169291 «Squash, summer, zucchini, includes skin, raw»",
+   "before": "17.5"
+  },
+  {
+   "cibo": "Zucchine fresche",
+   "field": "folate",
+   "num": "24",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169291 «Squash, summer, zucchini, includes skin, raw»",
+   "before": "36"
+  },
+  {
+   "cibo": "Zucchine fresche",
+   "field": "ca",
+   "num": "16",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169291 «Squash, summer, zucchini, includes skin, raw»",
+   "before": "18.7"
+  },
+  {
+   "cibo": "Zucchine fresche",
+   "field": "fe",
+   "num": "0.37",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169291 «Squash, summer, zucchini, includes skin, raw»",
+   "before": "0.36"
+  },
+  {
+   "cibo": "Zucchine fresche",
+   "field": "mg",
+   "num": "18",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169291 «Squash, summer, zucchini, includes skin, raw»",
+   "before": "17.5"
+  },
+  {
+   "cibo": "Zucchine fresche",
+   "field": "k",
+   "num": "261",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 169291 «Squash, summer, zucchini, includes skin, raw»",
+   "before": "262"
+  },
+  {
+   "cibo": "Patate",
+   "field": "vitC",
+   "num": "19.7",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170026 «Potatoes, flesh and skin, raw»",
+   "before": "18.9"
+  },
+  {
+   "cibo": "Patate",
+   "field": "folate",
+   "num": "15",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170026 «Potatoes, flesh and skin, raw»",
+   "before": "26"
+  },
+  {
+   "cibo": "Patate",
+   "field": "ca",
+   "num": "12",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170026 «Potatoes, flesh and skin, raw»",
+   "before": "14.3"
+  },
+  {
+   "cibo": "Patate",
+   "field": "fe",
+   "num": "0.81",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170026 «Potatoes, flesh and skin, raw»",
+   "before": "0.91"
+  },
+  {
+   "cibo": "Patate",
+   "field": "mg",
+   "num": "23",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170026 «Potatoes, flesh and skin, raw»",
+   "before": "22"
+  },
+  {
+   "cibo": "Patate",
+   "field": "k",
+   "num": "425",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170026 «Potatoes, flesh and skin, raw»",
+   "before": "418"
+  },
+  {
+   "cibo": "Pistacchi sgusciati",
+   "field": "vitC",
+   "num": "5.6",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170184 «Nuts, pistachio nuts, raw»",
+   "before": "3.33"
+  },
+  {
+   "cibo": "Pistacchi sgusciati",
+   "field": "folate",
+   "num": "51",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170184 «Nuts, pistachio nuts, raw»",
+   "before": "50.8"
+  },
+  {
+   "cibo": "Pistacchi sgusciati",
+   "field": "ca",
+   "num": "105",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170184 «Nuts, pistachio nuts, raw»",
+   "before": "108"
+  },
+  {
+   "cibo": "Pistacchi sgusciati",
+   "field": "fe",
+   "num": "3.92",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170184 «Nuts, pistachio nuts, raw»",
+   "before": "4.1"
+  },
+  {
+   "cibo": "Pistacchi sgusciati",
+   "field": "mg",
+   "num": "121",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170184 «Nuts, pistachio nuts, raw»",
+   "before": "115"
+  },
+  {
+   "cibo": "Pistacchi sgusciati",
+   "field": "k",
+   "num": "1025",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170184 «Nuts, pistachio nuts, raw»",
+   "before": "1020"
+  },
+  {
+   "cibo": "Peperoncino secco",
+   "field": "k",
+   "num": "2014",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170932 «Spices, pepper, red or cayenne»",
+   "before": "2010"
+  },
+  {
+   "cibo": "Salsa di pomodoro datterino",
+   "field": "vitC",
+   "num": "7",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170054 «Tomato products, canned, sauce»",
+   "before": "10.5"
+  },
+  {
+   "cibo": "Salsa di pomodoro datterino",
+   "field": "folate",
+   "num": "9",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170054 «Tomato products, canned, sauce»",
+   "before": "30.2"
+  },
+  {
+   "cibo": "Salsa di pomodoro datterino",
+   "field": "ca",
+   "num": "14",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170054 «Tomato products, canned, sauce»",
+   "before": "20"
+  },
+  {
+   "cibo": "Salsa di pomodoro datterino",
+   "field": "fe",
+   "num": "0.96",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170054 «Tomato products, canned, sauce»",
+   "before": "0.39"
+  },
+  {
+   "cibo": "Salsa di pomodoro datterino",
+   "field": "mg",
+   "num": "15",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170054 «Tomato products, canned, sauce»",
+   "before": "11"
+  },
+  {
+   "cibo": "Salsa di pomodoro datterino",
+   "field": "k",
+   "num": "297",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170054 «Tomato products, canned, sauce»",
+   "before": "260"
+  },
+  {
+   "cibo": "Cioccolato fondente",
+   "field": "b12",
+   "num": "0.23",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170271 «Chocolate, dark, 45- 59% cacao solids»",
+   "before": "0"
+  },
+  {
+   "cibo": "Cioccolato fondente",
+   "field": "ca",
+   "num": "56",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170271 «Chocolate, dark, 45- 59% cacao solids»",
+   "before": "53.7"
+  },
+  {
+   "cibo": "Cioccolato fondente",
+   "field": "fe",
+   "num": "8.02",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170271 «Chocolate, dark, 45- 59% cacao solids»",
+   "before": "3.7"
+  },
+  {
+   "cibo": "Cioccolato fondente",
+   "field": "mg",
+   "num": "146",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170271 «Chocolate, dark, 45- 59% cacao solids»",
+   "before": "120"
+  },
+  {
+   "cibo": "Cioccolato fondente",
+   "field": "k",
+   "num": "559",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "USDA SR Legacy 170271 «Chocolate, dark, 45- 59% cacao solids»",
+   "before": "490"
+  },
+  {
+   "cibo": "Frutti di bosco surgelati",
+   "field": "vitC",
+   "num": "16.1",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "mean of USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened» + USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» + USDA SR Legacy 171710 «Blackberries, frozen, unsweetened» + USDA SR Legacy 168173 «Strawberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)»",
+   "before": "23.125"
+  },
+  {
+   "cibo": "Frutti di bosco surgelati",
+   "field": "folate",
+   "num": "21.5",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "mean of USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened» + USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» + USDA SR Legacy 171710 «Blackberries, frozen, unsweetened» + USDA SR Legacy 168173 «Strawberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)»",
+   "before": "40"
+  },
+  {
+   "cibo": "Frutti di bosco surgelati",
+   "field": "ca",
+   "num": "19.25",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "mean of USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened» + USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» + USDA SR Legacy 171710 «Blackberries, frozen, unsweetened» + USDA SR Legacy 168173 «Strawberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)»",
+   "before": "17.75"
+  },
+  {
+   "cibo": "Frutti di bosco surgelati",
+   "field": "fe",
+   "num": "0.62",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "mean of USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened» + USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» + USDA SR Legacy 171710 «Blackberries, frozen, unsweetened» + USDA SR Legacy 168173 «Strawberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)»",
+   "before": "0.318"
+  },
+  {
+   "cibo": "Frutti di bosco surgelati",
+   "field": "mg",
+   "num": "15.25",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "mean of USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened» + USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» + USDA SR Legacy 171710 «Blackberries, frozen, unsweetened» + USDA SR Legacy 168173 «Strawberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)»",
+   "before": "14.5"
+  },
+  {
+   "cibo": "Frutti di bosco surgelati",
+   "field": "k",
+   "num": "131.5",
+   "was": "estimate: valori tipici di composizione (CREA, CIQUAL, USDA), stima dell’agente; sodio dal sale dell’etichetta",
+   "source": "mean of USDA SR Legacy 168209 «Raspberries, frozen, red, unsweetened» + USDA SR Legacy 173950 «Blueberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)» + USDA SR Legacy 171710 «Blackberries, frozen, unsweetened» + USDA SR Legacy 168173 «Strawberries, frozen, unsweetened (Includes foods for USDA's Food Distribution Program)»",
+   "before": "146.75"
+  }
+ ]
+}

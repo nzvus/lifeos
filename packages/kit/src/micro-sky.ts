@@ -57,7 +57,9 @@ export type SkyBar = {
 
 const SYM: Record<string, string> = {
   Folati: "B9",
+  Colina: "Col",
   Calcio: "Ca",
+  Zinco: "Zn",
   Ferro: "Fe",
   Magnesio: "Mg",
   Potassio: "K",

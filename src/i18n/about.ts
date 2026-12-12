@@ -230,6 +230,22 @@ const MICROS: Record<string, About> = {
   vitD: micro(
     "Vitamina D: ossa e muscoli. Viene soprattutto dal sole; nel cibo, pesce grasso e uova. Qui conta solo il cibo, il sole no: per questo non entra tra i «coperti».",
   ),
+  vitE: micro(
+    "Vitamina E: protegge i grassi delle cellule. Oli, frutta secca, semi.",
+    SKY,
+  ),
+  vitK: micro(
+    "Vitamina K: coagulazione del sangue, ossa. Verdure a foglia verde, broccoli.",
+    SKY,
+  ),
+  choline: micro(
+    "Colina: fegato, membrane delle cellule, nervi. Uova, carne, pesce, legumi. Il corpo ne fa un po', non abbastanza.",
+    SKY,
+  ),
+  zn: micro(
+    "Zinco: difese, pelle, ormoni. Carne, formaggi, legumi, cereali integrali; i fitati di avena e semi ne fanno assorbire meno, e l'obiettivo ne tiene conto.",
+    SKY,
+  ),
   b12: micro("Vitamina B12: sangue e nervi. Solo da cibi animali o integratori.", SKY),
   folate: micro("Folati (B9): la formazione delle cellule. Verdure a foglia, legumi."),
   ca: micro("Calcio: ossa e muscoli. Latticini, acque calciche, verdure a foglia."),

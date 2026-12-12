@@ -1,6 +1,8 @@
 """R-312: the data file for scripts/fill-foods.ts, from his export, USDA SR Legacy (2018-04)
 and USDA Table of Nutrient Retention Factors, Release 6 (2007). Every number names its record.
-usage: python3 -I make-foods-fill.py <export.json> <sr_dir> <retn06.txt> <out.json> [near]
+usage: python3 -I make-foods-fill.py <export.json> <sr_dir> <retn06.txt> <out.json> [mode]
+mode: none (R-312) · near (Q-54) · micros, near-micros (12 Dec, Q-486 (a), Q-487 (a): the micros
+only, no fat kinds, no marche; «micros» also replaces each old unnamed estimate by its record)
 Sources (public, US government): SR Legacy CSV
 https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip ;
 retention factors https://www.ars.usda.gov/ARSUserFiles/80400525/Data/retn/retn06.txt"""
@@ -10,7 +12,11 @@ from decimal import Decimal as D
 exp, SR, RETN, OUT = sys.argv[1:5]
 # «near» (his Q-54 (a)): the cibi with no generic record, each from its nearest one(s) — a mean
 # when two — every value an «estimate:» (shown «stima», VIS-23); no cooked marche
-NEAR_MODE = len(sys.argv) > 5 and sys.argv[5] == "near"
+MODE = sys.argv[5] if len(sys.argv) > 5 else ""
+NEAR_MODE = MODE in ("near", "near-micros")
+MICROS_ONLY = MODE in ("micros", "near-micros")
+# the v1 agent's estimates, no record named (W-151): replaced in «micros», never a typed value
+OLD = "estimate: valori tipici di composizione"
 FORTIFIED = {"vitA", "vitD", "folate", "ca", "fe"}
 NEAR = {
     "Amido di riso": [169714], "Crostatine cacaomb · Mulino Bianco": [167521],
@@ -20,6 +26,9 @@ NEAR = {
     "Sformato di patate con funghi porcini · Deluxe": [170442],
     "Teriyaki omáčka se sezamem": [171167], "Torta sbrisolona": [174967],
     "Waffle con cioccolato al latte": [167524], "farro alla mediterranea": [169746],
+    # 12 Dec: his protein milk and drinking skyr are concentrated or thinned dairy, no record of
+    # their own; the plain one is their nearest (the milk: 639 g a day)
+    "High Protein - Latte Scremato Uht 80 G D": [173432], "Skyr da bere, naturale": [170894],
 }
 
 # cibo (his name) -> SR Legacy fdc_id; generic matches only, checked one by one
@@ -55,10 +64,18 @@ MAP = {
     "Cuori di carciofo surgelati": 168387, "Zucchine fresche": 169291,
     "Doppio concentrato": 170459, "Formaggio Grattugiato Italiano": 171247,
     "Macinato di suino": 167902, "mozzarella Brimi": 170845,
+    # 12 Dec (Q-487): plain generic matches, each checked on his label's kcal and macros; the
+    # record is the one an earlier fill already named on the cibo
+    "Patate": 170026, "Pistacchi sgusciati": 170184, "Peperoncino secco": 170932,
+    "Salsa di pomodoro datterino": 170054, "Cioccolato fondente": 170271, "Uova": 171287,
+    "Clementine": 168195, "Gran Brodo Manzo Star": 172923,
+    "Frutti di bosco surgelati": [168209, 173950, 171710, 168173],
 }
 # app field -> SR nutrient ids (first present wins)
 MICRO = {"vitA": [1106], "vitC": [1162], "vitD": [1114], "b12": [1178], "folate": [1190],
-         "ca": [1087], "fe": [1089], "mg": [1090], "k": [1092], "se": [1103]}
+         "ca": [1087], "fe": [1089], "mg": [1090], "k": [1092], "se": [1103],
+         # Q-486 (a): α-tocopherol, phylloquinone, total choline, zinc
+         "vitE": [1109], "vitK": [1185], "choline": [1180], "zn": [1095]}
 FAT = {"fat_mufa": [1292], "fat_pufa6": [1316, 1269], "fat_sfa": [1258], "fat_trans": [1257]}
 N3 = [[1404, 1270], [1278], [1272], [1280]]  # ALA (or 18:3), EPA, DHA, DPA
 
@@ -69,7 +86,7 @@ srcs = collections.defaultdict(dict)
 for v in d["catalog_values"]:
     if v["itemId"] in items and v["num"] is not None:
         vals[v["itemId"]][v["field"]] = D(v["num"])
-        srcs[v["itemId"]][v["field"]] = (v["source"] or "")[:40]
+        srcs[v["itemId"]][v["field"]] = v["source"] or ""
 cibi = {i["name"]: i["id"] for i in items.values() if i["catalog"] == "food"}
 
 desc = {}
@@ -78,7 +95,7 @@ for r in csv.DictReader(open(SR + "/food.csv")):
 if NEAR_MODE:
     MAP = NEAR
 else:
-    MAP = {k: [v] for k, v in MAP.items()}
+    MAP = {k: v if isinstance(v, list) else [v] for k, v in MAP.items()}
 need = {f for fs in MAP.values() for f in fs}
 nut = collections.defaultdict(dict)
 for r in csv.DictReader(open(SR + "/food_nutrient.csv")):
@@ -99,26 +116,39 @@ def first(fs, ids):
 def q(x, places="0.01"):
     return format(x.quantize(D(places)).normalize(), "f") if x != 0 else "0"
 
-fill, missing_map = [], []
+fill, correct, missing_map = [], [], []
 for name, f in MAP.items():
     if name not in cibi:
         missing_map.append(name)
         continue
     src = " + ".join(f"USDA SR Legacy {x} «{desc[x]}»" for x in f)
+    if not NEAR_MODE and len(f) > 1:
+        src = "mean of " + src
     if NEAR_MODE:
         src = "estimate: nearest generic, " + ("mean of " if len(f) > 1 else "") + src
     mine = vals[cibi[name]]
     # US flour is fortified (folic acid added), Italian is not: from such a record, never the
     # nutrients fortification adds (his Q-54 (a), found by Claude on the waffles' 357 mg calcium)
-    fortified = NEAR_MODE and any(nut[x].get(1186, D(0)) > 5 for x in f)
+    fortified = (NEAR_MODE or MICROS_ONLY) and any(nut[x].get(1186, D(0)) > 5 for x in f)
     # «near»: its label's missing fibre too (his «completando tutti i campi»)
     extra = {"fibre": [1079]} if NEAR_MODE and "fibre" not in mine else {}
     for field, ids in {**MICRO, **extra}.items():
         if fortified and field in FORTIFIED:
             continue
         x = first(f, ids)
-        if x is not None:
+        if x is None:
+            continue
+        was = srcs[cibi[name]].get(field, "")
+        if MODE == "micros" and field in mine and was.startswith(OLD):
+            # selenium follows the soil: US grain carries several times Europe's (oats 28,9 µg
+            # against his 9), so a US record never replaces his estimate of it
+            if field != "se" and D(q(x)) != mine[field]:
+                correct.append({"cibo": name, "field": field, "num": q(x), "was": was,
+                                "source": src, "before": format(mine[field].normalize(), "f")})
+        elif not (MICROS_ONLY and field in mine):
             fill.append({"cibo": name, "field": field, "num": q(x), "source": src})
+    if MICROS_ONLY:
+        continue
     # fat kinds: shares of his label fat (the kinds are shares within the macro)
     fat_sr = first(f, [1004])
     his_fat = mine.get("fat")
@@ -145,7 +175,7 @@ for line in open(RETN, encoding="latin-1"):
 NBR = {"vitA": ["320", "392"], "vitC": ["401"], "vitD": ["328", "324"], "b12": ["418"],
        "folate": ["435", "417"], "ca": ["301"], "fe": ["303"], "mg": ["304"], "k": ["306"],
        "se": ["317"]}
-COOKED = [] if NEAR_MODE else [("Carote", "Cotte", "3455"), ("Broccoli surgelati", "Cotti", "3789"),
+COOKED = [] if NEAR_MODE or MICROS_ONLY else [("Carote", "Cotte", "3455"), ("Broccoli surgelati", "Cotti", "3789"),
           ("Lamponi surgelati", "Cotti", "0155")]
 brands = []
 for cibo, marca, code in COOKED:
@@ -166,7 +196,9 @@ for cibo, marca, code in COOKED:
                       "source": f"{b['source']} × USDA retention factors R6 {code} «{label}» {pct}%"}
     brands.append({"cibo": cibo, "name": marca, "estimates": est})
 
-json.dump({"fill": fill, "brands": brands}, open(OUT, "w"), ensure_ascii=False, indent=1)
+json.dump({"fill": fill, "brands": brands, **({"correct": correct} if correct else {})},
+          open(OUT, "w"), ensure_ascii=False, indent=1)
+print(len(correct), "old estimates replaced on", len({x["cibo"] for x in correct}), "cibi")
 print(len(fill), "values for", len({x["cibo"] for x in fill}), "cibi;", len(brands), "marche")
 print("not in his catalog:", missing_map)
 unmatched = sorted(n for n in cibi if n not in MAP)

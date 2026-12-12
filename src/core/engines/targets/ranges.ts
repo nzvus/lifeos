@@ -31,7 +31,7 @@
  * its far edge; bad from 0.5 to 0; danger 0. An open zone is as wide as
  * the zone before it.
  */
-import type { MicroTarget } from "./micros";
+import { ZINC_BY_PHYTATE, type MicroTarget } from "./micros";
 
 export type Level = "danger" | "bad" | "fair" | "good";
 export type Zone = { from: number; level: Level };
@@ -203,6 +203,11 @@ const AR: Partial<Record<MicroTarget["micro"], (t: MicroTarget) => number>> = {
   folate: () => 250,
   ca: (t) => (t.value === 1000 ? 860 : 750),
   fe: (t) => (t.value === 16 ? 7 : 6),
+  // zinc's AR at the phytate level its PRI was read at (the same row of the same table)
+  zn: (t) =>
+    Object.values(ZINC_BY_PHYTATE)
+      .flatMap((x) => [x.male, x.female])
+      .find(([, pri]) => pri === t.value)?.[0] ?? t.value * 0.75,
 };
 
 export function microRange(t: MicroTarget): Range {

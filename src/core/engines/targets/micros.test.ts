@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MICROS, microState, microTargets } from "./micros";
+import { microRange } from "./ranges";
 
 const of = (ts: ReturnType<typeof microTargets>, m: string) =>
   ts.find((t) => t.micro === m)!;
@@ -16,6 +17,16 @@ describe("micronutrient targets (EFSA)", () => {
     expect([of(m, "vitC").value, of(w, "vitC").value]).toEqual([110, 95]);
     expect([of(m, "mg").value, of(w, "mg").value]).toEqual([350, 300]);
     expect([of(m, "ca").value, of(w, "ca").value]).toEqual([950, 1000]);
+  });
+  it("the four added on 12 Dec (FD-40, Q-486 (a)): E, K, choline, zinc at 900 mg of phytate", () => {
+    const m = microTargets({ sex: "male", age: 31 });
+    const w = microTargets({ sex: "female", age: 31 });
+    expect([of(m, "vitE").value, of(w, "vitE").value]).toEqual([13, 11]);
+    expect([of(m, "vitK").value, of(m, "choline").value]).toEqual([70, 400]);
+    expect([of(m, "zn").value, of(w, "zn").value]).toEqual([14, 11]);
+    expect(of(m, "zn").upper).toEqual({ value: 25, kind: "UL", scope: "total" });
+    // zinc's «ok» starts at the AR of the same phytate row
+    expect(microRange(of(m, "zn")).zones.map((z) => z.from)).toEqual([0, 11, 14, 25]);
   });
   it("women's iron: 16 mg before the menopause, 11 after", () => {
     expect(of(microTargets({ sex: "female", age: 35 }), "fe").value).toBe(16);

@@ -9,6 +9,12 @@
   [his 5 Dec, W-143: «ha senso mostrare la vitamina D? Mica si ingerisce… È sempre bassissima»;
   Q-408 (a)] Today: built (`NOT_COUNTED`, `microsOf`; test «short of an AI is never pessimo»).
 
+- **FD-40** also (Q-486 (a), 12 Dec): the micros are sixteen — **vitamina E** (AI 13 / 11 mg, UL
+  300 from all sources), **K1** (AI 70 µg), **colina** (AI 400 mg), **zinco** (PRI by the day's
+  phytate: read at 900 mg, 14 / 11 mg, its AR 11 / 8,9; UL 25) join. [his W-143 «altri
+  micronutrienti… se si può»; EFSA DRV summary 2017 tables 4–11; EFSA 2024 vitamin E UL] Today:
+  built (`micros.ts`; test «the four added on 12 Dec»); his cibi's values wait for his fill.
+
 - **PAT-106** (patterns.md) adds: **a sessione not fatto with no working serie yet** (put ahead by
   the Piano, or begun and left) opens as the same cube — every serie the gym proposes for today
   dashed («planned hatched»), the last time behind, the record above; no voto; its head says the
