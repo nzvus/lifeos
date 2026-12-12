@@ -171,7 +171,7 @@ export function intakeDose(i: DayItem, ctx: CompoundContext): IntakeDose | null 
   const c = compoundsOf(i, ctx.compounds);
   const kcal = Number(lineTotals(i.lines, servingsOf(i))["kcal"] ?? 0);
   if (kcal > 0) return null;
-  if (c.caffeine > 0) return caffeineDose(c.caffeine, ctx);
+  if (c.caffeine > 0) return caffeineDose(c.caffeine, ctx, i.start);
   if (c.creatine > 0 && ctx.creatine) return creatineDose(ctx.creatine);
   return null;
 }
@@ -236,7 +236,11 @@ export function creatineTrend(st: CreatineState, date: IsoDate): TrendData {
 
 const TONE = { good: "good", fair: "warn", bad: "bad", danger: "bad" } as const;
 
-function caffeineDose(mg: number, ctx: CompoundContext): IntakeDose {
+function caffeineDose(
+  mg: number,
+  ctx: CompoundContext,
+  start: Date | null | undefined,
+): IntakeDose {
   const day = ctx.doses.reduce((a, d) => a + d.mg, 0);
   const over = day > DAY_MAX_MG;
   const dayTone = over ? ("bad" as const) : mg > DOSE_MAX_MG ? ("warn" as const) : null;
@@ -281,6 +285,7 @@ function caffeineDose(mg: number, ctx: CompoundContext): IntakeDose {
   const left = smooth[smooth.length - 1]!;
   const level = levelAt(left, caffeineBedRange());
   const peak = Math.max(...smooth);
+  const last = lastDoseAt(ctx.bed.at, mg);
   return {
     gauge,
     at: {
@@ -306,7 +311,14 @@ function caffeineDose(mg: number, ctx: CompoundContext): IntakeDose {
               p: "facts",
               facts: [
                 dayFact,
-                { v: "≤ " + clock(lastDoseAt(ctx.bed.at, mg)), w: "ultimo caffè" },
+                {
+                  v: "≤ " + clock(last),
+                  w: "ultimo caffè",
+                  // this caffè past its own last hour: the pill's rule («tocca il sonno», W-155)
+                  ...(start && start.getTime() > last.getTime()
+                    ? { tone: "warn" as const }
+                    : {}),
+                },
               ],
             },
           ],

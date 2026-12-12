@@ -71,6 +71,25 @@ describe("an assunzione's dose is its instrument (§273; Q-33, ATT-64, FD-65, FO
     });
   });
 
+  it("a coffee after its own last hour: «ultimo caffè» turns to warn, as the pill does (W-155, FD-65)", () => {
+    const at = new Date("2026-10-15T14:00:00Z");
+    const c: CompoundContext = {
+      ...ctx({ espresso: { caffeine: "212" } }),
+      doses: [{ at, mg: 85 }],
+      bed: { at: new Date("2026-10-15T21:30:00Z"), known: true },
+      timeOf: (d) => d.toISOString().slice(11, 16),
+    };
+    const late = { ...item("intake", [line("espresso", "40")]), start: at };
+    const facts = intakeDose(late, c)!.at.levels[0]!.panels[1];
+    expect(facts).toMatchObject({
+      facts: [{ w: "dei 400 mg" }, { v: "≤ 12:30", w: "ultimo caffè", tone: "warn" }],
+    });
+    const early = { ...late, start: new Date("2026-10-15T12:30:00Z") };
+    const f2 = intakeDose(early, c)!.at.levels[0]!.panels[1];
+    if (f2?.p !== "facts") throw new Error("no facts");
+    expect(f2.facts[1]!.tone).toBeUndefined();
+  });
+
   it("creatine alone: the tile filled to the stores, its trend an arrow; open, the «%» tile its bar, no chart (W-120)", () => {
     const history = Array.from({ length: 14 }, (_, k) => 0.48 + k * 0.01);
     const c: CompoundContext = {

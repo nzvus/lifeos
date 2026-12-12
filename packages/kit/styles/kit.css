@@ -9946,6 +9946,11 @@ body > .k-page {
   top: auto;
   bottom: 6px;
 }
+/* a grown line with facts (a caffè, W-155): the facts under the curve, never over it — the head
+   left this tile for the chart's own (`k-chead`), so the curve starts at 6 and is 80 tall */
+.k-box.bands .k-bars > .k-atw > .k-at.k-dose.g-ground:has(.k-at-under) .k-at-under {
+  margin-top: 90px;
+}
 /* a night grown (§280): the words, then the nights' threads and their hours in a strip under them */
 .k-box.bands .k-bars > .k-atw > .k-at.k-dose.g-threads {
   min-height: 0;
