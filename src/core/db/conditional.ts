@@ -18,6 +18,11 @@
  *      recent answers changed (`sweep`), and only those go through step 3. A request so reads
  *      the database as of its first read, until it writes itself.
  *
+ *   5. `store` (Q-496 (a)): each kept answer is also put in a store that outlives this process.
+ *      A server that starts knowing nothing takes an answer from there and asks the database
+ *      its md5 before using it (step 2), never trusting it on the position: a woken server
+ *      costs one md5 per read, not the rows.
+ *
  * It sits under Drizzle, on the driver's `query` (client.ts, test-db.ts): reads inside a
  * transaction use the transaction's own client and never pass here, nor does any write.
  * `verify` (every test database) also sends each read plain and throws when the two differ.
@@ -62,6 +67,22 @@ export type ConditionalOptions<C = unknown> = {
   finish?: (rows: Raw[], fields: unknown[] | undefined, array: boolean, ctx: C) => Wire;
   /** An answer used within this many ms is checked by the sweep. */
   recentMs?: number;
+  /** Kept answers also live here, and are taken from here when this process has none. */
+  store?: Store;
+};
+
+/** A kept answer as it leaves the process: the statement, its values, the md5, the rows. */
+export type Stored = {
+  text: string;
+  params: unknown[];
+  stamp: string;
+  rows: Raw[];
+  fields: unknown[] | undefined;
+};
+/** Where kept answers outlive the process. `get`: null when absent; `set` never throws. */
+export type Store = {
+  get: (key: string) => Promise<Stored | null>;
+  set: (key: string, entry: Stored) => void;
 };
 
 const STAMP = "__stamp";
@@ -190,6 +211,35 @@ export function conditionalReads<C>(
       kept.delete(k);
       held -= e.size;
     }
+  }
+
+  /** Step 5: an answer another process kept; `at` empty, so its md5 is asked before use. */
+  async function stored(key: string, text: string, params: unknown[], timed: boolean) {
+    if (!options.store) return undefined;
+    let got: Stored | null;
+    try {
+      got = await options.store.get(key);
+    } catch {
+      return undefined;
+    }
+    if (!got || got.text !== text || !Array.isArray(got.rows)) return undefined;
+    if (
+      typeof got.stamp !== "string" ||
+      JSON.stringify(got.params) !== JSON.stringify(params)
+    )
+      return undefined;
+    const entry: Kept = {
+      text,
+      params,
+      stamp: got.stamp,
+      rows: got.rows,
+      fields: got.fields,
+      size: JSON.stringify(got.rows).length,
+      at: timed ? null : "",
+      used: Date.now(),
+    };
+    keep(key, entry);
+    return kept.get(key);
   }
 
   function touch(key: string, entry: Kept): Kept {
@@ -358,7 +408,7 @@ export function conditionalReads<C>(
     }
     const timed = TIMED.test(text);
     const lsn = scope && !timed ? await position(scope, ctx) : null;
-    const had = kept.get(key);
+    const had = kept.get(key) ?? (await stored(key, text, params, timed));
     if (had) {
       if (lsn !== null && had.at === lsn) return touch(key, had);
       if (lsn === null || had.staleAt !== lsn) {
@@ -375,6 +425,13 @@ export function conditionalReads<C>(
       (await whole(text, params, ctx));
     const entry: Kept = { ...got, at: timed ? null : (lsn ?? ""), used: Date.now() };
     keep(key, entry);
+    options.store?.set(key, {
+      text,
+      params,
+      stamp: entry.stamp,
+      rows: entry.rows,
+      fields: entry.fields,
+    });
     return entry;
   }
 
