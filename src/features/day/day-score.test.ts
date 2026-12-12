@@ -5,6 +5,7 @@ import {
   dayScore,
   habitsPart,
   presentWeek,
+  proteinSpreadPart,
   targetsPart,
   weekBars,
   weekScores,
@@ -223,5 +224,25 @@ describe("the day's score (dossiers/ranges.md §5)", () => {
     expect(nn.limits!.find((l) => l.key === "salt")).toMatchObject({ v: 4, planned: 5 });
     // 9 g of salt with the pizza: over 7.5, bad; the day so far alone would be fine.
     expect(targetsPart(nn, true)!).toBeLessThan(targetsPart(n(day([lunch])), true)!);
+  });
+});
+
+describe("the day's protein spread (FD-54)", () => {
+  const meal = (id: string, protein: string, status: DayItem["status"] = "done") =>
+    item("meal", { id, status, lines: [line("Pollo", "100", { protein })] });
+
+  it("a day still going counts its previsti, a day that is over only what was eaten (FD-34, Q-482 (a))", () => {
+    const items = [
+      meal("a", "30"),
+      meal("b", "30", "planned"),
+      meal("c", "30", "planned"),
+    ];
+    // one pasto eaten: no number yet; with the two previsti, three full pasti
+    expect(proteinSpreadPart(items, null)).toBeNull();
+    expect(proteinSpreadPart(items, null, true)).toBe(1);
+    // a saltato never counts
+    expect(
+      proteinSpreadPart([meal("a", "30"), meal("b", "30", "skipped")], null, true),
+    ).toBeNull();
   });
 });

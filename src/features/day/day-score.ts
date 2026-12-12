@@ -91,16 +91,19 @@ export function habitsPart(items: readonly DayItem[], now: number | null): numbe
 /**
  * Protein spread (E7 DAY v2; Areta 2013): the day's eaten meals with at least
  * 0.3 g/kg of protein (25 g without a weight) — three or more full, two
- * two-thirds, one a third; none with fewer than two meals eaten.
+ * two-thirds, one a third; none with fewer than two meals eaten. A day still going counts
+ * its previsti too (FD-34; Q-482 (a), W-142).
  */
 export function proteinSpreadPart(
   items: readonly DayItem[],
   weightKg: number | null,
+  ongoing = false,
 ): number | null {
   // A role's entries (four of «Cena») are one meal, as Oggi groups them.
   const meals = new Map<string, number>();
   for (const m of items) {
-    if (m.kind.key !== "meal" || m.status !== "done") continue;
+    if (m.kind.key !== "meal") continue;
+    if (m.status !== "done" && !(ongoing && m.status === "planned")) continue;
     const servings =
       typeof m.values["servings"] === "string" ? m.values["servings"] : null;
     const key = m.subcategory ?? m.id;
@@ -135,6 +138,7 @@ export function dayScore(p: {
       proteinSpread: proteinSpreadPart(
         [...p.day.timed, ...p.day.untimed],
         p.weightKg ?? null,
+        p.now !== null,
       ),
     },
     p.weights?.["day"],
