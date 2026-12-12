@@ -11,6 +11,8 @@ import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle, type PgliteDatabase } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
+import { conditionalPglite } from "./client";
+import type { ConditionalOptions } from "./conditional";
 import * as schema from "./schema";
 
 export type TestDb = PgliteDatabase<typeof schema>;
@@ -44,7 +46,10 @@ async function migrated(before?: string): Promise<File | Blob> {
  * `before`: the database as the migrations left it before that one ("0011"), for a repair test
  * on tables a later migration dropped (their definitions: schema/legacy-plans.ts).
  */
-export async function createTestDb({ before }: { before?: string } = {}): Promise<{
+export async function createTestDb({
+  before,
+  reads = { verify: true },
+}: { before?: string; reads?: ConditionalOptions | "plain" } = {}): Promise<{
   db: TestDb;
   client: PGlite;
   close: () => Promise<void>;
@@ -52,6 +57,8 @@ export async function createTestDb({ before }: { before?: string } = {}): Promis
   const key = before ?? "";
   if (!templates.has(key)) templates.set(key, migrated(before));
   const client = new PGlite({ loadDataDir: await templates.get(key)! });
+  // Every test reads through the conditional layer, each read checked against the plain one.
+  if (reads !== "plain") conditionalPglite(client, reads);
   return { db: drizzle(client, { schema }), client, close: () => client.close() };
 }
 

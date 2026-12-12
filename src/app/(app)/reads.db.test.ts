@@ -56,12 +56,24 @@ const CEILINGS = JSON.parse(readFileSync("reads-baseline.json", "utf8")) as Reco
 describe("a page's reads stay under its ceiling (PRD-31; reads-baseline.json)", () => {
   let close: () => Promise<void>;
   let reads = 0;
+  /** The statements whose answer carried rows, not only an md5. */
+  const carried: string[] = [];
 
   beforeAll(async () => {
     // a Sunday at noon: the week is whole, so a page that reads once per day of the week
     // (Oggi's targets) is counted at its most, the same on every run
     vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-29T12:00:00Z") });
-    const t = await createTestDb();
+    // `wire`: what really goes to the database under the conditional layer (W-183)
+    const t = await createTestDb({
+      reads: {
+        verify: true,
+        wire: (text, answer) => {
+          const one =
+            answer.rows.length === 1 && (answer.rows[0] as unknown[]).length === 1;
+          if (!one) carried.push(text.slice(0, 80));
+        },
+      },
+    });
     close = t.close;
     const owner: Owner = ownerFromVerifiedSession(
       await createTestUser(t.db, "a@example.test"),
@@ -118,7 +130,11 @@ describe("a page's reads stay under its ceiling (PRD-31; reads-baseline.json)", 
         await settle(await run());
         state.memo.clear();
         reads = 0;
+        carried.length = 0;
         await settle(await run());
+        // a visit with nothing changed since the last one brings no rows from the database
+        // (conditional.ts, W-183): each read is answered by its md5 alone
+        expect(carried, `${route} read rows again on a repeat visit`).toEqual([]);
         const ceiling = CEILINGS[route] as number;
         expect(reads, `${route} now makes ${reads} reads`).toBeLessThanOrEqual(ceiling);
         // a ceiling above the count hides the next read added: lower it in reads-baseline.json
