@@ -125,7 +125,10 @@ Follow [restore-drill.md](restore-drill.md) with an artifact `db-backup-v2-…` 
   and gives a new pack its barcode; a pack is found by its size, named as the app does
   (Q-118, W-35: `foods-fill-2026-11-30-q118.json` from `make-q118.py`). It can also restore a
   cibo, set its label on his word, delete a misplaced pack and move a day's righe to another
-  cibo (W-36: `foods-fill-2026-11-30-w36.json`).
+  cibo (W-36: `foods-fill-2026-11-30-w36.json`). The micros of 12 Dec (Q-486, Q-487):
+  `foods-fill-2026-12-12-micros.json`, from the tool's modes «micros» (the four new ones, and each
+  old unnamed estimate replaced by its record: «correct» with `was` = the old source) and
+  «near-micros», joined in one file.
 - **His assunzioni into one shape (FD-64, Q-145 (a)):** `npm run intake:dose -- --export
   <lifeos-….json>` (a dry run on an export, no database), then `DATABASE_URL='<direct URL>'
   npm run intake:dose -- --email <email>` (dry run) and `--write` (one transaction; a second
