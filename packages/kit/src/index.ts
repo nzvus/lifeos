@@ -234,4 +234,5 @@ export { Unknown } from "./Unknown";
 export { TimeField } from "./TimeInput";
 export { ClockPicker, dialPick, parseClock, type ClockWords } from "./ClockPicker";
 export { brandTint } from "./brand-tint";
+export { FestaTile, festaPieces } from "./FestaTile";
 export { StatoTiles, factorsBy, type StatoOption, type StatoTouch } from "./StatoTiles";
