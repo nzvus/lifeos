@@ -14,20 +14,35 @@ export type DayClock = {
   boundaryMin: number;
 };
 
+/**
+ * One formatter per zone, built once: building it is what costs (about 27 µs, against 1 µs to
+ * use it), and Oggi asks the local time 21.000 times a load on his data (W-183, speed). A
+ * formatter holds no state between calls, so the answer is the same.
+ */
+const formatters = new Map<string, Intl.DateTimeFormat>();
+function formatterOf(timeZone: string): Intl.DateTimeFormat {
+  let f = formatters.get(timeZone);
+  if (!f) {
+    f = new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    });
+    formatters.set(timeZone, f);
+  }
+  return f;
+}
+
 /** The local date and minute of the day of an instant, in a zone. */
 export function localParts(
   instant: Date,
   timeZone: string,
 ): { date: IsoDate; minute: number } {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(instant);
+  const parts = formatterOf(timeZone).formatToParts(instant);
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
   return {
     date: `${get("year")}-${get("month")}-${get("day")}`,
