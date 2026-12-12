@@ -18,7 +18,6 @@ import {
 } from "./plan";
 
 const nutrients = { macros: [{ key: "protein" as const, v: 13 }] };
-const trend = { x: ["a", "b"], y: [80, 85], unit: "kg", lo: 80, hi: 85 };
 const tile = (key: string) => ({ key, label: key, shown: "1" });
 const BASELINE = join(__dirname, "box-baseline.json");
 
@@ -51,9 +50,9 @@ describe("planBox: the doors (PAT-30, VIS-102)", () => {
 
   it("refuses a door that is not in the type's list", () => {
     expect(() => planBox("food", { doors: { usedIn: { word: "3" } } })).toThrow(/usedIn/);
-    expect(() =>
-      planBox("exercise", { doors: { e1rm: { trend, value: "85 kg" } } }),
-    ).toThrow(/e1rm/);
+    expect(() => planBox("exercise", { doors: { e1rm: { word: "85 kg" } } })).toThrow(
+      /e1rm/,
+    );
   });
 
   it("a composition may list its members by name (a scheda's esercizi)", () => {

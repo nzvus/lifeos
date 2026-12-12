@@ -5,7 +5,6 @@
  * every slot the same way for every type — never by type (PAT-81):
  * - `word: string` → a door that only says its value (a name, NOVA 1);
  * - `words: string[]` → a sideways `ChipRow` of names, open, before the doors (facts, members);
- * - `trend` → a door with the last value, its `Chart` behind it when there are two points or more;
  * - `nutrients` → a door with its `Nutrients` behind it;
  * - `rows` → a door with the count, the members as their own Box rows behind it (a meal's cibi).
  * `variants` are a thing's children he picks (a cibo's marche, §132 (b)): each has its own head
@@ -13,7 +12,6 @@
  */
 import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { Andamento, type AndamentoData } from "./Andamento";
-import { Chart, type ChartData } from "./Chart";
 import { Cube, type CubeData, type CubeHands } from "./Cube";
 import { LiveChips, type LiveStep } from "./LiveRun";
 import { LiveCard, type LiveCardData } from "./LiveCard";
@@ -42,7 +40,6 @@ type Base = { key: string; label: string };
 export type PlanSlot =
   | (Base & { word: string })
   | (Base & { words: string[] })
-  | (Base & { trend: ChartData; value: string; caption?: string })
   | (Base & { nutrients: NutrientsData; value?: string })
   | (Base & { rows: BoxEntry[]; value?: string });
 
@@ -385,23 +382,6 @@ export type PlanVariant = {
 export function slotDoor(s: PlanSlot): BoxDoor | null {
   if ("words" in s) return null;
   if ("word" in s) return { key: s.key, label: s.label, value: s.word };
-  if ("trend" in s)
-    return {
-      key: s.key,
-      label: s.label,
-      value: s.value,
-      ...(s.trend.y.length > 1
-        ? {
-            panel: (
-              <Chart
-                type="trend"
-                data={s.trend}
-                {...(s.caption ? { caption: s.caption } : {})}
-              />
-            ),
-          }
-        : {}),
-    };
   if ("rows" in s)
     return {
       key: s.key,
