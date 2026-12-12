@@ -230,6 +230,20 @@ describe("the day's vitamins and minerals", () => {
       unit: "mg",
     });
   });
+
+  it("on a cibo's own box draws every micro, one not stored «—» and unjudged (FOOD-41, PAT-13, W-171)", () => {
+    const m = microsOf({ vitC: 0, k: 300 }, null, undefined, true);
+    const items = m.groups.flatMap((g) => g.items);
+    expect(items).toHaveLength(12);
+    expect(items.find((i) => i.key === "vitC")).toMatchObject({ v: 0 });
+    expect(items.find((i) => i.key === "vitC")?.unknown).toBeUndefined();
+    expect(items.find((i) => i.key === "vitA")).toMatchObject({ v: 0, unknown: true });
+    expect(items.find((i) => i.key === "vitA")?.state).toBeUndefined();
+    // elsewhere (a pasto, the day) only what some food carried
+    expect(
+      microsOf({ vitC: 0, k: 300 }, null).groups.flatMap((g) => g.items),
+    ).toHaveLength(2);
+  });
 });
 
 describe("a meal's thin bars (L0)", () => {

@@ -634,13 +634,16 @@ const MICRO_UNIT: Record<Micro, string> = {
  * The micros the eaten foods carried, against E5's targets: met is good;
  * short is warn from half the target, bad under it; over an upper level
  * that judges the whole day (or sodium's safe intake) is bad. Only micros
- * some food carried an estimate for are shown: no "0 of 750" from no data.
+ * some food carried an estimate for are shown: no "0 of 750" from no data —
+ * except on a cibo's own box (`every`), where one not stored is «—», to be typed.
  */
 export function microsOf(
   eaten: Partial<Record<Micro, number>>,
   targets: readonly MicroTarget[] | null,
   /** Field → where its number comes from (a cibo's box, his §224): each row then says it. */
   origins?: Record<string, string>,
+  /** A cibo's own box: every micro, one not stored drawn «—» to be typed (R-311, W-165, W-171). */
+  every = false,
 ): NonNullable<NutrientsData["micros"]> {
   const by = new Map((targets ?? []).map((t) => [t.micro, t]));
   let met = 0;
@@ -649,8 +652,20 @@ export function microsOf(
     name,
     items: list.flatMap(([m, label]): MicroItem[] => {
       const v = eaten[m];
-      if (v === undefined) return [];
       const t = by.get(m);
+      if (v === undefined)
+        return every
+          ? [
+              {
+                key: m,
+                name: label,
+                v: 0,
+                t: t?.value ?? null,
+                unit: t?.unit ?? MICRO_UNIT[m],
+                unknown: true,
+              },
+            ]
+          : [];
       // its field always: its «cos'è» is read by it (Q-304 (a)); changed in place only where a save is given
       const own = { key: m, ...(origins?.[m] ? { origin: origins[m] } : {}) };
       if (!t) return [{ ...own, name: label, v, t: null, unit: MICRO_UNIT[m] }];
@@ -740,7 +755,11 @@ export function dayByMeal(
  * day's kcal. One rule for a meal on the day and a pasto in the Elenco (his §183, «limiti»).
  */
 /** A limit's field in the righe. */
-const LIMIT_FIELD = { sugars: "sugars", sat: "saturatedFat", salt: "salt" } as const;
+export const LIMIT_FIELD = {
+  sugars: "sugars",
+  sat: "saturatedFat",
+  salt: "salt",
+} as const;
 
 export function mealLimits(
   v: (field: string) => number,

@@ -46,6 +46,8 @@ export type SkyBar = {
   /** Its field («micro:fe», «salt») and stored number, for changing it in place (a cibo's,
    * Q-239 (a); sale too since W-52 (1)). */
   edit: { field: string; raw: number } | null;
+  /** Not stored (a cibo's own box, W-171): no fill, unlike a stored 0. */
+  unknown?: boolean;
   aria: string;
 };
 
@@ -131,7 +133,7 @@ export function microSky(
   }
   micros?.groups.forEach((g, gi) =>
     g.items.forEach((i, ii) => {
-      const share = i.t ? i.v / i.t : null;
+      const share = i.t && !i.unknown ? i.v / i.t : null;
       const zones = i.zones ?? [];
       // the day's verdict: its zones, else the state the page judged (creatina, FD-65)
       const level =
@@ -154,7 +156,10 @@ export function microSky(
       // a tenth under 10, as the micro rows wrote it: «0,3 mg», never «0 mg» beside «3%»
       // a floor (some righe lack it) says so on its numbers (Q-283 (a))
       const floor = i.atLeast ? "≥\u00a0" : "";
-      const amount = floor + F.n(i.v, i.v < 10 ? 1 : 0) + "\u00a0" + F.unit(i.unit);
+      // not stored (a cibo's own box): «—», the bar empty, typed by a hold as any other (W-171)
+      const amount = i.unknown
+        ? "—"
+        : floor + F.n(i.v, i.v < 10 ? 1 : 0) + "\u00a0" + F.unit(i.unit);
       bars.push({
         key: i.key ?? i.name,
         name: i.name,
@@ -169,11 +174,13 @@ export function microSky(
         limit: false,
         mean: null,
         origin: i.origin ?? null,
-        edit: i.key ? { field: "micro:" + i.key, raw: i.v } : null,
+        // not stored: the field opens empty (`MisuraNumber` writes no number for NaN), never «0»
+        edit: i.key ? { field: "micro:" + i.key, raw: i.unknown ? NaN : i.v } : null,
+        ...(i.unknown ? { unknown: true } : {}),
         aria:
           i.name +
           " " +
-          amount +
+          (i.unknown ? "non noto" : amount) +
           (i.t ? " su " + F.num(i.t, i.unit) : "") +
           (level ? ", " + LEVEL_WORD[level] : ""),
       });

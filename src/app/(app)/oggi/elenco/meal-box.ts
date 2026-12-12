@@ -21,7 +21,7 @@ import { lineEstimates } from "@/core/food/kinds";
 import { presetChoices } from "@/core/food/choices";
 import { linesScore } from "@/features/food/lines-score";
 import { MODEL_WORDS } from "@/features/progress/models";
-import { mealLimits, microsOf } from "@/features/day/nutrients";
+import { LIMIT_FIELD, mealLimits, microsOf } from "@/features/day/nutrients";
 import { dayMicros } from "@/core/food/micros";
 import type { LibraryRow } from "@/features/library/library";
 
@@ -175,6 +175,11 @@ export function linesData(
         (f) => totals[f] ?? 0,
         known ? (kinds.carbs["free"] ?? 0) : null,
         refs.targets,
+      ).map((l) =>
+        // a cibo's own box: a limit it does not store is «—», typed in place, never a 0 (W-171)
+        eaten && !l.name && totals[LIMIT_FIELD[l.key]] === undefined
+          ? { ...l, unknown: true }
+          : l,
       );
       return limits.length ? { limits } : {};
     })(),
@@ -194,6 +199,7 @@ export function linesData(
       ]),
       refs.micros,
       origins,
+      eaten,
     ),
   };
 }

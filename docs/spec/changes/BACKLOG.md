@@ -14,16 +14,11 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
 
-- **Q-477** *(W-170, his 12 Dec; day-card proposal §19; the order of sessions 6, 10, 11 — rule 1)* The day's card now, or Andamento and the Piano first?
-  (a) **recommended** — the card now, narrowly: only what is a pattern of the whole app (the card in the app's tiles and ground, W-99; the previsto drawn in every chart, W-142 (1); a limit read as a limit, W-143 (2); the priority and size, W-99; the band) — every piece a shared kit piece Andamento and the Piano will reuse, no piece of the card's own; the facts' charts stay `ChartHead`/`Trend` as they are, redone with Andamento (session 11). Cost: the card is touched again at session 11.
-  (b) Andamento and the Piano first, the card after — the card then takes their pieces whole. Cost: Q-136 (a) and session 11's wait reversed; the card stays 762 px (more than his screen) for those two sessions; their chart base is the card's (task 4d).
-  (c) one study of the shared pieces for all three (a catalogue of chart elements), then each page — the most abstract; the slowest before anything changes on his screen.
-  **Rests on:** `DayCard.tsx` opened (97 lines, nine kit pieces, no logic of its own); measured on his 9 Dec at 360 (§19).
-
-
-
-
-
+- **Q-478** *(W-172, his 12 Dec; the steps of a percorso, BD-41, BD-43 — the model, rule 1)* Your watch counts more steps than the percorsi say: what should the day do about it?
+  (a) **recommended** — learn your own gap: each time you type the watch's total soon after a percorso, the app keeps how many steps it holds beyond the percorsi (your usual steps outside them: at home, stairs, in stations), and the day's count before a reading adds your usual gap as an estimate, inside a standard's bounds (memory usual-inside-a-standard); a typed total still replaces it.
+  (b) a shorter stride for you (×1,16, from 10 and 11 Dec): every walk's steps grow by 16 % — but the 9 Dec gap is 50 %, so it does not fit the days whose gap is steps outside the walk; and it moves the walks' kcal too.
+  (c) nothing in the model: the dock's +500 key (your `dockStep` is 500) adds them in one tap, as you do now.
+  **Rests on (his 11 Dec export, counted):** stride 0,415 × 183 cm = 0,76 m (`core/energy/day.ts` `STRIDE_OF_HEIGHT`); days with a watch total typed right after the walks — 9 Dec one walk of 2,3 km: 3.028 counted, watch 4.529 (+1.501); 10 Dec two of 2,3 km: 6.056 vs 7.058 (+1.002); 11 Dec two of 1,2 km: 3.160 vs 3.660 (+500). The other trip days (4–5 Nov, 30 Nov, 1 Dec) mix bus and walk or have readings hours apart: not used. Three days only: the gap's spread (500–1.500) is the reason (a) learns it rather than fixing a number.
 
 
 ## Ready, in order
@@ -357,6 +352,25 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
   **Read as (Claude, rewritten 4 Dec):** Intesa's notifications cover what he wants; he agrees money in lifeos needs the whole money side built first; then he would also send receipts, and asks how, since Lidl, Esselunga, Carrefour send none by themselves — only the bank's payment notice comes. **Checked:** dotfiles' note says receipts already «join ⊕ → Scontrino (spec flows.md)»: not so — no `flows.md` speaks of a Scontrino; receipt reading is product.md §4 «Not now» (x01), as is bank import (x02). What exists: his Lidl receipt photos read by `LIFEOS/receipts/ocr.py` (tesseract) into `receipts.json`, used for prices (Q-302, Q-317). **How a receipt reaches it, then:** the supermarket apps keep a digital receipt (Lidl Plus, Esselunga's card app, Carrefour's app) — he shares or photographs it into the same mailbox/folder; the bank notice (shop, amount, time) and the receipt (lines) are joined by time and amount into one spesa with its lines, and the lines feed a cibo's price (FD prices, session 1). **Still proposed differently**, unchanged: the reader outside lifeos, lifeos imports when money leaves «away»; nothing to build now.
 
 ## Done
+
+- **Answered 12 Dec:** Q-477 (a) — his «Per il resto your call» (chat, with W-171): the card now, narrowly — only the app-wide patterns as shared kit pieces; the facts' charts redone with Andamento (session 11). Undo: ask (b) or (c) again; nothing built on it yet.
+  **Q-477** *(W-170, his 12 Dec; day-card proposal §19; the order of sessions 6, 10, 11 — rule 1)* The day's card now, or Andamento and the Piano first?
+    (a) **recommended** — the card now, narrowly: only what is a pattern of the whole app (the card in the app's tiles and ground, W-99; the previsto drawn in every chart, W-142 (1); a limit read as a limit, W-143 (2); the priority and size, W-99; the band) — every piece a shared kit piece Andamento and the Piano will reuse, no piece of the card's own; the facts' charts stay `ChartHead`/`Trend` as they are, redone with Andamento (session 11). Cost: the card is touched again at session 11.
+    (b) Andamento and the Piano first, the card after — the card then takes their pieces whole. Cost: Q-136 (a) and session 11's wait reversed; the card stays 762 px (more than his screen) for those two sessions; their chart base is the card's (task 4d).
+    (c) one study of the shared pieces for all three (a catalogue of chart elements), then each page — the most abstract; the slowest before anything changes on his screen.
+    **Rests on:** `DayCard.tsx` opened (97 lines, nine kit pieces, no logic of its own); measured on his 9 Dec at 360 (§19).
+  
+  
+  
+  
+  
+  
+- **W-171** *(his 12 Dec, chat; verbatim, whole; session 12 «Revisione di usabilità», joins R-311, W-165, W-163; built the same day)* «Comunque non hai ancora fatto quella cosa di poter modificare tutti i micro dei cibi. Perché non compaiono. Cioè quando io creo un ingrediente da zero non mi compaiono i micro modificabili, cioè non posso modificare tutti i micro, cosa che invece ti ho detto più volte che voglio fare. E questa cosa non è, anche per ingredienti già esistenti, cioè se è zero deve comparire che è zero, non non comparire. E questo per tutti i campi nulli o azzerati. Cioè devono poter essere visualizzati per poterli modificare. E questo dove altro si può applicare secondo te? Anzi, si deve applicare? Per il resto your call.»
+  **Read as (Claude):** said before (R-311 25 Nov, his 6 Dec, W-165 11 Dec): every field a thing can hold is drawn on its own box — a 0 as 0, an empty one as «—» — and typed in place; «per il resto your call» is his «yc» on Q-477. **Reproduced 12 Dec** (local copy of his 10 Dec export, 360): Savoiardi showed 5 of 12 micro rows, Clementine 9, Capsula Caffè Lavazza (none stored) none; a stored 0 was already shown («C 0 mg»). Cause: `microsOf` «only micros some food carried an estimate for are shown». On his 11 Dec export 18 of 115 cibi lack at least one micro.
+  **Built 12 Dec (#524):** a cibo's own box draws all 12 micros; one not stored is «—», no fill (unlike a stored 0's stub), unjudged, its field opening empty on a hold (`microsOf` `every`, kit `micro-sky.ts` `unknown`, `MicroSky`); a limit the cibo does not store (sugars, saturi, sale) is «—» too (`meal-box.ts`, `LIMIT_FIELD`). Pasti and the day unchanged (their micros are computed, never typed). Seen: Savoiardi and Capsula 12 rows; Savoiardi's A held, typed 5, saved, read back after a reload (local copy only). Tests: `nutrients.test.ts`, `micro-sky.test.tsx` (W-171).
+  **His «dove altro… si deve applicare?» — Claude's answer:** yes, as one rule of PAT-13 (every stored field of a thing drawn on its own box, «—» when empty, typed in place; a computed one never typed), swept type by type — the cibo's other fields (porzioni, prices, marca details), an esercizio's, each voce type's, a percorso's; that sweep is R-311's, session 12's next slice, counted per type before it is built. Not counted yet: which of those hide an empty field today.
+- **W-172** *(his 12 Dec, chat, same message; verbatim, whole; session 6, the day's steps — BD-41, BD-43)* «E comunque i percorsi, cioè il mio orologio fit quello là, ok, magari ha un sensore un po' sballato. Conta quasi sempre 500 passi in più rispetto a quelli che conti tu con i percorsi Infatti è capitato spesso che dopo dovessi aggiungere altri passi in più»
+  **Read as (Claude):** his watch's total is usually above the steps the percorsi give the day, so he adds steps by hand after. Counted → **Q-478** («Needs your answer»).
 
 - **Q-475** (a), 12 Dec — the four old keys as the action key; whole under W-122 «Slice 4, the round».
 - **Q-474** *(12 Dec; session 12, change `2026-12-05-edit-engine` «Built 12 Dec, the archive's door»; Q-465 (D1), PAT-30, PAT-105 — rule 1, a design he has not seen built; **Rests on:** the build on his 10 Dec copy (`LIFEOS/review/2026-12-12/archive/open-360.png`: the name, «45 volte», «Ripristina», the bin) against the drawing (`2026-12-11/inplace/sheet2/arch-open-360.png`, drawn on a live disused box, its contents kept); `readFoodChoices` and `readRecipeChoices` drop the archived, so a whole box needs its own read on open, as a live cibo's `foodView`)* **An archived thing, open: what does it show?** (a) **Claude's pick:** what it shows now — its name, how many times you used it, «Ripristina» and «Elimina»; nothing to read or change on a thing you put away, and «Ripristina» gives back the whole box · (b) the whole box as the drawing showed it (its values, voto, marche, «Usato in») above the two keys, read when it opens. How to answer: «yc» takes (a); or «Q-474 b».
