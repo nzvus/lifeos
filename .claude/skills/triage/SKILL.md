@@ -46,6 +46,9 @@ an answer that says more than its letter). Never only the first; in the same com
      drop or add) — no new ID. His older words stay, word for word;
   3. a new subject of a known session → a new W-nn or Q-nn, added to the session's row;
   4. no session fits → a new row in the table, said in the report (a new zone is rare).
+  **Said again:** the third time he asks for the same thing (or says «più volte»), it is built
+  in the session he says it, as a slice ahead of the order (not a study), or the item says why
+  not in his words and the report names it (12 Dec, W-171; 5 Dec, W-42/W-122).
   Name each link («joins W-34», «against VIS-110»). Then ask of what it touched: **does it make
   an older item obsolete, or contradict one?** Obsolete → closed (below). Contradiction → both
   sides quoted with their dates; his later words win when they speak of the same thing, else
@@ -54,7 +57,8 @@ an answer that says more than its letter). Never only the first; in the same com
   queued changes it touches, what it conflicts with, where it falls in the session's order —
   written in the item (or a study file when long), with a Q-nn only for what he must pick, its
   **Rests on:** as CLAUDE.md rule 1 says (a claim on his data counted on his newest export:
-  27 Nov, Q-63, memory check-premise-on-export). A cause (of a failure, a bug) is checked the
+  27 Nov, Q-63, memory check-premise-on-export; a count read as a habit or a reason also says
+  where each value came from — typed, a preset, a default, a copy: 11 Dec, Q-456). A cause (of a failure, a bug) is checked the
   same way before it is written, a CI failure's from `gh run view --log-failed`; a cause the
   line itself guesses counts as a claim (1 Dec, W-44; fleet P-050).
 
