@@ -3,10 +3,14 @@
  * WeatherTile — the weather in the day's card (W-47 round 6, fault 6; VIS-75): «7° Quasi sereno»
  * with the sun (or the moon) inside the tile, on its arc where it is in the day; the sky behind
  * the card keeps only its clouds and rain. Tapped, it grows in place at full width into the
- * weather's own levels (`panel`: the existing weather card), nothing new.
+ * weather's own card (`panel`) in the tile's place; the panel shuts it (`useWeatherShut`).
  */
-import { useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import { skyAt } from "./sky";
+
+/** The grown weather's way back into its tile (the panel's own last tap shuts it). */
+const Shut = createContext<(() => void) | null>(null);
+export const useWeatherShut = () => useContext(Shut);
 
 /** The arc's day: sunrise to night, as the hero's sky (VIS-61). */
 const FROM = 6 * 60;
@@ -46,17 +50,25 @@ export function WeatherTile({
         {head}
       </span>
     );
+  // grown, the panel stands in the tile's place: the sky and the degrees are said once (rule 03)
+  if (open)
+    return (
+      <div className="k-wxt-wrap open">
+        <Shut.Provider value={() => setOpen(false)}>
+          <div className="k-wxt-panel">{panel}</div>
+        </Shut.Provider>
+      </div>
+    );
   return (
-    <div className={"k-wxt-wrap" + (open ? " open" : "")}>
+    <div className="k-wxt-wrap">
       <button
         type="button"
         className="k-wxt"
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
+        aria-expanded={false}
+        onClick={() => setOpen(true)}
       >
         {head}
       </button>
-      {open && <div className="k-wxt-panel">{panel}</div>}
     </div>
   );
 }

@@ -1,17 +1,15 @@
 "use client";
 /**
- * The day's weather on Oggi (E11; the developer's pick, 2026-10-25: «B con A
- * in espansione»), on three levels (UI-80, 30 Oct: «più gradi di
- * espandibilità… ricordata nelle aperture delle pagine»), one tap each, the
- * level kept for the next visit: 0 one line (the sky, the temperature at
- * the hour, its word, low–high); 1 the card (the sky's drawing, the day's
- * range with the hour on it, humidity, air, daylight, the city); 2 the card
- * and the curve of the hours, the air on its scale (EEA), the sun's arc.
+ * The day's weather grown in the place of its tile on the card (W-98, W-173; his 12 Dec: «mi
+ * piaceva come era compatto prima… andava semplicemente uniformato… non mi piaceva che si
+ * ripetessero più tile ridondanti»): the compact card — the sky's drawing, the temperature at
+ * the hour and its word, the day's range with the hour on it; humidity, air, daylight, the
+ * city — on the card's tile ground. A tap on it adds the curve of the hours, the air on its
+ * scale (EEA) and the sun's arc; one more shuts it back into the tile. No dots, nothing kept.
  */
-import { F, useLevel } from "@lifeos/kit";
+import { useState } from "react";
+import { F, useWeatherShut } from "@lifeos/kit";
 import { airWords, skyOf, type DayChips } from "@/core/engines/environment";
-
-const LEVEL_WORDS = ["una riga", "la scheda", "le ore, l’aria e la luce"];
 
 export function WeatherCard({
   w,
@@ -22,7 +20,9 @@ export function WeatherCard({
   place: string;
   hour: number;
 }) {
-  const [level, next] = useLevel("oggi.meteo", 2, 1);
+  const shut = useWeatherShut();
+  const [more, setMore] = useState(false);
+  const next = () => (more ? (shut ? shut() : setMore(false)) : setMore(true));
   const sky = skyOf(w.code);
   const lo = w.minC ?? 0;
   const hi = w.maxC ?? 0;
@@ -40,40 +40,16 @@ export function WeatherCard({
     ]
       .filter(Boolean)
       .join(", ") +
-    ". Mostra " +
-    LEVEL_WORDS[level] +
-    ": tocca per " +
-    LEVEL_WORDS[(level + 1) % 3];
-  const dots = (
-    <span className="k-lv" aria-hidden="true">
-      {[0, 1, 2].map((i) => (
-        <i key={i} className={i <= level ? "on" : ""} />
-      ))}
-    </span>
-  );
-  if (level === 0)
-    return (
-      <div className="k-wx l0">
-        <button type="button" className="k-wxhead" aria-label={said} onClick={next}>
-          <Sky icon={sky.icon} />
-          <span className="k-body">
-            <b className="k-num">{now !== null ? Math.round(now) + "°" : "–"}</b>{" "}
-            {sky.word}
-          </span>
-          <span className="k-help">
-            {Math.round(lo)}° – {Math.round(hi)}°
-          </span>
-          {dots}
-        </button>
-      </div>
-    );
+    (more ? ". Tocca per chiudere" : ". Tocca per le ore, l’aria e la luce");
   return (
-    <div className={"k-wx" + (level === 2 ? " open" : "")}>
+    <div className={"k-wx" + (more ? " open" : "")}>
       <button type="button" className="k-wxhead" aria-label={said} onClick={next}>
         <Sky icon={sky.icon} />
         <span className="now">
           <b>{now !== null ? Math.round(now) + "°" : "–"}</b>
-          <small>{sky.word}</small>
+          <small>
+            {sky.word} · {place}
+          </small>
         </span>
         <span className="range" aria-hidden="true">
           <span>{Math.round(lo)}°</span>
@@ -85,7 +61,6 @@ export function WeatherCard({
           </span>
           <span>{Math.round(hi)}°</span>
         </span>
-        {dots}
       </button>
       <span className="k-wxline">
         {w.humidity !== null && <span>{F.num(w.humidity, "%")} umidità</span>}
@@ -93,9 +68,8 @@ export function WeatherCard({
           <span className={w.aqi > 60 ? "warn" : ""}>{airWords(w.aqi)}</span>
         )}
         {w.daylightH !== null && <span>{F.hm(w.daylightH * 60)} di luce</span>}
-        <span className="mut">{place}</span>
       </span>
-      {level === 2 && (
+      {more && (
         <div className="k-wxmore">
           <Curve hours={w.hours} hour={hour} />
           <div className="k-wxgrid">
@@ -110,7 +84,6 @@ export function WeatherCard({
                   {/* six EEA bands of 20, the last open: the scale runs to 120 */}
                   <b style={{ left: (Math.min(120, w.aqi) / 120) * 100 + "%" }} />
                 </span>
-                <span className="k-help">{airWords(w.aqi)}</span>
               </div>
             )}
             {w.rise !== null && w.set !== null && (
