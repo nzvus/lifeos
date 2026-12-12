@@ -3,11 +3,12 @@
  * pure, no database, so the composer scores the meal as it is built and Oggi
  * scores the logged one the same way (dossiers/meal-score.md §8).
  */
-import { criterionNote } from "@/i18n/judgements";
+import { MOMENT_WORDS, REFERENCE_WORDS, criterionNote } from "@/i18n/judgements";
 import type { BoxEntry } from "@lifeos/kit";
 import type { FoodTargets } from "@/core/day";
 import { FOOD, score, type Weights } from "@/core/engines/judgements";
 import type { MicroTarget } from "@/core/engines/targets";
+import { MOMENT_READS, MOMENT_WEIGHT, inMoment, type Moment } from "@/core/food/moment";
 import { foodParts, lineShares, partsOf } from "@/core/food/score";
 
 export const PART_WORDS: Record<string, string> = {
@@ -91,6 +92,8 @@ export function linesScore(
   weights?: Weights,
   /** «Valore per euro»'s full value (his Q-55 (a)); none: left out. */
   valueRef?: number,
+  /** Its moment in its day (`momentOf`, FD-51); null for a thing alone. */
+  moment: Moment | null = null,
 ): BoxEntry["score"] | undefined {
   if (targets === null) return undefined;
   const refs = dailyRefs(targets, microTargets, valueRef);
@@ -98,7 +101,31 @@ export function linesScore(
   // Without density (too few nutrients known) only the limits would speak: «no excess» is
   // not «good food» (a cake scored 100 on them alone). No score then.
   if (!parts || parts.density === null) return undefined;
-  const s = score(FOOD, { ...partsOf(parts), portion }, weights);
+  const alone = score(FOOD, { ...partsOf(parts), portion }, weights);
+  const fuel = moment
+    ? score(
+        FOOD,
+        { ...partsOf(inMoment(parts, moment)), portion },
+        weights,
+        MOMENT_WEIGHT[moment],
+      )
+    : null;
+  // a moment never lowers (Q-484): a pasto good out of its moment stays so; it counts only
+  // where it reads the pasto better (a slow-carb pasto before a sessione is no worse: Burdon 2017)
+  const counted =
+    fuel !== null && (fuel.value ?? -1) > (alone.value ?? -1) ? moment : null;
+  const s = counted ? fuel! : alone;
+  // a criterion the moment reads its own way, or weighs its own way, says so (MOD-43, Q-49 (a))
+  const momentNote = (key: string) => {
+    const why = counted ? MOMENT_WORDS[counted].parts[key] : undefined;
+    if (!counted || !why) return {};
+    return {
+      why,
+      ...(MOMENT_READS[counted].includes(key)
+        ? { against: REFERENCE_WORDS.context.line, refs: ["context"] as const }
+        : {}),
+    };
+  };
   if (s.value === null) return undefined;
   // Each line's share of each criterion's input (MOD-61): the link the voto bar draws.
   const shares = lineShares(lines, servings, refs);
@@ -118,6 +145,7 @@ export function linesScore(
       key: p.key,
       short: PART_SHORT[p.key] ?? p.key,
       ...criterionNote(s.model, p.key),
+      ...momentNote(p.key),
       score: p.score,
       weight: p.weight,
       ...split(p.key),

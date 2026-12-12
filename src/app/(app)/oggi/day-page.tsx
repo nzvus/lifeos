@@ -14,6 +14,7 @@
  */
 import { startEntry } from "@/features/training/present";
 import { mealPortion } from "@/core/food/portion-day";
+import { momentOf } from "@/core/food/moment";
 import { readUsualShares } from "@/core/food/portion-read";
 import { dayCardOf } from "@/features/day/day-card";
 import { withWhy } from "./elenco/meal-box";
@@ -402,7 +403,16 @@ export async function DayPage({
       ...withScore(
         // the criteria carry «Come valutiamo»'s words, as in the Elenco (his §251; PAT-105)
         mealWhy(
-          mealScore(i, targets, kinds, micros, mp?.score, known.weights, valueRef),
+          mealScore(
+            i,
+            targets,
+            kinds,
+            micros,
+            mp?.score,
+            known.weights,
+            valueRef,
+            momentOf(i, items),
+          ),
         ) ??
           weighScore(i, items, sctx) ??
           sleepScore(i, items, sctx) ??

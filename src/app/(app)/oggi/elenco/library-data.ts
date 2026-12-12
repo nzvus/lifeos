@@ -5,6 +5,7 @@
  */
 import type { Rack } from "@/core/engines/training";
 import { doubts } from "@/core/food/plausible";
+import { readPreSessionUses } from "@/core/food/moment-read";
 import { energyStrip, F } from "@lifeos/kit";
 import type { requireOwner } from "@/app/_server/owner";
 import type { getDb } from "@/app/_server/runtime";
@@ -101,7 +102,7 @@ export async function readLibrary(
   const needFoods = only !== "exercises";
   const needExercises = !only || only === "exercises";
   const foods = needFoods ? await readFoodChoices(db, owner, today, ELENCO_USE_DAYS) : [];
-  const [recipes, exercises, log, packs] = await Promise.all([
+  const [recipes, exercises, log, packs, preSession] = await Promise.all([
     needFoods
       ? readRecipeChoices(db, owner, today, foods, ELENCO_USE_DAYS)
       : Promise.resolve([] as RecipeChoice[]),
@@ -112,6 +113,10 @@ export async function readLibrary(
     scoreFoods || openMeals
       ? readPacks(db, owner, today)
       : Promise.resolve(new Map<string, Pack[]>()),
+    // each pasto's uses before a sessione: its voto in that moment beside its own (FD-51)
+    openMeals
+      ? readPreSessionUses(db, owner)
+      : Promise.resolve(new Map<string, number>()),
   ]);
   // each pack by its id: its name for a pasto's line, its price per 100 for its cost (Q-53 (a))
   const packById = new Map([...packs.values()].flat().map((p) => [p.id, p]));
@@ -370,7 +375,7 @@ export async function readLibrary(
     (r, i) => {
       if (!openMeals || !refs) return r;
       const recipe = recipes[i]!;
-      const box = mealBox(recipe, by, refs);
+      const box = mealBox(recipe, by, { ...refs, preSession });
       const k = kin?.get(recipe.recipeId);
       return {
         ...r,

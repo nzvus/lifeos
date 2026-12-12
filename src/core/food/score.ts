@@ -62,6 +62,12 @@ export type FoodParts = {
   fatQuality: number | null;
   satiety: number | null;
   variety: number | null;
+  /**
+   * Carbs quality and sazietà read for fuel (FD-51, `moment.ts`): carbs quality mirrored (refined,
+   * little fibre = fast), sazietà as 1 − its fibre half (little fibre = light; protein does not
+   * count against). Used only in the moment «prima di una sessione».
+   */
+  fuel: { carbsQuality: number | null; satiety: number | null };
   /** What made each part: nutrient → share of its reference (density), limit → ratio to its allowance. */
   detail: {
     density: Record<string, number>;
@@ -256,13 +262,14 @@ export function foodParts(
         : 1
       : null;
   // Satiety: protein and fibre per 100 kcal (≥ 6 g and ≥ 2 g full; Holt 1995's satiety index).
+  const fibreFull = covered((l) => l.values["fibre"] !== undefined)
+    ? ramp(total("fibre") * per100, 0.3, 2)
+    : null;
   const satiety = meanOf([
     covered((l) => l.values["protein"] !== undefined)
       ? ramp(total("protein") * per100, 1, 6)
       : null,
-    covered((l) => l.values["fibre"] !== undefined)
-      ? ramp(total("fibre") * per100, 0.3, 2)
-      : null,
+    fibreFull,
   ]);
   // Variety: the food groups of the lines bringing ≥ 10 % of its energy (a meal of one food: none).
   const groups = new Set(
@@ -279,6 +286,10 @@ export function foodParts(
     fatQuality,
     satiety,
     variety,
+    fuel: {
+      carbsQuality: carbsQuality === null ? null : 1 - carbsQuality,
+      satiety: fibreFull === null ? null : 1 - fibreFull,
+    },
     density:
       ds.length >= MIN_DENSITY_NUTRIENTS
         ? Math.min(1, ds.reduce((a, b) => a + b, 0) / ds.length / fullDensity)
