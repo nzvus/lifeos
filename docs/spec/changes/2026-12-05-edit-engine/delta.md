@@ -165,6 +165,13 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   `removeArchived`); not on his phone yet. Open, an archived thing shows its name, its uses and the two keys only (Q-474 (a)). The test first is built 12 Dec (`core/food/deleted-day.db.test.ts`): a day
   reads the same with its cibo deleted — its riga, the name, the drawing, the values read on view (`readDay`,
   `readFoodEstimates` do not drop a deleted cibo).
+- **PAT-42, change — the band of sort keys is thin** (Q-489 (A) «Sottile», his «yc, ricordati che vengono usate
+  anche altrove», 12 Dec; his W-145 «le tile di ordinamento sono quasi sempre troppo grosse»): every band of sort keys,
+  and the filter chips that share it, is drawn at the one height of a riga's rows (28 px, Q-411 A), words 12 px, 4 px
+  apart, the band no taller than its keys, still framed tiles, each touched over 44 px (PRD-12's strip). One class for
+  every place (`.k-sortband`: kit `Collection` — the Elenco's lists, the add on Oggi, a pasto's add of righe —,
+  `SortChips`, `ChoiceList`). Changes VIS-105's «32 (a pill, a chip, a door)» for these keys only; the area chips
+  (PAT-95) and the Elenco's shelves are navigation, not this band, and stay 32. Today: built 12 Dec (`kit.css`).
 
 ## Still to draw
 - The mark on the gym's serie (a sessione made for it, with its slice); a tile's «cos'è» where a tap

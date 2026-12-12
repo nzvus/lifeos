@@ -781,3 +781,16 @@ for a row under a riga is the one used): A «Sottile» framed as today, 4 px apa
 C «Quieto» no frame when off. Each: 6 of Cibo's keys in view at 360, 5 at 320; band 28 px. Pick A — the only one
 that copies an approved look; C drops the tiles' frames (VIS-111), B is a shape he has not seen. **Q-489**, in the
 backlog. Next, after it: the add's order (no sort key in view).
+
+**His answer (12 Dec, chat; verbatim, whole):** «yc, ricordati che vengono usate anche altrove» — Q-489 (A). Read as
+(Claude): A on every place the band is drawn, not only the two photographed. **Built 12 Dec** (`kit.css` `.k-sortband`,
+one rule for its three pieces; the band's own 2 px padding dropped too, so `SortChips` alone is 28 px, not 32):
+`probe.mjs built` pixel-equal to `A-*.png` on the Elenco (Cibo, Corpo) and the add at 360 and 320 (0 pixels off);
+`other.mjs` — the gallery's four bands (`#cerca`, `#aggiungi-tile`, `#collezione` ×2) 28 px, keys 28, words 12.
+Not opened: a pasto's add of righe (`LineAdd`, the same `Collection`). A riga's marca choice draws no keys (`ChoiceList`
+in row mode). The area chips and the Elenco's shelves are not this band (PAT-95, navigation): unchanged.
+**Critic pass (320):** (1) 12 px words on keys 28 high — the size of the marche row's meta (W-40), read at 320: fixed,
+nothing cut; (2) the band's 44 px finger strip reaches 8 px past each key, inside the 12 px gaps: no overlap with the
+search field or the first row; (3) a key's text no longer matches the shelf chips above it (14 px) — named in the
+delta: the shelves are navigation, a different piece; (4) the add still hides its sort keys at the end — the next
+question; (5) not seen on his phone.
