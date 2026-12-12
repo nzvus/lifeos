@@ -13,6 +13,7 @@ session and joins the older item on the same subject (`/triage`); `/triage tutto
 file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
+- **Q-471** *(12 Dec; session 12, change `2026-12-05-edit-engine` «The «cos'è» tile, round 1»; PAT-51, PAT-13, VIS-111 — rule 1, a design: a look changes and the «?» goes; your W-131 «il design dei consigli è rotto» (8 Dec, the third time), W-150 «il tasto del punto interrogativo… è completamente inutile»; the page: `LIFEOS/review/2026-12-12/cose/index.html`; **Rests on:** the tile measured in 3 places of Carote's box at 360 and 320 (`cose/measures-*.txt`): the text needs 2–3 lines and shows 1 in all three, the «?» a 40 × 49 dark chip; the roll rule (RollText) does not reach the line, cut by `line-clamp`, not by «…»)* **How does a «cos'è» tile show its text?** Every look: the «?» goes, and the corner «a tap opens» (Q-462 (A)) in the tile's colour. (A) **Claude's pick:** «Due righe» — two lines, the tap shows the rest and the source; the corner only where a tap shows more · (B) «Intero» — the whole text always (the criterion's tile 49 → 98 px), the tap adds the source · (C) «Scorre» — one line that rolls (a pass of the gruppo's line ≈ 20 s; still under reduced motion). How to answer: «yc» takes A; or a letter.
 
 
 
