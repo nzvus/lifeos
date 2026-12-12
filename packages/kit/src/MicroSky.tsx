@@ -159,9 +159,20 @@ export function MicroSky({
       {open && (
         <div className="k-msky-label">
           {bars.flatMap((b) => [
-            <span key={b.key} className={"k-msky-row" + (about === b.key ? " on" : "")}>
+            <span
+              key={b.key}
+              className={
+                "k-msky-row" +
+                (about === b.key ? " on" : "") +
+                // a row he can change carries the fact tiles' corner (Q-490 (A), Q-391 (B))
+                ((save && b.edit && !self) || (lit?.save && factorOf(b.key))
+                  ? " k-editable"
+                  : "")
+              }
+            >
               {/* the symbols, as the round's photo B drew them; the name is its label; a tap
-                  says what it is under the label (Q-304 (a)), a long press on the amount edits */}
+                  says what it is under the label (Q-304 (a)), a tap on the amount types it
+                  (Q-490 (A), PAT-13 R6) */}
               <button
                 type="button"
                 className="k-msky-name"
@@ -185,6 +196,7 @@ export function MicroSky({
                     shown={b.amount}
                     label={b.name}
                     save={(n) => save(b.edit!.field, n)}
+                    tap
                   />
                 ) : (
                   <span>{b.amount}</span>
@@ -204,6 +216,7 @@ export function MicroSky({
                       digits={2}
                       shown={times(factorOf(b.key)!.kept)}
                       label={b.name + ": fattore"}
+                      tap
                       save={(n) =>
                         lit.save!(
                           b.key === "salt" ? "na" : b.key,

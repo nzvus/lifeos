@@ -824,3 +824,9 @@ rows say nothing (W-149 «va intuito anche solo al vederle»); (2) C is a new sh
 (3) the amount's target is its own 44 px, not the whole row (the row's tap is the «cos'è»); (4) a lit stato's factor is a second
 number in the same row — in A and B one corner says both, in C each its cell; not drawn (no lit stato on the copy);
 (5) R-311, a micro not stored, typed from «—»: not in this round. **Q-490**, pick A (it copies the approved fact tile).
+
+**Answered 13 Dec:** Q-490 (A) — his «yc». **Built 13 Dec** (tasks, slice 26): the drawn CSS moved into `kit.css` under
+`.k-msky-row.k-editable` (the one corner rule, `.k-editable::before`), `MicroSky` marks the row and opens the amount and the
+factor on a tap. Measured: 0 pixels off the drawn A (`misnum/drawn/`, `tap.mjs` for the gestures).
+**Decided by Claude (cheap, undo: drop `tap` on the factor's `MisuraNumber`):** a lit stato's factor is typed by a tap too,
+one gesture for every number in the row.

@@ -13205,6 +13205,21 @@ button.k-ring-sq > .k-num {
   position: absolute;
   inset: 0;
 }
+/* a micro he can change (Q-490 (A), his «yc» 13 Dec; W-126): the row is a `.k-editable` tile —
+   its corner, no dashed line, the field with no rim; typed, the row's own edge 2 px inside */
+.k-msky-row.k-editable .k-misnum {
+  border-bottom: 0;
+}
+.k-msky-row.k-editable .k-misin.fit {
+  box-shadow: none;
+  outline: none;
+}
+.k-msky-row.k-editable:has(.k-misin) {
+  box-shadow: inset 0 0 0 2px var(--fam, var(--ink));
+}
+.k-msky-row.k-editable:has(.k-misin[aria-invalid="true"]) {
+  box-shadow: inset 0 0 0 2px var(--tomato);
+}
 .k-msky-row > .k-num:has(button) {
   position: relative;
   z-index: 1;
