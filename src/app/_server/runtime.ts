@@ -6,13 +6,14 @@
  */
 import "server-only";
 import { createAuth, type Auth } from "@/core/auth/auth";
-import { createDb, createLocalDb } from "@/core/db/client";
+import { cache } from "react";
+import { createDb, createLocalDb, requestScope } from "@/core/db/client";
 import type { Db } from "@/core/db/db";
 import { env } from "./env";
 
 const store = globalThis as unknown as { __v2Db?: Promise<Db>; __v2Auth?: Promise<Auth> };
 
-export function getDb(): Promise<Db> {
+function base(): Promise<Db> {
   const e = env();
   store.__v2Db ??= e.DATABASE_URL
     ? Promise.resolve(createDb(e.DATABASE_URL, { conditional: e.DB_READS !== "plain" }))
@@ -20,9 +21,24 @@ export function getDb(): Promise<Db> {
   return store.__v2Db;
 }
 
+/** One per page render (React's `cache`); outside a render every call gets a new one. */
+const render = cache(() => ({ db: undefined as Promise<Db> | undefined }));
+
+/**
+ * In a page's render: the database as one request reads it — one question to Neon when nothing
+ * was written since the last visit (core/db/conditional.ts step 4, W-183). In a server action
+ * or a route, where writes and reads mix, each read checks itself.
+ */
+export function getDb(): Promise<Db> {
+  const slot = render();
+  if (slot !== render()) return base();
+  slot.db ??= base().then(requestScope);
+  return slot.db;
+}
+
 export function getAuth(): Promise<Auth> {
   const e = env();
-  store.__v2Auth ??= getDb().then((db) =>
+  store.__v2Auth ??= base().then((db) =>
     createAuth({
       db,
       secret: e.BETTER_AUTH_SECRET,

@@ -15,8 +15,14 @@ import { PGlite } from "@electric-sql/pglite";
 import { drizzle as drizzlePg } from "drizzle-orm/node-postgres";
 import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
-import { Pool } from "pg";
-import { conditionalReads, type ConditionalOptions, type Wire } from "./conditional";
+import { Pool, types as pgTypes } from "pg";
+import {
+  conditionalReads,
+  type ConditionalOptions,
+  type Raw,
+  type Send,
+  type Wire,
+} from "./conditional";
 import type { Db } from "./db";
 import * as schema from "./schema";
 
@@ -24,73 +30,193 @@ type PgConfig = {
   text: string;
   rowMode?: string | undefined;
   name?: string | undefined;
+  types?: { getTypeParser: (oid: number, format?: string) => (v: string) => unknown };
 } & Record<string, unknown>;
+type Field = { name: string; dataTypeID: number };
+
+/** Every value as the database's own text (conditional.ts keeps and compares that). */
+const AS_TEXT = { getTypeParser: () => (v: string) => v };
+
+/** Raw rows to what the caller of a driver expects: each value parsed, objects by column name. */
+function parsed(
+  rows: Raw[],
+  fields: unknown[] | undefined,
+  array: boolean,
+  parser: (oid: number) => ((v: string, oid: number) => unknown) | undefined,
+): { rows: unknown[]; fields: Field[] } {
+  const cols = (fields ?? []) as Field[];
+  const parse = cols.map((f) => parser(f.dataTypeID));
+  const value = (v: string | null, i: number) =>
+    v === null ? null : parse[i] ? parse[i](v, cols[i]!.dataTypeID) : v;
+  return {
+    rows: rows.map((r) =>
+      array
+        ? r.map(value)
+        : Object.fromEntries(r.map((v, i) => [cols[i]!.name, value(v, i)])),
+    ),
+    fields: cols,
+  };
+}
+
+/** A database handle whose reads are one request's (conditional.ts, step 4). */
+const scopes = new WeakMap<object, () => Db>();
+
+/**
+ * The same database for one request: its reads see the database as of the first one, until it
+ * writes. A handle with no conditional reads (a script, `DB_READS=plain`) is returned as it is.
+ */
+export function requestScope(db: Db): Db {
+  return scopes.get(db)?.() ?? db;
+}
+
+/** `target` with some members replaced; every other method runs on `target` itself. */
+function over<T extends object>(target: T, members: Record<string, unknown>): T {
+  return new Proxy(target, {
+    get(t, prop) {
+      if (typeof prop === "string" && prop in members) return members[prop];
+      const v = Reflect.get(t, prop, t) as unknown;
+      return typeof v === "function" ? (v as (...a: unknown[]) => unknown).bind(t) : v;
+    },
+  });
+}
 
 /**
  * max 10: Neon's pooled endpoint multiplexes the small pools of each function (v1).
- * `conditional` (the running app; a script reads plain): an unchanged read sends no rows again
- * (conditional.ts, W-183).
+ * `conditional` (the running app; a script reads plain): the database sends only what this
+ * server does not hold (conditional.ts, W-183).
  */
 export function createDb(
   connectionString: string,
   opts: { conditional?: boolean } = {},
 ): Db {
   const pool = new Pool({ connectionString, max: 10 });
-  if (opts.conditional) {
-    const raw = pool.query.bind(pool) as unknown as (
-      c: PgConfig,
-      p?: unknown[],
-    ) => Promise<Wire>;
-    const reads = conditionalReads<PgConfig>((text, params, array, c) =>
-      raw({ ...c, name: undefined, text, rowMode: array ? "array" : undefined }, params),
-    );
-    (pool as unknown as { query: unknown }).query = (
-      c: unknown,
-      p?: unknown,
-      cb?: unknown,
-    ) => {
-      const config = typeof c === "string" ? { text: c } : (c as PgConfig);
-      if (typeof config?.text !== "string" || typeof p === "function" || cb !== undefined)
-        return (raw as (...a: unknown[]) => unknown)(c, p, cb);
-      return reads(
-        config.text,
-        (p as unknown[]) ?? [],
-        config.rowMode === "array",
-        config,
-      );
+  if (!opts.conditional) return drizzlePg(pool, { schema }) as unknown as Db;
+  const raw = pool.query.bind(pool) as unknown as (
+    c: PgConfig,
+    p?: unknown[],
+  ) => Promise<Wire>;
+  const reads = conditionalReads<PgConfig>(
+    (text, params, array, c, asText) =>
+      raw(
+        asText
+          ? { ...c, name: undefined, text, rowMode: "array", types: AS_TEXT }
+          : { ...c, name: undefined, text, rowMode: array ? "array" : undefined },
+        params,
+      ),
+    {
+      finish: (rows, fields, array, c) => ({
+        ...parsed(rows, fields, array, (oid) =>
+          (c.types ?? pgTypes).getTypeParser(oid, "text"),
+        ),
+        command: "SELECT",
+        rowCount: rows.length,
+      }),
+    },
+  );
+  const query = (send: Send<PgConfig>) => (c: unknown, p?: unknown, cb?: unknown) => {
+    const config = typeof c === "string" ? { text: c } : (c as PgConfig);
+    if (typeof config?.text !== "string" || typeof p === "function" || cb !== undefined)
+      return (raw as (...a: unknown[]) => unknown)(c, p, cb);
+    return send(config.text, (p as unknown[]) ?? [], config.rowMode === "array", config);
+  };
+  const db = drizzlePg(over(pool, { query: query(reads) }), { schema }) as unknown as Db;
+  scopes.set(db, () => {
+    const mine = reads.scope();
+    // A transaction's writes go by its own client: the request reads the position again
+    // once it has taken one and once it has given it back.
+    const connect = async () => {
+      mine.reset();
+      const client = await pool.connect();
+      const release = client.release.bind(client);
+      client.release = (e?: Error | boolean) => {
+        mine.reset();
+        return release(e);
+      };
+      return client;
     };
-  }
-  return drizzlePg(pool, { schema }) as unknown as Db;
+    return drizzlePg(over(pool, { query: query(mine), connect }), {
+      schema,
+    }) as unknown as Db;
+  });
+  return db;
 }
 
-type PgliteOptions = { rowMode?: string | undefined } & Record<string, unknown>;
+type PgliteOptions = {
+  rowMode?: string | undefined;
+  parsers?: Record<number, (v: string, oid: number) => unknown>;
+} & Record<string, unknown>;
 
-/** The same for PGlite (`client.query(text, params, options)`): local runs and every test. */
+/**
+ * The same for PGlite (`client.query(text, params, options)`): local runs and every test.
+ * Returns a client for one request's reads.
+ */
 export function conditionalPglite(
   client: PGlite,
-  options: ConditionalOptions = {},
-): void {
+  options: Omit<ConditionalOptions, "finish"> = {},
+): () => PGlite {
   const raw = client.query.bind(client) as unknown as (
     t: string,
     p?: unknown[],
     o?: PgliteOptions,
   ) => Promise<Wire>;
+  // PGlite adds its array parsers, to the same object, once it is ready.
+  type Parsers = NonNullable<PgliteOptions["parsers"]>;
+  const own = () => (client as unknown as { parsers: Parsers }).parsers;
+  let known = -1;
+  let asText: Parsers = {};
+  const allText = () => {
+    const oids = Object.keys(own());
+    if (oids.length !== known) {
+      known = oids.length;
+      asText = Object.fromEntries(oids.map((k) => [k, (v: string) => v]));
+    }
+    return asText;
+  };
   const reads = conditionalReads<PgliteOptions | undefined>(
-    (text, params, array, o) =>
-      raw(text, params, { ...o, rowMode: array ? "array" : "object" }),
-    options,
+    (text, params, array, o, text_) =>
+      raw(
+        text,
+        params,
+        text_
+          ? { ...o, rowMode: "array", parsers: allText() }
+          : { ...o, rowMode: array ? "array" : "object" },
+      ),
+    {
+      ...options,
+      finish: (rows, fields, array, o) => ({
+        ...parsed(rows, fields, array, (oid) => o?.parsers?.[oid] ?? own()[oid]),
+        affectedRows: 0,
+      }),
+    },
   );
-  (client as unknown as { query: unknown }).query = (
-    t: string,
-    p?: unknown[],
-    o?: PgliteOptions,
-  ) => reads(t, p ?? [], o?.rowMode === "array", o);
+  const query =
+    (send: Send<PgliteOptions | undefined>) =>
+    (t: string, p?: unknown[], o?: PgliteOptions) =>
+      send(t, p ?? [], o?.rowMode === "array", o);
+  (client as unknown as { query: unknown }).query = query(reads);
+  return () => {
+    const mine = reads.scope();
+    const transaction = async (...a: unknown[]) => {
+      mine.reset();
+      try {
+        return await (client.transaction as (...b: unknown[]) => Promise<unknown>)(...a);
+      } finally {
+        mine.reset();
+      }
+    };
+    return over(client, { query: query(mine), transaction });
+  };
+}
+
+/** A PGlite handle and its one-request copies. */
+export function pgliteDb<T extends object>(db: T, scope: () => PGlite): T {
+  scopes.set(db, () => drizzlePglite(scope(), { schema }) as unknown as Db);
+  return db;
 }
 
 export async function createLocalDb(dir: string): Promise<Db> {
   const client = new PGlite(dir);
   const db = drizzlePglite(client, { schema });
   await migrate(db, { migrationsFolder: join(process.cwd(), "drizzle") });
-  conditionalPglite(client);
-  return db as unknown as Db;
+  return pgliteDb(db as unknown as Db, conditionalPglite(client));
 }
