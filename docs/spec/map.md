@@ -5,7 +5,7 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **36** · screen components outside the kit: **107** · kit pieces: **114**
+- routes: **36** · screen components outside the kit: **108** · kit pieces: **114**
 - components that take input (a form, a field): **30**
 - components where a quantity, a time or a date is typed: **15**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **17**
@@ -156,8 +156,8 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `PageHeader` | 26 | app/(app)/[area]/[type]/[id]/new-forms.tsx, app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx … (26) |
 | `Box` | 25 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (25) |
 | `Field` | 17 | app/(app)/kit/clock-sample.tsx, features/account/SettingsForm.tsx, features/account/ThemePicker.tsx … (17) |
+| `PlanBox` | 12 | app/(app)/kit/andamento-sample.tsx, app/(app)/kit/misure-sample.tsx, app/(app)/kit/stati-sample.tsx … (12) |
 | `List` | 11 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (11) |
-| `PlanBox` | 11 | app/(app)/kit/andamento-sample.tsx, app/(app)/kit/stati-sample.tsx, features/day/EntryRow.tsx … (11) |
 | `Glyph` | 10 | app/(app)/kit/listhead-sample.tsx, features/day/DayView.tsx, features/day/Timeline.tsx … (10) |
 | `AreaFilter` | 6 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (6) |
 | `ActionRow` | 5 | app/(app)/kit/action-sample.tsx, app/(app)/kit/live-sample.tsx, app/(app)/kit/nota-sample.tsx … (5) |
@@ -292,7 +292,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/aggiungi/assunzione/nuova` | vecchia | §236 | 1 | 1 |
 | `/aggiungi/pasto` | vecchia | the composer | 5 | 5 |
 | `/aggiungi/spesa` | vecchia | — | 1 | 1 |
-| `/kit` | — | the gallery (PAT-94) | 28 | 2 |
+| `/kit` | — | the gallery (PAT-94) | 29 | 2 |
 | `/kit/oggetto` | — | the gallery | 1 | 0 |
 | `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 13 | 2 |
 | `/oggi/[type]/[id]` | in parte | as /[area]/[type]/[id] | 34 | 16 |
