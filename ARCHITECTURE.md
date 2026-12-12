@@ -12,8 +12,9 @@ git history, its export files still load through `core/convert` (DT-40).
 
 - **Data:** Postgres on Neon, branch `v2` (`DATABASE_URL`), or a local PGlite folder
   (`V2_PGLITE_DIR`, migrated on start); Drizzle; Better Auth in the same database.
-  Under Drizzle a read whose answer has not changed sends no rows again, only its md5
-  (`core/db/conditional.ts`, W-183; off with `DB_READS=plain`).
+  Under Drizzle the database sends only what the server does not hold: a page render asks
+  one write position, a changed answer only its new rows (`core/db/conditional.ts`,
+  `requestScope` in `_server/runtime.ts`, W-183; off with `DB_READS=plain`).
 - **Model:** catalog objects and voci (entries) typed by kinds, declared once in the registry
   (`core/kinds`, `docs/spec/model.md`); every thing, relation, action and attribute is a row
   of `docs/spec/orca/`; the pure engines compute targets, voti, energy, planning.

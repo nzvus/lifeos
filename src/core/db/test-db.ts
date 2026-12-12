@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle, type PgliteDatabase } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
-import { conditionalPglite } from "./client";
+import { conditionalPglite, pgliteDb } from "./client";
 import type { ConditionalOptions } from "./conditional";
 import * as schema from "./schema";
 
@@ -48,8 +48,11 @@ async function migrated(before?: string): Promise<File | Blob> {
  */
 export async function createTestDb({
   before,
-  reads = { verify: true },
-}: { before?: string; reads?: ConditionalOptions | "plain" } = {}): Promise<{
+  reads = { verify: true, each: true },
+}: {
+  before?: string;
+  reads?: Omit<ConditionalOptions, "finish"> | "plain";
+} = {}): Promise<{
   db: TestDb;
   client: PGlite;
   close: () => Promise<void>;
@@ -57,9 +60,11 @@ export async function createTestDb({
   const key = before ?? "";
   if (!templates.has(key)) templates.set(key, migrated(before));
   const client = new PGlite({ loadDataDir: await templates.get(key)! });
-  // Every test reads through the conditional layer, each read checked against the plain one.
-  if (reads !== "plain") conditionalPglite(client, reads);
-  return { db: drizzle(client, { schema }), client, close: () => client.close() };
+  // Every test reads through the conditional layer, each read a request of its own (`each`)
+  // and checked against the plain one.
+  const db = drizzle(client, { schema });
+  if (reads !== "plain") pgliteDb(db, conditionalPglite(client, reads));
+  return { db, client, close: () => client.close() };
 }
 
 /** A user row, inserted directly (no login in data tests); returns its id. */
