@@ -231,7 +231,7 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
     expect(html.match(/k-livestep part"/g)).toHaveLength(1);
   });
 
-  it("the advice of now (Q-433 (b), W-129 (30)): one explained tile above the key, its «?»; none given, none drawn", () => {
+  it("the advice of now (Q-433 (b), W-129 (30)): one explained tile above the key, no «?» (Q-471); none given, none drawn", () => {
     const foot = (advice?: {
       title: string;
       text: string;
@@ -249,7 +249,7 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
     });
     expect(html).toContain("k-liveadvice");
     expect(html).toContain("k-infotile explain");
-    expect(html).toContain('href="/come"');
+    expect(html).not.toContain('href="/come"'); // no «?» on a «cos'è» (Q-471 (A))
     expect(html.indexOf("k-liveadvice")).toBeLessThan(html.indexOf("k-livekeyrow"));
     expect(foot()).not.toContain("k-liveadvice");
   });

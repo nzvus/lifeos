@@ -9,13 +9,14 @@
  *
  * `explain`: an explained fact (a voto's criterion, later a gruppo, a nutrient, a stato; Q-235 (a),
  * Q-304 (a), W-51) — the look approved on the voto's picked criterion (W-41): its colour as a strip
- * on the left, the title on a line of its own with its `note` quieter, the text one line; a tap on
- * it shows the whole text and its source in place (rule 05; his 3 Dec: «se lo tocco ancora si
- * estende… fino a mostrare il testo completo»), a tap again folds it; the «?» a full-height strip
- * on the right, to its own part of «Come valutiamo». `explain.open`: shown whole from the start
- * (on «Come valutiamo» itself), with no fold.
+ * on the left, the title on a line of its own with its `note` quieter, the text two lines (Q-471
+ * (A); his W-131 «il design dei consigli è rotto»); a tap on it shows the whole text and its
+ * source in place (rule 05; his 3 Dec: «se lo tocco ancora si estende… fino a mostrare il testo
+ * completo»), a tap again folds it. No «?» (his W-150: «completamente inutile»): its `why` is not
+ * drawn. Where a tap shows more it carries the corner «a tap opens» (Q-462 (A)) in its colour;
+ * where it already shows all, none. `explain.open`: whole from the start («Come valutiamo»).
  */
-import { useState, type CSSProperties } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Glyph } from "./Glyph";
 
 export type InfoTileData = {
@@ -65,10 +66,26 @@ function Explained({
   text,
   title,
   note,
-  why,
   explain,
 }: InfoTileData & { explain: NonNullable<InfoTileData["explain"]> }) {
   const [whole, setWhole] = useState(!!explain.open);
+  // does a tap show more: a source, or words the two lines or the title's line cut
+  const txt = useRef<HTMLButtonElement>(null);
+  const [more, setMore] = useState(!explain.open && !!explain.source);
+  useLayoutEffect(() => {
+    const t = txt.current;
+    if (!t || whole) return;
+    const cut = (e: Element | null) =>
+      !!e && (e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1);
+    const look = () =>
+      setMore(
+        !!explain.source || cut(t.querySelector(".ln")) || cut(t.querySelector(".hd")),
+      );
+    look();
+    const watch = new ResizeObserver(look);
+    watch.observe(t);
+    return () => watch.disconnect();
+  }, [whole, text, title, note, explain.source]);
   const said = (
     <>
       {title && (
@@ -83,13 +100,16 @@ function Explained({
   );
   return (
     <div
-      className={"k-infotile explain" + (whole ? " whole" : "")}
+      className={
+        "k-infotile explain" + (whole ? " whole" : "") + (more ? " k-opens" : "")
+      }
       style={explain.tone ? ({ "--id": explain.tone } as CSSProperties) : undefined}
     >
       {explain.open ? (
         <div className="txt">{said}</div>
       ) : (
         <button
+          ref={txt}
           type="button"
           className="txt"
           aria-expanded={whole}
@@ -97,11 +117,6 @@ function Explained({
         >
           {said}
         </button>
-      )}
-      {why && (
-        <a className="k-chip k-infoq" href={why.href} aria-label={why.label}>
-          ?
-        </a>
       )}
     </div>
   );

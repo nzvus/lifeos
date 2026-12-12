@@ -11356,15 +11356,17 @@ body > .k-page {
   opacity: 0.5;
 }
 /* an explained fact (InfoTile `explain`; Q-235 (a), W-51): the look approved on the voto's picked
-   criterion (W-41) — its colour a strip on the left, the title a line, the text one line; a tap
-   shows it whole in place, its source under it; «?» a full-height strip to «Come valutiamo» */
+   criterion (W-41) — its colour a strip on the left, the title a line, the text two lines (Q-471
+   (A)); a tap shows it whole in place, its source under it; no «?» (W-150); the corner «a tap
+   opens» (`.k-opens`, Q-462 (A)) in its colour where a tap shows more */
 .k-infotile.explain {
+  position: relative;
   display: flex;
   gap: 12px;
   align-items: stretch;
   overflow: hidden;
   min-height: 0;
-  padding: 0 0 0 12px;
+  padding: 0 12px;
   border-radius: 8px;
   background: var(--vt);
   box-shadow:
@@ -11409,7 +11411,7 @@ body > .k-page {
   color: var(--ink);
   opacity: 0.85;
   display: -webkit-box;
-  -webkit-line-clamp: 1;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -11430,17 +11432,9 @@ body > .k-page {
   line-height: 16px;
   color: var(--muted);
 }
-.k-infoq {
-  flex: 0 0 40px;
-  width: 40px;
-  min-width: 40px;
-  height: auto;
-  padding: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 0 8px 8px 0;
-  font: 600 16px var(--font-body);
-  text-decoration: none;
+/* the corner's colour is the tile's (the shared corner rule reads `--fam`) */
+.k-infotile.explain.k-opens::after {
+  --fam: var(--id, var(--muted));
 }
 /* the criterion «?» led to, on «Come valutiamo»: under the page's band, lit a moment */
 .k-crit {

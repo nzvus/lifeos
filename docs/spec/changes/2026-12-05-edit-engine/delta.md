@@ -136,6 +136,13 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   written before «Conferma». Today: built 12 Dec (kit `Preview`, `core/db/dry-run.ts`, `offerFromCode`): the box read as
   the code would leave it in a transaction rolled back; in a cibo's box in the Elenco; not on his phone yet.
 
+- **PAT-51, change — a «cos'è» tile** (Q-471 (A), his «yc», 12 Dec; his W-131 «il design dei consigli è rotto», W-150
+  «il tasto del punto interrogativo… è completamente inutile»). An explained fact's tile (InfoTile `explain`: a gruppo's, a
+  stato's, a criterion's, the gym's advice) shows its title and two lines of its text; a tap shows the whole text and its
+  source in place, a tap again folds it. It has no «?» (its words are the explanation; «Come valutiamo» keeps its own
+  door). Where a tap shows more it carries the corner «a tap opens» (Q-462 (A)) in its own colour; where it shows all
+  already, none. «Come valutiamo» draws it whole (`open`), unchanged. Today: built 12 Dec (kit `InfoTile`).
+
 - **MOD-20, addition — the archived are reached, and can go** (Q-465 (D1), Q-466 (a), his «yc», 11 Dec; his W-163 (6)
   «irraggiungibili e non posso nemmeno eliminarli», W-149 (1) «Uniamo le stesse cose»). The Elenco's chip «Disusati»
   shows what he hardly uses and what he archived, the archived with the bin in the star's place; an archived thing's
