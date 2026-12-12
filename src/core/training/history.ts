@@ -134,8 +134,20 @@ export async function readTrainingHistory(
           eq(entryValues.field, "position"),
         ),
       ),
+    // only what a HistorySet holds: a row's ids and the other columns were half the bytes (W-183)
     db
-      .select()
+      .select({
+        entryId: trainingSets.entryId,
+        position: trainingSets.position,
+        reps: trainingSets.reps,
+        loadKg: trainingSets.loadKg,
+        rir: trainingSets.rir,
+        warmup: trainingSets.warmup,
+        side: trainingSets.side,
+        durationS: trainingSets.durationS,
+        startedAt: trainingSets.startedAt,
+        endedAt: trainingSets.endedAt,
+      })
       .from(trainingSets)
       .where(
         and(
