@@ -6302,7 +6302,7 @@ html {
 .k-editable > .k-misnum::after {
   inset: -2px 0;
 }
-.k-editable:has(> .k-misin) {
+.k-editable:has(> :is(.k-misin, .k-iinput)) {
   box-shadow: inset 0 0 0 2px var(--fam, var(--ink));
 }
 .k-editable:has(> [aria-invalid="true"]) {

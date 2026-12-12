@@ -290,7 +290,8 @@ function Row({
               </span>
             )}
           </span>
-          <span className="k-iqty" role="cell">
+          {/* changed on a tap: the corner at rest, its own edge while typed (PAT-13 R3, R4) */}
+          <span className={"k-iqty" + (r.editable ? " k-editable" : "")} role="cell">
             {editing ? (
               <input
                 className="k-iinput"

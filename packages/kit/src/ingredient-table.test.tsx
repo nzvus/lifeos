@@ -53,6 +53,11 @@ describe("IngredientTable (PAT-13, PAT-103: names shared by parents, amounts typ
     expect(html).not.toContain('aria-label="Quanto Latte"');
     expect(html).toContain("k-iamount fixed");
     expect(html).not.toMatch(/>−</);
+    // the corner on the one he can change, none on the fixed (PAT-13 R4)
+    expect(html.match(/class="k-iqty k-editable"/g)).toHaveLength(1);
+    expect(html).toContain(
+      '<span class="k-iqty" role="cell"><span class="k-iamount fixed">',
+    );
   });
 });
 
@@ -187,7 +192,7 @@ describe("IngredientTable: a line's marca · confezione, one row under it (PAT-1
     expect(draw(true)).toContain('<span class="k-meta k-clip">Quaker</span>');
     expect(draw(true)).not.toContain("k-hold");
     expect(draw(true)).not.toContain("k-choicelist");
-    expect(draw(false)).not.toContain("k-editable");
+    expect(draw(false)).not.toContain("k-iname two k-editable");
     expect(draw(false)).toContain('<span class="k-meta k-clip">Quaker</span>');
   });
 });
