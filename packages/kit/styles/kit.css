@@ -12564,8 +12564,11 @@ button.k-ring-sq {
   border-radius: var(--r-control);
 }
 .k-dc-voto > .k-voto-num.big {
+  /* the tile fills its key: its own 48 px basis left a 16 px hole before the balance */
+  flex: 0 0 64px;
   width: 64px;
   height: 64px;
+  border-radius: var(--tile-r);
   box-shadow: inset 0 0 0 2px var(--band);
 }
 .k-dc-voto > .k-voto-num.big > .k-num {
@@ -12649,10 +12652,57 @@ button.k-ring-sq {
 .k-dc-head .k-wxt-panel {
   margin-top: 0;
 }
+/* compact, and every piece a tile (his «una via di mezzo»): the head one tile, the facts small
+   tiles filling one row, then the curve and the air | sun pair; the card's 4 px between all */
 .k-dc-head .k-wx {
-  padding: 8px 10px;
+  gap: 4px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+.k-dc-head .k-wxhead,
+.k-dc-head .k-wxline > span,
+.k-dc-head .k-wxmore > svg,
+.k-dc-head .k-wxgrid > div {
   border-radius: var(--tile-r);
   background: var(--tile-bg);
+}
+.k-dc-head .k-wxhead {
+  box-sizing: border-box;
+  padding: 6px 10px;
+}
+.k-dc-head .k-wxline {
+  gap: 4px;
+}
+.k-dc-head .k-wxline > span {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+.k-dc-head .k-wxmore {
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.k-dc-head .k-wxmore > svg {
+  width: 100%;
+  height: auto;
+}
+.k-dc-head .k-wxgrid {
+  align-items: stretch;
+  gap: 4px;
+  margin: 0;
+}
+.k-dc-head .k-wxgrid > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 6px 8px;
 }
 /* the hours' key: the «stima» tile opens and shuts them */
 .k-hours-key {

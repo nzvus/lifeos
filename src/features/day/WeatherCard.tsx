@@ -47,7 +47,9 @@ export function WeatherCard({
         <Sky icon={sky.icon} />
         <span className="now">
           <b>{now !== null ? Math.round(now) + "°" : "–"}</b>
-          <small>{sky.word}</small>
+          <small>
+            {sky.word} · {place}
+          </small>
         </span>
         <span className="range" aria-hidden="true">
           <span>{Math.round(lo)}°</span>
@@ -66,7 +68,6 @@ export function WeatherCard({
           <span className={w.aqi > 60 ? "warn" : ""}>{airWords(w.aqi)}</span>
         )}
         {w.daylightH !== null && <span>{F.hm(w.daylightH * 60)} di luce</span>}
-        <span className="mut">{place}</span>
       </span>
       {more && (
         <div className="k-wxmore">
@@ -83,7 +84,6 @@ export function WeatherCard({
                   {/* six EEA bands of 20, the last open: the scale runs to 120 */}
                   <b style={{ left: (Math.min(120, w.aqi) / 120) * 100 + "%" }} />
                 </span>
-                <span className="k-help">{airWords(w.aqi)}</span>
               </div>
             )}
             {w.rise !== null && w.set !== null && (
