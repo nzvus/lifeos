@@ -56,11 +56,11 @@
   «yc» 1 Dec): a voto mixes what a thing is (known in the Elenco) and what it is for (known only
   on a day). A model may name a moment in which some criteria are read their own way and some
   weigh their own way; those criteria say «rispetto al momento» with the moment's words. **A
-  moment never lowers** (Q-484, open: built as its pick (a)): the thing takes the higher of its
+  moment never lowers** (Q-484 (a), his «yc» 12 Dec): the thing takes the higher of its
   voto alone and in the moment, and the moment's words show only where it counted. In the Elenco
   a thing shows its voto alone and, for a moment he used it in ≥ 3 times and that reads it
   better, that voto beside it as VIS-113's compare (hatched where higher, the key «prima di una
-  sessione 66»; Q-485, open: built as its pick (a)). Pasti first; an esercizio, a percorso later.
+  sessione 66»; Q-485 (a), his «yc» 12 Dec). Pasti first; an esercizio, a percorso later.
   Today: built for a pasto (`core/food/moment.ts`, `judgements/model.ts` `score` `scale`).
 - **FD-51** (domains/food.md) adds: **the moment «prima di una sessione»** — a sessione, fatta or
   prevista, starts 0–90 minutes after the pasto. There carbs quality = 1 − its own score
