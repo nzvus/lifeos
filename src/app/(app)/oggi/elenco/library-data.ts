@@ -312,15 +312,7 @@ export async function readLibrary(
       ),
     } satisfies FoodView;
   };
-  if (open !== undefined) {
-    const r = foodRows(foods).find((x) => x.foodId === open);
-    const none: LibraryRow[] = [];
-    return {
-      lists: { foods: none, meals: none, exercises: none },
-      opened: r && scoreFoods ? boxOf(r) : null,
-    };
-  }
-  const food = foodRows(foods).map((r) => {
+  const listRow = (r: LibraryRow) => {
     const id = idOf(r);
     // not judged here (the pasti's shelf): its marche still carry their packs (Q-53 (a))
     if (!scoreFoods)
@@ -354,7 +346,18 @@ export async function readLibrary(
           }
         : {}),
     };
-  });
+  };
+  if (open !== undefined) {
+    const r = foodRows(foods).find((x) => x.foodId === open);
+    const none: LibraryRow[] = [];
+    return {
+      lists: { foods: none, meals: none, exercises: none },
+      opened: r && scoreFoods ? boxOf(r) : null,
+      // its shut row too, as the list draws it: a barcode's preview draws the box from both (Q-464)
+      row: r ? listRow(r) : null,
+    };
+  }
+  const food = foodRows(foods).map(listRow);
   const kin = openMeals ? pastoKin(recipes) : null;
   const meal = (only && only !== "meals" ? [] : recipeRows(recipes, foods)).map(
     (r, i) => {
@@ -445,6 +448,7 @@ export async function readLibrary(
       exercises: withObjects(apart(judged)),
     } satisfies Record<LibraryView, unknown>,
     opened: null as FoodView | null,
+    row: null as LibraryRow | null,
   };
 }
 

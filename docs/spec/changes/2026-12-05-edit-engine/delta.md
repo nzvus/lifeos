@@ -133,7 +133,8 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   values to a cibo (a barcode first) THEN the box shows itself as it would be: what is not written yet has the
   «previsto» shape (dashed, VIS-22), each tile that would change is yellowed (`--warn`), a tap on it keeps his value
   (a thin edge), a tile that would go stays as «—»; «Conferma» writes, the close key leaves all as it was. Nothing is
-  written before «Conferma». Today: not built (`addBrandFromCode` writes at once).
+  written before «Conferma». Today: built 12 Dec (kit `Preview`, `core/db/dry-run.ts`, `offerFromCode`): the box read as
+  the code would leave it in a transaction rolled back; in a cibo's box in the Elenco; not on his phone yet.
 
 - **MOD-20, addition — the archived are reached, and can go** (Q-465 (D1), Q-466 (a), his «yc», 11 Dec; his W-163 (6)
   «irraggiungibili e non posso nemmeno eliminarli», W-149 (1) «Uniamo le stesse cose»). The Elenco's chip «Disusati»

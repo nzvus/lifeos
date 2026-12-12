@@ -125,6 +125,9 @@ export const food = {
       open: "Apri",
       found: (name: string) => "Su Open Food Facts: «" + name + "»",
       add: "Aggiungi come marca",
+      /** A barcode's preview (Q-464 (P1), his W-163 (10) «un tasto conferma»). */
+      confirm: "Conferma",
+      leave: "Lascia com'era",
       missing: "Non trovato",
       error: "Open Food Facts non risponde: riprova",
       bad: "Il codice non torna: controlla le cifre (8, 12 o 13)",

@@ -541,6 +541,7 @@ export function Voto({
         <button
           type="button"
           className="k-voto-shut"
+          data-f="voto"
           aria-expanded={false}
           aria-label={label + ": apri i criteri"}
           onClick={() => setOpen(true)}

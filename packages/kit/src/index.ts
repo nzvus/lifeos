@@ -47,6 +47,7 @@ export {
   type DockThing,
 } from "./Dock";
 export { BarcodeBand, type BarcodeState } from "./BarcodeBand";
+export { Preview, type PreviewMark } from "./Preview";
 export { InfoTile, type InfoTileData } from "./InfoTile";
 export { AboutTile, AboutWords, useAbout, type AboutText } from "./About";
 export { ListHead } from "./ListHead";

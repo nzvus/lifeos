@@ -11,7 +11,7 @@
  * `variants` are a thing's children he picks (a cibo's marche, §132 (b)): each has its own head
  * and slots; one is on at first (the caller's rule), a tap on another redraws the Box with it.
  */
-import { useEffect, useState, type ComponentProps } from "react";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { Andamento, type AndamentoData } from "./Andamento";
 import { Chart, type ChartData } from "./Chart";
 import { Cube, type CubeData, type CubeHands } from "./Cube";
@@ -37,7 +37,6 @@ import { KinRows } from "./KinRows";
 import { StatoTiles } from "./StatoTiles";
 import { WORDS } from "./words";
 import { useFieldSave } from "./field-save";
-import type { ReactNode } from "react";
 
 type Base = { key: string; label: string };
 export type PlanSlot =
@@ -355,6 +354,7 @@ export type PlanVariant = {
   onRemove?: () => void;
   /** Its colour (a marca's, W-40): its chip's stripe and fill. */
   tint?: string;
+  planned?: true; // not written yet: a barcode's preview (Q-464 (P1))
   /** What it changes in the head (its number, its voto). */
   head?: Partial<Pick<BoxEntry, "value" | "score" | "meta" | "strip">>;
   /** Its own € tile (a marca's price for his usual amount, Q-237 (a)); wins over the box's. */
@@ -594,6 +594,11 @@ export function PlanBox({
   const half = pickedM ? "made" : "parts";
   const vs = variants ?? [];
   const [key, setKey] = useState(() => picked ?? vs[0]?.key);
+  const [was, setWas] = useState(picked); // the caller's pick followed (a preview's, Q-464)
+  if (picked !== was) {
+    setWas(picked);
+    setKey(picked ?? vs[0]?.key);
+  }
   const v = vs.find((x) => x.key === key);
   const [child, setChild] = useState<string | undefined>(undefined);
   // «» = none picked: a tap on the picked confezione shows the marca's own (Q-194 (a))

@@ -165,6 +165,7 @@ export function Nutrients({
   const kcalCell = onPick && energy && (
     <MisuraCell
       className={"k-mcell kcal" + state(KCAL)}
+      field={KCAL}
       style={place(KCAL)}
       pressed={picked === KCAL}
       aria={energy.aria}
@@ -304,6 +305,7 @@ export function Nutrients({
             <MisuraCell
               key={m.key}
               className={"k-mcell" + state(m.key)}
+              field={m.key}
               style={{ "--mc": m.color, ...place(m.key) } as CSSProperties}
               {...(onPick
                 ? { onClick: () => onPick(m.key), pressed: picked === m.key }

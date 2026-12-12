@@ -7809,6 +7809,29 @@ button.k-kname::after {
 .k-held > .k-variantprice::before {
   left: auto;
 }
+/* a barcode's preview (Q-464 (P1), PAT-13; `Preview`): what is not written yet has the
+   previsto's look — its marca and confezione outlined dashed, no fill, no stripe (VIS-22); a
+   tile whose value would change is yellowed (his «ingiallimento»), one he keeps a thin edge */
+.k-box.bands .k-zones .k-kinrow > .k-variant.planned {
+  outline: 1.5px dashed var(--kin, var(--ink));
+  outline-offset: -2px;
+  background: transparent;
+  box-shadow: none;
+}
+.k-box.bands .k-zones .k-kinrow > .k-variant.planned::before {
+  display: none;
+}
+.k-preview {
+  display: contents;
+}
+.k-preview [data-pv="new"],
+.k-preview [data-pv="drawn"] {
+  box-shadow: inset 0 0 0 2px var(--warn) !important;
+  background-color: color-mix(in srgb, var(--warn) 20%, transparent) !important;
+}
+.k-preview [data-pv="keep"] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 55%, transparent) !important;
+}
 /* a genitore offered (Q-193 (a)): the previsto's look — outlined dashed, no fill (VIS-22) */
 .k-box.bands .k-zones .k-kinrow > .k-kin.offer {
   outline: 1.5px dashed var(--muted);

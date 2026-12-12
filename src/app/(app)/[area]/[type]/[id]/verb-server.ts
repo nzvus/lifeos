@@ -13,6 +13,7 @@ import {
 import {
   addBrand,
   addBrandFromCode,
+  offerFromCode,
   addPack,
   barcodeLookup,
   binBack,
@@ -73,6 +74,7 @@ export const VERB_SERVER = {
     estimate: estimateSet,
     lookup: barcodeLookup,
     fromCode: addBrandFromCode,
+    offer: offerFromCode,
     bin: { brand: binBrand, pack: binPack, back: binBack },
   },
 };

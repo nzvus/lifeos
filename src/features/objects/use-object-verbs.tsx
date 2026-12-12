@@ -1,7 +1,7 @@
 "use client";
 import type { LineCibo } from "@/features/add/LineAdd";
 import type { StatiOf } from "@/features/box/stati-row";
-import type { BarcodeAnswer } from "@/features/library/code-band";
+import type { BarcodeAnswer, CodeOffer } from "@/features/library/code-band";
 import type { FoodView } from "@/features/library/library";
 /**
  * A catalog object's verbs (PAT-16…24, MOD-20), shared by its page and by its box in the Elenco
@@ -141,7 +141,14 @@ export type VerbServer = {
     ) => Promise<{ refused: string } | { before: number | null }>;
     /** A barcode asked in the band, and the marca Open Food Facts gives for it (his §226). */
     lookup: (code: string) => Promise<BarcodeAnswer>;
-    fromCode: (foodId: string, code: string) => Promise<{ ok: boolean; say: string }>;
+    /** «Conferma» on the preview: written, the fields in `keep` left the cibo's (Q-464 (P1)). */
+    fromCode: (
+      foodId: string,
+      code: string,
+      keep?: string[],
+    ) => Promise<{ ok: boolean; say: string }>;
+    /** The box as the code would leave it, nothing written (Q-464 (P1)). */
+    offer?: (foodId: string, code: string, keep: string[]) => Promise<CodeOffer>;
     /** The bin of a held marca or confezione (Q-463 (M1), MOD-20); `back` is its «Annulla». */
     bin?: {
       brand: (productId: string) => Promise<Removed | { refused: string }>;

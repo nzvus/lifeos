@@ -64,9 +64,11 @@ export type VariantTile = {
   size?: { value: number; label: string; save: (n: number) => Promise<string | null> };
   /** Drawn held for a photo (the gallery): it never takes the focus, so the page stays put. */
   held?: boolean;
+  /** Not written yet (a barcode's preview, Q-464 (P1)): the «previsto» shape, VIS-22. */
+  planned?: true;
 };
 
-type TileOwn = "key" | "label" | "meta" | "onRename" | "onRemove" | "tint";
+type TileOwn = "key" | "label" | "meta" | "onRename" | "onRemove" | "tint" | "planned";
 /** A thing's own tile out of a larger variant (a box's marca): only what the row draws. */
 export const variantTile = (x: Pick<VariantTile, TileOwn>): VariantTile => ({
   key: x.key,
@@ -75,6 +77,7 @@ export const variantTile = (x: Pick<VariantTile, TileOwn>): VariantTile => ({
   ...(x.onRename ? { onRename: x.onRename } : {}),
   ...(x.onRemove ? { onRemove: x.onRemove } : {}),
   ...(x.tint ? { tint: x.tint } : {}),
+  ...(x.planned ? { planned: x.planned } : {}),
 });
 
 /**
@@ -294,6 +297,7 @@ export function VariantChip({
       className={
         "k-chip k-hchip k-kin k-variant" +
         (on ? " on" : "") +
+        (v.planned ? " planned" : "") +
         (holds ? " k-hold" : "") +
         (holding ? " holding" : "")
       }

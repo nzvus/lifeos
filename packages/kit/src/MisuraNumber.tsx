@@ -137,6 +137,7 @@ export function useMisuraHold(editor: { value: number } | null) {
  */
 export function MisuraCell({
   className,
+  field,
   style,
   aria,
   pressed,
@@ -149,6 +150,8 @@ export function MisuraCell({
   children,
 }: {
   className: string;
+  /** The value it shows, for a preview's marks (`Preview`, Q-464 (P1)). */
+  field?: string;
   style?: CSSProperties | undefined;
   aria: string;
   pressed?: boolean;
@@ -176,7 +179,11 @@ export function MisuraCell({
   const hold = useMisuraHold(editor);
   if (!editor || !hold.editing)
     return (
-      <button {...hold.button(className, aria, pressed, onClick)} style={style}>
+      <button
+        {...hold.button(className, aria, pressed, onClick)}
+        style={style}
+        data-f={field}
+      >
         <FitLine className="k-line g1">
           {glyph}
           {num}
@@ -186,7 +193,13 @@ export function MisuraCell({
       </button>
     );
   return (
-    <div className={className + " editable"} style={style} role="group" aria-label={aria}>
+    <div
+      className={className + " editable"}
+      style={style}
+      role="group"
+      aria-label={aria}
+      data-f={field}
+    >
       <FitLine className="k-line g1">
         {glyph}
         <MisuraNumber {...editor} shown={num} open onDone={hold.done} />

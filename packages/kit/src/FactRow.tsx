@@ -145,6 +145,7 @@ export function FactRow({ facts, label }: { facts: readonly Fact[]; label: strin
       {facts.map((f) => (
         <span
           key={f.key}
+          data-f={f.key}
           className={
             "k-fact" +
             (f.edit || f.choose ? " k-editable" : "") +
