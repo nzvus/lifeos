@@ -13,6 +13,7 @@ session and joins the older item on the same subject (`/triage`); `/triage tutto
 file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
+- **Q-472** *(12 Dec; session 12, change `2026-12-05-edit-engine` «The «cos'è» tile, round 2»; PAT-51, rule 05 — rule 1, a behaviour of a pattern; your W-131 «Le info dovrebbero scomparire al tocco di altro? Magari solo alcune sono permanenti?»; the page: `LIFEOS/review/2026-12-12/cose/shut.html`; **Rests on:** each place opened and given 5 gestures on Carote at 360 (`cose/shut-probe.mjs`): the gruppo's and a stato's tile shut only at their own key, and stay at a sibling, a tap elsewhere in the box, outside it, a scroll; a criterion's also shuts at a tap on a misura or outside (a misura picked clears the criterion, §191's one state))* **When does a «cos'è» tile go away?** (a) «Resta» — only its own key, or a sibling, shuts it; a criterion's too (a misura picked no longer clears it) · (b) **Claude's pick:** «Al tocco di altro» — any tap outside the tile shuts it (the stato stays picked, only its words go); the tiles nobody opened stay (the gym's advice, «Come valutiamo») · (c) as (b), and it also shuts when scrolled out of view (nothing a photo can show). How to answer: «yc» takes (b); or a letter.
 
 
 
