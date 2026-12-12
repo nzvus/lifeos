@@ -67,24 +67,37 @@ describe("Dock (PAT-99: what is still worth a tap today, no fixed place; his 29 
     expect(low).toContain('aria-expanded="false"');
   });
 
-  it("one chip per thing in the order given, each its name and what a tap adds", () => {
+  it("one chip per thing in the order given: its amount on screen, its name only said (Q-385 (a))", () => {
     const html = renderToStaticMarkup(<Dock label="Al volo" chips={chips} />);
     expect(html).toContain('aria-label="Al volo"');
     expect(html.match(/k-dockchip/g)).toHaveLength(3);
     expect(html.indexOf("Caffè")).toBeLessThan(html.indexOf("Passi"));
-    expect(html.indexOf("Passi")).toBeLessThan(html.indexOf("Acqua"));
-    expect(html).toContain("1 capsula");
-    expect(html).toContain("+250 ml");
+    expect(html.indexOf("Passi")).toBeLessThan(html.indexOf("Aggiungi 250"));
+    expect(html).toContain('<span class="k-dockv">1 capsula</span>');
+    expect(html).toContain('<span class="k-dockv">+250 ml</span>');
+    // no name on screen: only in what a screen reader says
+    expect(html).not.toContain(">Caffè<");
+    expect(html).not.toContain("k-dockn");
   });
 
-  it("a count is on its chip, and only that chip is held to type it whole (PAT-13)", () => {
+  // the passi with no reading yet
+  const noValue: DockChip = { ...chips[1]! };
+  delete noValue.value;
+
+  it("a count is two targets, no timed gesture (W-123): the count tapped to type, the step to add", () => {
     const html = renderToStaticMarkup(<Dock label="Al volo" chips={chips} />);
-    expect(html.match(/k-dockv/g)).toHaveLength(1);
     expect(html).toContain('<span class="k-dockv">4.200</span>');
-    expect(html.match(/k-hold/g)).toHaveLength(1);
+    expect(html).toContain('class="k-misnum k-tap"');
+    expect(html).not.toContain("k-hold");
+    expect(html).toMatch(
+      /class="k-dockstep" aria-label="Passi 4.200: aggiungi 500"[^>]*>\+500</,
+    );
+    // no reading yet: a dash, never a zero (PRD-23)
+    const none = renderToStaticMarkup(<Dock label="Al volo" chips={[noValue]} />);
+    expect(none).toContain('<span class="k-dockv">–</span>');
   });
 
-  it("held, the count is a field where it was, with its number", () => {
+  it("tapped, the count is a field where it was, with its number", () => {
     const html = renderToStaticMarkup(
       <Dock label="Al volo" chips={[{ ...chips[1]!, open: true }]} />,
     );
@@ -130,7 +143,7 @@ describe("Dock (PAT-99: what is still worth a tap today, no fixed place; his 29 
     );
     // the row shuts before the chip: never the row's last child, where it moves with its length
     const row = html.slice(html.indexOf('class="k-dockrow"'), html.indexOf("k-dockedit"));
-    expect(row).toContain("Acqua");
+    expect(row).toContain("Aggiungi 250 ml");
     expect(row).toContain("</div>");
     expect(html).toContain('aria-pressed="false"');
     expect(html).not.toContain("Fuori dal dock");
@@ -138,7 +151,20 @@ describe("Dock (PAT-99: what is still worth a tap today, no fixed place; his 29 
     // every thing done for the day: the strip stays for its edit
     expect(
       renderToStaticMarkup(<Dock label="Al volo" chips={[]} edit={edit(false)} />),
-    ).toContain("Modifica");
+    ).toContain('aria-label="Modifica"');
+  });
+
+  it("the edit's key is its standard sign, never a word (W-156): pencil, then check", () => {
+    const off = renderToStaticMarkup(
+      <Dock label="Al volo" chips={chips} edit={edit(false)} />,
+    );
+    const on = renderToStaticMarkup(
+      <Dock label="Al volo" chips={chips} edit={edit(true)} />,
+    );
+    expect(off).not.toContain(">Modifica<");
+    expect(on).not.toContain(">Fatto<");
+    expect(off).toMatch(/k-dockedit" aria-pressed="false" aria-label="Modifica"/);
+    expect(on).toMatch(/k-dockedit" aria-pressed="true" aria-label="Fatto"/);
   });
 
   it("the edit in place (Q-98 (a), rule 05): the strip is its own edit, no sheet", () => {
@@ -162,6 +188,6 @@ describe("Dock (PAT-99: what is still worth a tap today, no fixed place; his 29 
     expect(html).toContain('aria-label="Passi a tocco: più 100"');
     // the way out is where the way in was
     expect(html).toContain('aria-pressed="true"');
-    expect(html).toContain(">Fatto<");
+    expect(html).toContain('aria-label="Fatto"');
   });
 });

@@ -5119,6 +5119,38 @@ button.k-link {
   margin-inline-end: 16px;
   color: var(--herb);
 }
+/* its icon (W-156: a standard action is its sign, never a word): square, as the «+» at the head */
+.k-dockbar > .k-dockedit {
+  align-self: stretch;
+  margin-block: 8px;
+  aspect-ratio: 1;
+  justify-content: center;
+  padding: 0;
+}
+/* a chip with a count (W-123): two targets side by side — the count, typed where it is
+   (dashed, as every typed number), and the step, in the colour of adding, past a hairline */
+.k-dockchip.count {
+  padding-inline-end: 0;
+  gap: 8px;
+  cursor: default;
+}
+.k-dockchip.count > .k-misnum {
+  /* wide enough to type a day's count, so the field (which takes this box) fits «12.000» */
+  min-width: 6ch;
+  justify-content: center;
+}
+.k-dockstep {
+  align-self: stretch;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+  border: 0;
+  border-inline-start: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--herb);
+  font: inherit;
+  cursor: pointer;
+}
 /* the dock open (Q-131 (a)): its «+» held at the strip's head as the edit's chip at its end;
    the add opens above the strip, ten rows then «+10» (PAT-40), its own scroll past the screen */
 .k-dockbar > .k-dockadd {

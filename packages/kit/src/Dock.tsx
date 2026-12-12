@@ -2,10 +2,10 @@
 /**
  * Dock (PAT-99; his 29 Nov: «il dock va completamente ripensato e deve essere modificabile e
  * personalizzabile»): one strip stuck above the bar, a chip for each thing still worth a tap
- * today, sideways, none with a fixed place or width. A chip is its drawing, its name, the
- * count now when it has one, and what a tap adds; a tap logs. A chip that holds a count is
- * also typed whole: held (his §241 (e), `useHold`; the keyboard: the menu key), the count is a
- * field where it is (PAT-13, `MisuraNumber`).
+ * today, sideways, none with a fixed place or width. A chip is its drawing and what a tap adds,
+ * no name (Q-385 (a), rule 03: the drawing says what it is); a tap logs. A chip with a count
+ * has two targets (W-123: no timed gesture): the count, tapped, is a field where it is
+ * (PAT-13, `MisuraNumber`); the step beside it adds.
  *
  * The edit is the strip itself (his «yc» on Q-98 (a), 29 Nov; rule 05: no pop-up): its chip is
  * held at the strip's right edge, outside the sideways row (VIS-110: never at a row's end);
@@ -13,10 +13,9 @@
  * sit what is outside, each led by «+», and each thing's step as a tile (− n +). The kit
  * knows no type (PAT-81): names, counts and what a tap does are the caller's.
  */
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
-import { useHold } from "./hold";
 import { MisuraNumber } from "./MisuraNumber";
 import { StepEnds } from "./Stepper";
 
@@ -33,9 +32,9 @@ export type DockChip = {
   aria: string;
   busy?: boolean;
   onTap: () => void;
-  /** Held, the count is typed whole: its number and its save (a refusal, or null). */
+  /** The count typed whole, its own target beside the step (W-123): its number and its save. */
   whole?: { value: number; save: (value: number) => Promise<string | null> };
-  /** Already the field (the gallery's held state). */
+  /** Already the field (the gallery's typed state). */
   open?: boolean;
 };
 
@@ -63,7 +62,8 @@ export type DockStepTile = {
 };
 
 export type DockEdit = {
-  /** The chip's word at rest («Modifica») and while the edit is on («Fatto»). */
+  /** The key's name at rest («Modifica») and while the edit is on («Fatto»): its icon is the
+   * standard sign, pencil and check (W-156); the word is said to a screen reader. */
   label: string;
   done: string;
   on: boolean;
@@ -87,50 +87,48 @@ export type DockEdit = {
 };
 
 function Chip({ c }: { c: DockChip }) {
-  const [editing, setEditing] = useState(!!c.open);
-  // the gallery's held state is drawn, never focused: a focus would scroll the page
-  const [still, setStill] = useState(!!c.open);
-  const hold = () => {
-    setStill(false);
-    setEditing(true);
-  };
-  const { holding, handlers } = useHold(c.whole ? hold : undefined);
-  const head = (
-    <>
-      {c.of && <Glyph of={c.of} size="s" />}
-      <span className="k-dockn">{c.name}</span>
-    </>
-  );
-  if (c.whole && editing)
+  // its drawing says what it is, its amount what a tap adds (Q-385 (a), rule 03); the name is
+  // said only to a screen reader
+  const glyph = c.of && <Glyph of={c.of} size="s" />;
+  // a count is two visible targets, never a timed gesture (W-123): the count typed whole where
+  // it is (PAT-13), the step added
+  if (c.whole)
     return (
-      <span className="k-chip k-dockchip editing" role="group" aria-label={c.name}>
-        {head}
+      <span className="k-chip k-dockchip count" role="group" aria-label={c.name}>
+        {glyph}
         <MisuraNumber
           value={c.whole.value}
-          shown={c.value}
+          shown={<span className="k-dockv">{c.value ?? "–"}</span>}
           label={c.name}
           save={c.whole.save}
-          open
-          still={still}
-          onDone={() => setEditing(false)}
+          digits={0}
+          tap
+          open={!!c.open}
+          still={!!c.open}
         />
+        <button
+          type="button"
+          className="k-dockstep"
+          aria-label={c.aria}
+          aria-busy={!!c.busy}
+          disabled={!!c.busy}
+          onClick={c.onTap}
+        >
+          {c.step}
+        </button>
       </span>
     );
   return (
     <button
       type="button"
-      className={
-        "k-chip k-dockchip" + (c.whole ? " k-hold" + (holding ? " holding" : "") : "")
-      }
+      className="k-chip k-dockchip"
       aria-label={c.aria}
       aria-busy={!!c.busy}
       disabled={!!c.busy}
-      {...handlers}
       onClick={c.onTap}
     >
-      {head}
-      {c.value !== undefined && <span className="k-dockv">{c.value}</span>}
-      <span className="k-meta">{c.step}</span>
+      {glyph}
+      <span className="k-dockv">{c.step}</span>
     </button>
   );
 }
@@ -311,9 +309,10 @@ export function Dock({
             type="button"
             className="k-chip k-dockedit"
             aria-pressed={on}
+            aria-label={on ? edit.done : edit.label}
             onClick={edit.onToggle}
           >
-            {on ? edit.done : edit.label}
+            <Glyph of={{ ui: on ? "done" : "edit" }} decorative />
           </button>
         )}
       </div>

@@ -5,8 +5,8 @@
  * at their dose, the day's passi, the water — one chip each, none with a fixed place. A chip
  * leaves when its thing is done for the day (`core/account/dock` `dockLeft`: «una specie di
  * consiglio»). One tap logs, the toast says it with «Annulla». The passi (ACT-19, BD-40): a
- * tap is a new reading, the count shown plus his step; held, the count is typed whole.
- * «Modifica» turns the strip into its own edit (his «yc» on Q-98 (a); rule 05: no pop-up):
+ * tap of «+500» is a new reading; a tap of the count types it whole (W-123: two targets, no hold).
+ * The pencil («Modifica», W-156) turns the strip into its own edit (his «yc» on Q-98 (a); rule 05: no pop-up):
  * what is in the dock and its order, what is outside, each step — saved as he goes.
  */
 import { useEffect, useRef, useState } from "react";
@@ -190,22 +190,7 @@ export function DayDock({
           save: async (n) => (Math.round(n) === count ? null : read(Math.round(n))),
         },
       };
-    if (id === DOCK_WATER)
-      return {
-        key: id,
-        of: WATER_OF,
-        name: W.water,
-        step: "+" + F.num(mine.step.water, "ml"),
-        aria: W.waterTap(mine.step.water),
-        busy: busy === id,
-        onTap: () =>
-          run(id, async () => {
-            const ml = mine.step.water;
-            const made = await actions.addWater(ml);
-            if (made) say(W.water + " · " + F.num(ml, "ml"), () => actions.remove(made));
-            else say(W.failed);
-          }),
-      };
+    if (id === DOCK_WATER) return null;
     const q = byId.get(id);
     return q
       ? {
@@ -280,7 +265,25 @@ export function DayDock({
     setEdit(!edit);
   };
 
-  const chips = row.flatMap((id) => chip(id) ?? []);
+  // the water is two chips, his two glasses (Q-385 (a); his 28 days: 250 and 500 ml, and since
+  // 5 Dec the 250 tapped two to four times in a row)
+  const glass = (ml: 250 | 500): DockChip => ({
+    key: DOCK_WATER + ml,
+    of: WATER_OF,
+    name: W.water,
+    step: F.num(ml, "ml"),
+    aria: W.waterTap(ml),
+    busy: busy === DOCK_WATER + ml,
+    onTap: () =>
+      run(DOCK_WATER + ml, async () => {
+        const made = await actions.addWater(ml);
+        if (made) say(W.water + " · " + F.num(ml, "ml"), () => actions.remove(made));
+        else say(W.failed);
+      }),
+  });
+  const chips = row.flatMap((id) =>
+    id === DOCK_WATER ? [glass(250), glass(500)] : (chip(id) ?? []),
+  );
   if (chips.length === 0 && all.length === 0 && !water) return null;
   return (
     <Dock
@@ -337,9 +340,6 @@ export function DayDock({
                   },
                 },
               ]
-            : []),
-          ...(inside.includes(DOCK_WATER)
-            ? [tile("water", W.waterStep, "+" + F.num(mine.step.water, "ml"), 250)]
             : []),
         ],
         onBack: (id) => place(dockBack(inside, id)),

@@ -1,8 +1,9 @@
 "use client";
 /**
- * The dock in the gallery (PAT-99): a day with everything still to do, the passi's count held
- * (a field where it was), a day with only the passi left, and the edit in place (Q-98 (a)):
- * the strip as its own edit, what is outside and the two steps above it.
+ * The dock in the gallery (PAT-99): a day with everything still to do (each chip its drawing and
+ * amount, the water two glasses: Q-385 (a)), the passi's count tapped (a field where it was,
+ * W-123), a day with only the passi left, and the edit in place (Q-98 (a)): the strip as its
+ * own edit, what is outside and the passi's step above it.
  */
 import { useState } from "react";
 import { Dock, F, type DockChip, type DockEdit, type DockThing } from "@lifeos/kit";
@@ -26,14 +27,15 @@ const INTAKES: DockChip[] = [
     onTap: none,
   },
 ];
-const WATER: DockChip = {
-  key: "w",
+const glass = (ml: number): DockChip => ({
+  key: "w" + ml,
   of: { fam: "drink", kind: "water" },
   name: "Acqua",
-  step: "+250 ml",
-  aria: "Aggiungi 250 ml di acqua",
+  step: F.num(ml, "ml"),
+  aria: "Aggiungi " + ml + " ml di acqua",
   onTap: none,
-};
+});
+const WATER: DockChip[] = [glass(250), glass(500)];
 
 const THINGS: DockThing[] = [
   {
@@ -66,12 +68,11 @@ const WORDS: DockEdit["words"] = {
   put: (name) => "Metti " + name,
 };
 
-/** The edit as the gallery holds it: a row, two steps, every tap working. */
+/** The edit as the gallery holds it: a row, the passi's step, every tap working. */
 function useEdit(open: boolean): DockEdit {
   const [on, setOn] = useState(open);
   const [row, setRow] = useState(["c", "k", "p", "w"]);
   const [steps, setSteps] = useState(500);
-  const [ml, setMl] = useState(250);
   const by = (key: string) => THINGS.find((t) => t.key === key)!;
   return {
     label: "Modifica",
@@ -92,21 +93,6 @@ function useEdit(open: boolean): DockEdit {
                 : {}),
               ...(steps < 5000
                 ? { more: { aria: "Più 100", onClick: () => setSteps(steps + 100) } }
-                : {}),
-            },
-          ]
-        : []),
-      ...(row.includes("w")
-        ? [
-            {
-              key: "w",
-              label: "Acqua a tocco",
-              shown: "+" + F.num(ml, "ml"),
-              ...(ml > 250
-                ? { less: { aria: "Meno 250", onClick: () => setMl(250) } }
-                : {}),
-              ...(ml < 500
-                ? { more: { aria: "Più 250", onClick: () => setMl(500) } }
                 : {}),
             },
           ]
@@ -148,12 +134,12 @@ export function DockSample() {
     // the gallery's last section, so no photo above it moves
     <section className="k-section g2" id="dock" aria-label="Il dock">
       <h2>Il dock</h2>
-      <Dock label="Tutto da fare" chips={[...INTAKES, passi(), WATER]} edit={edit} />
-      <Dock label="Il numero intero" chips={[passi(true), WATER]} edit={edit} />
+      <Dock label="Tutto da fare" chips={[...INTAKES, passi(), ...WATER]} edit={edit} />
+      <Dock label="Il numero intero" chips={[passi(true), ...WATER]} edit={edit} />
       <Dock label="Resta solo il conto" chips={[passi()]} edit={edit} />
       <Dock
         label="La modifica, sul posto"
-        chips={[...INTAKES, passi(), WATER]}
+        chips={[...INTAKES, passi(), ...WATER]}
         edit={open}
       />
     </section>

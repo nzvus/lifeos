@@ -42,7 +42,6 @@ export const common = {
     failed: "Non è stato salvato. Riprova.",
     eachTap: "A ogni tocco",
     stepsStep: "Passi a tocco",
-    waterStep: "Acqua a tocco",
     inside: "Nel dock",
     outside: "Fuori dal dock",
     backOf: (name: string) => "Sposta " + name + " un posto prima",
