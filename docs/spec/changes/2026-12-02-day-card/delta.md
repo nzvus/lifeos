@@ -52,6 +52,29 @@
 
 - **FD-54** (domains/food.md) «distribuzione proteine = eaten meals with ≥ 0.3 g/kg protein» → WHEN the day is still going THEN its previsti count with the eaten pasti (FD-34); WHEN the day is over THEN only what was eaten; a saltato never. [his W-142, 5 Dec: «anche tipo i voti non tengono conto delle cose previste e dovrebbero, no?»; Q-482 (a), his «yc» 12 Dec] — Today: built (`features/day/day-score.ts` `proteinSpreadPart`; test `day-score.test.ts`).
 
+- **MOD-43** (model.md) adds: **a named context, the «momento»** (his W-25, 29 Nov; Q-181 (a), his
+  «yc» 1 Dec): a voto mixes what a thing is (known in the Elenco) and what it is for (known only
+  on a day). A model may name a moment in which some criteria are read their own way and some
+  weigh their own way; those criteria say «rispetto al momento» with the moment's words. **A
+  moment never lowers** (Q-484, open: built as its pick (a)): the thing takes the higher of its
+  voto alone and in the moment, and the moment's words show only where it counted. In the Elenco
+  a thing shows its voto alone and, for a moment he used it in ≥ 3 times and that reads it
+  better, that voto beside it as VIS-113's compare (hatched where higher, the key «prima di una
+  sessione 66»; Q-485, open: built as its pick (a)). Pasti first; an esercizio, a percorso later.
+  Today: built for a pasto (`core/food/moment.ts`, `judgements/model.ts` `score` `scale`).
+- **FD-51** (domains/food.md) adds: **the moment «prima di una sessione»** — a sessione, fatta or
+  prevista, starts 0–90 minutes after the pasto. There carbs quality = 1 − its own score
+  (refined, little fibre = fast), sazietà = 1 − its fibre half (little fibre = light; protein
+  does not count against), densità weighs half (30 → 15 before the shares). ISSN 2017 (nutrient
+  timing: easily digested carbs, little fibre, in the hour before); Burdon 2017 (meta-analysis,
+  19 studies: no clear benefit of a low-GI meal before exercise — so slow carbs are not worse,
+  and the moment never lowers). FD-55's carbs floor 1–3 h before a sessione stays. Today: built
+  (`moment.ts` `momentOf`, `inMoment`, `MOMENT_WEIGHT`; `lines-score.ts`; Oggi's pasto;
+  the Elenco's saved pasto by `moment-read.ts` `readPreSessionUses`, `meal-box.ts`). [his W-25:
+  «e il preworkout savoiardi? cioe, nella sua funzione non è ottimo?»; on his 11 Dec export, 450
+  pasti: 44 in the moment, 30 with a voto — 18 rise (median +24), 12 keep theirs, none drops; the
+  406 others unchanged]
+
 ## ADDED (IDs given at the archive)
 
 - **The micros' skyline** (VIS-50's micros, his Q-236 (a) and Q-249 (a), 2 Dec: «mi piacciono di

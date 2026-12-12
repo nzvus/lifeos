@@ -20,6 +20,8 @@ import {
 import { lineEstimates } from "@/core/food/kinds";
 import { presetChoices } from "@/core/food/choices";
 import { linesScore } from "@/features/food/lines-score";
+import { MOMENT_USES, type Moment } from "@/core/food/moment";
+import { MOMENT_WORDS } from "@/i18n/judgements";
 import { MODEL_WORDS } from "@/features/progress/models";
 import { LIMIT_FIELD, mealLimits, microsOf } from "@/features/day/nutrients";
 import { dayMicros } from "@/core/food/micros";
@@ -35,6 +37,8 @@ export type MealRefs = {
   /** «Valore per euro»'s full value: the 80th percentile of his priced cibi (his Q-55 (a)). */
   valueRef?: number | undefined;
   weights?: WeightBook;
+  /** Each saved pasto's uses before a sessione (`readPreSessionUses`, FD-51). */
+  preSession?: ReadonlyMap<string, number>;
 };
 
 export function mealBox(
@@ -60,27 +64,45 @@ export function mealBox(
         ),
       )
     : linesData(recipe.parts, by, refs);
-  const scored = recipe.estimate
-    ? undefined
-    : linesScore(
-        used.map((u) => {
-          // a line naming its pack is priced by it, for «valore» as for the cost (Q-53, Q-55)
-          const pack = u.line.format ? refs.packCents?.get(u.line.format) : undefined;
-          return {
-            key: u.line.key,
-            quantity: u.line.quantity,
-            values: pack ? { ...weighed(u.food), cents: pack } : weighed(u.food),
-            estimates: estimatesOf(u.food, refs),
-          };
-        }),
-        null,
-        refs.targets,
-        refs.micros,
-        null,
-        refs.weights?.["food"],
-        refs.valueRef,
-      );
-  const score = scored && withWhy(scored);
+  const judge = (moment: Moment | null) =>
+    linesScore(
+      used.map((u) => {
+        // a line naming its pack is priced by it, for «valore» as for the cost (Q-53, Q-55)
+        const pack = u.line.format ? refs.packCents?.get(u.line.format) : undefined;
+        return {
+          key: u.line.key,
+          quantity: u.line.quantity,
+          values: pack ? { ...weighed(u.food), cents: pack } : weighed(u.food),
+          estimates: estimatesOf(u.food, refs),
+        };
+      }),
+      null,
+      refs.targets,
+      refs.micros,
+      null,
+      refs.weights?.["food"],
+      refs.valueRef,
+      moment,
+    );
+  const scored = recipe.estimate ? undefined : judge(null);
+  // its voto in the moment he uses it in, read against its voto alone (FD-51, VIS-113's compare;
+  // Q-181 (a): only from `MOMENT_USES` uses, and only where the moment reads it better)
+  const fuel =
+    scored && (refs.preSession?.get(recipe.recipeId) ?? 0) >= MOMENT_USES
+      ? judge("preSession")
+      : undefined;
+  const compared =
+    scored && fuel && fuel.value !== null && fuel.value > (scored.value ?? 0)
+      ? {
+          ...scored,
+          compare: {
+            label: MOMENT_WORDS.preSession.name,
+            value: fuel.value,
+            scores: Object.fromEntries(fuel.parts.map((q) => [q.key ?? q.name, q.score])),
+          },
+        }
+      : scored;
+  const score = compared && withWhy(compared);
   const cost = costWords(
     entryCost(
       used.map((u) => {
@@ -212,7 +234,8 @@ export function withWhy<S extends { parts: { key?: string; why?: string }[] }>(
   return {
     ...score,
     parts: score.parts.map((q) => {
-      const why = q.key ? MODEL_WORDS["food"]?.parts[q.key]?.why : undefined;
+      // a criterion already saying its own words keeps them (a pasto's moment, FD-51)
+      const why = q.why ?? (q.key ? MODEL_WORDS["food"]?.parts[q.key]?.why : undefined);
       return why ? { ...q, why } : q;
     }),
   };

@@ -25,6 +25,27 @@ export const REFERENCE_WORDS: Record<Reference, { short: string; line: string }>
   voto: { short: "voto", line: "rispetto a un altro voto" },
 };
 
+/**
+ * A pasto's moment (FD-51; his W-25, Q-181 (a)): its name, and what each criterion it reads or
+ * weighs its own way says there, in place of its usual words.
+ */
+export const MOMENT_WORDS: Record<
+  "preSession",
+  { name: string; parts: Record<string, string> }
+> = {
+  preSession: {
+    name: "prima di una sessione",
+    parts: {
+      carbsQuality:
+        "Prima di una sessione servono carboidrati veloci: raffinati e con poca fibra qui sono quelli giusti (entro 90 minuti dall’inizio).",
+      satiety:
+        "Prima di una sessione un pasto leggero è quello giusto: poca fibra, facile da digerire. Le proteine non tolgono niente.",
+      density:
+        "Prima di una sessione il pasto è carburante: i nutrienti ogni 100 kcal pesano la metà.",
+    },
+  },
+};
+
 export type ModelWords = {
   name: string;
   fam: string;

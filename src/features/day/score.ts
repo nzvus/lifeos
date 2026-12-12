@@ -46,6 +46,7 @@ import type { MicroTarget } from "@/core/engines/targets";
 import { addDays, localParts, type DayClock, type IsoDate } from "@/core/engines/time";
 import type { WeightBook } from "@/core/account/weights";
 import { linesScore } from "@/features/food/lines-score";
+import type { Moment } from "@/core/food/moment";
 import { lineTotals } from "@/core/food/totals";
 import { weightProgress } from "@/core/goals";
 
@@ -59,6 +60,8 @@ export function mealScore(
   weights?: WeightBook,
   /** «Valore per euro»'s full value (`valueRefOf`, his Q-55 (a)); none: left out. */
   valueRef?: number,
+  /** Its moment in its day (`momentOf`, FD-51); null: judged alone. */
+  moment: Moment | null = null,
 ): BoxEntry["score"] | undefined {
   if (meal.kind.key !== "meal") return undefined;
   return linesScore(
@@ -74,6 +77,7 @@ export function mealScore(
     portion,
     weights?.["food"],
     valueRef,
+    moment,
   );
 }
 

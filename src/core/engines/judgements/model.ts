@@ -100,6 +100,8 @@ export function score(
   model: ScoringModel,
   parts: Readonly<Record<string, number | null>>,
   weights?: Weights,
+  /** A named context's factor on a criterion's weight (MOD-43; a pasto's moment, FD-51). */
+  scale?: Readonly<Record<string, number>>,
 ): Score {
   const mine =
     weights && weights.model === model.id && weights.version === model.version
@@ -112,7 +114,8 @@ export function score(
     if (!(s >= 0 && s <= 1))
       throw new RangeError(`part ${p.key} of ${model.id} is out of 0–1: ${s}`);
   }
-  const w = (p: PartDef) => mine?.values[p.key] ?? p.weight.default;
+  const w = (p: PartDef) =>
+    (mine?.values[p.key] ?? p.weight.default) * (scale?.[p.key] ?? 1);
   const total = present.reduce((a, p) => a + w(p), 0);
   const out = present.map((p) => {
     const weight = total > 0 ? w(p) / total : 0;
