@@ -15,7 +15,10 @@ export function VotoAsk({
   onHeight,
   of,
   how,
+  onShut,
 }: {
+  /** A tap outside it and outside the criteria unpicks the criterion (Q-472 (b)). */
+  onShut?: () => void;
   /** Its place among the grid's rows (the criteria are ordered in tens). */
   order: number;
   /** The criterion's colour. */
@@ -75,6 +78,7 @@ export function VotoAsk({
         }
         text={of.why ?? ""}
         explain={{ tone }}
+        {...(onShut ? { shut: { run: onShut, keep: (t) => t.closest(".k-kcols") } } : {})}
         {...(how
           ? { why: { href: how + "#c-" + of.k, label: "Come valutiamo: " + of.name } }
           : {})}

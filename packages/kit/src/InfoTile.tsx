@@ -18,6 +18,7 @@
  */
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Glyph } from "./Glyph";
+import { useShutOutside, type Shut } from "./shut-outside";
 
 export type InfoTileData = {
   text: string;
@@ -29,6 +30,8 @@ export type InfoTileData = {
   note?: string;
   /** An explained fact: its colour, its source, shown whole from the start. */
   explain?: { tone?: string; source?: string; open?: boolean };
+  /** Opened by a tap or a hold: a tap outside it shuts it (Q-472 (b)). */
+  shut?: Shut;
 };
 
 export function InfoTile(d: InfoTileData) {
@@ -67,7 +70,10 @@ function Explained({
   title,
   note,
   explain,
+  shut,
 }: InfoTileData & { explain: NonNullable<InfoTileData["explain"]> }) {
+  const tile = useRef<HTMLDivElement>(null);
+  useShutOutside(tile, shut);
   const [whole, setWhole] = useState(!!explain.open);
   // does a tap show more: a source, or words the two lines or the title's line cut
   const txt = useRef<HTMLButtonElement>(null);
@@ -100,6 +106,7 @@ function Explained({
   );
   return (
     <div
+      ref={tile}
       className={
         "k-infotile explain" + (whole ? " whole" : "") + (more ? " k-opens" : "")
       }

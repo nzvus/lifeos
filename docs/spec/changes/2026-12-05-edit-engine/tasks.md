@@ -54,3 +54,7 @@
    Slice 16 built 12 Dec: a «cos'è» tile (Q-471 (A); W-131, W-150) — kit `InfoTile` `explain`: two lines, no «?», the corner «a tap opens» only where a tap shows more (measured on the tile).
    Places: (a) every explained tile — a gruppo's, a fact's or a muscle's «cos'è» (`AboutTile`), a stato's (`StatoTiles`), a criterion's (`VotoAsk`), the gym's advice (`LiveRun`); «Come valutiamo» (`open`) unchanged, no corner; the gruppo, a stato and a criterion opened and tapped on Carote, the advice seen in the gallery (`dal-vivo`); (b) against `cose/*-A-*.png` (`cose/built-cmp-360.png`): the same heights at 360 and 320 (77, 77, 65 px; tapped 109, 141, 98); (c) removes: the «?» key (`.k-infoq`). Left as data, not drawn: the `why` / `how` its callers still give (About, StatoTiles, VotoAsk, the advice) — to drop with W-131's next questions.
    Next slices: W-131's two questions (when a tile shuts; the kit's colours in its words), one each; the archive's door; the sort keys' size (W-145, its own round); R8 «↺»; the other pieces; a name (+2 px); R7 one toast.
+- [x] 17. A «cos'è» tile goes at a tap outside it (Q-472 (b), PAT-51): kit `shut-outside.ts` (`useShutOutside`, a click
+  outside the tile and the row of its keys), wired in `InfoTile`/`AboutTile` and their six callers (FactRow,
+  NutrientColumns, LiveRun ×2, StatoTiles — only the words, the stato stays picked —, VotoAsk); not on `open`
+  tiles nor the gym's advice. Seen on Carote at 360: 5 gestures × 3 places, a tap elsewhere shuts, a scroll keeps.

@@ -8,6 +8,7 @@
  */
 import { createContext, useContext, type ReactNode } from "react";
 import { InfoTile } from "./InfoTile";
+import type { Shut } from "./shut-outside";
 import { WORDS } from "./words";
 
 /** `how`: where it is judged, the «?» at the tile's right end (W-116, InfoTile `why`). */
@@ -36,7 +37,10 @@ export function AboutTile({
   of,
   title,
   tone,
+  shut,
 }: {
+  /** A tap outside it shuts it (Q-472 (b)): the caller's state, and the row its key stands in. */
+  shut?: Shut;
   of: string;
   /** None when the text names it already («Vitamina C: …»). */
   title?: string;
@@ -50,6 +54,7 @@ export function AboutTile({
       {...(title ? { title } : {})}
       text={a.what + " " + WORDS.touches + ": " + a.touches}
       explain={{ ...(tone ? { tone } : {}), ...(a.source ? { source: a.source } : {}) }}
+      {...(shut ? { shut } : {})}
       // every info tile ends with its «?» (W-116; W-41's look): to where it is judged
       {...(a.how
         ? { why: { href: a.how, label: WORDS.how + ": " + (title ?? of) } }

@@ -20,6 +20,7 @@ import type { FieldOption } from "./Field";
 import { useHold } from "./hold";
 import { MisuraNumber } from "./MisuraNumber";
 import { AboutTile } from "./About";
+import { rowBefore } from "./shut-outside";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
 
@@ -200,7 +201,11 @@ export function FactRow({ facts, label }: { facts: readonly Fact[]; label: strin
   return open ? (
     <>
       {row}
-      <AboutTile of={open.of} title={open.title} />
+      <AboutTile
+        of={open.of}
+        title={open.title}
+        shut={{ run: () => setAbout(null), keep: rowBefore() }}
+      />
     </>
   ) : (
     row

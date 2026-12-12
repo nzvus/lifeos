@@ -17,6 +17,7 @@ import { F } from "./format";
 import { Glyph } from "./Glyph";
 import { WORDS } from "./words";
 import { InfoTile } from "./InfoTile";
+import { rowBefore } from "./shut-outside";
 import { usePartLight } from "./part-light";
 import { useHold } from "./hold";
 
@@ -165,6 +166,8 @@ export function StatoTiles({
       </div>
       {shown?.about && (
         <InfoTile
+          // a tap outside shuts its words, the stato stays picked (Q-472 (b))
+          shut={{ run: () => setSaid(null), keep: rowBefore() }}
           title={shown.label}
           // the box's micro columns say what it changes beside each micro: the sentence only
           // where no box shows them (rule 03; Q-334 A)

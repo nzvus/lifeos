@@ -19,6 +19,7 @@
  */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { AboutTile } from "./About";
+import { rowBefore } from "./shut-outside";
 import { RowVoto } from "./Box";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
@@ -455,7 +456,11 @@ export function LiveKeys({
       </div>
       {about && open && (
         <div className="k-liveabout">
-          <AboutTile of={about[open]} title={words[open]} />
+          <AboutTile
+            of={about[open]}
+            title={words[open]}
+            shut={{ run: () => setOpen(null), keep: rowBefore(".k-liveabout") }}
+          />
         </div>
       )}
     </>
@@ -520,7 +525,11 @@ export function LiveSteps({
       ))}
       {open?.about && (
         <div className="k-liveabout">
-          <AboutTile of={open.about} title={open.label} />
+          <AboutTile
+            of={open.about}
+            title={open.label}
+            shut={{ run: () => setAbout(null), keep: (t) => t.closest(".k-livesteps") }}
+          />
         </div>
       )}
       {!open && advice && (

@@ -142,6 +142,10 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   source in place, a tap again folds it. It has no «?» (its words are the explanation; «Come valutiamo» keeps its own
   door). Where a tap shows more it carries the corner «a tap opens» (Q-462 (A)) in its own colour; where it shows all
   already, none. «Come valutiamo» draws it whole (`open`), unchanged. Today: built 12 Dec (kit `InfoTile`).
+  WHEN a «cos'è» tile was opened by a tap or a hold (Q-472 (b), his «yc», 12 Dec; his W-131 «scomparire al tocco di
+  altro… solo alcune permanenti») AND a tap lands outside it THEN it shuts; a tap on its own row is the row's (its key
+  shuts it, a sibling shows its own); a stato stays picked, only its words go. The tiles nobody opened stay (the gym's
+  advice, «Come valutiamo»). Today: built 12 Dec (kit `shut-outside.ts`).
 
 - **MOD-20, addition — the archived are reached, and can go** (Q-465 (D1), Q-466 (a), his «yc», 11 Dec; his W-163 (6)
   «irraggiungibili e non posso nemmeno eliminarli», W-149 (1) «Uniamo le stesse cose»). The Elenco's chip «Disusati»

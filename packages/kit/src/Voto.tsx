@@ -780,6 +780,7 @@ export function Voto({
                 order={rows.indexOf(pq) * 10 + 5}
                 tone={crit(pq.i)}
                 onHeight={setAskH}
+                onShut={() => pick(pq.k)}
                 of={pq}
                 how={data.how}
               />
