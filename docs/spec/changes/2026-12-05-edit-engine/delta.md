@@ -159,7 +159,9 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   open box has two actions, «Ripristina» and «Elimina». «Elimina» there hides it from every list, its row kept
   (`deleted_at`): the days that used it keep its name and numbers (ADR-0007), the export keeps it. Changes MOD-20's
   «elimina (only if unused, else archive)»: the first bin on a used thing still archives; the second, from the
-  archive, deletes. Today: not built; a test of a day read with its cibo deleted comes first.
+  archive, deletes. Today: not built. The test first is built 12 Dec (`core/food/deleted-day.db.test.ts`): a day
+  reads the same with its cibo deleted — its riga, the name, the drawing, the values read on view (`readDay`,
+  `readFoodEstimates` do not drop a deleted cibo).
 
 ## Still to draw
 - The mark on the gym's serie (a sessione made for it, with its slice); a tile's «cos'è» where a tap
