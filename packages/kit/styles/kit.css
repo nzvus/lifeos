@@ -14571,9 +14571,11 @@ button.k-blockhead[aria-pressed="true"] > span {
 /* the card's legend, its last row: one thin tile */
 .k-dc-legend {
   display: flex;
+  /* one row where it fits; a narrower card wraps it, never spills (conformity, 320) */
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-2);
+  gap: 0 var(--sp-2);
   min-height: 24px;
   margin-top: 4px;
   padding: 2px 10px;
