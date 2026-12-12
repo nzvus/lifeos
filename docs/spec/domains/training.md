@@ -185,8 +185,9 @@ Ledger fold: `audit-2026-11/fold-training.md`. Sources: **E6** `v2/engines.md` �
   percorso and a «pendenza». A gym sessione may still hold a cardio esercizio with a
   timed serie. Fatica and heart rate: not now (0 on his export, PRD-02). [Q-104 (a),
   Q-128 (a); his 22 Oct run: 1 min · 1 min · 63 min in three places] — Today: not built
-  (a run is still a sessione of one cardio esercizio: `core/training/activity.ts`,
-  `/aggiungi/attivita`; built with step 5's add, BACKLOG W-33).
+  (a run is still a sessione of one cardio esercizio: `core/training/activity.ts`, logged
+  from a percorso in the add; the old `/aggiungi/attivita`, with no door left, deleted 12 Dec,
+  W-122: a past run with no percorso — his 2 «Tapis roulant» — has no way in yet; BACKLOG W-33).
 - **TR-41** Energy (an input to MOD-54): run and walk by the ACSM equations from speed and
   incline (act §3, ±10 %); other modes by the Compendium band per mode (`CARDIO_MET`; unnamed
   4–7 MET), level by RPE ≤ 4 / 5–6 / ≥ 7; net = (MET − 1) × kg × h; lifting set by set

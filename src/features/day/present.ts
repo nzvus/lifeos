@@ -6,14 +6,11 @@
  */
 import { F, type BoxEntry, type GlyphOf } from "@lifeos/kit";
 import type { DayItem } from "@/core/day";
-import { enterable } from "@/core/entries/check";
-import { isEaten } from "@/core/kinds";
 import { inElenco } from "@/core/kinds/catalog";
 import { lineTotals } from "@/core/food/totals";
 import { typedEstimate } from "@/core/food/meal";
 import { ACTIVITY, MEAL_ROLE_WORDS, NAMES, TAGS } from "./words";
 import { MODE_WORDS } from "@/features/movement-words";
-import { boxDoesAll } from "./details";
 
 const num = (v: unknown) => (typeof v === "string" && v !== "" ? Number(v) : null);
 const short = (s: string, max = 80) => (s.length > max ? s.slice(0, max - 1) + "…" : s);
@@ -279,14 +276,10 @@ export function present(i: DayItem): BoxEntry {
     pills,
     members,
     ...mealHref(i),
-    // A session opens gym mode, a meal its composer, a plain kind its sheet; others come later.
+    // A sessione's gym mode, for its rail key «Inizia» · «Riprendi» (`entry-acts` `railKey`); no
+    // other voce has a page from the day: its box draws no link (PlanBox; his §130, §178; W-122).
     ...(i.kind.key === "session"
       ? { href: "/corpo/sessione/" + i.id, hrefLabel: "Apri in palestra " + title(i) }
-      : // its box does all the page did: no link (Q-387 (a)); a faccenda named by its nota keeps it
-        isEaten(i.kind.key) ||
-          i.kind.key === "movement" ||
-          (enterable(i.kind) && !(boxDoesAll(i) && title(i) !== i.note))
-        ? { href: "/voce/" + i.id, hrefLabel: "Modifica " + title(i) }
-        : {}),
+      : {}),
   };
 }

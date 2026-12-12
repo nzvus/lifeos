@@ -5,10 +5,10 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **37** · screen components outside the kit: **108** · kit pieces: **113**
-- components that take input (a form, a field): **31**
-- components where a quantity, a time or a date is typed: **16**
-- components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **18**
+- routes: **36** · screen components outside the kit: **107** · kit pieces: **113**
+- components that take input (a form, a field): **30**
+- components where a quantity, a time or a date is typed: **15**
+- components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **17**
 - components with an inline `style`: **7**
 - kit pieces no screen uses: **25** · components no route reaches: **0**
 
@@ -32,7 +32,6 @@ One row per component. The target is one way to type each of them (VIS-86, PAT-1
 | `features/money/MovementForm.tsx` | Field time | /aggiungi/spesa, /voce/[id] |
 | `features/objects/ObjectView.tsx` | InPlace | /[area]/[type]/[id], /oggi/[type]/[id] |
 | `features/plan/ThisTime.tsx` | Field time | /[area]/[type]/[id], /oggi/[type]/[id] |
-| `features/training/ActivitySheet.tsx` | Field stepper · Field time | /aggiungi/attivita |
 
 ## 2. Components that take input, by area
 A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT-62 `Composer`).
@@ -106,10 +105,9 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `features/progress/GoalForm.tsx` | 130 | Field, PageHeader | 1 form | 1 |
 | `features/progress/WeightsForm.tsx` | 116 | Glyph, InfoTile | 1 input, 1 form | 1 |
 
-### features/training (2)
+### features/training (1)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/training/ActivitySheet.tsx` | 126 | Field, FormError | 1 input, 1 form | 1 |
 | `features/training/RoutineComposer.tsx` | 121 | Banner, Composer, Field, PageHeader | — | 5 |
 
 ## 3. Controls made by hand
@@ -127,7 +125,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `features/library/BarcodeBox.tsx` | 2 | 0 | 0 | 0 | 5 | 2 |
 | `features/progress/WeightsForm.tsx` | 1 | 0 | 0 | 1 | 2 | 1 |
 | `features/food/MealWhen.tsx` | 2 | 0 | 0 | 0 | 1 | 0 |
-| `features/training/ActivitySheet.tsx` | 1 | 0 | 0 | 1 | 1 | 0 |
 | `app/(app)/oggi/day-page.tsx` | 0 | 0 | 0 | 1 | 1 | 0 |
 | `features/account/FromV1.tsx` | 1 | 0 | 0 | 0 | 1 | 0 |
 | `features/account/SettingsForm.tsx` | 0 | 0 | 0 | 1 | 1 | 0 |
@@ -158,15 +155,15 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 |---|---|---|
 | `PageHeader` | 26 | app/(app)/[area]/[type]/[id]/new-forms.tsx, app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx … (26) |
 | `Box` | 25 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (25) |
-| `Field` | 18 | app/(app)/kit/clock-sample.tsx, features/account/SettingsForm.tsx, features/account/ThemePicker.tsx … (18) |
+| `Field` | 17 | app/(app)/kit/clock-sample.tsx, features/account/SettingsForm.tsx, features/account/ThemePicker.tsx … (17) |
 | `List` | 11 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (11) |
 | `PlanBox` | 11 | app/(app)/kit/andamento-sample.tsx, app/(app)/kit/stati-sample.tsx, features/day/EntryRow.tsx … (11) |
 | `Glyph` | 10 | app/(app)/kit/listhead-sample.tsx, features/day/DayView.tsx, features/day/Timeline.tsx … (10) |
 | `AreaFilter` | 6 | app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx, app/(app)/[area]/elenco/shelves.tsx … (6) |
-| `FormError` | 6 | features/account/TrackerForm.tsx, features/day/EntrySheet.tsx, features/library/ExerciseForm.tsx … (6) |
 | `ActionRow` | 5 | app/(app)/kit/action-sample.tsx, app/(app)/kit/live-sample.tsx, app/(app)/kit/nota-sample.tsx … (5) |
 | `Banner` | 5 | features/gallery/Pieces.tsx, features/plan/BlockComposer.tsx, features/plan/CycleComposer.tsx … (5) |
 | `FactRow` | 5 | app/(app)/kit/barcode-sample.tsx, app/(app)/kit/choice-sample.tsx, app/(app)/kit/edit-sections.tsx … (5) |
+| `FormError` | 5 | features/account/TrackerForm.tsx, features/day/EntrySheet.tsx, features/library/ExerciseForm.tsx … (5) |
 | `Nutrients` | 5 | app/(app)/[area]/[type]/[id]/food-extra.tsx, app/(app)/kit/balance-sample.tsx, features/food/Composer.tsx … (5) |
 | `ShutBox` | 5 | app/(app)/kit/addtile-sample.tsx, features/add/AddThings.tsx, features/library/Library.tsx … (5) |
 | `AddTile` | 4 | app/(app)/kit/addtile-sample.tsx, features/add/AddThings.tsx, features/add/LineAdd.tsx … (4) |
@@ -292,7 +289,6 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/aggiungi/[kind]` | vecchia | — | 1 | 1 |
 | `/aggiungi/assunzione` | vecchia | the assunzioni: talk first (§236) | 0 | 0 |
 | `/aggiungi/assunzione/nuova` | vecchia | §236 | 1 | 1 |
-| `/aggiungi/attivita` | vecchia | — | 1 | 1 |
 | `/aggiungi/pasto` | vecchia | the composer | 5 | 5 |
 | `/aggiungi/spesa` | vecchia | — | 1 | 1 |
 | `/kit` | — | the gallery (PAT-94) | 28 | 2 |
@@ -313,7 +309,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/sign-up` | — | auth | 1 | 1 |
 | `/voce/[id]` | vecchia | the voce page = the composer loaded | 7 | 7 |
 
-Pages: **5** rifinite · **2** in parte · **23** vecchie.
+Pages: **5** rifinite · **2** in parte · **22** vecchie.
 
 ## 6. Components no route reaches
 Candidates to delete, each to be checked (a test, the gallery or a dynamic import may still use it).

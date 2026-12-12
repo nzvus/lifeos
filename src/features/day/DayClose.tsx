@@ -36,7 +36,7 @@ export function DayClose({
         <span className="k-infotile">Giornata chiusa: {WORDS[closed]}</span>
         <button
           type="button"
-          className="k-btn link"
+          className="k-btn act"
           disabled={pending}
           onClick={() => send(null)}
         >
@@ -45,14 +45,14 @@ export function DayClose({
       </div>
     );
   return (
-    <div className="k-stack g2">
+    <div className="k-stack g3">
       {asking ? (
         <>
           <span className="k-infotile">Il cibo di questa giornata è tutto qui?</span>
           <div className="k-fillrow">
             <button
               type="button"
-              className="k-btn primary"
+              className="k-btn act do"
               disabled={pending}
               onClick={() => send("complete")}
             >
@@ -60,7 +60,7 @@ export function DayClose({
             </button>
             <button
               type="button"
-              className="k-btn secondary"
+              className="k-btn act"
               disabled={pending}
               onClick={() => send("partial")}
             >
@@ -74,7 +74,7 @@ export function DayClose({
         </>
       ) : (
         <div className="k-fillrow">
-          <button type="button" className="k-btn primary" onClick={() => setAsking(true)}>
+          <button type="button" className="k-btn act do" onClick={() => setAsking(true)}>
             Chiudi la giornata
           </button>
         </div>

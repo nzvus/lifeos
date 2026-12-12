@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { DayItem } from "@/core/day";
 import { kindRegistry } from "@/core/kinds";
 import { caffeineLeft } from "@/core/food/compounds";
-import { boxDoesAll, details, stimaWaits } from "./details";
+import { details, stimaWaits } from "./details";
 import { caffeineDoses, withCompounds, type CompoundContext } from "./compounds";
 import { present } from "./present";
 
@@ -333,21 +333,22 @@ describe("a pasto «stima» typed in its box (FD-92, Q-277 (a))", () => {
   });
 });
 
-describe("Q-387 (a): the link to the old page goes where the box does all it did", () => {
-  it("water, pesata, misure, come stai, diario: every field a tile — no link, «Ripeti» in the box", () => {
-    for (const k of ["water", "weigh_in", "measurements", "checkin", "journal"]) {
-      expect(boxDoesAll(item(k)), k).toBe(true);
+describe("W-122: no voce has a page from the day; a sessione keeps its gym mode", () => {
+  it("every kind: no `/voce/` link (its box draws none, PlanBox, his §130)", () => {
+    for (const k of [
+      "water",
+      "weigh_in",
+      "steps",
+      "sleep",
+      "nap",
+      "meal",
+      "chore",
+      "movement",
+    ])
       expect(present(item(k)).href, k).toBeUndefined();
-    }
+    expect(present(item("chore", { note: "Lavatrice" })).href).toBeUndefined();
   });
-  it("not yet: a duration (passi), a ref (attività, lettura), two times (sonno, pisolino), a pasto", () => {
-    for (const k of ["steps", "activity", "reading", "sleep", "nap", "meal"]) {
-      expect(boxDoesAll(item(k)), k).toBe(false);
-      expect(present(item(k)).href, k).toBe("/voce/x");
-    }
-  });
-  it("a faccenda named by its nota keeps its link (the band would say its title again)", () => {
-    expect(present(item("chore")).href).toBeUndefined();
-    expect(present(item("chore", { note: "Lavatrice" })).href).toBe("/voce/x");
+  it("a sessione: its gym mode, for its rail key", () => {
+    expect(present(item("session")).href).toBe("/corpo/sessione/x");
   });
 });

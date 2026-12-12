@@ -90,10 +90,38 @@ for (const entry of list.pieces) {
       errors.push(`${entry.piece}: ${f} no longer imports it — run with --save`);
 }
 
+// Old looks: a class a newer one replaced (W-122 slice 4, Q-475 (a)), counted by text per file;
+// its users only shrink, as a piece's importers.
+const code = [...walk(path.join(ROOT, "src")), ...walk(path.join(ROOT, KIT))].filter(
+  isCode,
+);
+for (const entry of list.classes ?? []) {
+  const re = new RegExp(entry.pattern);
+  const now = code
+    .filter((f) => re.test(fs.readFileSync(f, "utf8")))
+    .map(rel)
+    .sort();
+  if (entry.users === undefined) {
+    if (save) entry.users = now;
+    else errors.push(`${entry.look}: a new entry with no users — run with --save`);
+    continue;
+  }
+  for (const f of now.filter((f) => !entry.users.includes(f)))
+    errors.push(`${f} uses ${entry.look}, replaced by ${entry.by} — use the newer look`);
+  const gone = entry.users.filter((f) => !now.includes(f));
+  if (gone.length && save) entry.users = entry.users.filter((f) => now.includes(f));
+  else
+    for (const f of gone)
+      errors.push(`${entry.look}: ${f} no longer uses it — run with --save`);
+}
+
 if (save) fs.writeFileSync(LIST, JSON.stringify(list, null, 2) + "\n");
 const left = list.pieces.reduce((n, e) => n + (e.importers?.length ?? 0), 0);
 if (errors.length) {
   for (const e of errors) console.error("replaced: " + e);
   process.exit(1);
 }
-console.log(`replaced: ${list.pieces.length} pieces, ${left} importers left`);
+const users = (list.classes ?? []).reduce((n, e) => n + (e.users?.length ?? 0), 0);
+console.log(
+  `replaced: ${list.pieces.length} pieces, ${left} importers left; ${list.classes?.length ?? 0} looks, ${users} files left`,
+);

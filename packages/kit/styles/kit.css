@@ -2786,12 +2786,18 @@ textarea {
    left over, never the rail's indent outside the rail. */
 .k-fillrow {
   display: flex;
-  gap: var(--gap);
+  /* no ancestor sets --gap on the day's end: its keys touched (W-122 slice 4) */
+  gap: var(--gap, var(--space-row));
   overflow-x: auto;
   scrollbar-width: none;
 }
 .k-fillrow > * {
   flex: 1 0 auto;
+}
+/* a key beside a tile in a full-width row takes the tile's height (W-122 slice 4: «Riapri») */
+.k-fillrow > .k-btn.act {
+  height: auto;
+  min-height: var(--ctl-dense);
 }
 /* beside the rail in «Orari» (64 px + its gap): the clock under a voce (§244) */
 .k-railed.wide {
@@ -3208,12 +3214,6 @@ span.k-head {
   font: inherit;
   color: inherit;
   cursor: pointer;
-}
-.k-cline {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--touch);
-  align-items: end;
-  gap: 8px;
 }
 /* a micronutrient row: the name, its bar, "v / target unit" (the boards' 72 · bar · 88) */
 .k-krow.k-microw {
@@ -5543,46 +5543,6 @@ html {
   align-items: baseline;
   gap: 4px var(--sp-2);
 }
-/* ---------- Condensed (PAT-40, his pick of 19 Nov): one line naming every item, opens in place ---------- */
-.k-cline {
-  display: flex;
-  align-items: flex-start;
-  gap: 4px;
-  width: 100%;
-  min-height: var(--touch);
-  margin-block: -12px;
-  padding: 12px 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: var(--fs-b3);
-  line-height: var(--lh-b3);
-  text-align: left;
-  cursor: pointer;
-}
-.k-cmore {
-  color: var(--muted);
-  white-space: nowrap;
-}
-.k-condensed-body {
-  margin-top: var(--sp-2);
-}
-.k-cnames {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-}
-.k-cline > .k-help {
-  flex: 0 0 auto;
-}
-.k-cline > .k-cmore {
-  margin-left: auto;
-}
 /* micros are macro rows (his 19 Nov): no indent of their own */
 .k-kinds.flat {
   padding-left: 0;
@@ -6607,6 +6567,12 @@ html {
 }
 .k-btn.act.icon.merge {
   color: var(--warn);
+}
+/* the key that does the screen's job in words (W-122 slice 4: «Chiudi la giornata», «Salva i
+   pesi»): the colour of adding, as «Registra» and the dock's «Modifica» */
+.k-btn.act.do {
+  color: var(--herb);
+  border-color: color-mix(in oklab, var(--herb) 55%, transparent);
 }
 /* an archived thing's «Ripristina» (Q-465 (D1)): back, in the colour of what is well */
 .k-btn.act.icon.refresh {
