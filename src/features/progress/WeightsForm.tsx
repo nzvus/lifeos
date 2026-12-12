@@ -100,12 +100,12 @@ export function WeightsForm({
             ": i voti sono ricalcolati con questi."
           : "Ora valgono i valori consigliati."}
       </span>
-      <div className="k-line wrap g2">
-        <button type="submit" className="k-btn primary" disabled={!changed}>
+      <div className="k-fillrow">
+        <button type="submit" className="k-btn act do" disabled={!changed}>
           Salva i pesi
         </button>
         {since && (
-          <button type="submit" formAction={reset} className="k-btn secondary">
+          <button type="submit" formAction={reset} className="k-btn act">
             Valori consigliati
           </button>
         )}

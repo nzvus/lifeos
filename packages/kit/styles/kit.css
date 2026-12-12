@@ -2786,12 +2786,18 @@ textarea {
    left over, never the rail's indent outside the rail. */
 .k-fillrow {
   display: flex;
-  gap: var(--gap);
+  /* no ancestor sets --gap on the day's end: its keys touched (W-122 slice 4) */
+  gap: var(--gap, var(--space-row));
   overflow-x: auto;
   scrollbar-width: none;
 }
 .k-fillrow > * {
   flex: 1 0 auto;
+}
+/* a key beside a tile in a full-width row takes the tile's height (W-122 slice 4: «Riapri») */
+.k-fillrow > .k-btn.act {
+  height: auto;
+  min-height: var(--ctl-dense);
 }
 /* beside the rail in «Orari» (64 px + its gap): the clock under a voce (§244) */
 .k-railed.wide {
@@ -6561,6 +6567,12 @@ html {
 }
 .k-btn.act.icon.merge {
   color: var(--warn);
+}
+/* the key that does the screen's job in words (W-122 slice 4: «Chiudi la giornata», «Salva i
+   pesi»): the colour of adding, as «Registra» and the dock's «Modifica» */
+.k-btn.act.do {
+  color: var(--herb);
+  border-color: color-mix(in oklab, var(--herb) 55%, transparent);
 }
 /* an archived thing's «Ripristina» (Q-465 (D1)): back, in the colour of what is well */
 .k-btn.act.icon.refresh {

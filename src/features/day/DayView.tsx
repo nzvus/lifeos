@@ -699,7 +699,7 @@ export function DayView({
       {plannedIds.length > 0 && (
         // outside the rail: full width, no rail indent (his §333, W-11, W-12)
         <div className="k-fillrow" aria-label="Azioni sulla giornata">
-          <button type="button" className="k-btn secondary" onClick={clearPlanned}>
+          <button type="button" className="k-btn act" onClick={clearPlanned}>
             Togli i previsti ({plannedIds.length})
           </button>
         </div>
