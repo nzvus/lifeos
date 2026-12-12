@@ -12,6 +12,7 @@ easy for agents (or humans) to introduce silently:
   - malformed .claude skill files
   - empty files, TODO/FIXME inventory
   - the spec: unique IDs, cited ADRs, complete changes, built = tested, ORCA tables (ADR-0064)
+  - the floor's ledger: every page, route and server action has a row (`floors.py`)
 
 Usage:
     python scripts/check.py            # check repo (parent of scripts/)
@@ -24,6 +25,9 @@ CHECKS at the bottom. Keep every check dumb, fast, and dependency-free.
 import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import floors  # noqa: E402  the floor's ledger: every page, route and action has a row
 
 # ----------------------------- configuration --------------------------------
 CFG = {
@@ -557,7 +561,8 @@ def check_needs_settled(root, files):
 
 CHECKS = [check_lengths, check_conflicts_and_empty, check_placeholders,
           check_adrs, check_md_links, check_skills, check_todos, check_spec,
-          check_built_needs_a_test, check_orca, check_answer_marks, check_needs_settled]
+          check_built_needs_a_test, check_orca, check_answer_marks, check_needs_settled,
+          floors.check]
 
 
 # -------------------------------- runner --------------------------------------

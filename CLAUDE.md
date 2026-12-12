@@ -69,7 +69,8 @@ then code quality, then speed — never speed first.
   `## READ FIRST` — his words by §, rule IDs, ORCA rows, files and grep terms to reread; his 21 Nov).
 - **Write down what you learn when you learn it** (memory or docs, at once, not at the end).
 - **«Done» only after checking the effect** (the data, the screen, the export) — never from a
-  green run or an exit code alone.
+  green run or an exit code alone. A number made better (time, bytes, reads, lines, tokens) is
+  done only as its floor's row, for every case: `.claude/rules/floors.md`, `scripts/floors.json`.
 - **Migration SQL read, one diff a week** (Q-21 (a)): a migration PR says its SQL in three lines;
   he reads it before «migrate v2» and weekly explains one diff of his choice. That, not a
   question per slice, is how his understanding is checked.
