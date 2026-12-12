@@ -11765,8 +11765,13 @@ button.k-cubekeytile {
 }
 .k-chead-line {
   cursor: pointer;
+  /* never tighter than its mark and its name: beside a value the lines took what was left, and
+     the mark was squeezed to 4 px at 320 (W-173 (4), measured 12 Dec); the value gives its room */
+  min-width: max-content;
+  padding: 0 8px;
 }
 .k-chead-line > i {
+  flex: none;
   width: 16px;
   height: 0;
   border-top: 2px solid var(--lc);

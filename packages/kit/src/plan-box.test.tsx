@@ -16,7 +16,6 @@ const entry = {
   value: "372 kcal/100",
   href: "/x",
 };
-const trend = { x: ["a", "", "b"], y: [80, 82, 85], unit: "kg", lo: 80, hi: 85 };
 
 describe("PlanBox (PAT-30, VIS-102, PAT-102: a slot is drawn by its instrument, never by type)", () => {
   it("a word is a door with nothing behind it", () => {
@@ -25,18 +24,6 @@ describe("PlanBox (PAT-30, VIS-102, PAT-102: a slot is drawn by its instrument, 
       label: "NOVA",
       value: "1",
     });
-  });
-
-  it("a trend is a door with its chart behind it only from two points", () => {
-    const one = slotDoor({
-      key: "e1rm",
-      label: "e1RM",
-      value: "85 kg",
-      trend: { ...trend, y: [85] },
-    });
-    expect(one && "panel" in one).toBe(false);
-    const many = slotDoor({ key: "e1rm", label: "e1RM", value: "85 kg", trend });
-    expect(many?.panel).toBeTruthy();
   });
 
   it("names are a sideways row above the doors, never a door", () => {

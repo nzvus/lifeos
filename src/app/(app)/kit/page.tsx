@@ -771,20 +771,6 @@ export default async function KitPage({
               }}
               slots={[
                 {
-                  key: "e1rm",
-                  label: "e1RM",
-                  value: F.num(85, "kg"),
-                  caption: "e1RM, le ultime 4 sessioni",
-                  trend: {
-                    x: ["3 nov", "", "", "17 nov"],
-                    y: [80, 82.5, 83, 85],
-                    unit: "kg",
-                    lo: 80,
-                    hi: 85,
-                    decimals: 1,
-                  },
-                },
-                {
                   key: "facts",
                   label: "Fatti",
                   words: ["Spinta orizzontale", "Bilanciere", "Petto"],

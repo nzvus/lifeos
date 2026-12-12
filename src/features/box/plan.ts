@@ -13,7 +13,6 @@
  */
 import type {
   BoxEntry,
-  ChartData,
   Fact,
   NutrientsData,
   PlanBand,
@@ -29,16 +28,14 @@ import { common } from "@/i18n/common";
 export type SlotData =
   | { word: string }
   | { words: string[] }
-  | { trend: ChartData; value: string; caption?: string }
   | { nutrients: NutrientsData; value?: string }
   | { rows: BoxEntry[]; value?: string };
 export type Supplied = Partial<Record<string, SlotData>>;
 
-/** The shapes a box can be handed: the five doors, then PAT-108's pieces. */
+/** The shapes a box can be handed: the four doors, then PAT-108's pieces. */
 export type Shape =
   | "word"
   | "words"
-  | "trend"
   | "door"
   | "rows"
   | "nutrients"
@@ -59,7 +56,6 @@ export type Shape =
 export const DRAWS: Record<Shape, readonly Instrument[]> = {
   word: ["word"],
   words: ["word", "parts"],
-  trend: ["line"],
   // every nutrient behind a door, the limits among them
   door: ["parts", "bar"],
   rows: ["parts"],
@@ -340,7 +336,7 @@ function refuse(message: string): void {
   else throw new Error(message);
 }
 
-const SLOT_SHAPES = ["word", "words", "trend", "nutrients", "rows"] as const;
+const SLOT_SHAPES = ["word", "words", "nutrients", "rows"] as const;
 const doorShape = (d: SlotData): Shape => {
   const k = SLOT_SHAPES.find((s) => s in d) ?? "word";
   return k === "nutrients" ? "door" : k;
