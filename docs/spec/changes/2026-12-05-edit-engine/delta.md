@@ -39,7 +39,8 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   `Field`, `Recurrence`, `LinePicks`; R9 built (slice 2, 5 Dec: `ActionRow` `note` — the key, the row as the field;
   its words cut with «…» at the key's end, so they roll (`RollText`, VIS-10); the
   band `InfoTile` `edit` and `InPlace` `rest` removed); the other pieces (a misura's cell, a ring, the micros, an
-  ingredient's amount and marca, the dock, a stepper) still hold and keep the dashed line.
+  ingredient's amount and marca, the dock, a stepper) still hold and keep the dashed line; a cell's and a ring's
+  field has the tile's 2 px edge since 12 Dec (R3, kit.css `.editable`).
 
 - **PAT-13** (patterns.md, Z2 and Z3; ACT «modifica» on every stored ATT) also adds, after the second
   sheet (Q-394 (c), his W-136; Q-395 (a); his «your call» 5 Dec; photos `LIFEOS/review/2026-12-05/families2/`):

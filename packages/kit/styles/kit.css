@@ -6313,6 +6313,33 @@ html {
   box-shadow: none;
   outline: 0;
 }
+/* the same look on a tile whose hold changes its number (a misura's cell, a macro's ring:
+   `MisuraCell`, `MacroRings` — the tile then a group, `.editable`): its own 2 px edge, the field
+   with no rim of its own, the number in its own face (R3; before, a white-rimmed field, measured
+   12 Dec on Carote's rings) */
+:is(.k-mcell, .k-ring-sq).editable {
+  box-shadow: inset 0 0 0 2px var(--fam, var(--ink));
+}
+:is(.k-mcell, .k-ring-sq).editable:has([aria-invalid="true"]) {
+  box-shadow: inset 0 0 0 2px var(--tomato);
+}
+:is(.k-mcell, .k-ring-sq).editable .k-misin {
+  width: 4.5ch;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+}
+.k-ring-sq.editable > .k-misin {
+  font-size: var(--fs-d3);
+  font-weight: 700;
+  color: var(--band);
+}
 /* A tile at rest says what a touch does (PAT-13; Q-462 (A) «Angoli», his «yc» 11 Dec; his W-149:
    «va capito al volo cosa fanno se le tocco, cioè va intuito anche solo al vederle»). The corner
    is one language, in the tile's own colour: top right a tap changes this value (`.k-editable`,
