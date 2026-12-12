@@ -9,6 +9,8 @@
  *
  * Also (Q-118, W-35, 30 Nov): makes the cibi he bought that do not exist yet, archives the cibi he
  * named (never deletes: «ripristina» undoes it), and gives a new pack its barcode.
+ * And (his 12 Dec): a barcode on a pack he has, a pack with no price, a receipt's purchase on a
+ * pack priced already, a cibo or marca renamed (`fill-foods-packs.ts`).
  *
  *   npm run fill:foods -- <data.json> --email <email> [--write]
  */
@@ -40,9 +42,10 @@ import { act } from "../src/core/verbs";
 import { ownerByEmailForLocalScript } from "../src/core/identity/local-admin";
 import { ownedBy } from "../src/core/identity/owner";
 import { unitSteps, type Unit } from "./fill-foods-units";
+import { packSteps, type Packs } from "./fill-foods-packs";
 
 type Value = { num: string; source: string };
-type Data = {
+type Data = Packs & {
   /** A cibo made when no live cibo has its name (Q-118): its unit, label values and group. */
   foods?: {
     name: string;
@@ -649,6 +652,12 @@ for (const g of data.groups ?? []) {
     },
   });
 }
+
+await packSteps(db, owner, data, { items, cibi, has, labelOf }, {
+  steps,
+  kept,
+  missing,
+} as never);
 
 const pricedPacks = new Set(
   (
