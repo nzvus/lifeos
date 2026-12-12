@@ -24,6 +24,7 @@ import {
 } from "@lifeos/kit";
 import type { PlanRow } from "./block-items";
 import { EntryRow, type Brands, type RowIntent } from "./EntryRow";
+import type { ClockFor } from "./voce-clock";
 import {
   NONE,
   STATUS_LABEL,
@@ -77,7 +78,8 @@ export type DayActions = {
     end: "start" | "end",
     minute: number,
   ) => Promise<number | undefined>;
-  /** One ingredient's quantity typed in its open box (his §261): answers the one it had. */
+  /** His hours for a voce's time, read when its clock opens (Q-493 C3): 24 shares, or none. */
+  band?: (id: string, which: "time" | "start" | "end") => Promise<number[] | null>;
   /** A cibo added to a voce, a line taken out and put back (his §261). */
   addLine?: (id: string, key: string, quantity?: number) => Promise<string | null>;
   removeLine?: (id: string, lineId: string) => Promise<CheckedLine | null>;
@@ -356,6 +358,7 @@ export function DayView({
         }
       : {}),
     ...(actions.setTime ? { onTime: (t: string | null) => retime(r, t) } : {}),
+    ...(actions.band ? { onBand: (w: ClockFor) => actions.band!(r.id, w) } : {}),
     ...(actions.setEnd
       ? { onEnd: (e: "start" | "end", t: string) => reend(r, e, t) }
       : {}),

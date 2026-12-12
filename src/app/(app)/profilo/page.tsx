@@ -5,6 +5,8 @@
  * targets are and where they come from), Tracker e tipi (your kinds, the
  * foods), Preferiti e disusati (his five numbers, Q-315 (a)), Aspetto, I tuoi dati (export, the trash with its count).
  */
+import { readAsleepBand } from "@/core/day/hours";
+import { SLEEP_KINDS } from "@/core/goals/read";
 import { Box, F, Glyph, PageHeader, type GlyphOf } from "@lifeos/kit";
 import type { ReactNode } from "react";
 import { getSession, requireOwner } from "@/app/_server/owner";
@@ -71,11 +73,14 @@ export default async function SettingsPage({
     boundaryMin: s.boundaryMin,
   });
   // the timing and his numbers of «preferito» and «disusato» come with the day's clock
-  const [counts, targets, place, { timing, use, rack }] = await Promise.all([
+  const clock = { timeZone: s.timeZone, boundaryMin: s.boundaryMin };
+  const [counts, targets, place, { timing, use, rack }, asleep] = await Promise.all([
     readSettingsCounts(db, owner, new Date()),
     readDayTargets(db, owner, today),
     readPlace(db, owner),
     ownerClock(),
+    // the day's start clock: the hours of his nights (Q-493 C3)
+    readAsleepBand(db, owner, SLEEP_KINDS, clock, today),
   ]);
   // «Un foglio per tipo»: the specialised kinds, then those ⊕ enters (the person's own too).
   const userKinds = (await readUserKinds(db, owner)).filter((k) => !k.archivedAt);
@@ -125,6 +130,7 @@ export default async function SettingsPage({
         />
         <SettingsForm
           action={saveSettingsForm}
+          boundaryBand={asleep}
           initial={{
             sex: s.sex ?? "",
             birthYear: s.birthYear === null ? "" : String(s.birthYear),

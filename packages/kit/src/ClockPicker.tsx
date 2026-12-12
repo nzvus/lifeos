@@ -106,6 +106,7 @@ export function ClockPicker({
   );
   const [typing, setTyping] = useState(false);
   const ruler = useRef<HTMLDivElement>(null);
+  const press = useRef<{ x: number; moved: boolean } | null>(null);
   const self = useRef<HTMLDivElement>(null);
   const day = clockDay(band);
   // opened low on the page, it comes up whole: never under a sticky «Salva» or the bar
@@ -163,13 +164,26 @@ export function ClockPicker({
           aria-valuetext={show(v)}
           onKeyDown={keys}
           onPointerDown={(e) => {
-            if ((e.target as Element).closest(".k-clock-at")) return;
+            if (typing) return;
             e.currentTarget.setPointerCapture?.(e.pointerId);
-            follow(e);
+            // on the ruler the time jumps to the finger; on the time it waits: a tap types it
+            const onTime = !!(e.target as Element).closest(".k-clock-at");
+            press.current = { x: e.clientX, moved: !onTime };
+            if (!onTime) follow(e);
           }}
           onPointerMove={(e) => {
-            if (e.currentTarget.hasPointerCapture?.(e.pointerId)) follow(e);
+            const p = press.current;
+            if (!p || !e.currentTarget.hasPointerCapture?.(e.pointerId)) return;
+            if (!p.moved && Math.abs(e.clientX - p.x) < 4) return;
+            p.moved = true;
+            follow(e);
           }}
+          onPointerUp={() => {
+            // a press on the time that never moved: type it
+            if (press.current && !press.current.moved) setTyping(true);
+            press.current = null;
+          }}
+          onPointerCancel={() => (press.current = null)}
         >
           {day.bars.length > 0 && (
             <div className="k-clock-sky" aria-hidden="true">
@@ -217,7 +231,10 @@ export function ClockPicker({
               className="k-clock-at k-editable"
               style={{ "--at": at + "%" } as CSSProperties}
               aria-label={words.type + " " + show(v)}
-              onClick={() => setTyping(true)}
+              // a keyboard's Enter types it; a finger's tap does through the ruler's pointer
+              onClick={(e) => {
+                if (e.detail === 0) setTyping(true);
+              }}
             >
               {show(v)}
             </button>

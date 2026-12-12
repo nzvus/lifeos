@@ -33,6 +33,7 @@ import {
   type LineBrand,
 } from "@/core/entries";
 import { logicalDay } from "@/core/engines/time";
+import { readVoceBand } from "@/core/day/hours";
 import { recomputeWeekTargets } from "@/core/energy";
 import { lineOnBrand, readFoodChoices, readRecipeChoices } from "@/core/food/catalog";
 import { onUsualBrand } from "@/core/food/usual-brand";
@@ -288,6 +289,20 @@ export async function setTime(
   const was = await setEntryTime(await getDb(), await requireOwner(), id, minute, clock);
   if (was !== undefined) revalidatePath("/", "layout");
   return was;
+}
+
+/**
+ * His hours for a voce's time, read when its clock opens (Q-493 C3, W-133): how often he did that
+ * thing at each hour (`readVoceBand`); never with the page (the reads ceiling).
+ */
+export async function voceBand(
+  id: string,
+  which: "time" | "start" | "end",
+): Promise<number[] | null> {
+  if (!UUID.test(id)) return null;
+  const { clock } = await ownerClock();
+  const today = logicalDay(new Date(), clock);
+  return readVoceBand(await getDb(), await requireOwner(), id, which, clock, today);
 }
 
 /**

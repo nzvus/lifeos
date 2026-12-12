@@ -189,7 +189,10 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   starting 12 h from his peak so a night is never split; the time a light tile riding the line, held inside the ruler,
   a tap types it («7», «0730», «7:30»); a finger dragged on the ruler moves it at once, 5 minutes a step; − and + at its
   ends move 15 minutes; arrows 5, page keys 60. Under it save · no time · cancel, drawn 36 and touched at 44; only save
-  writes. 110 px high (the dial 368). Today: built 13 Dec (the piece; his hours per place: next slice).
+  writes. 110 px high (the dial 368). His hours: a voce's own thing's when done ≥ 5 times in 90 days, else its kind's (a
+  night's start or end for its two ends), read when the clock opens (`voceBand`, never with the page); the day's start
+  in Profilo: the share of his nights asleep at each hour. A press on the time that moves drags; one that does not
+  types. Today: built 13 Dec (kit `ClockPicker`, `core/day/hours.ts`).
 
 ## Still to draw
 - The mark on the gym's serie (a sessione made for it, with its slice); a tile's «cos'è» where a tap

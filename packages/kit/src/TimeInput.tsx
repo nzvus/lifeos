@@ -15,6 +15,7 @@ export function TimeField({
   onValue,
   placeholder,
   invalid,
+  band,
 }: {
   id?: string;
   name: string;
@@ -22,6 +23,8 @@ export function TimeField({
   onValue: (time: string) => void;
   placeholder?: string | undefined;
   invalid?: boolean | undefined;
+  /** His hours for this time (Q-493 C3). */
+  band?: readonly number[] | undefined;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -41,6 +44,7 @@ export function TimeField({
       {open && (
         <ClockPicker
           value={value || null}
+          band={band}
           onSave={(t) => {
             onValue(t);
             setOpen(false);
