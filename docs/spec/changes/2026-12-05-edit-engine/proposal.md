@@ -920,3 +920,29 @@ voce's box, so `--herb`); now the look every box shares (`--vt`/`--vs`, the voto
 step, 0.05 ms a move (max 0.10), saved only by ✓. **Measured:** C1, C2 98 px; C3 110. **Critic:** C1, C2 «2 looks in one row»
 (the time's tile beside the kit keys) — C3 has none; the rest as round 2. Q-493 stands, pick C3.
 
+
+## A number in a line, round 3: the sonno's ends (13 Dec; `LIFEOS/review/2026-12-13/sonnoends/`: `probe.mjs`, `looks.css`, `draw.mjs`, `sheet.py`, `sheet-360.png`, `sheet-320.png`, `index.html`)
+
+Open step (a look changes on a pattern; tasks 7's «not moved», the last dashed numbers on Oggi). **Read:** rounds 1 and 2
+above; kit `ChartHead` (`parts` with `onTap`, Q-387 (a)), kit.css `.k-chead-val`, `.k-misnum`, `.k-editable`; `useVoceClock`;
+BACKLOG W-126, W-133, Q-490, Q-491. **Lines it rests on:** W-126 «la linea tratteggiata sotto… è orribile… rompe tutti i
+design»; R4 «one mark for "you can change this"»; Q-391 (B) the corner top right, the tile's edge 2 px while changed; Q-491 (B)
+«the corner on the count's own half… the edge only round the number» (two targets in one tile: each its own cell).
+**The count** (`probe.mjs`, the sonno's box open on the local copy): two dashed pieces, the ends «00:30» and «07:00» in the chart
+head's value tile (`ChartHead` `parts`), each 32 × 20; a tap on either opens the clock under the voce. «Qualità» already carries
+the corner (`FactRow`, slice 1). After this, no `.k-misnum` on Oggi keeps its dash.
+**Drawn** (CSS over the real head, nothing built; the open end marked by a class, the build's `aria-expanded`): A «Il tile» — the
+value tile carries the corner once; an end open, the whole tile's 2 px edge · B «Due celle» — each end its own tile with the
+corner, the «–» becomes the 4 px gap, the cells share the row; an end open, only that cell's edge.
+**Measured** (`draw.mjs`): at 360 the head one row in all (246 × 28): today and A the value 97 wide, its ends 32 × 20; B the value
+99, each cell 48 × 28. At 320 the «di solito» tile takes its own row today and in both (not new); B's cells 88 × 24.
+**Critic pass:** (1) fixed: B's first draw put «di solito» on a second row at 360 — the cells' padding 12 → 6 px; (2) fixed: at
+320 B's cells left half the row empty (rule 04) — they grow to fill it; (3) A marks one tile with two targets: which end is open is
+said only by the clock's own time (R6 «what a touch does is visible before it»); B marks each target, as Q-491 (B); (4) B drops
+the «–»: the span reads as two tiles, bed then wake; the labels keep «A letto», «Sveglia» and the chart under it draws the
+span; (5) B's cells are 48 wide, the touch 44 or more (PRD-12), A's ends 32 wide (their 44 is the `::after` alone).
+**Q-494**, pick B.
+
+**Answered 13 Dec:** Q-494 (B) — his «yc». **Built 13 Dec** (tasks, slice 30): kit `ChartHead` draws each part with a tap as
+its own cell (no «–»), `aria-expanded` from `useVoceClock`; the CSS in `kit.css` `.k-chead-val.ends`. 0 pixels off the drawn B
+(`sonnoends/drawn/`) at 360 and 320, at rest and open; each end marks itself open, a second tap shuts (`built/see.mjs`).

@@ -23,9 +23,10 @@ export type ChartHeadValue = {
   fill?: number;
   /**
    * The value in parts, each changed by its own tap (a night's «00:43–08:44», Q-387 (a)); a part
-   * with no tap is read only.
+   * with no tap is read only. With a tap, each part is its own cell with the corner, no «–»
+   * (Q-494 (B)); `open` while what its tap opened shows (its edge, `aria-expanded`).
    */
-  parts?: { text: string; label: string; onTap?: () => void }[];
+  parts?: { text: string; label: string; onTap?: () => void; open?: boolean }[];
 };
 
 export function ChartHead({
@@ -40,6 +41,8 @@ export function ChartHead({
   /** Under a chart's own tap target (Andamento): read by its label, not twice. */
   hidden?: boolean;
 }) {
+  // a value in parts he can change: each its own cell (Q-494 (B))
+  const ends = !!head?.parts?.some((p) => p.onTap);
   return (
     <div className="k-chead" {...(hidden ? { "aria-hidden": true } : { role: "group" })}>
       <span className="k-chead-icon">
@@ -50,19 +53,21 @@ export function ChartHead({
           className={
             "k-chead-val" +
             (head.tone ? " " + head.tone : "") +
-            (head.fill !== undefined ? " fill" : "")
+            (head.fill !== undefined ? " fill" : "") +
+            (ends ? " ends" : "")
           }
         >
           <b>
             {head.parts
               ? head.parts.map((p, i) => (
                   <span key={p.label}>
-                    {i > 0 && "–"}
+                    {i > 0 && !ends && "–"}
                     {p.onTap ? (
                       <button
                         type="button"
                         className="k-misnum"
                         aria-label={p.label + " " + p.text}
+                        aria-expanded={!!p.open}
                         onClick={p.onTap}
                       >
                         {p.text}

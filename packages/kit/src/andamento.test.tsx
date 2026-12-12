@@ -35,10 +35,15 @@ describe("Andamento: the tile is the instrument, with levels (VIS-70, VIS-102, V
       value: "00:43–08:44",
       parts: [
         { text: "00:43", label: "A letto", onTap: () => {} },
-        { text: "08:44", label: "Sveglia", onTap: () => {} },
+        { text: "08:44", label: "Sveglia", onTap: () => {}, open: true },
       ],
     };
     const h = renderToStaticMarkup(<Andamento d={night} />);
+    // each end its own cell, no dash; the one whose clock is open says so (Q-494 (B), W-126)
+    expect(h).toContain("k-chead-val ends");
+    expect(h.match(/k-chead-val ends">(.*?)<\/b>/)![1]).not.toContain("–");
+    expect(h).toMatch(/aria-label="A letto 00:43" aria-expanded="false"/);
+    expect(h).toMatch(/aria-label="Sveglia 08:44" aria-expanded="true"/);
     expect(h).toContain('aria-label="A letto 00:43"');
     expect(h).toContain('aria-label="Sveglia 08:44"');
     expect(h).not.toContain('class="k-chead" aria-hidden');
@@ -52,6 +57,8 @@ describe("Andamento: the tile is the instrument, with levels (VIS-70, VIS-102, V
     );
     expect(read).not.toContain('<button type="button" class="k-misnum"');
     expect(read).toContain("08:44");
+    expect(read).toContain("00:43–08:44");
+    expect(read).not.toContain(" ends");
     expect(read).toContain('class="k-chead" aria-hidden="true"');
   });
 
