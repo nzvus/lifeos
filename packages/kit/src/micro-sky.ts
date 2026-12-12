@@ -41,6 +41,8 @@ export type SkyBar = {
   /** «136%» of the need (of the ceiling for a limit); null without a target. */
   share: string | null;
   limit: boolean;
+  /** The last of the limits with things to reach after it: a gap follows (Q-480 (a)). */
+  gap?: boolean;
   /** A limit's week mean up to the day, 0–1 of the scale (FD-36: drawn as a tick). */
   mean: number | null;
   /** Where its number comes from («CREA», «tuo»), a cibo's (his §224). */
@@ -204,5 +206,13 @@ export function microSky(
     if (na >= 0) bars[na] = saltBar;
     else bars.unshift(saltBar);
   }
-  return { bars, summary: reading === "day" ? (micros?.summary ?? null) : null };
+  // the limits together and first, then the things to reach (Q-480 (a); VIS-110: sale passes
+  // its limit on 42 of his 60 days)
+  const first = bars.filter((b) => b.limit);
+  const rest = bars.filter((b) => !b.limit);
+  if (first.length && rest.length) first[first.length - 1]!.gap = true;
+  return {
+    bars: [...first, ...rest],
+    summary: reading === "day" ? (micros?.summary ?? null) : null,
+  };
 }

@@ -280,7 +280,36 @@ export function DayCardSample() {
             limits: [
               { key: "sugars", v: 48, planned: 12, t: 55 },
               { key: "sat", v: 14, t: 25 },
+              // sale: a limit, first in the micros' row, its line a lid (Q-480 (a))
+              { key: "salt", v: 2.4, planned: 1.5, t: 5, mean: 5.6 },
             ],
+            // a previsto hatched over the fatto, and caffeina as a limit (Q-480 (a))
+            micros: {
+              summary: "2 su 3 coperti · stime",
+              groups: [
+                {
+                  name: "Minerali",
+                  items: [
+                    { name: "Ferro", v: 5, planned: 7, t: 11, unit: "mg", state: "good" },
+                    { name: "Calcio", v: 900, t: 950, unit: "mg", state: "warn" },
+                    { name: "Magnesio", v: 380, t: 350, unit: "mg", state: "good" },
+                  ],
+                },
+                {
+                  name: "Composti",
+                  items: [
+                    {
+                      name: "Caffeina",
+                      v: 100,
+                      planned: 100,
+                      t: 400,
+                      unit: "mg",
+                      limit: true,
+                    },
+                  ],
+                },
+              ],
+            },
           },
           facts: [
             ...FACTS,

@@ -124,7 +124,9 @@ describe("MicroSky: the micros' skyline in every card (VIS-50; Q-236 (a), Q-249 
         },
       ],
     };
-    const [fe, caf] = microSky(planned, undefined, "day").bars;
+    // the limits first, a gap after the last of them (Q-480 (a))
+    const [caf, fe] = microSky(planned, undefined, "day").bars;
+    expect([caf!.gap, fe!.gap]).toEqual([true, undefined]);
     expect([fe!.h, fe!.plan]).toEqual([0.5 / DAY_SCALE, 1 / DAY_SCALE]);
     expect([fe!.level, fe!.amount, fe!.share]).toEqual([
       "good",
@@ -135,7 +137,7 @@ describe("MicroSky: the micros' skyline in every card (VIS-50; Q-236 (a), Q-249 
     expect([caf!.plan, caf!.limit, fe!.limit]).toEqual([null, true, false]);
     const html = renderToStaticMarkup(<MicroSky micros={planned} reading="day" />);
     expect(html.match(/class="pl"/g)).toHaveLength(1);
-    expect(html).toContain('class="k-msky-col limit"');
+    expect(html).toContain('class="k-msky-col limit gap"');
   });
 
   it("without a target: an empty bar, its amount, no share", () => {

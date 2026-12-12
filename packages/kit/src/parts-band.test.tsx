@@ -26,7 +26,7 @@ const energy: EnergyData = {
   goal: "keep",
 };
 
-describe("PartsBand (PAT-102; his §146, §150; his 2 Dec Q-257: the card's two bars at the top)", () => {
+describe("PartsBand (PAT-102; his §146, §150; Q-481 (a): the voto and the eaten bar, one row)", () => {
   it("hidden until its card is above the screen: no room taken, not reachable", () => {
     const html = renderToStaticMarkup(
       <PartsBand energy={energy} anchor="x" label="Il giorno" />,
@@ -36,13 +36,18 @@ describe("PartsBand (PAT-102; his §146, §150; his 2 Dec Q-257: the card's two 
     expect(html).toContain('aria-hidden="true"');
   });
 
-  it("shown: only the two bars, eaten and consumo (Q-257) — no voto, no kcal tile, no macros; a tap back to the card", () => {
+  it("shown: the voto's number, then the eaten bar alone (Q-481 (a)) — no consumo, no kcal tile, no macros, no sky; a tap back to the card", () => {
     const html = renderToStaticMarkup(
-      <PartsBand energy={energy} anchor="x" label="Il giorno" startShown sky={{}} />,
+      <PartsBand energy={energy} anchor="x" label="Il giorno" startShown voto={82} />,
     );
-    expect(html).toContain('class="k-band on sky"');
-    expect(html.match(/k-mbar-piece k-ebar/g)).toHaveLength(2);
-    expect(html).not.toContain("k-voto");
+    expect(html).toContain('class="k-band on"');
+    expect(html.match(/k-mbar-piece k-ebar/g)).toHaveLength(1);
+    expect(html).toContain("Mangiato");
+    expect(html.match(/k-voto-num/g)).toHaveLength(1);
+    // no voto: the bar alone
+    expect(
+      renderToStaticMarkup(<PartsBand energy={energy} anchor="x" label="g" startShown />),
+    ).not.toContain("k-voto");
     expect(html).not.toContain("k-kcaltile");
     expect(html).not.toContain("k-mbar-morph");
     // one button, the whole band

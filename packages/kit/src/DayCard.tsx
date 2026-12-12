@@ -3,7 +3,8 @@
  * Q-479 (b), 12 Dec (W-99, W-142): the app's ground, no sky behind; the first row is the verdict —
  * the voto's number, the balance on the consumo (`BalanceTile`), the weather small; the hours shut
  * to their head until tapped (over Q-240 (a)); a ring's range in its bar once picked; the micros
- * in order dimmed. The lines below are the order under that row.
+ * in order dimmed. The lines below are the order under that row. Round 2 (Q-480 (a)): the
+ * legend is the last row.
  *
  * DayCard — the day's card without levels (W-47 task 4; his round 3 «Togli i layer, semplicemente
  * cosa tocchi si espande, come nelle schede del pasto»; delta VIS-70 for this card). Round 6's
@@ -29,6 +30,7 @@ import { WeatherTile } from "./WeatherTile";
 import { NumberTile, Voto, type CriteriaData } from "./Voto";
 import type { DayHeroData } from "./DayHero";
 import { skyStyle } from "./sky";
+import { WORDS } from "./words";
 import { nutrientsL1, type NutrientsData } from "./nutrient-rows";
 
 export type DayCardData = {
@@ -115,6 +117,15 @@ export function DayCard({ d }: { d: DayCardData }) {
       {/* the micros and sale under the rings, as the study's round drew them (Q-236 (a), Q-249 (a)) */}
       <MicroSky micros={d.nutrients.micros} limits={d.nutrients.limits} reading="day" />
       <SmallFacts facts={d.facts} />
+      {/* what the marks mean, the card's last row (Q-480 (a); W-142) */}
+      <div className="k-dc-legend" role="note">
+        {(["done", "planned", "need", "limit"] as const).map((k) => (
+          <span key={k}>
+            <i className={k} aria-hidden="true" />
+            {WORDS.legend[k]}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }

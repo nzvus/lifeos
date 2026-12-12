@@ -110,7 +110,7 @@ export function MicroSky({
           {bars.map((b) => (
             <span
               key={b.key}
-              className={"k-msky-col" + (b.limit ? " limit" : "")}
+              className={"k-msky-col" + (b.limit ? " limit" : "") + (b.gap ? " gap" : "")}
               role="img"
               aria-label={b.aria}
             >

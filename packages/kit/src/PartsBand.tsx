@@ -1,38 +1,38 @@
 "use client";
 /**
  * A whole's band at the top of the page (his 21 Nov, §146, §150): once its own card has scrolled
- * above the screen, the card's two energy bars — eaten with its balance, and consumo — stay at the
- * top (his 2 Dec, Q-257: «metti solo le due barre… e togli il resto»), the pasto whose box is
- * nearest the top under it lit in the eaten bar (the boxes say their key with `data-part`). It is
- * there at once, nothing moves (his 2 Dec «togliamo le animazioni»). A tap goes back to the card.
- * It takes no room in the page: a sticky line of no height holds it (the backdrop's way). With
- * `sky` the card's sky is behind it, so it reads as the same piece (his §267 (c)). The kit knows
- * no type (PAT-81).
+ * above the screen, one row stays at the top (Q-481 (a), 12 Dec, over Q-257's two bars; W-142
+ * «va modificata completamente»): the card's voto, then its eaten bar with the balance at its
+ * end, the pasto whose box is nearest the top under it lit (the boxes say their key with
+ * `data-part`). On the app's ground, as the card (W-99). It is there at once, nothing moves (his
+ * 2 Dec «togliamo le animazioni»). A tap goes back to the card. It takes no room in the page: a
+ * sticky line of no height holds it (the backdrop's way). The kit knows no type (PAT-81).
  */
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import { EnergyBars } from "./EnergyBars";
 import type { EnergyData } from "./energy";
+import { NumberTile } from "./Voto";
 
-/** The band's height under which a part counts as «at the top» (px: the two bars, 52 + 16). */
-const BAND = 68;
+/** The band's height under which a part counts as «at the top» (px: one row, 28 + 12). */
+const BAND = 41;
 
 export function PartsBand({
   energy,
   anchor,
   label,
   startShown = false,
-  sky,
+  voto = null,
 }: {
-  /** The card's two bars' data (`EnergyBars`). */
+  /** The card's eaten bar's data (`EnergyBars`). */
   energy: EnergyData;
+  /** The whole's voto, 0–100: its number first in the row; none without one. */
+  voto?: number | null;
   /** The id of the whole's own card: the band shows once it is above the screen. */
   anchor: string;
   /** What the band is, for a screen reader («Il giorno»). */
   label: string;
   /** Shown from the start (the gallery's photo), before any scroll. */
   startShown?: boolean;
-  /** The card's sky (`skyStyle`), so the band reads as the same piece. */
-  sky?: CSSProperties;
 }) {
   const [shown, setShown] = useState(startShown);
   const [lit, setLit] = useState<string | null>(null);
@@ -67,8 +67,7 @@ export function PartsBand({
   return (
     <div className="k-bandline">
       <div
-        className={"k-band" + (shown ? " on" : "") + (sky ? " sky" : "")}
-        style={sky}
+        className={"k-band" + (shown ? " on" : "")}
         role="region"
         aria-label={label}
         aria-hidden={!shown}
@@ -80,7 +79,8 @@ export function PartsBand({
           onClick={back}
           aria-label={label + ": torna alla scheda"}
         >
-          <EnergyBars d={energy} lit={lit} />
+          {voto !== null && <NumberTile value={voto} />}
+          <EnergyBars d={energy} lit={lit} eatenOnly />
         </button>
       </div>
     </div>
