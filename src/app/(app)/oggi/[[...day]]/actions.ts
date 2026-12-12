@@ -36,7 +36,7 @@ import { logicalDay } from "@/core/engines/time";
 import { recomputeWeekTargets } from "@/core/energy";
 import { lineOnBrand, readFoodChoices, readRecipeChoices } from "@/core/food/catalog";
 import { onUsualBrand } from "@/core/food/usual-brand";
-import { weighed, type FoodChoice } from "@/core/food/choices";
+import { newLineQty, weighed, type FoodChoice } from "@/core/food/choices";
 import {
   itemKey,
   kindKey,
@@ -118,14 +118,17 @@ export async function setLineQuantity(
 
 /**
  * A cibo added to a voce on the timeline (his §261, as in the Elenco): its values of today as the
- * line's snapshot (ADR-0007), 100 g unless said. Answers the new line's id, null if not saved.
+ * line's snapshot (ADR-0007), at his «Di solito» unless said (`newLineQty`, MOD-51, PAT-107; W-153
+ * (1): the 10 Dec fix reached the Elenco's pasti, not this one). Answers the new line's id, null if
+ * not saved.
  */
 export async function addLine(
   id: string,
   key: string,
-  quantity = 100,
+  typed?: number,
 ): Promise<string | null> {
-  if (!UUID.test(id) || typeof key !== "string" || !(quantity > 0)) return null;
+  if (!UUID.test(id) || typeof key !== "string") return null;
+  if (typed !== undefined && !(typed > 0)) return null;
   const { clock } = await ownerClock();
   const db = await getDb();
   const owner = await requireOwner();
@@ -133,6 +136,7 @@ export async function addLine(
   const choices = await readFoodChoices(db, owner, today);
   const c = choices.find((x) => x.key === key);
   if (!c) return null;
+  const quantity = typed ?? newLineQty(choices, key);
   // a new riga starts on the marca · confezione he uses most (Q-302 (a))
   const [line] = await onUsualBrand(
     db,
