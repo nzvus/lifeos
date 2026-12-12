@@ -11,6 +11,7 @@
  * there is no tick and no "/ target", and the bars share one scale (a meal
  * on its own: its protein against its carbs).
  */
+import type { MicroItem } from "./micro-item";
 import { balanceAria, kcalBalance, type Spend } from "./balance";
 import { F, type State } from "./format";
 
@@ -99,22 +100,7 @@ export type NutrientsData = {
     summary: string;
     groups: {
       name: string;
-      items: {
-        /** Its field («vitD»): its «cos'è» (Q-304 (a)), and changed in place where a save is given (his §224). */
-        key?: string;
-        name: string;
-        v: number;
-        t: number | null;
-        unit: string;
-        state?: State;
-        zones?: HeatZone[];
-        /** Where its number comes from («CREA», «tuo»). */
-        origin?: string;
-        /** Some righe lack it: a floor, «≥», judged only once met (Q-283 (a)). */
-        atLeast?: boolean;
-        /** Not stored on a cibo's own box: drawn «—», typed in place like any other (R-311, W-165, W-171). */
-        unknown?: boolean;
-      }[];
+      items: MicroItem[];
     }[];
   };
 };

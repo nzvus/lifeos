@@ -6161,8 +6161,8 @@ html {
 /* the gallery's frame for a band: room for it, and a clip so it never sticks over the page */
 .k-bandframe {
   position: relative;
-  /* the band's two rows (W-46 round 9): 83 px */
-  min-height: 84px;
+  /* the band's one row (Q-481 (a)): 41 px */
+  min-height: 42px;
   overflow: hidden;
   border-radius: var(--r-card);
 }
@@ -9575,16 +9575,6 @@ body > .k-page {
   padding-top: 8px;
   border-top: 1px solid color-mix(in srgb, var(--sky-b) 24%, transparent);
   animation: k-lv-in var(--t-box) var(--ease) backwards;
-}
-.k-band.sky {
-  background:
-    linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--sky-a) 16%, transparent),
-      color-mix(in srgb, var(--sky-b) 20%, transparent)
-    ),
-    var(--sheet);
-  border-bottom-color: color-mix(in srgb, var(--sky-b) 30%, transparent);
 }
 /* the band: one button, the card's two bars (his 2 Dec, Q-257; was W-46 round 9's head and
    macros) */
@@ -13101,14 +13091,18 @@ button.k-ring-sq > .k-num {
   background: var(--c);
   transition: height var(--t-box);
 }
-/* a limit's week mean (FD-36), a tick over its bar */
+/* a limit's week mean (FD-36): a dot on its bar, so it never reads as the limit's own line
+   (Q-480 (a): the lid) */
 .k-msky-bar > .mean {
   position: absolute;
-  z-index: 1;
-  left: 0;
-  right: 0;
+  z-index: 2;
+  left: 50%;
   bottom: calc(var(--m) * 100%);
-  border-top: 2px solid var(--ink);
+  width: 4px;
+  height: 4px;
+  margin: 0 0 -2px -2px;
+  border-radius: 50%;
+  background: var(--ink);
 }
 .k-msky-sym {
   font-size: var(--fs-b4);
@@ -14537,4 +14531,102 @@ button.k-blockhead[aria-pressed="true"] > span {
 }
 .k-trendabout {
   grid-column: 1 / -1;
+}
+
+/* Q-480 (a), 12 Dec (W-142, W-143; day-card §21): the previsto in a micro's bar, hatched over the
+   fatto in the colour of the day's end (VIS-22, FD-34) */
+.k-msky-bar > .pl {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--h) * 100%);
+  border-radius: 2px;
+  background: repeating-linear-gradient(135deg, var(--c) 0 2px, transparent 2px 4px);
+  opacity: 0.8;
+}
+/* the limits together and first, a gap, then the things to reach */
+.k-msky-col.gap {
+  margin-right: var(--sp-2);
+}
+/* «il tetto»: in the day a limit has no good band — its line is solid, the track over it
+   hatched red */
+.k-msky.day .k-msky-col.limit .band {
+  display: none;
+}
+.k-msky.day .k-msky-col.limit .k-msky-bar::after {
+  z-index: 1;
+  border-top: 2px solid var(--ink);
+}
+.k-msky.day .k-msky-col.limit .k-msky-bar {
+  background:
+    repeating-linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--heat-bad) 55%, transparent) 0 2px,
+        transparent 2px 4px
+      )
+      top / 100% calc((1 - var(--goal)) * 100%) no-repeat,
+    color-mix(in srgb, var(--ink) 5%, transparent);
+}
+/* the card's legend, its last row: one thin tile */
+.k-dc-legend {
+  display: flex;
+  /* one row where it fits; a narrower card wraps it, never spills (conformity, 320) */
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--sp-2);
+  min-height: 24px;
+  margin-top: 4px;
+  padding: 2px 10px;
+  border-radius: var(--tile-r);
+  background: var(--tile-bg);
+  color: var(--muted);
+  font-size: var(--fs-b3);
+  white-space: nowrap;
+}
+.k-dc-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.k-dc-legend i {
+  display: inline-block;
+  width: 12px;
+  height: 10px;
+  border-radius: 2px;
+}
+.k-dc-legend .done {
+  background: var(--ink);
+  opacity: 0.7;
+}
+.k-dc-legend .planned {
+  background: repeating-linear-gradient(135deg, var(--ink) 0 2px, transparent 2px 4px);
+  opacity: 0.7;
+}
+.k-dc-legend .need {
+  height: 0;
+  border-top: 1px dashed var(--ink);
+  border-radius: 0;
+}
+.k-dc-legend .limit {
+  height: 0;
+  border-top: 2px solid var(--ink);
+  border-radius: 0;
+}
+/* Q-481 (a): the band one row — the voto, then the eaten bar */
+.k-band {
+  padding: 6px var(--sp-4);
+}
+.k-band-in {
+  flex-direction: row;
+  align-items: stretch;
+}
+.k-band-in > .k-ebars {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.k-band-in > .k-voto-num {
+  flex: 0 0 36px;
+  width: 36px;
 }

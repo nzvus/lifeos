@@ -20,6 +20,8 @@ export const WORDS = {
   energy: "Energia",
   microAll: "Vitamine e minerali",
   ofKcal: (pct: number) => `${pct} % kcal`,
+  /** The day card's legend (Q-480 (a); W-142 «un po' più una legenda»). */
+  legend: { done: "fatto", planned: "previsto", need: "fabbisogno", limit: "limite" },
   undo: "Annulla",
   cancel: "Annulla",
   close: "Chiudi",

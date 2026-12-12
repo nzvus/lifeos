@@ -23,8 +23,6 @@ import {
   omega3Range,
   omega6Range,
   transRange,
-  caffeineDayRange,
-  taurineDayRange,
   carbsRange,
   fatRange,
   fibreRange,
@@ -46,6 +44,7 @@ import { dayFood, type FoodEntry } from "@/core/food/day";
 import { lineEstimates, macroKinds } from "@/core/food/kinds";
 import { dayMicros } from "@/core/food/micros";
 import { lineTotals } from "@/core/food/totals";
+import { compoundItems } from "./compound-items";
 import { mealCompounds } from "@/core/food/compounds";
 import { isEaten } from "@/core/kinds";
 import { foodScore } from "./score";
@@ -91,6 +90,10 @@ export function presentDay(
   } = dayFood(meals.map((m) => food(m, estimates)));
   const eatenMicros = dayMicros(
     meals.filter((m) => m.status === "done").map((m) => food(m, estimates)),
+  );
+  // what the previsti still bring (FD-34, W-142 (1)): drawn hatched, judged with the fatto
+  const plannedMicros = dayMicros(
+    meals.filter((m) => m.status === "planned").map((m) => food(m, estimates)),
   );
   const v = (r: Record<string, string>, f: string) => Number(r[f] ?? 0);
   const kcal = targets?.kcal ?? v(eaten, "kcal") + v(planned, "kcal");
@@ -167,7 +170,13 @@ export function presentDay(
         ...(basis && estimates.size > 0 ? { partZones: kindZones(f, basis) } : {}),
       })),
       ...(estimates.size > 0
-        ? { micros: withOthers(microsOf(eatenMicros, microTargets), meals, estimates) }
+        ? {
+            micros: withOthers(
+              microsOf(eatenMicros, microTargets, undefined, false, plannedMicros),
+              meals,
+              estimates,
+            ),
+          }
         : {}),
       limits,
     },
@@ -228,6 +237,7 @@ function kindZones(f: "protein" | "carbs" | "fat" | "fibre", b: DayBasis) {
 
 /** The group of the compounds beside Vitamine e Minerali (FD-65; his Q-30 (2)(a), 24 Nov). */
 export const COMPOUNDS_GROUP = "Composti";
+export { compoundItems };
 
 /**
  * «Composti» under the micros (dossiers/ranges.md §6, FD-65), each only when
@@ -241,64 +251,21 @@ function withOthers(
   estimates: ReadonlyMap<string, Record<string, string>>,
 ): NonNullable<NutrientsData["micros"]> {
   const sum = { caffeine: 0, creatine: 0, taurine: 0 };
-  for (const i of meals.filter((x) => x.status === "done")) {
+  const plan = { caffeine: 0, creatine: 0, taurine: 0 };
+  for (const i of meals) {
+    const to = i.status === "done" ? sum : i.status === "planned" ? plan : null;
+    if (!to) continue;
     const servings =
       typeof i.values["servings"] === "string" ? i.values["servings"] : null;
     const c = mealCompounds(i.lines, servings, estimates);
-    sum.caffeine += c.caffeine;
-    sum.creatine += c.creatine;
-    sum.taurine += c.taurine;
+    to.caffeine += c.caffeine;
+    to.creatine += c.creatine;
+    to.taurine += c.taurine;
   }
-  const items = compoundItems(sum);
+  const items = compoundItems(sum, plan);
   return items.length
     ? { ...m, groups: [...m.groups, { name: COMPOUNDS_GROUP, items }] }
     : m;
-}
-
-/**
- * The «Composti» rows of an amount of each (FD-65): the day's, or one assunzione's (its box's
- * misure, ATT-64; Q-33), each judged against the day's limit.
- */
-export function compoundItems(sum: {
-  caffeine: number;
-  creatine: number;
-  taurine: number;
-}): MicroItem[] {
-  return [
-    ...(sum.caffeine > 0
-      ? [
-          {
-            name: "Caffeina",
-            v: sum.caffeine,
-            t: 400,
-            unit: "mg",
-            zones: caffeineDayRange().zones,
-          },
-        ]
-      : []),
-    ...(sum.creatine > 0
-      ? [
-          {
-            name: "Creatina",
-            v: sum.creatine,
-            t: 3,
-            unit: "g",
-            state: (sum.creatine >= 3 ? "good" : "warn") as State,
-          },
-        ]
-      : []),
-    ...(sum.taurine > 0
-      ? [
-          {
-            name: "Taurina",
-            v: sum.taurine,
-            t: 3000,
-            unit: "mg",
-            zones: taurineDayRange().zones,
-          },
-        ]
-      : []),
-  ];
 }
 
 /**
@@ -644,6 +611,8 @@ export function microsOf(
   origins?: Record<string, string>,
   /** A cibo's own box: every micro, one not stored drawn «—» to be typed (R-311, W-165, W-171). */
   every = false,
+  /** What the previsti still bring (FD-34, W-142 (1)): judged with the eaten, drawn hatched. */
+  planned: Partial<Record<Micro, number>> = {},
 ): NonNullable<NutrientsData["micros"]> {
   const by = new Map((targets ?? []).map((t) => [t.micro, t]));
   let met = 0;
@@ -651,7 +620,8 @@ export function microsOf(
   const groups = MICRO_GROUPS.map(([name, list]) => ({
     name,
     items: list.flatMap(([m, label]): MicroItem[] => {
-      const v = eaten[m];
+      const plan = planned[m] ?? 0;
+      const v = eaten[m] ?? (plan > 0 ? 0 : undefined);
       const t = by.get(m);
       if (v === undefined)
         return every
@@ -670,7 +640,8 @@ export function microsOf(
       const own = { key: m, ...(origins?.[m] ? { origin: origins[m] } : {}) };
       if (!t) return [{ ...own, name: label, v, t: null, unit: MICRO_UNIT[m] }];
       const range = microRange(t);
-      const s = microState(v, t);
+      const all = v + plan;
+      const s = microState(all, t);
       if (!NOT_COUNTED.has(m)) {
         judged++;
         if (s === "met") met++;
@@ -680,7 +651,7 @@ export function microsOf(
       const state: State =
         s === "met"
           ? "good"
-          : s === "over" || levelAt(v, range) === "bad"
+          : s === "over" || levelAt(all, range) === "bad"
             ? "bad"
             : "warn";
       return [
@@ -688,6 +659,7 @@ export function microsOf(
           ...own,
           name: label,
           v,
+          ...(plan > 0 ? { planned: plan } : {}),
           t: t.value,
           unit: t.unit,
           state,

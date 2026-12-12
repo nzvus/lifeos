@@ -107,6 +107,39 @@ describe("MicroSky: the micros' skyline in every card (VIS-50; Q-236 (a), Q-249 
     expect(bars.find((b) => b.sym === "B9")!.h).toBeCloseTo(0.5 / DAY_SCALE);
     expect(summary).toBe("1 su 2 coperti · stime");
   });
+  it("the previsto: the fill is the fatto, the hatch where the day will end, judged there (FD-34, W-142)", () => {
+    const zones = [
+      { from: 0, level: "bad" as const },
+      { from: 11, level: "good" as const },
+    ];
+    const planned: NonNullable<NutrientsData["micros"]> = {
+      summary: "",
+      groups: [
+        {
+          name: "Minerali",
+          items: [
+            { key: "fe", name: "Ferro", v: 5.5, planned: 5.5, t: 11, unit: "mg", zones },
+            { name: "Caffeina", v: 100, t: 400, unit: "mg", limit: true },
+          ],
+        },
+      ],
+    };
+    // the limits first, a gap after the last of them (Q-480 (a))
+    const [caf, fe] = microSky(planned, undefined, "day").bars;
+    expect([caf!.gap, fe!.gap]).toEqual([true, undefined]);
+    expect([fe!.h, fe!.plan]).toEqual([0.5 / DAY_SCALE, 1 / DAY_SCALE]);
+    expect([fe!.level, fe!.amount, fe!.share]).toEqual([
+      "good",
+      "→\u00a011\u00a0mg",
+      "100%",
+    ]);
+    // nothing previsto: no hatch; a limit says so (W-143)
+    expect([caf!.plan, caf!.limit, fe!.limit]).toEqual([null, true, false]);
+    const html = renderToStaticMarkup(<MicroSky micros={planned} reading="day" />);
+    expect(html.match(/class="pl"/g)).toHaveLength(1);
+    expect(html).toContain('class="k-msky-col limit gap"');
+  });
+
   it("without a target: an empty bar, its amount, no share", () => {
     const i = microSky(micros, undefined, "food").bars.find((b) => b.sym === "I")!;
     expect(i.h).toBe(0);

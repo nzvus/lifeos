@@ -23,7 +23,6 @@ import {
   DateNav,
   F,
   DayCard,
-  skyStyle,
   PageSwipe,
   PartsBand,
   weekOf,
@@ -692,13 +691,13 @@ export async function DayPage({
           </section>
         )}
         {food && whole && card?.e && (
-          // Scrolled past, the card's two bars stay at the top, the pasto in view lit (his §146,
-          // §150; his 2 Dec, Q-257)
+          // Scrolled past, the card's voto and eaten bar stay at the top, the pasto in view lit
+          // (his §146, §150; Q-481 (a))
           <PartsBand
             energy={card.e}
             anchor="oggi-giorno"
             label="Il giorno"
-            sky={skyStyle(nowMinute)}
+            voto={score?.value ?? null}
           />
         )}
         <section className="k-section g3" aria-label="La giornata">

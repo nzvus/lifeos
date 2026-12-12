@@ -92,8 +92,11 @@ export function EnergyBars({
   d,
   macro = null,
   lit = null,
+  eatenOnly = false,
 }: {
   d: EnergyData;
+  /** The eaten bar alone (the band at the top, Q-481 (a)). */
+  eatenOnly?: boolean;
   /** A ring picked: «mangiato» by macro, that one lit. */
   macro?: string | null;
   /** A pasto lit (the band's, the one in view, his §150): the other pasti dimmed (A4). */
@@ -132,7 +135,7 @@ export function EnergyBars({
         }
         over={g.t !== null && <span className="k-ebar-notch" style={{ left: P(g.t) }} />}
       />
-      {sp && (
+      {sp && !eatenOnly && (
         <BarPiece
           parts={spentParts(d, g)}
           strip={spendStrip(d, g)}

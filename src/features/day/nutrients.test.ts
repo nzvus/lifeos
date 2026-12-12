@@ -200,6 +200,22 @@ describe("the day's vitamins and minerals", () => {
     expect(state({ vitD: 120 })).toBe("bad");
   });
 
+  it("counts what the previsti still bring, kept apart to be drawn hatched (FD-34, W-142)", () => {
+    const m = microsOf({ fe: 5 }, targets, undefined, false, { fe: 7, ca: 400 });
+    const by = Object.fromEntries(
+      m.groups.flatMap((g) => g.items).map((i) => [i.name, i]),
+    );
+    // 5 mg eaten is under the AR; with the 7 previsti it is past its PRI
+    expect([by["Ferro"]!.v, by["Ferro"]!.planned, by["Ferro"]!.state]).toEqual([
+      5,
+      7,
+      "good",
+    ]);
+    // only previsto so far: the row is there, nothing eaten
+    expect([by["Calcio"]!.v, by["Calcio"]!.planned]).toEqual([0, 400]);
+    expect(microsOf({ fe: 5 }, targets).groups[0]!.items[0]!.planned).toBeUndefined();
+  });
+
   it("shows only what some food carried, judged against E5's targets", () => {
     const m = microsOf({ ca: 1180, fe: 4, vitD: 9, na: 2600 }, targets);
     // vitamin D is shown, never counted: the sun is not logged (Q-408 (a), FD-40)

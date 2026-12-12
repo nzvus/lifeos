@@ -29,6 +29,8 @@ export type SkyBar = {
   sym: string;
   /** Height of the fill, 0–1 of the scale; 0 without a target. */
   h: number;
+  /** Where the previsti take it, 0–1 of the scale (FD-34): hatched over the fill; null with none. */
+  plan: number | null;
   /** The good zone, 0–1 of the scale (the day only). */
   band: { lo: number; hi: number } | null;
   color: string;
@@ -39,6 +41,8 @@ export type SkyBar = {
   /** «136%» of the need (of the ceiling for a limit); null without a target. */
   share: string | null;
   limit: boolean;
+  /** The last of the limits with things to reach after it: a gap follows (Q-480 (a)). */
+  gap?: boolean;
   /** A limit's week mean up to the day, 0–1 of the scale (FD-36: drawn as a tick). */
   mean: number | null;
   /** Where its number comes from («CREA», «tuo»), a cibo's (his §224). */
@@ -100,6 +104,7 @@ export function microSky(
   const salt = limits?.find((l) => l.key === "salt");
   if (salt && salt.t > 0) {
     const v = salt.v + (salt.planned ?? 0);
+    const saltPlan = !salt.unknown && (salt.planned ?? 0) > 0;
     const level =
       reading === "day" && salt.zones?.length ? heatLevel(v, salt.zones) : null;
     saltBar = {
@@ -107,14 +112,16 @@ export function microSky(
       name: "Sale",
       sym: "Sale",
       // unknown: no mark at all, not a red 0 (FOOD-41, Q-280 (a))
-      h: salt.unknown ? 0 : fill(v / salt.t),
+      h: salt.unknown ? 0 : fill(salt.v / salt.t),
+      plan: saltPlan ? fill(v / salt.t) : null,
       band: reading === "day" ? { lo: 0, hi: 1 / M } : null,
       color: salt.unknown ? "transparent" : level ? LEVEL_COLOR[level] : "var(--tomato)",
       level,
       // under a gram two decimals: «0 g» beside «1%» read as a contradiction (W-93)
       amount: salt.unknown
         ? "—"
-        : (salt.atLeast ? "≥\u00a0" : "") +
+        : (saltPlan ? "→\u00a0" : "") +
+          (salt.atLeast ? "≥\u00a0" : "") +
           (v > 0 && v < 1 ? F.n(v, 2) + "\u00a0g" : F.num(v, "g")),
       share: salt.unknown ? "—" : pct(v / salt.t),
       limit: true,
@@ -133,14 +140,17 @@ export function microSky(
   }
   micros?.groups.forEach((g, gi) =>
     g.items.forEach((i, ii) => {
-      const share = i.t && !i.unknown ? i.v / i.t : null;
+      // a day still going is judged on eaten + previsto (FD-34, W-142 (1))
+      const planned = i.unknown ? 0 : (i.planned ?? 0);
+      const all = i.v + planned;
+      const share = i.t && !i.unknown ? all / i.t : null;
       const zones = i.zones ?? [];
       // the day's verdict: its zones, else the state the page judged (creatina, FD-65)
       const level =
         reading !== "day" || (i.atLeast && (share ?? 0) < 1)
           ? null
           : zones.length
-            ? heatLevel(i.v, zones)
+            ? heatLevel(all, zones)
             : i.state
               ? (STATE_LEVEL[i.state] ?? null)
               : null;
@@ -159,19 +169,24 @@ export function microSky(
       // not stored (a cibo's own box): «—», the bar empty, typed by a hold as any other (W-171)
       const amount = i.unknown
         ? "—"
-        : floor + F.n(i.v, i.v < 10 ? 1 : 0) + "\u00a0" + F.unit(i.unit);
+        : (planned > 0 ? "→\u00a0" : "") +
+          floor +
+          F.n(all, all < 10 ? 1 : 0) +
+          "\u00a0" +
+          F.unit(i.unit);
       bars.push({
         key: i.key ?? i.name,
         name: i.name,
         sym: SYM[i.name] ?? i.name,
-        h: share === null ? 0 : fill(share),
+        h: i.t && !i.unknown ? fill(i.v / i.t) : 0,
+        plan: planned > 0 && share !== null ? fill(share) : null,
         band,
         color: level ? LEVEL_COLOR[level] : microShade(gi, ii, g.items.length),
         level,
         amount,
         // «≥» once, on its amount: the share follows it (rule 03)
         share: share === null ? null : pct(share),
-        limit: false,
+        limit: i.limit === true,
         mean: null,
         origin: i.origin ?? null,
         // not stored: the field opens empty (`MisuraNumber` writes no number for NaN), never «0»
@@ -191,5 +206,13 @@ export function microSky(
     if (na >= 0) bars[na] = saltBar;
     else bars.unshift(saltBar);
   }
-  return { bars, summary: reading === "day" ? (micros?.summary ?? null) : null };
+  // the limits together and first, then the things to reach (Q-480 (a); VIS-110: sale passes
+  // its limit on 42 of his 60 days)
+  const first = bars.filter((b) => b.limit);
+  const rest = bars.filter((b) => !b.limit);
+  if (first.length && rest.length) first[first.length - 1]!.gap = true;
+  return {
+    bars: [...first, ...rest],
+    summary: reading === "day" ? (micros?.summary ?? null) : null,
+  };
 }
