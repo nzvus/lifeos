@@ -16,9 +16,16 @@
  * drawn. Where a tap shows more it carries the corner «a tap opens» (Q-462 (A)) in its colour;
  * where it already shows all, none. `explain.open`: whole from the start («Come valutiamo»).
  */
-import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { Glyph } from "./Glyph";
 import { useShutOutside, type Shut } from "./shut-outside";
+import { marked, useTerms } from "./terms";
 
 export type InfoTileData = {
   text: string;
@@ -26,8 +33,9 @@ export type InfoTileData = {
   doubt?: boolean;
   /** How it is judged: its page, and the link's name for a screen reader. */
   why?: { href: string; label: string };
-  /** After the title, quieter: «· 12 su 20 · rispetto alla tua media». */
-  note?: string;
+  /** After the title, quieter: «· 12 su 20 · rispetto alla tua media»; a judged number in it
+   * carries its VIS-21 mark and colour (Q-473 (C)). */
+  note?: ReactNode;
   /** An explained fact: its colour, its source, shown whole from the start. */
   explain?: { tone?: string; source?: string; open?: boolean };
   /** Opened by a tap or a hold: a tap outside it shuts it (Q-472 (b)). */
@@ -74,6 +82,7 @@ function Explained({
 }: InfoTileData & { explain: NonNullable<InfoTileData["explain"]> }) {
   const tile = useRef<HTMLDivElement>(null);
   useShutOutside(tile, shut);
+  const terms = useTerms();
   const [whole, setWhole] = useState(!!explain.open);
   // does a tap show more: a source, or words the two lines or the title's line cut
   const txt = useRef<HTMLButtonElement>(null);
@@ -100,7 +109,7 @@ function Explained({
           {note && <span> {note}</span>}
         </span>
       )}
-      <span className="ln">{text}</span>
+      <span className="ln">{marked(text, terms)}</span>
       {whole && explain.source && <span className="src">{explain.source}</span>}
     </>
   );

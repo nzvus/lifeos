@@ -146,6 +146,12 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   altro… solo alcune permanenti») AND a tap lands outside it THEN it shuts; a tap on its own row is the row's (its key
   shuts it, a sibling shows its own); a stato stays picked, only its words go. The tiles nobody opened stay (the gym's
   advice, «Come valutiamo»). Today: built 12 Dec (kit `shut-outside.ts`).
+  Its words draw the app's own words with their kit look (Q-473 (C), his «yc» then «do c, i prefer with icons too», 12
+  Dec; his W-131 «usa i loro kit, quindi colori e stili del carattere? O icone? E colori come misura di bonta»): a
+  nutrient in its colour, bold, its kit icon in front, the two on one line; a criterion's name, as the texts quote it, in
+  the criteria's condensed type; a criterion's judged number with its VIS-21 mark and colour. A rule's percentage stays
+  plain (colouring it would judge a rule). The app gives the words once (`AboutWords` `terms`, `i18n/about.ts`
+  `ABOUT_TERMS`). Today: built 12 Dec (kit `terms.tsx`); not on his phone yet.
 
 - **MOD-20, addition — the archived are reached, and can go** (Q-465 (D1), Q-466 (a), his «yc», 11 Dec; his W-163 (6)
   «irraggiungibili e non posso nemmeno eliminarli», W-149 (1) «Uniamo le stesse cose»). The Elenco's chip «Disusati»

@@ -7,6 +7,8 @@
  * `touches` names only what the code reads (checked 4 Dec: `core/food/score.ts`,
  * `features/day/score.ts`, `features/day/nutrients.ts`, `core/day/read.ts`).
  */
+import { MODEL_WORDS } from "./judgements";
+
 export type About = {
   /** Cos'è: one sentence. */
   what: string;
@@ -597,5 +599,38 @@ export const ABOUT_FOR_KIT: Readonly<Record<string, About & { how?: string }>> =
       const kit = family === "nutrient" ? kitKey(key) : undefined;
       return kit ? [["nutrient:" + kit, withHow(k, a)] as const] : [];
     }),
+  ),
+};
+
+/**
+ * The app's words a «cos'è» tile draws with their kit look (Q-473 (C), W-131): each nutrient in
+ * its colour, as on its bar (kit `tokens.css`), with its kit icon (Q-473 (C)); a criterion's name, as the texts quote it
+ * («Varietà»), in the criteria's type. A rule's percentage is not one: colouring it would judge
+ * a rule. Matched whole, any case (kit `terms.tsx`).
+ */
+const NUTRIENT_TERMS: Record<string, [tone: string, glyph: string]> = {
+  kcal: ["var(--kcal)", "kcal"],
+  proteine: ["var(--macro-protein)", "protein"],
+  carboidrati: ["var(--macro-carbs)", "carbs"],
+  zuccheri: ["var(--macro-carbs)", "sugars"],
+  "zuccheri liberi": ["var(--macro-carbs)", "sugars"],
+  grassi: ["var(--macro-fat)", "fat"],
+  "grassi saturi": ["var(--macro-fat)", "sat"],
+  fibra: ["var(--macro-fiber)", "fiber"],
+  sale: ["var(--kcal)", "salt"],
+  sodio: ["var(--kcal)", "salt"],
+  vitamine: ["var(--micro-vit)", "micro"],
+  minerali: ["var(--micro-min)", "micro"],
+};
+export const ABOUT_TERMS: Readonly<
+  Record<string, { tone: string; glyph?: string } | { crit: true }>
+> = {
+  ...Object.fromEntries(
+    Object.entries(NUTRIENT_TERMS).map(([w, [tone, glyph]]) => [w, { tone, glyph }]),
+  ),
+  ...Object.fromEntries(
+    Object.values(MODEL_WORDS).flatMap((m) =>
+      Object.values(m.parts).map((p) => ["«" + p.name + "»", { crit: true as const }]),
+    ),
   ),
 };

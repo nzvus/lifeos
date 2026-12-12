@@ -50,6 +50,7 @@ export { BarcodeBand, type BarcodeState } from "./BarcodeBand";
 export { Preview, type PreviewMark } from "./Preview";
 export { InfoTile, type InfoTileData } from "./InfoTile";
 export { AboutTile, AboutWords, useAbout, type AboutText } from "./About";
+export type { Term } from "./terms";
 export { ListHead } from "./ListHead";
 export { AddTile, addResults, type AddResult } from "./AddTile";
 export { MergeInPlace } from "./MergeInPlace";

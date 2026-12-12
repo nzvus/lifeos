@@ -11424,6 +11424,30 @@ body > .k-page {
   -webkit-line-clamp: unset;
   overflow: visible;
 }
+/* the app's words in a «cos'è» tile (Q-473 (C), W-131): a nutrient in its colour with its icon, a
+   judged number with its VIS-21 mark and colour, bold; a criterion's name in the criteria's condensed type */
+.k-infotile.explain .k-term {
+  color: var(--term, inherit);
+  font-weight: 600;
+  /* its icon never wraps away from its word (round 3's drawing, 360) */
+  white-space: nowrap;
+}
+.k-infotile.explain .k-term > .k-glyph {
+  color: var(--term, inherit);
+  vertical-align: -1px;
+  margin-right: 2px;
+}
+.k-infotile.explain .k-term > .k-st {
+  vertical-align: 0;
+  margin-right: 3px;
+}
+.k-infotile.explain .hd .k-term {
+  font-weight: 700;
+}
+.k-infotile.explain .k-term.crit {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+}
 .k-infotile.explain .ln:empty {
   display: none;
 }

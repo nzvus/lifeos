@@ -70,11 +70,18 @@ export function VotoAsk({
       <InfoTile
         title={of.name}
         note={
-          "· " +
-          F.n(of.weight * 100 * of.score, 0) +
-          " su " +
-          F.n(of.weight * 100, 0) +
-          (of.against ? " · " + of.against : "")
+          <>
+            {"· "}
+            {/* the judged number with its VIS-21 mark and colour (Q-473 (C), W-131) */}
+            <b
+              className="k-term"
+              style={{ "--term": F.judge(of.score * 100).tone } as CSSProperties}
+            >
+              <span className={F.judge(of.score * 100).cls} aria-hidden="true" />
+              {F.n(of.weight * 100 * of.score, 0) + " su " + F.n(of.weight * 100, 0)}
+            </b>
+            {of.against ? " · " + of.against : ""}
+          </>
         }
         text={of.why ?? ""}
         explain={{ tone }}
