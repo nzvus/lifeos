@@ -151,26 +151,6 @@ const FIELD_FAM: Record<string, string> = {
 /** The field types its box shows as tiles and changes where they are (Q-387 (a)). */
 const IN_BOX = ["number", "integer", "scale", "boolean", "choice"];
 
-/**
- * Its box does all its old page `/voce/<id>` did (Q-387 (a); memory delete-needs-coverage-count):
- * a voce whose fields are all tiles, with no two times (a sonno's, a pisolino's span) — counted
- * 5 Dec: water, pesata, misure, come stai, diario, faccenda; not yet the passi (a duration), an
- * attività or a lettura (a ref), sonno, pisolino. Then its link to the page goes.
- */
-export function boxDoesAll(i: DayItem): boolean {
-  return (
-    !WITH_OWN_FORM.has(i.kind.key) &&
-    !isEaten(i.kind.key) &&
-    i.kind.shape !== "interval" &&
-    i.kind.fields.every(
-      (f) =>
-        SHOWN_ELSEWHERE.has(f.key) ||
-        notAsked(i.kind.key, f.key) ||
-        IN_BOX.includes(f.type),
-    )
-  );
-}
-
 /** A yes/no or a choice as a tile's drop-down (Q-51 (a)): its value and its options, in his words. */
 function choiceOf(
   f: DayItem["kind"]["fields"][number],

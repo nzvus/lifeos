@@ -169,7 +169,7 @@
   },
   "src/features/day/present.ts": {
     "lifeos/no-type-key-compare": {
-      "count": 32
+      "count": 31
     }
   },
   "src/features/day/rhythm.ts": {
