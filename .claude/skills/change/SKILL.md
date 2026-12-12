@@ -45,7 +45,10 @@ is open (the `pre-edit` hook blocks it otherwise).
    screen (PRD-50): a new pattern, type or word is his call (PRD-51), ask before building.
 4. **Premises checked** (27 and 28 Nov: Q-63, Q-76, «porzione»), written in the proposal before
    the stop: each «Build» line grepped in the code (is it built already?), each claim on his
-   data counted on his newest export (memory check-premise-on-export), each new word grepped in
+   data counted on his newest export (memory check-premise-on-export) — a count read as a habit
+   or a reason («he does X each day») also says where each value came from: typed by him, a
+   preset, a default or a copy (11 Dec: Q-456's habits were his saved pasto's `defaults.stati`) —,
+   each new word grepped in
    `product.md` §3 and `orca/attributes.md` for a near one, each claim on how something works
    today («as it is», «already», «like X does») opened at its function and cited by file (29
    Nov: «as it is» on the tragitto, `logTrip` unopened, the pick changed). Before a replay on his export, one
