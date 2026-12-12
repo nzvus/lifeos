@@ -11,6 +11,7 @@ import {
   BlockHead,
   LiveKeys,
   LiveSerie,
+  LiveSteps,
   LiveViews,
   PairTiles,
   StackCells,
@@ -45,7 +46,13 @@ export function LiveCard({
   trend,
   session,
   start,
-}: LiveCardData & { start?: number }) {
+  steps,
+}: LiveCardData & {
+  start?: number;
+  /** The picked serie's steppers, right under the bars' row, framed with their bar (PAT-13 «an
+   * open piece», Q-468 (U)); the live screen keeps its own, under the card. */
+  steps?: Omit<ComponentProps<typeof LiveSteps>, "children"> | undefined;
+}) {
   const [h1, h2, h3] = session.heads;
   return (
     <LiveViews
@@ -55,6 +62,7 @@ export function LiveCard({
       views={[
         <Fragment key="serie">
           {serie && <LiveSerie {...serie} />}
+          {steps && <LiveSteps {...steps}>{null}</LiveSteps>}
           <LiveKeys {...keys} />
           {trend && <Trend d={trend} />}
         </Fragment>,

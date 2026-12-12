@@ -15,7 +15,7 @@
 import { useId, useState, type CSSProperties } from "react";
 import { ICONS } from "./icons.generated";
 import { useWidth } from "./width";
-import { InfoTile } from "./InfoTile";
+import { VotoAsk } from "./VotoAsk";
 import { F, MET as MET100, PART as PART100 } from "./format";
 
 /** The fasce on 0–1, the scale every score here is on. */
@@ -522,6 +522,8 @@ export function Voto({
   const [view, setView] = useState<"fan" | "bars">(initialView);
   const [own, setOwn] = useState<string | null>(initialPick);
   const [ref, W] = useWidth(294);
+  // the «cos'è» row's height: the panel grows by it (Q-470 (V))
+  const [askH, setAskH] = useState(0);
   const picked = filter ? filter.picked : own;
   const pick = (k: string) =>
     filter ? filter.onPick(k) : setOwn((p) => (p === k ? null : k));
@@ -539,6 +541,7 @@ export function Voto({
         <button
           type="button"
           className="k-voto-shut"
+          data-f="voto"
           aria-expanded={false}
           aria-label={label + ": apri i criteri"}
           onClick={() => setOpen(true)}
@@ -641,7 +644,10 @@ export function Voto({
         </span>
       )}
       {!list && data.compare && <CompareKey parts={parts} c={data.compare} />}
-      <div className="k-voto-body" style={{ height: gridH }}>
+      <div
+        className="k-voto-body"
+        style={{ height: gridH + (pq && askH ? askH + GAP : 0) }}
+      >
         <div className="k-voto-side">
           {fan && (
             <button
@@ -680,9 +686,13 @@ export function Voto({
           )}
         </div>
         <div className="k-voto-grid k-kcolumns">
-          <div className="k-kcols" role="group" aria-label="criteri">
+          <div
+            className={"k-kcols" + (pq ? " asked" : "")}
+            role="group"
+            aria-label="criteri"
+          >
             <div className="k-kcells">
-              {rows.map((q) => {
+              {rows.map((q, row) => {
                 const d = iconOf(q.icon);
                 return (
                   <button
@@ -693,7 +703,7 @@ export function Voto({
                       (picked === q.k ? " picked" : "") +
                       (dimOf(q.k) ? " dim" : "")
                     }
-                    style={{ "--id": crit(q.i) } as CSSProperties}
+                    style={{ "--id": crit(q.i), order: row * 10 } as CSSProperties}
                     aria-pressed={picked === q.k}
                     aria-label={
                       `${q.name}: ${F.n(q.weight * 100 * q.score, 0)} su ${F.n(q.weight * 100, 0)}` +
@@ -718,7 +728,7 @@ export function Voto({
                   </button>
                 );
               })}
-              {data.missing.map((m) => {
+              {data.missing.map((m, row) => {
                 const i = m.indexOf(" (");
                 const name = i < 0 ? m : m.slice(0, i);
                 const why = i < 0 ? "" : m.slice(i + 2).replace(/\)$/, "");
@@ -726,6 +736,7 @@ export function Voto({
                   <span
                     key={m}
                     className="k-kcell dim none"
+                    style={{ order: (rows.length + row) * 10 }}
                     title={why}
                     aria-label={name + (why ? ": " + why : "")}
                   >
@@ -736,54 +747,47 @@ export function Voto({
               })}
             </div>
             <div className="k-knums">
-              {rows.map((q) => {
+              {rows.map((q, row) => {
                 const lost = lostOf(q);
                 return (
                   <span
                     key={q.k}
                     className={"k-num b3 k-voto-pts" + (dimOf(q.k) ? " dim" : "")}
-                    style={{ color: band(q.score) }}
+                    style={{ color: band(q.score), order: row * 10 + 1 }}
                   >
                     <span>{lost >= 0.5 ? "−" + F.n(lost, 0) : "✓"}</span>
                     <span className="of">/{F.n(q.weight * 100, 0)}</span>
                   </span>
                 );
               })}
-              {data.missing.map((m) => (
-                <span key={m} className="k-num b3 k-voto-pts dim">
+              {data.missing.map((m, row) => (
+                <span
+                  key={m}
+                  className="k-num b3 k-voto-pts dim"
+                  style={{ order: (rows.length + row) * 10 + 1 }}
+                >
                   <span>–</span>
                   <span className="of" />
                 </span>
               ))}
             </div>
+            {pq && (
+              // its «Come valutiamo» in place (PAT-51; Q-235 (a)): one line, a tap shows it whole,
+              // «?» opens the page at this criterion — a row of the grid, under its criterion
+              // (PAT-13 «an open piece», Q-470 (V))
+              <VotoAsk
+                key={pq.k}
+                order={rows.indexOf(pq) * 10 + 5}
+                tone={crit(pq.i)}
+                onHeight={setAskH}
+                onShut={() => pick(pq.k)}
+                of={pq}
+                how={data.how}
+              />
+            )}
           </div>
         </div>
       </div>
-      {pq && (
-        // its «Come valutiamo» in place (PAT-51; Q-235 (a)): one line, a tap shows it whole, «?»
-        // opens the page at this criterion
-        <InfoTile
-          key={pq.k}
-          title={pq.name}
-          note={
-            "· " +
-            F.n(pq.weight * 100 * pq.score, 0) +
-            " su " +
-            F.n(pq.weight * 100, 0) +
-            (pq.against ? " · " + pq.against : "")
-          }
-          text={pq.why ?? ""}
-          explain={{ tone: crit(pq.i) }}
-          {...(data.how
-            ? {
-                why: {
-                  href: data.how + "#c-" + pq.k,
-                  label: "Come valutiamo: " + pq.name,
-                },
-              }
-            : {})}
-        />
-      )}
     </div>
   );
 }

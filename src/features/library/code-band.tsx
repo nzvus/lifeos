@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useRef, useState, type ComponentProps } from "react";
 import { BarcodeBand, TOAST_MS, type BarcodeState } from "@lifeos/kit";
 import { food } from "@/i18n/food";
+import type { FoodView, LibraryRow } from "./library";
 import { readPhoto, useBarcodeCamera } from "./barcode-camera";
 
 const W = food.brands.code;
@@ -19,12 +20,24 @@ export type BarcodeAnswer =
   | { status: "error" }
   | { status: "bad" };
 
+/** What a code would make of a cibo's box (Q-464 (P1)): its row and its box, nothing written. */
+export type CodeOffer =
+  { row: LibraryRow; view: FoodView; key: string; taken: boolean } | { say: string };
+
 type CodeBandProps = {
   /** The cibo whose box holds the band; none in a new one (K2). */
   foodId?: string;
   lookup: (code: string) => Promise<BarcodeAnswer>;
   /** What a product Open Food Facts found becomes: a marca of this cibo, or the new cibo. */
-  make: { label: string; run: (code: string) => Promise<{ ok: boolean; say: string }> };
+  make: {
+    label: string;
+    run: (code: string) => Promise<{ ok: boolean; say: string }>;
+    /**
+     * The box shows itself as the code would leave it before `run` writes (Q-464 (P1)): `start`
+     * on a product found, `leave` on the band's × (all left as it was); `label` is then «Conferma».
+     */
+    preview?: { start: (code: string) => void; leave: () => void };
+  };
   autoFocus?: boolean;
   /** Opens with the camera on (the «+» row's camera tile, K2). */
   startCamera?: boolean;
@@ -72,6 +85,7 @@ export function useCodeBand({
     const a = await lookup(code);
     if (mine !== life.current) return;
     setAnswer({ code, a });
+    if (a.status === "found") make.preview?.start(code);
     setState(
       a.status === "mine" || a.status === "found"
         ? "found"
@@ -95,7 +109,10 @@ export function useCodeBand({
       : a.status === "mine"
         ? W.mine(a.name)
         : a.status === "found"
-          ? W.found(a.brand ? a.name + " · " + a.brand : a.name)
+          ? // in a preview the box says the rest: the product's name alone (Q-464, at 320)
+            (make.preview ? (x: string) => x : W.found)(
+              a.brand ? a.name + " · " + a.brand : a.name,
+            )
           : a.status === "bad"
             ? W.bad
             : a.status === "error"
@@ -137,6 +154,18 @@ export function useCodeBand({
     state,
     message,
     action,
+    // the preview's × (Q-464 (P1)): nothing was written, the box and the band as before
+    close:
+      make.preview && a?.status === "found"
+        ? {
+            label: W.leave,
+            onClick: () => {
+              make.preview!.leave();
+              setAnswer(null);
+              setState("idle");
+            },
+          }
+        : null,
     onSubmit: (d) => void ask(d),
     autoFocus,
     field,

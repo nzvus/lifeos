@@ -318,7 +318,9 @@ export function measureConformity() {
         parseFloat(cs.getPropertyValue(`border-${s}-width`)) > 0 &&
         cs.getPropertyValue(`border-${s}-style`) !== "none",
     );
-    return hasBg || hasBorder || cs.backgroundImage !== "none";
+    // the previsto's tile (VIS-22): outlined dashed, no fill — a tile all the same
+    const hasOutline = cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0;
+    return hasBg || hasBorder || hasOutline || cs.backgroundImage !== "none";
   };
   // a card: a box, a section, «Il giorno» and its levels (a painted panel, not a tile)
   const CARD = ".k-box, .k-section, .k-block, .k-elenco, .k-dh, .k-dh-level, main";

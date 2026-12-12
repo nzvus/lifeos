@@ -76,7 +76,7 @@ describe("ShutBox and SHUT_ROW (PAT-109, PAT-110 the rows: one shut row for the 
 
 describe("a row's mark in a list (PAT-110, MOD-20; Q-314 (a): a star, a dimmed row)", () => {
   const entry = { fam: "food", of: { kind: "meal" }, title: "Porridge proteico" };
-  const shut = (mark?: "fav" | "away", markLabel?: string) =>
+  const shut = (mark?: "fav" | "away" | "bin", markLabel?: string) =>
     renderToStaticMarkup(
       <ShutBox
         entry={{
@@ -91,9 +91,16 @@ describe("a row's mark in a list (PAT-110, MOD-20; Q-314 (a): a star, a dimmed r
   });
   it("a preferito: one star beside the icon tile, said in words too (VIS-20)", () => {
     const html = shut("fav", "preferito");
-    expect(html.match(/class="k-favmark"/g)).toHaveLength(1);
+    expect(html.match(/class="k-favmark fav"/g)).toHaveLength(1);
     expect(html).toContain('<span class="k-sr">, preferito</span>');
     expect(html).not.toMatch(/k-row[^"]* away/);
+  });
+  it("an archived thing: dimmed, the bin in the star's place, said in words (Q-465 (D1))", () => {
+    const html = shut("bin", "archiviato");
+    expect(html.match(/class="k-favmark bin"/g)).toHaveLength(1);
+    expect(html).toMatch(/class="k-row[^"]* away[^"]*"/);
+    expect(html).toContain('title="Elimina"');
+    expect(html).toContain('<span class="k-sr">, archiviato</span>');
   });
   it("a disusato: the shut row dimmed, no star, said in words too", () => {
     const html = shut("away", "disusato");

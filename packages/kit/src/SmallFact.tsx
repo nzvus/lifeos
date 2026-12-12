@@ -14,6 +14,7 @@ import { useState } from "react";
 import { Andamento, type AndamentoData } from "./Andamento";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
+import { priceBackground } from "./IngredientTable";
 
 export type FactDraw =
   | {
@@ -49,6 +50,10 @@ export type SmallFactData = {
   press?: { on: boolean; set: (on: boolean) => void };
   /** Its parts' shares, a thin split line filling the rest of the tile (look B, his 2 Dec). */
   parts?: number[];
+  /** Those parts named, in `parts`' order: on, they open right under the tile as tiles, the
+   * largest first, each filled by its size against the largest, one frame with the tile
+   * (PAT-13 «an open piece», Q-469 (S)). */
+  own?: readonly { label: string; shown: string }[];
 };
 
 const C = 22;
@@ -191,6 +196,29 @@ function Spark({ d }: { d: TrendData }) {
   );
 }
 
+/** A pressed fact's parts, named, right under it (Q-469 (S)): the box's own fact tiles. */
+function OwnTiles({ f }: { f: SmallFactData }) {
+  const sizes = f.parts ?? [];
+  const top = Math.max(...sizes, 0) || 1;
+  const tiles = (f.own ?? [])
+    .map((o, i) => ({ ...o, size: sizes[i] ?? 0, key: i }))
+    .sort((a, z) => z.size - a.size);
+  return (
+    <div className="k-hrow k-kinrow k-facts k-sfactown" role="group" aria-label={f.v}>
+      {tiles.map((t) => (
+        <span
+          key={t.key}
+          className="k-fact"
+          style={{ backgroundImage: priceBackground((t.size / top) * 100) }}
+        >
+          <span className="k-factlabel">{t.label}</span>
+          <span className="k-factv">{t.shown}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
 function Grown({ f, onTap }: { f: SmallFactData; onTap: () => void }) {
   if (f.trend)
     // its chips and line tiles are its own taps; elsewhere a tap shuts it (round 6)
@@ -220,12 +248,14 @@ export function SmallFacts({ facts }: { facts: SmallFactData[] }) {
   const grown = facts.find((f) => f.key === open && (f.at || f.trend));
   // grown: it first at full width, the others under it at full width
   const rest = facts.filter((f) => f !== grown);
+  const owner = rest.find((f) => f.press?.on && f.own?.length);
   return (
-    <div className={"k-sfacts" + (grown ? " open" : "")}>
+    <div className={"k-sfacts" + (grown ? " open" : "") + (owner ? " owning" : "")}>
       {grown && <Grown f={grown} onTap={() => tog(grown.key)} />}
       {rest.map((f) => (
         <Shut key={f.key} f={f} onTap={() => tog(f.key)} />
       ))}
+      {owner && <OwnTiles f={owner} />}
     </div>
   );
 }

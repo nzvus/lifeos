@@ -6,6 +6,7 @@
 import { usePartLight } from "./part-light";
 import { useEffect, useRef, useState } from "react";
 import { AboutTile } from "./About";
+import { rowBefore } from "./shut-outside";
 import { Glyph } from "./Glyph";
 import { MisuraNumber } from "./MisuraNumber";
 import { nutrientsL1 } from "./nutrient-rows";
@@ -142,7 +143,13 @@ function SideColumns({ side, rows }: { side: string; rows: ColumnRow[] }) {
         </div>
       </div>
       {/* the tapped kind's text under its section, across it; the text names it (no title) */}
-      {opened?.about && <AboutTile of={opened.about} tone={opened.c} />}
+      {opened?.about && (
+        <AboutTile
+          of={opened.about}
+          tone={opened.c}
+          shut={{ run: () => setAbout(null), keep: rowBefore() }}
+        />
+      )}
     </>
   );
 }

@@ -27,9 +27,13 @@ import {
   type EstimateBefore,
   type FoodValueError,
 } from "@/core/food/edit";
+import { putBack, removeBrand, removePack, type Removed } from "@/core/food/remove";
 import { isValidGtin } from "@/core/food/barcode";
 import { fetchOff } from "@/app/_server/openfoodfacts";
-import type { BarcodeAnswer } from "@/features/library/code-band";
+import { dryRun } from "@/core/db/dry-run";
+import type { OffPrefill } from "@/core/food/off";
+import { readLibrary } from "../../../oggi/elenco/library-data";
+import type { BarcodeAnswer, CodeOffer } from "@/features/library/code-band";
 import { OFF_EXTRAS } from "@/core/food/off";
 import { ownerClock } from "@/app/_server/clock";
 import { logicalDay } from "@/core/engines/time";
@@ -296,6 +300,36 @@ export async function setPack(
 }
 
 /**
+ * The bin of a held marca (Q-463 (M1), PAT-13, MOD-20): it and its confezioni deleted when no
+ * riga and no price names them, else archived; what was done, for the toast's «Annulla».
+ */
+export async function binBrand(
+  productId: string,
+): Promise<Removed | { refused: string }> {
+  const r = await removeBrand(await getDb(), await requireOwner(), productId);
+  if (r === "gone") return { refused: foodWords.brands.gone };
+  revalidatePath("/", "layout");
+  return r;
+}
+
+/** The bin of a held confezione (Q-463 (M1)): the same rule, on it alone. */
+export async function binPack(formatId: string): Promise<Removed | { refused: string }> {
+  const r = await removePack(await getDb(), await requireOwner(), formatId);
+  if (r === "gone") return { refused: foodWords.brands.gone };
+  revalidatePath("/", "layout");
+  return r;
+}
+
+/** «Annulla» on a bin's toast: the rows it marked are as they were (only his, `putBack`). */
+export async function binBack(r: Removed): Promise<void> {
+  const how = r?.how;
+  if ((how !== "deleted" && how !== "archived") || !Array.isArray(r.ids)) return;
+  const ids = r.ids.filter((x): x is string => typeof x === "string").slice(0, 200);
+  await putBack(await getDb(), await requireOwner(), { how, ids });
+  revalidatePath("/", "layout");
+}
+
+/**
  * A kind or micro per 100 of a cibo or marca typed in place (his §224): what was there before
  * (for «Annulla»), or why not in his words. `before` given: it is put back as it was.
  */
@@ -341,35 +375,95 @@ export async function barcodeLookup(code: string): Promise<BarcodeAnswer> {
 
 /**
  * «Aggiungi come marca» (his §226): the product Open Food Facts gives for `code` becomes a marca
- * of this cibo — its label's values, its pack and the code on it (ADR-0060). Null when done.
+ * of this cibo — its label's values, its pack and the code on it (ADR-0060); a field in `keep`
+ * stays the cibo's (Q-464 (P1): a tile tapped in the preview keeps his value).
  */
+async function brandFromCode(
+  db: Awaited<ReturnType<typeof getDb>>,
+  owner: Awaited<ReturnType<typeof requireOwner>>,
+  foodId: string,
+  prefill: OffPrefill,
+  barcode: string,
+  keep: readonly string[],
+) {
+  const brand = (prefill.description || prefill.name).slice(0, 80);
+  const values = Object.fromEntries(
+    SNAPSHOT_FIELDS.flatMap((f) =>
+      prefill[f] && !keep.includes(f) ? [[f, prefill[f]]] : [],
+    ),
+  );
+  const made = await createProduct(db, owner, foodId, brand, values);
+  if (made === "gone") return made;
+  // a marca of that name already there: the code goes on it, its values stay as they are
+  await addBrandFormat(
+    db,
+    owner,
+    foodId,
+    prefill.unit,
+    brand,
+    prefill.packageSize || null,
+    barcode,
+  );
+  return { brand, made };
+}
+
+/**
+ * The box as the code would leave it (Q-464 (P1), his W-163 (10) «una preview di come
+ * apparirebbero tutti i dati cambiati»): the marca made and read in a transaction that is then
+ * rolled back (`dryRun`), so every number is the app's own and nothing is written before
+ * «Conferma».
+ */
+export async function offerFromCode(
+  foodId: string,
+  code: string,
+  keep: string[],
+): Promise<CodeOffer> {
+  const W = foodWords.brands;
+  const off = await fetchOff(code);
+  if (off.status !== "found") return { say: W.codeGone };
+  const owner = await requireOwner();
+  const { clock, weights } = await ownerClock();
+  const today = logicalDay(new Date(), clock);
+  return dryRun(await getDb(), async (tx): Promise<CodeOffer> => {
+    const r = await brandFromCode(tx, owner, foodId, off.prefill, code, keep);
+    if (r === "gone") return { say: W.gone };
+    const lib = await readLibrary(
+      tx,
+      owner,
+      today,
+      clock,
+      weights,
+      true,
+      false,
+      false,
+      "foods",
+      foodId,
+    );
+    const lower = r.brand.toLowerCase();
+    const p = lib.row?.products?.find((x) =>
+      r.made === "taken" ? x.name.toLowerCase() === lower : x.id === r.made.id,
+    );
+    return lib.row && lib.opened && p
+      ? { row: lib.row, view: lib.opened, key: p.key, taken: r.made === "taken" }
+      : { say: W.gone };
+  });
+}
+
+/** «Conferma» on the preview (Q-464 (P1)): written, the fields in `keep` left the cibo's. */
 export async function addBrandFromCode(
   foodId: string,
   code: string,
+  keep: string[] = [],
 ): Promise<{ ok: boolean; say: string }> {
   const W = foodWords.brands;
   const off = await fetchOff(code);
   if (off.status !== "found") return { ok: false, say: W.codeGone };
   const db = await getDb();
   const owner = await requireOwner();
-  const brand = (off.prefill.description || off.prefill.name).slice(0, 80);
-  const values = Object.fromEntries(
-    SNAPSHOT_FIELDS.flatMap((f) => (off.prefill[f] ? [[f, off.prefill[f]]] : [])),
-  );
-  const made = await createProduct(db, owner, foodId, brand, values);
-  if (made === "gone") return { ok: false, say: W.gone };
-  // a marca of that name already there: the code goes on it, its values stay as they are
-  await addBrandFormat(
-    db,
-    owner,
-    foodId,
-    off.prefill.unit,
-    brand,
-    off.prefill.packageSize || null,
-    code,
-  );
+  const r = await brandFromCode(db, owner, foodId, off.prefill, code, keep);
+  if (r === "gone") return { ok: false, say: W.gone };
   revalidatePath("/", "layout");
-  return { ok: true, say: made === "taken" ? W.code.onBrand(brand) : W.code.added };
+  return { ok: true, say: r.made === "taken" ? W.code.onBrand(r.brand) : W.code.added };
 }
 
 /** «In casa»: back to the food's page; a wrong value comes back as `?dispensa=<field>`. */

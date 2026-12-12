@@ -38,8 +38,13 @@ export function MealBox({
   onOpened?: (open: boolean) => void;
   /** Its misure typed in place (PAT-13; a pasto «stima», FD-92): keyed as the cells. */
   save?: (key: string, value: number) => Promise<string | null>;
-  /** Its € tile (Q-237 (a)): tapped, the «Ingredienti» half opens, each filled by its share. */
-  price?: { v: string; w: string; shares?: number[] };
+  /** Its € tile (Q-237 (a)): tapped, each ingrediente's cost opens under it (Q-469 (S)). */
+  price?: {
+    v: string;
+    w: string;
+    shares?: number[];
+    costs?: readonly { label: string; shown: string }[];
+  };
   entry: BoxEntry;
   /** The meal's nutrients, each ingredient a part (`foods`), each macro with its zones. */
   data: NutrientsData;
@@ -69,7 +74,7 @@ export function MealBox({
       // every place picks its misure, with or without its ingredients (his §199)
       misure={{ nutrients: data, byPart: true, ...(save ? { save } : {}) }}
       {...(sources ? { sources } : {})}
-      {...(price ? { price: { ...price, parts: !!ingredients } } : {})}
+      {...(price ? { price } : {})}
       {...(bands ? { bands } : {})}
       {...(onOpened ? { onOpened } : {})}
       {...(facts && facts.length > 0 ? { facts, factsLabel: factsLabel ?? "" } : {})}

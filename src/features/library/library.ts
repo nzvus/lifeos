@@ -167,6 +167,11 @@ export type LibraryRow = {
   disused?: true;
   /** One of his preferiti by use (MOD-20, Q-313 (a)): a star on its row. */
   fav?: true;
+  /**
+   * Archived (Q-465 (D1), MOD-20): under «Disusati» too, the bin in the star's place; its box
+   * opens to «Ripristina» and «Elimina» only — no values read, it is not offered to log.
+   */
+  archived?: true;
   /** Its object, for the verbs of its box's actions row (PAT-101, MOD-20). */
   obj?: { type: string; id: string; verbs: string[]; newHref: string; typeName: string };
   /** A saved pasto: what its box holds when it opens in place (PAT-43), from the page. */

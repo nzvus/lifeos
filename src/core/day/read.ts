@@ -6,6 +6,7 @@
  * Four rounds of queries, each by the ids the one before found: never one
  * query per entry.
  */
+import { notTwinsOf } from "../account/not-twins";
 import { and, getTableColumns, gte, inArray, isNull, lte, sql } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { addDays, logicalDay, type DayClock, type IsoDate } from "../engines/time";
@@ -96,6 +97,7 @@ export async function readClock(
   timing: Timing;
   use: UseRule;
   rack: Rack | null;
+  notTwins: Set<string>;
 }> {
   const [set] = await db
     .select({
@@ -116,6 +118,8 @@ export async function readClock(
     use: useRuleOf(set?.prefs),
     // His gym's dumbbells (Q-361 (a)).
     rack: rackOf(set?.prefs),
+    // The pairs he said are not doppioni (ADR-0060 f): the Elenco's count, no second read.
+    notTwins: notTwinsOf(set?.prefs),
   };
 }
 

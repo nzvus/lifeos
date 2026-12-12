@@ -16,6 +16,7 @@ import {
   MICRO,
   Nutrients,
   PlanBox,
+  Preview,
   type BoxEntry,
   type Fact,
   type PlanMisure,
@@ -25,12 +26,12 @@ import {
   energyStrip,
   brandTint,
   SHUT_ROW,
-  factorsBy,
 } from "@lifeos/kit";
-import { boughtText, OFF_OWN, RS_OWN, STATO_PREFIX } from "@/core/food/states";
-import { statiTiles, type StatiEdit, type StatiOf } from "@/features/box/stati-row";
+import { boughtText, OFF_OWN, STATO_PREFIX } from "@/core/food/states";
 import { planBox, type At } from "@/features/box/plan";
 import { useCodeBand, type BarcodeAnswer } from "./code-band";
+import { useCodePreview } from "./code-preview";
+import { useCiboStati } from "./cibo-stati";
 import type { VerbServer } from "@/features/objects/use-object-verbs";
 import { food as foodWords } from "@/i18n/food";
 import {
@@ -275,58 +276,6 @@ function halves(
       ),
   };
 }
-/**
- * A cibo's stati in its own box (Q-336 (a); W-93: «per i singoli ingredienti la modifica deve
- * avvenire solo nei singoli ingredienti»): one stato at a time lights the micro columns as eaten
- * after it, its factor beside each micro; a hold types the cibo's own, for every pasto using it
- * (a marca's stati are its cibo's).
- */
-function useCiboStati(
-  name: string,
-  st: StatiOf | undefined,
-  save: (stato: string, micro: string, kept: number) => Promise<string | null> | null,
-  edit?: StatiEdit,
-) {
-  const [on, setOn] = useState<readonly string[]>([]);
-  if (!st) return null;
-  const tiles = statiTiles(name, st, on, setOn, true, edit);
-  const key = on[0];
-  const o = st.options.find((x) => x.key === key);
-  // his own for this cibo, marked (underlined) beside the micro
-  const own = Object.fromEntries(
-    (o?.touches ?? []).flatMap((t) => (t.own ? [[t.field, t.kept]] : [])),
-  );
-  const rs = o?.touches.find((t) => t.field === "resistant");
-  const lit =
-    key && o
-      ? {
-          of: "self",
-          self: W.stati.asEaten(
-            name,
-            tiles.options.find((x) => x.key === key)?.label ?? key,
-          ),
-          by: factorsBy(tiles.options, on, own),
-          // the grams it moves (resistant starch: carbs → fibre, kcal), its share of the starch
-          // beside the fibre's kind (Q-337 (a), stato §16)
-          ...(o.moves?.length ? { moves: o.moves } : {}),
-          ...(rs
-            ? {
-                movesNote: W.stati.ofStarch(rs.kept),
-                // held, his own share for this cibo (Q-338 (a)); the micros' way, on the cibo
-                share: {
-                  kept: rs.kept,
-                  ...(rs.own ? { own: true } : {}),
-                  save: (pct: number) => save(key, RS_OWN, pct) ?? Promise.resolve(null),
-                },
-              }
-            : {}),
-          save: (micro: string, kept: number) =>
-            save(key, micro, kept) ?? Promise.resolve(null),
-        }
-      : null;
-  return { ...tiles, columns: true, lit };
-}
-
 /** While the box reads its bars (PAT-71): the kit draws a shimmer of what comes. */
 const waiting = { waiting: true } as const;
 
@@ -398,11 +347,14 @@ export function FoodPlanBox({
   startOpen,
   onRename,
   onRenameBrand,
+  onBin,
   onGroup,
   onStart,
   onOpen,
   stamp,
 }: {
+  /** The bin of a held marca or confezione, by its id; its name for the toast (Q-463 (M1)). */
+  onBin?: (which: "brand" | "pack", id: string, name: string) => void;
   /** Its box read when it opens (W-10): nutrients, «Usato in», doubts, each marca's. */
   onOpen?: () => Promise<FoodView | null>;
   /** The page's render: a save refreshes the page, and an open box reads itself again. */
@@ -414,7 +366,7 @@ export function FoodPlanBox({
   /** A long press on a marca's tile renames it (his §311): by its id; a refusal, or null. */
   onRenameBrand?: (id: string, name: string) => Promise<string | null>;
   /** The barcode band's lookup and «Aggiungi come marca» (his §226). */
-  onCode?: Pick<NonNullable<VerbServer["brand"]>, "lookup" | "fromCode">;
+  onCode?: Pick<NonNullable<VerbServer["brand"]>, "lookup" | "fromCode" | "offer">;
   /** A kind or micro per 100 typed in place, on the cibo or the marca (his §224). */
   onEstimate?: (
     itemId: string,
@@ -424,7 +376,15 @@ export function FoodPlanBox({
   /** How the cibo is bought, set on it (W-141 M2). */
   onStart?: (foodId: string, start: string) => Promise<string | null>;
   /** A marca's packs in place (his §221). */
-  onPack?: Pick<NonNullable<VerbServer["brand"]>, "addPack" | "setPack">;
+  onPack?: Pick<NonNullable<VerbServer["brand"]>, "addPack"> & {
+    /** `before`: the grams it had, for the toast's «Annulla». */
+    setPack: (
+      formatId: string,
+      size: number,
+      unit: "g" | "ml",
+      before: number,
+    ) => Promise<string | null>;
+  };
   /** A pack's price in € typed in place, «Salvato · Annulla» said (his Q-52 (a)). */
   onPackPrice?: (formatId: string, euros: number) => Promise<string | null>;
   actions: PlanAction[];
@@ -451,9 +411,12 @@ export function FoodPlanBox({
   /** The head's number for a set of values per 100 (the list's sort). */
   value: (values: Record<string, number>) => string | null;
 }) {
-  const ps = r.products ?? [];
+  // a barcode's preview (Q-464 (P1)): the box as the code would leave it, nothing written
+  const cp = useCodePreview(r, onCode?.offer);
+  const ps = cp.products;
   // read on open (W-10); meanwhile its values, packs and group, a shimmer where the bars go
-  const [view, setView] = useState<FoodView | null>(null);
+  const [read, setView] = useState<FoodView | null>(null);
+  const view = cp.view(read);
   const [open, setOpen] = useState(false);
   // once per open and per page render (a save refreshes the page): a late answer dropped
   useEffect(() => {
@@ -470,11 +433,12 @@ export function FoodPlanBox({
     ...(r.foodId ? { foodId: r.foodId } : {}),
     lookup: onCode?.lookup ?? noLookup,
     make: {
-      label: foodWords.brands.code.add,
+      label: cp.preview ? foodWords.brands.code.confirm : foodWords.brands.code.add,
       run: (c) =>
         onCode && r.foodId
-          ? onCode.fromCode(r.foodId, c)
+          ? onCode.fromCode(r.foodId, c, cp.keep).then((x) => (x.ok && cp.leave(), x))
           : Promise.resolve({ ok: false, say: "" }),
+      ...(cp.preview ? { preview: cp.preview } : {}),
     },
   });
   const { reset } = code;
@@ -482,6 +446,7 @@ export function FoodPlanBox({
     (o: boolean) => {
       setOpen(o);
       if (!o) reset();
+      if (!o) cp.leave();
     },
     [reset],
   );
@@ -525,14 +490,21 @@ export function FoodPlanBox({
           ...(onGroup && r.foodId ? { save: (g: string) => onGroup(r.foodId!, g) } : {}),
         }
       : undefined;
-  const order = ps.map((p) => p.key).sort();
+  // each marca keeps its colour while a preview adds one: the new one's last (Q-464)
+  const order = [
+    ...(r.products ?? []).map((p) => p.key).sort(),
+    ...ps.filter((p) => cp.isNew(p.key)).map((p) => p.key),
+  ];
   const variant = (p: Product) => {
+    // a marca not written yet (a barcode's preview, Q-464 (P1)): no key of it writes
+    const pid = cp.isNew(p.key) ? undefined : p.id;
     const shown =
       view?.products[p.key] ??
       (own ? { ...own, ...(r.score ? { score: r.score } : {}) } : undefined);
     return {
       key: p.key,
       label: p.name,
+      ...(cp.isNew(p.key) ? { planned: true as const } : {}),
       tint: brandTint(order.indexOf(p.key)),
       // said once (Q-436 (a)): not where a confezione of it is priced
       ...(brandSaysPerKg(p) ? { meta: F.num(p.perKg!, "€") + "/kg" } : {}),
@@ -545,9 +517,10 @@ export function FoodPlanBox({
             },
           }
         : {}),
-      ...(onRenameBrand && p.id
-        ? { onRename: (name: string) => onRenameBrand(p.id!, name) }
+      ...(onRenameBrand && pid
+        ? { onRename: (name: string) => onRenameBrand(pid!, name) }
         : {}),
+      ...(onBin && pid ? { onRemove: () => onBin("brand", pid!, p.name) } : {}),
       head: {
         ...(value(p.values) === null ? {} : { value: value(p.values)! }),
         ...(shown ? { strip: energyStrip(shown.data) } : {}),
@@ -556,14 +529,14 @@ export function FoodPlanBox({
       // a marca's own, by slot key, through the one door (PAT-108, Q-75 (a))
       ...planBox("product", {
         misure: shown
-          ? { slot: "nutrients", ...misure(shown, saver("product", p.id)) }
+          ? { slot: "nutrients", ...misure(shown, saver("product", pid)) }
           : waiting,
         // its own usual first; typed, it sets his own on the cibo (PAT-107)
         facts: bySlot([
           ...usualFacts(p.usual, unit, saver("food", r.foodId)),
           ...marked(
             // the confezioni and the price are the row under the marca now (W-40 zone 1)
-            facts(p.values, null, saver("product", p.id), undefined, groupFact).filter(
+            facts(p.values, null, saver("product", pid), undefined, groupFact).filter(
               (f) => f.key !== "price",
             ),
             own?.doubts,
@@ -573,12 +546,13 @@ export function FoodPlanBox({
       // its confezioni, one level down: each its size and its price (W-40 zone 1, Q-153 (a))
       children: {
         items: (p.packs ?? []).map((k) => ({
+          ...(cp.isNewPack(k.id) ? { planned: true as const } : {}),
           key: k.id,
           label: k.name,
           tint: brandTint(order.indexOf(p.key), "confezione"),
           ...(k.code ? { code: k.code } : {}),
           // held, its price in € (his Q-52 (a)); a pack needs its size first
-          ...(onPackPrice && k.size !== null
+          ...(onPackPrice && k.size !== null && !cp.isNewPack(k.id)
             ? {
                 edit: {
                   value: k.cents ? k.cents / 100 : 0,
@@ -591,13 +565,26 @@ export function FoodPlanBox({
               }
             : {}),
           ...(k.cents ? { meta: F.num(k.cents / 100, "€") } : {}),
+          // held: its grams typed in its place, its bin (Q-463 (M1))
+          ...(onPack && k.size !== null && !cp.isNewPack(k.id)
+            ? {
+                size: {
+                  value: k.size,
+                  label: W.facts.packSize,
+                  save: (n: number) => onPack.setPack(k.id, n, unit, k.size!),
+                },
+              }
+            : {}),
+          ...(onBin && !cp.isNewPack(k.id)
+            ? { onRemove: () => onBin("pack", k.id, k.name) }
+            : {}),
         })),
-        ...(onPack && p.id
+        ...(onPack && pid
           ? {
               onAdd: (name: string) => {
                 const n = Number(name.replace(",", ".").replace(/[^0-9.]/g, ""));
                 return n > 0
-                  ? onPack.addPack(p.id!, n, unit)
+                  ? onPack.addPack(pid!, n, unit)
                   : Promise.resolve(W.facts.packNeedsSize);
               },
             }
@@ -614,7 +601,10 @@ export function FoodPlanBox({
               [
                 k.id,
                 {
-                  misure: misure(base, packSaver(k.id, p.values, p.id)),
+                  misure: misure(
+                    base,
+                    cp.isNewPack(k.id) ? undefined : packSaver(k.id, p.values, pid),
+                  ),
                   ...(x
                     ? {
                         head: {
@@ -635,13 +625,13 @@ export function FoodPlanBox({
               shown,
               own?.usedIn,
               unit,
-              onEstimate && p.id ? (f, n) => onEstimate(p.id!, f, n) : undefined,
+              onEstimate && pid ? (f, n) => onEstimate(pid!, f, n) : undefined,
             ),
           }
         : {}),
     };
   };
-  const picked = pickProduct(ps)?.key;
+  const picked = cp.picked ?? pickProduct(ps)?.key;
   // a misura's field typed with a confezione picked: its own label, removed where it equals
   // the marca's (Q-194 (a))
   function packSaver(
@@ -675,96 +665,100 @@ export function FoodPlanBox({
     return f && onEstimate && id ? onEstimate(id, f, n) : null;
   }
   return (
-    <PlanBox
-      {...SHUT_ROW}
-      {...(stati ? { stati } : {})}
-      {...(startOpen ? { startOpen } : {})}
-      {...(onRename ? { onRename } : {})}
-      // shut, the pasto's strip per 100 g: the macros split by kind (his §236)
-      entry={{
-        ...entry,
-        ...(value(r.values) === null ? {} : { value: value(r.values)! }),
-        strip: r.food.strip,
-      }}
-      actions={actions}
-      // its € tile (Q-237 (a)): what his usual amount costs, its marca and confezione lit on tap
-      {...(cents && r.usual
-        ? {
-            price: {
-              v: "≈ " + F.num(Math.round((r.usual.value * cents) / 100) / 100, "€"),
-              w: F.num(r.usual.value, unit),
-            },
-          }
-        : {})}
-      // everything by slot key, through the one door (PAT-108, Q-75 (a))
-      {...planBox("food", {
-        misure: own
-          ? { slot: "nutrients", ...misure(own, saver("food", r.foodId)) }
-          : waiting,
-        facts: bySlot([
-          ...usualFacts(r.usual, unit, saver("food", r.foodId)),
-          ...marked(
-            facts(
-              r.values,
-              cents !== undefined ? cents / 10 : null,
-              saver("food", r.foodId),
-              ps.flatMap((p) => p.packs ?? []),
-              groupFact,
+    <Preview marks={cp.marks} onToggle={cp.toggle}>
+      <PlanBox
+        {...SHUT_ROW}
+        {...(stati ? { stati } : {})}
+        {...(startOpen ? { startOpen } : {})}
+        {...(onRename ? { onRename } : {})}
+        // shut, the pasto's strip per 100 g: the macros split by kind (his §236)
+        entry={{
+          ...entry,
+          ...(value(r.values) === null ? {} : { value: value(r.values)! }),
+          strip: r.food.strip,
+        }}
+        actions={actions}
+        // its € tile (Q-237 (a)): what his usual amount costs, its marca and confezione lit on tap
+        {...(cents && r.usual
+          ? {
+              price: {
+                v: "≈ " + F.num(Math.round((r.usual.value * cents) / 100) / 100, "€"),
+                w: F.num(r.usual.value, unit),
+              },
+            }
+          : {})}
+        // everything by slot key, through the one door (PAT-108, Q-75 (a))
+        {...planBox("food", {
+          misure: own
+            ? { slot: "nutrients", ...misure(own, saver("food", r.foodId)) }
+            : waiting,
+          facts: bySlot([
+            ...usualFacts(r.usual, unit, saver("food", r.foodId)),
+            ...marked(
+              facts(
+                r.values,
+                cents !== undefined ? cents / 10 : null,
+                saver("food", r.foodId),
+                ps.flatMap((p) => p.packs ?? []),
+                groupFact,
+              ),
+              own?.doubts,
             ),
-            own?.doubts,
-          ),
-        ]),
-        // what does not sit together (FD-08), then its barcode band, under its values (his §226)
-        bands: [
-          ...(own?.doubts?.length
-            ? [
-                {
-                  slot: "doubts",
-                  key: "doubts",
-                  note: {
-                    title: W.doubt.title,
-                    text: own.doubts.map(doubtWords).join(" · "),
-                    doubt: true,
+          ]),
+          // what does not sit together (FD-08), then its barcode band, under its values (his §226)
+          bands: [
+            ...(own?.doubts?.length
+              ? [
+                  {
+                    slot: "doubts",
+                    key: "doubts",
+                    note: {
+                      title: W.doubt.title,
+                      text: own.doubts.map(doubtWords).join(" · "),
+                      doubt: true,
+                    },
                   },
-                },
-              ]
-            : []),
-          ...(onCode && r.foodId
-            ? [{ slot: "code", key: "code", barcode: code.band }]
-            : []),
-        ],
-      })}
-      factsLabel={W.facts.row}
-      onOpened={onOpened}
-      {...(own
-        ? {
-            halves: halves(
-              own,
-              own.usedIn,
-              unit,
-              onEstimate && r.foodId ? (f, n) => onEstimate(r.foodId!, f, n) : undefined,
-            ),
-          }
-        : {})}
-      {...(sources ? { sources } : {})}
-      variantsLabel={foodWords.brands.title}
-      variantWords={{
-        add: foodWords.brands.add,
-        name: foodWords.brands.newName,
-        rename: foodWords.brands.rename,
-      }}
-      {...(onAddBrand && r.foodId
-        ? {
-            onAddVariant: (name: string) =>
-              onAddBrand(r.foodId!, name, pickProduct(ps)?.id ?? null),
-          }
-        : {})}
-      {...(ps.length > 0
-        ? {
-            variants: ps.map(variant),
-            ...(picked ? { picked } : {}),
-          }
-        : {})}
-    />
+                ]
+              : []),
+            ...(onCode && r.foodId
+              ? [{ slot: "code", key: "code", barcode: code.band }]
+              : []),
+          ],
+        })}
+        factsLabel={W.facts.row}
+        onOpened={onOpened}
+        {...(own
+          ? {
+              halves: halves(
+                own,
+                own.usedIn,
+                unit,
+                onEstimate && r.foodId
+                  ? (f, n) => onEstimate(r.foodId!, f, n)
+                  : undefined,
+              ),
+            }
+          : {})}
+        {...(sources ? { sources } : {})}
+        variantsLabel={foodWords.brands.title}
+        variantWords={{
+          add: foodWords.brands.add,
+          name: foodWords.brands.newName,
+          rename: foodWords.brands.rename,
+        }}
+        {...(onAddBrand && r.foodId
+          ? {
+              onAddVariant: (name: string) =>
+                onAddBrand(r.foodId!, name, pickProduct(ps)?.id ?? null),
+            }
+          : {})}
+        {...(ps.length > 0
+          ? {
+              variants: ps.map(variant),
+              ...(picked ? { picked } : {}),
+            }
+          : {})}
+      />
+    </Preview>
   );
 }

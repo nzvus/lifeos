@@ -289,6 +289,35 @@ describe("Small facts and the weather tile (VIS-70, VIS-75; W-47 round 6, faults
     ).not.toContain("k-sfact-split");
   });
 
+  it("PAT-13 «an open piece», Q-469 (S): the € tile on, its parts named under it, the dearest first, one frame", () => {
+    const price = (on: boolean): SmallFactData => ({
+      key: "price",
+      draw: { kind: "none" },
+      v: "≈ 1,70 €",
+      w: "",
+      parts: [15, 127, 0],
+      own: [
+        { label: "Carote", shown: "0,15 €" },
+        { label: "Macinato", shown: "1,27 €" },
+        { label: "Sale", shown: "—" },
+      ],
+      press: { on, set: () => {} },
+    });
+    const on = renderToStaticMarkup(<SmallFacts facts={[price(true)]} />);
+    expect(on).toContain('class="k-sfacts owning"');
+    expect(on.indexOf("k-sfactown")).toBeGreaterThan(on.indexOf('class="k-sfact on"'));
+    // the dearest first, filled whole; the others against it; one with no price last, unfilled
+    expect(on.indexOf("Macinato")).toBeLessThan(on.indexOf("Carote"));
+    expect(on.indexOf("Carote")).toBeLessThan(on.indexOf("Sale"));
+    expect(on).toContain("var(--price-fill) 100.0%");
+    expect(on).toContain("var(--price-fill) 11.8%");
+    expect(on).toContain("var(--price-fill) 0.0%");
+    // off: the tile alone
+    const off = renderToStaticMarkup(<SmallFacts facts={[price(false)]} />);
+    expect(off).not.toContain("k-sfactown");
+    expect(off).not.toContain("owning");
+  });
+
   it("the sun lives in the weather tile, on its arc; with its levels a tile that opens", () => {
     const noon = renderToStaticMarkup(
       <WeatherTile temp="7°" word="Quasi sereno" now={null} />,

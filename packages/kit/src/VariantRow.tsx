@@ -7,15 +7,20 @@
  * itself: Enter (or leaving it) makes the new one, Esc puts the «+» back; a refusal is written
  * under the row. A tile held (his §311: «si deve poter cambiare qualsiasi tile che apporta un
  * dato», «come per i titoli», PAT-13) is a field with its name where it was: Enter or leaving
- * renames it through `onRename`, Esc puts it back; a tap still picks. The kit knows no type
- * (PAT-81): words and callbacks come from the caller.
+ * renames it through `onRename`, Esc puts it back; a tap still picks. Held, a tile that can go
+ * has its bin beside its field, the two in one frame of its colour (Q-463 (M1), Q-461 (A); his
+ * W-163 «Non si possono eliminare singole marche o singole porzioni»): a marca's name and its
+ * bin; a confezione's grams typed in its place, its price as it is, its bin. The kit knows no
+ * type (PAT-81): words and callbacks come from the caller.
  */
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useFieldSave } from "./field-save";
+import { F } from "./format";
 import { useHold } from "./hold";
 import { useNaming } from "./ListHead";
 import { Glyph } from "./Glyph";
 import { MisuraNumber } from "./MisuraNumber";
+import { WORDS } from "./words";
 
 export type VariantTile = {
   key: string;
@@ -47,7 +52,112 @@ export type VariantTile = {
   };
   /** Its barcode (a confezione's, FD-03): the box's band shows it when this one is picked. */
   code?: string;
+  /**
+   * Held, its bin stands beside its field (Q-463 (M1)): the caller deletes or archives it and
+   * says so, with its «Annulla».
+   */
+  onRemove?: () => void;
+  /**
+   * Held, a tile with its own number's tile (`edit.own`) has this number typed in place of its
+   * name (a confezione's grams, Q-463 (M1)).
+   */
+  size?: { value: number; label: string; save: (n: number) => Promise<string | null> };
+  /** Drawn held for a photo (the gallery): it never takes the focus, so the page stays put. */
+  held?: boolean;
+  /** Not written yet (a barcode's preview, Q-464 (P1)): the «previsto» shape, VIS-22. */
+  planned?: true;
 };
+
+type TileOwn = "key" | "label" | "meta" | "onRename" | "onRemove" | "tint" | "planned";
+/** A thing's own tile out of a larger variant (a box's marca): only what the row draws. */
+export const variantTile = (x: Pick<VariantTile, TileOwn>): VariantTile => ({
+  key: x.key,
+  label: x.label,
+  ...(x.meta ? { meta: x.meta } : {}),
+  ...(x.onRename ? { onRename: x.onRename } : {}),
+  ...(x.onRemove ? { onRemove: x.onRemove } : {}),
+  ...(x.tint ? { tint: x.tint } : {}),
+  ...(x.planned ? { planned: x.planned } : {}),
+});
+
+/**
+ * A held tile's field and its bin as one thing (Q-461 (A) «Cornice»): one frame in the tile's
+ * colour; in a sideways row it comes into view whole (the bin is its last key).
+ */
+function Held({
+  tint,
+  still,
+  children,
+}: {
+  tint: string | undefined;
+  still: boolean;
+  children: ReactNode;
+}) {
+  const box = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!still) box.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [still]);
+  return (
+    <span
+      ref={box}
+      className="k-held"
+      role="group"
+      {...(tint ? { style: { "--kin": tint } as CSSProperties } : {})}
+    >
+      {children}
+    </span>
+  );
+}
+
+/** The bin of a held tile: the field keeps the focus under the finger (leaving it would save). */
+function Bin({ label, onRemove }: { label: string; onRemove: () => void }) {
+  return (
+    <button
+      type="button"
+      className="k-chip k-hchip k-binkey"
+      aria-label={WORDS.verbs.delete + " " + label}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={onRemove}
+    >
+      <Glyph of={{ ui: "delete" }} decorative />
+    </button>
+  );
+}
+
+/** A held tile's own number typed where its name was (a confezione's grams). */
+function SizeField({
+  size,
+  still,
+  close,
+}: {
+  size: NonNullable<VariantTile["size"]>;
+  still: boolean;
+  close: () => void;
+}) {
+  const opened = F.input(size.value, 0);
+  const field = useFieldSave({
+    value: size.value,
+    opened,
+    parse: (raw) => {
+      const n = Number(raw.trim().replace(",", "."));
+      return Number.isFinite(n) && n > 0 ? { ok: n } : { refused: WORDS.form.number };
+    },
+    save: size.save,
+    close,
+  });
+  return (
+    <input
+      className="k-kinnew k-variantname"
+      type="text"
+      inputMode="decimal"
+      defaultValue={opened}
+      aria-label={size.label}
+      onFocus={(e) => e.currentTarget.select()}
+      {...field}
+      autoFocus={!still}
+    />
+  );
+}
 
 /** One variant's tile: a tap picks it, a hold renames it (`HoldHead`'s way, his §241 (e)). */
 export function VariantChip({
@@ -61,9 +171,22 @@ export function VariantChip({
   onPick: () => void;
   renameLabel?: string;
 }) {
-  const [editing, setEditing] = useState(false);
-  const { holding, handlers } = useHold(
-    v.onRename || v.edit ? () => setEditing(true) : undefined,
+  const still = !!v.held;
+  const [editing, setEditing] = useState(still);
+  // a tile with its number's own tile is held for its size or its bin; the others for any of theirs
+  const holds = v.edit?.own ? v.size || v.onRemove : v.onRename || v.edit || v.onRemove;
+  const { holding, handlers } = useHold(holds ? () => setEditing(true) : undefined);
+  const tint = v.tint ? { style: { "--kin": v.tint } as CSSProperties } : {};
+  // its price tapped while it is held: the frame shuts and the price's own field opens
+  const [pricing, setPricing] = useState(false);
+  const bin = v.onRemove && (
+    <Bin
+      label={v.label}
+      onRemove={() => {
+        setEditing(false);
+        v.onRemove!();
+      }}
+    />
   );
   const field = useFieldSave({
     value: v.label,
@@ -72,15 +195,50 @@ export function VariantChip({
     save: v.onRename ?? (() => Promise.resolve(null)),
     close: () => setEditing(false),
   });
+  if (v.edit?.own && editing)
+    return (
+      <Held tint={v.tint} still={still}>
+        {v.size ? (
+          <SizeField size={v.size} still={still} close={() => setEditing(false)} />
+        ) : (
+          <button
+            type="button"
+            className="k-chip k-hchip k-kin k-variant paired"
+            onClick={() => setEditing(false)}
+          >
+            <span className="k-kinname">{v.label}</span>
+          </button>
+        )}
+        <button
+          type="button"
+          className={"k-chip k-hchip k-kin k-variantprice k-editable" + (on ? " on" : "")}
+          aria-label={v.edit.label}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            setEditing(false);
+            setPricing(true);
+          }}
+        >
+          {v.meta ?? v.edit.own.none}
+        </button>
+        {bin}
+      </Held>
+    );
   if (v.edit?.own)
     return (
       <>
         <button
           type="button"
-          className={"k-chip k-hchip k-kin k-variant paired" + (on ? " on" : "")}
+          className={
+            "k-chip k-hchip k-kin k-variant paired" +
+            (on ? " on" : "") +
+            (holds ? " k-hold" : "") +
+            (holding ? " holding" : "")
+          }
           aria-pressed={on}
           onClick={onPick}
-          {...(v.tint ? { style: { "--kin": v.tint } as CSSProperties } : {})}
+          {...tint}
+          {...handlers}
         >
           <span className="k-kinname">{v.label}</span>
         </button>
@@ -95,6 +253,7 @@ export function VariantChip({
             {...(v.edit.digits !== undefined ? { digits: v.edit.digits } : {})}
             shown={v.meta ?? v.edit.own.none}
             tap
+            {...(pricing ? { open: true, onDone: () => setPricing(false) } : {})}
           />
         </span>
       </>
@@ -103,8 +262,8 @@ export function VariantChip({
     return (
       <MisuraNumber {...v.edit} shown={null} open onDone={() => setEditing(false)} />
     );
-  if (editing)
-    return (
+  if (editing) {
+    const name = v.onRename ? (
       <input
         className="k-kinnew k-variantname"
         type="text"
@@ -112,15 +271,34 @@ export function VariantChip({
         aria-label={renameLabel ?? v.label}
         onFocus={(e) => e.currentTarget.select()}
         {...field}
+        autoFocus={!still}
       />
+    ) : (
+      <button
+        type="button"
+        className="k-chip k-hchip k-kin k-variant"
+        onClick={() => setEditing(false)}
+      >
+        <span className="k-kinname">{v.label}</span>
+      </button>
     );
+    return bin ? (
+      <Held tint={v.tint} still={still}>
+        {name}
+        {bin}
+      </Held>
+    ) : (
+      name
+    );
+  }
   return (
     <button
       type="button"
       className={
         "k-chip k-hchip k-kin k-variant" +
         (on ? " on" : "") +
-        (v.onRename || v.edit ? " k-hold" : "") +
+        (v.planned ? " planned" : "") +
+        (holds ? " k-hold" : "") +
         (holding ? " holding" : "")
       }
       aria-pressed={on}

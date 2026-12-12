@@ -8,21 +8,30 @@
  */
 import { createContext, useContext, type ReactNode } from "react";
 import { InfoTile } from "./InfoTile";
+import type { Shut } from "./shut-outside";
 import { WORDS } from "./words";
+import { Terms, type Term } from "./terms";
 
 /** `how`: where it is judged, the «?» at the tile's right end (W-116, InfoTile `why`). */
 export type AboutText = { what: string; touches: string; source?: string; how?: string };
 
+const NO_TERMS: Readonly<Record<string, Term>> = {};
 const Words = createContext<Readonly<Record<string, AboutText>>>({});
 
 export function AboutWords({
   words,
+  terms = NO_TERMS,
   children,
 }: {
   words: Readonly<Record<string, AboutText>>;
+  terms?: Readonly<Record<string, Term>>;
   children: ReactNode;
 }) {
-  return <Words.Provider value={words}>{children}</Words.Provider>;
+  return (
+    <Words.Provider value={words}>
+      <Terms.Provider value={terms}>{children}</Terms.Provider>
+    </Words.Provider>
+  );
 }
 
 /** The text of `<family>:<key>`, if the app gave one. */
@@ -36,7 +45,10 @@ export function AboutTile({
   of,
   title,
   tone,
+  shut,
 }: {
+  /** A tap outside it shuts it (Q-472 (b)): the caller's state, and the row its key stands in. */
+  shut?: Shut;
   of: string;
   /** None when the text names it already («Vitamina C: …»). */
   title?: string;
@@ -50,6 +62,7 @@ export function AboutTile({
       {...(title ? { title } : {})}
       text={a.what + " " + WORDS.touches + ": " + a.touches}
       explain={{ ...(tone ? { tone } : {}), ...(a.source ? { source: a.source } : {}) }}
+      {...(shut ? { shut } : {})}
       // every info tile ends with its «?» (W-116; W-41's look): to where it is judged
       {...(a.how
         ? { why: { href: a.how, label: WORDS.how + ": " + (title ?? of) } }

@@ -62,11 +62,16 @@ export async function measureEdits() {
         .join(".")}` + ` «${text(tile) || text(e)}»`;
     e.scrollIntoView({ block: "center" });
     await wait(60);
+    // its place, taken before the tap: a tapped key may be replaced by its choices (R5)
+    const spot = e.closest("section[id], [id]") ?? box;
     const before = {
       box: box.getBoundingClientRect().height,
       row: row.getBoundingClientRect().height,
       left: row.scrollLeft,
       y: scrollY,
+      // where its place sits on screen: a scroll that keeps it there is the browser holding the
+      // view while something far away changes (a «cos'è» above shut, Q-472 (b)), not a move
+      at: spot.getBoundingClientRect().top,
       words: words(row),
     };
     if (hold)
@@ -93,7 +98,9 @@ export async function measureEdits() {
       Math.abs(row.scrollLeft - before.left) > 1
     )
       said.push("row scrolls");
-    if (Math.abs(scrollY - before.y) > 1) said.push(`page ${d(before.y, scrollY)} px`);
+    const at = spot.getBoundingClientRect().top;
+    if (Math.abs(scrollY - before.y) > 1 && Math.abs(at - before.at) > 1)
+      said.push(`page ${d(before.y, scrollY)} px`);
     if (row.isConnected) {
       const added = [...words(row)].filter((w) => !before.words.has(w)).slice(0, 3);
       if (added.length) said.push("word «" + added.join(" ") + "»");

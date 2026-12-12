@@ -11,7 +11,6 @@ import { catalogType, kindRegistry } from "@/core/kinds";
 import { RememberArea } from "@/features/library/RememberArea";
 import { ShelfList } from "@/features/library/ShelfList";
 import { RoutinePlanBox } from "@/features/library/routine-box";
-import { readNotTwins } from "@/core/account/not-twins";
 import { disusedTraining, readExercises, readRoutines } from "@/core/training";
 import { common } from "@/i18n/common";
 import { disusedIds, markedBy, preferredIds, thingMark } from "@/core/catalog/disused";
@@ -98,18 +97,17 @@ export async function AreaShelves({
   const shelf: Shelf = (shelves.find((s) => s.key === vista) ?? shelves[0]!).key;
   const owner = await requireOwner();
   const db = await getDb();
-  const { clock, weights, use, rack } = await ownerClock();
+  const { clock, weights, use, rack, notTwins } = await ownerClock();
   const today = logicalDay(new Date(), clock);
   const href = (k: Shelf) =>
     AREA_HREF[area] + "/elenco" + (k === shelves[0]!.key ? "" : "?vista=" + k);
   const twins =
     area === "corpo" && shelf === "esercizi"
-      ? exerciseTwins(await readExercises(db, owner), await readNotTwins(db, owner))
-          .length
+      ? exerciseTwins(await readExercises(db, owner), notTwins).length
       : area === "cibo" && (shelf === "cibi" || shelf === "pasti")
         ? await (async () => {
             const foods = await readFoodChoices(db, owner, today);
-            return twinPairs(foods, await readNotTwins(db, owner)).length;
+            return twinPairs(foods, notTwins).length;
           })()
         : 0;
   let body: React.ReactNode;

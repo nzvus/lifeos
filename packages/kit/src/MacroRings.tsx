@@ -107,6 +107,7 @@ export type RingEditor = {
  */
 function Square({
   className,
+  field,
   style,
   aria,
   pressed,
@@ -117,6 +118,8 @@ function Square({
   num,
 }: {
   className: string;
+  /** The macro it shows, for a preview's marks (`Preview`). */
+  field: string;
   style: CSSProperties;
   aria: string;
   pressed?: boolean | undefined;
@@ -137,6 +140,7 @@ function Square({
         style={style}
         role="group"
         aria-label={aria}
+        data-f={field}
       >
         {art}
         <MisuraNumber
@@ -152,7 +156,7 @@ function Square({
     );
   if (!onClick && !editor && !limitEditor)
     return (
-      <div className={className} style={style}>
+      <div className={className} style={style} data-f={field}>
         {art}
         {num}
       </div>
@@ -166,6 +170,7 @@ function Square({
         b.onPointerDown?.(e);
       }}
       style={style}
+      data-f={field}
     >
       {art}
       {num}
@@ -240,6 +245,7 @@ export function MacroRings({
           >
             <Square
               className={"k-ring-sq" + (r.reached ? " ok" : "")}
+              field={r.key}
               style={{ height: cell, "--band": r.tone, "--mc": r.color } as CSSProperties}
               aria={aria}
               pressed={onPick ? picked === r.key : undefined}

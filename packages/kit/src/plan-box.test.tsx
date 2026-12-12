@@ -548,7 +548,10 @@ describe("FactRow: a field's drawing behind its tile (his W-125 A)", () => {
     expect(html).toContain('class="k-fact drawn fam-food quiet"');
     expect(html).toMatch(/<span class="k-factart" aria-hidden="true"><span[^>]*k-glyph/);
     // a plain fact stays plain
-    expect(html).toContain('<span class="k-fact"><span class="k-factlabel">NOVA');
+    // (its field said for a preview's marks, Q-464)
+    expect(html).toContain(
+      '<span data-f="nova" class="k-fact"><span class="k-factlabel">NOVA',
+    );
   });
 });
 

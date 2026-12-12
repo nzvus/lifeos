@@ -43,11 +43,11 @@
    Seen 11 Dec (`LIFEOS/review/2026-12-11/stati-2/build/`): the tile on his ragù's Carote, the tap
    saved and put back; his export before and after, cibo by cibo. The two measure findings on that
    photo (a `.k-stato` 28 px against the gallery's 32, an empty band of 40 px) are on main too.
-5c. [ ] His old righe of ragù and porridge «Lessato» → «In umido» (Q-451 (a), FD-96): migration
+5c. [x] His old righe of ragù and porridge «Lessato» → «In umido» (Q-451 (a), FD-96): migration
    0016 written and tried on his export 11 Dec (branch `stati-2-umido-preview`; test
    `data-repair-umido.test.ts`). **Run 11 Dec** on his «migrate v2», after #519 was live
    (production at aa9f22a1): run 48823118733, the dump first (`pre-migration-backup-v2-48823118733`,
-   761 KB, 90 days). Open until the 39 righe are counted as `stato.inUmido` on a new export.
+   761 KB, 90 days). **Seen 11 Dec** on his export of 16:34 UTC: 39 righe `stato.inUmido`, 0 left, 3 presets.
 5b. [x] (**11 Dec:** the looks built with their rounds; the three pairs built, `states.test.ts`; M8 → Q-459, M4 → Q-460 — closed by his two answers.) The build of the round's looks (task 4) after his word: «nessun dato» (M1, Q-450 (a)'s
    other half), the start shown and locked, the yield, a pasto's cooked weight; the pairs Bognár
    has and the app does not offer (uova lessate, patate al vapore, carne al vapore); M4 asked then.

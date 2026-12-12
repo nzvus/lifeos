@@ -6321,6 +6321,65 @@ html {
   box-shadow: none;
   outline: 0;
 }
+/* A tile at rest says what a touch does (PAT-13; Q-462 (A) «Angoli», his «yc» 11 Dec; his W-149:
+   «va capito al volo cosa fanno se le tocco, cioè va intuito anche solo al vederle»). The corner
+   is one language, in the tile's own colour: top right a tap changes this value (`.k-editable`,
+   above); bottom right a tap opens a piece under it; top left a hold does more. A pick has no
+   mark, an action is its icon, the box's halves are tabs. A row where every tile opens carries
+   the mark once, on its first tile. Not marked: a stato's hold (W-167), a box's title, a number
+   in a line (`.k-misnum`, its dashed line), the «cos'è» pieces (W-150, W-131), the
+   views' dots (no tile to carry a corner; the dots are VIS-70's own mark), the live gym's
+   steppers and the dock's chips (not counted yet: their own studies). */
+:is(
+  .k-statorow.lens > .k-stato:first-child,
+  .k-msky-bars,
+  .k-voto-shut,
+  button.k-bartile,
+  button.k-sfact,
+  .k-liveserie div.col:first-of-type > .bar,
+  .k-livekeys3 > button:first-child,
+  .k-chead > .k-chead-line:first-of-type,
+  .k-opens
+)::after,
+.k-hold:not(.k-head, .k-stato, .k-misnum, .k-steptap, .k-dockchip, .holding)::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  width: 9px;
+  height: 9px;
+  background: var(--fam, var(--kin, currentColor));
+  pointer-events: none;
+}
+:is(
+  .k-statorow.lens > .k-stato:first-child,
+  .k-msky-bars,
+  .k-voto-shut,
+  button.k-bartile,
+  button.k-sfact,
+  .k-liveserie div.col:first-of-type > .bar,
+  .k-livekeys3 > button:first-child,
+  .k-chead > .k-chead-line:first-of-type,
+  .k-opens
+)::after {
+  right: 0;
+  bottom: 0;
+  border-bottom-right-radius: inherit;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+.k-hold:not(.k-head, .k-stato, .k-misnum, .k-steptap, .k-dockchip, .holding)::after {
+  top: 0;
+  left: 0;
+  border-top-left-radius: inherit;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+/* a marca's and a confezione's tile: the mark in the marca's own tint */
+.k-variant.k-hold:not(.holding)::after {
+  background: var(--kin, var(--fam, currentColor));
+}
+/* the pieces with no place of their own to hang the corner on */
+:is(.k-msky-bars, .k-voto-shut, .k-livekeys3 > button, .k-chead-line, .k-opens) {
+  position: relative;
+}
 /* A choice of more than four (PAT-13 R5; Q-393 (a), his «yc» 5 Dec; his W-128: «le tendine…
    rompono molto vari design»): tapped, its row is the choices as tiles — its own tile pinned at
    the row's left on the box's ground (the choices slide under it), the one on with the changing
@@ -6548,6 +6607,10 @@ html {
 }
 .k-btn.act.icon.merge {
   color: var(--warn);
+}
+/* an archived thing's «Ripristina» (Q-465 (D1)): back, in the colour of what is well */
+.k-btn.act.icon.refresh {
+  color: var(--herb);
 }
 /* A voce's nota (PAT-13 R9, Q-392 (a); his W-134): a key beside «?» and the bin, faint while
    empty; written, it takes the row's free width with its words, cut by its end, the icons beside
@@ -7728,7 +7791,8 @@ button.k-kname::after {
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
 }
-.k-kinrow.variants > .k-variantprice {
+.k-kinrow.variants > .k-variantprice,
+.k-held > .k-variantprice {
   --fam: var(--kin);
   flex: none;
   justify-content: center;
@@ -7740,12 +7804,37 @@ button.k-kname::after {
   border-bottom-left-radius: 0;
   color: var(--muted);
 }
-.k-kinrow.variants > .k-variantprice.on {
+.k-kinrow.variants > .k-variantprice.on,
+.k-held > .k-variantprice.on {
   color: var(--ink);
 }
 /* the corner top right, as on every fact's tile (a chip's own `::before` starts at its left) */
-.k-kinrow.variants > .k-variantprice::before {
+.k-kinrow.variants > .k-variantprice::before,
+.k-held > .k-variantprice::before {
   left: auto;
+}
+/* a barcode's preview (Q-464 (P1), PAT-13; `Preview`): what is not written yet has the
+   previsto's look — its marca and confezione outlined dashed, no fill, no stripe (VIS-22); a
+   tile whose value would change is yellowed (his «ingiallimento»), one he keeps a thin edge */
+.k-box.bands .k-zones .k-kinrow > .k-variant.planned {
+  outline: 1.5px dashed var(--kin, var(--ink));
+  outline-offset: -2px;
+  background: transparent;
+  box-shadow: none;
+}
+.k-box.bands .k-zones .k-kinrow > .k-variant.planned::before {
+  display: none;
+}
+.k-preview {
+  display: contents;
+}
+.k-preview [data-pv="new"],
+.k-preview [data-pv="drawn"] {
+  box-shadow: inset 0 0 0 2px var(--warn) !important;
+  background-color: color-mix(in srgb, var(--warn) 20%, transparent) !important;
+}
+.k-preview [data-pv="keep"] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 55%, transparent) !important;
 }
 /* a genitore offered (Q-193 (a)): the previsto's look — outlined dashed, no fill (VIS-22) */
 .k-box.bands .k-zones .k-kinrow > .k-kin.offer {
@@ -8255,6 +8344,53 @@ body > .k-page {
 }
 .k-kinnew.k-variantname[aria-invalid="true"] {
   box-shadow: inset 0 0 0 1px var(--tomato);
+}
+/* Q-463 (M1), Q-461 (A) «Cornice» (his W-163: «Non si possono eliminare singole marche o singole
+   porzioni»): a held tile's field and its bin are one thing — one edge around them in the tile's
+   colour, an outline in the row's own gap (nothing is made narrower); a confezione's price
+   stays between its grams and its bin */
+.k-held,
+.k-box.bands .k-kinrow > .k-held {
+  display: flex;
+  flex: 1 0 auto;
+  gap: var(--gap, 4px);
+  padding: 0;
+  border-radius: 9px;
+  background: none;
+  outline: 2px solid var(--kin);
+  outline-offset: 1px;
+}
+/* the frame stands 3 px out of its tiles, in the gaps the rows already have: a sideways row
+   clips there, so the row lends it that room and takes it back (no tile moves) */
+.k-kinrow:has(> .k-held),
+.k-box.bands .k-kinrow:has(> .k-held) {
+  margin: -3px;
+  padding: 3px;
+}
+/* its field and keys read as the row's own tiles do: centred, the row's size of type */
+.k-held > * {
+  font-size: var(--fs-b3);
+  text-align: center;
+}
+/* the field as a held tile's field has been in this row: the row's tile, its rim in its tone */
+.k-held > .k-kinnew.k-variantname {
+  background: var(--tile, transparent);
+}
+/* its keys are tiles of the row: the bin takes the room the row has left */
+.k-held > .k-chip {
+  min-height: var(--row-h, var(--ctl-dense));
+  border: 0;
+  border-radius: 8px;
+  background: var(--tile, var(--sheet));
+}
+.k-held > .k-binkey {
+  flex: 1 0 44px;
+  justify-content: center;
+  padding: 0;
+  color: var(--tomato);
+}
+.k-held > .k-binkey .k-glyph {
+  color: var(--tomato);
 }
 @keyframes k-hold {
   to {
@@ -11137,6 +11273,30 @@ body > .k-page {
   gap: 3px;
   border: 0;
 }
+/* a criterion asked (PAT-13 «an open piece», Q-470 (V)): the names and the points become one
+   grid of rows (each cell's `order`), its «cos'è» a row of it right under its criterion, framed
+   in the criterion's colour; the body grows by it and the view keys fill the height (W-169) */
+.k-voto.open .k-kcols.asked > .k-kcells,
+.k-voto.open .k-kcols.asked > .k-knums {
+  display: contents;
+}
+.k-voto-ask {
+  position: relative;
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.k-voto-ask > .k-infotile {
+  margin: 0;
+}
+/* the frame over the whole tile, its «?» key too */
+.k-voto-ask::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 var(--ring) var(--id);
+  pointer-events: none;
+}
 .k-voto.open .k-kcell,
 .k-voto.open .k-knums > * {
   height: 28px;
@@ -11200,15 +11360,17 @@ body > .k-page {
   opacity: 0.5;
 }
 /* an explained fact (InfoTile `explain`; Q-235 (a), W-51): the look approved on the voto's picked
-   criterion (W-41) — its colour a strip on the left, the title a line, the text one line; a tap
-   shows it whole in place, its source under it; «?» a full-height strip to «Come valutiamo» */
+   criterion (W-41) — its colour a strip on the left, the title a line, the text two lines (Q-471
+   (A)); a tap shows it whole in place, its source under it; no «?» (W-150); the corner «a tap
+   opens» (`.k-opens`, Q-462 (A)) in its colour where a tap shows more */
 .k-infotile.explain {
+  position: relative;
   display: flex;
   gap: 12px;
   align-items: stretch;
   overflow: hidden;
   min-height: 0;
-  padding: 0 0 0 12px;
+  padding: 0 12px;
   border-radius: 8px;
   background: var(--vt);
   box-shadow:
@@ -11253,7 +11415,7 @@ body > .k-page {
   color: var(--ink);
   opacity: 0.85;
   display: -webkit-box;
-  -webkit-line-clamp: 1;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -11266,6 +11428,30 @@ body > .k-page {
   -webkit-line-clamp: unset;
   overflow: visible;
 }
+/* the app's words in a «cos'è» tile (Q-473 (C), W-131): a nutrient in its colour with its icon, a
+   judged number with its VIS-21 mark and colour, bold; a criterion's name in the criteria's condensed type */
+.k-infotile.explain .k-term {
+  color: var(--term, inherit);
+  font-weight: 600;
+  /* its icon never wraps away from its word (round 3's drawing, 360) */
+  white-space: nowrap;
+}
+.k-infotile.explain .k-term > .k-glyph {
+  color: var(--term, inherit);
+  vertical-align: -1px;
+  margin-right: 2px;
+}
+.k-infotile.explain .k-term > .k-st {
+  vertical-align: 0;
+  margin-right: 3px;
+}
+.k-infotile.explain .hd .k-term {
+  font-weight: 700;
+}
+.k-infotile.explain .k-term.crit {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+}
 .k-infotile.explain .ln:empty {
   display: none;
 }
@@ -11274,17 +11460,9 @@ body > .k-page {
   line-height: 16px;
   color: var(--muted);
 }
-.k-infoq {
-  flex: 0 0 40px;
-  width: 40px;
-  min-width: 40px;
-  height: auto;
-  padding: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 0 8px 8px 0;
-  font: 600 16px var(--font-body);
-  text-decoration: none;
+/* the corner's colour is the tile's (the shared corner rule reads `--fam`) */
+.k-infotile.explain.k-opens::after {
+  --fam: var(--id, var(--muted));
 }
 /* the criterion «?» led to, on «Come valutiamo»: under the page's band, lit a moment */
 .k-crit {
@@ -12886,6 +13064,37 @@ button.k-ring-sq > .k-num {
 }
 /* with no split line (a cibo: no parts share its price) the number sits in the middle, never at
    the left with nothing beside it (his W-149 (5): «se non c'è la barra devono essere centrati») */
+/* the € tile on, its parts named right under it (PAT-13 «an open piece», Q-469 (S), Q-461 (A)):
+   the tile carries the edge in the price's colour, one frame around it and its tiles */
+.k-sfacts.owning {
+  border-radius: 8px;
+  outline: var(--ring) solid var(--price-fill);
+  outline-offset: 0;
+}
+.k-sfacts.owning > .k-sfact.on {
+  outline: 0;
+  box-shadow: inset 0 0 0 var(--ring) var(--price-fill);
+}
+.k-sfacts > .k-sfactown {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+/* one width for all (the round's photo): two and a sliver at 360, so the row says it goes on */
+.k-box.bands .k-sfactown > .k-fact {
+  /* 124 px with the tile's own padding */
+  flex: 0 0 calc(124px - 2 * var(--cell-x));
+  min-width: 0;
+}
+/* its answer is under it: the half «Ingredienti» is not ringed as its place then */
+.k-zones[data-lit="price"]:has(> .k-sfacts.owning) .k-xorhalf:last-child {
+  outline: 0;
+}
+.k-sfactown > .k-fact > span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .k-sfact[aria-pressed]:not(:has(.k-sfact-split)) {
   justify-content: center;
 }
@@ -12912,6 +13121,10 @@ button.k-ring-sq > .k-num {
 }
 .k-box.bands > .k-top > .k-favmark {
   left: calc(var(--cell-h) - 10px);
+}
+/* an archived thing: the bin in the star's place (Q-465 (D1)) */
+.k-favmark.bin {
+  color: var(--tomato);
 }
 .k-favmark .k-glyph svg {
   width: 10px;
@@ -14064,6 +14277,16 @@ button.k-ring-sq > .k-num {
 .k-liveviews:not(.k-liverun .k-liveviews) .k-liveserie {
   height: 160px;
   flex: none;
+}
+/* a serie's steppers open in the card, right under the bars' row (PAT-13 «an open piece»,
+   Q-468 (U), Q-461 (A)): the bar carries the edge in the box's colour, its steppers the frame */
+.k-liveviews > .k-livesteps {
+  border-radius: 8px;
+  outline: var(--ring) solid var(--fam, var(--ink));
+  outline-offset: 0;
+}
+.k-liveviews:has(> .k-livesteps) .k-liveserie .bar.lit {
+  box-shadow: 0 0 0 var(--ring) var(--fam, var(--ink));
 }
 /* a tile alone in its row (a past serie lit: RIR, no times): the whole row */
 .k-livesteps > .k-livestep:nth-child(odd):not(:has(+ .k-livestep)) {

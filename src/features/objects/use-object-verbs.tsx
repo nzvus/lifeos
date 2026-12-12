@@ -1,7 +1,7 @@
 "use client";
 import type { LineCibo } from "@/features/add/LineAdd";
 import type { StatiOf } from "@/features/box/stati-row";
-import type { BarcodeAnswer } from "@/features/library/code-band";
+import type { BarcodeAnswer, CodeOffer } from "@/features/library/code-band";
 import type { FoodView } from "@/features/library/library";
 /**
  * A catalog object's verbs (PAT-16…24, MOD-20), shared by its page and by its box in the Elenco
@@ -21,6 +21,7 @@ import {
 } from "@lifeos/kit";
 import type { GroundView } from "@/features/training/ground";
 import type { Undo } from "@/core/verbs";
+import type { Removed } from "@/core/food/remove";
 import { common } from "@/i18n/common";
 import { objects } from "@/i18n/objects";
 
@@ -46,7 +47,7 @@ export type RoutineView = {
 export type Answer =
   | { ok: true; undo: Undo | null }
   /** `offer`: the verb that would do instead («archive» for a thing in use). */
-  | { ok: false; refused: string; offer?: string };
+  | { ok: false; refused: string; offer?: string; detail?: string };
 
 /** The server's side of the verbs, passed down from the page (server actions). */
 export type VerbServer = {
@@ -140,7 +141,20 @@ export type VerbServer = {
     ) => Promise<{ refused: string } | { before: number | null }>;
     /** A barcode asked in the band, and the marca Open Food Facts gives for it (his §226). */
     lookup: (code: string) => Promise<BarcodeAnswer>;
-    fromCode: (foodId: string, code: string) => Promise<{ ok: boolean; say: string }>;
+    /** «Conferma» on the preview: written, the fields in `keep` left the cibo's (Q-464 (P1)). */
+    fromCode: (
+      foodId: string,
+      code: string,
+      keep?: string[],
+    ) => Promise<{ ok: boolean; say: string }>;
+    /** The box as the code would leave it, nothing written (Q-464 (P1)). */
+    offer?: (foodId: string, code: string, keep: string[]) => Promise<CodeOffer>;
+    /** The bin of a held marca or confezione (Q-463 (M1), MOD-20); `back` is its «Annulla». */
+    bin?: {
+      brand: (productId: string) => Promise<Removed | { refused: string }>;
+      pack: (formatId: string) => Promise<Removed | { refused: string }>;
+      back: (r: Removed) => Promise<void>;
+    };
     /** A kind or micro per 100 typed in place (his §224); `before` puts it back. */
     estimate: (
       itemId: string,
@@ -165,6 +179,8 @@ export type VerbTarget = {
   type: string;
   id: string;
   title: string;
+  /** Archived (Q-465 (D1)): «Elimina» then deletes or is refused — never archives again. */
+  archived?: boolean;
   /** The type's create form: «Parti da…» opens it from this object. */
   newHref: string;
   /** The other objects of its type, for «Unisci» (PAT-18): each its closed box (`node`, Q-381 (a)). */
@@ -182,7 +198,8 @@ const DANGER = new Set<string>(["delete", "trash"]);
 
 /**
  * The verbs of a box's actions row (PAT-101), in the type's order: «Ripristina» only on an
- * archived object (not in a list), «Unisci» only with another of its type, one «Elimina».
+ * archived object (its verbs have no «Archivia», Q-465 (D1)), «Unisci» only with another of its
+ * type, one «Elimina».
  */
 export function rowVerbs(
   verbs: readonly string[],
@@ -190,7 +207,10 @@ export function rowVerbs(
 ): { verb: ObjectVerb; danger: boolean }[] {
   return (
     verbs
-      .filter((v) => v !== "restore" && (v !== "merge" || hasOthers))
+      .filter(
+        (v) =>
+          (v !== "restore" || !verbs.includes("archive")) && (v !== "merge" || hasOthers),
+      )
       .filter((v) => !(v === "trash" && verbs.includes("delete")))
       // the trash absorbs «Archivia» (his §169): a thing in use is archived by it
       .filter((v) => !(v === "archive" && verbs.includes("delete")))
@@ -216,11 +236,20 @@ export function useObjectVerbs(server: VerbServer) {
     let r = await server.run(t.type, t.id, v);
     // The trash absorbs «Archivia» (his §169): a thing already used is archived, not refused
     // (MOD-20: delete only if unused, else archive); the toast says which, with «Annulla».
-    if (!r.ok && v === "delete" && r.refused === "in_use" && r.offer === "archive") {
+    if (
+      !r.ok &&
+      !t.archived &&
+      v === "delete" &&
+      r.refused === "in_use" &&
+      r.offer === "archive"
+    ) {
       v = "archive";
       r = await server.run(t.type, t.id, v);
     }
-    if (!r.ok) return say(refusal(r.refused));
+    if (!r.ok)
+      return say(
+        r.refused === "held" && r.detail ? objects.heldIn(r.detail) : refusal(r.refused),
+      );
     const u = r.undo;
     say(
       DONE[v] ?? common.states.saved,
@@ -255,8 +284,10 @@ export function useObjectVerbs(server: VerbServer) {
         label,
         aria: label + " " + t.title,
         ...(danger ? { danger: "delete" as const } : {}),
-        // «Unisci» an icon in its own colour, with the row's other icons (his §172)
+        // «Unisci» an icon in its own colour, with the row's other icons (his §172); «Ripristina»
+        // too, before the bin (Q-465 (D1))
         ...(verb === "merge" ? { icon: "merge" as const } : {}),
+        ...(verb === "restore" ? { icon: "refresh" as const } : {}),
         ...(verb === "merge"
           ? {
               pressed: joining === t.type + ":" + t.id,
@@ -337,5 +368,24 @@ export function useObjectVerbs(server: VerbServer) {
       }
     : undefined;
 
-  return { act, actions, sheet, toast, say, saved, editValue, editEstimate, rename };
+  /**
+   * The bin of a held marca or confezione (Q-463 (M1)): one toast says what happened to it —
+   * deleted, or archived when a riga or a price names it (MOD-20) — with «Annulla».
+   */
+  const bins = server.brand?.bin;
+  const bin = bins
+    ? async (which: "brand" | "pack", id: string, name: string): Promise<void> => {
+        const r = await bins[which](id);
+        if ("refused" in r) return say(r.refused);
+        say(
+          name +
+            " · " +
+            (r.how === "deleted" ? common.states.deleted : common.states.archived),
+          () => bins.back(r).then(() => router.refresh()),
+        );
+        router.refresh();
+      }
+    : undefined;
+
+  return { act, actions, sheet, toast, say, saved, editValue, editEstimate, rename, bin };
 }

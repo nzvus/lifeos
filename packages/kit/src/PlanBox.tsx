@@ -11,11 +11,11 @@
  * `variants` are a thing's children he picks (a cibo's marche, §132 (b)): each has its own head
  * and slots; one is on at first (the caller's rule), a tap on another redraws the Box with it.
  */
-import { useEffect, useState, type ComponentProps } from "react";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { Andamento, type AndamentoData } from "./Andamento";
 import { Chart, type ChartData } from "./Chart";
 import { Cube, type CubeData, type CubeHands } from "./Cube";
-import { LiveChips, LiveSteps, type LiveStep } from "./LiveRun";
+import { LiveChips, type LiveStep } from "./LiveRun";
 import { LiveCard, type LiveCardData } from "./LiveCard";
 import { ChipRow } from "./ChipRow";
 import { StepEnds } from "./Stepper";
@@ -29,7 +29,7 @@ import { List } from "./List";
 import { Glyph } from "./Glyph";
 import { PartLightContext, PRICE_LIT, type LitFactors } from "./part-light";
 import { SmallFacts } from "./SmallFact";
-import { VariantRow, type VariantTile } from "./VariantRow";
+import { VariantRow, variantTile, type VariantTile } from "./VariantRow";
 import { FactRow, type Fact } from "./FactRow";
 import { BarcodeBand } from "./BarcodeBand";
 import { InfoTile, type InfoTileData } from "./InfoTile";
@@ -37,7 +37,6 @@ import { KinRows } from "./KinRows";
 import { StatoTiles } from "./StatoTiles";
 import { WORDS } from "./words";
 import { useFieldSave } from "./field-save";
-import type { ReactNode } from "react";
 
 type Base = { key: string; label: string };
 export type PlanSlot =
@@ -138,8 +137,8 @@ export type PlanAction = { key: string; label: string } & (
        * A verb drawn as its icon in its own colour, with the row's other icons (§172: «Unisci»);
        * «done» the tick that marks it fatto, on when `pressed` (an assunzione's, §273).
        */
-      // «log» the pasto salvato's «Registra», logged in place (PAT-60), the same icon as its link was
-      icon?: "merge" | "done" | "log";
+      // «log» the pasto salvato's «Registra» (PAT-60); «refresh» an archived «Ripristina» (Q-465)
+      icon?: "merge" | "done" | "log" | "refresh";
       /** What it opens in place, under the row, while on (PAT-100, rule 05: no pop-up; Q-381 (a)). */
       opened?: ReactNode;
     }
@@ -351,8 +350,11 @@ export type PlanVariant = {
   meta?: string;
   /** A long press on its chip renames it (his §311, PAT-13): a refusal, or null. */
   onRename?: (name: string) => Promise<string | null>;
+  /** Held, its bin beside its name's field (Q-463 (M1)): the caller deletes or archives it. */
+  onRemove?: () => void;
   /** Its colour (a marca's, W-40): its chip's stripe and fill. */
   tint?: string;
+  planned?: true; // not written yet: a barcode's preview (Q-464 (P1))
   /** What it changes in the head (its number, its voto). */
   head?: Partial<Pick<BoxEntry, "value" | "score" | "meta" | "strip">>;
   /** Its own € tile (a marca's price for his usual amount, Q-237 (a)); wins over the box's. */
@@ -472,9 +474,15 @@ export function PlanBox({
 }: ThingBoxPlace & {
   /**
    * Its price, one € tile in every card (Q-237 (a), W-40): tapped, its parts fill by their share
-   * of it (`parts`: the «Ingredienti» half opens), or the marca and confezione that make it light.
+   * of it and are named with their cost right under it (`costs`, in `shares`' order; Q-469 (S)),
+   * or the marca and confezione that make it light.
    */
-  price?: { v: string; w: string; parts?: boolean; shares?: number[] };
+  price?: {
+    v: string;
+    w: string;
+    shares?: number[];
+    costs?: readonly { label: string; shown: string }[];
+  };
   entry: BoxEntry;
   /** In the plan's order; a slot with no data is left out by the caller (PRD-22). */
   slots?: PlanSlot[];
@@ -586,6 +594,11 @@ export function PlanBox({
   const half = pickedM ? "made" : "parts";
   const vs = variants ?? [];
   const [key, setKey] = useState(() => picked ?? vs[0]?.key);
+  const [was, setWas] = useState(picked); // the caller's pick followed (a preview's, Q-464)
+  if (picked !== was) {
+    setWas(picked);
+    setKey(picked ?? vs[0]?.key);
+  }
   const v = vs.find((x) => x.key === key);
   const [child, setChild] = useState<string | undefined>(undefined);
   // «» = none picked: a tap on the picked confezione shows the marca's own (Q-194 (a))
@@ -646,13 +659,7 @@ export function PlanBox({
             them (W-40 zone 1, his 30 Nov «la marca sopra i macro sotto il titolo») */}
           {(vs.length > 0 || onAddVariant) && (
             <VariantRow
-              items={vs.map((x) => ({
-                key: x.key,
-                label: x.label,
-                ...(x.meta ? { meta: x.meta } : {}),
-                ...(x.onRename ? { onRename: x.onRename } : {}),
-                ...(x.tint ? { tint: x.tint } : {}),
-              }))}
+              items={vs.map(variantTile)}
               on={key}
               onPick={setKey}
               {...(onAddVariant ? { onAdd: onAddVariant } : {})}
@@ -693,8 +700,7 @@ export function PlanBox({
               ) : "ground" in x ? (
                 <div key={x.key} className="k-liveground">
                   {x.ground.chips && <LiveChips {...x.ground.chips} />}
-                  <LiveCard {...x.ground.card} />
-                  {x.ground.steps && <LiveSteps {...x.ground.steps}>{null}</LiveSteps>}
+                  <LiveCard {...x.ground.card} steps={x.ground.steps} />
                 </div>
               ) : "trend" in x ? (
                 <Trend key={x.key} d={x.trend} />
@@ -731,16 +737,11 @@ export function PlanBox({
                   v: (v?.price ?? price)!.v,
                   w: (v?.price ?? price)!.w,
                   ...(price?.shares ? { parts: price.shares } : {}),
-                  press: {
-                    on: priceOn,
-                    set: (on) => {
-                      setPart(on ? PRICE_LIT : null);
-                      if (on && price?.parts) {
-                        setPickedM(null);
-                        setOpen(true);
-                      }
-                    },
-                  },
+                  // its costs under it, unless the half «Ingredienti» already shows them (Q-469 (S))
+                  ...(price?.costs && !(open && half === "parts")
+                    ? { own: price.costs }
+                    : {}),
+                  press: { on: priceOn, set: (on) => setPart(on ? PRICE_LIT : null) },
                 },
               ]}
             />

@@ -16,6 +16,7 @@ export function BarcodeBand({
   state,
   message,
   action,
+  close,
   onSubmit,
   camera,
   onPhoto,
@@ -29,6 +30,8 @@ export function BarcodeBand({
   message?: string | null;
   /** One thing to do with what was found («Apri», «Aggiungi come marca»). */
   action?: { label: string; onClick: () => void } | null;
+  /** Beside the action, a × that leaves all as it was (a barcode's preview, Q-464 (P1)). */
+  close?: { label: string; onClick: () => void } | null;
   onSubmit: (digits: string) => void;
   /** The camera: open or not, its toggle, and the picture the caller draws when open. */
   camera?: { open: boolean; onToggle: () => void; view: ReactNode };
@@ -110,6 +113,16 @@ export function BarcodeBand({
           {action && (
             <button type="button" className="k-btn act" onClick={action.onClick}>
               {action.label}
+            </button>
+          )}
+          {close && (
+            <button
+              type="button"
+              className="k-btn act icon"
+              aria-label={close.label}
+              onClick={close.onClick}
+            >
+              <Glyph of={{ ui: "close" }} decorative />
             </button>
           )}
         </div>

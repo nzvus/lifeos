@@ -87,6 +87,85 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   (Q-412 (a)). Today: built (kit `StatoTiles`, `IngredientTable`, kit.css `.k-statorow.sq`, `.k-metadraw`;
   `PastoBox`, `pasto-stati.ts` `pastoKeepVoti`).
 
+- **PAT-13, addition — an open piece says whose it is** (Q-461 (A) «Cornice», his «yc», 11 Dec; his W-148 «deve
+  essere chiaro cosa si riferisce a cosa, cosa si apre con cosa, la gerarchia… non delle dimensioni, ma magari del
+  glow… il bordo è una di queste»; the sheet `LIFEOS/review/2026-12-11/inplace/sheet/`). WHEN a key opens a piece in
+  place THEN the key carries the changing edge (R3: 2 px inside, its own colour) and its piece is framed in that
+  colour — one frame around both where they touch, as a riga and its rows (Q-411 A); a piece opened from inside it
+  (second level) has the same marks at 1 px; the values the pick changed glow in that colour (text; a drawing by its
+  label); no size, place or ground changes for it (R1). WHEN a piece opens THEN it starts right under its key's row
+  (the rows' own gap) or in the key's place, and is brought whole into view inside a panel that scrolls. WHEN its
+  container grows for it THEN what stands beside it fills the new height or width — never an empty space (his
+  W-169, 11 Dec: «la colonna a sinistra dei tasti che si riadatta allo spazio… deve valere sempre»). R3's «never
+  a glow» stays for a field being typed. Today: built on a riga (`.k-iriga`, the name's glow) and on a serie in a
+  sessione's box (Q-468 (U): `LiveCard` `steps`, the steppers 6 px under the bars' row, the bar's edge and their
+  frame in the box's colour; the live gym keeps its own, not counted) and on a pasto's cost tile (Q-469 (S):
+  `SmallFacts` `own`, each ingrediente's cost as a fact tile 4 px under the tile, the dearest first, one frame in
+  the price's colour; with the half «Ingredienti» open the tap lights its rows and opens no row) and on a
+  criterion of an open voto (Q-470 (V): `VotoAsk`, its «cos'è» a row of the criteria's grid 3 px under its row,
+  framed in its colour; the panel grows by it and the view keys beside it fill the height, W-169). The three far
+  kinds counted are built.
+
+- **PAT-13, addition — a tile at rest says what a touch does** (Q-462 (A) «Angoli», his «yc», 11 Dec; his W-149 «va
+  capito al volo cosa fanno se le tocco, cioè va intuito anche solo al vederle»; the sheet
+  `LIFEOS/review/2026-12-11/inplace/sheet2/`). The corner (R4) is one language: top right, a tap changes this value
+  (built); **bottom right, a tap opens a piece under it**; **top left, a hold does more**. A pick has no mark (it fills
+  when on); an action is its icon alone, in the actions row (W-156); the box's halves are tabs and carry none. WHEN
+  every tile of a row opens THEN the mark goes once, on the row's first tile. (R6, widened) A hold means one thing
+  everywhere: it changes the thing itself — its name, its own number, its delete — never a second pick. Today: built 11 Dec, only CSS
+  (kit.css, after `.k-editable`): «opens» on a cibo's lens of stati, the micro bars, the voto, the price's tile, the
+  barcode's camera, a session's serie, its legend and its chart's lines; «hold» on a marca, a confezione, a macro's
+  ring. Not marked yet: the «cos'è» pieces (W-150, W-131), a number in a line, the views' dots, the live gym, the dock.
+
+- **PAT-13, addition — a marca and a confezione changed and deleted by the hold** (Q-463 (M1), his «yc», 11 Dec; his
+  W-163 «tab prolungato e si aprono i chip lateralmente»). WHEN a marca's tile is held THEN its name is the field and
+  its bin stands beside it, one frame in its colour (Q-461 A); WHEN a confezione's tile is held THEN its grams are
+  typed in its place, its price beside, its bin. The bin follows MOD-20: never on a riga and never priced, deleted;
+  else archived — out of every choice, the days and prices keep it; one toast with «Annulla». A marca takes its
+  confezioni with it. WHEN a riga of a day names a marca or a
+  confezione archived since THEN that riga still reads its name («800 g · Lidl»), in no colour, and no other riga is
+  offered it; a saved pasto that preferred it reads its cibo with no marca until it is put back. The price's tile in a
+  held confezione's frame opens the price's own field; the grams typed say «Salvato · Annulla». Today: built 11 Dec
+  (`core/food/remove.ts`, kit `VariantRow` `.k-held`, `day-brands.ts`), in the Elenco's cibo box; not on his phone yet.
+
+- **PAT-13, addition — a change shown before it is written** (Q-464 (P1), his «yc», 11 Dec; his W-163 (10) «una preview
+  di come apparirebbero tutti i dati cambiati… toccare la tile fa toggle… un tasto conferma»). WHEN a source brings
+  values to a cibo (a barcode first) THEN the box shows itself as it would be: what is not written yet has the
+  «previsto» shape (dashed, VIS-22), each tile that would change is yellowed (`--warn`), a tap on it keeps his value
+  (a thin edge), a tile that would go stays as «—»; «Conferma» writes, the close key leaves all as it was. Nothing is
+  written before «Conferma». Today: built 12 Dec (kit `Preview`, `core/db/dry-run.ts`, `offerFromCode`): the box read as
+  the code would leave it in a transaction rolled back; in a cibo's box in the Elenco; not on his phone yet.
+
+- **PAT-51, change — a «cos'è» tile** (Q-471 (A), his «yc», 12 Dec; his W-131 «il design dei consigli è rotto», W-150
+  «il tasto del punto interrogativo… è completamente inutile»). An explained fact's tile (InfoTile `explain`: a gruppo's, a
+  stato's, a criterion's, the gym's advice) shows its title and two lines of its text; a tap shows the whole text and its
+  source in place, a tap again folds it. It has no «?» (its words are the explanation; «Come valutiamo» keeps its own
+  door). Where a tap shows more it carries the corner «a tap opens» (Q-462 (A)) in its own colour; where it shows all
+  already, none. «Come valutiamo» draws it whole (`open`), unchanged. Today: built 12 Dec (kit `InfoTile`).
+  WHEN a «cos'è» tile was opened by a tap or a hold (Q-472 (b), his «yc», 12 Dec; his W-131 «scomparire al tocco di
+  altro… solo alcune permanenti») AND a tap lands outside it THEN it shuts; a tap on its own row is the row's (its key
+  shuts it, a sibling shows its own); a stato stays picked, only its words go. The tiles nobody opened stay (the gym's
+  advice, «Come valutiamo»). Today: built 12 Dec (kit `shut-outside.ts`).
+  Its words draw the app's own words with their kit look (Q-473 (C), his «yc» then «do c, i prefer with icons too», 12
+  Dec; his W-131 «usa i loro kit, quindi colori e stili del carattere? O icone? E colori come misura di bonta»): a
+  nutrient in its colour, bold, its kit icon in front, the two on one line; a criterion's name, as the texts quote it, in
+  the criteria's condensed type; a criterion's judged number with its VIS-21 mark and colour. A rule's percentage stays
+  plain (colouring it would judge a rule). The app gives the words once (`AboutWords` `terms`, `i18n/about.ts`
+  `ABOUT_TERMS`). Today: built 12 Dec (kit `terms.tsx`); not on his phone yet.
+
+- **MOD-20, addition — the archived are reached, and can go** (Q-465 (D1), Q-466 (a), his «yc», 11 Dec; his W-163 (6)
+  «irraggiungibili e non posso nemmeno eliminarli», W-149 (1) «Uniamo le stesse cose»). The Elenco's chip «Disusati»
+  shows what he hardly uses and what he archived, the archived with the bin in the star's place; an archived thing's
+  open box has two actions, «Ripristina» and «Elimina». «Elimina» there hides it from every list, its row kept
+  (`deleted_at`): the days that used it keep its name and numbers (ADR-0007), the export keeps it. Changes MOD-20's
+  «elimina (only if unused, else archive)»: the first bin on a used thing still archives; the second, from the
+  archive, deletes. A cibo's marche and confezioni go with it (they are its own, PAT-30), and come back with its
+  «Annulla»; a pasto or a ciclo holding it still refuses, the pasto named. A thing merged into another is not
+  in the archive's list: it lives on in the one kept. Today: built 12 Dec (`core/catalog/archived.ts`,
+  `removeArchived`); not on his phone yet. Open, an archived thing shows its name, its uses and the two keys only (Q-474 (a)). The test first is built 12 Dec (`core/food/deleted-day.db.test.ts`): a day
+  reads the same with its cibo deleted — its riga, the name, the drawing, the values read on view (`readDay`,
+  `readFoodEstimates` do not drop a deleted cibo).
+
 ## Still to draw
 - The mark on the gym's serie (a sessione made for it, with its slice); a tile's «cos'è» where a tap
   now changes (the gym: W-131's study).

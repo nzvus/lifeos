@@ -534,6 +534,10 @@ export function EntryRow({
                         v: c.value,
                         w: "",
                         shares: (entry.details?.lines ?? []).map((l) => l.cents ?? 0),
+                        costs: (entry.details?.lines ?? []).map((l) => ({
+                          label: l.label,
+                          shown: l.cents === undefined ? "—" : F.num(l.cents / 100, "€"),
+                        })),
                       },
                     }
                   : {};

@@ -3,10 +3,12 @@
  * A cibo's marche and, one level down, the confezioni of the marca picked (PAT-103, W-40): each
  * confezione its size's tile, which picks, and its price a tile of its own beside it — the
  * corner of a fact he can change, a tap opens its field (Q-437 (a), PAT-13 R4); one with no
- * price yet says so.
+ * price yet says so. Under them the same two rows with one tile held: its field and its bin in
+ * one frame (Q-463 (M1), Q-461 (A)). Last, a pasto's € tile on: each ingrediente's cost right under
+ * it as fact tiles, the dearest first, one frame (PAT-13 «an open piece», Q-469 (S)).
  */
 import { useState } from "react";
-import { VariantRow } from "@lifeos/kit";
+import { SmallFacts, VariantRow } from "@lifeos/kit";
 
 const save = async () => null;
 const pack = (key: string, label: string, eur: number | null) => ({
@@ -46,6 +48,61 @@ export function PacksSample() {
           onAdd={save}
           words={{ row: "Confezioni", add: "+ Confezione", name: "Grammi" }}
           kind="packs"
+        />
+      </div>
+      {/* held (Q-463 (M1)): a marca's name and its bin, a confezione's grams, price and bin */}
+      <div className="k-stack g1">
+        <VariantRow
+          items={[
+            { key: "lidl", label: "Lidl", tint: "oklch(0.8 0.1 200)", onRename: save },
+            {
+              key: "coop",
+              label: "Coop",
+              tint: "oklch(0.8 0.1 30)",
+              onRename: save,
+              onRemove: () => {},
+              held: true,
+            },
+          ]}
+          on="lidl"
+          onPick={() => {}}
+          words={{ row: "Marche, una tenuta", add: "+ Marca", name: "Nome della marca" }}
+        />
+        <VariantRow
+          items={[
+            pack("800", "800 g", 1.36),
+            {
+              ...pack("1250", "1.250 g", 1.19),
+              size: { value: 1250, label: "Grammi", save },
+              onRemove: () => {},
+              held: true,
+            },
+          ]}
+          on="800"
+          onPick={() => {}}
+          words={{ row: "Confezioni, una tenuta", add: "+ Confezione", name: "Grammi" }}
+          kind="packs"
+        />
+        <SmallFacts
+          facts={[
+            {
+              key: "price",
+              draw: { kind: "none" },
+              glyph: { fam: "money" },
+              v: "≈ 1,70 €",
+              w: "",
+              parts: [127, 8, 5, 8, 11, 15],
+              own: [
+                { label: "Macinato misto di suino e bovino", shown: "1,27 €" },
+                { label: "Salsa di pomodoro", shown: "0,08 €" },
+                { label: "Teriyaki", shown: "0,05 €" },
+                { label: "Cipolla", shown: "0,08 €" },
+                { label: "Brodo", shown: "0,11 €" },
+                { label: "Carote", shown: "0,15 €" },
+              ],
+              press: { on: true, set: () => {} },
+            },
+          ]}
         />
       </div>
     </div>

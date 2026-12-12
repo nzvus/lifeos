@@ -6,6 +6,7 @@
 import "server-only";
 import type { Db } from "@/core/db/db";
 import { readPacks, type Pack } from "@/core/food/catalog";
+import { keptNames } from "@/core/food/remove";
 import { weighed as asBought, type FoodChoice } from "@/core/food/choices";
 import { lineEstimates } from "@/core/food/kinds";
 import {
@@ -38,7 +39,13 @@ export async function readDayBrands(
   owner: Owner,
   date: IsoDate,
   /** The day's voci: the cibi on their righe. */
-  items: readonly { lines: readonly { itemId: string | null }[] }[],
+  items: readonly {
+    lines: readonly {
+      itemId: string | null;
+      productId?: string | null;
+      formatId?: string | null;
+    }[];
+  }[],
   choices: readonly FoodChoice[],
   j: MealRefs,
 ): Promise<Record<string, Brands[string]>> {
@@ -64,6 +71,35 @@ export async function readDayBrands(
         ...(k.size ? { size: k.size } : {}),
       })),
     });
+  }
+  // a riga's own marca or confezione he archived or deleted since (MOD-20, Q-463 (M1)): the day
+  // keeps its name, on that riga only (`gone`); read only when a riga names one no choice has
+  const live = new Set(
+    Object.values(brands).flatMap((b) =>
+      b.marche.flatMap((m) => [m.id, ...m.packs.map((k) => k.id)]),
+    ),
+  );
+  const named = items.flatMap((i) =>
+    i.lines.flatMap((l) => (l.itemId && l.productId ? [l] : [])),
+  );
+  const missing = named.flatMap((l) =>
+    [l.productId!, l.formatId].filter((x): x is string => !!x && !live.has(x)),
+  );
+  if (missing.length === 0) return brands;
+  const names = await keptNames(db, owner, [...new Set(missing)]);
+  for (const l of named) {
+    const pName = names.get(l.productId!);
+    const fName = l.formatId ? names.get(l.formatId) : undefined;
+    if (pName === undefined && fName === undefined) continue;
+    const b = (brands[l.itemId!] ??= { marche: [] });
+    let m = b.marche.find((x) => x.id === l.productId);
+    if (!m) {
+      if (pName === undefined) continue;
+      m = { id: l.productId!, name: pName, packs: [], gone: true };
+      b.marche.push(m);
+    }
+    if (l.formatId && fName !== undefined && !m.packs.some((k) => k.id === l.formatId))
+      m.packs = [...m.packs, { id: l.formatId, name: fName, gone: true }];
   }
   return brands;
 }

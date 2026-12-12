@@ -29,6 +29,32 @@ describe("a riga's marca · confezione, one builder for the day and the Elenco (
     expect(o.map((x) => x.label)).toEqual(["Nessuna marca", "500 g · Lidl", "Coop"]);
     expect(plain(o[1]!.sub)).toBe("0,89 € · 1,78 €/l");
   });
+  it("one archived since stays only on the riga that has it, with no colour (MOD-20)", () => {
+    const day = {
+      marche: [
+        {
+          ...cibo.marche[0]!,
+          packs: [
+            ...cibo.marche[0]!.packs,
+            { id: "k9", name: "800 g", gone: true as const },
+          ],
+        },
+        { id: "m9", name: "Ferrero", gone: true as const, packs: [] },
+      ],
+    };
+    const mine = marcaOptions(day, marcaPick("m1", "k9"), "g");
+    expect(mine.map((x) => x.label)).toEqual([
+      "Nessuna marca",
+      "500 g · Lidl",
+      "800 g · Lidl",
+    ]);
+    expect(mine[2]!.tint).toBe("var(--muted)");
+    // another riga of the same cibo is not offered it
+    const other = marcaOptions(day, marcaPick("m1", "k1"), "g");
+    expect(other.map((x) => x.label)).toEqual(["Nessuna marca", "500 g · Lidl"]);
+    // a marca that went: its name on its own riga
+    expect(marcaOptions(day, marcaPick("m9", null), "g").at(-1)!.label).toBe("Ferrero");
+  });
   it("a pick goes to its value and back", () => {
     expect(marcaOf(marcaPick("m1", "k1"))).toEqual({ product: "m1", pack: "k1" });
     expect(marcaOf(marcaPick(null, null))).toEqual({ product: null, pack: null });

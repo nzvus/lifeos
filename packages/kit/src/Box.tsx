@@ -34,9 +34,10 @@ export type BoxEntry = {
   /**
    * Its mark in a list (PAT-110, his W-78, W-79; Q-314 (a)): `fav`, a star on the icon's free
    * corner, taking no room; `away`, the shut row dimmed, its voto still in colour. The words
-   * are the caller's (`markLabel`): never a mark alone (VIS-20).
+   * are the caller's (`markLabel`): never a mark alone (VIS-20). `bin`, an archived thing
+   * (Q-465 (D1), MOD-20): dimmed as `away`, the bin in the star's place.
    */
-  mark?: "fav" | "away";
+  mark?: "fav" | "away" | "bin";
   markLabel?: string;
   /** `href`: a pill that opens something (a ritmo's tag, proposal §32). */
   pills?: { t: string; state?: State; of?: GlyphOf; href?: string }[];
@@ -276,7 +277,7 @@ export function Box({
         (mode === "times" ? " times" : "") +
         (e.planned ? " planned" : "") +
         (e.faded ? " faded" : "") +
-        (e.mark === "away" && !expanded ? " away" : "") +
+        ((e.mark === "away" || e.mark === "bin") && !expanded ? " away" : "") +
         (dense ? " dense" : "") +
         (rail ? "" : " norail")
       }
@@ -411,11 +412,12 @@ export function Box({
               </span>
             )}
             {/* beside the icon tile, not in it: the tile's layer is under the corner drawing */}
-            {(lead === "shut" ? !expanded : lead) && e.mark === "fav" && (
-              <span className="k-favmark" aria-hidden="true">
-                <Glyph of={{ ui: "star" }} size="xs" />
-              </span>
-            )}
+            {(lead === "shut" ? !expanded : lead) &&
+              (e.mark === "fav" || e.mark === "bin") && (
+                <span className={"k-favmark " + e.mark} aria-hidden="true">
+                  <Glyph of={{ ui: e.mark === "bin" ? "delete" : "star" }} size="xs" />
+                </span>
+              )}
             <div className="k-line g1">
               {expanded && boxBand && e.nameHref ? (
                 // open on the day, its name goes to it in the Elenco (his §160, §210)
