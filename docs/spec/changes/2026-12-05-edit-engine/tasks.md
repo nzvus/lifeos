@@ -16,6 +16,9 @@
    Places: (a) the rail (the Porridge), the sonno's start, Profilo's day start, 360 and 320; not drawn: the minutes' step of A and F, the gym's setup time (W-129 (1), no clock yet), «the advised» band (4c); (b) the proposal's critic pass; (c) nothing leaves his screen.
    Round 2 drawn 13 Dec (proposal «The clock's families, round 2»): C's tiles, C1–C3 — Q-493 due.
    Places: (a) the same three, 360 and 320; (b) the proposal's critic pass; (c) nothing leaves his screen.
+   Answered 13 Dec: Q-493 (C3), his «yc» (round 3: the shared look, thinner, the drag live).
+   Slice 28 built 13 Dec: kit `ClockPicker` is the ruler (VIS-86 in the delta) — `clockDay`, `typedClock`, the drag, ±15, the time typed; the dial and `dialPick` gone.
+   Places: (a) every typed time — Oggi's rail (`EntryRow`), the sonno's ends (the same), every `Field` `time` (`TimeField`: Profilo, the old pages' forms); seen at 360 in the three current places (`clockfam/built/see.mjs`: 110 px, the drag 07:10→19:10, +15, «0745» typed, cancel keeps 11:41); not seen: the old pages (rule 12); (b) against round 3's C3 (`clockfam/C3-*-360.png`): the same rows; the bars wait for slice 29 (no band passed yet); (c) removes the dial (two rings, then minutes). Kit photos: `orologio` 390/320 rewritten.
 6. [ ] Step 4c: the hours engine (his export per type, `deep-research`, the model drawn on one of his days) → his pick.
 7. [ ] Step 5: kit `Editable` and its editors, every place moved; `edit-baseline.json` to empty.
    Slice 1 built 5 Dec: `.k-editable` on `FactRow` (R3, R4, R6), baseline 3 → 2 a width.

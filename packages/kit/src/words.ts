@@ -56,10 +56,12 @@ export const WORDS = {
   /** The 24-hour clock (his §244). */
   clock: {
     hours: "Ora",
-    minutes: "Minuti",
     save: "Salva",
     clear: "Senza orario",
     cancel: "Annulla",
+    earlier: "15 minuti prima",
+    later: "15 minuti dopo",
+    type: "Scrivi l'ora",
   },
   verbs: {
     startFrom: "Parti da…",
