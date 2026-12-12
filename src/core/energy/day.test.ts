@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   activitySteps,
   daySteps,
+  offSpanRate,
   plannedSessionCost,
   priceDay,
   priceSession,
@@ -65,6 +66,74 @@ describe("plannedSessionCost", () => {
   });
   it("no session read: 60 min", () => {
     expect(plannedSessionCost([], 77).minutes).toBe(60);
+  });
+});
+
+describe("his usual steps beyond the spans (BD-40, BD-43, W-172, Q-478 (a); his 9–11 Dec export)", () => {
+  const body = { kg: 76.7, heightCm: 183 };
+  const t = (d: string, hhmm: string) => new Date(`2026-12-${d}T${hhmm}:00Z`);
+  const walk = (d: string, from: string, to: string, m: number) => ({
+    id: d + from,
+    day: `2026-12-${d}` as const,
+    start: t(d, from),
+    // his 9 Dec walk ended at 10:58:23, the watch's total typed at 10:58 (AS_IT_ENDS_MS)
+    end: new Date(t(d, to).getTime() + (d === "09" ? 23_000 : 0)),
+    mode: "walk",
+    walkingM: m,
+  });
+  const night = (d: string, end: string) => ({
+    day: `2026-12-${d}` as const,
+    start: null,
+    end: t(d, end),
+  });
+  const reading = (d: string, hhmm: string, steps: number) => ({
+    day: `2026-12-${d}` as const,
+    steps,
+    level: null,
+    at: t(d, hhmm),
+  });
+  // his three days: a watch total typed right after the walks
+  const rows = {
+    steps: [
+      reading("09", "10:58", 4529),
+      reading("10", "08:45", 7058),
+      reading("11", "10:56", 3660),
+    ],
+    sessions: [],
+    trips: [
+      walk("09", "10:28", "10:58", 2300),
+      walk("10", "06:00", "06:30", 2300),
+      walk("10", "07:12", "07:42", 2300),
+      walk("11", "09:30", "09:47", 1200),
+      walk("11", "10:00", "10:17", 1200),
+      walk("12", "09:00", "09:30", 2300),
+    ],
+    sleeps: [
+      night("09", "06:30"),
+      night("10", "05:30"),
+      night("11", "06:30"),
+      night("12", "06:00"),
+    ],
+  };
+
+  it("learns his rate by the hour awake: the median of his days, inside the standard", () => {
+    // a walk of 2.300 m is 3.029 steps: 9 Dec 1.500 in 4,47 h · 10 Dec 1.000 in 3,25 h · 11 Dec 500 in 4,43 h → 336 · 308 · 113
+    expect(offSpanRate(rows, "2026-12-12", body)).toBeCloseTo(307.7, 1);
+    // fewer than three days: no rate, never an assumed one (BD-40)
+    expect(offSpanRate(rows, "2026-12-11", body)).toBeNull();
+  });
+
+  it("a day with a walk and no reading after it: the walk plus his usual steps till its end", () => {
+    const d = daySteps(rows, "2026-12-12", body);
+    // 2.300 m ÷ 0,7595 m = 3.029; 3,5 h awake × 307,7 = 1.077
+    expect(d.usual).toEqual({ steps: 1077, perHour: 308 });
+    expect(d.total).toBe(3029 + 1077);
+  });
+
+  it("a reading after the walks wins: no estimate", () => {
+    const d = daySteps(rows, "2026-12-11", body);
+    expect(d.usual).toBeNull();
+    expect(d.total).toBe(3660);
   });
 });
 
