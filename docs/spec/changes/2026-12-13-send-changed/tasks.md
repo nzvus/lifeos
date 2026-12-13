@@ -30,8 +30,19 @@ local one (W-187), and 5 is in `core`, for both.
    boxes on Oggi (`day-page.tsx`; Andamento's `presentWeek` untouched, PRD-55); (b) no answer of
    his on a look: nothing drawn changes (the page's data equal to main's, byte for byte, on his
    export); (c) nothing leaves his screen; (d) floor rows: `page:/oggi/[[...day]]` (its `since`).
-   **5d** [ ] the pieces that take the minute of now (the rows, the day's and the week's
-   scores, the card); the three cases timed on Postgres (the sweep's cost after a write).
+   **5d** [x] (13 Dec, branch `kept-minute`) each day's score kept by its own inputs and
+   computed once for the strip's numbers and bars (`keptScores`, `dayScoreOn`: only today's
+   takes the minute of now); the value's reference keyed on the fields it reads
+   (`valueInputs`); each cibo's stati on the day kept by its cibo (`ciboStati`). The three
+   cases timed over HTTP on a production build and Postgres, main against the branch. Tests
+   citing DT-63: the guard's count (12 → 19).
+   Places: (a) `dayScores`' one Oggi caller (`day-page.tsx`; Andamento's untouched, PRD-55),
+   `weekScores` and `weekBars` (an optional computed map, their other callers as before),
+   `valueRef` on Oggi, `dayBrandsOf`; (b) nothing drawn changes (the page's data equal to
+   main's, byte for byte, on his export); (c) nothing leaves his screen; (d) floor rows:
+   `page:/oggi/[[...day]]` (its `since`).
+   **5e** [ ] the day's rows (10 ms of a load): `row` in `day-page.tsx` closes over functions
+   (`timeOf`, `rowGrownOf`); moved out as a function of data, then kept per voce.
 6. [ ] A move between days by the week's strip is a whole page load (883 KB, found 13 Dec in the
    browser test): a script's move, so the held lists are not sent again.
 7. [ ] Timed on his phone (Q-306 (a)); then the question on Q-497 (c).

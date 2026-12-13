@@ -183,6 +183,16 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
   | A riga's grams changed | the same | 254 ms | **204 ms** (204, 203), 128 kept, 19 computed (its cibo's row, its pasti's, today's box, the outer parts) | open: the value's reference and the day's brands still fall whole for one cibo; the minute pieces (5d) |
 
   **Proven equal:** one guard's count changed and nothing else in a test (`reads.db.test.ts`: 6 → 12, the week's 7 days); a new test: rows kept under one name never push another name's piece out, and the default room of 32 still lets the oldest go; 482 tests in the day, Oggi, Andamento, db and food folders pass under `verify`; on his export under `verify`, the three cases: about 2.900 kept values computed again, all equal (`5c/t5c.txt`, «5c-verify»); **main against the branch**, one script on his export (`5c/same.x.db.test.ts`): the page's whole data after a load, a water change and a grams change, equal byte for byte (1 MB each, 217 add rows). **P1 by hand:** `week-kept.ts`'s imports (`closure.py`: 238 files, the 9 hits of 5b's `day-score.ts` and `conditional.ts`, kept's own layer); the rows' functions are the ones 5a searched. **Not seen:** over HTTP on a production build, Postgres, Vercel, his phone.
+
+  **Task 5, slice 5d, 13 Dec (a bare «yc»; branch `kept-minute`).** The ledger: 36 of 159 measured, 0 at the bound. **Built:** each day's score kept by its own inputs, and computed once on Oggi (it was computed twice, for the strip's numbers and its bars): a day gone takes no minute of now, so only today's falls; the value's reference keyed on what it reads of each cibo (values, price, edible share — not its uses, which a riga's grams move); each cibo's stati on the day kept by its cibo.
+
+  | Case | Bound, for any design | Before (5c) | Now | Over HTTP, Postgres: before 5c → now | Gap |
+  |---|---|---|---|---|---|
+  | Oggi opened, nothing written | `page-unchanged` | 62 ms | **56 ms** (56, 56) | 79, 78 → **75, 74 ms** | open: the day's rows, 10 ms (5e); over HTTP most of it is the 961 KB sent (task 3) |
+  | A water's ml changed | `tap-changed` | 180 ms | **175 ms** (175, 176) | 182, 156 → **146, 142 ms** | open: the rows (5e), the data sent (tasks 2, 3) |
+  | A riga's grams changed | the same | 204 ms | **176 ms** (176, 175) | 238, 238 → **163, 160 ms** | open: the same |
+
+  **Proven equal:** one guard's count changed (`reads.db.test.ts`: 12 → 19, each day's score); 487 tests in the day, Oggi, Andamento, db and food folders and the guard pass under `verify`; on his export under `verify` the three cases: about 3.240 kept values computed again, all equal; main (with 5c) against the branch by one script on his export: the page's whole data after a load, a water change, a grams change, equal byte for byte. **P1:** the new pieces' code is `day-score.ts`'s and `day-brands.ts`'s, searched in 5b and 5a. **Not seen:** Vercel and Neon (a network between the server and the database: each kept piece's reads are still asked, by md5), his phone.
 - **W-10** His 27 Nov, inbox (verbatim): «inoltre l'elenco è molto lento a caricarsi, è
   normale?» **Joins W-03** («…and slow»). Not normal. Formalized: measure the server time of
   `/corpo/elenco` and `/oggi/elenco` on his data (`readLibrary` reads every list and the

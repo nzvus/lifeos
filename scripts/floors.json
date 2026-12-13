@@ -529,8 +529,8 @@
       "now": "363 ms · 1024 KB (/oggi/2026-12-07)",
       "bound": "page-unchanged",
       "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "change 2026-12-13-send-changed: the rows, the scores and the card, which take the minute of now (kept per minute, or split from it), and the three cases on Postgres (the sweep's cost after a write, 107 of the water tap's 180 ms on PGlite); then its data not sent twice (W-185 cut 3)",
-      "since": "DT-63 slices 5a–5c, 13 Dec: the page's compute alone 256 → 62 ms nothing written, 375 → 180 after a water change, 347 → 204 after a riga's grams (`LIFEOS/review/2026-12-13/speed/t5b.x.db.test.ts`, 5c's copy `5c/t5c.txt`, PGlite, the weather answered once, median of 7; 5a's first numbers, 290 → 134, counted a weather request); over HTTP not measured again"
+      "next": "change 2026-12-13-send-changed 5e: the day's rows moved out of day-page.tsx as a function of data and kept per voce; then its data not sent twice (W-185 cut 3: of a load's 74 ms over HTTP, most is the 961 KB sent)",
+      "since": "DT-63 slices 5a–5d, 13 Dec: the page's compute alone 256 → 56 ms nothing written, 375 → 175 after a water change, 347 → 176 after a riga's grams (`LIFEOS/review/2026-12-13/speed/5c/t5c.txt`, PGlite, the weather answered once, median of 7); over HTTP on a production build and Postgres, /oggi/2026-12-12 (`5c/pgtime.py`, `pgtime.txt`, median of 7, two runs): before 5c 79 · 182 · 238 ms (78 · 156 · 238), after 5d 75 · 146 · 163 (74 · 142 · 160)"
     },
     "page:/oggi/[type]/[id]": {
       "state": "unmeasured"
