@@ -122,6 +122,7 @@ await Promise.all([
 ]);
 
 const index = {};
+const broken = [];
 const seeds = opt("--seeds") ? JSON.parse(fs.readFileSync(opt("--seeds"), "utf8")) : [];
 const queue = [...new Set([...START, ...seeds])];
 const seen = new Set(queue);
@@ -143,6 +144,9 @@ while (queue.length && Object.keys(index).length < MAX) {
   fs.writeFileSync(path.join(out, "pages", name + ".html"), body);
   fs.writeFileSync(path.join(out, "pages", name + ".txt"), text);
   index[url] = sha(body);
+  // a page the server failed (Next's error digest, or no 200) proves nothing: counted, and the run fails
+  if (status !== 200 || /\bERROR \d{6,}\b|digest/.test(text))
+    broken.push(`${status} ${url}`);
   const links = await page.$$eval("a[href]", (as) =>
     as.map((a) => a.getAttribute("href")),
   );
@@ -164,6 +168,8 @@ fs.writeFileSync(path.join(out, "server.log"), log);
 console.log(
   `${Object.keys(index).length} pages (+ the export) in ${Math.round((Date.now() - t0) / 1000)} s; ${queue.length} left in the queue (cap ${MAX})`,
 );
+fs.writeFileSync(path.join(out, "broken.txt"), broken.join("\n") + "\n");
+console.log(`${broken.length} pages the server failed (broken.txt)`);
 await browser.close();
 stop();
-process.exit(0);
+process.exit(broken.length ? 1 : 0);
