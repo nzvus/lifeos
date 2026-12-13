@@ -7,6 +7,7 @@ W-191: «dimostrarmi che c'è un limite»).
     python3 scripts/criteria.py          # every criterion and the scope's three checks, today
     python3 scripts/criteria.py --md     # the same as a markdown table (the proposal's phase 0)
     python3 scripts/criteria.py --save   # store today's values in scripts/criteria.json
+    python3 scripts/criteria.py --export <his export.json>   # and his jobs, from his data
 
 The scope's checks (proposal «The scope, closed»):
   P1  every tracked file is in exactly one area (`areas`, first match wins): 0 unassigned
@@ -121,6 +122,38 @@ def reach():
     return rows, (int(pages[1]), int(pages[2])) if pages else None
 
 
+def jobs(path, days=30):
+    """His jobs on an export (phase 1): voci he typed in the last `days` days, per type — how many
+    a day, righe and serie per voce, how often the same thing comes back (a saved pasto, the
+    same composition, the same amount): what an add must offer at its least."""
+    t = json.loads(Path(path).read_text(encoding="utf-8"))["tables"]
+    last = max(x["createdAt"] for x in t["entries"])[:10]
+    since = str(__import__("datetime").date.fromisoformat(last) - __import__("datetime").timedelta(days=days))
+    typed = [x for x in t["entries"] if x["createdAt"] >= since and x["source"] == "typed"]
+    lines, sets = {}, {}
+    for r in t["entry_lines"]:
+        lines.setdefault(r["entryId"], []).append(r["itemId"] or r["name"])
+    for r in t["training_sets"]:
+        sets[r["entryId"]] = sets.get(r["entryId"], 0) + 1
+    nums = {}
+    for v in t["entry_values"]:
+        if v["num"] is not None and v["field"] in ("ml", "steps", "weightKg"):
+            nums.setdefault(v["entryId"], v["num"])
+    out = {}
+    for kind in sorted({x["kind"] for x in typed}):
+        vs = [x for x in typed if x["kind"] == kind]
+        same = {}
+        for x in vs:
+            key = x["itemId"] or tuple(sorted(map(str, lines.get(x["id"], [])))) or nums.get(x["id"])
+            same[key] = same.get(key, 0) + 1
+        out[kind] = {"a day": round(len(vs) / days, 1), "voci": len(vs),
+                     "righe (median)": statistics.median([len(lines.get(x["id"], [])) for x in vs]),
+                     "serie (median)": statistics.median([sets.get(x["id"], 0) for x in vs]),
+                     "from a saved thing": sum(1 for x in vs if x["itemId"]),
+                     "distinct": len(same)}
+    return {"since": since, "days typed on": len({x["createdAt"][:10] for x in typed}), "per type": out}
+
+
 def spread(d):
     v = sorted(d.values())
     return {"min": v[0], "median": statistics.median(v), "max": v[-1], "n": len(v)} if v else {}
@@ -228,6 +261,8 @@ def measure():
 
 def main():
     now = measure()
+    if "--export" in sys.argv:
+        now["efficacy: his jobs (export)"] = jobs(sys.argv[sys.argv.index("--export") + 1])
     if "--save" in sys.argv:
         ledger = json.loads(LEDGER.read_text(encoding="utf-8"))
         ledger["today"] = {k: v for k, v in now.items() if not k.endswith("list")}

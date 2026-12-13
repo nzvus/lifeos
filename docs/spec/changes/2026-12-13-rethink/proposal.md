@@ -113,6 +113,64 @@ is the planning's floor, at 0 when phase 3 ends. **What phase 0 does not count y
 job (phase 1 lists the jobs from his export), the time and bytes of 121 floors rows, the
 invariants the code holds unwritten (phase 1).
 
+## Phase 1's hands (13 Dec): his jobs, the keepers, the list to drop
+`python3 scripts/criteria.py --export "<his export>"` counts the jobs; export `(5)`, 12 Dec: 83 days
+of data, the last 30 (13 Nov–12 Dec) typed on 31 days, 722 voci, **24 a day**.
+
+**His jobs** (typed, last 30 days). «Repeats» = how many distinct things those voci are. The bound
+is argued from P1 «the app cannot know what he did until he says it» and P2 «what repeats can be
+offered ranked by his usual at that hour (MOD-51), its time is now (MOD-15), its amount his
+standard»: a repeat costs **one choice**, a new thing one choice per riga.
+
+| Job | A day | Voci | Repeats | What it needs him to choose | Taps, bound | Today |
+|---|---|---|---|---|---|---|
+| log a pasto | 7,4 | 222 (median 5 righe) | **38 distinct**; 155 from a pasto salvato | which pasto; a new one: each riga | 1 (repeat) · 1 + righe | not measured |
+| a gym serie (in a sessione) | 5,4 esercizi, 466 serie | 163 | 22 esercizi, 3 schede | reps and load only when they differ from his standard | 1 per serie | not measured |
+| acqua | 5,3 | 160 | **2** (250 ml 131×, 500 ml) | the amount | 1 | 1 (ACT-10; +250 · +500) |
+| creatina, caffè | 2,4 | 72 | **2** | which | 1 | not measured |
+| passi | 1,4 | 41 | — (a count) | the number | 1 + digits | not measured |
+| sonno | 1,0 | 29 | 1 | bed, wake, quality | 3 | not measured |
+| pesata | 0,6 | 19 | — | the kg (+ 3 yes/no, 18 of 19 the same) | 1 + digits | not measured |
+| tragitto | 0,3 | 10 | 3 percorsi | which | 1 | not measured |
+| the catalog: new marca, formato, ingrediente, pasto | 3,7 | 111 made, 49 edited | — | their fields (labels: memory complete-every-field) | per field | not measured |
+| prices | 1,6 | 47 typed (121 imported) | — | the price | 1 + digits | not measured |
+| close the day; week targets; skip a ciclo's step | 0,8; 0,1; 0,1 | 23; 4; 3 | — | one tap | 1 | not measured |
+| read the day, judge, look back, plan ahead | daily | no trace in the data | — | — | 0 to see, 1 per level (PRD-19) | not measured |
+
+**Taps today are not measured** (the gap of phase 0). The phone's `timings` (ADR-0067) start in the
+next export and give the taps that write, per page; a Playwright run per job on local data gives
+the rest. Gap: **open**, measured before phase 2 weighs a design on efficacy.
+**What the jobs say for the target:** nearly everything he logs is a repeat — 38 pasti for 222,
+2 drinks, 2 doses, 3 schede, 3 percorsi. The add's first answer is «your usual, now», not a search.
+The Piano is barely used: 0 voci from a ritmo in 30 days, 19 pasti and 18 esercizi planned by hand.
+
+**The keepers** (nothing here is touched without proof on his export):
+- **His data:** 15 tables with rows (entries 2.101, entry_values 4.213, entry_lines 2.641,
+  entry_line_values 26.905, training_sets 1.948, catalog_items 631, catalog_values 6.428,
+  catalog_parts 309, price_observations 233, decisions 81, cycle_steps 35, cycle_step_items 21,
+  goals 9, money_movements 2, settings 1), his account, and `timings`.
+- **The decided spec:** 371 IDs + 365 ORCA cells (P3 gives each a phase); 165 «Today: built»
+  lines; 56 WHEN/THEN rules and CLAUDE.md's 4 invariants (the properties' first list, with
+  the 96 `throw`/refusals in `core`); the 22 «Refused» in BACKLOG (never offered again).
+- **The approved looks:** the 5 pages marked «rifinita» (Oggi, an area's Oggi, the two Elenco,
+  Come valutiamo) and the kit's 100 committed photos (PAT-94).
+
+**The list to drop** (candidates: phase 3 decides each, with its proof):
+
+| What | Size | Why it can go | Check before |
+|---|---|---|---|
+| 14 kit files only the gallery shows (Capture, ContextLine, Done, EmptyState, EntryHeader, Forms, MeasureTree, MeasureView, SortChips, Timer, Unknown, Why, timer, why) | 1.141 lines | no current page reaches them | inventory.mjs «old» |
+| the 7 replaced pieces (`replaced.json`: EntrySheet, Composer, FinishSheet, GymDone, Capture, Find, ObjectForm) | 1.395 lines | each has its successor | their doors at 0 (memory delete-needs-coverage-count) |
+| code only tests call (v1 parity 437, legacy Piano tables 172, …) | 1.226 lines | v1 retired (DT-42); the 4 old tables dropped by 0011 | his old files: loaded once more, or kept as data |
+| 5 writes only tests call (linkEntryItem, moveEntry, setUserKindArchived, saveDayToStep, reorderExercises) | — | no screen calls them | saveDayToStep is MOD-31: kept as a model, rewritten |
+| 5 empty tables (kinds, entry_links, receipts, money_lines, receipt_aliases) | 0 rows | product.md §4 «Not now», Q-17 (a) | a migration (rule 1: his word) |
+| `v1`/`v2` names: 68 paths, 476 lines, the Neon branch, `migrate-v2`, the exports' folder, the export's format name | — | his W-190 | a rename is a migration and a job: one step |
+| 22 old pages | — | rule 12: redone whole, not dropped — their jobs move into the current places | each job's door counted |
+| 24 data-fill scripts | — | each ran once | kept in git history; the next fill is data |
+
+**Fixed on the way (a twin):** `docs/spec/page-states.json` listed 6 routes deleted long ago and
+missed `/[area]/percorso/nuovo`; corrected, `map.md` rebuilt, ARCHITECTURE's «24 old» → 22.
+
 ## Not in this session
 Any code; any look; the Piano's and Andamento's screens (their models only).
 

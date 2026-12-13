@@ -1,8 +1,6 @@
 {
   "_why": "His §241 (o), 23 Nov: «devi marcare tutte le pagine o versioni di pagine che dobbiamo rifinire». rifinita = he said it is good and it holds what was decided; in parte = some pieces redone, the rest old; vecchia = holds almost nothing decided since 14 Nov (his 20 Nov, §105–§106); — = not a page (a redirect, a slot, auth, the gallery). Base: memory current-pages (20 Nov) + #374, #378. Read by scripts/map.mjs into map.md §5; a route missing here prints «?». Decided by Claude (§241 (o)); undo: delete this file and the column.",
   "/": ["—", "redirect"],
-  "/(.)aggiungi": ["—", "slot of ⊕'s sheet"],
-  "/[...rest]": ["—", "slot"],
   "/[area]/[[...day]]": [
     "rifinita",
     "Oggi of an area; his «vanno bene» 20 Nov; H3 sonno · pesata · acqua still to do"
@@ -18,17 +16,17 @@
   "/[area]/ciclo/[id]": ["—", "redirect"],
   "/[area]/elenco": ["rifinita", "his «vanno bene» 20 Nov; tiles §237, sort #376"],
   "/[area]/elenco/doppioni": ["vecchia", ""],
+  "/[area]/percorso/nuovo": [
+    "vecchia",
+    "a percorso created on a page of its own (RouteForm); 6 deleted routes taken off 13 Dec (rethink phase 1)"
+  ],
   "/[area]/piano": ["vecchia", "Piano = a day of Oggi in the future (§32)"],
   "/[area]/sessione/[id]": ["vecchia", "the gym running; tasks E (§59)"],
-  "/[area]/tragitto/nuovo": ["vecchia", ""],
   "/aggiungi": ["vecchia", "⊕'s sheet; PAT-60 one grammar not yet"],
-  "/aggiungi/[kind]": ["vecchia", ""],
   "/aggiungi/assunzione": ["vecchia", "the assunzioni: talk first (§236)"],
   "/aggiungi/assunzione/nuova": ["vecchia", "§236"],
-  "/aggiungi/attivita": ["vecchia", ""],
   "/aggiungi/pasto": ["vecchia", "the composer"],
   "/aggiungi/spesa": ["vecchia", ""],
-  "/aggiungi/tragitto": ["vecchia", ""],
   "/kit": ["—", "the gallery (PAT-94)"],
   "/kit/oggetto": ["—", "the gallery"],
   "/oggi/[[...day]]": ["rifinita", "his «vanno bene» 20 Nov; H3, H4, H5 still to do"],
