@@ -333,6 +333,22 @@ gives (BD-20; not computed here); a goal is a bound on such a read (W-154); a fo
 read after now, with the Piano's previsti. Where the extra kcal came from is the same read cut by
 pasto (MOD-61's parts), so the week says which pasti carried it.
 
+## Phase 2 settled (13 Dec, his «yc»)
+- **Design 2** (Q-521 (a)): one client app holding his data, in the phone and the browser; the spine
+  (one registry shape, one write door with undo, one read door); one sync route.
+- **The Piano** (Q-524 (a), W-193): coming days made freely like Oggi, the app suggests and judges,
+  nothing placed by itself; an impegno is the «attività» type back from away. No sequence, ritmo,
+  giornata tipo or ciclo object.
+- **The food follows the day** (Q-525 (a)): the week's kcal kept, split by what each day holds;
+  protein the same every day. Changes BD-31 and PL-61 (their delta in phase 3).
+- **One page of il tempo** (Q-527 (a), W-195): day · week · month, the past solid, the future dashed
+  and changed in place, the sessione opened from it; five keys kept, Oggi in the middle — Piano,
+  Oggi and Andamento open it at another zoom and place (PRD-16 built as one page).
+- **Words** (Q-523 (a), Claude's): the screens' Italian for domain things in code and tables,
+  English for programming words; `v1`/`v2` gone; the table renames a migration (his word then).
+- **Not settled here, for phase 3's order:** the phone's extras (W-194, «What the phone adds»);
+  hunger 1–5 back from «Not now» (his word when its step comes).
+
 ## Not in this session
 Any code; any look; the Piano's and Andamento's screens (their models only).
 
