@@ -69,6 +69,12 @@ store in IndexedDB (an empty store starts as slowly; a write in memory is 0,5 ms
 durability lost its rows). By the line above that is B; Q-519 asks him first, with one bounded
 try on OPFS as the pick. Trial 2 not run.
 
+**Trial 1 again, on OPFS, 13 Dec (Q-519 (a)): 4 of 4 lines met** (BACKLOG W-187 «Trial 1 again, on
+OPFS»): PGlite in a worker on the web view's private file store — a start 0,81–0,97 s, a write
+5,7 ms, 0 rows lost and 0 failed opens in 12 hard kills. Trial 2: the store kept across an emptied
+cache and an update; **a restart of the phone not run yet**. A's store is OPFS in a worker, never
+IndexedDB; the start has 31 ms of room, so the app's shell must not add to it.
+
 ## Consequences
 - The refactor's target shape is fixed by this: `core` takes its database and identity as arguments
   (it does), every action is a `core` function with a typed input that both shells bind, a screen
