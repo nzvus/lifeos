@@ -142,7 +142,13 @@ next export and give the taps that write, per page; a Playwright run per job on 
 the rest. Gap: **open**, measured before phase 2 weighs a design on efficacy.
 **What the jobs say for the target:** nearly everything he logs is a repeat — 38 pasti for 222,
 2 drinks, 2 doses, 3 schede, 3 percorsi. The add's first answer is «your usual, now», not a search.
-The Piano is barely used: 0 voci from a ritmo in 30 days, 19 pasti and 18 esercizi planned by hand.
+**The Piano is not built** (his 13 Dec, chat, verbatim: «Il piano non è usato perché non è
+implementato, genio del male.»): its page is «vecchia», a ritmo or a ciclo is set only on an old
+object page (`block-actions.ts`, `cycle-actions.ts`), «Salva come giornata tipo» has no button
+(MOD-31). So its 0 voci from a ritmo say nothing of his need: **a count on his export measures
+only what is built**; a job with no screen yet (the Piano, Andamento, Obiettivi) gets its need
+from his words (W-189, W-32, W-154, W-181), never from its use. He planned 19 pasti and 18
+esercizi by hand in 30 days without it.
 
 **The keepers** (nothing here is touched without proof on his export):
 - **His data:** 15 tables with rows (entries 2.101, entry_values 4.213, entry_lines 2.641,
