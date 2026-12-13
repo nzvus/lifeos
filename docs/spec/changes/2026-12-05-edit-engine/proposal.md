@@ -1040,3 +1040,13 @@ his usual bars, rule 03 — at the build none drawn where the rule's anchor is h
   **(A) recommended:** a thin strip under the bars, solid where the science is sure, hatched where it is a stima — your usual stays
   the bars, the advised the strip, one place each · **(B)** the ruler's ground lit behind the bars over the advised hours · **(C)**
   the hours outside the advised darkened. Answer «Q-505 A/B/C».
+
+**Answered 13 Dec:** Q-505 (A), his «yc». Undo: `git revert` of the build's commit (the clock keeps only his usual).
+**Built 13 Dec (slice 32):** the anchors and each voce's spans from the page's own data (`features/day/advised.ts`, no read of
+its own; the floors' row of `/oggi` says the 1,5 KB it adds and the next cut), the strip in the kit (`ClockPicker` `advised`,
+`advisedRuns`, kit.css `.k-clock-advised`). **Against round A** (`advised/built-cmp-360.png`, `-320.png`, the same three
+places): the same strip, height 110 px; differences, each decided: the line's dot sits over the strip (critic (5)); the
+Porridge's G ends 23:00, not 22:43, and the wake's B is 07:00–09:00, not 07:43–09:43 — the day's own night and tonight's
+logged bed, not his usual (Q-503 (a) «anchored on the day's own voci»; the round had used his usual for all). Named, open:
+the line is 9 px between the time and the dot (15 before); on 10 Dec he woke at 06:30, before B's band — said by the
+drawing only.

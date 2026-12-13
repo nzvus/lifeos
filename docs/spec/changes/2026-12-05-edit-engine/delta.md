@@ -210,13 +210,16 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   protein is a **protein snack** (Q-504 (a); ISSN 2017): bed − 60 → bed. Creatina and the rest: no band. A weak rule's
   band says «stima» (PRD-22). The numbers already in code move into this one declaration unchanged (`MEAL_SESSION`, the
   last coffee, water before bed). WHEN a voce's clock opens THEN the advised band is its type's rules read on that day's
-  anchors, or none. Drawn behind the clock with his usual (VIS-86): the look is the clock's next round. Today: built 13
-  Dec — the rules in the registry (kind `advised`, `core/kinds/advised.ts`), the engine `advisedSpans`
-  (`core/engines/time/advised.ts`), the snack's line `core/food/snack.ts`; no reader of the anchors yet, not drawn.
+  anchors, or none. The anchors are read from what the day's page already holds, no read of its own: wake = the end of
+  the day's night, bed = tonight's sonno when logged else his usual (never a default hour), the sessioni with both ends;
+  a sonno's end hangs on its own bed, its start draws none (its rule hangs on his usual, which the bars draw; rule 03).
+  Drawn on the clock (Q-505 (A), his «yc» 13 Dec): a 4 px strip on the bars' foot, solid where the rule is sure, the
+  bullet's planned hatch where it is a stima; where two overlap the sure wins; the bars and the line's dot go up over it;
+  no word (the drawing says in or out). Today: built 13 Dec — the rules (`core/kinds/advised.ts`), `advisedSpans`
+  (`core/engines/time/advised.ts`), the snack's line (`core/food/snack.ts`), the anchors and each voce's spans
+  (`features/day/advised.ts`, on Oggi's rows), the strip (kit `ClockPicker` `advised`, `advisedRuns`).
 
 ## Still to draw
 - The mark on the gym's serie (a sessione made for it, with its slice); a tile's «cos'è» where a tap
   now changes (the gym: W-131's study).
 
-## Still to draw (step 4c)
-- The advised band on the clock beside his usual: one round, then the build.

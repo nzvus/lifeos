@@ -51,6 +51,7 @@ import { food } from "@/i18n/food";
 
 import { noteAct, railKey } from "./entry-acts";
 import { useVoceClock, type ClockFor } from "./voce-clock";
+import type { VoceAdvised } from "./advised";
 import type { Details } from "./details";
 import { STATUS_LABEL, type Status } from "./filter";
 import { stepServings, typedServings } from "./servings";
@@ -130,6 +131,8 @@ export function EntryRow({
     trend?: TrendData | null;
     /** A pasto's lines' cibo voti, by line id (Q-184 (a), VIS-43). */
     lineScores?: Record<string, NonNullable<BoxEntry["score"]>>;
+    /** «The advised» hours for each clock it opens (Q-503 (a), Q-505 (A); `advised.ts`). */
+    advised?: VoceAdvised | undefined;
   };
   status: Status;
   rail?: boolean;
@@ -730,6 +733,7 @@ export function EntryRow({
             key={clockOf}
             value={clockAt}
             band={band}
+            advised={entry.advised?.[clockOf]}
             onSave={(t) => {
               setClock(null);
               if (t === clockAt) return;

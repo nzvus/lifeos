@@ -237,9 +237,11 @@ export { Unknown } from "./Unknown";
 export { TimeField } from "./TimeInput";
 export {
   ClockPicker,
+  advisedRuns,
   clockDay,
   parseClock,
   typedClock,
+  type ClockSpan,
   type ClockWords,
 } from "./ClockPicker";
 export { brandTint } from "./brand-tint";

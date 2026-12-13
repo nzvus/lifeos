@@ -79,12 +79,49 @@ export function clockDay(band: readonly number[] | undefined): {
   return { from, bars: bars.map((x) => x / top), lit };
 }
 
+/** «The advised» hours of a thing (Q-503 (a), Q-505 (A)): wall minutes, `to` before `from` past
+ *  midnight; `sure` when the science is (a guideline, a meta-analysis…), else a stima. */
+export type ClockSpan = { from: number; to: number; sure: boolean };
+
+/**
+ * The advised hours as runs on the ruler that starts at hour `from` (left and width in %), in its
+ * order; where two overlap a sure one wins over a stima. Pure.
+ */
+export function advisedRuns(
+  spans: readonly ClockSpan[],
+  from: number,
+): { left: number; width: number; sure: boolean }[] {
+  const lv = new Array<number>(DAY).fill(0);
+  for (const s of spans) {
+    const a = (((s.from - from * 60) % DAY) + DAY) % DAY;
+    const n = (((s.to - s.from) % DAY) + DAY) % DAY;
+    for (let k = 0; k < n; k++) {
+      const m = (a + k) % DAY;
+      lv[m] = Math.max(lv[m]!, s.sure ? 2 : 1);
+    }
+  }
+  const out: { left: number; width: number; sure: boolean }[] = [];
+  for (let m = 0; m < DAY;) {
+    let e = m;
+    while (e < DAY && lv[e] === lv[m]) e++;
+    if (lv[m])
+      out.push({
+        left: (m / DAY) * 100,
+        width: ((e - m) / DAY) * 100,
+        sure: lv[m] === 2,
+      });
+    m = e;
+  }
+  return out;
+}
+
 export function ClockPicker({
   value,
   onSave,
   onClear,
   onCancel,
   band,
+  advised,
   words = WORDS.clock,
   reveal = true,
 }: {
@@ -96,6 +133,9 @@ export function ClockPicker({
   onCancel: () => void;
   /** His hours for this thing: 24 shares, index = the hour (how often he did it then). */
   band?: readonly number[] | undefined;
+  /** «The advised» hours (Q-505 (A)): a strip on the bars' foot, solid where sure, hatched where
+   *  a stima — his usual the bars, the advised the strip, one place each (rule 03). */
+  advised?: readonly ClockSpan[] | undefined;
   words?: ClockWords;
   /** Opened by a tap: scrolled into view whole. false where it is drawn open (the gallery). */
   reveal?: boolean;
@@ -109,6 +149,7 @@ export function ClockPicker({
   const press = useRef<{ x: number; moved: boolean } | null>(null);
   const self = useRef<HTMLDivElement>(null);
   const day = clockDay(band);
+  const runs = advised?.length ? advisedRuns(advised, day.from) : [];
   // opened low on the page, it comes up whole: never under a sticky «Salva» or the bar
   useEffect(() => {
     if (reveal) self.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
@@ -142,7 +183,12 @@ export function ClockPicker({
   };
 
   return (
-    <div ref={self} className="k-clock" role="group" aria-label={words.hours}>
+    <div
+      ref={self}
+      className={"k-clock" + (runs.length ? " advised" : "")}
+      role="group"
+      aria-label={words.hours}
+    >
       <div className="k-clock-day">
         <button
           type="button"
@@ -194,6 +240,17 @@ export function ClockPicker({
                   style={
                     { "--h": Math.max(4, Math.round(x * 100)) + "%" } as CSSProperties
                   }
+                />
+              ))}
+            </div>
+          )}
+          {runs.length > 0 && (
+            <div className="k-clock-advised" aria-hidden="true">
+              {runs.map((r) => (
+                <i
+                  key={r.left}
+                  className={r.sure ? "sure" : undefined}
+                  style={{ "--l": r.left + "%", "--w": r.width + "%" } as CSSProperties}
                 />
               ))}
             </div>
