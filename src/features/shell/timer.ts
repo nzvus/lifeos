@@ -71,13 +71,14 @@ export function moveDrawn() {
 /** The page load: from the page asked to the app ready, its bytes once the browser counted them. */
 export function loadReady() {
   const ms = Math.round(performance.now());
+  const path = window.location.pathname; // the page loaded, even if a move follows at once
   window.setTimeout(() => {
     const nav = performance.getEntriesByType("navigation")[0] as
       PerformanceNavigationTiming | undefined;
     queue.push({
       at: wall(0),
       kind: "load",
-      path: window.location.pathname,
+      path,
       ms,
       bytes: nav?.decodedBodySize || null,
       device: device(),
