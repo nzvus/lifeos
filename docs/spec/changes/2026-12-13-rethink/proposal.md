@@ -311,6 +311,28 @@ by itself. The targets (Q-525 (a)): the week's kcal kept (the goal's pace), spli
 what each holds (MOD-64, the week as the frame), protein the same every day — so moving the gym
 moves the food. The size of the split comes from BD-13's session cost: not computed here.
 
+## What the phone adds (13 Dec, his W-194 «cosa potremmo fare in più?»)
+Ranked by the taps it saves on his jobs (phase 1's counts, 30 days); each a lead to try on his
+phone, as trials 1–2 were (ADR-0069's report gives leads, not facts):
+
+| Extra | His job it serves (30 days) | What changes | Needs |
+|---|---|---|---|
+| Health Connect: steps | passi typed 41 times | 0 taps: read every hour, typed only to correct (MOD-54's «native shell», BD-40) | the plugin, trial 4 of ADR-0069 |
+| Health Connect: sleep | sonno every morning (36 of 62 typed by him) | proposed from the phone's night, one tap to keep | a source that writes it (a watch, or Samsung Health's own): his answer |
+| a home-screen widget | acqua 160 voci (the most), creatina · caffè 72 | one tap without opening the app (the dock's chips, PAT-99) | the shell |
+| notifications from the plan | the Piano's previsti (Q-524) | «Preworkout ora» 32 min before the gym; «la giornata è aperta» at night | local, no server |
+| the gym's place | sessione 16, tragitti Casa-Palestra 10 | arriving offers «Inizia Pull»; the walk there logged with its distance | location, his yes (privacy) |
+| the camera, native | catalog 111 made, labels typed by hand | barcode faster; a label read offline (deterministic, PRD-27) | a study: which reader |
+| a smart scale or a watch | pesata 19 | read through Health Connect | only if he has one |
+| hunger after a pasto | his «ho un sacco fame» (W-194) | one tap 1–5 an hour after, to find what keeps him full | product.md §4 «Not now» lifted: his word |
+
+**Andamento, as drawn (block E), for his case:** one read — a field of a type over a period —
+gives every chart; his weight 75,5 → 76,9 kg (weekly means, 3 Nov – 12 Dec) beside the pace his
+goal asks (−0,37 kg a week), and the kcal of each week against the target the learnt expenditure
+gives (BD-20; not computed here); a goal is a bound on such a read (W-154); a forecast is the same
+read after now, with the Piano's previsti. Where the extra kcal came from is the same read cut by
+pasto (MOD-61's parts), so the week says which pasti carried it.
+
 ## Not in this session
 Any code; any look; the Piano's and Andamento's screens (their models only).
 
