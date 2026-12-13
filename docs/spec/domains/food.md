@@ -11,10 +11,9 @@ IDs `FD-nn`. Sources: ledger IDs, phase 1 answers (`n04`, `c08`, `x06`: `audit-2
 - **FD-01** Levels ingrediente › marca › formato (MOD-21 «levels»). Values resolve formato › marca › ingrediente,
   field by field, each with its provenance; meals, goals and voti use only the ingrediente. [FOOD-17, HOME-02,
   ADR-0055, ADR-0060] — Today: built.
-- **FD-02** A line with no product reads the food's preferred product (last used), else the food's own
-  values. No mean across brands (x06, c08; supersedes objects.md §9.1(a), FOOD-45, ADR-0060 «generic mean»);
-  the first food with two products eaten reopens it as a change (PRD-41). — Today: built ahead
-  (`core/food/brands.ts` use-weighted mean, dormant: no food has two products).
+- **FD-02** A cibo with marche reads, field by field, its marche's mean weighted by his use (`brandMean`), its
+  own value only where no marca holds the field; a line with no product reads that. [ADR-0068, Q-512 (a); supersedes
+  «no mean» (x06, c08)] — Today: built in the add (`choices.ts`); not yet on view or in the box (food-data §9).
 - **FD-03** A barcode belongs to the formato (GS1: new GTIN per net content); a formato has its weight,
   a free name (default its size) and own values only where its label differs; no formats in meals (x06); a
   cooked version stays a marca «Cotte» (Q-153 (a)). [FOOD-48, objects §3–§4, ADR-0060, MOD-22] — Today: built.

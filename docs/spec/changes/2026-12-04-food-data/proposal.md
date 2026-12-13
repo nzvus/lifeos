@@ -581,6 +581,30 @@ E, F — nothing to write. **Dry-run again** (same export, `q302/dry-apply.ts`),
 93 → 214 (106 + 15; the letters' confezioni +16, one of them Uova's 4 Nov price from part 3), the
 crema's marca «Esselunga», every other count as above; the second run changed nothing.
 
+## §9 A cibo's values against its marche — Q-512 (a), ADR-0068 (13 Dec, planned)
+**His words:** W-188 and his answer (BACKLOG Done, Q-512). **Reading list** (searched: «marca»,
+«product», «lineEstimates», «per100», ADR-0055, FD-01, FD-07, FD-08, memory cibo-box-two-branches,
+micros-computed-on-read, value-where-the-line-reads): ADR-0055 «The rules» («Values resolve format ›
+product › food, field by field»); FD-07 («a food line copies the resolved values»: kcal and macros a
+snapshot); `core/food/kinds.ts` `lineEstimates` («its marca's own for each field it has, else its
+cibo's»); `core/food/catalog.ts` `estimateRows`, `readFoodEstimates`, `readEstimateSources`,
+`readFoodChoices`, `packed`; `core/verbs` `readValues`; `core/catalog/item-values.ts`.
+**Found 13 Dec:** the add already applies the rule — `readFoodChoices` → `choices.ts` `brandMean`
+(weighted by his use, ADR-0060), so a cibo logged with no marca takes its marche's mean; FD-02's old
+«dormant» was stale. The flaw is the other readers, which read the cibo's own stored value.
+**Plan:** (1) no new function: `brandMean` everywhere; a test on the milk (cibo 2.000, one marca 120 →
+120) and a random-input test, each reader against `choices.ts`'s result on the same items (floors 5).
+The weights: from the choices a page already holds (Oggi and the Elenco read them), never a new read;
+a reader with none is named. (2) each reader above adds its foods' marche to the rows it already selects (the
+same statement, `parent_id` in the asked ids) and applies (1) — no new query. (3) the cibo's box:
+«media di n marche» (n > 1), a field a marca holds read-only there. (4) **floors, his condition:**
+before and after on his export, one script (`LIFEOS/review/2026-12-13/marche/`): each reader's
+statements (equal: the ceiling in `reads.db.test.ts`), rows and bytes read, ms median of 10 warm
+runs; a page's bytes sent. A row that grows is a gap named, with its next cut (the mean inside SQL).
+(5) the righe that move: their micros per day, before | after, listed in the PR (the 38 without a
+marca and every riga where a cibo's own differed). **Not decided by this:** C (one level for one
+marca) stays ADR-0055's tripwire, unasked.
+
 ## Not in this change (yet)
 Q-302 (a) the gaps' migration (its own §, his «migrate v2»); the delete list (his numbers).
 
