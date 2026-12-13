@@ -185,4 +185,38 @@ describe("kept, under `verify` (every other test database)", () => {
     await expect(bad()).rejects.toThrow("kept value differs");
     await t.close();
   });
+
+  it("throws when an input is changed after a piece took it (P3: keyed once per object)", async () => {
+    const t = await createTestDb();
+    const o = ownerFromVerifiedSession(await createTestUser(t.db, "a@example.test"));
+    const list = ["a"];
+    const size = () =>
+      kept(t.db as unknown as Db, o, "size", { list }, async () => list.length);
+    expect(await size()).toBe(1);
+    expect(await size()).toBe(1);
+    list.push("b");
+    await expect(size()).rejects.toThrow("input changed after it was keyed: list");
+    await t.close();
+  });
+});
+
+describe("kept, an input keyed once per object (DT-63)", () => {
+  it("two objects of equal value have one key, a changed copy another", async () => {
+    const t = await createTestDb({ reads: { each: true } });
+    const o = ownerFromVerifiedSession(await createTestUser(t.db, "a@example.test"));
+    let runs = 0;
+    const size = (list: readonly string[]) =>
+      kept(t.db as unknown as Db, o, "size", { list }, async () => {
+        runs += 1;
+        return list.length;
+      });
+    const one = ["a", "b"];
+    expect(await size(one)).toBe(2);
+    expect(await size(one)).toBe(2);
+    expect(await size(["a", "b"])).toBe(2);
+    expect(runs).toBe(1);
+    expect(await size([...one, "c"])).toBe(3);
+    expect(runs).toBe(2);
+    await t.close();
+  });
 });

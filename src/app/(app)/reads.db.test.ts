@@ -142,8 +142,10 @@ describe("a page's reads stay under its ceiling (PRD-31; reads-baseline.json)", 
         await settle(await run());
         // nor is a kept piece computed again (kept.ts, DT-63): nothing it read was written
         expect(keptCounts.computed, `${route} computed a kept piece again`).toBe(0);
-        // Oggi keeps the add's list and the day's brands (a sessione's views when it has one)
-        if (route === "/oggi") expect(keptCounts.kept).toBe(2);
+        // Oggi keeps the add's list, the day's brands, the value's reference and the week's
+        // boxes (a sessione's views when it has one): 4; `verify` computes the list again to
+        // compare it, and that asks its two kept halves (his cibi's rows, the gym's): 6
+        if (route === "/oggi") expect(keptCounts.kept).toBe(6);
         // a visit with nothing changed since the last one brings no rows from the database
         // (conditional.ts, W-183): each read is answered by its md5 alone
         expect(carried, `${route} read rows again on a repeat visit`).toEqual([]);

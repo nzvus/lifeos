@@ -16,5 +16,7 @@
   again while every one of those md5s is the same; WHEN it writes, opens a transaction or has an
   argument that cannot be told apart by value THEN it is never kept; a kept value is per user.
   In `core` (`core/db/kept.ts`), so the same for the web app and a local one (W-187). [his W-185;
-  Q-501 (a)] Today: on Oggi the add's list, the day's brands and a sessione's views (slice 5a: a
-  repeat load's compute 290 → 134 ms on his 12 Dec); the day's own scores and the card not yet.
+  Q-501 (a)] Today: on Oggi the add's list (its cibi's rows and the gym's kept apart from the
+  uses), the day's brands, a sessione's views, the value's reference and the week's boxes
+  (slices 5a, 5b: a repeat load's compute 256 → 62 ms on his 12 Dec, a water tap's 375 → 190);
+  the rows, the day's own scores and the card not yet.

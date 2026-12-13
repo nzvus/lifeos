@@ -16,8 +16,14 @@ local one (W-187), and 5 is in `core`, for both.
    first three pieces: the add's list, the day's brands, a sessione's views. Tests citing DT-63:
    `core/db/kept.db.test.ts`; the guard in `app/(app)/reads.db.test.ts`.
    Places: (a) the three are computed in `readAddThings` (`add-things.ts`; callers: `readDayDock`), `readDayBrands` (`day-brands.ts`; `day-page.tsx`) and `readSessionViews` (`session-score.ts`; `day-page.tsx`, `routine-view.ts`, `exercise-view.ts`, `session-score.ts:140`): all built, every caller passes through the kept one; (b) no answer of his on a look: nothing drawn changes; (c) nothing leaves his screen; (d) floor rows: `page:/oggi/[[...day]]` (its `since` note; HTTP not measured again).
-   **5b** [ ] the day's own scores (food, sleep, week) and the card as kept pieces; the add's
-   list split so a water tap does not compute it again.
+   **5b** [x] (13 Dec, branch `kept-day`) the add's list split (`addFood`, `addTraining`: a water
+   tap computes neither again); the local time of an instant asked once (`localParts`: the
+   sleep scores' cost); the value's reference and the week's boxes kept; a key takes each input
+   once (kept.ts P3). Tests citing DT-63: `kept.db.test.ts`, `logical-day.test.ts`, the guard.
+   Places: (a) `readThingsOf` (`add-things.ts`; its one caller `readAddThings`), `localParts` (`core/engines/time/logical-day.ts`; every caller, the function itself changed), `valueRefOf` and `presentWeek` in `day-page.tsx` (their other callers, Andamento, the Elenco and a cibo's page, untouched: PRD-55, a later slice); (b) no answer of his on a look: nothing drawn changes; (c) nothing leaves his screen; (d) floor rows: `page:/oggi/[[...day]]` (its `since` note).
+   **5c** [ ] the pieces that take the minute of now (the rows, the day's and the week's scores,
+   the card), a key per day for the week's boxes and per cibo for the add's rows; the three
+   cases timed on Postgres (the sweep's cost after a write).
 6. [ ] A move between days by the week's strip is a whole page load (883 KB, found 13 Dec in the
    browser test): a script's move, so the held lists are not sent again.
 7. [ ] Timed on his phone (Q-306 (a)); then the question on Q-497 (c).
