@@ -6462,6 +6462,33 @@ html {
     inset 0 0 0 2px var(--tomato),
     0 0 0 4px var(--sheet);
 }
+/* a row of choices with words (Q-507 (C)): each choice its name and its «cos'è» in two lines,
+   read before it is picked; 170 px, so the next one shows beside it */
+.k-box.bands .k-kinrow.k-facts.choosing.worded > .k-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 2px;
+  width: 170px;
+  white-space: normal;
+  text-align: left;
+}
+.k-box.bands .k-kinrow.k-facts.choosing.worded > .k-choice > .k-factv {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.k-choicewhat {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--fs-b2);
+  line-height: 1.3;
+  font-weight: 400;
+}
 .k-box.bands .k-kinrow.k-facts.choosing > .k-choice.on {
   box-shadow: inset 0 0 0 2px var(--fam, var(--ink));
 }

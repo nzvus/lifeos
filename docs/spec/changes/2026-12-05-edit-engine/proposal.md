@@ -1111,3 +1111,11 @@ in every look (Q-506 (a)): a fact's tile then has one gesture.
   `sheet-320.png`, the boxes measured +81, +27, +19 px)* **(C) recommended:** every choice carries its own words in two lines,
   so you read what each one is before you pick it, and the box grows least · **(A)** the «cos'è» tile of the value that is on,
   under the choices · **(B)** the value that is on carries its words in two lines. Answer «Q-507 A/B/C».
+
+**Answered 13 Dec:** Q-507 (C), his «yc». Undo: `git revert` of the build's commit (the hold shows the «cos'è» again).
+**Built 13 Dec (slice 33):** kit `FactRow` — a choice with `of` (its words' family) opens its row on a tap whatever its count
+(decided here, one line: «Lati», two states, would cycle with no row to say its words; undo: drop `of` from its caller), each
+choice its words (`useAboutFamily`, `.k-choicewhat`); the explaining holds gone (a choice's and a number's: the number's had no
+caller). **Against round C** (`holds/built-cmp-360.png`, `-320.png`): boxes +19 px as the round (650, 189 at 360; 640, 189 at
+320); one difference, named: the on choice sits 4 px further left, placed by the row's own scroll rule (the drawing used a 6 px
+gap). A first build was 8 px taller (its 6 px padding; the round's had lost to the tile's 2 px): fixed. Kit photos unchanged.

@@ -40,6 +40,13 @@ export function useAbout(of: string | undefined): AboutText | undefined {
   return of ? words[of] : undefined;
 }
 
+/** The texts of one family («pattern»): each key's, if the app gave one (a row of choices, Q-507 (C)). */
+export function useAboutFamily(family: string | undefined) {
+  const words = useContext(Words);
+  return (key: string): AboutText | undefined =>
+    family && key ? words[family + ":" + key] : undefined;
+}
+
 /** A thing's «cos'è · cosa tocca» as the explained fact's tile; nothing when it has no text. */
 export function AboutTile({
   of,

@@ -65,6 +65,8 @@ export function exerciseFacts(x: NonNullable<Exercise["set"]>, save?: Save): Fac
             options: options(words),
             // «—» first: back to not set, learnt again or from the attrezzo (his §315, TR-02)
             none: "—",
+            // each choice's «cos'è» in the row (Q-507 (C)): the families are the field's names
+            of: key,
             save: (v: string) => save(key, v === "" ? null : v),
           },
         }

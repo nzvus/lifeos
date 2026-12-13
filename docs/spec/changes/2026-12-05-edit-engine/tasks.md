@@ -98,6 +98,8 @@
    Next slices: W-131's two questions (when a tile shuts; the kit's colours in its words), one each; the archive's door; the sort keys' size (W-145, its own round); R8 «↺»; the other pieces; a name (+2 px); R7 one toast.
    W-177 (1) counted 13 Dec (proposal «W-177 (1), taps against holds»): 8 pieces with a tap and a hold, 3 against R6 (a fact's «cos'è», a number's «cos'è», a stato's chips) — Q-506 due, pick (a). `StepEnds` types on a tap already: only its look left.
    Answered 13 Dec: Q-506 (a), his «yc»; the count corrected (2 of 8, one piece: a fact's tile with words). Round 1 drawn (proposal «Q-506 (a), round 1», `LIFEOS/review/2026-12-13/holds/`): A · B · C — Q-507 due, pick C.
+   Answered 13 Dec: Q-507 (C), his «yc». Slice 33 built 13 Dec: kit `FactRow` `choose.of` + `useAboutFamily` + kit.css `.worded`, `.k-choicewhat`; callers `exercise-box.tsx` (pattern, equipment, sides), `boxes.tsx` (group). Test citing Q-507: kit `choice-words.test.tsx`.
+   Places: (a) every fact choice with words — a cibo's «Gruppo» in the Elenco, an esercizio's «Movimento», «Attrezzo», «Lati»; opened on Carote and the Panca at 360 and 320; a choice with no words keeps its cycle or plain row; (b) against `holds/C-*.png` side by side, the same heights; (c) removes the hold that showed a fact's «cos'è».
 - [x] 17. A «cos'è» tile goes at a tap outside it (Q-472 (b), PAT-51): kit `shut-outside.ts` (`useShutOutside`, a click
   outside the tile and the row of its keys), wired in `InfoTile`/`AboutTile` and their six callers (FactRow,
   NutrientColumns, LiveRun ×2, StatoTiles — only the words, the stato stays picked —, VotoAsk); not on `open`
