@@ -1,6 +1,6 @@
 # Change 2026-12-13-condense — the same app in half the code, one door per job (macro session 8)
 
-**Status:** proposed 13 Dec — **stop A: his word on this plan** (CLAUDE.md rule 3: no large
+**Status:** **paused 13 Dec at task 2 by his W-190**: the whole project is thought again first, in change `2026-12-13-rethink`, which takes in this plan. Was: proposed 13 Dec — stop A: his word on this plan (CLAUDE.md rule 3: no large
 multi-file change without an approved plan). Task 1 (the ledger, a script and no app code) is
 built before it.
 **Zoom:** Z3 (`patterns.md` PAT-24: every write is a verb) and Z5 (`domains/data.md` DT-65: the

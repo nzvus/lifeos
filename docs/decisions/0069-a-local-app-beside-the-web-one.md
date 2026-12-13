@@ -72,7 +72,8 @@ try on OPFS as the pick. Trial 2 not run.
 **Trial 1 again, on OPFS, 13 Dec (Q-519 (a)): 4 of 4 lines met** (BACKLOG W-187 «Trial 1 again, on
 OPFS»): PGlite in a worker on the web view's private file store — a start 0,81–0,97 s, a write
 5,7 ms, 0 rows lost and 0 failed opens in 12 hard kills. Trial 2: the store kept across an emptied
-cache and an update; **a restart of the phone not run yet**. A's store is OPFS in a worker, never
+cache, an update and a restart of the phone (**trial 2 passed**, 13 Dec; the first start after a restart
+1,21 s, then 0,74–0,77 s). A's store is OPFS in a worker, never
 IndexedDB; the start has 31 ms of room, so the app's shell must not add to it.
 
 ## Consequences
