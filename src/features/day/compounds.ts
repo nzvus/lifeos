@@ -27,7 +27,7 @@ import {
 import { creatineWords, type CreatineState } from "@/core/food/creatine";
 import { caffeineBedRange, levelAt, LEVEL_WORDS } from "@/core/engines/targets";
 import { lineTotals } from "@/core/food/totals";
-import { addDays, type IsoDate } from "@/core/engines/time";
+import { addDays, localParts, type IsoDate } from "@/core/engines/time";
 import { isEaten } from "@/core/kinds";
 import type { AndamentoData, TrendData } from "@lifeos/kit";
 
@@ -39,9 +39,24 @@ export type CompoundContext = {
   bed: { at: Date; known: boolean; usual?: boolean } | null;
   /** An instant as his clock says it («00:28»); the zone's, given by the page. */
   timeOf?: (d: Date) => string;
+  /** His clock's zone: the same words as `timeOf`, given as data so a piece reading the
+   *  context can be kept by it (DT-63, task 5e). */
+  timeZone?: string;
   /** The creatine stores on the day (core/food/creatine); null when none in the window. */
   creatine: CreatineState | null;
 };
+
+/** How an instant is said: the page's `timeOf`, else his zone's, else Rome's. */
+const clockOf = (ctx: CompoundContext) =>
+  ctx.timeOf ??
+  (ctx.timeZone
+    ? (d: Date) => F.time(localParts(d, ctx.timeZone!).minute)
+    : (d: Date) =>
+        d.toLocaleTimeString("it-IT", {
+          hour: "2-digit",
+          minute: "2-digit",
+          timeZone: "Europe/Rome",
+        }));
 
 const servingsOf = (i: DayItem) =>
   typeof i.values["servings"] === "string" ? i.values["servings"] : null;
@@ -128,14 +143,7 @@ function caffeineNotes(
   const meta: string[] = [];
   const day = ctx.doses.reduce((a, d) => a + d.mg, 0);
   if (ctx.bed) {
-    const clock =
-      ctx.timeOf ??
-      ((d: Date) =>
-        d.toLocaleTimeString("it-IT", {
-          hour: "2-digit",
-          minute: "2-digit",
-          timeZone: "Europe/Rome",
-        }));
+    const clock = clockOf(ctx);
     const left = caffeineLeft(ctx.doses, ctx.bed.at);
     const level = levelAt(left, caffeineBedRange());
     if (level !== "good") {
@@ -267,14 +275,7 @@ function caffeineDose(
         levels: [{ name: "oggi", panels: [] }],
       },
     };
-  const clock =
-    ctx.timeOf ??
-    ((d: Date) =>
-      d.toLocaleTimeString("it-IT", {
-        hour: "2-digit",
-        minute: "2-digit",
-        timeZone: "Europe/Rome",
-      }));
+  const clock = clockOf(ctx);
   const bed = ctx.bed.at.getTime();
   // the caffeine in the body from an hour before the first coffee to bedtime, every half hour
   const from = Math.min(...ctx.doses.map((d) => d.at.getTime())) - 3_600_000;

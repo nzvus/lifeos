@@ -13,11 +13,8 @@
  * score is computed from it, never stored.
  */
 import { startEntry } from "@/features/training/present";
-import { mealPortion } from "@/core/food/portion-day";
-import { momentOf } from "@/core/food/moment";
 import { readUsualShares } from "@/core/food/portion-read";
 import { dayCardOf } from "@/features/day/day-card";
-import { withWhy } from "./elenco/meal-box";
 import { notFound } from "next/navigation";
 import {
   Box,
@@ -48,12 +45,9 @@ import { dockLeft, usualADay } from "@/core/account/dock";
 import { readPlace } from "@/core/account/place";
 import { weatherChips } from "@/app/_server/weather";
 import { WeatherCard } from "@/features/day/WeatherCard";
-import { stimaWaits } from "@/features/day/details";
 import { skyOf } from "@/core/engines/environment";
 import { DayDock } from "@/features/day/DayDock";
 import { PendingVoci } from "@/features/add/pending";
-import { common } from "@/i18n/common";
-import { dayReadings, withStep } from "@/features/day/readings";
 import { takenOn } from "@/core/food/taken";
 import { startGym } from "../palestra/actions";
 import {
@@ -65,7 +59,7 @@ import {
   weightProgress,
 } from "@/core/goals";
 import { ensureWeekTargets, plannedSessionCost } from "@/core/energy";
-import { burnText, dayNow, rowBurns, tuneOf } from "@/features/day/burn";
+import { dayNow, rowBurns, tuneOf } from "@/features/day/burn";
 import { planTag, cycleWords, readDayPlans, writeDayPlan } from "@/core/plans";
 import { DayPlanBar } from "@/features/day/DayPlanBar";
 import { planRows } from "./plan-rows";
@@ -73,43 +67,32 @@ import { readDayDock } from "./dock-data";
 import { skipStep } from "./[[...day]]/plan-actions";
 import { readExercises, readRoutines } from "@/core/training";
 import { readFoodChoices, readFoodEstimates } from "@/core/food/catalog";
-import { dayByMeal, foodIds, mealL0 } from "@/features/day/nutrients";
+import { dayByMeal, foodIds } from "@/features/day/nutrients";
 import { keptScores, keptWeek } from "@/features/day/week-kept";
 import { dayScore, weekBars, weekScores, weightOn } from "@/features/day/day-score";
 import {
-  lineScores,
-  mealScore,
   nightOf,
-  nightWordsOf,
   sleepScore,
   waterOf,
   waterGrown,
-  weighGrown,
   sleepGrown,
-  weighScore,
   type ScoreContext,
 } from "@/features/day/score";
 import { choiceIds, valueInputs, valueRefOf } from "@/features/day/value";
 import { readPricedDay } from "@/features/day/priced";
 import { weekRhythm } from "@/features/day/rhythm";
-import { sessionGrown, type Grown } from "@/features/day/session-grown";
 import { readVoceGrown } from "@/features/day/voce-grown-read";
-import { fromTag } from "@/features/day/from-tag";
-import { voceFace } from "@/features/day/voce-face";
-import { rowValue } from "@/features/day/voce-grown";
 import {
   caffeineDoses,
-  intakeDose,
   creatineDose,
   creatineTrend,
-  withCompounds,
   type CompoundContext,
 } from "@/features/day/compounds";
-import { details, hasDetails } from "@/features/day/details";
-import { isRunning, present, servingsOf } from "@/features/day/present";
+import { isRunning, present } from "@/features/day/present";
 import { readSessionViews } from "@/features/training/session-score";
 import { DayView } from "@/features/day/DayView";
 import { readDayBrands } from "./day-brands";
+import { dayRows } from "./day-rows";
 import { withKindVoti } from "./add-voti";
 import {
   addWater,
@@ -130,12 +113,6 @@ import { foodCost } from "@/features/day/day-cost";
 import { areaBars } from "@/features/day/area-bars";
 import { readCreatine } from "@/core/food/creatine-read";
 import { usualBedMinute } from "@/core/food/compounds";
-
-/** A meal's score on its box, when it has one (exactOptionalPropertyTypes: no `score: undefined`). */
-const mealWhy = <S extends { parts: { key?: string; why?: string }[] }>(
-  s: S | null | undefined,
-) => (s ? withWhy(s) : undefined);
-const withScore = <T,>(s: T | undefined) => (s === undefined ? {} : { score: s });
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -332,7 +309,8 @@ export async function DayPage({
       : usualBed !== null
         ? { at: instantAt(date, usualBed, clock), known: false, usual: true }
         : { at: instantAt(date, 23 * 60 + 30, clock), known: false },
-    timeOf: (d) => F.time(localParts(d, clock.timeZone).minute),
+    // his zone as data, so the rows are kept by it (task 5e)
+    timeZone: clock.timeZone,
     creatine,
   };
   // The hour the weather card speaks of: now today, midday on another day.
@@ -358,97 +336,25 @@ export async function DayPage({
         : null,
     ),
   ]);
-  const { stepOf, last: lastReading } = dayReadings(items);
-  // A voce with no builder of its own grows its level-0 number by its ORCA row (PAT-108).
-  const rowGrownOf = await readVoceGrown(db, owner, items, goals, date);
-  const row = (i: (typeof items)[number]) => {
-    // its ranges in its day and their score (FD-55): the chevrons and «porzione» read the same
-    const kg = weightOn(series, date);
-    const mp = mealPortion(i, items, targets, kg, usual, nowMinute);
-    // a stima is the pasto's box once kcal and its three macros are typed: before, an unknown
-    // would be drawn as 0 and judged (FOOD-41; Q-277 (a))
-    const l0 = stimaWaits(i) ? null : mealL0(i, targets, kinds, kg, micros, mp);
-    // Its foods with amounts, kcal and cost: a meal shows them behind its «Cibi» door.
-    const made = stepOf.get(i.id);
-    // a reading's step from the one before, a tile in its box (ATT-160)
-    const step = {
-      key: "step",
-      label: common.slots.step!,
-      value: "+" + F.num(made ?? 0, ""),
-    };
-    const d = withStep(details(i), made === undefined ? null : step);
-    const shown = {
-      ...withCompounds(present(i), i, ctx),
-      // A night in pieces: its box speaks for the whole night.
-      ...(nightWordsOf(i, items, sctx) ?? {}),
-    };
-    // the day's passi burn once, on the reading the day's count is read from (BD-40)
-    const passi = i.id === lastReading ? "steps" : "";
-    const burn = burnText(burns?.get(i.kind.key === "steps" ? passi : i.id), tune);
-    const from = fromTag(i, plans.get(date)?.cycles, date);
-    // An assunzione's dose (§273) or a weigh-in (§277) is its instrument: its words live in it,
-    // not as pills or meta; only a previsto's ritmo tag stays.
-    const own: Grown | null =
-      intakeDose(i, ctx) ??
-      weighGrown(i, sctx) ??
-      sleepGrown(i, items, sctx) ??
-      sessionGrown(
-        i,
-        sessionViews.get(i.id)?.cube,
-        sessionViews.get(i.id)?.trend,
-        sessionViews.get(i.id)?.minutes,
-      );
-    // a builder of its own says its burn in its panel; a row-grown voce in its row's (ATT-98)
-    const dose: Grown | null = own ?? rowGrownOf(i, burn);
-    return {
-      // no sentence, no pill: every fact a tile or in its panel (PAT-108, `voceFace`)
-      ...voceFace(shown, { own: l0 !== null, dose, head: rowValue(i) }),
-      ...withScore(
-        // the criteria carry «Come valutiamo»'s words, as in the Elenco (his §251; PAT-105)
-        mealWhy(
-          mealScore(
-            i,
-            targets,
-            kinds,
-            micros,
-            mp?.score,
-            known.weights,
-            valueRef,
-            momentOf(i, items),
-          ),
-        ) ??
-          weighScore(i, items, sctx) ??
-          sleepScore(i, items, sctx) ??
-          sessionViews.get(i.id)?.score ??
-          undefined,
-      ),
-      l0,
-      // each ingrediente row its cibo's small voto (Q-184 (a), VIS-43)
-      ...(l0
-        ? { lineScores: lineScores(i, kinds, targets, micros, known.weights, valueRef) }
-        : {}),
-      details: hasDetails(d) ? d : null,
-      servings: servingsOf(i),
-      grown: dose?.at ?? null,
-      cube: dose?.cube ?? null,
-      // a sessione fatto, in corso or of the day's scheda: the gym's own pieces, its serie
-      // changed where they show (W-129 (23), (24): one look in every state)
-      ...(sessionViews.get(i.id)
-        ? {
-            serie: sessionViews.get(i.id)!.serie,
-            pauses: sessionViews.get(i.id)!.pauses,
-          }
-        : {}),
-      trend: dose?.trend ?? null,
-      grownFacts: dose?.facts ?? [],
-      id: i.id,
-      status: i.status,
-      running: isRunning(i),
-      // where a previsto comes from: the first tile of its action row (PAT-97, Q-180)
-      origin: from,
-      type: i.kind.key,
-      session: i.kind.key === "session",
-    };
+  // the rows, a function of data (task 5e): kept by it, nothing written in the minute
+  const rowsIn = {
+    date,
+    items,
+    series,
+    targets,
+    usual,
+    nowMinute,
+    kinds,
+    micros,
+    sctx,
+    ctx,
+    burns,
+    tune,
+    cycles: plans.get(date)?.cycles,
+    sessionViews,
+    grown: await readVoceGrown(db, owner, items, goals, date),
+    weights: known.weights,
+    valueRef,
   };
   const night = nightOf(items, sctx);
   const nightScore = night ? (sleepScore(night, items, sctx)?.value ?? null) : null;
@@ -525,13 +431,17 @@ export async function DayPage({
       ? // MOD-15: saved as «fatto» at a time or on a day after now.
         { text: "Salvato come previsto: è dopo adesso" }
       : null;
-  const timedRows = day.timed
-    .filter(notWater)
-    .map((i) => ({ ...row(i), minute: i.minute! }));
+  const pickT = day.timed.filter(notWater);
+  const pickU = day.untimed.filter(notWater);
+  const [rowsT = [], untimed = []] = await Promise.all(
+    [pickT, pickU].map((pick) =>
+      kept(db, owner, "dayRows", { rowsIn, pick }, async () => dayRows(rowsIn, pick)),
+    ),
+  );
+  const timedRows = rowsT.map((r, k) => ({ ...r, minute: pickT[k]!.minute! }));
   // Each meal its own box, a role's meals one after the other (his §205: «se ci sono altri pasti
   // sempre a cena questa cosa semplicemente si ripete»); no group box any more.
   const rows = timedRows;
-  const untimed = day.untimed.filter(notWater).map(row);
   const drinks = items.filter((i) => i.kind.key === "water" && i.status === "done");
   const lastDrink = Math.max(-1, ...drinks.map((i) => i.minute ?? -1));
   // what the day judges its righe with: the add and the marche judged the same (Q-291 (a))

@@ -197,3 +197,6 @@ export async function readRoutineSessions(
     .orderBy(desc(entries.day), desc(entries.createdAt))
     .limit(limit);
 }
+
+/** A voce of the gym's sessione (MOD-02's specialisation folder: its key is read here once). */
+export const isSessionKind = (key: string) => key === "session";

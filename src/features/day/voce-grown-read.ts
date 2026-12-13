@@ -12,13 +12,20 @@ import { rowGrown } from "@/features/box/plan";
 import type { Grown } from "./session-grown";
 import { REACH_DAYS, voceGrown } from "./voce-grown";
 
+/** What the day's row-grown voci read: each type's field, its days, his «at least» goal. */
+export type VoceGrownData = {
+  date: IsoDate;
+  histories: Map<string, Awaited<ReturnType<typeof readNumbers>>>;
+  aims: Map<string, { value: number; weekdaysOnly: boolean } | null>;
+};
+
 export async function readVoceGrown(
   db: Db,
   owner: Owner,
   items: readonly DayItem[],
   goals: readonly Goal[] | null,
   date: IsoDate,
-): Promise<(i: DayItem, burn?: string | null) => Grown | null> {
+): Promise<VoceGrownData> {
   const grows = new Map(
     items.flatMap((i) => {
       const g = rowGrown(i.kind.key);
@@ -51,8 +58,19 @@ export async function readVoceGrown(
     );
     return g ? { value: g.value!, weekdaysOnly: g.metric["days"] === "weekdays" } : null;
   };
-  return (i, burn = null) =>
-    grows.has(i.kind.key)
-      ? voceGrown(i, histories.get(i.kind.key) ?? [], aim(i.kind.key), date, burn)
-      : null;
+  return { date, histories, aims: new Map([...grows.keys()].map((k) => [k, aim(k)])) };
 }
+
+/** The day's builder from what `readVoceGrown` read: pure, so the rows can be kept (DT-63). */
+export const voceGrownOf =
+  (d: VoceGrownData) =>
+  (i: DayItem, burn: string | null = null): Grown | null =>
+    d.histories.has(i.kind.key)
+      ? voceGrown(
+          i,
+          d.histories.get(i.kind.key)!,
+          d.aims.get(i.kind.key) ?? null,
+          d.date,
+          burn,
+        )
+      : null;
