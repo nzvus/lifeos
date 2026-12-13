@@ -12,6 +12,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { lockAxis } from "./swipe-axis";
+import { useGo } from "./go";
 
 /** How far a finger goes before letting go moves the page (px). */
 export const PAGE_SWIPE_PX = 72;
@@ -54,6 +55,8 @@ export function PageSwipe({
   shown?: "prev" | "next";
 }) {
   const [dragged, setDrag] = useState(0);
+  // the app's move when it gave one (task 6, DT-62), else a page load
+  const go = useGo();
   const drag = shown ? (shown === "prev" ? 1 : -1) * PAGE_SWIPE_PX : dragged;
   const start = useRef<{ x: number; y: number; axis: "h" | "v" | null } | null>(null);
   useEffect(() => {
@@ -80,7 +83,7 @@ export function PageSwipe({
       if (!s || !t || s.axis !== "h") return;
       const to = pageSwipeTo(t.clientX - s.x, t.clientY - s.y);
       const href = to === "prev" ? prev : to === "next" ? next : null;
-      if (href) window.location.href = href;
+      if (href) go(href);
     };
     const cancel = () => {
       start.current = null;
@@ -96,7 +99,7 @@ export function PageSwipe({
       document.removeEventListener("touchend", up);
       document.removeEventListener("touchcancel", cancel);
     };
-  }, [prev, next]);
+  }, [prev, next, go]);
   const side = drag > 0 ? "prev" : drag < 0 ? "next" : null;
   const reach = Math.min(1, Math.abs(drag) / PAGE_SWIPE_PX);
   const [host, setHost] = useState<HTMLElement | null>(null);
