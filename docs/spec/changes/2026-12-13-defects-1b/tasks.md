@@ -1,0 +1,8 @@
+# Tasks — 2026-12-13-defects-1b
+
+1. [x] W-11 seen («Senza orario», his 29 Nov). 2. [x] W-173 (3) and W-131 on the card (0 findings).
+3. [x] W-153 (2) not reproduced. 4. [x] W-130: kit `ToastSlot` (Toast, DayView), kit.css; e2e
+   `kit.spec.ts` holds it (on `<body>`, a scroll does not move it). Seen: the pick's toast at 467–531
+   px through three touch scrolls (1.370, 912, 1.346), above the dock (535).
+5. [ ] W-131 on the day's voci (the crawl two taps deep). 6. [ ] W-149 (5): his look on the price tile.
+7. [ ] The gallery's photos rewritten (kit.css changed); `verify` on Oggi.

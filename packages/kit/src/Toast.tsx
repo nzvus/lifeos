@@ -1,10 +1,12 @@
 "use client";
 /**
- * Toast (PAT-74, PAT-21): one at a time above the NavBar, 5 s, its only action «Annulla».
+ * Toast (PAT-74, PAT-21): one at a time above the NavBar, 5 s, its only action «Annulla»; drawn on
+ * <body> (`ToastSlot`, W-130).
  * `useToast()` gives a page `say(text, undo?)` and the `toast` element to render once.
  */
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import { TOAST_MS, TOAST_START, toastReducer, type ToastData } from "./toast";
+import { ToastSlot } from "./ToastSlot";
 import { WORDS } from "./words";
 
 export function Toast({
@@ -23,16 +25,18 @@ export function Toast({
   }, [toast, onExpire]);
   if (!toast) return null;
   return (
-    <div className="k-toastbar">
-      <div className="k-toast" role="status">
-        <span>{toast.text}</span>
-        {toast.undoable && (
-          <button type="button" className="k-btn link" onClick={() => onUndo(toast.n)}>
-            {WORDS.undo}
-          </button>
-        )}
+    <ToastSlot stamp={toast.n}>
+      <div className="k-toastbar">
+        <div className="k-toast" role="status">
+          <span>{toast.text}</span>
+          {toast.undoable && (
+            <button type="button" className="k-btn link" onClick={() => onUndo(toast.n)}>
+              {WORDS.undo}
+            </button>
+          )}
+        </div>
       </div>
-    </div>
+    </ToastSlot>
   );
 }
 

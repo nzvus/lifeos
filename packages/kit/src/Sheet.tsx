@@ -20,7 +20,7 @@ export const SheetInline = createContext(false);
 
 const noop = () => () => {};
 /** False on the server and while hydrating, true after: the portal never mismatches the HTML. */
-const useMounted = () =>
+export const useMounted = () =>
   useSyncExternalStore(
     noop,
     () => true,

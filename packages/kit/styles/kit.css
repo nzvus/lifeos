@@ -3187,6 +3187,10 @@ span.k-head {
 .k-swipe.moving > .over {
   transition: none;
 }
+/* every toast on <body> in one slot (kit `ToastSlot`, W-130): the newest shows, one at a time */
+.k-toasts > :not(:last-child) {
+  display: none;
+}
 /* the toast sits above the NavBar, one at a time (content.md §4) */
 .k-toastbar {
   position: fixed;
@@ -4944,7 +4948,8 @@ button.k-link {
   margin-bottom: 0;
 }
 /* the toast sits above the bar (96 px) and, while there is one, above the sticky «Salva» (PAT-74) */
-.k-shell:has(> .k-nav):has(.k-pagefoot, .k-formfoot) .k-toastbar {
+/* the toast is on <body> (kit `ToastSlot`): its place is read from the page beside it */
+body:has(> .k-shell > .k-nav):has(.k-pagefoot, .k-formfoot) .k-toastbar {
   bottom: calc(var(--nav-h, 65px) + 88px);
 }
 /* PAT-13: a value editable in place — at rest one whole-row target, label left, value right */
@@ -5060,11 +5065,6 @@ button.k-link {
 }
 .k-block.k-top {
   padding-top: 12px;
-}
-/* a toast shown from inside a section of a page with a backdrop: its section rises over the
-   ones after it, or they cover «Annulla» (found on «Al volo», 14 Nov; PAT-74) */
-.k-page.has-bd > *:has(.k-toastbar) {
-  z-index: 4;
 }
 /* a place to jump to that adds no box of its own */
 .k-anchor {
@@ -5308,7 +5308,7 @@ button.k-link {
 .k-page:has(+ .k-nav):has(> .k-dock) > :nth-last-child(2 of :not(.k-toastbar)) {
   margin-bottom: var(--space-panel);
 }
-.k-shell:has(> .k-nav):has(.k-dock) .k-toastbar {
+body:has(> .k-shell > .k-nav):has(.k-dock) .k-toastbar {
   bottom: calc(var(--nav-h, 65px) + 53px);
 }
 /* ---------- a Box with levels (VIS-40, «Oggi a livelli», 13 Nov): closed = one line and its strip;
