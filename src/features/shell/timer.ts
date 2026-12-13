@@ -118,8 +118,11 @@ export function wrapFetch() {
     const from = performance.now();
     const res = await plain(input, init);
     const read = counted(res.clone().body);
-    if (move) moveRead = read;
-    else
+    // a move may fetch twice (a redirect, then the page): its bytes are all its answers'
+    if (move) {
+      const before = moveRead ?? Promise.resolve(0);
+      moveRead = Promise.all([before, read]).then(([a, b]) => a + b);
+    } else
       void read.then((bytes) =>
         window.requestAnimationFrame(() => put("tap", from, bytes)),
       );
