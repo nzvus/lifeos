@@ -34,7 +34,7 @@ git history, its export files still load through `core/convert` (DT-40).
   (`features/box` `planBox`, PAT-108), the same on Oggi and in the Elenco; a voce is opened
   and edited there, never on a page of its own.
 - **Old and new together (29 Nov):** 5 pages are current (Oggi, an area's Oggi, the two
-  Elenco — no «Tutto», `/oggi/elenco` redirects — and Come valutiamo), 2 half, 24 old — each route's state is in
+  Elenco — no «Tutto», `/oggi/elenco` redirects — and Come valutiamo), 2 half, 22 old (13 Dec) — each route's state is in
   `docs/spec/page-states.json` and `docs/spec/map.md` §5. The old ones still serve adding
   (`/aggiungi/*`: every row of Oggi's add panel links there), the object pages
   (`/{area}/{type}/{id}`, `/voce/{id}`), the gym, Piano, Andamento, Obiettivi, Profilo.

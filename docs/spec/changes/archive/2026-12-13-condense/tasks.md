@@ -1,5 +1,9 @@
 # Tasks — 2026-12-13-condense
 
+**Folded into the rethink's path, 13 Dec** (Q-528 (a), archive `2026-12-13-rethink` «Phase 3's hands»):
+task 2b = step 5, 3–4 = step 4, 5 = step 3, 6 = step 10, 7–8 = step 12. Archived with it; nothing here is
+worked as its own change any more.
+
 **Order:** `core` first (ADR-0069 keeps it under every option), then the web's actions, the
 comments, the kit's CSS last (after ADR-0069's trials 1 and 2). Every slice: its ledger rows
 before and after, the proof of equal (floors.md 5), tests citing the ID, docs touched.

@@ -23,7 +23,10 @@ A screen is only a composition of these pieces (PRD-18).
   facendo?» = il tempo, a day · Andamento «Come sta andando?» = il tempo, a week or more ·
   Obiettivi «Dove vado?» = il tempo with the obiettivi as channels and as Boxes. A place draws
   nothing of its own; WHEN a type has nothing in a place THEN it has no line there. The four tabs
-  are gone. Kit: `AreaTabs` removed ✗. [ADR-0063, reframe §3, his «yc per ora» 20 Nov]
+  are gone. **13 Dec (Q-527 (a), W-195):** Piano, Oggi and Andamento are one page of il tempo (day ·
+  week · month) opened at another zoom and place; Obiettivi = il tempo with the goals as bounds on
+  its reads (W-154) — Today: not built (steps 7–8 of the rethink's path). Kit: `AreaTabs` removed ✗.
+  [ADR-0063, reframe §3, his «yc per ora» 20 Nov; Q-527 (a)]
 - **PAT-95** The area filter: one row of chips under the header of every place but Oggi, which
   filters by kind with its own chips (his «yc», 14 Nov). WHEN he taps a chip THEN the place
   shows only that area's types; WHEN he changes place THEN the chip stays. An area is never a
@@ -33,7 +36,8 @@ A screen is only a composition of these pieces (PRD-18).
   per link given; `features/area-chips.ts` reads the registry).
 - **PAT-97** Oggi holds every day, and what it shows follows the time: a past day what happened,
   today done before now and planned after it, a day to come only what is planned — each line
-  saying where it comes from (its ritmo as a tag, else «solo questo giorno»), every part shown, an
+  saying where it comes from (a suggestion, a saved day, else «solo questo giorno»; «its ritmo as a
+  tag» until step 8, MOD-68), every part shown, an
   empty one as a gap that offers what is missing («+ Pranzo»). The Piano is the same rail after now
   (reframe §14), and the ritmi and cicli it holds, as the kit `Elenco`. [his 15 Nov «tanto vale
   unirle», proposal §38, §42–§43; his 20 Nov] Kit: `DateNav` ✓, `Elenco` ✓, the Piano as the rail's
@@ -75,8 +79,9 @@ A screen is only a composition of these pieces (PRD-18).
   validated against the type's registry declaration (its fields as a zod schema), through the
   identity-taking queries (ADR-0057); each result carries its exact undo as the inverse verb
   (merge: none, so it is confirmed first); `undo` runs it. No per-feature archive/delete/merge
-  actions. [n03, audit README §2] — Today: built (`core/verbs`); the 11 feature paths move to
-  it type by type in phase 4.
+  actions. **13 Dec (ADR-0070):** every write is a verb here, and each verb also writes its command
+  to the outbox the sync route replays. [n03, audit README §2; ADR-0070] — Today: built
+  (`core/verbs`, catalog things only); the other writes and the outbox: step 4 of the rethink's path.
 - PAT-13, since 25 Nov (his §311, 25 Nov: «si deve poter cambiare qualsiasi tile che apporta un
   dato», «come per i titoli»): every tile that shows a stored value of the object is edited
   where it is, on a tap, as the name — the tile becomes the kit `Field`, leaving saves, toast

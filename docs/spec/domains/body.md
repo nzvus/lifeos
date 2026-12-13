@@ -85,10 +85,12 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   kcal = E − deficit; deficit = the goal's pace × ρ(W) ÷ 7, ≤ 500 kcal in a recomposition
   (Murphy & Koehler 2022); never under BMR. Protein, fat and the rest are food's (MOD-42).
   [targets §9, BODY-26] — Today: built (`week.ts`, `core/day/targets.ts`).
-- **BD-31** Targets do not follow the day: a session does not raise today's kcal, a skipped one
-  does not make the day «over»; the day box shows the gap to the week's mean («oggi ≈ +350 kcal
-  sulla media»), Monday's run takes it in. [energy-day §9.3; BODY-17 resolved] — Today: partial:
-  targets stable; the gap line not built.
+- **BD-31** **The food follows the day** (his W-193, Q-525 (a), 13 Dec; it replaces «targets do not
+  follow the day», energy-day §9.3): the week keeps its kcal (the goal's pace); its days share them
+  by what each holds — a day with a sessione, planned or done, gets its cost (BD-13, a previsto
+  as BD-16), the others less; protein the same every day; moving the sessione moves the food.
+  [W-193, Q-525 (a); energy-day §9.3 replaced] — Today: not built (step 1 of the rethink's path);
+  the code still keeps every day's target the same.
 - **BD-32** The day's line, live: «Speso finora» is the spend's level at this minute from the
   signals' engine (MOD-65 «by rate»): a sessione, a span on foot and the steps between two
   readings where they happened, the rest of the day's total with the clock from the day's

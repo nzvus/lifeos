@@ -282,7 +282,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/[area]/ciclo/[id]` | — | redirect | 0 | 0 |
 | `/[area]/elenco` | rifinita | his «vanno bene» 20 Nov; tiles §237, sort #376 | 36 | 13 |
 | `/[area]/elenco/doppioni` | vecchia | — | 0 | 0 |
-| `/[area]/percorso/nuovo` | ? | — | 1 | 1 |
+| `/[area]/percorso/nuovo` | vecchia | a percorso created on a page of its own (RouteForm); 6 deleted routes taken off 13 Dec (rethink phase 1) | 1 | 1 |
 | `/[area]/piano` | vecchia | Piano = a day of Oggi in the future (§32) | 1 | 0 |
 | `/[area]/sessione/[id]` | vecchia | the gym running; tasks E (§59) | 5 | 0 |
 | `/aggiungi` | vecchia | ⊕'s sheet; PAT-60 one grammar not yet | 0 | 0 |
@@ -308,7 +308,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/sign-up` | — | auth | 1 | 1 |
 | `/voce/[id]` | vecchia | the voce page = the composer loaded | 7 | 7 |
 
-Pages: **5** rifinite · **2** in parte · **21** vecchie.
+Pages: **5** rifinite · **2** in parte · **22** vecchie.
 
 ## 6. Components no route reaches
 Candidates to delete, each to be checked (a test, the gallery or a dynamic import may still use it).

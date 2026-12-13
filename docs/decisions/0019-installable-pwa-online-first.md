@@ -1,6 +1,6 @@
 # ADR-0019: The phone app is the web app installed as a PWA, online first; offline logging later
 
-**Status:** accepted (the developer chose the recommended option, 2026-10-01)
+**Status:** superseded by ADR-0070 (13 Dec) — accepted 2026-10-01 (the developer chose the recommended option)
 **Date:** 2026-10-01
 
 ## Context

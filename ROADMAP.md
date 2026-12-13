@@ -8,7 +8,16 @@
 > 2026-10-09…11 were folded in and deleted; their sources are in
 > `docs/archive/spec-v1/sources.md`.
 
-## Now: one category end to end (decided 2026-11-29, his «yc» on Q-82…Q-87)
+## Now: the rethink's path (decided 13 Dec, his «yc» on Q-528…Q-533; ADR-0070)
+The plan of record: `docs/spec/changes/archive/2026-12-13-rethink/proposal.md` «Phase 3's hands» and
+«Phase 3, the backlog through the path». Each step is one change folder and one PR when it starts:
+0 the trials owed (desktop OPFS, first load) · 1 the food follows the day (BD-31) · 1b the open
+defects of today's pieces · 2 names and folders · 3 one registry · 4 one write door · 5 one read
+door · 6 the app holds his data · 7 Oggi in the app · 8 il tempo zoomed out + the one migration ·
+9 the rest · 10 the server to its routes · 11 the phone shell · 12 kit and use · 13 spec and process.
+The macro sessions' items are done inside the step their «Sweep 13 Dec» line names (BACKLOG).
+
+## Before: one category end to end (decided 2026-11-29, his «yc» on Q-82…Q-87) — replaced 13 Dec by the path above
 The whole review he asked (W-20; `LIFEOS/review/2026-11-29/review/index.html`): the goals,
 his rules and the model of a thing hold; one idea is missing (a quantity that grows through
 the day), the work went by layer and never finished a chain add → show → edit → use, and
