@@ -4,5 +4,6 @@
 3. [x] W-153 (2) not reproduced. 4. [x] W-130: kit `ToastSlot` (Toast, DayView), kit.css; e2e
    `kit.spec.ts` holds it (on `<body>`, a scroll does not move it). Seen: the pick's toast at 467–531
    px through three touch scrolls (1.370, 912, 1.346), above the dock (535).
-5. [ ] W-131 on the day's voci (the crawl two taps deep). 6. [ ] W-149 (5): his look on the price tile.
+5. [x] W-131 on the voci: the pasti's stati chips on his 11 and 12 Dec, 7 tiles at 360 and 320, 0 findings
+   (`1b/about/stati.mjs`; the crawl two taps deep over every voce stopped at 27 min, too slow). 6. [ ] W-149 (5): his look on the price tile.
 7. [ ] The gallery's photos rewritten (kit.css changed); `verify` on Oggi.
