@@ -183,6 +183,104 @@ esercizi by hand in 30 days without it.
 **Fixed on the way (a twin):** `docs/spec/page-states.json` listed 6 routes deleted long ago and
 missed `/[area]/percorso/nuovo`; corrected, `map.md` rebuilt, ARCHITECTURE's «24 old» → 22.
 
+## Phase 2's hands (13 Dec): three designs, one pick, the Piano and Andamento on his days
+**Read for it, whole:** this proposal and tasks; BACKLOG W-187 (its blocks), W-189…W-192, W-178,
+W-122, W-184, W-154, W-181, W-32, Q-520; `product.md`, `model.md`, `patterns.md`,
+`domains/plan.md`, `domains/data.md` (§1–§6); ARCHITECTURE.md; ADR-0061, 0066, 0069; the condense
+change (proposal, tasks, delta); memories rule-01, rule-12, model-as-picture,
+usability-study-before-a-screen, one-question-one-thing. **Not read whole:** `domains/food.md`,
+`training.md`, `body.md`, `visual.md` — they hold formulas and looks, which no design here
+changes (they stay specialisations, MOD §8); read whole in phase 3 for the parts each step moves.
+**The picture:** `LIFEOS/review/2026-12-13/rethink/phase2.html` (his 10 Dec, blocks A1…F).
+
+**The lines it rests on.** MOD-01 «Every type of thing is declared once in a registry … with one
+shape»; PAT-24 «Every verb is one function … each result carries its exact undo»; MOD-15 «The time
+decides the state»; MOD-56 «every number drawn … is a measure × a frame × a level»; ADR-0069
+«every action is a `core` function with a typed input that both shells bind, a screen is a pure
+piece (data in, intents out), an insert may be given its id»; W-187 «riutilizzare al massimo»,
+«molto più responsiva e veloce»; W-189 «come dobbiamo impostare adesso il lavoro in modo che
+possiamo estenderlo»; W-192 «ritmo e tutte ste cazzate sono cose deprecate … alterno quasi sempre
+push e pull … aggiungere anche legs … e pause».
+
+**The spine, the same in every design** (so it is not what the designs are weighed on):
+1. **One registry, one shape** (MOD-01 as written, not as built): today three shapes — `Kind`
+   (`core/kinds/kind.ts`, 20 voce kinds in `builtins.ts`), `CatalogType` (`catalog.ts`, its own
+   zod), signals (`signals.ts`, read by one test) — and a type's words, «cos'è» and box hands
+   outside it. Target: a type is one entry holding its words, its fields, its «cos'è», its box
+   slots and its storage. **Adding a type: 1 file, 2 when it computes something of its own** (a
+   specialisation, MOD §8). Today the pesata's key is in 23 non-test files (7 pages, 6 in
+   `features`, 7 in `core`; `git grep`, 13 Dec).
+2. **One write door** (PAT-24, Q-520 (a)'s shape): every write a verb — name, typed input checked
+   against the registry, the owner, an id it may be given, its exact undo. Today 103 writing
+   functions, 5 with an undo (`writes.mjs`). The verb is also the command a phone sends (ADR-0069).
+3. **One read door:** «a field of a type over a frame» (MOD-56's measure × frame); Oggi's day,
+   Andamento's period, a goal's check and the Piano's forecast are the same read with another frame
+   or with the previsti counted. Today 79 `read…` functions; the 9 goals hold 9 hand-made `source`
+   words (`steps`, `study`, `fatPerKg`, …; his export `(5)`).
+
+**The three designs** (where the data lives and how a screen gets it):
+
+| | 1 · Refactor in place | 2 · The app holds his data (pick) | 3 · The log is the truth |
+|---|---|---|---|
+| What | the condense plan: the spine under today's server pages and 117 actions; a phone shell later, as ADR-0069 wrote | one client app over `core` on a local Postgres (PGlite, OPFS, in a worker) in both shells — the phone (Capacitor) and the browser; every verb runs locally and goes to an outbox; one server route replays it through the same `core` on Neon and answers what changed since | as 2, but the commands are kept for ever and the tables are rebuilt from them |
+| A tap | ≈ 350 ms of server work (ADR-0066's measure) | **5,7 ms** a write on his S22 (OPFS trial, W-187) | as 2 |
+| Without network | nothing | works; «da inviare» | works |
+| Write paths | the door + 117 actions (3.242 lines) + the phone's bindings | the door + 1 sync route | the door + 1 route |
+| Pages written twice | 35 (server for the web, client for the phone) | 0 | 0 |
+| Goes away | little in the web shell | the actions, ADR-0066's held pieces and W-183's kept reads (1.075 lines: `conditional.ts` 530, `kept.ts` 199, `store.ts` 94, `held.ts` 83 + 113 + 21, `reads-store.ts` 35), 126 `revalidatePath` | as 2, plus projections added |
+| His data | tables as today | tables as today; the server stays the copy of record, dumped daily (ADR-0003) | changes form: the export, the dump and the restore drill redone |
+| Risk | low | medium: the desktop browser's OPFS not tried; a new device loads his data once (4,9 s on the phone); a browser's storage cleared before its outbox left loses those writes | high: every command readable for ever |
+| A type added | 1–2 files (the spine) | 1–2 | 1–2 |
+| Taps per job | not measured (phase 1's gap): no design changes them | | |
+
+**Pick: 2.** It is the only one that meets his «molto più responsiva e veloce» at the bound of a
+tap — argued from P1 «a tap must write his voce somewhere» and P2 «the nearest place is the phone's
+own store»: a tap costs one local write and a redraw, nothing over the network (floors.md: the
+bound; the 5,7 ms is measured, the redraw not yet). It writes each page once (1 writes 35 twice),
+and it is ADR-0069's own consequences taken to the end: «a screen is a pure piece», «every action
+is a `core` function both shells bind» — the web becomes the same app in a browser, not a second
+app. 3 adds a forever-readable log for a gain (history, merge) one person with one phone does not
+need; 2 keeps its useful part: the outbox is the log until the server has it, and undo is the
+inverse verb. **What 2 changes of past decisions:** ADR-0069's «the web stays server-drawn» (its
+option A kept two kinds of page), ADR-0066 (B's held pieces go: nothing is sent at a tap), DT-60
+(already replaced by ADR-0069), ADR-0019. A new ADR replaces them at stop C. **Its gaps:** the
+browser's store (a trial on his desktop, as trials 1–2 were on the phone); a new device's first
+load; the outbox exactly-once (ADR-0069's random-input trial); taps per job (open).
+
+**The Piano, from zero** (W-192; picture block D). On his export `(5)`, 13 Nov – 12 Dec: 16
+sessioni, Push and Pull alternating; between two, 2 days in 10 of 15 gaps (1 day 3, 3 days 2); the
+start's median 08:18 (middle half 07:24–10:39); «Preworkout Savoiardi» a median 32 min before (20
+times); creatina 30 times in 30 days; the porridge on 23 of 30 days. The model: **one object to
+make, the sequence** — an ordered list that advances when he does a step, never by date (Push ·
+pausa · Pull · pausa · Legs · pausa), each step carrying what goes with it at a time relative to it
+(the Preworkout 32 min before); a pausa is a step. **Everything else is not set up: it is his usual,
+offered** — for a coming day the proposal engine (MOD-51) draws dashed what he does at each hour;
+a tap keeps it, as a previsto voce (MOD-15). Changes are verbs on a day (move, «oggi pausa»,
+«come martedì»), each with its undo. Goes: ritmo, giornata tipo, ciclo — the words, `block`,
+`cycle`, recurrence; his 35 `cycle_steps` and 21 items are read into his sequence, then archived
+(a migration: his word). Words are his (Q-522).
+
+**Andamento** (block E): every chart is the read door with a period; a goal is a bound on that
+read (type · field · aggregate · frame · bound), under the macro goal (W-154); a forecast is the
+same read after now, with the previsti. On his 30 days: sleep median 6 h 50 (28 nights), weight
+77,0 → 77,0 kg (18), steps median 8.000 (26 days), vitamin D 1,5 of 15 µg (W-181).
+
+**The folders and names of 2** (a rule a script checks, floors.md 6 — no bound for an order):
+```
+packages/model    the registry: every type, its fields, words, «cos'è» (was core/kinds, i18n by type, about.ts)
+packages/core     door/ (verbs), read/ (the read door), engines/, db/ (schema, migrations), sync/;
+                  one folder per specialisation: food/, training/, sleep/, energy/
+packages/kit      the pieces, each with its own CSS (rule 07)
+packages/app      the client app: places/ (oggi, elenco, piano, andamento, obiettivi), shell/
+shells/web        Next: the app built static + routes auth, sync, health, tempi
+shells/phone      Capacitor
+```
+Imports one way: model ← core ← app; kit ← app; the kit imports neither. Rule: a folder ≤ 20 files,
+depth ≤ 3 under a package, every name a glossary word, no `v1`/`v2` (68 paths, 476 lines today).
+Which words the code says (his screens' Italian, or English) is Q-523.
+
+**Q-520:** every design takes (a)'s shape (the spine's door, the five storages under it); his word on Q-521 settles it too.
+
 ## Not in this session
 Any code; any look; the Piano's and Andamento's screens (their models only).
 
