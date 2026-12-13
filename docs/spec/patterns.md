@@ -124,7 +124,11 @@ A screen is only a composition of these pieces (PRD-18).
   rinomina, collega, unisci, variante, parti da, archivia), the same row in its Elenco card —
   `ObjectActions`' «Altro» becomes this row. The same for every type: a type gives its rows in
   `actions.md`, never a hand-made button (PAT-81). WHEN a Box opens THEN its actions row comes
-  from `actions.md`, and no value shows twice. [his 20 Nov, proposal §135]
+  from `actions.md`, and no value shows twice. WHEN a part of the box is a voce of its own (a
+  drink in the water's box) and its tile is open THEN its time tapped opens the voce's clock under
+  its row (no «Senza orario»: a drink keeps its time) and its 🗑 ends the box's actions row
+  while it is open, «Annulla» in the toast (Q-511 (a)). Today: `WaterRow.tsx` `useDrinkSteps`;
+  kit `StepAction` `onOpen`, `prefixTap`, `opened`, a 🗑's `keepsStep`. [his 20 Nov, proposal §135]
 
 - **PAT-103** **Kinship rows** (§157): open, a pasto's Box draws «Genitori» and
   «Figli» as two sideways rows (VIS-06), each headed by its row icon and colour; a parent reads

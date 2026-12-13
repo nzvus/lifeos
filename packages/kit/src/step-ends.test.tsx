@@ -59,4 +59,21 @@ describe("StepEnds — the one stepper of a tile (W-48, Q-231 (a), PAT-61, PAT-1
       /<button type="button" class="k-stepend" aria-label="Acqua" disabled="">−<\/button>/,
     );
   });
+  it("a prefix with its own tap is a button that says what it opens (a drink's time, Q-511 (a))", () => {
+    const tile = (tap?: boolean) =>
+      renderToStaticMarkup(
+        <StepEnds
+          label="Acqua delle 08:42"
+          shown="250"
+          prefix="08:42"
+          {...(tap
+            ? { prefixTap: { aria: "Ora della bevuta delle 08:42", onClick: noop } }
+            : {})}
+        />,
+      );
+    expect(tile(true)).toContain(
+      '<button type="button" class="k-steppre" aria-label="Ora della bevuta delle 08:42">08:42</button>',
+    );
+    expect(tile()).toContain('<span class="k-steppre" aria-hidden="true">08:42</span>');
+  });
 });

@@ -126,4 +126,8 @@ local one (W-187), and 5 is in `core`, for both.
    `core/measures/timings.db.test.ts` (a cross-user read). Places: (a) every signed-in page
    (the layout); (b) nothing drawn; (c) nothing leaves his screen; (d) `route:/api/tempi`.
    **7b** [ ] after «migrate v2» and some days of his use: a median per page and action from
-   his export, by device, into the floors' rows.
+   his export, by device, into the floors' rows. **Rows land, seen 13 Dec** on export
+   `lifeos-2026-12-13.json`: 21 rows from his phone, 13:04–13:24 UTC (5 load, 9 tap, 7 move).
+   Leads for the medians, one sample each, not a finding yet: a move to `/oggi/2026-12-13` from 8 Dec
+   562,6 KB (task 6 measured «↩ oggi» from the 12th at 31,5 — a different move, its lists new),
+   an Oggi tap 676,2 KB in 2,7 s at 13:05 (before #565's deploy) against 40,1 KB at 13:23.

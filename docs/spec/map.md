@@ -6,11 +6,11 @@ file counts it. A row here is a fact about the code, not a decision; the target 
 
 ## 0. Totals
 - routes: **35** · screen components outside the kit: **114** · kit pieces: **115**
-- components that take input (a form, a field): **30**
-- components where a quantity, a time or a date is typed: **15**
+- components that take input (a form, a field): **29**
+- components where a quantity, a time or a date is typed: **14**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **17**
 - components with an inline `style`: **7**
-- kit pieces no screen uses: **25** · components no route reaches: **0**
+- kit pieces no screen uses: **26** · components no route reaches: **0**
 
 ## 1. Where a quantity, a time or a date is typed
 One row per component. The target is one way to type each of them (VIS-86, PAT-13, PAT-61).
@@ -20,7 +20,6 @@ One row per component. The target is one way to type each of them (VIS-86, PAT-1
 | `app/(app)/kit/clock-sample.tsx` | Field time | /kit |
 | `features/account/SettingsForm.tsx` | Field stepper · Field time | /profilo |
 | `features/day/EntrySheet.tsx` | Field time | /voce/[id] |
-| `features/day/WaterRow.tsx` | Stepper | /[area]/[[...day]], /oggi/[[...day]] |
 | `features/food/Composer.tsx` | Field stepper | /[area]/[type]/[id]/componi, /[area]/[type]/[id], /[area]/elenco, /aggiungi/pasto … (7) |
 | `features/food/EstimateFields.tsx` | Field stepper | /[area]/[type]/[id]/componi, /[area]/[type]/[id], /[area]/elenco, /aggiungi/pasto … (7) |
 | `features/food/IntakeForm.tsx` | Field stepper | /aggiungi/assunzione/nuova |
@@ -40,7 +39,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
 | `app/(app)/kit/clock-sample.tsx` | 28 | ClockPicker, Field | — | 1 |
-| `app/(app)/oggi/day-page.tsx` | 713 | AreaFilter, Box, DateNav, PageSwipe, PartsBand | 1 form | 2 |
+| `app/(app)/oggi/day-page.tsx` | 720 | AreaFilter, Box, DateNav, PageSwipe, PartsBand | 1 form | 2 |
 
 ### features/account (5)
 | component | lines | kit pieces | by hand | routes |
@@ -51,11 +50,10 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `features/account/ThemePicker.tsx` | 56 | Field | — | 1 |
 | `features/account/TrackerForm.tsx` | 152 | Field, FormError | 4 input, 1 select, 1 form | 5 |
 
-### features/day (2)
+### features/day (1)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
 | `features/day/EntrySheet.tsx` | 157 | Field, FormError | 2 input, 1 form | 1 |
-| `features/day/WaterRow.tsx` | 228 | Box, PlanBox, Stepper | — | 2 |
 
 ### features/food (6)
 | component | lines | kit pieces | by hand | routes |
@@ -154,7 +152,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | piece | used by (files) | where |
 |---|---|---|
 | `PageHeader` | 26 | app/(app)/[area]/[type]/[id]/new-forms.tsx, app/(app)/[area]/andamento/money-page.tsx, app/(app)/[area]/area-index.tsx … (26) |
-| `Box` | 25 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (25) |
+| `Box` | 24 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (24) |
 | `Field` | 17 | app/(app)/kit/clock-sample.tsx, features/account/SettingsForm.tsx, features/account/ThemePicker.tsx … (17) |
 | `PlanBox` | 12 | app/(app)/kit/andamento-sample.tsx, app/(app)/kit/misure-sample.tsx, app/(app)/kit/stati-sample.tsx … (12) |
 | `List` | 11 | app/(app)/[area]/[type]/[id]/block-extra.tsx, app/(app)/[area]/[type]/[id]/cycle-extra.tsx, app/(app)/[area]/[type]/[id]/exercise-extra.tsx … (11) |
@@ -174,13 +172,13 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `IngredientTable` | 4 | app/(app)/kit/ingredient-sample.tsx, features/day/EntryRow.tsx, features/library/MealIngredients.tsx … (4) |
 | `LiveStrip` | 4 | app/(app)/kit/live-run-sample.tsx, app/(app)/kit/live-sample.tsx, features/training/GymDone.tsx … (4) |
 | `MealBox` | 4 | app/(app)/[area]/[type]/[id]/recipe-extra.tsx, features/day/EntryRow.tsx, features/library/MealIngredients.tsx … (4) |
+| `ClockPicker` | 3 | app/(app)/kit/clock-sample.tsx, features/day/EntryRow.tsx, features/day/WaterRow.tsx |
 | `Collection` | 3 | app/(app)/kit/collection-sample.tsx, features/library/Library.tsx, features/library/ShelfList.tsx |
 | `ListHead` | 3 | app/(app)/kit/listhead-sample.tsx, features/library/Library.tsx, features/library/MakeInPlace.tsx |
 | `ObjectActions` | 3 | features/gallery/ObjectDemo.tsx, features/gallery/Pieces.tsx, features/objects/ObjectView.tsx |
 | `ObjectForm` | 3 | features/gallery/Pieces.tsx, features/library/PantryActions.tsx, features/objects/NewObjectForm.tsx |
 | `BarcodeBand` | 2 | app/(app)/kit/barcode-sample.tsx, features/library/code-band.tsx |
 | `Chart` | 2 | app/(app)/[area]/andamento/[tracker]/page.tsx, app/(app)/kit/page.tsx |
-| `ClockPicker` | 2 | app/(app)/kit/clock-sample.tsx, features/day/EntryRow.tsx |
 | `Confirm` | 2 | features/gallery/Pieces.tsx, features/training/Gym.tsx |
 | `DayCard` | 2 | app/(app)/kit/day-card-sample.tsx, features/day/HeldDayCard.tsx |
 | `DayPart` | 2 | features/day/Timeline.tsx, app/(app)/kit/page.tsx |
@@ -235,7 +233,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `SidewaysWheel` | 1 | app/(app)/layout.tsx |
 | `SortChips` | 1 | features/gallery/Pieces.tsx |
 | `StatoTiles` | 1 | app/(app)/kit/stati-sample.tsx |
-| `Stepper` | 1 | features/day/WaterRow.tsx |
 | `StepTiles` | 1 | app/(app)/kit/live-sample.tsx |
 | `ThingBox` | 1 | app/(app)/kit/rename-sample.tsx |
 | `Timer` | 1 | features/gallery/Pieces.tsx |
@@ -262,6 +259,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `SleepDial` | 0 | **no screen** (inside the kit only, or unused) |
 | `StackCells` | 0 | **no screen** (inside the kit only, or unused) |
 | `StepEnds` | 0 | **no screen** (inside the kit only, or unused) |
+| `Stepper` | 0 | **no screen** (inside the kit only, or unused) |
 | `Swipe` | 0 | **no screen** (inside the kit only, or unused) |
 | `TimeField` | 0 | **no screen** (inside the kit only, or unused) |
 | `Toast` | 0 | **no screen** (inside the kit only, or unused) |
@@ -275,7 +273,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | route | state | note | screen files reached | of which take input |
 |---|---|---|---|---|
 | `/` | — | redirect | 0 | 0 |
-| `/[area]/[[...day]]` | rifinita | Oggi of an area; his «vanno bene» 20 Nov; H3 sonno · pesata · acqua still to do | 14 | 2 |
+| `/[area]/[[...day]]` | rifinita | Oggi of an area; his «vanno bene» 20 Nov; H3 sonno · pesata · acqua still to do | 14 | 1 |
 | `/[area]/[type]/[id]` | in parte | the ingrediente's and pasto's box redone (#374, #378); other types old | 34 | 16 |
 | `/[area]/[type]/[id]/componi` | vecchia | the composer of 12 Nov | 20 | 13 |
 | `/[area]/andamento` | vecchia | — | 2 | 0 |
@@ -294,7 +292,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/aggiungi/spesa` | vecchia | — | 1 | 1 |
 | `/kit` | — | the gallery (PAT-94) | 29 | 2 |
 | `/kit/oggetto` | — | the gallery | 1 | 0 |
-| `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 14 | 2 |
+| `/oggi/[[...day]]` | rifinita | his «vanno bene» 20 Nov; H3, H4, H5 still to do | 14 | 1 |
 | `/oggi/[type]/[id]` | in parte | as /[area]/[type]/[id] | 34 | 16 |
 | `/oggi/[type]/[id]/componi` | vecchia | the composer | 20 | 13 |
 | `/oggi/andamento` | vecchia | — | 1 | 0 |

@@ -101,6 +101,9 @@ import {
   setDrinkMl,
   closeDay,
   removeEntry,
+  bringBack,
+  setTime,
+  voceBand,
   setVoceNum,
   logIntake,
   logSteps,
@@ -509,6 +512,10 @@ export async function DayPage({
           add: addWater.bind(null, date),
           setMl: setDrinkMl,
           remove: removeEntry,
+          // a drink's time, «Annulla» of its removal, its hours (Q-511 (a))
+          setTime,
+          restore: bringBack,
+          band: voceBand,
         }
       : null;
   const planned = fromPlan.filter((r) => area === "oggi" || areaOfFam(r.fam) === area);

@@ -16,7 +16,8 @@ import { Cube, type CubeData, type CubeHands } from "./Cube";
 import { LiveChips, type LiveStep } from "./LiveRun";
 import { LiveCard, type LiveCardData } from "./LiveCard";
 import { ChipRow } from "./ChipRow";
-import { StepEnds } from "./Stepper";
+import { StepTile, type StepAction } from "./Stepper";
+export type { StepAction } from "./Stepper";
 import { Trend, type TrendData } from "./Trend";
 import { Voto } from "./Voto";
 import { Nutrients } from "./Nutrients";
@@ -138,6 +139,8 @@ export type PlanAction = { key: string; label: string } & (
       icon?: "merge" | "done" | "log" | "refresh";
       /** What it opens in place, under the row, while on (PAT-100, rule 05: no pop-up; Q-381 (a)). */
       opened?: ReactNode;
+      /** It acts on the step open in the row above (a drink's 🗑, Q-511 (a)): a tap keeps it open. */
+      keepsStep?: boolean;
     }
   | {
       href: string;
@@ -162,16 +165,6 @@ export type NoteAction = {
   note: { text: string; save: (text: string) => Promise<string | null> };
 };
 
-/** A stepped value of the row (PAT-101): its tile opens into the kit's one stepper (W-48). */
-export type StepAction = {
-  /** `prefix`: a sign before the number, drawn quieter («×», his §215). */
-  step: { value: string; minus: string; plus: string; prefix?: string };
-  onMinus: () => void;
-  onPlus: () => void;
-  /** Typed in place (W-48): the number as typed («1,5», «250»), its unit, and what it sets. */
-  typed?: { value: string; unit?: string; onSet: (n: number) => void };
-};
-
 /** The actions row (PAT-101): sideways, never wrapping; the danger verbs last, as icons. */
 export function ActionRow({ actions }: { actions: PlanAction[] }) {
   if (actions.length === 0) return null;
@@ -188,6 +181,7 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
     ...actions.filter(page),
   ];
   const opened = actions.find((a) => "opened" in a && a.opened);
+  const stepOpened = "step" in (opened ?? {});
   const [noting, setNoting] = useState(false);
   const nota = actions.find((a) => "note" in a);
   // the same row, so nothing above or below it is drawn anew (R1)
@@ -244,6 +238,7 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
               key={a.key}
               type="button"
               className="k-btn act icon danger"
+              {...(a.keepsStep ? { "data-keeps-step": "" } : {})}
               aria-label={a.aria ?? a.label}
               title={a.label}
               onClick={a.onClick}
@@ -265,7 +260,10 @@ export function ActionRow({ actions }: { actions: PlanAction[] }) {
           ),
         )}
       </div>
-      {!typing && opened && "opened" in opened && opened.opened}
+      {!typing &&
+        opened &&
+        "opened" in opened &&
+        (stepOpened ? <div data-keeps-step>{opened.opened}</div> : opened.opened)}
     </>
   );
 }
@@ -296,47 +294,6 @@ function NoteField({
         {...field}
       />
     </label>
-  );
-}
-
-/**
- * A value he steps (porzioni), drawn as a parent's multiplier (his §163, §203): a bare number
- * that opens in place into − n + (PAT-13; W-48: the number typed), and shuts on a tap outside it.
- */
-function StepTile({ a }: { a: { key: string; label: string } & StepAction }) {
-  const [open, setOpen] = useState(false);
-  // the number in the display face, its sign quieter before it (his §215: «fai la tile meglio»)
-  const num = (
-    <>
-      {a.step.prefix && (
-        <span className="k-steppre" aria-hidden="true">
-          {a.step.prefix}
-        </span>
-      )}
-      <span className="k-stepv">{a.step.value}</span>
-    </>
-  );
-  // opened, the kit's one stepper: − and + the tile's own ends, the number typed (W-48)
-  return open ? (
-    <StepEnds
-      label={a.label}
-      shown={a.step.value}
-      prefix={a.step.prefix}
-      typed={a.typed}
-      less={{ aria: a.step.minus, onClick: a.onMinus }}
-      more={{ aria: a.step.plus, onClick: a.onPlus }}
-      onShut={() => setOpen(false)}
-    />
-  ) : (
-    <button
-      type="button"
-      className="k-btn act k-stepnum"
-      aria-label={a.label + " " + a.step.value}
-      aria-expanded={false}
-      onClick={() => setOpen(true)}
-    >
-      {num}
-    </button>
   );
 }
 
