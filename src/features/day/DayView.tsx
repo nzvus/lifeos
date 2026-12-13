@@ -13,7 +13,7 @@
 import type { SerieActions } from "./serie-fix";
 import type { CheckedLine, LineBrand } from "@/core/entries";
 import { food } from "@/i18n/food";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   F,
   Glyph,
@@ -135,16 +135,16 @@ const KEY = "lifeos.oggi.filters";
 const FAM_ORDER = Object.keys(ICONS.domains);
 
 export function DayView({
-  rows: allRows,
-  untimed: allUntimed,
+  rows: heldRows,
+  untimed: heldUntimed,
   now,
   actions,
-  water = null,
+  water: heldWater,
   fromPlan = [],
   arrived = null,
   clock,
   cibi: heldCibi,
-  brands = {},
+  brands: heldBrands,
   add,
 }: {
   /** The add in place on an empty time (Q-58 (a)): the things the page brought (Q-265 (a)). */
@@ -152,13 +152,14 @@ export function DayView({
   /** The cibi to add to a voce from its open box (his §261), with their closed boxes (S5). */
   cibi?: Held<NonNullable<Parameters<typeof EntryRow>[0]["cibi"]>[number]>;
   /** Each cibo's marche and their packs, by cibo id: a line's drop-down (Q-238 (a)). */
-  brands?: Brands;
-  rows: (Row & { minute: number })[];
-  untimed: Row[];
+  brands?: Held<readonly [string, Brands[string]]>;
+  /** The day's voci, timed and not, and its water: held lists too (DT-62, task 2). */
+  rows: Held<Row & { minute: number }>;
+  untimed: Held<Row>;
   now: { minute: number; label: string } | null;
   actions: DayActions;
   /** The day's water, one box in the timeline; its drinks are not rows. */
-  water?: Water | null;
+  water?: Held<Water>;
   /** What the Piano still plans (block-items, PL-40): shown with no filter on, each a link. */
   fromPlan?: PlanRow[];
   /** An entry ticked done from ⊕ (capture.md §6): its toast, with «Annulla», on arrival. */
@@ -175,6 +176,11 @@ export function DayView({
 }) {
   const cibi = useHeld(heldCibi ?? NO_HELD);
   const things = useHeld(add?.things ?? NO_HELD);
+  const allRows = useHeld(heldRows);
+  const allUntimed = useHeld(heldUntimed);
+  const water = useHeld(heldWater ?? NO_HELD)[0] ?? null;
+  const brandList = useHeld(heldBrands ?? NO_HELD);
+  const brands: Brands = useMemo(() => Object.fromEntries(brandList), [brandList]);
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
   // a pick's voce drawn before the server answers, until its row is here (Q-265 (a), PAT-60)
   const pending = usePending();

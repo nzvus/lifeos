@@ -635,13 +635,13 @@ export async function DayPage({
             <DayView
               add={add}
               actions={dayActions}
-              water={water}
+              water={await held(water ? [water] : [])}
               cibi={heldCibi}
-              brands={brands}
+              brands={await held(Object.entries(brands))}
               fromPlan={planned}
               arrived={arrived}
-              rows={rows}
-              untimed={untimed}
+              rows={await held(rows)}
+              untimed={await held(untimed)}
               now={
                 nowMinute === null
                   ? null
