@@ -396,7 +396,7 @@ the week (totals = parts).
 | **7** | **Oggi in the app** = il tempo at the day zoom (Q-527 (a)), its approved look kept (rule 10) | the loader (`day-page.tsx` 719, `actions.ts` 629, …) **rewritten** as a place over the doors; `features/day`'s presenters and the kit **refactored** (moved) | the server Oggi's data and the place's equal on his export; pixel compare with the approved photos; the tap timed on his phone (floors: a write 5,7 ms + the redraw) | Oggi switches in one PR, the old page deleted in it; undo: revert |
 | **8** | **Il tempo zoomed out** (Q-524, Q-527): the week ahead (free days, suggestions, the impegno = «attività» back from away), the weeks behind (Andamento: every chart a read), the obiettivi as bounds on a read (W-154), the sessione opened from it; **one migration**: the old Piano's tables out, the 5 empty tables out, every table renamed to its word (Q-523) | **rewrite**: `core/plans`, `engines/planning`, `features/plan` (3.366) go; the old Piano, Andamento, ciclo pages go | a usability study first (memory usability-study-before-a-screen), his look; the migration dry-run on his export (memory dry-run-migration-on-export), counts per table equal | his old Piano is unused (0 voci from it); Andamento's old page until this PR |
 | **9** | **The rest into the app**: Elenco (approved look kept), Come valutiamo, Profilo, the add's last doors; the 22 old pages' jobs into the current places, each door counted (memory delete-needs-coverage-count); the 14 gallery-only kit files and the 7 replaced pieces out | loaders rewritten, pieces refactored | as step 7, per page | one place per PR |
-| **10** | **The server down to its routes**: auth, sync, health, tempi, the static app; the 117 actions, the held and kept pieces (1.075), 103 `revalidatePath`, ADR-0066's code out | delete (their callers are gone) | the build; every page's bytes and the floors rows re-measured | nothing he sees |
+| **10** | **The server down to its routes**: auth, sync, health, tempi, the static app; the 117 actions, the held pieces and the Neon layer (876: all of the 1.075 but `kept.ts`, which moves to the device, item 6 of «the backlog through the path»), 103 `revalidatePath`, ADR-0066's code out | delete (their callers are gone) | the build; every page's bytes and the floors rows re-measured | nothing he sees |
 | **11** | **The phone shell** (Capacitor, ADR-0069's trial app grown): the same app; Health Connect's steps (41 typed in 30 days → 0), then the extras of «What the phone adds», one at a time, each his word | new, small: the shell only | trial 3 (sign-in in the web view), trial 5 (a week of steps) | installed by cable beside the browser |
 | **12** | **The kit and the use**: the CSS with its piece (condense task 8, rule 07; 833 place rules), the comments' trial (task 7), the usability review (macro session 12) | refactor | pixel compare of every gallery photo | nothing moves, or his look approved |
 | **13** | **The spec and the process**: every ID read by a test or a script, else dropped; P3 kept at 0; W-184, W-174 | — | `check.py`, `criteria.py` | nothing he sees |
@@ -415,7 +415,7 @@ steps (it moves with its file); a fix in a page's loader or action waits for its
 session 5's speed is steps 6–10; session 8 is steps 2–5 and 9.
 
 **The lines, against W-122's half** (no bound for lines, floors.md 6: a rule and a count; 115.585 today,
-target 57.792): what the path removes by count — the web shell's actions and held pieces 4.150,
+target 57.792): what the path removes by count — the web shell's actions and held pieces about 3.950 (`kept.ts` stays),
 the Piano 3.366, the old pages and their pieces about 8.800 (old 6.254, gallery-only 1.141,
 replaced 1.395), the tests-only code 1.226, the converter 2.645 if Q-530 (a) — **about 20.000, 17 %**.
 The rest of the half is the hands made one (the 115 compares, 117 actions as one binding, 833 CSS
@@ -429,16 +429,81 @@ store»): one local write (5,7 ms on his S22) and a redraw, not measured yet.
 
 **P3 at 0:** every spec ID and open backlog item now names its step, «standing» (a rule every step
 keeps: the process, the looks' rules), «done» or «dropped» with why — `scripts/criteria.json`
-`phase_of`, 798 entries, made by `LIFEOS/review/2026-12-13/rethink/phase_of.py` from rules by file
-and prefix plus 128 named by hand (66 IDs: the Piano's, the doors', the data's; the backlog's 62);
-the rules are in its header. Today: 355 in step 3 (the ORCA rows the registry holds), 125 in step 2,
-75 in 9, 58 in 12, 34 in 8, 29 in 5, 26 standing, 40 dropped, the rest one to 15 a step. Dropped: MOD-30…MOD-36, PL-01…03, PL-20…21, PL-30…33, PL-70…72 and the ORCA cells of
+`phase_of`, 787 entries after the sweep of 13 Dec (736 IDs, 51 open items), made by
+`LIFEOS/review/2026-12-13/rethink/phase_of.py` from rules by file and prefix plus 117 named by hand
+(66 IDs: the Piano's, the doors', the data's; 51 open items, each by its «Sweep 13 Dec» line); the
+rules are in its header. Today: 354 in step 3 (the ORCA rows the registry holds), 125 in step 2, 66
+in 9, 50 in 12, 33 in 5, 27 in 8, 26 standing, 40 dropped, the rest one to 15 a step. Dropped: MOD-30…MOD-36, PL-01…03, PL-20…21, PL-30…33, PL-70…72 and the ORCA cells of
 OBJ-30…32 (W-192, Q-524 (a)); DT-60, DT-62 replaced by ADR-0070.
 
 **The ADR:** `docs/decisions/0070-one-app-holding-his-data.md`, **proposed** — accepted at stop C. It
 replaces ADR-0019, ADR-0066 and ADR-0069's «the web stays server-drawn», and DT-60, DT-62.
 **The delta:** `delta.md` (BD-31, PL-61, the Piano's IDs, PRD-16, PAT-03, PAT-97, DT-60, DT-62).
 **Questions (one thing each): Q-528…Q-533**, in BACKLOG «Needs your answer».
+
+## Phase 3, the backlog through the path (13 Dec, his words over phase 3's report)
+His words (chat, 13 Dec, verbatim, whole): «I visto anche nel backlog perché va considerato anche
+quello. Probabilmente va fatto un triage perché ci sono altre cose che forse vanno considerate nel
+refactoring e a sto punto facciamo direttamente, non lo so.» **Read as (Claude):** phase 3 placed
+the 62 open items by their heads only; each is read whole (`/triage tutto`, 13 Dec) for what it
+asks of a step's design, what is done inside a step directly, and what stays a later fix.
+**Contradicts, his later words win:** W-178 (12 Dec) «magari dopo che abbiamo corretto un po' di
+cose» against W-190 (13 Dec) «una sessione solo per pensare e pianificare tutto»: the planning
+first, as he said last; the defects get a slot of their own right after step 1 (below).
+
+**What the backlog changes in the path** (each read whole in BACKLOG; the item's ID is the source):
+1. **One shape for «a thing with named variants»** — a cibo's marche (ADR-0068), a pasto's ricette
+   (W-159), a thing's porzioni (W-119 (5), Q-383 parked by him), the dock's amounts (Q-385): Claude's
+   10 Dec reading already said «the same idea». **Step 3**'s registry leaves one slot for it
+   (a type declares whether its things have variants and what a variant may override), so the
+   ricette and porzioni are later an entry, not a new mechanism; its study and question come
+   before step 8, whose one migration carries its table if he wants it then.
+2. **A value is a band with its source** — a stima with every field as a range (W-55, W-56), a
+   value judged on his usual and on a standard (W-162, Q-446 (a)), ranges as bands (memory
+   most-scientific-model). **Step 3**: a field's value type holds low · high · source · confidence
+   (MOD-12 already stores source and confidence), so a stima is a pasto whose values are bands.
+3. **Each type × each action, one gesture** — confirm and un-confirm on every type (W-121 (2), said
+   twice), a tap and a hold that clash (W-177 (1)), a standard action is its icon (W-156), every
+   in-place opening by one rule (W-148 (4)). **Step 4** builds this table as the registry's verbs
+   (the door knows each type's actions), so the places in steps 7–9 draw them from it; the looks
+   stay step 12's.
+4. **A read gives its parts** — every voto bar split like the macro bar by what makes it, previsti
+   hatched (W-180, W-54 (5)), a thing's voto in its context (W-25, Q-181 (a)), Andamento's «where the
+   kcal came from» (phase 2, block E), the micros' mean over a period (W-181), a goal on any measure
+   (W-154), the best and likely hours on the clock (W-133). **Step 5**'s read door answers a value
+   **and its parts** by a partition (voce, riga, esercizio, pasto), the previsti apart (MOD-61):
+   one read for all of them.
+5. **The stati of a cibo** (W-166 «può essere sia crudo e surgelato», W-167 «va ripensato…», W-141
+   M2–M9, W-165 (2)(3)): the start as bought is a set, not one of four; his own stati with his
+   factors. A model change: its study (session 3, «think first, build nothing») goes before step
+   8, so its storage rides in the same one migration.
+6. **Speed on the device** (W-183, W-185, the kept pieces of DT-63): in design 2 the server's
+   reads and sends leave, but the computing moves to his phone — Oggi's page data took 49 ms warm
+   on this desktop (W-185, slice 5e), a phone is slower. So **step 10 does not delete
+   `core/db/kept.ts`**: the kept pieces move to the device with `core`; step 7 times Oggi's
+   compute on his S22 and the floors row decides whether they stay. `conditional.ts`, `store.ts`
+   and the held pieces still go (they serve Neon and the server only).
+7. **The gym's waits** (W-54 (2) «c'è un caricamento… rallenta tutto», W-132 the sound with the
+   screen hidden): design 2 answers both at their cause — a tap writes on the device (step 6),
+   and the phone shell can ring a local notification when the pausa ends (step 11). The sessione
+   moves into the app with il tempo (step 8), its pieces as they are.
+8. **An export of a part** (W-160): with the data on the device, a part is a read over the local
+   store; it goes with the export and the sync in **step 6**, not session 13.
+
+**A defects slot, step 1b** (between steps 1 and 2; W-178's «dopo che abbiamo corretto», the
+third-time rule): the open defects of pieces he uses today, each inside a kit piece or a
+presenter, so nothing is lost when the places move — the «cos'è» tile's cut text and its «?»
+(W-131, **the third time**, with W-141 (2), W-150), a voce on its way drawn in the old look (W-153
+(2)), the toasts that go past the page on a scroll (W-130's defects), the price tile (W-149 (5),
+Q-437 (a), Q-436 (a)), «Senza orario» seen (W-11), the «cos'è» rows of the card's open pieces
+(W-173 (3)). Each one measured on the screen first; none is a new look.
+
+**The macro sessions, folded into the path** (the session table is rewritten so in BACKLOG):
+1 Cibi: i dati → his data lane + step 9 · 3 gli stati → study before 8, the look in 9 · 4
+l'aggiunta → 7 (the add on Oggi), the variants' study before 8 · 5 velocità → 6–10 · 6 la scheda
+del giorno → 1b and 7 · 7 la palestra → 1b and 8 · 8 i vecchi moduli → 2–5 and 9 · 9 le stime →
+3 (bands) and 8 · 10 il Piano, 11 Andamento → 8 · 12 usabilità → 4 (the actions' table) and 12 ·
+13 processo → 13, with W-174's small jobs any time.
 
 ## Not in this session
 Any code; any look; the Piano's and Andamento's screens (their models only).

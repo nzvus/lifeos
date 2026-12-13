@@ -24,7 +24,7 @@ per user at `core`'s data boundary, totals computed on read, no budget (Vercel H
   transaction; one server route replays the commands through the same `core` door on Neon (a
   device + command id makes a repeat harmless) and answers what changed since the device's mark.
 - Pros: a tap is a local write and a redraw (the bound of a tap); works without network; each page
-  written once; the actions, held pieces and kept reads go (about 4.150 lines); Neon is read only for
+  written once; the actions and held pieces go (about 3.950 lines); Neon is read only for
   changes, not for every page (W-182's transfer).
 - Cons: the desktop browser's OPFS not tried yet; a new device loads his data once (4,9 s on the
   phone); a browser's storage cleared before its outbox left loses those writes; two databases
@@ -56,7 +56,10 @@ test gives equal databases under losses, repeats and reorders.
 - New: `packages/app`, the worker, the outbox table, the sync route, the first load, a contract
   test run on both databases, a lint rule keeping `next` out of `core`, the kit and the app.
 - Goes, step 10: the 117 actions, 103 `revalidatePath`, `core/held.ts`, kit `held.ts`,
-  `core/db/conditional.ts`, `kept.ts`, `store.ts`, `_server/held.ts`, `reads-store.ts`.
+  `core/db/conditional.ts`, `store.ts`, `_server/held.ts`, `reads-store.ts`. `core/db/kept.ts` (DT-63)
+  moves to the device with `core`: the computing is the phone's now; step 7 times it on his S22.
+- With the pieces above about 3.950 lines go (action files 3.075 + 876), and the phone and the browser
+  have one way to write: the door.
 - DT-60 becomes «his data lives on each device he uses and on the server; the server's is the copy
   of record»; DT-62 goes; DT-64 (the timings) stays.
 - Undo: before step 6, write another letter on Q-533; after, revert the steps one by one (git); no

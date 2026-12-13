@@ -14,4 +14,7 @@
    proposal «Phase 3's hands» — steps 0–13; `delta.md`; ADR-0070 proposed; P3 at 0 in
    `scripts/criteria.json` by `LIFEOS/review/2026-12-13/rethink/phase_of.py`; Q-528…Q-533).
    Places: none (a document, a ledger, an ADR).
+3b. [x] The backlog through the path (his 13 Dec, `/triage tutto`): every open item read whole; 17
+   closed, 46 placed on a step; eight design changes to steps 3–6, 10 and step 1b of defects (proposal
+   «Phase 3, the backlog through the path»; `LIFEOS/review/2026-12-13/sweep/`). Places: none.
 4. [ ] Stop C: his word.
