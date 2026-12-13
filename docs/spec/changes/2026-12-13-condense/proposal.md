@@ -79,7 +79,7 @@ in `src/app` (`"use server"` files).
 | a day's decision | 7 | the cycle's skip, override, time; the week's targets; the day closed |
 | a serie | 4 | `saveSet`, `changeSet`, `removeSet`, `changeSide` |
 
-Each door is `act`'s shape: a name, a typed input checked against the registry, the owner, **its exact
+**His W-189 (extensibility, the Piano and Andamento):** the five are storages under one door, `act`, keyed by the registry (Q-520 (a)), and the reads get the same table before Andamento (task 2b). Each door is `act`'s shape: a name, a typed input checked against the registry, the owner, **its exact
 undo returned**. The export loaders stay outside (no owner, a tool).
 
 ## Not in this change

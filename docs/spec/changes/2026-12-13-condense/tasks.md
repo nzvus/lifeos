@@ -19,6 +19,7 @@ before and after, the proof of equal (floors.md 5), tests citing the ID, docs to
    `set…`, the `create`, `add`, `remove`, `save`, `log` families — listed by `pairs.py`) against
    `act`: what it writes, how it checks, its undo, its callers, whether it is one verb's input.
    **Stop A on the table.**
+2b. [ ] The reads' table of `core` (W-189): every `read…` against «a field of a type over a period», what the Piano and Andamento pages will read; before session 11.
 3. [ ] One write door (PAT-24), a voce first: `core/entries/write.ts`'s setters as verbs; the old
    functions call the door until their callers move, then go. Proof of equal on his export.
 4. [ ] The same for a cibo (`core/food/edit.ts`), a sessione (`core/training/write.ts`), a plan.
