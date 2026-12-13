@@ -20,9 +20,12 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       <SidewaysWheel />
       {/* a line too long for its tile rolls in a loop instead of «…» (W-114, W-117) */}
       <RollText />
-      <Suspense fallback={null}>
-        <AppNav />
-      </Suspense>
+      {/* its tabs move by the router too (task 6) */}
+      <AppGo>
+        <Suspense fallback={null}>
+          <AppNav />
+        </Suspense>
+      </AppGo>
     </div>
   );
 }
