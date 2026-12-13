@@ -54,7 +54,7 @@ export const foodExtra: Build = async (db, owner, id, query) => {
     readTargetsFor(db, owner, today, today, clock),
     readMicroTargets(db, owner, today),
     // its own and every cibo's, for «Valore per euro»'s reference (his Q-55 (a), §325)
-    readFoodEstimates(db, owner, [...new Set([id, ...choiceIds(foods)])]),
+    readFoodEstimates(db, owner, [...new Set([id, ...choiceIds(foods)])], foods),
     readPantry(db, owner, today, new Date()),
   ]);
   const mine = foods.filter((f) => f.foodId === id);

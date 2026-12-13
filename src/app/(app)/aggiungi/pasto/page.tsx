@@ -62,7 +62,7 @@ export default async function MealPage({
   const whole = presentDay(
     dayData,
     targets,
-    await readFoodEstimates(db, owner, foodIds(dayData)),
+    await readFoodEstimates(db, owner, foodIds(dayData), choices),
     micros,
   );
   const recipes = await readRecipeChoices(db, owner, today, choices);

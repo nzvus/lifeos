@@ -593,8 +593,8 @@ export async function readJudgeRefs(
   const [targets, micros, estimates, from] = await Promise.all([
     readTargetsFor(db, owner, today, today, clock),
     readMicroTargets(db, owner, today),
-    readFoodEstimates(db, owner, ids),
-    sources ? readEstimateSources(db, owner, ids) : Promise.resolve(new Map()),
+    readFoodEstimates(db, owner, ids, foods),
+    sources ? readEstimateSources(db, owner, ids, foods) : Promise.resolve(new Map()),
   ]);
   return {
     targets,

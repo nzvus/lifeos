@@ -120,9 +120,12 @@ export default async function AndamentoPage({
     await Promise.all([
       readRangeTargets(db, owner, days[0]!, end),
       // the period's lines' estimates and every cibo's, in one read
-      readFoodEstimates(db, owner, [
-        ...new Set([...loaded.flatMap(foodIds), ...choiceIds(choices)]),
-      ]),
+      readFoodEstimates(
+        db,
+        owner,
+        [...new Set([...loaded.flatMap(foodIds), ...choiceIds(choices)])],
+        choices,
+      ),
       readMicroTargets(db, owner, end),
       readNumbers(db, owner, "weigh_in", "weightKg", addDays(days[0]!, -27), end),
       readGoals(db, owner, end),

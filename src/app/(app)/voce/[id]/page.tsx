@@ -63,7 +63,8 @@ export default async function EntryEditPage({
       untimed: dayData.untimed.filter((i) => i.id !== id),
     };
     const role = item.values["role"];
-    const kinds = await readFoodEstimates(db, owner, foodIds(dayData));
+    // no choices on this old page (rule 12, session 11): a cibo reads its own values, not its marche's
+    const kinds = await readFoodEstimates(db, owner, foodIds(dayData), []);
     const recipes = await readRecipeChoices(db, owner, ctx.today, choices);
     // A meal typed as an estimate opens as typed.
     const est = typedEstimate(item.values, item.lines);

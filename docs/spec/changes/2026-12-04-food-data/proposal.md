@@ -604,6 +604,22 @@ runs; a page's bytes sent. A row that grows is a gap named, with its next cut (t
 (5) the righe that move: their micros per day, before | after, listed in the PR (the 38 without a
 marca and every riga where a cibo's own differed). **Not decided by this:** C (one level for one
 marca) stays ADR-0055's tripwire, unasked.
+**Built 13 Dec, slice 1 (#567):** `overBrands` (`core/food/brands.ts`, pure; the milk test and a
+random-input test of 300 cibi) inside `estimateRows`: `readFoodEstimates` and `readEstimateSources`
+take the page's `choices` (each marca, its cibo, its uses = the weight, as the add's), so the
+statement is the same one as before and no read is added; `/voce/<id>` has no choices and passes
+none (its cibi read their own; rule 12, session 11). **On his export** (`lifeos-2026-12-13.json`,
+`LIFEOS/review/2026-12-13/marche/`, `compare.py`, before5 | after11): Oggi's estimate read, 203 ids,
+**8,5 → 8,1 ms** median of 10 warm runs (PGlite), one statement both, 4.311 rows both, 55.841 →
+55.840 bytes; 3 fields on 3 cibi moved (**the milk's Ca 2.000 → 120**, a vitC 17,6 → 23, a fat_n3
+9,6 → 9,9); **0 of 1.804 righe** moved (every riga on those cibi carries its marca). Two tries
+dropped, each measured: the marche by a second test in SQL (the parent on the join +2,4 ms; as a
+subquery +1,8). **Twin named (not built):** the add's mean (`choices.ts`) still counts his no-marca
+righe as one more marca and covers kcal and macros only — on his export 1 of 82 cibi with marche
+has no-marca uses in 90 days and no macro of it differs: nothing moves today; next cut, `foodChoices`
+through the same rule. **Next:** step 3, the cibo's box («media di n marche», a field a marca holds
+read-only), its photos before | after (Stop B). Built with slice 1: `originWord` says «media di n
+marche» for a field read from n marche (his Q-512 (a) words).
 
 ## Not in this change (yet)
 Q-302 (a) the gaps' migration (its own §, his «migrate v2»); the delete list (his numbers).
