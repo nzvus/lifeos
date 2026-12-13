@@ -57,7 +57,7 @@ import {
   SLEEP_KINDS,
   weightProgress,
 } from "@/core/goals";
-import { ensureWeekTargets, plannedSessionCost } from "@/core/energy";
+import { ensureWeekTargets, plannedSessionCost, weekCostsReader } from "@/core/energy";
 import { dayNow, rowBurns, tuneOf } from "@/features/day/burn";
 import { planTag, cycleWords, readDayPlans, writeDayPlan } from "@/core/plans";
 import { DayPlanBar } from "@/features/day/DayPlanBar";
@@ -167,7 +167,15 @@ export async function DayPage({
   // Each day's targets: its own decision, else the week's with the food goals (PL-61); the
   // week in one read, not one per day (Q-266 (b): 14 statements were 2)
   const span = [...scored, date].sort();
-  const dayTargets = await readRangeTargets(db, owner, span[0]!, span.at(-1)!, goalRows);
+  // BD-31: each day's share of its week's kcal, by the sessions it holds
+  const dayTargets = await readRangeTargets(
+    db,
+    owner,
+    span[0]!,
+    span.at(-1)!,
+    goalRows,
+    weekCostsReader(db, owner, today),
+  );
   const days = wide.filter((d) => d.day >= week[0]!);
   const day = days.find((d) => d.day === date)!;
   const targets = dayTargets.get(date) ?? null;

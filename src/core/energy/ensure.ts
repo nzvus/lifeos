@@ -16,6 +16,7 @@ import { addDays, isoWeekday, type DayClock, type IsoDate } from "../engines/tim
 import { readDayTargets, type FoodTargets } from "../day/targets";
 import { inForce, readGoalRows, type GoalRow } from "../goals/read";
 import { ownedBy, type Owner } from "../identity/owner";
+import { weekCostsReader } from "./costs";
 import { readEnergyRows } from "./read";
 import { WINDOW_DAYS, weekEnergy, type WeekEnergy, type WeekGoal } from "./week";
 
@@ -128,5 +129,5 @@ export async function readTargetsFor(
   clock: DayClock,
 ): Promise<FoodTargets | null> {
   if (day <= today) await ensureWeekTargets(db, owner, day, clock);
-  return readDayTargets(db, owner, day);
+  return readDayTargets(db, owner, day, weekCostsReader(db, owner, today));
 }

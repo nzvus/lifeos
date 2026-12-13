@@ -56,8 +56,50 @@ export type FoodTargets = {
      * learnt expenditure over it calibrates a single day (ledger BODY-30).
      */
     priorKcal?: number;
+    /** BD-31: the week's own kcal a day, and this day's counted session cost, when shared. */
+    weekKcal?: number;
+    costKcal?: number;
   };
 };
+
+/** A week's days and their counted session costs, Monday first (BD-31; `core/energy` reads them). */
+export type WeekCosts = { monday: IsoDate; costs: readonly number[] };
+/** Reads the costs of the automatic weeks given (`core/energy` `weekCostsReader`; `core/day` cannot import it). */
+export type CostsOf = (
+  weeks: readonly { day: IsoDate; payload: Record<string, unknown> }[],
+) => Promise<WeekCosts[]>;
+const autoWeeks = (rows: readonly TargetDecision[]) =>
+  rows.filter((r) => r.kind === "week_targets" && r.payload["source"] === "auto");
+
+/**
+ * The food follows the day (BD-31): the week keeps its kcal, each day gets the week's kcal less
+ * the mean of the days' costs plus its own. Integers by largest remainder, so the days sum to
+ * days × weekKcal exactly — unless the base falls under `floorKcal` (the BMR, BD-30): then the
+ * base is the floor and the week ends higher (`floored`).
+ */
+export function shareWeek(
+  weekKcal: number,
+  costs: readonly number[],
+  floorKcal = 0,
+): { kcal: number[]; floored: boolean } {
+  const c = costs.map((x) => (Number.isFinite(x) && x > 0 ? x : 0));
+  const mean = c.length ? c.reduce((a, b) => a + b, 0) / c.length : 0;
+  const floored = weekKcal - mean < floorKcal;
+  const base = floored ? floorKcal : weekKcal - mean;
+  const exact = c.map((x) => base + x);
+  const kcal = exact.map(Math.floor);
+  let left =
+    Math.round(exact.reduce((a, b) => a + b, 0)) - kcal.reduce((a, b) => a + b, 0);
+  const order = exact
+    .map((x, i) => [x - kcal[i]!, i] as const)
+    .sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+  for (const [, i] of order) {
+    if (left <= 0) break;
+    kcal[i]!++;
+    left--;
+  }
+  return { kcal, floored };
+}
 
 /** The food goals' defaults when he has none: maintenance, v1's defaults. */
 const DEFAULT_DYNAMIC = { deficitKcal: 0, proteinGPerKg: 1.8, fatGPerKg: 0.8 };
@@ -74,6 +116,8 @@ const FIBRE_MIN = 25;
 export function dynamicTargets(
   params: FoodParams,
   week: { day: IsoDate; payload: Record<string, unknown> } | null,
+  // BD-31: the week's days' costs and which day this is; without them every day is the week's
+  share?: { costs: readonly number[]; index: number },
 ): FoodTargets | null {
   const p = week?.payload;
   if (!week || !p || p["source"] !== "auto") return null;
@@ -84,7 +128,12 @@ export function dynamicTargets(
   const paceDeficit = num(p["deficitKcal"]);
   const deficit = paceDeficit ?? params.deficitKcal ?? DEFAULT_DYNAMIC.deficitKcal;
   const wanted = Math.round(E - deficit);
-  const kcal = Math.max(Math.round(bmr), wanted);
+  const weekKcal = Math.max(Math.round(bmr), wanted);
+  const shared =
+    share && share.costs.length === 7 && share.index >= 0 && share.index < 7
+      ? shareWeek(weekKcal, share.costs, Math.round(bmr))
+      : null;
+  const kcal = shared ? shared.kcal[share!.index]! : weekKcal;
   const protein = Math.round((params.proteinGPerKg ?? DEFAULT_DYNAMIC.proteinGPerKg) * W);
   const fat = Math.max(
     Math.round((params.fatGPerKg ?? DEFAULT_DYNAMIC.fatGPerKg) * W),
@@ -107,8 +156,11 @@ export function dynamicTargets(
         paceDeficit !== null ? "pace" : params.deficitKcal !== null ? "goal" : "none",
       ratePctWeek: num(p["ratePctWeek"]),
       trendKg: W,
-      floored: kcal > wanted,
+      floored: weekKcal > wanted || (shared?.floored ?? false),
       ...priorSum(p["priors"]),
+      ...(shared
+        ? { weekKcal, costKcal: Math.round(Math.max(0, share!.costs[share!.index]!)) }
+        : {}),
     },
   };
 }
@@ -151,6 +203,7 @@ export function targetsOn(
   rows: readonly TargetDecision[],
   day: IsoDate,
   params: FoodParams = foodParams([]),
+  weeks: readonly WeekCosts[] = [],
 ): FoodTargets | null {
   const own = rows.find((r) => r.kind === "day_targets" && r.day === day);
   // A day's own numbers win (an old «Cambia la giornata» row holds no numbers: the week's).
@@ -161,7 +214,11 @@ export function targetsOn(
     .sort((a, b) => (a.day < b.day ? 1 : -1))[0];
   const inForce = week && day <= addDays(week.day, 6) ? week : null;
   if (!inForce) return null;
-  if (inForce.payload["source"] === "auto") return dynamicTargets(params, inForce);
+  if (inForce.payload["source"] === "auto") {
+    const w = weeks.find((x) => x.monday === inForce.day);
+    const index = w ? (Date.parse(day) - Date.parse(w.monday)) / 86_400_000 : -1;
+    return dynamicTargets(params, inForce, w ? { costs: w.costs, index } : undefined);
+  }
   return weekPayload(inForce, day);
 }
 
@@ -178,6 +235,8 @@ export async function readDayTargets(
   db: Db,
   owner: Owner,
   day: IsoDate,
+  // BD-31: reads its week's costs (`core/energy` `readTargetsFor`); none → the week's flat kcal
+  costsOf?: CostsOf,
 ): Promise<FoodTargets | null> {
   const [own, week, goals] = await Promise.all([
     db
@@ -204,11 +263,9 @@ export async function readDayTargets(
       .limit(1),
     readGoalRows(db, owner),
   ]);
-  return targetsOn(
-    [...own, ...week] as TargetDecision[],
-    day,
-    foodParams(inForce(goals, day)),
-  );
+  const rows = [...own, ...week] as TargetDecision[];
+  const weeks = costsOf && !own.length ? await costsOf(autoWeeks(rows)) : [];
+  return targetsOn(rows, day, foodParams(inForce(goals, day)), weeks);
 }
 
 /**
@@ -238,6 +295,8 @@ export async function readRangeTargets(
   to: IsoDate,
   // the page's own read of the goal rows, when it has one (one read, not two: PRD-31)
   goalRows?: Promise<GoalRow[]>,
+  // BD-31: reads the weeks' costs (`core/energy` `weekCostsReader`); none → each week's flat kcal
+  costsOf?: CostsOf,
 ): Promise<Map<IsoDate, FoodTargets | null>> {
   const goals = goalRows ?? readGoalRows(db, owner);
   const rows = await db
@@ -251,10 +310,16 @@ export async function readRangeTargets(
         gte(decisions.day, addDays(from, -6)),
       ),
     );
-  const all = await goals;
+  const [all, weeks] = await Promise.all([
+    goals,
+    costsOf ? costsOf(autoWeeks(rows as TargetDecision[])) : [],
+  ]);
   const out = new Map<IsoDate, FoodTargets | null>();
   for (let d = from; d <= to; d = addDays(d, 1))
-    out.set(d, targetsOn(rows as TargetDecision[], d, foodParams(inForce(all, d))));
+    out.set(
+      d,
+      targetsOn(rows as TargetDecision[], d, foodParams(inForce(all, d)), weeks),
+    );
   return out;
 }
 

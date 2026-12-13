@@ -89,8 +89,10 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   follow the day», energy-day §9.3): the week keeps its kcal (the goal's pace); its days share them
   by what each holds — a day with a sessione, planned or done, gets its cost (BD-13, a previsto
   as BD-16), the others less; protein the same every day; moving the sessione moves the food.
-  [W-193, Q-525 (a); energy-day §9.3 replaced] — Today: not built (step 1 of the rethink's path);
-  the code still keeps every day's target the same.
+  [W-193, Q-525 (a); energy-day §9.3 replaced] — Today: built (`core/day/targets.ts` `shareWeek`,
+  `core/energy/costs.ts` `weekCostsReader`): a day's cost is its sessions' counted cost (× 0.75), a
+  planned one from today on at BD-16's band, one left undone on a past day 0; the goal sets the week
+  (FD-21), the days share it; a goal's kind chosen on a screen: step 8 (W-196).
 - **BD-32** The day's line, live: «Speso finora» is the spend's level at this minute from the
   signals' engine (MOD-65 «by rate»): a sessione, a span on foot and the steps between two
   readings where they happened, the rest of the day's total with the clock from the day's
@@ -210,5 +212,5 @@ dossiers, ADRs. «Today» = `src`, read 6 Nov. Ledger fold: `audit-2026-11/fold-
   (x05, c06: the learnt expenditure absorbs constant errors; routes only as a shortcut).
 - A recovery score, measured readiness, chosen correlations, a learnt sleep need, SRI, a personal
   caffeine half-life (x08: months of complete daily data first).
-- Weather stored as voci (x11). Check-in moments (PRD-02). Targets that follow the day (BD-31).
+- Weather stored as voci (x11). Check-in moments (PRD-02).
   A factor accepted by hand, `energy_corrections` (BODY-18, 21, 25: superseded by BD-20/22).

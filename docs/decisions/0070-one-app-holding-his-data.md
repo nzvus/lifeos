@@ -47,6 +47,8 @@ to auth, sync, health and tempi last (step 10).
 **Before step 6 builds on it:** OPFS in a worker in his desktop Chrome meets ADR-0069's pass lines
 (a start ≤ 1 s, a write ≤ 50 ms, 0 saved rows lost, 0 failed opens), and the sync's random-input
 test gives equal databases under losses, repeats and reorders.
+The desktop half **passed 13 Dec** (step 0; BACKLOG W-187 «Step 0»): a start 208–244 ms, a write
+1 ms, 0 rows lost and 0 failed opens in 12 hard kills, in Chrome 159.
 **Tripwire:** a write he made is not on the server a day later, once; or the desktop trial fails
 → the browser stays drawn by the server (B for the web, A for the phone), decided again.
 

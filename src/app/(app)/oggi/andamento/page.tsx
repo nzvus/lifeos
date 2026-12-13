@@ -24,7 +24,7 @@ import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { dayMinute, loadDays, readMicroTargets, readRangeTargets } from "@/core/day";
-import { ensureWeekTargets, mondayOf } from "@/core/energy";
+import { ensureWeekTargets, mondayOf, weekCostsReader } from "@/core/energy";
 import { energyBoxes } from "@/features/progress/energy";
 import { addDays, daysBetween, logicalDay } from "@/core/engines/time";
 import { readFoodChoices, readFoodEstimates } from "@/core/food/catalog";
@@ -118,7 +118,14 @@ export default async function AndamentoPage({
   const choices = await readFoodChoices(db, owner, today);
   const [targets, estimates, micros, weighings, goals, nights, profile] =
     await Promise.all([
-      readRangeTargets(db, owner, days[0]!, end),
+      readRangeTargets(
+        db,
+        owner,
+        days[0]!,
+        end,
+        undefined,
+        weekCostsReader(db, owner, today),
+      ),
       // the period's lines' estimates and every cibo's, in one read
       readFoodEstimates(
         db,
