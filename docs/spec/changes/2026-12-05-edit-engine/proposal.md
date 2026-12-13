@@ -1050,3 +1050,37 @@ Porridge's G ends 23:00, not 22:43, and the wake's B is 07:00–09:00, not 07:43
 logged bed, not his usual (Q-503 (a) «anchored on the day's own voci»; the round had used his usual for all). Named, open:
 the line is 9 px between the time and the dot (15 before); on 10 Dec he woke at 06:30, before B's band — said by the
 drawing only.
+
+## W-177 (1), taps against holds: the count (13 Dec; code only, not yet on the screen)
+
+Open step (a gesture rule; his «intanto andiamo avanti?» 13 Dec, the order's 4: tasks 7's «not moved» pieces, which led here).
+**Reading list:** BACKLOG W-177 (1), W-149 (4), W-121 (2), W-123, W-124; the delta's PAT-13 R6 and «a tile at rest says what a
+touch does» (Q-462 (A)); every `useHold` / `useHoldAway` caller and every `onHold` given (kit `FactRow`, `MisuraNumber`,
+`MacroRings`, `VariantRow`, `StatoTiles`, `HoldHead`, `Stepper` `StepEnds`, `CubeKeys`, `LiveRun`; `stati-row.ts`, `Gym.tsx`).
+**Lines it rests on:** his W-177 «determinate modifiche tipo tasti entrano in conflitto con altre funzionalità che si aprono con il
+tocco continuato o il tocco singolo»; the delta (R6, widened, Q-462 (A)) «A hold means one thing everywhere: it changes the thing
+itself — its name, its own number, its delete — never a second pick».
+**Found** (every piece with both a tap and a hold, from the code; 8):
+| | Piece | Tap | Hold | R6 |
+|---|---|---|---|---|
+| 1 | a box's title (`HoldHead`) | opens, shuts | renames | ✓ (the named exception) |
+| 2 | a ring, a cell (`MacroRings`, `MisuraNumber` cell) | opens its kinds | types its number | ✓ |
+| 3 | a marca, a confezione (`VariantRow`) | picks it | its frame: name, size, bin | ✓ |
+| 4 | a stato in a cibo's lens (`StatoTiles`) | picks it | hides or shows it there | ✓ (the thing's own setting) |
+| 5 | the gym's chips (`CubeKeys`, `LiveRun`) | goes to the esercizio | its verbs: salta, cambia, togli | ✓ (its delete among them) |
+| 6 | a fact's tile (`FactRow`, with words) | changes it | its «cos'è» | ✗ explains, changes nothing |
+| 7 | a number with a tap (`MisuraNumber` `tap`) | the caller's | its «cos'è» | ✗ the same |
+| 8 | a stato with chips (`StatoTiles` `chips`) | picks it | opens its chips | ✗ a second pick |
+`StepEnds` (a stepper's number) has a hold that types only when it also has a tap: no caller gives one, so it types on a tap today
+— only its look is left (R3, R4: the corner, the edge; a round of «a number in a line»).
+**Critic pass:** (1) not checked on the screen: which of 6–8 he met (W-177 names no piece) — the next step reproduces each on his
+data before any build (memory reproduce-defect-on-screen); (2) the marks: 1–4 carry «top left, a hold»; 5 and 6–8 carry none
+(the delta's «not marked yet»), so nothing says a hold is there; (3) 6 and 7 came first (W-124, 5 Dec), the widened R6 after
+(11 Dec): the rule changed under them, nothing moved them.
+
+- **Q-506** *(where a tile's «cos'è» goes when its tap changes it — pieces 6 and 7, and 8's chips; Rests on: the eight pieces
+  above, from the `useHold` and `onHold` callers opened 13 Dec, the delta's R6 widened; not seen on the screen)* **(a)
+  recommended:** the tap that changes a tile also shows its «cos'è» under it while it is changed (the R3 edge on, its words in
+  the row's grid, gone when it is saved), and a stato's chips open on its tap — so a hold only ever changes the thing itself,
+  as R6 says · **(b)** «cos'è» stays on the hold: R6 says «a hold changes the thing or explains it» · **(c)** «cos'è» leaves
+  these tiles: only in «Come valutiamo». The look of (a) is its own round after. Answer «Q-506 a/b/c».

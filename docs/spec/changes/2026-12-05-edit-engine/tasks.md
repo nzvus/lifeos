@@ -96,6 +96,7 @@
    Slice 30 built 13 Dec: the sonno's ends are cells (Q-494 (B)) — kit `ChartHead` (`parts[].open` → `aria-expanded`, no «–» when a part has a tap), `kit.css` `.k-chead-val.ends`, `useVoceClock` sets `open`.
    Places: (a) every chart head whose parts have a tap (the sonno's bed and wake on Oggi; the only caller); parts with no tap unchanged; (b) against `sonnoends/drawn/B-*.png`: 0 pixels off at 360 and 320, at rest and open; (c) removes the last dashed numbers on Oggi. Not in the gallery: a head with tapped parts (no `/kit` sample; its kit photos unchanged).
    Next slices: W-131's two questions (when a tile shuts; the kit's colours in its words), one each; the archive's door; the sort keys' size (W-145, its own round); R8 «↺»; the other pieces; a name (+2 px); R7 one toast.
+   W-177 (1) counted 13 Dec (proposal «W-177 (1), taps against holds»): 8 pieces with a tap and a hold, 3 against R6 (a fact's «cos'è», a number's «cos'è», a stato's chips) — Q-506 due, pick (a). `StepEnds` types on a tap already: only its look left.
 - [x] 17. A «cos'è» tile goes at a tap outside it (Q-472 (b), PAT-51): kit `shut-outside.ts` (`useShutOutside`, a click
   outside the tile and the row of its keys), wired in `InfoTile`/`AboutTile` and their six callers (FactRow,
   NutrientColumns, LiveRun ×2, StatoTiles — only the words, the stato stays picked —, VotoAsk); not on `open`
