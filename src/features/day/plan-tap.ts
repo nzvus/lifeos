@@ -1,0 +1,45 @@
+/**
+ * features/day/plan-tap.ts — a planned row's ring tapped (`block-items`, PL-40): a blocco of a
+ * kind is logged in place by the one verb (`logPick` with its blocco, W-42, Q-178 (a)) — the toast says it with
+ * «Annulla», its box opens on the rail; any other row opens its own flow (the gym, the object).
+ */
+import { add as W } from "@/i18n/add";
+import type { usePending } from "@/features/add/pending";
+import type { PlanRow } from "./block-items";
+import type { Picked } from "@/features/add/things-view";
+
+/** What the day passes for it (`DayActions`). */
+export type PlanLog = {
+  /** The add's pick; with a blocco, its kind logged with its defaults (W-42). */
+  pick?: (
+    key: string,
+    day: string,
+    minute: number | null,
+    block?: string,
+  ) => Promise<Picked>;
+};
+
+export function tapPlanned(
+  r: Pick<PlanRow, "block" | "href" | "title" | "minute">,
+  day: string,
+  acts: PlanLog & { removeEntry: (id: string) => Promise<boolean> },
+  say: (t: { text: string; undo?: () => Promise<unknown> }) => void,
+  pending: ReturnType<typeof usePending>,
+): void {
+  if (!r.block || !acts.pick) {
+    if (r.href) window.location.assign(r.href);
+    return;
+  }
+  const { id, kind } = r.block;
+  void acts.pick("kind:" + kind, day, r.minute < 1439 ? r.minute : null, id).then(
+    (p) => {
+      if (!("id" in p)) return say({ text: W.inPlace.failed });
+      pending?.open(p.id);
+      say({
+        text: r.title + " · " + W.inPlace.logged,
+        undo: () => acts.removeEntry(p.id),
+      });
+    },
+    () => say({ text: W.inPlace.failed }),
+  );
+}

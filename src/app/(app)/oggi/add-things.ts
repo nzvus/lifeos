@@ -128,7 +128,6 @@ async function readThingsOf(
     (k) => !k.composite && !k.child && !(toCome && k.fields.some((f) => f.running)),
   );
   const entries = new Map<string, AddThing["entry"]>(food.entries);
-  const hrefs = new Map<string, string>();
   const voci = new Map<string, NonNullable<AddThing["voce"]>>(food.voci);
   for (const r of routes)
     entries.set("item:" + r.id, {
@@ -178,9 +177,9 @@ async function readThingsOf(
   );
   const tap = lastNumbers(read);
   const aliasesOf = new Map(alone.map((k) => ["kind:" + k.key, k.aliases ?? []]));
-  // its form with no day: the phone adds the day shown (`formOn`), so the row is the same on
-  // every day and held across a move (DT-62, task 6)
-  for (const k of kindRows(alone, (key) => `/aggiungi/${key}`)) {
+  // the same on every day, held across a move (DT-62, task 6); a refused tap opens no page
+  // (Q-510 (a)): the toast says it
+  for (const k of kindRows(alone, (key) => key)) {
     const n = tap.get("kind:" + k.key);
     const kind = alone.find((x) => x.key === k.key)!;
     const unit = kind.fields.find((f) => f.key === tapField(kind))?.unit;
@@ -189,7 +188,6 @@ async function readThingsOf(
       "kind:" + k.key,
       n === undefined ? k.entry : { ...k.entry, value: F.num(n, unit) },
     );
-    hrefs.set("kind:" + k.key, k.href);
   }
   const things = buildThings({
     items: [
@@ -234,7 +232,6 @@ async function readThingsOf(
     ...t,
     // a preferito's star, a disusato's dimmed row, as in the Elenco (Q-314 (a))
     entry: { ...entries.get(t.key)!, ...thingMark(t, common.list.mark) },
-    ...(hrefs.has(t.key) ? { href: hrefs.get(t.key)! } : {}),
     ...(voci.has(t.key) ? { voce: voci.get(t.key)! } : {}),
     // a kind's other words, searched with its name (Q-271 (a))
     ...((aliasesOf.get(t.key)?.length ?? 0) > 0

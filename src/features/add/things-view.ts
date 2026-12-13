@@ -8,10 +8,8 @@ import type { Thing } from "@/core/things/things";
 
 export type AddThing = Thing & {
   entry: BoxEntry;
-  /** Its form, when a tap is refused (no value yet, a sonno): today's door. */
-  href?: string;
   /** Its voce drawn on the rail before the server answers (`PendingVoci`): false for the
-   *  acqua (it folds into the day's one acqua box) and a kind with no number yet (refused). */
+   *  acqua (it folds into the day's one acqua box) and a kind with no number yet (drawn when the server answers). */
   ahead: boolean;
   /** The voce one tap makes, as the rail will draw it (Q-269 (a)); none: its row's box.
    *  `byHour`: its role is the hour's (the registry's subcategory by field, a pasto). */

@@ -45,6 +45,7 @@ import { MEAL_ROLE_WORDS } from "./words";
 import { WaterRow, type Water } from "./WaterRow";
 import { AddThings, type HeldAdd } from "@/features/add/AddThings";
 import { pendingRows, usePending } from "@/features/add/pending";
+import { tapPlanned, type PlanLog } from "./plan-tap";
 
 type Row = BoxEntry & {
   id: string;
@@ -62,7 +63,7 @@ type Row = BoxEntry & {
   addHref?: string;
 };
 
-export type DayActions = {
+export type DayActions = PlanLog & {
   changeStatus: (id: string, status: Status) => Promise<Status | null>;
   removeEntry: (id: string) => Promise<boolean>;
   /** −/+ on an open meal: answers the servings it had, null when not saved. */
@@ -676,9 +677,9 @@ export function DayView({
                     proposed
                     mode={mode}
                     onRail={onRail}
-                    onIntent={() => {
-                      if (r.href) window.location.assign(r.href);
-                    }}
+                    onIntent={() =>
+                      tapPlanned(r, clock?.date ?? "", actions, say, pending)
+                    }
                   />
                 ) : (
                   <EntryRow

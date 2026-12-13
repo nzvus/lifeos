@@ -30,4 +30,37 @@ describe("blockItems (PL-40)", () => {
   it("a scheda still opens the gym", () => {
     expect(row("session", "s1", "routine").href).toBe("/palestra");
   });
+  it("a blocco of a kind logs in place: its id, no page (W-42, Q-178 (a))", () => {
+    const [r] = blockItems({
+      day: "2026-12-05",
+      planned: [
+        {
+          key: "block:b1",
+          block: {
+            id: "b1",
+            name: "Studio",
+            area: "Mente",
+            items: [],
+            kind: "activity",
+            defaults: { category: "study" },
+            when: { kind: "time", atMin: 9 * 60 },
+            durationMin: 60,
+            recurrence: { type: "daily" },
+          } as unknown as NonNullable<PlannedBlock["block"]>,
+          step: null,
+          itemId: null,
+          kind: "activity",
+          minute: 9 * 60,
+          durationMin: 60,
+        },
+      ],
+      items: new Map(),
+      nowMinute: null,
+      familyOf: () => "habit",
+      kindName: (k) => k,
+      objectOf: () => null,
+    });
+    expect(r!.block).toEqual({ id: "b1", kind: "activity" });
+    expect(r!.href).toBeUndefined();
+  });
 });

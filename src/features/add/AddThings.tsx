@@ -16,7 +16,7 @@ import { common } from "@/i18n/common";
 import { add as W } from "@/i18n/add";
 import { usePending } from "./pending";
 import type { AddThing, Picked } from "./things-view";
-import { formOn, withVoti, type DayVoto } from "./day-bound";
+import { withVoti, type DayVoto } from "./day-bound";
 
 export type AddPick = {
   pick: (key: string, day: string, minute: number | null) => Promise<Picked>;
@@ -120,7 +120,6 @@ export function AddThings({
           pending?.drop([id]);
           return acts.remove(id);
         });
-      else if (r.thing.href) window.location.assign(formOn(r.thing.href, day));
       else say(W.inPlace.failed);
     });
   };

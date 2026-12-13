@@ -47,6 +47,7 @@ import {
   type Logged,
 } from "@/core/things";
 import type { Picked } from "@/features/add/things-view";
+import { readBlocks } from "@/core/plans";
 import { saveDock, type Dock } from "@/core/account/dock";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -511,21 +512,42 @@ const THING = /^(item:[0-9a-f-]{36}|kind:[a-z_]{1,40})$/i;
 
 /**
  * A pick in the add (PAT-109, PAT-60; Q-265 (a)): the thing logged by the one verb at the spot's
- * minute (none: now), its id for «Annulla», or why not — the add then opens its form.
+ * minute (none: now), its id for «Annulla», or why not — the add then opens its form. `block`: a
+ * planned row's ring (PL-40, W-42) — the blocco of that kind, its defaults over his last values.
  */
 export async function logPick(
   key: string,
   day: string,
   minute: number | null,
+  block?: string,
 ): Promise<Picked> {
   if (typeof key !== "string" || !THING.test(key) || !ISO.test(day))
     return { refused: "unknown" };
+  if (block !== undefined && !UUID.test(block)) return { refused: "unknown" };
   // the day's minute: past 24:00 for the night (`dayMinute`)
   if (minute !== null && !(Number.isInteger(minute) && minute >= 0 && minute < 2880))
     return { refused: "invalid" };
   // the add, not the dock: on a day to come the pick is saved previsto (Q-438 (a))
-  const r = await logged({ key, day, minute }, undefined, true);
+  const given = block === undefined ? {} : await blockGiven(block, key);
+  if (!given) return { refused: "unknown" };
+  const r = await logged({ key, day, minute, given }, undefined, true);
   return r.ok ? { id: r.id } : { refused: r.refused };
+}
+
+/** A blocco's defaults as values, when it is of the kind picked; null when not his or not that. */
+async function blockGiven(
+  id: string,
+  key: string,
+): Promise<Record<string, string> | null> {
+  const b = (await readBlocks(await getDb(), await requireOwner())).find(
+    (x) => x.id === id,
+  );
+  if (!b?.kind || kindKey(b.kind) !== key) return null;
+  return Object.fromEntries(
+    Object.entries(b.defaults).flatMap(([k, v]) =>
+      typeof v === "string" || typeof v === "number" ? [[k, String(v)]] : [],
+    ),
+  );
 }
 
 /**

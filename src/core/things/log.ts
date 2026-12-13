@@ -12,8 +12,11 @@
  * its totals), a percorso (its tragitto, or its corsa: `tripNow`'s rule, ACT-18, TRAIN-37).
  * A count that runs through the day (passi, ACT-19) is a reading: the amount is the count now,
  * and a second reading at the same minute replaces the first (its undo then puts back `was`).
- * Not here: a sonno (refused `not_yet`: added in place in step 6, «Not in this change»), a
- * scheda today (the gym's start, until its redo, W-34), a previsto ticked (its status, not a
+ * A kind that spans time (sonno, pisolino, attività…; Q-508 (a)) is logged again as the last
+ * one: the same clock times, ending on the day shown and never after now; never logged, it
+ * starts at the spot with no end yet. A number never logged is left empty, typed on its «—»
+ * tile in the box (Q-509 (a)); only a required one still asks first.
+ * Not here: a scheda today (the gym's start, until its redo, W-34), a previsto ticked (its status, not a
  * new voce).
  * A day to come (Q-438 (a), Q-440 (a)): every thing is saved previsto at the spot's time (none:
  * no time, MOD-15) — a scheda or an esercizio too, its session previsto, the gym not started;
@@ -49,6 +52,8 @@ export type LogAsk = {
   minute: number | null;
   /** What he typed on its chip or tile (PAT-107); none: what he usually takes. */
   amount?: number;
+  /** Values the spot fixes, over his last ones: a blocco's defaults (PL-01, its category). */
+  given?: Readonly<Record<string, string>>;
 };
 
 export type LogRefusal = "unknown" | "future" | "needs_value" | "invalid" | "not_yet";
@@ -294,21 +299,58 @@ async function logKind(
   startMin: number | null,
   ctx: LogContext,
 ): Promise<Logged> {
-  // a kind made of righe or children is logged from its things; one spanning time waits
+  // a kind made of righe or children is logged from its things
   if (kind.composite || kind.child) return no("unknown");
-  if (kind.shape === "interval") return no("not_yet");
   const main = mainField(kind);
   const running = kind.fields.some((f) => f.key === main && f.running);
   // a running count is what he reads now: never on a day to come (Q-440 (a)), never repeated
   if (running && ask.day > ctx.today) return no("future");
-  if (running && ask.amount === undefined) return no("needs_value");
-  const values = running ? {} : await lastValues(db, owner, kind.key);
+  const last = running ? null : await lastOf(db, owner, kind.key);
+  const values = { ...(last?.values ?? {}), ...(ask.given ?? {}) };
   if (ask.amount !== undefined) {
     if (!main) return no("invalid");
     values[main] = numText(ask.amount);
   }
-  if (main && values[main] === undefined) return no("needs_value");
-  return write(db, owner, kind, ask.day, startMin, values, ctx);
+  // Q-509 (a): a number never logged stays empty, typed on its tile; a required one asks, a
+  // required choice starts on its first state (changed on its tile)
+  for (const f of kind.fields) {
+    if (!f.required || values[f.key] !== undefined) continue;
+    if (f.type !== "choice" || !f.choices?.length) return no("needs_value");
+    values[f.key] = f.choices[0]!;
+  }
+  if (kind.shape !== "interval")
+    return write(db, owner, kind, ask.day, startMin, values, ctx);
+  const span = spanAgain(last?.span ?? null, ask.day, startMin, ctx);
+  if (!span) return no("needs_value");
+  return write(
+    db,
+    owner,
+    kind,
+    ask.day,
+    span.start,
+    values,
+    ctx,
+    undefined,
+    undefined,
+    span.end,
+  );
+}
+
+/**
+ * Q-508 (a): a span again as his last one — its clock times, ending on the day shown, never
+ * after now (else ending now, the same length); none before: from the spot, no end yet.
+ */
+export function spanAgain(
+  last: { day: IsoDate; startAt: Date; endAt: Date } | null,
+  day: IsoDate,
+  spot: number | null,
+  ctx: Pick<LogContext, "clock" | "now" | "today">,
+): { start: number; end: number | null } | null {
+  if (!last) return spot === null ? null : { start: spot, end: null };
+  const length = Math.round((last.endAt.getTime() - last.startAt.getTime()) / 60_000);
+  const own = dayMinute(last.endAt, last.day, ctx.clock);
+  const end = day === ctx.today ? Math.min(own, dayMinute(ctx.now, day, ctx.clock)) : own;
+  return { start: end - length, end };
 }
 
 async function write(
@@ -321,6 +363,7 @@ async function write(
   ctx: LogContext,
   lines?: NonNullable<Parameters<typeof createEntry>[2]["lines"]>,
   of?: { itemId?: string; confidence?: string },
+  endMin: number | null = null,
 ): Promise<Logged> {
   // MOD-15: at the spot's minute — now or before is fatto, later today previsto (PAT-60); a
   // day to come is previsto whole, with or without a time (Q-438 (a))
@@ -331,13 +374,18 @@ async function write(
       startMin > dayMinute(ctx.now, day, ctx.clock));
   const checked = checkEntry(
     kind,
-    { day, status: later ? "planned" : "done", startMin, endMin: null, values, note: "" },
+    { day, status: later ? "planned" : "done", startMin, endMin, values, note: "" },
     ctx.clock,
     ctx.now,
   );
   if (!checked.ok) return no("invalid");
   const main = mainField(kind);
-  if (!lines && main && kind.fields.some((f) => f.key === main && f.running)) {
+  if (
+    !lines &&
+    main &&
+    values[main] !== undefined &&
+    kind.fields.some((f) => f.key === main && f.running)
+  ) {
     // a reading is the count at its minute: a second one at the same minute (or on a day gone,
     // with no minute: the closing one) replaces what that reading held
     const same = await readingOf(db, owner, kind.key, day, checked.entry.startAt);
@@ -392,13 +440,22 @@ export async function logStima(
 }
 
 /** The values of his last done voce of the kind, as typed text: what one tap repeats. */
-async function lastValues(
+/** His last fatto of a kind: its values and, for a span, its times. */
+async function lastOf(
   db: Db,
   owner: Owner,
   kind: string,
-): Promise<Record<string, string>> {
+): Promise<{
+  values: Record<string, string>;
+  span: { day: IsoDate; startAt: Date; endAt: Date } | null;
+} | null> {
   const [last] = await db
-    .select({ id: entries.id })
+    .select({
+      id: entries.id,
+      day: entries.day,
+      startAt: entries.startAt,
+      endAt: entries.endAt,
+    })
     .from(entries)
     .where(
       and(
@@ -410,7 +467,7 @@ async function lastValues(
     )
     .orderBy(desc(entries.startAt), desc(entries.createdAt))
     .limit(1);
-  if (!last) return {};
+  if (!last) return null;
   const rows = await db
     .select({
       field: entryValues.field,
@@ -420,12 +477,16 @@ async function lastValues(
     })
     .from(entryValues)
     .where(and(ownedBy(entryValues, owner), inArray(entryValues.entryId, [last.id])));
-  const out: Record<string, string> = {};
+  const values: Record<string, string> = {};
   for (const r of rows) {
     const v = r.num ?? r.text ?? (r.bool === null ? null : String(r.bool));
-    if (v !== null) out[r.field] = String(v);
+    if (v !== null) values[r.field] = String(v);
   }
-  return out;
+  const span =
+    last.startAt && last.endAt && last.endAt > last.startAt
+      ? { day: last.day as IsoDate, startAt: last.startAt, endAt: last.endAt }
+      : null;
+  return { values, span };
 }
 
 const splitKey = (key: string): [string, string] => {

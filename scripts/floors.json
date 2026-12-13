@@ -1,6 +1,6 @@
 {
   "about": "The floor's ledger (`.claude/rules/floors.md`; W-183, W-185, W-186, Q-498 (a)). One row per page, route and server action in the code; `python3 scripts/floors.py` says «N of M», `check.py` fails on an item with no row, a row with no item, a state missing its fields, or more unmeasured rows than `unmeasured_max` (it only shrinks). `now` is the worst address measured for the row. The tables' words stay in BACKLOG (W-183, W-185); here only the states.",
-  "unmeasured_max": 122,
+  "unmeasured_max": 121,
   "bounds": {
     "page-unchanged": "For any design. P1: a right page must learn whether anything it reads was written since it was built: one answer from the database (91 B on the wire, W-183 case 1; its ms not measured yet). P2: when nothing was, the page built last time is the answer: no compute. P3: a browser that still holds the page lacks nothing: 0 B; one that does not lacks what is drawn, once. So: one round trip to the database and 0 B, or the drawn part.",
     "tap-changed": "For any design. P1: the write is one statement. P2: only a piece that reads the written row can differ: only those are computed again. P3: the phone lacks only those pieces. So: one write, the changed pieces computed and sent once — 3,8 to 77 KB by action at the grain of whole pieces (W-185's second measure, `diff.py`), less at the grain of numbers.",
@@ -172,9 +172,6 @@
       "state": "unmeasured"
     },
     "action:src/app/(app)/[area]/percorso/nuovo/actions.ts#saveRoute": {
-      "state": "unmeasured"
-    },
-    "action:src/app/(app)/aggiungi/[kind]/actions.ts#saveEntry": {
       "state": "unmeasured"
     },
     "action:src/app/(app)/aggiungi/assunzione/actions.ts#logIntakeAndBack": {
@@ -489,13 +486,6 @@
     },
     "page:/aggiungi": {
       "state": "unmeasured"
-    },
-    "page:/aggiungi/[kind]": {
-      "state": "open",
-      "now": "6 ms · 73 KB (/aggiungi/weigh_in)",
-      "bound": "page-unchanged",
-      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
-      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
     },
     "page:/aggiungi/assunzione": {
       "state": "open",

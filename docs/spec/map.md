@@ -5,7 +5,7 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **36** · screen components outside the kit: **114** · kit pieces: **115**
+- routes: **35** · screen components outside the kit: **114** · kit pieces: **115**
 - components that take input (a form, a field): **30**
 - components where a quantity, a time or a date is typed: **15**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **17**
@@ -19,7 +19,7 @@ One row per component. The target is one way to type each of them (VIS-86, PAT-1
 |---|---|---|
 | `app/(app)/kit/clock-sample.tsx` | Field time | /kit |
 | `features/account/SettingsForm.tsx` | Field stepper · Field time | /profilo |
-| `features/day/EntrySheet.tsx` | Field time | /aggiungi/[kind], /voce/[id] |
+| `features/day/EntrySheet.tsx` | Field time | /voce/[id] |
 | `features/day/WaterRow.tsx` | Stepper | /[area]/[[...day]], /oggi/[[...day]] |
 | `features/food/Composer.tsx` | Field stepper | /[area]/[type]/[id]/componi, /[area]/[type]/[id], /[area]/elenco, /aggiungi/pasto … (7) |
 | `features/food/EstimateFields.tsx` | Field stepper | /[area]/[type]/[id]/componi, /[area]/[type]/[id], /[area]/elenco, /aggiungi/pasto … (7) |
@@ -54,7 +54,7 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 ### features/day (2)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
-| `features/day/EntrySheet.tsx` | 157 | Field, FormError | 2 input, 1 form | 2 |
+| `features/day/EntrySheet.tsx` | 157 | Field, FormError | 2 input, 1 form | 1 |
 | `features/day/WaterRow.tsx` | 228 | Box, PlanBox, Stepper | — | 2 |
 
 ### features/food (6)
@@ -288,7 +288,6 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/[area]/piano` | vecchia | Piano = a day of Oggi in the future (§32) | 1 | 0 |
 | `/[area]/sessione/[id]` | vecchia | the gym running; tasks E (§59) | 5 | 0 |
 | `/aggiungi` | vecchia | ⊕'s sheet; PAT-60 one grammar not yet | 0 | 0 |
-| `/aggiungi/[kind]` | vecchia | — | 1 | 1 |
 | `/aggiungi/assunzione` | vecchia | the assunzioni: talk first (§236) | 0 | 0 |
 | `/aggiungi/assunzione/nuova` | vecchia | §236 | 1 | 1 |
 | `/aggiungi/pasto` | vecchia | the composer | 5 | 5 |
@@ -311,7 +310,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/sign-up` | — | auth | 1 | 1 |
 | `/voce/[id]` | vecchia | the voce page = the composer loaded | 7 | 7 |
 
-Pages: **5** rifinite · **2** in parte · **22** vecchie.
+Pages: **5** rifinite · **2** in parte · **21** vecchie.
 
 ## 6. Components no route reaches
 Candidates to delete, each to be checked (a test, the gallery or a dynamic import may still use it).
