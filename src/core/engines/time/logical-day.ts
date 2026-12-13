@@ -37,17 +37,35 @@ function formatterOf(timeZone: string): Intl.DateTimeFormat {
   return f;
 }
 
+/**
+ * The answers given, by zone and instant: the local time of an instant in a zone never changes
+ * (the same formatter, no state), and Oggi asks 8.400 times a load for 734 instants (the
+ * nights, once for each day of the week and each score; counted on his 12 Dec, task 5b). The
+ * answer is frozen: every caller gets the same object.
+ */
+const asked = new Map<string, Map<number, { date: IsoDate; minute: number }>>();
+const ASKED_MAX = 20_000;
+
 /** The local date and minute of the day of an instant, in a zone. */
 export function localParts(
   instant: Date,
   timeZone: string,
 ): { date: IsoDate; minute: number } {
+  const at = instant.getTime();
+  let zone = asked.get(timeZone);
+  if (!zone) asked.set(timeZone, (zone = new Map()));
+  const had = zone.get(at);
+  if (had) return had;
   const parts = formatterOf(timeZone).formatToParts(instant);
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
-  return {
-    date: `${get("year")}-${get("month")}-${get("day")}`,
+  const made = Object.freeze({
+    date: `${get("year")}-${get("month")}-${get("day")}` as IsoDate,
     minute: Number(get("hour")) * 60 + Number(get("minute")),
-  };
+  });
+  // an invalid date (NaN) throws above, so it is never kept
+  if (zone.size >= ASKED_MAX) zone.clear();
+  zone.set(at, made);
+  return made;
 }
 
 export function logicalDay(instant: Date, clock: DayClock): IsoDate {

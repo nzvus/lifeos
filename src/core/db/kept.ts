@@ -13,8 +13,10 @@
  * no random number, no value cached elsewhere that hides a read. By induction on its reads, in
  * order: its first statement depends on the arguments alone, so it is the one recorded; its
  * answer's md5 is equal, so (P2, conditional.ts) the answer is; so the second statement is the
- * recorded one; and so on to the value. P1 is each caller's to keep: its arguments name every
- * input, and a write or a transaction inside it makes it `opaque`, never kept. `verify` (every
+ * recorded one; and so on to the value. (P3) An input is the same from the moment a piece took
+ * it: its key is asked once per object (`keyed`). P1 is each caller's to keep: its arguments
+ * name every input, and a write or a transaction inside it makes it `opaque`, never kept; P3
+ * too, and `verify` keys every input again. `verify` (every
  * test database) computes again at each kept answer and throws when the two differ; there the
  * kept value is frozen, so a caller that changes it throws too.
  */
@@ -69,16 +71,53 @@ function text(v: unknown, out: string[]): void {
   }
 }
 
+const md5 = (parts: string[]) =>
+  createHash("md5").update(parts.join(""), "utf8").digest("hex");
+
+/**
+ * The md5 of each named input already keyed, by the object itself: a page gives the same
+ * list (his cibi, the estimates) to several pieces, and its text is the cost of a key. Holds
+ * on (P3) an input is not changed after a piece first took it; `check` (under `verify`) keys
+ * it again and throws when the two differ.
+ */
+const keyed = new WeakMap<object, string>();
+
 /** The key of some arguments, null when one of them cannot be told apart by value. */
-export function keyOf(args: unknown): string | null {
+export const keyOf = (args: unknown): string | null => keyFor(args, false);
+
+/** `keyOf`; arguments given as an object of named inputs are keyed input by input (`keyed`). */
+function keyFor(args: unknown, check: boolean): string | null {
   const out: string[] = [];
   try {
-    text(args, out);
+    const named =
+      args !== null &&
+      typeof args === "object" &&
+      Object.getPrototypeOf(args) === Object.prototype;
+    if (!named) text(args, out);
+    else
+      for (const k of Object.keys(args)) {
+        const v = (args as Record<string, unknown>)[k];
+        out.push(JSON.stringify(k), ":");
+        if (v === null || typeof v !== "object") {
+          text(v, out);
+          continue;
+        }
+        let had = keyed.get(v);
+        if (had === undefined || check) {
+          const mine: string[] = [];
+          text(v, mine);
+          const now = md5(mine);
+          if (had !== undefined && had !== now)
+            throw new Error(`a kept piece's input changed after it was keyed: ${k}`);
+          keyed.set(v, (had = now));
+        }
+        out.push("#", had, ",");
+      }
   } catch (e) {
     if (e instanceof Unkeyable) return null;
     throw e;
   }
-  return createHash("md5").update(out.join(""), "utf8").digest("hex");
+  return md5(out);
 }
 
 function freeze<T>(v: T): T {
@@ -104,7 +143,7 @@ export async function kept<T>(
   compute: () => Promise<T>,
 ): Promise<T> {
   const reads = readsOf(db);
-  const hash = reads ? keyOf(args) : null;
+  const hash = reads ? keyFor(args, reads.verify) : null;
   if (!reads || hash === null) return compute();
   const key = `${name}|${owner.id}|${hash}`;
   let memory = memories.get(reads.home);

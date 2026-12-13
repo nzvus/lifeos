@@ -40,6 +40,41 @@ describe("localParts", () => {
       minute: 20 * 60,
     });
   });
+
+  it("an answer given again is the one a new formatter gives: 2.000 random instants, two zones (DT-63)", () => {
+    let seed = 20261213;
+    const next = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+    for (const timeZone of ["Europe/Rome", "America/St_Johns"]) {
+      const fresh = new Intl.DateTimeFormat("en-CA", {
+        timeZone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+      });
+      for (let i = 0; i < 1000; i++) {
+        // 2020…2030, to the millisecond; asked twice: computed, then given again
+        const at = new Date(1577836800000 + Math.floor(next() * 315_360_000_000));
+        const p = Object.fromEntries(
+          fresh.formatToParts(at).map((x) => [x.type, x.value]),
+        );
+        const want = {
+          date: `${p["year"]}-${p["month"]}-${p["day"]}`,
+          minute: Number(p["hour"]) * 60 + Number(p["minute"]),
+        };
+        expect(localParts(at, timeZone)).toEqual(want);
+        expect(localParts(new Date(at.getTime()), timeZone)).toEqual(want);
+      }
+    }
+  });
+
+  it("throws on an invalid date, each time", () => {
+    const bad = new Date(NaN);
+    expect(() => localParts(bad, "Europe/Rome")).toThrow();
+    expect(() => localParts(bad, "Europe/Rome")).toThrow();
+  });
 });
 
 describe("instantAt", () => {

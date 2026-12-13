@@ -97,12 +97,19 @@ async function readThingsOf(
   { kinds, clock, today, use, rack }: Awaited<ReturnType<typeof addContext>>,
 ): Promise<AddThing[]> {
   // read to today: today's voci give a kind's newest number, never «Adesso»'s days (the replay)
-  const [recipes, routes, read, train] = await Promise.all([
-    readRecipeChoices(db, owner, today, at.choices),
+  // the two costly halves are kept apart from the uses (DT-63, task 5b): a voce added today
+  // (a water tap) changes `readUses`' answer alone, so neither is computed again
+  const [food, routes, read, train] = await Promise.all([
+    kept(db, owner, "addFood", { today, choices: at.choices, judge: at.judge }, () =>
+      readFoodEntries(db, owner, today, at.choices, at.judge),
+    ),
     readRoutes(db, owner, addDays(today, -90), today),
     readUses(db, owner, addDays(today, -USE_DAYS), today, clock),
-    readTraining(db, owner, today, at.judge?.weights, rack),
+    kept(db, owner, "addTraining", { today, weights: at.judge?.weights, rack }, () =>
+      readTraining(db, owner, today, at.judge?.weights, rack),
+    ),
   ]);
+  const { recipes } = food;
   // a scheda's uses are its sessions (`readUses`); an esercizio's, the sessions it was done in
   const uses = [...read, ...exerciseUses(train.history, today, clock.timeZone)].filter(
     (u) => u.day < today,
@@ -115,98 +122,9 @@ async function readThingsOf(
   const alone = kinds.filter(
     (k) => !k.composite && !k.child && !(toCome && k.fields.some((f) => f.running)),
   );
-  const entries = new Map<string, AddThing["entry"]>();
+  const entries = new Map<string, AddThing["entry"]>(food.entries);
   const hrefs = new Map<string, string>();
-  const voci = new Map<string, NonNullable<AddThing["voce"]>>();
-  // what one tap writes says its kcal, as the voce will (Q-269 (a)); the box drawn at the tap
-  // is the voce's own: its kind's glyph, its role from the hour where the registry says so
-  const eaten = (id: string, title: string) => {
-    const tap = foodTap(id, at.choices, recipes);
-    if (tap === null || typeof tap === "string") return null;
-    const kcal = Number(
-      lineTotals(
-        tap.lines.map((l) => ({ quantity: l.quantity, values: l.per100 })),
-        tap.values["servings"] || null,
-      )["kcal"],
-    );
-    if (!(kcal > 0)) return null;
-    const value = F.num(Math.round(kcal), "kcal");
-    const kind = kindRegistry().get(tap.kind);
-    voci.set("item:" + id, {
-      fam: "food",
-      of: { kind: tap.kind },
-      title,
-      value,
-      byHour: typeof kind.subcategory === "object",
-    });
-    return value;
-  };
-  // the Elenco's voto: a cibo per 100 kcal, a pasto per porzione (Q-291 (a); one judge)
-  const j = at.judge;
-  const by = new Map(at.choices.map((c) => [c.key, c]));
-  const foodVoto = (c: FoodChoice) => {
-    if (!j) return undefined;
-    const est = estimatesOf(c, j);
-    return foodScore(
-      weighed(c),
-      est,
-      j.targets,
-      j.micros,
-      est?.["group"],
-      j.weights,
-      j.valueRef,
-    );
-  };
-  // shut, the Elenco's strip per 100 g eaten (library-data `judge`: its label's values, no share)
-  const stripOf = (c: FoodChoice) => {
-    if (!j) return undefined;
-    const own = { ...c };
-    delete own.edible;
-    const s = energyStrip(
-      linesData(
-        [{ key: c.key, quantity: "100" }],
-        new Map(by).set(c.key, own),
-        j,
-        undefined,
-        true,
-      ),
-    );
-    return s.length > 0 ? s : undefined;
-  };
-  for (const c of foods) {
-    const usual = usualQty(c);
-    const score = foodVoto(c);
-    const strip = c.intake ? undefined : stripOf(c);
-    const kcal = c.intake ? null : eaten(c.foodId!, c.name);
-    entries.set("item:" + c.foodId, {
-      fam: "food",
-      of: c.drawing ?? { kind: c.intake ? "intake" : "meal" },
-      title: c.name,
-      ...(c.intake
-        ? { value: doseWords(c.intake.dose, c.unit, c.intake.doseName) }
-        : kcal
-          ? { value: kcal }
-          : usual
-            ? { value: F.num(usual.value, c.unit) }
-            : {}),
-      ...(score ? { score } : {}),
-      ...(strip ? { strip } : {}),
-    });
-  }
-  for (const r of recipes) {
-    const box = j ? mealBox(r, by, j) : undefined;
-    const score = box?.score;
-    // shut, the pasto's strip as its MealBox draws it
-    const strip = box ? energyStrip(box.data) : [];
-    entries.set("item:" + r.recipeId, {
-      fam: "food",
-      of: { kind: "meal" },
-      title: r.name,
-      value: eaten(r.recipeId, r.name) ?? "× 1",
-      ...(score ? { score } : {}),
-      ...(strip.length > 0 ? { strip } : {}),
-    });
-  }
+  const voci = new Map<string, NonNullable<AddThing["voce"]>>(food.voci);
   for (const r of routes)
     entries.set("item:" + r.id, {
       fam: "train",
@@ -321,6 +239,113 @@ async function readThingsOf(
       !starts.has(t.key) &&
       (t.type !== "kind" || (tap.has(t.key) && t.key !== kindKey(DOCK_WATER))),
   }));
+}
+
+/**
+ * His cibi and pasti salvati as the add's rows: each one's closed box (its voto and strip as
+ * the Elenco's, what one tap logs) and the voce a tap draws. Reads his pasti; nothing of the
+ * day's voci, so a voce added does not compute it again (DT-63).
+ */
+async function readFoodEntries(
+  db: Db,
+  owner: Owner,
+  today: IsoDate,
+  choices: readonly FoodChoice[],
+  j: MealRefs | undefined,
+) {
+  const recipes = await readRecipeChoices(db, owner, today, choices);
+  const foods = choices.filter((c) => c.foodId && c.key === c.foodId);
+  const entries = new Map<string, AddThing["entry"]>();
+  const voci = new Map<string, NonNullable<AddThing["voce"]>>();
+  // what one tap writes says its kcal, as the voce will (Q-269 (a)); the box drawn at the tap
+  // is the voce's own: its kind's glyph, its role from the hour where the registry says so
+  const eaten = (id: string, title: string) => {
+    const tap = foodTap(id, choices, recipes);
+    if (tap === null || typeof tap === "string") return null;
+    const kcal = Number(
+      lineTotals(
+        tap.lines.map((l) => ({ quantity: l.quantity, values: l.per100 })),
+        tap.values["servings"] || null,
+      )["kcal"],
+    );
+    if (!(kcal > 0)) return null;
+    const value = F.num(Math.round(kcal), "kcal");
+    const kind = kindRegistry().get(tap.kind);
+    voci.set("item:" + id, {
+      fam: "food",
+      of: { kind: tap.kind },
+      title,
+      value,
+      byHour: typeof kind.subcategory === "object",
+    });
+    return value;
+  };
+  // the Elenco's voto: a cibo per 100 kcal, a pasto per porzione (Q-291 (a); one judge)
+  const by = new Map(choices.map((c) => [c.key, c]));
+  const foodVoto = (c: FoodChoice) => {
+    if (!j) return undefined;
+    const est = estimatesOf(c, j);
+    return foodScore(
+      weighed(c),
+      est,
+      j.targets,
+      j.micros,
+      est?.["group"],
+      j.weights,
+      j.valueRef,
+    );
+  };
+  // shut, the Elenco's strip per 100 g eaten (library-data `judge`: its label's values, no share)
+  const stripOf = (c: FoodChoice) => {
+    if (!j) return undefined;
+    const own = { ...c };
+    delete own.edible;
+    const s = energyStrip(
+      linesData(
+        [{ key: c.key, quantity: "100" }],
+        new Map(by).set(c.key, own),
+        j,
+        undefined,
+        true,
+      ),
+    );
+    return s.length > 0 ? s : undefined;
+  };
+  for (const c of foods) {
+    const usual = usualQty(c);
+    const score = foodVoto(c);
+    const strip = c.intake ? undefined : stripOf(c);
+    const kcal = c.intake ? null : eaten(c.foodId!, c.name);
+    entries.set("item:" + c.foodId, {
+      fam: "food",
+      of: c.drawing ?? { kind: c.intake ? "intake" : "meal" },
+      title: c.name,
+      ...(c.intake
+        ? { value: doseWords(c.intake.dose, c.unit, c.intake.doseName) }
+        : kcal
+          ? { value: kcal }
+          : usual
+            ? { value: F.num(usual.value, c.unit) }
+            : {}),
+      ...(score ? { score } : {}),
+      ...(strip ? { strip } : {}),
+    });
+  }
+  for (const r of recipes) {
+    const box = j ? mealBox(r, by, j) : undefined;
+    const score = box?.score;
+    // shut, the pasto's strip as its MealBox draws it
+    const strip = box ? energyStrip(box.data) : [];
+    entries.set("item:" + r.recipeId, {
+      fam: "food",
+      of: { kind: "meal" },
+      title: r.name,
+      value: eaten(r.recipeId, r.name) ?? "× 1",
+      ...(score ? { score } : {}),
+      ...(strip.length > 0 ? { strip } : {}),
+    });
+  }
+  return { recipes, entries: [...entries], voci: [...voci] };
 }
 
 /**

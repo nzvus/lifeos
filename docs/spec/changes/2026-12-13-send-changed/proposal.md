@@ -49,6 +49,15 @@ is, the bytes of what the phone holds are not sent.
   `cache`: `LIFEOS/review/2026-12-13/speed/closure.py`).
 - **At most 32 values kept per database, in the server's memory**, the least used leave first.
 
+## Decided by Claude while building task 5b (13 Dec; undo: revert slice 5b's commit)
+- **A big input's key is taken once per object** (kept.ts P3, `keyed`): the same list of cibi
+  went through md5 once for each piece it was given to. It holds while no one changes an input
+  after a piece took it; under `verify` every input is keyed again and a change throws.
+- **The local time of an instant is kept in `localParts` itself**, 20.000 instants a zone at
+  most: a pure function, so every page gains, not only a kept piece.
+- **The guard's count of Oggi's kept pieces went 2 → 6** (`reads.db.test.ts`): the one line of
+  a test this slice changed; the count is what the slice raises.
+
 ## Not in this change
 The phone computing a change itself (Q-497 (c): after this is timed on his phone, Q-306 (a));
 Andamento and the other old pages (PRD-55).

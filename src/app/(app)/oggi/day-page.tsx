@@ -34,6 +34,7 @@ import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
 import { held } from "@/app/_server/held";
 import { getDb } from "@/app/_server/runtime";
+import { kept } from "@/core/db/kept";
 import {
   dayMinute,
   loadDays,
@@ -199,7 +200,11 @@ export async function DayPage({
   // the day's lines' estimates and every cibo's (for the reference, §325), in one read
   const ids = [...new Set([...days.flatMap(foodIds), ...choiceIds(choices)])];
   const kinds = await readFoodEstimates(db, owner, ids);
-  const valueRef = valueRefOf(choices, kinds, targets, micros);
+  // the two below read nothing and take no clock: kept by their inputs alone (DT-63, task 5b)
+  const refIn = { choices, kinds, targets, micros };
+  const valueRef = await kept(db, owner, "valueRef", refIn, async () =>
+    valueRefOf(choices, kinds, targets, micros),
+  );
   const items = [...day.timed, ...day.untimed];
   // The finished sessions' scores, as the gym gives them (TRAIN-36).
   const sessionViews = await readSessionViews(
@@ -273,13 +278,16 @@ export async function DayPage({
           };
         })()
       : null;
-  const boxes = presentWeek({
+  const weekIn = {
     days,
     targets: dayTargets,
     estimates: kinds,
     micros,
     weighings: series,
-  });
+  };
+  const boxes = await kept(db, owner, "presentWeek", weekIn, async () =>
+    presentWeek(weekIn),
+  );
   const whole = boxes.get(date) ?? null;
   // The day's spend on its kcal bar, as the balance (his W-14, Q-61 (a); bars-study §22.1).
   const at = dayNow(nowMinute, date, clock);
