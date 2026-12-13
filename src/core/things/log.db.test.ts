@@ -102,7 +102,7 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
     expect((await voce(again.id)).e.deletedAt).not.toBeNull();
   });
 
-  it("a kind with no last value asks for it in its box; a sleep waits", async () => {
+  it("a required number never logged asks first; a span never logged starts at the spot (Q-508 (a))", async () => {
     expect(
       await logThing(
         db,
@@ -121,9 +121,77 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
     expect((await voce(p.id)).values.map((v) => [v.field, Number(v.num)])).toEqual([
       ["weightKg", 74.6],
     ]);
+    const nap = await logThing(
+      db,
+      a,
+      { key: "kind:nap", day: "2026-12-03", minute: null },
+      ctx,
+    );
+    if (!nap.ok) throw new Error(nap.refused);
+    const n = await voce(nap.id);
+    expect(n.e.startAt?.toISOString()).toBe(now.toISOString());
+    expect(n.e.endAt).toBeNull();
+    // a required choice starts on its first state; a day gone with no minute has no start
+    const act = await logThing(
+      db,
+      a,
+      { key: "kind:activity", day: "2026-12-03", minute: 8 * 60 },
+      ctx,
+    );
+    if (!act.ok) throw new Error(act.refused);
+    expect((await voce(act.id)).values.map((v) => [v.field, v.text])).toEqual([
+      ["category", "work"],
+    ]);
     expect(
-      await logThing(db, a, { key: "kind:sleep", day: "2026-12-03", minute: null }, ctx),
-    ).toEqual({ ok: false, refused: "not_yet" });
+      await logThing(
+        db,
+        a,
+        { key: "kind:reading", day: "2026-12-01", minute: null },
+        ctx,
+      ),
+    ).toEqual({ ok: false, refused: "needs_value" });
+    // Q-509 (a): a number never logged is left empty, typed on its tile
+    const m = await logThing(
+      db,
+      a,
+      { key: "kind:measurements", day: "2026-12-03", minute: null },
+      ctx,
+    );
+    if (!m.ok) throw new Error(m.refused);
+    expect((await voce(m.id)).values).toEqual([]);
+  });
+
+  it("a sonno again as his last: its clock times, ending on the day, never after now (Q-508 (a))", async () => {
+    await db.insert(s.entries).values({
+      userId: a.id,
+      kind: "sleep",
+      day: "2026-12-02",
+      status: "done",
+      startAt: new Date("2026-12-01T22:30:00Z"), // 23:30 in Rome
+      endAt: new Date("2026-12-02T06:15:00Z"), // 07:15
+      source: "typed",
+    });
+    const ask = { key: "kind:sleep", day: "2026-12-03", minute: null };
+    const one = await logThing(db, a, ask, ctx);
+    if (!one.ok) throw new Error(one.refused);
+    const e = (await voce(one.id)).e;
+    expect([e.startAt?.toISOString(), e.endAt?.toISOString()]).toEqual([
+      "2026-12-02T22:30:00.000Z",
+      "2026-12-03T06:15:00.000Z",
+    ]);
+    expect((await undo(db, a, one.undo!)).ok).toBe(true);
+    // logged at 07:00, before the last one's wake: it ends now, the same 7 h 45
+    const early = await logThing(db, a, ask, {
+      ...ctx,
+      now: new Date("2026-12-03T06:00:00Z"),
+    });
+    if (!early.ok) throw new Error(early.refused);
+    const f = (await voce(early.id)).e;
+    expect([f.startAt?.toISOString(), f.endAt?.toISOString()]).toEqual([
+      "2026-12-02T22:15:00.000Z",
+      "2026-12-03T06:00:00.000Z",
+    ]);
+    expect((await undo(db, a, early.undo!)).ok).toBe(true);
   });
 
   it("an assunzione at its dose, a cibo alone a pasto of one riga at his «Di solito»", async () => {
@@ -289,10 +357,11 @@ describe("one verb logs any thing (PAT-60, ACT-01, ACT-08, ACT-09; Q-264 (a))", 
 
   it("passi: a reading; at the same minute it replaces the count, «Annulla» has what it held", async () => {
     const ask = { key: "kind:steps", day: "2026-12-03", minute: 9 * 60 };
-    expect(await logThing(db, a, ask, ctx)).toEqual({
-      ok: false,
-      refused: "needs_value",
-    });
+    // no number typed: a reading with its count empty, typed on its tile (Q-509 (a))
+    const blank = await logThing(db, a, { ...ask, minute: 7 * 60 }, ctx);
+    if (!blank.ok) throw new Error(blank.refused);
+    expect((await voce(blank.id)).values).toEqual([]);
+    expect((await undo(db, a, blank.undo!)).ok).toBe(true);
     const one = await logThing(db, a, { ...ask, amount: 4200 }, ctx);
     if (!one.ok) throw new Error(one.refused);
     expect(one.undo?.verb).toBe("trash");
