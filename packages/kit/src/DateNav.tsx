@@ -25,6 +25,7 @@ import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
 import { SideArrows, Swipe, useSideMove } from "./Swipe";
 import { useLevel } from "./levels";
+import { useGoLinks } from "./go";
 
 /**
  * A day's four thin bars (the developer's pick, 2026-10-25), in place of the
@@ -120,7 +121,8 @@ export function DateNav({
     levelKey ? step(1, true) : null,
     Boolean(levelKey),
   );
-  // The month moved to opens again (a link reloads the page).
+  // The month moved to opens again: after a page load, or a move by the app's script (task 6)
+  // whether or not the piece was drawn anew.
   useEffect(() => {
     try {
       if (sessionStorage.getItem(MONTH_KEY)) {
@@ -130,7 +132,7 @@ export function DateNav({
     } catch {
       /* no storage: the month starts closed */
     }
-  }, []);
+  }, [day]);
   const keepMonth = () => {
     try {
       sessionStorage.setItem(MONTH_KEY, "1");
@@ -157,8 +159,10 @@ export function DateNav({
       </span>
     </button>
   );
+  // every link in it (the days, the month, «↩ oggi», the arrows) a move by the app's script
+  const follow = useGoLinks();
   return (
-    <div className="k-dn">
+    <div className="k-dn" onClick={follow}>
       {levelKey && page ? (
         <header className="k-dnpage">
           <div className="top lv">

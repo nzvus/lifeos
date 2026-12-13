@@ -90,6 +90,7 @@ export { DayHero, type DayHeroData } from "./DayHero";
 export { skyAt, skyStyle } from "./sky";
 export { RangeNav, type RangePreset } from "./RangeNav";
 export { Swipe } from "./Swipe";
+export { Go, useGo, useGoLinks } from "./go";
 export { SidewaysWheel, wheelSideways, WHEEL_TURN_MS } from "./SidewaysWheel";
 export { RollText, rollAt, ROLL_SPEED, ROLL_REST } from "./RollText";
 export { List } from "./List";

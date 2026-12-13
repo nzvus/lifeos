@@ -11,6 +11,7 @@
  * sideways scroll of the touchpad.
  */
 import { useEffect, useRef, type ReactNode } from "react";
+import { useGo } from "./go";
 
 const DRAG = 48;
 const WHEEL = 120;
@@ -24,10 +25,12 @@ export function useSideMove(
 ) {
   const x0 = useRef<number | null>(null);
   const wheel = useRef({ sum: 0, at: 0 });
+  // the app's move when it gave one (task 6, DT-62), else a page load
+  const move = useGo();
   const go = (to: string | null) => {
     if (!to) return;
     onGo?.();
-    window.location.href = to;
+    move(to);
   };
   useEffect(() => {
     if (!keys) return;
@@ -41,7 +44,7 @@ export function useSideMove(
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [keys, prev, next]);
+  }, [keys, prev, next, move]);
   return {
     onPointerDown: (e: { clientX: number }) => {
       x0.current = e.clientX;
