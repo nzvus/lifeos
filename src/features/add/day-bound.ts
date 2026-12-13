@@ -7,17 +7,19 @@
 import type { BoxEntry } from "@lifeos/kit";
 import type { AddThing } from "./things-view";
 
-/** A kind's voto on the day shown, by thing key (sonno, peso, acqua). */
-export type DayVoti = Readonly<Record<string, NonNullable<BoxEntry["score"]>>>;
+/** A kind's voto on the day shown, with its thing key (sonno, peso, acqua): one held piece each,
+ *  so a tap that moves one voto sends that one. */
+export type DayVoto = readonly [key: string, voto: NonNullable<BoxEntry["score"]>];
 
 /** The things with the day's voti on the kinds that have none of their own. */
 export function withVoti(
   things: readonly AddThing[],
-  voti: DayVoti | undefined,
+  voti: readonly DayVoto[] | undefined,
 ): readonly AddThing[] {
-  if (!voti || Object.keys(voti).length === 0) return things;
+  if (!voti || voti.length === 0) return things;
+  const by = new Map(voti);
   return things.map((t) => {
-    const v = voti[t.key];
+    const v = by.get(t.key);
     return v && !t.entry.score ? { ...t, entry: { ...t.entry, score: v } } : t;
   });
 }

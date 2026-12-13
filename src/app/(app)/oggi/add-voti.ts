@@ -7,16 +7,16 @@
 import { DOCK_WATER } from "@/core/account/dock-row";
 import type { DayItem } from "@/core/day";
 import { kindKey } from "@/core/things";
-import type { DayVoti } from "@/features/add/day-bound";
+import type { DayVoto } from "@/features/add/day-bound";
 import { sleepScore, waterOf, weighScore, type ScoreContext } from "@/features/day/score";
 
-export function kindVoti(items: readonly DayItem[], sctx: ScoreContext): DayVoti {
-  const voti: Record<string, NonNullable<DayVoti[string]>> = {};
+export function kindVoti(items: readonly DayItem[], sctx: ScoreContext): DayVoto[] {
+  const voti = new Map<string, DayVoto[1]>();
   for (const i of items) {
     const sc = weighScore(i, items, sctx) ?? sleepScore(i, items, sctx);
-    if (sc) voti[kindKey(i.kind.key)] = sc;
+    if (sc) voti.set(kindKey(i.kind.key), sc);
   }
   const water = waterOf(items, sctx).box.score;
-  if (water) voti[kindKey(DOCK_WATER)] = water;
-  return voti;
+  if (water) voti.set(kindKey(DOCK_WATER), water);
+  return [...voti];
 }

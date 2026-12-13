@@ -464,7 +464,11 @@ export async function DayPage({
   });
   // a tap's answer brings these lists' marks alone when the phone holds them (DT-62); a kind's
   // voto on the day (Q-291 (a)) beside them, so the things are the same on every day (task 6)
-  const add = { ...adds, voti: kindVoti(items, sctx), things: await held(adds.things) };
+  const add = {
+    ...adds,
+    voti: await held(kindVoti(items, sctx)),
+    things: await held(adds.things),
+  };
   const heldCibi = await held(cibi);
   // the marche and packs of the cibi on this day's lines: each line's drop-down (Q-238 (a))
   const brands = await readDayBrands(db, owner, date, items, choices, judge);
