@@ -202,7 +202,7 @@ export function LiveRunSample() {
   return (
     <section className="k-section g2" id="dal-vivo" aria-label="La palestra dal vivo">
       <h2>La palestra dal vivo (PAT-63, round K)</h2>
-      <LiveHead name="Pull" score={score} votoLabel="Il voto: aprilo">
+      <LiveHead name="Pull" score={score} scoreLabel="Il voto: aprilo">
         <LiveStrip
           label="La sessione"
           parts={[

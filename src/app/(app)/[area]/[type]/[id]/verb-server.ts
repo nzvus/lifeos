@@ -62,10 +62,10 @@ export const VERB_SERVER = {
     food: mealFood,
     brand: mealFoodBrand,
     stati: mealFoodPreps,
-    statiOf: mealPreps,
+    prepsOf: mealPreps,
   },
   log: { now: logNow, remove: removeEntry },
-  make: { cibo: newFood, ciboFromCode: newFoodFromCode, pasto: newMeal },
+  make: { cibo: newFood, foodFromCode: newFoodFromCode, pasto: newMeal },
   brand: {
     add: addBrand,
     addPack,

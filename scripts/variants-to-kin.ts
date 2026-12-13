@@ -130,7 +130,7 @@ for (const p of plans) {
   const keys = new Set([...Object.keys(was), ...Object.keys(now)]);
   const off = [...keys].filter((k) => Math.abs((was[k] ?? 0) - (now[k] ?? 0)) > 0.001);
   console.log(
-    `${p.figlio ? "figlio" : "own lines"} · ${p.v.name} (of ${name(p.v.parentId!)}): ` +
+    `${p.child ? "figlio" : "own lines"} · ${p.v.name} (of ${name(p.v.parentId!)}): ` +
       p.lines
         .map((l) => name(l.partItemId) + " " + (l.quantity ?? "") + (l.unit ?? ""))
         .join(", ") +

@@ -63,7 +63,7 @@ describe("«Salva come giornata tipo» (MOD-30…32, proposal §28)", () => {
       await entry("session", "2026-11-16T17:00:00Z", legs), // the step's own scheda
     ];
     expect(
-      await saveDayToStep(db, a, { cycleId: cycle, position: 0, voceIds: ids, ...opts }),
+      await saveDayToStep(db, a, { cycleId: cycle, position: 0, entryIds: ids, ...opts }),
     ).toEqual({ added: 3 });
     const step = (await readCycleBook(db, a)).cycles.find((c) => c.id === cycle)!
       .steps[0]!;
@@ -81,11 +81,11 @@ describe("«Salva come giornata tipo» (MOD-30…32, proposal §28)", () => {
     );
     // Saved again: nothing twice.
     expect(
-      await saveDayToStep(db, a, { cycleId: cycle, position: 0, voceIds: ids, ...opts }),
+      await saveDayToStep(db, a, { cycleId: cycle, position: 0, entryIds: ids, ...opts }),
     ).toEqual({ added: 0 });
     // Not his ciclo: nothing.
     expect(
-      await saveDayToStep(db, b, { cycleId: cycle, position: 0, voceIds: ids, ...opts }),
+      await saveDayToStep(db, b, { cycleId: cycle, position: 0, entryIds: ids, ...opts }),
     ).toBe("gone");
   });
 
@@ -104,7 +104,7 @@ describe("«Salva come giornata tipo» (MOD-30…32, proposal §28)", () => {
       await saveDayToStep(db, a, {
         cycleId: cycle,
         position: 0,
-        voceIds: ids,
+        entryIds: ids,
         label: "Pull",
         ...opts,
       }),

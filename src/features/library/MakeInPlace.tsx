@@ -25,7 +25,7 @@ export function MakeInPlace({
   query,
   onQuery,
   search,
-  readCibi: readFoods,
+  readFoods: readFoods,
   onMade,
 }: {
   kind: "cibo" | "pasto";
@@ -37,7 +37,7 @@ export function MakeInPlace({
   /** The search's placeholder. */
   search: string;
   /** What a pasto's first cibo is picked from: the add's cibi, read when it opens (PAT-109). */
-  readCibi?: ReadLines | undefined;
+  readFoods?: ReadLines | undefined;
   /** Made: the list shows its own box, open. */
   onMade: (name: string) => void;
 }) {
@@ -52,7 +52,7 @@ export function MakeInPlace({
       <ListHead
         query={query}
         onQuery={onQuery}
-        words={{ search, add: W.pasto, name: W.pastoName }}
+        words={{ search, add: W.pasto, name: W.mealName }}
         // its name kept, then its first cibo in the search's window under the row (as «+ genitore»)
         onMake={async (name) => {
           setMealName(name);
@@ -94,7 +94,7 @@ export function MakeInPlace({
         setScan((x) => (x?.camera ? { camera: true } : null));
         onQuery(q);
       }}
-      words={{ search, add: W.cibo, name: W.ciboName }}
+      words={{ search, add: W.cibo, name: W.foodName }}
       onMake={async (name) => {
         if (lookup && DIGITS.test(name)) {
           setScan({ camera: false, code: name });
@@ -134,7 +134,7 @@ export function MakeInPlace({
                 make={{
                   label: W.fromCode,
                   run: async (code) => {
-                    const r = await make.ciboFromCode(code);
+                    const r = await make.foodFromCode(code);
                     if (!("made" in r)) return { ok: false, say: r.refused };
                     setScan(null);
                     onMade(r.made);

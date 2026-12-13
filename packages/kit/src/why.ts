@@ -20,7 +20,7 @@ export type WhyDeclaration = {
   }[];
   /** Days (or voci) with data in the window, and how many the judgement needs. */
   coverage?: { have: number; of: number; need: number; unit: string };
-  fascia?: { words: string; source: string };
+  band?: { words: string; source: string };
   version: string;
 };
 
@@ -55,10 +55,10 @@ export function whySections(d: WhyDeclaration): WhySection[] {
         },
       ],
     });
-  if (d.fascia)
+  if (d.band)
     out.push({
-      title: WORDS.whySheet.fascia,
-      rows: [{ label: d.fascia.words, value: "", note: d.fascia.source }],
+      title: WORDS.whySheet.band,
+      rows: [{ label: d.band.words, value: "", note: d.band.source }],
     });
   out.push({ title: WORDS.whySheet.version, rows: [{ label: d.version, value: "" }] });
   return out;

@@ -103,7 +103,7 @@ export type VerbServer = {
     /** A riga's preset stati set in the pasto's box, the pick's keys (Q-410 (a)); false: refused. */
     stati?: (mealId: string, key: string, preps: readonly string[]) => Promise<boolean>;
     /** Each of the pasto's cibi with its stati, by cibo, read when its righe open (W-10). */
-    statiOf?: (mealId: string) => Promise<Record<string, PrepsOf>>;
+    prepsOf?: (mealId: string) => Promise<Record<string, PrepsOf>>;
   };
   /** A cibo's marche from its box (his §197): «+» makes one from the most used (`fromId`). */
   /** A thing logged now from its box (a pasto salvato's «Registra», PAT-60); «Annulla» removes it. */
@@ -117,7 +117,7 @@ export type VerbServer = {
       name: string,
       twinOk: boolean,
     ) => Promise<{ made: string } | { refused: string; twin?: true }>;
-    ciboFromCode: (
+    foodFromCode: (
       code: string,
     ) => Promise<{ made: string } | { refused: string; twin?: true }>;
     pasto: (

@@ -96,7 +96,7 @@ export function EntryRow({
   brands = {},
   onBrand,
   serie: set,
-  onSerieFail: onSetFail,
+  onSetFail: onSetFail,
 }: {
   /** `l0`: a meal's thin macro bars (the boards' L0); `details`: what the open box shows. */
   entry: BoxEntry & {
@@ -189,7 +189,7 @@ export function EntryRow({
   onBrand?: OnBrand;
   /** A done serie's numbers changed on its cube (W-129 (23)), and the words of a refusal. */
   serie?: SetActions;
-  onSerieFail?: (error: string) => void;
+  onSetFail?: (error: string) => void;
 }) {
   // a finished sessione drawn as the gym draws it, its serie changed in place (W-129 (23))
   const ground = useSessionGround({

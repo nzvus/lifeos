@@ -19,7 +19,7 @@ def english1(name):
         if len(p) > 1 and p == p.upper(): return re.sub(r"([a-z])([A-Z])", r"\1_\2", to).upper()
         if p[0].isupper(): return to[0].upper() + to[1:]
         return to
-    return re.sub(r"[A-Z]{2,}(?![a-z])|[A-Z]?[a-z]+", piece, name)
+    return re.sub(r"[A-Z]{2,}(?![a-z])|[A-Z]?[a-zà-ÿ]+", piece, name)
 TOK = re.compile(r"[A-Za-z_$][\w$]*|\s+|.", re.S)
 # `--range A B`: a commit range instead of HEAD against the working tree
 RANGE = sys.argv[sys.argv.index("--range")+1:][:2] if "--range" in sys.argv else None

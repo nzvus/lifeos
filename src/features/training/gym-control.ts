@@ -327,7 +327,7 @@ export function lowestAdvice(
   if (lost(worst) < 0.5)
     return toAdd[0]
       ? { title: W.adviceAdd, text: toAdd[0] }
-      : { title: W.adviceVoto, text: W.adviceNone };
+      : { title: W.adviceScore, text: W.adviceNone };
   const text = W.advice[worst.key as keyof typeof W.advice] ?? "";
   return {
     title: (worst.short ?? worst.name) + " −" + F.n(lost(worst), 0),

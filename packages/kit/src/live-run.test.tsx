@@ -21,7 +21,7 @@ const score = {
 describe("LiveRun (PAT-63): the live screen of round K", () => {
   it("the head (W-116): the name first, then the row voto tile, then the strip; none without a voto", () => {
     const html = renderToStaticMarkup(
-      <LiveHead name="Pull" score={score} votoLabel="Il voto: aprilo">
+      <LiveHead name="Pull" score={score} scoreLabel="Il voto: aprilo">
         <i className="strip" />
       </LiveHead>,
     );
@@ -30,7 +30,7 @@ describe("LiveRun (PAT-63): the live screen of round K", () => {
     expect(html).toContain('aria-label="Il voto: aprilo"');
     expect(html).toContain(">87<");
     const bare = renderToStaticMarkup(
-      <LiveHead votoLabel="x">
+      <LiveHead scoreLabel="x">
         <i />
       </LiveHead>,
     );

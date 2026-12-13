@@ -106,15 +106,15 @@ export type DayActions = PlanLog & {
   /** A sessione's serie changed on its cube, its times kept (W-129 (23), ACT-13, TR-13). */
   serie?: SetActions;
   /** One stored number of a voce changed on its tile (his §311): answers the one it had. */
-  setVoceNum?: (
+  saveEntryNum?: (
     id: string,
     field: string,
     value: number | null,
   ) => Promise<number | null | undefined>;
   /** A voce's nota typed in its band (Q-387 (a)): answers the one it had ("" none). */
-  setVoceNote?: (id: string, note: string) => Promise<string | undefined>;
+  saveEntryNote?: (id: string, note: string) => Promise<string | undefined>;
   /** A yes/no or a choice of a voce changed on its tile (Q-386 (a)): answers the one it had. */
-  setVoceChoice?: (
+  saveEntryChoice?: (
     id: string,
     field: string,
     value: string | boolean | null,
@@ -376,37 +376,37 @@ export function DayView({
     ...(actions.setEnd
       ? { onEnd: (e: "start" | "end", t: string) => reend(r, e, t) }
       : {}),
-    ...(actions.setVoceNum
+    ...(actions.saveEntryNum
       ? { onField: (f: string, l: string, n: number) => refield(r, f, l, n) }
       : {}),
-    ...(actions.setVoceChoice
+    ...(actions.saveEntryChoice
       ? {
           onChoice: (f: string, l: string, v: string | boolean | null) =>
             rechoose(r, f, l, v),
         }
       : {}),
-    ...(actions.setVoceNote ? { onNote: (t: string) => renote(r, t) } : {}),
+    ...(actions.saveEntryNote ? { onNote: (t: string) => renote(r, t) } : {}),
     // a finished sessione's serie changed on its cube (W-129 (23))
     ...(actions.serie
-      ? { serie: actions.serie, onSerieFail: (t: string) => say({ text: t }) }
+      ? { serie: actions.serie, onSetFail: (t: string) => say({ text: t }) }
       : {}),
   });
   // Its nota typed in its band (Q-387 (a)): saved, «Annulla» puts back the one it had.
   const renote = async (r: Row, note: string) => {
-    const before = await actions.setVoceNote!(r.id, note).catch(() => undefined);
+    const before = await actions.saveEntryNote!(r.id, note).catch(() => undefined);
     if (before === undefined) return "Non salvato";
-    say({ text: "«Nota» salvata", undo: () => actions.setVoceNote!(r.id, before) });
+    say({ text: "«Nota» salvata", undo: () => actions.saveEntryNote!(r.id, before) });
     return null;
   };
   // A stored number changed on its tile (his §311): saved, «Annulla» puts back the one it had,
   // or takes away a first one (Q-387 (a)) — a stima's has no undo there
   const refield = async (r: Row, field: string, label: string, value: number) => {
-    const before = await actions.setVoceNum!(r.id, field, value).catch(() => undefined);
+    const before = await actions.saveEntryNum!(r.id, field, value).catch(() => undefined);
     if (before === undefined) return "Non salvato";
     say({
       text: "«" + label + "» salvato",
       ...(before !== null || !field.startsWith("stima:")
-        ? { undo: () => actions.setVoceNum!(r.id, field, before) }
+        ? { undo: () => actions.saveEntryNum!(r.id, field, before) }
         : {}),
     });
     return null;
@@ -418,13 +418,13 @@ export function DayView({
     label: string,
     value: string | boolean | null,
   ) => {
-    const before = await actions.setVoceChoice!(r.id, field, value).catch(
+    const before = await actions.saveEntryChoice!(r.id, field, value).catch(
       () => undefined,
     );
     if (before === undefined) return "Non salvato";
     say({
       text: "«" + label + "» salvato",
-      undo: () => actions.setVoceChoice!(r.id, field, before),
+      undo: () => actions.saveEntryChoice!(r.id, field, before),
     });
     return null;
   };

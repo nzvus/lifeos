@@ -75,7 +75,7 @@ export const training = {
     place: "Palestra",
     row: "La serie di adesso",
     /** Round K (W-111…W-113): the head's voto, the chart card's views, the foot's words. */
-    votoOpen: "Il voto: aprilo",
+    scoreOpen: "Il voto: aprilo",
     nextView: "Vista successiva",
     chips: "Gli esercizi",
     bars: "Le serie",
@@ -128,7 +128,7 @@ export const training = {
     less: (what: string) => what + ": meno",
     more: (what: string) => what + ": più",
     how: "Come valutiamo",
-    adviceVoto: "voto",
+    adviceScore: "voto",
     adviceNone: "niente perso finora",
     adviceAdd: "da aggiungere",
     adviceBefore: "prima",

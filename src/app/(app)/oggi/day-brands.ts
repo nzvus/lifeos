@@ -235,7 +235,7 @@ export function foodPreps(c: FoodChoice, j: MealRefs): Preps | null {
     ...(group ? {} : { noGroup: true as const }),
     options,
     on: prep.map((s) => s.key),
-    votoOf: scoreOf,
+    scoreOf: scoreOf,
     ...(base?.value != null ? { voto: base.value } : {}),
   };
 }

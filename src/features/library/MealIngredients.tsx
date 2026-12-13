@@ -80,7 +80,7 @@ export function mealPrice(ingredients: Groups): {
 
 /** A pasto's stati in its Elenco box: its cibi's, read on open, and each riga's pick held. */
 type MealPreps = {
-  statiOf: Record<string, PrepsOf>;
+  prepsOf: Record<string, PrepsOf>;
   row: ReturnType<typeof usePrepsRows>;
 };
 
@@ -107,7 +107,7 @@ export function LibraryMealBox({
   const [prepsOf, setPrepsOf] = useState<Record<string, PrepsOf>>({});
   const row = usePrepsRows();
   const setPreps = server?.stati;
-  const readPreps = setPreps ? server.statiOf : undefined;
+  const readPreps = setPreps ? server.prepsOf : undefined;
   const own = groups ? ingredientLines(groups).filter((l) => l.parents.length === 0) : [];
   // what the read rests on: its own righe and their presets
   const stamp = own.map((l) => l.f.key + "=" + (l.f.stati?.join("+") ?? "")).join(",");
@@ -130,7 +130,7 @@ export function LibraryMealBox({
                 {...table}
                 id={id}
                 ingredients={groups}
-                stati={{ statiOf: prepsOf, row }}
+                stati={{ prepsOf: prepsOf, row }}
               />
             ),
           }
@@ -142,7 +142,7 @@ export function LibraryMealBox({
 export function MealIngredients({
   id,
   ingredients,
-  readCibi: readFoods,
+  readFoods: readFoods,
   server,
   brandsOf,
   said,
@@ -155,14 +155,14 @@ export function MealIngredients({
   id: string;
   ingredients: Groups;
   /** The cibi «+» offers, read when it opens (`LineAdd`, PAT-109); none: no «+». */
-  readCibi?: ReadLines | undefined;
+  readFoods?: ReadLines | undefined;
   /** Each cibo's marche by its id, for a line's marca held (his §311, Q-51 (a)). */
   brandsOf?: ReadonlyMap<string, BrandChoices>;
   server: NonNullable<VerbServer["kin"]>;
 }) {
   const [adding, setAdding] = useState(false);
   const lines = ingredientLines(ingredients);
-  const prepsOf = preps?.statiOf ?? {};
+  const prepsOf = preps?.prepsOf ?? {};
   const prepsRow = preps?.row;
   const priced = lines.reduce((a, l) => a + (lineCents(l) ?? 0), 0);
   const rows: IngredientRow[] = lines.map((l) => {

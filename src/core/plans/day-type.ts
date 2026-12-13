@@ -39,7 +39,7 @@ export async function saveDayToStep(
     cycleId: string;
     position: number;
     /** The day's voci, in order of time. */
-    voceIds: readonly string[];
+    entryIds: readonly string[];
     timeZone: string;
     /** A type's word, for a line of a type («Acqua»); an object's line takes its name. */
     nameOf: (kind: string) => string;
@@ -53,7 +53,7 @@ export async function saveDayToStep(
 ): Promise<{ added: number } | "gone"> {
   const seeds = (
     await Promise.all(
-      p.voceIds.map(async (id) => {
+      p.entryIds.map(async (id) => {
         const seed = await blockSeedOf(db, owner, id);
         const made = p.objects?.get(id);
         return seed && made

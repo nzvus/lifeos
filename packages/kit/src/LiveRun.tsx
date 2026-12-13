@@ -45,7 +45,7 @@ export type LiveAdviceData = Pick<InfoTileData, "title" | "text" | "why">;
 export function LiveHead({
   name,
   score,
-  votoLabel: scoreLabel,
+  scoreLabel: scoreLabel,
   children,
 }: {
   /** The thing's name alone, a tile at the far left, the voto after it (W-116: «Pull»). */
@@ -53,7 +53,7 @@ export function LiveHead({
   /** The voto so far; none: the strip alone. */
   score?: CriteriaData | undefined;
   /** «Il voto: aprilo». */
-  votoLabel: string;
+  scoreLabel: string;
   /** The `LiveStrip`. */
   children: ReactNode;
 }) {

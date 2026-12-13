@@ -59,7 +59,7 @@ export type PrepsOf = {
   /** The cibo's voto as bought. */
   voto?: number;
   /** The cibo's voto by pick (`pickKey`): every pick the chain allows (stato §22). */
-  votoOf?: Readonly<Record<string, number>>;
+  scoreOf?: Readonly<Record<string, number>>;
 };
 
 const MINERALS = new Set(["ca", "fe", "mg", "k", "na"]);
@@ -271,7 +271,7 @@ export function prepsTiles(
       : on.includes(o.key)
         ? on
         : toggled(on, o.key, st.options, st.start);
-    const score = st.votoOf?.[pickKey(after)];
+    const score = st.scoreOf?.[pickKey(after)];
     return {
       key: o.key,
       label: w.names[drawing],

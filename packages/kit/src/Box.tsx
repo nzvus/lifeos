@@ -117,7 +117,7 @@ export function Box({
   verbs,
   door = null,
   onDoor,
-  votoElsewhere: scoreElsewhere = false,
+  scoreElsewhere: scoreElsewhere = false,
   bands = false,
   lead = true,
   band: boxBand,
@@ -147,7 +147,7 @@ export function Box({
   door?: string | null;
   onDoor?: (key: string) => void;
   /** Open, the caller draws the voto in its own zone (PlanBox, PAT-102 zone 3), not here. */
-  votoElsewhere?: boolean;
+  scoreElsewhere?: boolean;
   /** Drawn in bands (his §169): each zone a full-width band, a hairline between, no inner frames. */
   bands?: boolean;
   /**

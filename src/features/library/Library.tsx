@@ -306,7 +306,7 @@ function List({
         {...(server.kin
           ? {
               table: {
-                readCibi: server.food?.lines,
+                readFoods: server.food?.lines,
                 server: server.kin,
                 brandsOf,
                 said: (undo) => verbs.say(common.states.saved, undo),
@@ -460,7 +460,7 @@ function List({
               query={query}
               onQuery={setQuery}
               search={W.search}
-              readCibi={server.food?.lines}
+              readFoods={server.food?.lines}
               onMade={made}
             />
           ) : (

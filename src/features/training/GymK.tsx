@@ -48,7 +48,7 @@ export function GymHead({
     <LiveHead
       name={entry.title}
       score={entry.score ? (score as typeof entry.score) : undefined}
-      votoLabel={W.votoOpen}
+      scoreLabel={W.scoreOpen}
     >
       <LiveStrip
         label={W.session}

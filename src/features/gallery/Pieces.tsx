@@ -115,7 +115,7 @@ const PROTEIN: WhyDeclaration = {
     { label: "Spuntino", value: "15 g", source: "Ciqual 2020", confidence: "assumed" },
   ],
   coverage: { have: 3, of: 4, need: 3, unit: "pasti" },
-  fascia: { words: "buono da 1,6 a 2,2 g per kg", source: "ISSN, Jäger et al. 2017" },
+  band: { words: "buono da 1,6 a 2,2 g per kg", source: "ISSN, Jäger et al. 2017" },
   version: "proteine v2 · 6 nov 2026",
 };
 

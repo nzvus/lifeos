@@ -69,17 +69,17 @@ describe("variantAsKin (R-333; MOD-23, ADR-0065)", () => {
     Object.fromEntries(ps.map((x) => [x.partItemId, Number(x.quantity)]));
   const same = (baseId: string, baseParts: Part[], own: Part[]) => {
     const resolved = variantParts(baseParts, own);
-    const { lines, figlio: child } = variantAsKin(baseId, baseParts, resolved);
+    const { lines, child: child } = variantAsKin(baseId, baseParts, resolved);
     const meals = new Map<string, readonly Part[]>([
       [baseId, baseParts],
       ["kid", lines],
     ]);
     const expanded = expandParts("kid", (id) => meals.get(id) ?? null);
     expect(sum(expanded)).toEqual(sum(resolved));
-    return { lines, figlio: child };
+    return { lines, child: child };
   };
   it("a flavour that adds is a figlio: the base × 1 and what it adds (gelato al pistacchio)", () => {
-    const { lines, figlio: child } = same("gelato", base, [p("pistachio", "40")]);
+    const { lines, child: child } = same("gelato", base, [p("pistachio", "40")]);
     expect(child).toBe(true);
     expect(lines.map((l) => [l.partItemId, l.quantity])).toEqual([
       ["gelato", "1"],
@@ -95,7 +95,7 @@ describe("variantAsKin (R-333; MOD-23, ADR-0065)", () => {
     ]);
   });
   it("a food removed or lowered: its own lines, the foods unchanged (purè e ragù)", () => {
-    const { figlio: child } = same(
+    const { child: child } = same(
       "pure",
       [p("potato", "300"), p("milk", "100")],
       [p("ragu", "1"), p("potato", "", { removed: true }), p("milk", "50")],
@@ -108,7 +108,7 @@ describe("variantAsKin (R-333; MOD-23, ADR-0065)", () => {
         "gelato",
         base,
         variantParts(base, [p("whey", "15", { preferredProduct: "x" })]),
-      ).figlio,
+      ).child,
     ).toBe(false);
   });
 });
@@ -126,7 +126,7 @@ describe("variantsToKin (R-333): a chain reads its old bases", () => {
       pistCocoa: [p("cocoa", "6")],
     };
     const plans = variantsToKin(items, (id) => own[id] ?? []);
-    expect(plans.map((x) => [x.id, x.baseId, x.figlio])).toEqual([
+    expect(plans.map((x) => [x.id, x.baseId, x.child])).toEqual([
       ["pist", "gelato", true],
       ["pistCocoa", "pist", true],
     ]);

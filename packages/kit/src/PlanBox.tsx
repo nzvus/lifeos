@@ -404,7 +404,7 @@ export function PlanBox({
   instruments = [],
   onOpened,
   bands = [],
-  votoList: scoreList = false,
+  scoreList: scoreList = false,
   misure: measures,
   sources,
   halves: boxHalves,
@@ -459,7 +459,7 @@ export function PlanBox({
   /** Open, after its facts and above the actions, in order: a thing's own bands (PAT-108). */
   bands?: PlanBand[];
   /** Its voto as its list alone (VIS-115): a time chart in the box stands for fan and bars. */
-  votoList?: boolean;
+  scoreList?: boolean;
   /**
    * A cibo's stati, under its marche and confezioni as on a riga (W-71; Q-336 (a)): one lit at a
    * time, its factors in the box's micro columns (`lit`), a hold there types the cibo's own.
@@ -584,7 +584,7 @@ export function PlanBox({
     <PartLightContext.Provider
       value={{ lit: part, set: setPart, factors: preps?.lit ?? factors, setFactors }}
     >
-      <ThingBox {...place} entry={headEntry} doors={doors} votoElsewhere bands>
+      <ThingBox {...place} entry={headEntry} doors={doors} scoreElsewhere bands>
         {onOpened && <Opened on={onOpened} />}
         {/* The zones in one column, one gap between any two (PAT-102; his §148: bars always had
           nothing between them and what came under). */}

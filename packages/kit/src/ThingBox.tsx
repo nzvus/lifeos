@@ -71,7 +71,7 @@ export function ThingBox({
   onRail,
   acts,
   verbs,
-  votoElsewhere: scoreElsewhere = false,
+  scoreElsewhere: scoreElsewhere = false,
   bands = false,
   lead = true,
   band,
@@ -83,7 +83,7 @@ export function ThingBox({
   /** Drawn in bands (his §169). */
   bands?: boolean;
   /** Open, the caller draws the voto in its own zone (PlanBox). */
-  votoElsewhere?: boolean;
+  scoreElsewhere?: boolean;
   entry: BoxEntry;
   /** Its level-1 doors, in its plan's order; «Voto» comes first from `entry.score`. */
   doors: BoxDoor[];
@@ -107,7 +107,7 @@ export function ThingBox({
       {...(verbs ? { verbs } : {})}
       door={door}
       onDoor={(k: string) => setDoor((d) => (d === k ? null : k))}
-      votoElsewhere={scoreElsewhere}
+      scoreElsewhere={scoreElsewhere}
       bands={bands}
       lead={lead}
       {...(band ? { band } : {})}

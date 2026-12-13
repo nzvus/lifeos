@@ -281,7 +281,7 @@ export function variantAsKin(
   baseId: string,
   base: readonly Part[],
   resolved: readonly Part[],
-): { lines: Part[]; figlio: boolean } {
+): { lines: Part[]; child: boolean } {
   const unit = (p: Part) => p.unit ?? "g";
   const at = (p: Part) => resolved.find((r) => r.partItemId === p.partItemId);
   const adds = base.every((b) => {
@@ -293,7 +293,7 @@ export function variantAsKin(
       Number(r.quantity ?? 0) >= Number(b.quantity ?? 0)
     );
   });
-  if (!adds) return { lines: resolved.map((p) => ({ ...p })), figlio: false };
+  if (!adds) return { lines: resolved.map((p) => ({ ...p })), child: false };
   const more = resolved.flatMap((r) => {
     const b = base.find((x) => x.partItemId === r.partItemId);
     if (!b) return [{ ...r }];
@@ -302,12 +302,12 @@ export function variantAsKin(
   });
   return {
     lines: [{ partItemId: baseId, quantity: "1", unit: null, defaults: {} }, ...more],
-    figlio: true,
+    child: true,
   };
 }
 
 /** An old variant converted: its new lines, whether it is a figlio, the base it was a variant of. */
-export type KinPlan = { id: string; baseId: string; lines: Part[]; figlio: boolean };
+export type KinPlan = { id: string; baseId: string; lines: Part[]; child: boolean };
 
 /**
  * Every old variant among these pasti as kin (R-333): for each pasto whose parent is a pasto, the

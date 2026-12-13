@@ -36,7 +36,7 @@ export function RoutinePlanBox({
   return (
     <PlanBox
       {...SHUT_ROW}
-      votoList
+      scoreList
       entry={shown}
       onOpened={setOpen}
       {...planBox("routine", {

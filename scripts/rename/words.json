@@ -369,7 +369,8 @@
   "vivo": "live",
   "tuoi": "yours",
   "tuo": "your",
-  "suo": "his"
+  "suo": "his",
+  "già": "already"
  },
  "_alt": "A second English word where the first meets a name already in scope (TypeScript's scopes): `file|name` for a local, `name` alone for an exported symbol. A page address's value is `…Param` (the address stays Italian), a server action wrapping core's own function is `save…`.",
  "alt": {

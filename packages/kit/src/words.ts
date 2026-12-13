@@ -77,7 +77,7 @@ export const WORDS = {
     formula: "Come si calcola",
     inputs: "Con quali dati",
     coverage: "Quanti dati",
-    fascia: "La fascia",
+    band: "La fascia",
     version: "Versione della formula",
   },
   context: "Contesto",

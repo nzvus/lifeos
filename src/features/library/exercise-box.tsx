@@ -166,7 +166,7 @@ export function ExercisePlanBox({
     <PlanBox
       {...SHUT_ROW}
       // its voto under the time chart: the list alone (VIS-115, round 17)
-      votoList
+      scoreList
       {...(onRename ? { onRename } : {})}
       entry={shown}
       actions={actions}
