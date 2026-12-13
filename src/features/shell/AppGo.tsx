@@ -7,8 +7,18 @@
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Go } from "@lifeos/kit";
+import { moveStarts } from "./timer";
 
 export function AppGo({ children }: { children: ReactNode }) {
   const router = useRouter();
-  return <Go to={(to) => router.push(to)}>{children}</Go>;
+  return (
+    <Go
+      to={(to) => {
+        moveStarts(); // its wait timed until the page is drawn (DT-64)
+        router.push(to);
+      }}
+    >
+      {children}
+    </Go>
+  );
 }

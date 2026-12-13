@@ -29,6 +29,8 @@ const TABLES = {
   cycle_step_items: s.cycleStepItems,
   goals: s.goals,
   decisions: s.decisions,
+  // how long the app made him wait, on his phone (DT-64)
+  timings: s.timings,
 } as const;
 
 export type Export = {
