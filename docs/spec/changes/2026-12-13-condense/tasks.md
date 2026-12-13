@@ -15,10 +15,11 @@ before and after, the proof of equal (floors.md 5), tests citing the ID, docs to
    each file's last line; `measure.py` said 116.416), target 57.792. Test citing DT-65:
    `scripts/guards.test.mjs`. No app code.
    Places: (a) `check.py` only; (b) floors.md 6 — a rule and a count, no floor claimed; (c) nothing leaves his screen.
-2. [ ] The pairs table of `core`, whole (W-122 «a study per pair»): every exported write (the 30
+2. [x] The pairs table of `core`, whole (13 Dec: proposal «Task 2»; Q-520) (W-122 «a study per pair»): every exported write (the 30
    `set…`, the `create`, `add`, `remove`, `save`, `log` families — listed by `pairs.py`) against
    `act`: what it writes, how it checks, its undo, its callers, whether it is one verb's input.
    **Stop A on the table.**
+2b. [ ] The reads' table of `core` (W-189): every `read…` against «a field of a type over a period», what the Piano and Andamento pages will read; before session 11.
 3. [ ] One write door (PAT-24), a voce first: `core/entries/write.ts`'s setters as verbs; the old
    functions call the door until their callers move, then go. Proof of equal on his export.
 4. [ ] The same for a cibo (`core/food/edit.ts`), a sessione (`core/training/write.ts`), a plan.

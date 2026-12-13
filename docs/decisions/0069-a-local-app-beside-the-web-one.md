@@ -63,6 +63,19 @@ week of sleep from Health Connect).
 
 Tripwire: PGlite corrupts or loses a store on his phone once → B.
 
+**Trial 1 on his phone, 13 Dec: 2 of 4 lines met** (BACKLOG W-187 «Trial 1 on his phone»): 0 rows
+lost and 0 failed opens in 12 hard kills; a start 1,10–1,43 s and a write 191 ms, both from the
+store in IndexedDB (an empty store starts as slowly; a write in memory is 0,5 ms; relaxed
+durability lost its rows). By the line above that is B; Q-519 asks him first, with one bounded
+try on OPFS as the pick. Trial 2 not run.
+
+**Trial 1 again, on OPFS, 13 Dec (Q-519 (a)): 4 of 4 lines met** (BACKLOG W-187 «Trial 1 again, on
+OPFS»): PGlite in a worker on the web view's private file store — a start 0,81–0,97 s, a write
+5,7 ms, 0 rows lost and 0 failed opens in 12 hard kills. Trial 2: the store kept across an emptied
+cache, an update and a restart of the phone (**trial 2 passed**, 13 Dec; the first start after a restart
+1,21 s, then 0,74–0,77 s). A's store is OPFS in a worker, never
+IndexedDB; the start has 31 ms of room, so the app's shell must not add to it.
+
 ## Consequences
 - The refactor's target shape is fixed by this: `core` takes its database and identity as arguments
   (it does), every action is a `core` function with a typed input that both shells bind, a screen
