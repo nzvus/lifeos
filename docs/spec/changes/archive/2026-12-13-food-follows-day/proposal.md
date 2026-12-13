@@ -1,6 +1,6 @@
 # Change 2026-12-13-food-follows-day — the week's kcal shared by its days (the path's step 1)
 
-**Status:** built, waiting for his look (the picture `LIFEOS/review/2026-12-13/food-follows-day/index.html`) before the merge; (Q-525 (a), his «sì … mi va bene, ok» 13 Dec, W-194; ADR-0070's path, step 1).
+**Status:** archived 13 Dec — built and seen by him (his «yc» after W-196); (Q-525 (a), his «sì … mi va bene, ok» 13 Dec, W-194; ADR-0070's path, step 1).
 **Zoom:** Z3 (a body rule, `domains/body.md` BD-31; `domains/plan.md` PL-61); no look, no word, no pattern.
 **ORCA cells:** none — a target is computed on read; no object, relation, action or attribute changes.
 **Premises checked:** «every day's target is the same» — `dynamicTargets` opened, one kcal per week;
