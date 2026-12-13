@@ -9,7 +9,15 @@ import type { Db } from "@/core/db/db";
 import { kept } from "@/core/db/kept";
 import type { IsoDate } from "@/core/engines/time";
 import type { Owner } from "@/core/identity/owner";
-import { weightOn, withMeans, type Present, type WeekIn } from "./day-score";
+import {
+  dayScoreOn,
+  scoreInputs,
+  weightOn,
+  withMeans,
+  type Present,
+  type ScoresIn,
+  type WeekIn,
+} from "./day-score";
 import { presentDay } from "./nutrients";
 
 export async function keptWeek(
@@ -37,4 +45,25 @@ export async function keptWeek(
     if (x) out.set(d.day, x);
   });
   return withMeans(out);
+}
+
+/**
+ * Each day's score up to today (`dayScores`), each kept by its own inputs (task 5d): a day
+ * gone takes no minute of now, so only today's is computed again, once a minute or after a
+ * write to it. Its imports are `day-score.ts`'s, searched in 5b.
+ */
+export async function keptScores(db: Db, owner: Owner, p: ScoresIn) {
+  const days = p.days.filter((d) => d.day <= p.today);
+  const each = await Promise.all(
+    days.map((d) => {
+      const at = scoreInputs(d, p);
+      return kept(db, owner, "dayScore", at, async () => dayScoreOn(at) ?? null);
+    }),
+  );
+  const out = new Map<IsoDate, NonNullable<(typeof each)[number]>>();
+  days.forEach((d, i) => {
+    const s = each[i];
+    if (s) out.set(d.day, s);
+  });
+  return out;
 }

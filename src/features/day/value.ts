@@ -62,6 +62,23 @@ export function valueRefOf(
   return xs.length >= 5 ? xs[Math.floor(0.8 * (xs.length - 1))] : undefined;
 }
 
+/** What `valueRefOf` reads of each choice, nothing more: a key of these alone does not move
+ *  when a riga's grams change a cibo's uses (DT-63, task 5d). */
+export const valueInputs = (
+  choices: readonly {
+    foodId: string | null;
+    productId: string | null;
+    per100: Record<string, string>;
+    edible?: string;
+  }[],
+) =>
+  choices.map((c) => ({
+    foodId: c.foodId,
+    productId: c.productId,
+    per100: c.per100,
+    ...(c.edible !== undefined ? { edible: c.edible } : {}),
+  }));
+
 /** The ids whose estimates `valueRefOf` reads: each choice's cibo and marca. */
 export const choiceIds = (
   choices: readonly { foodId: string | null; productId: string | null }[],
