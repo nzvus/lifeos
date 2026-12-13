@@ -16,6 +16,7 @@ import { common } from "@/i18n/common";
 import { add as W } from "@/i18n/add";
 import { usePending } from "./pending";
 import type { AddThing, Picked } from "./things-view";
+import { formOn, withVoti, type DayVoti } from "./day-bound";
 
 export type AddPick = {
   pick: (key: string, day: string, minute: number | null) => Promise<Picked>;
@@ -38,7 +39,8 @@ export type HeldAdd<Left extends string> = Omit<
 > & { things: Held<AddThing> };
 
 export function AddThings({
-  things,
+  things: sent,
+  voti,
   pins,
   day,
   rankAt,
@@ -49,6 +51,8 @@ export function AddThings({
   onPicked,
 }: {
   things: readonly AddThing[];
+  /** A kind's voto on the day shown (Q-291 (a)), apart from the held things (DT-62, task 6). */
+  voti?: DayVoti;
   /** His preferiti, as thing keys, in his order (the dock's pins). */
   pins: readonly string[];
   day: string;
@@ -68,6 +72,7 @@ export function AddThings({
   const pending = usePending();
   // the page's toast when it keeps one: «Annulla» stays after «×» shuts the add
   const say = pending?.say ?? own.say;
+  const things = useMemo(() => withVoti(sent, voti), [sent, voti]);
   const results = useMemo(
     () =>
       rankNow(things, rankAt, pins).map((t) => ({
@@ -114,7 +119,7 @@ export function AddThings({
           pending?.drop([id]);
           return acts.remove(id);
         });
-      else if (r.thing.href) window.location.assign(r.thing.href);
+      else if (r.thing.href) window.location.assign(formOn(r.thing.href, day));
       else say(W.inPlace.failed);
     });
   };

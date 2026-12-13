@@ -178,7 +178,9 @@ async function readThingsOf(
   );
   const tap = lastNumbers(read);
   const aliasesOf = new Map(alone.map((k) => ["kind:" + k.key, k.aliases ?? []]));
-  for (const k of kindRows(alone, (key) => `/aggiungi/${key}?giorno=${at.day}`)) {
+  // its form with no day: the phone adds the day shown (`formOn`), so the row is the same on
+  // every day and held across a move (DT-62, task 6)
+  for (const k of kindRows(alone, (key) => `/aggiungi/${key}`)) {
     const n = tap.get("kind:" + k.key);
     const kind = alone.find((x) => x.key === k.key)!;
     const unit = kind.fields.find((f) => f.key === tapField(kind))?.unit;
