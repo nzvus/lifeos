@@ -627,9 +627,6 @@
     "route:/profilo/csv": {
       "state": "unmeasured"
     },
-    "route:/profilo/da-v1": {
-      "state": "unmeasured"
-    },
     "route:/profilo/esporta": {
       "state": "unmeasured"
     }

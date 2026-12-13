@@ -48,9 +48,7 @@
       "scripts/edible-share.ts",
       "scripts/intake-as-dose.ts",
       "scripts/variants-to-kin.ts",
-      "scripts/import-sessions.ts",
-      "scripts/load-export.ts",
-      "scripts/load-v2-export.ts"
+      "scripts/load-export.ts"
     ],
     "Tooling": [
       "scripts/**",

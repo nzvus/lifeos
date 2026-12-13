@@ -3,9 +3,14 @@
 1. [ ] **The replay** (`scripts/replay`, kept for every later step): his export `(5)` loaded in a
    PGlite copy, every current page rendered at 13 Dec 21:00 Europe/Rome, its text and data, and his
    export file, written to `LIFEOS/review/<date>/replay/`; run twice on main, byte-equal (it is
-   deterministic before it is a proof). Floors row for the replay's time.
-2. [ ] **v1 out** (Q-530 (a)): `core/convert`, `profilo/da-v1`, `scripts/load-export.ts`, the v1
-   fixture, `cycle.v1.test.ts`; `load-v2-export.ts` → `load-export.ts`; `V2_PGLITE_DIR` →
+   deterministic before it is a proof). `scripts/replay/replay.mjs` (+ `clock.mjs`, a frozen `Date`).
+2. [ ] **v1 out** (Q-530 (a)): `core/convert`, `profilo/da-v1`, `FromV1.tsx`, `scripts/load-export.ts`,
+   `import-sessions.ts`, `cycle.v1.test.ts`. **A twin found 13 Dec:** Q-530's «read only by the v1
+   loader» held for 2.645 of its 3.333 lines — `convert/file.ts` and `load.ts` (`replaceFile`) also load
+   his current exports (`load-v2-export.ts`) and `cycles-repo.ts` reads `withCycleItems`: they move to
+   `core/account`, kept; `day.test.ts`, `targets.test.ts`, `kinds.test.ts` read the v1 fixture through
+   the converter: it is converted once, before the converter goes, into a committed v2-format fixture
+   they load instead (their assertions untouched; the import lines change); `load-v2-export.ts` → `load-export.ts`; `V2_PGLITE_DIR` →
    `PGLITE_DIR` (`.env.example`, his `.env.local` named in the report); DT-40's «Today» line. Replay
    equal; the suite's count down by exactly the deleted tests.
 3. [ ] **The words** (Q-523 (b), all English): first the whole list of Italian words in identifiers,

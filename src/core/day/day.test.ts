@@ -1,9 +1,8 @@
 import { readFileSync } from "node:fs";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { V1Export } from "../convert/context";
-import { convert } from "../convert/convert";
-import { loadFile } from "../convert/load";
+import type { V2File } from "../account/export-file";
+import { loadFile } from "../account/load-file";
 import type { Db } from "../db/db";
 import * as s from "../db/schema";
 import { createTestDb, createTestUser } from "../db/test-db";
@@ -12,13 +11,14 @@ import { addDays } from "../engines/time";
 import { loadDay, loadDays } from "./index";
 import { dayMinute } from "./timeline";
 
-const fixture = (): V1Export =>
+/** v1's fixture with this test's post-workout meal, converted once before v1's converter left (Q-530 (a)). */
+const fixture = (): V2File =>
   JSON.parse(
     readFileSync(
-      new URL("../convert/fixtures/v1-everything.json", import.meta.url),
+      new URL("../account/fixtures/everything-post-workout.json", import.meta.url),
       "utf8",
     ),
-  ) as V1Export;
+  ) as V2File;
 
 const DAY = "2026-10-10";
 const SESSION = "ef0a1dbe-7213-41fb-bd61-4b89f8ea3e71";
@@ -43,16 +43,8 @@ describe("one logical day (V-01)", () => {
     close = t.close;
     a = ownerFromVerifiedSession(await createTestUser(t.db, "a@example.test"));
     b = ownerFromVerifiedSession(await createTestUser(t.db, "b@example.test"));
-    const v1 = fixture();
-    // v1's post-workout moment: in v2 the role comes from the time (19:30 in Rome).
-    v1.tables["log_entries"]!.push({
-      ...v1.tables["log_entries"]!.find((e) => e["id"] === BREAKFAST)!,
-      id: "11111111-1111-4111-8111-111111111111",
-      at: "2026-10-10T17:30:00.000Z",
-      moment: "post_workout",
-    });
-    for (const l of v1.tables["log_entry_items"] ?? []) l["entryId"] ??= BREAKFAST;
-    await loadFile(db as never, convert(v1, new Date("2026-10-17T12:00:00Z")), a.id);
+    // v1's post-workout moment (in v2 the role comes from the time, 19:30 in Rome): in the file.
+    await loadFile(db as never, fixture(), a.id);
   });
   afterAll(() => close());
 

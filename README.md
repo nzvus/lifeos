@@ -52,8 +52,7 @@ npm run dev                 # http://localhost:3200 (local PGlite, migrated on s
 | `npm run build` | Production build (needs no secret) |
 | `npm run shots` | The kit gallery photographed against the committed images (PAT-94) |
 | `npm run db:generate` | Schema change -> new SQL migration file in `drizzle/` (read it!) |
-| `npm run load:export -- FILE --email EMAIL [--replace]` | Load an export into an account (`docs/runbooks/setup.md` §10) |
-| `npm run import:sessions -- FILE --email EMAIL --since DAY [--write]` | v1 gym sessions only (dry run without `--write`) |
+| `npm run load:export -- FILE --email EMAIL` | Load an export into a local account (`docs/runbooks/setup.md` §10) |
 | `python3 scripts/check.py` | Spec/docs/ADR health check (`--strict` makes warnings fail) |
 
 Production is migrated only by the `migrate-v2` GitHub workflow, by hand, after

@@ -86,16 +86,6 @@
       "count": 1
     }
   },
-  "src/core/convert/parity.ts": {
-    "lifeos/no-type-key-compare": {
-      "count": 6
-    }
-  },
-  "src/core/convert/sessions.ts": {
-    "lifeos/no-type-key-compare": {
-      "count": 3
-    }
-  },
   "src/core/goals/write.ts": {
     "lifeos/no-type-key-compare": {
       "count": 2

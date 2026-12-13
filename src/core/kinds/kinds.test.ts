@@ -1,18 +1,15 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { V1Export } from "../convert/context";
-import { convert } from "../convert/convert";
+import type { V2File } from "../account/export-file";
 import { BUILTIN_KINDS } from "./builtins";
 import { kindSchema } from "./kind";
 import { kindRegistry, mealRoleAt, subcategoryOf, type UserKindRow } from "./registry";
 
-const fixture = (): V1Export =>
+/** v1's fixture, converted once before v1's converter left (Q-530 (a)). */
+const fixture = (): V2File =>
   JSON.parse(
-    readFileSync(
-      new URL("../convert/fixtures/v1-everything.json", import.meta.url),
-      "utf8",
-    ),
-  ) as V1Export;
+    readFileSync(new URL("../account/fixtures/everything.json", import.meta.url), "utf8"),
+  ) as V2File;
 
 const guitar: UserKindRow = {
   key: "guitar",
@@ -37,7 +34,7 @@ describe("kinds", () => {
   });
 
   it("every entry and value the converter writes has its kind and field", () => {
-    const file = convert(fixture(), new Date("2026-10-17T12:00:00Z"));
+    const file = fixture();
     const reg = kindRegistry();
     const kindOf = new Map(file.tables.entries.map((e) => [e.id, e.kind]));
     for (const e of file.tables.entries) expect(reg.has(e.kind), e.kind).toBe(true);

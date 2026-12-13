@@ -43,7 +43,7 @@ The app runs without a database server: PGlite in a folder, migrated on start.
 2. `npm run dev` → http://localhost:3200/sign-up: create your account. Stop the server
    (a PGlite folder has one user at a time).
 3. `npm run load:export -- <export.json> --email <your email>` (reads `.env.local`). Check:
-   it prints the rows loaded and what it did not carry, and why.
+   it prints the rows loaded.
 4. `npm run dev` again; Oggi shows your days. Set `ALLOW_SIGNUP=false`. To start over,
    delete `.pglite/`.
 
@@ -103,17 +103,9 @@ Follow [restore-drill.md](restore-drill.md) with an artifact `db-backup-v2-…` 
 
 ## 10. Loading data
 
-- **A whole file into an empty account, or replacing it:** `DATABASE_URL='<direct URL>'
-  npm run load:export -- <export.json> --email <email> [--replace]`. `--replace` takes out
-  everything the account has (not the account) and loads the file in one transaction. This
-  script reads a **v1** export only.
-- **A v2 export («lifeos-v2-export», Profilo's download) into a local account:** `npx tsx
-  --env-file-if-exists=.env.local scripts/load-v2-export.ts <export.json> --email <email>`
-  (local PGlite only; it replaces what the account has).
-- **A v1 export, adding only what is missing:** the app → Profilo → I tuoi dati → «Porta i
-  dati da v1»: shows what would come in, then «Aggiungi»; never changes what is there.
-- **v1 gym sessions only:** `npm run import:sessions -- <export.json> --email <email>
-  --since <day>` (dry run; `--write` to load).
+- **An export (Profilo's download) into a local account:** `npm run load:export --
+  <export.json> --email <email>` (local PGlite only; it replaces what the account has). The
+  v1 files' loader left on 13 Dec (Q-530 (a)): `git revert` of its commit brings it back.
 - **His cibi's empty kinds and micros, and marche with their own (R-312):**
   `DATABASE_URL='<direct URL>' npm run fill:foods -- scripts/data/foods-fill-2026-11-26.json
   --email <email>` (dry run: «+» to write, «=» kept as his; `--write` writes, one transaction;

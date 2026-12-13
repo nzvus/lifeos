@@ -5,7 +5,7 @@ import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
 import { exportAll } from "./export";
 
-describe("the export", () => {
+describe("the export (DT-40)", () => {
   let db: Db;
   let close: () => Promise<void>;
   let a: Owner;

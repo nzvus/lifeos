@@ -1,62 +1,57 @@
 /**
- * Loads a v1 export into v2 for an existing account (migration.md: the
- * converter, then the loader in one transaction). For a first load only:
- * it stops if the account already has entries — unless `--replace`, which
- * takes out everything the account has in v2 (not the account itself) and
- * loads the file, in the same transaction: if the load fails, nothing changes.
+ * Loads an export of the v2 app («lifeos-v2-export», core/account/export.ts)
+ * into a LOCAL account, replacing what it has (core/account/load-file.ts
+ * `replaceFile`, one transaction). For looking at the user's real days
+ * on the local app (the visual study's boards): local PGlite only, never a
+ * shared database. Stop the dev server first: a PGlite folder has one owner.
  *
- *   npm run load:export -- <export.json> --email <account email> [--replace]
- *
- * The database is the one .env.local names (DATABASE_URL or
- * V2_PGLITE_DIR). With PGlite, stop the dev server first: a folder has one
- * owner at a time.
+ *   npx tsx --env-file-if-exists=.env.local scripts/load-export.ts <export.json> --email <account email>
  */
 import { readFileSync } from "node:fs";
-import { count, eq } from "drizzle-orm";
-import { convert } from "../src/core/convert/convert";
-import type { V1Export } from "../src/core/convert/context";
-import { loadFile, replaceFile } from "../src/core/convert/load";
-import { createDb, createLocalDb } from "../src/core/db/client";
-import { entries } from "../src/core/db/schema";
+import { V2_FORMAT, V2_VERSION, type V2File } from "../src/core/account/export-file";
+import { replaceFile } from "../src/core/account/load-file";
+import { createLocalDb } from "../src/core/db/client";
 import { ownerByEmailForLocalScript } from "../src/core/identity/local-admin";
 
-const [file, flag, email, mode] = process.argv.slice(2);
-const replace = mode === "--replace";
-if (!file || flag !== "--email" || !email || (mode !== undefined && !replace)) {
-  console.error("usage: load-export <export.json> --email <account email> [--replace]");
+const [file, flag, email] = process.argv.slice(2);
+if (!file || flag !== "--email" || !email) {
+  console.error("usage: load-export <export.json> --email <account email>");
   process.exit(2);
 }
-const db = process.env.DATABASE_URL
-  ? createDb(process.env.DATABASE_URL)
-  : process.env.V2_PGLITE_DIR
-    ? await createLocalDb(process.env.V2_PGLITE_DIR)
-    : null;
-if (!db) {
-  console.error("set DATABASE_URL or V2_PGLITE_DIR (.env.local)");
+if (process.env.DATABASE_URL || !process.env.V2_PGLITE_DIR) {
+  console.error("local only: unset DATABASE_URL and set V2_PGLITE_DIR (.env.local)");
   process.exit(2);
 }
+const raw = JSON.parse(readFileSync(file, "utf8")) as {
+  format: string;
+  exportedAt: string;
+  tables: V2File["tables"];
+};
+if (raw.format !== "lifeos-v2-export") {
+  console.error(`not a v2 export: format ${raw.format}`);
+  process.exit(2);
+}
+const db = await createLocalDb(process.env.V2_PGLITE_DIR);
 const owner = await ownerByEmailForLocalScript(db, email);
 if (!owner) {
   console.error("no account with that email: create it in the app first");
   process.exit(1);
 }
-const [has] = await db
-  .select({ n: count() })
-  .from(entries)
-  .where(eq(entries.userId, owner.id));
-if (has!.n > 0 && !replace) {
-  console.error(
-    `the account already has ${has!.n} entries: add --replace to take them out and load the file`,
-  );
-  process.exit(1);
-}
-const v2 = convert(JSON.parse(readFileSync(file, "utf8")) as V1Export, new Date());
-if (replace) {
-  await replaceFile(db as never, v2, owner.id);
-  console.log(`replaced: ${has!.n} entries out`);
-} else await loadFile(db as never, v2, owner.id);
-const rows = Object.values(v2.tables).reduce((a, t) => a + t.length, 0);
-console.log(`loaded ${rows} rows`);
-for (const d of v2.report.dropped)
-  console.log(`  not carried: ${d.table} (${d.rows}): ${d.why}`);
+const v2 = {
+  format: V2_FORMAT,
+  version: V2_VERSION,
+  exportedAt: raw.exportedAt,
+  account: null,
+  tables: raw.tables,
+  report: {
+    from: { format: raw.format, version: 1, exportedAt: raw.exportedAt, refined: false },
+    counts: {},
+    dropped: [],
+    estimates: 0,
+    notes: [],
+  },
+} as unknown as V2File;
+await replaceFile(db as never, v2, owner.id);
+const rows = Object.values(raw.tables).reduce((a, t) => a + t.length, 0);
+console.log(`loaded ${rows} rows into ${email}`);
 process.exit(0);

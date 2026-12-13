@@ -15,8 +15,8 @@
  */
 import { and, eq, getTableColumns, getTableName, sql, type Column } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT, PgTable } from "drizzle-orm/pg-core";
-import type { V2File, V2TableKey } from "./file";
-import { V2_TABLES, withCycleItems, type Legacy } from "./file";
+import type { V2File, V2TableKey } from "./export-file";
+import { V2_TABLES, withCycleItems, type Legacy } from "./export-file";
 import { variantsToKin, type FamilyItem, type Part } from "../catalog/family";
 
 const SELF: Partial<Record<V2TableKey, string[]>> = {

@@ -107,7 +107,6 @@
         "src/app/(app)/palestra/page.tsx",
         "src/app/(app)/profilo/page.tsx",
         "src/features/account/AuthForm.tsx",
-        "src/features/account/FromV1.tsx",
         "src/features/account/SettingsForm.tsx",
         "src/features/account/SignOut.tsx",
         "src/features/account/TrackerForm.tsx",

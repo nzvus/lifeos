@@ -14,9 +14,7 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
 
-Step 2, names and folders (change `2026-12-13-names-folders`, its proposal «The plan»):
-
-- **Q-537** *(the spec's words; rule 1: one word per idea, his «tutto in inglese»; **Rests on:** the live spec (`docs/spec` outside `changes/archive`) uses his screen words as its terms — counted in task 6 —; product.md §3 gets a «code» column under Q-523 (b))* After the code goes English, what the spec documents call things. (a) **recommended:** the same English words as the code (voce → entry, pasto → meal …), product.md §3 the one place that says each one's Italian on the screen; your words quoted «…» stay verbatim · (b) the spec keeps your Italian screen words; only the code is English. Answer «Q-537 a/b».
+*(nothing open, 13 Dec: Q-534…Q-537 answered, under «Done»)*
 
 ## Ready, in order
 
@@ -24,7 +22,7 @@ Step 2, names and folders (change `2026-12-13-names-folders`, its proposal «The
 
 | # | Macro session (zone) | Open here | In the path (rethink proposal «Phase 3, the backlog through the path») | Waits for |
 |---|---|---|---|---|
-| R | **Il progetto ripensato** | Q-537 | steps 0, 1, 1b done; step 2 planned (`2026-12-13-names-folders`) | his answers |
+| R | **Il progetto ripensato** | — | steps 0, 1, 1b done; step 2 planned (`2026-12-13-names-folders`) | his answers |
 | 1 | **Cibi: i dati** | W-176 · W-149 · W-151 · W-179 | his data's lane; the price tile in step 1b; the rest step 9 | his lists (Waiting for you) |
 | 3 | **Cibi: gli stati** | W-167 · W-166 · W-141 · W-72 | a study before step 8 (the start as a set, his own stati), its look in step 9 | — |
 | 4 | **L'aggiunta e le collezioni** | W-119 · W-153 · W-159 | step 1b (a voce on its way); the variants' study before step 8; the add on Oggi in step 7 | — |
@@ -472,6 +470,8 @@ open changes' tasks stay as their folders say.
 
 ## Done
 
+- **Q-537** *(the spec's words; rule 1: one word per idea, his «tutto in inglese»; **Rests on:** the live spec (`docs/spec` outside `changes/archive`) uses his screen words as its terms — counted in task 6 —; product.md §3 gets a «code» column under Q-523 (b))* After the code goes English, what the spec documents call things. (a) **recommended:** the same English words as the code (voce → entry, pasto → meal …), product.md §3 the one place that says each one's Italian on the screen; your words quoted «…» stay verbatim · (b) the spec keeps your Italian screen words; only the code is English. Answer «Q-537 a/b».
+  **Answered 13 Dec:** Q-537 (a) — his «yc». The spec uses the code's English words; product.md §3 says each one's Italian on the screen; his quotes stay verbatim. Undo: write (b) here before task 6.
 - **Q-534** *(the names stored in your data; rule 1: a migration; **Rests on:** `core/kinds/builtins.ts:42…125` and `catalog.ts:175…279` — the keys `"meal"`, `"session"`, `"food"`, `"product"`, `"recipe"`, `"routine"` are the values in `entries.kind` and `catalog_items.catalog` of your 2.101 voci and 631 cose (export `(5)`))* Step 2 renames the code's words to yours (voce, pasto, sessione…), but your data stores each type by an English key. (a) **recommended:** the code is renamed now; the stored keys are renamed in step 8's one migration (already needing your «migrate»); until then one map file links each Italian name to its stored key, and a check fails on a key not in it · (b) nothing renamed now; code and stored keys both in step 8 (the new code of steps 3–7 is then written in the old words) · (c) the stored keys stay English for ever; only the code is renamed. Answer «Q-534 a/b/c».
   **Answered 13 Dec:** Q-534 (a) — his 13 Dec, chat, over Q-534…Q-536 (verbatim, whole): «yc Ah, en realtà vorrei tutto in inglese.» Under Q-523 (b) the direction turns: the stored keys are English already (his export `(5)`: 162 key names, one Italian, `stati`); the code goes English now, `stati` and any Italian value key in step 8's migration, a map file between. Undo: write (b) or (c) here before task 3.
 - **Q-535** *(the word for «a thing you reuse»; rule 1: a new word; **Rests on:** product.md §3 — «the type's own name: ingrediente, marca, …», Not «oggetto, item»; the space is «le cose»; the code says `catalog` 1.980 times, its table `catalog_items`)* The code needs one word for all the things you reuse (ingredienti, marche, pasti salvati, schede…). (a) **recommended:** **cosa · cose**, your «le cose» (the Elenco's space) — `cose/`, `leggiCose` would read `readCose`: the programming verb stays English · (b) keep `catalog` as a programming word. Answer «Q-535 a/b».

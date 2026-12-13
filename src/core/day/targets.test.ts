@@ -1,8 +1,7 @@
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { V1Export } from "../convert/context";
-import { convert } from "../convert/convert";
-import { loadFile } from "../convert/load";
+import type { V2File } from "../account/export-file";
+import { loadFile } from "../account/load-file";
 import type { Db } from "../db/db";
 import { createTestDb, createTestUser } from "../db/test-db";
 import { ownerFromVerifiedSession, type Owner } from "../identity/owner";
@@ -104,13 +103,14 @@ describe("reading the targets (converted v1 decisions)", () => {
     close = t.close;
     a = ownerFromVerifiedSession(await createTestUser(t.db, "a@example.test"));
     b = ownerFromVerifiedSession(await createTestUser(t.db, "b@example.test"));
-    const v1 = JSON.parse(
+    // v1's fixture, converted once before v1's converter left (Q-530 (a)).
+    const file = JSON.parse(
       readFileSync(
-        new URL("../convert/fixtures/v1-everything.json", import.meta.url),
+        new URL("../account/fixtures/everything.json", import.meta.url),
         "utf8",
       ),
-    ) as V1Export;
-    await loadFile(db as never, convert(v1, new Date("2026-10-17T12:00:00Z")), a.id);
+    ) as V2File;
+    await loadFile(db as never, file, a.id);
   });
   afterAll(() => close());
 

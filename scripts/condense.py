@@ -87,7 +87,8 @@ def counts(root):
         hands["comment lines of history"] += sum(1 for c in coms if HISTORY.search(c))
         in_core = rel.startswith("src/core/")
         folder = rel.split("/")[2] if in_core else ""
-        if compare and not rel.startswith(("src/core/kinds/", "src/core/db/", "src/core/convert/")):
+        # loading a file reads its rows by kind name (was core/convert, moved 13 Dec, Q-530 (a))
+        if compare and not rel.startswith(("src/core/kinds/", "src/core/db/", "src/core/account/load-file.ts", "src/core/account/export-file.ts")):
             hands["compares with a kind's name"] += sum(
                 len(compare.findall(line)) for line in text.split("\n") if not line.strip().startswith(("//", "*")))
         if in_core and folder not in DOOR and not folder.endswith(".ts"):

@@ -5,10 +5,10 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **35** · screen components outside the kit: **114** · kit pieces: **116**
-- components that take input (a form, a field): **29**
+- routes: **35** · screen components outside the kit: **113** · kit pieces: **116**
+- components that take input (a form, a field): **28**
 - components where a quantity, a time or a date is typed: **14**
-- components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **17**
+- components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **16**
 - components with an inline `style`: **7**
 - kit pieces no screen uses: **26** · components no route reaches: **0**
 
@@ -41,11 +41,10 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `app/(app)/kit/clock-sample.tsx` | 28 | ClockPicker, Field | — | 1 |
 | `app/(app)/oggi/day-page.tsx` | 728 | AreaFilter, Box, DateNav, PageSwipe, PartsBand | 1 form | 2 |
 
-### features/account (5)
+### features/account (4)
 | component | lines | kit pieces | by hand | routes |
 |---|---|---|---|---|
 | `features/account/AuthForm.tsx` | 77 | — | 2 input, 1 form | 2 |
-| `features/account/FromV1.tsx` | 134 | — | 1 input | 1 |
 | `features/account/SettingsForm.tsx` | 225 | Field | 1 form | 1 |
 | `features/account/ThemePicker.tsx` | 56 | Field | — | 1 |
 | `features/account/TrackerForm.tsx` | 152 | Field, FormError | 4 input, 1 select, 1 form | 5 |
@@ -124,7 +123,6 @@ A form made per context is the first thing to converge (PAT-61 `ObjectForm`, PAT
 | `features/progress/WeightsForm.tsx` | 1 | 0 | 0 | 1 | 2 | 1 |
 | `features/food/MealWhen.tsx` | 2 | 0 | 0 | 0 | 1 | 0 |
 | `app/(app)/oggi/day-page.tsx` | 0 | 0 | 0 | 1 | 1 | 0 |
-| `features/account/FromV1.tsx` | 1 | 0 | 0 | 0 | 1 | 0 |
 | `features/account/SettingsForm.tsx` | 0 | 0 | 0 | 1 | 1 | 0 |
 | `features/food/IntakeForm.tsx` | 0 | 0 | 0 | 1 | 1 | 0 |
 | `features/library/ExerciseForm.tsx` | 0 | 0 | 0 | 1 | 1 | 0 |
@@ -303,7 +301,7 @@ State by hand in `docs/spec/page-states.json` (his §241 (o)): rifinita · in pa
 | `/oggi/elenco` | rifinita | a redirect since 29 Nov (W-07): the last area's Elenco | 0 | 0 |
 | `/oggi/piano` | vecchia | as /[area]/piano | 1 | 0 |
 | `/palestra` | vecchia | the gym's start | 0 | 0 |
-| `/profilo` | vecchia | — | 4 | 3 |
+| `/profilo` | vecchia | — | 3 | 2 |
 | `/profilo/cestino` | vecchia | — | 0 | 0 |
 | `/sign-in` | — | auth | 1 | 1 |
 | `/sign-up` | — | auth | 1 | 1 |

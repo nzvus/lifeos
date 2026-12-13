@@ -1,0 +1,1439 @@
+{
+ "format": "lifeos-export",
+ "version": 100,
+ "exportedAt": "2026-10-17T12:00:00.000Z",
+ "account": {
+  "name": "fixture",
+  "email": "fixture@example.test",
+  "createdAt": "2026-10-17T08:29:05.530Z"
+ },
+ "tables": {
+  "settings": [
+   {
+    "timezone": "Europe/Rome",
+    "locale": "it",
+    "theme": "quaderno",
+    "sex": "male",
+    "birthYear": 1995,
+    "heightCm": "180",
+    "prefs": {
+     "autoTargets": true,
+     "lunchFrom": 660,
+     "snackFrom": 900,
+     "dinnerFrom": 1110,
+     "trendsRange": 7,
+     "listSort": "used",
+     "listPer": "none"
+    }
+   }
+  ],
+  "kinds": [],
+  "catalog_items": [
+   {
+    "id": "470725bf-5a90-4e60-a491-ff53ad9924f0",
+    "catalog": "food",
+    "name": "Oats",
+    "parentId": null,
+    "deletedAt": null,
+    "archivedAt": null,
+    "createdAt": "2026-10-17T08:29:05.541Z"
+   },
+   {
+    "id": "7b51f2d8-f718-524a-ba25-25aeb8108389",
+    "catalog": "product",
+    "name": "v1",
+    "parentId": "470725bf-5a90-4e60-a491-ff53ad9924f0",
+    "deletedAt": null,
+    "archivedAt": null
+   },
+   {
+    "id": "fd6fb640-602e-5985-943c-6c3186993fa2",
+    "catalog": "format",
+    "name": "500 g",
+    "parentId": "7b51f2d8-f718-524a-ba25-25aeb8108389",
+    "deletedAt": null,
+    "archivedAt": null
+   },
+   {
+    "id": "83ad657f-728e-42f4-a543-ef950c5c1198",
+    "catalog": "food",
+    "name": "Old flour",
+    "parentId": null,
+    "deletedAt": "2026-10-01T10:00:00.000Z",
+    "archivedAt": null,
+    "createdAt": "2026-10-17T08:29:05.543Z"
+   },
+   {
+    "id": "34689612-edfe-4acb-8f7a-881d9d981de6",
+    "catalog": "tag",
+    "name": "breakfast",
+    "parentId": null,
+    "deletedAt": null,
+    "archivedAt": null,
+    "createdAt": "2026-10-17T08:29:05.544Z"
+   },
+   {
+    "id": "6142a43e-3df2-45a5-8cb5-89340ffe307a",
+    "catalog": "recipe",
+    "name": "Porridge",
+    "parentId": null,
+    "deletedAt": null,
+    "archivedAt": null,
+    "createdAt": "2026-10-17T08:29:05.547Z"
+   },
+   {
+    "id": "45eeaef3-5870-4c1a-b0fb-b8ad5518cd5e",
+    "catalog": "rating_factor",
+    "name": "Taste",
+    "parentId": null,
+    "deletedAt": null,
+    "archivedAt": null
+   },
+   {
+    "id": "eb24a179-8aad-4221-a18a-714928acf63e",
+    "catalog": "exercise",
+    "name": "Bench press",
+    "parentId": null,
+    "deletedAt": null,
+    "archivedAt": null,
+    "createdAt": "2026-10-17T08:29:05.564Z"
+   },
+   {
+    "id": "7fffcdfa-1200-4e1a-8074-6d0e12837edc",
+    "catalog": "routine",
+    "name": "Push",
+    "parentId": null,
+    "deletedAt": null,
+    "archivedAt": null
+   },
+   {
+    "id": "2ce40199-7182-4636-b99d-8507fdb0111b",
+    "catalog": "money_category",
+    "name": "Groceries",
+    "parentId": "c818f132-c73e-4d12-803e-c86094f7e716",
+    "deletedAt": null,
+    "archivedAt": null,
+    "createdAt": "2026-10-17T08:29:05.585Z"
+   },
+   {
+    "id": "c818f132-c73e-4d12-803e-c86094f7e716",
+    "catalog": "money_category",
+    "name": "Food",
+    "parentId": null,
+    "deletedAt": null,
+    "archivedAt": null,
+    "createdAt": "2026-10-17T08:29:05.584Z"
+   },
+   {
+    "id": "b33d7895-d2ad-4f8e-9fd3-bb20bdb16832",
+    "catalog": "product",
+    "name": "Lidl",
+    "parentId": "470725bf-5a90-4e60-a491-ff53ad9924f0",
+    "deletedAt": null,
+    "archivedAt": null,
+    "createdAt": "2026-10-17T08:29:05.579Z"
+   },
+   {
+    "id": "a3af2bc6-4c6e-570d-a841-b46e1103e13b",
+    "catalog": "format",
+    "name": "500 g",
+    "parentId": "b33d7895-d2ad-4f8e-9fd3-bb20bdb16832",
+    "deletedAt": null,
+    "archivedAt": null
+   },
+   {
+    "id": "b84d6428-8ad4-47af-8f47-a717702e66d0",
+    "catalog": "cycle",
+    "name": "PPL",
+    "archivedAt": null,
+    "deletedAt": null,
+    "createdAt": "2026-10-17T08:29:05.570Z"
+   }
+  ],
+  "catalog_values": [
+   {
+    "itemId": "470725bf-5a90-4e60-a491-ff53ad9924f0",
+    "field": "kcal",
+    "num": "389",
+    "text": null,
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "470725bf-5a90-4e60-a491-ff53ad9924f0",
+    "field": "protein",
+    "num": "16.9",
+    "text": null,
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "470725bf-5a90-4e60-a491-ff53ad9924f0",
+    "field": "carbs",
+    "num": "66.3",
+    "text": null,
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "470725bf-5a90-4e60-a491-ff53ad9924f0",
+    "field": "sugars",
+    "num": "1",
+    "text": null,
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "470725bf-5a90-4e60-a491-ff53ad9924f0",
+    "field": "fat",
+    "num": "6.9",
+    "text": null,
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "470725bf-5a90-4e60-a491-ff53ad9924f0",
+    "field": "saturatedFat",
+    "num": "1.2",
+    "text": null,
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "470725bf-5a90-4e60-a491-ff53ad9924f0",
+    "field": "fibre",
+    "num": "10.6",
+    "text": null,
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "470725bf-5a90-4e60-a491-ff53ad9924f0",
+    "field": "salt",
+    "num": "0.01",
+    "text": null,
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "470725bf-5a90-4e60-a491-ff53ad9924f0",
+    "field": "fibreTypes",
+    "num": null,
+    "text": "beta_glucan",
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "470725bf-5a90-4e60-a491-ff53ad9924f0",
+    "field": "nova",
+    "num": "1",
+    "text": null,
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "470725bf-5a90-4e60-a491-ff53ad9924f0",
+    "field": "origin",
+    "num": null,
+    "text": "plant",
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "470725bf-5a90-4e60-a491-ff53ad9924f0",
+    "field": "unit",
+    "num": null,
+    "text": "g",
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "fd6fb640-602e-5985-943c-6c3186993fa2",
+    "field": "size",
+    "num": "500",
+    "text": null,
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "83ad657f-728e-42f4-a543-ef950c5c1198",
+    "field": "kcal",
+    "num": "389",
+    "text": null,
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "83ad657f-728e-42f4-a543-ef950c5c1198",
+    "field": "protein",
+    "num": "16.9",
+    "text": null,
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "83ad657f-728e-42f4-a543-ef950c5c1198",
+    "field": "carbs",
+    "num": "66.3",
+    "text": null,
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "83ad657f-728e-42f4-a543-ef950c5c1198",
+    "field": "sugars",
+    "num": "1",
+    "text": null,
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "83ad657f-728e-42f4-a543-ef950c5c1198",
+    "field": "fat",
+    "num": "6.9",
+    "text": null,
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "83ad657f-728e-42f4-a543-ef950c5c1198",
+    "field": "saturatedFat",
+    "num": "1.2",
+    "text": null,
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "83ad657f-728e-42f4-a543-ef950c5c1198",
+    "field": "fibre",
+    "num": "10.6",
+    "text": null,
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "83ad657f-728e-42f4-a543-ef950c5c1198",
+    "field": "salt",
+    "num": "0.01",
+    "text": null,
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "83ad657f-728e-42f4-a543-ef950c5c1198",
+    "field": "unit",
+    "num": null,
+    "text": "g",
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "34689612-edfe-4acb-8f7a-881d9d981de6",
+    "field": "icon",
+    "num": null,
+    "text": "sun",
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "470725bf-5a90-4e60-a491-ff53ad9924f0",
+    "field": "tag:34689612-edfe-4acb-8f7a-881d9d981de6",
+    "num": null,
+    "text": null,
+    "bool": null,
+    "refItemId": "34689612-edfe-4acb-8f7a-881d9d981de6",
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "470725bf-5a90-4e60-a491-ff53ad9924f0",
+    "field": "caffeine",
+    "num": "40",
+    "text": null,
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "6142a43e-3df2-45a5-8cb5-89340ffe307a",
+    "field": "role",
+    "num": null,
+    "text": "breakfast",
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "45eeaef3-5870-4c1a-b0fb-b8ad5518cd5e",
+    "field": "position",
+    "num": "0",
+    "text": null,
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "6142a43e-3df2-45a5-8cb5-89340ffe307a",
+    "field": "rating:45eeaef3-5870-4c1a-b0fb-b8ad5518cd5e",
+    "num": "4",
+    "text": null,
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "eb24a179-8aad-4221-a18a-714928acf63e",
+    "field": "kind",
+    "num": null,
+    "text": "strength",
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "eb24a179-8aad-4221-a18a-714928acf63e",
+    "field": "pattern",
+    "num": null,
+    "text": "push_horizontal",
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "eb24a179-8aad-4221-a18a-714928acf63e",
+    "field": "unilateral",
+    "num": null,
+    "text": null,
+    "bool": false,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "eb24a179-8aad-4221-a18a-714928acf63e",
+    "field": "muscleGroups",
+    "num": null,
+    "text": "chest",
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "7fffcdfa-1200-4e1a-8074-6d0e12837edc",
+    "field": "position",
+    "num": "0",
+    "text": null,
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "7fffcdfa-1200-4e1a-8074-6d0e12837edc",
+    "field": "itemsSavedAt",
+    "num": null,
+    "text": "2026-10-01T10:00:00.000Z",
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "2ce40199-7182-4636-b99d-8507fdb0111b",
+    "field": "kind",
+    "num": null,
+    "text": "expense",
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "2ce40199-7182-4636-b99d-8507fdb0111b",
+    "field": "position",
+    "num": "0",
+    "text": null,
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "c818f132-c73e-4d12-803e-c86094f7e716",
+    "field": "key",
+    "num": null,
+    "text": "food",
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "c818f132-c73e-4d12-803e-c86094f7e716",
+    "field": "kind",
+    "num": null,
+    "text": "expense",
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "c818f132-c73e-4d12-803e-c86094f7e716",
+    "field": "position",
+    "num": "0",
+    "text": null,
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "b33d7895-d2ad-4f8e-9fd3-bb20bdb16832",
+    "field": "name",
+    "num": null,
+    "text": "Oats 500 g",
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "a3af2bc6-4c6e-570d-a841-b46e1103e13b",
+    "field": "size",
+    "num": "500",
+    "text": null,
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "a3af2bc6-4c6e-570d-a841-b46e1103e13b",
+    "field": "unit",
+    "num": null,
+    "text": "g",
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "a3af2bc6-4c6e-570d-a841-b46e1103e13b",
+    "field": "barcode",
+    "num": null,
+    "text": "4056489000000",
+    "bool": null,
+    "refItemId": null,
+    "unit": null,
+    "source": "v1",
+    "confidence": "1"
+   },
+   {
+    "itemId": "b84d6428-8ad4-47af-8f47-a717702e66d0",
+    "field": "advance",
+    "text": "occurrence"
+   },
+   {
+    "itemId": "b84d6428-8ad4-47af-8f47-a717702e66d0",
+    "field": "onSkip",
+    "text": "lose"
+   },
+   {
+    "itemId": "b84d6428-8ad4-47af-8f47-a717702e66d0",
+    "field": "start",
+    "text": "2026-10-01"
+   }
+  ],
+  "catalog_parts": [
+   {
+    "itemId": "6142a43e-3df2-45a5-8cb5-89340ffe307a",
+    "position": 0,
+    "partItemId": "470725bf-5a90-4e60-a491-ff53ad9924f0",
+    "quantity": "80",
+    "unit": "g",
+    "defaults": {}
+   },
+   {
+    "itemId": "7fffcdfa-1200-4e1a-8074-6d0e12837edc",
+    "position": 0,
+    "partItemId": "eb24a179-8aad-4221-a18a-714928acf63e",
+    "quantity": null,
+    "unit": null,
+    "defaults": {
+     "sets": 3,
+     "reps": 8,
+     "loadKg": "60.00",
+     "restS": 120
+    }
+   }
+  ],
+  "price_observations": [
+   {
+    "formatId": "fd6fb640-602e-5985-943c-6c3186993fa2",
+    "shop": "",
+    "day": "2026-10-17",
+    "cents": 199,
+    "packageQty": "500",
+    "unit": "g",
+    "source": "import"
+   }
+  ],
+  "receipts": [
+   {
+    "id": "100e40e2-b3f7-45e1-a337-a91d2e6b1bcb",
+    "day": "2026-10-08",
+    "shop": "Lidl",
+    "text": "OATS 3,98",
+    "deletedAt": null,
+    "createdAt": "2026-10-17T08:29:05.586Z"
+   }
+  ],
+  "entries": [
+   {
+    "id": "03d16a4d-4386-4fdd-8921-ce4cf3596ac2",
+    "kind": "meal",
+    "day": "2026-10-10",
+    "status": "planned",
+    "startAt": null,
+    "endAt": null,
+    "parentId": null,
+    "itemId": null,
+    "source": "import",
+    "confidence": "0.60",
+    "note": "",
+    "deletedAt": null,
+    "createdAt": "2026-10-17T08:29:05.555Z"
+   },
+   {
+    "id": "8735d0b0-1bc3-4f2d-a7af-7b27cd755b8e",
+    "kind": "meal",
+    "day": "2026-10-10",
+    "status": "done",
+    "startAt": "2026-10-10T07:30:00.000Z",
+    "endAt": null,
+    "parentId": null,
+    "itemId": "6142a43e-3df2-45a5-8cb5-89340ffe307a",
+    "source": "import",
+    "confidence": "1",
+    "note": "",
+    "deletedAt": null,
+    "createdAt": "2026-10-17T08:29:05.552Z"
+   },
+   {
+    "id": "9ed61da2-b344-4396-9273-fcfea15c5942",
+    "kind": "batch",
+    "day": "2026-10-10",
+    "status": "done",
+    "startAt": "2026-10-10T08:00:00.000Z",
+    "endAt": null,
+    "parentId": null,
+    "itemId": "6142a43e-3df2-45a5-8cb5-89340ffe307a",
+    "source": "import",
+    "confidence": "1",
+    "note": "",
+    "deletedAt": null,
+    "createdAt": "2026-10-17T08:29:05.550Z"
+   },
+   {
+    "id": "81f9217f-208f-420c-8471-253b390cc262",
+    "kind": "weigh_in",
+    "day": "2026-10-10",
+    "status": "done",
+    "startAt": "2026-10-10T06:30:00.000Z",
+    "endAt": null,
+    "parentId": null,
+    "itemId": null,
+    "source": "import",
+    "confidence": "1",
+    "note": "",
+    "deletedAt": null,
+    "createdAt": "2026-10-17T08:29:05.576Z"
+   },
+   {
+    "id": "aadf5197-f640-5f62-a824-583c39228ddd",
+    "kind": "steps",
+    "day": "2026-10-10",
+    "status": "done",
+    "startAt": null,
+    "endAt": null,
+    "parentId": null,
+    "itemId": null,
+    "source": "import",
+    "confidence": "1",
+    "note": "",
+    "deletedAt": null
+   },
+   {
+    "id": "9fd45ae7-80c4-535b-8525-d1b70db63950",
+    "kind": "sleep",
+    "day": "2026-10-10",
+    "status": "done",
+    "startAt": "2026-10-09T22:30:00.000Z",
+    "endAt": "2026-10-10T06:15:00.000Z",
+    "parentId": null,
+    "itemId": null,
+    "source": "import",
+    "confidence": "1",
+    "note": "",
+    "deletedAt": null,
+    "createdAt": "2026-10-17T08:29:05.578Z"
+   },
+   {
+    "id": "0ab5fb52-2a8f-506f-998b-d16cc9deb887",
+    "kind": "checkin",
+    "day": "2026-10-10",
+    "status": "done",
+    "startAt": null,
+    "endAt": null,
+    "parentId": null,
+    "itemId": null,
+    "source": "import",
+    "confidence": "1",
+    "note": "",
+    "deletedAt": null
+   },
+   {
+    "id": "b261afa1-b3f2-5533-b70d-9572c30a3ba9",
+    "kind": "journal",
+    "day": "2026-10-10",
+    "status": "done",
+    "startAt": null,
+    "endAt": null,
+    "parentId": null,
+    "itemId": null,
+    "source": "import",
+    "confidence": "1",
+    "note": "ok",
+    "deletedAt": null
+   },
+   {
+    "id": "ef0a1dbe-7213-41fb-bd61-4b89f8ea3e71",
+    "kind": "session",
+    "day": "2026-10-10",
+    "status": "done",
+    "startAt": "2026-10-10T16:00:00.000Z",
+    "endAt": "2026-10-10T17:00:00.000Z",
+    "parentId": null,
+    "itemId": "7fffcdfa-1200-4e1a-8074-6d0e12837edc",
+    "source": "import",
+    "confidence": "1",
+    "note": "",
+    "deletedAt": null,
+    "createdAt": "2026-10-17T08:29:05.567Z"
+   },
+   {
+    "id": "7338e65b-7711-4475-b762-5dc18d884f4f",
+    "kind": "session_exercise",
+    "day": "2026-10-10",
+    "status": "done",
+    "startAt": null,
+    "endAt": null,
+    "parentId": "ef0a1dbe-7213-41fb-bd61-4b89f8ea3e71",
+    "itemId": "eb24a179-8aad-4221-a18a-714928acf63e",
+    "source": "import",
+    "confidence": "1",
+    "note": "",
+    "deletedAt": null
+   },
+   {
+    "id": "17002e8e-5b51-4789-bbff-d58d926394d9",
+    "kind": "purchase",
+    "day": "2026-10-08",
+    "status": "done",
+    "startAt": null,
+    "endAt": null,
+    "parentId": null,
+    "itemId": "a3af2bc6-4c6e-570d-a841-b46e1103e13b",
+    "source": "import",
+    "confidence": "1",
+    "note": "",
+    "deletedAt": null,
+    "createdAt": "2026-10-17T08:29:05.580Z"
+   },
+   {
+    "id": "74f2dc40-0bd7-4bc5-8573-4b5ebd9d93e0",
+    "kind": "stock_count",
+    "day": "2026-10-09",
+    "status": "done",
+    "startAt": "2026-10-09T10:00:00.000Z",
+    "endAt": null,
+    "parentId": null,
+    "itemId": "a3af2bc6-4c6e-570d-a841-b46e1103e13b",
+    "source": "import",
+    "confidence": "1",
+    "note": "",
+    "deletedAt": null,
+    "createdAt": "2026-10-17T08:29:05.581Z"
+   },
+   {
+    "id": "08c71f65-c5e6-4874-aae6-6f557a7faa4b",
+    "kind": "movement",
+    "day": "2026-10-08",
+    "status": "done",
+    "startAt": null,
+    "endAt": null,
+    "parentId": null,
+    "itemId": null,
+    "source": "import",
+    "confidence": "1",
+    "note": "",
+    "deletedAt": null,
+    "createdAt": "2026-10-17T08:29:05.587Z"
+   }
+  ],
+  "entry_values": [
+   {
+    "entryId": "03d16a4d-4386-4fdd-8921-ce4cf3596ac2",
+    "field": "servings",
+    "num": "1",
+    "text": null,
+    "bool": null,
+    "refItemId": null
+   },
+   {
+    "entryId": "03d16a4d-4386-4fdd-8921-ce4cf3596ac2",
+    "field": "label",
+    "num": null,
+    "text": "Snack",
+    "bool": null,
+    "refItemId": null
+   },
+   {
+    "entryId": "03d16a4d-4386-4fdd-8921-ce4cf3596ac2",
+    "field": "estimated",
+    "num": null,
+    "text": null,
+    "bool": true,
+    "refItemId": null
+   },
+   {
+    "entryId": "03d16a4d-4386-4fdd-8921-ce4cf3596ac2",
+    "field": "leftOut",
+    "num": null,
+    "text": null,
+    "bool": true,
+    "refItemId": null
+   },
+   {
+    "entryId": "8735d0b0-1bc3-4f2d-a7af-7b27cd755b8e",
+    "field": "role",
+    "num": null,
+    "text": "breakfast",
+    "bool": null,
+    "refItemId": null
+   },
+   {
+    "entryId": "8735d0b0-1bc3-4f2d-a7af-7b27cd755b8e",
+    "field": "servings",
+    "num": "1.5",
+    "text": null,
+    "bool": null,
+    "refItemId": null
+   },
+   {
+    "entryId": "8735d0b0-1bc3-4f2d-a7af-7b27cd755b8e",
+    "field": "label",
+    "num": null,
+    "text": "Porridge",
+    "bool": null,
+    "refItemId": null
+   },
+   {
+    "entryId": "8735d0b0-1bc3-4f2d-a7af-7b27cd755b8e",
+    "field": "estimated",
+    "num": null,
+    "text": null,
+    "bool": false,
+    "refItemId": null
+   },
+   {
+    "entryId": "9ed61da2-b344-4396-9273-fcfea15c5942",
+    "field": "portions",
+    "num": "4",
+    "text": null,
+    "bool": null,
+    "refItemId": null
+   },
+   {
+    "entryId": "9ed61da2-b344-4396-9273-fcfea15c5942",
+    "field": "label",
+    "num": null,
+    "text": "Porridge ×4",
+    "bool": null,
+    "refItemId": null
+   },
+   {
+    "entryId": "81f9217f-208f-420c-8471-253b390cc262",
+    "field": "weightKg",
+    "num": "76.4",
+    "text": null,
+    "bool": null,
+    "refItemId": null
+   },
+   {
+    "entryId": "81f9217f-208f-420c-8471-253b390cc262",
+    "field": "waistCm",
+    "num": "82",
+    "text": null,
+    "bool": null,
+    "refItemId": null
+   },
+   {
+    "entryId": "81f9217f-208f-420c-8471-253b390cc262",
+    "field": "fasted",
+    "num": null,
+    "text": null,
+    "bool": true,
+    "refItemId": null
+   },
+   {
+    "entryId": "aadf5197-f640-5f62-a824-583c39228ddd",
+    "field": "steps",
+    "num": "9000",
+    "text": null,
+    "bool": null,
+    "refItemId": null
+   },
+   {
+    "entryId": "aadf5197-f640-5f62-a824-583c39228ddd",
+    "field": "level",
+    "num": null,
+    "text": "mixed",
+    "bool": null,
+    "refItemId": null
+   },
+   {
+    "entryId": "9fd45ae7-80c4-535b-8525-d1b70db63950",
+    "field": "quality",
+    "num": "4",
+    "text": null,
+    "bool": null,
+    "refItemId": null
+   },
+   {
+    "entryId": "0ab5fb52-2a8f-506f-998b-d16cc9deb887",
+    "field": "mood",
+    "num": "4",
+    "text": null,
+    "bool": null,
+    "refItemId": null
+   },
+   {
+    "entryId": "0ab5fb52-2a8f-506f-998b-d16cc9deb887",
+    "field": "energy",
+    "num": "3",
+    "text": null,
+    "bool": null,
+    "refItemId": null
+   },
+   {
+    "entryId": "0ab5fb52-2a8f-506f-998b-d16cc9deb887",
+    "field": "stress",
+    "num": "2",
+    "text": null,
+    "bool": null,
+    "refItemId": null
+   },
+   {
+    "entryId": "ef0a1dbe-7213-41fb-bd61-4b89f8ea3e71",
+    "field": "durationMin",
+    "num": "60",
+    "text": null,
+    "bool": null,
+    "refItemId": null
+   },
+   {
+    "entryId": "ef0a1dbe-7213-41fb-bd61-4b89f8ea3e71",
+    "field": "label",
+    "num": null,
+    "text": "Push",
+    "bool": null,
+    "refItemId": null
+   },
+   {
+    "entryId": "7338e65b-7711-4475-b762-5dc18d884f4f",
+    "field": "position",
+    "num": "0",
+    "text": null,
+    "bool": null,
+    "refItemId": null
+   },
+   {
+    "entryId": "7338e65b-7711-4475-b762-5dc18d884f4f",
+    "field": "restS",
+    "num": "120",
+    "text": null,
+    "bool": null,
+    "refItemId": null
+   },
+   {
+    "entryId": "17002e8e-5b51-4789-bbff-d58d926394d9",
+    "field": "packages",
+    "num": "2",
+    "text": null,
+    "bool": null,
+    "refItemId": null
+   },
+   {
+    "entryId": "17002e8e-5b51-4789-bbff-d58d926394d9",
+    "field": "priceCents",
+    "num": "398",
+    "text": null,
+    "bool": null,
+    "refItemId": null
+   },
+   {
+    "entryId": "74f2dc40-0bd7-4bc5-8573-4b5ebd9d93e0",
+    "field": "quantity",
+    "num": "700",
+    "text": null,
+    "bool": null,
+    "refItemId": null
+   },
+   {
+    "entryId": "08c71f65-c5e6-4874-aae6-6f557a7faa4b",
+    "field": "tags",
+    "num": null,
+    "text": "weekly",
+    "bool": null,
+    "refItemId": null
+   }
+  ],
+  "entry_lines": [
+   {
+    "id": "db7781ab-d3f4-451f-838e-d3c918a5a593",
+    "entryId": "8735d0b0-1bc3-4f2d-a7af-7b27cd755b8e",
+    "position": 0,
+    "itemId": "470725bf-5a90-4e60-a491-ff53ad9924f0",
+    "productId": null,
+    "formatId": null,
+    "name": "Oats",
+    "quantity": "80",
+    "unit": "g"
+   },
+   {
+    "id": "2e6c688f-fc6e-469e-95e8-dd09b8590103",
+    "entryId": "9ed61da2-b344-4396-9273-fcfea15c5942",
+    "position": 0,
+    "itemId": "470725bf-5a90-4e60-a491-ff53ad9924f0",
+    "productId": null,
+    "formatId": null,
+    "name": "Oats",
+    "quantity": "320",
+    "unit": "g"
+   }
+  ],
+  "entry_line_values": [
+   {
+    "lineId": "db7781ab-d3f4-451f-838e-d3c918a5a593",
+    "field": "kcal",
+    "num": "389"
+   },
+   {
+    "lineId": "db7781ab-d3f4-451f-838e-d3c918a5a593",
+    "field": "protein",
+    "num": "16.9"
+   },
+   {
+    "lineId": "db7781ab-d3f4-451f-838e-d3c918a5a593",
+    "field": "carbs",
+    "num": "66.3"
+   },
+   {
+    "lineId": "db7781ab-d3f4-451f-838e-d3c918a5a593",
+    "field": "sugars",
+    "num": "1"
+   },
+   {
+    "lineId": "db7781ab-d3f4-451f-838e-d3c918a5a593",
+    "field": "fat",
+    "num": "6.9"
+   },
+   {
+    "lineId": "db7781ab-d3f4-451f-838e-d3c918a5a593",
+    "field": "saturatedFat",
+    "num": "1.2"
+   },
+   {
+    "lineId": "db7781ab-d3f4-451f-838e-d3c918a5a593",
+    "field": "fibre",
+    "num": "10.6"
+   },
+   {
+    "lineId": "db7781ab-d3f4-451f-838e-d3c918a5a593",
+    "field": "salt",
+    "num": "0.01"
+   },
+   {
+    "lineId": "2e6c688f-fc6e-469e-95e8-dd09b8590103",
+    "field": "kcal",
+    "num": "389"
+   },
+   {
+    "lineId": "2e6c688f-fc6e-469e-95e8-dd09b8590103",
+    "field": "protein",
+    "num": "16.9"
+   },
+   {
+    "lineId": "2e6c688f-fc6e-469e-95e8-dd09b8590103",
+    "field": "carbs",
+    "num": "66.3"
+   },
+   {
+    "lineId": "2e6c688f-fc6e-469e-95e8-dd09b8590103",
+    "field": "sugars",
+    "num": "1"
+   },
+   {
+    "lineId": "2e6c688f-fc6e-469e-95e8-dd09b8590103",
+    "field": "fat",
+    "num": "6.9"
+   },
+   {
+    "lineId": "2e6c688f-fc6e-469e-95e8-dd09b8590103",
+    "field": "saturatedFat",
+    "num": "1.2"
+   },
+   {
+    "lineId": "2e6c688f-fc6e-469e-95e8-dd09b8590103",
+    "field": "fibre",
+    "num": "10.6"
+   },
+   {
+    "lineId": "2e6c688f-fc6e-469e-95e8-dd09b8590103",
+    "field": "salt",
+    "num": "0.01"
+   }
+  ],
+  "entry_links": [
+   {
+    "fromId": "8735d0b0-1bc3-4f2d-a7af-7b27cd755b8e",
+    "toId": "9ed61da2-b344-4396-9273-fcfea15c5942",
+    "relation": "related"
+   }
+  ],
+  "training_sets": [
+   {
+    "id": "22d721eb-3d2d-4602-a5c5-8ec17bc10e0d",
+    "entryId": "7338e65b-7711-4475-b762-5dc18d884f4f",
+    "position": 0,
+    "reps": 8,
+    "loadKg": "60",
+    "loadEntry": "total",
+    "rir": 2,
+    "durationS": null,
+    "distanceM": null,
+    "speedKmh": null,
+    "inclinePct": null,
+    "loadText": null,
+    "loadApprox": false,
+    "warmup": false,
+    "startedAt": "2026-10-10T16:05:00.000Z",
+    "endedAt": "2026-10-10T16:06:00.000Z",
+    "done": true
+   }
+  ],
+  "money_movements": [
+   {
+    "entryId": "08c71f65-c5e6-4874-aae6-6f557a7faa4b",
+    "accountId": null,
+    "amountCents": -398,
+    "categoryId": "2ce40199-7182-4636-b99d-8507fdb0111b",
+    "shop": "",
+    "method": "card",
+    "receiptId": "100e40e2-b3f7-45e1-a337-a91d2e6b1bcb"
+   }
+  ],
+  "money_lines": [
+   {
+    "id": "ebdad011-ef95-4937-8178-4ffe0c59ff7d",
+    "movementId": "08c71f65-c5e6-4874-aae6-6f557a7faa4b",
+    "position": 0,
+    "description": "OATS",
+    "quantity": "2",
+    "amountCents": 398,
+    "productId": "a3af2bc6-4c6e-570d-a841-b46e1103e13b",
+    "purchaseEntryId": "17002e8e-5b51-4789-bbff-d58d926394d9"
+   }
+  ],
+  "receipt_aliases": [
+   {
+    "id": "427ab406-ecae-4dff-bc7c-4753840b0aff",
+    "key": "oats",
+    "productId": "a3af2bc6-4c6e-570d-a841-b46e1103e13b",
+    "createdAt": "2026-10-17T08:29:05.589Z"
+   }
+  ],
+  "cycle_steps": [
+   {
+    "id": "22460726-335e-41d3-88ee-70797e07c2fa",
+    "cycleId": "b84d6428-8ad4-47af-8f47-a717702e66d0",
+    "position": 1,
+    "label": "Bench only"
+   },
+   {
+    "id": "491203af-9e2e-4d71-8207-e0472ef2b40e",
+    "cycleId": "b84d6428-8ad4-47af-8f47-a717702e66d0",
+    "position": 0,
+    "label": "Push"
+   }
+  ],
+  "cycle_step_items": [
+   {
+    "stepId": "22460726-335e-41d3-88ee-70797e07c2fa",
+    "position": 0,
+    "itemId": "eb24a179-8aad-4221-a18a-714928acf63e"
+   },
+   {
+    "stepId": "491203af-9e2e-4d71-8207-e0472ef2b40e",
+    "position": 0,
+    "itemId": "7fffcdfa-1200-4e1a-8074-6d0e12837edc"
+   }
+  ],
+  "goals": [
+   {
+    "metric": {
+     "source": "weight",
+     "goalKind": "lose",
+     "ratePctWeek": "-0.50",
+     "kcalFloor": "standard",
+     "protein": "moderate",
+     "split": "balanced",
+     "checkInWeekday": 1,
+     "weeklyCheckIn": true
+    },
+    "target": "reach",
+    "value": "73",
+    "byDate": null,
+    "sinceDay": "2026-10-01"
+   }
+  ],
+  "decisions": [
+   {
+    "kind": "day_targets",
+    "day": "2026-10-10",
+    "key": "",
+    "payload": {
+     "profileId": "3f58f196-fd71-4608-8835-3d818d958088",
+     "profileName": "Gym day",
+     "kcal": "2600",
+     "deficitKcal": 0,
+     "proteinGPerKg": "1.8",
+     "fatGPerKg": "0.8"
+    }
+   },
+   {
+    "kind": "week_targets",
+    "day": "2026-10-06",
+    "key": "",
+    "payload": {
+     "kcal": "2400",
+     "protein": "160",
+     "carbs": "280",
+     "fat": "70",
+     "fibre": "35",
+     "expenditureKcal": null,
+     "factor": null,
+     "trendKg": null,
+     "shifts": [
+      {
+       "day": "2026-10-07",
+       "shiftKcal": 150
+      }
+     ]
+    }
+   },
+   {
+    "kind": "day_closed",
+    "day": "2026-10-10",
+    "key": "",
+    "payload": {
+     "state": "complete"
+    }
+   },
+   {
+    "kind": "cycle_skip",
+    "day": "2026-10-05",
+    "key": "b84d6428-8ad4-47af-8f47-a717702e66d0",
+    "payload": {}
+   },
+   {
+    "kind": "cycle_override",
+    "day": "2026-10-06",
+    "key": "b84d6428-8ad4-47af-8f47-a717702e66d0",
+    "payload": {
+     "position": 1
+    }
+   }
+  ]
+ },
+ "report": {
+  "from": {
+   "format": "lifeos-export",
+   "version": 21,
+   "exportedAt": "2026-10-17T10:00:00.000Z",
+   "refined": false
+  },
+  "counts": {
+   "settings": 1,
+   "kinds": 0,
+   "catalog_items": 14,
+   "catalog_values": 46,
+   "catalog_parts": 2,
+   "price_observations": 1,
+   "receipts": 1,
+   "entries": 13,
+   "entry_values": 27,
+   "entry_lines": 2,
+   "entry_line_values": 16,
+   "entry_links": 1,
+   "training_sets": 1,
+   "money_movements": 1,
+   "money_lines": 1,
+   "receipt_aliases": 1,
+   "cycle_steps": 2,
+   "cycle_step_items": 2,
+   "goals": 1,
+   "decisions": 5
+  },
+  "dropped": [
+   {
+    "table": "user_settings.targets",
+    "rows": 1,
+    "why": "targets come from goals (E5)"
+   },
+   {
+    "table": "user_settings.energyCorrection",
+    "rows": 1,
+    "why": "the factor is learnt (E4)"
+   },
+   {
+    "table": "user_settings.assistant",
+    "rows": 1,
+    "why": "the assistant is parked"
+   },
+   {
+    "table": "day_profiles, day_program_slots, day_programs",
+    "rows": 3,
+    "why": "the old Piano day models are gone (migration 0011, Q-25)"
+   },
+   {
+    "table": "energy_corrections",
+    "rows": 1,
+    "why": "E4 learns the factor from the whole history"
+   },
+   {
+    "table": "reminders",
+    "rows": 1,
+    "why": "the old Piano models are gone (migration 0011, Q-25)"
+   },
+   {
+    "table": "assistant_conversations, assistant_messages",
+    "rows": 2,
+    "why": "the assistant is parked: they stay in the v1 file"
+   }
+  ],
+  "estimates": 0,
+  "notes": [
+   "no refined layer: one food per ingredient, a v1 product for a priced one",
+   "meals are kind «meal»; a drink is not told apart yet",
+   "v1 programs become cycles; no day model's training block is bound to one yet"
+  ]
+ }
+}
