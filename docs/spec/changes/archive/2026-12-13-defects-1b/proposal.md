@@ -1,6 +1,6 @@
 # Change 2026-12-13-defects-1b — the open defects of today's pieces (the path's step 1b)
 
-**Status:** being built (the path's step 1b, his «yc» 13 Dec after step 1).
+**Status:** done 13 Dec (the path's step 1b, his «yc» 13 Dec after step 1).
 **Zoom:** Z4 (kit pieces and their presenters); no new look, no word, no pattern.
 **ORCA cells:** none.
 **Premises checked:** each item reproduced on the screen first (memory reproduce-defect-on-screen),
@@ -22,7 +22,7 @@ memories reproduce-defect-on-screen, page-overlay-portal, kit-css-change-checkli
 | W-173 (3) the card's «cos'è» rows | the same crawl: each piece of the card opened, each row inside tapped | 0 findings — closes |
 | W-153 (2) a voce on its way | the server held 8 s: the voce is on the rail 94 ms after the pick, its box the saved one's (same class, same markup, 0 pixels apart at the answer); then it opens (Q-277 (a)) (`1b/pending/`) | not reproduced — closes |
 | W-130 the toasts | **reproduced:** a pick's toast is a child of `main.k-page.has-bd`, whose rule gives every child `position: relative` — it scrolled with the page (712 → 1.075 px on a 649 px screen) and two toasts showed at once (`1b/toast/`) | **fixed:** kit `ToastSlot` |
-| W-149 (5) the price tile | built and live since #517 (Q-437 (a)); his word on its look never heard | his look |
+| W-149 (5) the price tile | built and live since #517 (Q-437 (a)); his word on its look never heard | his «yc» 13 Dec: stays — closes |
 
 ## Decided by Claude (cheap; undo = revert the commit)
 - **Every toast on `<body>`, in one slot, the newest only** (kit `ToastSlot`): the pattern the sheet,
