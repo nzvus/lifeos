@@ -14,7 +14,11 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
 
-*(nothing open, 13 Dec: Q-528…Q-533 answered, under «Done»)*
+Step 2, names and folders (change `2026-12-13-names-folders`, its proposal «The plan»):
+
+- **Q-534** *(the names stored in your data; rule 1: a migration; **Rests on:** `core/kinds/builtins.ts:42…125` and `catalog.ts:175…279` — the keys `"meal"`, `"session"`, `"food"`, `"product"`, `"recipe"`, `"routine"` are the values in `entries.kind` and `catalog_items.catalog` of your 2.101 voci and 631 cose (export `(5)`))* Step 2 renames the code's words to yours (voce, pasto, sessione…), but your data stores each type by an English key. (a) **recommended:** the code is renamed now; the stored keys are renamed in step 8's one migration (already needing your «migrate»); until then one map file links each Italian name to its stored key, and a check fails on a key not in it · (b) nothing renamed now; code and stored keys both in step 8 (the new code of steps 3–7 is then written in the old words) · (c) the stored keys stay English for ever; only the code is renamed. Answer «Q-534 a/b/c».
+- **Q-535** *(the word for «a thing you reuse»; rule 1: a new word; **Rests on:** product.md §3 — «the type's own name: ingrediente, marca, …», Not «oggetto, item»; the space is «le cose»; the code says `catalog` 1.980 times, its table `catalog_items`)* The code needs one word for all the things you reuse (ingredienti, marche, pasti salvati, schede…). (a) **recommended:** **cosa · cose**, your «le cose» (the Elenco's space) — `cose/`, `leggiCose` would read `readCose`: the programming verb stays English · (b) keep `catalog` as a programming word. Answer «Q-535 a/b».
+- **Q-536** *(where Vercel builds; rule 1: a setting on a remote; **Rests on:** `vercel.json` (no root directory: Vercel builds the repository root); step 2's folders move the Next app to `shells/web`)* With the app in `shells/web`, Vercel must build from there. (a) **recommended:** you change one field — Vercel → project `lifeos` → Settings → Build → Root Directory → `shells/web` — on the day the PR is ready (Claude says when; a preview first on a `*-preview` branch) · (b) the Next app stays at the repository root until step 6 makes `packages/app`; only `core` moves now. Answer «Q-536 a/b».
 
 ## Ready, in order
 
@@ -22,7 +26,7 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 
 | # | Macro session (zone) | Open here | In the path (rethink proposal «Phase 3, the backlog through the path») | Waits for |
 |---|---|---|---|---|
-| R | **Il progetto ripensato** | Q-528…Q-533 | phases 0–3 done; stop C | his answers |
+| R | **Il progetto ripensato** | Q-534…Q-536 | steps 0, 1, 1b done; step 2 planned (`2026-12-13-names-folders`) | his answers |
 | 1 | **Cibi: i dati** | W-176 · W-149 · W-151 · W-179 | his data's lane; the price tile in step 1b; the rest step 9 | his lists (Waiting for you) |
 | 3 | **Cibi: gli stati** | W-167 · W-166 · W-141 · W-72 | a study before step 8 (the start as a set, his own stati), its look in step 9 | — |
 | 4 | **L'aggiunta e le collezioni** | W-119 · W-153 · W-159 | step 1b (a voce on its way); the variants' study before step 8; the add on Oggi in step 7 | — |

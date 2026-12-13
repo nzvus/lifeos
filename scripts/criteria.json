@@ -673,6 +673,9 @@
     "PRD-53": "S13",
     "PRD-54": "S13",
     "PRD-55": "S13",
+    "Q-534": "S2",
+    "Q-535": "S2",
+    "Q-536": "S2",
     "REL-01": "S3",
     "REL-02": "S3",
     "REL-03": "S3",
@@ -876,8 +879,7 @@
     "W-56": "S8",
     "W-72": "before S8: the stati's study",
     "W-74": "S12",
-    "W-82": "dropped: «Proposed differently», money is «Not now»",
-    "W-196": "S8"
+    "W-82": "dropped: «Proposed differently», money is «Not now»"
   },
   "today": {
     "P1 files": 1562,
