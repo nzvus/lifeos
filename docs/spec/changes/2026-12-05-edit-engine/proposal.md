@@ -1009,3 +1009,34 @@ median of each): ≥ 30 g protein (ISSN's low end) and ≥ half the kcal from pr
 is a pasto, «MERLUZZO al sugo» (262 kcal, 38 g, 58 %) a snack, «Merluzzo al sugo con ceci e carote» (340, 42 g, 49 %) just a
 pasto. So on his 10 Dec the 21:34 Porridge reads G (in band), not H. The snack's band is bed − 60 → bed (ISSN «≈ 30 min», a
 reading of it, stima). Undo: `git revert` of this commit and of the build's; the clock keeps only his usual (Q-503 (c)).
+
+## Step 4c, round 1: «the advised» on the clock (13 Dec; `LIFEOS/review/2026-12-13/advised/`: `probe.mjs`, `advised.js`, `looks.css`, `draw.mjs`, `sheet.py`, `sheet-360.png`, `sheet-320.png`, `index.html`)
+
+Open step (a look: a new layer on the clock; his «yc», bare, 13 Dec, read as the order's next step up to this stop).
+**Reading list:** this proposal's clock rounds 1–3 and «Step 4c» (its critic pass (2): «the strength drawn as the band's shade is a
+new mark … the clock's next round»); kit `ClockPicker` (`.k-clock-sky`, `.k-clock-ticks`, `.k-clock-mark`), kit.css the clock, `.k-tb
+.band` and `.k-tb .plan` (the bullet's zones and its planned hatch), `.k-shape.planned` (a previsto's hatch), `Fascia` (PAT-52, a
+ruler under its bar); `advised.test.ts` (the spans on his 10 Dec); rules 03, 10; memories options-as-css-over-real-markup,
+no-hue-fallback. **Lines it rests on:** his round 3 «perché l'hai fatto verde?… prendere gli stili generali dell'app… più sottile»;
+Q-503 (a) «the weak ones said "stima"»; «The band behind the clock is two layers on the same ruler: his usual … and the advised».
+**Drawn** (CSS over the built clock, his 10 Dec on the local copy; the spans of `advised.test.ts`; where two overlap a sure rule wins
+over a stima; no hue, the kit's ink): A «La fascia» — a 4 px strip on the bars' foot, PAT-52's ruler under a bar: solid where the
+rule is sure, the k-tb plan's hatch where it is a stima · B «Il fondo» — the ruler's ground washed over the advised hours behind the
+bars (the k-tb band's wash), a stima hatched as a previsto · C «L'ombra» — the hours outside veiled, a stima half veiled. Places:
+the Porridge 09:45 (D 06:30–07:35 stima, E 08:33–10:33 sure, G 06:30–22:43 stima), a coffee 06:51 (F 06:30–15:43), the sonno's wake
+06:30 (B 07:43–09:43: he woke before the band, 6 h 30 asleep). **Measured:** the clock 110 px in every look and place, 360 and 320
+(no look adds height; A moves the bars up 5 px).
+**Critic pass:** (1) fixed: C's veil covered the time tile — the time and its line go over it; (2) fixed: A's sure part read as the
+hatch — 4 px, the sure part darker; (3) B and C draw on the bars' own place, so his usual and the advised share one channel (rule
+03); A gives each its own; (4) named: G (a pasto until bed − 2 h) hatches most of the day in every look — Q-503 (a)'s price, little
+said; (5) named: in A the line's dot sits on the strip, so the span under the time is hidden where it matters most (09:45 in E) —
+at the build the dot goes to the bars' foot above it; (6) named: whether the time is in or out of the band is said only by the
+drawing, no word (rule 03); (7) `round-lib`'s two findings («gaps 8/12/16 px in k-section», «empty band 24 px») are the open clock's
+own, the same on today's clock — not this round's. **Not drawn:** the sonno's bed (A, a stima ± 30 min on his usual bed: it repeats
+his usual bars, rule 03 — at the build none drawn where the rule's anchor is his usual itself), water, the weigh-in, a sessione.
+
+- **Q-505** *(the advised hours' look on the clock; Rests on: the three places on his 10 Dec, `sheet-360.png`, `sheet-320.png`, the
+  clock 110 px in each, kit.css `.k-tb .band`, `.k-tb .plan`, `Fascia` opened 13 Dec)* How is «the advised» drawn on the clock?
+  **(A) recommended:** a thin strip under the bars, solid where the science is sure, hatched where it is a stima — your usual stays
+  the bars, the advised the strip, one place each · **(B)** the ruler's ground lit behind the bars over the advised hours · **(C)**
+  the hours outside the advised darkened. Answer «Q-505 A/B/C».

@@ -25,7 +25,8 @@
    Drawn 13 Dec (proposal «Step 4c»): his export per type, the science (`reports/Best hours per daily thing.md`), the model as MOD-60 relations with an anchor, drawn on his 10 Dec (`hours/model/model-10dec.png`) — Q-503, Q-504 due.
    Places: (a) every voce's clock with a band (the rail, a sonno's ends; Profilo's day start: none); (b) the proposal's critic pass; (c) nothing leaves his screen.
    Answered 13 Dec: Q-503 (a), Q-504 (a), his «yc». Slice 31 built 13 Dec: the rules A–J in the registry (`core/kinds/advised.ts`, kind `advised`), `advisedSpans` (`core/engines/time/advised.ts`), the snack's line (`core/food/snack.ts`); `BED_TAPER_MIN` named once (`hydration.ts`). Test citing MOD-60, Q-503, Q-504: `advised.test.ts` (his 10 Dec, each rule's span). Places: (a) none on screen yet — the anchors' reader and the band's look are the next round; (b) the spans equal the drawing's (the coffee 15:43, the code's 9 h, not the drawing's 8,8); (c) nothing leaves his screen.
-   **Next:** the advised band's look on the clock (a round, his pick), then its reader (the day's night, sessione, his usual) in `voceBand`.
+   Round 1 drawn 13 Dec (proposal «Step 4c, round 1», `LIFEOS/review/2026-12-13/advised/`): A la fascia · B il fondo · C l'ombra, on his 10 Dec — Q-505 due, pick A.
+   **Next:** after Q-505, the look built with its reader (the day's night, sessione, his usual) in `voceBand`.
 7. [ ] Step 5: kit `Editable` and its editors, every place moved; `edit-baseline.json` to empty.
    Slice 1 built 5 Dec: `.k-editable` on `FactRow` (R3, R4, R6), baseline 3 → 2 a width.
    Places: (a) every `FactRow` tile with `edit` or `choose` (the pesata's nine, a cibo's facts, an esercizio's; one piece, so every caller); not moved: `MisuraCell`, `MacroRings`, `MicroSky`, `NutrientColumns`, `IngredientTable`, `VariantRow`, `Dock`, `Stepper`, `HoldHead` — each its slice; (b) —; (c) nothing leaves his screen.
