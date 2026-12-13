@@ -232,7 +232,7 @@ export function withMeans(out: Map<IsoDate, Present>): Map<IsoDate, Present> {
  * today, the minute now. The week strip reads their values; Andamento the
  * whole scores (the period's mean, its parts).
  */
-export function dayScores(p: {
+export type ScoresIn = {
   days: readonly Day[];
   present: ReadonlyMap<IsoDate, Present>;
   ctx: ScoreContext;
@@ -240,30 +240,52 @@ export function dayScores(p: {
   nowMinute: number | null;
   /** Every weigh-in, for each day's reference weight (else the context's). */
   weighings?: readonly { day: IsoDate; kg: number }[];
-}): Map<IsoDate, NonNullable<BoxEntry["score"]>> {
-  const out = new Map<IsoDate, NonNullable<BoxEntry["score"]>>();
+};
+type Scores = Map<IsoDate, NonNullable<BoxEntry["score"]>>;
+
+/** What one day's score reads (`dayScoreOn`): its own context, with its date and its now. */
+export function scoreInputs(d: Day, p: ScoresIn) {
+  const now = d.day === p.today ? p.nowMinute : null;
+  return {
+    d,
+    nutrients: p.present.get(d.day)?.nutrients ?? null,
+    c: { ...p.ctx, date: d.day, now } as ScoreContext,
+    weightKg: weightOn(p.weighings ?? p.ctx.weighings ?? [], d.day),
+  };
+}
+
+/** One day's score from `scoreInputs` alone; undefined when it has none. */
+export function dayScoreOn(x: ReturnType<typeof scoreInputs>) {
+  const items = [...x.d.timed, ...x.d.untimed];
+  const night = nightOf(items, x.c);
+  const s = dayScore({
+    day: x.d,
+    nutrients: x.nutrients,
+    night: night ? (sleepScore(night, items, x.c)?.value ?? null) : null,
+    now: x.c.now,
+    weightKg: x.weightKg,
+    ...(x.c.weights ? { weights: x.c.weights } : {}),
+  });
+  return s && s.value !== null ? s : undefined;
+}
+
+export function dayScores(p: ScoresIn): Scores {
+  const out: Scores = new Map();
   for (const d of p.days) {
     if (d.day > p.today) continue;
-    const items = [...d.timed, ...d.untimed];
-    const now = d.day === p.today ? p.nowMinute : null;
-    const c: ScoreContext = { ...p.ctx, date: d.day, now };
-    const night = nightOf(items, c);
-    const s = dayScore({
-      day: d,
-      nutrients: p.present.get(d.day)?.nutrients ?? null,
-      night: night ? (sleepScore(night, items, c)?.value ?? null) : null,
-      now,
-      weightKg: weightOn(p.weighings ?? p.ctx.weighings ?? [], d.day),
-      ...(p.ctx.weights ? { weights: p.ctx.weights } : {}),
-    });
-    if (s && s.value !== null) out.set(d.day, s);
+    const s = dayScoreOn(scoreInputs(d, p));
+    if (s) out.set(d.day, s);
   }
   return out;
 }
 
 /** The week strip's bars: each day's score value. */
-export function weekScores(p: Parameters<typeof dayScores>[0]): Record<IsoDate, number> {
-  return Object.fromEntries([...dayScores(p)].map(([d, s]) => [d, s.value!]));
+export function weekScores(
+  p: ScoresIn,
+  /** Already computed (Oggi gives the same to `weekBars`). */
+  scores: Scores = dayScores(p),
+): Record<IsoDate, number> {
+  return Object.fromEntries([...scores].map(([d, s]) => [d, s.value!]));
 }
 
 /** One day's bars in the week strip (the developer's pick, 2026-10-25). */
@@ -282,8 +304,10 @@ export type WeekBar = {
  * week strip already reads: the day scores' parts, the days' panels, their
  * sessions. A day with nothing gives no bars.
  */
-export function weekBars(p: Parameters<typeof dayScores>[0]): Record<IsoDate, WeekBar> {
-  const scores = dayScores(p);
+export function weekBars(
+  p: ScoresIn,
+  scores: Scores = dayScores(p),
+): Record<IsoDate, WeekBar> {
   const out: Record<IsoDate, WeekBar> = {};
   for (const d of p.days) {
     const s = scores.get(d.day);

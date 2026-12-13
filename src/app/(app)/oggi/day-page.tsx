@@ -74,7 +74,7 @@ import { skipStep } from "./[[...day]]/plan-actions";
 import { readExercises, readRoutines } from "@/core/training";
 import { readFoodChoices, readFoodEstimates } from "@/core/food/catalog";
 import { dayByMeal, foodIds, mealL0 } from "@/features/day/nutrients";
-import { keptWeek } from "@/features/day/week-kept";
+import { keptScores, keptWeek } from "@/features/day/week-kept";
 import { dayScore, weekBars, weekScores, weightOn } from "@/features/day/day-score";
 import {
   lineScores,
@@ -89,7 +89,7 @@ import {
   weighScore,
   type ScoreContext,
 } from "@/features/day/score";
-import { choiceIds, valueRefOf } from "@/features/day/value";
+import { choiceIds, valueInputs, valueRefOf } from "@/features/day/value";
 import { readPricedDay } from "@/features/day/priced";
 import { weekRhythm } from "@/features/day/rhythm";
 import { sessionGrown, type Grown } from "@/features/day/session-grown";
@@ -196,9 +196,9 @@ export async function DayPage({
   const ids = [...new Set([...days.flatMap(foodIds), ...choiceIds(choices)])];
   const kinds = await readFoodEstimates(db, owner, ids);
   // the two below read nothing and take no clock: kept by their inputs alone (DT-63, task 5b)
-  const refIn = { choices, kinds, targets, micros };
+  const refIn = { foods: valueInputs(choices), kinds, targets, micros };
   const valueRef = await kept(db, owner, "valueRef", refIn, async () =>
-    valueRefOf(choices, kinds, targets, micros),
+    valueRefOf(refIn.foods, kinds, targets, micros),
   );
   const items = [...day.timed, ...day.untimed];
   // The finished sessions' scores, as the gym gives them (TRAIN-36).
@@ -468,8 +468,10 @@ export async function DayPage({
     nowMinute: date === today ? nowMinute : dayMinute(now, today, clock),
     weighings: series,
   };
-  const scores = weekScores(weekInput);
-  const bars = weekBars(weekInput);
+  // each day's score once for the strip's numbers and bars, kept by its inputs (task 5d)
+  const dayVoti = await keptScores(db, owner, weekInput);
+  const scores = weekScores(weekInput, dayVoti);
+  const bars = weekBars(weekInput, dayVoti);
   // Water is one box in the timeline (WaterRow): its drinks are not rows of their own. A
   // previsto acqua is not drunk yet: a row as every previsto voce (Q-440 (a): before, one
   // picked later today or on a day to come was saved and drawn nowhere).

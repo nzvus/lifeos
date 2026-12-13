@@ -79,12 +79,18 @@ async function dayBrandsOf(
   const packs =
     marche.length > 0 ? await readPacks(db, owner, date) : new Map<string, Pack[]>();
   const brands: Record<string, { marche: Marca[]; stati?: Stati }> = {};
-  // each cibo's stati (change 2026-12-04-stato §3b): one builder, the Elenco's cibo box too
-  for (const c of choices) {
-    if (c.productId || !onDay.has(c.key)) continue;
-    const stati = ciboStati(c, j);
-    if (stati) brands[c.key] = { marche: [], stati };
-  }
+  // each cibo's stati (change 2026-12-04-stato §3b): one builder, the Elenco's cibo box too;
+  // each kept by its cibo and the judge (DT-63, task 5d): a riga's grams moved computes its
+  // cibo's alone
+  const own = choices.filter((c) => !c.productId && onDay.has(c.key));
+  const stati = await Promise.all(
+    own.map((c) =>
+      kept(db, owner, "ciboStati", { c, j }, async () => ciboStati(c, j), 64),
+    ),
+  );
+  own.forEach((c, i) => {
+    if (stati[i]) brands[c.key] = { marche: [], stati: stati[i] };
+  });
   for (const c of marche) {
     (brands[c.foodId!] ??= { marche: [] }).marche.push({
       id: c.productId!,
