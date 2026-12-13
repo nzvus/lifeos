@@ -5,7 +5,7 @@ Why: his 15 Nov note (`RULES_LOG.md`, inbox W-04): the same thing is built again
 file counts it. A row here is a fact about the code, not a decision; the target is in the spec.
 
 ## 0. Totals
-- routes: **36** · screen components outside the kit: **113** · kit pieces: **115**
+- routes: **36** · screen components outside the kit: **114** · kit pieces: **115**
 - components that take input (a form, a field): **30**
 - components where a quantity, a time or a date is typed: **15**
 - components with a control made by hand (`<input>`, `<select>`, `<textarea>`, `<form>`): **17**

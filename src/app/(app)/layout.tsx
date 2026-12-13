@@ -7,6 +7,7 @@ import { RollText, SidewaysWheel } from "@lifeos/kit";
 import { AppWords } from "@/features/shell/AppWords";
 import { AppNav } from "@/features/shell/AppNav";
 import { AppGo } from "@/features/shell/AppGo";
+import { AppTimer } from "@/features/shell/AppTimer";
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
@@ -24,6 +25,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       <AppGo>
         <Suspense fallback={null}>
           <AppNav />
+          {/* the waits on this phone, timed and sent as the page hides (DT-64) */}
+          <AppTimer />
         </Suspense>
       </AppGo>
     </div>
