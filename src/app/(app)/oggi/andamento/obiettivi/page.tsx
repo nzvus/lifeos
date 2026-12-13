@@ -11,6 +11,7 @@ import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
 import { getDb } from "@/app/_server/runtime";
 import { readDayTargets } from "@/core/day";
+import { weekCostsReader } from "@/core/energy";
 import { targetWords } from "@/features/day/nutrients";
 import { addDays, logicalDay } from "@/core/engines/time";
 import {
@@ -89,7 +90,7 @@ export default async function GoalsPage() {
       goals.map(async (g) => ({ g, p: await progressOf(db, owner, g, today) })),
     ),
     // What today asks: the weight goal's «da qui», and where the day's targets come from.
-    readDayTargets(db, owner, today),
+    readDayTargets(db, owner, today, weekCostsReader(db, owner, today)),
   ]);
   // A goal on a measure nothing he is offered logs is not listed (Q-85 (a); product.md §4
   // «goals with no data»): nothing counts it, or the kind that would is put away. Its row stays.

@@ -227,7 +227,7 @@ async function readMeals(
   });
 }
 
-async function readSessions(
+export async function readSessions(
   db: Db,
   owner: Owner,
   from: IsoDate,

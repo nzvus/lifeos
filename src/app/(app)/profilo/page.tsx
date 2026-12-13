@@ -14,6 +14,7 @@ import { getDb } from "@/app/_server/runtime";
 import { readSettingsCounts } from "@/core/account/counts";
 import { readSettings } from "@/core/account/settings";
 import { readDayTargets } from "@/core/day";
+import { weekCostsReader } from "@/core/energy";
 import { logicalDay } from "@/core/engines/time";
 import { RackForm, SettingsForm, UseRuleForm } from "@/features/account/SettingsForm";
 import { SignOut } from "@/features/account/SignOut";
@@ -76,7 +77,7 @@ export default async function SettingsPage({
   const clock = { timeZone: s.timeZone, boundaryMin: s.boundaryMin };
   const [counts, targets, place, { timing, use, rack }, asleep] = await Promise.all([
     readSettingsCounts(db, owner, new Date()),
-    readDayTargets(db, owner, today),
+    readDayTargets(db, owner, today, weekCostsReader(db, owner, today)),
     readPlace(db, owner),
     ownerClock(),
     // the day's start clock: the hours of his nights (Q-493 C3)

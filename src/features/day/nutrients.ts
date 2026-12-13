@@ -209,10 +209,20 @@ export function targetWords(t: FoodTargets | null): string {
     F.approx(b.expenditureKcal, "kcal") +
     (b.sigmaKcal ? " ± " + F.num(b.sigmaKcal, "") : "") +
     why +
+    shareWords(t.kcal, b.weekKcal) +
     (b.floored ? " · non sotto il metabolismo basale" : "") +
     " · dal " +
     F.date(t.since)
   );
+}
+
+/** BD-31: the day's share of its week, so the words add up to the number shown. */
+function shareWords(kcal: number, week: number | undefined): string {
+  if (week === undefined || kcal === week) return "";
+  const d = kcal - week;
+  return d > 0
+    ? " + " + F.num(d, "kcal") + ": sessione in questo giorno"
+    : " − " + F.num(-d, "kcal") + ": vanno ai giorni con sessione";
 }
 
 /**
