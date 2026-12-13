@@ -1,6 +1,6 @@
 # ADR-0070: One app holds his data on the device, in the browser and on the phone; one route syncs it
 
-**Status:** proposed (change `2026-12-13-rethink`, phase 3; accepted at stop C with his word on Q-533)
+**Status:** accepted (the user, 13 Dec: «yc» on Q-533 (a); change `2026-12-13-rethink`, stop C)
 **Date:** 2026-12-13
 **Replaces, when accepted:** ADR-0019 (an installed web app, online first), ADR-0066 (a page sends
 only the pieces the phone lacks), ADR-0069's «the web stays drawn by the server» (its option A for

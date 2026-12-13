@@ -35,7 +35,7 @@ ledger ID, a phase 1 answer (`n06`, `c11`, `x03`: `audit-2026-11/needs.md`) or a
 | PRD-13 | Decisions first: daily tasks in less than one screen | P4 |
 | PRD-14 | One primary action per screen; one form per verb | P5 |
 | PRD-15 | Lists and search from the kit | P6 |
-| PRD-16 | One map: two spaces — **il tempo** (one timeline; its window and position are actions) and **le cose** (the catalog) — and the bar's five places by action as their presets; the area is a filter | P7, ADR-0063, reframe §3 (his «yc per ora», 20 Nov) |
+| PRD-16 | One map (il tempo built as one page, day · week · month: Q-527 (a), 13 Dec): two spaces — **il tempo** (one timeline; its window and position are actions) and **le cose** (the catalog) — and the bar's five places by action as their presets; the area is a filter | P7, ADR-0063, reframe §3 (his «yc per ora», 20 Nov) |
 | PRD-17 | Visible responses in his words; 24 h times | P8 |
 | PRD-18 | System first: screens are composed from patterns, never drawn | P9, n12 |
 | PRD-19 | Everything one tap away, never everything in view; as many levels as the data has (drill), at most two in view at once | c01, n12, his §99 |
@@ -82,6 +82,9 @@ ledger ID, a phase 1 answer (`n06`, `c11`, `x03`: `audit-2026-11/needs.md`) or a
 | a cell of a box's grid (PAT-105) | **tile** | — | tasto, cella |
 | the two spaces | **il tempo** · **le cose** | — | — |
 | the five places | **Elenco · Piano · Oggi · Andamento · Obiettivi** | — | — |
+
+**13 Dec (W-192, Q-524 (a), MOD-68):** «ritmo», «giornata tipo», «ciclo» and «abitudine» leave the
+screens with step 8 of the rethink's path; «impegno» (an «attività» voce) joins then.
 
 **abitudine** = a ritmo whose object is a tracker («bere 2 l ogni giorno»): same structure,
 its own word because he recognises it (PROD-45). Words outside this table fail the glossary test.

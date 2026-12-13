@@ -160,13 +160,16 @@ E8, E9; `v2/schema.md`; `v2/migration.md`; `v2/dossiers/data-repair.md`; ADR-000
   free of Drizzle, all lint-enforced. [PLAT-06, ADR-0001, ADR-0002, ADR-0019, DATA-16, PROD-20]
   — Today: built. Decided 13 Dec, not built: a local app beside the web one, the data on the
   phone (ADR-0069, Q-517 (a); W-187) — this line is rewritten when its two trials pass.
-  Proposed 13 Dec (change `2026-12-13-rethink`, Q-533): ADR-0070 replaces this line — his data
-  on each device he uses and on the server, the copy of record.
+  **Replaced 13 Dec by ADR-0070** (Q-533 (a)): his data lives on each device he uses — PGlite on
+  OPFS in a worker, the browser and the phone — and on the server, the copy of record dumped daily;
+  every verb writes locally and its command reaches the server by one sync route. Not built: step 6
+  of the rethink's path; until then the lines above describe the code.
 - **DT-61** No literal values outside tokens (PAT-80) and the string catalogue: UI strings move
   to one catalogue per area (`i18n/`), type by type in phase 4; the glossary test reads it
   (PAT-81; his pick 6 Nov «Catalogo unico»). [DATA-16, ADR-0002, audit ledger-A] — Today: not
   built (v2 strings inline).
-- **DT-62** A page sends the phone only what it lacks: a list the phone may already hold
+- **DT-62** *(Out at step 10 of the rethink's path, ADR-0070: nothing is sent at a tap; the text
+  below is the code until then.)* A page sends the phone only what it lacks: a list the phone may already hold
   travels as its mark and, only for the pieces the phone lacks, the pieces; a page load is
   always answered whole; what came stays in the page's memory, never on the device (DT-60), and
   a phone that lacks a piece loads the page again. [ADR-0066, his W-185 of 12 Dec, Q-497 (b)] —

@@ -17,4 +17,8 @@
 3b. [x] The backlog through the path (his 13 Dec, `/triage tutto`): every open item read whole; 17
    closed, 46 placed on a step; eight design changes to steps 3–6, 10 and step 1b of defects (proposal
    «Phase 3, the backlog through the path»; `LIFEOS/review/2026-12-13/sweep/`). Places: none.
-4. [ ] Stop C: his word.
+4. [x] Stop C: his word — «yc», 13 Dec: Q-528…Q-533 (a). ADR-0070 accepted (ADR-0019, ADR-0066
+   superseded, ADR-0069 amended); the decided rows merged into the spec, each marked with the step that
+   builds it (BD-31, PL-61, MOD-68, MOD-30…36 and the old PL-* marked out, PRD-16, PAT-03, PAT-24,
+   PAT-97, DT-60, DT-62, product.md §3); the ORCA cells of OBJ-30…32 and the code leave in step 8.
+   The change is archived; each step of the path opens its own change folder when it starts.

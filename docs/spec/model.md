@@ -132,6 +132,15 @@ assunzione is a pasto salvato logged with its dose (FD-64; the `intake_item` fla
   unchanged (Q-193 (a); `core/catalog/family.ts` `nearKin`, `core/food/kin.ts` `linkNear`).
 
 ## 4. Piano: blocks and cycles (replaces «Model»)
+**Out, 13 Dec** (his W-192, Q-524 (a); change `2026-12-13-rethink`, its step 8): MOD-30…MOD-36 are the
+old Piano — no ritmo, giornata tipo or ciclo object stays. They describe the code as it is until
+step 8 removes it; the model from then on is MOD-68.
+- **MOD-68** A coming day is made like Oggi and is free: only previsto voci are stored (MOD-15); the
+  app suggests — the next scheda of his Push/Pull, Legs when long overdue (PL-52), his usual
+  (MOD-51), a day he saved (MOD-14) — and judges the planned day before it happens; nothing is
+  placed by itself and a planned day changes only when he changes it. An impegno is a voce of the
+  «attività» type, back from away (DT-52). [W-192, W-193, Q-524 (a), 13 Dec] — Today: not built
+  (step 8 of the rethink's path).
 - **MOD-30** A **ritmo** (stored as a `block`; the word «blocco» is off the screens) = what (a
   catalog object, a rotation of objects, or a type with defaults) + when (a time, «N min after
   <ritmo>», after wake / before bed) + how often (every day, weekdays, every N days, N times a

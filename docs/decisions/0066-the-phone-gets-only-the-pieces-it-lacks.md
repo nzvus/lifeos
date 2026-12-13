@@ -1,6 +1,6 @@
 # ADR-0066: A page sends the phone only the pieces it lacks, by their marks
 
-**Status:** accepted (the user, 13 Dec: «yc» on Q-497 (b))
+**Status:** superseded by ADR-0070 (13 Dec; its code leaves at step 10 of the rethink's path) — accepted 13 Dec («yc» on Q-497 (b))
 **Date:** 2026-12-13
 
 ## Context

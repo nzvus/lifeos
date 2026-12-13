@@ -12,6 +12,10 @@ tipo», week layouts, `extends`/rebase/«Scollega», merges of models, rules acr
 (`plan_rules`), layers, shares stored on blocks, targets on a model: back only as a `changes/`
 proposal after a month of the simple Piano in use (PRD §4).
 
+**Out, 13 Dec** (W-192, Q-524 (a), MOD-68): the ritmo, the ciclo and the giornata tipo — PL-01…03,
+PL-20…21, PL-30…33, PL-70…71 — leave with step 8 of the rethink's path; until then they describe the
+code. PL-10…13, PL-40…44, PL-50…52, PL-60…62 stay, for previsti and suggestions.
+
 ## 1. What a blocco holds
 - **PL-01** A blocco's *what* is one real object (a pasto or one of its variants, a scheda, an
   assunzione, a tragitto, a tracker) or a type with default values (a walk of 30 min), with a
@@ -143,8 +147,9 @@ proposal after a month of the simple Piano in use (PRD §4).
   delle kcal; post-workout protein vs 0.25–0.4 g/kg, FD). [c04, MOD-35, PLAN-34, plan.md §5.4] —
   Today: partial (shares are no longer stored or read, `features/day/slots.ts` gone; the food
   Composer's `slots` prop is unfed until a food blocco's real kcal judges its share).
-- **PL-61** The day's targets come from Obiettivi only (MOD-42): a planned session does not raise
-  them; the Piano shows the day's planned gap to them. «Rec»'s deficit 200 kcal, protein 2.2 g/kg,
+- **PL-61** The day's targets come from Obiettivi's week (MOD-42), split over the days by BD-31: a
+  planned session raises its day and lowers the others (Q-525 (a), 13 Dec; until step 1 is built
+  the code keeps the old rule, «a planned session does not raise them»); the Piano shows the day's planned gap to them. «Rec»'s deficit 200 kcal, protein 2.2 g/kg,
   fat 0.8 g/kg are copied unchanged into Obiettivi, then «Rec» is archived. [PROD-45, plan.md
   §9.5/9.6, BODY-02] — Today: built (three goals, `metric.source` foodDeficit · proteinPerKg ·
   fatPerKg, `core/goals/food.ts`, `core/day/targets.ts` `dynamicTargets`; «Rec»'s values copied by

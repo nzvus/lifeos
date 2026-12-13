@@ -2,6 +2,8 @@
 
 **Status:** accepted (his «Yc», 13 Dec, on Q-517 (a)); nothing is built on it before trials 1 and 2 pass on his phone
 **Date:** 2026-12-13
+**Amended by ADR-0070 (13 Dec):** the web is no longer drawn by the server — the same app holds his
+data in the browser too; option A stays for the phone.
 **Replaces, once the trials pass:** ADR-0019 (an installed web app, online first) and DT-60's «no user data cached on the device»; ADR-0031's tripwire (sleep from Health Connect) would open.
 
 ## Context
