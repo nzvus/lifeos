@@ -201,8 +201,8 @@
       "now": "369 ms · 713 KB (/oggi, before DT-62 slice 1)",
       "bound": "tap-changed",
       "by": "W-185, 13 Dec: `LIFEOS/review/2026-12-13/speed/acts.py` → `actions.json`",
-      "next": "change 2026-12-13-send-changed tasks 3, 4, 6 (the card and the week, the frame; DT-62)",
-      "since": "DT-62 slice 1 and task 2, 13 Dec, in a browser on his export (`LIFEOS/review/2026-12-13/speed/held-browser.mjs`, a production build, local Postgres): +250 ml on his 12 Dec 749,2 → 221,3 KB (slice 1), 241,1 → 101,1 KB (task 2: the day's voci, water and brands held; `speed/t2/`)"
+      "next": "the week's strip per day and PartsBand's energy from the held card (task 3's left, 6,8 KB); tasks 4, 6 (DT-62)",
+      "since": "DT-62 slice 1 and task 2, 13 Dec, in a browser on his export (`LIFEOS/review/2026-12-13/speed/held-browser.mjs`, a production build, local Postgres): +250 ml on his 12 Dec 749,2 → 221,3 KB (slice 1), 241,1 → 101,1 KB (task 2: the day's voci, water and brands held; `speed/t2/`); 104,5 → 30,8 KB (task 3: the about words from the script, the card held; `speed/t3/`)"
     },
     "action:src/app/(app)/oggi/[[...day]]/actions.ts#bringBack": {
       "state": "unmeasured"
