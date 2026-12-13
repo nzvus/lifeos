@@ -16,8 +16,20 @@ local one (W-187), and 5 is in `core`, for both.
    (unchanged; the lists are the same mechanism). Places: (a) Oggi's `DayView`, its one place;
    (b) nothing drawn changes (the day's text after a tap equal to a fresh load, `held-same.mjs`);
    (c) nothing leaves his screen; (d) `action:…#addWater` (its `since`).
-3. [ ] The day's card and the week (32 KB) drawn from data, then held; the app's frame (50 KB)
+3. [x] The day's card and the week (32 KB) drawn from data, then held; the app's frame (50 KB)
    not sent again by a tap.
+   (13 Dec, branch `held-card`) The frame's 46,5 KB were the about words (`ABOUT_FOR_KIT`, Q-304
+   (a)) handed as props by the layout: now read by a client module (`features/shell/AppWords.tsx`),
+   so they come once in the script the browser keeps (a 42 KB chunk, 15,9 KB gzip). The card goes
+   as a held list of its fields (`features/day/HeldDayCard.tsx`); its weather apart (a panel drawn
+   by the server). Measured in a browser on his export (`LIFEOS/review/2026-12-13/speed/t3/`):
+   +250 ml on his 12 Dec 104,5 → 30,8 KB; a page load 967 → 926 KB. **Left, open:** the week's
+   strip (3,2 KB, every day's score and bars; a per-day held list) and `PartsBand`'s copy of the
+   card's energy (3,6 KB; read from the held card). Places: (a) the layout of every signed-in
+   page, Oggi's card (its one place); (b) nothing drawn changes (the card's text read on screen,
+   the day after a tap equal to a fresh load but the opened water box); an about text not opened
+   on screen (the same constants, given from the script); (c) nothing leaves his screen;
+   (d) `action:…#addWater` (its `since`).
 4. [ ] The two Elenco's lists and the gym's sessione (a serie: 153 KB, 95 of them the sessione).
 5. [ ] A piece not computed again when nothing it reads was written (the 350 ms; W-185's cut 2).
    **5a** [x] (13 Dec, branch `kept-pieces`) the mechanism `core/db/kept.ts` (DT-63) and Oggi's

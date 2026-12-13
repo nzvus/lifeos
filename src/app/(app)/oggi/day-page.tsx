@@ -20,7 +20,6 @@ import {
   Box,
   DateNav,
   F,
-  DayCard,
   PageSwipe,
   PartsBand,
   weekOf,
@@ -92,6 +91,7 @@ import { isRunning, present } from "@/features/day/present";
 import { readSessionViews } from "@/features/training/session-score";
 import { DayView } from "@/features/day/DayView";
 import { readDayBrands } from "./day-brands";
+import { HeldDayCard, type CardField } from "@/features/day/HeldDayCard";
 import { dayRows } from "./day-rows";
 import { withKindVoti } from "./add-voti";
 import {
@@ -594,11 +594,19 @@ export async function DayPage({
             {/* the day's card without levels (W-47 task 4; his round 3): what is tapped grows in
               place; the old levels' goal and cost are small facts, «Ricalcola» at the hours' head
               (Q-233 (a)) */}
-            <DayCard
-              d={{
-                title: "Il giorno",
-                now: nowMinute,
-                weather: weather
+            <HeldDayCard
+              // its fields as a held list: a tap brings again only those changed (task 3)
+              fields={await held<CardField>([
+                ["title", "Il giorno"],
+                ["now", nowMinute],
+                ["score", score ?? null],
+                ["energy", card?.e ?? null],
+                ["hours", card?.hours ?? null],
+                ["nutrients", whole.nutrients],
+                ["facts", facts],
+              ])}
+              weather={
+                weather
                   ? {
                       sky: skyOf(weather.w.code).icon,
                       temp:
@@ -608,13 +616,8 @@ export async function DayPage({
                         <WeatherCard w={weather.w} place={weather.p.name} hour={wxHour} />
                       ),
                     }
-                  : undefined,
-                score: score ?? null,
-                energy: card?.e ?? null,
-                hours: card?.hours ?? null,
-                nutrients: whole.nutrients,
-                facts,
-              }}
+                  : undefined
+              }
             />
           </section>
         )}
