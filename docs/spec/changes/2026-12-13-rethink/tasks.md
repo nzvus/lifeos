@@ -2,7 +2,8 @@
 
 **Order:** the phases of the proposal, one after another; each one's hands in the chat when done.
 
-0. [ ] Set up the planning: the criteria, their scripts, today's values (proposal phase 0).
+0. [x] Set up the planning: the criteria, their scripts, today's values (proposal phase 0):
+   `scripts/criteria.py`, the table in the proposal «Phase 0's hands». Places: none (a script and a doc, no screen).
 1. [ ] The inventory: his jobs, the keepers, the list to drop.
 2. [ ] The target on paper: two or three designs weighed; one picked; the Piano and Andamento as
    models on his day; Q-520 answered by it.
