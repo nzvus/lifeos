@@ -281,6 +281,36 @@ Which words the code says (his screens' Italian, or English) is Q-523.
 
 **Q-520:** every design takes (a)'s shape (the spine's door, the five storages under it); his word on Q-521 settles it too.
 
+## Phase 2, the Piano again (13 Dec, his W-193 over Q-522)
+His words (BACKLOG W-193, whole): «vorrei essere in grado di pianificarmi proprio le giornate …
+Ha senso che se vado in palestra mangio di più … deve essere libera, non deve avere
+necessariamente lo storico … non deve vedere solo il tempo, ma anche le altre cose». The first
+model (a sequence that runs by itself + his usual filled in) is set aside: it was led by
+history, and **his history says the opposite of his wish** — on 29 days with food logged
+(13 Nov – 11 Dec) the gym days' median is 2.448 kcal (15 days), the others 2.675 (14), the day
+after the gym 2.752 (12).
+
+**What a planned day must weigh** (each: where the spec or code already has it; picture block G):
+
+| Thing | His words | Already there | Gap |
+|---|---|---|---|
+| when | «mi alleno sempre agli stessi orari» | PAT-97 (the rail after now), MOD-15, PL-11 (wake, bed) | none |
+| the gym or not, which scheda | «questa giornata voglio andare in palestra» | the next scheda by occurrence (`engines/planning/cycle.ts`), PL-52 Legs overdue (`idleSteps`) | becomes a suggestion, never placed by itself |
+| what he eats, and how much | «voglio mangiare di più, voglio mangiare queste cose» | MOD-51 (his usual), FD-20 (the day's targets), MOD-61 (a day judged from its voci, previsti counted: DT-12) | the targets do not follow the day: BD-31, PL-61 → Q-525 |
+| what the gym costs | «se vado in palestra mangio di più» | BD-13 (a session's cost), BD-16 (a previsto session in the day's spend) | split over the week: MOD-64 with the week as frame (Q-525 (a)) |
+| a commitment | «ho un impegno quindi non lo fa» | the «attività» type with a category (DT-52), away since 29 Nov | back from away, as a busy span (Q-524 (a)) |
+| a day to start from | «robe preconfigurate» (W-192) | MOD-14 «Salva come», PL-43 «Copia ieri» | a saved day: one verb, «come martedì» |
+| sleep before an early gym | — (his 07:24–10:39 starts) | PL-11, the sleep voce | drawn, not judged (PRD-23) |
+| water, creatina, caffè | — | the dock (PAT-99), his usual | none |
+| what is in the house, the weather | — | product.md §4 «Not now» | out |
+
+**The model (Q-524 (a)):** the Piano is the coming days, each made like Oggi and free; only
+previsto voci are stored (MOD-15) — no sequence, ritmo or ciclo object; the app suggests (the
+next scheda, his usual, a saved day) and judges the planned day before it happens; nothing moves
+by itself. The targets (Q-525 (a)): the week's kcal kept (the goal's pace), split over its days by
+what each holds (MOD-64, the week as the frame), protein the same every day — so moving the gym
+moves the food. The size of the split comes from BD-13's session cost: not computed here.
+
 ## Not in this session
 Any code; any look; the Piano's and Andamento's screens (their models only).
 
