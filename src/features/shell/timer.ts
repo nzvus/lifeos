@@ -17,7 +17,8 @@ export type Timed = {
 const BATCH = 20;
 const queue: Timed[] = [];
 let moveAt: number | null = null;
-let moveBytes = 0;
+/** The move's answer read whole (its bytes): the end of its wait. */
+let moveRead: Promise<number> | null = null;
 
 const device = (): Timed["device"] =>
   window.matchMedia("(pointer: coarse)").matches ? "phone" : "computer";
@@ -45,34 +46,43 @@ function put(kind: Timed["kind"], from: number, bytes: number | null) {
 /** A move by the app's script starts (`AppGo`). */
 export function moveStarts() {
   moveAt = performance.now();
-  moveBytes = 0;
+  moveRead = null;
 }
 
-/** The page the move led to is drawn: its time once its answer's bytes are counted. */
+/**
+ * The page the move led to is shown: its time once its answer is read whole and drawn (the
+ * address changes before the answer comes, so the address alone is not the end).
+ */
 export function moveDrawn() {
   if (moveAt === null) return;
   const from = moveAt;
   moveAt = null;
-  const drawn = performance.now();
-  // the answer may still be counted (Next cuts it once read): its bytes a moment later
-  window.setTimeout(() => {
-    queue.push({
-      at: wall(from),
-      kind: "move",
-      path: window.location.pathname,
-      ms: Math.round(drawn - from),
-      bytes: moveBytes || null,
-      device: device(),
-    });
-    if (queue.length >= BATCH) flushTimed();
-  }, 1000);
+  // its fetch may start a frame after the address changed: wait for it a few frames
+  let frames = 0;
+  const end = () => {
+    if (!moveRead && frames++ < 30) return void window.requestAnimationFrame(end);
+    void (moveRead ?? Promise.resolve(0)).then((bytes) =>
+      window.requestAnimationFrame(() => put("move", from, bytes || null)),
+    );
+  };
+  end();
 }
 
-/** The page load: from the page asked to the app ready (its first draw's effect). */
+/** The page load: from the page asked to the app ready, its bytes once the browser counted them. */
 export function loadReady() {
-  const nav = performance.getEntriesByType("navigation")[0] as
-    PerformanceNavigationTiming | undefined;
-  put("load", 0, nav?.decodedBodySize || null);
+  const ms = Math.round(performance.now());
+  window.setTimeout(() => {
+    const nav = performance.getEntriesByType("navigation")[0] as
+      PerformanceNavigationTiming | undefined;
+    queue.push({
+      at: wall(0),
+      kind: "load",
+      path: window.location.pathname,
+      ms,
+      bytes: nav?.decodedBodySize || null,
+      device: device(),
+    });
+  }, 1000);
 }
 
 async function counted(body: ReadableStream<Uint8Array> | null): Promise<number> {
@@ -106,10 +116,12 @@ export function wrapFetch() {
     if (!tap && !move) return plain(input, init);
     const from = performance.now();
     const res = await plain(input, init);
-    void counted(res.clone().body).then((bytes) => {
-      if (move) moveBytes += bytes;
-      else window.requestAnimationFrame(() => put("tap", from, bytes));
-    });
+    const read = counted(res.clone().body);
+    if (move) moveRead = read;
+    else
+      void read.then((bytes) =>
+        window.requestAnimationFrame(() => put("tap", from, bytes)),
+      );
     return res;
   };
 }
