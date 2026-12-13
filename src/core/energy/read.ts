@@ -97,6 +97,8 @@ export type EnergyRows = {
 
 const n = (v: string | null | undefined) => (v == null ? null : Number(v));
 const STEPS = "steps";
+/** The passi kind: its burn is the day's, keyed by the kind (BD-40). */
+export const isStepsKind = (key: string) => key === STEPS;
 const TRIP = "trip";
 const SLEEPS = ["sleep", "nap"] as const;
 

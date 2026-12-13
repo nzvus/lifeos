@@ -41,8 +41,15 @@ local one (W-187), and 5 is in `core`, for both.
    `valueRef` on Oggi, `dayBrandsOf`; (b) nothing drawn changes (the page's data equal to
    main's, byte for byte, on his export); (c) nothing leaves his screen; (d) floor rows:
    `page:/oggi/[[...day]]` (its `since`).
-   **5e** [ ] the day's rows (10 ms of a load): `row` in `day-page.tsx` closes over functions
-   (`timeOf`, `rowGrownOf`); moved out as a function of data, then kept per voce.
+   **5e** [x] (13 Dec, branch `rows-out`) the day's rows moved out of `day-page.tsx` (792 → 702
+   lines) as a function of data (`app/(app)/oggi/day-rows.ts`): the compounds' context takes
+   his zone as data (`timeZone`, the same words as `timeOf`), `readVoceGrown` gives its data
+   and `voceGrownOf` the builder; the two lists of rows kept as a whole — every row reads the
+   whole day, so per voce gains nothing. Two type keys read in their specialisation folders
+   (`isSessionKind`, `isStepsKind`; the baseline 10 → 8). Tests citing DT-63: the guard (19 → 21).
+   Places: (a) Oggi's rows, timed and untimed (`day-page.tsx`, its one place); `compounds.ts`'
+   other callers keep `timeOf`; (b) nothing drawn changes (the page's data equal to main's,
+   byte for byte); (c) nothing leaves his screen; (d) `page:/oggi/[[...day]]` (its `since`).
 6. [ ] A move between days by the week's strip is a whole page load (883 KB, found 13 Dec in the
    browser test): a script's move, so the held lists are not sent again.
 7. [ ] Timed on his phone (Q-306 (a)); then the question on Q-497 (c).
