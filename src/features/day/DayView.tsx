@@ -176,6 +176,7 @@ export function DayView({
 }) {
   const cibi = useHeld(heldCibi ?? NO_HELD);
   const things = useHeld(add?.things ?? NO_HELD);
+  const voti = useHeld(add?.voti ?? NO_HELD);
   const allRows = useHeld(heldRows);
   const allUntimed = useHeld(heldUntimed);
   const water = useHeld(heldWater ?? NO_HELD)[0] ?? null;
@@ -574,6 +575,7 @@ export function DayView({
           <AddThings
             {...add}
             things={things}
+            voti={voti}
             rankAt={mid % 1440}
             at={mid}
             onShut={shut}

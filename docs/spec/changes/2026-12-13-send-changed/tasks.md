@@ -94,9 +94,24 @@ local one (W-187), and 5 is in `core`, for both.
    day's text equal to a fresh load; the month shuts after a day is picked, as before
    (`wt/.held-month.mjs`). Test citing PAT-54, DT-62: `packages/kit/src/go.test.tsx`.
    Places: (a) `DateNav` (Oggi; also Piano's week and the old pages that use it), `Swipe`
-   (`RangeNav`: Andamento's period), `PageSwipe`; **still page loads, named:** the dock's tabs
-   (`AppNav`, outside the layout's `Go`), `RangeNav`'s presets and month days, and the app's own
-   `location.assign` (`entry-acts.ts`, `AddThings.tsx`, `DayView.tsx`, `code-band.tsx`: a form's
-   page; `SignOut`: must reload) — one move each, a later slice; (b) nothing drawn changes;
+   (`RangeNav`: Andamento's period), `PageSwipe`; **still page loads, named:** `RangeNav`'s presets and month days (Andamento, an old page:
+   PRD-55), and the app's own `location.assign` (`entry-acts.ts`, `AddThings.tsx`, `DayView.tsx`,
+   `code-band.tsx`: a form's page; `SignOut`: must reload) — one move each, a later slice;
+   **6c** [x] (13 Dec, branch `held-add`) the dock's tabs (`AppNav`, now inside the layout's
+   `Go`): against a full load of the same page in the same build (`speed/t6b/tabs.txt`,
+   `wt/.tabs.mjs`) Oggi 662,7 → 15,7 KB, Piano 24,4 → 5,9, Andamento 217,9 → 74,8, Obiettivi
+   50,5 → 19,7, the Elenco 485,9 → 370 (a first visit, its lists new); each page's text equal to
+   a fresh load, no page error; (b) nothing drawn changes;
    (c) nothing leaves his screen; (d) `page:/oggi/[[...day]]` (its `since`).
+   **6b** [x] (13 Dec, same branch) the add's things the same on every day: 8 kinds were new on
+   every move (13,5 KB, the acqua's uses 6,4) because each carried the day in its form's link and
+   the day's voto (Q-291 (a)). The link has no day now (`formOn` adds it on the phone) and the
+   voti come beside the things as a held list, one piece a kind (`features/add/day-bound.ts`,
+   `kindVoti`), taken where the things are (`DayDock`, `DayView`: a list taken only when the add
+   opens is never held). On his export (`speed/t6b/`; the move's fetch is cut by the browser once
+   Next has read it, so bytes are counted to the cut): to the 11th 157,2 → 142,4 KB, back to the
+   12th 17,8 → 17,9 (the voti's mark), «↩ oggi» 45,2 → 31,5, a swipe 201,1 → 186,2; a water tap
+   30,9 (30,8 before); each day's text equal to a fresh load. Test citing DT-62:
+   `features/add/day-bound.test.ts`. What a new day still brings: its 13 voci 94 KB and its card
+   27 KB, the phone cannot know them (the bound's premise); a voce's 7 KB is W-178's to condense.
 7. [ ] Timed on his phone (Q-306 (a)); then the question on Q-497 (c).
