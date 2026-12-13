@@ -1,0 +1,17 @@
+# Tasks — 2026-12-13-send-changed
+
+**Order (Q-501 (a), his «yc» 13 Dec):** 1, then **5**, then 2, 3, 4, 6, 7 — the web app stays beside the
+local one (W-187), and 5 is in `core`, for both.
+
+1. [x] Slice 1: held lists (`core/held.ts`, kit `useHeld`, `app/_server/held.ts`) and the first
+   two on Oggi: the add's things and a voce's cibi. Tests citing DT-62: `core/held.test.ts`,
+   `packages/kit/src/held.test.ts`; docs: ADR-0066, ARCHITECTURE, BACKLOG W-185.
+   Places: (a) the list is read by `AddThings` in `DayDock` and `DayView`, the cibi by `DayView` → `EntryRow`: all three built; `LineAdd` reads its own on open (`lineCibi`), untouched; (b) Q-265 (a): the things still come with the page, the add opens with no read; (c) nothing leaves his screen.
+2. [ ] The day's voci, the brands and the water as held lists (106 + 16 + 4 KB of a tap's 221).
+3. [ ] The day's card and the week (32 KB) drawn from data, then held; the app's frame (50 KB)
+   not sent again by a tap.
+4. [ ] The two Elenco's lists and the gym's sessione (a serie: 153 KB, 95 of them the sessione).
+5. [ ] A piece not computed again when nothing it reads was written (the 350 ms; W-185's cut 2).
+6. [ ] A move between days by the week's strip is a whole page load (883 KB, found 13 Dec in the
+   browser test): a script's move, so the held lists are not sent again.
+7. [ ] Timed on his phone (Q-306 (a)); then the question on Q-497 (c).

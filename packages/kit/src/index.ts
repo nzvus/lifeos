@@ -83,6 +83,8 @@ export { PageHeader } from "./PageHeader";
 export { NavBar, AreaFilter, AREAS, PLACES, type Area, type Place } from "./NavBar";
 export { DateNav, type DayBars, type Rhythm } from "./DateNav";
 export { useLevel, nextLevel, readLevel } from "./levels";
+export { useHeld, heldStore, NO_HELD, type Held } from "./held";
+export { HELD_COOKIE } from "./held-name";
 export { DayPart, EmptyTime, type DayPartName } from "./DayPart";
 export { DayHero, type DayHeroData } from "./DayHero";
 export { skyAt, skyStyle } from "./sky";

@@ -32,6 +32,7 @@ import {
 } from "@lifeos/kit";
 import { ownerClock } from "@/app/_server/clock";
 import { requireOwner } from "@/app/_server/owner";
+import { held } from "@/app/_server/held";
 import { getDb } from "@/app/_server/runtime";
 import {
   dayMinute,
@@ -549,6 +550,9 @@ export async function DayPage({
   });
   // a kind's row in the add: the voto its shut box shows on the day (Q-291 (a))
   adds.things = withKindVoti(adds.things, items, sctx);
+  // a tap's answer brings these lists' marks alone when the phone holds them (DT-62)
+  const add = { ...adds, things: await held(adds.things) };
+  const heldCibi = await held(cibi);
   // the marche and packs of the cibi on this day's lines: each line's drop-down (Q-238 (a))
   const brands = await readDayBrands(db, owner, date, items, choices, judge);
   // the water's value is its instrument, grown into the week's glasses when open (§276)
@@ -715,10 +719,10 @@ export async function DayPage({
             <p className="k-empty k-meta">Niente in questa giornata.</p>
           ) : (
             <DayView
-              add={adds}
+              add={add}
               actions={dayActions}
               water={water}
-              cibi={cibi}
+              cibi={heldCibi}
               brands={brands}
               fromPlan={planned}
               arrived={arrived}
@@ -759,7 +763,7 @@ export async function DayPage({
             steps={priced?.steps.total ?? null}
             guess={!!priced?.steps.usual}
             water={!!water}
-            add={{ ...adds, at: null }}
+            add={{ ...add, at: null }}
             actions={{
               logIntake,
               logSteps,

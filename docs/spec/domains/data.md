@@ -163,3 +163,9 @@ E8, E9; `v2/schema.md`; `v2/migration.md`; `v2/dossiers/data-repair.md`; ADR-000
   to one catalogue per area (`i18n/`), type by type in phase 4; the glossary test reads it
   (PAT-81; his pick 6 Nov «Catalogo unico»). [DATA-16, ADR-0002, audit ledger-A] — Today: not
   built (v2 strings inline).
+- **DT-62** A page sends the phone only what it lacks: a list the phone may already hold
+  travels as its mark and, only for the pieces the phone lacks, the pieces; a page load is
+  always answered whole; what came stays in the page's memory, never on the device (DT-60), and
+  a phone that lacks a piece loads the page again. [ADR-0066, his W-185 of 12 Dec, Q-497 (b)] —
+  Today: partial (the add's things and a voce's cibi on Oggi: a tap 749 → 221 KB on his 12 Dec;
+  the rest is change `2026-12-13-send-changed`, tasks 2–7).

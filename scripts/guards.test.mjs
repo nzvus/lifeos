@@ -247,3 +247,68 @@ describe("one app at the root (DT-42)", () => {
     expect(backup).not.toContain("purge-trash");
   });
 });
+
+describe("the floor's ledger covers everything (floors.md, W-185, W-186)", () => {
+  const findings = (rows, unmeasuredMax = 0) => {
+    const root = tmp();
+    fs.mkdirSync(path.join(root, "src/app/(app)/oggi"), { recursive: true });
+    fs.mkdirSync(path.join(root, "scripts"), { recursive: true });
+    fs.writeFileSync(
+      path.join(root, "src/app/(app)/oggi/page.tsx"),
+      "export default 1;\n",
+    );
+    fs.writeFileSync(
+      path.join(root, "src/app/(app)/oggi/actions.ts"),
+      '"use server";\nexport async function addWater() {}\nexport const setTime = action(1);\n',
+    );
+    fs.writeFileSync(
+      path.join(root, "scripts/floors.json"),
+      JSON.stringify({ unmeasured_max: unmeasuredMax, bounds: { b: "P1 … So …" }, rows }),
+    );
+    return JSON.parse(
+      execFileSync(
+        "python3",
+        [
+          "-c",
+          `import json,sys
+from pathlib import Path
+sys.path.insert(0, ${JSON.stringify(path.join(ROOT, "scripts"))})
+import floors
+print(json.dumps([m for (_,_,_,m) in floors.check(Path(sys.argv[1]))]))`,
+          root,
+        ],
+        { encoding: "utf8" },
+      ),
+    );
+  };
+  const water = "action:src/app/(app)/oggi/actions.ts#addWater";
+  const time = "action:src/app/(app)/oggi/actions.ts#setTime";
+  const open = { state: "open", now: "9 ms", bound: "b", by: "x.py", next: "a cut" };
+
+  it("passes when the page and both actions have a row", () => {
+    expect(findings({ "page:/oggi": open, [water]: open, [time]: open })).toEqual([]);
+  });
+
+  it("fails an action with no row, and a row whose item is gone", () => {
+    const out = findings({ "page:/oggi": open, [water]: open, "page:/gone": open });
+    expect(out.some((m) => m.includes(`${time} has no floor row`))).toBe(true);
+    expect(out.some((m) => m.includes("page:/gone is no longer in the code"))).toBe(true);
+  });
+
+  it("fails a gap closed by Claude's pick, a bound not written, a number missing", () => {
+    const out = findings({
+      "page:/oggi": { ...open, state: "his choice" },
+      [water]: { ...open, bound: "nowhere" },
+      [time]: { state: "none", bound: "b", by: "x.py" },
+    });
+    expect(out.some((m) => m.includes("«his choice» says no `q`"))).toBe(true);
+    expect(out.some((m) => m.includes("bound 'nowhere' is not written"))).toBe(true);
+    expect(out.some((m) => m.includes("«none» says no `now`"))).toBe(true);
+  });
+
+  it("fails a new unmeasured row over the ledger's count", () => {
+    const rows = { "page:/oggi": open, [water]: open, [time]: { state: "unmeasured" } };
+    expect(findings(rows, 0).some((m) => m.includes("1 rows unmeasured"))).toBe(true);
+    expect(findings(rows, 1)).toEqual([]);
+  });
+});

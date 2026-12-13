@@ -31,6 +31,11 @@ vi.mock("react", async (orig) => ({
 }));
 vi.mock("@/app/_server/runtime", () => ({ getDb: async () => state.db }));
 vi.mock("@/app/_server/owner", () => ({ requireOwner: async () => state.owner }));
+// A page load: no header of the app's own script, no cookie — every held list goes whole (DT-62).
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers(),
+  cookies: async () => ({ get: () => undefined }),
+}));
 
 /** Runs every async (server) component found in a tree, as the render would. */
 async function settle(node: unknown): Promise<void> {

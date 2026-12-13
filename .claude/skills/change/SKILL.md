@@ -79,7 +79,8 @@ recommendation, at their zoom; go up a zoom when a unification changes a pattern
   (a) the grep of every place the pattern's data is drawn, each built or not; (b) every answer
   of his on the element after the approved round (grep its whole BACKLOG and proposal block);
   (c) every piece the slice takes off his screen and where it goes — one no photo showed him
-  is a question first. `check.py` warns on a `[x]` slice without it (changes from 3 Dec).
+  is a question first; (d) the floor rows it adds or moves, for a slice that adds or speeds a page
+  or an action (`.claude/rules/floors.md` 4). `check.py` warns on a `[x]` slice without it (changes from 3 Dec).
 - Every built requirement has a test whose name or comment cites its ID (`PAT-21`); `check.py`
   fails a «built» requirement without one (PRD-42).
 - His new words while the change is open go into its `proposal.md` at once (PRD-43).

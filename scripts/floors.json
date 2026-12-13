@@ -1,0 +1,632 @@
+{
+  "about": "The floor's ledger (`.claude/rules/floors.md`; W-183, W-185, W-186, Q-498 (a)). One row per page, route and server action in the code; `python3 scripts/floors.py` says «N of M», `check.py` fails on an item with no row, a row with no item, a state missing its fields, or more unmeasured rows than `unmeasured_max` (it only shrinks). `now` is the worst address measured for the row. The tables' words stay in BACKLOG (W-183, W-185); here only the states.",
+  "unmeasured_max": 123,
+  "bounds": {
+    "page-unchanged": "For any design. P1: a right page must learn whether anything it reads was written since it was built: one answer from the database (91 B on the wire, W-183 case 1; its ms not measured yet). P2: when nothing was, the page built last time is the answer: no compute. P3: a browser that still holds the page lacks nothing: 0 B; one that does not lacks what is drawn, once. So: one round trip to the database and 0 B, or the drawn part.",
+    "tap-changed": "For any design. P1: the write is one statement. P2: only a piece that reads the written row can differ: only those are computed again. P3: the phone lacks only those pieces. So: one write, the changed pieces computed and sent once — 3,8 to 77 KB by action at the grain of whole pieces (W-185's second measure, `diff.py`), less at the grain of numbers.",
+    "box-open": "For any design. P1: an opened box shows its own rows, which the phone does not hold. So: one read of those rows, sent once: a few KB (W-185 row 3)."
+  },
+  "rows": {
+    "action:src/app/(app)/[area]/[type]/[id]/actions.ts#objectCreate": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/actions.ts#objectEdit": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/actions.ts#objectMerge": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/actions.ts#objectMergePreview": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/actions.ts#objectRename": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/actions.ts#objectUndo": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/actions.ts#objectVerb": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/block-actions.ts#saveBlockWhat": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/cycle-actions.ts#saveCycleSteps": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/exercise-actions.ts#saveExercise": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/exercise-view.ts#exerciseView": {
+      "state": "open",
+      "now": "72 ms · 6 KB (/corpo/elenco)",
+      "bound": "box-open",
+      "by": "W-185, 13 Dec: `LIFEOS/review/2026-12-13/speed/acts.py` → `actions.json`",
+      "next": "the ms above one read, not split yet (W-185 row 3)"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#addBrand": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#addBrandFromCode": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#addPack": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#barcodeLookup": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#binBack": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#binBrand": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#binPack": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#bought": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#counted": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#estimateSet": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#newCibo": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#newCiboFromCode": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#offerFromCode": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#packPrice": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#saveFood": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#saveProduct": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/food-actions.ts#setPack": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/food-view.ts#foodView": {
+      "state": "open",
+      "now": "45 ms · 5 KB (/cibo/elenco)",
+      "bound": "box-open",
+      "by": "W-185, 13 Dec: `LIFEOS/review/2026-12-13/speed/acts.py` → `actions.json`",
+      "next": "the ms above one read, not split yet (W-185 row 3)"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/kin-actions.ts#kinAddChild": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/kin-actions.ts#kinAddParent": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/kin-actions.ts#kinDetach": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/kin-actions.ts#kinLinkNear": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/kin-actions.ts#kinStep": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/kin-actions.ts#newPasto": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/kin-actions.ts#pastoFood": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/kin-actions.ts#pastoFoodBrand": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/kin-actions.ts#pastoFoodStati": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/line-cibi.ts#lineCibi": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/pasto-stati.ts#pastoStati": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/recipe-actions.ts#createSaved": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/recipe-actions.ts#logRecipeNow": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/recipe-actions.ts#replaceSaved": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/routine-actions.ts#saveRoutine": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/routine-view.ts#routineView": {
+      "state": "open",
+      "now": "27 ms · 4 KB (/corpo/elenco)",
+      "bound": "box-open",
+      "by": "W-185, 13 Dec: `LIFEOS/review/2026-12-13/speed/acts.py` → `actions.json`",
+      "next": "the ms above one read, not split yet (W-185 row 3)"
+    },
+    "action:src/app/(app)/[area]/[type]/[id]/tracker-actions.ts#createTracker": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/elenco/doppioni/actions.ts#asBrand": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/elenco/doppioni/actions.ts#asOne": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/elenco/doppioni/actions.ts#notTwins": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/[area]/percorso/nuovo/actions.ts#saveRoute": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/aggiungi/[kind]/actions.ts#saveEntry": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/aggiungi/assunzione/actions.ts#logIntakeAndBack": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/aggiungi/assunzione/actions.ts#newIntake": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/aggiungi/assunzione/actions.ts#waterAndBack": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/aggiungi/pasto/actions.ts#saveMeal": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/aggiungi/spesa/actions.ts#changeMovement": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/aggiungi/spesa/actions.ts#removeMovement": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/aggiungi/spesa/actions.ts#saveMovement": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#addLine": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#addWater": {
+      "state": "open",
+      "now": "369 ms · 713 KB (/oggi, before DT-62 slice 1)",
+      "bound": "tap-changed",
+      "by": "W-185, 13 Dec: `LIFEOS/review/2026-12-13/speed/acts.py` → `actions.json`",
+      "next": "change 2026-12-13-send-changed tasks 2–5 (DT-62)"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#bringBack": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#bringBackAll": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#changeStatus": {
+      "state": "open",
+      "now": "331 ms · 713 KB (/oggi, before DT-62 slice 1)",
+      "bound": "tap-changed",
+      "by": "W-185, 13 Dec: `LIFEOS/review/2026-12-13/speed/acts.py` → `actions.json`",
+      "next": "change 2026-12-13-send-changed tasks 2–5 (DT-62)"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#closeDay": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#logIntake": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#logNow": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#logPick": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#logSteps": {
+      "state": "open",
+      "now": "350 ms · 716 KB (/oggi, before DT-62 slice 1)",
+      "bound": "tap-changed",
+      "by": "W-185, 13 Dec: `LIFEOS/review/2026-12-13/speed/acts.py` → `actions.json`",
+      "next": "change 2026-12-13-send-changed tasks 2–5 (DT-62)"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#makeStima": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#putLineBrand": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#recomputeTargets": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#removeEntry": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#removeLine": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#removePlanned": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#restoreLine": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#saveDockPins": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#setDrinkMl": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#setEnd": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#setLineBrand": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#setLineQuantity": {
+      "state": "open",
+      "now": "339 ms · 713 KB (/oggi, before DT-62 slice 1)",
+      "bound": "tap-changed",
+      "by": "W-185, 13 Dec: `LIFEOS/review/2026-12-13/speed/acts.py` → `actions.json`",
+      "next": "change 2026-12-13-send-changed tasks 2–5 (DT-62)"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#setServings": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#setTime": {
+      "state": "open",
+      "now": "341 ms · 714 KB (/oggi, before DT-62 slice 1)",
+      "bound": "tap-changed",
+      "by": "W-185, 13 Dec: `LIFEOS/review/2026-12-13/speed/acts.py` → `actions.json`",
+      "next": "change 2026-12-13-send-changed tasks 2–5 (DT-62)"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#setVoceChoice": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#setVoceNote": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#setVoceNum": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#swapTime": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/actions.ts#voceBand": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/plan-actions.ts#chooseStep": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/plan-actions.ts#moveStep": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/[[...day]]/plan-actions.ts#skipStep": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/andamento/come-valutiamo/actions.ts#resetWeights": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/andamento/come-valutiamo/actions.ts#saveWeightsForm": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/oggi/andamento/obiettivi/nuovo/actions.ts#saveGoal": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/palestra/actions.ts#addGymExercise": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/palestra/actions.ts#changeGymSet": {
+      "state": "open",
+      "now": "78 ms · 153 KB (his last sessione)",
+      "bound": "tap-changed",
+      "by": "W-185's second measure, 13 Dec: `LIFEOS/review/2026-12-13/speed/gym.py`",
+      "next": "change 2026-12-13-send-changed task 4"
+    },
+    "action:src/app/(app)/palestra/actions.ts#changeGymSide": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/palestra/actions.ts#dropGymExercise": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/palestra/actions.ts#finishGym": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/palestra/actions.ts#readinessGym": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/palestra/actions.ts#removeGym": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/palestra/actions.ts#reopenGym": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/palestra/actions.ts#restGym": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/palestra/actions.ts#saveRoutineGym": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/palestra/actions.ts#setsGym": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/palestra/actions.ts#setupGym": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/palestra/actions.ts#skipGymExercise": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/palestra/actions.ts#startGym": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/palestra/actions.ts#startThing": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/palestra/actions.ts#swapGym": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/palestra/actions.ts#tickSet": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/palestra/actions.ts#untickSet": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/profilo/actions.ts#savePlaceForm": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/profilo/actions.ts#saveRackForm": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/profilo/actions.ts#saveSettingsForm": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/profilo/actions.ts#saveUseRuleForm": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/profilo/cestino/actions.ts#restoreFromTrash": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/voce/[id]/actions.ts#updateMeal": {
+      "state": "unmeasured"
+    },
+    "action:src/app/(app)/voce/[id]/actions.ts#updateSheet": {
+      "state": "unmeasured"
+    },
+    "page:/": {
+      "state": "unmeasured"
+    },
+    "page:/[area]/[[...day]]": {
+      "state": "open",
+      "now": "299 ms · 819 KB (/cibo)",
+      "bound": "page-unchanged",
+      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+    },
+    "page:/[area]/[type]/[id]": {
+      "state": "open",
+      "now": "47 ms · 109 KB (/cibo/cibo/ffb0b407-a537-5899-a864-3a911a44e6c7)",
+      "bound": "page-unchanged",
+      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+    },
+    "page:/[area]/[type]/[id]/componi": {
+      "state": "open",
+      "now": "31 ms · 375 KB (/cibo/pasto/f6d0212f-ac77-40e4-9168-db8dcf0acaf4/componi)",
+      "bound": "page-unchanged",
+      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+    },
+    "page:/[area]/andamento": {
+      "state": "open",
+      "now": "17 ms · 72 KB (/soldi/andamento)",
+      "bound": "page-unchanged",
+      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+    },
+    "page:/[area]/andamento/[tracker]": {
+      "state": "open",
+      "now": "80 ms · 293 KB (/corpo/andamento/sonno)",
+      "bound": "page-unchanged",
+      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+    },
+    "page:/[area]/andamento/legami": {
+      "state": "open",
+      "now": "26 ms · 103 KB (/mente/andamento/legami)",
+      "bound": "page-unchanged",
+      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+    },
+    "page:/[area]/ciclo/[id]": {
+      "state": "open",
+      "now": "18 ms · 100 KB (/oggi/ciclo/a272b0ab-10d1-408a-8909-094e4bbbd735)",
+      "bound": "page-unchanged",
+      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+    },
+    "page:/[area]/elenco": {
+      "state": "open",
+      "now": "158 ms · 522 KB (/cibo/elenco)",
+      "bound": "page-unchanged",
+      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+    },
+    "page:/[area]/elenco/doppioni": {
+      "state": "open",
+      "now": "31 ms · 68 KB (/cibo/elenco/doppioni)",
+      "bound": "page-unchanged",
+      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+    },
+    "page:/[area]/percorso/nuovo": {
+      "state": "open",
+      "now": "4 ms · 70 KB (/corpo/percorso/nuovo)",
+      "bound": "page-unchanged",
+      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+    },
+    "page:/[area]/piano": {
+      "state": "open",
+      "now": "19 ms · 71 KB (/cibo/piano)",
+      "bound": "page-unchanged",
+      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+    },
+    "page:/[area]/sessione/[id]": {
+      "state": "unmeasured"
+    },
+    "page:/aggiungi": {
+      "state": "unmeasured"
+    },
+    "page:/aggiungi/[kind]": {
+      "state": "open",
+      "now": "6 ms · 73 KB (/aggiungi/weigh_in)",
+      "bound": "page-unchanged",
+      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+    },
+    "page:/aggiungi/assunzione": {
+      "state": "open",
+      "now": "24 ms · 87 KB (/aggiungi/assunzione?giorno=2026-12-12)",
+      "bound": "page-unchanged",
+      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+    },
+    "page:/aggiungi/assunzione/nuova": {
+      "state": "open",
+      "now": "5 ms · 71 KB (/aggiungi/assunzione/nuova)",
+      "bound": "page-unchanged",
+      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+    },
+    "page:/aggiungi/pasto": {
+      "state": "open",
+      "now": "34 ms · 371 KB (/aggiungi/pasto)",
+      "bound": "page-unchanged",
+      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+    },
+    "page:/aggiungi/spesa": {
+      "state": "open",
+      "now": "9 ms · 80 KB (/aggiungi/spesa)",
+      "bound": "page-unchanged",
+      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+    },
+    "page:/kit": {
+      "state": "unmeasured"
+    },
+    "page:/kit/oggetto": {
+      "state": "unmeasured"
+    },
+    "page:/oggi/[[...day]]": {
+      "state": "open",
+      "now": "363 ms · 1024 KB (/oggi/2026-12-07)",
+      "bound": "page-unchanged",
+      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+    },
+    "page:/oggi/[type]/[id]": {
+      "state": "unmeasured"
+    },
+    "page:/oggi/[type]/[id]/componi": {
+      "state": "open",
+      "now": "16 ms · 91 KB (/oggi/ciclo/35134eff-6a30-448b-9997-56b985a30e4d/componi)",
+      "bound": "page-unchanged",
+      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+    },
+    "page:/oggi/andamento": {
+      "state": "open",
+      "now": "713 ms · 689 KB (/oggi/andamento?giorni=90)",
+      "bound": "page-unchanged",
+      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+    },
+    "page:/oggi/andamento/come-valutiamo": {
+      "state": "open",
+      "now": "20 ms · 114 KB (/oggi/andamento/come-valutiamo?modello=weighing)",
+      "bound": "page-unchanged",
+      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+    },
+    "page:/oggi/andamento/obiettivi": {
+      "state": "open",
+      "now": "6 ms · 98 KB (/oggi/andamento/obiettivi)",
+      "bound": "page-unchanged",
+      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+    },
+    "page:/oggi/andamento/obiettivi/nuovo": {
+      "state": "open",
+      "now": "7 ms · 70 KB (/oggi/andamento/obiettivi/nuovo)",
+      "bound": "page-unchanged",
+      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+    },
+    "page:/oggi/elenco": {
+      "state": "unmeasured"
+    },
+    "page:/oggi/piano": {
+      "state": "open",
+      "now": "14 ms · 72 KB (/oggi/piano)",
+      "bound": "page-unchanged",
+      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+    },
+    "page:/palestra": {
+      "state": "open",
+      "now": "10 ms · 127 KB (/palestra)",
+      "bound": "page-unchanged",
+      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+    },
+    "page:/profilo": {
+      "state": "open",
+      "now": "20 ms · 131 KB (/profilo)",
+      "bound": "page-unchanged",
+      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+    },
+    "page:/profilo/cestino": {
+      "state": "open",
+      "now": "13 ms · 123 KB (/profilo/cestino)",
+      "bound": "page-unchanged",
+      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+    },
+    "page:/sign-in": {
+      "state": "unmeasured"
+    },
+    "page:/sign-up": {
+      "state": "unmeasured"
+    },
+    "page:/voce/[id]": {
+      "state": "open",
+      "now": "15 ms · 71 KB (/voce/57487ef1-9b3c-4036-96f9-29c85d4b2ebe)",
+      "bound": "page-unchanged",
+      "by": "W-185's first table, 13 Dec: `LIFEOS/review/2026-12-13/speed/crawl.py` → `pages.json` (a production build, his export (5), HTTP, a warm server, median)",
+      "next": "not computed again when nothing was written (W-185 cut 2; change 2026-12-13-send-changed task 5), its data not sent twice (cut 3)"
+    },
+    "route:/api/auth/[...all]": {
+      "state": "unmeasured"
+    },
+    "route:/api/health": {
+      "state": "unmeasured"
+    },
+    "route:/profilo/csv": {
+      "state": "unmeasured"
+    },
+    "route:/profilo/da-v1": {
+      "state": "unmeasured"
+    },
+    "route:/profilo/esporta": {
+      "state": "unmeasured"
+    }
+  }
+}
