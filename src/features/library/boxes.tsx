@@ -765,15 +765,6 @@ export function FoodPlanBox({
                 onAddBrand(r.foodId!, name, pickProduct(ps)?.id ?? null),
             }
           : {})}
-        // its own first, the marche's mean, where there are two or more (Q-513 (a), ADR-0068)
-        {...(ps.length > 1
-          ? {
-              variantsOwn: {
-                label: foodWords.brands.ownTile.label,
-                meta: foodWords.brands.ownTile.of(ps.length),
-              },
-            }
-          : {})}
         {...(ps.length > 0
           ? {
               variants: ps.map(variant),
