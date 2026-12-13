@@ -18,6 +18,8 @@ export type Sex = "male" | "female";
 export const EFSA_TOTAL_L: Record<Sex, number> = { male: 2.5, female: 2.0 };
 /** The usual share of total water that comes from food, when the catalogue does not say. */
 export const FOOD_SHARE = 0.2;
+/** The 2 h before bed when little is drunk (nocturia: AAFP 2025, ICS; consensus). */
+export const BED_TAPER_MIN = 120;
 /** Sweat, litres per hour, at 20 °C apparent, by intensity. */
 const SWEAT_L_H = { low: 0.5, moderate: 1.0, high: 1.5 } as const;
 /** + litres per hour for each °C of apparent temperature above 20, within 0.5–2 l/h. */
@@ -144,7 +146,7 @@ export function waterParts(p: {
   if (p.drinks.length) {
     const small = p.drinks.filter((d) => d.litres <= 0.5).length / p.drinks.length;
     const late = p.drinks
-      .filter((d) => d.minute >= p.bed - 120 && d.minute <= p.bed)
+      .filter((d) => d.minute >= p.bed - BED_TAPER_MIN && d.minute <= p.bed)
       .reduce((a, d) => a + d.litres, 0);
     spread = small * (late <= 0.3 ? 1 : Math.max(0, 1 - (late - 0.3) / 0.5));
   }

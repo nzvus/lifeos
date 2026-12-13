@@ -1003,3 +1003,9 @@ day with no night yet (today before sleeping) takes his usual bed, so the bands 
   them a number I propose from ISSN's 30–40 g) reads H, the protein snack, «≈ 30 min before bed»; every other pasto reads G, «until
   bed − 2…4 h» · **(b)** every pasto reads G; H is left out · **(c)** you mark a pasto as «spuntino prima di dormire» yourself. Answer
   «Q-504 a/b/c».
+
+**Answered 13 Dec:** Q-503 (a), Q-504 (a) — his «yc». Q-504 (a)'s line, counted on his export `(5)` (his pasti after 20:00,
+median of each): ≥ 30 g protein (ISSN's low end) and ≥ half the kcal from protein — the Porridge proteico (533 kcal, 31 g, 23 %)
+is a pasto, «MERLUZZO al sugo» (262 kcal, 38 g, 58 %) a snack, «Merluzzo al sugo con ceci e carote» (340, 42 g, 49 %) just a
+pasto. So on his 10 Dec the 21:34 Porridge reads G (in band), not H. The snack's band is bed − 60 → bed (ISSN «≈ 30 min», a
+reading of it, stima). Undo: `git revert` of this commit and of the build's; the clock keeps only his usual (Q-503 (c)).
