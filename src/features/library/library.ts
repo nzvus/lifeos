@@ -79,6 +79,8 @@ export type FoodView = {
     doubts?: Doubt[];
     /** Its stati, each with its factors: a tap shows one, a hold sets its own (Q-336 (a)). */
     stati?: StatiOf;
+    /** The fields its marche hold: read from them, not edited on the cibo (ADR-0068, W-188). */
+    held?: string[];
   };
   /** Each marca's own box, by its key (§130). */
   products: Record<

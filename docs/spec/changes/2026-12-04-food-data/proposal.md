@@ -620,6 +620,12 @@ has no-marca uses in 90 days and no macro of it differs: nothing moves today; ne
 through the same rule. **Next:** step 3, the cibo's box («media di n marche», a field a marca holds
 read-only), its photos before | after (Stop B). Built with slice 1: `originWord` says «media di n
 marche» for a field read from n marche (his Q-512 (a) words).
+**Step 3 built 13 Dec (#567, draft):** the kit's `nextPick` (`PlanBox.tsx`): a tap on the lit marca
+shows the cibo's own, its marche's mean, as a tap on the lit confezione shows its marca (Q-194 (a);
+one rule for both rows); on that view the fields its marche hold (`held`: kcal and the label's
+values, and each estimate a marca holds) refuse an edit with «È la media delle marche: si cambia su
+una marca.». Shot on his Noci (`LIFEOS/review/2026-12-13/marche/box/`). Not seen: the refusal on
+screen (tests do not reach the box's savers). **Open: Q-513**, where the box says «media di n marche».
 
 ## Not in this change (yet)
 Q-302 (a) the gaps' migration (its own §, his «migrate v2»); the delete list (his numbers).

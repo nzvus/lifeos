@@ -570,7 +570,7 @@ export function savedEstimates(
 }
 
 /** The fields a cibo reads from its marche (ADR-0068): every number of a kind, micro or compound. */
-const OVER_BRANDS: ReadonlySet<string> = new Set([
+export const OVER_BRANDS: ReadonlySet<string> = new Set([
   ...KIND_FIELDS,
   ...MICRO_FIELDS,
   ...COMPOUND_FIELDS,

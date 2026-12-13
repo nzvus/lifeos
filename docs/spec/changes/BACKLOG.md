@@ -14,7 +14,7 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
 
-*(nothing open, 13 Dec)*
+- **Q-513** *(13 Dec; W-188 (1), ADR-0068, Q-512 (a)'s «Its box says «media di n marche» where n > 1»; rule 1: a new place on the cibo's box; session 1. **Rests on:** built in #567 and shot on his 13 Dec (local copy), `LIFEOS/review/2026-12-13/marche/box/marca-Noci-360.png` | `media-Noci-360.png`: Noci, 2 marche (Fruttabella, Alesto); a tap on the lit marca now shows the cibo's own, their mean (713 kcal against Alesto's 714), as a tap on the lit confezione shows its marca (Q-194 (a)); nothing on screen says it is the mean, and the tap that gets there is not shown either; 5 of his cibi have 2 marche (Patate, Passata, Noci, Salsa di soia, Tonno))* Where does the box say «media di 2 marche»? (a) **recommended:** **a tile «Media» at the start of the marche row**, lit when no marca is: a tap on it shows the mean, so the way to it can be seen (the hidden tap stays as well); only where n > 1; a kit change to the marche row · (b) **a fact tile «Valori · media di 2 marche»** first in the cibo's facts row, only while no marca is lit; the way to it stays the hidden tap · (c) **no word**: the unlit marche say it, and each micro's origin reads «media di 2 marche» (built). Undo: revert the slice.
 
 ## Ready, in order
 
