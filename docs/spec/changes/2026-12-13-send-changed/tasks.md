@@ -115,3 +115,15 @@ local one (W-187), and 5 is in `core`, for both.
    `features/add/day-bound.test.ts`. What a new day still brings: its 13 voci 94 KB and its card
    27 KB, the phone cannot know them (the bound's premise); a voce's 7 KB is W-178's to condense.
 7. [ ] Timed on his phone (Q-306 (a)); then the question on Q-497 (c).
+   **7a** [x] (13 Dec, branch `timings-preview`, Q-502 (a), ADR-0067, DT-64) the app times itself:
+   `features/shell/timer.ts` (a load, a move, a tap; ms and bytes; phone or computer) in
+   `AppTimer`, sent by beacon to `/api/tempi` → `core/measures/timings.ts` → the table `timings`
+   (`drizzle/0017_timings.sql`), in his export. Seen locally on a production build with the
+   table: 25 rows, each kind, bytes equal to the browser's own count (a move to the 11th
+   145.819 B, back 18.470, a water tap 32.221, the Elenco's move with its redirect 378.803);
+   three slips found and fixed on the rows (a move ended at its address, not its answer; a
+   load's page read a second late; a redirect's second answer not counted). Test citing DT-64:
+   `core/measures/timings.db.test.ts` (a cross-user read). Places: (a) every signed-in page
+   (the layout); (b) nothing drawn; (c) nothing leaves his screen; (d) `route:/api/tempi`.
+   **7b** [ ] after «migrate v2» and some days of his use: a median per page and action from
+   his export, by device, into the floors' rows.

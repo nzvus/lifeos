@@ -170,3 +170,7 @@ E8, E9; `v2/schema.md`; `v2/migration.md`; `v2/dossiers/data-repair.md`; ADR-000
   Today: partial (the add's things and a voce's cibi on Oggi: a tap 749 → 221 KB on his 12 Dec;
   tasks 2–6 of change `2026-12-13-send-changed`: a water tap → 30,8 KB, a move between days by
   the strip 931,8 → 17,8 KB; task 7 open).
+- **DT-64** The app times its own waits on his phone: each page load, move by the app's script
+  and tap, by the browser's clock with the bytes that came, held in the page's memory (DT-60)
+  and sent by beacon as the page hides; one row each, his, in his export. [ADR-0067, Q-502 (a),
+  Q-306 (a)] — Today: built (change `2026-12-13-send-changed` task 7a; waits for «migrate v2»).
