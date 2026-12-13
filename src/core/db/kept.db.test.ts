@@ -220,3 +220,36 @@ describe("kept, an input keyed once per object (DT-63)", () => {
     await t.close();
   });
 });
+
+describe("kept, a room per name (DT-63, task 5c)", () => {
+  it("rows kept one by one never push another name's piece out", async () => {
+    const t = await createTestDb({ reads: { each: true } });
+    const o = ownerFromVerifiedSession(await createTestUser(t.db, "a@example.test"));
+    const db = t.db as unknown as Db;
+    const runs = new Map<string, number>();
+    const piece = (name: string, n: number, size?: number) =>
+      kept(
+        db,
+        o,
+        name,
+        { n },
+        async () => {
+          runs.set(name + n, (runs.get(name + n) ?? 0) + 1);
+          return n;
+        },
+        size,
+      );
+    await piece("page", 0);
+    // 100 rows, more than the default room of 32, each in its own name's room
+    for (let n = 0; n < 100; n++) await piece("row", n, 100);
+    for (let n = 0; n < 100; n++) expect(await piece("row", n, 100)).toBe(n);
+    expect(await piece("page", 0)).toBe(0);
+    expect(runs.get("page0")).toBe(1);
+    expect([...runs].filter(([k, v]) => k.startsWith("row") && v !== 1)).toEqual([]);
+    // the default room still lets the oldest go: 40 under a name of 32
+    for (let n = 0; n < 40; n++) await piece("small", n);
+    await piece("small", 0);
+    expect(runs.get("small0")).toBe(2);
+    await t.close();
+  });
+});

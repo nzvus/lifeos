@@ -74,13 +74,8 @@ import { skipStep } from "./[[...day]]/plan-actions";
 import { readExercises, readRoutines } from "@/core/training";
 import { readFoodChoices, readFoodEstimates } from "@/core/food/catalog";
 import { dayByMeal, foodIds, mealL0 } from "@/features/day/nutrients";
-import {
-  dayScore,
-  presentWeek,
-  weekBars,
-  weekScores,
-  weightOn,
-} from "@/features/day/day-score";
+import { keptWeek } from "@/features/day/week-kept";
+import { dayScore, weekBars, weekScores, weightOn } from "@/features/day/day-score";
 import {
   lineScores,
   mealScore,
@@ -285,9 +280,8 @@ export async function DayPage({
     micros,
     weighings: series,
   };
-  const boxes = await kept(db, owner, "presentWeek", weekIn, async () =>
-    presentWeek(weekIn),
-  );
+  // each day kept by its own inputs: a write to today computes today's box alone (task 5c)
+  const boxes = await keptWeek(db, owner, weekIn);
   const whole = boxes.get(date) ?? null;
   // The day's spend on its kcal bar, as the balance (his W-14, Q-61 (a); bars-study §22.1).
   const at = dayNow(nowMinute, date, clock);
