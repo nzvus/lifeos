@@ -163,6 +163,8 @@ function facts(
                   choose: {
                     value: group.key,
                     options: GROUPS,
+                    // each gruppo's «cos'è» in the row (Q-507 (C))
+                    of: "group",
                     save: group.save,
                   },
                 }

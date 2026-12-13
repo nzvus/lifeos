@@ -114,7 +114,11 @@ gesture and the clock are written here after his pick on the sheets (step 4); th
   (built); **bottom right, a tap opens a piece under it**; **top left, a hold does more**. A pick has no mark (it fills
   when on); an action is its icon alone, in the actions row (W-156); the box's halves are tabs and carry none. WHEN
   every tile of a row opens THEN the mark goes once, on the row's first tile. (R6, widened) A hold means one thing
-  everywhere: it changes the thing itself — its name, its own number, its delete — never a second pick. Today: built 11 Dec, only CSS
+  everywhere: it changes the thing itself — its name, its own number, its delete — never a second pick, never its «cos'è»
+  (Q-506 (a), his «yc» 13 Dec, his W-177 (1)): WHEN a choice he changes has words THEN its tap opens its row of choices,
+  whatever its count, and every choice carries its own «cos'è» in two lines under its name, read before it is picked
+  (Q-507 (C); 170 px a choice, the next one in view). Built 13 Dec: kit `FactRow` `choose.of`, `useAboutFamily`,
+  kit.css `.choosing.worded`, `.k-choicewhat` (a cibo's gruppo, an esercizio's movimento, attrezzo, lati). Today: built 11 Dec, only CSS
   (kit.css, after `.k-editable`): «opens» on a cibo's lens of stati, the micro bars, the voto, the price's tile, the
   barcode's camera, a session's serie, its legend and its chart's lines; «hold» on a marca, a confezione, a macro's
   ring. Not marked yet: the «cos'è» pieces (W-150, W-131), a number in a line, the views' dots, the live gym, the dock.

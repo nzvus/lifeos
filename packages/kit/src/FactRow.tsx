@@ -19,7 +19,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import type { FieldOption } from "./Field";
 import { useHold } from "./hold";
 import { MisuraNumber } from "./MisuraNumber";
-import { AboutTile } from "./About";
+import { AboutTile, useAboutFamily } from "./About";
 import { rowBefore } from "./shut-outside";
 import { Glyph } from "./Glyph";
 import type { GlyphOf } from "./glyph";
@@ -54,14 +54,21 @@ export type Fact = {
      * "" (the caller clears it). None: every pick is a value.
      */
     none?: string;
+    /**
+     * Its choices' words, `AboutWords`' family («pattern», «group»; Q-506 (a), Q-507 (C)): the row
+     * of choices then carries each one's «cos'è» in two lines, and it opens whatever its count —
+     * a hold never explains (R6).
+     */
+    of?: string;
   };
   /** Under the value, quieter: where it comes from («0,25–0,75 · 7 cibi», «tuo · fonte ×0,75»; Q-330 (a)). */
   note?: string;
   /** It does not sit with the others: outlined «da controllare» (FD-08); the reason is the caller's tile. */
   doubt?: boolean;
   /**
-   * Its value's «cos'è» (`AboutWords`' key, «group:meat»; Q-304 (a)): a tap on the tile shows it
-   * under the row, a tap again folds it; a hold still changes the value.
+   * Its value's «cos'è» (`AboutWords`' key, «group:meat»; Q-304 (a)): on a tile shown only, a tap
+   * shows it under the row, a tap again folds it; on a tile he changes, its row of choices says it
+   * (`choose.of`, Q-507 (C)).
    */
   about?: { of: string; title: string };
   /**
@@ -75,7 +82,9 @@ export function FactRow({ facts, label }: { facts: readonly Fact[]; label: strin
   const [about, setAbout] = useState<string | null>(null);
   // the long choice whose row of choices is shown (R5)
   const [choosing, setChoosing] = useState<string | null>(
-    () => facts.find((f) => f.choose?.open && !cycles(f.choose))?.key ?? null,
+    () =>
+      facts.find((f) => f.choose?.open && (!cycles(f.choose) || f.choose.of))?.key ??
+      null,
   );
   const box = useRef<HTMLDivElement>(null);
   // where the row was, and how high, before it became the choices: it comes back there (R1)
@@ -133,7 +142,9 @@ export function FactRow({ facts, label }: { facts: readonly Fact[]; label: strin
   const row = picking ? (
     <div
       ref={box}
-      className="k-hrow k-kinrow k-facts choosing"
+      className={
+        "k-hrow k-kinrow k-facts choosing" + (picking.choose!.of ? " worded" : "")
+      }
       role="group"
       aria-label={label}
       {...(high ? { style: { "--rh": high + "px" } as CSSProperties } : {})}
@@ -154,8 +165,8 @@ export function FactRow({ facts, label }: { facts: readonly Fact[]; label: strin
             drawnClass(f) +
             (f.about && about === f.key ? " on" : "")
           }
-          // a tap on a tile with a «cos'è»; a tile whose tap changes it gives its «cos'è» on the
-          // hold (W-124, R6)
+          // a tap on a tile with a «cos'è»; a tile whose tap changes it says it in its row of
+          // choices (Q-506 (a), Q-507 (C)): no hold explains (R6)
           {...(f.about && !f.choose && !f.edit
             ? { onClick: () => setAbout((k) => (k === f.key ? null : f.key)) }
             : {})}
@@ -172,10 +183,9 @@ export function FactRow({ facts, label }: { facts: readonly Fact[]; label: strin
               shown={f.shown}
               choose={f.choose}
               tap
-              {...(cycles(f.choose) ? {} : { onOpen: () => openChoices(f.key) })}
-              {...(f.about
-                ? { onHold: () => setAbout((k) => (k === f.key ? null : f.key)) }
-                : {})}
+              {...(cycles(f.choose) && !f.choose.of
+                ? {}
+                : { onOpen: () => openChoices(f.key) })}
             />
           ) : f.edit ? (
             <MisuraNumber
@@ -184,9 +194,6 @@ export function FactRow({ facts, label }: { facts: readonly Fact[]; label: strin
               label={f.label}
               save={f.edit.save}
               tap
-              {...(f.about
-                ? { onHold: () => setAbout((k) => (k === f.key ? null : f.key)) }
-                : {})}
               {...(f.edit.open ? { open: true } : {})}
               {...(f.edit.digits !== undefined ? { digits: f.edit.digits } : {})}
             />
@@ -240,6 +247,8 @@ function drawnClass(f: Fact): string {
  */
 function Choices({ fact: f, onShut }: { fact: Fact; onShut: () => void }) {
   const choose = f.choose!;
+  // each choice's «cos'è», read before it is picked (Q-507 (C))
+  const what = useAboutFamily(choose.of);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const pick = async (v: string) => {
@@ -283,6 +292,7 @@ function Choices({ fact: f, onShut }: { fact: Fact; onShut: () => void }) {
           onClick={() => void pick(o.value)}
         >
           <span className="k-factv">{o.label}</span>
+          {what(o.value) && <span className="k-choicewhat">{what(o.value)!.what}</span>}
         </button>
       ))}
     </>
