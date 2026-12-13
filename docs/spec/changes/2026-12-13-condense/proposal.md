@@ -53,6 +53,35 @@ target is held by a ledger of counts that only shrink, each with its next cut.
 through the old path and the new and compared; a random-input test; before and after on his
 export by one script, kept in `LIFEOS/review/`; a guard in CI then holds the number.
 
+## Task 2 — the pairs table of `core` (13 Dec)
+**Rests on:** `LIFEOS/review/2026-12-13/refactor/writes.mjs` (TypeScript's parser over `src/core`, tests,
+generated files and `test-*` helpers apart; a write = an `insert`, `update` or `delete` on one of the
+schema's 31 tables, directly or through another `core` function), its output `pairs-table.md` (one row
+per write: tables, checks, undo, shape, calls, callers) and `pairs.json`; the 117 server actions counted
+in `src/app` (`"use server"` files).
+
+- **103 exported functions write**: 71 with a statement of their own, 32 only through another.
+  All but 2 take the owner (the two export loaders, `convert/load.ts`, take a user id).
+- **Undo in `core`: 1 of 103** (`act`'s own) plus 4 by an inverse name (`trashEntry`↔`restoreEntry`,
+  `addEntryLine`↔`removeEntryLine`); the other 98 give none. The «Annulla» the screens show is built
+  again by hand in the actions: at least 26 of the 117 say so in their doc (Oggi's `actions.ts`, 629
+  lines, answers «the value it had» field by field).
+- **65 of 103 already have a verb's shape** (`db, owner, id?, one input`); 6 are inside `act`.
+- **5 are called by nothing but tests**: `linkEntryItem`, `moveEntry`, `setUserKindArchived`,
+  `saveDayToStep`, `reorderExercises`.
+- **By what they write, five doors** (a proposal for stop A):
+
+| Door | Writes | Today |
+|---|---|---|
+| a voce (entries, their lines and values) | 39 | 10 `setEntry…`, the gym's 9, 4 logs, money, the plan's day |
+| a catalog thing (items, values, parts, prices, cycles) | 39 | `act` has 6 of them; food 25, plans, the gym's exercises |
+| a setting | 9 | one `save…` per setting, 3 through `savePref` |
+| a day's decision | 7 | the cycle's skip, override, time; the week's targets; the day closed |
+| a serie | 4 | `saveSet`, `changeSet`, `removeSet`, `changeSide` |
+
+Each door is `act`'s shape: a name, a typed input checked against the registry, the owner, **its exact
+undo returned**. The export loaders stay outside (no owner, a tool).
+
 ## Not in this change
 The local shell, the outbox and the phone's database (their own change, after ADR-0069's trials);
 the Piano and Andamento (sessions 10, 11: built on the condensed base, Q-514 (a)); any look.

@@ -14,7 +14,7 @@ file when «Needs your answer» passes 30 (Q-307 (a)).
 
 ## Needs your answer
 
-*(nothing open, 13 Dec)*
+- **Q-520** *(13 Dec; stop A of change `2026-12-13-condense`: his word on its plan and on the pairs table. **Rests on:** proposal «Task 2» — `LIFEOS/review/2026-12-13/refactor/writes.mjs` over `src/core`, 103 writes, each opened by TypeScript's parser; the 117 server actions counted)* The refactor's first and biggest cut: every database write in `core` through one door per thing written, each giving back its exact undo. Today 103 functions write, only 5 give an undo, and the screens' «Annulla» is rebuilt by hand in at least 26 actions. Which shape? (a) **recommended:** five doors — a voce (39 writes), a catalog thing (39; `act`'s door grows), a setting (9), a day's decision (7), a serie (4) — built in tasks 3–4's order, a voce first, each proven equal on your export; the 5 writes only tests call are deleted first · (b) one door for everything: `act` takes all 103 (one registry, the biggest step, the hardest to prove) · (c) only the voce and catalog doors now (78 of 103); settings, decisions and series stay as they are. Answer «Q-520 a/b/c». Undo: git (no data, no migration, no look changes).
 
 ## Ready, in order
 
