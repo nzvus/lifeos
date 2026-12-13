@@ -387,6 +387,9 @@ export type PlanHalves = {
   panel: (picked: string | null) => ReactNode;
 };
 
+/** The key of a variants row's own tile (`variantsOwn`): no variant's key. */
+const OWN_TILE = "\u0000own";
+
 /** A row of tiles picked: the tile tapped, or none when it was the lit one (Q-194 (a), ADR-0068). */
 export const nextPick = (lit: string | undefined, tapped: string): string | undefined =>
   tapped === lit ? undefined : tapped;
@@ -398,6 +401,7 @@ export function PlanBox({
   variants,
   picked,
   variantsLabel = "",
+  variantsOwn,
   onAddVariant,
   variantWords,
   actions = [],
@@ -432,6 +436,11 @@ export function PlanBox({
   picked?: string;
   /** The variants' row's name, for a screen reader only. */
   variantsLabel?: string;
+  /**
+   * A first tile for the thing's own, lit when no variant is (a cibo's marche's mean, ADR-0068;
+   * Q-513 (a)): a tap on it shows the thing's own slots. The caller's words (PAT-81).
+   */
+  variantsOwn?: { label: string; meta?: string };
   /** «+» on the variants' row: makes one with that name; a refusal to show, or null (§197). */
   onAddVariant?: (name: string) => Promise<string | null>;
   /** The variants' «+» and its name field's words, from the caller (PAT-81). */
@@ -600,11 +609,14 @@ export function PlanBox({
             them (W-40 zone 1, his 30 Nov «la marca sopra i macro sotto il titolo») */}
           {(vs.length > 0 || onAddVariant) && (
             <VariantRow
-              items={vs.map(variantTile)}
-              on={key}
+              items={[
+                ...(variantsOwn ? [{ key: OWN_TILE, ...variantsOwn }] : []),
+                ...vs.map(variantTile),
+              ]}
+              on={key ?? (variantsOwn ? OWN_TILE : undefined)}
               // a tap on the lit marca shows the cibo's own, its marche's mean (ADR-0068, W-188),
-              // as a tap on the lit confezione shows its marca's (Q-194 (a))
-              onPick={(k) => setKey(nextPick(key, k))}
+              // as a tap on the lit confezione shows its marca's (Q-194 (a)); so does its own tile
+              onPick={(k) => setKey(k === OWN_TILE ? undefined : nextPick(key, k))}
               {...(onAddVariant ? { onAdd: onAddVariant } : {})}
               words={{
                 row: variantsLabel,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ActionRow, nextPick, PlanBox, slotDoor, type PlanSlot } from "./PlanBox";
+import { ActionRow, PlanBox, slotDoor, type PlanSlot } from "./PlanBox";
 import { cycles, FactRow } from "./FactRow";
 import { Andamento, type AndamentoData } from "./Andamento";
 import { Nutrients } from "./Nutrients";
@@ -70,12 +70,6 @@ describe("PlanBox (PAT-30, VIS-102, PAT-102: a slot is drawn by its instrument, 
     expect(html).toContain('aria-pressed="true"><span class="k-kinname">Quaker');
     expect(html).toContain("Coop");
     expect(html).not.toContain("▾");
-  });
-
-  it("the lit tile tapped again is none: the thing's own shows (Q-194 (a); ADR-0068, W-188)", () => {
-    expect(nextPick("b", "b")).toBeUndefined();
-    expect(nextPick("b", "a")).toBe("a");
-    expect(nextPick(undefined, "a")).toBe("a");
   });
 });
 

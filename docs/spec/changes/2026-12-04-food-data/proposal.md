@@ -625,7 +625,10 @@ shows the cibo's own, its marche's mean, as a tap on the lit confezione shows it
 one rule for both rows); on that view the fields its marche hold (`held`: kcal and the label's
 values, and each estimate a marca holds) refuse an edit with «È la media delle marche: si cambia su
 una marca.». Shot on his Noci (`LIFEOS/review/2026-12-13/marche/box/`). Not seen: the refusal on
-screen (tests do not reach the box's savers). **Open: Q-513**, where the box says «media di n marche».
+screen (tests do not reach the box's savers). **Q-513 (a)** (his «yc», 13 Dec): a «Media · n marche» tile first in the marche row where
+n > 1, lit when no marca is; a tap on it shows the mean (`variantsOwn`, `PlanBox.tsx`). Shot on his
+Noci at 360 and 320 (`marche/box/tile-*.png`). Named, not fixed: «Media» and the first marca share
+the box's teal stripe; the checker's «column off 6 px» at 360 with a marca lit.
 
 ## Not in this change (yet)
 Q-302 (a) the gaps' migration (its own §, his «migrate v2»); the delete list (his numbers).

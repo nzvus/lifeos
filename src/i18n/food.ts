@@ -48,6 +48,8 @@ export const food = {
     none: "Nessuna marca: si registra l’ingrediente.",
     /** A field of a cibo its marche hold, typed on the cibo (ADR-0068): refused, why. */
     held: "È la media delle marche: si cambia su una marca.",
+    /** The marche row's first tile, the cibo's own: their mean (Q-513 (a), ADR-0068). */
+    ownTile: { label: "Media", of: (n: number) => n + " marche" },
     list: "Le marche",
     add: "+ Marca",
     /** «+» on the box's marche row (§197): its field, and why it was refused. */
