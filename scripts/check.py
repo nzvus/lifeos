@@ -13,6 +13,7 @@ easy for agents (or humans) to introduce silently:
   - empty files, TODO/FIXME inventory
   - the spec: unique IDs, cited ADRs, complete changes, built = tested, ORCA tables (ADR-0064)
   - the floor's ledger: every page, route and server action has a row (`floors.py`)
+  - the refactor's ledger: a held hand's count never rises (`condense.py`, DT-65)
 
 Usage:
     python scripts/check.py            # check repo (parent of scripts/)
@@ -28,6 +29,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import floors  # noqa: E402  the floor's ledger: every page, route and action has a row
+import condense  # noqa: E402  the refactor's ledger: hands only shrink (DT-65)
 
 # ----------------------------- configuration --------------------------------
 CFG = {
@@ -562,7 +564,7 @@ def check_needs_settled(root, files):
 CHECKS = [check_lengths, check_conflicts_and_empty, check_placeholders,
           check_adrs, check_md_links, check_skills, check_todos, check_spec,
           check_built_needs_a_test, check_orca, check_answer_marks, check_needs_settled,
-          floors.check]
+          floors.check, condense.check]
 
 
 # -------------------------------- runner --------------------------------------

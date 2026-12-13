@@ -1,0 +1,43 @@
+{
+  "about": "The refactor's ledger (DT-65): hands only shrink, a rise in size is said. `python3 scripts/condense.py`.",
+  "target": 57792,
+  "held": ["compares with a kind's name"],
+  "start": {
+    "hands": {
+      "compares with a kind's name": 115,
+      "writes in core outside the door": 162,
+      "set… functions in core": 30,
+      "server actions": 117,
+      "comment lines of history": 1113,
+      "css rules styling a piece by its place": 833
+    },
+    "size": {
+      "lines app": 16753,
+      "lines features": 26401,
+      "lines core": 34382,
+      "lines i18n": 2036,
+      "lines kit": 20942,
+      "comment bytes": 840927,
+      "lines css": 15071,
+      "lines in all": 115585
+    }
+  },
+  "hands": {
+    "compares with a kind's name": 115,
+    "writes in core outside the door": 162,
+    "set… functions in core": 30,
+    "server actions": 117,
+    "comment lines of history": 1113,
+    "css rules styling a piece by its place": 833
+  },
+  "size": {
+    "lines app": 16753,
+    "lines features": 26401,
+    "lines core": 34382,
+    "lines i18n": 2036,
+    "lines kit": 20942,
+    "comment bytes": 840927,
+    "lines css": 15071,
+    "lines in all": 115585
+  }
+}

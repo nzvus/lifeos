@@ -312,3 +312,66 @@ print(json.dumps([m for (_,_,_,m) in floors.check(Path(sys.argv[1]))]))`,
     expect(findings(rows, 1)).toEqual([]);
   });
 });
+
+describe("the refactor's ledger: a held hand only shrinks (DT-65)", () => {
+  const findings = (ledger, files) => {
+    const root = tmp();
+    for (const [file, text] of Object.entries(files)) {
+      fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+      fs.writeFileSync(path.join(root, file), text);
+    }
+    fs.mkdirSync(path.join(root, "scripts"), { recursive: true });
+    fs.writeFileSync(path.join(root, "scripts/condense.json"), JSON.stringify(ledger));
+    return JSON.parse(
+      execFileSync(
+        "python3",
+        [
+          "-c",
+          `import json,sys
+from pathlib import Path
+sys.path.insert(0, ${JSON.stringify(path.join(ROOT, "scripts"))})
+import condense
+print(json.dumps([[l,m] for (l,_,_,m) in condense.check(Path(sys.argv[1]))]))`,
+          root,
+        ],
+        { encoding: "utf8" },
+      ),
+    );
+  };
+  const compare = "compares with a kind's name";
+  const writes = "writes in core outside the door";
+  const tree = {
+    "eslint/type-keys.json": JSON.stringify({ voce: ["meal", "water"] }),
+    "src/features/day/a.ts":
+      '// 5 Dec: his §12\nexport const x = (k: string) => k === "meal";\n',
+    "src/core/entries/write.ts":
+      "export async function setEntryNote(db) {\n  await db.update(t);\n}\n",
+    "src/core/verbs/index.ts": "export const act = (db) => db.insert(t);\n",
+    "src/core/entries/write.test.ts": 'it("x", () => k === "water");\n',
+  };
+
+  it("passes when the counts are the stored ones; tests and the door are not counted", () => {
+    const ledger = { held: [compare], hands: { [compare]: 1, [writes]: 1 }, size: {} };
+    expect(findings(ledger, tree)).toEqual([]);
+  });
+
+  it("fails a held count that rose, and any count that dropped unsaved", () => {
+    const out = findings({ held: [compare], hands: { [compare]: 0, [writes]: 2 } }, tree);
+    expect(out).toContainEqual([
+      "ERROR",
+      expect.stringContaining(`«${compare}» rose 0 → 1`),
+    ]);
+    expect(out).toContainEqual([
+      "ERROR",
+      expect.stringContaining(`«${writes}» dropped 2 → 1`),
+    ]);
+  });
+
+  it("only says a rise of a count whose door is not built, or of a size", () => {
+    const out = findings(
+      { held: [], hands: { [writes]: 0 }, size: { "lines core": 1 }, target: 1 },
+      tree,
+    );
+    expect(out.map(([level]) => level)).toEqual(["WARN", "WARN"]);
+  });
+});
